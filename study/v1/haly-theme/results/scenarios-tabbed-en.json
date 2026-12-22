@@ -47,14 +47,6 @@
    "wrongTypeRefused": true
   }
  },
- "08 change the main image": {
-  "pass": true,
-  "detail": {
-   "first": true,
-   "flag": true,
-   "header": true
-  }
- },
  "07 reorder images (drag, buttons, keyboard)": {
   "pass": true,
   "detail": {
@@ -62,6 +54,14 @@
    "button": true,
    "keyboard": true,
    "focusKept": true
+  }
+ },
+ "08 change the main image": {
+  "pass": true,
+  "detail": {
+   "first": true,
+   "flag": true,
+   "header": true
   }
  },
  "10 switch layouts": {
@@ -187,16 +187,6 @@
    "saves": true
   }
  },
- "24 nearly empty product": {
-  "pass": true,
-  "detail": {
-   "media": true,
-   "variants": true,
-   "videos": true,
-   "ords": true,
-   "noBadText": true
-  }
- },
  "19 layout remembered per person and company": {
   "pass": true,
   "detail": {
@@ -206,6 +196,16 @@
    "company": true,
    "back": true,
    "order": true
+  }
+ },
+ "24 nearly empty product": {
+  "pass": true,
+  "detail": {
+   "media": true,
+   "variants": true,
+   "videos": true,
+   "ords": true,
+   "noBadText": true
   }
  },
  "23 read-only access": {

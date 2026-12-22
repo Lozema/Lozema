@@ -9,19 +9,19 @@
    "oneLoad": true
   }
  },
- "04 edit pricing": {
-  "pass": true,
-  "detail": {
-   "total": true,
-   "stored": true
-  }
- },
  "03 edit basic information": {
   "pass": true,
   "detail": {
    "name": true,
    "barcode": true,
    "header": true
+  }
+ },
+ "04 edit pricing": {
+  "pass": true,
+  "detail": {
+   "total": true,
+   "stored": true
   }
  },
  "02 create a product": {
@@ -47,6 +47,14 @@
    "focusKept": true
   }
  },
+ "08 change the main image": {
+  "pass": true,
+  "detail": {
+   "first": true,
+   "flag": true,
+   "header": true
+  }
+ },
  "06 upload images": {
   "pass": true,
   "detail": {
@@ -54,14 +62,6 @@
    "added": true,
    "shown": true,
    "wrongTypeRefused": true
-  }
- },
- "08 change the main image": {
-  "pass": true,
-  "detail": {
-   "first": true,
-   "flag": true,
-   "header": true
   }
  },
  "09 switch Details, History and Orders": {
@@ -84,15 +84,6 @@
    "focus": true
   }
  },
- "12 switch layouts during an upload": {
-  "pass": true,
-  "detail": {
-   "running": true,
-   "notRestarted": true,
-   "done": true,
-   "oneUpload": true
-  }
- },
  "11 switch layouts with unsaved changes": {
   "pass": true,
   "detail": {
@@ -111,6 +102,15 @@
    "noRequest": true
   }
  },
+ "12 switch layouts during an upload": {
+  "pass": true,
+  "detail": {
+   "running": true,
+   "notRestarted": true,
+   "done": true,
+   "oneUpload": true
+  }
+ },
  "14 save": {
   "pass": true,
   "detail": {
@@ -121,12 +121,14 @@
    "history": true
   }
  },
- "16 cancel, with a warning when something would be lost": {
+ "17 refresh the browser": {
   "pass": true,
   "detail": {
-   "stay": true,
-   "left": true,
-   "notSaved": true
+   "restored": true,
+   "told": true,
+   "layout": true,
+   "tab": true,
+   "unsaved": true
   }
  },
  "15 failed save (network, server, permission)": {
@@ -138,14 +140,12 @@
    "onField": true
   }
  },
- "17 refresh the browser": {
+ "16 cancel, with a warning when something would be lost": {
   "pass": true,
   "detail": {
-   "restored": true,
-   "told": true,
-   "layout": true,
-   "tab": true,
-   "unsaved": true
+   "stay": true,
+   "left": true,
+   "notSaved": true
   }
  },
  "18 reopen after saving": {
@@ -214,14 +214,6 @@
    "saved": true
   }
  },
- "28 phone, touch": {
-  "pass": true,
-  "detail": {
-   "value": true,
-   "width": true,
-   "saved": true
-  }
- },
  "26 many variations: add, change, remove": {
   "pass": true,
   "detail": {
@@ -231,12 +223,11 @@
    "kept": true
   }
  },
- "27 keyboard only": {
+ "28 phone, touch": {
   "pass": true,
   "detail": {
-   "fields": true,
-   "switched": true,
-   "back": true,
+   "value": true,
+   "width": true,
    "saved": true
   }
  },
@@ -247,6 +238,15 @@
    "layoutKept": true,
    "back": true,
    "warned": true
+  }
+ },
+ "27 keyboard only": {
+  "pass": true,
+  "detail": {
+   "fields": true,
+   "switched": true,
+   "back": true,
+   "saved": true
   }
  }
 }

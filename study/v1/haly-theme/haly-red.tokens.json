@@ -1,0 +1,917 @@
+{
+ "theme": "haly-red",
+ "name": "Haly Red",
+ "copyOf": "haly",
+ "primitives": {
+  "hr-page": {
+   "value": "#fbf9f8",
+   "kind": "given",
+   "role": "page background"
+  },
+  "hr-sand-50": {
+   "value": "#f5f4f2",
+   "kind": "given",
+   "role": "table header, totals row"
+  },
+  "hr-sand-100": {
+   "value": "#f1efed",
+   "kind": "given",
+   "role": "disabled control, neutral badge, progress track, lines between table rows"
+  },
+  "hr-sand-200": {
+   "value": "#e4e1dd",
+   "kind": "given",
+   "role": "card edges, dividers, button and panel borders"
+  },
+  "hr-sand-500": {
+   "value": "#8b8580",
+   "kind": "given",
+   "role": "field and checkbox borders"
+  },
+  "hr-sand-700": {
+   "value": "#5c5651",
+   "kind": "given",
+   "role": "field border under the pointer"
+  },
+  "hr-gray-100": {
+   "value": "#ececec",
+   "kind": "given",
+   "role": "row or item under the pointer"
+  },
+  "hr-ink-300": {
+   "value": "#a2a1a1",
+   "kind": "given",
+   "role": "disabled text"
+  },
+  "hr-ink-600": {
+   "value": "#5c5b5a",
+   "kind": "given",
+   "role": "secondary text, hints, captions"
+  },
+  "hr-ink-900": {
+   "value": "#161513",
+   "kind": "given",
+   "role": "main text and headings"
+  },
+  "hr-brown-800": {
+   "value": "#3a3632",
+   "kind": "given",
+   "role": "main button under the pointer"
+  },
+  "hr-brown-900": {
+   "value": "#312d2a",
+   "kind": "given",
+   "role": "main button, checked box, initials on the header"
+  },
+  "hr-blue-50": {
+   "value": "#e4f1f7",
+   "kind": "given",
+   "role": "chosen row, current page, information background"
+  },
+  "hr-blue-500": {
+   "value": "#227e9e",
+   "kind": "given",
+   "role": "focus ring"
+  },
+  "hr-blue-600": {
+   "value": "#0e7297",
+   "kind": "given",
+   "role": "accent: current tab, progress, main chart line"
+  },
+  "hr-blue-700": {
+   "value": "#00688c",
+   "kind": "given",
+   "role": "links and information text"
+  },
+  "hr-blue-800": {
+   "value": "#04536f",
+   "kind": "given",
+   "role": "current page in the side menu"
+  },
+  "hr-green-50": {
+   "value": "#ebf8de",
+   "kind": "given",
+   "role": "success background"
+  },
+  "hr-green-600": {
+   "value": "#508223",
+   "kind": "given",
+   "role": "switch turned on"
+  },
+  "hr-green-700": {
+   "value": "#436b1d",
+   "kind": "given",
+   "role": "success text and icons, switch under the pointer"
+  },
+  "hr-green-500": {
+   "value": "#4c9a3a",
+   "kind": "given",
+   "role": "fourth chart color"
+  },
+  "hr-red-50": {
+   "value": "#fff1ef",
+   "kind": "given",
+   "role": "error background"
+  },
+  "hr-red-600": {
+   "value": "#b3311f",
+   "kind": "given",
+   "role": "error text and icons, delete button"
+  },
+  "hr-red-500": {
+   "value": "#e20202",
+   "kind": "given",
+   "role": "notification count"
+  },
+  "hr-amber-50": {
+   "value": "#fdf2e5",
+   "kind": "given",
+   "role": "warning background"
+  },
+  "hr-amber-700": {
+   "value": "#8f520a",
+   "kind": "given",
+   "role": "warning text"
+  },
+  "hr-orange-500": {
+   "value": "#c46f1e",
+   "kind": "given",
+   "role": "second chart color"
+  },
+  "hr-purple-600": {
+   "value": "#7a56b0",
+   "kind": "given",
+   "role": "third chart color"
+  },
+  "hr-white-12": {
+   "value": "rgb(255 255 255/.12)",
+   "kind": "given",
+   "role": "search box, shortcut hint and icon button under the pointer, on the header"
+  },
+  "hr-white-16": {
+   "value": "rgb(255 255 255/.16)",
+   "kind": "given",
+   "role": "search box under the pointer"
+  },
+  "hr-white-20": {
+   "value": "rgb(255 255 255/.2)",
+   "kind": "given",
+   "role": "pressed icon button, edge of the shortcut hint"
+  }
+ },
+ "semantic": {
+  "bg-page": {
+   "primitive": "hr-page",
+   "value": "#fbf9f8",
+   "role": "page behind the cards",
+   "kept": false
+  },
+  "bg-surface": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "cards and panels",
+   "kept": true
+  },
+  "bg-raised": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "dialogs, notifications, save bar",
+   "kept": true
+  },
+  "bg-field": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "inside of a field",
+   "kept": true
+  },
+  "bg-menu": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "menus",
+   "kept": true
+  },
+  "bg-subtle": {
+   "primitive": "hr-sand-50",
+   "value": "#f5f4f2",
+   "role": "quiet area inside a card",
+   "kept": false
+  },
+  "bg-hover": {
+   "primitive": "hr-gray-100",
+   "value": "#ececec",
+   "role": "quiet control under the pointer",
+   "kept": false
+  },
+  "bg-menu-hover": {
+   "primitive": "hr-gray-100",
+   "value": "#ececec",
+   "role": "menu item under the pointer or focused, pressed button",
+   "kept": false
+  },
+  "bg-option": {
+   "primitive": "hr-blue-50",
+   "value": "#e4f1f7",
+   "role": "current option in a list",
+   "kept": false
+  },
+  "text-on-option": {
+   "primitive": "hr-ink-900",
+   "value": "#161513",
+   "role": "text of the current option",
+   "kept": false
+  },
+  "bg-search-option": {
+   "primitive": "hr-blue-50",
+   "value": "#e4f1f7",
+   "role": "current result in search",
+   "kept": false
+  },
+  "bg-selected": {
+   "primitive": "hr-blue-50",
+   "value": "#e4f1f7",
+   "role": "chosen row, choice or card",
+   "kept": false
+  },
+  "bg-active": {
+   "primitive": "h-cyan-150",
+   "value": "#d6eef4",
+   "role": "chosen row under the pointer",
+   "kept": true
+  },
+  "bg-disabled": {
+   "primitive": "hr-sand-100",
+   "value": "#f1efed",
+   "role": "disabled field",
+   "kept": false
+  },
+  "text-primary": {
+   "primitive": "hr-ink-900",
+   "value": "#161513",
+   "role": "main text",
+   "kept": false
+  },
+  "text-field": {
+   "primitive": "hr-ink-900",
+   "value": "#161513",
+   "role": "typed text",
+   "kept": false
+  },
+  "text-secondary": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "supporting text",
+   "kept": false
+  },
+  "text-muted": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "hints, dates, captions",
+   "kept": false
+  },
+  "text-placeholder": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "example text in a field",
+   "kept": false
+  },
+  "text-disabled": {
+   "primitive": "hr-ink-300",
+   "value": "#a2a1a1",
+   "role": "text of a disabled control",
+   "kept": false
+  },
+  "text-link": {
+   "primitive": "hr-blue-700",
+   "value": "#00688c",
+   "role": "links",
+   "kept": false
+  },
+  "text-link-hover": {
+   "primitive": "h-teal-700",
+   "value": "#006171",
+   "role": "links under the pointer and on a chosen row",
+   "kept": true
+  },
+  "text-on-action": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "text on the main button and on marks",
+   "kept": true
+  },
+  "text-section": {
+   "primitive": "hr-ink-900",
+   "value": "#161513",
+   "role": "section headings",
+   "kept": false
+  },
+  "icon-button": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "icons inside quiet controls",
+   "kept": false
+  },
+  "border-subtle": {
+   "primitive": "hr-sand-200",
+   "value": "#e4e1dd",
+   "role": "card edge and divider",
+   "kept": false
+  },
+  "border-default": {
+   "primitive": "hr-sand-200",
+   "value": "#e4e1dd",
+   "role": "stronger divider",
+   "kept": false
+  },
+  "border-control": {
+   "primitive": "hr-sand-500",
+   "value": "#8b8580",
+   "role": "field, checkbox and radio edge",
+   "kept": false
+  },
+  "border-control-hover": {
+   "primitive": "hr-sand-700",
+   "value": "#5c5651",
+   "role": "field edge under the pointer",
+   "kept": false
+  },
+  "border-menu": {
+   "primitive": "hr-sand-200",
+   "value": "#e4e1dd",
+   "role": "menu edge",
+   "kept": false
+  },
+  "border-focus": {
+   "primitive": "hr-blue-500",
+   "value": "#227e9e",
+   "role": "keyboard focus",
+   "kept": false
+  },
+  "field-focus-edge": {
+   "primitive": "hr-blue-500",
+   "value": "#227e9e",
+   "role": "edge of the field in use",
+   "kept": false
+  },
+  "ring-field": {
+   "primitive": "hr-blue-500",
+   "value": "#227e9e",
+   "role": "ring of the field in use",
+   "kept": false
+  },
+  "action-bg": {
+   "primitive": "hr-brown-900",
+   "value": "#312d2a",
+   "role": "main button",
+   "kept": false
+  },
+  "action-bg-hover": {
+   "primitive": "hr-brown-800",
+   "value": "#3a3632",
+   "role": "main button under the pointer or pressed",
+   "kept": false
+  },
+  "accent": {
+   "primitive": "hr-blue-600",
+   "value": "#0e7297",
+   "role": "checked controls, progress, chosen edges",
+   "kept": false
+  },
+  "bg-picked": {
+   "primitive": "hr-blue-600",
+   "value": "#0e7297",
+   "role": "chosen day",
+   "kept": false
+  },
+  "bg-menu-checked": {
+   "primitive": "hr-blue-50",
+   "value": "#e4f1f7",
+   "role": "checked menu item",
+   "kept": false
+  },
+  "text-menu-checked": {
+   "primitive": "hr-ink-900",
+   "value": "#161513",
+   "role": "text of a checked menu item",
+   "kept": false
+  },
+  "bg-mark": {
+   "primitive": "h-teal-50",
+   "value": "#e4f2f3",
+   "role": "matching letters in search",
+   "kept": true
+  },
+  "header-bg": {
+   "primitive": "h-brown-700",
+   "value": "#47423e",
+   "role": "application header and rail",
+   "kept": true
+  },
+  "header-text": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "text in the header",
+   "kept": true
+  },
+  "header-icon": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "icons in the header",
+   "kept": true
+  },
+  "header-hover": {
+   "primitive": "hr-white-12",
+   "value": "rgb(255 255 255/.12)",
+   "role": "header button under the pointer or open",
+   "kept": false
+  },
+  "header-edge": {
+   "primitive": "h-brown-700",
+   "value": "#47423e",
+   "role": "lower edge of the header",
+   "kept": true
+  },
+  "header-focus": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "keyboard focus in the header",
+   "kept": true
+  },
+  "rail-active-bg": {
+   "primitive": "hr-white-20",
+   "value": "rgb(255 255 255/.2)",
+   "role": "current area in the rail",
+   "kept": false
+  },
+  "rail-active-icon": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "icon of the current area",
+   "kept": true
+  },
+  "rail-line": {
+   "primitive": "h-brown-500",
+   "value": "#7d7772",
+   "role": "divider in the rail",
+   "kept": true
+  },
+  "nav-bg": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "side menu",
+   "kept": true
+  },
+  "nav-text": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "side menu item",
+   "kept": false
+  },
+  "nav-icon": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "side menu icon",
+   "kept": false
+  },
+  "nav-active-bg": {
+   "primitive": "hr-blue-50",
+   "value": "#e4f1f7",
+   "role": "current page",
+   "kept": false
+  },
+  "nav-active-text": {
+   "primitive": "hr-blue-800",
+   "value": "#04536f",
+   "role": "text of the current page",
+   "kept": false
+  },
+  "nav-active-icon": {
+   "primitive": "hr-blue-800",
+   "value": "#04536f",
+   "role": "icon of the current page",
+   "kept": false
+  },
+  "nav-hover-bg": {
+   "primitive": "hr-gray-100",
+   "value": "#ececec",
+   "role": "side menu item under the pointer",
+   "kept": false
+  },
+  "nav-hover-text": {
+   "primitive": "hr-ink-900",
+   "value": "#161513",
+   "role": "its text",
+   "kept": false
+  },
+  "nav-hover-icon": {
+   "primitive": "hr-ink-900",
+   "value": "#161513",
+   "role": "its icon",
+   "kept": false
+  },
+  "nav-section": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "section name in the side menu",
+   "kept": false
+  },
+  "grid-head-bg": {
+   "primitive": "hr-sand-50",
+   "value": "#f5f4f2",
+   "role": "table header",
+   "kept": false
+  },
+  "grid-head-text": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "column names",
+   "kept": false
+  },
+  "grid-foot-bg": {
+   "primitive": "hr-sand-50",
+   "value": "#f5f4f2",
+   "role": "totals row",
+   "kept": false
+  },
+  "grid-alt": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "every second row",
+   "kept": true
+  },
+  "grid-row-hover": {
+   "primitive": "hr-gray-100",
+   "value": "#ececec",
+   "role": "row under the pointer",
+   "kept": false
+  },
+  "grid-group": {
+   "primitive": "h-ink-100",
+   "value": "#ebedee",
+   "role": "group row",
+   "kept": true
+  },
+  "grid-line": {
+   "primitive": "hr-sand-100",
+   "value": "#f1efed",
+   "role": "line between rows",
+   "kept": false
+  },
+  "tab-text": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "tab",
+   "kept": false
+  },
+  "tab-active": {
+   "primitive": "hr-ink-900",
+   "value": "#161513",
+   "role": "current tab",
+   "kept": false
+  },
+  "tab-line": {
+   "primitive": "hr-blue-600",
+   "value": "#0e7297",
+   "role": "line under the current tab",
+   "kept": false
+  },
+  "stat-a-bg": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "figure card",
+   "kept": true
+  },
+  "stat-b-bg": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "every second figure card",
+   "kept": true
+  },
+  "stat-text": {
+   "primitive": "hr-ink-900",
+   "value": "#161513",
+   "role": "figure",
+   "kept": false
+  },
+  "stat-mark": {
+   "primitive": "hr-blue-600",
+   "value": "#0e7297",
+   "role": "small chart in a figure card",
+   "kept": false
+  },
+  "stat-soft": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "label of a figure",
+   "kept": false
+  },
+  "stat-up": {
+   "primitive": "hr-green-700",
+   "value": "#436b1d",
+   "role": "better than before",
+   "kept": false
+  },
+  "stat-down": {
+   "primitive": "hr-red-600",
+   "value": "#b3311f",
+   "role": "worse than before",
+   "kept": false
+  },
+  "stat-link": {
+   "primitive": "hr-blue-700",
+   "value": "#00688c",
+   "role": "link in a figure card",
+   "kept": false
+  },
+  "track": {
+   "primitive": "hr-sand-100",
+   "value": "#f1efed",
+   "role": "empty part of a progress bar, loading placeholder",
+   "kept": false
+  },
+  "code-text": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "codes and numbers in code style",
+   "kept": false
+  },
+  "success-text": {
+   "primitive": "hr-green-700",
+   "value": "#436b1d",
+   "role": "success text and icon",
+   "kept": false
+  },
+  "success-bg": {
+   "primitive": "hr-green-50",
+   "value": "#ebf8de",
+   "role": "success surface",
+   "kept": false
+  },
+  "success-on-bg": {
+   "primitive": "hr-green-700",
+   "value": "#436b1d",
+   "role": "text on the success surface",
+   "kept": false
+  },
+  "success-edge": {
+   "primitive": "h-green-200",
+   "value": "#c0d2ac",
+   "role": "success edge",
+   "kept": true
+  },
+  "success-solid": {
+   "primitive": "hr-green-700",
+   "value": "#436b1d",
+   "role": "solid success mark",
+   "kept": false
+  },
+  "toast-success-bg": {
+   "primitive": "hr-green-700",
+   "value": "#436b1d",
+   "role": "success message",
+   "kept": false
+  },
+  "toast-danger-bg": {
+   "primitive": "hr-red-600",
+   "value": "#b3311f",
+   "role": "error message",
+   "kept": false
+  },
+  "danger-text": {
+   "primitive": "hr-red-600",
+   "value": "#b3311f",
+   "role": "error text and icon",
+   "kept": false
+  },
+  "danger-bg": {
+   "primitive": "hr-red-50",
+   "value": "#fff1ef",
+   "role": "error surface",
+   "kept": false
+  },
+  "danger-on-bg": {
+   "primitive": "hr-red-600",
+   "value": "#b3311f",
+   "role": "text on the error surface",
+   "kept": false
+  },
+  "danger-edge": {
+   "primitive": "h-red-200",
+   "value": "#efb3c1",
+   "role": "error edge",
+   "kept": true
+  },
+  "danger-field": {
+   "primitive": "hr-red-600",
+   "value": "#b3311f",
+   "role": "edge of a wrong field",
+   "kept": false
+  },
+  "danger-action-bg": {
+   "primitive": "hr-red-600",
+   "value": "#b3311f",
+   "role": "danger button, count mark",
+   "kept": false
+  },
+  "danger-action-hover": {
+   "primitive": "h-red-700",
+   "value": "#a5082e",
+   "role": "danger button under the pointer",
+   "kept": true
+  },
+  "danger-on-action": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "text on the danger button",
+   "kept": true
+  },
+  "warning-text": {
+   "primitive": "hr-amber-700",
+   "value": "#8f520a",
+   "role": "warning text",
+   "kept": false
+  },
+  "warning-solid": {
+   "primitive": "h-amber-500",
+   "value": "#c4721a",
+   "role": "warning icon and bar",
+   "kept": true
+  },
+  "warning-bg": {
+   "primitive": "hr-amber-50",
+   "value": "#fdf2e5",
+   "role": "warning surface",
+   "kept": false
+  },
+  "warning-on-bg": {
+   "primitive": "hr-amber-700",
+   "value": "#8f520a",
+   "role": "text on the warning surface",
+   "kept": false
+  },
+  "warning-edge": {
+   "primitive": "h-amber-200",
+   "value": "#f0c98a",
+   "role": "warning edge",
+   "kept": true
+  },
+  "info-text": {
+   "primitive": "hr-blue-700",
+   "value": "#00688c",
+   "role": "information text and icon",
+   "kept": false
+  },
+  "info-solid": {
+   "primitive": "h-blue-500",
+   "value": "#0b6fc2",
+   "role": "solid information mark",
+   "kept": true
+  },
+  "info-bg": {
+   "primitive": "hr-blue-50",
+   "value": "#e4f1f7",
+   "role": "information surface",
+   "kept": false
+  },
+  "info-on-bg": {
+   "primitive": "hr-blue-700",
+   "value": "#00688c",
+   "role": "text on the information surface",
+   "kept": false
+  },
+  "info-edge": {
+   "primitive": "h-blue-200",
+   "value": "#b5d6f0",
+   "role": "information edge",
+   "kept": true
+  },
+  "neutral-bg": {
+   "primitive": "hr-sand-100",
+   "value": "#f1efed",
+   "role": "neutral badge, picture frame of a person",
+   "kept": false
+  },
+  "neutral-on-bg": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "text of a neutral badge",
+   "kept": false
+  },
+  "disabled-bg": {
+   "primitive": "hr-sand-100",
+   "value": "#f1efed",
+   "role": "disabled button, switch or checkbox",
+   "kept": false
+  },
+  "disabled-border": {
+   "primitive": "hr-sand-100",
+   "value": "#f1efed",
+   "role": "its edge",
+   "kept": false
+  },
+  "chart-1": {
+   "primitive": "hr-blue-600",
+   "value": "#0e7297",
+   "role": "first series",
+   "kept": false
+  },
+  "chart-2": {
+   "primitive": "hr-orange-500",
+   "value": "#c46f1e",
+   "role": "second series",
+   "kept": false
+  },
+  "chart-3": {
+   "primitive": "hr-purple-600",
+   "value": "#7a56b0",
+   "role": "third series",
+   "kept": false
+  },
+  "chart-4": {
+   "primitive": "hr-green-500",
+   "value": "#4c9a3a",
+   "role": "fourth series",
+   "kept": false
+  },
+  "chart-5": {
+   "primitive": "h-ink-700",
+   "value": "#404959",
+   "role": "fifth series; a dark line, so it stays apart from the others without color vision",
+   "kept": true
+  },
+  "mark-edge": {
+   "primitive": "transparent",
+   "value": "transparent",
+   "role": "badges have no edge of their own",
+   "kept": true
+  }
+ },
+ "component": {
+  "button-border": {
+   "primitive": "hr-sand-200",
+   "value": "#e4e1dd",
+   "role": "edge of a secondary button"
+  },
+  "button-text": {
+   "primitive": "hr-ink-900",
+   "value": "#161513",
+   "role": "label of a secondary button"
+  },
+  "button-icon": {
+   "primitive": "hr-ink-600",
+   "value": "#5c5b5a",
+   "role": "icon of a secondary button"
+  },
+  "button-hover-bg": {
+   "primitive": "hr-gray-100",
+   "value": "#ececec",
+   "role": "secondary button under the pointer"
+  },
+  "button-hover-text": {
+   "primitive": "hr-ink-900",
+   "value": "#161513",
+   "role": "its label"
+  },
+  "header-search-bg": {
+   "primitive": "hr-white-12",
+   "value": "rgb(255 255 255/.12)",
+   "role": "search box in the header"
+  },
+  "header-search-text": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "its text and icon"
+  },
+  "header-search-border": {
+   "primitive": "transparent",
+   "value": "transparent",
+   "role": "its edge"
+  },
+  "header-search-edge-hover": {
+   "primitive": "transparent",
+   "value": "transparent",
+   "role": "its edge under the pointer"
+  },
+  "header-search-key": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "shortcut hint in the search box"
+  },
+  "ring-field-invalid": {
+   "primitive": "hr-red-600",
+   "value": "#b3311f",
+   "role": "ring of a wrong field while in use"
+  }
+ },
+ "rules": [
+  "T :is(.top,.hdr) .search-btn:hover:not(:active){background:{hr-white-16}}",
+  "T .search-btn kbd{background:{hr-white-12};border-color:{hr-white-20}}",
+  "T :is(.top,.hdr,.rail) .btn.icon-only:not(.pop *):active{background:{hr-white-20}}",
+  "T .top .avatar:not(.pop *){background:{h-white};border-color:{h-white};color:{hr-brown-900}}",
+  "T .top .count{background:{hr-red-500};color:{h-white}}",
+  "T :is(.check input:not(.switch),.box):is(:checked,:indeterminate):not(:disabled){background:{hr-brown-900};border-color:{hr-brown-900}}",
+  "T .switch:checked:not(:disabled){background:{hr-green-600};border-color:{hr-green-600}}",
+  "T .switch:checked:not(:disabled):hover{background:{hr-green-700};border-color:{hr-green-700}}",
+  "T .nav a[aria-current]{background-image:linear-gradient({hr-blue-600},{hr-blue-600});background-size:3px 100%;background-repeat:no-repeat;background-position:left}",
+  "T:dir(rtl) .nav a[aria-current]{background-position:right}"
+ ]
+}

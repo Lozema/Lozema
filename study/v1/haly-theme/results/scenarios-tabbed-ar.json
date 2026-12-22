@@ -38,6 +38,15 @@
    "stored": true
   }
  },
+ "07 reorder images (drag, buttons, keyboard)": {
+  "pass": true,
+  "detail": {
+   "drag": true,
+   "button": true,
+   "keyboard": true,
+   "focusKept": true
+  }
+ },
  "06 upload images": {
   "pass": true,
   "detail": {
@@ -53,15 +62,6 @@
    "first": true,
    "flag": true,
    "header": true
-  }
- },
- "07 reorder images (drag, buttons, keyboard)": {
-  "pass": true,
-  "detail": {
-   "drag": true,
-   "button": true,
-   "keyboard": true,
-   "focusKept": true
   }
  },
  "10 switch layouts": {
@@ -84,6 +84,15 @@
    "oneUpload": true
   }
  },
+ "11 switch layouts with unsaved changes": {
+  "pass": true,
+  "detail": {
+   "same": true,
+   "shown": true,
+   "stillUnsaved": true,
+   "noSave": true
+  }
+ },
  "09 switch tabs": {
   "pass": true,
   "detail": {
@@ -99,15 +108,6 @@
    "log": true,
    "kept": true,
    "noRequest": true
-  }
- },
- "11 switch layouts with unsaved changes": {
-  "pass": true,
-  "detail": {
-   "same": true,
-   "shown": true,
-   "stillUnsaved": true,
-   "noSave": true
   }
  },
  "13 errors in sections that are not open": {
@@ -133,14 +133,6 @@
    "history": true
   }
  },
- "16 cancel, with a warning when something would be lost": {
-  "pass": true,
-  "detail": {
-   "stay": true,
-   "left": true,
-   "notSaved": true
-  }
- },
  "15 failed save (network, server, permission)": {
   "pass": true,
   "detail": {
@@ -148,6 +140,14 @@
    "forbidden": true,
    "duplicate": true,
    "onField": true
+  }
+ },
+ "16 cancel, with a warning when something would be lost": {
+  "pass": true,
+  "detail": {
+   "stay": true,
+   "left": true,
+   "notSaved": true
   }
  },
  "17 refresh the browser": {
@@ -187,6 +187,17 @@
    "saves": true
   }
  },
+ "19 layout remembered per person and company": {
+  "pass": true,
+  "detail": {
+   "classicFirst": true,
+   "kept": true,
+   "person": true,
+   "company": true,
+   "back": true,
+   "order": true
+  }
+ },
  "24 nearly empty product": {
   "pass": true,
   "detail": {
@@ -204,17 +215,6 @@
    "noSave": true,
    "told": true,
    "noRequest": true
-  }
- },
- "19 layout remembered per person and company": {
-  "pass": true,
-  "detail": {
-   "classicFirst": true,
-   "kept": true,
-   "person": true,
-   "company": true,
-   "back": true,
-   "order": true
   }
  },
  "25 a lot of data": {
@@ -235,16 +235,6 @@
    "kept": true
   }
  },
- "28 phone, touch": {
-  "pass": true,
-  "detail": {
-   "value": true,
-   "width": true,
-   "menu": true,
-   "seen": true,
-   "saved": true
-  }
- },
  "27 keyboard only": {
   "pass": true,
   "detail": {
@@ -254,6 +244,16 @@
    "home": true,
    "switched": true,
    "back": true,
+   "saved": true
+  }
+ },
+ "28 phone, touch": {
+  "pass": true,
+  "detail": {
+   "value": true,
+   "width": true,
+   "menu": true,
+   "seen": true,
    "saved": true
   }
  },

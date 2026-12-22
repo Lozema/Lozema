@@ -46,15 +46,6 @@
    "header": true
   }
  },
- "07 reorder images (drag, buttons, keyboard)": {
-  "pass": true,
-  "detail": {
-   "drag": true,
-   "button": true,
-   "keyboard": true,
-   "focusKept": true
-  }
- },
  "06 upload images": {
   "pass": true,
   "detail": {
@@ -62,6 +53,15 @@
    "added": true,
    "shown": true,
    "wrongTypeRefused": true
+  }
+ },
+ "07 reorder images (drag, buttons, keyboard)": {
+  "pass": true,
+  "detail": {
+   "drag": true,
+   "button": true,
+   "keyboard": true,
+   "focusKept": true
   }
  },
  "09 switch Details, History and Orders": {
@@ -121,6 +121,15 @@
    "history": true
   }
  },
+ "15 failed save (network, server, permission)": {
+  "pass": true,
+  "detail": {
+   "network": true,
+   "forbidden": true,
+   "duplicate": true,
+   "onField": true
+  }
+ },
  "17 refresh the browser": {
   "pass": true,
   "detail": {
@@ -137,15 +146,6 @@
    "stay": true,
    "left": true,
    "notSaved": true
-  }
- },
- "15 failed save (network, server, permission)": {
-  "pass": true,
-  "detail": {
-   "network": true,
-   "forbidden": true,
-   "duplicate": true,
-   "onField": true
   }
  },
  "18 reopen after saving": {

@@ -1,0 +1,36 @@
+{
+ "390 open layers and states have the same boxes": {
+  "pass": true,
+  "detail": {
+   "layers": [
+    "search",
+    "notifications",
+    "account",
+    "dialog",
+    "errors",
+    "navigation",
+    "activity chart",
+    "tabbed product",
+    "chosen rows",
+    "hover"
+   ]
+  }
+ },
+ "1440 open layers and states have the same boxes": {
+  "pass": true,
+  "detail": {
+   "layers": [
+    "search",
+    "notifications",
+    "account",
+    "dialog",
+    "errors",
+    "navigation",
+    "activity chart",
+    "tabbed product",
+    "chosen rows",
+    "hover"
+   ]
+  }
+ }
+}
