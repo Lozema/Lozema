@@ -1,0 +1,131 @@
+/* Lozema design tokens. Generated from results/design-tokens.json. Proposed, not approved. */
+:root{
+  --lozema-neutral-0:#ffffff; --lozema-neutral-25:#fafafa; --lozema-neutral-50:#f5f5f5; --lozema-neutral-100:#ebebeb; --lozema-neutral-200:#dedede; --lozema-neutral-300:#c9c9c9; --lozema-neutral-400:#a5a5a5; --lozema-neutral-500:#838383; --lozema-neutral-600:#6e6e6e; --lozema-neutral-650:#696969; --lozema-neutral-700:#4f4f4f; --lozema-neutral-800:#313131; --lozema-neutral-850:#1f1f1f; --lozema-neutral-900:#171717; --lozema-neutral-950:#0a0a0a; --lozema-neutral-1000:#000000;
+  --lozema-blue-50:#e5f0ff; --lozema-blue-100:#cfe1ff; --lozema-blue-300:#6aa5ff; --lozema-blue-400:#3d8bff; --lozema-blue-600:#0065ff; --lozema-blue-700:#0057db; --lozema-blue-800:#00419f; --lozema-blue-950:#0b1f3f;
+  --lozema-green-50:#e7f4ea; --lozema-green-300:#62c073; --lozema-green-600:#107d32; --lozema-green-800:#0b5a24; --lozema-green-950:#0c2413;
+  --lozema-red-50:#fbeaea; --lozema-red-300:#ff8589; --lozema-red-600:#ca2a30; --lozema-red-800:#9a1c21; --lozema-red-950:#331012;
+  --lozema-amber-50:#fff6dc; --lozema-amber-300:#ffc107; --lozema-amber-700:#8a5300; --lozema-amber-900:#5c3700; --lozema-amber-950:#2e2000;
+  --lozema-cyan-50:#e2f7fb; --lozema-cyan-300:#0dcaf0; --lozema-cyan-700:#04697d; --lozema-cyan-900:#024552; --lozema-cyan-950:#04242b;
+  --lozema-space-0:0rem; --lozema-space-1:0.25rem; --lozema-space-2:0.5rem; --lozema-space-3:0.75rem; --lozema-space-4:1rem; --lozema-space-5:1.25rem; --lozema-space-6:1.5rem; --lozema-space-8:2rem; --lozema-space-10:2.5rem; --lozema-space-12:3rem;
+  --lozema-radius-sm:4px; --lozema-radius-md:6px; --lozema-radius-lg:10px; --lozema-radius-full:9999px;
+  --lozema-layer-sticky:100; --lozema-layer-header:200; --lozema-layer-drawer:300; --lozema-layer-dialog:400; --lozema-layer-popover:500; --lozema-layer-toast:600;
+  --lozema-motion-fast:120ms; --lozema-motion-base:200ms; --lozema-motion-slow:320ms; --lozema-motion-ease-out:cubic-bezier(.2,0,0,1);
+  --lozema-caption-size:0.75rem; --lozema-caption-weight:400; --lozema-caption-line:1.500;
+  --lozema-body-size:0.875rem; --lozema-body-weight:400; --lozema-body-line:1.500;
+  --lozema-body-strong-size:0.875rem; --lozema-body-strong-weight:600; --lozema-body-strong-line:1.500;
+  --lozema-section-size:1rem; --lozema-section-weight:600; --lozema-section-line:1.500;
+  --lozema-dialog-title-size:1.125rem; --lozema-dialog-title-weight:600; --lozema-dialog-title-line:1.444;
+  --lozema-page-title-size:1.5rem; --lozema-page-title-weight:600; --lozema-page-title-line:1.333;
+  --lozema-figure-size:1.75rem; --lozema-figure-weight:700; --lozema-figure-line:1.286;
+  --lozema-code-size:0.8125rem; --lozema-code-weight:400; --lozema-code-line:1.538;
+  --lozema-font:Inter,system-ui,-apple-system,"Segoe UI","Geeza Pro",Tahoma,sans-serif;
+  --lozema-font-code:ui-monospace,Consolas,Menlo,monospace;
+}
+:root,[data-lz-theme=light]{
+  color-scheme:light; --lozema-shadow:0 1px 2px rgb(0 0 0/.06),0 8px 24px rgb(0 0 0/.12);
+  --lozema-bg-page:var(--lozema-neutral-25);
+  --lozema-bg-surface:var(--lozema-neutral-0);
+  --lozema-bg-raised:var(--lozema-neutral-0);
+  --lozema-bg-subtle:var(--lozema-neutral-50);
+  --lozema-bg-hover:var(--lozema-neutral-50);
+  --lozema-bg-selected:var(--lozema-blue-50);
+  --lozema-bg-disabled:var(--lozema-neutral-100);
+  --lozema-text-primary:var(--lozema-neutral-900);
+  --lozema-text-secondary:var(--lozema-neutral-700);
+  --lozema-text-muted:var(--lozema-neutral-650);
+  --lozema-text-disabled:var(--lozema-neutral-500);
+  --lozema-text-link:var(--lozema-blue-700);
+  --lozema-text-on-action:var(--lozema-neutral-25);
+  --lozema-border-subtle:var(--lozema-neutral-100);
+  --lozema-border-default:var(--lozema-neutral-300);
+  --lozema-border-control:var(--lozema-neutral-500);
+  --lozema-border-focus:var(--lozema-blue-600);
+  --lozema-action-bg:var(--lozema-neutral-900);
+  --lozema-action-bg-hover:var(--lozema-neutral-800);
+  --lozema-accent:var(--lozema-blue-600);
+  --lozema-success-text:var(--lozema-green-600);
+  --lozema-success-bg:var(--lozema-green-50);
+  --lozema-danger-text:var(--lozema-red-600);
+  --lozema-danger-bg:var(--lozema-red-50);
+  --lozema-danger-action-bg:var(--lozema-red-600);
+  --lozema-danger-on-action:var(--lozema-neutral-0);
+  --lozema-warning-text:var(--lozema-amber-700);
+  --lozema-warning-bg:var(--lozema-amber-50);
+  --lozema-info-text:var(--lozema-cyan-700);
+  --lozema-info-bg:var(--lozema-cyan-50);
+}
+[data-lz-theme=dark]{
+  color-scheme:dark; --lozema-shadow:0 1px 2px rgb(0 0 0/.5),0 8px 24px rgb(0 0 0/.6);
+  --lozema-bg-page:var(--lozema-neutral-1000);
+  --lozema-bg-surface:var(--lozema-neutral-950);
+  --lozema-bg-raised:var(--lozema-neutral-900);
+  --lozema-bg-subtle:var(--lozema-neutral-900);
+  --lozema-bg-hover:var(--lozema-neutral-850);
+  --lozema-bg-selected:var(--lozema-blue-950);
+  --lozema-bg-disabled:var(--lozema-neutral-850);
+  --lozema-text-primary:var(--lozema-neutral-100);
+  --lozema-text-secondary:var(--lozema-neutral-400);
+  --lozema-text-muted:var(--lozema-neutral-400);
+  --lozema-text-disabled:var(--lozema-neutral-600);
+  --lozema-text-link:var(--lozema-blue-300);
+  --lozema-text-on-action:var(--lozema-neutral-1000);
+  --lozema-border-subtle:var(--lozema-neutral-850);
+  --lozema-border-default:var(--lozema-neutral-700);
+  --lozema-border-control:var(--lozema-neutral-500);
+  --lozema-border-focus:var(--lozema-blue-400);
+  --lozema-action-bg:var(--lozema-neutral-100);
+  --lozema-action-bg-hover:var(--lozema-neutral-0);
+  --lozema-accent:var(--lozema-blue-400);
+  --lozema-success-text:var(--lozema-green-300);
+  --lozema-success-bg:var(--lozema-green-950);
+  --lozema-danger-text:var(--lozema-red-300);
+  --lozema-danger-bg:var(--lozema-red-950);
+  --lozema-danger-action-bg:var(--lozema-red-300);
+  --lozema-danger-on-action:var(--lozema-neutral-1000);
+  --lozema-warning-text:var(--lozema-amber-300);
+  --lozema-warning-bg:var(--lozema-amber-950);
+  --lozema-info-text:var(--lozema-cyan-300);
+  --lozema-info-bg:var(--lozema-cyan-950);
+}
+[data-lz-theme=contrast]{
+  color-scheme:light; --lozema-shadow:none;
+  --lozema-bg-page:var(--lozema-neutral-0);
+  --lozema-bg-surface:var(--lozema-neutral-0);
+  --lozema-bg-raised:var(--lozema-neutral-0);
+  --lozema-bg-subtle:var(--lozema-neutral-0);
+  --lozema-bg-hover:var(--lozema-neutral-100);
+  --lozema-bg-selected:var(--lozema-blue-100);
+  --lozema-bg-disabled:var(--lozema-neutral-0);
+  --lozema-text-primary:var(--lozema-neutral-1000);
+  --lozema-text-secondary:var(--lozema-neutral-1000);
+  --lozema-text-muted:var(--lozema-neutral-900);
+  --lozema-text-disabled:var(--lozema-neutral-700);
+  --lozema-text-link:var(--lozema-blue-800);
+  --lozema-text-on-action:var(--lozema-neutral-0);
+  --lozema-border-subtle:var(--lozema-neutral-1000);
+  --lozema-border-default:var(--lozema-neutral-1000);
+  --lozema-border-control:var(--lozema-neutral-1000);
+  --lozema-border-focus:var(--lozema-blue-800);
+  --lozema-action-bg:var(--lozema-neutral-1000);
+  --lozema-action-bg-hover:var(--lozema-neutral-800);
+  --lozema-accent:var(--lozema-blue-800);
+  --lozema-success-text:var(--lozema-green-800);
+  --lozema-success-bg:var(--lozema-neutral-0);
+  --lozema-danger-text:var(--lozema-red-800);
+  --lozema-danger-bg:var(--lozema-neutral-0);
+  --lozema-danger-action-bg:var(--lozema-red-800);
+  --lozema-danger-on-action:var(--lozema-neutral-0);
+  --lozema-warning-text:var(--lozema-amber-900);
+  --lozema-warning-bg:var(--lozema-neutral-0);
+  --lozema-info-text:var(--lozema-cyan-900);
+  --lozema-info-bg:var(--lozema-neutral-0);
+}
+:lang(ar){--lozema-caption-line:1.667; --lozema-body-line:1.714; --lozema-body-strong-line:1.714; --lozema-section-line:1.750; --lozema-dialog-title-line:1.667; --lozema-page-title-line:1.583; --lozema-figure-line:1.500; --lozema-code-line:1.538;}
+:lang(en){--lozema-caption-line:1.500; --lozema-body-line:1.500; --lozema-body-strong-line:1.500; --lozema-section-line:1.500; --lozema-dialog-title-line:1.444; --lozema-page-title-line:1.333; --lozema-figure-line:1.286; --lozema-code-line:1.538;}
+:root,[data-density=regular]{--lozema-control-height:2rem; --lozema-grid-row:2.25rem; --lozema-grid-header:2rem; --lozema-menu-item:2rem; --lozema-field-gap:0.75rem; --lozema-control-font:0.875rem;}
+[data-density=compact]{--lozema-control-height:1.75rem; --lozema-grid-row:1.875rem; --lozema-grid-header:1.875rem; --lozema-menu-item:1.75rem; --lozema-field-gap:0.5rem; --lozema-control-font:0.8125rem;}
+[data-density=touch]{--lozema-control-height:2.75rem; --lozema-grid-row:3rem; --lozema-grid-header:2.75rem; --lozema-menu-item:2.75rem; --lozema-field-gap:1rem; --lozema-control-font:1rem;}
+@media (pointer:coarse){
+:root:not([data-density=compact]){--lozema-control-height:2.75rem; --lozema-grid-row:3rem; --lozema-grid-header:2.75rem; --lozema-menu-item:2.75rem; --lozema-field-gap:1rem; --lozema-control-font:1rem;}
+}
+@media (prefers-reduced-motion:reduce){:root{--lozema-motion-fast:0ms;--lozema-motion-base:0ms;--lozema-motion-slow:0ms}}

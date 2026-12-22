@@ -1,0 +1,478 @@
+{
+ "status": "Proposed. Not approved. Specification for the HTML preview.",
+ "prefix": "--lozema-",
+ "primitive": {
+  "neutral": {
+   "0": "#ffffff",
+   "25": "#fafafa",
+   "50": "#f5f5f5",
+   "100": "#ebebeb",
+   "200": "#dedede",
+   "300": "#c9c9c9",
+   "400": "#a5a5a5",
+   "500": "#838383",
+   "600": "#6e6e6e",
+   "650": "#696969",
+   "700": "#4f4f4f",
+   "800": "#313131",
+   "850": "#1f1f1f",
+   "900": "#171717",
+   "950": "#0a0a0a",
+   "1000": "#000000"
+  },
+  "blue": {
+   "50": "#e5f0ff",
+   "100": "#cfe1ff",
+   "300": "#6aa5ff",
+   "400": "#3d8bff",
+   "600": "#0065ff",
+   "700": "#0057db",
+   "800": "#00419f",
+   "950": "#0b1f3f"
+  },
+  "green": {
+   "50": "#e7f4ea",
+   "300": "#62c073",
+   "600": "#107d32",
+   "800": "#0b5a24",
+   "950": "#0c2413"
+  },
+  "red": {
+   "50": "#fbeaea",
+   "300": "#ff8589",
+   "600": "#ca2a30",
+   "800": "#9a1c21",
+   "950": "#331012"
+  },
+  "amber": {
+   "50": "#fff6dc",
+   "300": "#ffc107",
+   "700": "#8a5300",
+   "900": "#5c3700",
+   "950": "#2e2000"
+  },
+  "cyan": {
+   "50": "#e2f7fb",
+   "300": "#0dcaf0",
+   "700": "#04697d",
+   "900": "#024552",
+   "950": "#04242b"
+  }
+ },
+ "semantic": {
+  "light": {
+   "bg-page": "#fafafa",
+   "bg-surface": "#ffffff",
+   "bg-raised": "#ffffff",
+   "bg-subtle": "#f5f5f5",
+   "bg-hover": "#f5f5f5",
+   "bg-selected": "#e5f0ff",
+   "bg-disabled": "#ebebeb",
+   "text-primary": "#171717",
+   "text-secondary": "#4f4f4f",
+   "text-muted": "#696969",
+   "text-disabled": "#838383",
+   "text-link": "#0057db",
+   "text-on-action": "#fafafa",
+   "border-subtle": "#ebebeb",
+   "border-default": "#c9c9c9",
+   "border-control": "#838383",
+   "border-focus": "#0065ff",
+   "action-bg": "#171717",
+   "action-bg-hover": "#313131",
+   "accent": "#0065ff",
+   "success-text": "#107d32",
+   "success-bg": "#e7f4ea",
+   "danger-text": "#ca2a30",
+   "danger-bg": "#fbeaea",
+   "danger-action-bg": "#ca2a30",
+   "danger-on-action": "#ffffff",
+   "warning-text": "#8a5300",
+   "warning-bg": "#fff6dc",
+   "info-text": "#04697d",
+   "info-bg": "#e2f7fb"
+  },
+  "dark": {
+   "bg-page": "#000000",
+   "bg-surface": "#0a0a0a",
+   "bg-raised": "#171717",
+   "bg-subtle": "#171717",
+   "bg-hover": "#1f1f1f",
+   "bg-selected": "#0b1f3f",
+   "bg-disabled": "#1f1f1f",
+   "text-primary": "#ebebeb",
+   "text-secondary": "#a5a5a5",
+   "text-muted": "#a5a5a5",
+   "text-disabled": "#6e6e6e",
+   "text-link": "#6aa5ff",
+   "text-on-action": "#000000",
+   "border-subtle": "#1f1f1f",
+   "border-default": "#4f4f4f",
+   "border-control": "#838383",
+   "border-focus": "#3d8bff",
+   "action-bg": "#ebebeb",
+   "action-bg-hover": "#ffffff",
+   "accent": "#3d8bff",
+   "success-text": "#62c073",
+   "success-bg": "#0c2413",
+   "danger-text": "#ff8589",
+   "danger-bg": "#331012",
+   "danger-action-bg": "#ff8589",
+   "danger-on-action": "#000000",
+   "warning-text": "#ffc107",
+   "warning-bg": "#2e2000",
+   "info-text": "#0dcaf0",
+   "info-bg": "#04242b"
+  },
+  "contrast": {
+   "bg-page": "#ffffff",
+   "bg-surface": "#ffffff",
+   "bg-raised": "#ffffff",
+   "bg-subtle": "#ffffff",
+   "bg-hover": "#ebebeb",
+   "bg-selected": "#cfe1ff",
+   "bg-disabled": "#ffffff",
+   "text-primary": "#000000",
+   "text-secondary": "#000000",
+   "text-muted": "#171717",
+   "text-disabled": "#4f4f4f",
+   "text-link": "#00419f",
+   "text-on-action": "#ffffff",
+   "border-subtle": "#000000",
+   "border-default": "#000000",
+   "border-control": "#000000",
+   "border-focus": "#00419f",
+   "action-bg": "#000000",
+   "action-bg-hover": "#313131",
+   "accent": "#00419f",
+   "success-text": "#0b5a24",
+   "success-bg": "#ffffff",
+   "danger-text": "#9a1c21",
+   "danger-bg": "#ffffff",
+   "danger-action-bg": "#9a1c21",
+   "danger-on-action": "#ffffff",
+   "warning-text": "#5c3700",
+   "warning-bg": "#ffffff",
+   "info-text": "#024552",
+   "info-bg": "#ffffff"
+  }
+ },
+ "semanticReference": {
+  "bg-page": {
+   "role": "Page background",
+   "light": "neutral.25",
+   "dark": "neutral.1000",
+   "contrast": "neutral.0"
+  },
+  "bg-surface": {
+   "role": "Cards, grids, forms",
+   "light": "neutral.0",
+   "dark": "neutral.950",
+   "contrast": "neutral.0"
+  },
+  "bg-raised": {
+   "role": "Menus, dialogs, popovers",
+   "light": "neutral.0",
+   "dark": "neutral.900",
+   "contrast": "neutral.0"
+  },
+  "bg-subtle": {
+   "role": "Grid header, group rows",
+   "light": "neutral.50",
+   "dark": "neutral.900",
+   "contrast": "neutral.0"
+  },
+  "bg-hover": {
+   "role": "Hovered row or item",
+   "light": "neutral.50",
+   "dark": "neutral.850",
+   "contrast": "neutral.100"
+  },
+  "bg-selected": {
+   "role": "Selected row, current page",
+   "light": "blue.50",
+   "dark": "blue.950",
+   "contrast": "blue.100"
+  },
+  "bg-disabled": {
+   "role": "Disabled control",
+   "light": "neutral.100",
+   "dark": "neutral.850",
+   "contrast": "neutral.0"
+  },
+  "text-primary": {
+   "role": "Main text",
+   "light": "neutral.900",
+   "dark": "neutral.100",
+   "contrast": "neutral.1000"
+  },
+  "text-secondary": {
+   "role": "Supporting text",
+   "light": "neutral.700",
+   "dark": "neutral.400",
+   "contrast": "neutral.1000"
+  },
+  "text-muted": {
+   "role": "Hints, grid headers",
+   "light": "neutral.650",
+   "dark": "neutral.400",
+   "contrast": "neutral.900"
+  },
+  "text-disabled": {
+   "role": "Disabled text",
+   "light": "neutral.500",
+   "dark": "neutral.600",
+   "contrast": "neutral.700"
+  },
+  "text-link": {
+   "role": "Links",
+   "light": "blue.700",
+   "dark": "blue.300",
+   "contrast": "blue.800"
+  },
+  "text-on-action": {
+   "role": "Text on main button",
+   "light": "neutral.25",
+   "dark": "neutral.1000",
+   "contrast": "neutral.0"
+  },
+  "border-subtle": {
+   "role": "Dividers, card edges",
+   "light": "neutral.100",
+   "dark": "neutral.850",
+   "contrast": "neutral.1000"
+  },
+  "border-default": {
+   "role": "Buttons that also have text",
+   "light": "neutral.300",
+   "dark": "neutral.700",
+   "contrast": "neutral.1000"
+  },
+  "border-control": {
+   "role": "Input, checkbox and switch edges",
+   "light": "neutral.500",
+   "dark": "neutral.500",
+   "contrast": "neutral.1000"
+  },
+  "border-focus": {
+   "role": "Keyboard focus ring",
+   "light": "blue.600",
+   "dark": "blue.400",
+   "contrast": "blue.800"
+  },
+  "action-bg": {
+   "role": "Main button",
+   "light": "neutral.900",
+   "dark": "neutral.100",
+   "contrast": "neutral.1000"
+  },
+  "action-bg-hover": {
+   "role": "Main button, hover",
+   "light": "neutral.800",
+   "dark": "neutral.0",
+   "contrast": "neutral.800"
+  },
+  "accent": {
+   "role": "Selected control, progress, chart start",
+   "light": "blue.600",
+   "dark": "blue.400",
+   "contrast": "blue.800"
+  },
+  "success-text": {
+   "role": "Success text and icon",
+   "light": "green.600",
+   "dark": "green.300",
+   "contrast": "green.800"
+  },
+  "success-bg": {
+   "role": "Success background",
+   "light": "green.50",
+   "dark": "green.950",
+   "contrast": "neutral.0"
+  },
+  "danger-text": {
+   "role": "Error text, icon and invalid edge",
+   "light": "red.600",
+   "dark": "red.300",
+   "contrast": "red.800"
+  },
+  "danger-bg": {
+   "role": "Error background",
+   "light": "red.50",
+   "dark": "red.950",
+   "contrast": "neutral.0"
+  },
+  "danger-action-bg": {
+   "role": "Destructive button",
+   "light": "red.600",
+   "dark": "red.300",
+   "contrast": "red.800"
+  },
+  "danger-on-action": {
+   "role": "Text on destructive button",
+   "light": "neutral.0",
+   "dark": "neutral.1000",
+   "contrast": "neutral.0"
+  },
+  "warning-text": {
+   "role": "Warning text and icon",
+   "light": "amber.700",
+   "dark": "amber.300",
+   "contrast": "amber.900"
+  },
+  "warning-bg": {
+   "role": "Warning background",
+   "light": "amber.50",
+   "dark": "amber.950",
+   "contrast": "neutral.0"
+  },
+  "info-text": {
+   "role": "Information text and icon",
+   "light": "cyan.700",
+   "dark": "cyan.300",
+   "contrast": "cyan.900"
+  },
+  "info-bg": {
+   "role": "Information background",
+   "light": "cyan.50",
+   "dark": "cyan.950",
+   "contrast": "neutral.0"
+  }
+ },
+ "scales": {
+  "space": {
+   "0": 0,
+   "1": 4,
+   "2": 8,
+   "3": 12,
+   "4": 16,
+   "5": 20,
+   "6": 24,
+   "8": 32,
+   "10": 40,
+   "12": 48
+  },
+  "radius": {
+   "sm": 4,
+   "md": 6,
+   "lg": 10,
+   "full": 9999
+  },
+  "z": {
+   "sticky": 100,
+   "header": 200,
+   "drawer": 300,
+   "dialog": 400,
+   "popover": 500,
+   "toast": 600
+  },
+  "motion": {
+   "fast": "120ms",
+   "base": "200ms",
+   "slow": "320ms",
+   "ease-out": "cubic-bezier(.2,0,0,1)"
+  },
+  "breakpoint": {
+   "sm": 576,
+   "md": 768,
+   "lg": 992,
+   "xl": 1200,
+   "2xl": 1400
+  }
+ },
+ "density": {
+  "control-height": {
+   "compact": 28,
+   "regular": 32,
+   "touch": 44
+  },
+  "grid-row": {
+   "compact": 30,
+   "regular": 36,
+   "touch": 48
+  },
+  "grid-header": {
+   "compact": 30,
+   "regular": 32,
+   "touch": 44
+  },
+  "menu-item": {
+   "compact": 28,
+   "regular": 32,
+   "touch": 44
+  },
+  "field-gap": {
+   "compact": 8,
+   "regular": 12,
+   "touch": 16
+  },
+  "control-font": {
+   "compact": 13,
+   "regular": 14,
+   "touch": 16
+  }
+ },
+ "typography": {
+  "caption": {
+   "size": 12,
+   "latinLine": 18,
+   "weight": 400,
+   "arabicLine": 20
+  },
+  "body": {
+   "size": 14,
+   "latinLine": 21,
+   "weight": 400,
+   "arabicLine": 24
+  },
+  "body-strong": {
+   "size": 14,
+   "latinLine": 21,
+   "weight": 600,
+   "arabicLine": 24
+  },
+  "section": {
+   "size": 16,
+   "latinLine": 24,
+   "weight": 600,
+   "arabicLine": 28
+  },
+  "dialog-title": {
+   "size": 18,
+   "latinLine": 26,
+   "weight": 600,
+   "arabicLine": 30
+  },
+  "page-title": {
+   "size": 24,
+   "latinLine": 32,
+   "weight": 600,
+   "arabicLine": 38
+  },
+  "figure": {
+   "size": 28,
+   "latinLine": 36,
+   "weight": 700,
+   "arabicLine": 42
+  },
+  "code": {
+   "size": 13,
+   "latinLine": 20,
+   "weight": 400,
+   "arabicLine": 20
+  }
+ },
+ "component": {
+  "button-main": "background action-bg; text text-on-action; radius md; height control-height",
+  "button-default": "background bg-surface; text text-primary; edge border-default",
+  "button-danger": "background danger-action-bg; text danger-on-action",
+  "input": "background bg-surface; edge border-control; invalid edge danger-text; radius md",
+  "grid-header": "background bg-subtle; text text-muted; height grid-header",
+  "grid-row": "height grid-row; hover bg-hover; selected bg-selected; line border-subtle",
+  "nav-item": "text text-secondary; current background bg-selected and text text-primary",
+  "card": "background bg-surface; edge border-subtle; radius md",
+  "dialog": "background bg-raised; radius lg; shadow overlay",
+  "badge": "background and text from one tone pair",
+  "focus-ring": "2 px border-focus with 2 px offset"
+ }
+}
