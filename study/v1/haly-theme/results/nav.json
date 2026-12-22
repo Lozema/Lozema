@@ -31,6 +31,27 @@
    "out": false
   }
  },
+ "every theme carries the Haly name": {
+  "pass": true,
+  "detail": {
+   "ar": [
+    "هالي تيل",
+    "هالي ريد",
+    "هالي وايت",
+    "هالي بلو كلاسيك",
+    "هالي بلو",
+    "هالي بلو دارك"
+   ],
+   "en": [
+    "Haly Teal",
+    "Haly Red",
+    "Haly White",
+    "Haly Blue Classic",
+    "Haly Blue",
+    "Haly Blue Dark"
+   ]
+  }
+ },
  "ar: narrower, two arrows at the foot": {
   "pass": true,
   "detail": {
@@ -97,40 +118,11 @@
    264
   ]
  },
- "every theme carries the Haly name": {
-  "pass": true,
-  "detail": {
-   "ar": [
-    "هالي تيل",
-    "هالي ريد",
-    "هالي وايت",
-    "هالي بلو كلاسيك",
-    "هالي بلو",
-    "هالي بلو دارك"
-   ],
-   "en": [
-    "Haly Teal",
-    "Haly Red",
-    "Haly White",
-    "Haly Blue Classic",
-    "Haly Blue",
-    "Haly Blue Dark"
-   ]
-  }
- },
- "ar: no menu name is cut, and none wraps outside the library": {
-  "pass": true,
-  "detail": {}
- },
- "en: no menu name is cut, and none wraps outside the library": {
-  "pass": true,
-  "detail": {}
- },
- "1024: the header stays on screen at the end of every page": {
+ "1440: the header stays on screen at the end of every page": {
   "pass": true,
   "detail": []
  },
- "1440: the header stays on screen at the end of every page": {
+ "1024: the header stays on screen at the end of every page": {
   "pass": true,
   "detail": []
  },
@@ -141,5 +133,13 @@
  "390: the header stays on screen at the end of every page": {
   "pass": true,
   "detail": []
+ },
+ "ar: no menu name is cut, and none wraps outside the library": {
+  "pass": true,
+  "detail": {}
+ },
+ "en: no menu name is cut, and none wraps outside the library": {
+  "pass": true,
+  "detail": {}
  }
 }

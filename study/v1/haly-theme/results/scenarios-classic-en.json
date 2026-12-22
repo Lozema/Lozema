@@ -9,19 +9,19 @@
    "oneLoad": true
   }
  },
+ "04 edit pricing": {
+  "pass": true,
+  "detail": {
+   "total": true,
+   "stored": true
+  }
+ },
  "03 edit basic information": {
   "pass": true,
   "detail": {
    "name": true,
    "barcode": true,
    "header": true
-  }
- },
- "04 edit pricing": {
-  "pass": true,
-  "detail": {
-   "total": true,
-   "stored": true
   }
  },
  "02 create a product": {
@@ -121,14 +121,13 @@
    "history": true
   }
  },
- "17 refresh the browser": {
+ "15 failed save (network, server, permission)": {
   "pass": true,
   "detail": {
-   "restored": true,
-   "told": true,
-   "layout": true,
-   "tab": true,
-   "unsaved": true
+   "network": true,
+   "forbidden": true,
+   "duplicate": true,
+   "onField": true
   }
  },
  "16 cancel, with a warning when something would be lost": {
@@ -139,13 +138,22 @@
    "notSaved": true
   }
  },
- "15 failed save (network, server, permission)": {
+ "17 refresh the browser": {
   "pass": true,
   "detail": {
-   "network": true,
-   "forbidden": true,
-   "duplicate": true,
-   "onField": true
+   "restored": true,
+   "told": true,
+   "layout": true,
+   "tab": true,
+   "unsaved": true
+  }
+ },
+ "18 reopen after saving": {
+  "pass": true,
+  "detail": {
+   "value": true,
+   "loadedAgain": true,
+   "clean": true
   }
  },
  "20-21 English, left to right": {
@@ -156,14 +164,6 @@
    "side": true,
    "oneLanguage": true,
    "fields": true
-  }
- },
- "18 reopen after saving": {
-  "pass": true,
-  "detail": {
-   "value": true,
-   "loadedAgain": true,
-   "clean": true
   }
  },
  "22 restricted permissions": {
@@ -184,6 +184,16 @@
    "noRequest": true
   }
  },
+ "24 nearly empty product": {
+  "pass": true,
+  "detail": {
+   "media": true,
+   "variants": true,
+   "videos": true,
+   "ords": true,
+   "noBadText": true
+  }
+ },
  "19 layout remembered per person and company": {
   "pass": true,
   "detail": {
@@ -195,29 +205,11 @@
    "order": true
   }
  },
- "24 nearly empty product": {
-  "pass": true,
-  "detail": {
-   "media": true,
-   "variants": true,
-   "videos": true,
-   "ords": true,
-   "noBadText": true
-  }
- },
  "25 a lot of data": {
   "pass": true,
   "detail": {
    "variants": true,
    "images": true,
-   "width": true,
-   "saved": true
-  }
- },
- "28 phone, touch": {
-  "pass": true,
-  "detail": {
-   "value": true,
    "width": true,
    "saved": true
   }
@@ -231,13 +223,12 @@
    "kept": true
   }
  },
- "29 browser Back and Forward": {
+ "28 phone, touch": {
   "pass": true,
   "detail": {
-   "tabKept": true,
-   "layoutKept": true,
-   "back": true,
-   "warned": true
+   "value": true,
+   "width": true,
+   "saved": true
   }
  },
  "27 keyboard only": {
@@ -247,6 +238,15 @@
    "switched": true,
    "back": true,
    "saved": true
+  }
+ },
+ "29 browser Back and Forward": {
+  "pass": true,
+  "detail": {
+   "tabKept": true,
+   "layoutKept": true,
+   "back": true,
+   "warned": true
   }
  }
 }

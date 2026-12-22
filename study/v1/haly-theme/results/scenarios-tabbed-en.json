@@ -38,14 +38,6 @@
    "stored": true
   }
  },
- "08 change the main image": {
-  "pass": true,
-  "detail": {
-   "first": true,
-   "flag": true,
-   "header": true
-  }
- },
  "06 upload images": {
   "pass": true,
   "detail": {
@@ -64,6 +56,14 @@
    "focusKept": true
   }
  },
+ "08 change the main image": {
+  "pass": true,
+  "detail": {
+   "first": true,
+   "flag": true,
+   "header": true
+  }
+ },
  "10 switch layouts": {
   "pass": true,
   "detail": {
@@ -73,24 +73,6 @@
    "noRequest": true,
    "notDirty": true,
    "focus": true
-  }
- },
- "12 switch layouts during an upload": {
-  "pass": true,
-  "detail": {
-   "running": true,
-   "notRestarted": true,
-   "done": true,
-   "oneUpload": true
-  }
- },
- "11 switch layouts with unsaved changes": {
-  "pass": true,
-  "detail": {
-   "same": true,
-   "shown": true,
-   "stillUnsaved": true,
-   "noSave": true
   }
  },
  "09 switch tabs": {
@@ -108,6 +90,24 @@
    "log": true,
    "kept": true,
    "noRequest": true
+  }
+ },
+ "11 switch layouts with unsaved changes": {
+  "pass": true,
+  "detail": {
+   "same": true,
+   "shown": true,
+   "stillUnsaved": true,
+   "noSave": true
+  }
+ },
+ "12 switch layouts during an upload": {
+  "pass": true,
+  "detail": {
+   "running": true,
+   "notRestarted": true,
+   "done": true,
+   "oneUpload": true
   }
  },
  "13 errors in sections that are not open": {
@@ -133,6 +133,14 @@
    "history": true
   }
  },
+ "16 cancel, with a warning when something would be lost": {
+  "pass": false,
+  "detail": {
+   "stay": true,
+   "left": false,
+   "notSaved": true
+  }
+ },
  "15 failed save (network, server, permission)": {
   "pass": true,
   "detail": {
@@ -140,14 +148,6 @@
    "forbidden": true,
    "duplicate": true,
    "onField": true
-  }
- },
- "16 cancel, with a warning when something would be lost": {
-  "pass": true,
-  "detail": {
-   "stay": true,
-   "left": true,
-   "notSaved": true
   }
  },
  "17 refresh the browser": {
@@ -235,15 +235,6 @@
    "kept": true
   }
  },
- "29 browser Back and Forward": {
-  "pass": true,
-  "detail": {
-   "tabKept": true,
-   "layoutKept": true,
-   "back": true,
-   "warned": true
-  }
- },
  "27 keyboard only": {
   "pass": true,
   "detail": {
@@ -264,6 +255,15 @@
    "menu": true,
    "seen": true,
    "saved": true
+  }
+ },
+ "29 browser Back and Forward": {
+  "pass": true,
+  "detail": {
+   "tabKept": true,
+   "layoutKept": true,
+   "back": true,
+   "warned": true
   }
  }
 }

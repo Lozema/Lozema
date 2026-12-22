@@ -1,5 +1,5 @@
 """Adds Haly to app/. Every edit must find its text exactly once, so a changed base stops the build instead of giving a half theme."""
-import json, os, re, runpy
+import shutil, json, os, re, runpy
 from urllib.parse import quote
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); A = os.path.join(ROOT, 'app')
 S = runpy.run_path(os.path.join(HERE, 'haly.tokens.py')); P, SEM, COMP, SCRIM = S['PRIMITIVES'], S['SEMANTIC'], S['COMPONENT'], S['SCRIM']
@@ -54,6 +54,13 @@ html[data-lz-theme] .top .brand:focus-visible{{outline-color:#fff;outline-offset
 @media (max-width:1199px){{{L} i{{inline-size:32px}}html[data-lz-theme] .top .brand i{{inline-size:48px}}{L} i::after{{inline-size:22px;block-size:20px;-webkit-mask-image:var(--logo-mark);mask-image:var(--logo-mark)}}}}
 '''
 s += '''/* back to the previous page: an arrow before the logo, against the reading direction */
+/* the logo in motion, the owner's animation: two arrows become the L, then the name opens. Small screens show the first half, up to the L. It plays once and leaves the still logo */
+.brand i{position:relative;overflow:hidden}.brand i::before{content:"";position:absolute;visibility:hidden;inline-size:139.5px;block-size:20.74px;left:calc(50% - 69.75px);top:calc(50% - 10.37px);background:url(logo-motion.png) 0 0/100% 6800% no-repeat}
+@keyframes logo-still{from,to{visibility:hidden}}
+@keyframes logo-frames{from{visibility:visible;background-position:0 0}11.69%{background-position:0 0;animation-timing-function:steps(68,jump-none)}to{visibility:visible;background-position:0 100%}}
+@keyframes logo-frames-small{from{visibility:visible;background-position:0 13.433%}33%{background-position:0 13.433%;animation-timing-function:steps(20,jump-none)}to{visibility:visible;background-position:0 41.791%}}
+@media (prefers-reduced-motion:no-preference){.brand i.play::before{animation:logo-frames 3.08s both}.brand i.play::after{animation:logo-still 3.08s}}
+@media (max-width:1199px){.brand i::before{inline-size:158.3px;block-size:23.54px;left:calc(50% - 79.15px);top:calc(50% - 11.77px)}.brand i.play::before{animation-name:logo-frames-small;animation-duration:1.2s}.brand i.play::after{animation-duration:1.2s}}
 /* a narrower side menu, 240px in Arabic and 264 in English instead of 322, and two arrows at the foot of the icon rail that close it and open it again */
 @media (min-width:992px){body:not(.rail-only){--side:240px}:lang(en)>body:not(.rail-only){--side:264px}}
 .side-nav:has(#side-b){grid-template-rows:minmax(0,1fr) auto}.side-nav:has(#side-b)>.nav{grid-area:1/2/3/3}.side-nav>.rail:has(#side-b){grid-area:2/1}#side-b{gap:0}#side-b .icon+.icon{margin-inline-start:-10px}
@@ -94,6 +101,16 @@ write('assets/catalog.js', c)
 a = once(a, "join('') : ''}</nav>${rail ? '' :", "join('') : ''}</nav>${drawer ? '' : `<div class=\"rail\"><button type=\"button\" class=\"btn quiet icon-only\" id=\"side-b\" aria-label=\"${rail ? T('إظهار القائمة الجانبية', 'Show the side menu') : T('إخفاء القائمة الجانبية', 'Hide the side menu')}\" data-tip=\"${rail ? T('إظهار القائمة الجانبية', 'Show the side menu') : T('إخفاء القائمة الجانبية', 'Hide the side menu')}\">${icon(rail ? 'next' : 'back').repeat(2)}</button></div>`}${rail ? '' :")
 a = once(a, "const b = e.target.closest('#nav-b'); if (!b) return;", "const b = e.target.closest('#nav-b,#side-b'); if (!b) return;")
 a = once(a, "LZ.save(); paintNav(); LZ.headShift(); }", "LZ.save(); paintNav(); LZ.headShift(); if (b.id === 'side-b') $('#side-b')?.focus(); }")
+# the logo moves once when the app opens, after signing in, and whenever the pointer comes to it. Never in a loop: WCAG 2.2.2 asks for a pause button then. Not at all for people who asked for less motion.
+shutil.copyfile(os.path.join(HERE, 'logo-motion.png'), os.path.join(A, 'assets/logo-motion.png'))
+a = once(a, "const shell = () => {\n", '''const film = new Image(); film.src = 'assets/logo-motion.png'; let opened = '';
+const playLogo = i => { if (i && !matchMedia('(prefers-reduced-motion:reduce)').matches) film.decode().then(() => i.classList.add('play')).catch(() => {}); };
+const openLogo = () => { const k = route.name === 'sign-in' ? 'sign-in' : 'app'; if (k !== opened) { opened = k; playLogo($('.brand i')); } };
+document.addEventListener('animationend', e => { if (/^logo-frames/.test(e.animationName)) e.target.classList.remove('play'); });
+document.addEventListener('mouseover', e => { const b = e.target.closest?.('.brand'); if (b && !b.contains(e.relatedTarget)) playLogo($('i', b)); });
+const shell = () => {
+''')
+a = once(a, "takeFilters(); p(view(), route.arg); LZ.enhance(view()); }", "takeFilters(); p(view(), route.arg); LZ.enhance(view()); } openLogo();")
 # back button in the header. The trail holds only pages of this visit, so it never leaves the app; without one it goes to the dashboard. The unsaved changes question still comes first.
 a = once(a, '''<a class="brand" href="#dashboard" aria-label="Lozema">''', '''${ibtn('arrow', T('الرجوع إلى الصفحة السابقة', 'Back to the previous page'), { id: 'back-b', a: 'data-act="back"' })}<a class="brand" href="#dashboard" aria-label="Lozema">''')
 a = once(a, "const shell = () => {\n", "let trail = null;\nconst paintBack = () => { trail ??= [lastHash]; const b = $('#back-b'); if (b) b.disabled = trail.length < 2 && route.name === 'dashboard'; };\nconst moved = (from, to) => { trail ??= [from]; trail[trail.length - 1] = from; if (from === 'sign-in' || to === 'sign-in') trail = [to]; else if (trail.at(-2) === to) trail.pop(); else if (from !== to) trail.push(to); };\nconst shell = () => {\n")
