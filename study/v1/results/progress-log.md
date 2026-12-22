@@ -24,7 +24,7 @@
 | 2026-12-22 | ST-19, ST-20 | Changed | Changing language now keeps typed values instead of asking first. The preview showed that nothing is lost, so the question was not needed. |
 | 2026-12-22 | RV-01, RV-02 | Review | Coverage, risks, quality plan and 42 detailed build tasks written. |
 | 2026-12-22 | RV-03 | In Progress | Approval checklist and handoff ready. Waiting for the owner. |
-| 2026-12-22 | - | Pushed | The owner asked for a commit and push. Results and preview are on the branch `study/v1-research-and-preview`. This is not an approval of G1. |
+| 2026-12-22 | - | Pushed | The owner asked for a commit and push. Results and preview were merged into `main`, and later work goes directly on `main`. This is not an approval of G1. |
 
 ## Next
 

@@ -4,7 +4,7 @@
 
 ## Where things stand
 
-Research, specifications, the HTML preview and the build plan are finished by Claude and wait for Husam's review. Work stops at gate G1. No product code exists. The study results and the preview were committed and pushed to the branch `study/v1-research-and-preview` at the owner's request. `main` is unchanged.
+Research, specifications, the HTML preview and the build plan are finished by Claude and wait for Husam's review. Work stops at gate G1. No product code exists. The study results and the preview are on `main`, at the owner's request.
 
 ## Counts
 
@@ -28,6 +28,7 @@ Research, specifications, the HTML preview and the build plan are finished by Cl
 
 ## Rules that stay
 
+- Work directly on `main`. The owner does not want extra branches.
 - No push, release, deployment or DNS change without the owner's request.
 - Private reference pictures stay outside this repository.
 - Owner-written prompts are not edited.
