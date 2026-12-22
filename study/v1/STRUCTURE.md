@@ -7,7 +7,7 @@ Read README.md in this directory in full. It is the controlling research task sp
 - ASP.NET Core and C# are the mandatory core of the eventual admin application, not merely an optional integration.
 - Use Serenity Free / Serene as the initial admin foundation. No paid StartSharp dependencies or copied commercial implementation.
 - Plan a complete reusable design system and component library, not just a dashboard theme. React + TypeScript is the planned reusable UI package; document native Serenity integration and evaluate runtime compatibility before implementation.
-- PostgreSQL is the intended reference application database. English LTR and Arabic RTL, desktop/tablet/mobile.
+- PostgreSQL is the intended reference application database. Arabic RTL by default and English LTR, desktop/tablet/mobile.
 - Public open-source project; MIT applies only to original or appropriately licensed contributions. Preserve dependency notices and provenance. Do not commit proprietary screenshots, assets, secrets, session cookies or private research data.
 - Do not touch other ORNEV/SWVT repositories, applications, infrastructure or DNS.
 
@@ -54,3 +54,6 @@ Show a navigable standalone preview with dashboard, searchable catalog/table, ad
 
 ## Definition of done for study v1
 All ten README tasks have evidence or an explicit blocker; licensing and source limitations recorded; static review demo works; component and integration inventories are complete within documented coverage; proposed implementation tasks are dependency-ordered and blocked pending G1. No production implementation has begun.
+
+## Mandatory Arabic-first policy and execution entry point
+Arabic is the default locale and RTL is the native layout direction from first render. English LTR is fully supported. Apply the detailed requirements in prompts/05-ARABIC-ADMIN-ARCHITECTURE.md to every stage, including evidence collection, tokens, component specifications, HTML demo, .NET localization and production testing. Start with [START.md](START.md); it requires Claude to verify and install the requested Wayfind skill, read all ten numbered prompts in [prompts/](prompts/), and synthesize its own dependency-ordered task plan before starting research. Prompts 01–07 cover research, static preview and owner review. Prompts 08–10 are blocked until explicit G1 approval. Existing governance remains mandatory.
