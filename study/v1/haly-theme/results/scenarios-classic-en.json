@@ -9,19 +9,19 @@
    "oneLoad": true
   }
  },
- "04 edit pricing": {
-  "pass": true,
-  "detail": {
-   "total": true,
-   "stored": true
-  }
- },
  "03 edit basic information": {
   "pass": true,
   "detail": {
    "name": true,
    "barcode": true,
    "header": true
+  }
+ },
+ "04 edit pricing": {
+  "pass": true,
+  "detail": {
+   "total": true,
+   "stored": true
   }
  },
  "02 create a product": {
@@ -38,13 +38,13 @@
    "stored": true
   }
  },
- "07 reorder images (drag, buttons, keyboard)": {
+ "06 upload images": {
   "pass": true,
   "detail": {
-   "drag": true,
-   "button": true,
-   "keyboard": true,
-   "focusKept": true
+   "progress": true,
+   "added": true,
+   "shown": true,
+   "wrongTypeRefused": true
   }
  },
  "08 change the main image": {
@@ -55,13 +55,13 @@
    "header": true
   }
  },
- "06 upload images": {
+ "07 reorder images (drag, buttons, keyboard)": {
   "pass": true,
   "detail": {
-   "progress": true,
-   "added": true,
-   "shown": true,
-   "wrongTypeRefused": true
+   "drag": true,
+   "button": true,
+   "keyboard": true,
+   "focusKept": true
   }
  },
  "09 switch Details, History and Orders": {
@@ -121,6 +121,16 @@
    "history": true
   }
  },
+ "17 refresh the browser": {
+  "pass": true,
+  "detail": {
+   "restored": true,
+   "told": true,
+   "layout": true,
+   "tab": true,
+   "unsaved": true
+  }
+ },
  "16 cancel, with a warning when something would be lost": {
   "pass": true,
   "detail": {
@@ -138,24 +148,6 @@
    "onField": true
   }
  },
- "17 refresh the browser": {
-  "pass": true,
-  "detail": {
-   "restored": true,
-   "told": true,
-   "layout": true,
-   "tab": true,
-   "unsaved": true
-  }
- },
- "18 reopen after saving": {
-  "pass": true,
-  "detail": {
-   "value": true,
-   "loadedAgain": true,
-   "clean": true
-  }
- },
  "20-21 English, left to right": {
   "pass": true,
   "detail": {
@@ -164,6 +156,14 @@
    "side": true,
    "oneLanguage": true,
    "fields": true
+  }
+ },
+ "18 reopen after saving": {
+  "pass": true,
+  "detail": {
+   "value": true,
+   "loadedAgain": true,
+   "clean": true
   }
  },
  "22 restricted permissions": {
@@ -231,15 +231,6 @@
    "kept": true
   }
  },
- "27 keyboard only": {
-  "pass": true,
-  "detail": {
-   "fields": true,
-   "switched": true,
-   "back": true,
-   "saved": true
-  }
- },
  "29 browser Back and Forward": {
   "pass": true,
   "detail": {
@@ -247,6 +238,15 @@
    "layoutKept": true,
    "back": true,
    "warned": true
+  }
+ },
+ "27 keyboard only": {
+  "pass": true,
+  "detail": {
+   "fields": true,
+   "switched": true,
+   "back": true,
+   "saved": true
   }
  }
 }

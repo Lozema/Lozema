@@ -38,13 +38,12 @@
    "stored": true
   }
  },
- "07 reorder images (drag, buttons, keyboard)": {
+ "08 change the main image": {
   "pass": true,
   "detail": {
-   "drag": true,
-   "button": true,
-   "keyboard": true,
-   "focusKept": true
+   "first": true,
+   "flag": true,
+   "header": true
   }
  },
  "06 upload images": {
@@ -56,12 +55,13 @@
    "wrongTypeRefused": true
   }
  },
- "08 change the main image": {
+ "07 reorder images (drag, buttons, keyboard)": {
   "pass": true,
   "detail": {
-   "first": true,
-   "flag": true,
-   "header": true
+   "drag": true,
+   "button": true,
+   "keyboard": true,
+   "focusKept": true
   }
  },
  "10 switch layouts": {
@@ -133,14 +133,6 @@
    "history": true
   }
  },
- "16 cancel, with a warning when something would be lost": {
-  "pass": true,
-  "detail": {
-   "stay": true,
-   "left": true,
-   "notSaved": true
-  }
- },
  "15 failed save (network, server, permission)": {
   "pass": true,
   "detail": {
@@ -148,6 +140,14 @@
    "forbidden": true,
    "duplicate": true,
    "onField": true
+  }
+ },
+ "16 cancel, with a warning when something would be lost": {
+  "pass": true,
+  "detail": {
+   "stay": true,
+   "left": true,
+   "notSaved": true
   }
  },
  "17 refresh the browser": {
@@ -187,6 +187,16 @@
    "saves": true
   }
  },
+ "24 nearly empty product": {
+  "pass": true,
+  "detail": {
+   "media": true,
+   "variants": true,
+   "videos": true,
+   "ords": true,
+   "noBadText": true
+  }
+ },
  "19 layout remembered per person and company": {
   "pass": true,
   "detail": {
@@ -196,16 +206,6 @@
    "company": true,
    "back": true,
    "order": true
-  }
- },
- "24 nearly empty product": {
-  "pass": true,
-  "detail": {
-   "media": true,
-   "variants": true,
-   "videos": true,
-   "ords": true,
-   "noBadText": true
   }
  },
  "23 read-only access": {
@@ -235,6 +235,15 @@
    "kept": true
   }
  },
+ "29 browser Back and Forward": {
+  "pass": true,
+  "detail": {
+   "tabKept": true,
+   "layoutKept": true,
+   "back": true,
+   "warned": true
+  }
+ },
  "27 keyboard only": {
   "pass": true,
   "detail": {
@@ -255,15 +264,6 @@
    "menu": true,
    "seen": true,
    "saved": true
-  }
- },
- "29 browser Back and Forward": {
-  "pass": true,
-  "detail": {
-   "tabKept": true,
-   "layoutKept": true,
-   "back": true,
-   "warned": true
   }
  }
 }

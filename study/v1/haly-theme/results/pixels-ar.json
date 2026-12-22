@@ -3,11 +3,11 @@
   "pass": true,
   "detail": "7 pages equal"
  },
- "azure-accessible": {
+ "azure-classic": {
   "pass": true,
   "detail": "7 pages equal"
  },
- "azure-classic": {
+ "azure-accessible": {
   "pass": true,
   "detail": "7 pages equal"
  },

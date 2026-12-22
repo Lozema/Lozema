@@ -9,19 +9,19 @@
    "oneLoad": true
   }
  },
+ "04 edit pricing": {
+  "pass": true,
+  "detail": {
+   "total": true,
+   "stored": true
+  }
+ },
  "03 edit basic information": {
   "pass": true,
   "detail": {
    "name": true,
    "barcode": true,
    "header": true
-  }
- },
- "04 edit pricing": {
-  "pass": true,
-  "detail": {
-   "total": true,
-   "stored": true
   }
  },
  "02 create a product": {
@@ -38,6 +38,14 @@
    "stored": true
   }
  },
+ "08 change the main image": {
+  "pass": true,
+  "detail": {
+   "first": true,
+   "flag": true,
+   "header": true
+  }
+ },
  "07 reorder images (drag, buttons, keyboard)": {
   "pass": true,
   "detail": {
@@ -45,14 +53,6 @@
    "button": true,
    "keyboard": true,
    "focusKept": true
-  }
- },
- "08 change the main image": {
-  "pass": true,
-  "detail": {
-   "first": true,
-   "flag": true,
-   "header": true
   }
  },
  "06 upload images": {
@@ -121,16 +121,6 @@
    "history": true
   }
  },
- "17 refresh the browser": {
-  "pass": true,
-  "detail": {
-   "restored": true,
-   "told": true,
-   "layout": true,
-   "tab": true,
-   "unsaved": true
-  }
- },
  "16 cancel, with a warning when something would be lost": {
   "pass": true,
   "detail": {
@@ -146,6 +136,16 @@
    "forbidden": true,
    "duplicate": true,
    "onField": true
+  }
+ },
+ "17 refresh the browser": {
+  "pass": true,
+  "detail": {
+   "restored": true,
+   "told": true,
+   "layout": true,
+   "tab": true,
+   "unsaved": true
   }
  },
  "18 reopen after saving": {
@@ -184,16 +184,6 @@
    "noRequest": true
   }
  },
- "24 nearly empty product": {
-  "pass": true,
-  "detail": {
-   "media": true,
-   "variants": true,
-   "videos": true,
-   "ords": true,
-   "noBadText": true
-  }
- },
  "19 layout remembered per person and company": {
   "pass": true,
   "detail": {
@@ -203,6 +193,16 @@
    "company": true,
    "back": true,
    "order": true
+  }
+ },
+ "24 nearly empty product": {
+  "pass": true,
+  "detail": {
+   "media": true,
+   "variants": true,
+   "videos": true,
+   "ords": true,
+   "noBadText": true
   }
  },
  "25 a lot of data": {

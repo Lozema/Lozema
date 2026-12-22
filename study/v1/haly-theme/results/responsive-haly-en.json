@@ -27,14 +27,14 @@
    "bad": []
   }
  },
- "1920 px": {
+ "360 px": {
   "pass": true,
   "detail": {
    "pages": 20,
    "bad": []
   }
  },
- "360 px": {
+ "1920 px": {
   "pass": true,
   "detail": {
    "pages": 20,

@@ -1,4 +1,11 @@
 {
+ "1440 px": {
+  "pass": true,
+  "detail": {
+   "pages": 20,
+   "bad": []
+  }
+ },
  "320 px": {
   "pass": true,
   "detail": {
@@ -7,13 +14,6 @@
   }
  },
  "768 px": {
-  "pass": true,
-  "detail": {
-   "pages": 20,
-   "bad": []
-  }
- },
- "1440 px": {
   "pass": true,
   "detail": {
    "pages": 20,

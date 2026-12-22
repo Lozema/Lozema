@@ -47,14 +47,6 @@
    "focusKept": true
   }
  },
- "08 change the main image": {
-  "pass": true,
-  "detail": {
-   "first": true,
-   "flag": true,
-   "header": true
-  }
- },
  "06 upload images": {
   "pass": true,
   "detail": {
@@ -62,6 +54,14 @@
    "added": true,
    "shown": true,
    "wrongTypeRefused": true
+  }
+ },
+ "08 change the main image": {
+  "pass": true,
+  "detail": {
+   "first": true,
+   "flag": true,
+   "header": true
   }
  },
  "10 switch layouts": {

@@ -1,4 +1,7 @@
 {
+ "on when a page is opened by its address": {
+  "pass": true
+ },
  "1440 en: logo fills the header, arrow before it, nothing overlaps": {
   "pass": true,
   "detail": {
@@ -8,6 +11,9 @@
    "over": false,
    "out": false
   }
+ },
+ "off on the dashboard at the start": {
+  "pass": true
  },
  "1024 ar: logo fills the header, arrow before it, nothing overlaps": {
   "pass": true,
@@ -19,9 +25,6 @@
    "out": false
   }
  },
- "off on the dashboard at the start": {
-  "pass": true
- },
  "820 ar: logo fills the header, arrow before it, nothing overlaps": {
   "pass": true,
   "detail": {
@@ -32,7 +35,7 @@
    "out": false
   }
  },
- "390 ar: logo fills the header, arrow before it, nothing overlaps": {
+ "375 en: logo fills the header, arrow before it, nothing overlaps": {
   "pass": true,
   "detail": {
    "full": true,
@@ -62,10 +65,7 @@
    "out": false
   }
  },
- "on when a page is opened by its address": {
-  "pass": true
- },
- "375 en: logo fills the header, arrow before it, nothing overlaps": {
+ "390 ar: logo fills the header, arrow before it, nothing overlaps": {
   "pass": true,
   "detail": {
    "full": true,
@@ -97,7 +97,7 @@
  },
  "goes to the dashboard then, not out of the app": {
   "pass": true,
-  "detail": "http://127.0.0.1:40449/index.html#dashboard"
+  "detail": "http://127.0.0.1:37301/index.html#dashboard"
  },
  "steps back one page at a time, then turns off": {
   "pass": true,
