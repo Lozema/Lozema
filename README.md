@@ -1,2 +1,2 @@
-# HALY
-HALY UI 1.1
+# Lozema
+Lozema UI 1.1
