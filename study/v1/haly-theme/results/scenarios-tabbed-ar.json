@@ -38,6 +38,14 @@
    "stored": true
   }
  },
+ "08 change the main image": {
+  "pass": true,
+  "detail": {
+   "first": true,
+   "flag": true,
+   "header": true
+  }
+ },
  "06 upload images": {
   "pass": true,
   "detail": {
@@ -45,14 +53,6 @@
    "added": true,
    "shown": true,
    "wrongTypeRefused": true
-  }
- },
- "08 change the main image": {
-  "pass": true,
-  "detail": {
-   "first": true,
-   "flag": true,
-   "header": true
   }
  },
  "07 reorder images (drag, buttons, keyboard)": {
@@ -84,6 +84,15 @@
    "oneUpload": true
   }
  },
+ "11 switch layouts with unsaved changes": {
+  "pass": true,
+  "detail": {
+   "same": true,
+   "shown": true,
+   "stillUnsaved": true,
+   "noSave": true
+  }
+ },
  "09 switch tabs": {
   "pass": true,
   "detail": {
@@ -99,15 +108,6 @@
    "log": true,
    "kept": true,
    "noRequest": true
-  }
- },
- "11 switch layouts with unsaved changes": {
-  "pass": true,
-  "detail": {
-   "same": true,
-   "shown": true,
-   "stillUnsaved": true,
-   "noSave": true
   }
  },
  "13 errors in sections that are not open": {
@@ -133,6 +133,14 @@
    "history": true
   }
  },
+ "16 cancel, with a warning when something would be lost": {
+  "pass": true,
+  "detail": {
+   "stay": true,
+   "left": true,
+   "notSaved": true
+  }
+ },
  "15 failed save (network, server, permission)": {
   "pass": true,
   "detail": {
@@ -140,14 +148,6 @@
    "forbidden": true,
    "duplicate": true,
    "onField": true
-  }
- },
- "16 cancel, with a warning when something would be lost": {
-  "pass": false,
-  "detail": {
-   "stay": true,
-   "left": false,
-   "notSaved": true
   }
  },
  "17 refresh the browser": {
@@ -160,6 +160,14 @@
    "unsaved": true
   }
  },
+ "18 reopen after saving": {
+  "pass": true,
+  "detail": {
+   "value": true,
+   "loadedAgain": true,
+   "clean": true
+  }
+ },
  "20-21 Arabic, right to left": {
   "pass": true,
   "detail": {
@@ -168,14 +176,6 @@
    "side": true,
    "oneLanguage": true,
    "fields": true
-  }
- },
- "18 reopen after saving": {
-  "pass": true,
-  "detail": {
-   "value": true,
-   "loadedAgain": true,
-   "clean": true
   }
  },
  "22 restricted permissions": {
@@ -187,16 +187,6 @@
    "saves": true
   }
  },
- "24 nearly empty product": {
-  "pass": true,
-  "detail": {
-   "media": true,
-   "variants": true,
-   "videos": true,
-   "ords": true,
-   "noBadText": true
-  }
- },
  "19 layout remembered per person and company": {
   "pass": true,
   "detail": {
@@ -206,6 +196,16 @@
    "company": true,
    "back": true,
    "order": true
+  }
+ },
+ "24 nearly empty product": {
+  "pass": true,
+  "detail": {
+   "media": true,
+   "variants": true,
+   "videos": true,
+   "ords": true,
+   "noBadText": true
   }
  },
  "23 read-only access": {

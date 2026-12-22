@@ -38,13 +38,13 @@
    "stored": true
   }
  },
- "06 upload images": {
+ "07 reorder images (drag, buttons, keyboard)": {
   "pass": true,
   "detail": {
-   "progress": true,
-   "added": true,
-   "shown": true,
-   "wrongTypeRefused": true
+   "drag": true,
+   "button": true,
+   "keyboard": true,
+   "focusKept": true
   }
  },
  "08 change the main image": {
@@ -55,13 +55,13 @@
    "header": true
   }
  },
- "07 reorder images (drag, buttons, keyboard)": {
+ "06 upload images": {
   "pass": true,
   "detail": {
-   "drag": true,
-   "button": true,
-   "keyboard": true,
-   "focusKept": true
+   "progress": true,
+   "added": true,
+   "shown": true,
+   "wrongTypeRefused": true
   }
  },
  "09 switch Details, History and Orders": {
@@ -121,16 +121,6 @@
    "history": true
   }
  },
- "17 refresh the browser": {
-  "pass": true,
-  "detail": {
-   "restored": true,
-   "told": true,
-   "layout": true,
-   "tab": true,
-   "unsaved": true
-  }
- },
  "16 cancel, with a warning when something would be lost": {
   "pass": true,
   "detail": {
@@ -146,6 +136,16 @@
    "forbidden": true,
    "duplicate": true,
    "onField": true
+  }
+ },
+ "17 refresh the browser": {
+  "pass": true,
+  "detail": {
+   "restored": true,
+   "told": true,
+   "layout": true,
+   "tab": true,
+   "unsaved": true
   }
  },
  "18 reopen after saving": {
@@ -231,15 +231,6 @@
    "saved": true
   }
  },
- "29 browser Back and Forward": {
-  "pass": true,
-  "detail": {
-   "tabKept": true,
-   "layoutKept": true,
-   "back": true,
-   "warned": true
-  }
- },
  "27 keyboard only": {
   "pass": true,
   "detail": {
@@ -247,6 +238,15 @@
    "switched": true,
    "back": true,
    "saved": true
+  }
+ },
+ "29 browser Back and Forward": {
+  "pass": true,
+  "detail": {
+   "tabKept": true,
+   "layoutKept": true,
+   "back": true,
+   "warned": true
   }
  }
 }

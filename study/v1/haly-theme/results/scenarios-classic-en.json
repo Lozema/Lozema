@@ -47,14 +47,6 @@
    "wrongTypeRefused": true
   }
  },
- "08 change the main image": {
-  "pass": true,
-  "detail": {
-   "first": true,
-   "flag": true,
-   "header": true
-  }
- },
  "07 reorder images (drag, buttons, keyboard)": {
   "pass": true,
   "detail": {
@@ -62,6 +54,14 @@
    "button": true,
    "keyboard": true,
    "focusKept": true
+  }
+ },
+ "08 change the main image": {
+  "pass": true,
+  "detail": {
+   "first": true,
+   "flag": true,
+   "header": true
   }
  },
  "09 switch Details, History and Orders": {
@@ -121,6 +121,14 @@
    "history": true
   }
  },
+ "16 cancel, with a warning when something would be lost": {
+  "pass": true,
+  "detail": {
+   "stay": true,
+   "left": true,
+   "notSaved": true
+  }
+ },
  "15 failed save (network, server, permission)": {
   "pass": true,
   "detail": {
@@ -128,14 +136,6 @@
    "forbidden": true,
    "duplicate": true,
    "onField": true
-  }
- },
- "16 cancel, with a warning when something would be lost": {
-  "pass": true,
-  "detail": {
-   "stay": true,
-   "left": true,
-   "notSaved": true
   }
  },
  "17 refresh the browser": {
