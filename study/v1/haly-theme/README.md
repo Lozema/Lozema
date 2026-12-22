@@ -4,7 +4,7 @@ A color theme for the Lozema preview: brown-gray header (#47423e, chosen by the 
 
 - `sh build.sh` builds `app/` from the product page pilot next door plus this theme. The pilot's own files are never edited.
 - `src/haly.tokens.py` is the only place where the colors are written: primitives, semantic tokens, component tokens.
-- `src/logo.svg` and `src/logo-mark.svg` are the owner's logo, traced from the picture supplied on 2026-12-22. Haly and Haly Red show it in white on its own red box, #e31f01; phones and tablets, up to 1199px, show the L alone. Other themes keep the placeholder.
+- `src/logo.svg` and `src/logo-mark.svg` are the owner's logo, traced from the picture supplied on 2026-12-22. Every theme in this preview shows it in white on its own red box, #e31f01; phones and tablets, up to 1199px, show the L alone. The pilot's own files keep the placeholder.
 - `src/haly-red.tokens.py` is Haly Red: a copy of Haly with the Ornev app colors given by the owner. It holds only what differs. `haly-red.tokens.json` lists every value and what is kept from Haly.
 - `haly.tokens.json` holds the same tokens as data. It is written by the build.
 - `AXE=axe.min.js sh tests/run.sh [rules|sizes|red|a11y|pages|product]` runs the checks. Results are in `results/`.

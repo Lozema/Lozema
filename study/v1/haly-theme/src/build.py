@@ -39,9 +39,9 @@ s = once(s, '.input[aria-invalid=true]:focus-visible{box-shadow:0 0 0 var(--loze
 s = once(s, '.search-btn{justify-content:flex-start;color:var(--lozema-text-muted);', '.search-btn{justify-content:flex-start;background:var(--lozema-header-search-bg);color:var(--lozema-header-search-text);')
 s = once(s, 'calc(100% - 440px));border-color:var(--lozema-border-default)}', 'calc(100% - 440px));border-color:var(--lozema-header-search-border)}.search-btn kbd{color:var(--lozema-header-search-key)}')
 s = once(s, '.search-btn:hover{border-color:var(--lozema-text-muted)}', '.search-btn:hover{border-color:var(--lozema-header-search-edge-hover)}')
-# the owner's logo: white on its own red box, the same in every theme from Haly on. The older themes keep the placeholder mark, so they stay as they were.
+# the owner's logo: white on its own red box, the same in every theme. It is not a color token, so no theme changes its values.
 svg = lambda f: 'url("data:image/svg+xml,' + quote(open(os.path.join(HERE, f), encoding='utf-8').read().strip(), safe=" =:/'(),") + '")'
-L = 'html:is([data-lz-theme=haly],[data-lz-theme=haly-red]) .brand'
+L = 'html[data-lz-theme] .brand'
 s += f'''
 /* Logo, made by haly-theme/src/build.py from logo.svg and logo-mark.svg. Its red is the red of the supplied picture. Phones and tablets show the L alone. */
 {L}{{--logo:{svg('logo.svg')};--logo-mark:{svg('logo-mark.svg')}}}
