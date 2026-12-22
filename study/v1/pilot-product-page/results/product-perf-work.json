@@ -1,0 +1,63 @@
+{
+ "product-1": {
+  "layout switch": {
+   "median": 28.8,
+   "p95": 41.2,
+   "samples": 12
+  },
+  "first tab opening": {
+   "median": 14.1,
+   "p95": 19,
+   "samples": 9
+  },
+  "tab switch": {
+   "median": 10.1,
+   "p95": 17.8,
+   "samples": 27
+  },
+  "typing": {
+   "median": 9.4,
+   "p95": 10.4,
+   "samples": 20
+  },
+  "requestsDuringAllOfThis": {
+   "load": 0,
+   "save": 0,
+   "upload": 0
+  }
+ },
+ "product-9001": {
+  "layout switch": {
+   "median": 44.9,
+   "p95": 60.6,
+   "samples": 12
+  },
+  "first tab opening": {
+   "median": 17.7,
+   "p95": 25.9,
+   "samples": 9
+  },
+  "tab switch": {
+   "median": 12.9,
+   "p95": 26.1,
+   "samples": 27
+  },
+  "typing": {
+   "median": 10.3,
+   "p95": 13.8,
+   "samples": 20
+  },
+  "requestsDuringAllOfThis": {
+   "load": 0,
+   "save": 0,
+   "upload": 0
+  }
+ },
+ "before": {
+  "typing": {
+   "median": 9.6,
+   "p95": 10,
+   "samples": 20
+  }
+ }
+}

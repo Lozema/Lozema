@@ -1,0 +1,164 @@
+{
+ "1440x900": {
+  "classic": {
+   "formStartsAt": 340,
+   "titleArea": 62,
+   "tabRow": 39,
+   "fieldsSeenAtFirst": 8,
+   "pageHeight": 6118,
+   "windows": 6.8,
+   "averageSteps": 4.2,
+   "mostSteps": 9,
+   "fieldsWithinOneStep": 11,
+   "fields": 41,
+   "averageScroll": 2345
+  },
+  "tabbed": {
+   "formStartsAt": 332,
+   "titleArea": 64,
+   "tabRow": 39,
+   "fieldsSeenAtFirst": 8,
+   "pageHeight": 1322,
+   "heightOfEachTab": {
+    "basic": 900,
+    "pricing": 1190,
+    "text": 1222,
+    "specs": 1071,
+    "ship": 900,
+    "more": 900,
+    "media": 1322,
+    "vars": 900,
+    "log": 1249
+   },
+   "windows": 1.5,
+   "averageSteps": 0.9,
+   "mostSteps": 2,
+   "fieldsWithinOneStep": 37,
+   "fields": 41,
+   "averageScroll": 10
+  }
+ },
+ "1366x768": {
+  "classic": {
+   "formStartsAt": 340,
+   "titleArea": 62,
+   "tabRow": 39,
+   "fieldsSeenAtFirst": 6,
+   "pageHeight": 6069,
+   "windows": 7.9,
+   "averageSteps": 5,
+   "mostSteps": 10,
+   "fieldsWithinOneStep": 11,
+   "fields": 41,
+   "averageScroll": 2418
+  },
+  "tabbed": {
+   "formStartsAt": 332,
+   "titleArea": 64,
+   "tabRow": 39,
+   "fieldsSeenAtFirst": 6,
+   "pageHeight": 1292,
+   "heightOfEachTab": {
+    "basic": 837,
+    "pricing": 1190,
+    "text": 1222,
+    "specs": 1071,
+    "ship": 768,
+    "more": 799,
+    "media": 1292,
+    "vars": 832,
+    "log": 1249
+   },
+   "windows": 1.7,
+   "averageSteps": 1,
+   "mostSteps": 2,
+   "fieldsWithinOneStep": 33,
+   "fields": 41,
+   "averageScroll": 28
+  }
+ },
+ "768x1024": {
+  "classic": {
+   "formStartsAt": 364,
+   "titleArea": 62,
+   "tabRow": 51,
+   "fieldsSeenAtFirst": 10,
+   "pageHeight": 7616,
+   "windows": 7.4,
+   "averageSteps": 4,
+   "mostSteps": 9,
+   "fieldsWithinOneStep": 11,
+   "fields": 41,
+   "averageScroll": 2619
+  },
+  "tabbed": {
+   "formStartsAt": 374,
+   "titleArea": 81,
+   "tabRow": 51,
+   "fieldsSeenAtFirst": 8,
+   "pageHeight": 1833,
+   "heightOfEachTab": {
+    "basic": 1101,
+    "pricing": 1770,
+    "text": 1367,
+    "specs": 1335,
+    "ship": 1030,
+    "more": 1030,
+    "media": 1833,
+    "vars": 1030,
+    "log": 1357
+   },
+   "windows": 1.8,
+   "averageSteps": 0.9,
+   "mostSteps": 2,
+   "fieldsWithinOneStep": 37,
+   "fields": 41,
+   "averageScroll": 18
+  }
+ },
+ "390x844": {
+  "classic": {
+   "formStartsAt": 448,
+   "titleArea": 118,
+   "tabRow": 51,
+   "fieldsSeenAtFirst": 3,
+   "pageHeight": 9665,
+   "windows": 11.5,
+   "averageSteps": 7.1,
+   "mostSteps": 15,
+   "fieldsWithinOneStep": 8,
+   "fields": 41,
+   "averageScroll": 3862
+  },
+  "tabbed": {
+   "formStartsAt": 467,
+   "titleArea": 151,
+   "tabRow": 51,
+   "fieldsSeenAtFirst": 3,
+   "pageHeight": 2267,
+   "heightOfEachTab": {
+    "basic": 1691,
+    "pricing": 2267,
+    "text": 1687,
+    "specs": 1660,
+    "ship": 1210,
+    "more": 1025,
+    "media": 2101,
+    "vars": 1212,
+    "log": 1430
+   },
+   "windows": 2.7,
+   "averageSteps": 1.6,
+   "mostSteps": 3,
+   "fieldsWithinOneStep": 20,
+   "fields": 41,
+   "averageScroll": 194
+  }
+ },
+ "today1440": {
+  "formStartsAt": 296,
+  "titleArea": 62,
+  "tabRow": 39,
+  "pageHeight": 1386
+ }
+}

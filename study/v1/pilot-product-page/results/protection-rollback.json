@@ -1,0 +1,30 @@
+{
+ "switch off: the previous page lozema-white ar 390": {
+  "pass": true,
+  "detail": "3 pages equal"
+ },
+ "switch off: the previous page lozema-white en 390": {
+  "pass": true,
+  "detail": "3 pages equal"
+ },
+ "switch off: the previous page lozema-white ar 1440": {
+  "pass": true,
+  "detail": "3 pages equal"
+ },
+ "switch off: the previous page lozema-white en 1440": {
+  "pass": true,
+  "detail": "3 pages equal"
+ },
+ "the marked lines are gone": {
+  "pass": true,
+  "detail": "11 tags left"
+ },
+ "lines removed: the previous build lozema-white en 1440": {
+  "pass": true,
+  "detail": "4 pages equal"
+ },
+ "lines removed: the previous build lozema-white ar 1440": {
+  "pass": true,
+  "detail": "4 pages equal"
+ }
+}

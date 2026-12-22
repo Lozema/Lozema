@@ -1,0 +1,49 @@
+/* Made by generators/library.py from app.css. Do not edit. Used only by the component library. */
+a.fx-hover{color:var(--lozema-text-link-hover)}
+:is(td,th,.card>header,.kv,.list) a:not(.fx-hover,.fx-focus){text-decoration:none}
+.fx-focus{outline:2px solid var(--lozema-border-focus);outline-offset:2px}
+.btn.main.fx-hover{background:var(--lozema-action-bg-hover)}
+.btn.danger.fx-hover{background:var(--lozema-danger-action-hover);border-color:var(--lozema-danger-action-hover)}
+.btn.quiet.fx-hover{background:var(--lozema-bg-hover)}
+.group>.fx-focus{z-index:1}
+.seg label:has(.fx-focus){outline:2px solid var(--lozema-border-focus)}
+.input.fx-hover:not(:disabled,.fx-focus,[aria-invalid=true],[readonly]),.addon.fx-hover:not(:has(:disabled,.fx-focus,[aria-invalid=true])){border-color:var(--lozema-border-control-hover)}
+.addon>.input.fx-hover{border:0!important}
+.input.fx-focus{border-color:var(--lozema-field-focus-edge);outline:2px solid transparent;outline-offset:0;box-shadow:0 0 0 var(--lozema-ring-width) var(--lozema-ring-field)}
+.input[aria-invalid=true].fx-focus{box-shadow:0 0 0 var(--lozema-ring-width) var(--lozema-ring-field)}
+.addon>.input.fx-focus{outline:0}
+.addon:has(>.input.fx-focus){box-shadow:0 0 0 var(--lozema-ring-width) var(--lozema-ring-field)}
+.addon>.btn.fx-hover{background:var(--lozema-bg-hover)}
+.tag button.fx-hover{background:var(--lozema-bg-hover);color:var(--lozema-text-primary)}
+.item.fx-hover,.item.fx-focus{background:var(--lozema-bg-menu-hover);color:var(--lozema-text-primary)}
+.item:is(.fx-hover,.fx-focus,[aria-selected=true],[aria-checked=true]) .muted{color:inherit}
+.item.active,.item[role=option].fx-hover{background:var(--lozema-bg-option);color:var(--lozema-text-on-option)}
+.item[role=menuitemradio].fx-focus,.item[role=menuitemcheckbox].fx-focus{outline-offset:-3px;outline-color:currentColor}
+.toast:is(.t-ok,.t-bad) .btn.quiet.fx-hover{background:var(--lozema-hover-on-status)}
+.toast .fx-focus{outline-color:currentColor}
+a.kpi.fx-hover>.more{text-decoration:underline}
+a.kpi.fx-hover{color:var(--lozema-stat-text);border-color:var(--lozema-accent)}
+details.acc>summary.fx-hover{background:var(--lozema-bg-hover)}
+.tabs [role=tab].fx-hover{color:var(--lozema-tab-active)}
+.tabs [role=tab].fx-focus{outline-offset:-2px}
+.vtabs>.fx-hover{color:var(--lozema-nav-hover-text);background:var(--lozema-nav-hover-bg)}
+.vtabs>.fx-hover .icon{color:var(--lozema-nav-hover-icon)}
+.grid tbody tr.fx-hover>*{background:var(--lozema-grid-row-hover)}
+.grid tbody tr[aria-selected=true]:is(.fx-hover,.fx-within)>*{background:var(--lozema-bg-active)}
+.grid :is(td,th).fx-focus{outline-offset:-2px}
+.grid .thm.fx-hover,.grid thead th:has(button).fx-hover{background:var(--lozema-bg-hover)}
+.skip.fx-focus{inset-block-start:6px}
+:is(.top,.hdr,.rail) .btn.icon-only:not(.pop *):is(.fx-hover,[aria-expanded=true]:not(#nav-b),[aria-current]){background:var(--lozema-header-hover);color:var(--lozema-header-text)}
+:is(.top,.hdr,.rail) .fx-focus:not(.pop *,.search-btn){outline-color:var(--lozema-header-focus)}
+.brand.fx-hover{color:inherit}
+.top .search-btn.fx-focus{outline-color:var(--lozema-header-focus)}
+.search-btn.fx-hover{border-color:var(--lozema-text-muted)}
+.nav a.fx-hover{color:var(--lozema-nav-hover-text);background:var(--lozema-nav-hover-bg)}
+.nav a.fx-hover>.icon{color:var(--lozema-nav-hover-icon)}
+.nav a.fx-focus{outline-offset:-2px}
+.tile.fx-hover{background:var(--lozema-bg-hover)}
+.cal button.fx-hover{background:var(--lozema-bg-hover)}
+#pal .item:is(.active,[role=option].fx-hover){background:var(--lozema-bg-search-option);color:var(--lozema-text-primary)}
+.pop[role=listbox] .item:not(.active,.fx-hover){color:var(--lozema-text-field)}
+#pal .item:is(.active,[role=option].fx-hover) .icon{color:var(--lozema-text-link)}
+.grid tr[aria-selected=true]:is(.fx-hover,.fx-within) a{color:var(--lozema-text-link-hover)}

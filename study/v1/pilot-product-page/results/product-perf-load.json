@@ -1,0 +1,70 @@
+{
+ "fast": {
+  "before": {
+   "firstPaint": 192,
+   "formReady": 164.6,
+   "elements": 189,
+   "kilobytes": 364.9,
+   "imageKilobytes": 0,
+   "requests": 20
+  },
+  "classicSameFields": {
+   "firstPaint": 164,
+   "formReady": 257.4,
+   "elements": 492,
+   "kilobytes": 805.6,
+   "imageKilobytes": 399.7,
+   "requests": 35
+  },
+  "classicFull": {
+   "firstPaint": 160,
+   "formReady": 296.3,
+   "elements": 1224,
+   "kilobytes": 805.6,
+   "imageKilobytes": 399.7,
+   "requests": 35
+  },
+  "tabbedFull": {
+   "firstPaint": 164,
+   "formReady": 240.1,
+   "elements": 281,
+   "kilobytes": 444.8,
+   "imageKilobytes": 59.1,
+   "requests": 27
+  }
+ },
+ "slow": {
+  "before": {
+   "firstPaint": 1768,
+   "formReady": 1783.7,
+   "elements": 189,
+   "kilobytes": 364.9,
+   "imageKilobytes": 0,
+   "requests": 20
+  },
+  "classicSameFields": {
+   "firstPaint": 1788,
+   "formReady": 2166.4,
+   "elements": 492,
+   "kilobytes": 805.6,
+   "imageKilobytes": 399.7,
+   "requests": 35
+  },
+  "classicFull": {
+   "firstPaint": 1800,
+   "formReady": 2435.3,
+   "elements": 1224,
+   "kilobytes": 805.6,
+   "imageKilobytes": 399.7,
+   "requests": 35
+  },
+  "tabbedFull": {
+   "firstPaint": 1808,
+   "formReady": 2178.5,
+   "elements": 281,
+   "kilobytes": 444.8,
+   "imageKilobytes": 59.1,
+   "requests": 27
+  }
+ }
+}

@@ -1,0 +1,318 @@
+{
+ "ar 1440 same cards, order, place and size": {
+  "pass": true,
+  "detail": {
+   "today": [
+    [
+     "البيانات الأساسية",
+     703,
+     262,
+     391
+    ],
+    [
+     "السعر والمخزون",
+     703,
+     313,
+     391
+    ],
+    [
+     "الوصف والصور",
+     703,
+     422,
+     391
+    ],
+    [
+     "حالة البيع",
+     351,
+     321,
+     24
+    ],
+    [
+     "ملخص السعر",
+     351,
+     194,
+     24
+    ]
+   ],
+   "pilot": [
+    [
+     "البيانات الأساسية",
+     703,
+     262,
+     391
+    ],
+    [
+     "السعر والمخزون",
+     703,
+     313,
+     391
+    ],
+    [
+     "الوصف والصور",
+     703,
+     422,
+     391
+    ],
+    [
+     "حالة البيع",
+     351,
+     321,
+     24
+    ],
+    [
+     "ملخص السعر",
+     351,
+     194,
+     24
+    ]
+   ]
+  }
+ },
+ "ar 1440 every card except the image card is equal (rounding of 3 in 255 allowed)": {
+  "pass": true,
+  "detail": {
+   "البيانات الأساسية": true,
+   "السعر والمخزون": true,
+   "الوصف والصور": true,
+   "حالة البيع": true,
+   "ملخص السعر": true
+  }
+ },
+ "ar 390 same cards, order, place and size": {
+  "pass": true,
+  "detail": {
+   "today": [
+    [
+     "البيانات الأساسية",
+     358,
+     457,
+     16
+    ],
+    [
+     "السعر والمخزون",
+     358,
+     612,
+     16
+    ],
+    [
+     "الوصف والصور",
+     358,
+     466,
+     16
+    ],
+    [
+     "حالة البيع",
+     358,
+     321,
+     16
+    ],
+    [
+     "ملخص السعر",
+     358,
+     194,
+     16
+    ]
+   ],
+   "pilot": [
+    [
+     "البيانات الأساسية",
+     358,
+     457,
+     16
+    ],
+    [
+     "السعر والمخزون",
+     358,
+     612,
+     16
+    ],
+    [
+     "الوصف والصور",
+     358,
+     466,
+     16
+    ],
+    [
+     "حالة البيع",
+     358,
+     321,
+     16
+    ],
+    [
+     "ملخص السعر",
+     358,
+     194,
+     16
+    ]
+   ]
+  }
+ },
+ "ar 390 every card except the image card is equal (rounding of 3 in 255 allowed)": {
+  "pass": true,
+  "detail": {
+   "البيانات الأساسية": true,
+   "السعر والمخزون": true,
+   "الوصف والصور": true,
+   "حالة البيع": true,
+   "ملخص السعر": true
+  }
+ },
+ "en 1440 same cards, order, place and size": {
+  "pass": true,
+  "detail": {
+   "today": [
+    [
+     "Basic details",
+     703,
+     244,
+     346
+    ],
+    [
+     "Price and stock",
+     703,
+     295,
+     346
+    ],
+    [
+     "Description and images",
+     703,
+     398,
+     346
+    ],
+    [
+     "Sale status",
+     351,
+     295,
+     1065
+    ],
+    [
+     "Price summary",
+     351,
+     178,
+     1065
+    ]
+   ],
+   "pilot": [
+    [
+     "Basic details",
+     703,
+     244,
+     346
+    ],
+    [
+     "Price and stock",
+     703,
+     295,
+     346
+    ],
+    [
+     "Description and images",
+     703,
+     398,
+     346
+    ],
+    [
+     "Sale status",
+     351,
+     295,
+     1065
+    ],
+    [
+     "Price summary",
+     351,
+     178,
+     1065
+    ]
+   ]
+  }
+ },
+ "en 1440 every card except the image card is equal (rounding of 3 in 255 allowed)": {
+  "pass": true,
+  "detail": {
+   "Basic details": true,
+   "Price and stock": true,
+   "Description and images": true,
+   "Sale status": true,
+   "Price summary": true
+  }
+ },
+ "en 390 same cards, order, place and size": {
+  "pass": true,
+  "detail": {
+   "today": [
+    [
+     "Basic details",
+     358,
+     434,
+     16
+    ],
+    [
+     "Price and stock",
+     358,
+     586,
+     16
+    ],
+    [
+     "Description and images",
+     358,
+     456,
+     16
+    ],
+    [
+     "Sale status",
+     358,
+     295,
+     16
+    ],
+    [
+     "Price summary",
+     358,
+     178,
+     16
+    ]
+   ],
+   "pilot": [
+    [
+     "Basic details",
+     358,
+     434,
+     16
+    ],
+    [
+     "Price and stock",
+     358,
+     586,
+     16
+    ],
+    [
+     "Description and images",
+     358,
+     456,
+     16
+    ],
+    [
+     "Sale status",
+     358,
+     295,
+     16
+    ],
+    [
+     "Price summary",
+     358,
+     178,
+     16
+    ]
+   ]
+  }
+ },
+ "en 390 every card except the image card is equal (rounding of 3 in 255 allowed)": {
+  "pass": true,
+  "detail": {
+   "Basic details": true,
+   "Price and stock": true,
+   "Description and images": true,
+   "Sale status": true,
+   "Price summary": true
+  }
+ }
+}

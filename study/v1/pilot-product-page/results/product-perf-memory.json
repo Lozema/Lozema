@@ -1,0 +1,46 @@
+{
+ "base-app": {
+  "start": {
+   "megabytes": 2.44,
+   "nodes": 800,
+   "listeners": 80
+  },
+  "after6products": {
+   "megabytes": 2.69,
+   "nodes": 5378,
+   "listeners": 243
+  },
+  "after46products": {
+   "megabytes": 3,
+   "nodes": 26138,
+   "listeners": 1203
+  }
+ },
+ "app": {
+  "start": {
+   "megabytes": 2.78,
+   "nodes": 2517,
+   "listeners": 114
+  },
+  "after6products": {
+   "megabytes": 3.1,
+   "nodes": 5392,
+   "listeners": 187
+  },
+  "after46products": {
+   "megabytes": 3.38,
+   "nodes": 5392,
+   "listeners": 187
+  },
+  "after10switches": {
+   "megabytes": 3.46,
+   "nodes": 6606,
+   "listeners": 187
+  },
+  "after210switches": {
+   "megabytes": 3.53,
+   "nodes": 6606,
+   "listeners": 187
+  }
+ }
+}
