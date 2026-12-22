@@ -47,6 +47,14 @@
    "focusKept": true
   }
  },
+ "08 change the main image": {
+  "pass": true,
+  "detail": {
+   "first": true,
+   "flag": true,
+   "header": true
+  }
+ },
  "06 upload images": {
   "pass": true,
   "detail": {
@@ -54,14 +62,6 @@
    "added": true,
    "shown": true,
    "wrongTypeRefused": true
-  }
- },
- "08 change the main image": {
-  "pass": true,
-  "detail": {
-   "first": true,
-   "flag": true,
-   "header": true
   }
  },
  "10 switch layouts": {
@@ -133,6 +133,14 @@
    "history": true
   }
  },
+ "16 cancel, with a warning when something would be lost": {
+  "pass": true,
+  "detail": {
+   "stay": true,
+   "left": true,
+   "notSaved": true
+  }
+ },
  "15 failed save (network, server, permission)": {
   "pass": true,
   "detail": {
@@ -140,14 +148,6 @@
    "forbidden": true,
    "duplicate": true,
    "onField": true
-  }
- },
- "16 cancel, with a warning when something would be lost": {
-  "pass": true,
-  "detail": {
-   "stay": true,
-   "left": true,
-   "notSaved": true
   }
  },
  "17 refresh the browser": {

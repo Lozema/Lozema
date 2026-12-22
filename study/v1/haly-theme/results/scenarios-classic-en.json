@@ -9,19 +9,19 @@
    "oneLoad": true
   }
  },
+ "04 edit pricing": {
+  "pass": true,
+  "detail": {
+   "total": true,
+   "stored": true
+  }
+ },
  "03 edit basic information": {
   "pass": true,
   "detail": {
    "name": true,
    "barcode": true,
    "header": true
-  }
- },
- "04 edit pricing": {
-  "pass": true,
-  "detail": {
-   "total": true,
-   "stored": true
   }
  },
  "02 create a product": {
@@ -36,6 +36,15 @@
   "detail": {
    "sum": true,
    "stored": true
+  }
+ },
+ "07 reorder images (drag, buttons, keyboard)": {
+  "pass": true,
+  "detail": {
+   "drag": true,
+   "button": true,
+   "keyboard": true,
+   "focusKept": true
   }
  },
  "08 change the main image": {
@@ -53,15 +62,6 @@
    "added": true,
    "shown": true,
    "wrongTypeRefused": true
-  }
- },
- "07 reorder images (drag, buttons, keyboard)": {
-  "pass": true,
-  "detail": {
-   "drag": true,
-   "button": true,
-   "keyboard": true,
-   "focusKept": true
   }
  },
  "09 switch Details, History and Orders": {
@@ -121,6 +121,14 @@
    "history": true
   }
  },
+ "16 cancel, with a warning when something would be lost": {
+  "pass": true,
+  "detail": {
+   "stay": true,
+   "left": true,
+   "notSaved": true
+  }
+ },
  "15 failed save (network, server, permission)": {
   "pass": true,
   "detail": {
@@ -138,14 +146,6 @@
    "layout": true,
    "tab": true,
    "unsaved": true
-  }
- },
- "16 cancel, with a warning when something would be lost": {
-  "pass": true,
-  "detail": {
-   "stay": true,
-   "left": true,
-   "notSaved": true
   }
  },
  "18 reopen after saving": {
@@ -214,6 +214,14 @@
    "saved": true
   }
  },
+ "28 phone, touch": {
+  "pass": true,
+  "detail": {
+   "value": true,
+   "width": true,
+   "saved": true
+  }
+ },
  "26 many variations: add, change, remove": {
   "pass": true,
   "detail": {
@@ -221,14 +229,6 @@
    "duplicateFound": true,
    "removed": true,
    "kept": true
-  }
- },
- "28 phone, touch": {
-  "pass": true,
-  "detail": {
-   "value": true,
-   "width": true,
-   "saved": true
   }
  },
  "27 keyboard only": {

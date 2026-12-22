@@ -84,6 +84,15 @@
    "focus": true
   }
  },
+ "12 switch layouts during an upload": {
+  "pass": true,
+  "detail": {
+   "running": true,
+   "notRestarted": true,
+   "done": true,
+   "oneUpload": true
+  }
+ },
  "11 switch layouts with unsaved changes": {
   "pass": true,
   "detail": {
@@ -100,15 +109,6 @@
    "list": true,
    "linkWorks": true,
    "noRequest": true
-  }
- },
- "12 switch layouts during an upload": {
-  "pass": true,
-  "detail": {
-   "running": true,
-   "notRestarted": true,
-   "done": true,
-   "oneUpload": true
   }
  },
  "14 save": {
@@ -131,6 +131,14 @@
    "unsaved": true
   }
  },
+ "16 cancel, with a warning when something would be lost": {
+  "pass": true,
+  "detail": {
+   "stay": true,
+   "left": true,
+   "notSaved": true
+  }
+ },
  "15 failed save (network, server, permission)": {
   "pass": true,
   "detail": {
@@ -138,14 +146,6 @@
    "forbidden": true,
    "duplicate": true,
    "onField": true
-  }
- },
- "16 cancel, with a warning when something would be lost": {
-  "pass": true,
-  "detail": {
-   "stay": true,
-   "left": true,
-   "notSaved": true
   }
  },
  "18 reopen after saving": {

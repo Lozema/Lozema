@@ -1,4 +1,11 @@
 {
+ "768 px": {
+  "pass": true,
+  "detail": {
+   "pages": 20,
+   "bad": []
+  }
+ },
  "320 px": {
   "pass": true,
   "detail": {
@@ -13,20 +20,6 @@
    "bad": []
   }
  },
- "768 px": {
-  "pass": true,
-  "detail": {
-   "pages": 20,
-   "bad": []
-  }
- },
- "360 px": {
-  "pass": true,
-  "detail": {
-   "pages": 20,
-   "bad": []
-  }
- },
  "1024 px": {
   "pass": true,
   "detail": {
@@ -35,6 +28,13 @@
   }
  },
  "1920 px": {
+  "pass": true,
+  "detail": {
+   "pages": 20,
+   "bad": []
+  }
+ },
+ "360 px": {
   "pass": true,
   "detail": {
    "pages": 20,

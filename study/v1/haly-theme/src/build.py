@@ -47,8 +47,15 @@ s += f'''
 {L}{{--logo:{svg('logo.svg')};--logo-mark:{svg('logo-mark.svg')}}}
 {L} span{{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 {L} i{{inline-size:129px;block-size:32px;border-radius:var(--lozema-radius-md);background:#e31f01;forced-color-adjust:none}}
+html[data-lz-theme] .top .brand{{align-self:stretch;flex:none}}
+html[data-lz-theme] .top .brand i{{inline-size:139px;block-size:100%;border-radius:0}}
+html[data-lz-theme] .top .brand:focus-visible{{outline-color:#fff;outline-offset:-5px}}
 {L} i::after{{inline-size:107px;block-size:18px;border:0;transform:none;background:#fff;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}}
-@media (max-width:1199px){{{L} i{{inline-size:32px}}{L} i::after{{inline-size:22px;block-size:20px;-webkit-mask-image:var(--logo-mark);mask-image:var(--logo-mark)}}}}
+@media (max-width:1199px){{{L} i{{inline-size:32px}}html[data-lz-theme] .top .brand i{{inline-size:48px}}{L} i::after{{inline-size:22px;block-size:20px;-webkit-mask-image:var(--logo-mark);mask-image:var(--logo-mark)}}}}
+'''
+s += '''/* back to the previous page: an arrow before the logo, against the reading direction */
+#back-b .icon{rotate:180deg}#back-b:disabled{opacity:.4;background:none!important}
+@media (max-width:359px){.top{padding-inline:4px}.top .btn.icon-only:not(.pop *),.top .search-btn{inline-size:40px}}
 '''
 s += '/* Haly Red: the parts that no shared token reaches */' + re.sub(r'\{(hr?-[a-z0-9-]+)\}', r'var(--lozema-\1)', R['RULES']).replace('T:dir', '[data-lz-theme=haly-red]:dir').replace('T ', '[data-lz-theme=haly-red] ')
 write('assets/app.css', s)
@@ -73,6 +80,12 @@ u = once(u, "PLANNED_DEFAULT_THEME = 'lozema-white'", "PLANNED_DEFAULT_THEME = '
 a = read('assets/app.js')
 a = once(a, "const THEMES = () => [['lozema-white',", "const THEMES = () => [['haly', T('هالي', 'Haly'), 'palette', T('ثيم تيل داكن الرأس. الافتراضي في هذه المعاينة فقط.', 'Teal theme with a dark header. The default in this preview only.')], ['haly-red', T('هالي ريد', 'Haly Red'), 'palette', T('نسخة من هالي بألوان تطبيق أورنيف.', 'A copy of Haly in the colors of the Ornev app.')], ['lozema-white',")
 a = once(a, "T('لوزيما أزور الواضح، وهو افتراضي المنتج حتى توافق على الأبيض', 'Lozema Azure Accessible, the product default until you approve White')", "T('هالي في هذه المعاينة. افتراضي المنتج لم يتغير: لوزيما أزور الواضح', 'Haly in this preview. The product default has not changed: Lozema Azure Accessible')")
+# back button in the header. The trail holds only pages of this visit, so it never leaves the app; without one it goes to the dashboard. The unsaved changes question still comes first.
+a = once(a, '''<a class="brand" href="#dashboard" aria-label="Lozema">''', '''${ibtn('arrow', T('الرجوع إلى الصفحة السابقة', 'Back to the previous page'), { id: 'back-b', a: 'data-act="back"' })}<a class="brand" href="#dashboard" aria-label="Lozema">''')
+a = once(a, "const shell = () => {\n", "let trail = null;\nconst paintBack = () => { trail ??= [lastHash]; const b = $('#back-b'); if (b) b.disabled = trail.length < 2 && route.name === 'dashboard'; };\nconst moved = (from, to) => { trail ??= [from]; trail[trail.length - 1] = from; if (from === 'sign-in' || to === 'sign-in') trail = [to]; else if (trail.at(-2) === to) trail.pop(); else if (from !== to) trail.push(to); };\nconst shell = () => {\n")
+a = once(a, "$('#user-b').innerHTML = avatar(ME.name);", "paintBack(); $('#user-b').innerHTML = avatar(ME.name);")
+a = once(a, "route = next; lastHash = next.hash; $('dialog.drawer')?.shut?.('x'); render(true);", "moved(lastHash, next.hash); route = next; lastHash = next.hash; $('dialog.drawer')?.shut?.('x'); render(true); paintBack();")
+a = once(a, "  palette: () => palette(),", "  back: () => { if (trail.length > 1) history.back(); else go('dashboard'); },\n  palette: () => palette(),")
 write('assets/app.js', a)
 l = read('assets/library.js'); l = once(l, "'FND-01': [{ t: 'lozema-white' },", "'FND-01': [{ t: 'haly' }, { t: 'haly-red' }, { t: 'lozema-white' },"); write('assets/library.js', l)
 

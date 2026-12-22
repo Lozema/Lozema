@@ -1,5 +1,5 @@
 {
- "1440 px": {
+ "320 px": {
   "pass": true,
   "detail": {
    "pages": 20,
@@ -13,14 +13,7 @@
    "bad": []
   }
  },
- "320 px": {
-  "pass": true,
-  "detail": {
-   "pages": 20,
-   "bad": []
-  }
- },
- "1920 px": {
+ "1440 px": {
   "pass": true,
   "detail": {
    "pages": 20,
@@ -28,6 +21,13 @@
   }
  },
  "360 px": {
+  "pass": true,
+  "detail": {
+   "pages": 20,
+   "bad": []
+  }
+ },
+ "1920 px": {
   "pass": true,
   "detail": {
    "pages": 20,
