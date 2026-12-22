@@ -430,9 +430,9 @@
      "where": "header",
      "colors": [
       "#ffffff",
-      "#002f36"
+      "#47423e"
      ],
-     "contrast": 14.38,
+     "contrast": 9.92,
      "needs": 4.5,
      "enough": true
     },
@@ -441,9 +441,9 @@
      "where": "header icon",
      "colors": [
       "#ffffff",
-      "#002f36"
+      "#47423e"
      ],
-     "contrast": 14.38,
+     "contrast": 9.92,
      "needs": 3,
      "enough": true
     },
@@ -452,9 +452,9 @@
      "where": "header icon hover",
      "colors": [
       "#ffffff",
-      "#006171"
+      "#34302d"
      ],
-     "contrast": 7.12,
+     "contrast": 13.07,
      "needs": 4.5,
      "enough": true
     },
@@ -463,9 +463,9 @@
      "where": "header search",
      "colors": [
       "#ffffff",
-      "#006171"
+      "#34302d"
      ],
-     "contrast": 7.12,
+     "contrast": 13.07,
      "needs": 4.5,
      "enough": true
     },
@@ -474,9 +474,9 @@
      "where": "shortcut hint",
      "colors": [
       "#d3e4e7",
-      "#006171"
+      "#34302d"
      ],
-     "contrast": 5.43,
+     "contrast": 9.97,
      "needs": 4.5,
      "enough": true
     },
@@ -485,9 +485,9 @@
      "where": "header focus",
      "colors": [
       "#ffffff",
-      "#002f36"
+      "#47423e"
      ],
-     "contrast": 14.38,
+     "contrast": 9.92,
      "needs": 3,
      "enough": true
     },
@@ -496,9 +496,9 @@
      "where": "rail current",
      "colors": [
       "#ffffff",
-      "#006171"
+      "#34302d"
      ],
-     "contrast": 7.12,
+     "contrast": 13.07,
      "needs": 3,
      "enough": true
     },

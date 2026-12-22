@@ -1,5 +1,6 @@
 """Adds Haly to app/. Every edit must find its text exactly once, so a changed base stops the build instead of giving a half theme."""
 import json, os, re, runpy
+from urllib.parse import quote
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); A = os.path.join(ROOT, 'app')
 S = runpy.run_path(os.path.join(HERE, 'haly.tokens.py')); P, SEM, COMP, SCRIM = S['PRIMITIVES'], S['SEMANTIC'], S['COMPONENT'], S['SCRIM']
 read = lambda f: open(os.path.join(A, f), encoding='utf-8').read()
@@ -31,6 +32,16 @@ s = once(s, '.input[aria-invalid=true]:focus-visible{box-shadow:0 0 0 var(--loze
 s = once(s, '.search-btn{justify-content:flex-start;color:var(--lozema-text-muted);', '.search-btn{justify-content:flex-start;background:var(--lozema-header-search-bg);color:var(--lozema-header-search-text);')
 s = once(s, 'calc(100% - 440px));border-color:var(--lozema-border-default)}', 'calc(100% - 440px));border-color:var(--lozema-header-search-border)}.search-btn kbd{color:var(--lozema-header-search-key)}')
 s = once(s, '.search-btn:hover{border-color:var(--lozema-text-muted)}', '.search-btn:hover{border-color:var(--lozema-header-search-edge-hover)}')
+# the owner's logo, in Haly only: other themes keep the placeholder mark. It is a mask, so it takes the header text color, and it never mirrors.
+svg = lambda f: 'url("data:image/svg+xml,' + quote(open(os.path.join(HERE, f), encoding='utf-8').read().strip(), safe=" =:/'(),") + '")'
+s += f'''
+/* Haly logo, made by haly-theme/src/build.py from logo.svg and logo-mark.svg */
+html[data-lz-theme=haly] .brand span{{display:none}}
+html[data-lz-theme=haly] .brand i{{inline-size:119px;block-size:20px;border-radius:0;-webkit-mask:{svg('logo.svg')} center/contain no-repeat;mask:{svg('logo.svg')} center/contain no-repeat}}
+html[data-lz-theme=haly] .brand i::after{{content:none}}
+@media (max-width:374px){{html[data-lz-theme=haly] .brand i{{inline-size:26px;block-size:24px;-webkit-mask-image:{svg('logo-mark.svg')};mask-image:{svg('logo-mark.svg')}}}}}
+@media (forced-colors:active){{html[data-lz-theme=haly] .brand i{{forced-color-adjust:none;background:CanvasText}}}}
+'''
 write('assets/app.css', s)
 s = read('assets/states.css')
 s = once(s, '.search-btn.fx-hover{border-color:var(--lozema-text-muted)}', '.search-btn.fx-hover{border-color:var(--lozema-header-search-edge-hover)}')

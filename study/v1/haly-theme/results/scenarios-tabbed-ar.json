@@ -47,6 +47,14 @@
    "wrongTypeRefused": true
   }
  },
+ "08 change the main image": {
+  "pass": true,
+  "detail": {
+   "first": true,
+   "flag": true,
+   "header": true
+  }
+ },
  "07 reorder images (drag, buttons, keyboard)": {
   "pass": true,
   "detail": {
@@ -54,14 +62,6 @@
    "button": true,
    "keyboard": true,
    "focusKept": true
-  }
- },
- "08 change the main image": {
-  "pass": true,
-  "detail": {
-   "first": true,
-   "flag": true,
-   "header": true
   }
  },
  "10 switch layouts": {
@@ -187,15 +187,14 @@
    "saves": true
   }
  },
- "19 layout remembered per person and company": {
+ "24 nearly empty product": {
   "pass": true,
   "detail": {
-   "classicFirst": true,
-   "kept": true,
-   "person": true,
-   "company": true,
-   "back": true,
-   "order": true
+   "media": true,
+   "variants": true,
+   "videos": true,
+   "ords": true,
+   "noBadText": true
   }
  },
  "23 read-only access": {
@@ -207,14 +206,15 @@
    "noRequest": true
   }
  },
- "24 nearly empty product": {
+ "19 layout remembered per person and company": {
   "pass": true,
   "detail": {
-   "media": true,
-   "variants": true,
-   "videos": true,
-   "ords": true,
-   "noBadText": true
+   "classicFirst": true,
+   "kept": true,
+   "person": true,
+   "company": true,
+   "back": true,
+   "order": true
   }
  },
  "25 a lot of data": {
@@ -235,6 +235,16 @@
    "kept": true
   }
  },
+ "28 phone, touch": {
+  "pass": true,
+  "detail": {
+   "value": true,
+   "width": true,
+   "menu": true,
+   "seen": true,
+   "saved": true
+  }
+ },
  "27 keyboard only": {
   "pass": true,
   "detail": {
@@ -244,16 +254,6 @@
    "home": true,
    "switched": true,
    "back": true,
-   "saved": true
-  }
- },
- "28 phone, touch": {
-  "pass": true,
-  "detail": {
-   "value": true,
-   "width": true,
-   "menu": true,
-   "seen": true,
    "saved": true
   }
  },

@@ -85,22 +85,27 @@
   "h-teal-700": {
    "value": "#006171",
    "kind": "measured",
-   "role": "search box in the header, main button under the pointer"
-  },
-  "h-teal-900": {
-   "value": "#002f36",
-   "kind": "measured",
-   "role": "application header and rail"
+   "role": "main button and links under the pointer, icon of the current page"
   },
   "h-teal-150": {
    "value": "#d3e4e7",
    "kind": "derived",
    "role": "quiet text on the header search box"
   },
-  "h-teal-800": {
-   "value": "#1f5059",
+  "h-brown-500": {
+   "value": "#7d7772",
    "kind": "derived",
-   "role": "thin line on the dark rail"
+   "role": "thin line on the rail"
+  },
+  "h-brown-700": {
+   "value": "#47423e",
+   "kind": "chosen",
+   "role": "application header and rail; the measured header is #002f36"
+  },
+  "h-brown-900": {
+   "value": "#34302d",
+   "kind": "derived",
+   "role": "search box, pointer and current area on the header and rail"
   },
   "h-cyan-100": {
    "value": "#e2f4f8",
@@ -405,8 +410,8 @@
    "role": "matching letters in search"
   },
   "header-bg": {
-   "primitive": "h-teal-900",
-   "value": "#002f36",
+   "primitive": "h-brown-700",
+   "value": "#47423e",
    "role": "application header and rail"
   },
   "header-text": {
@@ -420,13 +425,13 @@
    "role": "icons in the header"
   },
   "header-hover": {
-   "primitive": "h-teal-700",
-   "value": "#006171",
+   "primitive": "h-brown-900",
+   "value": "#34302d",
    "role": "header button under the pointer or open"
   },
   "header-edge": {
-   "primitive": "h-teal-900",
-   "value": "#002f36",
+   "primitive": "h-brown-700",
+   "value": "#47423e",
    "role": "lower edge of the header"
   },
   "header-focus": {
@@ -435,8 +440,8 @@
    "role": "keyboard focus in the header"
   },
   "rail-active-bg": {
-   "primitive": "h-teal-700",
-   "value": "#006171",
+   "primitive": "h-brown-900",
+   "value": "#34302d",
    "role": "current area in the rail"
   },
   "rail-active-icon": {
@@ -445,8 +450,8 @@
    "role": "icon of the current area"
   },
   "rail-line": {
-   "primitive": "h-teal-800",
-   "value": "#1f5059",
+   "primitive": "h-brown-500",
+   "value": "#7d7772",
    "role": "divider in the rail"
   },
   "nav-bg": {
@@ -806,8 +811,8 @@
    "role": "its label"
   },
   "header-search-bg": {
-   "primitive": "h-teal-700",
-   "value": "#006171",
+   "primitive": "h-brown-900",
+   "value": "#34302d",
    "otherThemes": "var(--lozema-bg-surface)",
    "role": "search box in the header"
   },
@@ -818,8 +823,8 @@
    "role": "its text and icon"
   },
   "header-search-border": {
-   "primitive": "h-teal-700",
-   "value": "#006171",
+   "primitive": "h-brown-900",
+   "value": "#34302d",
    "otherThemes": "var(--lozema-border-default)",
    "role": "its edge"
   },

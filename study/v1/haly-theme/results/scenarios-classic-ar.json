@@ -9,19 +9,19 @@
    "oneLoad": true
   }
  },
+ "04 edit pricing": {
+  "pass": true,
+  "detail": {
+   "total": true,
+   "stored": true
+  }
+ },
  "03 edit basic information": {
   "pass": true,
   "detail": {
    "name": true,
    "barcode": true,
    "header": true
-  }
- },
- "04 edit pricing": {
-  "pass": true,
-  "detail": {
-   "total": true,
-   "stored": true
   }
  },
  "02 create a product": {
@@ -84,15 +84,6 @@
    "focus": true
   }
  },
- "11 switch layouts with unsaved changes": {
-  "pass": true,
-  "detail": {
-   "same": true,
-   "shown": true,
-   "stillUnsaved": true,
-   "noSave": true
-  }
- },
  "12 switch layouts during an upload": {
   "pass": true,
   "detail": {
@@ -100,6 +91,15 @@
    "notRestarted": true,
    "done": true,
    "oneUpload": true
+  }
+ },
+ "11 switch layouts with unsaved changes": {
+  "pass": true,
+  "detail": {
+   "same": true,
+   "shown": true,
+   "stillUnsaved": true,
+   "noSave": true
   }
  },
  "13 errors in sections that are not open": {
@@ -121,16 +121,6 @@
    "history": true
   }
  },
- "17 refresh the browser": {
-  "pass": true,
-  "detail": {
-   "restored": true,
-   "told": true,
-   "layout": true,
-   "tab": true,
-   "unsaved": true
-  }
- },
  "16 cancel, with a warning when something would be lost": {
   "pass": true,
   "detail": {
@@ -148,21 +138,22 @@
    "onField": true
   }
  },
+ "17 refresh the browser": {
+  "pass": true,
+  "detail": {
+   "restored": true,
+   "told": true,
+   "layout": true,
+   "tab": true,
+   "unsaved": true
+  }
+ },
  "18 reopen after saving": {
   "pass": true,
   "detail": {
    "value": true,
    "loadedAgain": true,
    "clean": true
-  }
- },
- "23 read-only access": {
-  "pass": true,
-  "detail": {
-   "nothingEditable": true,
-   "noSave": true,
-   "told": true,
-   "noRequest": true
   }
  },
  "20-21 Arabic, right to left": {
@@ -184,15 +175,13 @@
    "saves": true
   }
  },
- "19 layout remembered per person and company": {
+ "23 read-only access": {
   "pass": true,
   "detail": {
-   "classicFirst": true,
-   "kept": true,
-   "person": true,
-   "company": true,
-   "back": true,
-   "order": true
+   "nothingEditable": true,
+   "noSave": true,
+   "told": true,
+   "noRequest": true
   }
  },
  "24 nearly empty product": {
@@ -205,11 +194,30 @@
    "noBadText": true
   }
  },
+ "19 layout remembered per person and company": {
+  "pass": true,
+  "detail": {
+   "classicFirst": true,
+   "kept": true,
+   "person": true,
+   "company": true,
+   "back": true,
+   "order": true
+  }
+ },
  "25 a lot of data": {
   "pass": true,
   "detail": {
    "variants": true,
    "images": true,
+   "width": true,
+   "saved": true
+  }
+ },
+ "28 phone, touch": {
+  "pass": true,
+  "detail": {
+   "value": true,
    "width": true,
    "saved": true
   }
@@ -221,14 +229,6 @@
    "duplicateFound": true,
    "removed": true,
    "kept": true
-  }
- },
- "28 phone, touch": {
-  "pass": true,
-  "detail": {
-   "value": true,
-   "width": true,
-   "saved": true
   }
  },
  "27 keyboard only": {

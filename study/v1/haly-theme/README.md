@@ -1,9 +1,10 @@
 # Haly theme
 
-A color theme for the Lozema preview: dark teal header, teal actions, white cards. Colors only. Sizes, corners, shadows, fonts and layout are those of Lozema White.
+A color theme for the Lozema preview: brown-gray header (#47423e, chosen by the owner; the measured one is #002f36), teal actions, white cards. Colors and the logo only. Sizes, corners, shadows, fonts and layout are those of Lozema White.
 
 - `sh build.sh` builds `app/` from the product page pilot next door plus this theme. The pilot's own files are never edited.
 - `src/haly.tokens.py` is the only place where the colors are written: primitives, semantic tokens, component tokens.
+- `src/logo.svg` and `src/logo-mark.svg` are the owner's logo, traced from the picture supplied on 2026-12-22. Haly shows it in the header, in the header text color; the short mark is for phones narrower than 375px. Other themes keep the placeholder.
 - `haly.tokens.json` holds the same tokens as data. It is written by the build.
 - `AXE=axe.min.js sh tests/run.sh [rules|sizes|a11y|pages|product]` runs the checks. Results are in `results/`.
 

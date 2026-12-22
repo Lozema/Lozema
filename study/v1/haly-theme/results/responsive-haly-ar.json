@@ -6,14 +6,14 @@
    "bad": []
   }
  },
- "768 px": {
+ "1440 px": {
   "pass": true,
   "detail": {
    "pages": 20,
    "bad": []
   }
  },
- "1440 px": {
+ "768 px": {
   "pass": true,
   "detail": {
    "pages": 20,
@@ -27,14 +27,14 @@
    "bad": []
   }
  },
- "1024 px": {
+ "1920 px": {
   "pass": true,
   "detail": {
    "pages": 20,
    "bad": []
   }
  },
- "1920 px": {
+ "1024 px": {
   "pass": true,
   "detail": {
    "pages": 20,

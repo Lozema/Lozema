@@ -9,6 +9,14 @@
    "oneLoad": true
   }
  },
+ "03 edit basic information": {
+  "pass": true,
+  "detail": {
+   "name": true,
+   "barcode": true,
+   "header": true
+  }
+ },
  "04 edit pricing": {
   "pass": true,
   "detail": {
@@ -23,19 +31,19 @@
    "stored": true
   }
  },
- "03 edit basic information": {
-  "pass": true,
-  "detail": {
-   "name": true,
-   "barcode": true,
-   "header": true
-  }
- },
  "05 edit inventory": {
   "pass": true,
   "detail": {
    "sum": true,
    "stored": true
+  }
+ },
+ "08 change the main image": {
+  "pass": true,
+  "detail": {
+   "first": true,
+   "flag": true,
+   "header": true
   }
  },
  "07 reorder images (drag, buttons, keyboard)": {
@@ -45,14 +53,6 @@
    "button": true,
    "keyboard": true,
    "focusKept": true
-  }
- },
- "08 change the main image": {
-  "pass": true,
-  "detail": {
-   "first": true,
-   "flag": true,
-   "header": true
   }
  },
  "06 upload images": {
@@ -121,15 +121,6 @@
    "history": true
   }
  },
- "15 failed save (network, server, permission)": {
-  "pass": true,
-  "detail": {
-   "network": true,
-   "forbidden": true,
-   "duplicate": true,
-   "onField": true
-  }
- },
  "17 refresh the browser": {
   "pass": true,
   "detail": {
@@ -148,21 +139,21 @@
    "notSaved": true
   }
  },
+ "15 failed save (network, server, permission)": {
+  "pass": true,
+  "detail": {
+   "network": true,
+   "forbidden": true,
+   "duplicate": true,
+   "onField": true
+  }
+ },
  "18 reopen after saving": {
   "pass": true,
   "detail": {
    "value": true,
    "loadedAgain": true,
    "clean": true
-  }
- },
- "23 read-only access": {
-  "pass": true,
-  "detail": {
-   "nothingEditable": true,
-   "noSave": true,
-   "told": true,
-   "noRequest": true
   }
  },
  "20-21 English, left to right": {
@@ -184,14 +175,13 @@
    "saves": true
   }
  },
- "24 nearly empty product": {
+ "23 read-only access": {
   "pass": true,
   "detail": {
-   "media": true,
-   "variants": true,
-   "videos": true,
-   "ords": true,
-   "noBadText": true
+   "nothingEditable": true,
+   "noSave": true,
+   "told": true,
+   "noRequest": true
   }
  },
  "19 layout remembered per person and company": {
@@ -203,6 +193,16 @@
    "company": true,
    "back": true,
    "order": true
+  }
+ },
+ "24 nearly empty product": {
+  "pass": true,
+  "detail": {
+   "media": true,
+   "variants": true,
+   "videos": true,
+   "ords": true,
+   "noBadText": true
   }
  },
  "25 a lot of data": {

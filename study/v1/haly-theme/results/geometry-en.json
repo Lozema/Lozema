@@ -3,23 +3,10 @@
   "pass": true,
   "detail": {
    "pages": 18,
-   "boxes": 12156
+   "boxes": 12120
   }
  },
  "1440x900 White is unchanged by the new theme": {
-  "pass": true,
-  "detail": {
-   "pages": 17
-  }
- },
- "1920x1080 Haly has the same boxes as White": {
-  "pass": true,
-  "detail": {
-   "pages": 18,
-   "boxes": 12158
-  }
- },
- "1920x1080 White is unchanged by the new theme": {
   "pass": true,
   "detail": {
    "pages": 17
@@ -29,10 +16,36 @@
   "pass": true,
   "detail": {
    "pages": 18,
-   "boxes": 12158
+   "boxes": 12122
   }
  },
  "1600x900 White is unchanged by the new theme": {
+  "pass": true,
+  "detail": {
+   "pages": 17
+  }
+ },
+ "1920x1080 Haly has the same boxes as White": {
+  "pass": true,
+  "detail": {
+   "pages": 18,
+   "boxes": 12122
+  }
+ },
+ "1920x1080 White is unchanged by the new theme": {
+  "pass": true,
+  "detail": {
+   "pages": 17
+  }
+ },
+ "1280x760 Haly has the same boxes as White": {
+  "pass": true,
+  "detail": {
+   "pages": 18,
+   "boxes": 12118
+  }
+ },
+ "1280x760 White is unchanged by the new theme": {
   "pass": true,
   "detail": {
    "pages": 17
@@ -42,7 +55,7 @@
   "pass": true,
   "detail": {
    "pages": 18,
-   "boxes": 12156
+   "boxes": 12120
   }
  },
  "1366x768 White is unchanged by the new theme": {
@@ -55,36 +68,10 @@
   "pass": true,
   "detail": {
    "pages": 18,
-   "boxes": 13819
+   "boxes": 13783
   }
  },
  "1024x768 White is unchanged by the new theme": {
-  "pass": true,
-  "detail": {
-   "pages": 17
-  }
- },
- "1280x760 Haly has the same boxes as White": {
-  "pass": true,
-  "detail": {
-   "pages": 18,
-   "boxes": 12154
-  }
- },
- "1280x760 White is unchanged by the new theme": {
-  "pass": true,
-  "detail": {
-   "pages": 17
-  }
- },
- "768x1024 Haly has the same boxes as White": {
-  "pass": true,
-  "detail": {
-   "pages": 18,
-   "boxes": 12156
-  }
- },
- "768x1024 White is unchanged by the new theme": {
   "pass": true,
   "detail": {
    "pages": 17
@@ -94,10 +81,23 @@
   "pass": true,
   "detail": {
    "pages": 18,
-   "boxes": 11464
+   "boxes": 11428
   }
  },
  "390x844 White is unchanged by the new theme": {
+  "pass": true,
+  "detail": {
+   "pages": 17
+  }
+ },
+ "768x1024 Haly has the same boxes as White": {
+  "pass": true,
+  "detail": {
+   "pages": 18,
+   "boxes": 12120
+  }
+ },
+ "768x1024 White is unchanged by the new theme": {
   "pass": true,
   "detail": {
    "pages": 17

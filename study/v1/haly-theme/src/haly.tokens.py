@@ -1,6 +1,6 @@
 """Haly theme: the only place where its colors are written.
 Three layers, in this order: primitives (a color), semantic tokens (a job), component tokens (one part of one component).
-kind says where a value comes from: measured, adjusted (measured, then changed by the smallest step that passes WCAG 2.2 AA), derived (no reference exists).
+kind says where a value comes from: measured, adjusted (measured, then changed by the smallest step that passes WCAG 2.2 AA), derived (no reference exists), chosen (the owner picked it over the measured value).
 build.py turns this file into CSS and JSON. Geometry is not here: it is read from the Lozema White block, so both themes always have the same sizes."""
 
 PRIMITIVES = {
@@ -21,10 +21,11 @@ PRIMITIVES = {
     'h-teal-75': ('#e2ecee', 'measured', 'secondary button under the pointer'),
     'h-teal-500': ('#138296', 'measured', 'main button, focus, active marks'),
     'h-teal-600': ('#007587', 'measured', 'links and outlined button labels'),
-    'h-teal-700': ('#006171', 'measured', 'search box in the header, main button under the pointer'),
-    'h-teal-900': ('#002f36', 'measured', 'application header and rail'),
+    'h-teal-700': ('#006171', 'measured', 'main button and links under the pointer, icon of the current page'),
     'h-teal-150': ('#d3e4e7', 'derived', 'quiet text on the header search box'),
-    'h-teal-800': ('#1f5059', 'derived', 'thin line on the dark rail'),
+    'h-brown-500': ('#7d7772', 'derived', 'thin line on the rail'),
+    'h-brown-700': ('#47423e', 'chosen', 'application header and rail; the measured header is #002f36'),
+    'h-brown-900': ('#34302d', 'derived', 'search box, pointer and current area on the header and rail'),
     'h-cyan-100': ('#e2f4f8', 'measured', 'chosen option and chosen row'),
     'h-cyan-150': ('#d6eef4', 'derived', 'chosen row under the pointer'),
     'h-blue-50': ('#ebf7ff', 'measured', 'information panel'),
@@ -89,15 +90,15 @@ SEMANTIC = {
     'bg-menu-checked': ('h-cyan-100', 'checked menu item'),
     'text-menu-checked': ('h-ink-900', 'text of a checked menu item'),
     'bg-mark': ('h-teal-50', 'matching letters in search'),
-    'header-bg': ('h-teal-900', 'application header and rail'),
+    'header-bg': ('h-brown-700', 'application header and rail'),
     'header-text': ('h-white', 'text in the header'),
     'header-icon': ('h-white', 'icons in the header'),
-    'header-hover': ('h-teal-700', 'header button under the pointer or open'),
-    'header-edge': ('h-teal-900', 'lower edge of the header'),
+    'header-hover': ('h-brown-900', 'header button under the pointer or open'),
+    'header-edge': ('h-brown-700', 'lower edge of the header'),
     'header-focus': ('h-white', 'keyboard focus in the header'),
-    'rail-active-bg': ('h-teal-700', 'current area in the rail'),
+    'rail-active-bg': ('h-brown-900', 'current area in the rail'),
     'rail-active-icon': ('h-white', 'icon of the current area'),
-    'rail-line': ('h-teal-800', 'divider in the rail'),
+    'rail-line': ('h-brown-500', 'divider in the rail'),
     'nav-bg': ('h-white', 'side menu'),
     'nav-text': ('h-ink-700', 'side menu item'),
     'nav-icon': ('h-ink-600', 'side menu icon'),
@@ -172,9 +173,9 @@ COMPONENT = {
     'button-icon': ('var(--lozema-h-teal-600)', 'var(--lozema-icon-button)', 'icon of a secondary button'),
     'button-hover-bg': ('var(--lozema-h-teal-75)', 'var(--lozema-bg-surface)', 'secondary button under the pointer'),
     'button-hover-text': ('var(--lozema-h-teal-700)', 'var(--lozema-text-primary)', 'its label'),
-    'header-search-bg': ('var(--lozema-h-teal-700)', 'var(--lozema-bg-surface)', 'search box in the header'),
+    'header-search-bg': ('var(--lozema-h-brown-900)', 'var(--lozema-bg-surface)', 'search box in the header'),
     'header-search-text': ('var(--lozema-h-white)', 'var(--lozema-text-muted)', 'its text and icon'),
-    'header-search-border': ('var(--lozema-h-teal-700)', 'var(--lozema-border-default)', 'its edge'),
+    'header-search-border': ('var(--lozema-h-brown-900)', 'var(--lozema-border-default)', 'its edge'),
     'header-search-edge-hover': ('var(--lozema-h-teal-150)', 'var(--lozema-text-muted)', 'its edge under the pointer'),
     'header-search-key': ('var(--lozema-h-teal-150)', 'var(--lozema-text-secondary)', 'shortcut hint in the search box'),
     'ring-field-invalid': ('var(--lozema-h-red-600)', 'var(--lozema-ring-field)', 'ring of a wrong field while in use'),
