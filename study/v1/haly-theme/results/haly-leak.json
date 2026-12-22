@@ -1,0 +1,35 @@
+{
+ "the token file only grew at the end": {
+  "pass": true
+ },
+ "every token of the five other modes has its old value": {
+  "pass": true,
+  "detail": {
+   "values": 3510,
+   "tokens": 351,
+   "modes": [
+    "azure-classic",
+    "azure-accessible",
+    "azure-dark",
+    "contrast",
+    "lozema-white"
+   ],
+   "different": []
+  }
+ },
+ "self-test: one leaked color is caught": {
+  "pass": true,
+  "detail": [
+   "lozema-white|ar|--lozema-text-link",
+   "lozema-white|en|--lozema-text-link"
+  ]
+ },
+ "buttons, search box and wrong fields look the same in the five other modes": {
+  "pass": true,
+  "detail": {
+   "compared": 1335,
+   "different": [],
+   "count": 0
+  }
+ }
+}

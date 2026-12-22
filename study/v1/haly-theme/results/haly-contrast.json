@@ -1,0 +1,1025 @@
+{
+ "every pair passes": {
+  "pass": true,
+  "detail": {
+   "checked": 86,
+   "bad": [],
+   "lowest": [
+    {
+     "pair": "text-on-action on action-bg",
+     "where": "main button",
+     "colors": [
+      "#ffffff",
+      "#138296"
+     ],
+     "contrast": 4.5,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-disabled on bg-disabled",
+     "where": "disabled field, not required",
+     "colors": [
+      "#525d6b",
+      "#d3d5d8"
+     ],
+     "contrast": 4.55,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-disabled on disabled-bg",
+     "where": "disabled button, not required",
+     "colors": [
+      "#525d6b",
+      "#d3d5d8"
+     ],
+     "contrast": 4.55,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on bg-active",
+     "where": "chosen row hover",
+     "colors": [
+      "#5e6a78",
+      "#d6eef4"
+     ],
+     "contrast": 4.56,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link on grid-row-hover",
+     "where": "link, row hover",
+     "colors": [
+      "#007587",
+      "#ebedee"
+     ],
+     "contrast": 4.59,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on grid-row-hover",
+     "where": "row hover",
+     "colors": [
+      "#5e6a78",
+      "#ebedee"
+     ],
+     "contrast": 4.69,
+     "needs": 4.5,
+     "enough": true
+    }
+   ],
+   "all": [
+    {
+     "pair": "text-primary on bg-page",
+     "where": "page",
+     "colors": [
+      "#232f3e",
+      "#fafafa"
+     ],
+     "contrast": 13,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-primary on bg-surface",
+     "where": "card",
+     "colors": [
+      "#232f3e",
+      "#ffffff"
+     ],
+     "contrast": 13.56,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-secondary on bg-surface",
+     "where": "card",
+     "colors": [
+      "#404959",
+      "#ffffff"
+     ],
+     "contrast": 9.07,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on bg-page",
+     "where": "page",
+     "colors": [
+      "#5e6a78",
+      "#fafafa"
+     ],
+     "contrast": 5.28,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on bg-surface",
+     "where": "card",
+     "colors": [
+      "#5e6a78",
+      "#ffffff"
+     ],
+     "contrast": 5.51,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on bg-subtle",
+     "where": "quiet area",
+     "colors": [
+      "#5e6a78",
+      "#f7f7f7"
+     ],
+     "contrast": 5.14,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on grid-row-hover",
+     "where": "row hover",
+     "colors": [
+      "#5e6a78",
+      "#ebedee"
+     ],
+     "contrast": 4.69,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-secondary on bg-selected",
+     "where": "chosen",
+     "colors": [
+      "#404959",
+      "#e2f4f8"
+     ],
+     "contrast": 8,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on bg-selected",
+     "where": "chosen",
+     "colors": [
+      "#5e6a78",
+      "#e2f4f8"
+     ],
+     "contrast": 4.86,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on bg-active",
+     "where": "chosen row hover",
+     "colors": [
+      "#5e6a78",
+      "#d6eef4"
+     ],
+     "contrast": 4.56,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-primary on bg-active",
+     "where": "chosen row hover",
+     "colors": [
+      "#232f3e",
+      "#d6eef4"
+     ],
+     "contrast": 11.23,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-placeholder on bg-field",
+     "where": "empty field",
+     "colors": [
+      "#5e6a78",
+      "#ffffff"
+     ],
+     "contrast": 5.51,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-field on bg-field",
+     "where": "field",
+     "colors": [
+      "#232f3e",
+      "#ffffff"
+     ],
+     "contrast": 13.56,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-disabled on bg-disabled",
+     "where": "disabled field, not required",
+     "colors": [
+      "#525d6b",
+      "#d3d5d8"
+     ],
+     "contrast": 4.55,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-disabled on disabled-bg",
+     "where": "disabled button, not required",
+     "colors": [
+      "#525d6b",
+      "#d3d5d8"
+     ],
+     "contrast": 4.55,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link on bg-surface",
+     "where": "link",
+     "colors": [
+      "#007587",
+      "#ffffff"
+     ],
+     "contrast": 5.39,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link on bg-page",
+     "where": "link",
+     "colors": [
+      "#007587",
+      "#fafafa"
+     ],
+     "contrast": 5.16,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link on grid-row-hover",
+     "where": "link, row hover",
+     "colors": [
+      "#007587",
+      "#ebedee"
+     ],
+     "contrast": 4.59,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link on bg-selected",
+     "where": "link, chosen row",
+     "colors": [
+      "#007587",
+      "#e2f4f8"
+     ],
+     "contrast": 4.75,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link-hover on bg-active",
+     "where": "link, chosen row hover",
+     "colors": [
+      "#006171",
+      "#d6eef4"
+     ],
+     "contrast": 5.9,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link-hover on bg-surface",
+     "where": "link hover",
+     "colors": [
+      "#006171",
+      "#ffffff"
+     ],
+     "contrast": 7.12,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link on info-bg",
+     "where": "link in information panel",
+     "colors": [
+      "#007587",
+      "#ebf7ff"
+     ],
+     "contrast": 4.95,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-on-action on action-bg",
+     "where": "main button",
+     "colors": [
+      "#ffffff",
+      "#138296"
+     ],
+     "contrast": 4.5,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-on-action on action-bg-hover",
+     "where": "main button hover",
+     "colors": [
+      "#ffffff",
+      "#006171"
+     ],
+     "contrast": 7.12,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "danger-on-action on danger-action-bg",
+     "where": "danger button, count",
+     "colors": [
+      "#ffffff",
+      "#cc0b3a"
+     ],
+     "contrast": 5.71,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "danger-on-action on danger-action-hover",
+     "where": "danger button hover",
+     "colors": [
+      "#ffffff",
+      "#a5082e"
+     ],
+     "contrast": 7.85,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "button-text on bg-surface",
+     "where": "secondary button",
+     "colors": [
+      "#007587",
+      "#ffffff"
+     ],
+     "contrast": 5.39,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "button-text on bg-page",
+     "where": "secondary button on page",
+     "colors": [
+      "#007587",
+      "#fafafa"
+     ],
+     "contrast": 5.16,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "button-hover-text on button-hover-bg",
+     "where": "secondary button hover",
+     "colors": [
+      "#006171",
+      "#e2ecee"
+     ],
+     "contrast": 5.92,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "button-border on bg-surface",
+     "where": "secondary button edge",
+     "colors": [
+      "#138296",
+      "#ffffff"
+     ],
+     "contrast": 4.5,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "button-border on bg-page",
+     "where": "secondary button edge",
+     "colors": [
+      "#138296",
+      "#fafafa"
+     ],
+     "contrast": 4.31,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "button-icon on button-hover-bg",
+     "where": "icon hover",
+     "colors": [
+      "#007587",
+      "#e2ecee"
+     ],
+     "contrast": 4.48,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "header-text on header-bg",
+     "where": "header",
+     "colors": [
+      "#ffffff",
+      "#002f36"
+     ],
+     "contrast": 14.38,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "header-icon on header-bg",
+     "where": "header icon",
+     "colors": [
+      "#ffffff",
+      "#002f36"
+     ],
+     "contrast": 14.38,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "header-text on header-hover",
+     "where": "header icon hover",
+     "colors": [
+      "#ffffff",
+      "#006171"
+     ],
+     "contrast": 7.12,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "header-search-text on header-search-bg",
+     "where": "header search",
+     "colors": [
+      "#ffffff",
+      "#006171"
+     ],
+     "contrast": 7.12,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "header-search-key on header-search-bg",
+     "where": "shortcut hint",
+     "colors": [
+      "#d3e4e7",
+      "#006171"
+     ],
+     "contrast": 5.43,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "header-focus on header-bg",
+     "where": "header focus",
+     "colors": [
+      "#ffffff",
+      "#002f36"
+     ],
+     "contrast": 14.38,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "rail-active-icon on rail-active-bg",
+     "where": "rail current",
+     "colors": [
+      "#ffffff",
+      "#006171"
+     ],
+     "contrast": 7.12,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "nav-text on nav-bg",
+     "where": "side menu",
+     "colors": [
+      "#404959",
+      "#ffffff"
+     ],
+     "contrast": 9.07,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "nav-hover-text on nav-hover-bg",
+     "where": "side menu hover",
+     "colors": [
+      "#232f3e",
+      "#f5f9fa"
+     ],
+     "contrast": 12.8,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "nav-active-text on nav-active-bg",
+     "where": "side menu current",
+     "colors": [
+      "#232f3e",
+      "#e4f2f3"
+     ],
+     "contrast": 11.82,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "nav-active-icon on nav-active-bg",
+     "where": "side menu current icon",
+     "colors": [
+      "#006171",
+      "#e4f2f3"
+     ],
+     "contrast": 6.2,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "nav-section on nav-bg",
+     "where": "side menu section",
+     "colors": [
+      "#404959",
+      "#ffffff"
+     ],
+     "contrast": 9.07,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "nav-icon on nav-bg",
+     "where": "side menu icon",
+     "colors": [
+      "#5e6a78",
+      "#ffffff"
+     ],
+     "contrast": 5.51,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "tab-text on bg-surface",
+     "where": "tab",
+     "colors": [
+      "#404959",
+      "#ffffff"
+     ],
+     "contrast": 9.07,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "tab-active on bg-page",
+     "where": "current tab",
+     "colors": [
+      "#232f3e",
+      "#fafafa"
+     ],
+     "contrast": 13,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "tab-line on bg-page",
+     "where": "current tab line",
+     "colors": [
+      "#138296",
+      "#fafafa"
+     ],
+     "contrast": 4.31,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "grid-head-text on grid-head-bg",
+     "where": "table header",
+     "colors": [
+      "#404959",
+      "#f7f7f7"
+     ],
+     "contrast": 8.46,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-primary on grid-group",
+     "where": "group row",
+     "colors": [
+      "#232f3e",
+      "#ebedee"
+     ],
+     "contrast": 11.55,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-on-option on bg-option",
+     "where": "list option",
+     "colors": [
+      "#232f3e",
+      "#e2f4f8"
+     ],
+     "contrast": 11.97,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-menu-checked on bg-menu-checked",
+     "where": "checked menu item",
+     "colors": [
+      "#232f3e",
+      "#e2f4f8"
+     ],
+     "contrast": 11.97,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-primary on bg-menu-hover",
+     "where": "menu hover",
+     "colors": [
+      "#232f3e",
+      "#ebedee"
+     ],
+     "contrast": 11.55,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-primary on bg-mark",
+     "where": "search match",
+     "colors": [
+      "#232f3e",
+      "#e4f2f3"
+     ],
+     "contrast": 11.82,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "border-control on bg-field",
+     "where": "field edge",
+     "colors": [
+      "#868d95",
+      "#ffffff"
+     ],
+     "contrast": 3.35,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "border-control on bg-page",
+     "where": "field edge on page",
+     "colors": [
+      "#868d95",
+      "#fafafa"
+     ],
+     "contrast": 3.21,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "border-focus on bg-page",
+     "where": "focus",
+     "colors": [
+      "#138296",
+      "#fafafa"
+     ],
+     "contrast": 4.31,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "border-focus on bg-selected",
+     "where": "focus on chosen",
+     "colors": [
+      "#138296",
+      "#e2f4f8"
+     ],
+     "contrast": 3.97,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "border-focus on grid-row-hover",
+     "where": "focus on row hover",
+     "colors": [
+      "#138296",
+      "#ebedee"
+     ],
+     "contrast": 3.83,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "ring-field on bg-surface",
+     "where": "field in use",
+     "colors": [
+      "#138296",
+      "#ffffff"
+     ],
+     "contrast": 4.5,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "ring-field-invalid on bg-surface",
+     "where": "wrong field in use",
+     "colors": [
+      "#cc0b3a",
+      "#ffffff"
+     ],
+     "contrast": 5.71,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "danger-field on bg-surface",
+     "where": "wrong field",
+     "colors": [
+      "#cc0b3a",
+      "#ffffff"
+     ],
+     "contrast": 5.71,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "accent on bg-surface",
+     "where": "checked box",
+     "colors": [
+      "#138296",
+      "#ffffff"
+     ],
+     "contrast": 4.5,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "accent on track",
+     "where": "progress bar",
+     "colors": [
+      "#138296",
+      "#e7e7e7"
+     ],
+     "contrast": 3.64,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "success-text on bg-surface",
+     "where": "success",
+     "colors": [
+      "#387010",
+      "#ffffff"
+     ],
+     "contrast": 6.01,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "success-on-bg on success-bg",
+     "where": "success badge",
+     "colors": [
+      "#2a540c",
+      "#ecf1e5"
+     ],
+     "contrast": 7.7,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "danger-text on bg-surface",
+     "where": "error",
+     "colors": [
+      "#cc0b3a",
+      "#ffffff"
+     ],
+     "contrast": 5.71,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "danger-text on bg-page",
+     "where": "error",
+     "colors": [
+      "#cc0b3a",
+      "#fafafa"
+     ],
+     "contrast": 5.47,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "danger-on-bg on danger-bg",
+     "where": "error badge",
+     "colors": [
+      "#860725",
+      "#fceef1"
+     ],
+     "contrast": 9,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "warning-text on bg-surface",
+     "where": "warning",
+     "colors": [
+      "#8a4b00",
+      "#ffffff"
+     ],
+     "contrast": 6.8,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "warning-on-bg on warning-bg",
+     "where": "warning badge",
+     "colors": [
+      "#8a4b00",
+      "#fff4e0"
+     ],
+     "contrast": 6.24,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "warning-solid on bg-surface",
+     "where": "warning icon",
+     "colors": [
+      "#c4721a",
+      "#ffffff"
+     ],
+     "contrast": 3.64,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "info-text on bg-surface",
+     "where": "information",
+     "colors": [
+      "#2162a1",
+      "#ffffff"
+     ],
+     "contrast": 6.31,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "info-on-bg on info-bg",
+     "where": "information badge",
+     "colors": [
+      "#2162a1",
+      "#ebf7ff"
+     ],
+     "contrast": 5.79,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "neutral-on-bg on neutral-bg",
+     "where": "neutral badge",
+     "colors": [
+      "#404959",
+      "#ebedee"
+     ],
+     "contrast": 7.72,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-on-status on toast-success-bg",
+     "where": "success message",
+     "colors": [
+      "#ffffff",
+      "#387010"
+     ],
+     "contrast": 6.01,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-on-status on toast-danger-bg",
+     "where": "error message",
+     "colors": [
+      "#ffffff",
+      "#cc0b3a"
+     ],
+     "contrast": 5.71,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-on-status on success-solid",
+     "where": "done step",
+     "colors": [
+      "#ffffff",
+      "#387010"
+     ],
+     "contrast": 6.01,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "stat-up on stat-a-bg",
+     "where": "better",
+     "colors": [
+      "#387010",
+      "#ffffff"
+     ],
+     "contrast": 6.01,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "stat-down on stat-a-bg",
+     "where": "worse",
+     "colors": [
+      "#cc0b3a",
+      "#ffffff"
+     ],
+     "contrast": 5.71,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "stat-soft on stat-a-bg",
+     "where": "figure label",
+     "colors": [
+      "#404959",
+      "#ffffff"
+     ],
+     "contrast": 9.07,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "chart-1 on bg-surface",
+     "where": "chart",
+     "colors": [
+      "#138296",
+      "#ffffff"
+     ],
+     "contrast": 4.5,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "chart-2 on bg-surface",
+     "where": "chart",
+     "colors": [
+      "#c4721a",
+      "#ffffff"
+     ],
+     "contrast": 3.64,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "chart-3 on bg-surface",
+     "where": "chart",
+     "colors": [
+      "#2162a1",
+      "#ffffff"
+     ],
+     "contrast": 6.31,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "chart-4 on bg-surface",
+     "where": "chart",
+     "colors": [
+      "#b34126",
+      "#ffffff"
+     ],
+     "contrast": 5.67,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "chart-5 on bg-surface",
+     "where": "chart",
+     "colors": [
+      "#404959",
+      "#ffffff"
+     ],
+     "contrast": 9.07,
+     "needs": 3,
+     "enough": true
+    }
+   ]
+  }
+ }
+}

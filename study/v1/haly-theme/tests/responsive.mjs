@@ -1,0 +1,6 @@
+/* No sideways scrolling, no script error, one main heading and no broken text, on every page at seven widths.
+   node responsive.mjs <theme> <lang> */
+import { open, suite } from './lib.mjs';
+const [, , theme = 'haly', lang = 'ar'] = process.argv, { ok, end } = suite(`responsive-${theme}-${lang}.json`);
+const PAGES = ['dashboard', 'products', 'product-3', 'product-new', 'orders', 'order-10479', 'users', 'audit', 'preferences-look', 'preferences-region', 'preferences-security', 'translations', 'components', 'c-lz-grd-01', 'account', 'white', 'themes', 'tokens', 'review', 'sign-in'];
+await end([[320, 360, 390], [768, 1024], [1440, 1920]].map(ws => async () => { for (const w of ws) { const { b, p } = await open({ w, h: w < 800 ? 844 : 900, touch: w < 1000, p: { lang, theme } }), bad = []; for (const h of PAGES) { p.errs.length = 0; await p.go(h); const r = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll('h1').length, broken: /undefined|NaN|\[object/.test(document.body.innerText) })); if (r.over > 0 || r.h1 !== 1 || r.broken || p.errs.length) bad.push([h, r, p.errs[0]]); } ok(`${w} px`, !bad.length, { pages: PAGES.length, bad }); await b.close(); } }));
