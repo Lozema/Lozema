@@ -102,6 +102,10 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-facts > div { display: flex; flex-wrap: wrap; gap: var(--lozema-space-1) var(--lozema-space-4); }
 .host-facts dt { min-inline-size: 9rem; color: var(--lozema-text-secondary); }
 .host-facts dd { margin: 0; overflow-wrap: anywhere; }
+.host-history { display: grid; gap: var(--lozema-space-4); margin: 0 0 var(--lozema-space-4); padding: 0; list-style: none; }
+.host-history > li:not(:last-child) { padding-block-end: var(--lozema-space-4); border-block-end: 1px solid var(--lozema-border-default); }
+.host-history p { margin: 0; }
+.host-history .host-facts { margin-block: var(--lozema-space-2) 0; }
 .host-changes { inline-size: 100%; border-collapse: collapse; }
 .host-changes :is(th, td) { padding: var(--lozema-space-2); border-block-end: 1px solid var(--lozema-border-default); font-weight: 400; text-align: start; vertical-align: top; }
 .host-changes thead th { color: var(--lozema-text-secondary); }

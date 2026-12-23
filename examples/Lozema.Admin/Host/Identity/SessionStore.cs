@@ -1,6 +1,7 @@
 using System.Data;
 using System.Globalization;
 using Lozema.Admin.Administration;
+using Lozema.Admin.Settings;
 
 namespace Lozema.Admin.Host.Identity;
 
@@ -34,7 +35,7 @@ public sealed class SessionStore(ISqlConnections connections, IOptions<AccountSe
     public AccountSession? Get(string sessionId)
     {
         using var connection = Open();
-        return connection.Query<AccountSession>($"""SELECT {Columns} FROM "Sessions" WHERE "SessionId" = @sessionId AND {NotTooOld}""", new { sessionId }).FirstOrDefault();
+        return connection.Query<AccountSession>($"""SELECT {Columns} FROM "Sessions" WHERE "SessionId" = @sessionId AND {NotTooOld} AND {SystemSettings.StillUsed}""", new { sessionId }).FirstOrDefault();
     }
 
     /// <summary>Writes once a minute at most, not on every request.</summary>
@@ -68,7 +69,7 @@ public sealed class SessionStore(ISqlConnections connections, IOptions<AccountSe
         using var connection = Open();
         return [.. connection.Query<AccountSession>($"""
             SELECT {Columns} FROM "Sessions"
-            WHERE "UserId" = @userId AND "EndedDate" IS NULL AND "LastSeenDate" >= @seenSince AND {NotTooOld}
+            WHERE "UserId" = @userId AND "EndedDate" IS NULL AND "LastSeenDate" >= @seenSince AND {NotTooOld} AND {SystemSettings.StillUsed}
             ORDER BY "LastSeenDate" DESC
             """, new { userId = Number(userId), seenSince })];
     }

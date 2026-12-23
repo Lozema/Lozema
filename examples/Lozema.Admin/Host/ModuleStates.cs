@@ -1,6 +1,7 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Sales;
+using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
 
 namespace Lozema.Admin.Host;
@@ -50,10 +51,10 @@ public static class ModuleStates
     public static readonly LocalText AuditLog = "سجل التدقيق";
     public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده والتصدير ورسم يومي. لم تُقرر مدة الحفظ بعد.";
     public static readonly LocalText ProductPage = "صفحة المنتج";
-    public static readonly LocalText ProductPageNote = "تعمل الإضافة والتعديل بالتخطيطين، تبويبات وكلاسيكي. تنقصها الصور والسجل، وتنتظر الحقول المقترحة قرار المالك.";
+    public static readonly LocalText ProductPageNote = "تعمل الإضافة والتعديل والسجل بالتخطيطين، تبويبات وكلاسيكي. تنقصها الصور، وتنتظر الحقول المقترحة قرار المالك.";
     public static readonly LocalText Texts = "اللغة والنصوص";
     public static readonly LocalText System = "إعدادات النظام";
-    public static readonly LocalText NotBuilt = "لم تُبنَ بعد.";
+    public static readonly LocalText SystemNote = "تعمل مدة الجلسة وإلزام الجميع بالتحقق بخطوتين. تنقصها بيانات المنشأة والإشعارات، ولا صفحة تستخدمها بعد.";
     public static readonly LocalText TextsNote = "تعمل. تظهر النصوص المعدلة على الخوادم الأخرى بعد إعادة تشغيلها.";
 
     /// <summary>Made on each call, because the framework puts the translated texts into the fields above after they were first set.</summary>
@@ -69,7 +70,7 @@ public static class ModuleStates
         new(People, ModuleState.Incomplete, "~/people", PeopleNote, AdministrationPermissions.Security),
         new(AuditLog, ModuleState.Incomplete, "~/audit", AuditNote, AuditPermissions.Read),
         new(Texts, ModuleState.Incomplete, "~/texts", TextsNote, TextPermissions.Translate),
-        new(System, ModuleState.Unavailable, null, NotBuilt),
+        new(System, ModuleState.Incomplete, "~/settings", SystemNote, SettingsPermissions.System),
     ];
 
     public static LocalText NameOf(ModuleState state) => state switch
