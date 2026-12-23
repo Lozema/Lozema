@@ -74,6 +74,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** "أجهزتي" ("My devices") in the menu only. The title of the page keeps the full words.
 - **Task and pull request:** AD-02.1
 
+### 15. An order beside the list
+
+![Arabic](review/15-order-beside-list-ar.png) ![English](review/15-order-beside-list-en.png)
+
+- **Where:** https://staging.lozema.com/orders
+- **Question:** Should a press on an order number open the order beside the list?
+- **Built meanwhile:** Yes. On a wide screen the list keeps number, customer and status, and the order stands beside it with all its steps. On a tablet or a phone the order takes the place of the list. The link "Page of the order" still opens it alone.
+- **Other way:** The number opens the page of the order at once, as before.
+- **Task and pull request:** AD-05.3
+
 ## Decided
 
 No entry yet.

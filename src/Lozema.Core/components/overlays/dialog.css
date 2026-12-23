@@ -109,12 +109,12 @@ html.lz-bar-room {
   gap: var(--lozema-space-2);
   margin-block-end: var(--lozema-space-4);
 }
-.lz-record-head > h1 {
+.lz-record-head > :is(h1, h2) {
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
 /* It receives the focus only so that it is read out. */
-.lz-record-head > h1:focus {
+.lz-record-head > :is(h1, h2):focus {
   outline: none;
 }
 .lz-record-actions {

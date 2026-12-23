@@ -40,10 +40,10 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **IM-02.4** Date and time | Yes | Part | Yes | Yes | Yes | In progress | On no page: date with time, time, Hijri date |
 | **IM-02.5** Status and messages | Yes | Part | Yes | Yes | Yes | In progress | On no page: progress, tags, error page of React |
 | **IM-02.6** Old and new value | Yes | Yes | Yes | Yes | Yes | In progress | F-002 stays open until the owner has confirmed it on stored entries |
-| **IM-03.1** Dialogs and panels | Yes | Part | Yes | Yes | Yes | In progress | On no page: popover, record panel with its own address |
+| **IM-03.1** Dialogs and panels | Yes | Part | Yes | Yes | Yes | In progress | The record panel with its own address stands beside the list of orders (`tests/app/split.test.ts`). On no page: popover |
 | **IM-03.2** Shell: header, back arrow, rail and side menu | Yes | Yes | Yes | Yes | Yes | Done | - |
 | **IM-03.3** Quick search and notices | Yes | Yes | Yes | Yes | Part | Done | The key of a Mac is not tried on a real one (F-013) |
-| **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | On no page: status tracker |
+| **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | The status tracker shows the steps of an order |
 | **IM-03.5** Forms, filter bar and wizard | Yes | Part | Yes | Yes | Yes | In progress | On no page: wizard, setting row, translation fields |
 | **IM-03.6** Record page: one form, two layouts, image manager | Yes | Yes | Yes | Yes | Yes | Done | Both layouts are on the product page |
 | **IM-04.1** React grid wrapper | Part | Yes | Yes | Part | Yes | In progress | The pages use a shared grid class inside the application, not a part of the library. The record picker (LZ-SEL-10) works on the roles page (`tests/app/roles.test.ts`) |
@@ -79,7 +79,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. WF-3 is tested in a browser with the server, in both layouts and languages |
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002; the 12 rows at 1280 x 760 (F-020) |
-| **AD-05.3** Advanced admin patterns | n/a | Part | Part | Part | No | In progress | The report page works on stored orders (`tests/app/reports.test.ts`), and the page for background jobs shows two real ones (`tests/app/jobs.test.ts`). Each person arranges the own dashboard (`tests/app/dashboard.test.ts`). Missing: split view |
+| **AD-05.3** Advanced admin patterns | n/a | Yes | Yes | Yes | No | In progress | The report page works on stored orders (`tests/app/reports.test.ts`), and the page for background jobs shows two real ones (`tests/app/jobs.test.ts`). Each person arranges the own dashboard (`tests/app/dashboard.test.ts`). An order opens beside the list (`tests/app/split.test.ts`). Only staging is missing |
 | **AD-05.4** Invitations and activity for each person | n/a | Yes | Yes | Yes | Part | Done | Invitations work with a copied link until a mail server is set. Sending is tested with a small server in the tests, never with a real one |
 
 ## Stage 10: quality

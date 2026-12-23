@@ -1,8 +1,9 @@
 /** @jsxImportSource react */
 import { formatNumber } from '@lozema/core';
-import { DatePicker, Field, Icon, SegmentedControl, Toasts } from '@lozema/react';
+import { DatePicker, Field, Icon, SegmentedControl, Skeleton, Toasts, useAddress } from '@lozema/react';
 import { gridPageInit, serviceCall, type ServiceResponse } from '@serenity-is/corelib';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../../Shared/ExportMenu.tsx';
 import { inPage, pageData, reader, say } from '../../Shared/page.tsx';
@@ -13,15 +14,27 @@ import { GROUPS, orderFields, readFilters, writeFilters, type Filters, type Page
 import { OrdersGrid } from './OrdersGrid.tsx';
 
 interface Counts extends ServiceResponse { Counts: { Status: string; Orders: number }[]; All: number }
+const OrderBeside = lazy(() => import('./OrderBeside.tsx'));
+/** In the address: the order that stands beside the list. */
+const RECORD = 'order';
 const page = pageData<PageData>();
 const { Statuses: statuses } = page;
 const title = (field: string) => say(`Db.Sales.Order.${field}`);
 const fields = orderFields(title, page);
 const groupColumns = GROUPS.map(id => ({ id, title: title(id) }));
 const filtersIn = (address: string) => withAsked(readFilters(address, Object.keys(statuses)), fields);
-const opening = openingOf(location.search, page.Views!);
+const opening = openingOf(location.search, page.Views!, RECORD);
 const initial = await filtersIn(opening.address);
-const grid = new OrdersGrid({ element: '#orders', page, filters: initial });
+/* The list tells what it shows, and which order was pressed. React listens as soon as it is there. */
+let rows: readonly number[] = [];
+let tellRows = () => {};
+let openOrder = (_id: number) => {};
+const hearRows = (tell: () => void) => { tellRows = tell; return () => { tellRows = () => {}; }; };
+const place = document.getElementById('order')!;
+/** Below this width there is room for one of them at a time. The same number stands in host.css. */
+const bothFit = matchMedia('(min-width: 1200px)');
+const hearWidth = (tell: () => void) => { bothFit.addEventListener('change', tell); return () => bothFit.removeEventListener('change', tell); };
+const grid = new OrdersGrid({ element: '#orders', page, filters: initial, onOpen: id => openOrder(id), onRows: ids => { rows = ids; tellRows(); } });
 /* On a phone each order is a card, and the line of a group would be as high as one. */
 const isWide = !grid.isPhone;
 grid.prepare(initial, opening.sort);
@@ -31,13 +44,26 @@ gridPageInit(grid);
 function OrderFilters() {
   const [filters, setFilters] = useState(initial);
   const [counts, setCounts] = useState<Counts | null>(null);
-  const { view, sort, setSort, keep } = useViews(grid, opening);
-  useEffect(() => {
-    let isHere = true;
-    /* Without the counts the tabs still work. */
-    serviceCall<Counts>({ service: 'Sales/Order/CountByStatus', request: {} }).then(found => { if (isHere) setCounts(found); }, () => {});
-    return () => { isHere = false; };
-  }, []);
+  const { view, sort, setSort, keep } = useViews(grid, opening, RECORD);
+  const [asked, setOpen] = useAddress(RECORD);
+  const open = asked && /^[1-9]\d{0,8}$/.test(asked) ? Number(asked) : null;
+  const ids = useSyncExternalStore(hearRows, () => rows);
+  const hasRoom = useSyncExternalStore(hearWidth, () => bothFit.matches);
+  const wasOpen = useRef(open);
+  useEffect(() => { openOrder = id => setOpen(String(id)); });
+  useLayoutEffect(() => {
+    place.hidden = open === null;
+    const closed = open === null ? wasOpen.current : null;
+    /* The cells are drawn by React too, which cannot happen in the middle of this drawing. */
+    queueMicrotask(() => {
+      grid.showOpen(open, open !== null && hasRoom && isWide);
+      if (closed !== null) grid.focusOn(closed);
+    });
+    wasOpen.current = open;
+  }, [open, hasRoom]);
+  /* Without the counts the tabs still work. */
+  const readCounts = () => { serviceCall<Counts>({ service: 'Sales/Order/CountByStatus', request: {} }).then(setCounts, () => {}); };
+  useEffect(readCounts, []);
   const change = (part: Partial<Filters>) => {
     const next = { ...filters, ...part };
     setFilters(next);
@@ -45,6 +71,19 @@ function OrderFilters() {
     if (part.groups) grid.showGroups(part.groups);
     else grid.filterBy(next);
   };
+  /* Back can lead to an address with other filters. */
+  const goBack = useEffectEvent(async () => {
+    const next = await filtersIn(location.search);
+    if (writeFilters(next) === writeFilters(filters)) return;
+    setFilters(next);
+    grid.prepare(next, sort);
+    if (isWide) grid.showGroups(next.groups); else grid.filterBy(next);
+  });
+  useEffect(() => {
+    const listen = () => { void goBack(); };
+    addEventListener('popstate', listen);
+    return () => removeEventListener('popstate', listen);
+  }, []);
   const openView = async (id: number | null, shown?: Shown) => {
     const next = shown ? await filtersIn(shown.address) : filters;
     keep(writeFilters(next), id);
@@ -55,6 +94,8 @@ function OrderFilters() {
     if (isWide && next.groups.join() !== filters.groups.join()) grid.showGroups(next.groups);
     else grid.filterBy(next);
   };
+  const at = open === null ? -1 : ids.indexOf(open);
+  const goTo = (id: number | undefined) => (id === undefined || at < 0 ? undefined : () => setOpen(String(id)));
   const count = (number: number | undefined) => (number === undefined ? undefined : formatNumber(number, reader));
   return (
     <>
@@ -73,6 +114,11 @@ function OrderFilters() {
         <Field label={say('Site.Orders.To')}><DatePicker value={filters.to} min={filters.from ?? undefined} onChange={(to, problem) => { if (!problem) change({ to }); }} /></Field>
         <div className="host-query-end"><ExportMenu service="Sales/Order/Export" request={() => grid.exportRequest()} />{page.MayEdit ? <a className="lz-btn lz-btn-main" href="orders/new"><Icon name="plus" />{say('Site.Orders.Add')}</a> : null}</div>
       </div>
+      {open === null ? null : createPortal(
+        <Suspense fallback={<Skeleton shape="record" />}>
+          <OrderBeside key={open} id={open} level={hasRoom ? 2 : 1} onClose={() => setOpen(null)} onPrevious={goTo(ids[at - 1])} onNext={goTo(ids[at + 1])}
+            onChange={order => { if (grid.changeOrder(order)) readCounts(); }} />
+        </Suspense>, place)}
       <Toasts />
     </>
   );

@@ -103,8 +103,8 @@ async function buildAdmin() {
     },
   };
   /* What a package offers to one page would be loaded by all of them, because a built package is one file. So the scripts take the React package from its
-     sources, and a part that few folders of pages use straight from its own file. The common parts stay together: many small files load slower. Three folders gave the lightest product page, which is the heaviest one.
-     A part that is loaded later must import something from Shared/page.tsx. Without it the builder cuts the common file in two, and every page grows by 1 KB. */
+     sources, and a part that few folders of pages use straight from its own file. The common parts stay together: many small files load slower. Four folders gave the lightest pages when the draft of an order came.
+     A part that is loaded later takes Shared/page.tsx along, which every page has. Without it the builder cuts the common file in two, and every page grows by 1 KB. */
   const react = path.join(ROOT, 'src/Lozema.React');
   const { exports: parts } = JSON.parse(fs.readFileSync(path.join(react, 'package.json'), 'utf8'));
   const homes = new Map();
@@ -118,23 +118,40 @@ async function buildAdmin() {
   }).join(' ');
   const TAKEN = /^import \{([^}]*)\} from '(?:@lozema\/react|\.\.\/index)';/gm;
   const namesIn = list => list.split(',').map(name => name.trim()).filter(name => name && !name.startsWith('type '));
-  const users = new Map();
-  const homeOf = name => homes.get(name.split(' as ')[0]);
   const modules = path.join(dir, 'Modules');
+  const users = new Map();
+  const late = new Set([modules, react].flatMap(folder => fs.readdirSync(folder, { recursive: true }).filter(one => /\.tsx?$/.test(one) && !one.startsWith('node_modules')).flatMap(file =>
+    [...fs.readFileSync(path.join(folder, file), 'utf8').matchAll(/import\('(\.[^']+)'\)/g)].map(([, from]) => path.resolve(folder, path.dirname(file), from).replace(/\.tsx?$/, '')))));
+  const homeOf = name => homes.get(name.split(' as ')[0]);
   for (const file of fs.readdirSync(modules, { recursive: true }).filter(one => /\.tsx?$/.test(one)))
     for (const [, list] of fs.readFileSync(path.join(modules, file), 'utf8').matchAll(TAKEN))
       for (const name of namesIn(list)) users.set(homeOf(name).file, (users.get(homeOf(name).file) ?? new Set()).add(path.dirname(file)));
-  const MOST_RARE = 3;
-  const isRareFile = file => { const by = users.get(file) ?? new Set(); return by.size <= MOST_RARE && !by.has('Shared'); };
+  const MOST_RARE = 4;
+  /* Lists have no form, so they do not load what sums up its errors. */
+  const ONLY_FORMS = './forms/ErrorSummary';
+  const isRareFile = file => { const by = users.get(file) ?? new Set(); return file === ONLY_FORMS || (by.size <= MOST_RARE && !by.has('Shared')); };
   const isRare = name => isRareFile(homeOf(name).file);
+  /* Most dates are typed, so the pages load the calendar when it is first opened. */
+  const calendar = path.join(react, 'dates/CalendarPanel.tsx');
+  late.add(calendar.replace(/\.tsx$/, ''));
+  const calendarLater = `import { useEffect, useState } from 'react'; import { jsx } from 'react/jsx-runtime';
+    let Loaded;
+    export function CalendarPanel(props) {
+      const [Panel, setPanel] = useState(() => Loaded);
+      useEffect(() => { if (!Loaded) import(${JSON.stringify(calendar)}).then(part => { Loaded = part.CalendarPanel; setPanel(() => Loaded); }); }, []);
+      return Panel ? jsx(Panel, props) : null;
+    }`;
+  const isLate = file => late.has(file.replace(/\.tsx?$/, ''));
   const fromSource = {
     name: 'react-package-from-source',
     setup(build) {
       build.onResolve({ filter: /^@lozema\/react(\/|$)/ }, ({ path: name }) => ({ path: path.join(react, parts[name.replace('@lozema/react', '.')].types), sideEffects: false }));
+      build.onResolve({ filter: /^\.\/CalendarPanel$/ }, () => ({ path: 'calendar', namespace: 'later' }));
+      build.onLoad({ filter: /.*/, namespace: 'later' }, () => ({ contents: calendarLater, resolveDir: react }));
       build.onLoad({ filter: /Lozema\.React.index\.ts$/ }, ({ path: file }) => ({ loader: 'ts', contents: fs.readFileSync(file, 'utf8').replace(/^export .* from '([^']+)';$/gm, (line, from) => (isRareFile(from) ? '' : line)) }));
       build.onLoad({ filter: /(Modules|Lozema\.React).*\.tsx?$/ }, ({ path: file }) => ({
         loader: file.endsWith('x') ? 'tsx' : 'ts',
-        contents: fs.readFileSync(file, 'utf8').replace(/^import \{([^}]*)\} from '@lozema\/react\/charts';/gm, (_, list) => byFile(list)).replace(TAKEN, (_, list) => {
+        contents: (isLate(file) ? `import ${JSON.stringify(path.join(modules, 'Shared/page.tsx'))}; ` : '') + fs.readFileSync(file, 'utf8').replace(/^import \{([^}]*)\} from '@lozema\/react\/charts';/gm, (_, list) => byFile(list)).replace(TAKEN, (_, list) => {
           const names = namesIn(list);
           const common = names.filter(name => !isRare(name));
           return [...(common.length ? [`import { ${common.join(', ')} } from '@lozema/react';`] : []), ...names.filter(isRare).map(name => `import { ${homeOf(name).own} as ${name.split(' as ').at(-1)} } from ${JSON.stringify(path.join(react, homeOf(name).file))};`)].join(' ');

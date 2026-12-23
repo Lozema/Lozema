@@ -144,6 +144,20 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-above { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-3); }
 /* On a phone the buttons of a list do not fit in one row. */
 .host-above .lz-filter-tools { flex-wrap: wrap; }
+/* A list with one record beside it. Without room for both, the record takes the place of the list. The same width stands in OrdersPage.tsx. */
+.host-split { display: flex; flex: 1 1 auto; gap: var(--lozema-space-4); min-block-size: 20rem; min-inline-size: 0; }
+/* The framework lets the size of a list grow slowly, and its columns would be shared out by the old width. */
+.host-split > .host-grid { transition: none; }
+.host-beside { flex: 1 1 0; box-sizing: border-box; min-inline-size: 0; overflow-y: auto; padding: var(--lozema-space-4); border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-sm); background: var(--lozema-bg-page); }
+.host-beside[hidden] { display: none; }
+.host-beside-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); }
+.host-open-row > .slick-cell { background: var(--lozema-bg-selected); }
+@media (min-width: 1200px) { .host-split:has(> .host-beside:not([hidden])) > .host-grid { flex: 0 0 27rem; } }
+@media (max-width: 1199px) {
+  .host-split:has(> .host-beside:not([hidden])) > .host-grid, .host-screen:has(.host-beside:not([hidden])) > :is(header, .host-above) { display: none; }
+  .host-beside { padding: 0; border: 0; background: none; }
+}
+@media (max-width: 767px) { .host-screen:has(.host-beside:not([hidden])) { block-size: auto; } }
 /* The page of one record. */
 .host-record { display: grid; gap: var(--lozema-space-4); max-inline-size: 72rem; margin-inline: auto; padding: var(--lozema-space-4) var(--lozema-space-6); }
 .host-record > p, .host-record-head :is(h1, p) { margin: 0; }
