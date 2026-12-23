@@ -70,6 +70,8 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 
 In Haly White, `text-muted` on a selected row (2 pairs) and 18 pairs in Haly Blue Classic are below WCAG AA. The values are approved or locked, so they are listed in `tests/tokens/known-weak-pairs.json` and a new one stops a change.
 
+Four more weak pairs in Haly Blue Classic, for card titles and the ring of the field in use, are not in that list yet. Corrections for all of them are proposed in [development/contrast-proposal.md](development/contrast-proposal.md) and wait for the owner. No value has changed.
+
 ## Waiting for the owner
 
 - **Online staging of the application** needs a decision: a server or hosting service with HTTPS, a private address with sign-in, and a place for its secrets. GitHub Pages is not suitable, because it would be public and runs no server. The package itself is built, started and tested on every change; see [development/staging.md](development/staging.md).

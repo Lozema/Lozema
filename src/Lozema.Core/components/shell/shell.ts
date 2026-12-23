@@ -1,6 +1,6 @@
 import { isThemeId, defaultTheme, shownTheme, type ThemeChoice } from '../../themes/themes';
 import { startLogo } from '../../logo/logo';
-import { place, type Side } from '../actions/place';
+import { place } from '../actions/place';
 import { openModal } from '../overlays/modals';
 
 /* Makes the frame of a page work from plain HTML. shell.md shows the markup. The words are all in the page. */
@@ -170,8 +170,10 @@ export const startShell = (): (() => void) => {
   tip.ariaHidden = 'true';
   document.body.append(tip);
   let hiding = 0;
+  let showing = 0;
   const hideTip = () => {
     clearTimeout(hiding);
+    cancelAnimationFrame(showing);
     if (tip.matches(':popover-open')) tip.hidePopover();
   };
   const showTip = (event: Event) => {
@@ -181,11 +183,14 @@ export const startShell = (): (() => void) => {
       /* An open menu shows its names already. */
       if (icon.matches('.lz-nav a') && (words?.offsetWidth ?? 0) > 1) return;
       hideTip();
-      tip.textContent = icon.getAttribute('aria-label') ?? words?.textContent ?? '';
-      (icon.closest('dialog') ?? document.body).append(tip);
-      tip.showPopover();
-      const where: Side = icon.closest('.lz-side') ? 'inline-end' : 'block-end';
-      place(tip, icon, where);
+      /* A list that closes gives the focus back while it is still closing, and the browser refuses to open anything until it is done. */
+      showing = requestAnimationFrame(() => {
+        if (!icon.isConnected || listOf(icon)?.matches(':popover-open')) return;
+        tip.textContent = icon.getAttribute('aria-label') ?? words?.textContent ?? '';
+        (icon.closest('dialog') ?? document.body).append(tip);
+        tip.showPopover();
+        place(tip, icon, icon.closest('.lz-side') ? 'inline-end' : 'block-end');
+      });
     } else if (closest(event, '.lz-tip')) clearTimeout(hiding);
     else if (tip.matches(':popover-open')) {
       clearTimeout(hiding);
