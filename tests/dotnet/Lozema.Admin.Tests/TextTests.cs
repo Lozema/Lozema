@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Texts;
 using Lozema.AspNetCore.Culture;
@@ -14,7 +15,7 @@ using Xunit;
 namespace Lozema.Admin.Tests;
 
 /// <summary>AD-03.2, on a server of its own, because every page of a server shares the texts.</summary>
-public sealed class TextTests : IAsyncLifetime
+public sealed partial class TextTests : IAsyncLifetime
 {
     private const string SignIn = "Site.Account.SignIn";
     private const string NewRecord = "Controls.EntityGrid.NewButton";
@@ -130,6 +131,29 @@ public sealed class TextTests : IAsyncLifetime
         await SaveAsync(NewRecord, new { English = "Add {0}" });
         Assert.Equal(NewRecord, (string)Assert.Single((await ListAsync(new { Saved = true }))["Entities"]!.AsArray())!["Key"]!);
     }
+
+    [Fact]
+    public async Task The_screen_loads_with_every_file_it_names()
+    {
+        var page = await admin.GetStringAsync(new Uri("/texts", UriKind.Relative), Cancel);
+        var files = FileOf().Matches(page).Select(m => WebUtility.HtmlDecode(m.Groups[1].Value)).ToList();
+        Assert.Contains(files, file => file.StartsWith("/pages/Texts/TextPage.js", StringComparison.Ordinal));
+        Assert.Contains(files, file => file.StartsWith("/_content/Lozema.Bridge/framework-rtl.css", StringComparison.Ordinal));
+        foreach (var file in files.Concat(["/DynamicData/Form.Texts.Text", "/DynamicData/Columns.Texts.Text"]))
+        {
+            using var answer = await admin.GetAsync(new Uri(file, UriKind.Relative), Cancel);
+            Assert.True(answer.IsSuccessStatusCode, $"{file}: {answer.StatusCode}");
+        }
+
+        using var visitor = Browser(server);
+        using var refused = await visitor.GetAsync(new Uri("/texts", UriKind.Relative), Cancel);
+        Assert.Equal(HttpStatusCode.Redirect, refused.StatusCode);
+        using var form = await visitor.GetAsync(new Uri("/DynamicData/Form.Texts.Text", UriKind.Relative), Cancel);
+        Assert.False(form.IsSuccessStatusCode);
+    }
+
+    [GeneratedRegex("<(?:script|link)[^>]*(?:src|href)=\"(/[^\"]+\\.(?:js|css|axd)[^\"]*)\"")]
+    private static partial Regex FileOf();
 
     private static readonly JsonSerializerOptions Readable = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
