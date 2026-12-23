@@ -55,6 +55,7 @@ public static class AdminHost
         {
             options.Filters.Add<AutoValidateAntiforgeryIgnoreBearerAttribute>();
             options.Filters.Add<AntiforgeryCookieResultFilterAttribute>();
+            options.Filters.Add<AccountSetupFilter>();
         });
         services.AddServiceEndpointConventions();
 
@@ -92,6 +93,9 @@ public static class AdminHost
         services.AddSingleton<IRolePermissionService, RolePermissionService>();
         services.AddSingleton<PasswordSignIn>();
         services.AddSingleton<PasswordChange>();
+        services.AddSingleton<RecentPassword>();
+        services.AddSingleton<OwnPasswordRequirement>();
+        services.AddSingleton<IAccountSetupRequirement>(provider => provider.GetRequiredService<OwnPasswordRequirement>());
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
