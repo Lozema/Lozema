@@ -235,3 +235,8 @@
 .lz-list-card > div > div { display: flex; gap: var(--lozema-space-3); justify-content: space-between; block-size: 1.625rem; }
 .lz-list-card > div > div > * { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .lz-list-card > div > div > :last-child:not(:first-child) { flex: none; }
+/* For people who ask for less motion the framework gives every element a transition of 1ms. In a long list on a phone these are
+   thousands, and each change of theme took seconds. Nothing in a row waits for the end of one. */
+@media (prefers-reduced-motion: reduce) {
+  .slick-row, .slick-row * { transition-property: none; }
+}
