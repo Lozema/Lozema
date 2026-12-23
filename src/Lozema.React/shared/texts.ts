@@ -130,6 +130,10 @@ export interface Texts {
   errorsIn: string;
   whereAmI: string;
   hiddenLevels: string;
+  showMore: string;
+  stepCurrent: string;
+  stepLate: string;
+  accountGone: string;
   leaveTitle: string;
   leaveText: string;
   leave: string;
@@ -284,6 +288,10 @@ export const texts: Record<Language, Texts> = {
     errorsIn: 'أخطاء: #',
     whereAmI: 'مسار الصفحة',
     hiddenLevels: 'صفحات أعلى',
+    showMore: 'عرض المزيد',
+    stepCurrent: 'الخطوة الحالية',
+    stepLate: 'متأخرة',
+    accountGone: 'حساب محذوف',
     leaveTitle: 'مغادرة الصفحة بلا حفظ؟',
     leaveText: 'ستفقد ما غيّرته في هذه الصفحة.',
     leave: 'مغادرة بلا حفظ',
@@ -436,6 +444,10 @@ export const texts: Record<Language, Texts> = {
     errorsIn: 'Errors: #',
     whereAmI: 'Path of the page',
     hiddenLevels: 'Pages above',
+    showMore: 'Show more',
+    stepCurrent: 'current step',
+    stepLate: 'late',
+    accountGone: 'Deleted account',
     leaveTitle: 'Leave without saving?',
     leaveText: 'What you changed on this page will be lost.',
     leave: 'Leave without saving',
