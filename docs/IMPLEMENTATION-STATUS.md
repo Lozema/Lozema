@@ -26,6 +26,7 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-01.4 Arabic text functions | Done | [#9](https://github.com/ornev-tech/Lozema/pull/9); `src/Lozema.Core/text/`; its `cases.json` is also the test list for the database function |
 | IM-01.6 Logo | Done | [#8](https://github.com/ornev-tech/Lozema/pull/8); `src/Lozema.Core/logo/`, `tests/browser/logo.test.ts` |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
+| AD-03.1 Arabic right to left from the server | In review | `src/Lozema.AspNetCore/culture/`; `tests/dotnet/Lozema.Admin.Tests/LanguageTests.cs`; sort and search order follow with AD-01.3 |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
 ## Workstreams and the folders they own
