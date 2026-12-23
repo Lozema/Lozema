@@ -62,7 +62,8 @@ const iconLayout = '.x-base{padding:var(--lozema-page-gap)}.x-icons{display:flex
 
 /* The live examples of the component library, drawn by React. A checkout that lacks an example has no picture of it. */
 const EXAMPLES = { shared: ['shared'], actions: ['actions', 'actions-open'], change: ['change'] };
-const example = name => `<link rel="stylesheet" href="/docs/library/dist/examples.css"><main class="lib-page" data-example="${name}"></main><script type="module" src="/docs/library/dist/examples.js"></script>`;
+/* The margin of the page is set here too, because an older checkout may lack the style sheet of the examples. */
+const example = name => `<style>.lib-page{padding:var(--lozema-page-gap)}</style><link rel="stylesheet" href="/docs/library/dist/examples.css"><main class="lib-page" data-example="${name}"></main><script type="module" src="/docs/library/dist/examples.js"></script>`;
 
 /** The pages of one checkout. `root` is its folder; its design must be built. */
 export function scenes(root) {
