@@ -56,6 +56,8 @@ async function visit(scene: Scene, lang: 'ar' | 'en', size: (typeof SIZES)[numbe
       new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 500); }).observe(document.body, { childList: true, subtree: true });
     });
     /* Moments and the version differ in each run. */
+    /* "3 minutes ago", which is a time that can take the focus. */
+    for (const ago of document.querySelectorAll('time[tabindex]')) ago.textContent = document.documentElement.lang === 'ar' ? 'منذ قليل' : 'a moment ago';
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode as Text;
