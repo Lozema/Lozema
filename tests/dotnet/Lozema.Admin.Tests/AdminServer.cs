@@ -95,6 +95,16 @@ public sealed partial class AdminServer : IAsyncLifetime
         return await browser.PostAsync(new Uri("/account/sign-in", UriKind.Relative), form);
     }
 
+    /// <summary>Sends a form, with the token of a page.</summary>
+    public static async Task<HttpResponseMessage> PostAsync(HttpClient browser, string path, params (string Name, string Value)[] fields)
+    {
+        ArgumentNullException.ThrowIfNull(browser);
+        var page = await browser.GetStringAsync(new Uri("/account/sign-in", UriKind.Relative));
+        using var form = new FormUrlEncodedContent(fields.Append(("__RequestVerificationToken", TokenIn(page)))
+            .Select(f => KeyValuePair.Create(f.Item1, f.Item2)));
+        return await browser.PostAsync(new Uri(path, UriKind.Relative), form);
+    }
+
     /// <summary>Calls a service the way the screens do: JSON, with the token of the session in a header.</summary>
     public static async Task<HttpResponseMessage> CallAsync(HttpClient browser, string path, string json = "{}")
     {

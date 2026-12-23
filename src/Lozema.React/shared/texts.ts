@@ -15,6 +15,42 @@ export interface Texts {
   onlySpaces: string;
   from: string;
   to: string;
+  required: string;
+  wrongEmail: string;
+  wrongUrl: string;
+  showPassword: string;
+  tooLong: string;
+  lettersLeft: string;
+  notNumber: string;
+  tooSmall: string;
+  tooLarge: string;
+  tooManyDecimals: string;
+  tooManyDigits: string;
+  between: string;
+  atLeast: string;
+  atMost: string;
+  increase: string;
+  decrease: string;
+  ruleLength: string;
+  ruleLetter: string;
+  ruleDigit: string;
+  ruleSymbol: string;
+  rulesMet: string;
+  rulesNone: string;
+  met: string;
+  notMet: string;
+  digitOf: string;
+  dropHere: string;
+  chooseFile: string;
+  chooseFiles: string;
+  megabytes: string;
+  wrongType: string;
+  tooBig: string;
+  uploaded: string;
+  uploadFailed: string;
+  uploadAgain: string;
+  stopUpload: string;
+  removeFile: string;
 }
 
 export const texts: Record<Language, Texts> = {
@@ -32,6 +68,42 @@ export const texts: Record<Language, Texts> = {
     onlySpaces: 'مسافات فقط',
     from: 'من',
     to: 'إلى',
+    required: 'مطلوب',
+    wrongEmail: 'اكتب عنوانًا كاملًا، مثل #',
+    wrongUrl: 'اكتب رابطًا كاملًا، مثل #',
+    showPassword: 'إظهار كلمة المرور',
+    tooLong: 'عدد الحروف الزائدة عن المسموح: #',
+    lettersLeft: 'عدد الحروف المتبقية: #',
+    notNumber: 'اكتب رقمًا، مثل #',
+    tooSmall: 'أقل قيمة مسموحة هي #',
+    tooLarge: 'أعلى قيمة مسموحة هي #',
+    tooManyDecimals: 'عدد الخانات العشرية المسموحة: #',
+    tooManyDigits: 'عدد الأرقام المسموحة: #',
+    between: 'من # إلى #.',
+    atLeast: '# على الأقل.',
+    atMost: '# على الأكثر.',
+    increase: 'زيادة',
+    decrease: 'إنقاص',
+    ruleLength: '10 أحرف على الأقل',
+    ruleLetter: 'حرف واحد على الأقل',
+    ruleDigit: 'رقم واحد على الأقل',
+    ruleSymbol: 'رمز واحد على الأقل، مثل !',
+    rulesMet: 'تحقق # من # شروط',
+    rulesNone: 'لم تُدخل كلمة مرور بعد',
+    met: 'تحقق',
+    notMet: 'لم يتحقق',
+    digitOf: 'الرقم # من #',
+    dropHere: 'أفلت الملفات هنا',
+    chooseFile: 'اختيار ملف',
+    chooseFiles: 'اختيار ملفات',
+    megabytes: 'م.ب',
+    wrongType: 'هذا النوع من الملفات غير مسموح',
+    tooBig: 'الملف أكبر من المسموح، وهو #',
+    uploaded: 'تم الرفع',
+    uploadFailed: 'تعذر الرفع. حاول مرة أخرى.',
+    uploadAgain: 'إعادة رفع #',
+    stopUpload: 'إيقاف رفع #',
+    removeFile: 'إزالة #',
   },
   en: {
     more: 'More',
@@ -47,5 +119,41 @@ export const texts: Record<Language, Texts> = {
     onlySpaces: 'Only spaces',
     from: 'From',
     to: 'to',
+    required: 'required',
+    wrongEmail: 'Enter a full address, like #',
+    wrongUrl: 'Enter a full address, like #',
+    showPassword: 'Show password',
+    tooLong: 'Letters over the limit: #',
+    lettersLeft: 'Letters left: #',
+    notNumber: 'Enter a number, like #',
+    tooSmall: 'The lowest value is #',
+    tooLarge: 'The highest value is #',
+    tooManyDecimals: 'Decimals allowed: #',
+    tooManyDigits: 'Digits allowed: #',
+    between: 'From # to #.',
+    atLeast: 'At least #.',
+    atMost: 'At most #.',
+    increase: 'Increase',
+    decrease: 'Decrease',
+    ruleLength: 'At least 10 characters',
+    ruleLetter: 'At least one letter',
+    ruleDigit: 'At least one digit',
+    ruleSymbol: 'At least one symbol, like !',
+    rulesMet: '# of # rules met',
+    rulesNone: 'No password entered yet',
+    met: 'met',
+    notMet: 'not met',
+    digitOf: 'Digit # of #',
+    dropHere: 'Drop files here',
+    chooseFile: 'Choose a file',
+    chooseFiles: 'Choose files',
+    megabytes: 'MB',
+    wrongType: 'This type of file is not allowed',
+    tooBig: 'The file is larger than #',
+    uploaded: 'uploaded',
+    uploadFailed: 'The upload failed. Try again.',
+    uploadAgain: 'Upload # again',
+    stopUpload: 'Stop uploading #',
+    removeFile: 'Remove #',
   },
 };

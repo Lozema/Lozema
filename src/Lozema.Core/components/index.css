@@ -3,3 +3,6 @@
 @import "./actions/menu.css";
 @import "./actions/tooltip.css";
 @import "./change/change.css";
+@import "./feedback/bar.css";
+@import "./fields/text/field.css";
+@import "./fields/text/upload.css";
