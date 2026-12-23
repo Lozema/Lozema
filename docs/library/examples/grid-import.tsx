@@ -36,6 +36,8 @@ function Import({ t, isOpenFirst }: { t: Words; isOpenFirst: boolean }) {
           setLog(now => [...now, `${isTest ? 'test' : 'save'} ${JSON.stringify(mapping)}`]);
           if (token.includes('offline') && !log.length) throw new Error(t('تعذّر الاتصال.', 'No connection.'));
           if (token.includes('wrong')) return { added: 0, updated: 0, failed: 12, problems: [{ row: 2, message: t('الصف مكرر', 'The row is there twice') }] };
+          if (token.includes('known')) return { added: 0, updated: 0, same: 12, failed: 0, problems: [] };
+          if (token.includes('mixed')) return { added: 0, updated: 3, same: 9, failed: 0, problems: [] };
           return { added: 7, updated: 3, failed: 2, problems: [{ row: 5, field: 'price', message: t('السعر ليس رقمًا', 'The price is not a number') }, { row: 9, field: 'sku', message: t('الرمز مكرر في الملف', 'The code is there twice in the file') }] };
         }}
         onClose={() => setOpen(false)}
