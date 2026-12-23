@@ -1,3 +1,5 @@
+@using Lozema.Admin.Host.Services
+@using Lozema.Admin.Sales
 @using Lozema.Admin.Settings
 @model SystemSettingsModel
 @{
@@ -24,6 +26,24 @@
     <div>
       <label class="lz-check"><input type="checkbox" role="switch" class="lz-switch" name="needsSecondStep" aria-describedby="step-help" value="true" checked="@Model.NeedsSecondStep"><span class="lz-check-text lz-strong">@SystemSettingsTexts.NeedsSecondStep.ToString(Texts)</span></label>
       <p class="lz-field-hint" id="step-help">@SystemSettingsTexts.NeedsSecondStepHelp.ToString(Texts) @SystemSettingsTexts.OffByDefault.ToString(Texts)</p>
+    </div>
+    <fieldset class="host-choice" aria-describedby="shipping-help">
+      <legend>@SystemSettingsTexts.ShippingRefund.ToString(Texts)</legend>
+      <p class="lz-field-hint" id="shipping-help">@SystemSettingsTexts.ShippingRefundHelp.ToString(Texts)</p>
+      <div class="lz-cards">
+        @foreach (var (policy, name) in EnumNames.Of(typeof(ShippingRefund), Texts))
+        {
+          <label class="lz-check lz-card-choice"><input type="radio" class="lz-check-box" name="shippingRefund" value="@policy" checked="@(policy == Model.ShippingRefund)"><span class="lz-check-text">@name@if (policy == ShippingRefund.Unshipped) { <small class="lz-field-hint"> (@SettingsTexts.Default.ToString(Texts))</small> }</span></label>
+        }
+      </div>
+    </fieldset>
+    <div>
+      <label class="lz-check"><input type="checkbox" role="switch" class="lz-switch" name="refundsDamaged" aria-describedby="damaged-help" value="true" checked="@Model.RefundsDamaged"><span class="lz-check-text lz-strong">@SystemSettingsTexts.RefundsDamaged.ToString(Texts)</span></label>
+      <p class="lz-field-hint" id="damaged-help">@SystemSettingsTexts.RefundsDamagedHelp.ToString(Texts) @SystemSettingsTexts.OnByDefault.ToString(Texts)</p>
+    </div>
+    <div>
+      <label class="lz-check"><input type="checkbox" role="switch" class="lz-switch" name="refundNeedsSecond" aria-describedby="second-help" value="true" checked="@Model.RefundNeedsSecond"><span class="lz-check-text lz-strong">@SystemSettingsTexts.RefundNeedsSecond.ToString(Texts)</span></label>
+      <p class="lz-field-hint" id="second-help">@SystemSettingsTexts.RefundNeedsSecondHelp.ToString(Texts) @SystemSettingsTexts.OnByDefault.ToString(Texts)</p>
     </div>
     <partial name="~/Modules/Administration/Account/_PasswordField.cshtml" model='new PasswordField("current", AccountTexts.CurrentPassword, "current-password")' />
     <div><button type="submit" class="lz-btn lz-btn-main">@SystemSettingsTexts.Save.ToString(Texts)</button></div>

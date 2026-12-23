@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Lozema.Admin.Audit;
+using Lozema.Admin.Sales;
 
 namespace Lozema.Admin.Settings;
 
@@ -31,11 +32,24 @@ public sealed class SystemSettingsRow : Row<SystemSettingsRow.RowFields>, IIdRow
     [DisplayText("إلزام الجميع بالتحقق بخطوتين"), NotNull]
     public bool? NeedsSecondStep { get => fields.NeedsSecondStep[this]; set => fields.NeedsSecondStep[this] = value; }
 
+    /// <summary>One of <see cref="Lozema.Admin.Sales.ShippingRefund"/>.</summary>
+    [DisplayText("رد مبلغ الشحن"), Size(12), NotNull]
+    public string? ShippingRefund { get => fields.ShippingRefund[this]; set => fields.ShippingRefund[this] = value; }
+
+    [DisplayText("رد ثمن المرتجع التالف"), NotNull]
+    public bool? RefundsDamaged { get => fields.RefundsDamaged[this]; set => fields.RefundsDamaged[this] = value; }
+
+    [DisplayText("موافقة شخص آخر على الاسترداد"), NotNull]
+    public bool? RefundNeedsSecond { get => fields.RefundNeedsSecond[this]; set => fields.RefundNeedsSecond[this] = value; }
+
     public sealed class RowFields : RowFieldsBase
     {
         public Int32Field SystemSettingsId = null!;
         public Int32Field SessionMinutes = null!;
         public BooleanField NeedsSecondStep = null!;
+        public StringEnumField<ShippingRefund> ShippingRefund = null!;
+        public BooleanField RefundsDamaged = null!;
+        public BooleanField RefundNeedsSecond = null!;
     }
 }
 
@@ -66,12 +80,15 @@ public sealed class SystemSettings(ISqlConnections connections, AuditLog log)
             """, new { userId }).Any();
     }
 
-    public void Save(int sessionMinutes, bool needsSecondStep)
+    /// <summary>Changes the values that <paramref name="chosen"/> holds.</summary>
+    public void Save(SystemSettingsRow chosen)
     {
+        ArgumentNullException.ThrowIfNull(chosen);
         using var connection = connections.NewFor<SystemSettingsRow>();
         using var work = new UnitOfWork(connection);
         var before = AuditLog.Read(connection, new SystemSettingsRow(), SystemSettingsRow.OnlyId);
-        connection.UpdateById(new SystemSettingsRow { SystemSettingsId = SystemSettingsRow.OnlyId, SessionMinutes = sessionMinutes, NeedsSecondStep = needsSecondStep });
+        chosen.SystemSettingsId = SystemSettingsRow.OnlyId;
+        connection.UpdateById(chosen);
         var after = AuditLog.Read(connection, new SystemSettingsRow(), SystemSettingsRow.OnlyId)!;
         log.Write(connection, AuditActions.Update, after, AuditLog.Compare(before, after));
         work.Commit();
