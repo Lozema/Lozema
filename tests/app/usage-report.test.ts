@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, inject, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { open, sql } from './app.ts';
 
 /* The whole way of the usage report: off, agreed, sent by its job, withdrawn. One installation has one consent, so both languages share one test. */
@@ -9,7 +10,7 @@ const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe
 const ADDRESS = '/settings/usage-report';
 
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch(); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 async function isAccessible(page: Page, what: string) {
