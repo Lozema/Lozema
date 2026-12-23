@@ -81,6 +81,10 @@ if (process.argv.includes('--self-test')) {
   const [equal, changed] = [await compare(plain, again), await compare(plain, planted)];
   const good = plain.size > 0 && !equal.changed.length && changed.changed.length === scenes(ROOT).length * LANGUAGES.length * SIZES.length && changed.changed.every(c => c.name.includes('/haly-ar') || c.name.includes('/haly-en'));
   console.log(good ? `visual, self-test: ${plain.size} pictures repeat exactly and the planted color was found` : `FAIL visual self-test: ${equal.changed.length} differ without a change, ${changed.changed.length} found`);
+  if (!good) for (const c of equal.changed) {
+    console.log(`- drawn differently: ${c.name}, ${c.pixels} pixels`);
+    for (const part of ['before', 'now', 'marked']) write(path.join(OUT, 'self-test', part, `${c.name}.png`), c[part]);
+  }
   code = good ? 0 : 1;
 } else {
   const now = await capture(ROOT);

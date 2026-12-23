@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { useEffectEvent, useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { openModal } from '../shared/modals';
+import { openModal } from '@lozema/core';
 
 const FIELDS = 'input:not(:disabled, [type="hidden"]), select:not(:disabled), textarea:not(:disabled)';
 const BUTTONS = 'a[href], button:not(:disabled)';

@@ -2,7 +2,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { Button, IconButton } from '../actions/Button';
 import { Callout } from '../feedback/messages';
-import { isModalOpen } from '../shared/modals';
+import { isModalOpen } from '@lozema/core';
 import { useTexts } from '../shared/reader';
 import { ConfirmDialog, useCloseGuard } from './Dialog';
 
