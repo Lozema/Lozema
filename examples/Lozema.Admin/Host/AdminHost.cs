@@ -1,7 +1,9 @@
 using System.Data.Common;
 using Lozema.Admin.Administration;
+using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
+using Lozema.Admin.Sales;
 using Lozema.AspNetCore.Culture;
 using Lozema.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -55,6 +57,7 @@ public static class AdminHost
         {
             options.Filters.Add<AutoValidateAntiforgeryIgnoreBearerAttribute>();
             options.Filters.Add<AntiforgeryCookieResultFilterAttribute>();
+            options.Filters.Add<AccountSetupFilter>();
         });
         services.AddServiceEndpointConventions();
 
@@ -92,9 +95,14 @@ public static class AdminHost
         services.AddSingleton<IRolePermissionService, RolePermissionService>();
         services.AddSingleton<PasswordSignIn>();
         services.AddSingleton<PasswordChange>();
+        services.AddSingleton<RecentPassword>();
+        services.AddSingleton<OwnPasswordRequirement>();
+        services.AddSingleton<IAccountSetupRequirement>(provider => provider.GetRequiredService<OwnPasswordRequirement>());
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
+        services.AddSingleton<AuditLog>();
+        services.AddTransient<ProductBulk>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
         services.AddHttpContextItemsAccessor();
         services.AddPasswordHashing();

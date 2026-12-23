@@ -41,7 +41,7 @@ public static class AdminCommands
                       migrate-down <version> {AcceptLoss}   go back to a version; 0 removes every table
                       create-admin <username>                 create the first administrator
                       second-step-off <username>              for a person who lost both the phone and the recovery codes
-                      demo-data                               add invented people and roles to a test database
+                      demo-data                               add invented people, products and orders to a test database
                     """);
                 return 2;
         }
@@ -68,7 +68,7 @@ public static class AdminCommands
     private static async Task<int> SecondStepOffAsync(WebApplication app, string username)
     {
         if (app.Services.GetRequiredService<IUserRetrieveService>().ByUsername(username) is not UserDefinition account
-            || !app.Services.GetRequiredService<SecondFactorService>().TurnOff(account.UserId))
+            || !app.Services.GetRequiredService<SecondFactorService>().TurnOff(account))
         {
             await Console.Error.WriteLineAsync("There is no such person with a second step.");
             return 1;
@@ -85,7 +85,7 @@ public static class AdminCommands
         {
             var password = app.Services.GetRequiredService<DemoData>().Add(given);
             var names = string.Join(", ", DemoData.Accounts.Select(account => account.Username));
-            await Console.Out.WriteLineAsync($"{DemoData.PeopleCount} invented people added. To sign in: {names}. " +
+            await Console.Out.WriteLineAsync($"{DemoData.PeopleCount} invented people added, with products and orders. To sign in: {names}. " +
                 (given is null ? $"Password, shown only this once: {password}" : "They have the given password."));
             return 0;
         }

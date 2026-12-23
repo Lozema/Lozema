@@ -1,5 +1,22 @@
 {
   "Db": {
+    "Audit": {
+      "AuditEntry": {
+        "Action": "Action",
+        "AuditEntryId": "ID",
+        "Changes": "Changes",
+        "EntityPlural": "Audit log",
+        "EntitySingular": "Audit entry",
+        "IPAddress": "Network address",
+        "RecordId": "Record ID",
+        "RecordName": "Record",
+        "RecordType": "Record type",
+        "RequestId": "Request ID",
+        "Time": "Time",
+        "UserId": "User ID",
+        "Username": "User"
+      }
+    },
     "Administration": {
       "Role": {
         "EntityPlural": "Roles",
@@ -38,7 +55,8 @@
         "UpdateUserId": "Last changed by",
         "UserId": "ID",
         "Username": "Username",
-        "Password": "Password"
+        "Password": "Password",
+        "MustChangePassword": "Must change the password"
       },
       "UserPermission": {
         "EntityPlural": "User permissions",
@@ -53,14 +71,96 @@
         "EntitySingular": "User role",
         "RoleId": "Role",
         "RoleKey": "Role key",
+        "RoleName": "Role name",
         "UserId": "User",
         "UserRoleId": "ID"
+      }
+    },
+    "Sales": {
+      "Category": {
+        "EntityPlural": "Categories",
+        "EntitySingular": "Category",
+        "CategoryId": "ID",
+        "ArabicName": "Name in Arabic",
+        "EnglishName": "Name in English",
+        "InsertDate": "Created",
+        "InsertUserId": "Created by",
+        "UpdateDate": "Last changed",
+        "UpdateUserId": "Last changed by"
+      },
+      "Product": {
+        "EntityPlural": "Products",
+        "EntitySingular": "Product",
+        "ProductId": "ID",
+        "Code": "Product code",
+        "ArabicName": "Name in Arabic",
+        "EnglishName": "Name in English",
+        "CategoryId": "Category",
+        "CategoryArabicName": "Category in Arabic",
+        "CategoryEnglishName": "Category in English",
+        "Status": "Status",
+        "Price": "Sale price before tax",
+        "Cost": "Cost",
+        "TaxRate": "Tax",
+        "Stock": "Quantity in stock",
+        "LowStockLimit": "Low-stock limit",
+        "StockState": "Stock state",
+        "AvailableSince": "Available since",
+        "Note": "Short description",
+        "Version": "Version",
+        "LastChanged": "Last changed",
+        "LastChangedBy": "Last changed by",
+        "InsertDate": "Created",
+        "InsertUserId": "Created by",
+        "UpdateDate": "Last changed",
+        "UpdateUserId": "Last changed by"
+      },
+      "Order": {
+        "EntityPlural": "Orders",
+        "EntitySingular": "Order",
+        "OrderId": "Order number",
+        "CustomerName": "Customer",
+        "OrderDate": "Order date",
+        "Status": "Status",
+        "Payment": "Payment",
+        "Total": "Total",
+        "LineCount": "Items",
+        "Lines": "Items",
+        "Version": "Version",
+        "LastChangedBy": "Last changed by",
+        "InsertDate": "Created",
+        "InsertUserId": "Created by",
+        "UpdateDate": "Last changed",
+        "UpdateUserId": "Last changed by"
+      },
+      "OrderLine": {
+        "EntityPlural": "Order items",
+        "EntitySingular": "Order item",
+        "OrderLineId": "ID",
+        "OrderId": "Order",
+        "ProductId": "Product",
+        "ProductArabicName": "Product name in Arabic",
+        "ProductEnglishName": "Product name in English",
+        "Quantity": "Quantity",
+        "Price": "Price"
       }
     }
   },
   "Permission": {
+    "Audit:": "Audit log",
+    "Audit:Read": "See the audit log",
     "Administration:": "Administration",
-    "Administration:Security": "Users, roles and permissions"
+    "Administration:Security": "Users, roles and permissions",
+    "Products:": "Products",
+    "Products:View": "See products",
+    "Products:Edit": "Add and edit products",
+    "Products:Price": "Change price, cost and tax",
+    "Products:Stock": "Change stock and its limit",
+    "Products:Delete": "Delete products",
+    "Orders:": "Orders",
+    "Orders:View": "See orders",
+    "Orders:ChangeStatus": "Change the status of an order",
+    "Orders:Cancel": "Cancel orders"
   },
   "Site": {
     "Account": {
@@ -88,7 +188,12 @@
       "WrongCurrentPassword": "The current password is not correct.",
       "PasswordsDiffer": "The two new passwords are not the same.",
       "PasswordIsTheSame": "The new password is the same as the current one.",
-      "PasswordTooLong": "The password is too long. The limit is 256 characters."
+      "PasswordTooLong": "The password is too long. The limit is 256 characters.",
+      "ChooseOwnPassword": "An administrator set your password. Choose your own to continue.",
+      "ConfirmPassword": "Confirm your password",
+      "ConfirmPasswordHelp": "Enter your password again before changing users, roles or permissions.",
+      "ConfirmPasswordFirst": "Confirm your password first, then try again.",
+      "Continue": "Continue"
     },
     "Host": {
       "Home": "Home",
@@ -129,6 +234,44 @@
       "InvalidUsername": "A username starts with a Latin letter and has only Latin letters, digits and . - _ @",
       "UsernameTaken": "This username is taken.",
       "EmailTaken": "This email is taken."
+    },
+    "Sales": {
+      "InvalidCode": "A code has two Latin letters, a dash and 3 to 6 digits, such as FU-1007.",
+      "CodeTaken": "This product code is taken.",
+      "CategoryTaken": "There is a category with this name.",
+      "NoSuchCategory": "There is no such category.",
+      "NameTooShort": "A name has at least 3 letters.",
+      "InvalidPrice": "The price is more than zero, with at most two decimals.",
+      "InvalidCost": "The cost is zero or more, with at most two decimals.",
+      "InvalidTax": "The tax is 15% or exempt.",
+      "InvalidQuantity": "The quantity is zero or more.",
+      "InOpenOrder": "The product is used in an open order.",
+      "StatusChanged": "The status has changed since it was last shown.",
+      "InvalidStep": "The order cannot be moved to this status."
+    }
+  },
+  "Enums": {
+    "Sales.ProductStatus": {
+      "Draft": "Draft",
+      "Active": "On sale",
+      "Stopped": "Stopped"
+    },
+    "Sales.StockState": {
+      "Enough": "In stock",
+      "Low": "Below minimum",
+      "Out": "Out of stock"
+    },
+    "Sales.OrderStatus": {
+      "New": "New",
+      "Packing": "Packing",
+      "Shipped": "On the way",
+      "Done": "Completed",
+      "Cancelled": "Cancelled"
+    },
+    "Sales.Payment": {
+      "Card": "Card",
+      "Transfer": "Bank transfer",
+      "Cash": "Cash on delivery"
     }
   }
 }

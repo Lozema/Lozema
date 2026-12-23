@@ -56,7 +56,10 @@ public sealed class UserSaveHandler(IRequestContext context, AccessRules rules, 
         Row.NormalizedUsername = BaseUserRetrieveService.NormalizeUsername(Row.Username!);
         Row.NormalizedEmail = Row.Email is null ? null : BaseUserRetrieveService.NormalizeEmail(Row.Email);
         if (NewPassword)
+        {
             (Row.PasswordHash, Row.PasswordSalt) = hashes.Hash(Row.Password!);
+            Row.MustChangePassword = true;
+        }
     }
 
     protected override async Task AfterSaveAsync(CancellationToken cancellationToken = default)

@@ -1,3 +1,4 @@
+using Lozema.Admin.Host;
 using Lozema.Admin.Host.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -8,7 +9,8 @@ namespace Lozema.Admin.Administration;
 
 /// <summary>What people do for the safety of their own account: see where they are signed in, sign out there, change the password.</summary>
 [Route("account"), Authorize]
-public sealed class AccountSecurityController(IAccountSessionManager sessions, PasswordChange passwords) : Controller
+public sealed class AccountSecurityController(IAccountSessionManager sessions, PasswordChange passwords, RecentPassword recent,
+    OwnPasswordRequirement ownPassword) : Controller
 {
     private const string Folder = "~/Modules/Administration/Account/";
 
@@ -39,19 +41,35 @@ public sealed class AccountSecurityController(IAccountSessionManager sessions, P
         return LocalRedirect("~/account/sign-in");
     }
 
-    [HttpGet("password")]
-    public IActionResult Password() => View(Folder + "Password.cshtml", new PasswordModel(null, false));
+    [HttpGet("password"), AllowDuringAccountSetup]
+    public IActionResult Password() => View(Folder + "Password.cshtml", new PasswordModel(null, false, ownPassword.IsRequired(User)));
 
-    [HttpPost("password"), ValidateAntiForgeryToken]
+    [HttpPost("password"), AllowDuringAccountSetup, ValidateAntiForgeryToken]
     public IActionResult Password([FromForm] string? current, [FromForm] string? wanted, [FromForm] string? repeated)
     {
         var problem = passwords.Change(User, current, wanted, repeated, HttpContext.Connection.RemoteIpAddress);
         if (problem is not null)
             Response.StatusCode = StatusCodes.Status400BadRequest;
-        return View(Folder + "Password.cshtml", new PasswordModel(problem, problem is null));
+        return View(Folder + "Password.cshtml", new PasswordModel(problem, problem is null, ownPassword.IsRequired(User)));
+    }
+
+    /// <summary>Asks for the password again before something sensitive, and returns there.</summary>
+    [HttpGet("confirm-password")]
+    public IActionResult ConfirmPassword(string? returnUrl) =>
+        View(Folder + "ConfirmPassword.cshtml", new ConfirmPasswordModel(Url.SafeReturn(returnUrl), false));
+
+    [HttpPost("confirm-password"), ValidateAntiForgeryToken]
+    public IActionResult ConfirmPassword([FromForm] string? password, [FromForm] string? returnUrl)
+    {
+        if (recent.Confirm(User, password, HttpContext.Connection.RemoteIpAddress))
+            return LocalRedirect(Url.SafeReturn(returnUrl));
+        Response.StatusCode = StatusCodes.Status400BadRequest;
+        return View(Folder + "ConfirmPassword.cshtml", new ConfirmPasswordModel(Url.SafeReturn(returnUrl), true));
     }
 }
 
 public sealed record SessionsModel(IReadOnlyList<AccountSession> Sessions, string? Current);
 
-public sealed record PasswordModel(string? Problem, bool Changed);
+public sealed record PasswordModel(string? Problem, bool Changed, bool Required);
+
+public sealed record ConfirmPasswordModel(string ReturnUrl, bool Failed);

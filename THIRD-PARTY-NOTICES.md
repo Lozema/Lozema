@@ -16,6 +16,7 @@ The license check fails when one is added without a line here.
 | Name | License | Use |
 | --- | --- | --- |
 | `react`, `react-dom`, `scheduler` | MIT, Copyright Meta Platforms, Inc. and affiliates | Not copied into `@lozema/react`: the application that uses it installs them |
+| `flatpickr` 4.6.13 | MIT, Copyright Gregory Petrosyan | Its style sheet is part of `lozema-bridge.css` of `@lozema/bridge` |
 
 ## NuGet packages of the admin application
 
