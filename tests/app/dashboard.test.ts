@@ -106,18 +106,18 @@ describe.each(LANGUAGES)('%s', lang => {
     await page.getByRole('button', { name: w.stop }).click();
     const steps = page.locator('[data-part=progress] .lz-funnel > li');
     await expect.poll(() => steps.count()).toBe(5);
-    const numbers = await steps.locator('strong').evaluateAll(all => all.map(one => Number(one.textContent!.replaceAll(/\D/g, ''))));
-    /* The first step has the drafts too. The second is the number of orders above, which other tests raise meanwhile, and no step has more than the one before. */
-    const orders = async () => Number((await page.locator('[data-part=orders] .lz-kpi-value').innerText()).replaceAll(/\D/g, ''));
-    const before = await orders();
-    await page.reload();
-    await steps.first().waitFor();
-    expect(numbers[1]).toBeGreaterThanOrEqual(before);
-    expect(numbers[1]).toBeLessThanOrEqual(await orders());
-    expect(numbers).toEqual(numbers.toSorted((a, b) => b - a));
-    const gauge = await page.locator('[data-part=enough] meter').evaluate((one: HTMLMeterElement) => [one.value, one.max]);
-    const [active, low] = sql<[number, number]>(`SELECT json_build_array(count(*), count(*) FILTER (WHERE s."Available" = 0 OR s."Available" < p."LowStockLimit")) FROM "Products" p JOIN (SELECT "ProductId", sum("OnHand" - "Reserved") AS "Available" FROM "WarehouseStock" GROUP BY 1) s USING ("ProductId") WHERE p."Status" = 'active'`);
-    expect(gauge).toEqual([active - low, active]);
+    /* The first step has the drafts too, the second is the number of orders above, and no step has more than the one before. The gauge shows the
+       products with enough stock of all active ones. Other tests add and cancel orders meanwhile, so each try loads the page again and compares what it shows at that moment. */
+    const number = (text: string) => Number(text.replaceAll(/\D/g, ''));
+    await expect.poll(async () => {
+      await page.reload();
+      await steps.first().waitFor();
+      const numbers = (await steps.locator('strong').allInnerTexts()).map(number);
+      const orders = number(await page.locator('[data-part=orders] .lz-kpi-value').innerText());
+      const gauge = await page.locator('[data-part=enough] meter').evaluate((one: HTMLMeterElement) => [one.value, one.max]);
+      const [active, low] = sql<[number, number]>(`SELECT json_build_array(count(*), count(*) FILTER (WHERE s."Available" = 0 OR s."Available" < p."LowStockLimit")) FROM "Products" p JOIN (SELECT "ProductId", sum("OnHand" - "Reserved") AS "Available" FROM "WarehouseStock" GROUP BY 1) s USING ("ProductId") WHERE p."Status" = 'active'`);
+      return { steps: numbers.length, more: orders > 0, second: numbers[1]! - orders, falls: numbers.every((one, at) => at === 0 || one <= numbers[at - 1]!), enough: gauge[0]! - (active - low), active: gauge[1]! - active };
+    }, { timeout: 20_000 }).toEqual({ steps: 5, more: true, second: 0, falls: true, enough: 0, active: 0 });
     await check(page, errors);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.getByRole('button', { name: w.arrange }).click();
