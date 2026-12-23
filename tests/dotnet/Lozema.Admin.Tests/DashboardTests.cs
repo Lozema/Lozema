@@ -109,13 +109,16 @@ public sealed class DashboardTests(AdminServer server)
             }
 
         var restock = (await AskAsync(viewer, "Dashboard/Restock", new { })).GetProperty("Products").GetInt32();
-        Assert.Equal(await database.ReadAsync<long>("""SELECT count(*) FROM "Products" WHERE "Status" = 'active' AND ("Stock" = 0 OR "Stock" < "LowStockLimit")"""), restock);
+        Assert.Equal(await database.ReadAsync<long>("""
+            SELECT count(*) FROM "Products" p JOIN (SELECT "ProductId", sum("OnHand" - "Reserved") AS "Available" FROM "WarehouseStock" GROUP BY 1) s USING ("ProductId")
+            WHERE "Status" = 'active' AND ("Available" = 0 OR "Available" < "LowStockLimit")
+            """), restock);
         Assert.Equal(restock, (await AskAsync(viewer, "Sales/Product/List", new { EqualityFilter = new { Status = "active", StockState = (string[])["low", "out"] }, Take = 1 }))
             .GetProperty("TotalCount").GetInt32());
 
         var counts = await AskAsync(viewer, "Sales/Order/CountByStatus", new { });
         Assert.Equal(523, counts.GetProperty("All").GetInt32());
-        Assert.Equal(["new", "packing", "shipped", "done", "cancelled"], counts.GetProperty("Counts").EnumerateArray().Select(c => c.GetProperty("Status").GetString()));
+        Assert.Equal(["new", "confirmed", "packing", "shipped", "done", "cancelled"], counts.GetProperty("Counts").EnumerateArray().Select(c => c.GetProperty("Status").GetString()));
         foreach (var count in counts.GetProperty("Counts").EnumerateArray())
             Assert.Equal(await database.ReadAsync<long>($"""SELECT count(*) FROM "Orders" WHERE "Status" = '{count.GetProperty("Status").GetString()}'"""), count.GetProperty("Orders").GetInt64());
     }

@@ -26,6 +26,19 @@ public sealed class OrderLineRow : Row<OrderLineRow.RowFields>, IIdRow
     [DisplayText("الكمية"), NotNull]
     public int? Quantity { get => fields.Quantity[this]; set => fields.Quantity[this] = value; }
 
+    [DisplayText("المشحون"), NotNull]
+    public int? Shipped { get => fields.Shipped[this]; set => fields.Shipped[this] = value; }
+
+    [DisplayText("الملغى"), NotNull]
+    public int? Cancelled { get => fields.Cancelled[this]; set => fields.Cancelled[this] = value; }
+
+    [DisplayText("المحجوز"), Expression("(SELECT COALESCE(SUM(r.[Quantity]), 0) FROM [Reservations] r WHERE r.[OrderLineId] = T0.[OrderLineId])")]
+    public int? Reserved { get => fields.Reserved[this]; set => fields.Reserved[this] = value; }
+
+    /// <summary>In returns that were not refused, whatever the state of them is.</summary>
+    [DisplayText("المرتجع"), Expression("(SELECT COALESCE(SUM(b.[Quantity]), 0) FROM [ReturnLines] b JOIN [Returns] a ON a.[ReturnId] = b.[ReturnId] WHERE b.[OrderLineId] = T0.[OrderLineId] AND a.[Status] <> 'refused')")]
+    public int? Returned { get => fields.Returned[this]; set => fields.Returned[this] = value; }
+
     /// <summary>What one piece cost then, before tax.</summary>
     [DisplayText("السعر"), Size(12), Scale(2), NotNull]
     public decimal? Price { get => fields.Price[this]; set => fields.Price[this] = value; }
@@ -38,6 +51,10 @@ public sealed class OrderLineRow : Row<OrderLineRow.RowFields>, IIdRow
         public StringField ProductArabicName = null!;
         public StringField ProductEnglishName = null!;
         public Int32Field Quantity = null!;
+        public Int32Field Shipped = null!;
+        public Int32Field Cancelled = null!;
+        public Int32Field Reserved = null!;
+        public Int32Field Returned = null!;
         public DecimalField Price = null!;
     }
 }

@@ -1,4 +1,5 @@
 using Lozema.Admin.Administration;
+using Lozema.Admin.Migrations;
 using Lozema.Admin.Sales;
 
 namespace Lozema.Admin.Host.Database;
@@ -110,6 +111,16 @@ internal static class DemoGoods
 
     private static readonly int[] Stocks = [0, 3, 5, 8, 24, 57, 96, 131, 180, 260, 315];
 
+    /// <summary>So that there is something to choose between when goods move and when an order ships.</summary>
+    private const string SecondWarehouse = """
+        INSERT INTO "Warehouses" ("Code", "ArabicName", "EnglishName", "InsertDate", "InsertUserId") VALUES ('JED-1', 'مستودع جدة', 'Jeddah warehouse', now(), 0);
+        INSERT INTO "WarehouseStock" ("ProductId", "WarehouseId", "OnHand")
+        SELECT "ProductId", "WarehouseId", 20 FROM "Products", "Warehouses" WHERE "Warehouses"."Code" = 'JED-1' AND "ProductId" % 3 = 0;
+        INSERT INTO "StockMovements" ("Kind", "ProductId", "ProductCode", "ProductName", "WarehouseId", "OnHandChange", "ReservedChange", "OnHandAfter", "ReservedAfter")
+        SELECT 'opening', p."ProductId", p."Code", p."ArabicName", w."WarehouseId", 20, 0, 20, 0 FROM "WarehouseStock" s JOIN "Warehouses" w USING ("WarehouseId") JOIN "Products" p USING ("ProductId")
+        WHERE w."Code" = 'JED-1' ORDER BY p."ProductId";
+        """;
+
     public static void Add(System.Data.IDbConnection connection, DateTime now)
     {
         var products = new List<(int Id, decimal Price)>();
@@ -135,12 +146,13 @@ internal static class DemoGoods
                     Price = price,
                     Cost = decimal.Round(price * (55 + n * 7 % 20) / 100, 2),
                     TaxRate = 15,
-                    Stock = Stocks[n * 5 % Stocks.Length],
                     LowStockLimit = 10,
                     AvailableSince = now.Date.AddDays(-20 - n * 37 % 680),
                     InsertDate = now.AddDays(-n * 11 % 40),
                     InsertUserId = UserRow.SystemUserId,
                 })!.Value;
+                // As a database from before the warehouses has it. CarryOver below takes it from here.
+                connection.Execute("""UPDATE "Products" SET "Stock" = @stock WHERE "ProductId" = @id""", new { id, stock = Stocks[n * 5 % Stocks.Length] });
                 products.Add((id, price));
             }
         }
@@ -160,7 +172,7 @@ internal static class DemoGoods
             {
                 CustomerName = i % 2 == 0 ? Companies[i / 2 % Companies.Length] : $"{FirstNames[i % FirstNames.Length]} {LastNames[i / 3 % LastNames.Length]}",
                 OrderDate = now.AddDays(-days).AddMinutes(-(OrderCount - i) * 47 % 600),
-                Status = days < 3 ? (i % 3 == 0 ? OrderStatus.Packing : OrderStatus.New)
+                Status = days < 3 ? (i % 3) switch { 0 => OrderStatus.Packing, 1 => OrderStatus.New, _ => OrderStatus.Confirmed }
                     : days < 9 ? (i % 3 == 0 ? OrderStatus.Packing : OrderStatus.Shipped)
                     : i % 6 == 0 ? OrderStatus.Cancelled : OrderStatus.Done,
                 Payment = (i % 3) switch { 0 => Payment.Card, 1 => Payment.Transfer, _ => Payment.Cash },
@@ -174,5 +186,7 @@ internal static class DemoGoods
                 connection.Insert(line);
             }
         }
+        connection.Execute(M202612240200_Inventory.CarryOver);
+        connection.Execute(SecondWarehouse);
     }
 }

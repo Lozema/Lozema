@@ -315,8 +315,9 @@ public sealed partial class AuditTests(AdminServer server)
         // Their numbers differ from run to run, so the sample has the names only.
         var chairs = await SaveAsync(admin, "Category/Create", new { Entity = new { ArabicName = "كراسي العيّنة" } }, "Sales");
         var tables = await SaveAsync(admin, "Category/Create", new { Entity = new { ArabicName = "طاولات (Tables)" } }, "Sales");
-        var product = await SaveAsync(admin, "Product/Create", new { Entity = new { Code = "SA-1007", ArabicName = "كرسي مكتب 120 × 60", CategoryId = chairs, Price = 1120, Stock = 250, AvailableSince = "2026-12-22" } }, "Sales");
-        await SaveAsync(admin, "Product/Update", new { EntityId = product, Entity = new { EnglishName = "Desk (120 × 60)", CategoryId = tables, Price = 1090.5, Cost = 640, TaxRate = 0, Stock = 0, LowStockLimit = 10, AvailableSince = "2027-01-03", Note = "خصم 15% حتى 03/01/2027", Version = 1 } }, "Sales");
+        var product = await SaveAsync(admin, "Product/Create", new { Entity = new { Code = "SA-1007", ArabicName = "كرسي مكتب 120 × 60", CategoryId = chairs, Price = 1120, AvailableSince = "2026-12-22" } }, "Sales");
+        await SaveAsync(admin, "Stock/Receive", new { RequestId = Guid.NewGuid(), ProductId = product, WarehouseId = 1, Quantity = 1250 }, "Inventory");
+        await SaveAsync(admin, "Product/Update", new { EntityId = product, Entity = new { EnglishName = "Desk (120 × 60)", CategoryId = tables, Price = 1090.5, Cost = 640, TaxRate = 0, LowStockLimit = 10, AvailableSince = "2027-01-03", Note = "خصم 15% حتى 03/01/2027", Version = 1 } }, "Sales");
         await SaveAsync(admin, "Product/Update", new { EntityId = product, Entity = new { Code = "SA-2008", EnglishName = (string?)null, Status = "active", Cost = (decimal?)null, LowStockLimit = (int?)null, AvailableSince = (string?)null, Note = "", Version = 2 } }, "Sales");
         await SaveAsync(admin, "Product/Delete", new { ProductIds = (int[])[product] }, "Sales");
 
@@ -324,7 +325,7 @@ public sealed partial class AuditTests(AdminServer server)
             SELECT jsonb_agg(jsonb_build_object('Action', "Action", 'RecordType', "RecordType", 'RecordName', "RecordName", 'Changes', "Changes") ORDER BY "AuditEntryId")::text
             FROM "AuditEntries" WHERE ("RecordType", "RecordId") IN (('Test.TestGoods', '{goods}'), ('Administration.User', '{person}'), ('Administration.Role', '{role}'), ('Sales.Product', '{product}'))
             """))!)!;
-        Assert.Equal(14, stored.AsArray().Count);
+        Assert.Equal(15, stored.AsArray().Count);
         string[] sides = ["Old", "New"];
         foreach (var change in stored.AsArray().SelectMany(entry => entry!["Changes"]!.AsArray()).Where(change => (string?)change!["Field"] == "CategoryId"))
         {

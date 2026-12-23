@@ -25,6 +25,11 @@
   <link rel="stylesheet" href="~/_content/Lozema/lozema-core.css" asp-append-version="true">
   <link rel="stylesheet" href="~/host/host.css" asp-append-version="true">
   <script type="module" src="~/host/account.js" asp-append-version="true"></script>
+  @if (IsSectionDefined("Head"))
+  {
+    @* The scripts of the page ask for it once they run. This way it is there by then. *@
+    <link rel="modulepreload" href="~/pages/words/@(culture.TwoLetterISOLanguageName).js">
+  }
   @await RenderSectionAsync("Head", required: false)
   <link rel="stylesheet" media="print" href="~/_content/Lozema/lozema-print.css" asp-append-version="true">
 </head>
