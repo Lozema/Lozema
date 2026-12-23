@@ -12,4 +12,6 @@ One place for everything that waits for the owner. Work goes on around each line
 | People with real phones, Safari on a Mac, NVDA, VoiceOver and TalkBack | QA-02.1 stays open | Firefox and WebKit are tested automatically |
 | Publishing the component library site | It exists only in the build | The site grows with each component |
 | Whether the grid work is offered to the Serenity project <!-- dependency-note --> | Nothing is sent | - |
+| A private way to report a security problem, for example "Private vulnerability reporting" in the settings of the repository | No `SECURITY.md`, because it has to name that way | - |
+| An independent penetration test: yes or no, and its cost | It is recommended before a public release with real data | The 20 controls are tested on every change: [SECURITY-CONTROLS.md](SECURITY-CONTROLS.md) |
 | Merging `develop` into `main`, the Design Freeze, every release | QA-04.1 stays closed | - |

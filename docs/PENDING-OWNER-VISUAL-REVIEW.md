@@ -24,7 +24,16 @@ The owner reviews the whole application once, after the implementation (decided 
 
 ## Open
 
-No entry yet.
+### 1. Old and new value in the audit log (finding F-002)
+
+![Arabic](review/1-old-and-new-value-ar.png) ![English](review/1-old-and-new-value-en.png)
+
+- **Where:** https://staging.lozema.com/audit, then the time of any entry. Entries exist there after `first-data` and a first change.
+- **Question:** is F-002 closed? It is the only finding that blocks the Design Freeze, and only the owner closes it.
+- **Built meanwhile:** the old value comes first in the direction of reading, crossed out on red; then an arrow, then the new value on green. "Empty" and "Removed" are written as words, so color is never the only sign. Codes, sizes, prices and dates keep their own direction inside Arabic text.
+- **Checked:** `tests/app/audit.test.ts` changes records in the running application, reads the entries from the database and compares every value, its order and its direction with the page, in both languages, on every pull request.
+- **Other way:** two columns, "before" and "after". Easier to compare many fields, but too wide for the panel and for phones.
+- **Task and pull request:** AD-05.2, #113
 
 ## Decided
 

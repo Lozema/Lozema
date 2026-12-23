@@ -78,7 +78,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-04.2** Products list and orders | n/a | Part | Part | Part | Part | In progress | Reservations, warehouses, shipments, returns, the ledger and a screen for new orders |
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. A test of WF-3 in a real browser with the server is missing |
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details and notifications |
-| **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002; the 12 rows at 1280 x 760 (F-020) |
+| **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002 confirmed by the owner (proof in `tests/app/audit.test.ts`); 9 rows fit at 1280 x 760 in Arabic and 10 in English instead of 12 (F-020) |
 | **AD-05.3** Advanced admin patterns | n/a | No | No | No | No | Not started | Split view, report page, dashboard editor, background jobs |
 | **AD-05.4** Invitations and activity for each person | n/a | No | No | No | No | Not started | Sending needs a mail server; the rest does not |
 
@@ -88,8 +88,8 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **QA-01.1** Full automated run from a clean checkout | n/a | n/a | n/a | Part | n/a | In progress | CI does it on every change; the written record comes at the end |
 | **QA-02.1** Checks by people, devices and screen readers | n/a | n/a | n/a | No | n/a | Needs people | Firefox and WebKit run automatically soon; real devices and screen readers need people |
-| **QA-02.2** Picture comparison with the baseline | n/a | n/a | n/a | Part | n/a | In progress | Components are compared on every change. The pages of the application are not |
-| **QA-03.1** Speed, security and license checks | n/a | n/a | n/a | Part | n/a | In progress | Speed of the pages, and proof for each of the 20 security controls in one list |
+| **QA-02.2** Picture comparison with the baseline | n/a | n/a | n/a | Part | n/a | In progress | Components are compared on every change. The pages of the application can be opened by tests since #113; their pictures follow |
+| **QA-03.1** Speed, security and license checks | n/a | n/a | n/a | Part | n/a | In progress | Speed of the pages. The 20 security controls are proven in [SECURITY-CONTROLS.md](SECURITY-CONTROLS.md) |
 | **QA-05.1** Branding and naming audit | n/a | n/a | n/a | Part | n/a | In progress | The check runs in CI; pictures and pages on staging are not read yet |
 | **QA-06.1** Evidence for the Design Freeze | n/a | n/a | n/a | No | n/a | Not started | Final status of all 74 findings. The freeze itself is the owner's |
 | **QA-06.2** Default theme | Yes | Yes | Yes | Part | Yes | In progress | Haly Teal is the default. The test of the way back is missing |
