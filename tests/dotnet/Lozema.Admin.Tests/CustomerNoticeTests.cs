@@ -7,6 +7,7 @@ using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -125,6 +126,100 @@ public sealed class CustomerNoticeTests(AdminServer server)
         await using var again = await Shop.OpenAsync("Production", database, isNew: false);
         await again.SendAsync();
         Assert.Single(post.Letters);
+    }
+
+    /// <summary>.NET calls a server live when nobody says what it is. A forgotten line in its setup must not write to customers.</summary>
+    [Theory, InlineData(false), InlineData(true, "--environment=Production"), InlineData(false, "--environment=Staging"), InlineData(false, "--environment=")]
+    public void Only_a_server_that_was_named_live_reaches_customers(bool expected, params string[] arguments)
+    {
+        Assert.Null(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT"));
+        var builder = WebApplication.CreateBuilder(arguments);
+        builder.Services.AddSingleton<CustomerReach>();
+        using var services = builder.Services.BuildServiceProvider();
+        Assert.Equal(expected, services.GetRequiredService<CustomerReach>().IsOpen);
+    }
+
+    /// <summary>A mail server may look at a letter for a while before it says that it took it. Whoever hangs up then sends it again later.</summary>
+    [Fact]
+    public async Task A_letter_that_is_on_its_way_ends_before_the_server_stops_and_is_not_sent_twice()
+    {
+        await using var shop = await Shop.OpenAsync("Production");
+        await using var post = new MailServerForTests();
+        await shop.TurnMailOnAsync(post.Port);
+        var order = await shop.OrderAsync(Customer, "en", 1);
+        await shop.StepAsync(order, "Confirm");
+        await shop.StepAsync(order, "Cancel");
+        using var stop = new CancellationTokenSource();
+        post.BeforeAnswer = async () =>
+        {
+            await stop.CancelAsync();
+            await Task.Delay(TimeSpan.FromSeconds(21), Cancel);
+        };
+        await shop.Get<MailDelivery>().SendDueAsync(stop.Token);
+        await shop.EventuallyAsync("""SELECT count(*) FROM "MailMessages" WHERE "SentDate" IS NOT NULL AND "Tries" = 1""", 1);
+        Assert.Single(post.Letters);
+    }
+
+    /// <summary>If the server dies between sending and writing that down, the letter goes again. Mail programs show one of two with the same mark.</summary>
+    [Fact]
+    public async Task A_letter_that_goes_again_carries_the_same_mark()
+    {
+        await using var shop = await Shop.OpenAsync("Production");
+        await using var post = new MailServerForTests();
+        await shop.TurnMailOnAsync(post.Port);
+        for (var i = 0; i < 2; i++)
+        {
+            var order = await shop.OrderAsync(Customer, "en", 1);
+            await shop.StepAsync(order, "Confirm");
+            await shop.StepAsync(order, "Cancel");
+        }
+        var content = await shop.Database.ReadAsync<string>("""SELECT "ProtectedContent" FROM "MailMessages" WHERE "CancelledDate" IS NULL LIMIT 1""");
+        for (var i = 1; i <= 2; i++)
+        {
+            await shop.SendAsync();
+            await shop.EventuallyAsync("""SELECT count(*) FROM "MailMessages" WHERE "SentDate" IS NOT NULL""", 2);
+            Assert.Equal(2 * i, post.Letters.Count);
+            await shop.Database.ReadAsync<int>($"""UPDATE "MailMessages" SET "SentDate" = NULL, "NextTryDate" = now(), "ProtectedContent" = '{content}' WHERE "CancelledDate" IS NULL RETURNING 1""");
+        }
+        var marks = post.Letters.Select(letter =>
+        {
+            using var read = Read(letter);
+            Assert.EndsWith("@example.com", read.MessageId, StringComparison.Ordinal);
+            return read.MessageId;
+        }).ToList();
+        Assert.Equal(2, marks.Distinct().Count());
+        Assert.Equal(marks[..2].Order(StringComparer.Ordinal), marks[2..].Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>The letter is taken. A server that says nothing more must not hold up the others, or let it go again.</summary>
+    [Fact]
+    public async Task A_mail_server_that_falls_silent_after_a_letter_does_not_stop_the_outbox()
+    {
+        await using var shop = await Shop.OpenAsync("Production");
+        await using var post = new MailServerForTests { SaysGoodbye = false };
+        await shop.TurnMailOnAsync(post.Port);
+        var order = await shop.OrderAsync(Customer, "en", 1);
+        await shop.StepAsync(order, "Confirm");
+        await shop.StepAsync(order, "Cancel");
+        await shop.SendAsync().WaitAsync(TimeSpan.FromSeconds(30), Cancel);
+        await shop.EventuallyAsync("""SELECT count(*) FROM "MailMessages" WHERE "SentDate" IS NOT NULL""", 1);
+        Assert.Single(post.Letters);
+    }
+
+    [Fact]
+    public async Task A_letter_that_was_leaving_while_the_address_changed_says_where_it_went()
+    {
+        await using var shop = await Shop.OpenAsync("Production");
+        await using var post = new MailServerForTests();
+        await shop.TurnMailOnAsync(post.Port);
+        var order = await shop.OrderAsync(Customer, "en", 1);
+        await shop.StepAsync(order, "Confirm");
+        await shop.StepAsync(order, "Cancel");
+        post.BeforeAnswer = () => shop.PostAsync($"/orders/{order}/messages", ("email", "right@example.org"), ("language", "en"));
+        await shop.SendAsync();
+        await shop.EventuallyAsync("""SELECT count(*) FROM "MailMessages" WHERE "SentDate" IS NOT NULL""", 1);
+        Assert.Contains(Customer, Assert.Single(post.Letters), StringComparison.Ordinal);
+        Assert.Equal(Customer, await shop.Database.ReadAsync<string>("""SELECT "ToAddress" FROM "MailMessages" WHERE "SentDate" IS NOT NULL"""));
     }
 
     /// <summary>WhatsApp and SMS come later. A channel that says nothing about being held is not even asked on staging.</summary>
