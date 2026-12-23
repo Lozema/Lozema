@@ -1,0 +1,111 @@
+using System.Globalization;
+using System.Net;
+using System.Text.RegularExpressions;
+using Lozema.AspNetCore.Culture;
+using Microsoft.Extensions.DependencyInjection;
+using Serenity.Abstractions;
+using Serenity.Localization;
+using Xunit;
+
+namespace Lozema.Admin.Tests;
+
+public sealed partial class LanguageTests(AdminServer server)
+{
+    private const string Arabic = "<html lang=\"ar\" dir=\"rtl\"";
+    private const string English = "<html lang=\"en\" dir=\"ltr\"";
+    private static readonly Uri SignIn = new("/account/sign-in", UriKind.Relative);
+
+    [Fact]
+    public async Task The_first_response_is_Arabic_also_for_an_English_browser()
+    {
+        using var browser = server.Browser();
+        browser.DefaultRequestHeaders.Add("Accept-Language", "en-US,en;q=0.9");
+        Assert.Contains(Arabic, await browser.GetStringAsync(SignIn, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("fr")]
+    [InlineData("ar-SA")]
+    [InlineData("\"><script>")]
+    public async Task An_unknown_language_cookie_is_ignored(string value)
+    {
+        using var browser = server.Browser();
+        browser.DefaultRequestHeaders.Add("Cookie", $"{LozemaLanguage.CookieName}={Uri.EscapeDataString(value)}");
+        Assert.Contains(Arabic, await browser.GetStringAsync(SignIn, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_visitor_switches_and_stays_on_the_same_address()
+    {
+        using var browser = server.Browser();
+        using var answer = await SwitchAsync(browser, "en", "/account/sign-in?returnUrl=%2Forders%3Fstate%3Dopen");
+        Assert.Equal("/account/sign-in?returnUrl=%2Forders%3Fstate%3Dopen", answer.Headers.Location!.OriginalString);
+
+        var page = await browser.GetStringAsync(SignIn, TestContext.Current.CancellationToken);
+        Assert.Contains(English, page, StringComparison.Ordinal);
+        Assert.Contains("<h1>Sign in</h1>", page, StringComparison.Ordinal);
+        using var missing = await browser.GetAsync(new Uri("/nothing", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.Contains(English, await missing.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_choice_of_a_person_follows_them_and_wins_over_the_cookie()
+    {
+        server.AddPerson("test-english");
+        using (var first = await server.SignedInAsync("test-english"))
+            (await SwitchAsync(first, "en", "/")).Dispose();
+
+        using var second = server.Browser();
+        (await SwitchAsync(second, "ar", "/")).Dispose();
+        (await AdminServer.SignInAsync(second, "test-english", AdminServer.Password)).Dispose();
+        Assert.Contains(English, await second.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_unknown_language_cannot_be_chosen()
+    {
+        using var browser = server.Browser();
+        using var answer = await SwitchAsync(browser, "fr", "/");
+        Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
+    }
+
+    /// <summary>AR-31: every text of the application exists in both languages.</summary>
+    [Fact]
+    public void Every_Arabic_text_has_an_English_one()
+    {
+        var registry = Assert.IsType<LocalTextRegistry>(server.Services.GetRequiredService<ILocalTextRegistry>());
+        var own = registry.GetAllTextKeys(false).Where(key => ArabicLetter().IsMatch(registry.TryGet("", key, false) ?? "")).ToList();
+        Assert.Contains("Site.Account.SignIn", own);
+        var missing = own.Where(key => ArabicLetter().IsMatch(registry.TryGet("en", key, false) ?? "")).Order().ToList();
+        Assert.True(missing.Count == 0, "No English text for:\n" + string.Join('\n', missing));
+    }
+
+    [Theory]
+    [InlineData("ar", "22/12/2026", "22 ديسمبر 2026")]
+    [InlineData("en", "22/12/2026", "22, 2026")]
+    public void Dates_are_Gregorian_and_numbers_use_the_digits_0_to_9(string name, string date, string longDate)
+    {
+        var culture = LozemaCultures.All.Single(c => c.Name == name);
+        var day = new DateTime(2026, 12, 22);
+        Assert.Equal(date, day.ToString("d", culture));
+        Assert.Contains(longDate, day.ToString("D", culture), StringComparison.Ordinal);
+        Assert.Matches("^1.234.5$", 1234.5.ToString("N1", culture));
+        Assert.Equal(DayOfWeek.Sunday, culture.DateTimeFormat.FirstDayOfWeek);
+        Assert.IsType<GregorianCalendar>(culture.Calendar);
+    }
+
+    private static async Task<HttpResponseMessage> SwitchAsync(HttpClient browser, string language, string returnUrl)
+    {
+        var page = await browser.GetStringAsync(SignIn);
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["language"] = language,
+            ["returnUrl"] = returnUrl,
+            ["__RequestVerificationToken"] = AdminServer.TokenIn(page),
+        });
+        return await browser.PostAsync(new Uri("/account/language", UriKind.Relative), form);
+    }
+
+    [GeneratedRegex(@"\p{IsArabic}")]
+    private static partial Regex ArabicLetter();
+}

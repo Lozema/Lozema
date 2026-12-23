@@ -26,6 +26,7 @@ public sealed class UserRetrieveService(ITwoLevelCache cache, ISqlConnections co
             Username = user.Username!,
             DisplayName = user.DisplayName!,
             Email = user.Email,
+            Language = user.Language,
             IsActive = user.IsActive!.Value,
             PasswordHash = user.PasswordHash,
             PasswordSalt = user.PasswordSalt,

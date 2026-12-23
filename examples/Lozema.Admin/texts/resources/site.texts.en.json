@@ -1,0 +1,71 @@
+{
+  "Db": {
+    "Administration": {
+      "Role": {
+        "EntityPlural": "Roles",
+        "EntitySingular": "Role",
+        "RoleId": "ID",
+        "RoleKey": "Key",
+        "RoleName": "Role name"
+      },
+      "RolePermission": {
+        "EntityPlural": "Role permissions",
+        "EntitySingular": "Role permission",
+        "PermissionKey": "Permission",
+        "RoleId": "Role",
+        "RoleKey": "Role key",
+        "RolePermissionId": "ID"
+      },
+      "User": {
+        "DisplayName": "Name",
+        "Email": "Email",
+        "EntityPlural": "Users",
+        "EntitySingular": "User",
+        "IsActive": "Active",
+        "Language": "Language",
+        "NormalizedEmail": "Email for comparison",
+        "NormalizedUsername": "Username for comparison",
+        "PasswordHash": "Password hash",
+        "PasswordSalt": "Password salt",
+        "Source": "Account source",
+        "UserId": "ID",
+        "Username": "Username"
+      },
+      "UserPermission": {
+        "EntityPlural": "User permissions",
+        "EntitySingular": "User permission",
+        "Granted": "Granted",
+        "PermissionKey": "Permission",
+        "UserId": "User",
+        "UserPermissionId": "ID"
+      },
+      "UserRole": {
+        "EntityPlural": "User roles",
+        "EntitySingular": "User role",
+        "RoleId": "Role",
+        "RoleKey": "Role key",
+        "UserId": "User",
+        "UserRoleId": "ID"
+      }
+    }
+  },
+  "Permission": {
+    "Administration:": "Administration",
+    "Administration:Security": "Users, roles and permissions"
+  },
+  "Site": {
+    "Account": {
+      "Enter": "Sign in",
+      "Password": "Password",
+      "SignIn": "Sign in",
+      "SignOut": "Sign out",
+      "Username": "Username",
+      "WrongNameOrPassword": "The username or password is not correct."
+    },
+    "Host": {
+      "Home": "Home",
+      "Running": "The server is running",
+      "SignedInAs": "Signed in as:"
+    }
+  }
+}
