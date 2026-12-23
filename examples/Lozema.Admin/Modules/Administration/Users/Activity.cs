@@ -2,6 +2,7 @@ using System.Data;
 using System.Globalization;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Identity;
+using Lozema.Admin.Notices;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Administration;
@@ -94,13 +95,15 @@ public sealed class PersonSessionEndpoint : ServiceEndpoint
 
     /// <summary>Signs a person out, by the same rules as every other change of an account.</summary>
     [HttpPost, RequiresRecentPassword]
-    public ServiceResponse End(IUnitOfWork uow, EndSessionRequest request, [FromServices] AccessRules rules, [FromServices] IAccountSessionManager sessions, [FromServices] AuditLog log)
+    public ServiceResponse End(IUnitOfWork uow, EndSessionRequest request, [FromServices] AccessRules rules, [FromServices] IAccountSessionManager sessions,
+        [FromServices] AuditLog log, [FromServices] NoticeStore notices)
     {
         ArgumentNullException.ThrowIfNull(uow);
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(sessions);
         ArgumentNullException.ThrowIfNull(log);
+        ArgumentNullException.ThrowIfNull(notices);
         var id = request.UserId ?? throw new ValidationError("ArgumentNull", "UserId", "Send the UserId.");
         rules.ChangePerson(uow, id, () =>
         {
@@ -111,6 +114,7 @@ public sealed class PersonSessionEndpoint : ServiceEndpoint
                 return;
             var username = uow.Connection.ById<UserRow>(id, query => query.Select(UserRow.Fields.UserId, UserRow.Fields.Username)).Username;
             log.Write(uow.Connection, AuditActions.ForAccountEvent(AccountEventKind.SessionsRevoked), UserRow.Fields.RowIdentifier, id, username, []);
+            notices.Tell(uow.Connection, NoticeKinds.SessionsEnded, id, null, NoticeStore.NameOf(uow.Connection, User));
             uow.OnCommit += () => open.ForEach(session => sessions.End(id.ToString(CultureInfo.InvariantCulture), session, AccountSessionEndReason.RevokedByAdmin));
         });
         return new();

@@ -1,6 +1,7 @@
 using System.Data;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Identity;
+using Lozema.Admin.Notices;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Administration;
@@ -53,8 +54,9 @@ public sealed class UserRoleEndpoint : ServiceEndpoint
 
     [HttpPost, AuthorizeUpdate(typeof(UserRoleRow)), RequiresRecentPassword]
     public SaveResponse Update(IUnitOfWork uow, PersonRolesRequest request, [FromServices] AccessRules rules, [FromServices] AuditLog log,
-        [FromServices] ITextLocalizer texts)
+        [FromServices] ITextLocalizer texts, [FromServices] NoticeStore notices)
     {
+        ArgumentNullException.ThrowIfNull(notices);
         var userId = Required.Of(request?.UserId, nameof(PersonRolesRequest.UserId));
         var roles = Required.Of(request?.Roles, nameof(PersonRolesRequest.Roles)).Distinct().ToArray();
         rules.ChangePerson(uow, userId, () =>
@@ -66,6 +68,8 @@ public sealed class UserRoleEndpoint : ServiceEndpoint
                     throw new ValidationError("EntityNotFound", null, AccessTexts.NoSuchRole.ToString(texts));
             log.Write(uow.Connection, AuditActions.PermissionChange, AuditLog.Read(uow.Connection, new UserRow(), userId)!,
                 FieldChange.OfList("Roles", before, RolesOf(uow.Connection, userId)));
+            if (!before.Keys.ToHashSet().SetEquals(RolesOf(uow.Connection, userId).Keys))
+                notices.Tell(uow.Connection, NoticeKinds.AccessChanged, userId, null, NoticeStore.NameOf(uow.Connection, User));
         });
         return new SaveResponse();
     }
@@ -89,8 +93,10 @@ public sealed class UserPermissionEndpoint : ServiceEndpoint
     }
 
     [HttpPost, AuthorizeUpdate(typeof(UserPermissionRow)), RequiresRecentPassword]
-    public SaveResponse Update(IUnitOfWork uow, PersonRightsRequest request, [FromServices] AccessRules rules, [FromServices] AuditLog log)
+    public SaveResponse Update(IUnitOfWork uow, PersonRightsRequest request, [FromServices] AccessRules rules, [FromServices] AuditLog log,
+        [FromServices] NoticeStore notices)
     {
+        ArgumentNullException.ThrowIfNull(notices);
         var userId = Required.Of(request?.UserId, nameof(PersonRightsRequest.UserId));
         var rights = Required.Of(request?.Rights, nameof(PersonRightsRequest.Rights));
         rules.EnsureKnown(rights.Keys);
@@ -102,6 +108,8 @@ public sealed class UserPermissionEndpoint : ServiceEndpoint
                 uow.Connection.Insert(new UserPermissionRow { UserId = userId, PermissionKey = right, Granted = granted });
             log.Write(uow.Connection, AuditActions.PermissionChange, AuditLog.Read(uow.Connection, new UserRow(), userId)!,
                 [.. FieldChange.OfList("GrantedRights", Those(before, true), Those(rights, true)), .. FieldChange.OfList("RefusedRights", Those(before, false), Those(rights, false))]);
+            if (!before.ToHashSet().SetEquals(rights))
+                notices.Tell(uow.Connection, NoticeKinds.AccessChanged, userId, null, NoticeStore.NameOf(uow.Connection, User));
         });
         return new SaveResponse();
 
