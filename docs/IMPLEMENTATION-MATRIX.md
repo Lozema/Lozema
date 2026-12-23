@@ -32,17 +32,17 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **IM-02.1** Buttons and menus | Yes | Part | n/a | Yes | Yes | In progress | On no page: toggle, button group, copy button, row actions, split button |
-| **IM-02.2** Text and number fields | Yes | Part | Yes | Yes | Yes | In progress | On no page: file upload, code field, password strength, web address. The sign-in pages use the same styles without React |
-| **IM-02.3** Choice controls | Yes | Part | Yes | Yes | Yes | In progress | On no page: combobox, multi select |
-| **IM-02.4** Date and time | Yes | Part | Yes | Yes | Yes | In progress | On no page: date with time, time, Hijri date |
-| **IM-02.5** Status and messages | Yes | Part | Yes | Yes | Yes | In progress | On no page: progress, tags, error page of React |
+| **IM-02.1** Buttons and menus | Yes | Part | n/a | Yes | Yes | In progress | The filter button of a column keeps its state, the row actions come with #141, the toggle with #117. On no page, on purpose: button group (no page has several actions of the same weight beside each other; the toolbar and the segmented control cover what there is) and split button (no main action of a page has variants; the export asks for the format, because each file is entered in the audit log) |
+| **IM-02.2** Text and number fields | Yes | Part | Yes | Yes | Yes | In progress | The file upload is in the import of products, the password strength comes with #141. On no page, on purpose: code field (the second step of signing in has to work without a script and uses the same styles) and web address (no record has one) |
+| **IM-02.3** Choice controls | Yes | Part | Yes | Yes | Yes | In progress | The multi select comes with #141. On no page, on purpose: combobox. The lists to choose one from are short, products are chosen in the record picker, and in the audit log it brings the page over its size limit |
+| **IM-02.4** Date and time | Yes | Yes | Yes | Yes | Yes | Done | On no page, on purpose: time, and date with time (no field that a person fills in has a time of day). The Hijri date is ready; whether it is shown waits for the owner (AR-19) |
+| **IM-02.5** Status and messages | Yes | Yes | Yes | Yes | Yes | Done | Tags are in the record picker. On no page, on purpose: progress bar (every long task is one request without a known share; the import and the jobs show a spinner and a live state) and the error page of React (an error page has to work without a script, so the server writes it) |
 | **IM-02.6** Old and new value | Yes | Yes | Yes | Yes | Yes | In progress | F-002 stays open until the owner has confirmed it on stored entries |
-| **IM-03.1** Dialogs and panels | Yes | Part | Yes | Yes | Yes | In progress | The record panel with its own address stands beside the list of orders (`tests/app/split.test.ts`). On no page: popover |
+| **IM-03.1** Dialogs and panels | Yes | Yes | Yes | Yes | Yes | Done | The record panel with its own address stands beside the list of orders (`tests/app/split.test.ts`), the popover holds the filter of a column (`tests/app/column-filter.test.ts`) |
 | **IM-03.2** Shell: header, back arrow, rail and side menu | Yes | Yes | Yes | Yes | Yes | Done | - |
 | **IM-03.3** Quick search and notices | Yes | Yes | Yes | Yes | Part | Done | The key of a Mac is not tried on a real one (F-013) |
-| **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | The status tracker shows the steps of an order |
-| **IM-03.5** Forms, filter bar and wizard | Yes | Part | Yes | Yes | Yes | In progress | On no page: wizard, setting row, translation fields |
+| **IM-03.4** Content display | Yes | Yes | Yes | Yes | Yes | Done | Card, key-value list and accordion on the page of the jobs, item list and avatar on the roles page, activity feed on the dashboard, status tracker on an order. On no page, on purpose: person with picture (names stand in lists, where a compact row has no room for one) |
+| **IM-03.5** Forms, filter bar and wizard | Yes | Yes | Yes | Yes | Yes | Done | The wizard is the import of products (`tests/app/import.test.ts`). On no page, on purpose: setting row (the settings page works without a script and uses the server's form) and translation fields (with two languages both fields are seen at once; the tabs are for three or more) |
 | **IM-03.6** Record page: one form, two layouts, image manager | Yes | Yes | Yes | Yes | Yes | Done | Both layouts are on the product page |
 | **IM-04.1** React grid wrapper | Yes | Yes | Yes | Yes | Yes | Done | `ListGrid` in `@lozema/bridge/list-grid` carries the search, filters, groups, saved order and phone cards of all lists of the application. 10,000 rows stay within the budget in `tests/browser/grid.test.ts`. The record picker (LZ-SEL-10) works on the roles page (`tests/app/roles.test.ts`) |
 | **IM-04.2** Charts | Yes | Yes | Yes | Yes | Yes | Done | The meter shows the stock of a product against its alert limit on the dashboard |
