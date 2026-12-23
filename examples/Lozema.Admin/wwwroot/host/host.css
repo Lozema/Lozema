@@ -84,6 +84,9 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 /* The name of the table is for screen readers: the page shows it above. */
 .host-screen .grid-title { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .host-open { padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; text-decoration: underline; cursor: pointer; }
+/* Measured by FilteredGrid.ts. */
+.host-scroll-bar { position: absolute; overflow: scroll; }
+.slick-cell .host-open { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .host-field { color: var(--lozema-text-secondary); }
 .host-line { display: flex; gap: var(--lozema-space-2); align-items: center; block-size: 100%; min-inline-size: 0; }
 .host-line > * { flex: none; }

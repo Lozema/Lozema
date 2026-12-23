@@ -3,7 +3,7 @@ namespace Lozema.Admin.Texts;
 [ColumnsScript("Texts.Text", Permission = TextPermissions.Translate)]
 public sealed class TextColumns
 {
-    [EditLink, DisplayText("مفتاح النص"), Width(340), SortOrder(1)]
+    [EditLink, DisplayText("مفتاح النص"), Width(300), SortOrder(1)]
     public string? Key { get; set; }
 
     [DisplayText("العربية"), Width(300)]
