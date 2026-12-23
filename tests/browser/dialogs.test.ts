@@ -34,7 +34,12 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   test('the page behind stays locked and does not move', async () => {
     const page = await open(lang);
     await page.mouse.wheel(0, 90);
-    await page.waitForFunction(() => window.scrollY > 0);
+    /* Safari takes several frames for one turn of the wheel. */
+    await page.waitForFunction(() => {
+      const [last, now] = [document.body.dataset['at'], String(window.scrollY)];
+      document.body.dataset['at'] = now;
+      return window.scrollY > 0 && last === now;
+    }, null, { polling: 200 });
     const where = () => page.evaluate(() => { const { x, y, width } = document.querySelector('h1')!.getBoundingClientRect(); return [x, y, width, window.scrollY]; });
     const before = await where();
     await button(page, w.terms).evaluate((e: HTMLElement) => e.click());

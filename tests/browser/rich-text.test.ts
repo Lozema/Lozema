@@ -170,6 +170,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     const page = await open('rich-text');
     await page.setViewportSize({ width: 320, height: 700 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    /* React sets it a moment after the tools are drawn. */
+    await page.getByRole('toolbar').locator('[tabindex="0"]').first().waitFor();
     expect(await page.getByRole('toolbar').locator('[tabindex="0"]').count()).toBe(1);
     await tool(page, w.bold).focus();
     await page.keyboard.press(w.next);
