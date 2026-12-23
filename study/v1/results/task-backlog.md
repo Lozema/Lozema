@@ -2,6 +2,8 @@
 
 Version 2, 2026-12-23. Prepared by Claude from the 13 instruction files in `study/v1` and the owner decisions of 2026-12-22 and 2026-12-23. **The owner approved this plan and the start of implementation on 2026-12-23, 05:11 UTC (gate G1).** The words are in approval-checklist.md; the live state of the build is in docs/IMPLEMENTATION-STATUS.md. The owner-authored prompts are unchanged.
 
+The owner's decisions of 2026-12-23 on repositories, addresses and servers, and what follows the build tasks, are in [ROADMAP.md](../../../docs/ROADMAP.md).
+
 ## Rules that apply to every task
 
 - Stages 1 to 7 are research, planning and a standalone HTML preview. Stages 8 to 10 are open since G1 was approved. A task marked Blocked by G1 below is now blocked only by its own dependencies.
