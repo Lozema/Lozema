@@ -63,6 +63,10 @@ Arabic texts are written in the code, next to what they describe; `Host/SourceLa
 
 A migration that is in `develop` is never edited; a new one follows it. Each has a way back, and a test goes back and forward over every one and compares the tables. Migrations add no people and no business records.
 
+## Search and order
+
+A list that derives from `SearchListHandler` finds أحمد from احمد, and a number typed in Arabic digits. Every typed word must be found, in any order. A column that is searched needs an index on `lozema_search_text("Column")`, and one that people read in order has the collation `ar-x-icu`. The database must use UTF-8 and a locale that knows Arabic letters, such as `C.UTF-8` or `en_US.UTF-8`; with plain `C` the results are the same and the index does not help. The extension `pg_trgm` is added by the migration.
+
 ## Rules
 
 - Rights come from roles. The role `administrator` has every right; no username is special.
