@@ -145,6 +145,8 @@ export const startShell = (): (() => void) => {
   document.addEventListener('toggle', placeLists, { signal, capture: true });
   window.addEventListener('scroll', placeLists, { signal, capture: true, passive: true });
   window.addEventListener('resize', placeLists, { signal });
+  /* The header moves a little when its font arrives, and an open list moves with it. */
+  document.fonts.addEventListener('loadingdone', placeLists, { signal });
 
   /* ---------- back ---------- */
   const back = document.querySelector<HTMLButtonElement>('[data-lz-back]');

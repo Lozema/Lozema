@@ -166,6 +166,28 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await context.close();
   });
 
+  test('an open list stays at its button when the font arrives late', async () => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    let letGo = () => {};
+    const late = new Promise<void>(resolve => { letGo = resolve; });
+    await page.route('**/*.woff2', async route => {
+      await late;
+      await route.continue();
+    });
+    await page.goto(`${server.url}/${lang}-products`, { waitUntil: 'commit' });
+    await page.waitForFunction(() => 'stopShell' in globalThis);
+    const bell = page.locator('[popovertarget="notices"]');
+    await bell.click();
+    const gap = async () => (await page.locator('#notices').boundingBox())!.y - (await bell.boundingBox())!.y;
+    await page.waitForFunction(() => document.querySelector<HTMLElement>('#notices')!.style.top !== '');
+    const before = await gap();
+    letGo();
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => new Promise(resolve => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+    expect(await gap()).toBeCloseTo(before, 1);
+    await page.close();
+  });
+
   test('notices say how many are new, and reading them changes the number and the words', async () => {
     const { page, context } = await start();
     await page.evaluate(() => {
