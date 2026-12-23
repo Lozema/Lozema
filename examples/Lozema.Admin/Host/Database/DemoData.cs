@@ -1,11 +1,12 @@
 using Lozema.Admin.Administration;
+using Lozema.Admin.Sales;
 using Lozema.Admin.Host.Identity;
 using Lozema.AspNetCore.Culture;
 
 namespace Lozema.Admin.Host.Database;
 
 /// <summary>
-/// Invented people and roles, to try the screens with. It is a command and not a migration, so a real database never gets them by
+/// Invented people, roles, products and orders, to try the screens with. It is a command and not a migration, so a real database never gets them by
 /// updating. Every address ends in example.com, which belongs to nobody.
 /// </summary>
 public sealed class DemoData(ISqlConnections connections, IPasswordHashService hashes, IPasswordStrengthValidator strength, IConfiguration settings)
@@ -18,6 +19,15 @@ public sealed class DemoData(ISqlConnections connections, IPasswordHashService h
         ("manager", "مدير", "demo-manager", "منى التجريبية"),
         ("editor", "محرر", "demo-editor", "إياد التجريبي"),
         ("viewer", "مشاهد", "demo-viewer", "Vera Example"),
+    ];
+
+    /// <summary>As the roles of the approved preview: one for everything about products and orders, one for the daily work, one that only looks.</summary>
+    private static readonly string[][] Rights =
+    [
+        [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Price, ProductPermissions.Stock, ProductPermissions.Delete,
+            OrderPermissions.View, OrderPermissions.ChangeStatus, OrderPermissions.Cancel],
+        [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Stock, OrderPermissions.View, OrderPermissions.ChangeStatus],
+        [ProductPermissions.View, OrderPermissions.View],
     ];
 
     // Chosen for what makes Arabic hard: hamza, long alef, final ya and ta marbuta, vowel marks, and Latin names among Arabic ones.
@@ -52,6 +62,9 @@ public sealed class DemoData(ISqlConnections connections, IPasswordHashService h
             InsertDate = now,
             InsertUserId = UserRow.SystemUserId,
         })!.Value).ToArray();
+        for (var i = 0; i < roles.Length; i++)
+            foreach (var right in Rights[i])
+                connection.Insert(new RolePermissionRow { RoleId = roles[i], PermissionKey = right });
 
         var known = hashes.Hash(password);
         for (var i = 0; i < Accounts.Count; i++)
@@ -74,6 +87,7 @@ public sealed class DemoData(ISqlConnections connections, IPasswordHashService h
                 i % 7 == 0 ? null : $"{username}@example.com", closed, active: i % 9 != 0,
                 (i % 4) switch { 0 => LozemaCultures.English, 1 => LozemaCultures.Arabic, _ => null }, theirs);
         }
+        DemoGoods.Add(connection, now);
         work.Commit();
         return password;
 

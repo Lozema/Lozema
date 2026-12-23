@@ -19,7 +19,11 @@ public sealed class AuditLog(IUserAccessor users, IHttpContextAccessor http)
         connection.Execute($"""SELECT 1 FROM "{stored.GetFields().TableName}" WHERE "{key.Name}" = @id FOR UPDATE""", new { id });
         var query = new SqlQuery().Dialect(connection.GetDialect()).From(stored).Select(key).Where(new Criteria(key) == new ValueCriteria(id));
         foreach (var field in LoggedFields(stored))
+        {
             query.Select(field);
+            if (TextOf(field) is Field text)
+                query.Select(text);
+        }
         if (stored.NameField is Field name)
             query.Select(name);
         return query.GetFirst(connection) ? stored : null;
@@ -34,7 +38,9 @@ public sealed class AuditLog(IUserAccessor users, IHttpContextAccessor http)
             var (type, old) = before is null ? (null, null) : ValueOf(field, before);
             var (newType, now) = after is null ? (null, null) : ValueOf(field, after);
             if (!Equals(old, now))
-                yield return new() { Field = field.PropertyName ?? field.Name, Type = (type ?? newType)!, Old = old, New = now };
+                yield return new() { Field = field.PropertyName ?? field.Name, Type = (type ?? newType)!, Old = old, New = now, OldText = Text(before), NewText = Text(after) };
+
+            string? Text(IRow? from) => from is null || TextOf(field) is not Field text ? null : text.AsObject(from)?.ToString();
         }
     }
 
@@ -84,6 +90,9 @@ public sealed class AuditLog(IUserAccessor users, IHttpContextAccessor http)
 
     /// <summary>Fields whose change is written without the values.</summary>
     public static IEnumerable<Field> SecretFields(IRow row) => row.GetFields().Where(field => Rule(field) is { Value: true, KeepValues: false });
+
+    /// <summary>The name behind a key, such as the name of the category for its number.</summary>
+    private static Field? TextOf(Field field) => field.TextualField is { Length: > 0 } name ? field.Fields.FindFieldByPropertyName(name) : null;
 
     private static AuditedAttribute? Rule(Field field) => field.CustomAttributes?.OfType<AuditedAttribute>().FirstOrDefault();
 
