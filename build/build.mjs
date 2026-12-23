@@ -21,6 +21,8 @@ async function buildCore() {
   const out = path.join(dir, 'dist');
   fs.rmSync(out, { recursive: true, force: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-core': path.join(dir, 'index.css') }, minify: true, loader: { '.woff2': 'file' }, assetNames: 'fonts/[name]' });
+  /* Only pages with charts load their styles. */
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-charts': path.join(dir, 'components/charts/charts.css') }, minify: true });
   /* Quick search is a file of its own, loaded when somebody opens it. The two files name each other, so what they share exists once. */
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-search': path.join(dir, 'components/search/search.ts') }, format: 'esm', minify: true, plugins: [apart(/index$/, './lozema-core.js')] });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-core': path.join(dir, 'index.ts') }, format: 'esm', minify: true, plugins: [apart(/search\/search$/, './lozema-search.js')] });
@@ -42,7 +44,7 @@ async function buildReact() {
   await esbuild.build({ ...shared, entryPoints: { 'lozema-react': path.join(dir, 'index.ts') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core'] });
   /* Parts that only some pages need are files of their own. They take the shared settings from the main file: a second copy would not know the language of the page. */
   const once = { name: 'once', setup: build => build.onResolve({ filter: /shared\/(reader|texts)$/ }, ({ importer }) => ({ errors: [{ text: `${path.relative(ROOT, importer)} must import this from ../index` }] })) };
-  await esbuild.build({ ...shared, entryPoints: { 'lozema-react-content': path.join(dir, 'content/content.ts') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core'], plugins: [apart(/^\.\.\/index$/, './lozema-react.js'), once] });
+  await esbuild.build({ ...shared, entryPoints: { 'lozema-react-content': path.join(dir, 'content/content.ts'), 'lozema-react-charts': path.join(dir, 'charts/charts.ts') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core'], plugins: [apart(/^\.\.\/index$/, './lozema-react.js'), once] });
 }
 
 /* The live examples of the component library, with React inside. They are not part of any package. */

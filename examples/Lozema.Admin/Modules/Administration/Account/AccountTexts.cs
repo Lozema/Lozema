@@ -8,6 +8,7 @@ public static class AccountTexts
     public static readonly LocalText Enter = "دخول";
     public static readonly LocalText Username = "اسم المستخدم";
     public static readonly LocalText Password = "كلمة المرور";
+    public static readonly LocalText ShowPassword = "إظهار";
     public static readonly LocalText WrongNameOrPassword = "اسم المستخدم أو كلمة المرور غير صحيحة.";
     public static readonly LocalText Sessions = "الأجهزة التي سجلت الدخول منها";
     public static readonly LocalText SessionsHelp = "إذا وجدت جهازًا لا تعرفه، فأنهِ جلسته وغيّر كلمة المرور.";
