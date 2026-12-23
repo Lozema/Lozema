@@ -262,7 +262,7 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Question:** may the three choices for refunds stand on the page of the system settings, below the session and the second step?
 - **Built meanwhile:** yes, each with its default beside it. The page grows by half.
 - **Other way:** a page of its own for the settings of sales.
-- **Task and pull request:** AD-04.2, refunds and order adjustments
+- **Task and pull request:** AD-04.2, #164
 
 ## Decided
 
