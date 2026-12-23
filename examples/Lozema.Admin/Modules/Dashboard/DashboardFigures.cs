@@ -72,8 +72,9 @@ public sealed class DashboardFigures(TimeProvider clock)
         // The parts of both periods lie in order in time. For a year there is a gap between the two, which is a part nobody reads.
         var parts = period.Previous.Concat(period.Current).ToList();
         var limits = parts.SelectMany(part => new[] { part.Start, part.End }).Distinct().Order().ToList();
+        // The limits are read once, in a query of their own. Written into the call they would be read again for every order.
         var found = connection.Query<Slot>("""
-            SELECT width_bucket("OrderDate", string_to_array(@limits, ',')::timestamptz[]) AS "Part", count(*)::int AS "Orders", sum("Total") AS "Total"
+            SELECT width_bucket("OrderDate", (SELECT string_to_array(@limits, ',')::timestamptz[])) AS "Part", count(*)::int AS "Orders", sum("Total") AS "Total"
             FROM "Orders" WHERE "OrderDate" >= @start AND "OrderDate" < @end AND "Status" <> @cancelled GROUP BY 1
             """, new
         {
