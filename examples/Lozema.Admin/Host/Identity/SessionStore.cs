@@ -27,12 +27,17 @@ public sealed class SessionStore(ISqlConnections connections, IOptions<AccountSe
     {
         ArgumentNullException.ThrowIfNull(session);
         using var connection = Open();
-        // Addresses and browsers are personal, so old sessions do not stay.
-        connection.Execute("""DELETE FROM "Sessions" WHERE "CreatedDate" < @before""", new { before = session.CreatedDate.AddDays(-options.Value.RetentionDays) });
         connection.Execute("""
             INSERT INTO "Sessions" ("SessionId", "UserId", "CreatedDate", "LastSeenDate", "Method", "IPAddress", "UserAgent")
             VALUES (@SessionId, @userId, @CreatedDate, @LastSeenDate, @Method, @IPAddress, left(@UserAgent, 300))
             """, new { session.SessionId, userId = Number(session.UserId), session.CreatedDate, session.LastSeenDate, session.Method, session.IPAddress, session.UserAgent });
+    }
+
+    /// <summary>Removes the sessions that are older than <see cref="AccountSessionOptions.RetentionDays"/>.</summary>
+    public int DeleteOld()
+    {
+        using var connection = Open();
+        return connection.Execute("""DELETE FROM "Sessions" WHERE "CreatedDate" < now() - make_interval(days => @days)""", new { days = options.Value.RetentionDays });
     }
 
     public AccountSession? Get(string sessionId)
