@@ -21,12 +21,18 @@ export const formatNumber = (value: number, reader: Reader, options?: Intl.Numbe
 
 export const formatPercent = (share: number, reader: Reader): string => formatNumber(share, reader, { style: 'percent', maximumFractionDigits: 1 });
 
-/** The currency by its ISO code. It decides the decimals: 2 for SAR, 3 for KWD, 0 for JPY. Arabic shows its short name, English its code. */
+/**
+ * The currency by its ISO code. It decides the decimals: 2 for SAR, 3 for KWD, 0 for JPY. Arabic shows its short name, English its code.
+ * Arabic text carries hidden direction marks: it is for showing, not for storing.
+ */
 export const formatMoney = (value: number, currency: string, reader: Reader): string => {
   const money = numbers(reader, { style: 'currency', currency });
   const { maximumFractionDigits: decimals = 2 } = money.resolvedOptions();
   const name = reader.language === 'en' ? currency : withoutMarks(money.formatToParts(0).find(p => p.type === 'currency')?.value ?? currency).replace(/\.$/, '');
-  return `${formatNumber(value, reader, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} ${name}`;
+  const amount = formatNumber(value, reader, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  if (reader.language === 'en') return `${amount} ${name}`;
+  /* Read from the right, with the amount and the name each kept apart. Otherwise a minus sign or a Latin name such as US$ moves the name to the other side. */
+  return `\u200F\u2068${amount}\u2069 \u2068${name}\u2069`;
 };
 
 /** `2026-12-22` and `2026-12-22T10:30` are read as written, without a time zone. A value that ends in Z or an offset is shown in the time of the device. */

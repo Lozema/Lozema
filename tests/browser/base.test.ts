@@ -127,3 +127,39 @@ test('three densities, and touch sizes by themselves on a touch screen unless co
   expect(await heights({})).toEqual(['2rem 2.25rem', '2rem 2.25rem', '1.75rem 1.875rem', '2.75rem 3rem']);
   expect(await heights({ hasTouch: true, isMobile: true })).toEqual(['2.75rem 3rem', '2.75rem 3rem', '1.75rem 1.875rem', '2.75rem 3rem']);
 });
+
+test('in Arabic the currency stands to the left of every amount, positive or negative, and keeps its own order', async () => {
+  const page = await open('<table><tbody></tbody></table><script type="module">import * as core from "/src/Lozema.Core/dist/lozema-core.js"; globalThis.core = core;</script>');
+  await page.waitForFunction(() => 'core' in globalThis);
+  const wrong = await page.evaluate(() => {
+    const { core } = globalThis as unknown as { core: { formatMoney(value: number, currency: string, reader: object): string } };
+    const strip = (text: string) => text.replace(/[\u061C\u200E\u200F\u2066-\u2069]/g, '');
+    const out: string[] = [];
+    for (const digits of ['latn', 'arab'])
+      for (const currency of ['SAR', 'USD', 'KWD'])
+        for (const amount of [1250.5, -1250.5]) {
+          const cell = document.createElement('bdi');
+          cell.className = 'lz-num';
+          cell.textContent = core.formatMoney(amount, currency, { language: 'ar', digits });
+          document.querySelector('tbody')!.insertRow().insertCell().append(cell);
+          const node = cell.firstChild!;
+          const text = node.textContent!;
+          const shown = [...text].flatMap((letter, i) => {
+            if (strip(letter).trim() === '') return [];
+            const range = document.createRange();
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            return [{ letter, left: range.getBoundingClientRect().left }];
+          }).toSorted((a, b) => a.left - b.left).map(x => x.letter).join('');
+          const [number = '', name = ''] = strip(text).split(' ');
+          /* the eye reads the name from the left when it is Latin, from the right when it is Arabic */
+          const nameShown = /[A-Z]/.test(name) ? name : [...name].toReversed().join('');
+          /* Latin digits have the minus sign before them, Arabic ones after them, as the browser's own Arabic rules say */
+          const numberShown = digits === 'arab' && number.startsWith('-') ? `${number.slice(1)}-` : number;
+          if (shown !== nameShown + numberShown) out.push(`${currency} ${amount} ${digits}: ${shown} instead of ${nameShown + numberShown}`);
+        }
+    return out;
+  });
+  expect(wrong).toEqual([]);
+  await page.close();
+});
