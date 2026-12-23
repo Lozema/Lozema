@@ -1,4 +1,5 @@
 using System.Data;
+using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Host.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -20,13 +21,17 @@ public sealed class RoleEndpoint : ServiceEndpoint
 
     /// <summary>A role that somebody has is not removed.</summary>
     [HttpPost, AuthorizeDelete(typeof(RoleRow)), RequiresRecentPassword]
-    public DeleteResponse Delete(IUnitOfWork uow, DeleteRequest request, [FromServices] AccessRules rules, [FromServices] ITextLocalizer texts)
+    public DeleteResponse Delete(IUnitOfWork uow, DeleteRequest request, [FromServices] AccessRules rules, [FromServices] AuditLog log,
+        [FromServices] ITextLocalizer texts)
     {
         var roleId = Convert.ToInt32(request?.EntityId ?? throw new ValidationError("Required", "EntityId", "EntityId is required."), System.Globalization.CultureInfo.InvariantCulture);
         rules.ChangeRole(uow, roleId, () =>
         {
             if (uow.Connection.Query<int>("""SELECT 1 FROM "UserRoles" WHERE "RoleId" = @roleId LIMIT 1""", new { roleId }).Any())
                 throw new ValidationError("RoleInUse", null, AccessTexts.RoleInUse.ToString(texts));
+            var role = AuditLog.Read(uow.Connection, new RoleRow(), roleId)!;
+            log.Write(uow.Connection, AuditActions.Delete, role,
+                [.. AuditLog.Compare(role, null), .. FieldChange.OfList("Rights", RolePermissionEndpoint.RightsOf(uow.Connection, roleId), [])]);
             uow.Connection.Execute("""DELETE FROM "Roles" WHERE "RoleId" = @roleId""", new { roleId });
         });
         return new DeleteResponse();

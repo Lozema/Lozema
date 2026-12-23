@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Identity;
 using Microsoft.AspNetCore.DataProtection;
 
@@ -13,7 +14,8 @@ namespace Lozema.Admin.Administration;
 /// of the database makes no codes. Each code works once, also when two requests bring it at the same moment.
 /// </summary>
 public sealed partial class SecondFactorService(ISqlConnections connections, IDataProtectionProvider protection, ITwoLevelCache cache,
-    IAccountSessionManager sessions, TimeProvider clock, ILogger<SecondFactorService> log)
+    IAccountSessionManager sessions, TimeProvider clock, AuditLog audit,
+    ILogger<SecondFactorService> log)
 {
     public const int RecoveryCodeCount = 10;
     private const int SecretBytes = 20;
@@ -61,6 +63,7 @@ public sealed partial class SecondFactorService(ISqlConnections connections, IDa
         if (connection.Execute("""UPDATE "SecondFactors" SET "ConfirmedDate" = @now WHERE "UserId" = @userId AND "ConfirmedDate" IS NULL""", new { userId = account.UserId, now = Now }) != 1)
             return null;
         var codes = ReplaceRecoveryCodes(connection, account.UserId);
+        Note(connection, AccountEventKind.TwoFactorEnabled, account);
         work.Commit();
         sessions.EndAll(account.Id, AccountSessionEndReason.RevokedByUser, currentSession);
         return codes;
@@ -77,21 +80,34 @@ public sealed partial class SecondFactorService(ISqlConnections connections, IDa
     }
 
     /// <summary>Makes new recovery codes; the old ones stop working.</summary>
-    public IReadOnlyList<string> NewRecoveryCodes(int userId)
+    public IReadOnlyList<string> NewRecoveryCodes(UserDefinition account)
     {
+        ArgumentNullException.ThrowIfNull(account);
         using var connection = Open();
         using var work = new UnitOfWork(connection);
-        var codes = ReplaceRecoveryCodes(connection, userId);
+        var codes = ReplaceRecoveryCodes(connection, account.UserId);
+        audit.Write(connection, AuditActions.Update, UserRow.Fields.RowIdentifier, account.UserId, account.Username,
+            [new() { Field = "RecoveryCodes", Type = FieldChange.Secret }]);
         work.Commit();
         return codes;
     }
 
     /// <summary>Removes the secret and the recovery codes. Returns false when there was nothing to remove.</summary>
-    public bool TurnOff(int userId)
+    public bool TurnOff(UserDefinition account)
     {
+        ArgumentNullException.ThrowIfNull(account);
         using var connection = Open();
-        return connection.Execute("""DELETE FROM "SecondFactors" WHERE "UserId" = @userId""", new { userId }) == 1;
+        using var work = new UnitOfWork(connection);
+        if (connection.Execute("""DELETE FROM "SecondFactors" WHERE "UserId" = @userId""", new { userId = account.UserId }) != 1)
+            return false;
+        Note(connection, AccountEventKind.TwoFactorDisabled, account);
+        work.Commit();
+        return true;
     }
+
+    /// <summary>That it happened, without the secret or a code.</summary>
+    private void Note(IDbConnection connection, AccountEventKind what, UserDefinition account) =>
+        audit.Write(connection, AuditActions.ForAccountEvent(what), UserRow.Fields.RowIdentifier, account.UserId, account.Username, []);
 
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
 
