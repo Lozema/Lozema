@@ -3,8 +3,8 @@ using FluentMigrator;
 namespace Lozema.Admin.Migrations;
 
 /// <summary>LZ-ADM-15. When each background job ran, and what came of it. A run without an end is running, or its server stopped.</summary>
-[Migration(202612240200, "JobRuns")]
-public sealed class M202612240200_JobRuns : Migration
+[Migration(202612240400, "JobRuns")]
+public sealed class M202612240400_JobRuns : Migration
 {
     public override void Up()
     {

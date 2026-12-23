@@ -17,6 +17,12 @@
         "InsertUserId": "أنشأه",
         "UpdateDate": "آخر تعديل",
         "UpdateUserId": "آخر من عدّله"
+      },
+      "Invitation": {
+        "InsertDate": "تاريخ الإنشاء",
+        "InsertUserId": "أنشأه",
+        "UpdateDate": "آخر تعديل",
+        "UpdateUserId": "آخر من عدّله"
       }
     },
     "Sales": {

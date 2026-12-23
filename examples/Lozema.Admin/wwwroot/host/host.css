@@ -213,3 +213,11 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
   .host-rows li { break-inside: avoid; }
   .host-figure strong { font-size: var(--lozema-dialog-title-size); }
 }
+/* All notices, on a page of their own. */
+.host-notices { inline-size: auto; }
+.host-notices > ul { margin: 0; }
+.host-notices li + li { border-block-start: 1px solid var(--lozema-border-subtle); }
+.host-choices { border-collapse: collapse; }
+.host-choices :is(th, td) { padding: var(--lozema-space-2) var(--lozema-space-3); border-block-end: 1px solid var(--lozema-border-subtle); text-align: center; }
+.host-choices tr > :first-child { padding-inline-start: 0; text-align: start; }
+.host-choices tbody th { font-weight: 400; }

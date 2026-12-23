@@ -84,9 +84,10 @@ public sealed class AccessTests(AdminServer server)
             .Select(e => "/" + e.RoutePattern.RawText!.TrimStart('/')).Distinct().ToList();
         Assert.Contains(Users, paths);
 
-        // The services for everyone who is signed in: their own choices, and their own password again.
+        // The services for everyone who is signed in: their own choices, their own notices, and their own password again.
         if (username is not null)
-            paths.RemoveAll(path => path.StartsWith("/Services/Settings/Preference/", StringComparison.Ordinal) || path.StartsWith("/Services/Administration/PasswordAgain/", StringComparison.Ordinal));
+            paths.RemoveAll(path => path.StartsWith("/Services/Settings/Preference/", StringComparison.Ordinal) || path.StartsWith("/Services/Notices/Notice/", StringComparison.Ordinal)
+                || path.StartsWith("/Services/Administration/PasswordAgain/", StringComparison.Ordinal));
 
         // The framework counts this method of every controller as a service. It does nothing, and SavedView has no right of its own for it to ask for.
         paths.Remove("/Services/Settings/SavedView/Dispose");

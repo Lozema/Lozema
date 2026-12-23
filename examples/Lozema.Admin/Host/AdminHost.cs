@@ -2,6 +2,7 @@ using System.Data.Common;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
+using Lozema.Admin.Notices;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Host.Jobs;
@@ -108,6 +109,12 @@ public static class AdminHost
         services.AddSingleton<IAccountSetupRequirement>(provider => provider.GetRequiredService<OwnPasswordRequirement>());
         services.AddSingleton<SystemSettings>();
         services.AddSingleton<IAccountSetupRequirement, SecondStepRequirement>();
+        services.AddSingleton<MailSettings>();
+        services.AddSingleton<MailOutbox>();
+        services.AddSingleton<MailDelivery>();
+        services.AddHostedService(provider => provider.GetRequiredService<MailDelivery>());
+        services.AddSingleton<InvitationService>();
+        services.AddSingleton<NoticeStore>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
@@ -148,6 +155,7 @@ public static class AdminHost
         ArgumentNullException.ThrowIfNull(app);
         RowFieldsProvider.SetDefaultFrom(app.Services);
         app.InitializeLocalTexts();
+        OwnTexts.Load(app.Services.GetRequiredService<ILocalTextRegistry>());
         app.Services.GetRequiredService<DatabaseMigrator>().PrepareForStart();
         app.Services.GetRequiredService<SavedTexts>().Load();
 
