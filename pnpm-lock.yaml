@@ -51,6 +51,15 @@ importers:
         specifier: workspace:*
         version: link:../../src/Lozema.React
 
+  docs/theme-editor:
+    dependencies:
+      '@lozema/core':
+        specifier: workspace:*
+        version: link:../../src/Lozema.Core
+      '@lozema/react':
+        specifier: workspace:*
+        version: link:../../src/Lozema.React
+
   examples/Lozema.Admin:
     dependencies:
       '@lozema/core':

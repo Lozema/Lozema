@@ -7,8 +7,8 @@ import { listFiles, readFile, ROOT } from '../lib/source-files.mjs';
 import { RULES } from './rules.mjs';
 
 const TOKEN_FILES = /^src\/Lozema\.Core\/(tokens|themes|fonts)\//;
-const CHECKED = /^(src|examples|docs\/library)\/.*\.(css|ts|tsx|js|jsx|mjs|cshtml)$/;
-const PAGES = /^(examples|docs\/library)\//;
+const CHECKED = /^(src|examples|docs\/library|docs\/theme-editor)\/.*\.(css|ts|tsx|js|jsx|mjs|cshtml)$/;
+const PAGES = /^(examples|docs\/library|docs\/theme-editor)\//;
 
 const kind = f => ({ css: f.endsWith('.css'), code: !f.endsWith('.css'), pages: PAGES.test(f) && !f.endsWith('.css'), any: true });
 const appliesTo = (rule, file) => kind(file)[rule.on];
