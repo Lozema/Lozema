@@ -40,7 +40,8 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | AD-02.3 Users, roles and permissions | In progress | Services for people, roles and rights with the rules of SEC-06 and SEC-07: `Modules/Administration/Access/`, `AccessRulesTests.cs`. **Missing:** the screens (IM-05.2, IM-05.3), the password again before a change of access (SEC-15), a forced new password after an administrator set one, and global search |
 | IM-05.1 Theme for the free styles of the framework | Done | [#20](https://github.com/ornev-tech/Lozema/pull/20); `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; its C# project follows with the first admin page |
 | IM-05.2 Grid adapter | Built, one target not met | [#23](https://github.com/ornev-tech/Lozema/pull/23); `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`; **F-038 stays open:** at 1920 x 1080 an order page shows 18 rows of 36 pixels, the audit asked for 21; the compact density (30 pixels) shows 21 |
-| IM-05.3 Property form and adapted editors | In progress | Text, number, list and check editors, tabs, sections, conditions, hints and errors: `src/Lozema.Bridge/forms/`, `tests/browser/form.test.ts`. **Missing:** the date editors, which wait for IM-02.4, and the test with a form from a running server, which comes with the first admin page |
+| IM-05.3 Property form and adapted editors | In progress | [#30](https://github.com/ornev-tech/Lozema/pull/30): text, number, list and check editors, tabs, sections, conditions, hints and errors: `src/Lozema.Bridge/forms/`, `tests/browser/form.test.ts`. **Missing:** the date editors, which wait for IM-02.4, and the test with a form from a running server, which comes with the first admin page |
+| IM-05.4 React bridge | Done | `src/Lozema.Bridge/react/`, `tests/browser/react-bridge.test.ts` repeats the four tests of the study: field, grid, dialog, clean removal |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
 ## Workstreams and the folders they own
@@ -53,7 +54,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
 | C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-02.4, then IM-02.5, IM-03.1, IM-04.2 | IM-01.3 |
 | D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/` | AD-02.1, AD-02.2, AD-02.3 (server parts) | IM-05.3 for the screens |
-| E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2, IM-05.3 | IM-01.3, AD-01.1 |
+| E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2, IM-05.3, IM-05.4 | IM-01.3, AD-01.1 |
 
 ## Not real yet
 
