@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import type { GridField } from '@lozema/react/grid-tools';
-import { lazy, Suspense, useEffect, useState, type ComponentProps } from 'react';
+import { lazy, Suspense, type ComponentProps } from 'react';
 import type { Asked } from './conditions.ts';
 
 /* Loaded beside the list, which needs it only for an address with a search. */
@@ -13,15 +13,8 @@ const Groups = lazy(async () => ({ default: (await tools).ListGroups }));
 export const withAsked = async <Filters extends { q: string }>(filters: Filters, fields: readonly GridField[]): Promise<Filters> =>
   filters.q ? { ...filters, ...(await tools).readTyped(filters.q, fields) } : filters;
 
-/** While this is there, host.css keeps the tools and the table out of sight, so that nothing moves when they are complete. On a very slow connection the table shows without them. */
-function Waiting({ className }: { className?: string }) {
-  const [isLate, setLate] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setLate(true), 3000);
-    return () => clearTimeout(timer);
-  }, []);
-  return <div className={[className, isLate ? '' : 'host-waiting'].join(' ')} />;
-}
+/** While this is there, host.css keeps the tools and the table out of sight, so that nothing moves when they are complete. */
+const Waiting = ({ className = '' }: { className?: string }) => <div className={`${className} host-waiting`} />;
 
 /** The search field of a list. It takes words and conditions such as `total>100`, and starts on Enter. */
 export function ListQuery({ fields, value, hint, onChange }: { fields: readonly GridField[]; value: string; hint: string; onChange: (part: { q: string; asked: Asked }) => void }) {

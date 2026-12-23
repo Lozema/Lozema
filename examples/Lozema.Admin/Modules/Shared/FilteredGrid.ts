@@ -8,6 +8,8 @@ const LINE = 26;
 const AROUND_LINES = 16;
 const BORDERS = 2;
 const PAGE_SIZE = 'lozema-page-size';
+/* host.css shows a list together with the tools above it, or without them after this time. */
+setTimeout(() => document.querySelector('.host-screen')?.classList.add('host-late'), 3000);
 
 /** How much of the width the scroll bar of a list takes. */
 function scrollBar(): number {

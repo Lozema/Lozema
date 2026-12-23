@@ -43,16 +43,14 @@ describe.each(LANGUAGES)('%s', lang => {
     expect(sql<number>(`SELECT to_json(count(*)) FROM "UserRoles" WHERE "UserId" = ${id}`)).toBe(2);
 
     await page.locator('#filters input').first().fill(username);
-    await page.keyboard.press('Enter');
+    /* An answer that comes later draws the rows again, which closes an open menu. */
+    await Promise.all([page.waitForResponse(answer => answer.url().endsWith('/Administration/User/List') && answer.request().postData()!.includes(username)), page.keyboard.press('Enter')]);
     const row = page.locator('.slick-row', { hasText: username });
     const menu = row.getByRole('button', { name: w.actions });
     const isActive = () => sql<number>(`SELECT to_json("IsActive") FROM "Users" WHERE "UserId" = ${id}`);
-    await menu.waitFor();
-    await check(page, errors);
-    await page.setViewportSize({ width: 1280, height: 760 });
     await menu.click();
     expect(await page.getByRole('menuitem', { name: w.activity }).getAttribute('href')).toBe(`/people/${id}/activity`);
-await page.getByRole('menuitem', { name: w.off }).click();
+    await page.getByRole('menuitem', { name: w.off }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: w.off }).click();
     await expect.poll(isActive).toBe(0);
     await page.getByRole('alertdialog').waitFor({ state: 'detached' });
@@ -69,12 +67,33 @@ await page.getByRole('menuitem', { name: w.off }).click();
     await page.context().close();
   });
 
+  test('the list shows together with the tools above it, or without them when they do not come', async () => {
+    const page = await open(browser, `app-${lang}`, '/roles');
+    let answer = () => {};
+    const asked = new Promise<void>(resolve => { answer = resolve; });
+    await page.route('**/Administration/Role/List', async route => { await asked; await route.continue(); });
+    await page.goto('/people');
+    const rows = page.locator('.slick-row');
+    await rows.first().waitFor({ state: 'attached' });
+    expect([await rows.first().isVisible(), await page.locator('#filters > *').count()]).toEqual([false, 0]);
+    await rows.first().waitFor();
+    expect(await page.locator('#filters > *').count()).toBe(0);
+    answer();
+    await page.getByRole('button', { name: w.add }).waitFor();
+    await page.context().close();
+  });
+
   test('nobody can turn off their own account there', async () => {
     const page = await open(browser, `app-${lang}`, '/people');
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
     const own = page.locator('.slick-row', { has: page.locator(`text="app-${lang}"`) });
     await own.getByRole('button', { name: /^(إجراءات|Actions for) / }).click();
     await page.getByRole('menuitem', { name: w.edit }).waitFor();
     expect(await page.getByRole('menuitem', { name: w.off }).count()).toBe(0);
+    await page.keyboard.press('Escape');
+    /* Last, because it changes the width of the window, which draws the rows again and closes a menu. */
+    await check(page, errors);
     await page.context().close();
   });
 });
