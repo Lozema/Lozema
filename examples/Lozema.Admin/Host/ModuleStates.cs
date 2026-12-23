@@ -34,7 +34,7 @@ public static class ModuleStates
     public static readonly LocalText Unavailable = "غير متاحة بعد";
 
     public static readonly LocalText SignIn = "الدخول والجلسات";
-    public static readonly LocalText SignInNote = "يعمل. تنقصه صفحة الملف الشخصي.";
+    public static readonly LocalText SignInNote = "يعمل الدخول والجلسات وتغيير كلمة المرور والاسم والبريد.";
     public static readonly LocalText SecondStep = "الدخول بخطوتين";
     public static readonly LocalText SecondStepNote = "يعمل بالرمز ورموز الاسترداد. ينقصه رمز QR.";
     public static readonly LocalText Appearance = "المظهر";
@@ -59,7 +59,7 @@ public static class ModuleStates
     /// <summary>Made on each call, because the framework puts the translated texts into the fields above after they were first set.</summary>
     public static IReadOnlyList<ModuleEntry> All =>
     [
-        new(SignIn, ModuleState.Incomplete, "~/account/sessions", SignInNote),
+        new(SignIn, ModuleState.Ready, "~/account/sessions", SignInNote),
         new(SecondStep, ModuleState.Incomplete, "~/account/second-factor", SecondStepNote),
         new(Appearance, ModuleState.Incomplete, "~/account/appearance", AppearanceNote),
         new(Dashboard, ModuleState.Ready, "~/dashboard", DashboardNote, OrderPermissions.View + "|" + ProductPermissions.View),
