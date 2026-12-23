@@ -11,10 +11,25 @@
     "./content": { "types": "./content/content.ts", "default": "./dist/lozema-react-content.js" },
     "./charts": { "types": "./charts/charts.ts", "default": "./dist/lozema-react-charts.js" },
     "./advanced-forms": { "types": "./advanced-forms/advanced-forms.ts", "default": "./dist/lozema-react-advanced-forms.js" },
-    "./advanced-choices": { "types": "./advanced-choices/advanced-choices.ts", "default": "./dist/lozema-react-advanced-choices.js" }
+    "./advanced-choices": { "types": "./advanced-choices/advanced-choices.ts", "default": "./dist/lozema-react-advanced-choices.js" },
+    "./rich-text": { "types": "./rich-text/rich-text.ts", "default": "./dist/lozema-react-rich-text.js" }
   },
   "dependencies": {
-    "@lozema/core": "workspace:*"
+    "@lozema/core": "workspace:*",
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extension-bold": "3.35.2",
+    "@tiptap/extension-document": "3.35.2",
+    "@tiptap/extension-hard-break": "3.35.2",
+    "@tiptap/extension-heading": "3.35.2",
+    "@tiptap/extension-italic": "3.35.2",
+    "@tiptap/extension-link": "3.35.2",
+    "@tiptap/extension-list": "3.35.2",
+    "@tiptap/extension-paragraph": "3.35.2",
+    "@tiptap/extension-table": "3.35.2",
+    "@tiptap/extension-text": "3.35.2",
+    "@tiptap/extension-underline": "3.35.2",
+    "@tiptap/extensions": "3.35.2",
+    "@tiptap/pm": "3.35.2"
   },
   "peerDependencies": {
     "react": "^19.0.0",
