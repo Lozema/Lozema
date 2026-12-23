@@ -49,6 +49,16 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('on a narrow page the row of tabs scrolls and not the page, inside a grid too', async () => {
+    const page = await open(lang, 'page-top', { viewport: { width: 320, height: 800 } });
+    const sizes = await page.getByRole('tablist', { name: w.parts }).evaluate(row => {
+      row.parentElement!.parentElement!.style.display = 'grid';
+      return [row.scrollWidth > row.clientWidth, document.documentElement.scrollWidth];
+    });
+    expect(sizes).toEqual([true, 320]);
+    await page.close();
+  });
+
   test('a panel has the name of its tab and keeps what was typed', async () => {
     const page = await open(lang, 'page-top');
     await page.getByLabel(w.name, { exact: true }).fill('X-9');
