@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { ToggleButton } from '../actions/Button';
-import { isModalOpen } from '../shared/modals';
+import { isModalOpen } from '@lozema/core';
 import { useTexts } from '../shared/reader';
 import { DialogFoot, DialogHead, useCloseGuard } from './Dialog';
 import { Modal } from './Modal';
