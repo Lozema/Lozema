@@ -54,6 +54,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Host/` | Start, order of a request, sign-in check, rights, database updates |
 | `Migrations/` | Numbered changes of the database, each with a way back |
 | `Modules/Administration/` | Accounts, roles and rights |
+| `Modules/Audit/` | Who changed what |
 
 ## Languages
 
@@ -76,6 +77,18 @@ Each sign-in is a row in `Sessions`, checked on every request. It ends after 30 
 ## Second step
 
 People can turn on a second step with any authenticator app. The secret is encrypted with the keys of the server and recovery codes are stored as hashes. Every code works once. Ten wrong codes close the step for that address for 30 minutes. Turning it on, turning it off and making new recovery codes ask for the password again.
+
+## Audit log
+
+`AuditEntries` holds who changed what, when, and each field before and after, written in the transaction of the change. The database refuses to change or remove an entry. `Services/Audit/AuditEntry/List` reads it, with the right `Audit:Read`.
+
+- A row with `DataAuditLog` is logged by the save and delete handlers. A test fails when a saved row lacks it. Code that changes a table with its own SQL calls `AuditLog.Write` itself.
+- Fields that are never sent out (`MinSelectLevel.Never`) are never logged. `Audited(KeepValues = false)` writes that a field changed, without its values; passwords and recovery codes use that.
+- Changes have no names in a language: a screen shows the field in the language of its reader. Moments are in UTC.
+- Not logged: signing in and out, which `Sessions` holds; the chosen language; invented people of `demo-data`.
+- Nothing removes old entries yet. How long they are kept is an open decision of the owner.
+
+`tests/browser/data/audit-entries.json` holds entries that this code saved. After a wanted change, write it again with `LOZEMA_WRITE_SAMPLES=1` and the tests of this application.
 
 ## Rules
 

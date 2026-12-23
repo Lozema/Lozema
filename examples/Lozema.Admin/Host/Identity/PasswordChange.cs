@@ -1,12 +1,14 @@
 using System.Net;
 using System.Security.Claims;
 using Lozema.Admin.Administration;
+using Lozema.Admin.Audit;
 
 namespace Lozema.Admin.Host.Identity;
 
 /// <summary>Changes the password of the signed-in person and signs them out everywhere else.</summary>
 public sealed class PasswordChange(PasswordSignIn passwords, IPasswordHashService hashes, IPasswordStrengthValidator strength, IUserRetrieveService users,
-    ISqlConnections connections, ITwoLevelCache cache, IAccountSessionManager sessions, ITextLocalizer texts)
+    ISqlConnections connections, ITwoLevelCache cache, IAccountSessionManager sessions, AuditLog log,
+    ITextLocalizer texts)
 {
     /// <summary>Returns what is wrong, in the language of the reader, or null when the password was changed.</summary>
     public string? Change(ClaimsPrincipal person, string? current, string? wanted, string? repeated, IPAddress? address)
@@ -40,6 +42,8 @@ public sealed class PasswordChange(PasswordSignIn passwords, IPasswordHashServic
                 .Set(fields.PasswordHash, hash).Set(fields.PasswordSalt, salt).Set(fields.MustChangePassword, false)
                 .Set(fields.UpdateDate, DateTime.UtcNow).Set(fields.UpdateUserId, account.UserId)
                 .WhereEqual(fields.UserId, account.UserId).Execute(connection, ExpectedRows.One);
+            log.Write(connection, AuditActions.ForAccountEvent(AccountEventKind.PasswordChanged), fields.RowIdentifier, account.UserId, account.Username,
+                [new() { Field = nameof(UserRow.Password), Type = FieldChange.Secret }]);
             cache.InvalidateOnCommit(work, fields);
             work.Commit();
         }

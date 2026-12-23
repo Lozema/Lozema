@@ -58,14 +58,14 @@ public sealed class SecondFactorController(SecondFactorService factors, Password
 
     [HttpPost("second-factor/recovery-codes"), ValidateAntiForgeryToken]
     public IActionResult NewCodes([FromForm] string? password, [FromForm] string? code) =>
-        Allowed(password, code) is { } problem ? Refused(problem) : Page(codes: factors.NewRecoveryCodes(Account.UserId));
+        Allowed(password, code) is { } problem ? Refused(problem) : Page(codes: factors.NewRecoveryCodes(Account));
 
     [HttpPost("second-factor/off"), ValidateAntiForgeryToken]
     public IActionResult Off([FromForm] string? password, [FromForm] string? code)
     {
         if (Allowed(password, code) is { } problem)
             return Refused(problem);
-        factors.TurnOff(Account.UserId);
+        factors.TurnOff(Account);
         return LocalRedirect("~/account/second-factor");
     }
 
