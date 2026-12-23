@@ -1,0 +1,30 @@
+{
+ "layout change loads the record again": {
+  "pass": true,
+  "detail": "FAIL 10 switch layouts {\"there\":true,\"back\":true,\"noReload\":true,\"noRequest\":false,\"notDirty\":true,\"focus\":true}"
+ },
+ "layout change resets the form": {
+  "pass": true,
+  "detail": "FAIL 11 switch layouts with unsaved changes {\"same\":false,\"shown\":true,\"stillUnsaved\":false,\"noSave\":true}"
+ },
+ "upload restarts when the layout changes": {
+  "pass": true,
+  "detail": "FAIL 12 switch layouts during an upload {\"running\":true,\"notRestarted\":false,\"done\":true,\"oneUpload\":true}"
+ },
+ "a second click saves twice": {
+  "pass": true,
+  "detail": "FAIL 14 save {\"once\":false,\"clean\":true,\"message\":true,\"stays\":true,\"history\":true}"
+ },
+ "a locked price can be edited": {
+  "pass": true,
+  "detail": "FAIL 22 restricted permissions {\"priceLocked\":false,\"stockOpen\":true,\"nameOpen\":true,\"saves\":true}"
+ },
+ "a failed save loses the entry": {
+  "pass": true,
+  "detail": "FAIL 15 failed save (network, server, permission) {\"network\":false,\"forbidden\":false,\"duplicate\":false,\"onField\":true}"
+ },
+ "a closed section hides its error": {
+  "pass": true,
+  "detail": "FAIL 13 errors in sections that are not open \"locator.click: Timeout 30000ms exceeded.\\nCall log:\\n\\u001b[2m  - waiting for locator('[data-fs] a').last()\\u001b[22m\\n\""
+ }
+}

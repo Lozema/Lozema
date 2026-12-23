@@ -1,0 +1,48 @@
+/* Lozema record page. Shared parts for a page that shows one record, in either layout. No colors, sizes or corners of its own: everything comes from tokens.
+   Three new tokens, sizes only, for parts that did not exist before. No theme file is changed. */
+:root{
+  --lozema-record-thumb:3.5rem;/* picture in the compact record header */
+  --lozema-media-tile:10.5rem;/* smallest width of one image tile */
+  --lozema-record-rest:9.75rem;/* app header, breadcrumb and page edges: the rest is filled by the record, so the action bar does not jump between tabs */
+}
+/* layout switcher */
+.layout-switch{flex:none;overflow:visible}.layout-switch label{padding-inline:var(--lozema-space-2)}.layout-switch .icon{--icon:var(--lozema-icon-nav)}
+/* preview notice: only in the pilot */
+.pilot-bar{display:flex;align-items:center;gap:var(--lozema-space-2);flex-wrap:wrap;color:var(--lozema-text-secondary);font-size:var(--lozema-caption-size);line-height:var(--lozema-caption-line)}.pilot-bar .btn{font-size:var(--lozema-caption-size)}
+/* tabbed layout */
+.record{display:flex;flex-direction:column;margin-block-end:calc(-1*var(--lozema-space-8));min-block-size:calc(100dvh - var(--lozema-record-rest))}
+.record>.savebar{margin-block-start:auto}
+.record-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--lozema-space-1) var(--lozema-space-3);align-items:center;padding-block-end:var(--lozema-space-2)}
+.record-thumb{inline-size:var(--lozema-record-thumb);block-size:var(--lozema-record-thumb);border:1px solid var(--lozema-border-subtle);border-radius:var(--lozema-radius-md);background:var(--lozema-bg-surface);display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden;color:var(--lozema-text-muted)}.record-thumb img{inline-size:100%;block-size:100%;object-fit:contain}
+.record-title{display:flex;align-items:center;gap:var(--lozema-space-1) var(--lozema-space-2);flex-wrap:wrap}.record-title h1{font-size:var(--lozema-dialog-title-size);line-height:var(--lozema-dialog-title-line);overflow-wrap:anywhere;min-inline-size:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.record-facts{display:flex;flex-wrap:wrap;gap:0 var(--lozema-space-4);color:var(--lozema-text-muted);font-size:var(--lozema-caption-size);line-height:var(--lozema-caption-line)}.record-facts>div{display:inline-flex;gap:var(--lozema-space-1);min-inline-size:0;max-inline-size:100%}.record-facts dd{color:var(--lozema-text-secondary);overflow-wrap:anywhere}.record-facts .code{font-size:inherit}
+.record-tabs{position:sticky;inset-block-start:3rem;z-index:var(--lozema-layer-sticky);display:flex;align-items:center;background:var(--lozema-bg-page);border-block-end:1px solid var(--lozema-border-subtle)}.record-tabs>.tabs{flex:1 1 0;min-inline-size:0;border:0;gap:0;scroll-padding-inline:var(--lozema-space-8)}.record-tabs .badge{min-block-size:1.25rem;padding-inline:var(--lozema-space-2)}.record-more{flex:none;border-inline-start:1px solid var(--lozema-border-subtle);padding-inline-start:var(--lozema-space-1);margin-inline-start:var(--lozema-space-1)}
+.record-panels{padding-block:var(--lozema-space-3) var(--lozema-space-4)}.record-panels>[role=tabpanel]:focus-visible{outline-offset:var(--lozema-space-1)}
+.form-section{display:grid;gap:var(--lozema-space-3);padding:var(--lozema-space-4);min-inline-size:0;grid-template-columns:minmax(0,1fr)}.form-section+.form-section{border-block-start:1px solid var(--lozema-border-subtle)}
+.form-section>header{display:flex;align-items:center;gap:var(--lozema-space-2);flex-wrap:wrap}.form-section h2{color:var(--lozema-text-section);font-size:var(--lozema-title-sm-size)}
+.card.sections>.body{padding:0}
+.form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--lozema-space-3) var(--lozema-space-5)}.form-grid.two-up{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--lozema-space-3) var(--lozema-space-5)}
+.with-aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,18rem);gap:var(--lozema-space-4);align-items:start}
+@container (max-width:900px){.form-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}.with-aside{grid-template-columns:minmax(0,1fr)}.record .choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (max-width:600px){.form-grid:is(.three,.two-up){grid-template-columns:minmax(0,1fr)}.record .choices{grid-template-columns:minmax(0,1fr)}.form-section{padding:var(--lozema-space-3)}.record-head{grid-template-columns:auto minmax(0,1fr)}.record-head>.record-acts{grid-column:1/-1}}
+/* editable rows */
+.edit-rows{min-inline-size:26rem}.edit-rows td{padding-block:var(--lozema-space-1);padding-inline:0 var(--lozema-space-2);border:0}.edit-rows thead th{background:none;padding-inline:0 var(--lozema-space-2)}.edit-rows td.short{inline-size:8rem}.edit-rows td.mid{inline-size:12rem}.edit-rows td.tight{inline-size:var(--lozema-control-height);padding:0;text-align:center}.edit-rows tbody th{font-weight:500;white-space:nowrap;padding-inline:0 var(--lozema-space-3);border:0}.edit-rows.wide-rows{min-inline-size:50rem}.edit-rows tfoot td{border-block-start:1px solid var(--lozema-border-subtle);font-weight:600}
+.option-line{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:var(--lozema-space-2) var(--lozema-space-3);align-items:center}.option-line .addon{max-inline-size:14rem}
+@container (max-width:600px){.edit-rows:not(.wide-rows){min-inline-size:0}.option-line{grid-template-columns:minmax(0,1fr)}}
+/* image gallery: every tile has the same size and shows the whole picture */
+.drop.slim{padding:var(--lozema-space-3) var(--lozema-space-4);display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:var(--lozema-space-2) var(--lozema-space-3);text-align:start}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--lozema-media-tile)),1fr));gap:var(--lozema-space-3)}
+.media-tile{position:relative;display:grid;grid-template-rows:auto 1fr auto;border:1px solid var(--lozema-border-default);border-radius:var(--lozema-radius-md);background:var(--lozema-bg-surface);min-inline-size:0;overflow:clip}.media-tile.over{border-color:var(--lozema-accent);background:var(--lozema-bg-selected)}.media-tile.moving{opacity:.5}
+.media-pic{inline-size:100%;aspect-ratio:1;border:0;padding:var(--lozema-space-1);background:var(--lozema-bg-subtle);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;cursor:zoom-in;overflow:hidden}div.media-pic{cursor:default}.media-pic img{inline-size:100%;block-size:100%;min-block-size:0;object-fit:contain}.media-pic:focus-visible{outline-offset:-2px}
+.media-flag{position:absolute;inset-block-start:var(--lozema-space-2);inset-inline-start:var(--lozema-space-2);pointer-events:none}.media-pick{position:absolute;inset-block-start:var(--lozema-space-2);inset-inline-end:var(--lozema-space-2);display:grid}.media-pick .box{inline-size:var(--lozema-space-6);block-size:var(--lozema-space-6)}
+.media-info{display:grid;gap:var(--lozema-space-1);align-content:start;padding:var(--lozema-space-2) var(--lozema-space-2) 0;min-inline-size:0;grid-template-columns:minmax(0,1fr)}.media-info .num{white-space:normal}
+.media-acts{display:flex;align-items:center;padding:var(--lozema-space-1)}
+.media-view{display:grid;gap:var(--lozema-space-3)}.media-view img{inline-size:100%;block-size:min(60dvh,32rem);object-fit:contain;background:var(--lozema-bg-subtle);border-radius:var(--lozema-radius-md)}
+.media-lead{inline-size:100%;block-size:16rem;object-fit:contain;background:var(--lozema-bg-subtle);border-radius:var(--lozema-radius-md)}
+@media(max-width:640px){.record-tabs{margin-inline:calc(-1*var(--lozema-space-4));padding-inline:var(--lozema-space-2)}.media-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--lozema-space-2)}}
+/* the title takes the focus after a page change so a screen reader starts there; a ring would say it can be used */
+.title-focus:focus{outline:0}
+/* the hidden word in an error count stays inside the scrolling tab row, so it never widens the page */
+.record-tabs [data-tabbad]{position:relative}
+/* the place for messages takes no room while it is empty */
+.record-msg:empty{display:none}

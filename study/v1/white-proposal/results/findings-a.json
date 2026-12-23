@@ -1,0 +1,392 @@
+{
+ "arrow_ar": "nonematrix(-1, 0, 0, 1, 0, 0)",
+ "filters_ar": [
+  "بحث",
+  "المستخدم",
+  "الإجراء",
+  "نوع السجل",
+  "من تاريخ",
+  "إلى تاريخ",
+  "المرفوض وأحداث الأمان فقط"
+ ],
+ "F-003 ar": {
+  "pass": true,
+  "detail": {
+   "labels": [
+    "بحث",
+    "المستخدم",
+    "الإجراء",
+    "نوع السجل",
+    "من تاريخ",
+    "إلى تاريخ",
+    "المرفوض وأحداث الأمان فقط"
+   ],
+   "all": "1-79 من 79الصفوف1020",
+   "otherLanguageSearch": "1-7 من 7الصفوف102050",
+   "refusals": "1-13 من 13الصفوف1020",
+   "user": "1-14 من 14الصفوف1020",
+   "type": "1-14 من 14الصفوف1020"
+  }
+ },
+ "extra_ar": {
+  "10760": [
+   "طلب 10760"
+  ],
+  "noura": [
+   "نورة الراشد",
+   "نورة الفارس"
+  ],
+  "نورة": [
+   "نورة الراشد",
+   "نورة الفارس"
+  ],
+  "Al Waha": [
+   "مؤسسة الواحة",
+   "طلب 10754"
+  ],
+  "الواحة": [
+   "مؤسسة الواحة",
+   "طلب 10754"
+  ],
+  "chair": [
+   "كرسي مكتب متحرك"
+  ],
+  "كرسي": [
+   "كرسي مكتب متحرك",
+   "كرسي زوار"
+  ],
+  "order": [
+   "الطلبات",
+   "طلب 10760"
+  ],
+  "elev": [
+   "الارتفاع والحدود"
+  ]
+ },
+ "F-014/015 ar": {
+  "pass": true,
+  "detail": {
+   "y0": 56,
+   "y1": 56,
+   "closed": true,
+   "fo": "BODY"
+  }
+ },
+ "arrow_en": "nonenone",
+ "filters_en": [
+  "Search",
+  "User",
+  "Action",
+  "Record type",
+  "From",
+  "To",
+  "Refusals and security only"
+ ],
+ "F-007": {
+  "pass": true,
+  "detail": [
+   [
+    "ar",
+    200,
+    200,
+    200,
+    24,
+    24
+   ],
+   [
+    "en",
+    200,
+    200,
+    200,
+    346,
+    346
+   ]
+  ]
+ },
+ "F-003 en": {
+  "pass": true,
+  "detail": {
+   "labels": [
+    "Search",
+    "User",
+    "Action",
+    "Record type",
+    "From",
+    "To",
+    "Refusals and security only"
+   ],
+   "all": "1-79 of 79Rows102050",
+   "otherLanguageSearch": "1-13 of 13Rows102050",
+   "refusals": "1-13 of 13Rows102050",
+   "user": "1-14 of 14Rows102050",
+   "type": "1-14 of 14Rows102050"
+  }
+ },
+ "F-002": {
+  "pass": true,
+  "detail": {
+   "pairs": 132,
+   "bad": []
+  }
+ },
+ "extra_en": {
+  "10760": [
+   "Order 10760"
+  ],
+  "noura": [
+   "نورة الراشد",
+   "نورة الفارس"
+  ],
+  "نورة": [
+   "نورة الراشد",
+   "نورة الفارس"
+  ],
+  "Al Waha": [
+   "مؤسسة الواحة",
+   "Order 10754"
+  ],
+  "الواحة": [
+   "مؤسسة الواحة",
+   "Order 10754"
+  ],
+  "chair": [
+   "Swivel chair"
+  ],
+  "كرسي": [
+   "كرسي زوار",
+   "Swivel chair"
+  ],
+  "order": [
+   "Orders",
+   "Order 10760"
+  ],
+  "elev": [
+   "Elevation and borders"
+  ]
+ },
+ "F-014/015 en": {
+  "pass": true,
+  "detail": {
+   "y0": 56,
+   "y1": 56,
+   "closed": true,
+   "fo": "BODY"
+  }
+ },
+ "F-005/006": {
+  "pass": true,
+  "detail": {
+   "queries": 34,
+   "bad": []
+  }
+ },
+ "F-008/D7": {
+  "pass": true,
+  "detail": [
+   {
+    "lang": "ar",
+    "w": 1440,
+    "side": 46,
+    "view": 1346,
+    "n": 7,
+    "hov": 7,
+    "esc": 0,
+    "ent": [
+     7,
+     "A",
+     true
+    ],
+    "back": true,
+    "nav": "#audit",
+    "bg": "rgb(214, 230, 255)"
+   },
+   {
+    "lang": "ar",
+    "w": 1199,
+    "side": 46,
+    "view": 1105,
+    "n": 7,
+    "hov": 7,
+    "esc": 0,
+    "ent": [
+     7,
+     "A",
+     true
+    ],
+    "back": true,
+    "nav": "#audit",
+    "bg": "rgb(214, 230, 255)"
+   },
+   {
+    "lang": "ar",
+    "w": 1100,
+    "side": 46,
+    "view": 1006,
+    "n": 7,
+    "hov": 7,
+    "esc": 0,
+    "ent": [
+     7,
+     "A",
+     true
+    ],
+    "back": true,
+    "nav": "#audit",
+    "bg": "rgb(214, 230, 255)"
+   },
+   {
+    "lang": "ar",
+    "w": 992,
+    "side": 46,
+    "view": 898,
+    "n": 7,
+    "hov": 7,
+    "esc": 0,
+    "ent": [
+     7,
+     "A",
+     true
+    ],
+    "back": true,
+    "nav": "#audit",
+    "bg": "rgb(214, 230, 255)"
+   },
+   {
+    "lang": "en",
+    "w": 1440,
+    "side": 46,
+    "view": 1346,
+    "n": 7,
+    "hov": 7,
+    "esc": 0,
+    "ent": [
+     7,
+     "A",
+     true
+    ],
+    "back": true,
+    "nav": "#audit",
+    "bg": "rgb(214, 230, 255)"
+   },
+   {
+    "lang": "en",
+    "w": 1199,
+    "side": 46,
+    "view": 1105,
+    "n": 7,
+    "hov": 7,
+    "esc": 0,
+    "ent": [
+     7,
+     "A",
+     true
+    ],
+    "back": true,
+    "nav": "#audit",
+    "bg": "rgb(214, 230, 255)"
+   },
+   {
+    "lang": "en",
+    "w": 1100,
+    "side": 46,
+    "view": 1006,
+    "n": 7,
+    "hov": 7,
+    "esc": 0,
+    "ent": [
+     7,
+     "A",
+     true
+    ],
+    "back": true,
+    "nav": "#audit",
+    "bg": "rgb(214, 230, 255)"
+   },
+   {
+    "lang": "en",
+    "w": 992,
+    "side": 46,
+    "view": 898,
+    "n": 7,
+    "hov": 7,
+    "esc": 0,
+    "ent": [
+     7,
+     "A",
+     true
+    ],
+    "back": true,
+    "nav": "#audit",
+    "bg": "rgb(214, 230, 255)"
+   }
+  ]
+ },
+ "F-009": {
+  "pass": true,
+  "detail": [
+   "rgb(214, 230, 255)",
+   "rgb(23, 23, 23)",
+   "600",
+   "rgb(21, 80, 183)",
+   364
+  ]
+ },
+ "F-040/D1": {
+  "pass": true,
+  "detail": [
+   "input:INPUT:rgb(138, 138, 138)",
+   "addon:DIV:rgb(138, 138, 138)",
+   "input:SELECT:rgb(138, 138, 138)",
+   "input:TEXTAREA:rgb(138, 138, 138)",
+   ":INPUT:rgb(138, 138, 138)",
+   ":INPUT:rgb(0, 101, 255)"
+  ]
+ },
+ "D2": {
+  "pass": true,
+  "detail": "rgb(23, 23, 23)"
+ },
+ "D8": {
+  "pass": true,
+  "detail": [
+   [
+    "MAIN",
+    "radial-gradient(620px 260px at 100% 0px, rgba(0, 101, 255, 0.05), rgba(0, 0, 0, 0) 72%)",
+    0,
+    1118
+   ],
+   [
+    "MAIN",
+    "radial-gradient(620px 260px at 0% 0px, rgba(0, 101, 255, 0.05), rgba(0, 0, 0, 0) 72%)",
+    322,
+    1440
+   ]
+  ]
+ },
+ "F-001": {
+  "pass": true,
+  "detail": {
+   "figures": 192,
+   "overflow": []
+  }
+ },
+ "F-004": {
+  "pass": true,
+  "detail": {
+   "views": 40,
+   "bad": [],
+   "modes": [
+    "1440:inner",
+    "1440:fits",
+    "1280:inner",
+    "1024:inner",
+    "768:page",
+    "768:fits",
+    "390:page",
+    "1280:fits",
+    "1024:fits",
+    "390:fits"
+   ]
+  }
+ }
+}

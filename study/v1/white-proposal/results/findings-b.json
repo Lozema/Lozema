@@ -1,0 +1,283 @@
+{
+ "F-057/D3": {
+  "pass": true,
+  "detail": {
+   "date cell": [
+    "IBM Plex Sans Arabic web 16"
+   ],
+   "number cell": [
+    "IBM Plex Sans Arabic web 13"
+   ],
+   "customer": [
+    "IBM Plex Sans Arabic web 16",
+    "Poppins web 2"
+   ],
+   "h1": [
+    "Poppins SemiBold web 6"
+   ],
+   "nav": [
+    "Poppins SemiBold web 6"
+   ],
+   "total bold": [
+    "IBM Plex Sans Arabic SemiBold web 16"
+   ]
+  }
+ },
+ "F-069": {
+  "pass": true,
+  "detail": "0.12s, 0.12s, 0.12s"
+ },
+ "F-010/011/034 ar": {
+  "pass": true,
+  "detail": {
+   "cols": "width, search width, distance from content center, content start gap, content width",
+   "r": [
+    [
+     1920,
+     364,
+     0,
+     24,
+     1550
+    ],
+    [
+     1440,
+     364,
+     0,
+     24,
+     1070
+    ],
+    [
+     1280,
+     364,
+     0,
+     24,
+     910
+    ],
+    [
+     1100,
+     364,
+     0,
+     24,
+     1006
+    ],
+    [
+     1024,
+     364,
+     0,
+     24,
+     930
+    ],
+    [
+     992,
+     364,
+     0,
+     24,
+     898
+    ]
+   ]
+  }
+ },
+ "D9": {
+  "pass": true,
+  "detail": "opened, still open after reload"
+ },
+ "F-053 ar": {
+  "pass": true,
+  "detail": {
+   "inside": true,
+   "badge": [
+    54,
+    70
+   ],
+   "bell": [
+    52,
+    84
+   ],
+   "avatar": [
+    12,
+    44
+   ],
+   "gap": 10
+  }
+ },
+ "F-049/050 ar": {
+  "pass": true,
+  "detail": [
+   "text rgb(235, 235, 235) rgb(201, 201, 201) 1 1",
+   "select-one rgb(235, 235, 235) rgb(201, 201, 201) 1 1",
+   "checkbox rgb(235, 235, 235) rgb(201, 201, 201) 1 1",
+   "radio rgb(235, 235, 235) rgb(201, 201, 201) 1 1",
+   "checkbox rgba(0, 0, 0, 0) rgb(23, 23, 23) 1 1",
+   "submit rgb(235, 235, 235) rgb(201, 201, 201) 1 1",
+   "submit rgb(235, 235, 235) rgb(201, 201, 201) 1 1"
+  ]
+ },
+ "F-062 ar": {
+  "pass": true,
+  "detail": [
+   "rgb(243, 243, 243)",
+   "rgb(255, 255, 255)"
+  ]
+ },
+ "F-036": {
+  "pass": true,
+  "detail": [
+   [
+    "ar",
+    "orders",
+    381,
+    [
+     "input  42"
+    ]
+   ],
+   [
+    "ar",
+    "audit",
+    416,
+    [
+     " تغييرات 24",
+     " مرفوض 24",
+     "input  42"
+    ]
+   ],
+   [
+    "ar",
+    "users",
+    385,
+    [
+     "input  42"
+    ]
+   ],
+   [
+    "ar",
+    "products",
+    389,
+    [
+     "input  42"
+    ]
+   ],
+   [
+    "en",
+    "orders",
+    372,
+    [
+     "input  42"
+    ]
+   ],
+   [
+    "en",
+    "audit",
+    400,
+    [
+     " Changes 24",
+     " Refused 24",
+     "input  42"
+    ]
+   ],
+   [
+    "en",
+    "users",
+    376,
+    [
+     "input  42"
+    ]
+   ],
+   [
+    "en",
+    "products",
+    380,
+    [
+     "input  42"
+    ]
+   ]
+  ]
+ },
+ "F-010/011/034 en": {
+  "pass": true,
+  "detail": {
+   "cols": "width, search width, distance from content center, content start gap, content width",
+   "r": [
+    [
+     1920,
+     364,
+     0,
+     24,
+     1550
+    ],
+    [
+     1440,
+     364,
+     0,
+     24,
+     1070
+    ],
+    [
+     1280,
+     364,
+     0,
+     24,
+     910
+    ],
+    [
+     1100,
+     364,
+     0,
+     24,
+     1006
+    ],
+    [
+     1024,
+     364,
+     0,
+     24,
+     930
+    ],
+    [
+     992,
+     364,
+     0,
+     24,
+     898
+    ]
+   ]
+  }
+ },
+ "F-053 en": {
+  "pass": true,
+  "detail": {
+   "inside": true,
+   "badge": [
+    1370,
+    1386
+   ],
+   "bell": [
+    1356,
+    1388
+   ],
+   "avatar": [
+    1396,
+    1428
+   ],
+   "gap": 10
+  }
+ },
+ "F-049/050 en": {
+  "pass": true,
+  "detail": [
+   "text rgb(235, 235, 235) rgb(201, 201, 201) 1 1",
+   "select-one rgb(235, 235, 235) rgb(201, 201, 201) 1 1",
+   "checkbox rgb(235, 235, 235) rgb(201, 201, 201) 1 1",
+   "radio rgb(235, 235, 235) rgb(201, 201, 201) 1 1",
+   "checkbox rgba(0, 0, 0, 0) rgb(23, 23, 23) 1 1",
+   "submit rgb(235, 235, 235) rgb(201, 201, 201) 1 1",
+   "submit rgb(235, 235, 235) rgb(201, 201, 201) 1 1"
+  ]
+ },
+ "F-062 en": {
+  "pass": true,
+  "detail": [
+   "rgb(243, 243, 243)",
+   "rgb(255, 255, 255)"
+  ]
+ }
+}

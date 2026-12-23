@@ -1,0 +1,30 @@
+# Template only. It is not installed in the repository, because production work is not approved.
+# After approval it goes to .github/workflows/. Every job must be required before a merge.
+name: Lozema checks
+on: [pull_request]
+permissions: { contents: read }
+jobs:
+  approved:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tests/gates.mjs need production
+  checks:
+    needs: approved
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { part: ['1', '2', '3-4', '5'] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          status=0
+          for p in $(echo ${{ matrix.part }} | tr - ' '); do node tests/run.mjs $p || status=1; done
+          exit $status
+        env: { AXE: node_modules/axe-core/axe.min.js }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'results-${{ matrix.part }}', path: results/ }

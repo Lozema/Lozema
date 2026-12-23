@@ -1,0 +1,149 @@
+{
+ "a new person gets Haly": {
+  "pass": true,
+  "detail": [
+   "haly",
+   "rgb(71, 66, 62)"
+  ]
+ },
+ "nothing else is painted first": {
+  "pass": true,
+  "detail": [
+   "haly"
+  ]
+ },
+ "a saved choice is kept, in both languages, also after a reload": {
+  "pass": true,
+  "detail": [
+   [
+    "haly-red",
+    "ar",
+    "haly-red",
+    "haly-red",
+    "haly-red",
+    2
+   ],
+   [
+    "haly-red",
+    "en",
+    "haly-red",
+    "haly-red",
+    "haly-red",
+    2
+   ],
+   [
+    "lozema-white",
+    "ar",
+    "lozema-white",
+    "lozema-white",
+    "lozema-white",
+    2
+   ],
+   [
+    "lozema-white",
+    "en",
+    "lozema-white",
+    "lozema-white",
+    "lozema-white",
+    2
+   ],
+   [
+    "azure-classic",
+    "ar",
+    "azure-classic",
+    "azure-classic",
+    "azure-classic",
+    2
+   ],
+   [
+    "azure-classic",
+    "en",
+    "azure-classic",
+    "azure-classic",
+    "azure-classic",
+    2
+   ],
+   [
+    "azure-accessible",
+    "ar",
+    "azure-accessible",
+    "azure-accessible",
+    "azure-accessible",
+    2
+   ],
+   [
+    "azure-accessible",
+    "en",
+    "azure-accessible",
+    "azure-accessible",
+    "azure-accessible",
+    2
+   ],
+   [
+    "azure-dark",
+    "ar",
+    "azure-dark",
+    "azure-dark",
+    "azure-dark",
+    2
+   ],
+   [
+    "azure-dark",
+    "en",
+    "azure-dark",
+    "azure-dark",
+    "azure-dark",
+    2
+   ]
+  ]
+ },
+ "saved settings without a theme get Haly, in English too": {
+  "pass": true,
+  "detail": "haly"
+ },
+ "an old name still opens the dark theme": {
+  "pass": true,
+  "detail": "azure-dark"
+ },
+ "high contrast still replaces the theme": {
+  "pass": true,
+  "detail": "contrast"
+ },
+ "dark with the device still works": {
+  "pass": true,
+  "detail": "azure-dark"
+ },
+ "Haly is in the settings, chosen": {
+  "pass": true
+ },
+ "switching to White and back to Haly is saved": {
+  "pass": true,
+  "detail": [
+   "lozema-white",
+   "haly"
+  ]
+ },
+ "layout and theme are independent, Classic is still the first layout": {
+  "pass": true,
+  "detail": [
+   [
+    "haly",
+    "classic",
+    "classic"
+   ],
+   [
+    "haly",
+    "tabbed",
+    "classic"
+   ],
+   [
+    "haly",
+    "tabbed",
+    "classic"
+   ]
+  ]
+ },
+ "the theme is set before any stylesheet loads": {
+  "pass": true
+ }
+}

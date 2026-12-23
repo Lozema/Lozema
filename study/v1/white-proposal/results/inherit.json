@@ -1,0 +1,113 @@
+{
+ "self-test: a planted color, size and corner are caught": {
+  "pass": true,
+  "detail": {
+   "elements": 569,
+   "color": {
+    "color rgb(18, 52, 86)": "P"
+   },
+   "size": {
+    "17px": "P"
+   },
+   "radius": {
+    "9px": "P"
+   },
+   "font": {},
+   "icon": 0,
+   "physical": 0
+  }
+ },
+ "lists use the shared heading, filters, table, empty and loading states": {
+  "pass": true,
+  "detail": {
+   "products": {
+    "head": true,
+    "filters": true,
+    "grid": true,
+    "pager": true,
+    "empty": true,
+    "loading": true
+   },
+   "orders": {
+    "head": true,
+    "filters": true,
+    "grid": true,
+    "pager": true,
+    "empty": true,
+    "loading": true
+   },
+   "users": {
+    "head": true,
+    "filters": true,
+    "grid": true,
+    "pager": true,
+    "empty": true,
+    "loading": true
+   },
+   "audit": {
+    "head": true,
+    "filters": true,
+    "grid": true,
+    "pager": true,
+    "empty": true,
+    "loading": true
+   }
+  }
+ },
+ "dialogs use the shared frame": {
+  "pass": true,
+  "detail": {
+   "users": true,
+   "audit": true,
+   "products": true
+  }
+ },
+ "lozema-white ar: colors, text sizes, corners, fonts and icons come from the shared set": {
+  "pass": true,
+  "detail": {
+   "pages": 18,
+   "elements": 6273,
+   "bad": {}
+  }
+ },
+ "lozema-white ar: one header on every page": {
+  "pass": true,
+  "detail": 1
+ },
+ "azure-accessible en: colors, text sizes, corners, fonts and icons come from the shared set": {
+  "pass": true,
+  "detail": {
+   "pages": 18,
+   "elements": 6273,
+   "bad": {}
+  }
+ },
+ "azure-accessible en: one header on every page": {
+  "pass": true,
+  "detail": 1
+ },
+ "lozema-white en: colors, text sizes, corners, fonts and icons come from the shared set": {
+  "pass": true,
+  "detail": {
+   "pages": 18,
+   "elements": 6273,
+   "bad": {}
+  }
+ },
+ "lozema-white en: one header on every page": {
+  "pass": true,
+  "detail": 1
+ },
+ "azure-accessible ar: colors, text sizes, corners, fonts and icons come from the shared set": {
+  "pass": true,
+  "detail": {
+   "pages": 18,
+   "elements": 6273,
+   "bad": {}
+  }
+ },
+ "azure-accessible ar: one header on every page": {
+  "pass": true,
+  "detail": 1
+ }
+}

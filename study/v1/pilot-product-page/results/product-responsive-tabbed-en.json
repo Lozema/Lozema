@@ -1,0 +1,66 @@
+{
+ "1920x1080 product-1": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "1920x1080 product-9001": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "1600x900 product-1": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "1600x900 product-9001": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "1440x900 product-1": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "1440x900 product-9001": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "1366x768 product-1": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "1366x768 product-9001": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "1280x800 product-1": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "1280x800 product-9001": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "1024x768 product-1": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "1024x768 product-9001": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "768x1024 product-1": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "768x1024 product-9001": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "390x844 product-1": {
+  "pass": true,
+  "detail": "9 sections"
+ },
+ "390x844 product-9001": {
+  "pass": true,
+  "detail": "9 sections"
+ }
+}

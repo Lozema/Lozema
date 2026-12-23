@@ -1,0 +1,581 @@
+[
+ {
+  "id": "IM-01.1",
+  "parent": "IM-01",
+  "title": "Workspace, build, checks and MIT notices",
+  "components": [],
+  "depends": "G1",
+  "size": "S",
+  "done_when": "A clean checkout builds with one command; the license check runs"
+ },
+ {
+  "id": "IM-01.2",
+  "parent": "IM-01",
+  "title": "Tokens, themes, densities and icons",
+  "components": [
+   "FND-01",
+   "FND-02",
+   "FND-03",
+   "FND-04",
+   "FND-05",
+   "FND-06",
+   "FND-07"
+  ],
+  "depends": "IM-01.1",
+  "size": "M",
+  "done_when": "All contrast pairs pass in Azure Accessible, Azure Dark and high contrast; Azure Classic equals the measured values; generated CSS equals the token file"
+ },
+ {
+  "id": "IM-01.3",
+  "parent": "IM-01",
+  "title": "Direction, focus and theme rules in CSS",
+  "components": [
+   "FND-08",
+   "FND-09"
+  ],
+  "depends": "IM-01.2",
+  "size": "M",
+  "done_when": "No left or right properties in the CSS; pictures match in both directions"
+ },
+ {
+  "id": "IM-01.4",
+  "parent": "IM-01",
+  "title": "Arabic text functions in TypeScript",
+  "components": [],
+  "depends": "IM-01.1",
+  "size": "S",
+  "done_when": "Shared test list for search, digits and plurals passes"
+ },
+ {
+  "id": "IM-02.1",
+  "parent": "IM-02",
+  "title": "Buttons and menus",
+  "components": [
+   "ACT-01",
+   "ACT-02",
+   "ACT-03",
+   "ACT-04",
+   "ACT-05",
+   "ACT-06",
+   "ACT-07",
+   "ACT-08",
+   "ACT-09",
+   "ACT-10",
+   "OVL-05",
+   "OVL-06"
+  ],
+  "depends": "IM-01.3",
+  "size": "M",
+  "done_when": "Keyboard and axe tests in both directions"
+ },
+ {
+  "id": "IM-02.2",
+  "parent": "IM-02",
+  "title": "Fields",
+  "components": [
+   "INP-01",
+   "INP-02",
+   "INP-03",
+   "INP-04",
+   "INP-05",
+   "INP-06",
+   "INP-07",
+   "INP-08",
+   "INP-11",
+   "INP-12",
+   "INP-13",
+   "FRM-01"
+  ],
+  "depends": "IM-02.1, IM-01.4",
+  "size": "L",
+  "done_when": "Arabic digits accepted; error text is linked to the field"
+ },
+ {
+  "id": "IM-02.3",
+  "parent": "IM-02",
+  "title": "Choice controls",
+  "components": [
+   "SEL-01",
+   "SEL-02",
+   "SEL-03",
+   "SEL-04",
+   "SEL-05",
+   "SEL-06",
+   "SEL-07",
+   "SEL-08",
+   "SEL-09"
+  ],
+  "depends": "IM-02.1",
+  "size": "L",
+  "done_when": "Search matches Arabic letter forms; list keys work"
+ },
+ {
+  "id": "IM-02.4",
+  "parent": "IM-02",
+  "title": "Date and time",
+  "components": [
+   "DAT-01",
+   "DAT-02",
+   "DAT-03",
+   "DAT-04",
+   "DAT-07",
+   "DAT-09"
+  ],
+  "depends": "IM-02.2",
+  "size": "L",
+  "done_when": "Typed and chosen dates agree; arrows mirror; Hijri display is right for a list of known dates"
+ },
+ {
+  "id": "IM-02.5",
+  "parent": "IM-02",
+  "title": "Status and messages",
+  "components": [
+   "FBK-01",
+   "FBK-02",
+   "FBK-03",
+   "FBK-04",
+   "FBK-05",
+   "FBK-06",
+   "FBK-07",
+   "FBK-08",
+   "FBK-09",
+   "FBK-10",
+   "OVL-07"
+  ],
+  "depends": "IM-02.1",
+  "size": "M",
+  "done_when": "Messages are announced once"
+ },
+ {
+  "id": "IM-03.1",
+  "parent": "IM-03",
+  "title": "Dialogs and panels",
+  "components": [
+   "OVL-01",
+   "OVL-02",
+   "OVL-03",
+   "OVL-04"
+  ],
+  "depends": "IM-02.1",
+  "size": "M",
+  "done_when": "Focus enters, stays and returns; Escape works"
+ },
+ {
+  "id": "IM-03.2",
+  "parent": "IM-03",
+  "title": "Shell and navigation",
+  "components": [
+   "NAV-01",
+   "NAV-02",
+   "NAV-03",
+   "NAV-05",
+   "NAV-06",
+   "NAV-07",
+   "NAV-08",
+   "NAV-09",
+   "NAV-10",
+   "NAV-11",
+   "NAV-12",
+   "NAV-13",
+   "NAV-16"
+  ],
+  "depends": "IM-03.1",
+  "size": "L",
+  "done_when": "Works at 320 px; skip link and page landmarks present"
+ },
+ {
+  "id": "IM-03.3",
+  "parent": "IM-03",
+  "title": "Command palette and notifications",
+  "components": [
+   "OVL-09",
+   "OVL-10"
+  ],
+  "depends": "IM-03.1",
+  "size": "M",
+  "done_when": "Keyboard only use; Arabic search"
+ },
+ {
+  "id": "IM-03.4",
+  "parent": "IM-03",
+  "title": "Content display",
+  "components": [
+   "LST-01",
+   "LST-02",
+   "LST-03",
+   "LST-04",
+   "LST-05",
+   "LST-06",
+   "LST-08",
+   "LST-09",
+   "LST-11"
+  ],
+  "depends": "IM-02.1",
+  "size": "M",
+  "done_when": "Long and mixed text does not overflow"
+ },
+ {
+  "id": "IM-03.5",
+  "parent": "IM-03",
+  "title": "Forms and wizard",
+  "components": [
+   "FRM-02",
+   "FRM-04",
+   "FRM-05",
+   "FRM-06",
+   "FRM-08",
+   "FRM-10"
+  ],
+  "depends": "IM-02.2, IM-03.1",
+  "size": "L",
+  "done_when": "Error summary, unsaved changes and translation fields tested"
+ },
+ {
+  "id": "IM-04.1",
+  "parent": "IM-04",
+  "title": "React grid wrapper",
+  "components": [
+   "GRD-01",
+   "GRD-02",
+   "GRD-03",
+   "GRD-04",
+   "GRD-05",
+   "GRD-08",
+   "GRD-09",
+   "GRD-10",
+   "GRD-11",
+   "GRD-14",
+   "GRD-15",
+   "GRD-20",
+   "GRD-22",
+   "SEL-10"
+  ],
+  "depends": "IM-05.2",
+  "size": "L",
+  "done_when": "Keyboard, sort state and row counts are exposed; 10,000 rows within the budget"
+ },
+ {
+  "id": "IM-04.2",
+  "parent": "IM-04",
+  "title": "Charts",
+  "components": [
+   "CHT-01",
+   "CHT-02",
+   "CHT-03",
+   "CHT-05",
+   "CHT-06",
+   "CHT-08",
+   "CHT-09"
+  ],
+  "depends": "IM-01.3",
+  "size": "M",
+  "done_when": "Each chart has a data table and keyboard reading"
+ },
+ {
+  "id": "IM-04.3",
+  "parent": "IM-04",
+  "title": "Advanced components, first group",
+  "components": [
+   "NAV-04",
+   "NAV-15",
+   "INP-09",
+   "INP-10",
+   "INP-14",
+   "INP-15",
+   "INP-16",
+   "INP-19",
+   "SEL-11",
+   "SEL-12",
+   "SEL-13",
+   "DAT-05",
+   "DAT-06",
+   "DAT-08",
+   "FRM-07",
+   "FRM-09",
+   "FND-10"
+  ],
+  "depends": "IM-03.5",
+  "size": "L",
+  "done_when": "As their core relatives"
+ },
+ {
+  "id": "IM-04.4",
+  "parent": "IM-04",
+  "title": "Advanced components, second group",
+  "components": [
+   "GRD-06",
+   "GRD-07",
+   "GRD-12",
+   "GRD-13",
+   "GRD-16",
+   "GRD-17",
+   "GRD-18",
+   "GRD-19",
+   "GRD-21",
+   "LST-07",
+   "LST-10",
+   "FBK-11",
+   "FBK-12",
+   "OVL-08",
+   "OVL-11",
+   "CHT-04",
+   "CHT-07",
+   "CHT-11",
+   "CHT-12"
+  ],
+  "depends": "IM-04.1, IM-04.2",
+  "size": "L",
+  "done_when": "As their core relatives"
+ },
+ {
+  "id": "IM-05.1",
+  "parent": "IM-05",
+  "title": "Serenity theme",
+  "components": [],
+  "depends": "IM-01.3",
+  "size": "M",
+  "done_when": "Free Serenity editors, dialogs and menus follow the tokens in both directions"
+ },
+ {
+  "id": "IM-05.2",
+  "parent": "IM-05",
+  "title": "Grid adapter with accessibility",
+  "components": [],
+  "depends": "IM-05.1",
+  "size": "L",
+  "done_when": "Grid roles and sort state appear in the page; offered to the Serenity project if the owner agrees"
+ },
+ {
+  "id": "IM-05.3",
+  "parent": "IM-05",
+  "title": "Property form and adapted editors",
+  "components": [
+   "FRM-03"
+  ],
+  "depends": "IM-05.1, IM-02.4",
+  "size": "L",
+  "done_when": "Forms from C# definitions work in Arabic and English"
+ },
+ {
+  "id": "IM-05.4",
+  "parent": "IM-05",
+  "title": "React bridge",
+  "components": [],
+  "depends": "IM-05.1, IM-02.2",
+  "size": "M",
+  "done_when": "Repeats the study tests: field, grid, dialog, clean removal"
+ },
+ {
+  "id": "IM-06.1",
+  "parent": "IM-06",
+  "title": "Documentation site and playground in Arabic and English",
+  "components": [],
+  "depends": "IM-02.5",
+  "size": "L",
+  "done_when": "Every released component has a page, an example and its test evidence"
+ },
+ {
+  "id": "IM-06.2",
+  "parent": "IM-06",
+  "title": "Theme editor",
+  "components": [],
+  "depends": "IM-06.1",
+  "size": "M",
+  "done_when": "Warns when a color pair is hard to read; exports tokens"
+ },
+ {
+  "id": "AD-01.1",
+  "parent": "AD-01",
+  "title": "Serene host on .NET 10 and PostgreSQL",
+  "components": [],
+  "depends": "G1",
+  "size": "M",
+  "done_when": "First run on an empty database by the written steps"
+ },
+ {
+  "id": "AD-01.2",
+  "parent": "AD-01",
+  "title": "Migrations and fictional data",
+  "components": [],
+  "depends": "AD-01.1",
+  "size": "M",
+  "done_when": "Up and down migrations run; no real data"
+ },
+ {
+  "id": "AD-01.3",
+  "parent": "AD-01",
+  "title": "Arabic search in the database",
+  "components": [],
+  "depends": "AD-01.2, IM-01.4",
+  "size": "S",
+  "done_when": "Same shared test list as TypeScript"
+ },
+ {
+  "id": "AD-02.1",
+  "parent": "AD-02",
+  "title": "Sign-in, sessions and account",
+  "components": [
+   "ADM-10",
+   "ADM-12"
+  ],
+  "depends": "AD-01.1, IM-05.3",
+  "size": "L",
+  "done_when": "SEC-01, 02, 04, 08 and 19"
+ },
+ {
+  "id": "AD-02.2",
+  "parent": "AD-02",
+  "title": "Second factor",
+  "components": [
+   "ADM-11"
+  ],
+  "depends": "AD-02.1",
+  "size": "M",
+  "done_when": "SEC-03"
+ },
+ {
+  "id": "AD-02.3",
+  "parent": "AD-02",
+  "title": "Users, roles and permissions",
+  "components": [
+   "ADM-06",
+   "ADM-07"
+  ],
+  "depends": "AD-02.1, IM-05.2",
+  "size": "L",
+  "done_when": "SEC-05, 06 and 07; each endpoint is called without rights"
+ },
+ {
+  "id": "AD-03.1",
+  "parent": "AD-03",
+  "title": "Arabic first response and language switch",
+  "components": [],
+  "depends": "AD-01.1",
+  "size": "S",
+  "done_when": "First HTML has lang=ar and dir=rtl"
+ },
+ {
+  "id": "AD-03.2",
+  "parent": "AD-03",
+  "title": "Language and text manager",
+  "components": [
+   "ADM-08"
+  ],
+  "depends": "AD-03.1, IM-05.2",
+  "size": "M",
+  "done_when": "A missing text shows Arabic and is recorded"
+ },
+ {
+  "id": "AD-04.1",
+  "parent": "AD-04",
+  "title": "Dashboard",
+  "components": [
+   "ADM-01"
+  ],
+  "depends": "IM-04.2, AD-02.3, IM-05.4",
+  "size": "M",
+  "done_when": "Figures equal the database; each part fails alone"
+ },
+ {
+  "id": "AD-04.2",
+  "parent": "AD-04",
+  "title": "Products and orders",
+  "components": [
+   "ADM-02",
+   "ADM-03"
+  ],
+  "depends": "IM-05.3, AD-02.3, AD-01.3",
+  "size": "L",
+  "done_when": "Workflows WF-2, 3 and 4 end to end; two people editing one record"
+ },
+ {
+  "id": "AD-05.1",
+  "parent": "AD-05",
+  "title": "Settings",
+  "components": [
+   "ADM-05"
+  ],
+  "depends": "AD-02.3",
+  "size": "M",
+  "done_when": "WF-5; secrets are never returned"
+ },
+ {
+  "id": "AD-05.2",
+  "parent": "AD-05",
+  "title": "Audit log",
+  "components": [
+   "ADM-09"
+  ],
+  "depends": "AD-02.3",
+  "size": "M",
+  "done_when": "SEC-14"
+ },
+ {
+  "id": "AD-05.3",
+  "parent": "AD-05",
+  "title": "Advanced admin patterns",
+  "components": [
+   "ADM-04",
+   "ADM-13",
+   "ADM-14",
+   "ADM-15"
+  ],
+  "depends": "AD-04.2",
+  "size": "L",
+  "done_when": "Each has a workflow test"
+ },
+ {
+  "id": "QA-01.1",
+  "parent": "QA-01",
+  "title": "Full automated run from a clean checkout",
+  "components": [],
+  "depends": "All above",
+  "size": "M",
+  "done_when": "Commands, revision and failures are written down"
+ },
+ {
+  "id": "QA-02.1",
+  "parent": "QA-02",
+  "title": "Accessibility with people and screen readers",
+  "components": [],
+  "depends": "QA-01.1",
+  "size": "L",
+  "done_when": "NVDA, VoiceOver and TalkBack in Arabic and English; failures fixed or accepted by the owner"
+ },
+ {
+  "id": "QA-02.2",
+  "parent": "QA-02",
+  "title": "Picture comparison",
+  "components": [],
+  "depends": "QA-01.1",
+  "size": "M",
+  "done_when": "Both directions, three widths, three themes"
+ },
+ {
+  "id": "QA-03.1",
+  "parent": "QA-03",
+  "title": "Speed, security and license checks",
+  "components": [],
+  "depends": "QA-01.1",
+  "size": "M",
+  "done_when": "Budgets in quality-plan.md and all SEC controls"
+ },
+ {
+  "id": "QA-05.1",
+  "parent": "QA-05",
+  "title": "Branding and naming audit, automated",
+  "components": [],
+  "depends": "QA-01.1",
+  "size": "M",
+  "done_when": "The check runs in CI; no mention outside the allowed list; pictures reviewed by a person; notices complete"
+ },
+ {
+  "id": "QA-04.1",
+  "parent": "QA-04",
+  "title": "Release candidate and way back",
+  "components": [],
+  "depends": "QA-02.1, QA-02.2, QA-03.1, QA-05.1",
+  "size": "M",
+  "done_when": "Builds again from a clean checkout; the owner decides on release"
+ }
+]

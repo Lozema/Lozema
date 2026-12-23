@@ -1,0 +1,335 @@
+{
+ "rules": [
+  {
+   "id": "css-raw-color",
+   "why": "Colors come from tokens",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-token-definition",
+   "why": "Components may not redefine theme tokens",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-font-size",
+   "why": "Text sizes come from tokens",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-font-family",
+   "why": "Fonts come from tokens",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-radius",
+   "why": "Corners come from tokens",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-shadow",
+   "why": "Elevation comes from tokens",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-layer",
+   "why": "Stacking order comes from tokens",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-physical-side",
+   "why": "Right to left works by itself: start and end, never left and right",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-theme-name",
+   "why": "Components never name a theme",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-page-selector",
+   "why": "No styles for one page only",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-id-selector",
+   "why": "No styles for one element only",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-important",
+   "why": "Overrides stay rare",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-raw-length",
+   "why": "Sizes come from tokens or the shared parts",
+   "files": [
+    "app.css",
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "css-unknown-token",
+   "why": "Every token used is defined",
+   "files": [
+    "app.css",
+    "record-page.css",
+    "app.js",
+    "catalog.js",
+    "library.js",
+    "product-page.js",
+    "product-schema.js",
+    "product-sample.js",
+    "ui.js",
+    "record-page.js",
+    "media-gallery.js"
+   ]
+  },
+  {
+   "id": "page-style-attribute",
+   "why": "Pages pass values to shared classes, they do not style",
+   "files": [
+    "app.js",
+    "catalog.js",
+    "library.js",
+    "product-page.js",
+    "product-schema.js",
+    "product-sample.js",
+    "ui.js",
+    "record-page.js",
+    "media-gallery.js"
+   ]
+  },
+  {
+   "id": "page-style-script",
+   "why": "Pages do not set styles from code",
+   "files": [
+    "app.js",
+    "catalog.js",
+    "library.js",
+    "product-page.js",
+    "product-schema.js",
+    "product-sample.js"
+   ]
+  },
+  {
+   "id": "page-style-tag",
+   "why": "Pages bring no stylesheet of their own",
+   "files": [
+    "app.js",
+    "catalog.js",
+    "library.js",
+    "product-page.js",
+    "product-schema.js",
+    "product-sample.js",
+    "ui.js",
+    "record-page.js",
+    "media-gallery.js"
+   ]
+  },
+  {
+   "id": "page-raw-color",
+   "why": "Pages contain no colors",
+   "files": [
+    "app.js",
+    "catalog.js",
+    "library.js",
+    "product-page.js",
+    "product-schema.js",
+    "product-sample.js"
+   ]
+  },
+  {
+   "id": "page-own-dialog",
+   "why": "One dialog, one toast, one tooltip: the shared ones",
+   "files": [
+    "app.js",
+    "catalog.js",
+    "library.js",
+    "product-page.js",
+    "product-schema.js",
+    "product-sample.js"
+   ]
+  },
+  {
+   "id": "page-own-icon",
+   "why": "Icons come from the shared set",
+   "files": [
+    "app.js",
+    "catalog.js",
+    "library.js",
+    "product-page.js",
+    "product-schema.js",
+    "product-sample.js"
+   ]
+  },
+  {
+   "id": "page-own-grid",
+   "why": "Record lists use the shared table",
+   "files": [
+    "app.js",
+    "product-page.js",
+    "product-schema.js"
+   ]
+  },
+  {
+   "id": "pilot-global-css",
+   "why": "New styles touch only new parts, never an existing one",
+   "files": [
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "pilot-new-token",
+   "why": "New tokens are listed, hold sizes only and never reuse a name",
+   "files": [
+    "record-page.css"
+   ]
+  },
+  {
+   "id": "pilot-one-definition",
+   "why": "Each field is defined once",
+   "files": [
+    "product-schema.js"
+   ]
+  },
+  {
+   "id": "pilot-one-rule-set",
+   "why": "Checks live in the schema only",
+   "files": [
+    "record-page.js",
+    "media-gallery.js",
+    "product-page.js"
+   ]
+  },
+  {
+   "id": "pilot-one-api",
+   "why": "Data goes through one interface",
+   "files": [
+    "record-page.js",
+    "media-gallery.js",
+    "product-schema.js",
+    "product-page.js",
+    "product-sample.js"
+   ]
+  },
+  {
+   "id": "pilot-direction",
+   "why": "No direction fixed for a page part: only values that have their own language",
+   "files": [
+    "record-page.js",
+    "media-gallery.js",
+    "product-schema.js",
+    "product-page.js",
+    "product-sample.js"
+   ]
+  },
+  {
+   "id": "pilot-two-languages",
+   "why": "Every visible text exists in Arabic and English",
+   "files": [
+    "record-page.js",
+    "media-gallery.js",
+    "product-schema.js",
+    "product-page.js"
+   ]
+  }
+ ],
+ "counts": {
+  "css-physical-side|app.css": {
+   "found": 1,
+   "allowed": 1
+  },
+  "css-id-selector|app.css": {
+   "found": 22,
+   "allowed": 22
+  },
+  "css-important|app.css": {
+   "found": 27,
+   "allowed": 27
+  },
+  "css-raw-length|app.css": {
+   "found": 190,
+   "allowed": 190
+  },
+  "page-style-script|app.js": {
+   "found": 1,
+   "allowed": 1
+  },
+  "page-style-script|catalog.js": {
+   "found": 2,
+   "allowed": 2
+  },
+  "page-own-icon|catalog.js": {
+   "found": 3,
+   "allowed": 3
+  }
+ },
+ "new": {},
+ "selfTest": {
+  "css-raw-color": true,
+  "css-token-definition": true,
+  "css-font-size": true,
+  "css-font-family": true,
+  "css-radius": true,
+  "css-shadow": true,
+  "css-layer": true,
+  "css-physical-side": true,
+  "css-theme-name": true,
+  "css-page-selector": true,
+  "css-id-selector": true,
+  "css-important": true,
+  "css-raw-length": true,
+  "css-unknown-token": true,
+  "page-style-attribute": true,
+  "page-style-script": true,
+  "page-style-tag": true,
+  "page-raw-color": true,
+  "page-own-dialog": true,
+  "page-own-icon": true,
+  "page-own-grid": true,
+  "pilot-global-css": true,
+  "pilot-new-token": true,
+  "pilot-one-definition": true,
+  "pilot-one-rule-set": true,
+  "pilot-one-api": true,
+  "pilot-direction": true,
+  "pilot-two-languages": true
+ }
+}

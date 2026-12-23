@@ -1,0 +1,461 @@
+{
+ "azure-classic, reported only": {
+  "pass": true,
+  "detail": {
+   "bad": [
+    {
+     "pair": "nav-active-text on nav-active-bg",
+     "contrast": 3.87,
+     "needs": 4.5,
+     "enough": false
+    },
+    {
+     "pair": "border-control on bg-surface",
+     "contrast": 1.39,
+     "needs": 3,
+     "enough": false
+    },
+    {
+     "pair": "ring-field on bg-surface",
+     "contrast": 1.41,
+     "needs": 3,
+     "enough": false
+    }
+   ],
+   "all": [
+    {
+     "pair": "text-primary on bg-page",
+     "contrast": 20,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-secondary on bg-surface",
+     "contrast": 6.73,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on bg-page",
+     "contrast": 6.53,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on grid-row-hover",
+     "contrast": 6.46,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-secondary on bg-active",
+     "contrast": 5.57,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link-hover on bg-active",
+     "contrast": 4.62,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link on bg-surface",
+     "contrast": 4.5,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-on-action on action-bg",
+     "contrast": 4.5,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "nav-active-text on nav-active-bg",
+     "contrast": 3.87,
+     "needs": 4.5,
+     "enough": false
+    },
+    {
+     "pair": "nav-active-icon on nav-active-bg",
+     "contrast": 3.87,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "border-control on bg-surface",
+     "contrast": 1.39,
+     "needs": 3,
+     "enough": false
+    },
+    {
+     "pair": "ring-field on bg-surface",
+     "contrast": 1.41,
+     "needs": 3,
+     "enough": false
+    },
+    {
+     "pair": "success-on-bg on success-bg",
+     "contrast": 10.35,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "danger-on-bg on danger-bg",
+     "contrast": 10.22,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "warning-on-bg on warning-bg",
+     "contrast": 7.21,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "info-on-bg on info-bg",
+     "contrast": 7.65,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "chart-1 on bg-surface",
+     "contrast": 4.5,
+     "needs": 3,
+     "enough": true
+    }
+   ]
+  }
+ },
+ "azure-accessible": {
+  "pass": true,
+  "detail": {
+   "bad": [],
+   "all": [
+    {
+     "pair": "text-primary on bg-page",
+     "contrast": 20,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-secondary on bg-surface",
+     "contrast": 6.73,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on bg-page",
+     "contrast": 6.53,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on grid-row-hover",
+     "contrast": 6.46,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-secondary on bg-active",
+     "contrast": 5.57,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link-hover on bg-active",
+     "contrast": 6.19,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link on bg-surface",
+     "contrast": 6.39,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-on-action on action-bg",
+     "contrast": 4.5,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "nav-active-text on nav-active-bg",
+     "contrast": 4.87,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "nav-active-icon on nav-active-bg",
+     "contrast": 3.87,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "border-control on bg-surface",
+     "contrast": 3.24,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "ring-field on bg-surface",
+     "contrast": 4.88,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "success-on-bg on success-bg",
+     "contrast": 10.35,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "danger-on-bg on danger-bg",
+     "contrast": 10.22,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "warning-on-bg on warning-bg",
+     "contrast": 7.21,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "info-on-bg on info-bg",
+     "contrast": 7.65,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "chart-1 on bg-surface",
+     "contrast": 4.5,
+     "needs": 3,
+     "enough": true
+    }
+   ]
+  }
+ },
+ "lozema-white": {
+  "pass": true,
+  "detail": {
+   "bad": [],
+   "all": [
+    {
+     "pair": "text-primary on bg-page",
+     "contrast": 17.18,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-secondary on bg-surface",
+     "contrast": 8.19,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on bg-page",
+     "contrast": 4.89,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on grid-row-hover",
+     "contrast": 4.6,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-secondary on bg-active",
+     "contrast": 5.76,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link-hover on bg-active",
+     "contrast": 5.16,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link on bg-surface",
+     "contrast": 6.2,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-on-action on action-bg",
+     "contrast": 17.18,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "nav-active-text on nav-active-bg",
+     "contrast": 14.19,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "nav-active-icon on nav-active-bg",
+     "contrast": 5.81,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "border-control on bg-surface",
+     "contrast": 3.45,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "ring-field on bg-surface",
+     "contrast": 4.88,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "success-on-bg on success-bg",
+     "contrast": 10.35,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "danger-on-bg on danger-bg",
+     "contrast": 10.22,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "warning-on-bg on warning-bg",
+     "contrast": 7.21,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "info-on-bg on info-bg",
+     "contrast": 7.65,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "chart-1 on bg-surface",
+     "contrast": 4.88,
+     "needs": 3,
+     "enough": true
+    }
+   ]
+  }
+ },
+ "azure-dark": {
+  "pass": true,
+  "detail": {
+   "bad": [],
+   "all": [
+    {
+     "pair": "text-primary on bg-page",
+     "contrast": 12.88,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-secondary on bg-surface",
+     "contrast": 8.04,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on bg-page",
+     "contrast": 8.3,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-muted on grid-row-hover",
+     "contrast": 8.12,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-secondary on bg-active",
+     "contrast": 6.43,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link-hover on bg-active",
+     "contrast": 6.75,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-link on bg-surface",
+     "contrast": 7.37,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "text-on-action on action-bg",
+     "contrast": 4.5,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "nav-active-text on nav-active-bg",
+     "contrast": 17.8,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "nav-active-icon on nav-active-bg",
+     "contrast": 8.03,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "border-control on bg-surface",
+     "contrast": 3.09,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "ring-field on bg-surface",
+     "contrast": 3.65,
+     "needs": 3,
+     "enough": true
+    },
+    {
+     "pair": "success-on-bg on success-bg",
+     "contrast": 7.67,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "danger-on-bg on danger-bg",
+     "contrast": 7.15,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "warning-on-bg on warning-bg",
+     "contrast": 10.82,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "info-on-bg on info-bg",
+     "contrast": 10.04,
+     "needs": 4.5,
+     "enough": true
+    },
+    {
+     "pair": "chart-1 on bg-surface",
+     "contrast": 3.95,
+     "needs": 3,
+     "enough": true
+    }
+   ]
+  }
+ }
+}

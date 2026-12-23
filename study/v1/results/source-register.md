@@ -14,6 +14,19 @@ Checked 2026-12-22.
 | [Wayfinder skill](https://github.com/mattpocock/skills/blob/main/docs/engineering/wayfinder.md) | Optional planning aid | 6634aff3 | MIT, Matt Pocock | Not installed. See below. |
 | Demo folder mentioned in the instructions | None | Not provided | Not applicable | Owner confirmed: continue with online references. |
 
+## Theme used for colors
+
+The owner chose the demo's theme "Azure" on 2026-12-22. Its color values were measured from the open pages. No theme file, picture or code was copied.
+
+## Fonts in the preview
+
+| Font | Source | License |
+| --- | --- | --- |
+| Poppins 400 to 700, Latin | npm @fontsource/poppins 5.3.1 | SIL OFL 1.1 |
+| IBM Plex Sans Arabic 400 to 700, Arabic and Latin | npm @fontsource/ibm-plex-sans-arabic 5.3.1 | SIL OFL 1.1 |
+
+The license texts are in `study/v1/preview/assets/fonts/`.
+
 ## Naming trap
 
 The demo's default theme is called "Carbon". It is StartSharp's own theme and is not IBM Carbon.

@@ -1,0 +1,269 @@
+{
+ "01 open an existing product": {
+  "pass": true,
+  "detail": {
+   "layout": true,
+   "name": true,
+   "value": true,
+   "clean": true,
+   "oneLoad": true
+  }
+ },
+ "03 edit basic information": {
+  "pass": true,
+  "detail": {
+   "name": true,
+   "barcode": true,
+   "header": true
+  }
+ },
+ "04 edit pricing": {
+  "pass": true,
+  "detail": {
+   "total": true,
+   "stored": true
+  }
+ },
+ "02 create a product": {
+  "pass": true,
+  "detail": {
+   "back": true,
+   "stored": true
+  }
+ },
+ "05 edit inventory": {
+  "pass": true,
+  "detail": {
+   "sum": true,
+   "stored": true
+  }
+ },
+ "08 change the main image": {
+  "pass": true,
+  "detail": {
+   "first": true,
+   "flag": true,
+   "header": true
+  }
+ },
+ "06 upload images": {
+  "pass": true,
+  "detail": {
+   "progress": true,
+   "added": true,
+   "shown": true,
+   "wrongTypeRefused": true
+  }
+ },
+ "07 reorder images (drag, buttons, keyboard)": {
+  "pass": true,
+  "detail": {
+   "drag": true,
+   "button": true,
+   "keyboard": true,
+   "focusKept": true
+  }
+ },
+ "10 switch layouts": {
+  "pass": true,
+  "detail": {
+   "there": true,
+   "back": true,
+   "noReload": true,
+   "noRequest": true,
+   "notDirty": true,
+   "focus": true
+  }
+ },
+ "12 switch layouts during an upload": {
+  "pass": true,
+  "detail": {
+   "running": true,
+   "notRestarted": true,
+   "done": true,
+   "oneUpload": true
+  }
+ },
+ "11 switch layouts with unsaved changes": {
+  "pass": true,
+  "detail": {
+   "same": true,
+   "shown": true,
+   "stillUnsaved": true,
+   "noSave": true
+  }
+ },
+ "09 switch tabs": {
+  "pass": true,
+  "detail": {
+   "nine": true,
+   "basic": true,
+   "pricing": true,
+   "media": true,
+   "text": true,
+   "specs": true,
+   "vars": true,
+   "ship": true,
+   "more": true,
+   "log": true,
+   "kept": true,
+   "noRequest": true
+  }
+ },
+ "13 errors in sections that are not open": {
+  "pass": true,
+  "detail": {
+   "found": true,
+   "opened": true,
+   "focus": true,
+   "count": true,
+   "noRequest": true,
+   "message": true,
+   "clears": true,
+   "link": true
+  }
+ },
+ "14 save": {
+  "pass": true,
+  "detail": {
+   "once": true,
+   "clean": true,
+   "message": true,
+   "stays": true,
+   "history": true
+  }
+ },
+ "16 cancel, with a warning when something would be lost": {
+  "pass": true,
+  "detail": {
+   "stay": true,
+   "left": true,
+   "notSaved": true
+  }
+ },
+ "15 failed save (network, server, permission)": {
+  "pass": true,
+  "detail": {
+   "network": true,
+   "forbidden": true,
+   "duplicate": true,
+   "onField": true
+  }
+ },
+ "17 refresh the browser": {
+  "pass": true,
+  "detail": {
+   "restored": true,
+   "told": true,
+   "layout": true,
+   "tab": true,
+   "unsaved": true
+  }
+ },
+ "18 reopen after saving": {
+  "pass": true,
+  "detail": {
+   "value": true,
+   "loadedAgain": true,
+   "clean": true
+  }
+ },
+ "20-21 Arabic, right to left": {
+  "pass": true,
+  "detail": {
+   "keptWhenLanguageChanges": true,
+   "dir": true,
+   "side": true,
+   "oneLanguage": true,
+   "fields": true
+  }
+ },
+ "22 restricted permissions": {
+  "pass": true,
+  "detail": {
+   "priceLocked": true,
+   "stockOpen": true,
+   "nameOpen": true,
+   "saves": true
+  }
+ },
+ "19 layout remembered per person and company": {
+  "pass": true,
+  "detail": {
+   "classicFirst": true,
+   "kept": true,
+   "person": true,
+   "company": true,
+   "back": true,
+   "order": true
+  }
+ },
+ "24 nearly empty product": {
+  "pass": true,
+  "detail": {
+   "media": true,
+   "variants": true,
+   "videos": true,
+   "ords": true,
+   "noBadText": true
+  }
+ },
+ "23 read-only access": {
+  "pass": true,
+  "detail": {
+   "nothingEditable": true,
+   "noSave": true,
+   "told": true,
+   "noRequest": true
+  }
+ },
+ "25 a lot of data": {
+  "pass": true,
+  "detail": {
+   "variants": true,
+   "images": true,
+   "width": true,
+   "saved": true
+  }
+ },
+ "26 many variations: add, change, remove": {
+  "pass": true,
+  "detail": {
+   "added": true,
+   "duplicateFound": true,
+   "removed": true,
+   "kept": true
+  }
+ },
+ "27 keyboard only": {
+  "pass": true,
+  "detail": {
+   "fields": true,
+   "arrow": true,
+   "end": true,
+   "home": true,
+   "switched": true,
+   "back": true,
+   "saved": true
+  }
+ },
+ "28 phone, touch": {
+  "pass": true,
+  "detail": {
+   "value": true,
+   "width": true,
+   "menu": true,
+   "seen": true,
+   "saved": true
+  }
+ },
+ "29 browser Back and Forward": {
+  "pass": true,
+  "detail": {
+   "tabKept": true,
+   "layoutKept": true,
+   "back": true,
+   "warned": true
+  }
+ }
+}

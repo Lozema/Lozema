@@ -1,0 +1,574 @@
+{
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 4,
+  "memoryGB": 16,
+  "system": "linux",
+  "browser": "Chromium",
+  "note": "A cloud machine. Compare before with after. Do not read the times as those of a user device."
+ },
+ "before": "source-p3",
+ "after": "app",
+ "selfTest": true,
+ "rows": [
+  {
+   "measure": "Page code, compressed",
+   "unit": "KB",
+   "before": 72.5,
+   "after": 86.2,
+   "change": "+19%",
+   "limit": 87,
+   "pass": true
+  },
+  {
+   "measure": "Component library code, compressed",
+   "unit": "KB",
+   "before": 55.2,
+   "after": 73.9,
+   "change": "+34%",
+   "limit": 77.2,
+   "pass": true
+  },
+  {
+   "measure": "Font files",
+   "unit": "KB",
+   "before": 284.6,
+   "after": 284.6,
+   "change": "+0%",
+   "limit": 284.6,
+   "pass": true
+  },
+  {
+   "measure": "First load, first paint, fast connection",
+   "unit": "ms",
+   "before": 128,
+   "after": 136,
+   "change": "+6%",
+   "limit": 168,
+   "pass": true
+  },
+  {
+   "measure": "First load, page ready, fast connection",
+   "unit": "ms",
+   "before": 111.1,
+   "after": 116.5,
+   "change": "+5%",
+   "limit": 151.1,
+   "pass": true
+  },
+  {
+   "measure": "First load, first paint, slow phone",
+   "unit": "ms",
+   "before": 1392,
+   "after": 1556,
+   "change": "+12%",
+   "limit": 1600.8,
+   "pass": true
+  },
+  {
+   "measure": "First load, page ready, slow phone",
+   "unit": "ms",
+   "before": 1376.9,
+   "after": 1537.1,
+   "change": "+12%",
+   "limit": 1583.4,
+   "pass": true
+  },
+  {
+   "measure": "First load, downloaded",
+   "unit": "KB",
+   "before": 355.1,
+   "after": 364.9,
+   "change": "+3%",
+   "limit": 408.4,
+   "pass": true
+  },
+  {
+   "measure": "Open another page",
+   "unit": "ms",
+   "before": 17.5,
+   "after": 21.3,
+   "change": "+22%",
+   "limit": 27.5,
+   "pass": true
+  },
+  {
+   "measure": "Open another page, slowest 5 percent",
+   "unit": "ms",
+   "before": 22.4,
+   "after": 28.8,
+   "change": "+29%",
+   "limit": 42.4,
+   "pass": true
+  },
+  {
+   "measure": "Search, each key",
+   "unit": "ms",
+   "before": 3,
+   "after": 2.7,
+   "change": "-10%",
+   "limit": 8,
+   "pass": true
+  },
+  {
+   "measure": "Search, each key, slowest 5 percent",
+   "unit": "ms",
+   "before": 4.2,
+   "after": 5.2,
+   "change": "+24%",
+   "limit": 12.2,
+   "pass": true
+  },
+  {
+   "measure": "Table of 10,000 rows, first draw",
+   "unit": "ms",
+   "before": 53.2,
+   "after": 54.8,
+   "change": "+3%",
+   "limit": 68.2,
+   "pass": true
+  },
+  {
+   "measure": "Table of 10,000 rows, sort",
+   "unit": "ms",
+   "before": 59,
+   "after": 65.2,
+   "change": "+11%",
+   "limit": 74,
+   "pass": true
+  },
+  {
+   "measure": "Table of 10,000 rows, page 60",
+   "unit": "ms",
+   "before": 56.3,
+   "after": 58.5,
+   "change": "+4%",
+   "limit": 71.3,
+   "pass": true
+  },
+  {
+   "measure": "Table of 10,000 rows, filter",
+   "unit": "ms",
+   "before": 55.3,
+   "after": 57.7,
+   "change": "+4%",
+   "limit": 70.3,
+   "pass": true
+  },
+  {
+   "measure": "Table of 10,000 rows, select all",
+   "unit": "ms",
+   "before": 64.9,
+   "after": 64,
+   "change": "-1%",
+   "limit": 81.1,
+   "pass": true
+  },
+  {
+   "measure": "Memory after 110 pages",
+   "unit": "MB",
+   "before": 1.81,
+   "after": 2.05,
+   "change": "+13%",
+   "limit": 2.26,
+   "pass": true
+  },
+  {
+   "measure": "Memory growth from page 10 to page 110",
+   "unit": "MB",
+   "before": 0.28,
+   "after": 0.35,
+   "change": "+25%",
+   "limit": 0.78,
+   "pass": true
+  },
+  {
+   "measure": "Page elements after 110 pages",
+   "unit": "",
+   "before": 4039,
+   "after": 5183,
+   "change": "+28%",
+   "limit": 5654.6,
+   "pass": true
+  },
+  {
+   "measure": "Switch between Azure themes",
+   "unit": "ms",
+   "before": 14,
+   "after": 10.7,
+   "change": "-24%",
+   "limit": 30,
+   "pass": true
+  },
+  {
+   "measure": "Switch to White",
+   "unit": "ms",
+   "before": null,
+   "after": 18.4,
+   "change": null,
+   "limit": 50,
+   "pass": true
+  }
+ ],
+ "raw": {
+  "size": {
+   "before": {
+    "pages": {
+     "raw": 263609,
+     "gzip": 74270,
+     "brotli": 63242
+    },
+    "library": {
+     "raw": 192224,
+     "gzip": 56477,
+     "brotli": 47027
+    },
+    "fonts": {
+     "raw": 291396
+    },
+    "files": {
+     "app.css": {
+      "raw": 40934,
+      "gzip": 8178,
+      "brotli": 7343
+     },
+     "app.js": {
+      "raw": 95740,
+      "gzip": 31441,
+      "brotli": 26616
+     },
+     "catalog.js": {
+      "raw": 106890,
+      "gzip": 33830,
+      "brotli": 28340
+     },
+     "data.js": {
+      "raw": 11256,
+      "gzip": 5462,
+      "brotli": 4513
+     },
+     "specs.js": {
+      "raw": 85334,
+      "gzip": 22647,
+      "brotli": 18687
+     },
+     "themes.js": {
+      "raw": 18547,
+      "gzip": 2875,
+      "brotli": 2199
+     },
+     "tokens.css": {
+      "raw": 32952,
+      "gzip": 4313,
+      "brotli": 3520
+     },
+     "ui.js": {
+      "raw": 62046,
+      "gzip": 20897,
+      "brotli": 18250
+     },
+     "index.html": {
+      "raw": 2134,
+      "gzip": 1104,
+      "brotli": 801
+     }
+    }
+   },
+   "after": {
+    "pages": {
+     "raw": 314924,
+     "gzip": 88304,
+     "brotli": 74728
+    },
+    "library": {
+     "raw": 245570,
+     "gzip": 75698,
+     "brotli": 63302
+    },
+    "fonts": {
+     "raw": 291396
+    },
+    "files": {
+     "app.css": {
+      "raw": 58834,
+      "gzip": 11976,
+      "brotli": 10563
+     },
+     "app.js": {
+      "raw": 106374,
+      "gzip": 35222,
+      "brotli": 29579
+     },
+     "catalog.js": {
+      "raw": 114572,
+      "gzip": 36482,
+      "brotli": 30613
+     },
+     "data.js": {
+      "raw": 12993,
+      "gzip": 6233,
+      "brotli": 5158
+     },
+     "library.js": {
+      "raw": 41790,
+      "gzip": 15526,
+      "brotli": 13115
+     },
+     "specs.js": {
+      "raw": 85334,
+      "gzip": 22647,
+      "brotli": 18687
+     },
+     "states.css": {
+      "raw": 3874,
+      "gzip": 1043,
+      "brotli": 887
+     },
+     "themes.js": {
+      "raw": 18547,
+      "gzip": 2875,
+      "brotli": 2199
+     },
+     "tokens.css": {
+      "raw": 42864,
+      "gzip": 6130,
+      "brotli": 4993
+     },
+     "ui.js": {
+      "raw": 73013,
+      "gzip": 24714,
+      "brotli": 21402
+     },
+     "index.html": {
+      "raw": 2299,
+      "gzip": 1154,
+      "brotli": 834
+     }
+    }
+   }
+  },
+  "load": {
+   "fast": {
+    "before": {
+     "firstPaint": {
+      "median": 128,
+      "p95": 164,
+      "samples": 11
+     },
+     "ready": {
+      "median": 111.1,
+      "p95": 147,
+      "samples": 11
+     },
+     "kilobytes": {
+      "median": 355.1,
+      "p95": 355.1,
+      "samples": 11
+     },
+     "requests": {
+      "median": 18,
+      "p95": 18,
+      "samples": 11
+     }
+    },
+    "after": {
+     "firstPaint": {
+      "median": 136,
+      "p95": 148,
+      "samples": 11
+     },
+     "ready": {
+      "median": 116.5,
+      "p95": 128.9,
+      "samples": 11
+     },
+     "kilobytes": {
+      "median": 364.9,
+      "p95": 364.9,
+      "samples": 11
+     },
+     "requests": {
+      "median": 20,
+      "p95": 20,
+      "samples": 11
+     }
+    }
+   },
+   "slow": {
+    "before": {
+     "firstPaint": {
+      "median": 1392,
+      "p95": 1400,
+      "samples": 5
+     },
+     "ready": {
+      "median": 1376.9,
+      "p95": 1382.3,
+      "samples": 5
+     },
+     "kilobytes": {
+      "median": 355.1,
+      "p95": 355.1,
+      "samples": 5
+     },
+     "requests": {
+      "median": 18,
+      "p95": 18,
+      "samples": 5
+     }
+    },
+    "after": {
+     "firstPaint": {
+      "median": 1556,
+      "p95": 1596,
+      "samples": 5
+     },
+     "ready": {
+      "median": 1537.1,
+      "p95": 1578.6,
+      "samples": 5
+     },
+     "kilobytes": {
+      "median": 364.9,
+      "p95": 364.9,
+      "samples": 5
+     },
+     "requests": {
+      "median": 20,
+      "p95": 20,
+      "samples": 5
+     }
+    }
+   }
+  },
+  "work": {
+   "before": {
+    "navigation": {
+     "median": 17.5,
+     "p95": 22.4,
+     "samples": 42
+    },
+    "search": {
+     "median": 3,
+     "p95": 4.2,
+     "samples": 120
+    },
+    "table first": {
+     "median": 53.2,
+     "p95": 58.5,
+     "samples": 6
+    },
+    "table sort": {
+     "median": 59,
+     "p95": 63.7,
+     "samples": 6
+    },
+    "table page": {
+     "median": 56.3,
+     "p95": 61.7,
+     "samples": 6
+    },
+    "table filter": {
+     "median": 55.3,
+     "p95": 60.7,
+     "samples": 6
+    },
+    "table selectAll": {
+     "median": 64.9,
+     "p95": 67.7,
+     "samples": 6
+    },
+    "theme switch": {
+     "median": 14,
+     "p95": 18,
+     "samples": 18
+    }
+   },
+   "after": {
+    "navigation": {
+     "median": 21.3,
+     "p95": 28.8,
+     "samples": 42
+    },
+    "search": {
+     "median": 2.7,
+     "p95": 5.2,
+     "samples": 120
+    },
+    "table first": {
+     "median": 54.8,
+     "p95": 56.6,
+     "samples": 6
+    },
+    "table sort": {
+     "median": 65.2,
+     "p95": 70.5,
+     "samples": 6
+    },
+    "table page": {
+     "median": 58.5,
+     "p95": 61,
+     "samples": 6
+    },
+    "table filter": {
+     "median": 57.7,
+     "p95": 61.8,
+     "samples": 6
+    },
+    "table selectAll": {
+     "median": 64,
+     "p95": 67.8,
+     "samples": 6
+    },
+    "theme switch": {
+     "median": 10.7,
+     "p95": 17,
+     "samples": 18
+    },
+    "theme switch to White": {
+     "median": 18.4,
+     "p95": 18.7,
+     "samples": 6
+    }
+   }
+  },
+  "memory": {
+   "before": {
+    "start": {
+     "megabytes": 1.18,
+     "nodes": 1020,
+     "listeners": 32
+    },
+    "after10pages": {
+     "megabytes": 1.53,
+     "nodes": 4039,
+     "listeners": 77
+    },
+    "after110pages": {
+     "megabytes": 1.81,
+     "nodes": 4039,
+     "listeners": 77
+    },
+    "growth": 0.28
+   },
+   "after": {
+    "start": {
+     "megabytes": 1.28,
+     "nodes": 1069,
+     "listeners": 39
+    },
+    "after10pages": {
+     "megabytes": 1.7,
+     "nodes": 5183,
+     "listeners": 114
+    },
+    "after110pages": {
+     "megabytes": 2.05,
+     "nodes": 5183,
+     "listeners": 114
+    },
+    "growth": 0.35
+   }
+  }
+ }
+}

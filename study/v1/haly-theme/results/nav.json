@@ -1,0 +1,145 @@
+{
+ "low window: the arrows stay on screen and cover no icon": {
+  "pass": true,
+  "detail": [
+   {
+    "width": 46,
+    "menu": false,
+    "arrows": 2,
+    "foot": 8,
+    "label": "إظهار القائمة الجانبية",
+    "focus": false,
+    "cut": [],
+    "out": false
+   },
+   [
+    true,
+    true
+   ]
+  ]
+ },
+ "1024: the arrows open the menu over the page": {
+  "pass": true,
+  "detail": {
+   "width": 46,
+   "menu": false,
+   "arrows": 2,
+   "foot": 8,
+   "label": "إظهار القائمة الجانبية",
+   "focus": false,
+   "cut": [],
+   "out": false
+  }
+ },
+ "every theme carries the Haly name": {
+  "pass": true,
+  "detail": {
+   "ar": [
+    "هالي تيل",
+    "هالي ريد",
+    "هالي وايت",
+    "هالي بلو كلاسيك",
+    "هالي بلو",
+    "هالي بلو دارك"
+   ],
+   "en": [
+    "Haly Teal",
+    "Haly Red",
+    "Haly White",
+    "Haly Blue Classic",
+    "Haly Blue",
+    "Haly Blue Dark"
+   ]
+  }
+ },
+ "ar: narrower, two arrows at the foot": {
+  "pass": true,
+  "detail": {
+   "width": 240,
+   "menu": true,
+   "arrows": 2,
+   "foot": 8,
+   "label": "إخفاء القائمة الجانبية",
+   "focus": false,
+   "cut": [],
+   "out": false
+  }
+ },
+ "ar: the arrows close it, stay at the foot and keep the focus": {
+  "pass": true,
+  "detail": {
+   "width": 46,
+   "menu": false,
+   "arrows": 2,
+   "foot": 8,
+   "label": "إظهار القائمة الجانبية",
+   "focus": true,
+   "cut": [],
+   "out": false
+  }
+ },
+ "ar: closed is remembered, and the arrows open it again": {
+  "pass": true,
+  "detail": [
+   46,
+   240
+  ]
+ },
+ "en: narrower, two arrows at the foot": {
+  "pass": true,
+  "detail": {
+   "width": 264,
+   "menu": true,
+   "arrows": 2,
+   "foot": 8,
+   "label": "Hide the side menu",
+   "focus": false,
+   "cut": [],
+   "out": false
+  }
+ },
+ "en: the arrows close it, stay at the foot and keep the focus": {
+  "pass": true,
+  "detail": {
+   "width": 46,
+   "menu": false,
+   "arrows": 2,
+   "foot": 8,
+   "label": "Show the side menu",
+   "focus": true,
+   "cut": [],
+   "out": false
+  }
+ },
+ "en: closed is remembered, and the arrows open it again": {
+  "pass": true,
+  "detail": [
+   46,
+   264
+  ]
+ },
+ "1440: the header stays on screen at the end of every page": {
+  "pass": true,
+  "detail": []
+ },
+ "1024: the header stays on screen at the end of every page": {
+  "pass": true,
+  "detail": []
+ },
+ "820: the header stays on screen at the end of every page": {
+  "pass": true,
+  "detail": []
+ },
+ "390: the header stays on screen at the end of every page": {
+  "pass": true,
+  "detail": []
+ },
+ "ar: no menu name is cut, and none wraps outside the library": {
+  "pass": true,
+  "detail": {}
+ },
+ "en: no menu name is cut, and none wraps outside the library": {
+  "pass": true,
+  "detail": {}
+ }
+}

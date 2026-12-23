@@ -23,7 +23,7 @@
   ],
   "depends": "IM-01.1",
   "size": "M",
-  "done_when": "All contrast pairs pass in three themes; generated CSS equals the token file"
+  "done_when": "All contrast pairs pass in Azure Accessible, Azure Dark and high contrast; Azure Classic equals the measured values; generated CSS equals the token file"
  },
  {
   "id": "IM-01.3",
@@ -561,11 +561,20 @@
   "done_when": "Budgets in quality-plan.md and all SEC controls"
  },
  {
+  "id": "QA-05.1",
+  "parent": "QA-05",
+  "title": "Branding and naming audit, automated",
+  "components": [],
+  "depends": "QA-01.1",
+  "size": "M",
+  "done_when": "The check runs in CI; no mention outside the allowed list; pictures reviewed by a person; notices complete"
+ },
+ {
   "id": "QA-04.1",
   "parent": "QA-04",
   "title": "Release candidate and way back",
   "components": [],
-  "depends": "QA-02.1, QA-02.2, QA-03.1",
+  "depends": "QA-02.1, QA-02.2, QA-03.1, QA-05.1",
   "size": "M",
   "done_when": "Builds again from a clean checkout; the owner decides on release"
  }

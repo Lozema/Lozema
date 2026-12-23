@@ -1,0 +1,136 @@
+{
+ "before": {
+  "pages": {
+   "raw": 263609,
+   "gzip": 74270,
+   "brotli": 63242
+  },
+  "library": {
+   "raw": 192224,
+   "gzip": 56477,
+   "brotli": 47027
+  },
+  "fonts": {
+   "raw": 291396
+  },
+  "files": {
+   "app.css": {
+    "raw": 40934,
+    "gzip": 8178,
+    "brotli": 7343
+   },
+   "app.js": {
+    "raw": 95740,
+    "gzip": 31441,
+    "brotli": 26616
+   },
+   "catalog.js": {
+    "raw": 106890,
+    "gzip": 33830,
+    "brotli": 28340
+   },
+   "data.js": {
+    "raw": 11256,
+    "gzip": 5462,
+    "brotli": 4513
+   },
+   "specs.js": {
+    "raw": 85334,
+    "gzip": 22647,
+    "brotli": 18687
+   },
+   "themes.js": {
+    "raw": 18547,
+    "gzip": 2875,
+    "brotli": 2199
+   },
+   "tokens.css": {
+    "raw": 32952,
+    "gzip": 4313,
+    "brotli": 3520
+   },
+   "ui.js": {
+    "raw": 62046,
+    "gzip": 20897,
+    "brotli": 18250
+   },
+   "index.html": {
+    "raw": 2134,
+    "gzip": 1104,
+    "brotli": 801
+   }
+  }
+ },
+ "after": {
+  "pages": {
+   "raw": 314924,
+   "gzip": 88304,
+   "brotli": 74728
+  },
+  "library": {
+   "raw": 245570,
+   "gzip": 75698,
+   "brotli": 63302
+  },
+  "fonts": {
+   "raw": 291396
+  },
+  "files": {
+   "app.css": {
+    "raw": 58834,
+    "gzip": 11976,
+    "brotli": 10563
+   },
+   "app.js": {
+    "raw": 106374,
+    "gzip": 35222,
+    "brotli": 29579
+   },
+   "catalog.js": {
+    "raw": 114572,
+    "gzip": 36482,
+    "brotli": 30613
+   },
+   "data.js": {
+    "raw": 12993,
+    "gzip": 6233,
+    "brotli": 5158
+   },
+   "library.js": {
+    "raw": 41790,
+    "gzip": 15526,
+    "brotli": 13115
+   },
+   "specs.js": {
+    "raw": 85334,
+    "gzip": 22647,
+    "brotli": 18687
+   },
+   "states.css": {
+    "raw": 3874,
+    "gzip": 1043,
+    "brotli": 887
+   },
+   "themes.js": {
+    "raw": 18547,
+    "gzip": 2875,
+    "brotli": 2199
+   },
+   "tokens.css": {
+    "raw": 42864,
+    "gzip": 6130,
+    "brotli": 4993
+   },
+   "ui.js": {
+    "raw": 73013,
+    "gzip": 24714,
+    "brotli": 21402
+   },
+   "index.html": {
+    "raw": 2299,
+    "gzip": 1154,
+    "brotli": 834
+   }
+  }
+ }
+}

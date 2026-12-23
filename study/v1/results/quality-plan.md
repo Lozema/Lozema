@@ -49,6 +49,14 @@ There is no single coverage percentage. Permission rules, money, dates and Arabi
 4. It has a documentation page in both languages with an example.
 5. It contains no copied commercial code or image, and its licenses are listed.
 
+## Themes
+
+Each theme is tested alone, in Arabic and in English: contrast of text, edges, icons and focus in every component state, and layout at 1440, 768, 390 and 320 px. Accessible and Dark must have no finding. Classic may fail only on the colors listed in themes.md; any other finding stops the release. A check makes sure that no component style names a theme.
+
+## Branding check
+
+Before a release, an automated check looks for Serenity, Serene and StartSharp branding in interfaces, titles, metadata, texts, documentation, templates, file names and package names. Allowed mentions are listed with a reason: licenses, notices, attribution, dependency names and compatibility references. Any other mention stops the release. See QA-05 in task-backlog.md.
+
 ## Release
 
 - One version number for all packages. While below 1.0, breaking changes are listed in the change log.

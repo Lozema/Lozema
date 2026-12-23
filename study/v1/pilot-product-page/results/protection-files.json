@@ -1,0 +1,43 @@
+{
+ "only index.html differs": {
+  "pass": true,
+  "detail": "28 files compared, different: index.html"
+ },
+ "only pilot files were added": {
+  "pass": true,
+  "detail": [
+   "assets/media-gallery.js",
+   "assets/pilot-media/chair-back.jpg",
+   "assets/pilot-media/chair-dimensions.jpg",
+   "assets/pilot-media/chair-front.jpg",
+   "assets/pilot-media/chair-grey.jpg",
+   "assets/pilot-media/chair-mesh-detail.jpg",
+   "assets/pilot-media/chair-office.jpg",
+   "assets/pilot-media/chair-package.jpg",
+   "assets/pilot-media/chair-side.jpg",
+   "assets/pilot-media.js",
+   "assets/product-page.js",
+   "assets/product-sample.js",
+   "assets/product-schema.js",
+   "assets/record-page.css",
+   "assets/record-page.js"
+  ]
+ },
+ "product default is still Classic": {
+  "pass": true,
+  "detail": {
+   "theme": "lozema-white",
+   "layout": "classic",
+   "products": 68,
+   "samplesHidden": true,
+   "size": 111615
+  }
+ },
+ "sample products are not in any list": {
+  "pass": true,
+  "detail": 68
+ },
+ "no layout switch outside the product page": {
+  "pass": true
+ }
+}

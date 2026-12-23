@@ -1,0 +1,15 @@
+{
+ "self-test: one pixel of extra padding is caught": {
+  "pass": false,
+  "detail": [
+   [
+    "orders",
+    281
+   ],
+   [
+    "tokens",
+    85
+   ]
+  ]
+ }
+}

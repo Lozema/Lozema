@@ -1,0 +1,123 @@
+{
+ "en: every named state has an entry": {
+  "pass": true,
+  "detail": {
+   "components": 172,
+   "interactive": 150,
+   "pages": 9,
+   "specificationOnly": 13,
+   "states": 294,
+   "shown": 262,
+   "notShown": [
+    "LZ-FND-10 Grid: Appears only in print. Its picture is in the visual baseline.",
+    "LZ-FND-10 record: Appears only in print. Its picture is in the visual baseline.",
+    "LZ-NAV-16 Visited: A visited link looks like any other on purpose. Browsers do not let a page read this state.",
+    "LZ-INP-14 Read-only: The component is not built yet. It only has a specification.",
+    "LZ-INP-16 range: The slider with two handles is not built yet.",
+    "LZ-INP-17 Read-only: The component is not built yet. It only has a specification.",
+    "LZ-INP-18 Empty: The component is not built yet. It only has a specification.",
+    "LZ-INP-18 signed: The component is not built yet. It only has a specification.",
+    "LZ-SEL-05 Open: The browser and device draw this list, so it cannot be held open here.",
+    "LZ-DAT-03 12 and 24 hour: The browser and device draw this list, so it cannot be held open here.",
+    "LZ-GRD-07 Invalid query: The component is not built yet. It only has a specification.",
+    "LZ-GRD-11 end: Pinning to the end of the table is not built yet.",
+    "LZ-GRD-12 Shared: Sharing a view with the team needs a server.",
+    "LZ-GRD-17 Loading rows: The component is not built yet. It only has a specification.",
+    "LZ-GRD-19 Collapsed: Collapsing column groups is not built yet.",
+    "LZ-GRD-21 Errors by row: The component is not built yet. It only has a specification.",
+    "LZ-LST-01 toned: The current design has no colored card. Badges and callouts carry the color.",
+    "LZ-LST-02 Current: The list has no look for the current item yet.",
+    "LZ-LST-12 Current: The component is not built yet. It only has a specification.",
+    "LZ-LST-13 Dragging: The component is not built yet. It only has a specification.",
+    "LZ-OVL-03 Pinned: A panel that stays pinned beside the content is not built yet.",
+    "LZ-CHT-02 Stacked: Stacked columns are not built yet.",
+    "LZ-CHT-07 Hover: Nothing changes on hover: the values are always written beside the bar.",
+    "LZ-CHT-10 Selected: The component is not built yet. It only has a specification.",
+    "LZ-CHT-12 Hover: Nothing changes on hover: the values are always written above each step.",
+    "LZ-ADM-03 locked: Locking a record while someone else edits it needs a server.",
+    "LZ-ADM-04 Phone: one at a time: The component is not built yet. It only has a specification.",
+    "LZ-ADM-07 inherited: Permissions inherited between roles are not in the current scope.",
+    "LZ-ADM-13 Running: The component is not built yet. It only has a specification.",
+    "LZ-ADM-14 Editing: The component is not built yet. It only has a specification.",
+    "LZ-ADM-15 Running: The component is not built yet. It only has a specification.",
+    "LZ-ADM-15 failed: The component is not built yet. It only has a specification."
+   ],
+   "unmatched": []
+  }
+ },
+ "en part 2: every component in all states, themes, languages and widths": {
+  "pass": true,
+  "detail": {
+   "components": 75,
+   "examplesDrawn": 1103,
+   "bad": []
+  }
+ },
+ "en part 1: every component in all states, themes, languages and widths": {
+  "pass": true,
+  "detail": {
+   "components": 75,
+   "examplesDrawn": 1122,
+   "bad": []
+  }
+ },
+ "en: whole-page patterns open in a frame, in their states": {
+  "pass": true,
+  "detail": {
+   "adm-01": {
+    "w": 390,
+    "theme": "lozema-white",
+    "h1": 1,
+    "state": "loading"
+   },
+   "adm-02": {
+    "w": 390,
+    "theme": "lozema-white",
+    "h1": 1,
+    "state": "empty"
+   },
+   "adm-03": {
+    "w": 390,
+    "theme": "lozema-white",
+    "h1": 1,
+    "state": "dirty or form"
+   },
+   "adm-05": {
+    "w": 390,
+    "theme": "lozema-white",
+    "h1": 1,
+    "state": "dirty or form"
+   },
+   "adm-07": {
+    "w": 390,
+    "theme": "lozema-white",
+    "h1": 1,
+    "state": "content"
+   },
+   "adm-08": {
+    "w": 390,
+    "theme": "lozema-white",
+    "h1": 1,
+    "state": "dirty or form"
+   },
+   "adm-09": {
+    "w": 390,
+    "theme": "lozema-white",
+    "h1": 1,
+    "state": "empty"
+   },
+   "adm-12": {
+    "w": 390,
+    "theme": "lozema-white",
+    "h1": 1,
+    "state": "content"
+   },
+   "adm-06": {
+    "w": 390,
+    "theme": "lozema-white",
+    "h1": 1,
+    "state": "content"
+   }
+  }
+ }
+}

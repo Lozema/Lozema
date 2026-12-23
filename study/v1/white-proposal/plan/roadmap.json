@@ -1,0 +1,757 @@
+{
+ "note": "Planned folders from study/v1/STRUCTURE.md. The folder src/Lozema.Serenity is named src/Lozema.Bridge, as decided on 22 December 2026. Nothing exists there yet.",
+ "shared_file_rules": [
+  "A path has one owner. Another step that needs a change there asks for it as a small change in the owner's step.",
+  "tokens/ belongs to P-02. White lives in its own folder, so it never edits an Azure file.",
+  "Every component keeps its styles, script, texts and tests in its own folder. The build collects them, so there is no shared list that everybody edits.",
+  "Interface texts live next to each component in ar and en, and the build joins them.",
+  "A step merges only when every check is green on the latest main."
+ ],
+ "steps": [
+  {
+   "id": "B-01",
+   "name": "Visual and speed baseline of the previews",
+   "lane": "Checks",
+   "after": [],
+   "gates": [],
+   "owns": [],
+   "tasks": [],
+   "findings": [],
+   "done_when": "Pictures of three Azure themes and White, two languages, three sizes. Taken twice, identical. Speed measured before and after.",
+   "state": "done"
+  },
+  {
+   "id": "P-01",
+   "name": "Workspace, checks and baselines in the repository",
+   "lane": "Foundation",
+   "after": [
+    "B-01"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "tests/",
+    ".github/workflows/",
+    "build/"
+   ],
+   "tasks": [
+    "IM-01.1"
+   ],
+   "findings": [],
+   "done_when": "A clean checkout builds with one command. The checks of this package run on every change and block it when they fail. Later steps add tests only in a folder of their own under tests/.",
+   "state": "waiting"
+  },
+  {
+   "id": "P-02",
+   "name": "Token layers, Azure themes, icons",
+   "lane": "Foundation",
+   "after": [
+    "P-01"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Core/tokens/",
+    "src/Lozema.Core/icons/"
+   ],
+   "tasks": [
+    "IM-01.2"
+   ],
+   "findings": [
+    "F-027",
+    "F-028"
+   ],
+   "done_when": "2,136 Azure values equal the frozen list",
+   "state": "waiting"
+  },
+  {
+   "id": "P-03",
+   "name": "Arabic text functions and the search rule",
+   "lane": "Foundation",
+   "after": [
+    "P-01"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Core/text/"
+   ],
+   "tasks": [
+    "IM-01.4"
+   ],
+   "findings": [
+    "F-005",
+    "F-006",
+    "F-016",
+    "F-017",
+    "F-019"
+   ],
+   "done_when": "34 bilingual queries and the shared word list pass",
+   "state": "waiting"
+  },
+  {
+   "id": "P-04",
+   "name": "Admin host, database, Arabic first response",
+   "lane": "Server",
+   "after": [
+    "P-01"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.AspNetCore/hosting/",
+    "examples/Lozema.Admin/Host/",
+    "examples/Lozema.Admin/Migrations/"
+   ],
+   "tasks": [
+    "AD-01.1",
+    "AD-01.2",
+    "AD-03.1"
+   ],
+   "findings": [],
+   "done_when": "First run on an empty database by the written steps. The first page is Arabic, right to left",
+   "state": "waiting"
+  },
+  {
+   "id": "P-05",
+   "name": "Direction, focus, type and motion base",
+   "lane": "Foundation",
+   "after": [
+    "P-02"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Core/base/"
+   ],
+   "tasks": [
+    "IM-01.3"
+   ],
+   "findings": [
+    "F-034",
+    "F-057",
+    "F-067",
+    "F-069"
+   ],
+   "done_when": "No physical left or right. Pictures match in both directions",
+   "state": "waiting"
+  },
+  {
+   "id": "P-06",
+   "name": "Old and new value component",
+   "lane": "Components",
+   "after": [
+    "P-02"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Core/components/change/"
+   ],
+   "tasks": [],
+   "findings": [
+    "F-002"
+   ],
+   "done_when": "132 pairs pass, plus empty values, in both directions",
+   "state": "waiting"
+  },
+  {
+   "id": "P-07",
+   "name": "Arabic search in the database",
+   "lane": "Server",
+   "after": [
+    "P-04",
+    "P-03"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.AspNetCore/search/"
+   ],
+   "tasks": [
+    "AD-01.3"
+   ],
+   "findings": [],
+   "done_when": "The same word list as in the browser passes",
+   "state": "waiting"
+  },
+  {
+   "id": "W-01",
+   "name": "Lozema White values",
+   "lane": "White",
+   "after": [
+    "P-02"
+   ],
+   "gates": [
+    "production",
+    "visual"
+   ],
+   "owns": [
+    "src/Lozema.Core/themes/white/"
+   ],
+   "tasks": [],
+   "findings": [
+    "F-009",
+    "F-023",
+    "F-024",
+    "F-025",
+    "F-026",
+    "F-030",
+    "F-041",
+    "F-045",
+    "F-048",
+    "F-062"
+   ],
+   "done_when": "White equals the approved specification. The Azure list is still unchanged",
+   "state": "waiting"
+  },
+  {
+   "id": "P-08",
+   "name": "Buttons, menus, messages",
+   "lane": "Components",
+   "after": [
+    "P-05"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Core/components/actions/",
+    "src/Lozema.Core/components/feedback/"
+   ],
+   "tasks": [
+    "IM-02.1",
+    "IM-02.5"
+   ],
+   "findings": [
+    "F-053"
+   ],
+   "done_when": "Keyboard and accessibility checks in both directions",
+   "state": "waiting"
+  },
+  {
+   "id": "P-09",
+   "name": "Charts and figures",
+   "lane": "Components",
+   "after": [
+    "P-05"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Core/components/charts/"
+   ],
+   "tasks": [
+    "IM-04.2"
+   ],
+   "findings": [
+    "F-001",
+    "F-022",
+    "F-055",
+    "F-056"
+   ],
+   "done_when": "Nine digit amounts fit. Direction and dates are shown and read out",
+   "state": "waiting"
+  },
+  {
+   "id": "P-10",
+   "name": "Theme for the Serenity controls",
+   "lane": "Bridge",
+   "after": [
+    "P-05"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Bridge/theme/"
+   ],
+   "tasks": [
+    "IM-05.1"
+   ],
+   "findings": [],
+   "done_when": "Free Serenity editors, dialogs and menus follow the tokens",
+   "state": "waiting"
+  },
+  {
+   "id": "P-11",
+   "name": "Fields, choices, dates",
+   "lane": "Components",
+   "after": [
+    "P-08",
+    "P-03"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Core/components/fields/"
+   ],
+   "tasks": [
+    "IM-02.2",
+    "IM-02.3",
+    "IM-02.4"
+   ],
+   "findings": [
+    "F-040",
+    "F-049",
+    "F-050",
+    "F-052"
+   ],
+   "done_when": "Arabic digits accepted, one disabled look, field borders reach 3 to 1",
+   "state": "waiting"
+  },
+  {
+   "id": "P-12",
+   "name": "Dialogs, panels, notifications",
+   "lane": "Components",
+   "after": [
+    "P-08"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Core/components/overlays/"
+   ],
+   "tasks": [
+    "IM-03.1"
+   ],
+   "findings": [
+    "F-007",
+    "F-042",
+    "F-043",
+    "F-044",
+    "F-054"
+   ],
+   "done_when": "The page stays locked, focus enters, stays and returns",
+   "state": "waiting"
+  },
+  {
+   "id": "P-13",
+   "name": "Cards, loading and empty states",
+   "lane": "Components",
+   "after": [
+    "P-08"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Core/components/content/"
+   ],
+   "tasks": [
+    "IM-03.4"
+   ],
+   "findings": [],
+   "done_when": "Long and mixed text does not overflow",
+   "state": "waiting"
+  },
+  {
+   "id": "P-14",
+   "name": "Component library site",
+   "lane": "Library",
+   "after": [
+    "P-08"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "docs/"
+   ],
+   "tasks": [
+    "IM-06.1",
+    "IM-06.2"
+   ],
+   "findings": [],
+   "done_when": "Every released component has a page with its states, themes, languages and sizes. It grows with each component step",
+   "state": "waiting"
+  },
+  {
+   "id": "P-15",
+   "name": "Grid adapter",
+   "lane": "Bridge",
+   "after": [
+    "P-10"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Bridge/grid/"
+   ],
+   "tasks": [
+    "IM-05.2"
+   ],
+   "findings": [
+    "F-004",
+    "F-038",
+    "F-065"
+   ],
+   "done_when": "Column names, totals and pages stay in view in the real Serenity grid, pinned column included. 10,000 rows within the budget",
+   "state": "waiting"
+  },
+  {
+   "id": "P-16",
+   "name": "Header and navigation",
+   "lane": "Components",
+   "after": [
+    "P-12"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Core/components/shell/"
+   ],
+   "tasks": [
+    "IM-03.2"
+   ],
+   "findings": [
+    "F-008",
+    "F-010",
+    "F-035"
+   ],
+   "done_when": "Every page is reachable with the menu closed, by mouse, touch and keyboard",
+   "state": "waiting"
+  },
+  {
+   "id": "P-17",
+   "name": "Search and commands",
+   "lane": "Components",
+   "after": [
+    "P-12",
+    "P-03"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Core/components/search/"
+   ],
+   "tasks": [
+    "IM-03.3"
+   ],
+   "findings": [
+    "F-011",
+    "F-013",
+    "F-014",
+    "F-015"
+   ],
+   "done_when": "Keyboard only use. Correct shortcut on a real Mac, no hint on touch",
+   "state": "waiting"
+  },
+  {
+   "id": "P-18",
+   "name": "Forms and filter bar",
+   "lane": "Components",
+   "after": [
+    "P-11",
+    "P-12"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Core/components/forms/",
+    "src/Lozema.Core/components/filters/"
+   ],
+   "tasks": [
+    "IM-03.5"
+   ],
+   "findings": [
+    "F-036",
+    "F-073"
+   ],
+   "done_when": "Filters stay in the address, one step clears them, a panel on phones",
+   "state": "waiting"
+  },
+  {
+   "id": "P-19",
+   "name": "Serenity forms and React bridge",
+   "lane": "Bridge",
+   "after": [
+    "P-10",
+    "P-11"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.Bridge/forms/",
+    "src/Lozema.Bridge/react/"
+   ],
+   "tasks": [
+    "IM-05.3",
+    "IM-05.4"
+   ],
+   "findings": [],
+   "done_when": "Forms from C# definitions work in Arabic and English",
+   "state": "waiting"
+  },
+  {
+   "id": "P-20",
+   "name": "React library",
+   "lane": "React",
+   "after": [
+    "P-18",
+    "P-15",
+    "P-09"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "src/Lozema.React/"
+   ],
+   "tasks": [
+    "IM-04.1",
+    "IM-04.3",
+    "IM-04.4"
+   ],
+   "findings": [],
+   "done_when": "Each component behaves as its core relative",
+   "state": "waiting"
+  },
+  {
+   "id": "P-21",
+   "name": "Sign-in, users and roles",
+   "lane": "Admin",
+   "after": [
+    "P-04",
+    "P-15",
+    "P-19",
+    "P-18"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "examples/Lozema.Admin/Modules/Administration/"
+   ],
+   "tasks": [
+    "AD-02.1",
+    "AD-02.2",
+    "AD-02.3"
+   ],
+   "findings": [
+    "F-018",
+    "F-071",
+    "F-074"
+   ],
+   "done_when": "Every endpoint is called without rights. A person without permission does not find people by name. Invitations and activity per person are planned here, after your decision",
+   "state": "waiting"
+  },
+  {
+   "id": "P-22",
+   "name": "Dashboard",
+   "lane": "Admin",
+   "after": [
+    "P-09",
+    "P-19",
+    "P-21",
+    "P-13"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "examples/Lozema.Admin/Modules/Dashboard/"
+   ],
+   "tasks": [
+    "AD-04.1"
+   ],
+   "findings": [],
+   "done_when": "Figures equal the database, each part fails alone",
+   "state": "waiting"
+  },
+  {
+   "id": "P-23",
+   "name": "Products and orders",
+   "lane": "Admin",
+   "after": [
+    "P-07",
+    "P-18",
+    "P-21"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "examples/Lozema.Admin/Modules/Sales/"
+   ],
+   "tasks": [
+    "AD-04.2",
+    "AD-05.3"
+   ],
+   "findings": [],
+   "done_when": "Workflows end to end, two people editing one record",
+   "state": "waiting"
+  },
+  {
+   "id": "P-24",
+   "name": "Audit log",
+   "lane": "Admin",
+   "after": [
+    "P-06",
+    "P-09",
+    "P-18",
+    "P-21"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "examples/Lozema.Admin/Modules/Audit/"
+   ],
+   "tasks": [
+    "AD-05.2"
+   ],
+   "findings": [
+    "F-003",
+    "F-020",
+    "F-021"
+   ],
+   "done_when": "F-002 proven on real records in both languages. Days follow the time zone of the reader",
+   "state": "waiting"
+  },
+  {
+   "id": "P-25",
+   "name": "Settings, languages and texts",
+   "lane": "Admin",
+   "after": [
+    "P-21",
+    "P-16",
+    "P-17"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "examples/Lozema.Admin/Modules/Settings/"
+   ],
+   "tasks": [
+    "AD-05.1",
+    "AD-03.2"
+   ],
+   "findings": [
+    "F-072"
+   ],
+   "done_when": "Every setting that can be reset shows its default. Secrets are never returned",
+   "state": "waiting"
+  },
+  {
+   "id": "Q-01",
+   "name": "Full automated run",
+   "lane": "Checks",
+   "after": [
+    "P-14",
+    "P-20",
+    "P-22",
+    "P-23",
+    "P-24",
+    "P-25"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "results/"
+   ],
+   "tasks": [
+    "QA-01.1",
+    "QA-02.2",
+    "QA-03.1",
+    "QA-05.1"
+   ],
+   "findings": [],
+   "done_when": "From a clean checkout, with pictures, speed, security, licenses and names",
+   "state": "waiting"
+  },
+  {
+   "id": "Q-02",
+   "name": "Checks by people and on real devices",
+   "lane": "Checks",
+   "after": [
+    "Q-01"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "docs-evidence/"
+   ],
+   "tasks": [
+    "QA-02.1"
+   ],
+   "findings": [],
+   "done_when": "Phones, Safari, Firefox, Windows, NVDA, VoiceOver, TalkBack, in Arabic and English",
+   "state": "waiting"
+  },
+  {
+   "id": "D-01",
+   "name": "Design Freeze",
+   "lane": "Decisions",
+   "after": [
+    "Q-02"
+   ],
+   "gates": [
+    "freeze"
+   ],
+   "owns": [],
+   "tasks": [],
+   "findings": [],
+   "done_when": "Your written decision",
+   "state": "waiting"
+  },
+  {
+   "id": "D-02",
+   "name": "White as the default theme",
+   "lane": "Decisions",
+   "after": [
+    "W-01",
+    "Q-02"
+   ],
+   "gates": [
+    "production",
+    "default"
+   ],
+   "owns": [
+    "src/Lozema.Core/default-theme.json"
+   ],
+   "tasks": [],
+   "findings": [],
+   "done_when": "One setting changes. The way back is tested",
+   "state": "waiting"
+  },
+  {
+   "id": "D-03",
+   "name": "Release candidate",
+   "lane": "Decisions",
+   "after": [
+    "D-01"
+   ],
+   "gates": [
+    "production"
+   ],
+   "owns": [
+    "release/"
+   ],
+   "tasks": [
+    "QA-04.1"
+   ],
+   "findings": [],
+   "done_when": "Builds again from a clean checkout. You decide on the release",
+   "state": "waiting"
+  }
+ ]
+}

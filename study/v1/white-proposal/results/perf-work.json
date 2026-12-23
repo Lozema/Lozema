@@ -1,0 +1,91 @@
+{
+ "before": {
+  "navigation": {
+   "median": 17.5,
+   "p95": 22.4,
+   "samples": 42
+  },
+  "search": {
+   "median": 3,
+   "p95": 4.2,
+   "samples": 120
+  },
+  "table first": {
+   "median": 53.2,
+   "p95": 58.5,
+   "samples": 6
+  },
+  "table sort": {
+   "median": 59,
+   "p95": 63.7,
+   "samples": 6
+  },
+  "table page": {
+   "median": 56.3,
+   "p95": 61.7,
+   "samples": 6
+  },
+  "table filter": {
+   "median": 55.3,
+   "p95": 60.7,
+   "samples": 6
+  },
+  "table selectAll": {
+   "median": 64.9,
+   "p95": 67.7,
+   "samples": 6
+  },
+  "theme switch": {
+   "median": 14,
+   "p95": 18,
+   "samples": 18
+  }
+ },
+ "after": {
+  "navigation": {
+   "median": 21.3,
+   "p95": 28.8,
+   "samples": 42
+  },
+  "search": {
+   "median": 2.7,
+   "p95": 5.2,
+   "samples": 120
+  },
+  "table first": {
+   "median": 54.8,
+   "p95": 56.6,
+   "samples": 6
+  },
+  "table sort": {
+   "median": 65.2,
+   "p95": 70.5,
+   "samples": 6
+  },
+  "table page": {
+   "median": 58.5,
+   "p95": 61,
+   "samples": 6
+  },
+  "table filter": {
+   "median": 57.7,
+   "p95": 61.8,
+   "samples": 6
+  },
+  "table selectAll": {
+   "median": 64,
+   "p95": 67.8,
+   "samples": 6
+  },
+  "theme switch": {
+   "median": 10.7,
+   "p95": 17,
+   "samples": 18
+  },
+  "theme switch to White": {
+   "median": 18.4,
+   "p95": 18.7,
+   "samples": 6
+  }
+ }
+}

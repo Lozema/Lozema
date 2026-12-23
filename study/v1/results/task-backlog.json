@@ -269,8 +269,8 @@
   "out": "architecture-proposal.md with decision records",
   "acc": "Alternatives and trade-offs stated; proposed and verified are kept apart.",
   "status": "Review",
-  "ev": "Three options compared; option A recommended. Bridge tested with a field, the grid and a dialog. C# not run.",
-  "appr": "Owner approves the decisions at G1."
+  "ev": "Three options compared. The owner selected option A on 2026-12-22. Bridge tested with a field, the grid and a dialog. C# not run.",
+  "appr": "Option A selected by the owner. The other decisions wait for G1."
  },
  {
   "id": "ST-22",
@@ -351,6 +351,58 @@
   "appr": "A private link needs no approval. Any public domain needs the owner's approval of the destination."
  },
  {
+  "id": "PV-06",
+  "stage": 6,
+  "title": "Second color audit and revised preview",
+  "obj": "Measure every color of the owner's chosen theme and rebuild the preview's colors from it.",
+  "deps": "PV-05",
+  "src": "Owner review of 2026-12-22, parts 2, 3 and 4",
+  "out": "color-inventory.md, .csv and .json; design-tokens.md; preview revision P2",
+  "acc": "Every listed area has a measured value, a source and a token; no estimated color; all 172 components keep their functions.",
+  "status": "Review",
+  "ev": "298 entries. 316 automatic comparisons between P2 and the reference match. All preview tests ran again; see preview-test-report.md.",
+  "appr": "Owner approves the revised design at G1."
+ },
+ {
+  "id": "PV-07",
+  "stage": 6,
+  "title": "Before and after comparison",
+  "obj": "Show the reference values, P1 and P2 side by side.",
+  "deps": "PV-06",
+  "src": "Owner review of 2026-12-22, part 5",
+  "out": "visual-comparison.md; visual-comparison/index.html",
+  "acc": "Pictures, swatches and remaining differences are shown; reference pictures stay outside the repository.",
+  "status": "Review",
+  "ev": "8 page pairs and all changed colors. The version with reference pictures is in the owner's private files.",
+  "appr": "None. Research is authorized by the owner decisions of 2026-12-22."
+ },
+ {
+  "id": "PV-08",
+  "stage": 6,
+  "title": "Licensed fonts",
+  "obj": "Replace the system fonts in the preview.",
+  "deps": "PV-06",
+  "src": "Owner message of 2026-12-22, 12:22 UTC",
+  "out": "preview/assets/fonts; source-register.md",
+  "acc": "Latin and Arabic fonts have an open license and load from the preview itself; no text overflows.",
+  "status": "Review",
+  "ev": "Poppins and IBM Plex Sans Arabic, both SIL OFL 1.1. Tests in preview-test-report.md.",
+  "appr": "Owner approves the choice of fonts at G1."
+ },
+ {
+  "id": "PV-09",
+  "stage": 6,
+  "title": "Three themes",
+  "obj": "Offer Lozema Azure Classic, Accessible and Dark on one token file.",
+  "deps": "PV-06, PV-08",
+  "src": "Owner message of 2026-12-22, 12:26 UTC",
+  "out": "themes.md; theme-adjustments.json; design-tokens.json; preview revision P3 with a selector, a saved choice and a comparison page",
+  "acc": "Classic equals the measured values; Accessible and Dark have no contrast finding; no component style names a theme; each theme is tested alone in Arabic and English.",
+  "status": "Review",
+  "ev": "themes.md and preview-test-report.md.",
+  "appr": "Owner approves the revised design at G1."
+ },
+ {
   "id": "RV-01",
   "stage": 7,
   "title": "Coverage and risk review",
@@ -381,12 +433,12 @@
   "stage": 7,
   "title": "G1 owner review",
   "obj": "Present the preview and implementation plan and stop.",
-  "deps": "PV-05, RV-02",
-  "src": "STRUCTURE G1; prompt 07; project instructions 8",
+  "deps": "PV-07, PV-09, RV-02",
+  "src": "STRUCTURE G1; prompt 07; project instructions 8; owner review of 2026-12-22, part 6",
   "out": "approval-checklist.md; handoff.md",
   "acc": "Written approval names the preview revision and the implementation scope.",
   "status": "In Progress",
-  "ev": "approval-checklist.md and handoff.md are ready. Waiting for the owner.",
+  "ev": "P1: the owner did not accept the colors, 2026-12-22. P2 and the plan were approved at 12:22 UTC and put on hold at 12:26 UTC. P3 is submitted. Waiting for the owner.",
   "appr": "GATE G1. Only Husam can approve, in writing, both the preview and the plan."
  },
  {
@@ -397,7 +449,7 @@
   "deps": "RV-03",
   "src": "Prompt 08",
   "out": "src/Lozema.Core",
-  "acc": "Both directions and all themes pass visual checks.",
+  "acc": "Both directions and all three themes pass visual checks; no component style names a theme.",
   "status": "Blocked",
   "ev": "None.",
   "appr": "BLOCKED by G1. Needs Husam's written approval of the preview and the plan."
@@ -448,7 +500,7 @@
   "obj": "Connect Lozema styles and components to Serenity widgets.",
   "deps": "IM-01, ST-21 decision",
   "src": "Prompt 08",
-  "out": "src/Lozema.Serenity",
+  "out": "src/Lozema.Bridge, the name chosen by the owner on 2026-12-22; STRUCTURE.md still lists it as src/Lozema.Serenity",
   "acc": "Works with free packages only; no duplicate runtime without a decision record.",
   "status": "Blocked",
   "ev": "None.",
@@ -527,7 +579,7 @@
   "deps": "AD-02",
   "src": "Prompt 09",
   "out": "Admin modules",
-  "acc": "Changes are audited with user and time.",
+  "acc": "Changes are audited with user and time; the chosen theme is stored with the user account.",
   "status": "Blocked",
   "ev": "None.",
   "appr": "BLOCKED by G1. Needs Husam's written approval of the preview and the plan."
@@ -572,11 +624,24 @@
   "appr": "BLOCKED by G1. Needs Husam's written approval of the preview and the plan."
  },
  {
+  "id": "QA-05",
+  "stage": 10,
+  "title": "Branding and naming audit",
+  "obj": "Make sure that the product presents itself only as Lozema.",
+  "deps": "QA-01",
+  "src": "Owner's Independent Branding and Naming Policy, 2026-12-22",
+  "out": "Automated branding check; branding-audit.md",
+  "acc": "No Serenity, Serene or StartSharp branding in the areas listed under Branding and naming policy; every remaining mention is on the allowed list; legal notices are complete.",
+  "status": "Blocked",
+  "ev": "None.",
+  "appr": "BLOCKED by G1. Needs Husam's written approval of the preview and the plan."
+ },
+ {
   "id": "QA-04",
   "stage": 10,
   "title": "Release candidate",
   "obj": "Prepare packages, documentation and rollback plan.",
-  "deps": "QA-02, QA-03",
+  "deps": "QA-02, QA-03, QA-05",
   "src": "Prompt 10",
   "out": "Release candidate",
   "acc": "Reproducible from a clean checkout.",

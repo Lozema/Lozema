@@ -1,0 +1,233 @@
+{
+ "note": "Chromium on a cloud machine. Compare the columns, do not read the times as those of a user device. The simulated product request takes 120 ms by design in the pilot; the page of today reads from memory, with no request.",
+ "size": {
+  "before": {
+   "jsKB": 442,
+   "jsGzipKB": 140.3,
+   "cssKB": 103.1,
+   "cssGzipKB": 18.7
+  },
+  "after": {
+   "jsKB": 540.4,
+   "jsGzipKB": 177.4,
+   "cssKB": 111.1,
+   "cssGzipKB": 20.9
+  },
+  "added": [
+   {
+    "file": "media-gallery.js",
+    "KB": 12.6,
+    "gzipKB": 4.8
+   },
+   {
+    "file": "pilot-media.js",
+    "KB": 0.8,
+    "gzipKB": 0.5
+   },
+   {
+    "file": "product-page.js",
+    "KB": 32.6,
+    "gzipKB": 11.9
+   },
+   {
+    "file": "product-sample.js",
+    "KB": 7.4,
+    "gzipKB": 3.5
+   },
+   {
+    "file": "product-schema.js",
+    "KB": 29.2,
+    "gzipKB": 10.3
+   },
+   {
+    "file": "record-page.css",
+    "KB": 8,
+    "gzipKB": 2.2
+   },
+   {
+    "file": "record-page.js",
+    "KB": 15.8,
+    "gzipKB": 6.1
+   }
+  ]
+ },
+ "load": {
+  "fast": {
+   "before": {
+    "firstPaint": 192,
+    "formReady": 164.6,
+    "elements": 189,
+    "kilobytes": 364.9,
+    "imageKilobytes": 0,
+    "requests": 20
+   },
+   "classicSameFields": {
+    "firstPaint": 164,
+    "formReady": 257.4,
+    "elements": 492,
+    "kilobytes": 805.6,
+    "imageKilobytes": 399.7,
+    "requests": 35
+   },
+   "classicFull": {
+    "firstPaint": 160,
+    "formReady": 296.3,
+    "elements": 1224,
+    "kilobytes": 805.6,
+    "imageKilobytes": 399.7,
+    "requests": 35
+   },
+   "tabbedFull": {
+    "firstPaint": 164,
+    "formReady": 240.1,
+    "elements": 281,
+    "kilobytes": 444.8,
+    "imageKilobytes": 59.1,
+    "requests": 27
+   }
+  },
+  "slow": {
+   "before": {
+    "firstPaint": 1768,
+    "formReady": 1783.7,
+    "elements": 189,
+    "kilobytes": 364.9,
+    "imageKilobytes": 0,
+    "requests": 20
+   },
+   "classicSameFields": {
+    "firstPaint": 1788,
+    "formReady": 2166.4,
+    "elements": 492,
+    "kilobytes": 805.6,
+    "imageKilobytes": 399.7,
+    "requests": 35
+   },
+   "classicFull": {
+    "firstPaint": 1800,
+    "formReady": 2435.3,
+    "elements": 1224,
+    "kilobytes": 805.6,
+    "imageKilobytes": 399.7,
+    "requests": 35
+   },
+   "tabbedFull": {
+    "firstPaint": 1808,
+    "formReady": 2178.5,
+    "elements": 281,
+    "kilobytes": 444.8,
+    "imageKilobytes": 59.1,
+    "requests": 27
+   }
+  }
+ },
+ "work": {
+  "product-1": {
+   "layout switch": {
+    "median": 28.8,
+    "p95": 41.2,
+    "samples": 12
+   },
+   "first tab opening": {
+    "median": 14.1,
+    "p95": 19,
+    "samples": 9
+   },
+   "tab switch": {
+    "median": 10.1,
+    "p95": 17.8,
+    "samples": 27
+   },
+   "typing": {
+    "median": 9.4,
+    "p95": 10.4,
+    "samples": 20
+   },
+   "requestsDuringAllOfThis": {
+    "load": 0,
+    "save": 0,
+    "upload": 0
+   }
+  },
+  "product-9001": {
+   "layout switch": {
+    "median": 44.9,
+    "p95": 60.6,
+    "samples": 12
+   },
+   "first tab opening": {
+    "median": 17.7,
+    "p95": 25.9,
+    "samples": 9
+   },
+   "tab switch": {
+    "median": 12.9,
+    "p95": 26.1,
+    "samples": 27
+   },
+   "typing": {
+    "median": 10.3,
+    "p95": 13.8,
+    "samples": 20
+   },
+   "requestsDuringAllOfThis": {
+    "load": 0,
+    "save": 0,
+    "upload": 0
+   }
+  },
+  "before": {
+   "typing": {
+    "median": 9.6,
+    "p95": 10,
+    "samples": 20
+   }
+  }
+ },
+ "memory": {
+  "base-app": {
+   "start": {
+    "megabytes": 2.44,
+    "nodes": 800,
+    "listeners": 80
+   },
+   "after6products": {
+    "megabytes": 2.69,
+    "nodes": 5378,
+    "listeners": 243
+   },
+   "after46products": {
+    "megabytes": 3,
+    "nodes": 26138,
+    "listeners": 1203
+   }
+  },
+  "app": {
+   "start": {
+    "megabytes": 2.78,
+    "nodes": 2517,
+    "listeners": 114
+   },
+   "after6products": {
+    "megabytes": 3.1,
+    "nodes": 5392,
+    "listeners": 187
+   },
+   "after46products": {
+    "megabytes": 3.38,
+    "nodes": 5392,
+    "listeners": 187
+   },
+   "after10switches": {
+    "megabytes": 3.46,
+    "nodes": 6606,
+    "listeners": 187
+   },
+   "after210switches": {
+    "megabytes": 3.53,
+    "nodes": 6606,
+    "listeners": 187
+   }
+  }
+ }
+}

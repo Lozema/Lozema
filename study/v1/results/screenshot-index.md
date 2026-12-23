@@ -2,6 +2,10 @@
 
 Captured 2026-12-22 from https://demo.serenity.is/ with the published demo account. Theme Carbon, light and English unless stated. The images show a commercial product, so they are kept in the project's private files and not in this repository.
 
+## Azure color audit
+
+For the second color audit, 35 views in English and 24 in Arabic were captured in the theme Azure, each in light and in dark. File names are in color-inventory.md. Folder: `lozema/private-evidence/v2/ref/`.
+
 ## Page views
 
 90 pages, each at 1440x900 (suffix `d`), 768x1024 (`t`) and 390x844 (`m`). File name: page ID plus suffix, for example `R004-d`. Page IDs are in route-inventory.md.

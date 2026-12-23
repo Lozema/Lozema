@@ -1,0 +1,40 @@
+{
+ "the frozen file matches the untouched P3 copy": {
+  "pass": true,
+  "detail": {
+   "sha256": "cbe111530832d3d0255e3c641b027b96d5d5bee6b705046672d38062531a3b81"
+  }
+ },
+ "2,136 values compared": {
+  "pass": true,
+  "detail": {
+   "names": 267,
+   "modes": 4,
+   "languages": 2,
+   "values": 2136,
+   "inTheThreeAzureThemes": 1602,
+   "inHighContrast": 534,
+   "directColorValues": 1648
+  }
+ },
+ "no value changed": {
+  "pass": true,
+  "detail": {
+   "different": 0,
+   "list": []
+  }
+ },
+ "no name removed": {
+  "pass": true,
+  "detail": []
+ },
+ "self-test: one changed color is caught": {
+  "pass": true,
+  "detail": [
+   "azure-dark|ar|--lozema-bg-field",
+   "azure-dark|ar|--lozema-bg-page",
+   "azure-dark|en|--lozema-bg-field",
+   "azure-dark|en|--lozema-bg-page"
+  ]
+ }
+}

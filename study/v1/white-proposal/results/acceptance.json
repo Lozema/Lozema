@@ -1,0 +1,207 @@
+{
+ "F-013 no shortcut hint on touch": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": []
+  }
+ },
+ "F-056 neighboring chart colors stay apart for color-blind people": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": {
+    "distance": [
+     [
+      "1-2 protan",
+      33.6
+     ],
+     [
+      "1-2 deutan",
+      37.6
+     ],
+     [
+      "2-3 protan",
+      9.1
+     ],
+     [
+      "2-3 deutan",
+      15.7
+     ],
+     [
+      "3-4 protan",
+      22.8
+     ],
+     [
+      "3-4 deutan",
+      17.9
+     ],
+     [
+      "4-5 protan",
+      32.8
+     ],
+     [
+      "4-5 deutan",
+      32.6
+     ]
+    ],
+    "contrast": [
+     4.88,
+     3.68,
+     4.49,
+     5.93,
+     3.25
+    ]
+   }
+  }
+ },
+ "F-001 nine digit amount at 1440": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "F-020 full rows visible at 1280 x 760, needs 12": {
+  "pass": true,
+  "detail": {
+   "met": false,
+   "value": 6
+  }
+ },
+ "F-069 no motion when less motion is asked for": {
+  "pass": true,
+  "detail": {
+   "met": true
+  }
+ },
+ "F-001 nine digit amount at 992": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "F-036 first row at 330 or higher on a phone": {
+  "pass": true,
+  "detail": {
+   "met": false,
+   "value": 372
+  }
+ },
+ "F-026 no glow in print": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": "none"
+  }
+ },
+ "F-001 nine digit amount at 390": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "F-026 no glow in forced colors": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": "none"
+  }
+ },
+ "F-038 full rows visible at 1920 x 1080, needs 21": {
+  "pass": true,
+  "detail": {
+   "met": false,
+   "value": 19
+  }
+ },
+ "F-015 focus returns to the search button": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": "btn search-btn"
+  }
+ },
+ "F-003 filters work together": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": [
+    "1-20 of 79Rows102050100P",
+    "1-20 of 33Rows102050100P",
+    "1-20 of 21Rows102050100P"
+   ]
+  }
+ },
+ "F-003 filters are kept in the address": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": "audit?mod=products&act=edit"
+  }
+ },
+ "F-003 a saved address opens the same list": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": "1-20 of 21Rows102050100P"
+  }
+ },
+ "F-003 one step reset": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": [
+    "1-20 of 79Rows102050100P",
+    "#audit"
+   ]
+  }
+ },
+ "F-003 orders keep period and status in the address": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": [
+    "1-20 of 61Total of all r",
+    "1-7 of 7Total of all res",
+    "orders?st=new&from=2026-11-23&to=2026-12-22"
+   ]
+  }
+ },
+ "F-003 products keep filters in the address": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": [
+    "1-20 of 35Total of all r",
+    "products?stock=low"
+   ]
+  }
+ },
+ "F-071 search among 500 people": {
+  "pass": true,
+  "detail": {
+   "met": true,
+   "value": {
+    "rows": 1
+   }
+  }
+ }
+}

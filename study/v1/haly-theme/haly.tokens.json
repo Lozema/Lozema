@@ -1,0 +1,873 @@
+{
+ "theme": "haly",
+ "name": "Haly Teal",
+ "primitives": {
+  "h-white": {
+   "value": "#ffffff",
+   "kind": "measured",
+   "role": "cards, menus, text on dark"
+  },
+  "h-ink-25": {
+   "value": "#fafafa",
+   "kind": "measured",
+   "role": "page behind cards"
+  },
+  "h-ink-50": {
+   "value": "#f7f7f7",
+   "kind": "measured",
+   "role": "table header, filter bar, quiet panels"
+  },
+  "h-ink-75": {
+   "value": "#f5f9fa",
+   "kind": "measured",
+   "role": "item under the pointer in menus and navigation"
+  },
+  "h-ink-100": {
+   "value": "#ebedee",
+   "kind": "measured",
+   "role": "row under the pointer, group row"
+  },
+  "h-ink-150": {
+   "value": "#e7e7e7",
+   "kind": "measured",
+   "role": "thin divider"
+  },
+  "h-ink-200": {
+   "value": "#d3d5d8",
+   "kind": "measured",
+   "role": "divider, disabled field and button"
+  },
+  "h-ink-500": {
+   "value": "#868d95",
+   "kind": "measured",
+   "role": "field edge"
+  },
+  "h-ink-600": {
+   "value": "#5e6a78",
+   "kind": "measured",
+   "role": "secondary information, placeholder"
+  },
+  "h-ink-650": {
+   "value": "#525d6b",
+   "kind": "adjusted",
+   "role": "text on a disabled surface; #5e6a78 has 3.75:1 there"
+  },
+  "h-ink-700": {
+   "value": "#404959",
+   "kind": "measured",
+   "role": "secondary text, fifth chart color"
+  },
+  "h-ink-900": {
+   "value": "#232f3e",
+   "kind": "measured",
+   "role": "main text and headings"
+  },
+  "h-teal-50": {
+   "value": "#e4f2f3",
+   "kind": "measured",
+   "role": "tinted panel, current page in navigation"
+  },
+  "h-teal-75": {
+   "value": "#e2ecee",
+   "kind": "measured",
+   "role": "secondary button under the pointer"
+  },
+  "h-teal-500": {
+   "value": "#138296",
+   "kind": "measured",
+   "role": "main button, focus, active marks"
+  },
+  "h-teal-600": {
+   "value": "#007587",
+   "kind": "measured",
+   "role": "links and outlined button labels"
+  },
+  "h-teal-700": {
+   "value": "#006171",
+   "kind": "measured",
+   "role": "main button and links under the pointer, icon of the current page"
+  },
+  "h-teal-150": {
+   "value": "#d3e4e7",
+   "kind": "derived",
+   "role": "quiet text on the header search box"
+  },
+  "h-brown-500": {
+   "value": "#7d7772",
+   "kind": "derived",
+   "role": "thin line on the rail"
+  },
+  "h-brown-700": {
+   "value": "#47423e",
+   "kind": "chosen",
+   "role": "application header and rail; the measured header is #002f36"
+  },
+  "h-brown-900": {
+   "value": "#34302d",
+   "kind": "derived",
+   "role": "search box, pointer and current area on the header and rail"
+  },
+  "h-cyan-100": {
+   "value": "#e2f4f8",
+   "kind": "measured",
+   "role": "chosen option and chosen row"
+  },
+  "h-cyan-150": {
+   "value": "#d6eef4",
+   "kind": "derived",
+   "role": "chosen row under the pointer"
+  },
+  "h-blue-50": {
+   "value": "#ebf7ff",
+   "kind": "measured",
+   "role": "information panel"
+  },
+  "h-blue-200": {
+   "value": "#b5d6f0",
+   "kind": "derived",
+   "role": "edge of an information panel"
+  },
+  "h-blue-500": {
+   "value": "#0b6fc2",
+   "kind": "measured",
+   "role": "information mark"
+  },
+  "h-blue-600": {
+   "value": "#2162a1",
+   "kind": "measured",
+   "role": "information text"
+  },
+  "h-green-50": {
+   "value": "#ecf1e5",
+   "kind": "measured",
+   "role": "success surface"
+  },
+  "h-green-200": {
+   "value": "#c0d2ac",
+   "kind": "derived",
+   "role": "edge of a success panel"
+  },
+  "h-green-600": {
+   "value": "#387010",
+   "kind": "measured",
+   "role": "success text and solid badge"
+  },
+  "h-green-800": {
+   "value": "#2a540c",
+   "kind": "derived",
+   "role": "text on the success surface"
+  },
+  "h-red-50": {
+   "value": "#fceef1",
+   "kind": "derived",
+   "role": "error surface"
+  },
+  "h-red-200": {
+   "value": "#efb3c1",
+   "kind": "derived",
+   "role": "edge of an error panel"
+  },
+  "h-red-600": {
+   "value": "#cc0b3a",
+   "kind": "measured",
+   "role": "error text, mark and field edge"
+  },
+  "h-red-700": {
+   "value": "#a5082e",
+   "kind": "derived",
+   "role": "danger button under the pointer"
+  },
+  "h-red-800": {
+   "value": "#860725",
+   "kind": "derived",
+   "role": "text on the error surface"
+  },
+  "h-orange-600": {
+   "value": "#b34126",
+   "kind": "measured",
+   "role": "fourth chart color"
+  },
+  "h-amber-50": {
+   "value": "#fff4e0",
+   "kind": "derived",
+   "role": "warning surface"
+  },
+  "h-amber-200": {
+   "value": "#f0c98a",
+   "kind": "derived",
+   "role": "edge of a warning panel"
+  },
+  "h-amber-500": {
+   "value": "#c4721a",
+   "kind": "adjusted",
+   "role": "second chart color and warning mark; the measured #de973b has 2.44:1 on white"
+  },
+  "h-amber-800": {
+   "value": "#8a4b00",
+   "kind": "derived",
+   "role": "warning text"
+  }
+ },
+ "semantic": {
+  "bg-page": {
+   "primitive": "h-ink-25",
+   "value": "#fafafa",
+   "role": "page behind the cards"
+  },
+  "bg-surface": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "cards and panels"
+  },
+  "bg-raised": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "dialogs, notifications, save bar"
+  },
+  "bg-field": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "inside of a field"
+  },
+  "bg-menu": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "menus"
+  },
+  "bg-subtle": {
+   "primitive": "h-ink-50",
+   "value": "#f7f7f7",
+   "role": "quiet area inside a card"
+  },
+  "bg-hover": {
+   "primitive": "h-ink-100",
+   "value": "#ebedee",
+   "role": "quiet control under the pointer"
+  },
+  "bg-menu-hover": {
+   "primitive": "h-ink-100",
+   "value": "#ebedee",
+   "role": "menu item under the pointer or focused, pressed button"
+  },
+  "bg-option": {
+   "primitive": "h-cyan-100",
+   "value": "#e2f4f8",
+   "role": "current option in a list"
+  },
+  "text-on-option": {
+   "primitive": "h-ink-900",
+   "value": "#232f3e",
+   "role": "text of the current option"
+  },
+  "bg-search-option": {
+   "primitive": "h-cyan-100",
+   "value": "#e2f4f8",
+   "role": "current result in search"
+  },
+  "bg-selected": {
+   "primitive": "h-cyan-100",
+   "value": "#e2f4f8",
+   "role": "chosen row, choice or card"
+  },
+  "bg-active": {
+   "primitive": "h-cyan-150",
+   "value": "#d6eef4",
+   "role": "chosen row under the pointer"
+  },
+  "bg-disabled": {
+   "primitive": "h-ink-200",
+   "value": "#d3d5d8",
+   "role": "disabled field"
+  },
+  "text-primary": {
+   "primitive": "h-ink-900",
+   "value": "#232f3e",
+   "role": "main text"
+  },
+  "text-field": {
+   "primitive": "h-ink-900",
+   "value": "#232f3e",
+   "role": "typed text"
+  },
+  "text-secondary": {
+   "primitive": "h-ink-700",
+   "value": "#404959",
+   "role": "supporting text"
+  },
+  "text-muted": {
+   "primitive": "h-ink-600",
+   "value": "#5e6a78",
+   "role": "hints, dates, captions"
+  },
+  "text-placeholder": {
+   "primitive": "h-ink-600",
+   "value": "#5e6a78",
+   "role": "example text in a field"
+  },
+  "text-disabled": {
+   "primitive": "h-ink-650",
+   "value": "#525d6b",
+   "role": "text of a disabled control"
+  },
+  "text-link": {
+   "primitive": "h-teal-600",
+   "value": "#007587",
+   "role": "links"
+  },
+  "text-link-hover": {
+   "primitive": "h-teal-700",
+   "value": "#006171",
+   "role": "links under the pointer and on a chosen row"
+  },
+  "text-on-action": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "text on the main button and on marks"
+  },
+  "text-section": {
+   "primitive": "h-ink-900",
+   "value": "#232f3e",
+   "role": "section headings"
+  },
+  "icon-button": {
+   "primitive": "h-ink-600",
+   "value": "#5e6a78",
+   "role": "icons inside quiet controls"
+  },
+  "border-subtle": {
+   "primitive": "h-ink-150",
+   "value": "#e7e7e7",
+   "role": "card edge and divider"
+  },
+  "border-default": {
+   "primitive": "h-ink-200",
+   "value": "#d3d5d8",
+   "role": "stronger divider"
+  },
+  "border-control": {
+   "primitive": "h-ink-500",
+   "value": "#868d95",
+   "role": "field, checkbox and radio edge"
+  },
+  "border-control-hover": {
+   "primitive": "h-ink-600",
+   "value": "#5e6a78",
+   "role": "field edge under the pointer"
+  },
+  "border-menu": {
+   "primitive": "h-ink-200",
+   "value": "#d3d5d8",
+   "role": "menu edge"
+  },
+  "border-focus": {
+   "primitive": "h-teal-500",
+   "value": "#138296",
+   "role": "keyboard focus"
+  },
+  "field-focus-edge": {
+   "primitive": "h-teal-500",
+   "value": "#138296",
+   "role": "edge of the field in use"
+  },
+  "ring-field": {
+   "primitive": "h-teal-500",
+   "value": "#138296",
+   "role": "ring of the field in use"
+  },
+  "action-bg": {
+   "primitive": "h-teal-500",
+   "value": "#138296",
+   "role": "main button"
+  },
+  "action-bg-hover": {
+   "primitive": "h-teal-700",
+   "value": "#006171",
+   "role": "main button under the pointer or pressed"
+  },
+  "accent": {
+   "primitive": "h-teal-500",
+   "value": "#138296",
+   "role": "checked controls, progress, chosen edges"
+  },
+  "bg-picked": {
+   "primitive": "h-teal-500",
+   "value": "#138296",
+   "role": "chosen day"
+  },
+  "bg-menu-checked": {
+   "primitive": "h-cyan-100",
+   "value": "#e2f4f8",
+   "role": "checked menu item"
+  },
+  "text-menu-checked": {
+   "primitive": "h-ink-900",
+   "value": "#232f3e",
+   "role": "text of a checked menu item"
+  },
+  "bg-mark": {
+   "primitive": "h-teal-50",
+   "value": "#e4f2f3",
+   "role": "matching letters in search"
+  },
+  "header-bg": {
+   "primitive": "h-brown-700",
+   "value": "#47423e",
+   "role": "application header and rail"
+  },
+  "header-text": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "text in the header"
+  },
+  "header-icon": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "icons in the header"
+  },
+  "header-hover": {
+   "primitive": "h-brown-900",
+   "value": "#34302d",
+   "role": "header button under the pointer or open"
+  },
+  "header-edge": {
+   "primitive": "h-brown-700",
+   "value": "#47423e",
+   "role": "lower edge of the header"
+  },
+  "header-focus": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "keyboard focus in the header"
+  },
+  "rail-active-bg": {
+   "primitive": "h-brown-900",
+   "value": "#34302d",
+   "role": "current area in the rail"
+  },
+  "rail-active-icon": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "icon of the current area"
+  },
+  "rail-line": {
+   "primitive": "h-brown-500",
+   "value": "#7d7772",
+   "role": "divider in the rail"
+  },
+  "nav-bg": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "side menu"
+  },
+  "nav-text": {
+   "primitive": "h-ink-700",
+   "value": "#404959",
+   "role": "side menu item"
+  },
+  "nav-icon": {
+   "primitive": "h-ink-600",
+   "value": "#5e6a78",
+   "role": "side menu icon"
+  },
+  "nav-active-bg": {
+   "primitive": "h-teal-50",
+   "value": "#e4f2f3",
+   "role": "current page"
+  },
+  "nav-active-text": {
+   "primitive": "h-ink-900",
+   "value": "#232f3e",
+   "role": "text of the current page"
+  },
+  "nav-active-icon": {
+   "primitive": "h-teal-700",
+   "value": "#006171",
+   "role": "icon of the current page"
+  },
+  "nav-hover-bg": {
+   "primitive": "h-ink-75",
+   "value": "#f5f9fa",
+   "role": "side menu item under the pointer"
+  },
+  "nav-hover-text": {
+   "primitive": "h-ink-900",
+   "value": "#232f3e",
+   "role": "its text"
+  },
+  "nav-hover-icon": {
+   "primitive": "h-ink-900",
+   "value": "#232f3e",
+   "role": "its icon"
+  },
+  "nav-section": {
+   "primitive": "h-ink-700",
+   "value": "#404959",
+   "role": "section name in the side menu"
+  },
+  "grid-head-bg": {
+   "primitive": "h-ink-50",
+   "value": "#f7f7f7",
+   "role": "table header"
+  },
+  "grid-head-text": {
+   "primitive": "h-ink-700",
+   "value": "#404959",
+   "role": "column names"
+  },
+  "grid-foot-bg": {
+   "primitive": "h-ink-50",
+   "value": "#f7f7f7",
+   "role": "totals row"
+  },
+  "grid-alt": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "every second row"
+  },
+  "grid-row-hover": {
+   "primitive": "h-ink-100",
+   "value": "#ebedee",
+   "role": "row under the pointer"
+  },
+  "grid-group": {
+   "primitive": "h-ink-100",
+   "value": "#ebedee",
+   "role": "group row"
+  },
+  "grid-line": {
+   "primitive": "h-ink-150",
+   "value": "#e7e7e7",
+   "role": "line between rows"
+  },
+  "tab-text": {
+   "primitive": "h-ink-700",
+   "value": "#404959",
+   "role": "tab"
+  },
+  "tab-active": {
+   "primitive": "h-ink-900",
+   "value": "#232f3e",
+   "role": "current tab"
+  },
+  "tab-line": {
+   "primitive": "h-teal-500",
+   "value": "#138296",
+   "role": "line under the current tab"
+  },
+  "stat-a-bg": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "figure card"
+  },
+  "stat-b-bg": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "every second figure card"
+  },
+  "stat-text": {
+   "primitive": "h-ink-900",
+   "value": "#232f3e",
+   "role": "figure"
+  },
+  "stat-mark": {
+   "primitive": "h-teal-500",
+   "value": "#138296",
+   "role": "small chart in a figure card"
+  },
+  "stat-soft": {
+   "primitive": "h-ink-700",
+   "value": "#404959",
+   "role": "label of a figure"
+  },
+  "stat-up": {
+   "primitive": "h-green-600",
+   "value": "#387010",
+   "role": "better than before"
+  },
+  "stat-down": {
+   "primitive": "h-red-600",
+   "value": "#cc0b3a",
+   "role": "worse than before"
+  },
+  "stat-link": {
+   "primitive": "h-teal-600",
+   "value": "#007587",
+   "role": "link in a figure card"
+  },
+  "track": {
+   "primitive": "h-ink-150",
+   "value": "#e7e7e7",
+   "role": "empty part of a progress bar, loading placeholder"
+  },
+  "code-text": {
+   "primitive": "h-ink-700",
+   "value": "#404959",
+   "role": "codes and numbers in code style"
+  },
+  "success-text": {
+   "primitive": "h-green-600",
+   "value": "#387010",
+   "role": "success text and icon"
+  },
+  "success-bg": {
+   "primitive": "h-green-50",
+   "value": "#ecf1e5",
+   "role": "success surface"
+  },
+  "success-on-bg": {
+   "primitive": "h-green-800",
+   "value": "#2a540c",
+   "role": "text on the success surface"
+  },
+  "success-edge": {
+   "primitive": "h-green-200",
+   "value": "#c0d2ac",
+   "role": "success edge"
+  },
+  "success-solid": {
+   "primitive": "h-green-600",
+   "value": "#387010",
+   "role": "solid success mark"
+  },
+  "toast-success-bg": {
+   "primitive": "h-green-600",
+   "value": "#387010",
+   "role": "success message"
+  },
+  "toast-danger-bg": {
+   "primitive": "h-red-600",
+   "value": "#cc0b3a",
+   "role": "error message"
+  },
+  "danger-text": {
+   "primitive": "h-red-600",
+   "value": "#cc0b3a",
+   "role": "error text and icon"
+  },
+  "danger-bg": {
+   "primitive": "h-red-50",
+   "value": "#fceef1",
+   "role": "error surface"
+  },
+  "danger-on-bg": {
+   "primitive": "h-red-800",
+   "value": "#860725",
+   "role": "text on the error surface"
+  },
+  "danger-edge": {
+   "primitive": "h-red-200",
+   "value": "#efb3c1",
+   "role": "error edge"
+  },
+  "danger-field": {
+   "primitive": "h-red-600",
+   "value": "#cc0b3a",
+   "role": "edge of a wrong field"
+  },
+  "danger-action-bg": {
+   "primitive": "h-red-600",
+   "value": "#cc0b3a",
+   "role": "danger button, count mark"
+  },
+  "danger-action-hover": {
+   "primitive": "h-red-700",
+   "value": "#a5082e",
+   "role": "danger button under the pointer"
+  },
+  "danger-on-action": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "role": "text on the danger button"
+  },
+  "warning-text": {
+   "primitive": "h-amber-800",
+   "value": "#8a4b00",
+   "role": "warning text"
+  },
+  "warning-solid": {
+   "primitive": "h-amber-500",
+   "value": "#c4721a",
+   "role": "warning icon and bar"
+  },
+  "warning-bg": {
+   "primitive": "h-amber-50",
+   "value": "#fff4e0",
+   "role": "warning surface"
+  },
+  "warning-on-bg": {
+   "primitive": "h-amber-800",
+   "value": "#8a4b00",
+   "role": "text on the warning surface"
+  },
+  "warning-edge": {
+   "primitive": "h-amber-200",
+   "value": "#f0c98a",
+   "role": "warning edge"
+  },
+  "info-text": {
+   "primitive": "h-blue-600",
+   "value": "#2162a1",
+   "role": "information text and icon"
+  },
+  "info-solid": {
+   "primitive": "h-blue-500",
+   "value": "#0b6fc2",
+   "role": "solid information mark"
+  },
+  "info-bg": {
+   "primitive": "h-blue-50",
+   "value": "#ebf7ff",
+   "role": "information surface"
+  },
+  "info-on-bg": {
+   "primitive": "h-blue-600",
+   "value": "#2162a1",
+   "role": "text on the information surface"
+  },
+  "info-edge": {
+   "primitive": "h-blue-200",
+   "value": "#b5d6f0",
+   "role": "information edge"
+  },
+  "neutral-bg": {
+   "primitive": "h-ink-100",
+   "value": "#ebedee",
+   "role": "neutral badge, picture frame of a person"
+  },
+  "neutral-on-bg": {
+   "primitive": "h-ink-700",
+   "value": "#404959",
+   "role": "text of a neutral badge"
+  },
+  "disabled-bg": {
+   "primitive": "h-ink-200",
+   "value": "#d3d5d8",
+   "role": "disabled button, switch or checkbox"
+  },
+  "disabled-border": {
+   "primitive": "h-ink-200",
+   "value": "#d3d5d8",
+   "role": "its edge"
+  },
+  "chart-1": {
+   "primitive": "h-teal-500",
+   "value": "#138296",
+   "role": "first series"
+  },
+  "chart-2": {
+   "primitive": "h-amber-500",
+   "value": "#c4721a",
+   "role": "second series"
+  },
+  "chart-3": {
+   "primitive": "h-blue-600",
+   "value": "#2162a1",
+   "role": "third series"
+  },
+  "chart-4": {
+   "primitive": "h-orange-600",
+   "value": "#b34126",
+   "role": "fourth series"
+  },
+  "chart-5": {
+   "primitive": "h-ink-700",
+   "value": "#404959",
+   "role": "fifth series; a dark line, so it stays apart from the others without color vision"
+  },
+  "mark-edge": {
+   "value": "transparent",
+   "role": "badges have no edge of their own"
+  }
+ },
+ "component": {
+  "button-border": {
+   "primitive": "h-teal-500",
+   "value": "#138296",
+   "otherThemes": "var(--lozema-border-default)",
+   "role": "edge of a secondary button"
+  },
+  "button-text": {
+   "primitive": "h-teal-600",
+   "value": "#007587",
+   "otherThemes": "var(--lozema-text-primary)",
+   "role": "label of a secondary button"
+  },
+  "button-icon": {
+   "primitive": "h-teal-600",
+   "value": "#007587",
+   "otherThemes": "var(--lozema-icon-button)",
+   "role": "icon of a secondary button"
+  },
+  "button-hover-bg": {
+   "primitive": "h-teal-75",
+   "value": "#e2ecee",
+   "otherThemes": "var(--lozema-bg-surface)",
+   "role": "secondary button under the pointer"
+  },
+  "button-hover-text": {
+   "primitive": "h-teal-700",
+   "value": "#006171",
+   "otherThemes": "var(--lozema-text-primary)",
+   "role": "its label"
+  },
+  "header-search-bg": {
+   "primitive": "h-brown-900",
+   "value": "#34302d",
+   "otherThemes": "var(--lozema-bg-surface)",
+   "role": "search box in the header"
+  },
+  "header-search-text": {
+   "primitive": "h-white",
+   "value": "#ffffff",
+   "otherThemes": "var(--lozema-text-muted)",
+   "role": "its text and icon"
+  },
+  "header-search-border": {
+   "primitive": "h-brown-900",
+   "value": "#34302d",
+   "otherThemes": "var(--lozema-border-default)",
+   "role": "its edge"
+  },
+  "header-search-edge-hover": {
+   "primitive": "h-teal-150",
+   "value": "#d3e4e7",
+   "otherThemes": "var(--lozema-text-muted)",
+   "role": "its edge under the pointer"
+  },
+  "header-search-key": {
+   "primitive": "h-teal-150",
+   "value": "#d3e4e7",
+   "otherThemes": "var(--lozema-text-secondary)",
+   "role": "shortcut hint in the search box"
+  },
+  "ring-field-invalid": {
+   "primitive": "h-red-600",
+   "value": "#cc0b3a",
+   "otherThemes": "var(--lozema-ring-field)",
+   "role": "ring of a wrong field while in use"
+  }
+ },
+ "scrim": {
+  "value": "rgb(0 0 0/.7)",
+  "role": "page behind a dialog; the reference shows white at #4c4c4e, which is 70 percent black"
+ },
+ "sharedWithWhite": {
+  "nav-active-weight": "600",
+  "nav-section-size": ".8125rem",
+  "nav-section-case": "none",
+  "icon-header": "20px",
+  "icon-nav": "18px",
+  "icon-nav-stroke": "2",
+  "check-size": "20px",
+  "notes-width": "400px",
+  "radius-sm": "4px",
+  "radius-md": "6px",
+  "radius-lg": "10px",
+  "radius-dialog": "10px",
+  "ring-width": "2px",
+  "shadow-card": "0 1px 2px rgb(16 24 40/.06),0 2px 8px -2px rgb(16 24 40/.06)",
+  "shadow": "0 2px 6px -1px rgb(16 24 40/.06),0 14px 36px -8px rgb(16 24 40/.16)",
+  "shadow-panel": "0 7px 14px rgb(0 0 0/.15)",
+  "shadow-dialog": "0 6px 12px -4px rgb(16 24 40/.1),0 28px 72px -12px rgb(16 24 40/.16)"
+ }
+}

@@ -101,7 +101,7 @@ Plural forms for "order":
 | AR-36 | Underlines leave room for dots below letters. | Links with ي and ب |
 | AR-37 | Fonts are served by the application, not by an outside host. | No outside font request |
 
-The owner asked for no new fonts at this stage, so the preview uses system fonts for Arabic. Candidates for later, both under the SIL Open Font License 1.1: [Noto Sans Arabic](https://www.npmjs.com/package/@fontsource-variable/noto-sans-arabic) and [IBM Plex Sans Arabic](https://www.npmjs.com/package/@fontsource/ibm-plex-sans-arabic). The license text must be shipped with the font.
+The owner asked for a font change on 2026-12-22. Preview P3 uses IBM Plex Sans Arabic beside Poppins. Candidates that were considered, both under the SIL Open Font License 1.1: [Noto Sans Arabic](https://www.npmjs.com/package/@fontsource-variable/noto-sans-arabic) and [IBM Plex Sans Arabic](https://www.npmjs.com/package/@fontsource/ibm-plex-sans-arabic). The license text must be shipped with the font.
 
 ## 8. Exports and print
 

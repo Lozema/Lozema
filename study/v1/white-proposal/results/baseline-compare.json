@@ -1,0 +1,11 @@
+{
+ "before": "baseline",
+ "after": "lozema-baseline-now",
+ "pictures": 796,
+ "same": 796,
+ "tolerance": "up to 12 pixels: the browser does not always draw rounded edges identically",
+ "tiny": [],
+ "changed": [],
+ "missing": [],
+ "added": []
+}
