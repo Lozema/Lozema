@@ -73,6 +73,8 @@ async function buildBridge() {
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge': path.join(dir, 'index.css') }, minify: true, banner: { css: '/* Lozema, MIT License. Contains flatpickr, MIT License */' } });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-print': path.join(dir, 'theme/print.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge': path.join(dir, 'index.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
+  /* Editing, trees and endless lists, for the pages that have them. */
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-rows': path.join(dir, 'rows.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
   /* From the source of the core, so that only what is used comes along. */
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge.global': path.join(dir, 'global.ts') }, format: 'iife', minify: true, alias: { '@lozema/core': path.join(ROOT, 'src/Lozema.Core/index.ts') } });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-react': path.join(dir, 'react/index.ts') }, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core', '@lozema/react'] });

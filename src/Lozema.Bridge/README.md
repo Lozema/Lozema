@@ -88,7 +88,26 @@ export const { EditorView, WidgetView, mountReact } = connectReact({ Fluent }); 
 - `options` are read once. Give the component another `key` to start again with other options.
 - Write only the part of a page in React that needs it. A list or a form of the application stays a plain widget.
 
+## Editing in a list, long lists and trees
+
+`@lozema/bridge/rows` is a file of its own, for the pages whose list needs one of these.
+
+```ts
+import { adaptTree, editCells, loadWhileScrolling } from '@lozema/bridge/rows';
+
+editCells(this, {
+  columns: { Name: { kind: 'text', required: true }, Price: { kind: 'number', decimals: 2, min: 0 } },
+  onSave: async changes => { /* save all, return the rows that were refused */ },
+});
+```
+
+- `editCells` changes cells in place: Enter or F2 opens a cell, Escape leaves it. Changed cells are marked, Ctrl+Z goes back step by step, and one Save sends all changes together. What the server refuses stays marked with its reason. The grid options need `enableCellNavigation: true`. The server checks rights and values again.
+- `loadWhileScrolling(list)` replaces the pages: `usePager()` returns `false`, and the next rows are asked for shortly before the end. The size of the whole list is always shown, and a failed part can be tried again.
+- `adaptTree(list)` comes after `new TreeGridMixin(...)`. It tells screen readers the level and state of each row, and opens and closes branches with the arrow keys in the direction of reading.
+
 ## Known limits
+
+- A list that loads while scrolling keeps the rows it has read in the page, and its order is made by the server.
 
 - When a table is sorted by several columns, only the first one is announced as sorted: ARIA allows one.
 - A typed day that the month does not have moves on: 31/02/2026 becomes 03/03/2026 in the field. This is how the framework reads dates.

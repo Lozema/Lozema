@@ -189,3 +189,36 @@
 .lz-print-table {
   display: none;
 }
+/* Editing in the list. A changed cell has a mark in its corner, so that it is not told by the color alone. */
+.lz-cell-changed:not(.editable) {
+  background: linear-gradient(225deg, var(--lozema-warning-text) var(--lozema-space-1-5), transparent 0) var(--lozema-warning-bg);
+}
+.lz-cell-changed:not(.editable):dir(rtl) {
+  background: linear-gradient(135deg, var(--lozema-warning-text) var(--lozema-space-1-5), transparent 0) var(--lozema-warning-bg);
+}
+.lz-cell-wrong:not(.editable) {
+  outline: 1px solid var(--lozema-danger-field);
+  outline-offset: -1px;
+}
+.lz-cell-input {
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0 var(--lozema-space-2);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.lz-cell-problem {
+  padding: var(--lozema-space-2) var(--lozema-space-3);
+  color: var(--lozema-danger-text);
+}
+.lz-grid-more {
+  display: flex;
+  align-items: center;
+  gap: var(--lozema-space-2);
+  min-block-size: var(--lozema-control-height);
+  color: var(--lozema-text-secondary);
+  font-size: var(--lozema-control-font);
+}
