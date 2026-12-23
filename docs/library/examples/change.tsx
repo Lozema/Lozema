@@ -1,5 +1,6 @@
 /** @jsxImportSource react */
-import { ValueChange, type ValueChangeProps } from '@lozema/react';
+import { LozemaProvider, ValueChange, type ChangeValue, type ValueChangeProps } from '@lozema/react';
+import entries from '../../../tests/browser/data/audit-entries.json';
 import type { Example } from './main';
 import { Part } from './Part';
 
@@ -63,4 +64,30 @@ export const changePairs: Example = t => (
       {values.map(value => <li key={value} data-value={value}><bdi>{value}</bdi></li>)}
     </ul>
   </>
+);
+
+interface AuditChange {
+  Field: string;
+  Type: string;
+  Old?: ChangeValue;
+  New?: ChangeValue;
+  OldText?: string;
+  NewText?: string;
+}
+const TYPES: Record<string, ValueChangeProps['type']> = { number: 'number', date: 'date', secret: 'secret' };
+
+/* Entries that the server really saved. A missing value was empty; a new record had no earlier value. */
+export const changeAudit: Example = t => (
+  <LozemaProvider language={t('ar', 'en') === 'ar' ? 'ar' : 'en'} dates={{ timeZone: 'Asia/Riyadh' }}>
+    <h1>{t('سجل التدقيق', 'Audit entries')}</h1>
+    <ul className="lib-pairs">
+      {(entries as { Action: string; Changes: AuditChange[] }[]).flatMap(({ Action, Changes }, entry) =>
+        Changes.map(({ Field, Type, Old = null, New = null, OldText, NewText }) => (
+          <li key={`${entry} ${Field}`} data-field={`${entry} ${Field}`}>
+            <ValueChange before={Action === 'Insert' ? undefined : (OldText ?? Old)} after={NewText ?? New} type={TYPES[Type]} />
+          </li>
+        )),
+      )}
+    </ul>
+  </LozemaProvider>
 );

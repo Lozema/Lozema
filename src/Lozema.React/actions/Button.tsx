@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
 import type { IconName } from '@lozema/core';
 import { useRef, useState, type ComponentProps, type MouseEvent } from 'react';
+import { useCount } from '../feedback/marks';
 import { Icon } from '../shared/Icon';
 import { classes } from '../shared/styles';
 import { useTip, type TooltipOptions } from './Tooltip';
@@ -63,9 +64,12 @@ export interface IconButtonProps extends Omit<CommonProps, 'children' | 'aria-la
   label: string;
   /** Shown beside the button without being asked for, such as the result of the last click. */
   message?: string | undefined;
+  /** New things behind the button, such as notices. The number sits inside the button and is part of its name. */
+  count?: number | undefined;
 }
 
-export function IconButton({ icon, label, side, message, variant = 'quiet', className, onClick, ...rest }: IconButtonProps) {
+export function IconButton({ icon, label, side, message, count, variant = 'quiet', className, onClick, ...rest }: IconButtonProps) {
+  const counted = useCount(count);
   const { control, tip } = useTip(label, { side, message });
   const { onPointerEnter, onPointerLeave, onFocus, onBlur } = rest;
   return (
@@ -74,8 +78,8 @@ export function IconButton({ icon, label, side, message, variant = 'quiet', clas
         {...rest}
         variant={variant}
         icon={icon}
-        className={classes('lz-btn-icon', className)}
-        aria-label={label}
+        className={classes('lz-btn-icon', counted && 'lz-btn-counted', className)}
+        aria-label={counted ? undefined : label}
         onPointerEnter={event => {
           onPointerEnter?.(event);
           control.onPointerEnter(event);
@@ -96,7 +100,14 @@ export function IconButton({ icon, label, side, message, variant = 'quiet', clas
           control.onClick(event);
           return onClick?.(event);
         }}
-      />
+      >
+        {counted ? (
+          <span className="lz-sr">
+            {label} ({counted.text})
+          </span>
+        ) : null}
+        {counted?.mark}
+      </Button>
       {tip}
     </>
   );

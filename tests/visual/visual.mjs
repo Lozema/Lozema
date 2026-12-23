@@ -25,6 +25,15 @@ async function capture(root, sabotage = '') {
     for (const scene of scenes(root)) for (const { lang, dir } of LANGUAGES) {
       server.pages.set(`/${scene.name}-${lang}`, `<!doctype html><html lang="${lang}" dir="${dir}">${scene.html(lang)}<style>${sabotage}</style></html>`);
       await page.goto(`${server.url}/${scene.name}-${lang}`);
+      /* A native select may keep the text it drew before its font arrived. It is laid out once more. */
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        for (const select of document.querySelectorAll('select')) {
+          select.style.setProperty('display', 'none');
+          void select.offsetWidth;
+          select.style.removeProperty('display');
+        }
+      });
       for (const theme of THEMES) {
         await page.evaluate(t => { document.documentElement.dataset.lzTheme = t; return document.fonts.ready; }, theme);
         pictures.set(`${scene.name}/${theme}-${lang}-${size.name}`, await page.screenshot({ fullPage: true, animations: 'disabled' }));
@@ -68,7 +77,7 @@ async function compare(before, now) {
 const write = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, data); };
 let code = 0;
 if (process.argv.includes('--self-test')) {
-  const [plain, again, planted] = [await capture(ROOT), await capture(ROOT), await capture(ROOT, '[data-lz-theme=haly] :is(h1,.modal-title){color:#c00!important}')];
+  const [plain, again, planted] = [await capture(ROOT), await capture(ROOT), await capture(ROOT, '[data-lz-theme=haly] :is(h1,.modal-title,.lz-dialog h2){color:#c00!important}')];
   const [equal, changed] = [await compare(plain, again), await compare(plain, planted)];
   const good = plain.size > 0 && !equal.changed.length && changed.changed.length === scenes(ROOT).length * LANGUAGES.length * SIZES.length && changed.changed.every(c => c.name.includes('/haly-ar') || c.name.includes('/haly-en'));
   console.log(good ? `visual, self-test: ${plain.size} pictures repeat exactly and the planted color was found` : `FAIL visual self-test: ${equal.changed.length} differ without a change, ${changed.changed.length} found`);

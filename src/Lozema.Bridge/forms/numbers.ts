@@ -1,7 +1,7 @@
 import { normalize } from '@lozema/core';
 import type { Framework } from './framework.ts';
 
-const ARABIC = /[٠-٩۰-۹٫٬]/;
+export const ARABIC = /[٠-٩۰-۹٫٬]/;
 /* decimalQ and integerQ take one key at a time and refuse every key that is not 0 to 9; int64 is a plain field. */
 const GUARDED = '.decimalQ, .integerQ';
 const NUMBERS = `${GUARDED}, .int64`;

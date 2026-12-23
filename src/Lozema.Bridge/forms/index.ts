@@ -1,4 +1,5 @@
-import { steps } from './fields.ts';
+import { adaptCalendars, readArabicDates } from './dates.ts';
+import { captionOf, nameOf, steps } from './fields.ts';
 import type { Framework } from './framework.ts';
 import { readArabicNumbers } from './numbers.ts';
 import { describeTabs } from './tabs.ts';
@@ -12,6 +13,8 @@ export function adaptForms(framework: Framework, page: Document = document): voi
   /* As a label, the message of an error would become a part of the field's name. */
   framework.Validator.defaults.errorElement = 'span';
   readArabicNumbers(page, framework);
+  readArabicDates(page);
+  adaptCalendars(framework, page, input => nameOf(captionOf(input)));
 
   const all = [...steps(framework), ['.property-tabs', describeTabs] as const];
   const repair = (root: Element, inside = true) => {
