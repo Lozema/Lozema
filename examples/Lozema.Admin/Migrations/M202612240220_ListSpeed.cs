@@ -18,12 +18,16 @@ public sealed class M202612240220_ListSpeed : Migration
         ("StockMovements", ["ProductCode", "ProductName"]),
     ];
 
-    /// <summary>The orders in which the lists open, or are sorted most.</summary>
+    /// <summary>
+    /// The names in which the lists open, or are sorted most. Each index holds the search text too: PostgreSQL likes to walk through the
+    /// names in their order until it has found a page of hits, and without the text it fetches every row on the way.
+    /// </summary>
     private static readonly (string Table, string Column, string Key)[] Sorted =
     [
         ("Orders", "CustomerName", "OrderId"),
         ("Products", "ArabicName", "ProductId"),
         ("Users", "DisplayName", "UserId"),
+        ("Users", "Username", "UserId"),
     ];
 
     public override void Up()
@@ -37,7 +41,7 @@ public sealed class M202612240220_ListSpeed : Migration
         }
 
         foreach (var (table, column, key) in Sorted)
-            Execute.Sql($"""CREATE INDEX "IX_{table}_{column}" ON "{table}" ("{column}", "{key}")""");
+            Execute.Sql($"""CREATE INDEX "IX_{table}_{column}" ON "{table}" ("{column}", "{key}") INCLUDE ("SearchText")""");
     }
 
     public override void Down()

@@ -90,7 +90,7 @@ public sealed class ProductListHandler(IRequestContext context) : SearchListHand
 
     protected override IReadOnlyList<Together> AllTogether { get; } =
     [
-        new("allStock", """SELECT "ProductId", sum("OnHand") AS "OnHand", sum("Reserved") AS "Reserved" FROM "WarehouseStock" GROUP BY "ProductId" """, "\"ProductId\"",
+        new("allStock", ProductRow.AllStock, "\"ProductId\"",
             new Dictionary<string, string>
             {
                 [nameof(ProductRow.Stock)] = ProductRow.OnHandIn("allStock"),

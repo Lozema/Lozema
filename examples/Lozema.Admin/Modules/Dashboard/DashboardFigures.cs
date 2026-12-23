@@ -111,11 +111,12 @@ public sealed class DashboardFigures(TimeProvider clock)
         return new()
         {
             Categories = [.. connection.Query<CategorySales>("""
-                SELECT c."CategoryId", c."ArabicName", c."EnglishName", sum(l."Quantity" * l."Price") AS "Total"
-                FROM "Orders" o JOIN "OrderLines" l ON l."OrderId" = o."OrderId" JOIN "Products" p ON p."ProductId" = l."ProductId"
-                    JOIN "Categories" c ON c."CategoryId" = p."CategoryId"
-                WHERE o."OrderDate" >= @start AND o."OrderDate" < @end AND o."Status" <> @cancelled
-                GROUP BY c."CategoryId" HAVING sum(l."Quantity" * l."Price") > 0 ORDER BY "Total" DESC, c."CategoryId" LIMIT @most
+                SELECT c."CategoryId", c."ArabicName", c."EnglishName", sold."Total"
+                FROM (SELECT p."CategoryId", sum(l."Quantity" * l."Price") AS "Total"
+                    FROM "Orders" o JOIN "OrderLines" l ON l."OrderId" = o."OrderId" JOIN "Products" p ON p."ProductId" = l."ProductId"
+                    WHERE o."OrderDate" >= @start AND o."OrderDate" < @end AND o."Status" <> @cancelled GROUP BY p."CategoryId") sold
+                    JOIN "Categories" c ON c."CategoryId" = sold."CategoryId"
+                WHERE sold."Total" > 0 ORDER BY sold."Total" DESC, c."CategoryId" LIMIT @most
                 """, new { start = period[0].Start, end = period[^1].End, cancelled = OrderStatus.Cancelled, most = MostCategories })],
         };
     }
@@ -123,11 +124,13 @@ public sealed class DashboardFigures(TimeProvider clock)
     /// <summary>On sale, and out of stock or below the limit: the list of products with Status "active" and StockState "low" and "out".</summary>
     public static RestockResponse Restock(IDbConnection connection)
     {
-        var fields = ProductRow.Fields;
+        // From the sums that the database keeps. As a condition on the row the stock would be added up for every product alone, twice.
         return new()
         {
-            Products = connection.Count<ProductRow>(fields.Status == ProductStatus.Active
-                & new Criteria(fields.StockState).In(StockStates.Low, StockStates.Out)),
+            Products = connection.Query<int>($"""
+                SELECT count(*)::int FROM "Products" T0 LEFT JOIN ({ProductRow.AllStock}) allStock ON allStock."ProductId" = T0."ProductId"
+                WHERE T0."Status" = @active AND {ProductRow.StockStateOf(ProductRow.AvailableIn("allStock"))} IN (@low, @out)
+                """, new { active = ProductStatus.Active, low = StockStates.Low, @out = StockStates.Out }).Single(),
         };
     }
 

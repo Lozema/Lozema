@@ -15,7 +15,8 @@ public sealed class ProductRow : LoggingRow<ProductRow.RowFields>, IIdRow, IName
     private const string OnHand = "(SELECT COALESCE(SUM(s.[OnHand]), 0) FROM [WarehouseStock] s WHERE s.[ProductId] = T0.[ProductId])";
     private const string CanBeSold = "(SELECT COALESCE(SUM(s.[OnHand] - s.[Reserved]), 0) FROM [WarehouseStock] s WHERE s.[ProductId] = T0.[ProductId])";
 
-    /// <summary>The same values from sums that are there already, see <see cref="Host.Services.Together"/>.</summary>
+    /// <summary>The same values from the sums that the database keeps, see <see cref="Host.Services.Together"/>.</summary>
+    internal const string AllStock = """SELECT "ProductId", "OnHand", "Reserved" FROM "ProductStock" """;
     internal static string OnHandIn(string sums) => $"COALESCE({sums}.\"OnHand\", 0)";
     internal static string ReservedIn(string sums) => $"COALESCE({sums}.\"Reserved\", 0)";
     internal static string AvailableIn(string sums) => $"COALESCE({sums}.\"OnHand\" - {sums}.\"Reserved\", 0)";

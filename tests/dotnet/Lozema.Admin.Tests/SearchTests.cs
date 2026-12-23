@@ -30,7 +30,7 @@ public sealed class SearchTests(AdminServer server)
         await using var connection = new NpgsqlConnection(server.Database.ConnectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using var command = new NpgsqlCommand("""
-            CREATE TEMP TABLE names (LIKE "Users" INCLUDING DEFAULTS);
+            CREATE TEMP TABLE names (LIKE "Users" INCLUDING DEFAULTS INCLUDING GENERATED);
             ALTER TABLE names ALTER COLUMN "UserId" DROP NOT NULL, ALTER COLUMN "Username" DROP NOT NULL, ALTER COLUMN "NormalizedUsername" DROP NOT NULL,
                 ALTER COLUMN "Source" DROP NOT NULL, ALTER COLUMN "PasswordHash" DROP NOT NULL, ALTER COLUMN "PasswordSalt" DROP NOT NULL,
                 ALTER COLUMN "IsActive" DROP NOT NULL, ALTER COLUMN "InsertDate" DROP NOT NULL, ALTER COLUMN "InsertUserId" DROP NOT NULL;

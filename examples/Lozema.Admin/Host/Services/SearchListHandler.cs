@@ -23,9 +23,14 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
     protected virtual IReadOnlyList<Together> AllTogether => [];
 
     /// <summary>A page is read in two steps: which rows stand on it, with nothing but what decides that, and then those rows with all they show.</summary>
-    private bool IsPage => Request.Take is > 0 and <= 1000 && ExecutionMode != ListExecutionMode.QueryCapture;
+    private bool IsPage => Request.Take is > 0 and <= 1000 && ExecutionMode != ListExecutionMode.QueryCapture && DistinctFields is null && Row.IdField is not null;
 
+    /// <summary>The second step of a page.</summary>
+    private bool isShowing;
     private bool isSelecting;
+    private bool isSorting;
+    /// <summary>Every row of the table was needed to filter. Then the count and the page come from one reading.</summary>
+    private bool filtersByTogether;
 
     protected override string? MapFieldExpression(IField field, SqlQuery query)
     {
@@ -35,11 +40,21 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
             {
                 if (!values.Fields.TryGetValue(own.PublicName, out var expression))
                     continue;
+                filtersByTogether |= !isSorting;
                 query.EnsureJoin(new LeftJoin($"({values.Query})", values.Alias, new Criteria($"{values.Alias}.{values.Key} = T0.{values.Key}")));
                 return expression;
             }
 
         return base.MapFieldExpression(field, query);
+    }
+
+    protected override void SelectFields(SqlQuery query)
+    {
+        // Nothing more, or the tables of the other fields would be joined to every row only to choose some.
+        if (IsPage && !isShowing)
+            query.Select(Row.IdField!);
+        else
+            base.SelectFields(query);
     }
 
     protected override void SelectField(SqlQuery query, Field field)
@@ -53,10 +68,12 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
     {
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(sortBy);
+        isSorting = true;
         if (Row.FindFieldByPublicName(sortBy.Field) is { } field && AllowSortField(field) && MapFieldExpression(field, query) is { } expression)
             query.OrderByFirst(expression, sortBy.Descending);
         else
             base.ApplySortBy(query, sortBy);
+        isSorting = false;
     }
 
     protected override void ApplyFieldEqualityFilter(SqlQuery query, Field field, object? value)
@@ -71,24 +88,45 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
 
     protected override async Task ExecuteQueryAsync(CancellationToken cancellationToken = default)
     {
-        if (!IsPage || DistinctFields is not null || Row.IdField is not { } id)
+        if (!IsPage || Row.IdField is not { } id)
         {
             await base.ExecuteQueryAsync(cancellationToken);
             return;
         }
 
-        var keys = new List<object>();
-        Response.TotalCount = await Query.Clone().ClearSelect().Into(Row).Select(id).ForEachAsync(Connection, () => keys.Add(id.AsObject(Row)!), null, cancellationToken);
+        var keys = new List<long>();
+        if (filtersByTogether && Query.CountRecords)
+        {
+            var counted = Query.Clone().ClearSelect().Select(id.Expression, nameof(Place.Key)).Select("count(*) OVER ()", nameof(Place.Total));
+            counted.CountRecords = false;
+            var places = (await Connection.QueryAsync<Place>(counted.ToString(), counted.Params, cancellationToken: cancellationToken)).ToList();
+            keys.AddRange(places.Select(place => place.Key));
+            Response.TotalCount = places.FirstOrDefault()?.Total ?? 0;
+        }
+
+        // Also when that found nothing: behind the last page there is no row that could tell the count.
+        if (keys.Count == 0)
+            Response.TotalCount = await Query.ForEachAsync(Connection, () => keys.Add(KeyOf(Row)), null, cancellationToken);
         if (keys.Count == 0)
             return;
+        isShowing = true;
         var rows = CreateQuery();
         await PrepareQueryAsync(rows, cancellationToken);
-        var found = new Dictionary<object, TRow>();
-        await rows.Where(id.In(keys)).ForEachAsync(Connection, () => found[id.AsObject(Row)!] = Row.Clone(), null, cancellationToken);
+        var found = new Dictionary<long, TRow>();
+        await rows.Where(id.In(keys)).ForEachAsync(Connection, () => found[KeyOf(Row)] = Row.Clone(), null, cancellationToken);
         // A row that somebody deleted between the two steps is left out.
         foreach (var key in keys)
             if (found.TryGetValue(key, out var row) && ProcessEntity(row) is { } shown)
                 Response.Entities.Add(shown);
+
+        long KeyOf(TRow row) => Convert.ToInt64(id.AsObject(row), System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>A row on the page, and how many there are on all pages.</summary>
+    private sealed class Place
+    {
+        public long Key { get; set; }
+        public int Total { get; set; }
     }
 
     protected override BaseCriteria ReplaceFieldExpressions(BaseCriteria criteria) =>
