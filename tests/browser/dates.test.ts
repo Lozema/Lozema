@@ -56,6 +56,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await input.fill('31/2/2027');
     expect([await value(page, DELIVERY), await input.getAttribute('aria-invalid')]).toEqual([null, null]);
     await input.blur();
+    await field.locator('.lz-field-error').waitFor();
     expect([await input.getAttribute('aria-invalid'), await field.locator('.lz-field-error').textContent(), await input.inputValue()]).toEqual(['true', w.notDate, '31/2/2027']);
     await input.fill('1/3/2027');
     await input.blur();

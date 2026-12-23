@@ -121,9 +121,12 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
       await page.mouse.move(at(end), track.y + track.height / 2, { steps: 4 });
       await page.mouse.up();
     };
+    /* Firefox tells about the last move a moment after the pointer is up. */
+    const becomes = (price: string) => page.waitForFunction(wanted => JSON.stringify(JSON.parse(document.querySelector<HTMLElement>('[data-values]')!.dataset['values']!).price) === wanted, price);
     await drag(0.2, 0.4);
+    await becomes('[400,750]');
     await drag(0.75, 0.9);
-    expect(await stored(page, 'price')).toEqual([400, 900]);
+    await becomes('[400,900]');
     await page.close();
   });
 

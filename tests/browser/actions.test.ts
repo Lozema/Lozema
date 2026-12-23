@@ -1,6 +1,6 @@
 import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { launch } from '../lib/browser.mjs';
+import { engine, launch } from '../lib/browser.mjs';
 import { openExample } from '../lib/example.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -207,7 +207,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     const copy = page.getByRole('button', { name: w.code });
     await copy.click();
     await page.getByRole('tooltip', { name: w.copied }).or(page.getByRole('tooltip').getByText(w.copied)).waitFor();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('FU-1007');
+    /* Safari reads the clipboard only after a question to the person. */
+    if (engine !== 'webkit') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('FU-1007');
     await page.evaluate(() => {
       navigator.clipboard.writeText = () => Promise.reject(new Error('blocked'));
     });

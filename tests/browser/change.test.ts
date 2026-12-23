@@ -49,9 +49,11 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           const range = document.createRange();
           range.setStart(text, i);
           range.setEnd(text, i + 1);
-          return Math.round((range.getBoundingClientRect().left - left) * 2) / 2;
-        }).join(' ');
+          return range.getBoundingClientRect().left - left;
+        });
       };
+      /* Each browser rounds the place of a letter in its own way, by less than a pixel. */
+      const isSame = (here: number[], there: number[]) => here.length === there.length && here.every((x, i) => Math.abs(x - there[i]!) < 1);
       const alone = new Map([...document.querySelectorAll<HTMLElement>('.lib-alone > li')].map(li => [li.dataset['value']!, letters(li.firstElementChild!)]));
       const isBefore = (a: Element, b: Element) => (rtl ? box(a).left >= box(b).right - 1 : box(a).right <= box(b).left + 1);
       const problems: string[] = [];
@@ -65,8 +67,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
         if (!isBefore(first, arrow) || !isBefore(arrow, second)) say('wrong order');
         if (getComputedStyle(arrow).transform !== (rtl ? 'matrix(-1, 0, 0, 1, 0, 0)' : 'none')) say('arrow points to the old value');
         if (first.tagName !== (before ? 'DEL' : 'SPAN') || second.tagName !== (after ? 'INS' : 'SPAN')) say('old and new are mixed up');
-        if (before && (first.textContent !== before || letters(first.firstElementChild!) !== alone.get(before))) say('the old value is changed by its place');
-        if (after && (second.textContent !== after || letters(second.firstElementChild!) !== alone.get(after))) say('the new value is changed by its place');
+        if (before && (first.textContent !== before || !isSame(letters(first.firstElementChild!), alone.get(before)!))) say('the old value is changed by its place');
+        if (after && (second.textContent !== after || !isSame(letters(second.firstElementChild!), alone.get(after)!))) say('the new value is changed by its place');
         if (!before && !first.textContent) say('empty is not said');
         if (!after && !second.textContent) say('removed is not said');
       }
@@ -96,9 +98,10 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           const range = document.createRange();
           range.setStart(text, i);
           range.setEnd(text, i + 1);
-          return Math.round((range.getBoundingClientRect().left - left) * 2) / 2;
+          return range.getBoundingClientRect().left - left;
         });
       };
+      const isSame = (here: number[], there: number[]) => here.length === there.length && here.every((x, i) => Math.abs(x - there[i]!) < 1);
       const isBefore = (a: Element, b: Element) => (rtl ? box(a).left >= box(b).right - 1 : box(a).right <= box(b).left + 1);
       const found: string[] = [];
       /* Arabic numbers carry a hidden direction mark. */
@@ -113,9 +116,9 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           document.body.append(alone);
           const [here, there] = [letters(bdi), letters(alone)];
           alone.remove();
-          if (here.join(' ') !== there.join(' ')) found.push(`${field}: a value is changed by its place`);
+          if (!isSame(here, there)) found.push(`${field}: a value is changed by its place`);
           /* Numbers, dates, codes and phone numbers run from left to right in both languages. */
-          if (!/\p{L}/u.test(bdi.textContent!) && here.some((x, i) => i > 0 && x < here[i - 1]!)) found.push(`${field}: ${bdi.textContent} is turned around`);
+          if (!/\p{L}/u.test(bdi.textContent!) && here.some((x, i) => i > 0 && x < here[i - 1]! - 1)) found.push(`${field}: ${bdi.textContent} is turned around`);
         }
         const parts = [...root.querySelectorAll(':scope > :not(.lz-sr)')];
         if (parts.length === 0) return { field, secret: root.classList.contains('lz-change-none') };
