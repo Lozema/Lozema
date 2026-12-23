@@ -6,7 +6,8 @@ import type { Column } from '@serenity-is/sleekgrid';
 import { FilteredGrid } from '../../Shared/FilteredGrid.ts';
 import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
-import { CURRENCY, nameIn, STOCK_LOOK, toRequest, type Filters, type PageData, type Product } from './products.ts';
+import { toRequest, type Filters } from './productFilters.ts';
+import { CURRENCY, nameIn, STOCK_LOOK, type PageData, type Product } from './products.ts';
 
 interface Options { page: PageData; filters: Filters; onOpen: (product: Product) => void; onSelect: (count: number) => void }
 
