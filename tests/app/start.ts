@@ -2,6 +2,7 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import type { TestProject } from 'vitest/node';
 import { ROOT } from '../lib/source-files.mjs';
@@ -10,6 +11,8 @@ import { ROOT } from '../lib/source-files.mjs';
 export interface RunningApp {
   url: string;
   password: string;
+  /** The packages of the example module: signed by a publisher that the application trusts, and by a stranger. */
+  modules: { trusted: string; stranger: string };
   /** Where the database is, for `sql` in `app.ts`. */
   database: { host: string; port: string; user: string; password: string; name: string };
 }
@@ -38,6 +41,19 @@ export default async function start(project: TestProject) {
     if (r.status !== 0) throw new Error(`psql: ${r.error?.message ?? r.stderr}`);
   };
 
+  /* Made as somebody outside this repository would make them, with the command and keys of their own. */
+  const made = fs.mkdtempSync(path.join(os.tmpdir(), 'lozema-modules-'));
+  const tool = (...args: string[]) => {
+    const r = spawnSync('dotnet', ['run', '--project', path.join(ROOT, 'src/Lozema.Modules.Cli'), '-c', 'Release', '--no-build', '--', ...args], { cwd: made, encoding: 'utf8', timeout: 120_000 });
+    if (r.status !== 0) throw new Error(`lozema-module ${args[0]}: ${r.stderr || r.stdout}`);
+  };
+  const packed = (who: string) => {
+    tool('keys', who);
+    tool('pack', path.join(ROOT, 'examples/modules/Announcements'), '--key', `${who}.private.pem`, '--out', who);
+    return path.join(made, who, 'example.announcements-1.0.0.lzmod');
+  };
+  const modules = { trusted: packed('trusted'), stranger: packed('stranger') };
+
   const port = await freePort();
   const password = `App-${crypto.randomBytes(9).toString('hex')}-7`;
   const env = {
@@ -45,6 +61,7 @@ export default async function start(project: TestProject) {
     ASPNETCORE_ENVIRONMENT: 'Staging',
     ASPNETCORE_URLS: `http://127.0.0.1:${port}`,
     ASPNETCORE_HTTPS_PORT: '443',
+    Lozema_Modules__TrustedPublishers__Example: fs.readFileSync(path.join(made, 'trusted.public.pem'), 'utf8'),
     Lozema_UseForwardedHeaders: 'true',
     Lozema_Database__AllowDemoData: 'true',
     Lozema_AdminPassword: password,
@@ -64,6 +81,7 @@ export default async function start(project: TestProject) {
       app.kill('SIGTERM');
       await ended;
     }
+    fs.rmSync(made, { recursive: true, force: true });
     psql(parts['Database'] ?? 'postgres', `DROP DATABASE IF EXISTS ${database.name} WITH (FORCE)`);
   };
   psql(parts['Database'] ?? 'postgres', `CREATE DATABASE ${database.name}`);
@@ -85,7 +103,7 @@ export default async function start(project: TestProject) {
       if (!ready) await new Promise(r => { setTimeout(r, 250); });
     }
     if (!ready) throw new Error(`The application does not answer: ${log}`);
-    project.provide('app', { url, password, database });
+    project.provide('app', { url, password, modules, database });
   } catch (error) {
     await stop();
     throw error;

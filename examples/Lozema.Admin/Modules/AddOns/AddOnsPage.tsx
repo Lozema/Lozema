@@ -87,14 +87,7 @@ function AddOns() {
   /* Another one empties the list of sent files. */
   const [uploads, setUploads] = useState(0);
   const { withPassword, dialog } = usePasswordAgain();
-  const read = useCallback(async () => {
-    try {
-      setFound(await ask<Answer>('AddOns/List', {}));
-      setProblem(null);
-    } catch (error) {
-      setProblem((error as Error).message);
-    }
-  }, []);
+  const read = useCallback(() => ask<Answer>('AddOns/List', {}).then(answer => { setFound(answer); setProblem(null); }, (error: Error) => setProblem(error.message)), []);
   useEffect(() => { void read(); }, [read]);
 
   const run = async (step: string, addOn: AddOn, done?: string, more = {}) => {

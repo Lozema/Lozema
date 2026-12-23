@@ -13,7 +13,7 @@ public static class AddOnTexts
     public static readonly LocalText UnsignedHelp = "هذا الخادم يقبل حزمًا بلا توقيع. هذا الإعداد للتطوير فقط.";
     public static readonly LocalText SwitchedOff = "الوحدات متوقفة في إعدادات هذا الخادم";
     public static readonly LocalText Upload = "إضافة حزمة";
-    public static readonly LocalText UploadHelp = "ملف ينتهي بـ ‎.lzmod. تراجعه هنا قبل التثبيت، ولا يعمل منه شيء قبل ذلك.";
+    public static readonly LocalText UploadHelp = "ملف من نوع lzmod، تراجعه هنا قبل التثبيت، ولا يعمل منه شيء قبل ذلك.";
     public static readonly LocalText UploadFailed = "تعذر إرسال الحزمة. أعد المحاولة.";
     public static readonly LocalText Waiting = "حزم لم تُثبّت";
     public static readonly LocalText Installed = "الوحدات المثبتة";

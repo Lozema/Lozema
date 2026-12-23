@@ -12,6 +12,9 @@ class Problem extends Error {
   constructor(message, field) { super(message); this.field = field; }
 }
 
+/* At most one field is wrong at a time, because the server names one. */
+const PROBLEM = 'module-problem';
+
 /** Fields as an object: a check box is true or false, several with one name are a list, and everything else is text. */
 const valuesOf = form => {
   const values = {};
@@ -42,7 +45,13 @@ const callTo = root => async (action, body = {}) => {
 
 const clear = root => {
   for (const old of root.querySelectorAll('[data-module-problem]')) old.remove();
-  for (const field of root.querySelectorAll('[aria-invalid]')) { field.removeAttribute('aria-invalid'); field.removeAttribute('aria-errormessage'); }
+  for (const field of root.querySelectorAll('[aria-invalid]')) {
+    field.removeAttribute('aria-invalid');
+    /* The hint of the field stays its description. */
+    const left = (field.getAttribute('aria-describedby') ?? '').split(' ').filter(id => id && id !== PROBLEM);
+    if (left.length) field.setAttribute('aria-describedby', left.join(' '));
+    else field.removeAttribute('aria-describedby');
+  }
 };
 /** Below the field when the module named one, and above everything else otherwise. */
 const show = (root, from, problem) => {
@@ -51,10 +60,10 @@ const show = (root, from, problem) => {
   text.textContent = problem.message;
   if (field instanceof Element) {
     text.className = 'lz-field-error';
-    text.id = `module-problem-${problem.field}`;
+    text.id = PROBLEM;
     text.dataset.moduleProblem = '';
     field.setAttribute('aria-invalid', 'true');
-    field.setAttribute('aria-errormessage', text.id);
+    field.setAttribute('aria-describedby', `${PROBLEM} ${field.getAttribute('aria-describedby') ?? ''}`.trim());
     (field.closest('.lz-field') ?? field.parentElement).append(text);
     field.focus();
     return;
