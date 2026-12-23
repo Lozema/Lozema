@@ -102,11 +102,9 @@ public static class OrderTexts
 {
     public static readonly LocalText Title = "الطلبات";
     public static readonly LocalText Order = "الطلب";
-    public static readonly LocalText Search = "بحث";
     public static readonly LocalText SearchHint = "العميل أو رقم الطلب";
     public static readonly LocalText From = "من تاريخ";
     public static readonly LocalText To = "إلى تاريخ";
-    public static readonly LocalText Clear = "مسح التصفية";
     public static readonly LocalText All = "الكل";
     public static readonly LocalText Product = "المنتج";
     public static readonly LocalText DeletedProduct = "منتج محذوف";
@@ -141,12 +139,10 @@ public static class ProductTexts
     public static readonly LocalText Product = "المنتج";
     public static readonly LocalText Price = "السعر";
     public static readonly LocalText Stock = "المخزون";
-    public static readonly LocalText Search = "بحث";
     public static readonly LocalText SearchHint = "الاسم أو الرمز";
     public static readonly LocalText AllCategories = "كل الفئات";
     public static readonly LocalText AllStatuses = "كل الحالات";
     public static readonly LocalText AllStock = "كل الكميات";
-    public static readonly LocalText Clear = "مسح التصفية";
     public static readonly LocalText Exempt = "معفى";
     public static readonly LocalText Chosen = "المحدد: {0}";
     public static readonly LocalText ChooseAll = "تحديد الكل";

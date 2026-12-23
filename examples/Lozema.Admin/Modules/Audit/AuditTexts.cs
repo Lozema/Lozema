@@ -6,14 +6,12 @@ public static class AuditTexts
 {
     public static readonly LocalText Title = "سجل التدقيق";
     public static readonly LocalText Help = "للقراءة فقط. لا تُعرض القيم السرية. الأوقات بتوقيت جهازك.";
-    public static readonly LocalText Search = "بحث";
     public static readonly LocalText SearchHint = "شخص أو سجل";
     public static readonly LocalText AllPeople = "كل المستخدمين";
     public static readonly LocalText AllActions = "كل الإجراءات";
     public static readonly LocalText AllTypes = "كل الأنواع";
     public static readonly LocalText From = "من تاريخ";
     public static readonly LocalText To = "إلى تاريخ";
-    public static readonly LocalText Clear = "مسح التصفية";
     public static readonly LocalText Refresh = "تحديث";
     public static readonly LocalText Field = "الحقل";
     public static readonly LocalText Change = "التغيير";
