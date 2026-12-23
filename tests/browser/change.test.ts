@@ -116,7 +116,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           document.body.append(alone);
           const [here, there] = [letters(bdi), letters(alone)];
           alone.remove();
-          if (!isSame(here, there)) found.push(`${field}: a value is changed by its place`);
+          if (!isSame(here, there)) found.push(`${field}: a value is changed by its place, ${here.map(Math.round).join(' ')} instead of ${there.map(Math.round).join(' ')}`);
           /* Numbers, dates, codes and phone numbers run from left to right in both languages. */
           if (!/\p{L}/u.test(bdi.textContent!) && here.some((x, i) => i > 0 && x < here[i - 1]! - 1)) found.push(`${field}: ${bdi.textContent} is turned around`);
         }

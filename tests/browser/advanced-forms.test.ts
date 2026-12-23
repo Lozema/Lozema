@@ -115,18 +115,16 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     const page = await open('advanced-forms-used', { viewport: { width: 1000, height: 900 } });
     const track = (await page.locator('.lz-slider-pair').boundingBox())!;
     const at = (share: number) => track.x + 10 + (track.width - 20) * (lang === 'ar' ? 1 - share : share);
-    const drag = async (start: number, end: number) => {
+    /* The pointer is let go once the page has followed: Firefox tells about the last move a moment later. */
+    const drag = async (start: number, end: number, price: string) => {
       await page.mouse.move(at(start), track.y + track.height / 2);
       await page.mouse.down();
       await page.mouse.move(at(end), track.y + track.height / 2, { steps: 4 });
+      await page.waitForFunction(wanted => JSON.stringify(JSON.parse(document.querySelector<HTMLElement>('[data-values]')!.dataset['values']!).price) === wanted, price);
       await page.mouse.up();
     };
-    /* Firefox tells about the last move a moment after the pointer is up. */
-    const becomes = (price: string) => page.waitForFunction(wanted => JSON.stringify(JSON.parse(document.querySelector<HTMLElement>('[data-values]')!.dataset['values']!).price) === wanted, price);
-    await drag(0.2, 0.4);
-    await becomes('[400,750]');
-    await drag(0.75, 0.9);
-    await becomes('[400,900]');
+    await drag(0.2, 0.4, '[400,750]');
+    await drag(0.75, 0.9, '[400,900]');
     await page.close();
   });
 
