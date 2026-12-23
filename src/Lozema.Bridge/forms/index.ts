@@ -33,7 +33,7 @@ export function adaptForms(framework: Framework, page: Document = document): voi
       else for (const node of addedNodes) if (node instanceof Element) roots.add(node);
     }
     for (const root of roots) repair(root);
-  }).observe(page.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'aria-activedescendant', 'aria-describedby', 'aria-invalid'] });
+  }).observe(page.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'title', 'aria-activedescendant', 'aria-describedby', 'aria-invalid'] });
 }
 
 export type { Framework } from './framework.ts';
