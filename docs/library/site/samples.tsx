@@ -1,8 +1,9 @@
 /** @jsxImportSource react */
 /* The example of each component, with its states. The site shows this code too: the build cuts it at each `export const` and
    puts the words of the page in place of t(). Import names must be those that an application uses. */
-import { formatMoney, iconNames } from '@lozema/core';
+import { formatMoney, iconNames, type IconName } from '@lozema/core';
 import * as L from '@lozema/react';
+import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
 import { useState, type ReactNode } from 'react';
@@ -580,3 +581,58 @@ export const Meter: Sample = ({ t }) => (
 );
 
 export const RankedList: Sample = ({ t }) => <Charts.RankedList label={t('الأكثر مبيعًا', 'Best sellers')} items={[{ id: '1', label: t('كرسي مكتب', 'Office chair'), value: 125, href: '#chair' }, { id: '2', label: t('مكتب خشبي', 'Wooden desk'), value: 61 }, { id: '3', label: t('مصباح', 'Lamp'), value: 0 }]} />;
+
+/* ---------- advanced fields ---------- */
+export const PhoneInput: Sample = ({ t }) => {
+  const [phone, setPhone] = useState<string | null>('+966112345678');
+  return <L.Field group label={t('هاتف العميل', 'Phone of the customer')}><Advanced.PhoneInput value={phone} onChange={setPhone} /></L.Field>;
+};
+
+export const MaskedInput: Sample = ({ t }) => {
+  const [id, setId] = useState('10');
+  return <L.Field label={t('رقم الهوية', 'National number')}><Advanced.MaskedInput mask="# ### ### ###" value={id} onChange={setId} /></L.Field>;
+};
+
+export const ColorInput: Sample = ({ t }) => {
+  const [color, setColor] = useState<string | null>('#138296');
+  return (
+    <L.Field label={t('لون التصنيف', 'Color of the category')}>
+      <Advanced.ColorInput value={color} onChange={setColor} presets={[{ value: '#138296', text: t('أزرق مخضر', 'Teal') }, { value: '#8f520a', text: t('بني', 'Brown') }, { value: '#ffda6a', text: t('أصفر', 'Yellow') }]} />
+    </L.Field>
+  );
+};
+
+export const Slider: Sample = ({ t }) => {
+  const [discount, setDiscount] = useState(15);
+  return <L.Field label={t('نسبة الخصم', 'Discount')}><Advanced.Slider value={discount} onChange={setDiscount} max={50} unit="%" /></L.Field>;
+};
+
+export const RangeSlider: Sample = ({ t }) => {
+  const [price, setPrice] = useState<[number, number]>([200, 750]);
+  return <L.Field group label={t('السعر', 'Price')}><Advanced.RangeSlider value={price} onChange={setPrice} max={1000} step={50} /></L.Field>;
+};
+
+export const IconPicker: Sample = ({ t }) => {
+  const [icon, setIcon] = useState<IconName | null>('box');
+  return <L.Field label={t('أيقونة التصنيف', 'Icon of the category')}><Advanced.IconPicker value={icon} onChange={setIcon} /></L.Field>;
+};
+
+export const TagInput: Sample = ({ t }) => {
+  const [tags, setTags] = useState([t('مكاتب', 'Desks')]);
+  return <L.Field label={t('وسوم المنتج', 'Tags of the product')}><Advanced.TagInput value={tags} onChange={setTags} suggestions={[t('كراسي', 'Chairs'), t('إضاءة', 'Lighting')]} /></L.Field>;
+};
+
+export const MultiDatePicker: Sample = ({ t }) => {
+  const [days, setDays] = useState(['2026-12-25', '2026-12-31']);
+  return <L.Field label={t('أيام العطلة', 'Days off')}><Advanced.MultiDatePicker value={days} onChange={setDays} /></L.Field>;
+};
+
+export const MonthPicker: Sample = ({ t }) => {
+  const [month, setMonth] = useState<string | null>('2026-12');
+  return <L.Field label={t('شهر التقرير', 'Month of the report')}><Advanced.MonthPicker value={month} onChange={setMonth} /></L.Field>;
+};
+
+export const InlineEdit: Sample = ({ t }) => {
+  const [name, setName] = useState(t('عملاء الرياض', 'Customers in Riyadh'));
+  return <Advanced.InlineEdit label={t('اسم القائمة', 'Name of the list')} value={name} onSave={setName} />;
+};

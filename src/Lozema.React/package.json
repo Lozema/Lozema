@@ -9,7 +9,8 @@
   "exports": {
     ".": { "types": "./index.ts", "default": "./dist/lozema-react.js" },
     "./content": { "types": "./content/content.ts", "default": "./dist/lozema-react-content.js" },
-    "./charts": { "types": "./charts/charts.ts", "default": "./dist/lozema-react-charts.js" }
+    "./charts": { "types": "./charts/charts.ts", "default": "./dist/lozema-react-charts.js" },
+    "./advanced-forms": { "types": "./advanced-forms/advanced-forms.ts", "default": "./dist/lozema-react-advanced-forms.js" }
   },
   "dependencies": {
     "@lozema/core": "workspace:*"

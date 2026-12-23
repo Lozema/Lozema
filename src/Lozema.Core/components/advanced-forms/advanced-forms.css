@@ -1,0 +1,159 @@
+/* Fields that only some pages need, in lozema-advanced-forms.css, a file of its own beside lozema-core.css. */
+.lz-swatch {
+  flex: none;
+  inline-size: var(--lozema-space-5);
+  block-size: var(--lozema-space-5);
+  border: 1px solid var(--lozema-border-control);
+  border-radius: var(--lozema-radius-sm);
+  background: var(--lz-swatch);
+  forced-color-adjust: none;
+}
+.lz-swatch-start {
+  display: flex;
+  padding-inline-start: var(--lozema-space-2);
+}
+.lz-swatches {
+  display: grid;
+  min-inline-size: 11rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The handle is a native one, so keys, touch and the reading side come from the browser. */
+.lz-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 8rem);
+  gap: var(--lozema-space-4);
+  align-items: center;
+}
+.lz-slider-range {
+  display: grid;
+  gap: var(--lozema-space-2);
+}
+.lz-slider-track {
+  position: relative;
+  display: grid;
+  align-items: center;
+  block-size: var(--lozema-control-height);
+}
+.lz-slider-track::before,
+.lz-slider-track::after {
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--lozema-space-1);
+  border-radius: var(--lozema-radius-full);
+  background: var(--lozema-border-control);
+  content: "";
+}
+.lz-slider-track::after {
+  inset-inline: var(--lz-min) auto;
+  inline-size: var(--lz-width);
+  background: var(--lozema-accent);
+}
+.lz-slider-track > input {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  min-block-size: var(--lozema-target-min);
+  margin: 0;
+  border-radius: var(--lozema-radius-md);
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+.lz-slider-track > input::-webkit-slider-thumb {
+  inline-size: var(--lozema-space-5);
+  block-size: var(--lozema-space-5);
+  border: 2px solid var(--lozema-accent);
+  border-radius: 50%;
+  appearance: none;
+  background: var(--lozema-bg-surface);
+  pointer-events: auto;
+}
+.lz-slider-track > input::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: var(--lozema-space-5);
+  block-size: var(--lozema-space-5);
+  border: 2px solid var(--lozema-accent);
+  border-radius: 50%;
+  background: var(--lozema-bg-surface);
+  pointer-events: auto;
+}
+.lz-slider-track:has(> input:disabled)::after {
+  background: var(--lozema-text-disabled);
+}
+.lz-slider-track > input:disabled {
+  cursor: not-allowed;
+}
+/* Two inputs lie on each other. Only their handles take the pointer. */
+.lz-slider-pair > input {
+  pointer-events: none;
+}
+
+.lz-icon-picker,
+.lz-months {
+  display: grid;
+  gap: var(--lozema-space-2);
+  inline-size: min(17rem, 80vw);
+}
+.lz-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--lozema-space-9), 1fr));
+  gap: var(--lozema-space-1);
+  max-block-size: 14rem;
+  overflow-y: auto;
+}
+.lz-month-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--lozema-space-1);
+}
+.lz-month-grid [aria-current="date"] {
+  box-shadow: var(--lozema-shadow-card);
+  text-decoration: underline;
+}
+.lz-months .lz-cal-head > :nth-child(2) {
+  inline-size: auto;
+}
+.lz-dates {
+  display: grid;
+  gap: var(--lozema-space-2);
+  justify-items: start;
+}
+
+/* A text that shows that it can be changed when the pointer or the focus comes. */
+.lz-inline-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lozema-space-2);
+  max-inline-size: 100%;
+  min-block-size: var(--lozema-control-height);
+  padding: 0 var(--lozema-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--lozema-radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.lz-inline-edit > bdi {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.lz-inline-edit > .lz-icon {
+  flex: none;
+  color: var(--lozema-text-muted);
+}
+.lz-inline-edit:hover:not(:disabled) {
+  border-color: var(--lozema-border-control);
+  background: var(--lozema-bg-field);
+}
+.lz-inline-edit:disabled {
+  cursor: default;
+}
+.lz-inline-edit:disabled > .lz-icon {
+  display: none;
+}

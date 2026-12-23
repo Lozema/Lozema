@@ -5,6 +5,8 @@ export { Toolbar, type ToolbarAction, type ToolbarItem, type ToolbarProps } from
 export { Tooltip, type TooltipOptions, type TooltipProps } from './actions/Tooltip';
 export { ValueChange, type ChangeValue, type ValueChangeProps } from './change/ValueChange';
 export { Checkbox, CheckboxGroup, RadioGroup, Switch, type CheckboxGroupProps, type CheckboxProps, type ChoiceItem, type RadioGroupProps, type SwitchProps } from './choices/checks';
+/* The list is for the other files of this package, not for pages. */
+export { OptionList as lzOptionList } from './choices/Combobox';
 export { Combobox, MultiSelect, type ComboboxProps, type ComboItem, type MultiSelectProps } from './choices/Combobox';
 export { Select, type SelectItem, type SelectProps } from './choices/Select';
 export { Calendar, type CalendarProps } from './dates/Calendar';

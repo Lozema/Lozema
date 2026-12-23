@@ -128,7 +128,7 @@ const swallowClick = () => {
 
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)';
 
-function PopoverPanel({ id, title, anchor, onClose, children }: { id: string; title: string; anchor: RefObject<HTMLElement | null>; onClose: (giveBack: boolean) => void; children: ReactNode }) {
+function PopoverPanel({ id, title, anchor, onClose, children }: { id: string; title: string; anchor: RefObject<HTMLElement | null>; onClose: (giveBack: boolean) => void; children: PopoverButtonProps['children'] }) {
   const texts = useTexts();
   const panel = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -162,7 +162,7 @@ function PopoverPanel({ id, title, anchor, onClose, children }: { id: string; ti
         <strong id={`${id}-title`}>{title}</strong>
         <IconButton icon="x" label={texts.close} onClick={() => onClose(true)} />
       </div>
-      <div ref={body}>{children}</div>
+      <div ref={body}>{typeof children === 'function' ? children(() => onClose(true)) : children}</div>
     </div>
   );
 }
@@ -171,11 +171,14 @@ export interface PopoverButtonProps extends Omit<ButtonProps, 'onClick' | 'child
   label: string;
   /** Shows only the icon; the label becomes the name and the tooltip. */
   iconOnly?: boolean | undefined;
-  children: ReactNode;
+  /** The title of the panel, when the button shows something else, such as the chosen value. */
+  heading?: string | undefined;
+  /** As a function it gets `close`, for a panel that is done after one choice. */
+  children: ReactNode | ((close: () => void) => ReactNode);
 }
 
 /** A button with a small panel of extra content, such as view options. The page stays usable. */
-export function PopoverButton({ label, icon, iconOnly = false, children, ...rest }: PopoverButtonProps) {
+export function PopoverButton({ label, icon, iconOnly = false, heading, children, ...rest }: PopoverButtonProps) {
   const id = useId();
   const anchor = useRef<HTMLButtonElement>(null);
   const [isOpen, setOpen] = useState(false);
@@ -192,7 +195,7 @@ export function PopoverButton({ label, icon, iconOnly = false, children, ...rest
       {isOpen ? (
         <PopoverPanel
           id={id}
-          title={label}
+          title={heading ?? label}
           anchor={anchor}
           onClose={giveBack => {
             setOpen(false);
