@@ -55,6 +55,9 @@ public sealed class UserListRequest : ListRequest
 {
     /// <summary>Only the people who have this role.</summary>
     public int? RoleId { get; set; }
+
+    /// <summary>Only the people who do not have this role, to choose from.</summary>
+    public int? WithoutRoleId { get; set; }
 }
 
 public interface IUserListHandler : IListHandlerAsync<UserRow>;
@@ -65,8 +68,13 @@ public sealed class UserListHandler(IRequestContext context) : SearchListHandler
     {
         ArgumentNullException.ThrowIfNull(query);
         await base.ApplyFiltersAsync(query, cancellationToken);
-        if ((Request as UserListRequest)?.RoleId is int roleId)
-            query.Where(new Criteria($"""EXISTS (SELECT 1 FROM "UserRoles" l WHERE l."UserId" = T0."UserId" AND l."RoleId" = {roleId})"""));
+        var request = Request as UserListRequest;
+        if (request?.RoleId is int roleId)
+            query.Where(Has("EXISTS", roleId));
+        if (request?.WithoutRoleId is int without)
+            query.Where(Has("NOT EXISTS", without));
+
+        static Criteria Has(string exists, int role) => new($"""{exists} (SELECT 1 FROM "UserRoles" l WHERE l."UserId" = T0."UserId" AND l."RoleId" = {role})""");
     }
 }
 
