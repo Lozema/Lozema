@@ -45,6 +45,7 @@ public static class SystemSettingsTexts
     public static readonly LocalText Minutes120 = "ساعتان";
     public static readonly LocalText NeedsSecondStep = "إلزام الجميع بالتحقق بخطوتين";
     public static readonly LocalText NeedsSecondStepHelp = "من لم يفعّله بعد، وأنت منهم، يُطلب منه إعداده قبل فتح أي صفحة أخرى. ولا يستطيع أحد إيقافه لحسابه.";
+    public static readonly LocalText OffByDefault = "الافتراضي: متوقف.";
     public static readonly LocalText Save = "حفظ الإعدادات";
     public static readonly LocalText Saved = "حُفظت الإعدادات.";
     public static readonly LocalText SetUpNow = "التحقق بخطوتين مطلوب من كل المستخدمين. فعّله لتكمل.";

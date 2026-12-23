@@ -137,7 +137,7 @@ The layout writes the choices on the `html` element, and styles and scripts read
 
 ## Outgoing email
 
-There is no mail server at the start, and everything else works without one. `/settings/mail` (right `Settings:System`) takes the server, the protection of the connection, the account and the sender. The password is encrypted, is never shown again, and is forgotten when the server, port, protection or username changes, so nobody can send it to another server.
+There is no mail server at the start, and everything else works without one. `/settings/mail` (right `Settings:System`) takes the server, the protection of the connection, the account and the sender. Answers go to the contact email of `/settings/company`, or to the sender without one. The password is encrypted, is never shown again, and is forgotten when the server, port, protection or username changes, so nobody can send it to another server.
 
 - `MailOutbox.Add` writes a letter in the transaction of its reason, so a letter exists only when the change was saved. Texts and links of a letter are encrypted in the table and removed once it left.
 - `MailDelivery` looks every 15 seconds and tries again after 1, 5, 30, 120 and 480 minutes. Then the letter is marked as failed, and the page has a button to try again.

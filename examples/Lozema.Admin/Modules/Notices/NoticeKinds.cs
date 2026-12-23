@@ -55,7 +55,7 @@ public static class NoticeTexts
     public static readonly LocalText Kept = "تُحفظ 90 يومًا.";
     public static readonly LocalText Older = "عرض الأقدم";
     public static readonly LocalText Choose = "اختيار الإشعارات";
-    public static readonly LocalText ChooseHelp = "تخصك وحدك.";
+    public static readonly LocalText ChooseHelp = "تخصك وحدك. الافتراضي: داخل النظام فقط.";
     public static readonly LocalText Event = "الحدث";
     public static readonly LocalText InApp = "داخل النظام";
     public static readonly LocalText ByEmail = "البريد";

@@ -4,10 +4,9 @@ State on 2026-12-23, measured on the real application and not on the preview. Th
 
 | State | Findings |
 | --- | --- |
-| Proven | 56 |
+| Proven | 57 |
 | Kept on purpose | 15 |
 | Waits for the owner | 1 |
-| Open | 1 |
 | In progress | 1 |
 
 "Proven" is the result of an automatic test in Chromium. It is not the approval of the owner, and not a look on real devices (QA-02.1).
@@ -84,10 +83,10 @@ State on 2026-12-23, measured on the real application and not on the preview. Th
 | F-068 | Compare themes: Contrast | Kept on purpose | Reviewed in the audit, nothing to correct |
 | F-069 | All pages: Motion | Proven | `tests/app/findings.test.ts`; `base.test.ts` |
 | F-070 | All pages: Mobile navigation | Kept on purpose | Reviewed in the audit, nothing to correct |
-| F-071 | Users: Tools | Open | See the three parts below |
+| F-071 | Users: Tools | In progress | See the three parts below |
 | F-071a | Users: Search and filters | Proven | `tests/app/findings.test.ts`, 500 people |
-| F-071b | Users: Invitations | In progress | Invitations, pull request 119. Sending needs a mail server of the owner |
-| F-071c | Users: Activity per person | Open | The audit log filters by person; a page for each person with sessions and changes is not built |
-| F-072 | Settings: Scope | In progress | The page of the appearance shows every default. The settings of the system do not yet |
+| F-071b | Users: Invitations | In progress | Inviting, accepting and the copied link: `tests/app/people.test.ts`. Sending needs a mail server of the owner |
+| F-071c | Users: Activity per person | Proven | `tests/app/people.test.ts`: from the list to the person's sign-ins, and ending the sessions. What the reader may see: `ActivityTests.cs` |
+| F-072 | Settings: Scope | Proven | `tests/app/settings.test.ts`: session, second step, mail and notices name their default. The appearance page did before |
 | F-073 | Forms: Shortcut hint | Proven | `tests/app/findings.test.ts` |
 | F-074 | All pages: Login, 2FA, external login | Proven, outside sign-in is later | `AccountTests`, `SecondFactorTests`. Sign-in with another service is a later topic of the security plan |

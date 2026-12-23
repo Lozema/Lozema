@@ -75,7 +75,7 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 | **AD-04.1** Dashboard | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-04.2** Products list and orders | n/a | Part | Part | Yes | Yes | In progress | Telling the customer and paying back wait for the owner |
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. WF-3 is tested in a browser with the server, in both layouts and languages |
-| **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details |
+| **AD-05.1** Settings | n/a | Yes | Yes | Yes | Part | Done | The currency is fixed. Staging has the company page after its merge |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002 is proven in `tests/app/audit.test.ts` and still waits for the owner's confirmation |
 | **AD-05.3** Advanced admin patterns | n/a | Part | Part | Part | No | In progress | The report page works on stored orders (`tests/app/reports.test.ts`), and the page for background jobs shows three real ones (`tests/app/jobs.test.ts`). Each person arranges the own dashboard (`tests/app/dashboard.test.ts`). Missing: split view |
 | **AD-05.4** Invitations and activity for each person | n/a | Yes | Yes | Yes | Part | Done | Invitations work with a copied link until a mail server is set. Sending is tested with a small server in the tests, never with a real one |
@@ -89,6 +89,6 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 | **QA-02.2** Picture comparison with the baseline | n/a | n/a | n/a | Yes | n/a | In progress, waits for the owner's look | Components and every page of the menu are compared on each change, in both languages, three sizes, six themes and high contrast (#131). Left: the owner looks at the pictures, in the one visual review |
 | **QA-03.1** Speed, security and license checks | n/a | n/a | n/a | Part | n/a | In progress | `tests/app/speed.test.ts` holds 11 real pages to the limits of the quality plan. The 20 security controls are proven in [SECURITY-CONTROLS.md](SECURITY-CONTROLS.md). Left: database queries with 200,000 rows |
 | **QA-05.1** Branding and naming audit | n/a | n/a | n/a | Part | n/a | In progress | Pages, all 1,030 texts, exports and packages were read, see `study/v1/results/branding/`. A person still looks at the pictures, in the one visual review |
-| **QA-06.1** Evidence for the Design Freeze | n/a | n/a | n/a | Part | n/a | In progress | [FINDINGS.md](FINDINGS.md): 56 of 74 findings proven on the real pages, 15 kept on purpose; F-002, F-071 and F-072 are open. The freeze itself is the owner's |
+| **QA-06.1** Evidence for the Design Freeze | n/a | n/a | n/a | Part | n/a | In progress | [FINDINGS.md](FINDINGS.md): 57 of 74 findings proven on the real pages, 15 kept on purpose; F-002 waits for the owner, and F-071 for a mail server. The freeze itself is the owner's |
 | **QA-06.2** Default theme | Yes | Yes | Yes | Yes | Yes | Done | Haly Teal is the default. One setting changes it, `Appearance:DefaultTheme`; chosen themes stay, and the way back is tested |
 | **QA-04.1** Release candidate and way back | n/a | n/a | n/a | No | n/a | Blocked | Waits for the owner: Design Freeze and release |

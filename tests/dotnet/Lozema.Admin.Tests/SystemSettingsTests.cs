@@ -89,6 +89,39 @@ public sealed partial class SystemSettingsTests(AdminServer shared)
         Assert.Equal(CompanyRow.FirstId, Assert.Single(connection.List<CompanyRow>()).CompanyId);
     }
 
+    [Fact]
+    public async Task The_details_of_the_company_are_saved_with_an_entry_and_letters_name_them()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using var server = Start(database);
+        using var browser = await SignedInAsync(server);
+        async Task<HttpStatusCode> SaveAsync(string arabic, string english, string email)
+        {
+            using var answer = await AdminServer.PostAsync(browser, "/settings/company", ("ArabicName", arabic), ("EnglishName", english), ("ContactEmail", email));
+            return answer.StatusCode;
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, await SaveAsync(" ", "Example", ""));
+        Assert.Equal(HttpStatusCode.BadRequest, await SaveAsync("شركة المثال", "Example", "not an address"));
+        Assert.Equal(HttpStatusCode.BadRequest, await SaveAsync(new string('ش', 201), "Example", ""));
+        Assert.Equal("منشأتي", await database.ReadAsync<string>("""SELECT "ArabicName" FROM "Companies" """));
+
+        Assert.Equal(HttpStatusCode.OK, await SaveAsync("شركة المثال", "Example <Trading>", "info@example.com"));
+        Assert.Equal(1L, await database.ReadAsync<long>("""SELECT count(*) FROM "AuditEntries" WHERE "RecordType" = 'Settings.Company' AND "Changes"::text LIKE '%info@example.com%'"""));
+        var page = await browser.GetStringAsync(new Uri("/settings/company", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.Contains("Example &lt;Trading&gt;", page, StringComparison.Ordinal);
+
+        Assert.Null(server.Services.GetRequiredService<MailSettings>().Server());
+        await database.ReadAsync<int>("""UPDATE "MailSettings" SET "IsOn" = true, "Host" = 'mail.example.com', "FromAddress" = 'app@example.com'""");
+        Assert.Equal("info@example.com", server.Services.GetRequiredService<MailSettings>().Server()!.ReplyTo);
+        // What the pages call the default is what a new installation has.
+        Assert.Equal((SystemSettingsRow.DefaultMinutes, MailSettingsRow.DefaultPort),
+            (await database.ReadAsync<int>("""SELECT "SessionMinutes" FROM "SystemSettings" """), await database.ReadAsync<int>("""SELECT "Port" FROM "MailSettings" """)));
+
+        Assert.Equal(HttpStatusCode.OK, await SaveAsync("شركة المثال", "", ""));
+        Assert.Null(server.Services.GetRequiredService<MailSettings>().Server()!.ReplyTo);
+    }
+
     private static WebApplicationFactory<Program> Start(TestDatabase database)
     {
         var server = AdminServer.For(database.ConnectionString, migrate: true);
