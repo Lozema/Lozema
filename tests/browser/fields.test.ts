@@ -119,11 +119,12 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     for (const [typed, error] of [['abc', w.number], ['12,5', w.number], ['900', w.most], ['1.255', w.decimals]] as const) {
       await weight.fill(typed);
       await weight.blur();
+      /* The field takes the error over from the number inside it, a moment later. */
+      await expect.poll(() => description(weight)).toContain(error);
       expect([await weight.inputValue(), await weight.getAttribute('aria-invalid')]).toEqual([typed, 'true']);
-      expect(await description(weight)).toContain(error);
     }
     await weight.fill('100');
-    expect(await weight.getAttribute('aria-invalid')).toBe(null);
+    await expect.poll(() => weight.getAttribute('aria-invalid')).toBe(null);
     await page.close();
   });
 

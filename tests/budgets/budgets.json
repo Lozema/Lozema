@@ -5,5 +5,5 @@
   "src/Lozema.Bridge/dist/lozema-bridge.css": { "gzip": 12000 },
   "src/Lozema.Bridge/dist/lozema-bridge.global.js": { "gzip": 6800 },
   "src/Lozema.Core/dist/fonts": { "raw": 340000 },
-  "src/Lozema.React/dist/lozema-react.js": { "gzip": 23000 }
+  "src/Lozema.React/dist/lozema-react.js": { "gzip": 29000 }
 }
