@@ -1,0 +1,56 @@
+# Implementation status
+
+Updated 2026-12-23. This file is the starting point for anyone who continues the work, on any computer. Update it in the same pull request as the work it describes.
+
+## Now
+
+- **Stage 8 of 10**, production components. Implementation was authorized by the owner on 2026-12-23; the words are in [approval-checklist.md](../study/v1/results/approval-checklist.md).
+- Plan: [task-backlog.md](../study/v1/results/task-backlog.md), 54 build tasks. Its data is `study/v1/results/build-tasks.json`.
+- Approved design: `study/v1/haly-theme/`, revision P4.
+- How to build and check: [development/README.md](development/README.md).
+
+## Build tasks
+
+Done means merged into `develop` with green checks. It does not mean approved for release.
+
+| Task | State | Evidence or what is missing |
+| --- | --- | --- |
+| PV-18 Final preview | In review | `study/v1/haly-theme`, `feature/final-preview` |
+| IM-01.1 Workspace, build, MIT notices | In review | `node build/build.mjs`, `THIRD-PARTY-NOTICES.md`, license check |
+| IM-01.5 Checks in the repository | In review | `tests/`, `.github/workflows/ci.yml`; interaction speed limits follow with the first components |
+| IM-01.2 Tokens, blue themes, high contrast, densities, icons | In progress | Tokens equal the approved values. **Icons are missing** |
+| IM-01.7 Haly White, IM-01.8 Haly Teal, IM-01.9 Haly Red | In review | 6,076 values equal the approved preview; contrast pairs checked |
+| IM-01.3 Direction, focus, type and motion base | Next | Stream B |
+| IM-01.4 Arabic text functions | Next | Stream B |
+| IM-01.6 Logo | Next | Stream B |
+| AD-01.1 Host on .NET 10 and PostgreSQL | Next | Stream D |
+| All others | Waiting for their dependencies | See `build-tasks.json` |
+
+## Workstreams and the folders they own
+
+A stream edits only its own folders. Shared files (`package.json`, `Directory.Packages.props`, `tests/`, `.github/`) change in small separate commits.
+
+| Stream | Folders | First tasks | Waits for |
+| --- | --- | --- | --- |
+| A Foundation and CI | `build/`, `.github/`, `tests/`, `docs/development/` | IM-01.1, IM-01.5, staging | - |
+| B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
+| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-02.1, IM-02.6, IM-04.2 | IM-01.3 |
+| D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/` | AD-01.1, AD-01.2, AD-03.1 | - |
+| E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
+
+## Not real yet
+
+- The preview in `study/v1/haly-theme` is a prototype: its data, permissions, uploads and saving are simulated.
+- There is no database, sign-in or server page yet. The test database in the checks is ready and empty.
+- F-002 blocks the Design Freeze until it is proven on audit records saved by the real application.
+- Not tested: Safari, Firefox, real phones, screen readers (QA-02.1).
+
+## Known weak colors
+
+In Haly White, `text-muted` on a selected row (2 pairs) and 18 pairs in Haly Blue Classic are below WCAG AA. The values are approved or locked, so they are listed in `tests/tokens/known-weak-pairs.json` and a new one stops a change.
+
+## Waiting for the owner
+
+- **Online staging of the application** needs a decision: a server or hosting service with HTTPS, a private address with sign-in, and a place for its secrets. GitHub Pages is not suitable, because it would be public and runs no server.
+- Which proposed product fields are real (`study/v1/pilot-product-page/docs/REPORT.md`).
+- Merging `develop` into `main`, the Design Freeze and every release.
