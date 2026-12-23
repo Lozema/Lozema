@@ -114,5 +114,17 @@ export const groups = [
     part('Meter', 'مقياس الحد', 'Meter', 'قيمة مقابل حد، مع تنبيه بالكلمات.', 'A value against a limit, with a warning in words.'),
     part('RankedList', 'قائمة الترتيب', 'Ranked list', 'الأعلى أولًا، مثل أكثر المنتجات مبيعًا.', 'The highest first, such as the best-selling products.'),
   ] },
+  { id: 'advanced-forms', icon: 'edit', from: '@lozema/react/advanced-forms', ar: 'حقول متقدمة', en: 'Advanced fields', tests: ['advanced-forms'], parts: [
+    part('PhoneInput', 'رقم الهاتف', 'Phone number', 'الدولة والرقم. الرقم الملصوق مع رمزه يختار دولته.', 'The country and the number. A number pasted with its code chooses its country.'),
+    part('MaskedInput', 'قيمة بشكل ثابت', 'Masked field', 'لقيم مثل رقم الهوية. تظهر الفواصل وحدها.', 'For values such as a national number. The signs appear by themselves.'),
+    part('ColorInput', 'اختيار اللون', 'Color picker', 'لون برقمه أو من الألوان الجاهزة، مع أوضح لون للكتابة فوقه.', 'A color by its number or from ready ones, and which text can be read on it.'),
+    part('Slider', 'شريط التمرير', 'Slider', 'رقم يسهل اختياره بالسحب. الحقل بجانبه يقبل الرقم الدقيق.', 'A number that is easy to find by dragging. The field beside it takes the exact one.'),
+    part('RangeSlider', 'شريط المدى', 'Range slider', 'من رقم إلى رقم، بمقبضين لا يتجاوز أحدهما الآخر.', 'From one number to another, with two handles that cannot pass each other.'),
+    part('IconPicker', 'اختيار الأيقونة', 'Icon picker', 'أيقونة من مجموعة لوزيما، بالبحث بالعربية أو الإنجليزية.', 'An icon of the Lozema set, found in Arabic or English.'),
+    part('TagInput', 'إدخال الوسوم', 'Tag input', 'كلمات حرة مع اقتراحات. لا تُضاف الكلمة مرتين.', 'Free words with suggestions. A word is not added twice.'),
+    part('MultiDatePicker', 'عدة أيام', 'Several dates', 'أيام منفصلة في تقويم واحد، مثل العطلات.', 'Separate days in one calendar, such as holidays.'),
+    part('MonthPicker', 'اختيار الشهر', 'Month picker', 'شهر كامل، مثل فترة تقرير.', 'A whole month, such as the period of a report.'),
+    part('InlineEdit', 'تعديل في المكان', 'Inline edit', 'نص يُعدّل في مكانه. Enter يحفظ وEscape يعيد النص القديم.', 'A text that is changed where it stands. Enter saves, Escape brings the old text back.'),
+  ] },
 ];
 export const parts = groups.flatMap(group => group.parts.map(one => ({ ...one, group })));

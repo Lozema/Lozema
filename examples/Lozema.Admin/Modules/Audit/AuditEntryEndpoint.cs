@@ -34,6 +34,14 @@ public sealed class AuditEntryEndpoint : ServiceEndpoint
         ], cancellationToken);
     }
 
+    [HttpPost, AuthorizeList(typeof(AuditEntryRow))]
+    public Task<AuditDaysResponse> CountByDay(IDbConnection connection, AuditDaysRequest request, [FromServices] IRequestContext context, [FromServices] AuditDays days,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(days);
+        return days.CountAsync(connection, request, new AuditEntryListHandler(context), cancellationToken);
+    }
+
     /// <summary>The people who have an entry, by name, for the filter.</summary>
     [HttpPost, AuthorizeList(typeof(AuditEntryRow))]
     public ListResponse<AuditPerson> People(IDbConnection connection, ServiceRequest request) => new()

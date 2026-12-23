@@ -35,7 +35,18 @@ async function capture(root, sabotage = '') {
         }
       });
       for (const theme of THEMES) {
-        await page.evaluate(t => { document.documentElement.dataset.lzTheme = t; return document.fonts.ready; }, theme);
+        /* With reduced motion the framework still changes colors over 1 ms, and the old ones stay for some frames until that starts. The picture waits for the end. */
+        await page.evaluate(async t => {
+          document.documentElement.dataset.lzTheme = t;
+          await document.fonts.ready;
+          const frame = () => new Promise(requestAnimationFrame);
+          const moving = () => document.getAnimations().some(a => a instanceof CSSTransition);
+          for (let still = 0, frames = 0; still < 2; frames++) {
+            if (frames > 300) throw new Error('The page does not come to rest after a change of theme.');
+            await frame();
+            still = moving() ? 0 : still + 1;
+          }
+        }, theme);
         pictures.set(`${scene.name}/${theme}-${lang}-${size.name}`, await page.screenshot({ fullPage: true, animations: 'disabled' }));
       }
     }

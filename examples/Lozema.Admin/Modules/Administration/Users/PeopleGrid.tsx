@@ -16,6 +16,8 @@ export class PeopleGrid extends FilteredGrid<Person, Filters, Options> {
   protected override getInitialTitle(): string { return say('Site.People.People'); }
   protected override toRequest(filters: Filters) { return toRequest(filters); }
 
+  protected override phoneLines(): [string, string?][] { return [['DisplayName', 'IsActive'], ['Username', 'RoleNames']]; }
+
   protected override createColumns(): Column<Person>[] {
     const title = (field: string) => say(`Db.Administration.User.${field}`);
     const columns: Column<Person>[] = [
@@ -36,6 +38,6 @@ export class PeopleGrid extends FilteredGrid<Person, Filters, Options> {
       { field: 'HasSecondFactor', name: title('HasSecondFactor'), width: 130, format: ({ item }) => item ? say(`Site.People.${item.HasSecondFactor ? 'On' : 'NotOn'}`) : '' },
       { field: 'LastSignIn', name: title('LastSignIn'), width: 160, format: ({ item }) => item?.LastSignIn ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastSignIn)}</span>) : '' },
     ];
-    return columns.map(column => ({ ...column, sortable: true }));
+    return this.fit(columns.map(column => ({ ...column, sortable: true })));
   }
 }

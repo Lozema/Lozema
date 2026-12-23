@@ -23,8 +23,8 @@ afterAll(async () => {
 });
 
 test('no component is without a page', () => {
-  const components = ['index.ts', 'content/content.ts', 'charts/charts.ts'].flatMap(file =>
-    [...fs.readFileSync(path.join(ROOT, 'src/Lozema.React', file), 'utf8').matchAll(/^export \{ (.*) \} from/gm)].flatMap(line => line[1]!.split(', ')).filter(name => /^[A-Z]/.test(name)));
+  const components = ['index.ts', 'content/content.ts', 'charts/charts.ts', 'advanced-forms/advanced-forms.ts'].flatMap(file =>
+    [...fs.readFileSync(path.join(ROOT, 'src/Lozema.React', file), 'utf8').matchAll(/^export \{ (.*) \} from/gm)].flatMap(line => line[1]!.split(', ').map(name => name.split(' as ').at(-1)!)).filter(name => /^[A-Z]/.test(name)));
   const named = new Set(parts.map(part => part.name));
   expect(components.length).toBeGreaterThan(60);
   expect(components.filter(name => !named.has(name))).toEqual([]);

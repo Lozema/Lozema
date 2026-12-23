@@ -18,6 +18,8 @@ export class OrdersGrid extends FilteredGrid<Order, Filters, Options> {
   protected override getInitialTitle(): string { return say('Site.Orders.Title'); }
   protected override toRequest(filters: Filters) { return toRequest(filters, zone); }
 
+  protected override phoneLines(): [string, string?][] { return [['OrderId', 'Status'], ['CustomerName'], ['OrderDate', 'Total']]; }
+
   protected override createColumns(): Column<Order>[] {
     const title = (field: string) => say(`Db.Sales.Order.${field}`);
     const columns: Column<Order>[] = [
@@ -28,6 +30,6 @@ export class OrdersGrid extends FilteredGrid<Order, Filters, Options> {
       { field: 'LineCount', name: title('LineCount'), width: 120, format: ({ item }) => drawn(<span className="lz-num">{formatNumber(item?.LineCount ?? 0, reader)}</span>) },
       { field: 'Total', name: title('Total'), width: 180, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Total, CURRENCY, reader)}</span>) : '' },
     ];
-    return columns.map(column => ({ ...column, sortable: true }));
+    return this.fit(columns.map(column => ({ ...column, sortable: true })));
   }
 }
