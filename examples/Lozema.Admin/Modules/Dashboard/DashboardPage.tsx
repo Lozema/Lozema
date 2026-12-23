@@ -3,7 +3,7 @@ import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge, Button, Callout, SegmentedControl, Skeleton } from '@lozema/react';
 import { KpiTile } from '@lozema/react/charts';
 import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TONES, type Order } from '../Sales/Orders/orders.ts';
 import { CURRENCY, nameIn, STOCK_LOOK, type Product } from '../Sales/Products/products.ts';
@@ -19,18 +19,26 @@ const SHOWN = 5;
 const LAST_PERIOD = 'lozema-dashboard-period';
 const PERIOD_TEXT: Record<Period, string> = { 7: text('Week'), 30: stringFormat(text('Days'), 30), 90: stringFormat(text('Days'), 90), 365: text('Year') };
 
+/** Told once by each part, when its first answer is there or has failed. */
+const Arrived = createContext<() => void>(() => {});
+
 interface Part<Answer> { answer: Answer | null; problem: string | null; retry: () => void }
 /** One part of the page. It loads and fails alone. While it loads again, the last answer stays. */
 function usePart<Answer extends ServiceResponse>(service: string, request: object): Part<Answer> {
   const [state, setState] = useState<{ answer: Answer | null; problem: string | null }>({ answer: null, problem: null });
   const turn = useRef(0);
+  const arrived = useContext(Arrived);
+  const isFirst = useRef(true);
   const sent = JSON.stringify(request);
   const load = useCallback(async () => {
     const own = ++turn.current;
     const next = await ask<Answer>(service, JSON.parse(sent) as object).then(answer => ({ answer, problem: null }), (error: Error) => ({ answer: null, problem: error.message }));
     /* An answer to an earlier question does not replace a later one. */
-    if (own === turn.current) setState(next);
-  }, [service, sent]);
+    if (own !== turn.current) return;
+    setState(next);
+    if (isFirst.current) arrived();
+    isFirst.current = false;
+  }, [service, sent, arrived]);
   useEffect(() => { void load(); }, [load]);
   return { ...state, retry: () => void load() };
 }
@@ -72,7 +80,7 @@ function OrderParts({ period, choose }: { period: Period; choose: (next: Period)
       )}</Shown>
       {sales.problem ? null : (
         <Card title={text('SalesOverTime')}>
-          <Shown part={sales}>{answer => (answer.Current.Orders > 0 ? <Suspense fallback={<Skeleton />}><SalesChart sales={answer} period={period} /></Suspense> : (
+          <Shown part={sales}>{answer => (answer.Current.Orders > 0 ? <Suspense fallback={<div className="host-chart-place"><Skeleton /></div>}><SalesChart sales={answer} period={period} /></Suspense> : (
             <>
               <p>{text('NoSales')}</p>
               {period === '365' ? null : <p><Button size="sm" onClick={() => choose('365')}>{text('Longer')}</Button></p>}
@@ -134,15 +142,21 @@ function Restock() {
 function Dashboard() {
   const [period, setPeriod] = useState(() => readPeriod(location.search, localStorage.getItem(LAST_PERIOD)));
   const choose = (next: Period) => { setPeriod(next); localStorage.setItem(LAST_PERIOD, next); history.replaceState(null, '', `${location.pathname}?days=${next}`); };
+  /* The first answers come at different times and have different heights. Shown one by one they would push each other down while somebody reads. */
+  const [missing, setMissing] = useState((page.MaySeeOrders ? 2 : 0) + (page.MaySeeProducts ? 1 : 0) + (page.MaySeeOrders && page.MaySeeProducts ? 1 : 0));
+  const arrived = useCallback(() => setMissing(before => before - 1), []);
   return (
-    <>
+    <Arrived value={arrived}>
       <header className="host-record-head">
         <h1>{text('Title')}</h1>
         {page.MaySeeOrders ? <SegmentedControl<Period> label={text('Period')} value={period} onChange={choose} items={PERIODS.map(value => ({ value, text: PERIOD_TEXT[value] }))} /> : null}
       </header>
-      {page.MaySeeOrders ? <OrderParts period={period} choose={choose} /> : null}
-      {page.MaySeeProducts ? <div className="host-two">{page.MaySeeOrders ? <TopCategories days={Number(period)} /> : null}<Restock /></div> : null}
-    </>
+      {missing > 0 ? <div className="host-arriving"><Skeleton shape="card" count={3} /></div> : null}
+      <div className="host-parts" hidden={missing > 0}>
+        {page.MaySeeOrders ? <OrderParts period={period} choose={choose} /> : null}
+        {page.MaySeeProducts ? <div className="host-two">{page.MaySeeOrders ? <TopCategories days={Number(period)} /> : null}<Restock /></div> : null}
+      </div>
+    </Arrived>
   );
 }
 
