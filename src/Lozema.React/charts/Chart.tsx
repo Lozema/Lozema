@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
 import { formatDate, formatNumber } from '@lozema/core';
 import { Fragment, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Icon, useDateSettings, useReader } from '../index';
 import { ChartLegend } from './ChartLegend';
 import { columnPath, linePath, scaleFor } from './geometry';
@@ -40,6 +41,8 @@ const EDGE = 8;
 /* About the width of one letter beside or under an axis. */
 const LETTER_WIDTH = 8;
 const WIDEST_COLUMN = 24;
+/* What fits on A4 and Letter, upright, with room for a card around it. */
+const PAPER_WIDTH = 640;
 const isDay = (text: string) => /^\d{4}-\d\d-\d\d$/.test(text);
 
 const useWidth = () => {
@@ -48,11 +51,27 @@ const useWidth = () => {
   useLayoutEffect(() => {
     const element = box.current;
     if (!element) return undefined;
-    const measure = () => setWidth(Math.max(200, element.clientWidth));
+    let isOnPaper = false;
+    const measure = () => { if (!isOnPaper) setWidth(Math.max(200, element.clientWidth)); };
+    /* The size of the paper is not known here. The picture is drawn narrow, so that its words stay readable, and the styles fit it to its place. */
+    const toPaper = () => {
+      isOnPaper = true;
+      flushSync(() => setWidth(now => Math.min(Math.max(now, PAPER_WIDTH * 0.75), PAPER_WIDTH)));
+    };
+    const fromPaper = () => {
+      isOnPaper = false;
+      measure();
+    };
     measure();
     const watcher = new ResizeObserver(measure);
     watcher.observe(element);
-    return () => watcher.disconnect();
+    window.addEventListener('beforeprint', toPaper);
+    window.addEventListener('afterprint', fromPaper);
+    return () => {
+      watcher.disconnect();
+      window.removeEventListener('beforeprint', toPaper);
+      window.removeEventListener('afterprint', fromPaper);
+    };
   }, []);
   return { box, width };
 };
@@ -144,7 +163,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
         }}
         onPointerUp={event => { if (event.pointerType === 'mouse') onSelect?.(show(event)); }}
       >
-        <svg width={width} height={height} role="img" aria-label={`${title}. ${summary}${time ? ` ${rtl ? words.leftward : words.rightward}: ${ends.join(' - ')}.` : ''}`}>
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${title}. ${summary}${time ? ` ${rtl ? words.leftward : words.rightward}: ${ends.join(' - ')}.` : ''}`}>
           {patterns}
           {ticks.map((tick, at) => (
             <Fragment key={tick}>
