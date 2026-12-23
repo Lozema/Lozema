@@ -22,7 +22,7 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-01.5 Checks in the repository | Done, except one part | [#4](https://github.com/ornev-tech/Lozema/pull/4); `tests/`, `.github/workflows/ci.yml`; interaction speed limits follow with the first components |
 | IM-01.2 Tokens, blue themes, high contrast, densities, icons | In progress | Tokens equal the approved values. **Icons are missing** |
 | IM-01.7 Haly White, IM-01.8 Haly Teal, IM-01.9 Haly Red | Done | [#4](https://github.com/ornev-tech/Lozema/pull/4); 6,076 values equal the approved preview; contrast pairs checked |
-| IM-01.3 Direction, focus, type and motion base | Next | Stream B |
+| IM-01.3 Direction, focus, type and motion base | Done | [#6](https://github.com/ornev-tech/Lozema/pull/6); `src/Lozema.Core/base/`, `tokens/layout.css`, `tests/browser/base.test.ts` |
 | IM-01.4 Arabic text functions | Next | Stream B |
 | IM-01.6 Logo | Next | Stream B |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Next | Stream D |
