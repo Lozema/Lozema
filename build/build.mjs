@@ -10,7 +10,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const only = process.argv[2];
 const banner = { js: '/* Lozema, MIT License */', css: '/* Lozema, MIT License. Fonts: SIL Open Font License 1.1 */' };
 
-const shared = { bundle: true, target: ['chrome120', 'firefox121', 'safari17'], banner, logLevel: 'warning' };
+/* The oldest browsers Lozema supports. Menus and dialogs need the popover function, in Firefox since 125; 128 is the long-term version after it. */
+const shared = { bundle: true, target: ['chrome120', 'firefox128', 'safari17'], banner, logLevel: 'warning' };
 
 async function buildCore() {
   const dir = path.join(ROOT, 'src/Lozema.Core');
