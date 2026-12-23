@@ -9,11 +9,12 @@ const measure = (file, how) => {
   const bytes = fs.readFileSync(file);
   return how === 'gzip' ? zlib.gzipSync(bytes, { level: 9 }).length : bytes.length;
 };
-/* What the browser loads for one page: its script and every script that one imports at once. Parts loaded later do not count. */
+/* What the browser loads for one page: its script and every script that one imports at once. Parts loaded later do not count,
+   but the words of the components do: Arabic, the longer ones. */
 const loaded = (file, seen = new Set()) => {
   if (seen.has(file)) return seen;
   seen.add(file);
-  for (const [, next] of fs.readFileSync(file, 'utf8').matchAll(/\b(?:from|import)\s*"(\.[^"]+)"/g)) loaded(path.resolve(path.dirname(file), next), seen);
+  for (const [, now, words] of fs.readFileSync(file, 'utf8').matchAll(/\b(?:from|import)\s*"(\.[^"]+)"|import\("(\.[^"]*words\/ar\.js)"\)/g)) loaded(path.resolve(path.dirname(file), now ?? words), seen);
   return seen;
 };
 const heaviestPage = folder => {

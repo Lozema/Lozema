@@ -12,6 +12,8 @@ export default defineConfig({
       { test: { ...application, name: 'app', exclude: [SPEED] } },
       /* Alone, after the others: beside them it would measure their work too. */
       { test: { ...application, name: 'app-speed', include: [SPEED], sequence: { groupOrder: 1 } } },
+      /* Every page in every theme takes minutes, so it is a check of its own. */
+      { test: { name: 'pictures', include: ['tests/app-pictures/**/*.test.ts'], globalSetup: ['tests/app/start.ts'], testTimeout: 300_000, hookTimeout: 60_000, maxConcurrency: 4 } },
     ],
   },
 });

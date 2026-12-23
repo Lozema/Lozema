@@ -59,4 +59,12 @@ public static class AuditFieldTexts
     public static readonly LocalText ExportFormat = "نوع الملف";
     public static readonly LocalText Pictures = "الصور";
     public static readonly LocalText PictureOrder = "ترتيب الصور";
+    public static readonly LocalText Stock = "الموجود";
+    public static readonly LocalText OrderedGoods = "المنتجات";
+    public static readonly LocalText ShippedGoods = "شُحن";
+    public static readonly LocalText DeliveredShipment = "شحنة سُلّمت";
+    public static readonly LocalText CancelledGoods = "أُلغي";
+    public static readonly LocalText ReturnedGoods = "مرتجع";
+    public static readonly LocalText ReturnStatus = "حالة المرتجع";
+    public static readonly LocalText Reason = "السبب";
 }

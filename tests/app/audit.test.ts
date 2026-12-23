@@ -21,8 +21,11 @@ async function makeChanges(page: Page, mark: string) {
   const save = async (service: string, request: object) => (await call<{ EntityId?: number }>(page, service, request)).EntityId!;
   const chairs = await save('Sales/Category/Create', { Entity: { ArabicName: `كراسي ${mark}` } });
   const tables = await save('Sales/Category/Create', { Entity: { ArabicName: `طاولات (Tables) ${mark}` } });
-  const id = await save('Sales/Product/Create', { Entity: { Code: `${mark.slice(2)}-971007`, ArabicName: `كرسي ${mark} 120 × 60`, CategoryId: chairs, Price: 1120, Stock: 250, AvailableSince: '2026-12-22' } });
-  await save('Sales/Product/Update', { EntityId: id, Entity: { EnglishName: 'Desk (120 × 60)', CategoryId: tables, Price: 1090.5, Cost: 640, TaxRate: 0, Stock: 0, LowStockLimit: 10, AvailableSince: '2027-01-03', Note: 'خصم 15% حتى 03/01/2027', Version: 1 } });
+  const id = await save('Sales/Product/Create', { Entity: { Code: `${mark.slice(2)}-971007`, ArabicName: `كرسي ${mark} 120 × 60`, CategoryId: chairs, Price: 1120, AvailableSince: '2026-12-22' } });
+  const [{ WarehouseId }] = sql<[{ WarehouseId: number }]>('SELECT json_agg("Warehouses") FROM "Warehouses" WHERE "IsDefault"');
+  await call(page, 'Inventory/Stock/Receive', { RequestId: crypto.randomUUID(), ProductId: id, WarehouseId, Quantity: 1250 });
+  await call(page, 'Inventory/Stock/Count', { RequestId: crypto.randomUUID(), ProductId: id, WarehouseId, Was: 1250, Quantity: 0, Reason: mark });
+  await save('Sales/Product/Update', { EntityId: id, Entity: { EnglishName: 'Desk (120 × 60)', CategoryId: tables, Price: 1090.5, Cost: 640, TaxRate: 0, LowStockLimit: 10, AvailableSince: '2027-01-03', Note: 'خصم 15% حتى 03/01/2027', Version: 1 } });
   await save('Sales/Product/Update', { EntityId: id, Entity: { Code: `${mark.slice(2)}-972008`, EnglishName: 'كرسي Desk (كبير)', Status: 'active', Note: '+966 11 234 5678', Version: 2 } });
   await save('Sales/Product/Update', { EntityId: id, Entity: { EnglishName: null, Status: 'stopped', Cost: null, LowStockLimit: null, AvailableSince: null, Note: '', Version: 3 } });
   await save('Sales/Product/Delete', { ProductIds: [id] });
@@ -70,7 +73,7 @@ describe.each(LANGUAGES)('%s', lang => {
     const mark = `AU${lang.toUpperCase()}`;
     const id = await makeChanges(page, mark);
     const stored = sql<Stored[]>(`SELECT json_agg(json_build_object('id', "AuditEntryId", 'action', "Action", 'changes', "Changes") ORDER BY "AuditEntryId" DESC) FROM "AuditEntries" WHERE "RecordType" = 'Sales.Product' AND "RecordId" = '${id}'`);
-    expect(stored.map(e => e.action)).toEqual(['Delete', 'Update', 'Update', 'Update', 'Insert']);
+    expect(stored.map(e => e.action)).toEqual(['Delete', 'Update', 'Update', 'Update', 'Update', 'Update', 'Insert']);
 
     await page.goto(`/audit?type=Sales.Product&q=${encodeURIComponent(`كرسي ${mark}`)}`);
     const entries = page.locator('.slick-row .host-open');

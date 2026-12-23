@@ -12,6 +12,8 @@ namespace Lozema.Admin.Sales;
 public sealed class ProductRow : LoggingRow<ProductRow.RowFields>, IIdRow, INameRow, IConcurrencyVersionRow
 {
     private const string Category = "jCategory";
+    private const string OnHand = "(SELECT COALESCE(SUM(s.[OnHand]), 0) FROM [WarehouseStock] s WHERE s.[ProductId] = T0.[ProductId])";
+    private const string CanBeSold = "(SELECT COALESCE(SUM(s.[OnHand] - s.[Reserved]), 0) FROM [WarehouseStock] s WHERE s.[ProductId] = T0.[ProductId])";
 
     [DisplayText("الرقم"), Identity, IdProperty]
     public int? ProductId { get => fields.ProductId[this]; set => fields.ProductId[this] = value; }
@@ -48,13 +50,25 @@ public sealed class ProductRow : LoggingRow<ProductRow.RowFields>, IIdRow, IName
     [DisplayText("الضريبة"), NotNull, DefaultValue(15), ModifyPermission(ProductPermissions.Price)]
     public short? TaxRate { get => fields.TaxRate[this]; set => fields.TaxRate[this] = value; }
 
-    [DisplayText("الكمية الحالية"), NotNull, DefaultValue(0), ModifyPermission(ProductPermissions.Stock)]
+    /// <summary>What lies in all warehouses. Only <see cref="Inventory.StockLedger"/> changes it; the column of this name in the table is from before and is not read.</summary>
+    [DisplayText("الموجود"), MinSelectLevel(SelectLevel.List), Expression(OnHand)]
     public int? Stock { get => fields.Stock[this]; set => fields.Stock[this] = value; }
+
+    [DisplayText("المحجوز"), MinSelectLevel(SelectLevel.List), Expression("(SELECT COALESCE(SUM(s.[Reserved]), 0) FROM [WarehouseStock] s WHERE s.[ProductId] = T0.[ProductId])")]
+    public int? Reserved { get => fields.Reserved[this]; set => fields.Reserved[this] = value; }
+
+    /// <summary>What can still be sold.</summary>
+    [DisplayText("المتاح"), MinSelectLevel(SelectLevel.List), Expression(CanBeSold)]
+    public int? Available { get => fields.Available[this]; set => fields.Available[this] = value; }
+
+    /// <summary>Only for a new product: goes to the default warehouse as its first movement.</summary>
+    [DisplayText("الكمية الافتتاحية"), NotMapped, Updatable(false), ModifyPermission(ProductPermissions.Stock), MinSelectLevel(SelectLevel.Never)]
+    public int? OpeningStock { get => fields.OpeningStock[this]; set => fields.OpeningStock[this] = value; }
 
     [DisplayText("الحد الأدنى للتنبيه"), ModifyPermission(ProductPermissions.Stock)]
     public int? LowStockLimit { get => fields.LowStockLimit[this]; set => fields.LowStockLimit[this] = value; }
 
-    [DisplayText("حالة المخزون"), MinSelectLevel(SelectLevel.List), Expression($"(CASE WHEN T0.[Stock] = 0 THEN '{StockStates.Out}' WHEN T0.[Stock] < T0.[LowStockLimit] THEN '{StockStates.Low}' ELSE '{StockStates.Enough}' END)")]
+    [DisplayText("حالة المخزون"), MinSelectLevel(SelectLevel.List), Expression($"(CASE WHEN {CanBeSold} = 0 THEN '{StockStates.Out}' WHEN {CanBeSold} < T0.[LowStockLimit] THEN '{StockStates.Low}' ELSE '{StockStates.Enough}' END)")]
     public string? StockState { get => fields.StockState[this]; set => fields.StockState[this] = value; }
 
     [DisplayText("متاح منذ")]
@@ -91,6 +105,9 @@ public sealed class ProductRow : LoggingRow<ProductRow.RowFields>, IIdRow, IName
         public DecimalField Cost = null!;
         public Int16Field TaxRate = null!;
         public Int32Field Stock = null!;
+        public Int32Field Reserved = null!;
+        public Int32Field Available = null!;
+        public Int32Field OpeningStock = null!;
         public Int32Field LowStockLimit = null!;
         public StringEnumField<StockStates> StockState = null!;
         public DateTimeField AvailableSince = null!;

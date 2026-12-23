@@ -1,10 +1,11 @@
 using System.Text.RegularExpressions;
+using Lozema.Admin.Inventory;
 
 namespace Lozema.Admin.Sales;
 
 public interface IProductSaveHandler : ISaveHandlerAsync<ProductRow>;
 
-public sealed partial class ProductSaveHandler(IRequestContext context) : VersionedSaveHandler<ProductRow>(context), IProductSaveHandler
+public sealed partial class ProductSaveHandler(IRequestContext context, StockLedger ledger) : VersionedSaveHandler<ProductRow>(context), IProductSaveHandler
 {
     private const decimal LargestAmount = 9_999_999_999.99m;
 
@@ -24,8 +25,10 @@ public sealed partial class ProductSaveHandler(IRequestContext context) : Versio
             throw Refuse("InvalidCost", nameof(ProductRow.Cost), SalesTexts.InvalidCost);
         if (Row.TaxRate is not (null or 0 or 15))
             throw Refuse("InvalidTax", nameof(ProductRow.TaxRate), SalesTexts.InvalidTax);
-        if (Row.Stock < 0)
-            throw Refuse("InvalidQuantity", nameof(ProductRow.Stock), SalesTexts.InvalidQuantity);
+        if (IsUpdate && ((IRow)Request!.Entity!).IsAssigned(ProductRow.Fields.OpeningStock))
+            throw DataValidation.ReadOnlyError(ProductRow.Fields.OpeningStock, Localizer);
+        if (Row.OpeningStock is < 0 or > StockLedger.Most)
+            throw Refuse("InvalidQuantity", nameof(ProductRow.OpeningStock), SalesTexts.InvalidQuantity);
         if (Row.LowStockLimit < 0)
             throw Refuse("InvalidQuantity", nameof(ProductRow.LowStockLimit), SalesTexts.InvalidQuantity);
 
@@ -46,6 +49,18 @@ public sealed partial class ProductSaveHandler(IRequestContext context) : Versio
             Row.EnglishName = null;
         if (Row.Note is "")
             Row.Note = null;
+    }
+
+    protected override async Task AfterSaveAsync(CancellationToken cancellationToken = default)
+    {
+        await base.AfterSaveAsync(cancellationToken);
+        if (!IsCreate)
+            return;
+        var id = Row.ProductId!.Value;
+        var warehouse = StockLedger.DefaultWarehouse(Connection);
+        ledger.Open(Connection, warehouse, [id]);
+        if (Row.OpeningStock > 0)
+            ledger.Move(Connection, new(MovementKind.Opening, id, warehouse, Row.OpeningStock.Value, 0));
     }
 
     private ValidationError Refuse(string code, string field, LocalText text) => new(code, field, text.ToString(Localizer));

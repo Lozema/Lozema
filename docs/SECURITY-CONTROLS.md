@@ -17,7 +17,7 @@ These are automated checks by the people who built the application. They are not
 | SEC-09 | Output encoding | Proven for plain text | `tests/app/security.test.ts` stores a script as the name of a category, product, role, person, view and customer, then opens every page in both languages. No page saves rich text; the first one that does needs a cleaner on the server |
 | SEC-10 | Content Security Policy | Proven | The same test: no page breaks the policy, and a script written into the page is stopped |
 | SEC-11 | Safe queries | Proven | `SecurityTests.Every_list_treats_hostile_input_as_text`: search, sort, filter and column names of every list; PostgreSQL never complains about a statement. An unknown name can be answered with a general error (500) that shows no details |
-| SEC-12 | Upload checks | Proven | `PictureTests`: recognized by content, everything else and cut-off files refused, limits on size, download needs the right. No virus scan: only pictures are accepted |
+| SEC-12 | Upload checks | Proven | `PictureTests`, `ImportTests`: recognized by content, everything else and cut-off files refused, limits on size, download needs the right. No virus scan: only pictures and lists of products are accepted. A list (Excel or CSV) is read once for its values and never kept |
 | SEC-13 | Exports | Proven | `ExportTests`: same rows and rights as the screen, formulas stay text in Excel and CSV, an entry in the audit log |
 | SEC-14 | Audit log | Proven | `AuditTests`: written with the change or not at all, secrets never, entries cannot be changed or deleted. `tests/app/audit.test.ts`: the page shows what is stored |
 | SEC-15 | Password again | Proven | `PasswordAgainTests`: every service that changes access asks for it |

@@ -15,7 +15,11 @@ export interface Product {
   Price: number;
   Cost?: number;
   TaxRate: number;
+  /** On hand in all warehouses. */
   Stock: number;
+  Reserved: number;
+  /** On hand and not reserved. */
+  Available: number;
   LowStockLimit?: number;
   StockState: string;
   AvailableSince?: string;
@@ -27,8 +31,10 @@ export interface Product {
 export interface Category { CategoryId: number; ArabicName: string; EnglishName?: string }
 export interface StatusChange { ProductId: number; Status: string; WasStatus?: string }
 export interface Failure { ProductId: number; Code?: string; ArabicName?: string; EnglishName?: string; Message: string }
+/** What a column of an imported file can fill. `Also` has the title in the other language. */
+export interface ImportColumn { Id: string; Title: string; Also: string[]; Required: boolean }
 /** ProductPageModel of the server. */
-export interface PageData { Statuses: Record<string, string>; StockStates: Record<string, string>; MayEdit: boolean; MayPrice: boolean; MayStock: boolean; MayDelete: boolean; Views?: ViewsData }
+export interface PageData { Statuses: Record<string, string>; StockStates: Record<string, string>; MayEdit: boolean; MayPrice: boolean; MayStock: boolean; MaySeeMovements: boolean; MayDelete: boolean; Views?: ViewsData; ImportFields?: ImportColumn[] }
 
 export const CURRENCY = 'SAR';
 export const STATUS_LOOK: Record<string, { tone: Tone; icon: IconName }> = { active: { tone: 'success', icon: 'check' }, draft: { tone: 'info', icon: 'edit' }, stopped: { tone: 'neutral', icon: 'stop' } };
