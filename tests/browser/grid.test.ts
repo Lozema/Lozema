@@ -24,14 +24,14 @@ interface Setup { rows?: number; pinned?: boolean; keys?: boolean | 'row'; heigh
 type Lang = 'ar' | 'en';
 
 /** A list with totals and pages, as an order page has it. The grid is `window.list.slickGrid`. */
-async function open(lang: Lang, setup: Setup = {}, viewport = { width: 1280, height: 900 }): Promise<Page> {
+async function open(lang: Lang, setup: Setup = {}, viewport = { width: 1280, height: 900 }, touch = false): Promise<Page> {
   const url = `/grid-${lang}`;
   const html = scenes(ROOT).find(s => s.name === 'bridge-fields')!.html(lang).replace('data-part="fields"', 'data-part=""');
   server.pages.set(url, `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-lz-theme="haly">${html}</html>`);
-  const page = await browser.newPage({ viewport });
+  const page = await browser.newPage({ viewport, hasTouch: touch, isMobile: touch });
   await page.goto(server.url + url);
   await page.evaluate(async ({ rows = 300, pinned = false, keys = false, height = 520, width, density }) => {
-    if (density) document.documentElement.dataset['density'] = density;
+    if (density) document.documentElement.dataset['gridDensity'] = density;
     await document.fonts.ready;
     const { Serenity: S, Slick } = window as unknown as Record<string, any>;
     const items = Array.from({ length: rows }, (_, i) => ({ id: i + 1, code: `LZ-${10000 + i}`, customer: `Customer ${(i * 7919) % rows}`, date: '22/12/2026', status: 'New', count: i % 9, total: (i * 137.5) % 9999 }));
@@ -143,13 +143,30 @@ for (const { lang, dir } of LANGUAGES)
     await page.close();
   });
 
-test.concurrent('the rows have the height of the density, also when it changes', async () => {
-  const page = await open('ar');
+test.concurrent.each(['ar', 'en'] as const)('a person chooses the density of the rows apart from theme, page layout and page density, %s', async lang => {
+  const page = await open(lang);
   const height = () => page.evaluate(() => [...document.querySelectorAll('.slick-row')].slice(0, 2).map(r => r.getBoundingClientRect().top)).then(([a, b]) => Math.round(b! - a!));
-  expect(await height()).toBe(36);
-  await page.evaluate(() => { document.documentElement.dataset['density'] = 'compact'; });
-  await page.waitForTimeout(50);
+  const set = async (name: string, value: string) => {
+    await page.evaluate(([n, v]) => document.documentElement.setAttribute(n!, v!), [name, value]);
+    await page.waitForTimeout(50);
+  };
   expect(await height()).toBe(30);
+  for (const [density, rows] of [['comfortable', 36], ['compact', 30]] as const) {
+    await set('data-grid-density', density);
+    const button = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--lozema-control-height'));
+    expect([density, await height(), button]).toEqual([density, rows, '2rem']);
+    for (const [name, values] of [['data-lz-theme', ['haly-red', 'lozema-white', 'azure-accessible', 'azure-classic', 'azure-dark', 'haly']], ['data-record-layout', ['classic', 'tabbed']], ['data-density', ['compact', 'regular']]] as const)
+      for (const value of values) {
+        await set(name, value);
+        expect([density, value, await height()]).toEqual([density, value, rows]);
+      }
+  }
+  await page.close();
+});
+
+test.concurrent.each([[undefined, 36], ['comfortable', 48]] as const)('on a touch screen the rows are higher, density %s: %i', async (density, rows) => {
+  const page = await open('ar', { ...(density && { density }) }, { width: 390, height: 844 }, true);
+  expect(await page.evaluate(() => document.querySelector('.slick-row')!.getBoundingClientRect().height)).toBe(rows);
   await page.close();
 });
 
@@ -184,8 +201,8 @@ test.concurrent('10,000 rows: no empty flash while scrolling, and at most one se
 });
 
 /* In the approved order page the table, its totals and its pages have 775 pixels at 1920 x 1080 (study/v1/haly-theme, P4). */
-test.concurrent.each([['regular', 18], ['compact', 21]] as const)('full order rows at 1920 x 1080, density %s: %i', async (density, rows) => {
-  const page = await open('ar', { density, height: 775 }, { width: 1920, height: 1080 });
+test.concurrent.each([['ar', 'comfortable', 18], ['en', 'comfortable', 18], ['ar', undefined, 21], ['en', undefined, 21]] as const)('full order rows at 1920 x 1080, %s, density %s: %i', async (lang, density, rows) => {
+  const page = await open(lang, { ...(density && { density }), height: 775 }, { width: 1920, height: 1080 });
   const full = await page.evaluate(() => {
     /* the approved page has its filters above the table; here only the table, its totals and its pages count */
     const parts = [...document.querySelector('.s-DataGrid')!.children].filter(e => !e.matches('.grid-container, .slick-pager, .slick-pg, .s-GridPager'));
