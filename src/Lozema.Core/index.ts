@@ -4,3 +4,5 @@ export { defaultTheme, highContrast, isThemeId, shownTheme, themes, type ThemeCh
 export { compareTexts, formatAgo, formatCount, formatDate, formatDateTime, formatHijri, formatLongDate, formatMoney, formatNumber, formatPercent, formatTime, initials, type CountForms, type Reader } from './text/format';
 export { normalize, parseNumber, withoutDirectionMarks } from './text/normalize';
 export { matches, pieces, search, type Findable, type Piece } from './text/search';
+export { iconClass, iconMarkup, iconNames } from './icons/icon';
+export { iconPaths, type IconName } from './icons/paths';

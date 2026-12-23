@@ -53,6 +53,13 @@ const baseLayout = '.x-base{padding:var(--lozema-page-gap)}.x-base>*{margin-bloc
 const logo = t => `<header class="x-top"><a class="lz-logo lz-logo-header" href="#x" aria-label="Lozema"></a></header><main class="x-base"><h1>${t.title}</h1><span class="lz-logo" role="img" aria-label="Lozema"></span></main>`;
 const logoLayout = '.x-top{display:flex;block-size:var(--lozema-header-height);background:var(--lozema-header-bg)}.x-base{padding:var(--lozema-page-gap)}';
 
+/* Every icon, drawn by the built script. The classes that turn an icon around come from there too. */
+const icons = root => {
+  const code = "import('/src/Lozema.Core/dist/lozema-core.js').then(m => { document.querySelector('.x-icons').innerHTML = m.iconNames.map(m.iconMarkup).join(''); })";
+  return fs.existsSync(path.join(root, 'src/Lozema.Core/dist/lozema-core.js')) ? `<script type="module">await ${code}</script>` : '';
+};
+const iconLayout = '.x-base{padding:var(--lozema-page-gap)}.x-icons{display:flex;flex-wrap:wrap;gap:1rem;padding-block:1rem;--lz-icon-size:24px}';
+
 /** The pages of one checkout. `root` is its folder; its design must be built. */
 export function scenes(root) {
   const file = path.join(root, 'src/Lozema.Core/dist/lozema-core.css');
@@ -63,5 +70,6 @@ export function scenes(root) {
   /* A checkout from before the base has nothing to compare it with. */
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/base'))) list.push({ name: 'base', html: lang => `${link}<style>${baseLayout}</style>${base(words[lang], lang)}` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/logo'))) list.push({ name: 'logo', html: lang => `${link}<style>${logoLayout}</style>${logo(text[lang])}` });
+  if (fs.existsSync(path.join(root, 'src/Lozema.Core/icons'))) list.push({ name: 'icons', html: lang => `${link}<style>${iconLayout}</style><main class="x-base"><h1>${text[lang].title}</h1><div class="x-icons">${icons(root)}</div></main>` });
   return list;
 }
