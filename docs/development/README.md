@@ -23,7 +23,7 @@ The approved design runs with `sh study/v1/haly-theme/build.sh`; open `study/v1/
 
 The component library site is built by `pnpm build` into `docs/library/dist/site`. Serve that folder with any static server and open `ar/index.html`. A new component needs an entry in `docs/library/site/catalog.mjs` and an example in `docs/library/site/samples.tsx`; a test fails without them.
 
-Oldest supported browsers: Chrome and Edge 120, Firefox 128, Safari 17. The build targets them. The required checks use Chromium. The label `other-browsers` on a pull request runs the browser tests in Firefox and in WebKit, the engine of Safari, too; `LZ_BROWSER=firefox pnpm test:browser` does it on your machine. That does not replace a look at real devices.
+Oldest supported browsers: Chrome and Edge 120, Firefox 128, Safari 17. The build targets them. The required checks use Chromium. After each merge into `develop` that touches the components, the workflow "Other browsers" runs the browser tests in Firefox and in WebKit, the engine of Safari; the label `other-browsers` does it on a pull request, and `LZ_BROWSER=firefox pnpm test:browser` does it on your machine. That does not replace a look at real devices.
 
 ### Tests of the real application
 
