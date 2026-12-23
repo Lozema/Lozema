@@ -18,5 +18,12 @@
   ],
   "menu": [
     { "page": "", "name": { "ar": "الإعلانات", "en": "Announcements" }, "icon": "bell", "right": "View" }
+  ],
+  "access": {
+    "events": ["core/sales.order/update"]
+  },
+  "features": [
+    { "key": "writer-names", "kind": "switch", "name": { "ar": "إظهار اسم الكاتب", "en": "Show who wrote it" }, "default": true },
+    { "key": "on-dashboard", "kind": "number", "name": { "ar": "عدد الإعلانات في لوحة المعلومات", "en": "Announcements on the dashboard" }, "default": 3, "least": 1, "most": 10 }
   ]
 }

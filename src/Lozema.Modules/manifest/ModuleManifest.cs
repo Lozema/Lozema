@@ -56,6 +56,10 @@ public sealed partial record ModuleManifest
     public IReadOnlyList<ModuleRight> Rights { get; init; } = [];
     /// <summary>Its lines in the side menu.</summary>
     public IReadOnlyList<ModuleMenuLine> Menu { get; init; } = [];
+    /// <summary>What it needs beside its own tables, pages and settings.</summary>
+    public ModuleAccess Access { get; init; } = ModuleAccess.None;
+    /// <summary>What its publisher can switch without a new version. Most modules have none.</summary>
+    public IReadOnlyList<ModuleFeature> Features { get; init; } = [];
 
     /// <summary>The name of a right in the application.</summary>
     public string RightName(string key) => RightName(Id, key);
@@ -131,6 +135,8 @@ public sealed partial record ModuleManifest
             if (line.Right is not null && !keys.Contains(line.Right))
                 yield return $"menu: the right {line.Right} does not exist.";
         }
+        foreach (var problem in Access.Problems().Concat(ModuleFeature.Problems(Features)))
+            yield return problem;
     }
 
     /// <summary>Whether a text can be the id of a module.</summary>

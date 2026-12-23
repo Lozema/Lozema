@@ -38,6 +38,10 @@ public static class AdminCommands
             case ["archive-audit"]:
                 await Console.Out.WriteLineAsync($"{app.Services.GetRequiredService<AuditArchiver>().Move()} entries moved to the archive of the audit log.");
                 return 0;
+            case ["stop-module", var module]:
+                return await StopModuleAsync(app.Services, module);
+            case ["take-configuration", var publisher, var file]:
+                return await TakeConfigurationAsync(app.Services, publisher, file);
             case ["demo-data"]:
                 return await AddDemoDataAsync(app);
             case ["fetch-update", var folder]:
@@ -51,9 +55,48 @@ public static class AdminCommands
                       second-step-off <username>              for a person who lost both the phone and the recovery codes
                       archive-audit                           move audit entries older than 12 months to the archive now
                       fetch-update <folder>                   fetch and check the newest version of this application; prints its commit and file
+                      stop-module <id>                        stop an add-on module at once, also when nobody can sign in
+                      take-configuration <publisher> <file>   take the signed values that a publisher gives the features of its modules
                       demo-data                               add invented people, products and orders to a test database
                     """);
                 return 2;
+        }
+    }
+
+    /// <summary>The running application follows within seconds. The commands of the module in the database end now.</summary>
+    private static async Task<int> StopModuleAsync(IServiceProvider services, string module)
+    {
+        try
+        {
+            await services.GetRequiredService<ModuleManager>().StopNowAsync(module, null, CancellationToken.None);
+            await Console.Out.WriteLineAsync($"{module} is stopped. Somebody has to turn it on again.");
+            return 0;
+        }
+        catch (ModuleRefusalException error)
+        {
+            await Console.Error.WriteLineAsync(error.Message);
+            return 1;
+        }
+    }
+
+    /// <summary>For a server without a connection to the publisher. The running application follows within seconds.</summary>
+    public static async Task<int> TakeConfigurationAsync(IServiceProvider services, string publisher, string file)
+    {
+        try
+        {
+            var isNew = await services.GetRequiredService<ModuleConfigurations>().TakeAsync(publisher, await File.ReadAllBytesAsync(file), CancellationToken.None);
+            await Console.Out.WriteLineAsync(isNew ? "The configuration is in use." : "This configuration was in use already.");
+            return 0;
+        }
+        catch (ModuleRefusalException refusal)
+        {
+            await Console.Error.WriteLineAsync(string.Join(" ", refusal.Values));
+            return 1;
+        }
+        catch (IOException error)
+        {
+            await Console.Error.WriteLineAsync(error.Message);
+            return 1;
         }
     }
 

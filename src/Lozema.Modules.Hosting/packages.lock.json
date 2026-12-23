@@ -10,6 +10,12 @@
       },
       "lozema.modules": {
         "type": "Project"
+      },
+      "lozema.modules.worker": {
+        "type": "Project",
+        "dependencies": {
+          "Lozema.Modules": "[0.1.0, )"
+        }
       }
     }
   }

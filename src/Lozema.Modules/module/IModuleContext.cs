@@ -22,6 +22,10 @@ public interface IModuleContext
     IModuleEvents Events { get; }
     /// <summary>Small values that the module keeps for a company.</summary>
     IModuleSettings Settings { get; }
+    /// <summary>The servers that the manifest names.</summary>
+    IModuleNetwork Network { get; }
+    /// <summary>The features that the manifest declares, with the values for this company.</summary>
+    ModuleFeatures Features { get; }
     /// <summary>A text of the module in the language of the caller.</summary>
     string Text(string key);
     /// <summary>A text with values in the places <c>{0}</c>, <c>{1}</c> and so on.</summary>
@@ -78,7 +82,9 @@ public enum ModuleLogLevel
 /// </summary>
 public interface IModuleDatabase
 {
-    /// <summary>Runs commands one after the other in one transaction: all of them are kept, or none.</summary>
+    /// <summary>
+    /// Runs commands one after the other in one transaction: all of them are kept, or none. Throws <see cref="ModuleDatabaseException"/> when PostgreSQL refuses one.
+    /// </summary>
     Task<IReadOnlyList<ModuleResult>> RunAsync(IReadOnlyList<ModuleCommand> commands, CancellationToken cancellationToken = default);
 }
 

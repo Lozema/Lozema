@@ -6,6 +6,8 @@ A module adds pages, actions, tables, rights, menu lines and parts of pages to a
 - [Everything a module can use](reference.md): the public interface, the manifest, events, places and limits
 - [Test a module](testing.md)
 - [Run modules on a server](operating.md): keys, installing, what is in a backup, what to do when something fails
+- [Modules that you do not trust](isolation.md): what a module asks for, the closed process, the emergency stop, and the limits of the protection
+- [Features that a publisher can switch](features.md): for commercial modules in managed installations. The core has none
 - [Updates, the way back, and recovery](updates.md): new versions of modules and of Lozema itself
 - [Announcements](../../examples/modules/Announcements/README.md), the example module
 
@@ -15,17 +17,20 @@ A module adds pages, actions, tables, rights, menu lines and parts of pages to a
 | --- | --- | --- |
 | `src/Lozema.Modules` | The module class, its context, the manifest and the package file. It depends on nothing. | Every module |
 | `src/Lozema.Modules.Hosting` | Checks, installs, starts and stops modules, on PostgreSQL | The application |
+| `src/Lozema.Modules.Worker` | The closed process in which modules run that nobody trusts | The application |
 | `src/Lozema.Modules.Testing` | Installs a module in a test, as the application does | Tests of modules |
 | `src/Lozema.Modules.Cli` | The command `lozema-module` | Whoever writes a module |
 | `examples/Lozema.Admin/Modules/AddOns` | Connects modules with the audit log, rights, texts, menu and pages | The application |
 
-A module and the application exchange data only: a call goes in, markup or JSON comes out. The module never gets an object of the application. That keeps modules working when the application changes inside, and it is what lets the same module run in a process of its own.
+A module and the application exchange data only: a call goes in, markup or JSON comes out. The module never gets an object of the application. That keeps modules working when the application changes inside, and it lets the same module run inside the application or in a process of its own.
 
 ## Trust
 
-**An installed module runs inside the application and can do everything the application can.** The rights in a manifest say what people may do in the module. They do not hold the module back. This is why a server takes only packages that somebody signed whose public key stands in its settings.
+**A module of a trusted publisher runs inside the application and can do everything the application can.** The rights in a manifest say what people may do in the module. They do not hold the module back.
 
-Running modules of unknown publishers needs a real separation by the operating system and the database. It is not built yet. Until then, do not install what you would not add to the application itself.
+A module of anybody else runs in a process of its own, held back by Linux, PostgreSQL and the browser. It reaches its own tables and what somebody agreed to. What that protects and what it does not: [Modules that you do not trust](isolation.md).
+
+A server takes only signed packages, and shows what each one can reach before it is installed.
 
 ## Versions
 

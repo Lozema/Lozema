@@ -6,15 +6,16 @@ using Xunit;
 
 namespace Example.Announcements.Tests;
 
+/// <summary>Each test runs the module inside the application, and once more in a process of its own, because every server decides that itself.</summary>
 public sealed class AnnouncementsTests
 {
     private static readonly TestPerson Reader = new("View") { UserId = 2 };
     private static readonly TestPerson Writer = new("Manage");
 
-    [Fact]
-    public async Task Somebody_writes_and_everybody_with_the_right_reads()
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task Somebody_writes_and_everybody_with_the_right_reads(bool isolated)
     {
-        await using var host = await ModuleTestHost.StartAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Contains("There are no announcements.", (await host.PageAsync(person: Reader with { Language = "en" })).Html, StringComparison.Ordinal);
 
         var id = (await host.ActionAsync("save", new { title = "العيد <b>قريب</b>", text = "إجازة", pinned = true }, Writer)).GetProperty("id").GetInt32();
@@ -31,27 +32,42 @@ public sealed class AnnouncementsTests
         await Assert.ThrowsAsync<ModuleProblem>(() => host.PageAsync("edit", Writer, new { id }));
     }
 
-    [Fact]
-    public async Task A_reader_cannot_write_and_a_stranger_sees_nothing()
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task A_reader_cannot_write_and_a_stranger_sees_nothing(bool isolated)
     {
-        await using var host = await ModuleTestHost.StartAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);
         await Assert.ThrowsAsync<ModuleAccessException>(() => host.ActionAsync("save", new { title = "a", text = "b" }, Reader));
         await Assert.ThrowsAsync<ModuleAccessException>(() => host.PageAsync("edit", Reader));
         await Assert.ThrowsAsync<ModuleAccessException>(() => host.PageAsync(person: new TestPerson()));
     }
 
-    [Fact]
-    public async Task A_missing_title_is_named_with_its_field()
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task The_features_change_what_people_see(bool isolated)
     {
-        await using var host = await ModuleTestHost.StartAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);
+        foreach (var title in new[] { "أول", "ثان", "ثالث", "رابع" })
+            await host.ActionAsync("save", new { title, text = "نص" }, Writer);
+        Assert.Contains(Writer.Name, (await host.PageAsync(person: Reader)).Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("أول", (await host.PartAsync(ModulePlaces.Dashboard, "latest", Reader)).Html, StringComparison.Ordinal);
+
+        host.SetFeatures(new() { ["writer-names"] = false, ["on-dashboard"] = 4 });
+        Assert.DoesNotContain(Writer.Name, (await host.PageAsync(person: Reader)).Html, StringComparison.Ordinal);
+        Assert.Contains("أول", (await host.PartAsync(ModulePlaces.Dashboard, "latest", Reader)).Html, StringComparison.Ordinal);
+        Assert.Throws<ArgumentException>(() => host.SetFeatures(new() { ["on-dashboard"] = 11 }));
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task A_missing_title_is_named_with_its_field(bool isolated)
+    {
+        await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);
         var problem = await Assert.ThrowsAsync<ModuleProblem>(() => host.ActionAsync("save", new { title = " ", text = "b" }, Writer with { Language = "en" }));
         Assert.Equal(("title", "Write a title of 1 to 120 characters."), (problem.Field, problem.Message));
     }
 
-    [Fact]
-    public async Task A_company_never_sees_the_announcements_of_another()
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task A_company_never_sees_the_announcements_of_another(bool isolated)
     {
-        await using var host = await ModuleTestHost.StartAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);
         var id = (await host.ActionAsync("save", new { title = "سر", text = "داخلي" }, Writer)).GetProperty("id").GetInt32();
         var other = Writer with { CompanyId = 2 };
         Assert.DoesNotContain("سر", (await host.PageAsync(person: other)).Html, StringComparison.Ordinal);
@@ -60,19 +76,19 @@ public sealed class AnnouncementsTests
         Assert.Contains("سر", (await host.PageAsync(person: Reader)).Html, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task Changed_orders_are_counted_also_after_a_restart()
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task Changed_orders_are_counted_also_after_a_restart(bool isolated)
     {
-        await using var host = await ModuleTestHost.StartAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);
         await host.RaiseAsync("core/sales.order/update", new CoreRecordEvent("Sales.Order", "7", "Update", 1));
         await host.RestartAsync();
         Assert.Contains("التثبيت: 1", (await host.PartAsync(ModulePlaces.Dashboard, "latest", Reader)).Html, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task An_update_keeps_the_rows_of_every_company_and_the_way_back_loses_nothing()
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task An_update_keeps_the_rows_of_every_company_and_the_way_back_loses_nothing(bool isolated)
     {
-        await using var host = await ModuleTestHost.StartAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);
         var before = ModuleTestHost.PackageOf(ModuleFolder.Find(AppContext.BaseDirectory)!);
         await host.ActionAsync("save", new { title = "أول", text = "نص" }, Writer);
         await host.ActionAsync("save", new { title = "ثان", text = "نص" }, Writer with { CompanyId = 2 });
@@ -100,10 +116,10 @@ public sealed class AnnouncementsTests
         }
     }
 
-    [Fact]
-    public async Task Every_change_of_the_tables_has_a_way_back()
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task Every_change_of_the_tables_has_a_way_back(bool isolated)
     {
-        await using var host = await ModuleTestHost.StartAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);
         await host.CheckMigrationsAsync();
     }
 }

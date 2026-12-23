@@ -65,6 +65,12 @@ public sealed partial class ModulePackage
     /// </summary>
     public bool IsSignedBy(string publicPem) => Signature is not null && PublisherKey.Verify(list, Signature, publicPem);
 
+    /// <summary>
+    /// A name for whoever signed exactly this content, made from the key that the package brings itself. Two packages with the same name have the same signer.
+    /// It says nothing about who that is. Null without such a key.
+    /// </summary>
+    public string? Signer() => Signature?.SignerOf(list);
+
     /// <summary>Makes a package of files. Throws <see cref="ModulePackageException"/> when something is missing or wrong.</summary>
     public static ModulePackage Create(IReadOnlyDictionary<string, byte[]> files, string? privatePem = null)
     {

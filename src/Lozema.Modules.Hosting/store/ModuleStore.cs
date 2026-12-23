@@ -13,6 +13,12 @@ public sealed record InstalledModule(string Id, SemanticVersion Version, bool Is
     public ReleaseChannel Channel { get; init; }
     /// <summary>Whether the server installs its updates by itself.</summary>
     public bool IsAutomatic { get; init; }
+    /// <summary>Whether it runs in a process of its own. That never changes, because its tables belong to another database user then.</summary>
+    public bool IsIsolated { get; init; }
+    /// <summary>What somebody agreed to.</summary>
+    public ModuleApproval? Approval { get; init; }
+    /// <summary>Why it was stopped at once, as <see cref="ModuleRefusalException.ToText"/> writes it. Null after somebody switched it on again.</summary>
+    public string? Stopped { get; init; }
 }
 
 /// <summary>A package that somebody brought to the server.</summary>
@@ -74,9 +80,10 @@ public sealed class ModuleStore(IOptions<ModuleOptions> options)
     }
 
     public static Task<List<InstalledModule>> InstalledAsync(DbConnection connection, CancellationToken cancellationToken) =>
-        connection.ReadAsync("""SELECT "ModuleId", "Version", "IsActive", "InstalledDate", "UpdatedDate", "Problem", "UpdateId", "Channel", "IsAutomatic" FROM "Modules" ORDER BY "ModuleId" """,
+        connection.ReadAsync("""SELECT "ModuleId", "Version", "IsActive", "InstalledDate", "UpdatedDate", "Problem", "UpdateId", "Channel", "IsAutomatic", "IsIsolated", "Approval", "Stopped" FROM "Modules" ORDER BY "ModuleId" """,
             row => new InstalledModule(row.GetString(0), SemanticVersion.Parse(row.GetString(1)), row.GetBoolean(2), row.GetDateTime(3),
-                row.IsDBNull(4) ? null : row.GetDateTime(4), row.IsDBNull(5) ? null : row.GetString(5)) { UpdateId = row.IsDBNull(6) ? null : row.GetInt32(6), Channel = Enum.Parse<ReleaseChannel>(row.GetString(7)), IsAutomatic = row.GetBoolean(8) }, cancellationToken);
+                row.IsDBNull(4) ? null : row.GetDateTime(4), row.IsDBNull(5) ? null : row.GetString(5)) { UpdateId = row.IsDBNull(6) ? null : row.GetInt32(6), Channel = Enum.Parse<ReleaseChannel>(row.GetString(7)), IsAutomatic = row.GetBoolean(8),
+                    IsIsolated = row.GetBoolean(9), Approval = row.IsDBNull(10) ? null : ModuleApproval.FromText(row.GetString(10)), Stopped = row.IsDBNull(11) ? null : row.GetString(11) }, cancellationToken);
 
     public static Task<List<StoredPackage>> PackagesAsync(DbConnection connection, CancellationToken cancellationToken) =>
         connection.ReadAsync("""SELECT "ModuleId", "Version", "Checksum", "Publisher", "AddedDate" FROM "ModulePackages" ORDER BY "ModuleId", "AddedDate" DESC""",

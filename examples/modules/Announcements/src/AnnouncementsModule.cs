@@ -34,6 +34,8 @@ public sealed class AnnouncementsModule : LozemaModule
     {
         var found = await ReadAsync(context, 100, cancellationToken);
         var mayManage = context.Caller.Has(Manage);
+        // Its publisher can switch this without a new version. See "Features" in the guide.
+        var showsWriters = context.Features.IsOn("writer-names");
         Html add = $"""<p><a class="lz-btn lz-btn-main" href="{context.PageAddress("edit")}">{context.Text("add")}</a></p>""";
         Html none = $"""<p>{context.Text("none")}</p>""";
         var cards = found.Select(one => Html.Of($"""
@@ -41,7 +43,7 @@ public sealed class AnnouncementsModule : LozemaModule
               <h2>{one.Title}</h2>
               {(one.IsPinned ? Html.Of($"""<p><span class="lz-badge">{context.Text("pinned")}</span></p>""") : null)}
               <p class="example-announcements-text">{one.Text}</p>
-              <p><small><bdi>{one.CreatedBy}</bdi> · <time datetime="{one.CreatedDate:O}">{one.CreatedDate:yyyy-MM-dd}</time></small></p>
+              <p><small>{(showsWriters ? Html.Of($"<bdi>{one.CreatedBy}</bdi> · ") : null)}<time datetime="{one.CreatedDate:O}">{one.CreatedDate:yyyy-MM-dd}</time></small></p>
               {(mayManage ? Html.Of($"""<p><a href="{context.PageAddress("edit")}?id={one.AnnouncementId}">{context.Text("edit")}</a></p>""") : null)}
             </article>
             """));
@@ -98,7 +100,7 @@ public sealed class AnnouncementsModule : LozemaModule
 
     private static async Task<ModuleView> LatestAsync(ModuleRequest request, IModuleContext context, CancellationToken cancellationToken)
     {
-        var found = await ReadAsync(context, 3, cancellationToken);
+        var found = await ReadAsync(context, (int)context.Features.Number("on-dashboard"), cancellationToken);
         var changed = (await context.Settings.ReadAsync(ChangedKey, cancellationToken))?.GetValue<int>() ?? 0;
         return new(context.Text("latest"), $"""
             <ul>{found.Select(one => Html.Of($"<li><strong>{one.Title}</strong></li>"))}</ul>

@@ -1,6 +1,7 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,7 +13,9 @@ export interface RunningApp {
   url: string;
   password: string;
   /** The packages of the example module: signed by a publisher that the application trusts, and by a stranger. */
-  modules: { trusted: string; newer: string; stranger: string };
+  modules: { trusted: string; guest: string; newer: string; stranger: string };
+  /** How the publisher of the guest manages this installation: the file that the application asks for, and the key that signs it. */
+  management: { file: string; key: string; installation: string };
   /** Where the database is, for `sql` in `app.ts`. */
   database: { host: string; port: string; user: string; password: string; name: string };
 }
@@ -64,7 +67,22 @@ export default async function start(project: TestProject) {
   fs.writeFileSync(path.join(newer, 'CHANGELOG.ar.md'), '# التغييرات\n\n## 1.1.0\n\n- لون لكل إعلان\n\n## 1.0.0\n\n- الإصدار الأول\n');
   const trusted = packed('trusted');
   tool('pack', newer, '--key', 'trusted.private.pem', '--out', 'trusted');
-  const modules = { trusted, newer: trusted.replace('1.0.0', '1.1.0'), stranger: packed('stranger') };
+  /* The same module from somebody whom this server does not trust: it runs in a process of its own, and its pages in a closed frame. */
+  const guest = path.join(ROOT, 'artifacts/app-tests/Guest/src');
+  fs.rmSync(path.dirname(guest), { recursive: true, force: true });
+  fs.cpSync(path.join(ROOT, 'examples/modules/Announcements/src'), guest, { recursive: true, filter: file => !/[\\/](?:bin|obj)$/.test(file) });
+  fs.writeFileSync(path.join(guest, 'module.json'), fs.readFileSync(path.join(guest, 'module.json'), 'utf8').replace('"example.announcements"', '"guest.announcements"')
+    .replace(/"access": \{/, '"access": {\n    "network": [{ "host": "news.example.com", "reason": { "ar": "عناوين الأخبار", "en": "Headlines" } }],'));
+  tool('keys', 'guest');
+  tool('pack', guest, '--key', 'guest.private.pem', '--out', 'guest');
+  const modules = { trusted, guest: path.join(made, 'guest/guest.announcements-1.0.0.lzmod'), newer: trusted.replace('1.0.0', '1.1.0'), stranger: packed('stranger') };
+
+  const management = { file: path.join(made, 'configuration.json'), key: fs.readFileSync(path.join(made, 'guest.private.pem'), 'utf8'), installation: 'the-installation-of-the-tests' };
+  const publisher = http.createServer((request, answer) => {
+    const isThere = request.url === `/${management.installation}` && fs.existsSync(management.file);
+    answer.writeHead(isThere ? 200 : 404).end(isThere ? fs.readFileSync(management.file) : '');
+  });
+  await new Promise<void>(resolve => { publisher.listen(0, '127.0.0.1', resolve); });
 
   const port = await freePort();
   const password = `App-${crypto.randomBytes(9).toString('hex')}-7`;
@@ -74,6 +92,10 @@ export default async function start(project: TestProject) {
     ASPNETCORE_URLS: `http://127.0.0.1:${port}`,
     ASPNETCORE_HTTPS_PORT: '443',
     Lozema_Modules__TrustedPublishers__Example: fs.readFileSync(path.join(made, 'trusted.public.pem'), 'utf8'),
+    Lozema_Modules__IsolatedPublishers__Guest: fs.readFileSync(path.join(made, 'guest.public.pem'), 'utf8'),
+    Lozema_Management__Publishers__Guest__Installation: management.installation,
+    Lozema_Management__Publishers__Guest__Key: fs.readFileSync(path.join(made, 'guest.public.pem'), 'utf8'),
+    Lozema_Management__Publishers__Guest__Address: `http://127.0.0.1:${(publisher.address() as net.AddressInfo).port}/{installation}`,
     /* All tests sign in from one address. AccountTests tries the limit. */
     Lozema_AccountRateLimit__Enabled: 'false',
     Lozema_UseForwardedHeaders: 'true',
@@ -95,6 +117,7 @@ export default async function start(project: TestProject) {
       app.kill('SIGTERM');
       await ended;
     }
+    publisher.close();
     fs.rmSync(made, { recursive: true, force: true });
     psql(parts['Database'] ?? 'postgres', `DROP DATABASE IF EXISTS ${database.name} WITH (FORCE)`);
   };
@@ -117,7 +140,7 @@ export default async function start(project: TestProject) {
       if (!ready) await new Promise(r => { setTimeout(r, 250); });
     }
     if (!ready) throw new Error(`The application does not answer: ${log}`);
-    project.provide('app', { url, password, modules, database });
+    project.provide('app', { url, password, modules, management, database });
   } catch (error) {
     await stop();
     throw error;

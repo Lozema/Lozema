@@ -7,6 +7,7 @@ namespace Lozema.AspNetCore.Hosting;
 public static class LozemaSecurityHeaders
 {
     private static readonly object NonceKey = new();
+    private static readonly object PolicyKey = new();
 
     /// <summary>States the nonce the page wrote on its scripts. Without it, the page may load script files of its own site only.</summary>
     public static void SetScriptNonce(this HttpContext context, string nonce)
@@ -16,6 +17,14 @@ public static class LozemaSecurityHeaders
         if (!nonce.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '+' or '/' or '='))
             throw new ArgumentException("A nonce holds base64 characters only.", nameof(nonce));
         context.Items[NonceKey] = nonce;
+    }
+
+    /// <summary>Gives one answer a content security policy of its own, for something that is stricter than a page. The other headers stay.</summary>
+    public static void SetContentSecurityPolicy(this HttpContext context, string policy)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentException.ThrowIfNullOrEmpty(policy);
+        context.Items[PolicyKey] = policy;
     }
 
     public static IApplicationBuilder UseLozemaSecurityHeaders(this IApplicationBuilder app) =>
@@ -39,7 +48,7 @@ public static class LozemaSecurityHeaders
         headers["Permissions-Policy"] = "camera=(), geolocation=(), microphone=()";
         var nonce = context.Items[NonceKey] is string value ? $" 'nonce-{value}'" : "";
         // Style attributes are allowed: grids and dialogs place their parts with them.
-        headers.ContentSecurityPolicy =
+        headers.ContentSecurityPolicy = context.Items[PolicyKey] as string ??
             $"default-src 'self'; script-src 'self'{nonce}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; " +
             "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
     }

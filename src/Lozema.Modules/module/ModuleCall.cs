@@ -35,7 +35,11 @@ public static class ModuleSteps
 }
 
 /// <summary>One call to a module. It holds data only, so it can also be sent to a module in another process.</summary>
-public sealed record ModuleCall(ModuleCallKind Kind, string Name, ModuleCaller Caller, int CompanyId, ModuleRequest Request);
+public sealed record ModuleCall(ModuleCallKind Kind, string Name, ModuleCaller Caller, int CompanyId, ModuleRequest Request)
+{
+    /// <summary>The values of features that are not the default, by key. The application puts them in, just before the call.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? Features { get; init; }
+}
 
 /// <summary>The answer to a call. A page and a part have a title and markup, an action has data.</summary>
 public sealed record ModuleReply
@@ -58,6 +62,32 @@ public sealed record ModuleEntry(string Name, string? Right);
 /// <summary>Everything that a module offers and listens to.</summary>
 public sealed record ModuleRegistration(IReadOnlyList<ModuleEntry> Pages, IReadOnlyList<ModuleEntry> Actions, IReadOnlyList<ModuleEntry> Parts, IReadOnlyList<string> Events)
 {
+    /// <summary>What does not fit the manifest, in English for the developer. The application asks this also about a module that it does not trust.</summary>
+    public IEnumerable<string> Problems(ModuleManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        foreach (var (kind, entries, isName) in new (string, IReadOnlyList<ModuleEntry>, Func<string, bool>)[]
+        {
+            ("page", Pages, ModuleManifest.IsPage),
+            ("action", Actions, ModuleManifest.IsName),
+            ("part", Parts, name => name.Split('/') is [var place, var own] && ModulePlaces.All.Contains(place) && ModuleManifest.IsName(own)),
+        })
+            foreach (var entry in entries)
+            {
+                if (entry.Name is null || !isName(entry.Name))
+                    yield return $"{kind} \"{entry.Name}\": use small letters, digits and hyphens, and a place that exists.";
+                if (entry.Right is not null && !manifest.Rights.Any(one => one.Key == entry.Right))
+                    yield return $"{kind} \"{entry.Name}\": the right {entry.Right} is not in {ModuleManifest.FileName}.";
+            }
+        foreach (var line in manifest.Menu.Where(line => Find(ModuleCallKind.Page, line.Page) is null))
+            yield return $"menu: there is no page \"{line.Page}\".";
+        foreach (var name in Events)
+            if (string.IsNullOrEmpty(name) || !name.Contains('/', StringComparison.Ordinal))
+                yield return $"event \"{name}\": the name needs the core or a module in front, such as core/sales.order/*.";
+            else if (!manifest.Access.Covers(manifest.Id, name))
+                yield return $"event \"{name}\" is not in access.events of {ModuleManifest.FileName}.";
+    }
+
     /// <summary>What a call of this kind may name, or null when there is no such page, action or part.</summary>
     public ModuleEntry? Find(ModuleCallKind kind, string name) => (kind switch
     {

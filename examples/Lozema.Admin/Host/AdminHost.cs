@@ -172,6 +172,7 @@ public static class AdminHost
         });
         services.AddSingleton<ModuleNames>();
         services.AddSingleton<IJob, UpdateJob>();
+        services.AddSingleton<IJob, ConfigurationJob>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
     }
 
@@ -183,6 +184,7 @@ public static class AdminHost
         OwnTexts.Load(app.Services.GetRequiredService<ILocalTextRegistry>());
         app.Services.GetRequiredService<DatabaseMigrator>().PrepareForStart();
         // Before the saved texts, which may replace a name that a module brings.
+        app.Services.GetRequiredService<ModuleConfigurations>().LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
         app.Services.GetRequiredService<ModuleRuntime>().RefreshAsync(CancellationToken.None).GetAwaiter().GetResult();
         app.Services.GetRequiredService<ModuleNames>().Follow();
         app.Services.GetRequiredService<UpdateDesk>().NoteCoreAsync(CancellationToken.None).GetAwaiter().GetResult();

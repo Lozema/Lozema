@@ -50,6 +50,9 @@ public static class AuditActionTexts
     public static readonly LocalText ModuleRecover = "استعادة وحدة بعد تحديث فشل";
     public static readonly LocalText ModuleActivate = "تشغيل وحدة";
     public static readonly LocalText ModuleDeactivate = "إيقاف وحدة";
+    public static readonly LocalText ModuleStop = "إيقاف طارئ لوحدة";
+    public static readonly LocalText ModuleApprove = "الموافقة على ما تصل إليه وحدة";
+    public static readonly LocalText ModuleConfigure = "تغيير مزايا وحدة من ناشرها";
     public static readonly LocalText ModuleRemove = "إزالة وحدة";
     public static readonly LocalText ModuleErase = "إزالة وحدة وبياناتها";
 }
@@ -68,6 +71,8 @@ public static class AuditFieldTexts
     public static readonly LocalText Pictures = "الصور";
     public static readonly LocalText PictureOrder = "ترتيب الصور";
     public static readonly LocalText ModuleVersion = "إصدار الوحدة";
+    public static readonly LocalText ModuleConfiguration = "إصدار الضبط من الناشر";
+    public static readonly LocalText ModuleFeatures = "المزايا التي تغيرت";
     /// <summary>Not a field: the name for a module as the thing that was changed.</summary>
     public static readonly LocalText Module = "وحدة";
     public static readonly LocalText Stock = "الموجود";

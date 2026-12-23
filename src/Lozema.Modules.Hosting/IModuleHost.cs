@@ -16,6 +16,10 @@ public interface IModuleHost
     /// <param name="after">The version after, or null.</param>
     void Record(DbConnection connection, string action, ModuleManifest module, SemanticVersion? before, SemanticVersion? after);
 
+    /// <summary>Writes to the audit log that a publisher gave the features of its modules other values, in the transaction of the change.</summary>
+    /// <param name="changes">The features that differ, as <c>module/feature</c>.</param>
+    void RecordConfiguration(DbConnection connection, string publisher, ManagedConfiguration? before, ManagedConfiguration after, IReadOnlyList<string> changes) { }
+
     /// <summary>Forgets everything about the rights of a module that is removed.</summary>
     void ForgetRights(DbConnection connection, ModuleManifest module);
 
@@ -43,8 +47,14 @@ public static class ModuleActions
     public const string Rollback = "ModuleRollback";
     /// <summary>Back to the version before, because a change of the version failed.</summary>
     public const string Recover = "ModuleRecover";
+    /// <summary>Stopped at once, by a person or by the server.</summary>
+    public const string Stop = "ModuleStop";
+    /// <summary>Somebody agreed to what it needs.</summary>
+    public const string Approve = "ModuleApprove";
     /// <summary>Removed together with its tables.</summary>
     public const string Erase = "ModuleErase";
+    /// <summary>Its publisher gave its features other values.</summary>
+    public const string Configure = "ModuleConfigure";
 }
 
 /// <summary>Something that cannot be done with a module now. The application shows it in the language of the reader.</summary>
@@ -120,6 +130,22 @@ public static class ModuleObstacles
     public const string Interrupted = nameof(Interrupted);
     /// <summary>A file or list could not be fetched from a publisher: {0}.</summary>
     public const string NotFetched = nameof(NotFetched);
+    /// <summary>Nobody agreed yet that it may use {0}.</summary>
+    public const string NotApproved = nameof(NotApproved);
+    /// <summary>This server can run no module in a process of its own: {0}.</summary>
+    public const string NoIsolation = nameof(NoIsolation);
+    /// <summary>The database user that makes tables may not make other users, which a module in a process of its own needs.</summary>
+    public const string NoDatabaseUsers = nameof(NoDatabaseUsers);
+    /// <summary>Its tables would not keep companies apart: {0}.</summary>
+    public const string NotSeparated = nameof(NotSeparated);
+    /// <summary>It was installed inside the application, and its publisher is no longer trusted.</summary>
+    public const string NoLongerTrusted = nameof(NoLongerTrusted);
+    /// <summary>Somebody stopped it at once.</summary>
+    public const string Stopped = nameof(Stopped);
+    /// <summary>The server stopped it, because its process had to be ended again and again. The last time: {0}.</summary>
+    public const string StoppedByServer = nameof(StoppedByServer);
+    /// <summary>The configuration of a publisher cannot be used: {0}.</summary>
+    public const string BadConfiguration = nameof(BadConfiguration);
     /// <summary>The settings of this server allow no modules.</summary>
     public const string SwitchedOff = nameof(SwitchedOff);
 }

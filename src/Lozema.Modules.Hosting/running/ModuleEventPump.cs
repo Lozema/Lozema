@@ -7,12 +7,14 @@ namespace Lozema.Modules.Hosting;
 /// Brings events to the modules that listen to them, and notices modules that another server switched on or off. Every module has its own
 /// place in the list of events in the database, so an event is not lost when a server stops. It can come twice.
 /// </summary>
-public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime runtime, ModuleManager manager, IModuleHost host, IOptions<ModuleOptions> options, ILogger<ModuleEventPump> log) : BackgroundService
+public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime runtime, ModuleManager manager, ModuleRoles roles, ModuleProcesses processes, ModuleActivity activity, ModuleConfigurations configurations, IModuleHost host, IOptions<ModuleOptions> options, ILogger<ModuleEventPump> log) : BackgroundService
 {
     /// <summary>After so many failures in a row an event is passed over, so that the next ones arrive.</summary>
     public const int MostTries = 5;
     private const int AtOnce = 100;
     private const int KeptDays = 7;
+    private static readonly TimeSpan ForSizes = TimeSpan.FromMinutes(5);
+    private DateTime lastSizes;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -24,8 +26,16 @@ public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime run
             try
             {
                 await manager.RecoverAsync(stoppingToken).ConfigureAwait(false);
+                await StopTroubledAsync(stoppingToken).ConfigureAwait(false);
+                await configurations.LoadAsync(stoppingToken).ConfigureAwait(false);
                 await runtime.RefreshAsync(stoppingToken).ConfigureAwait(false);
                 await DeliverAsync(stoppingToken).ConfigureAwait(false);
+                await activity.SaveAsync(stoppingToken).ConfigureAwait(false);
+                if (DateTime.UtcNow - lastSizes > ForSizes)
+                {
+                    lastSizes = DateTime.UtcNow;
+                    await LimitStorageAsync(stoppingToken).ConfigureAwait(false);
+                }
             }
             catch (Exception error) when (error is NpgsqlException or TimeoutException)
             {
@@ -35,6 +45,34 @@ public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime run
         while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
     }
 
+    /// <summary>Stops the modules whose processes had to be ended again and again.</summary>
+    internal async Task StopTroubledAsync(CancellationToken cancellationToken)
+    {
+        foreach (var (id, reason) in processes.TakeTroubled())
+            try
+            {
+                await manager.StopNowAsync(id, reason, cancellationToken).ConfigureAwait(false);
+            }
+            catch (ModuleRefusalException)
+            {
+                // Somebody removed it.
+            }
+    }
+
+    /// <summary>Lets no module fill the disk.</summary>
+    internal async Task LimitStorageAsync(CancellationToken cancellationToken)
+    {
+        // Without users of modules nothing asks for the user who may make tables.
+        await using (var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false))
+            if (!await connection.OneAsync<bool>("""SELECT EXISTS (SELECT 1 FROM "ModuleRoles")""", cancellationToken).ConfigureAwait(false))
+                return;
+        foreach (var (id, size) in await roles.LimitStorageAsync(cancellationToken).ConfigureAwait(false))
+        {
+            LogFull(id, size >> 20);
+            activity.Add(id, null, ModuleActivityKind.Refused, "database: the tables are larger than the settings allow");
+        }
+    }
+
     /// <summary>Delivers everything that waits.</summary>
     public async Task DeliverAsync(CancellationToken cancellationToken)
     {
@@ -42,6 +80,7 @@ public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime run
             await DeliverAsync(module, cancellationToken).ConfigureAwait(false);
         await using var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false);
         await connection.RunAsync($"""DELETE FROM "ModuleEvents" WHERE "Time" < now() - interval '{KeptDays} days'""", cancellationToken).ConfigureAwait(false);
+        await ModuleActivity.ForgetAsync(connection, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task DeliverAsync(RunningModule module, CancellationToken cancellationToken)
@@ -110,6 +149,8 @@ public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime run
 
     [LoggerMessage(1, LogLevel.Error, "Modules were not looked after this time")]
     private partial void LogNoDatabase(Exception error);
+    [LoggerMessage(3, LogLevel.Warning, "The tables of module {Module} hold {Megabytes} MB, more than the settings allow. It can only read and delete now.")]
+    private partial void LogFull(string module, long megabytes);
     [LoggerMessage(2, LogLevel.Error, "Module {Module} could not handle the event {Name} ({Id}) in {Tries} tries. It is passed over.")]
     private partial void LogGivenUp(string module, string name, string id, int tries);
 }

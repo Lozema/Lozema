@@ -196,6 +196,26 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a page of its own for updates, with a number in the side menu.
 - **Task and pull request:** module system, phase 2
 
+### 24. What a module can reach, before it is installed
+
+![Arabic](review/24-module-approval-ar.png) ![English](review/24-module-approval-en.png)
+
+- **Where:** https://staging.lozema.com/modules, "Install" on a package that was added.
+- **Question:** may the list of what a module can reach stand first in the question before the installation, with a box that has to be ticked? An update shows the same list, with "New" beside what the installed version could not reach.
+- **Built meanwhile:** yes. The card of an installed module also has a red button "Emergency stop" and the button "Activity".
+- **Other way:** two steps, first the facts and then the approval on a page of its own.
+- **Task and pull request:** module system, phase 3
+
+### 25. What a publisher switched in its module
+
+![Arabic](review/25-module-features-ar.png) ![English](review/25-module-features-en.png)
+
+- **Where:** https://staging.lozema.com/modules, "Features that the publisher sets" on a module that has any.
+- **Question:** may the values, where each one comes from, and what the publisher sent stand together in one window?
+- **Built meanwhile:** yes. Administrators only read here. Who may set features stands in the settings of the server.
+- **Other way:** a page of its own, with a switch for the administrator beside each feature.
+- **Task and pull request:** module system, phase 4
+
 ## Decided
 
 No entry yet.
