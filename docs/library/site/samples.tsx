@@ -11,6 +11,8 @@ import * as Events from '@lozema/react/event-calendar';
 import * as Figures from '@lozema/react/advanced-charts';
 import * as Records from '@lozema/react/advanced-records';
 import * as Grids from '@lozema/react/grid-tools';
+import * as Imports from '@lozema/react/grid-import';
+import * as Pivots from '@lozema/react/pivot-table';
 import * as Images from '@lozema/react/image-manager';
 import * as Rich from '@lozema/react/rich-text';
 import { useState, type ReactNode } from 'react';
@@ -817,4 +819,45 @@ export const SavedViews: Sample = ({ t }) => {
 export const GroupingBar: Sample = ({ t }) => {
   const [groups, setGroups] = useState<string[]>(['status']);
   return <Grids.GroupingBar columns={[{ id: 'status', title: t('الحالة', 'Status') }, { id: 'payment', title: t('الدفع', 'Payment') }]} value={groups} onChange={setGroups} />;
+};
+
+/* ---------- import and summary ---------- */
+export const ImportDialog: Sample = ({ t }) => {
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <L.Button icon="upload" onClick={() => setOpen(true)}>{t('استيراد منتجات', 'Import products')}</L.Button>
+      <Imports.ImportDialog
+        open={isOpen}
+        title={t('استيراد منتجات', 'Import products')}
+        fields={[{ id: 'name', title: t('اسم المنتج', 'Product name'), required: true }, { id: 'price', title: t('السعر', 'Price') }]}
+        onRead={async () => {
+          await wait(400);
+          return { token: 'file-1', columns: [t('اسم المنتج', 'Product name'), t('السعر', 'Price')], sample: [[t('كرسي', 'Chair'), '1250']], rows: 3 };
+        }}
+        onRun={async () => {
+          await wait(400);
+          return { added: 2, updated: 0, failed: 1, problems: [{ row: 3, field: 'price', message: t('السعر ليس رقمًا', 'The price is not a number') }] };
+        }}
+        onClose={() => setOpen(false)}
+      />
+    </>
+  );
+};
+
+export const PivotTable: Sample = ({ t }) => {
+  const [layout, setLayout] = useState<Pivots.PivotLayout>({ rows: ['status'], column: 'payment', measure: 'total' });
+  return (
+    <Pivots.PivotTable
+      label={t('ملخص الطلبات', 'Summary of orders')}
+      records={[{ status: 'new', payment: 'cash', total: 1250.5 }, { status: 'new', payment: 'card', total: 90 }, { status: 'done', payment: 'cash', total: 410 }]}
+      fields={[
+        { id: 'status', title: t('الحالة', 'Status'), kind: 'group', options: [{ value: 'new', text: t('جديد', 'New') }, { value: 'done', text: t('مكتمل', 'Done') }] },
+        { id: 'payment', title: t('الدفع', 'Payment'), kind: 'group', options: [{ value: 'cash', text: t('نقدًا', 'Cash') }, { value: 'card', text: t('بطاقة', 'Card') }] },
+        { id: 'total', title: t('الإجمالي', 'Total'), kind: 'number' },
+      ]}
+      value={layout}
+      onChange={setLayout}
+    />
+  );
 };

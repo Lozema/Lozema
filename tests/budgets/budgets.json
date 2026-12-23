@@ -23,6 +23,8 @@
   "src/Lozema.React/dist/lozema-react-rich-text.js": { "gzip": 145000 },
   "src/Lozema.React/dist/lozema-react-advanced-charts.js": { "gzip": 3500 },
   "src/Lozema.React/dist/lozema-react-advanced-records.js": { "gzip": 9000 },
+  "src/Lozema.React/dist/lozema-react-grid-import.js": { "gzip": 4500 },
+  "src/Lozema.React/dist/lozema-react-pivot-table.js": { "gzip": 3500 },
   "src/Lozema.React/dist/lozema-react-grid-tools.js": { "gzip": 9000 },
   "src/Lozema.React/dist/lozema-react-image-manager.js": { "gzip": 7000 },
   "src/Lozema.React/dist/lozema-react-event-calendar.js": { "gzip": 5000 }
