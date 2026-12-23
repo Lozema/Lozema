@@ -67,5 +67,11 @@ public static class PeopleTexts
     public static readonly LocalText Password = "كلمة المرور";
     public static readonly LocalText Continue = "متابعة";
     public static readonly LocalText NotNow = "ليس الآن";
+    public static readonly LocalText SecondStepOn = "التحقق بخطوتين مفعّل لهذا المستخدم.";
+    public static readonly LocalText TurnOffSecondStep = "إيقاف التحقق بخطوتين";
+    public static readonly LocalText TurnOffQuestion = "إيقاف التحقق بخطوتين لدى {0}؟";
+    public static readonly LocalText TurnOffMeaning = "لمن فقد هاتفه ورموز الاسترداد معًا. تنتهي كل جلساته، ثم تكفي كلمة المرور للدخول إلى أن يفعّله من جديد. تأكد أولًا أن الطلب منه فعلًا.";
+    public static readonly LocalText KeepSecondStep = "إبقاؤه مفعّلًا";
+    public static readonly LocalText SecondStepIsOff = "أُوقف التحقق بخطوتين.";
     public static readonly LocalText PasswordNotGiven = "لم تُحفظ التغييرات، لأن كلمة المرور لم تُؤكَّد.";
 }

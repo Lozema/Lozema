@@ -577,6 +577,12 @@
       "Password": "Password",
       "Continue": "Continue",
       "NotNow": "Not now",
+      "SecondStepOn": "Two-step sign-in is on for this user.",
+      "TurnOffSecondStep": "Turn off two-step sign-in",
+      "TurnOffQuestion": "Turn off two-step sign-in for {0}?",
+      "TurnOffMeaning": "For somebody who lost both the phone and the recovery codes. All their sessions end, and then the password is enough to sign in until they turn it on again. First make sure that the request really comes from them.",
+      "KeepSecondStep": "Keep it on",
+      "SecondStepIsOff": "Two-step sign-in is off.",
       "PasswordNotGiven": "Nothing more was saved, because the password was not confirmed."
     },
     "Dashboard": {

@@ -42,7 +42,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `migrate` | Brings the database up to date |
 | `migrate-down <version> --accept-data-loss` | Goes back to a version; `0` removes every table and its data |
 | `create-admin <username>` | Creates the first administrator, and refuses when there is one |
-| `second-step-off <username>` | For a person who lost both the phone and the recovery codes. Ends all their sessions |
+| `second-step-off <username>` | For a person who lost both the phone and the recovery codes, when no other administrator can do it on the page of people. Ends all their sessions |
 | `demo-data` | Adds 500 invented people, the roles manager, editor and viewer with their rights, and 68 invented products in 8 categories with 520 orders. Prints one password for `demo-manager`, `demo-editor` and `demo-viewer`, or takes `Lozema_DemoPassword`. A second run finds them, adds nothing and still succeeds. Refuses when the database has other people besides administrators, and always when `ASPNETCORE_ENVIRONMENT` is `Production` |
 
 `/health/live` answers when the process runs. `/health/ready` also needs the database with every migration.
