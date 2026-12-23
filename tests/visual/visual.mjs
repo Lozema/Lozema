@@ -25,6 +25,15 @@ async function capture(root, sabotage = '') {
     for (const scene of scenes(root)) for (const { lang, dir } of LANGUAGES) {
       server.pages.set(`/${scene.name}-${lang}`, `<!doctype html><html lang="${lang}" dir="${dir}">${scene.html(lang)}<style>${sabotage}</style></html>`);
       await page.goto(`${server.url}/${scene.name}-${lang}`);
+      /* A native select may keep the text it drew before its font arrived. It is laid out once more. */
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        for (const select of document.querySelectorAll('select')) {
+          select.style.setProperty('display', 'none');
+          void select.offsetWidth;
+          select.style.removeProperty('display');
+        }
+      });
       for (const theme of THEMES) {
         await page.evaluate(t => { document.documentElement.dataset.lzTheme = t; return document.fonts.ready; }, theme);
         pictures.set(`${scene.name}/${theme}-${lang}-${size.name}`, await page.screenshot({ fullPage: true, animations: 'disabled' }));

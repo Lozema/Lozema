@@ -109,7 +109,7 @@ interface ListProps {
   onClose: () => void;
 }
 
-function OptionList({ id, label, hits, query, active, chosen, multiple, message, anchor, onActive, onChoose, onClose }: ListProps) {
+export function OptionList({ id, label, hits, query, active, chosen, multiple, message, anchor, onActive, onChoose, onClose }: ListProps) {
   const panel = useRef<HTMLDivElement>(null);
   usePopover({ panel, anchor, onClose });
   /* The list changes its height while typing, so it is put in place again. */

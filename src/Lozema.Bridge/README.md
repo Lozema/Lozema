@@ -5,6 +5,10 @@ It replaces no widget and holds no code of the paid edition.
 
 ## Use
 
+A Razor page of an application that references `Lozema.Bridge.csproj` writes `<partial name="_LozemaBridge" />` in its head, after the link to `lozema-core.css`. It loads everything below in the right order, with the texts, dates and numbers of the page's language. `examples/Lozema.Admin/Modules/Texts/` is a complete screen.
+
+Without the partial:
+
 Load the style sheets in this order. The first one is chosen by the direction of the page and brings the framework's own sheets with it, so do not link those again.
 
 ```html
