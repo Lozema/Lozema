@@ -21,7 +21,17 @@
 .slick-header-column-active {
   background: var(--lozema-bg-hover);
 }
+/* The mark of the sorted column stands beside the name. */
+.slick-header-column .slick-column-name {
+  flex: 0 1 auto;
+}
+.slick-column-name:focus-visible {
+  outline: 2px solid var(--lozema-border-focus);
+  outline-offset: -2px;
+  border-radius: var(--lozema-radius-sm);
+}
 .slick-sort-indicator {
+  margin-inline: var(--lozema-space-1) auto;
   color: var(--lozema-grid-head-text);
 }
 .slick-resizable-handle {
@@ -137,4 +147,10 @@
 }
 .slick-pg-btn:is(.slick-pg-first, .slick-pg-prev, .slick-pg-next, .slick-pg-last) > span:dir(rtl) {
   transform: scaleX(-1);
+}
+/* The grid adapter measures the height of a row with this. */
+.lz-grid-ruler {
+  position: absolute;
+  visibility: hidden;
+  block-size: var(--lozema-grid-row);
 }

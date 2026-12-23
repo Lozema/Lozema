@@ -5,8 +5,10 @@
   "description": "Gives the free grids, forms and dialogs of the admin framework the Lozema design.",
   "license": "MIT",
   "type": "module",
-  "sideEffects": ["*.css"],
+  "sideEffects": ["*.css", "./dist/lozema-bridge.global.js"],
   "exports": {
+    ".": "./dist/lozema-bridge.js",
+    "./global.js": "./dist/lozema-bridge.global.js",
     "./styles.css": "./dist/lozema-bridge.css",
     "./framework-rtl.css": "./dist/framework-rtl.css",
     "./framework-ltr.css": "./dist/framework-ltr.css"

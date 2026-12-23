@@ -47,3 +47,9 @@ body {
 .drag-helper.reject::before {
   color: var(--lozema-danger-text);
 }
+/* A list page as high as the window: its rows scroll inside it, so names, totals and pages stay in view. */
+@media (min-width: 768px) {
+  .full-height-page section.content {
+    block-size: calc(100dvh - var(--lozema-header-height));
+  }
+}
