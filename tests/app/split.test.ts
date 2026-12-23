@@ -102,7 +102,7 @@ describe.each(LANGUAGES)('%s', lang => {
   test('an order that does not exist says so, and the list stays', async () => {
     const page = await open(browser, `app-${lang}`, '/orders?order=999999999', { viewport: { width: 1440, height: 900 } });
     await beside(page).locator('.lz-callout').waitFor();
-    expect(await page.locator('.slick-row').first().isVisible()).toBe(true);
+    await page.locator('.slick-row').first().waitFor();
     await page.context().close();
   });
 });
