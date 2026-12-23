@@ -33,6 +33,14 @@
         "UpdateDate": "آخر تعديل",
         "UpdateUserId": "آخر من عدّله"
       }
+    },
+    "Texts": {
+      "SavedText": {
+        "InsertDate": "تاريخ الإنشاء",
+        "InsertUserId": "أنشأه",
+        "UpdateDate": "آخر تعديل",
+        "UpdateUserId": "آخر من عدّله"
+      }
     }
   }
 }

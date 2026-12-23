@@ -1,6 +1,6 @@
-# Proposed contrast corrections
+# Contrast corrections
 
-**Proposal only, 2026-12-23. No theme value has changed.** The values of Haly White are approved and those of Haly Blue Classic are locked, so each change below needs the owner's approval.
+**Approved by the owner on 2026-12-23, 07:31 UTC, and built:** "Correct both themes" for the values below, and "Logo and notification count" for the official red in Haly Red. The columns "Now" show the values before the change.
 
 The goal is WCAG 2.2 AA: 4.5:1 for text, 3:1 for icons, field edges, focus and chart marks. "Worst ratio" is the lowest ratio over every surface in the checks where the color is used.
 
@@ -13,7 +13,7 @@ Quiet text (`text-muted`, `#6e6e6e`) is too weak on a chosen row.
 | Chosen row, `#e0edff` | 4.30 | 6.91 |
 | Chosen row under the pointer, `#c2daff` | 3.59 | 5.76 |
 
-**Correction:** on chosen rows, quiet text uses the existing color `text-secondary`. No token value changes, and quiet text elsewhere stays as approved.
+**Correction:** on chosen rows, cards and days, quiet text uses the existing color `text-secondary`, through the token `text-muted-chosen`. No token value changes, and quiet text elsewhere stays as approved.
 
 The other way is to darken `text-muted` everywhere, to `#5e5e5e` or darker. That changes hints and captions on every page, so it is not recommended.
 
@@ -42,22 +42,17 @@ All proposed colors are already in the palette, except the two chart colors, whi
 
 With these values, every pair in `tests/tokens/color-pairs.ts` that WCAG covers reaches its limit in this theme.
 
-\* **Not in the automatic list yet.** `tests/tokens/known-weak-pairs.json` holds 18 pairs for this theme. Four more were found here:
+\* These four pairs were missing from the automatic check at first. They are in it now.
 
-- `text-section` on cards and on the page: these pairs are missing from `color-pairs.ts`.
-- `ring-field` and `ring-field-invalid`: the check lays the see-through ring over the dark header instead of the white card, so it passes by mistake.
-
-The same four pairs are strong enough in all other themes and in high contrast.
+Testing the approved values found one more weak color: `code-text`, `#d63384` on `bg-subtle`, has 4.27. It is not part of the approval, so it is unchanged and listed in `tests/tokens/known-weak-pairs.json`. Proposed: `#c62077`, which Haly Blue already uses.
 
 ## Haly Red
 
 No pair is weak. The official red `#e52405` is the logo color in every theme. White on it has 4.58, enough for text. As text it has 4.58 on white but only 4.36 on the page background, so it is not suitable for error text there. Errors use `#b3311f`, with 5.93 on the page.
 
-## If approved
+The notification count has this red too (`count-bg`), instead of `#e20202`. Delete buttons and errors keep `#b3311f`.
 
-1. Change the values in `src/Lozema.Core/themes/blue-classic/theme.css`, and add the chosen-row rule for Haly White.
-2. Update the approved and locked lists in `tests/tokens/` in their own commit, with a link to the approval.
-3. Remove the solved pairs from `known-weak-pairs.json`, and add the four missing pairs to the check.
-4. Compare all pictures and expect differences only in the changed themes.
+## What changed in the locked lists
 
-The locked list holds 2,136 values for the blue themes together. Haly Blue and Haly Blue Dark stay unchanged.
+- `locked-blue-tokens.json`: 28 of 2,136 values, which are 14 tokens in two languages, all in Haly Blue Classic. Haly Blue, Haly Blue Dark and high contrast have no changed value.
+- `approved-tokens.json`: 52 of 6,076 values. 38 are Haly Blue Classic, with three tokens that follow others (`nav-hover-text`, `nav-section`, `tab-line`) and the two focus tokens that had only a default before. The other 14 are the Haly Red color `hr-red-500`, which the file lists under every theme although only Haly Red uses it.
