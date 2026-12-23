@@ -5,6 +5,8 @@
     <!-- The framework finds public types and fills the public fields of rows. -->
     <!-- The types of the framework's scripts come from npm, see package.json, so that they are checked without a .NET build. -->
     <RestoreNodeTypes>false</RestoreNodeTypes>
+    <!-- It is for the build of the scripts only and is not published. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);node_modules/**;package.json</DefaultItemExcludes>
     <NoWarn>$(NoWarn);CA1051;CA1515;CA1707</NoWarn>
   </PropertyGroup>
   <ItemGroup>
