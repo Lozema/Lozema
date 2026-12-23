@@ -7,6 +7,7 @@ import * as Choices from '@lozema/react/advanced-choices';
 import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
+import * as Events from '@lozema/react/event-calendar';
 import * as Rich from '@lozema/react/rich-text';
 import { useState, type ReactNode } from 'react';
 
@@ -696,4 +697,15 @@ export const FilterBuilder: Sample = ({ t }) => {
 export const RichTextEditor: Sample = ({ t }) => {
   const [text, setText] = useState(t('<p>ظهر <strong>شبكي</strong> وارتفاع قابل للتعديل.</p><p>Weight 12 kg</p>', '<p>A <strong>mesh</strong> back and an adjustable height.</p><p>الوزن 12 كجم</p>'));
   return <L.Field label={t('وصف المنتج', 'Description of the product')}><Rich.RichTextEditor value={text} onChange={setText} /></L.Field>;
+};
+
+/* ---------- event calendar ---------- */
+export const EventCalendar: Sample = ({ t }) => {
+  const [view, setView] = useState<Events.CalendarView>('month');
+  const [date, setDate] = useState('2026-12-22');
+  const events = [
+    { id: '1', title: t('تسليم الطلب 1042', 'Deliver order 1042'), start: '2026-12-22T09:00:00Z', end: '2026-12-22T10:30:00Z', tone: 'info' as const },
+    { id: '2', title: t('جرد المخزن', 'Count the stock'), start: '2026-12-27', end: '2026-12-28', tone: 'warning' as const },
+  ];
+  return <Events.EventCalendar label={t('التسليم', 'Deliveries')} events={events} view={view} onViewChange={setView} date={date} onDateChange={setDate} />;
 };
