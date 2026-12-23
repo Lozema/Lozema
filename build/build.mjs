@@ -58,7 +58,25 @@ async function buildBridge() {
   fs.cpSync(out, files, { recursive: true });
 }
 
-const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildExamples, 'docs/library/examples/main.tsx'], [buildBridge, 'src/Lozema.Bridge/index.css']];
+/* The scripts of the admin screens: each Modules/<name>/<Name>Page.ts becomes wwwroot/pages/<name>/<Name>Page.js.
+   The framework stands on the page already, so its packages are read from there and only their types come from npm. */
+async function buildAdmin() {
+  const dir = path.join(ROOT, 'examples/Lozema.Admin');
+  const out = path.join(dir, 'wwwroot/pages');
+  fs.rmSync(out, { recursive: true, force: true });
+  const pages = fs.readdirSync(path.join(dir, 'Modules'), { recursive: true }).filter(file => file.endsWith('Page.ts'));
+  if (!pages.length) return;
+  const fromPage = {
+    name: 'framework-from-page',
+    setup(build) {
+      build.onResolve({ filter: /^@serenity-is\/(corelib|sleekgrid)$/ }, ({ path: name }) => ({ path: name, namespace: 'page' }));
+      build.onLoad({ filter: /.*/, namespace: 'page' }, () => ({ contents: 'module.exports = globalThis.Serenity;' }));
+    },
+  };
+  await esbuild.build({ ...shared, entryPoints: pages.map(file => path.join(dir, 'Modules', file)), outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, plugins: [fromPage] });
+}
+
+const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildExamples, 'docs/library/examples/main.tsx'], [buildBridge, 'src/Lozema.Bridge/index.css'], [buildAdmin, 'examples/Lozema.Admin/package.json']];
 if (only !== '--dotnet') for (const [build, file] of web) if (fs.existsSync(path.join(ROOT, file))) await build();
 if (only !== '--web' && fs.existsSync(path.join(ROOT, 'Lozema.slnx'))) execFileSync('dotnet', ['build', 'Lozema.slnx', '-c', 'Release', '--nologo'], { cwd: ROOT, stdio: 'inherit' });
 console.log('build: done');

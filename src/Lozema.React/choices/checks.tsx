@@ -7,7 +7,7 @@ import { useTexts } from '../shared/reader';
 import { classes } from '../shared/styles';
 
 interface CheckLook {
-  label: ReactNode;
+  label?: ReactNode;
   hint?: ReactNode;
   icon?: IconName | undefined;
   isCard?: boolean;
@@ -18,19 +18,23 @@ type NativeInput = Omit<ComponentProps<'input'>, 'onChange' | 'size'>;
 function CheckRow({ label, hint, icon, isCard = false, className, onCheck, ...input }: CheckLook & NativeInput & { onCheck: (checked: boolean) => void }) {
   const id = useId();
   const { field } = useFieldLink();
+  /* Without words of its own it is the control of the field around it. */
+  const hasLabel = label !== undefined;
   return (
     <label className={classes('lz-check', isCard && 'lz-card-choice')}>
-      <input {...input} aria-invalid={input['aria-invalid'] ?? (field?.invalid || undefined)} aria-labelledby={`${id}-name`} aria-describedby={classes(input['aria-describedby'], hint !== undefined && `${id}-hint`) || undefined} className={className ?? 'lz-check-box'} onChange={event => onCheck(event.target.checked)} />
-      <span className="lz-check-text">
-        <span id={`${id}-name`} className={isCard ? 'lz-strong' : undefined}>
-          {label}
-        </span>
-        {hint === undefined ? null : (
-          <span className="lz-field-hint" id={`${id}-hint`}>
-            {hint}
+      <input {...input} id={input.id ?? (hasLabel ? undefined : field?.id)} aria-invalid={input['aria-invalid'] ?? (field?.invalid || undefined)} aria-labelledby={hasLabel ? `${id}-name` : field?.labelId} aria-describedby={classes(input['aria-describedby'], !hasLabel && field?.describedBy, hint !== undefined && `${id}-hint`) || undefined} className={className ?? 'lz-check-box'} onChange={event => onCheck(event.target.checked)} />
+      {hasLabel ? (
+        <span className="lz-check-text">
+          <span id={`${id}-name`} className={isCard ? 'lz-strong' : undefined}>
+            {label}
           </span>
-        )}
-      </span>
+          {hint === undefined ? null : (
+            <span className="lz-field-hint" id={`${id}-hint`}>
+              {hint}
+            </span>
+          )}
+        </span>
+      ) : null}
       {icon ? <Icon name={icon} /> : null}
     </label>
   );
@@ -130,8 +134,8 @@ export function RadioGroup<Value extends string>({ items, value, onChange, disab
 }
 
 export interface SwitchProps {
-  /** The thing that is on or off, such as "Notices". Never "On". */
-  label: ReactNode;
+  /** The thing that is on or off, such as "Notices". Never "On". Left out only in a `SettingRow`, which names it. */
+  label?: ReactNode;
   hint?: ReactNode;
   checked: boolean;
   disabled?: boolean | undefined;

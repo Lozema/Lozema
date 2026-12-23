@@ -11,6 +11,9 @@ import { dates, datesHijri } from './dates';
 import { confirmOpen, dialogOpen, dialogs, panelOpen, record, records } from './dialogs';
 import { feedback, missing } from './feedback';
 import { fields, secrets } from './fields';
+import { form, settingRows, wizard } from './forms';
+import { list } from './lists';
+import { pageTop, settings } from './pages';
 import { shared } from './shared';
 // oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
 import './examples.css';
@@ -18,7 +21,7 @@ import './examples.css';
 /** One page of examples. The library site, the pictures, the accessibility check and the keyboard tests show the same ones. */
 export type Example = (t: (ar: string, en: string) => string) => ReactNode;
 
-const examples: Record<string, Example> = { shared, actions, 'actions-open': actionsOpen, change, 'change-pairs': changePairs, 'change-audit': changeAudit, fields, secrets, choices, searching, 'searching-full': searchingFull, dates, 'dates-hijri': datesHijri, feedback, missing, dialogs, 'dialog-open': dialogOpen, 'confirm-open': confirmOpen, 'panel-open': panelOpen, record, records };
+const examples: Record<string, Example> = { shared, actions, 'actions-open': actionsOpen, change, 'change-pairs': changePairs, 'change-audit': changeAudit, fields, secrets, choices, searching, 'searching-full': searchingFull, dates, 'dates-hijri': datesHijri, feedback, missing, dialogs, 'dialog-open': dialogOpen, 'confirm-open': confirmOpen, 'panel-open': panelOpen, record, records, 'page-top': pageTop, settings, form, 'setting-rows': settingRows, wizard, list };
 
 /* <main data-example="shared"></main> in a page with lang and dir. The page is complete when the script has run. */
 for (const place of document.querySelectorAll<HTMLElement>('[data-example]')) {

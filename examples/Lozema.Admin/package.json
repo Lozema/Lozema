@@ -1,0 +1,12 @@
+{
+  "name": "lozema-admin",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Types for the scripts of the admin screens. The scripts themselves come from the NuGet packages of the same version.",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@serenity-is/corelib": "10.19.0",
+    "@serenity-is/sleekgrid": "10.19.0"
+  }
+}
