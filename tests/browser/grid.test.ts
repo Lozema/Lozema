@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { bridgeFolders } from '../lib/framework.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -14,7 +15,7 @@ const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(ROOT, await bridgeFolders(ROOT));
 });
 afterAll(async () => {

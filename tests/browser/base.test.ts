@@ -1,5 +1,6 @@
-import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
+import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { isChromium, launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
@@ -7,7 +8,7 @@ import { ROOT } from '../lib/source-files.mjs';
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(ROOT);
 });
 afterAll(async () => {
@@ -67,7 +68,8 @@ test('the keyboard shows one ring in the focus color, and the first stop leads t
   await page.close();
 });
 
-test('every letter and number comes from the two fonts of Lozema, bold ones included', async () => {
+/* Only Chromium tells which font drew a letter. The files are the same for every browser. */
+test.runIf(isChromium)('every letter and number comes from the two fonts of Lozema, bold ones included', async () => {
   const page = await open('<h1>الطلبات Orders</h1><p>نص <strong>مهم</strong> text <strong>bold</strong></p><p class="lz-num">1,250.00 <b>1,250.00</b></p>');
   const session = await page.context().newCDPSession(page);
   await session.send('DOM.enable');

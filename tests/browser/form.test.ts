@@ -1,5 +1,6 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { isChromium, launch } from '../lib/browser.mjs';
 import { bridgeFolders } from '../lib/framework.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -9,7 +10,7 @@ import { LANGUAGES, scenes } from '../visual/scenes.mjs';
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(ROOT, await bridgeFolders(ROOT));
 });
 afterAll(async () => {
@@ -144,7 +145,8 @@ test.concurrent('a form that comes later is repaired too, and a disabled button 
 });
 
 for (const { lang } of LANGUAGES)
-  test.concurrent(`a date is typed in either digits, ${lang}`, async () => {
+  /* Only Chromium can be sent the events of an Arabic keyboard. */
+  test.runIf(isChromium)(`a date is typed in either digits, ${lang}`, { concurrent: true }, async () => {
     const page = await open('bridge-fields', lang);
     const field = page.locator('.field:nth-child(10) input');
     const keys = await page.context().newCDPSession(page);
