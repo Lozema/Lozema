@@ -126,7 +126,12 @@ public sealed partial class SecondFactorTests(AdminServer server)
         Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
         using var begun = await AdminServer.PostAsync(browser, "/account/second-factor/begin", ("password", AdminServer.Password));
         Assert.True(begun.Headers.CacheControl!.NoStore);
-        var secret = FromBase32(Key().Match(await begun.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Groups[1].Value);
+        var setup = await begun.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        var secret = FromBase32(Key().Match(setup).Groups[1].Value);
+        // The picture stands inside the page. As a file of its own it would have an address, and the key with it.
+        Assert.Matches("<svg class=\"host-qr\"[^>]*><path d=\"M[^\"]{500,}\"", setup);
+        Assert.DoesNotContain("<img", setup, StringComparison.Ordinal);
+        Assert.DoesNotContain("host-qr", await browser.GetStringAsync(new Uri("/account/second-factor", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
         using var wrong = await AdminServer.PostAsync(browser, "/account/second-factor/confirm", ("code", "000"));
         Assert.Equal(HttpStatusCode.BadRequest, wrong.StatusCode);
         using var confirmed = await AdminServer.PostAsync(browser, "/account/second-factor/confirm", ("code", TimeCode.At(secret, TimeCode.StepAt(DateTimeOffset.UtcNow))));

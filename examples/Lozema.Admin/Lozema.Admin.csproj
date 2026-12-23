@@ -15,6 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FluentMigrator.Runner.Postgres" />
+    <PackageReference Include="Net.Codecrete.QrCodeGenerator" />
     <PackageReference Include="Npgsql" />
     <PackageReference Include="Serenity.Assets" />
     <PackageReference Include="Serenity.Corelib" />

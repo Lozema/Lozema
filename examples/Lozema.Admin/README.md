@@ -90,7 +90,7 @@ Each sign-in is a row in `Sessions`, checked on every request. It ends after 30 
 
 ## Second step
 
-People can turn on a second step with any authenticator app. The secret is encrypted with the keys of the server and recovery codes are stored as hashes. Every code works once. Ten wrong codes close the step for that address for 30 minutes. Turning it on, turning it off and making new recovery codes ask for the password again.
+People can turn on a second step with any authenticator app. They scan a QR code or type the key. The server draws the code into the page (`Net.Codecrete.QrCodeGenerator`), so the key goes to no other service, and the page is never cached. The secret is encrypted with the keys of the server and recovery codes are stored as hashes. Every code works once. Ten wrong codes close the step for that address for 30 minutes. Turning it on, turning it off and making new recovery codes ask for the password again.
 
 ## Audit log
 

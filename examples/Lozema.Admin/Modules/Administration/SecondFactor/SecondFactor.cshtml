@@ -36,8 +36,17 @@
       @if (Model.Key is not null)
       {
         <p>@SecondFactorTexts.AddKey.ToString(Texts)</p>
-        <p class="host-key"><bdi><code>@string.Join(' ', Model.Key.Chunk(4).Select(part => new string(part)))</code></bdi></p>
-        <p><a href="@Model.AppAddress">@SecondFactorTexts.OpenApp.ToString(Texts)</a></p>
+        var picture = Model.Picture;
+        // Scanners need an empty border of four squares.
+        var side = picture.Size + 8;
+        <div class="host-pair">
+          <svg class="host-qr" viewBox="0 0 @side @side" shape-rendering="crispEdges" role="img" aria-label="@SecondFactorTexts.Picture.ToString(Texts)"><path d="@picture.ToGraphicsPath(4)" /></svg>
+          <div>
+            <p class="lz-strong">@SecondFactorTexts.Key.ToString(Texts)</p>
+            <p class="host-key"><bdi><code>@string.Join(' ', Model.Key.Chunk(4).Select(part => new string(part)))</code></bdi></p>
+            <p><a href="@Model.AppAddress">@SecondFactorTexts.OpenApp.ToString(Texts)</a></p>
+          </div>
+        </div>
       }
       <div class="lz-field">
         <label for="code">@SecondFactorTexts.AppCode.ToString(Texts)</label>

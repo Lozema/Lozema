@@ -14,7 +14,9 @@ public static class SecondFactorTexts
     public static readonly LocalText IsOn = "التحقق بخطوتين مفعّل.";
     public static readonly LocalText CodesLeft = "رموز الاسترداد المتبقية:";
     public static readonly LocalText Begin = "بدء الإعداد";
-    public static readonly LocalText AddKey = "أضف هذا المفتاح إلى تطبيق المصادقة، ثم اكتب الرمز الذي يظهر فيه.";
+    public static readonly LocalText AddKey = "امسح الصورة بتطبيق المصادقة على هاتفك، أو اكتب المفتاح فيه، ثم أدخل الرمز الذي يظهر.";
+    public static readonly LocalText Picture = "رمز QR يحمل المفتاح المكتوب بجانبه";
+    public static readonly LocalText Key = "المفتاح";
     public static readonly LocalText OpenApp = "فتح تطبيق المصادقة على هذا الجهاز";
     public static readonly LocalText AppCode = "الرمز من التطبيق";
     public static readonly LocalText TurnOn = "تفعيل التحقق بخطوتين";
