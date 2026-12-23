@@ -14,3 +14,12 @@
   align-items: center;
   gap: var(--lozema-space-3);
 }
+.lib-name {
+  inline-size: 40%;
+  font-weight: 500;
+  text-align: start;
+}
+.lib-page td,
+.lib-page th {
+  padding-block: var(--lozema-space-1);
+}

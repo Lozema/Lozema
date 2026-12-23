@@ -3,6 +3,7 @@ export { ButtonGroup, CopyButton, RowActions, SegmentedControl, SplitButton, typ
 export { MenuButton, type MenuAction, type MenuButtonProps, type MenuEntry } from './actions/Menu';
 export { Toolbar, type ToolbarAction, type ToolbarItem, type ToolbarProps } from './actions/Toolbar';
 export { Tooltip, type TooltipOptions, type TooltipProps } from './actions/Tooltip';
+export { ValueChange, type ChangeValue, type ValueChangeProps } from './change/ValueChange';
 export { Icon } from './shared/Icon';
 export { LozemaProvider, useReader, useTexts, type LozemaProviderProps } from './shared/reader';
 export type { Texts } from './shared/texts';
