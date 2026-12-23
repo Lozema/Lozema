@@ -97,6 +97,20 @@ public sealed partial class AdminServer : IAsyncLifetime
         return browser;
     }
 
+    /// <summary>A new person with these rights, signed in.</summary>
+    public async Task<HttpClient> WithRightsAsync(string username, params string[] rights)
+    {
+        ArgumentNullException.ThrowIfNull(rights);
+        AddPerson(username);
+        using (var connection = Services.GetRequiredService<ISqlConnections>().NewFor<UserRow>())
+        {
+            var id = connection.First<UserRow>(q => q.Select(UserRow.Fields.UserId).Where(UserRow.Fields.Username == username)).UserId;
+            foreach (var right in rights)
+                connection.Insert(new UserPermissionRow { UserId = id, PermissionKey = right, Granted = true });
+        }
+        return await SignedInAsync(username);
+    }
+
     public static async Task<HttpResponseMessage> SignInAsync(HttpClient browser, string username, string password, string returnUrl = "/")
     {
         ArgumentNullException.ThrowIfNull(browser);
