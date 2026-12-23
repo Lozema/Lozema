@@ -13,6 +13,25 @@ public sealed class AddOnsPage(IOptions<ModuleOptions> options) : Controller
     public IActionResult Index() => View("~/Modules/AddOns/AddOnsPage.cshtml", options.Value);
 }
 
+/// <summary>What a module may use, for the person who decides. Everything that it needs stands here, whether somebody agreed to it before or not.</summary>
+public sealed class AddOnAccess
+{
+    /// <summary>It runs inside the application, so nothing limits it.</summary>
+    public required bool IsInside { get; init; }
+    public required bool AsksForInside { get; init; }
+    public required IReadOnlyList<AddOnServer> Servers { get; init; }
+    public required IReadOnlyList<AddOnEvent> Events { get; init; }
+    /// <summary>Whether anything here is new, so that somebody has to agree.</summary>
+    public required bool IsNew { get; init; }
+    /// <summary>Goes back to the server when the person agrees, so that nobody agrees to something else than they saw.</summary>
+    public required string Approval { get; init; }
+}
+
+/// <param name="Reason">What it wants from there, in the words of its publisher.</param>
+public sealed record AddOnServer(string Name, string Reason, bool IsNew);
+
+public sealed record AddOnEvent(string Name, bool IsNew);
+
 /// <summary>What a manifest says, in the language of the reader.</summary>
 public class AddOnItem
 {
@@ -28,6 +47,8 @@ public class AddOnItem
     public required string Core { get; init; }
     public required IReadOnlyList<string> Dependencies { get; init; }
     public required IReadOnlyList<string> Rights { get; init; }
+    /// <summary>Null when its package cannot be read or used.</summary>
+    public AddOnAccess? Access { get; init; }
 }
 
 public sealed class WaitingAddOn : AddOnItem
@@ -39,6 +60,8 @@ public sealed class WaitingAddOn : AddOnItem
 public sealed class InstalledAddOn : AddOnItem
 {
     public required bool IsActive { get; init; }
+    /// <summary>Why somebody, or the server, stopped it at once.</summary>
+    public string? Stopped { get; init; }
     public required DateTime InstalledDate { get; init; }
     /// <summary>Why it does not run although it is switched on.</summary>
     public string? Problem { get; init; }
@@ -62,6 +85,8 @@ public sealed class NewerVersion
     /// <summary>What changed since the installed version, with headings and lists as in Markdown.</summary>
     public string? Notes { get; init; }
     public required IReadOnlyList<string> Obstacles { get; init; }
+    /// <summary>The server would have installed it by itself, but it needs something that nobody agreed to.</summary>
+    public required bool WaitsForApproval { get; init; }
 }
 
 public sealed class NewerCore
@@ -106,6 +131,21 @@ public sealed class AddOnStepResponse : ServiceResponse
     public string? Step { get; init; }
 }
 
+public sealed class AddOnAccessResponse : ServiceResponse
+{
+    public required AddOnAccess Access { get; init; }
+}
+
+/// <summary>What a module did in the last days, the most often first.</summary>
+public sealed class AddOnActivityResponse : ServiceResponse
+{
+    public required IReadOnlyList<AddOnActivity> Lines { get; init; }
+}
+
+/// <param name="Kind">In words.</param>
+/// <param name="Milliseconds">How long one took on average. Null for what takes no time.</param>
+public sealed record AddOnActivity(string Kind, string Detail, long Count, long? Milliseconds, DateTime Last, bool IsBad);
+
 public sealed class AddOnRequest : ServiceRequest
 {
     public string? Id { get; set; }
@@ -121,9 +161,10 @@ public sealed class AddOnRequest : ServiceRequest
 
 [Route("Services/AddOns/[action]")]
 [ConnectionKey("Default"), ServiceAuthorize(AddOnPermissions.Manage)]
-public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, ModuleRuntime runtime, UpdateDesk desk, ReleaseSource source, ITextLocalizer texts) : ServiceEndpoint
+public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, ModuleRuntime runtime, UpdateDesk desk, ReleaseSource source, ModuleActivity activity, ITextLocalizer texts) : ServiceEndpoint
 {
     private const int ShownHistory = 50;
+    private const int ShownDays = 7;
 
     [HttpPost]
     public async Task<AddOnsResponse> List(CancellationToken cancellationToken)
@@ -157,16 +198,30 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
             {
                 continue;
             }
+            AddOnAccess? access = null;
+            ModuleRefusalException? refused = null;
+            try
+            {
+                access = manifest is null ? null : await AccessAsync(stored.Id, stored.Version, cancellationToken);
+            }
+            catch (ModuleRefusalException refusal)
+            {
+                // Its publisher was taken from the settings since it came.
+                refused = refusal;
+            }
             if (module is null)
             {
                 if (manifest is not null)
-                    waiting.Add(Waiting(manifest, stored, modules.Find(one => one.Id == stored.Id) is { } old
+                    waiting.Add(Waiting(manifest, stored, access, refused is not null ? [refused] : modules.Find(one => one.Id == stored.Id) is { } old
                         ? [new(ModuleObstacles.OtherPublisher, stored.Publisher ?? "-", packages.Find(one => one.Id == old.Id && one.Version == old.Version)?.Publisher ?? "-")]
                         : await manager.ObstaclesAsync(manifest, cancellationToken)));
                 continue;
             }
+            var next = newer.GetValueOrDefault(module.Id);
+            var waits = module.IsAutomatic && next is { Obstacles.Count: 0 } && packages.Exists(one => one.Id == next.Id && one.Version == next.Version)
+                && (await AccessAsync(next.Id, next.Version, cancellationToken)).IsNew;
             names[module.Id] = manifest is null ? module.Id : Said(manifest.Name);
-            installed.Add(Installed(module, stored, manifest, newer.GetValueOrDefault(module.Id), withdrawn.GetValueOrDefault(module.Id),
+            installed.Add(Installed(module, stored, manifest, access, next, waits, withdrawn.GetValueOrDefault(module.Id),
                 [.. packages.Where(one => one.Id == module.Id && one.Version < module.Version).Select(one => one.Version).OrderDescending()],
                 history.Find(one => one.Id == module.UpdateId)?.Step));
         }
@@ -213,6 +268,35 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
 
     [HttpPost, RequiresRecentPassword]
     public Task<ServiceResponse> Install(AddOnRequest request) => RunAsync(() => manager.InstallAsync(IdOf(request), VersionOf(request), request.Approval, SavedViews.IdOf(User), CancellationToken.None));
+
+    /// <summary>What a version needs. A newer one is fetched for that, when it is not here yet.</summary>
+    [HttpPost, RequiresRecentPassword]
+    public async Task<AddOnAccessResponse> Access(AddOnRequest request, CancellationToken cancellationToken)
+    {
+        AddOnAccess? found = null;
+        await RunAsync(async () =>
+        {
+            await desk.FetchAsync(IdOf(request), VersionOf(request), SavedViews.IdOf(User), cancellationToken);
+            found = await AccessAsync(IdOf(request), VersionOf(request), cancellationToken);
+        });
+        return new() { Access = found! };
+    }
+
+    /// <summary>For a module that is installed and waits for somebody to agree.</summary>
+    [HttpPost, RequiresRecentPassword]
+    public Task<ServiceResponse> Approve(AddOnRequest request) => RunAsync(() => manager.ApproveAsync(IdOf(request), request.Approval ?? "", CancellationToken.None));
+
+    /// <summary>Without asking for the password again: when this is needed, seconds count, and it takes nothing away that cannot be switched on again.</summary>
+    [HttpPost]
+    public Task<ServiceResponse> StopNow(AddOnRequest request) => RunAsync(() => manager.StopNowAsync(IdOf(request), null, CancellationToken.None));
+
+    [HttpPost]
+    public async Task<AddOnActivityResponse> Activity(AddOnRequest request, CancellationToken cancellationToken) => new()
+    {
+        Lines = [.. (await activity.ReadAsync(request?.Id ?? "", DateTime.UtcNow.AddDays(-ShownDays), cancellationToken)).Select(one => new AddOnActivity(
+            texts.Get("Site.AddOns.Did" + one.Kind), one.Detail, one.Count, one.Milliseconds > 0 ? one.Milliseconds / one.Count : null, one.Hour,
+            one.Kind is ModuleActivityKind.Failure or ModuleActivityKind.Refused or ModuleActivityKind.Ended))],
+    };
 
     [HttpPost, RequiresRecentPassword]
     public Task<ServiceResponse> TurnOn(AddOnRequest request) => RunAsync(() => manager.ActivateAsync(IdOf(request), CancellationToken.None));
@@ -267,7 +351,21 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
     private static List<string> DependenciesOf(ModuleManifest? module) => [.. (module?.Dependencies ?? new Dictionary<string, VersionRange>()).Select(one => $"{one.Key} {one.Value}")];
     private static List<string> RightsOf(ModuleManifest? module) => [.. (module?.Rights ?? []).Select(right => Said(right.Name))];
 
-    private WaitingAddOn Waiting(ModuleManifest manifest, StoredPackage stored, IReadOnlyList<ModuleRefusalException> obstacles) => new()
+    private async Task<AddOnAccess> AccessAsync(string id, SemanticVersion version, CancellationToken cancellationToken)
+    {
+        var (package, needed, approved) = await manager.NeedsAsync(id, version, cancellationToken);
+        return new()
+        {
+            IsInside = needed.IsInside,
+            AsksForInside = needed.IsInside && !approved.IsInside,
+            Servers = [.. package.Manifest.Access.Network.Select(one => new AddOnServer(one.Host, Said(one.Reason), !approved.Network.Contains(one.Host)))],
+            Events = [.. needed.Events.Select(name => new AddOnEvent(name, !approved.Events.Any(one => ModuleRegistration.Fits(one, name))))],
+            IsNew = approved.Missing(needed).Count > 0,
+            Approval = needed.ToText(),
+        };
+    }
+
+    private WaitingAddOn Waiting(ModuleManifest manifest, StoredPackage stored, AddOnAccess? access, IReadOnlyList<ModuleRefusalException> obstacles) => new()
     {
         Id = manifest.Id,
         Name = Said(manifest.Name),
@@ -280,10 +378,11 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
         Core = manifest.Core.ToString(),
         Dependencies = DependenciesOf(manifest),
         Rights = RightsOf(manifest),
+        Access = access,
         Obstacles = [.. obstacles.Select(obstacle => AddOnObstacleTexts.Of(obstacle, texts))],
     };
 
-    private InstalledAddOn Installed(InstalledModule module, StoredPackage stored, ModuleManifest? manifest, AvailableUpdate? newer, ModuleText? withdrawn, IReadOnlyList<SemanticVersion> older, UpdateStep? step) => new()
+    private InstalledAddOn Installed(InstalledModule module, StoredPackage stored, ModuleManifest? manifest, AddOnAccess? access, AvailableUpdate? newer, bool waits, ModuleText? withdrawn, IReadOnlyList<SemanticVersion> older, UpdateStep? step) => new()
     {
         Id = module.Id,
         Name = manifest is null ? module.Id : Said(manifest.Name),
@@ -296,7 +395,9 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
         Core = manifest?.Core.ToString() ?? "",
         Dependencies = DependenciesOf(manifest),
         Rights = RightsOf(manifest),
+        Access = access,
         IsActive = module.IsActive,
+        Stopped = module.Stopped is null ? null : AddOnObstacleTexts.Of(ModuleRefusalException.FromText(module.Stopped), texts),
         InstalledDate = module.InstalledDate,
         Step = step is null ? null : Said(step.Value),
         Channel = module.Channel.ToString(),
@@ -309,6 +410,7 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
             Channel = newer.Channel.ToString(),
             Notes = Said(newer.Notes, null),
             Obstacles = [.. newer.Obstacles.Select(obstacle => AddOnObstacleTexts.Of(obstacle, texts))],
+            WaitsForApproval = waits,
         },
         Problem = module.Problem is null ? null : AddOnObstacleTexts.Of(ModuleRefusalException.FromText(module.Problem), texts),
         Address = runtime.Current.Running.TryGetValue(module.Id, out var running) && running.Runner.Registration.Find(ModuleCallKind.Page, "") is not null ? $"~/m/{module.Id}" : null,

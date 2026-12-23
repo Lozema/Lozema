@@ -179,7 +179,7 @@ const connect = frame => {
   let calls = 0;
   addEventListener('message', async ({ source, data }) => {
     if (source !== frame.contentWindow || typeof data !== 'object' || data === null) return;
-    if (data.kind === 'height' && Number.isFinite(data.height)) frame.style.blockSize = `${Math.min(Math.max(data.height, 0), TALLEST)}px`;
+    if (data.kind === 'height' && Number.isFinite(data.height)) frame.height = Math.ceil(Math.min(Math.max(data.height, 0), TALLEST));
     if (data.kind === 'ready') {
       showTheme();
       const heading = frame.parentElement.querySelector('h1, h2');

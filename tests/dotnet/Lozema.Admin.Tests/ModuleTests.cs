@@ -76,7 +76,10 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
         Assert.Equal(("مسبار", "Test publisher", 0), (waiting.GetProperty("Name").GetString(), waiting.GetProperty("SignedBy").GetString(), waiting.GetProperty("Obstacles").GetArrayLength()));
         Assert.False(await SchemaExistsAsync(id));
 
-        await DoneAsync(admin, "Install", new { Id = id, Version = "1.0.0" });
+        // It says what it can reach, and nobody installs it without agreeing to exactly that.
+        Assert.True(waiting.GetProperty("Access").GetProperty("IsInside").GetBoolean());
+        Assert.Contains("\"NotApproved\"", await SaidAsync(admin, "Install", new { Id = id, Version = "1.0.0" }), StringComparison.Ordinal);
+        await DoneAsync(admin, "Install", new { Id = id, Version = "1.0.0", Approval = waiting.GetProperty("Access").GetProperty("Approval").GetString() });
         Assert.Equal("installed", await server.StepsAsync(id));
         Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(admin, $"/m/{id}"));
         await DoneAsync(admin, "TurnOn", new { Id = id });
@@ -129,9 +132,13 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(manager, "/modules"));
         Assert.Contains("\"NotFound\"", await SaidAsync(manager, "TurnOn", new { Id = "test.none" }), StringComparison.Ordinal);
         await server.App.Database.ReadAsync<int>("""UPDATE "Sessions" SET "CreatedDate" = now() - interval '1 hour', "ConfirmedDate" = NULL WHERE "UserId" = (SELECT "UserId" FROM "Users" WHERE "Username" = 'module-manager')""");
-        foreach (var step in new[] { "Install", "TurnOn", "TurnOff", "Remove", "Discard" })
+        foreach (var step in new[] { "Install", "TurnOn", "TurnOff", "Remove", "Discard", "Access", "Approve" })
             Assert.Contains("\"RequiresElevation\"", await SaidAsync(manager, step, new { Id = "test.none", Version = "1.0.0" }), StringComparison.Ordinal);
         Assert.Contains("\"RequiresElevation\"", await UploadAsync(manager, ModulePackage.Create(ProbePackage.Files())), StringComparison.Ordinal);
+        // The emergency stop does not wait for a password. It still needs the right.
+        Assert.Contains("\"NotFound\"", await SaidAsync(manager, "StopNow", new { Id = "test.none" }), StringComparison.Ordinal);
+        Assert.Contains("Error", await SaidAsync(other, "StopNow", new { Id = "test.none" }), StringComparison.Ordinal);
+        Assert.Contains("Error", await SaidAsync(other, "Activity", new { Id = "test.none" }), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -397,23 +404,23 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
 
     private Task<bool> SchemaExistsAsync(string id) => server.App.Database.ReadAsync<bool>($"SELECT to_regnamespace('{ModuleSchema.NameOf(id)}') IS NOT NULL");
 
-    private static async Task<HttpStatusCode> StatusAsync(HttpClient browser, string path)
+    internal static async Task<HttpStatusCode> StatusAsync(HttpClient browser, string path)
     {
         using var answer = await browser.GetAsync(new Uri(path, UriKind.Relative), Now);
         return answer.StatusCode;
     }
 
-    private static async Task<string> SaidAsync(HttpClient browser, string service, object request)
+    internal static async Task<string> SaidAsync(HttpClient browser, string service, object request)
     {
         using var answer = await AdminServer.CallAsync(browser, "/Services/AddOns/" + service, JsonSerializer.Serialize(request));
         return await answer.Content.ReadAsStringAsync(Now);
     }
 
-    private static async Task DoneAsync(HttpClient browser, string service, object request) => Assert.Equal("{}", await SaidAsync(browser, service, request));
+    internal static async Task DoneAsync(HttpClient browser, string service, object request) => Assert.Equal("{}", await SaidAsync(browser, service, request));
 
-    private static async Task<JsonElement> ListAsync(HttpClient browser) => JsonDocument.Parse(await SaidAsync(browser, "List", new { })).RootElement;
+    internal static async Task<JsonElement> ListAsync(HttpClient browser) => JsonDocument.Parse(await SaidAsync(browser, "List", new { })).RootElement;
 
-    private static async Task<string> UploadAsync(HttpClient browser, ModulePackage package)
+    internal static async Task<string> UploadAsync(HttpClient browser, ModulePackage package)
     {
         var page = await browser.GetStringAsync(new Uri("/account/sign-in", UriKind.Relative), Now);
         using var form = new MultipartFormDataContent();

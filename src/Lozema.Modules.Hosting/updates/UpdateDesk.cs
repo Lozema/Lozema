@@ -139,7 +139,8 @@ public sealed partial class UpdateDesk(ModuleStore store, ModuleManager manager,
             .Exists(one => one.To == update.Version && one.Kind == UpdateKind.Update || one.From == update.Version && one.Kind == UpdateKind.Rollback);
     }
 
-    private async Task FetchAsync(string id, SemanticVersion version, int? userId, CancellationToken cancellationToken)
+    /// <summary>Fetches a version when it is not here yet, and checks who signed it. Nothing of it runs.</summary>
+    public async Task FetchAsync(string id, SemanticVersion version, int? userId, CancellationToken cancellationToken)
     {
         await using (var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false))
             if ((await ModuleStore.PackagesAsync(connection, cancellationToken).ConfigureAwait(false)).Exists(one => one.Id == id && one.Version == version))

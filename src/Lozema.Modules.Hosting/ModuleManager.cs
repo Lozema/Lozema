@@ -112,6 +112,16 @@ public sealed partial class ModuleManager(ModuleStore store, ModuleRoles roles, 
         return ModuleApproval.Of(package.Manifest, options.Value.TrustOf(package).IsIsolated || await roles.IsIsolatedAsync(package.Manifest.Id, cancellationToken).ConfigureAwait(false) == true);
     }
 
+    /// <summary>What a stored version needs, and what somebody agreed to for the installed one. For an update, for a way back, and for a module that waits for its approval.</summary>
+    public async Task<(ModulePackage Package, ModuleApproval Needed, ModuleApproval Approved)> NeedsAsync(string id, SemanticVersion version, CancellationToken cancellationToken)
+    {
+        await using var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false);
+        var package = await FindAsync(connection, id, version, cancellationToken).ConfigureAwait(false);
+        var module = (await ModuleStore.InstalledAsync(connection, cancellationToken).ConfigureAwait(false)).Find(one => one.Id == id);
+        // Where it runs was decided when it was installed.
+        return (package, module is null ? await NeedsAsync(package, cancellationToken).ConfigureAwait(false) : ModuleApproval.Of(package.Manifest, module.IsIsolated), module?.Approval ?? new(false, [], []));
+    }
+
     private async Task MigrateAsync(ModulePackage package, InstalledModule module, CancellationToken cancellationToken)
     {
         await using var tables = await roles.OpenTablesAsync(module.Id, module.IsIsolated, cancellationToken).ConfigureAwait(false);
