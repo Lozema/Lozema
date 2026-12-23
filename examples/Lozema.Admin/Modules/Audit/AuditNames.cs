@@ -31,23 +31,29 @@ public sealed class AuditTypeNames
     public required string Name { get; init; }
     public required IReadOnlyDictionary<string, string> Fields { get; init; }
     /// <summary>For a field with a fixed list of values: the name of each.</summary>
-    public required IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Values { get; init; }
+    public required Dictionary<string, IReadOnlyDictionary<string, string>> Values { get; init; }
 }
 
 public sealed class AuditNamesReader(ITypeSource types, IPermissionKeyLister rights, ITextLocalizer texts)
 {
     /// <summary>The names in the language of this request.</summary>
-    public AuditNames Read() => new()
+    public AuditNames Read()
     {
-        Actions = TextsOf(typeof(AuditActionTexts)),
-        Fields = TextsOf(typeof(AuditFieldTexts)),
-        Rights = rights.ListPermissionKeys(includeRoles: false).ToDictionary(key => key, key => texts.TryGet("Permission." + key) ?? key),
-        Types = types.GetTypesWithInterface(typeof(IRow))
+        var names = types.GetTypesWithInterface(typeof(IRow))
             // The log itself is there too, because its export has an entry.
             .Where(type => !type.IsAbstract && (type == typeof(AuditEntryRow) || type.GetCustomAttribute<DataAuditLogAttribute>() is { Value: true }))
             .Select(type => (IRow)Activator.CreateInstance(type)!)
-            .ToDictionary(row => row.GetFields().RowIdentifier, NamesOf),
-    };
+            .ToDictionary(row => row.GetFields().RowIdentifier, NamesOf);
+        // A hold names a type of records by its key.
+        names[AuditHoldRow.Fields.RowIdentifier].Values[nameof(AuditHoldRow.RecordType)] = names.ToDictionary(type => type.Key, type => type.Value.Name);
+        return new()
+        {
+            Actions = TextsOf(typeof(AuditActionTexts)),
+            Fields = TextsOf(typeof(AuditFieldTexts)),
+            Rights = rights.ListPermissionKeys(includeRoles: false).ToDictionary(key => key, key => texts.TryGet("Permission." + key) ?? key),
+            Types = names,
+        };
+    }
 
     private AuditTypeNames NamesOf(IRow row)
     {

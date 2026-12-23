@@ -52,7 +52,7 @@ public sealed partial class AdminServer : IAsyncLifetime
                 ["Data:Migrations:ConnectionString"] = connectionString,
                 // Every test comes from one address. AccountTests turns the limit on for its own server.
                 ["AccountRateLimit:Enabled"] = "false",
-                // JobTests starts jobs itself.
+                // Tests start jobs themselves, also the archive of the audit log.
                 ["Jobs:Enabled"] = "false",
                 ["Database:MigrateOnStart"] = migrate ? "true" : "false",
             })));
