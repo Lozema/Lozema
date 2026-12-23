@@ -1,5 +1,6 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
+using Lozema.Admin.Dashboard;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
@@ -18,6 +19,7 @@ public static class MainMenu
     public static IReadOnlyList<MenuPage> All =>
     [
         new(null, HostTexts.Home, "home", "~/"),
+        new(null, DashboardTexts.Title, "chart", "~/dashboard", OrderPermissions.View + "|" + ProductPermissions.View),
         new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View),
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View),
         new(ShellTexts.Administration, PeopleTexts.People, "users", "~/people", AdministrationPermissions.Security),

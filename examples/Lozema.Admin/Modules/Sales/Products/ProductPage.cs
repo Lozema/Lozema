@@ -1,3 +1,4 @@
+using System.Data;
 using Lozema.Admin.Host.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,22 +7,48 @@ namespace Lozema.Admin.Sales;
 /// <summary>What the script of the page needs to know of the server, in the language of the reader.</summary>
 public sealed class ProductPageModel
 {
+    /// <summary>Null in the list and for a new product.</summary>
+    public int? ProductId { get; init; }
+    public string? Name { get; init; }
     public required IReadOnlyDictionary<string, string> Statuses { get; init; }
     public required IReadOnlyDictionary<string, string> StockStates { get; init; }
     /// <summary>The page hides what the reader may not do. The service refuses it in any case.</summary>
     public bool MayEdit { get; init; }
+    public bool MayPrice { get; init; }
+    public bool MayStock { get; init; }
     public bool MayDelete { get; init; }
 }
 
 [PageAuthorize(ProductPermissions.View)]
-public sealed class ProductPage(ITextLocalizer texts, IPermissionService permissions) : Controller
+public sealed class ProductPage(ITextLocalizer texts, IPermissionService permissions, ISqlConnections connections) : Controller
 {
+    private const string EditorView = "~/Modules/Sales/Products/ProductPage.cshtml";
+
     [HttpGet("~/products")]
-    public IActionResult Index() => View("~/Modules/Sales/Products/ProductsPage.cshtml", new ProductPageModel
+    public IActionResult Index() => View("~/Modules/Sales/Products/ProductsPage.cshtml", Model());
+
+    /// <summary>For those who may add one: a product has a price from the start.</summary>
+    [HttpGet("~/products/new"), PageAuthorize(ProductPermissions.Edit + "&" + ProductPermissions.Price)]
+    public IActionResult Add() => View(EditorView, Model());
+
+    /// <summary>For those who may change it. Others see the product in the list.</summary>
+    [HttpGet("~/products/{id:int}"), PageAuthorize(ProductPermissions.Edit)]
+    public IActionResult Edit(int id)
     {
+        using var connection = connections.NewFor<ProductRow>();
+        var product = connection.TryById<ProductRow>(id, query => query.Select(ProductRow.Fields.ProductId, ProductRow.Fields.ArabicName, ProductRow.Fields.EnglishName));
+        return product is null ? NotFound() : View(EditorView, Model(product));
+    }
+
+    private ProductPageModel Model(ProductRow? product = null) => new()
+    {
+        ProductId = product?.ProductId,
+        Name = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? product?.EnglishName ?? product?.ArabicName : product?.ArabicName,
         Statuses = EnumNames.Of(typeof(ProductStatus), texts),
         StockStates = EnumNames.Of(typeof(StockStates), texts),
         MayEdit = permissions.HasPermission(ProductPermissions.Edit),
+        MayPrice = permissions.HasPermission(ProductPermissions.Price),
+        MayStock = permissions.HasPermission(ProductPermissions.Stock),
         MayDelete = permissions.HasPermission(ProductPermissions.Delete),
-    });
+    };
 }

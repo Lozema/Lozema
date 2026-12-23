@@ -49,16 +49,19 @@ const rank = (item: Findable, words: string[]): number | null => {
 
 /**
  * Finds items in both languages, whatever the language of the page. Every word of the query must match.
- * The best come first; between equals the ones written exactly as typed, then the given order.
+ * The best come first; between equals the one whose whole text was typed, then the ones written exactly as typed, then the given order.
  */
 export const search = <T extends Findable>(items: readonly T[], query: string): T[] => {
   const words = wordsOf(query);
   if (!words.length) return [];
   const typed = query.trim();
-  const isExact = (x: T) => [x.title, x.other, x.detail, x.also].some(t => t?.includes(typed));
+  const exactness = (x: T) => {
+    const texts = [x.title, x.other, x.detail, x.also];
+    return texts.includes(typed) ? 0 : texts.some(t => t?.includes(typed)) ? 1 : 2;
+  };
   const all = items.flatMap(item => {
     const value = rank(item, words);
-    return value === null ? [] : [{ item, value, exact: isExact(item) ? 0 : 1 }];
+    return value === null ? [] : [{ item, value, exact: exactness(item) }];
   });
   const starts = all.filter(x => x.value < INSIDE);
   return (starts.length ? starts : all).toSorted((a, b) => a.value - b.value || a.exact - b.exact).map(x => x.item);

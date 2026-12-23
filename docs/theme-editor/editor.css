@@ -1,0 +1,85 @@
+/* The theme editor: the colors beside everything that uses them. */
+.te-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lozema-space-6);
+}
+@media (min-width: 1024px) {
+  .te-page {
+    grid-template-columns: 21rem minmax(0, 1fr);
+  }
+  .te-side {
+    position: sticky;
+    inset-block-start: calc(var(--lozema-header-height) + var(--lozema-space-4));
+    align-self: start;
+    max-block-size: calc(100dvh - var(--lozema-header-height) - var(--lozema-space-8));
+    padding-inline-end: var(--lozema-space-2);
+    overflow-y: auto;
+  }
+}
+.te-side,
+.te-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lozema-space-4);
+  align-content: start;
+  min-inline-size: 0;
+}
+.te-token {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  gap: var(--lozema-space-2);
+  align-items: start;
+  padding-block: var(--lozema-space-1);
+}
+.te-token input[type="color"] {
+  inline-size: 2.5rem;
+  block-size: var(--lozema-control-height);
+  margin-block-start: var(--lozema-space-6);
+  padding: 2px;
+  border: 1px solid var(--lozema-border-control);
+  border-radius: var(--lozema-radius-md);
+  background: var(--lozema-bg-field);
+}
+.te-token > .lz-btn {
+  margin-block-start: var(--lozema-space-6);
+}
+.te-pairs {
+  margin-block-start: var(--lozema-space-3);
+  overflow-x: auto;
+}
+.te-pairs :is(th, td) {
+  padding: var(--lozema-space-2);
+  border-block-end: 1px solid var(--lozema-border-subtle);
+  font-weight: inherit;
+  text-align: start;
+}
+.te-preview {
+  padding: var(--lozema-space-4);
+  border: 1px solid var(--lozema-border-default);
+  border-radius: var(--lozema-radius-md);
+  overflow: hidden;
+}
+.te-frame > * + * {
+  margin-block-start: var(--lozema-space-3);
+}
+.te-frame .lz-top {
+  position: relative;
+}
+.te-frame .lz-top strong {
+  white-space: nowrap;
+}
+.te-frame .lz-nav {
+  display: block;
+  inline-size: 16rem;
+  max-inline-size: 100%;
+  background: var(--lozema-nav-bg);
+}
+.te-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--lozema-space-5);
+}
+.te-samples > div {
+  min-inline-size: 0;
+}

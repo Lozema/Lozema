@@ -5,11 +5,11 @@ import { GridRowSelectionMixin } from '@serenity-is/corelib';
 import type { Column } from '@serenity-is/sleekgrid';
 import { FilteredGrid } from '../../Shared/FilteredGrid.ts';
 import { drawn, momentText, reader, say } from '../../Shared/page.tsx';
-import { CURRENCY, nameIn, STATUS_LOOK, STOCK_LOOK, toRequest, type Filters, type PageData, type Product } from './products.ts';
+import { StatusBadge } from './StatusBadge.tsx';
+import { CURRENCY, nameIn, STOCK_LOOK, toRequest, type Filters, type PageData, type Product } from './products.ts';
 
 interface Options { page: PageData; filters: Filters; onOpen: (product: Product) => void; onSelect: (count: number) => void }
 
-export const StatusBadge = ({ page, status }: { page: PageData; status: string }) => <Badge {...STATUS_LOOK[status]}>{page.Statuses[status] ?? status}</Badge>;
 export const StockText = ({ page, product }: { page: PageData; product: Product }) => (
   <span className="host-line"><span className="lz-num">{formatNumber(product.Stock, reader)}</span>{STOCK_LOOK[product.StockState] ? <Badge {...STOCK_LOOK[product.StockState]}>{page.StockStates[product.StockState]}</Badge> : null}</span>
 );

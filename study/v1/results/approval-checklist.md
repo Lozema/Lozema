@@ -84,6 +84,7 @@ These do not stop the design decision.
 | O-7 Release | Not given. "Do not merge implementation into main without my explicit approval." | | |
 | Haly Red, official red | Chose "Logo and notification count" on the question "Choose where Haly Red uses the official red #E52405". Delete buttons and errors keep their darker red. | Pictures of the three options | 2026-12-23, 07:31:34 UTC, project thread |
 | Contrast of Haly White and Haly Blue Classic | Chose "Correct both themes" on the question "Approve the contrast corrections for these two themes?". It changes locked values in Haly Blue Classic only. | `docs/development/contrast-proposal.md` at `48b7df6` | 2026-12-23, 07:31:44 UTC, project thread |
+| Code text in Haly Blue Classic | Chose "Use Haly Blue's pink" on the question "Also darken the code text in Haly Blue Classic?". `#d63384` becomes `#c62077`, a locked value. | `docs/development/contrast-proposal.md` | 2026-12-23, 08:16:57 UTC, project thread |
 
 ### Still needs the owner's own words
 
