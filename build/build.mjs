@@ -21,6 +21,8 @@ async function buildCore() {
   const out = path.join(dir, 'dist');
   fs.rmSync(out, { recursive: true, force: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-core': path.join(dir, 'index.css') }, minify: true, loader: { '.woff2': 'file' }, assetNames: 'fonts/[name]' });
+  /* Only pages with charts load their styles. */
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-charts': path.join(dir, 'components/charts/charts.css') }, minify: true });
   /* Quick search is a file of its own, loaded when somebody opens it. The two files name each other, so what they share exists once. */
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-search': path.join(dir, 'components/search/search.ts') }, format: 'esm', minify: true, plugins: [apart(/index$/, './lozema-core.js')] });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-core': path.join(dir, 'index.ts') }, format: 'esm', minify: true, plugins: [apart(/search\/search$/, './lozema-search.js')] });

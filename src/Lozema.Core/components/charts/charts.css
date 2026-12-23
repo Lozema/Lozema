@@ -1,4 +1,4 @@
-/* Charts and key figures. Series take --lozema-chart-1 to -5 and a pattern, never a color alone. */
+/* Charts and key figures, in lozema-charts.css, a file of its own beside lozema-core.css. Series take --lozema-chart-1 to -5 and a pattern, never a color alone. */
 .lz-chart {
   display: grid;
   gap: var(--lozema-space-2);
