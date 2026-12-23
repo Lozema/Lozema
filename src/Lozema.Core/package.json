@@ -1,0 +1,13 @@
+{
+  "name": "@lozema/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lozema design tokens, themes, logo and Arabic text functions. No framework.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": { "types": "./index.ts", "default": "./dist/lozema-core.js" },
+    "./styles.css": "./dist/lozema-core.css"
+  }
+}

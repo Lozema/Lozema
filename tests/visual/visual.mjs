@@ -1,0 +1,91 @@
+/* Visual regression: draws the target branch and the change on the same machine and compares them.
+   node tests/visual/visual.mjs --base <folder of the other checkout>
+   node tests/visual/visual.mjs --self-test
+   Marked pictures and a report go to artifacts/visual/. A wanted change is accepted by a reviewer who has seen them:
+   the pull request gets the label "design-change", and only the owner's approval of the look counts. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
+import { serve } from '../lib/serve.mjs';
+import { ROOT } from '../lib/source-files.mjs';
+import { LANGUAGES, scenes, SIZES, THEMES } from './scenes.mjs';
+
+/* Up to this many pixels may differ: the browser does not always draw rounded edges identically. */
+const NOISE = 12;
+const OUT = path.join(ROOT, 'artifacts/visual');
+const arg = name => process.argv[process.argv.indexOf(name) + 1];
+const browser = await chromium.launch();
+
+async function capture(root, sabotage = '') {
+  const server = await serve(root);
+  const pictures = new Map();
+  await Promise.all(SIZES.map(async size => {
+    const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, reducedMotion: 'reduce' });
+    for (const scene of scenes(root)) for (const { lang, dir } of LANGUAGES) {
+      server.pages.set(`/${scene.name}-${lang}`, `<!doctype html><html lang="${lang}" dir="${dir}">${scene.html(lang)}<style>${sabotage}</style></html>`);
+      await page.goto(`${server.url}/${scene.name}-${lang}`);
+      for (const theme of THEMES) {
+        await page.evaluate(t => { document.documentElement.dataset.lzTheme = t; return document.fonts.ready; }, theme);
+        pictures.set(`${scene.name}/${theme}-${lang}-${size.name}`, await page.screenshot({ fullPage: true, animations: 'disabled' }));
+      }
+    }
+    await page.close();
+  }));
+  server.close();
+  return pictures;
+}
+
+async function compare(before, now) {
+  const page = await browser.newPage();
+  const result = { same: 0, changed: [], missing: [...before.keys()].filter(k => !now.has(k)), added: [...now.keys()].filter(k => !before.has(k)) };
+  for (const [name, old] of before) {
+    const fresh = now.get(name);
+    if (!fresh) continue;
+    if (old.equals(fresh)) { result.same++; continue; }
+    const r = await page.evaluate(async ([a, b]) => {
+      const load = async s => createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob());
+      const [x, y] = [await load(a), await load(b)];
+      const [w, h] = [Math.max(x.width, y.width), Math.max(x.height, y.height)];
+      const pixels = i => { const c = new OffscreenCanvas(w, h).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, w, h); };
+      const [p, q] = [pixels(x), pixels(y)];
+      let count = 0;
+      for (let k = 0; k < p.data.length; k += 4) if (Math.abs(p.data[k] - q.data[k]) + Math.abs(p.data[k + 1] - q.data[k + 1]) + Math.abs(p.data[k + 2] - q.data[k + 2]) > 24) { count++; q.data.set([255, 0, 160, 255], k); }
+      const canvas = new OffscreenCanvas(w, h);
+      canvas.getContext('2d').putImageData(q, 0, 0);
+      const bytes = new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer());
+      let marked = '';
+      for (let k = 0; k < bytes.length; k += 8192) marked += String.fromCharCode(...bytes.subarray(k, k + 8192));
+      return { count, sameSize: x.width === y.width && x.height === y.height, marked: btoa(marked) };
+    }, [old.toString('base64'), fresh.toString('base64')]);
+    if (r.count <= NOISE && r.sameSize) { result.same++; continue; }
+    result.changed.push({ name, pixels: r.count, sameSize: r.sameSize, before: old, now: fresh, marked: Buffer.from(r.marked, 'base64') });
+  }
+  await page.close();
+  return result;
+}
+
+const write = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, data); };
+let code = 0;
+if (process.argv.includes('--self-test')) {
+  const [plain, again, planted] = [await capture(ROOT), await capture(ROOT), await capture(ROOT, '[data-lz-theme=haly] h1{color:#c00!important}')];
+  const [equal, changed] = [await compare(plain, again), await compare(plain, planted)];
+  const good = plain.size > 0 && !equal.changed.length && changed.changed.length === LANGUAGES.length * SIZES.length && changed.changed.every(c => c.name.includes('/haly-ar') || c.name.includes('/haly-en'));
+  console.log(good ? `visual, self-test: ${plain.size} pictures repeat exactly and the planted color was found` : `FAIL visual self-test: ${equal.changed.length} differ without a change, ${changed.changed.length} found`);
+  code = good ? 0 : 1;
+} else {
+  const now = await capture(ROOT);
+  fs.rmSync(OUT, { recursive: true, force: true });
+  for (const [name, picture] of now) write(path.join(OUT, 'now', `${name}.png`), picture);
+  const base = process.argv.includes('--base') ? await capture(path.resolve(arg('--base'))) : new Map();
+  const r = await compare(base, now);
+  for (const c of r.changed) for (const part of ['before', 'marked']) write(path.join(OUT, part, `${c.name}.png`), c[part]);
+  const accepted = process.env.DESIGN_CHANGE === 'true';
+  const summary = [`Visual regression: ${now.size} pictures, ${r.same} the same, ${r.changed.length} changed, ${r.missing.length} missing, ${r.added.length} new.`, ...r.changed.map(c => `- changed: ${c.name}, ${c.pixels} pixels`), ...r.missing.map(m => `- missing: ${m}`)].join('\n');
+  write(path.join(OUT, 'report.md'), `${summary}\n`);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
+  console.log(summary);
+  code = (r.changed.length || r.missing.length) && !accepted ? 1 : 0;
+  if (accepted) console.log('The label "design-change" is set: the differences are reported and do not stop the change.');
+}
+await browser.close();
+process.exit(code);

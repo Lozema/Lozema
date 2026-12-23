@@ -1,0 +1,23 @@
+{
+  "lozema-white": ["text-muted on bg-active", "text-muted on bg-selected"],
+  "azure-classic": [
+    "border-control on bg-field",
+    "border-control on bg-page",
+    "chart-2 on bg-surface",
+    "chart-4 on bg-surface",
+    "danger-text on bg-page",
+    "nav-active-text on nav-active-bg",
+    "nav-hover-text on nav-hover-bg",
+    "nav-section on nav-bg",
+    "tab-active on bg-page",
+    "tab-text on bg-surface",
+    "text-link on bg-page",
+    "text-link on bg-selected",
+    "text-link on grid-row-hover",
+    "text-link on info-bg",
+    "text-on-option on bg-option",
+    "text-on-status on toast-success-bg",
+    "text-placeholder on bg-field",
+    "warning-solid on bg-surface"
+  ]
+}

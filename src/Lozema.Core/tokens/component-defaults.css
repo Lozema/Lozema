@@ -1,0 +1,54 @@
+/* Tokens of single components. The defaults point at shared tokens; a theme changes only what it needs. */
+:root,
+[data-lz-theme] {
+  --lozema-nav-active-bg: transparent;
+  --lozema-nav-active-weight: 700;
+  --lozema-nav-hover-bg: transparent;
+  --lozema-nav-hover-text: var(--lozema-nav-active-text);
+  --lozema-nav-hover-icon: var(--lozema-nav-active-icon);
+  --lozema-nav-section: var(--lozema-text-section);
+  --lozema-nav-section-size: var(--lozema-caption-size);
+  --lozema-nav-section-case: uppercase;
+  --lozema-rail-active-bg: var(--lozema-header-hover);
+  --lozema-rail-active-icon: var(--lozema-header-text);
+  --lozema-rail-line: var(--lozema-header-hover);
+  --lozema-header-edge: transparent;
+  --lozema-header-focus: var(--lozema-header-text);
+  --lozema-icon-header: 1.15em;
+  --lozema-icon-nav: 1.15em;
+  --lozema-icon-nav-stroke: 1.8;
+  --lozema-check-size: 18px;
+  --lozema-tab-line: var(--lozema-tab-active);
+  --lozema-bg-picked: var(--lozema-action-bg);
+  --lozema-bg-menu-checked: var(--lozema-action-bg);
+  --lozema-text-menu-checked: var(--lozema-text-on-action);
+  --lozema-bg-mark: var(--lozema-bg-selected);
+  --lozema-stat-mark: var(--lozema-stat-text);
+  --lozema-stat-soft: var(--lozema-stat-text);
+  --lozema-stat-up: var(--lozema-stat-text);
+  --lozema-stat-down: var(--lozema-stat-text);
+  --lozema-stat-link: var(--lozema-stat-text);
+  --lozema-disabled-bg: var(--lozema-bg-disabled);
+  --lozema-disabled-border: var(--lozema-border-default);
+  --lozema-border-control-hover: var(--lozema-text-muted);
+  --lozema-field-focus-edge: var(--lozema-border-control);
+  --lozema-shadow-panel: var(--lozema-shadow);
+  --lozema-radius-dialog: var(--lozema-radius-lg);
+  --lozema-page-glow: none;
+  --lozema-notes-width: 360px;
+  --lozema-search-width: 364px;
+  --lozema-radius-sm: 3.5px;
+  --lozema-radius-md: 5.25px;
+  --lozema-radius-lg: 7px;
+  --lozema-button-border: var(--lozema-border-default);
+  --lozema-button-text: var(--lozema-text-primary);
+  --lozema-button-icon: var(--lozema-icon-button);
+  --lozema-button-hover-bg: var(--lozema-bg-surface);
+  --lozema-button-hover-text: var(--lozema-text-primary);
+  --lozema-header-search-bg: var(--lozema-bg-surface);
+  --lozema-header-search-text: var(--lozema-text-muted);
+  --lozema-header-search-border: var(--lozema-border-default);
+  --lozema-header-search-edge-hover: var(--lozema-text-muted);
+  --lozema-header-search-key: var(--lozema-text-secondary);
+  --lozema-ring-field-invalid: var(--lozema-ring-field);
+}
