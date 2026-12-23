@@ -8,12 +8,24 @@
   "sideEffects": ["*.css", "./dist/lozema-bridge.global.js"],
   "exports": {
     ".": "./dist/lozema-bridge.js",
+    "./react": { "types": "./react/index.ts", "default": "./dist/lozema-bridge-react.js" },
     "./global.js": "./dist/lozema-bridge.global.js",
     "./styles.css": "./dist/lozema-bridge.css",
     "./framework-rtl.css": "./dist/framework-rtl.css",
     "./framework-ltr.css": "./dist/framework-ltr.css"
   },
   "dependencies": {
+    "@lozema/core": "workspace:*",
     "flatpickr": "4.6.13"
+  },
+  "peerDependencies": {
+    "@lozema/react": "workspace:*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@lozema/react": { "optional": true },
+    "react": { "optional": true },
+    "react-dom": { "optional": true }
   }
 }

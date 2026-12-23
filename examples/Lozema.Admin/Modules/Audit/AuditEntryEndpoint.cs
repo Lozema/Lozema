@@ -12,6 +12,22 @@ public sealed class AuditEntryEndpoint : ServiceEndpoint
     [HttpPost, AuthorizeList(typeof(AuditEntryRow))]
     public Task<ListResponse<AuditEntryRow>> List(IDbConnection connection, ListRequest request, [FromServices] IAuditEntryListHandler handler,
         CancellationToken cancellationToken) => handler.ListAsync(connection, request, cancellationToken);
+
+    /// <summary>The people who have an entry, by name, for the filter.</summary>
+    [HttpPost, AuthorizeList(typeof(AuditEntryRow))]
+    public ListResponse<AuditPerson> People(IDbConnection connection, ServiceRequest request) => new()
+    {
+        Entities = [.. connection.Query<AuditPerson>("""
+            SELECT u."UserId", u."Username" FROM "Users" u
+            WHERE EXISTS (SELECT 1 FROM "AuditEntries" a WHERE a."UserId" = u."UserId") ORDER BY u."Username"
+            """)],
+    };
+}
+
+public sealed class AuditPerson
+{
+    public int UserId { get; set; }
+    public string? Username { get; set; }
 }
 
 public interface IAuditEntryListHandler : IListHandlerAsync<AuditEntryRow>;

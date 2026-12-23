@@ -30,3 +30,51 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-choice small { color: var(--lozema-text-secondary); }
 .host-wide > .host-form button { justify-self: start; padding-inline: var(--lozema-space-6); }
 .host-choice button { justify-self: start; padding-inline: var(--lozema-space-6); }
+/* A page with a list fills the window, and its rows scroll inside the table. */
+.host-screen { display: flex; flex-direction: column; gap: var(--lozema-space-3); box-sizing: border-box; min-block-size: 34rem; block-size: calc(100dvh - 6rem); padding: var(--lozema-space-4) var(--lozema-space-6) 0; }
+.host-screen > header p { margin: 0; color: var(--lozema-text-secondary); }
+.host-screen > header a { color: var(--lozema-text-link); }
+.host-screen h1 { margin: 0; }
+.host-grid { flex: 1 1 auto; min-block-size: 20rem; min-inline-size: 0; }
+.host-filters { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: end; }
+.host-filters > * { flex: 1 1 9.5rem; }
+.host-filters > .host-filter-ends { display: flex; flex: 0 0 auto; gap: var(--lozema-space-2); }
+/* The name of the table is for screen readers: the page shows it above. A cell is one line high, and a mark in it is not. */
+.host-screen .grid-title { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.host-grid .slick-cell :is(.lz-badge, .lz-change) { line-height: 1.375rem; }
+.host-open { padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; text-decoration: underline; cursor: pointer; }
+.host-field { color: var(--lozema-text-secondary); }
+.host-line { display: flex; gap: var(--lozema-space-2); align-items: center; block-size: 100%; min-inline-size: 0; }
+.host-line > * { flex: none; }
+.host-line > .lz-change { flex: 0 1 auto; min-inline-size: 0; }
+.host-more { color: var(--lozema-text-secondary); }
+.host-facts { display: grid; gap: var(--lozema-space-1); margin-block: var(--lozema-space-4); }
+.host-facts > div { display: flex; flex-wrap: wrap; gap: var(--lozema-space-1) var(--lozema-space-4); }
+.host-facts dt { min-inline-size: 9rem; color: var(--lozema-text-secondary); }
+.host-facts dd { margin: 0; overflow-wrap: anywhere; }
+.host-changes { inline-size: 100%; border-collapse: collapse; }
+.host-changes :is(th, td) { padding: var(--lozema-space-2); border-block-end: 1px solid var(--lozema-border-default); font-weight: 400; text-align: start; vertical-align: top; }
+.host-changes thead th { color: var(--lozema-text-secondary); }
+.host-changes tbody th { font-weight: 400; }
+.host-tabs { overflow-x: auto; }
+.host-above { display: grid; gap: var(--lozema-space-3); }
+/* The page of one record. */
+.host-record { display: grid; gap: var(--lozema-space-4); max-inline-size: 72rem; margin-inline: auto; padding: var(--lozema-space-4) var(--lozema-space-6); }
+.host-record > p, .host-record-head :is(h1, p) { margin: 0; }
+.host-record > p a { color: var(--lozema-text-link); }
+.host-record > div { display: grid; gap: var(--lozema-space-4); min-inline-size: 0; }
+.host-record-head { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; justify-content: space-between; }
+.host-record-head p { color: var(--lozema-text-secondary); }
+.host-record-head .host-filter-ends { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); }
+.host-card { min-inline-size: 0; padding: var(--lozema-space-4); border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-sm); background: var(--lozema-bg-surface); }
+.host-card h2 { margin: 0 0 var(--lozema-space-3); }
+.host-card .host-facts { margin-block: 0; }
+.host-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--lozema-space-4); align-items: start; }
+.host-scroll { overflow-x: auto; }
+.host-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--lozema-space-3); margin: 0; padding: 0; list-style: none; }
+.host-steps li { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--lozema-space-2); align-items: center; }
+.host-steps small { grid-column: 2; color: var(--lozema-text-secondary); }
+.host-step-mark { display: grid; grid-row: span 2; place-items: center; inline-size: 2rem; block-size: 2rem; border: 1px solid var(--lozema-border-control); border-radius: 50%; }
+.host-steps [data-state="done"] .host-step-mark { border-color: transparent; background: var(--lozema-success-bg); color: var(--lozema-success-on-bg); }
+.host-steps [data-state="now"] .host-step-mark { border-color: transparent; background: var(--lozema-action-bg); color: var(--lozema-text-on-action); }
+.host-chosen { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; }

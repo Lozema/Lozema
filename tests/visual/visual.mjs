@@ -77,10 +77,13 @@ async function compare(before, now) {
 const write = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, data); };
 let code = 0;
 if (process.argv.includes('--self-test')) {
-  const [plain, again, planted] = [await capture(ROOT), await capture(ROOT), await capture(ROOT, '[data-lz-theme=haly] :is(h1,.modal-title,.lz-dialog h2,.lz-found-group){color:#c00!important}')];
+  const [plain, again, planted] = [await capture(ROOT), await capture(ROOT), await capture(ROOT, '[data-lz-theme=haly] body *{color:#c00!important}')];
   const [equal, changed] = [await compare(plain, again), await compare(plain, planted)];
   const good = plain.size > 0 && !equal.changed.length && changed.changed.length === scenes(ROOT).length * LANGUAGES.length * SIZES.length && changed.changed.every(c => c.name.includes('/haly-ar') || c.name.includes('/haly-en'));
   console.log(good ? `visual, self-test: ${plain.size} pictures repeat exactly and the planted color was found` : `FAIL visual self-test: ${equal.changed.length} differ without a change, ${changed.changed.length} found`);
+  /* The color is planted on every text in Haly Teal, so that a new scene cannot hide it and no other theme may change. */
+  const hit = new Set(changed.changed.map(c => c.name));
+  if (!good) for (const name of plain.keys()) if (/\/haly-(ar|en)-/.test(name) !== hit.has(name)) console.log(`- ${hit.has(name) ? 'changed, but should not' : 'planted color not found'}: ${name}`);
   if (!good) for (const c of equal.changed) {
     console.log(`- drawn differently: ${c.name}, ${c.pixels} pixels`);
     for (const part of ['before', 'now', 'marked']) write(path.join(OUT, 'self-test', part, `${c.name}.png`), c[part]);
