@@ -153,6 +153,49 @@ public sealed class DashboardTests(AdminServer server)
         }
     }
 
+    /// <summary>LZ-ADM-14. The arrangement belongs to one person, and holds no part that the person may not see.</summary>
+    [Fact]
+    public async Task Everyone_arranges_only_the_own_dashboard()
+    {
+        using var orders = await WithRightAsync("test-board-orders", "Orders:View");
+        using var products = await WithRightAsync("test-board-products", "Products:View");
+        Assert.Equal(["sales", "orders", "average", "chart", "latest", "status"], await AllowedAsync(orders));
+        Assert.Equal(["restock"], await AllowedAsync(products));
+        Assert.Null(await BoardAsync(orders));
+
+        await AskAsync(orders, "Dashboard/SaveBoard", new { Parts = new[] { new { Key = "status", Size = 4 }, new { Key = "sales", Size = 1 } } });
+        Assert.Equal("status:4 sales:1", await BoardAsync(orders));
+        Assert.Null(await BoardAsync(products));
+        await AskAsync(orders, "Dashboard/SaveBoard", new { Parts = Array.Empty<object>() });
+        Assert.Equal("", await BoardAsync(orders));
+
+        foreach (var wrong in new object[]
+        {
+            new[] { new { Key = "restock", Size = 2 } }, new[] { new { Key = "nothing", Size = 2 } }, new[] { new { Key = "sales", Size = 5 } }, new[] { new { Key = "sales", Size = 0 } },
+            new[] { new { Key = "sales", Size = 1 }, new { Key = "sales", Size = 2 } }, new object?[] { null },
+        })
+        {
+            using var answer = await AdminServer.CallAsync(orders, "/Services/Dashboard/SaveBoard", JsonSerializer.Serialize(new { Parts = wrong }));
+            Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
+        }
+        Assert.Equal("", await BoardAsync(orders));
+        await AskAsync(orders, "Dashboard/SaveBoard", new { });
+        Assert.Null(await BoardAsync(orders));
+
+        // A right that is taken away takes its part along.
+        await server.Database.ReadAsync<int>("""INSERT INTO "DashboardBoards" ("UserId", "Parts") SELECT "UserId", '[{"Key":"sales","Size":2},{"Key":"restock","Size":2}]' FROM "Users" WHERE "Username" = 'test-board-products'""");
+        Assert.Equal("restock:2", await BoardAsync(products));
+
+        static async Task<JsonElement> PageAsync(HttpClient browser)
+        {
+            var page = await browser.GetStringAsync(new Uri("/dashboard", UriKind.Relative), TestContext.Current.CancellationToken);
+            return JsonDocument.Parse(page.Split("id=\"page-data\">")[1].Split("</script>")[0]).RootElement;
+        }
+        static async Task<List<string?>> AllowedAsync(HttpClient browser) => [.. (await PageAsync(browser)).GetProperty("Allowed").EnumerateArray().Select(key => key.GetString())];
+        static async Task<string?> BoardAsync(HttpClient browser) => (await PageAsync(browser)).TryGetProperty("Board", out var board) && board.ValueKind == JsonValueKind.Array
+            ? string.Join(' ', board.EnumerateArray().Select(part => $"{part.GetProperty("Key").GetString()}:{part.GetProperty("Size").GetInt32()}")) : null;
+    }
+
     private static DateOnly Day(string text) => DateOnly.Parse(text[..10], CultureInfo.InvariantCulture);
 
     private static (long, decimal) Figures(JsonElement of) => (of.GetProperty("Orders").GetInt64(), of.GetProperty("Total").GetDecimal());
