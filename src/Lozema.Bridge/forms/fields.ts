@@ -14,9 +14,9 @@ function button(node: HTMLElement): void {
   node.addEventListener('keydown', press);
 }
 
-const captionOf = (part: Element) => part.closest('.field')?.querySelector<HTMLElement>('.caption') ?? null;
+export const captionOf = (part: Element) => part.closest('.field')?.querySelector<HTMLElement>('.caption') ?? null;
 /** The words of a caption without the star of a required field. */
-const nameOf = (caption: Element | null) => [...(caption?.childNodes ?? [])].filter(n => n.nodeName !== 'SUP').map(n => n.textContent).join('').trim();
+export const nameOf = (caption: Element | null) => [...(caption?.childNodes ?? [])].filter(n => n.nodeName !== 'SUP').map(n => n.textContent).join('').trim();
 
 /** The hint of a definition stands below the field. The framework shows it only to a mouse that rests on the caption. */
 function showHint(field: HTMLElement, caption: HTMLElement, control: HTMLElement): void {

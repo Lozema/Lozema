@@ -51,6 +51,8 @@ async function buildBridge() {
   /* From the source of the core, so that only what is used comes along. */
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge.global': path.join(dir, 'global.ts') }, format: 'iife', minify: true, alias: { '@lozema/core': path.join(ROOT, 'src/Lozema.Core/index.ts') } });
   for (const file of ['framework-rtl.css', 'framework-ltr.css']) fs.copyFileSync(path.join(dir, file), path.join(out, file));
+  /* The calendar of the date editors, loaded before the widgets. Its license stands in the first line. */
+  fs.copyFileSync(path.join(dir, 'node_modules/flatpickr/dist/flatpickr.min.js'), path.join(out, 'flatpickr.min.js'));
   const files = path.join(dir, 'wwwroot');
   fs.rmSync(files, { recursive: true, force: true });
   fs.cpSync(out, files, { recursive: true });

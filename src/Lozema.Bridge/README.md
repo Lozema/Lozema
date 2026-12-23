@@ -13,15 +13,16 @@ Load the style sheets in this order. The first one is chosen by the direction of
 <link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge.css">
 ```
 
-Load the script after the scripts of the grid and of the widgets, and before the scripts of the pages. Every grid and form is adapted from then on; no page has to change.
+Load the script after the scripts of the grid and of the widgets, and before the scripts of the pages. Every grid and form is adapted from then on; no page has to change. The first script is the calendar of the date editors; without it they are plain date fields of the browser.
 
 ```html
+<script src="/_content/Lozema.Bridge/flatpickr.min.js"></script>
 <script src="/Serenity.SleekGrid/index.global.min.js"></script>
 <script src="/Serenity.Corelib/index.global.min.js"></script>
 <script src="/_content/Lozema.Bridge/lozema-bridge.global.js"></script>
 ```
 
-In a bundle, call `adaptAllGrids(SleekGrid)` and `adaptForms({ Validator, Culture, tryGetWidget })` from `@lozema/bridge` once instead.
+In a bundle, call `adaptAllGrids(SleekGrid)` and `adaptForms({ Validator, Culture, tryGetWidget, flatpickr })` from `@lozema/bridge` once instead.
 
 The theme, density and direction come from the root element, as for every other part of Lozema.
 
@@ -48,6 +49,8 @@ It watches the page for the forms, editors and toolbars of the framework and rep
 - Shows the hint of a definition below the field.
 - Tells screen readers which field is required or wrong, also for the control that stands in front of a list.
 - Reads numbers typed or pasted in Arabic digits, with the limits and decimal places of the field.
+- Reads dates typed or pasted in Arabic digits, and writes the separators after them.
+- Gives the calendar of a date the month and day names of the page language, a name, the arrow keys in the direction of reading, and a round for Tab through month, year, day and time. Escape closes the calendar and not the dialog around it.
 - Opens the number keys of a phone when the field takes no minus sign.
 - Moves between tabs with the arrow keys in the direction of reading, and closes a section with Enter or Space.
 - Names the buttons beside a date and the remove marks of chosen values, and marks disabled buttons of a toolbar.
@@ -57,7 +60,8 @@ The adapter sets `Validator.defaults.errorElement` to `span`. A page that passes
 ## Known limits
 
 - When a table is sorted by several columns, only the first one is announced as sorted: ARIA allows one.
-- Dates are still typed in Latin digits. The date editors follow the date fields of the library (IM-02.4).
+- A typed day that the month does not have moves on: 31/02/2026 becomes 03/03/2026 in the field. This is how the framework reads dates.
+- The calendar is Gregorian. Hijri dates exist only in the date fields of the library.
 - The remove marks of chosen values are reached with Backspace in the list, not with Tab.
 - Columns are resized and moved with the mouse only.
 - When the reader asks for less motion, the framework stops every animation on the page, the ones of Lozema included.
