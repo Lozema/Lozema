@@ -1,0 +1,204 @@
+import { chromium, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from 'playwright';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { shellPage } from '../../docs/library/examples/shell.mjs';
+import { serve } from '../lib/serve.mjs';
+import { ROOT } from '../lib/source-files.mjs';
+
+/* IM-03.2. The frame of every page, from plain HTML. Each address is a page of its own, as in the real application. */
+let browser: Browser;
+let server: Awaited<ReturnType<typeof serve>>;
+type Lang = 'ar' | 'en';
+const PAGES = ['home', 'products', 'orders', 'users', 'audit', 'settings', 'library', 'sign-in'];
+beforeAll(async () => {
+  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  server = await serve(ROOT);
+  for (const lang of ['ar', 'en'] as const)
+    for (const current of PAGES)
+      for (const side of ['open', 'closed'] as const)
+        server.pages.set(
+          `/${side}-${lang}-${current}`,
+          `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-lz-theme="haly"><meta name="viewport" content="width=device-width"><title>${current}</title><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css">${shellPage(lang, { current, side, at: `/${side}-${lang}-` })}</html>`,
+        );
+});
+afterAll(async () => {
+  await browser?.close();
+  server?.close();
+});
+
+const visit = async (page: Page, address: string) => {
+  await page.goto(`${server.url}/${address}`);
+  await page.waitForFunction(() => 'stopShell' in globalThis);
+};
+const open = async (address: string, width = 1300, options: BrowserContextOptions = {}): Promise<{ page: Page; context: BrowserContext }> => {
+  const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce', ...options });
+  const page = await context.newPage();
+  await visit(page, address);
+  return { page, context };
+};
+const words = {
+  ar: { menu: 'القائمة الجانبية', back: 'الرجوع إلى الصفحة السابقة', main: 'القائمة الرئيسية', orders: 'الطلبات', users: 'المستخدمون', account: 'حساب منى أحمد', theme: 'المظهر', red: 'هالي ريد', contrast: 'تباين عالٍ', device: 'مثل الجهاز', out: 'تسجيل الخروج' },
+  en: { menu: 'Side menu', back: 'Back to the previous page', main: 'Main menu', orders: 'Orders', users: 'Users', account: 'Account of Mona Ahmed', theme: 'Theme', red: 'Haly Red', contrast: 'High contrast', device: 'Same as the device', out: 'Sign out' },
+} as const;
+
+describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
+  const w = words[lang];
+  const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+  const menuButton = (page: Page) => page.locator('.lz-top [data-lz-toggle-side]');
+  const sideWidth = (page: Page) => page.locator('.lz-shell > .lz-side').evaluate(e => e.getBoundingClientRect().width);
+  const at = (page: Page) => new URL(page.url()).pathname.replace(/^\/(open|closed)-(ar|en)-/, '');
+
+  test('the header is always there, nothing overlaps and nothing scrolls sideways', async () => {
+    for (const width of [320, 390, 768, 992, 1199, 1200, 1440]) {
+      const { page, context } = await open(`open-${lang}-products`, width);
+      await page.evaluate(() => { document.querySelector<HTMLElement>('main')!.style.setProperty('block-size', '3000px'); window.scrollTo(0, 900); });
+      const result = await page.evaluate(() => {
+        const box = (e: Element) => e.getBoundingClientRect();
+        const parts = [...document.querySelectorAll('.lz-top :is(button, a)')].filter(e => e.checkVisibility() && !e.closest('[popover]')).map(box);
+        const overlaps = parts.some((a, i) => parts.slice(i + 1).some(b => a.left < b.right - 1 && b.left < a.right - 1));
+        const { top, height } = box(document.querySelector('.lz-top')!);
+        return { top, height, overlaps, sideways: document.documentElement.scrollWidth > innerWidth, inside: parts.every(p => p.left >= 0 && p.right <= innerWidth) };
+      });
+      expect([width, result]).toEqual([width, { top: 0, height: 48, overlaps: false, sideways: false, inside: true }]);
+      await context.close();
+    }
+  });
+
+  test('the side menu has the agreed widths, and its icons alone from 992 to 1199', async () => {
+    for (const [width, expected] of [[1200, lang === 'ar' ? 240 : 264], [1199, 46], [992, 46], [991, 0]] as const) {
+      const { page, context } = await open(`open-${lang}-products`, width);
+      expect([width, await sideWidth(page)]).toEqual([width, expected]);
+      await context.close();
+    }
+  });
+
+  test('both buttons close the menu and open it again, and the choice is kept', async () => {
+    const { page, context } = await open(`open-${lang}-products`);
+    expect(await menuButton(page).getAttribute('aria-expanded')).toBe('true');
+    const arrows = page.locator('.lz-side-end button');
+    await arrows.click();
+    expect([await sideWidth(page), await arrows.getAttribute('aria-expanded'), await arrows.evaluate(e => e === document.activeElement)]).toEqual([46, 'false', true]);
+    expect((await context.cookies()).find(c => c.name === 'lozema-side')).toMatchObject({ value: 'closed', sameSite: 'Lax', path: '/' });
+    await menuButton(page).click();
+    expect([await sideWidth(page) > 200, (await context.cookies()).find(c => c.name === 'lozema-side')?.value]).toEqual([true, 'open']);
+    await context.close();
+  });
+
+  test('every page can be reached with the menu closed, and each icon says its name', async () => {
+    const { page, context } = await open(`closed-${lang}-products`);
+    const menu = page.getByRole('navigation', { name: w.main });
+    expect(await menu.getByRole('link').count()).toBe(6);
+    expect(await menu.locator('[aria-current="page"]').count()).toBe(1);
+    const users = menu.getByRole('link', { name: w.users });
+    await users.hover();
+    const tip = page.locator('.lz-tip:popover-open');
+    expect(await tip.textContent()).toBe(w.users);
+    const [a, b] = [(await tip.boundingBox())!, (await users.boundingBox())!];
+    expect(lang === 'ar' ? a.x + a.width <= b.x + 1 : a.x >= b.x + b.width - 1).toBe(true);
+    await page.keyboard.press('Escape');
+    expect(await tip.count()).toBe(0);
+    await users.click();
+    await page.waitForURL('**users');
+    await context.close();
+  });
+
+  test('below 1200 the menu opens as a drawer from the start side; the page behind is locked', async () => {
+    for (const width of [390, 1100]) {
+      const { page, context } = await open(`open-${lang}-products`, width);
+      await menuButton(page).click();
+      const drawer = page.getByRole('dialog', { name: w.menu });
+      const box = (await drawer.boundingBox())!;
+      expect(box.width).toBeLessThan(width);
+      expect(lang === 'ar' ? Math.round(box.x + box.width) : box.x).toBe(lang === 'ar' ? width : 0);
+      expect(await page.evaluate(() => [getComputedStyle(document.documentElement).overflowY, document.activeElement?.getAttribute('aria-current')])).toEqual(['hidden', 'page']);
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => document.activeElement === document.body || document.activeElement!.closest('dialog') !== null)).toBe(true);
+      }
+      await page.keyboard.press('Escape');
+      expect([await drawer.count(), await menuButton(page).evaluate(e => e === document.activeElement), await page.locator('.lz-shell > .lz-side').count()]).toEqual([0, true, 1]);
+      await menuButton(page).click();
+      await page.mouse.click(lang === 'ar' ? 5 : width - 5, 400);
+      expect(await drawer.count()).toBe(0);
+      await menuButton(page).click();
+      await drawer.getByRole('link', { name: w.orders }).click();
+      await page.waitForURL('**orders');
+      await context.close();
+    }
+  });
+
+  test('the back arrow stays in the application, passes the sign-in page and can be stopped', async () => {
+    const { page, context } = await open(`open-${lang}-home`);
+    expect(await button(page, w.back).isDisabled()).toBe(true);
+    /* Opened from a link in a message: there is nothing before it, so the arrow goes home. */
+    const second = await context.newPage();
+    await visit(second, `open-${lang}-orders`);
+    await button(second, w.back).click();
+    await second.waitForURL('**home');
+    /* After signing in, the page before is the sign-in page. */
+    const third = await context.newPage();
+    await visit(third, `open-${lang}-sign-in`);
+    await visit(third, `open-${lang}-orders`);
+    await button(third, w.back).click();
+    await third.waitForURL('**home');
+    await visit(page, `open-${lang}-products`);
+    await visit(page, `open-${lang}-orders`);
+    await page.evaluate(() => document.addEventListener('lozema:leave', event => event.preventDefault(), { once: true }));
+    await button(page, w.back).click();
+    expect(at(page)).toBe('orders');
+    await button(page, w.back).click();
+    await page.waitForURL('**products');
+    await context.close();
+  });
+
+  test('the first Tab stop leads past the menus into the content', async () => {
+    const { page, context } = await open(`open-${lang}-products`);
+    await page.keyboard.press('Tab');
+    const skip = page.locator('.lz-skip');
+    expect([await skip.evaluate(e => e === document.activeElement), (await skip.boundingBox())!.y >= 0]).toEqual([true, true]);
+    await page.keyboard.press('Enter');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('main');
+    for (const role of ['banner', 'main'] as const) expect(await page.getByRole(role).count()).toBe(1);
+    expect(await page.getByRole('navigation').count()).toBe(3);
+    await context.close();
+  });
+
+  test('a list of the header opens under its button and works with the keyboard', async () => {
+    const { page, context } = await open(`open-${lang}-products`);
+    const account = button(page, w.account);
+    await account.press('Enter');
+    const list = page.locator('#account');
+    const [a, b] = [(await list.boundingBox())!, (await account.boundingBox())!];
+    expect([a.y >= b.y + b.height, a.x >= 0, a.x + a.width <= 1300]).toEqual([true, true, true]);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowUp');
+    expect(await page.evaluate(() => document.activeElement?.textContent)).toBe(w.out);
+    /* Signing out changes something on the server, so it is a form and not a link. */
+    expect(await page.evaluate(() => (document.activeElement as HTMLButtonElement).form?.method)).toBe('post');
+    await page.keyboard.press('Escape');
+    expect([await list.isVisible(), await account.evaluate(e => e === document.activeElement)]).toEqual([false, true]);
+    await context.close();
+  });
+
+  test('a theme is shown at once, kept, and reported to the page', async () => {
+    const { page, context } = await open(`open-${lang}-products`, 1300, { colorScheme: 'dark' });
+    await page.evaluate(() => document.addEventListener('lozema:theme', event => { (globalThis as unknown as { told: unknown }).told = (event as CustomEvent).detail; }));
+    const shown = () => page.evaluate(() => document.documentElement.dataset['lzTheme']);
+    const choose = async (name: string) => {
+      await button(page, w.theme).click();
+      await page.locator('#looks').getByRole('button', { name }).click();
+      expect(await page.locator('#looks').getByRole('button', { name }).getAttribute('aria-pressed')).toBe('true');
+      await page.keyboard.press('Escape');
+      return shown();
+    };
+    expect(await choose(w.red)).toBe('haly-red');
+    expect(await page.evaluate(() => (globalThis as unknown as { told: unknown }).told)).toEqual({ theme: 'haly-red' });
+    expect(await choose(w.contrast)).toBe('contrast');
+    expect(await choose(w.device)).toBe('azure-dark');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.waitForFunction(() => document.documentElement.dataset['lzTheme'] === 'haly-red');
+    await page.reload();
+    await page.waitForFunction(() => 'stopShell' in globalThis);
+    expect(await shown()).toBe('haly-red');
+    await context.close();
+  });
+});
