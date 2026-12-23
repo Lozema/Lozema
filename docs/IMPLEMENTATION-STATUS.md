@@ -97,7 +97,7 @@ Commercial modules and the owner's console never enter this repository. They are
 - The preview in `study/v1/haly-theme` is a prototype: its data, permissions, uploads and saving are simulated.
 - Which modules are finished, incomplete or missing is shown on the first page of the application (`Host/ModuleStates.cs`).
 - F-002 blocks the Design Freeze until it is proven on audit records saved by the real application.
-- Not tested: Safari, Firefox, real phones, screen readers (QA-02.1).
+- Not tested by people: Safari on a Mac, real phones, screen readers (QA-02.1). Firefox and the engine of Safari run the automatic tests.
 
 ## Known weak colors
 
