@@ -26,8 +26,8 @@ export const codeOf = (source, name, lang) => {
   const start = source.indexOf(`export const ${name}: Sample = `);
   if (start < 0) return null;
   const end = source.slice(start).search(/;\n(\n|$)/);
-  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set() };
-  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms' };
+  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set(), '@lozema/react/advanced-choices': new Set() };
+  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms', Choices: '@lozema/react/advanced-choices' };
   const text = "('(?:[^'\\\\]|\\\\.)*'|\"[^\"]*\")";
   let code = source.slice(start, start + end + 1)
     .replace(`export const ${name}: Sample = `, `export const Example = `)
@@ -35,7 +35,7 @@ export const codeOf = (source, name, lang) => {
     .replace(new RegExp(`=\\{t\\(${text}, ${text}\\)\\}`, 'g'), (_, ar, en) => `="${(lang === 'ar' ? ar : en).slice(1, -1)}"`)
     .replace(new RegExp(`\\{t\\(${text}, ${text}\\)\\}`, 'g'), (_, ar, en) => (lang === 'ar' ? ar : en).slice(1, -1))
     .replace(new RegExp(`\\bt\\(${text}, ${text}\\)( as 'ar' \\| 'en')?`, 'g'), (_, ar, en) => (lang === 'ar' ? ar : en))
-    .replace(/\b(L|Charts|Content|Advanced)\.(\w+)/g, (_, group, one) => { names[from[group]].add(one); return one; });
+    .replace(new RegExp(`\\b(${Object.keys(from).join('|')})\\.(\\w+)`, 'g'), (_, group, one) => { names[from[group]].add(one); return one; });
   for (const one of ['showToast', 'announce']) if (code.includes(`${one}(`)) names['@lozema/react'].add(one);
   const core = ['formatMoney', 'iconNames', 'IconName'].filter(one => new RegExp(`\\b${one}\\b`).test(code)).map(named);
   const imports = [
