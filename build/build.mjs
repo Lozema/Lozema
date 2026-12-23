@@ -117,7 +117,7 @@ async function buildAdmin() {
   for (const file of fs.readdirSync(modules, { recursive: true }).filter(one => /\.tsx?$/.test(one)))
     for (const [, list] of fs.readFileSync(path.join(modules, file), 'utf8').matchAll(TAKEN))
       for (const name of namesIn(list)) users.set(homeOf(name).file, (users.get(homeOf(name).file) ?? new Set()).add(path.dirname(file)));
-  const MOST_RARE = 3;
+  const MOST_RARE = 4;
   const isRareFile = file => { const by = users.get(file) ?? new Set(); return by.size <= MOST_RARE && !by.has('Shared'); };
   const isRare = name => isRareFile(homeOf(name).file);
   /* A page is in one language, so it loads the words of the components in that language only. The page frame announces the file, see _Document.cshtml. */
@@ -149,6 +149,7 @@ async function buildAdmin() {
       }));
     },
   };
+  /* Scripts of the type module are always read as UTF-8, so Arabic needs no escapes. */
   await esbuild.build({ ...shared, entryPoints: [...pages.map(file => ({ in: path.join(dir, 'Modules', file), out: file.replace(/\.tsx?$/, '') })), ...Object.keys(texts).map(language => ({ in: `words:${language}`, out: `words/${language}` }))], outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, charset: 'utf8', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromPage, oneLanguage, fromSource] });
 }
 

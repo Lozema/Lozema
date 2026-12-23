@@ -61,6 +61,8 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Modules/Settings/` | What each person chose: theme, table density, page layout. `Company/` holds the company, `Mail/` the outgoing email |
 | `Modules/Notices/` | The notices behind the bell, and which ones a person wants |
 | `Modules/Dashboard/` | The figures of the dashboard |
+| `Host/Jobs/`, `Modules/Jobs/` | Work that the server does by itself, and its page |
+| `Modules/Reports/` | Reports that the reader arranges in rows and columns |
 
 ## A page in the menu
 
@@ -241,3 +243,26 @@ Each part has its own service, so one can fail, or be refused, without the other
 - `Days` is 7, 30, 90 or 365, and the period ends today. A year is this month and the eleven before it, so its bars add up to its total.
 - `TimeZone` is required, such as `Asia/Riyadh`: it decides when a day begins. `Start` and `End` in the answer open the list of orders with the same period.
 - Cancelled orders are not counted.
+
+## Reports
+
+`/reports` adds up the stored orders for the days that the reader chooses. The database makes the sums and the page only arranges them (`PivotTable`), so another arrangement needs no new answer.
+
+| Service, under `Services/Reports/` | Right | A row of the answer |
+| --- | --- | --- |
+| `Orders` | `Orders:View` | A day, a status and a way of paying: how many orders, and their total with tax |
+| `Products` | `Orders:View` and `Products:View` | A month and a product with its category: how often, how many and the amount before tax. Deleted products are one row |
+
+- `From` and `To` are days of the reader and both belong to the report. `TimeZone` is required. Cancelled orders are counted only with `WithCancelled`.
+- More than 20,000 rows are refused, and never cut off without a word.
+- The report, its period and its arrangement stand in the address and can be saved as a view. A period such as "last 90 days" moves on with the days.
+- The page writes the CSV file itself. It holds only sums and names no customer, so unlike the export of a list it is not in the audit log.
+
+## Scheduled jobs
+
+A job is a class with `IJob` in `Host/Jobs/`, registered with `AddSingleton<IJob, …>`: a key, texts, how often, and `RunAsync`, which returns how many records it handled. `JobRunner` looks once a minute, starts what is due and writes every run to `JobRuns`. `/jobs` shows them.
+
+- Only one server runs a job at a time. The lock belongs to a connection of the database, so it goes away when a server stops, and the run is then shown as interrupted. A job must do no harm when it runs again.
+- A job that fails is tried again at its next time. The page shows the message of the error to whoever has `Jobs:View`; starting a job needs `Jobs:Run`.
+- The latest 100 runs of each job are kept.
+- `Jobs:Enabled` set to `false` stops this server from starting jobs by itself. A person can still start one.

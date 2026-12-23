@@ -1,6 +1,7 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Inventory;
+using Lozema.Admin.Jobs;
 using Lozema.Admin.Notices;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
@@ -50,7 +51,11 @@ public static class ModuleStates
     public static readonly LocalText OrdersNote = "تعمل القائمة والتصدير وخطوات الطلب بحجز المخزون والشحن والإلغاء والمرتجعات كليًا أو جزئيًا. لا يُبلَّغ العميل ولا تُعاد المبالغ بعد.";
     public static readonly LocalText Stock = "المخزون والمستودعات";
     public static readonly LocalText StockNote = "تعمل الكميات الموجودة والمحجوزة والمتاحة لكل مستودع، والاستلام والجرد والنقل، وسجل الحركات والتصدير.";
+    public static readonly LocalText Reports = "التقارير";
+    public static readonly LocalText ReportsNote = "تقرير الطلبات وتقرير مبيعات المنتجات، بالصفوف والأعمدة التي تختارها، مع الحفظ والتنزيل.";
     public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
+    public static readonly LocalText Jobs = "المهام المجدولة";
+    public static readonly LocalText JobsNote = "تعمل المهام في مواعيدها، ويظهر كل تشغيل ونتيجته، ويمكن تشغيلها فورًا.";
     public static readonly LocalText PeopleNote = "تعمل الحسابات والأدوار والصلاحيات والدعوات. تصل الدعوات بالبريد بعد ضبط خادم البريد.";
     public static readonly LocalText AuditLog = "سجل التدقيق";
     public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده والتصدير ورسم يومي. لم تُقرر مدة الحفظ بعد.";
@@ -74,7 +79,9 @@ public static class ModuleStates
         new(ProductPage, ModuleState.Incomplete, "~/products/new", ProductPageNote, ProductPermissions.Edit + "&" + ProductPermissions.Price),
         new(Orders, ModuleState.Incomplete, "~/orders", OrdersNote, OrderPermissions.View),
         new(Stock, ModuleState.Ready, "~/stock-movements", StockNote, InventoryPermissions.View),
+        new(Reports, ModuleState.Ready, "~/reports", ReportsNote, OrderPermissions.View),
         new(People, ModuleState.Incomplete, "~/people", PeopleNote, AdministrationPermissions.Security),
+        new(Jobs, ModuleState.Ready, "~/jobs", JobsNote, JobPermissions.View),
         new(AuditLog, ModuleState.Incomplete, "~/audit", AuditNote, AuditPermissions.Read),
         new(Texts, ModuleState.Incomplete, "~/texts", TextsNote, TextPermissions.Translate),
         new(System, ModuleState.Incomplete, "~/settings", SystemNote, SettingsPermissions.System),

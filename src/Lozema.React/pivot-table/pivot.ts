@@ -43,7 +43,10 @@ const group = (list: readonly PivotRow[], by: (record: PivotRow) => string | nul
   return groups;
 };
 
-export const makePivot = (records: readonly PivotRow[], fields: readonly PivotField[], { rows, column, measure }: PivotLayout, compare: (a: string, b: string) => number): Pivot => {
+/** `count` is the field that says how many records a row stands for. */
+export const makePivot = (records: readonly PivotRow[], fields: readonly PivotField[], { rows, column, measure }: PivotLayout, compare: (a: string, b: string) => number, count: string | null = null): Pivot => {
+  /* The number that is added up. `null` when each record counts as one. */
+  const added = measure ?? count;
   const valueOf = (record: PivotRow, id: string) => {
     const value = record[id];
     return value === null || value === undefined || value === '' ? null : String(value);
@@ -58,7 +61,7 @@ export const makePivot = (records: readonly PivotRow[], fields: readonly PivotFi
       .toSorted((a, b) => (a === null ? 1 : b === null ? -1 : place(a) - place(b) || compare(a, b)))
       .map(value => ({ value, text: options.find(option => option.value === value)?.text ?? value }));
   };
-  const sum = (list: readonly PivotRow[]) => (measure === null ? list.length : list.reduce((all, record) => all + Math.round(Number(record[measure] ?? 0) * PARTS), 0) / PARTS);
+  const sum = (list: readonly PivotRow[]) => (added === null ? list.length : list.reduce((all, record) => all + Math.round(Number(record[added] ?? 0) * PARTS), 0) / PARTS);
   const columns = column === null ? [] : headsOf(records, column);
   const cellsOf = (list: readonly PivotRow[]) => {
     const byColumn = group(list, record => valueOf(record, column!));

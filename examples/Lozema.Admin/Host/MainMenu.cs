@@ -2,7 +2,9 @@ using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
 using Lozema.Admin.Inventory;
+using Lozema.Admin.Jobs;
 using Lozema.Admin.Notices;
+using Lozema.Admin.Reports;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
@@ -26,11 +28,13 @@ public static class MainMenu
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View),
         new(InventoryTexts.Stock, InventoryTexts.Movements, "list", "~/stock-movements", InventoryPermissions.View),
         new(InventoryTexts.Stock, InventoryTexts.Warehouses, "pin", "~/warehouses", InventoryPermissions.View),
+        new(ShellTexts.Sales, ReportTexts.Title, "columns", "~/reports", OrderPermissions.View),
         new(ShellTexts.Administration, PeopleTexts.People, "users", "~/people", AdministrationPermissions.Security),
         new(ShellTexts.Administration, InvitationTexts.Title, "send", "~/invitations", AdministrationPermissions.Security),
         new(ShellTexts.Administration, PeopleTexts.Roles, "key", "~/roles", AdministrationPermissions.Security),
         new(ShellTexts.Administration, TextManagerTexts.Title, "globe", "~/texts", TextPermissions.Translate),
         new(ShellTexts.Administration, SystemSettingsTexts.Title, "gear", "~/settings", SettingsPermissions.System),
+        new(ShellTexts.Administration, JobTexts.Title, "refresh", "~/jobs", JobPermissions.View),
         new(ShellTexts.Administration, MailTexts.Title, "mail", "~/settings/mail", SettingsPermissions.System),
         new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read),
         new(ShellTexts.MyAccount, AccountTexts.Profile, "user", "~/account/profile"),

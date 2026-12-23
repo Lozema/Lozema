@@ -65,6 +65,7 @@ public sealed class SavedViews(ISqlConnections connections, IPermissionService p
         ["movements"] = InventoryPermissions.View,
         ["audit"] = AuditPermissions.Read,
         ["people"] = AdministrationPermissions.Security,
+        ["reports"] = OrderPermissions.View,
     };
 
     private bool CanShare => permissions.HasPermission(SettingsPermissions.ShareViews);

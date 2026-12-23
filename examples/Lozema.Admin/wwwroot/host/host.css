@@ -113,6 +113,9 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-changes :is(th, td) { padding: var(--lozema-space-2); border-block-end: 1px solid var(--lozema-border-default); font-weight: 400; text-align: start; vertical-align: top; }
 .host-changes thead th { color: var(--lozema-text-secondary); }
 .host-changes tbody th { font-weight: 400; }
+/* The runs of a job: short values stay in one line, and the table moves sideways on a phone. */
+.host-runs :is(th, td) { white-space: nowrap; }
+.host-runs td:last-child { min-inline-size: 14rem; white-space: normal; }
 .host-more-below > summary { inline-size: fit-content; color: var(--lozema-text-link); cursor: pointer; }
 .host-tabs { overflow-x: auto; }
 .host-tabs .lz-seg > label { flex: none; }
@@ -132,6 +135,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-query { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: flex-start; }
 .host-query > .lz-query { flex: 3 1 16rem; min-inline-size: 0; }
 .host-query > .lz-field { flex: 1 1 9rem; }
+/* A choice that would look lost across the whole page. */
+.host-query > .host-narrow { flex: 1 1 9rem; max-inline-size: 24rem; }
 /* In line with the fields, below their names. */
 .host-query > .host-query-end { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); margin-block-start: calc(1lh + var(--lozema-space-1)); }
 .host-group-of { color: var(--lozema-text-secondary); }
