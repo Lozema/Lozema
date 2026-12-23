@@ -818,7 +818,7 @@ export const SavedViews: Sample = ({ t }) => {
 
 export const GroupingBar: Sample = ({ t }) => {
   const [groups, setGroups] = useState<string[]>(['status']);
-  return <Grids.GroupingBar columns={[{ id: 'status', title: t('الحالة', 'Status') }, { id: 'payment', title: t('الدفع', 'Payment') }]} value={groups} onChange={setGroups} />;
+  return <Grids.GroupingBar columns={[{ id: 'status', title: t('الحالة', 'Status') }, { id: 'payment', title: t('الدفع', 'Payment') }]} value={groups} onChange={setGroups} canDrop={false} />;
 };
 
 /* ---------- import and summary ---------- */
