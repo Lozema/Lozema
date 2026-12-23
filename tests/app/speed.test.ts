@@ -25,11 +25,17 @@ async function visit(address: string, slow?: string): Promise<{ page: Page; seen
   await devtools.send('Network.clearBrowserCache');
   await devtools.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: 10e6 / 8, uploadThroughput: 5e6 / 8 });
   const answers = new Map<string, { address: string; type: string; encoding: string; bytes: number }>();
+  /* When a page does not come to rest, the error names what it still waited for. */
+  const began = performance.now();
+  const waiting = new Map<string, string>();
+  devtools.on('Network.requestWillBeSent', ({ requestId, request }) => { waiting.set(requestId, `${request.method} ${new URL(request.url).pathname}, asked after ${Math.round(performance.now() - began)} ms`); });
+  devtools.on('Network.loadingFailed', ({ requestId }) => { waiting.delete(requestId); });
   devtools.on('Network.responseReceived', ({ requestId, type, response }) => {
+    if (waiting.has(requestId)) waiting.set(requestId, `${waiting.get(requestId)}, began to answer after ${Math.round(performance.now() - began)} ms`);
     const header = (wanted: string) => Object.entries(response.headers).find(([name]) => name.toLowerCase() === wanted)?.[1] ?? '';
     answers.set(requestId, { address: new URL(response.url).pathname, type, encoding: header('content-encoding'), bytes: Number(header('content-length')) });
   });
-  devtools.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => { const answer = answers.get(requestId); if (answer && !answer.bytes) answer.bytes = encodedDataLength; });
+  devtools.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => { waiting.delete(requestId); const answer = answers.get(requestId); if (answer && !answer.bytes) answer.bytes = encodedDataLength; });
   await page.addInitScript(() => {
     const seen: Seen = { largest: 0, moved: 0, moves: [], slowest: 0 };
     (window as unknown as { seen: Seen }).seen = seen;
@@ -44,7 +50,13 @@ async function visit(address: string, slow?: string): Promise<{ page: Page; seen
     new PerformanceObserver(list => { for (const entry of list.getEntries()) seen.slowest = Math.max(seen.slowest, entry.duration); }).observe({ type: 'event', buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
   });
   if (slow) await page.route(slow, async route => { await new Promise(done => { setTimeout(done, 600); }); await route.continue(); });
-  await page.goto(address, { waitUntil: 'networkidle' });
+  try {
+    await page.goto(address, { waitUntil: 'networkidle' });
+  } catch (error) {
+    const queries = sql<unknown>(`select coalesce(json_agg(json_build_object('state', state, 'waits', wait_event, 'since', now() - state_change, 'query', left(query, 200))), '[]') from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()`);
+    const ready = await page.evaluate(() => document.readyState).catch(String);
+    throw new Error(`${(error as Error).message}\nDocument: ${ready}\nOpen requests: ${[...waiting.values()].join('; ') || 'none'}\nDatabase: ${JSON.stringify(queries)}`, { cause: error });
+  }
   return { page, seen: await page.evaluate(() => (window as unknown as { seen: Seen }).seen), files: [...answers.values()] };
 }
 
