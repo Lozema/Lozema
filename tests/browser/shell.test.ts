@@ -167,6 +167,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
     const account = button(page, w.account);
     await account.press('Enter');
     const list = page.locator('#account');
+    /* The browser reports an open list a moment after it opens, and only then the list gets its place. */
+    await page.waitForFunction(() => document.getElementById('account')!.style.top !== '');
     const [a, b] = [(await list.boundingBox())!, (await account.boundingBox())!];
     expect([a.y >= b.y + b.height, a.x >= 0, a.x + a.width <= 1300]).toEqual([true, true, true]);
     await page.keyboard.press('ArrowDown');

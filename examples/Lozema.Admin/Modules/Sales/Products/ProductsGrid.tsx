@@ -37,6 +37,8 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
   protected override getInitialTitle(): string { return say('Site.Products.Title'); }
   protected override toRequest(filters: Filters) { return toRequest(filters); }
 
+  protected override phoneLines(): [string, string?][] { return [[reader.language === 'en' ? 'EnglishName' : 'ArabicName', 'Price'], ['Code', 'Stock'], [reader.language === 'en' ? 'CategoryEnglishName' : 'CategoryArabicName', 'Status']]; }
+
   protected override createColumns(): Column<Product>[] {
     const { page, onOpen } = this.options;
     const title = (field: string) => say(`Db.Sales.Product.${field}`);
@@ -59,7 +61,7 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
       { field: 'Status', name: title('Status'), width: 140, format: ({ item }) => item ? drawn(<span className="host-line"><StatusBadge page={page} status={item.Status} /></span>) : '' },
       { field: 'LastChanged', name: title('LastChanged'), width: 160, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastChanged)}</span>) : '' },
     ];
-    const sortable = columns.map(column => ({ ...column, sortable: true }));
+    const sortable = this.fit(columns.map(column => ({ ...column, sortable: true })));
     return page.MayEdit || page.MayDelete ? [GridRowSelectionMixin.createSelectColumn({ nameFormat: chooseAll, toolTip: say('Site.Products.ChooseAll'), width: 44, minWidth: 44, maxWidth: 44 }), ...sortable] : sortable;
   }
 

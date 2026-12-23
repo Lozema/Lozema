@@ -110,6 +110,7 @@ public static class AdminHost
         services.AddSingleton<AuditNamesReader>();
         services.AddTransient<ProductBulk>();
         services.AddSingleton<DashboardFigures>();
+        services.AddSingleton<AuditDays>();
         services.AddSingleton<Preferences>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
         services.AddHttpContextItemsAccessor();
