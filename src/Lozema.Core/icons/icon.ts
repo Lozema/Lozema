@@ -1,6 +1,6 @@
 import { iconPaths, type IconName } from './paths';
 
-export const iconNames = Object.keys(iconPaths) as IconName[];
+export const iconNames = /* @__PURE__ */ Object.keys(iconPaths) as IconName[];
 
 /* Icons that point along the line of reading. All others look the same in both directions: a clock, a check mark or a search glass never turns around. */
 const directional: ReadonlySet<IconName> = new Set(['next', 'back', 'last', 'first', 'arrow', 'out', 'send', 'list', 'panel']);
