@@ -68,7 +68,7 @@ public static class ModuleStates
     public static readonly LocalText NoticesNote = "تعمل مع اختيار ما يصلك. لا تصل بالبريد قبل ضبط خادم البريد.";
     public static readonly LocalText TextsNote = "تعمل. تظهر النصوص المعدلة على الخوادم الأخرى بعد إعادة تشغيلها.";
 
-    public static readonly LocalText AddOnsNote = "يعمل التثبيت والتحديث والعودة إلى إصدار سابق والتشغيل والإيقاف والإزالة للوحدات الموقّعة. لم يُبنَ العزل بعد.";
+    public static readonly LocalText AddOnsNote = "يعمل التثبيت والموافقة والتحديث والعودة إلى إصدار سابق والتشغيل والإيقاف والإزالة. وحدات غير الموثوقين تعمل في عملية مغلقة إن سمح الخادم بذلك.";
 
     /// <summary>Made on each call, because the framework puts the translated texts into the fields above after they were first set.</summary>
     public static IReadOnlyList<ModuleEntry> All =>

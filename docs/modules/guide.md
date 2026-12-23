@@ -117,6 +117,17 @@ Rights and menu lines stand in `module.json`. An administrator gives the rights 
 .On("example.announcements/announced", AnnouncedAsync)
 ```
 
+Events of the core and of other modules also stand in `module.json`, because whoever installs the module agrees to them. So do the servers that it asks:
+
+```json
+"access": {
+  "network": [{ "host": "api.example.com", "reason": { "ar": "أسعار الصرف", "en": "Exchange rates" } }],
+  "events": ["core/sales.order/*", "example.announcements/announced"]
+}
+```
+
+Every new line there makes administrators agree again before an update. Ask for what you need and no more: [What a module asks for](isolation.md#what-a-module-asks-for).
+
 An event comes after the change was saved, usually within seconds, and also after a restart. It can come twice, so handling it twice must do no harm. When your listener fails, it is tried again up to five times.
 
 ## 6. Pack, sign, deliver

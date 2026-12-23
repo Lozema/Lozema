@@ -33,7 +33,7 @@ public static class PublisherKey
     public static ModuleSignature Sign(ReadOnlySpan<byte> content, string privatePem)
     {
         using var key = Load(privatePem);
-        return new(IdOf(privatePem), Algorithm, Convert.ToBase64String(key.SignData(content, HashAlgorithmName.SHA256)));
+        return new(IdOf(privatePem), Algorithm, Convert.ToBase64String(key.SignData(content, HashAlgorithmName.SHA256))) { PublicKey = key.ExportSubjectPublicKeyInfoPem() };
     }
 
     /// <summary>Whether this key made the signature for exactly this content.</summary>
@@ -66,4 +66,30 @@ public static class PublisherKey
 }
 
 /// <summary>Who signed, how, and the signature in base64.</summary>
-public sealed record ModuleSignature(string KeyId, string Algorithm, string Value);
+public sealed record ModuleSignature(string KeyId, string Algorithm, string Value)
+{
+    /// <summary>
+    /// The public key as the signer claims it. It proves only that two packages have the same signer, never who that is. Older packages do not have it.
+    /// </summary>
+    public string? PublicKey { get; init; }
+
+    /// <summary>
+    /// The name of a signer whose key nobody knows: a long value from the key itself, after a look whether this key made the signature for this content.
+    /// Null when it did not.
+    /// </summary>
+    internal string? SignerOf(ReadOnlySpan<byte> content)
+    {
+        try
+        {
+            if (PublicKey is null || !PublisherKey.Verify(content, this, PublicKey))
+                return null;
+            using var key = ECDsa.Create();
+            key.ImportFromPem(PublicKey);
+            return Convert.ToHexStringLower(SHA256.HashData(key.ExportSubjectPublicKeyInfo()))[..32];
+        }
+        catch (Exception error) when (error is ArgumentException or CryptographicException)
+        {
+            return null;
+        }
+    }
+}

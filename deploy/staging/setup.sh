@@ -82,7 +82,7 @@ say 'Database and its two users'
 owner_password=$(secret)
 app_password=$(secret)
 as_postgres <<SQL
-create role lozema_owner login createdb password '$owner_password';
+create role lozema_owner login createdb createrole password '$owner_password';
 create role lozema_app login password '$app_password';
 create database $database owner lozema_owner;
 SQL

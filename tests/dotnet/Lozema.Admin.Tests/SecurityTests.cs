@@ -25,8 +25,8 @@ public sealed partial class SecurityTests(AdminServer server)
 
     /// <summary>Scripts and styles of modules, which hold nothing secret. Without a module there is none; ModuleTests asks for real ones, and for those that must not come.</summary>
     private const string FilesOfModules = "/m/1/files/1/1";
-    /// <summary>The page of a module that is not installed. Its rights are tried with a real module in ModuleTests.</summary>
-    private const string PageOfModule = "/m/1/1";
+    /// <summary>Pages of a module that is not installed. The rights are tried with real modules in ModuleTests and ModuleApprovalTests.</summary>
+    private static readonly string[] PagesOfModule = ["/m/1/1", "/m/1/frame/1/1"];
 
     /// <summary>SEC-05 for pages. AccessTests does the same for services.</summary>
     [Fact]
@@ -44,7 +44,7 @@ public sealed partial class SecurityTests(AdminServer server)
             if (path == "/" || ForEveryone.Skip(1).Any(start => path.StartsWith(start, StringComparison.Ordinal)))
                 continue;
             using var answer = await person.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
-            Assert.True(answer.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Redirect || (path == PageOfModule && answer.StatusCode == HttpStatusCode.NotFound), $"{path} without rights: {answer.StatusCode}");
+            Assert.True(answer.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Redirect || (PagesOfModule.Contains(path) && answer.StatusCode == HttpStatusCode.NotFound), $"{path} without rights: {answer.StatusCode}");
         }
     }
 
