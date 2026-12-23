@@ -16,6 +16,14 @@ public sealed class PersonRolesRequest : ServiceRequest
     public List<int>? Roles { get; set; }
 }
 
+/// <summary>The people who get a role, and those who lose it.</summary>
+public sealed class RolePeopleRequest : ServiceRequest
+{
+    public int? RoleId { get; set; }
+    public List<int>? Add { get; set; }
+    public List<int>? Remove { get; set; }
+}
+
 /// <summary>The rights of one person besides those of the roles: true gives a right, false refuses it although a role gives it.</summary>
 public sealed class PersonRightsRequest : ServiceRequest
 {
@@ -69,6 +77,44 @@ public sealed class UserRoleEndpoint : ServiceEndpoint
         });
         return new SaveResponse();
     }
+
+    /// <summary>Gives a role to several people, or takes it away. All of it happens or nothing. Who has the role already stays as they are.</summary>
+    [HttpPost, AuthorizeUpdate(typeof(UserRoleRow)), RequiresRecentPassword]
+    public ServiceResponse ChangePeople(IUnitOfWork uow, RolePeopleRequest request, [FromServices] AccessRules rules, [FromServices] AuditLog log,
+        [FromServices] ITextLocalizer texts)
+    {
+        var roleId = Required.Of(request?.RoleId, nameof(RolePeopleRequest.RoleId));
+        var add = (request!.Add ?? []).ToHashSet();
+        var remove = (request.Remove ?? []).ToHashSet();
+        if (add.Overlaps(remove) || add.Count + remove.Count is 0 or > MostPeople)
+            throw new ValidationError("InvalidPeople", nameof(request.Add), $"Send 1 to {MostPeople} people, each of them once.");
+        if (!uow.Connection.Exists<RoleRow>(RoleRow.Fields.RoleId == roleId))
+            throw new ValidationError("EntityNotFound", null, AccessTexts.NoSuchRole.ToString(texts));
+        // In the order of their numbers, so the audit log reads the same every time.
+        foreach (var userId in add.Concat(remove).Order())
+            try
+            {
+                rules.ChangePerson(uow, userId, () => Change(userId));
+            }
+            catch (ValidationError refusal) when (uow.Connection.TryById<UserRow>(userId, query => query.Select(UserRow.Fields.DisplayName)) is { } person)
+            {
+                throw new ValidationError(refusal.ErrorCode ?? "Refused", null, $"{person.DisplayName}: {refusal.Message}", refusal);
+            }
+        return new();
+
+        void Change(int userId)
+        {
+            var before = RolesOf(uow.Connection, userId);
+            var changed = uow.Connection.Execute(add.Contains(userId)
+                ? """INSERT INTO "UserRoles" ("UserId", "RoleId") SELECT @userId, @roleId WHERE NOT EXISTS (SELECT 1 FROM "UserRoles" WHERE "UserId" = @userId AND "RoleId" = @roleId)"""
+                : """DELETE FROM "UserRoles" WHERE "UserId" = @userId AND "RoleId" = @roleId""", new { userId, roleId });
+            if (changed > 0)
+                log.Write(uow.Connection, AuditActions.PermissionChange, AuditLog.Read(uow.Connection, new UserRow(), userId)!, FieldChange.OfList("Roles", before, RolesOf(uow.Connection, userId)));
+        }
+    }
+
+    /// <summary>In one request, because each person is checked and written to the audit log.</summary>
+    private const int MostPeople = 100;
 
     /// <summary>The key and the name of each role.</summary>
     internal static Dictionary<string, string?> RolesOf(IDbConnection connection, int userId) =>

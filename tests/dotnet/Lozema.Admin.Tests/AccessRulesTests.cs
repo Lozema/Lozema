@@ -57,6 +57,44 @@ public sealed class AccessRulesTests(AdminServer server)
     }
 
     [Fact]
+    public async Task A_role_is_given_to_several_people_or_to_none_of_them()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var (officer, person) = await OfficerAsync(admin, "several");
+        using var _ = officer;
+        server.AddPerson("test-several-more");
+        var (more, chief, role) = (await IdAsync("test-several-more"), await IdAsync(AdminServer.Administrator), await NewRoleAsync(admin, "several", Security));
+        await RefusedAsync(officer, "UserRole/ChangePeople", new { RoleId = role, Add = new[] { person, more, chief } }, "MoreThanOwn");
+        await RefusedAsync(admin, "UserRole/ChangePeople", new { RoleId = role, Add = new[] { person, chief } }, "OwnAccess");
+        await RefusedAsync(admin, "UserRole/ChangePeople", new { RoleId = role }, "InvalidPeople");
+        await RefusedAsync(admin, "UserRole/ChangePeople", new { RoleId = role, Add = new[] { person }, Remove = new[] { person } }, "InvalidPeople");
+        await RefusedAsync(admin, "UserRole/ChangePeople", new { RoleId = role, Add = Enumerable.Range(1, 101) }, "InvalidPeople");
+        await RefusedAsync(admin, "UserRole/ChangePeople", new { RoleId = 999_999, Add = new[] { person } }, "EntityNotFound");
+        Assert.Equal((0, false), (await CountAsync(), await HasAsync(more)));
+
+        await DoneAsync(officer, "UserRole/ChangePeople", new { RoleId = role, Add = new[] { person, more } });
+        var entries = await server.Database.ReadAsync<long>("""SELECT count(*) FROM "AuditEntries" """);
+        await DoneAsync(officer, "UserRole/ChangePeople", new { RoleId = role, Add = new[] { person } });
+        Assert.Equal((2, true, entries), (await CountAsync(), await HasAsync(more), await server.Database.ReadAsync<long>("""SELECT count(*) FROM "AuditEntries" """)));
+        await DoneAsync(officer, "UserRole/ChangePeople", new { RoleId = role, Remove = new[] { more } });
+        Assert.Equal((1, false), (await CountAsync(), await HasAsync(more)));
+
+        async Task<int> CountAsync() => (await ListAsync("Role/List", new { EqualityFilter = new { RoleId = role } }))[0].GetProperty("PeopleCount").GetInt32();
+        async Task<bool> HasAsync(int userId)
+        {
+            var (with, without) = (await ListAsync("User/List", new { RoleId = role }), await ListAsync("User/List", new { WithoutRoleId = role }));
+            Assert.NotEqual(Holds(with), Holds(without));
+            return Holds(with);
+            bool Holds(List<JsonElement> people) => people.Exists(one => one.GetProperty("UserId").GetInt32() == userId);
+        }
+        async Task<List<JsonElement>> ListAsync(string service, object request)
+        {
+            using var answer = await AdminServer.CallAsync(admin, "/Services/Administration/" + service, JsonSerializer.Serialize(request));
+            return [.. JsonDocument.Parse(await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).RootElement.GetProperty("Entities").EnumerateArray()];
+        }
+    }
+
+    [Fact]
     public async Task An_officer_does_not_touch_somebody_with_more_rights()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);

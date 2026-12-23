@@ -34,7 +34,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **IM-02.1** Buttons and menus | Yes | Part | n/a | Yes | Yes | In progress | On no page: icon button, toggle, button group, copy button, row actions, split button, toolbar, tooltip |
+| **IM-02.1** Buttons and menus | Yes | Part | n/a | Yes | Yes | In progress | On no page: toggle, button group, copy button, row actions, split button, toolbar |
 | **IM-02.2** Text and number fields | Yes | Part | Yes | Yes | Yes | In progress | On no page: file upload, code field, password strength, web address. The sign-in pages use the same styles without React |
 | **IM-02.3** Choice controls | Yes | Part | Yes | Yes | Yes | In progress | On no page: combobox, multi select |
 | **IM-02.4** Date and time | Yes | Part | Yes | Yes | Yes | In progress | On no page: date with time, time, Hijri date |
@@ -43,10 +43,10 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **IM-03.1** Dialogs and panels | Yes | Part | Yes | Yes | Yes | In progress | On no page: popover, record panel with its own address |
 | **IM-03.2** Shell: header, back arrow, rail and side menu | Yes | Yes | Yes | Yes | Yes | Done | - |
 | **IM-03.3** Quick search and notices | Yes | Part | Part | Yes | Part | In progress | Search is complete. Stored notices behind the bell are missing |
-| **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | On no page: activity feed, item list, avatar, status tracker |
+| **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | On no page: activity feed, status tracker |
 | **IM-03.5** Forms, filter bar and wizard | Yes | Part | Yes | Yes | Yes | In progress | On no page: wizard, setting row, translation fields |
 | **IM-03.6** Record page: one form, two layouts, image manager | Yes | Yes | Yes | Yes | Yes | Done | Both layouts are on the product page |
-| **IM-04.1** React grid wrapper | Part | Yes | Yes | Part | Yes | In progress | The pages use a shared grid class inside the application, not a part of the library. The record picker (LZ-SEL-10) is not built |
+| **IM-04.1** React grid wrapper | Part | Yes | Yes | Part | Yes | In progress | The pages use a shared grid class inside the application, not a part of the library. The record picker (LZ-SEL-10) works on the roles page (`tests/app/roles.test.ts`) |
 | **IM-04.2** Charts | Yes | Part | Yes | Yes | Yes | In progress | On no page: KPI tile, meter, ranked list, sparkline of the library |
 | **IM-05.1** Theme for the free styles of the framework | Yes | Yes | n/a | Yes | Yes | Done | - |
 | **IM-05.2** Grid adapter with accessibility | Yes | Yes | Yes | Yes | Yes | Done | Offering it to the project of the framework needs the owner |
