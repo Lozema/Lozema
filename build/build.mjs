@@ -137,10 +137,10 @@ async function buildAdmin() {
       return Panel ? jsx(Panel, props) : null;
     }`;
   const isLate = file => late.has(file.replace(/\.tsx?$/, ''));
-  /* The same file by file for the parts that are packages of their own: a key figure must not bring the charts along. */
-  const GROUP = /^import \{([^}]*)\} from '@lozema\/react(\/[\w-]+)';/gm;
+  /* The same file by file for the parts that are packages of their own: a key figure must not bring the charts along, nor a list that loads while scrolling the cell editors. */
+  const GROUP = /^import \{([^}]*)\} from '@lozema\/(react\/[\w-]+|bridge\/rows)';/gm;
   const takeFromGroup = (_, list, group) => {
-    const source = path.join(react, parts[`.${group}`].types);
+    const source = group === 'bridge/rows' ? path.join(ROOT, 'src/Lozema.Bridge/rows.ts') : path.join(react, parts[group.replace('react', '.')].types);
     const own = new Map([...fs.readFileSync(source, 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm)].flatMap(([, names, file]) => names.split(',').map(name => [name.trim(), file])));
     return namesIn(list).map(name => `import { ${name} } from ${JSON.stringify(path.join(path.dirname(source), own.get(name.split(' as ')[0])))};`).join(' ');
   };
@@ -162,9 +162,6 @@ async function buildAdmin() {
     name: 'react-package-from-source',
     setup(build) {
       build.onResolve({ filter: /^@lozema\/react(\/|$)/ }, ({ path: name }) => ({ path: path.join(react, parts[name.replace('@lozema/react', '.')].types), sideEffects: false }));
-      /* A list that loads while scrolling must not bring the cell editors along. */
-      build.onResolve({ filter: /^@lozema\/bridge\/rows$/ }, () => ({ path: path.join(ROOT, 'src/Lozema.Bridge/rows.ts'), sideEffects: false }));
-      build.onResolve({ filter: /^\.\/rows\// }, ({ path: name, resolveDir }) => ({ path: path.join(resolveDir, name), sideEffects: false }));
       build.onResolve({ filter: /^\.\/CalendarPanel$/ }, () => ({ path: 'calendar', namespace: 'later' }));
       build.onLoad({ filter: /.*/, namespace: 'later' }, () => ({ contents: calendarLater, resolveDir: react }));
       build.onLoad({ filter: /Lozema\.React.index\.ts$/ }, ({ path: file }) => ({ loader: 'ts', contents: fs.readFileSync(file, 'utf8').replace(/^export .* from '([^']+)';$/gm, (line, from) => (isRareFile(from) ? '' : line)) }));
