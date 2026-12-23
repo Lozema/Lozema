@@ -48,7 +48,8 @@ async function capture(root, sabotage = '', themes = THEMES) {
           document.documentElement.dataset.lzTheme = t;
           await document.fonts.ready;
           const frame = () => new Promise(requestAnimationFrame);
-          const moving = () => document.getAnimations().some(a => a instanceof CSSTransition);
+          /* A transition that has ended can still be listed. */
+          const moving = () => document.getAnimations().some(a => a instanceof CSSTransition && a.playState !== 'finished');
           for (let still = 0, frames = 0; still < 2; frames++) {
             if (frames > 300) throw new Error('The page does not come to rest after a change of theme.');
             await frame();
