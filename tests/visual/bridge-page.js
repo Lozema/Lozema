@@ -158,6 +158,6 @@
       S.notifyError(t('تعذر الاتصال', 'The connection failed'), '', { timeOut: 0 });
     },
   };
-  for (const part of document.body.dataset.part.split(' ')) parts[part]();
+  for (const part of document.body.dataset.part.split(' ').filter(Boolean)) parts[part]();
   document.documentElement.dataset.ready = '';
 })();
