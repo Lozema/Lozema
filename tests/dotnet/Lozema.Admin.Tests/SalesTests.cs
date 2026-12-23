@@ -283,6 +283,82 @@ public sealed class SalesTests(AdminServer server)
     }
 
     [Fact]
+    public async Task A_new_order_takes_its_products_from_the_stock_and_its_cancellation_gives_them_back_once()
+    {
+        var database = server.Database;
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        using var cancels = await server.WithRightsAsync("test-stock-cancels", OrderPermissions.Cancel);
+        var category = await CategoryAsync(admin, "فئة المخزون والطلبات");
+        var (first, second) = (await ProductAsync(admin, category, "أول", new() { ["Stock"] = 10 }), await ProductAsync(admin, category, "ثان", new() { ["Stock"] = 5 }));
+
+        // The same product on two lines counts together.
+        var order = await ArriveAsync("new", (first, 3), (second, 5), (first, 4));
+        Assert.Equal((3, 0), await StocksAsync());
+        // Past orders that are brought in later take nothing, and give nothing back.
+        await ArriveAsync("done", (first, 2));
+        await ArriveAsync("cancelled", (first, 2));
+        Assert.Equal((3, 0), await StocksAsync());
+
+        // More than there is: nothing of the order stays, also not what the other product could give.
+        var orders = await database.ReadAsync<long>("""SELECT count(*) FROM "Orders" """);
+        var refused = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => ArriveAsync("new", (first, 1), (second, 1)));
+        Assert.Equal("23514", refused.SqlState);
+        Assert.Equal((3, 0), await StocksAsync());
+        Assert.Equal(orders, await database.ReadAsync<long>("""SELECT count(*) FROM "Orders" """));
+
+        // A step and its undo leave the stock alone. The right to cancel is enough, without a right to the stock.
+        await AskAsync(admin, "Order/Update", new { EntityId = order, Entity = new { Status = "packing", Version = 1 } });
+        await AskAsync(admin, "Order/Update", new { EntityId = order, Entity = new { Status = "new", Version = 2 } });
+        Assert.Equal((3, 0), await StocksAsync());
+        var cancel = new { EntityId = order, Entity = new { Status = "cancelled", Version = 3 } };
+        await AskAsync(cancels, "Order/Update", cancel);
+        await ErrorAsync(cancels, "Order/Update", cancel);
+        Assert.Equal((10, 5), await StocksAsync());
+
+        // The history of the product says why.
+        Assert.Equal([$"- 10 3 {order}", $"test-stock-cancels 3 10 {order}"], (await database.ReadAsync<string>($"""
+            SELECT string_agg(concat_ws(' ', coalesce("Username", '-'), "Changes" -> 0 ->> 'Old', "Changes" -> 0 ->> 'New', "Changes" -> 1 ->> 'New'), ',' ORDER BY "AuditEntryId")
+            FROM "AuditEntries" WHERE "RecordType" = 'Sales.Product' AND "RecordId" = '{first}' AND "Action" = 'Update'
+            """))!.Split(','));
+
+        async Task<(int, int)> StocksAsync() => (await StockAsync(first), await StockAsync(second));
+        Task<int> StockAsync(int product) => database.ReadAsync<int>($"""SELECT "Stock" FROM "Products" WHERE "ProductId" = {product}""");
+        Task<int> ArriveAsync(string status, params (int Product, int Quantity)[] lines) => database.ReadAsync<int>(ArrivalOf(status, lines));
+    }
+
+    [Fact]
+    public async Task Two_orders_at_once_cannot_take_the_same_pieces()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var product = await ProductAsync(admin, await CategoryAsync(admin, "فئة آخر قطعة"), "آخر قطعة", new() { ["Stock"] = 3 });
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var one = new Npgsql.NpgsqlConnection(server.Database.ConnectionString);
+        await one.OpenAsync(cancellationToken);
+        await using var open = await one.BeginTransactionAsync(cancellationToken);
+        await using (var command = new Npgsql.NpgsqlCommand(ArrivalOf("new", (product, 2)), one, open))
+            await command.ExecuteScalarAsync(cancellationToken);
+
+        // The second waits for the first, and then sees what is left.
+        var second = server.Database.ReadAsync<int>(ArrivalOf("new", (product, 2)));
+        while (await server.Database.ReadAsync<long>("SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'") == 0)
+        {
+            Assert.False(second.IsCompleted);
+            await Task.Delay(20, cancellationToken);
+        }
+        await open.CommitAsync(cancellationToken);
+        await Assert.ThrowsAsync<Npgsql.PostgresException>(() => second);
+        Assert.Equal(1, await server.Database.ReadAsync<int>($"""SELECT "Stock" FROM "Products" WHERE "ProductId" = {product}"""));
+    }
+
+    private static string ArrivalOf(string status, params (int Product, int Quantity)[] lines) => $"""
+        WITH o AS (INSERT INTO "Orders" ("CustomerName", "OrderDate", "Status", "Payment", "Total", "InsertDate", "InsertUserId")
+            VALUES ('عميل تجريبي', now(), '{status}', 'cash', 23, now(), 0) RETURNING "OrderId"),
+        l AS (INSERT INTO "OrderLines" ("OrderId", "ProductId", "Quantity", "Price") SELECT "OrderId", product, quantity, 10 FROM o,
+            (VALUES {string.Join(", ", lines.Select(line => $"({line.Product}, {line.Quantity})"))}) AS v(product, quantity))
+        SELECT "OrderId" FROM o
+        """;
+
+    [Fact]
     public async Task The_invented_goods_match_the_preview_and_the_roles_can_work_with_them()
     {
         await using var database = await TestDatabase.CreateAsync();
@@ -436,11 +512,11 @@ public sealed class SalesTests(AdminServer server)
         }
     }
 
-    /// <summary>Orders arrive from outside, so there is no service that adds one.</summary>
+    /// <summary>Orders arrive from outside, so there is no service that adds one. The two pieces count as taken from the stock before.</summary>
     private async Task<int> OrderAsync(string status, int product) => await server.Database.ReadAsync<int>($"""
         WITH o AS (INSERT INTO "Orders" ("CustomerName", "OrderDate", "Status", "Payment", "Total", "InsertDate", "InsertUserId")
             VALUES ('عميل تجريبي', now(), '{status}', 'cash', 23, now(), 0) RETURNING "OrderId"),
-        l AS (INSERT INTO "OrderLines" ("OrderId", "ProductId", "Quantity", "Price") SELECT "OrderId", {product}, 2, 10 FROM o)
+        l AS (INSERT INTO "OrderLines" ("OrderId", "ProductId", "Quantity", "Price", "StockTaken") SELECT "OrderId", {product}, 2, 10, 2 FROM o)
         SELECT "OrderId" FROM o
         """);
 

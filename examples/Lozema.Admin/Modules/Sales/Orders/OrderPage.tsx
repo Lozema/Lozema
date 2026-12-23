@@ -104,7 +104,7 @@ function OrderView({ initial }: { initial: Order }) {
       </div>
       <ConfirmDialog open={isAsking} danger title={stringFormat(say('Site.Orders.CancelQuestion'), order.OrderId)} confirmText={say('Site.Orders.Cancel')} cancelText={say('Site.Orders.Keep')}
         onCancel={() => setAsking(false)} onConfirm={async () => { await save(order, 'cancelled'); setAsking(false); }}>
-        {say('Site.Orders.CancelMeaning')}
+        {say(order.Lines?.some(line => line.StockTaken) ? 'Site.Orders.CancelMeaning' : 'Site.Orders.CancelOnly')}
       </ConfirmDialog>
       <Toasts />
     </>

@@ -45,7 +45,7 @@ public static class ModuleStates
     public static readonly LocalText Products = "المنتجات";
     public static readonly LocalText Orders = "الطلبات";
     public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها والتصدير، على الحاسوب والهاتف.";
-    public static readonly LocalText OrdersNote = "تعمل القائمة ومنتجات كل طلب وخطواته وإلغاؤه والتصدير. لم يُقرر بعد أثر الطلب في كمية المخزون.";
+    public static readonly LocalText OrdersNote = "تعمل القائمة ومنتجات كل طلب وخطواته وإلغاؤه والتصدير. يأخذ الطلب الجديد منتجاته من المخزون ويعيدها إلغاؤه.";
     public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
     public static readonly LocalText PeopleNote = "تعمل الحسابات والأدوار والصلاحيات. تنقصها الدعوة بالبريد.";
     public static readonly LocalText AuditLog = "سجل التدقيق";

@@ -145,6 +145,7 @@
         "ProductArabicName": "Product name in Arabic",
         "ProductEnglishName": "Product name in English",
         "Quantity": "Quantity",
+        "StockTaken": "From the stock",
         "Price": "Price"
       }
     },
@@ -388,7 +389,7 @@
       "AuditLog": "Audit log",
       "AuditNote": "Works, with filters and the values before and after a change, with export and a chart by day. How long entries are kept is not decided yet.",
       "ProductsNote": "Searching, filters, details, export, and changing the status of several products or deleting them work, on computer and phone.",
-      "OrdersNote": "The list, the items and steps of each order, cancelling and export work. What an order does to the stock is not decided yet.",
+      "OrdersNote": "The list, the items and steps of each order, cancelling and export work. A new order takes its items from the stock and its cancellation gives them back.",
       "PeopleNote": "Accounts, roles and rights work. Invitations by email are missing.",
       "ProductPageNote": "Adding, editing, images and the history work in both layouts, Tabbed and Classic. The proposed fields wait for the owner.",
       "DashboardNote": "The figures, the sales chart, latest orders, best-selling categories and products to restock are real."
@@ -448,6 +449,7 @@
       "RecoveryCodes": "Recovery codes",
       "Pictures": "Images",
       "PictureOrder": "Order of the images",
+      "ByOrder": "Because of order",
       "ExportedRecords": "Records exported",
       "ExportFormat": "File type"
     },
@@ -525,7 +527,8 @@
       "ConfirmDelivery": "Confirm delivery",
       "Cancel": "Cancel order",
       "CancelQuestion": "Cancel order {0}?",
-      "CancelMeaning": "This cannot be undone. The stock does not change and the customer is not told automatically.",
+      "CancelMeaning": "This cannot be undone. The items go back to the stock, and the customer is not told automatically.",
+      "CancelOnly": "This cannot be undone. The stock does not change and the customer is not told automatically.",
       "Keep": "Keep order",
       "Cancelled": "This order was cancelled",
       "CancelledMeaning": "It is not counted in the sales.",

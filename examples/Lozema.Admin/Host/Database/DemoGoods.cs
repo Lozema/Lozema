@@ -171,6 +171,8 @@ internal static class DemoGoods
             foreach (var line in lines)
             {
                 line.OrderId = orderId;
+                // The stock above is what is left after these orders, so a cancellation has something to give back.
+                line.StockTaken = days < 9 ? line.Quantity : 0;
                 connection.Insert(line);
             }
         }

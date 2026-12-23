@@ -57,4 +57,5 @@ public static class AuditFieldTexts
     public static readonly LocalText ExportFormat = "نوع الملف";
     public static readonly LocalText Pictures = "الصور";
     public static readonly LocalText PictureOrder = "ترتيب الصور";
+    public static readonly LocalText ByOrder = "بسبب الطلب";
 }

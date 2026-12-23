@@ -98,7 +98,7 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
       const { both } = mergeOver(saved, form, formOf(now));
       show(now, saved);
       setErrors([]);
-      setConflict({ by: now.LastChangedBy ?? '', both });
+      setConflict({ by: now.LastChangedBy ?? say('Site.Audit.Server'), both });
     } catch (error) {
       fail({ message: (error as Error).message });
     }

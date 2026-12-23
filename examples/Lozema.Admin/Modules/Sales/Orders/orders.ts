@@ -1,7 +1,7 @@
 import type { Tone } from '@lozema/react';
 import { daysAsCriteria, isDay, toAddress, type Criteria } from '../../Shared/days.ts';
 
-export interface OrderLine { OrderLineId: number; ProductId?: number; ProductArabicName?: string; ProductEnglishName?: string; Quantity: number; Price: number }
+export interface OrderLine { OrderLineId: number; ProductId?: number; ProductArabicName?: string; ProductEnglishName?: string; Quantity: number; Price: number; StockTaken?: number }
 export interface Order {
   OrderId: number;
   CustomerName: string;

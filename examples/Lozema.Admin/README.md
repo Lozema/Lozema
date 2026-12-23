@@ -155,7 +155,7 @@ The tables have the fields of today's product and order pages and no others. A f
 - **Several products at once.** `SetStatus` and `Delete` take up to 100 products. The ones that are refused come back in `Failed` with the reason, and the others are done. To undo a status change, send `Changed` back with `Status` and `WasStatus` swapped.
 - A product in an open order is not deleted. The lines of finished orders stay and lose only the link to the product.
 - An order goes one step forward, or one back. It can be cancelled until it is shipped, and that is final. No service adds an order.
-- An order or its cancellation does not change the stock, and no customer is told. That is the safe state until the owner decides.
+- A new order takes its products from the stock and its cancellation gives them back, in the database itself: `M202612232200_OrderStock.cs`. An order that asks for more than there is, is refused whole. No customer is told.
 
 ## Dashboard
 

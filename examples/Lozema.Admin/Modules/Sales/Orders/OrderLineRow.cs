@@ -30,6 +30,10 @@ public sealed class OrderLineRow : Row<OrderLineRow.RowFields>, IIdRow
     [DisplayText("السعر"), Size(12), Scale(2), NotNull]
     public decimal? Price { get => fields.Price[this]; set => fields.Price[this] = value; }
 
+    /// <summary>The pieces that this order holds from the stock. The database writes it: a new order takes, a cancellation gives back.</summary>
+    [DisplayText("من المخزون"), NotNull, Insertable(false), Updatable(false)]
+    public int? StockTaken { get => fields.StockTaken[this]; set => fields.StockTaken[this] = value; }
+
     public sealed class RowFields : RowFieldsBase
     {
         public Int64Field OrderLineId = null!;
@@ -39,5 +43,6 @@ public sealed class OrderLineRow : Row<OrderLineRow.RowFields>, IIdRow
         public StringField ProductEnglishName = null!;
         public Int32Field Quantity = null!;
         public DecimalField Price = null!;
+        public Int32Field StockTaken = null!;
     }
 }

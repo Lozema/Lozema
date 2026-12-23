@@ -86,8 +86,8 @@ public sealed class OrderCountsResponse : ServiceResponse
 public interface IOrderSaveHandler : ISaveHandlerAsync<OrderRow>;
 
 /// <summary>
-/// An order goes one step forward, or one back to undo. Before it is on its way it can be cancelled, and that is final. Nothing
-/// happens to the stock and no customer is told. That is the safe state until the owner decides (approval-checklist.md).
+/// An order goes one step forward, or one back to undo. Before it is on its way it can be cancelled, and that is final. The
+/// database then gives its products back to the stock (M202612232200_OrderStock). No customer is told.
 /// </summary>
 public sealed class OrderSaveHandler(IRequestContext context) : VersionedSaveHandler<OrderRow>(context), IOrderSaveHandler
 {

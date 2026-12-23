@@ -125,8 +125,9 @@ public static class OrderTexts
     public static readonly LocalText ConfirmDelivery = "تأكيد التسليم";
     public static readonly LocalText Cancel = "إلغاء الطلب";
     public static readonly LocalText CancelQuestion = "إلغاء الطلب {0}؟";
-    /// <summary>Exactly what happens today. It changes when the owner decides about the stock and the message to the customer.</summary>
-    public static readonly LocalText CancelMeaning = "لا يمكن الرجوع عن الإلغاء. لا تتغير كمية المخزون ولا يُبلَّغ العميل تلقائيًا.";
+    public static readonly LocalText CancelMeaning = "لا يمكن الرجوع عن الإلغاء. ترجع منتجات الطلب إلى المخزون، ولا يُبلَّغ العميل تلقائيًا.";
+    /// <summary>For an order that took nothing from the stock.</summary>
+    public static readonly LocalText CancelOnly = "لا يمكن الرجوع عن الإلغاء. لا تتغير كمية المخزون ولا يُبلَّغ العميل تلقائيًا.";
     public static readonly LocalText Keep = "إبقاء الطلب";
     public static readonly LocalText Cancelled = "أُلغي هذا الطلب";
     public static readonly LocalText CancelledMeaning = "لا يُحسب ضمن المبيعات.";
