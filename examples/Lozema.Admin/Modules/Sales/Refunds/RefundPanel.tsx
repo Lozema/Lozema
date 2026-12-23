@@ -32,10 +32,10 @@ export default function RefundPanel({ id, page, onChange, onClose }: { id: numbe
     <SidePanel open title={text('List')} onClose={onClose}>
       {problem ? <Callout tone="danger" title={problem} announce /> : null}
       {order && money && refund ? (
-        <div className="host-ask">
-          <ul className="host-parcels"><li><RefundItem refund={refund} page={page} onAsk={setAsking} /></li></ul>
-          <section aria-labelledby="refund-order">
-            <h3 id="refund-order"><bdi>{order.CustomerName}</bdi></h3>
+        <ul className="host-parcels">
+          <li><RefundItem refund={refund} page={page} onAsk={setAsking} /></li>
+          <li>
+            <h3><bdi>{order.CustomerName}</bdi></h3>
             <Facts items={[
               [text('Original'), moneyText(money.Original)],
               [text('Adjusted'), moneyText(money.Adjusted)],
@@ -44,8 +44,8 @@ export default function RefundPanel({ id, page, onChange, onClose }: { id: numbe
               [text('Outstanding'), moneyText(money.Outstanding)],
             ]} />
             <p><a className="lz-link" href={resolveUrl(`~/orders/${order.OrderId}`)}>{stringFormat(text('OpenOrder'), order.OrderId)}</a></p>
-          </section>
-        </div>
+          </li>
+        </ul>
       ) : problem ? null : <Skeleton shape="record" />}
       <Suspense>
         {asking && order ? (

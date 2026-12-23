@@ -37,7 +37,7 @@ class RefundsGrid extends ListGrid<RefundLine, Filters, { filters: Filters }> {
   protected override createColumns(): Column<RefundLine>[] {
     const time = (moment: string | undefined) => (moment ? drawn(<span className="lz-num lz-ltr">{momentText(moment)}</span>) : '');
     const columns: Column<RefundLine>[] = [
-      { field: 'RefundId', name: title('RefundId'), width: 120, minWidth: 105, format: ({ item }) => {
+      { field: 'RefundId', name: title('RefundId'), width: 155, minWidth: 150, format: ({ item }) => {
         if (!item) return '';
         const open = document.createElement('button');
         open.type = 'button';
@@ -47,14 +47,14 @@ class RefundsGrid extends ListGrid<RefundLine, Filters, { filters: Filters }> {
         open.addEventListener('click', () => openRefund(item.RefundId));
         return open;
       } },
-      { field: 'OrderId', name: title('OrderId'), width: 100, minWidth: 80, format: ({ item }) => item ? drawn(<a className="lz-num" href={resolveUrl(`~/orders/${item.OrderId}`)}>{this.isPhone ? <>{title('OrderId')} </> : null}{item.OrderId}</a>) : '' },
+      { field: 'OrderId', name: title('OrderId'), width: 115, minWidth: 110, format: ({ item }) => item ? drawn(<a className="lz-num" href={resolveUrl(`~/orders/${item.OrderId}`)}>{this.isPhone ? <>{title('OrderId')} </> : null}{item.OrderId}</a>) : '' },
       { field: 'CustomerName', name: title('CustomerName'), width: 190, minWidth: 130, format: ({ item }) => drawn(<bdi>{item?.CustomerName}</bdi>) },
       { field: 'Amount', name: title('Amount'), width: 140, minWidth: 125, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Amount, CURRENCY, reader)}</span>) : '' },
-      { field: 'Status', name: title('Status'), width: 150, minWidth: 140, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={REFUND_TONES[item.Status]}>{page.RefundStatuses[item.Status] ?? item.Status}</Badge></span>) : '' },
+      { field: 'Status', name: title('Status'), width: 180, minWidth: 175, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={REFUND_TONES[item.Status]}>{page.RefundStatuses[item.Status] ?? item.Status}</Badge></span>) : '' },
       { field: 'RequestedDate', name: title('RequestedDate'), width: 150, minWidth: 140, format: ({ item }) => time(item?.RequestedDate) },
       { field: 'RequestedBy', name: title('RequestedBy'), width: 130, minWidth: 95, format: ({ item }) => drawn(<bdi>{item?.RequestedBy}</bdi>) },
       { field: 'DecidedBy', name: title('DecidedBy'), width: 130, minWidth: 95, format: ({ item }) => drawn(<bdi>{item?.DecidedBy}</bdi>) },
-      { field: 'Reason', name: title('Reason'), width: 170, minWidth: 100, format: ({ item }) => drawn(<bdi>{item?.Reason}</bdi>) },
+      { field: 'Reason', name: title('Reason'), width: 170, minWidth: 140, format: ({ item }) => drawn(<bdi>{item?.Reason}</bdi>) },
     ];
     return this.fit(columns.map(column => ({ ...column, sortable: true })));
   }

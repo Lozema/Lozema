@@ -39,7 +39,7 @@ class MovementsGrid extends ListGrid<Movement, Filters, { filters: Filters }> {
   protected override createColumns(): Column<Movement>[] {
     const columns: Column<Movement>[] = [
       { field: 'Time', name: title('Time'), width: 150, minWidth: 140, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.Time)}</span>) : '' },
-      { field: 'Kind', name: title('Kind'), width: 150, minWidth: 125, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={TONES[item.Kind]}>{page.Kinds[item.Kind] ?? item.Kind}</Badge></span>) : '' },
+      { field: 'Kind', name: title('Kind'), width: 180, minWidth: 165, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={TONES[item.Kind]}>{page.Kinds[item.Kind] ?? item.Kind}</Badge></span>) : '' },
       { field: 'ProductCode', name: title('ProductCode'), width: 110, minWidth: 105, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.ProductCode}</span>) },
       { field: 'ProductName', name: title('ProductName'), width: 200, minWidth: 130, format: ({ item }) => drawn(<bdi>{item?.ProductName}</bdi>) },
       { field: 'WarehouseId', name: title('WarehouseId'), width: 140, minWidth: 110, format: ({ item }) => item ? drawn(<bdi>{page.Warehouses[item.WarehouseId] ?? item.WarehouseId}</bdi>) : '' },

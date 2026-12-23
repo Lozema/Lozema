@@ -62,7 +62,7 @@ export function OrderMoney({ state, page, onState }: { state: OrderState; page: 
           <h2 id="payments">{text('Payments')}</h2>
           <ItemList items={payments.map(one => ({
             id: String(one.PaymentId), title: page.Payments[one.Method] ?? one.Method, value: one.IsVoided ? <><s>{moneyText(one.Amount)}</s> <Badge>{text('Voided')}</Badge></> : moneyText(one.Amount),
-            text: <>{dayText(one.PaidOn)}{one.Reference ? <> · <bdi>{one.Reference}</bdi></> : null}</>,
+            text: <>{dayText(one.PaidOn)}{one.Reference ? <> · <bdi className="lz-num">{one.Reference}</bdi></> : null}</>,
             actions: open && !one.IsVoided ? <Button size="sm" variant="quiet" onClick={() => setAsking({ step: 'VoidPayment', payment: one })}>{text('VoidPayment')}</Button> : undefined,
           }))} />
         </section>
@@ -78,7 +78,7 @@ export function OrderMoney({ state, page, onState }: { state: OrderState; page: 
           <h2 id="money-history">{text('History')}</h2>
           <ItemList items={money.History.map((one, at) => ({
             id: `${one.Kind}-${one.Id}-${at}`, title: nameOf(one), value: moneyText(one.Amount),
-            text: <>{timeText(one.Time)} · <bdi>{one.Person ?? text('System')}</bdi>{one.Method ? <> · {page.Payments[one.Method] ?? one.Method}</> : null}{one.Reference ? <> · <bdi>{one.Reference}</bdi></> : null}{one.Reason ? <><br />{text('Reason')}: <bdi>{one.Reason}</bdi></> : null}</>,
+            text: <>{timeText(one.Time)} · <bdi>{one.Person ?? text('System')}</bdi>{one.Method ? <> · {page.Payments[one.Method] ?? one.Method}</> : null}{one.Reference ? <> · <bdi className="lz-num">{one.Reference}</bdi></> : null}{one.Reason ? <><br />{text('Reason')}: <bdi>{one.Reason}</bdi></> : null}</>,
           }))} />
         </section>
       ) : null}
