@@ -80,7 +80,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details and notifications |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002; the 12 rows at 1280 x 760 (F-020) |
 | **AD-05.3** Advanced admin patterns | n/a | No | No | No | No | Not started | Split view, report page, dashboard editor, background jobs |
-| **AD-05.4** Invitations and activity for each person | n/a | Part | Part | Part | No | In progress | Invitations work, also with a copied link. One page with the sign-ins, sessions and changes of a person is missing. Sending is tested with a small server in the tests, never with a real one |
+| **AD-05.4** Invitations and activity for each person | n/a | Yes | Yes | Yes | Part | Done | Invitations work with a copied link until a mail server is set. Sending is tested with a small server in the tests, never with a real one |
 
 ## Stage 10: quality
 
