@@ -246,7 +246,8 @@ public sealed class ModuleUpdateTests(UpdateServer server) : IClassFixture<Updat
         await RefusedAsync(ModuleObstacles.OtherPublisher, () => UpdateAsync(Package(id, "1.1.0", key: other.Private)));
         await RefusedAsync(ModuleObstacles.Core, () => UpdateAsync(Package(id, "1.2.0", core: "^9.0.0")));
         await RefusedAsync(ModuleObstacles.MissingDependency, () => UpdateAsync(Package(id, "1.3.0", dependencies: new Dictionary<string, string> { ["test.nobody"] = "^1.0.0" })));
-        await RefusedAsync(ModuleObstacles.Migration, () => UpdateAsync(Package(id, "1.4.0", files => files.With("0003_wrong", "ALTER TABLE notes ADD COLUMN one text; SELECT nonsense", "SELECT 1"))));
+        // It fails while it runs. A wrong name would do too, but SecurityTests runs at the same time and collects every complaint about one.
+        await RefusedAsync(ModuleObstacles.Migration, () => UpdateAsync(Package(id, "1.4.0", files => files.With("0003_wrong", "ALTER TABLE notes ADD COLUMN one text; SELECT 1 / 0", "SELECT 1"))));
         await RefusedAsync(ModuleObstacles.NoWayBack, () => UpdateAsync(Package(id, "1.5.0", files => files.With("0003_leaves", "CREATE TABLE stays (x integer)", "SELECT 1"))));
         await RefusedAsync(ModuleObstacles.NoWayBack, () => UpdateAsync(Package(id, "1.6.0", files => files.With("0003_leaves", "CREATE TABLE stays (x integer)", "DROP TABLE other"))));
         // Somebody rewrote a change of tables that ran here already.
