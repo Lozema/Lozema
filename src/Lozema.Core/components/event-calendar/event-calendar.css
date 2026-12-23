@@ -129,7 +129,7 @@
 .lz-to-tablet {
   display: none;
 }
-@media (max-width: 767px) {
+@media screen and (max-width: 767px) {
   /* A phone shows how many there are. The day itself opens with a press. */
   .lz-month td {
     block-size: var(--lozema-space-12);
@@ -270,5 +270,51 @@
   .lz-agenda > li {
     grid-template-columns: 14rem minmax(0, 1fr);
     align-items: start;
+  }
+}
+
+/* On paper the events are read, not pressed. */
+@media print {
+  /* Also the number of those that did not fit. */
+  .lz-events :is(.lz-event, .lz-month td .lz-btn) {
+    display: flex;
+  }
+  .lz-events .lz-btn.lz-event {
+    white-space: normal;
+  }
+  .lz-month .lz-from-tablet {
+    display: inline;
+  }
+  .lz-month-day[aria-current="date"] {
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+  }
+  .lz-events-head > :not(h2) {
+    display: none;
+  }
+  /* Seven days with their hours do not fit a sheet, so the events of each day stand below its name. */
+  .lz-hours {
+    display: block;
+    max-block-size: none;
+    border: 0;
+    overflow: visible;
+  }
+  .lz-hours > section {
+    display: block;
+    border: 0;
+    break-inside: avoid;
+  }
+  .lz-hours > .lz-hours-names {
+    display: none;
+  }
+  .lz-hours > section > :is(header, ol),
+  .lz-hours > section > ol > li {
+    position: static;
+    block-size: auto;
+    inline-size: auto;
+    border: 0;
+    background: none;
+    container-type: normal;
   }
 }

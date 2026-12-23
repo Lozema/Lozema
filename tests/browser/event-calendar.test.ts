@@ -140,6 +140,25 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('on paper the events stay and the buttons go', async () => {
+    const page = await open();
+    await page.evaluate(() => new Promise(done => {
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', media: 'print', href: '/src/Lozema.Core/dist/lozema-print.css', onload: done }));
+    }));
+    await page.emulateMedia({ media: 'print' });
+    /* A4 is narrower than a tablet, but paper cannot be pressed to open a day. */
+    await page.setViewportSize({ width: 700, height: 1000 });
+    expect(await page.locator('.lz-event:visible').count()).toBe(8);
+    expect(await page.getByRole('button', { name: w.more }).isVisible()).toBe(true);
+    expect(await page.getByRole('columnheader').first().innerText()).toBe(w.first);
+    expect(await page.getByRole('button', { name: w.today, exact: true }).isVisible()).toBe(false);
+    await page.emulateMedia({ media: 'screen' });
+    await view(page, w.week);
+    await page.emulateMedia({ media: 'print' });
+    expect(await page.locator('.lz-hours .lz-event').evaluateAll(all => all.length === 9 && all.every(one => one.getBoundingClientRect().right <= 700 && one.getBoundingClientRect().left >= 0))).toBe(true);
+    await page.close();
+  });
+
   test('the list leaves out days without events, and says when there are none', async () => {
     const page = await open('event-list');
     expect(await page.locator('.lz-agenda > li').count()).toBe(5);
