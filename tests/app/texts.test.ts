@@ -36,6 +36,8 @@ describe.each(LANGUAGES)('%s', lang => {
     const cell = page.locator(`.slick-row [lang=${lang}]`);
     const shipped = await cell.innerText();
     const write = async (text: string) => {
+      /* `check` ends in the width of a phone, where the first press moves the cell into view and the second one misses it. */
+      await page.setViewportSize({ width: 1280, height: 760 });
       await page.locator('.slick-row .slick-cell', { has: page.locator(`[lang=${lang}]`) }).dblclick();
       await page.locator('.lz-cell-input').fill(text);
       await page.keyboard.press('Enter');
