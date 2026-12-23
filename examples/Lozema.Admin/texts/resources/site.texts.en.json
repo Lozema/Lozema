@@ -209,7 +209,8 @@
       "ConfirmPassword": "Confirm your password",
       "ConfirmPasswordHelp": "Enter your password again before changing users, roles or permissions.",
       "ConfirmPasswordFirst": "Confirm your password first, then try again.",
-      "Continue": "Continue"
+      "Continue": "Continue",
+      "ShowPassword": "Show"
     },
     "Host": {
       "Home": "Home",
@@ -234,7 +235,9 @@
       "TurnOff": "Turn off two-step sign-in",
       "NewCodes": "Make new recovery codes",
       "SaveCodes": "Save these codes now in a safe place. They are not shown again, and each one works once when you do not have your phone.",
-      "CodesSaved": "I have saved the codes"
+      "CodesSaved": "I have saved the codes",
+      "CopyCodes": "Copy the codes",
+      "Copied": "Codes copied"
     },
     "Access": {
       "OwnAccess": "You cannot change your own roles, rights, password or active state here.",
@@ -319,9 +322,9 @@
       "Incomplete": "Incomplete",
       "Unavailable": "Not available yet",
       "SignIn": "Sign-in and sessions",
-      "SignInNote": "Works. The final design and the profile page are missing.",
+      "SignInNote": "Works. The profile page is missing.",
       "SecondStep": "Two-step sign-in",
-      "SecondStepNote": "Works with a code and recovery codes. The QR code and the final design are missing.",
+      "SecondStepNote": "Works with a code and recovery codes. The QR code is missing.",
       "Appearance": "Appearance",
       "AppearanceNote": "Themes work. Table density and record layout are saved, and show with their pages.",
       "Dashboard": "Dashboard",
