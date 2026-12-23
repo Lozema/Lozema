@@ -80,6 +80,15 @@ public sealed partial class SystemSettingsTests(AdminServer shared)
         Assert.Equal((30, false), (stored.SessionMinutes, stored.NeedsSecondStep));
     }
 
+    [Fact]
+    public async Task Settings_find_the_one_company_that_the_migration_made()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using var server = Start(database);
+        using var connection = server.Services.GetRequiredService<ISqlConnections>().NewFor<CompanyRow>();
+        Assert.Equal(CompanyRow.FirstId, Assert.Single(connection.List<CompanyRow>()).CompanyId);
+    }
+
     private static WebApplicationFactory<Program> Start(TestDatabase database)
     {
         var server = AdminServer.For(database.ConnectionString, migrate: true);

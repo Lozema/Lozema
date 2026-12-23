@@ -160,6 +160,17 @@
         "NeedsSecondStep": "Two-factor for everyone",
         "SessionMinutes": "Session length without activity, in minutes",
         "SystemSettingsId": "ID"
+      },
+      "Company": {
+        "ArabicName": "Arabic name",
+        "CompanyId": "ID",
+        "EnglishName": "English name",
+        "EntityPlural": "Companies",
+        "EntitySingular": "Company",
+        "InsertDate": "Created",
+        "InsertUserId": "Created by",
+        "UpdateDate": "Last changed",
+        "UpdateUserId": "Last changed by"
       }
     },
     "Texts": {
@@ -757,6 +768,11 @@
         "English": "English",
         "State": "State"
       }
+    }
+  },
+  "Controls": {
+    "ImageUpload": {
+      "FailedScan": "The file could not be checked for viruses, so it was not uploaded. Try again, and tell an administrator if it happens again."
     }
   }
 }
