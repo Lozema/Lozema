@@ -1,0 +1,20 @@
+@{
+    var nonce = Html.CspNonce();
+    Context.SetScriptNonce(nonce);
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lz-theme="@LozemaThemes.Default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@ViewData["Title"] - Lozema</title>
+  <link rel="home" id="ApplicationPath" href="~/">
+  <link rel="stylesheet" href="~/_content/Lozema/lozema-core.css">
+  <link rel="stylesheet" href="~/host/host.css">
+  @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+  @RenderBody()
+  <footer class="host-footer"><small dir="ltr">Lozema @LozemaBuild.Of(typeof(AdminHost).Assembly)</small></footer>
+</body>
+</html>
