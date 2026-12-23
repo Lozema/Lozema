@@ -48,6 +48,10 @@ public sealed class UserRow : LoggingRow<UserRow.RowFields>, IIdRow, INameRow, I
     [DisplayText("كلمة المرور"), Size(256), NotMapped, MinSelectLevel(SelectLevel.Never)]
     public string? Password { get => fields.Password[this]; set => fields.Password[this] = value; }
 
+    /// <summary>An administrator set the password, so the person chooses another one at the next sign-in.</summary>
+    [DisplayText("يجب تغيير كلمة المرور"), NotNull, Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Details)]
+    public bool? MustChangePassword { get => fields.MustChangePassword[this]; set => fields.MustChangePassword[this] = value; }
+
     /// <summary>The language the person chose, "ar" or "en". Empty until the first choice.</summary>
     [DisplayText("اللغة"), Size(5), Insertable(false), Updatable(false)]
     public string? Language { get => fields.Language[this]; set => fields.Language[this] = value; }
@@ -73,6 +77,7 @@ public sealed class UserRow : LoggingRow<UserRow.RowFields>, IIdRow, INameRow, I
         public StringField PasswordSalt = null!;
         public Int16Field IsActive = null!;
         public StringField Password = null!;
+        public BooleanField MustChangePassword = null!;
         public StringField Language = null!;
     }
 }
