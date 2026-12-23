@@ -75,6 +75,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 @media (min-width: 768px) { .host-phone-only { display: none; } }
 /* A page with a list fills the window, and its rows scroll inside the table. */
 .host-screen { display: flex; flex-direction: column; gap: var(--lozema-space-3); box-sizing: border-box; min-block-size: 34rem; block-size: calc(100dvh - 6rem); padding: var(--lozema-space-4) var(--lozema-space-6) 0; }
+/* The help stands beside the title, so that more rows of the table are in sight. */
+.host-screen > header { display: flex; flex-wrap: wrap; gap: 0 var(--lozema-space-4); align-items: baseline; }
 .host-screen > header p { margin: 0; color: var(--lozema-text-secondary); }
 .host-screen h1 { margin: 0; }
 .host-grid { flex: 1 1 auto; min-block-size: 20rem; min-inline-size: 0; }
@@ -147,6 +149,10 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-group-of { color: var(--lozema-text-secondary); }
 @media (max-width: 767px) { .host-query > .host-query-end { margin-block-start: 0; } }
 .host-above { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-3); }
+/* Five filters and the search in one row at 1280px. */
+.host-many > .lz-filters > .lz-field { flex-basis: 8rem; }
+.host-screen:has(> .host-many) { gap: var(--lozema-space-2); }
+@media (min-width: 768px) { .host-many > .lz-filters { row-gap: var(--lozema-space-2); } .host-many > .lz-filters > .lz-query { flex: 1 1 13rem; } }
 /* On a phone the buttons of a list do not fit in one row. */
 .host-above .lz-filter-tools { flex-wrap: wrap; }
 /* The page of one record. */
@@ -177,9 +183,9 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
   .host-screen + .host-version { margin-block-start: var(--lozema-space-2); }
 }
 /* With the chart open the window is too low for both, so the page scrolls. */
-.lz-main .host-screen:has(> .host-above > [open]) { block-size: auto; }
-.lz-main .host-screen:has(> .host-above > [open]) > .host-grid { flex: none; block-size: 32rem; }
-@media (min-width: 768px) { .lz-main:has(> .host-screen > .host-above > [open]) { block-size: auto; } }
+.lz-main .host-screen:has(> .host-above > .host-below) { block-size: auto; }
+.lz-main .host-screen:has(> .host-above > .host-below) > .host-grid { flex: none; block-size: 32rem; }
+@media (min-width: 768px) { .lz-main:has(> .host-screen > .host-above > .host-below) { block-size: auto; } }
 /* A page that is one table: the table fills the window below the header and scrolls inside. On a phone the page scrolls. */
 @media (min-width: 768px) {
   .lz-main:has(> .full-height-page) { display: flex; flex-direction: column; box-sizing: border-box; block-size: calc(100dvh - var(--lozema-header-height)); min-block-size: 32rem; padding-block-end: var(--lozema-space-2); max-inline-size: none; }
@@ -190,13 +196,30 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .full-height-page + .host-version { margin-block-start: var(--lozema-space-2); }
 .lz-main > .host-record { margin-inline: 0; padding: 0; }
 .host-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); }
-/* The dashboard. */
-.host-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--lozema-space-4); margin: 0; }
-.host-figure { display: grid; gap: var(--lozema-space-1); margin: 0; }
-.host-figure dt { color: var(--lozema-text-secondary); }
-.host-figure dd { margin: 0; }
+/* The dashboard. While its first answers are on the way, the line below the page stays out of sight. */
+.host-arriving { min-block-size: 100vh; }
+/* As high as the chart. */
+.host-chart-place { min-block-size: 20.5rem; }
+.host-figure { margin: 0; }
 .host-figure strong { font-size: var(--lozema-figure-size); line-height: var(--lozema-figure-line); }
 .host-fields > p { margin: 0; }
+/* The dashboard: four columns, two on a tablet and on a phone. */
+.host-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--lozema-space-4); margin: 0; padding: 0; list-style: none; }
+.host-board[hidden] { display: none; }
+.host-board > * { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
+.host-board > [data-size='2'] { grid-column: span 2; }
+.host-board > [data-size='3'] { grid-column: span 3; }
+.host-board > [data-size='4'] { grid-column: 1 / -1; }
+.host-board .host-card { box-sizing: border-box; }
+@media (max-width: 1099px) {
+  .host-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .host-board > [data-size='3'] { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) { .host-board > [data-size='2'] { grid-column: 1 / -1; } }
+.host-board-tools { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); align-items: center; }
+.host-board-tools > p { flex: 1 1 20rem; margin: 0; color: var(--lozema-text-secondary); }
+.host-board > .host-part { gap: var(--lozema-space-2); align-content: start; padding: var(--lozema-space-2); border: 1px dashed var(--lozema-border-control); border-radius: var(--lozema-radius-sm); cursor: grab; }
+.host-board > .host-part-moving { background: var(--lozema-bg-subtle); }
 .host-card-head { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2) var(--lozema-space-4); align-items: baseline; justify-content: space-between; margin-block-end: var(--lozema-space-3); }
 .host-card-head h2 { margin: 0; }
 .host-card-head small { color: var(--lozema-text-secondary); font-size: var(--lozema-caption-size); font-weight: 400; }
@@ -209,7 +232,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-rows .lz-bar { flex: 1 0 100%; }
 /* On paper: no fields to filter with, nothing scrolls, and cards stand below each other so that none is cut. */
 @media print {
-  :is(.host-filters, .host-query > :not(.lz-query), .lz-query > .lz-field, .host-actions, .host-more-below:not([open])) { display: none; }
+  :is(.host-filters, .host-query > :not(.lz-query), .lz-query > .lz-field, .host-actions) { display: none; }
   .lz-main > .host-screen, .lz-main:has(> .host-screen) { display: block; block-size: auto; min-block-size: 0; }
   .host-screen > * + * { margin-block-start: var(--lozema-space-2); }
   .host-scroll { overflow: visible; }

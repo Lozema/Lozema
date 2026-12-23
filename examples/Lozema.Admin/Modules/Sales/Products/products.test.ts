@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { inParts, nameIn, NO_FILTERS, productFields, readFilters, toRequest, undoOf, writeFilters } from './products.ts';
+import { NO_FILTERS, productFields, readFilters, toRequest, writeFilters } from './productFilters.ts';
+import { inParts, nameIn, undoOf } from './products.ts';
 import { readTyped } from '../../Shared/words.ts';
 
 const known = { Statuses: { active: '' }, StockStates: { low: '' } };

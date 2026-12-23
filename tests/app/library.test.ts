@@ -1,0 +1,43 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium, type Browser } from 'playwright';
+import { afterAll, beforeAll, expect, inject, test } from 'vitest';
+import { ROOT } from '../lib/source-files.mjs';
+import { LANGUAGES } from './app.ts';
+
+/* The component library and the theme editor as the staging server delivers them: under /library, with the security headers of the application. */
+let browser: Browser;
+beforeAll(async () => { browser = await chromium.launch(); });
+afterAll(async () => { await browser?.close(); });
+
+test.each(LANGUAGES)('%s: every page of the library works under the rules of the application', async lang => {
+  const names = fs.readdirSync(path.join(ROOT, 'docs/library/dist/site', lang)).filter(file => file.endsWith('.html'));
+  expect(names).toContain('theme-editor.html');
+  const context = await browser.newContext({ baseURL: inject('app').url, extraHTTPHeaders: { 'x-forwarded-proto': 'https' } });
+  const page = await context.newPage();
+  const problems: string[] = [];
+  let now = '';
+  page.on('console', message => { if (message.type() === 'error') problems.push(`${now}: ${message.text()}`); });
+  page.on('pageerror', error => problems.push(`${now}: ${error.message}`));
+  page.on('response', answer => { if (answer.status() >= 400) problems.push(`${now}: ${answer.status()} ${answer.url()}`); });
+  for (now of names) {
+    const answer = await page.goto(`/library/${lang}/${now}`);
+    expect(answer!.headers()['content-security-policy']).toContain("default-src 'self'");
+    // The title appears once the scripts of the page have run.
+    await page.locator('#main h1').first().waitFor();
+  }
+  expect(problems).toEqual([]);
+  await context.close();
+}, 180_000);
+
+test('the short address leads to the library, and nothing outside its folder is delivered', async () => {
+  const context = await browser.newContext({ baseURL: inject('app').url, extraHTTPHeaders: { 'x-forwarded-proto': 'https' } });
+  const page = await context.newPage();
+  const short = await context.request.get('/library', { maxRedirects: 0 });
+  expect([short.status(), new URL(short.headers()['location']!).pathname]).toEqual([301, '/library/']);
+  await page.goto('/library/');
+  await page.waitForURL('**/library/ar/index.html');
+  for (const address of ['/library/../appsettings.json', '/library/%2e%2e/appsettings.json', '/library/..%2fappsettings.json', '/library/none.html'])
+    expect((await context.request.get(address)).status(), address).toBe(404);
+  await context.close();
+});
