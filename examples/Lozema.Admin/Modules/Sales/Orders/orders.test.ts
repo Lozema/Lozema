@@ -1,11 +1,31 @@
 import { expect, test } from 'vitest';
 import { readQuery } from '@lozema/react/grid-tools';
-import { canCancel, orderFields, nextStep, NO_FILTERS, readFilters, sums, toRequest, writeFilters, type Filters } from './orders.ts';
+import { cancellable, isShort, orderFields, NO_FILTERS, readFilters, reservedIn, returnable, shipsFrom, stepBefore, sums, toRequest, writeFilters, type Choice, type Filters, type OrderState } from './orders.ts';
 import { askedFor, inWordsOf, withoutLanguage } from '../../Shared/words.ts';
 
-test('an order goes one step at a time, and can be cancelled before it is on its way', () => {
-  expect(['new', 'packing', 'shipped', 'done', 'cancelled'].map(nextStep)).toEqual(['packing', 'shipped', 'done', null, null]);
-  expect(['new', 'packing', 'shipped', 'done', 'cancelled'].map(canCancel)).toEqual([true, true, false, false, false]);
+/** Ten chairs, three of them shipped and one cancelled, and two tables. Four chairs wait in the first warehouse, and two chairs and the tables in the second. */
+const state = (status: string): OrderState => ({
+  Order: { OrderId: 1, CustomerName: '', OrderDate: '', Status: status, Payment: 'card', Version: 1, Total: 0, Lines: [{ OrderLineId: 1, Quantity: 10, Price: 1, Shipped: 3, Cancelled: 1, Returned: 1 }, { OrderLineId: 2, Quantity: 2, Price: 1, Shipped: 0, Cancelled: 0 }] },
+  Reservations: [{ OrderLineId: 1, WarehouseId: 1, Quantity: 4 }, { OrderLineId: 1, WarehouseId: 2, Quantity: 2 }, { OrderLineId: 2, WarehouseId: 2, Quantity: 2 }],
+  Shipments: [],
+  Returns: [],
+  Warehouses: [1, 2, 3].map(WarehouseId => ({ WarehouseId, ArabicName: '', IsDefault: WarehouseId === 1, IsActive: true })),
+});
+const plain = (found: Choice[]) => found.map(({ line, most }) => [line.OrderLineId, most]);
+
+test('what can be shipped, cancelled and returned', () => {
+  expect(shipsFrom(state('packing')).map(one => one.WarehouseId)).toEqual([1, 2]);
+  expect([1, 2, 3].map(one => plain(reservedIn(state('packing'), one)))).toEqual([[[1, 4]], [[1, 2], [2, 2]], []]);
+  expect(plain(cancellable(state('packing')))).toEqual([[1, 6], [2, 2]]);
+  expect(['new', 'confirmed', 'shipped', 'done', 'cancelled'].map(status => cancellable(state(status)).length)).toEqual([2, 2, 0, 0, 0]);
+  expect(plain(returnable(state('packing')))).toEqual([[1, 2]]);
+});
+
+test('an order that lacks a reservation says so, and one whose goods have left cannot go back', () => {
+  expect([isShort(state('packing')), isShort({ ...state('packing'), Reservations: [] }), isShort({ ...state('new'), Reservations: [] })]).toEqual([false, true, false]);
+  expect(stepBefore(state('packing'))).toBeNull();
+  const whole = (status: string) => { const it = state(status); return { ...it, Order: { ...it.Order, Lines: [{ OrderLineId: 1, Quantity: 1, Price: 1 }] } }; };
+  expect(['new', 'confirmed', 'packing', 'shipped'].map(status => stepBefore(whole(status)))).toEqual([null, 'new', 'confirmed', null]);
 });
 
 test('the lines, the tax and the total agree to the cent', () => {

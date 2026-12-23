@@ -149,12 +149,14 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-card .host-facts { margin-block: 0; }
 .host-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--lozema-space-4); align-items: start; }
 .host-scroll { overflow-x: auto; }
-.host-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--lozema-space-3); margin: 0; padding: 0; list-style: none; }
-.host-steps li { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--lozema-space-2); align-items: center; }
-.host-steps small { grid-column: 2; color: var(--lozema-text-secondary); }
-.host-step-mark { display: grid; grid-row: span 2; place-items: center; inline-size: 2rem; block-size: 2rem; border: 1px solid var(--lozema-border-control); border-radius: 50%; }
-.host-steps [data-state="done"] .host-step-mark { border-color: transparent; background: var(--lozema-success-bg); color: var(--lozema-success-on-bg); }
-.host-steps [data-state="now"] .host-step-mark { border-color: transparent; background: var(--lozema-action-bg); color: var(--lozema-text-on-action); }
+/* What a dialog asks for, and the parcels and returns of an order. */
+.host-ask { display: grid; gap: var(--lozema-space-4); }
+.host-ask > p { margin: 0; }
+.host-parcels { display: grid; gap: var(--lozema-space-4); margin: 0; padding: 0; list-style: none; }
+.host-parcels > li:not(:last-child) { padding-block-end: var(--lozema-space-4); border-block-end: 1px solid var(--lozema-border-default); }
+.host-parcels > li { display: grid; gap: var(--lozema-space-2); }
+.host-parcels :is(h3, p, ul) { margin: 0; }
+.host-parcels p { color: var(--lozema-text-secondary); }
 .host-chosen { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; }
 /* A page that is one table: the table fills the window below the header and scrolls inside. On a phone the page scrolls. */
 .lz-main > .host-screen { padding: 0; }

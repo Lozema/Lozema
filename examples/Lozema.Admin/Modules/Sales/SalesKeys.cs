@@ -142,16 +142,13 @@ public static class OrderTexts
     public static readonly LocalText Summary = "الملخص";
     public static readonly LocalText Subtotal = "المجموع قبل الضريبة";
     public static readonly LocalText Tax = "الضريبة";
-    public static readonly LocalText StepDone = "تم";
-    public static readonly LocalText StepNow = "الحالية";
-    public static readonly LocalText StepLater = "لاحقًا";
+    public static readonly LocalText Progress = "مراحل الطلب";
     public static readonly LocalText StartPacking = "بدء التجهيز";
-    public static readonly LocalText ConfirmShipping = "تأكيد الشحن";
     public static readonly LocalText ConfirmDelivery = "تأكيد التسليم";
     public static readonly LocalText Cancel = "إلغاء الطلب";
     public static readonly LocalText CancelQuestion = "إلغاء الطلب {0}؟";
-    /// <summary>Exactly what happens today. It changes when the owner decides about the stock and the message to the customer.</summary>
-    public static readonly LocalText CancelMeaning = "لا يمكن الرجوع عن الإلغاء. لا تتغير كمية المخزون ولا يُبلَّغ العميل تلقائيًا.";
+    /// <summary>Exactly what happens today. Whether the amount changes and the customer is told is for the owner to decide.</summary>
+    public static readonly LocalText CancelMeaning = "لا يمكن الرجوع عن الإلغاء. تعود الكمية المحجوزة إلى المتاح للبيع. لا يتغير إجمالي الطلب ولا يُبلَّغ العميل تلقائيًا.";
     public static readonly LocalText Keep = "إبقاء الطلب";
     public static readonly LocalText Cancelled = "أُلغي هذا الطلب";
     public static readonly LocalText CancelledMeaning = "لا يُحسب ضمن المبيعات.";
@@ -161,6 +158,40 @@ public static class OrderTexts
     public static readonly LocalText NotSaved = "لم تُحفظ الحالة";
     public static readonly LocalText ShowLines = "منتجات الطلب {0}";
     public static readonly LocalText AllResults = "إجمالي كل النتائج";
+    public static readonly LocalText Confirm = "تأكيد الطلب";
+    public static readonly LocalText Ship = "شحن";
+    public static readonly LocalText BackTo = "إرجاع إلى: {0}";
+    public static readonly LocalText ReserveMissing = "حجز الناقص";
+    public static readonly LocalText MissingTitle = "جزء من هذا الطلب غير محجوز";
+    public static readonly LocalText MissingMeaning = "لا يمكن شحن غير المحجوز. احجزه عندما تتوفر الكمية، أو ألغِه من الطلب.";
+    public static readonly LocalText Quantity = "الكمية: {0}";
+    public static readonly LocalText AtMost = "{0} على الأكثر";
+    public static readonly LocalText ChooseSome = "اكتب كمية واحدة على الأقل.";
+    public static readonly LocalText ShipMeaning = "تخرج الكمية من المخزون الآن.";
+    public static readonly LocalText Warehouse = "المستودع";
+    public static readonly LocalText Shipments = "الشحنات";
+    public static readonly LocalText Shipment = "الشحنة {0}";
+    public static readonly LocalText OnTheWay = "في الطريق";
+    public static readonly LocalText Delivered = "سُلّمت";
+    public static readonly LocalText ShippedOn = "شُحنت";
+    public static readonly LocalText Returns = "المرتجعات";
+    public static readonly LocalText Return = "المرتجع {0}";
+    public static readonly LocalText AddReturn = "تسجيل مرتجع";
+    public static readonly LocalText ReturnMeaning = "لا يعود شيء إلى المخزون قبل الاستلام والفحص والموافقة.";
+    public static readonly LocalText Reason = "السبب";
+    public static readonly LocalText Receive = "وصل المرتجع";
+    public static readonly LocalText Inspect = "تسجيل الفحص";
+    public static readonly LocalText InspectMeaning = "اكتب لكل منتج الكمية الصالحة للبيع. يبقى الباقي تالفًا خارج المخزون.";
+    public static readonly LocalText Approve = "موافقة وإعادة إلى المخزون";
+    public static readonly LocalText ApproveQuestion = "الموافقة على المرتجع {0}؟";
+    public static readonly LocalText ApproveMeaning = "تعود الكمية الصالحة للبيع إلى المخزون. لا يمكن الرجوع عن الموافقة.";
+    public static readonly LocalText Refuse = "رفض";
+    public static readonly LocalText RefuseQuestion = "رفض المرتجع {0}؟";
+    public static readonly LocalText RefuseMeaning = "لا يعود شيء إلى المخزون، ويمكن تسجيل مرتجع جديد للمنتجات نفسها.";
+    public static readonly LocalText KeepReturn = "إبقاء المرتجع";
+    public static readonly LocalText Sellable = "صالح للبيع: {0} من {1}";
+    public static readonly LocalText ReturnSaved = "حالة المرتجع الآن: {0}";
+    public static readonly LocalText Saved = "حُفظ التغيير.";
 }
 
 /// <summary>The words of the page of products. A page reads them as <c>Site.Products.*</c>.</summary>
@@ -195,6 +226,7 @@ public static class ProductTexts
     public static readonly LocalText CodeHint = "حرفان لاتينيان ثم شرطة ثم 3 إلى 6 أرقام، مثل FU-1007.";
     public static readonly LocalText ChooseCategory = "اختر فئة";
     public static readonly LocalText WithTax = "سعر البيع شاملًا الضريبة";
+    public static readonly LocalText OpeningHint = "تدخل المستودع الافتراضي. بعد الحفظ تتغير الكمية بالاستلام والجرد والنقل والطلبات.";
     public static readonly LocalText LimitHint = "يظهر تنبيه عندما تقل الكمية عنه.";
     public static readonly LocalText NoRight = "ليست لديك صلاحية تغيير هذه البيانات.";
     public static readonly LocalText Needed = "{0}: هذا الحقل مطلوب.";

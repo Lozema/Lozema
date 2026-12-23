@@ -1,6 +1,7 @@
 using System.Data;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Services;
+using Lozema.Admin.Inventory;
 using Lozema.Admin.Settings;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,7 @@ public sealed class ProductPageModel
     public bool MayEdit { get; init; }
     public bool MayPrice { get; init; }
     public bool MayStock { get; init; }
+    public bool MaySeeMovements { get; init; }
     public bool MayDelete { get; init; }
     /// <summary>Only for the list.</summary>
     public SavedViewsResponse? Views { get; init; }
@@ -56,6 +58,7 @@ public sealed class ProductPage(ITextLocalizer texts, IPermissionService permiss
         MayEdit = permissions.HasPermission(ProductPermissions.Edit),
         MayPrice = permissions.HasPermission(ProductPermissions.Price),
         MayStock = permissions.HasPermission(ProductPermissions.Stock),
+        MaySeeMovements = permissions.HasPermission(InventoryPermissions.View),
         MayDelete = permissions.HasPermission(ProductPermissions.Delete),
         History = product is not null && permissions.HasPermission(AuditPermissions.Read) ? names.Read() : null,
     };

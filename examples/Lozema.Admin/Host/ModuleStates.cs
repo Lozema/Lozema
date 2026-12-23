@@ -1,5 +1,6 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
+using Lozema.Admin.Inventory;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
@@ -45,7 +46,9 @@ public static class ModuleStates
     public static readonly LocalText Products = "المنتجات";
     public static readonly LocalText Orders = "الطلبات";
     public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها والتصدير، على الحاسوب والهاتف.";
-    public static readonly LocalText OrdersNote = "تعمل القائمة ومنتجات كل طلب وخطواته وإلغاؤه والتصدير. لم يُقرر بعد أثر الطلب في كمية المخزون.";
+    public static readonly LocalText OrdersNote = "تعمل القائمة والتصدير وخطوات الطلب بحجز المخزون والشحن والإلغاء والمرتجعات كليًا أو جزئيًا. لا يُبلَّغ العميل ولا تُعاد المبالغ بعد.";
+    public static readonly LocalText Stock = "المخزون والمستودعات";
+    public static readonly LocalText StockNote = "تعمل الكميات الموجودة والمحجوزة والمتاحة لكل مستودع، والاستلام والجرد والنقل، وسجل الحركات والتصدير.";
     public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
     public static readonly LocalText PeopleNote = "تعمل الحسابات والأدوار والصلاحيات. تنقصها الدعوة بالبريد.";
     public static readonly LocalText AuditLog = "سجل التدقيق";
@@ -67,6 +70,7 @@ public static class ModuleStates
         new(Products, ModuleState.Ready, "~/products", ProductsNote, ProductPermissions.View),
         new(ProductPage, ModuleState.Incomplete, "~/products/new", ProductPageNote, ProductPermissions.Edit + "&" + ProductPermissions.Price),
         new(Orders, ModuleState.Incomplete, "~/orders", OrdersNote, OrderPermissions.View),
+        new(Stock, ModuleState.Ready, "~/stock-movements", StockNote, InventoryPermissions.View),
         new(People, ModuleState.Incomplete, "~/people", PeopleNote, AdministrationPermissions.Security),
         new(AuditLog, ModuleState.Incomplete, "~/audit", AuditNote, AuditPermissions.Read),
         new(Texts, ModuleState.Incomplete, "~/texts", TextsNote, TextPermissions.Translate),

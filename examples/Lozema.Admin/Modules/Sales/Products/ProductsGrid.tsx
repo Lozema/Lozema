@@ -6,17 +6,18 @@ import type { Column } from '@serenity-is/sleekgrid';
 import { FilteredGrid } from '../../Shared/FilteredGrid.ts';
 import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
-import { CURRENCY, nameIn, STOCK_LOOK, toRequest, type Filters, type PageData, type Product } from './products.ts';
+import { toRequest, type Filters } from './productFilters.ts';
+import { CURRENCY, nameIn, STOCK_LOOK, type PageData, type Product } from './products.ts';
 
 interface Options { page: PageData; filters: Filters; onOpen: (product: Product) => void; onSelect: (count: number) => void }
 
 export const StockText = ({ page, product }: { page: PageData; product: Product }) => (
-  <span className="host-line"><span className="lz-num">{formatNumber(product.Stock, reader)}</span>{STOCK_LOOK[product.StockState] ? <Badge {...STOCK_LOOK[product.StockState]}>{page.StockStates[product.StockState]}</Badge> : null}</span>
+  <span className="host-line"><span className="lz-num">{formatNumber(product.Available, reader)}</span>{STOCK_LOOK[product.StockState] ? <Badge {...STOCK_LOOK[product.StockState]}>{page.StockStates[product.StockState]}</Badge> : null}</span>
 );
 export const categoryOf = (product: Product): string => nameIn(reader.language, { ArabicName: product.CategoryArabicName, EnglishName: product.CategoryEnglishName });
 
 /** The names of the columns, also for conditions and groups. */
-export const productTitle = (field: string): string => say(field === 'Price' || field === 'Stock' ? `Site.Products.${field}` : `Db.Sales.Product.${field}`);
+export const productTitle = (field: string): string => say(field === 'Price' ? `Site.Products.${field}` : `Db.Sales.Product.${field}`);
 
 /** The box of the framework has no name for a screen reader, so this one brings it. */
 function chooseAll(): HTMLElement {
@@ -50,7 +51,7 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
       groupTitle(productTitle(group), group === 'CategoryId' ? categoryOf(rows[0]!) : names[group]?.[String(value)] ?? String(value), rows.length) })));
   }
 
-  protected override phoneLines(): [string, string?][] { return [[reader.language === 'en' ? 'EnglishName' : 'ArabicName', 'Price'], ['Code', 'Stock'], [reader.language === 'en' ? 'CategoryEnglishName' : 'CategoryArabicName', 'Status']]; }
+  protected override phoneLines(): [string, string?][] { return [[reader.language === 'en' ? 'EnglishName' : 'ArabicName', 'Price'], ['Code', 'Available'], [reader.language === 'en' ? 'CategoryEnglishName' : 'CategoryArabicName', 'Status']]; }
 
   protected override createColumns(): Column<Product>[] {
     const { page, onOpen } = this.options;
@@ -69,7 +70,7 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
       { field: 'Code', name: productTitle('Code'), width: 130, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.Code}</span>) },
       { field: english ? 'CategoryEnglishName' : 'CategoryArabicName', name: productTitle('CategoryId'), width: 150, format: ({ item }) => item ? drawn(<bdi>{categoryOf(item)}</bdi>) : '' },
       { field: 'Price', name: productTitle('Price'), width: 140, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Price, CURRENCY, reader)}</span>) : '' },
-      { field: 'Stock', name: productTitle('Stock'), width: 150, format: ({ item }) => item ? drawn(<StockText page={page} product={item} />) : '' },
+      { field: 'Available', name: productTitle('Available'), width: 150, format: ({ item }) => item ? drawn(<StockText page={page} product={item} />) : '' },
       { field: 'Status', name: productTitle('Status'), width: 140, format: ({ item }) => item ? drawn(<span className="host-line"><StatusBadge page={page} status={item.Status} /></span>) : '' },
       { field: 'LastChanged', name: productTitle('LastChanged'), width: 160, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastChanged)}</span>) : '' },
     ];

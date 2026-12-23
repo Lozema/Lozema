@@ -12,6 +12,7 @@ import { StatusBadge } from './StatusBadge.tsx';
 import { CURRENCY, nameIn, type Category, type Failure, type PageData, type Product } from './products.ts';
 
 const RecordHistory = lazy(async () => ({ default: (await import('../../Audit/RecordHistory.tsx')).RecordHistory }));
+const ProductStock = lazy(() => import('./ProductStock.tsx'));
 type Layout = 'tabbed' | 'classic';
 const ProductPictures = lazy(async () => ({ default: (await import('../Pictures/ProductPictures.tsx')).ProductPictures }));
 type TabName = SectionName | 'pictures' | 'history';
@@ -119,7 +120,7 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
   };
 
   const amount = (field: 'Price' | 'Cost') => <MoneyInput key={edition} currency={CURRENCY} min={0} readOnly={!page.MayPrice} value={form[field]} onChange={typed(field, LARGEST.money)} />;
-  const count = (field: 'Stock' | 'LowStockLimit') => <NumberInput key={edition} min={0} decimals={0} readOnly={!page.MayStock} value={form[field]} onChange={typed(field, LARGEST.count)} />;
+  const count = (field: 'OpeningStock' | 'LowStockLimit') => <NumberInput key={edition} min={0} decimals={0} readOnly={!page.MayStock} value={form[field]} onChange={typed(field, LARGEST.count)} />;
   const box = (field: FieldName, control: ReactNode, rest: { required?: boolean; hint?: string; className?: string } = {}) => <Field id={fieldId(field)} label={label(field)} error={errorOf(field)} {...rest}>{control}</Field>;
   const total = priceWithTax(form);
   const sections: Record<SectionName, ReactNode> = {
@@ -144,7 +145,7 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
     ),
     stock: (
       <FormSection title={text('Stock')} description={page.MayStock ? undefined : text('NoRight')}>
-        {box('Stock', count('Stock'), { required: true })}
+        {product ? <div className="lz-wide"><Suspense fallback={<Skeleton />}><ProductStock product={product} mayChange={page.MayStock} maySeeMovements={page.MaySeeMovements} /></Suspense></div> : box('OpeningStock', count('OpeningStock'), { hint: text('OpeningHint') })}
         {box('LowStockLimit', count('LowStockLimit'), { hint: text('LimitHint') })}
       </FormSection>
     ),

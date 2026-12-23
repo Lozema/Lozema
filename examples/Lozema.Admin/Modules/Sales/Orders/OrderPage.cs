@@ -14,6 +14,9 @@ public sealed class OrderPageModel
     /// <summary>The page hides what the reader may not do. The service refuses it in any case.</summary>
     public bool MayChange { get; init; }
     public bool MayCancel { get; init; }
+    public bool MayReturn { get; init; }
+    public bool MayApproveReturns { get; init; }
+    public required IReadOnlyDictionary<string, string> ReturnStatuses { get; init; }
     /// <summary>Only for the list.</summary>
     public SavedViewsResponse? Views { get; init; }
 }
@@ -36,8 +39,11 @@ public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissio
         OrderId = id,
         Statuses = EnumNames.Of(typeof(OrderStatus), texts),
         Payments = EnumNames.Of(typeof(Payment), texts),
+        ReturnStatuses = EnumNames.Of(typeof(ReturnStatus), texts),
         MayChange = permissions.HasPermission(OrderPermissions.ChangeStatus),
         Views = id is null ? views.Read(User, "orders") : null,
         MayCancel = permissions.HasPermission(OrderPermissions.Cancel),
+        MayReturn = permissions.HasPermission(OrderPermissions.Returns),
+        MayApproveReturns = permissions.HasPermission(OrderPermissions.ApproveReturns),
     };
 }

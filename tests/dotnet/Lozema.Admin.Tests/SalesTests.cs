@@ -292,8 +292,8 @@ public sealed class SalesTests(AdminServer server)
         var address = new Uri("/products", UriKind.Relative);
         using var refused = await stranger.GetAsync(address, TestContext.Current.CancellationToken);
         Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
-        Assert.Contains("\"MayEdit\":false,\"MayPrice\":false,\"MayStock\":false,\"MayDelete\":false", await viewer.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
-        Assert.Contains("\"MayEdit\":true,\"MayPrice\":false,\"MayStock\":false,\"MayDelete\":false", await editor.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Contains("\"MayEdit\":false,\"MayPrice\":false,\"MayStock\":false,\"MaySeeMovements\":false,\"MayDelete\":false", await viewer.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Contains("\"MayEdit\":true,\"MayPrice\":false,\"MayStock\":false,\"MaySeeMovements\":false,\"MayDelete\":false", await editor.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
     }
 
     [Fact]

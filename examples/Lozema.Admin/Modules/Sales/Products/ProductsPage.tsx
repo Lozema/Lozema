@@ -10,7 +10,8 @@ import { ListGroups, ListQuery, ListViews, withAsked } from '../../Shared/tools.
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
 import { ProductsGrid, productTitle } from './ProductsGrid.tsx';
-import { GROUPS, nameIn, productFields, readFilters, writeFilters, type Category, type Filters, type PageData, type Product } from './products.ts';
+import { GROUPS, productFields, readFilters, writeFilters, type Filters } from './productFilters.ts';
+import { nameIn, type Category, type PageData, type Product } from './products.ts';
 
 const page = pageData<PageData>();
 const opening = openingOf(location.search, page.Views!);
