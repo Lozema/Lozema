@@ -106,7 +106,7 @@ People can turn on a second step with any authenticator app. The secret is encry
 
 ## Choices of each person
 
-`/account/appearance` is the page, `Services/Settings/Preference/Retrieve` and `Update` are the services. `Update` takes only what changes (`Choices`) and the names that go back to the default (`Reset`), so each choice is independent of the others. A column without a value is the default.
+`/account/appearance` is the page, `Services/Settings/Preference/Retrieve` and `Update` are the services. `Update` takes only what changes (`Choices`) and the names that go back to the default (`Reset`), so each choice is independent of the others. A column without a value is the default. The page saves a choice at once through `wwwroot/host/appearance.js` and `shell.js`; without scripts each choice has a button.
 
 The layout writes the choices on the `html` element, and styles and scripts read them there:
 
