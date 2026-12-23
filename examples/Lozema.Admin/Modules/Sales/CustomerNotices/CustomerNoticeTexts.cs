@@ -43,7 +43,7 @@ public static class CustomerNoticeTexts
 
     public static readonly LocalText Email = "البريد";
     public static readonly LocalText Title = "إشعارات العملاء";
-    public static readonly LocalText Help = "اختر ما يُبلَّغ به العميل عن طلبه. تصل الرسالة إلى البريد المكتوب في الطلب وبلغة العميل. الإعداد الأصلي: كلها مفعّلة.";
+    public static readonly LocalText Help = "اختر ما يُبلَّغ به العميل عن طلبه. تصل الرسالة إلى البريد المكتوب في الطلب وبلغة العميل. الافتراضي: كلها مفعّلة.";
     public static readonly LocalText NotLive = "هذا ليس الخادم الفعلي، فلا تخرج منه أي رسالة إلى عميل حتى مع ضبط خادم البريد. تُحفظ الرسائل هنا بحالة «محجوبة عن العميل».";
     public static readonly LocalText MailIsOff = "إرسال البريد متوقف، فتبقى الرسائل في الانتظار حتى يُفعّل.";
     public static readonly LocalText MailPage = "إعدادات البريد";
