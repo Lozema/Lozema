@@ -50,6 +50,8 @@ public static class AuditActionTexts
     public static readonly LocalText ModuleRecover = "استعادة وحدة بعد تحديث فشل";
     public static readonly LocalText ModuleActivate = "تشغيل وحدة";
     public static readonly LocalText ModuleDeactivate = "إيقاف وحدة";
+    public static readonly LocalText ModuleStop = "إيقاف طارئ لوحدة";
+    public static readonly LocalText ModuleApprove = "الموافقة على ما تصل إليه وحدة";
     public static readonly LocalText ModuleRemove = "إزالة وحدة";
     public static readonly LocalText ModuleErase = "إزالة وحدة وبياناتها";
 }

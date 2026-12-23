@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Npgsql;
 
 namespace Lozema.Modules.Hosting;
@@ -6,6 +7,10 @@ namespace Lozema.Modules.Hosting;
 public sealed record RunningModule(ModulePackage Package, IModuleRunner Runner)
 {
     public ModuleManifest Manifest => Package.Manifest;
+    /// <summary>It runs in a process of its own, because nobody trusts it. Its markup must not stand in a page of the application, only in a closed frame.</summary>
+    public bool IsIsolated => Runner is IsolatedRunner;
+    /// <summary>Somebody stopped it at once: it gets no more calls.</summary>
+    internal bool IsStopped { get; set; }
 }
 
 /// <summary>What runs, and what is only installed. It never changes; a change gives a new one.</summary>
@@ -19,9 +24,10 @@ public sealed record ModuleSnapshot(IReadOnlyDictionary<string, RunningModule> R
 /// Keeps the modules running that the database says are switched on. A module that does not start, or that no longer fits, is left out and
 /// says why. The application itself always goes on.
 /// </summary>
-public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, ModuleServices services, IOptions<ModuleOptions> options, ILogger<ModuleRuntime> log) : IAsyncDisposable
+public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, ModuleServices services, ModuleProcesses processes, ModuleActivity activity, IOptions<ModuleOptions> options, ILogger<ModuleRuntime> log) : IAsyncDisposable
 {
     private static readonly TimeSpan ForLastCalls = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan ForStart = TimeSpan.FromSeconds(30);
     private readonly SemaphoreSlim gate = new(1, 1);
 
     public ModuleSnapshot Current { get; private set; } = ModuleSnapshot.Empty;
@@ -53,6 +59,8 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
         var stored = (await ModuleStore.PackagesAsync(connection, cancellationToken).ConfigureAwait(false)).ToDictionary(one => (one.Id, one.Version));
         var packages = new Dictionary<string, ModulePackage>();
         var problems = new Dictionary<string, ModuleRefusalException>();
+        foreach (var module in installed.Where(module => module.Stopped is not null))
+            problems[module.Id] = ModuleRefusalException.FromText(module.Stopped!);
         foreach (var module in installed.Where(module => module.UpdateId is not null))
             problems[module.Id] = new(ModuleObstacles.Updating);
         foreach (var module in installed)
@@ -70,6 +78,7 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
 
         var now = new Dictionary<string, RunningModule>();
         var manifests = packages.Values.Select(package => package.Manifest).ToDictionary(manifest => manifest.Id);
+        var byId = installed.ToDictionary(module => module.Id);
         var active = installed.Where(module => module.IsActive && module.UpdateId is null).Select(module => module.Id).ToHashSet();
         foreach (var manifest in ModulePlan.InOrder(manifests.Values).Where(manifest => active.Contains(manifest.Id)))
         {
@@ -78,12 +87,16 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
                 problems[manifest.Id] = obstacle;
             else if (manifest.Dependencies.Keys.FirstOrDefault(id => !now.ContainsKey(id)) is { } missing)
                 problems[manifest.Id] = new(ModuleObstacles.InactiveDependency, missing);
-            else if (before.Running.TryGetValue(manifest.Id, out var running) && ReferenceEquals(running.Package, package))
+            else if (before.Running.TryGetValue(manifest.Id, out var running) && ReferenceEquals(running.Package, package) && !running.IsStopped)
                 now[manifest.Id] = running;
-            else if (Start(package, out var problem) is { } started)
-                now[manifest.Id] = started;
             else
-                problems[manifest.Id] = problem!;
+            {
+                var (started, problem) = await StartAsync(package, byId[manifest.Id], cancellationToken).ConfigureAwait(false);
+                if (started is not null)
+                    now[manifest.Id] = started;
+                else
+                    problems[manifest.Id] = problem!;
+            }
         }
 
         foreach (var module in installed.Where(module => module.Problem != problems.GetValueOrDefault(module.Id)?.ToText()))
@@ -107,26 +120,53 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
     }
 
     /// <summary>Loads a module to see that it starts. Null and the reason when it does not.</summary>
-    internal RunningModule? Start(ModulePackage package, out ModuleRefusalException? problem)
+    /// <param name="module">How it is installed, or will be.</param>
+    internal async Task<(RunningModule? Running, ModuleRefusalException? Problem)> StartAsync(ModulePackage package, InstalledModule module, CancellationToken cancellationToken)
     {
-        problem = null;
+        var id = package.Manifest.Id;
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(ForStart);
         try
         {
             // Every time, because the settings of the server may have changed since the package came.
-            options.Value.PublisherOf(package);
-            var runner = new TrustedRunner(package, services);
-            LogStarted(package.Manifest.Id, package.Manifest.Version);
-            return new(package, runner);
+            if (options.Value.TrustOf(package).IsIsolated && !module.IsIsolated)
+                throw new ModuleRefusalException(ModuleObstacles.NoLongerTrusted);
+            if ((module.Approval ?? new(false, [], [])).Missing(ModuleApproval.Of(package.Manifest, module.IsIsolated)) is { Count: > 0 } missing)
+                throw new ModuleRefusalException(ModuleObstacles.NotApproved, string.Join(", ", missing));
+            IModuleRunner runner = module.IsIsolated
+                ? await IsolatedRunner.StartAsync(processes, services, package, services.BaseAddressOf(id), limit.Token).ConfigureAwait(false)
+                : new TrustedRunner(package, services);
+            LogStarted(id, package.Manifest.Version, module.IsIsolated ? "in a process of its own" : "inside the application");
+            return (new(package, runner), null);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
         }
 #pragma warning disable CA1031 // Whatever a module does wrong, the application goes on without it.
         catch (Exception error)
 #pragma warning restore CA1031
         {
-            LogNotStarted(error, package.Manifest.Id, package.Manifest.Version);
-            problem = error as ModuleRefusalException
-                ?? new(ModuleObstacles.DoesNotStart, (error is System.Reflection.TargetInvocationException { InnerException: { } inner } ? inner : error).Message);
-            return null;
+            LogNotStarted(error, id, package.Manifest.Version);
+            return (null, error as ModuleRefusalException ?? new(ModuleObstacles.DoesNotStart, error switch
+            {
+                OperationCanceledException => $"It took more than {ForStart.TotalSeconds} seconds.",
+                System.Reflection.TargetInvocationException { InnerException: { } inner } => inner.Message,
+                _ => error.Message,
+            }));
         }
+    }
+
+    /// <summary>Ends these modules on this server without waiting for anything. <see cref="RefreshAsync(CancellationToken)"/> then takes them from the list.</summary>
+    internal async Task StopNowAsync(IReadOnlyCollection<string> ids)
+    {
+        foreach (var (id, module) in Current.Running)
+            if (ids.Contains(id))
+            {
+                module.IsStopped = true;
+                if (module.Runner is IsolatedRunner)
+                    await module.Runner.DisposeAsync().ConfigureAwait(false);
+            }
     }
 
     /// <summary>
@@ -137,7 +177,7 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
     public async Task<ModuleReply?> RunAsync(string moduleId, ModuleCall call, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(call);
-        if (!Current.Running.TryGetValue(moduleId, out var module) || module.Runner.Registration.Find(call.Kind, call.Name) is not { } entry)
+        if (!Current.Running.TryGetValue(moduleId, out var module) || module.IsStopped || module.Runner.Registration.Find(call.Kind, call.Name) is not { } entry)
             return null;
         if (entry.Right is not null && !call.Caller.Has(entry.Right))
             throw new ModuleAccessException();
@@ -147,15 +187,23 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
     /// <summary>Runs a call of the application itself.</summary>
     internal async Task<ModuleReply> RunAsync(RunningModule module, ModuleCall call, CancellationToken cancellationToken)
     {
+        if (module.IsStopped)
+            throw new ModuleFailedException("It was stopped.");
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         limit.CancelAfter(TimeSpan.FromSeconds(options.Value.CallSeconds));
+        var watch = Stopwatch.StartNew();
+        var kind = ModuleActivityKind.Failure;
         try
         {
             // Not only asked to stop: the person gets an answer even when the module does not listen.
-            return await Task.Run(() => module.Runner.RunAsync(call, limit.Token), limit.Token).WaitAsync(limit.Token).ConfigureAwait(false);
+            var reply = await Task.Run(() => module.Runner.RunAsync(call, limit.Token), limit.Token).WaitAsync(limit.Token).ConfigureAwait(false);
+            kind = ModuleActivityKind.Call;
+            return reply;
         }
         catch (ModuleProblem)
         {
+            // A mistake of the person, so the module worked.
+            kind = ModuleActivityKind.Call;
             throw;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -174,6 +222,10 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
             LogFailed(error, module.Manifest.Id, call.Kind, call.Name);
             throw new ModuleFailedException(error.Message, error);
         }
+        finally
+        {
+            activity.Add(module.Manifest.Id, call.CompanyId, kind, $"{call.Kind} {call.Name}", watch.Elapsed);
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -184,8 +236,8 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
         gate.Dispose();
     }
 
-    [LoggerMessage(1, LogLevel.Information, "Module {Module} {Version} runs")]
-    private partial void LogStarted(string module, SemanticVersion version);
+    [LoggerMessage(1, LogLevel.Information, "Module {Module} {Version} runs {Place}")]
+    private partial void LogStarted(string module, SemanticVersion version, string place);
     [LoggerMessage(2, LogLevel.Information, "Module {Module} {Version} was stopped")]
     private partial void LogStopped(string module, SemanticVersion version);
     [LoggerMessage(3, LogLevel.Error, "Module {Module} {Version} does not start")]

@@ -12,6 +12,8 @@ Restart=on-failure
 RestartSec=2
 NoNewPrivileges=true
 MemoryMax=768M
+# When Linux ends the process of one module for want of memory, the application goes on.
+OOMPolicy=continue
 CPUQuota=100%
 
 [Install]

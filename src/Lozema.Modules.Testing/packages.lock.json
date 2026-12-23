@@ -22,7 +22,14 @@
         "type": "Project",
         "dependencies": {
           "Lozema.Modules": "[0.1.0, )",
+          "Lozema.Modules.Worker": "[0.1.0, )",
           "Npgsql": "[10.0.4, )"
+        }
+      },
+      "lozema.modules.worker": {
+        "type": "Project",
+        "dependencies": {
+          "Lozema.Modules": "[0.1.0, )"
         }
       },
       "Npgsql": {

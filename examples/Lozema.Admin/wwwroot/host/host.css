@@ -169,6 +169,10 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-record > p, .host-record-head :is(h1, p) { margin: 0; }
 .host-record > p a:not(.lz-btn) { color: var(--lozema-text-link); }
 .host-record > div { display: grid; gap: var(--lozema-space-4); min-inline-size: 0; }
+/* A module that nobody trusts, in a frame. The page around it sets the height. */
+.host-frame { inline-size: calc(100% + 2 * var(--lozema-space-1)); margin-inline: calc(-1 * var(--lozema-space-1)); border: 0; }
+.host-framed { background: transparent; }
+.host-framed > .host-record { padding: var(--lozema-space-1); margin-inline: 0; }
 .host-record-head { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; justify-content: space-between; }
 .host-record-head p { color: var(--lozema-text-secondary); }
 .host-record-head .host-filter-ends { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); }

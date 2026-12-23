@@ -77,11 +77,12 @@ public sealed partial class UpdateDesk(ModuleStore store, ModuleManager manager,
     }
 
     /// <summary>Fetches a version when it is not here yet, and installs it in the place of the older one.</summary>
-    public async Task UpdateAsync(string id, SemanticVersion version, int? userId, bool isAutomatic, CancellationToken cancellationToken)
+    /// <param name="approval">What somebody agreed to, see <see cref="ModuleManager.UpdateAsync"/>.</param>
+    public async Task UpdateAsync(string id, SemanticVersion version, string? approval, int? userId, bool isAutomatic, CancellationToken cancellationToken)
     {
         await FetchAsync(id, version, userId, cancellationToken).ConfigureAwait(false);
         // From here on it goes to its end, also when somebody closes the browser.
-        await manager.UpdateAsync(id, version, userId, isAutomatic, CancellationToken.None).ConfigureAwait(false);
+        await manager.UpdateAsync(id, version, approval, userId, isAutomatic, CancellationToken.None).ConfigureAwait(false);
     }
 
     /// <summary>Installs the newest version that fits for every module that wants it. Returns how many got one. A failure is in the history and stops none of the others.</summary>
@@ -101,7 +102,7 @@ public sealed partial class UpdateDesk(ModuleStore store, ModuleManager manager,
                 continue;
             try
             {
-                await UpdateAsync(next.Id, next.Version, null, true, cancellationToken).ConfigureAwait(false);
+                await UpdateAsync(next.Id, next.Version, null, null, true, cancellationToken).ConfigureAwait(false);
                 done++;
             }
             catch (ModuleRefusalException error)
@@ -138,7 +139,8 @@ public sealed partial class UpdateDesk(ModuleStore store, ModuleManager manager,
             .Exists(one => one.To == update.Version && one.Kind == UpdateKind.Update || one.From == update.Version && one.Kind == UpdateKind.Rollback);
     }
 
-    private async Task FetchAsync(string id, SemanticVersion version, int? userId, CancellationToken cancellationToken)
+    /// <summary>Fetches a version when it is not here yet, and checks who signed it. Nothing of it runs.</summary>
+    public async Task FetchAsync(string id, SemanticVersion version, int? userId, CancellationToken cancellationToken)
     {
         await using (var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false))
             if ((await ModuleStore.PackagesAsync(connection, cancellationToken).ConfigureAwait(false)).Exists(one => one.Id == id && one.Version == version))

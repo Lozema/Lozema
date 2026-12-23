@@ -155,6 +155,7 @@
         "type": "Project",
         "dependencies": {
           "Lozema.Modules": "[0.1.0, )",
+          "Lozema.Modules.Worker": "[0.1.0, )",
           "Npgsql": "[10.0.4, )"
         }
       },
@@ -162,6 +163,12 @@
         "type": "Project",
         "dependencies": {
           "Lozema.Modules.Hosting": "[0.1.0, )"
+        }
+      },
+      "lozema.modules.worker": {
+        "type": "Project",
+        "dependencies": {
+          "Lozema.Modules": "[0.1.0, )"
         }
       },
       "Npgsql": {

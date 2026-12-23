@@ -11,8 +11,9 @@ public sealed partial class ModuleManager
     private const int LockSeconds = 30;
 
     /// <summary>Puts a newer version, whose package is stored already, in the place of the installed one.</summary>
+    /// <param name="approval">What somebody just agreed to, as <see cref="ModuleApproval.ToText"/> writes it. Null is enough when it needs nothing that the installed version has not.</param>
     /// <param name="isAutomatic">When no person asked for it.</param>
-    public Task UpdateAsync(string id, SemanticVersion version, int? userId, bool isAutomatic, CancellationToken cancellationToken) => ChangeAsync(async (connection, installed) =>
+    public Task UpdateAsync(string id, SemanticVersion version, string? approval, int? userId, bool isAutomatic, CancellationToken cancellationToken) => ChangeAsync(async (connection, installed) =>
     {
         EnsureOn();
         var module = Found(installed, id);
@@ -22,6 +23,7 @@ public sealed partial class ModuleManager
         var next = await FindAsync(connection, id, version, cancellationToken).ConfigureAwait(false);
         await EnsureSamePublisherAsync(connection, id, version, module.Version, cancellationToken).ConfigureAwait(false);
         await EnsureFitsAsync(connection, next.Manifest, cancellationToken).ConfigureAwait(false);
+        module = await ApprovedAsync(connection, module, next.Manifest, approval, cancellationToken).ConfigureAwait(false);
         await ChangeVersionAsync(connection, module, next, UpdateKind.Update, userId, isAutomatic, cancellationToken).ConfigureAwait(false);
     }, cancellationToken);
 
@@ -29,7 +31,8 @@ public sealed partial class ModuleManager
     /// Goes back to an older version whose package is still stored. Refuses when anything that people entered would be lost, see
     /// <see cref="ModuleObstacles.WouldLoseData"/>.
     /// </summary>
-    public Task RollBackAsync(string id, SemanticVersion version, int? userId, CancellationToken cancellationToken) => ChangeAsync(async (connection, installed) =>
+    /// <param name="approval">As for an update: the older version may need something that the newer one gave up.</param>
+    public Task RollBackAsync(string id, SemanticVersion version, string? approval, int? userId, CancellationToken cancellationToken) => ChangeAsync(async (connection, installed) =>
     {
         EnsureOn();
         var module = Found(installed, id);
@@ -38,8 +41,36 @@ public sealed partial class ModuleManager
             throw new ModuleRefusalException(ModuleObstacles.NotFound);
         var older = await FindAsync(connection, id, version, cancellationToken).ConfigureAwait(false);
         await EnsureFitsAsync(connection, older.Manifest, cancellationToken).ConfigureAwait(false);
+        module = await ApprovedAsync(connection, module, older.Manifest, approval, cancellationToken).ConfigureAwait(false);
         await ChangeVersionAsync(connection, module, older, UpdateKind.Rollback, userId, false, cancellationToken).ConfigureAwait(false);
     }, cancellationToken);
+
+    /// <summary>
+    /// Stores that somebody agreed to what the installed version needs. Only for a module that stands still because nobody did, such as one that was installed
+    /// before this server asked.
+    /// </summary>
+    public Task ApproveAsync(string id, string approval, CancellationToken cancellationToken) => ChangeAsync(async (connection, installed) =>
+    {
+        var module = Found(installed, id);
+        await ApprovedAsync(connection, module, (await FindAsync(connection, id, module.Version, cancellationToken).ConfigureAwait(false)).Manifest, approval, cancellationToken).ConfigureAwait(false);
+    }, cancellationToken);
+
+    /// <summary>Looks whether somebody agreed to all that a version needs, and stores what is new. The list of older agreements stays, so going back is possible.</summary>
+    private async Task<InstalledModule> ApprovedAsync(NpgsqlConnection connection, InstalledModule module, ModuleManifest next, string? approval, CancellationToken cancellationToken)
+    {
+        var needed = ModuleApproval.Of(next, module.IsIsolated);
+        var before = module.Approval ?? new(false, [], []);
+        if (before.Missing(needed) is not { Count: > 0 } missing)
+            return module;
+        if (approval != needed.ToText())
+            throw new ModuleRefusalException(ModuleObstacles.NotApproved, string.Join(", ", missing));
+        var all = new ModuleApproval(needed.IsInside, [.. before.Network.Union(needed.Network).Order(StringComparer.Ordinal)], [.. before.Events.Union(needed.Events).Order(StringComparer.Ordinal)]);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await connection.RunAsync("""UPDATE "Modules" SET "Approval" = $2 WHERE "ModuleId" = $1""", cancellationToken, module.Id, all.ToText()).ConfigureAwait(false);
+        host.Record(connection, ModuleActions.Approve, next, module.Version, next.Version);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        return module with { Approval = all };
+    }
 
     /// <summary>Which releases of a module are offered, and whether the server installs them by itself.</summary>
     public Task FollowAsync(string id, ReleaseChannel channel, bool isAutomatic, CancellationToken cancellationToken) => ChangeAsync(async (connection, installed) =>
@@ -82,7 +113,9 @@ public sealed partial class ModuleManager
         var id = module.Id;
         var now = await FindAsync(connection, id, module.Version, cancellationToken).ConfigureAwait(false);
         // It must start before anybody notices anything.
-        var running = runtime.Start(next, out var obstacle) ?? throw obstacle!;
+        var (running, obstacle) = await runtime.StartAsync(next, module, cancellationToken).ConfigureAwait(false);
+        if (running is null)
+            throw obstacle!;
         await using var runner = running.Runner;
         var updateId = await connection.OneAsync<int>("""
             INSERT INTO "Updates" ("Target", "Kind", "FromVersion", "ToVersion", "Status", "Step", "IsAutomatic", "StartedDate", "UserId") VALUES ($1, $2, $3, $4, $5, $6, $7, now(), $8) RETURNING "UpdateId"
@@ -92,13 +125,13 @@ public sealed partial class ModuleManager
         {
             await connection.RunAsync("""UPDATE "Modules" SET "UpdateId" = $2 WHERE "ModuleId" = $1""", cancellationToken, id, updateId).ConfigureAwait(false);
             await runtime.RefreshAsync(cancellationToken).ConfigureAwait(false);
-            await ChangeTablesAsync(connection, now, next, updateId, kind, userId, cancellationToken).ConfigureAwait(false);
+            await ChangeTablesAsync(connection, module, now, next, updateId, kind, userId, cancellationToken).ConfigureAwait(false);
 
             await StepAsync(connection, updateId, UpdateStep.Confirm).ConfigureAwait(false);
             if (kind == UpdateKind.Update)
                 await runtime.RunAsync(running, Step(ModuleSteps.Updated) with { Request = ModuleRequest.Empty with { Query = new Dictionary<string, string> { ["previous"] = module.Version.ToString() } } }, cancellationToken).ConfigureAwait(false);
             await runtime.RunAsync(running, Step(ModuleSteps.Check), cancellationToken).ConfigureAwait(false);
-            await FinishAsync(connection, next.Manifest, module.Version, updateId, kind, cancellationToken).ConfigureAwait(false);
+            await FinishAsync(connection, next.Manifest, module, updateId, kind, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception error) when (error is ModuleRefusalException or ModuleFailedException or ModuleProblem or NpgsqlException or TimeoutException or OperationCanceledException)
         {
@@ -119,11 +152,11 @@ public sealed partial class ModuleManager
     }
 
     /// <summary>The copy, the trials and the change in one transaction.</summary>
-    private async Task ChangeTablesAsync(NpgsqlConnection connection, ModulePackage now, ModulePackage next, int updateId, UpdateKind kind, int? userId, CancellationToken cancellationToken)
+    private async Task ChangeTablesAsync(NpgsqlConnection connection, InstalledModule module, ModulePackage now, ModulePackage next, int updateId, UpdateKind kind, int? userId, CancellationToken cancellationToken)
     {
         var id = now.Manifest.Id;
-        var user = connection.UserName!;
-        await using var migrations = await store.OpenForMigrationsAsync(cancellationToken).ConfigureAwait(false);
+        await using var tables = await roles.OpenTablesAsync(id, module.IsIsolated, cancellationToken).ConfigureAwait(false);
+        var migrations = tables.Connection;
         await using var transaction = await migrations.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         // A large table may take longer than a page may.
         await migrations.RunAsync($"SET LOCAL lock_timeout TO '{LockSeconds}s'; SET LOCAL statement_timeout TO 0", cancellationToken).ConfigureAwait(false);
@@ -138,7 +171,7 @@ public sealed partial class ModuleManager
         await transaction.SaveAsync("trial", cancellationToken).ConfigureAwait(false);
         try
         {
-            await ModuleCopy.BringBackAsync(migrations, now, updateId, updateId, user, cancellationToken).ConfigureAwait(false);
+            await ModuleCopy.BringBackAsync(tables, now, updateId, updateId, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception error) when (error is PostgresException or ModuleRefusalException { Code: ModuleObstacles.Migration })
         {
@@ -149,26 +182,27 @@ public sealed partial class ModuleManager
         await StepAsync(connection, updateId, UpdateStep.Trial).ConfigureAwait(false);
         if (kind == UpdateKind.Update)
         {
-            await EnsureWayBackAsync(migrations, transaction, next, applied.Count, user, cancellationToken).ConfigureAwait(false);
+            await EnsureWayBackAsync(tables, transaction, next, applied.Count, cancellationToken).ConfigureAwait(false);
             await StepAsync(connection, updateId, UpdateStep.Change).ConfigureAwait(false);
-            await ModuleSchema.MigrateAsync(migrations, next, user, cancellationToken).ConfigureAwait(false);
+            await ModuleSchema.MigrateAsync(tables, next, cancellationToken).ConfigureAwait(false);
         }
         else
-            await GoBackAsync(connection, migrations, transaction, now, next, updateId, cancellationToken).ConfigureAwait(false);
+            await GoBackAsync(connection, tables, transaction, now, next, updateId, cancellationToken).ConfigureAwait(false);
         await migrations.RunAsync("""UPDATE "Modules" SET "Version" = $2, "UpdatedDate" = now(), "UpdatedUserId" = $3 WHERE "ModuleId" = $1""", cancellationToken, id, next.Manifest.Version.ToString(), userId).ConfigureAwait(false);
         await migrations.RunAsync("""UPDATE "Updates" SET "HasCopy" = true WHERE "UpdateId" = $1""", cancellationToken, updateId).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Runs the new migrations and takes them back, on the real rows. The tables must then be built as before.</summary>
-    private static async Task EnsureWayBackAsync(NpgsqlConnection migrations, NpgsqlTransaction transaction, ModulePackage next, int applied, string user, CancellationToken cancellationToken)
+    private static async Task EnsureWayBackAsync(ModuleTables tables, NpgsqlTransaction transaction, ModulePackage next, int applied, CancellationToken cancellationToken)
     {
+        var migrations = tables.Connection;
         if (next.Migrations.Count == applied)
             return;
         var id = next.Manifest.Id;
         var before = await ModuleCopy.ShapeAsync(migrations, id, cancellationToken).ConfigureAwait(false);
         await transaction.SaveAsync("trial", cancellationToken).ConfigureAwait(false);
-        await ModuleSchema.MigrateAsync(migrations, next, user, cancellationToken).ConfigureAwait(false);
+        await ModuleSchema.MigrateAsync(tables, next, cancellationToken).ConfigureAwait(false);
         try
         {
             await ModuleSchema.GoBackAsync(migrations, next, applied, cancellationToken).ConfigureAwait(false);
@@ -184,8 +218,9 @@ public sealed partial class ModuleManager
     }
 
     /// <summary>Takes migrations back when nothing is lost by it, or brings back the copy when nobody wrote anything since it was made.</summary>
-    private static async Task GoBackAsync(NpgsqlConnection connection, NpgsqlConnection migrations, NpgsqlTransaction transaction, ModulePackage now, ModulePackage older, int updateId, CancellationToken cancellationToken)
+    private static async Task GoBackAsync(NpgsqlConnection connection, ModuleTables tables, NpgsqlTransaction transaction, ModulePackage now, ModulePackage older, int updateId, CancellationToken cancellationToken)
     {
+        var migrations = tables.Connection;
         var id = now.Manifest.Id;
         IReadOnlyList<string> losses = [];
         // The older version must have begun with the same changes of tables.
@@ -197,7 +232,7 @@ public sealed partial class ModuleManager
             {
                 await StepAsync(connection, updateId, UpdateStep.Change).ConfigureAwait(false);
                 await ModuleSchema.GoBackAsync(migrations, now, older.Migrations.Count, cancellationToken).ConfigureAwait(false);
-                await ModuleSchema.MigrateAsync(migrations, older, connection.UserName!, cancellationToken).ConfigureAwait(false);
+                await ModuleSchema.MigrateAsync(tables, older, cancellationToken).ConfigureAwait(false);
                 return;
             }
         }
@@ -207,31 +242,31 @@ public sealed partial class ModuleManager
             && before == await ModuleCopy.FingerprintAsync(migrations, id, cancellationToken).ConfigureAwait(false))
         {
             await StepAsync(connection, updateId, UpdateStep.Change).ConfigureAwait(false);
-            await ModuleCopy.BringBackAsync(migrations, older, last.Id, updateId, connection.UserName!, cancellationToken).ConfigureAwait(false);
+            await ModuleCopy.BringBackAsync(tables, older, last.Id, updateId, cancellationToken).ConfigureAwait(false);
             return;
         }
         throw isEarlier ? new(ModuleObstacles.WouldLoseData, string.Join(", ", losses)) : new ModuleRefusalException(ModuleObstacles.OtherTables);
     }
 
-    private async Task FinishAsync(NpgsqlConnection connection, ModuleManifest module, SemanticVersion before, int updateId, UpdateKind kind, CancellationToken cancellationToken)
+    private async Task FinishAsync(NpgsqlConnection connection, ModuleManifest next, InstalledModule before, int updateId, UpdateKind kind, CancellationToken cancellationToken)
     {
         string fingerprint;
-        await using (var migrations = await store.OpenForMigrationsAsync(cancellationToken).ConfigureAwait(false))
-        await using (var look = await migrations.BeginTransactionAsync(cancellationToken).ConfigureAwait(false))
+        await using (var tables = await roles.OpenTablesAsync(before.Id, before.IsIsolated, cancellationToken).ConfigureAwait(false))
+        await using (var look = await tables.Connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false))
         {
-            await ModuleSchema.UnprotectAsync(migrations, ModuleSchema.NameOf(module.Id), cancellationToken).ConfigureAwait(false);
-            fingerprint = await ModuleCopy.FingerprintAsync(migrations, module.Id, cancellationToken).ConfigureAwait(false);
+            await ModuleSchema.UnprotectAsync(tables.Connection, ModuleSchema.NameOf(before.Id), cancellationToken).ConfigureAwait(false);
+            fingerprint = await ModuleCopy.FingerprintAsync(tables.Connection, before.Id, cancellationToken).ConfigureAwait(false);
             // Only looked: the protection of the tables comes back with this.
             await look.RollbackAsync(cancellationToken).ConfigureAwait(false);
         }
         await using (var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false))
         {
             await connection.RunAsync("""UPDATE "Updates" SET "Status" = $2, "Step" = $3, "EndedDate" = now(), "Fingerprint" = $4 WHERE "UpdateId" = $1""", cancellationToken, updateId, nameof(UpdateStatus.Done), nameof(UpdateStep.End), fingerprint).ConfigureAwait(false);
-            await connection.RunAsync("""UPDATE "Modules" SET "UpdateId" = NULL WHERE "ModuleId" = $1""", cancellationToken, module.Id).ConfigureAwait(false);
-            host.Record(connection, kind == UpdateKind.Update ? ModuleActions.Update : ModuleActions.Rollback, module, before, module.Version);
+            await connection.RunAsync("""UPDATE "Modules" SET "UpdateId" = NULL WHERE "ModuleId" = $1""", cancellationToken, before.Id).ConfigureAwait(false);
+            host.Record(connection, kind == UpdateKind.Update ? ModuleActions.Update : ModuleActions.Rollback, next, before.Version, next.Version);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         }
-        await ForgetOldCopiesAsync(connection, module.Id).ConfigureAwait(false);
+        await ForgetOldCopiesAsync(connection, before).ConfigureAwait(false);
     }
 
     /// <summary>After a failure: finds out what the database holds, and brings the version before back when it is not that.</summary>
@@ -247,11 +282,12 @@ public sealed partial class ModuleManager
             try
             {
                 var package = await FindAsync(connection, id, before, cancellationToken).ConfigureAwait(false);
-                await using var migrations = await store.OpenForMigrationsAsync(cancellationToken).ConfigureAwait(false);
+                await using var tables = await roles.OpenTablesAsync(id, module.IsIsolated, cancellationToken).ConfigureAwait(false);
+                var migrations = tables.Connection;
                 await using var transaction = await migrations.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
                 await migrations.RunAsync($"SET LOCAL lock_timeout TO '{LockSeconds}s'; SET LOCAL statement_timeout TO 0", cancellationToken).ConfigureAwait(false);
                 await migrations.RunAsync("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", cancellationToken, ModuleSchema.LockOf(id)).ConfigureAwait(false);
-                await ModuleCopy.BringBackAsync(migrations, package, updateId, updateId, connection.UserName!, cancellationToken).ConfigureAwait(false);
+                await ModuleCopy.BringBackAsync(tables, package, updateId, updateId, cancellationToken).ConfigureAwait(false);
                 await migrations.RunAsync("""UPDATE "Modules" SET "Version" = $2 WHERE "ModuleId" = $1""", cancellationToken, id, before.ToString()).ConfigureAwait(false);
                 await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
                 status = UpdateStatus.Recovered;
@@ -269,14 +305,15 @@ public sealed partial class ModuleManager
         LogPutBack(id, before, status, ModuleRefusalException.FromText(reason).Message);
     }
 
-    private async Task ForgetOldCopiesAsync(NpgsqlConnection connection, string id)
+    private async Task ForgetOldCopiesAsync(NpgsqlConnection connection, InstalledModule module)
     {
+        var id = module.Id;
         try
         {
             foreach (var old in (await UpdateRecord.ReadAsync(connection, id, 1000, CancellationToken.None).ConfigureAwait(false)).Where(one => one.HasCopy).Skip(Math.Max(1, updates.Value.KeptCopies)))
             {
-                await using var migrations = await store.OpenForMigrationsAsync(CancellationToken.None).ConfigureAwait(false);
-                await ModuleCopy.RemoveAsync(migrations, id, old.Id, CancellationToken.None).ConfigureAwait(false);
+                await using var tables = await roles.OpenTablesAsync(id, module.IsIsolated, CancellationToken.None).ConfigureAwait(false);
+                await ModuleCopy.RemoveAsync(tables.Connection, id, old.Id, CancellationToken.None).ConfigureAwait(false);
                 await connection.RunAsync("""UPDATE "Updates" SET "HasCopy" = false WHERE "UpdateId" = $1""", CancellationToken.None, old.Id).ConfigureAwait(false);
             }
         }

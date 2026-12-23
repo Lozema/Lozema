@@ -15,6 +15,10 @@ public static class ModuleHosting
         services.AddOptions<UpdateOptions>().Bind(configuration.GetSection(UpdateOptions.Section));
         services.AddSingleton<IModuleHost, THost>();
         services.AddSingleton<ModuleStore>();
+        services.AddSingleton<ModuleRoles>();
+        services.AddSingleton<ModuleNetwork>();
+        services.AddSingleton<ModuleActivity>();
+        services.AddSingleton<ModuleProcesses>();
         services.AddSingleton<ModuleServices>();
         services.AddSingleton<ModuleRuntime>();
         services.AddSingleton<ModuleManager>();

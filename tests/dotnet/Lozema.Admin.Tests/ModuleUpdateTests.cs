@@ -122,17 +122,17 @@ public sealed class ModuleUpdateTests(UpdateServer server) : IClassFixture<Updat
     private async Task InstallAsync(ModulePackage package)
     {
         await server.Manager.AddAsync(package.ToArray(), null, Now);
-        await server.Manager.InstallAsync(package.Manifest.Id, package.Manifest.Version, null, Now);
+        await server.Manager.InstallAsync(package.Manifest.Id, package.Manifest.Version, (await server.Manager.NeedsAsync(package, Now)).ToText(), null, Now);
         await server.Manager.ActivateAsync(package.Manifest.Id, Now);
     }
 
     private async Task UpdateAsync(ModulePackage package)
     {
         await server.Manager.AddAsync(package.ToArray(), null, Now);
-        await server.Manager.UpdateAsync(package.Manifest.Id, package.Manifest.Version, null, false, Now);
+        await server.Manager.UpdateAsync(package.Manifest.Id, package.Manifest.Version, null, null, false, Now);
     }
 
-    private Task BackAsync(string id, string version) => server.Manager.RollBackAsync(id, SemanticVersion.Parse(version), null, Now);
+    private Task BackAsync(string id, string version) => server.Manager.RollBackAsync(id, SemanticVersion.Parse(version), null, null, Now);
 
     private Task<int> RunAsync(string id, string sql) => server.App.Database.ReadAsync<int>($"SET search_path TO {ModuleSchema.NameOf(id)}; {sql}; SELECT 1");
 
@@ -215,7 +215,7 @@ public sealed class ModuleUpdateTests(UpdateServer server) : IClassFixture<Updat
             "ALTER TABLE notes DROP COLUMN more; ALTER TABLE notes DROP CONSTRAINT notes_above_fkey; ALTER TABLE notes ADD CONSTRAINT notes_above_fkey FOREIGN KEY (above) REFERENCES notes NOT VALID"), texts: new Dictionary<string, string> { [text] = "yes" });
         await server.Manager.AddAsync(bad.ToArray(), null, Now);
         // The constraint is not built as before after the way back, so this one is refused before anything happens.
-        await RefusedAsync(ModuleObstacles.NoWayBack, () => server.Manager.UpdateAsync(id, new(2, 0, 0), null, false, Now));
+        await RefusedAsync(ModuleObstacles.NoWayBack, () => server.Manager.UpdateAsync(id, new(2, 0, 0), null, null, false, Now));
         Assert.Equal(UpdateStatus.Unchanged, (await server.LastAsync(id)).Status);
 
         var harmful = Package(id, "2.0.1", files => files.With("0003_break", "UPDATE notes SET above = NULL, said = 'gone'; DELETE FROM notes WHERE note_id = 10; ALTER TABLE notes ADD COLUMN more text", "ALTER TABLE notes DROP COLUMN more"),
@@ -328,7 +328,7 @@ public sealed class ModuleUpdateTests(UpdateServer server) : IClassFixture<Updat
         Assert.Equal(rows, await RowsAsync(id));
         Assert.Equal("1.0.0 true - -, runs 1.0.0", await StateAsync(id));
 
-        await server.Manager.UpdateAsync(id, new(1, 1, 0), null, false, Now);
+        await server.Manager.UpdateAsync(id, new(1, 1, 0), null, null, false, Now);
         await RunAsync(id, "INSERT INTO notes (list_id, company_id, said) VALUES (1, 1, 'new')");
         await RefusedAsync(ModuleObstacles.WouldLoseData, () => BackAsync(id, "1.0.0"));
         Assert.Equal("new", await server.TextAsync($"SELECT said FROM {ModuleSchema.NameOf(id)}.notes ORDER BY note_id DESC LIMIT 1"));
@@ -430,13 +430,13 @@ public sealed class ModuleUpdateTests(UpdateServer server) : IClassFixture<Updat
         var file = $"{id}-1.2.0.lzmod";
         var whole = server.Files[file];
         server.Files[file] = [.. whole, 0];
-        Assert.Contains("larger", (await RefusedAsync(ModuleObstacles.NotFetched, () => server.Desk.UpdateAsync(id, new(1, 2, 0), null, false, Now))).Values[0], StringComparison.Ordinal);
+        Assert.Contains("larger", (await RefusedAsync(ModuleObstacles.NotFetched, () => server.Desk.UpdateAsync(id, new(1, 2, 0), null, null, false, Now))).Values[0], StringComparison.Ordinal);
         server.Files[file] = [.. whole[..^1], (byte)(whole[^1] ^ 1)];
-        Assert.Contains("differs", (await RefusedAsync(ModuleObstacles.NotFetched, () => server.Desk.UpdateAsync(id, new(1, 2, 0), null, false, Now))).Values[0], StringComparison.Ordinal);
+        Assert.Contains("differs", (await RefusedAsync(ModuleObstacles.NotFetched, () => server.Desk.UpdateAsync(id, new(1, 2, 0), null, null, false, Now))).Values[0], StringComparison.Ordinal);
         // The right checksum on the package of another module.
         server.Publish(server.Offer(Package("test.trojan", "1.2.0")) with { Id = id });
         await server.Source.RefreshAsync(Now);
-        Assert.Contains("another package", (await RefusedAsync(ModuleObstacles.NotFetched, () => server.Desk.UpdateAsync(id, new(1, 2, 0), null, false, Now))).Values[0], StringComparison.Ordinal);
+        Assert.Contains("another package", (await RefusedAsync(ModuleObstacles.NotFetched, () => server.Desk.UpdateAsync(id, new(1, 2, 0), null, null, false, Now))).Values[0], StringComparison.Ordinal);
         Assert.Equal("1.0.0 true - -, runs 1.0.0", await StateAsync(id));
     }
 

@@ -17,12 +17,12 @@ public sealed class ModuleApplication
         ArgumentNullException.ThrowIfNull(module);
         ArgumentNullException.ThrowIfNull(manifest);
         this.module = module;
-        parts = new(manifest);
+        parts = new();
         module.Configure(parts);
-        parts.Problems.AddRange(manifest.Menu.Where(line => !parts.Pages.ContainsKey(line.Page)).Select(line => $"menu: there is no page \"{line.Page}\"."));
+        Registration = new(Entries(parts.Pages), Entries(parts.Actions), Entries(parts.Parts), [.. parts.Events.Select(one => one.Name).Distinct()]);
+        parts.Problems.AddRange(Registration.Problems(manifest));
         if (parts.Problems.Count > 0)
             throw new ModulePackageException(parts.Problems);
-        Registration = new(Entries(parts.Pages), Entries(parts.Actions), Entries(parts.Parts), [.. parts.Events.Select(one => one.Name).Distinct()]);
 
         static IReadOnlyList<ModuleEntry> Entries<T>(Dictionary<string, (string? Right, T Handler)> from) => [.. from.Select(one => new ModuleEntry(one.Key, one.Value.Right))];
     }
@@ -80,7 +80,7 @@ public sealed class ModuleApplication
 
     private static ModuleReply Drawn(ModuleView view) => new() { Title = view.Title, Html = view.Body.ToString(), Scripts = view.Scripts, Styles = view.Styles };
 
-    private sealed class Builder(ModuleManifest manifest) : IModuleBuilder
+    private sealed class Builder : IModuleBuilder
     {
         public Dictionary<string, (string? Right, ModuleViewHandler Handler)> Pages { get; } = [];
         public Dictionary<string, (string? Right, ModuleActionHandler Handler)> Actions { get; } = [];
@@ -88,29 +88,22 @@ public sealed class ModuleApplication
         public List<(string Name, ModuleEventListener Hear)> Events { get; } = [];
         public List<string> Problems { get; } = [];
 
-        public IModuleBuilder Page(string name, string? right, ModuleViewHandler draw) => Add(Pages, "page", name, name, ModuleManifest.IsPage(name), right, draw);
+        public IModuleBuilder Page(string name, string? right, ModuleViewHandler draw) => Add(Pages, "page", name, right, draw);
 
-        public IModuleBuilder Action(string name, string? right, ModuleActionHandler run) => Add(Actions, "action", name, name, ModuleManifest.IsName(name), right, run);
+        public IModuleBuilder Action(string name, string? right, ModuleActionHandler run) => Add(Actions, "action", name, right, run);
 
-        public IModuleBuilder Part(string place, string name, string? right, ModuleViewHandler draw) =>
-            Add(Parts, "part", name, $"{place}/{name}", ModuleManifest.IsName(name) && ModulePlaces.All.Contains(place), right, draw);
+        public IModuleBuilder Part(string place, string name, string? right, ModuleViewHandler draw) => Add(Parts, "part", $"{place}/{name}", right, draw);
 
         public IModuleBuilder On(string eventName, ModuleEventListener hear)
         {
-            if (string.IsNullOrEmpty(eventName) || !eventName.Contains('/', StringComparison.Ordinal))
-                Problems.Add($"event \"{eventName}\": the name needs the core or a module in front, such as core/sales.order/*.");
             Events.Add((eventName, hear));
             return this;
         }
 
-        private Builder Add<T>(Dictionary<string, (string? Right, T Handler)> to, string kind, string name, string key, bool isName, string? right, T handler)
+        private Builder Add<T>(Dictionary<string, (string? Right, T Handler)> to, string kind, string name, string? right, T handler)
         {
-            if (!isName)
-                Problems.Add($"{kind} \"{key}\": use small letters, digits and hyphens, and a place that exists.");
-            if (right is not null && !manifest.Rights.Any(one => one.Key == right))
-                Problems.Add($"{kind} \"{name}\": the right {right} is not in {ModuleManifest.FileName}.");
-            if (!to.TryAdd(key, (right, handler)))
-                Problems.Add($"{kind} \"{key}\" stands there twice.");
+            if (!to.TryAdd(name, (right, handler)))
+                Problems.Add($"{kind} \"{name}\" stands there twice.");
             return this;
         }
     }

@@ -15,7 +15,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Npgsql" />
     <ProjectReference Include="../Lozema.Modules/Lozema.Modules.csproj" />
+    <ProjectReference Include="../Lozema.Modules.Worker/Lozema.Modules.Worker.csproj" />
     <InternalsVisibleTo Include="Lozema.Admin.Tests" />
+    <InternalsVisibleTo Include="Lozema.Modules.Testing" />
     <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>

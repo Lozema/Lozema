@@ -15,6 +15,7 @@ internal sealed class ModuleTestDatabase : IAsyncDisposable
         CREATE TABLE "Modules" ("ModuleId" varchar(40) PRIMARY KEY, "Version" varchar(100) NOT NULL, "IsActive" boolean NOT NULL, "Problem" text, "InstalledDate" timestamptz NOT NULL, "InstalledUserId" integer,
             "UpdatedDate" timestamptz, "UpdatedUserId" integer, "CoreEvent" bigint NOT NULL DEFAULT 0, "ModuleEvent" bigint NOT NULL DEFAULT 0, "EventTries" integer NOT NULL DEFAULT 0,
             "UpdateId" integer, "Channel" varchar(20) NOT NULL DEFAULT 'Stable', "IsAutomatic" boolean NOT NULL DEFAULT false,
+            "IsIsolated" boolean NOT NULL DEFAULT false, "Approval" text, "Stopped" text,
             FOREIGN KEY ("ModuleId", "Version") REFERENCES "ModulePackages");
         CREATE TABLE "ModuleMigrations" ("ModuleId" varchar(40) NOT NULL, "Number" integer NOT NULL, "Name" varchar(60) NOT NULL, "Checksum" varchar(64) NOT NULL, "AppliedDate" timestamptz NOT NULL, PRIMARY KEY ("ModuleId", "Number"));
         CREATE TABLE "ModuleSettings" ("ModuleId" varchar(40) NOT NULL, "CompanyId" integer NOT NULL, "Key" varchar(100) NOT NULL, "Value" jsonb NOT NULL, PRIMARY KEY ("ModuleId", "CompanyId", "Key"));
@@ -24,6 +25,19 @@ internal sealed class ModuleTestDatabase : IAsyncDisposable
             "Status" varchar(20) NOT NULL, "Step" varchar(20) NOT NULL, "Problem" text, "IsAutomatic" boolean NOT NULL, "StartedDate" timestamptz NOT NULL, "EndedDate" timestamptz, "UserId" integer,
             "HasCopy" boolean NOT NULL DEFAULT false, "Fingerprint" text);
         CREATE TABLE "ReleaseLists" ("Source" varchar(100) PRIMARY KEY, "Created" timestamptz, "Content" bytea, "CheckedDate" timestamptz NOT NULL, "Problem" text);
+        CREATE TABLE "ModuleHosts" ("ModuleHostId" integer PRIMARY KEY, "Key" varchar(32) NOT NULL, "Secret" bytea NOT NULL);
+        CREATE TABLE "ModuleRoles" ("Role" varchar(63) PRIMARY KEY, "ModuleId" varchar(40) NOT NULL, "CompanyId" integer);
+        CREATE TABLE "ModuleActivity" ("ModuleId" varchar(40) NOT NULL, "CompanyId" integer NOT NULL, "Hour" timestamptz NOT NULL, "Kind" varchar(20) NOT NULL, "Detail" varchar(200) NOT NULL,
+            "Count" bigint NOT NULL, "Milliseconds" bigint NOT NULL, PRIMARY KEY ("ModuleId", "CompanyId", "Hour", "Kind", "Detail"));
+        CREATE SCHEMA lozema_own;
+        CREATE VIEW lozema_own."Modules" WITH (security_barrier) AS SELECT "ModuleId", "Version", "UpdatedDate", "UpdatedUserId" FROM public."Modules"
+            WHERE "ModuleId" = (SELECT "ModuleId" FROM public."ModuleRoles" WHERE "Role" = session_user) WITH CHECK OPTION;
+        CREATE VIEW lozema_own."ModuleMigrations" WITH (security_barrier) AS SELECT "ModuleId", "Number", "Name", "Checksum", "AppliedDate" FROM public."ModuleMigrations"
+            WHERE "ModuleId" = (SELECT "ModuleId" FROM public."ModuleRoles" WHERE "Role" = session_user) WITH CHECK OPTION;
+        CREATE VIEW lozema_own."ModuleSettings" WITH (security_barrier) AS SELECT "ModuleId", "CompanyId", "Key", "Value" FROM public."ModuleSettings"
+            WHERE "ModuleId" = (SELECT "ModuleId" FROM public."ModuleRoles" WHERE "Role" = session_user) WITH CHECK OPTION;
+        CREATE VIEW lozema_own."Updates" WITH (security_barrier) AS SELECT "UpdateId", "Target", "HasCopy" FROM public."Updates"
+            WHERE "Target" = (SELECT "ModuleId" FROM public."ModuleRoles" WHERE "Role" = session_user) WITH CHECK OPTION;
         """;
 
     private readonly string server;
@@ -50,7 +64,7 @@ internal sealed class ModuleTestDatabase : IAsyncDisposable
         {
             (text.Username, text.Password) = (name, Convert.ToHexString(RandomNumberGenerator.GetBytes(16)));
             (application.Username, application.Password) = (name + "_app", text.Password);
-            await RunAsync(connection, $"CREATE ROLE {name} LOGIN PASSWORD '{text.Password}'; CREATE ROLE {name}_app LOGIN PASSWORD '{text.Password}'", cancellationToken).ConfigureAwait(false);
+            await RunAsync(connection, $"CREATE ROLE {name} LOGIN CREATEROLE PASSWORD '{text.Password}'; CREATE ROLE {name}_app LOGIN PASSWORD '{text.Password}'", cancellationToken).ConfigureAwait(false);
         }
         await RunAsync(connection, $"CREATE DATABASE {name}{(isSuper ? $" OWNER {name}" : "")}", cancellationToken).ConfigureAwait(false);
         var database = new ModuleTestDatabase(server, name, application.ConnectionString, text.ConnectionString, isSuper);
@@ -77,6 +91,7 @@ internal sealed class ModuleTestDatabase : IAsyncDisposable
                 NpgsqlConnection.ClearPool(own);
         await using var connection = new NpgsqlConnection(server);
         await connection.OpenAsync().ConfigureAwait(false);
+        var ofModules = await RolesAsync().ConfigureAwait(false);
         for (var tries = 1; ; tries++)
             try
             {
@@ -88,8 +103,26 @@ internal sealed class ModuleTestDatabase : IAsyncDisposable
                 // The server cleans a new database by itself now and then, and the test user may not stop that.
                 await Task.Delay(200).ConfigureAwait(false);
             }
+        if (ofModules.Length > 0)
+            await RunAsync(connection, $"DROP ROLE IF EXISTS {ofModules}", CancellationToken.None).ConfigureAwait(false);
         if (hasOwnUser)
             await RunAsync(connection, $"DROP ROLE IF EXISTS {name}, {name}_app", CancellationToken.None).ConfigureAwait(false);
+    }
+
+    /// <summary>The users that modules got here. They belong to the whole server, so they do not go away with the database.</summary>
+    private async Task<string> RolesAsync()
+    {
+        try
+        {
+            await using var own = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(OwnerConnectionString) { Pooling = false }.ConnectionString);
+            await own.OpenAsync().ConfigureAwait(false);
+            return await ReadAsync(own, """SELECT string_agg(quote_ident("Role"), ', ') FROM "ModuleRoles" """, CancellationToken.None).ConfigureAwait(false) as string ?? "";
+        }
+        catch (PostgresException)
+        {
+            // The database was not even finished.
+            return "";
+        }
     }
 
 #pragma warning disable CA2100 // Names and the password are made here from digits and letters.

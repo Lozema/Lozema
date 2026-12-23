@@ -36,10 +36,14 @@ public sealed class TestDatabase : IAsyncDisposable
     /// <summary>The server cleans a new database by itself now and then, and the test user may not stop that. It takes a moment, so ask again.</summary>
     public async ValueTask DisposeAsync()
     {
+        // The users that modules got belong to the whole server, so they do not go away with the database.
+        var users = await ReadAsync<bool>("""SELECT to_regclass('"ModuleRoles"') IS NOT NULL""") ? await ReadAsync<string>("""SELECT string_agg(quote_ident("Role"), ', ') FROM "ModuleRoles" """) : null;
         for (var tries = 1; ; tries++)
             try
             {
                 await OnServerAsync($"DROP DATABASE {name} WITH (FORCE)");
+                if (users is not null)
+                    await OnServerAsync($"DROP ROLE IF EXISTS {users}");
                 return;
             }
             catch (PostgresException error) when (error.SqlState == PostgresErrorCodes.InsufficientPrivilege && tries < 50)

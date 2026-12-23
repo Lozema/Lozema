@@ -16,6 +16,8 @@ internal static class ModuleCopy
     private sealed record Column(string Table, string Name, string Type, bool IsOwnType, bool IsIdentity, string? Default);
 
     public static string NameOf(string moduleId, int updateId) => $"{ModuleSchema.NameOf(moduleId)}__copy_{updateId.ToString(CultureInfo.InvariantCulture)}";
+    /// <summary>Whether a schema is a copy of this module, or what was put aside.</summary>
+    public static bool IsNameOf(string moduleId, string schema) => schema.StartsWith(ModuleSchema.NameOf(moduleId) + "__", StringComparison.Ordinal);
     private static string AsideOf(string moduleId, int updateId) => $"{ModuleSchema.NameOf(moduleId)}__aside_{updateId.ToString(CultureInfo.InvariantCulture)}";
 
     /// <summary>Copies every table and the settings of a module, and compares the copy with them.</summary>
@@ -39,13 +41,17 @@ internal static class ModuleCopy
     /// Brings back what a copy holds: the tables as the migrations of the package make them, with the rows of the copy. The tables that stand there now
     /// are not removed, they get another name with the number of the change that needs the copy. Fails when the result differs from the copy in anything.
     /// </summary>
-    public static async Task BringBackAsync(NpgsqlConnection connection, ModulePackage package, int copyId, int updateId, string applicationUser, CancellationToken cancellationToken)
+    public static async Task BringBackAsync(ModuleTables to, ModulePackage package, int copyId, int updateId, CancellationToken cancellationToken)
     {
+        var connection = to.Connection;
         var id = package.Manifest.Id;
         var (own, copy) = (ModuleSchema.NameOf(id), NameOf(id, copyId));
         await connection.RunAsync($"ALTER SCHEMA {Sql.Name(own)} RENAME TO {Sql.Name(AsideOf(id, updateId))}", cancellationToken).ConfigureAwait(false);
+        if (to.Reader != connection.UserName)
+            // They may show the rows of every company now.
+            await connection.RunAsync($"REVOKE ALL ON SCHEMA {Sql.Name(AsideOf(id, updateId))} FROM {Sql.Name(to.Reader)}", cancellationToken).ConfigureAwait(false);
         await connection.RunAsync("""DELETE FROM "ModuleMigrations" WHERE "ModuleId" = $1""", cancellationToken, id).ConfigureAwait(false);
-        await ModuleSchema.MigrateAsync(connection, package, applicationUser, cancellationToken).ConfigureAwait(false);
+        await ModuleSchema.MigrateAsync(to, package, cancellationToken).ConfigureAwait(false);
         await ModuleSchema.UnprotectAsync(connection, own, cancellationToken).ConfigureAwait(false);
 
         var columns = await ColumnsAsync(connection, own, cancellationToken).ConfigureAwait(false);
@@ -72,7 +78,7 @@ internal static class ModuleCopy
         await connection.RunAsync($"""INSERT INTO "ModuleSettings" ("ModuleId", "CompanyId", "Key", "Value") SELECT $1, "CompanyId", "Key", "Value" FROM {Sql.Name(copy)}.{Settings}""", cancellationToken, id).ConfigureAwait(false);
         if (await FingerprintAsync(connection, id, cancellationToken).ConfigureAwait(false) != await OfCopyAsync(connection, copy, cancellationToken).ConfigureAwait(false))
             throw new ModuleRefusalException(ModuleObstacles.NoCopy, "What was brought back differs from the copy.");
-        await ModuleSchema.ProtectAsync(connection, own, applicationUser, cancellationToken).ConfigureAwait(false);
+        await ModuleSchema.ProtectAsync(to, own, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>One text for everything that the tables and settings of a module hold now. The tables must not be protected.</summary>

@@ -7,18 +7,19 @@ export LOZEMA_TEST_DATABASE="Host=localhost;Database=postgres;Username=lozema_te
 dotnet run --project tests
 ```
 
-The user must be allowed to create databases. Each `ModuleTestHost` makes one and removes it. **Never name a server with real data here.**
+The user must be allowed to create databases, and other users for `isolated: true`, which also needs Linux 6.2 or newer. Each `ModuleTestHost` makes one and removes it. **Never name a server with real data here.**
 
 When the user is a superuser, the kit makes an ordinary user for the test, because PostgreSQL does not separate companies for a superuser.
 
 | Method | What it does |
 | --- | --- |
-| `ModuleTestHost.StartAsync()` | Finds `module.json` above the tests, installs and starts the module. `needed` takes packages of other modules. |
+| `ModuleTestHost.StartAsync()` | Finds `module.json` above the tests, installs and starts the module. `needed` takes packages of other modules. `isolated: true` runs it in a closed process. |
 | `PageAsync(name, person, query)` | Draws a page. `ModuleAccessException` without the right |
 | `ActionAsync(name, body, person)` | Runs an action. A mistake of the person comes as `ModuleProblem` |
 | `PartAsync(place, name, person, query)` | Draws a part |
 | `RaiseAsync(eventName, data)` | An event, as the application would send it |
 | `PublishedAsync()` | What the module told others |
+| `Answer` | Answers in the place of the servers that the module asks. Without it, every request fails. |
 | `Database(company)` | The tables, as the module sees them for a company |
 | `CheckMigrationsAsync()` | Takes back all migrations, looks for leftovers, and runs them again |
 | `RestartAsync()` | Off and on again |
@@ -34,4 +35,6 @@ When the user is a superuser, the kit makes an ordinary user for the test, becau
 4. `CheckMigrationsAsync()`.
 5. From the second version on: the update from the version before, with rows in the tables.
 
-[The tests of the example](../../examples/modules/Announcements/tests/AnnouncementsTests.cs) do all five.
+6. All of it with `isolated: true` too, unless your module is only for servers that trust you.
+
+[The tests of the example](../../examples/modules/Announcements/tests/AnnouncementsTests.cs) do all six.

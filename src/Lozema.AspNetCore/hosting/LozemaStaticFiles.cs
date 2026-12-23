@@ -74,6 +74,8 @@ public static partial class LozemaStaticFiles
         }
         if (Compressible().IsMatch(name))
             headers.Append(HeaderNames.Vary, HeaderNames.AcceptEncoding);
+        // Everybody can read these files anyway. A closed frame has no origin of its own, and gets scripts and fonts only this way.
+        headers.AccessControlAllowOrigin = "*";
         // With a version, or a hash of the content in the name, a new file gets a new address.
         if (context.Request.Query.ContainsKey("v") || HashInName().IsMatch(name))
             headers.CacheControl = "public, max-age=31536000, immutable";
