@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { call, LANGUAGES, open, sql } from './app.ts';
 
@@ -18,7 +19,7 @@ const WORDS = {
 const AXE = fs.readFileSync(path.join(ROOT, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 const levels = (product: number) => sql<string>(`SELECT to_json(sum("OnHand") || ' ' || sum("Reserved")) FROM "WarehouseStock" WHERE "ProductId" = ${product}`);
@@ -114,8 +115,9 @@ describe.each(LANGUAGES)('%s', lang => {
     /* The ledger names every movement of the product, newest first. The damaged one lies apart. */
     await page.goto(`/stock-movements?q=OW-97${lang === 'ar' ? 1 : 2}1`);
     await expect.poll(() => page.locator('.slick-row').count()).toBe(9);
-    expect(sql(`SELECT json_agg("Kind" || ' ' || "OnHandChange" || ' ' || "ReservedChange" || ' ' || "QuarantineChange" ORDER BY "MovementId") FROM "StockMovements" WHERE "ProductId" = ${id}`))
-      .toEqual(['opening 6 0 0', 'receipt 4 0 0', 'reserve 0 5 0', 'release 0 -5 0', 'reserve 0 5 0', 'shipment -2 -2 0', 'shipment -3 -3 0', 'return 2 0 0', 'quarantine 0 0 1']);
+    /* One of the three came back damaged. It lies in quarantine, apart from the stock. */
+    expect(sql(`SELECT json_agg("Kind" || ' ' || "OnHandChange" || ' ' || "ReservedChange" || CASE WHEN "QuarantineChange" <> 0 THEN ' ' || "QuarantineChange" ELSE '' END ORDER BY "MovementId") FROM "StockMovements" WHERE "ProductId" = ${id}`))
+      .toEqual(['opening 6 0', 'receipt 4 0', 'reserve 0 5', 'release 0 -5', 'reserve 0 5', 'shipment -2 -2', 'shipment -3 -3', 'return 2 0', 'quarantine 0 0 1']);
     expect(await problems(page)).toEqual([]);
     await page.context().close();
   });

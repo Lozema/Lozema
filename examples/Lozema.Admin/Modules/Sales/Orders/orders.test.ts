@@ -49,6 +49,8 @@ test('a draft: the tax is rounded line by line, and what was agreed stays when o
 
   const stored = { OrderId: 1, CustomerName: 'سامي', OrderDate: '', Status: 'new', Payment: 'card', Version: 1, Total: 0, Lines: [{ OrderLineId: 1, ProductId: 1, Quantity: 2, Price: 4 }, { OrderLineId: 2, Quantity: 1, Price: 4 }, { OrderLineId: 3, ProductId: 1, Quantity: 4, Cancelled: 1, Price: 4 }, { OrderLineId: 4, ProductId: 2, Quantity: 1, Cancelled: 1, Price: 4 }] };
   expect(draftOf(stored, [chair, table])).toEqual({ CustomerName: 'سامي', CustomerEmail: '', CustomerLanguage: 'ar', Payment: 'card', Lines: [{ ...chair, Price: 4, Quantity: 5 }], Discount: null, Shipping: null });
+  /* The form sends both back, so losing them here would empty them in the order. */
+  expect(draftOf({ ...stored, CustomerEmail: 'sami@example.com', CustomerLanguage: 'en' }, [])).toMatchObject({ CustomerEmail: 'sami@example.com', CustomerLanguage: 'en' });
 });
 
 test('a discount is shared out by price, its parts add up, and it lowers the tax', () => {

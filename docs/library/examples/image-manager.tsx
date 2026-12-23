@@ -30,7 +30,8 @@ function Images({ t, first, readOnly = false }: { t: Words; first: ManagedImage[
         maxImages={6}
         onAdd={async (file, { signal, onProgress }) => {
           onProgress(0.4);
-          await wait(file.name.includes('slow') ? 3000 : 60);
+          /* As `fetch` with the signal does: it ends as soon as somebody stops it. */
+          await Promise.race([wait(file.name.includes('slow') ? 30_000 : 60), new Promise(resolve => { signal.addEventListener('abort', resolve); })]);
           if (signal.aborted) return;
           note(`add ${file.name}`);
           if (file.name.includes('fail') && !log.includes(`add ${file.name}`)) throw new Error(t('الملف ليس صورة سليمة.', 'The file is not a good image.'));

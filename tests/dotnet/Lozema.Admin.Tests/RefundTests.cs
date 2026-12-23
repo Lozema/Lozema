@@ -86,6 +86,7 @@ public sealed class RefundTests(AdminServer server)
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
         using var finance = await server.WithRightsAsync("test-refund-twice", OrderPermissions.ApproveRefunds, OrderPermissions.CompleteRefunds, OrderPermissions.Payments);
         var order = await OrderAsync(admin, "Confirm", 0, 0, (await ProductAsync(admin, 10), 2));
+        await server.Database.ReadAsync<int>(Sql($"""UPDATE "Orders" SET "CustomerEmail" = 'customer@example.com' WHERE "OrderId" = {order} RETURNING 1"""));
         await StepAsync(admin, order, "OrderMoney/Pay", Payment(23));
         var state = await StepAsync(admin, order, "Order/Cancel");
         var id = Refund(state);
@@ -109,6 +110,7 @@ public sealed class RefundTests(AdminServer server)
         Assert.Equal((23, 0), (Money(state).GetProperty("Refunded").GetDecimal(), Money(state).GetProperty("Unclaimed").GetDecimal()));
         Assert.Equal("completed -23, approved -23, requested -23, refused -23, requested -23, cancel -23, payment 23", History(state));
         Assert.Equal("TooMuch", await RefusedAsync(admin, order, "OrderMoney/RequestRefund", new { Amount = 1, Reason = "مرة أخرى" }));
+        Assert.Equal("order.cancelled, order.refundApproved, order.refundCompleted", await server.Database.ReadAsync<string>(Sql($"""SELECT string_agg("Kind", ', ' ORDER BY "MailMessageId") FROM "MailMessages" WHERE "RecordId" = {order} AND "Kind" LIKE 'order.%'""")));
     }
 
     /// <summary>Amounts that do not divide, taken back piece by piece: every cent goes back, and not one more.</summary>

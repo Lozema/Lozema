@@ -1,5 +1,6 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { call, LANGUAGES, open, sql } from './app.ts';
 
 /* AD-02.3: search and filters among 500 people. Every tenth is switched off, every fifth is an editor, and the search finds a name however it is written. */
@@ -11,7 +12,7 @@ const PATIENCE = 500;
 let browser: Browser;
 let editor = 0;
 beforeAll(async () => {
-  browser = await chromium.launch();
+  browser = await launch();
   editor = sql<number>(`SELECT to_json("RoleId") FROM "Roles" WHERE "RoleKey" = 'editor'`);
   sql(`WITH u AS (
       INSERT INTO "Users" ("Username", "NormalizedUsername", "DisplayName", "Email", "NormalizedEmail", "Source", "PasswordHash", "PasswordSalt", "IsActive", "InsertDate", "InsertUserId")

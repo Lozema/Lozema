@@ -48,6 +48,7 @@ export const SCENES: Scene[] = [
   { name: 'customer-notices', address: '/settings/customer-notices' },
   { name: 'customer-notice', address: '/settings/customer-notices/order.confirmed/email' },
   { name: 'order-messages', address: '/orders/{order}/messages' },
+  { name: 'usage-report', address: '/settings/usage-report' },
   { name: 'audit', address: '/audit' },
   { name: 'audit-retention', address: '/audit/retention' },
   { name: 'profile', address: '/account/profile' },

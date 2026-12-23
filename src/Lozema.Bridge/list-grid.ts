@@ -52,7 +52,8 @@ export abstract class ListGrid<Item, Filters, Options extends { filters: Filters
       }
       return box;
     } };
-    return [...columns.filter(column => !column.field), card];
+    const first = columns.findIndex(column => column.field);
+    return columns.flatMap((column, at) => (at === first ? card : column.field ? [] : column));
   }
   /**
    * Shares out the width of the list. What is missing is taken from the columns, down to the `minWidth` of each, so the last one is not cut, which can make

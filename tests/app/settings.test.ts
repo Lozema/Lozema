@@ -1,18 +1,19 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { LANGUAGES, open } from './app.ts';
 
 /* AD-05.1 and F-072. Every page with settings of the system names the default beside the setting. */
 const WORDS = {
-  ar: { default: 'الافتراضي', off: 'الافتراضي: متوقف.', port: 'الافتراضي: 587.', notices: 'الافتراضي: داخل النظام فقط.', wrong: 'عنوان البريد غير صحيح' },
-  en: { default: 'default', off: 'Default: off.', port: 'Default: 587.', notices: 'Default: in the app only.', wrong: 'This is not an email address' },
+  ar: { default: 'الافتراضي', off: 'الافتراضي: متوقف.', on: 'الافتراضي: يعمل.', port: 'الافتراضي: 587.', notices: 'الافتراضي: داخل النظام فقط.', wrong: 'عنوان البريد غير صحيح' },
+  en: { default: 'default', off: 'Default: off.', on: 'Default: on.', port: 'Default: 587.', notices: 'Default: in the app only.', wrong: 'This is not an email address' },
 };
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch(); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 async function isAccessible(page: Page, what: string) {
@@ -28,8 +29,13 @@ describe.each(LANGUAGES)('%s', lang => {
     const page = await open(browser, `app-${lang}`, '/settings');
     const main = page.locator('main');
     expect(await main.locator('label', { has: page.locator('input[value="30"]') }).innerText()).toContain(w.default);
-    expect(await main.locator('label', { hasText: `(${w.default})` }).count()).toBe(1);
-    expect(await main.innerText()).toContain(w.off);
+    expect(await main.locator('label', { hasText: `(${w.default})` }).count()).toBe(2);
+    expect(await main.locator('label', { has: page.locator('input[value="unshipped"]') }).innerText()).toContain(w.default);
+    const text = await main.innerText();
+    expect(text).toContain(w.off);
+    /* Damaged returns are paid back, and a refund needs another person. */
+    expect(text.split(w.on)).toHaveLength(3);
+    for (const name of ['refundsDamaged', 'refundNeedsSecond']) expect(await main.locator(`input[name=${name}]`).isChecked()).toBe(true);
     await isAccessible(page, 'settings');
 
     await page.goto('/settings/mail');

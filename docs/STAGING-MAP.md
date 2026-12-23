@@ -42,7 +42,8 @@ The component library and the theme editor stand beside the application, behind 
 | Mail server, after a button | /settings/mail/test | Settings | Leads back to the page above |
 | Mail server, after a button | /settings/mail/again | Settings | Leads back to the page above |
 | Customer notifications | [/settings/customer-notices](https://staging.lozema.com/settings/customer-notices) | Settings | Which steps of an order the customer is told about |
-| Text of a customer notification | [/settings/customer-notices/order.confirmed/email](https://staging.lozema.com/settings/customer-notices/order.confirmed/email) | Settings | Arabic and English text, what it can name, a preview |
+| Text of a customer notification | /settings/customer-notices/{event}/{channel} | Settings | Arabic and English text, what it can name, a preview |
+| Usage report | [/settings/usage-report](https://staging.lozema.com/settings/usage-report) | Settings | The most that a report can hold. No receiver is set there, so nobody can agree and nothing is sent |
 | Add-on modules | [/modules](https://staging.lozema.com/modules) | `Modules:Manage` | Adding a package, installing, turning on and off, removing, new versions, the way back, the history, what a module can reach, its activity and the emergency stop. Needs the key of a publisher in the settings |
 | Page of a module | /m/{module}/{page} | A right of the module | Only when a module is installed |
 | Page of a closed module, inside its frame | /m/{module}/frame/{kind}/{name} | A right of the module | Opened by itself it leads to the page |

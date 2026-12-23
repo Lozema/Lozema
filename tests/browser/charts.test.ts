@@ -25,11 +25,12 @@ const words = {
 /* The picture takes the width of its box a moment after the page did. */
 const drawn = (page: Page) => page.waitForFunction(() => [...document.querySelectorAll('.lz-chart-plot')].every(e => Number(e.firstElementChild!.getAttribute('width')) === e.clientWidth));
 
+const chart = (page: Page, title: string) => page.locator('figure').filter({ has: page.getByRole('img', { name: title }) });
+
 describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   const w = words[lang];
   const [later, earlier] = lang === 'ar' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
   const open = (name = 'charts', options: BrowserContextOptions = {}) => openExample(browser, server, name, lang, { viewport: { width: 1200, height: 900 }, ...options });
-  const chart = (page: Page, title: string) => page.locator('figure').filter({ has: page.getByRole('img', { name: title }) });
 
   test('the direction of time and both ends are shown and read out', async () => {
     const page = await open();
@@ -74,24 +75,6 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     expect(await said()).toContain(`12/12/2026: ${w.now} ${w.missing}, ${w.before} `);
     await page.keyboard.press('Escape');
     expect(await sales.locator('.lz-chart-tip').count()).toBe(0);
-    await page.close();
-  });
-
-  test('the mouse and a finger read the nearest point', async () => {
-    const page = await open('charts', { hasTouch: true });
-    const sales = chart(page, w.sales);
-    const plot = sales.locator('.lz-chart-plot');
-    await plot.scrollIntoViewIfNeeded();
-    const box = (await plot.boundingBox())!;
-    const lateSide = lang === 'ar' ? box.x + 12 : box.x + box.width - 12;
-    await page.mouse.move(lateSide, box.y + 100);
-    expect(await sales.locator('.lz-chart-tip > bdi').textContent()).toBe('22/12/2026');
-    await page.mouse.move(lateSide, box.y - 60);
-    expect(await sales.locator('.lz-chart-tip').count()).toBe(0);
-    await page.touchscreen.tap(lateSide, box.y + 100);
-    await sales.locator('.lz-chart-tip').waitFor();
-    const tip = (await sales.locator('.lz-chart-tip').boundingBox())!;
-    expect(tip.x >= box.x && tip.x + tip.width <= box.x + box.width).toBe(true);
     await page.close();
   });
 
@@ -183,6 +166,28 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     const text = (name: string) => page.getByRole('meter', { name }).getAttribute('aria-valuetext');
     expect([await text(w.users), await text(w.stock)]).toEqual([expect.stringContaining(w.near), expect.stringContaining(w.past)]);
     expect(await page.locator('.lz-ranked li').filter({ hasText: w.shelf }).last().locator('.lz-num').textContent()).toContain('0.00');
+    await page.close();
+  });
+});
+
+/* On its own: the reading of a chart ends when its page loses the focus, and Firefox gives the focus to the page that opened last. */
+describe.each(['ar', 'en'] as const)('%s, alone', lang => {
+  const w = words[lang];
+  test('the mouse and a finger read the nearest point', async () => {
+    const page = await openExample(browser, server, 'charts', lang, { viewport: { width: 1200, height: 900 }, hasTouch: true });
+    const sales = chart(page, w.sales);
+    const plot = sales.locator('.lz-chart-plot');
+    await plot.scrollIntoViewIfNeeded();
+    const box = (await plot.boundingBox())!;
+    const lateSide = lang === 'ar' ? box.x + 12 : box.x + box.width - 12;
+    await page.mouse.move(lateSide, box.y + 100);
+    expect(await sales.locator('.lz-chart-tip > bdi').textContent()).toBe('22/12/2026');
+    await page.mouse.move(lateSide, box.y - 60);
+    expect(await sales.locator('.lz-chart-tip').count()).toBe(0);
+    await page.touchscreen.tap(lateSide, box.y + 100);
+    await sales.locator('.lz-chart-tip').waitFor();
+    const tip = (await sales.locator('.lz-chart-tip').boundingBox())!;
+    expect(tip.x >= box.x && tip.x + tip.width <= box.x + box.width).toBe(true);
     await page.close();
   });
 });

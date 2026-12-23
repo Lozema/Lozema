@@ -1,5 +1,6 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { LANGUAGES, open, sql } from './app.ts';
 import { check } from './check.ts';
 
@@ -9,7 +10,7 @@ const WORDS = {
   en: { confirm: 'Confirm order', confirmed: 'Confirmed', next: 'Next record', previous: 'Previous record', back: 'Back to the list', draft: 'Draft' },
 };
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 /** Three orders of one customer, for a product with enough of it. The newest one stands first in the list. */
