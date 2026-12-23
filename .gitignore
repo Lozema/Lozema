@@ -168,4 +168,5 @@ artifacts/
 
 # Copied from src/Lozema.Core by the build
 src/Lozema.AspNetCore/wwwroot/
+/src/Lozema.Bridge/wwwroot/
 .base/
