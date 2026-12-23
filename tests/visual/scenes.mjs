@@ -65,7 +65,7 @@ const bridge = (part, title, lang) => `<title>Lozema</title><link rel="home" id=
 <link rel="stylesheet" href="/_content/Lozema.Bridge/framework-${lang === 'ar' ? 'rtl' : 'ltr'}.css"><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css"><link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge.css">
 <style>.x-bridge{padding:var(--lozema-page-gap)}.x-bridge>[data-at=grid]:not(:empty){block-size:26rem;margin-block-start:1rem}</style>
 <body data-part="${part}"><main class="x-bridge"><h1>${title}</h1><div data-at="toolbar"></div><div data-at="fields" class="s-Form"></div><div data-at="grid"></div></main>
-${['Serenity.Assets/bootstrap/js/bootstrap.bundle.min.js', '_content/flatpickr/flatpickr.min.js', '_content/flatpickr/l10n/ar.js', 'Serenity.SleekGrid/index.global.min.js', 'Serenity.Corelib/index.global.min.js', 'tests/visual/bridge-page.js'].map(src => `<script src="/${src}"></script>`).join('')}`;
+${['Serenity.Assets/bootstrap/js/bootstrap.bundle.min.js', '_content/flatpickr/flatpickr.min.js', '_content/flatpickr/l10n/ar.js', 'Serenity.SleekGrid/index.global.min.js', '_content/Lozema.Bridge/lozema-bridge.global.js', 'Serenity.Corelib/index.global.min.js', 'tests/visual/bridge-page.js'].map(src => `<script src="/${src}"></script>`).join('')}`;
 /* The live examples of the component library, drawn by React. A checkout that lacks an example has no picture of it. */
 const EXAMPLES = ['shared'];
 const example = name => `<main class="x-base" data-example="${name}"></main><script type="module" src="/docs/library/dist/examples.js"></script>`;

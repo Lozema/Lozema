@@ -3,6 +3,7 @@
   "src/Lozema.Core/dist/lozema-core.css": { "gzip": 12000 },
   "src/Lozema.Core/dist/lozema-core.js": { "gzip": 6000 },
   "src/Lozema.Bridge/dist/lozema-bridge.css": { "gzip": 12000 },
+  "src/Lozema.Bridge/dist/lozema-bridge.global.js": { "gzip": 3200 },
   "src/Lozema.Core/dist/fonts": { "raw": 340000 },
   "src/Lozema.React/dist/lozema-react.js": { "gzip": 800 }
 }
