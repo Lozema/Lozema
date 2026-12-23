@@ -59,16 +59,22 @@ async function compare(before, now) {
       const pixels = i => { const c = new OffscreenCanvas(w, h).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, w, h); };
       const [p, q] = [pixels(x), pixels(y)];
       let count = 0;
-      for (let k = 0; k < p.data.length; k += 4) if (Math.abs(p.data[k] - q.data[k]) + Math.abs(p.data[k + 1] - q.data[k + 1]) + Math.abs(p.data[k + 2] - q.data[k + 2]) > 24) { count++; q.data.set([255, 0, 160, 255], k); }
+      const area = [w, h, 0, 0];
+      for (let k = 0; k < p.data.length; k += 4) if (Math.abs(p.data[k] - q.data[k]) + Math.abs(p.data[k + 1] - q.data[k + 1]) + Math.abs(p.data[k + 2] - q.data[k + 2]) > 24) {
+        const [left, top] = [k / 4 % w, Math.floor(k / 4 / w)];
+        area.splice(0, 4, Math.min(area[0], left), Math.min(area[1], top), Math.max(area[2], left), Math.max(area[3], top));
+        count++;
+        q.data.set([255, 0, 160, 255], k);
+      }
       const canvas = new OffscreenCanvas(w, h);
       canvas.getContext('2d').putImageData(q, 0, 0);
       const bytes = new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer());
       let marked = '';
       for (let k = 0; k < bytes.length; k += 8192) marked += String.fromCharCode(...bytes.subarray(k, k + 8192));
-      return { count, sameSize: x.width === y.width && x.height === y.height, marked: btoa(marked) };
+      return { count, area, sameSize: x.width === y.width && x.height === y.height, marked: btoa(marked) };
     }, [old.toString('base64'), fresh.toString('base64')]);
     if (r.count <= NOISE && r.sameSize) { result.same++; continue; }
-    result.changed.push({ name, pixels: r.count, sameSize: r.sameSize, before: old, now: fresh, marked: Buffer.from(r.marked, 'base64') });
+    result.changed.push({ name, where: `${r.count} pixels between ${r.area[0]},${r.area[1]} and ${r.area[2]},${r.area[3]}${r.sameSize ? '' : ', another size'}`, before: old, now: fresh, marked: Buffer.from(r.marked, 'base64') });
   }
   await page.close();
   return result;
@@ -85,7 +91,7 @@ if (process.argv.includes('--self-test')) {
   const hit = new Set(changed.changed.map(c => c.name));
   if (!good) for (const name of plain.keys()) if (/\/haly-(ar|en)-/.test(name) !== hit.has(name)) console.log(`- ${hit.has(name) ? 'changed, but should not' : 'planted color not found'}: ${name}`);
   if (!good) for (const c of equal.changed) {
-    console.log(`- drawn differently: ${c.name}, ${c.pixels} pixels`);
+    console.log(`- drawn differently: ${c.name}, ${c.where}`);
     for (const part of ['before', 'now', 'marked']) write(path.join(OUT, 'self-test', part, `${c.name}.png`), c[part]);
   }
   code = good ? 0 : 1;
@@ -97,7 +103,7 @@ if (process.argv.includes('--self-test')) {
   const r = await compare(base, now);
   for (const c of r.changed) for (const part of ['before', 'marked']) write(path.join(OUT, part, `${c.name}.png`), c[part]);
   const accepted = process.env.DESIGN_CHANGE === 'true';
-  const summary = [`Visual regression: ${now.size} pictures, ${r.same} the same, ${r.changed.length} changed, ${r.missing.length} missing, ${r.added.length} new.`, ...r.changed.map(c => `- changed: ${c.name}, ${c.pixels} pixels`), ...r.missing.map(m => `- missing: ${m}`)].join('\n');
+  const summary = [`Visual regression: ${now.size} pictures, ${r.same} the same, ${r.changed.length} changed, ${r.missing.length} missing, ${r.added.length} new.`, ...r.changed.map(c => `- changed: ${c.name}, ${c.where}`), ...r.missing.map(m => `- missing: ${m}`)].join('\n');
   write(path.join(OUT, 'report.md'), `${summary}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
   console.log(summary);
