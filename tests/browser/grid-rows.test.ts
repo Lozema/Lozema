@@ -141,6 +141,50 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('an open cell keeps what is typed when the grid is measured again', async () => {
+    const { page } = await open(lang, 'edit');
+    await cell(page, 1, 0).click();
+    await page.keyboard.press('Enter');
+    await page.locator('.lz-cell-input').fill('Desk');
+    /* As the framework does when the window changes. */
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>('[data-at="grid"]')!.style.blockSize = '260px';
+      const { slickGrid } = (window as any).list;
+      slickGrid.resizeCanvas();
+      /* Its layout for a narrow window, and back. */
+      for (const autoHeight of [true, false]) {
+        slickGrid.setOptions({ autoHeight });
+        slickGrid.resizeCanvas();
+      }
+    });
+    expect(await page.locator('.lz-cell-input').evaluate((input: HTMLInputElement) => [input.value, input === document.activeElement])).toEqual(['Desk', true]);
+    await page.keyboard.press('Enter');
+    expect(await cell(page, 1, 0).innerText()).toBe('Desk');
+    expect(await changed(page)).toBe(1);
+    /* The grid draws its last row anew each time. */
+    const last = await page.evaluate(() => {
+      const { slickGrid } = (window as any).list;
+      slickGrid.scrollRowIntoView(slickGrid.getDataLength() - 1);
+      return slickGrid.getDataLength() - 1;
+    });
+    await cell(page, last, 0).dblclick();
+    await page.locator('.lz-cell-input').fill('Lamp');
+    await page.evaluate(() => (window as any).list.slickGrid.resizeCanvas());
+    expect(await page.locator('.lz-cell-input').inputValue()).toBe('Lamp');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => (window as any).list.slickGrid.scrollRowIntoView(0));
+    /* A row that is gone takes its open cell along. */
+    await cell(page, 2, 1).click();
+    await cell(page, 3, 1).dblclick();
+    await page.locator('.lz-cell-input').waitFor();
+    await page.evaluate(() => { const { view } = (window as any).list; view.setItems(view.getItems().slice(0, 2)); });
+    await page.waitForFunction(() => document.querySelectorAll('.slick-row').length === 2);
+    expect(await page.locator('.lz-cell-input').count()).toBe(0);
+    await cell(page, 0, 1).dblclick();
+    expect(await page.locator('.lz-cell-input').count()).toBe(1);
+    await page.close();
+  });
+
   test('a wrong value is explained and not taken, and Escape leaves the cell as it was', async () => {
     const { page } = await open(lang, 'edit');
     await type(page, 0, 1, 'many');

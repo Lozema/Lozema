@@ -75,11 +75,13 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     /* the spinner of the page speaks after a second */
     await page.locator('output', { hasText: w.loading }).waitFor({ state: 'attached' });
     await listen(page);
-    await button(page, w.save).click();
-    await button(page, w.save).click();
-    await button(page, w.send).click();
-    await button(page, w.filter).click();
-    await button(page, w.showError).click();
+    /* A toast leaves after some seconds, so the clock of the page goes on only a little for each press. */
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
+    for (const name of [w.save, w.save, w.send, w.filter, w.showError]) {
+      await button(page, name).click();
+      await page.clock.runFor(200);
+    }
     expect(await heard(page)).toEqual([w.saved, w.saved, w.notSent, w.records, w.lost]);
     expect(await page.locator('.lz-toast').count()).toBe(3);
     expect(await page.locator('.lz-toast').evaluateAll(all => all.some(e => e.closest('output, [role="alert"], [role="status"], [aria-live]')))).toBe(false);

@@ -2,6 +2,8 @@ using System.Globalization;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Settings;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using Serenity.Extensions;
 
 namespace Lozema.Admin.Administration;
 
@@ -12,6 +14,9 @@ public sealed class RightsGroup
     public required IReadOnlyDictionary<string, string> Rights { get; init; }
 }
 
+/// <summary>One rule in the words of the reader, and as a regular expression that a script can test.</summary>
+public sealed record PasswordRule(string Text, string Pattern);
+
 /// <summary>What the scripts of the pages need to know of the server.</summary>
 public sealed class PeoplePageModel
 {
@@ -19,12 +24,14 @@ public sealed class PeoplePageModel
     public required int OwnId { get; init; }
     public required string AdministratorKey { get; init; }
     public required IReadOnlyList<RightsGroup> Groups { get; init; }
+    /// <summary>What a new password needs, as the server checks it.</summary>
+    public required IReadOnlyList<PasswordRule> PasswordRules { get; init; }
     /// <summary>Only for the list of people.</summary>
     public SavedViewsResponse? Views { get; init; }
 }
 
 [PageAuthorize(AdministrationPermissions.Security)]
-public sealed class PeoplePages(ITextLocalizer texts, IPermissionKeyLister rights, SavedViews views) : Controller
+public sealed class PeoplePages(ITextLocalizer texts, IPermissionKeyLister rights, SavedViews views, IOptions<MembershipSettings> membership) : Controller
 {
     [HttpGet("~/people")]
     public IActionResult People() => View("~/Modules/Administration/Users/PeoplePage.cshtml", Model(views.Read(User, "people")));
@@ -36,6 +43,7 @@ public sealed class PeoplePages(ITextLocalizer texts, IPermissionKeyLister right
     {
         OwnId = int.Parse(User.GetIdentifier()!, CultureInfo.InvariantCulture),
         AdministratorKey = RoleKeys.Administrator,
+        PasswordRules = [.. PasswordRules()],
         Views = seen,
         Groups = [.. rights.ListPermissionKeys(includeRoles: false).Order(StringComparer.Ordinal).GroupBy(key => key[..(key.IndexOf(':', StringComparison.Ordinal) + 1)])
             .Select(group => new RightsGroup
@@ -44,4 +52,18 @@ public sealed class PeoplePages(ITextLocalizer texts, IPermissionKeyLister right
                 Rights = group.ToDictionary(key => key, key => texts.TryGet("Permission." + key) ?? key),
             })],
     };
+
+    private IEnumerable<PasswordRule> PasswordRules()
+    {
+        var rules = membership.Value;
+        yield return new(string.Format(CultureInfo.CurrentCulture, PeopleTexts.RuleLength.ToString(texts), rules.MinPasswordLength), $"^[^]{{{rules.MinPasswordLength.ToString(CultureInfo.InvariantCulture)},}}$");
+        if (rules.RequireDigit)
+            yield return new(PeopleTexts.RuleDigit.ToString(texts), "[0-9]");
+        if (rules.RequireLowercase)
+            yield return new(PeopleTexts.RuleLower.ToString(texts), "[a-z]");
+        if (rules.RequireUppercase)
+            yield return new(PeopleTexts.RuleUpper.ToString(texts), "[A-Z]");
+        if (rules.RequireNonAlphanumeric)
+            yield return new(PeopleTexts.RuleSymbol.ToString(texts), "[^A-Za-z0-9]");
+    }
 }

@@ -15,6 +15,14 @@ export async function check(page: Page, errors: readonly string[]) {
       const { violations } = await (globalThis as never as { axe: { run: () => Promise<{ violations: { id: string; nodes: { target: unknown }[] }[] }> } }).axe.run();
       return violations.map(({ id, nodes }) => `${id}: ${JSON.stringify(nodes[0]?.target)}`);
     })).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    /* With the names of what sticks out, because that differs from browser to browser. */
+    const { wide, by } = await page.evaluate(() => {
+      /* A part that is placed is only cut by what it is placed in. */
+      const around = (one: Element) => { const { position } = getComputedStyle(one); return position === 'fixed' ? null : position === 'absolute' ? (one as HTMLElement).offsetParent : one.parentElement; };
+      const isCut = (one: Element): boolean => { const box = around(one); return !!box && box !== document.body && box !== document.documentElement && (getComputedStyle(box).overflowX !== 'visible' || isCut(box)); };
+      const out = [...document.body.querySelectorAll('*')].filter(one => { const { left, right } = one.getBoundingClientRect(); return (left < -1 || right > innerWidth + 1) && !isCut(one); });
+      return { wide: document.documentElement.scrollWidth, by: out.slice(0, 5).map(one => `${one.tagName} ${one.className} ${getComputedStyle(one).position} ${JSON.stringify(one.getBoundingClientRect())}`) };
+    });
+    expect(wide, by.join('\n')).toBe(width);
   }
 }

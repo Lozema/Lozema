@@ -1,7 +1,7 @@
 import { formatNumber, place } from '@lozema/core';
 import { Changes, type RowChange } from './changes.ts';
 import { editorOf, type CellEdit } from './editors.ts';
-import { focusCell, gridOf, isArabic, keepFocus, viewOf, type Item, type List } from './framework.ts';
+import { focusCell, gridOf, isArabic, keepEditor, keepFocus, viewOf, type Item, type List } from './framework.ts';
 
 export interface EditOptions {
   /** The columns that can be edited, by their field. */
@@ -166,6 +166,7 @@ export function editCells(list: List, { columns, isLocked, onSave }: EditOptions
       if (document.activeElement === document.body) focusCell(grid);
     },
   });
+  keepEditor(grid);
   grid.onBeforeEditCell.subscribe((event, { item, column }) => {
     hideTip();
     if (!item || !columns[column.field] || isSaving || isLocked?.(item)) event.preventDefault?.();

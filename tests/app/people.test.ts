@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { LANGUAGES, open } from './app.ts';
 
 /* AD-05.4 and IM-03.3. An invitation from the first press to the first page of the new person, what the bell says about it,
@@ -14,7 +15,7 @@ const PASSWORD = 'Of-My-Own-4821';
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch(); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 async function isAccessible(page: Page, what: string) {
@@ -38,7 +39,7 @@ describe.each(LANGUAGES)('%s', lang => {
     const link = await panel.locator('input[readonly]').inputValue();
     await panel.getByRole('button', { name: w.done, exact: true }).click();
 
-    const context = await browser.newContext({ extraHTTPHeaders: { 'x-forwarded-proto': 'https' } });
+    const context = await browser.newContext({ extraHTTPHeaders: { 'x-forwarded-proto': 'https' }, ignoreHTTPSErrors: true });
     const guest = await context.newPage();
     /* The proxy ends HTTPS, so the link says https and the test goes to the same place without it. */
     await guest.goto(new URL(new URL(link).pathname + new URL(link).search, page.url()).href);

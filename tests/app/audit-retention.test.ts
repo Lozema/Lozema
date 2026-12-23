@@ -1,5 +1,6 @@
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { call, LANGUAGES, open, sql } from './app.ts';
 
 /* AD-05.2: how long the audit log is kept, the holds, and the archive, used on the pages and read back from the database. */
@@ -10,7 +11,7 @@ const WORDS = {
 const YEARS = { ar: 7, en: 10 };
 
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch(); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 describe.each(LANGUAGES)('%s', lang => {

@@ -1,11 +1,12 @@
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { LANGUAGES, open, sql } from './app.ts';
 
 let browser: Browser;
 const COUNT = 1050;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   /* Many at the same moment and of the same kind, so that no chosen order alone tells one from the other. */
   sql(`WITH added AS (INSERT INTO "StockMovements" ("Time", "Kind", "ProductId", "ProductCode", "ProductName", "WarehouseId", "OnHandChange", "ReservedChange", "OnHandAfter", "ReservedAfter")
     SELECT timestamptz '2026-01-05 09:00Z' + (n / 300) * interval '1 day', CASE n % 2 WHEN 0 THEN 'receipt' ELSE 'count' END, 999999, 'ZL-100200', 'صنف بحركات كثيرة', (SELECT min("WarehouseId") FROM "Warehouses"), 1, 0, n, 0
@@ -38,7 +39,8 @@ test.each(LANGUAGES)('the stock movements follow while a person scrolls, each on
     await list.evaluate(view => { view.scrollTop = view.scrollHeight; });
     return bar.innerText();
   }, { timeout: 20_000 }).toContain(said('1,050'));
-  expect(seen).toHaveLength(COUNT);
+  /* The page may read an answer before the test does. */
+  await expect.poll(() => seen.length).toBe(COUNT);
   expect(new Set(seen).size).toBe(COUNT);
   /* The other lists keep the number of rows for each page that the reader chose. */
   expect(await page.evaluate(() => localStorage.getItem('lozema-page-size'))).toBeNull();

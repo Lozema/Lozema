@@ -2,14 +2,15 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import { afterAll, beforeAll, expect, inject, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { check } from './check.ts';
 import { open, sql } from './app.ts';
 
 /* A module from its package to its removal, as an administrator does it, with the published application. One after the other: a module is there for everybody. */
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 /** A real proxy in front of the application. When the browser itself sends the headers of a proxy, it asks for permission before each request of a closed frame, as no real browser does. */

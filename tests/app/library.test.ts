@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import { afterAll, beforeAll, expect, inject, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { LANGUAGES } from './app.ts';
 
 /* The component library and the theme editor as the staging server delivers them: under /library, with the security headers of the application. */
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch(); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 test.each(LANGUAGES)('%s: every page of the library works under the rules of the application', async lang => {
