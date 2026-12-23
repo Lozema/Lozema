@@ -46,6 +46,16 @@ public sealed class SessionStore(ISqlConnections connections, IOptions<AccountSe
         return connection.Query<AccountSession>($"""SELECT {Columns} FROM "Sessions" WHERE "SessionId" = @sessionId AND {NotTooOld} AND {SystemSettings.StillUsed}""", new { sessionId }).FirstOrDefault();
     }
 
+    /// <summary>Until the session ends without further use, or because it is too old. Zero when it is over.</summary>
+    public int SecondsLeft(string sessionId)
+    {
+        using var connection = Open();
+        return connection.Query<int>($"""
+            SELECT floor(extract(epoch FROM least("LastSeenDate" + make_interval(mins => (SELECT "SessionMinutes" FROM "SystemSettings")), "CreatedDate" + interval '{LongestHours} hours') - now()))::int
+            FROM "Sessions" WHERE "SessionId" = @sessionId AND {IsOpen}
+            """, new { sessionId }).FirstOrDefault();
+    }
+
     /// <summary>Writes once a minute at most, not on every request.</summary>
     public void Touch(string sessionId, DateTime lastSeen, string? ipAddress)
     {

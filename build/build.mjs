@@ -177,6 +177,8 @@ async function buildAdmin() {
   };
   /* Scripts of the type module are always read as UTF-8, so Arabic needs no escapes. */
   await esbuild.build({ ...shared, entryPoints: [...pages.map(file => ({ in: path.join(dir, 'Modules', file), out: file.replace(/\.tsx?$/, '') })), ...Object.keys(texts).map(language => ({ in: `words:${language}`, out: `words/${language}` }))], outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, charset: 'utf8', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromPage, oneLanguage, fromSource] });
+  /* Alone, because it opens on every page, also on those without the framework and without React. It loads only when a session is about to end. */
+  await esbuild.build({ ...shared, entryPoints: [path.join(dir, 'Modules/Administration/Account/sessionNotice.tsx')], outdir: path.join(out, 'session'), format: 'esm', minify: true, charset: 'utf8', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromSource] });
 }
 
 const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildExamples, 'docs/library/examples/main.tsx'], [buildBridge, 'src/Lozema.Bridge/index.css'], [buildAdmin, 'examples/Lozema.Admin/package.json']];

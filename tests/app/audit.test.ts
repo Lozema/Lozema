@@ -98,3 +98,24 @@ describe.each(LANGUAGES)('%s', lang => {
     await page.context().close();
   });
 });
+
+test.each(LANGUAGES)('the name of a person in an entry shows who that is, and leads there: %s', async lang => {
+  const page = await open(browser, `app-${lang}`, '/');
+  await call(page, 'Sales/Category/Create', { Entity: { ArabicName: `بطاقة ${lang}` } });
+  await page.goto(`/audit?type=Sales.Category&q=${encodeURIComponent(`بطاقة ${lang}`)}`);
+  await page.locator('.slick-row .host-open').first().click();
+  const name = page.getByRole('dialog').getByRole('link', { name: `app-${lang}` });
+  await name.hover();
+  const card = page.locator('.lz-hover-card');
+  const [person] = sql<[{ name: string; role: string }]>(`SELECT json_agg(json_build_object('name', u."DisplayName", 'role', r."RoleName")) FROM "Users" u JOIN "UserRoles" l USING ("UserId") JOIN "Roles" r USING ("RoleId") WHERE u."Username" = 'app-${lang}'`);
+  await card.getByText(person.name, { exact: true }).waitFor();
+  expect(await card.innerText()).toContain(person.role);
+  /* Escape closes the card and leaves the entry open. */
+  await page.keyboard.press('Escape');
+  await card.waitFor({ state: 'detached' });
+  await name.click();
+  await page.waitForURL('**/people?**');
+  await page.locator('.slick-row').first().waitFor();
+  expect(await page.locator('.slick-row').count()).toBe(1);
+  await page.context().close();
+});
