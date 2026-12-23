@@ -143,3 +143,14 @@ Skip link, header, navigation, page title, page actions, filters, content, messa
 ## Privacy
 
 Demo data is invented. No customer or production data is used.
+
+## Changes after preview P3
+
+Shown in the newer previews. They wait for the owner's decisions O-1 and O-4.
+
+- **Shell.** The header is always visible. A back arrow before the logo returns to the previous page of the visit, or to the dashboard, and asks before changes are lost. Two arrows at the foot of the rail close and open the side menu, and the choice is kept.
+- **Closed menu.** Each area opens its page list by pointer, click, Enter or Space. Escape closes it.
+- **Search.** Arabic and English words work in both interfaces.
+- **Lists.** Filters stay in the address and one step clears them. On phones they open in a panel. On desktop, rows scroll inside the table; on small screens the page scrolls.
+- **Audit log.** Search, person, action, record type and dates; the chart is closed at first and the choice is kept.
+- **WF-3, product.** One form in Classic View or Tabbed View. Changing the view keeps input, errors and running uploads. After a failed save the first wrong field opens. Images can be ordered by pointer, buttons or keyboard. Classic stays the default until the owner decides.

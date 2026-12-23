@@ -57,6 +57,12 @@ Rules live on the C# row and form. The browser repeats them only to help the use
 
 New roles start with no rights.
 
+## Points added by the audit
+
+- Global search shows people only to those allowed to see them. The server decides, not the page (F-018, task AD-02.3).
+- Invitations expire and can be withdrawn. Sending needs the mail service (F-071, task AD-05.4).
+- Rights, uploads and saving on the product page pilot are simulated. AD-04.3 needs real checks: SEC-05, SEC-06 and SEC-12.
+
 ## Data and logs
 
 - Logs hold no passwords, codes, cookies or full personal records.

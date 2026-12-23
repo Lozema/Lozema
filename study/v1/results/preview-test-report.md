@@ -1,5 +1,15 @@
 # Preview test report
 
+**This file covers preview P3 only and is kept as its record.** P3 is neither approved nor rejected. The later previews have their own results:
+
+| Preview | Report | Result |
+| --- | --- | --- |
+| Haly White | `white-proposal/docs/06-readiness-report.md` | 42 of 42 runs pass; 11 of 74 findings are not closed |
+| Product page pilot | `pilot-product-page/docs/REPORT.md` | All executed scenarios pass in both layouts and languages |
+| Haly themes, logo and shell | `haly-theme/results/` | All checks pass. `geometry-en-selftest.json` holds a planted fault that must fail |
+
+All of them ran in Chromium on Linux only.
+
 Preview revision **P3**, 2026-12-22, fingerprint `00d2fd04b7c4` (first 12 characters of the SHA-256 of index.html and the asset files, fonts included, in path order). Status: ready for the owner's review, **not approved**.
 
 ## Open it

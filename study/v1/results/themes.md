@@ -1,6 +1,30 @@
 # Lozema themes
 
-Preview revision P3, 2026-12-22. Requested by the owner. Status: ready for review, not approved. The same data for tools: `theme-adjustments.json` and `design-tokens.json`.
+2026-12-23. Status: ready for review, **nothing approved**.
+
+## The six themes
+
+| Shown name | Id, never changes | What it is | Colors locked by | State |
+| --- | --- | --- | --- | --- |
+| Haly Teal | `haly` | Teal actions #138296, brown-gray header #47423E | `haly-theme/haly.tokens.json` | Built in the preview, waits for the owner |
+| Haly Red | `haly-red` | The colors of the owner's own app, main red as in the list given | `haly-theme/haly-red.tokens.json` | Built in the preview, waits for the owner |
+| Haly White | `lozema-white` | White surfaces, near-black main button #171717, blue links and selection | `white-proposal/docs/02-token-specification.md` | Built in the preview; direction called promising, not approved |
+| Haly Blue | `azure-accessible` | Lozema Azure Accessible. **Product default today** | `white-proposal/tests/azure-tokens.lock.json` | Built; waits for the owner |
+| Haly Blue Classic | `azure-classic` | Lozema Azure Classic, the measured colors, 16 weak ones included | Same list | Built; waits for the owner |
+| Haly Blue Dark | `azure-dark` | Lozema Azure Dark | Same list | Built; waits for the owner |
+
+Folders are in `study/v1/`. High contrast stays a separate aid, not a brand theme.
+
+- **Names.** The owner gave every theme a Haly name on 2026-12-22. Only the shown names changed. The words Teal, Classic and Dark are proposals.
+- **Locked values.** 267 token names in the three blue themes and high contrast, in two languages, make 2,136 values. They stay as they are, and a script compares every one. The three newer themes are locked in the same way once the owner approves them.
+- **Default.** Haly Blue in the product. Haly Teal comes first in its own preview only. The owner decides later (O-3).
+- **Logo.** White on its own red box in all six themes. It is not a color token, so no theme value depends on it.
+- **Checks.** Haly Teal: 86 color pairs pass. Haly Red: 89 pass. Haly White: see `white-proposal/results/contrast.json`. Closest to its limit is the main button of Haly Teal, white on #138296, with 4.50 where 4.5 is needed.
+- **Own primitive names.** White uses `gray-*` and `w-*`, because P3 already has `neutral-800` with another value.
+
+## The three blue themes
+
+The rest of this file describes the three themes of preview P3 under their first names: Lozema Azure Classic is now Haly Blue Classic, Lozema Azure Accessible is Haly Blue, and Lozema Azure Dark is Haly Blue Dark. The same data for tools: `theme-adjustments.json` and `design-tokens.json`.
 
 | Theme | Key | What it is | WCAG 2.2 AA contrast |
 | --- | --- | --- | --- |
@@ -12,7 +36,7 @@ A separate **high contrast** switch stays in Settings, Appearance, for people wh
 
 ## How it works
 
-- **One token system.** `tokens.css` has the same 89 color names for every theme. Only the values differ.
+- **One token system.** In P3, `tokens.css` has the same 89 color names for every theme. The later previews add finer names for all themes; the blue themes give them their old values. Only the values differ.
 - **One set of components.** `app.css` never names a theme. A theme is one attribute, `data-lz-theme`, on the page or on any part of it. The comparison page uses this to show three themes at once.
 - **Saved choice.** Settings, Appearance keeps the choice in the browser. In the product it would be stored with the user's account; that is part of task AD-05.
 - **Arabic and English.** Direction and theme are independent, so every theme works in both.

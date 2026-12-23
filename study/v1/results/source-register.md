@@ -34,3 +34,15 @@ The demo's default theme is called "Carbon". It is StartSharp's own theme and is
 ## Wayfinder
 
 The owner linked this skill after asking to continue without it. The spelling differs from "Wayfind" in START.md. It charts open decisions as tickets on an issue tracker, by default one decision per session, and it depends on other skills from the same collection. It does not replace this plan. Installing it stays the owner's choice, and nothing waits for it.
+
+## Added after P3
+
+| Source | Role | Permitted use |
+| --- | --- | --- |
+| Reference demo, theme Carbon Light, measured 2026-12-22 | Audit and Haly White | Measured values and behaviour only. Pictures stay private |
+| 139 pictures of a commercial seller application, supplied by the owner | Colors of Haly Teal | Values only. The pictures are never added to this repository |
+| Color list of the owner's own app, 2026-12-22 | Haly Red | Supplied by the owner for this use |
+| `logo/`, commit `a13cef1`, 2026-12-23 | Official Lozema logo: icon, wordmarks, animated SVG and GIF | Supplied by the owner. Not edited. Red #E52405 |
+| axe-core, Playwright | Tests | Not shipped and not in the repository |
+
+There is no Latin 700 file of IBM Plex Sans Arabic in the previews, so bold figures use weight 600.

@@ -1,16 +1,35 @@
 # Lozema execution plan and task backlog
 
-Version 1, 2026-12-22. Owner: Husam Safari. Prepared by Claude from the 13 instruction files in `study/v1` and the owner decisions of 2026-12-22. The owner-authored prompts are unchanged.
+Version 2, 2026-12-23. Prepared by Claude from the 13 instruction files in `study/v1` and the owner decisions of 2026-12-22 and 2026-12-23. **Nothing in it is approved, and no product code exists.** The owner-authored prompts are unchanged.
 
 ## Rules that apply to every task
 
 - Stages 1 to 7 are research, planning and a standalone HTML preview. Stages 8 to 10 stay **Blocked** until Husam approves both the preview and the implementation plan (gate G1).
 - Arabic and RTL are the starting point of every deliverable. English and LTR are fully supported.
-- Work stays in the local repository. Nothing is pushed to GitHub unless Husam asks.
+- Work goes directly on `main`. Nothing is pushed to GitHub unless Husam asks.
 - Only original or compatibly licensed material enters this repository. Reference screenshots stay private.
 - Status values come from STRUCTURE.md: Proposed, Ready, In Progress, Review, Approved, Blocked. **Review** means Claude has finished and the owner has not yet approved. Only the owner sets Approved.
 - React and Serenity follow option A, the shared design system with a bridge. The free edition's own grids, forms and editors stay, and none is rebuilt without a written reason. This choice does not approve production work.
-- Colors come from measured reference values. No brand color enters before the owner approves the reference-based preview.
+- Six themes are planned. Their ids and values are fixed: a change to a locked value needs a new owner decision.
+- The logo is always white on its own red box, in every theme and size. It comes from the owner's files in `logo/`.
+- Every page uses the shared design system. Automatic checks enforce it, and the component library is the visual reference.
+- Pictures and speed are recorded before production changes, so every later difference is seen.
+- Findings carry truthful statuses: Verified, Partially resolved, Deferred, Accepted difference, Pending production verification.
+- Approvals are separate. A yes to one decision never answers another.
+
+## Open owner decisions
+
+All are open. The full list is in approval-checklist.md.
+
+| ID | Decision | What waits for it |
+| --- | --- | --- |
+| O-1 | Haly design: Haly Teal, Haly Red, logo use, header and side menu | PV-18, IM-01.8, IM-01.9 and, through the baseline, the build after IM-01.1 |
+| O-2 | Look of Haly White | IM-01.7 only |
+| O-3 | Default theme of the product. It stays Haly Blue until decided | QA-06.2 only |
+| O-4 | Product page: Classic, Tabbed or both, the default, and which proposed fields are real | IM-03.6 and AD-04.3 |
+| O-5 | Start of production, naming the preview revision and this plan. This is gate G1 | Every task in stages 8 to 10 |
+| O-6 | Design Freeze. Finding F-002 blocks it until it is proven in production | QA-04.1 |
+| O-7 | Release, publishing and deployment | Anything after QA-04.1 |
 
 ## Branding and naming policy
 
@@ -42,13 +61,13 @@ All components, modules and public APIs of this project use the Lozema name.
 | 3. Component inventory and classification | 2 | 2 Review |
 | 4. Component specifications and design system architecture | 4 | 4 Review |
 | 5. Arabic-first admin panel architecture | 4 | 4 Review |
-| 6. Interactive HTML preview and component catalog | 9 | 9 Review |
-| 7. Research review and implementation planning | 3 | 2 Review, 1 In Progress |
+| 6. Interactive HTML preview and component catalog | 18 | 17 Review, 1 Proposed |
+| 7. Research review and implementation planning | 4 | 3 Review, 1 In Progress |
 | 8. React and TypeScript library implementation | 6 | 6 Blocked |
 | 9. ASP.NET Core admin panel implementation | 5 | 5 Blocked |
-| 10. Testing, documentation, performance and release | 5 | 5 Blocked |
+| 10. Testing, documentation, performance and release | 6 | 6 Blocked |
 
-Total: 50 tasks, 34 before G1 and 16 after it. Stages 8 to 10 are detailed at the end of this file.
+Total: 61 tasks, 44 before G1 and 17 after it. Stages 8 to 10 are detailed at the end of this file.
 
 ## Order of work
 
@@ -57,8 +76,9 @@ Stage 1 sources, routes, features, versions
    -> Stage 2 captures and measurements
    -> Stage 3 inventory -> Stage 4 tokens and specifications
    -> Stage 5 Arabic standard, workflows, architecture
-   -> Stage 6 HTML preview -> Stage 7 review
-   -> G1: Husam approves preview and plan
+   -> Stage 6 HTML preview, audit, themes, logo, product page -> Stage 7 review
+   -> O-1: Husam decides on the design -> PV-18 final preview and baseline
+   -> O-5 = G1: Husam names the preview and the plan and starts production
    -> Stage 8 library -> Stage 9 admin -> Stage 10 release
 ```
 
@@ -477,6 +497,123 @@ Stage 1 sources, routes, features, versions
 | Evidence | themes.md and preview-test-report.md. |
 | Approval | Owner approves the revised design at G1. |
 
+### PV-10 UI and UX audit against the reference
+
+| Field | Detail |
+| --- | --- |
+| Objective | Compare preview P3 with the reference page by page and record every difference before any design approval. |
+| Dependencies | PV-09 |
+| Source instructions | Owner message of 2026-12-22, 13:50 UTC |
+| Required deliverables | white-proposal/docs/01-findings-matrix.md, .csv and .json |
+| Acceptance criteria | Every finding has a severity, a truthful status and a check; the ten High findings are handled before any approval. |
+| Status | Review |
+| Evidence | 74 findings: 44 Verified, 5 Partially resolved, 5 Pending production verification, 1 Deferred, 19 Accepted difference. None is Critical, 10 are High. The report with reference pictures is private. |
+| Approval | Owner approval of the result is open; see approval-checklist.md. |
+
+### PV-11 Haly White theme proposal
+
+| Field | Detail |
+| --- | --- |
+| Objective | Specify and show a white theme next to the three Azure themes, with the corrections from the audit. |
+| Dependencies | PV-10 |
+| Source instructions | Owner messages of 2026-12-22, 13:50, 15:07 and 17:27 UTC |
+| Required deliverables | white-proposal/docs, plan, tests, results and ci; the app is in pilot-product-page/base-app |
+| Acceptance criteria | White follows owner decisions D1 to D9; 2,136 locked values stay equal; shared rules are checked by a script. |
+| Status | Review |
+| Evidence | 42 of 42 runs pass (white-proposal/results/summary.json). 2,136 values compared, 0 changed. The owner called the direction promising, not approved. |
+| Approval | Owner approval of the result is open; see approval-checklist.md. |
+
+### PV-12 Product page pilot in two layouts
+
+| Field | Detail |
+| --- | --- |
+| Objective | Show the product page as Classic View and Tabbed View on one shared form. |
+| Dependencies | PV-11 |
+| Source instructions | Owner message of 2026-12-22, 18:38 UTC |
+| Required deliverables | pilot-product-page (docs/REPORT.md, docs/AUDIT.md, src, tests, results) |
+| Acceptance criteria | Switching layout loses no input, error or running upload; other pages are unchanged; the pilot can be turned off. |
+| Status | Review |
+| Evidence | 30 scenarios pass in both layouts and both languages; 64 of 64 screen sizes; 176 of 176 automatic accessibility checks. Server, uploads and permissions are simulated. Proposed fields are marked and exist in no database. |
+| Approval | Owner approval of the result is open; see approval-checklist.md. Eight pilot decisions are open. |
+
+### PV-13 Haly Teal theme
+
+| Field | Detail |
+| --- | --- |
+| Objective | Add a teal theme with colors measured from the owner's reference pictures. |
+| Dependencies | PV-12 |
+| Source instructions | Owner messages of 2026-12-22, 20:26, 20:32 and 21:17 UTC |
+| Required deliverables | haly-theme/src/haly.tokens.py; haly-theme/haly.tokens.json |
+| Acceptance criteria | Only colors differ from Haly White; every required color pair passes; all other themes keep their values. |
+| Status | Review |
+| Evidence | 86 color pairs pass (results/haly-contrast.json). No automatic accessibility violation at three widths in Arabic and English. The owner chose #47423E for header and rail and approved the direction, not the finished theme. |
+| Approval | Owner approval of the result is open; see approval-checklist.md. |
+
+### PV-14 Haly Red theme
+
+| Field | Detail |
+| --- | --- |
+| Objective | Add a second theme with the exact colors of the owner's own app. |
+| Dependencies | PV-13 |
+| Source instructions | Owner message of 2026-12-22, 21:32 UTC |
+| Required deliverables | haly-theme/src/haly-red.tokens.py; haly-theme/haly-red.tokens.json |
+| Acceptance criteria | Colors equal the owner's list; colors without a match are named; Haly Teal is unchanged. |
+| Status | Review |
+| Evidence | 89 color pairs pass (results/haly-red-contrast.json). 13 colors have no match in the list and keep the Haly Teal value. |
+| Approval | Owner approval of the result is open; see approval-checklist.md. |
+
+### PV-15 Owner's red logo in every theme
+
+| Field | Detail |
+| --- | --- |
+| Objective | Show the logo in white on its own red box in every theme. |
+| Dependencies | PV-13 |
+| Source instructions | Owner messages of 2026-12-22, 21:21, 21:32 and 21:53 to 22:19 UTC |
+| Required deliverables | haly-theme/src/logo.svg, logo-mark.svg, logo-motion.png |
+| Acceptance criteria | The red box fills the header; up to 1199px only the L shows; motion plays once and never with reduced motion. |
+| Status | Review |
+| Evidence | results/logo.json passes. The shape was traced from a picture, with red #E31F01. The owner's vector files arrived later in the folder logo/ (commit a13cef1), with red #E52405; PV-18 replaces the traced shape. |
+| Approval | Owner approval of the result is open; see approval-checklist.md. |
+
+### PV-16 Header, side menu and theme names
+
+| Field | Detail |
+| --- | --- |
+| Objective | Apply the owner's changes to the shell in every theme. |
+| Dependencies | PV-13 |
+| Source instructions | Owner messages of 2026-12-22, 21:53 to 22:19 UTC |
+| Required deliverables | haly-theme/src/build.py |
+| Acceptance criteria | Back arrow before the logo; header always visible; side menu 240px in Arabic and 264px in English; two arrows close and open it; the choice is saved; six themes shown under Haly names with unchanged ids. |
+| Status | Review |
+| Evidence | results/nav.json, back.json and haly-leak.json pass: 3,510 values of the older modes unchanged. |
+| Approval | Owner approval of the result is open; see approval-checklist.md. |
+
+### PV-17 Visual and speed baseline of the previews
+
+| Field | Detail |
+| --- | --- |
+| Objective | Record how the previews look and how fast they are before production changes. |
+| Dependencies | PV-11 |
+| Source instructions | Owner message of 2026-12-22, 17:27 UTC |
+| Required deliverables | white-proposal/results/performance.json and baseline-compare.json; 796 pictures kept outside the repository |
+| Acceptance criteria | Pictures taken twice are equal; speed measured before and after, with limits. |
+| Status | Review |
+| Evidence | 796 pictures compared, 0 changed; 22 speed measures within limits. It covers the three blue themes and White with the older shell. Haly Teal, Haly Red, the logo and the new shell are not in it; see PV-18. |
+| Approval | None. Research is authorized by the owner decisions of 2026-12-22. |
+
+### PV-18 Final preview and new baseline
+
+| Field | Detail |
+| --- | --- |
+| Objective | Bring the approved design into one last preview revision and record it as the reference for production. |
+| Dependencies | PV-14, PV-15, PV-16, PV-17, decision O-1 |
+| Source instructions | Owner rules of 2026-12-22, 17:27 and 21:32 UTC; STRUCTURE G1 |
+| Required deliverables | New preview revision with fingerprint; picture and speed baseline of all six themes |
+| Acceptance criteria | Logo comes from the files in logo/; opening a component page directly gives no script error; the two sample texts that name Serenity are replaced; the preview library shows all six themes; pictures of six themes in two languages and three sizes, taken twice and equal; 2,136 locked values equal. |
+| Status | Proposed |
+| Evidence | None. Not started: it waits for the owner's design decision O-1. |
+| Approval | The owner decides on the design (O-1) first. Preview work only, no production code. |
+
 ## Stage 7. Research review and implementation planning
 
 ### RV-01 Coverage and risk review
@@ -510,13 +647,26 @@ Stage 1 sources, routes, features, versions
 | Field | Detail |
 | --- | --- |
 | Objective | Present the preview and implementation plan and stop. |
-| Dependencies | PV-07, PV-09, RV-02 |
+| Dependencies | PV-07, PV-10, PV-12, PV-14, PV-15, PV-16, PV-17, RV-04 |
 | Source instructions | STRUCTURE G1; prompt 07; project instructions 8; owner review of 2026-12-22, part 6 |
 | Required deliverables | approval-checklist.md; handoff.md |
 | Acceptance criteria | Written approval names the preview revision and the implementation scope. |
 | Status | In Progress |
-| Evidence | P1: the owner did not accept the colors, 2026-12-22. P2 and the plan were approved at 12:22 UTC and put on hold at 12:26 UTC. P3 is submitted. Waiting for the owner. |
+| Evidence | P1: the owner did not accept the colors, 2026-12-22. P2 and the plan were approved at 12:22 UTC and put on hold at 12:26 UTC. P3 was submitted; before deciding, the owner asked for an audit and more themes (PV-10 to PV-16), so P3 is neither approved nor rejected. The Haly preview is now the version to review. Waiting for the owner. |
 | Approval | GATE G1. Only Husam can approve, in writing, both the preview and the plan. |
+
+### RV-04 Plan update of 2026-12-23
+
+| Field | Detail |
+| --- | --- |
+| Objective | Bring the plan and its documents up to date with all work after P3. |
+| Dependencies | RV-02, PV-16, PV-17 |
+| Source instructions | Owner message of 2026-12-23, 04:56 UTC |
+| Required deliverables | task-backlog.md, build-tasks.json, coverage-matrix.md, approval-checklist.md and the related documents |
+| Acceptance criteria | All ten stages and all task fields stay; finished work has evidence; build tasks cover the six themes, logo, shell, both product layouts and all open findings; open decisions stay open. |
+| Status | Review |
+| Evidence | Version 2 of this file. |
+| Approval | Owner approval of the plan is part of G1. |
 
 ## Stage 8. React and TypeScript library implementation
 
@@ -524,50 +674,50 @@ Stage 1 sources, routes, features, versions
 
 | Field | Detail |
 | --- | --- |
-| Objective | Build framework-neutral tokens and CSS. |
-| Dependencies | RV-03 |
-| Source instructions | Prompt 08 |
-| Required deliverables | src/Lozema.Core |
-| Acceptance criteria | Both directions and all three themes pass visual checks; no component style names a theme. |
+| Objective | Build framework-neutral tokens, six themes, the logo and the shared base, with checks and baselines first. |
+| Dependencies | RV-03, PV-18, O-1, O-2 |
+| Source instructions | Prompt 08; owner messages of 2026-12-22, 12:26, 17:27, 20:26 and 21:32 UTC |
+| Required deliverables | src/Lozema.Core; tests/ |
+| Acceptance criteria | 2,136 locked values and the approved values of each newer theme stay equal; no component style names a theme; the logo appears on its red box in all six themes; both directions pass visual checks against the baseline. |
 | Status | Blocked |
 | Evidence | None. |
-| Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
+| Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. Haly White also needs O-2; Haly Teal and Haly Red need O-1. |
 
-### IM-02 React primitives and form controls
+### IM-02 Primitives and form controls
 
 | Field | Detail |
 | --- | --- |
-| Objective | Build typed base components. |
+| Objective | Build the base components on the shared layer, with typed APIs. |
 | Dependencies | IM-01 |
 | Source instructions | Prompt 08 |
-| Required deliverables | src/Lozema.React (base) |
-| Acceptance criteria | Each has typed API, keyboard, RTL, unit and accessibility tests. |
+| Required deliverables | src/Lozema.Core/components (base) |
+| Acceptance criteria | Each has typed API, keyboard, RTL, unit and accessibility tests, and a library page. |
 | Status | Blocked |
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
 
-### IM-03 React navigation, overlays and feedback
+### IM-03 Navigation, overlays, feedback and record pages
 
 | Field | Detail |
 | --- | --- |
-| Objective | Build shell, dialogs, menus and messages. |
-| Dependencies | IM-02 |
-| Source instructions | Prompt 08 |
-| Required deliverables | src/Lozema.React (shell) |
-| Acceptance criteria | Focus and Escape behaviour tested in both directions. |
+| Objective | Build the approved shell, dialogs, search, forms and the shared record page. |
+| Dependencies | IM-01, IM-02, O-1, O-4 |
+| Source instructions | Prompt 08; owner messages of 2026-12-22, 18:38 and 21:53 to 22:19 UTC |
+| Required deliverables | src/Lozema.Core/components (shell, overlays, search, forms, record) |
+| Acceptance criteria | The shell equals the approved preview; Focus and Escape behaviour is tested in both directions; a record keeps its input when the layout changes. |
 | Status | Blocked |
 | Evidence | None. |
-| Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
+| Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. Record page parts also need O-4. |
 
-### IM-04 React data grid and advanced patterns
+### IM-04 React library, data grid and advanced patterns
 
 | Field | Detail |
 | --- | --- |
-| Objective | Build grid, filters, grouping, export and the approved advanced features. |
-| Dependencies | IM-03 |
+| Objective | Build the React components, grid wrapper, charts and the approved advanced features. |
+| Dependencies | IM-01, IM-03, IM-05 |
 | Source instructions | Prompt 08 |
-| Required deliverables | src/Lozema.React (data) |
-| Acceptance criteria | Meets the approved row-count and speed budget. |
+| Required deliverables | src/Lozema.React; charts in src/Lozema.Core |
+| Acceptance criteria | Each component behaves as its core relative; the grid meets the approved row count and speed budget. |
 | Status | Blocked |
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
@@ -577,23 +727,23 @@ Stage 1 sources, routes, features, versions
 | Field | Detail |
 | --- | --- |
 | Objective | Connect Lozema styles and components to Serenity widgets. |
-| Dependencies | IM-01, ST-21 decision |
-| Source instructions | Prompt 08 |
+| Dependencies | IM-01, IM-02 |
+| Source instructions | Prompt 08; ST-21 decision |
 | Required deliverables | src/Lozema.Bridge, the name chosen by the owner on 2026-12-22; STRUCTURE.md still lists it as src/Lozema.Serenity |
-| Acceptance criteria | Works with free packages only; no duplicate runtime without a decision record. |
+| Acceptance criteria | Works with free packages only; no duplicate runtime without a decision record; column names, totals and pages stay in view in the real Serenity grid. |
 | Status | Blocked |
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
 
-### IM-06 Documentation site and playground
+### IM-06 Component library site and playground
 
 | Field | Detail |
 | --- | --- |
-| Objective | Publishable docs with live examples and theme editor. |
+| Objective | Publishable docs with live examples and theme editor. The library is the permanent visual reference. |
 | Dependencies | IM-02 |
-| Source instructions | Prompt 08 |
+| Source instructions | Prompt 08; owner message of 2026-12-22, 17:27 UTC |
 | Required deliverables | docs/ |
-| Acceptance criteria | Every released component has docs in Arabic and English. |
+| Acceptance criteria | Every released component has a page in Arabic and English with its states in all six themes. |
 | Status | Blocked |
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
@@ -605,7 +755,7 @@ Stage 1 sources, routes, features, versions
 | Field | Detail |
 | --- | --- |
 | Objective | Create the ASP.NET Core and Serene application with migrations and seed data. |
-| Dependencies | RV-03, IM-05 |
+| Dependencies | IM-01 |
 | Source instructions | Prompt 09 |
 | Required deliverables | examples/Lozema.Admin; src/Lozema.AspNetCore |
 | Acceptance criteria | Runs from documented local steps against PostgreSQL. |
@@ -618,10 +768,10 @@ Stage 1 sources, routes, features, versions
 | Field | Detail |
 | --- | --- |
 | Objective | Implement server-enforced access. |
-| Dependencies | AD-01, ST-22 |
-| Source instructions | Prompt 09 |
+| Dependencies | AD-01, IM-03, IM-05 |
+| Source instructions | Prompt 09; ST-22 |
 | Required deliverables | Admin security modules |
-| Acceptance criteria | Denied access is tested on the server. |
+| Acceptance criteria | Denied access is tested on the server, search for people included. |
 | Status | Blocked |
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
@@ -631,36 +781,36 @@ Stage 1 sources, routes, features, versions
 | Field | Detail |
 | --- | --- |
 | Objective | Render Arabic RTL on first response, with an English switch. |
-| Dependencies | AD-01, ST-19 |
-| Source instructions | Prompt 09 |
+| Dependencies | AD-01, IM-05 |
+| Source instructions | Prompt 09; ST-19 |
 | Required deliverables | Localization module |
 | Acceptance criteria | First HTML response has lang=ar and dir=rtl. |
 | Status | Blocked |
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
 
-### AD-04 Dashboard and catalog workflows
+### AD-04 Dashboard, catalog and product page
 
 | Field | Detail |
 | --- | --- |
-| Objective | Implement dashboard, search, tables and product editing. |
-| Dependencies | AD-02, AD-03, IM-04 |
-| Source instructions | Prompt 09 |
+| Objective | Implement dashboard, search, tables, orders and the product page. |
+| Dependencies | AD-01, AD-02, IM-03, IM-04, IM-05, O-4 |
+| Source instructions | Prompt 09; owner message of 2026-12-22, 18:38 UTC |
 | Required deliverables | Admin modules |
-| Acceptance criteria | Real persistence and validation tested. |
+| Acceptance criteria | Real persistence and validation tested; the product page works in the layouts the owner approved. |
 | Status | Blocked |
 | Evidence | None. |
-| Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
+| Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. The product page also needs O-4. |
 
 ### AD-05 Settings, profile and audit
 
 | Field | Detail |
 | --- | --- |
 | Objective | Implement settings, account and audit log. |
-| Dependencies | AD-02 |
+| Dependencies | AD-02, AD-04, IM-02, IM-03, IM-04 |
 | Source instructions | Prompt 09 |
 | Required deliverables | Admin modules |
-| Acceptance criteria | Changes are audited with user and time; the chosen theme is stored with the user account. |
+| Acceptance criteria | Changes are audited with user and time and read correctly in both languages (F-002); theme, menu and layout choices are stored with the user account. |
 | Status | Blocked |
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
@@ -672,7 +822,7 @@ Stage 1 sources, routes, features, versions
 | Field | Detail |
 | --- | --- |
 | Objective | Run build, lint, types, unit, integration and end-to-end tests. |
-| Dependencies | IM-06, AD-05, AD-04 |
+| Dependencies | All above |
 | Source instructions | Prompt 10 |
 | Required deliverables | Test reports |
 | Acceptance criteria | Commands, revisions and failures recorded. |
@@ -684,11 +834,11 @@ Stage 1 sources, routes, features, versions
 
 | Field | Detail |
 | --- | --- |
-| Objective | Check WCAG 2.2 AA and visuals in both directions at three sizes. |
+| Objective | Check WCAG 2.2 AA and visuals in both directions, in all six themes, at three sizes, and on real devices. |
 | Dependencies | QA-01 |
 | Source instructions | Prompt 10 |
 | Required deliverables | Audit reports |
-| Acceptance criteria | Failures fixed or waived by the owner. |
+| Acceptance criteria | Failures fixed or waived by the owner; Safari, Firefox, Windows, phones and screen readers are covered. |
 | Status | Blocked |
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
@@ -701,7 +851,7 @@ Stage 1 sources, routes, features, versions
 | Dependencies | QA-01 |
 | Source instructions | Prompt 10 |
 | Required deliverables | Reports; notices |
-| Acceptance criteria | No secret, commercial asset or unlicensed file. |
+| Acceptance criteria | No secret, commercial asset or unlicensed file; no speed limit exceeded. |
 | Status | Blocked |
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
@@ -719,94 +869,209 @@ Stage 1 sources, routes, features, versions
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
 
+### QA-06 Design Freeze and default theme
+
+| Field | Detail |
+| --- | --- |
+| Objective | Prepare the evidence for two separate owner decisions and carry them out. |
+| Dependencies | QA-02, O-3 |
+| Source instructions | Owner message of 2026-12-22, 17:27 UTC |
+| Required deliverables | Evidence report; one setting for the default theme |
+| Acceptance criteria | No finding that blocks the freeze is open, F-002 first; each decision is recorded in the owner's words. |
+| Status | Blocked |
+| Evidence | None. |
+| Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. O-6 and O-3 are separate decisions. |
+
 ### QA-04 Release candidate
 
 | Field | Detail |
 | --- | --- |
 | Objective | Prepare packages, documentation and rollback plan. |
-| Dependencies | QA-02, QA-03, QA-05 |
+| Dependencies | QA-03, QA-05, QA-06, O-6 |
 | Source instructions | Prompt 10 |
 | Required deliverables | Release candidate |
 | Acceptance criteria | Reproducible from a clean checkout. |
 | Status | Blocked |
 | Evidence | None. |
-| Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. Publishing, deployment and merge each need separate approval. |
+| Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. Publishing, deployment and merge each need separate approval (O-7). |
 
 ## Detailed build tasks
 
-Added by RV-02. Every task here is **Blocked by G1**. Claude builds and tests; Husam approves at the gates. Each task also needs its own tests, Arabic and English text and documentation before it can be called done.
+Added by RV-02, revised by RV-04 on 2026-12-23. Every task here is **Blocked by G1** (decision O-5). Claude builds and tests; the owner approves at the gates. Source instructions and approval are those of the parent task above, evidence is None, and the deliverables are the folders in the second table. The complete record of each task is in `build-tasks.json`. Each task also needs its own tests, Arabic and English text and a library page before it can be called done.
 
 Size compares the tasks with each other. S is small, M is medium and L is large. It is not a promise of time.
 
 The 166 core and advanced components are each assigned to one task. The 6 deferred components are in no task: footer, rating, signature pad, carousel, stage board and map.
 
+O-1, O-2, O-3, O-4 and O-6 are owner decisions, listed at the start of this file. A task that names one waits for that answer as well as for G1.
+
 | ID | Task | Components | Depends on | Size | Finished when |
 | --- | --- | --- | --- | --- | --- |
-| IM-01.1 | Workspace, build, checks and MIT notices | - | G1 | S | A clean checkout builds with one command; the license check runs |
-| IM-01.2 | Tokens, themes, densities and icons | FND 01, 02, 03, 04, 05, 06, 07 | IM-01.1 | M | All contrast pairs pass in Azure Accessible, Azure Dark and high contrast; Azure Classic equals the measured values; generated CSS equals the token file |
-| IM-01.3 | Direction, focus and theme rules in CSS | FND 08, 09 | IM-01.2 | M | No left or right properties in the CSS; pictures match in both directions |
-| IM-01.4 | Arabic text functions in TypeScript | - | IM-01.1 | S | Shared test list for search, digits and plurals passes |
+| IM-01.1 | Workspace, build and MIT notices | - | G1 | S | A clean checkout builds with one command; the license check runs |
+| IM-01.5 | Design rules, pictures and speed as checks in the repository | - | IM-01.1, PV-18 | M | The 21 design rules, the locked value list, the baseline of PV-18 and the speed limits run on every change and stop it when they fail; one planted fault for each check is caught |
+| IM-01.2 | Token layers, three blue themes, high contrast, densities and icons | FND 01, 02, 03, 04, 05, 06, 07 | IM-01.5 | M | 2,136 locked values equal the frozen list; Haly Blue, Haly Blue Dark and high contrast pass all color pairs; Haly Blue Classic keeps only its listed weak colors; ids stay azure-accessible, azure-classic and azure-dark |
+| IM-01.3 | Direction, focus, type and motion base | FND 08, 09 | IM-01.2 | M | No left or right properties in the CSS; pictures match in both directions; repeated fixed lengths become tokens and the allowance only shrinks |
+| IM-01.4 | Arabic text functions and search rule in TypeScript | - | IM-01.5 | S | 34 bilingual queries and the shared test list for search, digits and plurals pass |
+| IM-01.6 | Logo from the owner's files | - | IM-01.2 | S | Made from logo/ without redrawing; white on its own red box in all six themes and high contrast; only the L up to 1199px; motion plays once on opening, after sign-in and under the pointer; a still file is used with reduced motion, because the animated SVG does not check that setting itself; it never mirrors |
+| IM-01.7 | Haly White values (lozema-white) | - | IM-01.2, O-2 | S | Equal to the approved specification, own primitive names; locked list unchanged |
+| IM-01.8 | Haly Teal values (haly) | - | IM-01.2, O-1 | S | Equal to haly.tokens.json of the approved revision; 86 color pairs pass; header and rail #47423E |
+| IM-01.9 | Haly Red values (haly-red) | - | IM-01.8 | S | Equal to haly-red.tokens.json of the approved revision; 89 color pairs pass |
 | IM-02.1 | Buttons and menus | ACT 01, 02, 03, 04, 05, 06, 07, 08, 09, 10; OVL 05, 06 | IM-01.3 | M | Keyboard and axe tests in both directions |
-| IM-02.2 | Fields | INP 01, 02, 03, 04, 05, 06, 07, 08, 11, 12, 13; FRM 01 | IM-02.1, IM-01.4 | L | Arabic digits accepted; error text is linked to the field |
-| IM-02.3 | Choice controls | SEL 01, 02, 03, 04, 05, 06, 07, 08, 09 | IM-02.1 | L | Search matches Arabic letter forms; list keys work |
+| IM-02.2 | Fields | INP 01, 02, 03, 04, 05, 06, 07, 08, 11, 12; FRM 01 | IM-02.1, IM-01.4 | L | Arabic digits accepted; error text is linked to the field; field edges reach 3:1; one disabled look |
+| IM-02.3 | Choice controls | SEL 01, 02, 03, 04, 05, 06, 07, 08, 09 | IM-02.1, IM-01.4 | L | Search matches Arabic letter forms; list keys work; 20px boxes, larger on touch |
 | IM-02.4 | Date and time | DAT 01, 02, 03, 04, 07, 09 | IM-02.2 | L | Typed and chosen dates agree; arrows mirror; Hijri display is right for a list of known dates |
-| IM-02.5 | Status and messages | FBK 01, 02, 03, 04, 05, 06, 07, 08, 09, 10; OVL 07 | IM-02.1 | M | Messages are announced once |
-| IM-03.1 | Dialogs and panels | OVL 01, 02, 03, 04 | IM-02.1 | M | Focus enters, stays and returns; Escape works |
-| IM-03.2 | Shell and navigation | NAV 01, 02, 03, 05, 06, 07, 08, 09, 10, 11, 12, 13, 16 | IM-03.1 | L | Works at 320 px; skip link and page landmarks present |
-| IM-03.3 | Command palette and notifications | OVL 09, 10 | IM-03.1 | M | Keyboard only use; Arabic search |
-| IM-03.4 | Content display | LST 01, 02, 03, 04, 05, 06, 08, 09, 11 | IM-02.1 | M | Long and mixed text does not overflow |
-| IM-03.5 | Forms and wizard | FRM 02, 04, 05, 06, 08, 10 | IM-02.2, IM-03.1 | L | Error summary, unsaved changes and translation fields tested |
-| IM-04.1 | React grid wrapper | GRD 01, 02, 03, 04, 05, 08, 09, 10, 11, 14, 15, 20, 22; SEL 10 | IM-05.2 | L | Keyboard, sort state and row counts are exposed; 10,000 rows within the budget |
-| IM-04.2 | Charts | CHT 01, 02, 03, 05, 06, 08, 09 | IM-01.3 | M | Each chart has a data table and keyboard reading |
-| IM-04.3 | Advanced components, first group | NAV 04, 15; INP 09, 10, 14, 15, 16, 19; SEL 11, 12, 13; DAT 05, 06, 08; FRM 07, 09; FND 10 | IM-03.5 | L | As their core relatives |
-| IM-04.4 | Advanced components, second group | GRD 06, 07, 12, 13, 16, 17, 18, 19, 21; LST 07, 10; FBK 11, 12; OVL 08, 11; CHT 04, 07, 11, 12 | IM-04.1, IM-04.2 | L | As their core relatives |
-| IM-05.1 | Serenity theme | - | IM-01.3 | M | Free Serenity editors, dialogs and menus follow the tokens in both directions |
-| IM-05.2 | Grid adapter with accessibility | - | IM-05.1 | L | Grid roles and sort state appear in the page; offered to the Serenity project if the owner agrees |
+| IM-02.5 | Status and messages | FBK 01, 02, 03, 04, 05, 06, 07, 08, 09, 10; OVL 07 | IM-02.1 | M | Messages are announced once; the count sits inside the bell button |
+| IM-02.6 | Old and new value | LST 08 | IM-01.3 | S | 132 value pairs and empty values read in the right order in both directions; each value is isolated and the arrow points to the new value. F-002 stays open until AD-05.2 |
+| IM-03.1 | Dialogs and panels | OVL 01, 02, 03, 04 | IM-02.1 | M | The page behind stays locked; focus enters, stays and returns; Escape works |
+| IM-03.2 | Shell: header, back arrow, rail and side menu | NAV 01, 02, 03, 05, 06, 07, 08, 09, 10, 11, 12, 13, 16 | IM-03.1, IM-01.6, O-1 | L | Header always visible at every size; back arrow asks before losing changes and never leaves the app; side menu 240px in Arabic and 264px in English; two arrows at the foot of the rail close and open it and the choice is kept; rail only from 992 to 1199px; every page reachable with the menu closed; works at 320px; skip link and landmarks present |
+| IM-03.3 | Command palette and notifications | OVL 09, 10 | IM-03.1, IM-01.4 | M | Keyboard only use; Arabic and English search; right shortcut on a real Mac and none on touch |
+| IM-03.4 | Content display | LST 01, 02, 03, 04, 05, 06, 09, 11 | IM-02.1 | M | Long and mixed text does not overflow |
+| IM-03.5 | Forms, filter bar and wizard | FRM 02, 04, 05, 06, 08, 10 | IM-02.2, IM-03.1 | L | Error summary, unsaved changes and translation fields tested; filters stay in the address and one step clears them; the first order starts at 330px or higher on a phone, or the owner accepts the difference |
+| IM-03.6 | Record page: one form, two layouts, image manager | INP 13 | IM-03.5, IM-03.2, O-4 | L | Changing between Classic and Tabbed keeps input, errors and running uploads and sends no request; errors are counted on closed tabs; layout is a template, so no field exists twice; only layouts the owner keeps are built |
+| IM-04.2 | Charts | CHT 01, 02, 03, 05, 06, 08, 09 | IM-01.3 | M | Each chart has a data table and keyboard reading; direction and dates are shown and read out; nine digit amounts fit |
+| IM-05.1 | Serenity theme | - | IM-01.3 | M | Free Serenity editors, dialogs and menus follow the tokens in both directions and all six themes |
+| IM-05.2 | Grid adapter with accessibility | - | IM-05.1 | L | Grid roles and sort state appear in the page; column names, totals and pages stay in view with and without a pinned column; 10,000 rows within the budget; 21 order rows at 1920 x 1080, or the owner accepts fewer; offered to the Serenity project if the owner agrees |
 | IM-05.3 | Property form and adapted editors | FRM 03 | IM-05.1, IM-02.4 | L | Forms from C# definitions work in Arabic and English |
 | IM-05.4 | React bridge | - | IM-05.1, IM-02.2 | M | Repeats the study tests: field, grid, dialog, clean removal |
-| IM-06.1 | Documentation site and playground in Arabic and English | - | IM-02.5 | L | Every released component has a page, an example and its test evidence |
-| IM-06.2 | Theme editor | - | IM-06.1 | M | Warns when a color pair is hard to read; exports tokens |
-| AD-01.1 | Serene host on .NET 10 and PostgreSQL | - | G1 | M | First run on an empty database by the written steps |
+| IM-04.1 | React grid wrapper | GRD 01, 02, 03, 04, 05, 08, 09, 10, 11, 14, 15, 20, 22; SEL 10 | IM-05.2, IM-05.4 | L | Keyboard, sort state and row counts are exposed; 10,000 rows within the budget |
+| IM-04.3 | Advanced components, first group | NAV 04, 15; INP 09, 10, 14, 15, 16, 19; SEL 11, 12, 13; DAT 05, 06, 08; FRM 07, 09; FND 10 | IM-03.5, IM-03.2 | L | As their core relatives |
+| IM-04.4 | Advanced components, second group | GRD 06, 07, 12, 13, 16, 17, 18, 19, 21; LST 07, 10; FBK 11, 12; OVL 08, 11; CHT 04, 07, 11, 12 | IM-04.1, IM-04.2 | L | As their core relatives |
+| IM-06.1 | Component library site in Arabic and English | - | IM-02.5 | L | Every released component has a page, an example, its states in all six themes and its test evidence; it grows with each component task |
+| IM-06.2 | Theme editor | - | IM-06.1 | M | Warns when a color pair is hard to read; exports tokens; cannot change a locked theme |
+| AD-01.1 | Serene host on .NET 10 and PostgreSQL | - | IM-01.5 | M | First run on an empty database by the written steps |
 | AD-01.2 | Migrations and fictional data | - | AD-01.1 | M | Up and down migrations run; no real data |
 | AD-01.3 | Arabic search in the database | - | AD-01.2, IM-01.4 | S | Same shared test list as TypeScript |
-| AD-02.1 | Sign-in, sessions and account | ADM 10, 12 | AD-01.1, IM-05.3 | L | SEC-01, 02, 04, 08 and 19 |
+| AD-02.1 | Sign-in, sessions and account | ADM 10, 12 | AD-01.1, IM-05.3 | L | SEC-01, 02, 04, 08 and 19; the logo stands on the sign-in page |
 | AD-02.2 | Second factor | ADM 11 | AD-02.1 | M | SEC-03 |
-| AD-02.3 | Users, roles and permissions | ADM 06, 07 | AD-02.1, IM-05.2 | L | SEC-05, 06 and 07; each endpoint is called without rights |
+| AD-02.3 | Users, roles and permissions | ADM 06, 07 | AD-02.1, IM-05.2, IM-03.5, IM-03.3, AD-01.3 | L | SEC-05, 06 and 07; each endpoint is called without rights; global search shows people only to those allowed to see them; search and filters among 500 people |
+| AD-05.4 | Invitations and activity for each person | - | AD-02.3, AD-05.2 | M | Send, expire, resend and withdraw an invitation; one page with the sign-ins, sessions and changes of a person |
 | AD-03.1 | Arabic first response and language switch | - | AD-01.1 | S | First HTML has lang=ar and dir=rtl |
 | AD-03.2 | Language and text manager | ADM 08 | AD-03.1, IM-05.2 | M | A missing text shows Arabic and is recorded |
-| AD-04.1 | Dashboard | ADM 01 | IM-04.2, AD-02.3, IM-05.4 | M | Figures equal the database; each part fails alone |
-| AD-04.2 | Products and orders | ADM 02, 03 | IM-05.3, AD-02.3, AD-01.3 | L | Workflows WF-2, 3 and 4 end to end; two people editing one record |
-| AD-05.1 | Settings | ADM 05 | AD-02.3 | M | WF-5; secrets are never returned |
-| AD-05.2 | Audit log | ADM 09 | AD-02.3 | M | SEC-14 |
+| AD-04.1 | Dashboard | ADM 01 | IM-04.2, IM-03.4, AD-02.3, IM-05.4 | M | Figures equal the database; each part fails alone |
+| AD-04.2 | Products list and orders | ADM 02 | IM-05.3, AD-02.3, AD-01.3, IM-03.5 | L | Workflows WF-2 and WF-4 end to end; two people editing one record |
+| AD-04.3 | Product page | ADM 03 | AD-04.2, IM-03.6, O-4 | L | WF-3 end to end in each approved layout; saving, rights, image storage and conflicts are real; the layout choice is kept for each person; only fields that the owner confirmed are in the database |
+| AD-05.1 | Settings | ADM 05 | AD-02.3, IM-03.2, IM-03.3 | M | WF-5; secrets are never returned; theme and side menu choices are stored with the account; every setting that can be reset shows its default |
+| AD-05.2 | Audit log | ADM 09 | AD-02.3, IM-02.6, IM-04.2, IM-03.5 | M | SEC-14; F-002 proven on real records in both languages, empty values included; filters work together; days follow the reader's time zone; 12 rows at 1280 x 760, or the owner accepts fewer |
 | AD-05.3 | Advanced admin patterns | ADM 04, 13, 14, 15 | AD-04.2 | L | Each has a workflow test |
 | QA-01.1 | Full automated run from a clean checkout | - | All above | M | Commands, revision and failures are written down |
-| QA-02.1 | Accessibility with people and screen readers | - | QA-01.1 | L | NVDA, VoiceOver and TalkBack in Arabic and English; failures fixed or accepted by the owner |
-| QA-02.2 | Picture comparison | - | QA-01.1 | M | Both directions, three widths, three themes |
-| QA-03.1 | Speed, security and license checks | - | QA-01.1 | M | Budgets in quality-plan.md and all SEC controls |
+| QA-02.1 | Checks by people, on real devices and with screen readers | - | QA-01.1 | L | NVDA, VoiceOver and TalkBack, Safari, Firefox, Windows and real phones, in Arabic and English; failures fixed or accepted by the owner |
+| QA-02.2 | Picture comparison with the baseline | - | QA-01.1 | M | Both directions, three sizes, six themes and high contrast; every difference is intended and reviewed |
+| QA-03.1 | Speed, security and license checks | - | QA-01.1 | M | Budgets in quality-plan.md and all SEC controls; fonts, logo files and pictures have a known origin |
 | QA-05.1 | Branding and naming audit, automated | - | QA-01.1 | M | The check runs in CI; no mention outside the allowed list; pictures reviewed by a person; notices complete |
-| QA-04.1 | Release candidate and way back | - | QA-02.1, QA-02.2, QA-03.1, QA-05.1 | M | Builds again from a clean checkout; the owner decides on release |
+| QA-06.1 | Evidence for the Design Freeze | - | QA-02.1, QA-02.2 | S | All 74 findings have a final status with evidence; F-002 is Verified in production; the owner's decision O-6 is recorded |
+| QA-06.2 | Default theme | - | QA-02.1, O-3 | S | One setting changes only if the owner decides so; people who chose a theme keep it; the way back is tested |
+| QA-04.1 | Release candidate and way back | - | QA-06.1, QA-03.1, QA-05.1, O-6 | M | Builds again from a clean checkout; the owner decides on release |
+
+### Folders, findings and roadmap steps
+
+One folder has one owner, so tasks can run side by side. The findings are those of the audit; all 55 that need work are here, and the other 19 are accepted differences. The last column links to the step in `white-proposal/docs/03-implementation-roadmap.md`. **This file replaces that roadmap** where they differ; the roadmap stays as the record of 2026-12-22.
+
+| ID | Folder | Findings | Roadmap step |
+| --- | --- | --- | --- |
+| IM-01.1 | `build/`<br>`.github/workflows/` | - | P-01 |
+| IM-01.5 | `tests/` | - | P-01 |
+| IM-01.2 | `src/Lozema.Core/tokens/`<br>`src/Lozema.Core/icons/` | F-027, F-028 | P-02 |
+| IM-01.3 | `src/Lozema.Core/base/` | F-034, F-057, F-067, F-069 | P-05 |
+| IM-01.4 | `src/Lozema.Core/text/` | F-005, F-006, F-016, F-017, F-019 | P-03 |
+| IM-01.6 | `src/Lozema.Core/logo/` | - | new |
+| IM-01.7 | `src/Lozema.Core/themes/white/` | F-009, F-023, F-024, F-025, F-026, F-030, F-041, F-045, F-048, F-062 | W-01 |
+| IM-01.8 | `src/Lozema.Core/themes/haly/` | - | new |
+| IM-01.9 | `src/Lozema.Core/themes/haly-red/` | - | new |
+| IM-02.1 | `src/Lozema.Core/components/actions/` | - | P-08 |
+| IM-02.2 | `src/Lozema.Core/components/fields/text/` | F-040, F-049, F-050 | P-11 |
+| IM-02.3 | `src/Lozema.Core/components/fields/choice/` | F-052 | P-11 |
+| IM-02.4 | `src/Lozema.Core/components/fields/date/` | - | P-11 |
+| IM-02.5 | `src/Lozema.Core/components/feedback/` | F-053 | P-08 |
+| IM-02.6 | `src/Lozema.Core/components/change/` | F-002 | P-06 |
+| IM-03.1 | `src/Lozema.Core/components/overlays/` | F-007, F-042, F-043, F-044, F-054 | P-12 |
+| IM-03.2 | `src/Lozema.Core/components/shell/` | F-008, F-010, F-035 | P-16 |
+| IM-03.3 | `src/Lozema.Core/components/search/` | F-011, F-013, F-014, F-015 | P-17 |
+| IM-03.4 | `src/Lozema.Core/components/content/` | - | P-13 |
+| IM-03.5 | `src/Lozema.Core/components/forms/`<br>`src/Lozema.Core/components/filters/` | F-036, F-073 | P-18 |
+| IM-03.6 | `src/Lozema.Core/components/record/` | - | new |
+| IM-04.2 | `src/Lozema.Core/components/charts/` | F-001, F-022, F-055, F-056 | P-09 |
+| IM-05.1 | `src/Lozema.Bridge/theme/` | - | P-10 |
+| IM-05.2 | `src/Lozema.Bridge/grid/` | F-004, F-038, F-065 | P-15 |
+| IM-05.3 | `src/Lozema.Bridge/forms/` | - | P-19 |
+| IM-05.4 | `src/Lozema.Bridge/react/` | - | P-19 |
+| IM-04.1 | `src/Lozema.React/grid/` | - | P-20 |
+| IM-04.3 | `src/Lozema.React/advanced-forms/` | - | P-20 |
+| IM-04.4 | `src/Lozema.React/advanced-data/` | - | P-20 |
+| IM-06.1 | `docs/library/` | - | P-14 |
+| IM-06.2 | `docs/theme-editor/` | - | P-14 |
+| AD-01.1 | `src/Lozema.AspNetCore/hosting/`<br>`examples/Lozema.Admin/Host/` | - | P-04 |
+| AD-01.2 | `examples/Lozema.Admin/Migrations/` | - | P-04 |
+| AD-01.3 | `src/Lozema.AspNetCore/search/` | - | P-07 |
+| AD-02.1 | `examples/Lozema.Admin/Modules/Administration/Account/` | F-074 | P-21 |
+| AD-02.2 | `examples/Lozema.Admin/Modules/Administration/SecondFactor/` | F-074 | P-21 |
+| AD-02.3 | `examples/Lozema.Admin/Modules/Administration/Users/` | F-018, F-071 | P-21 |
+| AD-05.4 | `examples/Lozema.Admin/Modules/Administration/Invitations/` | F-071 | P-21 |
+| AD-03.1 | `src/Lozema.AspNetCore/culture/` | - | P-04 |
+| AD-03.2 | `examples/Lozema.Admin/Modules/Texts/` | - | P-25 |
+| AD-04.1 | `examples/Lozema.Admin/Modules/Dashboard/` | - | P-22 |
+| AD-04.2 | `examples/Lozema.Admin/Modules/Sales/` | - | P-23 |
+| AD-04.3 | `examples/Lozema.Admin/Modules/Catalog/Product/` | - | new |
+| AD-05.1 | `examples/Lozema.Admin/Modules/Settings/` | F-072 | P-25 |
+| AD-05.2 | `examples/Lozema.Admin/Modules/Audit/` | F-002, F-003, F-020, F-021 | P-24 |
+| AD-05.3 | `examples/Lozema.Admin/Modules/Advanced/` | - | P-23 |
+| QA-01.1 | `results/run/` | - | Q-01 |
+| QA-02.1 | `results/people/` | - | Q-02 |
+| QA-02.2 | `results/pictures/` | - | Q-01 |
+| QA-03.1 | `results/checks/` | - | Q-01 |
+| QA-05.1 | `results/branding/` | - | Q-01 |
+| QA-06.1 | `results/freeze/` | - | D-01 |
+| QA-06.2 | `src/Lozema.Core/default-theme.json` | - | D-02 |
+| QA-04.1 | `release/` | - | D-03 |
+
+### Findings that are not closed yet
+
+| Finding | Status | What is missing | Closed by |
+| --- | --- | --- | --- |
+| F-002 | Pending production verification | Old and new values must read correctly on real audit records. **Blocks the Design Freeze** | IM-02.6, then AD-05.2 |
+| F-004 | Pending production verification | Fixed column names in the real Serenity grid | IM-05.2 |
+| F-013 | Pending production verification | Shortcut hint on a real Mac | IM-03.3 |
+| F-018 | Pending production verification | The server hides people from those without rights | AD-02.3 |
+| F-021 | Pending production verification | Days follow the reader's time zone and calendar | AD-05.2 |
+| F-020 | Partially resolved | 6 rows are visible at 1280 x 760; the audit asked for 12 | AD-05.2 |
+| F-036 | Partially resolved | The first order starts at 372px in English and 381px in Arabic; the audit asked for 330 | IM-03.5 |
+| F-038 | Partially resolved | 19 order rows at 1920 x 1080; the audit asked for 21 | IM-05.2 |
+| F-071 | Partially resolved | Invitations and activity for each person are not built | AD-02.3, AD-05.4 |
+| F-072 | Partially resolved | 9 of 15 settings show a default and a reset | AD-05.1 |
+| F-074 | Deferred | Real sign-in, second factor and outside sign-in | AD-02.1, AD-02.2 |
+
+The 44 Verified findings are verified in the proposal, not in production. Their tasks must prove them again there.
 
 ### Order
 
-Tasks on one line can run at the same time.
+Tasks on one line can run at the same time. The order takes the owner decisions as given; a task whose decision is open waits, and tasks that do not depend on it go on.
 
 | Step | Tasks |
 | --- | --- |
-| 1 | IM-01.1, AD-01.1 |
-| 2 | IM-01.2, IM-01.4, AD-01.2, AD-03.1 |
-| 3 | IM-01.3, AD-01.3 |
-| 4 | IM-02.1, IM-04.2, IM-05.1 |
-| 5 | IM-02.2, IM-02.3, IM-02.5, IM-03.1, IM-03.4, IM-05.2 |
-| 6 | IM-02.4, IM-03.2, IM-03.3, IM-03.5, IM-04.1, IM-05.4, IM-06.1, AD-03.2 |
-| 7 | IM-04.3, IM-04.4, IM-05.3, IM-06.2 |
-| 8 | AD-02.1 |
-| 9 | AD-02.2, AD-02.3 |
-| 10 | AD-04.1, AD-04.2, AD-05.1, AD-05.2 |
-| 11 | AD-05.3 |
-| 12 | QA-01.1 |
-| 13 | QA-02.1, QA-02.2, QA-03.1, QA-05.1 |
-| 14 | QA-04.1 |
+| 1 | IM-01.1 |
+| 2 | IM-01.5 |
+| 3 | IM-01.2, IM-01.4, AD-01.1 |
+| 4 | IM-01.3, IM-01.6, IM-01.7, IM-01.8, AD-01.2, AD-03.1 |
+| 5 | IM-01.9, IM-02.1, IM-02.6, IM-04.2, IM-05.1, AD-01.3 |
+| 6 | IM-02.2, IM-02.3, IM-02.5, IM-03.1, IM-03.4, IM-05.2 |
+| 7 | IM-02.4, IM-03.2, IM-03.3, IM-03.5, IM-05.4, IM-06.1, AD-03.2 |
+| 8 | IM-03.6, IM-05.3, IM-04.1, IM-04.3, IM-06.2 |
+| 9 | IM-04.4, AD-02.1 |
+| 10 | AD-02.2, AD-02.3 |
+| 11 | AD-04.1, AD-04.2, AD-05.1, AD-05.2 |
+| 12 | AD-05.4, AD-04.3, AD-05.3 |
+| 13 | QA-01.1 |
+| 14 | QA-02.1, QA-02.2, QA-03.1, QA-05.1 |
+| 15 | QA-06.1, QA-06.2 |
+| 16 | QA-04.1 |
+
+### What changed in this version
+
+- New tasks: IM-01.5 to IM-01.9, IM-02.6, IM-03.6, AD-05.4, AD-04.3, QA-06.1 and QA-06.2. Other ids keep their meaning.
+- Checks and baselines now come before the first token or server file.
+- Dependencies that were missing: Arabic text functions before choice controls and global search; filters, charts and the old and new value part before the audit log; filters, search and database search before users; shell and search before settings; content parts before the dashboard.
+- AD-01 no longer waits for the Serenity adapters. The sign-in and user pages do.
+- Dependencies of the parent tasks are now calculated from their detailed tasks.
 
 ### Smaller first scope
 
-If you want to see a working admin sooner, approve only the core components. IM-04.3, IM-04.4, IM-06.2 and AD-05.3 then wait for a later decision. Nothing else depends on them. Prompt 08 asks for the theme editor, so leaving it for later is your choice.
+If you want to see a working admin sooner, approve only the core components. IM-04.3, IM-04.4, IM-06.2, AD-05.4 and AD-05.3 then wait for a later decision. Before the release checks nothing else depends on them. Prompt 08 asks for the theme editor, so leaving it for later is your choice.

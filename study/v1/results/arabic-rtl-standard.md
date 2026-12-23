@@ -23,7 +23,7 @@ Findings in free Serenity: its main layout sets `lang` but not `dir`, and the li
 | AR-08 | Icons that do not show direction never flip: clock, check, search, media controls, logos, numbers. | Same page |
 | AR-09 | Arrow keys follow what the eye sees in tabs, grids, calendars and menus. | Keyboard test in both directions |
 | AR-10 | Scrollbars, drawers, toasts and pinned columns follow inline start and end. | Screenshots in both directions |
-| AR-11 | Charts put categories, and time, from right to left in Arabic. A setting can turn this off. | Chart page. The default is a proposal for the owner to review. |
+| AR-11 | Charts put categories, and time, from right to left in Arabic. A setting can turn this off. | Chart page. Decided by the owner on 2026-12-22 (D5): the first and last dates and the direction are shown and read out. |
 
 ## 3. Mixed text
 
@@ -66,7 +66,10 @@ Searching compares a normalized copy. The original text is never changed.
 | AR-24 | The browser and the database use the same steps and the same shared test list. | One file of word pairs runs in both |
 | AR-25 | Exact matches come before normalized matches. | علي before على when علي is typed |
 | AR-26 | Sorting uses an Arabic collation in the database. | آدم، أحمد، احمد، إيمان، بدر |
-| AR-27 | The article ال is not removed. Users can search with or without it because matching is inside the text. | نور finds شركة النور |
+| AR-27 | Users can search with or without the article ال. Matches at the start of a word come first, and the article does not count as the start. Matches inside a word appear only when nothing starts with the term. | نور finds شركة النور; منتجات finds المنتجات |
+| AR-41 | An old and a new value follow the direction of the interface. Each value is isolated, and the arrow points to the new one. | 132 pairs in both directions, empty values included, on real audit records (F-002) |
+| AR-42 | Search accepts Arabic and English words in both interfaces. | 34 bilingual queries |
+| AR-43 | The logo never mirrors. The back arrow before it does. | Header in both languages |
 
 Verified on PostgreSQL 16: a normalizing function finds أحمد from احمد, مدرسة from مدرسه, على from علي, and طلب ١٢٣ from 123. A trigram index on that function answered a search over 200,000 rows in about 2 ms on the test machine. The collation `ar-x-icu` gave the order in AR-26, while the plain order put احمد after إيمان. The planned version, PostgreSQL 18, still has to be tested.
 

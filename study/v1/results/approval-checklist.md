@@ -1,52 +1,83 @@
-# Approval checklist for gate G1
+# Approval checklist
 
-**State: revision P3 submitted, waiting for Husam. Production is on hold.** Only Husam can fill in the last section. Silence, finished research and passing tests are not approval.
+**State on 2026-12-23: nothing is approved and production is on hold.** Only Husam can fill in the last section. Silence, finished research, passing tests, a push or a merge are not approval.
 
 ## What to look at
 
 | Item | Where |
 | --- | --- |
-| Preview, revision P3, fingerprint `00d2fd04b7c4` | `study/v1/preview/index.html`, or the [private link](https://claude.ai/artifact/42SCkdDJMXWWVFg1sJjfXh) |
-| The three themes side by side | In the preview: component library, Compare themes |
-| Every color change and its reason | themes.md |
-| Every measured color | color-inventory.md, or the .csv for a spreadsheet |
-| Test results and limits | preview-test-report.md |
-| Implementation plan | task-backlog.md, section "Detailed build tasks" |
-| Branding and naming policy | task-backlog.md, section "Branding and naming policy" |
-| Architecture | architecture-proposal.md |
-| Quality targets and risks | quality-plan.md, risk-register.md |
+| **Newest preview:** six Haly themes, red logo, new header and side menu, product page in two layouts | [Private preview](https://claude.ai/artifact/5dzRfWreT92QWjMTqxvhsX); source in `study/v1/haly-theme/`, merged in `fc778ee` |
+| Haly White, full app and component library | [Private proposal](https://claude.ai/artifact/7cZYHhuV8MDcurJDsqTker); documents in `study/v1/white-proposal/docs/` |
+| Product page pilot and its eight questions | [Private pilot](https://claude.ai/artifact/VuDXPShVSQFSXHdre36hCF); `study/v1/pilot-product-page/docs/REPORT.md` |
+| Audit findings | `study/v1/white-proposal/docs/01-findings-matrix.md` |
+| Preview P3, fingerprint `00d2fd04b7c4`, kept as the unchanged starting point | `study/v1/preview/index.html`, or the [private link](https://claude.ai/artifact/42SCkdDJMXWWVFg1sJjfXh) |
+| Themes and color changes | themes.md |
+| Implementation plan, version 2 | task-backlog.md, section "Detailed build tasks" |
+| Architecture, quality targets, risks | architecture-proposal.md, quality-plan.md, risk-register.md |
 
-## Decisions
+## Open decisions
 
-| # | Decision | State or recommendation | Effect of waiting |
-| --- | --- | --- | --- |
-| 1 | Preview P1 | **Colors not accepted** by the owner, 2026-12-22 | - |
-| 2 | How React and Serenity work together | **Option A selected** by the owner, 2026-12-22 | - |
-| 3 | Reference theme for colors | **Azure selected** by the owner, 2026-12-22 | - |
-| 4 | Preview P2 and the plan | **Approved** at 12:22 UTC with a font change and the new package name, then **put on hold** at 12:26 UTC until three themes are ready and approved | - |
-| 5 | Weak reference colors | **Decided:** separate themes. Classic keeps them, Accessible corrects them and is the default. | - |
-| 6 | Font | **Change requested** by the owner. Poppins with IBM Plex Sans Arabic is in P3 for review. | Part of decision 9 |
-| 7 | Package names | **Decided:** Lozema.Bridge replaces Lozema.Serenity. The others stay: Lozema.Core, Lozema.React, Lozema.AspNetCore. | - |
-| 8 | Theme names | **Set by the owner:** Lozema Azure Classic, Lozema Azure Accessible, Lozema Azure Dark. Arabic names are a proposal. | Part of decision 9 |
-| 9 | Revised design, P3: approve, or list changes | **Open** | Build cannot start |
-| 10 | Start of production, following the plan in task-backlog.md | **Open** | Build cannot start |
-| 11 | First scope | Core components and the admin first; advanced later. Follows the plan unless the owner changes it. | - |
-| 12 | Default digits and calendar | 123 and Gregorian, with ١٢٣ and Hijri as each user's choice | Can change later at low cost |
-| 13 | Direction of time in Arabic charts | Right to left | Can change later at low cost |
-| 14 | How long audit records are kept | Settled before real data; see security-plan.md | Before real use |
+Each needs its own answer. A yes to one says nothing about the others.
 
-## Owner's words so far
+| ID | Decision | A yes allows | It does not allow | Recommendation |
+| --- | --- | --- | --- | --- |
+| O-1 | **Haly design:** Haly Teal, Haly Red, logo use, header and side menu | The final preview with its baseline (PV-18), and these parts in the build once O-5 is also a yes | Start of production, a new default theme or the Design Freeze | Look at the newest preview first; everything else builds on it |
+| O-2 | **Look of Haly White** | Haly White as a choice in the product | White as default | Can be decided with O-1 or later; only IM-01.7 waits |
+| O-3 | **Default theme** of the product, one of the six | One setting changes; people who chose a theme keep it | Removing or changing any theme | Later, after use in the product. Until then Haly Blue stays. White was planned as a future default before the other Haly themes existed |
+| O-4 | **Product page:** Classic, Tabbed or both; which one is the default; which proposed fields are real | IM-03.6 and AD-04.3 | The same layout in other modules | Keep both and Classic as default until five to eight people have tried them |
+| O-5 | **Start of production,** gate G1. The answer names the preview revision and this plan | The tasks of stages 8 to 10 in their order | Freeze, release or deployment | After O-1 and PV-18, so that the approved revision is the final one. It can also be given together with O-1 |
+| O-6 | **Design Freeze** | From then on a visible change needs a new decision | Release or a new default theme | Not yet. F-002 must first be proven in production |
+| O-7 | **Release, publishing, deployment** | Each only where named | - | At the end of stage 10 |
+
+## Smaller open points
+
+These do not stop the design decision.
+
+| Point | Proposal | Needed before |
+| --- | --- | --- |
+| Red of the logo | The owner's files in `logo/` use #E52405. The previews still show #E31F01, measured from the first picture. The plan follows the files. | PV-18 |
+| Default digits and calendar in Arabic | 123 and Gregorian, with ١٢٣ and Hijri as each user's choice | AD-03.1; can change later |
+| Partly met audit targets F-020, F-036, F-038 | Improve in the build, or accept the measured result | O-6 |
+| Invitations and activity for each person (F-071) | Build after the audit log, AD-05.4 | O-6 |
+| Arabic theme names | Haly names are set; the Arabic wording is a proposal | PV-18 |
+| How long audit records are kept | 1 year; see security-plan.md | Real data |
+| First scope | Core components and the admin first; advanced later | O-5 |
+
+## Decided
+
+| Decision | By the owner |
+| --- | --- |
+| Option A, shared design system with a bridge | 2026-12-22, 11:30 UTC |
+| Reference theme Azure for measured colors; P1 colors not accepted | 2026-12-22 |
+| P2 and the plan approved 12:22 UTC, **put on hold** 12:26 UTC | 2026-12-22 |
+| Package name Lozema.Bridge instead of Lozema.Serenity | 2026-12-22, 12:22 UTC |
+| Fonts Poppins and IBM Plex Sans Arabic in White | 2026-12-22, 15:07 UTC (D3) |
+| Control edges #8A8A8A and main button #171717 in White (D1, D2); Azure themes stay and White does not become the default yet (D4) | 2026-12-22, 15:07 UTC |
+| Time in Arabic charts runs right to left, with dates and direction shown (D5) | 2026-12-22, 15:07 UTC |
+| Long tables scroll inside on desktop, the page scrolls on small screens (D6); rail only from 992 to 1199px, search 364px (D7) | 2026-12-22, 15:07 UTC |
+| Soft blue glow in White, mirrored in Arabic (D8); audit chart closed at first, choice kept (D9) | 2026-12-22, 15:07 UTC |
+| Shared design enforced by checks; component library is the reference; 2,136 blue values locked; baselines before production changes | 2026-12-22, 17:27 UTC |
+| Header and rail of Haly Teal #47423E | 2026-12-22, 21:17 UTC |
+| Red logo with its red box in every design; only the L on phones and tablets | 2026-12-22, 21:32 UTC |
+| Full-height moving logo, back arrow, header always visible, narrower side menu with two arrows, Haly names | 2026-12-22, 21:53 to 22:19 UTC. The finished result waits in O-1 |
+| Push and merge of all this work into `main` | 2026-12-23, 04:44 and 04:47 UTC. **Not an approval of design or production** |
+
+## Owner's words on approval so far
 
 | Time, 2026-12-22 | Words | Effect |
 | --- | --- | --- |
 | 12:22 UTC | "غير الخط و كمل / غير اسم الحزمة زي المقترح منك و دلوقتي تمت الموافقة ممكن تبدا ف الخطة" | P2 and the plan approved. **Superseded four minutes later.** |
 | 12:26 UTC | "This decision is not approval to begin production implementation. Wait for my explicit approval." | Production on hold. No product code was written between the two messages. |
+| 20:32 UTC | "كمل تمام" | Direction of Haly Teal accepted from the first picture. Not an approval of the finished theme. |
 
 ## Approval by the owner
 
-| Field | Owner's words |
-| --- | --- |
-| Revised design approved, with revision | |
-| Start of production approved | |
-| Changes requested | |
-| Date and where it was written | |
+| Decision | Owner's words | Revision named | Date and place |
+| --- | --- | --- | --- |
+| O-1 Haly design | | | |
+| O-2 Look of Haly White | | | |
+| O-3 Default theme | | | |
+| O-4 Product page | | | |
+| O-5 Start of production, G1 | | | |
+| O-6 Design Freeze | | | |
+| O-7 Release | | | |

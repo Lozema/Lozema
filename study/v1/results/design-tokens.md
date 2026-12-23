@@ -1,6 +1,32 @@
 # Design tokens
 
-Preview revision P3, 2026-12-22. Not approved. This is the specification for the HTML preview; `design-tokens.json` holds the same values for tools.
+2026-12-23. Not approved. The values below are those of preview P3, the three blue themes and high contrast; `design-tokens.json` holds the same for tools. They are locked.
+
+## Where the values of each theme are
+
+| Shown name | Id, never changes | What it is | Colors locked by | State |
+| --- | --- | --- | --- | --- |
+| Haly Teal | `haly` | Teal actions #138296, brown-gray header #47423E | `haly-theme/haly.tokens.json` | Built in the preview, waits for the owner |
+| Haly Red | `haly-red` | The colors of the owner's own app, main red as in the list given | `haly-theme/haly-red.tokens.json` | Built in the preview, waits for the owner |
+| Haly White | `lozema-white` | White surfaces, near-black main button #171717, blue links and selection | `white-proposal/docs/02-token-specification.md` | Built in the preview; direction called promising, not approved |
+| Haly Blue | `azure-accessible` | Lozema Azure Accessible. **Product default today** | `white-proposal/tests/azure-tokens.lock.json` | Built; waits for the owner |
+| Haly Blue Classic | `azure-classic` | Lozema Azure Classic, the measured colors, 16 weak ones included | Same list | Built; waits for the owner |
+| Haly Blue Dark | `azure-dark` | Lozema Azure Dark | Same list | Built; waits for the owner |
+
+Folders are in `study/v1/`. The build joins them into one source in IM-01.2 and IM-01.7 to IM-01.9.
+
+## Sizes changed after P3
+
+| Part | P3 | Now | Decided |
+| --- | --- | --- | --- |
+| Side menu, with rail | 322px | 240px in Arabic, 264px in English | Asked for by the owner, result waits in O-1 |
+| Rail only, menu closed at first | Never by itself; the menu was open from 992px | 992 to 1199px | D7 |
+| Search field in the header | 420px | 364px | D7 |
+| Header | 48px | 48px, always visible; the logo box fills it | Asked for by the owner, result waits in O-1 |
+
+Haly White also sets its own corners, shadows and icon sizes; Haly Teal and Haly Red take them from it. See `white-proposal/docs/02-token-specification.md`.
+
+## The three blue themes
 
 The owner chose the **Azure** theme of the reference and then asked for three themes. The columns Classic and Dark reference were read from that theme; Accessible and Dark are adjusted from them. Every adjustment and its reason is in themes.md. Sources are in color-inventory.md. Values are facts that were measured; no theme file was copied.
 

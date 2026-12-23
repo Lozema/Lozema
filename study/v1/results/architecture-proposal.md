@@ -1,6 +1,6 @@
 # Architecture proposal
 
-2026-12-22. **The owner selected option A.** Everything else here is proposed, and the owner decides at gate G1. "Verified" means tested or read in source during this study. "To test" means that it is still an assumption.
+2026-12-23. **The owner selected option A.** Everything else here is proposed, and the owner decides at gate G1. "Verified" means tested or read in source during this study. "To test" means that it is still an assumption.
 
 ## What is fixed by the owner
 
@@ -47,7 +47,7 @@ Sizes are minified and gzip-compressed, from source 10.19.0, without the rich te
 
 | Package | Contains | Depends on |
 | --- | --- | --- |
-| Lozema.Core | Tokens, CSS, icons, direction rules, Arabic text functions in TypeScript | Nothing |
+| Lozema.Core | Tokens, six themes, logo, CSS, icons, direction rules, Arabic text functions in TypeScript | Nothing |
 | Lozema.React | React components | Core, React |
 | Lozema.AspNetCore | Culture setup, layout, tag helpers, error pages, Arabic search function for PostgreSQL | ASP.NET Core |
 | Lozema.Bridge | Serenity theme, grid accessibility, adapted editors, the React bridge | Core, AspNetCore, free Serenity |
@@ -105,6 +105,25 @@ Core and React can be used in projects without Serenity. Dependencies point one 
 ### ADR-11 Releases
 - **Proposed:** all packages share one version number, on NuGet and npm, with a change log and license notices. No release without the owner's approval.
 
+### ADR-12 Themes
+- **Proposed:** one token system with six themes, one folder for each newer theme. A theme is the attribute `data-lz-theme`; ids stay fixed and shown names are texts.
+- **Why:** a new theme never edits an existing one, and the 2,136 locked values can be compared by a script.
+- **Status:** shown in the preview. Themes wait for O-1 and O-2, the default for O-3.
+
+### ADR-13 Shared design enforced by checks
+- **Decided by the owner, 2026-12-22:** every page inherits the shared parts, and automatic checks enforce it. The component library is the visual reference.
+- **Proposed form:** the 21 rules of `white-proposal/docs/05-design-system-rules.md`, the locked list, pictures and speed limits run on every change. `white-proposal/ci/lozema-checks.yml` is the template and is not installed.
+- **Status:** the rules run on the previews. In production they come with IM-01.5, before the first token file.
+
+### ADR-14 Logo
+- **Decided by the owner:** white on its own red box in every design; only the L up to 1199px.
+- **Proposed form:** built from the owner's files in `logo/`, never redrawn and never mirrored. Motion plays once. The animated SVG files start by themselves and do not check the reduced motion setting, so the page chooses the still file for people who asked for less motion.
+- **Status:** the previews still use a traced copy. PV-18 replaces it.
+
+### ADR-15 Record pages
+- **Proposed:** one form with one state, one field list and one rule set. A layout is only a template with places, so Classic and Tabbed never hold a field twice.
+- **Status:** works in the product page pilot with a simulated server. Which layouts stay is decision O-4. Other modules are not covered.
+
 ## Data
 
 - Every table has an ID, created and changed times in UTC, and the user who did it.
@@ -130,10 +149,10 @@ No existing application is changed by this project. A Serenity application could
 | Fonts and icons | Only with a license file that allows redistribution |
 | Two client libraries | React loads only on pages that need it. Page weight has a limit in the quality plan. |
 
-## Decisions for the owner at G1
+## Decisions for the owner
 
-1. Serenity and React: **decided, option A.**
-2. Default digits and calendar in Arabic.
-3. Package names: **decided.** Lozema.Bridge replaces Lozema.Serenity. Free names on NuGet and npm are still to be checked.
-4. Arabic font: IBM Plex Sans Arabic, beside Poppins, is in preview P3 for approval.
-5. Themes: three named themes on one token file, requested by the owner. See themes.md.
+The open decisions are O-1 to O-7 in approval-checklist.md. For the architecture, these are left:
+
+1. Default digits and calendar in Arabic.
+2. Which proposed product fields are real, before the database is designed (part of O-4).
+3. Free package names on NuGet and npm are still to be checked.

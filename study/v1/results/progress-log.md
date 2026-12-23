@@ -36,10 +36,22 @@
 | 2026-12-22 | PV-09 | Review | Three themes on one token file, selector in Settings, Appearance, comparison page, separate tests for each theme. |
 | 2026-12-22 | PV-09 | Correction | The first list of 50 color pairs was too short. A longer list and a test of every component state found more weak places; all are corrected in Accessible and Dark and listed for Classic. |
 | 2026-12-22 | RV-03 | In Progress | P3 submitted. Not pushed to GitHub. Waiting for written approval of the design and of the start of production. |
+| 2026-12-22 | PV-10 | Review | Audit against the reference: 74 findings, 0 critical, 10 high. P3 was not changed and the P3 approval request was withdrawn, because the owner asked for the audit first. |
+| 2026-12-22 | PV-11 | Review | Haly White (`lozema-white`) proposal with owner decisions D1 to D9. The first package was incomplete and called some findings resolved too early; both were corrected. 42 of 42 runs pass. |
+| 2026-12-22 | PV-17 | Review | 796 baseline pictures and 22 speed measures of the three blue themes and White. |
+| 2026-12-22 | PV-12 | Review | Product page pilot, Classic and Tabbed on one form. All executed tests pass; eight owner decisions open. |
+| 2026-12-22 | PV-13 | Review | Haly Teal. The owner chose the header color #47423E. |
+| 2026-12-22 | PV-14 | Review | Haly Red with the colors of the owner's own app; 13 colors without a match keep the Haly Teal value. |
+| 2026-12-22 | PV-15, PV-16 | Review | Red logo in every theme, back arrow, header always visible, narrower side menu with two arrows, Haly names for all themes. |
+| 2026-12-23 | - | Pushed and merged | At the owner's request P3, the White documents, the pilot and the Haly themes are on `main` (`fc778ee`). Reference pictures, the 796 baseline pictures and private packages stay outside. **Not an approval of design or production.** |
+| 2026-12-23 | PV-15 | New input | The owner added the official logo files in `logo/` (`a13cef1`). Their red is #E52405; the previews use #E31F01. |
+| 2026-12-23 | PV-18 | Proposed | Final preview with the official logo and a baseline of all six themes. Waits for decision O-1. |
+| 2026-12-23 | RV-04 | Review | Plan version 2: 61 tasks and 54 detailed build tasks. Findings, themes, logo, shell and both product layouts are in the build tasks; checks and baselines come first; missing dependencies added. |
+| 2026-12-23 | RV-03 | In Progress | Waiting for the owner. The decisions are O-1 to O-7 in approval-checklist.md. |
 
 ## Next
 
-Stop at G1. The owner reviews preview P3 and decides on the start of production; see approval-checklist.md.
+Stop at G1. The owner decides on the Haly design (O-1). Then PV-18 follows, and after it the decision on the start of production (O-5).
 
 ## Decisions by the owner
 
@@ -50,6 +62,10 @@ Stop at G1. The owner reviews preview P3 and decides on the start of production;
 - 2026-12-22: three themes, Lozema Azure Classic, Accessible (default) and Dark; production only after a new explicit approval.
 - 2026-12-22: font change, and Lozema.Bridge instead of Lozema.Serenity.
 - 2026-12-22: independent branding and naming policy; automated audit before release.
+- 2026-12-22, 15:07 UTC: decisions D1 to D9 on Haly White, listed in approval-checklist.md.
+- 2026-12-22, 17:27 UTC: shared design enforced by automatic checks, locked blue values, baselines before production changes, truthful finding statuses, separate approvals.
+- 2026-12-22, 21:17 to 22:19 UTC: header #47423E in Haly Teal, red logo fixed in every design, shell changes, Haly names.
+- 2026-12-23: push and merge into `main`; full update of this plan.
 
 ## Blockers
 
@@ -58,5 +74,7 @@ None for research. Production work is blocked by G1.
 ## Inconsistencies in the instructions
 
 - START.md asks for the Wayfind skill first; the owner decided to continue without it. The owner decision is followed.
-- Project instructions ask to keep GitHub synchronized; the newer message says not to push. The newer message is followed.
+- Project instructions ask to keep GitHub synchronized; the newer message says to push only when asked. The newer message is followed.
+- The logo red differs between the first picture (#E31F01) and the official files (#E52405). The files are followed.
+- White was planned as the future default before Haly Teal and Haly Red existed. The default theme is therefore an open question again, O-3.
 - Prompt 06 asks for key components in the gallery; the project instructions ask for the complete catalog and a playground. The broader version is followed.

@@ -15,6 +15,6 @@ Haly Teal (`haly`), a color theme for the Lozema preview: brown-gray header (#47
 
 Haly Teal is the default here only. The product default is still Haly Blue (`azure-accessible`). A saved choice always wins.
 
-To remove it, delete this folder. Nothing else in the repository refers to it.
+To remove it, delete this folder. No other code in the repository refers to it, only the plan in `study/v1/results/`.
 
-Status: waiting for the owner's review. Not merged, not in production.
+Status: waiting for the owner's review. On `main` since `fc778ee`; the merge is not an approval. Not in production.

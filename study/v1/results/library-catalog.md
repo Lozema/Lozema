@@ -26,7 +26,7 @@ Every component page has the same order: live example, when to use it, variants 
 | Control | Values |
 | --- | --- |
 | Language and direction | Arabic, English |
-| Theme | Light, dark, high contrast |
+| Theme | The six Haly themes and high contrast |
 | Density | Compact, regular, touch |
 | Width | 320, 390, 768, 1280, full |
 | State | The states listed for the component |

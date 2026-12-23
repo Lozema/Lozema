@@ -2,16 +2,51 @@
  {
   "id": "IM-01.1",
   "parent": "IM-01",
-  "title": "Workspace, build, checks and MIT notices",
+  "title": "Workspace, build and MIT notices",
   "components": [],
-  "depends": "G1",
+  "objective": "Build framework-neutral tokens, six themes, the logo and the shared base, with checks and baselines first.",
+  "depends": [
+   "G1"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 12:26, 17:27, 20:26 and 21:32 UTC",
+  "deliverables": [
+   "build/",
+   ".github/workflows/"
+  ],
   "size": "S",
-  "done_when": "A clean checkout builds with one command; the license check runs"
+  "done_when": "A clean checkout builds with one command; the license check runs",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-01"
+ },
+ {
+  "id": "IM-01.5",
+  "parent": "IM-01",
+  "title": "Design rules, pictures and speed as checks in the repository",
+  "components": [],
+  "objective": "Build framework-neutral tokens, six themes, the logo and the shared base, with checks and baselines first.",
+  "depends": [
+   "IM-01.1",
+   "PV-18"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 12:26, 17:27, 20:26 and 21:32 UTC",
+  "deliverables": [
+   "tests/"
+  ],
+  "size": "M",
+  "done_when": "The 21 design rules, the locked value list, the baseline of PV-18 and the speed limits run on every change and stop it when they fail; one planted fault for each check is caught",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-01"
  },
  {
   "id": "IM-01.2",
   "parent": "IM-01",
-  "title": "Tokens, themes, densities and icons",
+  "title": "Token layers, three blue themes, high contrast, densities and icons",
   "components": [
    "FND-01",
    "FND-02",
@@ -21,30 +56,178 @@
    "FND-06",
    "FND-07"
   ],
-  "depends": "IM-01.1",
+  "objective": "Build framework-neutral tokens, six themes, the logo and the shared base, with checks and baselines first.",
+  "depends": [
+   "IM-01.5"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 12:26, 17:27, 20:26 and 21:32 UTC",
+  "deliverables": [
+   "src/Lozema.Core/tokens/",
+   "src/Lozema.Core/icons/"
+  ],
   "size": "M",
-  "done_when": "All contrast pairs pass in Azure Accessible, Azure Dark and high contrast; Azure Classic equals the measured values; generated CSS equals the token file"
+  "done_when": "2,136 locked values equal the frozen list; Haly Blue, Haly Blue Dark and high contrast pass all color pairs; Haly Blue Classic keeps only its listed weak colors; ids stay azure-accessible, azure-classic and azure-dark",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-027",
+   "F-028"
+  ],
+  "roadmap_step": "P-02"
  },
  {
   "id": "IM-01.3",
   "parent": "IM-01",
-  "title": "Direction, focus and theme rules in CSS",
+  "title": "Direction, focus, type and motion base",
   "components": [
    "FND-08",
    "FND-09"
   ],
-  "depends": "IM-01.2",
+  "objective": "Build framework-neutral tokens, six themes, the logo and the shared base, with checks and baselines first.",
+  "depends": [
+   "IM-01.2"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 12:26, 17:27, 20:26 and 21:32 UTC",
+  "deliverables": [
+   "src/Lozema.Core/base/"
+  ],
   "size": "M",
-  "done_when": "No left or right properties in the CSS; pictures match in both directions"
+  "done_when": "No left or right properties in the CSS; pictures match in both directions; repeated fixed lengths become tokens and the allowance only shrinks",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-034",
+   "F-057",
+   "F-067",
+   "F-069"
+  ],
+  "roadmap_step": "P-05"
  },
  {
   "id": "IM-01.4",
   "parent": "IM-01",
-  "title": "Arabic text functions in TypeScript",
+  "title": "Arabic text functions and search rule in TypeScript",
   "components": [],
-  "depends": "IM-01.1",
+  "objective": "Build framework-neutral tokens, six themes, the logo and the shared base, with checks and baselines first.",
+  "depends": [
+   "IM-01.5"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 12:26, 17:27, 20:26 and 21:32 UTC",
+  "deliverables": [
+   "src/Lozema.Core/text/"
+  ],
   "size": "S",
-  "done_when": "Shared test list for search, digits and plurals passes"
+  "done_when": "34 bilingual queries and the shared test list for search, digits and plurals pass",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-005",
+   "F-006",
+   "F-016",
+   "F-017",
+   "F-019"
+  ],
+  "roadmap_step": "P-03"
+ },
+ {
+  "id": "IM-01.6",
+  "parent": "IM-01",
+  "title": "Logo from the owner's files",
+  "components": [],
+  "objective": "Build framework-neutral tokens, six themes, the logo and the shared base, with checks and baselines first.",
+  "depends": [
+   "IM-01.2"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 12:26, 17:27, 20:26 and 21:32 UTC",
+  "deliverables": [
+   "src/Lozema.Core/logo/"
+  ],
+  "size": "S",
+  "done_when": "Made from logo/ without redrawing; white on its own red box in all six themes and high contrast; only the L up to 1199px; motion plays once on opening, after sign-in and under the pointer; a still file is used with reduced motion, because the animated SVG does not check that setting itself; it never mirrors",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "new"
+ },
+ {
+  "id": "IM-01.7",
+  "parent": "IM-01",
+  "title": "Haly White values (lozema-white)",
+  "components": [],
+  "objective": "Build framework-neutral tokens, six themes, the logo and the shared base, with checks and baselines first.",
+  "depends": [
+   "IM-01.2",
+   "O-2"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 12:26, 17:27, 20:26 and 21:32 UTC",
+  "deliverables": [
+   "src/Lozema.Core/themes/white/"
+  ],
+  "size": "S",
+  "done_when": "Equal to the approved specification, own primitive names; locked list unchanged",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5) and O-2",
+  "findings": [
+   "F-009",
+   "F-023",
+   "F-024",
+   "F-025",
+   "F-026",
+   "F-030",
+   "F-041",
+   "F-045",
+   "F-048",
+   "F-062"
+  ],
+  "roadmap_step": "W-01"
+ },
+ {
+  "id": "IM-01.8",
+  "parent": "IM-01",
+  "title": "Haly Teal values (haly)",
+  "components": [],
+  "objective": "Build framework-neutral tokens, six themes, the logo and the shared base, with checks and baselines first.",
+  "depends": [
+   "IM-01.2",
+   "O-1"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 12:26, 17:27, 20:26 and 21:32 UTC",
+  "deliverables": [
+   "src/Lozema.Core/themes/haly/"
+  ],
+  "size": "S",
+  "done_when": "Equal to haly.tokens.json of the approved revision; 86 color pairs pass; header and rail #47423E",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5) and O-1",
+  "findings": [],
+  "roadmap_step": "new"
+ },
+ {
+  "id": "IM-01.9",
+  "parent": "IM-01",
+  "title": "Haly Red values (haly-red)",
+  "components": [],
+  "objective": "Build framework-neutral tokens, six themes, the logo and the shared base, with checks and baselines first.",
+  "depends": [
+   "IM-01.8"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 12:26, 17:27, 20:26 and 21:32 UTC",
+  "deliverables": [
+   "src/Lozema.Core/themes/haly-red/"
+  ],
+  "size": "S",
+  "done_when": "Equal to haly-red.tokens.json of the approved revision; 89 color pairs pass",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "new"
  },
  {
   "id": "IM-02.1",
@@ -64,9 +247,21 @@
    "OVL-05",
    "OVL-06"
   ],
-  "depends": "IM-01.3",
+  "objective": "Build the base components on the shared layer, with typed APIs.",
+  "depends": [
+   "IM-01.3"
+  ],
+  "source": "Prompt 08",
+  "deliverables": [
+   "src/Lozema.Core/components/actions/"
+  ],
   "size": "M",
-  "done_when": "Keyboard and axe tests in both directions"
+  "done_when": "Keyboard and axe tests in both directions",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-08"
  },
  {
   "id": "IM-02.2",
@@ -83,12 +278,28 @@
    "INP-08",
    "INP-11",
    "INP-12",
-   "INP-13",
    "FRM-01"
   ],
-  "depends": "IM-02.1, IM-01.4",
+  "objective": "Build the base components on the shared layer, with typed APIs.",
+  "depends": [
+   "IM-02.1",
+   "IM-01.4"
+  ],
+  "source": "Prompt 08",
+  "deliverables": [
+   "src/Lozema.Core/components/fields/text/"
+  ],
   "size": "L",
-  "done_when": "Arabic digits accepted; error text is linked to the field"
+  "done_when": "Arabic digits accepted; error text is linked to the field; field edges reach 3:1; one disabled look",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-040",
+   "F-049",
+   "F-050"
+  ],
+  "roadmap_step": "P-11"
  },
  {
   "id": "IM-02.3",
@@ -105,9 +316,24 @@
    "SEL-08",
    "SEL-09"
   ],
-  "depends": "IM-02.1",
+  "objective": "Build the base components on the shared layer, with typed APIs.",
+  "depends": [
+   "IM-02.1",
+   "IM-01.4"
+  ],
+  "source": "Prompt 08",
+  "deliverables": [
+   "src/Lozema.Core/components/fields/choice/"
+  ],
   "size": "L",
-  "done_when": "Search matches Arabic letter forms; list keys work"
+  "done_when": "Search matches Arabic letter forms; list keys work; 20px boxes, larger on touch",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-052"
+  ],
+  "roadmap_step": "P-11"
  },
  {
   "id": "IM-02.4",
@@ -121,9 +347,21 @@
    "DAT-07",
    "DAT-09"
   ],
-  "depends": "IM-02.2",
+  "objective": "Build the base components on the shared layer, with typed APIs.",
+  "depends": [
+   "IM-02.2"
+  ],
+  "source": "Prompt 08",
+  "deliverables": [
+   "src/Lozema.Core/components/fields/date/"
+  ],
   "size": "L",
-  "done_when": "Typed and chosen dates agree; arrows mirror; Hijri display is right for a list of known dates"
+  "done_when": "Typed and chosen dates agree; arrows mirror; Hijri display is right for a list of known dates",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-11"
  },
  {
   "id": "IM-02.5",
@@ -142,9 +380,48 @@
    "FBK-10",
    "OVL-07"
   ],
-  "depends": "IM-02.1",
+  "objective": "Build the base components on the shared layer, with typed APIs.",
+  "depends": [
+   "IM-02.1"
+  ],
+  "source": "Prompt 08",
+  "deliverables": [
+   "src/Lozema.Core/components/feedback/"
+  ],
   "size": "M",
-  "done_when": "Messages are announced once"
+  "done_when": "Messages are announced once; the count sits inside the bell button",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-053"
+  ],
+  "roadmap_step": "P-08"
+ },
+ {
+  "id": "IM-02.6",
+  "parent": "IM-02",
+  "title": "Old and new value",
+  "components": [
+   "LST-08"
+  ],
+  "objective": "Build the base components on the shared layer, with typed APIs.",
+  "depends": [
+   "IM-01.3"
+  ],
+  "source": "Prompt 08",
+  "deliverables": [
+   "src/Lozema.Core/components/change/"
+  ],
+  "size": "S",
+  "done_when": "132 value pairs and empty values read in the right order in both directions; each value is isolated and the arrow points to the new value. F-002 stays open until AD-05.2",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-002"
+  ],
+  "roadmap_step": "P-06"
  },
  {
   "id": "IM-03.1",
@@ -156,14 +433,32 @@
    "OVL-03",
    "OVL-04"
   ],
-  "depends": "IM-02.1",
+  "objective": "Build the approved shell, dialogs, search, forms and the shared record page.",
+  "depends": [
+   "IM-02.1"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 18:38 and 21:53 to 22:19 UTC",
+  "deliverables": [
+   "src/Lozema.Core/components/overlays/"
+  ],
   "size": "M",
-  "done_when": "Focus enters, stays and returns; Escape works"
+  "done_when": "The page behind stays locked; focus enters, stays and returns; Escape works",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-007",
+   "F-042",
+   "F-043",
+   "F-044",
+   "F-054"
+  ],
+  "roadmap_step": "P-12"
  },
  {
   "id": "IM-03.2",
   "parent": "IM-03",
-  "title": "Shell and navigation",
+  "title": "Shell: header, back arrow, rail and side menu",
   "components": [
    "NAV-01",
    "NAV-02",
@@ -179,9 +474,27 @@
    "NAV-13",
    "NAV-16"
   ],
-  "depends": "IM-03.1",
+  "objective": "Build the approved shell, dialogs, search, forms and the shared record page.",
+  "depends": [
+   "IM-03.1",
+   "IM-01.6",
+   "O-1"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 18:38 and 21:53 to 22:19 UTC",
+  "deliverables": [
+   "src/Lozema.Core/components/shell/"
+  ],
   "size": "L",
-  "done_when": "Works at 320 px; skip link and page landmarks present"
+  "done_when": "Header always visible at every size; back arrow asks before losing changes and never leaves the app; side menu 240px in Arabic and 264px in English; two arrows at the foot of the rail close and open it and the choice is kept; rail only from 992 to 1199px; every page reachable with the menu closed; works at 320px; skip link and landmarks present",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5) and O-1",
+  "findings": [
+   "F-008",
+   "F-010",
+   "F-035"
+  ],
+  "roadmap_step": "P-16"
  },
  {
   "id": "IM-03.3",
@@ -191,9 +504,27 @@
    "OVL-09",
    "OVL-10"
   ],
-  "depends": "IM-03.1",
+  "objective": "Build the approved shell, dialogs, search, forms and the shared record page.",
+  "depends": [
+   "IM-03.1",
+   "IM-01.4"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 18:38 and 21:53 to 22:19 UTC",
+  "deliverables": [
+   "src/Lozema.Core/components/search/"
+  ],
   "size": "M",
-  "done_when": "Keyboard only use; Arabic search"
+  "done_when": "Keyboard only use; Arabic and English search; right shortcut on a real Mac and none on touch",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-011",
+   "F-013",
+   "F-014",
+   "F-015"
+  ],
+  "roadmap_step": "P-17"
  },
  {
   "id": "IM-03.4",
@@ -206,18 +537,29 @@
    "LST-04",
    "LST-05",
    "LST-06",
-   "LST-08",
    "LST-09",
    "LST-11"
   ],
-  "depends": "IM-02.1",
+  "objective": "Build the approved shell, dialogs, search, forms and the shared record page.",
+  "depends": [
+   "IM-02.1"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 18:38 and 21:53 to 22:19 UTC",
+  "deliverables": [
+   "src/Lozema.Core/components/content/"
+  ],
   "size": "M",
-  "done_when": "Long and mixed text does not overflow"
+  "done_when": "Long and mixed text does not overflow",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-13"
  },
  {
   "id": "IM-03.5",
   "parent": "IM-03",
-  "title": "Forms and wizard",
+  "title": "Forms, filter bar and wizard",
   "components": [
    "FRM-02",
    "FRM-04",
@@ -226,9 +568,177 @@
    "FRM-08",
    "FRM-10"
   ],
-  "depends": "IM-02.2, IM-03.1",
+  "objective": "Build the approved shell, dialogs, search, forms and the shared record page.",
+  "depends": [
+   "IM-02.2",
+   "IM-03.1"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 18:38 and 21:53 to 22:19 UTC",
+  "deliverables": [
+   "src/Lozema.Core/components/forms/",
+   "src/Lozema.Core/components/filters/"
+  ],
   "size": "L",
-  "done_when": "Error summary, unsaved changes and translation fields tested"
+  "done_when": "Error summary, unsaved changes and translation fields tested; filters stay in the address and one step clears them; the first order starts at 330px or higher on a phone, or the owner accepts the difference",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-036",
+   "F-073"
+  ],
+  "roadmap_step": "P-18"
+ },
+ {
+  "id": "IM-03.6",
+  "parent": "IM-03",
+  "title": "Record page: one form, two layouts, image manager",
+  "components": [
+   "INP-13"
+  ],
+  "objective": "Build the approved shell, dialogs, search, forms and the shared record page.",
+  "depends": [
+   "IM-03.5",
+   "IM-03.2",
+   "O-4"
+  ],
+  "source": "Prompt 08; owner messages of 2026-12-22, 18:38 and 21:53 to 22:19 UTC",
+  "deliverables": [
+   "src/Lozema.Core/components/record/"
+  ],
+  "size": "L",
+  "done_when": "Changing between Classic and Tabbed keeps input, errors and running uploads and sends no request; errors are counted on closed tabs; layout is a template, so no field exists twice; only layouts the owner keeps are built",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5) and O-4",
+  "findings": [],
+  "roadmap_step": "new"
+ },
+ {
+  "id": "IM-04.2",
+  "parent": "IM-04",
+  "title": "Charts",
+  "components": [
+   "CHT-01",
+   "CHT-02",
+   "CHT-03",
+   "CHT-05",
+   "CHT-06",
+   "CHT-08",
+   "CHT-09"
+  ],
+  "objective": "Build the React components, grid wrapper, charts and the approved advanced features.",
+  "depends": [
+   "IM-01.3"
+  ],
+  "source": "Prompt 08",
+  "deliverables": [
+   "src/Lozema.Core/components/charts/"
+  ],
+  "size": "M",
+  "done_when": "Each chart has a data table and keyboard reading; direction and dates are shown and read out; nine digit amounts fit",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-001",
+   "F-022",
+   "F-055",
+   "F-056"
+  ],
+  "roadmap_step": "P-09"
+ },
+ {
+  "id": "IM-05.1",
+  "parent": "IM-05",
+  "title": "Serenity theme",
+  "components": [],
+  "objective": "Connect Lozema styles and components to Serenity widgets.",
+  "depends": [
+   "IM-01.3"
+  ],
+  "source": "Prompt 08; ST-21 decision",
+  "deliverables": [
+   "src/Lozema.Bridge/theme/"
+  ],
+  "size": "M",
+  "done_when": "Free Serenity editors, dialogs and menus follow the tokens in both directions and all six themes",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-10"
+ },
+ {
+  "id": "IM-05.2",
+  "parent": "IM-05",
+  "title": "Grid adapter with accessibility",
+  "components": [],
+  "objective": "Connect Lozema styles and components to Serenity widgets.",
+  "depends": [
+   "IM-05.1"
+  ],
+  "source": "Prompt 08; ST-21 decision",
+  "deliverables": [
+   "src/Lozema.Bridge/grid/"
+  ],
+  "size": "L",
+  "done_when": "Grid roles and sort state appear in the page; column names, totals and pages stay in view with and without a pinned column; 10,000 rows within the budget; 21 order rows at 1920 x 1080, or the owner accepts fewer; offered to the Serenity project if the owner agrees",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-004",
+   "F-038",
+   "F-065"
+  ],
+  "roadmap_step": "P-15"
+ },
+ {
+  "id": "IM-05.3",
+  "parent": "IM-05",
+  "title": "Property form and adapted editors",
+  "components": [
+   "FRM-03"
+  ],
+  "objective": "Connect Lozema styles and components to Serenity widgets.",
+  "depends": [
+   "IM-05.1",
+   "IM-02.4"
+  ],
+  "source": "Prompt 08; ST-21 decision",
+  "deliverables": [
+   "src/Lozema.Bridge/forms/"
+  ],
+  "size": "L",
+  "done_when": "Forms from C# definitions work in Arabic and English",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-19"
+ },
+ {
+  "id": "IM-05.4",
+  "parent": "IM-05",
+  "title": "React bridge",
+  "components": [],
+  "objective": "Connect Lozema styles and components to Serenity widgets.",
+  "depends": [
+   "IM-05.1",
+   "IM-02.2"
+  ],
+  "source": "Prompt 08; ST-21 decision",
+  "deliverables": [
+   "src/Lozema.Bridge/react/"
+  ],
+  "size": "M",
+  "done_when": "Repeats the study tests: field, grid, dialog, clean removal",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-19"
  },
  {
   "id": "IM-04.1",
@@ -250,26 +760,22 @@
    "GRD-22",
    "SEL-10"
   ],
-  "depends": "IM-05.2",
-  "size": "L",
-  "done_when": "Keyboard, sort state and row counts are exposed; 10,000 rows within the budget"
- },
- {
-  "id": "IM-04.2",
-  "parent": "IM-04",
-  "title": "Charts",
-  "components": [
-   "CHT-01",
-   "CHT-02",
-   "CHT-03",
-   "CHT-05",
-   "CHT-06",
-   "CHT-08",
-   "CHT-09"
+  "objective": "Build the React components, grid wrapper, charts and the approved advanced features.",
+  "depends": [
+   "IM-05.2",
+   "IM-05.4"
   ],
-  "depends": "IM-01.3",
-  "size": "M",
-  "done_when": "Each chart has a data table and keyboard reading"
+  "source": "Prompt 08",
+  "deliverables": [
+   "src/Lozema.React/grid/"
+  ],
+  "size": "L",
+  "done_when": "Keyboard, sort state and row counts are exposed; 10,000 rows within the budget",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-20"
  },
  {
   "id": "IM-04.3",
@@ -294,9 +800,22 @@
    "FRM-09",
    "FND-10"
   ],
-  "depends": "IM-03.5",
+  "objective": "Build the React components, grid wrapper, charts and the approved advanced features.",
+  "depends": [
+   "IM-03.5",
+   "IM-03.2"
+  ],
+  "source": "Prompt 08",
+  "deliverables": [
+   "src/Lozema.React/advanced-forms/"
+  ],
   "size": "L",
-  "done_when": "As their core relatives"
+  "done_when": "As their core relatives",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-20"
  },
  {
   "id": "IM-04.4",
@@ -323,92 +842,129 @@
    "CHT-11",
    "CHT-12"
   ],
-  "depends": "IM-04.1, IM-04.2",
-  "size": "L",
-  "done_when": "As their core relatives"
- },
- {
-  "id": "IM-05.1",
-  "parent": "IM-05",
-  "title": "Serenity theme",
-  "components": [],
-  "depends": "IM-01.3",
-  "size": "M",
-  "done_when": "Free Serenity editors, dialogs and menus follow the tokens in both directions"
- },
- {
-  "id": "IM-05.2",
-  "parent": "IM-05",
-  "title": "Grid adapter with accessibility",
-  "components": [],
-  "depends": "IM-05.1",
-  "size": "L",
-  "done_when": "Grid roles and sort state appear in the page; offered to the Serenity project if the owner agrees"
- },
- {
-  "id": "IM-05.3",
-  "parent": "IM-05",
-  "title": "Property form and adapted editors",
-  "components": [
-   "FRM-03"
+  "objective": "Build the React components, grid wrapper, charts and the approved advanced features.",
+  "depends": [
+   "IM-04.1",
+   "IM-04.2"
   ],
-  "depends": "IM-05.1, IM-02.4",
+  "source": "Prompt 08",
+  "deliverables": [
+   "src/Lozema.React/advanced-data/"
+  ],
   "size": "L",
-  "done_when": "Forms from C# definitions work in Arabic and English"
- },
- {
-  "id": "IM-05.4",
-  "parent": "IM-05",
-  "title": "React bridge",
-  "components": [],
-  "depends": "IM-05.1, IM-02.2",
-  "size": "M",
-  "done_when": "Repeats the study tests: field, grid, dialog, clean removal"
+  "done_when": "As their core relatives",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-20"
  },
  {
   "id": "IM-06.1",
   "parent": "IM-06",
-  "title": "Documentation site and playground in Arabic and English",
+  "title": "Component library site in Arabic and English",
   "components": [],
-  "depends": "IM-02.5",
+  "objective": "Publishable docs with live examples and theme editor. The library is the permanent visual reference.",
+  "depends": [
+   "IM-02.5"
+  ],
+  "source": "Prompt 08; owner message of 2026-12-22, 17:27 UTC",
+  "deliverables": [
+   "docs/library/"
+  ],
   "size": "L",
-  "done_when": "Every released component has a page, an example and its test evidence"
+  "done_when": "Every released component has a page, an example, its states in all six themes and its test evidence; it grows with each component task",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-14"
  },
  {
   "id": "IM-06.2",
   "parent": "IM-06",
   "title": "Theme editor",
   "components": [],
-  "depends": "IM-06.1",
+  "objective": "Publishable docs with live examples and theme editor. The library is the permanent visual reference.",
+  "depends": [
+   "IM-06.1"
+  ],
+  "source": "Prompt 08; owner message of 2026-12-22, 17:27 UTC",
+  "deliverables": [
+   "docs/theme-editor/"
+  ],
   "size": "M",
-  "done_when": "Warns when a color pair is hard to read; exports tokens"
+  "done_when": "Warns when a color pair is hard to read; exports tokens; cannot change a locked theme",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-14"
  },
  {
   "id": "AD-01.1",
   "parent": "AD-01",
   "title": "Serene host on .NET 10 and PostgreSQL",
   "components": [],
-  "depends": "G1",
+  "objective": "Create the ASP.NET Core and Serene application with migrations and seed data.",
+  "depends": [
+   "IM-01.5"
+  ],
+  "source": "Prompt 09",
+  "deliverables": [
+   "src/Lozema.AspNetCore/hosting/",
+   "examples/Lozema.Admin/Host/"
+  ],
   "size": "M",
-  "done_when": "First run on an empty database by the written steps"
+  "done_when": "First run on an empty database by the written steps",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-04"
  },
  {
   "id": "AD-01.2",
   "parent": "AD-01",
   "title": "Migrations and fictional data",
   "components": [],
-  "depends": "AD-01.1",
+  "objective": "Create the ASP.NET Core and Serene application with migrations and seed data.",
+  "depends": [
+   "AD-01.1"
+  ],
+  "source": "Prompt 09",
+  "deliverables": [
+   "examples/Lozema.Admin/Migrations/"
+  ],
   "size": "M",
-  "done_when": "Up and down migrations run; no real data"
+  "done_when": "Up and down migrations run; no real data",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-04"
  },
  {
   "id": "AD-01.3",
   "parent": "AD-01",
   "title": "Arabic search in the database",
   "components": [],
-  "depends": "AD-01.2, IM-01.4",
+  "objective": "Create the ASP.NET Core and Serene application with migrations and seed data.",
+  "depends": [
+   "AD-01.2",
+   "IM-01.4"
+  ],
+  "source": "Prompt 09",
+  "deliverables": [
+   "src/Lozema.AspNetCore/search/"
+  ],
   "size": "S",
-  "done_when": "Same shared test list as TypeScript"
+  "done_when": "Same shared test list as TypeScript",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-07"
  },
  {
   "id": "AD-02.1",
@@ -418,9 +974,24 @@
    "ADM-10",
    "ADM-12"
   ],
-  "depends": "AD-01.1, IM-05.3",
+  "objective": "Implement server-enforced access.",
+  "depends": [
+   "AD-01.1",
+   "IM-05.3"
+  ],
+  "source": "Prompt 09; ST-22",
+  "deliverables": [
+   "examples/Lozema.Admin/Modules/Administration/Account/"
+  ],
   "size": "L",
-  "done_when": "SEC-01, 02, 04, 08 and 19"
+  "done_when": "SEC-01, 02, 04, 08 and 19; the logo stands on the sign-in page",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-074"
+  ],
+  "roadmap_step": "P-21"
  },
  {
   "id": "AD-02.2",
@@ -429,9 +1000,23 @@
   "components": [
    "ADM-11"
   ],
-  "depends": "AD-02.1",
+  "objective": "Implement server-enforced access.",
+  "depends": [
+   "AD-02.1"
+  ],
+  "source": "Prompt 09; ST-22",
+  "deliverables": [
+   "examples/Lozema.Admin/Modules/Administration/SecondFactor/"
+  ],
   "size": "M",
-  "done_when": "SEC-03"
+  "done_when": "SEC-03",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-074"
+  ],
+  "roadmap_step": "P-21"
  },
  {
   "id": "AD-02.3",
@@ -441,18 +1026,73 @@
    "ADM-06",
    "ADM-07"
   ],
-  "depends": "AD-02.1, IM-05.2",
+  "objective": "Implement server-enforced access.",
+  "depends": [
+   "AD-02.1",
+   "IM-05.2",
+   "IM-03.5",
+   "IM-03.3",
+   "AD-01.3"
+  ],
+  "source": "Prompt 09; ST-22",
+  "deliverables": [
+   "examples/Lozema.Admin/Modules/Administration/Users/"
+  ],
   "size": "L",
-  "done_when": "SEC-05, 06 and 07; each endpoint is called without rights"
+  "done_when": "SEC-05, 06 and 07; each endpoint is called without rights; global search shows people only to those allowed to see them; search and filters among 500 people",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-018",
+   "F-071"
+  ],
+  "roadmap_step": "P-21"
+ },
+ {
+  "id": "AD-05.4",
+  "parent": "AD-05",
+  "title": "Invitations and activity for each person",
+  "components": [],
+  "objective": "Implement settings, account and audit log.",
+  "depends": [
+   "AD-02.3",
+   "AD-05.2"
+  ],
+  "source": "Prompt 09",
+  "deliverables": [
+   "examples/Lozema.Admin/Modules/Administration/Invitations/"
+  ],
+  "size": "M",
+  "done_when": "Send, expire, resend and withdraw an invitation; one page with the sign-ins, sessions and changes of a person",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-071"
+  ],
+  "roadmap_step": "P-21"
  },
  {
   "id": "AD-03.1",
   "parent": "AD-03",
   "title": "Arabic first response and language switch",
   "components": [],
-  "depends": "AD-01.1",
+  "objective": "Render Arabic RTL on first response, with an English switch.",
+  "depends": [
+   "AD-01.1"
+  ],
+  "source": "Prompt 09; ST-19",
+  "deliverables": [
+   "src/Lozema.AspNetCore/culture/"
+  ],
   "size": "S",
-  "done_when": "First HTML has lang=ar and dir=rtl"
+  "done_when": "First HTML has lang=ar and dir=rtl",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-04"
  },
  {
   "id": "AD-03.2",
@@ -461,9 +1101,22 @@
   "components": [
    "ADM-08"
   ],
-  "depends": "AD-03.1, IM-05.2",
+  "objective": "Render Arabic RTL on first response, with an English switch.",
+  "depends": [
+   "AD-03.1",
+   "IM-05.2"
+  ],
+  "source": "Prompt 09; ST-19",
+  "deliverables": [
+   "examples/Lozema.Admin/Modules/Texts/"
+  ],
   "size": "M",
-  "done_when": "A missing text shows Arabic and is recorded"
+  "done_when": "A missing text shows Arabic and is recorded",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-25"
  },
  {
   "id": "AD-04.1",
@@ -472,21 +1125,75 @@
   "components": [
    "ADM-01"
   ],
-  "depends": "IM-04.2, AD-02.3, IM-05.4",
+  "objective": "Implement dashboard, search, tables, orders and the product page.",
+  "depends": [
+   "IM-04.2",
+   "IM-03.4",
+   "AD-02.3",
+   "IM-05.4"
+  ],
+  "source": "Prompt 09; owner message of 2026-12-22, 18:38 UTC",
+  "deliverables": [
+   "examples/Lozema.Admin/Modules/Dashboard/"
+  ],
   "size": "M",
-  "done_when": "Figures equal the database; each part fails alone"
+  "done_when": "Figures equal the database; each part fails alone",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-22"
  },
  {
   "id": "AD-04.2",
   "parent": "AD-04",
-  "title": "Products and orders",
+  "title": "Products list and orders",
   "components": [
-   "ADM-02",
+   "ADM-02"
+  ],
+  "objective": "Implement dashboard, search, tables, orders and the product page.",
+  "depends": [
+   "IM-05.3",
+   "AD-02.3",
+   "AD-01.3",
+   "IM-03.5"
+  ],
+  "source": "Prompt 09; owner message of 2026-12-22, 18:38 UTC",
+  "deliverables": [
+   "examples/Lozema.Admin/Modules/Sales/"
+  ],
+  "size": "L",
+  "done_when": "Workflows WF-2 and WF-4 end to end; two people editing one record",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-23"
+ },
+ {
+  "id": "AD-04.3",
+  "parent": "AD-04",
+  "title": "Product page",
+  "components": [
    "ADM-03"
   ],
-  "depends": "IM-05.3, AD-02.3, AD-01.3",
+  "objective": "Implement dashboard, search, tables, orders and the product page.",
+  "depends": [
+   "AD-04.2",
+   "IM-03.6",
+   "O-4"
+  ],
+  "source": "Prompt 09; owner message of 2026-12-22, 18:38 UTC",
+  "deliverables": [
+   "examples/Lozema.Admin/Modules/Catalog/Product/"
+  ],
   "size": "L",
-  "done_when": "Workflows WF-2, 3 and 4 end to end; two people editing one record"
+  "done_when": "WF-3 end to end in each approved layout; saving, rights, image storage and conflicts are real; the layout choice is kept for each person; only fields that the owner confirmed are in the database",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5) and O-4",
+  "findings": [],
+  "roadmap_step": "new"
  },
  {
   "id": "AD-05.1",
@@ -495,9 +1202,25 @@
   "components": [
    "ADM-05"
   ],
-  "depends": "AD-02.3",
+  "objective": "Implement settings, account and audit log.",
+  "depends": [
+   "AD-02.3",
+   "IM-03.2",
+   "IM-03.3"
+  ],
+  "source": "Prompt 09",
+  "deliverables": [
+   "examples/Lozema.Admin/Modules/Settings/"
+  ],
   "size": "M",
-  "done_when": "WF-5; secrets are never returned"
+  "done_when": "WF-5; secrets are never returned; theme and side menu choices are stored with the account; every setting that can be reset shows its default",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-072"
+  ],
+  "roadmap_step": "P-25"
  },
  {
   "id": "AD-05.2",
@@ -506,9 +1229,29 @@
   "components": [
    "ADM-09"
   ],
-  "depends": "AD-02.3",
+  "objective": "Implement settings, account and audit log.",
+  "depends": [
+   "AD-02.3",
+   "IM-02.6",
+   "IM-04.2",
+   "IM-03.5"
+  ],
+  "source": "Prompt 09",
+  "deliverables": [
+   "examples/Lozema.Admin/Modules/Audit/"
+  ],
   "size": "M",
-  "done_when": "SEC-14"
+  "done_when": "SEC-14; F-002 proven on real records in both languages, empty values included; filters work together; days follow the reader's time zone; 12 rows at 1280 x 760, or the owner accepts fewer",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [
+   "F-002",
+   "F-003",
+   "F-020",
+   "F-021"
+  ],
+  "roadmap_step": "P-24"
  },
  {
   "id": "AD-05.3",
@@ -520,62 +1263,193 @@
    "ADM-14",
    "ADM-15"
   ],
-  "depends": "AD-04.2",
+  "objective": "Implement settings, account and audit log.",
+  "depends": [
+   "AD-04.2"
+  ],
+  "source": "Prompt 09",
+  "deliverables": [
+   "examples/Lozema.Admin/Modules/Advanced/"
+  ],
   "size": "L",
-  "done_when": "Each has a workflow test"
+  "done_when": "Each has a workflow test",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "P-23"
  },
  {
   "id": "QA-01.1",
   "parent": "QA-01",
   "title": "Full automated run from a clean checkout",
   "components": [],
-  "depends": "All above",
+  "objective": "Run build, lint, types, unit, integration and end-to-end tests.",
+  "depends": [
+   "All above"
+  ],
+  "source": "Prompt 10",
+  "deliverables": [
+   "results/run/"
+  ],
   "size": "M",
-  "done_when": "Commands, revision and failures are written down"
+  "done_when": "Commands, revision and failures are written down",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "Q-01"
  },
  {
   "id": "QA-02.1",
   "parent": "QA-02",
-  "title": "Accessibility with people and screen readers",
+  "title": "Checks by people, on real devices and with screen readers",
   "components": [],
-  "depends": "QA-01.1",
+  "objective": "Check WCAG 2.2 AA and visuals in both directions, in all six themes, at three sizes, and on real devices.",
+  "depends": [
+   "QA-01.1"
+  ],
+  "source": "Prompt 10",
+  "deliverables": [
+   "results/people/"
+  ],
   "size": "L",
-  "done_when": "NVDA, VoiceOver and TalkBack in Arabic and English; failures fixed or accepted by the owner"
+  "done_when": "NVDA, VoiceOver and TalkBack, Safari, Firefox, Windows and real phones, in Arabic and English; failures fixed or accepted by the owner",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "Q-02"
  },
  {
   "id": "QA-02.2",
   "parent": "QA-02",
-  "title": "Picture comparison",
+  "title": "Picture comparison with the baseline",
   "components": [],
-  "depends": "QA-01.1",
+  "objective": "Check WCAG 2.2 AA and visuals in both directions, in all six themes, at three sizes, and on real devices.",
+  "depends": [
+   "QA-01.1"
+  ],
+  "source": "Prompt 10",
+  "deliverables": [
+   "results/pictures/"
+  ],
   "size": "M",
-  "done_when": "Both directions, three widths, three themes"
+  "done_when": "Both directions, three sizes, six themes and high contrast; every difference is intended and reviewed",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "Q-01"
  },
  {
   "id": "QA-03.1",
   "parent": "QA-03",
   "title": "Speed, security and license checks",
   "components": [],
-  "depends": "QA-01.1",
+  "objective": "Measure budgets; scan dependencies, secrets and provenance.",
+  "depends": [
+   "QA-01.1"
+  ],
+  "source": "Prompt 10",
+  "deliverables": [
+   "results/checks/"
+  ],
   "size": "M",
-  "done_when": "Budgets in quality-plan.md and all SEC controls"
+  "done_when": "Budgets in quality-plan.md and all SEC controls; fonts, logo files and pictures have a known origin",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "Q-01"
  },
  {
   "id": "QA-05.1",
   "parent": "QA-05",
   "title": "Branding and naming audit, automated",
   "components": [],
-  "depends": "QA-01.1",
+  "objective": "Make sure that the product presents itself only as Lozema.",
+  "depends": [
+   "QA-01.1"
+  ],
+  "source": "Owner's Independent Branding and Naming Policy, 2026-12-22",
+  "deliverables": [
+   "results/branding/"
+  ],
   "size": "M",
-  "done_when": "The check runs in CI; no mention outside the allowed list; pictures reviewed by a person; notices complete"
+  "done_when": "The check runs in CI; no mention outside the allowed list; pictures reviewed by a person; notices complete",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "Q-01"
+ },
+ {
+  "id": "QA-06.1",
+  "parent": "QA-06",
+  "title": "Evidence for the Design Freeze",
+  "components": [],
+  "objective": "Prepare the evidence for two separate owner decisions and carry them out.",
+  "depends": [
+   "QA-02.1",
+   "QA-02.2"
+  ],
+  "source": "Owner message of 2026-12-22, 17:27 UTC",
+  "deliverables": [
+   "results/freeze/"
+  ],
+  "size": "S",
+  "done_when": "All 74 findings have a final status with evidence; F-002 is Verified in production; the owner's decision O-6 is recorded",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5)",
+  "findings": [],
+  "roadmap_step": "D-01"
+ },
+ {
+  "id": "QA-06.2",
+  "parent": "QA-06",
+  "title": "Default theme",
+  "components": [],
+  "objective": "Prepare the evidence for two separate owner decisions and carry them out.",
+  "depends": [
+   "QA-02.1",
+   "O-3"
+  ],
+  "source": "Owner message of 2026-12-22, 17:27 UTC",
+  "deliverables": [
+   "src/Lozema.Core/default-theme.json"
+  ],
+  "size": "S",
+  "done_when": "One setting changes only if the owner decides so; people who chose a theme keep it; the way back is tested",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5) and O-3",
+  "findings": [],
+  "roadmap_step": "D-02"
  },
  {
   "id": "QA-04.1",
   "parent": "QA-04",
   "title": "Release candidate and way back",
   "components": [],
-  "depends": "QA-02.1, QA-02.2, QA-03.1, QA-05.1",
+  "objective": "Prepare packages, documentation and rollback plan.",
+  "depends": [
+   "QA-06.1",
+   "QA-03.1",
+   "QA-05.1",
+   "O-6"
+  ],
+  "source": "Prompt 10",
+  "deliverables": [
+   "release/"
+  ],
   "size": "M",
-  "done_when": "Builds again from a clean checkout; the owner decides on release"
+  "done_when": "Builds again from a clean checkout; the owner decides on release",
+  "status": "Blocked",
+  "evidence": "None",
+  "approval": "G1 (O-5) and O-6 and O-7 for publishing",
+  "findings": [],
+  "roadmap_step": "D-03"
  }
 ]

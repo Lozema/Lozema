@@ -2,6 +2,24 @@
 
 172 components in 13 files: 126 core components with a full specification and 46 advanced or deferred components with a documented scope. Proposed, 2026-12-22, not approved. No production component was built.
 
+## Changes after preview P3
+
+These come before the category files where they differ. The parts are shown in `haly-theme/` and wait for the owner's decisions O-1 and O-4. The number of components does not change.
+
+| Component | Change | Built in |
+| --- | --- | --- |
+| LZ-FND-08 Theme provider, LZ-NAV-13 Theme switch | Six themes under Haly names, fixed ids | IM-01.2, IM-01.7 to IM-01.9, IM-03.2 |
+| LZ-NAV-01 App shell | Header always visible; rail only from 992 to 1199px; the menu choice is kept | IM-03.2 |
+| LZ-NAV-02 Header bar | Back arrow, then the red logo box from top to bottom; only the L up to 1199px; search field 364px | IM-01.6, IM-03.2 |
+| LZ-NAV-03 Sidebar navigation, LZ-NAV-04 Icon rail | 240px in Arabic, 264px in English; two arrows at the foot of the rail; page lists open from the rail when the menu is closed | IM-03.2 |
+| LZ-NAV-08 Tabs | One row that scrolls, with a menu of all sections and an error count on each tab | IM-03.2, IM-03.6 |
+| LZ-INP-13 Image upload | Becomes an image manager: several files, progress, retry, cancel, order, main image | IM-03.6 |
+| LZ-LST-08 Value change | Pair follows the interface direction, values isolated, empty values named (F-002) | IM-02.6 |
+| LZ-GRD-01 Data grid | Column names, totals and pages stay in view; rows scroll inside on desktop | IM-05.2 |
+| LZ-GRD-05 Quick filters | Kept in the address, one step to clear, panel on phones | IM-03.5 |
+| LZ-OVL-09 Command palette | Both languages in one index; shortcut fits the device | IM-03.3 |
+| LZ-ADM-03 Record page | Classic and Tabbed layout on one form | IM-03.6, AD-04.3 |
+
 ## Files
 
 | Category | Components | Core |
