@@ -1,6 +1,6 @@
 /* Visual regression: draws the target branch and the change on the same machine and compares them.
    node tests/visual/visual.mjs --base <folder of the other checkout>
-   node tests/visual/visual.mjs --self-test
+   node tests/visual/visual.mjs --self-test, alone or with --base: first proves that pictures repeat and that a planted color is found
    Marked pictures and a report go to artifacts/visual/. A wanted change is accepted by a reviewer who has seen them:
    the pull request gets the label "design-change", and only the owner's approval of the look counts. */
 import fs from 'node:fs';
@@ -19,7 +19,7 @@ const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
 /* What React draws may measure itself at once, such as the hours of a calendar. With letters that arrive a moment later the picture is sometimes a pixel off, so the letters come first. */
 const lettersFirst = html => html.replace(/<script type="module" src="([^"]*examples\.js)"><\/script>/, (_, src) => `<script type="module">await Promise.all([...document.fonts].map(font => font.load())); await import('${src}'); document.documentElement.dataset.drawn = '';</script>`);
 
-async function capture(root, sabotage = '') {
+async function capture(root, sabotage = '', themes = THEMES) {
   const server = await serve(root, await bridgeFolders(root));
   const pictures = new Map();
   await Promise.all(SIZES.map(async size => {
@@ -42,7 +42,7 @@ async function capture(root, sabotage = '') {
           new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 500); }).observe(document.body, { childList: true, subtree: true });
         });
       });
-      for (const theme of THEMES) {
+      for (const theme of themes) {
         /* With reduced motion the framework still changes colors over 1 ms, and the old ones stay for some frames until that starts. The picture waits for the end. */
         await page.evaluate(async t => {
           document.documentElement.dataset.lzTheme = t;
@@ -66,11 +66,14 @@ async function capture(root, sabotage = '') {
 
 const write = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, data); };
 let code = 0;
+const now = await capture(ROOT);
 if (process.argv.includes('--self-test')) {
-  const [plain, again, planted] = [await capture(ROOT), await capture(ROOT), await capture(ROOT, '[data-lz-theme=haly] body *{color:#c00!important}')];
-  const [equal, changed] = [await comparePictures(browser, plain, again), await comparePictures(browser, plain, planted)];
-  const good = plain.size > 0 && !equal.changed.length && changed.changed.length === scenes(ROOT).length * LANGUAGES.length * SIZES.length && changed.changed.every(c => c.name.includes('/haly-ar') || c.name.includes('/haly-en'));
-  console.log(good ? `visual, self-test: ${plain.size} pictures repeat exactly and the planted color was found` : `FAIL visual self-test: ${equal.changed.length} differ without a change, ${changed.changed.length} found`);
+  /* One more theme shows that the color stays where it was planted. */
+  const planted = await capture(ROOT, '[data-lz-theme=haly] body *{color:#c00!important}', ['haly', 'haly-red']);
+  const plain = new Map([...now].filter(([name]) => planted.has(name)));
+  const [equal, changed] = [await comparePictures(browser, now, await capture(ROOT)), await comparePictures(browser, plain, planted)];
+  const good = now.size > 0 && !equal.changed.length && changed.changed.length === scenes(ROOT).length * LANGUAGES.length * SIZES.length && changed.changed.every(c => c.name.includes('/haly-ar') || c.name.includes('/haly-en'));
+  console.log(good ? `visual, self-test: ${now.size} pictures repeat exactly and the planted color was found` : `FAIL visual self-test: ${equal.changed.length} differ without a change, ${changed.changed.length} found`);
   /* The color is planted on every text in Haly Teal, so that a new scene cannot hide it and no other theme may change. */
   const hit = new Set(changed.changed.map(c => c.name));
   if (!good) for (const name of plain.keys()) if (/\/haly-(ar|en)-/.test(name) !== hit.has(name)) console.log(`- ${hit.has(name) ? 'changed, but should not' : 'planted color not found'}: ${name}`);
@@ -79,8 +82,8 @@ if (process.argv.includes('--self-test')) {
     for (const part of ['before', 'now', 'marked']) write(path.join(OUT, 'self-test', part, `${c.name}.png`), c[part]);
   }
   code = good ? 0 : 1;
-} else {
-  const now = await capture(ROOT);
+}
+if (!code) {
   fs.rmSync(OUT, { recursive: true, force: true });
   for (const [name, picture] of now) write(path.join(OUT, 'now', `${name}.png`), picture);
   const base = process.argv.includes('--base') ? await capture(path.resolve(arg('--base'))) : new Map();
