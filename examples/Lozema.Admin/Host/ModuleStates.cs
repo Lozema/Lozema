@@ -39,6 +39,7 @@ public static class ModuleStates
     public static readonly LocalText Appearance = "المظهر";
     public static readonly LocalText AppearanceNote = "السمات تعمل. كثافة الجداول وتخطيط صفحة السجل يعملان ويُحفظان لكل شخص.";
     public static readonly LocalText Dashboard = "لوحة المعلومات";
+    public static readonly LocalText DashboardNote = "الأرقام وأحدث الطلبات وأعلى الفئات والمنتجات التي تحتاج توريدًا حقيقية. ينقصها الرسم البياني للمبيعات.";
     public static readonly LocalText Products = "المنتجات";
     public static readonly LocalText Orders = "الطلبات";
     public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها. ينقصها التصدير وتخطيط الهاتف.";
@@ -47,7 +48,6 @@ public static class ModuleStates
     public static readonly LocalText PeopleNote = "تعمل الحسابات والأدوار والصلاحيات. تنقصها الدعوة بالبريد وتخطيط الهاتف.";
     public static readonly LocalText AuditLog = "سجل التدقيق";
     public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده. ينقصه الرسم اليومي والتصدير ومدة الحفظ.";
-    public static readonly LocalText ServerPart = "جزء الخادم جاهز ومختبر، ولا توجد صفحة بعد.";
     public static readonly LocalText ProductPage = "صفحة المنتج";
     public static readonly LocalText ProductPageNote = "تعمل الإضافة والتعديل بالتخطيطين، تبويبات وكلاسيكي. تنقصها الصور والسجل، وتنتظر الحقول المقترحة قرار المالك.";
     public static readonly LocalText Texts = "اللغة والنصوص";
@@ -61,7 +61,7 @@ public static class ModuleStates
         new(SignIn, ModuleState.Incomplete, "~/account/sessions", SignInNote),
         new(SecondStep, ModuleState.Incomplete, "~/account/second-factor", SecondStepNote),
         new(Appearance, ModuleState.Incomplete, "~/account/appearance", AppearanceNote),
-        new(Dashboard, ModuleState.Unavailable, null, ServerPart),
+        new(Dashboard, ModuleState.Incomplete, "~/dashboard", DashboardNote, OrderPermissions.View + "|" + ProductPermissions.View),
         new(Products, ModuleState.Incomplete, "~/products", ProductsNote, ProductPermissions.View),
         new(ProductPage, ModuleState.Incomplete, "~/products/new", ProductPageNote, ProductPermissions.Edit + "&" + ProductPermissions.Price),
         new(Orders, ModuleState.Incomplete, "~/orders", OrdersNote, OrderPermissions.View),

@@ -1,0 +1,14 @@
+@using Lozema.Admin.Dashboard
+@model DashboardPageModel
+@{
+    ViewData["Title"] = DashboardTexts.Title.ToString(Texts);
+}
+@section Head {
+  <partial name="_LozemaBridge" />
+  <script type="application/json" id="page-data">@Html.Raw(Serenity.JSON.Stringify(Model).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
+  <script type="module" src="~/pages/Dashboard/DashboardPage.js" asp-append-version="true"></script>
+}
+<main class="host-record">
+  <p><a href="~/">@HostTexts.Home.ToString(Texts)</a></p>
+  <div id="dashboard"></div>
+</main>

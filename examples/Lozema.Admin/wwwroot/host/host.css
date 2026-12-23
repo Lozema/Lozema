@@ -82,3 +82,20 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-switch a { padding-block: var(--lozema-space-2); border-block-end: 2px solid transparent; text-decoration: none; }
 .host-switch a[aria-current] { border-block-end-color: currentcolor; font-weight: 600; }
 .host-fields { display: grid; gap: var(--lozema-space-4); }
+/* The dashboard. */
+.host-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--lozema-space-4); margin: 0; }
+.host-figure { display: grid; gap: var(--lozema-space-1); margin: 0; }
+.host-figure dt { color: var(--lozema-text-secondary); }
+.host-figure dd { margin: 0; }
+.host-figure strong { font-size: var(--lozema-figure-size); line-height: var(--lozema-figure-line); }
+.host-fields > p { margin: 0; }
+.host-card-head { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2) var(--lozema-space-4); align-items: baseline; justify-content: space-between; margin-block-end: var(--lozema-space-3); }
+.host-card-head h2 { margin: 0; }
+.host-card-head small { color: var(--lozema-text-secondary); font-size: var(--lozema-caption-size); font-weight: 400; }
+.host-card-head a, .host-rows a, .host-fields > p a { color: var(--lozema-text-link); }
+.host-rows { margin: 0; padding: 0; list-style: none; }
+.host-rows li { display: flex; flex-wrap: wrap; gap: var(--lozema-space-1) var(--lozema-space-4); align-items: center; padding-block: var(--lozema-space-2); }
+.host-rows li + li { border-block-start: 1px solid var(--lozema-border-default); }
+.host-rows li > :first-child { flex: 1 1 10rem; min-inline-size: 0; }
+.host-rows small { display: block; color: var(--lozema-text-secondary); }
+.host-rows .lz-bar { flex: 1 0 100%; }
