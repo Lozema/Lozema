@@ -231,3 +231,7 @@ A job is a class with `IJob` in `Host/Jobs/`, registered with `AddSingleton<IJob
 - A job that fails is tried again at its next time. The page shows the message of the error to whoever has `Jobs:View`; starting a job needs `Jobs:Run`.
 - The latest 100 runs of each job are kept.
 - `Jobs:Enabled` set to `false` stops this server from starting jobs by itself. A person can still start one.
+
+## Dashboard
+
+The dashboard is a row of parts, each with a width in quarters of the page. A new part needs three lines: its key and widths in `board.ts`, its right in `DashboardBoards.cs`, and how it looks in `OnePart` of `DashboardPage.tsx`. A part loads and fails alone. The server stores what a person arranged and leaves out a part whose right is gone; without an own arrangement everyone has the standard one.

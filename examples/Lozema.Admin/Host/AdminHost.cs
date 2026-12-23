@@ -127,6 +127,7 @@ public static class AdminHost
         services.AddSingleton<AuditDays>();
         services.AddSingleton<Preferences>();
         services.AddSingleton<SavedViews>();
+        services.AddSingleton<DashboardBoards>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
         services.AddHttpContextItemsAccessor();
         services.AddPasswordHashing();
