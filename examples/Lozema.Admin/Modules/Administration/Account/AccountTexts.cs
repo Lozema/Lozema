@@ -9,4 +9,23 @@ public static class AccountTexts
     public static readonly LocalText Username = "اسم المستخدم";
     public static readonly LocalText Password = "كلمة المرور";
     public static readonly LocalText WrongNameOrPassword = "اسم المستخدم أو كلمة المرور غير صحيحة.";
+    public static readonly LocalText Sessions = "الأجهزة التي سجلت الدخول منها";
+    public static readonly LocalText SessionsHelp = "إذا وجدت جهازًا لا تعرفه، فأنهِ جلسته وغيّر كلمة المرور.";
+    public static readonly LocalText UnknownBrowser = "متصفح غير معروف";
+    public static readonly LocalText ThisDevice = "هذا الجهاز";
+    public static readonly LocalText LastSeen = "آخر استخدام:";
+    public static readonly LocalText Address = "عنوان الشبكة:";
+    public static readonly LocalText EndSession = "إنهاء الجلسة";
+    public static readonly LocalText EndOthers = "تسجيل الخروج من الأجهزة الأخرى";
+    public static readonly LocalText EndAll = "تسجيل الخروج من كل الأجهزة";
+    public static readonly LocalText ChangePassword = "تغيير كلمة المرور";
+    public static readonly LocalText PasswordHelp = "12 حرفًا أو أكثر. بعد التغيير تنتهي جلساتك على الأجهزة الأخرى.";
+    public static readonly LocalText CurrentPassword = "كلمة المرور الحالية";
+    public static readonly LocalText NewPassword = "كلمة المرور الجديدة";
+    public static readonly LocalText RepeatPassword = "تكرار كلمة المرور الجديدة";
+    public static readonly LocalText PasswordChanged = "تم تغيير كلمة المرور، وانتهت جلساتك على الأجهزة الأخرى.";
+    public static readonly LocalText WrongCurrentPassword = "كلمة المرور الحالية غير صحيحة.";
+    public static readonly LocalText PasswordsDiffer = "كلمتا المرور الجديدتان غير متطابقتين.";
+    public static readonly LocalText PasswordIsTheSame = "كلمة المرور الجديدة هي نفسها الحالية.";
+    public static readonly LocalText PasswordTooLong = "كلمة المرور طويلة جدًا. الحد الأقصى 256 حرفًا.";
 }

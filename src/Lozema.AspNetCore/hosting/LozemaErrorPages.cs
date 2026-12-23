@@ -52,6 +52,8 @@ public static partial class LozemaErrorPages
         (403, true) => ("You do not have permission to open this page", "Ask an administrator for permission."),
         (404, false) => ("لم نجد هذه الصفحة", "تأكد من العنوان أو ارجع إلى الصفحة الرئيسية."),
         (404, true) => ("We could not find this page", "Check the address or go back to the home page."),
+        (429, false) => ("محاولات كثيرة في وقت قصير", "انتظر دقيقة ثم حاول مرة أخرى."),
+        (429, true) => ("Too many tries in a short time", "Wait a minute and try again."),
         ( < 500, false) => ("تعذر تنفيذ الطلب", "ارجع إلى الصفحة السابقة وحاول مرة أخرى."),
         ( < 500, true) => ("The request could not be completed", "Go back to the previous page and try again."),
         (_, false) => ("حدث خطأ في الخادم", "حاول مرة أخرى بعد قليل. إذا تكرر الخطأ، أرسل الرقم المرجعي إلى مدير النظام."),

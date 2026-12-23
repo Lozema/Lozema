@@ -1,0 +1,49 @@
+using System.Net;
+using System.Security.Claims;
+using Lozema.Admin.Administration;
+
+namespace Lozema.Admin.Host.Identity;
+
+/// <summary>Changes the password of the signed-in person and signs them out everywhere else.</summary>
+public sealed class PasswordChange(PasswordSignIn passwords, IPasswordHashService hashes, IPasswordStrengthValidator strength, IUserRetrieveService users,
+    ISqlConnections connections, ITwoLevelCache cache, IAccountSessionManager sessions, ITextLocalizer texts)
+{
+    /// <summary>Returns what is wrong, in the language of the reader, or null when the password was changed.</summary>
+    public string? Change(ClaimsPrincipal person, string? current, string? wanted, string? repeated, IPAddress? address)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        var account = users.ById(person.GetIdentifier() ?? "") as UserDefinition ?? throw new InvalidOperationException("Nobody is signed in.");
+        // The same limit on wrong tries as signing in, so an open screen does not help anyone to guess.
+        if (passwords.Check(account.Username, current, address) is null)
+            return AccountTexts.WrongCurrentPassword.ToString(texts);
+        if (wanted != repeated)
+            return AccountTexts.PasswordsDiffer.ToString(texts);
+        if (wanted == current)
+            return AccountTexts.PasswordIsTheSame.ToString(texts);
+        if (wanted?.Length > PasswordSignIn.LongestPassword)
+            return AccountTexts.PasswordTooLong.ToString(texts);
+        try
+        {
+            strength.Validate(wanted ?? "");
+        }
+        catch (ValidationError error)
+        {
+            return error.Message;
+        }
+
+        var (hash, salt) = hashes.Hash(wanted!);
+        var fields = UserRow.Fields;
+        using (var connection = connections.NewFor<UserRow>())
+        using (var work = new UnitOfWork(connection))
+        {
+            new SqlUpdate(fields.TableName)
+                .Set(fields.PasswordHash, hash).Set(fields.PasswordSalt, salt)
+                .Set(fields.UpdateDate, DateTime.UtcNow).Set(fields.UpdateUserId, account.UserId)
+                .WhereEqual(fields.UserId, account.UserId).Execute(connection, ExpectedRows.One);
+            cache.InvalidateOnCommit(work, fields);
+            work.Commit();
+        }
+        sessions.EndAll(account.Id, AccountSessionEndReason.PasswordChanged, person.GetSessionId());
+        return null;
+    }
+}
