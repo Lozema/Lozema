@@ -24,6 +24,8 @@ export { CloseButton, ConfirmDialog, Dialog, type ConfirmDialogProps, type Dialo
 export { RecordPanel, type RecordPanelProps } from './overlays/RecordPanel';
 export { SidePanel, type SidePanelProps } from './overlays/SidePanel';
 export { useAddress } from './overlays/useAddress';
+export { Breadcrumb, PageHeader, type BreadcrumbProps, type Crumb, type PageHeaderProps } from './pages/PageHeader';
+export { Tabs, type TabItem, type TabsProps } from './pages/Tabs';
 export { Icon } from './shared/Icon';
 export { LozemaProvider, useDateSettings, useReader, useTexts, type LozemaProviderProps } from './shared/reader';
 export type { Texts } from './shared/texts';
