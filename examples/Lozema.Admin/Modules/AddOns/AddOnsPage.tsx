@@ -86,7 +86,8 @@ function Notes({ children }: { children: string | undefined }) {
     const item = /^[-*] (.*)$/.exec(line);
     if (item) { lines.push(item[1]!); continue; }
     endList();
-    parts.push(<p key={parts.length} dir="auto">{line.replace(/^#+ /, '')}</p>);
+    /* A version has no letters, so by itself it would stand on the left in Arabic too. */
+    parts.push(line.startsWith('#') ? <p key={parts.length}><bdi>{line.replace(/^#+ /, '')}</bdi></p> : <p key={parts.length} dir="auto">{line}</p>);
   }
   endList();
   return <div><h4>{text('Changes')}</h4>{parts}</div>;

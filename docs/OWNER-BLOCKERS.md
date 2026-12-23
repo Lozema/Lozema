@@ -18,3 +18,4 @@ One place for everything that waits for the owner. Work goes on around each line
 | Merging `develop` into `main`, the Design Freeze, every release | QA-04.1 stays closed | - |
 | Two empty private repositories, one for commercial modules and one for the owner's console, with access for the Claude GitHub App | No commercial module, license or console can be written, because this repository is public | The public side of the module system |
 | The public key of a publisher in the settings of staging (`Modules:TrustedPublishers`) | No module can be installed on staging | The whole way is tested in CI with keys made for the test |
+| A place with HTTPS for the list of releases of Lozema, and a key to sign it that only the owner holds (`lozema-module keys lozema`, never in the repository or in a chat) | No server can find a new version of Lozema by itself | Staging gets every version from `develop`; the way over a signed list is tested in CI |

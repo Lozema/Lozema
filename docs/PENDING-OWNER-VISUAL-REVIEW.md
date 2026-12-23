@@ -126,6 +126,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a tab of the system settings, and the pages of modules at the end of the menu.
 - **Task and pull request:** module system, phase 1
 
+### 21. New versions of a module
+
+![Arabic](review/21-module-update-ar.png) ![English](review/21-module-update-en.png)
+
+- **Where:** https://staging.lozema.com/modules, when a module is installed that has a newer version.
+- **Question:** may the new version stand in a blue notice inside the card of the module, with what changed and the button? The way back is a small button at the end of the card, and the history of all versions stands at the end of the page.
+- **Built meanwhile:** yes.
+- **Other way:** a page of its own for updates, with a number in the side menu.
+- **Task and pull request:** module system, phase 2
+
 ## Decided
 
 No entry yet.

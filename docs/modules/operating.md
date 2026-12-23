@@ -34,6 +34,8 @@ The page **Administration, Add-on modules** (`/modules`) needs the right `Module
 
 Each step is in the audit log. Several servers on one database follow each other within seconds.
 
+New versions: [Updates, the way back, and recovery](updates.md).
+
 ## Where everything is
 
 Everything is in the database, so **the usual backup of PostgreSQL holds the modules too**: the packages, the settings and the tables. A restored database starts with the same modules in the same versions.
@@ -44,6 +46,8 @@ Everything is in the database, so **the usual backup of PostgreSQL holds the mod
 | `ModuleMigrations` | Which changes of tables ran |
 | `ModuleSettings`, `ModuleEvents` | Settings of modules, and events of the last 7 days |
 | Schema `mod_<id>`, dots as underscores | The tables of one module |
+| `Updates`, `ReleaseLists` | The history of versions, and the last list of each publisher |
+| Schemas `mod_<id>__copy_<number>` and `__aside_<number>` | Copies from before a change of the version, see [updates](updates.md) |
 
 The migration `202612240500` makes the first five tables. Going back before it removes them with the installed packages, and leaves the schemas `mod_…`. Remove the modules first when you want that.
 

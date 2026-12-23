@@ -21,7 +21,7 @@ The id is a publisher and a name in small letters and digits. It never changes, 
 
 ```
 acme.tasks/
-  README.md, CHANGELOG.md    part of the package
+  README.md, CHANGELOG*.md   part of the package
   src/
     module.json              what the module is, see the reference
     TasksModule.cs           its pages, actions and events
@@ -130,3 +130,5 @@ lozema-module check acme.tasks-0.1.0.lzmod --key acme.public.pem
 **Keep the private key out of every repository, and keep a copy in a safe place.** Whoever has it can publish in your name. Whoever loses it must give a new public key to every server.
 
 Raise the version in `module.json` for everything that you deliver. A server refuses a second package with the same version and other content.
+
+Servers find new versions in a signed list, and people read what changed before they install one: [Publish a version](updates.md#publish-a-version).
