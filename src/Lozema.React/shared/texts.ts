@@ -8,6 +8,13 @@ export interface Texts {
   copy: string;
   copied: string;
   copyFailed: string;
+  yes: string;
+  no: string;
+  empty: string;
+  removed: string;
+  onlySpaces: string;
+  from: string;
+  to: string;
 }
 
 export const texts: Record<Language, Texts> = {
@@ -18,6 +25,13 @@ export const texts: Record<Language, Texts> = {
     copy: 'نسخ',
     copied: 'تم النسخ',
     copyFailed: 'منع المتصفح النسخ. انسخ النص يدويًا.',
+    yes: 'نعم',
+    no: 'لا',
+    empty: 'فارغ',
+    removed: 'محذوف',
+    onlySpaces: 'مسافات فقط',
+    from: 'من',
+    to: 'إلى',
   },
   en: {
     more: 'More',
@@ -26,5 +40,12 @@ export const texts: Record<Language, Texts> = {
     copy: 'Copy',
     copied: 'Copied',
     copyFailed: 'The browser blocked copying. Copy the text by hand.',
+    yes: 'Yes',
+    no: 'No',
+    empty: 'Empty',
+    removed: 'Removed',
+    onlySpaces: 'Only spaces',
+    from: 'From',
+    to: 'to',
   },
 };
