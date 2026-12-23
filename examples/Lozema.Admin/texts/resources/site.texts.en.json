@@ -148,6 +148,15 @@
         "Price": "Price"
       }
     },
+    "Settings": {
+      "SystemSettings": {
+        "EntityPlural": "System settings",
+        "EntitySingular": "System settings",
+        "NeedsSecondStep": "Two-factor for everyone",
+        "SessionMinutes": "Session length without activity, in minutes",
+        "SystemSettingsId": "ID"
+      }
+    },
     "Texts": {
       "SavedText": {
         "EntityPlural": "Interface texts",
@@ -168,6 +177,8 @@
     "Audit:Read": "See the audit log",
     "Administration:": "Administration",
     "Administration:Security": "Users, roles and permissions",
+    "Settings:": "Settings",
+    "Settings:System": "System settings for every user",
     "Products:": "Products",
     "Products:View": "See products",
     "Products:Edit": "Add and edit products",
@@ -279,6 +290,11 @@
       "InvalidTax": "The tax is 15% or exempt.",
       "InvalidQuantity": "The quantity is zero or more.",
       "InOpenOrder": "The product is used in an open order.",
+      "NotAPicture": "The file is not a whole picture. Use PNG, JPG or WebP.",
+      "PictureTooLarge": "The file is larger than 5 MB.",
+      "PictureTooWide": "The picture is more than 8000 pixels wide or high.",
+      "TooManyPictures": "A product has at most {0} pictures.",
+      "PicturesChanged": "The pictures of the product have changed. Reload the page, then arrange them.",
       "StatusChanged": "The status has changed since it was last shown.",
       "InvalidStep": "The order cannot be moved to this status."
     },
@@ -303,6 +319,22 @@
       "NoPlaceholders": "This text uses no placeholders in curly braces.",
       "NoHtml": "A text can only hold the HTML tags of the original text, unchanged.",
       "ShowAll": "All texts"
+    },
+    "SystemSettings": {
+      "Title": "System settings",
+      "Help": "They affect every user and apply as soon as they are saved.",
+      "SessionLength": "Session length",
+      "SessionLengthHelp": "Sign-in ends after this time without activity.",
+      "Minutes15": "15 minutes",
+      "Minutes30": "30 minutes",
+      "Minutes60": "1 hour",
+      "Minutes120": "2 hours",
+      "NeedsSecondStep": "Require two-factor for everyone",
+      "NeedsSecondStepHelp": "Whoever has not turned it on yet, you included, is asked to set it up before any other page opens. Nobody can turn it off for their account.",
+      "Save": "Save settings",
+      "Saved": "The settings are saved.",
+      "SetUpNow": "Two-factor is required for every user. Turn it on to continue.",
+      "CannotTurnOff": "Two-factor is required for every user, so it cannot be turned off."
     },
     "Settings": {
       "Appearance": "Appearance",
@@ -351,14 +383,14 @@
       "ProductPage": "Product page",
       "Texts": "Language and texts",
       "System": "System settings",
-      "NotBuilt": "Not built yet.",
+      "SystemNote": "The session length and two-factor for everyone work. Company details and notifications are missing, and no page uses them yet.",
       "TextsNote": "Works. Other servers show changed texts after a restart.",
       "AuditLog": "Audit log",
       "AuditNote": "Works, with filters and the values before and after a change, with export and a chart by day. How long entries are kept is not decided yet.",
       "ProductsNote": "Searching, filters, details, export, and changing the status of several products or deleting them work, on computer and phone.",
       "OrdersNote": "The list, the items and steps of each order, cancelling and export work. What an order does to the stock is not decided yet.",
       "PeopleNote": "Accounts, roles and rights work. Invitations by email are missing.",
-      "ProductPageNote": "Adding and editing work in both layouts, tabs and classic. Pictures and history are missing, and the proposed fields wait for the owner's decision.",
+      "ProductPageNote": "Adding, editing and the history work in both layouts, Tabbed and Classic. Pictures are missing, and the proposed fields wait for the owner.",
       "DashboardNote": "The figures, the sales chart, latest orders, best-selling categories and products to restock are real."
     },
     "Shell": {
@@ -377,6 +409,10 @@
       "Title": "Audit log",
       "Help": "Read only. Secret values are never shown. Times are those of your device.",
       "SearchHint": "Person, record or value",
+      "History": "History",
+      "NoHistory": "The history could not be read",
+      "NothingYet": "No changes are recorded.",
+      "Older": "Show older",
       "AllPeople": "All users",
       "AllActions": "All actions",
       "AllTypes": "All types",
@@ -410,6 +446,8 @@
       "GrantedRights": "Permission given",
       "RefusedRights": "Permission refused",
       "RecoveryCodes": "Recovery codes",
+      "Pictures": "Pictures",
+      "PictureOrder": "Order of the pictures",
       "ExportedRecords": "Records exported",
       "ExportFormat": "File type"
     },

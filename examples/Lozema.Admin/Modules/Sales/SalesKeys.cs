@@ -93,6 +93,11 @@ public static class SalesTexts
     public static readonly LocalText InvalidQuantity = "الكمية صفر أو أكثر.";
     public static readonly LocalText InOpenOrder = "المنتج مرتبط بطلب مفتوح.";
     public static readonly LocalText StatusChanged = "تغيّرت الحالة منذ آخر مرة عُرضت فيها.";
+    public static readonly LocalText NotAPicture = "الملف ليس صورة سليمة. استخدم PNG أو JPG أو WebP.";
+    public static readonly LocalText PictureTooLarge = "الملف أكبر من 5 م.ب.";
+    public static readonly LocalText PictureTooWide = "أبعاد الصورة أكبر من 8000 بكسل.";
+    public static readonly LocalText TooManyPictures = "للمنتج {0} صور على الأكثر.";
+    public static readonly LocalText PicturesChanged = "تغيّرت صور المنتج. أعد تحميل الصفحة ثم رتّبها.";
     public static readonly LocalText InvalidStep = "لا يمكن نقل الطلب إلى هذه الحالة.";
 }
 

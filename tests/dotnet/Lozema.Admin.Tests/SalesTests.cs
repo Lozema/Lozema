@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Lozema.Admin.Administration;
+using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Sales;
@@ -68,7 +69,7 @@ public sealed class SalesTests(AdminServer server)
     public async Task Of_two_people_editing_one_product_the_second_is_told()
     {
         using var first = await server.SignedInAsync(AdminServer.Administrator);
-        using var second = await WithRightsAsync("test-second-editor", ProductPermissions.Edit, ProductPermissions.Price);
+        using var second = await server.WithRightsAsync("test-second-editor", ProductPermissions.Edit, ProductPermissions.Price);
         var id = await ProductAsync(first, await CategoryAsync(first, "فئة اثنين"), "منتج مشترك");
         var seen = (await ReadAsync(first, "Product", id)).GetProperty("Version").GetInt32();
         Assert.Equal(seen, (await ReadAsync(second, "Product", id)).GetProperty("Version").GetInt32());
@@ -113,9 +114,9 @@ public sealed class SalesTests(AdminServer server)
         var category = await CategoryAsync(admin, "فئة الصلاحيات");
         var id = await ProductAsync(admin, category, "منتج الصلاحيات");
 
-        using var viewer = await WithRightsAsync("test-product-viewer", ProductPermissions.View);
-        using var editor = await WithRightsAsync("test-product-editor", ProductPermissions.Edit);
-        using var pricer = await WithRightsAsync("test-product-pricer", ProductPermissions.Edit, ProductPermissions.Price);
+        using var viewer = await server.WithRightsAsync("test-product-viewer", ProductPermissions.View);
+        using var editor = await server.WithRightsAsync("test-product-editor", ProductPermissions.Edit);
+        using var pricer = await server.WithRightsAsync("test-product-pricer", ProductPermissions.Edit, ProductPermissions.Price);
         using var nobody = await server.SignedInAsync(AdminServer.WithoutRights);
 
         object create = new { Entity = new { Code = NewCode(), ArabicName = "منتج جديد", CategoryId = category, Price = 5 } };
@@ -243,8 +244,8 @@ public sealed class SalesTests(AdminServer server)
     public async Task An_order_goes_step_by_step_and_nothing_else_of_it_changes()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
-        using var steps = await WithRightsAsync("test-order-steps", OrderPermissions.ChangeStatus);
-        using var cancels = await WithRightsAsync("test-order-cancels", OrderPermissions.Cancel);
+        using var steps = await server.WithRightsAsync("test-order-steps", OrderPermissions.ChangeStatus);
+        using var cancels = await server.WithRightsAsync("test-order-cancels", OrderPermissions.Cancel);
         var product = await ProductAsync(admin, await CategoryAsync(admin, "فئة الطلبات"), "منتج الطلبات");
         var id = await OrderAsync("new", product);
 
@@ -314,8 +315,8 @@ public sealed class SalesTests(AdminServer server)
     [Fact]
     public async Task The_page_of_products_needs_the_right_and_says_what_the_reader_may_do()
     {
-        using var viewer = await WithRightsAsync("test-product-page", ProductPermissions.View);
-        using var editor = await WithRightsAsync("test-product-page-edit", ProductPermissions.Edit);
+        using var viewer = await server.WithRightsAsync("test-product-page", ProductPermissions.View);
+        using var editor = await server.WithRightsAsync("test-product-page-edit", ProductPermissions.Edit);
         using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
         var address = new Uri("/products", UriKind.Relative);
         using var refused = await stranger.GetAsync(address, TestContext.Current.CancellationToken);
@@ -331,7 +332,7 @@ public sealed class SalesTests(AdminServer server)
         var product = await ProductAsync(admin, await CategoryAsync(admin, "فئة بحث الرأس"), "أريكة <b>البحث</b>");
         var order = await OrderAsync("new", product);
         server.AddPerson("test-header-search-found");
-        using var viewer = await WithRightsAsync("test-header-search", ProductPermissions.View);
+        using var viewer = await server.WithRightsAsync("test-header-search", ProductPermissions.View);
         using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
         using var visitor = server.Browser();
 
@@ -362,9 +363,9 @@ public sealed class SalesTests(AdminServer server)
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
         var id = await ProductAsync(admin, await CategoryAsync(admin, "فئة صفحة المنتج"), "منتج <b>الصفحة</b>");
-        using var viewer = await WithRightsAsync("test-editor-page-view", ProductPermissions.View);
-        using var editor = await WithRightsAsync("test-editor-page", ProductPermissions.View, ProductPermissions.Edit);
-        using var pricer = await WithRightsAsync("test-editor-page-price", ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Price);
+        using var viewer = await server.WithRightsAsync("test-editor-page-view", ProductPermissions.View);
+        using var editor = await server.WithRightsAsync("test-editor-page", ProductPermissions.View, ProductPermissions.Edit);
+        using var pricer = await server.WithRightsAsync("test-editor-page-price", ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Price);
         Assert.Equal((false, false), (await OpensAsync(viewer, $"/products/{id}"), await OpensAsync(viewer, "/products/new")));
         Assert.Equal((true, false), (await OpensAsync(editor, $"/products/{id}"), await OpensAsync(editor, "/products/new")));
         Assert.Equal((true, true), (await OpensAsync(pricer, $"/products/{id}"), await OpensAsync(pricer, "/products/new")));
@@ -376,6 +377,20 @@ public sealed class SalesTests(AdminServer server)
             using var answer = await person.GetAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
             return answer.StatusCode == HttpStatusCode.OK;
         }
+    }
+
+    [Fact]
+    public async Task The_page_of_one_product_carries_its_history_only_for_those_who_may_read_the_audit_log()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var id = await ProductAsync(admin, await CategoryAsync(admin, "فئة سجل المنتج"), "منتج له سجل");
+        using var editor = await server.WithRightsAsync("test-editor-no-history", ProductPermissions.View, ProductPermissions.Edit);
+        using var auditor = await server.WithRightsAsync("test-editor-history", ProductPermissions.View, ProductPermissions.Edit, AuditPermissions.Read);
+        Assert.DoesNotContain("GrantedRights", await PageAsync(editor, $"/products/{id}"), StringComparison.Ordinal);
+        Assert.Contains("GrantedRights", await PageAsync(auditor, $"/products/{id}"), StringComparison.Ordinal);
+        Assert.DoesNotContain("GrantedRights", await PageAsync(admin, "/products/new"), StringComparison.Ordinal);
+
+        static Task<string> PageAsync(HttpClient person, string address) => person.GetStringAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -403,7 +418,7 @@ public sealed class SalesTests(AdminServer server)
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
         var id = await OrderAsync("new", await ProductAsync(admin, await CategoryAsync(admin, "فئة الصفحة"), "منتج الصفحة"));
-        using var viewer = await WithRightsAsync("test-order-page", OrderPermissions.View);
+        using var viewer = await server.WithRightsAsync("test-order-page", OrderPermissions.View);
         using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
         foreach (var address in new[] { "/orders", $"/orders/{id}" })
         {
@@ -431,18 +446,6 @@ public sealed class SalesTests(AdminServer server)
 
     private async Task<string[]> StatusesAsync(params int[] ids) => (await server.Database.ReadAsync<string>(
         $"""SELECT string_agg("Status", ' ' ORDER BY "ProductId") FROM "Products" WHERE "ProductId" IN ({string.Join(',', ids)})"""))!.Split(' ');
-
-    private async Task<HttpClient> WithRightsAsync(string username, params string[] rights)
-    {
-        server.AddPerson(username);
-        using (var connection = server.Services.GetRequiredService<ISqlConnections>().NewFor<UserRow>())
-        {
-            var id = connection.First<UserRow>(q => q.Select(UserRow.Fields.UserId).Where(UserRow.Fields.Username == username)).UserId;
-            foreach (var right in rights)
-                connection.Insert(new UserPermissionRow { UserId = id, PermissionKey = right, Granted = true });
-        }
-        return await server.SignedInAsync(username);
-    }
 
     private static async Task<JsonElement> AskAsync(HttpClient browser, string service, object request)
     {

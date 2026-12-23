@@ -72,7 +72,8 @@ public static class AdminHost
             options.Cookie.SameSite = SameSiteMode.Lax;
             options.LoginPath = "/account/sign-in";
             options.ReturnUrlParameter = "returnUrl";
-            options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+            // The session in the database ends sooner, after the time without use that SystemSettings says.
+            options.ExpireTimeSpan = TimeSpan.FromHours(SessionStore.LongestHours);
             options.SlidingExpiration = true;
             // The browser shows the 403 page of UseLozemaErrorPages instead of moving to another address.
             options.Events.OnRedirectToAccessDenied = context =>
@@ -102,6 +103,8 @@ public static class AdminHost
         services.AddSingleton<RecentPassword>();
         services.AddSingleton<OwnPasswordRequirement>();
         services.AddSingleton<IAccountSetupRequirement>(provider => provider.GetRequiredService<OwnPasswordRequirement>());
+        services.AddSingleton<SystemSettings>();
+        services.AddSingleton<IAccountSetupRequirement, SecondStepRequirement>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
@@ -109,6 +112,7 @@ public static class AdminHost
         services.AddSingleton<ListExport>();
         services.AddSingleton<AuditNamesReader>();
         services.AddTransient<ProductBulk>();
+        services.AddSingleton<ProductPictures>();
         services.AddSingleton<DashboardFigures>();
         services.AddSingleton<AuditDays>();
         services.AddSingleton<Preferences>();
