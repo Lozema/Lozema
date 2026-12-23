@@ -59,10 +59,15 @@ describe.each(LANGUAGES)('%s', lang => {
 
     const next = await open(browser, person, '/dashboard');
     expect(await shown(next)).toBe(arranged);
-    /* The ring says how many orders there are, and the feed shows the newest entry of the audit log. */
-    const orders = sql<number>('SELECT count(*) FROM "Orders"');
-    await expect.poll(async () => (await next.locator('[data-part=status] .lz-ring bdi').innerText()).replaceAll(/\D/g, '')).toBe(String(orders));
-    await expect.poll(() => next.locator('[data-part=activity] .lz-feed > li').count()).toBe(sql<number>('SELECT least(count(*), 5) FROM "AuditEntries"'));
+    /* The ring says how many orders there are, and the feed shows the newest entries of the audit log. Other tests add orders and
+       entries meanwhile, so each try loads the page again and compares it with the rows of that moment. */
+    await expect.poll(async () => {
+      await next.reload();
+      const ring = await next.locator('[data-part=status] .lz-ring bdi').innerText();
+      const entries = next.locator('[data-part=activity] .lz-feed > li');
+      await entries.first().waitFor();
+      return { orders: Number(ring.replaceAll(/\D/g, '')) - sql<number>('SELECT count(*) FROM "Orders"'), entries: await entries.count() - sql<number>('SELECT least(count(*), 5) FROM "AuditEntries"') };
+    }, { timeout: 20_000 }).toEqual({ orders: 0, entries: 0 });
     await check(next, []);
     await next.setViewportSize({ width: 1280, height: 800 });
     await next.getByRole('button', { name: w.arrange }).click();
