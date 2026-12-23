@@ -67,8 +67,9 @@ const bridge = (part, title, lang) => `<title>Lozema</title><link rel="home" id=
 <body data-part="${part}"><main class="x-bridge"><h1>${title}</h1><div data-at="toolbar"></div><div data-at="fields" class="s-Form"></div><div data-at="grid"></div></main>
 ${['Serenity.Assets/bootstrap/js/bootstrap.bundle.min.js', '_content/flatpickr/flatpickr.min.js', '_content/flatpickr/l10n/ar.js', 'Serenity.SleekGrid/index.global.min.js', '_content/Lozema.Bridge/lozema-bridge.global.js', 'Serenity.Corelib/index.global.min.js', 'tests/visual/bridge-page.js'].map(src => `<script src="/${src}"></script>`).join('')}`;
 /* The live examples of the component library, drawn by React. A checkout that lacks an example has no picture of it. */
-const EXAMPLES = ['shared'];
-const example = name => `<main class="x-base" data-example="${name}"></main><script type="module" src="/docs/library/dist/examples.js"></script>`;
+const EXAMPLES = { shared: ['shared'], actions: ['actions', 'actions-open'], change: ['change'] };
+/* The margin of the page is set here too, because an older checkout may lack the style sheet of the examples. */
+const example = name => `<style>.lib-page{padding:var(--lozema-page-gap)}</style><link rel="stylesheet" href="/docs/library/dist/examples.css"><main class="lib-page" data-example="${name}"></main><script type="module" src="/docs/library/dist/examples.js"></script>`;
 
 /** The pages of one checkout. `root` is its folder; its design must be built. */
 export function scenes(root) {
@@ -81,9 +82,9 @@ export function scenes(root) {
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/base'))) list.push({ name: 'base', html: lang => `${link}<style>${baseLayout}</style>${base(words[lang], lang)}` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/logo'))) list.push({ name: 'logo', html: lang => `${link}<style>${logoLayout}</style>${logo(text[lang])}` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/icons'))) list.push({ name: 'icons', html: lang => `${link}<style>${iconLayout}</style><main class="x-base"><h1>${text[lang].title}</h1><div class="x-icons">${icons(root)}</div></main>` });
+  for (const [page, names] of Object.entries(EXAMPLES)) if (fs.existsSync(path.join(root, `docs/library/examples/${page}.tsx`))) for (const name of names) list.push({ name: `react-${name}`, html: () => `${link}${example(name)}` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Bridge/dist')))
     for (const [name, part] of [['bridge-fields', 'fields'], ['bridge-grid', 'actions grid'], ['bridge-dialog', 'dialog']])
       list.push({ name, html: lang => bridge(part, text[lang].title, lang) });
-  for (const name of EXAMPLES) if (fs.existsSync(path.join(root, `docs/library/examples/${name}.tsx`))) list.push({ name: `react-${name}`, html: () => `${link}<style>.x-base{padding:var(--lozema-page-gap)}</style>${example(name)}` });
   return list;
 }
