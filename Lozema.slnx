@@ -4,6 +4,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Lozema.AspNetCore/Lozema.AspNetCore.csproj" />
+    <Project Path="src/Lozema.Bridge/Lozema.Bridge.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/dotnet/Lozema.Admin.Tests/Lozema.Admin.Tests.csproj" />

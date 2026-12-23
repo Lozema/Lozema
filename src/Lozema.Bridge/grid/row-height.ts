@@ -12,7 +12,7 @@ function tokenInPixels(container: HTMLElement): number {
   return Math.round(height);
 }
 
-/** Gives the rows the height of the density of the page, and follows it when it changes. A page that sets its own height keeps it. */
+/** Gives the rows the height of the chosen density (data-grid-density), and follows it when it changes. A page that sets its own height keeps it. */
 export function followRowHeight(grid: Grid): () => void {
   if ((grid.getOptions().rowHeight ?? FRAMEWORK_DEFAULT) !== FRAMEWORK_DEFAULT) return () => {};
   const container = grid.getContainerNode();
@@ -32,7 +32,7 @@ export function followRowHeight(grid: Grid): () => void {
   apply();
 
   const watch = new MutationObserver(apply);
-  watch.observe(container.ownerDocument.documentElement, { attributes: true, attributeFilter: ['data-density'] });
+  watch.observe(container.ownerDocument.documentElement, { attributes: true, attributeFilter: ['data-grid-density'] });
   const touch = matchMedia('(pointer: coarse)');
   touch.addEventListener('change', apply);
   return () => {

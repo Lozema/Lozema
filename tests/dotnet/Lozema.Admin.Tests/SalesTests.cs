@@ -285,9 +285,9 @@ public sealed class SalesTests(AdminServer server)
     {
         await using var database = await TestDatabase.CreateAsync();
         await using var factory = AdminServer.For(database.ConnectionString, migrate: true).WithWebHostBuilder(host =>
-            host.ConfigureAppConfiguration(settings => settings.AddInMemoryCollection([new("Database:AllowDemoData", "true")])));
+            host.UseEnvironment("Staging").ConfigureAppConfiguration(settings => settings.AddInMemoryCollection([new("Database:AllowDemoData", "true")])));
         factory.Services.GetRequiredService<FirstAdministrator>().Create("test-first", null);
-        var password = factory.Services.GetRequiredService<DemoData>().Add(null);
+        var password = factory.Services.GetRequiredService<DemoData>().Add(null)!;
 
         Assert.Equal("8 68 520", await database.ReadAsync<string>("""SELECT concat_ws(' ', (SELECT count(*) FROM "Categories"), (SELECT count(*) FROM "Products"), (SELECT count(*) FROM "Orders"))"""));
         Assert.Equal(0L, await database.ReadAsync<long>("""

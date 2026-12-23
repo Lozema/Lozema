@@ -1,4 +1,23 @@
-/* The table of records. */
+/* The table of records. A person chooses its density apart from the one of the page (data-density), so buttons and fields keep their size.
+   Compact is the default. On a touch screen each choice is one step higher. */
+.slick-container {
+  --lz-table-row: 1.875rem;
+  --lz-table-header: 1.875rem;
+}
+[data-grid-density=comfortable] .slick-container {
+  --lz-table-row: 2.25rem;
+  --lz-table-header: 2rem;
+}
+@media (pointer: coarse) {
+  .slick-container {
+    --lz-table-row: 2.25rem;
+    --lz-table-header: 2.75rem;
+  }
+  [data-grid-density=comfortable] .slick-container {
+    --lz-table-row: 3rem;
+    --lz-table-header: 2.75rem;
+  }
+}
 .slick-container {
   border: 1px solid var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
@@ -13,7 +32,7 @@
 .slick-header-column,
 .slick-group-header-column {
   align-items: center;
-  min-block-size: var(--lozema-grid-header);
+  min-block-size: var(--lz-table-header);
   color: var(--lozema-grid-head-text);
   font-weight: 500;
 }
@@ -55,6 +74,14 @@
   font-variant-numeric: tabular-nums;
 }
 /* The framework sets lines of 30px under a space of 3px, so the text stands too low. The line fills the row instead. */
+/* A text in the other direction stands where the column starts, and loses its end and not its beginning when it is too long. */
+.slick-cell bdi:not(.lz-num) {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
 .slick-cell:not(.editable) {
   padding-block: 0;
   line-height: calc(var(--sg-cell-height, 30px) - 1px);
@@ -152,5 +179,5 @@
 .lz-grid-ruler {
   position: absolute;
   visibility: hidden;
-  block-size: var(--lozema-grid-row);
+  block-size: var(--lz-table-row);
 }
