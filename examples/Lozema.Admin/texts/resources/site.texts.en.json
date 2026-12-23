@@ -409,7 +409,8 @@
       "InvalidDraftLines": "An order has 1 to {0} products, each of them once.",
       "OnlyDrafts": "Only a draft can be edited. This order was confirmed or cancelled.",
       "NotOnSale": "{0} is not on sale.",
-      "TotalTooLarge": "The total of the order is too large."
+      "TotalTooLarge": "The total of the order is too large.",
+      "StockNotImported": "An import does not change the quantity of a product that exists. There are {0} now. Change it with a stock count on the page of the product."
     },
     "Texts": {
       "Title": "Languages and texts",
@@ -500,7 +501,7 @@
       "TextsNote": "Works. Other servers show changed texts after a restart.",
       "AuditLog": "Audit log",
       "AuditNote": "Works, with filters and the values before and after a change, with export and a chart by day. How long entries are kept is not decided yet.",
-      "ProductsNote": "Searching, filters, details, export, and changing the status of several products or deleting them work, on computer and phone.",
+      "ProductsNote": "Searching, filters, details, export, import from Excel and CSV, and changing the status of several products or deleting them work, on computer and phone.",
       "OrdersNote": "The list, the export and the steps of an order work, with reserved stock, shipping, cancelling and returns in whole or in part. The customer is not told and no money is paid back yet.",
       "PeopleNote": "Accounts, roles, rights and invitations work. Invitations leave by email once a mail server is set.",
       "ProductPageNote": "Adding, editing, images and the history work in both layouts, Tabbed and Classic. The proposed fields wait for the owner.",
@@ -635,7 +636,8 @@
       "PicturesLater": "Save the product first, then add its images.",
       "NoPictures": "The images could not be read",
       "NotSent": "The image did not reach the server. Try again.",
-      "OpeningHint": "Goes to the default warehouse. After saving, the quantity changes by receiving, counting, moving and orders."
+      "OpeningHint": "Goes to the default warehouse. After saving, the quantity changes by receiving, counting, moving and orders.",
+      "Import": "Import products"
     },
     "Orders": {
       "Title": "Orders",
@@ -1019,6 +1021,21 @@
       "Save": "Save",
       "Saved": "Your choice is saved.",
       "Open": "Open in Lozema"
+    },
+    "Import": {
+      "NotATable": "The file is not a valid Excel or CSV file. Old Excel files (xls) and files with a password cannot be read.",
+      "TooLarge": "The file is larger than 5 MB.",
+      "NoColumns": "The first row is empty. Write the names of the columns in it.",
+      "TooManyRows": "The file has more than {0} rows. Split it into smaller files.",
+      "TooManyColumns": "The file has more than {0} columns.",
+      "FileGone": "The file is no longer on the server. Choose it again.",
+      "NotSent": "The file did not reach the server. Try again.",
+      "Needed": "The cell is empty, and this field is required.",
+      "NotANumber": "The value is not a number.",
+      "NotWhole": "The value is not a whole number.",
+      "TooLong": "The text is longer than {0} characters.",
+      "TwiceInFile": "The code is in the file twice, also in row {0}.",
+      "UnknownStatus": "Unknown status. Possible values: {0}."
     }
   },
   "Enums": {

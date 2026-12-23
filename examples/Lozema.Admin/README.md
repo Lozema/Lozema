@@ -183,6 +183,7 @@ The tables have the fields of today's product and order pages and no others. A f
 | `Product/List`, `Product/Retrieve`, `Category/List` | `Products:View` |
 | `Product/Update`, `Product/SetStatus`, `Category/Create` | `Products:Edit`; price, cost and tax also need `Products:Price`, stock and its limit `Products:Stock` |
 | `Product/Create` | `Products:Edit` and `Products:Price`, because a product has a price from the start |
+| `Product/ReadImport`, `Product/Import` | `Products:Edit`; the columns for prices and for stock need the same rights as on the page |
 | `Product/Delete` | `Products:Delete` |
 | `Order/List`, `Order/Retrieve`, `Order/CountByStatus` | `Orders:View` |
 | `Order/SaveDraft` | `Orders:Edit` |
@@ -190,6 +191,7 @@ The tables have the fields of today's product and order pages and no others. A f
 
 - **Two people, one record.** `Update` must send the `Version` that was read. When somebody saved in between, the answer is the error `ConcurrencyConflict` and nothing is saved; `Retrieve` then has `LastChangedBy` and `LastChanged`. For a product, `IgnoreConcurrencyVersion` overwrites on purpose. An order has no such way.
 - **Several products at once.** `SetStatus` and `Delete` take up to 100 products. The ones that are refused come back in `Failed` with the reason, and the others are done. To undo a status change, send `Changed` back with `Status` and `WasStatus` swapped.
+- **Import from Excel and CSV** (`ProductImport.cs`, `Host/Services/ImportFiles.cs`). The code of a product says which one a row means: a known code changes the product, a new one adds it. An empty cell changes nothing. The quantity counts only for a new product, as its first movement; a row with another quantity for a product that exists is refused, because the file may be older than the last sale. A check does all that the import does and takes it back, so both give the same answer. A bad row is named and left out, and the others are saved. At most 2,000 rows and 5 MB; formulas are not worked out; the file stays in the memory of the server for at most half an hour, for that person only.
 - A product in an open order is not deleted. The lines of finished orders stay and lose only the link to the product.
 - `Order/SaveDraft` writes a new order as a draft, or changes a draft: customer, payment and up to 100 products. The server takes the price and the tax from the product and works out the total; a product that is in the draft already keeps its price. The same `RequestId` makes one order, however often it arrives. The pages are `/orders/new` and `/orders/{number}/edit`.
 - After its confirmation an order is changed only by its steps.

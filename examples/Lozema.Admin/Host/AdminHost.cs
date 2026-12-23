@@ -125,6 +125,8 @@ public static class AdminHost
         services.AddSingleton<StockLedger>();
         services.AddSingleton<StockDesk>();
         services.AddSingleton<HandledRequests>();
+        services.AddTransient<ProductImport>();
+        services.AddSingleton<ImportFiles>();
         services.AddSingleton<ProductPictures>();
         services.AddSingleton<DashboardFigures>();
         services.AddSingleton<AuditDays>();

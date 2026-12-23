@@ -46,7 +46,7 @@ public static class ModuleStates
     public static readonly LocalText DashboardNote = "الأرقام والرسم البياني للمبيعات وأحدث الطلبات وأعلى الفئات والمنتجات التي تحتاج توريدًا حقيقية.";
     public static readonly LocalText Products = "المنتجات";
     public static readonly LocalText Orders = "الطلبات";
-    public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها والتصدير، على الحاسوب والهاتف.";
+    public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها والتصدير والاستيراد من Excel وCSV، على الحاسوب والهاتف.";
     public static readonly LocalText OrdersNote = "تعمل القائمة والتصدير وخطوات الطلب بحجز المخزون والشحن والإلغاء والمرتجعات كليًا أو جزئيًا. لا يُبلَّغ العميل ولا تُعاد المبالغ بعد.";
     public static readonly LocalText Stock = "المخزون والمستودعات";
     public static readonly LocalText StockNote = "تعمل الكميات الموجودة والمحجوزة والمتاحة لكل مستودع، والاستلام والجرد والنقل، وسجل الحركات والتصدير.";

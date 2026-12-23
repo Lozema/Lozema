@@ -60,6 +60,22 @@ public sealed class ProductEndpoint : ServiceEndpoint
             new(fields.LastChanged.GetTitle(texts), product => product.LastChanged),
         ], cancellationToken);
     }
+
+    /// <summary>Reads the file and keeps it for the next request. Nothing is saved.</summary>
+    [HttpPost, AuthorizeUpdate(typeof(ProductRow)), RequestSizeLimit(ImportFile.Largest + 100_000)]
+    public ProductImportSource ReadImport(IFormFile file, [FromServices] ProductImport import)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        ArgumentNullException.ThrowIfNull(import);
+        using var content = new MemoryStream((int)file.Length);
+        file.CopyTo(content);
+        return import.Read(content.ToArray());
+    }
+
+    /// <summary>Checks the rows, or saves the good ones.</summary>
+    [HttpPost, AuthorizeUpdate(typeof(ProductRow))]
+    public Task<ProductImportResponse> Import(IUnitOfWork uow, ProductImportRequest request, [FromServices] ProductImport import, CancellationToken cancellationToken) =>
+        import.RunAsync(uow, request, cancellationToken);
 }
 
 public interface IProductRetrieveHandler : IRetrieveHandlerAsync<ProductRow>;

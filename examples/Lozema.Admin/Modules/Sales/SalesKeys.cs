@@ -103,6 +103,7 @@ public abstract class Payment : StringEnum
 [NestedLocalTexts(Prefix = "Site.Sales.")]
 public static class SalesTexts
 {
+    public static readonly LocalText StockNotImported = "كمية منتج موجود لا تتغير بالاستيراد. الموجود الآن {0}. غيّرها بالجرد في صفحة المنتج.";
     public static readonly LocalText CustomerNeeded = "اكتب اسم العميل، بحد أقصى {0} حرف.";
     public static readonly LocalText PaymentNeeded = "اختر طريقة الدفع.";
     public static readonly LocalText InvalidDraftLines = "في الطلب من منتج واحد إلى {0} منتج، وكل منتج مرة واحدة.";
@@ -240,6 +241,7 @@ public static class ProductTexts
     public static readonly LocalText Keep = "إبقاء المنتجات";
     public static readonly LocalText Deleted = "المنتجات المحذوفة: {0}";
     public static readonly LocalText Add = "إضافة منتج";
+    public static readonly LocalText Import = "استيراد منتجات";
     public static readonly LocalText Edit = "تعديل المنتج";
     public static readonly LocalText Basics = "البيانات الأساسية";
     public static readonly LocalText EnglishNameHint = "بدونه يظهر الاسم العربي.";
