@@ -1,0 +1,43 @@
+name: Look at the memory of closed modules
+on: { push: { branches: [fix/closed-module-memory-look] } }
+permissions: { contents: read }
+jobs:
+  look:
+    strategy: { fail-fast: false, matrix: { code: [old, new] } }
+    name: ${{ matrix.code }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_USER: lozema_test, POSTGRES_PASSWORD: only-for-this-test-run, POSTGRES_DB: lozema_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U lozema_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      LOZEMA_TEST_DATABASE: Host=localhost;Port=5432;Database=lozema_test;Username=lozema_test;Password=only-for-this-test-run
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with: { global-json-file: global.json }
+      - if: matrix.code == 'old'
+        run: git checkout dcb8938 -- src/Lozema.Modules.Worker
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: The machine
+        run: ulimit -a; lscpu; free -m; sysctl vm.overcommit_memory
+      - name: Many times, beside each other
+        run: |
+          D=tests/dotnet/Lozema.Admin.Tests/bin/Release/net10.0/Lozema.Admin.Tests.dll
+          python3 tests/look/watch.py 230 > watch.txt &
+          for r in $(seq 6); do
+            for k in 1 2 3 4 5 6; do (timeout 60 dotnet $D -method "*Many_questions_long*" > run-$r-$k.txt 2>&1 || true) & done
+            wait $(jobs -p | tail -6)
+          done
+          grep -hE "Total:" run-*.txt | grep -o "Failed: [0-9]*" | sort | uniq -c
+          grep -hE "Exception :|ModuleIsolationTests.cs\(2|Out of mem" run-*.txt | cut -c1-200 | sort | uniq -c
+          wait
+          awk '{print $4, "MB,", $6, "threads"}' watch.txt | sort -n | uniq -c | tail -25
