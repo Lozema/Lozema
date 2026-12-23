@@ -1,8 +1,9 @@
 /** @jsxImportSource react */
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ToggleButton } from '../actions/Button';
 import { isModalOpen } from '@lozema/core';
 import { useTexts } from '../shared/reader';
+import { useIsWide } from '../shared/useIsWide';
 import { DialogFoot, DialogHead, useCloseGuard } from './Dialog';
 import { Modal } from './Modal';
 
@@ -20,14 +21,6 @@ export interface SidePanelProps {
   footer?: ReactNode;
   children: ReactNode;
 }
-
-const WIDE = '(min-width: 768px)';
-const watchWidth = (listener: () => void) => {
-  const query = window.matchMedia(WIDE);
-  query.addEventListener('change', listener);
-  return () => query.removeEventListener('change', listener);
-};
-const useIsWide = () => useSyncExternalStore(watchWidth, () => window.matchMedia(WIDE).matches, () => true);
 
 /** Details at the end side of the page. To pin it, put it after the page content in an element with the class `lz-beside`. */
 export function SidePanel({ open, ...props }: SidePanelProps) {
