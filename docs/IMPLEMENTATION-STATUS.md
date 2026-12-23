@@ -29,7 +29,7 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-02.2 Text and number fields | Done | `src/Lozema.Core/components/fields/text/`, `src/Lozema.React/fields/`, `tests/browser/fields.test.ts`: typed ٠-٩ and 0-9 store the same number, errors are linked to their field |
 | IM-02.3 Choice controls | Done, Haly Red colors wait for the approval of the pictures | `src/Lozema.Core/components/fields/choice/`, `src/Lozema.React/choices/`, `tests/browser/choices.test.ts`: احمد finds أحمد, a switch goes back when saving fails |
 | IM-02.4 Date and time | Done | `src/Lozema.Core/components/fields/date/`, `src/Lozema.React/dates/`, `tests/browser/dates.test.ts`: typed and chosen dates agree, 12 known Hijri dates, days when the clocks change |
-| IM-02.5 Feedback, overlays, structure | Next | Stream C |
+| IM-02.5 Status and messages | Next | Stream C |
 | IM-02.6 Old and new value | Done, F-002 stays open | `src/Lozema.React/change/`, `tests/browser/change.test.ts`: 132 pairs and 24 empty ones in both directions. The finding closes only on audit records saved by the application (AD-05.2) |
 | IM-04.2 Charts | Planned | Stream C, after IM-02.5 and IM-03.1 |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
