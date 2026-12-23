@@ -5,6 +5,9 @@ on:
   push:
     branches: [main, develop]
   workflow_dispatch:
+  # Mondays: a package can become vulnerable without any change here. GitHub starts this only from the default branch.
+  schedule:
+    - cron: "17 4 * * 1"
 
 permissions:
   contents: read
