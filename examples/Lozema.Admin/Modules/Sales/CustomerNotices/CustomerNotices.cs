@@ -12,7 +12,6 @@ public sealed partial class CustomerNotices(IEnumerable<ICustomerChannel> channe
         public string CustomerName { get; set; } = "";
         public string CustomerLanguage { get; set; } = "";
         public string? CustomerEmail { get; set; }
-        public decimal Total { get; set; }
         public string Company { get; set; } = "";
     }
 
@@ -44,7 +43,7 @@ public sealed partial class CustomerNotices(IEnumerable<ICustomerChannel> channe
             MailOutbox.Hurry(connection, CustomerNoticeKinds.Confirmed.Key, orderId);
 
         var known = connection.Query<Known>("""
-            SELECT o."CustomerName", o."CustomerEmail", o."CustomerLanguage", o."Total",
+            SELECT o."CustomerName", o."CustomerEmail", o."CustomerLanguage",
                 CASE WHEN o."CustomerLanguage" = 'en' THEN COALESCE(c."EnglishName", c."ArabicName") ELSE c."ArabicName" END AS "Company"
             FROM "Orders" o CROSS JOIN "Companies" c WHERE o."OrderId" = @orderId AND c."CompanyId" = @company
             """, new { orderId, company = CompanyRow.FirstId }).Single();
@@ -66,7 +65,7 @@ public sealed partial class CustomerNotices(IEnumerable<ICustomerChannel> channe
             [CustomerNoticeKinds.Order] = orderId.ToString(CultureInfo.InvariantCulture),
             [CustomerNoticeKinds.Company] = known.Company,
             [CustomerNoticeKinds.Goods] = GoodsText(connection, goods ?? [], contact.Language),
-            [CustomerNoticeKinds.Total] = Money(known.Total, contact.Language),
+            [CustomerNoticeKinds.Total] = Money(OrderMoney.TotalNow(connection, orderId), contact.Language),
             [CustomerNoticeKinds.Amount] = amount is decimal money ? Money(money, contact.Language) : "",
         };
         foreach (var choice in chosen)

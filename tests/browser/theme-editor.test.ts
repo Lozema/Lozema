@@ -130,29 +130,30 @@ describe.concurrent('theme editor', () => {
     expect(await token(page, 'accent').inputValue()).toBe('#138296');
     await page.close();
   });
+});
 
-  test.each(['ar', 'en'] as const)('%s: no accessibility fault and no sideways scroll, in each part', async language => {
+/* One after the other: the accessibility check keeps the machine busy, and beside each other they took a minute in Safari. */
+describe('theme editor, alone', () => {
+  test.each([['ar', 1300], ['ar', 320], ['en', 1300], ['en', 320]] as const)('%s, %i wide: no accessibility fault and no sideways scroll, in each part', async (language, width) => {
     const problems: string[] = [];
-    for (const width of [1300, 320]) {
-      const page = await open(language, width);
-      page.on('pageerror', error => problems.push(error.message));
-      await openGroups(page);
-      await token(page, 'text-primary').fill('#cccccc');
-      await page.addScriptTag({ content: axe });
-      for (const tab of [0, 1, 2]) {
-        await page.getByRole('tab').nth(tab).click();
-        const found = await page.evaluate(async () => {
-          /* A field that is half under the fixed header would be measured as too small. */
-          window.scrollTo(0, 0);
-          const { run } = (globalThis as unknown as { axe: { run(c: object, o: object): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe;
-          /* The preview shows the weak color that was just typed. */
-          const { violations } = await run({ exclude: ['.te-preview'] }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
-          return [...violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).slice(0, 3).join(', ')}`), ...(document.documentElement.scrollWidth > window.innerWidth ? ['sideways'] : [])];
-        });
-        problems.push(...found.map(one => `${width}, part ${tab}: ${one}`));
-      }
-      await page.close();
+    const page = await open(language, width);
+    page.on('pageerror', error => problems.push(error.message));
+    await openGroups(page);
+    await token(page, 'text-primary').fill('#cccccc');
+    await page.addScriptTag({ content: axe });
+    for (const tab of [0, 1, 2]) {
+      await page.getByRole('tab').nth(tab).click();
+      const found = await page.evaluate(async () => {
+        /* A field that is half under the fixed header would be measured as too small. */
+        window.scrollTo(0, 0);
+        const { run } = (globalThis as unknown as { axe: { run(c: object, o: object): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe;
+        /* The preview shows the weak color that was just typed. */
+        const { violations } = await run({ exclude: ['.te-preview'] }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
+        return [...violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).slice(0, 3).join(', ')}`), ...(document.documentElement.scrollWidth > window.innerWidth ? ['sideways'] : [])];
+      });
+      problems.push(...found.map(one => `part ${tab}: ${one}`));
     }
+    await page.close();
     expect(problems).toEqual([]);
   }, 60_000);
 });

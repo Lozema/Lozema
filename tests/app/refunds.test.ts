@@ -4,7 +4,7 @@ import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
-import { call, LANGUAGES, open, sql, type Person } from './app.ts';
+import { call, LANGUAGES, open, settled, sql, type Person } from './app.ts';
 
 /* Refunds and order adjustments, by the rules of 2026-12-23 in docs/development/order-rules.md. An order with a discount and shipping is written,
    paid, cancelled in part and returned in part with damaged goods. After every step the page and the database hold the same sums. */
@@ -39,6 +39,7 @@ const amount = async (page: Page, name: string) => {
 };
 const shows = async (page: Page, sums: Record<string, number>) => { for (const [name, value] of Object.entries(sums)) await expect.poll(() => amount(page, name), { message: name }).toBe(value); };
 const problems = async (page: Page) => {
+  await settled(page);
   await page.evaluate(AXE);
   const found = await page.evaluate(async () => (await (window as unknown as { axe: { run: () => Promise<{ violations: { id: string }[] }> } }).axe.run()).violations.map(one => one.id));
   const isWide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);

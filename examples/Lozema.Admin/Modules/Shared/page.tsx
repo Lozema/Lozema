@@ -18,6 +18,9 @@ export const momentText = (moment: string): string => { const { date, time } = f
 
 export const inPage = (content: ReactNode) => <LozemaProvider {...reader} dates={{ timeZone: zone }}>{content}</LozemaProvider>;
 
+/* Nobody has taken a step yet while the page is still loading. */
+void import('./focus.ts').then(({ keepFocus }) => keepFocus());
+
 /* host.css shows a list together with the tools above it, or without them after this time. */
 setTimeout(() => document.querySelector('.host-screen')?.classList.add('host-shown'), 3000);
 

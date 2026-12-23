@@ -35,6 +35,8 @@ export abstract class ListGrid<Item, Filters, Options extends { filters: Filters
 
   /** The fields of each line of a card, at its start and its end. The first one opens the record. */
   protected abstract phoneLines(): [start: string, end?: string][];
+  /** The list has a box of its own on every screen and scrolls in it. As high as its rows, the box would cut off all but the first ones. */
+  protected override useNarrowAutoHeight() { return false; }
   /** On a phone each record is a card in one column, and nothing has to be moved sideways. The other columns still draw their parts. */
   protected fit(columns: Column<Item>[]): Column<Item>[] {
     if (!isPhone) return this.fill(columns);

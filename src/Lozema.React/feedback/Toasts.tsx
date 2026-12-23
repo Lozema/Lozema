@@ -18,6 +18,8 @@ interface Toast extends ToastOptions {
   id: number;
   text: string;
   tone: MessageTone;
+  /** What is left of its time. Kept here, because the messages are drawn anew when a dialog opens or closes. */
+  left: { ms: number };
 }
 interface Spoken {
   id: number;
@@ -30,6 +32,8 @@ interface State {
 }
 
 const DURATION_MS = 6000;
+/** More than these would not fit a phone. Then the oldest one that is no error leaves early. */
+const MOST = 4;
 const nothing: State = { toasts: [], spoken: null };
 let state = nothing;
 let lastId = 0;
@@ -50,25 +54,25 @@ export const announce = (text: string, isUrgent = false): void => change({ spoke
 export const showToast = (text: string, options: ToastOptions = {}): (() => void) => {
   const id = ++lastId;
   const tone = options.tone ?? 'success';
-  change({ toasts: [...state.toasts, { ...options, id, text, tone }], spoken: { id, text, isUrgent: tone === 'danger' } });
+  const early = state.toasts.length < MOST ? undefined : state.toasts.find(toast => toast.tone !== 'danger');
+  const left = { ms: options.duration ?? (tone === 'danger' ? Infinity : DURATION_MS) };
+  change({ toasts: [...state.toasts.filter(toast => toast !== early), { ...options, id, text, tone, left }], spoken: { id, text, isUrgent: tone === 'danger' } });
   return () => closeToast(id);
 };
 const closeToast = (id: number) => change({ toasts: state.toasts.filter(toast => toast.id !== id) });
 
 function ToastItem({ toast, isHeld, onClose }: { toast: Toast; isHeld: boolean; onClose: () => void }) {
   const texts = useTexts();
-  const { tone, text, action, id } = toast;
-  const duration = toast.duration ?? (tone === 'danger' ? Infinity : DURATION_MS);
-  const left = useRef(duration);
+  const { tone, text, action, id, left } = toast;
   useEffect(() => {
-    if (isHeld || !Number.isFinite(left.current)) return undefined;
+    if (isHeld || !Number.isFinite(left.ms)) return undefined;
     const start = performance.now();
-    const timer = setTimeout(() => closeToast(id), left.current);
+    const timer = setTimeout(() => closeToast(id), left.ms);
     return () => {
       clearTimeout(timer);
-      left.current -= performance.now() - start;
+      left.ms -= performance.now() - start;
     };
-  }, [isHeld, id]);
+  }, [isHeld, id, left]);
   return (
     <li className={classes('lz-toast lz-arrive', (tone === 'success' || tone === 'danger') && `lz-toast-${tone}`)} data-toast={id}>
       <ToneIcon tone={tone} />
@@ -145,7 +149,6 @@ function ToastStack() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'F8' || !state.toasts.length) return;
       event.preventDefault();
-      if (document.activeElement instanceof HTMLElement && !box.current?.contains(document.activeElement)) cameFrom.current = document.activeElement;
       box.current?.querySelector<HTMLElement>('li:last-child button')?.focus();
     };
     document.addEventListener('keydown', onKey);
@@ -168,7 +171,11 @@ function ToastStack() {
       className="lz-toasts"
       onPointerEnter={() => setPointed(true)}
       onPointerLeave={() => setPointed(false)}
-      onFocus={() => setFocused(true)}
+      onFocus={({ relatedTarget, currentTarget }) => {
+        setFocused(true);
+        /* With F8 or with Tab. */
+        if (relatedTarget instanceof HTMLElement && !currentTarget.contains(relatedTarget)) cameFrom.current = relatedTarget;
+      }}
       onBlur={() => setFocused(false)}
       onKeyDown={event => {
         const id = (event.target as HTMLElement).closest<HTMLElement>('[data-toast]')?.dataset['toast'];

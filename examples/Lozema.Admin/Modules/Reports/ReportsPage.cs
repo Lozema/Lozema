@@ -35,9 +35,9 @@ public static class ReportTexts
     public static readonly LocalText Title = "التقارير";
     public static readonly LocalText Report = "التقرير";
     public static readonly LocalText Orders = "الطلبات";
-    public static readonly LocalText OrdersHint = "عدد الطلبات وإجماليها شاملًا الضريبة";
+    public static readonly LocalText OrdersHint = "عدد الطلبات وإجماليها الأصلي شاملًا الضريبة، قبل الإلغاء الجزئي والمرتجعات";
     public static readonly LocalText Products = "مبيعات المنتجات";
-    public static readonly LocalText ProductsHint = "الكميات والمبالغ قبل الضريبة";
+    public static readonly LocalText ProductsHint = "الكميات والمبالغ قبل الضريبة، وقبل الإلغاء الجزئي والمرتجعات";
     public static readonly LocalText Period = "الفترة";
     public static readonly LocalText ThisMonth = "هذا الشهر";
     public static readonly LocalText LastMonth = "الشهر الماضي";

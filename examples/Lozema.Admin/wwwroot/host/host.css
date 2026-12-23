@@ -94,7 +94,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 /* Measured by ListGrid.ts. */
 .slick-cell .host-open { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 /* As high as its cell, which cuts off a ring around it. The ring stands inside, with room beside the name, and the name does not move. */
-.slick-cell .host-open:focus-visible { max-inline-size: calc(100% + 2 * var(--lozema-space-1)); padding-inline: var(--lozema-space-1); margin-inline: calc(-1 * var(--lozema-space-1)); outline-offset: -2px; }
+.slick-cell :is(.host-open, a):focus-visible { max-inline-size: calc(100% + 2 * var(--lozema-space-1)); padding-inline: var(--lozema-space-1); margin-inline: calc(-1 * var(--lozema-space-1)); outline-offset: -2px; }
 .host-field { color: var(--lozema-text-secondary); }
 .host-line { display: flex; gap: var(--lozema-space-2); align-items: center; block-size: 100%; min-inline-size: 0; }
 .host-line > * { flex: none; }

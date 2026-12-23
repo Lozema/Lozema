@@ -33,6 +33,7 @@ export function loadWhileScrolling(list: List, { size = 200 }: { size?: number }
   bar.append(text, again);
   container.after(bar);
 
+  const gone = new AbortController();
   const total = () => view.getPagingInfo().totalCount ?? 0;
   const say = (message: string) => {
     if (text.textContent !== message) text.textContent = message;
@@ -78,11 +79,19 @@ export function loadWhileScrolling(list: List, { size = 200 }: { size?: number }
     return undefined;
   };
 
+  /* On a phone the grid can be as high as its rows, and the page scrolls. It then counts every row as visible, and takes its height
+     only some frames after the rows came, so its end is worked out from the number of rows. */
+  const isWhole = () => grid.getOptions().autoHeight === true;
+  const left = () => container.getBoundingClientRect().top + grid.getDataLength() * (grid.getOptions().rowHeight ?? 0) - window.innerHeight;
   const more = () => {
     /* New rows draw the list anew, which would close a cell that somebody writes in. */
     if (wantsMore || hasFailed || !received || received >= total() || grid.getEditorLock().isActive()) return;
-    const { top, bottom } = grid.getViewport();
-    if (bottom + (bottom - top) * AHEAD < grid.getDataLength()) return;
+    if (isWhole()) {
+      if (left() > window.innerHeight * AHEAD) return;
+    } else {
+      const { top, bottom } = grid.getViewport();
+      if (bottom + (bottom - top) * AHEAD < grid.getDataLength()) return;
+    }
     ask();
   };
   const ask = () => {
@@ -97,6 +106,8 @@ export function loadWhileScrolling(list: List, { size = 200 }: { size?: number }
     ask();
   });
   grid.onScroll.subscribe(more);
+  document.addEventListener('scroll', () => { if (isWhole()) more(); }, { capture: true, passive: true, signal: gone.signal });
+  grid.onBeforeDestroy.subscribe(() => { gone.abort(); });
   /* The cell is closed a moment later. */
   grid.onBeforeCellEditorDestroy.subscribe(() => queueMicrotask(more));
   view.onDataLoaded.subscribe(() => {

@@ -132,6 +132,23 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('the time of a message goes on when a dialog opens or closes', async () => {
+    const page = await open(lang);
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
+    await button(page, w.edit).click();
+    await page.getByRole('textbox', { name: w.name }).press('Enter');
+    const toast = page.locator('.lz-toast', { hasText: w.saved });
+    await page.clock.runFor(1000);
+    await toast.waitFor();
+    await page.clock.runFor(3000);
+    await button(page, w.customer).click();
+    expect(await toast.count()).toBe(1);
+    await page.clock.runFor(2500);
+    expect(await toast.count()).toBe(0);
+    await page.close();
+  });
+
   test('a message never lies over the buttons of a dialog', async () => {
     for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 760 }]) {
       const page = await open(lang, 'dialogs', { viewport });

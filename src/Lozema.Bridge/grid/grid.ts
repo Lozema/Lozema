@@ -28,7 +28,7 @@ export interface Grid {
   getColumns(): GridColumn[];
   getData(): GridView | unknown[];
   getDataLength(): number;
-  getOptions(): { enableCellNavigation?: boolean | 'row'; multiSelect?: boolean; rowHeight?: number; showFooterRow?: boolean };
+  getOptions(): { enableCellNavigation?: boolean | 'row'; multiSelect?: boolean; rowHeight?: number; autoHeight?: boolean; showFooterRow?: boolean };
   setOptions(options: { rowHeight?: number; forceSyncScrolling?: boolean }): void;
   getSelectionModel(): unknown;
   getSelectedRows(): number[];

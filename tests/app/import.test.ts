@@ -4,7 +4,7 @@ import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
-import { open, sql } from './app.ts';
+import { open, settled, sql } from './app.ts';
 
 /* LZ-GRD-19: a person brings products in from a file, on the real application. */
 const WORDS = {
@@ -17,6 +17,7 @@ beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 const problems = async (page: Page) => {
+  await settled(page);
   await page.evaluate(AXE);
   const found = await page.evaluate(async () => (await (window as unknown as { axe: { run: () => Promise<{ violations: { id: string }[] }> } }).axe.run()).violations.map(one => one.id));
   return await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth) ? [...found, 'wider than the screen'] : found;
