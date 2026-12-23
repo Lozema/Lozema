@@ -1,17 +1,20 @@
 /** @jsxImportSource react */
-import { SidePanel, Toasts } from '@lozema/react';
+import { Toasts } from '@lozema/react';
 import { gridPageInit, serviceCall, type ListResponse } from '@serenity-is/corelib';
-import { useSyncExternalStore } from 'react';
+import { lazy, Suspense, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AuditFilters, type Person } from './AuditFilters.tsx';
 import { AuditGrid } from './AuditGrid.tsx';
-import { readFilters, writeFilters, type Entry, type Names } from './entries.ts';
-import { ActionBadge, EntryDetails } from './EntryChange.tsx';
+import { readFilters, writeFilters, type Entry, type Filters, type Names } from './entries.ts';
 import { ExportMenu } from '../Shared/ExportMenu.tsx';
-import { inPage, momentText, pageData, say } from '../Shared/page.tsx';
+import { inPage, pageData } from '../Shared/page.tsx';
+import { useViews, ViewsMenu } from '../Shared/useViews.tsx';
+import { openingOf, type Shown, type ViewsData } from '../Shared/views.ts';
 
-const names = pageData<Names>();
-const filters = readFilters(location.search);
+const { Names: names, Views: views } = pageData<{ Names: Names; Views: ViewsData }>();
+const EntryPanel = lazy(() => import('./EntryPanel.tsx'));
+const opening = openingOf(location.search, views);
+const initial = readFilters(opening.address);
 
 /** The entry that is open. The grid of the framework sets it, and React shows it. */
 const opened = {
@@ -21,27 +24,35 @@ const opened = {
   subscribe(changed: () => void) { opened.changed = changed; return () => { opened.changed = () => {}; }; },
 };
 
-const grid = new AuditGrid({ element: '#entries', names, filters, onOpen: opened.set });
+const grid = new AuditGrid({ element: '#entries', names, filters: initial, onOpen: opened.set });
 gridPageInit(grid);
 
 function OpenEntry() {
   const entry = useSyncExternalStore(opened.subscribe, () => opened.entry);
   return entry && (
-    <SidePanel open title={say('Site.Audit.Details')} onClose={() => opened.set(null)}>
-      <p><ActionBadge names={names} action={entry.Action} /></p>
-      <p><span className="lz-num" dir="ltr">{momentText(entry.Time)}</span> · <bdi>{entry.Username ?? say('Site.Audit.Server')}</bdi></p>
-      <EntryDetails names={names} entry={entry} />
-    </SidePanel>
+    <Suspense><EntryPanel names={names} entry={entry} onClose={() => opened.set(null)} /></Suspense>
+  );
+}
+
+/** The entries stand in the order of time, so a view of them has only filters. */
+function AuditTop({ people }: { people: readonly Person[] }) {
+  const [filters, setFilters] = useState(initial);
+  const { view, keep } = useViews(grid, opening);
+  const show = (next: Filters, open = view) => {
+    setFilters(next);
+    keep(writeFilters(next), open);
+    grid.filterBy(next);
+  };
+  const openView = (id: number | null, shown?: Shown) => (shown ? show(readFilters(shown.address), id) : keep(writeFilters(filters), id));
+  return (
+    <AuditFilters names={names} people={people} filters={filters} onChange={next => show(next)} onRefresh={() => grid.refresh()} more={(
+      <>
+        <ViewsMenu list="audit" data={views} view={view} shown={{ address: writeFilters(filters), sort: [] }} tidy={address => writeFilters(readFilters(address))} onView={openView} />
+        <ExportMenu service="Audit/AuditEntry/Export" request={() => grid.exportRequest()} />
+      </>
+    )} />
   );
 }
 
 const { Entities: people = [] } = await serviceCall<ListResponse<Person>>({ service: 'Audit/AuditEntry/People', request: {} });
-createRoot(document.getElementById('filters')!).render(inPage(
-  <>
-    <AuditFilters names={names} people={people} initial={filters}
-      onChange={next => { history.replaceState(null, '', location.pathname + writeFilters(next)); grid.filterBy(next); }}
-      onRefresh={() => grid.refresh()} more={<ExportMenu service="Audit/AuditEntry/Export" request={() => grid.exportRequest()} />} />
-    <OpenEntry />
-    <Toasts />
-  </>,
-));
+createRoot(document.getElementById('filters')!).render(inPage(<><AuditTop people={people} /><OpenEntry /><Toasts /></>));

@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { readQuery } from '@lozema/react/grid-tools';
 import { askedFor, canCancel, fieldsOf, nextStep, NO_FILTERS, readFilters, sums, toRequest, writeFilters, type Filters } from './orders.ts';
+import { inWordsOf, withoutLanguage } from './words.ts';
 
 test('an order goes one step at a time, and can be cancelled before it is on its way', () => {
   expect(['new', 'packing', 'shipped', 'done', 'cancelled'].map(nextStep)).toEqual(['packing', 'shipped', 'done', null, null]);
@@ -32,4 +33,16 @@ test('words, conditions, the tab and the days are one request', () => {
 
 test('a condition that nobody can read is searched for, and never left out', () => {
   expect(request({ q: 'الإجمالي>كثير سامي' })).toEqual({ ContainsText: 'الإجمالي>كثير سامي', EqualityFilter: {} });
+});
+
+test('a view that is saved in one language opens in the other', () => {
+  const english = fieldsOf(field => ({ Total: 'Total amount', Status: 'State' })[field] ?? field, { Statuses: { new: 'New', done: 'Done' }, Payments: { cash: 'Cash' } });
+  const typed = 'سامي الإجمالي>100 الحالة:جديد، مكتمل OrderDate>=01/12/2026';
+  const stored = inWordsOf(withoutLanguage(fields), typed, fields);
+  expect(stored).not.toMatch(/الإجمالي|جديد/);
+  const read = inWordsOf(english, stored, english);
+  expect(read).toContain('Total amount>100 State:New, Done');
+  expect(readQuery(read, english)).toEqual(readQuery(typed, fields));
+  /* What nobody can read is kept as it is. */
+  expect(inWordsOf(withoutLanguage(fields), 'الاجمالى>كثير', fields)).toBe('الاجمالى>كثير');
 });

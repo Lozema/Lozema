@@ -12,6 +12,8 @@ export abstract class FilteredGrid<Item, Filters, Options extends { filters: Fil
   static override [Symbol.typeInfo] = this.registerClass('Lozema.FilteredGrid');
 
   private groups: string[] = [];
+  private tellOrder?: (sort: readonly string[]) => void;
+  private toldOrder = '';
   /** The order of the rows inside a group, until the reader chooses one. */
   protected usualSort(): string[] { return []; }
   protected abstract toRequest(filters: Filters): Pick<ListRequest, 'ContainsText' | 'EqualityFilter' | 'Criteria'>;
@@ -55,6 +57,11 @@ export abstract class FilteredGrid<Item, Filters, Options extends { filters: Fil
     const { sortBy } = this.view;
     delete request.Sort;
     if (this.groups.length && !sortBy?.length) request.Sort = [...this.groups, ...this.usualSort()];
+    const order = this.order.join();
+    if (order !== this.toldOrder) {
+      this.toldOrder = order;
+      this.tellOrder?.(this.order);
+    }
     return true;
   }
 
@@ -66,6 +73,24 @@ export abstract class FilteredGrid<Item, Filters, Options extends { filters: Fil
     this.groups = groups.map(group => group.field);
     this.view.seekToPage = 1;
     groupRows(this.slickGrid as unknown as Parameters<typeof groupRows>[0], groups);
+  }
+
+  /** The order that the reader or a saved view chose. Empty while it is the usual one. */
+  get order(): readonly string[] {
+    const now = this.view.sortBy ?? [];
+    return now.join() === this.getDefaultSortBy().join() ? [] : now;
+  }
+
+  /** Called when the reader has chosen another order. */
+  hearOrder(tell: (sort: readonly string[]) => void) { this.tellOrder = tell; }
+
+  /** Sets what the next request asks for, and asks nothing yet. */
+  prepare(filters: Filters, sort: readonly string[]) {
+    this.options.filters = filters;
+    const order = sort.length ? [...sort] : this.getDefaultSortBy();
+    this.view.sortBy = order;
+    this.toldOrder = this.order.join();
+    this.slickGrid.setSortColumns(order.map(field => ({ columnId: field.replace(/ desc$/i, ''), sortAsc: !/ desc$/i.test(field) })));
   }
 
   filterBy(filters: Filters) {

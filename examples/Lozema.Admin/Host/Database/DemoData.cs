@@ -1,5 +1,6 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Sales;
+using Lozema.Admin.Settings;
 using Lozema.Admin.Host.Identity;
 using Lozema.AspNetCore.Culture;
 
@@ -25,7 +26,7 @@ public sealed class DemoData(ISqlConnections connections, IPasswordHashService h
     private static readonly string[][] Rights =
     [
         [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Price, ProductPermissions.Stock, ProductPermissions.Delete,
-            OrderPermissions.View, OrderPermissions.ChangeStatus, OrderPermissions.Cancel],
+            OrderPermissions.View, OrderPermissions.ChangeStatus, OrderPermissions.Cancel, SettingsPermissions.ShareViews],
         [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Stock, OrderPermissions.View, OrderPermissions.ChangeStatus],
         [ProductPermissions.View, OrderPermissions.View],
     ];

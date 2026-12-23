@@ -1,6 +1,7 @@
 import type { Tone } from '@lozema/react';
 import type { IconName } from '@lozema/core';
 import { toAddress } from '../../Shared/days.ts';
+import type { ViewsData } from '../../Shared/views.ts';
 
 export interface Product {
   ProductId: number;
@@ -28,7 +29,7 @@ export interface Category { CategoryId: number; ArabicName: string; EnglishName?
 export interface StatusChange { ProductId: number; Status: string; WasStatus?: string }
 export interface Failure { ProductId: number; Code?: string; ArabicName?: string; EnglishName?: string; Message: string }
 /** ProductPageModel of the server. */
-export interface PageData { Statuses: Record<string, string>; StockStates: Record<string, string>; MayEdit: boolean; MayPrice: boolean; MayStock: boolean; MayDelete: boolean }
+export interface PageData { Statuses: Record<string, string>; StockStates: Record<string, string>; MayEdit: boolean; MayPrice: boolean; MayStock: boolean; MayDelete: boolean; Views?: ViewsData }
 
 export const CURRENCY = 'SAR';
 export const STATUS_LOOK: Record<string, { tone: Tone; icon: IconName }> = { active: { tone: 'success', icon: 'check' }, draft: { tone: 'info', icon: 'edit' }, stopped: { tone: 'neutral', icon: 'stop' } };

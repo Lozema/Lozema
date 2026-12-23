@@ -67,7 +67,7 @@ public sealed partial class AuditTests(AdminServer server)
         {
             using var form = await AdminServer.PostAsync(reader, "/account/language", ("language", language), ("returnUrl", "/"));
             var page = await reader.GetStringAsync(new Uri("/audit", UriKind.Relative), TestContext.Current.CancellationToken);
-            var names = JsonNode.Parse(NamesInPage().Match(page).Groups[1].Value)!;
+            var names = JsonNode.Parse(NamesInPage().Match(page).Groups[1].Value)!["Names"]!;
             foreach (var entry in stored)
             {
                 Assert.True(names["Actions"]![entry.Action!] is not null, $"{language}: no name for the action {entry.Action}");
