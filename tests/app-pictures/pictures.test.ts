@@ -60,12 +60,16 @@ async function visit(scene: Scene, lang: 'ar' | 'en', size: (typeof SIZES)[numbe
 }
 
 const show = (page: Page, theme: string) => page.evaluate(async t => {
-  /* Moments and the version differ in each run. The page renews its times, so they are replaced before each picture. */
+  /* Moments, versions and counts of visitors differ in each run. The page renews its times, so they are replaced before each picture. */
   for (const ago of document.querySelectorAll('time[tabindex]')) ago.textContent = document.documentElement.lang === 'ar' ? 'منذ قليل' : 'a moment ago';
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode as Text;
-    const text = node.data.replace(/\b\d\d:\d\d\b/g, '00:00').replace(/^Lozema \d.*$/, 'Lozema 0.0.0');
+    const text = node.data.replace(/\b\d\d:\d\d\b/g, '00:00')
+      .replace(/^Lozema \d.*$/, 'Lozema 0.0.0')
+      /* The usage report names the version, and counts the people that other pictures signed in. Its receiver has another port in each run. */
+      .replace(/"(installation|version|day|month)": (?:"[^"]*"|\d+)/g, '"$1": 0')
+      .replace(/127\.0\.0\.1:\d+/g, '127.0.0.1:0');
     if (text !== node.data) node.data = text;
   }
   document.documentElement.dataset['lzTheme'] = t;
