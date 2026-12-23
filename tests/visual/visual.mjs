@@ -14,7 +14,7 @@ import { LANGUAGES, scenes, SIZES, THEMES } from './scenes.mjs';
 const NOISE = 12;
 const OUT = path.join(ROOT, 'artifacts/visual');
 const arg = name => process.argv[process.argv.indexOf(name) + 1];
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
 
 async function capture(root, sabotage = '') {
   const server = await serve(root);

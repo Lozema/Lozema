@@ -14,7 +14,7 @@ const COLORS_LOCKED = new Set(['azure-classic']);
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch();
+  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
   server = await serve(ROOT);
 });
 afterAll(async () => {

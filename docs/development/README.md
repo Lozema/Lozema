@@ -43,6 +43,8 @@ No force-push and no rewritten history. Push every tested batch.
 | Security | A secret in any commit; a known high vulnerability in npm or NuGet packages |
 | Approved preview | The preview in `study/v1/haly-theme` no longer builds or breaks its own rules |
 
+Browser checks draw text with fractional widths (`--font-render-hinting=none`), as Windows, macOS and phones do.
+
 Each of our own checks plants a fault in itself first and fails when it does not find it.
 
 `tests/tokens/approved-tokens.json` is written by `tests/tokens/freeze.ts` and only after the owner approves new values.

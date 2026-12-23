@@ -23,7 +23,7 @@ const differences = (before: Record<string, string>, now: Record<string, string>
 let browser: Browser;
 let page: Page;
 beforeAll(async () => {
-  browser = await chromium.launch();
+  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
   page = await browser.newPage();
   await page.setContent(`<style>${css}</style>`);
 });
