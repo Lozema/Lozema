@@ -35,8 +35,8 @@
   color: var(--lozema-success-on-bg);
   text-decoration: none;
 }
-/* A long value gives way to a short one. */
-.lz-change > .lz-change-short {
+/* A long value gives way to a short one, and to the words Empty and Removed. */
+.lz-change > :is(.lz-change-short, .lz-change-none) {
   flex-shrink: 0;
 }
 .lz-change-none {

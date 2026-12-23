@@ -3,7 +3,7 @@ import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge, Button, Callout, SegmentedControl, Skeleton } from '@lozema/react';
 import { KpiTile, RankedList } from '@lozema/react/charts';
 import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Entry } from '../Audit/entries.ts';
 import { TONES, type Order } from '../Sales/Orders/orders.ts';
@@ -12,10 +12,18 @@ import { ask, inPage, momentText, pageData, reader, say, zone } from '../Shared/
 import { standardOf, type PartKey } from './board.ts';
 import { growth, ordersOf, PERIODS, readPeriod, type CategorySales, type PageData, type Period, type SalesResponse } from './dashboard.ts';
 
+/* The first answers come at different times and have different heights. Shown one by one they would push each other down while somebody reads,
+   so the parts appear together, once nothing that `begins` is left to arrive. */
+const first = { left: 0, arrived: () => {} };
+const begins = () => { first.left++; };
+const ends = () => { if (--first.left === 0) first.arrived(); };
+const withFirst = <T,>(file: Promise<T>) => { begins(); void file.then(ends, ends); return file; };
+
+/* Not waited for: its place is kept. */
 const SalesChart = lazy(() => import('./SalesChart.tsx'));
 const BoardEditor = lazy(() => import('./BoardEditor.tsx'));
-const StatusRing = lazy(() => import('./StatusRing.tsx'));
-const LatestChanges = lazy(() => import('./LatestChanges.tsx'));
+const StatusRing = lazy(() => withFirst(import('./StatusRing.tsx')));
+const LatestChanges = lazy(() => withFirst(import('./LatestChanges.tsx')));
 const page = pageData<PageData>();
 const text = (key: string) => say(`Site.Dashboard.${key}`);
 const money = (amount: number) => formatMoney(amount, CURRENCY, reader);
@@ -39,6 +47,9 @@ function usePart<Answer extends ServiceResponse>(service: string | null, request
     if (own === turn.current) setState(next);
   }, [service, sent]);
   useEffect(() => { void load(); }, [load]);
+  const hasFirst = service === null || state.answer !== null || state.problem !== null;
+  /* Ends with the answer, and also when the part leaves the page before that. */
+  useLayoutEffect(() => { if (hasFirst) return; begins(); return ends; }, [hasFirst]);
   return { ...state, retry: () => void load() };
 }
 
@@ -78,7 +89,7 @@ function Figure({ of, sales }: { of: keyof typeof FIGURES; sales: Sales }) {
 function OverTime({ period, choose, sales }: PartProps) {
   return (
     <Card title={text('SalesOverTime')}>
-      <Shown part={sales}>{answer => (answer.Current.Orders > 0 ? <Suspense fallback={<Skeleton />}><SalesChart sales={answer} period={period} /></Suspense> : (
+      <Shown part={sales}>{answer => (answer.Current.Orders > 0 ? <Suspense fallback={<div className="host-chart-place"><Skeleton /></div>}><SalesChart sales={answer} period={period} /></Suspense> : (
         <>
           <p>{text('NoSales')}</p>
           {period === '365' ? null : <p><Button size="sm" onClick={() => choose('365')}>{text('Longer')}</Button></p>}
@@ -178,6 +189,8 @@ function Dashboard() {
   const [board, setBoard] = useState(page.Board ?? standardOf(page.Allowed));
   const [isArranging, setArranging] = useState(false);
   const arrange = useRef<HTMLButtonElement>(null);
+  const [hasArrived, setArrived] = useState(board.length === 0);
+  useLayoutEffect(() => { first.arrived = () => setArrived(true); }, []);
   const choose = (next: Period) => { setPeriod(next); localStorage.setItem(LAST_PERIOD, next); history.replaceState(null, '', `${location.pathname}?days=${next}`); };
   const hasSales = isArranging ? page.Allowed.includes('sales') : board.some(part => FROM_SALES.includes(part.Key));
   const sales = usePart<SalesResponse>(hasSales ? 'Dashboard/Sales' : null, { Days: Number(period), TimeZone: zone });
@@ -192,12 +205,13 @@ function Dashboard() {
           {isArranging ? null : <Button ref={arrange} icon="columns" onClick={() => setArranging(true)}>{text('Arrange')}</Button>}
         </div>
       </header>
+      {hasArrived || isArranging ? null : <div className="host-arriving"><Skeleton shape="card" count={3} /></div>}
       {isArranging ? (
         <Suspense fallback={<Skeleton />}><BoardEditor board={board} onChange={setBoard} allowed={page.Allowed} nameOf={key => PART_NAME[key]} show={show} onClose={close} /></Suspense>
       ) : board.length ? (
-        <div className="host-board">{board.map(({ Key, Size }) => <div key={Key} data-part={Key} data-size={Size}>{show(Key)}</div>)}</div>
+        <div className="host-board" hidden={!hasArrived}>{board.map(({ Key, Size }) => <div key={Key} data-part={Key} data-size={Size}>{show(Key)}</div>)}</div>
       ) : <p>{text('EmptyBoard')}</p>}
-      {hasSales ? <p className="host-field">{text('NotCounted')}</p> : null}
+      {hasSales && hasArrived ? <p className="host-field">{text('NotCounted')}</p> : null}
     </>
   );
 }

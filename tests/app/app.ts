@@ -7,8 +7,9 @@ export type Person = 'app-ar' | 'app-en' | 'demo-manager' | 'demo-editor' | 'dem
 export const LANGUAGES = ['ar', 'en'] as const;
 
 const signedIn = new Map<Person, Promise<Awaited<ReturnType<Awaited<ReturnType<Browser['newContext']>>['storageState']>>>>();
-/* The application stands behind a proxy that ends HTTPS, so it is told that the request came by HTTPS. */
-const PROXY = { 'x-forwarded-proto': 'https' };
+/* The application stands behind a proxy that ends HTTPS, so it is told that the request came by HTTPS. Each test file is a visitor with an address
+   of its own, because one address may try to sign in 20 times in a minute, and that limit stays on. */
+const PROXY = { 'x-forwarded-proto': 'https', 'x-forwarded-for': `10.${[0, 0, 0].map(() => 1 + Math.floor(Math.random() * 250)).join('.')}` };
 
 /** A page of the running application for somebody who has signed in. Each call has a context of its own; close it with `page.context().close()`. */
 export async function open(browser: Browser, person: Person, address: string, options: BrowserContextOptions = {}): Promise<Page> {

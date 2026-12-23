@@ -166,7 +166,8 @@ describe.each(LANGUAGES)('%s', lang => {
       await page.setViewportSize({ width, height: 900 });
       // The frame follows the new width a moment later on a busy machine, so the place is asked for until it holds.
       await expect.poll(async () => {
-        const [search, main, inner] = [await boxOf(page, '.lz-search-btn'), await boxOf(page, '#main'), await boxOf(page, '#main h1')];
+        // All three at the same moment.
+        const [search, main, inner] = await page.evaluate(() => ['.lz-search-btn', '#main', '#main h1'].map(one => document.querySelector(one)!.getBoundingClientRect().toJSON() as DOMRect) as [DOMRect, DOMRect, DOMRect]);
         starts.set(width, rtl ? main.x + main.width - inner.x - inner.width : inner.x - main.x);
         return {
           centered: Math.abs(search.x + search.width / 2 - main.x - main.width / 2) <= 1,
