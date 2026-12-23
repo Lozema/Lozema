@@ -14,6 +14,8 @@ afterAll(async () => { await browser?.close(); });
 /** A real proxy in front of the application. When the browser itself sends the headers of a proxy, it asks for permission before each request of a closed frame, as no real browser does. */
 async function proxy() {
   const { url } = inject('app');
+  /* For Firefox and Safari `start.ts` has put a real proxy there already. */
+  if (url.startsWith('https:')) return { address: url, close: () => undefined };
   const server = http.createServer((asked, answer) => {
     const on = http.request(url + asked.url!, { method: asked.method!, headers: { ...asked.headers, 'x-forwarded-proto': 'https' } }, got => { answer.writeHead(got.statusCode!, got.headers); got.pipe(answer); });
     on.on('error', () => answer.destroy());

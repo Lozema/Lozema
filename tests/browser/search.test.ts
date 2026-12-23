@@ -185,6 +185,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.waitForFunction(() => 'stopShell' in globalThis);
     const bell = page.locator('[popovertarget="notices"]');
     await bell.click();
+    await page.locator('#notices:popover-open').waitFor();
     const gap = async () => (await page.locator('#notices').boundingBox())!.y - (await bell.boundingBox())!.y;
     await page.waitForFunction(() => document.querySelector<HTMLElement>('#notices')!.style.top !== '');
     const before = await gap();
