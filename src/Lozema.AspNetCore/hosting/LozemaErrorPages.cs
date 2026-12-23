@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Lozema.AspNetCore.Hosting;
 
@@ -43,8 +44,11 @@ public static partial class LozemaErrorPages
             ?? LozemaCultures.Known(context.Request.Cookies[LozemaLanguage.CookieName])
             ?? LozemaCultures.Default;
         response.ContentType = "text/html; charset=utf-8";
-        return response.WriteAsync(Page(response.StatusCode, context.TraceIdentifier, context.Request.PathBase, language == LozemaCultures.English));
+        return response.WriteAsync(Page(response.StatusCode, context.TraceIdentifier, context.Request.PathBase, DefaultTheme(context), language == LozemaCultures.English));
     }
+
+    private static string DefaultTheme(HttpContext context) =>
+        context.RequestServices.GetRequiredService<IOptions<LozemaThemeSettings>>().Value.DefaultTheme;
 
     private static (string Title, string Advice) Text(int status, bool english) => (status, english) switch
     {
@@ -60,13 +64,13 @@ public static partial class LozemaErrorPages
         (_, true) => ("Something went wrong on the server", "Try again in a moment. If it happens again, send the reference number to an administrator."),
     };
 
-    private static string Page(int status, string reference, string pathBase, bool english)
+    private static string Page(int status, string reference, string pathBase, string theme, bool english)
     {
         var (title, advice) = Text(status, english);
         var root = HtmlEncoder.Default.Encode(pathBase);
         return $"""
             <!DOCTYPE html>
-            <html lang="{(english ? "en" : "ar")}" dir="{(english ? "ltr" : "rtl")}" data-lz-theme="{LozemaThemes.Default}">
+            <html lang="{(english ? "en" : "ar")}" dir="{(english ? "ltr" : "rtl")}" data-lz-theme="{HtmlEncoder.Default.Encode(theme)}">
             <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">

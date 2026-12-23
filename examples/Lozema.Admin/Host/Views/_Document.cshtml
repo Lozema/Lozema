@@ -1,6 +1,6 @@
 @inject Lozema.Admin.Settings.Preferences Preferences
 @{
-    var look = Lozema.Admin.Settings.Appearance.Of(Preferences.Find(User));
+    var look = Preferences.ShownTo(User);
     var nonce = Html.CspNonce();
     Context.SetScriptNonce(nonce);
     var culture = System.Globalization.CultureInfo.CurrentUICulture;

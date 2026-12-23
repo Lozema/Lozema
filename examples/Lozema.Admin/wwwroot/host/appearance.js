@@ -22,7 +22,12 @@ for (const [name, form] of forms) {
     if (name === 'GridDensity' || name === 'RecordLayout') {
       document.documentElement.dataset[name[0].toLowerCase() + name.slice(1)] = chosen(name);
       document.dispatchEvent(new CustomEvent('host:choose', { detail: { [name]: chosen(name) } }));
-    } else chooseTheme({ theme: chosen('Theme'), device: chosen('DarkWithDevice'), contrast: chosen('HighContrast') });
+    } else {
+      /* Read by shell.js while it answers the event of chooseTheme. */
+      document.body.dataset.choosing = name;
+      chooseTheme({ theme: chosen('Theme'), device: chosen('DarkWithDevice'), contrast: chosen('HighContrast') });
+      delete document.body.dataset.choosing;
+    }
   });
 }
 

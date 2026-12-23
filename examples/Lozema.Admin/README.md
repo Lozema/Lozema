@@ -116,6 +116,10 @@ The layout writes the choices on the `html` element, and styles and scripts read
 | `data-grid-density` | `compact` (default), `comfortable` |
 | `data-record-layout` | `tabbed` (default), `classic` |
 
+### The default theme
+
+`Appearance:DefaultTheme` in `appsettings.json` (or `Lozema_Appearance__DefaultTheme`) is the only setting that changes the default. It stays `haly` until the owner decides otherwise. After a restart everyone without a theme of their own sees the new one; whoever chose a theme keeps it, also someone who chose Haly Teal itself. Nothing is written to the database, so putting the old value back brings everything back. `DefaultThemeTests` proves both ways. An unknown theme stops the start.
+
 ## State of the modules
 
 The first page lists every module as ready, incomplete or not available yet, from `Host/ModuleStates.cs`. Change its line in the pull request that changes the module.

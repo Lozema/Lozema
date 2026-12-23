@@ -24,7 +24,15 @@ const save = choices => {
 const { themeChoice } = document.body.dataset;
 if (cookie('lozema-theme') !== themeChoice) document.cookie = `lozema-theme=${themeChoice}; path=/; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
 
-document.addEventListener('lozema:theme', ({ detail }) => save({ Theme: detail.theme, DarkWithDevice: detail.device === true, HighContrast: detail.contrast === true }));
+/* High contrast and "dark with the device" stand before a theme. Whoever chooses one of them has not chosen the theme behind it, so it is
+   not stored, and the person keeps following the default. On the page "Appearance" each choice is saved alone. */
+document.addEventListener('lozema:theme', ({ detail }) => {
+  const choices = { Theme: detail.theme, DarkWithDevice: detail.device === true, HighContrast: detail.contrast === true };
+  const { choosing } = document.body.dataset;
+  if (choosing) return save({ [choosing]: choices[choosing] });
+  if (detail.device || detail.contrast) delete choices.Theme;
+  return save(choices);
+});
 document.addEventListener('lozema:side', ({ detail }) => save({ MenuCollapsed: detail === 'closed' }));
 /* A page that offers a choice of its own, such as the appearance page. */
 document.addEventListener('host:choose', ({ detail }) => save(detail));
