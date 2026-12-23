@@ -106,6 +106,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** Shorter hints that fit on every screen. The search would then say less about what it finds.
 - **Task and pull request:** IM-02.3, pull request 107
 
+### 19. Where the button for a new order stands
+
+![Arabic](review/19-new-order-button-ar.png) ![English](review/19-new-order-button-en.png)
+
+- **Where:** https://staging.lozema.com/orders
+- **Question:** may the button stand beside the title, and not in the row of the filters as on the products page?
+- **Built meanwhile:** yes, on every screen. In the row of the filters it took a line of its own on a phone and pushed the first order below the height that finding F-036 allows.
+- **Other way:** in the menu beside the export on a phone, where it is harder to find.
+- **Task and pull request:** AD-04.2, #125
+
 ## Decided
 
 No entry yet.
