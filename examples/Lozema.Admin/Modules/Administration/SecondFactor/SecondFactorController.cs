@@ -18,6 +18,8 @@ public sealed class SecondFactorController(SecondFactorService factors, Password
     public const string BetweenSteps = "BetweenSteps";
 
     private const string Folder = "~/Modules/Administration/SecondFactor/";
+    /// <summary>How a session began that asked for the second step. It is stored with the session.</summary>
+    public const string Method = "Password and code";
 
     private UserDefinition Account => (UserDefinition)users.ById(User.GetIdentifier()!)!;
 
@@ -37,7 +39,7 @@ public sealed class SecondFactorController(SecondFactorService factors, Password
             return View(Folder + "SecondStep.cshtml", new SecondStepModel(Url.SafeReturn(returnUrl), true));
         }
         await HttpContext.SignOutAsync(BetweenSteps);
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, claims.CreatePrincipal(account.Username, "Password and code"));
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, claims.CreatePrincipal(account.Username, Method));
         return LocalRedirect(Url.SafeReturn(returnUrl));
     }
 
