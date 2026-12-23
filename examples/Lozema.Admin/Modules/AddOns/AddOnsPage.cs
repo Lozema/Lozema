@@ -44,12 +44,66 @@ public sealed class InstalledAddOn : AddOnItem
     public string? Problem { get; init; }
     /// <summary>Its first page. Null when it has none, or does not run.</summary>
     public string? Address { get; init; }
+    /// <summary>The step of the change of its version that runs now, as a text for people.</summary>
+    public string? Step { get; init; }
+    public required string Channel { get; init; }
+    public required bool IsAutomatic { get; init; }
+    /// <summary>Why its publisher withdrew this version.</summary>
+    public string? Withdrawn { get; init; }
+    public NewerVersion? Newer { get; init; }
+    /// <summary>The versions that it can go back to, the newest first.</summary>
+    public required IReadOnlyList<string> Older { get; init; }
+}
+
+public sealed class NewerVersion
+{
+    public required string Version { get; init; }
+    public required string Channel { get; init; }
+    /// <summary>What changed since the installed version, with headings and lists as in Markdown.</summary>
+    public string? Notes { get; init; }
+    public required IReadOnlyList<string> Obstacles { get; init; }
+}
+
+public sealed class NewerCore
+{
+    public required string Version { get; init; }
+    public string? Notes { get; init; }
+    /// <summary>The names of modules that are on and do not fit it.</summary>
+    public required IReadOnlyList<string> Unfit { get; init; }
+}
+
+public sealed class PastUpdate
+{
+    public required int Id { get; init; }
+    public required string Name { get; init; }
+    public string? From { get; init; }
+    public required string To { get; init; }
+    /// <summary>The name of an <see cref="UpdateStatus"/>.</summary>
+    public required string Status { get; init; }
+    public string? Problem { get; init; }
+    public required DateTime Started { get; init; }
+    /// <summary>Null when nobody signed in did it.</summary>
+    public string? By { get; init; }
+    public required bool IsAutomatic { get; init; }
 }
 
 public sealed class AddOnsResponse : ServiceResponse
 {
     public required IReadOnlyList<InstalledAddOn> Installed { get; init; }
     public required IReadOnlyList<WaitingAddOn> Waiting { get; init; }
+    public NewerCore? Core { get; init; }
+    public required IReadOnlyList<PastUpdate> History { get; init; }
+    /// <summary>Whether the settings name anybody to ask for newer versions.</summary>
+    public required bool HasSource { get; init; }
+    public DateTime? Looked { get; init; }
+    /// <summary>Who did not answer, and why.</summary>
+    public required IReadOnlyList<string> SourceProblems { get; init; }
+}
+
+/// <summary>What the page asks for again and again while a version changes.</summary>
+public sealed class AddOnStepResponse : ServiceResponse
+{
+    public string? Step { get; init; }
 }
 
 public sealed class AddOnRequest : ServiceRequest
@@ -58,21 +112,35 @@ public sealed class AddOnRequest : ServiceRequest
     public string? Version { get; set; }
     /// <summary>For removing: also its tables and settings.</summary>
     public bool EraseData { get; set; }
+    /// <summary>The name of a <see cref="ReleaseChannel"/>, for following releases.</summary>
+    public string? Channel { get; set; }
+    public bool IsAutomatic { get; set; }
 }
 
 [Route("Services/AddOns/[action]")]
 [ConnectionKey("Default"), ServiceAuthorize(AddOnPermissions.Manage)]
-public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, ModuleRuntime runtime, ITextLocalizer texts) : ServiceEndpoint
+public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, ModuleRuntime runtime, UpdateDesk desk, ReleaseSource source, ITextLocalizer texts) : ServiceEndpoint
 {
+    private const int ShownHistory = 50;
+
     [HttpPost]
     public async Task<AddOnsResponse> List(CancellationToken cancellationToken)
     {
         await using var connection = await store.OpenAsync(cancellationToken);
         var modules = await ModuleStore.InstalledAsync(connection, cancellationToken);
+        var newer = (await desk.ModulesAsync(cancellationToken)).ToDictionary(one => one.Id);
+        var withdrawn = await desk.WithdrawnAsync(cancellationToken);
+        var history = await UpdateRecord.ReadAsync(connection, null, ShownHistory, cancellationToken);
+        var names = new Dictionary<string, string> { [Release.CoreId] = "Lozema" };
         var installed = new List<InstalledAddOn>();
         var waiting = new List<WaitingAddOn>();
-        foreach (var stored in await ModuleStore.PackagesAsync(connection, cancellationToken))
+        var packages = await ModuleStore.PackagesAsync(connection, cancellationToken);
+        foreach (var stored in packages)
         {
+            // An older or newer package of an installed module belongs to the card of the module, unless somebody else signed it.
+            if (modules.Find(one => one.Id == stored.Id && one.Version != stored.Version) is { } other
+                && (stored.Version < other.Version || stored.Publisher == packages.Find(one => one.Id == other.Id && one.Version == other.Version)?.Publisher))
+                continue;
             var module = modules.Find(one => one.Id == stored.Id && one.Version == stored.Version);
             ModuleManifest? manifest = null;
             try
@@ -90,13 +158,40 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
             if (module is null)
             {
                 if (manifest is not null)
-                    waiting.Add(Waiting(manifest, stored, modules.Exists(one => one.Id == stored.Id)
-                        ? [new(ModuleObstacles.InstalledAlready)] : await manager.ObstaclesAsync(manifest, cancellationToken)));
+                    waiting.Add(Waiting(manifest, stored, modules.Find(one => one.Id == stored.Id) is { } old
+                        ? [new(ModuleObstacles.OtherPublisher, stored.Publisher ?? "-", packages.Find(one => one.Id == old.Id && one.Version == old.Version)?.Publisher ?? "-")]
+                        : await manager.ObstaclesAsync(manifest, cancellationToken)));
                 continue;
             }
-            installed.Add(Installed(module, stored, manifest));
+            names[module.Id] = manifest is null ? module.Id : Said(manifest.Name);
+            installed.Add(Installed(module, stored, manifest, newer.GetValueOrDefault(module.Id), withdrawn.GetValueOrDefault(module.Id),
+                [.. packages.Where(one => one.Id == module.Id && one.Version < module.Version).Select(one => one.Version).OrderDescending()],
+                history.Find(one => one.Id == module.UpdateId)?.Step));
         }
-        return new() { Installed = installed, Waiting = waiting };
+        var people = connection.Query<(int Id, string Name)>("""SELECT "UserId", "DisplayName" FROM "Users" WHERE "UserId" = ANY(@ids)""", new { ids = history.Select(one => one.UserId ?? 0).Distinct().ToArray() }).ToDictionary(one => one.Id, one => one.Name);
+        var sources = await source.ReadAsync(cancellationToken);
+        return new()
+        {
+            Installed = installed,
+            Waiting = waiting,
+            Core = await desk.CoreAsync(cancellationToken) is { } core
+                ? new() { Version = core.Release.Version.ToString(), Notes = Said(core.Release.Notes, null), Unfit = [.. core.Unfit.Select(module => Said(module.Name))] } : null,
+            History = [.. history.Select(one => new PastUpdate
+            {
+                Id = one.Id,
+                Name = names.GetValueOrDefault(one.Target, one.Target),
+                From = one.From?.ToString(),
+                To = one.To.ToString(),
+                Status = one.Status.ToString(),
+                Problem = one.Problem is null ? null : AddOnObstacleTexts.Of(ModuleRefusalException.FromText(one.Problem), texts),
+                Started = one.StartedDate,
+                By = one.UserId is { } person ? people.GetValueOrDefault(person) : null,
+                IsAutomatic = one.IsAutomatic,
+            })],
+            HasSource = source.HasAny,
+            Looked = sources.Max(one => one.CheckedDate),
+            SourceProblems = [.. sources.Where(one => one.Problem is not null).Select(one => string.Format(CultureInfo.InvariantCulture, AddOnTexts.SourceProblem.ToString(texts), one.Name, one.Problem))],
+        };
     }
 
     /// <summary>One file in a form. It is stored and read, and nothing of it runs.</summary>
@@ -126,6 +221,28 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
     [HttpPost, RequiresRecentPassword]
     public Task<ServiceResponse> Remove(AddOnRequest request) => RunAsync(() => manager.RemoveAsync(IdOf(request), request.EraseData, CancellationToken.None));
 
+    /// <summary>Fetches the version when it is not here yet.</summary>
+    [HttpPost, RequiresRecentPassword]
+    public Task<ServiceResponse> Update(AddOnRequest request, CancellationToken cancellationToken) => RunAsync(() => desk.UpdateAsync(IdOf(request), VersionOf(request), SavedViews.IdOf(User), false, cancellationToken));
+
+    [HttpPost, RequiresRecentPassword]
+    public Task<ServiceResponse> GoBack(AddOnRequest request) => RunAsync(() => manager.RollBackAsync(IdOf(request), VersionOf(request), SavedViews.IdOf(User), CancellationToken.None));
+
+    [HttpPost, RequiresRecentPassword]
+    public Task<ServiceResponse> Follow(AddOnRequest request, CancellationToken cancellationToken) => RunAsync(() => manager.FollowAsync(IdOf(request), Enum.TryParse<ReleaseChannel>(request.Channel, out var channel) ? channel : ReleaseChannel.Stable, request.IsAutomatic, cancellationToken));
+
+    /// <summary>Asks the publishers now, as the job does once a day.</summary>
+    [HttpPost]
+    public Task<ServiceResponse> Look(CancellationToken cancellationToken) => RunAsync(() => source.RefreshAsync(cancellationToken));
+
+    [HttpPost]
+    public async Task<AddOnStepResponse> Step(AddOnRequest request, CancellationToken cancellationToken)
+    {
+        await using var connection = await store.OpenAsync(cancellationToken);
+        var last = (await UpdateRecord.ReadAsync(connection, request?.Id ?? "", 1, cancellationToken)).FirstOrDefault();
+        return new() { Step = last is { Status: UpdateStatus.Running } ? Said(last.Step) : null };
+    }
+
     private async Task<ServiceResponse> RunAsync(Func<Task> work)
     {
         try
@@ -143,6 +260,8 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
     private static SemanticVersion VersionOf(AddOnRequest request) => SemanticVersion.TryParse(request.Version, out var version) ? version : throw new ModuleRefusalException(ModuleObstacles.NotFound);
 
     private static string Said(ModuleText text) => text.In(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+    private static string? Said(ModuleText? text, string? otherwise) => text is null ? otherwise : Said(text);
+    private string Said(UpdateStep step) => texts.Get("Site.AddOns.Step" + step);
     private static List<string> DependenciesOf(ModuleManifest? module) => [.. (module?.Dependencies ?? new Dictionary<string, VersionRange>()).Select(one => $"{one.Key} {one.Value}")];
     private static List<string> RightsOf(ModuleManifest? module) => [.. (module?.Rights ?? []).Select(right => Said(right.Name))];
 
@@ -162,7 +281,7 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
         Obstacles = [.. obstacles.Select(obstacle => AddOnObstacleTexts.Of(obstacle, texts))],
     };
 
-    private InstalledAddOn Installed(InstalledModule module, StoredPackage stored, ModuleManifest? manifest) => new()
+    private InstalledAddOn Installed(InstalledModule module, StoredPackage stored, ModuleManifest? manifest, AvailableUpdate? newer, ModuleText? withdrawn, IReadOnlyList<SemanticVersion> older, UpdateStep? step) => new()
     {
         Id = module.Id,
         Name = manifest is null ? module.Id : Said(manifest.Name),
@@ -177,6 +296,18 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
         Rights = RightsOf(manifest),
         IsActive = module.IsActive,
         InstalledDate = module.InstalledDate,
+        Step = step is null ? null : Said(step.Value),
+        Channel = module.Channel.ToString(),
+        IsAutomatic = module.IsAutomatic,
+        Withdrawn = Said(withdrawn, null),
+        Older = [.. older.Select(version => version.ToString())],
+        Newer = newer is null ? null : new()
+        {
+            Version = newer.Version.ToString(),
+            Channel = newer.Channel.ToString(),
+            Notes = Said(newer.Notes, null),
+            Obstacles = [.. newer.Obstacles.Select(obstacle => AddOnObstacleTexts.Of(obstacle, texts))],
+        },
         Problem = module.Problem is null ? null : AddOnObstacleTexts.Of(ModuleRefusalException.FromText(module.Problem), texts),
         Address = runtime.Current.Running.TryGetValue(module.Id, out var running) && running.Runner.Registration.Find(ModuleCallKind.Page, "") is not null ? $"~/m/{module.Id}" : null,
     };

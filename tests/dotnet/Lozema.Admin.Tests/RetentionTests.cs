@@ -104,6 +104,10 @@ public sealed class RetentionTests(AdminServer shared)
                 """ALTER TABLE "AuditArchive" DISABLE TRIGGER ALL""",
                 """DROP TABLE "AuditArchive" """,
                 "SET session_replication_role = replica",
+                // No entry can be hidden from the search.
+                """DELETE FROM "AuditSearch" """,
+                """UPDATE "AuditSearch" SET "SearchText" = ''""",
+                """TRUNCATE "AuditSearch" """,
                 // A young entry stays where the daily search finds it, and nothing invented or changed gets into the archive.
                 """INSERT INTO "AuditArchive" SELECT * FROM "AuditEntries" WHERE "RecordName" = 'أحد عشر'""",
                 """INSERT INTO "AuditArchive" SELECT 9999, now() - interval '3 years', 1, 'x', 'Update', 'x', 'x', 'x', NULL, NULL, '[]'""",
@@ -129,6 +133,11 @@ public sealed class RetentionTests(AdminServer shared)
             await RunAsync($"RESET ROLE; DROP OWNED BY {role}; DROP ROLE {role}");
         }
         Assert.Equal((2L, 2L), (await database.ReadAsync<long>("""SELECT count(*) FROM "AuditEntries" WHERE "RecordId" = '77'"""), await database.ReadAsync<long>("""SELECT count(*) FROM "AuditArchive" """)));
+
+        // The search text goes with its entry, and is there for every one that stays.
+        Assert.Equal(0L, await database.ReadAsync<long>("""
+            SELECT count(*) FROM "AuditEntries" e FULL JOIN "AuditSearch" s USING ("AuditEntryId") WHERE s."SearchText" IS DISTINCT FROM lozema_audit_search_text(e."Username", e."RecordName", e."Changes")
+            """));
 
         async Task RunAsync(string sql)
         {

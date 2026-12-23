@@ -12,11 +12,15 @@ public static class ModuleHosting
     {
         ArgumentNullException.ThrowIfNull(configuration);
         services.AddOptions<ModuleOptions>().Bind(configuration.GetSection(ModuleOptions.Section)).Configure(connect);
+        services.AddOptions<UpdateOptions>().Bind(configuration.GetSection(UpdateOptions.Section));
         services.AddSingleton<IModuleHost, THost>();
         services.AddSingleton<ModuleStore>();
         services.AddSingleton<ModuleServices>();
         services.AddSingleton<ModuleRuntime>();
         services.AddSingleton<ModuleManager>();
+        services.AddSingleton<ReleaseSource>();
+        services.AddSingleton<UpdateDesk>();
+        services.AddHttpClient(ReleaseSource.ClientName, client => client.Timeout = TimeSpan.FromMinutes(5));
         services.AddSingleton<ModuleEventPump>();
         services.AddHostedService(provider => provider.GetRequiredService<ModuleEventPump>());
         return services;

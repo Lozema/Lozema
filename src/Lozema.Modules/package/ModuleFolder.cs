@@ -4,7 +4,7 @@ namespace Lozema.Modules;
 public static class ModuleFolder
 {
     private static readonly string[] Folders = ["texts", "migrations", "web"];
-    private static readonly string[] Documents = ["README.md", "CHANGELOG.md", "LICENSE", "LICENSE.txt", "LICENSE.md", "THIRD-PARTY-NOTICES.md"];
+    private static readonly string[] Documents = ["README.md", "CHANGELOG.md", "CHANGELOG.ar.md", "LICENSE", "LICENSE.txt", "LICENSE.md", "THIRD-PARTY-NOTICES.md"];
 
     /// <summary>
     /// The files of a package from such a folder and from the folder with the built assemblies. Documents may also stand one folder above.

@@ -53,6 +53,8 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
         var stored = (await ModuleStore.PackagesAsync(connection, cancellationToken).ConfigureAwait(false)).ToDictionary(one => (one.Id, one.Version));
         var packages = new Dictionary<string, ModulePackage>();
         var problems = new Dictionary<string, ModuleRefusalException>();
+        foreach (var module in installed.Where(module => module.UpdateId is not null))
+            problems[module.Id] = new(ModuleObstacles.Updating);
         foreach (var module in installed)
             try
             {
@@ -68,7 +70,7 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
 
         var now = new Dictionary<string, RunningModule>();
         var manifests = packages.Values.Select(package => package.Manifest).ToDictionary(manifest => manifest.Id);
-        var active = installed.Where(module => module.IsActive).Select(module => module.Id).ToHashSet();
+        var active = installed.Where(module => module.IsActive && module.UpdateId is null).Select(module => module.Id).ToHashSet();
         foreach (var manifest in ModulePlan.InOrder(manifests.Values).Where(manifest => active.Contains(manifest.Id)))
         {
             var package = packages[manifest.Id];

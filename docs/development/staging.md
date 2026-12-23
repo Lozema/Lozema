@@ -35,6 +35,8 @@ They live on the server or in the secrets of the repository, never in a file her
 
 `lozema-staging rollback` goes back to the build before. It refuses when the running build changed tables. The usual way back is to revert the change in `develop`, which deploys the result.
 
+A server can also fetch a signed release by itself, with `deploy/server/lozema-update`: [Updates](../modules/updates.md). Staging does not use that.
+
 The job needs the variables `STAGING_HOST`, `STAGING_PORT`, `STAGING_USER`, `STAGING_HOST_KEY` and the secret `STAGING_SSH_KEY`. Without `STAGING_HOST` it does not run. `tests/staging/deploy.test.sh` tries all of this on every change, a broken build included.
 
 ## On the server, once

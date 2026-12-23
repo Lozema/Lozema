@@ -93,6 +93,11 @@ public sealed class AuditEntryListHandler(IRequestContext context) : SearchListH
         ? new SqlQuery().Dialect(Connection.GetDialect()).From("\"AuditRecords\"", new Alias(0)).Into(Row)
         : base.CreateQuery();
 
+    /// <summary>Of the daily log. In the archive each entry is searched as it is.</summary>
+    protected override bool HasSearchText => !WithArchive;
+
+    protected override string IsInSearchText(string pattern) => $"T0.\"AuditEntryId\" IN (SELECT \"AuditEntryId\" FROM \"AuditSearch\" WHERE \"SearchText\" LIKE {pattern})";
+
     /// <summary>The values before and after. What is stored is searched, so a status is found by its key and not by its name.</summary>
     protected override IEnumerable<string> OtherTexts => [$"lozema_audit_values({ToCriteria(AuditEntryRow.Fields.Changes).ToStringIgnoreParams()})"];
 }

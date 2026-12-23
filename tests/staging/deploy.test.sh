@@ -63,7 +63,7 @@ check 'there is nothing to go back to yet' '! SSH_ORIGINAL_COMMAND=rollback "$sc
 
 # The same program with another commit in it, as the next change of develop would bring.
 second=$(printf 'b%.0s' {1..40})
-dotnet publish examples/Lozema.Admin -c Release --no-restore -o "$work/second" -p:SourceRevisionId=$second >"$work/publish.log" || { tail -20 "$work/publish.log"; exit 1; }
+dotnet publish examples/Lozema.Admin -c Release --no-restore -o "$work/second" -p:SourceRevisionId=$second -p:Version=0.2.0 >"$work/publish.log" || { tail -20 "$work/publish.log"; exit 1; }
 check 'the next build replaces it' 'send $second "$work/second" && [ "$(running)" = "$second" ] && shows $second'
 check 'the same build again changes nothing' 'send $second "$work/second" && [ "$(running)" = "$second" ]'
 
@@ -86,6 +86,36 @@ check 'the other database is kept, not dropped' '[ "$(query "select count(*) fro
 
 check 'going back by hand brings the first build' 'SSH_ORIGINAL_COMMAND=rollback "$script" 2>/dev/null && [ "$(running)" = "$first" ] && shows $first'
 check 'other orders are refused' '! SSH_ORIGINAL_COMMAND="deploy ../x" "$script" 2>/dev/null && ! SSH_ORIGINAL_COMMAND="bash -i" "$script" 2>/dev/null && ! SSH_ORIGINAL_COMMAND="status ; id" "$script" 2>/dev/null'
+
+# The same second build again, this time as a signed release that the server finds by itself.
+export LOZEMA_DEPLOY=$script
+update=$PWD/deploy/server/lozema-update
+mkdir "$work/releases" "$work/changes"
+printf '# Changes\n\n## 0.2.0\n\n- Better.\n' >"$work/changes/CHANGELOG.md"
+tar -czf "$work/releases/lozema-0.2.0.tar.gz" -C "$work/second" .
+module() { dotnet run --project src/Lozema.Modules.Cli -c Release --no-build -- "$@" >>"$work/log" 2>&1; }
+module keys core --out "$work"
+module keys stranger --out "$work"
+release() { rm -f "$work/releases/releases.json"; module release "$work/releases/lozema-0.2.0.tar.gz" --version 0.2.0 --commit "$second" --changes "$work/changes" --key "$work/$1.private.pem"; }
+node -e 'const fs=require("node:fs"),path=require("node:path");const s=require("node:http").createServer((q,a)=>{const f=path.join(process.argv[1],path.basename(q.url));fs.existsSync(f)?fs.createReadStream(f).pipe(a):a.writeHead(404).end()}).listen(0,"127.0.0.1",()=>fs.writeFileSync(process.argv[2],String(s.address().port)))' "$work/releases" "$work/web" &
+web=$!
+for _ in $(seq 50); do [ -s "$work/web" ] && break; sleep 0.1; done
+check 'without an address nobody is asked' '! "$update" check >>"$work/log" 2>&1'
+cat >>"$LOZEMA_BASE/config/app.env" <<END
+Lozema_Updates__CoreAddress=http://127.0.0.1:$(cat "$work/web")/releases.json
+Lozema_Updates__CoreKey="$(tr '\n' ' ' <"$work/core.public.pem")"
+END
+release stranger
+check 'a release of a stranger is refused' '! "$update" apply >>"$work/log" 2>&1 && [ "$(running)" = "$first" ]'
+release core
+check 'looking changes nothing' '"$update" check 2>>"$work/log" | grep -q "0.2.0" && [ "$(running)" = "$first" ]'
+printf x >>"$work/releases/lozema-0.2.0.tar.gz"
+check 'a file that was changed is refused' '! "$update" apply >>"$work/log" 2>&1 && [ "$(running)" = "$first" ]'
+truncate -s -1 "$work/releases/lozema-0.2.0.tar.gz"
+check 'the signed release replaces the running build' '"$update" apply >>"$work/log" 2>&1 && [ "$(running)" = "$second" ] && shows $second'
+check 'then this is the newest version' '[ -z "$("$update" apply 2>>"$work/log")" ] && [ "$(running)" = "$second" ] && [ -z "$(find "$LOZEMA_BASE" -maxdepth 1 -name "update.*")" ]'
+check 'the history knows both versions' '[ "$(query "select string_agg(\"ToVersion\", '"'"' '"'"' order by \"UpdateId\") from \"Updates\" where \"Target\" = '"'"'core'"'"'")" = "0.1.0 0.2.0 0.1.0 0.2.0" ]'
+kill $web
 
 echo "staging deployment: $failed failed"
 if [ "$failed" -gt 0 ]; then tail -40 "$work/log"; exit 1; fi

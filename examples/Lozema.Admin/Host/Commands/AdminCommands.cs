@@ -3,6 +3,8 @@ using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
+using Lozema.Modules;
+using Lozema.Modules.Hosting;
 
 namespace Lozema.Admin.Host.Commands;
 
@@ -38,6 +40,8 @@ public static class AdminCommands
                 return 0;
             case ["demo-data"]:
                 return await AddDemoDataAsync(app);
+            case ["fetch-update", var folder]:
+                return await FetchUpdateAsync(app.Services, folder);
             default:
                 await Console.Error.WriteLineAsync($"""
                     Commands:
@@ -46,6 +50,7 @@ public static class AdminCommands
                       create-admin <username>                 create the first administrator
                       second-step-off <username>              for a person who lost both the phone and the recovery codes
                       archive-audit                           move audit entries older than 12 months to the archive now
+                      fetch-update <folder>                   fetch and check the newest version of this application; prints its commit and file
                       demo-data                               add invented people, products and orders to a test database
                     """);
                 return 2;
@@ -66,6 +71,53 @@ public static class AdminCommands
         catch (ValidationError error)
         {
             await Console.Error.WriteLineAsync(error.Message);
+            return 1;
+        }
+    }
+
+    /// <summary>
+    /// The build that runs now checks the next one, because it is the one that is trusted already. The program deploy/server/lozema-update calls this.
+    /// Ends with 0 and one line "commit version file", with 3 when this is the newest version, and with 1 when something is wrong.
+    /// </summary>
+    public static async Task<int> FetchUpdateAsync(IServiceProvider services, string folder)
+    {
+        var (source, desk) = (services.GetRequiredService<ReleaseSource>(), services.GetRequiredService<UpdateDesk>());
+        try
+        {
+            await source.RefreshAsync(CancellationToken.None);
+            if ((await source.ReadAsync(CancellationToken.None)).FirstOrDefault(one => one.Name == Release.CoreId) is not { } state)
+                return await FailedAsync("Updates:CoreAddress and Updates:CoreKey are not in the settings.");
+            if (state.Problem is not null)
+                return await FailedAsync(state.Problem);
+            if (await desk.CoreAsync(CancellationToken.None) is not { } next)
+            {
+                await Console.Error.WriteLineAsync("This is the newest version.");
+                return 3;
+            }
+            if (next.Unfit.Count > 0)
+                return await FailedAsync($"Version {next.Release.Version} does not fit these modules, which are on: {string.Join(", ", next.Unfit.Select(module => $"{module.Id} {module.Version}"))}. Update them or turn them off first.");
+            var file = Path.Combine(Path.GetFullPath(folder), $"lozema-{next.Release.Version}.tar.gz");
+            try
+            {
+                await using var target = File.Create(file);
+                await source.DownloadAsync(Release.CoreId, next.Release, target, CancellationToken.None);
+            }
+            catch (ModuleRefusalException)
+            {
+                File.Delete(file);
+                throw;
+            }
+            await Console.Out.WriteLineAsync($"{next.Release.Commit} {next.Release.Version} {file}");
+            return 0;
+        }
+        catch (ModuleRefusalException refusal)
+        {
+            return await FailedAsync(string.Join(" ", refusal.Values));
+        }
+
+        static async Task<int> FailedAsync(string reason)
+        {
+            await Console.Error.WriteLineAsync(reason);
             return 1;
         }
     }

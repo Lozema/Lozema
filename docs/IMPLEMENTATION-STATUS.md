@@ -83,8 +83,8 @@ Ordered by the owner on 2026-12-23, beside the 54 tasks and not counted among th
 | Phase | State | Evidence or what is missing |
 | --- | --- | --- |
 | 1 Development kit | Done | `src/Lozema.Modules*`, `examples/modules/`, `examples/Lozema.Admin/Modules/AddOns/`; `tests/dotnet/Lozema.Modules.Tests`, `ModuleTests.cs`, `tests/app/modules.test.ts`, `tests/modules/scaffold.mjs` |
-| 2 Updates and rollback | Waiting for phase 1 | - |
-| 3 Sandbox and permissions | Waiting for phase 2 | Until then only modules of trusted publishers can be installed, and they run with the rights of the application |
+| 2 Updates and rollback | Done, not yet on a server with real data | `src/Lozema.Modules/release/`, `src/Lozema.Modules.Hosting/updates/`, `deploy/server/`; `ModuleUpdateTests.cs`, `ReleaseTests.cs`, `tests/app/modules.test.ts`, `tests/staging/deploy.test.sh`. How it works and how to recover: [modules/updates.md](modules/updates.md). **Limits:** the application shows its own new version, a command on the server installs it; large tables were not measured |
+| 3 Sandbox and permissions | Next | Until then only modules of trusted publishers can be installed, and they run with the rights of the application |
 | 4 Feature flags and remote configuration | Waiting for phase 3 | This repository gets the public interfaces only |
 
 Commercial modules and the owner's console never enter this repository. They wait for private repositories, see [OWNER-BLOCKERS.md](OWNER-BLOCKERS.md).
