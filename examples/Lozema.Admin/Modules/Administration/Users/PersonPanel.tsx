@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
-import { Button, Callout, CheckboxGroup, EmailInput, ErrorSummary, Field, FormSection, PasswordInput, Select, showToast, SidePanel, Switch, TextInput, type FormError } from '@lozema/react';
-import type { ListResponse, RetrieveResponse, SaveResponse, ServiceResponse } from '@serenity-is/corelib';
+import { Button, Callout, CheckboxGroup, ConfirmDialog, EmailInput, ErrorSummary, Field, FormSection, PasswordInput, Select, showToast, SidePanel, Switch, TextInput, type FormError } from '@lozema/react';
+import { stringFormat, type ListResponse, type RetrieveResponse, type SaveResponse, type ServiceResponse } from '@serenity-is/corelib';
 import { useEffect, useState } from 'react';
 import { ask, Refusal, say } from '../../Shared/page.tsx';
 import { usePasswordAgain } from '../../Shared/passwordAgain.tsx';
@@ -8,14 +8,17 @@ import { accountChanges, isChanged, NEW_PERSON, sameRights, sameSet, type PageDa
 
 interface RightsResponse extends ServiceResponse { Rights: Record<string, boolean> }
 
-async function read(id: number): Promise<PersonForm> {
+async function read(id: number): Promise<{ form: PersonForm; hasSecondStep: boolean }> {
   const [person, roles, rights] = await Promise.all([
     ask<RetrieveResponse<Person>>('Administration/User/Retrieve', { EntityId: id }),
     ask<ListResponse<number>>('Administration/UserRole/List', { UserId: id }),
     ask<RightsResponse>('Administration/UserPermission/List', { UserId: id }),
   ]);
-  const { Username, DisplayName, Email, IsActive } = person.Entity!;
-  return { Username, DisplayName, Email: Email ?? '', Password: '', IsActive: IsActive === 1, Roles: roles.Entities ?? [], Rights: rights.Rights };
+  const { Username, DisplayName, Email, IsActive, HasSecondFactor } = person.Entity!;
+  return {
+    form: { Username, DisplayName, Email: Email ?? '', Password: '', IsActive: IsActive === 1, Roles: roles.Entities ?? [], Rights: rights.Rights },
+    hasSecondStep: HasSecondFactor === true,
+  };
 }
 
 const text = (key: string) => say(`Site.People.${key}`);
@@ -29,10 +32,12 @@ export function PersonPanel({ page, roles, id, onClose, onSaved }: { page: PageD
   const [errors, setErrors] = useState<FormError[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [isBusy, setBusy] = useState(false);
+  const [hasSecondStep, setSecondStep] = useState(false);
+  const [isAsking, setAsking] = useState(false);
   const { withPassword, dialog } = usePasswordAgain();
   useEffect(() => {
     let isHere = true;
-    if (id !== null) read(id).then(found => { if (isHere) { setSaved({ id, form: found }); setForm(found); } }, (error: Error) => { if (isHere) setErrors([{ message: error.message }]); });
+    if (id !== null) read(id).then(found => { if (isHere) { setSaved({ id, form: found.form }); setForm(found.form); setSecondStep(found.hasSecondStep); } }, (error: Error) => { if (isHere) setErrors([{ message: error.message }]); });
     return () => { isHere = false; };
   }, [id]);
   const isOwn = id === page.OwnId;
@@ -75,6 +80,14 @@ export function PersonPanel({ page, roles, id, onClose, onSaved }: { page: PageD
     }
   };
 
+  const turnOff = async () => {
+    await withPassword(() => ask('Administration/User/TurnOffSecondStep', { UserId: id }));
+    setSecondStep(false);
+    setAsking(false);
+    showToast(text('SecondStepIsOff'));
+    onSaved();
+  };
+
   const isDirty = saved !== null && isChanged(saved.form, form);
   const setRight = (key: string, choice: string | null) => {
     const { [key]: _, ...rest } = form.Rights;
@@ -96,6 +109,7 @@ export function PersonPanel({ page, roles, id, onClose, onSaved }: { page: PageD
             </Field>
           )}
           {isOwn || saved?.id === null ? null : <Switch label={text('Active')} hint={text('ActiveHint')} checked={form.IsActive} onChange={IsActive => change({ IsActive })} />}
+          {hasSecondStep && !isOwn ? <div className="lz-wide"><p>{text('SecondStepOn')}</p><Button onClick={() => setAsking(true)}>{text('TurnOffSecondStep')}</Button></div> : null}
         </FormSection>
         <Field label={name('RoleNames')} group><CheckboxGroup disabled={isOwn} items={roles.map(role => ({ value: String(role.RoleId), text: <bdi>{role.RoleName}</bdi> }))} value={form.Roles.map(String)} onChange={chosen => change({ Roles: chosen.map(Number) })} /></Field>
         {isOwn ? null : (
@@ -107,6 +121,9 @@ export function PersonPanel({ page, roles, id, onClose, onSaved }: { page: PageD
           </FormSection>
         )}
       </div>
+      <ConfirmDialog open={isAsking} danger title={stringFormat(text('TurnOffQuestion'), saved?.form.DisplayName ?? '')} confirmText={text('TurnOffSecondStep')} cancelText={text('KeepSecondStep')} onCancel={() => setAsking(false)} onConfirm={turnOff}>
+        {text('TurnOffMeaning')}
+      </ConfirmDialog>
       {dialog}
     </SidePanel>
   );
