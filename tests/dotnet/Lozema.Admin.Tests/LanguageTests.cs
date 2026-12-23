@@ -20,7 +20,9 @@ public sealed partial class LanguageTests(AdminServer server)
     {
         using var browser = server.Browser();
         browser.DefaultRequestHeaders.Add("Accept-Language", "en-US,en;q=0.9");
-        Assert.Contains(Arabic, await browser.GetStringAsync(SignIn, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        var page = await browser.GetStringAsync(SignIn, TestContext.Current.CancellationToken);
+        Assert.Contains(Arabic, page, StringComparison.Ordinal);
+        Assert.Contains("<h1>تسجيل الدخول</h1>", WebUtility.HtmlDecode(page), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -74,10 +76,16 @@ public sealed partial class LanguageTests(AdminServer server)
     public void Every_Arabic_text_has_an_English_one()
     {
         var registry = Assert.IsType<LocalTextRegistry>(server.Services.GetRequiredService<ILocalTextRegistry>());
-        var own = registry.GetAllTextKeys(false).Where(key => ArabicLetter().IsMatch(registry.TryGet("", key, false) ?? "")).ToList();
+        var keys = registry.GetAllTextKeys(false);
+        var own = keys.Where(key => ArabicLetter().IsMatch(registry.TryGet("ar", key, false) ?? "")).ToList();
         Assert.Contains("Site.Account.SignIn", own);
         var missing = own.Where(key => ArabicLetter().IsMatch(registry.TryGet("en", key, false) ?? "")).Order().ToList();
         Assert.True(missing.Count == 0, "No English text for:\n" + string.Join('\n', missing));
+
+        // The other way round: a text that exists only in English would show in Arabic pages.
+        string[] applicationParts = ["Site.", "Db.Administration.", "Permission.", "Navigation."];
+        var onlyEnglish = keys.Except(own).Where(key => applicationParts.Any(part => key.StartsWith(part, StringComparison.Ordinal))).Order().ToList();
+        Assert.True(onlyEnglish.Count == 0, "No Arabic text for:\n" + string.Join('\n', onlyEnglish));
     }
 
     [Theory]

@@ -4,9 +4,13 @@
       "Role": {
         "EntityPlural": "Roles",
         "EntitySingular": "Role",
+        "InsertDate": "Created",
+        "InsertUserId": "Created by",
         "RoleId": "ID",
         "RoleKey": "Key",
-        "RoleName": "Role name"
+        "RoleName": "Role name",
+        "UpdateDate": "Last changed",
+        "UpdateUserId": "Last changed by"
       },
       "RolePermission": {
         "EntityPlural": "Role permissions",
@@ -21,6 +25,8 @@
         "Email": "Email",
         "EntityPlural": "Users",
         "EntitySingular": "User",
+        "InsertDate": "Created",
+        "InsertUserId": "Created by",
         "IsActive": "Active",
         "Language": "Language",
         "NormalizedEmail": "Email for comparison",
@@ -28,6 +34,8 @@
         "PasswordHash": "Password hash",
         "PasswordSalt": "Password salt",
         "Source": "Account source",
+        "UpdateDate": "Last changed",
+        "UpdateUserId": "Last changed by",
         "UserId": "ID",
         "Username": "Username"
       },
