@@ -149,7 +149,13 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     /* As the framework does when the window changes. */
     await page.evaluate(() => {
       document.querySelector<HTMLElement>('[data-at="grid"]')!.style.blockSize = '260px';
-      (window as any).list.slickGrid.resizeCanvas();
+      const { slickGrid } = (window as any).list;
+      slickGrid.resizeCanvas();
+      /* Its layout for a narrow window, and back. */
+      for (const autoHeight of [true, false]) {
+        slickGrid.setOptions({ autoHeight });
+        slickGrid.resizeCanvas();
+      }
     });
     expect(await page.locator('.lz-cell-input').evaluate((input: HTMLInputElement) => [input.value, input === document.activeElement])).toEqual(['Desk', true]);
     await page.keyboard.press('Enter');

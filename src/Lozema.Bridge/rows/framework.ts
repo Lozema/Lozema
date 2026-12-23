@@ -15,10 +15,11 @@ export interface EditedColumn extends GridColumn {
 }
 export interface RowsGrid extends Omit<Grid, 'getColumns' | 'setOptions'> {
   getColumns(): EditedColumn[];
-  setOptions(options: { editable?: boolean; autoEdit?: boolean; asyncEditorLoading?: boolean; editCommandHandler?: (item: Item, column: EditedColumn, command: EditCommand) => void }): void;
+  setOptions(options: { autoHeight?: boolean; editable?: boolean; autoEdit?: boolean; asyncEditorLoading?: boolean; editCommandHandler?: (item: Item, column: EditedColumn, command: EditCommand) => void }): void;
   getDataLength(): number;
   /** Private in the framework, so `keepEditor` leaves everything as it is when it is missing. */
   makeActiveCellNormal?(): void;
+  prepareForOptionsChange?(): void;
   updateRowCount(): void;
   getActiveCell(): { row: number; cell: number } | null;
   getEditorLock(): { isActive(): boolean; commitCurrentEdit(): boolean; cancelCurrentEdit(): boolean };
@@ -75,17 +76,22 @@ export function focusCell(grid: RowsGrid): void {
 }
 /**
  * The grid closes an open cell, and forgets what was typed, whenever it measures itself: when the window changes, or when the keyboard of
- * a phone comes up. This keeps the cell open as long as its row is there.
+ * a phone comes up. The framework also gives it new options then, and that closes the cell too. This keeps the cell open as long as its row
+ * is there.
  */
 export function keepEditor(grid: RowsGrid): void {
-  const { makeActiveCellNormal, updateRowCount } = grid;
+  const { makeActiveCellNormal, prepareForOptionsChange, updateRowCount } = grid;
   if (!makeActiveCellNormal) return;
   let isMeasuring = false;
+  const hasRow = () => (grid.getActiveCell()?.row ?? Infinity) < grid.getDataLength();
   grid.makeActiveCellNormal = () => {
     if (!isMeasuring) makeActiveCellNormal.call(grid);
   };
+  grid.prepareForOptionsChange = () => {
+    if (!hasRow()) prepareForOptionsChange?.call(grid);
+  };
   grid.updateRowCount = () => {
-    isMeasuring = (grid.getActiveCell()?.row ?? Infinity) < grid.getDataLength();
+    isMeasuring = hasRow();
     try { updateRowCount.call(grid); } finally { isMeasuring = false; }
   };
 }
