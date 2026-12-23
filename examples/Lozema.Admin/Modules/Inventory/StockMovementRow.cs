@@ -49,6 +49,12 @@ public sealed class StockMovementRow : Row<StockMovementRow.RowFields>, IIdRow, 
     [DisplayText("المحجوز بعدها"), NotNull]
     public int? ReservedAfter { get => fields.ReservedAfter[this]; set => fields.ReservedAfter[this] = value; }
 
+    [DisplayText("تغيّر الحجر"), NotNull]
+    public int? QuarantineChange { get => fields.QuarantineChange[this]; set => fields.QuarantineChange[this] = value; }
+
+    [DisplayText("الحجر بعدها"), NotNull]
+    public int? QuarantineAfter { get => fields.QuarantineAfter[this]; set => fields.QuarantineAfter[this] = value; }
+
     [DisplayText("الطلب")]
     public int? OrderId { get => fields.OrderId[this]; set => fields.OrderId[this] = value; }
 
@@ -80,6 +86,8 @@ public sealed class StockMovementRow : Row<StockMovementRow.RowFields>, IIdRow, 
         public Int32Field ReservedChange = null!;
         public Int32Field OnHandAfter = null!;
         public Int32Field ReservedAfter = null!;
+        public Int32Field QuarantineChange = null!;
+        public Int32Field QuarantineAfter = null!;
         public Int32Field OrderId = null!;
         public Int32Field ShipmentId = null!;
         public Int32Field ReturnId = null!;

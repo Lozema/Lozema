@@ -92,7 +92,7 @@ public sealed partial class ModuleConfigurations(ModuleStore store, ReleaseSourc
                 if (!Uri.TryCreate(publisher.Address.Replace("{installation}", Uri.EscapeDataString(publisher.Installation), StringComparison.Ordinal), UriKind.Absolute, out var address))
                     throw new ModuleRefusalException(ModuleObstacles.NotFetched, "The address in the settings is not complete.");
                 using var target = new MemoryStream();
-                await source.FetchAsync(address, target, ManagedConfiguration.LargestFile, cancellationToken).ConfigureAwait(false);
+                await source.FetchAsync(address, target, ManagedConfiguration.LargestFile, publisher.Access, cancellationToken).ConfigureAwait(false);
                 if (await TakeAsync(name, target.ToArray(), cancellationToken).ConfigureAwait(false))
                     newer++;
             }

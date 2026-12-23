@@ -121,6 +121,13 @@ internal static class DemoGoods
         WHERE w."Code" = 'JED-1' ORDER BY p."ProductId";
         """;
 
+    /// <summary>What was delivered is paid, and so is an order by card from its confirmation on.</summary>
+    private const string Payments = """
+        INSERT INTO "OrderPayments" ("OrderId", "Method", "Amount", "PaidOn", "Reference", "InsertDate", "InsertUserId")
+        SELECT o."OrderId", o."Payment", o."Total", o."OrderDate"::date, 'DEMO-' || o."OrderId", o."OrderDate", 0
+        FROM "Orders" o WHERE o."Status" = 'done' OR o."Payment" = 'card' AND o."Status" IN ('confirmed', 'packing', 'shipped') ORDER BY o."OrderId";
+        """;
+
     public static void Add(System.Data.IDbConnection connection, DateTime now)
     {
         var products = new List<(int Id, decimal Price)>();
@@ -157,6 +164,7 @@ internal static class DemoGoods
             }
         }
 
+        var statuses = new List<(int Id, string Status)>();
         for (var i = 0; i < OrderCount; i++)
         {
             // The oldest first, so that the numbers grow with the dates. The latest are from today.
@@ -172,9 +180,7 @@ internal static class DemoGoods
             {
                 CustomerName = i % 2 == 0 ? Companies[i / 2 % Companies.Length] : $"{FirstNames[i % FirstNames.Length]} {LastNames[i / 3 % LastNames.Length]}",
                 OrderDate = now.AddDays(-days).AddMinutes(-(OrderCount - i) * 47 % 600),
-                Status = days < 3 ? (i % 3) switch { 0 => OrderStatus.Packing, 1 => OrderStatus.New, _ => OrderStatus.Confirmed }
-                    : days < 9 ? (i % 3 == 0 ? OrderStatus.Packing : OrderStatus.Shipped)
-                    : i % 6 == 0 ? OrderStatus.Cancelled : OrderStatus.Done,
+                Status = OrderStatus.New,
                 Payment = (i % 3) switch { 0 => Payment.Card, 1 => Payment.Transfer, _ => Payment.Cash },
                 Total = decimal.Round(lines.Sum(line => line.Quantity!.Value * line.Price!.Value) * 1.15m, 2, MidpointRounding.AwayFromZero),
                 InsertDate = now,
@@ -185,8 +191,17 @@ internal static class DemoGoods
                 line.OrderId = orderId;
                 connection.Insert(line);
             }
+            statuses.Add((orderId, days < 3 ? (i % 3) switch { 0 => OrderStatus.Packing, 1 => OrderStatus.New, _ => OrderStatus.Confirmed }
+                : days < 9 ? (i % 3 == 0 ? OrderStatus.Packing : OrderStatus.Shipped)
+                : i % 6 == 0 ? OrderStatus.Cancelled : OrderStatus.Done));
         }
+        // The amounts of an order stay from its confirmation on, so they are complete before it.
+        connection.Execute(M202612240710_OrderMoney.LineTax);
+        foreach (var (id, status) in statuses)
+            connection.Execute("""UPDATE "Orders" SET "Status" = @status WHERE "OrderId" = @id""", new { id, status });
         connection.Execute(M202612240200_Inventory.CarryOver);
+        connection.Execute(M202612240710_OrderMoney.CarryOver);
+        connection.Execute(Payments);
         connection.Execute(SecondWarehouse);
     }
 }

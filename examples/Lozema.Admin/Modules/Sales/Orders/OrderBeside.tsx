@@ -3,7 +3,8 @@ import { Callout, RecordPanel, Skeleton } from '@lozema/react';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { say } from '../../Shared/page.tsx';
 import type { OrderState } from './orders.ts';
-import { OrderView, readOrder, type Beside } from './OrderView.tsx';
+import { OrderView, type Beside } from './OrderView.tsx';
+import { readOrder } from './steps.ts';
 
 /** One order beside the list. It is read when it is opened, so it is newer than its row. */
 export default function OrderBeside({ id, ...beside }: Beside & { id: number }) {

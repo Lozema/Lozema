@@ -21,8 +21,9 @@ export default function BoardEditor({ board, onChange, allowed, nameOf, show, on
   const [problem, setProblem] = useState<string | null>(null);
   const [dragged, setDragged] = useState<PartKey | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  /* A part that moves in the page loses the focus, and the button that was pressed may be at its end now. */
-  const wanted = useRef<{ part: PartKey | null; button: number } | null>(null);
+  /* A part that moves in the page loses the focus, and the button that was pressed may be at its end now. The button that opened
+     the editor is gone too, so at first the focus goes to the tools. */
+  const wanted = useRef<{ part: PartKey | null; button: number } | null>({ part: null, button: 0 });
   useEffect(() => {
     if (!wanted.current) return;
     const { part, button } = wanted.current;

@@ -226,13 +226,53 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a table with the values in words, and the exact text behind a button.
 - **Task and pull request:** module system, open core
 
-### 27. Choice lists in Safari
+### 27. What customers are told about their orders
+
+![Arabic](review/27-customer-notices-ar.png) ![English](review/27-customer-notices-en.png)
+
+- **Where:** https://staging.lozema.com/settings/customer-notices, and "Edit text" beside each line.
+- **Question:** are the words of the letters right, and may all eleven be on at first?
+- **Built meanwhile:** short letters without colors and without a logo, in the language of the customer. All are on. Nothing leaves staging: such a letter is shown as "Held back from the customer".
+- **Other way:** all off until somebody turns them on; or a letter with the logo and a table of the products.
+- **Task and pull request:** AD-04.2, #163
+
+### 28. The letters of one order
+
+![Arabic](review/28-order-messages-ar.png) ![English](review/28-order-messages-en.png)
+
+- **Where:** any order on https://staging.lozema.com/orders, then "Customer messages" beside the name of the customer.
+- **Question:** is a page of its own right for the letters?
+- **Built meanwhile:** yes, with the email and the language of the customer above the letters. The page of the order stays short.
+- **Other way:** a card on the page of the order. One press less, but the page grows.
+- **Task and pull request:** AD-04.2, #163
+
+### 29. The settings for refunds
+
+![Arabic](review/29-refund-settings-ar.png) ![English](review/29-refund-settings-en.png)
+
+- **Where:** https://staging.lozema.com/settings
+- **Question:** may the three choices for refunds stand on the page of the system settings, below the session and the second step?
+- **Built meanwhile:** yes, each with its default beside it. The page grows by half.
+- **Other way:** a page of its own for the settings of sales.
+- **Task and pull request:** AD-04.2, #164
+
+### 30. Choice lists in Safari
 
 - **Where:** every page with a choice list, for example https://staging.lozema.com/audit and https://staging.lozema.com/reports, in Safari only.
 - **Question:** may Safari show the same flat field as the other browsers, with a small filled arrow?
 - **Built meanwhile:** yes. The list of Safari's own was taller than the fields beside it, so the audit log showed one row less.
 - **Other way:** the look of Safari itself, with taller fields.
 - **Task and pull request:** QA-02.1, pull request 162
+
+### 31. The money of an order on its page
+
+![Arabic](review/31-order-money-ar.png) ![English](review/31-order-money-en.png)
+
+- **Where:** https://staging.lozema.com/orders, then an order that was paid and cancelled in part.
+- **Question:** may the amounts, the payments, the refunds and the history of adjustments stand as four cards on the page of the order?
+- **Built meanwhile:** yes. The original total comes first and never changes, then what lowered it with the adjusted total, then what was paid and is still open. All refunds of all orders are also in a list of their own, "Refund requests".
+- **Other way:** a tab "Money" beside the products and shipments. The page gets shorter, but the open amount is no longer seen at once.
+- **Task and pull request:** AD-04.2, refunds and order adjustments
 
 ## Decided
 

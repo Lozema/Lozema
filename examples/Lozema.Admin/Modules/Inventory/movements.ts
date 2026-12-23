@@ -14,8 +14,11 @@ export interface Movement {
   WarehouseId: number;
   OnHandChange: number;
   ReservedChange: number;
+  /** Of the damaged goods, which lie apart. */
+  QuarantineChange: number;
   OnHandAfter: number;
   ReservedAfter: number;
+  QuarantineAfter: number;
   OrderId?: number;
   Reason?: string;
   Username?: string;
@@ -23,10 +26,10 @@ export interface Movement {
 /** InventoryPageModel of the server. */
 export interface PageData { Kinds: Record<string, string>; Warehouses: Record<string, string>; Views: ViewsData }
 
-export const TONES: Record<string, Tone> = { opening: 'neutral', receipt: 'success', count: 'warning', transfer: 'neutral', reserve: 'info', release: 'info', shipment: 'info', return: 'success', removed: 'danger' };
+export const TONES: Record<string, Tone> = { opening: 'neutral', receipt: 'success', count: 'warning', transfer: 'neutral', reserve: 'info', release: 'info', shipment: 'info', return: 'success', quarantine: 'warning', restore: 'success', scrap: 'danger', removed: 'danger' };
 
 const KINDS: Record<string, FieldKind> = {
-  ProductCode: 'text', ProductName: 'text', Time: 'moment', Kind: 'choice', WarehouseId: 'key', OnHandChange: 'number', ReservedChange: 'number', OnHandAfter: 'number', ReservedAfter: 'number', OrderId: 'number', Reason: 'text', Username: 'text',
+  ProductCode: 'text', ProductName: 'text', Time: 'moment', Kind: 'choice', WarehouseId: 'key', OnHandChange: 'number', ReservedChange: 'number', QuarantineChange: 'number', OnHandAfter: 'number', ReservedAfter: 'number', QuarantineAfter: 'number', OrderId: 'number', Reason: 'text', Username: 'text',
 };
 export const movementFields = (title: (field: string) => string, { Kinds, Warehouses }: Pick<PageData, 'Kinds' | 'Warehouses'>) => fieldsOf(KINDS, title, { Kind: Kinds, WarehouseId: Warehouses });
 

@@ -11,12 +11,19 @@ public sealed class OrderPageModel
     public int? OrderId { get; init; }
     public required IReadOnlyDictionary<string, string> Statuses { get; init; }
     public required IReadOnlyDictionary<string, string> Payments { get; init; }
+    /// <summary>In which a customer can be written to.</summary>
+    public required IReadOnlyDictionary<string, string> Languages { get; init; }
     /// <summary>The page hides what the reader may not do. The service refuses it in any case.</summary>
     public bool MayChange { get; init; }
     public bool MayEdit { get; init; }
     public bool MayCancel { get; init; }
     public bool MayReturn { get; init; }
     public bool MayApproveReturns { get; init; }
+    public bool MayRecordPayments { get; init; }
+    public bool MayApproveRefunds { get; init; }
+    public bool MayCompleteRefunds { get; init; }
+    public required IReadOnlyDictionary<string, string> RefundStatuses { get; init; }
+    public required IReadOnlyDictionary<string, string> MoneyKinds { get; init; }
     public required IReadOnlyDictionary<string, string> ReturnStatuses { get; init; }
     /// <summary>Only for the list.</summary>
     public SavedViewsResponse? Views { get; init; }
@@ -52,6 +59,7 @@ public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissio
         OrderId = id,
         Statuses = EnumNames.Of(typeof(OrderStatus), texts),
         Payments = EnumNames.Of(typeof(Payment), texts),
+        Languages = EnumNames.Of(typeof(CustomerLanguage), texts),
         ReturnStatuses = EnumNames.Of(typeof(ReturnStatus), texts),
         MayEdit = permissions.HasPermission(OrderPermissions.Edit),
         MayChange = permissions.HasPermission(OrderPermissions.ChangeStatus),
@@ -59,5 +67,10 @@ public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissio
         MayCancel = permissions.HasPermission(OrderPermissions.Cancel),
         MayReturn = permissions.HasPermission(OrderPermissions.Returns),
         MayApproveReturns = permissions.HasPermission(OrderPermissions.ApproveReturns),
+        MayRecordPayments = permissions.HasPermission(OrderPermissions.Payments),
+        MayApproveRefunds = permissions.HasPermission(OrderPermissions.ApproveRefunds),
+        MayCompleteRefunds = permissions.HasPermission(OrderPermissions.CompleteRefunds),
+        RefundStatuses = EnumNames.Of(typeof(RefundStatus), texts),
+        MoneyKinds = EnumNames.Of(typeof(MoneyKind), texts),
     };
 }

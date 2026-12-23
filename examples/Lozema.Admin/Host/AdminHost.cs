@@ -116,6 +116,7 @@ public static class AdminHost
         services.AddSingleton<SystemSettings>();
         services.AddSingleton<IAccountSetupRequirement, SecondStepRequirement>();
         services.AddSingleton<MailSettings>();
+        services.AddSingleton<CustomerReach>();
         services.AddSingleton<MailOutbox>();
         services.AddSingleton<MailDelivery>();
         services.AddHostedService(provider => provider.GetRequiredService<MailDelivery>());
@@ -128,8 +129,11 @@ public static class AdminHost
         services.AddSingleton<ListExport>();
         services.AddSingleton<AuditNamesReader>();
         services.AddTransient<ProductBulk>();
+        services.AddSingleton<ICustomerChannel, CustomerEmail>();
+        services.AddSingleton<CustomerNotices>();
         services.AddTransient<OrderFlow>();
         services.AddTransient<OrderDrafts>();
+        services.AddSingleton<OrderMoney>();
         services.AddSingleton<StockLedger>();
         services.AddSingleton<StockDesk>();
         services.AddSingleton<HandledRequests>();
@@ -162,6 +166,8 @@ public static class AdminHost
         services.AddHostedService(provider => provider.GetRequiredService<JobRunner>());
         services.Replace(ServiceDescriptor.Singleton<ITextLocalizer, NotingTextLocalizer>());
         services.AddDynamicScripts().AddCssAndScriptBundling();
+        services.AddSingleton<LocalTextPermissionFilter>();
+        services.AddSingleton<ILocalTextPermissionFilter, PageTexts>();
         services.AddServiceHandlers();
         // The save handlers of the framework ask for it, although no field of this application holds a file yet.
         services.AddUploadStorage();

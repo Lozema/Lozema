@@ -13,7 +13,7 @@ namespace Lozema.Admin.Settings;
 /// Sends the letters of <see cref="MailOutbox"/>. Several servers can run it: each letter is taken by one. A server that stops
 /// in the middle leaves its letter to be taken again after a while, so in that rare case a person gets it twice and never not at all.
 /// </summary>
-public sealed partial class MailDelivery(ISqlConnections connections, MailSettings settings, MailOutbox outbox, NoticeStore notices, ILogger<MailDelivery> log) : BackgroundService
+public sealed partial class MailDelivery(ISqlConnections connections, MailSettings settings, MailOutbox outbox, CustomerReach reach, NoticeStore notices, ILogger<MailDelivery> log) : BackgroundService
 {
     private static readonly TimeSpan Pause = TimeSpan.FromSeconds(15);
     /// <summary>How many minutes to wait after each failure. After the last one the letter counts as failed.</summary>
@@ -49,6 +49,8 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
     {
         using (var connection = connections.NewFor<MailSettingsRow>())
             connection.Execute("""UPDATE "MailMessages" SET "ProtectedContent" = NULL WHERE "NotAfterDate" <= now() AND "ProtectedContent" IS NOT NULL""");
+        if (!reach.IsOpen)
+            HoldCustomerLetters();
         if (settings.Server() is not MailServer server)
             return 0;
         var sent = 0;
@@ -94,6 +96,9 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
 
     private async Task<(string? Error, bool IsFinal)> TrySendAsync(MailServer server, Taken letter, CancellationToken cancellationToken)
     {
+        // The last door before the mail server. Such a letter is held before it gets here.
+        if (letter.IsToCustomer && !reach.IsOpen)
+            return ("This server does not write to customers.", true);
         if (outbox.Open(letter.ProtectedContent) is not MailContent content)
             return ("The letter cannot be read, because the keys of the server changed.", true);
         try
@@ -111,6 +116,16 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
         }
     }
 
+    /// <summary>Also a letter that the live server wrote, when its database was copied here. It stays held if the copy goes live one day.</summary>
+    private void HoldCustomerLetters()
+    {
+        using var connection = connections.NewFor<MailSettingsRow>();
+        connection.Execute("""
+            UPDATE "MailMessages" SET "HeldDate" = now(), "ProtectedContent" = NULL
+            WHERE "IsToCustomer" AND "SentDate" IS NULL AND "CancelledDate" IS NULL AND "HeldDate" IS NULL
+            """);
+    }
+
     private Taken? Take()
     {
         using var connection = connections.NewFor<MailSettingsRow>();
@@ -118,10 +133,10 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
             UPDATE "MailMessages" SET "Tries" = "Tries" + 1, "NextTryDate" = now() + interval '10 minutes'
             WHERE "MailMessageId" = (
                 SELECT "MailMessageId" FROM "MailMessages"
-                WHERE "SentDate" IS NULL AND "FailedDate" IS NULL AND "CancelledDate" IS NULL AND "NextTryDate" <= now()
+                WHERE "SentDate" IS NULL AND "FailedDate" IS NULL AND "CancelledDate" IS NULL AND "HeldDate" IS NULL AND "NextTryDate" <= now()
                     AND "ProtectedContent" IS NOT NULL AND ("NotAfterDate" IS NULL OR "NotAfterDate" > now())
-                ORDER BY "NextTryDate" LIMIT 1 FOR UPDATE SKIP LOCKED)
-            RETURNING "MailMessageId", "ToAddress", "ToName", "Subject", "ProtectedContent", "Tries"
+                ORDER BY "NextTryDate", "MailMessageId" LIMIT 1 FOR UPDATE SKIP LOCKED)
+            RETURNING "MailMessageId", "ToAddress", "ToName", "Subject", "ProtectedContent", "Tries", "IsToCustomer"
             """).FirstOrDefault();
     }
 
@@ -179,5 +194,6 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
         public string Subject { get; set; } = "";
         public string ProtectedContent { get; set; } = "";
         public int Tries { get; set; }
+        public bool IsToCustomer { get; set; }
     }
 }

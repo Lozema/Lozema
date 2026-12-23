@@ -77,15 +77,7 @@
       @foreach (var letter in Model.Letters)
       {
         <li>
-          <div>
-            <strong><bdi>@letter.Subject</bdi></strong>
-            <span class="lz-badge @(letter.State switch { MailOutbox.Sent => "lz-badge-success", MailOutbox.Failed => "lz-badge-danger", MailOutbox.Waiting => "lz-badge-warning", _ => "" })">@MailTexts.NameOf(letter.State).ToString(Texts)</span>
-            <p><bdi dir="ltr">@letter.ToAddress</bdi> · <bdi class="lz-num"><time datetime="@letter.CreatedDate.ToUniversalTime().ToString("O")" data-local>@letter.CreatedDate.ToUniversalTime().ToString("dd/MM/yyyy HH:mm") UTC</time></bdi></p>
-            @if (letter.LastError is not null)
-            {
-              <p dir="auto">@letter.LastError</p>
-            }
-          </div>
+          <partial name="~/Modules/Settings/Mail/_Letter.cshtml" model="letter" />
           @if (letter.State == MailOutbox.Failed)
           {
             <form method="post" action="~/settings/mail/again" asp-antiforgery="true">

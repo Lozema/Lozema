@@ -11,6 +11,12 @@ public sealed class UpdateOptions
     /// <summary>Where the publishers of modules keep their lists of releases, by the name that they have in <see cref="ModuleOptions.TrustedPublishers"/>.</summary>
     public Dictionary<string, Uri> Publishers { get; } = [];
 
+    /// <summary>
+    /// The access token that a publisher gave this server, by the same name, for modules that not everybody may have. It is a secret, and goes only to the
+    /// host of the list. The list of Lozema itself needs none.
+    /// </summary>
+    public Dictionary<string, string> Access { get; } = [];
+
     /// <summary>Where the list of releases of Lozema itself is.</summary>
     public Uri? CoreAddress { get; set; }
     /// <summary>The public key that the list of <see cref="CoreAddress"/> is signed with.</summary>

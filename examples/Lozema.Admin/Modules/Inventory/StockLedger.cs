@@ -13,6 +13,8 @@ public sealed class StockLevel
     /// <summary>The part of them that is promised to confirmed orders.</summary>
     public int Reserved { get; set; }
     public int Available => OnHand - Reserved;
+    /// <summary>Damaged goods. They are no part of <see cref="OnHand"/>.</summary>
+    public int Quarantined { get; set; }
     public bool IsDefault { get; set; }
 }
 
@@ -20,6 +22,8 @@ public sealed class StockLevel
 /// <param name="Reserved">The same for the reserved part.</param>
 public sealed record StockChange(string Kind, int ProductId, int WarehouseId, int OnHand, int Reserved)
 {
+    /// <summary>The same for the damaged goods that lie apart.</summary>
+    public int Quarantine { get; init; }
     public int? OrderId { get; init; }
     public long? OrderLineId { get; init; }
     public int? ShipmentId { get; init; }
@@ -40,7 +44,7 @@ public sealed class StockLedger(IUserAccessor users, ITextLocalizer texts, Notic
     public const int LongestReason = 300;
 
     public static List<StockLevel> Lock(IDbConnection connection, IEnumerable<int> productIds) => [.. connection.Query<StockLevel>("""
-        SELECT s."ProductId", s."WarehouseId", s."OnHand", s."Reserved", w."IsDefault" FROM "WarehouseStock" s JOIN "Warehouses" w USING ("WarehouseId")
+        SELECT s."ProductId", s."WarehouseId", s."OnHand", s."Reserved", s."Quarantined", w."IsDefault" FROM "WarehouseStock" s JOIN "Warehouses" w USING ("WarehouseId")
         WHERE s."ProductId" = ANY(@ids) ORDER BY s."ProductId", s."WarehouseId" FOR UPDATE OF s
         """, new { ids = productIds.Distinct().ToArray() })];
 
@@ -65,16 +69,16 @@ public sealed class StockLedger(IUserAccessor users, ITextLocalizer texts, Notic
         var person = users.User;
         var written = connection.Execute("""
             WITH stock AS (
-                UPDATE "WarehouseStock" SET "OnHand" = "OnHand" + @OnHand, "Reserved" = "Reserved" + @Reserved
-                WHERE "ProductId" = @ProductId AND "WarehouseId" = @WarehouseId RETURNING "OnHand", "Reserved")
-            INSERT INTO "StockMovements" ("Kind", "ProductId", "ProductCode", "ProductName", "WarehouseId", "OnHandChange", "ReservedChange", "OnHandAfter", "ReservedAfter",
+                UPDATE "WarehouseStock" SET "OnHand" = "OnHand" + @OnHand, "Reserved" = "Reserved" + @Reserved, "Quarantined" = "Quarantined" + @Quarantine
+                WHERE "ProductId" = @ProductId AND "WarehouseId" = @WarehouseId RETURNING "OnHand", "Reserved", "Quarantined")
+            INSERT INTO "StockMovements" ("Kind", "ProductId", "ProductCode", "ProductName", "WarehouseId", "OnHandChange", "ReservedChange", "OnHandAfter", "ReservedAfter", "QuarantineChange", "QuarantineAfter",
                 "OrderId", "OrderLineId", "ShipmentId", "ReturnId", "Reason", "UserId", "Username", "RequestId")
-            SELECT @Kind, p."ProductId", p."Code", p."ArabicName", @WarehouseId, @OnHand, @Reserved, stock."OnHand", stock."Reserved",
+            SELECT @Kind, p."ProductId", p."Code", p."ArabicName", @WarehouseId, @OnHand, @Reserved, stock."OnHand", stock."Reserved", @Quarantine, stock."Quarantined",
                 @OrderId, @OrderLineId, @ShipmentId, @ReturnId, @Reason, @userId, @username, @RequestId
             FROM stock, "Products" p WHERE p."ProductId" = @ProductId
             """, new
         {
-            change.Kind, change.ProductId, change.WarehouseId, change.OnHand, change.Reserved, change.OrderId, change.OrderLineId, change.ShipmentId, change.ReturnId,
+            change.Kind, change.ProductId, change.WarehouseId, change.OnHand, change.Reserved, change.Quarantine, change.OrderId, change.OrderLineId, change.ShipmentId, change.ReturnId,
             change.Reason, change.RequestId,
             userId = int.TryParse(person?.GetIdentifier(), CultureInfo.InvariantCulture, out var id) ? id : (int?)null,
             username = person?.Identity?.Name,

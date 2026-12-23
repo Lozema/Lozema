@@ -36,6 +36,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm check:design
       - run: pnpm check:branding
+      - run: pnpm check:boundary
       - run: pnpm check:licenses
 
   security:

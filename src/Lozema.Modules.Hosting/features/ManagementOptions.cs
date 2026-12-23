@@ -14,10 +14,12 @@ public sealed class ManagementOptions
 
 public sealed class ManagingPublisher
 {
-    /// <summary>The name that the publisher gave this installation. It is the only thing that a request tells.</summary>
+    /// <summary>The name that the publisher gave this installation. A request tells it, and <see cref="Access"/> if there is one, and nothing else.</summary>
     public string Installation { get; set; } = "";
     /// <summary>The public key that configurations are signed with. Better not the key of the packages, which should be used rarely.</summary>
     public string Key { get; set; } = "";
     /// <summary>Where the configuration is. <c>{installation}</c> in it is replaced. Without an address somebody brings the file by hand.</summary>
     public string Address { get; set; } = "";
+    /// <summary>The access token that the publisher gave this server, if it asks for one. It is a secret, and goes only to <see cref="Address"/>.</summary>
+    public string Access { get; set; } = "";
 }

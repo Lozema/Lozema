@@ -11,7 +11,7 @@ public sealed class OrderPart
     public int Quantity { get; set; }
 }
 
-public sealed class OrderStepRequest : ServiceRequest
+public class OrderStepRequest : ServiceRequest
 {
     /// <summary>The same for every try to do this one thing, see <see cref="HandledRequests"/>.</summary>
     public Guid? RequestId { get; set; }
@@ -25,6 +25,19 @@ public sealed class OrderStepRequest : ServiceRequest
     public int? ShipmentId { get; set; }
     public int? ReturnId { get; set; }
     public string? Reason { get; set; }
+}
+
+/// <summary>A step of the money of an order. Each step reads the fields that it needs.</summary>
+public sealed class OrderMoneyRequest : OrderStepRequest
+{
+    public decimal? Amount { get; set; }
+    /// <summary>One of <see cref="Payment"/>: how the customer paid, or how the money went back.</summary>
+    public string? Method { get; set; }
+    public DateOnly? PaidOn { get; set; }
+    /// <summary>The number of the transfer, or whatever finds it again.</summary>
+    public string? Reference { get; set; }
+    public int? PaymentId { get; set; }
+    public int? RefundId { get; set; }
 }
 
 public sealed class OrderReservation
@@ -51,6 +64,8 @@ public sealed class ReturnPart
     public int Quantity { get; set; }
     /// <summary>What can be sold again. Known after the inspection.</summary>
     public int? Sellable { get; set; }
+    /// <summary>The rest. With the approval it goes into the quarantine of the warehouse that received the return.</summary>
+    public int? Damaged => Quantity - Sellable;
 }
 
 public sealed class OrderReturn
@@ -74,6 +89,7 @@ public sealed class OrderStateResponse : ServiceResponse
     public required IReadOnlyList<OrderReservation> Reservations { get; init; }
     public required IReadOnlyList<OrderShipment> Shipments { get; init; }
     public required IReadOnlyList<OrderReturn> Returns { get; init; }
+    public required OrderMoneyState Money { get; init; }
     /// <summary>All of them, because an old shipment may name one that is closed.</summary>
     public required IReadOnlyList<OrderWarehouse> Warehouses { get; init; }
 }
@@ -96,7 +112,7 @@ public sealed class OrderWarehouse
 /// Every step is one transaction. It locks the order first and then the quantities, always in the same order, and is carried out once
 /// however often its request arrives.
 /// </remarks>
-public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, AuditLog log, IPermissionService permissions, IOrderRetrieveHandler orders,
+public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, AuditLog log, OrderMoney money, CustomerNotices customer, IPermissionService permissions, IOrderRetrieveHandler orders,
     IUserAccessor users, ITextLocalizer texts, TimeProvider clock)
 {
     private sealed class Line
@@ -131,6 +147,7 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
         {
             Reserve(step);
             step.Status = OrderStatus.Confirmed;
+            Tell(step, CustomerNoticeKinds.Confirmed, step.Lines.Where(line => line.Open > 0).Select(line => (line, line.Open)));
         }, cancellationToken);
 
     /// <summary>For an order from before these rules that the stock did not cover.</summary>
@@ -151,10 +168,13 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
                 step.Status = OrderStatus.Confirmed;
                 return;
             }
+            if (OrderMoney.HasPayments(step.Connection, step.Order.OrderId!.Value))
+                throw Refuse("HasPayments", "Status", MoneyTexts.HasPayments);
             LockStock(step);
             foreach (var line in step.Lines)
                 Release(step, line, step.ReservedOf(line));
             step.Status = OrderStatus.New;
+            CustomerNotices.TakeBack(step.Connection, CustomerNoticeKinds.Confirmed, step.Order.OrderId!.Value);
         }, cancellationToken);
 
     /// <summary>All or a part of what is reserved in one warehouse leaves it.</summary>
@@ -183,6 +203,7 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             }
             step.Changes.Add(Goods(nameof(AuditFieldTexts.ShippedGoods), parts));
             Settle(step);
+            Tell(step, step.Lines.Any(line => line.Open > 0) ? CustomerNoticeKinds.PartShipped : CustomerNoticeKinds.Shipped, parts);
         }, cancellationToken);
 
     /// <summary>The customer has the shipment. The goods left the stock when they were shipped, so nothing is taken again.</summary>
@@ -195,6 +216,7 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
                 throw Refuse("InvalidStep", "ShipmentId", SalesTexts.InvalidStep);
             step.Changes.Add(new() { Field = nameof(AuditFieldTexts.DeliveredShipment), New = request.ShipmentId!.Value.ToString(CultureInfo.InvariantCulture) });
             Settle(step);
+            Tell(step, CustomerNoticeKinds.Delivered, PartsIn(step, """SELECT "OrderLineId", "Quantity" FROM "ShipmentLines" WHERE "ShipmentId" = @id""", request.ShipmentId));
         }, cancellationToken);
 
     /// <summary>Everything that has not left, or a part of it.</summary>
@@ -216,6 +238,9 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             if (request.Reason is not null)
                 step.Changes.Add(new() { Field = nameof(AuditFieldTexts.Reason), New = ledger.ReasonOf(request.Reason) });
             Settle(step);
+            // Nobody told the customer about a draft.
+            if (step.Order.Status != OrderStatus.New)
+                Tell(step, step.Status == OrderStatus.Cancelled ? CustomerNoticeKinds.Cancelled : CustomerNoticeKinds.PartCancelled, parts);
         }, cancellationToken);
 
     /// <summary>The customer sends goods back. Nothing has arrived yet.</summary>
@@ -238,6 +263,7 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             foreach (var (line, quantity) in parts)
                 step.Connection.Execute("""INSERT INTO "ReturnLines" ("ReturnId", "OrderLineId", "Quantity") VALUES (@id, @line, @quantity)""", new { id, line = line.OrderLineId, quantity });
             step.Changes.Add(Goods(nameof(AuditFieldTexts.ReturnedGoods), parts));
+            Tell(step, CustomerNoticeKinds.ReturnRequested, parts);
         }, cancellationToken);
 
     /// <summary>The goods are in the house. They cannot be sold yet.</summary>
@@ -261,7 +287,12 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
         ReturnStepAsync(uow, request, "ApproveReturn", OrderPermissions.ApproveReturns, [ReturnStatus.Inspected], ReturnStatus.Approved, "Decided", (step, parts) =>
         {
             var warehouse = step.Connection.Query<int>("""SELECT "WarehouseId" FROM "Returns" WHERE "ReturnId" = @id""", new { id = request.ReturnId }).Single();
-            var back = parts.Where(part => part.Sellable > 0).Select(part => (Line: step.Lines.Single(line => line.OrderLineId == part.OrderLineId), part.Sellable!.Value)).ToList();
+            foreach (var part in parts)
+                step.Connection.Execute("""UPDATE "ReturnLines" SET "Refunded" = @counts WHERE "ReturnId" = @id AND "OrderLineId" = @line""",
+                    new { counts = OrderMoney.CountsFor(step.Connection, part), id = request.ReturnId, line = part.OrderLineId });
+            // Damaged goods of a product that is gone have no place to be counted in.
+            var back = parts.Select(part => (Line: step.Lines.Single(line => line.OrderLineId == part.OrderLineId), Sellable: part.Sellable!.Value, Damaged: part.Damaged!.Value))
+                .Where(one => one.Sellable > 0 || one.Line.ProductId is not null).ToList();
             if (back.Any(one => one.Line.ProductId is null))
                 throw Refuse("ProductDeleted", "Lines", InventoryTexts.ProductDeleted);
             if (back.Count == 0)
@@ -269,13 +300,61 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             var products = back.Select(one => one.Line.ProductId!.Value).ToList();
             ledger.Open(step.Connection, warehouse, products);
             StockLedger.Lock(step.Connection, products);
-            foreach (var (line, quantity) in back)
-                Move(step, line, MovementKind.Return, warehouse, quantity, 0, null, request.ReturnId);
+            foreach (var (line, sellable, damaged) in back)
+            {
+                if (sellable > 0)
+                    Move(step, line, MovementKind.Return, warehouse, sellable, 0, null, request.ReturnId);
+                if (damaged > 0)
+                    Move(step, line, MovementKind.Quarantine, warehouse, 0, 0, null, request.ReturnId, damaged);
+            }
         }, cancellationToken);
 
     /// <summary>The goods do not come back into the stock: they never arrived, or are not taken.</summary>
     public Task<OrderStateResponse> RefuseReturnAsync(IUnitOfWork uow, OrderStepRequest request, CancellationToken cancellationToken) =>
         ReturnStepAsync(uow, request, "RefuseReturn", OrderPermissions.ApproveReturns, [ReturnStatus.Expected, ReturnStatus.Received, ReturnStatus.Inspected], ReturnStatus.Refused, "Decided", (_, _) => { }, cancellationToken);
+
+    private static readonly string[] Agreed = [OrderStatus.Confirmed, OrderStatus.Packing, OrderStatus.Shipped, OrderStatus.Done];
+
+    /// <summary>The customer paid something.</summary>
+    public Task<OrderStateResponse> PayAsync(IUnitOfWork uow, OrderMoneyRequest request, CancellationToken cancellationToken) =>
+        RunAsync(uow, request, "Pay", OrderPermissions.Payments, Agreed, step => money.Pay(step.Connection, request, step.Changes), cancellationToken);
+
+    public Task<OrderStateResponse> VoidPaymentAsync(IUnitOfWork uow, OrderMoneyRequest request, CancellationToken cancellationToken) =>
+        RunAsync(uow, request, "VoidPayment", OrderPermissions.Payments, [.. Agreed, OrderStatus.Cancelled],
+            step => money.VoidPayment(step.Connection, request, ledger.ReasonOf(request.Reason), step.Changes), cancellationToken);
+
+    public Task<OrderStateResponse> RequestRefundAsync(IUnitOfWork uow, OrderMoneyRequest request, CancellationToken cancellationToken) =>
+        RunAsync(uow, request, "RequestRefund", OrderPermissions.Payments, [.. Agreed, OrderStatus.Cancelled],
+            step => money.RequestRefund(step.Connection, request, ledger.ReasonOf(request.Reason), step.Changes), cancellationToken);
+
+    public Task<OrderStateResponse> ApproveRefundAsync(IUnitOfWork uow, OrderMoneyRequest request, CancellationToken cancellationToken) =>
+        RunAsync(uow, request, "ApproveRefund", OrderPermissions.ApproveRefunds, [.. Agreed, OrderStatus.Cancelled],
+            step => customer.Tell(step.Connection, CustomerNoticeKinds.RefundApproved, request.OrderId, amount: money.Approve(step.Connection, request, step.Changes)), cancellationToken);
+
+    public Task<OrderStateResponse> RefuseRefundAsync(IUnitOfWork uow, OrderMoneyRequest request, CancellationToken cancellationToken) =>
+        RunAsync(uow, request, "RefuseRefund", OrderPermissions.ApproveRefunds, [.. Agreed, OrderStatus.Cancelled],
+            step => money.RefuseRefund(step.Connection, request, ledger.ReasonOf(request.Reason), step.Changes), cancellationToken);
+
+    /// <summary>Writes down that the money went back. This application moves none.</summary>
+    public Task<OrderStateResponse> CompleteRefundAsync(IUnitOfWork uow, OrderMoneyRequest request, CancellationToken cancellationToken) =>
+        RunAsync(uow, request, "CompleteRefund", OrderPermissions.CompleteRefunds, [.. Agreed, OrderStatus.Cancelled],
+            step => customer.Tell(step.Connection, CustomerNoticeKinds.RefundCompleted, request.OrderId, amount: money.Complete(step.Connection, request, step.Changes)), cancellationToken);
+
+    /// <summary>What the customer would get back. For a return by its number, or for the goods in Lines; without both it is everything that has not left.</summary>
+    public MoneyBack Preview(IDbConnection connection, OrderStepRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var by = new { id = request.OrderId, back = request.ReturnId };
+        var more = request.ReturnId is not null
+            ? connection.Query<ReturnPart>("""
+                SELECT l."OrderLineId", l."Quantity", l."Sellable" FROM "ReturnLines" l JOIN "Returns" r USING ("ReturnId") WHERE r."ReturnId" = @back AND r."OrderId" = @id AND r."Status" NOT IN ('approved', 'refused')
+                """, by).ToDictionary(part => part.OrderLineId, part => OrderMoney.CountsFor(connection, part))
+            : request.Lines is { } lines ? lines.GroupBy(line => line.OrderLineId).ToDictionary(group => group.Key, group => Math.Clamp(group.First().Quantity, 0, StockLedger.Most))
+            : connection.Query<OrderPart>("""SELECT "OrderLineId", "Quantity" - "Shipped" - "Cancelled" AS "Quantity" FROM "OrderLines" WHERE "OrderId" = @id""", by).ToDictionary(part => part.OrderLineId, part => part.Quantity);
+        if (!connection.Query<int>("""SELECT 1 FROM "Orders" WHERE "OrderId" = @id""", by).Any())
+            throw DataValidation.EntityNotFoundError(new OrderRow(), request.OrderId, texts);
+        return OrderMoney.Preview(connection, request.OrderId, more);
+    }
 
     public async Task<OrderStateResponse> ReadAsync(IDbConnection connection, int orderId, CancellationToken cancellationToken)
     {
@@ -312,6 +391,7 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             Reservations = ReservationsOf(connection, orderId),
             Shipments = shipments,
             Returns = returns,
+            Money = money.Read(connection, orderId),
             Warehouses = [.. connection.Query<OrderWarehouse>("""SELECT "WarehouseId", "ArabicName", "EnglishName", "IsDefault", "IsActive" = 1 AS "IsActive" FROM "Warehouses" ORDER BY "IsDefault" DESC, "Code" """)],
         };
 
@@ -364,6 +444,9 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
                     """, new { id = request.OrderId })],
             };
             act(step);
+            // A draft has no amount that was agreed. What was cancelled in it is settled when it is confirmed.
+            if (step.Status != OrderStatus.New)
+                money.Settle(connection, request.OrderId, action == "ApproveReturn" ? request.ReturnId : null, request.Reason.TrimToNull(), step.Changes);
             // Also when the status stays: the version tells everybody else that something happened to the goods.
             connection.Execute("""UPDATE "Orders" SET "Status" = @status, "UpdateDate" = @now, "UpdateUserId" = @user WHERE "OrderId" = @id""",
                 new { status = step.Status, now = clock.GetUtcNow(), user = UserId, id = request.OrderId });
@@ -386,6 +469,9 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             act(step, [.. step.Connection.Query<ReturnPart>("""SELECT "OrderLineId", "Quantity", "Sellable" FROM "ReturnLines" WHERE "ReturnId" = @id ORDER BY "OrderLineId" """, by)]);
             step.Connection.Execute($"""UPDATE "Returns" SET "Status" = @to, "{moment}Date" = @now, "{moment}UserId" = @user WHERE "ReturnId" = @id""",
                 new { to, now = clock.GetUtcNow(), user = UserId, id = request.ReturnId });
+            if (to is ReturnStatus.Approved or ReturnStatus.Refused)
+                Tell(step, to == ReturnStatus.Approved ? CustomerNoticeKinds.ReturnApproved : CustomerNoticeKinds.ReturnRefused,
+                    PartsIn(step, """SELECT "OrderLineId", "Quantity" FROM "ReturnLines" WHERE "ReturnId" = @id""", request.ReturnId));
             step.Changes.Add(new() { Field = nameof(AuditFieldTexts.ReturnStatus), Old = status, New = to, OldText = NameOf(status!), NewText = NameOf(to) });
         }, cancellationToken);
 
@@ -467,13 +553,14 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             step.Reservations.Remove(held);
     }
 
-    private void Move(Step step, Line line, string kind, int warehouse, int onHand, int reserved, int? shipment = null, int? returned = null) =>
+    private void Move(Step step, Line line, string kind, int warehouse, int onHand, int reserved, int? shipment = null, int? returned = null, int quarantine = 0) =>
         ledger.Move(step.Connection, new(kind, line.ProductId!.Value, warehouse, onHand, reserved)
         {
             OrderId = step.Order.OrderId,
             OrderLineId = line.OrderLineId,
             ShipmentId = shipment,
             ReturnId = returned,
+            Quarantine = quarantine,
             RequestId = step.Request.RequestId,
         });
 
@@ -488,6 +575,12 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             step.Status = step.Connection.Query<int>("""SELECT 1 FROM "Shipments" WHERE "OrderId" = @id AND "DeliveredDate" IS NULL LIMIT 1""", new { id = step.Order.OrderId }).Any()
                 ? OrderStatus.Shipped : OrderStatus.Done;
     }
+
+    private void Tell(Step step, CustomerNoticeKind kind, IEnumerable<(Line Line, int Quantity)> parts) =>
+        customer.Tell(step.Connection, kind, step.Order.OrderId!.Value, [.. parts.Select(part => new OrderPart { OrderLineId = part.Line.OrderLineId, Quantity = part.Quantity })]);
+
+    private static IEnumerable<(Line Line, int Quantity)> PartsIn(Step step, string query, int? id) =>
+        step.Connection.Query<OrderPart>(query, new { id }).Select(part => (step.Lines.Single(line => line.OrderLineId == part.OrderLineId), part.Quantity)).OrderBy(part => part.Item1.OrderLineId);
 
     private static FieldChange Goods(string field, IEnumerable<(Line Line, int Quantity)> parts) =>
         new() { Field = field, New = string.Join(" | ", parts.Select(part => $"{part.Line.Name} × {part.Quantity}")) };

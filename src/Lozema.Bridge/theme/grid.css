@@ -40,6 +40,10 @@
 .slick-header-column-active {
   background: var(--lozema-bg-hover);
 }
+/* The frame of the list and the cells cut off everything outside, so these rings stand inside. */
+:is(.slick-viewport, .slick-group-toggle, .slick-cell .lz-btn):focus-visible {
+  outline-offset: -2px;
+}
 /* The mark of the sorted column stands beside the name. */
 .slick-header-column .slick-column-name {
   flex: 0 1 auto;

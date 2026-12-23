@@ -99,7 +99,7 @@ public sealed partial class WarehouseSaveHandler(IRequestContext context) : Vers
         if (IsUpdate && Old!.IsDefault == true && (Row.IsDefault != true || Row.IsActive != 1) || (Row.IsDefault == true && Row.IsActive == 0))
             throw Refuse("DefaultStays", nameof(WarehouseRow.IsDefault), InventoryTexts.DefaultStays);
         if (IsUpdate && Old!.IsActive == 1 && Row.IsActive != 1 && Connection.Query<int>("""
-            SELECT 1 WHERE EXISTS (SELECT 1 FROM "WarehouseStock" WHERE "WarehouseId" = @id AND "OnHand" > 0)
+            SELECT 1 WHERE EXISTS (SELECT 1 FROM "WarehouseStock" WHERE "WarehouseId" = @id AND ("OnHand" > 0 OR "Quarantined" > 0))
                 OR EXISTS (SELECT 1 FROM "Returns" WHERE "WarehouseId" = @id AND "Status" NOT IN ('approved', 'refused'))
             """, new { id = Row.WarehouseId }).Any())
             throw Refuse("WarehouseInUse", nameof(WarehouseRow.IsActive), InventoryTexts.WarehouseInUse);

@@ -34,7 +34,12 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   test('the page behind stays locked and does not move', async () => {
     const page = await open(lang);
     await page.mouse.wheel(0, 90);
-    await page.waitForFunction(() => window.scrollY > 0);
+    /* Safari takes several frames for one turn of the wheel. */
+    await page.waitForFunction(() => {
+      const [last, now] = [document.body.dataset['at'], String(window.scrollY)];
+      document.body.dataset['at'] = now;
+      return window.scrollY > 0 && last === now;
+    }, null, { polling: 200 });
     const where = () => page.evaluate(() => { const { x, y, width } = document.querySelector('h1')!.getBoundingClientRect(); return [x, y, width, window.scrollY]; });
     const before = await where();
     await button(page, w.terms).evaluate((e: HTMLElement) => e.click());
@@ -134,13 +139,13 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
       await button(page, w.copy).click();
       const toast = page.locator('.lz-toast', { hasText: w.copied });
       await toast.waitFor();
-      /* `click` fails when something else would take the press. */
-      await button(page, w.save).click({ timeout: 2000 });
+      /* `click` waits, and then fails, while something else would take the press. This message stays until somebody closes it. */
+      await button(page, w.save).click();
       expect(await dialogs(page)).toBe(0);
       /* The message of the last step stays while the next window opens. */
       await button(page, w.customer).click();
       await toast.waitFor();
-      await button(page, w.done).click({ timeout: 2000 });
+      await button(page, w.done).click();
       expect(await dialogs(page)).toBe(0);
       await page.close();
     }

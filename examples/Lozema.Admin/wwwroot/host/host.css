@@ -93,6 +93,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-open { padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; text-decoration: underline; cursor: pointer; }
 /* Measured by ListGrid.ts. */
 .slick-cell .host-open { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+/* As high as its cell, which cuts off a ring around it. The ring stands inside, with room beside the name, and the name does not move. */
+.slick-cell .host-open:focus-visible { max-inline-size: calc(100% + 2 * var(--lozema-space-1)); padding-inline: var(--lozema-space-1); margin-inline: calc(-1 * var(--lozema-space-1)); outline-offset: -2px; }
 .host-field { color: var(--lozema-text-secondary); }
 .host-line { display: flex; gap: var(--lozema-space-2); align-items: center; block-size: 100%; min-inline-size: 0; }
 .host-line > * { flex: none; }
@@ -177,9 +179,9 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-frame { inline-size: calc(100% + 2 * var(--lozema-space-1)); margin-inline: calc(-1 * var(--lozema-space-1)); border: 0; }
 .host-framed { background: transparent; }
 .host-framed > .host-record { padding: var(--lozema-space-1); margin-inline: 0; }
-.host-record-head { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; justify-content: space-between; }
+.host-record-head { min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; justify-content: space-between; }
 .host-record-head p { color: var(--lozema-text-secondary); }
-.host-record-head .host-filter-ends { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); }
+.host-record-head .host-filter-ends { min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); }
 .host-card { min-inline-size: 0; padding: var(--lozema-space-4); border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-sm); background: var(--lozema-bg-surface); }
 .host-card h2 { margin: 0 0 var(--lozema-space-3); }
 .host-card .host-facts { margin-block: 0; }
@@ -196,6 +198,14 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-parcels > li { display: grid; gap: var(--lozema-space-2); }
 .host-parcels :is(h3, p, ul) { margin: 0; }
 .host-parcels p { color: var(--lozema-text-secondary); }
+/* Amounts that belong to one sum. The numbers stand below each other at the end. */
+.host-sums > div { justify-content: space-between; }
+.host-sums dt { min-inline-size: 0; }
+.host-sums dd { text-align: end; }
+.host-sums + .host-sums { margin-block-start: var(--lozema-space-3); padding-block-start: var(--lozema-space-3); border-block-start: 1px solid var(--lozema-border-default); }
+.host-sums ~ :is(.host-actions, .lz-callout) { margin-block-start: var(--lozema-space-3); }
+.host-ask .host-sums { margin-block: 0; }
+.host-fresh[aria-busy='true'] :is(dd, strong) { color: var(--lozema-text-secondary); }
 .host-chosen { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; }
 /* A page that is one table: the table fills the window below the header and scrolls inside. On a phone the page scrolls. */
 .lz-main > .host-screen { padding: 0; }
@@ -282,3 +292,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-choices :is(th, td) { padding: var(--lozema-space-2) var(--lozema-space-3); border-block-end: 1px solid var(--lozema-border-subtle); text-align: center; }
 .host-choices tr > :first-child { padding-inline-start: 0; text-align: start; }
 .host-choices tbody th { font-weight: 400; }
+.host-choice-line { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--lozema-space-1) var(--lozema-space-3); align-items: center; }
+/* How a letter to a customer reads. */
+.host-letter { padding: var(--lozema-space-4); }
+.host-letter + .host-letter { margin-block-start: var(--lozema-space-4); }
+.host-letter > * { margin-block: 0 var(--lozema-space-2); overflow-wrap: anywhere; }
