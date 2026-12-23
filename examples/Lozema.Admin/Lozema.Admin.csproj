@@ -9,6 +9,10 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);node_modules/**;package.json</DefaultItemExcludes>
     <NoWarn>$(NoWarn);CA1051;CA1515;CA1707</NoWarn>
   </PropertyGroup>
+  <!-- Files of the build. Both projects have them, and two files of one name stop a publish. -->
+  <ItemGroup>
+    <Content Update="package.json;tsconfig.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FluentMigrator.Runner.Postgres" />
     <PackageReference Include="Npgsql" />

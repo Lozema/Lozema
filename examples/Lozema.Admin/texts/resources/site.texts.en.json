@@ -328,13 +328,14 @@
       "Products": "Products",
       "Orders": "Orders",
       "People": "Users, roles and permissions",
-      "Audit": "Audit log",
       "ServerPart": "The server part is built and tested. There is no page yet.",
       "ProductPage": "Product page",
       "Texts": "Language and texts",
       "System": "System settings",
       "NotBuilt": "Not built yet.",
-      "TextsNote": "Works. Other servers show changed texts after a restart."
+      "TextsNote": "Works. Other servers show changed texts after a restart.",
+      "AuditLog": "Audit log",
+      "AuditNote": "Works, with filters and the values before and after a change. The daily chart, export and how long entries are kept are missing."
     },
     "Shell": {
       "Skip": "Skip to content",
@@ -345,6 +346,41 @@
       "Language": "Language",
       "AccountOf": "Account of {0}",
       "MyAccount": "My account"
+    },
+    "Audit": {
+      "Title": "Audit log",
+      "Help": "Read only. Secret values are never shown. Times are those of your device.",
+      "Search": "Search",
+      "SearchHint": "Person or record",
+      "AllPeople": "All users",
+      "AllActions": "All actions",
+      "AllTypes": "All types",
+      "From": "From",
+      "To": "To",
+      "Clear": "Clear filters",
+      "Refresh": "Refresh",
+      "Field": "Field",
+      "Change": "Change",
+      "Details": "Details of the change",
+      "NoValues": "No values",
+      "Server": "The server",
+      "Close": "Close"
+    },
+    "AuditActions": {
+      "Insert": "Added",
+      "Update": "Changed",
+      "Delete": "Deleted",
+      "PermissionChange": "Rights changed",
+      "PasswordChanged": "Password changed",
+      "TwoFactorEnabled": "Two-step sign-in on",
+      "TwoFactorDisabled": "Two-step sign-in off"
+    },
+    "AuditFields": {
+      "Roles": "Role",
+      "Rights": "Permission",
+      "GrantedRights": "Permission given",
+      "RefusedRights": "Permission refused",
+      "RecoveryCodes": "Recovery codes"
     }
   },
   "Enums": {

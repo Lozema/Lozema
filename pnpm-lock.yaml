@@ -52,6 +52,13 @@ importers:
         version: link:../../src/Lozema.React
 
   examples/Lozema.Admin:
+    dependencies:
+      '@lozema/core':
+        specifier: workspace:*
+        version: link:../../src/Lozema.Core
+      '@lozema/react':
+        specifier: workspace:*
+        version: link:../../src/Lozema.React
     devDependencies:
       '@serenity-is/corelib':
         specifier: 10.19.0

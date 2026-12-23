@@ -105,6 +105,7 @@ public static class AdminHost
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
         services.AddSingleton<AuditLog>();
+        services.AddSingleton<AuditNamesReader>();
         services.AddTransient<ProductBulk>();
         services.AddSingleton<DashboardFigures>();
         services.AddSingleton<Preferences>();

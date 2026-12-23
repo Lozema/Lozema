@@ -1,0 +1,18 @@
+@using Lozema.Admin.Audit
+@model AuditNames
+@{
+    ViewData["Title"] = AuditTexts.Title.ToString(Texts);
+}
+@section Head {
+  <partial name="_LozemaBridge" />
+  <script type="application/json" id="audit-names">@Html.Raw(Serenity.JSON.Stringify(Model).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
+  <script type="module" src="~/pages/Audit/AuditPage.js" asp-append-version="true"></script>
+}
+<div class="host-screen">
+  <header>
+    <h1 id="title">@AuditTexts.Title.ToString(Texts)</h1>
+    <p>@AuditTexts.Help.ToString(Texts)</p>
+  </header>
+  <div id="filters"></div>
+  <div id="entries" class="host-grid"></div>
+</div>

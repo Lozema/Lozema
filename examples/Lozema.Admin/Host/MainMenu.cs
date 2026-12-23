@@ -1,4 +1,5 @@
 using Lozema.Admin.Administration;
+using Lozema.Admin.Audit;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
 
@@ -17,6 +18,7 @@ public static class MainMenu
     [
         new(null, HostTexts.Home, "home", "~/"),
         new(ShellTexts.Administration, TextManagerTexts.Title, "globe", "~/texts", TextPermissions.Translate),
+        new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read),
         new(ShellTexts.MyAccount, SettingsTexts.Appearance, "palette", "~/account/appearance"),
         new(ShellTexts.MyAccount, AccountTexts.Sessions, "clock", "~/account/sessions"),
         new(ShellTexts.MyAccount, SecondFactorTexts.Title, "shield", "~/account/second-factor"),
