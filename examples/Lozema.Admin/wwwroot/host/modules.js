@@ -195,13 +195,13 @@ const connect = frame => {
       const to = typeof data.to === 'string' && URL.canParse(data.to, location.href) && new URL(data.to, location.href);
       if (to && to.origin === location.origin && (to.pathname === address || to.pathname.startsWith(`${address}/`))) location.assign(to);
     }
-    if (data.kind === 'call' && typeof data.action === 'string' && typeof data.body === 'string') {
+    if (data.kind === 'call' && /^[a-z0-9-]+$/.test(data.action) && typeof data.body === 'string') {
       const { id } = data;
       try {
         if (calls >= MOST_CALLS) throw new Problem(failed);
         calls++;
         try {
-          answer({ kind: 'answer', id, data: await call(encodeURIComponent(data.action), JSON.parse(data.body)) });
+          answer({ kind: 'answer', id, data: await call(data.action, JSON.parse(data.body)) });
         } finally {
           calls--;
         }

@@ -412,7 +412,8 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
             Obstacles = [.. newer.Obstacles.Select(obstacle => AddOnObstacleTexts.Of(obstacle, texts))],
             WaitsForApproval = waits,
         },
-        Problem = module.Problem is null ? null : AddOnObstacleTexts.Of(ModuleRefusalException.FromText(module.Problem), texts),
+        // An emergency stop is said once.
+        Problem = module.Problem is null || module.Problem == module.Stopped ? null : AddOnObstacleTexts.Of(ModuleRefusalException.FromText(module.Problem), texts),
         Address = runtime.Current.Running.TryGetValue(module.Id, out var running) && running.Runner.Registration.Find(ModuleCallKind.Page, "") is not null ? $"~/m/{module.Id}" : null,
     };
 }
