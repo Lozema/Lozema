@@ -25,9 +25,11 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-01.3 Direction, focus, type and motion base | Done | [#6](https://github.com/ornev-tech/Lozema/pull/6); `src/Lozema.Core/base/`, `tokens/layout.css`, `tests/browser/base.test.ts` |
 | IM-01.4 Arabic text functions | Done | [#9](https://github.com/ornev-tech/Lozema/pull/9); `src/Lozema.Core/text/`; its `cases.json` is also the test list for the database function |
 | IM-01.6 Logo | Done | [#8](https://github.com/ornev-tech/Lozema/pull/8); `src/Lozema.Core/logo/`, `tests/browser/logo.test.ts` |
-| AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
 | IM-02.1 Buttons and menus | Done | `src/Lozema.Core/components/actions/`, `src/Lozema.React/actions/`, `tests/browser/actions.test.ts`; live examples in `docs/library/examples/` |
 | IM-02.6 Old and new value, IM-04.2 Charts | Next | Stream C |
+| AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
+| AD-03.1 Arabic right to left from the server | Done | [#13](https://github.com/ornev-tech/Lozema/pull/13); `src/Lozema.AspNetCore/culture/`; `tests/dotnet/Lozema.Admin.Tests/LanguageTests.cs` |
+| AD-01.2 Migrations and fictional data | In review | `examples/Lozema.Admin/Migrations/`, command `demo-data`; `tests/dotnet/Lozema.Admin.Tests/DatabaseTests.cs` goes back and forward over each migration |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
 ## Workstreams and the folders they own
@@ -39,7 +41,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | A Foundation and CI | `build/`, `.github/`, `tests/`, `docs/development/` | IM-01.1, IM-01.5, staging | - |
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
 | C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-02.1, IM-02.6, IM-04.2 | IM-01.3 |
-| D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/` | AD-03.1, AD-01.2, AD-01.3 | - |
+| D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/` | AD-01.2, AD-01.3 | - |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
 
 ## Not real yet
@@ -55,6 +57,6 @@ In Haly White, `text-muted` on a selected row (2 pairs) and 18 pairs in Haly Blu
 
 ## Waiting for the owner
 
-- **Online staging of the application** needs a decision: a server or hosting service with HTTPS, a private address with sign-in, and a place for its secrets. GitHub Pages is not suitable, because it would be public and runs no server.
+- **Online staging of the application** needs a decision: a server or hosting service with HTTPS, a private address with sign-in, and a place for its secrets. GitHub Pages is not suitable, because it would be public and runs no server. The package itself is built, started and tested on every change; see [development/staging.md](development/staging.md).
 - Which proposed product fields are real (`study/v1/pilot-product-page/docs/REPORT.md`).
 - Merging `develop` into `main`, the Design Freeze and every release.

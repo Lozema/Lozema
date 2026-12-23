@@ -60,9 +60,10 @@ public sealed partial class DatabaseMigrator(IConfiguration configuration, ILogg
 
     private void Run(Action<IMigrationRunner> work)
     {
-        using var gate = new NpgsqlConnection(MigrationConnection);
+        // Without a pool, closing the connection releases the lock. A pooled one stays open and would keep the next server waiting.
+        using var gate = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(MigrationConnection) { Pooling = false }.ConnectionString);
         gate.Open();
-        using (var wait = new NpgsqlCommand($"SELECT pg_advisory_lock({LockId})", gate))
+        using (var wait = new NpgsqlCommand($"SELECT pg_advisory_lock({LockId})", gate) { CommandTimeout = 300 })
             wait.ExecuteNonQuery();
 
         using var services = new ServiceCollection()

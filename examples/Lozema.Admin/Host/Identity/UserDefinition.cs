@@ -10,6 +10,7 @@ public sealed class UserDefinition : IUserDefinition
     public required string DisplayName { get; init; }
     public required short IsActive { get; init; }
     public string? Email { get; init; }
+    public string? Language { get; init; }
     public string? PasswordHash { get; init; }
     public string? PasswordSalt { get; init; }
 
