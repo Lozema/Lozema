@@ -13,5 +13,5 @@ export function OrderQuery({ page, value, onChange }: { page: PageData; value: s
 }
 
 export function OrderGroups({ value, onChange }: { value: readonly string[]; onChange: (groups: string[]) => void }) {
-  return <GroupingBar columns={GROUPS.map(id => ({ id, title: title(id) }))} value={value} max={2} onChange={onChange} />;
+  return <GroupingBar columns={GROUPS.map(id => ({ id, title: title(id) }))} value={value} max={2} canDrop={false} onChange={onChange} />;
 }
