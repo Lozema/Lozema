@@ -134,7 +134,7 @@ There is no mail server at the start, and everything else works without one. `/s
 
 ## Activity of one person
 
-`/people/{id}/activity` (right `Administration:Security`) shows the sign-ins and sessions of the last 90 days, and with `Audit:Read` also what the person changed and what was changed in the account. `PersonSession/End` ends one session or all of them by the rules of `AccessRules`, and writes it to the audit log. The page gets a hash of each session, never its id. Failed sign-ins are only in the log of the server.
+`/people/{id}/activity` (right `Administration:Security`) shows the sign-ins and sessions of the last 90 days, and with `Audit:Read` also what the person changed and what was changed in the account. `PersonSession/End` ends one session or all of them by the rules of `AccessRules`, and writes it to the audit log. The page gets a hash of each session, never its id. Failed sign-ins are not kept; the log of the server says when an address was blocked for too many of them.
 
 ## State of the modules
 
