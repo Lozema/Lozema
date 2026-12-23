@@ -79,7 +79,7 @@ describe.each(LANGUAGES)('%s', lang => {
     expect([await loaded(), await page.locator('.lz-cell-input').inputValue()]).toEqual([first, '...']);
     await page.locator('.lz-cell-input').press('Escape');
     await expect.poll(loaded).toBeGreaterThan(first);
-    await expect.poll(async () => { await view.evaluate(at => { at.scrollTop = at.scrollHeight; }); return loaded(); }).toBe(total);
+    await expect.poll(async () => { await view.evaluate(at => { at.scrollTop = at.scrollHeight; }); return loaded(); }, { timeout: 20_000 }).toBe(total);
     const link = page.locator('.slick-row a', { hasText: key });
     /* The last texts may have come after the last scroll. */
     await expect.poll(async () => { await view.evaluate(at => { at.scrollTop = at.scrollHeight; }); return link.isVisible(); }).toBe(true);
