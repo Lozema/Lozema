@@ -11,10 +11,12 @@ export interface CalendarProps extends Limits {
   onChange: (value: string) => void;
   /** Days from here to there are marked, both included. */
   range?: { from: string | null; to: string | null } | undefined;
+  /** Several separate days. A press on a chosen one is for the page to take it back. */
+  days?: readonly string[] | undefined;
 }
 
 /** One month. Arrow keys move by day and week, Home and End within the week, PageUp and PageDown by month, with Shift by year. */
-export function Calendar({ value, onChange, range, min, max }: CalendarProps) {
+export function Calendar({ value, onChange, range, days: chosen, min, max }: CalendarProps) {
   const reader = useReader();
   const texts = useTexts();
   const { weekStart = 0, hijri } = useDateSettings();
@@ -46,7 +48,7 @@ export function Calendar({ value, onChange, range, min, max }: CalendarProps) {
     move(to);
   };
   const isInRange = (date: string) => Boolean(range?.from && range.to && date >= range.from && date <= range.to);
-  const isChosen = (date: string) => date === value || date === range?.from || date === range?.to;
+  const isChosen = (date: string) => date === value || date === range?.from || date === range?.to || Boolean(chosen?.includes(date));
   const isOff = (date: string) => isOutside(date, { min, max });
   const week = Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(day, weekStart), i));
   return (

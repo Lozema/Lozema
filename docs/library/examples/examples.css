@@ -1,4 +1,5 @@
 @import "../../../src/Lozema.Core/components/charts/charts.css";
+@import "../../../src/Lozema.Core/components/advanced-forms/advanced-forms.css";
 
 /* The page around the examples. The components bring their own look. */
 .lib-page {
