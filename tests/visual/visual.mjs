@@ -33,6 +33,11 @@ async function capture(root, sabotage = '') {
           void select.offsetWidth;
           select.style.removeProperty('display');
         }
+        /* A grid measures itself once more about 200 ms after it was made, and drops rows. A picture taken at that moment differs. */
+        if (document.querySelector('.slick-container')) await new Promise(done => {
+          let timer = setTimeout(done, 500);
+          new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 500); }).observe(document.body, { childList: true, subtree: true });
+        });
       });
       for (const theme of THEMES) {
         await page.evaluate(t => { document.documentElement.dataset.lzTheme = t; return document.fonts.ready; }, theme);
