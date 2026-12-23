@@ -197,6 +197,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
   .lz-main > .full-height-page section.content { block-size: 100%; min-block-size: 0; }
 }
 .lz-main > .full-height-page section.content { padding: 0; background: none; }
+/* See TextPage.ts. */
+.host-late { visibility: hidden; }
 .full-height-page + .host-version { margin-block-start: var(--lozema-space-2); }
 .lz-main > .host-record { margin-inline: 0; padding: 0; }
 .lz-main > .host-parts { margin-block-start: var(--lozema-space-4); }
