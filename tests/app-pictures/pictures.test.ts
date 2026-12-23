@@ -20,6 +20,8 @@ let browser: Browser;
 let records: { product: number; order: number; person: number };
 beforeAll(async () => {
   browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  /* The page of people shows who has signed in, so everyone does before the first picture. */
+  for (const person of ['app-ar', 'app-en', 'demo-viewer'] as const) await (await open(browser, person, '/health/live')).context().close();
   records = sql(`SELECT json_build_object('product', (SELECT min("ProductId") FROM "Products"), 'order', (SELECT min("OrderId") FROM "Orders"), 'person', (SELECT "UserId" FROM "Users" WHERE "Username" = 'demo-editor'))`);
 });
 afterAll(async () => { await browser?.close(); });
