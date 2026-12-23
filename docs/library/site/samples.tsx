@@ -3,6 +3,7 @@
    puts the words of the page in place of t(). Import names must be those that an application uses. */
 import { formatMoney, iconNames, type IconName } from '@lozema/core';
 import * as L from '@lozema/react';
+import * as Choices from '@lozema/react/advanced-choices';
 import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
@@ -657,4 +658,35 @@ export const MonthPicker: Sample = ({ t }) => {
 export const InlineEdit: Sample = ({ t }) => {
   const [name, setName] = useState(t('عملاء الرياض', 'Customers in Riyadh'));
   return <Advanced.InlineEdit label={t('اسم القائمة', 'Name of the list')} value={name} onSave={setName} />;
+};
+
+/* ---------- advanced choices ---------- */
+export const TreeSelect: Sample = ({ t }) => {
+  const [value, setValue] = useState<string | null>('mesh');
+  const items = [{ value: 'office', text: t('أثاث المكتب', 'Office furniture'), items: [{ value: 'chairs', text: t('كراسي', 'Chairs'), items: [{ value: 'mesh', text: t('ظهر شبكي', 'Mesh back') }] }, { value: 'desks', text: t('مكاتب', 'Desks') }] }, { value: 'light', text: t('إضاءة', 'Lighting') }];
+  return <L.Field label={t('التصنيف', 'Category')}><Choices.TreeSelect items={items} value={value} onChange={setValue} /></L.Field>;
+};
+
+export const TreeMultiSelect: Sample = ({ t }) => {
+  const [value, setValue] = useState(['mesh']);
+  const items = [{ value: 'chairs', text: t('كراسي', 'Chairs'), items: [{ value: 'mesh', text: t('ظهر شبكي', 'Mesh back') }, { value: 'leather', text: t('جلد', 'Leather') }] }, { value: 'desks', text: t('مكاتب', 'Desks') }];
+  return <L.Field label={t('يظهر في', 'Shown in')}><Choices.TreeMultiSelect items={items} value={value} onChange={setValue} /></L.Field>;
+};
+
+export const TransferList: Sample = ({ t }) => {
+  const [value, setValue] = useState(['read']);
+  const items = [{ value: 'read', text: t('عرض الطلبات', 'See orders') }, { value: 'write', text: t('تعديل الطلبات', 'Change orders') }, { value: 'audit', text: t('سجل التدقيق', 'Audit log') }];
+  return <L.Field group label={t('صلاحيات الدور', 'Rights of the role')}><Choices.TransferList items={items} value={value} onChange={setValue} /></L.Field>;
+};
+
+export const FilterBuilder: Sample = ({ t }) => {
+  const [filter, setFilter] = useState<Choices.FilterGroup>({ match: 'all', rules: [{ field: 'Total', operator: 'more', value: 500 }] });
+  const fields: Choices.FilterField[] = [{ name: 'CustomerName', text: t('العميل', 'Customer'), type: 'text' }, { name: 'Total', text: t('الإجمالي', 'Total'), type: 'number' }, { name: 'OrderDate', text: t('التاريخ', 'Date'), type: 'date' }];
+  return (
+    <>
+      <Choices.FilterBuilder fields={fields} value={filter} onChange={setFilter} />
+      {/* For the server: request.Criteria */}
+      <p><code className="lz-ltr">{Choices.isFilterComplete(filter) ? JSON.stringify(Choices.toCriteria(filter, fields)) : '...'}</code></p>
+    </>
+  );
 };

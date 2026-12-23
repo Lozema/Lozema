@@ -128,5 +128,11 @@ export const groups = [
     part('MonthPicker', 'اختيار الشهر', 'Month picker', 'شهر كامل، مثل فترة تقرير.', 'A whole month, such as the period of a report.'),
     part('InlineEdit', 'تعديل في المكان', 'Inline edit', 'نص يُعدّل في مكانه. Enter يحفظ وEscape يعيد النص القديم.', 'A text that is changed where it stands. Enter saves, Escape brings the old text back.'),
   ] },
+  { id: 'advanced-choices', icon: 'filter', from: '@lozema/react/advanced-choices', ar: 'اختيارات متقدمة', en: 'Advanced choices', tests: ['advanced-choices'], parts: [
+    part('TreeSelect', 'الاختيار من شجرة', 'Tree select', 'عنصر واحد من قائمة متفرعة، مثل التصنيفات. فيها بحث، ويظهر المسار كاملًا.', 'One item of a tree, such as a category. It can be searched and shows the whole path.'),
+    part('TreeMultiSelect', 'اختيار عدة عناصر من شجرة', 'Tree select for several', 'اختيار الفرع يختار كل ما تحته.', 'Choosing a branch chooses all that is below it.'),
+    part('TransferList', 'قائمتا النقل', 'Transfer list', 'اختيار عناصر كثيرة بنقلها من قائمة إلى أخرى، مثل صلاحيات دور.', 'Chooses many items by moving them from one list to the other, such as the rights of a role.'),
+    part('FilterBuilder', 'منشئ التصفية', 'Filter builder', 'شروط يركّبها المستخدم، ومجموعات يكفي فيها شرط واحد. للتصفية المعتادة استخدم FilterBar.', 'Conditions that a person puts together, with groups where one is enough. For the usual filters use FilterBar.'),
+  ] },
 ];
 export const parts = groups.flatMap(group => group.parts.map(one => ({ ...one, group })));
