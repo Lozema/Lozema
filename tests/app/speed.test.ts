@@ -1,10 +1,11 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { isChromium, launch } from '../lib/browser.mjs';
 import { open, sql } from './app.ts';
 
 /* QA-03.1: the real pages against the limits of study/v1/results/quality-plan.md, on a phone with a usual mobile connection and an empty cache. */
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 const KB = 1024;
@@ -61,7 +62,8 @@ const PAGES = [
   { address: () => '/account/sessions', react: false },
 ];
 
-describe('a first visit on a phone', () => {
+/* Only Chromium can slow its connection and count what it receives and how far things move. */
+describe.runIf(isChromium)('a first visit on a phone', () => {
   test.each(PAGES.map(page => [page.address.toString().match(/\/[a-z/]+/)![0], page] as const))('%s', async (_, { address, react, moves }) => {
     const { page, seen, files } = await visit(address());
     const sum = (wanted: (file: (typeof files)[number]) => boolean) => files.filter(wanted).reduce((all, { bytes }) => all + bytes, 0);

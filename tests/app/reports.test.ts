@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { LANGUAGES, open, sql } from './app.ts';
 import { check } from './check.ts';
 
@@ -11,7 +12,7 @@ const words = {
 } as const;
 
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 describe.each(LANGUAGES)('%s', lang => {

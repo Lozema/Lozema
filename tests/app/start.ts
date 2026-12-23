@@ -1,9 +1,13 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
 import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import type { TestProject } from 'vitest/node';
+import { isChromium } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
 /** What every test of the application gets from `inject('app')`. */
@@ -23,6 +27,28 @@ const freePort = () => new Promise<number>(resolve => {
     s.close(() => resolve(port));
   });
 });
+
+/* Safari and Firefox keep the cookies of a sign-in only on a secure address, so there stands what stands before the application on a server: a proxy that ends HTTPS. */
+async function secure(to: number): Promise<https.Server> {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'lozema-key-'));
+  try {
+    const [key, cert] = ['key.pem', 'cert.pem'].map(name => path.join(folder, name)) as [string, string];
+    const r = spawnSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost', '-keyout', key, '-out', cert], { encoding: 'utf8' });
+    if (r.status !== 0) throw new Error(`openssl: ${r.error?.message ?? r.stderr}`);
+    const server = https.createServer({ key: fs.readFileSync(key), cert: fs.readFileSync(cert) }, (request, response) => {
+      const passed = http.request({ host: '127.0.0.1', port: to, method: request.method, path: request.url, headers: { ...request.headers, 'x-forwarded-proto': 'https' } }, answer => {
+        response.writeHead(answer.statusCode!, answer.headers);
+        answer.pipe(response);
+      });
+      passed.on('error', () => { response.destroy(); });
+      request.pipe(passed);
+    });
+    await new Promise<void>(resolve => { server.listen(0, 'localhost', resolve); });
+    return server;
+  } finally {
+    fs.rmSync(folder, { recursive: true });
+  }
+}
 
 /* Runs once before all tests: the published application, a new database, the invented data, and two administrators, because the
    language stays with the person. The database is removed at the end. */
@@ -58,7 +84,10 @@ export default async function start(project: TestProject) {
   };
 
   let app: ChildProcess | undefined;
+  let proxy: https.Server | undefined;
   const stop = async () => {
+    proxy?.closeAllConnections();
+    proxy?.close();
     if (app && app.exitCode === null) {
       const ended = new Promise(resolve => { app!.once('exit', resolve); });
       app.kill('SIGTERM');
@@ -85,7 +114,8 @@ export default async function start(project: TestProject) {
       if (!ready) await new Promise(r => { setTimeout(r, 250); });
     }
     if (!ready) throw new Error(`The application does not answer: ${log}`);
-    project.provide('app', { url, password, database });
+    if (!isChromium) proxy = await secure(port);
+    project.provide('app', { url: proxy ? `https://localhost:${(proxy.address() as net.AddressInfo).port}` : url, password, database });
   } catch (error) {
     await stop();
     throw error;
