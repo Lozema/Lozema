@@ -8,6 +8,7 @@ import { actions, actionsOpen } from './actions';
 import { change, changeAudit, changePairs } from './change';
 import { choices, searching, searchingFull } from './choices';
 import { dates, datesHijri } from './dates';
+import { confirmOpen, dialogOpen, dialogs, panelOpen, record, records } from './dialogs';
 import { feedback, missing } from './feedback';
 import { fields, secrets } from './fields';
 import { shared } from './shared';
@@ -17,7 +18,7 @@ import './examples.css';
 /** One page of examples. The library site, the pictures, the accessibility check and the keyboard tests show the same ones. */
 export type Example = (t: (ar: string, en: string) => string) => ReactNode;
 
-const examples: Record<string, Example> = { shared, actions, 'actions-open': actionsOpen, change, 'change-pairs': changePairs, 'change-audit': changeAudit, fields, secrets, choices, searching, 'searching-full': searchingFull, dates, 'dates-hijri': datesHijri, feedback, missing };
+const examples: Record<string, Example> = { shared, actions, 'actions-open': actionsOpen, change, 'change-pairs': changePairs, 'change-audit': changeAudit, fields, secrets, choices, searching, 'searching-full': searchingFull, dates, 'dates-hijri': datesHijri, feedback, missing, dialogs, 'dialog-open': dialogOpen, 'confirm-open': confirmOpen, 'panel-open': panelOpen, record, records };
 
 /* <main data-example="shared"></main> in a page with lang and dir. The page is complete when the script has run. */
 for (const place of document.querySelectorAll<HTMLElement>('[data-example]')) {
