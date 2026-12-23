@@ -73,9 +73,9 @@ public sealed class AccessRulesTests(AdminServer server)
         Assert.Equal((0, false), (await CountAsync(), await HasAsync(more)));
 
         await DoneAsync(officer, "UserRole/ChangePeople", new { RoleId = role, Add = new[] { person, more } });
-        var entries = await server.Database.ReadAsync<long>("""SELECT count(*) FROM "AuditEntries" """);
+        var entries = await server.Database.ReadAsync<long>($"""SELECT count(*) FROM "AuditEntries" WHERE "RecordId" = '{person}'""");
         await DoneAsync(officer, "UserRole/ChangePeople", new { RoleId = role, Add = new[] { person } });
-        Assert.Equal((2, true, entries), (await CountAsync(), await HasAsync(more), await server.Database.ReadAsync<long>("""SELECT count(*) FROM "AuditEntries" """)));
+        Assert.Equal((2, true, entries), (await CountAsync(), await HasAsync(more), await server.Database.ReadAsync<long>($"""SELECT count(*) FROM "AuditEntries" WHERE "RecordId" = '{person}'""")));
         await DoneAsync(officer, "UserRole/ChangePeople", new { RoleId = role, Remove = new[] { more } });
         Assert.Equal((1, false), (await CountAsync(), await HasAsync(more)));
 

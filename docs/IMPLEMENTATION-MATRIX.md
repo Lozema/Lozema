@@ -89,8 +89,8 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **QA-01.1** Full automated run from a clean checkout | n/a | n/a | n/a | Part | n/a | In progress | CI does it on every change; the written record comes at the end |
 | **QA-02.1** Checks by people, devices and screen readers | n/a | n/a | n/a | No | n/a | Needs people | Firefox and WebKit run automatically soon; real devices and screen readers need people |
 | **QA-02.2** Picture comparison with the baseline | n/a | n/a | n/a | Part | n/a | In progress | Components are compared on every change. The pages of the application are not |
-| **QA-03.1** Speed, security and license checks | n/a | n/a | n/a | Part | n/a | In progress | Speed of the pages, and proof for each of the 20 security controls in one list |
+| **QA-03.1** Speed, security and license checks | n/a | n/a | n/a | Part | n/a | In progress | Files are sent compressed and kept by the browser. Left: lists that move while they load, a lasting check of the pages, and proof for each of the 20 security controls in one list |
 | **QA-05.1** Branding and naming audit | n/a | n/a | n/a | Part | n/a | In progress | Pages, all 1,030 texts, exports and packages were read, see `study/v1/results/branding/`. A person still looks at the pictures, in the one visual review |
 | **QA-06.1** Evidence for the Design Freeze | n/a | n/a | n/a | No | n/a | Not started | Final status of all 74 findings. The freeze itself is the owner's |
-| **QA-06.2** Default theme | Yes | Yes | Yes | Part | Yes | In progress | Haly Teal is the default. The test of the way back is missing |
+| **QA-06.2** Default theme | Yes | Yes | Yes | Yes | Yes | Done | Haly Teal is the default. One setting changes it, `Appearance:DefaultTheme`; chosen themes stay, and the way back is tested |
 | **QA-04.1** Release candidate and way back | n/a | n/a | n/a | No | n/a | Blocked | Waits for the owner: Design Freeze and release |

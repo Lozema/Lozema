@@ -1,13 +1,14 @@
 @using Lozema.Admin.Settings
 @model Appearance
+@inject Preferences Preferences
 @{
     ViewData["Title"] = SettingsTexts.Appearance.ToString(Texts);
     var cards = new (string Name, LocalText Title, LocalText Help, string Value, string Default, (string Value, LocalText Text)[] Options)[]
     {
-        (nameof(Model.Theme), SettingsTexts.Theme, SettingsTexts.ThemeHelp, Model.Theme, Appearance.Default.Theme, [.. SettingsTexts.Themes]),
-        (nameof(Model.GridDensity), SettingsTexts.GridDensity, SettingsTexts.GridDensityHelp, Model.GridDensity, Appearance.Default.GridDensity,
+        (nameof(Model.Theme), SettingsTexts.Theme, SettingsTexts.ThemeHelp, Model.Theme, Preferences.Defaults.Theme, [.. SettingsTexts.Themes]),
+        (nameof(Model.GridDensity), SettingsTexts.GridDensity, SettingsTexts.GridDensityHelp, Model.GridDensity, Preferences.Defaults.GridDensity,
             [(Appearance.Compact, SettingsTexts.Compact), (Appearance.Comfortable, SettingsTexts.Comfortable)]),
-        (nameof(Model.RecordLayout), SettingsTexts.RecordLayout, SettingsTexts.RecordLayoutHelp, Model.RecordLayout, Appearance.Default.RecordLayout,
+        (nameof(Model.RecordLayout), SettingsTexts.RecordLayout, SettingsTexts.RecordLayoutHelp, Model.RecordLayout, Preferences.Defaults.RecordLayout,
             [(Appearance.Tabbed, SettingsTexts.Tabbed), (Appearance.Classic, SettingsTexts.Classic)]),
     };
     var switches = new (string Name, LocalText Title, LocalText Help, bool On)[]

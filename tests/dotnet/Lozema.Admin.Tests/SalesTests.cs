@@ -484,17 +484,17 @@ public sealed class SalesTests(AdminServer server)
     public async Task A_yes_or_no_condition_and_one_on_a_number_pick_the_right_people()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
-        // Other tests add people meanwhile, so only the ones that are there now are counted.
-        var newest = await server.Database.ReadAsync<int>("""SELECT max("UserId") FROM "Users" """);
-        var all = await CountAsync("""[["UserId"], ">", 0]""");
-        var active = await CountAsync("""[["IsActive"], "in", [[1]]]""");
-        Assert.True(active > 0);
-        Assert.Equal(all, active + await CountAsync("""[["IsActive"], "in", [[0]]]"""));
-        Assert.Equal(all, await CountAsync("""[["HasSecondFactor"], "in", [[true]]]""") + await CountAsync("""[["HasSecondFactor"], "in", [[false]]]"""));
+        // Other tests add and change people meanwhile, so it has three of its own.
+        foreach (var name in new[] { "test-condition-on", "test-condition-too", "test-condition-off" })
+            server.AddPerson(name);
+        await server.Database.ReadAsync<int>("""UPDATE "Users" SET "IsActive" = 0 WHERE "Username" = 'test-condition-off'""");
+        Assert.Equal(3, await CountAsync("""[["UserId"], ">", 0]"""));
+        Assert.Equal((2, 1), (await CountAsync("""[["IsActive"], "in", [[1]]]"""), await CountAsync("""[["IsActive"], "in", [[0]]]""")));
+        Assert.Equal((0, 3), (await CountAsync("""[["HasSecondFactor"], "in", [[true]]]"""), await CountAsync("""[["HasSecondFactor"], "in", [[false]]]""")));
 
         async Task<int> CountAsync(string condition)
         {
-            using var answer = await AdminServer.CallAsync(admin, "/Services/Administration/User/List", $$"""{"Take":1,"Criteria":[{{condition}},"and",[["UserId"],"<=",{{newest}}]]}""");
+            using var answer = await AdminServer.CallAsync(admin, "/Services/Administration/User/List", $$"""{"Take":1,"Criteria":[{{condition}},"and",[["Username"],"like","test-condition-%"]]}""");
             var body = JsonSerializer.Deserialize<JsonElement>(await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
             return body.GetProperty("TotalCount").GetInt32();
         }

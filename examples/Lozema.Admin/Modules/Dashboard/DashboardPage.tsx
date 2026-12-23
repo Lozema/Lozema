@@ -118,7 +118,7 @@ function Activity() {
   const part = usePart<ListResponse<Entry>>('Audit/AuditEntry/List', { Take: SHOWN, Sort: ['Time DESC'] });
   return (
     <Card title={text('Activity')} link={{ href: 'audit', text: text('AllActivity') }}>
-      <Shown part={part}>{({ Entities = [] }) => Entities.length === 0 ? <p>{text('NoActivity')}</p> : <Suspense fallback={<Skeleton />}><LatestChanges entries={Entities} names={page} /></Suspense>}</Shown>
+      <Shown part={part}>{({ Entities = [] }) => <Suspense fallback={<Skeleton />}><LatestChanges entries={Entities} names={page} /></Suspense>}</Shown>
     </Card>
   );
 }
