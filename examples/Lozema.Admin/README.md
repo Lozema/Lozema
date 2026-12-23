@@ -30,6 +30,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Data:Default:ConnectionString` | The database, for the running application |
 | `Data:Migrations:ConnectionString` | Optional. A second database user that may change tables, used only by migrations |
 | `Database:MigrateOnStart` | On in development. Elsewhere the server refuses to start on a database that is behind |
+| `Audit:ArchiveDaily` | On by default. The server moves audit entries older than 12 months to the archive, a minute after its start and then once a day |
 | `Database:AllowDemoData` | Allows the command `demo-data`. On in development. Never set it for a database with real people |
 | `DataProtection:FolderPath` | Where the keys that protect cookies are kept. Needed when more than one server runs, or people are signed out at each restart. **Keep and back up this folder:** without it the second step of everyone stops working, and only recovery codes help |
 | `UploadSettings:Path` | A folder the application may write to, `App_Data/upload` by default. It is made at the first save, although nothing is uploaded yet |
@@ -43,6 +44,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `migrate-down <version> --accept-data-loss` | Goes back to a version; `0` removes every table and its data |
 | `create-admin <username>` | Creates the first administrator, and refuses when there is one |
 | `second-step-off <username>` | For a person who lost both the phone and the recovery codes, when no other administrator can do it on the page of people. Ends all their sessions |
+| `archive-audit` | Moves audit entries older than 12 months to the archive now, and says how many |
 | `demo-data` | Adds 500 invented people, the roles manager, editor and viewer with their rights, and 68 invented products in 8 categories with 520 orders. Prints one password for `demo-manager`, `demo-editor` and `demo-viewer`, or takes `Lozema_DemoPassword`. A second run finds them, adds nothing and still succeeds. Refuses when the database has other people besides administrators, and always when `ASPNETCORE_ENVIRONMENT` is `Production` |
 
 `/health/live` answers when the process runs. `/health/ready` also needs the database with every migration.
@@ -94,13 +96,21 @@ People can turn on a second step with any authenticator app. They scan a QR code
 
 ## Audit log
 
-`AuditEntries` holds who changed what, when, and each field before and after, written in the transaction of the change. The database refuses to change or remove an entry. `Services/Audit/AuditEntry/List` reads it, with the right `Audit:Read`.
+`AuditEntries` holds who changed what, when, and each field before and after, written in the transaction of the change. `Services/Audit/AuditEntry/List` reads it, with the right `Audit:Read`.
 
 - A row with `DataAuditLog` is logged by the save and delete handlers. A test fails when a saved row lacks it. Code that changes a table with its own SQL calls `AuditLog.Write` itself.
 - Fields that are never sent out (`MinSelectLevel.Never`) are never logged. `Audited(KeepValues = false)` writes that a field changed, without its values; passwords and recovery codes use that.
 - Changes have no names in a language: a screen shows the field in the language of its reader. Moments are in UTC.
 - Not logged: signing in and out, which `Sessions` holds; the chosen language; everything that `demo-data` adds.
 - Entries are never deleted. That is the safe state until the owner decides how long they are kept.
+
+### Archive, period and holds
+
+- **Archive.** Entries older than 12 months move from `AuditEntries` to `AuditArchive`, unchanged and with their numbers. The view `AuditRecords` shows both. List, chart and export read the archive with `WithArchive`, under the same right; the page has it as the filter "Scope", and turns it on by itself for older days. The history of a record always reads both. A migration that adds a column to one table must add it to the other and make the view again.
+- **Append-only.** Triggers refuse every change, and every removal except one: an entry leaves `AuditEntries` when it is older than 12 months and an equal copy is in the archive. The archive takes only such copies and lets nothing out. The user of the application cannot switch this off, because it does not own the tables; that needs the second database user of `Data:Migrations:ConnectionString`. With one database user for both, that user could.
+- **Period.** `AuditRetention` holds the years for each company, 5 at first, changed at `/audit/retention` with the right `Audit:Retention` beside `Audit:Read`, and the password again. **Nothing deletes an entry.** The page only counts those past the period. Deleting would need a migration that opens the archive, and the owner's own words.
+- **Holds.** A hold in `AuditHolds` keeps entries past their period: the whole log, or one type, one record, one person, some days, or these together. It is released once, with a reason, and never deleted.
+- Every change of the period and of a hold is an entry of the log itself. Entries do not say which company they belong to; there is one company so far.
 
 `tests/browser/data/audit-entries.json` holds entries that this code saved. After a wanted change, write it again with `LOZEMA_WRITE_SAMPLES=1` and the tests of this application.
 

@@ -469,7 +469,7 @@
     },
     "Retention": {
       "Title": "Audit log retention",
-      "Help": "No entry is deleted now. The retention period only shows which entries have reached its end.",
+      "Help": "No entries are deleted for now. The retention period only shows which entries have reached its end.",
       "Back": "Audit log",
       "Period": "Retention period",
       "PeriodHelp": "Counted from the time of each entry. Every change of it is recorded in the audit log.",

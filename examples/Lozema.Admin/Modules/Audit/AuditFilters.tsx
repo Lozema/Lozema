@@ -26,7 +26,7 @@ export function AuditFilters({ names, fields, people, filters, onChange, onRefre
         <Field label={say('Site.Audit.From')}><DatePicker value={filters.from} max={filters.to ?? undefined} onChange={(from, problem) => { if (!problem) change({ from }); }} /></Field>
         <Field label={say('Site.Audit.To')}><DatePicker value={filters.to} min={filters.from ?? undefined} onChange={(to, problem) => { if (!problem) change({ to }); }} /></Field>
         {/* Older days bring the archive by themselves. */}
-        <Field label={say('Site.Audit.Scope')}><Select items={[{ value: 'yes', text: say('Site.Audit.WithArchive') }]} value={needsArchive ? 'yes' : filters.archive} disabled={needsArchive} placeholder={say('Site.Audit.LastYear')} onChange={archive => change({ archive })} /></Field>
+        <Field className="host-short" label={say('Site.Audit.Scope')}><Select items={[{ value: 'yes', text: say('Site.Audit.WithArchive') }]} value={needsArchive ? 'yes' : filters.archive} disabled={needsArchive} placeholder={say('Site.Audit.LastYear')} onChange={archive => change({ archive })} /></Field>
       </FilterBar>
       <details className="host-more-below" onToggle={event => setByDay(event.currentTarget.open)}>
         <summary>{say('Site.Audit.ByDay')}</summary>
