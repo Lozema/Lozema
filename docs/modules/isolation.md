@@ -85,7 +85,7 @@ Installing, agreeing, updating, stopping and removing stand in the audit log.
 | `Modules:Isolation:IdleMinutes` | A process that nobody used for so long is stopped. Default: 10 |
 | `Modules:Isolation:StorageMegabytes` | Default: 1024 |
 
-**The staging server** has 768 MB for the application and 512 MB with 40 connections for PostgreSQL. That carries `MostProcesses: 2`, not the default. Its database user has no `CREATEROLE` yet, so closed modules are refused there until the owner grants it, see [OWNER-BLOCKERS.md](../OWNER-BLOCKERS.md). Nobody has tried one there.
+**The staging server** has 768 MB for the application and 512 MB with 40 connections for PostgreSQL. That carries `MostProcesses: 2`, not the default. The owner gave its database user `CREATEROLE` on 2026-12-23. The application checks that right when a closed module is installed, not when it starts, so a deployment does not show it. Nobody has tried a closed module there: the public key of a publisher is still missing, see [OWNER-BLOCKERS.md](../OWNER-BLOCKERS.md).
 
 **A password of the web server in front of the application** (Basic Auth), as staging has, is not sent for scripts and fonts of a closed frame. Free `/host/`, `/_content/` and `/m/*/files/` from it, which hold nothing secret, or pages of closed modules stay without their styles and scripts.
 

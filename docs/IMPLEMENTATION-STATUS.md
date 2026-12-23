@@ -91,7 +91,7 @@ Ordered by the owner on 2026-12-23, beside the 54 tasks and not counted among th
 
 The optional usage report of the core belongs to the same order: off until an administrator agrees, and without a receiver it cannot be sent at all. `examples/Lozema.Admin/Modules/Settings/Usage/`; `UsageReportTests.cs`, `tests/app/usage-report.test.ts`; [usage-report.md](usage-report.md). **Missing:** the receiver, which belongs to the console.
 
-Commercial modules and the owner's console never enter this repository. They wait for the private repository `Lozema-Enterprise`, see [ROADMAP.md](ROADMAP.md) and [OWNER-BLOCKERS.md](OWNER-BLOCKERS.md).
+Commercial modules and the owner's console never enter this repository. They are built in the private repository `Lozema-Enterprise`, which exists since 2026-12-23, see [ROADMAP.md](ROADMAP.md).
 
 ## Not real yet
 
