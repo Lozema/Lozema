@@ -35,6 +35,17 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** two columns, "before" and "after". Easier to compare many fields, but too wide for the panel and for phones.
 - **Task and pull request:** AD-05.2, #113
 
+### 15. Short name of the saved views on a phone
+
+![Arabic](review/15-saved-views-phone-ar.png) ![English](review/15-saved-views-phone-en.png)
+
+- **Where:** https://staging.lozema.com/orders on a phone.
+- **Question:** may the button show only the name of the view on a phone, without the word "Views"?
+- **Built meanwhile:** yes, so that it shares a line with the export. Screen readers still hear the whole name, and wide screens show it.
+- **Also:** the row under the pointer has a light background now, in every list.
+- **Other way:** the full name, which takes a line of its own.
+- **Task and pull request:** IM-04.4, #132
+
 ## Decided
 
 No entry yet.
