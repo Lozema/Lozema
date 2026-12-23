@@ -116,6 +116,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** in the menu beside the export on a phone, where it is harder to find.
 - **Task and pull request:** AD-04.2, #125
 
+### 20. The page for add-on modules
+
+![Arabic](review/20-modules-ar.png) ![English](review/20-modules-en.png)
+
+- **Where:** https://staging.lozema.com/modules, and the side menu.
+- **Question:** may the page be called "Add-on modules" (الوحدات الإضافية) and stand under "Administration"? The pages of installed modules then stand in a menu group of their own, "Modules" (الوحدات), above "Administration".
+- **Built meanwhile:** yes. The group appears only when an installed module has a page that the person may open.
+- **Other way:** a tab of the system settings, and the pages of modules at the end of the menu.
+- **Task and pull request:** module system, phase 1
+
 ## Decided
 
 No entry yet.

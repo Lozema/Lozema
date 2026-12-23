@@ -1,0 +1,100 @@
+using System.Data.Common;
+
+namespace Lozema.Modules.Hosting;
+
+/// <summary>What the application adds to the installation of modules. It registers one of these.</summary>
+public interface IModuleHost
+{
+    /// <summary>The version that <c>core</c> in a manifest is compared with.</summary>
+    SemanticVersion CoreVersion { get; }
+
+    /// <summary>
+    /// Writes to the audit log that somebody changed a module, in the transaction of the change.
+    /// </summary>
+    /// <param name="action">A name from <see cref="ModuleActions"/>.</param>
+    /// <param name="before">The version before, or null.</param>
+    /// <param name="after">The version after, or null.</param>
+    void Record(DbConnection connection, string action, ModuleManifest module, SemanticVersion? before, SemanticVersion? after);
+
+    /// <summary>Forgets everything about the rights of a module that is removed.</summary>
+    void ForgetRights(DbConnection connection, ModuleManifest module);
+
+    /// <summary>
+    /// The next events of the core after a number, the oldest first. An event may appear only when every event with a smaller number is there too.
+    /// </summary>
+    Task<IReadOnlyList<NumberedEvent>> CoreEventsAsync(DbConnection connection, long after, int most, CancellationToken cancellationToken);
+
+    /// <summary>The number of the newest event of the core.</summary>
+    Task<long> LastCoreEventAsync(DbConnection connection, CancellationToken cancellationToken);
+}
+
+/// <param name="CompanyId">The company whose records it is about.</param>
+public sealed record NumberedEvent(long Number, int CompanyId, ModuleEvent Event);
+
+/// <summary>What people do with modules, as the audit log names it.</summary>
+public static class ModuleActions
+{
+    public const string Install = "ModuleInstall";
+    public const string Activate = "ModuleActivate";
+    public const string Deactivate = "ModuleDeactivate";
+    public const string Remove = "ModuleRemove";
+    /// <summary>Removed together with its tables.</summary>
+    public const string Erase = "ModuleErase";
+}
+
+/// <summary>Something that cannot be done with a module now. The application shows it in the language of the reader.</summary>
+/// <param name="code">A name from <see cref="ModuleObstacles"/>.</param>
+/// <param name="values">What the text names, such as a module and a range of versions.</param>
+public sealed class ModuleRefusalException(string code, params string[] values) : Exception($"{code}: {string.Join(", ", values)}")
+{
+    public ModuleRefusalException() : this("") { }
+    public ModuleRefusalException(string code) : this(code, []) { }
+    public ModuleRefusalException(string code, Exception? cause) : this(code, cause?.Message ?? "") { }
+
+    public string Code { get; } = code;
+    public IReadOnlyList<string> Values { get; } = values;
+
+    /// <summary>One text for a column of the database. <see cref="FromText"/> reads it.</summary>
+    public string ToText() => System.Text.Json.JsonSerializer.Serialize<string[]>([Code, .. Values], ModuleJson.Options);
+
+    public static ModuleRefusalException FromText(string text) =>
+        System.Text.Json.JsonSerializer.Deserialize<string[]>(text, ModuleJson.Options) is [var code, .. var values] ? new(code, values) : new(ModuleObstacles.DoesNotStart, "");
+}
+
+public static class ModuleObstacles
+{
+    /// <summary>The package cannot be used. The values are the reasons, in English for the developer.</summary>
+    public const string BadPackage = nameof(BadPackage);
+    /// <summary>Nobody signed it.</summary>
+    public const string NotSigned = nameof(NotSigned);
+    /// <summary>Somebody signed it whose key the server does not know, or the signature is wrong.</summary>
+    public const string UnknownPublisher = nameof(UnknownPublisher);
+    /// <summary>Another package with this id and version is here already.</summary>
+    public const string OtherContent = nameof(OtherContent);
+    /// <summary>It needs {0} of Lozema, and this is {1}.</summary>
+    public const string Core = nameof(Core);
+    /// <summary>It needs the module {0} in the version {1}, which is not installed.</summary>
+    public const string MissingDependency = nameof(MissingDependency);
+    /// <summary>It needs {1} of the module {0}, and {2} is installed.</summary>
+    public const string DependencyVersion = nameof(DependencyVersion);
+    /// <summary>It needs the module {0}, which is switched off.</summary>
+    public const string InactiveDependency = nameof(InactiveDependency);
+    /// <summary>The module {0} needs it.</summary>
+    public const string NeededBy = nameof(NeededBy);
+    /// <summary>The module {0} works only with {1} of it.</summary>
+    public const string NeededInOtherVersion = nameof(NeededInOtherVersion);
+    /// <summary>Modules need each other in a circle: {0}.</summary>
+    public const string Circle = nameof(Circle);
+    public const string NotFound = nameof(NotFound);
+    public const string InstalledAlready = nameof(InstalledAlready);
+    /// <summary>It must be switched off first.</summary>
+    public const string StillActive = nameof(StillActive);
+    /// <summary>A change of its tables failed: {0}.</summary>
+    public const string Migration = nameof(Migration);
+    /// <summary>Its tables are newer than this version of it, or were made by a changed migration.</summary>
+    public const string OtherTables = nameof(OtherTables);
+    /// <summary>It does not start: {0}.</summary>
+    public const string DoesNotStart = nameof(DoesNotStart);
+    /// <summary>The settings of this server allow no modules.</summary>
+    public const string SwitchedOff = nameof(SwitchedOff);
+}
