@@ -120,6 +120,20 @@ async function buildAdmin() {
   const MOST_RARE = 3;
   const isRareFile = file => { const by = users.get(file) ?? new Set(); return by.size <= MOST_RARE && !by.has('Shared'); };
   const isRare = name => isRareFile(homeOf(name).file);
+  /* A page is in one language, so it loads the words of the components in that language only. The page frame announces the file, see _Document.cshtml. */
+  const words = path.join(react, 'shared/texts.ts');
+  const { outputFiles: [read] } = await esbuild.build({ ...shared, entryPoints: [words], format: 'esm', write: false });
+  const { texts } = await import(`data:text/javascript;base64,${Buffer.from(read.contents).toString('base64')}`);
+  const oneLanguage = {
+    name: 'words-of-one-language',
+    setup(build) {
+      build.onResolve({ filter: /^words:/ }, ({ path: name }) => ({ path: name.slice('words:'.length), namespace: 'words' }));
+      build.onLoad({ filter: /.*/, namespace: 'words' }, ({ path: language }) => ({ contents: `export default ${JSON.stringify(texts[language])}` }));
+      build.onLoad({ filter: /Lozema\.React.shared.texts\.ts$/ }, () => ({ contents: `
+        const { default: own } = await (document.documentElement.lang === 'en' ? import('words:en') : import('words:ar'));
+        export const texts = { ar: own, en: own };` }));
+    },
+  };
   const fromSource = {
     name: 'react-package-from-source',
     setup(build) {
@@ -135,7 +149,7 @@ async function buildAdmin() {
       }));
     },
   };
-  await esbuild.build({ ...shared, entryPoints: pages.map(file => path.join(dir, 'Modules', file)), outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromPage, fromSource] });
+  await esbuild.build({ ...shared, entryPoints: [...pages.map(file => ({ in: path.join(dir, 'Modules', file), out: file.replace(/\.tsx?$/, '') })), ...Object.keys(texts).map(language => ({ in: `words:${language}`, out: `words/${language}` }))], outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, charset: 'utf8', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromPage, oneLanguage, fromSource] });
 }
 
 const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildExamples, 'docs/library/examples/main.tsx'], [buildBridge, 'src/Lozema.Bridge/index.css'], [buildAdmin, 'examples/Lozema.Admin/package.json']];
