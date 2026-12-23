@@ -94,6 +94,12 @@ public sealed class DashboardTests(AdminServer server)
                         GROUP BY 1 ORDER BY 2 DESC LIMIT 6) t
                     """), string.Join('|', top));
 
+                // An order that has gone further counts for every step before.
+                var progress = await AskAsync(viewer, "Dashboard/Progress", new { Days = days, TimeZone = zone.Id });
+                foreach (var (step, statuses) in new[] { ("Placed", "'new','confirmed','packing','shipped','done'"), ("Confirmed", "'confirmed','packing','shipped','done'"),
+                    ("Packing", "'packing','shipped','done'"), ("Shipped", "'shipped','done'"), ("Delivered", "'done'") })
+                    Assert.Equal(await database.ReadAsync<long>($"""SELECT count(*) FROM "Orders" WHERE {Where(first, today)} AND "Status" IN ({statuses})"""), progress.GetProperty(step).GetInt64());
+
                 // The list behind the figure has as many orders, with the cancelled ones left out.
                 object[] criteria = [new object[] { new object[] { new[] { "OrderDate" }, ">=", sales.GetProperty("Start").GetString()! }, "and",
                     new object[] { new[] { "OrderDate" }, "<", sales.GetProperty("End").GetString()! } }, "and", new object[] { new[] { "Status" }, "!=", "cancelled" }];
@@ -108,7 +114,9 @@ public sealed class DashboardTests(AdminServer server)
                     await database.ReadAsync<decimal>($"""SELECT coalesce(sum("Total"), 0) FROM "Orders" WHERE {Where(from, to)}"""));
             }
 
-        var restock = (await AskAsync(viewer, "Dashboard/Restock", new { })).GetProperty("Products").GetInt32();
+        var stock = await AskAsync(viewer, "Dashboard/Restock", new { });
+        Assert.Equal(await database.ReadAsync<long>("""SELECT count(*) FROM "Products" WHERE "Status" = 'active'"""), stock.GetProperty("Active").GetInt64());
+        var restock = stock.GetProperty("Products").GetInt32();
         Assert.Equal(await database.ReadAsync<long>("""
             SELECT count(*) FROM "Products" p JOIN (SELECT "ProductId", sum("OnHand" - "Reserved") AS "Available" FROM "WarehouseStock" GROUP BY 1) s USING ("ProductId")
             WHERE "Status" = 'active' AND ("Available" = 0 OR "Available" < "LowStockLimit")
@@ -131,12 +139,12 @@ public sealed class DashboardTests(AdminServer server)
         using var nobody = await server.SignedInAsync(AdminServer.WithoutRights);
         using var stranger = server.Browser();
         var period = new { Days = 7, TimeZone = "Asia/Riyadh" };
-        string[] parts = ["Dashboard/Sales", "Dashboard/TopCategories", "Dashboard/Restock", "Sales/Order/CountByStatus"];
+        string[] parts = ["Dashboard/Sales", "Dashboard/TopCategories", "Dashboard/Restock", "Sales/Order/CountByStatus", "Dashboard/Progress"];
 
-        Assert.Equal([true, false, false, true], await AllowedAsync(orders));
-        Assert.Equal([false, false, true, false], await AllowedAsync(products));
-        Assert.Equal([false, false, false, false], await AllowedAsync(nobody));
-        Assert.Equal([false, false, false, false], await AllowedAsync(stranger));
+        Assert.Equal([true, false, false, true, true], await AllowedAsync(orders));
+        Assert.Equal([false, false, true, false, false], await AllowedAsync(products));
+        Assert.Equal([false, false, false, false, false], await AllowedAsync(nobody));
+        Assert.Equal([false, false, false, false, false], await AllowedAsync(stranger));
 
         foreach (var wrong in new object[] { new { Days = 8, TimeZone = "Asia/Riyadh" }, new { Days = 7, TimeZone = "Mars/Base" }, new { Days = 7 }, new { Days = 7, TimeZone = "'; DROP TABLE x" } })
         {
@@ -162,8 +170,8 @@ public sealed class DashboardTests(AdminServer server)
     {
         using var orders = await WithRightAsync("test-board-orders", "Orders:View");
         using var products = await WithRightAsync("test-board-products", "Products:View");
-        Assert.Equal(["sales", "orders", "average", "chart", "latest", "status"], await AllowedAsync(orders));
-        Assert.Equal(["restock"], await AllowedAsync(products));
+        Assert.Equal(["sales", "orders", "average", "chart", "latest", "status", "progress"], await AllowedAsync(orders));
+        Assert.Equal(["restock", "enough"], await AllowedAsync(products));
         Assert.Null(await BoardAsync(orders));
 
         await AskAsync(orders, "Dashboard/SaveBoard", new { Parts = new[] { new { Key = "status", Size = 4 }, new { Key = "sales", Size = 1 } } });
