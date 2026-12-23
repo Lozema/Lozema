@@ -15,7 +15,7 @@ public sealed class PreferenceResponse : ServiceResponse
     /// <summary>Null where the person has the default.</summary>
     public required PreferenceChoices Choices { get; init; }
     public required Appearance Shown { get; init; }
-    public Appearance Defaults => Appearance.Default;
+    public required Appearance Defaults { get; init; }
 }
 
 /// <summary>The choices of the signed-in person, and never of somebody else. Everyone may use it, so it needs no right.</summary>
@@ -27,7 +27,7 @@ public sealed class PreferenceEndpoint(Preferences preferences) : ServiceEndpoin
     public PreferenceResponse Retrieve(ServiceRequest request)
     {
         var chosen = preferences.Find(User) ?? new();
-        return new() { Choices = chosen, Shown = Appearance.Of(chosen) };
+        return new() { Choices = chosen, Shown = preferences.Defaults.With(chosen), Defaults = preferences.Defaults };
     }
 
     [HttpPost]

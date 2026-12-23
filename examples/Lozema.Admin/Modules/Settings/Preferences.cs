@@ -1,4 +1,5 @@
 using Lozema.AspNetCore;
+using Microsoft.Extensions.Options;
 
 namespace Lozema.Admin.Settings;
 
@@ -24,28 +25,34 @@ public sealed record Appearance(string Theme, bool DarkWithDevice, bool HighCont
     public const string Classic = "classic";
     private const string ContrastTheme = "contrast";
 
-    public static Appearance Default { get; } = new(LozemaThemes.Default, false, false, Compact, Tabbed, false);
+    /// <summary>What a person without any choice sees. The theme comes from the setting <c>Appearance:DefaultTheme</c>.</summary>
+    public static Appearance DefaultWith(string theme) => new(theme, false, false, Compact, Tabbed, false);
 
     /// <summary>The value of data-lz-theme. The page itself turns to the dark theme when the device is dark.</summary>
     public string ShownTheme => HighContrast ? ContrastTheme : Theme;
     public bool FollowsDevice => DarkWithDevice && !HighContrast;
 
     /// <summary>A stored value that is no longer known counts as no choice.</summary>
-    public static Appearance Of(PreferenceChoices? chosen) => chosen is null ? Default : new(
-        LozemaThemes.Resolve(chosen.Theme),
-        chosen.DarkWithDevice ?? Default.DarkWithDevice,
-        chosen.HighContrast ?? Default.HighContrast,
-        chosen.GridDensity ?? Default.GridDensity,
-        chosen.RecordLayout ?? Default.RecordLayout,
-        chosen.MenuCollapsed ?? Default.MenuCollapsed);
+    public Appearance With(PreferenceChoices? chosen) => chosen is null ? this : new(
+        LozemaThemes.Resolve(chosen.Theme, Theme),
+        chosen.DarkWithDevice ?? DarkWithDevice,
+        chosen.HighContrast ?? HighContrast,
+        chosen.GridDensity ?? GridDensity,
+        chosen.RecordLayout ?? RecordLayout,
+        chosen.MenuCollapsed ?? MenuCollapsed);
 }
 
 /// <summary>
 /// Keeps the choices with the account, so they follow the person to another device. Only the choices that are sent are written, so
 /// changing the theme never touches the density or the layout, also when two pages save at once.
 /// </summary>
-public sealed class Preferences(ISqlConnections connections)
+public sealed class Preferences(ISqlConnections connections, IOptions<LozemaThemeSettings> themes)
 {
+    public Appearance Defaults { get; } = Appearance.DefaultWith(themes.Value.DefaultTheme);
+
+    /// <summary>What this person sees, or somebody who is not signed in.</summary>
+    public Appearance ShownTo(System.Security.Claims.ClaimsPrincipal person) => Defaults.With(Find(person));
+
     public static readonly string[] Names = [nameof(PreferenceChoices.Theme), nameof(PreferenceChoices.DarkWithDevice), nameof(PreferenceChoices.HighContrast),
         nameof(PreferenceChoices.GridDensity), nameof(PreferenceChoices.RecordLayout), nameof(PreferenceChoices.MenuCollapsed)];
 
@@ -65,7 +72,7 @@ public sealed class Preferences(ISqlConnections connections)
         var userId = IdOf(person) ?? throw new ValidationError("NotLoggedIn", "Nobody is signed in.");
         chosen ??= new();
         reset ??= [];
-        if (chosen.Theme is not null && !LozemaThemes.All.Contains(chosen.Theme, StringComparer.Ordinal))
+        if (chosen.Theme is not null && !LozemaThemes.IsKnown(chosen.Theme))
             throw Unknown(nameof(chosen.Theme));
         if (chosen.GridDensity is not (null or Appearance.Compact or Appearance.Comfortable))
             throw Unknown(nameof(chosen.GridDensity));

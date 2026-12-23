@@ -10,6 +10,7 @@ using Lozema.Admin.Inventory;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
+using Lozema.AspNetCore;
 using Lozema.AspNetCore.Culture;
 using Lozema.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -130,6 +131,7 @@ public static class AdminHost
         services.AddSingleton<ProductPictures>();
         services.AddSingleton<DashboardFigures>();
         services.AddSingleton<AuditDays>();
+        services.AddLozemaThemes();
         services.AddSingleton<Preferences>();
         services.AddSingleton<SavedViews>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
@@ -180,7 +182,7 @@ public static class AdminHost
             app.UseHttpsRedirection();
         }
 
-        app.UseStaticFiles();
+        app.UseLozemaStaticFiles();
         app.UseRouting();
         app.UseRateLimiter();
         app.UseAuthentication();
@@ -194,5 +196,5 @@ public static class AdminHost
     }
 
     private static string ThemeOf(HttpContext context) =>
-        Appearance.Of(context.RequestServices.GetRequiredService<Preferences>().Find(context.User)).ShownTheme;
+        context.RequestServices.GetRequiredService<Preferences>().ShownTo(context.User).ShownTheme;
 }

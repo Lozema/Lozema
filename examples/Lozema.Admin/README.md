@@ -118,6 +118,10 @@ The layout writes the choices on the `html` element, and styles and scripts read
 | `data-grid-density` | `compact` (default), `comfortable` |
 | `data-record-layout` | `tabbed` (default), `classic` |
 
+### The default theme
+
+`Appearance:DefaultTheme` in `appsettings.json` (or `Lozema_Appearance__DefaultTheme`) is the only setting that changes the default. It stays `haly` until the owner decides otherwise. After a restart everyone without a theme of their own sees the new one; whoever chose a theme keeps it, also someone who chose Haly Teal itself. Nothing is written to the database, so putting the old value back brings everything back. `DefaultThemeTests` proves both ways. An unknown theme stops the start.
+
 ## Outgoing email
 
 There is no mail server at the start, and everything else works without one. `/settings/mail` (right `Settings:System`) takes the server, the protection of the connection, the account and the sender. The password is encrypted, is never shown again, and is forgotten when the server, port, protection or username changes, so nobody can send it to another server.
