@@ -89,8 +89,8 @@ test.concurrent('numbers are typed and pasted in Arabic digits, within the limit
   const page = await open('bridge-form', 'ar');
   const price = page.locator('[id="Product_Price"]');
   const key = async (keys: string) => {
-    /* the key as an Arabic keyboard sends it */
-    for (const letter of keys) await price.dispatchEvent('keypress', { key: letter, charCode: letter.charCodeAt(0), keyCode: letter.charCodeAt(0), bubbles: true, cancelable: true });
+    /* the key as an Arabic keyboard sends it; Safari and Firefox can leave out its number when it goes down */
+    for (const letter of keys) for (const [type, number] of [['keydown', 0], ['keypress', letter.charCodeAt(0)], ['keyup', 0]] as const) await price.dispatchEvent(type, { key: letter, charCode: number, keyCode: number, bubbles: true, cancelable: true });
   };
   await price.focus();
   await key('١٢٥٠٫٧٥٩');
