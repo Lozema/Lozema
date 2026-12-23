@@ -50,8 +50,6 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
 | C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-02.3, then IM-02.5, IM-03.1, IM-02.4, IM-04.2 | IM-01.3 |
 | D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/` | AD-02.1, AD-02.2, AD-02.3 (server parts) | IM-05.3 for the screens |
-| AD-02.1 Sign-in, sessions and account | In progress | [#21](https://github.com/ornev-tech/Lozema/pull/21): server sessions, sign-out everywhere, limits on tries, password change: `Modules/Administration/Account/`, `AccountTests.cs`. **Missing:** the page for name and email and the final design of these pages, which need the property form (IM-05.3) |
-| AD-02.2 Second factor | In progress | Codes of an app and recovery codes: `Modules/Administration/SecondFactor/`, `SecondFactorTests.cs`. **Missing:** a picture code (QR) to scan, the final design, and passkeys, which the plan leaves for later |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
 
 ## Not real yet
