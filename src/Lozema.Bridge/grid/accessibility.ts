@@ -38,8 +38,10 @@ export function describeGrid(grid: Grid): () => void {
   ];
 
   set(container, 'role', cellByCell ? 'grid' : 'table');
-  /* The title above the table is its name. It may be drawn after the table. */
+  /* The title above the table is its name, and the hint in the search field is that of the field. Both may be drawn after the table. */
   function describeName(): void {
+    const search = container.closest('.s-DataGrid')?.querySelector<HTMLInputElement>('.s-QuickSearchInput');
+    if (search && !search.ariaLabel) search.ariaLabel = search.placeholder;
     if (container.hasAttribute('aria-label') || container.hasAttribute('aria-labelledby')) return;
     const title = container.closest('.s-DataGrid')?.querySelector('.title-text');
     if (!title) return;

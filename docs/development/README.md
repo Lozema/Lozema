@@ -4,7 +4,7 @@ Everything needed is in this repository. No file from another computer is used.
 
 ## Start
 
-Needs Node 22, pnpm 10 and the .NET 10 SDK. PostgreSQL 18 is needed once the admin application exists.
+Needs Node 22, pnpm 10 and the .NET 10 SDK. The tests of the server and of the application need PostgreSQL 18.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -12,6 +12,7 @@ pnpm exec playwright install chromium   # once, for the browser checks
 pnpm build                              # everything; --web or --dotnet for one half
 pnpm check                              # lint, types, design rules, branding, licenses
 pnpm test                               # unit and browser tests
+pnpm test:app                           # the real application in a browser, see below
 pnpm check:size                         # download size limits
 pnpm check:speed                        # how fast the components react
 pnpm check:visual                       # pictures of the shared values, in artifacts/visual/
@@ -23,6 +24,18 @@ The approved design runs with `sh study/v1/haly-theme/build.sh`; open `study/v1/
 The component library site is built by `pnpm build` into `docs/library/dist/site`. Serve that folder with any static server and open `ar/index.html`. A new component needs an entry in `docs/library/site/catalog.mjs` and an example in `docs/library/site/samples.tsx`; a test fails without them.
 
 Oldest supported browsers: Chrome and Edge 120, Firefox 128, Safari 17. The build targets them. The required checks use Chromium. The label `other-browsers` on a pull request runs the browser tests in Firefox and in WebKit, the engine of Safari, too; `LZ_BROWSER=firefox pnpm test:browser` does it on your machine. That does not replace a look at real devices.
+
+### Tests of the real application
+
+`tests/app/` opens the published application in a browser, with its own server and a new PostgreSQL database that is removed at the end. A page counts as tested only here; the tests in `tests/browser/` see components alone.
+
+```sh
+dotnet publish examples/Lozema.Admin -c Release -o artifacts/staging    # again after every change
+export LOZEMA_TEST_DATABASE="Host=localhost;Database=postgres;Username=...;Password=..."   # a local server, a role that may create databases
+pnpm test:app
+```
+
+`tests/app/app.ts` has what a test needs: `open` for a signed-in page in Arabic (`app-ar`) or English (`app-en`), `call` for a service with that person's rights, `sql` for what is really stored. All tests share one database, so a test creates its own records and looks only at those.
 
 ## Branches
 
@@ -48,6 +61,7 @@ No force-push and no rewritten history. Push every tested batch.
 | Licenses, `tests/licenses` | A license that does not fit MIT, or a shipped package without a line in `THIRD-PARTY-NOTICES.md` |
 | NuGet licenses, `tests/licenses/nuget-licenses.mjs` | A NuGet package whose license does not fit, or that nobody has read |
 | Staging package, `tests/staging/smoke.mjs` | The published admin application does not start on an empty database, or does not answer as staging needs |
+| Application, `tests/app` | A page of the real application, with the real server and database, that does not do what its test says |
 | Security | A secret in any commit; a known high vulnerability in npm or NuGet packages |
 | Approved preview | The preview in `study/v1/haly-theme` no longer builds or breaks its own rules |
 

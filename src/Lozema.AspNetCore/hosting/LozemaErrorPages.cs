@@ -15,7 +15,8 @@ namespace Lozema.AspNetCore.Hosting;
 /// </summary>
 public static partial class LozemaErrorPages
 {
-    public static IApplicationBuilder UseLozemaErrorPages(this IApplicationBuilder app)
+    /// <param name="theme">The theme of the reader. It is not asked after a failure of the server, because it may be what failed.</param>
+    public static IApplicationBuilder UseLozemaErrorPages(this IApplicationBuilder app, Func<HttpContext, string>? theme = null)
     {
         app.UseExceptionHandler(new ExceptionHandlerOptions
         {
@@ -26,13 +27,17 @@ public static partial class LozemaErrorPages
                 var error = context.Features.Get<IExceptionHandlerFeature>();
                 var log = context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(LozemaErrorPages));
                 LogUnhandled(log, error?.Error, context.TraceIdentifier, error?.Path);
-                await WriteAsync(context);
+                await WriteAsync(context, null);
             },
         });
-        return app.UseStatusCodePages(context => WriteAsync(context.HttpContext));
+        return app.UseLozemaStatusPages(theme);
     }
 
-    private static Task WriteAsync(HttpContext context)
+    /// <summary>Only the pages for an answer without content, such as an unknown address. For development, where a failure shows its details.</summary>
+    public static IApplicationBuilder UseLozemaStatusPages(this IApplicationBuilder app, Func<HttpContext, string>? theme = null) =>
+        app.UseStatusCodePages(context => WriteAsync(context.HttpContext, theme));
+
+    private static Task WriteAsync(HttpContext context, Func<HttpContext, string>? theme)
     {
         var response = context.Response;
         if (!context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase))
@@ -42,16 +47,18 @@ public static partial class LozemaErrorPages
         var language = context.Features.Get<IRequestCultureFeature>()?.RequestCulture.UICulture.Name
             ?? LozemaCultures.Known(context.Request.Cookies[LozemaLanguage.CookieName])
             ?? LozemaCultures.Default;
+        var look = response.StatusCode < 500 && theme is not null ? theme(context) : LozemaThemes.Default;
         response.ContentType = "text/html; charset=utf-8";
-        return response.WriteAsync(Page(response.StatusCode, context.TraceIdentifier, context.Request.PathBase, language == LozemaCultures.English));
+        return response.WriteAsync(Page(response.StatusCode, context.TraceIdentifier, context.Request.PathBase, look, language == LozemaCultures.English));
     }
 
+    /* The words of ErrorPage in @lozema/react, for the pages that both have. */
     private static (string Title, string Advice) Text(int status, bool english) => (status, english) switch
     {
-        (403, false) => ("ليس لديك إذن لفتح هذه الصفحة", "اطلب الإذن من مدير النظام."),
-        (403, true) => ("You do not have permission to open this page", "Ask an administrator for permission."),
-        (404, false) => ("لم نجد هذه الصفحة", "تأكد من العنوان أو ارجع إلى الصفحة الرئيسية."),
-        (404, true) => ("We could not find this page", "Check the address or go back to the home page."),
+        (403, false) => ("لا تملك صلاحية فتح هذه الصفحة", "اطلب الصلاحية من مدير النظام."),
+        (403, true) => ("You may not open this page", "Ask an administrator for access."),
+        (404, false) => ("الصفحة غير موجودة", "ربما نُقلت الصفحة أو حُذفت. تحقق من الرابط."),
+        (404, true) => ("Page not found", "The page may have moved or been deleted. Check the address."),
         (429, false) => ("محاولات كثيرة في وقت قصير", "انتظر دقيقة ثم حاول مرة أخرى."),
         (429, true) => ("Too many tries in a short time", "Wait a minute and try again."),
         ( < 500, false) => ("تعذر تنفيذ الطلب", "ارجع إلى الصفحة السابقة وحاول مرة أخرى."),
@@ -60,25 +67,30 @@ public static partial class LozemaErrorPages
         (_, true) => ("Something went wrong on the server", "Try again in a moment. If it happens again, send the reference number to an administrator."),
     };
 
-    private static string Page(int status, string reference, string pathBase, bool english)
+    private static string Page(int status, string reference, string pathBase, string theme, bool english)
     {
         var (title, advice) = Text(status, english);
         var root = HtmlEncoder.Default.Encode(pathBase);
+        var icon = LozemaIcons.Of(status switch { 403 => "lock", 404 => "search", _ => "alert" });
+        // Only a failure of the server is in the log under this number.
+        var number = status < 500 ? "" : $"""<p class="lz-muted">{(english ? "Reference number" : "الرقم المرجعي")}: <bdi class="lz-num lz-ltr">{HtmlEncoder.Default.Encode(reference)}</bdi></p>""";
         return $"""
             <!DOCTYPE html>
-            <html lang="{(english ? "en" : "ar")}" dir="{(english ? "ltr" : "rtl")}" data-lz-theme="{LozemaThemes.Default}">
+            <html lang="{(english ? "en" : "ar")}" dir="{(english ? "ltr" : "rtl")}" data-lz-theme="{HtmlEncoder.Default.Encode(theme)}">
             <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>{title}</title>
+            <title>{title} - Lozema</title>
             <link rel="stylesheet" href="{root}/_content/Lozema/lozema-core.css">
             </head>
             <body>
-            <main>
+            <header class="lz-top"><a class="lz-logo lz-logo-header" href="{root}/" aria-label="Lozema"></a></header>
+            <main class="lz-empty">
+            {icon}
             <h1>{title}</h1>
             <p>{advice}</p>
-            <p>{(english ? "Reference number" : "الرقم المرجعي")}: <bdi>{HtmlEncoder.Default.Encode(reference)}</bdi></p>
-            <p><a href="{root}/">{(english ? "Home page" : "الصفحة الرئيسية")}</a></p>
+            {number}
+            <div class="lz-empty-actions"><a class="lz-btn" href="{root}/">{LozemaIcons.Of("home")}{(english ? "Home page" : "الصفحة الرئيسية")}</a></div>
             </main>
             </body>
             </html>
