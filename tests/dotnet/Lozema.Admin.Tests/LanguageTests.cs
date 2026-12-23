@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Net;
+using System.Text.Json;
 using System.Text.RegularExpressions;
+using Lozema.Admin.Host;
 using Lozema.AspNetCore.Culture;
 using Microsoft.Extensions.DependencyInjection;
 using Serenity.Abstractions;
@@ -88,6 +90,31 @@ public sealed partial class LanguageTests(AdminServer server)
         Assert.True(onlyEnglish.Count == 0, "No Arabic text for:\n" + string.Join('\n', onlyEnglish));
     }
 
+    /// <summary>Every page loads the texts for scripts, so they hold only what a script can ask for.</summary>
+    [Fact]
+    public async Task Scripts_get_every_text_that_they_name_and_not_those_of_the_server()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(folder!.FullName, "Lozema.slnx")))
+            folder = folder.Parent;
+        var modules = Path.Combine(folder.FullName, "examples", "Lozema.Admin", "Modules");
+        var named = new HashSet<string>();
+        foreach (var file in Directory.EnumerateFiles(modules, "*.ts*", SearchOption.AllDirectories))
+            foreach (Match match in SiteGroup().Matches(await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken)))
+                named.Add(match.Groups[1].Value);
+        Assert.Contains("Orders", named);
+        Assert.Empty(named.Intersect(PageTexts.OnlyOnTheServer));
+
+        using var browser = await server.SignedInAsync(AdminServer.Administrator);
+        var page = await browser.GetStringAsync(new Uri("/orders", UriKind.Relative), TestContext.Current.CancellationToken);
+        var script = await browser.GetStringAsync(new Uri(TextScript().Match(page).Value, UriKind.Relative), TestContext.Current.CancellationToken);
+        using var texts = JsonDocument.Parse(script[(script.LastIndexOf(")({", StringComparison.Ordinal) + 2)..script.LastIndexOf(')')]);
+        var groups = texts.RootElement.GetProperty("Site").EnumerateObject().Select(group => group.Name).ToHashSet();
+        Assert.Empty(named.Except(groups));
+        Assert.Empty(groups.Intersect(PageTexts.OnlyOnTheServer));
+        Assert.True(texts.RootElement.TryGetProperty("Db", out _));
+    }
+
     [Theory]
     [InlineData("ar", "22/12/2026", "22 ديسمبر 2026")]
     [InlineData("en", "22/12/2026", "22, 2026")]
@@ -116,4 +143,10 @@ public sealed partial class LanguageTests(AdminServer server)
 
     [GeneratedRegex(@"\p{IsArabic}")]
     private static partial Regex ArabicLetter();
+
+    [GeneratedRegex(@"\bSite\.(\w+)\.")]
+    private static partial Regex SiteGroup();
+
+    [GeneratedRegex(@"/DynJS\.axd/LocalText\.Site\.[^""]+")]
+    private static partial Regex TextScript();
 }
