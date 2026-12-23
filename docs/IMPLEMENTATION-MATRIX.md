@@ -2,7 +2,7 @@
 
 All 54 build tasks, each with five separate states. A task is done only when everything its line in [build-tasks.json](../study/v1/results/build-tasks.json) asks for is there. A finished component does not make a feature complete.
 
-Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026-12-23. Whoever changes a state in a pull request changes the line here too.
+Read from the code, the tests and the deployment log at commit `dcb8938` on 2026-12-23. Whoever changes a state in a pull request changes the line here too.
 
 | Column | "Yes" means |
 | --- | --- |
@@ -84,7 +84,7 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **QA-01.1** Full automated run from a clean checkout | n/a | n/a | n/a | Part | n/a | In progress | CI does it on every change; the written record comes at the end |
+| **QA-01.1** Full automated run from a clean checkout | n/a | n/a | n/a | Yes | n/a | Done | Commands, versions and results are in [results/run](../study/v1/results/run/README.md). CI does the same on every change |
 | **QA-02.1** Checks by people, devices and screen readers | n/a | n/a | n/a | No | n/a | Needs people | Everything a program can check is done: the tests of the components and of the application run in Firefox and WebKit (Safari) too, and 40 pages were checked by keyboard, with axe, at 200 percent and at 320 pixels: [ACCESSIBILITY-AND-SPEED.md](ACCESSIBILITY-AND-SPEED.md). It also lists what only people with real devices and screen readers can check |
 | **QA-02.2** Picture comparison with the baseline | n/a | n/a | n/a | Yes | n/a | In progress, waits for the owner's look | Components and every page of the menu are compared on each change, in both languages, three sizes, six themes and high contrast (#131). Left: the owner looks at the pictures, in the one visual review |
 | **QA-03.1** Speed, security and license checks | n/a | n/a | n/a | Yes | n/a | Done | `tests/app/speed.test.ts` holds 35 real pages to the limits of the quality plan, numbers in [Accessibility and speed](ACCESSIBILITY-AND-SPEED.md), and `ManyRowsTests.cs` the queries: 125 different requests of the pages among 200,000 rows each. The 20 security controls are proven in [SECURITY-CONTROLS.md](SECURITY-CONTROLS.md), with the limits written there. Fonts, logo and pictures have their origin in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md). Not measured: real phones (QA-02.1) and the staging server |
