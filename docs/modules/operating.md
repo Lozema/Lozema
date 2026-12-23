@@ -40,6 +40,8 @@ New versions: [Updates, the way back, and recovery](updates.md).
 
 Everything is in the database, so **the usual backup of PostgreSQL holds the modules too**: the packages, the settings and the tables. A restored database starts with the same modules in the same versions.
 
+**Give the application two database users**, as [staging](../development/staging.md) has: one owns the tables and makes the backup, the other one runs the application. When one user does both, PostgreSQL must hide the rows of other companies from the owner too, and `pg_dump` then refuses to run for that user. Such a server needs a superuser for its backups.
+
 | Place | What |
 | --- | --- |
 | `Modules`, `ModulePackages` | What is installed, and the signed packages |

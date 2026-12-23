@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -337,6 +338,44 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
         foreach (var code in typeof(ModuleObstacles).GetFields().Select(field => field.Name))
             foreach (var language in new[] { "ar", "en" })
                 Assert.False(string.IsNullOrEmpty(registry.TryGet(language, "Site.AddOnObstacles." + code, false)), $"{language} {code}");
+    }
+
+    /// <summary>With two database users, as on a server: the owner makes the backup, and may not be stopped by what separates companies.</summary>
+    [Fact]
+    public async Task The_usual_backup_holds_the_rows_of_every_company()
+    {
+        var files = ProbePackage.Files("test.backup").With("0002_notes", "CREATE TABLE notes (company_id integer NOT NULL DEFAULT lozema_company(), note text NOT NULL);", "DROP TABLE notes;");
+        await using var kit = await ModuleTestHost.StartAsync(ModulePackage.Create(files), null, Now);
+        foreach (var company in new[] { 1, 2 })
+            await kit.Database(company).ExecuteAsync("INSERT INTO notes (note) VALUES (@note)", new { note = $"of {company}" }, Now);
+        Assert.Single(await kit.Database(1).QueryAsync<JsonElement>("SELECT note FROM notes", null, Now));
+
+        await using var fresh = await TestDatabase.CreateAsync();
+        var folder = Directory.CreateTempSubdirectory("lozema-backup-");
+        try
+        {
+            var file = Path.Combine(folder.FullName, "all.dump");
+            await RunAsync("pg_dump", kit.OwnerConnectionString, "-Fc", "-f", file);
+            await RunAsync("pg_restore", fresh.ConnectionString, "--exit-on-error", "-d", new NpgsqlConnectionStringBuilder(fresh.ConnectionString).Database!, file);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+        Assert.Equal("of 1, of 2", await fresh.ReadAsync<string>("SELECT string_agg(note, ', ' ORDER BY note) FROM mod_test_backup.notes"));
+
+        static async Task RunAsync(string program, string connection, params string[] arguments)
+        {
+            var to = new NpgsqlConnectionStringBuilder(connection);
+            using var process = Process.Start(new ProcessStartInfo(program, arguments)
+            {
+                RedirectStandardError = true,
+                Environment = { ["PGHOST"] = to.Host, ["PGPORT"] = $"{to.Port}", ["PGUSER"] = to.Username, ["PGPASSWORD"] = to.Password, ["PGDATABASE"] = to.Database },
+            })!;
+            var said = await process.StandardError.ReadToEndAsync(Now);
+            await process.WaitForExitAsync(Now);
+            Assert.True(process.ExitCode == 0, $"{program}: {said}");
+        }
     }
 
     [Fact]

@@ -30,30 +30,37 @@ internal sealed class ModuleTestDatabase : IAsyncDisposable
     private readonly string name;
     private readonly bool hasOwnUser;
 
-    private ModuleTestDatabase(string server, string name, string connectionString, bool hasOwnUser) => (this.server, this.name, ConnectionString, this.hasOwnUser) = (server, name, connectionString, hasOwnUser);
+    private ModuleTestDatabase(string server, string name, string connectionString, string ownerConnectionString, bool hasOwnUser) =>
+        (this.server, this.name, ConnectionString, OwnerConnectionString, this.hasOwnUser) = (server, name, connectionString, ownerConnectionString, hasOwnUser);
 
+    /// <summary>The user of the running application, who only reads and writes.</summary>
     public string ConnectionString { get; }
+    /// <summary>The user who makes the tables, as on a server with two users.</summary>
+    public string OwnerConnectionString { get; }
 
     public static async Task<ModuleTestDatabase> CreateAsync(string server, CancellationToken cancellationToken)
     {
         var name = $"lozema_module_{Guid.NewGuid():N}";
         await using var connection = new NpgsqlConnection(server);
         await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
-        // PostgreSQL does not separate companies for a superuser, so the tests would prove nothing. They get a user without special rights.
+        // PostgreSQL does not separate companies for a superuser, so the tests would prove nothing. They get two users without special rights, as a server has.
         var isSuper = await ReadAsync(connection, "SELECT rolsuper FROM pg_roles WHERE rolname = current_user", cancellationToken).ConfigureAwait(false) is true;
-        var text = new NpgsqlConnectionStringBuilder(server) { Database = name };
+        var (text, application) = (new NpgsqlConnectionStringBuilder(server) { Database = name }, new NpgsqlConnectionStringBuilder(server) { Database = name });
         if (isSuper)
         {
             (text.Username, text.Password) = (name, Convert.ToHexString(RandomNumberGenerator.GetBytes(16)));
-            await RunAsync(connection, $"CREATE ROLE {name} LOGIN PASSWORD '{text.Password}'", cancellationToken).ConfigureAwait(false);
+            (application.Username, application.Password) = (name + "_app", text.Password);
+            await RunAsync(connection, $"CREATE ROLE {name} LOGIN PASSWORD '{text.Password}'; CREATE ROLE {name}_app LOGIN PASSWORD '{text.Password}'", cancellationToken).ConfigureAwait(false);
         }
         await RunAsync(connection, $"CREATE DATABASE {name}{(isSuper ? $" OWNER {name}" : "")}", cancellationToken).ConfigureAwait(false);
-        var database = new ModuleTestDatabase(server, name, text.ConnectionString, isSuper);
+        var database = new ModuleTestDatabase(server, name, application.ConnectionString, text.ConnectionString, isSuper);
         try
         {
             await using var own = new NpgsqlConnection(text.ConnectionString);
             await own.OpenAsync(cancellationToken).ConfigureAwait(false);
             await RunAsync(own, Tables, cancellationToken).ConfigureAwait(false);
+            if (isSuper)
+                await RunAsync(own, $"GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO {name}_app; GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {name}_app", cancellationToken).ConfigureAwait(false);
             return database;
         }
         catch
@@ -65,8 +72,9 @@ internal sealed class ModuleTestDatabase : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await using (var own = new NpgsqlConnection(ConnectionString))
-            NpgsqlConnection.ClearPool(own);
+        foreach (var text in new[] { ConnectionString, OwnerConnectionString })
+            await using (var own = new NpgsqlConnection(text))
+                NpgsqlConnection.ClearPool(own);
         await using var connection = new NpgsqlConnection(server);
         await connection.OpenAsync().ConfigureAwait(false);
         for (var tries = 1; ; tries++)
@@ -81,7 +89,7 @@ internal sealed class ModuleTestDatabase : IAsyncDisposable
                 await Task.Delay(200).ConfigureAwait(false);
             }
         if (hasOwnUser)
-            await RunAsync(connection, $"DROP ROLE IF EXISTS {name}", CancellationToken.None).ConfigureAwait(false);
+            await RunAsync(connection, $"DROP ROLE IF EXISTS {name}, {name}_app", CancellationToken.None).ConfigureAwait(false);
     }
 
 #pragma warning disable CA2100 // Names and the password are made here from digits and letters.

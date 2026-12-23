@@ -116,10 +116,13 @@ public static class ModuleSchema
             SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_attribute a ON a.attrelid = c.oid
             WHERE n.nspname = $1 AND c.relkind IN ('r', 'p') AND a.attname = 'company_id' AND NOT a.attisdropped
             """, row => row.GetString(0), cancellationToken, schema).ConfigureAwait(false);
+        // PostgreSQL leaves out the owner of a table unless it is forced to. That is needed when the application is the owner. Otherwise it must not be:
+        // pg_dump refuses tables that hide rows from the user who makes the backup.
+        var force = applicationUser == connection.UserName ? "FORCE" : "NO FORCE";
         foreach (var table in tables.Select(name => $"{Sql.Name(schema)}.{Sql.Name(name)}"))
             await connection.RunAsync($"""
                 ALTER TABLE {table} ENABLE ROW LEVEL SECURITY;
-                ALTER TABLE {table} FORCE ROW LEVEL SECURITY;
+                ALTER TABLE {table} {force} ROW LEVEL SECURITY;
                 DROP POLICY IF EXISTS {Policy} ON {table};
                 CREATE POLICY {Policy} ON {table} USING (company_id = {Sql.Name(schema)}.{CompanyFunction}());
                 """, cancellationToken).ConfigureAwait(false);

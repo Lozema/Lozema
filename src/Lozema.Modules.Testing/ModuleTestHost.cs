@@ -39,12 +39,15 @@ public sealed class ModuleTestHost : IAsyncDisposable
     private ModuleTestHost(ModuleTestDatabase database, ModulePackage package)
     {
         (this.database, this.package) = (database, package);
-        var options = Options.Create(new ModuleOptions { ConnectionString = database.ConnectionString, AllowUnsigned = true });
+        var options = Options.Create(new ModuleOptions { ConnectionString = database.ConnectionString, MigrationConnectionString = database.OwnerConnectionString, AllowUnsigned = true });
         store = new(options);
         var host = new Host();
         runtime = new(store, host, new(store, options, NullLoggerFactory.Instance), options, NullLogger<ModuleRuntime>.Instance);
         manager = new(store, runtime, host, options, Options.Create(new UpdateOptions()), NullLogger<ModuleManager>.Instance);
     }
+
+    /// <summary>The user of the test database who owns the tables, for a backup.</summary>
+    internal string OwnerConnectionString => database.OwnerConnectionString;
 
     /// <summary>What the module says about itself.</summary>
     public ModuleManifest Manifest => package.Manifest;
@@ -55,7 +58,11 @@ public sealed class ModuleTestHost : IAsyncDisposable
     public static async Task<ModuleTestHost> StartAsync(string? folder = null, IReadOnlyList<ModulePackage>? needed = null, CancellationToken cancellationToken = default)
     {
         folder ??= ModuleFolder.Find(AppContext.BaseDirectory) ?? throw new InvalidOperationException($"There is no {ModuleManifest.FileName} above {AppContext.BaseDirectory}.");
-        var package = PackageOf(folder);
+        return await StartAsync(PackageOf(folder), needed, cancellationToken).ConfigureAwait(false);
+    }
+
+    internal static async Task<ModuleTestHost> StartAsync(ModulePackage package, IReadOnlyList<ModulePackage>? needed, CancellationToken cancellationToken)
+    {
         var server = Environment.GetEnvironmentVariable(ModuleTestDatabase.Variable) is { Length: > 0 } text ? text : throw new InvalidOperationException(
             $"Set {ModuleTestDatabase.Variable} to a PostgreSQL server for tests, for example Host=localhost;Database=postgres;Username=lozema_test;Password=... The user must be allowed to create databases.");
         var host = new ModuleTestHost(await ModuleTestDatabase.CreateAsync(server, cancellationToken).ConfigureAwait(false), package);
