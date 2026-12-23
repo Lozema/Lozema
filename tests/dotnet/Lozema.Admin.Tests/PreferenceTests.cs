@@ -87,11 +87,16 @@ public sealed partial class PreferenceTests(AdminServer server)
         Assert.Equal("/account/appearance", saved.Headers.Location!.OriginalString);
         using var dark = await AdminServer.PostAsync(browser, "/account/appearance", ("DarkWithDevice", "true"));
         var page = WebUtility.HtmlDecode(await browser.GetStringAsync(new Uri("/account/appearance", UriKind.Relative), TestContext.Current.CancellationToken));
-        Assert.Contains("data-lz-theme=\"lozema-white\"", page, StringComparison.Ordinal);
-        Assert.Equal(["lozema-white", "compact", "tabbed", "true", "false"], Checked().Matches(page).Select(m => m.Groups[1].Value));
-        Assert.Equal(5, Regex.Count(page, @"\(الافتراضي\)"));
+        Assert.Matches("<html [^>]*data-lz-theme=\"lozema-white\"", page);
+        Assert.Equal(["lozema-white", "compact", "tabbed", "true"], Checked().Matches(page).Select(m => m.Groups[1].Value));
+        Assert.Equal(3, Regex.Count(page, @"\(الافتراضي\)"));
         // The page follows the device by a script that carries the nonce of the page.
         Assert.Matches("<script nonce=\"[^\"]+\">\\s*\\{ const dark", page);
+        // A browser sends a switch that is on together with the hidden "false" behind it, and one that is off as that "false" alone.
+        using var on = await AdminServer.PostAsync(browser, "/account/appearance", ("HighContrast", "true"), ("HighContrast", "false"));
+        Assert.Contains("data-lz-theme=\"contrast\"", await browser.GetStringAsync(new Uri("/account/appearance", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        using var off = await AdminServer.PostAsync(browser, "/account/appearance", ("HighContrast", "false"));
+        Assert.DoesNotContain("data-lz-theme=\"contrast\"", await browser.GetStringAsync(new Uri("/account/appearance", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
     }
 
     [Fact]
