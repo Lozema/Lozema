@@ -40,8 +40,8 @@ These do not stop the design decision.
 | Partly met audit targets F-020, F-036, F-038 | Improve in the build, or accept the measured result | O-6 |
 | Invitations and activity for each person (F-071) | Build after the audit log, AD-05.4 | O-6 |
 | Arabic theme names | Haly names are set; the Arabic wording is a proposal | PV-18 |
-| How long audit records are kept | 1 year; see security-plan.md. **Today:** they are never deleted, and the database refuses it. | Real data |
-| What an order does to the stock | Not proposed yet: does a new order reduce the stock, and does its cancellation give it back? **Today:** neither changes the stock, and no customer is told. | Real orders |
+| How long audit records are kept | Decided on 2026-12-23: five years by default, set for each company; see "Decided". | AD-05.2 |
+| What an order does to the stock | Decided on 2026-12-23: reservations; see "Decided". | AD-04.2 |
 | First scope | Core components and the admin first; advanced later | O-5 |
 
 ## Decided
@@ -62,6 +62,9 @@ These do not stop the design decision.
 | Red logo with its red box in every design; only the L on phones and tablets | 2026-12-22, 21:32 UTC |
 | Full-height moving logo, back arrow, header always visible, narrower side menu with two arrows, Haly names | 2026-12-22, 21:53 to 22:19 UTC. The finished result waits in O-1 |
 | Push and merge of all this work into `main` | 2026-12-23, 04:44 and 04:47 UTC. **Not an approval of design or production** |
+| Stock: draft orders change nothing; confirmed orders reserve; processing keeps the reservation; shipping deducts the stock and releases the reservation; delivery deducts nothing; cancelling releases what is not shipped; returns come back only after receipt, inspection and approval. On hand, reserved and available are kept apart, available = on hand - reserved, never below zero by default. Partial shipments, cancellations and returns, several warehouses, a complete ledger of movements, no double deduction | 2026-12-23, 13:02 UTC |
+| Audit log: five years by default, set for each company; the last 12 months are quick to search; older records are archived and stay readable for those with the right; entries are only added; holds; changes of these settings are recorded; **no automatic deletion yet** | 2026-12-23, 13:02 UTC |
+| The owner's visual review comes once, after the implementation; open choices are collected in `docs/PENDING-OWNER-VISUAL-REVIEW.md` | 2026-12-23, 13:03 UTC |
 
 ## Owner's words on approval so far
 

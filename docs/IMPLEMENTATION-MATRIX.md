@@ -1,0 +1,96 @@
+# Implementation matrix
+
+All 54 build tasks, each with five separate states. A task is done only when everything its line in [build-tasks.json](../study/v1/results/build-tasks.json) asks for is there. A finished component does not make a feature complete.
+
+Read from the code, the tests and the deployment log at commit `6f135d9` on 2026-12-23. Whoever changes a state in a pull request changes the line here too.
+
+| Column | "Yes" means |
+| --- | --- |
+| Component | The reusable part exists in `src/` |
+| In pages | Every part of the task that suits an admin application is on a real page of `examples/Lozema.Admin` |
+| Backend | It reads or saves real data through the server and PostgreSQL |
+| Tested | Automatic tests pass in CI: Chromium, and .NET with PostgreSQL 18. **No person has tested on real devices yet** (QA-02.1) |
+| Staging | It is in the build that runs at https://staging.lozema.com |
+
+"n/a": the task has no such side. **On staging only the sign-in page can be opened so far**, because the first accounts do not exist yet.
+
+**54 tasks:** 24 in progress, 23 done, 3 not started, 2 built, not published, 1 needs people, 1 blocked.
+
+## Stage 6: foundation
+
+| Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **IM-01.1** Workspace, build and MIT notices | n/a | n/a | n/a | Yes | n/a | Done | - |
+| **IM-01.2** Tokens, blue themes, high contrast, densities, icons | Yes | Yes | n/a | Yes | Yes | Done | - |
+| **IM-01.3** Direction, focus, type and motion base | Yes | Yes | n/a | Yes | Yes | Done | - |
+| **IM-01.4** Arabic text functions | Yes | Yes | n/a | Yes | Yes | Done | - |
+| **IM-01.5** Design rules, pictures and speed as checks | n/a | n/a | n/a | Yes | n/a | Done | The speed check covers components, not yet the pages of the application (QA-03.1) |
+| **IM-01.6** Logo | Yes | Yes | n/a | Yes | Yes | Done | - |
+| **IM-01.7** Haly White | Yes | Yes | Yes | Yes | Yes | Done | The choice is saved with the account |
+| **IM-01.8** Haly Teal | Yes | Yes | Yes | Yes | Yes | Done | - |
+| **IM-01.9** Haly Red | Yes | Yes | Yes | Yes | Yes | Done | - |
+
+## Stage 7: core components
+
+| Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **IM-02.1** Buttons and menus | Yes | Part | n/a | Yes | Yes | In progress | On no page: icon button, toggle, button group, copy button, row actions, split button, toolbar, tooltip |
+| **IM-02.2** Text and number fields | Yes | Part | Yes | Yes | Yes | In progress | On no page: file upload, code field, password strength, web address. The sign-in pages use the same styles without React |
+| **IM-02.3** Choice controls | Yes | Part | Yes | Yes | Yes | In progress | On no page: radio group, combobox, multi select, single checkbox of React |
+| **IM-02.4** Date and time | Yes | Part | Yes | Yes | Yes | In progress | On no page: date range, date with time, time, Hijri date, relative time |
+| **IM-02.5** Status and messages | Yes | Part | Yes | Yes | Yes | In progress | On no page: progress, spinner, status dot, tags, empty state, error page of React |
+| **IM-02.6** Old and new value | Yes | Yes | Yes | Yes | Yes | In progress | F-002 stays open until the owner has confirmed it on stored entries |
+| **IM-03.1** Dialogs and panels | Yes | Part | Yes | Yes | Yes | In progress | On no page: popover, record panel with its own address |
+| **IM-03.2** Shell: header, back arrow, rail and side menu | Yes | Yes | Yes | Yes | Yes | Done | - |
+| **IM-03.3** Quick search and notices | Yes | Part | Part | Yes | Part | In progress | Search is complete. Stored notices behind the bell are missing |
+| **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | On no page: accordion, activity feed, item list, key and value list, avatar, status tracker |
+| **IM-03.5** Forms, filter bar and wizard | Yes | Part | Yes | Yes | Yes | In progress | On no page: wizard, setting row, translation fields |
+| **IM-03.6** Record page: one form, two layouts, image manager | Yes | Yes | Yes | Yes | Yes | Done | Both layouts are on the product page |
+| **IM-04.1** React grid wrapper | Part | Yes | Yes | Part | Yes | In progress | The pages use a shared grid class inside the application, not a part of the library. The record picker (LZ-SEL-10) is not built |
+| **IM-04.2** Charts | Yes | Part | Yes | Yes | Yes | In progress | On no page: KPI tile, meter, ranked list, sparkline of the library |
+| **IM-05.1** Theme for the free styles of the framework | Yes | Yes | n/a | Yes | Yes | Done | - |
+| **IM-05.2** Grid adapter with accessibility | Yes | Yes | Yes | Yes | Yes | Done | Offering it to the project of the framework needs the owner |
+| **IM-05.3** Property form and adapted editors | Yes | Yes | Yes | Yes | Yes | Done | One page uses it: the text manager |
+| **IM-05.4** React bridge | Yes | Yes | n/a | Yes | Yes | Done | - |
+
+## Stage 8: advanced components and library
+
+| Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **IM-04.3** Advanced components, first group | Yes | Part | Part | Yes | Part | In progress | Print is used. On no page: phone, mask, color, slider, icon, tags, inline edit, tree select, transfer list, filter builder, rich text, event calendar, in-page navigation |
+| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping. On no page: column filter, import, pivot table, editing in the grid, long lists, trees, donut, gauge, funnel, comments, image viewer, hover card |
+| **IM-06.1** Component library site | Yes | n/a | n/a | Yes | No | Built, not published | Publishing needs the owner |
+| **IM-06.2** Theme editor | Yes | n/a | n/a | Yes | No | Built, not published | Part of the library site |
+
+## Stage 9: application
+
+| Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **AD-01.1** Host on .NET 10 and PostgreSQL | n/a | Yes | Yes | Yes | Yes | Done | - |
+| **AD-01.2** Migrations and fictional data | n/a | n/a | Yes | Yes | Part | Done | The invented data is not loaded on staging yet; the owner starts it |
+| **AD-01.3** Arabic search in the database | n/a | Yes | Yes | Yes | Yes | Done | - |
+| **AD-02.1** Sign-in, sessions and account | n/a | Yes | Yes | Yes | Yes | Done | No reset of a forgotten password by email, because there is no mail server |
+| **AD-02.2** Second factor | n/a | Yes | Yes | Yes | Yes | Done | Passkeys are left for later by the plan |
+| **AD-02.3** Users, roles and permissions | n/a | Yes | Yes | Yes | Yes | In progress | Speed and filters among 500 people are not proven by a test |
+| **AD-03.1** Arabic first response and language switch | n/a | Yes | Yes | Yes | Yes | Done | - |
+| **AD-03.2** Language and text manager | n/a | Yes | Yes | Yes | Yes | Done | Other servers show a changed text after a restart |
+| **AD-04.1** Dashboard | n/a | Yes | Yes | Yes | Yes | Done | - |
+| **AD-04.2** Products list and orders | n/a | Part | Part | Part | Part | In progress | Reservations, warehouses, shipments, returns, the ledger and a screen for new orders |
+| **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. A test of WF-3 in a real browser with the server is missing |
+| **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details and notifications |
+| **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | F-002; the 12 rows at 1280 x 760 (F-020). Archive, period for each company and holds are built; nothing is deleted automatically |
+| **AD-05.3** Advanced admin patterns | n/a | No | No | No | No | Not started | Split view, report page, dashboard editor, background jobs |
+| **AD-05.4** Invitations and activity for each person | n/a | No | No | No | No | Not started | Sending needs a mail server; the rest does not |
+
+## Stage 10: quality
+
+| Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **QA-01.1** Full automated run from a clean checkout | n/a | n/a | n/a | Part | n/a | In progress | CI does it on every change; the written record comes at the end |
+| **QA-02.1** Checks by people, devices and screen readers | n/a | n/a | n/a | No | n/a | Needs people | Firefox and WebKit run automatically soon; real devices and screen readers need people |
+| **QA-02.2** Picture comparison with the baseline | n/a | n/a | n/a | Part | n/a | In progress | Components are compared on every change. The pages of the application are not |
+| **QA-03.1** Speed, security and license checks | n/a | n/a | n/a | Part | n/a | In progress | Speed of the pages, and proof for each of the 20 security controls in one list |
+| **QA-05.1** Branding and naming audit | n/a | n/a | n/a | Part | n/a | In progress | The check runs in CI; pictures and pages on staging are not read yet |
+| **QA-06.1** Evidence for the Design Freeze | n/a | n/a | n/a | No | n/a | Not started | Final status of all 74 findings. The freeze itself is the owner's |
+| **QA-06.2** Default theme | Yes | Yes | Yes | Part | Yes | In progress | Haly Teal is the default. The test of the way back is missing |
+| **QA-04.1** Release candidate and way back | n/a | n/a | n/a | No | n/a | Blocked | Waits for the owner: Design Freeze and release |
