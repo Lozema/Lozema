@@ -10,7 +10,7 @@ namespace Lozema.Modules.Hosting;
 /// what it reaches: for each company it has a user who can read and write its own tables and nothing else, and the rows of this company only. Another
 /// user of its own makes its tables. None of them is known to the module, and none can become the user of the application.
 /// </summary>
-public sealed class ModuleRoles(ModuleStore store, IOptions<ModuleOptions> options)
+public sealed class ModuleRoles(ModuleStore store, IOptions<ModuleOptions> options) : IDisposable
 {
     /// <summary>Holds views of the tables of the application with the rows of one module, for its two kinds of users.</summary>
     internal const string OwnSchema = "lozema_own";
@@ -20,15 +20,85 @@ public sealed class ModuleRoles(ModuleStore store, IOptions<ModuleOptions> optio
     private readonly Dictionary<string, string> texts = [];
     private readonly SemaphoreSlim gate = new(1, 1);
     private (string Key, byte[] Secret)? own;
+    private string? application;
+
+    public void Dispose() => gate.Dispose();
+
+    /// <summary>Opens the tables of a module to change them.</summary>
+    internal async Task<ModuleTables> OpenTablesAsync(string moduleId, bool isIsolated, CancellationToken cancellationToken) => isIsolated
+        ? await OpenAsOwnerAsync(moduleId, cancellationToken).ConfigureAwait(false)
+        : new(await store.OpenForMigrationsAsync(cancellationToken).ConfigureAwait(false), application ??= await ApplicationAsync(cancellationToken).ConfigureAwait(false), false);
+
+    /// <summary>Whether the tables that a module has now were made for a process of its own. Null when it has none.</summary>
+    internal async Task<bool?> IsIsolatedAsync(string moduleId, CancellationToken cancellationToken)
+    {
+        await using var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false);
+        var owner = await connection.OneAsync<string>("SELECT r.rolname::text FROM pg_namespace n JOIN pg_roles r ON r.oid = n.nspowner WHERE n.nspname = $1", cancellationToken, ModuleSchema.NameOf(moduleId)).ConfigureAwait(false);
+        return owner is null ? null : owner == await NameAsync(moduleId, "_o", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>The database user of the running application.</summary>
+    private async Task<string> ApplicationAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false);
+        return connection.UserName!;
+    }
 
     /// <summary>Opens the tables of a module for a company, as the user who sees nothing else.</summary>
     internal Task<NpgsqlConnection> OpenForCompanyAsync(string moduleId, int companyId, CancellationToken cancellationToken) => OpenAsync(moduleId, companyId, cancellationToken);
 
-    /// <summary>Ends whatever a user of a module does, also when it does not listen.</summary>
-    internal async Task EndAsync(int process)
+    /// <summary>Ends whatever a user of a module does in one connection, also when it does not listen.</summary>
+    internal Task EndAsync(string role, int process) => AsAdminAsync(admin =>
+        // The number may belong to somebody else by now.
+        admin.RunAsync("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE pid = $1 AND usename = $2", CancellationToken.None, process, role), CancellationToken.None);
+
+    /// <summary>Ends everything that the users of a module do for companies, on every server. Connections that only wait for their next use stay.</summary>
+    internal Task EndAllAsync(string moduleId, CancellationToken cancellationToken) => AsAdminAsync(admin => admin.RunAsync("""
+        SELECT pg_terminate_backend(a.pid) FROM pg_stat_activity a JOIN "ModuleRoles" r ON r."Role" = a.usename WHERE r."ModuleId" = $1 AND r."CompanyId" IS NOT NULL AND a.state <> 'idle'
+        """, cancellationToken, moduleId), cancellationToken);
+
+    /// <summary>Asks whether a user left something that users of other companies could read: a large object, or a setting of its own.</summary>
+    internal static string LeavesTraces(string role) => $"""
+        SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_largeobject_metadata o JOIN pg_catalog.pg_roles r ON r.oid = o.lomowner WHERE r.rolname = {role})
+            OR EXISTS (SELECT 1 FROM pg_catalog.pg_db_role_setting s JOIN pg_catalog.pg_roles r ON r.oid = s.setrole WHERE r.rolname = {role})
+        """;
+
+    /// <summary>Removes such things. False when there was nothing.</summary>
+    internal async Task<bool> CleanAsync(string role)
     {
-        await using var connection = await store.OpenForMigrationsAsync(CancellationToken.None).ConfigureAwait(false);
-        await connection.OneAsync<bool>("SELECT pg_terminate_backend($1)", CancellationToken.None, process).ConfigureAwait(false);
+        var found = false;
+        await AsAdminAsync(async admin =>
+        {
+            if (found = await admin.OneAsync<bool>(LeavesTraces("$1"), CancellationToken.None, role).ConfigureAwait(false))
+                await admin.RunAsync($"""
+                    SELECT lo_unlink(o.oid) FROM pg_largeobject_metadata o JOIN pg_roles r ON r.oid = o.lomowner WHERE r.rolname = '{role}';
+                    ALTER ROLE {Sql.Name(role)} RESET ALL; ALTER ROLE {Sql.Name(role)} IN DATABASE {Sql.Name(admin.Database)} RESET ALL;
+                    """, CancellationToken.None).ConfigureAwait(false);
+        }, CancellationToken.None).ConfigureAwait(false);
+        return found;
+    }
+
+    /// <summary>The size of the tables of each module with users of its own, in bytes. Stops writing where it is too much, and lets it go on where it is not any more.</summary>
+    internal async Task<IReadOnlyList<(string ModuleId, long Size)>> LimitStorageAsync(CancellationToken cancellationToken)
+    {
+        var full = new List<(string, long)>();
+        await AsAdminAsync(async admin =>
+        {
+            foreach (var (id, reader) in await admin.ReadAsync("""SELECT "ModuleId", "Role" FROM "ModuleRoles" WHERE "CompanyId" IS NULL AND "Role" LIKE '%\_g'""", row => (row.GetString(0), row.GetString(1)), cancellationToken).ConfigureAwait(false))
+            {
+                var tables = await admin.ReadAsync("""
+                    SELECT format('%I.%I', $1::text, c.relname), pg_total_relation_size(c.oid), has_table_privilege($2, c.oid, 'INSERT') FROM pg_class c
+                    WHERE c.relnamespace = to_regnamespace($1) AND c.relkind IN ('r', 'p') AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'company_id' AND NOT a.attisdropped)
+                    """, row => (Name: row.GetString(0), Size: row.GetInt64(1), IsOpen: row.GetBoolean(2)), cancellationToken, ModuleSchema.NameOf(id), reader).ConfigureAwait(false);
+                var size = tables.Sum(one => one.Size);
+                var isFull = size > (long)options.Value.Isolation.StorageMegabytes << 20;
+                foreach (var table in tables.Where(one => one.IsOpen == isFull))
+                    await admin.RunAsync(isFull ? $"REVOKE INSERT, UPDATE ON {table.Name} FROM {Sql.Name(reader)}" : $"GRANT INSERT, UPDATE ON {table.Name} TO {Sql.Name(reader)}", cancellationToken).ConfigureAwait(false);
+                if (isFull)
+                    full.Add((id, size));
+            }
+        }, cancellationToken).ConfigureAwait(false);
+        return full;
     }
 
     /// <summary>
@@ -92,6 +162,28 @@ public sealed class ModuleRoles(ModuleStore store, IOptions<ModuleOptions> optio
         {
             gate.Release();
         }
+        try
+        {
+            return await ConnectAsync(text, cancellationToken).ConfigureAwait(false);
+        }
+        catch (PostgresException error) when (error.SqlState is PostgresErrorCodes.InvalidPassword or PostgresErrorCodes.InvalidAuthorizationSpecification)
+        {
+            // A module can change the password of its own user, or somebody removed the user. It gets the right one again, once.
+            await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                text = await MakeAsync(moduleId, companyId, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                gate.Release();
+            }
+            return await ConnectAsync(text, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static async Task<NpgsqlConnection> ConnectAsync(string text, CancellationToken cancellationToken)
+    {
         var connection = new NpgsqlConnection(text);
         try
         {
@@ -120,7 +212,7 @@ public sealed class ModuleRoles(ModuleStore store, IOptions<ModuleOptions> optio
             if (!await admin.OneAsync<bool>("SELECT rolcreaterole OR rolsuper FROM pg_roles WHERE rolname = current_user", cancellationToken).ConfigureAwait(false))
                 throw new ModuleRefusalException(ModuleObstacles.NoDatabaseUsers);
             if (!await ExistsAsync(admin, group, cancellationToken).ConfigureAwait(false))
-                await admin.RunAsync($"CREATE ROLE {Sql.Name(group)} NOLOGIN", cancellationToken).ConfigureAwait(false);
+                await admin.RunAsync($"CREATE ROLE {Sql.Name(group)} NOLOGIN; GRANT {Sql.Name(group)} TO CURRENT_USER WITH INHERIT TRUE, SET TRUE", cancellationToken).ConfigureAwait(false);
             foreach (var (one, company) in companyId is null ? new[] { (owner, (int?)null) } : [(owner, null), (role, companyId)])
             {
                 var isNew = !await ExistsAsync(admin, one, cancellationToken).ConfigureAwait(false);
@@ -148,7 +240,9 @@ public sealed class ModuleRoles(ModuleStore store, IOptions<ModuleOptions> optio
         }, cancellationToken).ConfigureAwait(false);
         return new NpgsqlConnectionStringBuilder(options.Value.ConnectionString)
         {
-            Username = role, Password = password, Passfile = null, SearchPath = OwnSchema, ApplicationName = "lozema-module", Pooling = companyId is not null, MinPoolSize = 0, MaxPoolSize = MostConnections,
+            Username = role, Password = password, Passfile = null,
+            // Its own temporary tables last, or it could put one in the place of a table that this package asks for.
+            SearchPath = $"{OwnSchema}, pg_temp", ApplicationName = "lozema-module", Pooling = companyId is not null, MinPoolSize = 0, MaxPoolSize = MostConnections,
             ConnectionIdleLifetime = 60, IncludeErrorDetail = false, Enlist = false,
         }.ConnectionString;
     }

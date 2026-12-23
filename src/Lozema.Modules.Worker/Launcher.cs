@@ -24,6 +24,8 @@ internal static class Launcher
         Kernel.Must(Kernel.SetLimit(7, new(128)), "the limit for open files");
         // Everything that can be written to counts, also the stacks of threads. .NET needs a part beside its heap.
         Kernel.Must(Kernel.SetLimit(2, new((ulong)(memoryMegabytes + OwnMegabytes) << 20)), "the limit for memory");
+        // The application and the database come first when the processor is busy. This is worth nothing more than that, so no matter if it fails.
+        _ = Kernel.Call(System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? 140 : 141, 0, 0, 10);
         // Whatever the application has open stays with the application.
         Kernel.Must(Kernel.Call(436, 3, int.MaxValue, 4), "closing open files");
         FileFence.Close([.. OfTheSystem, Path.GetDirectoryName(dotnet)!, Path.GetDirectoryName(worker)!]);

@@ -6,7 +6,7 @@ namespace Lozema.Modules.Probe;
 /// <summary>Packages of the probe with another name, version or content for each test.</summary>
 public static class ProbePackage
 {
-    public static Dictionary<string, byte[]> Files(string id = "test.probe", string version = "1.0.0", string core = "*", object? dependencies = null, object? texts = null)
+    public static Dictionary<string, byte[]> Files(string id = "test.probe", string version = "1.0.0", string core = "*", object? dependencies = null, object? texts = null, object? network = null)
     {
         var assembly = typeof(ProbePackage).Assembly.Location;
         var words = JsonSerializer.SerializeToUtf8Bytes(texts ?? new { });
@@ -30,6 +30,7 @@ public static class ProbePackage
                     new { key = "Do", name = new { ar = "تنفيذ", en = "Do" }, implies = new[] { "See" } },
                 },
                 menu = new[] { new { page = "", name = new { ar = "صفحة المسبار", en = "Probe page" }, icon = "box", right = "See" } },
+                access = new { network = network ?? Array.Empty<object>(), events = new[] { "core/administration.role/*", "test.other/told" } },
             }),
             ["lib/" + Path.GetFileName(assembly)] = File.ReadAllBytes(assembly),
             ["web/probe.js"] = Encoding.UTF8.GetBytes("export default () => {};"),

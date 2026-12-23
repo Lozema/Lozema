@@ -110,6 +110,8 @@ public sealed class AddOnRequest : ServiceRequest
 {
     public string? Id { get; set; }
     public string? Version { get; set; }
+    /// <summary>What the person saw and agreed to, exactly as this page gave it.</summary>
+    public string? Approval { get; set; }
     /// <summary>For removing: also its tables and settings.</summary>
     public bool EraseData { get; set; }
     /// <summary>The name of a <see cref="ReleaseChannel"/>, for following releases.</summary>
@@ -210,7 +212,7 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
     // From here on the work goes to its end, also when the browser is closed: half an installation helps nobody.
 
     [HttpPost, RequiresRecentPassword]
-    public Task<ServiceResponse> Install(AddOnRequest request) => RunAsync(() => manager.InstallAsync(IdOf(request), VersionOf(request), SavedViews.IdOf(User), CancellationToken.None));
+    public Task<ServiceResponse> Install(AddOnRequest request) => RunAsync(() => manager.InstallAsync(IdOf(request), VersionOf(request), request.Approval, SavedViews.IdOf(User), CancellationToken.None));
 
     [HttpPost, RequiresRecentPassword]
     public Task<ServiceResponse> TurnOn(AddOnRequest request) => RunAsync(() => manager.ActivateAsync(IdOf(request), CancellationToken.None));
@@ -223,10 +225,10 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
 
     /// <summary>Fetches the version when it is not here yet.</summary>
     [HttpPost, RequiresRecentPassword]
-    public Task<ServiceResponse> Update(AddOnRequest request, CancellationToken cancellationToken) => RunAsync(() => desk.UpdateAsync(IdOf(request), VersionOf(request), SavedViews.IdOf(User), false, cancellationToken));
+    public Task<ServiceResponse> Update(AddOnRequest request, CancellationToken cancellationToken) => RunAsync(() => desk.UpdateAsync(IdOf(request), VersionOf(request), request.Approval, SavedViews.IdOf(User), false, cancellationToken));
 
     [HttpPost, RequiresRecentPassword]
-    public Task<ServiceResponse> GoBack(AddOnRequest request) => RunAsync(() => manager.RollBackAsync(IdOf(request), VersionOf(request), SavedViews.IdOf(User), CancellationToken.None));
+    public Task<ServiceResponse> GoBack(AddOnRequest request) => RunAsync(() => manager.RollBackAsync(IdOf(request), VersionOf(request), request.Approval, SavedViews.IdOf(User), CancellationToken.None));
 
     [HttpPost, RequiresRecentPassword]
     public Task<ServiceResponse> Follow(AddOnRequest request, CancellationToken cancellationToken) => RunAsync(() => manager.FollowAsync(IdOf(request), Enum.TryParse<ReleaseChannel>(request.Channel, out var channel) ? channel : ReleaseChannel.Stable, request.IsAutomatic, cancellationToken));

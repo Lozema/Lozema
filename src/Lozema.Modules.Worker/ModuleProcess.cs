@@ -6,8 +6,6 @@ namespace Lozema.Modules.Worker;
 /// <summary>The one module of this process. It has no way out but the pipe to the application.</summary>
 internal sealed class ModuleProcess : IDisposable
 {
-    /// <summary>A package and the rows of a large query fit.</summary>
-    public const int LongestMessage = 128_000_000;
     private readonly Wire wire;
     private readonly ModulePackage package;
     private readonly ModuleApplication application;
@@ -26,7 +24,7 @@ internal sealed class ModuleProcess : IDisposable
     {
         using var input = Console.OpenStandardInput();
         using var output = Console.OpenStandardOutput();
-        using var wire = new Wire(input, output, LongestMessage);
+        using var wire = new Wire(input, output, Wire.LongestToModule, Wire.LongestFromModule);
         // What a module writes to the console would destroy the messages.
         Console.SetOut(TextWriter.Null);
         Console.SetIn(TextReader.Null);
@@ -104,7 +102,14 @@ internal sealed class ModuleProcess : IDisposable
         }
         calls.TryRemove(message.Call, out _);
         stop.Dispose();
-        await wire.WriteAsync(answer, CancellationToken.None).ConfigureAwait(false);
+        try
+        {
+            await wire.WriteAsync(answer, CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (InvalidDataException error)
+        {
+            await wire.WriteAsync(new(WireKind.Failed, message.Call, Text: error.Message), CancellationToken.None).ConfigureAwait(false);
+        }
     }
 
     private static string Said(Exception error) => (error is System.Reflection.TargetInvocationException { InnerException: { } inner } ? inner : error) switch
@@ -114,7 +119,7 @@ internal sealed class ModuleProcess : IDisposable
     };
 
     /// <summary>What a module uses during a call. Everything but its texts comes from the application, which looks whether the module may have it.</summary>
-    private sealed class RemoteContext(ModuleProcess process, int number, ModuleCall call) : IModuleContext, IModuleDatabase, IModuleEvents, IModuleSettings
+    private sealed class RemoteContext(ModuleProcess process, int number, ModuleCall call) : IModuleContext, IModuleDatabase, IModuleEvents, IModuleSettings, IModuleNetwork
     {
         private sealed record Setting(string Key, System.Text.Json.Nodes.JsonNode? Value);
 
@@ -126,6 +131,7 @@ internal sealed class ModuleProcess : IDisposable
         public IModuleDatabase Database => this;
         public IModuleEvents Events => this;
         public IModuleSettings Settings => this;
+        public IModuleNetwork Network => this;
 
         public string Text(string key) => process.package.Texts.Get(Caller.Language, key);
         public string Text(string key, params object?[] values) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Text(key), values);
@@ -148,6 +154,9 @@ internal sealed class ModuleProcess : IDisposable
 
         public Task WriteAsync(string key, System.Text.Json.Nodes.JsonNode? value, CancellationToken cancellationToken = default) => AskAsync(WireAsks.WriteSetting, Wire.ToJson(new Setting(key, value)), cancellationToken);
 
+        public async Task<ModuleWebReply> SendAsync(ModuleWebRequest request, CancellationToken cancellationToken = default) =>
+            (await AskAsync(WireAsks.Network, Wire.ToJson(request), cancellationToken).ConfigureAwait(false))!.Value.Deserialize<ModuleWebReply>(ModuleJson.Options)!;
+
         private async Task<JsonElement?> AskAsync(string name, JsonElement data, CancellationToken cancellationToken)
         {
             var place = (number, Interlocked.Increment(ref process.lastAsk));
@@ -156,7 +165,12 @@ internal sealed class ModuleProcess : IDisposable
             {
                 await process.wire.WriteAsync(new(WireKind.Ask, place.number, place.Item2, name, data), cancellationToken).ConfigureAwait(false);
                 var answer = await waiting.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
-                return answer.Kind == WireKind.Answer ? answer.Data : throw new InvalidOperationException(answer.Text);
+                return answer.Kind == WireKind.Answer ? answer.Data : throw (answer.Name switch
+                {
+                    WireFailures.Database when answer.Data?.Deserialize<DatabaseFailure>(ModuleJson.Options) is { } failure => new ModuleDatabaseException(answer.Text ?? "", failure.Code, failure.Constraint),
+                    WireFailures.Network => new ModuleNetworkException(answer.Text ?? ""),
+                    _ => new InvalidOperationException(answer.Text),
+                });
             }
             finally
             {

@@ -46,7 +46,7 @@ public sealed class ModuleServer : IAsyncLifetime
     {
         var package = ModulePackage.Create(files, Key.Private);
         await Manager.AddAsync(package.ToArray(), null, CancellationToken.None);
-        await Manager.InstallAsync(package.Manifest.Id, package.Manifest.Version, null, CancellationToken.None);
+        await Manager.InstallAsync(package.Manifest.Id, package.Manifest.Version, (await Manager.NeedsAsync(package, CancellationToken.None)).ToText(), null, CancellationToken.None);
         if (activate)
             await Manager.ActivateAsync(package.Manifest.Id, CancellationToken.None);
     }
@@ -307,7 +307,7 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
             var manager = app.Services.GetRequiredService<ModuleManager>();
             var package = ModulePackage.Create(ProbePackage.Files("test.limited"), ModuleServer.Key.Private);
             await manager.AddAsync(package.ToArray(), null, Now);
-            await manager.InstallAsync("test.limited", package.Manifest.Version, null, Now);
+            await manager.InstallAsync("test.limited", package.Manifest.Version, (await manager.NeedsAsync(package, Now)).ToText(), null, Now);
             await manager.ActivateAsync("test.limited", Now);
             await manager.DeactivateAsync("test.limited", Now);
             Assert.Equal("installed, activated, deactivated", await database.ReadAsync<string>("SELECT string_agg(step, ', ' ORDER BY step_id) FROM mod_test_limited.steps"));
@@ -345,7 +345,7 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
     public async Task The_usual_backup_holds_the_rows_of_every_company()
     {
         var files = ProbePackage.Files("test.backup").With("0002_notes", "CREATE TABLE notes (company_id integer NOT NULL DEFAULT lozema_company(), note text NOT NULL); CREATE VIEW all_notes AS SELECT note FROM notes;", "DROP VIEW all_notes; DROP TABLE notes;");
-        await using var kit = await ModuleTestHost.StartAsync(ModulePackage.Create(files), null, Now);
+        await using var kit = await ModuleTestHost.StartAsync(ModulePackage.Create(files), null, false, Now);
         foreach (var company in new[] { 1, 2 })
             await kit.Database(company).ExecuteAsync("INSERT INTO notes (note) VALUES (@note)", new { note = $"of {company}" }, Now);
         // A view does not go around the separation either.
@@ -385,11 +385,14 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
     {
         const string columns = """
             SELECT string_agg(concat_ws(' ', table_name, column_name, data_type, character_maximum_length, is_nullable), E'\n' ORDER BY table_name, column_name) FROM information_schema.columns
-            WHERE table_schema = 'public' AND table_name IN ('Modules', 'ModulePackages', 'ModuleMigrations', 'ModuleSettings', 'ModuleEvents')
+            WHERE table_schema = 'public' AND table_name IN ('Modules', 'ModulePackages', 'ModuleMigrations', 'ModuleSettings', 'ModuleEvents', 'Updates', 'ReleaseLists', 'ModuleHosts', 'ModuleRoles', 'ModuleActivity')
             """;
         await using var kit = await TestDatabase.CreateAsync();
         await kit.ReadAsync<int>(ModuleTestDatabase.Tables);
         Assert.Equal(await server.App.Database.ReadAsync<string>(columns), await kit.ReadAsync<string>(columns));
+        const string views = "SELECT string_agg(viewname || definition, E'\n' ORDER BY viewname) FROM pg_views WHERE schemaname = 'lozema_own'";
+        Assert.Contains("SESSION_USER", await kit.ReadAsync<string>(views), StringComparison.Ordinal);
+        Assert.Equal(await server.App.Database.ReadAsync<string>(views), await kit.ReadAsync<string>(views));
     }
 
     private Task<bool> SchemaExistsAsync(string id) => server.App.Database.ReadAsync<bool>($"SELECT to_regnamespace('{ModuleSchema.NameOf(id)}') IS NOT NULL");

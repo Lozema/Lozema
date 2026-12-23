@@ -3,7 +3,7 @@ using Npgsql;
 namespace Lozema.Modules.Hosting;
 
 /// <summary>Installs modules, switches them on and off, and removes them. One change at a time, on all servers together.</summary>
-public sealed partial class ModuleManager(ModuleStore store, ModuleRuntime runtime, IModuleHost host, IOptions<ModuleOptions> options, IOptions<UpdateOptions> updates, ILogger<ModuleManager> log)
+public sealed partial class ModuleManager(ModuleStore store, ModuleRoles roles, ModuleRuntime runtime, IModuleHost host, IOptions<ModuleOptions> options, IOptions<UpdateOptions> updates, ILogger<ModuleManager> log)
 {
     /// <summary>Reads a package and says who signed it. Throws <see cref="ModuleRefusalException"/> when this server does not take it.</summary>
     public (ModulePackage Package, string? Publisher) Check(byte[] content)
@@ -11,7 +11,7 @@ public sealed partial class ModuleManager(ModuleStore store, ModuleRuntime runti
         try
         {
             var package = ModulePackage.Read(content);
-            return (package, options.Value.PublisherOf(package));
+            return (package, options.Value.TrustOf(package).Publisher);
         }
         catch (ModulePackageException error)
         {
@@ -52,44 +52,87 @@ public sealed partial class ModuleManager(ModuleStore store, ModuleRuntime runti
     /// <summary>
     /// Makes the tables of a stored package and installs it, switched off. After an error nothing is left of it.
     /// </summary>
-    public Task InstallAsync(string id, SemanticVersion version, int? userId, CancellationToken cancellationToken) => ChangeAsync(async (connection, installed) =>
+    /// <param name="approval">What somebody saw and agreed to, as <see cref="ModuleApproval.ToText"/> writes it for <see cref="NeedsAsync"/>.</param>
+    public Task InstallAsync(string id, SemanticVersion version, string? approval, int? userId, CancellationToken cancellationToken) => ChangeAsync(async (connection, installed) =>
     {
         EnsureOn();
         if (installed.ContainsKey(id))
             throw new ModuleRefusalException(ModuleObstacles.InstalledAlready);
         var package = await FindAsync(connection, id, version, cancellationToken).ConfigureAwait(false);
         await EnsureFitsAsync(connection, package.Manifest, cancellationToken).ConfigureAwait(false);
-        var running = runtime.Start(package, out var obstacle) ?? throw obstacle!;
+        // Tables that an earlier installation left belong to the database user of that one.
+        var kept = await roles.IsIsolatedAsync(id, cancellationToken).ConfigureAwait(false);
+        var needed = await NeedsAsync(package, cancellationToken).ConfigureAwait(false);
+        if (approval != needed.ToText())
+            throw new ModuleRefusalException(ModuleObstacles.NotApproved, string.Join(", ", new ModuleApproval(false, [], []).Missing(needed)));
+        if (kept == false && !needed.IsInside)
+            throw new ModuleRefusalException(ModuleObstacles.NoLongerTrusted);
+        var module = new InstalledModule(id, version, false, DateTime.UtcNow, null, null) { IsIsolated = !needed.IsInside, Approval = needed };
+        var (running, obstacle) = await runtime.StartAsync(package, module, cancellationToken).ConfigureAwait(false);
+        if (running is null)
+            throw obstacle!;
         await using var runner = running.Runner;
 
-        await using var migrations = await store.OpenForMigrationsAsync(cancellationToken).ConfigureAwait(false);
-        var isNew = await migrations.OneAsync<bool>("SELECT to_regnamespace($1) IS NULL", cancellationToken, ModuleSchema.NameOf(id)).ConfigureAwait(false);
-        await using (var change = await migrations.BeginTransactionAsync(cancellationToken).ConfigureAwait(false))
+        try
         {
-            await ModuleSchema.MigrateAsync(migrations, package, connection.UserName!, cancellationToken).ConfigureAwait(false);
-            await change.CommitAsync(cancellationToken).ConfigureAwait(false);
+            await MigrateAsync(package, module, cancellationToken).ConfigureAwait(false);
+        }
+        catch when (kept is null && module.IsIsolated)
+        {
+            await roles.RemoveAsync(id, CancellationToken.None).ConfigureAwait(false);
+            throw;
         }
         try
         {
             await runtime.RunAsync(running, Step(ModuleSteps.Installed), cancellationToken).ConfigureAwait(false);
             await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
             await connection.RunAsync("""
-                INSERT INTO "Modules" ("ModuleId", "Version", "IsActive", "InstalledDate", "InstalledUserId") VALUES ($1, $2, false, now(), $3)
-                """, cancellationToken, id, version.ToString(), userId).ConfigureAwait(false);
+                INSERT INTO "Modules" ("ModuleId", "Version", "IsActive", "InstalledDate", "InstalledUserId", "IsIsolated", "Approval") VALUES ($1, $2, false, now(), $3, $4, $5)
+                """, cancellationToken, id, version.ToString(), userId, module.IsIsolated, needed.ToText()).ConfigureAwait(false);
             host.Record(connection, ModuleActions.Install, package.Manifest, null, version);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (Exception error) when (error is ModuleFailedException or ModuleProblem or NpgsqlException or OperationCanceledException)
         {
             // Tables that were kept from an earlier installation stay.
-            if (isNew)
-                await ModuleSchema.EraseAsync(migrations, id, CancellationToken.None).ConfigureAwait(false);
+            if (kept is null)
+                await EraseAsync(module, CancellationToken.None).ConfigureAwait(false);
             if (error is OperationCanceledException or NpgsqlException)
                 throw;
             throw new ModuleRefusalException(ModuleObstacles.DoesNotStart, error.Message);
         }
         LogChanged(ModuleActions.Install, id, version);
     }, cancellationToken);
+
+    /// <summary>What a package may use when it is installed on this server. A page shows it before.</summary>
+    public async Task<ModuleApproval> NeedsAsync(ModulePackage package, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        // Tables that a process of its own left can only be used by such a process again.
+        return ModuleApproval.Of(package.Manifest, options.Value.TrustOf(package).IsIsolated || await roles.IsIsolatedAsync(package.Manifest.Id, cancellationToken).ConfigureAwait(false) == true);
+    }
+
+    private async Task MigrateAsync(ModulePackage package, InstalledModule module, CancellationToken cancellationToken)
+    {
+        await using var tables = await roles.OpenTablesAsync(module.Id, module.IsIsolated, cancellationToken).ConfigureAwait(false);
+        await using var change = await tables.Connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await ModuleSchema.MigrateAsync(tables, package, cancellationToken).ConfigureAwait(false);
+        await change.CommitAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Removes the tables of a module, every copy of them, and its database users.</summary>
+    private async Task EraseAsync(InstalledModule module, CancellationToken cancellationToken)
+    {
+        await using (var tables = await roles.OpenTablesAsync(module.Id, module.IsIsolated, cancellationToken).ConfigureAwait(false))
+        await using (var change = await tables.Connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false))
+        {
+            await ModuleSchema.EraseAsync(tables.Connection, module.Id, cancellationToken).ConfigureAwait(false);
+            await ModuleCopy.RemoveAllAsync(tables.Connection, module.Id, cancellationToken).ConfigureAwait(false);
+            await change.CommitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        if (module.IsIsolated)
+            await roles.RemoveAsync(module.Id, cancellationToken).ConfigureAwait(false);
+    }
 
     /// <summary>Switches a module on. The modules that it needs must be on already.</summary>
     public Task ActivateAsync(string id, CancellationToken cancellationToken) => ChangeAsync(async (connection, installed) =>
@@ -142,6 +185,39 @@ public sealed partial class ModuleManager(ModuleStore store, ModuleRuntime runti
         LogChanged(ModuleActions.Deactivate, id, module.Version);
     }, cancellationToken);
 
+    /// <summary>
+    /// Stops a module at once, with every module that needs it, and also while a change is under way: this waits for nothing. A process of its own is ended in
+    /// the middle of what it does, and so are its commands in the database. A module inside the application gets no more calls, but what it does now goes on.
+    /// Other servers follow within <see cref="ModuleOptions.LookSeconds"/>. Somebody has to switch each of them on again.
+    /// </summary>
+    /// <param name="reason">Null when a person wants it, and otherwise why the server does it.</param>
+    public async Task StopNowAsync(string id, string? reason, CancellationToken cancellationToken)
+    {
+        await using var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false);
+        var installed = (await ModuleStore.InstalledAsync(connection, cancellationToken).ConfigureAwait(false)).ToDictionary(module => module.Id);
+        Found(installed, id);
+        var manifests = await ManifestsAsync(connection, cancellationToken).ConfigureAwait(false);
+        List<string> stopped = [id];
+        for (var i = 0; i < stopped.Count; i++)
+            stopped.AddRange(manifests.Values.Where(other => other.Dependencies.ContainsKey(stopped[i]) && !stopped.Contains(other.Id)).Select(other => other.Id).ToList());
+        var why = reason is null ? new ModuleRefusalException(ModuleObstacles.Stopped) : new ModuleRefusalException(ModuleObstacles.StoppedByServer, reason);
+        await using (var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false))
+        {
+            foreach (var one in stopped.Where(one => one == id || installed[one].IsActive))
+            {
+                await connection.RunAsync("""UPDATE "Modules" SET "IsActive" = false, "Stopped" = $2 WHERE "ModuleId" = $1""", cancellationToken, one, why.ToText()).ConfigureAwait(false);
+                if (manifests.TryGetValue(one, out var manifest))
+                    host.Record(connection, ModuleActions.Stop, manifest, manifest.Version, manifest.Version);
+            }
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        await runtime.StopNowAsync(stopped).ConfigureAwait(false);
+        foreach (var one in stopped.Where(one => installed[one].IsIsolated))
+            await roles.EndAllAsync(one, CancellationToken.None).ConfigureAwait(false);
+        await runtime.RefreshAsync(CancellationToken.None).ConfigureAwait(false);
+        LogStoppedNow(id, why.Message);
+    }
+
     /// <summary>Removes a module that is switched off, with the rights that people had for it. Its tables stay for a later installation, unless they are erased too.</summary>
     /// <param name="eraseData">Also removes its tables and settings. Nothing brings them back but a backup.</param>
     public Task RemoveAsync(string id, bool eraseData, CancellationToken cancellationToken) => ChangeAsync(async (connection, installed) =>
@@ -152,17 +228,12 @@ public sealed partial class ModuleManager(ModuleStore store, ModuleRuntime runti
         var manifests = await ManifestsAsync(connection, cancellationToken).ConfigureAwait(false);
         if (manifests.Values.FirstOrDefault(other => other.Dependencies.ContainsKey(id)) is { } needs)
             throw new ModuleRefusalException(ModuleObstacles.NeededBy, needs.Id);
-        if (await PackageOrNullAsync(connection, id, module.Version, cancellationToken).ConfigureAwait(false) is { } package && runtime.Start(package, out _) is { } running)
+        if (await PackageOrNullAsync(connection, id, module.Version, cancellationToken).ConfigureAwait(false) is { } package && module.Stopped is null
+            && (await runtime.StartAsync(package, module, cancellationToken).ConfigureAwait(false)).Running is { } running)
             await using (running.Runner)
                 await TryStepAsync(running, ModuleSteps.Removing, cancellationToken).ConfigureAwait(false);
         if (eraseData)
-        {
-            await using var migrations = await store.OpenForMigrationsAsync(cancellationToken).ConfigureAwait(false);
-            await using var change = await migrations.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-            await ModuleSchema.EraseAsync(migrations, id, cancellationToken).ConfigureAwait(false);
-            await ModuleCopy.RemoveAllAsync(migrations, id, cancellationToken).ConfigureAwait(false);
-            await change.CommitAsync(cancellationToken).ConfigureAwait(false);
-        }
+            await EraseAsync(module, cancellationToken).ConfigureAwait(false);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         if (eraseData)
         {
@@ -237,7 +308,7 @@ public sealed partial class ModuleManager(ModuleStore store, ModuleRuntime runti
     }
 
     private static Task<int> SwitchAsync(NpgsqlConnection connection, string id, bool isActive, long coreEvent, CancellationToken cancellationToken) => connection.RunAsync("""
-        UPDATE "Modules" SET "IsActive" = $2, "Problem" = NULL, "CoreEvent" = $3, "ModuleEvent" = (SELECT coalesce(max("ModuleEventId"), 0) FROM "ModuleEvents"), "EventTries" = 0 WHERE "ModuleId" = $1
+        UPDATE "Modules" SET "IsActive" = $2, "Problem" = NULL, "Stopped" = NULL, "CoreEvent" = $3, "ModuleEvent" = (SELECT coalesce(max("ModuleEventId"), 0) FROM "ModuleEvents"), "EventTries" = 0 WHERE "ModuleId" = $1
         """, cancellationToken, id, isActive, coreEvent);
 
     private static ModuleCall Step(string name) => new(ModuleCallKind.Step, name, ModuleCaller.Application, 1, ModuleRequest.Empty);
@@ -263,6 +334,8 @@ public sealed partial class ModuleManager(ModuleStore store, ModuleRuntime runti
 
     [LoggerMessage(1, LogLevel.Information, "{Action}: module {Module} {Version}")]
     private partial void LogChanged(string action, string module, SemanticVersion version);
+    [LoggerMessage(7, LogLevel.Warning, "Module {Module} was stopped at once: {Reason}")]
+    private partial void LogStoppedNow(string module, string reason);
     [LoggerMessage(2, LogLevel.Warning, "Module {Module} failed in the step \"{Step}\", which goes on without it")]
     private partial void LogStepFailed(string module, string step);
 }

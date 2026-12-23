@@ -8,7 +8,9 @@ switch (args)
         Launcher.Start(dotnet, typeof(Launcher).Assembly.Location, int.Parse(megabytes, CultureInfo.InvariantCulture));
         return 1;
     case ["run"]:
-        return ModuleProcess.Run();
+        // At once: neither a thread that the module left nor code of it that waits for the end keeps the process.
+        Kernel.Exit(ModuleProcess.Run());
+        return 1;
     default:
         return 2;
 }

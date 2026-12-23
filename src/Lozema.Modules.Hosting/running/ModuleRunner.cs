@@ -8,7 +8,7 @@ public interface IModuleRunner : IAsyncDisposable
 }
 
 /// <summary>
-/// Runs a module inside the application, for publishers that the server trusts. The module has the rights of the application. It has its own copy of
+/// Runs a module inside the application, for publishers that the server trusts. The module has the rights of the application, and nothing here limits it. It has its own copy of
 /// the packages it brings, so two modules can use different versions of one, and its code leaves the memory after it was stopped.
 /// </summary>
 public sealed class TrustedRunner : IModuleRunner
@@ -37,7 +37,7 @@ public sealed class TrustedRunner : IModuleRunner
 
     public ModuleRegistration Registration => application.Registration;
 
-    public Task<ModuleReply> RunAsync(ModuleCall call, CancellationToken cancellationToken) => application.RunAsync(call, services.ContextFor(manifest, texts, call), cancellationToken);
+    public Task<ModuleReply> RunAsync(ModuleCall call, CancellationToken cancellationToken) => application.RunAsync(call, services.ContextFor(manifest, texts, call, false), cancellationToken);
 
     public ValueTask DisposeAsync()
     {

@@ -18,5 +18,8 @@
   ],
   "menu": [
     { "page": "", "name": { "ar": "الإعلانات", "en": "Announcements" }, "icon": "bell", "right": "View" }
-  ]
+  ],
+  "access": {
+    "events": ["core/sales.order/update"]
+  }
 }

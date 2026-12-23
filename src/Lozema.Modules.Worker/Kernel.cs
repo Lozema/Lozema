@@ -32,6 +32,9 @@ internal static unsafe partial class Kernel
     [LibraryImport("libc", EntryPoint = "execve", SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
     public static partial int Execute(string path, string?[] arguments, string?[] environment);
 
+    /// <summary>Ends the process without running anything more in it.</summary>
+    public static void Exit(int code) => Call(RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? 94 : 231, code);
+
     /// <summary>Ends the start when Linux refused something: a module never runs with less protection than intended.</summary>
     public static nint Must(nint result, string what) =>
         result >= 0 ? result : throw new NotSupportedException($"This server cannot isolate a module: {what} was refused ({Marshal.GetLastPInvokeErrorMessage()}).");

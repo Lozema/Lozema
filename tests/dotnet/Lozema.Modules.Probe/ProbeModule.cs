@@ -20,6 +20,20 @@ public sealed class ProbeModule : LozemaModule
             .Action("slow", null, async (_, _, _) => { await Task.Delay(TimeSpan.FromSeconds(20), CancellationToken.None); return null; })
             .Action("tell", null, async (request, context, cancellationToken) => { await context.Events.PublishAsync("told", request.Body, cancellationToken); return null; })
             .Action("sql", null, async (request, context, cancellationToken) => await context.Database.RunAsync([ModuleCommand.Of(request.Read<Command>().Sql)], cancellationToken))
+            .Action("attack", null, Attacks.TryAsync)
+            .Action("ask", null, async (request, context, cancellationToken) =>
+            {
+                var asked = request.Read<Asked>();
+                try
+                {
+                    var reply = await context.Network.SendAsync(new(asked.Method ?? "GET", asked.Address) { Headers = asked.Headers ?? [] }, cancellationToken);
+                    return $"{reply.Status} {reply.Text()}";
+                }
+                catch (ModuleNetworkException error)
+                {
+                    return "refused: " + error.Message;
+                }
+            })
             .Part(ModulePlaces.Home, "part", "See", (_, _, _) => Task.FromResult(new ModuleView("Probe part", $"<p>from the module</p>")))
             .Part(ModulePlaces.Home, "broken", null, (_, _, _) => throw new InvalidOperationException("inner detail"))
             .On("core/administration.role/*", (happened, context, cancellationToken) => WriteAsync(context, $"{happened.Name} {happened.Read<CoreRecordEvent>().RecordId}", cancellationToken))
@@ -46,4 +60,5 @@ public sealed class ProbeModule : LozemaModule
     }
 
     private sealed record Command(string Sql);
+    private sealed record Asked(Uri Address, string? Method, Dictionary<string, string>? Headers);
 }
