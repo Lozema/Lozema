@@ -65,9 +65,17 @@ export const formatClock = (time: string, reader: Reader, hour12 = false): strin
 export const minutesOf = (time: string): number => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 export const timeOf = (minutes: number): string => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 
+/* Making a clock is slow, a table reads one for each row, and a page has one or two zones. */
+const clocks = new Map<string, Intl.DateTimeFormat>();
+const clockOf = (zone: string): Intl.DateTimeFormat => {
+  const clock = clocks.get(zone) ?? new Intl.DateTimeFormat('en', { timeZone: zone, calendar: 'gregory', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
+  clocks.set(zone, clock);
+  return clock;
+};
+
 /** How far the clocks of a zone are from UTC at one moment, in minutes. */
 const offsetAt = (moment: number, zone: string): number => {
-  const parts = new Intl.DateTimeFormat('en', { timeZone: zone, calendar: 'gregory', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(moment);
+  const parts = clockOf(zone).formatToParts(moment);
   const of = (type: string) => Number(parts.find(part => part.type === type)?.value);
   return Math.round((Date.UTC(of('year'), of('month') - 1, of('day'), of('hour'), of('minute'), of('second')) - moment) / 60_000);
 };

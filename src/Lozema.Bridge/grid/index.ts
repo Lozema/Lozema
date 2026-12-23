@@ -2,6 +2,7 @@ import { describeGrid } from './accessibility.ts';
 import type { Grid, GridClass } from './grid.ts';
 import { printAllRows } from './print.ts';
 import { followRowHeight } from './row-height.ts';
+import { drawRowsOnce } from './rows-once.ts';
 
 const done = new WeakSet<Grid>();
 
@@ -11,7 +12,7 @@ export function adaptGrid(grid: Grid): void {
   done.add(grid);
   /* Otherwise the grid draws the rows 50 ms after a fast scroll, and the reader sees an empty table until then. */
   grid.setOptions({ forceSyncScrolling: true });
-  const undo = [followRowHeight(grid), describeGrid(grid), printAllRows(grid)];
+  const undo = [followRowHeight(grid), describeGrid(grid), printAllRows(grid), drawRowsOnce(grid)];
   grid.onBeforeDestroy.subscribe(() => { for (const step of undo) step(); });
 }
 

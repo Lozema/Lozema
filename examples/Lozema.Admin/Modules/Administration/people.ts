@@ -14,7 +14,7 @@ export interface Person {
   HasSecondFactor?: boolean;
   LastSignIn?: string;
 }
-export interface Role { RoleId: number; RoleKey: string; RoleName: string }
+export interface Role { RoleId: number; RoleKey: string; RoleName: string; PeopleCount?: number }
 /** PeoplePageModel of the server. */
 export interface PageData { OwnId: number; AdministratorKey: string; Groups: { Name: string; Rights: Record<string, string> }[]; Views?: ViewsData }
 
