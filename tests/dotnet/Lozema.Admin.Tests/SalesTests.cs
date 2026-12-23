@@ -454,22 +454,18 @@ public sealed class SalesTests(AdminServer server)
     [Fact]
     public async Task A_yes_or_no_condition_and_one_on_a_number_pick_the_right_people()
     {
-        // Only people of this test, because other tests add theirs at the same time.
-        foreach (var name in new[] { "yesno-1", "yesno-2", "yesno-3" })
-            server.AddPerson(name);
-        using (var connection = server.Services.GetRequiredService<ISqlConnections>().NewFor<UserRow>())
-            connection.Execute("""UPDATE "Users" SET "IsActive" = 0 WHERE "Username" = 'yesno-3'""");
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
-        var all = await CountAsync("null");
-        Assert.Equal(3, all);
-        var active = await CountAsync("""[["IsActive"], "in", [[1]]]""");
-        Assert.Equal(2, active);
-        Assert.Equal(all, active + await CountAsync("""[["IsActive"], "in", [[0]]]"""));
-        Assert.Equal(all, await CountAsync("""[["HasSecondFactor"], "in", [[true]]]""") + await CountAsync("""[["HasSecondFactor"], "in", [[false]]]"""));
+        // Other tests add and change people meanwhile, so it has three of its own.
+        foreach (var name in new[] { "test-condition-on", "test-condition-too", "test-condition-off" })
+            server.AddPerson(name);
+        await server.Database.ReadAsync<int>("""UPDATE "Users" SET "IsActive" = 0 WHERE "Username" = 'test-condition-off'""");
+        Assert.Equal(3, await CountAsync("""[["UserId"], ">", 0]"""));
+        Assert.Equal((2, 1), (await CountAsync("""[["IsActive"], "in", [[1]]]"""), await CountAsync("""[["IsActive"], "in", [[0]]]""")));
+        Assert.Equal((0, 3), (await CountAsync("""[["HasSecondFactor"], "in", [[true]]]"""), await CountAsync("""[["HasSecondFactor"], "in", [[false]]]""")));
 
         async Task<int> CountAsync(string condition)
         {
-            using var answer = await AdminServer.CallAsync(admin, "/Services/Administration/User/List", $$"""{"Take":1,"ContainsText":"yesno","Criteria":{{condition}}}""");
+            using var answer = await AdminServer.CallAsync(admin, "/Services/Administration/User/List", $$"""{"Take":1,"Criteria":[{{condition}},"and",[["Username"],"like","test-condition-%"]]}""");
             var body = JsonSerializer.Deserialize<JsonElement>(await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
             return body.GetProperty("TotalCount").GetInt32();
         }

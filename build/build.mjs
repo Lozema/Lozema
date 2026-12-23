@@ -103,7 +103,8 @@ async function buildAdmin() {
     },
   };
   /* What a package offers to one page would be loaded by all of them, because a built package is one file. So the scripts take the React package from its
-     sources, and a part that few folders of pages use straight from its own file. The common parts stay together: many small files load slower. Four folders gave the lightest audit log, which is the heaviest one. */
+     sources, and a part that few folders of pages use straight from its own file. The common parts stay together: many small files load slower. Four folders gave the lightest audit log, which is the heaviest one.
+     A part that is loaded later must import something from Shared/page.tsx. Without it the builder cuts the common file in two, and every page grows by 1 KB. */
   const react = path.join(ROOT, 'src/Lozema.React');
   const { exports: parts } = JSON.parse(fs.readFileSync(path.join(react, 'package.json'), 'utf8'));
   const homes = new Map();
