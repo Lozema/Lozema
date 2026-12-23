@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="~/host/host.css">
   <script type="module" src="~/host/account.js" asp-append-version="true"></script>
   @await RenderSectionAsync("Head", required: false)
+  <link rel="stylesheet" media="print" href="~/_content/Lozema/lozema-print.css" asp-append-version="true">
 </head>
 @if (User.Identity?.IsAuthenticated == true)
 {

@@ -257,5 +257,12 @@ test.each(['ar', 'en'] as const)('on paper every row is there with all its value
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.evaluate(() => dispatchEvent(new Event('afterprint')));
   expect(await state()).toEqual(before);
+  /* The column that chooses rows has a name for screen readers only. */
+  const heads = await page.evaluate(() => {
+    document.querySelector('.slick-header-column .slick-column-name')!.innerHTML = '<span class="check-box"><span class="lz-sr">Choose all</span></span>';
+    dispatchEvent(new Event('beforeprint'));
+    return [...document.querySelectorAll('.lz-print-table thead th')].map(cell => cell.textContent.trim());
+  });
+  expect(heads).toEqual(['customer', 'date', 'status', 'count', 'total']);
   await page.close();
 });

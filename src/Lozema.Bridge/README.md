@@ -17,6 +17,8 @@ Load the style sheets in this order. The first one is chosen by the direction of
 <link rel="stylesheet" href="/_content/Lozema.Bridge/framework-rtl.css"> <!-- framework-ltr.css when dir is ltr -->
 <link rel="stylesheet" href="/_content/Lozema/lozema-core.css">
 <link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge.css">
+<link rel="stylesheet" media="print" href="/_content/Lozema/lozema-print.css">
+<link rel="stylesheet" media="print" href="/_content/Lozema.Bridge/lozema-bridge-print.css">
 ```
 
 Load the script after the scripts of the grid and of the widgets, and before the scripts of the pages. Every grid and form is adapted from then on; no page has to change. The first script is the calendar of the date editors; without it they are plain date fields of the browser.
