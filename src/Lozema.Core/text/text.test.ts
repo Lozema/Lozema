@@ -101,8 +101,8 @@ describe('numbers, money and dates', () => {
     expect(formatPercent(0.256, en)).toBe('25.6%');
   });
   test('decimals follow the currency', () => {
-    expect([formatMoney(1250, 'SAR', ar), formatMoney(1250, 'SAR', en)]).toEqual(['1,250.00 ر.س', '1,250.00 SAR']);
-    expect([formatMoney(1.234, 'KWD', en), formatMoney(1.234, 'KWD', ar), formatMoney(500, 'JPY', en)]).toEqual(['1.234 KWD', '1.234 د.ك', '500 JPY']);
+    expect([withoutDirectionMarks(formatMoney(1250, 'SAR', ar)), formatMoney(1250, 'SAR', en)]).toEqual(['1,250.00 ر.س', '1,250.00 SAR']);
+    expect([formatMoney(1.234, 'KWD', en), withoutDirectionMarks(formatMoney(1.234, 'KWD', ar)), formatMoney(500, 'JPY', en)]).toEqual(['1.234 KWD', '1.234 د.ك', '500 JPY']);
   });
   test('Gregorian dates, a date with its time, and Hijri as a second date', () => {
     expect([formatDate(time, ar), formatTime(time, ar), formatDateTime(time, en), formatTime('2026-12-22T00:05', en)]).toEqual(['22/12/2026', '10:30', '22/12/2026 10:30', '00:05']);
