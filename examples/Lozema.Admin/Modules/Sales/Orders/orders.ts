@@ -11,14 +11,22 @@ export interface Order {
   OrderDate: string;
   Status: string;
   Payment: string;
-  /** With tax. */
+  /** With discount, tax and shipping. */
   Total: number;
+  /** Of the whole order, before tax. Only in a single order, not in a list, like the three below. */
+  Discount?: number;
+  /** Tax included. */
+  Shipping?: number;
+  CustomerEmail?: string;
+  CustomerLanguage?: string;
   LineCount?: number;
   Version: number;
   Lines?: OrderLine[];
 }
 /** OrderPageModel of the server. */
-export interface PageData { OrderId?: number; Statuses: Record<string, string>; Payments: Record<string, string>; MayChange: boolean; MayEdit: boolean; MayCancel: boolean; MayReturn: boolean; MayApproveReturns: boolean; ReturnStatuses: Record<string, string>; Views?: ViewsData }
+export interface PageData extends MoneyRights { OrderId?: number; Statuses: Record<string, string>; MoneyKinds: Record<string, string>; Languages: Record<string, string>; MayChange: boolean; MayEdit: boolean; MayCancel: boolean; MayReturn: boolean; MayApproveReturns: boolean; ReturnStatuses: Record<string, string>; Views?: ViewsData }
+/** For the page of an order and the list of refunds. */
+export interface MoneyRights { MayRecordPayments: boolean; MayApproveRefunds: boolean; MayCompleteRefunds: boolean; Payments: Record<string, string>; RefundStatuses: Record<string, string> }
 
 /** In the language of the page. An order keeps its lines when a product is deleted. */
 export const productName = (line: OrderLine, language: string): string | undefined => (language === 'en' ? line.ProductEnglishName : null) ?? line.ProductArabicName;
@@ -28,11 +36,30 @@ export const TONES: Record<string, Tone> = { new: 'neutral', confirmed: 'info', 
 export const STEPS = ['new', 'confirmed', 'packing', 'shipped', 'done'];
 
 /** What the services of an order answer: the order and everything that happened to its goods. */
-export interface Part { OrderLineId: number; Quantity: number; Sellable?: number }
+export interface Part { OrderLineId: number; Quantity: number; Sellable?: number; Damaged?: number }
 export interface Shipment { ShipmentId: number; WarehouseId: number; ShippedDate: string; ShippedBy?: string; DeliveredDate?: string; DeliveredBy?: string; Lines: Part[] }
 export interface Return { ReturnId: number; WarehouseId: number; Status: string; Reason?: string; InsertDate: string; DecidedDate?: string; DecidedBy?: string; Lines: Part[] }
 export interface Warehouse { WarehouseId: number; ArabicName: string; EnglishName?: string; IsDefault: boolean; IsActive: boolean }
-export interface OrderState { Order: Order; Reservations: { OrderLineId: number; WarehouseId: number; Quantity: number }[]; Shipments: Shipment[]; Returns: Return[]; Warehouses: Warehouse[] }
+export interface OrderState { Order: Order; Reservations: { OrderLineId: number; WarehouseId: number; Quantity: number }[]; Shipments: Shipment[]; Returns: Return[]; Warehouses: Warehouse[]; Money: Money }
+
+export interface MoneyEntry { Kind: string; Id: number; Time: string; Person?: string; Amount: number; Reason?: string; ReturnId?: number; Method?: string; Reference?: string }
+export interface Payment { PaymentId: number; Method: string; Amount: number; PaidOn: string; Reference?: string; IsVoided: boolean }
+export interface Refund {
+  RefundId: number; Amount: number; Status: string; Reason?: string; RequestedDate: string; RequestedBy?: string; DecidedDate?: string; DecidedBy?: string; DecisionReason?: string;
+  CompletedDate?: string; CompletedBy?: string; Method?: string; PaidOn?: string; Reference?: string;
+  /** False when another person has to approve it, because this one asked for it. */
+  MayDecide: boolean;
+}
+/** The server adds everything up. What each sum means stands in OrderMoney.cs. */
+export interface Money {
+  Original: number; Discount: number; Shipping: number; Cancelled: number; Returned: number; ShippingBack: number; Adjusted: number;
+  Paid: number; Refunded: number; Requested: number; Approved: number; Outstanding: number; Unclaimed: number;
+  /** The newest first. */
+  History: MoneyEntry[]; Payments: Payment[]; Refunds: Refund[];
+}
+/** What a customer gets back for a cancellation or a return. `Refund` is the part of it that was paid already. */
+export interface MoneyBack { Net: number; Discount: number; Tax: number; Shipping: number; Amount: number; Refund: number }
+export const REFUND_TONES: Record<string, Tone> = { requested: 'warning', approved: 'info', refused: 'neutral', completed: 'success' };
 
 /** One line in a dialog that asks for quantities. */
 export interface Choice { line: OrderLine; most: number }
@@ -58,25 +85,34 @@ export const stepBefore = ({ Order: { Status, Lines = [] } }: OrderState): strin
 /** Added in the smallest unit of money, so that no part of a cent is made up. */
 const cents = (amount: number): number => Math.round(amount * 100);
 export const lineTotal = (line: OrderLine): number => (cents(line.Price) * line.Quantity) / 100;
-export function sums(order: Order): { net: number; tax: number; total: number } {
-  const net = (order.Lines ?? []).reduce((sum, line) => sum + cents(lineTotal(line)), 0);
-  return { net: net / 100, tax: (cents(order.Total) - net) / 100, total: order.Total };
+/** What the total of an order is made of. */
+export function sums(order: Order): { net: number; discount: number; tax: number; shipping: number; total: number } {
+  const { Discount: discount = 0, Shipping: shipping = 0, Total: total, Lines = [] } = order;
+  const net = Lines.reduce((sum, line) => sum + cents(lineTotal(line)), 0);
+  return { net: net / 100, discount, tax: (cents(total) - net + cents(discount) - cents(shipping)) / 100, shipping, total };
 }
 
 /** One product of a draft. The price is the one that was agreed when it was added. */
 export interface DraftLine { ProductId: number; ArabicName: string; EnglishName?: string | undefined; Price: number; TaxRate: number; Available: number; Quantity: number | null }
-export interface DraftForm { CustomerName: string; Payment: string | null; Lines: DraftLine[] }
+export interface DraftForm { CustomerName: string; CustomerEmail: string; CustomerLanguage: string; Payment: string | null; Lines: DraftLine[]; Discount: number | null; Shipping: number | null }
 type Sold = Pick<DraftLine, 'ProductId' | 'ArabicName' | 'EnglishName' | 'Price' | 'TaxRate' | 'Available'>;
 
-/** The same sum as the server: the tax of each line is rounded by itself. A line without a quantity counts nothing. */
-export function draftSums(lines: readonly DraftLine[]): { net: number; tax: number; total: number } {
-  let [net, tax] = [0, 0];
-  for (const { Price, TaxRate, Quantity } of lines) {
-    const amount = cents(Price) * (Quantity ?? 0);
-    net += amount;
-    tax += Math.round((amount * TaxRate) / 100);
-  }
-  return { net: net / 100, tax: tax / 100, total: (net + tax) / 100 };
+/** `amount * part / whole`, rounded to a full cent. As whole numbers, because the product can be larger than a number keeps exactly. */
+const share = (amount: number, part: number, whole: number): number => (whole ? Number((2n * BigInt(amount) * BigInt(part) + BigInt(whole)) / (2n * BigInt(whole))) : 0);
+/** The same sum as OrderDrafts.Amounts on the server: each line carries its part of the discount, and the tax of what is left is rounded line by line. */
+export function draftSums(lines: readonly DraftLine[], discount: number | null = 0, shipping: number | null = 0): { net: number; discount: number; tax: number; shipping: number; total: number } {
+  const amounts = lines.map(line => cents(line.Price) * (line.Quantity ?? 0));
+  const net = amounts.reduce((sum, amount) => sum + amount, 0);
+  const off = Math.min(cents(discount ?? 0), net);
+  const extra = cents(shipping ?? 0);
+  let [until, given, tax] = [0, 0, 0];
+  lines.forEach(({ TaxRate }, at) => {
+    until += amounts[at]!;
+    const part = share(off, until, net) - given;
+    given += part;
+    tax += Math.round(((amounts[at]! - part) * TaxRate) / 100);
+  });
+  return { net: net / 100, discount: off / 100, tax: tax / 100, shipping: extra / 100, total: (net - off + tax + extra) / 100 };
 }
 /** What was chosen, with the quantity and the price of those that were there before. */
 export const withChosen = (lines: readonly DraftLine[], chosen: readonly Sold[]): DraftLine[] =>
@@ -92,7 +128,10 @@ export function draftOf(order: Order, products: readonly Sold[]): DraftForm {
     if (same) same.Quantity = (same.Quantity ?? 0) + Quantity;
     else if (product) lines.push({ ...withChosen([], [product])[0]!, Price: line.Price, Quantity });
   }
-  return { CustomerName: order.CustomerName, Payment: order.Payment, Lines: lines };
+  return {
+    CustomerName: order.CustomerName, CustomerEmail: order.CustomerEmail ?? '', CustomerLanguage: order.CustomerLanguage ?? 'ar', Payment: order.Payment, Lines: lines,
+    Discount: order.Discount || null, Shipping: order.Shipping || null,
+  };
 }
 
 const KINDS: Record<string, FieldKind> = { OrderId: 'number', CustomerName: 'text', OrderDate: 'moment', Status: 'choice', Payment: 'choice', LineCount: 'number', Total: 'number' };
