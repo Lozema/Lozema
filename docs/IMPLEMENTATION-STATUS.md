@@ -27,9 +27,10 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-01.6 Logo | Done | [#8](https://github.com/ornev-tech/Lozema/pull/8); `src/Lozema.Core/logo/`, `tests/browser/logo.test.ts` |
 | IM-02.1 Buttons and menus | Done | `src/Lozema.Core/components/actions/`, `src/Lozema.React/actions/`, `tests/browser/actions.test.ts`; live examples in `docs/library/examples/` |
 | IM-02.2 Text and number fields | Done | `src/Lozema.Core/components/fields/text/`, `src/Lozema.React/fields/`, `tests/browser/fields.test.ts`: typed ٠-٩ and 0-9 store the same number, errors are linked to their field |
-| IM-02.3 Choice controls | Next | Stream C |
+| IM-02.3 Choice controls | Done, Haly Red colors follow | `src/Lozema.Core/components/fields/choice/`, `src/Lozema.React/choices/`, `tests/browser/choices.test.ts`: احمد finds أحمد, a switch goes back when saving fails |
+| IM-02.4 Date and time | Next | Stream C |
 | IM-02.6 Old and new value | Done, F-002 stays open | `src/Lozema.React/change/`, `tests/browser/change.test.ts`: 132 pairs and 24 empty ones in both directions. The finding closes only on audit records saved by the application (AD-05.2) |
-| IM-04.2 Charts | Planned | Stream C, after IM-02.3, IM-02.5 and IM-03.1 |
+| IM-04.2 Charts | Planned | Stream C, after IM-02.4, IM-02.5 and IM-03.1 |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
 | AD-03.1 Arabic right to left from the server | Done | [#13](https://github.com/ornev-tech/Lozema/pull/13); `src/Lozema.AspNetCore/culture/`; `tests/dotnet/Lozema.Admin.Tests/LanguageTests.cs` |
 | AD-01.2 Migrations and fictional data | Done | [#14](https://github.com/ornev-tech/Lozema/pull/14); `examples/Lozema.Admin/Migrations/`, command `demo-data`; `tests/dotnet/Lozema.Admin.Tests/DatabaseTests.cs` goes back and forward over each migration |
@@ -47,11 +48,8 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | --- | --- | --- | --- |
 | A Foundation and CI | `build/`, `.github/`, `tests/`, `docs/development/` | IM-01.1, IM-01.5, staging | - |
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
-| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-02.3, then IM-02.5, IM-03.1, IM-02.4, IM-04.2 | IM-01.3 |
+| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-02.4, then IM-02.5, IM-03.1, IM-04.2 | IM-01.3 |
 | D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/` | AD-02.1, AD-02.2, AD-02.3 (server parts) | IM-05.3 for the screens |
-| AD-02.1 Sign-in, sessions and account | In progress | [#21](https://github.com/ornev-tech/Lozema/pull/21): server sessions, sign-out everywhere, limits on tries, password change: `Modules/Administration/Account/`, `AccountTests.cs`. **Missing:** the page for name and email and the final design of these pages, which need the property form (IM-05.3) |
-| AD-02.2 Second factor | In progress | [#22](https://github.com/ornev-tech/Lozema/pull/22): codes of an app and recovery codes: `Modules/Administration/SecondFactor/`, `SecondFactorTests.cs`. **Missing:** a picture code (QR) to scan, the final design, and passkeys, which the plan leaves for later |
-| AD-02.3 Users, roles and permissions | In progress | Services for people, roles and rights with the rules of SEC-06 and SEC-07: `Modules/Administration/Access/`, `AccessRulesTests.cs`. **Missing:** the screens (IM-05.2, IM-05.3), the password again before a change of access (SEC-15), a forced new password after an administrator set one, and global search |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
 
 ## Not real yet
