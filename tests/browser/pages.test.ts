@@ -49,8 +49,7 @@ for (const scene of scenes(ROOT))
                 for (const fade of fades) fade.finish();
               }
               const run = (globalThis as unknown as { axe: { run(c: object, o: object): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe.run;
-              /* code text in Haly Blue Classic is the one weak color left, see tests/tokens/known-weak-pairs.json */
-              const { violations } = await run({ exclude: mode === 'azure-classic' ? ['code'] : [] }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
+              const { violations } = await run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
               const wide = document.documentElement.scrollWidth > innerWidth;
               const title = document.querySelector('h1')!.getBoundingClientRect();
               const text = document.createRange();
