@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = SecondFactorTexts.Title.ToString(Texts);
 }
-<main class="host-page">
+<div class="host-page">
   <p><a href="~/">@HostTexts.Home.ToString(Texts)</a></p>
   <h1>@SecondFactorTexts.Title.ToString(Texts)</h1>
   @if (Model.Problem is not null)
@@ -56,4 +56,4 @@
       <button type="submit">@SecondFactorTexts.Begin.ToString(Texts)</button>
     </form>
   }
-</main>
+</div>

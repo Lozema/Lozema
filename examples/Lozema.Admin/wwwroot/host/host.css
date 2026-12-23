@@ -1,4 +1,4 @@
-/* Plain pages of the server until the shared components and the application shell exist. */
+/* Plain pages of the server until the shared forms and fields take their place. */
 body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-primary); font-family: var(--lozema-font); font-size: var(--lozema-body-size); line-height: var(--lozema-body-line); }
 .host-page { max-inline-size: 24rem; margin-inline: auto; padding: var(--lozema-space-8) var(--lozema-space-4); }
 .host-form { display: grid; gap: var(--lozema-space-2); }
@@ -30,3 +30,6 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-choice small { color: var(--lozema-text-secondary); }
 .host-wide > .host-form button { justify-self: start; padding-inline: var(--lozema-space-6); }
 .host-choice button { justify-self: start; padding-inline: var(--lozema-space-6); }
+.lz-main > .host-page { margin-inline: 0; padding: 0; }
+.host-version { margin-block-start: var(--lozema-space-8); color: var(--lozema-text-muted); }
+@media (min-width: 768px) { .host-phone-only { display: none; } }

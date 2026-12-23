@@ -26,8 +26,17 @@
   <link rel="stylesheet" href="~/host/host.css">
   @await RenderSectionAsync("Head", required: false)
 </head>
+@if (User.Identity?.IsAuthenticated == true)
+{
+<body class="lz-app" data-lz-side="@(look.MenuCollapsed ? "closed" : "open")" data-theme-choice="@ShellLook.ThemeChoice(look)">
+  <partial name="~/Host/Views/_Shell.cshtml" view-data="@(new ViewDataDictionary(ViewData) { ["Body"] = RenderBody() })" />
+  <script type="module" src="~/host/shell.js" asp-append-version="true"></script>
+</body>
+}
+else
+{
 <body>
-  @RenderBody()
+  <main>@RenderBody()</main>
   <footer class="host-footer">
     <form method="post" action="~/account/language" asp-antiforgery="true">
       <input type="hidden" name="returnUrl" value="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)">
@@ -36,4 +45,5 @@
     <small dir="ltr">Lozema @LozemaBuild.Of(typeof(AdminHost).Assembly)</small>
   </footer>
 </body>
+}
 </html>

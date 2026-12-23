@@ -297,6 +297,17 @@
       "System": "System settings",
       "NotBuilt": "Not built yet.",
       "InReview": "Built, waiting for review before it is added."
+    },
+    "Shell": {
+      "Skip": "Skip to content",
+      "SideMenu": "Side menu",
+      "MainMenu": "Main menu",
+      "Areas": "Areas",
+      "Administration": "Administration",
+      "Back": "Back to the previous page",
+      "Language": "Language",
+      "AccountOf": "Account of {0}",
+      "MyAccount": "My account"
     }
   },
   "Enums": {
