@@ -33,7 +33,8 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-02.6 Old and new value | Done, F-002 stays open | `src/Lozema.React/change/`, `tests/browser/change.test.ts`: 132 pairs, 24 empty ones and every entry of `tests/browser/data/audit-entries.json`, saved by the server, in both directions. The finding closes on the audit page itself, by the owner (AD-05.2) |
 | IM-03.1 Dialogs and panels | Done | `src/Lozema.Core/components/overlays/`, `src/Lozema.React/overlays/`, `tests/browser/dialogs.test.ts`: the page behind stays locked and does not move (F-007); the focus enters, stays and returns; Escape closes the inner thing first and asks before typed text is lost |
 | IM-03.2 Shell: header, side menu, back arrow | Done | `src/Lozema.Core/components/shell/` with its markup in `shell.md`; `src/Lozema.React/pages/` for tabs, path and page header; `tests/browser/shell.test.ts`, `tests/browser/tabs.test.ts`. The search button opens nothing until IM-03.3 |
-| IM-04.2 Charts | Planned | Stream C, after IM-03.2, IM-03.5, IM-03.3 and IM-03.4 |
+| IM-03.5 Forms, filter bar and steps | Done | `src/Lozema.React/forms/`, `src/Lozema.React/filters/`, `src/Lozema.Core/components/forms/`, `src/Lozema.Core/components/filters/`, `tests/browser/forms.test.ts`. Going back inside one page with a router of its own does not ask about unsaved work |
+| IM-04.2 Charts | Planned | Stream C, after IM-03.3 and IM-03.4 |
 | IM-05.1 Theme for the free styles of the framework | Done | [#20](https://github.com/ornev-tech/Lozema/pull/20); `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; its C# project follows with the first admin page |
 | IM-05.2 Grid adapter | Built, one target not met | [#23](https://github.com/ornev-tech/Lozema/pull/23); `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`; **F-038 stays open:** at 1920 x 1080 an order page shows 18 rows of 36 pixels, the audit asked for 21; the compact density (30 pixels) shows 21 |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
@@ -55,7 +56,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | --- | --- | --- | --- |
 | A Foundation and CI | `build/`, `.github/`, `tests/`, `docs/development/` | IM-01.1, IM-01.5, staging | - |
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
-| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-03.2, then IM-03.5, IM-03.3, IM-03.4, IM-04.2 | IM-01.3 |
+| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-03.3, then IM-03.4, IM-04.2, IM-06.1 | IM-01.3 |
 | D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/`, `Modules/Audit/`, `Modules/Sales/` | AD-04.2 (server part) | IM-05.3 for the screens |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
 
