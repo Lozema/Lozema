@@ -38,7 +38,6 @@ public static class SettingsTexts
     public static readonly LocalText On = "مفعّل";
     public static readonly LocalText Off = "متوقف";
     public static readonly LocalText Save = "حفظ";
-    public static readonly LocalText AppliesLater = "محفوظ من الآن، ويظهر أثره عندما تصل صفحات الجداول والسجلات.";
 
     public static readonly LocalText ThemeHaly = "هالي تيل";
     public static readonly LocalText ThemeHalyRed = "هالي ريد";

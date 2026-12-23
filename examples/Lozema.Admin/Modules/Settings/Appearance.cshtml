@@ -5,9 +5,9 @@
     var chosen = new (string Name, LocalText Title, LocalText? Help, string Value, string Default, (string Value, LocalText Text)[] Options)[]
     {
         (nameof(Model.Theme), SettingsTexts.Theme, null, Model.Theme, Appearance.Default.Theme, [.. SettingsTexts.Themes]),
-        (nameof(Model.GridDensity), SettingsTexts.GridDensity, SettingsTexts.AppliesLater, Model.GridDensity, Appearance.Default.GridDensity,
+        (nameof(Model.GridDensity), SettingsTexts.GridDensity, null, Model.GridDensity, Appearance.Default.GridDensity,
             [(Appearance.Compact, SettingsTexts.Compact), (Appearance.Comfortable, SettingsTexts.Comfortable)]),
-        (nameof(Model.RecordLayout), SettingsTexts.RecordLayout, SettingsTexts.AppliesLater, Model.RecordLayout, Appearance.Default.RecordLayout,
+        (nameof(Model.RecordLayout), SettingsTexts.RecordLayout, null, Model.RecordLayout, Appearance.Default.RecordLayout,
             [(Appearance.Tabbed, SettingsTexts.Tabbed), (Appearance.Classic, SettingsTexts.Classic)]),
         (nameof(Model.DarkWithDevice), SettingsTexts.DarkWithDevice, SettingsTexts.DarkWithDeviceHelp, Model.DarkWithDevice ? "true" : "false", "false",
             [("false", SettingsTexts.Off), ("true", SettingsTexts.On)]),

@@ -5,7 +5,8 @@ import { gridPageInit, stringFormat, type ListResponse, type RetrieveResponse, t
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ask, inPage, momentText, pageData, reader, say } from '../../Shared/page.tsx';
-import { categoryOf, ProductsGrid, StatusBadge, StockText } from './ProductsGrid.tsx';
+import { categoryOf, ProductsGrid, StockText } from './ProductsGrid.tsx';
+import { StatusBadge } from './StatusBadge.tsx';
 import { CURRENCY, inParts, nameIn, NO_FILTERS, readFilters, undoOf, writeFilters, type Category, type Failure, type Filters, type PageData, type Product, type StatusChange } from './products.ts';
 
 interface Changed extends ServiceResponse { Changed: StatusChange[]; Failed: Failure[] }
@@ -44,7 +45,8 @@ function ProductPanel({ id, onClose }: { id: number; onClose: () => void }) {
     ['LastChanged', <span key="changed"><span className="lz-num lz-ltr">{momentText(product.LastChanged)}</span>{product.LastChangedBy ? <> · <bdi>{product.LastChangedBy}</bdi></> : null}</span>],
   ] : [];
   return (
-    <SidePanel open title={product ? nameIn(reader.language, product) : say('Site.Products.Product')} onClose={onClose}>
+    <SidePanel open title={product ? nameIn(reader.language, product) : say('Site.Products.Product')} onClose={onClose}
+      footer={page.MayEdit ? <a className="lz-btn lz-btn-main" href={`products/${id}`}>{say('Site.Products.Edit')}</a> : undefined}>
       {problem ? <Callout tone="danger" title={problem} announce /> : null}
       <dl className="host-facts">{facts.filter(([, value]) => value !== null).map(([field, value]) => <div key={field}><dt>{say(`Db.Sales.Product.${field}`)}</dt><dd>{value}</dd></div>)}</dl>
     </SidePanel>
@@ -127,7 +129,10 @@ function ProductsTop({ categories }: { categories: readonly Category[] }) {
         <Field label={say('Db.Sales.Product.CategoryId')}><Select items={categories.map(one => ({ value: String(one.CategoryId), text: nameIn(reader.language, one) }))} value={filters.category} placeholder={say('Site.Products.AllCategories')} onChange={category => change({ category })} /></Field>
         <Field label={say('Db.Sales.Product.Status')}><Select items={list(page.Statuses)} value={filters.status} placeholder={say('Site.Products.AllStatuses')} onChange={status => change({ status })} /></Field>
         <Field label={say('Site.Products.Stock')}><Select items={list(page.StockStates)} value={filters.stock} placeholder={say('Site.Products.AllStock')} onChange={stock => change({ stock })} /></Field>
-        {writeFilters(filters) ? <div className="host-filter-ends"><Button variant="quiet" onClick={() => change(NO_FILTERS)}>{say('Site.Products.Clear')}</Button></div> : null}
+        <div className="host-filter-ends">
+          {writeFilters(filters) ? <Button variant="quiet" onClick={() => change(NO_FILTERS)}>{say('Site.Products.Clear')}</Button> : null}
+          {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
+        </div>
       </search>
       {count ? (
         <section className="host-chosen" aria-label={counted('Chosen', count)}>
