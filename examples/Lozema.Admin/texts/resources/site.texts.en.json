@@ -485,7 +485,8 @@
       "PasswordChanged": "Password changed",
       "TwoFactorEnabled": "Two-step sign-in on",
       "TwoFactorDisabled": "Two-step sign-in off",
-      "Export": "Exported"
+      "Export": "Exported",
+      "SessionsRevoked": "Sessions ended"
     },
     "AuditFields": {
       "Roles": "Role",
@@ -771,6 +772,40 @@
       "TryAgain": "Try again",
       "WillTryAgain": "The message will be sent again within a minute if sending is on.",
       "CannotTryAgain": "This message can no longer be sent."
+    },
+    "Activity": {
+      "Title": "Sign-ins, sessions and changes",
+      "Sessions": "Sign-ins and sessions",
+      "SessionsHelp": "Kept for 90 days. Times are in the time zone of your device.",
+      "By": "Changes made by the user",
+      "About": "Changes to the account",
+      "NoSessions": "No sign-in yet.",
+      "UnknownBrowser": "Unknown browser",
+      "SignedIn": "Signed in",
+      "LastSeen": "Last active",
+      "Address": "Network address",
+      "SecondStep": "Two steps",
+      "Open": "Open",
+      "Expired": "Expired",
+      "EndedSignedOut": "Signed out",
+      "EndedRevokedByUser": "Ended by the user",
+      "EndedRevokedByAdmin": "Ended by an administrator",
+      "EndedPasswordChanged": "Password changed",
+      "EndedDeactivated": "Account turned off",
+      "EndedUsernameChanged": "Username changed",
+      "EndedTwoFactorReset": "Two-step sign-in turned off",
+      "EndedReplaced": "Replaced by another session",
+      "End": "End session",
+      "EndAll": "End all sessions",
+      "EndAllQuestion": "End all sessions of {0}?",
+      "EndAllMeaning": "The user is signed out on every device at once and loses what is not saved. Signing in again is possible.",
+      "Keep": "Keep them",
+      "Ended": "The session has ended.",
+      "AllEnded": "All sessions have ended.",
+      "Older": "Show older",
+      "Failed": "That did not work",
+      "OwnAccount": "This is your account",
+      "OwnSessions": "End your sessions on the page of your devices."
     }
   },
   "Enums": {
