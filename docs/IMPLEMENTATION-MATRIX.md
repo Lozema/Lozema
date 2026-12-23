@@ -73,7 +73,7 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 | **AD-03.1** Arabic first response and language switch | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-03.2** Language and text manager | n/a | Yes | Yes | Yes | Yes | Done | Other servers show a changed text after a restart |
 | **AD-04.1** Dashboard | n/a | Yes | Yes | Yes | Yes | Done | - |
-| **AD-04.2** Products list and orders | n/a | Part | Part | Yes | Yes | In progress | Refunds and messages to customers are being built after the owner's rules of 2026-12-23: [order-rules.md](development/order-rules.md) |
+| **AD-04.2** Products list and orders | n/a | Part | Part | Yes | Yes | In progress | Customers are told by email about each step of an order, and never from staging (`CustomerNoticeTests.cs`, `tests/app/customer-notices.test.ts`). No letter has gone through a real mail server. WhatsApp and SMS have an interface only. Refunds are being built after the owner's rules of 2026-12-23: [order-rules.md](development/order-rules.md) |
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. WF-3 is tested in a browser with the server, in both layouts and languages |
 | **AD-05.1** Settings | n/a | Yes | Yes | Yes | Part | Done | The currency is fixed. Staging has the company page after its merge |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002 is proven in `tests/app/audit.test.ts` and still waits for the owner's confirmation |

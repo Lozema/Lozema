@@ -116,6 +116,7 @@ public static class AdminHost
         services.AddSingleton<SystemSettings>();
         services.AddSingleton<IAccountSetupRequirement, SecondStepRequirement>();
         services.AddSingleton<MailSettings>();
+        services.AddSingleton<CustomerReach>();
         services.AddSingleton<MailOutbox>();
         services.AddSingleton<MailDelivery>();
         services.AddHostedService(provider => provider.GetRequiredService<MailDelivery>());
@@ -128,6 +129,8 @@ public static class AdminHost
         services.AddSingleton<ListExport>();
         services.AddSingleton<AuditNamesReader>();
         services.AddTransient<ProductBulk>();
+        services.AddSingleton<ICustomerChannel, CustomerEmail>();
+        services.AddSingleton<CustomerNotices>();
         services.AddTransient<OrderFlow>();
         services.AddTransient<OrderDrafts>();
         services.AddSingleton<StockLedger>();

@@ -151,7 +151,7 @@ export function OrderView({ initial, beside }: { initial: OrderState; beside?: B
       {main}
     </div>
   );
-  const who = <><bdi>{order.CustomerName}</bdi> · {time(order.OrderDate)}</>;
+  const who = <><bdi>{order.CustomerName}</bdi> · {time(order.OrderDate)} · <a href={resolveUrl(`~/orders/${order.OrderId}/messages`)}>{say('Site.CustomerNotices.Messages')}</a></>;
   const content = (
     <>
       {problem ? <Callout tone="danger" title={text('NotSaved')} announce actions={<Button size="sm" onClick={reload}>{text('Reload')}</Button>}>{problem}</Callout> : null}

@@ -165,6 +165,16 @@ There is no mail server at the start, and everything else works without one. `/s
 
 Two minutes before a session ends, every page says so and offers to stay signed in. `GET /account/session` tells the seconds that are left and does not count as use (`Host/Identity/SessionTime.cs`); `POST` to the same address does. After the end the page stays open with everything that was typed.
 
+## Letters to customers
+
+Each step of an order can tell its customer: confirmation, cancellation, shipment, delivery, a return and its decision, a refund and its completion, also for a part. `/settings/customer-notices` (right `Settings:System`) turns each on or off and changes its words in Arabic and English. All are on at first. The code is in `Modules/Sales/CustomerNotices/`.
+
+- **Only the live server writes to customers.** `CustomerReach` is open only in the environment `Production`. Everywhere else, such as on staging, a letter to a customer gets the state "held back" and its content is thrown away, also when a mail server is set and turned on. No setting opens it, and a held letter never leaves later. `CustomerNoticeTests.cs` proves it with a mail server that works.
+- An order holds the email of the customer and the language of the letters. Without an email nobody is told. `/orders/{number}/messages` shows every letter of an order and its state, and changes the address, also of letters that still wait.
+- `CustomerNotices.Tell(connection, kind, orderId, goods, amount)` writes the letter in the transaction of the step. The confirmation waits five minutes, so a step back takes it away again. A later step sends it at once, so that letters arrive in order. A cancelled draft tells nobody, and the reason that somebody types is never sent.
+- Texts name data in braces, such as `{order}`. A name that the kind does not know is refused when saving.
+- **WhatsApp and SMS** are not built. `ICustomerChannel` is where they join: a class, one line in `AdminHost.cs`, and a migration with a row for each kind. The page then shows the new channel beside email. A channel must write into an outbox and never send in the step, and on a server that is not live it is not called unless it says that its outbox holds letters back. The phone number of a customer is not stored yet.
+
 ## Notices
 
 The bell of the header shows the newest eight, `/account/notices` all of the last 90 days, and `/account/notices/choices` lets each person choose the kinds, in the application and by email. In the application is on at first, email is off.
@@ -224,7 +234,7 @@ The tables have the fields of today's product and order pages and no others. A f
 - `Order/SaveDraft` writes a new order as a draft, or changes a draft: customer, payment and up to 100 products. The server takes the price and the tax from the product and works out the total; a product that is in the draft already keeps its price. The same `RequestId` makes one order, however often it arrives. The pages are `/orders/new` and `/orders/{number}/edit`.
 - After its confirmation an order is changed only by its steps.
 - `Settings/SavedView/*` keeps the views of a list. Whoever may open the list has own ones; sharing one, and changing a shared one, needs `Settings:ShareViews`.
-- No customer is told anything, and no money is paid back. The total of an order stays as it was when a part is cancelled or returned.
+- Customers are told by email, see [Letters to customers](#letters-to-customers). No money is paid back. The total of an order stays as it was when a part is cancelled or returned.
 
 ## Stock and the way of an order
 

@@ -16,11 +16,11 @@ const text = (key: string) => say(`Site.Orders.${key}`);
 const refusal = (key: string, ...parts: unknown[]) => stringFormat(say(`Site.Sales.${key}`), ...parts);
 const money = (amount: number) => <span className="lz-num">{formatMoney(amount, CURRENCY, reader)}</span>;
 const name = (one: Product | DraftLine) => nameIn(reader.language, one);
-const FIELDS = ['CustomerName', 'Payment', 'Lines'] as const;
+const FIELDS = ['CustomerName', 'CustomerEmail', 'CustomerLanguage', 'Payment', 'Lines'] as const;
 interface Wrong { fieldId?: string | undefined; message: string }
 const quantityId = (product: number) => `quantity-${product}`;
 /** As the server has them. */
-const MOST = { name: 200, lines: 100 };
+const MOST = { name: 200, email: 100, lines: 100 };
 
 const COLUMNS: PickerColumn<Product | DraftLine>[] = [
   { id: 'name', title: text('Product'), show: one => <bdi>{name(one)}</bdi> },
@@ -45,7 +45,7 @@ function DraftEditor({ initial, version, hasDeleted }: { initial: DraftForm; ver
   const [errors, setErrors] = useState<Wrong[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [isBusy, setBusy] = useState(false);
-  const { CustomerName: customer, Payment: payment, Lines: lines } = form;
+  const { CustomerName: customer, CustomerEmail: email, CustomerLanguage: language, Payment: payment, Lines: lines } = form;
   const change = (part: Partial<DraftForm>) => setForm(now => ({ ...now, ...part }));
   const setLine = (id: number, Quantity: number | null) => setForm(now => ({ ...now, Lines: now.Lines.map(line => (line.ProductId === id ? { ...line, Quantity } : line)) }));
   const errorOf = (id: string) => errors.find(error => error.fieldId === id)?.message;
@@ -63,7 +63,7 @@ function DraftEditor({ initial, version, hasDeleted }: { initial: DraftForm; ver
     if (wrong.length) return fail(...wrong);
     setBusy(true);
     try {
-      const request = { OrderId: page.OrderId, Version: version, CustomerName: customer.trim(), Payment: payment, Lines: lines.map(({ ProductId, Quantity }) => ({ ProductId, Quantity })) };
+      const request = { OrderId: page.OrderId, Version: version, CustomerName: customer.trim(), CustomerEmail: email.trim(), CustomerLanguage: language, Payment: payment, Lines: lines.map(({ ProductId, Quantity }) => ({ ProductId, Quantity })) };
       const { OrderId } = await ask<ServiceResponse & { OrderId: number }>('Sales/Order/SaveDraft', { ...request, RequestId: requestFor(JSON.stringify(request)) });
       /* Nothing is unsaved any more, so leaving does not ask. */
       flushSync(discard);
@@ -87,6 +87,8 @@ function DraftEditor({ initial, version, hasDeleted }: { initial: DraftForm; ver
       <div className="host-fields">
         <FormSection title={text('Order')}>
           <Field id="CustomerName" label={say('Db.Sales.Order.CustomerName')} required error={errorOf('CustomerName')}><TextInput maxLength={MOST.name} autoComplete="off" value={customer} onChange={CustomerName => change({ CustomerName })} /></Field>
+          <Field id="CustomerEmail" label={say('Db.Sales.Order.CustomerEmail')} hint={text('EmailHint')} error={errorOf('CustomerEmail')}><TextInput type="email" dir="ltr" maxLength={MOST.email} autoComplete="off" value={email} onChange={CustomerEmail => change({ CustomerEmail })} /></Field>
+          <Field id="CustomerLanguage" label={say('Db.Sales.Order.CustomerLanguage')} error={errorOf('CustomerLanguage')}><Select items={Object.entries(page.Languages).map(([value, one]) => ({ value, text: one }))} value={language} onChange={chosen => change({ CustomerLanguage: chosen ?? 'ar' })} /></Field>
           <Field id="Payment" label={say('Db.Sales.Order.Payment')} required error={errorOf('Payment')}><Select items={Object.entries(page.Payments).map(([value, one]) => ({ value, text: one }))} placeholder={text('ChoosePayment')} value={payment} onChange={Payment => change({ Payment })} /></Field>
         </FormSection>
         <div className="host-card">
@@ -142,5 +144,5 @@ const stored = page.OrderId ? (await ask<OrderState & ServiceResponse>('Sales/Or
 const ids = (stored?.Lines ?? []).flatMap(line => line.ProductId ?? []);
 const products = ids.length ? (await ask<ListResponse<Product>>('Sales/Product/List', { EqualityFilter: { ProductId: ids } })).Entities ?? [] : [];
 createRoot(document.getElementById('draft')!).render(inPage(
-  <DraftEditor initial={stored ? draftOf(stored, products) : { CustomerName: '', Payment: null, Lines: [] }} version={stored?.Version} hasDeleted={stored?.Lines?.some(line => !line.ProductId) ?? false} />,
+  <DraftEditor initial={stored ? draftOf(stored, products) : { CustomerName: '', CustomerEmail: '', CustomerLanguage: 'ar', Payment: null, Lines: [] }} version={stored?.Version} hasDeleted={stored?.Lines?.some(line => !line.ProductId) ?? false} />,
 ));

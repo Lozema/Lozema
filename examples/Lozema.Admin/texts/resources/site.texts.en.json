@@ -186,7 +186,9 @@
         "InsertDate": "Created",
         "InsertUserId": "Created by",
         "UpdateDate": "Last changed",
-        "UpdateUserId": "Last changed by"
+        "UpdateUserId": "Last changed by",
+        "CustomerEmail": "Customer email",
+        "CustomerLanguage": "Language of customer messages"
       },
       "OrderLine": {
         "EntityPlural": "Order items",
@@ -202,6 +204,22 @@
         "Cancelled": "Cancelled",
         "Reserved": "Reserved",
         "Returned": "Returned"
+      },
+      "CustomerNotice": {
+        "EntityPlural": "Customer notifications",
+        "EntitySingular": "Customer notification",
+        "CustomerNoticeId": "ID",
+        "Kind": "Event",
+        "Channel": "Channel",
+        "IsOn": "On",
+        "ArabicSubject": "Arabic subject",
+        "ArabicText": "Arabic text",
+        "EnglishSubject": "English subject",
+        "EnglishText": "English text",
+        "InsertDate": "Created",
+        "InsertUserId": "Created by",
+        "UpdateDate": "Last changed",
+        "UpdateUserId": "Last changed by"
       }
     },
     "Settings": {
@@ -459,7 +477,9 @@
       "OnlyDrafts": "Only a draft can be edited. This order was confirmed or cancelled.",
       "NotOnSale": "{0} is not on sale.",
       "TotalTooLarge": "The total of the order is too large.",
-      "StockNotImported": "An import does not change the quantity of a product that exists. There are {0} now. Change it with a stock count on the page of the product."
+      "StockNotImported": "An import does not change the quantity of a product that exists. There are {0} now. Change it with a stock count on the page of the product.",
+      "WrongCustomerEmail": "The customer email is not valid. Write it like name@example.com or leave it empty.",
+      "WrongCustomerLanguage": "Choose the language of the customer messages."
     },
     "Texts": {
       "Title": "Languages and texts",
@@ -587,7 +607,7 @@
       "AddOnsNote": "Installing, agreeing, updating, going back to an older version, turning on and off, and removing work. Modules of others than trusted publishers run in a closed process, where the server allows that.",
       "AuditNote": "Works, with filters, the values before and after a change, export, a chart by day, the archive, the retention period and holds. No entry is deleted.",
       "ProductsNote": "Searching, filters, details, export, import from Excel and CSV, and changing the status of several products or deleting them work, on computer and phone.",
-      "OrdersNote": "The list, the export and the steps of an order work, with reserved stock, shipping, cancelling and returns in whole or in part. The customer is not told and no money is paid back yet.",
+      "OrdersNote": "The list, the export and the steps of an order work, with reserved stock, shipping, cancelling and returns in whole or in part. The customer is written to when the order holds an email; no message leaves before the mail server is set up. No money is paid back yet.",
       "PeopleNote": "Accounts, roles, rights and invitations work. Invitations leave by email once a mail server is set.",
       "ProductPageNote": "Adding, editing, images and the history work in both layouts, Tabbed and Classic. The proposed fields wait for the owner.",
       "DashboardNote": "The figures, the sales chart, latest orders, best-selling categories and products to restock are real.",
@@ -1015,7 +1035,7 @@
       "ConfirmDelivery": "Confirm delivery",
       "Cancel": "Cancel order",
       "CancelQuestion": "Cancel order {0}?",
-      "CancelMeaning": "This cannot be undone. What is reserved can be sold again. The amount of the order does not change and the customer is not told automatically.",
+      "CancelMeaning": "This cannot be undone. What is reserved can be sold again. The amount of the order does not change.",
       "Keep": "Keep order",
       "Cancelled": "This order was cancelled",
       "CancelledMeaning": "It is not counted in the sales.",
@@ -1072,7 +1092,8 @@
       "DraftMeaning": "A draft reserves nothing. The stock is reserved when the order is confirmed.",
       "NoQuantity": "{0}: enter a quantity of 1 or more.",
       "ChoosePayment": "Choose a payment",
-      "DeletedLines": "A product of this draft was deleted. It will not be in the draft after saving."
+      "DeletedLines": "A product of this draft was deleted. It will not be in the draft after saving.",
+      "EmailHint": "Messages about the order go here. If you leave it empty, the customer gets none."
     },
     "People": {
       "People": "Users",
@@ -1445,7 +1466,8 @@
       "TryAgain": "Try again",
       "WillTryAgain": "The message will be sent again within a minute if sending is on.",
       "CannotTryAgain": "This message can no longer be sent.",
-      "PortHint": "Default: {0}."
+      "PortHint": "Default: {0}.",
+      "Held": "Held back from the customer"
     },
     "Activity": {
       "Title": "Sign-ins, sessions and changes",
@@ -1548,6 +1570,81 @@
       "CurrencyHint": "Fixed, because prices and orders are stored in it.",
       "NameNeeded": "Enter the company name in Arabic.",
       "NameTooLong": "The company name is longer than 200 characters."
+    },
+    "CustomerNotices": {
+      "Greeting": "Hello {customer},",
+      "Confirmed": "Order confirmation",
+      "ConfirmedSubject": "Your order {order} is confirmed",
+      "ConfirmedText": "We confirmed your order {order}. It contains:",
+      "ConfirmedAfter": "Total including tax: {total}",
+      "Cancelled": "Cancellation",
+      "CancelledSubject": "Your order {order} was cancelled",
+      "CancelledText": "Your order {order} was cancelled. These items will not be sent:",
+      "PartCancelled": "Partial cancellation",
+      "PartCancelledSubject": "Part of your order {order} was cancelled",
+      "PartCancelledText": "These items of your order {order} were cancelled. The rest of the order has not changed:",
+      "Shipped": "Shipment",
+      "ShippedSubject": "Your order {order} was shipped",
+      "ShippedText": "On the way to you from your order {order}:",
+      "PartShipped": "Partial shipment",
+      "PartShippedSubject": "Part of your order {order} was shipped",
+      "PartShippedAfter": "We will tell you when the rest is shipped.",
+      "Delivered": "Delivery",
+      "DeliveredSubject": "A shipment of your order {order} was delivered",
+      "DeliveredText": "These items of your order {order} were delivered to you:",
+      "ReturnRequested": "Return request",
+      "ReturnRequestedSubject": "We recorded a return from your order {order}",
+      "ReturnRequestedText": "We recorded your request to return these items of your order {order}:",
+      "ReturnRequestedAfter": "We will tell you the result once we have received and inspected the items.",
+      "ReturnApproved": "Return approval",
+      "ReturnApprovedSubject": "We accepted the return from your order {order}",
+      "ReturnApprovedText": "We received and inspected these items of your order {order}, and accepted their return:",
+      "ReturnRefused": "Return rejection",
+      "ReturnRefusedSubject": "We did not accept the return from your order {order}",
+      "ReturnRefusedText": "We did not accept the return of these items of your order {order}:",
+      "RefundApproved": "Refund approval",
+      "RefundApprovedSubject": "We approved a refund for your order {order}",
+      "RefundApprovedText": "We approved a refund of {amount} for your order {order}. We will tell you when it is complete.",
+      "RefundCompleted": "Refund completion",
+      "RefundCompletedSubject": "Your refund for order {order} is complete",
+      "RefundCompletedText": "We refunded {amount} for your order {order}.",
+      "Email": "Email",
+      "Title": "Customer notifications",
+      "Help": "Choose what customers are told about their orders. A message goes to the email written in the order, in the language of the customer. Default: all are on.",
+      "NotLive": "This is not the live server, so no message to a customer ever leaves it, even with a mail server set up. Messages are kept here as “Held back from the customer”.",
+      "MailIsOff": "Sending email is off, so messages wait until it is turned on.",
+      "MailPage": "Email settings",
+      "Event": "Event",
+      "EditTexts": "Edit text",
+      "OwnText": "Text changed",
+      "Every": "All customer notifications",
+      "Save": "Save",
+      "EditHelp": "Each line is a paragraph of the message. Leave a field empty to get the original text back.",
+      "Marks": "You can write these codes. The data of the order takes their place:",
+      "MarkCustomer": "Customer name",
+      "MarkOrder": "Order number",
+      "MarkCompany": "Company name",
+      "MarkGoods": "The items and their quantities, one on each line",
+      "MarkTotal": "Order total including tax",
+      "MarkAmount": "Refunded amount",
+      "InArabic": "Arabic message",
+      "InEnglish": "English message",
+      "Subject": "Subject",
+      "Body": "Text",
+      "Preview": "Preview",
+      "PreviewHelp": "With example data only.",
+      "ShowPreview": "Preview without saving",
+      "SampleCustomer": "Noura Alotaibi",
+      "SampleProduct": "Office chair",
+      "SampleOther": "Table lamp",
+      "UnknownMark": "This notification does not know the code {0}. Use only the codes listed.",
+      "TooLong": "The subject can have up to {0} characters and the text up to {1}.",
+      "Messages": "Customer messages",
+      "MessagesOf": "Customer messages of order {0}",
+      "BackToOrder": "Order {0}",
+      "NoAddress": "The order has no customer email, so nothing is sent.",
+      "NoMessages": "No message to the customer has been written yet.",
+      "AddressHelp": "Messages that have not been sent yet go to the new address. If you remove the address, they are cancelled."
     }
   },
   "Enums": {
@@ -1573,6 +1670,10 @@
       "Card": "Card",
       "Transfer": "Bank transfer",
       "Cash": "Cash on delivery"
+    },
+    "Sales.CustomerLanguage": {
+      "Arabic": "Arabic",
+      "English": "English"
     },
     "Sales.ReturnStatus": {
       "Expected": "Waiting for arrival",

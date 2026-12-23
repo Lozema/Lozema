@@ -96,7 +96,7 @@ public sealed class OrderWarehouse
 /// Every step is one transaction. It locks the order first and then the quantities, always in the same order, and is carried out once
 /// however often its request arrives.
 /// </remarks>
-public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, AuditLog log, IPermissionService permissions, IOrderRetrieveHandler orders,
+public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, AuditLog log, CustomerNotices customer, IPermissionService permissions, IOrderRetrieveHandler orders,
     IUserAccessor users, ITextLocalizer texts, TimeProvider clock)
 {
     private sealed class Line
@@ -131,6 +131,7 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
         {
             Reserve(step);
             step.Status = OrderStatus.Confirmed;
+            Tell(step, CustomerNoticeKinds.Confirmed, step.Lines.Where(line => line.Open > 0).Select(line => (line, line.Open)));
         }, cancellationToken);
 
     /// <summary>For an order from before these rules that the stock did not cover.</summary>
@@ -155,6 +156,7 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             foreach (var line in step.Lines)
                 Release(step, line, step.ReservedOf(line));
             step.Status = OrderStatus.New;
+            CustomerNotices.TakeBack(step.Connection, CustomerNoticeKinds.Confirmed, step.Order.OrderId!.Value);
         }, cancellationToken);
 
     /// <summary>All or a part of what is reserved in one warehouse leaves it.</summary>
@@ -183,6 +185,7 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             }
             step.Changes.Add(Goods(nameof(AuditFieldTexts.ShippedGoods), parts));
             Settle(step);
+            Tell(step, step.Lines.Any(line => line.Open > 0) ? CustomerNoticeKinds.PartShipped : CustomerNoticeKinds.Shipped, parts);
         }, cancellationToken);
 
     /// <summary>The customer has the shipment. The goods left the stock when they were shipped, so nothing is taken again.</summary>
@@ -195,6 +198,7 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
                 throw Refuse("InvalidStep", "ShipmentId", SalesTexts.InvalidStep);
             step.Changes.Add(new() { Field = nameof(AuditFieldTexts.DeliveredShipment), New = request.ShipmentId!.Value.ToString(CultureInfo.InvariantCulture) });
             Settle(step);
+            Tell(step, CustomerNoticeKinds.Delivered, PartsIn(step, """SELECT "OrderLineId", "Quantity" FROM "ShipmentLines" WHERE "ShipmentId" = @id""", request.ShipmentId));
         }, cancellationToken);
 
     /// <summary>Everything that has not left, or a part of it.</summary>
@@ -216,6 +220,9 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             if (request.Reason is not null)
                 step.Changes.Add(new() { Field = nameof(AuditFieldTexts.Reason), New = ledger.ReasonOf(request.Reason) });
             Settle(step);
+            // Nobody told the customer about a draft.
+            if (step.Order.Status != OrderStatus.New)
+                Tell(step, step.Status == OrderStatus.Cancelled ? CustomerNoticeKinds.Cancelled : CustomerNoticeKinds.PartCancelled, parts);
         }, cancellationToken);
 
     /// <summary>The customer sends goods back. Nothing has arrived yet.</summary>
@@ -238,6 +245,7 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             foreach (var (line, quantity) in parts)
                 step.Connection.Execute("""INSERT INTO "ReturnLines" ("ReturnId", "OrderLineId", "Quantity") VALUES (@id, @line, @quantity)""", new { id, line = line.OrderLineId, quantity });
             step.Changes.Add(Goods(nameof(AuditFieldTexts.ReturnedGoods), parts));
+            Tell(step, CustomerNoticeKinds.ReturnRequested, parts);
         }, cancellationToken);
 
     /// <summary>The goods are in the house. They cannot be sold yet.</summary>
@@ -386,6 +394,9 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             act(step, [.. step.Connection.Query<ReturnPart>("""SELECT "OrderLineId", "Quantity", "Sellable" FROM "ReturnLines" WHERE "ReturnId" = @id ORDER BY "OrderLineId" """, by)]);
             step.Connection.Execute($"""UPDATE "Returns" SET "Status" = @to, "{moment}Date" = @now, "{moment}UserId" = @user WHERE "ReturnId" = @id""",
                 new { to, now = clock.GetUtcNow(), user = UserId, id = request.ReturnId });
+            if (to is ReturnStatus.Approved or ReturnStatus.Refused)
+                Tell(step, to == ReturnStatus.Approved ? CustomerNoticeKinds.ReturnApproved : CustomerNoticeKinds.ReturnRefused,
+                    PartsIn(step, """SELECT "OrderLineId", "Quantity" FROM "ReturnLines" WHERE "ReturnId" = @id""", request.ReturnId));
             step.Changes.Add(new() { Field = nameof(AuditFieldTexts.ReturnStatus), Old = status, New = to, OldText = NameOf(status!), NewText = NameOf(to) });
         }, cancellationToken);
 
@@ -488,6 +499,12 @@ public sealed class OrderFlow(StockLedger ledger, HandledRequests handled, Audit
             step.Status = step.Connection.Query<int>("""SELECT 1 FROM "Shipments" WHERE "OrderId" = @id AND "DeliveredDate" IS NULL LIMIT 1""", new { id = step.Order.OrderId }).Any()
                 ? OrderStatus.Shipped : OrderStatus.Done;
     }
+
+    private void Tell(Step step, CustomerNoticeKind kind, IEnumerable<(Line Line, int Quantity)> parts) =>
+        customer.Tell(step.Connection, kind, step.Order.OrderId!.Value, [.. parts.Select(part => new OrderPart { OrderLineId = part.Line.OrderLineId, Quantity = part.Quantity })]);
+
+    private static IEnumerable<(Line Line, int Quantity)> PartsIn(Step step, string query, int? id) =>
+        step.Connection.Query<OrderPart>(query, new { id }).Select(part => (step.Lines.Single(line => line.OrderLineId == part.OrderLineId), part.Quantity)).OrderBy(part => part.Item1.OrderLineId);
 
     private static FieldChange Goods(string field, IEnumerable<(Line Line, int Quantity)> parts) =>
         new() { Field = field, New = string.Join(" | ", parts.Select(part => $"{part.Line.Name} × {part.Quantity}")) };

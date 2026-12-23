@@ -21,6 +21,7 @@ The component library and the theme editor stand beside the application, behind 
 | Picture of a product | /products/{product}/pictures/{picture} | `Products:View` | A file, opened by the product page |
 | Orders | [/orders](https://staging.lozema.com/orders) | `Orders:View` | Status tabs, groups, sum, unfolding a row |
 | Order | [/orders/10241](https://staging.lozema.com/orders/10241) | `Orders:View` | Reserving, shipping, cancelling and returning, also in parts |
+| Messages to the customer of an order | [/orders/10241/messages](https://staging.lozema.com/orders/10241/messages) | `Orders:View` | Email and language of the customer, each letter and its state. On staging every letter is held back |
 | New order | [/orders/new](https://staging.lozema.com/orders/new) | `Orders:Edit` | Choosing products, quantities, sums; it is saved as a draft |
 | Draft of an order | /orders/{order}/edit | `Orders:Edit` | Only a new order can be changed |
 | Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |
@@ -39,6 +40,8 @@ The component library and the theme editor stand beside the application, behind 
 | Mail server | [/settings/mail](https://staging.lozema.com/settings/mail) | Settings | Server, test letter, letters that wait |
 | Mail server, after a button | /settings/mail/test | Settings | Leads back to the page above |
 | Mail server, after a button | /settings/mail/again | Settings | Leads back to the page above |
+| Customer notifications | [/settings/customer-notices](https://staging.lozema.com/settings/customer-notices) | Settings | Which steps of an order the customer is told about |
+| Text of a customer notification | /settings/customer-notices/{event}/{channel} | Settings | Arabic and English text, what it can name, a preview |
 | Usage report | [/settings/usage-report](https://staging.lozema.com/settings/usage-report) | Settings | The most that a report can hold. No receiver is set there, so nobody can agree and nothing is sent |
 | Add-on modules | [/modules](https://staging.lozema.com/modules) | `Modules:Manage` | Adding a package, installing, turning on and off, removing, new versions, the way back, the history, what a module can reach, its activity and the emergency stop. Needs the key of a publisher in the settings |
 | Page of a module | /m/{module}/{page} | A right of the module | Only when a module is installed |

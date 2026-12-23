@@ -234,6 +234,26 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** the look of Safari itself, with taller fields.
 - **Task and pull request:** QA-02.1, pull request 162
 
+### 27. What customers are told about their orders
+
+![Arabic](review/27-customer-notices-ar.png) ![English](review/27-customer-notices-en.png)
+
+- **Where:** https://staging.lozema.com/settings/customer-notices, and "Edit text" beside each line.
+- **Question:** are the words of the letters right, and may all eleven be on at first?
+- **Built meanwhile:** short letters without colors and without a logo, in the language of the customer. All are on. Nothing leaves staging: such a letter is shown as "Held back from the customer".
+- **Other way:** all off until somebody turns them on; or a letter with the logo and a table of the products.
+- **Task and pull request:** AD-04.2, #163
+
+### 28. The letters of one order
+
+![Arabic](review/28-order-messages-ar.png) ![English](review/28-order-messages-en.png)
+
+- **Where:** any order on https://staging.lozema.com/orders, then "Customer messages" beside the name of the customer.
+- **Question:** is a page of its own right for the letters?
+- **Built meanwhile:** yes, with the email and the language of the customer above the letters. The page of the order stays short.
+- **Other way:** a card on the page of the order. One press less, but the page grows.
+- **Task and pull request:** AD-04.2, #163
+
 ## Decided
 
 No entry yet.
