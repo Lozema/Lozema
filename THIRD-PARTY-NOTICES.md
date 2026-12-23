@@ -9,6 +9,10 @@ Lozema is released under the MIT License. It ships with, or depends on, the work
 | Poppins | SIL Open Font License 1.1 | `src/Lozema.Core/fonts/Poppins-OFL.txt` |
 | IBM Plex Sans Arabic | SIL Open Font License 1.1 | `src/Lozema.Core/fonts/IBMPlexSansArabic-OFL.txt` |
 
+## Logo and pictures
+
+These are not the work of others. The files in `logo/` belong to the owner of Lozema. The pictures in `docs/` and `study/` show Lozema itself, and the pictures of a chair in the product pilot are original drawings.
+
 ## npm packages that ship to users
 
 The license check fails when one is added without a line here.

@@ -23,7 +23,7 @@ public sealed partial class ModuleServices(ModuleStore store, IOptions<ModuleOpt
         public string BaseAddress => $"{options.Value.PathBase}/m/{module.Id}";
         public int CompanyId => call.CompanyId;
         public ModuleCaller Caller => call.Caller;
-        public IModuleDatabase Database { get; } = new ModuleDatabase(store.OpenAsync, module.Id, call.CompanyId);
+        public IModuleDatabase Database { get; } = new ModuleDatabase(store.OpenAsync, module.Id, call.CompanyId, module.Version);
         public IModuleEvents Events => this;
         public IModuleSettings Settings => this;
 

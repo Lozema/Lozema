@@ -30,7 +30,8 @@ One public class that inherits from `LozemaModule`, with a constructor without a
 | --- | --- | --- |
 | `Configure` | At each start | The module does not start |
 | `InstalledAsync` | After the tables were made | The installation is taken back |
-| `UpdatedAsync` | After a newer version took over | The update is taken back. Updates come in the next phase; nothing calls it yet. |
+| `UpdatedAsync` | After a newer version took over | The update is taken back, with all rows as before |
+| `CheckAsync` | At the end of each change of the version. Throw when something that the module needs is missing. | The same |
 | `ActivatedAsync` | After it was switched on | It stays off |
 | `DeactivatedAsync`, `RemovingAsync` | Before that | It happens all the same |
 

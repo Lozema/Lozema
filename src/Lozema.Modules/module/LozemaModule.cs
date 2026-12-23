@@ -17,6 +17,12 @@ public abstract class LozemaModule
     /// <summary>After a newer version took the place of an older one, with its tables already changed.</summary>
     public virtual Task UpdatedAsync(IModuleContext context, SemanticVersion previous, CancellationToken cancellationToken) => Task.CompletedTask;
 
+    /// <summary>
+    /// Whether the module can work, for example that it can read its tables. Runs after each change of the version, before anybody can use the module.
+    /// When it throws, the change is taken back. It must not write anything.
+    /// </summary>
+    public virtual Task CheckAsync(IModuleContext context, CancellationToken cancellationToken) => Task.CompletedTask;
+
     /// <summary>After somebody switched the module on. It does not run at each start of the server.</summary>
     public virtual Task ActivatedAsync(IModuleContext context, CancellationToken cancellationToken) => Task.CompletedTask;
 

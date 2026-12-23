@@ -5,7 +5,15 @@ namespace Lozema.Modules.Hosting;
 
 /// <summary>A module that is installed.</summary>
 /// <param name="Problem">Why it does not run although it is switched on. Null when all is well.</param>
-public sealed record InstalledModule(string Id, SemanticVersion Version, bool IsActive, DateTime InstalledDate, DateTime? UpdatedDate, string? Problem);
+public sealed record InstalledModule(string Id, SemanticVersion Version, bool IsActive, DateTime InstalledDate, DateTime? UpdatedDate, string? Problem)
+{
+    /// <summary>The number of the change of its version that has not ended. The module stands still until then.</summary>
+    public int? UpdateId { get; init; }
+    /// <summary>Which releases of it are offered.</summary>
+    public ReleaseChannel Channel { get; init; }
+    /// <summary>Whether the server installs its updates by itself.</summary>
+    public bool IsAutomatic { get; init; }
+}
 
 /// <summary>A package that somebody brought to the server.</summary>
 /// <param name="Publisher">The name in the settings of whoever signed it. Null when nobody known did.</param>
@@ -41,26 +49,34 @@ public sealed class ModuleStore(IOptions<ModuleOptions> options)
         }
     }
 
-    /// <summary>Waits until no other server changes a module. The lock ends when the connection closes, so it must not come from a pool.</summary>
-    public async Task<IAsyncDisposable> LockAsync(CancellationToken cancellationToken)
+    /// <summary>Waits until no other server changes a module.</summary>
+    public async Task<IAsyncDisposable> LockAsync(CancellationToken cancellationToken) => (await LockAsync("SELECT pg_advisory_lock($1) IS NOT NULL", cancellationToken).ConfigureAwait(false))!;
+
+    /// <summary>Null when a server changes a module now.</summary>
+    public Task<IAsyncDisposable?> TryLockAsync(CancellationToken cancellationToken) => LockAsync("SELECT pg_try_advisory_lock($1)", cancellationToken);
+
+    /// <summary>The lock ends when the connection closes, so it must not come from a pool.</summary>
+    private async Task<IAsyncDisposable?> LockAsync(string sql, CancellationToken cancellationToken)
     {
-        var connection = await OpenAsync(new NpgsqlConnectionStringBuilder(options.Value.ConnectionString) { Pooling = false }.ConnectionString, cancellationToken).ConfigureAwait(false);
+        var connection = await OpenAsync(new NpgsqlConnectionStringBuilder(options.Value.ConnectionString) { Pooling = false, CommandTimeout = 0 }.ConnectionString, cancellationToken).ConfigureAwait(false);
         try
         {
-            await connection.RunAsync("SELECT pg_advisory_lock($1)", cancellationToken, LockId).ConfigureAwait(false);
-            return connection;
+            if (await connection.OneAsync<bool>(sql, cancellationToken, LockId).ConfigureAwait(false))
+                return connection;
         }
         catch
         {
             await connection.DisposeAsync().ConfigureAwait(false);
             throw;
         }
+        await connection.DisposeAsync().ConfigureAwait(false);
+        return null;
     }
 
     public static Task<List<InstalledModule>> InstalledAsync(DbConnection connection, CancellationToken cancellationToken) =>
-        connection.ReadAsync("""SELECT "ModuleId", "Version", "IsActive", "InstalledDate", "UpdatedDate", "Problem" FROM "Modules" ORDER BY "ModuleId" """,
+        connection.ReadAsync("""SELECT "ModuleId", "Version", "IsActive", "InstalledDate", "UpdatedDate", "Problem", "UpdateId", "Channel", "IsAutomatic" FROM "Modules" ORDER BY "ModuleId" """,
             row => new InstalledModule(row.GetString(0), SemanticVersion.Parse(row.GetString(1)), row.GetBoolean(2), row.GetDateTime(3),
-                row.IsDBNull(4) ? null : row.GetDateTime(4), row.IsDBNull(5) ? null : row.GetString(5)), cancellationToken);
+                row.IsDBNull(4) ? null : row.GetDateTime(4), row.IsDBNull(5) ? null : row.GetString(5)) { UpdateId = row.IsDBNull(6) ? null : row.GetInt32(6), Channel = Enum.Parse<ReleaseChannel>(row.GetString(7)), IsAutomatic = row.GetBoolean(8) }, cancellationToken);
 
     public static Task<List<StoredPackage>> PackagesAsync(DbConnection connection, CancellationToken cancellationToken) =>
         connection.ReadAsync("""SELECT "ModuleId", "Version", "Checksum", "Publisher", "AddedDate" FROM "ModulePackages" ORDER BY "ModuleId", "AddedDate" DESC""",

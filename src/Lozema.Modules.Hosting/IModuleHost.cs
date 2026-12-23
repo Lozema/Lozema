@@ -38,6 +38,11 @@ public static class ModuleActions
     public const string Activate = "ModuleActivate";
     public const string Deactivate = "ModuleDeactivate";
     public const string Remove = "ModuleRemove";
+    public const string Update = "ModuleUpdate";
+    /// <summary>Back to an older version, because somebody wanted it.</summary>
+    public const string Rollback = "ModuleRollback";
+    /// <summary>Back to the version before, because a change of the version failed.</summary>
+    public const string Recover = "ModuleRecover";
     /// <summary>Removed together with its tables.</summary>
     public const string Erase = "ModuleErase";
 }
@@ -95,6 +100,26 @@ public static class ModuleObstacles
     public const string OtherTables = nameof(OtherTables);
     /// <summary>It does not start: {0}.</summary>
     public const string DoesNotStart = nameof(DoesNotStart);
+    /// <summary>Version {0} is not newer than {1}, which is installed.</summary>
+    public const string NotNewer = nameof(NotNewer);
+    /// <summary>{0} signed it, and {1} signed the installed one.</summary>
+    public const string OtherPublisher = nameof(OtherPublisher);
+    /// <summary>No copy of its tables can be made and brought back: {0}.</summary>
+    public const string NoCopy = nameof(NoCopy);
+    /// <summary>Its changes of tables cannot be taken back: {0}.</summary>
+    public const string NoWayBack = nameof(NoWayBack);
+    /// <summary>Going back would lose what stands in {0}.</summary>
+    public const string WouldLoseData = nameof(WouldLoseData);
+    /// <summary>Somebody uses its tables for too long.</summary>
+    public const string Busy = nameof(Busy);
+    /// <summary>Its version is being changed.</summary>
+    public const string Updating = nameof(Updating);
+    /// <summary>A change of its version failed, and so did putting it back: {0}.</summary>
+    public const string Stuck = nameof(Stuck);
+    /// <summary>The server stopped in the middle of it.</summary>
+    public const string Interrupted = nameof(Interrupted);
+    /// <summary>A file or list could not be fetched from a publisher: {0}.</summary>
+    public const string NotFetched = nameof(NotFetched);
     /// <summary>The settings of this server allow no modules.</summary>
     public const string SwitchedOff = nameof(SwitchedOff);
 }

@@ -28,6 +28,11 @@ public sealed class ProbeModule : LozemaModule
 
     public override Task InstalledAsync(IModuleContext context, CancellationToken cancellationToken) => WriteAsync(context, "installed", cancellationToken);
     public override Task UpdatedAsync(IModuleContext context, SemanticVersion previous, CancellationToken cancellationToken) => WriteAsync(context, $"updated from {previous}", cancellationToken);
+    public override Task CheckAsync(IModuleContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return context.Text("fail:check") is "yes" ? throw new InvalidOperationException("Failed in check.") : Task.CompletedTask;
+    }
     public override Task ActivatedAsync(IModuleContext context, CancellationToken cancellationToken) => WriteAsync(context, "activated", cancellationToken);
     public override Task DeactivatedAsync(IModuleContext context, CancellationToken cancellationToken) => WriteAsync(context, "deactivated", cancellationToken);
     public override Task RemovingAsync(IModuleContext context, CancellationToken cancellationToken) => WriteAsync(context, "removing", cancellationToken);

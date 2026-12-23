@@ -15,6 +15,13 @@ public static class PublisherKey
         return (key.ExportPkcs8PrivateKeyPem(), key.ExportSubjectPublicKeyInfoPem());
     }
 
+    /// <summary>The public part of a private key.</summary>
+    public static string PublicOf(string privatePem)
+    {
+        using var key = Load(privatePem);
+        return key.ExportSubjectPublicKeyInfoPem();
+    }
+
     /// <summary>A short name for a key, from the key itself. Takes a private or a public PEM text.</summary>
     public static string IdOf(string pem)
     {
