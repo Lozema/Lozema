@@ -12,3 +12,4 @@
   <p><a href="~/orders">@OrderTexts.Title.ToString(Texts)</a></p>
   <div id="order"></div>
 </div>
+<partial name="~/Modules/AddOns/_Parts.cshtml" model='$"order?record={Model.OrderId}"' />

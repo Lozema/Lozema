@@ -1,3 +1,4 @@
+using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
@@ -7,6 +8,8 @@ using Lozema.Admin.Reports;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
+using Lozema.AspNetCore;
+using Lozema.Modules.Hosting;
 
 namespace Lozema.Admin.Host;
 
@@ -32,6 +35,7 @@ public static class MainMenu
         new(ShellTexts.Administration, TextManagerTexts.Title, "globe", "~/texts", TextPermissions.Translate),
         new(ShellTexts.Administration, SystemSettingsTexts.Title, "gear", "~/settings", SettingsPermissions.System),
         new(ShellTexts.Administration, JobTexts.Title, "refresh", "~/jobs", JobPermissions.View),
+        new(ShellTexts.Administration, AddOnTexts.Title, "plus", "~/modules", AddOnPermissions.Manage),
         new(ShellTexts.Administration, MailTexts.Title, "mail", "~/settings/mail", SettingsPermissions.System),
         new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read),
         new(ShellTexts.MyAccount, AccountTexts.Profile, "user", "~/account/profile"),
@@ -42,6 +46,17 @@ public static class MainMenu
         new(ShellTexts.MyAccount, AccountTexts.ChangePassword, "lock", "~/account/password"),
     ];
 
-    public static IEnumerable<IGrouping<string?, MenuPage>> For(IPermissionService permissions, ITextLocalizer texts) =>
-        All.Where(page => page.Permission is null || permissions.HasPermission(page.Permission)).GroupBy(page => page.Section?.ToString(texts));
+    /// <summary>The lines of the modules that run, in a group of their own above the administration.</summary>
+    public static IEnumerable<MenuPage> OfModules(ModuleRuntime modules)
+    {
+        ArgumentNullException.ThrowIfNull(modules);
+        return modules.Current.Running.Values.OrderBy(module => module.Manifest.Id, StringComparer.Ordinal).SelectMany(module => module.Manifest.Menu.Select(line => new MenuPage(
+            ShellTexts.Modules, new LocalText(ModuleNames.MenuKey(module.Manifest, line)), LozemaIcons.Has(line.Icon) ? line.Icon : "box",
+            $"~/m/{module.Manifest.Id}{(line.Page.Length == 0 ? "" : "/")}{line.Page}", line.Right is null ? null : ModulePermissionKeys.ThatGive(module.Manifest, line.Right))));
+    }
+
+    public static IEnumerable<IGrouping<string?, MenuPage>> For(IPermissionService permissions, ITextLocalizer texts, ModuleRuntime modules) =>
+        All.TakeWhile(page => page.Section != ShellTexts.Administration).Concat(OfModules(modules)).Concat(All.SkipWhile(page => page.Section != ShellTexts.Administration))
+            .Where(page => page.Permission is null || permissions.HasPermission(page.Permission))
+            .GroupBy(page => page.Section?.ToString(texts));
 }

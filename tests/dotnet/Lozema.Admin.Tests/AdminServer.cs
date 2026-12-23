@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
@@ -161,8 +162,8 @@ public sealed partial class AdminServer : IAsyncLifetime
     private static partial Regex Token();
 
     /// <summary>The application has one right so far. The rules about giving rights need a second one.</summary>
-    private sealed class WithTestRight(ITwoLevelCache cache, ITypeSource types) : IPermissionKeyLister
+    private sealed class WithTestRight(ModulePermissionKeys own) : IPermissionKeyLister
     {
-        public IEnumerable<string> ListPermissionKeys(bool includeRoles) => new PermissionKeyLister(cache, types).ListPermissionKeys(includeRoles).Append(OtherRight);
+        public IEnumerable<string> ListPermissionKeys(bool includeRoles) => own.ListPermissionKeys(includeRoles).Append(OtherRight);
     }
 }

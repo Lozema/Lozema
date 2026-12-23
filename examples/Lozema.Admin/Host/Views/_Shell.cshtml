@@ -2,6 +2,7 @@
 @using Lozema.Admin.Settings
 @inject IPermissionService Permissions
 @inject ILocalTextRegistry Registry
+@inject Lozema.Modules.Hosting.ModuleRuntime Modules
 @{
     var here = Context.Request.PathBase + Context.Request.Path;
     var name = User.Identity!.Name!;
@@ -9,7 +10,7 @@
     var signIn = $"{Url.Content("~/account/sign-in")} {Url.Content("~/account/second-step")} {Url.Content("~/account/confirm-password")}";
     bool IsHere(string address) => string.Equals(Url.Content(address).TrimEnd('/'), here.Value!.TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
     // The page of one record marks its list in the menu, unless it has a line of its own. The home page is above everything and marks only itself.
-    var hasOwnLine = MainMenu.All.Any(item => IsHere(item.Address));
+    var hasOwnLine = MainMenu.All.Concat(MainMenu.OfModules(Modules)).Any(item => IsHere(item.Address));
     string? Current(string address) => IsHere(address) ? "page" : address != "~/" && !hasOwnLine && here.Value!.StartsWith(Url.Content(address) + "/", StringComparison.OrdinalIgnoreCase) ? "true" : null;
     var languages = new[] { (LozemaCultures.Arabic, "rtl", "العربية"), (LozemaCultures.English, "ltr", "English") };
     async Task Languages()
@@ -60,7 +61,7 @@
 <div class="lz-shell">
   <div class="lz-side">
     <nav class="lz-nav" aria-label="@ShellTexts.MainMenu.ToString(Texts)">
-      @foreach (var group in MainMenu.For(Permissions, Texts))
+      @foreach (var group in MainMenu.For(Permissions, Texts, Modules))
       {
         @if (group.Key is not null)
         {

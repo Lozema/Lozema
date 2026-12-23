@@ -1,4 +1,5 @@
 using System.Data.Common;
+using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
@@ -14,6 +15,7 @@ using Lozema.Admin.Texts;
 using Lozema.AspNetCore;
 using Lozema.AspNetCore.Culture;
 using Lozema.AspNetCore.Hosting;
+using Lozema.Modules.Hosting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -101,7 +103,9 @@ public static class AdminHost
         services.AddSingleton<FirstAdministrator>();
         services.AddSingleton<DemoData>();
         services.AddSingleton<IPermissionService, PermissionService>();
-        services.AddSingleton<IPermissionKeyLister, PermissionKeyLister>();
+        services.AddSingleton<PermissionKeyLister>();
+        services.AddSingleton<ModulePermissionKeys>();
+        services.AddSingleton<IPermissionKeyLister>(provider => provider.GetRequiredService<ModulePermissionKeys>());
         services.AddSingleton<IRolePermissionService, RolePermissionService>();
         services.AddSingleton<PasswordSignIn>();
         services.AddSingleton<PasswordChange>();
@@ -150,6 +154,12 @@ public static class AdminHost
         services.AddServiceHandlers();
         // The save handlers of the framework ask for it, although no field of this application holds a file yet.
         services.AddUploadStorage();
+        services.AddLozemaModules<AdminModuleHost>(configuration, options =>
+        {
+            options.ConnectionString = configuration["Data:Default:ConnectionString"] ?? "";
+            options.MigrationConnectionString = configuration["Data:Migrations:ConnectionString"] ?? "";
+        });
+        services.AddSingleton<ModuleNames>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
     }
 
@@ -160,6 +170,9 @@ public static class AdminHost
         app.InitializeLocalTexts();
         OwnTexts.Load(app.Services.GetRequiredService<ILocalTextRegistry>());
         app.Services.GetRequiredService<DatabaseMigrator>().PrepareForStart();
+        // Before the saved texts, which may replace a name that a module brings.
+        app.Services.GetRequiredService<ModuleRuntime>().RefreshAsync(CancellationToken.None).GetAwaiter().GetResult();
+        app.Services.GetRequiredService<ModuleNames>().Follow();
         app.Services.GetRequiredService<SavedTexts>().Load();
 
         if (app.Configuration.GetValue<bool>("UseForwardedHeaders"))

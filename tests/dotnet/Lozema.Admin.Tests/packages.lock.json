@@ -321,8 +321,9 @@
         "type": "Project",
         "dependencies": {
           "FluentMigrator.Runner.Postgres": "[8.0.1, )",
-          "Lozema.AspNetCore": "[0.0.0, )",
-          "Lozema.Bridge": "[0.0.0, )",
+          "Lozema.AspNetCore": "[0.1.0, )",
+          "Lozema.Bridge": "[0.1.0, )",
+          "Lozema.Modules.Hosting": "[0.1.0, )",
           "MailKit": "[5.1.0, )",
           "Net.Codecrete.QrCodeGenerator": "[3.2.1, )",
           "Npgsql": "[10.0.4, )",
@@ -342,6 +343,16 @@
           "Serenity.Corelib": "[10.19.0, )",
           "Serenity.Extensions": "[10.19.0, )",
           "Serenity.Net.Web": "[10.19.0, )"
+        }
+      },
+      "lozema.modules": {
+        "type": "Project"
+      },
+      "lozema.modules.hosting": {
+        "type": "Project",
+        "dependencies": {
+          "Lozema.Modules": "[0.1.0, )",
+          "Npgsql": "[10.0.4, )"
         }
       },
       "FluentMigrator.Runner.Postgres": {

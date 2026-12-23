@@ -1,3 +1,4 @@
+using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Jobs;
@@ -64,6 +65,8 @@ public static class ModuleStates
     public static readonly LocalText NoticesNote = "تعمل مع اختيار ما يصلك. لا تصل بالبريد قبل ضبط خادم البريد.";
     public static readonly LocalText TextsNote = "تعمل. تظهر النصوص المعدلة على الخوادم الأخرى بعد إعادة تشغيلها.";
 
+    public static readonly LocalText AddOnsNote = "يعمل التثبيت والتشغيل والإيقاف والإزالة للوحدات الموقّعة. لم يُبنَ بعد التحديث والعزل.";
+
     /// <summary>Made on each call, because the framework puts the translated texts into the fields above after they were first set.</summary>
     public static IReadOnlyList<ModuleEntry> All =>
     [
@@ -78,6 +81,7 @@ public static class ModuleStates
         new(Reports, ModuleState.Ready, "~/reports", ReportsNote, OrderPermissions.View),
         new(People, ModuleState.Incomplete, "~/people", PeopleNote, AdministrationPermissions.Security),
         new(Jobs, ModuleState.Ready, "~/jobs", JobsNote, JobPermissions.View),
+        new(AddOnTexts.Title, ModuleState.Incomplete, "~/modules", AddOnsNote, AddOnPermissions.Manage),
         new(AuditLog, ModuleState.Incomplete, "~/audit", AuditNote, AuditPermissions.Read),
         new(Texts, ModuleState.Incomplete, "~/texts", TextsNote, TextPermissions.Translate),
         new(System, ModuleState.Incomplete, "~/settings", SystemNote, SettingsPermissions.System),
