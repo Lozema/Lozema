@@ -1,7 +1,9 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
+using Lozema.Admin.Jobs;
 using Lozema.Admin.Notices;
+using Lozema.Admin.Reports;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
@@ -24,11 +26,13 @@ public static class MainMenu
         new(null, DashboardTexts.Title, "chart", "~/dashboard", OrderPermissions.View + "|" + ProductPermissions.View, "تقارير إحصائيات أرقام مبيعات reports statistics figures sales overview"),
         new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View, "أصناف سلع مخزون بضاعة items goods stock catalog inventory"),
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View, "مبيعات عملاء فواتير شحن sales customers purchases shipping"),
+        new(ShellTexts.Sales, ReportTexts.Title, "columns", "~/reports", OrderPermissions.View, "تحليل جدول محوري مقارنة analysis pivot table compare"),
         new(ShellTexts.Administration, PeopleTexts.People, "users", "~/people", AdministrationPermissions.Security, "أشخاص موظفون حسابات people staff accounts members"),
         new(ShellTexts.Administration, InvitationTexts.Title, "send", "~/invitations", AdministrationPermissions.Security, "دعوة انضمام مستخدم جديد invite join new user"),
         new(ShellTexts.Administration, PeopleTexts.Roles, "key", "~/roles", AdministrationPermissions.Security, "مجموعات صلاحية وصول permissions groups access"),
         new(ShellTexts.Administration, TextManagerTexts.Title, "globe", "~/texts", TextPermissions.Translate, "ترجمة كلمات translations words localization"),
         new(ShellTexts.Administration, SystemSettingsTexts.Title, "gear", "~/settings", SettingsPermissions.System, "خيارات ضبط أمان options configuration preferences security"),
+        new(ShellTexts.Administration, JobTexts.Title, "refresh", "~/jobs", JobPermissions.View, "عمليات مجدولة خلفية scheduled background tasks"),
         new(ShellTexts.Administration, MailTexts.Title, "mail", "~/settings/mail", SettingsPermissions.System, "رسائل صادرة خادم smtp email outbox server"),
         new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read, "سجل النشاط التغييرات الأحداث المراجعة activity history changes events log"),
         new(ShellTexts.MyAccount, AccountTexts.Profile, "user", "~/account/profile"),

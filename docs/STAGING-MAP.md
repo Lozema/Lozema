@@ -21,6 +21,7 @@ The component library and the theme editor stand beside the application, behind 
 | Picture of a product | /products/{product}/pictures/{picture} | `Products:View` | A file, opened by the product page |
 | Orders | [/orders](https://staging.lozema.com/orders) | `Orders:View` | Status tabs, groups, sum, unfolding a row |
 | Order | [/orders/10241](https://staging.lozema.com/orders/10241) | `Orders:View` | Steps of the order |
+| Reports | [/reports](https://staging.lozema.com/reports) | `Orders:View` | Pivot table over the stored orders, export |
 | People | [/people](https://staging.lozema.com/people) | Administration | Adding, rights, switching off |
 | Activity of a person | [/people/1/activity](https://staging.lozema.com/people/1/activity) | Administration | Sign-ins, sessions and changes |
 | Invitations | [/invitations](https://staging.lozema.com/invitations) | Administration | Inviting, copying the link, taking back |
@@ -28,6 +29,7 @@ The component library and the theme editor stand beside the application, behind 
 | Roles and rights | [/roles](https://staging.lozema.com/roles) | Administration | Rights of a role |
 | Languages and texts | [/texts](https://staging.lozema.com/texts) | Translate | Missing texts, a changed text |
 | System settings | [/settings](https://staging.lozema.com/settings) | Settings | Length of a session, second step for everyone |
+| Background jobs | [/jobs](https://staging.lozema.com/jobs) | Jobs | Two real jobs, their runs, starting one by hand |
 | Mail server | [/settings/mail](https://staging.lozema.com/settings/mail) | Settings | Server, test letter, letters that wait |
 | Mail server, after a button | /settings/mail/test | Settings | Leads back to the page above |
 | Mail server, after a button | /settings/mail/again | Settings | Leads back to the page above |

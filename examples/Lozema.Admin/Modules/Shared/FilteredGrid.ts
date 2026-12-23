@@ -34,7 +34,7 @@ export abstract class FilteredGrid<Item, Filters, Options extends { filters: Fil
   protected abstract phoneLines(): [start: string, end?: string][];
   /** On a phone each record is a card in one column, and nothing has to be moved sideways. The other columns still draw their parts. */
   protected fit(columns: Column<Item>[]): Column<Item>[] {
-    if (!isPhone) return this.shrink(columns);
+    if (!isPhone) return this.fill(columns);
     const lines = this.phoneLines().map(line => line.map(field => columns.find(column => column.field === field)!));
     const card: Column<Item> = { ...lines[0]![0]!, cssClass: 'host-card-cell', format: context => {
       const box = document.createElement('div');
@@ -51,14 +51,19 @@ export abstract class FilteredGrid<Item, Filters, Options extends { filters: Fil
     } };
     return [...columns.filter(column => !column.field), card];
   }
-  /** Takes from the columns what is missing in width, down to the `minWidth` of each. So the last one is not cut, which can make another date of a date. */
-  private shrink(columns: Column<Item>[]): Column<Item>[] {
+  /**
+   * Shares out the width of the list. What is missing is taken from the columns, down to the `minWidth` of each, so the last one is not cut, which can make
+   * another date of a date. What is left over goes to the columns of a field, more to a wide one.
+   */
+  private fill(columns: Column<Item>[]): Column<Item>[] {
     const { paddingLeft, paddingRight } = getComputedStyle(this.domNode);
     const space = this.domNode.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) - BORDERS - scrollBar();
     const missing = columns.reduce((sum, column) => sum + column.width!, 0) - space;
+    const fieldsWidth = columns.reduce((sum, column) => sum + (column.field ? column.width! : 0), 0);
+    if (missing <= 0) return columns.map(column => (column.field ? { ...column, width: Math.floor(column.width! * (1 - missing / fieldsWidth)) } : column));
     const roomOf = ({ width, minWidth }: Column<Item>) => width! - (minWidth ?? width!);
     const room = columns.reduce((sum, column) => sum + roomOf(column), 0);
-    if (missing <= 0 || !room) return columns;
+    if (!room) return columns;
     return columns.map(column => ({ ...column, width: Math.floor(column.width! - roomOf(column) * Math.min(1, missing / room)) }));
   }
   protected override getSlickOptions(): GridOptions {

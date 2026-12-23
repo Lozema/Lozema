@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { bridgeFolders } from '../lib/framework.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -14,7 +15,7 @@ const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(ROOT, await bridgeFolders(ROOT));
 });
 afterAll(async () => {
@@ -180,7 +181,7 @@ test.concurrent.each(['compact', 'comfortable'])('a mark in a cell keeps its own
 });
 test.concurrent.each([[undefined, 36], ['comfortable', 48]] as const)('on a touch screen the rows are higher, density %s: %i', async (density, rows) => {
   const page = await open('ar', { ...(density && { density }) }, { width: 390, height: 844 }, true);
-  expect(await page.evaluate(() => document.querySelector('.slick-row')!.getBoundingClientRect().height)).toBe(rows);
+  expect(await page.evaluate(() => document.querySelector('.slick-row')!.getBoundingClientRect().height)).toBeCloseTo(rows, 3);
   await page.close();
 });
 
@@ -259,6 +260,8 @@ test.each(['ar', 'en'] as const)('on paper every row is there with all its value
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.evaluate(() => dispatchEvent(new Event('afterprint')));
   expect(await state()).toEqual(before);
+  /* The grid draws its head again a moment after the size of the window has changed. */
+  await page.waitForTimeout(300);
   /* The column that chooses rows has a name for screen readers only. */
   const heads = await page.evaluate(() => {
     document.querySelector('.slick-header-column .slick-column-name')!.innerHTML = '<span class="check-box"><span class="lz-sr">Choose all</span></span>';

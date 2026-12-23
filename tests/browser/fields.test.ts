@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type Locator, type Page } from 'playwright';
+import type { Browser, Locator, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { openExample } from '../lib/example.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -10,7 +11,7 @@ import { ROOT } from '../lib/source-files.mjs';
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(ROOT);
 });
 afterAll(async () => {
@@ -31,7 +32,8 @@ const paste = (field: Locator, text: string) =>
   field.evaluate((e, data) => {
     const clipboardData = new DataTransfer();
     clipboardData.setData('text', data);
-    e.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+    /* Firefox leaves the data out of an event that is made here. */
+    e.dispatchEvent(Object.defineProperty(new ClipboardEvent('paste', { bubbles: true, cancelable: true }), 'clipboardData', { value: clipboardData }));
   }, text);
 const words = {
   ar: { supplier: 'اسم المورد', supplierError: 'اكتب اسم المورد.', product: /^اسم المنتج/, required: 'اسم المنتج (مطلوب)', email: 'البريد', emailError: 'اكتب عنوانًا كاملًا، مثل name@example.com', notes: 'ملاحظات', over: 'عدد الحروف الزائدة عن المسموح: 5', left: 'عدد الحروف المتبقية: 2', weight: 'الوزن', weightHint: 'من 0 إلى 500. كجم', number: 'اكتب رقمًا، مثل 12', most: 'أعلى قيمة مسموحة هي 500', decimals: 'عدد الخانات العشرية المسموحة: 2', quantity: 'الكمية', more: 'زيادة', less: 'إنقاص', price: 'السعر', sar: 'ر.س', kuwait: 'السعر في الكويت', store: 'المخزن', discount: 'الخصم', password: 'كلمة المرور الجديدة', show: 'إظهار كلمة المرور', all: 'تحقق 4 من 4 شروط', wrongCode: 'الرمز غير صحيح.', files: 'مرفقات الطلب', type: 'هذا النوع من الملفات غير مسموح', big: 'الملف أكبر من المسموح، وهو 1 م.ب', again: 'إعادة رفع ', lost: 'انقطع الاتصال. حاول مرة أخرى.', stop: 'إيقاف رفع ', remove: 'إزالة ', done: 'تم الرفع' },

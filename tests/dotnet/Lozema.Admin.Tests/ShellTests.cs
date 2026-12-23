@@ -71,7 +71,7 @@ public sealed partial class ShellTests(AdminServer server)
     [InlineData(true, false, "haly-red.device")]
     [InlineData(true, true, "haly-red.contrast")]
     public void The_theme_is_told_as_the_script_of_the_frame_reads_it(bool device, bool contrast, string expected) =>
-        Assert.Equal(expected, ShellLook.ThemeChoice(Appearance.Default with { Theme = "haly-red", DarkWithDevice = device, HighContrast = contrast }));
+        Assert.Equal(expected, ShellLook.ThemeChoice(Appearance.DefaultWith("haly") with { Theme = "haly-red", DarkWithDevice = device, HighContrast = contrast }));
 
     [Theory]
     [InlineData("منى أحمد", "م أ")]
