@@ -368,6 +368,7 @@
       "NoText": "No text",
       "ShippedHint": "Original text: {0} - Leave the field empty to go back to it.",
       "MissingHint": "There is no original text in this language, so pages show the other one.",
+      "EditHint": "Double-click a text, or press F2, to change it in place.",
       "NoSuchText": "The application has no such text.",
       "TooLong": "The text is longer than {0} characters.",
       "Placeholders": "The text must contain these placeholders as they are: {0}",

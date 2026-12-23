@@ -58,7 +58,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **IM-04.3** Advanced components, first group | Yes | Part | Part | Yes | Part | In progress | Print is used. On no page: phone, mask, color, slider, icon, tags, inline edit, tree select, transfer list, filter builder, rich text, event calendar, in-page navigation |
-| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, pivot table. On no page: column filter, import, editing in the grid, long lists, trees, donut, gauge, funnel, comments, image viewer, hover card |
+| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, pivot table. The texts page edits in its list, which is one long list. On no page: column filter, import, trees, donut, gauge, funnel, comments, image viewer, hover card |
 | **IM-06.1** Component library site | Yes | n/a | n/a | Yes | No | Built, not published | Publishing needs the owner |
 | **IM-06.2** Theme editor | Yes | n/a | n/a | Yes | No | Built, not published | Part of the library site |
 
