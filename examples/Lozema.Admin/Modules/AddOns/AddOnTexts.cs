@@ -139,7 +139,7 @@ public static class AddOnTexts
     public static readonly LocalText Detail = "التفصيل";
     public static readonly LocalText Count = "العدد";
     public static readonly LocalText Average = "المتوسط بالمللي ثانية";
-    public static readonly LocalText Last = "آخر مرة";
+    public static readonly LocalText Last = "آخر ساعة حدث فيها";
     public static readonly LocalText DidCall = "إجابة";
     public static readonly LocalText DidFailure = "فشل";
     public static readonly LocalText DidDatabase = "استخدام جداولها";

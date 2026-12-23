@@ -4,7 +4,7 @@ import { KeyValueList } from '@lozema/react/content';
 import { getCookie, resolveUrl, stringFormat, type ServiceError, type ServiceResponse } from '@serenity-is/corelib';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ask, inPage, pageData, Refusal, say } from '../Shared/page.tsx';
+import { ask, inPage, momentText, pageData, Refusal, say } from '../Shared/page.tsx';
 import { usePasswordAgain } from '../Shared/passwordAgain.tsx';
 
 interface Access {
@@ -80,11 +80,11 @@ function Reach({ access, isAsked = false }: { access: Access; isAsked?: boolean 
 }
 
 /** In a dialog: what is new, and a box that has to be ticked when anything is. */
-function Agreement({ access, isAgreed, onChange }: { access: Access; isAgreed: boolean; onChange: (isAgreed: boolean) => void }) {
+function Agreement({ access, isFirst = false, isAgreed, onChange }: { access: Access; isFirst?: boolean; isAgreed: boolean; onChange: (isAgreed: boolean) => void }) {
   if (!access.IsNew) return <p>{text('AsksForNothing')}</p>;
   return (
     <>
-      <Reach access={access} isAsked />
+      <Reach access={access} isAsked={!isFirst} />
       <label className="lz-check">
         <input type="checkbox" className="lz-check-box" checked={isAgreed} onChange={event => onChange(event.target.checked)} />
         <span className="lz-check-text">{text('Agree')}</span>
@@ -108,7 +108,7 @@ function Activity({ addOn, onClose }: { addOn: Installed; onClose: () => void })
             <tbody>{lines.map(one => (
               <tr key={`${one.Kind} ${one.Detail}`}>
                 <th scope="row"><StatusDot tone={one.IsBad ? 'danger' : 'neutral'}>{one.Kind}</StatusDot></th>
-                <td><bdi>{one.Detail}</bdi></td><td className="lz-num">{one.Count}</td><td className="lz-num">{one.Milliseconds}</td><td><RelativeTime value={one.Last} /></td>
+                <td><bdi>{one.Detail}</bdi></td><td className="lz-num">{one.Count}</td><td className="lz-num">{one.Milliseconds}</td><td>{momentText(one.Last)}</td>
               </tr>
             ))}</tbody>
           </table>
@@ -384,11 +384,13 @@ function AddOns() {
               void read();
             }
           }}>
-          <p>{text('UpdateHelp')}</p>
-          {busy === 'version' ? <Progress id={asked.addOn.Id} /> : null}
-          {asked.access.IsNew ? <Callout tone="warning" title={text('AsksForMore')} /> : null}
-          <Agreement access={asked.access} isAgreed={isAgreed} onChange={setAgreed} />
-          <Notes>{asked.addOn.Newer?.Notes}</Notes>
+          <div className="host-fields">
+            <p>{text('UpdateHelp')}</p>
+            {busy === 'version' ? <Progress id={asked.addOn.Id} /> : null}
+            {asked.access.IsNew ? <Callout tone="warning" title={text('AsksForMore')} /> : null}
+            <Agreement access={asked.access} isAgreed={isAgreed} onChange={setAgreed} />
+            <Notes>{asked.addOn.Newer?.Notes}</Notes>
+          </div>
         </ConfirmDialog>
       ) : null}
       {asked?.step === 'GoBack' ? (
@@ -403,17 +405,21 @@ function AddOns() {
               void read();
             }
           }}>
-          <p>{text('GoBackHelp')}</p>
-          {busy === 'version' ? <Progress id={asked.addOn.Id} /> : null}
-          <Agreement access={asked.access} isAgreed={isAgreed} onChange={setAgreed} />
+          <div className="host-fields">
+            <p>{text('GoBackHelp')}</p>
+            {busy === 'version' ? <Progress id={asked.addOn.Id} /> : null}
+            <Agreement access={asked.access} isAgreed={isAgreed} onChange={setAgreed} />
+          </div>
         </ConfirmDialog>
       ) : null}
       {asked?.step === 'Install' ? (
         <ConfirmDialog open title={stringFormat(text('InstallAsk'), asked.addOn.Name)} confirmText={text('Install')} onCancel={close}
           onConfirm={async () => { await run('Install', asked.addOn, 'InstalledNow', approval(asked.access)); close(); }}>
-          <p>{text('InstallHelp')}</p>
-          <Facts addOn={asked.addOn} isReachShown={false} />
-          <Agreement access={asked.access} isAgreed={isAgreed} onChange={setAgreed} />
+          <div className="host-fields">
+            <Agreement access={asked.access} isFirst isAgreed={isAgreed} onChange={setAgreed} />
+            <p>{text('InstallHelp')}</p>
+            <Facts addOn={asked.addOn} isReachShown={false} />
+          </div>
         </ConfirmDialog>
       ) : null}
       {asked?.step === 'Approve' ? (

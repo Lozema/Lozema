@@ -11,8 +11,11 @@ public sealed class ModuleBackupTests
 {
     private static CancellationToken Now => TestContext.Current.CancellationToken;
 
-    [Fact]
-    public async Task A_backup_brings_back_an_isolated_module_with_its_users_and_its_doors()
+    /// <summary>The users of a module belong to the PostgreSQL server. On the same one they are there already, and on another one they come from a file of their own.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_backup_brings_back_an_isolated_module_with_its_users_and_its_doors(bool isOtherServer)
     {
         const string id = "guest.saved";
         await using var first = await TestDatabase.CreateAsync();
@@ -29,6 +32,7 @@ public sealed class ModuleBackupTests
             ALTER DEFAULT PRIVILEGES FOR ROLE {owner} IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO {runner};
             """);
         var file = Path.Combine(Path.GetTempPath(), $"lozema-{Guid.NewGuid():N}.dump");
+        var roles = Array.Empty<string>();
         try
         {
             using (var app = Start(first, migrate: true))
@@ -46,6 +50,17 @@ public sealed class ModuleBackupTests
                 await manager.UpdateAsync(id, next.Manifest.Version, null, null, false, Now);
                 await ModuleTests.RunAsync("pg_dump", As(first, owner), "-Fc", "-f", file);
             }
+            roles = (await first.ReadAsync<string>("""SELECT string_agg("Role", ' ') FROM "ModuleRoles" """))!.Split(' ');
+            if (isOtherServer)
+            {
+                await ModuleTests.RunAsync("pg_dumpall", first.ConnectionString, "--roles-only", "--no-role-passwords", "-f", file + ".sql");
+                NpgsqlConnection.ClearAllPools();
+                foreach (var role in roles)
+                    await first.ReadAsync<int>($"DROP OWNED BY {role} CASCADE; DROP ROLE {role}");
+                // Other tests have users too.
+                await File.WriteAllLinesAsync(file + ".sql", (await File.ReadAllLinesAsync(file + ".sql", Now)).Where(line => roles.Any(line.Contains)), Now);
+                await ModuleTests.RunAsync("psql", first.ConnectionString, "-Xq", "-v", "ON_ERROR_STOP=1", "-f", file + ".sql");
+            }
             await ModuleTests.RunAsync("pg_restore", As(second, owner), "--exit-on-error", "-d", new NpgsqlConnectionStringBuilder(second.ConnectionString).Database!, file);
 
             using (var app = Start(second, migrate: false))
@@ -62,12 +77,13 @@ public sealed class ModuleBackupTests
         finally
         {
             File.Delete(file);
+            File.Delete(file + ".sql");
             NpgsqlConnection.ClearAllPools();
             foreach (var database in new[] { second, first })
             {
                 await database.ReadAsync<int>($"ALTER DATABASE \"{new NpgsqlConnectionStringBuilder(database.ConnectionString).Database}\" OWNER TO CURRENT_USER; ALTER SCHEMA public OWNER TO CURRENT_USER");
                 // The users of the module belong to the whole server, and hold things in both databases.
-                foreach (var role in (await database.ReadAsync<string>("""SELECT coalesce(string_agg("Role", ' '), '') FROM "ModuleRoles" """) ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                foreach (var role in roles)
                     await database.ReadAsync<int>($"DROP OWNED BY {role} CASCADE" + (database == first ? $"; DROP ROLE {role}" : ""));
                 await database.ReadAsync<int>($"DROP OWNED BY {runner}, {owner} CASCADE");
             }
