@@ -13,6 +13,7 @@ export interface Texts {
   empty: string;
   removed: string;
   onlySpaces: string;
+  secretChanged: string;
   from: string;
   to: string;
   required: string;
@@ -105,6 +106,7 @@ export const texts: Record<Language, Texts> = {
     empty: 'فارغ',
     removed: 'محذوف',
     onlySpaces: 'مسافات فقط',
+    secretChanged: 'تغيّر، ولا تُعرض قيمته',
     from: 'من',
     to: 'إلى',
     required: 'مطلوب',
@@ -195,6 +197,7 @@ export const texts: Record<Language, Texts> = {
     empty: 'Empty',
     removed: 'Removed',
     onlySpaces: 'Only spaces',
+    secretChanged: 'Changed, its value is not shown',
     from: 'From',
     to: 'to',
     required: 'required',
