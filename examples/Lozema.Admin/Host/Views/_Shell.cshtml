@@ -1,6 +1,7 @@
 @* Header, side menu and content of every page for a signed-in person. src/Lozema.Core/components/shell/shell.md explains the markup. *@
 @using Lozema.Admin.Settings
 @inject IPermissionService Permissions
+@inject ILocalTextRegistry Registry
 @{
     var here = Context.Request.PathBase + Context.Request.Path;
     var name = User.Identity!.Name!;
@@ -16,7 +17,7 @@
         <input type="hidden" name="returnUrl" value="@(here + Context.Request.QueryString)">
         @foreach (var (id, direction, text) in languages)
         {
-          <button class="lz-item" name="language" value="@id" lang="@id" dir="@direction" aria-pressed="@(id == System.Globalization.CultureInfo.CurrentUICulture.Name ? "true" : "false")">@text</button>
+          <button class="lz-item" name="language" value="@id" lang="@id" dir="@direction" data-lz-command="@($"{ShellTexts.Language.ToString(Texts)}: {text}")" aria-pressed="@(id == System.Globalization.CultureInfo.CurrentUICulture.Name ? "true" : "false")">@text</button>
         }
       </form>
     }
@@ -24,7 +25,7 @@
     {
       @foreach (var (id, text) in (IEnumerable<(string, LocalText)>)[.. SettingsTexts.Themes, ("device", SettingsTexts.DarkWithDevice), ("contrast", SettingsTexts.HighContrast)])
       {
-        <button type="button" class="lz-item" data-lz-choose-theme="@id">@text.ToString(Texts)</button>
+        <button type="button" class="lz-item" data-lz-choose-theme="@id" data-lz-command="@($"{SettingsTexts.Theme.ToString(Texts)}: {text.ToString(Texts)}")">@text.ToString(Texts)</button>
       }
     }
 }
@@ -33,6 +34,7 @@
   <button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" data-lz-toggle-side aria-expanded="false" aria-label="@ShellTexts.SideMenu.ToString(Texts)" data-lz-name>@LozemaIcons.Of("menu")</button>
   <button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" data-lz-back="@home" data-lz-back-skip="@signIn" aria-label="@ShellTexts.Back.ToString(Texts)" data-lz-name>@LozemaIcons.Of("arrow")</button>
   <a class="lz-logo lz-logo-header" href="@home" aria-label="Lozema"></a>
+  <div class="lz-top-mid"><button type="button" class="lz-btn lz-search-btn" data-lz-search="@Url.Content(Lozema.Admin.Host.Services.RecordSearchController.Address)" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">@LozemaIcons.Of("search")<span>@ShellTexts.Search.ToString(Texts)</span><kbd aria-hidden="true">Ctrl K</kbd></button></div>
   <div class="lz-top-end">
     <div class="lz-from-tablet">
       <button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" popovertarget="shell-languages" data-lz-name><span class="lz-sr">@ShellTexts.Language.ToString(Texts)</span>@LozemaIcons.Of("globe")</button>
@@ -48,7 +50,7 @@
         <a class="lz-item" href="~/account/appearance">@LozemaIcons.Of("palette")@SettingsTexts.Appearance.ToString(Texts)</a>
         <hr class="lz-menu-line">
         <div class="host-phone-only">@{ await Languages(); }<hr class="lz-menu-line">@{ Themes(); }<hr class="lz-menu-line"></div>
-        <form method="post" action="~/account/sign-out" asp-antiforgery="true"><button class="lz-item">@LozemaIcons.Of("out")@AccountTexts.SignOut.ToString(Texts)</button></form>
+        <form method="post" action="~/account/sign-out" asp-antiforgery="true"><button class="lz-item" data-lz-command>@LozemaIcons.Of("out")@AccountTexts.SignOut.ToString(Texts)</button></form>
       </div>
     </div>
   </div>
@@ -64,7 +66,7 @@
         }
         @foreach (var item in group)
         {
-          <a href="@Url.Content(item.Address)" aria-current="@Current(item.Address)">@LozemaIcons.Of(item.Icon)<span>@item.Name.ToString(Texts)</span></a>
+          <a href="@Url.Content(item.Address)" aria-current="@Current(item.Address)" data-lz-other="@ShellLook.InOtherLanguage(Registry, item.Name)">@LozemaIcons.Of(item.Icon)<span>@item.Name.ToString(Texts)</span></a>
         }
       }
     </nav>
