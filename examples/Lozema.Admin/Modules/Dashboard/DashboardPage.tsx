@@ -1,45 +1,55 @@
 /** @jsxImportSource react */
 import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge, Button, Callout, SegmentedControl, Skeleton } from '@lozema/react';
-import { KpiTile } from '@lozema/react/charts';
+import { KpiTile, RankedList } from '@lozema/react/charts';
 import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
-import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import type { Entry } from '../Audit/entries.ts';
 import { TONES, type Order } from '../Sales/Orders/orders.ts';
 import { CURRENCY, nameIn, STOCK_LOOK, type Product } from '../Sales/Products/products.ts';
 import { ask, inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
+import { standardOf, type PartKey } from './board.ts';
 import { growth, ordersOf, PERIODS, readPeriod, type CategorySales, type PageData, type Period, type SalesResponse } from './dashboard.ts';
 
+/* The first answers come at different times and have different heights. Shown one by one they would push each other down while somebody reads,
+   so the parts appear together, once nothing that `begins` is left to arrive. */
+const first = { left: 0, arrived: () => {} };
+const begins = () => { first.left++; };
+const ends = () => { if (--first.left === 0) first.arrived(); };
+const withFirst = <T,>(file: Promise<T>) => { begins(); void file.then(ends, ends); return file; };
+
+/* Not waited for: its place is kept. */
 const SalesChart = lazy(() => import('./SalesChart.tsx'));
+const BoardEditor = lazy(() => import('./BoardEditor.tsx'));
+const StatusRing = lazy(() => withFirst(import('./StatusRing.tsx')));
+const LatestChanges = lazy(() => withFirst(import('./LatestChanges.tsx')));
 const page = pageData<PageData>();
 const text = (key: string) => say(`Site.Dashboard.${key}`);
 const money = (amount: number) => formatMoney(amount, CURRENCY, reader);
 const count = (value: number) => formatNumber(value, reader);
+const FIGURE_TEXT = { sales: 'Sales', orders: 'Orders', average: 'Average' } as const;
 const SHOWN = 5;
 const LAST_PERIOD = 'lozema-dashboard-period';
 const PERIOD_TEXT: Record<Period, string> = { 7: text('Week'), 30: stringFormat(text('Days'), 30), 90: stringFormat(text('Days'), 90), 365: text('Year') };
 
-/** Told once by each part, when its first answer is there or has failed. */
-const Arrived = createContext<() => void>(() => {});
-
 interface Part<Answer> { answer: Answer | null; problem: string | null; retry: () => void }
-/** One part of the page. It loads and fails alone. While it loads again, the last answer stays. */
-function usePart<Answer extends ServiceResponse>(service: string, request: object): Part<Answer> {
+/** One part of the page. It loads and fails alone. Without a service it asks for nothing. While it loads again, the last answer stays. */
+function usePart<Answer extends ServiceResponse>(service: string | null, request: object): Part<Answer> {
   const [state, setState] = useState<{ answer: Answer | null; problem: string | null }>({ answer: null, problem: null });
   const turn = useRef(0);
-  const arrived = useContext(Arrived);
-  const isFirst = useRef(true);
   const sent = JSON.stringify(request);
   const load = useCallback(async () => {
+    if (service === null) return;
     const own = ++turn.current;
     const next = await ask<Answer>(service, JSON.parse(sent) as object).then(answer => ({ answer, problem: null }), (error: Error) => ({ answer: null, problem: error.message }));
     /* An answer to an earlier question does not replace a later one. */
-    if (own !== turn.current) return;
-    setState(next);
-    if (isFirst.current) arrived();
-    isFirst.current = false;
-  }, [service, sent, arrived]);
+    if (own === turn.current) setState(next);
+  }, [service, sent]);
   useEffect(() => { void load(); }, [load]);
+  const hasFirst = service === null || state.answer !== null || state.problem !== null;
+  /* Ends with the answer, and also when the part leaves the page before that. */
+  useLayoutEffect(() => { if (hasFirst) return; begins(); return ends; }, [hasFirst]);
   return { ...state, retry: () => void load() };
 }
 
@@ -57,49 +67,70 @@ function Card({ title, note, link, children }: { title: string; note?: string; l
   );
 }
 
-/** The list behind a figure opens with the same days. */
-function Figure({ name, now, before, show, orders }: { name: string; now: number; before: number; show: (value: number) => string; orders: string }) {
-  return <KpiTile label={name} value={show(now)} change={growth(now, before) ?? undefined} note={stringFormat(text('Before'), show(before))} href={orders} action={text('AllOrders')} />;
+type Sales = Part<SalesResponse>;
+interface PartProps { period: Period; choose: (next: Period) => void; sales: Sales }
+
+const FIGURES = {
+  sales: { value: 'Total', show: money }, orders: { value: 'Orders', show: count }, average: { value: 'Average', show: money },
+} as const;
+function Figure({ of, sales }: { of: keyof typeof FIGURES; sales: Sales }) {
+  const { value, show } = FIGURES[of];
+  return (
+    <Shown part={sales}>{({ Current, Previous, Points }) => {
+      const change = growth(Current[value], Previous[value]);
+      return (
+        <KpiTile label={text(FIGURE_TEXT[of])} value={show(Current[value])} change={change ?? undefined} note={stringFormat(text('Before'), show(Previous[value]))}
+          trend={of === 'average' ? undefined : Points.map(point => (of === 'sales' ? point.Total : point.Orders))} href={ordersOf(Points)} action={text('AllOrders')} />
+      );
+    }}</Shown>
+  );
 }
 
-function OrderParts({ period, choose }: { period: Period; choose: (next: Period) => void }) {
-  const days = Number(period);
-  const sales = usePart<SalesResponse>('Dashboard/Sales', { Days: days, TimeZone: zone });
+function OverTime({ period, choose, sales }: PartProps) {
+  return (
+    <Card title={text('SalesOverTime')}>
+      <Shown part={sales}>{answer => (answer.Current.Orders > 0 ? <Suspense fallback={<div className="host-chart-place"><Skeleton /></div>}><SalesChart sales={answer} period={period} /></Suspense> : (
+        <>
+          <p>{text('NoSales')}</p>
+          {period === '365' ? null : <p><Button size="sm" onClick={() => choose('365')}>{text('Longer')}</Button></p>}
+        </>
+      ))}</Shown>
+    </Card>
+  );
+}
+
+function LatestOrders() {
   const latest = usePart<ListResponse<Order>>('Sales/Order/List', { Take: SHOWN, Sort: ['OrderDate DESC'] });
   return (
-    <>
-      <Shown part={sales}>{({ Current, Previous, Points }) => (
-        <div className="host-fields">
-          <div className="lz-kpis">
-            <Figure name={text('Sales')} now={Current.Total} before={Previous.Total} show={money} orders={ordersOf(Points)} />
-            <Figure name={text('Orders')} now={Current.Orders} before={Previous.Orders} show={count} orders={ordersOf(Points)} />
-            <Figure name={text('Average')} now={Current.Average} before={Previous.Average} show={money} orders={ordersOf(Points)} />
-          </div>
-          <p className="host-field">{text('NotCounted')}</p>
-        </div>
+    <Card title={text('LatestOrders')} link={{ href: 'orders', text: text('AllOrders') }}>
+      <Shown part={latest}>{({ Entities = [] }) => Entities.length === 0 ? <p>{text('NoOrders')}</p> : (
+        <ul className="host-rows">{Entities.map(order => (
+          <li key={order.OrderId}>
+            <span><a href={`orders/${order.OrderId}`}><bdi className="lz-num">{order.OrderId}</bdi> · <bdi>{order.CustomerName}</bdi></a><small><span className="lz-num lz-ltr">{momentText(order.OrderDate)}</span></small></span>
+            <Badge tone={TONES[order.Status]}>{page.OrderStatuses[order.Status] ?? order.Status}</Badge>
+            <span className="lz-num">{money(order.Total)}</span>
+          </li>
+        ))}</ul>
       )}</Shown>
-      {sales.problem ? null : (
-        <Card title={text('SalesOverTime')}>
-          <Shown part={sales}>{answer => (answer.Current.Orders > 0 ? <Suspense fallback={<div className="host-chart-place"><Skeleton /></div>}><SalesChart sales={answer} period={period} /></Suspense> : (
-            <>
-              <p>{text('NoSales')}</p>
-              {period === '365' ? null : <p><Button size="sm" onClick={() => choose('365')}>{text('Longer')}</Button></p>}
-            </>
-          ))}</Shown>
-        </Card>
-      )}
-      <Card title={text('LatestOrders')} link={{ href: 'orders', text: text('AllOrders') }}>
-        <Shown part={latest}>{({ Entities = [] }) => Entities.length === 0 ? <p>{text('NoOrders')}</p> : (
-          <ul className="host-rows">{Entities.map(order => (
-            <li key={order.OrderId}>
-              <span><a href={`orders/${order.OrderId}`}><bdi className="lz-num">{order.OrderId}</bdi> · <bdi>{order.CustomerName}</bdi></a><small><span className="lz-num lz-ltr">{momentText(order.OrderDate)}</span></small></span>
-              <Badge tone={TONES[order.Status]}>{page.OrderStatuses[order.Status] ?? order.Status}</Badge>
-              <span className="lz-num">{money(order.Total)}</span>
-            </li>
-          ))}</ul>
-        )}</Shown>
-      </Card>
-    </>
+    </Card>
+  );
+}
+
+function ByStatus() {
+  const part = usePart<ServiceResponse & { Counts: { Status: string; Orders: number }[] }>('Sales/Order/CountByStatus', {});
+  return (
+    <Card title={text('ByStatus')} link={{ href: 'orders', text: text('AllOrders') }}>
+      <Shown part={part}>{({ Counts }) => <Suspense fallback={<Skeleton />}><StatusRing counts={Counts} names={page.OrderStatuses} /></Suspense>}</Shown>
+    </Card>
+  );
+}
+
+function Activity() {
+  const part = usePart<ListResponse<Entry>>('Audit/AuditEntry/List', { Take: SHOWN, Sort: ['Time DESC'] });
+  return (
+    <Card title={text('Activity')} link={{ href: 'audit', text: text('AllActivity') }}>
+      <Shown part={part}>{({ Entities = [] }) => <Suspense fallback={<Skeleton />}><LatestChanges entries={Entities} names={page} /></Suspense>}</Shown>
+    </Card>
   );
 }
 
@@ -108,12 +139,7 @@ function TopCategories({ days }: { days: number }) {
   return (
     <Card title={text('TopCategories')} note={text('BeforeTax')}>
       <Shown part={part}>{({ Categories }) => Categories.length === 0 ? <p>{text('NoSales')}</p> : (
-        <ul className="host-rows">{Categories.map(one => (
-          <li key={one.CategoryId}>
-            <bdi>{nameIn(reader.language, one)}</bdi><span className="lz-num">{money(one.Total)}</span>
-            <div className="lz-bar" style={{ '--lz-value': `${(one.Total / Categories[0]!.Total) * 100}%` }} aria-hidden="true" />
-          </li>
-        ))}</ul>
+        <RankedList label={text('TopCategories')} items={Categories.map(one => ({ id: String(one.CategoryId), label: nameIn(reader.language, one), value: one.Total }))} format={money} />
       )}</Shown>
     </Card>
   );
@@ -139,24 +165,54 @@ function Restock() {
   );
 }
 
+const PART_NAME: Record<PartKey, string> = {
+  sales: text('Sales'), orders: text('Orders'), average: text('Average'), chart: text('SalesOverTime'), latest: text('LatestOrders'),
+  status: text('ByStatus'), categories: text('TopCategories'), restock: text('Restock'), activity: text('Activity'),
+};
+/** The parts that the chosen period changes, and that the sales service answers for. */
+const FROM_SALES: readonly PartKey[] = ['sales', 'orders', 'average', 'chart'];
+
+function OnePart({ of, ...props }: PartProps & { of: PartKey }) {
+  switch (of) {
+    case 'sales': case 'orders': case 'average': return <Figure of={of} sales={props.sales} />;
+    case 'chart': return <OverTime {...props} />;
+    case 'latest': return <LatestOrders />;
+    case 'status': return <ByStatus />;
+    case 'categories': return <TopCategories days={Number(props.period)} />;
+    case 'restock': return <Restock />;
+    case 'activity': return <Activity />;
+  }
+}
+
 function Dashboard() {
   const [period, setPeriod] = useState(() => readPeriod(location.search, localStorage.getItem(LAST_PERIOD)));
+  const [board, setBoard] = useState(page.Board ?? standardOf(page.Allowed));
+  const [isArranging, setArranging] = useState(false);
+  const arrange = useRef<HTMLButtonElement>(null);
+  const [hasArrived, setArrived] = useState(board.length === 0);
+  useLayoutEffect(() => { first.arrived = () => setArrived(true); }, []);
   const choose = (next: Period) => { setPeriod(next); localStorage.setItem(LAST_PERIOD, next); history.replaceState(null, '', `${location.pathname}?days=${next}`); };
-  /* The first answers come at different times and have different heights. Shown one by one they would push each other down while somebody reads. */
-  const [missing, setMissing] = useState((page.MaySeeOrders ? 2 : 0) + (page.MaySeeProducts ? 1 : 0) + (page.MaySeeOrders && page.MaySeeProducts ? 1 : 0));
-  const arrived = useCallback(() => setMissing(before => before - 1), []);
+  const hasSales = isArranging ? page.Allowed.includes('sales') : board.some(part => FROM_SALES.includes(part.Key));
+  const sales = usePart<SalesResponse>(hasSales ? 'Dashboard/Sales' : null, { Days: Number(period), TimeZone: zone });
+  const show = (key: PartKey) => <OnePart of={key} period={period} choose={choose} sales={sales} />;
+  const close = () => { setArranging(false); setTimeout(() => arrange.current?.focus()); };
   return (
-    <Arrived value={arrived}>
+    <>
       <header className="host-record-head">
         <h1>{text('Title')}</h1>
-        {page.MaySeeOrders ? <SegmentedControl<Period> label={text('Period')} value={period} onChange={choose} items={PERIODS.map(value => ({ value, text: PERIOD_TEXT[value] }))} /> : null}
+        <div className="host-filter-ends">
+          {hasSales || board.some(part => part.Key === 'categories') ? <SegmentedControl<Period> label={text('Period')} value={period} onChange={choose} items={PERIODS.map(value => ({ value, text: PERIOD_TEXT[value] }))} /> : null}
+          {isArranging ? null : <Button ref={arrange} icon="columns" onClick={() => setArranging(true)}>{text('Arrange')}</Button>}
+        </div>
       </header>
-      {missing > 0 ? <div className="host-arriving"><Skeleton shape="card" count={3} /></div> : null}
-      <div className="host-parts" hidden={missing > 0}>
-        {page.MaySeeOrders ? <OrderParts period={period} choose={choose} /> : null}
-        {page.MaySeeProducts ? <div className="host-two">{page.MaySeeOrders ? <TopCategories days={Number(period)} /> : null}<Restock /></div> : null}
-      </div>
-    </Arrived>
+      {hasArrived || isArranging ? null : <div className="host-arriving"><Skeleton shape="card" count={3} /></div>}
+      {isArranging ? (
+        <Suspense fallback={<Skeleton />}><BoardEditor board={board} onChange={setBoard} allowed={page.Allowed} nameOf={key => PART_NAME[key]} show={show} onClose={close} /></Suspense>
+      ) : board.length ? (
+        <div className="host-board" hidden={!hasArrived}>{board.map(({ Key, Size }) => <div key={Key} data-part={Key} data-size={Size}>{show(Key)}</div>)}</div>
+      ) : <p>{text('EmptyBoard')}</p>}
+      {hasSales && hasArrived ? <p className="host-field">{text('NotCounted')}</p> : null}
+    </>
   );
 }
 
