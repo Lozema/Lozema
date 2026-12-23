@@ -20,13 +20,34 @@ public sealed class OrderEndpoint : ServiceEndpoint
     [HttpPost, AuthorizeList(typeof(OrderRow))]
     public Task<ListResponse<OrderRow>> List(IDbConnection connection, ListRequest request, [FromServices] IOrderListHandler handler,
         CancellationToken cancellationToken) => handler.ListAsync(connection, request, cancellationToken);
+
+    /// <summary>How many orders have each status, for the tabs above the list. The search and the dates do not change them.</summary>
+    [HttpPost, AuthorizeList(typeof(OrderRow))]
+    public OrderCountsResponse CountByStatus(IDbConnection connection)
+    {
+        var found = connection.Query<OrderCount>("""SELECT "Status", count(*)::int AS "Orders" FROM "Orders" GROUP BY "Status" """).ToDictionary(count => count.Status!);
+        return new() { Counts = [.. StringEnum.GetValues<OrderStatus>().Select(status => found.GetValueOrDefault(status) ?? new() { Status = status })] };
+    }
+}
+
+public sealed class OrderCount
+{
+    public string? Status { get; set; }
+    public int Orders { get; set; }
+}
+
+public sealed class OrderCountsResponse : ServiceResponse
+{
+    /// <summary>Every status in its order, also those without orders.</summary>
+    public required IReadOnlyList<OrderCount> Counts { get; init; }
+    public int All => Counts.Sum(count => count.Orders);
 }
 
 public interface IOrderSaveHandler : ISaveHandlerAsync<OrderRow>;
 
 /// <summary>
 /// An order goes one step forward, or one back to undo. Before it is on its way it can be cancelled, and that is final. Nothing
-/// happens to the stock and no customer is told: the approved page only describes that, and its rules are not decided.
+/// happens to the stock and no customer is told. That is the safe state until the owner decides (approval-checklist.md).
 /// </summary>
 public sealed class OrderSaveHandler(IRequestContext context) : VersionedSaveHandler<OrderRow>(context), IOrderSaveHandler
 {

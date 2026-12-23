@@ -1,12 +1,36 @@
 @{
     ViewData["Title"] = HostTexts.Home.ToString(Texts);
 }
-<main class="host-page">
-  <h1>@HostTexts.Running.ToString(Texts)</h1>
+<main class="host-page host-wide">
+  <h1>@HostTexts.Home.ToString(Texts)</h1>
   <p>@HostTexts.SignedInAs.ToString(Texts) <bdi>@User.Identity!.Name</bdi></p>
-  <p><a href="~/account/sessions">@AccountTexts.Sessions.ToString(Texts)</a></p>
+  <section aria-labelledby="modules">
+    <h2 id="modules">@ModuleStates.Title.ToString(Texts)</h2>
+    <p>@ModuleStates.Help.ToString(Texts)</p>
+    <ul class="host-modules">
+      @foreach (var module in ModuleStates.All)
+      {
+        <li>
+          <div>
+            @if (module.Address is null)
+            {
+              <strong>@module.Name.ToString(Texts)</strong>
+            }
+            else
+            {
+              <a href="@Url.Content(module.Address)"><strong>@module.Name.ToString(Texts)</strong></a>
+            }
+            @if (module.Note is not null)
+            {
+              <p>@module.Note.ToString(Texts)</p>
+            }
+          </div>
+          <span class="host-state" data-state="@module.State.ToString().ToLowerInvariant()">@ModuleStates.NameOf(module.State).ToString(Texts)</span>
+        </li>
+      }
+    </ul>
+  </section>
   <p><a href="~/account/password">@AccountTexts.ChangePassword.ToString(Texts)</a></p>
-  <p><a href="~/account/second-factor">@SecondFactorTexts.Title.ToString(Texts)</a></p>
   <form method="post" action="~/account/sign-out" asp-antiforgery="true" class="host-form">
     <button type="submit">@AccountTexts.SignOut.ToString(Texts)</button>
   </form>

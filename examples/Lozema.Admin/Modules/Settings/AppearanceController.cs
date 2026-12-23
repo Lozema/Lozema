@@ -1,0 +1,53 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Lozema.Admin.Settings;
+
+/// <summary>The page where a person chooses how the application looks. Each choice is a form of its own and is saved alone.</summary>
+[Route("account/appearance"), Authorize]
+public sealed class AppearanceController(Preferences preferences) : Controller
+{
+    [HttpGet("")]
+    public IActionResult Index() => View("~/Modules/Settings/Appearance.cshtml", Appearance.Of(preferences.Find(User)));
+
+    [HttpPost(""), ValidateAntiForgeryToken]
+    public IActionResult Save([FromForm] PreferenceChoices choices)
+    {
+        preferences.Save(User, choices);
+        return LocalRedirect("~/account/appearance");
+    }
+}
+
+[NestedLocalTexts(Prefix = "Site.Settings.")]
+public static class SettingsTexts
+{
+    public static readonly LocalText Appearance = "المظهر";
+    public static readonly LocalText AppearanceHelp = "يخصك وحدك ويتبعك إلى أي جهاز. كل اختيار يُحفظ وحده.";
+    public static readonly LocalText Theme = "السمة";
+    public static readonly LocalText Default = "الافتراضي";
+    public static readonly LocalText DarkWithDevice = "داكن مع الجهاز";
+    public static readonly LocalText DarkWithDeviceHelp = "يستخدم السمة الداكنة عندما يكون جهازك داكنًا، وسمتك المختارة في غير ذلك.";
+    public static readonly LocalText HighContrast = "تباين عالٍ";
+    public static readonly LocalText HighContrastHelp = "أسود على أبيض وحدود واضحة. يحل محل السمة ما دام مفعّلًا.";
+    public static readonly LocalText GridDensity = "كثافة الجداول";
+    public static readonly LocalText Compact = "مضغوطة";
+    public static readonly LocalText Comfortable = "مريحة";
+    public static readonly LocalText RecordLayout = "تخطيط صفحة السجل";
+    public static readonly LocalText Tabbed = "تبويبات";
+    public static readonly LocalText Classic = "كلاسيكي";
+    public static readonly LocalText On = "مفعّل";
+    public static readonly LocalText Off = "متوقف";
+    public static readonly LocalText Save = "حفظ";
+    public static readonly LocalText AppliesLater = "محفوظ من الآن، ويظهر أثره عندما تصل صفحات الجداول والسجلات.";
+
+    public static readonly LocalText ThemeHaly = "هالي تيل";
+    public static readonly LocalText ThemeHalyRed = "هالي ريد";
+    public static readonly LocalText ThemeWhite = "هالي وايت";
+    public static readonly LocalText ThemeBlue = "هالي بلو";
+    public static readonly LocalText ThemeBlueClassic = "هالي بلو كلاسيك";
+    public static readonly LocalText ThemeBlueDark = "هالي بلو دارك";
+
+    /// <summary>The ids are in <see cref="Lozema.AspNetCore.LozemaThemes"/>; a test compares the names with those of the design.</summary>
+    public static IReadOnlyList<(string Id, LocalText Name)> Themes =>
+        [("haly", ThemeHaly), ("haly-red", ThemeHalyRed), ("lozema-white", ThemeWhite), ("azure-accessible", ThemeBlue), ("azure-classic", ThemeBlueClassic), ("azure-dark", ThemeBlueDark)];
+}

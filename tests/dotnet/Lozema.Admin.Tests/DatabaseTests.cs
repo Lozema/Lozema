@@ -4,6 +4,7 @@ using Lozema.Admin.Host.Identity;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Serenity.Services;
 using Xunit;
 
@@ -86,12 +87,12 @@ public sealed class DatabaseTests(AdminServer server)
     {
         await using var database = await TestDatabase.CreateAsync();
         await using var factory = AdminServer.For(database.ConnectionString, migrate: true).WithWebHostBuilder(host =>
-            host.ConfigureAppConfiguration(settings => settings.AddInMemoryCollection([new("Database:AllowDemoData", "true")])));
+            host.UseEnvironment("Staging").ConfigureAppConfiguration(settings => settings.AddInMemoryCollection([new("Database:AllowDemoData", "true")])));
         factory.Services.GetRequiredService<FirstAdministrator>().Create("test-first", null);
         var demo = factory.Services.GetRequiredService<DemoData>();
 
-        var password = demo.Add(null);
-        Assert.Throws<ValidationError>(() => demo.Add(null));
+        var password = demo.Add(null)!;
+        Assert.Null(demo.Add(null));
 
         Assert.Equal(DemoData.PeopleCount + 1L, await database.ReadAsync<long>("""SELECT count(*) FROM "Users" """));
         Assert.Equal(0L, await database.ReadAsync<long>("""SELECT count(*) FROM "Users" WHERE "Email" NOT LIKE '%@example.com'"""));
@@ -101,6 +102,23 @@ public sealed class DatabaseTests(AdminServer server)
         Assert.Equal(HttpStatusCode.Redirect, known.StatusCode);
         using var closed = await AdminServer.SignInAsync(browser, "person011", password);
         Assert.Equal(HttpStatusCode.Unauthorized, closed.StatusCode);
+    }
+
+    [Fact]
+    public async Task Demo_data_never_joins_real_people_or_production()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using var factory = AdminServer.For(database.ConnectionString, migrate: true).WithWebHostBuilder(host =>
+            host.UseEnvironment("Staging").ConfigureAppConfiguration(settings => settings.AddInMemoryCollection([new("Database:AllowDemoData", "true")])));
+        factory.Services.GetRequiredService<FirstAdministrator>().Create("test-first", null);
+        await database.ReadAsync<int>("""
+            INSERT INTO "Users" ("Username", "NormalizedUsername", "DisplayName", "Source", "PasswordHash", "PasswordSalt", "IsActive", "InsertDate", "InsertUserId")
+            SELECT 'real', 'REAL', 'Real', "Source", "PasswordHash", "PasswordSalt", 1, "InsertDate", "InsertUserId" FROM "Users" LIMIT 1 RETURNING 1
+            """);
+        Assert.Equal("PeopleExist", Assert.Throws<ValidationError>(() => factory.Services.GetRequiredService<DemoData>().Add(null)).ErrorCode);
+
+        factory.Services.GetRequiredService<IHostEnvironment>().EnvironmentName = Environments.Production;
+        Assert.Equal("DemoDataInProduction", Assert.Throws<ValidationError>(() => factory.Services.GetRequiredService<DemoData>().Add(null)).ErrorCode);
     }
 
     [Fact]

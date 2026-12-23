@@ -84,6 +84,11 @@ public static class AdminCommands
         try
         {
             var password = app.Services.GetRequiredService<DemoData>().Add(given);
+            if (password is null)
+            {
+                await Console.Out.WriteLineAsync("The invented data is here already, so nothing was added or changed.");
+                return 0;
+            }
             var names = string.Join(", ", DemoData.Accounts.Select(account => account.Username));
             await Console.Out.WriteLineAsync($"{DemoData.PeopleCount} invented people added, with products and orders. To sign in: {names}. " +
                 (given is null ? $"Password, shown only this once: {password}" : "They have the given password."));
