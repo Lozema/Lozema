@@ -17,8 +17,8 @@ afterAll(async () => {
 });
 
 const words = {
-  ar: { open: 'استيراد منتجات', next: 'التالي', needFile: 'اختر ملفًا أولًا.', noRows: 'لا توجد صفوف في الملف.', bad: 'الملف ليس ملف Excel سليمًا.', wrongType: 'هذا النوع من الملفات غير مسموح', name: /^اسم المنتج/, sku: /^رمز المنتج/, price: /^السعر/, needColumn: 'اختر عمودًا، فهذا الحقل مطلوب.', twice: 'هذا العمود محدد لحقل آخر.', run: 'استيراد 10 صفوف', done: 'اكتمل الاستيراد', doneText: 'أُضيف: 7، حُدِّث: 3، تُرك بسبب أخطاء: 2.', error: 'السعر ليس رقمًا', offline: 'تعذّر الاتصال.', again: 'فحص مرة أخرى', nothing: 'لا يوجد صف يمكن استيراده.', close: 'إغلاق', runNone: 'استيراد', unsaved: 'تغييرات غير محفوظة' },
-  en: { open: 'Import products', next: 'Next', needFile: 'Choose a file first.', noRows: 'The file has no rows.', bad: 'The file is not a good Excel file.', wrongType: 'This type of file is not allowed', name: /^Product name/, sku: /^Product code/, price: /^Price/, needColumn: 'Choose a column, this field is required.', twice: 'This column is already used for another field.', run: 'Import 10 rows', done: 'The import is complete', doneText: 'Added: 7, updated: 3, left out because of errors: 2.', error: 'The price is not a number', offline: 'No connection.', again: 'Check again', nothing: 'There is no row that can be imported.', close: 'Close', runNone: 'Import', unsaved: 'Unsaved changes' },
+  ar: { open: 'استيراد منتجات', next: 'التالي', needFile: 'اختر ملفًا أولًا.', noRows: 'لا توجد صفوف في الملف.', bad: 'الملف ليس ملف Excel سليمًا.', wrongType: 'هذا النوع من الملفات غير مسموح', name: /^اسم المنتج/, sku: /^رمز المنتج/, price: /^السعر/, needColumn: 'اختر عمودًا، فهذا الحقل مطلوب.', twice: 'هذا العمود محدد لحقل آخر.', run: 'استيراد 10 صفوف', done: 'اكتمل الاستيراد', doneText: 'أُضيف: 7، حُدِّث: 3، تُرك بسبب أخطاء: 2.', error: 'السعر ليس رقمًا', offline: 'تعذّر الاتصال.', again: 'فحص مرة أخرى', nothing: 'لا يوجد صف يمكن استيراده.', close: 'إغلاق', runNone: 'استيراد', same: 'بلا تغيير', nothingNew: 'لا يوجد ما يُحدَّث. كل السجلات مطابقة للملف.', runThree: 'استيراد 3 صفوف', doneSame: 'أُضيف: 0، حُدِّث: 3، تُرك بسبب أخطاء: 0. بلا تغيير: 9.', unsaved: 'تغييرات غير محفوظة' },
+  en: { open: 'Import products', next: 'Next', needFile: 'Choose a file first.', noRows: 'The file has no rows.', bad: 'The file is not a good Excel file.', wrongType: 'This type of file is not allowed', name: /^Product name/, sku: /^Product code/, price: /^Price/, needColumn: 'Choose a column, this field is required.', twice: 'This column is already used for another field.', run: 'Import 10 rows', done: 'The import is complete', doneText: 'Added: 7, updated: 3, left out because of errors: 2.', error: 'The price is not a number', offline: 'No connection.', again: 'Check again', nothing: 'There is no row that can be imported.', close: 'Close', runNone: 'Import', same: 'No change', nothingNew: 'Nothing to change. All records already match the file.', runThree: 'Import 3 rows', doneSame: 'Added: 0, updated: 3, left out because of errors: 0. No change: 9.', unsaved: 'Unsaved changes' },
 } as const;
 
 describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
@@ -95,6 +95,22 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     const other = await open();
     await toCheck(other, 'wrong.csv');
     await other.locator('.lz-callout').getByText(w.nothing).waitFor();
+    await button(other, w.runNone).click();
+    expect(await other.locator('[data-log]').getAttribute('data-log')).not.toContain('save');
+    await other.close();
+  });
+
+  test('records that already are as the file says are counted apart', async () => {
+    const page = await open();
+    await toCheck(page, 'mixed.csv');
+    await page.getByRole('term').filter({ hasText: w.same }).waitFor();
+    expect((await page.locator('.lz-import-numbers dd').allTextContents()).map(text => text.replace(/\u200E/g, ''))).toEqual(['0', '3', '9', '0']);
+    await button(page, w.runThree).click();
+    await page.getByText(w.doneSame).waitFor();
+    await page.close();
+    const other = await open();
+    await toCheck(other, 'known.csv');
+    await other.locator('.lz-callout').getByText(w.nothingNew).waitFor();
     await button(other, w.runNone).click();
     expect(await other.locator('[data-log]').getAttribute('data-log')).not.toContain('save');
     await other.close();
