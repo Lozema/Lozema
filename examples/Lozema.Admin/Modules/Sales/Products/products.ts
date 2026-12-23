@@ -22,12 +22,13 @@ export interface Product {
   Note?: string;
   LastChanged: string;
   LastChangedBy?: string;
+  Version?: number;
 }
 export interface Category { CategoryId: number; ArabicName: string; EnglishName?: string }
 export interface StatusChange { ProductId: number; Status: string; WasStatus?: string }
 export interface Failure { ProductId: number; Code?: string; ArabicName?: string; EnglishName?: string; Message: string }
 /** ProductPageModel of the server. */
-export interface PageData { Statuses: Record<string, string>; StockStates: Record<string, string>; MayEdit: boolean; MayDelete: boolean }
+export interface PageData { Statuses: Record<string, string>; StockStates: Record<string, string>; MayEdit: boolean; MayPrice: boolean; MayStock: boolean; MayDelete: boolean }
 
 export const CURRENCY = 'SAR';
 export const STATUS_LOOK: Record<string, { tone: Tone; icon: IconName }> = { active: { tone: 'success', icon: 'check' }, draft: { tone: 'info', icon: 'edit' }, stopped: { tone: 'neutral', icon: 'stop' } };

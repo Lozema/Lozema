@@ -160,4 +160,21 @@ public static class ProductTexts
     public static readonly LocalText DeleteMeaning = "لا يمكن الرجوع عن الحذف. تبقى الطلبات المنتهية بأسعارها، ولا يُحذف منتج في طلب مفتوح.";
     public static readonly LocalText Keep = "إبقاء المنتجات";
     public static readonly LocalText Deleted = "المنتجات المحذوفة: {0}";
+    public static readonly LocalText Add = "إضافة منتج";
+    public static readonly LocalText Edit = "تعديل المنتج";
+    public static readonly LocalText Basics = "البيانات الأساسية";
+    public static readonly LocalText EnglishNameHint = "بدونه يظهر الاسم العربي.";
+    public static readonly LocalText CodeHint = "حرفان لاتينيان ثم شرطة ثم 3 إلى 6 أرقام، مثل FU-1007.";
+    public static readonly LocalText ChooseCategory = "اختر فئة";
+    public static readonly LocalText WithTax = "سعر البيع شاملًا الضريبة";
+    public static readonly LocalText LimitHint = "يظهر تنبيه عندما تقل الكمية عنه.";
+    public static readonly LocalText NoRight = "ليست لديك صلاحية تغيير هذه البيانات.";
+    public static readonly LocalText Needed = "{0}: هذا الحقل مطلوب.";
+    public static readonly LocalText NotReadable = "{0}: القيمة غير صحيحة.";
+    public static readonly LocalText Saved = "حُفظ المنتج.";
+    public static readonly LocalText Conflict = "حفظ {0} تغييرًا على هذا المنتج أثناء تعديلك.";
+    public static readonly LocalText ConflictMerged = "أُضيف التغيير هنا وبقي ما كتبته. راجعه ثم احفظ.";
+    public static readonly LocalText ConflictBoth = "غيّرتما معًا: {0}. تظهر قيمك أنت، والحفظ يستبدل القيم الأخرى.";
+    public static readonly LocalText DeleteOne = "حذف {0}؟";
+    public static readonly LocalText KeepOne = "إبقاء المنتج";
 }

@@ -319,8 +319,29 @@ public sealed class SalesTests(AdminServer server)
         var address = new Uri("/products", UriKind.Relative);
         using var refused = await stranger.GetAsync(address, TestContext.Current.CancellationToken);
         Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
-        Assert.Contains("\"MayEdit\":false,\"MayDelete\":false", await viewer.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
-        Assert.Contains("\"MayEdit\":true,\"MayDelete\":false", await editor.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Contains("\"MayEdit\":false,\"MayPrice\":false,\"MayStock\":false,\"MayDelete\":false", await viewer.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Contains("\"MayEdit\":true,\"MayPrice\":false,\"MayStock\":false,\"MayDelete\":false", await editor.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_page_of_one_product_needs_the_right_to_edit_and_a_new_one_also_that_to_set_a_price()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var id = await ProductAsync(admin, await CategoryAsync(admin, "فئة صفحة المنتج"), "منتج <b>الصفحة</b>");
+        using var viewer = await WithRightsAsync("test-editor-page-view", ProductPermissions.View);
+        using var editor = await WithRightsAsync("test-editor-page", ProductPermissions.View, ProductPermissions.Edit);
+        using var pricer = await WithRightsAsync("test-editor-page-price", ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Price);
+        Assert.Equal((false, false), (await OpensAsync(viewer, $"/products/{id}"), await OpensAsync(viewer, "/products/new")));
+        Assert.Equal((true, false), (await OpensAsync(editor, $"/products/{id}"), await OpensAsync(editor, "/products/new")));
+        Assert.Equal((true, true), (await OpensAsync(pricer, $"/products/{id}"), await OpensAsync(pricer, "/products/new")));
+        Assert.False(await OpensAsync(pricer, "/products/999999999"));
+        Assert.DoesNotContain("<b>", await editor.GetStringAsync(new Uri($"/products/{id}", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+
+        static async Task<bool> OpensAsync(HttpClient person, string address)
+        {
+            using var answer = await person.GetAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
+            return answer.StatusCode == HttpStatusCode.OK;
+        }
     }
 
     [Fact]
