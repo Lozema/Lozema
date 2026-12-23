@@ -1,18 +1,21 @@
 /** @jsxImportSource react */
 import { formatMoney } from '@lozema/core';
-import { Button, Callout, ConfirmDialog, DatePicker, ErrorSummary, Field, FormSection, MoneyInput, NumberInput, SaveBar, SegmentedControl, Select, showToast, Tabs, TextArea, TextInput, Toasts } from '@lozema/react';
+import { Button, Callout, ConfirmDialog, DatePicker, ErrorSummary, Field, FormSection, MoneyInput, NumberInput, SaveBar, SegmentedControl, Select, showToast, Skeleton, Tabs, TextArea, TextInput, Toasts } from '@lozema/react';
 import { stringFormat, type ListResponse, type RetrieveResponse, type SaveResponse, type ServiceResponse } from '@serenity-is/corelib';
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
+import type { Names } from '../../Audit/entries.ts';
 import { ask, inPage, momentText, pageData, reader, Refusal, say } from '../../Shared/page.tsx';
 import { changedFields, changes, FIELDS, formOf, isField, mergeOver, missingFields, NEW_PRODUCT, priceWithTax, SECTION_NAMES, sectionOf, type FieldName, type ProductForm, type SectionName } from './productForm.ts';
 import { StatusBadge } from './StatusBadge.tsx';
 import { CURRENCY, nameIn, type Category, type Failure, type PageData, type Product } from './products.ts';
 
+const RecordHistory = lazy(async () => ({ default: (await import('../../Audit/RecordHistory.tsx')).RecordHistory }));
 type Layout = 'tabbed' | 'classic';
+type TabName = SectionName | 'history';
 interface Deleted extends ServiceResponse { Deleted: number[]; Failed: Failure[] }
-const page = pageData<PageData & { ProductId?: number }>();
+const page = pageData<PageData & { ProductId?: number; History?: Names }>();
 const text = (key: string) => say(`Site.Products.${key}`);
 const label = (field: FieldName) => say(`Db.Sales.Product.${field}`);
 const fieldId = (field: FieldName) => `product-${field}`;
@@ -44,7 +47,7 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
   const [isAsking, setAsking] = useState(false);
   const [conflict, setConflict] = useState<{ by: string; both: FieldName[] } | null>(null);
   const [layout, setLayout] = useState<Layout>(document.documentElement.dataset['recordLayout'] === 'classic' ? 'classic' : 'tabbed');
-  const [tab, setTab] = useState<SectionName>(() => SECTION_NAMES.find(name => name === location.hash.slice(1)) ?? 'basics');
+  const [tab, setTab] = useState<TabName>(() => [...SECTION_NAMES, ...(page.History ? ['history' as const] : [])].find(name => name === location.hash.slice(1)) ?? 'basics');
   /* Every section is made once and moved between the layouts, so nothing that was typed is lost when the layout changes. */
   const [places] = useState((): Record<SectionName, HTMLElement> => ({ basics: document.createElement('div'), price: document.createElement('div'), stock: document.createElement('div') }));
 
@@ -56,7 +59,7 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
     setUnread(now => (Boolean(problem) === now.includes(field) ? now : problem ? [...now, field] : now.filter(one => one !== field)));
   };
   const errorOf = (field: FieldName) => errors.find(error => error.field === field)?.message;
-  const open = (name: string) => { setTab(name as SectionName); history.replaceState(history.state, '', `#${name}`); };
+  const open = (name: string) => { setTab(name as TabName); history.replaceState(history.state, '', `#${name}`); };
   /** What the server has now. What was typed after `sent` stays. */
   const show = (now: Product, sent: ProductForm) => { setProduct(now); setSaved(formOf(now)); setForm(typedNow => mergeOver(sent, typedNow, formOf(now)).form); };
   const fail = (...found: Wrong[]) => {
@@ -147,6 +150,10 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
   };
   const wrongIn = (name: SectionName) => errors.filter(({ field }) => field && sectionOf(field) === name).length || undefined;
 
+  /* Read when it is looked at, and again after each save. */
+  const pastOf = ({ ProductId, Version }: Product, names: Names) => <Suspense fallback={<Skeleton />}><RecordHistory names={names} type="Sales.Product" id={ProductId} version={Version} /></Suspense>;
+  const past = product && page.History ? { product, names: page.History } : null;
+
   return (
     <>
       <header className="host-record-head">
@@ -166,8 +173,11 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
       ) : null}
       <ErrorSummary errors={errors.map(({ field, message }) => ({ message, fieldId: field && fieldId(field) }))} attempt={attempt} />
       {layout === 'tabbed'
-        ? <Tabs label={text('Product')} selected={tab} onSelect={open} items={SECTION_NAMES.map(name => ({ id: name, label: text(SECTION_TEXT[name]), errors: wrongIn(name), content: <Place element={places[name]} /> }))} />
-        : <div className="host-fields">{SECTION_NAMES.map(name => <Place key={name} element={places[name]} />)}</div>}
+        ? <Tabs label={text('Product')} selected={tab} onSelect={open} items={[
+          ...SECTION_NAMES.map(name => ({ id: name, label: text(SECTION_TEXT[name]), errors: wrongIn(name), content: <Place element={places[name]} /> })),
+          ...(past ? [{ id: 'history', label: say('Site.Audit.History'), content: tab === 'history' ? pastOf(past.product, past.names) : null }] : []),
+        ]} />
+        : <div className="host-fields">{SECTION_NAMES.map(name => <Place key={name} element={places[name]} />)}{past ? <FormSection title={say('Site.Audit.History')}><div className="lz-wide">{pastOf(past.product, past.names)}</div></FormSection> : null}</div>}
       {SECTION_NAMES.map(name => createPortal(sections[name], places[name], name))}
       <SaveBar dirty={isDirty} saving={isBusy} onSave={() => void save()} onDiscard={discard} />
       <ConfirmDialog open={isAsking} danger title={stringFormat(text('DeleteOne'), product ? nameIn(reader.language, product) : '')} confirmText={text('Delete')} cancelText={text('KeepOne')} onCancel={() => setAsking(false)} onConfirm={remove}>
