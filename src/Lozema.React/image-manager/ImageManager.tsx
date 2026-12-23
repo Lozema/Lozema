@@ -171,7 +171,7 @@ export function ImageManager({ label, images, onAdd, onMove, onRemove, readOnly 
   };
   const waiting = ({ id, file, state, progress, preview, error }: Upload) => (
     <li key={`upload-${id}`} className="lz-image">
-      <div className="lz-image-picture">{preview ? <img src={preview} alt="" /> : <Icon name="file" />}</div>
+      <div className="lz-image-picture">{preview && !broken.includes(`upload-${id}`) ? <img src={preview} alt="" onError={() => setBroken(now => [...now, `upload-${id}`])} /> : <Icon name="file" />}</div>
       <div className="lz-image-text">
         <bdi className="lz-clip">{file.name}</bdi>
         {error ? <span className="lz-field-error"><Icon name="stop" /><span>{error}</span></span> : (

@@ -157,5 +157,11 @@ export const groups = [
   { id: 'image-manager', icon: 'image', from: '@lozema/react/image-manager', ar: 'مدير الصور', en: 'Image manager', tests: ['image-manager'], parts: [
     part('ImageManager', 'مدير الصور', 'Image manager', 'صور السجل: إضافة وترتيب وعرض وحذف. الأولى هي الرئيسية، وكل تغيير يُحفظ فورًا.', 'The images of a record: add, order, view and delete. The first one is the main image, and every change is saved at once.'),
   ] },
+  { id: 'grid-tools', icon: 'filter', from: '@lozema/react/grid-tools', ar: 'أدوات الجداول', en: 'Grid tools', tests: ['grid-tools'], parts: [
+    part('QueryBar', 'شريط الاستعلام', 'Query bar', 'بحث يفهم الشروط المكتوبة، مثل الإجمالي>100، بالعربية والإنجليزية، مع اقتراحات.', 'A search that understands typed conditions, such as total>100, in Arabic and English, with suggestions.'),
+    part('ColumnFilter', 'تصفية العمود', 'Column filter', 'زر في رأس العمود يفتح قائمة القيم أو شرطًا على رقم أو تاريخ أو نص.', 'A button in the header of a column with its values, or a condition on a number, a date or a text.'),
+    part('SavedViews', 'طرق العرض المحفوظة', 'Saved views', 'أعمدة وترتيب وتصفية محفوظة باسم، خاصة بالمستخدم أو مشتركة.', 'Columns, order and filters saved under a name, for one person or shared.'),
+    part('GroupingBar', 'شريط التجميع', 'Grouping bar', 'تجميع الصفوف حسب ثلاثة أعمدة على الأكثر، من القائمة أو بالسحب.', 'Groups the rows by up to three columns, from a menu or by dragging.'),
+  ] },
 ];
 export const parts = groups.flatMap(group => group.parts.map(one => ({ ...one, group })));
