@@ -32,16 +32,6 @@ public sealed class ModulePermissionKeys(PermissionKeyLister own, ModuleRuntime 
     public static IReadOnlyList<string> Of(ModuleManifest module, IPermissionService permissions)
     {
         ArgumentNullException.ThrowIfNull(module);
-        var found = new HashSet<string>();
-        foreach (var right in module.Rights.Where(right => permissions.HasPermission(module.RightName(right.Key))))
-            Add(right);
-        return [.. found];
-
-        void Add(ModuleRight right)
-        {
-            if (found.Add(right.Key))
-                foreach (var implied in right.Implies ?? [])
-                    Add(module.Rights.Single(one => one.Key == implied));
-        }
+        return module.RightsWith([.. module.Rights.Select(right => right.Key).Where(key => permissions.HasPermission(module.RightName(key)))]);
     }
 }

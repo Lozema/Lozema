@@ -63,6 +63,16 @@ public sealed partial record ModuleManifest
     /// <summary>The name of a right in the application.</summary>
     public static string RightName(string moduleId, string key) => $"Module:{moduleId}:{key}";
 
+    /// <summary>These rights with all that they imply. Keys that the module does not have are left out.</summary>
+    public IReadOnlyList<string> RightsWith(IEnumerable<string> keys)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        var found = Rights.Where(right => keys.Contains(right.Key)).ToList();
+        for (var i = 0; i < found.Count; i++)
+            found.AddRange(Rights.Where(right => (found[i].Implies ?? []).Contains(right.Key) && !found.Contains(right)));
+        return [.. found.Select(right => right.Key)];
+    }
+
     /// <summary>Reads the file. Throws <see cref="ModulePackageException"/> with every problem it finds.</summary>
     public static ModuleManifest Read(ReadOnlySpan<byte> json)
     {

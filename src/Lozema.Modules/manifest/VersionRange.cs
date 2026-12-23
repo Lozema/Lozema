@@ -91,7 +91,7 @@ public sealed partial class VersionRange
     private sealed class Converter : JsonConverter<VersionRange>
     {
         public override VersionRange Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-            TryParse(reader.TokenType == JsonTokenType.String ? reader.GetString() : null, out var range) ? range : throw new JsonException("This is not a range of versions such as ^1.2.0.");
+            TryParse(reader.TokenType == JsonTokenType.String ? reader.GetString() : null, out var range) ? range : throw new JsonException($"\"{(reader.TokenType == JsonTokenType.String ? reader.GetString() : "")}\" is not a range of versions such as ^1.2.0.");
 
         public override void Write(Utf8JsonWriter writer, VersionRange value, JsonSerializerOptions options) => writer.WriteStringValue(value.ToString());
     }

@@ -23,6 +23,9 @@ public sealed class ModuleOptions
     /// <summary>How often the server looks for events, and for modules that another server switched on or off.</summary>
     public int LookSeconds { get; set; } = 5;
 
+    /// <summary>What stands in front of every address when the application does not own its whole domain, such as <c>/office</c>.</summary>
+    public string PathBase { get; set; } = "";
+
     /// <summary>The database of the running application.</summary>
     public string ConnectionString { get; set; } = "";
 

@@ -55,6 +55,24 @@ public static class ModuleSchema
         await ProtectAsync(connection, NameOf(id), applicationUser, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Takes back every migration after a number, the newest first, inside the transaction of the connection. What was stored in the tables and
+    /// columns that go away is lost, so whoever calls has made sure that this is wanted.
+    /// </summary>
+    public static async Task GoBackAsync(NpgsqlConnection connection, ModulePackage package, int after, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        ArgumentNullException.ThrowIfNull(package);
+        var id = package.Manifest.Id;
+        await connection.RunAsync($"SELECT set_config('{MigratingSetting}', 'on', true)", cancellationToken).ConfigureAwait(false);
+        foreach (var (number, checksum) in (await AppliedAsync(connection, id, cancellationToken).ConfigureAwait(false)).Where(one => one.Number > after).Reverse())
+        {
+            var migration = package.Migrations.FirstOrDefault(one => one.Number == number && one.Checksum == checksum) ?? throw new ModuleRefusalException(ModuleObstacles.OtherTables);
+            await RunScriptAsync(connection, NameOf(id), number, migration.Name, migration.Down, cancellationToken).ConfigureAwait(false);
+            await connection.RunAsync("""DELETE FROM "ModuleMigrations" WHERE "ModuleId" = $1 AND "Number" = $2""", cancellationToken, id, number).ConfigureAwait(false);
+        }
+    }
+
     /// <summary>Removes the tables of a module with everything in them.</summary>
     public static async Task EraseAsync(NpgsqlConnection connection, string moduleId, CancellationToken cancellationToken)
     {

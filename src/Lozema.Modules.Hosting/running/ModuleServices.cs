@@ -5,21 +5,22 @@ using System.Text.Json.Nodes;
 namespace Lozema.Modules.Hosting;
 
 /// <summary>Makes what a module can use during a call.</summary>
-public sealed partial class ModuleServices(ModuleStore store, ILoggerFactory logs)
+public sealed partial class ModuleServices(ModuleStore store, IOptions<ModuleOptions> options, ILoggerFactory logs)
 {
     public IModuleContext ContextFor(ModuleManifest module, ModuleTexts texts, ModuleCall call)
     {
         ArgumentNullException.ThrowIfNull(module);
         ArgumentNullException.ThrowIfNull(call);
-        return new Context(module, texts, call, store, logs);
+        return new Context(module, texts, call, store, options, logs);
     }
 
-    private sealed partial class Context(ModuleManifest module, ModuleTexts texts, ModuleCall call, ModuleStore store, ILoggerFactory logs) : IModuleContext, IModuleEvents, IModuleSettings
+    private sealed partial class Context(ModuleManifest module, ModuleTexts texts, ModuleCall call, ModuleStore store, IOptions<ModuleOptions> options, ILoggerFactory logs) : IModuleContext, IModuleEvents, IModuleSettings
     {
         private const int LargestValue = 100_000;
 
         public string ModuleId => module.Id;
         public SemanticVersion Version => module.Version;
+        public string BaseAddress => $"{options.Value.PathBase}/m/{module.Id}";
         public int CompanyId => call.CompanyId;
         public ModuleCaller Caller => call.Caller;
         public IModuleDatabase Database { get; } = new ModuleDatabase(store.OpenAsync, module.Id, call.CompanyId);

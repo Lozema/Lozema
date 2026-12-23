@@ -355,6 +355,18 @@
           "Npgsql": "[10.0.4, )"
         }
       },
+      "lozema.modules.probe": {
+        "type": "Project",
+        "dependencies": {
+          "Lozema.Modules": "[0.1.0, )"
+        }
+      },
+      "lozema.modules.testing": {
+        "type": "Project",
+        "dependencies": {
+          "Lozema.Modules.Hosting": "[0.1.0, )"
+        }
+      },
       "FluentMigrator.Runner.Postgres": {
         "type": "CentralTransitive",
         "requested": "[8.0.1, )",

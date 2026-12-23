@@ -84,7 +84,7 @@ public sealed partial record SemanticVersion(int Major, int Minor, int Patch, st
     private sealed class Converter : JsonConverter<SemanticVersion>
     {
         public override SemanticVersion Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-            TryParse(reader.TokenType == JsonTokenType.String ? reader.GetString() : null, out var version) ? version : throw new JsonException("This is not a version such as 1.4.0.");
+            TryParse(reader.TokenType == JsonTokenType.String ? reader.GetString() : null, out var version) ? version : throw new JsonException($"\"{(reader.TokenType == JsonTokenType.String ? reader.GetString() : "")}\" is not a version such as 1.4.0.");
 
         public override void Write(Utf8JsonWriter writer, SemanticVersion value, JsonSerializerOptions options) => writer.WriteStringValue(value.ToString());
     }

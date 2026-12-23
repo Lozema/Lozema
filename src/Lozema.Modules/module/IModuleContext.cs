@@ -10,6 +10,8 @@ public interface IModuleContext
     string ModuleId { get; }
     /// <summary>The version that runs.</summary>
     SemanticVersion Version { get; }
+    /// <summary>What the addresses of this module begin with, see <see cref="ModuleAddresses"/>.</summary>
+    string BaseAddress { get; }
     /// <summary>The company that the call is for. The database and the settings show this company only.</summary>
     int CompanyId { get; }
     /// <summary>Who asks.</summary>
@@ -26,6 +28,24 @@ public interface IModuleContext
     string Text(string key, params object?[] values);
     /// <summary>Writes a line to the log of the application. Never write passwords or what people typed.</summary>
     void Log(ModuleLogLevel level, string message);
+}
+
+/// <summary>Addresses for the markup of a module.</summary>
+public static class ModuleAddresses
+{
+    /// <summary>The address of a page of this module, for a link.</summary>
+    public static string PageAddress(this IModuleContext context, string page = "")
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return $"{context.BaseAddress}{(page.Length == 0 ? "" : "/")}{page}";
+    }
+
+    /// <summary>The address of a file in <c>web/</c>, for a picture.</summary>
+    public static string FileAddress(this IModuleContext context, string path)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return $"{context.BaseAddress}/files/{context.Version}/{path}";
+    }
 }
 
 /// <summary>Who asks. For events, lifecycle steps and other work that nobody asked for, it is the application itself.</summary>
