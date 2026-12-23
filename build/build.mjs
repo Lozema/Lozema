@@ -110,12 +110,6 @@ async function buildAdmin() {
   const homes = new Map();
   for (const [, names, file] of fs.readFileSync(path.join(react, 'index.ts'), 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm))
     for (const name of names.split(',')) homes.set(name.trim().split(' as ').at(-1), { file, own: name.trim().split(' as ')[0] });
-  /* The figures of a dashboard come without the charts of the same package file. */
-  const chartHomes = [...fs.readFileSync(path.join(react, 'charts/charts.ts'), 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm)].map(([, names, file]) => ({ names: names.split(',').map(name => name.trim()), file: path.join(react, 'charts', file) }));
-  const byFile = list => chartHomes.flatMap(({ names, file }) => {
-    const wanted = list.split(',').map(name => name.trim()).filter(name => names.includes(name));
-    return wanted.length ? [`import { ${wanted.join(', ')} } from ${JSON.stringify(file)};`] : [];
-  }).join(' ');
   const TAKEN = /^import \{([^}]*)\} from '(?:@lozema\/react|\.\.\/index)';/gm;
   const namesIn = list => list.split(',').map(name => name.trim()).filter(name => name && !name.startsWith('type '));
   const users = new Map();
@@ -125,8 +119,17 @@ async function buildAdmin() {
     for (const [, list] of fs.readFileSync(path.join(modules, file), 'utf8').matchAll(TAKEN))
       for (const name of namesIn(list)) users.set(homeOf(name).file, (users.get(homeOf(name).file) ?? new Set()).add(path.dirname(file)));
   const MOST_RARE = 3;
-  const isRareFile = file => { const by = users.get(file) ?? new Set(); return by.size <= MOST_RARE && !by.has('Shared'); };
+  /* Every list has it and no other page does. */
+  const OF_LISTS = './filters/FilterBar';
+  const isRareFile = file => { if (file === OF_LISTS) return true; const by = users.get(file) ?? new Set(); return by.size <= MOST_RARE && !by.has('Shared'); };
   const isRare = name => isRareFile(homeOf(name).file);
+  /* The same for the parts that are packages of their own: a key figure must not bring the charts along. */
+  const GROUP = /^import \{([^}]*)\} from '@lozema\/react(\/[\w-]+)';/gm;
+  const takeFromGroup = (_, list, group) => {
+    const source = path.join(react, parts[`.${group}`].types);
+    const own = new Map([...fs.readFileSync(source, 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm)].flatMap(([, names, file]) => names.split(',').map(name => [name.trim(), file])));
+    return namesIn(list).map(name => `import { ${name} } from ${JSON.stringify(path.join(path.dirname(source), own.get(name.split(' as ')[0])))};`).join(' ');
+  };
   const fromSource = {
     name: 'react-package-from-source',
     setup(build) {
@@ -134,7 +137,7 @@ async function buildAdmin() {
       build.onLoad({ filter: /Lozema\.React.index\.ts$/ }, ({ path: file }) => ({ loader: 'ts', contents: fs.readFileSync(file, 'utf8').replace(/^export .* from '([^']+)';$/gm, (line, from) => (isRareFile(from) ? '' : line)) }));
       build.onLoad({ filter: /(Modules|Lozema\.React).*\.tsx?$/ }, ({ path: file }) => ({
         loader: file.endsWith('x') ? 'tsx' : 'ts',
-        contents: fs.readFileSync(file, 'utf8').replace(/^import \{([^}]*)\} from '@lozema\/react\/charts';/gm, (_, list) => byFile(list)).replace(TAKEN, (_, list) => {
+        contents: fs.readFileSync(file, 'utf8').replace(GROUP, takeFromGroup).replace(TAKEN, (_, list) => {
           const names = namesIn(list);
           const common = names.filter(name => !isRare(name));
           return [...(common.length ? [`import { ${common.join(', ')} } from '@lozema/react';`] : []), ...names.filter(isRare).map(name => `import { ${homeOf(name).own} as ${name.split(' as ').at(-1)} } from ${JSON.stringify(path.join(react, homeOf(name).file))};`)].join(' ');

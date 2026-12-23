@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { formatNumber } from '@lozema/core';
-import { DatePicker, Field, SegmentedControl, Toasts } from '@lozema/react';
+import { DatePicker, Field, FilterBar, SegmentedControl, Toasts } from '@lozema/react';
 import { gridPageInit, serviceCall, type ServiceResponse } from '@serenity-is/corelib';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -9,7 +9,7 @@ import { inPage, pageData, reader, say } from '../../Shared/page.tsx';
 import { ListGroups, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
-import { GROUPS, orderFields, readFilters, writeFilters, type Filters, type PageData } from './orders.ts';
+import { GROUPS, NO_FILTERS, orderFields, readFilters, writeFilters, type Filters, type PageData } from './orders.ts';
 import { OrdersGrid } from './OrdersGrid.tsx';
 
 interface Counts extends ServiceResponse { Counts: { Status: string; Orders: number }[]; All: number }
@@ -55,6 +55,7 @@ function OrderFilters() {
     if (isWide && next.groups.join() !== filters.groups.join()) grid.showGroups(next.groups);
     else grid.filterBy(next);
   };
+  const views = <ListViews list="orders" data={page.Views!} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, Object.keys(statuses)))} onView={(id, shown) => void openView(id, shown)} />;
   const count = (number: number | undefined) => (number === undefined ? undefined : formatNumber(number, reader));
   return (
     <>
@@ -64,15 +65,14 @@ function OrderFilters() {
             items={[{ value: 'all', text: say('Site.Orders.All'), count: count(counts?.All) },
               ...Object.entries(statuses).map(([value, text]) => ({ value, text, count: count(counts?.Counts.find(c => c.Status === value)?.Orders) }))]} />
         </div>
-        <ListViews list="orders" data={page.Views!} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, Object.keys(statuses)))} onView={(id, shown) => void openView(id, shown)} />
+        {isWide ? views : null}
         {isWide ? <ListGroups columns={groupColumns} value={filters.groups} onChange={groups => change({ groups })} /> : null}
       </div>
-      <div className="host-query">
-        <ListQuery fields={fields} value={filters.q} hint={say('Site.Orders.SearchHint')} onChange={change} />
+      <FilterBar search={filters.q} query={<ListQuery fields={fields} value={filters.q} hint={say('Site.Orders.SearchHint')} onChange={change} />} count={[filters.from, filters.to].filter(Boolean).length}
+        onClear={() => change({ q: '', asked: NO_FILTERS.asked, from: null, to: null })} tools={<>{isWide ? null : views}<ExportMenu service="Sales/Order/Export" request={() => grid.exportRequest()} /></>}>
         <Field label={say('Site.Orders.From')}><DatePicker value={filters.from} max={filters.to ?? undefined} onChange={(from, problem) => { if (!problem) change({ from }); }} /></Field>
         <Field label={say('Site.Orders.To')}><DatePicker value={filters.to} min={filters.from ?? undefined} onChange={(to, problem) => { if (!problem) change({ to }); }} /></Field>
-        <div className="host-query-end"><ExportMenu service="Sales/Order/Export" request={() => grid.exportRequest()} /></div>
-      </div>
+      </FilterBar>
       <Toasts />
     </>
   );

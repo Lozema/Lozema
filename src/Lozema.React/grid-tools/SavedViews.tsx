@@ -2,6 +2,7 @@
 import { normalize } from '@lozema/core';
 import { useState } from 'react';
 import { announce, Button, Callout, Checkbox, CloseButton, ConfirmDialog, Dialog, Field, MenuButton, TextInput, useTexts, type MenuEntry } from '../index';
+import { useIsWide } from '../shared/useIsWide';
 import { fill, useWords } from './words';
 
 export interface SavedView {
@@ -77,11 +78,14 @@ function NameDialog({ title, start, taken, canShare, onSave, onClose }: { title:
 export function SavedViews({ views, current, first = null, changed, onOpen, onCreate, onSave, onRename, onRemove, onFirst, canShare = false }: SavedViewsProps) {
   const words = useWords();
   const texts = useTexts();
+  const isWide = useIsWide();
   const [asked, setAsked] = useState<'new' | 'rename' | 'remove' | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const open = views.find(view => view.id === current);
   const canChange = open !== undefined && !open.readOnly;
   const name = open?.name ?? words.standard;
+  const shown = `${name}${changed ? ` (${words.changed})` : ''}`;
+  const label = `${words.views}: ${shown}`;
   const run = async (work: Promise<unknown>) => {
     setFailed(null);
     try {
@@ -107,7 +111,7 @@ export function SavedViews({ views, current, first = null, changed, onOpen, onCr
   const taken = views.filter(view => asked === 'new' || view.id !== current).map(view => view.name);
   return (
     <>
-      <MenuButton icon="cards" className="lz-views" label={`${words.views}: ${name}${changed ? ` (${words.changed})` : ''}`} items={items} />
+      <MenuButton icon="cards" className="lz-views" label={isWide ? label : shown} aria-label={isWide ? undefined : label} items={items} />
       {failed ? <Callout tone="danger" title={failed} announce /> : null}
       {asked === 'new' ? <NameDialog title={words.saveNew} start={{ name: '', shared: false }} taken={taken} canShare={canShare} onSave={onCreate} onClose={() => setAsked(null)} /> : null}
       {asked === 'rename' && open ? <NameDialog title={words.rename} start={{ name: open.name, shared: open.shared ?? false }} taken={taken} canShare={canShare} onSave={view => onRename(open.id, view)} onClose={() => setAsked(null)} /> : null}
