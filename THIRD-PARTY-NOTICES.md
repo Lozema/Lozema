@@ -13,6 +13,21 @@ Lozema is released under the MIT License. It ships with, or depends on, the work
 
 None yet. The license check fails when one is added without a line here.
 
+## NuGet packages of the admin application
+
+`examples/Lozema.Admin` uses these packages. None of them is copied into the Lozema packages.
+
+| Package | License |
+| --- | --- |
+| `Serenity.Net.Core`, `Serenity.Net.Services`, `Serenity.Net.Web`, `Serenity.Extensions`, `Serenity.Corelib`, `Serenity.Assets`, `Serenity.SleekGrid`, `Serenity.DomWise` | MIT |
+| `Npgsql` | PostgreSQL License |
+| `FluentMigrator` and its runner for PostgreSQL | Apache-2.0 |
+| `Dapper`, `FastMember`, `nClam`, `SixLabors.Fonts` | Apache-2.0 |
+| `MailKit`, `MimeKit`, `Newtonsoft.Json`, `ClosedXML`, `DocumentFormat.OpenXml`, `ExcelNumberFormat`, `RBush.Signed` | MIT |
+| `NUglify`, `Scriban` | BSD-2-Clause |
+
+The start-up, accounts and rights in `examples/Lozema.Admin/Host` and `examples/Lozema.Admin/Modules/Administration` follow the project template of Serenity (`Serene.Templates` 10.19.0, Volkan Ceylan and contributors, MIT License).
+
 ## Development tools
 
-They build and test Lozema and are not part of any package: `typescript`, `esbuild`, `vitest`, `oxlint`, `playwright`, `axe-core` (MPL-2.0).
+They build and test Lozema and are not part of any package: `typescript`, `esbuild`, `vitest`, `oxlint`, `playwright`, `axe-core` (MPL-2.0), `xunit.v3` (Apache-2.0), `Microsoft.AspNetCore.Mvc.Testing` (MIT).
