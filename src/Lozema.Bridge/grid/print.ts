@@ -47,9 +47,14 @@ function tableOf(grid: Grid): HTMLTableElement {
 export function printAllRows(grid: Grid): () => void {
   const container = grid.getContainerNode();
   let table: HTMLTableElement | null = null;
+  let measure: (() => void) | null = null;
   const after = () => {
     table?.remove();
     table = null;
+    if (!measure) return;
+    grid.resizeCanvas = measure;
+    measure = null;
+    grid.resizeCanvas();
   };
   const before = () => {
     /* Safari can ask twice. The rows may have changed since then. */
@@ -64,6 +69,10 @@ export function printAllRows(grid: Grid): () => void {
     container.after(table);
     container.style.setProperty('block-size', height);
     grid.resizeCanvas();
+    /* Paper does not show the grid itself. Measured then, it has no width, lets go of its pinned columns and draws its head again afterwards. */
+    const { resizeCanvas } = grid;
+    measure = () => { resizeCanvas.call(grid); };
+    grid.resizeCanvas = () => {};
   };
   addEventListener('beforeprint', before);
   addEventListener('afterprint', after);

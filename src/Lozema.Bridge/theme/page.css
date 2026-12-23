@@ -26,6 +26,10 @@ kbd {
   box-shadow: var(--lozema-shadow-card);
   padding: var(--lozema-space-4);
 }
+/* For people who ask for less motion the framework gives every element a transition of 1 ms. A page that measures its table at once then finds it without its padding, and makes the columns too wide. */
+.s-DataGrid {
+  transition-property: none;
+}
 .grid-title,
 .panel-titlebar {
   color: var(--lozema-text-primary);
