@@ -160,7 +160,7 @@ describe.each(LANGUAGES)('%s', lang => {
     /* Only what is on sale can be chosen. */
     sql(`WITH u AS (UPDATE "Products" SET "Status" = 'active' WHERE "ProductId" = ${id} RETURNING 1) SELECT count(*) FROM u`);
     const page = await open(browser, `app-${lang}`, '/orders', { viewport: { width, height } });
-    await page.locator('a[href="orders/new"]').click();
+    await page.locator('a[href$="/orders/new"]').click();
     await page.locator('#CustomerName').fill('منى');
     await press(page, w.saveDraft);
     /* The summary names the payment and the products. */

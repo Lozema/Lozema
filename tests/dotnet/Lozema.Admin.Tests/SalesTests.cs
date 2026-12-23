@@ -454,18 +454,22 @@ public sealed class SalesTests(AdminServer server)
     [Fact]
     public async Task A_yes_or_no_condition_and_one_on_a_number_pick_the_right_people()
     {
+        // Only people of this test, because other tests add theirs at the same time.
+        foreach (var name in new[] { "yesno-1", "yesno-2", "yesno-3" })
+            server.AddPerson(name);
+        using (var connection = server.Services.GetRequiredService<ISqlConnections>().NewFor<UserRow>())
+            connection.Execute("""UPDATE "Users" SET "IsActive" = 0 WHERE "Username" = 'yesno-3'""");
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
-        // Other tests add people meanwhile, so only the ones that are there now are counted.
-        var newest = await server.Database.ReadAsync<int>("""SELECT max("UserId") FROM "Users" """);
-        var all = await CountAsync("""[["UserId"], ">", 0]""");
+        var all = await CountAsync("null");
+        Assert.Equal(3, all);
         var active = await CountAsync("""[["IsActive"], "in", [[1]]]""");
-        Assert.True(active > 0);
+        Assert.Equal(2, active);
         Assert.Equal(all, active + await CountAsync("""[["IsActive"], "in", [[0]]]"""));
         Assert.Equal(all, await CountAsync("""[["HasSecondFactor"], "in", [[true]]]""") + await CountAsync("""[["HasSecondFactor"], "in", [[false]]]"""));
 
         async Task<int> CountAsync(string condition)
         {
-            using var answer = await AdminServer.CallAsync(admin, "/Services/Administration/User/List", $$"""{"Take":1,"Criteria":[{{condition}},"and",[["UserId"],"<=",{{newest}}]]}""");
+            using var answer = await AdminServer.CallAsync(admin, "/Services/Administration/User/List", $$"""{"Take":1,"ContainsText":"yesno","Criteria":{{condition}}}""");
             var body = JsonSerializer.Deserialize<JsonElement>(await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
             return body.GetProperty("TotalCount").GetInt32();
         }

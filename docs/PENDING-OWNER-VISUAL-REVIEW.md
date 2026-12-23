@@ -24,6 +24,17 @@ The owner reviews the whole application once, after the implementation (decided 
 
 ## Open
 
+### 1. Old and new value in the audit log (finding F-002)
+
+![Arabic](review/1-old-and-new-value-ar.png) ![English](review/1-old-and-new-value-en.png)
+
+- **Where:** https://staging.lozema.com/audit, then the time of any entry. Entries exist there after `first-data` and a first change.
+- **Question:** is F-002 closed? It is the only finding that blocks the Design Freeze, and only the owner closes it.
+- **Built meanwhile:** the old value comes first in the direction of reading, crossed out on red; then an arrow, then the new value on green. "Empty" and "Removed" are written as words, so color is never the only sign. Codes, sizes, prices and dates keep their own direction inside Arabic text.
+- **Checked:** `tests/app/audit.test.ts` changes records in the running application, reads the entries from the database and compares every value, its order and its direction with the page, in both languages, on every pull request.
+- **Other way:** two columns, "before" and "after". Easier to compare many fields, but too wide for the panel and for phones.
+- **Task and pull request:** AD-05.2, #113
+
 ### 10. Digits, calendar and first day of the week in Arabic
 
 ![Arabic](review/10-digits-and-dates-ar.png) ![English](review/10-digits-and-dates-en.png)
@@ -73,6 +84,17 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Built meanwhile:** The full words, which take two rows in the menu.
 - **Other way:** "أجهزتي" ("My devices") in the menu only. The title of the page keeps the full words.
 - **Task and pull request:** AD-02.1
+
+### 15. Short name of the saved views on a phone
+
+![Arabic](review/15-saved-views-phone-ar.png) ![English](review/15-saved-views-phone-en.png)
+
+- **Where:** https://staging.lozema.com/orders on a phone.
+- **Question:** may the button show only the name of the view on a phone, without the word "Views"?
+- **Built meanwhile:** yes, so that it shares a line with the export. Screen readers still hear the whole name, and wide screens show it.
+- **Also:** the row under the pointer has a light background now, in every list.
+- **Other way:** the full name, which takes a line of its own.
+- **Task and pull request:** IM-04.4, #132
 
 ## Decided
 

@@ -191,6 +191,7 @@ public static class AdminHost
         }
 
         app.UseLozemaStaticFiles();
+        app.UseComponentLibrary();
         app.UseRouting();
         app.UseRateLimiter();
         app.UseAuthentication();

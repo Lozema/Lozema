@@ -106,9 +106,20 @@ async function buildAdmin() {
      sources, and a part that few folders of pages use straight from its own file. The common parts stay together: many small files load slower. Three folders gave the lightest pages when the draft of an order came. */
   const react = path.join(ROOT, 'src/Lozema.React');
   const { exports: parts } = JSON.parse(fs.readFileSync(path.join(react, 'package.json'), 'utf8'));
-  const homes = new Map();
-  for (const [, names, file] of fs.readFileSync(path.join(react, 'index.ts'), 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm))
-    for (const name of names.split(',')) homes.set(name.trim().split(' as ').at(-1), { file, own: name.trim().split(' as ')[0] });
+  const homesIn = index => {
+    const homes = new Map();
+    for (const [, names, file] of fs.readFileSync(path.join(react, index), 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm))
+      for (const name of names.split(',')) homes.set(name.trim().split(' as ').at(-1), { file, own: name.trim().split(' as ')[0] });
+    return homes;
+  };
+  const homes = homesIn('index.ts');
+  /* A page with a figure does not draw a chart, so nobody takes the charts as a whole. */
+  const chartHomes = homesIn('charts/charts.ts');
+  const CHARTS = /^import \{([^}]*)\} from '@lozema\/react\/charts';/gm;
+  const straight = (names, from, folder) => names.map(name => {
+    const { own, file } = from.get(name.split(' as ')[0]);
+    return `import { ${own} as ${name.split(' as ').at(-1)} } from ${JSON.stringify(path.join(react, folder, file))};`;
+  }).join(' ');
   const TAKEN = /^import \{([^}]*)\} from '(?:@lozema\/react|\.\.\/index)';/gm;
   const namesIn = list => list.split(',').map(name => name.trim()).filter(name => name && !name.startsWith('type '));
   const users = new Map();
@@ -141,10 +152,10 @@ async function buildAdmin() {
       build.onLoad({ filter: /Lozema\.React.index\.ts$/ }, ({ path: file }) => ({ loader: 'ts', contents: fs.readFileSync(file, 'utf8').replace(/^export .* from '([^']+)';$/gm, (line, from) => (isRareFile(from) ? '' : line)) }));
       build.onLoad({ filter: /(Modules|Lozema\.React).*\.tsx?$/ }, ({ path: file }) => ({
         loader: file.endsWith('x') ? 'tsx' : 'ts',
-        contents: fs.readFileSync(file, 'utf8').replace(TAKEN, (_, list) => {
+        contents: fs.readFileSync(file, 'utf8').replace(CHARTS, (_, list) => straight(namesIn(list), chartHomes, 'charts')).replace(TAKEN, (_, list) => {
           const names = namesIn(list);
           const common = names.filter(name => !isRare(name));
-          return [...(common.length ? [`import { ${common.join(', ')} } from '@lozema/react';`] : []), ...names.filter(isRare).map(name => `import { ${homeOf(name).own} as ${name.split(' as ').at(-1)} } from ${JSON.stringify(path.join(react, homeOf(name).file))};`)].join(' ');
+          return [...(common.length ? [`import { ${common.join(', ')} } from '@lozema/react';`] : []), straight(names.filter(isRare), homes, '')].join(' ');
         }),
       }));
     },
