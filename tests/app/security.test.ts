@@ -21,7 +21,7 @@ beforeAll(async () => {
   for (const List of ['products', 'orders']) await call(page, 'Settings/SavedView/Save', { List, Name: `V ${SCRIPT}`.slice(0, 60), Shared: true, Content: '?q=XS' });
   /* No screen writes an order yet. */
   records.order = sql<number>(`WITH o AS (INSERT INTO "Orders" ("CustomerName", "OrderDate", "Status", "Payment", "Total", "InsertDate", "InsertUserId")
-    SELECT 'عميل ${SCRIPT.replaceAll("'", "''")}', now(), 'new', "Payment", 1, now(), 1 FROM "Orders" LIMIT 1 RETURNING "OrderId") SELECT to_json("OrderId") FROM o`);
+    SELECT 'عميل ${SCRIPT.replaceAll("'", "''")}', now(), 'new', "Payment", 5000, now(), 1 FROM "Orders" LIMIT 1 RETURNING "OrderId") SELECT to_json("OrderId") FROM o`);
   await page.context().close();
 });
 afterAll(async () => { await browser?.close(); });
