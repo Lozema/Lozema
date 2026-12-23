@@ -1,5 +1,6 @@
-import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
+import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { MODES } from '../tokens/read-tokens';
@@ -8,7 +9,7 @@ import { MODES } from '../tokens/read-tokens';
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch();
+  browser = await launch({ args: [] });
   server = await serve(ROOT);
   for (const [lang, dir] of [['ar', 'rtl'], ['en', 'ltr']] as const)
     server.pages.set(

@@ -2,7 +2,7 @@
 import { formatDate, formatNumber } from '@lozema/core';
 import { Fragment, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { Icon, useDateSettings, useReader } from '../index';
+import { Icon, moveByArrow, useDateSettings, useReader } from '../index';
 import { ChartLegend } from './ChartLegend';
 import { columnPath, linePath, scaleFor } from './geometry';
 import { colorOf, dashes, MOST_SERIES, useFills } from './marks';
@@ -119,7 +119,8 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
     setActive(near);
     return near;
   };
-  const press = (event: KeyboardEvent) => {
+  const press = (event: KeyboardEvent<HTMLInputElement>) => {
+    moveByArrow(event);
     if (event.key === 'Escape') setActive(null);
     if (event.key === 'Enter' && active !== null) onSelect?.(active);
   };

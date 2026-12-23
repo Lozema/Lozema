@@ -156,7 +156,13 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
     last.current = html;
     onChange?.(html);
   });
-  const first = useEffectEvent(() => ({ content: value, editable: isEditable }));
+  /* The part that is written in belongs to the editor, so its names are set there. */
+  const names: Record<string, string | undefined> = {
+    'id': id, 'class': 'lz-rich-text', 'role': isEditable || disabled ? 'textbox' : 'document', 'aria-multiline': isEditable || disabled ? 'true' : undefined, 'aria-label': label, 'aria-labelledby': label === undefined ? field?.labelId : undefined, 'aria-describedby': aria['aria-describedby'],
+    'aria-invalid': aria['aria-invalid'] ? 'true' : undefined, 'aria-required': aria['aria-required'] ? 'true' : undefined, 'aria-disabled': disabled ? 'true' : undefined, 'tabindex': disabled ? undefined : '0',
+  };
+  const key = JSON.stringify(names);
+  const first = useEffectEvent(() => ({ content: value, editable: isEditable, editorProps: { attributes: JSON.parse(key) as Record<string, string> } }));
 
   useEffect(() => {
     const made = new Editor({
@@ -183,12 +189,6 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
     last.current = value;
     editor.commands.setContent(value, { emitUpdate: false });
   }, [editor, value]);
-  /* The part that is written in belongs to the editor, so its names are set there. */
-  const names: Record<string, string | undefined> = {
-    'id': id, 'class': 'lz-rich-text', 'role': isEditable || disabled ? 'textbox' : 'document', 'aria-multiline': isEditable || disabled ? 'true' : undefined, 'aria-label': label, 'aria-labelledby': label === undefined ? field?.labelId : undefined, 'aria-describedby': aria['aria-describedby'],
-    'aria-invalid': aria['aria-invalid'] ? 'true' : undefined, 'aria-required': aria['aria-required'] ? 'true' : undefined, 'aria-disabled': disabled ? 'true' : undefined, 'tabindex': disabled ? undefined : '0',
-  };
-  const key = JSON.stringify(names);
   useEffect(() => {
     editor?.setOptions({ editorProps: { attributes: JSON.parse(key) as Record<string, string> } });
   }, [editor, key]);

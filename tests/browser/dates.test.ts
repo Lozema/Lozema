@@ -1,5 +1,6 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { openExample } from '../lib/example.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -8,7 +9,7 @@ import { ROOT } from '../lib/source-files.mjs';
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(ROOT);
 });
 afterAll(async () => {
@@ -55,6 +56,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await input.fill('31/2/2027');
     expect([await value(page, DELIVERY), await input.getAttribute('aria-invalid')]).toEqual([null, null]);
     await input.blur();
+    await field.locator('.lz-field-error').waitFor();
     expect([await input.getAttribute('aria-invalid'), await field.locator('.lz-field-error').textContent(), await input.inputValue()]).toEqual(['true', w.notDate, '31/2/2027']);
     await input.fill('1/3/2027');
     await input.blur();

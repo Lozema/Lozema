@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { placesInArabic } from '../../docs/theme-editor/places';
+import { launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { colorPairs, halyRedPairs } from '../tokens/color-pairs';
@@ -16,7 +17,7 @@ const known = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/tokens/known-wea
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(path.join(ROOT, 'docs/library/dist/site'));
 });
 afterAll(async () => {
