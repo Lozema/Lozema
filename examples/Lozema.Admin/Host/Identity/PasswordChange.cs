@@ -37,7 +37,7 @@ public sealed class PasswordChange(PasswordSignIn passwords, IPasswordHashServic
         using (var work = new UnitOfWork(connection))
         {
             new SqlUpdate(fields.TableName)
-                .Set(fields.PasswordHash, hash).Set(fields.PasswordSalt, salt)
+                .Set(fields.PasswordHash, hash).Set(fields.PasswordSalt, salt).Set(fields.MustChangePassword, false)
                 .Set(fields.UpdateDate, DateTime.UtcNow).Set(fields.UpdateUserId, account.UserId)
                 .WhereEqual(fields.UserId, account.UserId).Execute(connection, ExpectedRows.One);
             cache.InvalidateOnCommit(work, fields);

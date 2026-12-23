@@ -11,7 +11,7 @@ namespace Lozema.Admin.Administration;
 /// <summary>
 /// Signs people in and out.
 /// </summary>
-[Route("account")]
+[Route("account"), AllowDuringAccountSetup]
 public sealed class AccountController(PasswordSignIn passwords, IUserClaimCreator claims, SavedLanguage languages,
     IUserRetrieveService users, SecondFactorService factors) : Controller
 {

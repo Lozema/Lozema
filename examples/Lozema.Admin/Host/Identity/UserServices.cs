@@ -30,6 +30,7 @@ public sealed class UserRetrieveService(ITwoLevelCache cache, ISqlConnections co
             IsActive = user.IsActive!.Value,
             PasswordHash = user.PasswordHash,
             PasswordSalt = user.PasswordSalt,
+            MustChangePassword = user.MustChangePassword == true,
         };
     }
 }
