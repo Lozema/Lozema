@@ -34,7 +34,8 @@ export function StatusHistory({ label, runs }: StatusHistoryProps) {
           </Tooltip>
         ))}
       </div>
-      <p className="lz-runs-ends lz-muted" aria-hidden="true"><span>{words.oldest}</span><span>{words.latest}</span></p>
+      {/* A few blocks are too narrow for both words, and need none. */}
+      {runs.length < 10 ? null : <p className="lz-runs-ends lz-muted" aria-hidden="true"><span>{words.oldest}</span><span>{words.latest}</span></p>}
       <ul className="lz-runs-sum">
         {TONES.map(tone => {
           const count = runs.filter(run => run.tone === tone).length;

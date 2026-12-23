@@ -2,8 +2,8 @@
 import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge } from '@lozema/react';
 import { GridRowSelectionMixin } from '@serenity-is/corelib';
-import type { Column } from '@serenity-is/sleekgrid';
-import { FilteredGrid } from '../../Shared/FilteredGrid.ts';
+import type { Column, GridOptions } from '@serenity-is/sleekgrid';
+import { ListGrid } from '@lozema/bridge/list-grid';
 import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import { toRequest, type Filters } from './productFilters.ts';
@@ -19,19 +19,20 @@ export const categoryOf = (product: Product): string => nameIn(reader.language, 
 /** The names of the columns, also for conditions and groups. */
 export const productTitle = (field: string): string => say(field === 'Price' ? `Site.Products.${field}` : `Db.Sales.Product.${field}`);
 
-/** The box of the framework has no name for a screen reader, so this one brings it. */
-function chooseAll(): HTMLElement {
+/** The box of the framework has no name for a screen reader, so this one brings it. It stands beside the box, which is hidden while the list is empty. */
+function chooseAll(): DocumentFragment {
   const box = document.createElement('span');
   box.className = 'select-all-items check-box no-float';
   const name = document.createElement('span');
   name.className = 'lz-sr';
   name.textContent = say('Site.Products.ChooseAll');
-  box.append(name);
-  return box;
+  const cell = document.createDocumentFragment();
+  cell.append(box, name);
+  return cell;
 }
 
 /** A press on the name opens the product. Rows can be chosen by those who may do something with them. */
-export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
+export class ProductsGrid extends ListGrid<Product, Filters, Options> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Sales.ProductsGrid');
   /** Set while the constructor of the framework runs, so a field of its own would empty it again. */
   private declare selection?: GridRowSelectionMixin;
@@ -41,6 +42,7 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
   protected override getInitialTitle(): string { return say('Site.Products.Title'); }
   protected override toRequest(filters: Filters) { return toRequest(filters, zone); }
 
+  protected override conditionOf(field: string) { return field.startsWith('Category') ? 'CategoryId' : field; }
   protected override usualSort() { return ['ProductId']; }
 
   /** The number is that of the loaded products, because the group can go on on the next page. */
@@ -53,11 +55,15 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
 
   protected override phoneLines(): [string, string?][] { return [[reader.language === 'en' ? 'EnglishName' : 'ArabicName', 'Price'], ['Code', 'Available'], [reader.language === 'en' ? 'CategoryEnglishName' : 'CategoryArabicName', 'Status']]; }
 
+  /** On a phone the price is a part of a card and changes on the page of the product. */
+  private get writesPrices(): boolean { return this.options.page.MayEdit && this.options.page.MayPrice && !this.isPhone; }
+  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: this.writesPrices }; }
+
   protected override createColumns(): Column<Product>[] {
     const { page, onOpen } = this.options;
     const english = reader.language === 'en';
     const columns: Column<Product>[] = [
-      { field: english ? 'EnglishName' : 'ArabicName', name: say('Site.Products.Product'), width: 260, minWidth: 140, format: ({ item }) => {
+      { field: english ? 'EnglishName' : 'ArabicName', name: say('Site.Products.Product'), width: 260, minWidth: 128, format: ({ item }) => {
         if (!item) return '';
         const open = document.createElement('button');
         open.type = 'button';
@@ -67,9 +73,9 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
         open.addEventListener('click', () => onOpen(item));
         return open;
       } },
-      { field: 'Code', name: productTitle('Code'), width: 130, minWidth: 90, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.Code}</span>) },
-      { field: english ? 'CategoryEnglishName' : 'CategoryArabicName', name: productTitle('CategoryId'), width: 150, minWidth: 85, format: ({ item }) => item ? drawn(<bdi>{categoryOf(item)}</bdi>) : '' },
-      { field: 'Price', name: productTitle('Price'), width: 140, minWidth: 105, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Price, CURRENCY, reader)}</span>) : '' },
+      { field: 'Code', name: productTitle('Code'), width: 130, minWidth: 112, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.Code}</span>) },
+      { field: english ? 'CategoryEnglishName' : 'CategoryArabicName', name: productTitle('CategoryId'), width: 150, minWidth: 117, format: ({ item }) => item ? drawn(<bdi>{categoryOf(item)}</bdi>) : '' },
+      { field: 'Price', name: productTitle('Price'), width: 140, minWidth: 105, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Price, CURRENCY, reader)}</span>) : '', ...(this.writesPrices ? { toolTip: say('Site.Products.PriceHint') } : {}) },
       { field: 'Available', name: productTitle('Available'), width: 165, minWidth: 165, format: ({ item }) => item ? drawn(<StockText page={page} product={item} />) : '' },
       { field: 'Status', name: productTitle('Status'), width: 140, minWidth: 110, format: ({ item }) => item ? drawn(<span className="host-line"><StatusBadge page={page} status={item.Status} /></span>) : '' },
       { field: 'LastChanged', name: productTitle('LastChanged'), width: 160, minWidth: 150, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastChanged)}</span>) : '' },
@@ -84,6 +90,8 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
   protected override afterInit() {
     super.afterInit();
     const { page, onSelect } = this.options;
+    /* Loaded beside the list, which does not wait for it. */
+    if (this.writesPrices) void import('./writePrices.ts').then(({ writePrices }) => writePrices(this));
     if (!page.MayEdit && !page.MayDelete) return;
     this.selection = new GridRowSelectionMixin(this);
     this.selection.onSelectionChanged.subscribe(({ count }: { count: number }) => onSelect(count));

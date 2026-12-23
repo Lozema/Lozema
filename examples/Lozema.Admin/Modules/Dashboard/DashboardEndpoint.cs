@@ -26,6 +26,13 @@ public sealed class DashboardEndpoint : ServiceEndpoint
         return figures.TopCategories(connection, request);
     }
 
+    [HttpPost, ServiceAuthorize(OrderPermissions.View)]
+    public ProgressResponse Progress(IDbConnection connection, FiguresRequest request, [FromServices] DashboardFigures figures)
+    {
+        ArgumentNullException.ThrowIfNull(figures);
+        return figures.Progress(connection, request);
+    }
+
     [HttpPost, ServiceAuthorize(ProductPermissions.View)]
     public RestockResponse Restock(IDbConnection connection) => DashboardFigures.Restock(connection);
 

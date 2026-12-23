@@ -69,6 +69,13 @@ public static class DashboardTexts
     public static readonly LocalText Month = "الشهر";
     public static readonly LocalText Longer = "عرض آخر 12 شهرًا";
     public static readonly LocalText ByStatus = "الطلبات حسب الحالة";
+    public static readonly LocalText Progress = "تقدّم الطلبات";
+    public static readonly LocalText Placed = "كل الطلبات";
+    public static readonly LocalText NotYet = "لم تصل بعد:";
+    public static readonly LocalText Enough = "منتجات بمخزون كافٍ";
+    public static readonly LocalText OfActive = "من المنتجات النشطة";
+    public static readonly LocalText OfLimit = "المتاح من الحد الأدنى";
+    public static readonly LocalText NoProducts = "لا توجد منتجات نشطة.";
     public static readonly LocalText Activity = "أحدث التغييرات";
     public static readonly LocalText AllActivity = "سجل التدقيق";
     public static readonly LocalText NoActivity = "لا توجد تغييرات بعد.";

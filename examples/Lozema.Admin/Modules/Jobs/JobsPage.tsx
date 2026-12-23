@@ -2,7 +2,7 @@
 import { formatNumber } from '@lozema/core';
 import { Button, Callout, RelativeTime, showToast, Skeleton, StatusDot, Toasts } from '@lozema/react';
 import { StatusHistory } from '@lozema/react/advanced-charts';
-import { Accordion, KeyValueList } from '@lozema/react/content';
+import { Accordion, Card, KeyValueList } from '@lozema/react/content';
 import { stringFormat, type ServiceResponse } from '@serenity-is/corelib';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -47,23 +47,24 @@ function JobCard({ job, at, onRun }: { job: Job; at: number; onRun: () => Promis
   const all = stringFormat(text('AllRuns'), number(job.Runs.length));
   const isSoon = job.NextRun !== undefined && Date.parse(job.NextRun) <= at;
   return (
-    <section className="host-card host-fields" aria-label={job.Name}>
-      <div className="host-record-head">
-        <div><h2>{job.Name}</h2><p>{job.About}</p></div>
-        <div className="host-chosen">
-          <StatusDot tone={state.tone} live={state.key === 'Running'}>{text(state.key)}</StatusDot>
-          {mayRun ? <Button icon="refresh" busy={isRunning(job)} onClick={onRun}>{text('RunNow')}</Button> : null}
-        </div>
+    <Card title={job.Name} actions={(
+      <>
+        <StatusDot tone={state.tone} live={state.key === 'Running'}>{text(state.key)}</StatusDot>
+        {mayRun ? <Button icon="refresh" busy={isRunning(job)} onClick={onRun}>{text('RunNow')}</Button> : null}
+      </>
+    )}>
+      <div className="host-fields">
+        <p>{job.About}</p>
+        <KeyValueList layout="grid" items={[
+          { label: text('Every'), value: job.IsOn ? stringFormat(text(every), number(count)) : text('Off') },
+          { label: text('LastRun'), value: last ? <RelativeTime value={last.Started} /> : null },
+          { label: text('NextRun'), value: job.NextRun ? (isSoon ? text('Soon') : <RelativeTime value={job.NextRun} />) : null },
+          { label: text('Result'), value: last?.Result },
+        ]} />
+        {ended.length ? <StatusHistory label={job.Name} runs={ended.map(run => ({ id: String(run.Id), tone: run.Failed ? 'danger' : 'success', text: `${momentText(run.Started)}, ${run.Result ?? ''}` }))} /> : null}
+        {job.Runs.length ? <Accordion items={[{ id: 'runs', title: all, content: <RunTable label={`${job.Name}: ${all}`} runs={job.Runs} /> }]} /> : null}
       </div>
-      <KeyValueList layout="grid" items={[
-        { label: text('Every'), value: job.IsOn ? stringFormat(text(every), number(count)) : text('Off') },
-        { label: text('LastRun'), value: last ? <RelativeTime value={last.Started} /> : null },
-        { label: text('NextRun'), value: job.NextRun ? (isSoon ? text('Soon') : <RelativeTime value={job.NextRun} />) : null },
-        { label: text('Result'), value: last?.Result },
-      ]} />
-      {ended.length ? <StatusHistory label={job.Name} runs={ended.map(run => ({ id: String(run.Id), tone: run.Failed ? 'danger' : 'success', text: `${momentText(run.Started)}, ${run.Result ?? ''}` }))} /> : null}
-      {job.Runs.length ? <Accordion items={[{ id: 'runs', title: all, content: <RunTable label={`${job.Name}: ${all}`} runs={job.Runs} /> }]} /> : null}
-    </section>
+    </Card>
   );
 }
 

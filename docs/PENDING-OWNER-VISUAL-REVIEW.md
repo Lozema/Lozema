@@ -35,6 +35,26 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** two columns, "before" and "after". Easier to compare many fields, but too wide for the panel and for phones.
 - **Task and pull request:** AD-05.2, #113
 
+### 3. Which notices also go by email at first
+
+![Arabic](review/3-notice-choices-ar.png) ![English](review/3-notice-choices-en.png)
+
+- **Where:** https://staging.lozema.com/account/notices/choices
+- **Question:** may every notice stay inside the application until a person asks for email?
+- **Built meanwhile:** yes. Each person chooses alone, and email starts off, so that nobody receives letters without asking.
+- **Other way:** email on from the start for changes of rights and ended sessions, because they concern security. One value in `NoticeKinds.cs`.
+- **Task and pull request:** IM-03.3 and AD-05.1, #126
+
+### 4. Settings of the system as three lines in the menu
+
+![Arabic](review/4-settings-pages-ar.png) ![English](review/4-settings-pages-en.png)
+
+- **Where:** https://staging.lozema.com/settings/company
+- **Question:** may system settings, company details and outgoing email stay three lines in the menu?
+- **Built meanwhile:** three lines, because each page is then found by its name in the menu and in the search.
+- **Other way:** one line "System settings" with three tabs. The menu becomes shorter, and two of the pages need one more click.
+- **Task and pull request:** AD-05.1, #127
+
 ### 10. Digits, calendar and first day of the week in Arabic
 
 ![Arabic](review/10-digits-and-dates-ar.png) ![English](review/10-digits-and-dates-en.png)
@@ -96,6 +116,26 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** the full name, which takes a line of its own.
 - **Task and pull request:** IM-04.4, #132
 
+### 16. Where the audit log settings and the archive stand
+
+![Arabic](review/16-audit-retention-ar.png) ![English](review/16-audit-retention-en.png)
+
+- **Where:** https://staging.lozema.com/audit/retention, opened from the line under the title of https://staging.lozema.com/audit
+- **Question:** may the page about retention and holds stay a link of the audit log, without its own line in the side menu?
+- **Built meanwhile:** a link, because few people have the right. The archive is a button above the table of the audit log, "With the archive". As one more filter it would cost a row of the table on a small window.
+- **Other way:** a line in the side menu, or a section on the page of system settings, which other people may open.
+- **Task and pull request:** AD-05.2, #117
+
+### 18. An order beside the list
+
+![Arabic](review/18-order-beside-list-ar.png) ![English](review/18-order-beside-list-en.png)
+
+- **Where:** https://staging.lozema.com/orders
+- **Question:** Should a press on an order number open the order beside the list?
+- **Built meanwhile:** Yes. On a wide screen the list keeps number, customer and status, and the order stands beside it with all its steps. On a tablet or a phone the order takes the place of the list. The link "Page of the order" still opens it alone.
+- **Other way:** The number opens the page of the order at once, as before.
+- **Task and pull request:** AD-05.3
+
 ### 17. Where the hint of a search field begins
 
 ![Arabic](review/17-search-field-ar.png) ![English](review/17-search-field-en.png)
@@ -125,6 +165,26 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Built meanwhile:** yes. The group appears only when an installed module has a page that the person may open.
 - **Other way:** a tab of the system settings, and the pages of modules at the end of the menu.
 - **Task and pull request:** module system, phase 1
+
+### 21. Prices written in the list
+
+![Arabic](review/21-prices-in-list-ar.png) ![English](review/21-prices-in-list-en.png)
+
+- **Where:** https://staging.lozema.com/products, then a double-click on a price, or F2.
+- **Question:** may a price be changed in the list of products?
+- **Built meanwhile:** yes, for those who may change prices, on a computer. A changed cell has another background and a corner until "Save" is pressed. Every change stands in the audit log.
+- **Other way:** only on the page of the product. Safer against slips, slower for many products.
+- **Task and pull request:** IM-04.4, #151
+
+### 22. Links to the sections of the Classic product page
+
+![Arabic](review/22-classic-sections-ar.png) ![English](review/22-classic-sections-en.png)
+
+- **Where:** https://staging.lozema.com/products/1, layout "Classic"
+- **Question:** should the Classic layout get a list of links to its sections, beside them?
+- **Built meanwhile:** no. The pictures show the layout as it was approved, about two screens high. The library has the part (`InPageNav`).
+- **Other way:** the links stay in sight while the page scrolls. They take width from the fields. The Tabbed layout does not need them.
+- **Task and pull request:** IM-04.3, #151
 
 ## Decided
 

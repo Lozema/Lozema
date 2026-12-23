@@ -3,6 +3,8 @@ import type { Board, PartKey } from './board.ts';
 
 export interface Figures { Orders: number; Total: number; Average: number }
 export interface Point { FirstDay: string; LastDay: string; Orders: number; Total: number }
+/** How many orders have come at least so far. */
+export interface ProgressResponse extends ServiceResponse { Placed: number; Confirmed: number; Packing: number; Shipped: number; Delivered: number }
 export interface SalesResponse extends ServiceResponse { Current: Figures; Previous: Figures; Points: Point[]; PreviousPoints: Point[] }
 export interface CategorySales { CategoryId: number; ArabicName: string; EnglishName?: string; Total: number }
 /** DashboardPageModel of the server. */

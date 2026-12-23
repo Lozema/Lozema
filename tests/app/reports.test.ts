@@ -30,8 +30,8 @@ describe.each(LANGUAGES)('%s', lang => {
     await page.getByText(w.choose).waitFor();
     await page.locator('.lz-pair input').nth(1).fill('31/12/2030');
     await page.locator('.lz-pair input').nth(1).press('Tab');
-    /* The number of orders is what the database holds, with and without the cancelled ones. */
-    const [all, sold] = sql<[number, number]>(`SELECT json_build_array(count(*), count(*) FILTER (WHERE "Status" <> 'cancelled')) FROM "Orders"`);
+    /* The number of orders is what the database holds, with and without the cancelled ones. Drafts are no orders yet. */
+    const [all, sold] = sql<[number, number]>(`SELECT json_build_array(count(*), count(*) FILTER (WHERE "Status" <> 'cancelled')) FROM "Orders" WHERE "Status" <> 'new'`);
     await expect.poll(async () => (await total.count()) && shown()).toBe(sold);
     await page.getByLabel(w.cancelled).check();
     await expect.poll(shown).toBe(all);

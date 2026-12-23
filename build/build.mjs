@@ -75,6 +75,7 @@ async function buildBridge() {
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge': path.join(dir, 'index.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-lists': path.join(dir, 'lists.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
   /* Editing, trees and endless lists, for the pages that have them. */
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-list-grid': path.join(dir, 'list-grid.ts') }, format: 'esm', minify: true, external: ['@serenity-is/corelib'] });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-rows': path.join(dir, 'rows.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
   /* From the source of the core, so that only what is used comes along. */
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge.global': path.join(dir, 'global.ts') }, format: 'iife', minify: true, alias: { '@lozema/core': path.join(ROOT, 'src/Lozema.Core/index.ts') } });
@@ -103,8 +104,8 @@ async function buildAdmin() {
     },
   };
   /* What a package offers to one page would be loaded by all of them, because a built package is one file. So the scripts take the React package from its
-     sources, and a part that few folders of pages use straight from its own file. The common parts stay together: many small files load slower. Four folders gave the lightest audit log, which is the heaviest one.
-     A part that is loaded later must import something from Shared/page.tsx. Without it the builder cuts the common file in two, and every page grows by 1 KB. */
+     sources, and a part that few folders of pages use straight from its own file. The common parts stay together: many small files load slower. Four folders gave the lightest pages when the draft of an order came.
+     A part that is loaded later takes Shared/page.tsx along, which every page has. Without it the builder cuts the common file in two, and every page grows by 1 KB. */
   const react = path.join(ROOT, 'src/Lozema.React');
   const { exports: parts } = JSON.parse(fs.readFileSync(path.join(react, 'package.json'), 'utf8'));
   const homes = new Map();
@@ -112,21 +113,34 @@ async function buildAdmin() {
     for (const name of names.split(',')) homes.set(name.trim().split(' as ').at(-1), { file, own: name.trim().split(' as ')[0] });
   const TAKEN = /^import \{([^}]*)\} from '(?:@lozema\/react|\.\.\/index)';/gm;
   const namesIn = list => list.split(',').map(name => name.trim()).filter(name => name && !name.startsWith('type '));
-  const users = new Map();
-  const homeOf = name => homes.get(name.split(' as ')[0]);
   const modules = path.join(dir, 'Modules');
+  const users = new Map();
+  const late = new Set([modules, react].flatMap(folder => fs.readdirSync(folder, { recursive: true }).filter(one => /\.tsx?$/.test(one) && !one.startsWith('node_modules')).flatMap(file =>
+    [...fs.readFileSync(path.join(folder, file), 'utf8').matchAll(/import\('(\.[^']+)'\)/g)].map(([, from]) => path.resolve(folder, path.dirname(file), from).replace(/\.tsx?$/, '')))));
+  const homeOf = name => homes.get(name.split(' as ')[0]);
   for (const file of fs.readdirSync(modules, { recursive: true }).filter(one => /\.tsx?$/.test(one)))
     for (const [, list] of fs.readFileSync(path.join(modules, file), 'utf8').matchAll(TAKEN))
       for (const name of namesIn(list)) users.set(homeOf(name).file, (users.get(homeOf(name).file) ?? new Set()).add(path.dirname(file)));
   const MOST_RARE = 4;
-  /* Every list has it and no other page does. */
-  const OF_LISTS = './filters/FilterBar';
-  const isRareFile = file => { if (file === OF_LISTS) return true; const by = users.get(file) ?? new Set(); return by.size <= MOST_RARE && !by.has('Shared'); };
+  /* Every list has the first one and no other page does. Lists have no form, so they do not load the second one, which sums up its errors. */
+  const APART = ['./filters/FilterBar', './forms/ErrorSummary'];
+  const isRareFile = file => { const by = users.get(file) ?? new Set(); return APART.includes(file) || (by.size <= MOST_RARE && !by.has('Shared')); };
   const isRare = name => isRareFile(homeOf(name).file);
-  /* The same for the parts that are packages of their own: a key figure must not bring the charts along. */
-  const GROUP = /^import \{([^}]*)\} from '@lozema\/react(\/[\w-]+)';/gm;
+  /* Most dates are typed, so the pages load the calendar when it is first opened. */
+  const calendar = path.join(react, 'dates/CalendarPanel.tsx');
+  late.add(calendar.replace(/\.tsx$/, ''));
+  const calendarLater = `import { useEffect, useState } from 'react'; import { jsx } from 'react/jsx-runtime';
+    let Loaded;
+    export function CalendarPanel(props) {
+      const [Panel, setPanel] = useState(() => Loaded);
+      useEffect(() => { if (!Loaded) import(${JSON.stringify(calendar)}).then(part => { Loaded = part.CalendarPanel; setPanel(() => Loaded); }); }, []);
+      return Panel ? jsx(Panel, props) : null;
+    }`;
+  const isLate = file => late.has(file.replace(/\.tsx?$/, ''));
+  /* The same file by file for the parts that are packages of their own: a key figure must not bring the charts along, nor a list that loads while scrolling the cell editors. */
+  const GROUP = /^import \{([^}]*)\} from '@lozema\/(react\/[\w-]+|bridge\/rows)';/gm;
   const takeFromGroup = (_, list, group) => {
-    const source = path.join(react, parts[`.${group}`].types);
+    const source = group === 'bridge/rows' ? path.join(ROOT, 'src/Lozema.Bridge/rows.ts') : path.join(react, parts[group.replace('react', '.')].types);
     const own = new Map([...fs.readFileSync(source, 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm)].flatMap(([, names, file]) => names.split(',').map(name => [name.trim(), file])));
     return namesIn(list).map(name => `import { ${name} } from ${JSON.stringify(path.join(path.dirname(source), own.get(name.split(' as ')[0])))};`).join(' ');
   };
@@ -148,10 +162,12 @@ async function buildAdmin() {
     name: 'react-package-from-source',
     setup(build) {
       build.onResolve({ filter: /^@lozema\/react(\/|$)/ }, ({ path: name }) => ({ path: path.join(react, parts[name.replace('@lozema/react', '.')].types), sideEffects: false }));
+      build.onResolve({ filter: /^\.\/CalendarPanel$/ }, () => ({ path: 'calendar', namespace: 'later' }));
+      build.onLoad({ filter: /.*/, namespace: 'later' }, () => ({ contents: calendarLater, resolveDir: react }));
       build.onLoad({ filter: /Lozema\.React.index\.ts$/ }, ({ path: file }) => ({ loader: 'ts', contents: fs.readFileSync(file, 'utf8').replace(/^export .* from '([^']+)';$/gm, (line, from) => (isRareFile(from) ? '' : line)) }));
       build.onLoad({ filter: /(Modules|Lozema\.React).*\.tsx?$/ }, ({ path: file }) => ({
         loader: file.endsWith('x') ? 'tsx' : 'ts',
-        contents: fs.readFileSync(file, 'utf8').replace(GROUP, takeFromGroup).replace(TAKEN, (_, list) => {
+        contents: (isLate(file) ? `import ${JSON.stringify(path.join(modules, 'Shared/page.tsx'))}; ` : '') + fs.readFileSync(file, 'utf8').replace(GROUP, takeFromGroup).replace(TAKEN, (_, list) => {
           const names = namesIn(list);
           const common = names.filter(name => !isRare(name));
           return [...(common.length ? [`import { ${common.join(', ')} } from '@lozema/react';`] : []), ...names.filter(isRare).map(name => `import { ${homeOf(name).own} as ${name.split(' as ').at(-1)} } from ${JSON.stringify(path.join(react, homeOf(name).file))};`)].join(' ');
@@ -161,6 +177,8 @@ async function buildAdmin() {
   };
   /* Scripts of the type module are always read as UTF-8, so Arabic needs no escapes. */
   await esbuild.build({ ...shared, entryPoints: [...pages.map(file => ({ in: path.join(dir, 'Modules', file), out: file.replace(/\.tsx?$/, '') })), ...Object.keys(texts).map(language => ({ in: `words:${language}`, out: `words/${language}` }))], outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, charset: 'utf8', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromPage, oneLanguage, fromSource] });
+  /* Alone, because it opens on every page, also on those without the framework and without React. It loads only when a session is about to end. */
+  await esbuild.build({ ...shared, entryPoints: [path.join(dir, 'Modules/Administration/Account/sessionNotice.tsx')], outdir: path.join(out, 'session'), format: 'esm', minify: true, charset: 'utf8', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromSource] });
 }
 
 const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildExamples, 'docs/library/examples/main.tsx'], [buildBridge, 'src/Lozema.Bridge/index.css'], [buildAdmin, 'examples/Lozema.Admin/package.json']];

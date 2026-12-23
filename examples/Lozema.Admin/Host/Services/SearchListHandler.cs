@@ -13,8 +13,11 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
     /// <summary>Texts to search besides the quick search fields, in SQL as their index is written, unless the request names one field.</summary>
     protected virtual IEnumerable<string> OtherTexts => [];
 
-    /// <summary>The table has a column "SearchText", which the database fills with the searching copies of all quick search fields.</summary>
+    /// <summary>The database keeps the searching copies of all quick search fields and other texts together, see <see cref="IsInSearchText"/>.</summary>
     protected virtual bool HasSearchText => false;
+
+    /// <summary>Whether that text holds a word, in SQL. Usually it is a column of the table.</summary>
+    protected virtual string IsInSearchText(string pattern) => $"T0.\"SearchText\" LIKE {pattern}";
 
     /// <summary>
     /// Values that a row asks from another table. One by one that is quick for the rows of a page. To sort or filter by them, and for
@@ -166,11 +169,11 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
         foreach (var word in words)
         {
             var name = query.AddParam(word).Name;
-            BaseCriteria anyField = isCopied ? new Criteria($"T0.\"SearchText\" LIKE {ArabicSearch.PatternFunction}({name})") : Criteria.Empty;
+            BaseCriteria anyField = isCopied ? new Criteria(IsInSearchText($"{ArabicSearch.PatternFunction}({name})")) : Criteria.Empty;
             // The indexes hold groups of three letters. For less they return every row, one after the other, so the text is written in a
             // way that no index has, and PostgreSQL reads the table with several processes instead.
             var withoutIndex = word.Length < 3 ? " || ''" : "";
-            foreach (var text in isCopied ? OtherTexts : searched)
+            foreach (var text in isCopied ? [] : searched)
                 anyField |= new Criteria($"({ArabicSearch.TextFunction}({text}){withoutIndex}) LIKE {ArabicSearch.PatternFunction}({name})");
             everyWord &= ~anyField;
         }

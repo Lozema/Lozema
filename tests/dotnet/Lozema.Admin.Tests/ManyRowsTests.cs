@@ -119,6 +119,7 @@ public sealed class ManyRowsTests(AdminServer first, ITestOutputHelper output)
         {
             yield return ("Dashboard/Sales", new { Days = days, TimeZone = "Asia/Riyadh" });
             yield return ("Dashboard/TopCategories", new { Days = days, TimeZone = "Asia/Riyadh" });
+            yield return ("Dashboard/Progress", new { Days = days, TimeZone = "Asia/Riyadh" });
         }
     }
 

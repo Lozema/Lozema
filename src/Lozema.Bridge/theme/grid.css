@@ -229,3 +229,9 @@
   color: var(--lozema-text-secondary);
   font-size: var(--lozema-control-font);
 }
+/* `ListGrid` measures the width of a scroll bar with the first one. On a phone each record is a card in one column. */
+.lz-list-scroll { position: absolute; overflow: scroll; }
+.slick-row > .slick-cell.lz-list-card { padding-block: var(--lozema-space-2); line-height: 1.625rem; }
+.lz-list-card > div > div { display: flex; gap: var(--lozema-space-3); justify-content: space-between; block-size: 1.625rem; }
+.lz-list-card > div > div > * { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.lz-list-card > div > div > :last-child:not(:first-child) { flex: none; }

@@ -110,6 +110,7 @@ public static class MailTexts
     public static readonly LocalText Host = "عنوان الخادم";
     public static readonly LocalText HostHint = "مثل smtp.example.com";
     public static readonly LocalText Port = "المنفذ";
+    public static readonly LocalText PortHint = "الافتراضي: {0}.";
     public static readonly LocalText Security = "حماية الاتصال";
     public static readonly LocalText StartTls = "STARTTLS، غالبًا المنفذ 587";
     public static readonly LocalText Tls = "TLS، غالبًا المنفذ 465";

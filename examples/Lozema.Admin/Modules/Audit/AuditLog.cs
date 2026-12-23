@@ -6,7 +6,7 @@ namespace Lozema.Admin.Audit;
 
 /// <summary>
 /// SEC-14. Writes who changed what, in the transaction of the change: either both are stored or neither. Entries are never
-/// deleted, until the owner decides how long they are kept (approval-checklist.md).
+/// deleted: old ones move to an archive (AuditArchiver), and the period of AuditRetention only counts what has reached its end.
 /// </summary>
 public sealed class AuditLog(IUserAccessor users, IHttpContextAccessor http)
 {

@@ -19,6 +19,8 @@ public static class SettingsPermissions
 public sealed class SystemSettingsRow : Row<SystemSettingsRow.RowFields>, IIdRow
 {
     public const int OnlyId = 1;
+    /// <summary>What the migration writes, and what the page names as the default.</summary>
+    public const int DefaultMinutes = 30;
 
     [DisplayText("الرقم"), PrimaryKey, IdProperty, NotNull]
     public int? SystemSettingsId { get => fields.SystemSettingsId[this]; set => fields.SystemSettingsId[this] = value; }

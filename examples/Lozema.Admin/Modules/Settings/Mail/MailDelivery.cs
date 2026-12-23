@@ -147,6 +147,8 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
     {
         var message = new MimeMessage { Subject = subject };
         message.From.Add(new MailboxAddress(server.FromName ?? "", server.FromAddress));
+        if (server.ReplyTo is not null)
+            message.ReplyTo.Add(new MailboxAddress("", server.ReplyTo));
         message.To.Add(new MailboxAddress(toName ?? "", toAddress));
         var text = string.Join("\n\n", [.. content.Paragraphs, .. content.Link is null ? [] : new[] { content.Link }, .. content.After ?? []]);
         message.Body = new MultipartAlternative { new TextPart(TextFormat.Plain) { Text = text }, new TextPart(TextFormat.Html) { Text = Html(content) } };

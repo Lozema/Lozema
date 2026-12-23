@@ -56,12 +56,24 @@ public sealed class TopCategoriesResponse : ServiceResponse
     public required IReadOnlyList<CategorySales> Categories { get; init; }
 }
 
+public sealed class ProgressResponse : ServiceResponse
+{
+    /// <summary>How many orders of the period were confirmed or have gone further, and so on. An order that is packed was confirmed too.</summary>
+    public required int Placed { get; init; }
+    public required int Confirmed { get; init; }
+    public required int Packing { get; init; }
+    public required int Shipped { get; init; }
+    public required int Delivered { get; init; }
+}
+
 public sealed class RestockResponse : ServiceResponse
 {
+    /// <summary>All that are on sale.</summary>
+    public required int Active { get; init; }
     public required int Products { get; init; }
 }
 
-/// <summary>WF-1. Every figure is read from the stored orders and products at that moment. A cancelled order is no sale.</summary>
+/// <summary>WF-1. Every figure is read from the stored orders and products at that moment. A cancelled order is no sale, and a draft (new) is none yet.</summary>
 public sealed class DashboardFigures(TimeProvider clock)
 {
     private const int MostCategories = 6;
@@ -75,12 +87,13 @@ public sealed class DashboardFigures(TimeProvider clock)
         // The limits are read once, in a query of their own. Written into the call they would be read again for every order.
         var found = connection.Query<Slot>("""
             SELECT width_bucket("OrderDate", (SELECT string_to_array(@limits, ',')::timestamptz[])) AS "Part", count(*)::int AS "Orders", sum("Total") AS "Total"
-            FROM "Orders" WHERE "OrderDate" >= @start AND "OrderDate" < @end AND "Status" <> @cancelled GROUP BY 1
+            FROM "Orders" WHERE "OrderDate" >= @start AND "OrderDate" < @end AND "Status" NOT IN (@draft, @cancelled) GROUP BY 1
             """, new
         {
             limits = string.Join(',', limits.Select(limit => limit.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture))),
             start = limits[0],
             end = limits[^1],
+            draft = OrderStatus.New,
             cancelled = OrderStatus.Cancelled,
         }).ToDictionary(slot => slot.Part);
 
@@ -114,10 +127,29 @@ public sealed class DashboardFigures(TimeProvider clock)
                 SELECT c."CategoryId", c."ArabicName", c."EnglishName", sold."Total"
                 FROM (SELECT p."CategoryId", sum(l."Quantity" * l."Price") AS "Total"
                     FROM "Orders" o JOIN "OrderLines" l ON l."OrderId" = o."OrderId" JOIN "Products" p ON p."ProductId" = l."ProductId"
-                    WHERE o."OrderDate" >= @start AND o."OrderDate" < @end AND o."Status" <> @cancelled GROUP BY p."CategoryId") sold
+                    WHERE o."OrderDate" >= @start AND o."OrderDate" < @end AND o."Status" NOT IN (@draft, @cancelled) GROUP BY p."CategoryId") sold
                     JOIN "Categories" c ON c."CategoryId" = sold."CategoryId"
                 WHERE sold."Total" > 0 ORDER BY sold."Total" DESC, c."CategoryId" LIMIT @most
-                """, new { start = period[0].Start, end = period[^1].End, cancelled = OrderStatus.Cancelled, most = MostCategories })],
+                """, new { start = period[0].Start, end = period[^1].End, draft = OrderStatus.New, cancelled = OrderStatus.Cancelled, most = MostCategories })],
+        };
+    }
+
+    /// <summary>How far the orders of the period have come. The steps follow one another, so the status of an order says which ones it has behind it.</summary>
+    public ProgressResponse Progress(IDbConnection connection, FiguresRequest request)
+    {
+        var period = Period(request).Current;
+        var found = connection.Query<OrderCount>("""
+            SELECT "Status", count(*)::int AS "Orders" FROM "Orders"
+            WHERE "OrderDate" >= @start AND "OrderDate" < @end AND "Status" <> @cancelled GROUP BY 1
+            """, new { start = period[0].Start, end = period[^1].End, cancelled = OrderStatus.Cancelled }).ToDictionary(count => count.Status!, count => count.Orders);
+        int From(params string[] statuses) => statuses.Sum(status => found.GetValueOrDefault(status));
+        return new()
+        {
+            Placed = found.Values.Sum(),
+            Confirmed = From(OrderStatus.Confirmed, OrderStatus.Packing, OrderStatus.Shipped, OrderStatus.Done),
+            Packing = From(OrderStatus.Packing, OrderStatus.Shipped, OrderStatus.Done),
+            Shipped = From(OrderStatus.Shipped, OrderStatus.Done),
+            Delivered = From(OrderStatus.Done),
         };
     }
 
@@ -127,6 +159,7 @@ public sealed class DashboardFigures(TimeProvider clock)
         // From the sums that the database keeps. As a condition on the row the stock would be added up for every product alone, twice.
         return new()
         {
+            Active = connection.Count<ProductRow>(ProductRow.Fields.Status == ProductStatus.Active),
             Products = connection.Query<int>($"""
                 SELECT count(*)::int FROM "Products" T0 JOIN ({ProductRow.AllStock}) allStock ON allStock."ProductId" = T0."ProductId"
                 WHERE T0."Status" = @active AND {ProductRow.StockStateOf(ProductRow.AvailableIn("allStock"))} IN (@low, @out)
