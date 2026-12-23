@@ -43,7 +43,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `migrate-down <version> --accept-data-loss` | Goes back to a version; `0` removes every table and its data |
 | `create-admin <username>` | Creates the first administrator, and refuses when there is one |
 | `second-step-off <username>` | For a person who lost both the phone and the recovery codes. Ends all their sessions |
-| `demo-data` | Adds 500 invented people, the roles manager, editor and viewer with their rights, and 68 invented products in 8 categories with 520 orders. Prints one password for `demo-manager`, `demo-editor` and `demo-viewer`, or takes `Lozema_DemoPassword`. Refuses when the database has people besides administrators |
+| `demo-data` | Adds 500 invented people, the roles manager, editor and viewer with their rights, and 68 invented products in 8 categories with 520 orders. Prints one password for `demo-manager`, `demo-editor` and `demo-viewer`, or takes `Lozema_DemoPassword`. A second run finds them, adds nothing and still succeeds. Refuses when the database has other people besides administrators, and always when `ASPNETCORE_ENVIRONMENT` is `Production` |
 
 `/health/live` answers when the process runs. `/health/ready` also needs the database with every migration.
 
@@ -57,6 +57,12 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Modules/Audit/` | Who changed what |
 | `Modules/Texts/` | The texts of the interface in both languages, and what is missing |
 | `Modules/Sales/` | Products, categories and orders |
+| `Modules/Settings/` | What each person chose: theme, table density, page layout |
+| `Modules/Dashboard/` | The figures of the dashboard |
+
+## A page in the menu
+
+Every page of a signed-in person stands in the header and side menu of `Host/Views/_Shell.cshtml`, so a view writes only its content and no `<main>`. Its line in `Host/MainMenu.cs` puts it into the menu, with an icon and the right that it asks for; a test opens each of them. The theme and the closed menu are saved with the account by `wwwroot/host/shell.js`. Icons come from `@LozemaIcons.Of("name")`.
 
 ## Languages
 
@@ -66,7 +72,7 @@ Arabic texts are written in the code, next to what they describe; `Host/SourceLa
 
 ### Changing texts in the application
 
-People with the right `Texts:Translate` change the texts of the interface without a new version. A changed text is saved in `SavedTexts` and written to the audit log. Emptying it brings back the one that comes with the application. The places that the code fills in, such as `{0}`, must stay, and HTML tags are refused. The change shows at the next page of the server that saved it; **other servers show it after a restart**.
+People with the right `Texts:Translate` change the texts of the interface without a new version. A changed text is saved in `SavedTexts` and written to the audit log. Emptying it brings back the one that comes with the application. The places that the code fills in, such as `{0}`, must stay, and an HTML tag must be one that the shipped text has, letter for letter. The change shows at the next page of the server that saved it; **other servers show it after a restart**.
 
 When a page needs a text that its language does not have, it shows the other language, and the text is noted once in `MissingTexts` and in the server log. Texts that only scripts use are not noted, but the list of missing texts holds them too, because it compares the two languages.
 
@@ -94,9 +100,25 @@ People can turn on a second step with any authenticator app. The secret is encry
 - Fields that are never sent out (`MinSelectLevel.Never`) are never logged. `Audited(KeepValues = false)` writes that a field changed, without its values; passwords and recovery codes use that.
 - Changes have no names in a language: a screen shows the field in the language of its reader. Moments are in UTC.
 - Not logged: signing in and out, which `Sessions` holds; the chosen language; everything that `demo-data` adds.
-- Nothing removes old entries yet. How long they are kept is an open decision of the owner.
+- Entries are never deleted. That is the safe state until the owner decides how long they are kept.
 
 `tests/browser/data/audit-entries.json` holds entries that this code saved. After a wanted change, write it again with `LOZEMA_WRITE_SAMPLES=1` and the tests of this application.
+
+## Choices of each person
+
+`/account/appearance` is the page, `Services/Settings/Preference/Retrieve` and `Update` are the services. `Update` takes only what changes (`Choices`) and the names that go back to the default (`Reset`), so each choice is independent of the others. A column without a value is the default.
+
+The layout writes the choices on the `html` element, and styles and scripts read them there:
+
+| Attribute | Values |
+| --- | --- |
+| `data-lz-theme` | A theme, or `contrast`. With "dark when my device is dark", a small script changes it to `azure-dark` |
+| `data-grid-density` | `compact` (default), `comfortable` |
+| `data-record-layout` | `tabbed` (default), `classic` |
+
+## State of the modules
+
+The first page lists every module as ready, incomplete or not available yet, from `Host/ModuleStates.cs`. Change its line in the pull request that changes the module.
 
 ## Rules
 
@@ -126,11 +148,25 @@ The tables have the fields of today's product and order pages and no others. A f
 | `Product/Update`, `Product/SetStatus`, `Category/Create` | `Products:Edit`; price, cost and tax also need `Products:Price`, stock and its limit `Products:Stock` |
 | `Product/Create` | `Products:Edit` and `Products:Price`, because a product has a price from the start |
 | `Product/Delete` | `Products:Delete` |
-| `Order/List`, `Order/Retrieve` | `Orders:View` |
+| `Order/List`, `Order/Retrieve`, `Order/CountByStatus` | `Orders:View` |
 | `Order/Update` | `Orders:ChangeStatus`; cancelling needs `Orders:Cancel` |
 
 - **Two people, one record.** `Update` must send the `Version` that was read. When somebody saved in between, the answer is the error `ConcurrencyConflict` and nothing is saved; `Retrieve` then has `LastChangedBy` and `LastChanged`. For a product, `IgnoreConcurrencyVersion` overwrites on purpose. An order has no such way.
 - **Several products at once.** `SetStatus` and `Delete` take up to 100 products. The ones that are refused come back in `Failed` with the reason, and the others are done. To undo a status change, send `Changed` back with `Status` and `WasStatus` swapped.
 - A product in an open order is not deleted. The lines of finished orders stay and lose only the link to the product.
 - An order goes one step forward, or one back. It can be cancelled until it is shipped, and that is final. No service adds an order.
-- Not decided, and not done: what an order or its cancellation does to the stock, and telling the customer.
+- An order or its cancellation does not change the stock, and no customer is told. That is the safe state until the owner decides.
+
+## Dashboard
+
+Each part has its own service, so one can fail, or be refused, without the others. The latest orders and the products low in stock are the ordinary lists.
+
+| Service, under `Services/Dashboard/` | Right | Answer |
+| --- | --- | --- |
+| `Sales` | `Orders:View` | Orders, total with tax and average, for the period and the one before, and the points of the chart |
+| `TopCategories` | `Orders:View` and `Products:View` | The six categories that sold most, before tax. Lines of deleted products are left out |
+| `Restock` | `Products:View` | Products on sale that are out of stock or below their limit |
+
+- `Days` is 7, 30, 90 or 365, and the period ends today. A year is this month and the eleven before it, so its bars add up to its total.
+- `TimeZone` is required, such as `Asia/Riyadh`: it decides when a day begins. `Start` and `End` in the answer open the list of orders with the same period.
+- Cancelled orders are not counted.

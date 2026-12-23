@@ -1,0 +1,223 @@
+import { isThemeId, defaultTheme, shownTheme, type ThemeChoice } from '../../themes/themes';
+import { startLogo } from '../../logo/logo';
+import { place } from '../actions/place';
+import { openModal } from '../overlays/modals';
+
+/* Makes the frame of a page work from plain HTML. shell.md shows the markup. The words are all in the page. */
+
+export type SideChoice = 'open' | 'closed';
+const YEAR_S = 31_536_000;
+/* Cookies, because the server then draws the page as the person left it, and nothing jumps. They hold no personal data. */
+const save = (name: string, value: string) => {
+  document.cookie = `${name}=${value}; path=/; max-age=${YEAR_S}; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
+};
+const saved = (name: string) => document.cookie.split('; ').find(c => c.startsWith(`${name}=`))?.slice(name.length + 1);
+const tell = (name: string, detail: unknown) => document.dispatchEvent(new CustomEvent(name, { detail }));
+
+const THEME = 'lozema-theme';
+/** What the person chose on this device: `haly`, or `haly.contrast`, or `haly.device`. */
+export const savedTheme = (): ThemeChoice => {
+  const [theme, mode] = (saved(THEME) ?? '').split('.');
+  return { theme: isThemeId(theme) ? theme : defaultTheme, contrast: mode === 'contrast', device: mode === 'device' };
+};
+const deviceIsDark = () => matchMedia('(prefers-color-scheme: dark)');
+const showTheme = (choice: ThemeChoice) => {
+  document.documentElement.dataset['lzTheme'] = shownTheme(choice, deviceIsDark().matches);
+  for (const button of document.querySelectorAll<HTMLElement>('[data-lz-choose-theme]')) {
+    const value = button.dataset['lzChooseTheme'];
+    button.setAttribute('aria-pressed', String(choice.contrast ? value === 'contrast' : choice.device ? value === 'device' : value === choice.theme));
+  }
+};
+/** Shows a theme, keeps it on this device and tells the page with the event `lozema:theme`, so that it can be stored with the account. */
+export const chooseTheme = (choice: ThemeChoice): void => {
+  save(THEME, choice.theme + (choice.contrast ? '.contrast' : choice.device ? '.device' : ''));
+  showTheme(choice);
+  tell('lozema:theme', choice);
+};
+
+interface Entry { url: string | null }
+interface Navigation { entries: () => Entry[]; currentEntry: { index: number } | null }
+const isSkipped = (url: string, skip: string) => skip.split(' ').some(path => path && new URL(url).pathname === new URL(path, location.href).pathname);
+/* The browser lists the pages of this application only, so the way back never leaves it. Older browsers name the page before this one. */
+const pageBefore = (skip: string): boolean => {
+  const { navigation } = window as unknown as { navigation?: Navigation };
+  const before = navigation ? (navigation.entries()[(navigation.currentEntry?.index ?? 0) - 1]?.url ?? '') : history.length > 1 ? document.referrer : '';
+  return before.startsWith(`${location.origin}/`) && !isSkipped(before, skip);
+};
+/**
+ * Goes to the page before this one in the application, or to `home`. A page with unsaved changes can stop it:
+ * it listens for `lozema:leave` on the document and calls `preventDefault`.
+ */
+export const goBack = (home = '/', skip = ''): void => {
+  if (!document.dispatchEvent(new CustomEvent('lozema:leave', { cancelable: true }))) return;
+  if (pageBefore(skip)) history.back();
+  else location.assign(home);
+};
+
+const WIDE = '(min-width: 1200px)';
+const closest = (event: Event, selector: string) => (event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null);
+
+/** Starts the frame: side menu, drawer, back arrow, lists of the header, theme choice and the names beside icons. Returns a function that ends it. */
+export const startShell = (): (() => void) => {
+  const ending = new AbortController();
+  const { signal } = ending;
+  const app = document.body;
+  const side = document.querySelector<HTMLElement>('.lz-shell > .lz-side');
+  const wide = matchMedia(WIDE);
+  const isClosed = () => app.dataset['lzSide'] === 'closed';
+
+  /* ---------- side menu and drawer ---------- */
+  const buttons = () => document.querySelectorAll<HTMLElement>('[data-lz-toggle-side]');
+  const showState = () => {
+    for (const button of buttons()) button.setAttribute('aria-expanded', String(wide.matches && !isClosed()));
+  };
+  let closeDrawer: (() => void) | null = null;
+  const openDrawer = (from: HTMLElement) => {
+    if (!side || closeDrawer) return;
+    const drawer = document.createElement('dialog');
+    drawer.className = 'lz-dialog lz-drawer lz-arrive';
+    drawer.setAttribute('aria-label', from.getAttribute('aria-label') ?? '');
+    /* The same menu moves in and out again. A copy would double its ids and forget what is open. */
+    const { parentElement: home } = side;
+    drawer.append(side);
+    document.body.append(drawer);
+    const giveBack = openModal(drawer, from);
+    (side.querySelector<HTMLElement>('.lz-nav [aria-current]') ?? side.querySelector<HTMLElement>('a'))?.focus();
+    closeDrawer = () => {
+      closeDrawer = null;
+      home?.prepend(side);
+      giveBack();
+      drawer.remove();
+    };
+    drawer.addEventListener('cancel', event => {
+      event.preventDefault();
+      closeDrawer?.();
+    });
+    drawer.addEventListener('close', () => closeDrawer?.());
+    /* The dialog is as large as its menu, so a press on the dialog itself is a press beside it. */
+    drawer.addEventListener('click', event => {
+      if (event.target === drawer || closest(event, 'a, [data-lz-close]')) closeDrawer?.();
+    });
+  };
+  const toggleSide = (button: HTMLElement) => {
+    if (!wide.matches) {
+      openDrawer(button);
+      return;
+    }
+    const next: SideChoice = isClosed() ? 'open' : 'closed';
+    app.dataset['lzSide'] = next;
+    save('lozema-side', next);
+    showState();
+    tell('lozema:side', next);
+  };
+  wide.addEventListener('change', () => {
+    if (wide.matches) closeDrawer?.();
+    showState();
+  }, { signal });
+
+  /* ---------- lists of the header ---------- */
+  const listOf = (button: HTMLElement | null) => document.getElementById(button?.getAttribute('popovertarget') ?? '');
+  const placeList = (button: HTMLElement) => {
+    const list = listOf(button);
+    if (list?.matches(':popover-open')) place(list, button);
+  };
+  const placeLists = () => {
+    for (const button of document.querySelectorAll<HTMLElement>('[popovertarget]')) placeList(button);
+  };
+  document.addEventListener('toggle', placeLists, { signal, capture: true });
+  window.addEventListener('scroll', placeLists, { signal, capture: true, passive: true });
+  window.addEventListener('resize', placeLists, { signal });
+
+  /* ---------- back ---------- */
+  const back = document.querySelector<HTMLButtonElement>('[data-lz-back]');
+  const [home = '/', skip = ''] = [back?.dataset['lzBack'] || '/', back?.dataset['lzBackSkip']];
+  const showBack = () => {
+    if (back) back.disabled = !pageBefore(skip) && location.pathname === new URL(home, location.href).pathname;
+  };
+  /* A page that comes back from the memory of the browser is not started again. */
+  window.addEventListener('pageshow', showBack, { signal });
+  window.addEventListener('popstate', showBack, { signal });
+
+  document.addEventListener('click', event => {
+    const toggle = closest(event, '[data-lz-toggle-side]');
+    if (toggle) toggleSide(toggle);
+    if (closest(event, '[data-lz-back]')) goBack(home, skip);
+    const value = closest(event, '[data-lz-choose-theme]')?.dataset['lzChooseTheme'];
+    const { theme } = savedTheme();
+    if (value === 'contrast' || value === 'device') chooseTheme({ theme, [value]: true });
+    else if (isThemeId(value)) chooseTheme({ theme: value });
+    /* Before the list is painted, or it would show for a moment in the corner. */
+    const opener = closest(event, '[popovertarget]');
+    if (opener) requestAnimationFrame(() => placeList(opener));
+  }, { signal });
+  document.addEventListener('keydown', event => {
+    /* Down and Up walk through an open list. Tab works too. */
+    const opener = closest(event, '[popovertarget]');
+    const list = closest(event, '.lz-list-pop') ?? (event.key === 'ArrowDown' && listOf(opener)?.matches(':popover-open') ? listOf(opener) : null);
+    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    if (!list || !step) return;
+    const items = [...list.querySelectorAll<HTMLElement>('.lz-item')].filter(item => item.checkVisibility());
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    event.preventDefault();
+    items.at(at < 0 ? 0 : (at + step) % items.length)?.focus();
+  }, { signal });
+
+  /* ---------- the name beside an icon ---------- */
+  const tip = document.createElement('div');
+  tip.className = 'lz-pop lz-tip';
+  tip.popover = 'manual';
+  /* The name of the icon says the same. */
+  tip.ariaHidden = 'true';
+  document.body.append(tip);
+  let hiding = 0;
+  let showing = 0;
+  const hideTip = () => {
+    clearTimeout(hiding);
+    cancelAnimationFrame(showing);
+    if (tip.matches(':popover-open')) tip.hidePopover();
+  };
+  const showTip = (event: Event) => {
+    const icon = closest(event, '[data-lz-name], .lz-side .lz-nav a');
+    if (icon && (event.type !== 'focusin' || icon.matches(':focus-visible'))) {
+      const words = icon.querySelector<HTMLElement>(':scope > :is(.lz-sr, span)');
+      /* An open menu shows its names already. */
+      if (icon.matches('.lz-nav a') && (words?.offsetWidth ?? 0) > 1) return;
+      hideTip();
+      /* A list that closes gives the focus back while it is still closing, and the browser refuses to open anything until it is done. */
+      showing = requestAnimationFrame(() => {
+        if (!icon.isConnected || listOf(icon)?.matches(':popover-open')) return;
+        tip.textContent = icon.getAttribute('aria-label') ?? words?.textContent ?? '';
+        (icon.closest('dialog') ?? document.body).append(tip);
+        tip.showPopover();
+        place(tip, icon, icon.closest('.lz-side') ? 'inline-end' : 'block-end');
+      });
+    } else if (closest(event, '.lz-tip')) clearTimeout(hiding);
+    else if (tip.matches(':popover-open')) {
+      clearTimeout(hiding);
+      hiding = window.setTimeout(hideTip, 150);
+    }
+  };
+  document.addEventListener('pointerover', event => {
+    if (event.pointerType === 'mouse') showTip(event);
+  }, { signal });
+  document.addEventListener('focusin', showTip, { signal });
+  document.addEventListener('click', hideTip, { signal });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') hideTip();
+  }, { signal });
+
+  const dark = deviceIsDark();
+  dark.addEventListener('change', () => showTheme(savedTheme()), { signal });
+  if (saved(THEME)) showTheme(savedTheme());
+  showState();
+  showBack();
+  const logo = document.querySelector('.lz-top .lz-logo');
+  const stopLogo = logo ? startLogo(logo) : undefined;
+  return () => {
+    ending.abort();
+    closeDrawer?.();
+    stopLogo?.();
+    hideTip();
+    tip.remove();
+  };
+};

@@ -9,7 +9,7 @@ namespace Lozema.Admin.Host.Database;
 /// Invented people, roles, products and orders, to try the screens with. It is a command and not a migration, so a real database never gets them by
 /// updating. Every address ends in example.com, which belongs to nobody.
 /// </summary>
-public sealed class DemoData(ISqlConnections connections, IPasswordHashService hashes, IPasswordStrengthValidator strength, IConfiguration settings)
+public sealed class DemoData(ISqlConnections connections, IPasswordHashService hashes, IPasswordStrengthValidator strength, IConfiguration settings, IHostEnvironment environment)
 {
     public const int PeopleCount = 500;
 
@@ -36,11 +36,16 @@ public sealed class DemoData(ISqlConnections connections, IPasswordHashService h
     private static readonly string[] LastNames =
         ["النموذجي", "التجريبية", "المثال", "العيّنة", "الافتراضي", "الخيالية", "المؤقت", "Example", "Sample", "Placeholder", "Testman"];
 
-    /// <summary>Returns the password of the accounts in <see cref="Accounts"/>. Nobody can sign in as one of the other people.</summary>
-    public string Add(string? password)
+    /// <summary>
+    /// Returns the password of the accounts in <see cref="Accounts"/>, or null when this database has the invented data already, so a
+    /// deployment may ask for it each time. Nobody can sign in as one of the other people.
+    /// </summary>
+    public string? Add(string? password)
     {
         if (!settings.GetValue<bool>("Database:AllowDemoData"))
             throw new ValidationError("DemoDataNotAllowed", "Invented people are only for test databases. Set Database:AllowDemoData to true for this one.");
+        if (environment.IsProduction())
+            throw new ValidationError("DemoDataInProduction", "Invented people are never added in the environment Production.");
         if (password is null)
             password = Passwords.Random();
         else
@@ -49,6 +54,8 @@ public sealed class DemoData(ISqlConnections connections, IPasswordHashService h
         using var connection = connections.NewFor<UserRow>();
         using var work = new UnitOfWork(connection);
         connection.Execute($"""LOCK TABLE "{UserRow.Fields.TableName}" IN SHARE ROW EXCLUSIVE MODE""");
+        if (connection.Exists<UserRow>(UserRow.Fields.Username == Accounts[0].Username))
+            return null;
         var everyone = connection.Count<UserRow>();
         var administrators = connection.Count<UserRoleRow>(UserRoleRow.Fields.RoleKey == RoleKeys.Administrator);
         if (everyone > administrators)
