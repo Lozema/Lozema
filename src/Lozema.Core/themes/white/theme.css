@@ -57,6 +57,7 @@
   --lozema-text-field: var(--lozema-gray-900);
   --lozema-text-secondary: var(--lozema-gray-700);
   --lozema-text-muted: var(--lozema-gray-600);
+  --lozema-text-muted-chosen: var(--lozema-text-secondary);
   --lozema-text-placeholder: var(--lozema-gray-600);
   --lozema-text-disabled: var(--lozema-gray-600);
   --lozema-text-link: var(--lozema-w-blue-600);
