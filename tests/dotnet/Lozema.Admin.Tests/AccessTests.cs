@@ -84,9 +84,9 @@ public sealed class AccessTests(AdminServer server)
             .Select(e => "/" + e.RoutePattern.RawText!.TrimStart('/')).Distinct().ToList();
         Assert.Contains(Users, paths);
 
-        // The one service that is for everyone who is signed in: their own choices.
+        // The services for everyone who is signed in: their own choices, and their own password again.
         if (username is not null)
-            paths.RemoveAll(path => path.StartsWith("/Services/Settings/Preference/", StringComparison.Ordinal));
+            paths.RemoveAll(path => path.StartsWith("/Services/Settings/Preference/", StringComparison.Ordinal) || path.StartsWith("/Services/Administration/PasswordAgain/", StringComparison.Ordinal));
 
         using var browser = username is null ? server.Browser() : await server.SignedInAsync(username);
         foreach (var path in paths)

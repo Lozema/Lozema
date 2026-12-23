@@ -1,3 +1,4 @@
+using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Texts;
@@ -44,6 +45,7 @@ public static class ModuleStates
     public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها. تنقصها الإضافة والتعديل والتصدير وتخطيط الهاتف.";
     public static readonly LocalText OrdersNote = "تعمل القائمة وخطوات الطلب وإلغاؤه. ينقصها التصدير وفتح الصف داخل القائمة وتخطيط الهاتف.";
     public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
+    public static readonly LocalText PeopleNote = "تعمل الحسابات والأدوار والصلاحيات. تنقصها الدعوة بالبريد وتخطيط الهاتف.";
     public static readonly LocalText AuditLog = "سجل التدقيق";
     public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده. ينقصه الرسم اليومي والتصدير ومدة الحفظ.";
     public static readonly LocalText ServerPart = "جزء الخادم جاهز ومختبر، ولا توجد صفحة بعد.";
@@ -63,7 +65,7 @@ public static class ModuleStates
         new(Products, ModuleState.Incomplete, "~/products", ProductsNote, ProductPermissions.View),
         new(ProductPage, ModuleState.Unavailable, null, NotBuilt),
         new(Orders, ModuleState.Incomplete, "~/orders", OrdersNote, OrderPermissions.View),
-        new(People, ModuleState.Unavailable, null, ServerPart),
+        new(People, ModuleState.Incomplete, "~/people", PeopleNote, AdministrationPermissions.Security),
         new(AuditLog, ModuleState.Incomplete, "~/audit", AuditNote, AuditPermissions.Read),
         new(Texts, ModuleState.Incomplete, "~/texts", TextsNote, TextPermissions.Translate),
         new(System, ModuleState.Unavailable, null, NotBuilt),

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Lozema.Admin.Administration;
 using Lozema.Admin.Host.Identity;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Routing;
@@ -23,7 +24,7 @@ public sealed class PasswordAgainTests(AdminServer server)
         var actions = server.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .Select(e => e.Metadata.GetMetadata<ControllerActionDescriptor>()).OfType<ControllerActionDescriptor>()
             .Where(a => a.ControllerTypeInfo.IsAssignableTo(typeof(ServiceEndpoint)) && a.ControllerTypeInfo.Namespace == "Lozema.Admin.Administration"
-                && a.MethodInfo.DeclaringType != typeof(ServiceEndpoint) && a.ActionName is not ("List" or "Retrieve")).ToList();
+                && a.MethodInfo.DeclaringType != typeof(ServiceEndpoint) && a.ActionName is not ("List" or "Retrieve") && a.ControllerTypeInfo.AsType() != typeof(PasswordAgainEndpoint)).ToList();
         Assert.Contains(actions, a => a.ActionName == "Update");
         Assert.All(actions, a => Assert.True(a.MethodInfo.IsDefined(typeof(RequiresRecentPasswordAttribute), false), a.DisplayName));
     }
@@ -55,6 +56,54 @@ public sealed class PasswordAgainTests(AdminServer server)
         await RefusedAsync(elsewhere, "again-two");
         await server.Database.ReadAsync<int>("""UPDATE "Sessions" SET "ConfirmedDate" = now() - interval '16 minutes' WHERE "ConfirmedDate" IS NOT NULL""");
         await RefusedAsync(browser, "again-two");
+    }
+
+    [Fact]
+    public async Task A_page_can_give_the_password_again_without_leaving()
+    {
+        server.AddPerson("test-again-in-page");
+        await MakeAdministratorAsync("test-again-in-page");
+        using var browser = await server.SignedInAsync("test-again-in-page");
+        await server.Database.ReadAsync<int>("""
+            UPDATE "Sessions" SET "CreatedDate" = now() - interval '16 minutes'
+            WHERE "UserId" = (SELECT "UserId" FROM "Users" WHERE "Username" = 'test-again-in-page')
+            """);
+        const string Confirm = "/Services/Administration/PasswordAgain/Confirm";
+        foreach (var password in new[] { "wrong", "", null })
+        {
+            var (status, body) = await CallAsync(browser, Confirm, new { Password = password });
+            Assert.True(status == HttpStatusCode.BadRequest && body.Contains("WrongPassword", StringComparison.Ordinal), body);
+        }
+        await RefusedAsync(browser, "again-in-page");
+        Assert.Equal(HttpStatusCode.OK, (await CallAsync(browser, Confirm, new { AdminServer.Password })).Status);
+        Assert.Equal(HttpStatusCode.OK, (await CreateRoleAsync(browser, "again-in-page")).Status);
+    }
+
+    [Fact]
+    public async Task The_pages_and_the_list_of_people()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
+        foreach (var address in new[] { "/people", "/roles" })
+        {
+            using var refused = await stranger.GetAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
+            Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
+            Assert.Contains("\"Orders:View\"", await admin.GetStringAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        }
+
+        server.AddPerson("test-listed");
+        var ids = new List<int>();
+        foreach (var name in new[] { "listed-b", "listed-a" })
+            ids.Add(JsonDocument.Parse((await CreateRoleAsync(admin, name)).Body).RootElement.GetProperty("EntityId").GetInt32());
+        var userId = await server.Database.ReadAsync<int>("""SELECT "UserId" FROM "Users" WHERE "Username" = 'test-listed'""");
+        Assert.Equal(HttpStatusCode.OK, (await CallAsync(admin, "/Services/Administration/UserRole/Update", new { UserId = userId, Roles = ids })).Status);
+        using var person = await server.SignedInAsync("test-listed");
+
+        var listed = Assert.Single(JsonDocument.Parse((await CallAsync(admin, Users + "List", new { RoleId = ids[0] })).Body).RootElement.GetProperty("Entities").EnumerateArray());
+        Assert.Equal("test-listed", listed.GetProperty("Username").GetString());
+        Assert.Equal(2, listed.GetProperty("RoleNames").GetString()!.Split('\n').Length);
+        Assert.False(listed.GetProperty("HasSecondFactor").GetBoolean());
+        Assert.InRange(listed.GetProperty("LastSignIn").GetDateTime(), DateTime.UtcNow.AddMinutes(-5), DateTime.UtcNow.AddMinutes(1));
     }
 
     [Fact]
