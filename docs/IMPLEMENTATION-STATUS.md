@@ -88,6 +88,8 @@ Ordered by the owner on 2026-12-23, beside the 54 tasks and not counted among th
 | 3 Sandbox and permissions | Done, not tried on staging | `src/Lozema.Modules.Worker/`, `src/Lozema.Modules.Hosting/isolation/`; `ModuleIsolationTests.cs`, `ModuleApprovalTests.cs`, `ModuleBackupTests.cs`, `tests/app/modules.test.ts`. What it protects, what it needs and **what it does not promise**: [modules/isolation.md](modules/isolation.md). No independent test yet |
 | 4 Feature flags and remote configuration | The public side is done, not tried on staging | `src/Lozema.Modules/features/`, `src/Lozema.Modules.Hosting/features/`; `ConfigurationTests.cs`, `ModuleFeatureTests.cs`, `tests/app/modules.test.ts`. How it works and what it cannot do: [modules/features.md](modules/features.md). **Missing:** the console with which a publisher makes, signs and manages configurations for many installations. It belongs into a private repository, which does not exist yet |
 
+The optional usage report of the core belongs to the same order: off until an administrator agrees, and without a receiver it cannot be sent at all. `examples/Lozema.Admin/Modules/Settings/Usage/`; `UsageReportTests.cs`, `tests/app/usage-report.test.ts`; [usage-report.md](usage-report.md). **Missing:** the receiver, which belongs to the console.
+
 Commercial modules and the owner's console never enter this repository. They wait for private repositories, see [OWNER-BLOCKERS.md](OWNER-BLOCKERS.md).
 
 ## Not real yet

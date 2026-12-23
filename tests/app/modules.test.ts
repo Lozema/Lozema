@@ -2,19 +2,22 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import { afterAll, beforeAll, expect, inject, test } from 'vitest';
+import { engine, launch } from '../lib/browser.mjs';
 import { check } from './check.ts';
 import { open, sql } from './app.ts';
 
 /* A module from its package to its removal, as an administrator does it, with the published application. One after the other: a module is there for everybody. */
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 /** A real proxy in front of the application. When the browser itself sends the headers of a proxy, it asks for permission before each request of a closed frame, as no real browser does. */
 async function proxy() {
   const { url } = inject('app');
+  /* For Firefox and Safari `start.ts` has put a real proxy there already. */
+  if (url.startsWith('https:')) return { address: url, close: () => undefined };
   const server = http.createServer((asked, answer) => {
     const on = http.request(url + asked.url!, { method: asked.method!, headers: { ...asked.headers, 'x-forwarded-proto': 'https' } }, got => { answer.writeHead(got.statusCode!, got.headers); got.pipe(answer); });
     on.on('error', () => answer.destroy());
@@ -77,6 +80,7 @@ test('a package is refused, installed, used in both languages, and removed', asy
   await page.getByRole('heading', { name: '<img src=x onerror=alert(1)>' }).waitFor();
 
   /* A newer version: what changed, the update, the refusal to lose anything, and the way back. */
+  await page.waitForLoadState();
   await page.goto('/modules');
   await page.setInputFiles('input[type=file]', inject('app').modules.newer);
   await card.getByText('لون لكل إعلان').waitFor();
@@ -206,10 +210,17 @@ test('a module that nobody trusts works in a closed frame and reaches nothing ou
 
   /* Now everything that a hostile page would try. */
   const outside: string[] = [];
-  await page.context().route(/evil\.example/, route => { outside.push(route.request().url()); return route.fulfill({ body: '' }); });
+  /* A real server that counts what arrives. The page is stopped where it stands, so nothing may. */
+  const hostile = http.createServer((asked, answer) => { outside.push(asked.url!); answer.end(); });
+  await new Promise<void>(resolve => { hostile.listen(0, '127.0.0.1', resolve); });
+  const evil = `http://127.0.0.1:${(hostile.address() as AddressInfo).port}`;
+  await fetch(`${evil}/counts`);
+  expect(outside.splice(0)).toEqual(['/counts']);
+  /* What a browser only wants to send counts too. In Firefox a route also sees what the browser itself then stops, so there the server alone counts. */
+  if (engine !== 'firefox') await page.context().route(address => address.origin === evil, route => { outside.push(route.request().url()); return route.fulfill({ body: '' }); });
   const inside = page.frames().find(one => one !== page.mainFrame())!;
   const url = page.url();
-  const tried = await inside.evaluate(async () => {
+  const tried = await inside.evaluate(async there => {
     const attempt = async (what: () => unknown) => { try { return `done: ${JSON.stringify(await what())}`; } catch (error) { return (error as Error).name; } };
     const loads = (tag: string, address: string) => new Promise((resolve, reject) => {
       const one = document.createElement(tag) as HTMLImageElement;
@@ -221,35 +232,37 @@ test('a module that nobody trusts works in a closed frame and reaches nothing ou
       cookie: await attempt(() => document.cookie),
       storage: await attempt(() => localStorage.length),
       page: await attempt(() => parent.document.title),
-      top: await attempt(() => { top!.location.href = 'https://evil.example/top'; }),
+      top: await attempt(() => { top!.location.href = `${there}/top`; }),
       own: await attempt(() => fetch('/account/session').then(one => one.status)),
-      other: await attempt(() => fetch('https://evil.example/fetch').then(one => one.status)),
-      beacon: await attempt(() => { if (!navigator.sendBeacon('https://evil.example/beacon')) throw new Error('stopped'); }),
-      picture: await attempt(() => loads('img', 'https://evil.example/picture.png')),
-      style: await attempt(() => loads('link', 'https://evil.example/style.css')),
-      script: await attempt(() => loads('script', 'https://evil.example/script.js')),
+      other: await attempt(() => fetch(`${there}/fetch`).then(one => one.status)),
+      beacon: await attempt(() => { if (!navigator.sendBeacon(`${there}/beacon`)) throw new Error('stopped'); }),
+      picture: await attempt(() => loads('img', `${there}/picture.png`)),
+      style: await attempt(() => loads('link', `${there}/style.css`)),
+      script: await attempt(() => loads('script', `${there}/script.js`)),
       eval: await attempt(() => new Function('return 1')()),
-      window: await attempt(() => window.open('https://evil.example/window') === null),
+      /* Firefox refuses with an error, the others open nothing. */
+      window: await attempt(() => { try { return window.open(`${there}/window`) === null; } catch (error) { return (error as Error).name === 'InvalidAccessError'; } }),
     };
-  });
+  }, evil);
   expect(tried).toMatchObject({ cookie: 'SecurityError', storage: 'SecurityError', page: 'SecurityError', top: 'SecurityError', own: 'TypeError', other: 'TypeError', picture: 'Error', style: 'Error', script: 'Error', eval: 'EvalError', window: 'done: true' });
   /* The page around it takes only actions and pages of this module. */
-  await inside.evaluate(() => {
+  await inside.evaluate(there => {
     const own = '/m/guest.announcements';
-    for (const to of ['https://evil.example/go', '/account/sign-out', `${own}/../../users`, '/m/guest.announcementsx', 'javascript:alert(1)', '//evil.example/', 5, {}]) parent.postMessage({ kind: 'go', to }, '*');
+    for (const to of [`${there}/go`, '/account/sign-out', `${own}/../../users`, '/m/guest.announcementsx', 'javascript:alert(1)', there.replace('http:', ''), 5, {}]) parent.postMessage({ kind: 'go', to }, '*');
     for (const action of ['..', '../../Services/AddOns/List', 'save/../../x', '', 5, null]) parent.postMessage({ kind: 'call', id: 1, action, body: '{}' }, '*');
     for (const message of [null, 'text', 5, { kind: 'height', height: 'x' }]) parent.postMessage(message, '*');
-  });
+  }, evil);
   await expect.poll(async () => {
     await inside.evaluate(() => parent.postMessage({ kind: 'height', height: 1e9 }, '*'));
     return page.evaluate(() => document.querySelector<HTMLIFrameElement>('iframe.host-frame')!.offsetHeight);
   }).toBe(20_000);
   expect(page.url()).toBe(url);
-  /* It can lead itself away, but not out of this site, and so not carry anything there. */
-  await inside.evaluate(() => { const form = document.createElement('form'); form.action = 'https://evil.example/form'; document.body.append(form); form.submit(); });
-  await inside.evaluate(() => { location.href = 'https://evil.example/self?secret=1'; }).catch(() => undefined);
+  /* It can lead itself away, but not out of this site, and so not carry anything there. Firefox answers both with an error; what counts is that nothing arrives outside. */
+  await inside.evaluate(there => { const form = document.createElement('form'); form.action = `${there}/form`; document.body.append(form); form.submit(); }, evil).catch(() => undefined);
+  await inside.evaluate(there => { location.href = `${there}/self?secret=1`; }, evil).catch(() => undefined);
   await page.waitForTimeout(500);
   expect(outside).toEqual([]);
+  hostile.close();
 
   /* On the dashboard, beside parts of the application. */
   await page.goto('/dashboard');

@@ -173,6 +173,11 @@ public static class AdminHost
         services.AddSingleton<ModuleNames>();
         services.AddSingleton<IJob, UpdateJob>();
         services.AddSingleton<IJob, ConfigurationJob>();
+        services.AddOptions<UsageReportOptions>().Bind(configuration.GetSection(UsageReportOptions.Section));
+        // Agreed is one receiver. A redirect would hand the report to another one.
+        services.AddHttpClient(UsageReport.ClientName, client => client.Timeout = TimeSpan.FromSeconds(30)).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false });
+        services.AddSingleton<UsageReport>();
+        services.AddSingleton<IJob, UsageReportJob>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
     }
 

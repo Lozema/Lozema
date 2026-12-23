@@ -55,6 +55,15 @@
   color: inherit;
   overflow: visible;
 }
+/* The buttons of a dialog stand at the end, so a message never lies there: beside a panel, and at the top of a phone. */
+.lz-dialog-side > .lz-toasts {
+  inset-inline: var(--lozema-space-4) auto;
+}
+@media (max-width: 767px) {
+  .lz-dialog > .lz-toasts {
+    inset-block: var(--lozema-space-4) auto;
+  }
+}
 .lz-toast-list {
   display: grid;
   gap: var(--lozema-space-2);

@@ -1,5 +1,6 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
@@ -19,7 +20,7 @@ ${['DarkWithDevice', 'HighContrast'].map(name => form(name, `<input type="checkb
 <script type="module" src="/app/host/appearance.js"></script><script type="module" src="/app/host/shell.js"></script></body></html>`;
 
 beforeAll(async () => {
-  browser = await chromium.launch();
+  browser = await launch();
   server = await serve(ROOT, { '/app/host/': `${ROOT}/examples/Lozema.Admin/wwwroot/host`, '/app/_content/Lozema/': `${ROOT}/src/Lozema.Core/dist` });
   server.pages.set('/choices', PAGE);
 });

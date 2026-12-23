@@ -216,6 +216,24 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a page of its own, with a switch for the administrator beside each feature.
 - **Task and pull request:** module system, phase 4
 
+### 26. The consent to the usage report
+
+![Arabic](review/26-usage-report-ar.png) ![English](review/26-usage-report-en.png)
+
+- **Where:** https://staging.lozema.com/settings/usage-report, from the end of the system settings. No receiver is set there, so the form is missing on staging.
+- **Question:** may the report stand on the page letter for letter, above the consent?
+- **Built meanwhile:** yes. The page has no line in the side menu, only a link in the system settings.
+- **Other way:** a table with the values in words, and the exact text behind a button.
+- **Task and pull request:** module system, open core
+
+### 27. Choice lists in Safari
+
+- **Where:** every page with a choice list, for example https://staging.lozema.com/audit and https://staging.lozema.com/reports, in Safari only.
+- **Question:** may Safari show the same flat field as the other browsers, with a small filled arrow?
+- **Built meanwhile:** yes. The list of Safari's own was taller than the fields beside it, so the audit log showed one row less.
+- **Other way:** the look of Safari itself, with taller fields.
+- **Task and pull request:** QA-02.1, pull request 162
+
 ## Decided
 
 No entry yet.
