@@ -4,11 +4,19 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Administration;
 
-/// <summary>Reads people. Adding and changing them comes with task AD-02.3.</summary>
+/// <summary>Reads, adds and changes people. There is no way to delete them.</summary>
 [Route("Services/Administration/User/[action]")]
 [ConnectionKey(typeof(UserRow)), ServiceAuthorize(typeof(UserRow))]
 public sealed class UserEndpoint : ServiceEndpoint
 {
+    [HttpPost, AuthorizeCreate(typeof(UserRow))]
+    public Task<SaveResponse> Create(IUnitOfWork uow, SaveRequest<UserRow> request, [FromServices] IUserSaveHandler handler,
+        CancellationToken cancellationToken) => handler.CreateAsync(uow, request, cancellationToken);
+
+    [HttpPost, AuthorizeUpdate(typeof(UserRow))]
+    public Task<SaveResponse> Update(IUnitOfWork uow, SaveRequest<UserRow> request, [FromServices] IUserSaveHandler handler,
+        CancellationToken cancellationToken) => handler.UpdateAsync(uow, request, cancellationToken);
+
     [HttpPost, AuthorizeList(typeof(UserRow))]
     public Task<ListResponse<UserRow>> List(IDbConnection connection, ListRequest request, [FromServices] IUserListHandler handler,
         CancellationToken cancellationToken) => handler.ListAsync(connection, request, cancellationToken);
