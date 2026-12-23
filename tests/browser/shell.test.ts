@@ -201,4 +201,41 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
     expect(await shown()).toBe('haly-red');
     await context.close();
   });
+
+  test('the name of a button stays away from its open list, and closing the list makes no error', async () => {
+    const { page, context } = await open(`open-${lang}-products`, 390);
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const account = button(page, w.account);
+    const [list, name] = [page.locator('#account'), page.locator('.lz-tip')];
+    const frame = () => page.evaluate(() => new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
+    await account.hover();
+    await name.waitFor();
+    await account.click();
+    await page.mouse.move(5, 500);
+    await account.hover();
+    await frame();
+    expect([await list.isVisible(), await name.isVisible()]).toEqual([true, false]);
+    await list.getByRole('button', { name: w.red }).click();
+    await page.keyboard.press('Escape');
+    await list.waitFor({ state: 'hidden' });
+    await frame();
+    expect(await account.evaluate(e => e === document.activeElement)).toBe(true);
+    /* The keyboard opens it too, while the name shows. */
+    await account.press('Enter');
+    await frame();
+    expect([await list.isVisible(), await name.isVisible()]).toEqual([true, false]);
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  test('the strip keeps its color when the application has one area', async () => {
+    const { page, context } = await open(`open-${lang}-products`);
+    const color = await page.evaluate(() => {
+      document.querySelector('.lz-areas')!.remove();
+      return getComputedStyle(document.querySelector('.lz-side')!, '::before').backgroundColor;
+    });
+    expect(color).toBe(await page.locator('.lz-top').evaluate(e => getComputedStyle(e).backgroundColor));
+    await context.close();
+  });
 });
