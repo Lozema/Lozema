@@ -76,7 +76,7 @@ export function Tabs({ label, items, selected, onSelect, vertical = false, activ
   /* When no tab is selected, the Tab key still enters the list. */
   const stop = items.some(item => item.id === selected) ? selected : items.find(item => !item.disabled)?.id;
   return (
-    <div ref={box} className={vertical ? 'lz-tabs-beside' : undefined}>
+    <div ref={box} className={vertical ? 'lz-tabs-beside' : 'lz-tabs-above'}>
       {isChoice ? (
         <Select aria-label={label} value={selected} onChange={value => value && onSelect(value)} items={items.map(item => ({ value: item.id, text: item.errors ? `${item.label} (${texts.errorsIn.replace('#', String(item.errors))})` : item.label, disabled: item.disabled }))} />
       ) : (
