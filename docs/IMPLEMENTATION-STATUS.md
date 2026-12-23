@@ -28,7 +28,8 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
 | AD-03.1 Arabic right to left from the server | Done | [#13](https://github.com/ornev-tech/Lozema/pull/13); `src/Lozema.AspNetCore/culture/`; `tests/dotnet/Lozema.Admin.Tests/LanguageTests.cs` |
 | AD-01.2 Migrations and fictional data | In review | `examples/Lozema.Admin/Migrations/`, command `demo-data`; `tests/dotnet/Lozema.Admin.Tests/DatabaseTests.cs` goes back and forward over each migration |
-| IM-05.1 Theme for the free styles of the framework | Done | `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; its C# project follows with the first admin page |
+| IM-05.1 Theme for the free styles of the framework | Done | [#20](https://github.com/ornev-tech/Lozema/pull/20); `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; its C# project follows with the first admin page |
+| IM-05.2 Grid adapter | Built, one owner decision open | `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`; at 1920 x 1080 an order page shows 18 rows in the regular density and 21 in the compact one |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
 ## Workstreams and the folders they own
@@ -57,5 +58,7 @@ In Haly White, `text-muted` on a selected row (2 pairs) and 18 pairs in Haly Blu
 ## Waiting for the owner
 
 - **Online staging of the application** needs a decision: a server or hosting service with HTTPS, a private address with sign-in, and a place for its secrets. GitHub Pages is not suitable, because it would be public and runs no server. The package itself is built, started and tested on every change; see [development/staging.md](development/staging.md).
+- Which density the list pages have on large screens: regular shows 18 order rows at 1920 x 1080, compact 21, and the audit (F-038) asked for 21.
+- Whether the grid work is offered to the Serenity project. <!-- dependency-note -->
 - Which proposed product fields are real (`study/v1/pilot-product-page/docs/REPORT.md`).
 - Merging `develop` into `main`, the Design Freeze and every release.
