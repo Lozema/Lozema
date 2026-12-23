@@ -91,6 +91,29 @@ export interface Texts {
   dateMissing: string;
   skipped: string;
   zone: string;
+  newCount: string;
+  paused: string;
+  failed: string;
+  close: string;
+  messages: string;
+  noDataTitle: string;
+  noDataText: string;
+  noResultsTitle: string;
+  noResultsText: string;
+  noAccessTitle: string;
+  noAccessText: string;
+  forbiddenTitle: string;
+  forbiddenText: string;
+  notFoundTitle: string;
+  notFoundText: string;
+  brokenTitle: string;
+  brokenText: string;
+  offlineTitle: string;
+  offlineText: string;
+  reference: string;
+  copyReference: string;
+  tryAgain: string;
+  goHome: string;
 }
 
 export const texts: Record<Language, Texts> = {
@@ -184,6 +207,29 @@ export const texts: Record<Language, Texts> = {
     dateMissing: 'اختر التاريخ أيضًا',
     skipped: 'هذا الوقت غير موجود في هذا اليوم لأن الساعة تُقدَّم فيه',
     zone: 'المنطقة الزمنية: #.',
+    newCount: 'الجديد: #',
+    paused: 'متوقف مؤقتًا',
+    failed: 'تعذر الإكمال',
+    close: 'إغلاق',
+    messages: 'الرسائل',
+    noDataTitle: 'لا توجد بيانات بعد',
+    noDataText: 'ستظهر السجلات هنا بعد إضافتها.',
+    noResultsTitle: 'لا توجد نتائج',
+    noResultsText: 'غيّر البحث أو امسح عوامل التصفية.',
+    noAccessTitle: 'لا تملك صلاحية العرض',
+    noAccessText: 'اطلب الصلاحية من مدير النظام.',
+    forbiddenTitle: 'لا تملك صلاحية فتح هذه الصفحة',
+    forbiddenText: 'اطلب الصلاحية من مدير النظام.',
+    notFoundTitle: 'الصفحة غير موجودة',
+    notFoundText: 'ربما نُقلت الصفحة أو حُذفت. تحقق من الرابط.',
+    brokenTitle: 'حدث خطأ في الخادم',
+    brokenText: 'لم يكتمل طلبك. حاول مرة أخرى بعد قليل.',
+    offlineTitle: 'لا يوجد اتصال بالإنترنت',
+    offlineText: 'تحقق من الاتصال ثم حاول مرة أخرى.',
+    reference: 'الرقم المرجعي:',
+    copyReference: 'نسخ الرقم المرجعي',
+    tryAgain: 'إعادة المحاولة',
+    goHome: 'الصفحة الرئيسية',
   },
   en: {
     more: 'More',
@@ -275,5 +321,28 @@ export const texts: Record<Language, Texts> = {
     dateMissing: 'Choose the date too',
     skipped: 'This time does not exist on this day, because the clocks move forward',
     zone: 'Time zone: #.',
+    newCount: 'new: #',
+    paused: 'Paused',
+    failed: 'Failed',
+    close: 'Close',
+    messages: 'Messages',
+    noDataTitle: 'Nothing here yet',
+    noDataText: 'Records appear here after they are added.',
+    noResultsTitle: 'No results',
+    noResultsText: 'Change the search or clear the filters.',
+    noAccessTitle: 'You do not have access',
+    noAccessText: 'Ask an administrator for access.',
+    forbiddenTitle: 'You may not open this page',
+    forbiddenText: 'Ask an administrator for access.',
+    notFoundTitle: 'Page not found',
+    notFoundText: 'The page may have moved or been deleted. Check the address.',
+    brokenTitle: 'Something went wrong on the server',
+    brokenText: 'Your request was not completed. Try again in a moment.',
+    offlineTitle: 'You are offline',
+    offlineText: 'Check the connection and try again.',
+    reference: 'Reference:',
+    copyReference: 'Copy the reference',
+    tryAgain: 'Try again',
+    goHome: 'Home page',
   },
 };
