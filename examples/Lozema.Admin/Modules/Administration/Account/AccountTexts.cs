@@ -28,4 +28,9 @@ public static class AccountTexts
     public static readonly LocalText PasswordsDiffer = "كلمتا المرور الجديدتان غير متطابقتين.";
     public static readonly LocalText PasswordIsTheSame = "كلمة المرور الجديدة هي نفسها الحالية.";
     public static readonly LocalText PasswordTooLong = "كلمة المرور طويلة جدًا. الحد الأقصى 256 حرفًا.";
+    public static readonly LocalText ChooseOwnPassword = "كلمة مرورك وضعها مدير النظام. اختر كلمة مرور خاصة بك للمتابعة.";
+    public static readonly LocalText ConfirmPassword = "تأكيد كلمة المرور";
+    public static readonly LocalText ConfirmPasswordHelp = "أدخل كلمة مرورك مرة أخرى قبل تغيير المستخدمين أو الأدوار أو الصلاحيات.";
+    public static readonly LocalText ConfirmPasswordFirst = "أكّد كلمة مرورك أولًا، ثم حاول مرة أخرى.";
+    public static readonly LocalText Continue = "متابعة";
 }

@@ -31,17 +31,17 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-02.4 Date and time | Next | Stream C |
 | IM-02.6 Old and new value | Done, F-002 stays open | `src/Lozema.React/change/`, `tests/browser/change.test.ts`: 132 pairs and 24 empty ones in both directions. The finding closes only on audit records saved by the application (AD-05.2) |
 | IM-04.2 Charts | Planned | Stream C, after IM-02.4, IM-02.5 and IM-03.1 |
+| IM-05.1 Theme for the free styles of the framework | Done | [#20](https://github.com/ornev-tech/Lozema/pull/20); `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; its C# project follows with the first admin page |
+| IM-05.2 Grid adapter | Built, one target not met | [#23](https://github.com/ornev-tech/Lozema/pull/23); `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`; **F-038 stays open:** at 1920 x 1080 an order page shows 18 rows of 36 pixels, the audit asked for 21; the compact density (30 pixels) shows 21 |
+| IM-05.3 Property form and adapted editors | In progress | [#30](https://github.com/ornev-tech/Lozema/pull/30): text, number, list and check editors, tabs, sections, conditions, hints and errors: `src/Lozema.Bridge/forms/`, `tests/browser/form.test.ts`. **Missing:** the date editors, which wait for IM-02.4, and the test with a form from a running server, which comes with the first admin page |
+| IM-05.4 React bridge | Done | `src/Lozema.Bridge/react/`, `tests/browser/react-bridge.test.ts` repeats the four tests of the study: field, grid, dialog, clean removal |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
 | AD-03.1 Arabic right to left from the server | Done | [#13](https://github.com/ornev-tech/Lozema/pull/13); `src/Lozema.AspNetCore/culture/`; `tests/dotnet/Lozema.Admin.Tests/LanguageTests.cs` |
 | AD-01.2 Migrations and fictional data | Done | [#14](https://github.com/ornev-tech/Lozema/pull/14); `examples/Lozema.Admin/Migrations/`, command `demo-data`; `tests/dotnet/Lozema.Admin.Tests/DatabaseTests.cs` goes back and forward over each migration |
 | AD-01.3 Arabic search in the database | Done | [#17](https://github.com/ornev-tech/Lozema/pull/17); `src/Lozema.AspNetCore/search/`; `tests/dotnet/Lozema.Admin.Tests/SearchTests.cs` runs the shared `cases.json` |
 | AD-02.1 Sign-in, sessions and account | In progress | [#21](https://github.com/ornev-tech/Lozema/pull/21): server sessions, sign-out everywhere, limits on tries, password change: `Modules/Administration/Account/`, `AccountTests.cs`. **Missing:** the page for name and email and the final design of these pages, which need the property form (IM-05.3) |
 | AD-02.2 Second factor | In progress | [#22](https://github.com/ornev-tech/Lozema/pull/22): codes of an app and recovery codes: `Modules/Administration/SecondFactor/`, `SecondFactorTests.cs`. **Missing:** a picture code (QR) to scan, the final design, and passkeys, which the plan leaves for later |
-| AD-02.3 Users, roles and permissions | In progress | Services for people, roles and rights with the rules of SEC-06 and SEC-07: `Modules/Administration/Access/`, `AccessRulesTests.cs`. **Missing:** the screens (IM-05.2, IM-05.3), the password again before a change of access (SEC-15), a forced new password after an administrator set one, and global search |
-| IM-05.1 Theme for the free styles of the framework | Done | [#20](https://github.com/ornev-tech/Lozema/pull/20); `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; its C# project follows with the first admin page |
-| IM-05.2 Grid adapter | Built, one target not met | [#23](https://github.com/ornev-tech/Lozema/pull/23); `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`; **F-038 stays open:** at 1920 x 1080 an order page shows 18 rows of 36 pixels, the audit asked for 21; the compact density (30 pixels) shows 21 |
-| IM-05.3 Property form and adapted editors | In progress | [#30](https://github.com/ornev-tech/Lozema/pull/30): text, number, list and check editors, tabs, sections, conditions, hints and errors: `src/Lozema.Bridge/forms/`, `tests/browser/form.test.ts`. **Missing:** the date editors, which wait for IM-02.4, and the test with a form from a running server, which comes with the first admin page |
-| IM-05.4 React bridge | Done | `src/Lozema.Bridge/react/`, `tests/browser/react-bridge.test.ts` repeats the four tests of the study: field, grid, dialog, clean removal |
+| AD-02.3 Users, roles and permissions | In progress | [#27](https://github.com/ornev-tech/Lozema/pull/27): services for people, roles and rights with the rules of SEC-06 and SEC-07: `Modules/Administration/Access/`, `AccessRulesTests.cs`. The password again before a change of access (SEC-15), and a new password after an administrator set one: `PasswordAgainTests.cs`. **Missing:** the screens (IM-05.2, IM-05.3) and global search |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
 ## Workstreams and the folders they own
@@ -53,7 +53,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | A Foundation and CI | `build/`, `.github/`, `tests/`, `docs/development/` | IM-01.1, IM-01.5, staging | - |
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
 | C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-02.4, then IM-02.5, IM-03.1, IM-04.2 | IM-01.3 |
-| D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/` | AD-02.1, AD-02.2, AD-02.3 (server parts) | IM-05.3 for the screens |
+| D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/` | AD-05.2, then AD-04.2 (server parts) | IM-05.3 for the screens |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2, IM-05.3, IM-05.4 | IM-01.3, AD-01.1 |
 
 ## Not real yet

@@ -13,6 +13,7 @@ public sealed class UserDefinition : IUserDefinition
     public string? Language { get; init; }
     public string? PasswordHash { get; init; }
     public string? PasswordSalt { get; init; }
+    public bool MustChangePassword { get; init; }
 
     public string Id => UserId.ToString(CultureInfo.InvariantCulture);
 }
