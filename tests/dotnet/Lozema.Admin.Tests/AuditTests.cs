@@ -57,7 +57,7 @@ public sealed partial class AuditTests(AdminServer server)
         Assert.DoesNotContain("href=\"/audit\"", await stranger.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
 
         using var connection = server.Services.GetRequiredService<ISqlConnections>().NewByKey("Default");
-        var stored = connection.List<AuditEntryRow>(q => q.SelectTableFields().Where(AuditEntryRow.Fields.RecordType.NotIn("Test.TestGoods", "Test.Day")));
+        var stored = connection.List<AuditEntryRow>(q => q.SelectTableFields().Where(AuditEntryRow.Fields.RecordType.NotIn("Test.TestGoods", "Test.Day", "Test.Values")));
         // Not the administrator: the language stays with the person, and other tests read the administrator's messages in Arabic.
         server.AddPerson("test-audit-reader");
         var readerId = connection.First<UserRow>(q => q.Select(UserRow.Fields.UserId).Where(UserRow.Fields.Username == "test-audit-reader")).UserId!.Value;
