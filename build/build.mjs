@@ -107,20 +107,9 @@ async function buildAdmin() {
      A part that is loaded later takes Shared/page.tsx along, which every page has. Without it the builder cuts the common file in two, and every page grows by 1 KB. */
   const react = path.join(ROOT, 'src/Lozema.React');
   const { exports: parts } = JSON.parse(fs.readFileSync(path.join(react, 'package.json'), 'utf8'));
-  const homesIn = index => {
-    const homes = new Map();
-    for (const [, names, file] of fs.readFileSync(path.join(react, index), 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm))
-      for (const name of names.split(',')) homes.set(name.trim().split(' as ').at(-1), { file, own: name.trim().split(' as ')[0] });
-    return homes;
-  };
-  const homes = homesIn('index.ts');
-  /* A page with a figure does not draw a chart, so nobody takes the charts as a whole. */
-  const chartHomes = homesIn('charts/charts.ts');
-  const CHARTS = /^import \{([^}]*)\} from '@lozema\/react\/charts';/gm;
-  const straight = (names, from, folder) => names.map(name => {
-    const { own, file } = from.get(name.split(' as ')[0]);
-    return `import { ${own} as ${name.split(' as ').at(-1)} } from ${JSON.stringify(path.join(react, folder, file))};`;
-  }).join(' ');
+  const homes = new Map();
+  for (const [, names, file] of fs.readFileSync(path.join(react, 'index.ts'), 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm))
+    for (const name of names.split(',')) homes.set(name.trim().split(' as ').at(-1), { file, own: name.trim().split(' as ')[0] });
   const TAKEN = /^import \{([^}]*)\} from '(?:@lozema\/react|\.\.\/index)';/gm;
   const namesIn = list => list.split(',').map(name => name.trim()).filter(name => name && !name.startsWith('type '));
   const modules = path.join(dir, 'Modules');
@@ -132,9 +121,9 @@ async function buildAdmin() {
     for (const [, list] of fs.readFileSync(path.join(modules, file), 'utf8').matchAll(TAKEN))
       for (const name of namesIn(list)) users.set(homeOf(name).file, (users.get(homeOf(name).file) ?? new Set()).add(path.dirname(file)));
   const MOST_RARE = 4;
-  /* Lists have no form, so they do not load what sums up its errors. */
-  const ONLY_FORMS = './forms/ErrorSummary';
-  const isRareFile = file => { const by = users.get(file) ?? new Set(); return file === ONLY_FORMS || (by.size <= MOST_RARE && !by.has('Shared')); };
+  /* Every list has the first one and no other page does. Lists have no form, so they do not load the second one, which sums up its errors. */
+  const APART = ['./filters/FilterBar', './forms/ErrorSummary'];
+  const isRareFile = file => { const by = users.get(file) ?? new Set(); return APART.includes(file) || (by.size <= MOST_RARE && !by.has('Shared')); };
   const isRare = name => isRareFile(homeOf(name).file);
   /* Most dates are typed, so the pages load the calendar when it is first opened. */
   const calendar = path.join(react, 'dates/CalendarPanel.tsx');
@@ -147,6 +136,13 @@ async function buildAdmin() {
       return Panel ? jsx(Panel, props) : null;
     }`;
   const isLate = file => late.has(file.replace(/\.tsx?$/, ''));
+  /* The same file by file for the parts that are packages of their own: a key figure must not bring the charts along. */
+  const GROUP = /^import \{([^}]*)\} from '@lozema\/react(\/[\w-]+)';/gm;
+  const takeFromGroup = (_, list, group) => {
+    const source = path.join(react, parts[`.${group}`].types);
+    const own = new Map([...fs.readFileSync(source, 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm)].flatMap(([, names, file]) => names.split(',').map(name => [name.trim(), file])));
+    return namesIn(list).map(name => `import { ${name} } from ${JSON.stringify(path.join(path.dirname(source), own.get(name.split(' as ')[0])))};`).join(' ');
+  };
   /* A page is in one language, so it loads the words of the components in that language only. The page frame announces the file, see _Document.cshtml. */
   const words = path.join(react, 'shared/texts.ts');
   const { outputFiles: [read] } = await esbuild.build({ ...shared, entryPoints: [words], format: 'esm', write: false });
@@ -170,10 +166,10 @@ async function buildAdmin() {
       build.onLoad({ filter: /Lozema\.React.index\.ts$/ }, ({ path: file }) => ({ loader: 'ts', contents: fs.readFileSync(file, 'utf8').replace(/^export .* from '([^']+)';$/gm, (line, from) => (isRareFile(from) ? '' : line)) }));
       build.onLoad({ filter: /(Modules|Lozema\.React).*\.tsx?$/ }, ({ path: file }) => ({
         loader: file.endsWith('x') ? 'tsx' : 'ts',
-        contents: (isLate(file) ? `import ${JSON.stringify(path.join(modules, 'Shared/page.tsx'))}; ` : '') + fs.readFileSync(file, 'utf8').replace(CHARTS, (_, list) => straight(namesIn(list), chartHomes, 'charts')).replace(TAKEN, (_, list) => {
+        contents: (isLate(file) ? `import ${JSON.stringify(path.join(modules, 'Shared/page.tsx'))}; ` : '') + fs.readFileSync(file, 'utf8').replace(GROUP, takeFromGroup).replace(TAKEN, (_, list) => {
           const names = namesIn(list);
           const common = names.filter(name => !isRare(name));
-          return [...(common.length ? [`import { ${common.join(', ')} } from '@lozema/react';`] : []), straight(names.filter(isRare), homes, '')].join(' ');
+          return [...(common.length ? [`import { ${common.join(', ')} } from '@lozema/react';`] : []), ...names.filter(isRare).map(name => `import { ${homeOf(name).own} as ${name.split(' as ').at(-1)} } from ${JSON.stringify(path.join(react, homeOf(name).file))};`)].join(' ');
         }),
       }));
     },

@@ -31,8 +31,6 @@ type Asking = { what: 'ship' | 'cancel' | 'return' } | { what: 'inspect' | 'appr
 
 /** Where the order stands beside the list it was opened from. */
 export interface Beside {
-  /** Without room for both, the order stands alone and has the heading of the page. */
-  level: 1 | 2;
   onChange: (order: Order) => void;
   onClose: () => void;
   onPrevious?: (() => void) | undefined;
@@ -193,9 +191,9 @@ export function OrderView({ initial, beside }: { initial: OrderState; beside?: B
     </>
   );
   if (beside) {
-    const { level, onClose, onPrevious, onNext } = beside;
+    const { onClose, onPrevious, onNext } = beside;
     return (
-      <RecordPanel level={level} title={`${text('Order')} ${order.OrderId}`} status={<Badge tone={TONES[order.Status]}>{page.Statuses[order.Status] ?? order.Status}</Badge>} onClose={onClose} onPrevious={onPrevious} onNext={onNext}>
+      <RecordPanel level={2} title={`${text('Order')} ${order.OrderId}`} status={<Badge tone={TONES[order.Status]}>{page.Statuses[order.Status] ?? order.Status}</Badge>} onClose={onClose} onPrevious={onPrevious} onNext={onNext}>
         <div className="host-beside-parts">
           <div className="host-record-head"><p>{who} · <a href={resolveUrl(`~/orders/${order.OrderId}`)}>{text('OpenPage')}</a></p>{actions}</div>
           {content}

@@ -116,7 +116,7 @@ function OrderFilters() {
       </FilterBar>
       {open === null ? null : createPortal(
         <Suspense fallback={<Skeleton shape="record" />}>
-          <OrderBeside key={open} id={open} level={hasRoom ? 2 : 1} onClose={() => setOpen(null)} onPrevious={goTo(ids[at - 1])} onNext={goTo(ids[at + 1])}
+          <OrderBeside key={open} id={open} onClose={() => setOpen(null)} onPrevious={goTo(ids[at - 1])} onNext={goTo(ids[at + 1])}
             onChange={order => { if (grid.changeOrder(order)) readCounts(); }} />
         </Suspense>, place)}
       <Toasts />

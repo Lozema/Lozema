@@ -68,6 +68,7 @@ describe.each(LANGUAGES)('%s', lang => {
   test('closing gives the whole list and the keyboard its place back', async () => {
     const page = await open(browser, `app-${lang}`, '/orders', { viewport: { width: 1440, height: 900 } });
     const link = page.locator('.slick-row a').nth(1);
+    await link.waitFor();
     const id = Number(await link.innerText());
     const columns = await page.locator('.slick-header-column').count();
     await link.click();
@@ -92,7 +93,9 @@ describe.each(LANGUAGES)('%s', lang => {
     expect(await page.locator('.slick-row').first().isVisible()).toBe(true);
     await page.locator('.slick-row a').first().click();
     await beside(page).locator('.lz-track, .lz-callout').first().waitFor();
-    await check(page, errors);
+    /* The first test looks for accessibility faults at both widths. */
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(errors).toEqual([]);
     await page.context().close();
   });
 

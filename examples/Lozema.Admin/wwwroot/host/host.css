@@ -83,7 +83,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-add { margin-inline-start: auto; }
 .host-grid { flex: 1 1 auto; min-block-size: 20rem; min-inline-size: 0; }
 /* The tools above a table arrive in parts. The table and the tools show together, so that nothing jumps, see tools.tsx. */
-.host-screen:has(.host-waiting) > :is(.host-above, .host-grid) { visibility: hidden; }
+.host-screen:has(.host-waiting, > .host-above:empty) > :is(.host-above, .host-grid, .host-split) { visibility: hidden; }
 .host-filters { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: end; }
 .host-filters > * { flex: 1 1 9.5rem; }
 .host-filters > .host-filter-ends { display: flex; flex: 0 0 auto; gap: var(--lozema-space-2); }
@@ -164,7 +164,9 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-open-row > .slick-cell { background: var(--lozema-bg-selected); }
 @media (min-width: 1200px) { .host-split:has(> .host-beside:not([hidden])) > .host-grid { flex: 0 0 27rem; } }
 @media (max-width: 1199px) {
-  .host-split:has(> .host-beside:not([hidden])) > .host-grid, .host-screen:has(.host-beside:not([hidden])) > :is(header, .host-above) { display: none; }
+  .host-split:has(> .host-beside:not([hidden])) > .host-grid, .host-screen:has(.host-beside:not([hidden])) > .host-above, .host-screen:has(.host-beside:not([hidden])) .host-add { display: none; }
+  /* The page keeps its heading for screen readers. */
+  .host-screen:has(.host-beside:not([hidden])) > header { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .host-beside { padding: 0; border: 0; background: none; }
 }
 @media (max-width: 767px) { .host-screen:has(.host-beside:not([hidden])) { block-size: auto; } }

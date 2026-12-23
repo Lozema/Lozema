@@ -16,9 +16,9 @@ export default function OrderBeside({ id, ...beside }: Beside & { id: number }) 
     return () => { isHere = false; };
   }, [id]);
   if (state) return <OrderView initial={state} beside={beside} />;
-  const { level, onClose, onPrevious, onNext } = beside;
+  const { onClose, onPrevious, onNext } = beside;
   return (
-    <RecordPanel level={level} title={`${say('Site.Orders.Order')} ${id}`} onClose={onClose} onPrevious={onPrevious} onNext={onNext}>
+    <RecordPanel level={2} title={`${say('Site.Orders.Order')} ${id}`} onClose={onClose} onPrevious={onPrevious} onNext={onNext}>
       {problem ? <Callout tone="danger" title={problem} announce /> : <Skeleton shape="record" />}
     </RecordPanel>
   );
