@@ -25,6 +25,8 @@ export interface ImportProblem {
 export interface ImportResult {
   added: number;
   updated: number;
+  /** Records that already are as the file says, when the server counts them. They are not written again. */
+  same?: number | undefined;
   /** How many rows were left out. */
   failed: number;
   /** The first ones are enough. */
@@ -70,6 +72,8 @@ function OpenImport({ title, fields, onRead, onRun, onClose, maxSize, template }
   const problems = mappingProblems(fields, mapping);
   const hasProblems = Object.keys(problems).length > 0;
   const good = result ? result.added + result.updated : 0;
+  /* Every row was fine, and none of them says anything new. */
+  const nothing = result?.same && !result.failed ? words.nothingNew : words.nothing;
   const count = (number: number) => formatCount(number, rowCount, reader);
 
   const forget = () => {
@@ -112,7 +116,7 @@ function OpenImport({ title, fields, onRead, onRun, onClose, maxSize, template }
   const save = async () => {
     if (!result) return;
     if (!good) {
-      announce(words.nothing);
+      announce(nothing);
       return;
     }
     setSaving(true);
@@ -125,7 +129,7 @@ function OpenImport({ title, fields, onRead, onRun, onClose, maxSize, template }
   if (done)
     return (
       <Dialog open title={title} size="lg" onClose={onClose} footer={<Button variant="main" onClick={onClose}>{words.close}</Button>}>
-        <Callout tone="success" title={words.done} announce>{[done.added, done.updated, done.failed].reduce((text, number) => text.replace('#', formatNumber(number, reader)), words.doneText)}</Callout>
+        <Callout tone="success" title={words.done} announce>{[done.added, done.updated, done.failed].reduce((text, number) => text.replace('#', formatNumber(number, reader)), words.doneText)}{done.same ? ` ${words.doneSame.replace('#', formatNumber(done.same, reader))}` : null}</Callout>
       </Dialog>
     );
   return (
@@ -173,8 +177,8 @@ function OpenImport({ title, fields, onRead, onRun, onClose, maxSize, template }
             {failed ? <Callout tone="danger" title={failed} announce>{result ? null : <Button size="sm" onClick={() => void check()}>{words.again}</Button>}</Callout> : null}
             {result ? (
               <>
-                {numbers([[words.added, result.added], [words.updated, result.updated], [words.wrong, result.failed]])}
-                <Callout tone={result.failed ? 'warning' : 'success'} title={!good ? words.nothing : result.failed ? words.wrongText : words.allRight} announce />
+                {numbers([[words.added, result.added], [words.updated, result.updated], ...(result.same === undefined ? [] : [[words.same, result.same] as const]), [words.wrong, result.failed]])}
+                <Callout tone={result.failed ? 'warning' : good ? 'success' : 'info'} title={!good ? nothing : result.failed ? words.wrongText : words.allRight} announce />
                 {result.problems.length ? (
                   // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a long table is scrolled with the keys
                   <section className="lz-import-errors" tabIndex={0} aria-label={words.errors}>
