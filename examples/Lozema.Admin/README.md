@@ -147,6 +147,10 @@ There is no mail server at the start, and everything else works without one. `/s
 - `MailDelivery` looks every 15 seconds and tries again after 1, 5, 30, 120 and 480 minutes. Then the letter is marked as failed, and the page has a button to try again.
 - While sending is off, letters wait. Do not write another module's own way to send.
 
+## Usage report
+
+`/settings/usage-report` (right `Settings:System`) can agree to a short daily report about the installation. It is off, and without `UsageReport:Address` it cannot be turned on. What it holds and never holds, and what a receiver has to do: [usage-report.md](../../docs/usage-report.md).
+
 ## Invitations
 
 `/invitations` (right `Administration:Security`) invites a person by name and email with roles. The person opens the link, chooses the username and the password, and is signed in.
