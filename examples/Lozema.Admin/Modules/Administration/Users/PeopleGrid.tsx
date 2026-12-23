@@ -23,7 +23,7 @@ export class PeopleGrid extends FilteredGrid<Person, Filters, Options> {
 
   protected override createColumns(): Column<Person>[] {
     const columns: Column<Person>[] = [
-      { field: 'DisplayName', name: personTitle('DisplayName'), width: 200, format: ({ item }) => {
+      { field: 'DisplayName', name: personTitle('DisplayName'), width: 200, minWidth: 130, format: ({ item }) => {
         if (!item) return '';
         const open = document.createElement('button');
         open.type = 'button';
@@ -33,12 +33,12 @@ export class PeopleGrid extends FilteredGrid<Person, Filters, Options> {
         open.addEventListener('click', () => this.options.onOpen(item.UserId));
         return open;
       } },
-      { field: 'Username', name: personTitle('Username'), width: 160, format: ({ item }) => drawn(<span dir="ltr">{item?.Username}</span>) },
-      { field: 'Email', name: personTitle('Email'), width: 250, format: ({ item }) => drawn(<span dir="ltr">{item?.Email}</span>) },
-      { field: 'RoleNames', name: personTitle('RoleNames'), width: 180, format: ({ item }) => drawn(<span className="host-line">{(item?.RoleNames?.split('\n') ?? []).map(role => <Badge key={role}>{role}</Badge>)}</span>) },
-      { field: 'IsActive', name: personTitle('IsActive'), width: 135, format: ({ item }) => item ? drawn(<span className="host-line">{item.IsActive === 1 ? <Badge tone="success" icon="check">{say('Site.People.Active')}</Badge> : <Badge icon="stop">{say('Site.People.Off')}</Badge>}</span>) : '' },
-      { field: 'HasSecondFactor', name: personTitle('HasSecondFactor'), width: 130, format: ({ item }) => item ? say(`Site.People.${item.HasSecondFactor ? 'On' : 'NotOn'}`) : '' },
-      { field: 'LastSignIn', name: personTitle('LastSignIn'), width: 160, format: ({ item }) => item?.LastSignIn ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastSignIn)}</span>) : '' },
+      { field: 'Username', name: personTitle('Username'), width: 160, minWidth: 110, format: ({ item }) => drawn(<bdi>{item?.Username}</bdi>) },
+      { field: 'Email', name: personTitle('Email'), width: 250, minWidth: 160, format: ({ item }) => drawn(<bdi>{item?.Email}</bdi>) },
+      { field: 'RoleNames', name: personTitle('RoleNames'), width: 180, minWidth: 130, format: ({ item }) => drawn(<span className="host-line">{(item?.RoleNames?.split('\n') ?? []).map(role => <Badge key={role}>{role}</Badge>)}</span>) },
+      { field: 'IsActive', name: personTitle('IsActive'), width: 135, minWidth: 105, format: ({ item }) => item ? drawn(<span className="host-line">{item.IsActive === 1 ? <Badge tone="success" icon="check">{say('Site.People.Active')}</Badge> : <Badge icon="stop">{say('Site.People.Off')}</Badge>}</span>) : '' },
+      { field: 'HasSecondFactor', name: personTitle('HasSecondFactor'), width: 130, minWidth: 100, format: ({ item }) => item ? say(`Site.People.${item.HasSecondFactor ? 'On' : 'NotOn'}`) : '' },
+      { field: 'LastSignIn', name: personTitle('LastSignIn'), width: 160, minWidth: 150, format: ({ item }) => item?.LastSignIn ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastSignIn)}</span>) : '' },
     ];
     return this.fit(columns.map(column => ({ ...column, sortable: true })));
   }
