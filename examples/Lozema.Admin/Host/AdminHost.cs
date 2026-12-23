@@ -105,6 +105,11 @@ public static class AdminHost
         services.AddSingleton<IAccountSetupRequirement>(provider => provider.GetRequiredService<OwnPasswordRequirement>());
         services.AddSingleton<SystemSettings>();
         services.AddSingleton<IAccountSetupRequirement, SecondStepRequirement>();
+        services.AddSingleton<MailSettings>();
+        services.AddSingleton<MailOutbox>();
+        services.AddSingleton<MailDelivery>();
+        services.AddHostedService(provider => provider.GetRequiredService<MailDelivery>());
+        services.AddSingleton<InvitationService>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
@@ -156,10 +161,11 @@ public static class AdminHost
         if (app.Environment.IsDevelopment())
         {
             app.UseDeveloperExceptionPage();
+            app.UseLozemaStatusPages(ThemeOf);
         }
         else
         {
-            app.UseLozemaErrorPages();
+            app.UseLozemaErrorPages(ThemeOf);
             app.UseHsts();
             app.UseHttpsRedirection();
         }
@@ -176,4 +182,7 @@ public static class AdminHost
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
         app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
     }
+
+    private static string ThemeOf(HttpContext context) =>
+        Appearance.Of(context.RequestServices.GetRequiredService<Preferences>().Find(context.User)).ShownTheme;
 }

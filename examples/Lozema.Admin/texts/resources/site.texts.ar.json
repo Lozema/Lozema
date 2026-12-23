@@ -12,6 +12,12 @@
         "InsertUserId": "أنشأه",
         "UpdateDate": "آخر تعديل",
         "UpdateUserId": "آخر من عدّله"
+      },
+      "Invitation": {
+        "InsertDate": "تاريخ الإنشاء",
+        "InsertUserId": "أنشأه",
+        "UpdateDate": "آخر تعديل",
+        "UpdateUserId": "آخر من عدّله"
       }
     },
     "Sales": {
@@ -41,6 +47,19 @@
         "UpdateDate": "آخر تعديل",
         "UpdateUserId": "آخر من عدّله"
       }
+    },
+    "Settings": {
+      "Company": {
+        "InsertDate": "تاريخ الإنشاء",
+        "InsertUserId": "أنشأه",
+        "UpdateDate": "آخر تعديل",
+        "UpdateUserId": "آخر من عدّله"
+      }
+    }
+  },
+  "Controls": {
+    "ImageUpload": {
+      "FailedScan": "تعذر فحص الملف بحثًا عن الفيروسات، فلم يُرفع. حاول مرة أخرى، وإذا تكرر الخطأ فأخبر مدير النظام."
     }
   }
 }
