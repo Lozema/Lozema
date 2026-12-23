@@ -144,6 +144,20 @@
         "Quantity": "Quantity",
         "Price": "Price"
       }
+    },
+    "Texts": {
+      "SavedText": {
+        "EntityPlural": "Interface texts",
+        "EntitySingular": "Text",
+        "InsertDate": "Created",
+        "InsertUserId": "Created by",
+        "LanguageId": "Language",
+        "SavedTextId": "ID",
+        "Text": "Text",
+        "TextKey": "Text key",
+        "UpdateDate": "Last changed",
+        "UpdateUserId": "Last changed by"
+      }
     }
   },
   "Permission": {
@@ -160,7 +174,9 @@
     "Orders:": "Orders",
     "Orders:View": "See orders",
     "Orders:ChangeStatus": "Change the status of an order",
-    "Orders:Cancel": "Cancel orders"
+    "Orders:Cancel": "Cancel orders",
+    "Texts:": "Texts",
+    "Texts:Translate": "Change interface texts"
   },
   "Site": {
     "Account": {
@@ -248,6 +264,127 @@
       "StatusChanged": "The status has changed since it was last shown.",
       "InvalidStep": "The order cannot be moved to this status."
     },
+    "Texts": {
+      "Title": "Languages and texts",
+      "Show": "Show",
+      "MissingAny": "Missing texts",
+      "MissingArabic": "Missing in Arabic",
+      "MissingEnglish": "Missing in English",
+      "SavedOnly": "Changed texts",
+      "ProgressArabic": "Arabic: {0} of {1}",
+      "ProgressEnglish": "English: {0} of {1}",
+      "Missing": "Missing",
+      "MissingShown": "Missing, shown on a page",
+      "Changed": "Changed",
+      "NoText": "No text",
+      "ShippedHint": "Original text: {0} - Leave the field empty to go back to it.",
+      "MissingHint": "There is no original text in this language, so pages show the other one.",
+      "NoSuchText": "The application has no such text.",
+      "TooLong": "The text is longer than {0} characters.",
+      "Placeholders": "The text must contain these placeholders as they are: {0}",
+      "NoPlaceholders": "This text uses no placeholders in curly braces.",
+      "NoHtml": "A text can only hold the HTML tags of the original text, unchanged.",
+      "ShowAll": "All texts"
+    },
+    "Settings": {
+      "Appearance": "Appearance",
+      "AppearanceHelp": "Only for you, and it follows you to any device. Each choice is saved alone.",
+      "Theme": "Theme",
+      "Default": "default",
+      "DarkWithDevice": "Dark when my device is dark",
+      "DarkWithDeviceHelp": "Uses the dark theme while your device is dark, and your chosen theme otherwise.",
+      "HighContrast": "High contrast",
+      "HighContrastHelp": "Black on white and strong edges. It replaces the theme while it is on.",
+      "GridDensity": "Table density",
+      "Compact": "Compact",
+      "Comfortable": "Comfortable",
+      "RecordLayout": "Layout of a record page",
+      "Tabbed": "Tabbed",
+      "Classic": "Classic",
+      "On": "On",
+      "Off": "Off",
+      "Save": "Save",
+      "AppliesLater": "Saved from now on. You will see it when the pages with tables and records arrive.",
+      "ThemeHaly": "Haly Teal",
+      "ThemeHalyRed": "Haly Red",
+      "ThemeWhite": "Haly White",
+      "ThemeBlue": "Haly Blue",
+      "ThemeBlueClassic": "Haly Blue Classic",
+      "ThemeBlueDark": "Haly Blue Dark"
+    },
+    "Modules": {
+      "Title": "State of the modules",
+      "Help": "This is the real application, still being built. Its data is invented.",
+      "Ready": "Ready",
+      "Incomplete": "Incomplete",
+      "Unavailable": "Not available yet",
+      "SignIn": "Sign-in and sessions",
+      "SignInNote": "Works. The final design and the profile page are missing.",
+      "SecondStep": "Two-step sign-in",
+      "SecondStepNote": "Works with a code and recovery codes. The QR code and the final design are missing.",
+      "Appearance": "Appearance",
+      "AppearanceNote": "Themes work. Table density and record layout are saved, and show with their pages.",
+      "Dashboard": "Dashboard",
+      "Products": "Products",
+      "Orders": "Orders",
+      "People": "Users, roles and permissions",
+      "ServerPart": "The server part is built and tested. There is no page yet.",
+      "ProductPage": "Product page",
+      "Texts": "Language and texts",
+      "System": "System settings",
+      "NotBuilt": "Not built yet.",
+      "TextsNote": "Works. Other servers show changed texts after a restart.",
+      "AuditLog": "Audit log",
+      "AuditNote": "Works, with filters and the values before and after a change. The daily chart, export and how long entries are kept are missing.",
+      "ProductsNote": "Searching, filters, details, and changing the status of several products or deleting them work. Adding and editing, export and a phone layout are missing.",
+      "OrdersNote": "The list, the steps of an order and cancelling work. Export, opening a row in the list and a phone layout are missing."
+    },
+    "Shell": {
+      "Skip": "Skip to content",
+      "SideMenu": "Side menu",
+      "MainMenu": "Main menu",
+      "Administration": "Administration",
+      "Back": "Back to the previous page",
+      "Language": "Language",
+      "AccountOf": "Account of {0}",
+      "MyAccount": "My account",
+      "Sales": "Sales"
+    },
+    "Audit": {
+      "Title": "Audit log",
+      "Help": "Read only. Secret values are never shown. Times are those of your device.",
+      "Search": "Search",
+      "SearchHint": "Person or record",
+      "AllPeople": "All users",
+      "AllActions": "All actions",
+      "AllTypes": "All types",
+      "From": "From",
+      "To": "To",
+      "Clear": "Clear filters",
+      "Refresh": "Refresh",
+      "Field": "Field",
+      "Change": "Change",
+      "Details": "Details of the change",
+      "NoValues": "No values",
+      "Server": "The server",
+      "Close": "Close"
+    },
+    "AuditActions": {
+      "Insert": "Added",
+      "Update": "Changed",
+      "Delete": "Deleted",
+      "PermissionChange": "Rights changed",
+      "PasswordChanged": "Password changed",
+      "TwoFactorEnabled": "Two-step sign-in on",
+      "TwoFactorDisabled": "Two-step sign-in off"
+    },
+    "AuditFields": {
+      "Roles": "Role",
+      "Rights": "Permission",
+      "GrantedRights": "Permission given",
+      "RefusedRights": "Permission refused",
+      "RecoveryCodes": "Recovery codes"
+    },
     "Products": {
       "Title": "Products",
       "Product": "Product",
@@ -304,94 +441,6 @@
       "Undo": "Undo",
       "Reload": "Show the latest version",
       "NotSaved": "The status was not saved"
-    },
-    "Settings": {
-      "Appearance": "Appearance",
-      "AppearanceHelp": "Only for you, and it follows you to any device. Each choice is saved alone.",
-      "Theme": "Theme",
-      "Default": "default",
-      "DarkWithDevice": "Dark when my device is dark",
-      "DarkWithDeviceHelp": "Uses the dark theme while your device is dark, and your chosen theme otherwise.",
-      "HighContrast": "High contrast",
-      "HighContrastHelp": "Black on white and strong edges. It replaces the theme while it is on.",
-      "GridDensity": "Table density",
-      "Compact": "Compact",
-      "Comfortable": "Comfortable",
-      "RecordLayout": "Layout of a record page",
-      "Tabbed": "Tabbed",
-      "Classic": "Classic",
-      "On": "On",
-      "Off": "Off",
-      "Save": "Save",
-      "AppliesLater": "Saved from now on. You will see it when the pages with tables and records arrive.",
-      "ThemeHaly": "Haly Teal",
-      "ThemeHalyRed": "Haly Red",
-      "ThemeWhite": "Haly White",
-      "ThemeBlue": "Haly Blue",
-      "ThemeBlueClassic": "Haly Blue Classic",
-      "ThemeBlueDark": "Haly Blue Dark"
-    },
-    "Modules": {
-      "Title": "State of the modules",
-      "Help": "This is the real application, still being built. Its data is invented.",
-      "Ready": "Ready",
-      "Incomplete": "Incomplete",
-      "Unavailable": "Not available yet",
-      "SignIn": "Sign-in and sessions",
-      "SignInNote": "Works. The final design and the profile page are missing.",
-      "SecondStep": "Two-step sign-in",
-      "SecondStepNote": "Works with a code and recovery codes. The QR code and the final design are missing.",
-      "Appearance": "Appearance",
-      "AppearanceNote": "Themes work. Table density and record layout are saved, and show with their pages.",
-      "Dashboard": "Dashboard",
-      "Products": "Products",
-      "Orders": "Orders",
-      "People": "Users, roles and permissions",
-      "ServerPart": "The server part is built and tested. There is no page yet.",
-      "ProductPage": "Product page",
-      "Texts": "Language and texts",
-      "System": "System settings",
-      "NotBuilt": "Not built yet.",
-      "InReview": "Built, waiting for review before it is added.",
-      "AuditLog": "Audit log",
-      "AuditNote": "Works, with filters and the values before and after a change. The daily chart, export and how long entries are kept are missing.",
-      "ProductsNote": "Searching, filters, details, and changing the status of several products or deleting them work. Adding and editing, export and a phone layout are missing.",
-      "OrdersNote": "The list, the steps of an order and cancelling work. Export, opening a row in the list and a phone layout are missing."
-    },
-    "Audit": {
-      "Title": "Audit log",
-      "Help": "Read only. Secret values are never shown. Times are those of your device.",
-      "Search": "Search",
-      "SearchHint": "Person or record",
-      "AllPeople": "All users",
-      "AllActions": "All actions",
-      "AllTypes": "All types",
-      "From": "From",
-      "To": "To",
-      "Clear": "Clear filters",
-      "Refresh": "Refresh",
-      "Field": "Field",
-      "Change": "Change",
-      "Details": "Details of the change",
-      "NoValues": "No values",
-      "Server": "The server",
-      "Close": "Close"
-    },
-    "AuditActions": {
-      "Insert": "Added",
-      "Update": "Changed",
-      "Delete": "Deleted",
-      "PermissionChange": "Rights changed",
-      "PasswordChanged": "Password changed",
-      "TwoFactorEnabled": "Two-step sign-in on",
-      "TwoFactorDisabled": "Two-step sign-in off"
-    },
-    "AuditFields": {
-      "Roles": "Role",
-      "Rights": "Permission",
-      "GrantedRights": "Permission given",
-      "RefusedRights": "Permission refused",
-      "RecoveryCodes": "Recovery codes"
     }
   },
   "Enums": {
@@ -416,6 +465,25 @@
       "Card": "Card",
       "Transfer": "Bank transfer",
       "Cash": "Cash on delivery"
+    }
+  },
+  "Forms": {
+    "Texts": {
+      "Text": {
+        "Key": "Text key",
+        "Arabic": "Arabic",
+        "English": "English"
+      }
+    }
+  },
+  "Columns": {
+    "Texts": {
+      "Text": {
+        "Key": "Text key",
+        "Arabic": "Arabic",
+        "English": "English",
+        "State": "State"
+      }
     }
   }
 }

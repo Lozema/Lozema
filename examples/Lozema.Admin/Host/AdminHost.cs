@@ -6,6 +6,7 @@ using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
+using Lozema.Admin.Texts;
 using Lozema.AspNetCore.Culture;
 using Lozema.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -116,6 +117,10 @@ public static class AdminHost
         services.AddSingleton<ISavedLanguage>(provider => provider.GetRequiredService<SavedLanguage>());
         services.AddLozemaLanguage();
         services.AddLocalTextInitializer();
+        services.AddSingleton<SavedTexts>();
+        services.AddSingleton<MissingTexts>();
+        services.AddHostedService(provider => provider.GetRequiredService<MissingTexts>());
+        services.Replace(ServiceDescriptor.Singleton<ITextLocalizer, NotingTextLocalizer>());
         services.AddDynamicScripts().AddCssAndScriptBundling();
         services.AddServiceHandlers();
         // The save handlers of the framework ask for it, although no field of this application holds a file yet.
@@ -129,6 +134,7 @@ public static class AdminHost
         RowFieldsProvider.SetDefaultFrom(app.Services);
         app.InitializeLocalTexts();
         app.Services.GetRequiredService<DatabaseMigrator>().PrepareForStart();
+        app.Services.GetRequiredService<SavedTexts>().Load();
 
         if (app.Configuration.GetValue<bool>("UseForwardedHeaders"))
             app.UseForwardedHeaders();

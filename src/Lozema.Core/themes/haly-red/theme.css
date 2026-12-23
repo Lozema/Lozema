@@ -24,7 +24,7 @@
   --lozema-hr-green-500: #4c9a3a;
   --lozema-hr-red-50: #fff1ef;
   --lozema-hr-red-600: #b3311f;
-  --lozema-hr-red-500: #e20202;
+  --lozema-hr-red-500: #e52405;
   --lozema-hr-amber-50: #fdf2e5;
   --lozema-hr-amber-700: #8f520a;
   --lozema-hr-orange-500: #c46f1e;
@@ -72,6 +72,7 @@
   --lozema-action-bg: var(--lozema-hr-brown-900);
   --lozema-action-bg-hover: var(--lozema-hr-brown-800);
   --lozema-accent: var(--lozema-hr-blue-600);
+  --lozema-count-bg: var(--lozema-hr-red-500);
   --lozema-check-on: var(--lozema-hr-brown-900);
   --lozema-switch-on: var(--lozema-hr-green-600);
   --lozema-switch-on-hover: var(--lozema-hr-green-700);

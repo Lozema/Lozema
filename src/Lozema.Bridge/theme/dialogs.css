@@ -57,6 +57,9 @@
   padding: var(--lozema-space-3) var(--lozema-space-4);
   border-block-start: 1px solid var(--lozema-border-subtle);
 }
+:is(.modal-footer, .panel-footer):empty {
+  display: none;
+}
 :is(.modal-footer, .panel-footer) > * {
   margin: 0;
 }

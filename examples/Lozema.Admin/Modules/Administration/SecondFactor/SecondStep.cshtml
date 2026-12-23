@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = SecondFactorTexts.SecondStep.ToString(Texts);
 }
-<main class="host-page">
+<div class="host-page">
   <span class="lz-logo" role="img" aria-label="Lozema"></span>
   <h1>@SecondFactorTexts.SecondStep.ToString(Texts)</h1>
   @if (Model.Failed)
@@ -17,4 +17,4 @@
     <button type="submit">@AccountTexts.Enter.ToString(Texts)</button>
   </form>
   <p><a href="~/account/sign-in">@SecondFactorTexts.OtherAccount.ToString(Texts)</a></p>
-</main>
+</div>
