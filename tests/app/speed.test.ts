@@ -13,7 +13,7 @@ const newest = (table: string, id: string) => sql<number>(`select max("${id}") f
 interface Seen { largest: number; moved: number; moves: string[]; slowest: number }
 
 /** Everything that the browser fetched and showed while it opened the page. */
-async function visit(address: string): Promise<{ page: Page; seen: Seen; files: { address: string; type: string; encoding: string; bytes: number }[] }> {
+async function visit(address: string, slow?: string): Promise<{ page: Page; seen: Seen; files: { address: string; type: string; encoding: string; bytes: number }[] }> {
   const start = await open(browser, 'app-ar', '/account/profile', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const context = start.context();
   const page = await context.newPage();
@@ -42,6 +42,7 @@ async function visit(address: string): Promise<{ page: Page; seen: Seen; files: 
     }).observe({ type: 'layout-shift', buffered: true });
     new PerformanceObserver(list => { for (const entry of list.getEntries()) seen.slowest = Math.max(seen.slowest, entry.duration); }).observe({ type: 'event', buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
   });
+  if (slow) await page.route(slow, async route => { await new Promise(done => { setTimeout(done, 600); }); await route.continue(); });
   await page.goto(address, { waitUntil: 'networkidle' });
   return { page, seen: await page.evaluate(() => (window as unknown as { seen: Seen }).seen), files: [...answers.values()] };
 }
@@ -87,6 +88,14 @@ describe('a first visit on a phone', () => {
     });
     await page.goto('/products', { waitUntil: 'networkidle' });
     expect(asked).toEqual([]);
+    await page.context().close();
+  });
+
+  /* The table once stood there before its first rows, which then pushed the pager away. */
+  test('nothing jumps on /texts when the texts arrive late', async () => {
+    const { page, seen } = await visit('/texts', '**/Services/Texts/**');
+    expect(seen.moved, `movement: ${seen.moves.join('; ')}`).toBeLessThanOrEqual(0.1);
+    expect(await page.locator('.slick-row').first().isVisible()).toBe(true);
     await page.context().close();
   });
 });
