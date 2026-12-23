@@ -86,6 +86,9 @@
 .lz-tab-panel {
   padding-block-start: var(--lozema-space-4);
 }
+.lz-tabs-above {
+  min-inline-size: 0; /* The row of tabs scrolls inside a grid too, and not the page. */
+}
 .lz-tabs-beside {
   display: grid;
   gap: var(--lozema-space-4) var(--lozema-space-6);

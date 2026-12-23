@@ -32,9 +32,13 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   test('a double click sends one request, and the button works again afterwards', async () => {
     const page = await open(lang);
     const save = page.locator('[data-test="save"]');
+    /* The clock stands still, so the request runs on however slow the machine is. */
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
     await save.dblclick();
     expect(await page.locator('[data-test="saves"]').textContent()).toBe('1');
     expect([await save.getAttribute('aria-busy'), await save.getAttribute('aria-disabled'), await save.isEnabled()]).toEqual(['true', 'true', false]);
+    await page.clock.runFor(5000);
     await page.waitForFunction(() => !document.querySelector('[data-test="save"]')!.hasAttribute('aria-busy'));
     await save.press('Enter');
     expect(await page.locator('[data-test="saves"]').textContent()).toBe('2');
