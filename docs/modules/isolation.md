@@ -106,6 +106,7 @@ A migration back before `202612240520` removes what the protection needs. Remove
 ## What this does not promise
 
 - **A module inside the application is not held back by anything here.** A signature says who made it, not that it is harmless.
+- A process that works on after its call is ended when it takes more than half a processor for ten seconds. On a server that is busy anyway it gets less than that, and may go on longer. Its low priority lets everything else go first.
 - Two processes of one hostile module can signal each other through things that everybody in PostgreSQL can see, such as locks and the list of table names, and through how busy the server is. So a hostile module that already sees the rows of two companies could pass a little from one to the other. It cannot send that out of the server without an approved address.
 - A migration of an update works on the rows of all companies of its own module. It has no network, but it could copy rows from one company to another inside its own tables.
 - A page of a closed module can still try to send small things out through features of browsers that a content policy does not cover, such as WebRTC. It sees only what the module itself shows on that page.
