@@ -3,8 +3,8 @@
    node tests/branding/branding.mjs [--self-test] */
 import { listFiles, readFile } from '../lib/source-files.mjs';
 
-const NAMES = /\b(Serenity|Serene|StartSharp|Amazon|Shopify|Carbon)\b/;
-const CHECKED = /^(src|examples|docs)\/.*\.(cs|cshtml|razor|ts|tsx|js|mjs|css|html|json|md|svg|resx|csproj)$/;
+const NAMES = /\b(Serenity|Serene|StartSharp|Amazon|Shopify|Polaris|Carbon|Fiori|SAP|IBM(?! Plex))\b|serenity\.is|HALY UI|سيرينتي|سيرينيتي|أمازون|شوبيفاي/;
+const CHECKED = /^(README\.md$|(src|examples|docs)\/.*\.(cs|cshtml|razor|ts|tsx|js|mjs|css|html|json|md|svg|resx|csproj)$)/;
 /* A dependency is named by its technical name: Serenity.Data, @serenity-is/corelib, a PackageReference and so on. */
 const TECHNICAL = [/\busing\s+(static\s+)?Serenity[\w.]*;/g, /\bSerenity\.[A-Z][\w.]*/g, /@serenity-is\/[\w./-]+/g, /<Package(Reference|Version)[^>]*>/g, /\bnamespace\s+Serenity[\w.]*/g];
 /* A sentence in the documentation that explains a dependency carries this mark in the same line. */
@@ -18,8 +18,10 @@ export const findBranding = text =>
   });
 
 if (process.argv.includes('--self-test')) {
-  const good = findBranding('<h1>Welcome to Serenity</h1>').length === 1 && findBranding('using Serenity.Data;').length === 0;
-  console.log(good ? 'branding, self-test: the planted name was found' : 'FAIL branding self-test');
+  const named = ['<h1>Welcome to Serenity</h1>', 'See https://serenity.is/docs', '<p>مثل أمازون</p>', 'HALY UI 1.1'];
+  const allowed = ['using Serenity.Data;', "font-family: 'IBM Plex Sans Arabic'"];
+  const good = named.every(text => findBranding(text).length === 1) && allowed.every(text => findBranding(text).length === 0);
+  console.log(good ? 'branding, self-test: the planted names were found' : 'FAIL branding self-test');
   process.exit(good ? 0 : 1);
 }
 let failed = 0;

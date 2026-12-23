@@ -47,14 +47,14 @@ public static class ModuleStates
     public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها والتصدير، على الحاسوب والهاتف.";
     public static readonly LocalText OrdersNote = "تعمل القائمة ومنتجات كل طلب وخطواته وإلغاؤه والتصدير. لم يُقرر بعد أثر الطلب في كمية المخزون.";
     public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
-    public static readonly LocalText PeopleNote = "تعمل الحسابات والأدوار والصلاحيات. تنقصها الدعوة بالبريد.";
+    public static readonly LocalText PeopleNote = "تعمل الحسابات والأدوار والصلاحيات والدعوات. تصل الدعوات بالبريد بعد ضبط خادم البريد.";
     public static readonly LocalText AuditLog = "سجل التدقيق";
     public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده والتصدير ورسم يومي. لم تُقرر مدة الحفظ بعد.";
     public static readonly LocalText ProductPage = "صفحة المنتج";
     public static readonly LocalText ProductPageNote = "تعمل الإضافة والتعديل والصور والسجل بالتخطيطين، تبويبات وكلاسيكي. تنتظر الحقول المقترحة قرار المالك.";
     public static readonly LocalText Texts = "اللغة والنصوص";
     public static readonly LocalText System = "إعدادات النظام";
-    public static readonly LocalText SystemNote = "تعمل مدة الجلسة وإلزام الجميع بالتحقق بخطوتين. تنقصها بيانات المنشأة والإشعارات، ولا صفحة تستخدمها بعد.";
+    public static readonly LocalText SystemNote = "تعمل مدة الجلسة وإلزام الجميع بالتحقق بخطوتين وإعداد البريد المرسل. تنقصها بيانات المنشأة والإشعارات.";
     public static readonly LocalText TextsNote = "تعمل. تظهر النصوص المعدلة على الخوادم الأخرى بعد إعادة تشغيلها.";
 
     /// <summary>Made on each call, because the framework puts the translated texts into the fields above after they were first set.</summary>

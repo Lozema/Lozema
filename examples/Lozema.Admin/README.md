@@ -53,11 +53,11 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | --- | --- |
 | `Host/` | Start, order of a request, sign-in check, rights, database updates |
 | `Migrations/` | Numbered changes of the database, each with a way back |
-| `Modules/Administration/` | Accounts, roles and rights |
+| `Modules/Administration/` | Accounts, roles, rights and invitations |
 | `Modules/Audit/` | Who changed what |
 | `Modules/Texts/` | The texts of the interface in both languages, and what is missing |
 | `Modules/Sales/` | Products, categories and orders |
-| `Modules/Settings/` | What each person chose: theme, table density, page layout |
+| `Modules/Settings/` | What each person chose: theme, table density, page layout. `Company/` holds the company, `Mail/` the outgoing email |
 | `Modules/Dashboard/` | The figures of the dashboard |
 
 ## A page in the menu
@@ -119,6 +119,22 @@ The layout writes the choices on the `html` element, and styles and scripts read
 ### The default theme
 
 `Appearance:DefaultTheme` in `appsettings.json` (or `Lozema_Appearance__DefaultTheme`) is the only setting that changes the default. It stays `haly` until the owner decides otherwise. After a restart everyone without a theme of their own sees the new one; whoever chose a theme keeps it, also someone who chose Haly Teal itself. Nothing is written to the database, so putting the old value back brings everything back. `DefaultThemeTests` proves both ways. An unknown theme stops the start.
+
+## Outgoing email
+
+There is no mail server at the start, and everything else works without one. `/settings/mail` (right `Settings:System`) takes the server, the protection of the connection, the account and the sender. The password is encrypted, is never shown again, and is forgotten when the server, port, protection or username changes, so nobody can send it to another server.
+
+- `MailOutbox.Add` writes a letter in the transaction of its reason, so a letter exists only when the change was saved. Texts and links of a letter are encrypted in the table and removed once it left.
+- `MailDelivery` looks every 15 seconds and tries again after 1, 5, 30, 120 and 480 minutes. Then the letter is marked as failed, and the page has a button to try again.
+- While sending is off, letters wait. Do not write another module's own way to send.
+
+## Invitations
+
+`/invitations` (right `Administration:Security`) invites a person by name and email with roles. The person opens the link, chooses the username and the password, and is signed in.
+
+- The link holds 32 random bytes. The table keeps only their SHA-256, so the link is shown once, to copy when no mail server is set.
+- It works for 7 days and once. Sending again makes a new link and ends the earlier one. A withdrawn or used link gives the same answer as an unknown one.
+- `AccessRules` decides which roles may be given, when the invitation is made and again when it is accepted: whoever lost a right since then no longer gives it.
 
 ## State of the modules
 
