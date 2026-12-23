@@ -33,8 +33,9 @@ jobs:
       LOZEMA_TEST_DATABASE: Host=localhost;Port=5432;Database=lozema_test;Username=lozema_test;Password=only-for-this-test-run
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { ref: "${{ github.event.pull_request.base.sha }}", path: .base }
+        with: { fetch-depth: 2 }
+      # The change is checked out merged into the newest target branch. Its first parent is that branch, so only the change differs.
+      - run: git worktree add --detach .base HEAD^1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version-file: .nvmrc, cache: pnpm }

@@ -1,8 +1,9 @@
 import fs from 'node:fs';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { colorPairs, halyRedPairs, type ColorPair } from '../tokens/color-pairs';
 import { MODES, readTokens } from '../tokens/read-tokens';
+import { launch } from '../lib/browser.mjs';
 
 const read = (path: string) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 const approved = JSON.parse(read('../tokens/approved-tokens.json')) as { values: number; modes: Record<string, Record<string, Record<string, string>>> };
@@ -23,7 +24,7 @@ const differences = (before: Record<string, string>, now: Record<string, string>
 let browser: Browser;
 let page: Page;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   page = await browser.newPage();
   await page.setContent(`<style>${css}</style>`);
 });

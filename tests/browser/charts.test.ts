@@ -1,5 +1,6 @@
-import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
+import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { engine, launch } from '../lib/browser.mjs';
 import { openExample } from '../lib/example.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -8,7 +9,7 @@ import { ROOT } from '../lib/source-files.mjs';
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(ROOT);
 });
 afterAll(async () => {
@@ -47,9 +48,11 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.keyboard.press('ArrowLeft');
     expect(await sales.getByRole('slider').getAttribute('aria-valuetext')).toContain('21/12/2026');
     /* What is not a moment still starts where reading starts. */
-    const first = (await chart(page, w.profit).locator('svg[role=img] text[text-anchor=middle]').first().boundingBox())!;
-    const plot = (await chart(page, w.profit).getByRole('img').boundingBox())!;
-    expect(first.x > plot.x + plot.width / 2).toBe(lang === 'ar');
+    const part = await chart(page, w.profit).locator('svg[role=img]').evaluate(svg => {
+      const [plot, first] = [svg.getBoundingClientRect(), svg.querySelector('text[text-anchor=middle]')!.getBoundingClientRect()];
+      return (first.x - plot.x) / plot.width;
+    });
+    expect([part, part > 0.5]).toEqual([part, lang === 'ar']);
     await page.close();
   });
 
@@ -132,21 +135,22 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     const spoken = (at: number) => tiles.nth(at).locator('.lz-kpi-note > span').evaluate(e => [...e.childNodes].filter(n => !(n as Element).ariaHidden).map(n => n.textContent).join('').replace(/\u200E/g, ''));
     expect([await spoken(1), await spoken(2)]).toEqual([w.cheaper, w.dearer]);
     expect(await tiles.nth(1).evaluate(e => e.tagName)).toBe('A');
+    /* Firefox adds a pixel on each side of the letters of a picture. */
     for (const width of [320, 390, 992, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await drawn(page);
-      const wrong = await page.evaluate(() => {
+      const wrong = await page.evaluate(room => {
         const found: string[] = [];
         for (const box of document.querySelectorAll('.lz-kpi, .lz-chart, .lz-ranked, .lz-progress')) {
           const outer = box.getBoundingClientRect();
           for (const element of box.querySelectorAll('bdi, strong, text, span:not(.lz-sr), hr')) {
             const { left, right, width: size } = element.getBoundingClientRect();
-            if (size && !element.closest('details') && (left < outer.left - 1 || right > outer.right + 1)) found.push(`${box.className}: ${element.textContent}`);
+            if (size && !element.closest('details') && (left < outer.left - room || right > outer.right + room)) found.push(`${box.className}: ${element.textContent}`);
           }
         }
         if (document.documentElement.scrollWidth > window.innerWidth) found.push('sideways');
         return found;
-      });
+      }, engine === 'firefox' ? 2 : 1);
       expect([width, wrong]).toEqual([width, []]);
     }
     await page.close();

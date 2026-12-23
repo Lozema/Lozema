@@ -1,5 +1,6 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { isChromium, launch } from '../lib/browser.mjs';
 import { bridgeFolders } from '../lib/framework.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -9,7 +10,7 @@ import { LANGUAGES, scenes } from '../visual/scenes.mjs';
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(ROOT, await bridgeFolders(ROOT));
 });
 afterAll(async () => {
@@ -88,8 +89,8 @@ test.concurrent('numbers are typed and pasted in Arabic digits, within the limit
   const page = await open('bridge-form', 'ar');
   const price = page.locator('[id="Product_Price"]');
   const key = async (keys: string) => {
-    /* the key as an Arabic keyboard sends it */
-    for (const letter of keys) await price.dispatchEvent('keypress', { key: letter, charCode: letter.charCodeAt(0), keyCode: letter.charCodeAt(0), bubbles: true, cancelable: true });
+    /* the key as an Arabic keyboard sends it; Safari and Firefox can leave out its number when it goes down */
+    for (const letter of keys) for (const [type, number] of [['keydown', 0], ['keypress', letter.charCodeAt(0)], ['keyup', 0]] as const) await price.dispatchEvent(type, { key: letter, charCode: number, keyCode: number, bubbles: true, cancelable: true });
   };
   await price.focus();
   await key('١٢٥٠٫٧٥٩');
@@ -147,11 +148,20 @@ for (const { lang } of LANGUAGES)
   test.concurrent(`a date is typed in either digits, ${lang}`, async () => {
     const page = await open('bridge-fields', lang);
     const field = page.locator('.field:nth-child(10) input');
-    const keys = await page.context().newCDPSession(page);
+    /* Playwright has no Arabic keys: these are the events that a real one sends. The other browsers cannot be sent them from outside, so there the page makes them. */
+    const session = isChromium ? await page.context().newCDPSession(page) : null;
+    const press = async (key: string) => {
+      if (session) for (const type of ['keyDown', 'keyUp'] as const) await session.send('Input.dispatchKeyEvent', { type, key, ...(type === 'keyDown' && { text: key }) });
+      else
+        await field.evaluate((input, letter) => {
+          const send = (type: string, code: number) => input.dispatchEvent(new KeyboardEvent(type, { key: letter, charCode: code, keyCode: code, bubbles: true, cancelable: true }));
+          if (send('keydown', 0) && send('keypress', letter.charCodeAt(0))) document.execCommand('insertText', false, letter);
+          send('keyup', 0);
+        }, key);
+    };
     for (const [typed, shown] of [['٥١٢٢٠٢٦', '05/12/2026'], ['5122026', '05/12/2026'], ['۲۲/۱۲/۲۰۲۶', '22/12/2026']] as const) {
       await field.fill('');
-      /* Playwright has no Arabic keys: these are the events that a real one sends. */
-      for (const key of typed) for (const type of ['keyDown', 'keyUp'] as const) await keys.send('Input.dispatchKeyEvent', { type, key, ...(type === 'keyDown' && { text: key }) });
+      for (const key of typed) await press(key);
       expect([typed, await field.inputValue()]).toEqual([typed, shown]);
     }
     await field.fill('');
