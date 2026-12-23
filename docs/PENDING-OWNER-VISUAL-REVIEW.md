@@ -186,6 +186,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** the links stay in sight while the page scrolls. They take width from the fields. The Tabbed layout does not need them.
 - **Task and pull request:** IM-04.3, #151
 
+### 23. New versions of a module
+
+![Arabic](review/23-module-update-ar.png) ![English](review/23-module-update-en.png)
+
+- **Where:** https://staging.lozema.com/modules, when a module is installed that has a newer version.
+- **Question:** may the new version stand in a blue notice inside the card of the module, with what changed and the button? The way back is a small button at the end of the card, and the history of all versions stands at the end of the page.
+- **Built meanwhile:** yes.
+- **Other way:** a page of its own for updates, with a number in the side menu.
+- **Task and pull request:** module system, phase 2
+
 ## Decided
 
 No entry yet.

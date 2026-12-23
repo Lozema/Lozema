@@ -21,7 +21,7 @@ The id is a publisher and a name in small letters and digits. It never changes, 
 
 ```
 acme.tasks/
-  README.md, CHANGELOG.md    part of the package
+  README.md, CHANGELOG*.md   part of the package
   src/
     module.json              what the module is, see the reference
     TasksModule.cs           its pages, actions and events
@@ -102,6 +102,7 @@ CREATE TABLE tasks (
 
 - The tables stand in a schema of the module's own. A name without a schema never means a table of the application.
 - **Give every table with data of a company the column `company_id` as above.** PostgreSQL then shows and changes only the rows of the company that a call is for. You need no `WHERE`, and cannot forget it.
+- A view shows only the rows of the company too. A materialized view holds the rows of all companies, so do not use one.
 - All waiting migrations run in one transaction. After an error nothing has changed.
 - **Never change a migration that ran somewhere.** Add the next one. The server notices a changed one and refuses the module.
 - Add columns with a default, and drop a column one version after the module stopped using it. Then the way back to the version before loses nothing.
@@ -130,3 +131,5 @@ lozema-module check acme.tasks-0.1.0.lzmod --key acme.public.pem
 **Keep the private key out of every repository, and keep a copy in a safe place.** Whoever has it can publish in your name. Whoever loses it must give a new public key to every server.
 
 Raise the version in `module.json` for everything that you deliver. A server refuses a second package with the same version and other content.
+
+Servers find new versions in a signed list, and people read what changed before they install one: [Publish a version](updates.md#publish-a-version).

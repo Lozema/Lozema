@@ -13,8 +13,7 @@ public static class ModuleSchema
     public const string CompanyFunction = "lozema_company";
     /// <summary>The setting of the transaction that holds the company.</summary>
     internal const string CompanySetting = "lozema.company";
-    /// <summary>On while tables change, because a migration may have to touch the rows of every company.</summary>
-    private const string MigratingSetting = "lozema.migrating";
+    private const string Policy = "lozema_company_only";
 
     /// <summary>Ids hold no underscores, so two modules never share a name.</summary>
     public static string NameOf(string moduleId)
@@ -22,6 +21,9 @@ public static class ModuleSchema
         ArgumentNullException.ThrowIfNull(moduleId);
         return ModuleManifest.IsId(moduleId) ? "mod_" + moduleId.Replace('.', '_') : throw new ArgumentException("This is not the id of a module.", nameof(moduleId));
     }
+
+    /// <summary>The name of the lock that a change of the tables holds alone.</summary>
+    internal static string LockOf(string moduleId) => "lozema-module-tables:" + moduleId;
 
     /// <summary>The numbers and checksums of the migrations that ran, in their order.</summary>
     public static Task<List<(int Number, string Checksum)>> AppliedAsync(DbConnection connection, string moduleId, CancellationToken cancellationToken) =>
@@ -44,8 +46,8 @@ public static class ModuleSchema
         await connection.RunAsync($"""
             CREATE SCHEMA IF NOT EXISTS {schema};
             CREATE OR REPLACE FUNCTION {schema}.{CompanyFunction}() RETURNS integer LANGUAGE sql STABLE AS $$ SELECT NULLIF(current_setting('{CompanySetting}', true), '')::integer $$;
-            SELECT set_config('{MigratingSetting}', 'on', true);
             """, cancellationToken).ConfigureAwait(false);
+        await UnprotectAsync(connection, NameOf(id), cancellationToken).ConfigureAwait(false);
         foreach (var migration in package.Migrations.Skip(applied.Count))
         {
             await RunScriptAsync(connection, NameOf(id), migration.Number, migration.Name, migration.Up, cancellationToken).ConfigureAwait(false);
@@ -57,14 +59,15 @@ public static class ModuleSchema
 
     /// <summary>
     /// Takes back every migration after a number, the newest first, inside the transaction of the connection. What was stored in the tables and
-    /// columns that go away is lost, so whoever calls has made sure that this is wanted.
+    /// columns that go away is lost, so whoever calls has made sure that this is wanted. <see cref="MigrateAsync"/> with the older package must follow,
+    /// because until then the tables do not separate companies.
     /// </summary>
     public static async Task GoBackAsync(NpgsqlConnection connection, ModulePackage package, int after, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(connection);
         ArgumentNullException.ThrowIfNull(package);
         var id = package.Manifest.Id;
-        await connection.RunAsync($"SELECT set_config('{MigratingSetting}', 'on', true)", cancellationToken).ConfigureAwait(false);
+        await UnprotectAsync(connection, NameOf(id), cancellationToken).ConfigureAwait(false);
         foreach (var (number, checksum) in (await AppliedAsync(connection, id, cancellationToken).ConfigureAwait(false)).Where(one => one.Number > after).Reverse())
         {
             var migration = package.Migrations.FirstOrDefault(one => one.Number == number && one.Checksum == checksum) ?? throw new ModuleRefusalException(ModuleObstacles.OtherTables);
@@ -96,19 +99,36 @@ public static class ModuleSchema
         }
     }
 
-    private static async Task ProtectAsync(NpgsqlConnection connection, string schema, string applicationUser, CancellationToken cancellationToken)
+    /// <summary>
+    /// Lets the rest of the transaction see and change the rows of every company, as a migration and a copy must. <see cref="ProtectAsync"/> ends it, or
+    /// the end of a transaction that is taken back.
+    /// </summary>
+    internal static async Task UnprotectAsync(NpgsqlConnection connection, string schema, CancellationToken cancellationToken)
+    {
+        foreach (var table in await connection.ReadAsync("SELECT c.relname FROM pg_class c JOIN pg_policy p ON p.polrelid = c.oid WHERE c.relnamespace = to_regnamespace($1) AND p.polname = $2",
+            row => $"{Sql.Name(schema)}.{Sql.Name(row.GetString(0))}", cancellationToken, schema, Policy).ConfigureAwait(false))
+            await connection.RunAsync($"DROP POLICY {Policy} ON {table}; ALTER TABLE {table} NO FORCE ROW LEVEL SECURITY; ALTER TABLE {table} DISABLE ROW LEVEL SECURITY", cancellationToken).ConfigureAwait(false);
+    }
+
+    internal static async Task ProtectAsync(NpgsqlConnection connection, string schema, string applicationUser, CancellationToken cancellationToken)
     {
         var tables = await connection.ReadAsync("""
             SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_attribute a ON a.attrelid = c.oid
             WHERE n.nspname = $1 AND c.relkind IN ('r', 'p') AND a.attname = 'company_id' AND NOT a.attisdropped
             """, row => row.GetString(0), cancellationToken, schema).ConfigureAwait(false);
+        // PostgreSQL leaves out the owner of a table unless it is forced to. That is needed when the application is the owner. Otherwise it must not be:
+        // pg_dump refuses tables that hide rows from the user who makes the backup.
+        var force = applicationUser == connection.UserName ? "FORCE" : "NO FORCE";
         foreach (var table in tables.Select(name => $"{Sql.Name(schema)}.{Sql.Name(name)}"))
             await connection.RunAsync($"""
                 ALTER TABLE {table} ENABLE ROW LEVEL SECURITY;
-                ALTER TABLE {table} FORCE ROW LEVEL SECURITY;
-                DROP POLICY IF EXISTS lozema_company_only ON {table};
-                CREATE POLICY lozema_company_only ON {table} USING (company_id = {Sql.Name(schema)}.{CompanyFunction}() OR current_setting('{MigratingSetting}', true) = 'on');
+                ALTER TABLE {table} {force} ROW LEVEL SECURITY;
+                DROP POLICY IF EXISTS {Policy} ON {table};
+                CREATE POLICY {Policy} ON {table} USING (company_id = {Sql.Name(schema)}.{CompanyFunction}());
                 """, cancellationToken).ConfigureAwait(false);
+        // Otherwise a view reads the tables as its owner, who sees every company.
+        foreach (var view in await connection.ReadAsync("SELECT c.relname FROM pg_class c WHERE c.relnamespace = to_regnamespace($1) AND c.relkind = 'v'", row => $"{Sql.Name(schema)}.{Sql.Name(row.GetString(0))}", cancellationToken, schema).ConfigureAwait(false))
+            await connection.RunAsync($"ALTER VIEW {view} SET (security_invoker = true)", cancellationToken).ConfigureAwait(false);
         await connection.RunAsync($"""
             GRANT USAGE ON SCHEMA {Sql.Name(schema)} TO {Sql.Name(applicationUser)};
             GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {Sql.Name(schema)} TO {Sql.Name(applicationUser)};

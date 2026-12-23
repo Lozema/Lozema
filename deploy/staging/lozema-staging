@@ -16,7 +16,7 @@ KEEP_BACKUPS=14
 . "$BASE/config/deploy.env" # PGHOST, PGPORT, PGUSER, PGDATABASE, PGPASSFILE, LOZEMA_PORT
 export PGHOST PGPORT PGUSER PGDATABASE PGPASSFILE
 SERVICE=${LOZEMA_SERVICE:-systemctl --user --quiet}
-UNIT=lozema-staging.service
+UNIT=${LOZEMA_UNIT:-lozema-staging.service}
 # A session over SSH does not always bring this, and "systemctl --user" needs it.
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 

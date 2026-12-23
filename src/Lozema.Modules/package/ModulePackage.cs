@@ -141,6 +141,6 @@ public sealed partial class ModulePackage
         }
     }
 
-    [GeneratedRegex(@"\A(module\.json|README\.md|CHANGELOG\.md|LICENSE(\.txt|\.md)?|THIRD-PARTY-NOTICES\.md|(lib|web|texts|migrations)(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)+)\z")]
+    [GeneratedRegex(@"\A(module\.json|README\.md|CHANGELOG(\.ar)?\.md|LICENSE(\.txt|\.md)?|THIRD-PARTY-NOTICES\.md|(lib|web|texts|migrations)(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)+)\z")]
     private static partial Regex Allowed();
 }

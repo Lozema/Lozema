@@ -18,6 +18,14 @@ const string Help = """
           --out <folder>       Where to put them. Default: here.
       sign <file.lzmod>        Signs a package that exists.
           --key <file>         The private key.
+      release <file.lzmod>     Adds a signed package to the list of releases that servers ask for.
+          --key <file>         The private key.
+          --list <file>        The list. Default: releases.json beside the package.
+          --channel <name>     stable, beta or development. Default: what the version says, such as 2.0.0-beta.1.
+          For a build of Lozema itself (.tar.gz) also --version, --commit, and --changes <folder with CHANGELOG.md>.
+      withdraw <id@version>    Tells every server that a release must not be used any more.
+          --ar <text> --en <text>   The reason, for people.
+          --key, --list        As above.
 
     A command that fails says why and ends with 1.
     """;
@@ -41,6 +49,12 @@ try
             break;
         case "sign":
             Signing.Sign(given);
+            break;
+        case "release":
+            Releasing.Add(given);
+            break;
+        case "withdraw":
+            Releasing.Withdraw(given);
             break;
         case "" or "help" or "--help" or "-h":
             Console.WriteLine(Help);

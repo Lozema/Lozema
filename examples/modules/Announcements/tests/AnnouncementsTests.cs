@@ -1,3 +1,4 @@
+using System.Text;
 using Lozema.Modules;
 using Lozema.Modules.Hosting;
 using Lozema.Modules.Testing;
@@ -66,6 +67,37 @@ public sealed class AnnouncementsTests
         await host.RaiseAsync("core/sales.order/update", new CoreRecordEvent("Sales.Order", "7", "Update", 1));
         await host.RestartAsync();
         Assert.Contains("التثبيت: 1", (await host.PartAsync(ModulePlaces.Dashboard, "latest", Reader)).Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_update_keeps_the_rows_of_every_company_and_the_way_back_loses_nothing()
+    {
+        await using var host = await ModuleTestHost.StartAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var before = ModuleTestHost.PackageOf(ModuleFolder.Find(AppContext.BaseDirectory)!);
+        await host.ActionAsync("save", new { title = "أول", text = "نص" }, Writer);
+        await host.ActionAsync("save", new { title = "ثان", text = "نص" }, Writer with { CompanyId = 2 });
+
+        var files = before.Files.ToDictionary();
+        files[ModuleManifest.FileName] = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(files[ModuleManifest.FileName]).Replace($"\"version\": \"{before.Manifest.Version}\"", "\"version\": \"1.9.0\"", StringComparison.Ordinal));
+        files[$"migrations/{before.Migrations.Count + 1:0000}_color.up.sql"] = "ALTER TABLE announcements ADD COLUMN color text NOT NULL DEFAULT 'red';"u8.ToArray();
+        files[$"migrations/{before.Migrations.Count + 1:0000}_color.down.sql"] = "ALTER TABLE announcements DROP COLUMN color;"u8.ToArray();
+        await host.UpdateAsync(ModulePackage.Create(files));
+        Assert.Equal("1.9.0", host.Manifest.Version.ToString());
+        await EverybodySeesTheirOwnAsync();
+
+        // One company used the new column, so nobody can go back without losing it.
+        await host.Database(2).ExecuteAsync("UPDATE announcements SET color = 'blue'", cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(ModuleObstacles.WouldLoseData, (await Assert.ThrowsAsync<ModuleRefusalException>(() => host.RollBackAsync(before))).Code);
+        await EverybodySeesTheirOwnAsync();
+        await host.Database(2).ExecuteAsync("UPDATE announcements SET color = 'red'", cancellationToken: TestContext.Current.CancellationToken);
+        await host.RollBackAsync(before);
+        await EverybodySeesTheirOwnAsync();
+
+        async Task EverybodySeesTheirOwnAsync()
+        {
+            var (one, two) = ((await host.PageAsync(person: Reader)).Html!, (await host.PageAsync(person: Reader with { CompanyId = 2 })).Html!);
+            Assert.Equal((true, false, false, true), (one.Contains("أول", StringComparison.Ordinal), one.Contains("ثان", StringComparison.Ordinal), two.Contains("أول", StringComparison.Ordinal), two.Contains("ثان", StringComparison.Ordinal)));
+        }
     }
 
     [Fact]
