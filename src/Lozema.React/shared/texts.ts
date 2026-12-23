@@ -130,6 +130,28 @@ export interface Texts {
   errorsIn: string;
   whereAmI: string;
   hiddenLevels: string;
+  leaveTitle: string;
+  leaveText: string;
+  leave: string;
+  stay: string;
+  saving: string;
+  locked: string;
+  defaultValue: string;
+  useDefault: string;
+  languages: string;
+  missingLanguages: string;
+  stepOf: string;
+  stepDone: string;
+  stepWrong: string;
+  next: string;
+  back: string;
+  finish: string;
+  skip: string;
+  filters: string;
+  clearFilters: string;
+  showResults: string;
+  filtersCleared: string;
+  search: string;
 }
 
 export const texts: Record<Language, Texts> = {
@@ -262,6 +284,28 @@ export const texts: Record<Language, Texts> = {
     errorsIn: 'أخطاء: #',
     whereAmI: 'مسار الصفحة',
     hiddenLevels: 'صفحات أعلى',
+    leaveTitle: 'مغادرة الصفحة بلا حفظ؟',
+    leaveText: 'ستفقد ما غيّرته في هذه الصفحة.',
+    leave: 'مغادرة بلا حفظ',
+    stay: 'البقاء هنا',
+    saving: 'جارٍ الحفظ',
+    locked: 'مقفل',
+    defaultValue: 'القيمة الافتراضية: #',
+    useDefault: 'استخدام الافتراضية',
+    languages: 'اللغات',
+    missingLanguages: 'بلا ترجمة: #',
+    stepOf: 'الخطوة # من #',
+    stepDone: 'مكتملة',
+    stepWrong: 'فيها خطأ',
+    next: 'التالي',
+    back: 'السابق',
+    finish: 'إنهاء',
+    skip: 'تخطٍ',
+    filters: 'التصفية',
+    clearFilters: 'مسح التصفية',
+    showResults: 'عرض النتائج',
+    filtersCleared: 'مُسحت التصفية',
+    search: 'بحث',
   },
   en: {
     more: 'More',
@@ -392,5 +436,27 @@ export const texts: Record<Language, Texts> = {
     errorsIn: 'Errors: #',
     whereAmI: 'Path of the page',
     hiddenLevels: 'Pages above',
+    leaveTitle: 'Leave without saving?',
+    leaveText: 'What you changed on this page will be lost.',
+    leave: 'Leave without saving',
+    stay: 'Stay here',
+    saving: 'Saving',
+    locked: 'Locked',
+    defaultValue: 'Default: #',
+    useDefault: 'Use the default',
+    languages: 'Languages',
+    missingLanguages: 'Not translated: #',
+    stepOf: 'Step # of #',
+    stepDone: 'done',
+    stepWrong: 'has an error',
+    next: 'Next',
+    back: 'Back',
+    finish: 'Finish',
+    skip: 'Skip',
+    filters: 'Filters',
+    clearFilters: 'Clear filters',
+    showResults: 'Show results',
+    filtersCleared: 'Filters cleared',
+    search: 'Search',
   },
 };

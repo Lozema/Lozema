@@ -28,3 +28,12 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: var(--lozema-space-4) var(--lozema-space-6);
 }
+.lib-list {
+  margin-block-start: var(--lozema-space-4);
+  padding: 0;
+  list-style: none;
+}
+.lib-list > li {
+  padding-block: var(--lozema-space-2);
+  border-block-end: 1px solid var(--lozema-border-subtle);
+}
