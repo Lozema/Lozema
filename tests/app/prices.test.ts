@@ -45,7 +45,6 @@ test.each(LANGUAGES)('prices are written in the list, and a change of somebody e
   await page.locator('.lz-savebar').getByText(w.now).waitFor();
   expect(stored(mark)).toEqual({ [`${mark}-700101`]: 12.5, [`${mark}-700102`]: 99, [`${mark}-700103`]: 30 });
   expect(await page.locator('.lz-cell-wrong').count()).toBe(1);
-  if (process.env['SHOT']) await page.screenshot({ path: `/tmp/price-${lang}.png` });
 
   await save.click();
   await page.locator('output', { hasText: w.saved }).waitFor({ state: 'attached' });
