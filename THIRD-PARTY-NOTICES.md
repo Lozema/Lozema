@@ -11,11 +11,12 @@ Lozema is released under the MIT License. It ships with, or depends on, the work
 
 ## npm packages that ship to users
 
-| Name | License | Where |
-| --- | --- | --- |
-| `flatpickr` 4.6.13, Gregory Petrosyan | MIT | Its style sheet is part of `lozema-bridge.css` of `@lozema/bridge` |
-
 The license check fails when one is added without a line here.
+
+| Name | License | Use |
+| --- | --- | --- |
+| `react`, `react-dom`, `scheduler` | MIT, Copyright Meta Platforms, Inc. and affiliates | Not copied into `@lozema/react`: the application that uses it installs them |
+| `flatpickr` 4.6.13 | MIT, Copyright Gregory Petrosyan | Its style sheet is part of `lozema-bridge.css` of `@lozema/bridge` |
 
 ## NuGet packages of the admin application
 
@@ -34,4 +35,4 @@ The start-up, accounts and rights in `examples/Lozema.Admin/Host` and `examples/
 
 ## Development tools
 
-They build and test Lozema and are not part of any package: `typescript`, `esbuild`, `vitest`, `oxlint`, `playwright`, `axe-core` (MPL-2.0), `xunit.v3` (Apache-2.0), `Microsoft.AspNetCore.Mvc.Testing` (MIT).
+They build and test Lozema and are not part of any package: `@types/react`, `@types/react-dom`, `typescript`, `esbuild`, `vitest`, `oxlint`, `playwright`, `axe-core` (MPL-2.0), `xunit.v3` (Apache-2.0), `Microsoft.AspNetCore.Mvc.Testing` (MIT).

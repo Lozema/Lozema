@@ -88,7 +88,7 @@ public sealed partial class AdminServer : IAsyncLifetime
             ["username"] = username,
             ["password"] = password,
             ["returnUrl"] = returnUrl,
-            ["__RequestVerificationToken"] = Token().Match(page).Groups[1].Value,
+            ["__RequestVerificationToken"] = TokenIn(page),
         });
         return await browser.PostAsync(new Uri("/account/sign-in", UriKind.Relative), form);
     }
@@ -99,7 +99,7 @@ public sealed partial class AdminServer : IAsyncLifetime
         ArgumentNullException.ThrowIfNull(browser);
         var page = await browser.GetStringAsync(new Uri("/account/sign-in", UriKind.Relative));
         using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json") };
-        request.Headers.Add("X-CSRF-TOKEN", Token().Match(page).Groups[1].Value);
+        request.Headers.Add("X-CSRF-TOKEN", TokenIn(page));
         return await browser.SendAsync(request);
     }
 
@@ -110,6 +110,8 @@ public sealed partial class AdminServer : IAsyncLifetime
         if (Database is not null)
             await Database.DisposeAsync();
     }
+
+    public static string TokenIn(string page) => Token().Match(page).Groups[1].Value;
 
     [GeneratedRegex("name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")]
     private static partial Regex Token();

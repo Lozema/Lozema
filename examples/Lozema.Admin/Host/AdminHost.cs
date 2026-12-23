@@ -2,6 +2,7 @@ using System.Data.Common;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
+using Lozema.AspNetCore.Culture;
 using Lozema.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
@@ -68,6 +69,7 @@ public static class AdminHost
 
         services.AddSingleton<DatabaseMigrator>();
         services.AddSingleton<FirstAdministrator>();
+        services.AddSingleton<DemoData>();
         services.AddSingleton<IPermissionService, PermissionService>();
         services.AddSingleton<IPermissionKeyLister, PermissionKeyLister>();
         services.AddSingleton<IRolePermissionService, RolePermissionService>();
@@ -76,6 +78,9 @@ public static class AdminHost
         services.AddHttpContextItemsAccessor();
         services.AddPasswordHashing();
         services.AddPasswordStrengthValidator();
+        services.AddSingleton<SavedLanguage>();
+        services.AddSingleton<ISavedLanguage>(provider => provider.GetRequiredService<SavedLanguage>());
+        services.AddLozemaLanguage();
         services.AddLocalTextInitializer();
         services.AddDynamicScripts().AddCssAndScriptBundling();
         services.AddServiceHandlers();
@@ -113,6 +118,7 @@ public static class AdminHost
         app.UseRouting();
         app.UseRateLimiter();
         app.UseAuthentication();
+        app.UseLozemaLanguage();
         app.UseAuthorization();
         app.UseDynamicScripts();
         app.MapControllers();

@@ -66,6 +66,9 @@ const bridge = (part, title, lang) => `<title>Lozema</title><link rel="home" id=
 <style>.x-bridge{padding:var(--lozema-page-gap)}.x-bridge>[data-at=grid]:not(:empty){block-size:26rem;margin-block-start:1rem}</style>
 <body data-part="${part}"><main class="x-bridge"><h1>${title}</h1><div data-at="toolbar"></div><div data-at="fields" class="s-Form"></div><div data-at="grid"></div></main>
 ${['Serenity.Assets/bootstrap/js/bootstrap.bundle.min.js', '_content/flatpickr/flatpickr.min.js', '_content/flatpickr/l10n/ar.js', 'Serenity.SleekGrid/index.global.min.js', 'Serenity.Corelib/index.global.min.js', 'tests/visual/bridge-page.js'].map(src => `<script src="/${src}"></script>`).join('')}`;
+/* The live examples of the component library, drawn by React. A checkout that lacks an example has no picture of it. */
+const EXAMPLES = ['shared'];
+const example = name => `<main class="x-base" data-example="${name}"></main><script type="module" src="/docs/library/dist/examples.js"></script>`;
 
 /** The pages of one checkout. `root` is its folder; its design must be built. */
 export function scenes(root) {
@@ -81,5 +84,6 @@ export function scenes(root) {
   if (fs.existsSync(path.join(root, 'src/Lozema.Bridge/dist')))
     for (const [name, part] of [['bridge-fields', 'fields'], ['bridge-grid', 'actions grid'], ['bridge-dialog', 'dialog']])
       list.push({ name, html: lang => bridge(part, text[lang].title, lang) });
+  for (const name of EXAMPLES) if (fs.existsSync(path.join(root, `docs/library/examples/${name}.tsx`))) list.push({ name: `react-${name}`, html: () => `${link}<style>.x-base{padding:var(--lozema-page-gap)}</style>${example(name)}` });
   return list;
 }

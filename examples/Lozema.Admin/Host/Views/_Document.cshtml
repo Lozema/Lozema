@@ -1,9 +1,11 @@
 @{
     var nonce = Html.CspNonce();
     Context.SetScriptNonce(nonce);
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var other = culture.Name == LozemaCultures.Arabic ? LozemaCultures.English : LozemaCultures.Arabic;
 }
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-lz-theme="@LozemaThemes.Default">
+<html lang="@culture.Name" dir="@LozemaCultures.Direction(culture)" data-lz-theme="@LozemaThemes.Default">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +17,12 @@
 </head>
 <body>
   @RenderBody()
-  <footer class="host-footer"><small dir="ltr">Lozema @LozemaBuild.Of(typeof(AdminHost).Assembly)</small></footer>
+  <footer class="host-footer">
+    <form method="post" action="~/account/language" asp-antiforgery="true">
+      <input type="hidden" name="returnUrl" value="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)">
+      <button name="language" value="@other" lang="@other" dir="@(other == LozemaCultures.Arabic ? "rtl" : "ltr")">@(other == LozemaCultures.Arabic ? "العربية" : "English")</button>
+    </form>
+    <small dir="ltr">Lozema @LozemaBuild.Of(typeof(AdminHost).Assembly)</small>
+  </footer>
 </body>
 </html>
