@@ -1,12 +1,8 @@
+import { press, set } from '../shared.ts';
 import type { Grid, GridView } from './grid.ts';
 
 /* The grid draws plain <div> elements. This tells screen readers that they are a table: its size, its column names, the
    sorted column, and the place of each cell, although only the visible rows are in the page. It also lets the keyboard sort. */
-
-const set = (element: Element, name: string, value: string | number | null) => {
-  if (value === null) element.removeAttribute(name);
-  else if (element.getAttribute(name) !== String(value)) element.setAttribute(name, String(value));
-};
 
 /** First column and number of columns of a cell, from its classes. They are in the other order from right to left. */
 export function columnsOf(classes: string): { first: number; count: number } | null {
@@ -27,13 +23,6 @@ export function rowsOf(view: GridView | unknown[], length: number): { total: num
   const before = ((page.page || 1) - 1) * size;
   /* -1 says that the number is not known */
   return { total: page.totalCount == null ? -1 : Math.max(page.totalCount, before + length), before };
-}
-
-function press(e: KeyboardEvent): void {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
-  e.preventDefault();
-  e.stopPropagation();
-  e.currentTarget!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey }));
 }
 
 let count = 0;
