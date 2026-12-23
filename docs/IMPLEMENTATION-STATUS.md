@@ -25,7 +25,7 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-01.3 Direction, focus, type and motion base | Next | Stream B |
 | IM-01.4 Arabic text functions | Next | Stream B |
 | IM-01.6 Logo | Next | Stream B |
-| AD-01.1 Host on .NET 10 and PostgreSQL | Next | Stream D |
+| AD-01.1 Host on .NET 10 and PostgreSQL | In review | `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
 ## Workstreams and the folders they own
@@ -43,7 +43,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 ## Not real yet
 
 - The preview in `study/v1/haly-theme` is a prototype: its data, permissions, uploads and saving are simulated.
-- There is no database, sign-in or server page yet. The test database in the checks is ready and empty.
+- The server has accounts, roles, rights and a plain sign-in page, and no business data. Saving people and roles is AD-02.3; sessions, the account page and the design of the sign-in page are AD-02.1.
 - F-002 blocks the Design Freeze until it is proven on audit records saved by the real application.
 - Not tested: Safari, Firefox, real phones, screen readers (QA-02.1).
 
