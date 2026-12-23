@@ -5,6 +5,8 @@ export const colorPairs: readonly ColorPair[] = [
   ['text-primary', 'bg-page', 4.5, 'page'],
   ['text-primary', 'bg-surface', 4.5, 'card'],
   ['text-secondary', 'bg-surface', 4.5, 'card'],
+  ['text-section', 'bg-page', 4.5, 'section title'],
+  ['text-section', 'bg-surface', 4.5, 'section title on card'],
   ['text-muted', 'bg-page', 4.5, 'page'],
   ['text-muted', 'bg-surface', 4.5, 'card'],
   ['text-muted', 'bg-subtle', 4.5, 'quiet area'],

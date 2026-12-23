@@ -27,24 +27,26 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-01.6 Logo | Done | [#8](https://github.com/ornev-tech/Lozema/pull/8); `src/Lozema.Core/logo/`, `tests/browser/logo.test.ts` |
 | IM-02.1 Buttons and menus | Done | `src/Lozema.Core/components/actions/`, `src/Lozema.React/actions/`, `tests/browser/actions.test.ts`; live examples in `docs/library/examples/` |
 | IM-02.2 Text and number fields | Done | `src/Lozema.Core/components/fields/text/`, `src/Lozema.React/fields/`, `tests/browser/fields.test.ts`: typed ٠-٩ and 0-9 store the same number, errors are linked to their field |
-| IM-02.3 Choice controls | Done, Haly Red colors wait for the approval of the pictures | `src/Lozema.Core/components/fields/choice/`, `src/Lozema.React/choices/`, `tests/browser/choices.test.ts`: احمد finds أحمد, a switch goes back when saving fails |
+| IM-02.3 Choice controls | Done | `src/Lozema.Core/components/fields/choice/`, `src/Lozema.React/choices/`, `tests/browser/choices.test.ts`: احمد finds أحمد, a switch goes back when saving fails |
 | IM-02.4 Date and time | Done | `src/Lozema.Core/components/fields/date/`, `src/Lozema.React/dates/`, `tests/browser/dates.test.ts`: typed and chosen dates agree, 12 known Hijri dates, days when the clocks change |
-| IM-02.5 Status and messages | Next | Stream C |
-| IM-02.6 Old and new value | Done, F-002 stays open | `src/Lozema.React/change/`, `tests/browser/change.test.ts`: 132 pairs and 24 empty ones in both directions. The finding closes only on audit records saved by the application (AD-05.2) |
-| IM-04.2 Charts | Planned | Stream C, after IM-02.5 and IM-03.1 |
-| IM-05.1 Theme for the free styles of the framework | Done | [#20](https://github.com/ornev-tech/Lozema/pull/20); `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; `Lozema.Bridge.csproj` and the partial `_LozemaBridge` put it on a page |
-| IM-05.2 Grid adapter | Built, one target not met | [#23](https://github.com/ornev-tech/Lozema/pull/23); `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`; **F-038 stays open:** at 1920 x 1080 an order page shows 18 rows of 36 pixels, the audit asked for 21; the compact density (30 pixels) shows 21 |
-| IM-05.3 Property form and adapted editors | In progress | [#30](https://github.com/ornev-tech/Lozema/pull/30): text, number, list and check editors, tabs, sections, conditions, hints and errors: `src/Lozema.Bridge/forms/`, `tests/browser/form.test.ts`. **Missing:** the date editors, which wait for IM-02.4, and the test with a form from a running server, which comes with the first admin page |
+| IM-02.5 Status and messages | Done | `src/Lozema.Core/components/feedback/`, `src/Lozema.React/feedback/`, `tests/browser/feedback.test.ts`: every message is read out once, the count sits inside the bell button (F-053) |
+| IM-02.6 Old and new value | Done, F-002 stays open | `src/Lozema.React/change/`, `tests/browser/change.test.ts`: 132 pairs, 24 empty ones and every entry of `tests/browser/data/audit-entries.json`, saved by the server, in both directions. The finding closes on the audit page itself, by the owner (AD-05.2) |
+| IM-03.1 Dialogs and panels | Done | `src/Lozema.Core/components/overlays/`, `src/Lozema.React/overlays/`, `tests/browser/dialogs.test.ts`: the page behind stays locked and does not move (F-007); the focus enters, stays and returns; Escape closes the inner thing first and asks before typed text is lost |
+| IM-03.2 Shell: header, side menu, back arrow | Next | Stream C, before the charts because the real pages wait for it |
+| IM-04.2 Charts | Planned | Stream C, after IM-03.2, IM-03.5, IM-03.3 and IM-03.4 |
+| IM-05.1 Theme for the free styles of the framework | Done | [#20](https://github.com/ornev-tech/Lozema/pull/20); `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; its C# project follows with the first admin page |
+| IM-05.2 Grid adapter | Done | [#23](https://github.com/ornev-tech/Lozema/pull/23) and [#42](https://github.com/ornev-tech/Lozema/pull/42); `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`. F-038: Compact is the default for tables and shows 21 order rows at 1920 x 1080, Comfortable shows 18, in Arabic and English. **Missing:** the place in the application where a person chooses it, and saving the choice (streams D and E) |
 | IM-05.4 React bridge | Done | `src/Lozema.Bridge/react/`, `tests/browser/react-bridge.test.ts` repeats the four tests of the study: field, grid, dialog, clean removal |
+| IM-05.3 Property form and adapted editors | Built, the look waits for the owner | [#30](https://github.com/ornev-tech/Lozema/pull/30); text, number, date, list and check editors, tabs, sections, conditions, hints and errors: `src/Lozema.Bridge/forms/`, `tests/browser/form.test.ts`. A form from a running server is in the text manager ([#38](https://github.com/ornev-tech/Lozema/pull/38)) |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
 | AD-03.1 Arabic right to left from the server | Done | [#13](https://github.com/ornev-tech/Lozema/pull/13); `src/Lozema.AspNetCore/culture/`; `tests/dotnet/Lozema.Admin.Tests/LanguageTests.cs` |
+| AD-03.2 Language and text manager | Built | `examples/Lozema.Admin/Modules/Texts/`, page `/texts`, `TextTests.cs` runs on PostgreSQL: a missing text shows Arabic and is recorded, saved texts show at once and can be taken back, placeholders are checked. **Limits:** other servers show a changed text after a restart; texts used only by scripts are listed as missing and not recorded; the page stands without the application shell (IM-03.x) |
 | AD-01.2 Migrations and fictional data | Done | [#14](https://github.com/ornev-tech/Lozema/pull/14); `examples/Lozema.Admin/Migrations/`, command `demo-data`; `tests/dotnet/Lozema.Admin.Tests/DatabaseTests.cs` goes back and forward over each migration |
 | AD-01.3 Arabic search in the database | Done | [#17](https://github.com/ornev-tech/Lozema/pull/17); `src/Lozema.AspNetCore/search/`; `tests/dotnet/Lozema.Admin.Tests/SearchTests.cs` runs the shared `cases.json` |
 | AD-02.1 Sign-in, sessions and account | In progress | [#21](https://github.com/ornev-tech/Lozema/pull/21): server sessions, sign-out everywhere, limits on tries, password change: `Modules/Administration/Account/`, `AccountTests.cs`. **Missing:** the page for name and email and the final design of these pages, which need the property form (IM-05.3) |
 | AD-02.2 Second factor | In progress | [#22](https://github.com/ornev-tech/Lozema/pull/22): codes of an app and recovery codes: `Modules/Administration/SecondFactor/`, `SecondFactorTests.cs`. **Missing:** a picture code (QR) to scan, the final design, and passkeys, which the plan leaves for later |
 | AD-02.3 Users, roles and permissions | In progress | [#27](https://github.com/ornev-tech/Lozema/pull/27): services for people, roles and rights with the rules of SEC-06 and SEC-07: `Modules/Administration/Access/`, `AccessRulesTests.cs`. The password again before a change of access (SEC-15), and a new password after an administrator set one: `PasswordAgainTests.cs` ([#29](https://github.com/ornev-tech/Lozema/pull/29)). **Missing:** the screens (IM-05.2, IM-05.3) and global search |
 | AD-04.2 Products list and orders | In progress | [#36](https://github.com/ornev-tech/Lozema/pull/36): services for products, categories and orders with the 12 fields that the approved product page has today: `examples/Lozema.Admin/Modules/Sales/`, `SalesTests.cs` covers search and filters, several products at once with failures and undo, rights, and two people editing one record. **Missing:** the screens (IM-05.2, IM-05.3), the counts on the order tabs, export, and the decision on what an order does to the stock |
-| AD-03.2 Language and text manager | Built | `examples/Lozema.Admin/Modules/Texts/`, page `/texts`, `TextTests.cs` runs on PostgreSQL: a missing text shows Arabic and is recorded, saved texts show at once and can be taken back, placeholders are checked. **Limits:** other servers show a changed text after a restart; texts used only by scripts are listed as missing and not recorded; the page stands without the application shell (IM-03.x) |
 | AD-05.2 Audit log | In progress, F-002 stays open | [#34](https://github.com/ornev-tech/Lozema/pull/34): who changed what, with old and new values, for people, roles, rights, products and orders: `examples/Lozema.Admin/Modules/Audit/`, `AuditTests.cs`. Stored entries for the component: `tests/browser/data/audit-entries.json`. **Missing:** the page with filters, chart and export, F-002 shown on the stored entries, and the owner's decision on how long entries are kept |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
@@ -56,9 +58,9 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | --- | --- | --- | --- |
 | A Foundation and CI | `build/`, `.github/`, `tests/`, `docs/development/` | IM-01.1, IM-01.5, staging | - |
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
-| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-02.5, then IM-03.1, IM-04.2 | IM-01.3 |
+| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-03.2, then IM-03.5, IM-03.3, IM-03.4, IM-04.2 | IM-01.3 |
 | D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/`, `Modules/Audit/`, `Modules/Sales/` | AD-04.2 (server part) | IM-05.3 for the screens |
-| E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1 to IM-05.4, AD-03.2 | IM-01.3, AD-01.1 |
+| E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
 
 ## Not real yet
 
@@ -71,10 +73,11 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 
 In Haly White, `text-muted` on a selected row (2 pairs) and 18 pairs in Haly Blue Classic are below WCAG AA. The values are approved or locked, so they are listed in `tests/tokens/known-weak-pairs.json` and a new one stops a change.
 
+Four more weak pairs in Haly Blue Classic, for card titles and the ring of the field in use, are not in that list yet. Corrections for all of them are proposed in [development/contrast-proposal.md](development/contrast-proposal.md) and wait for the owner. No value has changed.
+
 ## Waiting for the owner
 
 - **Online staging of the application** needs a decision: a server or hosting service with HTTPS, a private address with sign-in, and a place for its secrets. GitHub Pages is not suitable, because it would be public and runs no server. The package itself is built, started and tested on every change; see [development/staging.md](development/staging.md).
-- F-038: accept 18 order rows at 1920 x 1080, or use the compact density on list pages, which shows 21. The build goes on with the approved 36-pixel rows until then.
 - Whether the grid work is offered to the Serenity project. <!-- dependency-note -->
 - Which proposed product fields are real (`study/v1/pilot-product-page/docs/REPORT.md`).
 - Merging `develop` into `main`, the Design Freeze and every release.

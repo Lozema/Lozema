@@ -1,6 +1,6 @@
 # Staging
 
-**State: the package is ready and tested; it is not deployed anywhere.** The owner has not chosen a server yet.
+**State: the package and its deployment are ready and tested; nothing is deployed yet.** The owner wants an existing Linux server and prefers the name `staging.lozema.com`; server and access wait for the agreed proposal.
 
 Every change of `develop` publishes the admin application, starts it as a staging server does and keeps the package for 14 days as `staging-<commit>` in the run's artifacts. The page footer shows the version and the commit.
 
@@ -27,10 +27,18 @@ They live on the server or in the secrets of the repository, never in a file her
 
 ## A deployment
 
-1. Copy the package into a new folder beside the running one.
-2. Back up the staging database.
-3. Run `./Lozema.Admin migrate`. The first time, also `./Lozema.Admin create-admin <name>`; it prints a password once.
-4. Point the service to the new folder and restart it.
-5. `/health/ready` must answer 200. If it does not, point the service back to the old folder.
+`deploy/staging/` holds everything. After all checks of a push to `develop` are green, the job "Deploy to staging" sends the package over SSH. Its key can call `lozema-staging` and nothing else.
 
-Going back over a database change needs `migrate-down` or the backup. `migrate-down` loses data, so it needs the owner's word even in staging when the data matters.
+`lozema-staging deploy <commit>` unpacks the build beside the running one, stops the application, saves a copy of the database, runs `migrate`, switches, starts, and waits until `/health/ready` answers and the page shows the right commit. If any step fails, it puts the copy into a new database, swaps the names and starts the earlier build. It drops no database: the other one stays as `<name>_failed_<time>`.
+
+`lozema-staging rollback` goes back to the build before. It refuses when the running build changed tables. The usual way back is to revert the change in `develop`, which deploys the result.
+
+The job needs the variables `STAGING_HOST`, `STAGING_PORT`, `STAGING_USER`, `STAGING_HOST_KEY` and the secret `STAGING_SSH_KEY`. Without `STAGING_HOST` it does not run. `tests/staging/deploy.test.sh` tries all of this on every change, a broken build included.
+
+## On the server, once
+
+1. A Linux user only for Lozema staging, with `loginctl enable-linger`, and no other rights.
+2. The ASP.NET Core 10 runtime, and the PostgreSQL user of the staging database, who may create databases there.
+3. `~/lozema/config/app.env` with the settings above and `~/lozema/config/deploy.env` with `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`, `PGPASSFILE` and `LOZEMA_PORT`. Only the staging user can read them.
+4. `lozema-staging` and `lozema-staging.service` from `deploy/staging/`, and the key in `authorized_keys` as `restrict,command="<path>/lozema-staging" <key>`.
+5. After the first deployment: `./Lozema.Admin create-admin <name>` and `./Lozema.Admin demo-data`. Each prints its passwords once.

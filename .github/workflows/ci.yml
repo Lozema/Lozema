@@ -99,9 +99,13 @@ jobs:
         run: dotnet publish examples/Lozema.Admin -c Release --no-restore -o artifacts/staging
       - name: Start it as staging does, on an empty database
         run: node tests/staging/smoke.mjs artifacts/staging "$(git rev-parse HEAD)"
+      - name: Try the deployment, a broken build and the way back
+        run: tests/staging/deploy.test.sh artifacts/staging "$(git rev-parse HEAD)"
+      # One archive, because an artifact forgets which files may run.
+      - run: tar -czf artifacts/staging.tar.gz -C artifacts/staging .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-        with: { name: "staging-${{ github.sha }}", path: artifacts/staging, retention-days: 14, if-no-files-found: error }
+        with: { name: "staging-${{ github.sha }}", path: artifacts/staging.tar.gz, retention-days: 14, if-no-files-found: error }
 
   browser:
     name: Tokens, RTL, LTR, accessibility, pictures
@@ -150,3 +154,26 @@ jobs:
         run: |
           sh study/v1/haly-theme/build.sh
           sh study/v1/haly-theme/tests/run.sh rules
+
+  # Every change of develop goes to staging once all checks are green. Without the variable STAGING_HOST there is no server
+  # and this job does not run. The key in the secret can only call deploy/staging/lozema-staging on that server.
+  staging:
+    name: Deploy to staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.STAGING_HOST != ''
+    needs: [rules, security, build, browser, approved-preview]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: { group: staging, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 0 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: "staging-${{ github.sha }}" }
+      - name: Send the package, unless a newer one runs already
+        env:
+          HOST: ${{ vars.STAGING_HOST }}
+          PORT: ${{ vars.STAGING_PORT || '22' }}
+          ACCOUNT: ${{ vars.STAGING_USER }}
+          HOST_KEY: ${{ vars.STAGING_HOST_KEY }}
+          KEY: ${{ secrets.STAGING_SSH_KEY }}
+        run: bash deploy/staging/send.sh "$GITHUB_SHA" staging.tar.gz
