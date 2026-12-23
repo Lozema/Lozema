@@ -1,0 +1,116 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Lozema.Admin.Administration;
+using Lozema.Admin.Host.Database;
+using Lozema.Admin.Host.Identity;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Serenity.Data;
+using Serenity.Extensions;
+using Xunit;
+
+[assembly: AssemblyFixture(typeof(Lozema.Admin.Tests.AdminServer))]
+
+namespace Lozema.Admin.Tests;
+
+/// <summary>The real application, set up as in production, on a real database that starts empty.</summary>
+public sealed partial class AdminServer : IAsyncLifetime
+{
+    public const string Administrator = "test-admin";
+    public const string WithoutRights = "test-nobody";
+    public static readonly string Password = $"Aa1-{Guid.NewGuid():N}";
+
+    private WebApplicationFactory<Program>? factory;
+
+    public TestDatabase Database { get; private set; } = null!;
+    public IServiceProvider Services => factory!.Services;
+
+    /// <summary>The settings are added last, so they win over a developer's own Lozema_ variables. Tests must never reach that database.</summary>
+    public static WebApplicationFactory<Program> For(string connectionString, bool migrate) =>
+        new WebApplicationFactory<Program>().WithWebHostBuilder(host => host
+            .UseEnvironment("Production")
+            .ConfigureAppConfiguration(settings => settings.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Data:Default:ConnectionString"] = connectionString,
+                ["Data:Migrations:ConnectionString"] = connectionString,
+                ["Database:MigrateOnStart"] = migrate ? "true" : "false",
+            })));
+
+    public async ValueTask InitializeAsync()
+    {
+        Database = await TestDatabase.CreateAsync();
+        factory = For(Database.ConnectionString, migrate: true);
+        Services.GetRequiredService<FirstAdministrator>().Create(Administrator, Password);
+        AddPerson(WithoutRights);
+    }
+
+    public void AddPerson(string username)
+    {
+        var (hash, salt) = Services.GetRequiredService<IPasswordHashService>().Hash(Password);
+        using var connection = Services.GetRequiredService<ISqlConnections>().NewFor<UserRow>();
+        connection.Insert(new UserRow
+        {
+            Username = username,
+            NormalizedUsername = BaseUserRetrieveService.NormalizeUsername(username),
+            DisplayName = username,
+            Source = UserRow.OwnSource,
+            PasswordHash = hash,
+            PasswordSalt = salt,
+            IsActive = 1,
+            InsertDate = DateTime.UtcNow,
+            InsertUserId = UserRow.SystemUserId,
+        });
+    }
+
+    public HttpClient Browser()
+    {
+        var client = factory!.CreateClient(new() { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
+        client.DefaultRequestHeaders.Add("Accept", "text/html");
+        return client;
+    }
+
+    public async Task<HttpClient> SignedInAsync(string username)
+    {
+        var browser = Browser();
+        using var answer = await SignInAsync(browser, username, Password);
+        Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
+        return browser;
+    }
+
+    public static async Task<HttpResponseMessage> SignInAsync(HttpClient browser, string username, string password, string returnUrl = "/")
+    {
+        ArgumentNullException.ThrowIfNull(browser);
+        var page = await browser.GetStringAsync(new Uri("/account/sign-in", UriKind.Relative));
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["username"] = username,
+            ["password"] = password,
+            ["returnUrl"] = returnUrl,
+            ["__RequestVerificationToken"] = Token().Match(page).Groups[1].Value,
+        });
+        return await browser.PostAsync(new Uri("/account/sign-in", UriKind.Relative), form);
+    }
+
+    /// <summary>Calls a service the way the screens do: JSON, with the token of the session in a header.</summary>
+    public static async Task<HttpResponseMessage> CallAsync(HttpClient browser, string path, string json = "{}")
+    {
+        ArgumentNullException.ThrowIfNull(browser);
+        var page = await browser.GetStringAsync(new Uri("/account/sign-in", UriKind.Relative));
+        using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json") };
+        request.Headers.Add("X-CSRF-TOKEN", Token().Match(page).Groups[1].Value);
+        return await browser.SendAsync(request);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (factory is not null)
+            await factory.DisposeAsync();
+        if (Database is not null)
+            await Database.DisposeAsync();
+    }
+
+    [GeneratedRegex("name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")]
+    private static partial Regex Token();
+}

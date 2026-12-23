@@ -1,8 +1,12 @@
 <Solution>
+  <Folder Name="/examples/">
+    <Project Path="examples/Lozema.Admin/Lozema.Admin.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Lozema.AspNetCore/Lozema.AspNetCore.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/dotnet/Lozema.Admin.Tests/Lozema.Admin.Tests.csproj" />
     <Project Path="tests/dotnet/Lozema.AspNetCore.Tests/Lozema.AspNetCore.Tests.csproj" />
   </Folder>
 </Solution>
