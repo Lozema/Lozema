@@ -17,8 +17,10 @@ export async function check(page: Page, errors: readonly string[]) {
     })).toEqual([]);
     /* With the names of what sticks out, because that differs from browser to browser. */
     const { wide, by } = await page.evaluate(() => {
-      const isCut = (one: Element): boolean => one !== document.body && (getComputedStyle(one).overflowX !== 'visible' || (!!one.parentElement && isCut(one.parentElement)));
-      const out = [...document.body.querySelectorAll('*')].filter(one => { const { left, right } = one.getBoundingClientRect(); return (left < -1 || right > innerWidth + 1) && !(one.parentElement && isCut(one.parentElement)); });
+      /* A part that is placed is only cut by what it is placed in. */
+      const around = (one: Element) => { const { position } = getComputedStyle(one); return position === 'fixed' ? null : position === 'absolute' ? (one as HTMLElement).offsetParent : one.parentElement; };
+      const isCut = (one: Element): boolean => { const box = around(one); return !!box && box !== document.body && box !== document.documentElement && (getComputedStyle(box).overflowX !== 'visible' || isCut(box)); };
+      const out = [...document.body.querySelectorAll('*')].filter(one => { const { left, right } = one.getBoundingClientRect(); return (left < -1 || right > innerWidth + 1) && !isCut(one); });
       return { wide: document.documentElement.scrollWidth, by: out.slice(0, 5).map(one => `${one.tagName} ${one.className} ${getComputedStyle(one).position} ${JSON.stringify(one.getBoundingClientRect())}`) };
     });
     expect(wide, by.join('\n')).toBe(width);
