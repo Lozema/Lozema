@@ -1,5 +1,6 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { LANGUAGES, open, sql } from './app.ts';
 
 let browser: Browser;
@@ -9,7 +10,7 @@ beforeAll(async () => {
     INSERT INTO "Users" ("Username", "NormalizedUsername", "Language", "DisplayName", "Source", "PasswordHash", "PasswordSalt", "InsertDate", "InsertUserId", "IsActive")
     SELECT replace("Username", 'app', 'session'), replace("NormalizedUsername", 'APP', 'SESSION'), "Language", 'Session Test', "Source", "PasswordHash", "PasswordSalt", "InsertDate", "InsertUserId", "IsActive"
     FROM "Users" WHERE "Username" IN ('app-ar', 'app-en') RETURNING 1) SELECT count(*) FROM made`);
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
 });
 afterAll(async () => { await browser?.close(); });
 

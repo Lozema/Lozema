@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { Button, Callout, ConfirmDialog, EmailInput, ErrorSummary, Field, FormSection, PasswordInput, Select, showToast, SidePanel, Switch, TextInput, type FormError } from '@lozema/react';
+import { Button, Callout, ConfirmDialog, CopyButton, EmailInput, ErrorSummary, Field, FormSection, PasswordInput, PasswordStrength, Select, showToast, SidePanel, Switch, TextInput, type FormError } from '@lozema/react';
 import { resolveUrl, stringFormat, type ListResponse, type RetrieveResponse, type SaveResponse, type ServiceResponse } from '@serenity-is/corelib';
 import { useEffect, useState } from 'react';
 import { ask, Refusal, say } from '../../Shared/page.tsx';
@@ -24,6 +24,7 @@ async function read(id: number): Promise<{ form: PersonForm; hasSecondStep: bool
 
 const text = (key: string) => say(`Site.People.${key}`);
 const name = (field: string) => say(`Db.Administration.User.${field}`);
+const copy = (field: string, value: string) => value ? <CopyButton value={value} label={stringFormat(text('Copy'), name(field))} /> : undefined;
 const fieldId = (field: string) => `person-${field}`;
 
 /** The account of one person, the roles, and the rights besides them. Without an id it adds a person. */
@@ -42,6 +43,7 @@ export default function PersonPanel({ page, roles, id, onClose, onSaved }: { pag
     return () => { isHere = false; };
   }, [id]);
   const isOwn = id === page.OwnId;
+  const rules = page.PasswordRules.map(({ Text, Pattern }) => ({ text: Text, test: (password: string) => new RegExp(Pattern).test(password) }));
   const change = (part: Partial<PersonForm>) => setForm(now => ({ ...now, ...part }));
   const errorOf = (field: string) => errors.find(error => error.fieldId === fieldId(field))?.message;
   const fail = (found: FormError[]) => { setErrors(found); setAttempt(count => count + 1); };
@@ -103,11 +105,12 @@ export default function PersonPanel({ page, roles, id, onClose, onSaved }: { pag
         {id === null ? null : <p><a className="lz-link" href={resolveUrl(`~/people/${id}/activity`)}>{say('Site.Activity.Title')}</a></p>}
         <FormSection title={text('Account')}>
           <Field id={fieldId('DisplayName')} label={name('DisplayName')} required error={errorOf('DisplayName')}><TextInput maxLength={100} value={form.DisplayName} onChange={DisplayName => change({ DisplayName })} /></Field>
-          <Field id={fieldId('Username')} label={name('Username')} required error={errorOf('Username')}><TextInput dir="ltr" maxLength={100} autoComplete="off" autoCapitalize="off" spellCheck={false} value={form.Username} onChange={Username => change({ Username })} /></Field>
-          <Field id={fieldId('Email')} label={name('Email')} error={errorOf('Email')}><EmailInput maxLength={100} autoComplete="off" value={form.Email} onChange={Email => change({ Email })} /></Field>
+          <Field id={fieldId('Username')} label={name('Username')} required error={errorOf('Username')}><TextInput dir="ltr" maxLength={100} autoComplete="off" autoCapitalize="off" spellCheck={false} value={form.Username} onChange={Username => change({ Username })} end={copy('Username', form.Username)} /></Field>
+          <Field id={fieldId('Email')} label={name('Email')} error={errorOf('Email')}><EmailInput maxLength={100} autoComplete="off" value={form.Email} onChange={Email => change({ Email })} end={copy('Email', form.Email)} /></Field>
           {isOwn ? null : (
             <Field id={fieldId('Password')} label={text(saved?.id === null ? 'FirstPassword' : 'NewPassword')} required={saved?.id === null} hint={text(saved?.id === null ? 'PasswordHint' : 'NewPasswordHint')} error={errorOf('Password')}>
               <PasswordInput autoComplete="new-password" value={form.Password} onChange={Password => change({ Password })} />
+              {saved?.id === null || form.Password ? <PasswordStrength value={form.Password} rules={rules} /> : null}
             </Field>
           )}
           {isOwn || saved?.id === null ? null : <Switch label={text('Active')} hint={text('ActiveHint')} checked={form.IsActive} onChange={IsActive => change({ IsActive })} />}

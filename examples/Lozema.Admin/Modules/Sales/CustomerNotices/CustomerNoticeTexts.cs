@@ -51,6 +51,7 @@ public static class CustomerNoticeTexts
     public static readonly LocalText EditTexts = "تعديل النص";
     public static readonly LocalText OwnText = "نص معدّل";
     public static readonly LocalText Every = "كل إشعارات العملاء";
+    public static readonly LocalText Save = "حفظ";
     public static readonly LocalText EditHelp = "كل سطر فقرة في الرسالة. اترك الحقل فارغًا ليعود النص الأصلي.";
     public static readonly LocalText Marks = "يمكنك كتابة هذه الرموز، وتحل محلها بيانات الطلب:";
     public static readonly LocalText MarkCustomer = "اسم العميل";

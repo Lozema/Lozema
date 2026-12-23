@@ -127,8 +127,8 @@ editCells(this, {
 });
 ```
 
-- `editCells` changes cells in place: Enter or F2 opens a cell, Escape leaves it. Changed cells are marked, Ctrl+Z goes back step by step, and one Save sends all changes together. What the server refuses stays marked with its reason. The grid options need `enableCellNavigation: true`. The server checks rights and values again.
-- `loadWhileScrolling(list)` replaces the pages: `usePager()` returns `false`, and the next rows are asked for shortly before the end. The size of the whole list is always shown, and a failed part can be tried again.
+- `editCells` changes cells in place: Enter or F2 opens a cell, Escape leaves it. Changed cells are marked, Ctrl+Z goes back step by step, and one Save sends all changes together. What the server refuses stays marked with its reason. The grid options need `enableCellNavigation: true`. The server checks rights and values again. An open cell keeps what is typed when the window changes or the keyboard of a phone comes up.
+- `loadWhileScrolling(list)` replaces the pages: `usePager()` returns `false`, and the next rows are asked for shortly before the end. The size of the whole list is always shown, and a failed part can be tried again. Nothing is read while somebody writes in a cell. Together with `editCells` a long list can be changed without its dialog, as in the texts page of `examples/Lozema.Admin`.
 - `adaptTree(list)` comes after `new TreeGridMixin(...)`. It tells screen readers the level and state of each row, and opens and closes branches with the arrow keys in the direction of reading.
 
 ## Known limits

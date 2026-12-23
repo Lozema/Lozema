@@ -1,11 +1,12 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { call, LANGUAGES, open, sql } from './app.ts';
 
 /* The findings of the interface audit (study/v1/white-proposal/docs/01-findings-matrix.md) measured on the real pages, each with its
    own acceptance rule. docs/FINDINGS.md says which finding is proven where. */
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 const LISTS = ['/orders', '/products', '/people', '/audit'];

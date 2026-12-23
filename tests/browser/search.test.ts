@@ -173,7 +173,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await context.close();
   });
 
-  test('an open list stays at its button when the font arrives late', async () => {
+  /* Alone: in Firefox the page that opened last takes the focus from the others. */
+  test('an open list stays at its button when the font arrives late', { concurrent: false }, async () => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     let letGo = () => {};
     const late = new Promise<void>(resolve => { letGo = resolve; });
@@ -185,6 +186,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.waitForFunction(() => 'stopShell' in globalThis);
     const bell = page.locator('[popovertarget="notices"]');
     await bell.click();
+    await page.locator('#notices:popover-open').waitFor();
     const gap = async () => (await page.locator('#notices').boundingBox())!.y - (await bell.boundingBox())!.y;
     await page.waitForFunction(() => document.querySelector<HTMLElement>('#notices')!.style.top !== '');
     const before = await gap();
