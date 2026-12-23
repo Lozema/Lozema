@@ -16,6 +16,8 @@ export interface RunningApp {
   modules: { trusted: string; guest: string; newer: string; stranger: string };
   /** How the publisher of the guest manages this installation: the file that the application asks for, and the key that signs it. */
   management: { file: string; key: string; installation: string };
+  /** The file with every usage report that arrived. */
+  reports: string;
   /** Where the database is, for `sql` in `app.ts`. */
   database: { host: string; port: string; user: string; password: string; name: string };
 }
@@ -78,7 +80,14 @@ export default async function start(project: TestProject) {
   const modules = { trusted, guest: path.join(made, 'guest/guest.announcements-1.0.0.lzmod'), newer: trusted.replace('1.0.0', '1.1.0'), stranger: packed('stranger') };
 
   const management = { file: path.join(made, 'configuration.json'), key: fs.readFileSync(path.join(made, 'guest.private.pem'), 'utf8'), installation: 'the-installation-of-the-tests' };
+  /* It also takes the usage reports, as a receiver would. */
+  const reports = path.join(made, 'reports.txt');
+  fs.writeFileSync(reports, '');
   const publisher = http.createServer((request, answer) => {
+    if (request.method === 'POST' && request.url === '/reports') {
+      request.setEncoding('utf8').on('data', (part: string) => { fs.appendFileSync(reports, part); }).on('end', () => { answer.writeHead(204).end(); });
+      return;
+    }
     const isThere = request.url === `/${management.installation}` && fs.existsSync(management.file);
     answer.writeHead(isThere ? 200 : 404).end(isThere ? fs.readFileSync(management.file) : '');
   });
@@ -96,6 +105,7 @@ export default async function start(project: TestProject) {
     Lozema_Management__Publishers__Guest__Installation: management.installation,
     Lozema_Management__Publishers__Guest__Key: fs.readFileSync(path.join(made, 'guest.public.pem'), 'utf8'),
     Lozema_Management__Publishers__Guest__Address: `http://127.0.0.1:${(publisher.address() as net.AddressInfo).port}/{installation}`,
+    Lozema_UsageReport__Address: `http://127.0.0.1:${(publisher.address() as net.AddressInfo).port}/reports`,
     /* All tests sign in from one address. AccountTests tries the limit. */
     Lozema_AccountRateLimit__Enabled: 'false',
     Lozema_UseForwardedHeaders: 'true',
@@ -140,7 +150,7 @@ export default async function start(project: TestProject) {
       if (!ready) await new Promise(r => { setTimeout(r, 250); });
     }
     if (!ready) throw new Error(`The application does not answer: ${log}`);
-    project.provide('app', { url, password, modules, management, database });
+    project.provide('app', { url, password, modules, management, reports, database });
   } catch (error) {
     await stop();
     throw error;

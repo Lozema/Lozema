@@ -22,6 +22,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-actions { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); }
 .host-code { font-family: var(--lozema-font-number); }
 .host-key { padding: var(--lozema-space-3); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-subtle); }
+.host-report { margin: 0; padding: var(--lozema-space-3); overflow-x: auto; border-radius: var(--lozema-radius-md); background: var(--lozema-bg-subtle); }
 .host-choice { display: grid; gap: var(--lozema-space-3); min-inline-size: 0; padding: 0; border: 0; }
 .host-choice legend { padding: 0; }
 .host-choice > .lz-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }

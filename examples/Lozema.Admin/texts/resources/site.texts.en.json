@@ -205,6 +205,19 @@
       }
     },
     "Settings": {
+      "UsageReport": {
+        "AgreedAddress": "Receiver",
+        "AgreedKind": "Form of the report",
+        "Country": "Country",
+        "EntityPlural": "Usage report",
+        "EntitySingular": "Usage report",
+        "Installation": "Number of the installation",
+        "IsOn": "Send the usage report",
+        "Problem": "Problem",
+        "SentDate": "Last sent",
+        "UsageReportId": "ID",
+        "WithModules": "With the names of modules"
+      },
       "SystemSettings": {
         "EntityPlural": "System settings",
         "EntitySingular": "System settings",
@@ -469,6 +482,35 @@
       "NoPlaceholders": "This text uses no placeholders in curly braces.",
       "NoHtml": "A text can only hold the HTML tags of the original text, unchanged.",
       "ShowAll": "All texts"
+    },
+    "UsageReport": {
+      "Title": "Usage report",
+      "Help": "A short daily report that helps the people who develop the system to know how many installations there are and which versions they use. It is optional, and the application works the same without it.",
+      "Open": "See what is sent, agree or withdraw",
+      "IsOff": "Sending is off. No report leaves this server.",
+      "NoReceiver": "The owner of the server has not named a receiver, so nothing can be sent.",
+      "AskAgain": "The receiver or the content of the report changed after you agreed, so sending stopped. Read what follows and agree again if you want to.",
+      "OtherReceiver": "The receiver in the settings of the server changed. Check the new address, then save again.",
+      "Receiver": "Receiver",
+      "ReceiverHint": "The owner of the server sets it. The receiver also sees the IP address of your server, like every site it connects to.",
+      "LastSent": "Last sent:",
+      "NotSentYet": "No report was sent yet. The first one leaves within a day.",
+      "LastFailed": "The last report did not arrive:",
+      "IsOn": "I agree to send a daily report",
+      "WithModules": "Add the names and versions of the running modules",
+      "WithModulesHint": "Leave it empty if the name of one of your modules points to your company.",
+      "Country": "Country (optional)",
+      "CountryHint": "Two letters, such as SA. If you leave it empty, nobody guesses it.",
+      "WrongCountry": "Type the code of the country in two Latin letters, such as SA, or leave the field empty.",
+      "Next": "The next report, exactly as it is sent",
+      "Fullest": "The most that a report can hold",
+      "FullestHint": "Modules and country are added only if you choose them. When you agree, a random number of the installation is added. It is forgotten when you withdraw.",
+      "Accounts": "The two numbers in accounts are the accounts that were used in the last 24 hours (day) and in the last 30 days (month).",
+      "Never": "A report never holds names, email addresses, the name of your company or any of your records.",
+      "Agreed": "Your consent is saved. You can withdraw it here at any time.",
+      "Withdrawn": "The consent is withdrawn and nothing is sent any more. To ask for the earlier reports to be deleted, give the receiver this number. It will not be shown here again: {0}",
+      "JobAbout": "Sends the usage report, only if an administrator agreed to it.",
+      "JobResult": "Reports sent: {0}"
     },
     "SystemSettings": {
       "Title": "System settings",

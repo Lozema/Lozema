@@ -216,6 +216,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a page of its own, with a switch for the administrator beside each feature.
 - **Task and pull request:** module system, phase 4
 
+### 26. The consent to the usage report
+
+![Arabic](review/26-usage-report-ar.png) ![English](review/26-usage-report-en.png)
+
+- **Where:** https://staging.lozema.com/settings/usage-report, from the end of the system settings. No receiver is set there, so the form is missing on staging.
+- **Question:** may the report stand on the page letter for letter, above the consent?
+- **Built meanwhile:** yes. The page has no line in the side menu, only a link in the system settings.
+- **Other way:** a table with the values in words, and the exact text behind a button.
+- **Task and pull request:** module system, open core
+
 ## Decided
 
 No entry yet.
