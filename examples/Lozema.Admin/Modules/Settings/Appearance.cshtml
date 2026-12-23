@@ -1,0 +1,45 @@
+@using Lozema.Admin.Settings
+@model Appearance
+@{
+    ViewData["Title"] = SettingsTexts.Appearance.ToString(Texts);
+    var chosen = new (string Name, LocalText Title, LocalText? Help, string Value, string Default, (string Value, LocalText Text)[] Options)[]
+    {
+        (nameof(Model.Theme), SettingsTexts.Theme, null, Model.Theme, Appearance.Default.Theme, [.. SettingsTexts.Themes]),
+        (nameof(Model.GridDensity), SettingsTexts.GridDensity, SettingsTexts.AppliesLater, Model.GridDensity, Appearance.Default.GridDensity,
+            [(Appearance.Compact, SettingsTexts.Compact), (Appearance.Comfortable, SettingsTexts.Comfortable)]),
+        (nameof(Model.RecordLayout), SettingsTexts.RecordLayout, SettingsTexts.AppliesLater, Model.RecordLayout, Appearance.Default.RecordLayout,
+            [(Appearance.Tabbed, SettingsTexts.Tabbed), (Appearance.Classic, SettingsTexts.Classic)]),
+        (nameof(Model.DarkWithDevice), SettingsTexts.DarkWithDevice, SettingsTexts.DarkWithDeviceHelp, Model.DarkWithDevice ? "true" : "false", "false",
+            [("false", SettingsTexts.Off), ("true", SettingsTexts.On)]),
+        (nameof(Model.HighContrast), SettingsTexts.HighContrast, SettingsTexts.HighContrastHelp, Model.HighContrast ? "true" : "false", "false",
+            [("false", SettingsTexts.Off), ("true", SettingsTexts.On)]),
+    };
+}
+<main class="host-page">
+  <p><a href="~/">@HostTexts.Home.ToString(Texts)</a></p>
+  <h1>@SettingsTexts.Appearance.ToString(Texts)</h1>
+  <p>@SettingsTexts.AppearanceHelp.ToString(Texts)</p>
+  @foreach (var choice in chosen)
+  {
+    <form method="post" action="~/account/appearance" asp-antiforgery="true" class="host-form host-choice">
+      <fieldset aria-describedby="@(choice.Help is null ? null : choice.Name + "-help")">
+        <legend>@choice.Title.ToString(Texts)</legend>
+        @if (choice.Help is not null)
+        {
+          <p id="@(choice.Name)-help">@choice.Help.ToString(Texts)</p>
+        }
+        @foreach (var option in choice.Options)
+        {
+          <label><input type="radio" name="@choice.Name" value="@option.Value" checked="@(option.Value == choice.Value)">
+            <span>@option.Text.ToString(Texts)</span>
+            @if (option.Value == choice.Default)
+            {
+              <small>(@SettingsTexts.Default.ToString(Texts))</small>
+            }
+          </label>
+        }
+      </fieldset>
+      <button type="submit" aria-label="@SettingsTexts.Save.ToString(Texts): @choice.Title.ToString(Texts)">@SettingsTexts.Save.ToString(Texts)</button>
+    </form>
+  }
+</main>

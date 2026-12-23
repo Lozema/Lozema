@@ -43,7 +43,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `migrate-down <version> --accept-data-loss` | Goes back to a version; `0` removes every table and its data |
 | `create-admin <username>` | Creates the first administrator, and refuses when there is one |
 | `second-step-off <username>` | For a person who lost both the phone and the recovery codes. Ends all their sessions |
-| `demo-data` | Adds 500 invented people, the roles manager, editor and viewer with their rights, and 68 invented products in 8 categories with 520 orders. Prints one password for `demo-manager`, `demo-editor` and `demo-viewer`, or takes `Lozema_DemoPassword`. Refuses when the database has people besides administrators |
+| `demo-data` | Adds 500 invented people, the roles manager, editor and viewer with their rights, and 68 invented products in 8 categories with 520 orders. Prints one password for `demo-manager`, `demo-editor` and `demo-viewer`, or takes `Lozema_DemoPassword`. A second run finds them, adds nothing and still succeeds. Refuses when the database has other people besides administrators, and always when `ASPNETCORE_ENVIRONMENT` is `Production` |
 
 `/health/live` answers when the process runs. `/health/ready` also needs the database with every migration.
 
@@ -56,6 +56,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Modules/Administration/` | Accounts, roles and rights |
 | `Modules/Audit/` | Who changed what |
 | `Modules/Sales/` | Products, categories and orders |
+| `Modules/Settings/` | What each person chose: theme, table density, page layout |
 | `Modules/Dashboard/` | The figures of the dashboard |
 
 ## Languages
@@ -91,6 +92,22 @@ People can turn on a second step with any authenticator app. The secret is encry
 - Entries are never deleted. That is the safe state until the owner decides how long they are kept.
 
 `tests/browser/data/audit-entries.json` holds entries that this code saved. After a wanted change, write it again with `LOZEMA_WRITE_SAMPLES=1` and the tests of this application.
+
+## Choices of each person
+
+`/account/appearance` is the page, `Services/Settings/Preference/Retrieve` and `Update` are the services. `Update` takes only what changes (`Choices`) and the names that go back to the default (`Reset`), so each choice is independent of the others. A column without a value is the default.
+
+The layout writes the choices on the `html` element, and styles and scripts read them there:
+
+| Attribute | Values |
+| --- | --- |
+| `data-lz-theme` | A theme, or `contrast`. With "dark when my device is dark", a small script changes it to `azure-dark` |
+| `data-grid-density` | `compact` (default), `comfortable` |
+| `data-record-layout` | `tabbed` (default), `classic` |
+
+## State of the modules
+
+The first page lists every module as ready, incomplete or not available yet, from `Host/ModuleStates.cs`. Change its line in the pull request that changes the module.
 
 ## Rules
 

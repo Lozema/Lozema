@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Host;
 
-/// <summary>Shows who is signed in. The dashboard of task AD-04.1 replaces it.</summary>
+/// <summary>Shows who is signed in and the state of every module. The page of the dashboard (AD-04.1) takes its place later.</summary>
 [Authorize]
 public sealed class HomeController : Controller
 {

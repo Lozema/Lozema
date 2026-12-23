@@ -5,6 +5,5 @@ namespace Lozema.Admin.Host;
 public static class HostTexts
 {
     public static readonly LocalText Home = "الرئيسية";
-    public static readonly LocalText Running = "الخادم يعمل";
     public static readonly LocalText SignedInAs = "سجلت الدخول باسم:";
 }

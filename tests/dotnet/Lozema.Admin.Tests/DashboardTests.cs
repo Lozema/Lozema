@@ -57,10 +57,10 @@ public sealed class DashboardTests(AdminServer server)
         var now = new DateTimeOffset(DateTime.UtcNow.Date.AddHours(22.5), TimeSpan.Zero);
         await using var database = await TestDatabase.CreateAsync();
         await using var factory = AdminServer.For(database.ConnectionString, migrate: true).WithWebHostBuilder(host => host
-            .ConfigureAppConfiguration(settings => settings.AddInMemoryCollection([new("Database:AllowDemoData", "true")]))
+            .UseEnvironment("Staging").ConfigureAppConfiguration(settings => settings.AddInMemoryCollection([new("Database:AllowDemoData", "true")]))
             .ConfigureTestServices(services => services.AddSingleton(new DashboardFigures(new Clock(now)))));
         factory.Services.GetRequiredService<FirstAdministrator>().Create("test-first", null);
-        var password = factory.Services.GetRequiredService<DemoData>().Add(null);
+        var password = factory.Services.GetRequiredService<DemoData>().Add(null)!;
         // At the edges of today in Riyadh: 21:00 in UTC belongs to it, a second earlier does not.
         await database.ReadAsync<int>($"""
             INSERT INTO "Orders" ("CustomerName", "OrderDate", "Status", "Payment", "Total", "InsertDate", "InsertUserId") VALUES
