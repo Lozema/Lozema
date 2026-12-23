@@ -18,6 +18,17 @@ const shown = (page: Page) => page.locator('[data-part]').evaluateAll(parts => p
 const stored = (person: string) => sql<string>(`SELECT to_json(coalesce(string_agg((part->>'Key') || ':' || (part->>'Size'), ' '), '')) FROM "DashboardBoards" b JOIN "Users" u USING ("UserId"), json_array_elements(b."Parts"::json) part WHERE u."Username" = '${person}'`);
 const STANDARD = 'sales:2 orders:1 average:1 chart:4 latest:4 categories:2 restock:2';
 
+test('the products to order again show what can still be sold, the fewest first', async () => {
+  const least = sql<string[]>(`SELECT json_agg("Code" || ' ' || available ORDER BY available, "ProductId") FROM (
+    SELECT "ProductId", "Code", sum("OnHand" - "Reserved") AS available, "LowStockLimit" FROM "Products" JOIN "WarehouseStock" USING ("ProductId") WHERE "Status" = 'active' GROUP BY 1
+    HAVING sum("OnHand" - "Reserved") = 0 OR sum("OnHand" - "Reserved") < "LowStockLimit" ORDER BY 3, 1 LIMIT 5) t`);
+  const page = await open(browser, 'app-en', '/dashboard');
+  const rows = page.locator('[data-part=restock] li');
+  await rows.first().waitFor();
+  expect(await rows.evaluateAll(all => all.map(row => [...row.querySelectorAll('.lz-num')].map(number => number.textContent).join(' ')))).toEqual(least);
+  await page.context().close();
+});
+
 describe.each(LANGUAGES)('%s', lang => {
   const w = words[lang];
   const person = `app-${lang}` as const;

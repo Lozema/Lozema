@@ -64,8 +64,8 @@ public sealed class DashboardTests(AdminServer server)
         // At the edges of today in Riyadh: 21:00 in UTC belongs to it, a second earlier does not.
         await database.ReadAsync<int>($"""
             INSERT INTO "Orders" ("CustomerName", "OrderDate", "Status", "Payment", "Total", "InsertDate", "InsertUserId") VALUES
-            ('حافة', '{now:yyyy-MM-dd}T20:59:59Z', 'new', 'cash', 1000.01, now(), 0), ('حافة', '{now:yyyy-MM-dd}T21:00:00Z', 'new', 'cash', 2000.02, now(), 0),
-            ('حافة', '{now:yyyy-MM-dd}T21:00:00Z', 'cancelled', 'cash', 4000.04, now(), 0)
+            ('حافة', '{now:yyyy-MM-dd}T20:59:59Z', 'confirmed', 'cash', 1000.01, now(), 0), ('حافة', '{now:yyyy-MM-dd}T21:00:00Z', 'confirmed', 'cash', 2000.02, now(), 0),
+            ('حافة', '{now:yyyy-MM-dd}T21:00:00Z', 'cancelled', 'cash', 4000.04, now(), 0), ('حافة', '{now:yyyy-MM-dd}T21:00:00Z', 'new', 'cash', 8000.08, now(), 0)
             """);
 
         using var viewer = factory.CreateClient(new() { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
@@ -94,14 +94,14 @@ public sealed class DashboardTests(AdminServer server)
                         GROUP BY 1 ORDER BY 2 DESC LIMIT 6) t
                     """), string.Join('|', top));
 
-                // The list behind the figure has as many orders, with the cancelled ones left out.
+                // The list behind the figure has as many orders, with drafts and the cancelled ones left out.
                 object[] criteria = [new object[] { new object[] { new[] { "OrderDate" }, ">=", sales.GetProperty("Start").GetString()! }, "and",
-                    new object[] { new[] { "OrderDate" }, "<", sales.GetProperty("End").GetString()! } }, "and", new object[] { new[] { "Status" }, "!=", "cancelled" }];
+                    new object[] { new[] { "OrderDate" }, "<", sales.GetProperty("End").GetString()! } }, "and", new object[] { new[] { "Status" }, "not in", new object[] { new object[] { "new", "cancelled" } } }];
                 Assert.Equal(sales.GetProperty("Current").GetProperty("Orders").GetInt32(),
                     (await AskAsync(viewer, "Sales/Order/List", new { Criteria = criteria, Take = 1 })).GetProperty("TotalCount").GetInt32());
 
                 string Where(DateOnly from, DateOnly to) => $"""
-                    "Status" <> 'cancelled' AND ("OrderDate" AT TIME ZONE '{zone.Id}')::date BETWEEN '{from:yyyy-MM-dd}' AND '{to:yyyy-MM-dd}'
+                    "Status" NOT IN ('new', 'cancelled') AND ("OrderDate" AT TIME ZONE '{zone.Id}')::date BETWEEN '{from:yyyy-MM-dd}' AND '{to:yyyy-MM-dd}'
                     """;
                 async Task<(long, decimal)> StoredAsync(DateOnly from, DateOnly to) => (
                     await database.ReadAsync<long>($"""SELECT count(*) FROM "Orders" WHERE {Where(from, to)}"""),
@@ -117,7 +117,7 @@ public sealed class DashboardTests(AdminServer server)
             .GetProperty("TotalCount").GetInt32());
 
         var counts = await AskAsync(viewer, "Sales/Order/CountByStatus", new { });
-        Assert.Equal(523, counts.GetProperty("All").GetInt32());
+        Assert.Equal(524, counts.GetProperty("All").GetInt32());
         Assert.Equal(["new", "confirmed", "packing", "shipped", "done", "cancelled"], counts.GetProperty("Counts").EnumerateArray().Select(c => c.GetProperty("Status").GetString()));
         foreach (var count in counts.GetProperty("Counts").EnumerateArray())
             Assert.Equal(await database.ReadAsync<long>($"""SELECT count(*) FROM "Orders" WHERE "Status" = '{count.GetProperty("Status").GetString()}'"""), count.GetProperty("Orders").GetInt64());
