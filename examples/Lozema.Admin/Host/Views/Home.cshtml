@@ -4,6 +4,8 @@
 <main class="host-page">
   <h1>@HostTexts.Running.ToString(Texts)</h1>
   <p>@HostTexts.SignedInAs.ToString(Texts) <bdi>@User.Identity!.Name</bdi></p>
+  <p><a href="~/account/sessions">@AccountTexts.Sessions.ToString(Texts)</a></p>
+  <p><a href="~/account/password">@AccountTexts.ChangePassword.ToString(Texts)</a></p>
   <form method="post" action="~/account/sign-out" asp-antiforgery="true" class="host-form">
     <button type="submit">@AccountTexts.SignOut.ToString(Texts)</button>
   </form>

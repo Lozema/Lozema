@@ -8,3 +8,6 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-page [role="alert"] { padding: var(--lozema-space-3); border-radius: var(--lozema-radius-sm); background: var(--lozema-danger-bg); color: var(--lozema-danger-on-bg); }
 .host-footer { padding: var(--lozema-space-4); color: var(--lozema-text-secondary); text-align: center; }
 .host-footer button { border: 0; background: none; color: var(--lozema-text-link); font: inherit; text-decoration: underline; cursor: pointer; }
+.host-page a { color: var(--lozema-text-link); }
+.host-page [role="status"] { padding: var(--lozema-space-3); border-radius: var(--lozema-radius-sm); background: var(--lozema-success-bg); color: var(--lozema-success-on-bg); }
+.host-list { display: grid; gap: var(--lozema-space-4); margin-block: var(--lozema-space-4); padding: 0; list-style: none; }

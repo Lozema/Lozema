@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Serenity.Extensions.DependencyInjection;
 
 namespace Lozema.Admin.Host;
@@ -40,6 +41,13 @@ public static class AdminHost
             options.Cookie.Name = "lozema-antiforgery";
         });
         services.AddAccountRateLimiter();
+        // No body, so that UseLozemaErrorPages answers in the language of the reader.
+        services.PostConfigure<RateLimiterOptions>(options => options.OnRejected = (context, _) =>
+        {
+            context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            context.HttpContext.Response.Headers.RetryAfter = "60";
+            return ValueTask.CompletedTask;
+        });
         services.Configure<JsonOptions>(options => JSON.Defaults.Populate(options.JsonSerializerOptions));
         services.Configure<UserEntityOptions>(options => options.RowType = typeof(UserRow));
         services.AddControllersWithViews(options =>
@@ -65,7 +73,8 @@ public static class AdminHost
                 return Task.CompletedTask;
             };
         });
-        services.AddSignInCookieValidation();
+        services.AddSingleton<IAccountSessionStore, SessionStore>();
+        services.AddAccountSessions();
 
         services.AddSingleton<DatabaseMigrator>();
         services.AddSingleton<FirstAdministrator>();
@@ -74,6 +83,7 @@ public static class AdminHost
         services.AddSingleton<IPermissionKeyLister, PermissionKeyLister>();
         services.AddSingleton<IRolePermissionService, RolePermissionService>();
         services.AddSingleton<PasswordSignIn>();
+        services.AddSingleton<PasswordChange>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
         services.AddHttpContextItemsAccessor();
         services.AddPasswordHashing();
