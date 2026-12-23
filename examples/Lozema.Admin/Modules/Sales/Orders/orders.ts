@@ -8,6 +8,8 @@ export interface OrderLine { OrderLineId: number; ProductId?: number; ProductAra
 export interface Order {
   OrderId: number;
   CustomerName: string;
+  CustomerEmail?: string;
+  CustomerLanguage?: string;
   OrderDate: string;
   Status: string;
   Payment: string;

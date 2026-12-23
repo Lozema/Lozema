@@ -278,3 +278,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-choices :is(th, td) { padding: var(--lozema-space-2) var(--lozema-space-3); border-block-end: 1px solid var(--lozema-border-subtle); text-align: center; }
 .host-choices tr > :first-child { padding-inline-start: 0; text-align: start; }
 .host-choices tbody th { font-weight: 400; }
+.host-choice-line { display: flex; flex-wrap: wrap; gap: var(--lozema-space-1) var(--lozema-space-3); align-items: center; }
+/* How a letter to a customer reads. */
+.host-letter { padding: var(--lozema-space-4); }
+.host-letter + .host-letter { margin-block-start: var(--lozema-space-4); }
+.host-letter > * { margin-block: 0 var(--lozema-space-2); overflow-wrap: anywhere; }
