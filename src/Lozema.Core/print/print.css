@@ -50,3 +50,12 @@ thead {
 :is(input, textarea)::placeholder {
   color: transparent;
 }
+/* A chart keeps its shape in the width that the paper has. The filled part of a bar is its value, so it is printed. */
+.lz-chart-plot > svg {
+  inline-size: 100%;
+  block-size: auto;
+}
+.lz-bar {
+  border-color: GrayText;
+  print-color-adjust: exact;
+}

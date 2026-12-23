@@ -356,7 +356,7 @@
       "AuditLog": "Audit log",
       "AuditNote": "Works, with filters and the values before and after a change, with export and a chart by day. How long entries are kept is not decided yet.",
       "ProductsNote": "Searching, filters, details, export, and changing the status of several products or deleting them work, on computer and phone.",
-      "OrdersNote": "The list, the steps of an order, cancelling and export work. Opening a row in the list is missing.",
+      "OrdersNote": "The list, the items and steps of each order, cancelling and export work. What an order does to the stock is not decided yet.",
       "PeopleNote": "Accounts, roles and rights work. Invitations by email are missing.",
       "ProductPageNote": "Adding and editing work in both layouts, tabs and classic. Pictures and history are missing, and the proposed fields wait for the owner's decision.",
       "DashboardNote": "The figures, the sales chart, latest orders, best-selling categories and products to restock are real."
@@ -488,7 +488,9 @@
       "NowIs": "The order is now: {0}",
       "Undo": "Undo",
       "Reload": "Show the latest version",
-      "NotSaved": "The status was not saved"
+      "NotSaved": "The status was not saved",
+      "ShowLines": "Items of order {0}",
+      "AllResults": "Total of all results"
     },
     "People": {
       "People": "Users",

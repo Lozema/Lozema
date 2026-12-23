@@ -379,6 +379,26 @@ public sealed class SalesTests(AdminServer server)
     }
 
     [Fact]
+    public async Task The_sum_is_that_of_every_order_of_the_list()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var product = await ProductAsync(admin, await CategoryAsync(admin, "فئة المجموع"), "منتج المجموع");
+        foreach (var status in new[] { "new", "new", "done" })
+            await server.Database.ReadAsync<int>($"""UPDATE "Orders" SET "CustomerName" = 'أحمد المجموع', "Total" = 23.45 WHERE "OrderId" = {await OrderAsync(status, product)} RETURNING "OrderId" """);
+
+        Assert.Equal(70.35m, await SumAsync(new { ContainsText = "احمد المجموع" }));
+        // The size of a page does not matter.
+        Assert.Equal(46.90m, await SumAsync(new { ContainsText = "احمد المجموع", EqualityFilter = new { Status = "new" }, Skip = 1, Take = 1 }));
+        Assert.Equal(0m, await SumAsync(new { ContainsText = "لا أحد بهذا الاسم" }));
+
+        using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
+        using var refused = await AdminServer.CallAsync(stranger, "/Services/Sales/Order/Sum", "{}");
+        Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
+
+        async Task<decimal> SumAsync(object request) => (await AskAsync(admin, "Order/Sum", request)).GetProperty("Total").GetDecimal();
+    }
+
+    [Fact]
     public async Task The_pages_of_orders_need_the_right_and_say_what_the_reader_may_do()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
