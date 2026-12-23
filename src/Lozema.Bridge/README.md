@@ -65,6 +65,27 @@ It watches the page for the forms, editors and toolbars of the framework and rep
 
 The adapter sets `Validator.defaults.errorElement` to `span`. A page that passes its own `errorElement` keeps it.
 
+## React and the framework on one page
+
+`@lozema/bridge/react` is a file of its own, so a page without React does not load it.
+
+```tsx
+import { connectReact } from '@lozema/bridge/react';
+
+export const { EditorView, WidgetView, mountReact } = connectReact({ Fluent }); // once for the application
+
+<Field label="السعر" required>
+  <EditorView type={DecimalEditor} options={{ maxValue: '99999.99' }} value={price} onChange={setPrice} />
+</Field>
+<WidgetView type={OrderGrid} onReady={setGrid} />
+```
+
+- `EditorView` is an editor of the framework as a React field. It takes its name, hint and error from `Field`.
+- `WidgetView` holds any other widget. `onReady` gives the widget, and `null` when it goes; send rows to a grid from an effect.
+- `mountReact(place, content)` draws React inside an element of the framework, such as the content of a dialog, and goes with it.
+- `options` are read once. Give the component another `key` to start again with other options.
+- Write only the part of a page in React that needs it. A list or a form of the application stays a plain widget.
+
 ## Known limits
 
 - When a table is sorted by several columns, only the first one is announced as sorted: ARIA allows one.

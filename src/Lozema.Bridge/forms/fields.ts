@@ -49,20 +49,23 @@ function describeField(field: HTMLElement): void {
   const typed = control.matches('input, select, textarea');
   if (typed) set(control, 'aria-required', star ? 'true' : null);
 
-  /* A list hides the field of the form and puts its own one in front, which knows nothing of all this. */
-  const list = document.getElementById(`s2id_${control.id}`);
-  const front = list?.querySelector<HTMLElement>('.select2-focusser, .select2-choices .select2-input');
-  const chosen = list?.querySelector('.select2-chosen');
-  if (star) {
-    star.id ||= `${control.id}-required`;
-    set(star, 'role', 'img');
-    set(star, 'aria-label', say(star, 'required'));
-    set(star, 'aria-hidden', typed ? 'true' : null);
-  }
-  if (!list || !front) return;
+  if (!star) return;
+  star.id ||= `${control.id}-required`;
+  set(star, 'role', 'img');
+  set(star, 'aria-label', say(star, 'required'));
+  set(star, 'aria-hidden', typed ? 'true' : null);
+}
+
+/** A list hides the field of the form and puts its own one in front, which knows nothing of the name, the hint and the error. */
+function describeList(list: HTMLElement): void {
+  const control = document.getElementById(list.id.slice('s2id_'.length));
+  const caption = control && document.querySelector<HTMLElement>(`label[for="${CSS.escape(control.id)}"]:not(.select2-offscreen)`);
+  const front = list.querySelector<HTMLElement>('.select2-focusser, .select2-choices .select2-input');
+  if (!control || !caption || !front) return;
   /* Otherwise the field is read twice. */
   set(control, 'aria-hidden', 'true');
   set(front, 'aria-describedby', control.getAttribute('aria-describedby'));
+  const chosen = list.querySelector('.select2-chosen');
   if (!chosen) {
     for (const name of ['aria-invalid', 'aria-required']) set(front, name, control.getAttribute(name));
     return;
@@ -71,7 +74,7 @@ function describeField(field: HTMLElement): void {
   caption.id ||= `lz-caption-${++count}`;
   const choice = list.querySelector('.select2-choice')!;
   set(choice, 'aria-disabled', list.classList.contains('select2-container-disabled') ? 'true' : null);
-  for (const part of [front, choice]) set(part, 'aria-labelledby', [caption.id, chosen.id, star?.id].filter(Boolean).join(' '));
+  for (const part of [front, choice]) set(part, 'aria-labelledby', [caption.id, chosen.id, caption.querySelector('sup')?.id].filter(Boolean).join(' '));
 }
 
 function describeCategory(title: HTMLElement): void {
@@ -88,6 +91,7 @@ function describeCategory(title: HTMLElement): void {
 /** What to repair, by selector. Each step may run again and again on the same part. */
 export const steps = ({ tryGetWidget }: Framework): [selector: string, step: (part: HTMLElement) => void][] => [
   ['.field', describeField],
+  ['.select2-container[id^="s2id_"]', describeList],
   ['.category > .category-title', describeCategory],
   ['.ui-datepicker-trigger', part => set(part, 'aria-label', say(part, 'calendar', nameOf(captionOf(part))))],
   ['.inplace-button', part => {

@@ -30,7 +30,7 @@ export function adaptForms(framework: Framework, page: Document = document): voi
     for (const { target, type, addedNodes } of records) {
       /* The rows of a table change with every scroll, and hold no form. */
       if (!(target instanceof Element) || !target.isConnected || target.closest('.slick-container')) continue;
-      const part = target.closest('.field, .property-tabs, .category');
+      const part = target.closest('.field, .lz-field, .property-tabs, .category');
       if (part) roots.add(part);
       else if (type === 'attributes') repair(target, false);
       else for (const node of addedNodes) if (node instanceof Element) roots.add(node);
