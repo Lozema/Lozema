@@ -1,4 +1,5 @@
 using System.Data;
+using Lozema.Admin.Host.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Administration;
@@ -49,7 +50,7 @@ public sealed class UserRoleEndpoint : ServiceEndpoint
         return new() { Entities = [.. connection.Query<int>("""SELECT "RoleId" FROM "UserRoles" WHERE "UserId" = @userId ORDER BY "RoleId" """, new { userId })] };
     }
 
-    [HttpPost, AuthorizeUpdate(typeof(UserRoleRow))]
+    [HttpPost, AuthorizeUpdate(typeof(UserRoleRow)), RequiresRecentPassword]
     public SaveResponse Update(IUnitOfWork uow, PersonRolesRequest request, [FromServices] AccessRules rules, [FromServices] ITextLocalizer texts)
     {
         var userId = Required.Of(request?.UserId, nameof(PersonRolesRequest.UserId));
@@ -81,7 +82,7 @@ public sealed class UserPermissionEndpoint : ServiceEndpoint
         };
     }
 
-    [HttpPost, AuthorizeUpdate(typeof(UserPermissionRow))]
+    [HttpPost, AuthorizeUpdate(typeof(UserPermissionRow)), RequiresRecentPassword]
     public SaveResponse Update(IUnitOfWork uow, PersonRightsRequest request, [FromServices] AccessRules rules)
     {
         var userId = Required.Of(request?.UserId, nameof(PersonRightsRequest.UserId));
@@ -109,7 +110,7 @@ public sealed class RolePermissionEndpoint : ServiceEndpoint
         return new() { Entities = [.. connection.Query<string>("""SELECT "PermissionKey" FROM "RolePermissions" WHERE "RoleId" = @roleId ORDER BY 1""", new { roleId })] };
     }
 
-    [HttpPost, AuthorizeUpdate(typeof(RolePermissionRow))]
+    [HttpPost, AuthorizeUpdate(typeof(RolePermissionRow)), RequiresRecentPassword]
     public SaveResponse Update(IUnitOfWork uow, RoleRightsRequest request, [FromServices] AccessRules rules)
     {
         var roleId = Required.Of(request?.RoleId, nameof(RoleRightsRequest.RoleId));

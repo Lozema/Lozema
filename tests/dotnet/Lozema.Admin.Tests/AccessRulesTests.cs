@@ -161,6 +161,7 @@ public sealed class AccessRulesTests(AdminServer server)
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
         var person = await NewPersonAsync(admin, "test-at-once");
+        await ChosenAsync(person);
         using var browser = await server.SignedInAsync("test-at-once");
         Assert.NotEqual(HttpStatusCode.OK, (await CallAsync(browser, "User/List", new { })).Status);
         var role = await NewRoleAsync(admin, "at-once", Security);
@@ -177,6 +178,7 @@ public sealed class AccessRulesTests(AdminServer server)
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
         var person = await NewPersonAsync(admin, "test-added", "Added@Example.com");
+        await ChosenAsync(person);
         using var browser = await server.SignedInAsync("test-added");
 
         await RefusedAsync(admin, "User/Create", new { Entity = Entity("TEST-ADDED", null) }, "UniqueViolation");
@@ -192,6 +194,7 @@ public sealed class AccessRulesTests(AdminServer server)
         await DoneAsync(admin, "User/Update", new { EntityId = person, Entity = new { Password = "Another-Pass-4821" } });
         Assert.Equal(HttpStatusCode.Redirect, await HomeAsync(browser));
         using var again = server.Browser();
+        await ChosenAsync(person);
         (await AdminServer.SignInAsync(again, "test-added", "Another-Pass-4821")).Dispose();
         Assert.Equal(HttpStatusCode.OK, await HomeAsync(again));
 
@@ -205,7 +208,15 @@ public sealed class AccessRulesTests(AdminServer server)
     {
         var officer = await NewPersonAsync(admin, $"test-officer-{name}");
         await DoneAsync(admin, "UserRole/Update", new { UserId = officer, Roles = new[] { await NewRoleAsync(admin, $"officer-{name}", Security) } });
+        await ChosenAsync(officer);
         return (await server.SignedInAsync($"test-officer-{name}"), await NewPersonAsync(admin, $"test-person-{name}"));
+    }
+
+    /// <summary>As if the person had chosen their own password since. PasswordAgainTests shows what happens before that.</summary>
+    private async Task ChosenAsync(int userId)
+    {
+        await server.Database.ReadAsync<int>($"""UPDATE "Users" SET "MustChangePassword" = false WHERE "UserId" = {userId}""");
+        server.Services.GetRequiredService<ITwoLevelCache>().ExpireGroupItems(UserRow.Fields.GenerationKey);
     }
 
     private static object Entity(string username, string? email) => new { Username = username, DisplayName = username, Email = email, AdminServer.Password };

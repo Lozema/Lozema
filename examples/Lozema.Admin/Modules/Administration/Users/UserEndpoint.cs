@@ -1,4 +1,5 @@
 using System.Data;
+using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Host.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,11 +10,11 @@ namespace Lozema.Admin.Administration;
 [ConnectionKey(typeof(UserRow)), ServiceAuthorize(typeof(UserRow))]
 public sealed class UserEndpoint : ServiceEndpoint
 {
-    [HttpPost, AuthorizeCreate(typeof(UserRow))]
+    [HttpPost, AuthorizeCreate(typeof(UserRow)), RequiresRecentPassword]
     public Task<SaveResponse> Create(IUnitOfWork uow, SaveRequest<UserRow> request, [FromServices] IUserSaveHandler handler,
         CancellationToken cancellationToken) => handler.CreateAsync(uow, request, cancellationToken);
 
-    [HttpPost, AuthorizeUpdate(typeof(UserRow))]
+    [HttpPost, AuthorizeUpdate(typeof(UserRow)), RequiresRecentPassword]
     public Task<SaveResponse> Update(IUnitOfWork uow, SaveRequest<UserRow> request, [FromServices] IUserSaveHandler handler,
         CancellationToken cancellationToken) => handler.UpdateAsync(uow, request, cancellationToken);
 

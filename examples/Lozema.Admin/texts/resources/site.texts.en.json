@@ -38,7 +38,8 @@
         "UpdateUserId": "Last changed by",
         "UserId": "ID",
         "Username": "Username",
-        "Password": "Password"
+        "Password": "Password",
+        "MustChangePassword": "Must change the password"
       },
       "UserPermission": {
         "EntityPlural": "User permissions",
@@ -88,7 +89,12 @@
       "WrongCurrentPassword": "The current password is not correct.",
       "PasswordsDiffer": "The two new passwords are not the same.",
       "PasswordIsTheSame": "The new password is the same as the current one.",
-      "PasswordTooLong": "The password is too long. The limit is 256 characters."
+      "PasswordTooLong": "The password is too long. The limit is 256 characters.",
+      "ChooseOwnPassword": "An administrator set your password. Choose your own to continue.",
+      "ConfirmPassword": "Confirm your password",
+      "ConfirmPasswordHelp": "Enter your password again before changing users, roles or permissions.",
+      "ConfirmPasswordFirst": "Confirm your password first, then try again.",
+      "Continue": "Continue"
     },
     "Host": {
       "Home": "Home",
