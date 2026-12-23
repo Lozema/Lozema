@@ -55,27 +55,27 @@ async function visit(scene: Scene, lang: 'ar' | 'en', size: (typeof SIZES)[numbe
       let timer = setTimeout(done, 500);
       new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 500); }).observe(document.body, { childList: true, subtree: true });
     });
-    /* Moments and the version differ in each run. */
-    /* "3 minutes ago", which is a time that can take the focus. */
-    for (const ago of document.querySelectorAll('time[tabindex]')) ago.textContent = document.documentElement.lang === 'ar' ? 'منذ قليل' : 'a moment ago';
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const node = walker.currentNode as Text;
-      const text = node.data.replace(/\b\d\d:\d\d\b/g, '00:00').replace(/^Lozema \d.*$/, 'Lozema 0.0.0');
-      if (text !== node.data) node.data = text;
-    }
   });
   return page;
 }
 
 const show = (page: Page, theme: string) => page.evaluate(async t => {
+  /* Moments and the version differ in each run. The page renews its times, so they are replaced before each picture. */
+  for (const ago of document.querySelectorAll('time[tabindex]')) ago.textContent = document.documentElement.lang === 'ar' ? 'منذ قليل' : 'a moment ago';
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    const text = node.data.replace(/\b\d\d:\d\d\b/g, '00:00').replace(/^Lozema \d.*$/, 'Lozema 0.0.0');
+    if (text !== node.data) node.data = text;
+  }
   document.documentElement.dataset['lzTheme'] = t;
   await document.fonts.ready;
   const frame = () => new Promise(requestAnimationFrame);
   for (let still = 0, frames = 0; still < 2; frames++) {
     if (frames > 300) throw new Error('The page does not come to rest after a change of theme.');
     await frame();
-    still = document.getAnimations().some(a => a instanceof CSSTransition) ? 0 : still + 1;
+    /* The browser can go on listing a transition that has ended. */
+    still = document.getAnimations().some(a => a instanceof CSSTransition && a.playState !== 'finished') ? 0 : still + 1;
   }
 }, theme);
 
