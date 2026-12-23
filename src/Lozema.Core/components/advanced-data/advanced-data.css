@@ -527,6 +527,7 @@ button.lz-image-picture {
   gap: var(--lozema-space-4) var(--lozema-space-6);
 }
 .lz-import-check,
+.lz-picker,
 .lz-pivot {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -546,16 +547,16 @@ button.lz-image-picture {
   max-block-size: 18rem;
   overflow: auto;
 }
-:is(.lz-import-errors, .lz-pivot-table) table {
+:is(.lz-import-errors, .lz-pivot-table, .lz-picker-rows) table {
   inline-size: 100%;
   border-collapse: collapse;
 }
-:is(.lz-import-errors, .lz-pivot-table) :is(th, td) {
+:is(.lz-import-errors, .lz-pivot-table, .lz-picker-rows) :is(th, td) {
   padding: var(--lozema-space-1-5) var(--lozema-space-3);
   border-block-end: 1px solid var(--lozema-border-subtle);
   text-align: start;
 }
-.lz-import-errors th {
+:is(.lz-import-errors, .lz-picker-rows) th {
   white-space: nowrap;
 }
 .lz-pivot-fields {
@@ -595,4 +596,36 @@ button.lz-image-picture {
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+.lz-picker-rows {
+  overflow-x: auto;
+}
+.lz-picker-rows[aria-busy="true"] {
+  opacity: 0.6;
+}
+.lz-picker-rows :is(th, td):first-child {
+  inline-size: 0;
+}
+.lz-picker-rows .lz-check {
+  display: flex;
+}
+.lz-picker-rows td > .lz-field-hint {
+  display: block;
+}
+.lz-picker-rows .lz-at-end {
+  text-align: end;
+}
+.lz-picker-rows tbody > tr:hover {
+  background: var(--lozema-bg-hover);
+}
+.lz-picker-rows .lz-picker-on {
+  background: var(--lozema-bg-selected);
+}
+.lz-picker-pages {
+  display: flex;
+  align-items: center;
+  gap: var(--lozema-space-1);
+}
+.lz-picker-pages > output {
+  margin-inline-end: auto;
 }

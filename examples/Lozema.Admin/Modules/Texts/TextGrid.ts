@@ -64,6 +64,14 @@ export class TextGrid extends EntityGrid<TextItem> {
     return columns;
   }
 
+  /** The page has no other title. */
+  protected override afterInit() {
+    super.afterInit();
+    const title = this.domNode.querySelector('.title-text');
+    title?.setAttribute('role', 'heading');
+    title?.setAttribute('aria-level', '1');
+  }
+
   protected override onViewProcessData(response: ListResponse<TextItem>) {
     const { AllTexts: all, MissingArabic: arabic, MissingEnglish: english } = response as TextListResponse;
     this.setSubtitle(`${say('ProgressArabic', all - arabic, all)} · ${say('ProgressEnglish', all - english, all)}`);
