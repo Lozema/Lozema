@@ -62,21 +62,23 @@ public sealed class SearchTests(AdminServer server)
         Assert.Equal(found, names.Contains("search-77"));
     }
 
-    [Fact]
-    public async Task The_search_uses_the_index()
+    [Theory]
+    [InlineData("Users", "\"DisplayName\"", "IX_Users_DisplayName_Search")]
+    [InlineData("AuditEntries", "lozema_audit_values(\"Changes\")", "IX_AuditEntries_Changes_Search")]
+    public async Task The_search_uses_the_index(string table, string text, string index)
     {
         await using var connection = new NpgsqlConnection(server.Database.ConnectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
-        await using var command = new NpgsqlCommand("""
+        await using var command = new NpgsqlCommand($"""
             SET enable_seqscan = off;
-            EXPLAIN SELECT * FROM "Users" WHERE lozema_search_text("DisplayName") LIKE lozema_search_pattern(@word)
+            EXPLAIN SELECT * FROM "{table}" WHERE lozema_search_text({text}) LIKE lozema_search_pattern(@word)
             """, connection);
         command.Parameters.AddWithValue("word", "أحمد");
         await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
         var plan = "";
         while (await reader.ReadAsync(TestContext.Current.CancellationToken))
             plan += reader.GetString(0) + "\n";
-        Assert.Contains("IX_Users_DisplayName_Search", plan, StringComparison.Ordinal);
+        Assert.Contains(index, plan, StringComparison.Ordinal);
     }
 
     private void AddSearched()

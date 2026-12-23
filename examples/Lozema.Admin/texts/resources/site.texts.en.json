@@ -374,7 +374,7 @@
     "Audit": {
       "Title": "Audit log",
       "Help": "Read only. Secret values are never shown. Times are those of your device.",
-      "SearchHint": "Person or record",
+      "SearchHint": "Person, record or value",
       "AllPeople": "All users",
       "AllActions": "All actions",
       "AllTypes": "All types",
