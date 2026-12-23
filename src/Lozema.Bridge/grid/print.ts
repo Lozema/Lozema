@@ -21,8 +21,8 @@ function tableOf(grid: Grid): HTMLTableElement {
   const container = grid.getContainerNode();
   const heads = [...container.querySelectorAll('.slick-header-column')];
   const totals = [...container.querySelectorAll('.slick-footerrow-column')];
-  /* A column without a name holds a box to choose or a button. */
-  const columns = heads.flatMap((head, index) => (head.textContent.trim() ? [index] : []));
+  /* A column without a name, or with a box to choose all rows, says nothing on paper. */
+  const columns = heads.flatMap((head, index) => (head.textContent.trim() && !head.querySelector('.check-box, input[type="checkbox"]') ? [index] : []));
   const table = document.createElement('table');
   table.className = 'lz-print-table';
   table.createTHead().append(rowOf(columns.map(index => {
