@@ -77,7 +77,9 @@ describe.each(LANGUAGES)('%s', lang => {
     await view.evaluate(at => { at.scrollTop = at.scrollHeight; });
     await page.waitForTimeout(300);
     expect([await loaded(), await page.locator('.lz-cell-input').inputValue()]).toEqual([first, '...']);
-    await page.locator('.lz-cell-input').press('Escape');
+    /* The key itself: `press` of a locator takes the focus again first, and Safari then scrolls back to the cell, where nothing more is to be read. */
+    expect(await page.evaluate(() => document.activeElement?.className)).toContain('lz-cell-input');
+    await page.keyboard.press('Escape');
     await expect.poll(loaded).toBeGreaterThan(first);
     await expect.poll(async () => { await view.evaluate(at => { at.scrollTop = at.scrollHeight; }); return loaded(); }, { timeout: 20_000 }).toBe(total);
     const link = page.locator('.slick-row a', { hasText: key });
