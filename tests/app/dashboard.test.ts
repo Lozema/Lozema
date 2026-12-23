@@ -106,14 +106,15 @@ describe.each(LANGUAGES)('%s', lang => {
     await page.getByRole('button', { name: w.stop }).click();
     const steps = page.locator('[data-part=progress] .lz-funnel > li');
     await expect.poll(() => steps.count()).toBe(5);
-    const numbers = await steps.locator('strong').evaluateAll(all => all.map(one => Number(one.textContent!.replaceAll(/\D/g, ''))));
-    /* The first step has the drafts too. The second is the number of orders above, which other tests raise meanwhile, and no step has more than the one before. */
-    const orders = async () => Number((await page.locator('[data-part=orders] .lz-kpi-value').innerText()).replaceAll(/\D/g, ''));
-    const before = await orders();
-    await page.reload();
-    await steps.first().waitFor();
-    expect(numbers[1]).toBeGreaterThanOrEqual(before);
-    expect(numbers[1]).toBeLessThanOrEqual(await orders());
+    /* The first step has the drafts too. The second is the number of orders above. Other tests confirm and cancel orders meanwhile, which can happen between the
+       two questions of one loading, so the page is loaded again until both come from the same moment. No step has more than the one before. */
+    let numbers: number[] = [];
+    await expect.poll(async () => {
+      await page.reload();
+      await steps.first().waitFor();
+      numbers = await steps.locator('strong').evaluateAll(all => all.map(one => Number(one.textContent!.replaceAll(/\D/g, ''))));
+      return numbers[1]! - Number((await page.locator('[data-part=orders] .lz-kpi-value').innerText()).replaceAll(/\D/g, ''));
+    }, { timeout: 20_000 }).toBe(0);
     expect(numbers).toEqual(numbers.toSorted((a, b) => b - a));
     const gauge = await page.locator('[data-part=enough] meter').evaluate((one: HTMLMeterElement) => [one.value, one.max]);
     const [active, low] = sql<[number, number]>(`SELECT json_build_array(count(*), count(*) FILTER (WHERE s."Available" = 0 OR s."Available" < p."LowStockLimit")) FROM "Products" p JOIN (SELECT "ProductId", sum("OnHand" - "Reserved") AS "Available" FROM "WarehouseStock" GROUP BY 1) s USING ("ProductId") WHERE p."Status" = 'active'`);
