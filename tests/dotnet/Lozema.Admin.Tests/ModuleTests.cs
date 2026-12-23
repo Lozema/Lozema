@@ -372,19 +372,20 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
             folder.Delete(recursive: true);
         }
         Assert.Equal("of 1, of 2", await fresh.ReadAsync<string>("SELECT string_agg(note, ', ' ORDER BY note) FROM mod_test_backup.notes"));
+    }
 
-        static async Task RunAsync(string program, string connection, params string[] arguments)
+    /// <summary>Runs a program of PostgreSQL as the user of a connection.</summary>
+    internal static async Task RunAsync(string program, string connection, params string[] arguments)
+    {
+        var to = new NpgsqlConnectionStringBuilder(connection);
+        using var process = Process.Start(new ProcessStartInfo(program, arguments)
         {
-            var to = new NpgsqlConnectionStringBuilder(connection);
-            using var process = Process.Start(new ProcessStartInfo(program, arguments)
-            {
-                RedirectStandardError = true,
-                Environment = { ["PGHOST"] = to.Host, ["PGPORT"] = $"{to.Port}", ["PGUSER"] = to.Username, ["PGPASSWORD"] = to.Password, ["PGDATABASE"] = to.Database },
-            })!;
-            var said = await process.StandardError.ReadToEndAsync(Now);
-            await process.WaitForExitAsync(Now);
-            Assert.True(process.ExitCode == 0, $"{program}: {said}");
-        }
+            RedirectStandardError = true,
+            Environment = { ["PGHOST"] = to.Host, ["PGPORT"] = $"{to.Port}", ["PGUSER"] = to.Username, ["PGPASSWORD"] = to.Password, ["PGDATABASE"] = to.Database },
+        })!;
+        var said = await process.StandardError.ReadToEndAsync(Now);
+        await process.WaitForExitAsync(Now);
+        Assert.True(process.ExitCode == 0, $"{program}: {said}");
     }
 
     [Fact]
