@@ -1,0 +1,49 @@
+/* The framework sets the root to 13px. Lozema counts in rem and follows the text size that a person chose in the browser. */
+html {
+  font-size: 1em;
+}
+body {
+  font-feature-settings: normal; /* the framework turns off ligatures, which joined Arabic letters need */
+}
+.s-Panel,
+.s-DataGrid,
+.card {
+  border: 1px solid var(--lozema-border-subtle);
+  border-radius: var(--lozema-radius-lg);
+  background: var(--lozema-bg-surface);
+  box-shadow: var(--lozema-shadow-card);
+  padding: var(--lozema-space-4);
+}
+.grid-title,
+.panel-titlebar {
+  color: var(--lozema-text-primary);
+  font-size: var(--lozema-section-size);
+  font-weight: var(--lozema-section-weight);
+  line-height: var(--lozema-section-line);
+  margin-block-end: var(--lozema-space-3);
+}
+.grid-title > .subtitle-text {
+  color: var(--lozema-text-muted);
+  font-size: var(--lozema-caption-size);
+}
+.panel-titlebar-close {
+  margin-inline: auto 0;
+  padding-inline: 0;
+  color: var(--lozema-icon-button);
+}
+.badge {
+  border-radius: var(--lozema-radius-full);
+  font-size: var(--lozema-micro-size);
+  font-weight: 600;
+}
+.drag-helper {
+  border-radius: var(--lozema-radius-md);
+  z-index: var(--lozema-layer-popover);
+}
+.drag-helper::before {
+  margin-inline: 0 var(--lozema-space-1);
+  color: var(--lozema-success-text);
+}
+.drag-helper.reject::before {
+  color: var(--lozema-danger-text);
+}

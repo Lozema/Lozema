@@ -11,7 +11,11 @@ Lozema is released under the MIT License. It ships with, or depends on, the work
 
 ## npm packages that ship to users
 
-None yet. The license check fails when one is added without a line here.
+| Name | License | Where |
+| --- | --- | --- |
+| `flatpickr` 4.6.13, Gregory Petrosyan | MIT | Its style sheet is part of `lozema-bridge.css` of `@lozema/bridge` |
+
+The license check fails when one is added without a line here.
 
 ## NuGet packages of the admin application
 

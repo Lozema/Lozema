@@ -1,0 +1,140 @@
+/* The table of records. */
+.slick-container {
+  border: 1px solid var(--lozema-border-subtle);
+  border-radius: var(--lozema-radius-md);
+  --sg-padding-h: var(--lozema-space-3);
+}
+:is(.slick-header, .slick-headerrow) {
+  background: var(--lozema-grid-head-bg);
+}
+.slick-header {
+  border-block-end: 1px solid var(--lozema-grid-line);
+}
+.slick-header-column,
+.slick-group-header-column {
+  align-items: center;
+  min-block-size: var(--lozema-grid-header);
+  color: var(--lozema-grid-head-text);
+  font-weight: 500;
+}
+.slick-header-column:hover,
+.slick-header-column-active {
+  background: var(--lozema-bg-hover);
+}
+.slick-sort-indicator {
+  color: var(--lozema-grid-head-text);
+}
+.slick-resizable-handle {
+  inset-inline: auto 0;
+}
+.slick-resizable-handle:hover,
+.slick-resizable-handle-hover {
+  background: var(--lozema-border-focus);
+}
+/* The framework puts its line for a pinned column on a fixed side. */
+:is(.slick-header, .slick-headerrow, .slick-viewport, .slick-footerrow).sg-start {
+  border-inline: 0 solid var(--lozema-border-default);
+  border-inline-end-width: 1px;
+}
+:is(.slick-header, .slick-headerrow, .slick-viewport, .slick-footerrow).sg-end {
+  border-inline: 0 solid var(--lozema-border-default);
+  border-inline-start-width: 1px;
+}
+.slick-cell,
+.slick-cell .lz-num {
+  font-variant-numeric: tabular-nums;
+}
+/* The framework sets lines of 30px under a space of 3px, so the text stands too low. The line fills the row instead. */
+.slick-cell:not(.editable) {
+  padding-block: 0;
+  line-height: calc(var(--sg-cell-height, 30px) - 1px);
+}
+/* "Right" is where numbers end in English. In Arabic they end at the left. */
+.align-right:is(.slick-cell, .slick-header-column, .slick-footerrow-column) {
+  justify-content: end;
+  text-align: end;
+}
+.align-left:is(.slick-cell, .slick-header-column, .slick-footerrow-column) {
+  text-align: start;
+}
+.slick-cell.active {
+  box-shadow: none;
+  outline: 2px solid var(--lozema-border-focus);
+  outline-offset: -2px;
+}
+.slick-row-navigation .slick-cell.active:not(.editable) {
+  outline: none;
+}
+.slick-cell.invalid {
+  background: var(--lozema-danger-bg);
+  box-shadow: none;
+  outline: 1px solid var(--lozema-danger-field);
+}
+.slick-cell.editable {
+  border: 0;
+  background: var(--lozema-bg-field);
+  box-shadow: none;
+  outline: 2px solid var(--lozema-border-focus);
+  outline-offset: -2px;
+}
+.slick-row.active .slick-cell-dirty:not(.editable) {
+  background: var(--lozema-warning-bg);
+}
+:is(.slick-reorder-proxy, .slick-reorder-guide) {
+  background: var(--lozema-accent);
+}
+.slick-selection {
+  border: 2px dashed var(--lozema-border-focus);
+}
+:is(.slick-cell, .slick-header-column) :is(.check-box, input[type="checkbox"]) {
+  margin: 0;
+}
+.slick-group .slick-group-cell {
+  text-align: start;
+}
+:is(.s-TreeToggle, .slick-group-toggle, .slick-group-expand-all, .slick-group-collapse-all) {
+  margin-inline: 0 var(--lozema-space-1);
+}
+:is(.s-TreeToggle, .slick-group-toggle, .slick-group-expand-all, .slick-group-collapse-all)::before {
+  color: var(--lozema-icon-button);
+}
+:is(.s-TreeExpand, .slick-group-toggle.collapsed):dir(rtl)::before {
+  transform: scaleX(-1);
+}
+/* Pages. */
+.slick-pg {
+  margin-block-start: var(--lozema-space-2);
+  font-size: var(--lozema-control-font);
+}
+.slick-pg input,
+.slick-pg select {
+  inline-size: auto;
+}
+.slick-pg .slick-pg-current {
+  inline-size: 4em;
+  text-align: center;
+}
+.slick-pg-control {
+  display: flex;
+  align-items: center;
+  margin-inline: 0;
+}
+.slick-pg-btn {
+  inline-size: var(--lozema-control-height);
+  block-size: var(--lozema-control-height);
+  color: var(--lozema-icon-button);
+}
+.slick-pg-btn:hover {
+  background: var(--lozema-bg-hover);
+  color: var(--lozema-text-primary);
+}
+.slick-pg-btn > span::before {
+  color: inherit;
+}
+.slick-pg-btn.slick-pg-disabled > span {
+  color: var(--lozema-text-disabled);
+  opacity: 1;
+}
+.slick-pg-btn:is(.slick-pg-first, .slick-pg-prev, .slick-pg-next, .slick-pg-last) > span:dir(rtl) {
+  transform: scaleX(-1);
+}
