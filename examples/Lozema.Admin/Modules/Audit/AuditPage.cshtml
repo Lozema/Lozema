@@ -16,6 +16,6 @@
     <h1 id="title">@AuditTexts.Title.ToString(Texts)</h1>
     <p>@AuditTexts.Help.ToString(Texts)@if (Permissions.HasPermission(AuditPermissions.Retention)) {<text> <a href="~/audit/retention">@RetentionTexts.Title.ToString(Texts)</a></text>}</p>
   </header>
-  <div id="filters" class="host-above"></div>
+  <div id="filters" class="host-above host-many"></div>
   <div id="entries" class="host-grid"></div>
 </div>

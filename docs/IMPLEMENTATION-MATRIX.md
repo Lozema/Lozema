@@ -2,7 +2,7 @@
 
 All 54 build tasks, each with five separate states. A task is done only when everything its line in [build-tasks.json](../study/v1/results/build-tasks.json) asks for is there. A finished component does not make a feature complete.
 
-Read from the code, the tests and the deployment log at commit `6f135d9` on 2026-12-23. Whoever changes a state in a pull request changes the line here too.
+Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026-12-23. Whoever changes a state in a pull request changes the line here too.
 
 | Column | "Yes" means |
 | --- | --- |
@@ -12,9 +12,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | Tested | Automatic tests pass in CI: Chromium, and .NET with PostgreSQL 18. **No person has tested on real devices yet** (QA-02.1) |
 | Staging | It is in the build that runs at https://staging.lozema.com |
 
-"n/a": the task has no such side. **On staging only the sign-in page can be opened so far**, because the first accounts do not exist yet.
-
-**54 tasks:** 24 in progress, 25 done, 1 not started, 2 built, not published, 1 needs people, 1 blocked.
+"n/a": the task has no such side. **On staging only the sign-in page, the component library and the theme editor can be opened so far**, because the first accounts do not exist yet.
 
 ## Stage 6: foundation
 
@@ -59,8 +57,8 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **IM-04.3** Advanced components, first group | Yes | Part | Part | Yes | Part | In progress | Print is used. On no page: phone, mask, color, slider, icon, tags, inline edit, tree select, transfer list, filter builder, rich text, event calendar, in-page navigation |
 | **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, pivot table. On no page: column filter, import, editing in the grid, long lists, trees, donut, gauge, funnel, comments, image viewer, hover card |
-| **IM-06.1** Component library site | Yes | n/a | n/a | Yes | No | Built, not published | Publishing needs the owner |
-| **IM-06.2** Theme editor | Yes | n/a | n/a | Yes | No | Built, not published | Part of the library site |
+| **IM-06.1** Component library site | Yes | n/a | n/a | Yes | Yes | Done | On the private staging server at `/library`. Publishing it to everyone needs the owner |
+| **IM-06.2** Theme editor | Yes | n/a | n/a | Yes | Yes | Done | At `/library/ar/theme-editor.html` on staging |
 
 ## Stage 9: application
 
@@ -71,14 +69,14 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-01.3** Arabic search in the database | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-02.1** Sign-in, sessions and account | n/a | Yes | Yes | Yes | Yes | Done | No reset of a forgotten password by email, because there is no mail server |
 | **AD-02.2** Second factor | n/a | Yes | Yes | Yes | Yes | Done | Passkeys are left for later by the plan |
-| **AD-02.3** Users, roles and permissions | n/a | Yes | Yes | Yes | Yes | In progress | Speed and filters among 500 people are not proven by a test |
+| **AD-02.3** Users, roles and permissions | n/a | Yes | Yes | Yes | Yes | In progress | Finding people among 500 is proven in `tests/app/findings.test.ts`; the speed of the page comes with QA-03.1 |
 | **AD-03.1** Arabic first response and language switch | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-03.2** Language and text manager | n/a | Yes | Yes | Yes | Yes | Done | Other servers show a changed text after a restart |
 | **AD-04.1** Dashboard | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-04.2** Products list and orders | n/a | Part | Part | Part | Part | In progress | Reservations, warehouses, shipments, returns, the ledger and a screen for new orders |
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. A test of WF-3 in a real browser with the server is missing |
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details |
-| **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | F-002; the 12 rows at 1280 x 760 (F-020). Archive, period for each company and holds are built; nothing is deleted automatically |
+| **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002 is proven in `tests/app/audit.test.ts` and still waits for the owner's confirmation |
 | **AD-05.3** Advanced admin patterns | n/a | Part | Part | Part | No | In progress | The report page works on stored orders (`tests/app/reports.test.ts`), and the page for background jobs shows two real ones (`tests/app/jobs.test.ts`). Missing: split view, dashboard editor |
 | **AD-05.4** Invitations and activity for each person | n/a | Yes | Yes | Yes | Part | Done | Invitations work with a copied link until a mail server is set. Sending is tested with a small server in the tests, never with a real one |
 
@@ -88,9 +86,9 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **QA-01.1** Full automated run from a clean checkout | n/a | n/a | n/a | Part | n/a | In progress | CI does it on every change; the written record comes at the end |
 | **QA-02.1** Checks by people, devices and screen readers | n/a | n/a | n/a | No | n/a | Needs people | The tests of the components run in Firefox and WebKit (Safari) too, after each merge that touches them; real devices and screen readers need people |
-| **QA-02.2** Picture comparison with the baseline | n/a | n/a | n/a | Part | n/a | In progress | Components are compared on every change. The pages of the application are not |
-| **QA-03.1** Speed, security and license checks | n/a | n/a | n/a | Part | n/a | In progress | Files are sent compressed and kept by the browser. Left: lists that move while they load, a lasting check of the pages, and proof for each of the 20 security controls in one list |
+| **QA-02.2** Picture comparison with the baseline | n/a | n/a | n/a | Part | n/a | In progress | Components are compared on every change. The pages of the application can be opened by tests since #113; their pictures follow |
+| **QA-03.1** Speed, security and license checks | n/a | n/a | n/a | Part | n/a | In progress | Files are sent compressed and kept by the browser. Left: lists that move while they load, and a lasting check of the pages. The 20 security controls are proven in [SECURITY-CONTROLS.md](SECURITY-CONTROLS.md) |
 | **QA-05.1** Branding and naming audit | n/a | n/a | n/a | Part | n/a | In progress | Pages, all 1,030 texts, exports and packages were read, see `study/v1/results/branding/`. A person still looks at the pictures, in the one visual review |
-| **QA-06.1** Evidence for the Design Freeze | n/a | n/a | n/a | No | n/a | Not started | Final status of all 74 findings. The freeze itself is the owner's |
+| **QA-06.1** Evidence for the Design Freeze | n/a | n/a | n/a | Part | n/a | In progress | [FINDINGS.md](FINDINGS.md): 56 of 74 findings proven on the real pages, 15 kept on purpose; F-002, F-071 and F-072 are open. The freeze itself is the owner's |
 | **QA-06.2** Default theme | Yes | Yes | Yes | Yes | Yes | Done | Haly Teal is the default. One setting changes it, `Appearance:DefaultTheme`; chosen themes stay, and the way back is tested |
 | **QA-04.1** Release candidate and way back | n/a | n/a | n/a | No | n/a | Blocked | Waits for the owner: Design Freeze and release |

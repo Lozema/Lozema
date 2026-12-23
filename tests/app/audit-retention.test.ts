@@ -4,8 +4,8 @@ import { call, LANGUAGES, open, sql } from './app.ts';
 
 /* AD-05.2: how long the audit log is kept, the holds, and the archive, used on the pages and read back from the database. */
 const WORDS = {
-  ar: { period: 'مدة الحفظ', save: 'حفظ المدة', add: 'تعليق جديد', place: 'تعليق الحذف', reason: 'السبب', release: 'رفع التعليق', inForce: 'ساري', released: 'مرفوع', scope: 'النطاق' },
-  en: { period: 'Retention period', save: 'Save period', add: 'New hold', place: 'Place hold', reason: 'Reason', release: 'Release hold', inForce: 'In force', released: 'Released', scope: 'Scope' },
+  ar: { period: 'مدة الحفظ', save: 'حفظ المدة', add: 'تعليق جديد', place: 'تعليق الحذف', reason: 'السبب', release: 'رفع التعليق', inForce: 'ساري', released: 'مرفوع', archive: 'مع الأرشيف' },
+  en: { period: 'Retention period', save: 'Save period', add: 'New hold', place: 'Place hold', reason: 'Reason', release: 'Release hold', inForce: 'In force', released: 'Released', archive: 'With the archive' },
 };
 const YEARS = { ar: 7, en: 10 };
 
@@ -57,7 +57,7 @@ describe.each(LANGUAGES)('%s', lang => {
     const answer = (withArchive: boolean) => page.waitForResponse(r => r.url().endsWith('/Services/Audit/AuditEntry/List') && r.request().postData()!.includes(`"WithArchive":${withArchive}`)).then(r => r.json() as Promise<{ TotalCount: number }>);
     const [recent] = await Promise.all([answer(false), page.goto(`/audit?q=${encodeURIComponent(name)}`)]);
     expect(recent.TotalCount).toBe(0);
-    const [all] = await Promise.all([answer(true), page.getByRole('combobox', { name: w.scope }).selectOption('yes')]);
+    const [all] = await Promise.all([answer(true), page.getByRole('checkbox', { name: w.archive }).check()]);
     expect(all.TotalCount).toBe(1);
     const entries = page.locator('.slick-row .host-open');
     await expect.poll(() => entries.count()).toBe(1);

@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
-import { formatMoney, formatNumber, formatPercent } from '@lozema/core';
+import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge, Button, Callout, SegmentedControl, Skeleton } from '@lozema/react';
+import { KpiTile } from '@lozema/react/charts';
 import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -48,15 +49,9 @@ function Card({ title, note, link, children }: { title: string; note?: string; l
   );
 }
 
-function Figure({ name, now, before, show }: { name: string; now: number; before: number; show: (value: number) => string }) {
-  const change = growth(now, before);
-  return (
-    <div className="host-card host-figure">
-      <dt>{name}</dt>
-      <dd><strong className="lz-num">{show(now)}</strong></dd>
-      <dd>{change === null ? null : <Badge tone={change > 0 ? 'success' : change < 0 ? 'danger' : 'neutral'}><span className="lz-num lz-ltr">{change > 0 ? '+' : ''}{formatPercent(change, reader)}</span></Badge>} <span className="host-field">{stringFormat(text('Before'), show(before))}</span></dd>
-    </div>
-  );
+/** The list behind a figure opens with the same days. */
+function Figure({ name, now, before, show, orders }: { name: string; now: number; before: number; show: (value: number) => string; orders: string }) {
+  return <KpiTile label={name} value={show(now)} change={growth(now, before) ?? undefined} note={stringFormat(text('Before'), show(before))} href={orders} action={text('AllOrders')} />;
 }
 
 function OrderParts({ period, choose }: { period: Period; choose: (next: Period) => void }) {
@@ -67,12 +62,12 @@ function OrderParts({ period, choose }: { period: Period; choose: (next: Period)
     <>
       <Shown part={sales}>{({ Current, Previous, Points }) => (
         <div className="host-fields">
-          <dl className="host-figures">
-            <Figure name={text('Sales')} now={Current.Total} before={Previous.Total} show={money} />
-            <Figure name={text('Orders')} now={Current.Orders} before={Previous.Orders} show={count} />
-            <Figure name={text('Average')} now={Current.Average} before={Previous.Average} show={money} />
-          </dl>
-          <p className="host-field">{text('NotCounted')} <a href={ordersOf(Points)}>{text('AllOrders')}</a></p>
+          <div className="lz-kpis">
+            <Figure name={text('Sales')} now={Current.Total} before={Previous.Total} show={money} orders={ordersOf(Points)} />
+            <Figure name={text('Orders')} now={Current.Orders} before={Previous.Orders} show={count} orders={ordersOf(Points)} />
+            <Figure name={text('Average')} now={Current.Average} before={Previous.Average} show={money} orders={ordersOf(Points)} />
+          </div>
+          <p className="host-field">{text('NotCounted')}</p>
         </div>
       )}</Shown>
       {sales.problem ? null : (
