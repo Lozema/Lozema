@@ -1,0 +1,43 @@
+@model SessionsModel
+@{
+    ViewData["Title"] = AccountTexts.Sessions.ToString(Texts);
+}
+<main class="host-page">
+  <p><a href="~/">@HostTexts.Home.ToString(Texts)</a></p>
+  <h1>@AccountTexts.Sessions.ToString(Texts)</h1>
+  <p>@AccountTexts.SessionsHelp.ToString(Texts)</p>
+  <ul class="host-list">
+    @foreach (var session in Model.Sessions)
+    {
+      var name = BrowserNames.Of(session.UserAgent) ?? AccountTexts.UnknownBrowser.ToString(Texts);
+      <li>
+        <strong><bdi>@name</bdi></strong>
+        @if (session.SessionId == Model.Current)
+        {
+          <span>(@AccountTexts.ThisDevice.ToString(Texts))</span>
+        }
+        <div>@AccountTexts.LastSeen.ToString(Texts) <bdi><time datetime="@session.LastSeenDate.ToString("O")">@session.LastSeenDate.ToString("dd/MM/yyyy HH:mm") UTC</time></bdi></div>
+        @if (session.IPAddress is { Length: > 0 } address)
+        {
+          <div>@AccountTexts.Address.ToString(Texts) <bdi>@address</bdi></div>
+        }
+        @if (session.SessionId != Model.Current)
+        {
+          <form method="post" asp-antiforgery="true" action="~/account/sessions/end" class="host-form">
+            <input type="hidden" name="sessionId" value="@session.SessionId">
+            <button type="submit" aria-label="@AccountTexts.EndSession.ToString(Texts): @name">@AccountTexts.EndSession.ToString(Texts)</button>
+          </form>
+        }
+      </li>
+    }
+  </ul>
+  @if (Model.Sessions.Count > 1)
+  {
+    <form method="post" asp-antiforgery="true" action="~/account/sessions/end-others" class="host-form">
+      <button type="submit">@AccountTexts.EndOthers.ToString(Texts)</button>
+    </form>
+  }
+  <form method="post" asp-antiforgery="true" action="~/account/sessions/end-all" class="host-form">
+    <button type="submit">@AccountTexts.EndAll.ToString(Texts)</button>
+  </form>
+</main>

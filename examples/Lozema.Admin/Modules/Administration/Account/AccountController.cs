@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Lozema.Admin.Administration;
 
 /// <summary>
-/// Signs people in and out. The page is plain on purpose: its final design, sessions and account page are task AD-02.1.
+/// Signs people in and out.
 /// </summary>
 [Route("account")]
 public sealed class AccountController(PasswordSignIn passwords, IUserClaimCreator claims, SavedLanguage languages) : Controller

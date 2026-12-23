@@ -15,9 +15,10 @@ public sealed class DatabaseTests(AdminServer server)
 
     private const string Shape = """
         SELECT string_agg(line, E'\n' ORDER BY line) FROM (
-            SELECT concat_ws(' ', table_name, column_name, data_type, character_maximum_length, is_nullable, column_default) AS line
+            SELECT concat_ws(' ', table_name, column_name, data_type, character_maximum_length, is_nullable, column_default, collation_name) AS line
             FROM information_schema.columns WHERE table_schema = 'public'
             UNION ALL SELECT concat_ws(' ', conrelid::regclass, conname, pg_get_constraintdef(oid)) FROM pg_constraint WHERE connamespace = 'public'::regnamespace
+            UNION ALL SELECT p.oid::regprocedure::text FROM pg_proc p WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'lozema%'
             UNION ALL SELECT indexdef FROM pg_indexes WHERE schemaname = 'public') AS parts
         """;
 

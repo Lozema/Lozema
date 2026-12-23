@@ -35,6 +35,8 @@ public sealed partial class AdminServer : IAsyncLifetime
             {
                 ["Data:Default:ConnectionString"] = connectionString,
                 ["Data:Migrations:ConnectionString"] = connectionString,
+                // Every test comes from one address. AccountTests turns the limit on for its own server.
+                ["AccountRateLimit:Enabled"] = "false",
                 ["Database:MigrateOnStart"] = migrate ? "true" : "false",
             })));
 
