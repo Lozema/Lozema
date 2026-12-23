@@ -43,7 +43,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `migrate-down <version> --accept-data-loss` | Goes back to a version; `0` removes every table and its data |
 | `create-admin <username>` | Creates the first administrator, and refuses when there is one |
 | `second-step-off <username>` | For a person who lost both the phone and the recovery codes. Ends all their sessions |
-| `demo-data` | Adds 500 invented people and the roles manager, editor and viewer. Prints one password for `demo-manager`, `demo-editor` and `demo-viewer`, or takes `Lozema_DemoPassword`. Refuses when the database has people besides administrators |
+| `demo-data` | Adds 500 invented people, the roles manager, editor and viewer with their rights, and 68 invented products in 8 categories with 520 orders. Prints one password for `demo-manager`, `demo-editor` and `demo-viewer`, or takes `Lozema_DemoPassword`. Refuses when the database has people besides administrators |
 
 `/health/live` answers when the process runs. `/health/ready` also needs the database with every migration.
 
@@ -55,6 +55,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Migrations/` | Numbered changes of the database, each with a way back |
 | `Modules/Administration/` | Accounts, roles and rights |
 | `Modules/Audit/` | Who changed what |
+| `Modules/Sales/` | Products, categories and orders |
 
 ## Languages
 
@@ -85,7 +86,7 @@ People can turn on a second step with any authenticator app. The secret is encry
 - A row with `DataAuditLog` is logged by the save and delete handlers. A test fails when a saved row lacks it. Code that changes a table with its own SQL calls `AuditLog.Write` itself.
 - Fields that are never sent out (`MinSelectLevel.Never`) are never logged. `Audited(KeepValues = false)` writes that a field changed, without its values; passwords and recovery codes use that.
 - Changes have no names in a language: a screen shows the field in the language of its reader. Moments are in UTC.
-- Not logged: signing in and out, which `Sessions` holds; the chosen language; invented people of `demo-data`.
+- Not logged: signing in and out, which `Sessions` holds; the chosen language; everything that `demo-data` adds.
 - Nothing removes old entries yet. How long they are kept is an open decision of the owner.
 
 `tests/browser/data/audit-entries.json` holds entries that this code saved. After a wanted change, write it again with `LOZEMA_WRITE_SAMPLES=1` and the tests of this application.
@@ -107,3 +108,22 @@ People can turn on a second step with any authenticator app. The secret is encry
 ```sh
 dotnet test --solution Lozema.slnx -c Release
 ```
+
+## Products and orders
+
+The tables have the fields of today's product and order pages and no others. A field that the product page marks as proposed gets a migration only after the owner confirms it. A test holds the list of columns.
+
+| Service, under `Services/Sales/` | Right |
+| --- | --- |
+| `Product/List`, `Product/Retrieve`, `Category/List` | `Products:View` |
+| `Product/Update`, `Product/SetStatus`, `Category/Create` | `Products:Edit`; price, cost and tax also need `Products:Price`, stock and its limit `Products:Stock` |
+| `Product/Create` | `Products:Edit` and `Products:Price`, because a product has a price from the start |
+| `Product/Delete` | `Products:Delete` |
+| `Order/List`, `Order/Retrieve` | `Orders:View` |
+| `Order/Update` | `Orders:ChangeStatus`; cancelling needs `Orders:Cancel` |
+
+- **Two people, one record.** `Update` must send the `Version` that was read. When somebody saved in between, the answer is the error `ConcurrencyConflict` and nothing is saved; `Retrieve` then has `LastChangedBy` and `LastChanged`. For a product, `IgnoreConcurrencyVersion` overwrites on purpose. An order has no such way.
+- **Several products at once.** `SetStatus` and `Delete` take up to 100 products. The ones that are refused come back in `Failed` with the reason, and the others are done. To undo a status change, send `Changed` back with `Status` and `WasStatus` swapped.
+- A product in an open order is not deleted. The lines of finished orders stay and lose only the link to the product.
+- An order goes one step forward, or one back. It can be cancelled until it is shipped, and that is final. No service adds an order.
+- Not decided, and not done: what an order or its cancellation does to the stock, and telling the customer.

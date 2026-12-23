@@ -151,7 +151,7 @@ public sealed partial class AuditTests(AdminServer server)
     {
         var types = typeof(Program).Assembly.GetTypes();
         var saved = types.Where(t => t.IsClass).SelectMany(t => t.GetInterfaces()).Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ISaveHandlerAsync<>))
-            .Select(i => i.GetGenericArguments()[0]).Distinct().ToList();
+            .Select(i => i.GetGenericArguments()[0]).Where(row => !row.IsGenericParameter).Distinct().ToList();
         Assert.Contains(typeof(UserRow), saved);
         Assert.All(saved, row => Assert.True(row.IsDefined(typeof(DataAuditLogAttribute), false), $"{row.Name} has no DataAuditLog"));
 
@@ -195,8 +195,8 @@ public sealed partial class AuditTests(AdminServer server)
 
     /// <summary>
     /// F-002. Saves real changes, reads the stored entries back and compares them with tests/browser/data/audit-entries.json, which the
-    /// component that shows a change is tested with. LOZEMA_WRITE_SAMPLES=1 writes that file again. Numbers and dates come from a
-    /// table that only this test has, saved by the same code as any other record.
+    /// component that shows a change is tested with. LOZEMA_WRITE_SAMPLES=1 writes that file again. A product gives numbers, a day and
+    /// a category by its name; the values that no record has yet, such as a moment, come from a table that only this test has.
     /// </summary>
     [Fact]
     public async Task Stored_entries_are_the_sample_that_the_component_is_tested_with()
@@ -218,11 +218,26 @@ public sealed partial class AuditTests(AdminServer server)
         await SaveAsync(admin, "UserRole/Update", new { UserId = person, Roles = new[] { role } });
         await SaveAsync(admin, "UserRole/Update", new { UserId = person, Roles = Array.Empty<int>() });
 
+        // Their numbers differ from run to run, so the sample has the names only.
+        var chairs = await SaveAsync(admin, "Category/Create", new { Entity = new { ArabicName = "كراسي العيّنة" } }, "Sales");
+        var tables = await SaveAsync(admin, "Category/Create", new { Entity = new { ArabicName = "طاولات (Tables)" } }, "Sales");
+        var product = await SaveAsync(admin, "Product/Create", new { Entity = new { Code = "SA-1007", ArabicName = "كرسي مكتب 120 × 60", CategoryId = chairs, Price = 1120, Stock = 250, AvailableSince = "2026-12-22" } }, "Sales");
+        await SaveAsync(admin, "Product/Update", new { EntityId = product, Entity = new { EnglishName = "Desk (120 × 60)", CategoryId = tables, Price = 1090.5, Cost = 640, TaxRate = 0, Stock = 0, LowStockLimit = 10, AvailableSince = "2027-01-03", Note = "خصم 15% حتى 03/01/2027", Version = 1 } }, "Sales");
+        await SaveAsync(admin, "Product/Update", new { EntityId = product, Entity = new { Code = "SA-2008", EnglishName = (string?)null, Status = "active", Cost = (decimal?)null, LowStockLimit = (int?)null, AvailableSince = (string?)null, Note = "", Version = 2 } }, "Sales");
+        await SaveAsync(admin, "Product/Delete", new { ProductIds = (int[])[product] }, "Sales");
+
         var stored = JsonNode.Parse((await server.Database.ReadAsync<string>($"""
             SELECT jsonb_agg(jsonb_build_object('Action', "Action", 'RecordType', "RecordType", 'RecordName', "RecordName", 'Changes', "Changes") ORDER BY "AuditEntryId")::text
-            FROM "AuditEntries" WHERE ("RecordType", "RecordId") IN (('Test.TestGoods', '{goods}'), ('Administration.User', '{person}'), ('Administration.Role', '{role}'))
+            FROM "AuditEntries" WHERE ("RecordType", "RecordId") IN (('Test.TestGoods', '{goods}'), ('Administration.User', '{person}'), ('Administration.Role', '{role}'), ('Sales.Product', '{product}'))
             """))!)!;
-        Assert.Equal(10, stored.AsArray().Count);
+        Assert.Equal(14, stored.AsArray().Count);
+        string[] sides = ["Old", "New"];
+        foreach (var change in stored.AsArray().SelectMany(entry => entry!["Changes"]!.AsArray()).Where(change => (string?)change!["Field"] == "CategoryId"))
+        {
+            var known = new Dictionary<int, int> { [chairs] = 1, [tables] = 2 };
+            foreach (var side in sides.Where(side => change![side] is not null))
+                change![side] = known[(int)change[side]!];
+        }
         var path = Path.Combine(AppContext.BaseDirectory, "audit-entries.json");
         if (Environment.GetEnvironmentVariable("LOZEMA_WRITE_SAMPLES") == "1")
         {
@@ -269,9 +284,9 @@ public sealed partial class AuditTests(AdminServer server)
     private async Task<string[]> StoredSecretsAsync(int person) =>
         (await server.Database.ReadAsync<string>($"""SELECT "PasswordHash" || ' ' || "PasswordSalt" FROM "Users" WHERE "UserId" = {person}"""))!.Split(' ');
 
-    private static async Task<int> SaveAsync(HttpClient browser, string service, object request)
+    private static async Task<int> SaveAsync(HttpClient browser, string service, object request, string module = "Administration")
     {
-        using var answer = await AdminServer.CallAsync(browser, "/Services/Administration/" + service, JsonSerializer.Serialize(request));
+        using var answer = await AdminServer.CallAsync(browser, $"/Services/{module}/{service}", JsonSerializer.Serialize(request));
         var body = await answer.Content.ReadAsStringAsync();
         Assert.True(answer.StatusCode == HttpStatusCode.OK, $"{service}: {body}");
         return JsonDocument.Parse(body).RootElement.TryGetProperty("EntityId", out var id) ? id.GetInt32() : 0;
