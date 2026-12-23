@@ -56,6 +56,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Modules/Administration/` | Accounts, roles and rights |
 | `Modules/Audit/` | Who changed what |
 | `Modules/Sales/` | Products, categories and orders |
+| `Modules/Dashboard/` | The figures of the dashboard |
 
 ## Languages
 
@@ -87,7 +88,7 @@ People can turn on a second step with any authenticator app. The secret is encry
 - Fields that are never sent out (`MinSelectLevel.Never`) are never logged. `Audited(KeepValues = false)` writes that a field changed, without its values; passwords and recovery codes use that.
 - Changes have no names in a language: a screen shows the field in the language of its reader. Moments are in UTC.
 - Not logged: signing in and out, which `Sessions` holds; the chosen language; everything that `demo-data` adds.
-- Nothing removes old entries yet. How long they are kept is an open decision of the owner.
+- Entries are never deleted. That is the safe state until the owner decides how long they are kept.
 
 `tests/browser/data/audit-entries.json` holds entries that this code saved. After a wanted change, write it again with `LOZEMA_WRITE_SAMPLES=1` and the tests of this application.
 
@@ -119,11 +120,25 @@ The tables have the fields of today's product and order pages and no others. A f
 | `Product/Update`, `Product/SetStatus`, `Category/Create` | `Products:Edit`; price, cost and tax also need `Products:Price`, stock and its limit `Products:Stock` |
 | `Product/Create` | `Products:Edit` and `Products:Price`, because a product has a price from the start |
 | `Product/Delete` | `Products:Delete` |
-| `Order/List`, `Order/Retrieve` | `Orders:View` |
+| `Order/List`, `Order/Retrieve`, `Order/CountByStatus` | `Orders:View` |
 | `Order/Update` | `Orders:ChangeStatus`; cancelling needs `Orders:Cancel` |
 
 - **Two people, one record.** `Update` must send the `Version` that was read. When somebody saved in between, the answer is the error `ConcurrencyConflict` and nothing is saved; `Retrieve` then has `LastChangedBy` and `LastChanged`. For a product, `IgnoreConcurrencyVersion` overwrites on purpose. An order has no such way.
 - **Several products at once.** `SetStatus` and `Delete` take up to 100 products. The ones that are refused come back in `Failed` with the reason, and the others are done. To undo a status change, send `Changed` back with `Status` and `WasStatus` swapped.
 - A product in an open order is not deleted. The lines of finished orders stay and lose only the link to the product.
 - An order goes one step forward, or one back. It can be cancelled until it is shipped, and that is final. No service adds an order.
-- Not decided, and not done: what an order or its cancellation does to the stock, and telling the customer.
+- An order or its cancellation does not change the stock, and no customer is told. That is the safe state until the owner decides.
+
+## Dashboard
+
+Each part has its own service, so one can fail, or be refused, without the others. The latest orders and the products low in stock are the ordinary lists.
+
+| Service, under `Services/Dashboard/` | Right | Answer |
+| --- | --- | --- |
+| `Sales` | `Orders:View` | Orders, total with tax and average, for the period and the one before, and the points of the chart |
+| `TopCategories` | `Orders:View` and `Products:View` | The six categories that sold most, before tax. Lines of deleted products are left out |
+| `Restock` | `Products:View` | Products on sale that are out of stock or below their limit |
+
+- `Days` is 7, 30, 90 or 365, and the period ends today. A year is this month and the eleven before it, so its bars add up to its total.
+- `TimeZone` is required, such as `Asia/Riyadh`: it decides when a day begins. `Start` and `End` in the answer open the list of orders with the same period.
+- Cancelled orders are not counted.

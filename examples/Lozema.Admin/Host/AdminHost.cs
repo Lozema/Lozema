@@ -1,6 +1,7 @@
 using System.Data.Common;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
+using Lozema.Admin.Dashboard;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Sales;
@@ -103,6 +104,7 @@ public static class AdminHost
         services.AddSingleton<AccessRules>();
         services.AddSingleton<AuditLog>();
         services.AddTransient<ProductBulk>();
+        services.AddSingleton<DashboardFigures>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
         services.AddHttpContextItemsAccessor();
         services.AddPasswordHashing();
