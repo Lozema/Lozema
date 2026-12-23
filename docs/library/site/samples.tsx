@@ -1,0 +1,582 @@
+/** @jsxImportSource react */
+/* The example of each component, with its states. The site shows this code too: the build cuts it at each `export const` and
+   puts the words of the page in place of t(). Import names must be those that an application uses. */
+import { formatMoney, iconNames } from '@lozema/core';
+import * as L from '@lozema/react';
+import * as Charts from '@lozema/react/charts';
+import * as Content from '@lozema/react/content';
+import { useState, type ReactNode } from 'react';
+
+type Words = (ar: string, en: string) => string;
+export type Sample = (props: { t: Words }) => ReactNode;
+
+const { announce, showToast } = L;
+const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
+const roles = ['bg-page', 'bg-surface', 'bg-subtle', 'bg-selected', 'text-primary', 'text-secondary', 'text-muted', 'text-link', 'border-default', 'border-control', 'action-bg', 'accent', 'success-text', 'warning-text', 'danger-text', 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'];
+
+/* ---------- foundation ---------- */
+export const Colors: Sample = () => (
+  <ul className="site-colors">
+    {roles.map(role => (
+      <li key={role}>
+        <span className="site-color" data-color={role} aria-hidden="true" />
+        <code className="lz-ltr">--lozema-{role}</code>
+      </li>
+    ))}
+  </ul>
+);
+
+export const Typography: Sample = ({ t }) => (
+  <>
+    <h2>{t('عنوان القسم', 'Section title')}</h2>
+    <h3>{t('عنوان فرعي', 'Smaller title')}</h3>
+    <p>{t('دفع العميل طلب شركة', 'The customer paid the order of')} <bdi>{t('ABC (2026)', 'شركة النور (2026)')}</bdi></p>
+    <p className="lz-small lz-muted">{t('آخر تحديث قبل ساعة', 'Updated an hour ago')}</p>
+    <p className="lz-figure"><bdi className="lz-num">1,250.00</bdi></p>
+    <p><bdi className="lz-num lz-ltr">+966 11 234 5678</bdi> <code className="lz-ltr">FU-1007</code></p>
+  </>
+);
+
+export const Icon: Sample = () => (
+  <ul className="site-icons">
+    {iconNames.map(name => (
+      <li key={name}>
+        <L.Icon name={name} />
+        <code className="lz-ltr">{name}</code>
+      </li>
+    ))}
+  </ul>
+);
+
+export const LozemaProvider: Sample = ({ t }) => (
+  <L.LozemaProvider language={t('ar', 'en') as 'ar' | 'en'} digits="arab" dates={{ timeZone: 'Asia/Riyadh', hour12: true, hijri: true }}>
+    <p><L.DateText value="2026-12-22T10:30:00Z" /></p>
+  </L.LozemaProvider>
+);
+
+/* ---------- page frame ---------- */
+export const AppShell: Sample = ({ t }) => <p>{t('هذه الصفحة نفسها داخل الإطار: الشريط العلوي، والقائمة الجانبية، وسهم الرجوع.', 'This page stands in the frame: the header, the side menu and the back arrow.')}</p>;
+
+export const QuickSearch: Sample = ({ t }) => <p>{t('اضغط زر البحث في الأعلى واكتب اسم مكوّن بالعربية أو الإنجليزية.', 'Press the search button at the top and type the name of a component in Arabic or English.')}</p>;
+
+/* ---------- page head and tabs ---------- */
+export const PageHeader: Sample = ({ t }) => (
+  <L.PageHeader
+    title={t('الطلب 11077', 'Order 11077')}
+    status={<L.Badge tone="success">{t('مشحون', 'Shipped')}</L.Badge>}
+    summary={t('شركة النور للتجارة', 'Al Noor Trading')}
+    actions={<L.Button variant="main">{t('طباعة', 'Print')}</L.Button>}
+  />
+);
+
+export const Breadcrumb: Sample = ({ t }) => (
+  <L.Breadcrumb items={[{ text: t('المبيعات', 'Sales'), href: '#sales' }, { text: t('الطلبات', 'Orders'), href: '#orders' }]} current={t('الطلب 11077', 'Order 11077')} />
+);
+
+export const Tabs: Sample = ({ t }) => {
+  const [tab, setTab] = useState('details');
+  return (
+    <L.Tabs
+      label={t('أجزاء الطلب', 'Parts of the order')}
+      selected={tab}
+      onSelect={setTab}
+      items={[
+        { id: 'details', label: t('البيانات', 'Details'), content: t('بيانات الطلب', 'The details of the order') },
+        { id: 'items', label: t('المنتجات', 'Products'), errors: 2, content: t('منتجات الطلب', 'The products of the order') },
+        { id: 'history', label: t('السجل', 'History'), content: t('سجل الطلب', 'The history of the order') },
+      ]}
+    />
+  );
+};
+
+/* ---------- buttons and menus ---------- */
+export const Button: Sample = ({ t }) => (
+  <div className="lib-row">
+    <L.Button variant="main" onClick={() => wait(1000)}>{t('حفظ', 'Save')}</L.Button>
+    <L.Button>{t('معاينة', 'Preview')}</L.Button>
+    <L.Button variant="quiet">{t('إلغاء', 'Cancel')}</L.Button>
+    <L.Button variant="danger" icon="trash">{t('حذف', 'Delete')}</L.Button>
+    <L.Button size="sm" icon="filter">{t('تصفية', 'Filter')}</L.Button>
+    <L.Button disabled>{t('معطّل', 'Disabled')}</L.Button>
+    <L.Button busy>{t('مشغول', 'Busy')}</L.Button>
+  </div>
+);
+
+export const IconButton: Sample = ({ t }) => (
+  <div className="lib-row">
+    <L.IconButton icon="edit" label={t('تعديل', 'Edit')} />
+    <L.IconButton icon="refresh" label={t('تحديث', 'Refresh')} variant="default" />
+    <L.IconButton icon="bell" label={t('الإشعارات', 'Notices')} count={3} />
+    <L.IconButton icon="trash" label={t('حذف', 'Delete')} disabled />
+  </div>
+);
+
+export const ToggleButton: Sample = ({ t }) => {
+  const [isPinned, setPinned] = useState(true);
+  return <L.ToggleButton label={t('تثبيت', 'Pin')} icon="pin" pressed={isPinned} onChange={setPinned} />;
+};
+
+export const ButtonGroup: Sample = ({ t }) => (
+  <L.ButtonGroup label={t('تصدير', 'Export')} joined>
+    <L.Button>Excel</L.Button>
+    <L.Button>PDF</L.Button>
+    <L.Button>CSV</L.Button>
+  </L.ButtonGroup>
+);
+
+export const SplitButton: Sample = ({ t }) => (
+  <L.SplitButton label={t('حفظ', 'Save')} variant="main" onClick={() => showToast(t('تم الحفظ', 'Saved'))} items={[{ text: t('حفظ وإغلاق', 'Save and close'), icon: 'check', onSelect: () => showToast(t('تم الحفظ والإغلاق', 'Saved and closed')) }]} />
+);
+
+export const MenuButton: Sample = ({ t }) => (
+  <L.MenuButton
+    label={t('إجراءات', 'Actions')}
+    items={[
+      { text: t('تعديل', 'Edit'), icon: 'edit', shortcut: 'Ctrl E', onSelect: () => {} },
+      { text: t('أرشفة', 'Archive'), icon: 'file', disabled: true, onSelect: () => {} },
+      'separator',
+      { text: t('حذف', 'Delete'), icon: 'trash', danger: true, onSelect: () => {} },
+    ]}
+  />
+);
+
+export const SegmentedControl: Sample = ({ t }) => {
+  const [period, setPeriod] = useState('week');
+  return <L.SegmentedControl label={t('الفترة', 'Period')} value={period} onChange={setPeriod} items={[{ value: 'day', text: t('يوم', 'Day') }, { value: 'week', text: t('أسبوع', 'Week') }, { value: 'year', text: t('سنة', 'Year'), disabled: true }]} />;
+};
+
+export const Toolbar: Sample = ({ t }) => (
+  <L.Toolbar
+    label={t('أدوات الطلبات', 'Order tools')}
+    items={[
+      { label: t('طلب جديد', 'New order'), icon: 'plus', variant: 'main', onClick: () => {} },
+      'separator',
+      { label: t('تحديث', 'Refresh'), icon: 'refresh', onClick: () => {} },
+      { group: t('تصدير', 'Export'), items: [{ label: 'Excel', onClick: () => {} }, { label: 'PDF', onClick: () => {} }] },
+    ]}
+  />
+);
+
+export const RowActions: Sample = ({ t }) => (
+  <L.RowActions record={t('الطلب 11077', 'order 11077')} can={permission => permission !== 'delete'} items={[{ text: t('تعديل', 'Edit'), icon: 'edit', onSelect: () => {} }, { text: t('حذف', 'Delete'), icon: 'trash', permission: 'delete', onSelect: () => {} }]} />
+);
+
+export const CopyButton: Sample = ({ t }) => (
+  <p><code className="lz-ltr">FU-1007</code> <L.CopyButton value="FU-1007" label={t('نسخ الرمز', 'Copy code')} /></p>
+);
+
+export const Tooltip: Sample = ({ t }) => (
+  <L.Tooltip text={t('السعر قبل الضريبة', 'Price before tax')}>
+    <L.Button icon="info">{t('السعر', 'Price')}</L.Button>
+  </L.Tooltip>
+);
+
+/* ---------- fields ---------- */
+export const Field: Sample = ({ t }) => (
+  <div className="lib-form">
+    <L.Field label={t('الاسم', 'Name')} hint={t('كما في السجل التجاري', 'As in the trade register')} required><L.TextInput /></L.Field>
+    <L.Field label={t('الرمز', 'Code')} error={t('الرمز مستخدم في منتج آخر', 'Another product has this code')}><L.TextInput defaultValue="A-1" /></L.Field>
+  </div>
+);
+
+export const TextInput: Sample = ({ t }) => (
+  <div className="lib-form">
+    <L.Field label={t('الاسم', 'Name')}><L.TextInput defaultValue={t('شركة النور', 'Al Noor')} /></L.Field>
+    <L.Field label={t('للقراءة فقط', 'Read only')}><L.TextInput readOnly defaultValue="11077" /></L.Field>
+    <L.Field label={t('معطّل', 'Disabled')}><L.TextInput disabled defaultValue="11077" /></L.Field>
+  </div>
+);
+
+export const TextArea: Sample = ({ t }) => {
+  const [note, setNote] = useState('');
+  return <L.Field label={t('ملاحظة', 'Note')}><L.TextArea value={note} onChange={setNote} maxLength={200} /></L.Field>;
+};
+
+export const NumberInput: Sample = ({ t }) => {
+  const [weight, setWeight] = useState<number | null>(12);
+  return <L.Field label={t('الوزن', 'Weight')}><L.NumberInput value={weight} onChange={setWeight} min={0} max={500} unit={t('كجم', 'kg')} steps /></L.Field>;
+};
+
+export const MoneyInput: Sample = ({ t }) => {
+  const [price, setPrice] = useState<number | null>(1250);
+  return <L.Field label={t('السعر', 'Price')}><L.MoneyInput currency="SAR" value={price} onChange={setPrice} /></L.Field>;
+};
+
+export const EmailInput: Sample = ({ t }) => <L.Field label={t('البريد الإلكتروني', 'Email')}><L.EmailInput /></L.Field>;
+
+export const UrlInput: Sample = ({ t }) => <L.Field label={t('موقع الشركة', 'Website')}><L.UrlInput /></L.Field>;
+
+export const PasswordInput: Sample = ({ t }) => <L.Field label={t('كلمة المرور', 'Password')}><L.PasswordInput autoComplete="new-password" /></L.Field>;
+
+export const PasswordStrength: Sample = ({ t }) => {
+  const [password, setPassword] = useState('');
+  return (
+    <>
+      <L.Field label={t('كلمة المرور الجديدة', 'New password')}><L.PasswordInput autoComplete="new-password" value={password} onChange={setPassword} /></L.Field>
+      <L.PasswordStrength value={password} />
+    </>
+  );
+};
+
+export const CodeInput: Sample = ({ t }) => {
+  const [code, setCode] = useState('');
+  return <L.Field label={t('رمز التحقق', 'Verification code')} group><L.CodeInput value={code} onChange={setCode} onComplete={() => announce(t('اكتمل الرمز', 'The code is complete'))} /></L.Field>;
+};
+
+export const FileUpload: Sample = ({ t }) => (
+  <L.Field label={t('صورة المنتج', 'Picture of the product')} group>
+    <L.FileUpload
+      accept="image/*"
+      maxSize={5_000_000}
+      upload={async (_file, { onProgress }) => {
+        onProgress(0.5);
+        await wait(1000);
+      }}
+    />
+  </L.Field>
+);
+
+/* ---------- choices ---------- */
+export const Checkbox: Sample = ({ t }) => {
+  const [isOn, setOn] = useState(true);
+  return (
+    <div className="lib-row">
+      <L.Checkbox label={t('إرسال الفاتورة بالبريد', 'Send the invoice by mail')} checked={isOn} onChange={setOn} />
+      <L.Checkbox label={t('بعضها', 'Some')} mixed checked={false} onChange={() => {}} />
+      <L.Checkbox label={t('معطّل', 'Disabled')} disabled checked onChange={() => {}} />
+    </div>
+  );
+};
+
+export const CheckboxGroup: Sample = ({ t }) => {
+  const [services, setServices] = useState(['fit']);
+  return <L.Field label={t('خدمات إضافية', 'Extra services')} group><L.CheckboxGroup selectAll value={services} onChange={setServices} items={[{ value: 'fit', text: t('تركيب', 'Assembly') }, { value: 'gift', text: t('تغليف هدية', 'Gift wrap') }]} /></L.Field>;
+};
+
+export const RadioGroup: Sample = ({ t }) => {
+  const [way, setWay] = useState<string | null>('home');
+  return <L.Field label={t('طريقة التسليم', 'Delivery')} group><L.RadioGroup cards value={way} onChange={setWay} items={[{ value: 'home', icon: 'home', text: t('توصيل', 'To the door'), hint: t('خلال يومين', 'Within two days') }, { value: 'store', icon: 'box', text: t('استلام من المخزن', 'Pick up at the store') }]} /></L.Field>;
+};
+
+export const Switch: Sample = ({ t }) => {
+  const [isOn, setOn] = useState(true);
+  return <L.Switch label={t('عرض المنتج في المتجر', 'Show the product in the store')} checked={isOn} onChange={setOn} />;
+};
+
+export const Select: Sample = ({ t }) => {
+  const [status, setStatus] = useState<string | null>(null);
+  return <L.Field label={t('الحالة', 'Status')}><L.Select value={status} onChange={setStatus} placeholder={t('اختر الحالة', 'Choose a status')} items={[{ value: 'new', text: t('جديد', 'New') }, { value: 'sent', text: t('مُرسل', 'Sent') }]} /></L.Field>;
+};
+
+export const Combobox: Sample = ({ t }) => {
+  const [city, setCity] = useState<string | null>('ruh');
+  return <L.Field label={t('المدينة', 'City')}><L.Combobox clearable value={city} onChange={setCity} items={[{ value: 'ruh', text: t('الرياض', 'Riyadh'), other: t('Riyadh', 'الرياض') }, { value: 'jed', text: t('جدة', 'Jeddah'), other: t('Jeddah', 'جدة') }]} /></L.Field>;
+};
+
+export const MultiSelect: Sample = ({ t }) => {
+  const [groups, setGroups] = useState(['desks']);
+  return <L.Field label={t('الفئات', 'Categories')}><L.MultiSelect value={groups} onChange={setGroups} items={[{ value: 'desks', text: t('مكاتب', 'Desks') }, { value: 'chairs', text: t('كراسي', 'Chairs') }, { value: 'lamps', text: t('إضاءة', 'Lamps') }]} /></L.Field>;
+};
+
+/* ---------- date and time ---------- */
+export const DatePicker: Sample = ({ t }) => {
+  const [day, setDay] = useState<string | null>('2026-12-22');
+  return <L.Field label={t('تاريخ التسليم', 'Delivery date')}><L.DatePicker value={day} onChange={setDay} min="2026-12-05" /></L.Field>;
+};
+
+export const DateRangePicker: Sample = ({ t }) => {
+  const [period, setPeriod] = useState<L.DateRange>({ from: '2026-12-01', to: '2026-12-22' });
+  return <L.Field label={t('فترة التقرير', 'Report period')} group><L.DateRangePicker value={period} onChange={setPeriod} maxDays={90} /></L.Field>;
+};
+
+export const TimePicker: Sample = ({ t }) => {
+  const [time, setTime] = useState<string | null>('10:30');
+  return <L.Field label={t('وقت الفتح', 'Opening time')}><L.TimePicker value={time} onChange={setTime} /></L.Field>;
+};
+
+export const DateTimePicker: Sample = ({ t }) => {
+  const [moment, setMoment] = useState<string | null>('2026-12-22T07:30:00Z');
+  return <L.Field label={t('موعد الاجتماع', 'Meeting')} group><L.DateTimePicker value={moment} onChange={setMoment} timeZone="Asia/Riyadh" /></L.Field>;
+};
+
+export const Calendar: Sample = () => {
+  const [day, setDay] = useState<string | null>('2026-12-22');
+  return <L.Calendar value={day} onChange={setDay} />;
+};
+
+export const DateText: Sample = () => <p><L.DateText value="2026-12-22" /> · <L.DateText value="2026-12-22" hijri /></p>;
+
+export const HijriDate: Sample = () => <p><L.HijriDate value="2026-12-22" /></p>;
+
+export const RelativeTime: Sample = () => <p><L.RelativeTime value="2026-12-22T11:55:00Z" /></p>;
+
+/* ---------- forms and filters ---------- */
+export const FormSection: Sample = ({ t }) => (
+  <L.FormSection title={t('الشحن', 'Shipping')} description={t('تظهر للعميل في المتجر.', 'Customers see this in the store.')} collapsible>
+    <L.Field label={t('الوزن', 'Weight')}><L.TextInput defaultValue="12" /></L.Field>
+  </L.FormSection>
+);
+
+export const ErrorSummary: Sample = ({ t }) => <L.ErrorSummary errors={[{ message: t('اكتب اسم المنتج', 'Enter the name of the product') }, { message: t('السعر أكبر من المسموح', 'The price is too high') }]} />;
+
+export const SaveBar: Sample = ({ t }) => {
+  const [name, setName] = useState(t('كرسي', 'Chair'));
+  const [saved, setSaved] = useState(name);
+  return (
+    <>
+      <L.Field label={t('الاسم', 'Name')}><L.TextInput value={name} onChange={setName} /></L.Field>
+      <L.SaveBar dirty={name !== saved} onSave={() => setSaved(name)} onDiscard={() => setName(saved)} />
+    </>
+  );
+};
+
+export const SettingRow: Sample = ({ t }) => {
+  const [minutes, setMinutes] = useState<number | null>(45);
+  return (
+    <L.SettingRow label={t('مهلة الجلسة', 'Session timeout')} defaultText={minutes === 30 ? undefined : t('30 دقيقة', '30 minutes')} onReset={() => setMinutes(30)}>
+      <L.NumberInput value={minutes} onChange={setMinutes} unit={t('دقيقة', 'minutes')} />
+    </L.SettingRow>
+  );
+};
+
+export const TranslationFields: Sample = ({ t }) => {
+  const [names, setNames] = useState<Record<string, string>>({ ar: 'كرسي مكتب', en: '' });
+  return <L.TranslationFields label={t('الاسم', 'Name')} languages={[{ id: 'ar', name: 'العربية', required: true }, { id: 'en', name: 'English' }]} values={names} onChange={(language, value) => setNames({ ...names, [language]: value })} />;
+};
+
+export const Wizard: Sample = ({ t }) => {
+  const [step, setStep] = useState(0);
+  return (
+    <L.Wizard
+      label={t('استيراد المنتجات', 'Import products')}
+      current={step}
+      onStep={setStep}
+      onFinish={() => showToast(t('بدأ الاستيراد', 'The import has started'))}
+      steps={[
+        { id: 'file', title: t('الملف', 'File'), content: t('اختر الملف', 'Choose the file') },
+        { id: 'columns', title: t('الأعمدة', 'Columns'), content: t('طابق الأعمدة', 'Match the columns') },
+        { id: 'check', title: t('المراجعة', 'Review'), content: t('راجع البيانات', 'Check the data') },
+      ]}
+    />
+  );
+};
+
+export const FilterBar: Sample = ({ t }) => {
+  const [text, setText] = useState('');
+  const [status, setStatus] = useState<string | null>('new');
+  const count = status ? 1 : 0;
+  return (
+    <L.FilterBar search={text} onSearch={setText} placeholder={t('الرقم أو العميل', 'Number or customer')} count={count} onClear={() => setStatus(null)} result={t('عدد الطلبات: 12', 'Orders: 12')}>
+      <L.Field label={t('الحالة', 'Status')}><L.Select value={status} onChange={setStatus} placeholder={t('كل الحالات', 'Every status')} items={[{ value: 'new', text: t('جديد', 'New') }]} /></L.Field>
+    </L.FilterBar>
+  );
+};
+
+/* ---------- status and messages ---------- */
+export const Badge: Sample = ({ t }) => (
+  <div className="lib-row">
+    <L.Badge>{t('مسودة', 'Draft')}</L.Badge>
+    <L.Badge tone="info">{t('جديد', 'New')}</L.Badge>
+    <L.Badge tone="success" icon="check">{t('مشحون', 'Shipped')}</L.Badge>
+    <L.Badge tone="warning">{t('متأخر', 'Late')}</L.Badge>
+    <L.Badge tone="danger">{t('ملغى', 'Canceled')}</L.Badge>
+  </div>
+);
+
+export const StatusDot: Sample = ({ t }) => (
+  <div className="lib-row">
+    <L.StatusDot tone="success" live>{t('متصل', 'Online')}</L.StatusDot>
+    <L.StatusDot tone="warning">{t('بعيد', 'Away')}</L.StatusDot>
+    <L.StatusDot>{t('غير متصل', 'Offline')}</L.StatusDot>
+  </div>
+);
+
+export const Tags: Sample = ({ t }) => {
+  const [tags, setTags] = useState([{ value: 'whole', text: t('جملة', 'Wholesale') }, { value: 'retail', text: t('تجزئة', 'Retail') }]);
+  return <L.Tags label={t('التصنيفات', 'Categories')} items={tags} onRemove={value => setTags(tags.filter(tag => tag.value !== value))} />;
+};
+
+export const Callout: Sample = ({ t }) => (
+  <div className="lib-form">
+    <L.Callout title={t('الجرد يبدأ غدًا', 'Stocktaking starts tomorrow')} />
+    <L.Callout tone="success" title={t('اكتمل الاستيراد', 'The import is complete')} />
+    <L.Callout tone="warning" title={t('المخزون منخفض', 'Stock is low')} actions={<L.Button size="sm">{t('طلب كمية', 'Order more')}</L.Button>} />
+    <L.Callout tone="danger" title={t('تعذر الحفظ', 'Could not save')}>{t('سجل آخر يحمل الرقم نفسه.', 'Another record has the same number.')}</L.Callout>
+  </div>
+);
+
+export const Toasts: Sample = ({ t }) => (
+  <div className="lib-row">
+    <L.Button onClick={() => void showToast(t('تم الحفظ', 'Saved'))}>{t('حفظ', 'Save')}</L.Button>
+    <L.Button onClick={() => void showToast(t('حُذف الطلب', 'The order was deleted'), { action: { text: t('تراجع', 'Undo'), run: () => {} } })}>{t('حذف', 'Delete')}</L.Button>
+    <L.Button onClick={() => void showToast(t('تعذر الإرسال', 'Could not send'), { tone: 'danger' })}>{t('إرسال', 'Send')}</L.Button>
+  </div>
+);
+
+export const PopoverButton: Sample = ({ t }) => {
+  const [isOn, setOn] = useState(false);
+  return <L.PopoverButton icon="gear" label={t('خيارات العرض', 'View options')}><L.Switch label={t('عرض مضغوط', 'Compact view')} checked={isOn} onChange={setOn} /></L.PopoverButton>;
+};
+
+export const ProgressBar: Sample = ({ t }) => (
+  <div className="lib-form">
+    <L.ProgressBar label={t('رفع الملفات', 'Uploading files')} value={0.45} />
+    <L.ProgressBar label={t('التصدير', 'Export')} value={0.3} state="paused" />
+    <L.ProgressBar label={t('الاستيراد', 'Import')} value={0.7} state="failed" />
+  </div>
+);
+
+export const Spinner: Sample = () => <div className="lib-row"><L.Spinner /><L.Spinner large /></div>;
+
+export const Skeleton: Sample = () => (
+  <div className="lib-form">
+    <L.Skeleton count={3} />
+    <L.Skeleton shape="record" count={2} />
+    <L.Skeleton shape="card" count={1} />
+  </div>
+);
+
+export const EmptyState: Sample = ({ t }) => (
+  <div className="lib-form">
+    <L.EmptyState kind="noData" action={<L.Button icon="plus">{t('إضافة عميل', 'Add customer')}</L.Button>} />
+    <L.EmptyState kind="noResults" action={<L.Button>{t('مسح البحث', 'Clear search')}</L.Button>} />
+    <L.EmptyState kind="noAccess" />
+  </div>
+);
+
+export const ErrorPage: Sample = () => <L.ErrorPage code={500} reference="7F3A-91C2" onRetry={() => {}} />;
+
+/* ---------- dialogs and panels ---------- */
+export const Dialog: Sample = ({ t }) => {
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <L.Button onClick={() => setOpen(true)}>{t('عميل جديد', 'New customer')}</L.Button>
+      <L.Dialog open={isOpen} title={t('عميل جديد', 'New customer')} onClose={() => setOpen(false)} footer={<L.Button variant="main" type="submit">{t('إضافة', 'Add')}</L.Button>} onSubmit={() => setOpen(false)}>
+        <L.Field label={t('الاسم', 'Name')}><L.TextInput /></L.Field>
+      </L.Dialog>
+    </>
+  );
+};
+
+export const ConfirmDialog: Sample = ({ t }) => {
+  const [isOpen, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  return (
+    <>
+      <L.Button variant="danger" onClick={() => setOpen(true)}>{t('حذف الطلب', 'Delete order')}</L.Button>
+      <L.ConfirmDialog open={isOpen} danger title={t('حذف الطلب 11077؟', 'Delete order 11077?')} confirmText={t('حذف', 'Delete')} onConfirm={close} onCancel={close}>{t('لا يمكن التراجع عن الحذف.', 'This cannot be undone.')}</L.ConfirmDialog>
+    </>
+  );
+};
+
+export const CloseButton: Sample = ({ t }) => {
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <L.Button onClick={() => setOpen(true)}>{t('عرض الشروط', 'Show the terms')}</L.Button>
+      <L.Dialog open={isOpen} title={t('الشروط', 'Terms')} onClose={() => setOpen(false)} footer={<L.CloseButton>{t('إغلاق', 'Close')}</L.CloseButton>}>{t('يمكن الإرجاع خلال 14 يومًا.', 'Returns are possible for 14 days.')}</L.Dialog>
+    </>
+  );
+};
+
+export const SidePanel: Sample = ({ t }) => {
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <L.Button onClick={() => setOpen(true)}>{t('تفاصيل العميل', 'Customer details')}</L.Button>
+      <L.SidePanel open={isOpen} title={t('شركة النور للتجارة', 'Al Noor Trading')} onClose={() => setOpen(false)}>{t('الرياض', 'Riyadh')}</L.SidePanel>
+    </>
+  );
+};
+
+export const RecordPanel: Sample = ({ t }) => (
+  <L.RecordPanel title={t('الطلب 11077', 'Order 11077')} status={<L.Badge tone="success">{t('مشحون', 'Shipped')}</L.Badge>} onSave={() => wait(500)} onClose={() => {}}>
+    <L.Field label={t('ملاحظة', 'Note')}><L.TextInput /></L.Field>
+  </L.RecordPanel>
+);
+
+/* ---------- content ---------- */
+export const Card: Sample = ({ t }) => (
+  <div className="lib-cards">
+    <Content.Card title={t('العميل', 'Customer')} href="#customer" actions={<L.Badge tone="success">{t('نشط', 'Active')}</L.Badge>} footer={<L.Button size="sm">{t('إرسال رسالة', 'Send a message')}</L.Button>}>{t('شركة النور للتجارة', 'Al Noor Trading')}</Content.Card>
+    <Content.Card title={t('المخزون', 'Stock')} tone="warning">{t('بقيت قطعة واحدة', 'One is left')}</Content.Card>
+  </div>
+);
+
+export const KeyValueList: Sample = ({ t }) => <Content.KeyValueList items={[{ label: t('الاسم', 'Name'), value: t('شركة النور للتجارة', 'Al Noor Trading') }, { label: t('الهاتف', 'Phone'), value: '+966 11 234 5678', ltr: true }, { label: t('الرقم الضريبي', 'Tax number') }]} />;
+
+export const ItemList: Sample = ({ t }) => <Content.ItemList label={t('المنتجات', 'Products')} current="2" items={[{ id: '1', media: <L.Icon name="box" />, title: t('كرسي مكتب', 'Office chair'), href: '#chair', text: 'FU-1007', value: 2 }, { id: '2', media: <L.Icon name="box" />, title: t('مكتب خشبي', 'Wooden desk'), href: '#desk', text: 'FU-1010', value: 1 }]} />;
+
+export const Avatar: Sample = ({ t }) => <div className="lib-row"><Content.Avatar name={t('سارة أحمد', 'Sara Ahmed')} alone /><Content.Avatar name="Blue Harbor" size="lg" alone /></div>;
+
+export const Person: Sample = ({ t }) => (
+  <div className="lib-row">
+    <Content.Person name={t('سارة أحمد', 'Sara Ahmed')} detail={t('مبيعات', 'Sales')} href="#sara" />
+    <Content.Person name={t('عمر حسن', 'Omar Hassan')} gone />
+  </div>
+);
+
+export const ActivityFeed: Sample = ({ t }) => (
+  <Content.ActivityFeed
+    byDay
+    entries={[
+      { id: '1', time: '2026-12-22T11:55:00Z', actor: t('سارة أحمد', 'Sara Ahmed'), text: t('غيّرت سارة أحمد حالة الطلب', 'Sara Ahmed changed the status of the order') },
+      { id: '2', time: '2026-12-21T08:00:00Z', icon: 'refresh', text: t('حُدّث السعر من النظام', 'The price was updated by the system') },
+    ]}
+  />
+);
+
+export const StatusTracker: Sample = ({ t }) => (
+  <Content.StatusTracker
+    label={t('سير الطلب', 'Progress of the order')}
+    steps={[
+      { id: 'new', label: t('تم الطلب', 'Ordered'), state: 'done' },
+      { id: 'ship', label: t('الشحن', 'Shipped'), state: 'late' },
+      { id: 'end', label: t('التسليم', 'Delivered'), state: 'todo' },
+    ]}
+  />
+);
+
+export const Accordion: Sample = ({ t }) => <Content.Accordion single items={[{ id: 'back', title: t('سياسة الإرجاع', 'Return policy'), open: true, content: t('يمكن الإرجاع خلال 14 يومًا.', 'Returns are possible for 14 days.') }, { id: 'pay', title: t('طرق الدفع', 'Payment methods'), content: t('تحويل بنكي أو بطاقة.', 'Bank transfer or card.') }]} />;
+
+/* ---------- changed values ---------- */
+export const ValueChange: Sample = ({ t }) => (
+  <>
+    <p><L.ValueChange before={t('مسودة', 'Draft')} after={t('متاح', 'On sale')} /></p>
+    <p><L.ValueChange before={null} after={125} type="number" /></p>
+    <p><L.ValueChange before={t('ملاحظة قديمة', 'An old note')} after="" /></p>
+  </>
+);
+
+/* ---------- charts and figures ---------- */
+export const KpiTile: Sample = ({ t }) => {
+  const reader = L.useReader();
+  return (
+    <div className="lz-kpis">
+      <Charts.KpiTile label={t('المبيعات', 'Sales')} value={formatMoney(125_000, 'SAR', reader)} change={0.12} note={t('عن الشهر السابق', 'against last month')} trend={[3, 5, 4, 7, 8]} href="#orders" action={t('عرض الطلبات', 'View orders')} />
+      <Charts.KpiTile label={t('تكلفة الشحن', 'Shipping cost')} value={formatMoney(8400, 'SAR', reader)} change={-0.08} better="down" />
+    </div>
+  );
+};
+
+export const LineChart: Sample = ({ t }) => <Charts.LineChart title={t('الطلبات', 'Orders')} summary={t('ارتفعت الطلبات.', 'Orders went up.')} axis={t('اليوم', 'Day')} categories={['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22']} series={[{ id: 'now', name: t('هذا الأسبوع', 'This week'), values: [42, 51, null, 58, 72] }, { id: 'before', name: t('الأسبوع السابق', 'Last week'), values: [38, 40, 45, 44, 50] }]} />;
+
+export const ColumnChart: Sample = ({ t }) => <Charts.ColumnChart stacked title={t('المبيعات حسب الفرع', 'Sales by branch')} summary={t('الرياض هي الأعلى.', 'Riyadh is the highest.')} axis={t('الفرع', 'Branch')} categories={[t('الرياض', 'Riyadh'), t('جدة', 'Jeddah'), t('الدمام', 'Dammam')]} series={[{ id: 'desks', name: t('مكاتب', 'Desks'), values: [120, 90, 60] }, { id: 'chairs', name: t('كراسي', 'Chairs'), values: [80, 70, 45] }]} />;
+
+export const ChartLegend: Sample = ({ t }) => {
+  const [hidden, setHidden] = useState('');
+  return <Charts.ChartLegend kind="line" onToggle={id => setHidden(hidden === id ? '' : id)} items={[{ id: 'now', name: t('هذا العام', 'This year'), hidden: hidden === 'now' }, { id: 'before', name: t('العام السابق', 'Last year'), hidden: hidden === 'before' }]} />;
+};
+
+export const Sparkline: Sample = () => <p><bdi className="lz-num">125</bdi> <Charts.Sparkline values={[3, 5, 4, 7, 8]} /> <Charts.Sparkline type="columns" values={[3, 5, 4, 7, 8]} /></p>;
+
+export const Meter: Sample = ({ t }) => (
+  <div className="lib-form">
+    <Charts.Meter label={t('مساحة الملفات', 'File storage')} value={45} max={100} limits={{ near: 80, past: 95 }} />
+    <Charts.Meter label={t('المستخدمون', 'Users')} value={84} max={100} limits={{ near: 80, past: 95 }} />
+    <Charts.Meter label={t('المخزون', 'Stock')} value={3} max={60} limits={{ near: 10, past: 5 }} />
+  </div>
+);
+
+export const RankedList: Sample = ({ t }) => <Charts.RankedList label={t('الأكثر مبيعًا', 'Best sellers')} items={[{ id: '1', label: t('كرسي مكتب', 'Office chair'), value: 125, href: '#chair' }, { id: '2', label: t('مكتب خشبي', 'Wooden desk'), value: 61 }, { id: '3', label: t('مصباح', 'Lamp'), value: 0 }]} />;
