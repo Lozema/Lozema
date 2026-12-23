@@ -40,12 +40,12 @@ export class OrdersGrid extends FilteredGrid<Order, Filters, Options> {
 
   protected override createColumns(): Column<Order>[] {
     const columns: Column<Order>[] = [
-      { field: 'OrderId', name: title('OrderId'), width: 135, format: ({ item }) => item ? this.numberOf(item) : '' },
-      { field: 'CustomerName', name: title('CustomerName'), width: 230, format: ({ item }) => drawn(<bdi>{item?.CustomerName}</bdi>) },
-      { field: 'OrderDate', name: title('OrderDate'), width: 170, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.OrderDate)}</span>) : '' },
-      { field: 'Status', name: title('Status'), width: 135, format: ({ item }) => item ? drawn(<Badge tone={TONES[item.Status]}>{this.options.page.Statuses[item.Status] ?? item.Status}</Badge>) : '' },
-      { field: 'LineCount', name: title('LineCount'), width: 115, format: ({ item }) => drawn(<span className="lz-num">{formatNumber(item?.LineCount ?? 0, reader)}</span>) },
-      { field: 'Total', name: title('Total'), width: 160, format: ({ item }) => item ? drawn(money(item.Total)) : '' },
+      { field: 'OrderId', name: title('OrderId'), width: 135, minWidth: 110, format: ({ item }) => item ? this.numberOf(item) : '' },
+      { field: 'CustomerName', name: title('CustomerName'), width: 230, minWidth: 160, format: ({ item }) => drawn(<bdi>{item?.CustomerName}</bdi>) },
+      { field: 'OrderDate', name: title('OrderDate'), width: 170, minWidth: 150, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.OrderDate)}</span>) : '' },
+      { field: 'Status', name: title('Status'), width: 135, minWidth: 115, format: ({ item }) => item ? drawn(<Badge tone={TONES[item.Status]}>{this.options.page.Statuses[item.Status] ?? item.Status}</Badge>) : '' },
+      { field: 'LineCount', name: title('LineCount'), width: 115, minWidth: 90, format: ({ item }) => drawn(<span className="lz-num">{formatNumber(item?.LineCount ?? 0, reader)}</span>) },
+      { field: 'Total', name: title('Total'), width: 160, minWidth: 115, format: ({ item }) => item ? drawn(money(item.Total)) : '' },
     ];
     /* The grid draws its footer again whenever its rows change. */
     return this.fit(columns.map(column => ({ ...column, sortable: true, groupTotalsFormat: () => this.footerOf(column.field!) })));

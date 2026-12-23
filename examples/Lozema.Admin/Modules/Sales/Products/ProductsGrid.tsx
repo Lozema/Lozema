@@ -56,7 +56,7 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
     const { page, onOpen } = this.options;
     const english = reader.language === 'en';
     const columns: Column<Product>[] = [
-      { field: english ? 'EnglishName' : 'ArabicName', name: say('Site.Products.Product'), width: 260, format: ({ item }) => {
+      { field: english ? 'EnglishName' : 'ArabicName', name: say('Site.Products.Product'), width: 260, minWidth: 140, format: ({ item }) => {
         if (!item) return '';
         const open = document.createElement('button');
         open.type = 'button';
@@ -66,18 +66,18 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
         open.addEventListener('click', () => onOpen(item));
         return open;
       } },
-      { field: 'Code', name: productTitle('Code'), width: 130, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.Code}</span>) },
-      { field: english ? 'CategoryEnglishName' : 'CategoryArabicName', name: productTitle('CategoryId'), width: 150, format: ({ item }) => item ? drawn(<bdi>{categoryOf(item)}</bdi>) : '' },
-      { field: 'Price', name: productTitle('Price'), width: 140, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Price, CURRENCY, reader)}</span>) : '' },
-      { field: 'Stock', name: productTitle('Stock'), width: 150, format: ({ item }) => item ? drawn(<StockText page={page} product={item} />) : '' },
-      { field: 'Status', name: productTitle('Status'), width: 140, format: ({ item }) => item ? drawn(<span className="host-line"><StatusBadge page={page} status={item.Status} /></span>) : '' },
-      { field: 'LastChanged', name: productTitle('LastChanged'), width: 160, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastChanged)}</span>) : '' },
+      { field: 'Code', name: productTitle('Code'), width: 130, minWidth: 90, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.Code}</span>) },
+      { field: english ? 'CategoryEnglishName' : 'CategoryArabicName', name: productTitle('CategoryId'), width: 150, minWidth: 85, format: ({ item }) => item ? drawn(<bdi>{categoryOf(item)}</bdi>) : '' },
+      { field: 'Price', name: productTitle('Price'), width: 140, minWidth: 105, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Price, CURRENCY, reader)}</span>) : '' },
+      { field: 'Stock', name: productTitle('Stock'), width: 165, minWidth: 165, format: ({ item }) => item ? drawn(<StockText page={page} product={item} />) : '' },
+      { field: 'Status', name: productTitle('Status'), width: 140, minWidth: 110, format: ({ item }) => item ? drawn(<span className="host-line"><StatusBadge page={page} status={item.Status} /></span>) : '' },
+      { field: 'LastChanged', name: productTitle('LastChanged'), width: 160, minWidth: 150, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastChanged)}</span>) : '' },
     ];
-    const sortable = this.fit(columns.map(column => ({ ...column, sortable: true })));
-    if (!page.MayEdit && !page.MayDelete) return sortable;
+    const sortable = columns.map(column => ({ ...column, sortable: true }));
+    if (!page.MayEdit && !page.MayDelete) return this.fit(sortable);
     const select = GridRowSelectionMixin.createSelectColumn({ nameFormat: chooseAll, toolTip: say('Site.Products.ChooseAll'), width: 44, minWidth: 44, maxWidth: 44 }) as Column<Product>;
     /* The line of a group is no product, and a box in it would choose nothing. */
-    return [{ ...select, format: context => (context.item?.ProductId ? select.format!(context) : '') }, ...sortable];
+    return this.fit([{ ...select, format: context => (context.item?.ProductId ? select.format!(context) : '') }, ...sortable]);
   }
 
   protected override afterInit() {
