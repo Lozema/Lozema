@@ -1,5 +1,6 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
+using Lozema.Admin.Jobs;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
@@ -50,6 +51,8 @@ public static class ModuleStates
     public static readonly LocalText ReportsNote = "تقرير الطلبات وتقرير مبيعات المنتجات، بالصفوف والأعمدة التي تختارها، مع الحفظ والتنزيل.";
     public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
     public static readonly LocalText PeopleNote = "تعمل الحسابات والأدوار والصلاحيات. تنقصها الدعوة بالبريد.";
+    public static readonly LocalText Jobs = "المهام المجدولة";
+    public static readonly LocalText JobsNote = "تعمل المهام في مواعيدها، ويظهر كل تشغيل ونتيجته، ويمكن تشغيلها فورًا.";
     public static readonly LocalText AuditLog = "سجل التدقيق";
     public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده والتصدير ورسم يومي. لم تُقرر مدة الحفظ بعد.";
     public static readonly LocalText ProductPage = "صفحة المنتج";
@@ -71,6 +74,7 @@ public static class ModuleStates
         new(Orders, ModuleState.Incomplete, "~/orders", OrdersNote, OrderPermissions.View),
         new(Reports, ModuleState.Ready, "~/reports", ReportsNote, OrderPermissions.View),
         new(People, ModuleState.Incomplete, "~/people", PeopleNote, AdministrationPermissions.Security),
+        new(Jobs, ModuleState.Ready, "~/jobs", JobsNote, JobPermissions.View),
         new(AuditLog, ModuleState.Incomplete, "~/audit", AuditNote, AuditPermissions.Read),
         new(Texts, ModuleState.Incomplete, "~/texts", TextsNote, TextPermissions.Translate),
         new(System, ModuleState.Incomplete, "~/settings", SystemNote, SettingsPermissions.System),

@@ -37,13 +37,13 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **IM-02.1** Buttons and menus | Yes | Part | n/a | Yes | Yes | In progress | On no page: icon button, toggle, button group, copy button, row actions, split button, toolbar, tooltip |
 | **IM-02.2** Text and number fields | Yes | Part | Yes | Yes | Yes | In progress | On no page: file upload, code field, password strength, web address. The sign-in pages use the same styles without React |
 | **IM-02.3** Choice controls | Yes | Part | Yes | Yes | Yes | In progress | On no page: combobox, multi select |
-| **IM-02.4** Date and time | Yes | Part | Yes | Yes | Yes | In progress | On no page: date with time, time, Hijri date, relative time |
-| **IM-02.5** Status and messages | Yes | Part | Yes | Yes | Yes | In progress | On no page: progress, status dot, tags, error page of React |
+| **IM-02.4** Date and time | Yes | Part | Yes | Yes | Yes | In progress | On no page: date with time, time, Hijri date |
+| **IM-02.5** Status and messages | Yes | Part | Yes | Yes | Yes | In progress | On no page: progress, tags, error page of React |
 | **IM-02.6** Old and new value | Yes | Yes | Yes | Yes | Yes | In progress | F-002 stays open until the owner has confirmed it on stored entries |
 | **IM-03.1** Dialogs and panels | Yes | Part | Yes | Yes | Yes | In progress | On no page: popover, record panel with its own address |
 | **IM-03.2** Shell: header, back arrow, rail and side menu | Yes | Yes | Yes | Yes | Yes | Done | - |
 | **IM-03.3** Quick search and notices | Yes | Part | Part | Yes | Part | In progress | Search is complete. Stored notices behind the bell are missing |
-| **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | On no page: accordion, activity feed, item list, key and value list, avatar, status tracker |
+| **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | On no page: activity feed, item list, avatar, status tracker |
 | **IM-03.5** Forms, filter bar and wizard | Yes | Part | Yes | Yes | Yes | In progress | On no page: wizard, setting row, translation fields |
 | **IM-03.6** Record page: one form, two layouts, image manager | Yes | Yes | Yes | Yes | Yes | Done | Both layouts are on the product page |
 | **IM-04.1** React grid wrapper | Part | Yes | Yes | Part | Yes | In progress | The pages use a shared grid class inside the application, not a part of the library. The record picker (LZ-SEL-10) is not built |
@@ -79,7 +79,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. A test of WF-3 in a real browser with the server is missing |
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details and notifications |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002; the 12 rows at 1280 x 760 (F-020) |
-| **AD-05.3** Advanced admin patterns | n/a | Part | Part | Part | No | In progress | The report page works on stored orders (`tests/app/reports.test.ts`). Missing: split view, dashboard editor, background jobs |
+| **AD-05.3** Advanced admin patterns | n/a | Part | Part | Part | No | In progress | The report page works on stored orders (`tests/app/reports.test.ts`), and the page for background jobs shows two real ones (`tests/app/jobs.test.ts`). Missing: split view, dashboard editor |
 | **AD-05.4** Invitations and activity for each person | n/a | No | No | No | No | Not started | Sending needs a mail server; the rest does not |
 
 ## Stage 10: quality

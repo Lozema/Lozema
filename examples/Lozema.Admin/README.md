@@ -59,6 +59,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Modules/Sales/` | Products, categories and orders |
 | `Modules/Settings/` | What each person chose: theme, table density, page layout |
 | `Modules/Dashboard/` | The figures of the dashboard |
+| `Host/Jobs/`, `Modules/Jobs/` | Work that the server does by itself, and its page |
 | `Modules/Reports/` | Reports that the reader arranges in rows and columns |
 
 ## A page in the menu
@@ -186,3 +187,12 @@ Each part has its own service, so one can fail, or be refused, without the other
 - More than 20,000 rows are refused, and never cut off without a word.
 - The report, its period and its arrangement stand in the address and can be saved as a view. A period such as "last 90 days" moves on with the days.
 - The page writes the CSV file itself. It holds only sums and names no customer, so unlike the export of a list it is not in the audit log.
+
+## Scheduled jobs
+
+A job is a class with `IJob` in `Host/Jobs/`, registered with `AddSingleton<IJob, …>`: a key, texts, how often, and `RunAsync`, which returns how many records it handled. `JobRunner` looks once a minute, starts what is due and writes every run to `JobRuns`. `/jobs` shows them.
+
+- Only one server runs a job at a time. The lock belongs to a connection of the database, so it goes away when a server stops, and the run is then shown as interrupted. A job must do no harm when it runs again.
+- A job that fails is tried again at its next time. The page shows the message of the error to whoever has `Jobs:View`; starting a job needs `Jobs:Run`.
+- The latest 100 runs of each job are kept.
+- `Jobs:Enabled` set to `false` stops this server from starting jobs by itself. A person can still start one.

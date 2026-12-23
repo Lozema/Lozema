@@ -1,6 +1,7 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
+using Lozema.Admin.Jobs;
 using Lozema.Admin.Reports;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
@@ -28,6 +29,7 @@ public static class MainMenu
         new(ShellTexts.Administration, PeopleTexts.Roles, "key", "~/roles", AdministrationPermissions.Security),
         new(ShellTexts.Administration, TextManagerTexts.Title, "globe", "~/texts", TextPermissions.Translate),
         new(ShellTexts.Administration, SystemSettingsTexts.Title, "gear", "~/settings", SettingsPermissions.System),
+        new(ShellTexts.Administration, JobTexts.Title, "refresh", "~/jobs", JobPermissions.View),
         new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read),
         new(ShellTexts.MyAccount, AccountTexts.Profile, "user", "~/account/profile"),
         new(ShellTexts.MyAccount, SettingsTexts.Appearance, "palette", "~/account/appearance"),

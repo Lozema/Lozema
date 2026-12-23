@@ -4,7 +4,9 @@ using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
+using Lozema.Admin.Host.Jobs;
 using Lozema.Admin.Host.Services;
+using Lozema.Admin.Jobs;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
@@ -89,7 +91,8 @@ public static class AdminHost
             options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
             options.SlidingExpiration = false;
         });
-        services.AddSingleton<IAccountSessionStore, SessionStore>();
+        services.AddSingleton<SessionStore>();
+        services.AddSingleton<IAccountSessionStore>(provider => provider.GetRequiredService<SessionStore>());
         services.AddAccountSessions();
 
         services.AddSingleton<DatabaseMigrator>();
@@ -128,6 +131,10 @@ public static class AdminHost
         services.AddSingleton<SavedTexts>();
         services.AddSingleton<MissingTexts>();
         services.AddHostedService(provider => provider.GetRequiredService<MissingTexts>());
+        services.AddSingleton<IJob, OldSessionsJob>();
+        services.AddSingleton<IJob, FoundTextsJob>();
+        services.AddSingleton<JobRunner>();
+        services.AddHostedService(provider => provider.GetRequiredService<JobRunner>());
         services.Replace(ServiceDescriptor.Singleton<ITextLocalizer, NotingTextLocalizer>());
         services.AddDynamicScripts().AddCssAndScriptBundling();
         services.AddServiceHandlers();

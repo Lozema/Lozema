@@ -1,11 +1,10 @@
 import fs from 'node:fs/promises';
-import { createRequire } from 'node:module';
-import { chromium, type Browser, type Page } from 'playwright';
+import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { LANGUAGES, open, sql } from './app.ts';
+import { check } from './check.ts';
 
 /* LZ-ADM-13 in the application: choose a report, arrange it, keep it as a view, open the view again, and take the file. */
-const axe = await fs.readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const words = {
   ar: { products: 'مبيعات المنتجات', period: 'الفترة', rows: 'الصفوف', second: 'ثم حسب', across: 'الأعمدة', sum: 'القيم', cancelled: 'مع الطلبات الملغاة', views: /^طرق العرض/, saveAs: 'حفظ كعرض جديد', name: 'اسم العرض', save: 'حفظ', download: 'تنزيل CSV', choose: 'اختر تاريخ البداية وتاريخ النهاية.' },
   en: { products: 'Product sales', period: 'Period', rows: 'Rows', second: 'Then by', across: 'Columns', sum: 'Values', cancelled: 'With cancelled orders', views: /^Views/, saveAs: 'Save as a new view', name: 'Name of the view', save: 'Save', download: 'Download CSV', choose: 'Choose a start date and an end date.' },
@@ -14,20 +13,6 @@ const words = {
 let browser: Browser;
 beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
 afterAll(async () => { await browser?.close(); });
-
-/** No script error, no accessibility finding and no sideways scrolling, on a desktop and on a phone. */
-async function check(page: Page, errors: readonly string[]) {
-  expect(errors).toEqual([]);
-  await page.evaluate(axe);
-  for (const width of [1280, 390]) {
-    await page.setViewportSize({ width, height: 800 });
-    expect(await page.evaluate(async () => {
-      const { violations } = await (globalThis as never as { axe: { run: () => Promise<{ violations: { id: string; nodes: { target: unknown }[] }[] }> } }).axe.run();
-      return violations.map(({ id, nodes }) => `${id}: ${JSON.stringify(nodes[0]?.target)}`);
-    })).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  }
-}
 
 describe.each(LANGUAGES)('%s', lang => {
   const w = words[lang];

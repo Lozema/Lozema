@@ -1,4 +1,9 @@
 {
+  "Controls": {
+    "Pager": {
+      "PageStatus": "Records {from}-{to} of {total}"
+    }
+  },
   "Db": {
     "Audit": {
       "AuditEntry": {
@@ -177,6 +182,9 @@
     "Audit:Read": "See the audit log",
     "Administration:": "Administration",
     "Administration:Security": "Users, roles and permissions",
+    "Jobs:": "Scheduled jobs",
+    "Jobs:View": "See scheduled jobs and their results",
+    "Jobs:Run": "Run a job now",
     "Settings:": "Settings",
     "Settings:System": "System settings for every user",
     "Settings:ShareViews": "Share views of lists with everyone",
@@ -381,6 +389,8 @@
       "Dashboard": "Dashboard",
       "Products": "Products",
       "Orders": "Orders",
+      "Jobs": "Scheduled jobs",
+      "JobsNote": "The jobs run at their times, every run and its result is shown, and a job can be started at once.",
       "Reports": "Reports",
       "ReportsNote": "The orders report and the product sales report, with the rows and columns you choose, saved views and a download.",
       "People": "Users, roles and permissions",
@@ -601,6 +611,41 @@
       "KeepSecondStep": "Keep it on",
       "SecondStepIsOff": "Two-step sign-in is off.",
       "PasswordNotGiven": "Nothing more was saved, because the password was not confirmed."
+    },
+    "Jobs": {
+      "Title": "Scheduled jobs",
+      "Help": "Work that the server does by itself at its times. Times are those of your device.",
+      "RunNow": "Run now",
+      "Running": "Running",
+      "Good": "Last run succeeded",
+      "Bad": "Last run failed",
+      "NeverRan": "Has not run yet",
+      "Off": "Off",
+      "Every": "Runs",
+      "EveryDay": "Every day",
+      "EveryHours": "Every {0} h",
+      "EveryMinutes": "Every {0} min",
+      "LastRun": "Last run",
+      "NextRun": "Next run",
+      "Soon": "Within a minute",
+      "Result": "Result",
+      "AllRuns": "All runs ({0})",
+      "Started": "Started",
+      "Took": "Took",
+      "Seconds": "{0} s",
+      "StartedBy": "Started by",
+      "Itself": "Server",
+      "Finished": "The job has finished: {0}",
+      "AlreadyRunning": "This job is running now.",
+      "Interrupted": "The server stopped before it finished.",
+      "Failed": "The jobs could not be read",
+      "Again": "Try again",
+      "OldSessions": "Delete old sign-in sessions",
+      "OldSessionsAbout": "Removes the addresses and browsers of sessions that are past their storage time.",
+      "OldSessionsResult": "Sessions deleted: {0}",
+      "FoundTexts": "Check missing texts",
+      "FoundTextsAbout": "Takes texts off the list of missing ones when a new version has brought them.",
+      "FoundTextsResult": "Texts no longer missing: {0}"
     },
     "Reports": {
       "Title": "Reports",
