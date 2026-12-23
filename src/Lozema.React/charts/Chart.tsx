@@ -83,7 +83,6 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
   const words = useWords();
   const { box, width } = useWidth();
   const { patterns, fillOf } = useFills();
-  const lastPointer = useRef('mouse');
   const slider = useRef<HTMLInputElement>(null);
   const [hidden, setHidden] = useState<readonly string[]>([]);
   const [active, setActive] = useState<number | null>(null);
@@ -115,7 +114,6 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
   const every = Math.ceil(count / Math.max(1, Math.floor(inner / nameWidth)));
 
   const show = (event: PointerEvent<HTMLDivElement>) => {
-    lastPointer.current = event.pointerType;
     const from = event.clientX - event.currentTarget.getBoundingClientRect().left;
     const near = categories.reduce((best, _, at) => (Math.abs(x(at) - from) < Math.abs(x(best) - from) ? at : best), 0);
     setActive(near);
@@ -157,8 +155,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
         ref={box}
         className={onSelect ? 'lz-chart-plot lz-chart-opens' : 'lz-chart-plot'}
         onPointerMove={show}
-        /* A resting mouse may also be told to leave when the page changes under a finger. What the finger opened stays. */
-        onPointerLeave={event => { if (event.pointerType === 'mouse' && lastPointer.current === 'mouse') setActive(null); }}
+        onPointerLeave={event => { if (event.pointerType === 'mouse') setActive(null); }}
         onPointerDown={event => {
           show(event);
           /* Keeps the reading open under a finger until something else is touched. */

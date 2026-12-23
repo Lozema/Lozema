@@ -70,5 +70,6 @@ jobs:
       - run: dotnet restore Lozema.slnx --locked-mode
       - run: pnpm build
       - run: dotnet publish examples/Lozema.Admin -c Release --no-restore -o artifacts/staging
-      - run: pnpm test:app
+      # One file after the other, because some of them measure time and these browsers need more of the machine.
+      - run: pnpm test:app --no-file-parallelism
         env: { LZ_BROWSER: "${{ matrix.browser }}" }
