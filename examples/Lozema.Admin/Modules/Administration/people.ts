@@ -16,7 +16,7 @@ export interface Person {
 }
 export interface Role { RoleId: number; RoleKey: string; RoleName: string; PeopleCount?: number }
 /** PeoplePageModel of the server. */
-export interface PageData { OwnId: number; AdministratorKey: string; Groups: { Name: string; Rights: Record<string, string> }[]; Views?: ViewsData }
+export interface PageData { OwnId: number; AdministratorKey: string; Groups: { Name: string; Rights: Record<string, string> }[]; PasswordRules: { Text: string; Pattern: string }[]; Views?: ViewsData }
 
 const KINDS: Record<string, FieldKind> = { DisplayName: 'text', Username: 'text', Email: 'text', RoleNames: 'text', IsActive: 'key', HasSecondFactor: 'key', LastSignIn: 'moment' };
 export const personFields = (title: (field: string) => string, text: (key: string) => string) =>

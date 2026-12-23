@@ -18,6 +18,9 @@ export const momentText = (moment: string): string => { const { date, time } = f
 
 export const inPage = (content: ReactNode) => <LozemaProvider {...reader} dates={{ timeZone: zone }}>{content}</LozemaProvider>;
 
+/* host.css shows a list together with the tools above it, or without them after this time. */
+setTimeout(() => document.querySelector('.host-screen')?.classList.add('host-late'), 3000);
+
 /* One place for all cells: a new root for each would listen to every event of the page again, which took most of the time of a list. */
 const place = document.createElement('div');
 let root: Root | undefined;

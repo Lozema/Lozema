@@ -1,14 +1,22 @@
 /** @jsxImportSource react */
 import { Badge } from '@lozema/react';
-import type { Column } from '@serenity-is/sleekgrid';
+import type { Column, FormatterContext } from '@serenity-is/sleekgrid';
 import { ListGrid } from '@lozema/bridge/list-grid';
 import { drawn, momentText, say, zone } from '../../Shared/page.tsx';
 import { toRequest, type Filters, type Person } from '../people.ts';
 
-interface Options { filters: Filters; onOpen: (id: number) => void }
+interface Options { filters: Filters; onOpen: (id: number) => void; actions: (person: Person) => HTMLElement }
 
 /** The names of the columns, also for conditions. */
 export const personTitle = (field: string): string => say(field === 'IsActive' ? 'Site.People.Status' : `Db.Administration.User.${field}`);
+
+/** There is no room for this name, so it is only read out. */
+function hidden({ column }: FormatterContext<Person>) {
+  const name = document.createElement('span');
+  name.className = 'lz-sr';
+  name.textContent = column?.name ?? '';
+  return name;
+}
 
 /** A press on the name opens the person. */
 export class PeopleGrid extends ListGrid<Person, Filters, Options> {
@@ -40,6 +48,8 @@ export class PeopleGrid extends ListGrid<Person, Filters, Options> {
       { field: 'HasSecondFactor', name: personTitle('HasSecondFactor'), width: 170, minWidth: 170, format: ({ item }) => item ? say(`Site.People.${item.HasSecondFactor ? 'On' : 'NotOn'}`) : '' },
       { field: 'LastSignIn', name: personTitle('LastSignIn'), width: 160, minWidth: 150, format: ({ item }) => item?.LastSignIn ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastSignIn)}</span>) : '' },
     ];
-    return this.fit(columns.map(column => ({ ...column, sortable: true })));
+    /* Without a field it is not a part of the record, so a phone keeps it beside the card. */
+    const actions: Column<Person> = { id: 'actions', name: say('Site.People.Actions'), nameFormat: hidden, width: 44, minWidth: 44, maxWidth: 44, sortable: false, resizable: false, cssClass: 'host-actions-cell', format: ({ item }) => item ? this.options.actions(item) : '' };
+    return this.fit([...columns.map(column => ({ ...column, sortable: true })), actions]);
   }
 }
