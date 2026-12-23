@@ -40,6 +40,7 @@ public static class MainMenu
         new(ShellTexts.Administration, SystemSettingsTexts.Title, "gear", "~/settings", SettingsPermissions.System, "خيارات ضبط أمان options configuration preferences security"),
         new(ShellTexts.Administration, CompanyTexts.Title, "info", "~/settings/company", SettingsPermissions.System, "اسم الشركة مؤسسة تواصل عملة company name contact currency organization"),
         new(ShellTexts.Administration, MailTexts.Title, "mail", "~/settings/mail", SettingsPermissions.System, "رسائل صادرة خادم smtp email outbox server"),
+        new(ShellTexts.Administration, CustomerNoticeTexts.Title, "send", "~/settings/customer-notices", SettingsPermissions.System, "رسائل العميل تأكيد الطلب شحن قوالب customer messages templates order confirmation shipping email"),
         new(ShellTexts.Administration, JobTexts.Title, "refresh", "~/jobs", JobPermissions.View, "عمليات مجدولة خلفية scheduled background tasks"),
         new(ShellTexts.Administration, AddOnTexts.Title, "plus", "~/modules", AddOnPermissions.Manage, "إضافات حزم تثبيت add-ons plugins extensions packages install"),
         new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read, "سجل النشاط التغييرات الأحداث المراجعة activity history changes events log"),
