@@ -30,6 +30,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Data:Default:ConnectionString` | The database, for the running application |
 | `Data:Migrations:ConnectionString` | Optional. A second database user that may change tables, used only by migrations |
 | `Database:MigrateOnStart` | On in development. Elsewhere the server refuses to start on a database that is behind |
+| `Database:AllowDemoData` | Allows the command `demo-data`. On in development. Never set it for a database with real people |
 | `DataProtection:FolderPath` | Where the keys that protect cookies are kept. Needed when more than one server runs, or people are signed out at each restart |
 | `UseForwardedHeaders` | On behind a proxy that ends HTTPS |
 
@@ -40,6 +41,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `migrate` | Brings the database up to date |
 | `migrate-down <version> --accept-data-loss` | Goes back to a version; `0` removes every table and its data |
 | `create-admin <username>` | Creates the first administrator, and refuses when there is one |
+| `demo-data` | Adds 500 invented people and the roles manager, editor and viewer. Prints one password for `demo-manager`, `demo-editor` and `demo-viewer`, or takes `Lozema_DemoPassword`. Refuses when the database has people besides administrators |
 
 `/health/live` answers when the process runs. `/health/ready` also needs the database with every migration.
 
@@ -56,6 +58,10 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 Arabic is the default and is what every page falls back to. The server chooses the language before it draws a page: the choice saved with the account, then the cookie, then Arabic. The language of the browser is not used. `lang` and `dir` come from the server, and no script sets them.
 
 Arabic texts are written in the code, next to what they describe; `Host/SourceLanguage.cs` tells the framework so. `texts/resources/site.texts.ar.json` holds only the names of columns that come from the framework. English is in `site.texts.en.json` beside it, and a test fails when a text is missing in either language. Dates are Gregorian and day first, with the digits 0 to 9, in both languages.
+
+## Database changes
+
+A migration that is in `develop` is never edited; a new one follows it. Each has a way back, and a test goes back and forward over every one and compares the tables. Migrations add no people and no business records.
 
 ## Rules
 
