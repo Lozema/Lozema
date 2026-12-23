@@ -38,6 +38,7 @@ public sealed partial class ModuleServices(ModuleStore store, ModuleRoles roles,
         public IModuleEvents Events => this;
         public IModuleSettings Settings => this;
         public IModuleNetwork Network => this;
+        public ModuleFeatures Features { get; } = new(module, call.Features);
 
         public string Text(string key) => texts.Get(Caller.Language, key);
 

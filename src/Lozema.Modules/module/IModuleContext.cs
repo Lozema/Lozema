@@ -24,6 +24,8 @@ public interface IModuleContext
     IModuleSettings Settings { get; }
     /// <summary>The servers that the manifest names.</summary>
     IModuleNetwork Network { get; }
+    /// <summary>The features that the manifest declares, with the values for this company.</summary>
+    ModuleFeatures Features { get; }
     /// <summary>A text of the module in the language of the caller.</summary>
     string Text(string key);
     /// <summary>A text with values in the places <c>{0}</c>, <c>{1}</c> and so on.</summary>

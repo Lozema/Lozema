@@ -17,6 +17,8 @@ namespace Lozema.Admin.Tests;
 public sealed class UpdateServer : IAsyncLifetime
 {
     public static readonly (string Private, string Public) CoreKey = PublisherKey.Create();
+    public static readonly (string Private, string Public) ConfigurationKey = PublisherKey.Create();
+    public const string Installation = "installation-of-the-tests";
     private readonly HttpListener listener = new();
     private readonly string address = $"http://127.0.0.1:{FreePort()}/";
 
@@ -37,6 +39,13 @@ public sealed class UpdateServer : IAsyncLifetime
             ["Updates:CoreAddress"] = address + "core.json",
             ["Updates:CoreKey"] = CoreKey.Public,
             ["Updates:KeptCopies"] = "2",
+            // For ModuleFeatureTests: the first publisher is asked, and somebody brings the files of the second one.
+            ["Modules:IsolatedPublishers:Guest"] = GuestServer.Guest.Public,
+            ["Management:Publishers:Test publisher:Installation"] = Installation,
+            ["Management:Publishers:Test publisher:Key"] = ConfigurationKey.Public,
+            ["Management:Publishers:Test publisher:Address"] = address + "{installation}.json",
+            ["Management:Publishers:Guest:Installation"] = Installation,
+            ["Management:Publishers:Guest:Key"] = GuestServer.Guest.Public,
         },
     };
 

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Lozema.Modules.Hosting;
 
@@ -13,6 +14,8 @@ public static class ModuleHosting
         ArgumentNullException.ThrowIfNull(configuration);
         services.AddOptions<ModuleOptions>().Bind(configuration.GetSection(ModuleOptions.Section)).Configure(connect);
         services.AddOptions<UpdateOptions>().Bind(configuration.GetSection(UpdateOptions.Section));
+        services.AddOptions<ManagementOptions>().Bind(configuration.GetSection(ManagementOptions.Section));
+        services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IModuleHost, THost>();
         services.AddSingleton<ModuleStore>();
         services.AddSingleton<ModuleRoles>();
@@ -23,6 +26,7 @@ public static class ModuleHosting
         services.AddSingleton<ModuleRuntime>();
         services.AddSingleton<ModuleManager>();
         services.AddSingleton<ReleaseSource>();
+        services.AddSingleton<ModuleConfigurations>();
         services.AddSingleton<UpdateDesk>();
         services.AddHttpClient(ReleaseSource.ClientName, client => client.Timeout = TimeSpan.FromMinutes(5));
         services.AddSingleton<ModuleEventPump>();

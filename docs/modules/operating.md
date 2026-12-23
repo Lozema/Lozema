@@ -14,6 +14,7 @@
 | `Modules:Enabled` | `false` starts the application without any module. Use it when a module harms the whole server. |
 | `Modules:TrustedPublishers:<name>` | The public key of a publisher. **Its modules can do everything the application can.** Without any key nothing can be installed. |
 | `Modules:IsolatedPublishers`, `AllowUnknownPublishers`, `Isolation` | Modules in a closed process, see [Modules that you do not trust](isolation.md) |
+| `Management` | Publishers that may set the features of their modules here. Nobody can without it: [Features](features.md#manage-an-installation) |
 | `Modules:AllowUnsigned` | Takes packages without a signature. For development only |
 | `Modules:CallSeconds` | How long a module may take for one answer. Default: 10 |
 | `Modules:LookSeconds` | How often the server looks for events and for changes made on another server. Default: 5 |
@@ -52,6 +53,7 @@ Everything is in the database, so **the usual backup of PostgreSQL holds the mod
 | `ModuleSettings`, `ModuleEvents` | Settings of modules, and events of the last 7 days |
 | `ModuleHosts`, `ModuleRoles` | The database users of closed modules |
 | `ModuleActivity` | What each module did, counted by the hour, for 90 days |
+| `ModuleConfigurations`, `ModuleManagement` | The signed configurations of publishers, and when they were last asked |
 | Schema `mod_<id>`, dots as underscores | The tables of one module |
 | `Updates`, `ReleaseLists` | The history of versions, and the last list of each publisher |
 | Schemas `mod_<id>__copy_<number>` and `__aside_<number>` | Copies from before a change of the version, see [updates](updates.md) |

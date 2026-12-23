@@ -132,6 +132,7 @@ internal sealed class ModuleProcess : IDisposable
         public IModuleEvents Events => this;
         public IModuleSettings Settings => this;
         public IModuleNetwork Network => this;
+        public ModuleFeatures Features { get; } = new(process.package.Manifest, call.Features);
 
         public string Text(string key) => process.package.Texts.Get(Caller.Language, key);
         public string Text(string key, params object?[] values) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Text(key), values);

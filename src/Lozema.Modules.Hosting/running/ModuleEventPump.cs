@@ -7,7 +7,7 @@ namespace Lozema.Modules.Hosting;
 /// Brings events to the modules that listen to them, and notices modules that another server switched on or off. Every module has its own
 /// place in the list of events in the database, so an event is not lost when a server stops. It can come twice.
 /// </summary>
-public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime runtime, ModuleManager manager, ModuleRoles roles, ModuleProcesses processes, ModuleActivity activity, IModuleHost host, IOptions<ModuleOptions> options, ILogger<ModuleEventPump> log) : BackgroundService
+public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime runtime, ModuleManager manager, ModuleRoles roles, ModuleProcesses processes, ModuleActivity activity, ModuleConfigurations configurations, IModuleHost host, IOptions<ModuleOptions> options, ILogger<ModuleEventPump> log) : BackgroundService
 {
     /// <summary>After so many failures in a row an event is passed over, so that the next ones arrive.</summary>
     public const int MostTries = 5;
@@ -27,6 +27,7 @@ public sealed partial class ModuleEventPump(ModuleStore store, ModuleRuntime run
             {
                 await manager.RecoverAsync(stoppingToken).ConfigureAwait(false);
                 await StopTroubledAsync(stoppingToken).ConfigureAwait(false);
+                await configurations.LoadAsync(stoppingToken).ConfigureAwait(false);
                 await runtime.RefreshAsync(stoppingToken).ConfigureAwait(false);
                 await DeliverAsync(stoppingToken).ConfigureAwait(false);
                 await activity.SaveAsync(stoppingToken).ConfigureAwait(false);

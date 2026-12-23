@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { chromium, type Browser } from 'playwright';
@@ -177,6 +179,30 @@ test('a module that nobody trusts works in a closed frame and reaches nothing ou
   await page.evaluate(() => { document.documentElement.dataset['lzTheme'] = 'azure-dark'; });
   await expect.poll(() => frame.locator('html').getAttribute('data-lz-theme')).toBe('azure-dark');
   expect(errors).toEqual([]);
+
+  /* Its publisher switches something in it, for this company, and people see it with the next page. */
+  const { file, key, installation } = inject('app').management;
+  const give = (version: number, features: object[]) => {
+    const content = Buffer.from(JSON.stringify({ kind: 'lozema-configuration-1', installation, version, created: new Date().toISOString(), notes: { ar: 'أسماء الكتّاب', en: 'Names of writers' }, features }));
+    const value = crypto.sign('sha256', content, { key, dsaEncoding: 'ieee-p1363' }).toString('base64');
+    fs.writeFileSync(file, JSON.stringify({ content: content.toString('base64'), signature: { keyId: 'any', algorithm: 'ecdsa-p256-sha256', value } }));
+  };
+  const writer = page.frameLocator('iframe.host-frame').locator('article bdi');
+  await page.goto('/m/guest.announcements');
+  await writer.waitFor();
+  give(1, [{ module: 'guest.announcements', feature: 'writer-names', rules: [{ value: false, companies: [1] }] }]);
+  await page.goto('/modules');
+  await page.getByRole('button', { name: 'البحث عن تحديثات' }).click();
+  await page.getByText('اكتمل البحث عن التحديثات.').first().waitFor();
+  await card.getByRole('button', { name: 'مزايا يضبطها الناشر' }).click();
+  const features = page.getByRole('dialog');
+  await features.getByRole('row', { name: 'إظهار اسم الكاتب معطّلة من الناشر لهذه المنشأة' }).waitFor();
+  await features.getByRole('row', { name: /أسماء الكتّاب/ }).waitFor();
+  await check(page, errors);
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await page.goto('/m/guest.announcements');
+  await page.frameLocator('iframe.host-frame').getByRole('heading', { name: 'عنوان' }).waitFor();
+  expect(await writer.count()).toBe(0);
 
   /* Now everything that a hostile page would try. */
   const outside: string[] = [];

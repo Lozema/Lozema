@@ -40,6 +40,8 @@ public static class AdminCommands
                 return 0;
             case ["stop-module", var module]:
                 return await StopModuleAsync(app.Services, module);
+            case ["take-configuration", var publisher, var file]:
+                return await TakeConfigurationAsync(app.Services, publisher, file);
             case ["demo-data"]:
                 return await AddDemoDataAsync(app);
             case ["fetch-update", var folder]:
@@ -54,6 +56,7 @@ public static class AdminCommands
                       archive-audit                           move audit entries older than 12 months to the archive now
                       fetch-update <folder>                   fetch and check the newest version of this application; prints its commit and file
                       stop-module <id>                        stop an add-on module at once, also when nobody can sign in
+                      take-configuration <publisher> <file>   take the signed values that a publisher gives the features of its modules
                       demo-data                               add invented people, products and orders to a test database
                     """);
                 return 2;
@@ -70,6 +73,27 @@ public static class AdminCommands
             return 0;
         }
         catch (ModuleRefusalException error)
+        {
+            await Console.Error.WriteLineAsync(error.Message);
+            return 1;
+        }
+    }
+
+    /// <summary>For a server without a connection to the publisher. The running application follows within seconds.</summary>
+    public static async Task<int> TakeConfigurationAsync(IServiceProvider services, string publisher, string file)
+    {
+        try
+        {
+            var isNew = await services.GetRequiredService<ModuleConfigurations>().TakeAsync(publisher, await File.ReadAllBytesAsync(file), CancellationToken.None);
+            await Console.Out.WriteLineAsync(isNew ? "The configuration is in use." : "This configuration was in use already.");
+            return 0;
+        }
+        catch (ModuleRefusalException refusal)
+        {
+            await Console.Error.WriteLineAsync(string.Join(" ", refusal.Values));
+            return 1;
+        }
+        catch (IOException error)
         {
             await Console.Error.WriteLineAsync(error.Message);
             return 1;
