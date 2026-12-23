@@ -142,3 +142,85 @@ test.concurrent('a form that comes later is repaired too, and a disabled button 
   expect(await page.locator('[id="Later_Day"]').getAttribute('aria-required')).toBe('true');
   await page.close();
 });
+
+for (const { lang } of LANGUAGES)
+  test.concurrent(`a date is typed in either digits, ${lang}`, async () => {
+    const page = await open('bridge-fields', lang);
+    const field = page.locator('.field:nth-child(10) input');
+    const keys = await page.context().newCDPSession(page);
+    for (const [typed, shown] of [['٥١٢٢٠٢٦', '05/12/2026'], ['5122026', '05/12/2026'], ['۲۲/۱۲/۲۰۲۶', '22/12/2026']] as const) {
+      await field.fill('');
+      /* Playwright has no Arabic keys: these are the events that a real one sends. */
+      for (const key of typed) for (const type of ['keyDown', 'keyUp'] as const) await keys.send('Input.dispatchKeyEvent', { type, key, ...(type === 'keyDown' && { text: key }) });
+      expect([typed, await field.inputValue()]).toEqual([typed, shown]);
+    }
+    await field.fill('');
+    await page.evaluate(() => document.execCommand('insertText', false, '٠١/٠٢/٢٠٢٧'));
+    await field.blur();
+    expect(await field.inputValue()).toBe('01/02/2027');
+    await page.close();
+  });
+
+for (const { lang, dir } of LANGUAGES)
+  test.concurrent(`the calendar works with the keyboard and says what it shows, ${lang}`, async () => {
+    const page = await open('bridge-fields', lang);
+    const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+    const here = () => page.evaluate(() => document.activeElement!.getAttribute('aria-label'));
+    const field = page.locator('.field:nth-child(10) input');
+    await page.locator('.field:nth-child(10) .ui-datepicker-trigger').press('Enter');
+    const calendar = page.getByRole('dialog', { name: t('التقويم: تاريخ الطلب', 'Calendar: Order date'), exact: true });
+    await calendar.waitFor();
+    /* it stands below the start of the field */
+    const [box, under] = [(await field.boundingBox())!, (await calendar.boundingBox())!];
+    expect(Math.abs(dir === 'rtl' ? box.x + box.width - under.x - under.width : box.x - under.x)).toBeLessThan(2);
+    /* the day that the form filled in */
+    expect(await here()).toBe(t('الثلاثاء 22 ديسمبر 2026', 'Tuesday 22 December 2026'));
+    expect(await calendar.locator('[aria-pressed="true"]').count()).toBe(1);
+    const [next, back] = dir === 'rtl' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+    await page.keyboard.press(next!);
+    expect(await here()).toBe(t('الأربعاء 23 ديسمبر 2026', 'Wednesday 23 December 2026'));
+    await page.keyboard.press(back!);
+    await page.keyboard.press(back!);
+    await page.keyboard.press('ArrowDown');
+    expect(await here()).toBe(t('الاثنين 28 ديسمبر 2026', 'Monday 28 December 2026'));
+
+    /* Tab goes round: day, previous month, month, year, next month, day */
+    const round = [];
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press('Tab');
+      round.push(await here());
+    }
+    expect(round).toEqual([t('الشهر السابق', 'Previous month'), t('الشهر', 'Month'), t('السنة', 'Year'), t('الشهر التالي', 'Next month'), expect.stringContaining('22')]);
+    await page.keyboard.press('Shift+Tab');
+    expect(await here()).toBe(t('الشهر التالي', 'Next month'));
+    await page.keyboard.press('Enter');
+    expect(await calendar.locator('.flatpickr-day').nth(15).getAttribute('aria-label')).toContain('2027');
+
+    await page.keyboard.press('Escape');
+    expect(await calendar.isVisible()).toBe(false);
+    expect(await field.evaluate(node => node === document.activeElement)).toBe(true);
+    expect(await field.inputValue()).toBe('22/12/2026');
+
+    await page.locator('.field:nth-child(10) .ui-datepicker-trigger').press('Enter');
+    await page.keyboard.press(next!);
+    await page.keyboard.press('Enter');
+    expect(await field.inputValue()).toBe('23/12/2026');
+    await page.close();
+  });
+
+test.concurrent('Escape closes the calendar and leaves the dialog around it open', async () => {
+  const page = await open('bridge-dialog', 'ar');
+  await page.evaluate(() => {
+    const { Serenity: S } = window as unknown as Record<string, any>;
+    const field = document.querySelector('.modal .s-Form')!.appendChild(document.createElement('div'));
+    field.className = 'field';
+    void new S.DateEditor({ id: 'InDialog', element: (node: HTMLElement) => field.append(node) });
+  });
+  const calendar = page.locator('.modal .flatpickr-calendar');
+  await page.locator('.modal .ui-datepicker-trigger').click();
+  expect(await calendar.isVisible()).toBe(true);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  expect([await calendar.isVisible(), await page.locator('.modal.show').isVisible()]).toEqual([false, true]);
+  await page.close();
+});

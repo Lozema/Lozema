@@ -5,8 +5,6 @@
   const arabic = document.documentElement.lang === 'ar';
   const t = (ar, en) => (arabic ? ar : en);
   const at = name => document.querySelector(`[data-at="${name}"]`);
-  if (arabic) window.flatpickr.localize(window.flatpickr.l10ns.ar);
-  Object.assign(window.flatpickr.defaultConfig, { disableMobile: true });
   Object.assign(S.Culture, { dateOrder: 'dmy', dateFormat: 'dd/MM/yyyy', dateSeparator: '/', dateTimeFormat: 'dd/MM/yyyy HH:mm:ss' });
 
   /* The host sends these texts with every page; a page without a host has to say them itself. */
@@ -94,6 +92,15 @@
       ] });
       window.productCheck = new S.Validator(form, S.validateOptions({ invalidHandler() {} }));
       window.productCheck.form();
+    },
+    /* A fixed day, so that the picture does not change with the date. */
+    calendar() {
+      window.flatpickr.defaultConfig.now = new Date(2026, 11, 21);
+      const form = at('fields');
+      form.style.minBlockSize = '28rem';
+      field(form, t('موعد التسليم', 'Delivery time'), S.DateTimeEditor, {}, e => { e.value = '2026-12-22T10:30:00'; });
+      form.querySelector('.ui-datepicker-trigger').click();
+      for (const arrival of document.getAnimations()) arrival.finish();
     },
     actions() {
       const none = () => {};
