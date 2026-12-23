@@ -430,7 +430,8 @@
       "ProductPage": "Product page",
       "Texts": "Language and texts",
       "System": "System settings",
-      "SystemNote": "The session length, two-factor for everyone and outgoing email work. Company details and notifications are missing.",
+      "NoticesNote": "Works, and you choose what you get. None arrives by email before a mail server is set.",
+      "SystemNote": "The session length, two-factor for everyone and outgoing email work. Company details are missing.",
       "TextsNote": "Works. Other servers show changed texts after a restart.",
       "AuditLog": "Audit log",
       "AuditNote": "Works, with filters and the values before and after a change, with export and a chart by day. How long entries are kept is not decided yet.",
@@ -806,6 +807,38 @@
       "Failed": "That did not work",
       "OwnAccount": "This is your account",
       "OwnSessions": "End your sessions on the page of your devices."
+    },
+    "NoticeKinds": {
+      "AccessChangedName": "My roles or rights change",
+      "AccessChangedText": "{0} changed your roles or rights",
+      "SessionsEndedName": "An administrator ends my sessions",
+      "SessionsEndedText": "{0} ended a session of yours",
+      "InvitationAcceptedName": "Someone accepts my invitation",
+      "InvitationAcceptedText": "{0} accepted your invitation and has an account",
+      "MailFailedName": "An email cannot be sent",
+      "MailFailedText": "The email to {0} could not be sent"
+    },
+    "Notices": {
+      "Title": "Notifications",
+      "New": "new:",
+      "Unread": "Unread",
+      "ReadAll": "Mark all as read",
+      "Every": "All notifications",
+      "None": "No notifications.",
+      "Loading": "Loading…",
+      "NotLoaded": "The notifications could not be shown. Close the list and open it again.",
+      "Kept": "Kept for 90 days.",
+      "Older": "Show older",
+      "Choose": "Choose notifications",
+      "ChooseHelp": "Only for you.",
+      "Event": "Event",
+      "InApp": "In the app",
+      "ByEmail": "Email",
+      "NoAddress": "You get no email, because your account has no email address.",
+      "MailIsOff": "Email is turned off in the system. None arrives until an administrator turns it on.",
+      "Save": "Save",
+      "Saved": "Your choice is saved.",
+      "Open": "Open in Lozema"
     }
   },
   "Enums": {

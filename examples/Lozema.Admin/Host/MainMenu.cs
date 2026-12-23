@@ -1,6 +1,7 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
+using Lozema.Admin.Notices;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
@@ -30,6 +31,7 @@ public static class MainMenu
         new(ShellTexts.Administration, MailTexts.Title, "mail", "~/settings/mail", SettingsPermissions.System),
         new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read),
         new(ShellTexts.MyAccount, AccountTexts.Profile, "user", "~/account/profile"),
+        new(ShellTexts.MyAccount, NoticeTexts.Title, "bell", "~" + NoticePages.Address),
         new(ShellTexts.MyAccount, SettingsTexts.Appearance, "palette", "~/account/appearance"),
         new(ShellTexts.MyAccount, AccountTexts.Sessions, "clock", "~/account/sessions"),
         new(ShellTexts.MyAccount, SecondFactorTexts.Title, "shield", "~/account/second-factor"),

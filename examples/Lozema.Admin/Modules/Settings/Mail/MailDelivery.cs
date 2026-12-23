@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using Lozema.Admin.Notices;
 using Lozema.AspNetCore.Culture;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -12,7 +13,7 @@ namespace Lozema.Admin.Settings;
 /// Sends the letters of <see cref="MailOutbox"/>. Several servers can run it: each letter is taken by one. A server that stops
 /// in the middle leaves its letter to be taken again after a while, so in that rare case a person gets it twice and never not at all.
 /// </summary>
-public sealed partial class MailDelivery(ISqlConnections connections, MailSettings settings, MailOutbox outbox, ILogger<MailDelivery> log) : BackgroundService
+public sealed partial class MailDelivery(ISqlConnections connections, MailSettings settings, MailOutbox outbox, NoticeStore notices, ILogger<MailDelivery> log) : BackgroundService
 {
     private static readonly TimeSpan Pause = TimeSpan.FromSeconds(15);
     /// <summary>How many minutes to wait after each failure. After the last one the letter counts as failed.</summary>
@@ -138,6 +139,8 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
             UPDATE "MailMessages" SET "LastError" = left(@error, 500), "FailedDate" = CASE WHEN @gaveUp THEN now() END, "NextTryDate" = now() + make_interval(mins => @wait)
             WHERE "MailMessageId" = @MailMessageId
             """, new { letter.MailMessageId, error, gaveUp, wait = gaveUp ? 0 : Waits[letter.Tries - 1] });
+        if (gaveUp)
+            notices.TellEveryoneWith(connection, NoticeKinds.MailFailed, null, "/settings/mail", letter.ToAddress);
     }
 
     private static MimeMessage Write(MailServer server, string toAddress, string? toName, string subject, MailContent content)
