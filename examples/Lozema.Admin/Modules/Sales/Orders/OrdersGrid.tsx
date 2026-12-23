@@ -121,7 +121,8 @@ export class OrdersGrid extends FilteredGrid<Order, Filters, Options> {
 
   private footerOf(column: string): DocumentFragment {
     const cell = document.createDocumentFragment();
-    if (this.sum === null) return cell;
+    /* The grid draws its first footer before this class has its fields. */
+    if (this.sum == null) return cell;
     if (column === (this.isPhone ? 'OrderId' : 'CustomerName')) cell.append(say('Site.Orders.AllResults'), ' ');
     if (column === (this.isPhone ? 'OrderId' : 'Total')) cell.append(drawn(<strong>{money(this.sum)}</strong>));
     return cell;
