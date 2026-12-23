@@ -13,6 +13,26 @@
         "UpdateDate": "آخر تعديل",
         "UpdateUserId": "آخر من عدّله"
       }
+    },
+    "Sales": {
+      "Category": {
+        "InsertDate": "تاريخ الإنشاء",
+        "InsertUserId": "أنشأه",
+        "UpdateDate": "آخر تعديل",
+        "UpdateUserId": "آخر من عدّله"
+      },
+      "Product": {
+        "InsertDate": "تاريخ الإنشاء",
+        "InsertUserId": "أنشأه",
+        "UpdateDate": "آخر تعديل",
+        "UpdateUserId": "آخر من عدّله"
+      },
+      "Order": {
+        "InsertDate": "تاريخ الإنشاء",
+        "InsertUserId": "أنشأه",
+        "UpdateDate": "آخر تعديل",
+        "UpdateUserId": "آخر من عدّله"
+      }
     }
   }
 }
