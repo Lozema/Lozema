@@ -188,7 +188,9 @@
         "UpdateDate": "Last changed",
         "UpdateUserId": "Last changed by",
         "CustomerEmail": "Customer email",
-        "CustomerLanguage": "Language of customer messages"
+        "CustomerLanguage": "Language of customer messages",
+        "Discount": "Discount",
+        "Shipping": "Shipping"
       },
       "OrderLine": {
         "EntityPlural": "Order items",
@@ -220,6 +222,26 @@
         "InsertUserId": "Created by",
         "UpdateDate": "Last changed",
         "UpdateUserId": "Last changed by"
+      },
+      "Refund": {
+        "EntityPlural": "Refunds",
+        "EntitySingular": "Refund",
+        "RefundId": "Refund number",
+        "OrderId": "Order",
+        "CustomerName": "Customer",
+        "OrderVersion": "Version of the order",
+        "Amount": "Amount",
+        "Status": "Status",
+        "Reason": "Reason",
+        "RequestedDate": "Requested",
+        "RequestedUserId": "Number of who requested it",
+        "RequestedBy": "Requested by",
+        "DecidedDate": "Decided",
+        "DecidedBy": "Decided by",
+        "DecisionReason": "Reason for refusing",
+        "CompletedDate": "Recorded as paid",
+        "Method": "Paid back by",
+        "Reference": "Transfer reference"
       }
     },
     "Settings": {
@@ -228,7 +250,10 @@
         "EntitySingular": "System settings",
         "NeedsSecondStep": "Two-factor for everyone",
         "SessionMinutes": "Session length without activity, in minutes",
-        "SystemSettingsId": "ID"
+        "SystemSettingsId": "ID",
+        "ShippingRefund": "Shipping paid back",
+        "RefundsDamaged": "Damaged returns paid back",
+        "RefundNeedsSecond": "Refund approved by another person"
       },
       "Company": {
         "ArabicName": "Arabic name",
@@ -309,7 +334,9 @@
         "ShipmentId": "Shipment",
         "ReturnId": "Return",
         "Reason": "Reason",
-        "Username": "User"
+        "Username": "User",
+        "QuarantineChange": "Quarantine +/−",
+        "QuarantineAfter": "Quarantine after"
       }
     }
   },
@@ -344,7 +371,10 @@
     "Inventory:": "Stock",
     "Inventory:View": "See stock and its movements",
     "Inventory:Warehouses": "Add and edit warehouses",
-    "Orders:Edit": "Add orders and edit drafts"
+    "Orders:Edit": "Add orders and edit drafts",
+    "Orders:Payments": "Record customer payments and request refunds",
+    "Orders:ApproveRefunds": "Give or refuse the financial approval of a refund",
+    "Orders:CompleteRefunds": "Record that a refund was paid to the customer"
   },
   "Site": {
     "Account": {
@@ -505,7 +535,14 @@
       "Saved": "The settings are saved.",
       "SetUpNow": "Two-factor is required for every user. Turn it on to continue.",
       "CannotTurnOff": "Two-factor is required for every user, so it cannot be turned off.",
-      "OffByDefault": "Default: off."
+      "OffByDefault": "Default: off.",
+      "OnByDefault": "Default: on.",
+      "ShippingRefund": "Paying shipping back to the customer",
+      "ShippingRefundHelp": "If the whole order is cancelled before anything is shipped, the customer never pays for shipping.",
+      "RefundsDamaged": "Pay back damaged returns",
+      "RefundsDamagedHelp": "When off, an approved return counts for the customer only with what can be sold again.",
+      "RefundNeedsSecond": "Refunds need another person",
+      "RefundNeedsSecondHelp": "Whoever requested the refund, or cancelled the paid order or approved its return, does not approve it."
     },
     "Settings": {
       "Appearance": "Appearance",
@@ -564,12 +601,12 @@
       "AddOnsNote": "Installing, agreeing, updating, going back to an older version, turning on and off, and removing work. Modules of others than trusted publishers run in a closed process, where the server allows that.",
       "AuditNote": "Works, with filters, the values before and after a change, export, a chart by day, the archive, the retention period and holds. No entry is deleted.",
       "ProductsNote": "Searching, filters, details, export, import from Excel and CSV, and changing the status of several products or deleting them work, on computer and phone.",
-      "OrdersNote": "The list, the export and the steps of an order work, with reserved stock, shipping, cancelling and returns in whole or in part. The customer is written to when the order holds an email; no message leaves before the mail server is set up. No money is paid back yet.",
+      "OrdersNote": "The list, the export and the steps of an order work, with reserved stock, shipping, cancelling and returns in whole or in part. The customer is written to when the order holds an email; no message leaves before the mail server is set up. Payments and refunds are recorded and approved here; no money leaves from here.",
       "PeopleNote": "Accounts, roles, rights and invitations work. Invitations leave by email once a mail server is set.",
       "ProductPageNote": "Adding, editing, images and the history work in both layouts, Tabbed and Classic. The proposed fields wait for the owner.",
       "DashboardNote": "The figures, the sales chart, latest orders, best-selling categories and products to restock are real.",
       "Stock": "Stock and warehouses",
-      "StockNote": "Quantities on hand, reserved and available for each warehouse work, with receiving, counting, moving, the list of movements and its export.",
+      "StockNote": "Quantities on hand, reserved and available for each warehouse work, with receiving, counting, moving, damaged goods in quarantine, the list of movements and its export.",
       "NoticesNote": "Works, and you choose what you get. None arrives by email before a mail server is set."
     },
     "AddOns": {
@@ -909,7 +946,14 @@
       "ReturnedGoods": "Return",
       "ReturnStatus": "Status of the return",
       "Reason": "Reason",
-      "OrderedGoods": "Items"
+      "OrderedGoods": "Items",
+      "Quarantined": "Quarantine",
+      "AdjustedTotal": "Total after adjustments",
+      "PaymentReceived": "Payment received",
+      "PaymentVoided": "Payment record taken back",
+      "RefundRequested": "Refund requested",
+      "RefundStatus": "Refund status",
+      "RefundReference": "Transfer reference"
     },
     "SavedViews": {
       "NameTaken": "There is a view with this name.",
@@ -992,7 +1036,7 @@
       "ConfirmDelivery": "Confirm delivery",
       "Cancel": "Cancel order",
       "CancelQuestion": "Cancel order {0}?",
-      "CancelMeaning": "This cannot be undone. What is reserved can be sold again. The amount of the order does not change.",
+      "CancelMeaning": "This cannot be undone. What is reserved can be sold again. The customer owes less, and a refund is requested for what was paid.",
       "Keep": "Keep order",
       "Cancelled": "This order was cancelled",
       "CancelledMeaning": "It is not counted in the sales.",
@@ -1025,10 +1069,10 @@
       "Reason": "Reason",
       "Receive": "It has arrived",
       "Inspect": "Record inspection",
-      "InspectMeaning": "Enter how many of each product can be sold again. The rest is damaged and stays out of the stock.",
+      "InspectMeaning": "Enter how many of each product can be sold again. The rest goes into quarantine on approval and is not sold.",
       "Approve": "Approve and restock",
       "ApproveQuestion": "Approve return {0}?",
-      "ApproveMeaning": "What can be sold again goes back to the stock. This cannot be undone.",
+      "ApproveMeaning": "What can be sold again goes back to the stock, and the damaged part into quarantine. The total of the order gets lower, and a refund is requested for what was paid. This cannot be undone.",
       "Refuse": "Refuse",
       "RefuseQuestion": "Refuse return {0}?",
       "RefuseMeaning": "Nothing goes back to the stock, and the same products can be returned again.",
@@ -1307,7 +1351,14 @@
       "WarehouseInUse": "The warehouse has goods or unfinished returns. Move or finish them, then switch it off.",
       "DefaultStays": "The default warehouse cannot be switched off. Choose another default first.",
       "ProductDeleted": "The product was deleted.",
-      "RequestReused": "This request was sent before with other content. Reload the page."
+      "RequestReused": "This request was sent before with other content. Reload the page.",
+      "Quarantined": "Quarantine",
+      "Restore": "Bring back from quarantine",
+      "Scrap": "Scrap from quarantine",
+      "RestoreMeaning": "The quantity leaves quarantine and can be sold again.",
+      "ScrapMeaning": "The quantity leaves quarantine and does not return to the stock.",
+      "InQuarantine": "In quarantine: {0}",
+      "NotInQuarantine": "Only {0} in quarantine."
     },
     "Invitations": {
       "Title": "Invitations",
@@ -1455,7 +1506,9 @@
       "UpdateAvailableName": "A newer version",
       "UpdateAvailableText": "A newer version of {0} is available: {1}",
       "UpdateFailedName": "An automatic update failed",
-      "UpdateFailedText": "The automatic update of the module {0} to version {1} failed, and the version before stayed"
+      "UpdateFailedText": "The automatic update of the module {0} to version {1} failed, and the version before stayed",
+      "RefundRequestedName": "A refund waits for approval",
+      "RefundRequestedText": "The refund of {0} for order {1} needs a financial approval"
     },
     "Notices": {
       "Title": "Notifications",
@@ -1582,6 +1635,20 @@
       "NoAddress": "The order has no customer email, so nothing is sent.",
       "NoMessages": "No message to the customer has been written yet.",
       "AddressHelp": "Messages that have not been sent yet go to the new address. If you remove the address, they are cancelled."
+    },
+    "OrderMoney": {
+      "InvalidAmount": "Enter an amount above zero, with at most two decimals.",
+      "InvalidDay": "Choose the day of the payment. It cannot be in the future.",
+      "ReferenceNeeded": "Enter the transfer reference, up to 100 characters.",
+      "MoreThanOpen": "The customer owes only {0}.",
+      "MoreThanOwed": "Only {0} is owed to the customer without a refund request.",
+      "NoSuchPayment": "The payment does not exist, or its record was already taken back.",
+      "PaymentRefunded": "A refund request depends on this payment. Refuse the request first. After the money was paid back, the record stays.",
+      "InvalidRefundStep": "This step is not possible for the refund now.",
+      "NeedsSecondPerson": "You requested this refund, so another person approves it. The system settings can change that.",
+      "HasPayments": "A payment is recorded for this order, so it cannot become a draft again. Take the record back first.",
+      "InvalidDiscount": "Enter a discount of zero or more, with at most two decimals and not above the sum of the products.",
+      "InvalidShipping": "Enter shipping of zero or more, with at most two decimals."
     }
   },
   "Enums": {
@@ -1628,7 +1695,31 @@
       "Release": "Released",
       "Shipment": "Shipped",
       "Return": "Approved return",
-      "Removed": "Product deleted"
+      "Removed": "Product deleted",
+      "Quarantine": "Damaged, to quarantine",
+      "Restore": "Back from quarantine",
+      "Scrap": "Scrapped"
+    },
+    "Sales.RefundStatus": {
+      "Requested": "Waiting for approval",
+      "Approved": "Approved",
+      "Refused": "Refused",
+      "Completed": "Paid back"
+    },
+    "Sales.ShippingRefund": {
+      "Unshipped": "Only if the whole order is cancelled before anything is shipped",
+      "Complete": "If the whole order is cancelled or returned",
+      "Proportional": "In proportion to the value of what is cancelled or returned"
+    },
+    "Sales.MoneyKind": {
+      "Cancel": "Cancellation",
+      "Return": "Return",
+      "Payment": "Payment from the customer",
+      "Void": "Payment record taken back",
+      "Requested": "Refund requested",
+      "Approved": "Refund approved",
+      "Refused": "Refund refused",
+      "Completed": "Paid back to the customer"
     }
   },
   "Forms": {
