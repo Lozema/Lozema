@@ -49,6 +49,10 @@ const base = (w, lang) => `<main class="x-base"><h1>${w.h1}</h1><h2>${w.h2}</h2>
 <div class="lz-scope" lang="${lang === 'ar' ? 'en' : 'ar'}" dir="${lang === 'ar' ? 'ltr' : 'rtl'}" data-lz-theme="azure-dark"><h2>${w.other}</h2><button autofocus>${w.other}</button></div></main>`;
 const baseLayout = '.x-base{padding:var(--lozema-page-gap)}.x-base>*{margin-block-end:1rem}.x-base .lz-scope{padding:1rem}.x-base table{inline-size:auto}.x-base button{background:none}';
 
+/* The logo in the header and on its own. */
+const logo = t => `<header class="x-top"><a class="lz-logo lz-logo-header" href="#x" aria-label="Lozema"></a></header><main class="x-base"><h1>${t.title}</h1><span class="lz-logo" role="img" aria-label="Lozema"></span></main>`;
+const logoLayout = '.x-top{display:flex;block-size:var(--lozema-header-height);background:var(--lozema-header-bg)}.x-base{padding:var(--lozema-page-gap)}';
+
 /** The pages of one checkout. `root` is its folder; its design must be built. */
 export function scenes(root) {
   const file = path.join(root, 'src/Lozema.Core/dist/lozema-core.css');
@@ -58,5 +62,6 @@ export function scenes(root) {
   const list = [{ name: 'shared-values', html: lang => `${link}<style>${layout}</style>${sheet(text[lang], colors)}` }];
   /* A checkout from before the base has nothing to compare it with. */
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/base'))) list.push({ name: 'base', html: lang => `${link}<style>${baseLayout}</style>${base(words[lang], lang)}` });
+  if (fs.existsSync(path.join(root, 'src/Lozema.Core/logo'))) list.push({ name: 'logo', html: lang => `${link}<style>${logoLayout}</style>${logo(text[lang])}` });
   return list;
 }
