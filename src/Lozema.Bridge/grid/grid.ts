@@ -14,7 +14,14 @@ export interface GridView {
   getGrouping?(): unknown[] | null;
 }
 
+/** The part of the framework's list view that makes groups. */
+export interface GroupView<Row> {
+  getGroupItemMetadataProvider(): object;
+  setGrouping(groups: { getter: string; format: (context: { item: { value: unknown; rows?: Row[]; groups?: unknown[] | null } }) => Node | string }[]): void;
+}
+
 export interface Grid {
+  registerPlugin(plugin: object): void;
   getContainerNode(): HTMLElement;
   getCanvases(): ArrayLike<HTMLElement>;
   getColumns(): GridColumn[];

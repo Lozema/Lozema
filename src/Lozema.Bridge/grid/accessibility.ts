@@ -65,6 +65,7 @@ export function describeGrid(grid: Grid): () => void {
      replaced the cell that had it. */
   let entry: HTMLElement | null = null;
   let focused: Element | null = null;
+  let focusedRow: string | undefined;
   function moveEntry(): void {
     if (!cellByCell) return;
     const next = grid.getActiveCellNode() ?? firstCell();
@@ -155,12 +156,19 @@ export function describeGrid(grid: Grid): () => void {
       }
   }
 
+  /* The grid draws the line of a group again when it is opened or closed, and the arrow that was pressed is gone. */
+  function keepToggle(): void {
+    if (!focused?.matches('.slick-group-toggle') || focused.isConnected || document.activeElement !== document.body) return;
+    container.querySelector<HTMLElement>(`.slick-row[data-row="${focusedRow}"] .slick-group-toggle`)?.focus({ preventScroll: true });
+  }
+
   const observer = new MutationObserver(() => update());
   function update(): void {
     observer.disconnect();
     describeName();
     describeHead();
     describeRows();
+    keepToggle();
     moveEntry();
     for (const { nodes, options } of watched) for (const node of nodes) observer.observe(node, options);
   }
@@ -170,6 +178,7 @@ export function describeGrid(grid: Grid): () => void {
   const onFocus = (e: FocusEvent) => {
     const cell = e.target as HTMLElement;
     focused = cell;
+    focusedRow = cell.closest<HTMLElement>('.slick-row')?.dataset['row'];
     if (!cellByCell || !cell.classList.contains('slick-cell') || cell === grid.getActiveCellNode()) return;
     const place = columnsOf(cell.className);
     if (place) grid.setActiveCell(rowOf(cell), place.first);
@@ -179,8 +188,11 @@ export function describeGrid(grid: Grid): () => void {
     const now = document.activeElement;
     if (cellByCell && (now === document.body || now?.classList.contains('slick-cell'))) grid.getActiveCellNode()?.focus({ preventScroll: true });
   };
-  /* A cell that is taken out of the page keeps its mark, so that its successor gets the focus. */
-  const onBlur = () => { if (focused?.isConnected && document.hasFocus()) focused = null; };
+  /* A cell that is taken out of the page keeps its mark, so that its successor gets the focus. The browser tells the loss before it takes the cell out. */
+  const onBlur = () => {
+    const left = focused;
+    if (document.hasFocus()) queueMicrotask(() => { if (focused === left && left?.isConnected) focused = null; });
+  };
   container.addEventListener('focusin', onFocus);
   container.addEventListener('focusout', onBlur);
   container.addEventListener('click', onClick);

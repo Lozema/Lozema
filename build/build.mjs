@@ -73,6 +73,7 @@ async function buildBridge() {
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge': path.join(dir, 'index.css') }, minify: true, banner: { css: '/* Lozema, MIT License. Contains flatpickr, MIT License */' } });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-print': path.join(dir, 'theme/print.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge': path.join(dir, 'index.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-lists': path.join(dir, 'lists.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
   /* From the source of the core, so that only what is used comes along. */
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge.global': path.join(dir, 'global.ts') }, format: 'iife', minify: true, alias: { '@lozema/core': path.join(ROOT, 'src/Lozema.Core/index.ts') } });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-react': path.join(dir, 'react/index.ts') }, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core', '@lozema/react'] });
@@ -99,7 +100,38 @@ async function buildAdmin() {
       build.onLoad({ filter: /.*/, namespace: 'page' }, () => ({ contents: 'module.exports = globalThis.Serenity;' }));
     },
   };
-  await esbuild.build({ ...shared, entryPoints: pages.map(file => path.join(dir, 'Modules', file)), outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromPage] });
+  /* What a package offers to one page would be loaded by all of them, because a built package is one file. So the scripts take the React package from its
+     sources, and a part that only one folder of pages uses straight from its own file. The common parts stay together: many small files load slower. */
+  const react = path.join(ROOT, 'src/Lozema.React');
+  const { exports: parts } = JSON.parse(fs.readFileSync(path.join(react, 'package.json'), 'utf8'));
+  const homes = new Map();
+  for (const [, names, file] of fs.readFileSync(path.join(react, 'index.ts'), 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm))
+    for (const name of names.split(',')) homes.set(name.trim().split(' as ').at(-1), file);
+  const TAKEN = /^import \{([^}]*)\} from '(?:@lozema\/react|\.\.\/index)';/gm;
+  const namesIn = list => list.split(',').map(name => name.trim()).filter(name => name && !name.startsWith('type '));
+  const users = new Map();
+  for (const folder of [path.join(dir, 'Modules'), react])
+    for (const file of fs.readdirSync(folder, { recursive: true }).filter(one => /\.tsx?$/.test(one) && !one.includes('node_modules')))
+      for (const [, list] of fs.readFileSync(path.join(folder, file), 'utf8').matchAll(TAKEN))
+        for (const name of namesIn(list).map(one => one.split(' as ')[0])) users.set(homes.get(name), (users.get(homes.get(name)) ?? new Set()).add(path.dirname(path.join(folder, file))));
+  const isRareFile = file => { const [one, ...more] = users.get(file) ?? []; return one !== undefined && !more.length && one.startsWith(path.join(dir, 'Modules')) && !one.endsWith('Shared'); };
+  const isRare = name => isRareFile(homes.get(name));
+  const fromSource = {
+    name: 'react-package-from-source',
+    setup(build) {
+      build.onResolve({ filter: /^@lozema\/react(\/|$)/ }, ({ path: name }) => ({ path: path.join(react, parts[name.replace('@lozema/react', '.')].types), sideEffects: false }));
+      build.onLoad({ filter: /Lozema\.React.index\.ts$/ }, ({ path: file }) => ({ loader: 'ts', contents: fs.readFileSync(file, 'utf8').replace(/^export .* from '([^']+)';$/gm, (line, from) => (isRareFile(from) ? '' : line)) }));
+      build.onLoad({ filter: /Modules.*\.tsx?$/ }, ({ path: file }) => ({
+        loader: file.endsWith('x') ? 'tsx' : 'ts',
+        contents: fs.readFileSync(file, 'utf8').replace(TAKEN, (_, list) => {
+          const names = namesIn(list);
+          const common = names.filter(name => !isRare(name));
+          return [...(common.length ? [`import { ${common.join(', ')} } from '@lozema/react';`] : []), ...names.filter(isRare).map(name => `import { ${name} } from ${JSON.stringify(path.join(react, homes.get(name)))};`)].join(' ');
+        }),
+      }));
+    },
+  };
+  await esbuild.build({ ...shared, entryPoints: pages.map(file => path.join(dir, 'Modules', file)), outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromPage, fromSource] });
 }
 
 const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildExamples, 'docs/library/examples/main.tsx'], [buildBridge, 'src/Lozema.Bridge/index.css'], [buildAdmin, 'examples/Lozema.Admin/package.json']];

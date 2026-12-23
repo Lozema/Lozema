@@ -6,6 +6,7 @@
   "license": "MIT",
   "type": "module",
   "dependencies": {
+    "@lozema/bridge": "workspace:*",
     "@lozema/core": "workspace:*",
     "@lozema/react": "workspace:*"
   },

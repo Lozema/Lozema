@@ -5,12 +5,16 @@ namespace Lozema.Admin.Host.Services;
 /// <summary>
 /// A list whose search box follows the Arabic rules. Every typed word must be in one of the quick search fields, in any order.
 /// Fields that are not texts, such as numbers, are compared with everything that was typed, as usual.
+/// A condition that a text contains something follows the same rules.
 /// </summary>
 public abstract class SearchListHandler<TRow>(IRequestContext context) : ListRequestHandlerAsync<TRow>(context)
     where TRow : class, IRow, new()
 {
     /// <summary>Texts to search besides the quick search fields, in SQL as their index is written, unless the request names one field.</summary>
     protected virtual IEnumerable<string> OtherTexts => [];
+
+    protected override BaseCriteria ReplaceFieldExpressions(BaseCriteria criteria) =>
+        new SearchedConditions(Row, Permissions, Connection.GetDialect(), lookupAccessMode, ToCriteria, AllowFilterField).Process(criteria);
 
     protected override void ApplyContainsText(SqlQuery query, string? containsText)
     {
