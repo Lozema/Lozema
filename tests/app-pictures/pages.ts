@@ -28,6 +28,8 @@ export const SCENES: Scene[] = [
   { name: 'product-classic', address: '/products/{product}', look: { layout: 'classic' } },
   { name: 'orders', address: '/orders' },
   { name: 'order', address: '/orders/{order}' },
+  { name: 'stock-movements', address: '/stock-movements' },
+  { name: 'warehouses', address: '/warehouses' },
   { name: 'reports', address: '/reports' },
   { name: 'people', address: '/people' },
   { name: 'person-activity', address: '/people/{person}/activity' },
