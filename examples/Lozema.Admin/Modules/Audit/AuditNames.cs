@@ -12,6 +12,18 @@ public sealed class AuditNames
     /// <summary>Fields that belong to no table, the same for every type.</summary>
     public required IReadOnlyDictionary<string, string> Fields { get; init; }
     public required IReadOnlyDictionary<string, string> Rights { get; init; }
+
+    /// <summary>One changed field in one line, for a file: the name of the field, the value before and the value after.</summary>
+    public string Describe(string recordType, FieldChange change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        var type = Types.GetValueOrDefault(recordType);
+        var field = type?.Fields.GetValueOrDefault(change.Field) ?? Fields.GetValueOrDefault(change.Field) ?? change.Field;
+        return change.Type == FieldChange.Secret ? field : $"{field}: {Shown(change.Old, change.OldText)} → {Shown(change.New, change.NewText)}";
+
+        string Shown(object? value, string? text) => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) is { Length: > 0 } stored
+            ? text ?? type?.Values.GetValueOrDefault(change.Field)?.GetValueOrDefault(stored) ?? Rights.GetValueOrDefault(stored) ?? stored : "—";
+    }
 }
 
 public sealed class AuditTypeNames
@@ -31,7 +43,8 @@ public sealed class AuditNamesReader(ITypeSource types, IPermissionKeyLister rig
         Fields = TextsOf(typeof(AuditFieldTexts)),
         Rights = rights.ListPermissionKeys(includeRoles: false).ToDictionary(key => key, key => texts.TryGet("Permission." + key) ?? key),
         Types = types.GetTypesWithInterface(typeof(IRow))
-            .Where(type => !type.IsAbstract && type.GetCustomAttribute<DataAuditLogAttribute>() is { Value: true })
+            // The log itself is there too, because its export has an entry.
+            .Where(type => !type.IsAbstract && (type == typeof(AuditEntryRow) || type.GetCustomAttribute<DataAuditLogAttribute>() is { Value: true }))
             .Select(type => (IRow)Activator.CreateInstance(type)!)
             .ToDictionary(row => row.GetFields().RowIdentifier, NamesOf),
     };

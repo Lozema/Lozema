@@ -1,0 +1,146 @@
+using System.Data;
+using System.Text;
+using ClosedXML.Excel;
+using Lozema.Admin.Audit;
+using Lozema.AspNetCore.Culture;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Lozema.Admin.Host.Services;
+
+/// <summary>The request of the list that is on the screen, with the same search, filters and order.</summary>
+/// <remarks>TimeZone is where the reader is, such as Asia/Riyadh. Every moment is written in it, as on the screen.</remarks>
+public sealed class ExportRequest : ListRequest
+{
+    /// <summary><see cref="ListExport.Excel"/> or <see cref="ListExport.Csv"/>.</summary>
+    public string? Format { get; set; }
+}
+
+/// <param name="Value">A text, a number, or a moment in UTC as a <see cref="DateTime"/>.</param>
+public sealed record ExportColumn<TRow>(string Title, Func<TRow, object?> Value);
+
+/// <summary>
+/// A list as a file (SEC-13, AR-38, AR-40). The rows come from the handler of the list itself, so a file holds only what its
+/// reader may see. A text that a spreadsheet would run as a formula is made harmless, and every export is in the audit log.
+/// </summary>
+public sealed class ListExport(ITextLocalizer texts, AuditLog log, TimeProvider clock)
+{
+    public const string Excel = "xlsx";
+    public const string Csv = "csv";
+    /// <summary>A longer list is refused, and never cut off without a word.</summary>
+    public const int Most = 20_000;
+    private const string MomentForm = "dd/mm/yyyy hh:mm";
+    private const int WidestColumn = 60;
+
+    public async Task<FileContentResult> WriteAsync<TRow>(IUnitOfWork uow, ExportRequest request, IListHandlerAsync<TRow> list, string fileName,
+        IReadOnlyList<ExportColumn<TRow>> columns, CancellationToken cancellationToken) where TRow : class, IRow, new()
+    {
+        ArgumentNullException.ThrowIfNull(uow);
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(list);
+        if (request.Format is not (Excel or Csv))
+            throw new ValidationError("InvalidFormat", nameof(request.Format), "Format is xlsx or csv.");
+        if (request.TimeZone is not { Length: > 0 and < 100 } name || !TimeZoneInfo.TryFindSystemTimeZoneById(name, out var zone))
+            throw new ValidationError("InvalidTimeZone", nameof(request.TimeZone), "TimeZone is a name such as Asia/Riyadh.");
+        var found = await list.ListAsync(uow.Connection, new ListRequest
+        {
+            ContainsText = request.ContainsText,
+            EqualityFilter = request.EqualityFilter,
+            Criteria = request.Criteria,
+            Sort = request.Sort,
+            Take = Most + 1,
+            ExcludeTotalCount = true,
+        }, cancellationToken);
+        if (found.Entities.Count > Most)
+            throw new ValidationError("TooMany", null, string.Format(CultureInfo.CurrentCulture, ExportTexts.TooMany.ToString(texts), Most.ToString("N0", CultureInfo.InvariantCulture)));
+
+        var rows = found.Entities.Select(row => columns.Select(column => Shown(column.Value(row), zone)).ToList()).ToList();
+        var titles = columns.Select(column => column.Title).ToList();
+        log.Write(uow.Connection, nameof(AuditActionTexts.Export), new TRow().GetFields().RowIdentifier, "*", null,
+        [
+            new() { Field = nameof(AuditFieldTexts.ExportedRecords), Type = FieldChange.Number, New = rows.Count },
+            new() { Field = nameof(AuditFieldTexts.ExportFormat), Type = FieldChange.Text, New = request.Format },
+        ]);
+        var today = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return request.Format == Excel
+            ? new(ExcelOf(titles, rows), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") { FileDownloadName = $"{fileName}-{today}.xlsx" }
+            : new(CsvOf(titles, rows), "text/csv; charset=utf-8") { FileDownloadName = $"{fileName}-{today}.csv" };
+    }
+
+    private static object? Shown(object? value, TimeZoneInfo zone) => value is DateTime moment
+        ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(moment, DateTimeKind.Utc), zone) : value;
+
+    /// <summary>Whether a spreadsheet may take a text for a formula or a command.</summary>
+    private static bool IsRisky(string text) => text.TrimStart(' ') is [var first, ..] && first is '=' or '+' or '-' or '@' or '\t' or '\r' or '\n' or '＝' or '＋' or '－' or '＠';
+
+    private static byte[] ExcelOf(List<string> titles, List<List<object?>> rows)
+    {
+        using var book = new XLWorkbook();
+        var sheet = book.AddWorksheet("1");
+        sheet.RightToLeft = LozemaCultures.Direction(CultureInfo.CurrentUICulture) == "rtl";
+        for (var column = 0; column < titles.Count; column++)
+        {
+            sheet.Cell(1, column + 1).SetValue(titles[column]);
+            var widest = titles[column].Length;
+            for (var row = 0; row < rows.Count; row++)
+            {
+                var cell = sheet.Cell(row + 2, column + 1);
+                switch (rows[row][column])
+                {
+                    case null or "":
+                        continue;
+                    case DateTime moment:
+                        cell.SetValue(moment).Style.DateFormat.Format = MomentForm;
+                        widest = Math.Max(widest, MomentForm.Length);
+                        break;
+                    case string text:
+                        cell.SetValue(text);
+                        if (IsRisky(text))
+                            cell.Style.IncludeQuotePrefix = true;
+                        widest = Math.Max(widest, text.Length);
+                        break;
+                    case var number:
+                        cell.SetValue(Convert.ToDecimal(number, CultureInfo.InvariantCulture));
+                        if (number is decimal)
+                            cell.Style.NumberFormat.Format = "#,##0.00";
+                        break;
+                }
+            }
+            sheet.Column(column + 1).Width = Math.Clamp(widest + 3, 12, WidestColumn);
+        }
+        sheet.Row(1).Style.Font.Bold = true;
+        sheet.SheetView.FreezeRows(1);
+        using var file = new MemoryStream();
+        book.SaveAs(file);
+        return file.ToArray();
+    }
+
+    private static byte[] CsvOf(List<string> titles, List<List<object?>> rows)
+    {
+        var text = new StringBuilder();
+        foreach (var row in rows.Prepend([.. titles]))
+            text.AppendJoin(',', row.Select(CellOf)).Append("\r\n");
+        // Excel knows the encoding only by this mark, and shows Arabic wrongly without it.
+        return [.. Encoding.UTF8.Preamble, .. Encoding.UTF8.GetBytes(text.ToString())];
+    }
+
+    private static string CellOf(object? value) => value switch
+    {
+        null => "",
+        DateTime moment => moment.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
+        string text => Quoted(IsRisky(text) ? "'" + text : text),
+        _ => Convert.ToString(value, CultureInfo.InvariantCulture)!,
+    };
+
+    private static string Quoted(string text) => text.AsSpan().IndexOfAny(",\"\r\n") >= 0 ? $"\"{text.Replace("\"", "\"\"", StringComparison.Ordinal)}\"" : text;
+}
+
+/// <summary>The words of every page that exports. A page reads them as <c>Site.Export.*</c>.</summary>
+[NestedLocalTexts(Prefix = "Site.Export.")]
+public static class ExportTexts
+{
+    public static readonly LocalText Export = "تصدير";
+    public static readonly LocalText ToExcel = "ملف Excel";
+    public static readonly LocalText ToCsv = "ملف CSV";
+    public static readonly LocalText Done = "نزل الملف: {0}";
+    public static readonly LocalText TooMany = "القائمة أطول من {0} سجل. ضيّق البحث أو الفترة ثم صدّر.";
+}

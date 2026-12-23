@@ -17,6 +17,9 @@ export abstract class FilteredGrid<Item, Filters, Options extends { filters: Fil
     return true;
   }
 
+  /** What the list shows now, on all its pages. */
+  exportRequest(): ListRequest { return { ...this.toRequest(this.options.filters), Sort: this.view.sortBy }; }
+
   filterBy(filters: Filters) {
     this.options.filters = filters;
     this.view.seekToPage = 1;

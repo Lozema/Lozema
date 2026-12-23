@@ -33,5 +33,15 @@ public static class AccountTexts
     public static readonly LocalText ConfirmPassword = "تأكيد كلمة المرور";
     public static readonly LocalText ConfirmPasswordHelp = "أدخل كلمة مرورك مرة أخرى قبل تغيير المستخدمين أو الأدوار أو الصلاحيات.";
     public static readonly LocalText ConfirmPasswordFirst = "أكّد كلمة مرورك أولًا، ثم حاول مرة أخرى.";
+    public static readonly LocalText Profile = "الاسم والبريد الإلكتروني";
+    public static readonly LocalText DisplayName = "الاسم المعروض";
+    public static readonly LocalText Email = "البريد الإلكتروني";
+    public static readonly LocalText EmailHelp = "اتركه فارغًا لحذفه. نطلب كلمة المرور لحماية حسابك.";
+    public static readonly LocalText SaveName = "حفظ الاسم";
+    public static readonly LocalText SaveEmail = "حفظ البريد الإلكتروني";
+    public static readonly LocalText ProfileSaved = "تم الحفظ.";
+    public static readonly LocalText NameNeeded = "اكتب اسمك، ثم احفظ.";
+    public static readonly LocalText NameTooLong = "الاسم طويل جدًا. الحد الأقصى 100 حرف.";
+    public static readonly LocalText WrongEmail = "عنوان البريد غير صحيح. اكتبه مثل name@example.com.";
     public static readonly LocalText Continue = "متابعة";
 }

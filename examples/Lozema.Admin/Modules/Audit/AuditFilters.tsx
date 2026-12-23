@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { Button, DatePicker, Field, Icon, Select, TextInput } from '@lozema/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NO_FILTERS, writeFilters, type Filters, type Names } from './entries.ts';
 import { say } from '../Shared/page.tsx';
 
@@ -8,7 +8,7 @@ export interface Person { UserId: number; Username: string }
 const TYPING_MS = 300;
 
 /** The filters work together. A day that is not right yet changes nothing. */
-export function AuditFilters({ names, people, initial, onChange, onRefresh }: { names: Names; people: readonly Person[]; initial: Filters; onChange: (filters: Filters) => void; onRefresh: () => void }) {
+export function AuditFilters({ names, people, initial, onChange, onRefresh, more }: { names: Names; people: readonly Person[]; initial: Filters; onChange: (filters: Filters) => void; onRefresh: () => void; more: ReactNode }) {
   const [filters, setFilters] = useState(initial);
   const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(typing.current), []);
@@ -30,6 +30,7 @@ export function AuditFilters({ names, people, initial, onChange, onRefresh }: { 
       <Field label={say('Site.Audit.To')}><DatePicker value={filters.to} min={filters.from ?? undefined} onChange={(to, problem) => { if (!problem) change({ to }); }} /></Field>
       <div className="host-filter-ends">
         <Button onClick={onRefresh}>{say('Site.Audit.Refresh')}</Button>
+        {more}
         {writeFilters(filters) ? <Button variant="quiet" onClick={() => change(NO_FILTERS)}>{say('Site.Audit.Clear')}</Button> : null}
       </div>
     </search>

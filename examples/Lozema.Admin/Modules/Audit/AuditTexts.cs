@@ -35,6 +35,7 @@ public static class AuditActionTexts
     public static readonly LocalText PasswordChanged = "تغيير كلمة المرور";
     public static readonly LocalText TwoFactorEnabled = "تفعيل الدخول بخطوتين";
     public static readonly LocalText TwoFactorDisabled = "إيقاف الدخول بخطوتين";
+    public static readonly LocalText Export = "تصدير";
 }
 
 /// <summary>Fields that entries name and no table has.</summary>
@@ -46,4 +47,6 @@ public static class AuditFieldTexts
     public static readonly LocalText GrantedRights = "صلاحية ممنوحة";
     public static readonly LocalText RefusedRights = "صلاحية ممنوعة";
     public static readonly LocalText RecoveryCodes = "رموز الاسترداد";
+    public static readonly LocalText ExportedRecords = "عدد السجلات المصدّرة";
+    public static readonly LocalText ExportFormat = "نوع الملف";
 }

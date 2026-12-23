@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { SidePanel } from '@lozema/react';
+import { SidePanel, Toasts } from '@lozema/react';
 import { gridPageInit, serviceCall, type ListResponse } from '@serenity-is/corelib';
 import { useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -7,6 +7,7 @@ import { AuditFilters, type Person } from './AuditFilters.tsx';
 import { AuditGrid } from './AuditGrid.tsx';
 import { readFilters, writeFilters, type Entry, type Names } from './entries.ts';
 import { ActionBadge, EntryDetails } from './EntryChange.tsx';
+import { ExportMenu } from '../Shared/ExportMenu.tsx';
 import { inPage, momentText, pageData, say } from '../Shared/page.tsx';
 
 const names = pageData<Names>();
@@ -39,7 +40,8 @@ createRoot(document.getElementById('filters')!).render(inPage(
   <>
     <AuditFilters names={names} people={people} initial={filters}
       onChange={next => { history.replaceState(null, '', location.pathname + writeFilters(next)); grid.filterBy(next); }}
-      onRefresh={() => grid.refresh()} />
+      onRefresh={() => grid.refresh()} more={<ExportMenu service="Audit/AuditEntry/Export" request={() => grid.exportRequest()} />} />
     <OpenEntry />
+    <Toasts />
   </>,
 ));

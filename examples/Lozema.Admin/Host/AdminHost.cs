@@ -4,6 +4,7 @@ using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
+using Lozema.Admin.Host.Services;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
@@ -105,6 +106,7 @@ public static class AdminHost
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
         services.AddSingleton<AuditLog>();
+        services.AddSingleton<ListExport>();
         services.AddSingleton<AuditNamesReader>();
         services.AddTransient<ProductBulk>();
         services.AddSingleton<DashboardFigures>();
