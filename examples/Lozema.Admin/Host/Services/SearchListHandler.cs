@@ -17,23 +17,46 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
     protected virtual bool HasSearchText => false;
 
     /// <summary>
-    /// Values that a row asks from another table. One by one that is quick for the hundred rows of a page. When every row of the table
-    /// is needed, to sort, to filter, for a page far behind or for an export, they are taken from this instead, all at once.
+    /// Values that a row asks from another table. One by one that is quick for the rows of a page. To sort or filter by them, and for
+    /// an export, every row of the table is needed, so they are taken from this instead, all at once.
     /// </summary>
     protected virtual IReadOnlyList<Together> AllTogether => [];
+
+    /// <summary>A page is read in two steps: which rows stand on it, with nothing but what decides that, and then those rows with all they show.</summary>
+    private bool IsPage => Request.Take is > 0 and <= 1000 && ExecutionMode != ListExecutionMode.QueryCapture;
+
+    private bool isSelecting;
 
     protected override string? MapFieldExpression(IField field, SqlQuery query)
     {
         ArgumentNullException.ThrowIfNull(query);
-        foreach (var values in AllTogether)
-        {
-            if (field is not Field own || !values.Fields.TryGetValue(own.PropertyName ?? own.Name, out var expression) || !NeedsAll(values))
-                continue;
-            query.EnsureJoin(new LeftJoin($"({values.Query})", values.Alias, new Criteria($"{values.Alias}.{values.Key} = T0.{values.Key}")));
-            return expression;
-        }
+        if (field is Field own && !(isSelecting && IsPage))
+            foreach (var values in AllTogether)
+            {
+                if (!values.Fields.TryGetValue(own.PublicName, out var expression))
+                    continue;
+                query.EnsureJoin(new LeftJoin($"({values.Query})", values.Alias, new Criteria($"{values.Alias}.{values.Key} = T0.{values.Key}")));
+                return expression;
+            }
 
         return base.MapFieldExpression(field, query);
+    }
+
+    protected override void SelectField(SqlQuery query, Field field)
+    {
+        isSelecting = true;
+        base.SelectField(query, field);
+        isSelecting = false;
+    }
+
+    protected override void ApplySortBy(SqlQuery query, SortBy sortBy)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(sortBy);
+        if (Row.FindFieldByPublicName(sortBy.Field) is { } field && AllowSortField(field) && MapFieldExpression(field, query) is { } expression)
+            query.OrderByFirst(expression, sortBy.Descending);
+        else
+            base.ApplySortBy(query, sortBy);
     }
 
     protected override void ApplyFieldEqualityFilter(SqlQuery query, Field field, object? value)
@@ -46,16 +69,26 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
             base.ApplyFieldEqualityFilter(query, field, value);
     }
 
-    /// <summary>From here on a page counts as far behind.</summary>
-    private const int Far = 1000;
-
-    private bool NeedsAll(Together values)
+    protected override async Task ExecuteQueryAsync(CancellationToken cancellationToken = default)
     {
-        if (Request.Skip >= Far || (Request.Take == 0 && ExecutionMode != ListExecutionMode.QueryCapture))
-            return true;
-        var conditions = Request.Criteria is { IsEmpty: false } criteria ? criteria.ToStringIgnoreParams() : "";
-        return values.Fields.Keys.Any(name => Request.Sort?.Any(sort => sort.Field == name) == true
-            || Request.EqualityFilter?.ContainsKey(name) == true || conditions.Contains(name, StringComparison.Ordinal));
+        if (!IsPage || DistinctFields is not null || Row.IdField is not { } id)
+        {
+            await base.ExecuteQueryAsync(cancellationToken);
+            return;
+        }
+
+        var keys = new List<object>();
+        Response.TotalCount = await Query.Clone().ClearSelect().Into(Row).Select(id).ForEachAsync(Connection, () => keys.Add(id.AsObject(Row)!), null, cancellationToken);
+        if (keys.Count == 0)
+            return;
+        var rows = CreateQuery();
+        await PrepareQueryAsync(rows, cancellationToken);
+        var found = new Dictionary<object, TRow>();
+        await rows.Where(id.In(keys)).ForEachAsync(Connection, () => found[id.AsObject(Row)!] = Row.Clone(), null, cancellationToken);
+        // A row that somebody deleted between the two steps is left out.
+        foreach (var key in keys)
+            if (found.TryGetValue(key, out var row) && ProcessEntity(row) is { } shown)
+                Response.Entities.Add(shown);
     }
 
     protected override BaseCriteria ReplaceFieldExpressions(BaseCriteria criteria) =>
