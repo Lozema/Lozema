@@ -24,9 +24,9 @@ The owner reviews the whole application once, after the implementation (decided 
 
 ## Open
 
-### 1. Where the audit log settings and the archive stand
+### 16. Where the audit log settings and the archive stand
 
-![Arabic](review/1-audit-retention-ar.png) ![English](review/1-audit-retention-en.png)
+![Arabic](review/16-audit-retention-ar.png) ![English](review/16-audit-retention-en.png)
 
 - **Where:** https://staging.lozema.com/audit/retention, opened from the line under the title of https://staging.lozema.com/audit
 - **Question:** may the page about retention and holds stay a link of the audit log, without its own line in the side menu?
