@@ -1,4 +1,5 @@
 using System.Net;
+using Lozema.Admin.Sales;
 using Lozema.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
@@ -54,6 +55,23 @@ public sealed class HostingTests(AdminServer server)
         var page = await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
         Assert.Contains("<html lang=\"ar\" dir=\"rtl\"", page, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/nothing-here", HttpStatusCode.NotFound, "Page not found")]
+    [InlineData("/orders/999999", HttpStatusCode.NotFound, "Page not found")]
+    [InlineData("/people", HttpStatusCode.Forbidden, "You may not open this page")]
+    public async Task A_refused_page_keeps_the_language_and_the_theme_of_the_person(string path, HttpStatusCode status, string title)
+    {
+        using var browser = await server.WithRightsAsync($"test-error-{path.Length}", OrderPermissions.View);
+        using var language = await AdminServer.PostAsync(browser, "/account/language", ("language", "en"), ("returnUrl", "/"));
+        using var theme = await AdminServer.PostAsync(browser, "/account/appearance", ("Theme", "haly-red"));
+        using var answer = await browser.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
+        var page = await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(status, answer.StatusCode);
+        Assert.Contains("<html lang=\"en\" dir=\"ltr\" data-lz-theme=\"haly-red\"", page, StringComparison.Ordinal);
+        Assert.Contains($"<h1>{title}</h1>", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Reference number", page, StringComparison.Ordinal);
     }
 
     [Theory]
