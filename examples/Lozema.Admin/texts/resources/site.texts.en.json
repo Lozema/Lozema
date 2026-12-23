@@ -1,5 +1,22 @@
 {
   "Db": {
+    "Audit": {
+      "AuditEntry": {
+        "Action": "Action",
+        "AuditEntryId": "ID",
+        "Changes": "Changes",
+        "EntityPlural": "Audit log",
+        "EntitySingular": "Audit entry",
+        "IPAddress": "Network address",
+        "RecordId": "Record ID",
+        "RecordName": "Record",
+        "RecordType": "Record type",
+        "RequestId": "Request ID",
+        "Time": "Time",
+        "UserId": "User ID",
+        "Username": "User"
+      }
+    },
     "Administration": {
       "Role": {
         "EntityPlural": "Roles",
@@ -54,12 +71,15 @@
         "EntitySingular": "User role",
         "RoleId": "Role",
         "RoleKey": "Role key",
+        "RoleName": "Role name",
         "UserId": "User",
         "UserRoleId": "ID"
       }
     }
   },
   "Permission": {
+    "Audit:": "Audit log",
+    "Audit:Read": "See the audit log",
     "Administration:": "Administration",
     "Administration:Security": "Users, roles and permissions"
   },

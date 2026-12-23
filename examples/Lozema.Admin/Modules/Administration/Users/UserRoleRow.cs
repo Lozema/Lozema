@@ -20,6 +20,9 @@ public sealed class UserRoleRow : Row<UserRoleRow.RowFields>, IIdRow, IUserRoleR
     [DisplayText("مفتاح الدور"), Expression($"{Role}.[RoleKey]")]
     public string? RoleKey { get => fields.RoleKey[this]; set => fields.RoleKey[this] = value; }
 
+    [DisplayText("اسم الدور"), Expression($"{Role}.[RoleName]")]
+    public string? RoleName { get => fields.RoleName[this]; set => fields.RoleName[this] = value; }
+
     Field IUserRoleRow.UserIdField => fields.UserId;
     StringField IUserRoleRow.RoleKeyOrNameField => fields.RoleKey;
 
@@ -29,5 +32,6 @@ public sealed class UserRoleRow : Row<UserRoleRow.RowFields>, IIdRow, IUserRoleR
         public Int32Field UserId = null!;
         public Int32Field RoleId = null!;
         public StringField RoleKey = null!;
+        public StringField RoleName = null!;
     }
 }
