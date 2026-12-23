@@ -13,6 +13,8 @@ export interface DateSettings {
   hour12?: boolean | undefined;
   /** The zone of moments, such as `Asia/Riyadh`. Without it, that of the device. */
   timeZone?: string | undefined;
+  /** Charts over time run from left to right in Arabic too. */
+  chartsLtr?: boolean | undefined;
   /** The present moment, for a clock that is not that of the device. */
   now?: string | undefined;
 }

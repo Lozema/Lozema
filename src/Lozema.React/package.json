@@ -8,7 +8,8 @@
   "sideEffects": false,
   "exports": {
     ".": { "types": "./index.ts", "default": "./dist/lozema-react.js" },
-    "./content": { "types": "./content/content.ts", "default": "./dist/lozema-react-content.js" }
+    "./content": { "types": "./content/content.ts", "default": "./dist/lozema-react-content.js" },
+    "./charts": { "types": "./charts/charts.ts", "default": "./dist/lozema-react-charts.js" }
   },
   "dependencies": {
     "@lozema/core": "workspace:*"
