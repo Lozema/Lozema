@@ -13,12 +13,17 @@ const banner = { js: '/* Lozema, MIT License */', css: '/* Lozema, MIT License. 
 /* The oldest browsers Lozema supports. Menus and dialogs need the popover function, in Firefox since 125; 128 is the long-term version after it. */
 const shared = { bundle: true, target: ['chrome120', 'firefox128', 'safari17'], banner, logLevel: 'warning' };
 
+/* Leaves an import as the address of another file of the same folder. */
+const apart = (filter, file) => ({ name: 'apart', setup: build => build.onResolve({ filter }, ({ kind }) => (kind === 'entry-point' ? null : { path: file, external: true })) });
+
 async function buildCore() {
   const dir = path.join(ROOT, 'src/Lozema.Core');
   const out = path.join(dir, 'dist');
   fs.rmSync(out, { recursive: true, force: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-core': path.join(dir, 'index.css') }, minify: true, loader: { '.woff2': 'file' }, assetNames: 'fonts/[name]' });
-  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-core': path.join(dir, 'index.ts') }, format: 'esm', minify: true });
+  /* Quick search is a file of its own, loaded when somebody opens it. The two files name each other, so what they share exists once. */
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-search': path.join(dir, 'components/search/search.ts') }, format: 'esm', minify: true, plugins: [apart(/index$/, './lozema-core.js')] });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-core': path.join(dir, 'index.ts') }, format: 'esm', minify: true, plugins: [apart(/search\/search$/, './lozema-search.js')] });
   for (const license of fs.readdirSync(path.join(dir, 'fonts')).filter(name => name.endsWith('-OFL.txt'))) fs.copyFileSync(path.join(dir, 'fonts', license), path.join(out, 'fonts', license));
   /* The same icons for Razor pages, see LozemaIcons.cs. */
   const { outputFiles } = await esbuild.build({ ...shared, entryPoints: [path.join(dir, 'icons/icon.ts')], format: 'esm', write: false });
@@ -35,6 +40,9 @@ async function buildReact() {
   const out = path.join(dir, 'dist');
   fs.rmSync(out, { recursive: true, force: true });
   await esbuild.build({ ...shared, entryPoints: { 'lozema-react': path.join(dir, 'index.ts') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core'] });
+  /* Parts that only some pages need are files of their own. They take the shared settings from the main file: a second copy would not know the language of the page. */
+  const once = { name: 'once', setup: build => build.onResolve({ filter: /shared\/(reader|texts)$/ }, ({ importer }) => ({ errors: [{ text: `${path.relative(ROOT, importer)} must import this from ../index` }] })) };
+  await esbuild.build({ ...shared, entryPoints: { 'lozema-react-content': path.join(dir, 'content/content.ts') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core'], plugins: [apart(/^\.\.\/index$/, './lozema-react.js'), once] });
 }
 
 /* The live examples of the component library, with React inside. They are not part of any package. */

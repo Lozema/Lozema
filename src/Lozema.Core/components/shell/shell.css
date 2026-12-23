@@ -66,7 +66,14 @@
   text-align: start;
   text-overflow: ellipsis;
 }
+/* A finger has no keys. */
+@media (hover: none) and (pointer: coarse) {
+  .lz-search-btn > kbd {
+    display: none;
+  }
+}
 .lz-search-btn > kbd {
+  direction: ltr;
   color: var(--lozema-header-search-key);
 }
 /* Centered on the content, not on the room that is left in the header. */
@@ -103,6 +110,43 @@
 .lz-list-pop .lz-item[aria-pressed="true"] {
   background: var(--lozema-bg-menu-checked);
   color: var(--lozema-text-menu-checked);
+}
+
+/* The newest notices. */
+.lz-notices {
+  inline-size: min(24rem, 100vw - 2 * var(--lozema-space-2));
+}
+.lz-notices > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lozema-space-2);
+  padding: var(--lozema-space-1) var(--lozema-space-3);
+}
+.lz-notices > ul {
+  padding: 0;
+  list-style: none;
+}
+.lz-notice.lz-item {
+  align-items: flex-start;
+  padding-block: var(--lozema-space-2);
+  white-space: normal;
+}
+.lz-notice > .lz-icon {
+  flex: none;
+  margin-block-start: 0.2em;
+}
+.lz-notice > span > * {
+  display: block;
+}
+.lz-notice-new > span > :first-child {
+  font-weight: 600;
+}
+.lz-notice:not(.lz-notice-new) .lz-notice-state {
+  display: none;
+}
+.lz-notices > .lz-item {
+  justify-content: center;
 }
 
 .lz-shell {
