@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "الرئيسية";
+}
+<main class="host-page">
+  <h1>الخادم يعمل</h1>
+  <p>سجلت الدخول باسم <bdi>@User.Identity!.Name</bdi>.</p>
+  <form method="post" action="~/account/sign-out" asp-antiforgery="true" class="host-form">
+    <button type="submit">تسجيل الخروج</button>
+  </form>
+</main>

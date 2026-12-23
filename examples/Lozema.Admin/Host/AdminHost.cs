@@ -1,0 +1,123 @@
+using System.Data.Common;
+using Lozema.Admin.Administration;
+using Lozema.Admin.Host.Database;
+using Lozema.Admin.Host.Identity;
+using Lozema.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Mvc;
+using Serenity.Extensions.DependencyInjection;
+
+namespace Lozema.Admin.Host;
+
+/// <summary>Registers the services of the application and the order in which a request passes through them.</summary>
+public static class AdminHost
+{
+    public static void AddAdminHost(this WebApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var services = builder.Services;
+        var configuration = builder.Configuration;
+
+        builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+        builder.WebHost.UseSerenityStaticAssets();
+        DbProviderFactories.RegisterFactory("Npgsql", Npgsql.NpgsqlFactory.Instance);
+
+        services.AddApplicationPartsFeatureToggles(configuration, disableUnknown: true);
+        services.AddApplicationPartsTypeSource();
+        services.ConfigureSections(configuration);
+        services.AddForwardedHeadersSettings();
+
+        var keys = services.AddDataProtection().SetApplicationName("Lozema.Admin");
+        if (configuration["DataProtection:FolderPath"] is { Length: > 0 } folder)
+            keys.PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, folder)));
+
+        services.AddAntiforgery(options =>
+        {
+            options.HeaderName = "X-CSRF-TOKEN";
+            options.Cookie.Name = "lozema-antiforgery";
+        });
+        services.AddAccountRateLimiter();
+        services.Configure<JsonOptions>(options => JSON.Defaults.Populate(options.JsonSerializerOptions));
+        services.Configure<UserEntityOptions>(options => options.RowType = typeof(UserRow));
+        services.AddControllersWithViews(options =>
+        {
+            options.Filters.Add<AutoValidateAntiforgeryIgnoreBearerAttribute>();
+            options.Filters.Add<AntiforgeryCookieResultFilterAttribute>();
+        });
+        services.AddServiceEndpointConventions();
+
+        services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
+        {
+            options.Cookie.Name = "lozema-session";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.LoginPath = "/account/sign-in";
+            options.ReturnUrlParameter = "returnUrl";
+            options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+            options.SlidingExpiration = true;
+            // The browser shows the 403 page of UseLozemaErrorPages instead of moving to another address.
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            };
+        });
+        services.AddSignInCookieValidation();
+
+        services.AddSingleton<DatabaseMigrator>();
+        services.AddSingleton<FirstAdministrator>();
+        services.AddSingleton<IPermissionService, PermissionService>();
+        services.AddSingleton<IPermissionKeyLister, PermissionKeyLister>();
+        services.AddSingleton<IRolePermissionService, RolePermissionService>();
+        services.AddSingleton<PasswordSignIn>();
+        services.AddUserProvider<UserAccessor, UserRetrieveService>();
+        services.AddHttpContextItemsAccessor();
+        services.AddPasswordHashing();
+        services.AddPasswordStrengthValidator();
+        services.AddLocalTextInitializer();
+        services.AddDynamicScripts().AddCssAndScriptBundling();
+        services.AddServiceHandlers();
+        services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
+    }
+
+    public static void UseAdminHost(this WebApplication app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        RowFieldsProvider.SetDefaultFrom(app.Services);
+        app.InitializeLocalTexts();
+        app.Services.GetRequiredService<DatabaseMigrator>().PrepareForStart();
+
+        if (app.Configuration.GetValue<bool>("UseForwardedHeaders"))
+            app.UseForwardedHeaders();
+        app.UseLozemaSecurityHeaders();
+        // For every cookie, those of the framework included. Only development may run without HTTPS.
+        app.UseCookiePolicy(new CookiePolicyOptions
+        {
+            Secure = app.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always,
+            MinimumSameSitePolicy = SameSiteMode.Lax,
+        });
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseDeveloperExceptionPage();
+        }
+        else
+        {
+            app.UseLozemaErrorPages();
+            app.UseHsts();
+            app.UseHttpsRedirection();
+        }
+
+        app.UseStaticFiles();
+        app.UseRouting();
+        app.UseRateLimiter();
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.UseDynamicScripts();
+        app.MapControllers();
+        // "live" says that the process answers; "ready" also asks the database.
+        app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+        app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
+    }
+}

@@ -1,0 +1,68 @@
+using Serenity.Extensions.Entities;
+
+namespace Lozema.Admin.Administration;
+
+[ConnectionKey("Default"), Module("Administration"), TableName("Users")]
+[DisplayText("المستخدمون"), InstanceName("مستخدم")]
+[ReadPermission(AdministrationPermissions.Security), ModifyPermission(AdministrationPermissions.Security)]
+public sealed class UserRow : LoggingRow<UserRow.RowFields>, IIdRow, INameRow, INormalizedUsernameRow, INormalizedEmailRow, IIsActiveRow,
+    IDisplayNameRow, IEmailRow, IPasswordRow
+{
+    /// <summary>Accounts whose password is kept by this application.</summary>
+    public const string OwnSource = "site";
+
+    /// <summary>Recorded as the author of what no person did, such as the first administrator.</summary>
+    public const int SystemUserId = 0;
+
+    [DisplayText("الرقم"), Identity, IdProperty]
+    public int? UserId { get => fields.UserId[this]; set => fields.UserId[this] = value; }
+
+    [DisplayText("اسم المستخدم"), Size(100), NotNull, QuickSearch, NameProperty]
+    public string? Username { get => fields.Username[this]; set => fields.Username[this] = value; }
+
+    [DisplayText("اسم المستخدم للمقارنة"), Size(100), NotNull, Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Never)]
+    public string? NormalizedUsername { get => fields.NormalizedUsername[this]; set => fields.NormalizedUsername[this] = value; }
+
+    [DisplayText("الاسم"), Size(100), NotNull, QuickSearch]
+    public string? DisplayName { get => fields.DisplayName[this]; set => fields.DisplayName[this] = value; }
+
+    [DisplayText("البريد الإلكتروني"), Size(100), QuickSearch]
+    public string? Email { get => fields.Email[this]; set => fields.Email[this] = value; }
+
+    [DisplayText("البريد الإلكتروني للمقارنة"), Size(100), Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Never)]
+    public string? NormalizedEmail { get => fields.NormalizedEmail[this]; set => fields.NormalizedEmail[this] = value; }
+
+    [DisplayText("مصدر الحساب"), Size(4), NotNull, Insertable(false), Updatable(false)]
+    public string? Source { get => fields.Source[this]; set => fields.Source[this] = value; }
+
+    [DisplayText("بصمة كلمة المرور"), Size(86), NotNull, Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Never)]
+    public string? PasswordHash { get => fields.PasswordHash[this]; set => fields.PasswordHash[this] = value; }
+
+    [DisplayText("ملح كلمة المرور"), Size(10), NotNull, Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Never)]
+    public string? PasswordSalt { get => fields.PasswordSalt[this]; set => fields.PasswordSalt[this] = value; }
+
+    [DisplayText("نشط"), NotNull, Insertable(false)]
+    public short? IsActive { get => fields.IsActive[this]; set => fields.IsActive[this] = value; }
+
+    StringField INormalizedUsernameRow.NormalizedUsernameField => fields.NormalizedUsername;
+    StringField INormalizedEmailRow.NormalizedEmailField => fields.NormalizedEmail;
+    StringField IDisplayNameRow.DisplayNameField => fields.DisplayName;
+    StringField IEmailRow.EmailField => fields.Email;
+    Int16Field IIsActiveRow.IsActiveField => fields.IsActive;
+    StringField IPasswordRow.PasswordHashField => fields.PasswordHash;
+    StringField IPasswordRow.PasswordSaltField => fields.PasswordSalt;
+
+    public sealed class RowFields : LoggingRowFields
+    {
+        public Int32Field UserId = null!;
+        public StringField Username = null!;
+        public StringField NormalizedUsername = null!;
+        public StringField DisplayName = null!;
+        public StringField Email = null!;
+        public StringField NormalizedEmail = null!;
+        public StringField Source = null!;
+        public StringField PasswordHash = null!;
+        public StringField PasswordSalt = null!;
+        public Int16Field IsActive = null!;
+    }
+}
