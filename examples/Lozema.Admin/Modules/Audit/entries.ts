@@ -1,4 +1,5 @@
-import { daysAsCriteria, isDay, toAddress, type Criteria } from '../Shared/days.ts';
+import type { ListCriteria } from '@lozema/bridge/lists';
+import { daysAsCriteria, isDay, toAddress } from '../Shared/days.ts';
 
 /** One field of an entry, as FieldChange.cs writes it. A value that is left out was empty. */
 export interface FieldChange {
@@ -61,7 +62,7 @@ export function readFilters(address: string): Filters {
 export const writeFilters = (filters: Filters): string => toAddress({ ...filters });
 
 /** What the list service takes. Both days are included. */
-export function toRequest({ q, person, action, type, from, to }: Filters, zone: string): { ContainsText: string; EqualityFilter: Record<string, string>; Criteria?: Criteria } {
+export function toRequest({ q, person, action, type, from, to }: Filters, zone: string): { ContainsText: string; EqualityFilter: Record<string, string>; Criteria?: ListCriteria } {
   const equal: Record<string, string> = {};
   if (person) equal['UserId'] = person;
   if (action) equal['Action'] = action;

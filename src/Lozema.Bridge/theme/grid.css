@@ -133,6 +133,10 @@
 .slick-group .slick-group-cell {
   text-align: start;
 }
+/* The rest of the line, where the columns end before the table does. */
+.slick-group > .sg-fill {
+  background: var(--lozema-grid-group);
+}
 :is(.s-TreeToggle, .slick-group-toggle, .slick-group-expand-all, .slick-group-collapse-all) {
   margin-inline: 0 var(--lozema-space-1);
 }

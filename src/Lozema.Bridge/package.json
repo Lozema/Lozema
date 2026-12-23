@@ -8,6 +8,7 @@
   "sideEffects": ["*.css", "./dist/lozema-bridge.global.js"],
   "exports": {
     ".": "./dist/lozema-bridge.js",
+    "./lists": { "types": "./lists.ts", "default": "./dist/lozema-bridge-lists.js" },
     "./react": { "types": "./react/index.ts", "default": "./dist/lozema-bridge-react.js" },
     "./global.js": "./dist/lozema-bridge.global.js",
     "./styles.css": "./dist/lozema-bridge.css",

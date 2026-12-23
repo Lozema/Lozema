@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import path from 'node:path';
+import { build } from 'esbuild';
 import { chromium, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { bridgeFolders } from '../lib/framework.mjs';
@@ -266,3 +268,36 @@ test.each(['ar', 'en'] as const)('on paper every row is there with all its value
   expect(heads).toEqual(['customer', 'date', 'status', 'count', 'total']);
   await page.close();
 });
+
+for (const { lang } of LANGUAGES)
+  test.concurrent(`rows in groups: titles, their rows, open and closed with the keyboard, ${lang}`, async () => {
+    const page = await open(lang, { rows: 12, width: 1200 });
+    const { outputFiles: [script] } = await build({ entryPoints: [path.join(ROOT, 'src/Lozema.Bridge/grid/groups.ts')], bundle: true, write: false, format: 'iife', globalName: 'groups' });
+    await page.addScriptTag({ content: script!.text });
+    const titles = () => page.locator('.slick-group').evaluateAll(rows => rows.map(row => row.textContent.trim()));
+    const group = (fields: string[]) => page.evaluate(names => {
+      const { groups, list } = window as unknown as Record<string, any>;
+      groups.groupRows(list.slickGrid, names.map(field => ({ field, title: (value: unknown, rows: unknown[]) => `${field} ${value}: ${rows.length}` })));
+    }, fields);
+
+    await group(['status', 'count']);
+    await page.waitForFunction(() => document.querySelector('.slick-group [role=button]'));
+    expect((await titles()).slice(0, 3)).toEqual(['status New: 12', 'count 0: 2', 'count 1: 2']);
+    expect(await page.evaluate(() => { const { getRequestSort } = (window as unknown as Record<string, any>)['Serenity'].RemoteView; const { view } = (window as unknown as Record<string, any>)['list']; return getRequestSort(['total desc'], view.getGrouping()); })).toEqual(['status', 'count', 'total desc']);
+
+    const toggle = page.locator('.slick-group [role=button]').nth(1);
+    expect(await toggle.getAttribute('aria-expanded')).toBe('true');
+    const before = await page.locator('.slick-container').getAttribute('aria-rowcount');
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(rows => document.querySelector('.slick-container')!.getAttribute('aria-rowcount') === String(Number(rows) - 2), before);
+    /* The focus stays on the line, although the grid drew it again. */
+    expect(await page.evaluate(() => [document.activeElement?.getAttribute('aria-expanded'), document.activeElement?.closest<HTMLElement>('.slick-row')?.dataset['row']])).toEqual(['false', '1']);
+    /* The line of a group has one color up to the end of the table. */
+    expect(await page.locator('.slick-group').first().evaluate(row => getComputedStyle(row.querySelector('.sg-fill')!).backgroundColor === getComputedStyle(row).backgroundColor)).toBe(true);
+
+    await group([]);
+    await page.waitForFunction(() => !document.querySelector('.slick-group'));
+    expect(await page.locator('.slick-row').count()).toBe(12);
+    await page.close();
+  });

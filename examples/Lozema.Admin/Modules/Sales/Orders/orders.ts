@@ -1,5 +1,7 @@
+import { allOf, toCriteria, type FieldKind, type ListCriteria } from '@lozema/bridge/lists';
 import type { Tone } from '@lozema/react';
-import { daysAsCriteria, isDay, toAddress, type Criteria } from '../../Shared/days.ts';
+import type { GridField, GridQuery, readQuery } from '@lozema/react/grid-tools';
+import { daysAsCriteria, isDay, toAddress } from '../../Shared/days.ts';
 
 export interface OrderLine { OrderLineId: number; ProductId?: number; ProductArabicName?: string; ProductEnglishName?: string; Quantity: number; Price: number }
 export interface Order {
@@ -34,16 +36,35 @@ export function sums(order: Order): { net: number; tax: number; total: number } 
   return { net: net / 100, tax: (cents(order.Total) - net) / 100, total: order.Total };
 }
 
-export interface Filters { q: string; status: string | null; from: string | null; to: string | null }
-export const NO_FILTERS: Filters = { q: '', status: null, from: null, to: null };
+const KINDS: Record<string, FieldKind> = { OrderId: 'number', CustomerName: 'text', OrderDate: 'moment', Status: 'choice', Payment: 'choice', LineCount: 'number', Total: 'number' };
+/** What a typed condition can name. */
+export function fieldsOf(title: (field: string) => string, { Statuses, Payments }: Pick<PageData, 'Statuses' | 'Payments'>): GridField[] {
+  const options = (names: Record<string, string>) => Object.entries(names).map(([value, text]) => ({ value, text }));
+  return Object.entries(KINDS).map(([id, kind]) => ({ id, title: title(id), kind: kind === 'moment' ? 'date' : kind, ...(id === 'Status' ? { options: options(Statuses) } : id === 'Payment' ? { options: options(Payments) } : {}) }));
+}
+export const GROUPS = ['Status', 'Payment', 'CustomerName'];
+
+/** What the list is asked for: the words and the conditions of the search field. */
+export type Asked = Pick<GridQuery, 'text' | 'filters'>;
+const NOTHING: Asked = { text: '', filters: [] };
+/** An address may hold a condition that nobody can read. Then the whole of it is searched for, so that the list never shows more than was asked. */
+export const askedFor = (q: string, { problems, text, filters }: ReturnType<typeof readQuery>): Asked => (problems.length ? { text: q.trim(), filters: [] } : { text, filters });
+
+/** `q` is what stands in the search field, and `asked` is what it means. */
+export interface Filters { q: string; asked: Asked; status: string | null; from: string | null; to: string | null; groups: string[] }
+export const NO_FILTERS: Filters = { q: '', asked: NOTHING, status: null, from: null, to: null, groups: [] };
+/** Without `asked`, which needs the reader of conditions. */
 export function readFilters(address: string, statuses: readonly string[]): Filters {
   const given = new URLSearchParams(address);
   const [status, from, to] = [given.get('status'), given.get('from'), given.get('to')];
-  return { q: given.get('q') ?? '', status: status && statuses.includes(status) ? status : null, from: isDay(from) ? from : null, to: isDay(to) ? to : null };
+  return {
+    q: given.get('q') ?? '', asked: NOTHING, status: status && statuses.includes(status) ? status : null, from: isDay(from) ? from : null, to: isDay(to) ? to : null,
+    groups: [...new Set(given.get('groups')?.split(','))].filter(group => GROUPS.includes(group)),
+  };
 }
-export const writeFilters = (filters: Filters): string => toAddress({ ...filters });
+export const writeFilters = ({ q, status, from, to, groups }: Filters): string => toAddress({ q, status, from, to, groups: groups.join(',') });
 
-export function toRequest({ q, status, from, to }: Filters, zone: string): { ContainsText: string; EqualityFilter: Record<string, string>; Criteria?: Criteria } {
-  const criteria = daysAsCriteria('OrderDate', from, to, zone);
-  return { ContainsText: q.trim(), EqualityFilter: status ? { Status: status } : {}, ...(criteria ? { Criteria: criteria } : {}) };
+export function toRequest({ asked, status, from, to }: Filters, zone: string): { ContainsText: string; EqualityFilter: Record<string, string>; Criteria?: ListCriteria } {
+  const criteria = allOf([daysAsCriteria('OrderDate', from, to, zone), toCriteria(asked.filters, KINDS, zone)]);
+  return { ContainsText: asked.text, EqualityFilter: status ? { Status: status } : {}, ...(criteria ? { Criteria: criteria } : {}) };
 }

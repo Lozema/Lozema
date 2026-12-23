@@ -414,6 +414,48 @@ public sealed class SalesTests(AdminServer server)
     }
 
     [Fact]
+    public async Task Conditions_on_a_list_follow_the_Arabic_rules_and_reach_the_sum()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var product = await ProductAsync(admin, await CategoryAsync(admin, "فئة الشروط"), "منتج الشروط");
+        foreach (var (name, total) in new[] { ("أحمد الشروط", "10.5"), ("سارة الشروط 50%", "20"), ("سارة الشروط 500", "40") })
+            await server.Database.ReadAsync<int>($"""UPDATE "Orders" SET "CustomerName" = '{name}', "Total" = {total}, "OrderDate" = '2025-03-04 21:30Z' WHERE "OrderId" = {await OrderAsync("new", product)} RETURNING "OrderId" """);
+        const string All = """[["CustomerName"], "like", "%الشُّروط%"]""";
+        foreach (var (condition, sum) in new[]
+        {
+            (All, 70.5m),
+            ("""[["CustomerName"], "like", "%احمد الشروط%"]""", 10.5m),
+            ("""[["CustomerName"], "like", "%الشروط 50!%%", "!"]""", 20m),
+            ("""[["CustomerName"], "like", "%الشروط!_50%", "!"]""", 0m),
+            (And("""[["Total"], ">", 10.5]"""), 60m),
+            (And("""[["Status"], "in", [["new", "done"]]]"""), 70.5m),
+            (And("""[["Payment"], "in", [["nothing"]]]"""), 0m),
+            (And("""[[["OrderDate"], ">=", "2025-03-04T21:00:00.000Z"], "and", [["OrderDate"], "<", "2025-03-05T21:00:00.000Z"]]"""), 70.5m),
+            (And("""[["OrderDate"], "<", "2025-03-04T21:00:00.000Z"]"""), 0m),
+            (And("""[["LineCount"], ">=", 1]"""), 70.5m),
+        })
+        {
+            var found = (await AskAsync(admin, "Order/Sum", Request(condition))).GetProperty("Total").GetDecimal();
+            Assert.True(sum == found, $"{condition} comes to {found}, not {sum}.");
+        }
+
+        // Otherwise a condition would tell what a hidden field holds, one letter at a time.
+        foreach (var (list, condition) in new[]
+        {
+            ("Administration/User", """[["PasswordHash"], "like", "%a%"]"""),
+            ("Administration/User", """[["PasswordHash"], ">", "a"]"""),
+            ("Sales/Order", """[["NoSuchField"], "like", "%a%"]"""),
+        })
+        {
+            using var refused = await AdminServer.CallAsync(admin, $"/Services/{list}/List", JsonSerializer.Serialize(Request(condition)));
+            Assert.True(refused.StatusCode != HttpStatusCode.OK, condition);
+        }
+
+        static string And(string condition) => $"[{All}, \"and\", {condition}]";
+        static object Request(string condition) => new { Criteria = JsonSerializer.Deserialize<JsonElement>(condition) };
+    }
+
+    [Fact]
     public async Task The_pages_of_orders_need_the_right_and_say_what_the_reader_may_do()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);

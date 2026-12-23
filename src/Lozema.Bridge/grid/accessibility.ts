@@ -155,12 +155,20 @@ export function describeGrid(grid: Grid): () => void {
       }
   }
 
+  /* The grid draws the line of a group again when it is opened or closed, and the arrow that was pressed is gone. */
+  function keepToggle(): void {
+    if (!focused?.matches('.slick-group-toggle') || focused.isConnected || document.activeElement !== document.body) return;
+    const row = focused.closest<HTMLElement>('.slick-row')?.dataset['row'];
+    container.querySelector<HTMLElement>(`.slick-row[data-row="${row}"] .slick-group-toggle`)?.focus({ preventScroll: true });
+  }
+
   const observer = new MutationObserver(() => update());
   function update(): void {
     observer.disconnect();
     describeName();
     describeHead();
     describeRows();
+    keepToggle();
     moveEntry();
     for (const { nodes, options } of watched) for (const node of nodes) observer.observe(node, options);
   }
