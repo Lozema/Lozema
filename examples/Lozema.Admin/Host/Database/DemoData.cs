@@ -27,9 +27,9 @@ public sealed class DemoData(ISqlConnections connections, IPasswordHashService h
     private static readonly string[][] Rights =
     [
         [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Price, ProductPermissions.Stock, ProductPermissions.Delete,
-            OrderPermissions.View, OrderPermissions.ChangeStatus, OrderPermissions.Cancel, OrderPermissions.Returns, OrderPermissions.ApproveReturns,
+            OrderPermissions.View, OrderPermissions.Edit, OrderPermissions.ChangeStatus, OrderPermissions.Cancel, OrderPermissions.Returns, OrderPermissions.ApproveReturns,
             InventoryPermissions.View, InventoryPermissions.Warehouses, SettingsPermissions.ShareViews],
-        [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Stock, OrderPermissions.View, OrderPermissions.ChangeStatus, OrderPermissions.Returns, InventoryPermissions.View],
+        [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Stock, OrderPermissions.View, OrderPermissions.Edit, OrderPermissions.ChangeStatus, OrderPermissions.Returns, InventoryPermissions.View],
         [ProductPermissions.View, OrderPermissions.View],
     ];
 

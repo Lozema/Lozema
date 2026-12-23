@@ -114,6 +114,7 @@ public static class AdminHost
         services.AddSingleton<AuditNamesReader>();
         services.AddTransient<ProductBulk>();
         services.AddTransient<OrderFlow>();
+        services.AddTransient<OrderDrafts>();
         services.AddSingleton<StockLedger>();
         services.AddSingleton<StockDesk>();
         services.AddSingleton<HandledRequests>();

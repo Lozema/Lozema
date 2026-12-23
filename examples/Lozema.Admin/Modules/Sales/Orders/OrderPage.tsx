@@ -141,6 +141,7 @@ function OrderView({ initial }: { initial: OrderState }) {
         <div className="host-filter-ends">
           {page.MayReturn && returnable(state).length ? <Button onClick={() => setAsking({ what: 'return' })}>{text('AddReturn')}</Button> : null}
           {page.MayCancel && cancellable(state).length ? <Button onClick={() => setAsking({ what: 'cancel' })}>{text('Cancel')}</Button> : null}
+          {page.MayEdit && order.Status === 'new' ? <a className="lz-btn" href={`${order.OrderId}/edit`}>{text('EditDraft')}</a> : null}
           {page.MayChange && before ? <Button onClick={() => go('StepBack')}>{stringFormat(text('BackTo'), page.Statuses[before])}</Button> : null}
           {main}
         </div>

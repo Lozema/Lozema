@@ -480,7 +480,7 @@ public sealed class SalesTests(AdminServer server)
         {
             Assert.NotEqual(HttpStatusCode.OK, await OpenAsync(stranger, address));
             var page = await viewer.GetStringAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
-            Assert.Contains("\"MayChange\":false,\"MayCancel\":false", page, StringComparison.Ordinal);
+            Assert.Contains("\"MayChange\":false,\"MayEdit\":false,\"MayCancel\":false", page, StringComparison.Ordinal);
             Assert.Contains("\"shipped\":", page, StringComparison.Ordinal);
         }
         Assert.Equal(HttpStatusCode.NotFound, await OpenAsync(viewer, "/orders/999999"));

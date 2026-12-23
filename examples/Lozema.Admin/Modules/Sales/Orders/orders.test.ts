@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { readQuery } from '@lozema/react/grid-tools';
-import { cancellable, isShort, orderFields, NO_FILTERS, readFilters, reservedIn, returnable, shipsFrom, stepBefore, sums, toRequest, writeFilters, type Choice, type Filters, type OrderState } from './orders.ts';
+import { cancellable, draftOf, draftSums, isShort, orderFields, NO_FILTERS, readFilters, reservedIn, returnable, shipsFrom, stepBefore, sums, toRequest, withChosen, writeFilters, type Choice, type Filters, type OrderState } from './orders.ts';
 import { askedFor, inWordsOf, withoutLanguage } from '../../Shared/words.ts';
 
 /** Ten chairs, three of them shipped and one cancelled, and two tables. Four chairs wait in the first warehouse, and two chairs and the tables in the second. */
@@ -31,6 +31,19 @@ test('an order that lacks a reservation says so, and one whose goods have left c
 test('the lines, the tax and the total agree to the cent', () => {
   const order = { OrderId: 1, CustomerName: '', OrderDate: '', Status: 'new', Payment: 'card', Version: 1, Total: 39.67, Lines: [{ OrderLineId: 1, Quantity: 3, Price: 0.1 }, { OrderLineId: 2, Quantity: 3, Price: 11.4 }] };
   expect(sums(order)).toEqual({ net: 34.5, tax: 5.17, total: 39.67 });
+});
+
+test('a draft: the tax is rounded line by line, and what was agreed stays when other products are chosen', () => {
+  const [chair, table] = [{ ProductId: 1, ArabicName: 'كرسي', Price: 0.1, TaxRate: 15, Available: 5 }, { ProductId: 2, ArabicName: 'طاولة', Price: 11.4, TaxRate: 0, Available: 1 }];
+  const lines = withChosen([{ ...chair, Quantity: 3 }], [{ ...chair, Price: 9 }, table]);
+  expect(lines).toEqual([{ ...chair, Quantity: 3 }, { ...table, Quantity: 1 }]);
+  /* 0.30 with 15% is 0.045 of tax, which is 0.05. */
+  expect(draftSums(lines)).toEqual({ net: 11.7, tax: 0.05, total: 11.75 });
+  expect(draftSums([{ ...chair, Quantity: null }])).toEqual({ net: 0, tax: 0, total: 0 });
+  expect(withChosen(lines, [table])).toEqual([{ ...table, Quantity: 1 }]);
+
+  const stored = { OrderId: 1, CustomerName: 'سامي', OrderDate: '', Status: 'new', Payment: 'card', Version: 1, Total: 0, Lines: [{ OrderLineId: 1, ProductId: 1, Quantity: 2, Price: 4 }, { OrderLineId: 2, Quantity: 1, Price: 4 }, { OrderLineId: 3, ProductId: 1, Quantity: 4, Cancelled: 1, Price: 4 }, { OrderLineId: 4, ProductId: 2, Quantity: 1, Cancelled: 1, Price: 4 }] };
+  expect(draftOf(stored, [chair, table])).toEqual({ CustomerName: 'سامي', Payment: 'card', Lines: [{ ...chair, Price: 4, Quantity: 5 }] });
 });
 
 const page = { Statuses: { new: 'جديد', done: 'مكتمل' }, Payments: { cash: 'نقدًا' } };

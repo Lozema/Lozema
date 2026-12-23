@@ -255,7 +255,8 @@
     "Orders:ApproveReturns": "Approve or refuse returns",
     "Inventory:": "Stock",
     "Inventory:View": "See stock and its movements",
-    "Inventory:Warehouses": "Add and edit warehouses"
+    "Inventory:Warehouses": "Add and edit warehouses",
+    "Orders:Edit": "Add orders and edit drafts"
   },
   "Site": {
     "Account": {
@@ -368,7 +369,13 @@
       "NotReserved": "{0}: {1} reserved in this warehouse.",
       "NotOpen": "{0}: {1} not shipped yet.",
       "NotReturnable": "{0}: {1} can be returned.",
-      "InvalidInspection": "Say for every product of the return how many pieces can be sold again."
+      "InvalidInspection": "Say for every product of the return how many pieces can be sold again.",
+      "CustomerNeeded": "Enter the name of the customer, in {0} characters at most.",
+      "PaymentNeeded": "Choose how the customer pays.",
+      "InvalidDraftLines": "An order has 1 to {0} products, each of them once.",
+      "OnlyDrafts": "Only a draft can be edited. This order was confirmed or cancelled.",
+      "NotOnSale": "{0} is not on sale.",
+      "TotalTooLarge": "The total of the order is too large."
     },
     "Texts": {
       "Title": "Languages and texts",
@@ -530,7 +537,8 @@
       "CancelledGoods": "Cancelled",
       "ReturnedGoods": "Return",
       "ReturnStatus": "Status of the return",
-      "Reason": "Reason"
+      "Reason": "Reason",
+      "OrderedGoods": "Items"
     },
     "SavedViews": {
       "NameTaken": "There is a view with this name.",
@@ -653,7 +661,20 @@
       "Sellable": "Can be sold again: {0} of {1}",
       "ReturnSaved": "The return is now: {0}",
       "Saved": "Saved.",
-      "Progress": "Progress of the order"
+      "Progress": "Progress of the order",
+      "Add": "Add order",
+      "EditDraft": "Edit draft",
+      "ChooseProducts": "Choose products",
+      "NoProducts": "No products chosen yet",
+      "NoProductsText": "Choose the products, then enter the quantity of each.",
+      "Remove": "Remove {0}",
+      "QuantityOf": "Quantity of {0}",
+      "OverAvailable": "Only {0} available",
+      "SaveDraft": "Save draft",
+      "DraftMeaning": "A draft reserves nothing. The stock is reserved when the order is confirmed.",
+      "NoQuantity": "{0}: enter a quantity of 1 or more.",
+      "ChoosePayment": "Choose a payment",
+      "DeletedLines": "A product of this draft was deleted. It will not be in the draft after saving."
     },
     "People": {
       "People": "Users",

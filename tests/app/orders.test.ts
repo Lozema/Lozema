@@ -6,14 +6,14 @@ import { ROOT } from '../lib/source-files.mjs';
 import { call, LANGUAGES, open, sql } from './app.ts';
 
 /* WF-3, AD-04.2 and AD-04.3. A person adds a product, an order for it goes its whole way, and after every step the database holds what
-   the stock rules of 2026-12-23 say. Orders come from outside the application, so the test writes them into the database. */
+   the stock rules of 2026-12-23 say. Most orders are written into the database by the test. One is made in the page for new orders. */
 const WORDS = {
   ar: { tabbed: 'تبويبات', classic: 'كلاسيكي', price: 'السعر', stock: 'المخزون', arabic: 'الاسم بالعربية', code: 'رمز المنتج', category: 'الفئة', opening: 'الكمية الافتتاحية', save: 'حفظ', receive: 'استلام بضاعة', quantity: 'الكمية', reason: 'السبب',
     confirm: 'تأكيد الطلب', pack: 'بدء التجهيز', ship: 'شحن', deliver: 'تأكيد التسليم', cancel: 'إلغاء الطلب', back: 'إرجاع إلى: مسودة', record: 'تسجيل مرتجع', arrived: 'وصل المرتجع', inspect: 'تسجيل الفحص', approve: 'موافقة وإعادة إلى المخزون',
-    steps: ['مسودة', 'مؤكد', 'قيد التجهيز', 'تم الشحن', 'تم التسليم'], cancelled: 'أُلغي هذا الطلب', missing: 'المتاح من' },
+    steps: ['مسودة', 'مؤكد', 'قيد التجهيز', 'تم الشحن', 'تم التسليم'], cancelled: 'أُلغي هذا الطلب', missing: 'المتاح من', customer: 'العميل', payment: 'الدفع', choose: 'اختيار المنتجات', saveDraft: 'حفظ المسودة', edit: 'تعديل المسودة' },
   en: { tabbed: 'Tabbed', classic: 'Classic', price: 'Price', stock: 'Stock', arabic: 'Name in Arabic', code: 'Product code', category: 'Category', opening: 'Opening quantity', save: 'Save', receive: 'Receive goods', quantity: 'Quantity', reason: 'Reason',
     confirm: 'Confirm order', pack: 'Start packing', ship: 'Ship', deliver: 'Confirm delivery', cancel: 'Cancel order', back: 'Back to: Draft', record: 'Record a return', arrived: 'It has arrived', inspect: 'Record inspection', approve: 'Approve and restock',
-    steps: ['Draft', 'Confirmed', 'Processing', 'Shipped', 'Delivered'], cancelled: 'This order was cancelled', missing: 'available' },
+    steps: ['Draft', 'Confirmed', 'Processing', 'Shipped', 'Delivered'], cancelled: 'This order was cancelled', missing: 'available', customer: 'Customer', payment: 'Payment', choose: 'Choose products', saveDraft: 'Save draft', edit: 'Edit draft' },
 };
 const AXE = fs.readFileSync(path.join(ROOT, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
@@ -153,5 +153,46 @@ describe.each(LANGUAGES)('%s', lang => {
     await call(mine, 'Sales/Order/Cancel', { RequestId: crypto.randomUUID(), OrderId: order, Version: sql(`SELECT "Version" FROM "Orders" WHERE "OrderId" = ${order}`) });
     expect(levels(id)).toBe('10 0');
     await Promise.all([mine.context().close(), theirs.context().close()]);
+  });
+
+  test.each([[1280, 800], [390, 844]] as const)('an order is written as a draft, changed and confirmed, at %i pixels', async (width, height) => {
+    const id = products[1]!;
+    /* Only what is on sale can be chosen. */
+    sql(`WITH u AS (UPDATE "Products" SET "Status" = 'active' WHERE "ProductId" = ${id} RETURNING 1) SELECT count(*) FROM u`);
+    const page = await open(browser, `app-${lang}`, '/orders', { viewport: { width, height } });
+    await page.locator('a[href="orders/new"]').click();
+    await page.locator('#CustomerName').fill('منى');
+    await press(page, w.saveDraft);
+    /* The summary names the payment and the products. */
+    await expect.poll(() => page.locator('.lz-errors a, [role=alert] a').count()).toBeGreaterThanOrEqual(2);
+    expect(await problems(page)).toEqual([]);
+    await page.locator('#Payment').selectOption('card');
+    await press(page, w.choose);
+    const dialog = page.getByRole('dialog');
+    await dialog.locator('input[type=search], input[type=text]').first().fill(`منتج المخزون ${lang === 'ar' ? 1 : 2}2`);
+    await expect.poll(() => dialog.locator('tbody tr').count()).toBe(1);
+    await dialog.locator('tbody input').check();
+    await dialog.locator('footer .lz-btn-main, .lz-dialog-foot .lz-btn-main').first().click();
+    await page.locator(`#quantity-${id}`).fill('3');
+    expect(await problems(page)).toEqual([]);
+    const before = levels(id);
+    await press(page, w.saveDraft);
+    await page.waitForURL(/\/orders\/\d+$/);
+    const order = Number(new URL(page.url()).pathname.split('/').at(-1));
+    const stored = () => sql<string>(`SELECT to_json(concat_ws(' ', o."CustomerName", o."Status", o."Payment", o."Total", l."Quantity", l."Price")) FROM "Orders" o JOIN "OrderLines" l USING ("OrderId") WHERE "OrderId" = ${order}`);
+    expect(stored()).toBe('منى new card 34.50 3 10.00');
+    expect(levels(id)).toBe(before);
+
+    await page.getByRole('link', { name: w.edit }).click();
+    await page.locator(`#quantity-${id}`).fill('2');
+    await press(page, w.saveDraft);
+    await page.waitForURL(/\/orders\/\d+$/);
+    expect(stored()).toBe('منى new card 23.00 2 10.00');
+    await press(page, w.confirm);
+    await expect.poll(() => step(page)).toBe(w.steps[1]);
+    expect(await page.getByRole('link', { name: w.edit }).count()).toBe(0);
+    await call(page, 'Sales/Order/Cancel', { RequestId: crypto.randomUUID(), OrderId: order, Version: sql(`SELECT "Version" FROM "Orders" WHERE "OrderId" = ${order}`) });
+    expect(levels(id)).toBe(before);
+    await page.context().close();
   });
 });

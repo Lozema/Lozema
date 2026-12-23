@@ -13,6 +13,14 @@ public sealed class OrderEndpoint : ServiceEndpoint
     public Task<OrderStateResponse> State(IDbConnection connection, OrderStepRequest request, [FromServices] OrderFlow flow, CancellationToken cancellationToken) =>
         flow.ReadAsync(connection, request.OrderId, cancellationToken);
 
+    /// <summary>A new order, or a changed draft.</summary>
+    [HttpPost]
+    public OrderDraftResponse SaveDraft(IUnitOfWork uow, OrderDraftRequest request, [FromServices] OrderDrafts drafts)
+    {
+        ArgumentNullException.ThrowIfNull(drafts);
+        return drafts.Save(uow, request);
+    }
+
     // Each step asks for its own right, see OrderFlow.
     [HttpPost]
     public Task<OrderStateResponse> Confirm(IUnitOfWork uow, OrderStepRequest request, [FromServices] OrderFlow flow, CancellationToken cancellationToken) => flow.ConfirmAsync(uow, request, cancellationToken);

@@ -2,7 +2,7 @@ using Serenity.Extensions.Entities;
 
 namespace Lozema.Admin.Sales;
 
-/// <summary>An order. It arrives from outside, and only <see cref="OrderFlow"/> changes it.</summary>
+/// <summary>An order. <see cref="OrderDrafts"/> writes it, and from its confirmation on only <see cref="OrderFlow"/> changes it.</summary>
 [ConnectionKey("Default"), Module("Sales"), TableName("Orders")]
 [DisplayText("الطلبات"), InstanceName("طلب")]
 [DataAuditLog, ReadPermission(OrderPermissions.View), ModifyPermission("?")]

@@ -21,6 +21,8 @@ public static class OrderPermissions
 {
     [DescriptionText("عرض الطلبات")]
     public const string View = "Orders:View";
+    [DescriptionText("إضافة الطلبات وتعديل المسودات"), ImplicitPermission(View), ImplicitPermission(ProductPermissions.View)]
+    public const string Edit = "Orders:Edit";
     [DescriptionText("تغيير حالة الطلب"), ImplicitPermission(View)]
     public const string ChangeStatus = "Orders:ChangeStatus";
     [DescriptionText("إلغاء الطلبات"), ImplicitPermission(View)]
@@ -101,6 +103,12 @@ public abstract class Payment : StringEnum
 [NestedLocalTexts(Prefix = "Site.Sales.")]
 public static class SalesTexts
 {
+    public static readonly LocalText CustomerNeeded = "اكتب اسم العميل، بحد أقصى {0} حرف.";
+    public static readonly LocalText PaymentNeeded = "اختر طريقة الدفع.";
+    public static readonly LocalText InvalidDraftLines = "في الطلب من منتج واحد إلى {0} منتج، وكل منتج مرة واحدة.";
+    public static readonly LocalText OnlyDrafts = "يمكن تعديل المسودة فقط. أُكّد هذا الطلب أو أُلغي.";
+    public static readonly LocalText NotOnSale = "{0} غير متاح للبيع.";
+    public static readonly LocalText TotalTooLarge = "إجمالي الطلب أكبر مما يمكن حفظه.";
     public static readonly LocalText InvalidCode = "الرمز حرفان لاتينيان ثم شرطة ثم 3 إلى 6 أرقام، مثل FU-1007.";
     public static readonly LocalText CodeTaken = "رمز المنتج مستخدم من قبل.";
     public static readonly LocalText CategoryTaken = "توجد فئة بهذا الاسم.";
@@ -130,6 +138,19 @@ public static class SalesTexts
 [NestedLocalTexts(Prefix = "Site.Orders.")]
 public static class OrderTexts
 {
+    public static readonly LocalText Add = "إضافة طلب";
+    public static readonly LocalText DeletedLines = "حُذف منتج كان في هذه المسودة، ولن يبقى فيها بعد الحفظ.";
+    public static readonly LocalText EditDraft = "تعديل المسودة";
+    public static readonly LocalText ChooseProducts = "اختيار المنتجات";
+    public static readonly LocalText NoProducts = "لم تُختر منتجات بعد";
+    public static readonly LocalText NoProductsText = "اختر المنتجات ثم اكتب كمية كل منها.";
+    public static readonly LocalText Remove = "إزالة {0}";
+    public static readonly LocalText QuantityOf = "كمية {0}";
+    public static readonly LocalText OverAvailable = "المتاح {0} فقط";
+    public static readonly LocalText SaveDraft = "حفظ المسودة";
+    public static readonly LocalText DraftMeaning = "المسودة لا تحجز شيئًا من المخزون. يُحجز عند تأكيد الطلب.";
+    public static readonly LocalText NoQuantity = "{0}: اكتب كمية من 1 فأكثر.";
+    public static readonly LocalText ChoosePayment = "اختر طريقة الدفع";
     public static readonly LocalText Title = "الطلبات";
     public static readonly LocalText Order = "الطلب";
     public static readonly LocalText SearchHint = "العميل أو رقم الطلب";

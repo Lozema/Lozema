@@ -13,6 +13,7 @@ public sealed class OrderPageModel
     public required IReadOnlyDictionary<string, string> Payments { get; init; }
     /// <summary>The page hides what the reader may not do. The service refuses it in any case.</summary>
     public bool MayChange { get; init; }
+    public bool MayEdit { get; init; }
     public bool MayCancel { get; init; }
     public bool MayReturn { get; init; }
     public bool MayApproveReturns { get; init; }
@@ -34,12 +35,25 @@ public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissio
         return connection.Exists<OrderRow>(OrderRow.Fields.OrderId == id) ? View("~/Modules/Sales/Orders/OrderPage.cshtml", Model(id)) : NotFound();
     }
 
+    [HttpGet("~/orders/new"), PageAuthorize(OrderPermissions.Edit)]
+    public IActionResult Add() => View("~/Modules/Sales/Orders/OrderDraftPage.cshtml", Model(null));
+
+    /// <summary>Only a draft. Any other order opens as it is.</summary>
+    [HttpGet("~/orders/{id:int}/edit"), PageAuthorize(OrderPermissions.Edit)]
+    public IActionResult Edit(int id)
+    {
+        using var connection = connections.NewFor<OrderRow>();
+        return connection.Exists<OrderRow>(OrderRow.Fields.OrderId == id & OrderRow.Fields.Status == OrderStatus.New)
+            ? View("~/Modules/Sales/Orders/OrderDraftPage.cshtml", Model(id)) : RedirectToAction(nameof(Details), new { id });
+    }
+
     private OrderPageModel Model(int? id) => new()
     {
         OrderId = id,
         Statuses = EnumNames.Of(typeof(OrderStatus), texts),
         Payments = EnumNames.Of(typeof(Payment), texts),
         ReturnStatuses = EnumNames.Of(typeof(ReturnStatus), texts),
+        MayEdit = permissions.HasPermission(OrderPermissions.Edit),
         MayChange = permissions.HasPermission(OrderPermissions.ChangeStatus),
         Views = id is null ? views.Read(User, "orders") : null,
         MayCancel = permissions.HasPermission(OrderPermissions.Cancel),

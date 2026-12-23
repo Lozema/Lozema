@@ -150,12 +150,14 @@ The tables have the fields of today's product and order pages and no others. A f
 | `Product/Create` | `Products:Edit` and `Products:Price`, because a product has a price from the start |
 | `Product/Delete` | `Products:Delete` |
 | `Order/List`, `Order/Retrieve`, `Order/CountByStatus` | `Orders:View` |
+| `Order/SaveDraft` | `Orders:Edit` |
 | The steps of an order, see [Stock](#stock-and-the-way-of-an-order) | `Orders:ChangeStatus`, `Orders:Cancel`, `Orders:Returns`, `Orders:ApproveReturns` |
 
 - **Two people, one record.** `Update` must send the `Version` that was read. When somebody saved in between, the answer is the error `ConcurrencyConflict` and nothing is saved; `Retrieve` then has `LastChangedBy` and `LastChanged`. For a product, `IgnoreConcurrencyVersion` overwrites on purpose. An order has no such way.
 - **Several products at once.** `SetStatus` and `Delete` take up to 100 products. The ones that are refused come back in `Failed` with the reason, and the others are done. To undo a status change, send `Changed` back with `Status` and `WasStatus` swapped.
 - A product in an open order is not deleted. The lines of finished orders stay and lose only the link to the product.
-- An order is changed only by its steps. No service adds an order.
+- `Order/SaveDraft` writes a new order as a draft, or changes a draft: customer, payment and up to 100 products. The server takes the price and the tax from the product and works out the total; a product that is in the draft already keeps its price. The same `RequestId` makes one order, however often it arrives. The pages are `/orders/new` and `/orders/{number}/edit`.
+- After its confirmation an order is changed only by its steps.
 - `Settings/SavedView/*` keeps the views of a list. Whoever may open the list has own ones; sharing one, and changing a shared one, needs `Settings:ShareViews`.
 - No customer is told anything, and no money is paid back. The total of an order stays as it was when a part is cancelled or returned.
 

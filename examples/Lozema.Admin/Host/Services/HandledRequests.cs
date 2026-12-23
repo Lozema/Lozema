@@ -36,4 +36,10 @@ public sealed class HandledRequests(IUserAccessor users, ITextLocalizer texts)
             ? false
             : throw new ValidationError("RequestReused", "RequestId", InventoryTexts.RequestReused.ToString(texts));
     }
+
+    /// <summary>For a request that makes a record: which one, in the same transaction.</summary>
+    public static void Remember(IDbConnection connection, Guid id, int recordId) =>
+        connection.Execute("""UPDATE "HandledRequests" SET "RecordId" = @recordId WHERE "RequestId" = @id""", new { id, recordId });
+
+    public static int RecordOf(IDbConnection connection, Guid id) => connection.Query<int>("""SELECT "RecordId" FROM "HandledRequests" WHERE "RequestId" = @id""", new { id }).Single();
 }

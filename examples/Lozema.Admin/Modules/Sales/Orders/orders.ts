@@ -18,7 +18,7 @@ export interface Order {
   Lines?: OrderLine[];
 }
 /** OrderPageModel of the server. */
-export interface PageData { OrderId?: number; Statuses: Record<string, string>; Payments: Record<string, string>; MayChange: boolean; MayCancel: boolean; MayReturn: boolean; MayApproveReturns: boolean; ReturnStatuses: Record<string, string>; Views?: ViewsData }
+export interface PageData { OrderId?: number; Statuses: Record<string, string>; Payments: Record<string, string>; MayChange: boolean; MayEdit: boolean; MayCancel: boolean; MayReturn: boolean; MayApproveReturns: boolean; ReturnStatuses: Record<string, string>; Views?: ViewsData }
 
 /** In the language of the page. An order keeps its lines when a product is deleted. */
 export const productName = (line: OrderLine, language: string): string | undefined => (language === 'en' ? line.ProductEnglishName : null) ?? line.ProductArabicName;
@@ -61,6 +61,38 @@ export const lineTotal = (line: OrderLine): number => (cents(line.Price) * line.
 export function sums(order: Order): { net: number; tax: number; total: number } {
   const net = (order.Lines ?? []).reduce((sum, line) => sum + cents(lineTotal(line)), 0);
   return { net: net / 100, tax: (cents(order.Total) - net) / 100, total: order.Total };
+}
+
+/** One product of a draft. The price is the one that was agreed when it was added. */
+export interface DraftLine { ProductId: number; ArabicName: string; EnglishName?: string | undefined; Price: number; TaxRate: number; Available: number; Quantity: number | null }
+export interface DraftForm { CustomerName: string; Payment: string | null; Lines: DraftLine[] }
+type Sold = Pick<DraftLine, 'ProductId' | 'ArabicName' | 'EnglishName' | 'Price' | 'TaxRate' | 'Available'>;
+
+/** The same sum as the server: the tax of each line is rounded by itself. A line without a quantity counts nothing. */
+export function draftSums(lines: readonly DraftLine[]): { net: number; tax: number; total: number } {
+  let [net, tax] = [0, 0];
+  for (const { Price, TaxRate, Quantity } of lines) {
+    const amount = cents(Price) * (Quantity ?? 0);
+    net += amount;
+    tax += Math.round((amount * TaxRate) / 100);
+  }
+  return { net: net / 100, tax: tax / 100, total: (net + tax) / 100 };
+}
+/** What was chosen, with the quantity and the price of those that were there before. */
+export const withChosen = (lines: readonly DraftLine[], chosen: readonly Sold[]): DraftLine[] =>
+  chosen.map(({ ProductId, ArabicName, EnglishName, Price, TaxRate, Available }) => lines.find(line => line.ProductId === ProductId) ?? { ProductId, ArabicName, EnglishName, Price, TaxRate, Available, Quantity: 1 });
+/** A stored draft with what is known of its products now. A product that was deleted or cancelled is not in it, and one that stands there twice is one line. */
+export function draftOf(order: Order, products: readonly Sold[]): DraftForm {
+  const lines: DraftLine[] = [];
+  for (const line of order.Lines ?? []) {
+    const Quantity = openOf(line);
+    if (!Quantity) continue;
+    const product = products.find(one => one.ProductId === line.ProductId);
+    const same = lines.find(one => one.ProductId === line.ProductId);
+    if (same) same.Quantity = (same.Quantity ?? 0) + Quantity;
+    else if (product) lines.push({ ...withChosen([], [product])[0]!, Price: line.Price, Quantity });
+  }
+  return { CustomerName: order.CustomerName, Payment: order.Payment, Lines: lines };
 }
 
 const KINDS: Record<string, FieldKind> = { OrderId: 'number', CustomerName: 'text', OrderDate: 'moment', Status: 'choice', Payment: 'choice', LineCount: 'number', Total: 'number' };
