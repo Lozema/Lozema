@@ -24,5 +24,6 @@
     <PackageReference Include="Serenity.Net.Web" />
     <ProjectReference Include="../../src/Lozema.AspNetCore/Lozema.AspNetCore.csproj" />
     <ProjectReference Include="../../src/Lozema.Bridge/Lozema.Bridge.csproj" />
+    <ProjectReference Include="../../src/Lozema.Modules.Hosting/Lozema.Modules.Hosting.csproj" />
   </ItemGroup>
 </Project>

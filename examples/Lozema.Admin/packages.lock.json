@@ -261,6 +261,16 @@
           "Serenity.Extensions": "[10.19.0, )",
           "Serenity.Net.Web": "[10.19.0, )"
         }
+      },
+      "lozema.modules": {
+        "type": "Project"
+      },
+      "lozema.modules.hosting": {
+        "type": "Project",
+        "dependencies": {
+          "Lozema.Modules": "[0.1.0, )",
+          "Npgsql": "[10.0.4, )"
+        }
       }
     }
   }

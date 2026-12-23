@@ -39,6 +39,10 @@ pnpm test:app
 
 `tests/app/app.ts` has what a test needs: `open` for a signed-in page in Arabic (`app-ar`) or English (`app-en`), `call` for a service with that person's rights, `sql` for what is really stored. All tests share one database, so a test creates its own records and looks only at those.
 
+### Pictures of the real pages
+
+`pnpm check:pages` needs the same database and published application. It draws every page of `tests/app-pictures/pages.ts` in both languages, on three sizes and in every theme into `artifacts/pages/now/`, and fails on an axe finding or sideways scroll. With `LOZEMA_PICTURES=before` and `LOZEMA_APP=<folder of the other version>` it draws that version, and `node tests/app-pictures/compare.mjs` marks what changed. The workflow `pages.yml` does all of it for every pull request that touches the application. A wanted change carries the label `design-change`. **A new page needs a line in `pages.ts`.**
+
 ## Branches
 
 | Branch | Use |
