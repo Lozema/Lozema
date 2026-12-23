@@ -32,10 +32,12 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
         }
 
         var found = ~everyWord;
+        // Numbers are typed with ٠-٩ as well.
+        containsText = string.Concat(containsText!.Trim().Select(sign => char.IsDigit(sign) ? (char)('0' + (int)char.GetNumericValue(sign)) : sign));
         var id = long.TryParse(containsText, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : (long?)null;
         var orFalse = false;
         foreach (var field in fields.Except(texts))
-            ApplyFieldContainsText(field, containsText!, id, ref found, ref orFalse);
+            ApplyFieldContainsText(field, containsText, id, ref found, ref orFalse);
         query.Where(~found);
     }
 }
