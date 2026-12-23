@@ -1,0 +1,16 @@
+/* The page around the examples. The components bring their own look. */
+.lib-page {
+  padding: var(--lozema-page-gap);
+}
+.lib-part {
+  margin-block-start: var(--lozema-space-6);
+}
+.lib-part > h2 {
+  margin-block-end: var(--lozema-space-3);
+}
+.lib-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lozema-space-3);
+}

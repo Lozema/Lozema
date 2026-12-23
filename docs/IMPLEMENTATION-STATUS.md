@@ -25,6 +25,8 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-01.3 Direction, focus, type and motion base | Done | [#6](https://github.com/ornev-tech/Lozema/pull/6); `src/Lozema.Core/base/`, `tokens/layout.css`, `tests/browser/base.test.ts` |
 | IM-01.4 Arabic text functions | Done | [#9](https://github.com/ornev-tech/Lozema/pull/9); `src/Lozema.Core/text/`; its `cases.json` is also the test list for the database function |
 | IM-01.6 Logo | Done | [#8](https://github.com/ornev-tech/Lozema/pull/8); `src/Lozema.Core/logo/`, `tests/browser/logo.test.ts` |
+| IM-02.1 Buttons and menus | Done | `src/Lozema.Core/components/actions/`, `src/Lozema.React/actions/`, `tests/browser/actions.test.ts`; live examples in `docs/library/examples/` |
+| IM-02.6 Old and new value, IM-04.2 Charts | Next | Stream C |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
 | AD-03.1 Arabic right to left from the server | Done | [#13](https://github.com/ornev-tech/Lozema/pull/13); `src/Lozema.AspNetCore/culture/`; `tests/dotnet/Lozema.Admin.Tests/LanguageTests.cs` |
 | AD-01.2 Migrations and fictional data | Done | [#14](https://github.com/ornev-tech/Lozema/pull/14); `examples/Lozema.Admin/Migrations/`, command `demo-data`; `tests/dotnet/Lozema.Admin.Tests/DatabaseTests.cs` goes back and forward over each migration |

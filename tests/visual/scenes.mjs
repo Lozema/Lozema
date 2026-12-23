@@ -61,8 +61,9 @@ const icons = root => {
 const iconLayout = '.x-base{padding:var(--lozema-page-gap)}.x-icons{display:flex;flex-wrap:wrap;gap:1rem;padding-block:1rem;--lz-icon-size:24px}';
 
 /* The live examples of the component library, drawn by React. A checkout that lacks an example has no picture of it. */
-const EXAMPLES = ['shared'];
-const example = name => `<main class="x-base" data-example="${name}"></main><script type="module" src="/docs/library/dist/examples.js"></script>`;
+const EXAMPLES = { shared: ['shared'], actions: ['actions', 'actions-open'] };
+/* The margin of the page is set here too, because an older checkout may lack the style sheet of the examples. */
+const example = name => `<style>.lib-page{padding:var(--lozema-page-gap)}</style><link rel="stylesheet" href="/docs/library/dist/examples.css"><main class="lib-page" data-example="${name}"></main><script type="module" src="/docs/library/dist/examples.js"></script>`;
 
 /** The pages of one checkout. `root` is its folder; its design must be built. */
 export function scenes(root) {
@@ -75,6 +76,6 @@ export function scenes(root) {
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/base'))) list.push({ name: 'base', html: lang => `${link}<style>${baseLayout}</style>${base(words[lang], lang)}` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/logo'))) list.push({ name: 'logo', html: lang => `${link}<style>${logoLayout}</style>${logo(text[lang])}` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/icons'))) list.push({ name: 'icons', html: lang => `${link}<style>${iconLayout}</style><main class="x-base"><h1>${text[lang].title}</h1><div class="x-icons">${icons(root)}</div></main>` });
-  for (const name of EXAMPLES) if (fs.existsSync(path.join(root, `docs/library/examples/${name}.tsx`))) list.push({ name: `react-${name}`, html: () => `${link}<style>.x-base{padding:var(--lozema-page-gap)}</style>${example(name)}` });
+  for (const [page, names] of Object.entries(EXAMPLES)) if (fs.existsSync(path.join(root, `docs/library/examples/${page}.tsx`))) for (const name of names) list.push({ name: `react-${name}`, html: () => `${link}${example(name)}` });
   return list;
 }

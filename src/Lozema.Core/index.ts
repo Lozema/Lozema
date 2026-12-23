@@ -6,3 +6,4 @@ export { normalize, parseNumber, withoutDirectionMarks } from './text/normalize'
 export { matches, pieces, search, type Findable, type Piece } from './text/search';
 export { iconClass, iconMarkup, iconNames } from './icons/icon';
 export { iconPaths, type IconName } from './icons/paths';
+export * from './components/index';
