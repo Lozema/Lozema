@@ -216,6 +216,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a page of its own, with a switch for the administrator beside each feature.
 - **Task and pull request:** module system, phase 4
 
+### 30. The money of an order on its page
+
+![Arabic](review/30-order-money-ar.png) ![English](review/30-order-money-en.png)
+
+- **Where:** https://staging.lozema.com/orders, then an order that was paid and cancelled in part.
+- **Question:** may the amounts, the payments, the refunds and the history of adjustments stand as four cards on the page of the order?
+- **Built meanwhile:** yes. The original total comes first and never changes, then what lowered it with the adjusted total, then what was paid and is still open. All refunds of all orders are also in a list of their own, "Refund requests".
+- **Other way:** a tab "Money" beside the products and shipments. The page gets shorter, but the open amount is no longer seen at once.
+- **Task and pull request:** AD-04.2, refunds and order adjustments
+
 ## Decided
 
 No entry yet.
