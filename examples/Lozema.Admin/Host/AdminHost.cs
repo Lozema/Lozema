@@ -1,5 +1,6 @@
 using System.Data.Common;
 using Lozema.Admin.Administration;
+using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
 using Lozema.AspNetCore.Culture;
@@ -99,6 +100,7 @@ public static class AdminHost
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
+        services.AddSingleton<AuditLog>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
         services.AddHttpContextItemsAccessor();
         services.AddPasswordHashing();

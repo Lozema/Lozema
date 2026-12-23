@@ -68,7 +68,7 @@ public static class AdminCommands
     private static async Task<int> SecondStepOffAsync(WebApplication app, string username)
     {
         if (app.Services.GetRequiredService<IUserRetrieveService>().ByUsername(username) is not UserDefinition account
-            || !app.Services.GetRequiredService<SecondFactorService>().TurnOff(account.UserId))
+            || !app.Services.GetRequiredService<SecondFactorService>().TurnOff(account))
         {
             await Console.Error.WriteLineAsync("There is no such person with a second step.");
             return 1;

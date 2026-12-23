@@ -1,4 +1,5 @@
 using System.Data;
+using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -51,19 +52,28 @@ public sealed class UserRoleEndpoint : ServiceEndpoint
     }
 
     [HttpPost, AuthorizeUpdate(typeof(UserRoleRow)), RequiresRecentPassword]
-    public SaveResponse Update(IUnitOfWork uow, PersonRolesRequest request, [FromServices] AccessRules rules, [FromServices] ITextLocalizer texts)
+    public SaveResponse Update(IUnitOfWork uow, PersonRolesRequest request, [FromServices] AccessRules rules, [FromServices] AuditLog log,
+        [FromServices] ITextLocalizer texts)
     {
         var userId = Required.Of(request?.UserId, nameof(PersonRolesRequest.UserId));
         var roles = Required.Of(request?.Roles, nameof(PersonRolesRequest.Roles)).Distinct().ToArray();
         rules.ChangePerson(uow, userId, () =>
         {
+            var before = RolesOf(uow.Connection, userId);
             uow.Connection.Execute("""DELETE FROM "UserRoles" WHERE "UserId" = @userId""", new { userId });
             foreach (var roleId in roles)
                 if (uow.Connection.Execute("""INSERT INTO "UserRoles" ("UserId", "RoleId") SELECT @userId, "RoleId" FROM "Roles" WHERE "RoleId" = @roleId""", new { userId, roleId }) != 1)
                     throw new ValidationError("EntityNotFound", null, AccessTexts.NoSuchRole.ToString(texts));
+            log.Write(uow.Connection, AuditActions.PermissionChange, AuditLog.Read(uow.Connection, new UserRow(), userId)!,
+                FieldChange.OfList("Roles", before, RolesOf(uow.Connection, userId)));
         });
         return new SaveResponse();
     }
+
+    /// <summary>The key and the name of each role.</summary>
+    internal static Dictionary<string, string?> RolesOf(IDbConnection connection, int userId) =>
+        connection.List<UserRoleRow>(q => q.Select(UserRoleRow.Fields.RoleKey, UserRoleRow.Fields.RoleName).Where(UserRoleRow.Fields.UserId == userId))
+            .ToDictionary(row => row.RoleKey!, row => row.RoleName);
 }
 
 /// <summary>Reads and replaces the rights that a person has besides those of the roles.</summary>
@@ -75,27 +85,32 @@ public sealed class UserPermissionEndpoint : ServiceEndpoint
     public PersonRightsResponse List(IDbConnection connection, PersonRequest request)
     {
         var userId = Required.Of(request?.UserId, nameof(PersonRequest.UserId));
-        return new()
-        {
-            Rights = connection.List<UserPermissionRow>(q => q.Select(UserPermissionRow.Fields.PermissionKey, UserPermissionRow.Fields.Granted)
-                .Where(UserPermissionRow.Fields.UserId == userId)).ToDictionary(row => row.PermissionKey!, row => row.Granted!.Value),
-        };
+        return new() { Rights = RightsOf(connection, userId) };
     }
 
     [HttpPost, AuthorizeUpdate(typeof(UserPermissionRow)), RequiresRecentPassword]
-    public SaveResponse Update(IUnitOfWork uow, PersonRightsRequest request, [FromServices] AccessRules rules)
+    public SaveResponse Update(IUnitOfWork uow, PersonRightsRequest request, [FromServices] AccessRules rules, [FromServices] AuditLog log)
     {
         var userId = Required.Of(request?.UserId, nameof(PersonRightsRequest.UserId));
         var rights = Required.Of(request?.Rights, nameof(PersonRightsRequest.Rights));
         rules.EnsureKnown(rights.Keys);
         rules.ChangePerson(uow, userId, () =>
         {
+            var before = RightsOf(uow.Connection, userId);
             uow.Connection.Execute("""DELETE FROM "UserPermissions" WHERE "UserId" = @userId""", new { userId });
             foreach (var (right, granted) in rights)
                 uow.Connection.Insert(new UserPermissionRow { UserId = userId, PermissionKey = right, Granted = granted });
+            log.Write(uow.Connection, AuditActions.PermissionChange, AuditLog.Read(uow.Connection, new UserRow(), userId)!,
+                [.. FieldChange.OfList("GrantedRights", Those(before, true), Those(rights, true)), .. FieldChange.OfList("RefusedRights", Those(before, false), Those(rights, false))]);
         });
         return new SaveResponse();
+
+        static IEnumerable<string> Those(Dictionary<string, bool> all, bool granted) => all.Where(right => right.Value == granted).Select(right => right.Key);
     }
+
+    private static Dictionary<string, bool> RightsOf(IDbConnection connection, int userId) =>
+        connection.List<UserPermissionRow>(q => q.Select(UserPermissionRow.Fields.PermissionKey, UserPermissionRow.Fields.Granted)
+            .Where(UserPermissionRow.Fields.UserId == userId)).ToDictionary(row => row.PermissionKey!, row => row.Granted!.Value);
 }
 
 /// <summary>Reads and replaces the rights of a role.</summary>
@@ -107,23 +122,28 @@ public sealed class RolePermissionEndpoint : ServiceEndpoint
     public ListResponse<string> List(IDbConnection connection, RoleRequest request)
     {
         var roleId = Required.Of(request?.RoleId, nameof(RoleRequest.RoleId));
-        return new() { Entities = [.. connection.Query<string>("""SELECT "PermissionKey" FROM "RolePermissions" WHERE "RoleId" = @roleId ORDER BY 1""", new { roleId })] };
+        return new() { Entities = RightsOf(connection, roleId) };
     }
 
     [HttpPost, AuthorizeUpdate(typeof(RolePermissionRow)), RequiresRecentPassword]
-    public SaveResponse Update(IUnitOfWork uow, RoleRightsRequest request, [FromServices] AccessRules rules)
+    public SaveResponse Update(IUnitOfWork uow, RoleRightsRequest request, [FromServices] AccessRules rules, [FromServices] AuditLog log)
     {
         var roleId = Required.Of(request?.RoleId, nameof(RoleRightsRequest.RoleId));
         var rights = Required.Of(request?.Rights, nameof(RoleRightsRequest.Rights)).Distinct(StringComparer.Ordinal).ToArray();
         rules.EnsureKnown(rights);
         rules.ChangeRole(uow, roleId, () =>
         {
+            var before = RightsOf(uow.Connection, roleId);
             uow.Connection.Execute("""DELETE FROM "RolePermissions" WHERE "RoleId" = @roleId""", new { roleId });
             foreach (var right in rights)
                 uow.Connection.Insert(new RolePermissionRow { RoleId = roleId, PermissionKey = right });
+            log.Write(uow.Connection, AuditActions.PermissionChange, AuditLog.Read(uow.Connection, new RoleRow(), roleId)!, FieldChange.OfList("Rights", before, rights));
         });
         return new SaveResponse();
     }
+
+    internal static List<string> RightsOf(IDbConnection connection, int roleId) =>
+        [.. connection.Query<string>("""SELECT "PermissionKey" FROM "RolePermissions" WHERE "RoleId" = @roleId ORDER BY 1""", new { roleId })];
 }
 
 internal static class Required

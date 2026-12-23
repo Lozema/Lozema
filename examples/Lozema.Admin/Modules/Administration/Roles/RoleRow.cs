@@ -4,7 +4,7 @@ namespace Lozema.Admin.Administration;
 
 [ConnectionKey("Default"), Module("Administration"), TableName("Roles")]
 [DisplayText("الأدوار"), InstanceName("دور")]
-[ReadPermission(AdministrationPermissions.Security), ModifyPermission(AdministrationPermissions.Security)]
+[DataAuditLog, ReadPermission(AdministrationPermissions.Security), ModifyPermission(AdministrationPermissions.Security)]
 public sealed class RoleRow : LoggingRow<RoleRow.RowFields>, IIdRow, INameRow
 {
     [DisplayText("الرقم"), Identity, IdProperty]

@@ -67,7 +67,7 @@ public sealed partial class SecondFactorTests(AdminServer server)
         Assert.False(factors.Check(account, codes[0], null));
         Assert.Equal(SecondFactorService.RecoveryCodeCount - 1, factors.RecoveryCodesLeft(account.UserId));
 
-        var fresh = factors.NewRecoveryCodes(account.UserId);
+        var fresh = factors.NewRecoveryCodes(account);
         Assert.False(factors.Check(account, codes[1], null));
         Assert.True(factors.Check(account, fresh[1], null));
     }
