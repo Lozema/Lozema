@@ -16,3 +16,18 @@ export const highContrast = 'contrast';
 export const defaultTheme: ThemeId = 'haly';
 
 export const isThemeId = (value: unknown): value is ThemeId => themes.some(t => t.id === value);
+
+/** What a person has chosen, as it is saved. */
+export type ThemeChoice = {
+  theme: ThemeId;
+  /** High contrast, on top of the chosen theme. */
+  contrast?: boolean;
+  /** Follow the device: Haly Blue Dark while the device is dark. */
+  device?: boolean;
+};
+
+/** The value of `data-lz-theme` for a choice. High contrast comes first, then the device, then the named theme. */
+export const shownTheme = ({ theme, contrast, device }: ThemeChoice, deviceIsDark = false): ThemeId | typeof highContrast => {
+  if (contrast) return highContrast;
+  return device && deviceIsDark ? 'azure-dark' : theme;
+};
