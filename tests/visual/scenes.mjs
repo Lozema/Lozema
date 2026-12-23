@@ -22,6 +22,8 @@ const sheet = (t, colors) => `
 <div class="x-row"><i class="x-ok">${t.ok}</i><i class="x-bad">${t.bad}</i><i class="x-wait">${t.wait}</i></div>
 <div class="x-colors">${colors.map(c => `<s style="background:var(${c})" title="${c}"></s>`).join('')}</div></main>`;
 const layout = `
+/* what a browser does by itself, written down so that the sheet looks the same with and without the shared base */
+p{margin-block:1em}b{font-weight:700}input{box-sizing:content-box}
 body{margin:0;background:var(--lozema-bg-page);color:var(--lozema-text-primary);font:var(--lozema-body-weight) var(--lozema-body-size)/var(--lozema-body-line) var(--lozema-font)}
 .x-head{display:flex;gap:1rem;padding:.75rem 1rem;background:var(--lozema-header-bg);color:var(--lozema-header-text)}
 main{margin:1rem;padding:1rem;background:var(--lozema-bg-surface);border-radius:var(--lozema-radius-lg);box-shadow:var(--lozema-shadow-card)}
@@ -35,10 +37,39 @@ i{font-style:normal;padding:.125rem .5rem;border-radius:var(--lozema-radius-md)}
 .x-ok{background:var(--lozema-success-bg);color:var(--lozema-success-on-bg)}.x-bad{background:var(--lozema-danger-bg);color:var(--lozema-danger-on-bg)}.x-wait{background:var(--lozema-warning-bg);color:var(--lozema-warning-on-bg)}
 .x-colors{display:grid;grid-template-columns:repeat(auto-fill,1.25rem);gap:2px}.x-colors s{block-size:1.25rem}`;
 
+/* The shared base: type, mixed text, numbers, a mirrored mark, a part of the page in the other language, and focus. */
+const words = {
+  ar: { h1: 'لوحة المعلومات', h2: 'آخر الطلبات', h3: 'شركة النور للتجارة', p: 'دفع العميل <strong>مُحَمَّد</strong> طلب شركة <bdi>ABC (2026)</bdi> من <a href="#x">صفحة الدفع</a>، وهذا <em>مهم</em>.', phone: 'الهاتف', small: 'آخر تحديث قبل ساعة', found: 'ال<mark>منتج</mark>ات', other: 'Orders of this week' },
+  en: { h1: 'Dashboard', h2: 'Latest orders', h3: 'Al Noor Trading', p: 'The customer <strong>Mohammed</strong> paid the order of <bdi>شركة النور (2026)</bdi> on <a href="#x">the payment page</a>, and this is <em>important</em>.', phone: 'Phone', small: 'Updated an hour ago', found: 'All <mark>prod</mark>ucts', other: 'طلبات هذا الأسبوع' },
+};
+const base = (w, lang) => `<main class="x-base"><h1>${w.h1}</h1><h2>${w.h2}</h2><h3>${w.h3}</h3><p>${w.p}</p>
+<p>${w.phone} <span class="lz-ltr">+966 11 234 5678</span> <code>LZ-10760</code> ${w.found}</p><p class="lz-small lz-muted">${w.small}</p>
+<p class="lz-figure">1,250.00</p><table><tr><td><bdi class="lz-num lz-ltr">22/12/2026 10:30</bdi></td><td><bdi class="lz-num"><b>-1,250.00</b></bdi></td></tr></table>
+<svg class="lz-flip" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+<div class="lz-scope" lang="${lang === 'ar' ? 'en' : 'ar'}" dir="${lang === 'ar' ? 'ltr' : 'rtl'}" data-lz-theme="azure-dark"><h2>${w.other}</h2><button autofocus>${w.other}</button></div></main>`;
+const baseLayout = '.x-base{padding:var(--lozema-page-gap)}.x-base>*{margin-block-end:1rem}.x-base .lz-scope{padding:1rem}.x-base table{inline-size:auto}.x-base button{background:none}';
+
+/* The logo in the header and on its own. */
+const logo = t => `<header class="x-top"><a class="lz-logo lz-logo-header" href="#x" aria-label="Lozema"></a></header><main class="x-base"><h1>${t.title}</h1><span class="lz-logo" role="img" aria-label="Lozema"></span></main>`;
+const logoLayout = '.x-top{display:flex;block-size:var(--lozema-header-height);background:var(--lozema-header-bg)}.x-base{padding:var(--lozema-page-gap)}';
+
+/* Every icon, drawn by the built script. The classes that turn an icon around come from there too. */
+const icons = root => {
+  const code = "import('/src/Lozema.Core/dist/lozema-core.js').then(m => { document.querySelector('.x-icons').innerHTML = m.iconNames.map(m.iconMarkup).join(''); })";
+  return fs.existsSync(path.join(root, 'src/Lozema.Core/dist/lozema-core.js')) ? `<script type="module">await ${code}</script>` : '';
+};
+const iconLayout = '.x-base{padding:var(--lozema-page-gap)}.x-icons{display:flex;flex-wrap:wrap;gap:1rem;padding-block:1rem;--lz-icon-size:24px}';
+
 /** The pages of one checkout. `root` is its folder; its design must be built. */
 export function scenes(root) {
   const file = path.join(root, 'src/Lozema.Core/dist/lozema-core.css');
   if (!fs.existsSync(file)) return [];
   const colors = [...new Set(fs.readFileSync(path.join(root, 'src/Lozema.Core/themes/haly/theme.css'), 'utf8').match(/--lozema-(?!h-)[\w-]+(?=: (var\(--lozema-h-|#|rgb))/g))];
-  return [{ name: 'shared-values', html: lang => `<title>Lozema</title><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css"><style>${layout}</style>${sheet(text[lang], colors)}` }];
+  const link = '<title>Lozema</title><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css">';
+  const list = [{ name: 'shared-values', html: lang => `${link}<style>${layout}</style>${sheet(text[lang], colors)}` }];
+  /* A checkout from before the base has nothing to compare it with. */
+  if (fs.existsSync(path.join(root, 'src/Lozema.Core/base'))) list.push({ name: 'base', html: lang => `${link}<style>${baseLayout}</style>${base(words[lang], lang)}` });
+  if (fs.existsSync(path.join(root, 'src/Lozema.Core/logo'))) list.push({ name: 'logo', html: lang => `${link}<style>${logoLayout}</style>${logo(text[lang])}` });
+  if (fs.existsSync(path.join(root, 'src/Lozema.Core/icons'))) list.push({ name: 'icons', html: lang => `${link}<style>${iconLayout}</style><main class="x-base"><h1>${text[lang].title}</h1><div class="x-icons">${icons(root)}</div></main>` });
+  return list;
 }

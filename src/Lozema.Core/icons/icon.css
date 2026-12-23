@@ -1,0 +1,15 @@
+/* Icons are as large as the text they stand in, unless the part around them sets --lz-icon-size and --lz-icon-line. */
+.lz-icon {
+  flex: none;
+  inline-size: var(--lz-icon-size, 1.15em);
+  block-size: var(--lz-icon-size, 1.15em);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--lz-icon-line, 1.8);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.2em;
+}
+.lz-icon-dots {
+  stroke-width: 3.2;
+}

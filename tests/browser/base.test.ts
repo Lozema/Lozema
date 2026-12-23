@@ -1,0 +1,129 @@
+import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import { serve } from '../lib/serve.mjs';
+import { ROOT } from '../lib/source-files.mjs';
+
+/* The shared base in a real browser: direction, focus, fonts and motion. */
+let browser: Browser;
+let server: Awaited<ReturnType<typeof serve>>;
+beforeAll(async () => {
+  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  server = await serve(ROOT);
+});
+afterAll(async () => {
+  await browser?.close();
+  server?.close();
+});
+
+let pages = 0;
+const open = async (body: string, lang: 'ar' | 'en' = 'ar', options: BrowserContextOptions = {}): Promise<Page> => {
+  const url = `/base-${++pages}`;
+  server.pages.set(url, `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-lz-theme="haly"><title>base</title><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css"><body>${body}</body></html>`);
+  const page = await browser.newPage(options);
+  await page.goto(server.url + url);
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+};
+const style = (page: Page, selector: string, name: string) => page.$eval(selector, (e, n) => getComputedStyle(e).getPropertyValue(n), name);
+
+test('a mark that points somewhere turns around with the direction of its own part of the page', async () => {
+  const page = await open('<i class="lz-flip" id="ar">x</i><div class="lz-scope" lang="en" dir="ltr"><i class="lz-flip" id="en">x</i></div>');
+  expect([await style(page, '#ar', 'transform'), await style(page, '#en', 'transform')]).toEqual(['matrix(-1, 0, 0, 1, 0, 0)', 'none']);
+  await page.close();
+});
+
+test('a phone number, a date with its time and a negative number keep their order inside Arabic text', async () => {
+  const page = await open('<p>الهاتف <span class="lz-ltr">+966 11 234 5678</span> اليوم</p><p>في <span class="lz-ltr">22/12/2026 10:30</span> صباحًا</p><table><tr><td><bdi class="lz-num lz-ltr">22/12/2026 10:30</bdi></td><td><bdi class="lz-num">-1,250.00</bdi></td></tr></table>');
+  const inOrder = await page.$$eval('.lz-ltr, .lz-num', list =>
+    list.map(e => {
+      const text = e.firstChild!;
+      const at = [...text.textContent!].map((_, i) => {
+        const range = document.createRange();
+        range.setStart(text, i);
+        range.setEnd(text, i + 1);
+        return range.getBoundingClientRect().left;
+      });
+      return at.every((x, i) => i === 0 || x >= at[i - 1]!);
+    }),
+  );
+  expect(inOrder).toEqual([true, true, true, true]);
+  await page.close();
+});
+
+test('the keyboard shows one ring in the focus color, and the first stop leads to the content', async () => {
+  const page = await open('<a class="lz-skip" href="#main">إلى المحتوى</a><button>حفظ</button><main id="main" tabindex="-1"></main>');
+  const top = () => page.$eval('.lz-skip', e => e.getBoundingClientRect().bottom);
+  expect(await top()).toBeLessThan(0);
+  await page.keyboard.press('Tab');
+  expect(await top()).toBeGreaterThan(0);
+  await page.keyboard.press('Tab');
+  const focus = await page.$eval('button', e => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.color = 'var(--lozema-border-focus)';
+    const s = getComputedStyle(e);
+    return { outline: [s.outlineStyle, s.outlineWidth, s.outlineOffset], inColor: s.outlineColor === getComputedStyle(probe).color };
+  });
+  expect(focus).toEqual({ outline: ['solid', '2px', '2px'], inColor: true });
+  await page.close();
+});
+
+test('every letter and number comes from the two fonts of Lozema, bold ones included', async () => {
+  const page = await open('<h1>الطلبات Orders</h1><p>نص <strong>مهم</strong> text <strong>bold</strong></p><p class="lz-num">1,250.00 <b>1,250.00</b></p>');
+  const session = await page.context().newCDPSession(page);
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  const { root } = await session.send('DOM.getDocument');
+  const fonts = async (selector: string) => {
+    const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+    return (await session.send('CSS.getPlatformFontsForNode', { nodeId })).fonts;
+  };
+  for (const selector of ['h1', 'p', 'strong', 'p:nth-of-type(2)', 'b']) {
+    const used = await fonts(selector);
+    expect(used.length, selector).toBeGreaterThan(0);
+    expect(used.every(f => f.isCustomFont), `${selector}: ${used.map(f => f.familyName).join(', ')}`).toBe(true);
+  }
+  expect((await fonts('b')).map(f => f.familyName).join()).toContain('IBM Plex');
+  await page.close();
+});
+
+test('motion is 120ms for colors and 200ms for overlays, and none for people who ask for less', async () => {
+  const body = '<button class="lz-ease-colors">x</button><div class="lz-arrive">x</div>';
+  const times = async (reducedMotion: 'reduce' | 'no-preference') => {
+    const page = await open(body, 'ar', { reducedMotion });
+    const found = [await style(page, 'button', 'transition-duration'), await style(page, '.lz-arrive', 'animation-duration')];
+    await page.close();
+    return found;
+  };
+  expect(await times('no-preference')).toEqual(['0.12s', '0.2s']);
+  expect(await times('reduce')).toEqual(['0s', '0s']);
+});
+
+test('content starts 24px from the edge, 16px on a phone, and the side menu follows the language', async () => {
+  const read = async (width: number, lang: 'ar' | 'en') => {
+    const page = await open('<main></main>', lang, { viewport: { width, height: 800 } });
+    const found = await page.evaluate(() => ['--lozema-page-gap', '--lozema-side-width'].map(n => getComputedStyle(document.documentElement).getPropertyValue(n)));
+    await page.close();
+    return found;
+  };
+  expect(await read(1440, 'ar')).toEqual(['24px', '240px']);
+  expect(await read(768, 'en')).toEqual(['24px', '264px']);
+  expect(await read(390, 'ar')).toEqual(['16px', '240px']);
+});
+
+test('three densities, and touch sizes by themselves on a touch screen unless compact is chosen', async () => {
+  const heights = async (options: BrowserContextOptions) => {
+    const page = await open('<main></main>', 'ar', options);
+    const found = await page.evaluate(() =>
+      [undefined, 'regular', 'compact', 'touch'].map(density => {
+        const root = document.documentElement;
+        if (density) root.dataset['density'] = density;
+        const now = getComputedStyle(root);
+        return ['--lozema-control-height', '--lozema-grid-row'].map(n => now.getPropertyValue(n)).join(' ');
+      }),
+    );
+    await page.close();
+    return found;
+  };
+  expect(await heights({})).toEqual(['2rem 2.25rem', '2rem 2.25rem', '1.75rem 1.875rem', '2.75rem 3rem']);
+  expect(await heights({ hasTouch: true, isMobile: true })).toEqual(['2.75rem 3rem', '2.75rem 3rem', '1.75rem 1.875rem', '2.75rem 3rem']);
+});

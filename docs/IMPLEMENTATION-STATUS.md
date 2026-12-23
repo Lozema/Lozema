@@ -20,12 +20,12 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | PV-18 Final preview | Done | [#3](https://github.com/ornev-tech/Lozema/pull/3); baseline in `study/v1/haly-theme/baseline/` |
 | IM-01.1 Workspace, build, MIT notices | Done | [#4](https://github.com/ornev-tech/Lozema/pull/4); `node build/build.mjs`, `THIRD-PARTY-NOTICES.md`, license check |
 | IM-01.5 Checks in the repository | Done, except one part | [#4](https://github.com/ornev-tech/Lozema/pull/4); `tests/`, `.github/workflows/ci.yml`; interaction speed limits follow with the first components |
-| IM-01.2 Tokens, blue themes, high contrast, densities, icons | In progress | Tokens equal the approved values. **Icons are missing** |
+| IM-01.2 Tokens, blue themes, high contrast, densities, icons | Done | [#4](https://github.com/ornev-tech/Lozema/pull/4) tokens, [#10](https://github.com/ornev-tech/Lozema/pull/10) icons and densities |
 | IM-01.7 Haly White, IM-01.8 Haly Teal, IM-01.9 Haly Red | Done | [#4](https://github.com/ornev-tech/Lozema/pull/4); 6,076 values equal the approved preview; contrast pairs checked |
-| IM-01.3 Direction, focus, type and motion base | Next | Stream B |
-| IM-01.4 Arabic text functions | Next | Stream B |
-| IM-01.6 Logo | Next | Stream B |
-| AD-01.1 Host on .NET 10 and PostgreSQL | In review | `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
+| IM-01.3 Direction, focus, type and motion base | Done | [#6](https://github.com/ornev-tech/Lozema/pull/6); `src/Lozema.Core/base/`, `tokens/layout.css`, `tests/browser/base.test.ts` |
+| IM-01.4 Arabic text functions | Done | [#9](https://github.com/ornev-tech/Lozema/pull/9); `src/Lozema.Core/text/`; its `cases.json` is also the test list for the database function |
+| IM-01.6 Logo | Done | [#8](https://github.com/ornev-tech/Lozema/pull/8); `src/Lozema.Core/logo/`, `tests/browser/logo.test.ts` |
+| AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
 ## Workstreams and the folders they own
@@ -37,7 +37,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | A Foundation and CI | `build/`, `.github/`, `tests/`, `docs/development/` | IM-01.1, IM-01.5, staging | - |
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
 | C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-02.1, IM-02.6, IM-04.2 | IM-01.3 |
-| D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/` | AD-01.1, AD-01.2, AD-03.1 | - |
+| D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/` | AD-03.1, AD-01.2, AD-01.3 | - |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
 
 ## Not real yet
