@@ -70,6 +70,8 @@ export class TextGrid extends EntityGrid<TextItem> {
     const title = this.domNode.querySelector('.title-text');
     title?.setAttribute('role', 'heading');
     title?.setAttribute('aria-level', '1');
+    /* Its line is there from the start, or the whole table moves down when the numbers arrive. */
+    this.setSubtitle('\u00A0');
   }
 
   protected override onViewProcessData(response: ListResponse<TextItem>) {

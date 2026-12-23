@@ -74,15 +74,24 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** "أجهزتي" ("My devices") in the menu only. The title of the page keeps the full words.
 - **Task and pull request:** AD-02.1
 
-### 15. An order beside the list
+### 18. An order beside the list
 
-![Arabic](review/15-order-beside-list-ar.png) ![English](review/15-order-beside-list-en.png)
+![Arabic](review/18-order-beside-list-ar.png) ![English](review/18-order-beside-list-en.png)
 
 - **Where:** https://staging.lozema.com/orders
 - **Question:** Should a press on an order number open the order beside the list?
 - **Built meanwhile:** Yes. On a wide screen the list keeps number, customer and status, and the order stands beside it with all its steps. On a tablet or a phone the order takes the place of the list. The link "Page of the order" still opens it alone.
 - **Other way:** The number opens the page of the order at once, as before.
 - **Task and pull request:** AD-05.3
+### 17. Where the hint of a search field begins
+
+![Arabic](review/17-search-field-ar.png) ![English](review/17-search-field-en.png)
+
+- **Where:** https://staging.lozema.com/products
+- **Question:** Should the hint of an empty search field begin where the page begins, on the right in Arabic, and end with dots when it is too long?
+- **Built meanwhile:** Yes. Before, a long Arabic hint lost its first word on a phone, and the search sign touched the edge of the field.
+- **Other way:** Shorter hints that fit on every screen. The search would then say less about what it finds.
+- **Task and pull request:** IM-02.3, pull request 107
 
 ## Decided
 

@@ -1,5 +1,6 @@
-import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
+import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { isChromium, launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
@@ -7,7 +8,7 @@ import { ROOT } from '../lib/source-files.mjs';
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(ROOT);
 });
 afterAll(async () => {
@@ -69,6 +70,36 @@ test('the keyboard shows one ring in the focus color, and the first stop leads t
 
 test('every letter and number comes from the two fonts of Lozema, bold ones included', async () => {
   const page = await open('<h1>الطلبات Orders</h1><p>نص <strong>مهم</strong> text <strong>bold</strong></p><p class="lz-num">1,250.00 <b>1,250.00</b></p>');
+  /* A letter that is in neither font is drawn with the one that comes after them, so its width follows that one. */
+  const strange = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const found: string[] = [];
+    for (const element of document.querySelectorAll('h1, p, strong, b')) {
+      const { fontFamily, fontWeight } = getComputedStyle(element);
+      const own = fontFamily.split(',').filter(name => /Poppins|IBM Plex/.test(name));
+      const width = (letter: string, family: string) => {
+        const span = document.body.appendChild(Object.assign(document.createElement('span'), { textContent: letter.repeat(20) }));
+        Object.assign(span.style, { fontFamily: family, fontWeight, fontSize: '40px', position: 'absolute', whiteSpace: 'pre', letterSpacing: '0' });
+        const size = span.getBoundingClientRect().width;
+        span.remove();
+        return size;
+      };
+      await Promise.all(own.map(name => document.fonts.load(`${fontWeight} 40px ${name}`, element.textContent!)));
+      for (const letter of new Set(element.textContent!.trim())) {
+        const [one, other] = ['monospace', 'serif'].map(last => width(letter, [...own, last].join(',')));
+        if (own.length !== 2 || one !== other) found.push(`${element.tagName} ${letter}: ${one} and ${other} with ${own.join(',')}`);
+      }
+      if (width('W', 'monospace') === width('W', 'serif')) found.push('the two last fonts are the same, so this shows nothing');
+    }
+    return found;
+  });
+  expect(strange).toEqual([]);
+  /* Only Chromium also names the font that drew a letter. */
+  if (isChromium) await namesOfFonts(page);
+  await page.close();
+});
+
+async function namesOfFonts(page: Page) {
   const session = await page.context().newCDPSession(page);
   await session.send('DOM.enable');
   await session.send('CSS.enable');
@@ -83,8 +114,7 @@ test('every letter and number comes from the two fonts of Lozema, bold ones incl
     expect(used.every(f => f.isCustomFont), `${selector}: ${used.map(f => f.familyName).join(', ')}`).toBe(true);
   }
   expect((await fonts('b')).map(f => f.familyName).join()).toContain('IBM Plex');
-  await page.close();
-});
+}
 
 test('motion is 120ms for colors and 200ms for overlays, and none for people who ask for less', async () => {
   const body = '<button class="lz-ease-colors">x</button><div class="lz-arrive">x</div>';

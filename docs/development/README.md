@@ -23,11 +23,13 @@ The approved design runs with `sh study/v1/haly-theme/build.sh`; open `study/v1/
 
 The component library site is built by `pnpm build` into `docs/library/dist/site`. Serve that folder with any static server and open `ar/index.html`. A new component needs an entry in `docs/library/site/catalog.mjs` and an example in `docs/library/site/samples.tsx`; a test fails without them.
 
-Oldest supported browsers: Chrome and Edge 120, Firefox 128, Safari 17. The build targets them. Only Chromium is tested automatically.
+Oldest supported browsers: Chrome and Edge 120, Firefox 128, Safari 17. The build targets them. The required checks use Chromium. After each merge into `develop` that touches the components, the workflow "Other browsers" runs the browser tests in Firefox and in WebKit, the engine of Safari; the label `other-browsers` does it on a pull request, and `LZ_BROWSER=firefox pnpm test:browser` does it on your machine. That does not replace a look at real devices.
 
 ### Tests of the real application
 
 `tests/app/` opens the published application in a browser, with its own server and a new PostgreSQL database that is removed at the end. A page counts as tested only here; the tests in `tests/browser/` see components alone.
+
+`speed.test.ts` opens the pages as a phone with a usual connection does on a first visit, and compares time, movement and bytes with `study/v1/results/quality-plan.md`. When it fails, repair the page; the limits are the owner's.
 
 ```sh
 dotnet publish examples/Lozema.Admin -c Release -o artifacts/staging    # again after every change
