@@ -69,6 +69,7 @@ public static class AdminHost
 
         services.AddSingleton<DatabaseMigrator>();
         services.AddSingleton<FirstAdministrator>();
+        services.AddSingleton<DemoData>();
         services.AddSingleton<IPermissionService, PermissionService>();
         services.AddSingleton<IPermissionKeyLister, PermissionKeyLister>();
         services.AddSingleton<IRolePermissionService, RolePermissionService>();
