@@ -120,6 +120,7 @@ function OrderView({ initial }: { initial: OrderState }) {
     if (asking.what === 'ship') return <PartsDialog title={text('Ship')} meaning={text('ShipMeaning')} sendText={text('Ship')} warehouses={places(shipsFrom(state))} choicesIn={warehouse => reservedIn(state, warehouse)} startsFull onSend={parts => answer('Ship', parts)} onClose={close} />;
     if (asking.what === 'cancel') return <PartsDialog title={stringFormat(text('CancelQuestion'), order.OrderId)} meaning={text('CancelMeaning')} sendText={text('Cancel')} danger choicesIn={() => cancellable(state)} startsFull reason="optional" onSend={parts => answer('Cancel', parts)} onClose={close} />;
     if (asking.what === 'return') return <PartsDialog title={text('AddReturn')} meaning={text('ReturnMeaning')} sendText={text('AddReturn')} warehouses={places(state.Warehouses.filter(one => one.IsActive))} choicesIn={() => returnable(state)} startsFull={false} reason="needed" onSend={parts => answer('ExpectReturn', parts)} onClose={close} />;
+    if (!('of' in asking)) return null;
     const { what, of } = asking;
     if (what === 'inspect') return <PartsDialog title={text('Inspect')} meaning={text('InspectMeaning')} sendText={text('Inspect')} choicesIn={() => of.Lines.flatMap(part => { const line = lines.find(one => one.OrderLineId === part.OrderLineId); return line ? [{ line, most: part.Quantity }] : []; })} startsFull mayBeNothing onSend={parts => answer('InspectReturn', { ...parts, ReturnId: of.ReturnId })} onClose={close} />;
     const [name, step] = what === 'approve' ? ['Approve', 'ApproveReturn'] : ['Refuse', 'RefuseReturn'];
@@ -151,7 +152,7 @@ function OrderView({ initial }: { initial: OrderState }) {
           : <StatusTracker label={text('Progress')} steps={STEPS.map((step, i) => ({ id: step, label: page.Statuses[step] ?? step, state: i < at || order.Status === 'done' ? 'done' : i === at ? 'current' : 'todo' }))} />}
       </section>
       <div className="host-two">
-        <div className="host-card">
+        <div className={shipments.length || returns.length ? 'host-card host-full' : 'host-card'}>
           <h2 id="lines">{say('Db.Sales.Order.Lines')}</h2>
           {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than a phone must scroll with the keyboard */}
           <section className="host-scroll" aria-labelledby="lines" tabIndex={0}>

@@ -1,7 +1,5 @@
 /** @jsxImportSource react */
 import { Button, Callout, CloseButton, Dialog, Field, NumberInput, Select, TextArea } from '@lozema/react';
-import { formatNumber } from '@lozema/core';
-import { stringFormat } from '@serenity-is/corelib';
 import { useState } from 'react';
 import { reader, say } from '../../Shared/page.tsx';
 import { productName, type Choice, type Part } from './orders.ts';
@@ -59,7 +57,7 @@ export default function PartsDialog({ title, meaning, sendText, danger = false, 
         {choices.map(one => {
           const key = keyOf(one.line.OrderLineId);
           return (
-            <Field key={key} label={productName(one.line, reader.language) ?? text('DeletedProduct')} hint={stringFormat(text('AtMost'), formatNumber(one.most, reader))}>
+            <Field key={key} label={productName(one.line, reader.language) ?? text('DeletedProduct')}>
               <NumberInput min={0} max={one.most} decimals={0} steps value={quantityOf(one)} onChange={(value, found) => {
                 setTyped(now => ({ ...now, [key]: value }));
                 setWrong(now => (found ? [...now.filter(other => other !== key), key] : now.filter(other => other !== key)));

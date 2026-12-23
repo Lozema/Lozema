@@ -80,7 +80,7 @@ export default function ProductStock({ product, mayChange, maySeeMovements }: { 
   return (
     <div className="host-ask">
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than a phone must scroll with the keyboard */}
-      <section className="host-scroll" aria-label={text('Stock')} tabIndex={0}>
+      <section className="host-scroll" aria-label={text('Warehouses')} tabIndex={0}>
         <table className="host-changes">
           <thead><tr><th scope="col">{text('Warehouse')}</th>{(['OnHand', 'Reserved', 'Available'] as const).map(part => <th key={part} scope="col">{text(part)}</th>)}</tr></thead>
           <tbody>{levels.map(one => <tr key={one.WarehouseId}><th scope="row"><bdi>{nameOf(one)}</bdi></th><td>{number(one.OnHand)}</td><td>{number(one.Reserved)}</td><td>{number(one.Available)}</td></tr>)}</tbody>

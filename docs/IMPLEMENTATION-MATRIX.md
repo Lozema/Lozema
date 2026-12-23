@@ -75,8 +75,8 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-03.1** Arabic first response and language switch | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-03.2** Language and text manager | n/a | Yes | Yes | Yes | Yes | Done | Other servers show a changed text after a restart |
 | **AD-04.1** Dashboard | n/a | Yes | Yes | Yes | Yes | Done | - |
-| **AD-04.2** Products list and orders | n/a | Part | Part | Part | Part | In progress | Reservations, warehouses, shipments, returns, the ledger and a screen for new orders |
-| **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. A test of WF-3 in a real browser with the server is missing |
+| **AD-04.2** Products list and orders | n/a | Part | Part | Yes | Yes | In progress | A screen for new orders. Telling the customer and paying back wait for the owner |
+| **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. WF-3 is tested in a browser with the server, in both layouts and languages |
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details and notifications |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002; the 12 rows at 1280 x 760 (F-020) |
 | **AD-05.3** Advanced admin patterns | n/a | No | No | No | No | Not started | Split view, report page, dashboard editor, background jobs |

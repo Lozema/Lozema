@@ -57,6 +57,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Modules/Audit/` | Who changed what |
 | `Modules/Texts/` | The texts of the interface in both languages, and what is missing |
 | `Modules/Sales/` | Products, categories and orders |
+| `Modules/Inventory/` | Warehouses, quantities and the ledger of movements |
 | `Modules/Settings/` | What each person chose: theme, table density, page layout |
 | `Modules/Dashboard/` | The figures of the dashboard |
 
@@ -149,14 +150,38 @@ The tables have the fields of today's product and order pages and no others. A f
 | `Product/Create` | `Products:Edit` and `Products:Price`, because a product has a price from the start |
 | `Product/Delete` | `Products:Delete` |
 | `Order/List`, `Order/Retrieve`, `Order/CountByStatus` | `Orders:View` |
-| `Order/Update` | `Orders:ChangeStatus`; cancelling needs `Orders:Cancel` |
+| The steps of an order, see [Stock](#stock-and-the-way-of-an-order) | `Orders:ChangeStatus`, `Orders:Cancel`, `Orders:Returns`, `Orders:ApproveReturns` |
 
 - **Two people, one record.** `Update` must send the `Version` that was read. When somebody saved in between, the answer is the error `ConcurrencyConflict` and nothing is saved; `Retrieve` then has `LastChangedBy` and `LastChanged`. For a product, `IgnoreConcurrencyVersion` overwrites on purpose. An order has no such way.
 - **Several products at once.** `SetStatus` and `Delete` take up to 100 products. The ones that are refused come back in `Failed` with the reason, and the others are done. To undo a status change, send `Changed` back with `Status` and `WasStatus` swapped.
 - A product in an open order is not deleted. The lines of finished orders stay and lose only the link to the product.
-- An order goes one step forward, or one back. It can be cancelled until it is shipped, and that is final. No service adds an order.
+- An order is changed only by its steps. No service adds an order.
 - `Settings/SavedView/*` keeps the views of a list. Whoever may open the list has own ones; sharing one, and changing a shared one, needs `Settings:ShareViews`.
-- An order or its cancellation does not change the stock, and no customer is told. That is the safe state until the owner decides.
+- No customer is told anything, and no money is paid back. The total of an order stays as it was when a part is cancelled or returned.
+
+## Stock and the way of an order
+
+The owner's rules of 2026-12-23. `Modules/Inventory/StockLedger.cs` is the only code that changes a quantity, and `Modules/Sales/Orders/OrderFlow.cs` has the steps.
+
+| Step (`Services/Sales/Order/...`) | From | On hand | Reserved |
+| --- | --- | --- | --- |
+| `Confirm` | draft | - | plus the whole order, or nothing when something is missing |
+| `StartPacking` | confirmed | - | - |
+| `StepBack` | confirmed, processing; nothing shipped or cancelled yet | - | back to a draft: minus what was reserved |
+| `Ship`, all or a part, from one warehouse | processing | minus | minus |
+| `Deliver`, one shipment | processing, shipped | - | - |
+| `Cancel`, all or a part of what has not left | draft, confirmed, processing | - | minus |
+| `ExpectReturn`, `ReceiveReturn`, `InspectReturn`, `RefuseReturn` | something was shipped | - | - |
+| `ApproveReturn` | the return was inspected | plus what can be sold again | - |
+
+- **Available = on hand - reserved**, for each product in each warehouse. The database itself refuses a row where on hand is below reserved or below zero. There is no switch that allows it.
+- **Which warehouse.** One that has the whole line is taken before two, and the default one before the others.
+- **At the same moment.** A step locks the order and then the quantities in the order of their numbers, so two people wait for each other and never block each other.
+- **Twice.** Every step and every change by hand carries a `RequestId`. The same one again changes nothing and answers with the present state; with other content it is refused.
+- **The ledger.** Every change is a row of `StockMovements` with both quantities after it, the order, the person and the reason. The database refuses to change or delete one. The sum of a product's movements is its stock, and tests hold that.
+- **By hand** (`Services/Inventory/Stock/Receive`, `Count`, `Transfer`; right `Products:Stock`): counting needs a reason and the quantity that the person saw. The stock is not a field of the product any more; only a new product brings an `OpeningStock`.
+
+**A database from before** (migration `202612240200`): the stock of each product goes to the new main warehouse. Orders in preparation reserve what they need, the oldest first, as far as the stock reaches; the page of an order that lacks something says so and offers to reserve the rest. Shipped and finished orders get their shipment without a movement, because their goods had left before. Orders that were "new" are drafts now. The old column `Products.Stock` stays, unread, and `Down` writes the quantities back into it.
 
 ## Dashboard
 

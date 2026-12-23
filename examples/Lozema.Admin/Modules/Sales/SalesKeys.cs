@@ -165,7 +165,6 @@ public static class OrderTexts
     public static readonly LocalText MissingTitle = "جزء من هذا الطلب غير محجوز";
     public static readonly LocalText MissingMeaning = "لا يمكن شحن غير المحجوز. احجزه عندما تتوفر الكمية، أو ألغِه من الطلب.";
     public static readonly LocalText Quantity = "الكمية: {0}";
-    public static readonly LocalText AtMost = "{0} على الأكثر";
     public static readonly LocalText ChooseSome = "اكتب كمية واحدة على الأقل.";
     public static readonly LocalText ShipMeaning = "تخرج الكمية من المخزون الآن.";
     public static readonly LocalText Warehouse = "المستودع";
