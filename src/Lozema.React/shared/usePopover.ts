@@ -36,8 +36,9 @@ export const usePopover = ({ panel, anchor, side, isInside, onClose, onShown }: 
       if (bottom < 0 || top > window.innerHeight) close('leave');
       else place(element, button, side);
     };
-    /* A phone changes the window when its keyboard opens. The list of a field that is being typed in stays. */
-    const onResize = () => (button.contains(document.activeElement) && button.querySelector('[role="combobox"]') ? place(element, button, side) : close('leave'));
+    /* A phone changes the window when its keyboard opens. A list or a calendar that is in use stays. */
+    const isInUse = () => element.matches('[role="dialog"]') || (button.contains(document.activeElement) && button.querySelector('[role="combobox"]') !== null);
+    const onResize = () => (isInUse() ? place(element, button, side) : close('leave'));
     document.addEventListener('pointerdown', onPress, true);
     window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', onResize);

@@ -101,14 +101,19 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
 
   test('a switch waits for saving and goes back when saving fails', async () => {
     const page = await open(lang);
+    /* The clock of the page stands still, so the saving lasts until the test has looked at it. */
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
     const notices = page.getByRole('switch', { name: w.notices });
     await notices.click();
     expect([await notices.isChecked(), await notices.getAttribute('aria-busy')]).toEqual([true, 'true']);
+    await page.clock.runFor(200);
     await page.locator('.lz-switch[aria-busy]').waitFor({ state: 'detached' });
     expect(await notices.isChecked()).toBe(true);
     const backup = page.getByRole('switch', { name: w.backup });
     await backup.press('Space');
     expect(await backup.isChecked()).toBe(false);
+    await page.clock.runFor(200);
     await page.getByText(w.denied).waitFor();
     expect([await backup.isChecked(), await page.getByRole('status').filter({ hasText: w.denied }).count()]).toEqual([true, 1]);
     await page.close();

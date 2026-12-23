@@ -3,6 +3,7 @@ using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
+using Lozema.Admin.Sales;
 using Lozema.AspNetCore.Culture;
 using Lozema.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -101,6 +102,7 @@ public static class AdminHost
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
         services.AddSingleton<AuditLog>();
+        services.AddTransient<ProductBulk>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
         services.AddHttpContextItemsAccessor();
         services.AddPasswordHashing();
