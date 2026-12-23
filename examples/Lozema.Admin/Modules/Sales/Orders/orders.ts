@@ -8,6 +8,8 @@ export interface OrderLine { OrderLineId: number; ProductId?: number; ProductAra
 export interface Order {
   OrderId: number;
   CustomerName: string;
+  CustomerEmail?: string;
+  CustomerLanguage?: string;
   OrderDate: string;
   Status: string;
   Payment: string;
@@ -18,7 +20,7 @@ export interface Order {
   Lines?: OrderLine[];
 }
 /** OrderPageModel of the server. */
-export interface PageData { OrderId?: number; Statuses: Record<string, string>; Payments: Record<string, string>; MayChange: boolean; MayEdit: boolean; MayCancel: boolean; MayReturn: boolean; MayApproveReturns: boolean; ReturnStatuses: Record<string, string>; Views?: ViewsData }
+export interface PageData { OrderId?: number; Statuses: Record<string, string>; Payments: Record<string, string>; Languages: Record<string, string>; MayChange: boolean; MayEdit: boolean; MayCancel: boolean; MayReturn: boolean; MayApproveReturns: boolean; ReturnStatuses: Record<string, string>; Views?: ViewsData }
 
 /** In the language of the page. An order keeps its lines when a product is deleted. */
 export const productName = (line: OrderLine, language: string): string | undefined => (language === 'en' ? line.ProductEnglishName : null) ?? line.ProductArabicName;
@@ -65,7 +67,7 @@ export function sums(order: Order): { net: number; tax: number; total: number } 
 
 /** One product of a draft. The price is the one that was agreed when it was added. */
 export interface DraftLine { ProductId: number; ArabicName: string; EnglishName?: string | undefined; Price: number; TaxRate: number; Available: number; Quantity: number | null }
-export interface DraftForm { CustomerName: string; Payment: string | null; Lines: DraftLine[] }
+export interface DraftForm { CustomerName: string; CustomerEmail: string; CustomerLanguage: string; Payment: string | null; Lines: DraftLine[] }
 type Sold = Pick<DraftLine, 'ProductId' | 'ArabicName' | 'EnglishName' | 'Price' | 'TaxRate' | 'Available'>;
 
 /** The same sum as the server: the tax of each line is rounded by itself. A line without a quantity counts nothing. */
@@ -92,7 +94,7 @@ export function draftOf(order: Order, products: readonly Sold[]): DraftForm {
     if (same) same.Quantity = (same.Quantity ?? 0) + Quantity;
     else if (product) lines.push({ ...withChosen([], [product])[0]!, Price: line.Price, Quantity });
   }
-  return { CustomerName: order.CustomerName, Payment: order.Payment, Lines: lines };
+  return { CustomerName: order.CustomerName, CustomerEmail: order.CustomerEmail ?? '', CustomerLanguage: order.CustomerLanguage ?? 'ar', Payment: order.Payment, Lines: lines };
 }
 
 const KINDS: Record<string, FieldKind> = { OrderId: 'number', CustomerName: 'text', OrderDate: 'moment', Status: 'choice', Payment: 'choice', LineCount: 'number', Total: 'number' };

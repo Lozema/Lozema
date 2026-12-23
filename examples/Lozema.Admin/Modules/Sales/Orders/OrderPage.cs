@@ -11,6 +11,8 @@ public sealed class OrderPageModel
     public int? OrderId { get; init; }
     public required IReadOnlyDictionary<string, string> Statuses { get; init; }
     public required IReadOnlyDictionary<string, string> Payments { get; init; }
+    /// <summary>In which a customer can be written to.</summary>
+    public required IReadOnlyDictionary<string, string> Languages { get; init; }
     /// <summary>The page hides what the reader may not do. The service refuses it in any case.</summary>
     public bool MayChange { get; init; }
     public bool MayEdit { get; init; }
@@ -57,6 +59,7 @@ public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissio
         OrderId = id,
         Statuses = EnumNames.Of(typeof(OrderStatus), texts),
         Payments = EnumNames.Of(typeof(Payment), texts),
+        Languages = EnumNames.Of(typeof(CustomerLanguage), texts),
         ReturnStatuses = EnumNames.Of(typeof(ReturnStatus), texts),
         MayEdit = permissions.HasPermission(OrderPermissions.Edit),
         MayChange = permissions.HasPermission(OrderPermissions.ChangeStatus),
