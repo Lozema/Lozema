@@ -26,6 +26,12 @@ public sealed class MailServerForTests : IAsyncDisposable
     /// <summary>What the server answers to an address. "250 OK" takes it.</summary>
     public string AnswerToRecipient { get; set; } = "250 OK";
 
+    /// <summary>What happens between the end of a letter and the answer that it was taken.</summary>
+    public Func<Task>? BeforeAnswer { get; set; }
+
+    /// <summary>Whether it answers when the other side says goodbye.</summary>
+    public bool SaysGoodbye { get; set; } = true;
+
     private async Task AcceptAsync()
     {
         try
@@ -59,8 +65,11 @@ public sealed class MailServerForTests : IAsyncDisposable
                         while (await reader.ReadLineAsync(stop.Token) is string part && part != ".")
                             letter.AppendLine(part);
                         Letters.Enqueue(letter.ToString());
+                        if (BeforeAnswer is not null)
+                            await BeforeAnswer();
                     }
-                    await writer.WriteLineAsync(verb switch { "RCPT" => AnswerToRecipient, "QUIT" => "221 bye", _ => "250 OK" });
+                    if (verb != "QUIT" || SaysGoodbye)
+                        await writer.WriteLineAsync(verb switch { "RCPT" => AnswerToRecipient, "QUIT" => "221 bye", _ => "250 OK" });
                 }
             }
             catch (Exception error) when (error is IOException or OperationCanceledException)

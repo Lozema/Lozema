@@ -12,13 +12,16 @@ namespace Lozema.Admin.Settings;
 /// <summary>
 /// Sends the letters of <see cref="MailOutbox"/>. Several servers can run it: each letter is taken by one. A server that stops
 /// in the middle leaves its letter to be taken again after a while, so in that rare case a person gets it twice and never not at all.
+/// Both then carry the same mark, by which many mail programs show only one.
 /// </summary>
 public sealed partial class MailDelivery(ISqlConnections connections, MailSettings settings, MailOutbox outbox, CustomerReach reach, NoticeStore notices, ILogger<MailDelivery> log) : BackgroundService
 {
     private static readonly TimeSpan Pause = TimeSpan.FromSeconds(15);
     /// <summary>How many minutes to wait after each failure. After the last one the letter counts as failed.</summary>
     private static readonly int[] Waits = [1, 5, 30, 120, 480];
-    private const int LongestSendMilliseconds = 20_000;
+    private static readonly TimeSpan LongestGreeting = TimeSpan.FromSeconds(20), LongestGoodbye = TimeSpan.FromSeconds(5);
+    /// <summary>A mail server may look at a letter before it says that it took it. Whoever hangs up in the meantime sends it twice. Shorter than the time after which another server takes the letter.</summary>
+    private static readonly TimeSpan LongestSend = TimeSpan.FromMinutes(5);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -54,7 +57,7 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
         if (settings.Server() is not MailServer server)
             return 0;
         var sent = 0;
-        while (Take() is Taken letter)
+        while (!cancellationToken.IsCancellationRequested && Take() is Taken letter)
         {
             var (error, isFinal) = await TrySendAsync(server, letter, cancellationToken);
             Finish(letter, error, isFinal);
@@ -65,16 +68,19 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
     }
 
     /// <summary>Sends a letter at once, without the outbox. Returns what went wrong, or null.</summary>
-    public static async Task<string?> SendNowAsync(MailServer server, string toAddress, string? toName, string subject, MailContent content, CancellationToken cancellationToken)
+    /// <param name="mark">The same each time that this letter is sent, and different from every other letter.</param>
+    /// <param name="cancellationToken">Stops it only until the letter itself is on its way.</param>
+    public static async Task<string?> SendNowAsync(MailServer server, string toAddress, string? toName, string subject, MailContent content, CancellationToken cancellationToken, string? mark = null)
     {
         ArgumentNullException.ThrowIfNull(server);
         ArgumentNullException.ThrowIfNull(content);
         using var message = Write(server, toAddress, toName, subject, content);
+        message.MessageId = $"{mark ?? Guid.NewGuid().ToString("N")}@{new System.Net.Mail.MailAddress(server.FromAddress).Host}";
         try
         {
-            using var client = new SmtpClient { Timeout = LongestSendMilliseconds };
+            using var client = new SmtpClient { Timeout = (int)LongestSend.TotalMilliseconds };
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            limit.CancelAfter(LongestSendMilliseconds);
+            limit.CancelAfter(LongestGreeting);
             await client.ConnectAsync(server.Host, server.Port, server.Security switch
             {
                 MailSecurity.Tls => SecureSocketOptions.SslOnConnect,
@@ -84,8 +90,11 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
             // Never a password over an open connection.
             if (server.Username is not null && server.Password is not null && client.IsSecure)
                 await client.AuthenticateAsync(server.Username, server.Password, limit.Token);
-            await client.SendAsync(new SmtpSendRequest(message), limit.Token);
-            await client.DisconnectAsync(true, CancellationToken.None);
+            using var answer = new CancellationTokenSource(LongestSend);
+            await client.SendAsync(new SmtpSendRequest(message), answer.Token);
+            // The letter is taken, so nothing that happens now makes it a failure.
+            using var goodbye = new CancellationTokenSource(LongestGoodbye);
+            await client.DisconnectAsync(true, goodbye.Token);
             return null;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -103,7 +112,8 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
             return ("The letter cannot be read, because the keys of the server changed.", true);
         try
         {
-            return (await SendNowAsync(server, letter.ToAddress, letter.ToName, letter.Subject, content, cancellationToken), false);
+            return (await SendNowAsync(server, letter.ToAddress, letter.ToName, letter.Subject, content, cancellationToken,
+                string.Create(CultureInfo.InvariantCulture, $"{letter.MailMessageId}.{letter.CreatedDate.Ticks}")), false);
         }
         // The address does not exist, so trying again does not help.
         catch (SmtpCommandException error) when (error.ErrorCode == SmtpErrorCode.RecipientNotAccepted && (int)error.StatusCode >= 500)
@@ -136,7 +146,7 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
                 WHERE "SentDate" IS NULL AND "FailedDate" IS NULL AND "CancelledDate" IS NULL AND "HeldDate" IS NULL AND "NextTryDate" <= now()
                     AND "ProtectedContent" IS NOT NULL AND ("NotAfterDate" IS NULL OR "NotAfterDate" > now())
                 ORDER BY "NextTryDate", "MailMessageId" LIMIT 1 FOR UPDATE SKIP LOCKED)
-            RETURNING "MailMessageId", "ToAddress", "ToName", "Subject", "ProtectedContent", "Tries", "IsToCustomer"
+            RETURNING "MailMessageId", "ToAddress", "ToName", "Subject", "ProtectedContent", "Tries", "IsToCustomer", "CreatedDate"
             """).FirstOrDefault();
     }
 
@@ -145,7 +155,8 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
         using var connection = connections.NewFor<MailSettingsRow>();
         if (error is null)
         {
-            connection.Execute("""UPDATE "MailMessages" SET "SentDate" = now(), "ProtectedContent" = NULL, "LastError" = NULL WHERE "MailMessageId" = @MailMessageId""", new { letter.MailMessageId });
+            // Where it went, also when the address was changed in the meantime.
+            connection.Execute("""UPDATE "MailMessages" SET "SentDate" = now(), "ToAddress" = @ToAddress, "ProtectedContent" = NULL, "LastError" = NULL WHERE "MailMessageId" = @MailMessageId""", new { letter.MailMessageId, letter.ToAddress });
             return;
         }
         LogFailure(letter.MailMessageId, letter.Tries, error);
@@ -195,5 +206,6 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
         public string ProtectedContent { get; set; } = "";
         public int Tries { get; set; }
         public bool IsToCustomer { get; set; }
+        public DateTime CreatedDate { get; set; }
     }
 }
