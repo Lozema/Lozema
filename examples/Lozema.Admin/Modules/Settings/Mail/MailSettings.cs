@@ -23,6 +23,8 @@ public static class MailSecurity
 public sealed class MailSettingsRow : Row<MailSettingsRow.RowFields>, IIdRow
 {
     public const int OnlyId = 1;
+    /// <summary>What the migration writes, and what the page names as the default.</summary>
+    public const int DefaultPort = 587;
 
     [DisplayText("الرقم"), PrimaryKey, IdProperty, NotNull]
     public int? MailSettingsId { get => fields.MailSettingsId[this]; set => fields.MailSettingsId[this] = value; }
@@ -85,7 +87,7 @@ public sealed class MailServerForm
 }
 
 /// <summary>Everything that sending needs, with the password readable. It stays inside the server.</summary>
-public sealed record MailServer(string Host, int Port, string Security, string? Username, string? Password, string FromAddress, string? FromName);
+public sealed record MailServer(string Host, int Port, string Security, string? Username, string? Password, string FromAddress, string? FromName, string? ReplyTo);
 
 public sealed partial class MailSettings(ISqlConnections connections, IDataProtectionProvider protection, AuditLog log, ILogger<MailSettings> diary)
 {
@@ -124,7 +126,8 @@ public sealed partial class MailSettings(ISqlConnections connections, IDataProte
         {
             LogUnreadable(error);
         }
-        return new(row.Host!, row.Port!.Value, row.Security!, row.Username, password, row.FromAddress!, row.FromName);
+        return new(row.Host!, row.Port!.Value, row.Security!, row.Username, password, row.FromAddress!, row.FromName,
+            connection.Query<string?>("""SELECT "ContactEmail" FROM "Companies" WHERE "CompanyId" = @id""", new { id = CompanyRow.FirstId }).FirstOrDefault());
     }
 
     /// <summary>

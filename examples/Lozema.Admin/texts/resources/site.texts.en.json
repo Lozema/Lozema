@@ -185,7 +185,8 @@
         "InsertDate": "Created",
         "InsertUserId": "Created by",
         "UpdateDate": "Last changed",
-        "UpdateUserId": "Last changed by"
+        "UpdateUserId": "Last changed by",
+        "ContactEmail": "Contact email"
       },
       "MailSettings": {
         "EntityPlural": "Mail server",
@@ -381,7 +382,8 @@
       "Save": "Save settings",
       "Saved": "The settings are saved.",
       "SetUpNow": "Two-factor is required for every user. Turn it on to continue.",
-      "CannotTurnOff": "Two-factor is required for every user, so it cannot be turned off."
+      "CannotTurnOff": "Two-factor is required for every user, so it cannot be turned off.",
+      "OffByDefault": "Default: off."
     },
     "Settings": {
       "Appearance": "Appearance",
@@ -431,7 +433,7 @@
       "Texts": "Language and texts",
       "System": "System settings",
       "NoticesNote": "Works, and you choose what you get. None arrives by email before a mail server is set.",
-      "SystemNote": "The session length, two-factor for everyone and outgoing email work. Company details are missing.",
+      "SystemNote": "The session length, two-factor for everyone, company details and outgoing email work.",
       "TextsNote": "Works. Other servers show changed texts after a restart.",
       "AuditLog": "Audit log",
       "AuditNote": "Works, with filters and the values before and after a change, with export and a chart by day. How long entries are kept is not decided yet.",
@@ -772,7 +774,8 @@
       "Expired": "Expired",
       "TryAgain": "Try again",
       "WillTryAgain": "The message will be sent again within a minute if sending is on.",
-      "CannotTryAgain": "This message can no longer be sent."
+      "CannotTryAgain": "This message can no longer be sent.",
+      "PortHint": "Default: {0}."
     },
     "Activity": {
       "Title": "Sign-ins, sessions and changes",
@@ -830,7 +833,7 @@
       "Kept": "Kept for 90 days.",
       "Older": "Show older",
       "Choose": "Choose notifications",
-      "ChooseHelp": "Only for you.",
+      "ChooseHelp": "Only for you. Default: in the app only.",
       "Event": "Event",
       "InApp": "In the app",
       "ByEmail": "Email",
@@ -839,6 +842,21 @@
       "Save": "Save",
       "Saved": "Your choice is saved.",
       "Open": "Open in Lozema"
+    },
+    "Company": {
+      "Title": "Company details",
+      "Help": "Affects every user.",
+      "ArabicName": "Company name in Arabic",
+      "ArabicNameHint": "Shown in Arabic emails.",
+      "EnglishName": "Company name in English",
+      "EnglishNameHint": "Shown in English emails. If empty, the Arabic name is shown.",
+      "ContactEmail": "Contact email",
+      "ContactEmailHint": "Replies to emails of the system arrive here. If empty, they go to the sender address.",
+      "Currency": "Currency",
+      "CurrencyValue": "Saudi riyal (SAR)",
+      "CurrencyHint": "Fixed, because prices and orders are stored in it.",
+      "NameNeeded": "Enter the company name in Arabic.",
+      "NameTooLong": "The company name is longer than 200 characters."
     }
   },
   "Enums": {

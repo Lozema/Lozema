@@ -14,7 +14,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 
 "n/a": the task has no such side. **On staging only the sign-in page can be opened so far**, because the first accounts do not exist yet.
 
-**54 tasks:** 23 in progress, 25 done, 2 not started, 2 built, not published, 1 needs people, 1 blocked.
+**54 tasks:** 22 in progress, 26 done, 2 not started, 2 built, not published, 1 needs people, 1 blocked.
 
 ## Stage 6: foundation
 
@@ -77,7 +77,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-04.1** Dashboard | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-04.2** Products list and orders | n/a | Part | Part | Part | Part | In progress | Reservations, warehouses, shipments, returns, the ledger and a screen for new orders |
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. A test of WF-3 in a real browser with the server is missing |
-| **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details |
+| **AD-05.1** Settings | n/a | Yes | Yes | Yes | Part | Done | The currency is fixed. Staging has the company page after its merge |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002; the 12 rows at 1280 x 760 (F-020) |
 | **AD-05.3** Advanced admin patterns | n/a | No | No | No | No | Not started | Split view, report page, dashboard editor, background jobs |
 | **AD-05.4** Invitations and activity for each person | n/a | Yes | Yes | Yes | Part | Done | Invitations work with a copied link until a mail server is set. Sending is tested with a small server in the tests, never with a real one |

@@ -55,7 +55,7 @@ public static class ModuleStates
     public static readonly LocalText ProductPageNote = "تعمل الإضافة والتعديل والصور والسجل بالتخطيطين، تبويبات وكلاسيكي. تنتظر الحقول المقترحة قرار المالك.";
     public static readonly LocalText Texts = "اللغة والنصوص";
     public static readonly LocalText System = "إعدادات النظام";
-    public static readonly LocalText SystemNote = "تعمل مدة الجلسة وإلزام الجميع بالتحقق بخطوتين وإعداد البريد المرسل. تنقصها بيانات المنشأة.";
+    public static readonly LocalText SystemNote = "تعمل مدة الجلسة وإلزام الجميع بالتحقق بخطوتين وبيانات المنشأة وإعداد البريد المرسل.";
     public static readonly LocalText NoticesNote = "تعمل مع اختيار ما يصلك. لا تصل بالبريد قبل ضبط خادم البريد.";
     public static readonly LocalText TextsNote = "تعمل. تظهر النصوص المعدلة على الخوادم الأخرى بعد إعادة تشغيلها.";
 
@@ -73,7 +73,7 @@ public static class ModuleStates
         new(People, ModuleState.Incomplete, "~/people", PeopleNote, AdministrationPermissions.Security),
         new(AuditLog, ModuleState.Incomplete, "~/audit", AuditNote, AuditPermissions.Read),
         new(Texts, ModuleState.Incomplete, "~/texts", TextsNote, TextPermissions.Translate),
-        new(System, ModuleState.Incomplete, "~/settings", SystemNote, SettingsPermissions.System),
+        new(System, ModuleState.Ready, "~/settings", SystemNote, SettingsPermissions.System),
     ];
 
     public static LocalText NameOf(ModuleState state) => state switch
