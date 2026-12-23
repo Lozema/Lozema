@@ -13,14 +13,15 @@ Load the style sheets in this order. The first one is chosen by the direction of
 <link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge.css">
 ```
 
-Load the script after the script of the grid. Every grid created from then on is adapted; no page has to change.
+Load the script after the scripts of the grid and of the widgets, and before the scripts of the pages. Every grid and form is adapted from then on; no page has to change.
 
 ```html
 <script src="/Serenity.SleekGrid/index.global.min.js"></script>
+<script src="/Serenity.Corelib/index.global.min.js"></script>
 <script src="/_content/Lozema.Bridge/lozema-bridge.global.js"></script>
 ```
 
-In a bundle, call `adaptAllGrids(SleekGrid)` from `@lozema/bridge` once instead.
+In a bundle, call `adaptAllGrids(SleekGrid)` and `adaptForms({ Validator, Culture, tryGetWidget })` from `@lozema/bridge` once instead.
 
 The theme, density and direction come from the root element, as for every other part of Lozema.
 
@@ -39,9 +40,24 @@ The theme, density and direction come from the root element, as for every other 
 - Gives the rows the height of the density (`--lozema-grid-row`). A page that sets `rowHeight` keeps its own.
 - Draws the rows during a fast scroll and not 50 ms after it.
 
+## What the form adapter does
+
+It watches the page for the forms, editors and toolbars of the framework and repairs what a style sheet cannot. The form still comes from the C# class; nothing is declared twice.
+
+- Writes the message of an error below its field and ties it to the field. The framework shows a mark, and the words only to a resting mouse.
+- Shows the hint of a definition below the field.
+- Tells screen readers which field is required or wrong, also for the control that stands in front of a list.
+- Reads numbers typed or pasted in Arabic digits, with the limits and decimal places of the field.
+- Opens the number keys of a phone when the field takes no minus sign.
+- Moves between tabs with the arrow keys in the direction of reading, and closes a section with Enter or Space.
+- Names the buttons beside a date and the remove marks of chosen values, and marks disabled buttons of a toolbar.
+
+The adapter sets `Validator.defaults.errorElement` to `span`. A page that passes its own `errorElement` keeps it.
+
 ## Known limits
 
-- The framework's scripts leave some controls without a name for screen readers: the buttons beside a date, the remove mark of a chosen value, and the search field of a list. The adapted editors (IM-05.3) repair them. `tests/browser/pages.test.ts` holds the list.
 - When a table is sorted by several columns, only the first one is announced as sorted: ARIA allows one.
+- Dates are still typed in Latin digits. The date editors follow the date fields of the library (IM-02.4).
+- The remove marks of chosen values are reached with Backspace in the list, not with Tab.
 - Columns are resized and moved with the mouse only.
 - When the reader asks for less motion, the framework stops every animation on the page, the ones of Lozema included.

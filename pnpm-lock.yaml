@@ -53,6 +53,9 @@ importers:
 
   src/Lozema.Bridge:
     dependencies:
+      '@lozema/core':
+        specifier: workspace:*
+        version: link:../Lozema.Core
       flatpickr:
         specifier: 4.6.13
         version: 4.6.13
