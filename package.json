@@ -1,0 +1,35 @@
+{
+  "name": "lozema",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Lozema: Arabic-first design system and ASP.NET Core admin framework",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint --deny-warnings",
+    "check:design": "node tests/design/design-lint.mjs --self-test && node tests/design/design-lint.mjs",
+    "check:branding": "node tests/branding/branding.mjs --self-test && node tests/branding/branding.mjs",
+    "check:licenses": "node tests/licenses/licenses.mjs --self-test && node tests/licenses/licenses.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm check:design && pnpm check:branding && pnpm check:licenses",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit --passWithNoTests",
+    "test:browser": "vitest run --project browser",
+    "check:size": "node tests/budgets/size.mjs --self-test && node tests/budgets/size.mjs",
+    "check:visual": "node tests/visual/visual.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "oxlint": "1.99.0",
+    "playwright": "1.63.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

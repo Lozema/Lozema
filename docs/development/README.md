@@ -1,0 +1,48 @@
+# Working on Lozema
+
+Everything needed is in this repository. No file from another computer is used.
+
+## Start
+
+Needs Node 22, pnpm 10 and the .NET 10 SDK. PostgreSQL 18 is needed once the admin application exists.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium   # once, for the browser checks
+pnpm build                              # everything; --web or --dotnet for one half
+pnpm check                              # lint, types, design rules, branding, licenses
+pnpm test                               # unit and browser tests
+pnpm check:size                         # download size limits
+pnpm check:visual                       # pictures of the shared values, in artifacts/visual/
+dotnet test --solution Lozema.slnx -c Release --no-build
+```
+
+The approved design runs with `sh study/v1/haly-theme/build.sh`; open `study/v1/haly-theme/app/index.html`.
+
+## Branches
+
+| Branch | Use |
+| --- | --- |
+| `main` | Stable and reviewed. Implementation enters only after the owner's own words. |
+| `develop` | Integration and staging. Changes arrive by pull request when every check is green. |
+| `feature/*`, `fix/*`, `docs/*` | One piece of work each, started from `develop`. |
+
+No force-push and no rewritten history. Push every tested batch.
+
+## Checks on every pull request
+
+| Check | What stops the change |
+| --- | --- |
+| Design rules, `tests/design` | A color, size, font, corner, shadow or layer that is not a token; left or right instead of start and end; a component that names a theme; 21 rules in all |
+| Tokens, `tests/browser/tokens.test.ts` | Any value that differs from the approved preview, or from the 2,136 locked blue values; a color pair with too little contrast that is not on the known list |
+| Pages, `tests/browser/pages.test.ts` | An accessibility finding, a sideways scroll or a layout that does not mirror, in six themes and high contrast, Arabic and English, three sizes |
+| Pictures, `tests/visual` | Any visible difference from the target branch. A wanted change needs the label `design-change` and a reviewer who has seen the marked pictures |
+| Size, `tests/budgets` | A download above its limit |
+| Branding, `tests/branding` | A third-party product name used as our own |
+| Licenses, `tests/licenses` | A license that does not fit MIT, or a shipped package without a line in `THIRD-PARTY-NOTICES.md` |
+| Security | A secret in any commit; a known high vulnerability in npm or NuGet packages |
+| Approved preview | The preview in `study/v1/haly-theme` no longer builds or breaks its own rules |
+
+Each of our own checks plants a fault in itself first and fails when it does not find it.
+
+`tests/tokens/approved-tokens.json` is written by `tests/tokens/freeze.ts` and only after the owner approves new values.
