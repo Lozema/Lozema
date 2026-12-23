@@ -131,6 +131,7 @@ public static class AdminHost
         services.AddLozemaThemes();
         services.AddSingleton<Preferences>();
         services.AddSingleton<SavedViews>();
+        services.AddSingleton<DashboardBoards>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
         services.AddHttpContextItemsAccessor();
         services.AddPasswordHashing();

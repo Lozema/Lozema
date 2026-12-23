@@ -106,6 +106,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a line in the side menu, or a section on the page of system settings, which other people may open.
 - **Task and pull request:** AD-05.2, #117
 
+### 17. Where the hint of a search field begins
+
+![Arabic](review/17-search-field-ar.png) ![English](review/17-search-field-en.png)
+
+- **Where:** https://staging.lozema.com/products
+- **Question:** Should the hint of an empty search field begin where the page begins, on the right in Arabic, and end with dots when it is too long?
+- **Built meanwhile:** Yes. Before, a long Arabic hint lost its first word on a phone, and the search sign touched the edge of the field.
+- **Other way:** Shorter hints that fit on every screen. The search would then say less about what it finds.
+- **Task and pull request:** IM-02.3, pull request 107
+
 ## Decided
 
 No entry yet.

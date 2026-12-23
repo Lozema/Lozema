@@ -28,4 +28,14 @@ public sealed class DashboardEndpoint : ServiceEndpoint
 
     [HttpPost, ServiceAuthorize(ProductPermissions.View)]
     public RestockResponse Restock(IDbConnection connection) => DashboardFigures.Restock(connection);
+
+    /// <summary>Only the own dashboard.</summary>
+    [HttpPost]
+    public ServiceResponse SaveBoard(IUnitOfWork uow, BoardRequest request, [FromServices] DashboardBoards boards)
+    {
+        ArgumentNullException.ThrowIfNull(uow);
+        ArgumentNullException.ThrowIfNull(boards);
+        boards.Save(uow.Connection, User, request?.Parts);
+        return new();
+    }
 }

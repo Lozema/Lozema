@@ -8,6 +8,10 @@
     var direction = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr";
 }
 <meta name="csp-nonce" content="@nonce">
+@* The style sheets that framework-@(direction).css imports. Without this the browser learns of them only after it has read that file. *@
+<link rel="preload" as="style" href="~/Serenity.Assets/bootstrap/css/bootstrap.@(direction == "rtl" ? "rtl." : "")min.css">
+<link rel="preload" as="style" href="~/Serenity.Assets/line-awesome/css/line-awesome-fa.min.css">
+<link rel="preload" as="style" href="~/Serenity.Extensions/common-theme.css">
 <link rel="stylesheet" href="~/_content/Lozema.Bridge/framework-@(direction).css" asp-append-version="true">
 <link rel="stylesheet" href="~/_content/Lozema.Bridge/lozema-bridge.css" asp-append-version="true">
 <link rel="stylesheet" media="print" href="~/_content/Lozema.Bridge/lozema-bridge-print.css" asp-append-version="true">
