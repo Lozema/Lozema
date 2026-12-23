@@ -164,6 +164,7 @@ public static class ProductTexts
     public static readonly LocalText Keep = "إبقاء المنتجات";
     public static readonly LocalText Deleted = "المنتجات المحذوفة: {0}";
     public static readonly LocalText Add = "إضافة منتج";
+    public static readonly LocalText Import = "استيراد منتجات";
     public static readonly LocalText Edit = "تعديل المنتج";
     public static readonly LocalText Basics = "البيانات الأساسية";
     public static readonly LocalText EnglishNameHint = "بدونه يظهر الاسم العربي.";

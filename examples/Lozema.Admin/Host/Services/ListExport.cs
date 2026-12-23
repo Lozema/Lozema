@@ -70,9 +70,9 @@ public sealed class ListExport(ITextLocalizer texts, AuditLog log, TimeProvider 
         ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(moment, DateTimeKind.Utc), zone) : value;
 
     /// <summary>Whether a spreadsheet may take a text for a formula or a command.</summary>
-    private static bool IsRisky(string text) => text.TrimStart(' ') is [var first, ..] && first is '=' or '+' or '-' or '@' or '\t' or '\r' or '\n' or '＝' or '＋' or '－' or '＠';
+    internal static bool IsRisky(string text) => text.TrimStart(' ') is [var first, ..] && first is '=' or '+' or '-' or '@' or '\t' or '\r' or '\n' or '＝' or '＋' or '－' or '＠';
 
-    private static byte[] ExcelOf(List<string> titles, List<List<object?>> rows)
+    internal static byte[] ExcelOf(List<string> titles, List<List<object?>> rows)
     {
         using var book = new XLWorkbook();
         var sheet = book.AddWorksheet("1");
