@@ -71,10 +71,10 @@ public sealed class ModulePagesController(ModuleRuntime modules, IPermissionServ
     /// A page or a part of a module that nobody trusts, for a frame. The policy takes everything from it that the browser can take: it has no origin, so
     /// neither cookies nor the page around it; it reaches no server, this one included; and it loads only its own files and the styles of the application.
     /// </summary>
-    [HttpGet("~/m/{module}/frame/{kind:regex(^(page|part)$)}/{**name}"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [HttpGet("~/m/{module}/frame/{kind}/{**name}"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Frame(string module, string kind, string? name, CancellationToken cancellationToken)
     {
-        if (!modules.Current.Running.TryGetValue(module, out var running) || !running.IsIsolated)
+        if (kind is not ("page" or "part") || !modules.Current.Running.TryGetValue(module, out var running) || !running.IsIsolated)
             return NotFound();
         // In a window of its own it would look like a page of the application.
         if (Request.Headers["Sec-Fetch-Dest"].ToString() is not ("" or "iframe"))
