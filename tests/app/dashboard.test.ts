@@ -59,9 +59,14 @@ describe.each(LANGUAGES)('%s', lang => {
 
     const next = await open(browser, person, '/dashboard');
     expect(await shown(next)).toBe(arranged);
-    /* The ring says how many orders there are, and the feed shows the newest entry of the audit log. */
-    const orders = sql<number>('SELECT count(*) FROM "Orders"');
-    await expect.poll(async () => (await next.locator('[data-part=status] .lz-ring bdi').innerText()).replaceAll(/\D/g, '')).toBe(String(orders));
+    /* The ring says how many orders there are, and the feed shows the newest entry of the audit log. Other tests write orders at the same time, so the page reads again when one came between. */
+    await expect.poll(async () => {
+      const before = sql<number>('SELECT count(*) FROM "Orders"');
+      await next.reload();
+      await next.locator('[data-part=status] .lz-ring bdi').waitFor();
+      const ring = (await next.locator('[data-part=status] .lz-ring bdi').innerText()).replaceAll(/\D/g, '');
+      return ring === String(before) && before === sql<number>('SELECT count(*) FROM "Orders"');
+    }, { timeout: 30_000 }).toBe(true);
     await expect.poll(() => next.locator('[data-part=activity] .lz-feed > li').count()).toBe(sql<number>('SELECT least(count(*), 5) FROM "AuditEntries"'));
     await check(next, []);
     await next.setViewportSize({ width: 1280, height: 800 });
