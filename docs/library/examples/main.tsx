@@ -18,7 +18,9 @@ import { confirmOpen, dialogOpen, dialogs, panelOpen, record, records } from './
 import { feedback, missing } from './feedback';
 import { fields, secrets } from './fields';
 import { eventCalendar, eventCalendarEmpty, eventDay, eventList, eventWeek } from './event-calendar';
+import { gridImport, gridImportOpen } from './grid-import';
 import { gridTools, gridToolsUsed } from './grid-tools';
+import { pivotTable } from './pivot-table';
 import { imageManager, imageManagerEmpty, imageManagerRead } from './image-manager';
 import { form, settingRows, wizard } from './forms';
 import { list } from './lists';
@@ -32,7 +34,7 @@ import './examples.css';
 /** One page of examples. The library site, the pictures, the accessibility check and the keyboard tests show the same ones. */
 export type Example = (t: (ar: string, en: string) => string) => ReactNode;
 
-const examples: Record<string, Example> = { shared, actions, 'actions-open': actionsOpen, change, 'change-pairs': changePairs, 'change-audit': changeAudit, fields, secrets, choices, searching, 'searching-full': searchingFull, dates, 'dates-hijri': datesHijri, feedback, missing, dialogs, 'dialog-open': dialogOpen, 'confirm-open': confirmOpen, 'panel-open': panelOpen, record, records, 'page-top': pageTop, settings, 'long-page': longPage, form, 'setting-rows': settingRows, wizard, list, content, 'content-long': contentLong, charts, 'charts-ltr': chartsLtr, 'event-calendar': eventCalendar, 'event-week': eventWeek, 'event-day': eventDay, 'event-list': eventList, 'event-calendar-empty': eventCalendarEmpty, 'advanced-charts': advancedCharts, 'advanced-records': advancedRecords, 'viewer-open': viewerOpen, 'session-soon': sessionSoon, 'session-over': sessionOver, 'grid-tools': gridTools, 'grid-tools-used': gridToolsUsed, 'image-manager': imageManager, 'image-manager-empty': imageManagerEmpty, 'image-manager-read': imageManagerRead, 'rich-text': richText, 'rich-text-empty': richTextEmpty, 'advanced-choices': advancedChoices, 'advanced-choices-empty': advancedChoicesEmpty, 'advanced-forms': advancedForms, 'advanced-forms-used': advancedFormsUsed };
+const examples: Record<string, Example> = { shared, actions, 'actions-open': actionsOpen, change, 'change-pairs': changePairs, 'change-audit': changeAudit, fields, secrets, choices, searching, 'searching-full': searchingFull, dates, 'dates-hijri': datesHijri, feedback, missing, dialogs, 'dialog-open': dialogOpen, 'confirm-open': confirmOpen, 'panel-open': panelOpen, record, records, 'page-top': pageTop, settings, 'long-page': longPage, form, 'setting-rows': settingRows, wizard, list, content, 'content-long': contentLong, charts, 'charts-ltr': chartsLtr, 'event-calendar': eventCalendar, 'event-week': eventWeek, 'event-day': eventDay, 'event-list': eventList, 'event-calendar-empty': eventCalendarEmpty, 'advanced-charts': advancedCharts, 'advanced-records': advancedRecords, 'viewer-open': viewerOpen, 'session-soon': sessionSoon, 'session-over': sessionOver, 'grid-import': gridImport, 'import-open': gridImportOpen, 'pivot-table': pivotTable, 'grid-tools': gridTools, 'grid-tools-used': gridToolsUsed, 'image-manager': imageManager, 'image-manager-empty': imageManagerEmpty, 'image-manager-read': imageManagerRead, 'rich-text': richText, 'rich-text-empty': richTextEmpty, 'advanced-choices': advancedChoices, 'advanced-choices-empty': advancedChoicesEmpty, 'advanced-forms': advancedForms, 'advanced-forms-used': advancedFormsUsed };
 
 /* <main data-example="shared"></main> in a page with lang and dir. The page is complete when the script has run. */
 for (const place of document.querySelectorAll<HTMLElement>('[data-example]')) {

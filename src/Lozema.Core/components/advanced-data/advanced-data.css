@@ -519,3 +519,80 @@ button.lz-image-picture {
     display: none;
   }
 }
+
+/* Import and pivot table. */
+.lz-import-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--lozema-space-4) var(--lozema-space-6);
+}
+.lz-import-check,
+.lz-pivot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lozema-space-4);
+}
+.lz-import-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lozema-space-6);
+  margin: 0;
+}
+.lz-import-numbers dd {
+  margin: 0;
+  font-size: var(--lozema-dialog-title-size);
+}
+.lz-import-errors {
+  max-block-size: 18rem;
+  overflow: auto;
+}
+:is(.lz-import-errors, .lz-pivot-table) table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+:is(.lz-import-errors, .lz-pivot-table) :is(th, td) {
+  padding: var(--lozema-space-1-5) var(--lozema-space-3);
+  border-block-end: 1px solid var(--lozema-border-subtle);
+  text-align: start;
+}
+.lz-import-errors th {
+  white-space: nowrap;
+}
+.lz-pivot-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--lozema-space-3);
+}
+.lz-pivot-fields > .lz-field {
+  flex: 1 1 9rem;
+}
+.lz-pivot-table {
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.lz-pivot-table :is(thead th:not(:first-child), td) {
+  text-align: end;
+}
+:is(.lz-pivot-group, .lz-pivot-table tfoot) :is(th, td),
+.lz-pivot-total {
+  font-weight: 600;
+}
+.lz-pivot-table tbody th {
+  font-weight: inherit;
+}
+.lz-pivot-inner > th {
+  padding-inline-start: var(--lozema-space-8);
+}
+.lz-pivot-table button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lozema-space-1-5);
+  min-block-size: var(--lozema-space-6);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
