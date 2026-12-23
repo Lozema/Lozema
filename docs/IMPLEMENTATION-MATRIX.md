@@ -34,7 +34,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **IM-02.1** Buttons and menus | Yes | Part | n/a | Yes | Yes | In progress | On no page: icon button, toggle, button group, copy button, row actions, split button, toolbar, tooltip |
+| **IM-02.1** Buttons and menus | Yes | Part | n/a | Yes | Yes | In progress | On no page: toggle, button group, copy button, row actions, split button |
 | **IM-02.2** Text and number fields | Yes | Part | Yes | Yes | Yes | In progress | On no page: file upload, code field, password strength, web address. The sign-in pages use the same styles without React |
 | **IM-02.3** Choice controls | Yes | Part | Yes | Yes | Yes | In progress | On no page: combobox, multi select |
 | **IM-02.4** Date and time | Yes | Part | Yes | Yes | Yes | In progress | On no page: date with time, time, Hijri date |
@@ -42,12 +42,12 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **IM-02.6** Old and new value | Yes | Yes | Yes | Yes | Yes | In progress | F-002 stays open until the owner has confirmed it on stored entries |
 | **IM-03.1** Dialogs and panels | Yes | Part | Yes | Yes | Yes | In progress | On no page: popover, record panel with its own address |
 | **IM-03.2** Shell: header, back arrow, rail and side menu | Yes | Yes | Yes | Yes | Yes | Done | - |
-| **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | On no page: activity feed, item list, avatar, status tracker |
 | **IM-03.3** Quick search and notices | Yes | Yes | Yes | Yes | Part | Done | The key of a Mac is not tried on a real one (F-013) |
+| **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | On no page: status tracker |
 | **IM-03.5** Forms, filter bar and wizard | Yes | Part | Yes | Yes | Yes | In progress | On no page: wizard, setting row, translation fields |
 | **IM-03.6** Record page: one form, two layouts, image manager | Yes | Yes | Yes | Yes | Yes | Done | Both layouts are on the product page |
-| **IM-04.1** React grid wrapper | Part | Yes | Yes | Part | Yes | In progress | The pages use a shared grid class inside the application, not a part of the library. The record picker (LZ-SEL-10) is built and not yet on a page |
-| **IM-04.2** Charts | Yes | Part | Yes | Yes | Yes | In progress | On no page: KPI tile, meter, ranked list, sparkline of the library |
+| **IM-04.1** React grid wrapper | Part | Yes | Yes | Part | Yes | In progress | The pages use a shared grid class inside the application, not a part of the library. The record picker (LZ-SEL-10) works on the roles page (`tests/app/roles.test.ts`) |
+| **IM-04.2** Charts | Yes | Part | Yes | Yes | Yes | In progress | On no page: meter |
 | **IM-05.1** Theme for the free styles of the framework | Yes | Yes | n/a | Yes | Yes | Done | - |
 | **IM-05.2** Grid adapter with accessibility | Yes | Yes | Yes | Yes | Yes | Done | Offering it to the project of the framework needs the owner |
 | **IM-05.3** Property form and adapted editors | Yes | Yes | Yes | Yes | Yes | Done | One page uses it: the text manager |
@@ -58,7 +58,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **IM-04.3** Advanced components, first group | Yes | Part | Part | Yes | Part | In progress | Print is used. On no page: phone, mask, color, slider, icon, tags, inline edit, tree select, transfer list, filter builder, rich text, event calendar, in-page navigation |
-| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, pivot table. On no page: column filter, import, editing in the grid, long lists, trees, donut, gauge, funnel, comments, image viewer, hover card |
+| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, pivot table, donut. On no page: column filter, import, editing in the grid, long lists, trees, gauge, funnel, comments, image viewer, hover card |
 | **IM-06.1** Component library site | Yes | n/a | n/a | Yes | No | Built, not published | Publishing needs the owner |
 | **IM-06.2** Theme editor | Yes | n/a | n/a | Yes | No | Built, not published | Part of the library site |
 
@@ -79,7 +79,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. A test of WF-3 in a real browser with the server is missing |
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002; the 12 rows at 1280 x 760 (F-020) |
-| **AD-05.3** Advanced admin patterns | n/a | Part | Part | Part | No | In progress | The report page works on stored orders (`tests/app/reports.test.ts`), and the page for background jobs shows two real ones (`tests/app/jobs.test.ts`). Missing: split view, dashboard editor |
+| **AD-05.3** Advanced admin patterns | n/a | Part | Part | Part | No | In progress | The report page works on stored orders (`tests/app/reports.test.ts`), and the page for background jobs shows two real ones (`tests/app/jobs.test.ts`). Each person arranges the own dashboard (`tests/app/dashboard.test.ts`). Missing: split view |
 | **AD-05.4** Invitations and activity for each person | n/a | Yes | Yes | Yes | Part | Done | Invitations work with a copied link until a mail server is set. Sending is tested with a small server in the tests, never with a real one |
 
 ## Stage 10: quality
