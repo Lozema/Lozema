@@ -118,3 +118,8 @@ describe('numbers, money and dates', () => {
 
 test('a value is stored without hidden direction marks, and its vowels stay', () => expect(withoutDirectionMarks('\u200fمُحَمَّد\u202c')).toBe('مُحَمَّد'));
 test('initials skip the article', () => expect([initials('شركة النور للتجارة'), initials('Noura Ali'), initials('')]).toEqual(['ش ن', 'N A', '']));
+
+test('the item whose whole name was typed comes before one that only starts with it', () => {
+  const items = [{ title: 'النافذة الصغيرة' }, { title: 'النافذة' }];
+  expect(search(items, 'النافذة').map(item => item.title)).toEqual(['النافذة', 'النافذة الصغيرة']);
+});
