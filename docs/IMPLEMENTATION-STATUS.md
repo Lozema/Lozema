@@ -30,7 +30,7 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-02.3 Choice controls | Done, Haly Red colors wait for the approval of the pictures | `src/Lozema.Core/components/fields/choice/`, `src/Lozema.React/choices/`, `tests/browser/choices.test.ts`: احمد finds أحمد, a switch goes back when saving fails |
 | IM-02.4 Date and time | Done | `src/Lozema.Core/components/fields/date/`, `src/Lozema.React/dates/`, `tests/browser/dates.test.ts`: typed and chosen dates agree, 12 known Hijri dates, days when the clocks change |
 | IM-02.5 Status and messages | Next | Stream C |
-| IM-02.6 Old and new value | Done, F-002 stays open | `src/Lozema.React/change/`, `tests/browser/change.test.ts`: 132 pairs and 24 empty ones in both directions. The finding closes only on audit records saved by the application (AD-05.2) |
+| IM-02.6 Old and new value | Done, F-002 stays open | `src/Lozema.React/change/`, `tests/browser/change.test.ts`: 132 pairs, 24 empty ones and every entry of `tests/browser/data/audit-entries.json`, saved by the server, in both directions. The finding closes on the audit page itself, by the owner (AD-05.2) |
 | IM-04.2 Charts | Planned | Stream C, after IM-02.5 and IM-03.1 |
 | IM-05.1 Theme for the free styles of the framework | Done | [#20](https://github.com/ornev-tech/Lozema/pull/20); `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; its C# project follows with the first admin page |
 | IM-05.2 Grid adapter | Built, one target not met | [#23](https://github.com/ornev-tech/Lozema/pull/23); `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`; **F-038 stays open:** at 1920 x 1080 an order page shows 18 rows of 36 pixels, the audit asked for 21; the compact density (30 pixels) shows 21 |
