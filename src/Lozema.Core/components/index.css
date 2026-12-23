@@ -14,5 +14,6 @@
 @import "./fields/date/date.css";
 @import "./shell/shell.css";
 @import "./shell/page-head.css";
+@import "./search/search.css";
 @import "./forms/form.css";
 @import "./filters/filter.css";

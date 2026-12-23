@@ -1,7 +1,9 @@
 import { isThemeId, defaultTheme, shownTheme, type ThemeChoice } from '../../themes/themes';
+import { defaultLanguage, isLanguage } from '../../base/direction';
 import { startLogo } from '../../logo/logo';
+import { formatNumber } from '../../text/format';
 import { place } from '../actions/place';
-import { openModal } from '../overlays/modals';
+import { isModalOpen, openModal } from '../overlays/modals';
 
 /* Makes the frame of a page work from plain HTML. shell.md shows the markup. The words are all in the page. */
 
@@ -58,6 +60,20 @@ export const goBack = (home = '/', skip = ''): void => {
 
 const WIDE = '(min-width: 1200px)';
 const closest = (event: Event, selector: string) => (event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null);
+
+const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform);
+
+/** Shows how many notices are unread, in the header and in the names of its buttons. */
+export const showUnread = (count: number): void => {
+  const { lang } = document.documentElement;
+  for (const number of document.querySelectorAll<HTMLElement>('[data-lz-unread]')) {
+    number.dataset['lzUnread'] = String(count);
+    number.textContent = formatNumber(count, { language: isLanguage(lang) ? lang : defaultLanguage });
+  }
+  for (const part of document.querySelectorAll<HTMLElement>('[data-lz-when-unread]')) part.hidden = count === 0;
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-lz-read-all]')) button.disabled = count === 0;
+};
+const FRESH = 'lz-notice-new';
 
 /** Starts the frame: side menu, drawer, back arrow, lists of the header, theme choice and the names beside icons. Returns a function that ends it. */
 export const startShell = (): (() => void) => {
@@ -140,7 +156,43 @@ export const startShell = (): (() => void) => {
   window.addEventListener('pageshow', showBack, { signal });
   window.addEventListener('popstate', showBack, { signal });
 
+  /* ---------- quick search ---------- */
+  const finder = document.querySelector<HTMLButtonElement>('[data-lz-search]');
+  const openSearch = async () => {
+    if (!finder || isModalOpen()) return;
+    const search = await import('../search/search');
+    if (!isModalOpen()) search.openSearch({ url: finder.dataset['lzSearch'] || undefined });
+  };
+  const key = finder?.querySelector('kbd');
+  if (key && isApple()) key.textContent = '⌘ K';
+  document.addEventListener('keydown', event => {
+    /* By its place on the keyboard: with Arabic letters the same key types ن. On a Mac, Control with K belongs to the text. */
+    if (!finder || event.code !== 'KeyK' || !(isApple() ? event.metaKey : event.ctrlKey) || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    void openSearch();
+  }, { signal });
+
+  /* ---------- notices ---------- */
+  const unread = () => Number(document.querySelector<HTMLElement>('[data-lz-unread]')?.dataset['lzUnread'] ?? 0);
+  const readNotices = (event: Event) => {
+    const one = closest(event, '[data-lz-notice]');
+    if (one?.classList.contains(FRESH)) {
+      one.classList.remove(FRESH);
+      showUnread(Math.max(0, unread() - 1));
+      tell('lozema:notice', one.dataset['lzNotice']);
+    }
+    const all = closest(event, '[data-lz-read-all]');
+    if (!all) return;
+    /* The button turns off, so the focus goes to the list first. */
+    all.closest<HTMLElement>('.lz-list-pop')?.focus();
+    for (const notice of document.querySelectorAll(`.${FRESH}`)) notice.classList.remove(FRESH);
+    showUnread(0);
+    tell('lozema:notices', null);
+  };
+
   document.addEventListener('click', event => {
+    if (closest(event, '[data-lz-search]')) void openSearch();
+    readNotices(event);
     const toggle = closest(event, '[data-lz-toggle-side]');
     if (toggle) toggleSide(toggle);
     if (closest(event, '[data-lz-back]')) goBack(home, skip);
