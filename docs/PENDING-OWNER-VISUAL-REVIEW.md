@@ -42,7 +42,7 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Question:** may system settings, company details and outgoing email stay three lines in the menu?
 - **Built meanwhile:** three lines, because each page is then found by its name in the menu and in the search.
 - **Other way:** one line "System settings" with three tabs. The menu becomes shorter, and two of the pages need one more click.
-- **Task and pull request:** AD-05.1, #PRN
+- **Task and pull request:** AD-05.1, #127
 
 ## Decided
 
