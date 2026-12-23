@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { formatDateTime, fromMoment, isLanguage, type Reader } from '@lozema/core';
 import { LozemaProvider } from '@lozema/react';
-import { localText, serviceCall, type ServiceResponse } from '@serenity-is/corelib';
+import { localText, serviceCall, type ServiceError, type ServiceResponse } from '@serenity-is/corelib';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -28,13 +28,24 @@ export function drawn(content: ReactNode): DocumentFragment {
   return result;
 }
 
-/** Calls a service of the server. When it refuses, the error has the words of the server, in the language of the reader. */
+/** The server refused, in its own words and in the language of the reader. `field` is the name of the field that is wrong. */
+export class Refusal extends Error {
+  readonly code: string | undefined;
+  readonly field: string | undefined;
+  constructor(message: string, code?: string, field?: string, cause?: unknown) {
+    super(message, { cause });
+    this.code = code;
+    this.field = field;
+  }
+}
+
+/** Calls a service of the server. When it refuses, the error is a `Refusal`. */
 export async function ask<Response extends ServiceResponse>(service: string, request: object): Promise<Response> {
-  let refusal: string | undefined;
+  let refusal: ServiceError | undefined;
   try {
-    return await serviceCall<Response>({ service, request, errorMode: 'none', onError: response => { refusal = response?.Error?.Message; return true; } });
+    return await serviceCall<Response>({ service, request, errorMode: 'none', onError: response => { refusal = response?.Error; return true; } });
   } catch (error) {
-    throw refusal ? new Error(refusal, { cause: error }) : error;
+    throw refusal?.Message ? new Refusal(refusal.Message, refusal.Code, refusal.Arguments, error) : error;
   }
 }
 

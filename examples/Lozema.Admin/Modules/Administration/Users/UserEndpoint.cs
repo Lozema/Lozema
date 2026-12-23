@@ -19,7 +19,7 @@ public sealed class UserEndpoint : ServiceEndpoint
         CancellationToken cancellationToken) => handler.UpdateAsync(uow, request, cancellationToken);
 
     [HttpPost, AuthorizeList(typeof(UserRow))]
-    public Task<ListResponse<UserRow>> List(IDbConnection connection, ListRequest request, [FromServices] IUserListHandler handler,
+    public Task<ListResponse<UserRow>> List(IDbConnection connection, UserListRequest request, [FromServices] IUserListHandler handler,
         CancellationToken cancellationToken) => handler.ListAsync(connection, request, cancellationToken);
 
     [HttpPost, AuthorizeRetrieve(typeof(UserRow))]
@@ -27,9 +27,24 @@ public sealed class UserEndpoint : ServiceEndpoint
         CancellationToken cancellationToken) => handler.RetrieveAsync(connection, request, cancellationToken);
 }
 
+public sealed class UserListRequest : ListRequest
+{
+    /// <summary>Only the people who have this role.</summary>
+    public int? RoleId { get; set; }
+}
+
 public interface IUserListHandler : IListHandlerAsync<UserRow>;
 
-public sealed class UserListHandler(IRequestContext context) : SearchListHandler<UserRow>(context), IUserListHandler;
+public sealed class UserListHandler(IRequestContext context) : SearchListHandler<UserRow>(context), IUserListHandler
+{
+    protected override async Task ApplyFiltersAsync(SqlQuery query, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        await base.ApplyFiltersAsync(query, cancellationToken);
+        if ((Request as UserListRequest)?.RoleId is int roleId)
+            query.Where(new Criteria($"""EXISTS (SELECT 1 FROM "UserRoles" l WHERE l."UserId" = T0."UserId" AND l."RoleId" = {roleId})"""));
+    }
+}
 
 public interface IUserRetrieveHandler : IRetrieveHandlerAsync<UserRow>;
 

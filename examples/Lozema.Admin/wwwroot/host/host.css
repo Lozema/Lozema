@@ -111,3 +111,4 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .lz-main > .full-height-page section.content { padding: 0; background: none; }
 .full-height-page + .host-version { margin-block-start: var(--lozema-space-2); }
 .lz-main > .host-record { margin-inline: 0; padding: 0; }
+.host-fields { display: grid; gap: var(--lozema-space-4); }

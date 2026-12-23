@@ -16,3 +16,57 @@ public static class AccessTexts
     public static readonly LocalText UsernameTaken = "اسم المستخدم مستخدم من قبل.";
     public static readonly LocalText EmailTaken = "البريد الإلكتروني مستخدم من قبل.";
 }
+
+/// <summary>The words of the pages of people and roles. A page reads them as <c>Site.People.*</c>.</summary>
+[NestedLocalTexts(Prefix = "Site.People.")]
+public static class PeopleTexts
+{
+    public static readonly LocalText People = "المستخدمون";
+    public static readonly LocalText Roles = "الأدوار والصلاحيات";
+    public static readonly LocalText Search = "بحث";
+    public static readonly LocalText PeopleHint = "الاسم أو اسم المستخدم أو البريد";
+    public static readonly LocalText RoleHint = "اسم الدور";
+    public static readonly LocalText Role = "الدور";
+    public static readonly LocalText AllRoles = "كل الأدوار";
+    public static readonly LocalText Status = "الحالة";
+    public static readonly LocalText AllStatuses = "كل الحالات";
+    public static readonly LocalText Active = "نشط";
+    public static readonly LocalText Off = "معطل";
+    public static readonly LocalText On = "مفعّل";
+    public static readonly LocalText NotOn = "غير مفعّل";
+    public static readonly LocalText Clear = "مسح التصفية";
+    public static readonly LocalText AddPerson = "إضافة مستخدم";
+    public static readonly LocalText AddRole = "إضافة دور";
+    public static readonly LocalText Account = "الحساب";
+    public static readonly LocalText FirstPassword = "كلمة مرور أولى";
+    public static readonly LocalText NewPassword = "كلمة مرور جديدة";
+    public static readonly LocalText PasswordHint = "يختار المستخدم كلمة مرور أخرى عند الدخول التالي.";
+    public static readonly LocalText NewPasswordHint = "اتركها فارغة لتبقى كما هي. كلمة المرور الجديدة تنهي كل جلسات المستخدم.";
+    public static readonly LocalText ActiveHint = "المستخدم المعطل لا يدخل، ويبقى اسمه على ما فعله.";
+    public static readonly LocalText OwnAccount = "هذا حسابك. لا يمكنك تغيير أدوارك أو صلاحياتك أو كلمة مرورك أو حالة حسابك من هنا.";
+    public static readonly LocalText OwnRights = "صلاحيات خاصة";
+    public static readonly LocalText OwnRightsHelp = "تضاف إلى صلاحيات الأدوار أو تمنعها عن هذا المستخدم.";
+    public static readonly LocalText FromRoles = "حسب الأدوار";
+    public static readonly LocalText Given = "ممنوحة";
+    public static readonly LocalText Refused = "ممنوعة";
+    public static readonly LocalText Rights = "الصلاحيات";
+    public static readonly LocalText AllRights = "لهذا الدور كل الصلاحيات، ولا يمكن تغييرها.";
+    public static readonly LocalText KeyHint = "لا يتغير بعد الحفظ، مثل sales-team.";
+    public static readonly LocalText Save = "حفظ";
+    public static readonly LocalText Saved = "حُفظت التغييرات.";
+    public static readonly LocalText DeleteRole = "حذف الدور";
+    public static readonly LocalText DeleteRoleQuestion = "حذف الدور {0}؟";
+    public static readonly LocalText DeleteRoleMeaning = "لا يمكن الرجوع عن الحذف. الدور المستخدم لا يُحذف.";
+    public static readonly LocalText KeepRole = "إبقاء الدور";
+    public static readonly LocalText RoleDeleted = "حُذف الدور.";
+    public static readonly LocalText NameNeeded = "أدخل الاسم.";
+    public static readonly LocalText UsernameNeeded = "أدخل اسم المستخدم.";
+    public static readonly LocalText PasswordNeeded = "أدخل كلمة مرور أولى.";
+    public static readonly LocalText KeyNeeded = "أدخل المفتاح.";
+    public static readonly LocalText AskPassword = "تأكيد كلمة المرور";
+    public static readonly LocalText AskPasswordHelp = "أدخل كلمة مرورك مرة أخرى قبل تغيير المستخدمين أو الأدوار أو الصلاحيات.";
+    public static readonly LocalText Password = "كلمة المرور";
+    public static readonly LocalText Continue = "متابعة";
+    public static readonly LocalText NotNow = "ليس الآن";
+    public static readonly LocalText PasswordNotGiven = "لم تُحفظ التغييرات، لأن كلمة المرور لم تُؤكَّد.";
+}
