@@ -61,4 +61,8 @@ public sealed class AuditPerson
 
 public interface IAuditEntryListHandler : IListHandlerAsync<AuditEntryRow>;
 
-public sealed class AuditEntryListHandler(IRequestContext context) : SearchListHandler<AuditEntryRow>(context), IAuditEntryListHandler;
+public sealed class AuditEntryListHandler(IRequestContext context) : SearchListHandler<AuditEntryRow>(context), IAuditEntryListHandler
+{
+    /// <summary>The values before and after. What is stored is searched, so a status is found by its key and not by its name.</summary>
+    protected override IEnumerable<string> OtherTexts => [$"lozema_audit_values({ToCriteria(AuditEntryRow.Fields.Changes).ToStringIgnoreParams()})"];
+}

@@ -9,13 +9,17 @@ namespace Lozema.Admin.Host.Services;
 public abstract class SearchListHandler<TRow>(IRequestContext context) : ListRequestHandlerAsync<TRow>(context)
     where TRow : class, IRow, new()
 {
+    /// <summary>Texts to search besides the quick search fields, in SQL as their index is written, unless the request names one field.</summary>
+    protected virtual IEnumerable<string> OtherTexts => [];
+
     protected override void ApplyContainsText(SqlQuery query, string? containsText)
     {
         ArgumentNullException.ThrowIfNull(query);
         var fields = GetQuickSearchFields(Request.ContainsField.TrimToNull()).ToList();
         var texts = fields.OfType<StringField>().ToList<Field>();
+        var searched = texts.Select(field => ToCriteria(field).ToStringIgnoreParams()).Concat(Request.ContainsField.IsEmptyOrNull() ? OtherTexts : []).ToList();
         var words = ArabicSearch.Words(containsText);
-        if (texts.Count == 0 || words.Count == 0)
+        if (searched.Count == 0 || words.Count == 0)
         {
             base.ApplyContainsText(query, containsText);
             return;
@@ -26,8 +30,8 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
         {
             var name = query.AddParam(word).Name;
             BaseCriteria anyField = Criteria.Empty;
-            foreach (var field in texts)
-                anyField |= new Criteria($"{ArabicSearch.TextFunction}({ToCriteria(field).ToStringIgnoreParams()}) LIKE {ArabicSearch.PatternFunction}({name})");
+            foreach (var text in searched)
+                anyField |= new Criteria($"{ArabicSearch.TextFunction}({text}) LIKE {ArabicSearch.PatternFunction}({name})");
             everyWord &= ~anyField;
         }
 

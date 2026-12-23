@@ -57,7 +57,7 @@ public sealed partial class AuditTests(AdminServer server)
         Assert.DoesNotContain("href=\"/audit\"", await stranger.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
 
         using var connection = server.Services.GetRequiredService<ISqlConnections>().NewByKey("Default");
-        var stored = connection.List<AuditEntryRow>(q => q.SelectTableFields().Where(AuditEntryRow.Fields.RecordType.NotIn("Test.TestGoods", "Test.Day")));
+        var stored = connection.List<AuditEntryRow>(q => q.SelectTableFields().Where(AuditEntryRow.Fields.RecordType.NotIn("Test.TestGoods", "Test.Day", "Test.Values")));
         // Not the administrator: the language stays with the person, and other tests read the administrator's messages in Arabic.
         server.AddPerson("test-audit-reader");
         var readerId = connection.First<UserRow>(q => q.Select(UserRow.Fields.UserId).Where(UserRow.Fields.Username == "test-audit-reader")).UserId!.Value;
@@ -266,6 +266,32 @@ public sealed partial class AuditTests(AdminServer server)
     /// component that shows a change is tested with. LOZEMA_WRITE_SAMPLES=1 writes that file again. A product gives numbers, a day and
     /// a category by its name; the values that no record has yet, such as a moment, come from a table that only this test has.
     /// </summary>
+    [Fact]
+    public async Task An_entry_is_found_by_a_value_before_or_after()
+    {
+        await server.Database.ReadAsync<int>("""
+            INSERT INTO "AuditEntries" ("Username", "Action", "RecordType", "RecordId", "RecordName", "Changes") VALUES
+            ('test-values', 'Update', 'Test.Values', '1', 'one', '[{"Field":"Name","Type":"text","Old":"عباءة كحلية","New":"عباءة سوداء"},{"Field":"Price","Type":"number","Old":149.5,"New":99}]'),
+            ('test-values', 'Update', 'Test.Values', '2', 'two', '[{"Field":"Role","Type":"text","New":"7","NewText":"100% Supervisor"},{"Field":"Password","Type":"secret"}]'),
+            ('test-values', 'Delete', 'Test.Values', '3', 'three', '[]')
+            """);
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        Assert.Equal("1", await FoundAsync("كحليه"));
+        Assert.Equal("1", await FoundAsync("سوداء"));
+        Assert.Equal("1", await FoundAsync("١٤٩٫٥"));
+        // Every word counts, also when one is the record and the other a value.
+        Assert.Equal("1", await FoundAsync("سوداء one"));
+        Assert.Equal("", await FoundAsync("سوداء two"));
+        Assert.Equal("2", await FoundAsync("supervisor"));
+        Assert.Equal("2", await FoundAsync("100%"));
+        // Names of fields and types are not values.
+        Assert.Equal("", await FoundAsync("secret"));
+        Assert.Equal("3", await FoundAsync("three"));
+
+        async Task<string> FoundAsync(string text) => string.Join(',',
+            (await ListAsync(admin, new { ContainsText = text, EqualityFilter = new { RecordType = "Test.Values" } })).Select(e => e.GetProperty("RecordId").GetString()));
+    }
+
     [Fact]
     public async Task Stored_entries_are_the_sample_that_the_component_is_tested_with()
     {

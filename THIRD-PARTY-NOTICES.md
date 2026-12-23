@@ -31,6 +31,7 @@ The license check fails when one is added without a line here.
 | `Npgsql` | PostgreSQL License |
 | `FluentMigrator` and its runner for PostgreSQL | Apache-2.0 |
 | `Dapper`, `FastMember`, `nClam`, `SixLabors.Fonts` | Apache-2.0 |
+| `Net.Codecrete.QrCodeGenerator` | MIT |
 | `MailKit`, `MimeKit`, `Newtonsoft.Json`, `ClosedXML`, `DocumentFormat.OpenXml`, `ExcelNumberFormat`, `RBush.Signed` | MIT |
 | `NUglify`, `Scriban` | BSD-2-Clause |
 
