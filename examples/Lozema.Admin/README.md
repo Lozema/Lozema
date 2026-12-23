@@ -82,6 +82,8 @@ People can turn on a second step with any authenticator app. The secret is encry
 - Rights come from roles. The role `administrator` has every right; no username is special.
 - Each service states its right with `ServiceAuthorize`. A test calls every service without rights and fails when one answers.
 - `AccessRules` guards every change of access: nobody changes their own, nobody touches or gives more rights than they have, and one active administrator always remains. A new service that changes access goes through it.
+- A service that changes people, roles or rights also has `RequiresRecentPassword`: the person signed in or gave the password again on `/account/confirm-password` in the last 15 minutes. Otherwise it answers with the code `RequiresElevation`. A test fails when such a service lacks it.
+- After an administrator sets a password, its owner can only choose a new one, change the language or sign out.
 - People are switched off, never deleted.
 - Times are stored as `timestamptz` in UTC.
 
