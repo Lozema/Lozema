@@ -20,6 +20,10 @@ export { FileUpload, type FileState, type FileUploadProps, type UploadedFile } f
 export { MoneyInput, NumberInput, type MoneyInputProps, type NumberInputProps, type NumberProblem } from './fields/NumberInput';
 export { CodeInput, passwordRules, PasswordStrength, type CodeInputProps, type PasswordRule } from './fields/secrets';
 export { EmailInput, PasswordInput, TextArea, TextInput, UrlInput, type AddressInputProps, type PasswordInputProps, type TextAreaProps, type TextInputProps } from './fields/TextInput';
+export { CloseButton, ConfirmDialog, Dialog, type ConfirmDialogProps, type DialogProps } from './overlays/Dialog';
+export { RecordPanel, type RecordPanelProps } from './overlays/RecordPanel';
+export { SidePanel, type SidePanelProps } from './overlays/SidePanel';
+export { useAddress } from './overlays/useAddress';
 export { Icon } from './shared/Icon';
 export { LozemaProvider, useDateSettings, useReader, useTexts, type LozemaProviderProps } from './shared/reader';
 export type { Texts } from './shared/texts';

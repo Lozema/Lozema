@@ -6,6 +6,7 @@
 @import "./feedback/bar.css";
 @import "./feedback/status.css";
 @import "./feedback/message.css";
+@import "./overlays/dialog.css";
 @import "./fields/text/field.css";
 @import "./fields/text/upload.css";
 @import "./fields/choice/check.css";

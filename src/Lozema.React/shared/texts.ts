@@ -95,6 +95,19 @@ export interface Texts {
   paused: string;
   failed: string;
   close: string;
+  cancel: string;
+  save: string;
+  delete: string;
+  deleteTitle: string;
+  deleteText: string;
+  unsavedTitle: string;
+  unsavedText: string;
+  discard: string;
+  keepEditing: string;
+  pin: string;
+  backToList: string;
+  previousRecord: string;
+  nextRecord: string;
   messages: string;
   noDataTitle: string;
   noDataText: string;
@@ -211,6 +224,19 @@ export const texts: Record<Language, Texts> = {
     paused: 'متوقف مؤقتًا',
     failed: 'تعذر الإكمال',
     close: 'إغلاق',
+    cancel: 'إلغاء',
+    save: 'حفظ',
+    delete: 'حذف',
+    deleteTitle: 'حذف #؟',
+    deleteText: 'لا يمكن التراجع عن الحذف.',
+    unsavedTitle: 'تغييرات غير محفوظة',
+    unsavedText: 'هل تريد تجاهل ما أدخلته؟',
+    discard: 'تجاهل التغييرات',
+    keepEditing: 'متابعة التحرير',
+    pin: 'تثبيت',
+    backToList: 'رجوع إلى القائمة',
+    previousRecord: 'السجل السابق',
+    nextRecord: 'السجل التالي',
     messages: 'الرسائل',
     noDataTitle: 'لا توجد بيانات بعد',
     noDataText: 'ستظهر السجلات هنا بعد إضافتها.',
@@ -325,6 +351,19 @@ export const texts: Record<Language, Texts> = {
     paused: 'Paused',
     failed: 'Failed',
     close: 'Close',
+    cancel: 'Cancel',
+    save: 'Save',
+    delete: 'Delete',
+    deleteTitle: 'Delete #?',
+    deleteText: 'This cannot be undone.',
+    unsavedTitle: 'Unsaved changes',
+    unsavedText: 'Discard what you entered?',
+    discard: 'Discard changes',
+    keepEditing: 'Keep editing',
+    pin: 'Pin',
+    backToList: 'Back to the list',
+    previousRecord: 'Previous record',
+    nextRecord: 'Next record',
     messages: 'Messages',
     noDataTitle: 'Nothing here yet',
     noDataText: 'Records appear here after they are added.',
