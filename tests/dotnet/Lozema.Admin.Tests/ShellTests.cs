@@ -35,7 +35,7 @@ public sealed partial class ShellTests(AdminServer server)
         using var browser = await server.SignedInAsync($"test-shell-{language}");
         using var chosen = await AdminServer.PostAsync(browser, "/account/language", ("language", language), ("returnUrl", "/"));
         var html = WebUtility.HtmlDecode(await browser.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken));
-        Assert.Contains($"<a href=\"/account/appearance\" data-lz-other=\"{other}\">", html, StringComparison.Ordinal);
+        Assert.Contains($"<a href=\"/account/appearance\" data-lz-other=\"{other}\" data-lz-words=\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-lz-other=\"\"", html, StringComparison.Ordinal);
         using var script = await browser.GetAsync(new Uri("/_content/Lozema/lozema-search.js", UriKind.Relative), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, script.StatusCode);
