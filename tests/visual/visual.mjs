@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { bridgeFolders } from '../lib/framework.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { LANGUAGES, scenes, SIZES, THEMES } from './scenes.mjs';
@@ -17,7 +18,7 @@ const arg = name => process.argv[process.argv.indexOf(name) + 1];
 const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
 
 async function capture(root, sabotage = '') {
-  const server = await serve(root);
+  const server = await serve(root, await bridgeFolders(root));
   const pictures = new Map();
   await Promise.all(SIZES.map(async size => {
     const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, reducedMotion: 'reduce' });
@@ -67,7 +68,7 @@ async function compare(before, now) {
 const write = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, data); };
 let code = 0;
 if (process.argv.includes('--self-test')) {
-  const [plain, again, planted] = [await capture(ROOT), await capture(ROOT), await capture(ROOT, '[data-lz-theme=haly] h1{color:#c00!important}')];
+  const [plain, again, planted] = [await capture(ROOT), await capture(ROOT), await capture(ROOT, '[data-lz-theme=haly] :is(h1,.modal-title){color:#c00!important}')];
   const [equal, changed] = [await compare(plain, again), await compare(plain, planted)];
   const good = plain.size > 0 && !equal.changed.length && changed.changed.length === scenes(ROOT).length * LANGUAGES.length * SIZES.length && changed.changed.every(c => c.name.includes('/haly-ar') || c.name.includes('/haly-en'));
   console.log(good ? `visual, self-test: ${plain.size} pictures repeat exactly and the planted color was found` : `FAIL visual self-test: ${equal.changed.length} differ without a change, ${changed.changed.length} found`);

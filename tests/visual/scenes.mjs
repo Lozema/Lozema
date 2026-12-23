@@ -60,6 +60,13 @@ const icons = root => {
 };
 const iconLayout = '.x-base{padding:var(--lozema-page-gap)}.x-icons{display:flex;flex-wrap:wrap;gap:1rem;padding-block:1rem;--lz-icon-size:24px}';
 
+/* The free widgets of the admin framework under the theme of Lozema.Bridge. bridge-page.js builds them in the browser. */
+const bridge = (part, title, lang) => `<title>Lozema</title><link rel="home" id="ApplicationPath" href="/">
+<link rel="stylesheet" href="/_content/Lozema.Bridge/framework-${lang === 'ar' ? 'rtl' : 'ltr'}.css"><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css"><link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge.css">
+<style>.x-bridge{padding:var(--lozema-page-gap)}.x-bridge>[data-at=grid]:not(:empty){block-size:26rem;margin-block-start:1rem}</style>
+<body data-part="${part}"><main class="x-bridge"><h1>${title}</h1><div data-at="toolbar"></div><div data-at="fields" class="s-Form"></div><div data-at="grid"></div></main>
+${['Serenity.Assets/bootstrap/js/bootstrap.bundle.min.js', '_content/flatpickr/flatpickr.min.js', '_content/flatpickr/l10n/ar.js', 'Serenity.SleekGrid/index.global.min.js', 'Serenity.Corelib/index.global.min.js', 'tests/visual/bridge-page.js'].map(src => `<script src="/${src}"></script>`).join('')}`;
+
 /** The pages of one checkout. `root` is its folder; its design must be built. */
 export function scenes(root) {
   const file = path.join(root, 'src/Lozema.Core/dist/lozema-core.css');
@@ -71,5 +78,8 @@ export function scenes(root) {
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/base'))) list.push({ name: 'base', html: lang => `${link}<style>${baseLayout}</style>${base(words[lang], lang)}` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/logo'))) list.push({ name: 'logo', html: lang => `${link}<style>${logoLayout}</style>${logo(text[lang])}` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/icons'))) list.push({ name: 'icons', html: lang => `${link}<style>${iconLayout}</style><main class="x-base"><h1>${text[lang].title}</h1><div class="x-icons">${icons(root)}</div></main>` });
+  if (fs.existsSync(path.join(root, 'src/Lozema.Bridge/dist')))
+    for (const [name, part] of [['bridge-fields', 'fields'], ['bridge-grid', 'actions grid'], ['bridge-dialog', 'dialog']])
+      list.push({ name, html: lang => bridge(part, text[lang].title, lang) });
   return list;
 }
