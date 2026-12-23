@@ -3,8 +3,27 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { openExample } from '../lib/example.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
+import entries from './data/audit-entries.json';
 
-/* IM-02.6. The component only. The finding F-002 stays open until the same is shown on audit records that the application saved (AD-05.2). */
+/* IM-02.6. The component, on made-up pairs and on audit entries that the server saved.
+   The finding F-002 stays open: only the owner closes it, on the audit page itself. */
+interface AuditChange {
+  Field: string;
+  Type: string;
+  Old?: string | number | boolean;
+  New?: string | number | boolean;
+  OldText?: string;
+  NewText?: string;
+}
+/* The two moments of the file, in Riyadh. The first one is already the next day there. */
+const MOMENTS: Record<string, string> = { '2026-12-22T21:30:00Z': '23/12/2026 00:30', '2026-12-24T09:00:00Z': '24/12/2026 12:00' };
+/** What a person should read for a saved value, written apart from the component. */
+const readable = (value: string | number | boolean, type: string, lang: 'ar' | 'en'): string => {
+  if (typeof value === 'boolean') return { ar: ['لا', 'نعم'], en: ['No', 'Yes'] }[lang][Number(value)]!;
+  if (typeof value === 'number') return value.toLocaleString('en-US');
+  return type === 'date' ? (MOMENTS[value] ?? value.split('-').toReversed().join('/')) : value;
+};
+
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
@@ -53,6 +72,62 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
       return { count: pairs.length, problems };
     }, lang === 'ar');
     expect(result).toEqual({ count: 156, problems: [] });
+    await page.close();
+  });
+
+  test('every saved audit entry: the right values, old first, each as if it stood alone', async () => {
+    /* The device is in New York and the page in Riyadh: the page decides. */
+    const page = await openExample(browser, server, 'change-audit', lang, { timezoneId: 'America/New_York', viewport: { width: 1200, height: 900 } });
+    const expected = (entries as { Action: string; Changes: AuditChange[] }[]).flatMap(({ Action, Changes }, entry) =>
+      Changes.map(({ Field, Type, Old, New, OldText, NewText }) => {
+        const [from, to] = [OldText ?? Old, NewText ?? New].map(value => (value === undefined ? null : readable(value, Type, lang)));
+        const field = `${entry} ${Field}`;
+        if (Type === 'secret') return { field, secret: true };
+        return Action === 'Insert' ? { field, only: to } : { field, from, to };
+      }),
+    );
+    const { shown, problems } = await page.evaluate(rtl => {
+      const box = (e: Element) => e.getBoundingClientRect();
+      const letters = (bdi: Element) => {
+        const text = bdi.firstChild!;
+        const { left } = box(bdi);
+        return [...text.textContent!].map((_, i) => {
+          const range = document.createRange();
+          range.setStart(text, i);
+          range.setEnd(text, i + 1);
+          return Math.round((range.getBoundingClientRect().left - left) * 2) / 2;
+        });
+      };
+      const isBefore = (a: Element, b: Element) => (rtl ? box(a).left >= box(b).right - 1 : box(a).right <= box(b).left + 1);
+      const found: string[] = [];
+      /* Arabic numbers carry a hidden direction mark. */
+      const seen = (e: Element) => e.textContent!.replace(/[\u200E\u200F]/g, '');
+      const all = [...document.querySelectorAll<HTMLElement>('.lib-pairs > li')].map(li => {
+        const field = li.dataset['field']!;
+        const root = li.querySelector('.lz-change')!;
+        for (const bdi of root.querySelectorAll('bdi')) {
+          const alone = document.createElement('bdi');
+          alone.className = bdi.className;
+          alone.textContent = bdi.textContent;
+          document.body.append(alone);
+          const [here, there] = [letters(bdi), letters(alone)];
+          alone.remove();
+          if (here.join(' ') !== there.join(' ')) found.push(`${field}: a value is changed by its place`);
+          /* Numbers, dates, codes and phone numbers run from left to right in both languages. */
+          if (!/\p{L}/u.test(bdi.textContent!) && here.some((x, i) => i > 0 && x < here[i - 1]!)) found.push(`${field}: ${bdi.textContent} is turned around`);
+        }
+        const parts = [...root.querySelectorAll(':scope > :not(.lz-sr)')];
+        if (parts.length === 0) return { field, secret: root.classList.contains('lz-change-none') };
+        if (parts.length === 1) return { field, only: seen(parts[0]!) };
+        const [first, arrow, second] = parts as [Element, Element, Element];
+        if (!isBefore(first, arrow) || !isBefore(arrow, second)) found.push(`${field}: wrong order`);
+        if (getComputedStyle(arrow).transform !== (rtl ? 'matrix(-1, 0, 0, 1, 0, 0)' : 'none')) found.push(`${field}: the arrow points to the old value`);
+        return { field, from: first.tagName === 'DEL' ? seen(first) : null, to: second.tagName === 'INS' ? seen(second) : null };
+      });
+      return { shown: all, problems: found };
+    }, lang === 'ar');
+    expect(problems).toEqual([]);
+    expect(shown).toEqual(expected);
     await page.close();
   });
 
