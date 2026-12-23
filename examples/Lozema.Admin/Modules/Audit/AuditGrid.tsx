@@ -1,9 +1,9 @@
 /** @jsxImportSource react */
 import { formatLongDate, formatNumber, fromMoment } from '@lozema/core';
-import { EntityGrid, type ListRequest, type ToolButton } from '@serenity-is/corelib';
 import type { Column } from '@serenity-is/sleekgrid';
 import { fieldName, toRequest, type Entry, type Filters, type Names } from './entries.ts';
 import { ActionBadge, EntryChange } from './EntryChange.tsx';
+import { FilteredGrid } from '../Shared/FilteredGrid.ts';
 import { drawn, momentText, reader, say, zone } from '../Shared/page.tsx';
 
 interface Options { names: Names; filters: Filters; onOpen: (entry: Entry) => void }
@@ -11,15 +11,13 @@ interface Options { names: Names; filters: Filters; onOpen: (entry: Entry) => vo
 const dayOf = (entry: Entry): string => fromMoment(entry.Time, zone).date;
 
 /** The entries, newest first, under the day of the reader on which they happened. */
-export class AuditGrid extends EntityGrid<Entry, Options> {
+export class AuditGrid extends FilteredGrid<Entry, Filters, Options> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Audit.AuditGrid');
 
   protected override getIdProperty() { return 'AuditEntryId'; }
   protected override getService() { return 'Audit/AuditEntry'; }
   protected override getInitialTitle(): string { return say('Site.Audit.Title'); }
-  /** Nobody adds, changes or removes an entry, and the filters of the page do the search. */
-  protected override getButtons(): ToolButton[] { return []; }
-  protected override createQuickSearchInput() { /* see getButtons */ }
+  protected override toRequest(filters: Filters) { return toRequest(filters, zone); }
 
   protected override createColumns(): Column<Entry>[] {
     const { names, onOpen } = this.options;
@@ -51,22 +49,5 @@ export class AuditGrid extends EntityGrid<Entry, Options> {
   protected override afterInit() {
     super.afterInit();
     this.view.setGrouping?.([{ getter: dayOf, comparer: () => 0, displayTotalsRow: false, format: ({ item }) => formatLongDate(String(item?.value), reader) }]);
-  }
-
-  protected override onViewSubmit(): boolean {
-    if (!super.onViewSubmit()) return false;
-    const { ContainsText, EqualityFilter, Criteria } = toRequest(this.options.filters, zone);
-    const request = this.view.params as ListRequest;
-    request.ContainsText = ContainsText;
-    request.EqualityFilter = EqualityFilter;
-    if (Criteria) request.Criteria = Criteria;
-    else delete request.Criteria;
-    return true;
-  }
-
-  filterBy(filters: Filters) {
-    this.options.filters = filters;
-    this.view.seekToPage = 1;
-    this.refresh();
   }
 }

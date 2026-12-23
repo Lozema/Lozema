@@ -40,6 +40,7 @@ public static class ModuleStates
     public static readonly LocalText Dashboard = "لوحة المعلومات";
     public static readonly LocalText Products = "المنتجات";
     public static readonly LocalText Orders = "الطلبات";
+    public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها. تنقصها الإضافة والتعديل والتصدير وتخطيط الهاتف.";
     public static readonly LocalText OrdersNote = "تعمل القائمة وخطوات الطلب وإلغاؤه. ينقصها التصدير وفتح الصف داخل القائمة وتخطيط الهاتف.";
     public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
     public static readonly LocalText AuditLog = "سجل التدقيق";
@@ -58,7 +59,7 @@ public static class ModuleStates
         new(SecondStep, ModuleState.Incomplete, "~/account/second-factor", SecondStepNote),
         new(Appearance, ModuleState.Incomplete, "~/account/appearance", AppearanceNote),
         new(Dashboard, ModuleState.Unavailable, null, ServerPart),
-        new(Products, ModuleState.Unavailable, null, ServerPart),
+        new(Products, ModuleState.Incomplete, "~/products", ProductsNote, ProductPermissions.View),
         new(ProductPage, ModuleState.Unavailable, null, NotBuilt),
         new(Orders, ModuleState.Incomplete, "~/orders", OrdersNote, OrderPermissions.View),
         new(People, ModuleState.Unavailable, null, ServerPart),
