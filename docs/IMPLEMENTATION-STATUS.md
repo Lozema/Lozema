@@ -76,7 +76,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 
 ## Known weak colors
 
-The weak colors of Haly White and Haly Blue Classic were corrected on 2026-12-23 with the owner's approval; see [development/contrast-proposal.md](development/contrast-proposal.md). One weak pair is left: code text in Haly Blue Classic, found later and waiting for the owner. It is listed in `tests/tokens/known-weak-pairs.json`, and a new one stops a change.
+The weak colors of Haly White and Haly Blue Classic were corrected on 2026-12-23 with the owner's approval; see [development/contrast-proposal.md](development/contrast-proposal.md). No weak pair is left in any theme. The list `tests/tokens/known-weak-pairs.json` is empty, and a new weak pair stops a change.
 
 ## Waiting for the owner
 
