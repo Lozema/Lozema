@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = AccountTexts.Sessions.ToString(Texts);
 }
-<main class="host-page">
+<div class="host-page">
   <p><a href="~/">@HostTexts.Home.ToString(Texts)</a></p>
   <h1>@AccountTexts.Sessions.ToString(Texts)</h1>
   <p>@AccountTexts.SessionsHelp.ToString(Texts)</p>
@@ -40,4 +40,4 @@
   <form method="post" asp-antiforgery="true" action="~/account/sessions/end-all" class="host-form">
     <button type="submit">@AccountTexts.EndAll.ToString(Texts)</button>
   </form>
-</main>
+</div>

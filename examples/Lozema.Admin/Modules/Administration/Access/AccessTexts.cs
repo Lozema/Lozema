@@ -23,7 +23,6 @@ public static class PeopleTexts
 {
     public static readonly LocalText People = "المستخدمون";
     public static readonly LocalText Roles = "الأدوار والصلاحيات";
-    public static readonly LocalText Lists = "المستخدمون والأدوار";
     public static readonly LocalText Search = "بحث";
     public static readonly LocalText PeopleHint = "الاسم أو اسم المستخدم أو البريد";
     public static readonly LocalText RoleHint = "اسم الدور";

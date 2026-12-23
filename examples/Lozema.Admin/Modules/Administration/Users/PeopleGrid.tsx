@@ -32,7 +32,7 @@ export class PeopleGrid extends FilteredGrid<Person, Filters, Options> {
       { field: 'Username', name: title('Username'), width: 160, format: ({ item }) => drawn(<span dir="ltr">{item?.Username}</span>) },
       { field: 'Email', name: title('Email'), width: 250, format: ({ item }) => drawn(<span dir="ltr">{item?.Email}</span>) },
       { field: 'RoleNames', name: title('RoleNames'), width: 180, format: ({ item }) => drawn(<span className="host-line">{(item?.RoleNames?.split('\n') ?? []).map(role => <Badge key={role}>{role}</Badge>)}</span>) },
-      { field: 'IsActive', name: say('Site.People.Status'), width: 110, format: ({ item }) => item ? drawn(<span className="host-line">{item.IsActive === 1 ? <Badge tone="success" icon="check">{say('Site.People.Active')}</Badge> : <Badge icon="stop">{say('Site.People.Off')}</Badge>}</span>) : '' },
+      { field: 'IsActive', name: say('Site.People.Status'), width: 135, format: ({ item }) => item ? drawn(<span className="host-line">{item.IsActive === 1 ? <Badge tone="success" icon="check">{say('Site.People.Active')}</Badge> : <Badge icon="stop">{say('Site.People.Off')}</Badge>}</span>) : '' },
       { field: 'HasSecondFactor', name: title('HasSecondFactor'), width: 130, format: ({ item }) => item ? say(`Site.People.${item.HasSecondFactor ? 'On' : 'NotOn'}`) : '' },
       { field: 'LastSignIn', name: title('LastSignIn'), width: 160, format: ({ item }) => item?.LastSignIn ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastSignIn)}</span>) : '' },
     ];

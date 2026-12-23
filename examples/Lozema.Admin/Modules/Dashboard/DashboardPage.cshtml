@@ -8,7 +8,6 @@
   <script type="application/json" id="page-data">@Html.Raw(Serenity.JSON.Stringify(Model).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
   <script type="module" src="~/pages/Dashboard/DashboardPage.js" asp-append-version="true"></script>
 }
-<main class="host-record">
-  <p><a href="~/">@HostTexts.Home.ToString(Texts)</a></p>
+<div class="host-record">
   <div id="dashboard"></div>
-</main>
+</div>

@@ -76,7 +76,7 @@ function OrderParts({ days }: { days: number }) {
         <Shown part={latest}>{({ Entities = [] }) => Entities.length === 0 ? <p>{text('NoOrders')}</p> : (
           <ul className="host-rows">{Entities.map(order => (
             <li key={order.OrderId}>
-              <span><a href={`orders/${order.OrderId}`}><bdi className="lz-num">{order.OrderId}</bdi> · <bdi>{order.CustomerName}</bdi></a><small className="lz-num lz-ltr">{momentText(order.OrderDate)}</small></span>
+              <span><a href={`orders/${order.OrderId}`}><bdi className="lz-num">{order.OrderId}</bdi> · <bdi>{order.CustomerName}</bdi></a><small><span className="lz-num lz-ltr">{momentText(order.OrderDate)}</span></small></span>
               <Badge tone={TONES[order.Status]}>{page.OrderStatuses[order.Status] ?? order.Status}</Badge>
               <span className="lz-num">{money(order.Total)}</span>
             </li>
@@ -112,7 +112,7 @@ function Restock() {
           <p className="host-figure"><strong className="lz-num">{count(TotalCount)}</strong></p>
           <ul className="host-rows">{Entities.map(product => (
             <li key={product.ProductId}>
-              <span><bdi>{nameIn(reader.language, product)}</bdi><small className="lz-num lz-ltr">{product.Code}</small></span>
+              <span><bdi>{nameIn(reader.language, product)}</bdi><small><span className="lz-num lz-ltr">{product.Code}</span></small></span>
               <Badge {...STOCK_LOOK[product.StockState]}>{page.StockStates[product.StockState]}</Badge>
               <span className="lz-num">{count(product.Stock)}</span>
             </li>

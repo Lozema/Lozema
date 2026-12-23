@@ -32,10 +32,10 @@ public sealed class DashboardPage(ITextLocalizer texts, IPermissionService permi
 public static class DashboardTexts
 {
     public static readonly LocalText Title = "لوحة المعلومات";
-    public static readonly LocalText Period = "الفترة";
-    public static readonly LocalText Days = "آخر {0} يومًا";
-    public static readonly LocalText Week = "آخر 7 أيام";
-    public static readonly LocalText Year = "آخر 12 شهرًا";
+    public static readonly LocalText Period = "الفترة حتى اليوم";
+    public static readonly LocalText Days = "{0} يومًا";
+    public static readonly LocalText Week = "7 أيام";
+    public static readonly LocalText Year = "12 شهرًا";
     public static readonly LocalText Sales = "المبيعات شاملة الضريبة";
     public static readonly LocalText Orders = "عدد الطلبات";
     public static readonly LocalText Average = "متوسط الطلب";
