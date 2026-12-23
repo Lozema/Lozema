@@ -1,6 +1,7 @@
-import { chromium, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from 'playwright';
+import type { Browser, BrowserContext, BrowserContextOptions, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { shellPage } from '../../docs/library/examples/shell.mjs';
+import { launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
@@ -10,7 +11,7 @@ let server: Awaited<ReturnType<typeof serve>>;
 type Lang = 'ar' | 'en';
 const PAGES = ['home', 'products', 'orders', 'users', 'audit', 'settings', 'library', 'sign-in'];
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(ROOT);
   for (const lang of ['ar', 'en'] as const)
     for (const current of PAGES)

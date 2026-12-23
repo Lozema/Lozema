@@ -1,0 +1,39 @@
+name: Other browsers
+
+# The browser tests in Firefox and in WebKit, the engine of Safari. After each merge into develop that touches the components,
+# by hand, or on a pull request with the label "other-browsers".
+# It is not one of the required checks, and it does not replace a look at real devices.
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths: ['src/**', 'docs/library/**', 'docs/theme-editor/**', 'tests/browser/**', 'tests/lib/**', 'pnpm-lock.yaml']
+  pull_request:
+    types: [labeled, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'other-browsers')
+    name: Browser tests in ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { browser: [firefox, webkit] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm build --web
+      - run: pnpm test:browser
+        env: { LZ_BROWSER: "${{ matrix.browser }}" }

@@ -47,9 +47,15 @@ function tableOf(grid: Grid): HTMLTableElement {
 export function printAllRows(grid: Grid): () => void {
   const container = grid.getContainerNode();
   let table: HTMLTableElement | null = null;
+  const after = () => {
+    table?.remove();
+    table = null;
+  };
   const before = () => {
+    /* Safari can ask twice. The rows may have changed since then. */
+    after();
     const rows = grid.getDataLength();
-    if (table || !rows || rows > MOST || !container.checkVisibility()) return;
+    if (!rows || rows > MOST || !container.checkVisibility()) return;
     /* The grid draws a row only when there is room for it. */
     const height = container.style.blockSize;
     container.style.setProperty('block-size', `${(rows + 8) * (grid.getOptions().rowHeight ?? 30)}px`);
@@ -58,10 +64,6 @@ export function printAllRows(grid: Grid): () => void {
     container.after(table);
     container.style.setProperty('block-size', height);
     grid.resizeCanvas();
-  };
-  const after = () => {
-    table?.remove();
-    table = null;
   };
   addEventListener('beforeprint', before);
   addEventListener('afterprint', after);
