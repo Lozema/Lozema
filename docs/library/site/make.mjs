@@ -17,7 +17,8 @@ const plainCode = {
 };
 
 /** Names that are types only. */
-const types = new Set(['DateRange']);
+const types = new Set(['DateRange', 'IconName']);
+const named = one => (types.has(one) ? `type ${one}` : one);
 
 /** The code of each sample in one language: t('ar', 'en') becomes the words of that language, and the imports are named in full. */
 export const codeOf = (source, name, lang) => {
@@ -25,8 +26,8 @@ export const codeOf = (source, name, lang) => {
   const start = source.indexOf(`export const ${name}: Sample = `);
   if (start < 0) return null;
   const end = source.slice(start).search(/;\n(\n|$)/);
-  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set() };
-  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content' };
+  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set() };
+  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms' };
   const text = "('(?:[^'\\\\]|\\\\.)*'|\"[^\"]*\")";
   let code = source.slice(start, start + end + 1)
     .replace(`export const ${name}: Sample = `, `export const Example = `)
@@ -34,12 +35,12 @@ export const codeOf = (source, name, lang) => {
     .replace(new RegExp(`=\\{t\\(${text}, ${text}\\)\\}`, 'g'), (_, ar, en) => `="${(lang === 'ar' ? ar : en).slice(1, -1)}"`)
     .replace(new RegExp(`\\{t\\(${text}, ${text}\\)\\}`, 'g'), (_, ar, en) => (lang === 'ar' ? ar : en).slice(1, -1))
     .replace(new RegExp(`\\bt\\(${text}, ${text}\\)( as 'ar' \\| 'en')?`, 'g'), (_, ar, en) => (lang === 'ar' ? ar : en))
-    .replace(/\b(L|Charts|Content)\.(\w+)/g, (_, group, one) => { names[from[group]].add(one); return one; });
+    .replace(/\b(L|Charts|Content|Advanced)\.(\w+)/g, (_, group, one) => { names[from[group]].add(one); return one; });
   for (const one of ['showToast', 'announce']) if (code.includes(`${one}(`)) names['@lozema/react'].add(one);
-  const core = ['formatMoney', 'iconNames'].filter(one => code.includes(one));
+  const core = ['formatMoney', 'iconNames', 'IconName'].filter(one => new RegExp(`\\b${one}\\b`).test(code)).map(named);
   const imports = [
     core.length ? `import { ${core.join(', ')} } from '@lozema/core';` : '',
-    ...Object.entries(names).map(([file, used]) => (used.size ? `import { ${[...used].toSorted().map(one => (types.has(one) ? `type ${one}` : one)).join(', ')} } from '${file}';` : '')),
+    ...Object.entries(names).map(([file, used]) => (used.size ? `import { ${[...used].toSorted().map(named).join(', ')} } from '${file}';` : '')),
     code.includes('useState') ? "import { useState } from 'react';" : '',
   ].filter(Boolean);
   if (/\bwait\(/.test(code)) imports.push('', '/* Stands for your request to the server. */', 'const wait = (ms: number) => new Promise(done => setTimeout(done, ms));');
