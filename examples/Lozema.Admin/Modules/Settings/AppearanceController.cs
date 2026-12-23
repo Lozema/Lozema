@@ -22,23 +22,25 @@ public sealed class AppearanceController(Preferences preferences) : Controller
 public static class SettingsTexts
 {
     public static readonly LocalText Appearance = "المظهر";
-    public static readonly LocalText AppearanceHelp = "يخصك وحدك ويتبعك إلى أي جهاز. كل اختيار يُحفظ وحده.";
+    public static readonly LocalText AppearanceHelp = "يخصك وحدك ويتبعك إلى أي جهاز. كل اختيار يُحفظ وحده ولا يغيّر غيره.";
     public static readonly LocalText Theme = "السمة";
+    public static readonly LocalText ThemeHelp = "ألوان الواجهة كلها. الشعار الأحمر ثابت في كل السمات.";
     public static readonly LocalText Default = "الافتراضي";
     public static readonly LocalText DarkWithDevice = "داكن مع الجهاز";
     public static readonly LocalText DarkWithDeviceHelp = "يستخدم السمة الداكنة عندما يكون جهازك داكنًا، وسمتك المختارة في غير ذلك.";
     public static readonly LocalText HighContrast = "تباين عالٍ";
     public static readonly LocalText HighContrastHelp = "أسود على أبيض وحدود واضحة. يحل محل السمة ما دام مفعّلًا.";
     public static readonly LocalText GridDensity = "كثافة الجداول";
+    public static readonly LocalText GridDensityHelp = "ارتفاع الصفوف في كل الجداول. المضغوطة تعرض صفوفًا أكثر.";
     public static readonly LocalText Compact = "مضغوطة";
     public static readonly LocalText Comfortable = "مريحة";
     public static readonly LocalText RecordLayout = "تخطيط صفحة السجل";
+    public static readonly LocalText RecordLayoutHelp = "شكل صفحة المنتج: أقسام في تبويبات، أو كل الأقسام في صفحة واحدة.";
     public static readonly LocalText Tabbed = "تبويبات";
     public static readonly LocalText Classic = "كلاسيكي";
-    public static readonly LocalText On = "مفعّل";
-    public static readonly LocalText Off = "متوقف";
     public static readonly LocalText Save = "حفظ";
-    public static readonly LocalText AppliesLater = "محفوظ من الآن، ويظهر أثره عندما تصل صفحات الجداول والسجلات.";
+    public static readonly LocalText Saved = "تم الحفظ.";
+    public static readonly LocalText NotSaved = "لم يُحفظ الاختيار. تحقق من الاتصال ثم احفظ مرة أخرى.";
 
     public static readonly LocalText ThemeHaly = "هالي تيل";
     public static readonly LocalText ThemeHalyRed = "هالي ريد";

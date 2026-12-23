@@ -2,43 +2,76 @@
 @model Appearance
 @{
     ViewData["Title"] = SettingsTexts.Appearance.ToString(Texts);
-    var chosen = new (string Name, LocalText Title, LocalText? Help, string Value, string Default, (string Value, LocalText Text)[] Options)[]
+    var cards = new (string Name, LocalText Title, LocalText Help, string Value, string Default, (string Value, LocalText Text)[] Options)[]
     {
-        (nameof(Model.Theme), SettingsTexts.Theme, null, Model.Theme, Appearance.Default.Theme, [.. SettingsTexts.Themes]),
-        (nameof(Model.GridDensity), SettingsTexts.GridDensity, SettingsTexts.AppliesLater, Model.GridDensity, Appearance.Default.GridDensity,
+        (nameof(Model.Theme), SettingsTexts.Theme, SettingsTexts.ThemeHelp, Model.Theme, Appearance.Default.Theme, [.. SettingsTexts.Themes]),
+        (nameof(Model.GridDensity), SettingsTexts.GridDensity, SettingsTexts.GridDensityHelp, Model.GridDensity, Appearance.Default.GridDensity,
             [(Appearance.Compact, SettingsTexts.Compact), (Appearance.Comfortable, SettingsTexts.Comfortable)]),
-        (nameof(Model.RecordLayout), SettingsTexts.RecordLayout, SettingsTexts.AppliesLater, Model.RecordLayout, Appearance.Default.RecordLayout,
+        (nameof(Model.RecordLayout), SettingsTexts.RecordLayout, SettingsTexts.RecordLayoutHelp, Model.RecordLayout, Appearance.Default.RecordLayout,
             [(Appearance.Tabbed, SettingsTexts.Tabbed), (Appearance.Classic, SettingsTexts.Classic)]),
-        (nameof(Model.DarkWithDevice), SettingsTexts.DarkWithDevice, SettingsTexts.DarkWithDeviceHelp, Model.DarkWithDevice ? "true" : "false", "false",
-            [("false", SettingsTexts.Off), ("true", SettingsTexts.On)]),
-        (nameof(Model.HighContrast), SettingsTexts.HighContrast, SettingsTexts.HighContrastHelp, Model.HighContrast ? "true" : "false", "false",
-            [("false", SettingsTexts.Off), ("true", SettingsTexts.On)]),
     };
+    var switches = new (string Name, LocalText Title, LocalText Help, bool On)[]
+    {
+        (nameof(Model.DarkWithDevice), SettingsTexts.DarkWithDevice, SettingsTexts.DarkWithDeviceHelp, Model.DarkWithDevice),
+        (nameof(Model.HighContrast), SettingsTexts.HighContrast, SettingsTexts.HighContrastHelp, Model.HighContrast),
+    };
+    void Save(LocalText title)
+    {
+      <div class="host-actions">
+        <button type="submit" class="lz-btn lz-btn-main" aria-label="@SettingsTexts.Save.ToString(Texts): @title.ToString(Texts)">@SettingsTexts.Save.ToString(Texts)</button>
+        <span class="host-saved" role="status"></span>
+      </div>
+    }
+    // A small drawing of what the choice does. A theme is drawn with its own colors.
+    void Drawing(string name, string value)
+    {
+      if (name == nameof(Model.Theme))
+      {
+        <span class="host-look host-look-theme" data-lz-theme="@value" aria-hidden="true"><span class="host-look-top"></span><span class="host-look-side"><i></i><i></i><i></i></span><span class="host-look-page"><i></i><b></b></span></span>
+      }
+      else
+      {
+        <span class="host-look host-look-@value" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      }
+    }
 }
-<div class="host-page">
+@section Head {
+  <script type="module" src="~/host/appearance.js" asp-append-version="true"></script>
+}
+<div class="host-account" data-saved="@SettingsTexts.Saved.ToString(Texts)" data-not-saved="@SettingsTexts.NotSaved.ToString(Texts)">
   <h1>@SettingsTexts.Appearance.ToString(Texts)</h1>
   <p>@SettingsTexts.AppearanceHelp.ToString(Texts)</p>
-  @foreach (var choice in chosen)
+  @foreach (var choice in cards)
   {
-    <form method="post" action="~/account/appearance" asp-antiforgery="true" class="host-form host-choice">
-      <fieldset aria-describedby="@(choice.Help is null ? null : choice.Name + "-help")">
+    <form method="post" action="~/account/appearance" asp-antiforgery="true" class="lz-section host-panel" data-choice="@choice.Name">
+      <fieldset class="host-choice" aria-describedby="@(choice.Name)-help">
         <legend>@choice.Title.ToString(Texts)</legend>
-        @if (choice.Help is not null)
-        {
-          <p id="@(choice.Name)-help">@choice.Help.ToString(Texts)</p>
-        }
-        @foreach (var option in choice.Options)
-        {
-          <label><input type="radio" name="@choice.Name" value="@option.Value" checked="@(option.Value == choice.Value)">
-            <span>@option.Text.ToString(Texts)</span>
-            @if (option.Value == choice.Default)
-            {
-              <small>(@SettingsTexts.Default.ToString(Texts))</small>
-            }
-          </label>
-        }
+        <p class="lz-field-hint" id="@(choice.Name)-help">@choice.Help.ToString(Texts)</p>
+        <div class="lz-cards">
+          @foreach (var option in choice.Options)
+          {
+            <label class="lz-check lz-card-choice"><input type="radio" class="lz-check-box" name="@choice.Name" value="@option.Value" checked="@(option.Value == choice.Value)">
+              <span class="lz-check-text">
+                <span>@option.Text.ToString(Texts)@if (option.Value == choice.Default) { <small class="lz-field-hint"> (@SettingsTexts.Default.ToString(Texts))</small> }</span>
+                @{ Drawing(choice.Name, option.Value); }
+              </span>
+            </label>
+          }
+        </div>
       </fieldset>
-      <button type="submit" aria-label="@SettingsTexts.Save.ToString(Texts): @choice.Title.ToString(Texts)">@SettingsTexts.Save.ToString(Texts)</button>
+      @{ Save(choice.Title); }
+    </form>
+  }
+  @foreach (var choice in switches)
+  {
+    <form method="post" action="~/account/appearance" asp-antiforgery="true" class="lz-section host-panel" data-choice="@choice.Name">
+      <div>
+        <label class="lz-check"><input type="checkbox" role="switch" class="lz-switch" name="@choice.Name" aria-describedby="@(choice.Name)-help" value="true" checked="@choice.On"><span class="lz-check-text lz-strong">@choice.Title.ToString(Texts)</span></label>
+        @* A switch that is off sends nothing, and then this value counts. *@
+        <input type="hidden" name="@choice.Name" value="false">
+        <p class="lz-field-hint" id="@(choice.Name)-help">@choice.Help.ToString(Texts)</p>
+      </div>
+      @{ Save(choice.Title); }
     </form>
   }
 </div>

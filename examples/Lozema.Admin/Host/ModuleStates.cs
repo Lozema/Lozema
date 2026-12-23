@@ -38,7 +38,7 @@ public static class ModuleStates
     public static readonly LocalText SecondStep = "الدخول بخطوتين";
     public static readonly LocalText SecondStepNote = "يعمل بالرمز ورموز الاسترداد. ينقصه رمز QR.";
     public static readonly LocalText Appearance = "المظهر";
-    public static readonly LocalText AppearanceNote = "السمات تعمل. كثافة الجداول وتخطيط السجل يُحفظان، ويظهر أثرهما مع صفحاتهما.";
+    public static readonly LocalText AppearanceNote = "يعمل: السمات والداكن مع الجهاز والتباين العالي وكثافة الجداول وتخطيط صفحة المنتج.";
     public static readonly LocalText Dashboard = "لوحة المعلومات";
     public static readonly LocalText Products = "المنتجات";
     public static readonly LocalText Orders = "الطلبات";
@@ -60,7 +60,7 @@ public static class ModuleStates
     [
         new(SignIn, ModuleState.Incomplete, "~/account/sessions", SignInNote),
         new(SecondStep, ModuleState.Incomplete, "~/account/second-factor", SecondStepNote),
-        new(Appearance, ModuleState.Incomplete, "~/account/appearance", AppearanceNote),
+        new(Appearance, ModuleState.Ready, "~/account/appearance", AppearanceNote),
         new(Dashboard, ModuleState.Unavailable, null, ServerPart),
         new(Products, ModuleState.Incomplete, "~/products", ProductsNote, ProductPermissions.View),
         new(ProductPage, ModuleState.Unavailable, null, NotBuilt),
