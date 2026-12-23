@@ -534,6 +534,7 @@
       "Reload": "Show the latest version",
       "NotSaved": "The status was not saved",
       "ShowLines": "Items of order {0}",
+      "OnThisPage": "{0} on this page",
       "AllResults": "Total of all results"
     },
     "People": {

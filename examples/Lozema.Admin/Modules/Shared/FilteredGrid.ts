@@ -1,3 +1,4 @@
+import { groupRows, type RowGroup } from '@lozema/bridge/lists';
 import { EntityGrid, type ListRequest, type ToolButton } from '@serenity-is/corelib';
 import type { Column, GridOptions } from '@serenity-is/sleekgrid';
 
@@ -10,6 +11,9 @@ const AROUND_LINES = 16;
 export abstract class FilteredGrid<Item, Filters, Options extends { filters: Filters }> extends EntityGrid<Item, Options> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.FilteredGrid');
 
+  private groups: string[] = [];
+  /** The order of the rows inside a group, until the reader chooses one. */
+  protected usualSort(): string[] { return []; }
   protected abstract toRequest(filters: Filters): Pick<ListRequest, 'ContainsText' | 'EqualityFilter' | 'Criteria'>;
 
   /** The fields of each line of a card, at its start and its end. The first one opens the record. */
@@ -37,7 +41,7 @@ export abstract class FilteredGrid<Item, Filters, Options extends { filters: Fil
     const options = super.getSlickOptions();
     return isPhone ? { ...options, forceFitColumns: true, rowHeight: this.phoneLines().length * LINE + AROUND_LINES } : options;
   }
-  protected get isPhone(): boolean { return isPhone; }
+  get isPhone(): boolean { return isPhone; }
 
   protected override getButtons(): ToolButton[] { return []; }
   protected override createQuickSearchInput() { /* see getButtons */ }
@@ -47,11 +51,22 @@ export abstract class FilteredGrid<Item, Filters, Options extends { filters: Fil
     const request = this.view.params as ListRequest;
     delete request.Criteria;
     Object.assign(request, this.toRequest(this.options.filters));
+    /* The groups come first in the order. Without this the rows inside a group would have none. */
+    const { sortBy } = this.view;
+    delete request.Sort;
+    if (this.groups.length && !sortBy?.length) request.Sort = [...this.groups, ...this.usualSort()];
     return true;
   }
 
   /** What the list shows now, on all its pages. */
   exportRequest(): ListRequest { return { ...this.toRequest(this.options.filters), Sort: this.view.sortBy }; }
+
+  /** Only fields that the list service can sort by. */
+  groupBy(groups: readonly RowGroup<Item>[]) {
+    this.groups = groups.map(group => group.field);
+    this.view.seekToPage = 1;
+    groupRows(this.slickGrid as unknown as Parameters<typeof groupRows>[0], groups);
+  }
 
   filterBy(filters: Filters) {
     this.options.filters = filters;

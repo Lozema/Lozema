@@ -14,6 +14,7 @@
   "src/Lozema.Bridge/dist/lozema-bridge-print.css": { "gzip": 600 },
   "src/Lozema.Bridge/dist/lozema-bridge-rows.js": { "gzip": 6000 },
   "src/Lozema.Bridge/dist/lozema-bridge.global.js": { "gzip": 7300 },
+  "src/Lozema.Bridge/dist/lozema-bridge-lists.js": { "gzip": 900 },
   "src/Lozema.Bridge/dist/lozema-bridge-react.js": { "gzip": 1400 },
   "src/Lozema.Core/dist/fonts": { "raw": 340000 },
   "src/Lozema.React/dist/lozema-react.js": { "gzip": 33500 },

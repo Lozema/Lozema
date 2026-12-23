@@ -51,6 +51,15 @@ Tables have a density of their own, `data-grid-density` on the root element: `co
 - Gives the rows the height of the chosen table density (`--lz-table-row`). A page that sets `rowHeight` keeps its own.
 - Draws the rows during a fast scroll and not 50 ms after it.
 
+## Conditions and groups of a list
+
+`@lozema/bridge/lists` joins the controls of `@lozema/react/grid-tools` to a list of the framework.
+
+- `toCriteria(conditions, fields, zone)` makes the `Criteria` of the list request from the conditions of `QueryBar` or `ColumnFilter`. `fields` names the kind of each field: `text`, `number`, `date`, `moment` or `choice`. A day on a `moment` is that day in the zone of the reader.
+- `groupRows(grid, groups)` groups the rows by the fields of `GroupingBar`. The server sorts by the groups first. The rows of a group are those of the loaded page.
+
+A condition that a text contains something is sent as `like`. PostgreSQL then compares the letters as they are; `SearchListHandler` of `examples/Lozema.Admin` follows the Arabic rules instead. The orders page there uses both functions.
+
 ## What the form adapter does
 
 It watches the page for the forms, editors and toolbars of the framework and repairs what a style sheet cannot. The form still comes from the C# class; nothing is declared twice.

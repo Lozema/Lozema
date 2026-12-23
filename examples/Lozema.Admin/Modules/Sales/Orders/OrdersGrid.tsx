@@ -5,12 +5,13 @@ import { resolveUrl, serviceCall, stringFormat, type ListResponse, type Retrieve
 import type { Column, GridOptions, ItemMetadata } from '@serenity-is/sleekgrid';
 import { FilteredGrid } from '../../Shared/FilteredGrid.ts';
 import { drawn, momentText, reader, say, zone } from '../../Shared/page.tsx';
-import { CURRENCY, lineTotal, productName, toRequest, TONES, type Filters, type Order, type OrderLine } from './orders.ts';
+import { CURRENCY, lineTotal, productName, toRequest, TONES, type Filters, type Order, type OrderLine, type PageData } from './orders.ts';
 
-interface Options { statuses: Record<string, string>; filters: Filters }
+interface Options { page: Pick<PageData, 'Statuses' | 'Payments'>; filters: Filters }
 /** A row below its order: one of its lines, or the names of their columns. Its number is below zero, so it is never that of an order. */
 interface Below extends Order { Line: OrderLine | 'names' }
 
+const title = (field: string): string => say(`Db.Sales.Order.${field}`);
 const isBelow = (item: Order): item is Below => 'Line' in item;
 const money = (amount: number) => <span className="lz-num">{formatMoney(amount, CURRENCY, reader)}</span>;
 
@@ -26,16 +27,26 @@ export class OrdersGrid extends FilteredGrid<Order, Filters, Options> {
   protected override getService() { return 'Sales/Order'; }
   protected override getInitialTitle(): string { return say('Site.Orders.Title'); }
   protected override toRequest(filters: Filters) { return toRequest(filters, zone); }
+  protected override usualSort() { return ['OrderId desc']; }
+
+  /** The number is that of the loaded orders, because the group can go on on the next page. */
+  showGroups(fields: readonly string[]) {
+    const { Statuses, Payments } = this.options.page;
+    const names: Record<string, Record<string, string>> = { Status: Statuses, Payment: Payments };
+    this.groupBy(fields.map(field => ({ field, title: (value, rows) => {
+      const count = formatNumber(rows.filter(row => !isBelow(row)).length, reader);
+      return drawn(<><span className="host-group-of">{title(field)}:</span> <strong><bdi>{names[field]?.[String(value)] ?? String(value)}</bdi></strong> <span className="host-group-of">{stringFormat(say('Site.Orders.OnThisPage'), count)}</span></>);
+    } })));
+  }
 
   protected override phoneLines(): [string, string?][] { return [['OrderId', 'Status'], ['CustomerName'], ['OrderDate', 'Total']]; }
 
   protected override createColumns(): Column<Order>[] {
-    const title = (field: string) => say(`Db.Sales.Order.${field}`);
     const columns: Column<Order>[] = [
       { field: 'OrderId', name: title('OrderId'), width: 135, format: ({ item }) => item ? this.numberOf(item) : '' },
       { field: 'CustomerName', name: title('CustomerName'), width: 230, format: ({ item }) => drawn(<bdi>{item?.CustomerName}</bdi>) },
       { field: 'OrderDate', name: title('OrderDate'), width: 170, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.OrderDate)}</span>) : '' },
-      { field: 'Status', name: title('Status'), width: 135, format: ({ item }) => item ? drawn(<Badge tone={TONES[item.Status]}>{this.options.statuses[item.Status] ?? item.Status}</Badge>) : '' },
+      { field: 'Status', name: title('Status'), width: 135, format: ({ item }) => item ? drawn(<Badge tone={TONES[item.Status]}>{this.options.page.Statuses[item.Status] ?? item.Status}</Badge>) : '' },
       { field: 'LineCount', name: title('LineCount'), width: 115, format: ({ item }) => drawn(<span className="lz-num">{formatNumber(item?.LineCount ?? 0, reader)}</span>) },
       { field: 'Total', name: title('Total'), width: 160, format: ({ item }) => item ? drawn(money(item.Total)) : '' },
     ];
@@ -113,7 +124,7 @@ export class OrdersGrid extends FilteredGrid<Order, Filters, Options> {
     const { filters } = this.options;
     let sum: number | null = null;
     /* Without the sum the list still works. */
-    try { sum = (await serviceCall<ServiceResponse & { Total: number }>({ service: 'Sales/Order/Sum', request: toRequest(filters, zone), errorMode: 'none' })).Total; } catch { /* It stays empty. */ }
+    try { sum = (await serviceCall<ServiceResponse & { Total: number }>({ service: 'Sales/Order/Sum', request: this.toRequest(filters), errorMode: 'none' })).Total; } catch { /* It stays empty. */ }
     if (filters !== this.options.filters) return;
     this.sum = sum;
     for (const { id } of this.slickGrid.getColumns()) this.slickGrid.getFooterRowColumn(id!).replaceChildren(this.footerOf(id!));
