@@ -11,7 +11,7 @@ kbd {
   border-radius: 0;
   background: none;
   color: inherit;
-  font-size: revert;
+  font-size: var(--lozema-label-size);
 }
 /* The framework makes every line faint. This one has its own color. */
 .lz-menu-line {
