@@ -1,31 +1,26 @@
 /** @jsxImportSource react */
-import { formatMoney, formatNumber } from '@lozema/core';
+import { formatNumber } from '@lozema/core';
 import { Badge, Button, Callout, ConfirmDialog, RecordPanel, showToast, type Tone } from '@lozema/react';
 import { StatusTracker } from '@lozema/react/content';
 import { resolveUrl, stringFormat, type ServiceResponse } from '@serenity-is/corelib';
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { ask, momentText, pageData, reader, say } from '../../Shared/page.tsx';
+import { BackFacts, moneyText as money } from './MoneyFacts.tsx';
+import { OrderMoney } from './OrderMoney.tsx';
 import type { Answer } from './PartsDialog.tsx';
-import { cancellable, CURRENCY, isShort, lineTotal, productName, reservedIn, returnable, shipsFrom, stepBefore, STEPS, sums, TONES, type Order, type OrderLine, type OrderState, type PageData, type Part, type Return, type Shipment, type Warehouse } from './orders.ts';
+import type { MoneyBack } from './money.ts';
+import { cancellable, isShort, lineTotal, productName, reservedIn, returnable, shipsFrom, stepBefore, STEPS, TONES, type Order, type OrderLine, type OrderState, type PageData, type Part, type Return, type Shipment, type Warehouse } from './orders.ts';
+import { readOrder, takeStep } from './steps.ts';
 
 const PartsDialog = lazy(() => import('./PartsDialog.tsx'));
 const page = pageData<PageData>();
 const text = (key: string) => say(`Site.Orders.${key}`);
-const money = (amount: number) => <span className="lz-num">{formatMoney(amount, CURRENCY, reader)}</span>;
 const number = (value: number) => <span className="lz-num">{formatNumber(value, reader)}</span>;
 const time = (moment: string) => <span className="lz-num lz-ltr">{momentText(moment)}</span>;
 const warehouseName = (one: Warehouse) => (reader.language === 'en' ? one.EnglishName : null) ?? one.ArabicName;
 const RETURN_TONES: Record<string, Tone> = { expected: 'info', received: 'warning', inspected: 'warning', approved: 'success', refused: 'neutral' };
 /** Columns that say something only when a line has some of it. */
 const PARTS = ['Reserved', 'Shipped', 'Cancelled', 'Returned'] as const satisfies readonly (keyof OrderLine)[];
-
-/* A try that is repeated carries the same number, so the server does it once even when its first answer was lost. */
-const requests = new Map<string, string>();
-const requestFor = (key: string): string => { if (!requests.has(key)) requests.set(key, crypto.randomUUID()); return requests.get(key)!; };
-/** The version says which state of the order was seen, so two people cannot both take the same step. */
-const take = (step: string, { OrderId, Version }: Order, more: Answer | { ShipmentId?: number; ReturnId?: number; Lines?: Part[] } = {}): Promise<OrderState & ServiceResponse> =>
-  ask(`Sales/Order/${step}`, { RequestId: requestFor([step, OrderId, Version, 'ReturnId' in more ? more.ReturnId : '', 'ShipmentId' in more ? more.ShipmentId : ''].join()), OrderId, Version, ...more });
-export const readOrder = (id: number) => ask<OrderState & ServiceResponse>('Sales/Order/State', { OrderId: id });
 
 type Asking = { what: 'ship' | 'cancel' | 'return' } | { what: 'inspect' | 'approve' | 'refuse'; of: Return };
 
@@ -37,6 +32,14 @@ export interface Beside {
   onNext?: (() => void) | undefined;
 }
 
+/** What an approved return gives back. When it cannot be read, the approval still says what it does. */
+function ReturnBack({ load }: { load: () => Promise<MoneyBack> }) {
+  const [back, setBack] = useState<MoneyBack | null>(null);
+  const read = useEffectEvent(load);
+  useEffect(() => { read().then(setBack, () => {}); }, []);
+  return back ? <BackFacts back={back} /> : null;
+}
+
 /** An order and every step it can take. It is a page of its own, or a panel beside the list. */
 export function OrderView({ initial, beside }: { initial: OrderState; beside?: Beside }) {
   const [state, setState] = useState(initial);
@@ -44,7 +47,6 @@ export function OrderView({ initial, beside }: { initial: OrderState; beside?: B
   const [problem, setProblem] = useState<string | null>(null);
   const { Order: order, Shipments: shipments, Returns: returns } = state;
   const lines = order.Lines ?? [];
-  const { net, tax, total } = sums(order);
   const before = stepBefore(state);
   const underway = shipments.filter(one => !one.DeliveredDate);
   const nameOf = (id: number) => { const found = lines.find(line => line.OrderLineId === id); return (found && productName(found, reader.language)) ?? text('DeletedProduct'); };
@@ -61,16 +63,16 @@ export function OrderView({ initial, beside }: { initial: OrderState; beside?: B
   };
   const go = async (step: string, more: { ShipmentId?: number } = {}, from: OrderState = state) => {
     try {
-      const now = await take(step, from.Order, more);
+      const now = await takeStep(step, from.Order, more);
       done(now);
     } catch (error) {
       setProblem((error as Error).message);
     }
   };
   /** For a dialog, which shows what went wrong itself. */
-  const answer = async (step: string, more: Parameters<typeof take>[2]) => {
-    const now = await take(step, order, more);
-    const changed = more && 'ReturnId' in more ? now.Returns.find(one => one.ReturnId === more.ReturnId) : undefined;
+  const answer = async (step: string, more: Answer | { ReturnId: number; Lines?: Part[] }) => {
+    const now = await takeStep(step, order, more);
+    const changed = 'ReturnId' in more ? now.Returns.find(one => one.ReturnId === more.ReturnId) : undefined;
     done(now, changed && stringFormat(text('ReturnSaved'), page.ReturnStatuses[changed.Status]));
   };
   const goReturn = async (step: string, of: Return) => { try { await answer(step, { ReturnId: of.ReturnId }); } catch (error) { setProblem((error as Error).message); } };
@@ -93,8 +95,8 @@ export function OrderView({ initial, beside }: { initial: OrderState; beside?: B
   const shown = PARTS.filter(part => lines.some(line => line[part]));
   const at = STEPS.indexOf(order.Status);
 
-  const goods = (parts: readonly Part[], isInspected = false) => (
-    <ul>{parts.map(part => <li key={part.OrderLineId}><bdi>{nameOf(part.OrderLineId)}</bdi> · {stringFormat(isInspected ? text('Sellable') : text('Quantity'), ...(isInspected ? [part.Sellable, part.Quantity] : [part.Quantity]).map(one => formatNumber(one ?? 0, reader)))}</li>)}</ul>
+  const goods = (parts: readonly Part[], isInspected = false, isApproved = false) => (
+    <ul>{parts.map(part => <li key={part.OrderLineId}><bdi>{nameOf(part.OrderLineId)}</bdi> · {stringFormat(isInspected ? text('Sellable') : text('Quantity'), ...(isInspected ? [part.Sellable, part.Quantity] : [part.Quantity]).map(one => formatNumber(one ?? 0, reader)))}{isInspected && part.Damaged ? <> · {stringFormat(say(`Site.Refunds.${isApproved ? 'InQuarantine' : 'Damaged'}`), formatNumber(part.Damaged, reader))}</> : null}</li>)}</ul>
   );
   const shipmentItem = (one: Shipment) => (
     <li key={one.ShipmentId}>
@@ -118,19 +120,20 @@ export function OrderView({ initial, beside }: { initial: OrderState; beside?: B
         <h3>{stringFormat(text('Return'), one.ReturnId)} <Badge tone={RETURN_TONES[one.Status]}>{page.ReturnStatuses[one.Status] ?? one.Status}</Badge></h3>
         <p><bdi>{placeOf(one.WarehouseId)}</bdi> · {time(one.InsertDate)}{one.DecidedBy ? <> · <bdi>{one.DecidedBy}</bdi></> : null}</p>
         {one.Reason ? <p>{text('Reason')}: <bdi>{one.Reason}</bdi></p> : null}
-        {goods(one.Lines, one.Status === 'inspected' || one.Status === 'approved')}
+        {goods(one.Lines, one.Status === 'inspected' || one.Status === 'approved', one.Status === 'approved')}
         {steps.length ? <div className="host-actions">{steps}</div> : null}
       </li>
     );
   };
 
   const close = () => setAsking(null);
+  const previewOf = (of: { Lines: Part[] } | { ReturnId: number }) => ask<MoneyBack & ServiceResponse>('Sales/OrderMoney/Preview', { OrderId: order.OrderId, ...of });
   const places = (all: readonly Warehouse[]) => all.map(one => ({ value: String(one.WarehouseId), text: warehouseName(one) }));
   const dialog = () => {
     if (!asking) return null;
     if (asking.what === 'ship') return <PartsDialog title={text('Ship')} meaning={text('ShipMeaning')} sendText={text('Ship')} warehouses={places(shipsFrom(state))} choicesIn={warehouse => reservedIn(state, warehouse)} startsFull onSend={parts => answer('Ship', parts)} onClose={close} />;
-    if (asking.what === 'cancel') return <PartsDialog title={stringFormat(text('CancelQuestion'), order.OrderId)} meaning={text('CancelMeaning')} sendText={text('Cancel')} danger choicesIn={() => cancellable(state)} startsFull reason="optional" onSend={parts => answer('Cancel', parts)} onClose={close} />;
-    if (asking.what === 'return') return <PartsDialog title={text('AddReturn')} meaning={text('ReturnMeaning')} sendText={text('AddReturn')} warehouses={places(state.Warehouses.filter(one => one.IsActive))} choicesIn={() => returnable(state)} startsFull={false} reason="needed" onSend={parts => answer('ExpectReturn', parts)} onClose={close} />;
+    if (asking.what === 'cancel') return <PartsDialog title={stringFormat(text('CancelQuestion'), order.OrderId)} meaning={text('CancelMeaning')} sendText={text('Cancel')} danger choicesIn={() => cancellable(state)} startsFull reason="optional" onPreview={order.Status === 'new' ? undefined : Lines => previewOf({ Lines })} onSend={parts => answer('Cancel', parts)} onClose={close} />;
+    if (asking.what === 'return') return <PartsDialog title={text('AddReturn')} meaning={text('ReturnMeaning')} sendText={text('AddReturn')} warehouses={places(state.Warehouses.filter(one => one.IsActive))} choicesIn={() => returnable(state)} startsFull={false} reason="needed" onPreview={Lines => previewOf({ Lines })} onSend={parts => answer('ExpectReturn', parts)} onClose={close} />;
     if (!('of' in asking)) return null;
     const { what, of } = asking;
     if (what === 'inspect') return <PartsDialog title={text('Inspect')} meaning={text('InspectMeaning')} sendText={text('Inspect')} choicesIn={() => of.Lines.flatMap(part => { const line = lines.find(one => one.OrderLineId === part.OrderLineId); return line ? [{ line, most: part.Quantity }] : []; })} startsFull mayBeNothing onSend={parts => answer('InspectReturn', { ...parts, ReturnId: of.ReturnId })} onClose={close} />;
@@ -138,6 +141,7 @@ export function OrderView({ initial, beside }: { initial: OrderState; beside?: B
     return (
       <ConfirmDialog open danger={what === 'refuse'} title={stringFormat(text(`${name}Question`), of.ReturnId)} confirmText={text(name!)} cancelText={text('KeepReturn')} onCancel={close} onConfirm={() => answer(step!, { ReturnId: of.ReturnId })}>
         {text(`${name}Meaning`)}
+        {what === 'approve' ? <ReturnBack load={() => previewOf({ ReturnId: of.ReturnId })} /> : null}
       </ConfirmDialog>
     );
   };
@@ -175,15 +179,7 @@ export function OrderView({ initial, beside }: { initial: OrderState; beside?: B
             </table>
           </section>
         </div>
-        <section className="host-card" aria-labelledby="summary">
-          <h2 id="summary">{text('Summary')}</h2>
-          <dl className="host-facts">
-            <div><dt>{text('Subtotal')}</dt><dd>{money(net)}</dd></div>
-            <div><dt>{text('Tax')}</dt><dd>{money(tax)}</dd></div>
-            <div><dt>{say('Db.Sales.Order.Total')}</dt><dd><strong>{money(total)}</strong></dd></div>
-            <div><dt>{say('Db.Sales.Order.Payment')}</dt><dd>{page.Payments[order.Payment] ?? order.Payment}</dd></div>
-          </dl>
-        </section>
+        <OrderMoney state={state} page={page} onState={now => done(now, text('Saved'))} />
         {shipments.length ? <section className="host-card" aria-labelledby="shipments"><h2 id="shipments">{text('Shipments')}</h2><ul className="host-parcels">{shipments.map(shipmentItem)}</ul></section> : null}
         {returns.length ? <section className="host-card" aria-labelledby="returns"><h2 id="returns">{text('Returns')}</h2><ul className="host-parcels">{returns.map(returnItem)}</ul></section> : null}
       </div>

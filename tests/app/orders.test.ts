@@ -112,7 +112,7 @@ describe.each(LANGUAGES)('%s', lang => {
     await expect.poll(() => levels(id)).toBe('7 0');
     expect(await problems(page)).toEqual([]);
 
-    /* The ledger names every movement of the product, newest first. */
+    /* The ledger names every movement of the product, newest first. The damaged one lies apart. */
     await page.goto(`/stock-movements?q=OW-97${lang === 'ar' ? 1 : 2}1`);
     await expect.poll(() => page.locator('.slick-row').count()).toBe(9);
     /* One of the three came back damaged. It lies in quarantine, apart from the stock. */

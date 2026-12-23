@@ -35,21 +35,23 @@ class MovementsGrid extends ListGrid<Movement, Filters, { filters: Filters }> {
     loadWhileScrolling(this);
   }
   protected override toRequest(filters: Filters) { return toRequest(filters, zone); }
-  protected override phoneLines(): [string, string?][] { return [['ProductName', 'Kind'], ['Time', 'OnHandChange'], ['WarehouseId', 'ReservedChange']]; }
+  protected override phoneLines(): [string, string?][] { return [['ProductName', 'Kind'], ['Time', 'OnHandChange'], ['WarehouseId', 'ReservedChange'], ['ProductCode', 'QuarantineChange']]; }
   protected override createColumns(): Column<Movement>[] {
     const columns: Column<Movement>[] = [
       { field: 'Time', name: title('Time'), width: 150, minWidth: 140, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.Time)}</span>) : '' },
-      { field: 'Kind', name: title('Kind'), width: 150, minWidth: 125, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={TONES[item.Kind]}>{page.Kinds[item.Kind] ?? item.Kind}</Badge></span>) : '' },
+      { field: 'Kind', name: title('Kind'), width: 180, minWidth: 165, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={TONES[item.Kind]}>{page.Kinds[item.Kind] ?? item.Kind}</Badge></span>) : '' },
       { field: 'ProductCode', name: title('ProductCode'), width: 110, minWidth: 105, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.ProductCode}</span>) },
       { field: 'ProductName', name: title('ProductName'), width: 200, minWidth: 130, format: ({ item }) => drawn(<bdi>{item?.ProductName}</bdi>) },
       { field: 'WarehouseId', name: title('WarehouseId'), width: 140, minWidth: 110, format: ({ item }) => item ? drawn(<bdi>{page.Warehouses[item.WarehouseId] ?? item.WarehouseId}</bdi>) : '' },
       { field: 'OnHandChange', name: title('OnHandChange'), width: 110, minWidth: 90, format: ({ item }) => item ? drawn(this.isPhone ? <>{text('OnHand')} {change(item.OnHandChange)}</> : change(item.OnHandChange)) : '' },
       { field: 'ReservedChange', name: title('ReservedChange'), width: 115, minWidth: 95, format: ({ item }) => item ? drawn(this.isPhone ? <>{text('Reserved')} {change(item.ReservedChange)}</> : change(item.ReservedChange)) : '' },
+      { field: 'QuarantineChange', name: title('QuarantineChange'), width: 110, minWidth: 90, format: ({ item }) => item ? drawn(this.isPhone ? item.QuarantineChange ? <>{text('Quarantined')} {change(item.QuarantineChange)}</> : null : change(item.QuarantineChange)) : '' },
       { field: 'OrderId', name: title('OrderId'), width: 95, minWidth: 70, format: ({ item }) => item?.OrderId ? drawn(<a className="lz-num" href={resolveUrl(`~/orders/${item.OrderId}`)}>{item.OrderId}</a>) : '' },
       { field: 'Reason', name: title('Reason'), width: 150, minWidth: 90, format: ({ item }) => drawn(<bdi>{item?.Reason}</bdi>) },
       { field: 'Username', name: title('Username'), width: 110, minWidth: 80, format: ({ item }) => drawn(<bdi>{item?.Username}</bdi>) },
       { field: 'OnHandAfter', name: title('OnHandAfter'), width: 115, minWidth: 95, format: ({ item }) => item ? drawn(number(item.OnHandAfter)) : '' },
       { field: 'ReservedAfter', name: title('ReservedAfter'), width: 115, minWidth: 95, format: ({ item }) => item ? drawn(number(item.ReservedAfter)) : '' },
+      { field: 'QuarantineAfter', name: title('QuarantineAfter'), width: 110, minWidth: 95, format: ({ item }) => item ? drawn(number(item.QuarantineAfter)) : '' },
     ];
     return this.fit(columns.map(column => ({ ...column, sortable: true })));
   }

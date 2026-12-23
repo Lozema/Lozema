@@ -30,6 +30,7 @@ public static class MainMenu
         new(null, DashboardTexts.Title, "chart", "~/dashboard", OrderPermissions.View + "|" + ProductPermissions.View, "تقارير إحصائيات أرقام مبيعات reports statistics figures sales overview"),
         new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View, "أصناف سلع مخزون بضاعة items goods stock catalog inventory"),
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View, "مبيعات عملاء فواتير شحن sales customers purchases shipping"),
+        new(ShellTexts.Sales, RefundTexts.List, "history", "~" + RefundsPage.Address, RefundsPage.Right, "مرتجعات استرجاع رد مبالغ مدفوعات تسويات refunds returns money back payments adjustments"),
         new(ShellTexts.Sales, ReportTexts.Title, "columns", "~/reports", OrderPermissions.View, "تحليل جدول محوري مقارنة analysis pivot table compare"),
         new(InventoryTexts.Stock, InventoryTexts.Movements, "list", "~/stock-movements", InventoryPermissions.View, "بضاعة جرد استلام نقل كميات stock ledger receive count transfer quantities"),
         new(InventoryTexts.Stock, InventoryTexts.Warehouses, "pin", "~/warehouses", InventoryPermissions.View, "مخازن فروع مواقع depots stores branches locations"),
