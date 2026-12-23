@@ -38,6 +38,7 @@ export const SCENES: Scene[] = [
   { name: 'audit', address: '/audit' },
   { name: 'profile', address: '/account/profile' },
   { name: 'appearance', address: '/account/appearance' },
+  { name: 'notices', address: '/account/notices' },
   { name: 'sessions', address: '/account/sessions' },
   { name: 'second-step', address: '/account/second-factor' },
   { name: 'password', address: '/account/password' },
