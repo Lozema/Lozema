@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serenity.Extensions.DependencyInjection;
 
 namespace Lozema.Admin.Host;
@@ -72,6 +73,13 @@ public static class AdminHost
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
                 return Task.CompletedTask;
             };
+        }).AddCookie(SecondFactorController.BetweenSteps, options =>
+        {
+            options.Cookie.Name = "lozema-between-steps";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+            options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+            options.SlidingExpiration = false;
         });
         services.AddSingleton<IAccountSessionStore, SessionStore>();
         services.AddAccountSessions();
@@ -84,6 +92,8 @@ public static class AdminHost
         services.AddSingleton<IRolePermissionService, RolePermissionService>();
         services.AddSingleton<PasswordSignIn>();
         services.AddSingleton<PasswordChange>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<SecondFactorService>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
         services.AddHttpContextItemsAccessor();
         services.AddPasswordHashing();

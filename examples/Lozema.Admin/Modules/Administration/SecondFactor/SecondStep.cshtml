@@ -1,0 +1,20 @@
+@model SecondStepModel
+@{
+    ViewData["Title"] = SecondFactorTexts.SecondStep.ToString(Texts);
+}
+<main class="host-page">
+  <span class="lz-logo" role="img" aria-label="Lozema"></span>
+  <h1>@SecondFactorTexts.SecondStep.ToString(Texts)</h1>
+  @if (Model.Failed)
+  {
+    <p role="alert">@SecondFactorTexts.WrongCode.ToString(Texts)</p>
+  }
+  <p id="code-help">@SecondFactorTexts.SecondStepHelp.ToString(Texts)</p>
+  <form method="post" asp-antiforgery="true" action="~/account/second-step" class="host-form">
+    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+    <label for="code">@SecondFactorTexts.Code.ToString(Texts)</label>
+    <input id="code" name="code" dir="ltr" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" aria-describedby="code-help" autofocus required>
+    <button type="submit">@AccountTexts.Enter.ToString(Texts)</button>
+  </form>
+  <p><a href="~/account/sign-in">@SecondFactorTexts.OtherAccount.ToString(Texts)</a></p>
+</main>

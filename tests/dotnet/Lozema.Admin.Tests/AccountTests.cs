@@ -36,7 +36,7 @@ public sealed partial class AccountTests(AdminServer server)
         using var copy = await CopyAsync(browser, "test-copied", AdminServer.Password);
         Assert.True(await IsSignedInAsync(copy));
 
-        (await PostAsync(browser, "/account/sign-out")).Dispose();
+        (await AdminServer.PostAsync(browser, "/account/sign-out")).Dispose();
         Assert.False(await IsSignedInAsync(copy));
     }
 
@@ -107,11 +107,11 @@ public sealed partial class AccountTests(AdminServer server)
         var id = SessionId().Match(await here.GetStringAsync(new Uri("/account/sessions", UriKind.Relative), TestContext.Current.CancellationToken)).Groups[1].Value;
         Assert.NotEmpty(id);
 
-        using var refused = await PostAsync(stranger, "/account/sessions/end", ("sessionId", id));
+        using var refused = await AdminServer.PostAsync(stranger, "/account/sessions/end", ("sessionId", id));
         Assert.Equal(HttpStatusCode.NotFound, refused.StatusCode);
         Assert.True(await IsSignedInAsync(elsewhere));
 
-        using var ended = await PostAsync(here, "/account/sessions/end", ("sessionId", id));
+        using var ended = await AdminServer.PostAsync(here, "/account/sessions/end", ("sessionId", id));
         Assert.Equal(HttpStatusCode.Redirect, ended.StatusCode);
         Assert.False(await IsSignedInAsync(elsewhere));
         Assert.True(await IsSignedInAsync(here));
@@ -127,7 +127,7 @@ public sealed partial class AccountTests(AdminServer server)
         using var here = server.Browser();
         using var copyOfHere = await CopyAsync(here, name, AdminServer.Password);
         using var elsewhere = await server.SignedInAsync(name);
-        (await PostAsync(here, path)).Dispose();
+        (await AdminServer.PostAsync(here, path)).Dispose();
         Assert.False(await IsSignedInAsync(elsewhere));
         Assert.Equal(staysHere, await IsSignedInAsync(copyOfHere));
     }
@@ -192,15 +192,7 @@ public sealed partial class AccountTests(AdminServer server)
     }
 
     private static Task<HttpResponseMessage> ChangeAsync(HttpClient browser, string current, string wanted, string repeated) =>
-        PostAsync(browser, "/account/password", ("current", current), ("wanted", wanted), ("repeated", repeated));
-
-    private static async Task<HttpResponseMessage> PostAsync(HttpClient browser, string path, params (string Name, string Value)[] fields)
-    {
-        var page = await browser.GetStringAsync(new Uri("/account/sign-in", UriKind.Relative));
-        using var form = new FormUrlEncodedContent(fields.Append(("__RequestVerificationToken", AdminServer.TokenIn(page)))
-            .Select(f => KeyValuePair.Create(f.Item1, f.Item2)));
-        return await browser.PostAsync(new Uri(path, UriKind.Relative), form);
-    }
+        AdminServer.PostAsync(browser, "/account/password", ("current", current), ("wanted", wanted), ("repeated", repeated));
 
     [GeneratedRegex("name=\"sessionId\" value=\"([0-9a-f]+)\"")]
     private static partial Regex SessionId();
