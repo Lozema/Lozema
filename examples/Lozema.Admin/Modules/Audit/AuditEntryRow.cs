@@ -5,6 +5,8 @@ public static class AuditPermissions
 {
     [DescriptionText("عرض سجل التدقيق")]
     public const string Read = "Audit:Read";
+    [DescriptionText("مدة حفظ سجل التدقيق وتعليق حذفه")]
+    public const string Retention = "Audit:Retention";
 }
 
 /// <summary>An entry of the audit log. There is no service that changes one, and the database refuses it too.</summary>

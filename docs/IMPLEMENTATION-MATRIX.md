@@ -77,7 +77,7 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. WF-3 is tested in a browser with the server, in both layouts and languages |
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002 is proven in `tests/app/audit.test.ts` and still waits for the owner's confirmation |
-| **AD-05.3** Advanced admin patterns | n/a | Yes | Yes | Yes | No | Done | The report page works on stored orders (`tests/app/reports.test.ts`), and the page for background jobs shows two real ones (`tests/app/jobs.test.ts`). Each person arranges the own dashboard (`tests/app/dashboard.test.ts`). An order opens beside the list (`tests/app/split.test.ts`). It reaches staging with the next deployment |
+| **AD-05.3** Advanced admin patterns | n/a | Yes | Yes | Yes | No | Done | The report page works on stored orders (`tests/app/reports.test.ts`), and the page for background jobs shows three real ones (`tests/app/jobs.test.ts`). Each person arranges the own dashboard (`tests/app/dashboard.test.ts`). An order opens beside the list (`tests/app/split.test.ts`). It reaches staging with the next deployment |
 | **AD-05.4** Invitations and activity for each person | n/a | Yes | Yes | Yes | Part | Done | Invitations work with a copied link until a mail server is set. Sending is tested with a small server in the tests, never with a real one |
 
 ## Stage 10: quality

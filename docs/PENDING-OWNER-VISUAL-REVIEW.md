@@ -96,6 +96,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** the full name, which takes a line of its own.
 - **Task and pull request:** IM-04.4, #132
 
+### 16. Where the audit log settings and the archive stand
+
+![Arabic](review/16-audit-retention-ar.png) ![English](review/16-audit-retention-en.png)
+
+- **Where:** https://staging.lozema.com/audit/retention, opened from the line under the title of https://staging.lozema.com/audit
+- **Question:** may the page about retention and holds stay a link of the audit log, without its own line in the side menu?
+- **Built meanwhile:** a link, because few people have the right. The archive is a button above the table of the audit log, "With the archive". As one more filter it would cost a row of the table on a small window.
+- **Other way:** a line in the side menu, or a section on the page of system settings, which other people may open.
+- **Task and pull request:** AD-05.2, #117
+
 ### 18. An order beside the list
 
 ![Arabic](review/18-order-beside-list-ar.png) ![English](review/18-order-beside-list-en.png)

@@ -29,7 +29,7 @@ Oldest supported browsers: Chrome and Edge 120, Firefox 128, Safari 17. The buil
 
 `tests/app/` opens the published application in a browser, with its own server and a new PostgreSQL database that is removed at the end. A page counts as tested only here; the tests in `tests/browser/` see components alone.
 
-`speed.test.ts` opens the pages as a phone with a usual connection does on a first visit, and compares time, movement and bytes with `study/v1/results/quality-plan.md`. When it fails, repair the page; the limits are the owner's.
+`speed.test.ts` runs alone after the others and opens the pages as a phone with a usual connection does on a first visit, and compares time, movement and bytes with `study/v1/results/quality-plan.md`. When it fails, repair the page; the limits are the owner's.
 
 ```sh
 dotnet publish examples/Lozema.Admin -c Release -o artifacts/staging    # again after every change
