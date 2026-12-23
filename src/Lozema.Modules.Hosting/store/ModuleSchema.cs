@@ -126,6 +126,9 @@ public static class ModuleSchema
                 DROP POLICY IF EXISTS {Policy} ON {table};
                 CREATE POLICY {Policy} ON {table} USING (company_id = {Sql.Name(schema)}.{CompanyFunction}());
                 """, cancellationToken).ConfigureAwait(false);
+        // Otherwise a view reads the tables as its owner, who sees every company.
+        foreach (var view in await connection.ReadAsync("SELECT c.relname FROM pg_class c WHERE c.relnamespace = to_regnamespace($1) AND c.relkind = 'v'", row => $"{Sql.Name(schema)}.{Sql.Name(row.GetString(0))}", cancellationToken, schema).ConfigureAwait(false))
+            await connection.RunAsync($"ALTER VIEW {view} SET (security_invoker = true)", cancellationToken).ConfigureAwait(false);
         await connection.RunAsync($"""
             GRANT USAGE ON SCHEMA {Sql.Name(schema)} TO {Sql.Name(applicationUser)};
             GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {Sql.Name(schema)} TO {Sql.Name(applicationUser)};

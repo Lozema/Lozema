@@ -344,11 +344,13 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
     [Fact]
     public async Task The_usual_backup_holds_the_rows_of_every_company()
     {
-        var files = ProbePackage.Files("test.backup").With("0002_notes", "CREATE TABLE notes (company_id integer NOT NULL DEFAULT lozema_company(), note text NOT NULL);", "DROP TABLE notes;");
+        var files = ProbePackage.Files("test.backup").With("0002_notes", "CREATE TABLE notes (company_id integer NOT NULL DEFAULT lozema_company(), note text NOT NULL); CREATE VIEW all_notes AS SELECT note FROM notes;", "DROP VIEW all_notes; DROP TABLE notes;");
         await using var kit = await ModuleTestHost.StartAsync(ModulePackage.Create(files), null, Now);
         foreach (var company in new[] { 1, 2 })
             await kit.Database(company).ExecuteAsync("INSERT INTO notes (note) VALUES (@note)", new { note = $"of {company}" }, Now);
-        Assert.Single(await kit.Database(1).QueryAsync<JsonElement>("SELECT note FROM notes", null, Now));
+        // A view does not go around the separation either.
+        foreach (var table in new[] { "notes", "all_notes" })
+            Assert.Single(await kit.Database(1).QueryAsync<JsonElement>($"SELECT note FROM {table}", null, Now));
 
         await using var fresh = await TestDatabase.CreateAsync();
         var folder = Directory.CreateTempSubdirectory("lozema-backup-");
