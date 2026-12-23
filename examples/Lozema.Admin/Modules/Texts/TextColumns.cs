@@ -3,16 +3,16 @@ namespace Lozema.Admin.Texts;
 [ColumnsScript("Texts.Text", Permission = TextPermissions.Translate)]
 public sealed class TextColumns
 {
-    [EditLink, DisplayText("مفتاح النص"), Width(300), SortOrder(1)]
+    [EditLink, DisplayText("مفتاح النص"), Width(270), SortOrder(1)]
     public string? Key { get; set; }
 
-    [DisplayText("العربية"), Width(300)]
+    [DisplayText("العربية"), Width(250)]
     public string? Arabic { get; set; }
 
-    [DisplayText("الإنجليزية"), Width(300)]
+    [DisplayText("الإنجليزية"), Width(250)]
     public string? English { get; set; }
 
-    [DisplayText("الحالة"), Width(180), Sortable(false)]
+    [DisplayText("الحالة"), Width(140), Sortable(false)]
     public string? State { get; set; }
 }
 

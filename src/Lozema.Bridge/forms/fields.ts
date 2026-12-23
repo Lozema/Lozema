@@ -70,7 +70,7 @@ function describeList(list: HTMLElement): void {
     for (const name of ['aria-invalid', 'aria-required']) set(front, name, control.getAttribute(name));
     return;
   }
-  /* It is a button, which can be neither required nor wrong: its name says the first, the message the second. */
+  /* The choice is a link, which can be neither required nor wrong: its name says the first, the message the second. */
   caption.id ||= `lz-caption-${++count}`;
   const choice = list.querySelector('.select2-choice')!;
   set(choice, 'aria-disabled', list.classList.contains('select2-container-disabled') ? 'true' : null);
@@ -92,6 +92,12 @@ function describeCategory(title: HTMLElement): void {
 export const steps = ({ tryGetWidget }: Framework): [selector: string, step: (part: HTMLElement) => void][] => [
   ['.field', describeField],
   ['.select2-container[id^="s2id_"]', describeList],
+  /* The framework calls this text field a button, which a text field may not be. */
+  ['.select2-focusser[role="button"]', part => {
+    set(part, 'role', 'combobox');
+    set(part, 'aria-haspopup', 'listbox');
+  }],
+  ['.select2-focusser', part => set(part, 'aria-expanded', String(part.closest('.select2-container')!.classList.contains('select2-dropdown-open')))],
   ['.category > .category-title', describeCategory],
   ['.ui-datepicker-trigger', part => set(part, 'aria-label', say(part, 'calendar', nameOf(captionOf(part))))],
   ['.inplace-button', part => {

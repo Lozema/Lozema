@@ -56,7 +56,7 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **IM-04.3** Advanced components, first group | Yes | Part | Part | Yes | Part | In progress | Print is used. On no page: phone, mask, color, slider, icon, tags, inline edit, tree select, transfer list, filter builder, rich text, event calendar, in-page navigation |
-| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, column filter (`tests/app/column-filter.test.ts`), pivot table, donut, funnel, gauge, import, record picker. On no page: editing in the grid, long lists, trees, comments, image viewer, hover card |
+| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, column filter (`tests/app/column-filter.test.ts`), pivot table, donut, funnel, gauge, import, record picker, editing in the grid and one long list (`tests/app/texts.test.ts`). On no page: trees, comments, image viewer, hover card |
 | **IM-06.1** Component library site | Yes | n/a | n/a | Yes | Yes | Done | On the private staging server at `/library`. Publishing it to everyone needs the owner |
 | **IM-06.2** Theme editor | Yes | n/a | n/a | Yes | Yes | Done | At `/library/ar/theme-editor.html` on staging |
 

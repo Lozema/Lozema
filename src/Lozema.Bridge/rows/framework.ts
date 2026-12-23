@@ -15,13 +15,20 @@ export interface EditedColumn extends GridColumn {
 }
 export interface RowsGrid extends Omit<Grid, 'getColumns' | 'setOptions'> {
   getColumns(): EditedColumn[];
-  setOptions(options: { editable?: boolean; autoEdit?: boolean; asyncEditorLoading?: boolean; editCommandHandler?: (item: Item, column: EditedColumn, command: EditCommand) => void }): void;
+  setOptions(options: { autoHeight?: boolean; editable?: boolean; autoEdit?: boolean; asyncEditorLoading?: boolean; editCommandHandler?: (item: Item, column: EditedColumn, command: EditCommand) => void }): void;
+  getDataLength(): number;
+  /** Private in the framework, so `keepEditor` leaves everything as it is when it is missing. */
+  makeActiveCellNormal?(): void;
+  prepareForOptionsChange?(): void;
+  removeRowFromCache?(row: number): void;
+  updateRowCount(): void;
   getActiveCell(): { row: number; cell: number } | null;
   getEditorLock(): { isActive(): boolean; commitCurrentEdit(): boolean; cancelCurrentEdit(): boolean };
   getViewport(): { top: number; bottom: number };
   setCellCssStyles(key: string, rows: Record<number, Record<string, string>>): void;
   scrollRowIntoView(row: number): void;
   readonly onScroll: Event<unknown>;
+  readonly onBeforeCellEditorDestroy: Event<unknown>;
   readonly onKeyDown: Event<{ row: number; cell: number }>;
   readonly onBeforeEditCell: Event<{ item: Item; column: EditedColumn }>;
   readonly onValidationError: Event<{ cellNode: HTMLElement; validationResults: { msg?: string } }>;
@@ -67,4 +74,28 @@ export function focusCell(grid: RowsGrid): void {
   if (!cell) return;
   cell.tabIndex = 0;
   cell.focus({ preventScroll: true });
+}
+/**
+ * The grid closes an open cell, and forgets what was typed, whenever it measures itself: when the window changes, or when the keyboard of
+ * a phone comes up. The framework also gives it new options then, and that closes the cell too, and it always draws
+ * the last row anew. This keeps the cell open as long as its row is there.
+ */
+export function keepEditor(grid: RowsGrid): void {
+  const { makeActiveCellNormal, prepareForOptionsChange, removeRowFromCache, updateRowCount } = grid;
+  if (!makeActiveCellNormal) return;
+  let isMeasuring = false;
+  const hasRow = () => (grid.getActiveCell()?.row ?? Infinity) < grid.getDataLength();
+  grid.makeActiveCellNormal = () => {
+    if (!isMeasuring) makeActiveCellNormal.call(grid);
+  };
+  grid.prepareForOptionsChange = () => {
+    if (!hasRow()) prepareForOptionsChange?.call(grid);
+  };
+  grid.removeRowFromCache = row => {
+    if (!isMeasuring || row !== grid.getActiveCell()?.row) removeRowFromCache?.call(grid, row);
+  };
+  grid.updateRowCount = () => {
+    isMeasuring = hasRow();
+    try { updateRowCount.call(grid); } finally { isMeasuring = false; }
+  };
 }

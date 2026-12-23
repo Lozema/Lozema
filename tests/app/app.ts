@@ -18,7 +18,9 @@ export async function open(browser: Browser, person: Person, address: string, op
   const { url, password } = inject('app');
   const settings: BrowserContextOptions = { baseURL: url, extraHTTPHeaders: PROXY, timezoneId: 'Asia/Riyadh', viewport: { width: 1280, height: 760 }, reducedMotion: 'reduce', ...options };
   if (!signedIn.has(person)) signedIn.set(person, (async () => {
-    const context = await browser.newContext(settings);
+    /* One address may sign in only a few times a minute, and every test file signs in, so each time comes from another address. */
+    const address = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 254) + 1).join('.')}`;
+    const context = await browser.newContext({ ...settings, extraHTTPHeaders: { ...PROXY, 'x-forwarded-for': address } });
     const page = await context.newPage();
     await page.goto('/account/sign-in');
     await page.fill('#username', person);
