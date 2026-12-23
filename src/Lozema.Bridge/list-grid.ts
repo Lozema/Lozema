@@ -83,6 +83,8 @@ export abstract class ListGrid<Item, Filters, Options extends { filters: Filters
   }
   protected override afterInit() {
     super.afterInit();
+    /* A list without pages has no number of rows that the reader chose. */
+    if (!this.usePager()) return;
     let known = this.view.getPagingInfo().rowsPerPage;
     this.view.onPagingInfoChanged.subscribe((_, args) => {
       const { rowsPerPage } = args!.pagingInfo;
