@@ -4,6 +4,7 @@
 #   deploy <commit>   reads the package (tar.gz) from standard input, backs up, migrates, switches and checks
 #   rollback          goes back to the build before this one
 #   status            the commit that runs now
+#   first-data [name] once, on the server only: the administrator, the test people and invented data
 # Everything lives in LOZEMA_BASE: releases/, current, previous, backups/, keys/, config/.
 set -euo pipefail
 umask 077
@@ -16,6 +17,8 @@ KEEP_BACKUPS=14
 export PGHOST PGPORT PGUSER PGDATABASE PGPASSFILE
 SERVICE=${LOZEMA_SERVICE:-systemctl --user --quiet}
 UNIT=lozema-staging.service
+# A session over SSH does not always bring this, and "systemctl --user" needs it.
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 
 say() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" >&2; }
 fail() { say "FAILED: $*"; exit 1; }
@@ -39,7 +42,8 @@ application() (
 healthy() {
   local page
   for _ in $(seq 1 "${LOZEMA_TRIES:-40}"); do
-    if curl -fsS -m 5 -o /dev/null "http://127.0.0.1:$LOZEMA_PORT/health/ready" 2>/dev/null; then
+    # Without the header the application answers 307 to HTTPS, which says nothing about its health.
+    if [ "$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$LOZEMA_PORT/health/ready")" = 200 ]; then
       page=$(curl -fsS -m 10 -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$LOZEMA_PORT/account/sign-in") || return 1
       [[ $page == *"${1:0:12}"* ]] && return 0
       return 1
@@ -135,5 +139,11 @@ case $action in
     ;;
   rollback) rollback ;;
   status) name_of current ;;
-  *) fail 'use: deploy <commit>, rollback or status' ;;
+  first-data)
+    # Prints new passwords, so it is not for the key of GitHub.
+    [ -z "${SSH_ORIGINAL_COMMAND:-}" ] || fail 'first-data runs only on the server itself'
+    application "$(name_of current)" create-admin "${commit:-admin}"
+    application "$(name_of current)" demo-data
+    ;;
+  *) fail 'use: deploy <commit>, rollback, status or first-data [administrator]' ;;
 esac
