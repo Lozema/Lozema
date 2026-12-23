@@ -17,9 +17,14 @@ Every page at https://staging.lozema.com, which asks for the password of the ser
 | Orders | [/orders](https://staging.lozema.com/orders) | `Orders:View` | Status tabs, groups, sum, unfolding a row |
 | Order | [/orders/10241](https://staging.lozema.com/orders/10241) | `Orders:View` | Steps of the order |
 | People | [/people](https://staging.lozema.com/people) | Administration | Adding, rights, switching off |
+| Invitations | [/invitations](https://staging.lozema.com/invitations) | Administration | Inviting, copying the link, taking back |
+| Accept an invitation | [/account/invitation](https://staging.lozema.com/account/invitation) | Everyone with a link | Without a valid link it says so |
 | Roles and rights | [/roles](https://staging.lozema.com/roles) | Administration | Rights of a role |
 | Languages and texts | [/texts](https://staging.lozema.com/texts) | Translate | Missing texts, a changed text |
 | System settings | [/settings](https://staging.lozema.com/settings) | Settings | Length of a session, second step for everyone |
+| Mail server | [/settings/mail](https://staging.lozema.com/settings/mail) | Settings | Server, test letter, letters that wait |
+| Mail server, after a button | /settings/mail/test | Settings | Leads back to the page above |
+| Mail server, after a button | /settings/mail/again | Settings | Leads back to the page above |
 | Audit log | [/audit](https://staging.lozema.com/audit) | Audit log | Old and new value (F-002), chart by day, export |
 | Name and email | [/account/profile](https://staging.lozema.com/account/profile) | Signed in | |
 | Appearance | [/account/appearance](https://staging.lozema.com/account/appearance) | Signed in | Six themes, table density, layout of records |

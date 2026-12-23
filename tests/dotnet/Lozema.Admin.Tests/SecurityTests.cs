@@ -20,8 +20,8 @@ public sealed partial class SecurityTests(AdminServer server)
     /// <summary>Open to everyone who is signed in: the first page, what belongs to the person, and the search, which looks for rights itself.</summary>
     private static readonly string[] ForEveryone = ["/", "/account/", "/search"];
 
-    /// <summary>Forms that a visitor sends before signing in.</summary>
-    private static readonly string[] ForVisitors = ["/account/sign-in", "/account/second-step", "/account/language"];
+    /// <summary>Forms that a visitor sends before signing in. The page of an invitation answers "not found" without a valid link (InvitationTests).</summary>
+    private static readonly string[] ForVisitors = ["/account/sign-in", "/account/second-step", "/account/language", "/account/invitation"];
 
     /// <summary>SEC-05 for pages. AccessTests does the same for services.</summary>
     [Fact]

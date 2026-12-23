@@ -105,6 +105,11 @@ public static class AdminHost
         services.AddSingleton<IAccountSetupRequirement>(provider => provider.GetRequiredService<OwnPasswordRequirement>());
         services.AddSingleton<SystemSettings>();
         services.AddSingleton<IAccountSetupRequirement, SecondStepRequirement>();
+        services.AddSingleton<MailSettings>();
+        services.AddSingleton<MailOutbox>();
+        services.AddSingleton<MailDelivery>();
+        services.AddHostedService(provider => provider.GetRequiredService<MailDelivery>());
+        services.AddSingleton<InvitationService>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
