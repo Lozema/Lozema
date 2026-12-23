@@ -349,7 +349,7 @@
       "NotBuilt": "Not built yet.",
       "TextsNote": "Works. Other servers show changed texts after a restart.",
       "AuditLog": "Audit log",
-      "AuditNote": "Works, with filters and the values before and after a change, and with export. The daily chart and how long entries are kept are missing.",
+      "AuditNote": "Works, with filters and the values before and after a change, with export and a chart by day. How long entries are kept is not decided yet.",
       "ProductsNote": "Searching, filters, details, export, and changing the status of several products or deleting them work, on computer and phone.",
       "OrdersNote": "The list, the steps of an order, cancelling and export work. Opening a row in the list is missing.",
       "PeopleNote": "Accounts, roles and rights work. Invitations by email are missing.",
@@ -383,6 +383,10 @@
       "Details": "Details of the change",
       "NoValues": "No values",
       "Server": "The server",
+      "ByDay": "Entries by day",
+      "InDays": "Entries: {0}. Days: {1}.",
+      "Day": "Day",
+      "Entries": "Entries",
       "Close": "Close"
     },
     "AuditActions": {

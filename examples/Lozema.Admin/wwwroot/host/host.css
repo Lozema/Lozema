@@ -73,6 +73,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-changes :is(th, td) { padding: var(--lozema-space-2); border-block-end: 1px solid var(--lozema-border-default); font-weight: 400; text-align: start; vertical-align: top; }
 .host-changes thead th { color: var(--lozema-text-secondary); }
 .host-changes tbody th { font-weight: 400; }
+.host-more-below > summary { inline-size: fit-content; color: var(--lozema-text-link); cursor: pointer; }
 .host-tabs { overflow-x: auto; }
 .host-tabs .lz-seg > label { flex: none; }
 @media (max-width: 767px) {

@@ -237,6 +237,28 @@ public sealed partial class AuditTests(AdminServer server)
         Assert.Single(await ListAsync(admin, new { EqualityFilter = new { RecordType = "Test.Day", Action = "Delete" }, Criteria = day }));
         // The search follows the Arabic rules.
         Assert.Single(await ListAsync(admin, new { ContainsText = "اخر", EqualityFilter = new { RecordType = "Test.Day" }, Criteria = day }));
+
+        // The chart counts the same entries by the same days, and follows the same filters.
+        Assert.Equal(["2020-05-01 1", "2020-05-02 2", "2020-05-03 1", "2020-05-04 0"], await DaysAsync(new { From = "2020-05-01", To = "2020-05-04", TimeZone = "Asia/Riyadh", EqualityFilter = new { RecordType = "Test.Day" } }));
+        Assert.Equal(["2020-05-01 2", "2020-05-02 2"], await DaysAsync(new { From = "2020-05-01", To = "2020-05-02", TimeZone = "UTC", EqualityFilter = new { RecordType = "Test.Day" } }));
+        Assert.Equal(["2020-05-02 1"], await DaysAsync(new { From = "2020-05-02", To = "2020-05-02", TimeZone = "Asia/Riyadh", ContainsText = "اخر", EqualityFilter = new { RecordType = "Test.Day" }, Criteria = day }));
+        Assert.Equal(AuditDays.Usual, (await DaysAsync(new { TimeZone = "Asia/Riyadh" })).Length);
+        Assert.Equal(AuditDays.Most, (await DaysAsync(new { From = "2019-01-01", To = "2020-05-02", TimeZone = "Asia/Riyadh" })).Length);
+        Assert.Empty(await DaysAsync(new { From = "2999-01-01", TimeZone = "Asia/Riyadh" }));
+
+        using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
+        using var refused = await AdminServer.CallAsync(stranger, "/Services/Audit/AuditEntry/CountByDay", """{"TimeZone":"UTC"}""");
+        Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
+        using var nowhere = await AdminServer.CallAsync(admin, "/Services/Audit/AuditEntry/CountByDay", """{"TimeZone":"Nowhere"}""");
+        Assert.Equal(HttpStatusCode.BadRequest, nowhere.StatusCode);
+
+        async Task<string[]> DaysAsync(object request)
+        {
+            using var answer = await AdminServer.CallAsync(admin, "/Services/Audit/AuditEntry/CountByDay", JsonSerializer.Serialize(request));
+            var body = await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+            Assert.True(answer.StatusCode == HttpStatusCode.OK, body);
+            return [.. JsonNode.Parse(body)!["Days"]!.AsArray().Select(one => $"{((string)one!["Day"]!)[..10]} {one["Entries"]}")];
+        }
     }
 
     /// <summary>

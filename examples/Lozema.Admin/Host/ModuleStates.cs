@@ -48,7 +48,7 @@ public static class ModuleStates
     public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
     public static readonly LocalText PeopleNote = "تعمل الحسابات والأدوار والصلاحيات. تنقصها الدعوة بالبريد.";
     public static readonly LocalText AuditLog = "سجل التدقيق";
-    public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده والتصدير. ينقصه الرسم اليومي ومدة الحفظ.";
+    public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده والتصدير ورسم يومي. لم تُقرر مدة الحفظ بعد.";
     public static readonly LocalText ProductPage = "صفحة المنتج";
     public static readonly LocalText ProductPageNote = "تعمل الإضافة والتعديل بالتخطيطين، تبويبات وكلاسيكي. تنقصها الصور والسجل، وتنتظر الحقول المقترحة قرار المالك.";
     public static readonly LocalText Texts = "اللغة والنصوص";

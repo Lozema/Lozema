@@ -19,6 +19,10 @@ public static class AuditTexts
     public static readonly LocalText NoValues = "لا توجد قيم";
     /// <summary>When a command on the server did it and no person.</summary>
     public static readonly LocalText Server = "الخادم";
+    public static readonly LocalText ByDay = "السجلات في كل يوم";
+    public static readonly LocalText InDays = "عدد السجلات: {0}. عدد الأيام: {1}.";
+    public static readonly LocalText Day = "اليوم";
+    public static readonly LocalText Entries = "السجلات";
     public static readonly LocalText Close = "إغلاق";
 }
 
