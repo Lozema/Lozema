@@ -1,10 +1,11 @@
 /** @jsxImportSource react */
-import { Button, Callout, CheckboxGroup, ConfirmDialog, EmailInput, ErrorSummary, Field, FormSection, PasswordInput, Select, showToast, SidePanel, Switch, TextInput, type FormError } from '@lozema/react';
-import { stringFormat, type ListResponse, type RetrieveResponse, type SaveResponse, type ServiceResponse } from '@serenity-is/corelib';
+import { Button, Callout, ConfirmDialog, EmailInput, ErrorSummary, Field, FormSection, PasswordInput, Select, showToast, SidePanel, Switch, TextInput, type FormError } from '@lozema/react';
+import { resolveUrl, stringFormat, type ListResponse, type RetrieveResponse, type SaveResponse, type ServiceResponse } from '@serenity-is/corelib';
 import { useEffect, useState } from 'react';
 import { ask, Refusal, say } from '../../Shared/page.tsx';
 import { usePasswordAgain } from '../../Shared/passwordAgain.tsx';
 import { accountChanges, isChanged, NEW_PERSON, sameRights, sameSet, type PageData, type Person, type PersonForm, type Role } from '../people.ts';
+import { RoleChoice } from './RoleChoice.tsx';
 
 interface RightsResponse extends ServiceResponse { Rights: Record<string, boolean> }
 
@@ -99,6 +100,7 @@ export default function PersonPanel({ page, roles, id, onClose, onSaved }: { pag
       <div className="host-fields">
         <ErrorSummary errors={errors} attempt={attempt} />
         {isOwn ? <Callout title={text('OwnAccount')} /> : null}
+        {id === null ? null : <p><a className="lz-link" href={resolveUrl(`~/people/${id}/activity`)}>{say('Site.Activity.Title')}</a></p>}
         <FormSection title={text('Account')}>
           <Field id={fieldId('DisplayName')} label={name('DisplayName')} required error={errorOf('DisplayName')}><TextInput maxLength={100} value={form.DisplayName} onChange={DisplayName => change({ DisplayName })} /></Field>
           <Field id={fieldId('Username')} label={name('Username')} required error={errorOf('Username')}><TextInput dir="ltr" maxLength={100} autoComplete="off" autoCapitalize="off" spellCheck={false} value={form.Username} onChange={Username => change({ Username })} /></Field>
@@ -111,7 +113,7 @@ export default function PersonPanel({ page, roles, id, onClose, onSaved }: { pag
           {isOwn || saved?.id === null ? null : <Switch label={text('Active')} hint={text('ActiveHint')} checked={form.IsActive} onChange={IsActive => change({ IsActive })} />}
           {hasSecondStep && !isOwn ? <div className="lz-wide"><p>{text('SecondStepOn')}</p><Button onClick={() => setAsking(true)}>{text('TurnOffSecondStep')}</Button></div> : null}
         </FormSection>
-        <Field label={name('RoleNames')} group><CheckboxGroup disabled={isOwn} items={roles.map(role => ({ value: String(role.RoleId), text: <bdi>{role.RoleName}</bdi> }))} value={form.Roles.map(String)} onChange={chosen => change({ Roles: chosen.map(Number) })} /></Field>
+        <RoleChoice disabled={isOwn} roles={roles} value={form.Roles} onChange={Roles => change({ Roles })} />
         {isOwn ? null : (
           <FormSection title={text('OwnRights')} description={text('OwnRightsHelp')} collapsible defaultOpen={false}>
             {page.Groups.flatMap(group => Object.entries(group.Rights)).map(([key, label]) => (

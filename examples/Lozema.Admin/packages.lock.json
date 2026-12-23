@@ -13,6 +13,15 @@
           "FluentMigrator.Runner.Core": "8.0.1"
         }
       },
+      "MailKit": {
+        "type": "Direct",
+        "requested": "[5.1.0, )",
+        "resolved": "5.1.0",
+        "contentHash": "EVNa5o5IB4LPKwmPnLHxyxpjtNHth4vgFrVhS5O9CWLvgB7+ueDToN71isgapOfqQO8GOBYiaHzjcPLO6S6eTw==",
+        "dependencies": {
+          "MimeKit.Core": "5.1.0"
+        }
+      },
       "Net.Codecrete.QrCodeGenerator": {
         "type": "Direct",
         "requested": "[3.2.1, )",
@@ -161,14 +170,6 @@
         "dependencies": {
           "FluentMigrator": "8.0.1",
           "FluentMigrator.Abstractions": "8.0.1"
-        }
-      },
-      "MailKit": {
-        "type": "Transitive",
-        "resolved": "5.1.0",
-        "contentHash": "EVNa5o5IB4LPKwmPnLHxyxpjtNHth4vgFrVhS5O9CWLvgB7+ueDToN71isgapOfqQO8GOBYiaHzjcPLO6S6eTw==",
-        "dependencies": {
-          "MimeKit.Core": "5.1.0"
         }
       },
       "MimeKit.Core": {

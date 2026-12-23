@@ -55,11 +55,11 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | --- | --- |
 | `Host/` | Start, order of a request, sign-in check, rights, database updates |
 | `Migrations/` | Numbered changes of the database, each with a way back |
-| `Modules/Administration/` | Accounts, roles and rights |
+| `Modules/Administration/` | Accounts, roles, rights and invitations |
 | `Modules/Audit/` | Who changed what |
 | `Modules/Texts/` | The texts of the interface in both languages, and what is missing |
 | `Modules/Sales/` | Products, categories and orders |
-| `Modules/Settings/` | What each person chose: theme, table density, page layout |
+| `Modules/Settings/` | What each person chose: theme, table density, page layout. `Company/` holds the company, `Mail/` the outgoing email |
 | `Modules/Dashboard/` | The figures of the dashboard |
 
 ## A page in the menu
@@ -125,6 +125,26 @@ The layout writes the choices on the `html` element, and styles and scripts read
 | `data-lz-theme` | A theme, or `contrast`. With "dark when my device is dark", a small script changes it to `azure-dark` |
 | `data-grid-density` | `compact` (default), `comfortable` |
 | `data-record-layout` | `tabbed` (default), `classic` |
+
+## Outgoing email
+
+There is no mail server at the start, and everything else works without one. `/settings/mail` (right `Settings:System`) takes the server, the protection of the connection, the account and the sender. The password is encrypted, is never shown again, and is forgotten when the server, port, protection or username changes, so nobody can send it to another server.
+
+- `MailOutbox.Add` writes a letter in the transaction of its reason, so a letter exists only when the change was saved. Texts and links of a letter are encrypted in the table and removed once it left.
+- `MailDelivery` looks every 15 seconds and tries again after 1, 5, 30, 120 and 480 minutes. Then the letter is marked as failed, and the page has a button to try again.
+- While sending is off, letters wait. Do not write another module's own way to send.
+
+## Invitations
+
+`/invitations` (right `Administration:Security`) invites a person by name and email with roles. The person opens the link, chooses the username and the password, and is signed in.
+
+- The link holds 32 random bytes. The table keeps only their SHA-256, so the link is shown once, to copy when no mail server is set.
+- It works for 7 days and once. Sending again makes a new link and ends the earlier one. A withdrawn or used link gives the same answer as an unknown one.
+- `AccessRules` decides which roles may be given, when the invitation is made and again when it is accepted: whoever lost a right since then no longer gives it.
+
+## Activity of one person
+
+`/people/{id}/activity` (right `Administration:Security`) shows the sign-ins and sessions of the last 90 days, and with `Audit:Read` also what the person changed and what was changed in the account. `PersonSession/End` ends one session or all of them by the rules of `AccessRules`, and writes it to the audit log. The page gets a hash of each session, never its id. Failed sign-ins are not kept; the log of the server says when an address was blocked for too many of them.
 
 ## State of the modules
 

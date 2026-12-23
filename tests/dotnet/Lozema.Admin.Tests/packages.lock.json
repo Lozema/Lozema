@@ -111,14 +111,6 @@
           "FluentMigrator.Abstractions": "8.0.1"
         }
       },
-      "MailKit": {
-        "type": "Transitive",
-        "resolved": "5.1.0",
-        "contentHash": "EVNa5o5IB4LPKwmPnLHxyxpjtNHth4vgFrVhS5O9CWLvgB7+ueDToN71isgapOfqQO8GOBYiaHzjcPLO6S6eTw==",
-        "dependencies": {
-          "MimeKit.Core": "5.1.0"
-        }
-      },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
         "resolved": "2.23.0",
@@ -331,6 +323,7 @@
           "FluentMigrator.Runner.Postgres": "[8.0.1, )",
           "Lozema.AspNetCore": "[0.0.0, )",
           "Lozema.Bridge": "[0.0.0, )",
+          "MailKit": "[5.1.0, )",
           "Net.Codecrete.QrCodeGenerator": "[3.2.1, )",
           "Npgsql": "[10.0.4, )",
           "Serenity.Assets": "[10.19.0, )",
@@ -360,6 +353,15 @@
           "FluentMigrator": "8.0.1",
           "FluentMigrator.Extensions.Postgres": "8.0.1",
           "FluentMigrator.Runner.Core": "8.0.1"
+        }
+      },
+      "MailKit": {
+        "type": "CentralTransitive",
+        "requested": "[5.1.0, )",
+        "resolved": "5.1.0",
+        "contentHash": "EVNa5o5IB4LPKwmPnLHxyxpjtNHth4vgFrVhS5O9CWLvgB7+ueDToN71isgapOfqQO8GOBYiaHzjcPLO6S6eTw==",
+        "dependencies": {
+          "MimeKit.Core": "5.1.0"
         }
       },
       "Net.Codecrete.QrCodeGenerator": {

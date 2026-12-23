@@ -14,7 +14,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 
 "n/a": the task has no such side. **On staging only the sign-in page can be opened so far**, because the first accounts do not exist yet.
 
-**54 tasks:** 24 in progress, 23 done, 3 not started, 2 built, not published, 1 needs people, 1 blocked.
+**54 tasks:** 24 in progress, 24 done, 2 not started, 2 built, not published, 1 needs people, 1 blocked.
 
 ## Stage 6: foundation
 
@@ -80,7 +80,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details and notifications |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | F-002; the 12 rows at 1280 x 760 (F-020). Archive, period for each company and holds are built; nothing is deleted automatically |
 | **AD-05.3** Advanced admin patterns | n/a | No | No | No | No | Not started | Split view, report page, dashboard editor, background jobs |
-| **AD-05.4** Invitations and activity for each person | n/a | No | No | No | No | Not started | Sending needs a mail server; the rest does not |
+| **AD-05.4** Invitations and activity for each person | n/a | Yes | Yes | Yes | Part | Done | Invitations work with a copied link until a mail server is set. Sending is tested with a small server in the tests, never with a real one |
 
 ## Stage 10: quality
 
@@ -90,7 +90,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **QA-02.1** Checks by people, devices and screen readers | n/a | n/a | n/a | No | n/a | Needs people | Firefox and WebKit run automatically soon; real devices and screen readers need people |
 | **QA-02.2** Picture comparison with the baseline | n/a | n/a | n/a | Part | n/a | In progress | Components are compared on every change. The pages of the application are not |
 | **QA-03.1** Speed, security and license checks | n/a | n/a | n/a | Part | n/a | In progress | Speed of the pages, and proof for each of the 20 security controls in one list |
-| **QA-05.1** Branding and naming audit | n/a | n/a | n/a | Part | n/a | In progress | The check runs in CI; pictures and pages on staging are not read yet |
+| **QA-05.1** Branding and naming audit | n/a | n/a | n/a | Part | n/a | In progress | Pages, all 1,030 texts, exports and packages were read, see `study/v1/results/branding/`. A person still looks at the pictures, in the one visual review |
 | **QA-06.1** Evidence for the Design Freeze | n/a | n/a | n/a | No | n/a | Not started | Final status of all 74 findings. The freeze itself is the owner's |
 | **QA-06.2** Default theme | Yes | Yes | Yes | Part | Yes | In progress | Haly Teal is the default. The test of the way back is missing |
 | **QA-04.1** Release candidate and way back | n/a | n/a | n/a | No | n/a | Blocked | Waits for the owner: Design Freeze and release |
