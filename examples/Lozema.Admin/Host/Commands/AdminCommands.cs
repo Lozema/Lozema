@@ -1,4 +1,5 @@
 using System.Globalization;
+using Lozema.Admin.Administration;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
 
@@ -29,6 +30,8 @@ public static class AdminCommands
                 return 0;
             case ["create-admin", var username]:
                 return await CreateAdminAsync(app, username);
+            case ["second-step-off", var username]:
+                return await SecondStepOffAsync(app, username);
             case ["demo-data"]:
                 return await AddDemoDataAsync(app);
             default:
@@ -37,6 +40,7 @@ public static class AdminCommands
                       migrate                                 bring the database up to date
                       migrate-down <version> {AcceptLoss}   go back to a version; 0 removes every table
                       create-admin <username>                 create the first administrator
+                      second-step-off <username>              for a person who lost both the phone and the recovery codes
                       demo-data                               add invented people and roles to a test database
                     """);
                 return 2;
@@ -59,6 +63,19 @@ public static class AdminCommands
             await Console.Error.WriteLineAsync(error.Message);
             return 1;
         }
+    }
+
+    private static async Task<int> SecondStepOffAsync(WebApplication app, string username)
+    {
+        if (app.Services.GetRequiredService<IUserRetrieveService>().ByUsername(username) is not UserDefinition account
+            || !app.Services.GetRequiredService<SecondFactorService>().TurnOff(account.UserId))
+        {
+            await Console.Error.WriteLineAsync("There is no such person with a second step.");
+            return 1;
+        }
+        app.Services.GetRequiredService<IAccountSessionManager>().EndAll(account.Id, AccountSessionEndReason.TwoFactorReset);
+        await Console.Out.WriteLineAsync($"The second step of {account.Username} is off, and all sessions have ended.");
+        return 0;
     }
 
     private static async Task<int> AddDemoDataAsync(WebApplication app)
