@@ -245,6 +245,15 @@
       },
       "lozema.aspnetcore": {
         "type": "Project"
+      },
+      "lozema.bridge": {
+        "type": "Project",
+        "dependencies": {
+          "Serenity.Assets": "[10.19.0, )",
+          "Serenity.Corelib": "[10.19.0, )",
+          "Serenity.Extensions": "[10.19.0, )",
+          "Serenity.Net.Web": "[10.19.0, )"
+        }
       }
     }
   }

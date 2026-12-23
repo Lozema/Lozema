@@ -2,6 +2,7 @@
 # Tries deploy/staging/lozema-staging with real builds: first deployment, second one, a build that breaks after changing the
 # database, going back by hand, and wrong orders. The service is a stand-in for systemd; the database is thrown away.
 #   LOZEMA_TEST_DATABASE=<connection of a user who may create databases> tests/staging/deploy.test.sh <published folder> <commit>
+# shellcheck disable=SC2034 # the checks below use the variables inside quotes
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 package=$(realpath "$1")
@@ -26,6 +27,7 @@ ASPNETCORE_ENVIRONMENT=Staging
 ASPNETCORE_URLS=http://127.0.0.1:$LOZEMA_PORT
 ASPNETCORE_HTTPS_PORT=443
 Lozema_UseForwardedHeaders=true
+Lozema_Database__AllowDemoData=true
 Lozema_DataProtection__FolderPath=$LOZEMA_BASE/keys
 Lozema_Data__Default__ConnectionString="Host=$PGHOST;Port=$PGPORT;Database=$PGDATABASE;Username=$PGUSER;Password=$PGPASSWORD"
 END
@@ -50,11 +52,13 @@ psql -Xq -d postgres -c "create database $PGDATABASE"
 failed=0
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; failed=$((failed + 1)); fi; }
 running() { SSH_ORIGINAL_COMMAND=status "$script"; }
-shows() { curl -fsS -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$LOZEMA_PORT/account/sign-in" | grep -q "${1:0:12}"; }
+shows() { curl -fsS -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$LOZEMA_PORT/account/sign-in" | grep "${1:0:12}" >/dev/null; }
 send() { tar -czf - -C "$2" . | SSH_ORIGINAL_COMMAND="deploy $1" "$script" >>"$work/log" 2>&1; }
 query() { psql -XAtq -c "$1"; }
 
 check 'the first build runs and shows its commit' 'send $first "$package" && [ "$(running)" = "$first" ] && shows $first'
+check 'the first administrator and the test people get passwords' '[ "$("$script" first-data 2>/dev/null | grep -c "only this once")" = 2 ]'
+check 'GitHub cannot ask for those passwords' '! SSH_ORIGINAL_COMMAND=first-data "$script" 2>/dev/null'
 check 'there is nothing to go back to yet' '! SSH_ORIGINAL_COMMAND=rollback "$script" 2>/dev/null && [ "$(running)" = "$first" ]'
 
 # The same program with another commit in it, as the next change of develop would bring.

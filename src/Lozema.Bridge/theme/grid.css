@@ -74,6 +74,14 @@
   font-variant-numeric: tabular-nums;
 }
 /* The framework sets lines of 30px under a space of 3px, so the text stands too low. The line fills the row instead. */
+/* A text in the other direction stands where the column starts, and loses its end and not its beginning when it is too long. */
+.slick-cell bdi:not(.lz-num) {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
 .slick-cell:not(.editable) {
   padding-block: 0;
   line-height: calc(var(--sg-cell-height, 30px) - 1px);

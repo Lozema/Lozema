@@ -127,6 +127,9 @@ export interface Texts {
   copyReference: string;
   tryAgain: string;
   goHome: string;
+  errorsIn: string;
+  whereAmI: string;
+  hiddenLevels: string;
 }
 
 export const texts: Record<Language, Texts> = {
@@ -256,6 +259,9 @@ export const texts: Record<Language, Texts> = {
     copyReference: 'نسخ الرقم المرجعي',
     tryAgain: 'إعادة المحاولة',
     goHome: 'الصفحة الرئيسية',
+    errorsIn: 'أخطاء: #',
+    whereAmI: 'مسار الصفحة',
+    hiddenLevels: 'صفحات أعلى',
   },
   en: {
     more: 'More',
@@ -383,5 +389,8 @@ export const texts: Record<Language, Texts> = {
     copyReference: 'Copy the reference',
     tryAgain: 'Try again',
     goHome: 'Home page',
+    errorsIn: 'Errors: #',
+    whereAmI: 'Path of the page',
+    hiddenLevels: 'Pages above',
   },
 };
