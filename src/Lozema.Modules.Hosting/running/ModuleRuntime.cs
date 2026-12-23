@@ -7,6 +7,8 @@ namespace Lozema.Modules.Hosting;
 public sealed record RunningModule(ModulePackage Package, IModuleRunner Runner)
 {
     public ModuleManifest Manifest => Package.Manifest;
+    /// <summary>It runs in a process of its own, because nobody trusts it. Its markup must not stand in a page of the application, only in a closed frame.</summary>
+    public bool IsIsolated => Runner is IsolatedRunner;
     /// <summary>Somebody stopped it at once: it gets no more calls.</summary>
     internal bool IsStopped { get; set; }
 }
