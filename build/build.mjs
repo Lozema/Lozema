@@ -10,19 +10,37 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const only = process.argv[2];
 const banner = { js: '/* Lozema, MIT License */', css: '/* Lozema, MIT License. Fonts: SIL Open Font License 1.1 */' };
 
+const shared = { bundle: true, target: ['chrome120', 'firefox121', 'safari17'], banner, logLevel: 'warning' };
+
 async function buildCore() {
   const dir = path.join(ROOT, 'src/Lozema.Core');
   const out = path.join(dir, 'dist');
   fs.rmSync(out, { recursive: true, force: true });
-  const shared = { bundle: true, outdir: out, target: ['chrome120', 'firefox121', 'safari17'], banner, logLevel: 'warning' };
-  await esbuild.build({ ...shared, entryPoints: { 'lozema-core': path.join(dir, 'index.css') }, minify: true, loader: { '.woff2': 'file' }, assetNames: 'fonts/[name]' });
-  await esbuild.build({ ...shared, entryPoints: { 'lozema-core': path.join(dir, 'index.ts') }, format: 'esm', minify: true });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-core': path.join(dir, 'index.css') }, minify: true, loader: { '.woff2': 'file' }, assetNames: 'fonts/[name]' });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-core': path.join(dir, 'index.ts') }, format: 'esm', minify: true });
   for (const license of fs.readdirSync(path.join(dir, 'fonts')).filter(name => name.endsWith('-OFL.txt'))) fs.copyFileSync(path.join(dir, 'fonts', license), path.join(out, 'fonts', license));
   const web = path.join(ROOT, 'src/Lozema.AspNetCore/wwwroot');
   fs.rmSync(web, { recursive: true, force: true });
   fs.cpSync(out, web, { recursive: true });
 }
 
-if (only !== '--dotnet' && fs.existsSync(path.join(ROOT, 'src/Lozema.Core/index.css'))) await buildCore();
+/* React and the core stay outside: the application brings one copy of each. */
+async function buildReact() {
+  const dir = path.join(ROOT, 'src/Lozema.React');
+  const out = path.join(dir, 'dist');
+  fs.rmSync(out, { recursive: true, force: true });
+  await esbuild.build({ ...shared, entryPoints: { 'lozema-react': path.join(dir, 'index.ts') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core'] });
+}
+
+/* The live examples of the component library, with React inside. They are not part of any package. */
+async function buildExamples() {
+  const dir = path.join(ROOT, 'docs/library');
+  const out = path.join(dir, 'dist');
+  fs.rmSync(out, { recursive: true, force: true });
+  await esbuild.build({ ...shared, entryPoints: { examples: path.join(dir, 'examples/main.tsx') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } });
+}
+
+const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildExamples, 'docs/library/examples/main.tsx']];
+if (only !== '--dotnet') for (const [build, file] of web) if (fs.existsSync(path.join(ROOT, file))) await build();
 if (only !== '--web' && fs.existsSync(path.join(ROOT, 'Lozema.slnx'))) execFileSync('dotnet', ['build', 'Lozema.slnx', '-c', 'Release', '--nologo'], { cwd: ROOT, stdio: 'inherit' });
 console.log('build: done');
