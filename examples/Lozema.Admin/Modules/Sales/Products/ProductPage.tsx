@@ -13,7 +13,8 @@ import { CURRENCY, nameIn, type Category, type Failure, type PageData, type Prod
 
 const RecordHistory = lazy(async () => ({ default: (await import('../../Audit/RecordHistory.tsx')).RecordHistory }));
 type Layout = 'tabbed' | 'classic';
-type TabName = SectionName | 'history';
+const ProductPictures = lazy(async () => ({ default: (await import('../Pictures/ProductPictures.tsx')).ProductPictures }));
+type TabName = SectionName | 'pictures' | 'history';
 interface Deleted extends ServiceResponse { Deleted: number[]; Failed: Failure[] }
 const page = pageData<PageData & { ProductId?: number; History?: Names }>();
 const text = (key: string) => say(`Site.Products.${key}`);
@@ -47,9 +48,9 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
   const [isAsking, setAsking] = useState(false);
   const [conflict, setConflict] = useState<{ by: string; both: FieldName[] } | null>(null);
   const [layout, setLayout] = useState<Layout>(document.documentElement.dataset['recordLayout'] === 'classic' ? 'classic' : 'tabbed');
-  const [tab, setTab] = useState<TabName>(() => [...SECTION_NAMES, ...(page.History ? ['history' as const] : [])].find(name => name === location.hash.slice(1)) ?? 'basics');
+  const [tab, setTab] = useState<TabName>(() => [...SECTION_NAMES, 'pictures' as const, ...(page.History ? ['history' as const] : [])].find(name => name === location.hash.slice(1)) ?? 'basics');
   /* Every section is made once and moved between the layouts, so nothing that was typed is lost when the layout changes. */
-  const [places] = useState((): Record<SectionName, HTMLElement> => ({ basics: document.createElement('div'), price: document.createElement('div'), stock: document.createElement('div') }));
+  const [places] = useState((): Record<SectionName | 'pictures', HTMLElement> => ({ pictures: document.createElement('div'), basics: document.createElement('div'), price: document.createElement('div'), stock: document.createElement('div') }));
 
   const isDirty = unread.length > 0 || changedFields(saved, form).length > 0;
   const change = (part: Partial<ProductForm>) => setForm(now => ({ ...now, ...part }));
@@ -175,10 +176,17 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
       {layout === 'tabbed'
         ? <Tabs label={text('Product')} selected={tab} onSelect={open} items={[
           ...SECTION_NAMES.map(name => ({ id: name, label: text(SECTION_TEXT[name]), errors: wrongIn(name), content: <Place element={places[name]} /> })),
+          { id: 'pictures', label: text('Pictures'), content: <Place element={places.pictures} /> },
           ...(past ? [{ id: 'history', label: say('Site.Audit.History'), content: tab === 'history' ? pastOf(past.product, past.names) : null }] : []),
         ]} />
-        : <div className="host-fields">{SECTION_NAMES.map(name => <Place key={name} element={places[name]} />)}{past ? <FormSection title={say('Site.Audit.History')}><div className="lz-wide">{pastOf(past.product, past.names)}</div></FormSection> : null}</div>}
+        : <div className="host-fields">{SECTION_NAMES.map(name => <Place key={name} element={places[name]} />)}<Place element={places.pictures} />{past ? <FormSection title={say('Site.Audit.History')}><div className="lz-wide">{pastOf(past.product, past.names)}</div></FormSection> : null}</div>}
       {SECTION_NAMES.map(name => createPortal(sections[name], places[name], name))}
+      {createPortal(
+        <FormSection title={text('Pictures')} description={text(product ? 'PicturesHelp' : 'PicturesLater')}>
+          {product ? <div className="lz-wide"><Suspense fallback={<Skeleton />}><ProductPictures productId={product.ProductId} name={nameIn(reader.language, product)} /></Suspense></div> : null}
+        </FormSection>,
+        places.pictures,
+      )}
       <SaveBar dirty={isDirty} saving={isBusy} onSave={() => void save()} onDiscard={discard} />
       <ConfirmDialog open={isAsking} danger title={stringFormat(text('DeleteOne'), product ? nameIn(reader.language, product) : '')} confirmText={text('Delete')} cancelText={text('KeepOne')} onCancel={() => setAsking(false)} onConfirm={remove}>
         {text('DeleteMeaning')}
