@@ -21,8 +21,9 @@ class RolesGrid extends FilteredGrid<Role, string, { filters: string }> {
   protected override getService() { return 'Administration/Role'; }
   protected override getInitialTitle(): string { return text('Roles'); }
   protected override toRequest(words: string) { return { ContainsText: words.trim() }; }
+  protected override phoneLines(): [string, string?][] { return [['RoleName'], ['RoleKey']]; }
   protected override createColumns(): Column<Role>[] {
-    return [
+    return this.fit([
       { field: 'RoleName', name: name('RoleName'), width: 300, sortable: true, format: ({ item }) => {
         if (!item) return '';
         const open = document.createElement('button');
@@ -34,7 +35,7 @@ class RolesGrid extends FilteredGrid<Role, string, { filters: string }> {
         return open;
       } },
       { field: 'RoleKey', name: name('RoleKey'), width: 260, sortable: true, format: ({ item }) => drawn(<span dir="ltr">{item?.RoleKey}</span>) },
-    ];
+    ]);
   }
 }
 const grid = new RolesGrid({ element: '#list', filters: '' });

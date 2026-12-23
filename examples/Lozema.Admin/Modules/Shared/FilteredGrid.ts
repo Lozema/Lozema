@@ -1,10 +1,43 @@
 import { EntityGrid, type ListRequest, type ToolButton } from '@serenity-is/corelib';
+import type { Column, GridOptions } from '@serenity-is/sleekgrid';
+
+/** Decided when the page opens: a phone that is turned keeps its cards. */
+const isPhone = matchMedia('(max-width: 767px)').matches;
+const LINE = 26;
+const AROUND_LINES = 16;
 
 /** A grid whose search and filters stand above it in React. The page says what they mean for the list service. */
 export abstract class FilteredGrid<Item, Filters, Options extends { filters: Filters }> extends EntityGrid<Item, Options> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.FilteredGrid');
 
   protected abstract toRequest(filters: Filters): Pick<ListRequest, 'ContainsText' | 'EqualityFilter' | 'Criteria'>;
+
+  /** The fields of each line of a card, at its start and its end. The first one opens the record. */
+  protected abstract phoneLines(): [start: string, end?: string][];
+  /** On a phone each record is a card in one column, and nothing has to be moved sideways. The other columns still draw their parts. */
+  protected fit(columns: Column<Item>[]): Column<Item>[] {
+    if (!isPhone) return columns;
+    const lines = this.phoneLines().map(line => line.map(field => columns.find(column => column.field === field)!));
+    const card: Column<Item> = { ...lines[0]![0]!, cssClass: 'host-card-cell', format: context => {
+      const box = document.createElement('div');
+      for (const line of lines) {
+        const row = document.createElement('div');
+        for (const column of line) {
+          const part = document.createElement('div');
+          part.append(column.format!(context) as Node | string);
+          row.append(part);
+        }
+        box.append(row);
+      }
+      return box;
+    } };
+    return [...columns.filter(column => !column.field), card];
+  }
+  protected override getSlickOptions(): GridOptions {
+    const options = super.getSlickOptions();
+    return isPhone ? { ...options, forceFitColumns: true, rowHeight: this.phoneLines().length * LINE + AROUND_LINES } : options;
+  }
+  protected get isPhone(): boolean { return isPhone; }
 
   protected override getButtons(): ToolButton[] { return []; }
   protected override createQuickSearchInput() { /* see getButtons */ }

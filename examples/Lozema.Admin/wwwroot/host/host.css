@@ -93,7 +93,18 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-changes :is(th, td) { padding: var(--lozema-space-2); border-block-end: 1px solid var(--lozema-border-default); font-weight: 400; text-align: start; vertical-align: top; }
 .host-changes thead th { color: var(--lozema-text-secondary); }
 .host-changes tbody th { font-weight: 400; }
+.host-more-below > summary { inline-size: fit-content; color: var(--lozema-text-link); cursor: pointer; }
 .host-tabs { overflow-x: auto; }
+.host-tabs .lz-seg > label { flex: none; }
+@media (max-width: 767px) {
+  .host-screen .host-grid { padding: 0; border: 0; background: none; box-shadow: none; }
+  .host-screen .slick-pg .slick-pg-current { inline-size: 3em; }
+}
+/* A record as a card, on a phone. */
+.slick-row > .slick-cell.host-card-cell { padding-block: var(--lozema-space-2); line-height: 1.625rem; }
+.host-card-cell > div > div { display: flex; gap: var(--lozema-space-3); justify-content: space-between; block-size: 1.625rem; }
+.host-card-cell > div > div > * { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.host-card-cell > div > div > :last-child:not(:first-child) { flex: none; }
 .host-above { display: grid; gap: var(--lozema-space-3); }
 /* The page of one record. */
 .host-record { display: grid; gap: var(--lozema-space-4); max-inline-size: 72rem; margin-inline: auto; padding: var(--lozema-space-4) var(--lozema-space-6); }
@@ -122,6 +133,10 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
   .lz-main > .host-screen { flex: 1; min-block-size: 0; }
   .host-screen + .host-version { margin-block-start: var(--lozema-space-2); }
 }
+/* With the chart open the window is too low for both, so the page scrolls. */
+.lz-main .host-screen:has(> .host-above > [open]) { block-size: auto; }
+.lz-main .host-screen:has(> .host-above > [open]) > .host-grid { flex: none; block-size: 32rem; }
+@media (min-width: 768px) { .lz-main:has(> .host-screen > .host-above > [open]) { block-size: auto; } }
 /* A page that is one table: the table fills the window below the header and scrolls inside. On a phone the page scrolls. */
 @media (min-width: 768px) {
   .lz-main:has(> .full-height-page) { display: flex; flex-direction: column; box-sizing: border-box; block-size: calc(100dvh - var(--lozema-header-height)); min-block-size: 32rem; padding-block-end: var(--lozema-space-2); max-inline-size: none; }
