@@ -70,9 +70,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 
 ## Known weak colors
 
-In Haly White, `text-muted` on a selected row (2 pairs) and 18 pairs in Haly Blue Classic are below WCAG AA. The values are approved or locked, so they are listed in `tests/tokens/known-weak-pairs.json` and a new one stops a change.
-
-Four more weak pairs in Haly Blue Classic, for card titles and the ring of the field in use, are not in that list yet. Corrections for all of them are proposed in [development/contrast-proposal.md](development/contrast-proposal.md) and wait for the owner. No value has changed.
+The weak colors of Haly White and Haly Blue Classic were corrected on 2026-12-23 with the owner's approval; see [development/contrast-proposal.md](development/contrast-proposal.md). One weak pair is left: code text in Haly Blue Classic, found later and waiting for the owner. It is listed in `tests/tokens/known-weak-pairs.json`, and a new one stops a change.
 
 ## Waiting for the owner
 

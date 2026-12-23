@@ -82,6 +82,8 @@ These do not stop the design decision.
 | O-5 Start of production, G1 | "I explicitly authorize actual implementation to begin. Follow the updated study/v1 roadmap and its ten stages." | Commit `5ba23ab` | 2026-12-23, 05:11 UTC, project thread |
 | O-6 Design Freeze | Not given. "F-002 remains a Design Freeze blocker until verified against the actual application implementation and representative persisted audit records." | | |
 | O-7 Release | Not given. "Do not merge implementation into main without my explicit approval." | | |
+| Haly Red, official red | Chose "Logo and notification count" on the question "Choose where Haly Red uses the official red #E52405". Delete buttons and errors keep their darker red. | Pictures of the three options | 2026-12-23, 07:31:34 UTC, project thread |
+| Contrast of Haly White and Haly Blue Classic | Chose "Correct both themes" on the question "Approve the contrast corrections for these two themes?". It changes locked values in Haly Blue Classic only. | `docs/development/contrast-proposal.md` at `48b7df6` | 2026-12-23, 07:31:44 UTC, project thread |
 
 ### Still needs the owner's own words
 
