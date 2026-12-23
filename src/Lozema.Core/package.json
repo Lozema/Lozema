@@ -9,6 +9,7 @@
   "exports": {
     ".": { "types": "./index.ts", "default": "./dist/lozema-core.js" },
     "./search": { "types": "./components/search/search.ts", "default": "./dist/lozema-search.js" },
-    "./styles.css": "./dist/lozema-core.css"
+    "./styles.css": "./dist/lozema-core.css",
+    "./charts.css": "./dist/lozema-charts.css"
   }
 }

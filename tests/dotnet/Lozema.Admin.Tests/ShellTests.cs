@@ -24,6 +24,23 @@ public sealed partial class ShellTests(AdminServer server)
         }
     }
 
+    /// <summary>The quick search finds a page by its name in either language, and loads a script of its own at the first use.</summary>
+    [Theory]
+    [InlineData("ar", "Appearance")]
+    [InlineData("en", "المظهر")]
+    public async Task The_menu_holds_each_name_in_the_other_language_for_the_quick_search(string language, string other)
+    {
+        // Not a shared person: the language stays with the account.
+        server.AddPerson($"test-shell-{language}");
+        using var browser = await server.SignedInAsync($"test-shell-{language}");
+        using var chosen = await AdminServer.PostAsync(browser, "/account/language", ("language", language), ("returnUrl", "/"));
+        var html = WebUtility.HtmlDecode(await browser.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken));
+        Assert.Contains($"<a href=\"/account/appearance\" data-lz-other=\"{other}\">", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-lz-other=\"\"", html, StringComparison.Ordinal);
+        using var script = await browser.GetAsync(new Uri("/_content/Lozema/lozema-search.js", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, script.StatusCode);
+    }
+
     [Fact]
     public async Task Someone_who_is_not_signed_in_sees_no_menu()
     {
@@ -64,7 +81,7 @@ public sealed partial class ShellTests(AdminServer server)
     [InlineData(null, "")]
     public void Initials_follow_the_rule_of_the_design(string? name, string expected) => Assert.Equal(expected, ShellLook.Initials(name));
 
-    [GeneratedRegex("<nav class=\"lz-nav\".*?<a href=\"([^\"]+)\" aria-current=\"page\">", RegexOptions.Singleline)]
+    [GeneratedRegex("<nav class=\"lz-nav\".*?<a href=\"([^\"]+)\" aria-current=\"page\"[^>]*>", RegexOptions.Singleline)]
     private static partial Regex Current();
     [GeneratedRegex("<main[ >]")]
     private static partial Regex MainElement();

@@ -24,6 +24,7 @@
   }
   <link rel="stylesheet" href="~/_content/Lozema/lozema-core.css">
   <link rel="stylesheet" href="~/host/host.css">
+  <script type="module" src="~/host/account.js" asp-append-version="true"></script>
   @await RenderSectionAsync("Head", required: false)
 </head>
 @if (User.Identity?.IsAuthenticated == true)
@@ -35,12 +36,12 @@
 }
 else
 {
-<body>
+<body class="host-outside">
   <main>@RenderBody()</main>
   <footer class="host-footer">
     <form method="post" action="~/account/language" asp-antiforgery="true">
       <input type="hidden" name="returnUrl" value="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)">
-      <button name="language" value="@other" lang="@other" dir="@(other == LozemaCultures.Arabic ? "rtl" : "ltr")">@(other == LozemaCultures.Arabic ? "العربية" : "English")</button>
+      <button name="language" value="@other" lang="@other" dir="@(other == LozemaCultures.Arabic ? "rtl" : "ltr")" class="lz-btn lz-btn-quiet">@LozemaIcons.Of("globe")@(other == LozemaCultures.Arabic ? "العربية" : "English")</button>
     </form>
     <small dir="ltr">Lozema @LozemaBuild.Of(typeof(AdminHost).Assembly)</small>
   </footer>

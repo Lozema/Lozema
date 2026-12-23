@@ -5,12 +5,28 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-form input, .host-form button { min-block-size: var(--lozema-control-height); padding-inline: var(--lozema-space-3); border: 1px solid var(--lozema-border-control); border-radius: var(--lozema-radius-sm); background: var(--lozema-bg-field); color: var(--lozema-text-field); font: inherit; }
 .host-form button { margin-block-start: var(--lozema-space-2); border-color: transparent; background: var(--lozema-action-bg); color: var(--lozema-text-on-action); }
 .host-form button:hover { background: var(--lozema-action-bg-hover); }
-.host-page [role="alert"] { padding: var(--lozema-space-3); border-radius: var(--lozema-radius-sm); background: var(--lozema-danger-bg); color: var(--lozema-danger-on-bg); }
-.host-footer { padding: var(--lozema-space-4); color: var(--lozema-text-secondary); text-align: center; }
-.host-footer button { border: 0; background: none; color: var(--lozema-text-link); font: inherit; text-decoration: underline; cursor: pointer; }
+/* Before signing in: one card in the middle of the page. */
+.host-outside { display: grid; grid-template-rows: 1fr auto; min-block-size: 100dvh; }
+.host-outside > main { display: grid; align-items: center; justify-items: center; padding: var(--lozema-space-8) var(--lozema-space-4); }
+.host-sign { display: grid; gap: var(--lozema-space-4); box-sizing: border-box; inline-size: min(100%, 24rem); padding: var(--lozema-space-8) var(--lozema-space-6); border: 1px solid var(--lozema-border-subtle); border-radius: var(--lozema-radius-lg); background: var(--lozema-bg-surface); box-shadow: var(--lozema-shadow-card); }
+.host-sign :is(h1, p) { margin: 0; }
+.host-sign form { display: grid; gap: var(--lozema-space-4); }
+.host-footer { display: grid; gap: var(--lozema-space-2); justify-items: center; padding: var(--lozema-space-4); color: var(--lozema-text-secondary); }
+/* The pages of the own account. */
+.host-account { display: grid; gap: var(--lozema-space-4); max-inline-size: 44rem; }
+.host-account :is(h1, p) { margin: 0; }
+.host-account > p { color: var(--lozema-text-secondary); }
+.host-panel { display: grid; gap: var(--lozema-space-4); padding: var(--lozema-space-4); }
+.host-panel > .lz-field { max-inline-size: 24rem; }
+.host-actions { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); }
+.host-code { font-family: var(--lozema-font-number); }
+.host-key { padding: var(--lozema-space-3); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-subtle); }
+.host-codes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--lozema-space-2) var(--lozema-space-4); margin: 0; padding: var(--lozema-space-3); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-subtle); list-style: none; }
+.host-devices { margin: 0; padding: 0; list-style: none; }
+.host-devices > li { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; justify-content: space-between; padding: var(--lozema-space-3) var(--lozema-space-4); }
+.host-devices > li + li { border-block-start: 1px solid var(--lozema-border-subtle); }
+.host-devices p { color: var(--lozema-text-secondary); }
 .host-page a { color: var(--lozema-text-link); }
-.host-page [role="status"] { padding: var(--lozema-space-3); border-radius: var(--lozema-radius-sm); background: var(--lozema-success-bg); color: var(--lozema-success-on-bg); }
-.host-list { display: grid; gap: var(--lozema-space-4); margin-block: var(--lozema-space-4); padding: 0; list-style: none; }
 .host-wide { max-inline-size: 44rem; }
 .host-wide section { margin-block: var(--lozema-space-6); }
 .host-modules { margin: var(--lozema-space-3) 0 0; padding: 0; border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-sm); background: var(--lozema-bg-surface); list-style: none; }
@@ -41,9 +57,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-filters { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: end; }
 .host-filters > * { flex: 1 1 9.5rem; }
 .host-filters > .host-filter-ends { display: flex; flex: 0 0 auto; gap: var(--lozema-space-2); }
-/* The name of the table is for screen readers: the page shows it above. A cell is one line high, and a mark in it is not. */
+/* The name of the table is for screen readers: the page shows it above. */
 .host-screen .grid-title { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-.host-grid .slick-cell :is(.lz-badge, .lz-change) { line-height: 1.375rem; }
 .host-open { padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; text-decoration: underline; cursor: pointer; }
 .host-field { color: var(--lozema-text-secondary); }
 .host-line { display: flex; gap: var(--lozema-space-2); align-items: center; block-size: 100%; min-inline-size: 0; }
