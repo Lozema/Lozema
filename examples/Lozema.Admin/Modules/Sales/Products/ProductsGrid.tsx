@@ -2,7 +2,7 @@
 import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge } from '@lozema/react';
 import { GridRowSelectionMixin } from '@serenity-is/corelib';
-import type { Column } from '@serenity-is/sleekgrid';
+import type { Column, GridOptions } from '@serenity-is/sleekgrid';
 import { ListGrid } from '@lozema/bridge/list-grid';
 import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
@@ -55,6 +55,10 @@ export class ProductsGrid extends ListGrid<Product, Filters, Options> {
 
   protected override phoneLines(): [string, string?][] { return [[reader.language === 'en' ? 'EnglishName' : 'ArabicName', 'Price'], ['Code', 'Available'], [reader.language === 'en' ? 'CategoryEnglishName' : 'CategoryArabicName', 'Status']]; }
 
+  /** On a phone the price is a part of a card and changes on the page of the product. */
+  private get writesPrices(): boolean { return this.options.page.MayEdit && this.options.page.MayPrice && !this.isPhone; }
+  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: this.writesPrices }; }
+
   protected override createColumns(): Column<Product>[] {
     const { page, onOpen } = this.options;
     const english = reader.language === 'en';
@@ -71,7 +75,7 @@ export class ProductsGrid extends ListGrid<Product, Filters, Options> {
       } },
       { field: 'Code', name: productTitle('Code'), width: 130, minWidth: 112, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.Code}</span>) },
       { field: english ? 'CategoryEnglishName' : 'CategoryArabicName', name: productTitle('CategoryId'), width: 150, minWidth: 117, format: ({ item }) => item ? drawn(<bdi>{categoryOf(item)}</bdi>) : '' },
-      { field: 'Price', name: productTitle('Price'), width: 140, minWidth: 105, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Price, CURRENCY, reader)}</span>) : '' },
+      { field: 'Price', name: productTitle('Price'), width: 140, minWidth: 105, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Price, CURRENCY, reader)}</span>) : '', ...(this.writesPrices ? { toolTip: say('Site.Products.PriceHint') } : {}) },
       { field: 'Available', name: productTitle('Available'), width: 165, minWidth: 165, format: ({ item }) => item ? drawn(<StockText page={page} product={item} />) : '' },
       { field: 'Status', name: productTitle('Status'), width: 140, minWidth: 110, format: ({ item }) => item ? drawn(<span className="host-line"><StatusBadge page={page} status={item.Status} /></span>) : '' },
       { field: 'LastChanged', name: productTitle('LastChanged'), width: 160, minWidth: 150, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastChanged)}</span>) : '' },
@@ -86,6 +90,8 @@ export class ProductsGrid extends ListGrid<Product, Filters, Options> {
   protected override afterInit() {
     super.afterInit();
     const { page, onSelect } = this.options;
+    /* Loaded beside the list, which does not wait for it. */
+    if (this.writesPrices) void import('./writePrices.ts').then(({ writePrices }) => writePrices(this));
     if (!page.MayEdit && !page.MayDelete) return;
     this.selection = new GridRowSelectionMixin(this);
     this.selection.onSelectionChanged.subscribe(({ count }: { count: number }) => onSelect(count));

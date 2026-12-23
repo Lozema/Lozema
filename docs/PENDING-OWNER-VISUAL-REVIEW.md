@@ -166,6 +166,26 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a tab of the system settings, and the pages of modules at the end of the menu.
 - **Task and pull request:** module system, phase 1
 
+### 21. Prices written in the list
+
+![Arabic](review/21-prices-in-list-ar.png) ![English](review/21-prices-in-list-en.png)
+
+- **Where:** https://staging.lozema.com/products, then a double-click on a price, or F2.
+- **Question:** may a price be changed in the list of products?
+- **Built meanwhile:** yes, for those who may change prices, on a computer. A changed cell has another background and a corner until "Save" is pressed. Every change stands in the audit log.
+- **Other way:** only on the page of the product. Safer against slips, slower for many products.
+- **Task and pull request:** IM-04.4, #151
+
+### 22. Links to the sections of the Classic product page
+
+![Arabic](review/22-classic-sections-ar.png) ![English](review/22-classic-sections-en.png)
+
+- **Where:** https://staging.lozema.com/products/1, layout "Classic"
+- **Question:** should the Classic layout get a list of links to its sections, beside them?
+- **Built meanwhile:** no. The pictures show the layout as it was approved, about two screens high. The library has the part (`InPageNav`).
+- **Other way:** the links stay in sight while the page scrolls. They take width from the fields. The Tabbed layout does not need them.
+- **Task and pull request:** IM-04.3, #151
+
 ## Decided
 
 No entry yet.
