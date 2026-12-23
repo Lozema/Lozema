@@ -17,16 +17,16 @@ const MEASURE = process.env['LOZEMA_PICTURES'] !== 'before';
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 let browser: Browser;
-let records: { product: number; order: number };
+let records: { product: number; order: number; person: number };
 beforeAll(async () => {
   browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
-  records = sql(`SELECT json_build_object('product', (SELECT min("ProductId") FROM "Products"), 'order', (SELECT min("OrderId") FROM "Orders"))`);
+  records = sql(`SELECT json_build_object('product', (SELECT min("ProductId") FROM "Products"), 'order', (SELECT min("OrderId") FROM "Orders"), 'person', (SELECT "UserId" FROM "Users" WHERE "Username" = 'demo-editor'))`);
 });
 afterAll(async () => { await browser?.close(); });
 
 async function visit(scene: Scene, lang: 'ar' | 'en', size: (typeof SIZES)[number]): Promise<Page> {
   const view = { viewport: { width: size.width, height: size.height } };
-  const address = scene.address.replace('{product}', String(records.product)).replace('{order}', String(records.order));
+  const address = scene.address.replace('{product}', String(records.product)).replace('{order}', String(records.order)).replace('{person}', String(records.person));
   const nobody = scene.person === 'nobody';
   const person = scene.person === undefined || scene.person === 'nobody' ? `app-${lang}` as const : scene.person;
   const page = nobody
@@ -85,6 +85,14 @@ const faults = (page: Page, whole: boolean) => page.evaluate(async all => {
     ...(all && wide > 0 ? [`sideways scroll of ${wide}px`] : []),
   ];
 }, whole);
+
+test.runIf(MEASURE)('every page of the menu has its pictures', async () => {
+  const page = await open(browser, 'app-en', '/');
+  const menu = await page.$$eval('.lz-side a[href]', links => links.map(link => new URL((link as HTMLAnchorElement).href).pathname));
+  await page.context().close();
+  expect(menu.length).toBeGreaterThan(10);
+  expect(menu.filter(address => !SCENES.some(scene => scene.address === address))).toEqual([]);
+});
 
 test.runIf(MEASURE)('a planted fault is found in every theme', async () => {
   const page = await visit({ name: 'planted', address: '/account/profile' }, 'en', SIZES[2]!);

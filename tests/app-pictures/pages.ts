@@ -16,7 +16,7 @@ export interface Scene {
 
 const settled = (page: Page) => page.waitForLoadState('networkidle');
 
-/** Every page of the application, and the parts of it that open. `{product}` and `{order}` are the first invented records. */
+/** Every page of the application, and the parts of it that open. `{product}`, `{order}` and `{person}` are the first invented records. */
 export const SCENES: Scene[] = [
   { name: 'sign-in', address: '/account/sign-in', person: 'nobody' },
   { name: 'home', address: '/' },
@@ -29,9 +29,12 @@ export const SCENES: Scene[] = [
   { name: 'orders', address: '/orders' },
   { name: 'order', address: '/orders/{order}' },
   { name: 'people', address: '/people' },
+  { name: 'person-activity', address: '/people/{person}/activity' },
+  { name: 'invitations', address: '/invitations' },
   { name: 'roles', address: '/roles' },
   { name: 'texts', address: '/texts' },
   { name: 'settings', address: '/settings' },
+  { name: 'mail', address: '/settings/mail' },
   { name: 'audit', address: '/audit' },
   { name: 'profile', address: '/account/profile' },
   { name: 'appearance', address: '/account/appearance' },
