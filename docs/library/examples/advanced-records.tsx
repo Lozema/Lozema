@@ -101,7 +101,7 @@ export const advancedRecords: Example = t => (
     </div>
   </LozemaProvider>
 );
-export const viewerOpen: Example = t => <Pictures t={t} start="front" />;
+export const viewerOpen: Example = t => <><h1>{t('الصور', 'Images')}</h1><Pictures t={t} start="front" /></>;
 
 function Session({ t, seconds }: { t: Words; seconds: number }) {
   const [endsAt, setEndsAt] = useState(() => new Date(Date.now() + seconds * 1000).toISOString());
