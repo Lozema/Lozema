@@ -91,6 +91,7 @@ describe.each(LANGUAGES)('%s', lang => {
     await expect.poll(() => page.locator('#orders').isVisible()).toBe(true);
     expect(await page.locator('.slick-row').first().isVisible()).toBe(true);
     await page.locator('.slick-row a').first().click();
+    await beside(page).locator('.lz-track, .lz-callout').first().waitFor();
     await check(page, errors);
     await page.context().close();
   });

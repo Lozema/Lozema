@@ -107,14 +107,19 @@ async function buildAdmin() {
      A part that is loaded later takes Shared/page.tsx along, which every page has. Without it the builder cuts the common file in two, and every page grows by 1 KB. */
   const react = path.join(ROOT, 'src/Lozema.React');
   const { exports: parts } = JSON.parse(fs.readFileSync(path.join(react, 'package.json'), 'utf8'));
-  const homes = new Map();
-  for (const [, names, file] of fs.readFileSync(path.join(react, 'index.ts'), 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm))
-    for (const name of names.split(',')) homes.set(name.trim().split(' as ').at(-1), { file, own: name.trim().split(' as ')[0] });
-  /* The figures of a dashboard come without the charts of the same package file. */
-  const chartHomes = [...fs.readFileSync(path.join(react, 'charts/charts.ts'), 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm)].map(([, names, file]) => ({ names: names.split(',').map(name => name.trim()), file: path.join(react, 'charts', file) }));
-  const byFile = list => chartHomes.flatMap(({ names, file }) => {
-    const wanted = list.split(',').map(name => name.trim()).filter(name => names.includes(name));
-    return wanted.length ? [`import { ${wanted.join(', ')} } from ${JSON.stringify(file)};`] : [];
+  const homesIn = index => {
+    const homes = new Map();
+    for (const [, names, file] of fs.readFileSync(path.join(react, index), 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm))
+      for (const name of names.split(',')) homes.set(name.trim().split(' as ').at(-1), { file, own: name.trim().split(' as ')[0] });
+    return homes;
+  };
+  const homes = homesIn('index.ts');
+  /* A page with a figure does not draw a chart, so nobody takes the charts as a whole. */
+  const chartHomes = homesIn('charts/charts.ts');
+  const CHARTS = /^import \{([^}]*)\} from '@lozema\/react\/charts';/gm;
+  const straight = (names, from, folder) => names.map(name => {
+    const { own, file } = from.get(name.split(' as ')[0]);
+    return `import { ${own} as ${name.split(' as ').at(-1)} } from ${JSON.stringify(path.join(react, folder, file))};`;
   }).join(' ');
   const TAKEN = /^import \{([^}]*)\} from '(?:@lozema\/react|\.\.\/index)';/gm;
   const namesIn = list => list.split(',').map(name => name.trim()).filter(name => name && !name.startsWith('type '));
@@ -142,6 +147,20 @@ async function buildAdmin() {
       return Panel ? jsx(Panel, props) : null;
     }`;
   const isLate = file => late.has(file.replace(/\.tsx?$/, ''));
+  /* A page is in one language, so it loads the words of the components in that language only. The page frame announces the file, see _Document.cshtml. */
+  const words = path.join(react, 'shared/texts.ts');
+  const { outputFiles: [read] } = await esbuild.build({ ...shared, entryPoints: [words], format: 'esm', write: false });
+  const { texts } = await import(`data:text/javascript;base64,${Buffer.from(read.contents).toString('base64')}`);
+  const oneLanguage = {
+    name: 'words-of-one-language',
+    setup(build) {
+      build.onResolve({ filter: /^words:/ }, ({ path: name }) => ({ path: name.slice('words:'.length), namespace: 'words' }));
+      build.onLoad({ filter: /.*/, namespace: 'words' }, ({ path: language }) => ({ contents: `export default ${JSON.stringify(texts[language])}` }));
+      build.onLoad({ filter: /Lozema\.React.shared.texts\.ts$/ }, () => ({ contents: `
+        const { default: own } = await (document.documentElement.lang === 'en' ? import('words:en') : import('words:ar'));
+        export const texts = { ar: own, en: own };` }));
+    },
+  };
   const fromSource = {
     name: 'react-package-from-source',
     setup(build) {
@@ -151,16 +170,16 @@ async function buildAdmin() {
       build.onLoad({ filter: /Lozema\.React.index\.ts$/ }, ({ path: file }) => ({ loader: 'ts', contents: fs.readFileSync(file, 'utf8').replace(/^export .* from '([^']+)';$/gm, (line, from) => (isRareFile(from) ? '' : line)) }));
       build.onLoad({ filter: /(Modules|Lozema\.React).*\.tsx?$/ }, ({ path: file }) => ({
         loader: file.endsWith('x') ? 'tsx' : 'ts',
-        contents: (isLate(file) ? `import ${JSON.stringify(path.join(modules, 'Shared/page.tsx'))}; ` : '') + fs.readFileSync(file, 'utf8').replace(/^import \{([^}]*)\} from '@lozema\/react\/charts';/gm, (_, list) => byFile(list)).replace(TAKEN, (_, list) => {
+        contents: (isLate(file) ? `import ${JSON.stringify(path.join(modules, 'Shared/page.tsx'))}; ` : '') + fs.readFileSync(file, 'utf8').replace(CHARTS, (_, list) => straight(namesIn(list), chartHomes, 'charts')).replace(TAKEN, (_, list) => {
           const names = namesIn(list);
           const common = names.filter(name => !isRare(name));
-          return [...(common.length ? [`import { ${common.join(', ')} } from '@lozema/react';`] : []), ...names.filter(isRare).map(name => `import { ${homeOf(name).own} as ${name.split(' as ').at(-1)} } from ${JSON.stringify(path.join(react, homeOf(name).file))};`)].join(' ');
+          return [...(common.length ? [`import { ${common.join(', ')} } from '@lozema/react';`] : []), straight(names.filter(isRare), homes, '')].join(' ');
         }),
       }));
     },
   };
   /* Scripts of the type module are always read as UTF-8, so Arabic needs no escapes. */
-  await esbuild.build({ ...shared, charset: 'utf8', entryPoints: pages.map(file => path.join(dir, 'Modules', file)), outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromPage, fromSource] });
+  await esbuild.build({ ...shared, entryPoints: [...pages.map(file => ({ in: path.join(dir, 'Modules', file), out: file.replace(/\.tsx?$/, '') })), ...Object.keys(texts).map(language => ({ in: `words:${language}`, out: `words/${language}` }))], outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, charset: 'utf8', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromPage, oneLanguage, fromSource] });
 }
 
 const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildExamples, 'docs/library/examples/main.tsx'], [buildBridge, 'src/Lozema.Bridge/index.css'], [buildAdmin, 'examples/Lozema.Admin/package.json']];

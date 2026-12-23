@@ -1,8 +1,10 @@
 # Staging
 
-**State: the package and its deployment are ready and tested; nothing is deployed yet.** The owner wants an existing Linux server and prefers the name `staging.lozema.com`; the setup of the server is in progress.
+**State: running since 2026-12-23 at https://staging.lozema.com, behind a password of the server.** Every page: [STAGING-MAP.md](../STAGING-MAP.md).
 
 Every change of `develop` publishes the admin application, starts it as a staging server does and keeps the package for 14 days as `staging-<commit>` in the run's artifacts. The page footer shows the version and the commit.
+
+The package also holds the component library and the theme editor in the folder `library`. The application shows them at `/library`, and only when `ASPNETCORE_ENVIRONMENT` is `Staging`. They need no sign-in of the application, so the password before the application protects them.
 
 ## What the server needs
 

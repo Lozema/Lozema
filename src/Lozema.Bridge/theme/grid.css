@@ -98,6 +98,9 @@
 .align-left:is(.slick-cell, .slick-header-column, .slick-footerrow-column) {
   text-align: start;
 }
+.slick-row:not(.slick-group):hover > .slick-cell:not(.selected, .editable, .invalid) {
+  background: var(--lozema-bg-hover);
+}
 .slick-cell.active {
   box-shadow: none;
   outline: 2px solid var(--lozema-border-focus);

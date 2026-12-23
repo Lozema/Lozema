@@ -12,6 +12,10 @@
 <div class="host-screen">
   <header>
     <h1>@OrderTexts.Title.ToString(Texts)</h1>
+    @if (Model.MayEdit)
+    {
+      <a class="lz-btn lz-btn-main host-add" href="~/orders/new">@LozemaIcons.Of("plus")@OrderTexts.Add.ToString(Texts)</a>
+    }
   </header>
   <div id="filters" class="host-above"></div>
   <div class="host-split">
