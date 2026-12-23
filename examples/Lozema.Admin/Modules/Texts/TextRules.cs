@@ -25,12 +25,22 @@ public static partial class TextRules
                 ? TextManagerTexts.NoPlaceholders.ToString(texts)
                 : string.Format(CultureInfo.CurrentCulture, TextManagerTexts.Placeholders.ToString(texts), string.Join(" ", needed));
 
-        return Tag().IsMatch(text) && !Tag().IsMatch(shipped) ? TextManagerTexts.NoHtml.ToString(texts) : null;
+        return OnlyTagsOf(shipped, text) ? null : TextManagerTexts.NoHtml.ToString(texts);
+    }
+
+    /// <summary>A few texts are shown as HTML. Each tag must stand in the shipped text letter for letter, so nobody can add an attribute or a script.</summary>
+    private static bool OnlyTagsOf(string shipped, string text)
+    {
+        var allowed = Tag().Matches(shipped).Select(m => m.Value).ToHashSet(StringComparer.Ordinal);
+        return !TagStart().IsMatch(Tag().Replace(text, m => allowed.Contains(m.Value) ? "" : m.Value));
     }
 
     [GeneratedRegex(@"\{(\w+)[^{}]*\}")]
     private static partial Regex Placeholder();
 
-    [GeneratedRegex("<[a-zA-Z/!?]")]
+    [GeneratedRegex("""<[a-zA-Z/!?](?:"[^"]*"|'[^']*'|[^'">])*>""")]
     private static partial Regex Tag();
+
+    [GeneratedRegex("<[a-zA-Z/!?]")]
+    private static partial Regex TagStart();
 }

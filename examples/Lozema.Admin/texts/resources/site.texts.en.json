@@ -284,7 +284,7 @@
       "TooLong": "The text is longer than {0} characters.",
       "Placeholders": "The text must contain these placeholders as they are: {0}",
       "NoPlaceholders": "This text uses no placeholders in curly braces.",
-      "NoHtml": "HTML tags cannot be written in a text.",
+      "NoHtml": "A text can only hold the HTML tags of the original text, unchanged.",
       "ShowAll": "All texts"
     }
   },

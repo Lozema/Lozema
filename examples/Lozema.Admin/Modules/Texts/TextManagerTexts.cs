@@ -29,5 +29,5 @@ public static class TextManagerTexts
     public static readonly LocalText TooLong = "النص أطول من {0} حرف.";
     public static readonly LocalText Placeholders = "يجب أن يحتوي النص على هذه الرموز كما هي: {0}";
     public static readonly LocalText NoPlaceholders = "لا يستخدم هذا النص رموزًا بين قوسين معقوفين.";
-    public static readonly LocalText NoHtml = "لا يمكن كتابة وسوم HTML في النص.";
+    public static readonly LocalText NoHtml = "لا يقبل النص من وسوم HTML إلا الموجود في النص الأصلي كما هو.";
 }

@@ -108,6 +108,21 @@ public sealed partial class TextTests : IAsyncLifetime
         Assert.Equal(0, await database.ReadAsync<long>("""SELECT count(*) FROM "SavedTexts" """));
     }
 
+    [Theory]
+    [InlineData("<b>احفظ</b> الطلب", true)]
+    [InlineData("احفظ الطلب", true)]
+    [InlineData("الكمية < 5", true)]
+    [InlineData("<a href=\"/orders\">الطلبات</a>", true)]
+    [InlineData("<script>alert(1)</script>", false)]
+    [InlineData("<b onclick=\"alert(1)\">احفظ</b>", false)]
+    [InlineData("<a href=\"javascript:alert(1)\">الطلبات</a>", false)]
+    [InlineData("<img src=x onerror=alert(1)>", false)]
+    [InlineData("<img src=x onerror=alert(1) ", false)]
+    [InlineData("<scr<b>ipt>alert(1)</scr</b>ipt>", false)]
+    [InlineData("<b/onclick=alert(1)>احفظ</b>", false)]
+    public void A_text_holds_only_the_tags_of_the_shipped_text(string text, bool allowed) =>
+        Assert.Equal(allowed, TextRules.Refuse(text, "<b>Save</b> the order, see <a href=\"/orders\">orders</a>", NullTextLocalizer.Instance) is null);
+
     [Fact]
     public async Task A_refused_language_leaves_the_other_unchanged_too()
     {
