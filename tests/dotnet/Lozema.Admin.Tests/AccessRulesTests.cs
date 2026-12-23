@@ -1,10 +1,13 @@
 using System.Net;
+using System.Security.Claims;
 using System.Text.Json;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Host.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Serenity;
 using Serenity.Abstractions;
+using Serenity.Data;
+using Serenity.Services;
 using Xunit;
 
 namespace Lozema.Admin.Tests;
@@ -72,36 +75,69 @@ public sealed class AccessRulesTests(AdminServer server)
         await RefusedAsync(officer, "UserPermission/Update", new { UserId = person, Rights = new Dictionary<string, bool>() }, "MoreThanOwn");
     }
 
-    /// <summary>Two administrators remove each other at the same moment. Its own database, because it must be the last two.</summary>
+    /// <summary>
+    /// Two administrators remove each other. The second one starts while the first has changed the tables and not finished, so
+    /// without a common lock each would still see the other. Its own database, because these must be the last two.
+    /// </summary>
     [Fact]
     public async Task One_active_administrator_always_remains()
     {
         await using var alone = new AdminServer();
         await alone.InitializeAsync();
         alone.AddPerson("test-second-admin");
-        using var first = await alone.SignedInAsync(AdminServer.Administrator);
         var one = await alone.Database.ReadAsync<int>($"""SELECT "UserId" FROM "Users" WHERE "Username" = '{AdminServer.Administrator}'""");
         var two = await alone.Database.ReadAsync<int>("""SELECT "UserId" FROM "Users" WHERE "Username" = 'test-second-admin'""");
-        var role = await alone.Database.ReadAsync<int>($"""SELECT "RoleId" FROM "Roles" WHERE "RoleKey" = '{RoleKeys.Administrator}'""");
-        for (var round = 0; round < 5; round++)
+        await alone.Database.ReadAsync<int>($"""
+            INSERT INTO "UserRoles" ("UserId", "RoleId") SELECT {two}, "RoleId" FROM "Roles" WHERE "RoleKey" = '{RoleKeys.Administrator}'
+            """);
+
+        Task? second = null;
+        Change(actor: one, person: two, whileOpen: () =>
         {
-            await alone.Database.ReadAsync<int>($"""
-                UPDATE "Users" SET "IsActive" = 1;
-                INSERT INTO "UserRoles" ("UserId", "RoleId") VALUES ({one}, {role}), ({two}, {role}) ON CONFLICT DO NOTHING;
-                """);
-            foreach (var row in new[] { UserRow.Fields.GenerationKey, UserRoleRow.Fields.GenerationKey, UserPermissionRow.Fields.GenerationKey })
-                alone.Services.GetRequiredService<ITwoLevelCache>().ExpireGroupItems(row);
-            using var a = await alone.SignedInAsync(AdminServer.Administrator);
-            using var b = await alone.SignedInAsync("test-second-admin");
-            var answers = await Task.WhenAll(
-                CallAsync(a, "UserRole/Update", new { UserId = two, Roles = Array.Empty<int>() }),
-                CallAsync(b, "User/Update", new { EntityId = one, Entity = new { IsActive = 0 } }));
-            Assert.Equal(1L, await alone.Database.ReadAsync<long>($"""
-                SELECT count(*) FROM "Users" u JOIN "UserRoles" l USING ("UserId") WHERE u."IsActive" = 1 AND l."RoleId" = {role}
-                """));
-            Assert.Contains(answers, x => x.Status == HttpStatusCode.OK);
-            Assert.Contains(answers, x => x.Status != HttpStatusCode.OK);
+            second = Task.Run(() => Change(actor: two, person: one, whileOpen: () => { }));
+            Assert.False(second.Wait(TimeSpan.FromSeconds(1)), "The second change did not wait for the first.");
+        });
+        await Assert.ThrowsAsync<ValidationError>(() => second!);
+        Assert.Equal(one, await alone.Database.ReadAsync<int>($"""
+            SELECT u."UserId" FROM "Users" u JOIN "UserRoles" l USING ("UserId") JOIN "Roles" r USING ("RoleId")
+            WHERE u."IsActive" = 1 AND r."RoleKey" = '{RoleKeys.Administrator}'
+            """));
+
+        void Change(int actor, int person, Action whileOpen)
+        {
+            var rules = ActivatorUtilities.CreateInstance<AccessRules>(alone.Services, new Actor(actor));
+            using var connection = alone.Services.GetRequiredService<ISqlConnections>().NewFor<UserRow>();
+            using var work = new UnitOfWork(connection);
+            rules.ChangePerson(work, person, () =>
+            {
+                connection.Execute("""DELETE FROM "UserRoles" WHERE "UserId" = @person""", new { person });
+                whileOpen();
+            });
+            work.Commit();
         }
+    }
+
+    /// <summary>Somebody whose account was switched off a moment ago still has a request on its way.</summary>
+    [Fact]
+    public async Task The_last_administrator_cannot_be_switched_off_by_a_switched_off_one()
+    {
+        await using var alone = new AdminServer();
+        await alone.InitializeAsync();
+        alone.AddPerson("test-off-admin");
+        await alone.Database.ReadAsync<int>($"""
+            INSERT INTO "UserRoles" ("UserId", "RoleId") SELECT u."UserId", r."RoleId" FROM "Users" u, "Roles" r
+            WHERE u."Username" = 'test-off-admin' AND r."RoleKey" = '{RoleKeys.Administrator}';
+            UPDATE "Users" SET "IsActive" = 0 WHERE "Username" = 'test-off-admin';
+            """);
+        var off = await alone.Database.ReadAsync<int>("""SELECT "UserId" FROM "Users" WHERE "Username" = 'test-off-admin'""");
+        var last = await alone.Database.ReadAsync<int>($"""SELECT "UserId" FROM "Users" WHERE "Username" = '{AdminServer.Administrator}'""");
+
+        var rules = ActivatorUtilities.CreateInstance<AccessRules>(alone.Services, new Actor(off));
+        using var connection = alone.Services.GetRequiredService<ISqlConnections>().NewFor<UserRow>();
+        using var work = new UnitOfWork(connection);
+        var error = Assert.Throws<ValidationError>(() => rules.ChangePerson(work, last, () =>
+            connection.Execute("""UPDATE "Users" SET "IsActive" = 0 WHERE "UserId" = @last""", new { last })));
+        Assert.Equal("LastAdministrator", error.ErrorCode);
     }
 
     [Fact]
@@ -211,5 +247,11 @@ public sealed class AccessRulesTests(AdminServer server)
     {
         using var answer = await AdminServer.CallAsync(browser, "/Services/Administration/" + service, JsonSerializer.Serialize(request));
         return (answer.StatusCode, await answer.Content.ReadAsStringAsync());
+    }
+
+    private sealed class Actor(int userId) : IUserAccessor
+    {
+        public ClaimsPrincipal User { get; } = new(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, userId.ToString(System.Globalization.CultureInfo.InvariantCulture))], "Test"));
     }
 }
