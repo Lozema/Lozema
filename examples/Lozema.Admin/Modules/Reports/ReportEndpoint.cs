@@ -13,7 +13,7 @@ public sealed class ReportRequest : ServiceRequest
     public DateOnly? To { get; set; }
     /// <summary>Where the reader is, such as Asia/Riyadh.</summary>
     public string? TimeZone { get; set; }
-    /// <summary>A cancelled order is no sale, so it is counted only when asked for.</summary>
+    /// <summary>A cancelled order is no sale, so it is counted only when asked for. A draft is never counted.</summary>
     public bool WithCancelled { get; set; }
 }
 
@@ -57,7 +57,7 @@ public sealed class ReportEndpoint(ITextLocalizer texts) : ServiceEndpoint
 {
     /// <summary>More rows are refused, and never cut off without a word.</summary>
     public const int Most = 20_000;
-    private const string Counted = """o."OrderDate" >= @start AND o."OrderDate" < @end AND (@withCancelled OR o."Status" <> @cancelled)""";
+    private const string Counted = """o."OrderDate" >= @start AND o."OrderDate" < @end AND o."Status" <> @draft AND (@withCancelled OR o."Status" <> @cancelled)""";
 
     [HttpPost]
     public ReportResponse<OrderReportRow> Orders(IDbConnection connection, ReportRequest request) => Read<OrderReportRow>(connection, request, $"""
@@ -87,6 +87,7 @@ public sealed class ReportEndpoint(ITextLocalizer texts) : ServiceEndpoint
             end = FigurePeriod.StartOf(to.AddDays(1), zone),
             zone = zone.Id,
             withCancelled = request.WithCancelled,
+            draft = OrderStatus.New,
             cancelled = OrderStatus.Cancelled,
             most = Most + 1,
         }).ToList();

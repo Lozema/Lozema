@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { fieldName, NO_FILTERS, readFilters, toRequest, valueName, writeFilters, type Names } from './entries.ts';
+import { daysNeedArchive, fieldName, NO_FILTERS, readFilters, toRequest, valueName, writeFilters, type Names } from './entries.ts';
 
 test('days are those of the reader, both ends included, also when the clocks change', () => {
   const days = { ...NO_FILTERS, from: '2026-12-22', to: '2026-12-22' };
@@ -10,7 +10,7 @@ test('days are those of the reader, both ends included, also when the clocks cha
 });
 
 test('filters work together and come back from the address', () => {
-  const all = { ...NO_FILTERS, q: 'كرسي 50%', person: '7', action: 'Update', type: 'Sales.Product', from: '2026-12-01', to: '2026-12-22' };
+  const all = { ...NO_FILTERS, q: 'كرسي 50%', person: '7', action: 'Update', type: 'Sales.Product', from: '2026-12-01', to: '2026-12-22', archive: 'yes' };
   expect(readFilters(writeFilters(all))).toEqual(all);
   expect(toRequest({ ...all, asked: { text: 'كرسي 50%', filters: [{ field: 'IPAddress', is: 'has', values: ['10.'] }] } }, 'UTC')).toMatchObject({ ContainsText: 'كرسي 50%', EqualityFilter: { UserId: '7', Action: 'Update', RecordType: 'Sales.Product' }, Criteria: [expect.anything(), 'and', [['IPAddress'], 'like', '%10.%']] });
   expect(writeFilters(NO_FILTERS)).toBe('');
@@ -24,4 +24,13 @@ test('a name comes from the entry, then from the list of values, and an unknown 
   expect(valueName(names, 'Sales.Product', { Field: 'CategoryId', Type: 'number', Old: 3, New: 4, OldText: 'ورق', NewText: 'Tools' }, 4)).toBe('Tools');
   expect(valueName(names, 'Administration.Role', { Field: 'Rights', Type: 'text', New: 'Orders:View' }, 'Orders:View')).toBe('See orders');
   expect([fieldName(names, 'Sales.Order', 'Status'), fieldName(names, 'Administration.Role', 'Rights'), fieldName(names, 'Old.Type', 'Gone')]).toEqual(['Status', 'Permission', 'Gone']);
+});
+
+test('days older than 12 months are looked for in the archive too', () => {
+  const now = new Date('2026-12-22T22:30:00Z');
+  const needs = (from: string | null, to: string | null, zone = 'Asia/Riyadh') => daysNeedArchive({ from, to }, zone, now);
+  /* In Riyadh it is the 23rd already. */
+  expect([needs('2025-12-23', null), needs('2025-12-24', null), needs('2025-12-23', null, 'UTC')]).toEqual([true, false, false]);
+  expect([needs(null, null), needs(null, '2025-06-01'), needs(null, '2026-12-01'), needs('2021-01-01', '2026-12-01')]).toEqual([false, true, false, true]);
+  expect([toRequest(NO_FILTERS, 'UTC').WithArchive, toRequest({ ...NO_FILTERS, archive: 'yes' }, 'UTC').WithArchive, toRequest({ ...NO_FILTERS, from: '2020-01-01' }, 'UTC').WithArchive]).toEqual([false, true, true]);
 });

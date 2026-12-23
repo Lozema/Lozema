@@ -4,7 +4,7 @@ import { gridPageInit } from '@serenity-is/corelib';
 import type { Column } from '@serenity-is/sleekgrid';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { FilteredGrid } from '../../Shared/FilteredGrid.ts';
+import { ListGrid } from '@lozema/bridge/list-grid';
 import { drawn, inPage, momentText, say } from '../../Shared/page.tsx';
 import { LETTERS, STATES, type Invitation, type InvitationState } from '../invitations.ts';
 
@@ -19,7 +19,7 @@ const TONES: Record<InvitationState, Tone | undefined> = { pending: 'warning', e
 interface Filters { words: string; state: string | null }
 
 /** A press on the name opens the invitation. */
-class InvitationsGrid extends FilteredGrid<Invitation, Filters, { filters: Filters }> {
+class InvitationsGrid extends ListGrid<Invitation, Filters, { filters: Filters }> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Administration.InvitationsGrid');
   protected override getIdProperty() { return 'InvitationId'; }
   protected override getService() { return 'Administration/Invitation'; }

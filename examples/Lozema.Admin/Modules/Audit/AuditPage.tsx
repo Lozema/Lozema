@@ -8,11 +8,11 @@ import { AuditGrid } from './AuditGrid.tsx';
 import { entryFields, readFilters, writeFilters, type Entry, type Filters, type Names } from './entries.ts';
 import { ExportMenu } from '../Shared/ExportMenu.tsx';
 import { inPage, pageData } from '../Shared/page.tsx';
-import { ListViews, withAsked } from '../Shared/tools.tsx';
+import { ListColumnFilters, ListViews, withAsked } from '../Shared/tools.tsx';
 import { useViews } from '../Shared/useViews.ts';
 import { openingOf, type Shown, type ViewsData } from '../Shared/views.ts';
 
-const { Names: names, Views: views } = pageData<{ Names: Names; Views: ViewsData }>();
+const { Names: names, Views: views, MaySeePeople: maySeePeople = false } = pageData<{ Names: Names; Views: ViewsData; MaySeePeople?: boolean }>();
 const EntryPanel = lazy(() => import('./EntryPanel.tsx'));
 const opening = openingOf(location.search, views);
 const fields = entryFields(title, names);
@@ -33,7 +33,7 @@ gridPageInit(grid);
 function OpenEntry() {
   const entry = useSyncExternalStore(opened.subscribe, () => opened.entry);
   return entry && (
-    <Suspense><EntryPanel names={names} entry={entry} onClose={() => opened.set(null)} /></Suspense>
+    <Suspense><EntryPanel names={names} maySeePeople={maySeePeople} entry={entry} onClose={() => opened.set(null)} /></Suspense>
   );
 }
 
@@ -52,6 +52,7 @@ function AuditTop({ people }: { people: readonly Person[] }) {
       <>
         <ListViews list="audit" data={views} fields={fields} view={view} shown={{ address: writeFilters(filters), sort: [] }} tidy={address => writeFilters(readFilters(address))} onView={(id, shown) => void openView(id, shown)} />
         <ExportMenu service="Audit/AuditEntry/Export" request={() => grid.exportRequest()} />
+        <ListColumnFilters grid={grid} fields={fields} asked={filters.asked} onChange={part => show({ ...filters, ...part })} />
       </>
     )} />
   );

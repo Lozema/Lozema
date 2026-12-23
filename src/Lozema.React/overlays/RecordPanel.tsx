@@ -9,6 +9,8 @@ import { ConfirmDialog, useCloseGuard } from './Dialog';
 export interface RecordPanelProps {
   /** The name of the record, or "New order". It is the heading of the page. */
   title: string;
+  /** 2 when the page has a heading of its own, such as a list with the record beside it. */
+  level?: 1 | 2;
   /** Beside the name, such as a badge. */
   status?: ReactNode;
   /** Can be read but not changed: there is nothing to save or delete. */
@@ -28,18 +30,19 @@ export interface RecordPanelProps {
 }
 
 /* It receives the focus when a record opens, also in the same place, so its name is read out. */
-function RecordTitle({ title }: { title: string }) {
+function RecordTitle({ title, level }: { title: string; level: 1 | 2 }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const Heading = `h${level}` as const;
   useEffect(() => heading.current?.focus(), []);
   return (
-    <h1 ref={heading} tabIndex={-1}>
+    <Heading ref={heading} tabIndex={-1}>
       {title}
-    </h1>
+    </Heading>
   );
 }
 
 /** One record in the page. Ctrl or Command and S saves. See `useAddress` for the address of the record. */
-export function RecordPanel({ title, status, readOnly = false, dirty = false, onSave, onDelete, onClose, onPrevious, onNext, side, children }: RecordPanelProps) {
+export function RecordPanel({ title, level = 1, status, readOnly = false, dirty = false, onSave, onDelete, onClose, onPrevious, onNext, side, children }: RecordPanelProps) {
   const texts = useTexts();
   const [isSaving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,13 +89,14 @@ export function RecordPanel({ title, status, readOnly = false, dirty = false, on
     <article className="lz-record">
       <header className="lz-record-head">
         <IconButton icon="back" label={texts.backToList} onClick={() => go(onClose)} />
-        <RecordTitle key={title} title={title} />
+        <RecordTitle key={title} title={title} level={level} />
         {status}
         <div className="lz-record-actions">
           {onPrevious || onNext ? (
             <>
-              <IconButton icon="back" label={texts.previousRecord} disabled={!onPrevious} onClick={() => onPrevious && go(onPrevious)} />
-              <IconButton icon="next" label={texts.nextRecord} disabled={!onNext} onClick={() => onNext && go(onNext)} />
+              {/* Above, because the pointer goes on to the buttons of the record below. */}
+              <IconButton icon="back" side="block-start" label={texts.previousRecord} disabled={!onPrevious} onClick={() => onPrevious && go(onPrevious)} />
+              <IconButton icon="next" side="block-start" label={texts.nextRecord} disabled={!onNext} onClick={() => onNext && go(onNext)} />
             </>
           ) : null}
           {onDelete && !readOnly ? (

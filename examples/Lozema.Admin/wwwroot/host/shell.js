@@ -61,4 +61,24 @@ bell?.addEventListener('toggle', async ({ newState }) => {
     list.replaceChildren(problem);
   }
 });
+
+/* ---------- the end of the session ---------- */
+const session = new URL('../account/session', import.meta.url);
+/* How many seconds before the end people are told. */
+const WARN_BEFORE = 120;
+const later = seconds => setTimeout(watchSession, seconds * 1000);
+/* Asking does not count as use, so the server can be asked at any time. */
+async function watchSession() {
+  try {
+    const { secondsLeft } = await (await fetch(session)).json();
+    if (secondsLeft > WARN_BEFORE) return later(secondsLeft - WARN_BEFORE + 1);
+    const { showSessionNotice } = await import('../pages/session/sessionNotice.js');
+    return showSessionNotice({ session, secondsLeft, warnBefore: WARN_BEFORE, token: () => decodeURIComponent(cookie('CSRF-TOKEN') ?? ''), onLonger: () => later(1) });
+  } catch {
+    /* No connection. */
+    return later(60);
+  }
+}
+/* The shortest session has 15 minutes, and opening this page was use. */
+later(300);
 startShell();

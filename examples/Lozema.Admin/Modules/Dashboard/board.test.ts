@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { added, moved, resized, standardOf, toStore, without, type Board, type PartKey } from './board.ts';
 
-const ALL: PartKey[] = ['sales', 'orders', 'average', 'chart', 'latest', 'status', 'categories', 'restock', 'activity'];
+const ALL: PartKey[] = ['sales', 'orders', 'average', 'chart', 'latest', 'status', 'progress', 'categories', 'restock', 'enough', 'activity'];
 const keys = (board: Board) => board.map(part => part.Key).join(' ');
 
 test('the standard dashboard holds only what the person may see', () => {

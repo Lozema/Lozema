@@ -9,6 +9,7 @@
   "exports": {
     ".": "./dist/lozema-bridge.js",
     "./lists": { "types": "./lists.ts", "default": "./dist/lozema-bridge-lists.js" },
+    "./list-grid": { "types": "./list-grid.ts", "default": "./dist/lozema-bridge-list-grid.js" },
     "./react": { "types": "./react/index.ts", "default": "./dist/lozema-bridge-react.js" },
     "./rows": { "types": "./rows.ts", "default": "./dist/lozema-bridge-rows.js" },
     "./global.js": "./dist/lozema-bridge.global.js",
@@ -21,12 +22,18 @@
     "@lozema/core": "workspace:*",
     "flatpickr": "4.6.13"
   },
+  "devDependencies": {
+    "@serenity-is/corelib": "10.19.0",
+    "@serenity-is/sleekgrid": "10.19.0"
+  },
   "peerDependencies": {
+    "@serenity-is/corelib": "^10.19.0",
     "@lozema/react": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
+    "@serenity-is/corelib": { "optional": true },
     "@lozema/react": { "optional": true },
     "react": { "optional": true },
     "react-dom": { "optional": true }

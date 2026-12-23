@@ -60,6 +60,23 @@ Tables have a density of their own, `data-grid-density` on the root element: `co
 
 A condition that a text contains something is sent as `like`. PostgreSQL then compares the letters as they are; `SearchListHandler` of `examples/Lozema.Admin` follows the Arabic rules instead. The orders page there uses both functions.
 
+## A list with its own controls
+
+`ListGrid` from `@lozema/bridge/list-grid` is the list of a page whose search and filters stand above it in React. It extends `EntityGrid` of the framework, so columns, paging and permissions work as they do there. A page writes a subclass:
+
+| Member | What it does |
+| --- | --- |
+| `toRequest(filters)` | Says what the filters of the page mean for the list service. Required |
+| `phoneLines()` | The fields of each line of a card. Below 768 pixels a record is a card and nothing has to be moved sideways. Required |
+| `fit(columns)` | Shares out the width. A column gives way down to its `minWidth`, so the last one is not cut |
+| `conditionOf(field)` | The name of a condition, for a column whose field is called otherwise |
+| `filterBy`, `prepare`, `groupBy` | Ask again with other filters; set filters and order before the first request; group by columns |
+| `order`, `hearOrder` | The order that the reader chose, for an address or a saved view |
+| `hearHeaders` | Calls with each header, for controls such as `ColumnFilter` |
+| `exportRequest` | What the list shows now on all its pages |
+
+The number of rows on a page is kept on the device, for every list. The lists of `examples/Lozema.Admin` are built on it.
+
 ## What the form adapter does
 
 It watches the page for the forms, editors and toolbars of the framework and repairs what a style sheet cannot. The form still comes from the C# class; nothing is declared twice.

@@ -21,11 +21,12 @@ public sealed class ReportTests(AdminServer server)
             .UseEnvironment("Staging").ConfigureAppConfiguration(settings => settings.AddInMemoryCollection([new("Database:AllowDemoData", "true")])));
         factory.Services.GetRequiredService<FirstAdministrator>().Create("test-first", null);
         var password = factory.Services.GetRequiredService<DemoData>().Add(null)!;
-        // At the edges of a day in Riyadh, one of them cancelled. A line of a product that is gone belongs to the report too.
+        // At the edges of a day in Riyadh, one of them cancelled and one a draft. A line of a product that is gone belongs to the report too.
         await database.ReadAsync<int>("""
             INSERT INTO "Orders" ("CustomerName", "OrderDate", "Status", "Payment", "Total", "InsertDate", "InsertUserId") VALUES
-            ('حافة', '2024-03-09T20:59:59Z', 'new', 'cash', 1000.01, now(), 0), ('حافة', '2024-03-09T21:00:00Z', 'new', 'cash', 2000.02, now(), 0),
-            ('حافة', '2024-03-10T20:59:59Z', 'cancelled', 'card', 4000.04, now(), 0), ('حافة', '2024-03-10T21:00:00Z', 'new', 'cash', 8000.08, now(), 0);
+            ('حافة', '2024-03-09T20:59:59Z', 'confirmed', 'cash', 1000.01, now(), 0), ('حافة', '2024-03-09T21:00:00Z', 'confirmed', 'cash', 2000.02, now(), 0),
+            ('حافة', '2024-03-10T20:59:59Z', 'cancelled', 'card', 4000.04, now(), 0), ('حافة', '2024-03-10T21:00:00Z', 'confirmed', 'cash', 8000.08, now(), 0),
+            ('حافة', '2024-03-09T21:00:00Z', 'new', 'cash', 16000.16, now(), 0);
             INSERT INTO "OrderLines" ("OrderId", "ProductId", "Quantity", "Price") SELECT "OrderId", NULL, 3, 1.25 FROM "Orders" WHERE "CustomerName" = 'حافة'
             """);
 
@@ -34,7 +35,7 @@ public sealed class ReportTests(AdminServer server)
         (await AdminServer.SignInAsync(viewer, "demo-viewer", password)).Dispose();
 
         var one = await RowsAsync("Orders", "2024-03-10", "2024-03-10", false);
-        Assert.Equal(["2024-03-10 new cash 1 2000.02"], one.Select(r => $"{Text(r, "Day")} {Text(r, "Status")} {Text(r, "Payment")} {r.GetProperty("Orders")} {Money(r, "Total")}"));
+        Assert.Equal(["2024-03-10 confirmed cash 1 2000.02"], one.Select(r => $"{Text(r, "Day")} {Text(r, "Status")} {Text(r, "Payment")} {r.GetProperty("Orders")} {Money(r, "Total")}"));
         Assert.Equal(6000.06m, (await RowsAsync("Orders", "2024-03-10", "2024-03-10", true)).Sum(r => r.GetProperty("Total").GetDecimal()));
         var gone = Assert.Single(await RowsAsync("Products", "2024-03-10", "2024-03-11", false));
         Assert.Equal(("2024-03", 2, 6, 7.50m), (Text(gone, "Month"), gone.GetProperty("Lines").GetInt32(), gone.GetProperty("Quantity").GetInt32(), gone.GetProperty("Amount").GetDecimal()));
@@ -43,7 +44,7 @@ public sealed class ReportTests(AdminServer server)
         foreach (var cancelled in new[] { false, true })
         {
             const string from = "2024-01-01", to = "2030-12-31";
-            var where = cancelled ? "true" : """o."Status" <> 'cancelled'""";
+            var where = cancelled ? """o."Status" <> 'new'""" : """o."Status" NOT IN ('new', 'cancelled')""";
             var orders = await RowsAsync("Orders", from, to, cancelled);
             Assert.Equal(await database.ReadAsync<string>($"""
                 SELECT string_agg(concat_ws(' ', "Status", "Payment", n, total), '|' ORDER BY "Status" COLLATE "C", "Payment" COLLATE "C") FROM (

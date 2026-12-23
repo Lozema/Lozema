@@ -3,7 +3,7 @@ import { formatLongDate, formatNumber, fromMoment } from '@lozema/core';
 import type { Column } from '@serenity-is/sleekgrid';
 import { fieldName, toRequest, type Entry, type Filters, type Names } from './entries.ts';
 import { ActionBadge, EntryChange } from './EntryChange.tsx';
-import { FilteredGrid } from '../Shared/FilteredGrid.ts';
+import { ListGrid } from '@lozema/bridge/list-grid';
 import { drawn, momentText, reader, say, zone } from '../Shared/page.tsx';
 
 interface Options { names: Names; filters: Filters; onOpen: (entry: Entry) => void }
@@ -13,7 +13,7 @@ const WHOLE_LIST = '*';
 const dayOf = (entry: Entry): string => fromMoment(entry.Time, zone).date;
 
 /** The entries, newest first, under the day of the reader on which they happened. */
-export class AuditGrid extends FilteredGrid<Entry, Filters, Options> {
+export class AuditGrid extends ListGrid<Entry, Filters, Options> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Audit.AuditGrid');
 
   protected override getIdProperty() { return 'AuditEntryId'; }
@@ -40,9 +40,9 @@ export class AuditGrid extends FilteredGrid<Entry, Filters, Options> {
       } },
       { field: 'Username', name: title('Username'), width: 150, minWidth: 100, format: ({ item }) => drawn(<bdi>{item?.Username ?? say('Site.Audit.Server')}</bdi>) },
       { field: 'Action', name: title('Action'), width: 170, minWidth: 130, format: ({ item }) => item ? drawn(<ActionBadge names={names} action={item.Action} />) : '' },
-      { field: 'RecordType', name: title('RecordType'), width: 120, minWidth: 90, format: ({ item }) => names.Types[item?.RecordType ?? '']?.Name ?? item?.RecordType ?? '' },
+      { field: 'RecordType', name: title('RecordType'), width: 135, minWidth: 133, format: ({ item }) => names.Types[item?.RecordType ?? '']?.Name ?? item?.RecordType ?? '' },
       { field: 'RecordName', name: title('RecordName'), width: 190, minWidth: 120, format: ({ item }) => drawn(<bdi>{item?.RecordName ?? (item?.RecordId === WHOLE_LIST ? '' : item?.RecordId)}</bdi>) },
-      { field: 'Changes', name: title('Changes'), width: 460, minWidth: 300, format: ({ item }) => {
+      { field: 'Changes', name: title('Changes'), width: 460, minWidth: 295, format: ({ item }) => {
         const [first, ...more] = item?.Changes ?? [];
         return item && first ? drawn(<span className="host-line"><span className="host-field">{fieldName(names, item.RecordType, first.Field)}</span><EntryChange names={names} entry={item} change={first} />{more.length ? <span className="host-more lz-num" dir="ltr">+{formatNumber(more.length, reader)}</span> : null}</span>) : '';
       } },

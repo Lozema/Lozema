@@ -39,6 +39,31 @@ public sealed partial class SystemSettingsTests(AdminServer shared)
     }
 
     [Fact]
+    public async Task Asking_how_long_a_session_lasts_does_not_keep_it_and_staying_does()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using var server = Start(database);
+        using var admin = await SignedInAsync(server);
+        await UnusedForAsync(database, 20);
+        Assert.InRange(await SecondsLeftAsync(admin), 590, 600);
+        Assert.InRange(await SecondsLeftAsync(admin), 590, 600);
+        using var stayed = await AdminServer.PostAsync(admin, "/account/session");
+        Assert.Equal(HttpStatusCode.OK, stayed.StatusCode);
+        Assert.InRange(await SecondsLeftAsync(admin), 1790, 1800);
+
+        // However busy it was, twelve hours are the most.
+        await database.ReadAsync<int>("""UPDATE "Sessions" SET "CreatedDate" = now() - interval '11 hours 59 minutes' """);
+        Assert.InRange(await SecondsLeftAsync(admin), 50, 60);
+
+        await UnusedForAsync(database, 31);
+        Assert.Equal(0, await SecondsLeftAsync(admin));
+        using var tooLate = await AdminServer.PostAsync(admin, "/account/session");
+        Assert.NotEqual(HttpStatusCode.OK, tooLate.StatusCode);
+        using var stranger = server.CreateClient(new() { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
+        Assert.Equal(0, await SecondsLeftAsync(stranger));
+    }
+
+    [Fact]
     public async Task The_second_step_is_asked_of_everyone_and_cannot_be_turned_off()
     {
         await using var database = await TestDatabase.CreateAsync();
@@ -89,6 +114,39 @@ public sealed partial class SystemSettingsTests(AdminServer shared)
         Assert.Equal(CompanyRow.FirstId, Assert.Single(connection.List<CompanyRow>()).CompanyId);
     }
 
+    [Fact]
+    public async Task The_details_of_the_company_are_saved_with_an_entry_and_letters_name_them()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using var server = Start(database);
+        using var browser = await SignedInAsync(server);
+        async Task<HttpStatusCode> SaveAsync(string arabic, string english, string email)
+        {
+            using var answer = await AdminServer.PostAsync(browser, "/settings/company", ("ArabicName", arabic), ("EnglishName", english), ("ContactEmail", email));
+            return answer.StatusCode;
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, await SaveAsync(" ", "Example", ""));
+        Assert.Equal(HttpStatusCode.BadRequest, await SaveAsync("شركة المثال", "Example", "not an address"));
+        Assert.Equal(HttpStatusCode.BadRequest, await SaveAsync(new string('ش', 201), "Example", ""));
+        Assert.Equal("منشأتي", await database.ReadAsync<string>("""SELECT "ArabicName" FROM "Companies" """));
+
+        Assert.Equal(HttpStatusCode.OK, await SaveAsync("شركة المثال", "Example <Trading>", "info@example.com"));
+        Assert.Equal(1L, await database.ReadAsync<long>("""SELECT count(*) FROM "AuditEntries" WHERE "RecordType" = 'Settings.Company' AND "Changes"::text LIKE '%info@example.com%'"""));
+        var page = await browser.GetStringAsync(new Uri("/settings/company", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.Contains("Example &lt;Trading&gt;", page, StringComparison.Ordinal);
+
+        Assert.Null(server.Services.GetRequiredService<MailSettings>().Server());
+        await database.ReadAsync<int>("""UPDATE "MailSettings" SET "IsOn" = true, "Host" = 'mail.example.com', "FromAddress" = 'app@example.com'""");
+        Assert.Equal("info@example.com", server.Services.GetRequiredService<MailSettings>().Server()!.ReplyTo);
+        // What the pages call the default is what a new installation has.
+        Assert.Equal((SystemSettingsRow.DefaultMinutes, MailSettingsRow.DefaultPort),
+            (await database.ReadAsync<int>("""SELECT "SessionMinutes" FROM "SystemSettings" """), await database.ReadAsync<int>("""SELECT "Port" FROM "MailSettings" """)));
+
+        Assert.Equal(HttpStatusCode.OK, await SaveAsync("شركة المثال", "", ""));
+        Assert.Null(server.Services.GetRequiredService<MailSettings>().Server()!.ReplyTo);
+    }
+
     private static WebApplicationFactory<Program> Start(TestDatabase database)
     {
         var server = AdminServer.For(database.ConnectionString, migrate: true);
@@ -107,6 +165,12 @@ public sealed partial class SystemSettingsTests(AdminServer shared)
 
     private static Task<int> UnusedForAsync(TestDatabase database, int minutes) => database.ReadAsync<int>(
         $"""UPDATE "Sessions" SET "LastSeenDate" = now() - interval '{minutes} minutes' """);
+
+    private static async Task<int> SecondsLeftAsync(HttpClient browser)
+    {
+        using var answer = System.Text.Json.JsonDocument.Parse(await browser.GetStringAsync(new Uri("/account/session", UriKind.Relative), TestContext.Current.CancellationToken));
+        return answer.RootElement.GetProperty("secondsLeft").GetInt32();
+    }
 
     private static async Task<HttpStatusCode> StatusAsync(HttpClient browser, string path)
     {
