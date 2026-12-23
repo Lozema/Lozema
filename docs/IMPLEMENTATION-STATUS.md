@@ -32,9 +32,10 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-02.5 Status and messages | Done | `src/Lozema.Core/components/feedback/`, `src/Lozema.React/feedback/`, `tests/browser/feedback.test.ts`: every message is read out once, the count sits inside the bell button (F-053) |
 | IM-02.6 Old and new value | Done, F-002 stays open | `src/Lozema.React/change/`, `tests/browser/change.test.ts`: 132 pairs, 24 empty ones and every entry of `tests/browser/data/audit-entries.json`, saved by the server, in both directions. The finding closes on the audit page itself, by the owner (AD-05.2) |
 | IM-03.1 Dialogs and panels | Done | `src/Lozema.Core/components/overlays/`, `src/Lozema.React/overlays/`, `tests/browser/dialogs.test.ts`: the page behind stays locked and does not move (F-007); the focus enters, stays and returns; Escape closes the inner thing first and asks before typed text is lost |
-| IM-03.2 Shell: header, side menu, back arrow | Done | `src/Lozema.Core/components/shell/` with its markup in `shell.md`; `src/Lozema.React/pages/` for tabs, path and page header; `tests/browser/shell.test.ts`, `tests/browser/tabs.test.ts`. The search button opens nothing until IM-03.3 |
+| IM-03.2 Shell: header, side menu, back arrow | Done | `src/Lozema.Core/components/shell/` with its markup in `shell.md`; `src/Lozema.React/pages/` for tabs, path and page header; `tests/browser/shell.test.ts`, `tests/browser/tabs.test.ts`. |
+| IM-03.3 Quick search and notices | Done, needs the server | `src/Lozema.Core/components/search/`, `src/Lozema.Core/components/shell/`, `tests/browser/search.test.ts`; `shell.md` has the contract. Pages and commands are found now. **Missing in the application:** the address that finds records, and stored notices (streams D and E). The key of a Mac is tested with a browser that says it is one, not on a real Mac (F-013) |
 | IM-03.5 Forms, filter bar and steps | Done | `src/Lozema.React/forms/`, `src/Lozema.React/filters/`, `src/Lozema.Core/components/forms/`, `src/Lozema.Core/components/filters/`, `tests/browser/forms.test.ts`. Going back inside one page with a router of its own does not ask about unsaved work |
-| IM-04.2 Charts | Planned | Stream C, after IM-03.3 and IM-03.4 |
+| IM-04.2 Charts | Planned | Stream C, after IM-03.4 |
 | IM-05.1 Theme for the free styles of the framework | Done | [#20](https://github.com/ornev-tech/Lozema/pull/20); `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; its C# project follows with the first admin page |
 | IM-05.2 Grid adapter | Done | [#23](https://github.com/ornev-tech/Lozema/pull/23) and [#42](https://github.com/ornev-tech/Lozema/pull/42); `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`. F-038: Compact is the default for tables and shows 21 order rows at 1920 x 1080, Comfortable shows 18, in Arabic and English. **Missing:** the place in the application where a person chooses it, and saving the choice (streams D and E) |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
@@ -58,7 +59,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | --- | --- | --- | --- |
 | A Foundation and CI | `build/`, `.github/`, `tests/`, `docs/development/` | IM-01.1, IM-01.5, staging | - |
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
-| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-03.3, then IM-03.4, IM-04.2, IM-06.1 | IM-01.3 |
+| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-03.4, then IM-04.2, IM-06.1 | IM-01.3 |
 | D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/`, `Modules/Audit/`, `Modules/Sales/`, `Modules/Dashboard/`, `Modules/Settings/` | AD-05.1, then the pages of AD-05.2, AD-02.3, AD-04.2, AD-04.1 | IM-05.3 for the screens |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
 

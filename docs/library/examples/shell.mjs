@@ -2,29 +2,33 @@
 const icon = name => `<i data-icon="${name}"></i>`;
 
 const words = {
-  ar: { skip: 'تجاوز إلى المحتوى', menu: 'القائمة الجانبية', back: 'الرجوع إلى الصفحة السابقة', search: 'ابحث عن صفحة أو منتج أو طلب', language: 'اللغة', theme: 'المظهر', notices: 'الإشعارات', fresh: 'الجديد: 3', account: 'حساب منى أحمد', initials: 'م أ', mine: 'حسابي', out: 'تسجيل الخروج', areas: 'مناطق التطبيق', admin: 'الإدارة', library: 'مكتبة المكونات', main: 'القائمة الرئيسية', home: 'لوحة التحكم', sales: 'المبيعات', products: 'المنتجات', orders: 'الطلبات', people: 'الأشخاص والصلاحيات', users: 'المستخدمون', audit: 'سجل التدقيق', settings: 'الإعدادات', device: 'مثل الجهاز', contrast: 'تباين عالٍ', path: 'مسار الصفحة', name: 'كرسي مكتب بظهر شبكي', sub: 'آخر تعديل اليوم', save: 'حفظ', preview: 'معاينة', text: 'محتوى الصفحة.' },
-  en: { skip: 'Skip to content', menu: 'Side menu', back: 'Back to the previous page', search: 'Search pages, products, orders', language: 'Language', theme: 'Theme', notices: 'Notices', fresh: 'new: 3', account: 'Account of Mona Ahmed', initials: 'MA', mine: 'My account', out: 'Sign out', areas: 'Areas', admin: 'Administration', library: 'Component library', main: 'Main menu', home: 'Dashboard', sales: 'Sales', products: 'Products', orders: 'Orders', people: 'People and rights', users: 'Users', audit: 'Audit log', settings: 'Settings', device: 'Same as the device', contrast: 'High contrast', path: 'Where this page is', name: 'Office chair with a mesh back', sub: 'Last changed today', save: 'Save', preview: 'Preview', text: 'The content of the page.' },
+  ar: { skip: 'تجاوز إلى المحتوى', menu: 'القائمة الجانبية', back: 'الرجوع إلى الصفحة السابقة', search: 'ابحث عن صفحة أو منتج أو طلب', language: 'اللغة', theme: 'المظهر', notices: 'الإشعارات', fresh: 'الجديد:', unread: 'غير مقروء', readAll: 'تحديد الكل كمقروء', every: 'كل الإشعارات', stock: 'نفد مخزون كرسي مكتب', order: 'طلب جديد من شركة النور للتجارة، بقيمة أعلى من المعتاد', done: 'اكتمل استيراد الأسعار', ago: ['قبل 5 دقائق', 'قبل ساعة', 'أمس'], account: 'حساب منى أحمد', initials: 'م أ', mine: 'حسابي', out: 'تسجيل الخروج', areas: 'مناطق التطبيق', admin: 'الإدارة', library: 'مكتبة المكونات', main: 'القائمة الرئيسية', home: 'لوحة التحكم', sales: 'المبيعات', products: 'المنتجات', orders: 'الطلبات', people: 'الأشخاص والصلاحيات', users: 'المستخدمون', audit: 'سجل التدقيق', settings: 'الإعدادات', device: 'مثل الجهاز', contrast: 'تباين عالٍ', path: 'مسار الصفحة', name: 'كرسي مكتب بظهر شبكي', sub: 'آخر تعديل اليوم', save: 'حفظ', preview: 'معاينة', text: 'محتوى الصفحة.' },
+  en: { skip: 'Skip to content', menu: 'Side menu', back: 'Back to the previous page', search: 'Search pages, products, orders', language: 'Language', theme: 'Theme', notices: 'Notices', fresh: 'new:', unread: 'Unread', readAll: 'Mark all as read', every: 'All notices', stock: 'Office chair is out of stock', order: 'New order from Al Noor Trading, larger than usual', done: 'The import of prices is complete', ago: ['5 minutes ago', '1 hour ago', 'yesterday'], account: 'Account of Mona Ahmed', initials: 'MA', mine: 'My account', out: 'Sign out', areas: 'Areas', admin: 'Administration', library: 'Component library', main: 'Main menu', home: 'Dashboard', sales: 'Sales', products: 'Products', orders: 'Orders', people: 'People and rights', users: 'Users', audit: 'Audit log', settings: 'Settings', device: 'Same as the device', contrast: 'High contrast', path: 'Where this page is', name: 'Office chair with a mesh back', sub: 'Last changed today', save: 'Save', preview: 'Preview', text: 'The content of the page.' },
 };
 const themes = { ar: [['haly', 'هالي تيل'], ['haly-red', 'هالي ريد'], ['azure-dark', 'هالي بلو دارك']], en: [['haly', 'Haly Teal'], ['haly-red', 'Haly Red'], ['azure-dark', 'Haly Blue Dark']] };
 
-/** `current` is the page in the menu; `at` is the start of every address; `side` is the saved choice of the person. */
-export const shellPage = (lang, { current = 'products', at = '#', side = 'open' } = {}) => {
+/** `current` is the page in the menu; `at` is the start of every address; `side` is the saved choice of the person; `find` is where the quick search asks for records; `show` opens `search` or `notices`. */
+export const shellPage = (lang, { current = 'products', at = '#', side = 'open', find = '', show = '' } = {}) => {
   const w = words[lang];
-  const link = (page, name, sign, badge = '') => `<a href="${at}${page}"${page === current ? ' aria-current="page"' : ''}>${icon(sign)}<span>${w[name]}</span>${badge}</a>`;
+  const link = (page, name, sign, badge = '') => `<a href="${at}${page}" data-lz-other="${words[lang === 'ar' ? 'en' : 'ar'][name]}"${page === current ? ' aria-current="page"' : ''}>${icon(sign)}<span>${w[name]}</span>${badge}</a>`;
   const list = (id, name, sign, items, extra = '') => `<div class="${extra}"><button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" popovertarget="${id}" data-lz-name><span class="lz-sr">${w[name]}</span>${sign}</button><div class="lz-pop lz-list-pop" id="${id}" popover>${items}</div></div>`;
   const languages = `<form method="post" action="${at}language"><button class="lz-item" name="language" value="ar" lang="ar" dir="rtl">العربية</button><button class="lz-item" name="language" value="en" lang="en" dir="ltr">English</button></form>`;
-  const looks = [...themes[lang], ['device', w.device], ['contrast', w.contrast]].map(([id, name]) => `<button type="button" class="lz-item" data-lz-choose-theme="${id}" aria-pressed="${id === 'haly'}">${name}</button>`).join('');
+  const looks = [...themes[lang], ['device', w.device], ['contrast', w.contrast]].map(([id, name]) => `<button type="button" class="lz-item" data-lz-choose-theme="${id}" data-lz-command="${w.theme}: ${name}" aria-pressed="${id === 'haly'}">${name}</button>`).join('');
+  const count = (type = 'span', rest = '') => `<${type} data-lz-unread="3"${rest}>3</${type}>`;
+  const notice = (id, name, sign, time, isNew) => `<li><a class="lz-item lz-notice${isNew ? ' lz-notice-new' : ''}" data-lz-notice="${id}" href="${at}notice-${id}">${icon(sign)}<span><span>${w[name]}</span><span class="lz-muted">${time}<span class="lz-notice-state"> · ${w.unread}</span></span></span></a></li>`;
+  const notices = `    <div><button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-btn-counted lz-frame-btn" popovertarget="notices" data-lz-name><span class="lz-sr">${w.notices}<span data-lz-when-unread> (${w.fresh} ${count('bdi')})</span></span>${icon('bell')}<span class="lz-count" aria-hidden="true" data-lz-when-unread>${count()}</span></button>
+      <div class="lz-pop lz-list-pop lz-notices" id="notices" popover tabindex="-1" role="region" aria-label="${w.notices}"><header><h2>${w.notices}</h2><button type="button" class="lz-btn lz-btn-quiet lz-btn-sm" data-lz-read-all>${w.readAll}</button></header><ul>${notice(1, 'order', 'cart', w.ago[0], true)}${notice(2, 'stock', 'box', w.ago[1], true)}${notice(3, 'done', 'check', w.ago[2], true)}</ul><hr class="lz-menu-line"><a class="lz-item" href="${at}notices">${w.every}</a></div></div>`;
   return `<body class="lz-app" data-lz-side="${side}">
 <a class="lz-skip" href="#main">${w.skip}</a>
 <header class="lz-top">
   <button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" data-lz-toggle-side aria-expanded="false" aria-label="${w.menu}" data-lz-name>${icon('menu')}</button>
   <button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" data-lz-back="${at}home" data-lz-back-skip="${at}sign-in" aria-label="${w.back}" data-lz-name>${icon('arrow')}</button>
   <a class="lz-logo lz-logo-header" href="${at}home" aria-label="Lozema"></a>
-  <div class="lz-top-mid"><button type="button" class="lz-btn lz-search-btn">${icon('search')}<span>${w.search}</span><kbd>Ctrl K</kbd></button></div>
+  <div class="lz-top-mid"><button type="button" class="lz-btn lz-search-btn" data-lz-search="${find}" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">${icon('search')}<span>${w.search}</span><kbd aria-hidden="true">Ctrl K</kbd></button></div>
   <div class="lz-top-end">
     ${list('languages', 'language', icon('globe'), languages, 'lz-from-tablet')}
     ${list('looks', 'theme', icon('sun'), looks, 'lz-from-tablet')}
-    <a class="lz-btn lz-btn-quiet lz-btn-icon lz-btn-counted lz-frame-btn" href="${at}notices" data-lz-name><span class="lz-sr">${w.notices} (${w.fresh})</span>${icon('bell')}<span class="lz-count" aria-hidden="true">3</span></a>
+${notices}
     ${list('account', 'account', `<span class="lz-avatar" aria-hidden="true">${w.initials}</span>`, `<a class="lz-item" href="${at}account">${icon('user')}${w.mine}</a><hr class="lz-menu-line">${languages}<hr class="lz-menu-line">${looks}<hr class="lz-menu-line"><form method="post" action="${at}sign-out"><button class="lz-item">${icon('out')}${w.out}</button></form>`)}
   </div>
 </header>
@@ -44,5 +48,6 @@ export const shellPage = (lang, { current = 'products', at = '#', side = 'open' 
 import { iconMarkup, startShell } from '/src/Lozema.Core/dist/lozema-core.js';
 for (const place of document.querySelectorAll('[data-icon]')) place.outerHTML = iconMarkup(place.dataset.icon);
 globalThis.stopShell = startShell();
+${show === 'search' ? `import { openSearch } from '/src/Lozema.Core/dist/lozema-search.js';\nopenSearch();` : show ? `document.querySelector('[popovertarget="${show}"]').click();` : ''}
 </script></body>`;
 };
