@@ -23,9 +23,10 @@ test('the products to order again show what can still be sold, the fewest first'
     SELECT "ProductId", "Code", sum("OnHand" - "Reserved") AS available, "LowStockLimit" FROM "Products" JOIN "WarehouseStock" USING ("ProductId") WHERE "Status" = 'active' GROUP BY 1
     HAVING sum("OnHand" - "Reserved") = 0 OR sum("OnHand" - "Reserved") < "LowStockLimit" ORDER BY 3, 1 LIMIT 5) t`);
   const page = await open(browser, 'app-en', '/dashboard');
+  /* Without a limit there is no meter, and such a product is in the list only when nothing is left. */
   const rows = page.locator('[data-part=restock] li');
   await rows.first().waitFor();
-  expect(await rows.evaluateAll(all => all.map(row => [...row.querySelectorAll('.lz-num')].map(number => number.textContent).join(' ')))).toEqual(least);
+  expect(await rows.evaluateAll(all => all.map(row => `${row.querySelector('small .lz-num')!.textContent} ${row.querySelector('meter')?.value ?? 0}`))).toEqual(least);
   await page.context().close();
 });
 
@@ -106,13 +107,13 @@ describe.each(LANGUAGES)('%s', lang => {
     const steps = page.locator('[data-part=progress] .lz-funnel > li');
     await expect.poll(() => steps.count()).toBe(5);
     const numbers = await steps.locator('strong').evaluateAll(all => all.map(one => Number(one.textContent!.replaceAll(/\D/g, ''))));
-    /* The first step is the number of orders above, which other tests raise meanwhile, and no step has more than the one before. */
+    /* The first step has the drafts too. The second is the number of orders above, which other tests raise meanwhile, and no step has more than the one before. */
     const orders = async () => Number((await page.locator('[data-part=orders] .lz-kpi-value').innerText()).replaceAll(/\D/g, ''));
     const before = await orders();
     await page.reload();
     await steps.first().waitFor();
-    expect(numbers[0]).toBeGreaterThanOrEqual(before);
-    expect(numbers[0]).toBeLessThanOrEqual(await orders());
+    expect(numbers[1]).toBeGreaterThanOrEqual(before);
+    expect(numbers[1]).toBeLessThanOrEqual(await orders());
     expect(numbers).toEqual(numbers.toSorted((a, b) => b - a));
     const gauge = await page.locator('[data-part=enough] meter').evaluate((one: HTMLMeterElement) => [one.value, one.max]);
     const [active, low] = sql<[number, number]>(`SELECT json_build_array(count(*), count(*) FILTER (WHERE s."Available" = 0 OR s."Available" < p."LowStockLimit")) FROM "Products" p JOIN (SELECT "ProductId", sum("OnHand" - "Reserved") AS "Available" FROM "WarehouseStock" GROUP BY 1) s USING ("ProductId") WHERE p."Status" = 'active'`);

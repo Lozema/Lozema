@@ -1,5 +1,8 @@
 {
   "Controls": {
+    "Pager": {
+      "PageStatus": "Records {from}-{to} of {total}"
+    },
     "ImageUpload": {
       "FailedScan": "The file could not be checked for viruses, so it was not uploaded. Try again, and tell an administrator if it happens again."
     }
