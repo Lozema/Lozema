@@ -144,6 +144,8 @@ There is no mail server at the start, and everything else works without one. `/s
 
 `/people/{id}/activity` (right `Administration:Security`) shows the sign-ins and sessions of the last 90 days, and with `Audit:Read` also what the person changed and what was changed in the account. `PersonSession/End` ends one session or all of them by the rules of `AccessRules`, and writes it to the audit log. The page gets a hash of each session, never its id. Failed sign-ins are not kept; the log of the server says when an address was blocked for too many of them.
 
+Two minutes before a session ends, every page says so and offers to stay signed in. `GET /account/session` tells the seconds that are left and does not count as use (`Host/Identity/SessionTime.cs`); `POST` to the same address does. After the end the page stays open with everything that was typed.
+
 ## Notices
 
 The bell of the header shows the newest eight, `/account/notices` all of the last 90 days, and `/account/notices/choices` lets each person choose the kinds, in the application and by email. In the application is on at first, email is off.
