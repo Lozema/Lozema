@@ -51,7 +51,7 @@ public static class DashboardTexts
     public static readonly LocalText Average = "متوسط الطلب";
     public static readonly LocalText Restock = "منتجات تحتاج توريدًا";
     public static readonly LocalText Before = "الفترة السابقة: {0}";
-    public static readonly LocalText NotCounted = "الطلبات الملغاة غير محسوبة.";
+    public static readonly LocalText NotCounted = "الطلبات الملغاة غير محسوبة. تُحسب بقية الطلبات بإجماليها الأصلي، قبل الإلغاء الجزئي والمرتجعات.";
     public static readonly LocalText LatestOrders = "أحدث الطلبات";
     public static readonly LocalText TopCategories = "أعلى الفئات مبيعًا";
     public static readonly LocalText BeforeTax = "قبل الضريبة";
