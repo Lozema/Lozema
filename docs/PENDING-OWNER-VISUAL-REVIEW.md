@@ -206,6 +206,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** two steps, first the facts and then the approval on a page of its own.
 - **Task and pull request:** module system, phase 3
 
+### 25. What a publisher switched in its module
+
+![Arabic](review/25-module-features-ar.png) ![English](review/25-module-features-en.png)
+
+- **Where:** https://staging.lozema.com/modules, "Features that the publisher sets" on a module that has any.
+- **Question:** may the values, where each one comes from, and what the publisher sent stand together in one window?
+- **Built meanwhile:** yes. Administrators only read here. Who may set features stands in the settings of the server.
+- **Other way:** a page of its own, with a switch for the administrator beside each feature.
+- **Task and pull request:** module system, phase 4
+
 ## Decided
 
 No entry yet.
