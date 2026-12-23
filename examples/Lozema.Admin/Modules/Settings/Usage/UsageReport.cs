@@ -204,13 +204,15 @@ public sealed partial class UsageReport(ISqlConnections connections, IOptions<Us
         using var connection = connections.NewFor<UsageReportRow>();
         using var work = new UnitOfWork(connection);
         connection.Execute("""SELECT 1 FROM "UsageReport" FOR UPDATE""");
-        var before = (UsageReportRow)AuditLog.Read(connection, new UsageReportRow(), UsageReportRow.OnlyId)!;
+        // What the log reads does not hold the number.
+        var before = connection.ById<UsageReportRow>(UsageReportRow.OnlyId);
+        var logged = AuditLog.Read(connection, new UsageReportRow(), UsageReportRow.OnlyId)!;
         var next = change(before);
         connection.UpdateById(next);
         if (next.Installation != before.Installation)
             connection.Execute("""UPDATE "UsageReport" SET "SentDate" = NULL, "Problem" = NULL""");
         var after = AuditLog.Read(connection, new UsageReportRow(), UsageReportRow.OnlyId)!;
-        log.Write(connection, AuditActions.Update, after, AuditLog.Compare(before, after));
+        log.Write(connection, AuditActions.Update, after, AuditLog.Compare(logged, after));
         work.Commit();
         return before;
     }
