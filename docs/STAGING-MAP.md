@@ -15,12 +15,17 @@ The component library and the theme editor stand beside the application, behind 
 | Second step | [/account/second-step](https://staging.lozema.com/account/second-step) | After the password | Opens only for a person who turned it on |
 | Home | [/](https://staging.lozema.com/) | Signed in | State of every module |
 | Dashboard | [/dashboard](https://staging.lozema.com/dashboard) | Orders or products | Four periods, a figure opens its orders |
-| Products | [/products](https://staging.lozema.com/products) | `Products:View` | Search with conditions, views, several at once, export |
+| Products | [/products](https://staging.lozema.com/products) | `Products:View` | Search with conditions, views, several at once, import, export |
 | New product | [/products/new](https://staging.lozema.com/products/new) | Edit and price | Errors, saving, both layouts |
-| Product | [/products/1](https://staging.lozema.com/products/1) | `Products:Edit` | Tabbed and Classic layout, pictures, history |
+| Product | [/products/1](https://staging.lozema.com/products/1) | `Products:Edit` | Tabbed and Classic layout, pictures, stock, history |
 | Picture of a product | /products/{product}/pictures/{picture} | `Products:View` | A file, opened by the product page |
 | Orders | [/orders](https://staging.lozema.com/orders) | `Orders:View` | Status tabs, groups, sum, unfolding a row |
-| Order | [/orders/10241](https://staging.lozema.com/orders/10241) | `Orders:View` | Steps of the order |
+| Order | [/orders/10241](https://staging.lozema.com/orders/10241) | `Orders:View` | Reserving, shipping, cancelling and returning, also in parts |
+| New order | [/orders/new](https://staging.lozema.com/orders/new) | `Orders:Edit` | Choosing products, quantities, sums; it is saved as a draft |
+| Draft of an order | /orders/{order}/edit | `Orders:Edit` | Only a new order can be changed |
+| Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |
+| Warehouses | [/warehouses](https://staging.lozema.com/warehouses) | `Inventory:View` | Quantities per warehouse |
+| Sample for the import | /products/import-sample | `Products:Edit` | A file, opened by the import on the products page |
 | Reports | [/reports](https://staging.lozema.com/reports) | `Orders:View` | Pivot table over the stored orders, export |
 | People | [/people](https://staging.lozema.com/people) | Administration | Adding, rights, switching off |
 | Activity of a person | [/people/1/activity](https://staging.lozema.com/people/1/activity) | Administration | Sign-ins, sessions and changes |

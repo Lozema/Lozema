@@ -2,6 +2,7 @@ using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
+using Lozema.Admin.Inventory;
 using Lozema.Admin.Jobs;
 using Lozema.Admin.Notices;
 using Lozema.Admin.Reports;
@@ -30,6 +31,8 @@ public static class MainMenu
         new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View, "أصناف سلع مخزون بضاعة items goods stock catalog inventory"),
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View, "مبيعات عملاء فواتير شحن sales customers purchases shipping"),
         new(ShellTexts.Sales, ReportTexts.Title, "columns", "~/reports", OrderPermissions.View, "تحليل جدول محوري مقارنة analysis pivot table compare"),
+        new(InventoryTexts.Stock, InventoryTexts.Movements, "list", "~/stock-movements", InventoryPermissions.View, "بضاعة جرد استلام نقل كميات stock ledger receive count transfer quantities"),
+        new(InventoryTexts.Stock, InventoryTexts.Warehouses, "pin", "~/warehouses", InventoryPermissions.View, "مخازن فروع مواقع depots stores branches locations"),
         new(ShellTexts.Administration, PeopleTexts.People, "users", "~/people", AdministrationPermissions.Security, "أشخاص موظفون حسابات people staff accounts members"),
         new(ShellTexts.Administration, InvitationTexts.Title, "send", "~/invitations", AdministrationPermissions.Security, "دعوة انضمام مستخدم جديد invite join new user"),
         new(ShellTexts.Administration, PeopleTexts.Roles, "key", "~/roles", AdministrationPermissions.Security, "مجموعات صلاحية وصول permissions groups access"),

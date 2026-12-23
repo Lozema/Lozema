@@ -35,7 +35,7 @@ public sealed class ExportTests(AdminServer server)
         Assert.Equal((Formula, false, true), (name.GetString(), name.HasFormula, name.Style.IncludeQuotePrefix));
         Assert.Equal(12.5, sheet.Cell(2, 6).GetDouble());
         Assert.Equal("مسودة", sheet.Cell(2, 5).GetString());
-        Assert.Equal(XLDataType.DateTime, sheet.Cell(2, 12).DataType);
+        Assert.Equal(XLDataType.DateTime, sheet.Cell(2, 14).DataType);
     }
 
     [Fact]

@@ -53,11 +53,29 @@ public sealed class ProductEndpoint : ServiceEndpoint
             new(fields.Cost.GetTitle(texts), product => product.Cost),
             new($"{fields.TaxRate.GetTitle(texts)} %", product => product.TaxRate),
             new(fields.Stock.GetTitle(texts), product => product.Stock),
+            new(fields.Reserved.GetTitle(texts), product => product.Reserved),
+            new(fields.Available.GetTitle(texts), product => product.Available),
             new(fields.LowStockLimit.GetTitle(texts), product => product.LowStockLimit),
             new(fields.StockState.GetTitle(texts), product => stocks[product.StockState!]),
             new(fields.LastChanged.GetTitle(texts), product => product.LastChanged),
         ], cancellationToken);
     }
+
+    /// <summary>Reads the file and keeps it for the next request. Nothing is saved.</summary>
+    [HttpPost, AuthorizeUpdate(typeof(ProductRow)), RequestSizeLimit(ImportFile.Largest + 100_000)]
+    public ProductImportSource ReadImport(IFormFile file, [FromServices] ProductImport import)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        ArgumentNullException.ThrowIfNull(import);
+        using var content = new MemoryStream((int)file.Length);
+        file.CopyTo(content);
+        return import.Read(content.ToArray());
+    }
+
+    /// <summary>Checks the rows, or saves the good ones.</summary>
+    [HttpPost, AuthorizeUpdate(typeof(ProductRow))]
+    public Task<ProductImportResponse> Import(IUnitOfWork uow, ProductImportRequest request, [FromServices] ProductImport import, CancellationToken cancellationToken) =>
+        import.RunAsync(uow, request, cancellationToken);
 }
 
 public interface IProductRetrieveHandler : IRetrieveHandlerAsync<ProductRow>;

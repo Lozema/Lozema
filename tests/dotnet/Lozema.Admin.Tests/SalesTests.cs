@@ -54,7 +54,7 @@ public sealed class SalesTests(AdminServer server)
         await RefusedAsync("InvalidPrice", "Price", new { Code = NewCode(), ArabicName = "كرسي", CategoryId = category, Price = 10_000_000_000m });
         await RefusedAsync("InvalidCost", "Cost", new { Code = NewCode(), ArabicName = "كرسي", CategoryId = category, Price = 1, Cost = -1 });
         await RefusedAsync("InvalidTax", "TaxRate", new { Code = NewCode(), ArabicName = "كرسي", CategoryId = category, Price = 1, TaxRate = 5 });
-        await RefusedAsync("InvalidQuantity", "Stock", new { Code = NewCode(), ArabicName = "كرسي", CategoryId = category, Price = 1, Stock = -1 });
+        await RefusedAsync("InvalidQuantity", "OpeningStock", new { Code = NewCode(), ArabicName = "كرسي", CategoryId = category, Price = 1, OpeningStock = -1 });
         await RefusedAsync("NoSuchCategory", "CategoryId", new { Code = NewCode(), ArabicName = "كرسي", CategoryId = 999_999, Price = 1 });
 
         async Task RefusedAsync(string error, string field, object entity)
@@ -97,14 +97,14 @@ public sealed class SalesTests(AdminServer server)
         await using var other = new NpgsqlConnection(server.Database.ConnectionString);
         await other.OpenAsync(TestContext.Current.CancellationToken);
         await using var transaction = await other.BeginTransactionAsync(TestContext.Current.CancellationToken);
-        await using (var command = new NpgsqlCommand($"""UPDATE "Products" SET "Stock" = 7 WHERE "ProductId" = {id}""", other, transaction))
+        await using (var command = new NpgsqlCommand($"""UPDATE "Products" SET "LowStockLimit" = 7 WHERE "ProductId" = {id}""", other, transaction))
             await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
-        var saving = ErrorAsync(admin, "Product/Update", new { EntityId = id, Entity = new { Stock = 9, Version = 1 } });
+        var saving = ErrorAsync(admin, "Product/Update", new { EntityId = id, Entity = new { LowStockLimit = 9, Version = 1 } });
         await Task.Delay(500, TestContext.Current.CancellationToken);
         Assert.False(saving.IsCompleted);
         await transaction.CommitAsync(TestContext.Current.CancellationToken);
         Assert.Equal("ConcurrencyConflict", (await saving).GetProperty("Code").GetString());
-        Assert.Equal(7, (await ReadAsync(admin, "Product", id)).GetProperty("Stock").GetInt32());
+        Assert.Equal(7, (await ReadAsync(admin, "Product", id)).GetProperty("LowStockLimit").GetInt32());
     }
 
     [Fact]
@@ -121,16 +121,16 @@ public sealed class SalesTests(AdminServer server)
 
         object create = new { Entity = new { Code = NewCode(), ArabicName = "منتج جديد", CategoryId = category, Price = 5 } };
         await ReadAsync(viewer, "Product", id);
-        await ForbiddenAsync(nobody, "Product/List", "Product/Retrieve", "Category/List", "Order/List", "Order/Retrieve", "Order/Update");
+        await ForbiddenAsync(nobody, "Product/List", "Product/Retrieve", "Category/List", "Order/List", "Order/Retrieve");
         await ForbiddenAsync(viewer, "Product/Create", "Product/Update", "Product/SetStatus", "Product/Delete", "Category/Create", "Order/List");
         await ForbiddenAsync(editor, "Product/Create", "Product/Delete");
         await ForbiddenAsync(pricer, "Product/Delete");
 
         // The right to edit includes the right to see.
         await ReadAsync(editor, "Product", id);
-        foreach (var entity in new object[] { new { Price = 1, Version = 1 }, new { Cost = 1, Version = 1 }, new { TaxRate = 0, Version = 1 }, new { Stock = 1, Version = 1 }, new { LowStockLimit = 1, Version = 1 } })
+        foreach (var entity in new object[] { new { Price = 1, Version = 1 }, new { Cost = 1, Version = 1 }, new { TaxRate = 0, Version = 1 }, new { OpeningStock = 1, Version = 1 }, new { LowStockLimit = 1, Version = 1 } })
             await ErrorAsync(editor, "Product/Update", new { EntityId = id, Entity = entity });
-        await ErrorAsync(pricer, "Product/Update", new { EntityId = id, Entity = new { Stock = 1, Version = 1 } });
+        await ErrorAsync(pricer, "Product/Update", new { EntityId = id, Entity = new { LowStockLimit = 1, Version = 1 } });
         Assert.Equal(1, (await ReadAsync(admin, "Product", id)).GetProperty("Version").GetInt32());
 
         await IdAsync(editor, "Product/Update", new { EntityId = id, Entity = new { Note = "وصف", Version = 1 } });
@@ -154,10 +154,10 @@ public sealed class SalesTests(AdminServer server)
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
         var chairs = await CategoryAsync(admin, "كراسي البحث");
         var lamps = await CategoryAsync(admin, "مصابيح البحث");
-        await ProductAsync(admin, chairs, "كرسي إداري أحمر", new() { ["Stock"] = 3, ["LowStockLimit"] = 10, ["Status"] = "active" });
-        await ProductAsync(admin, chairs, "كرسي زوار", new() { ["Stock"] = 0, ["Status"] = "active", ["EnglishName"] = "Red visitor chair" });
-        await ProductAsync(admin, chairs, "طاولة", new() { ["Stock"] = 40, ["LowStockLimit"] = 10 });
-        await ProductAsync(admin, lamps, "مصباح إداري", new() { ["Stock"] = 5, ["LowStockLimit"] = 5, ["Status"] = "active" });
+        await ProductAsync(admin, chairs, "كرسي إداري أحمر", new() { ["OpeningStock"] = 3, ["LowStockLimit"] = 10, ["Status"] = "active" });
+        await ProductAsync(admin, chairs, "كرسي زوار", new() { ["OpeningStock"] = 0, ["Status"] = "active", ["EnglishName"] = "Red visitor chair" });
+        await ProductAsync(admin, chairs, "طاولة", new() { ["OpeningStock"] = 40, ["LowStockLimit"] = 10 });
+        await ProductAsync(admin, lamps, "مصباح إداري", new() { ["OpeningStock"] = 5, ["LowStockLimit"] = 5, ["Status"] = "active" });
         int[] both = [chairs, lamps];
 
         Assert.Equal(["طاولة", "كرسي إداري أحمر", "كرسي زوار", "مصباح إداري"], await NamesAsync(new { EqualityFilter = new { CategoryId = both }, Sort = (string[])["ArabicName"] }));
@@ -240,46 +240,17 @@ public sealed class SalesTests(AdminServer server)
         Assert.Equal((2, 10m), (line.GetProperty("Quantity").GetInt32(), line.GetProperty("Price").GetDecimal()));
     }
 
+    /// <summary>Its steps are in StockTests.</summary>
     [Fact]
-    public async Task An_order_goes_step_by_step_and_nothing_else_of_it_changes()
+    public async Task An_order_is_changed_only_by_its_steps()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
-        using var steps = await server.WithRightsAsync("test-order-steps", OrderPermissions.ChangeStatus);
-        using var cancels = await server.WithRightsAsync("test-order-cancels", OrderPermissions.Cancel);
-        var product = await ProductAsync(admin, await CategoryAsync(admin, "فئة الطلبات"), "منتج الطلبات");
-        var id = await OrderAsync("new", product);
-
-        var error = await ToAsync(steps, "shipped", 1);
-        Assert.Equal("InvalidStep", error);
-        Assert.Null(await ToAsync(steps, "packing", 1));
-        Assert.Equal("ConcurrencyConflict", await ToAsync(steps, "shipped", 1));
-        Assert.Null(await ToAsync(steps, "new", 2));
-        Assert.Equal("AccessDenied", await ToAsync(steps, "cancelled", 3));
-        Assert.Equal("AccessDenied", await ToAsync(cancels, "packing", 3));
-        Assert.Null(await ToAsync(cancels, "cancelled", 3));
-        Assert.Equal("InvalidStep", await ToAsync(admin, "new", 4));
-        // There is no way to overwrite.
-        Assert.NotEqual(HttpStatusCode.OK, await StatusOfAsync(admin, "Order/Update", new { EntityId = id, Entity = new { Status = "new", Version = 1 }, IgnoreConcurrencyVersion = true }));
-
-        var shipped = await OrderAsync("shipped", product);
-        Assert.Equal("InvalidStep", (await ErrorAsync(admin, "Order/Update", new { EntityId = shipped, Entity = new { Status = "cancelled", Version = 1 } })).GetProperty("Code").GetString());
-        foreach (var entity in new object[] { new { Total = 1, Version = 1 }, new { CustomerName = "x", Version = 1 }, new { Payment = "card", Version = 1 } })
-            await ErrorAsync(admin, "Order/Update", new { EntityId = shipped, Entity = entity });
-        await StatusOfAsync(admin, "Order/Update", new { EntityId = shipped, Entity = new { Lines = new[] { new { ProductId = product, Quantity = 99, Price = 1 } }, Version = 1 } });
-        Assert.Equal(2, Assert.Single((await ReadAsync(admin, "Order", shipped)).GetProperty("Lines").EnumerateArray()).GetProperty("Quantity").GetInt32());
-        foreach (var service in new[] { "Order/Create", "Order/Delete" })
-            Assert.Equal(HttpStatusCode.NotFound, await StatusOfAsync(admin, service, new { EntityId = shipped }));
+        var shipped = await OrderAsync("shipped", await ProductAsync(admin, await CategoryAsync(admin, "فئة الطلبات"), "منتج الطلبات"));
+        foreach (var service in new[] { "Order/Create", "Order/Update", "Order/Delete" })
+            Assert.Equal(HttpStatusCode.NotFound, await StatusOfAsync(admin, service, new { EntityId = shipped, Entity = new { Status = "done", Version = 1 } }));
 
         var found = (await AskAsync(admin, "Order/List", new { ContainsText = $"{shipped}" })).GetProperty("Entities").EnumerateArray().ToList();
         Assert.Equal((shipped, 1), (Assert.Single(found).GetProperty("OrderId").GetInt32(), found[0].GetProperty("LineCount").GetInt32()));
-
-        async Task<string?> ToAsync(HttpClient browser, string status, int version)
-        {
-            var request = new { EntityId = id, Entity = new { Status = status, Version = version } };
-            using var answer = await AdminServer.CallAsync(browser, "/Services/Sales/Order/Update", JsonSerializer.Serialize(request));
-            var body = JsonDocument.Parse(await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).RootElement;
-            return answer.StatusCode == HttpStatusCode.OK ? null : body.GetProperty("Error").GetProperty("Code").GetString();
-        }
     }
 
     [Fact]
@@ -321,8 +292,8 @@ public sealed class SalesTests(AdminServer server)
         var address = new Uri("/products", UriKind.Relative);
         using var refused = await stranger.GetAsync(address, TestContext.Current.CancellationToken);
         Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
-        Assert.Contains("\"MayEdit\":false,\"MayPrice\":false,\"MayStock\":false,\"MayDelete\":false", await viewer.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
-        Assert.Contains("\"MayEdit\":true,\"MayPrice\":false,\"MayStock\":false,\"MayDelete\":false", await editor.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Contains("\"MayEdit\":false,\"MayPrice\":false,\"MayStock\":false,\"MaySeeMovements\":false,\"MayDelete\":false", await viewer.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Contains("\"MayEdit\":true,\"MayPrice\":false,\"MayStock\":false,\"MaySeeMovements\":false,\"MayDelete\":false", await editor.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -511,7 +482,7 @@ public sealed class SalesTests(AdminServer server)
         {
             Assert.NotEqual(HttpStatusCode.OK, await OpenAsync(stranger, address));
             var page = await viewer.GetStringAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
-            Assert.Contains("\"MayChange\":false,\"MayCancel\":false", page, StringComparison.Ordinal);
+            Assert.Contains("\"MayChange\":false,\"MayEdit\":false,\"MayCancel\":false", page, StringComparison.Ordinal);
             Assert.Contains("\"shipped\":", page, StringComparison.Ordinal);
         }
         Assert.Equal(HttpStatusCode.NotFound, await OpenAsync(viewer, "/orders/999999"));

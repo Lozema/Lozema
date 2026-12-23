@@ -14,16 +14,17 @@ export interface ProductForm {
   Price: number | null;
   Cost: number | null;
   TaxRate: number;
-  Stock: number | null;
+  /** Only of a new product. Later the stock changes by what happens to the goods. */
+  OpeningStock: number | null;
   LowStockLimit: number | null;
 }
 export type FieldName = keyof ProductForm;
 
-export const NEW_PRODUCT: ProductForm = { ArabicName: '', EnglishName: '', Code: '', CategoryId: null, Status: 'draft', AvailableSince: null, Note: '', Price: null, Cost: null, TaxRate: 15, Stock: 0, LowStockLimit: null };
+export const NEW_PRODUCT: ProductForm = { ArabicName: '', EnglishName: '', Code: '', CategoryId: null, Status: 'draft', AvailableSince: null, Note: '', Price: null, Cost: null, TaxRate: 15, OpeningStock: 0, LowStockLimit: null };
 export const SECTIONS = {
   basics: ['ArabicName', 'EnglishName', 'Code', 'CategoryId', 'Status', 'AvailableSince', 'Note'],
   price: ['Price', 'Cost', 'TaxRate'],
-  stock: ['Stock', 'LowStockLimit'],
+  stock: ['OpeningStock', 'LowStockLimit'],
 } as const satisfies Record<string, readonly FieldName[]>;
 export type SectionName = keyof typeof SECTIONS;
 export const SECTION_NAMES = Object.keys(SECTIONS) as SectionName[];
@@ -43,7 +44,7 @@ export const formOf = (product: Product): ProductForm => ({
   Price: product.Price,
   Cost: product.Cost ?? null,
   TaxRate: product.TaxRate,
-  Stock: product.Stock,
+  OpeningStock: null,
   LowStockLimit: product.LowStockLimit ?? null,
 });
 
@@ -52,7 +53,7 @@ export const changedFields = (from: ProductForm, to: ProductForm): FieldName[] =
 export const changes = (from: ProductForm, to: ProductForm): Partial<ProductForm> => Object.fromEntries(changedFields(from, to).map(field => [field, to[field]]));
 
 /** Required fields that are empty. */
-export const missingFields = (form: ProductForm): FieldName[] => (['ArabicName', 'Code', 'CategoryId', 'Price', 'Stock'] as const).filter(field => (typeof form[field] === 'string' ? !form[field].trim() : form[field] === null));
+export const missingFields = (form: ProductForm): FieldName[] => (['ArabicName', 'Code', 'CategoryId', 'Price'] as const).filter(field => (typeof form[field] === 'string' ? !form[field].trim() : form[field] === null));
 
 /**
  * Somebody else saved while this person was typing. What this person changed stays, and everything else becomes what is saved now.

@@ -4,7 +4,7 @@ import { toAddress } from '../../Shared/days.ts';
 import { nameIn, type Category, type PageData } from './products.ts';
 
 /* What the list can be asked for. Apart, so that the page of one product does not load it. */
-const KINDS: Record<string, FieldKind> = { Code: 'text', ArabicName: 'text', EnglishName: 'text', CategoryId: 'key', Price: 'number', Stock: 'number', StockState: 'choice', Status: 'choice', LastChanged: 'moment' };
+const KINDS: Record<string, FieldKind> = { Code: 'text', ArabicName: 'text', EnglishName: 'text', CategoryId: 'key', Price: 'number', Available: 'number', Reserved: 'number', Stock: 'number', StockState: 'choice', Status: 'choice', LastChanged: 'moment' };
 export const productFields = (title: (field: string) => string, { Statuses, StockStates }: Pick<PageData, 'Statuses' | 'StockStates'>, categories: readonly Category[], language: string) =>
   fieldsOf(KINDS, title, { Status: Statuses, StockState: StockStates, CategoryId: Object.fromEntries(categories.map(one => [one.CategoryId, nameIn(language, one)])) });
 /** Named by the key of the column, because a shared view is read in both languages. */

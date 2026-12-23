@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { Field, FilterBar, Icon, Select, Toasts } from '@lozema/react';
+import { Button, Field, FilterBar, Icon, Select, Toasts } from '@lozema/react';
 import { gridPageInit, type ListResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -23,6 +23,7 @@ const filtersIn = (address: string) => withAsked(readFilters(address, page), fie
 const initial = await filtersIn(opening.address);
 /* Loaded with the first product that is chosen. */
 const ChosenProducts = lazy(() => import('./ChosenProducts.tsx'));
+const ProductImport = lazy(() => import('./ProductImport.tsx'));
 const ProductPanel = lazy(() => import('./ProductPanel.tsx'));
 /** Set by React below. The grid of the framework calls them. */
 const heard: { open?: (product: Product) => void; select?: (count: number) => void } = {};
@@ -37,6 +38,7 @@ function ProductsTop() {
   const [filters, setFilters] = useState(initial);
   const [count, setCount] = useState(0);
   const [hasChosen, setHasChosen] = useState(false);
+  const [isImporting, setImporting] = useState(false);
   const [opened, setOpened] = useState<number | null>(null);
   useEffect(() => {
     heard.open = product => setOpened(product.ProductId);
@@ -73,6 +75,7 @@ function ProductsTop() {
             {isWide ? <ListGroups columns={groupColumns} value={filters.groups} onChange={groups => change({ groups })} /> : null}
             <ListViews list="products" data={page.Views!} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, page))} onView={(id, shown) => void openView(id, shown)} />
             <ExportMenu service="Sales/Product/Export" request={() => grid.exportRequest()} />
+            {page.ImportFields ? <Button onClick={() => setImporting(true)}><Icon name="upload" />{say('Site.Products.Import')}</Button> : null}
             {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
           </>
         )}>
@@ -81,6 +84,7 @@ function ProductsTop() {
         <Field label={say('Site.Products.Stock')}><Select items={list(page.StockStates)} value={filters.stock} placeholder={say('Site.Products.AllStock')} onChange={stock => change({ stock })} /></Field>
       </FilterBar>
       {hasChosen ? <Suspense><ChosenProducts page={page} grid={grid} count={count} /></Suspense> : null}
+      {isImporting ? <Suspense><ProductImport fields={page.ImportFields!} onSaved={() => grid.refresh()} onClose={() => setImporting(false)} /></Suspense> : null}
       {opened === null ? null : <Suspense><ProductPanel key={opened} page={page} id={opened} onClose={() => setOpened(null)} /></Suspense>}
       <Toasts />
     </>

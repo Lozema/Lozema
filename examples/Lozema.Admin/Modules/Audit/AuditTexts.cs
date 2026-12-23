@@ -66,4 +66,12 @@ public static class AuditFieldTexts
     public static readonly LocalText ModuleVersion = "إصدار الوحدة";
     /// <summary>Not a field: the name for a module as the thing that was changed.</summary>
     public static readonly LocalText Module = "وحدة";
+    public static readonly LocalText Stock = "الموجود";
+    public static readonly LocalText OrderedGoods = "المنتجات";
+    public static readonly LocalText ShippedGoods = "شُحن";
+    public static readonly LocalText DeliveredShipment = "شحنة سُلّمت";
+    public static readonly LocalText CancelledGoods = "أُلغي";
+    public static readonly LocalText ReturnedGoods = "مرتجع";
+    public static readonly LocalText ReturnStatus = "حالة المرتجع";
+    public static readonly LocalText Reason = "السبب";
 }
