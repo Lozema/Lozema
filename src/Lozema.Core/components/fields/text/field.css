@@ -100,9 +100,16 @@ textarea.lz-input {
   color: var(--lozema-text-placeholder);
   opacity: 1;
 }
+.lz-input:placeholder-shown {
+  text-overflow: ellipsis;
+}
 /* An address or a number is written from left to right. An empty or a read-only one starts where the page starts, below its name. */
-:dir(rtl) > .lz-input:dir(ltr):is(:placeholder-shown, :read-only:not(:disabled)) {
+:dir(rtl) > .lz-input:dir(ltr):not([dir="auto"]:placeholder-shown):is(:placeholder-shown, :read-only:not(:disabled)) {
   text-align: end;
+}
+/* Empty, with either language to come: browsers start from the left, and a long hint would lose its first letters. */
+:dir(rtl) > .lz-input[dir="auto"]:placeholder-shown {
+  direction: rtl;
 }
 .lz-input:hover:not(:disabled, :read-only, [aria-invalid="true"]),
 .lz-box:hover:not(:has(> .lz-input:is(:disabled, :read-only, [aria-invalid="true"]))) {
@@ -146,6 +153,10 @@ textarea.lz-input {
 .lz-box:has(> .lz-input:read-only:not(:disabled, [role="combobox"])) {
   border-color: transparent;
   background: none;
+}
+/* A sign at the start, such as that of a search. */
+.lz-box > .lz-icon:first-child {
+  margin-inline-start: var(--lozema-space-3);
 }
 .lz-unit {
   display: inline-flex;

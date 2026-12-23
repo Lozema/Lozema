@@ -1,5 +1,6 @@
 using System.Data;
 using System.Globalization;
+using Lozema.Admin.Host.Services;
 using Lozema.Admin.Sales;
 
 namespace Lozema.Admin.Dashboard;
@@ -134,8 +135,7 @@ public sealed class DashboardFigures(TimeProvider clock)
         ArgumentNullException.ThrowIfNull(request);
         if (!FigurePeriod.Lengths.Contains(request.Days))
             throw new ValidationError("InvalidPeriod", nameof(request.Days), "Days is 7, 30, 90 or 365.");
-        if (request.TimeZone is not { Length: > 0 and < 100 } name || !TimeZoneInfo.TryFindSystemTimeZoneById(name, out var zone))
-            throw new ValidationError("InvalidTimeZone", nameof(request.TimeZone), "TimeZone is a name such as Asia/Riyadh.");
+        var zone = ReaderZone.Of(request.TimeZone);
         return new(request.Days, DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime), zone);
     }
 

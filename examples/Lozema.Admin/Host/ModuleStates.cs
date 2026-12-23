@@ -1,5 +1,7 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
+using Lozema.Admin.Jobs;
+using Lozema.Admin.Notices;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
@@ -46,7 +48,11 @@ public static class ModuleStates
     public static readonly LocalText Orders = "الطلبات";
     public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها والتصدير، على الحاسوب والهاتف.";
     public static readonly LocalText OrdersNote = "تعمل القائمة ومنتجات كل طلب وخطواته وإلغاؤه والتصدير. لم يُقرر بعد أثر الطلب في كمية المخزون.";
+    public static readonly LocalText Reports = "التقارير";
+    public static readonly LocalText ReportsNote = "تقرير الطلبات وتقرير مبيعات المنتجات، بالصفوف والأعمدة التي تختارها، مع الحفظ والتنزيل.";
     public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
+    public static readonly LocalText Jobs = "المهام المجدولة";
+    public static readonly LocalText JobsNote = "تعمل المهام في مواعيدها، ويظهر كل تشغيل ونتيجته، ويمكن تشغيلها فورًا.";
     public static readonly LocalText PeopleNote = "تعمل الحسابات والأدوار والصلاحيات والدعوات. تصل الدعوات بالبريد بعد ضبط خادم البريد.";
     public static readonly LocalText AuditLog = "سجل التدقيق";
     public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده والتصدير ورسم يومي. لم تُقرر مدة الحفظ بعد.";
@@ -54,7 +60,8 @@ public static class ModuleStates
     public static readonly LocalText ProductPageNote = "تعمل الإضافة والتعديل والصور والسجل بالتخطيطين، تبويبات وكلاسيكي. تنتظر الحقول المقترحة قرار المالك.";
     public static readonly LocalText Texts = "اللغة والنصوص";
     public static readonly LocalText System = "إعدادات النظام";
-    public static readonly LocalText SystemNote = "تعمل مدة الجلسة وإلزام الجميع بالتحقق بخطوتين وإعداد البريد المرسل. تنقصها بيانات المنشأة والإشعارات.";
+    public static readonly LocalText SystemNote = "تعمل مدة الجلسة وإلزام الجميع بالتحقق بخطوتين وإعداد البريد المرسل. تنقصها بيانات المنشأة.";
+    public static readonly LocalText NoticesNote = "تعمل مع اختيار ما يصلك. لا تصل بالبريد قبل ضبط خادم البريد.";
     public static readonly LocalText TextsNote = "تعمل. تظهر النصوص المعدلة على الخوادم الأخرى بعد إعادة تشغيلها.";
 
     /// <summary>Made on each call, because the framework puts the translated texts into the fields above after they were first set.</summary>
@@ -63,11 +70,14 @@ public static class ModuleStates
         new(SignIn, ModuleState.Ready, "~/account/sessions", SignInNote),
         new(SecondStep, ModuleState.Ready, "~/account/second-factor", SecondStepNote),
         new(Appearance, ModuleState.Ready, "~/account/appearance", AppearanceNote),
+        new(NoticeTexts.Title, ModuleState.Ready, "~" + NoticePages.Address, NoticesNote),
         new(Dashboard, ModuleState.Ready, "~/dashboard", DashboardNote, OrderPermissions.View + "|" + ProductPermissions.View),
         new(Products, ModuleState.Ready, "~/products", ProductsNote, ProductPermissions.View),
         new(ProductPage, ModuleState.Incomplete, "~/products/new", ProductPageNote, ProductPermissions.Edit + "&" + ProductPermissions.Price),
         new(Orders, ModuleState.Incomplete, "~/orders", OrdersNote, OrderPermissions.View),
+        new(Reports, ModuleState.Ready, "~/reports", ReportsNote, OrderPermissions.View),
         new(People, ModuleState.Incomplete, "~/people", PeopleNote, AdministrationPermissions.Security),
+        new(Jobs, ModuleState.Ready, "~/jobs", JobsNote, JobPermissions.View),
         new(AuditLog, ModuleState.Incomplete, "~/audit", AuditNote, AuditPermissions.Read),
         new(Texts, ModuleState.Incomplete, "~/texts", TextsNote, TextPermissions.Translate),
         new(System, ModuleState.Incomplete, "~/settings", SystemNote, SettingsPermissions.System),

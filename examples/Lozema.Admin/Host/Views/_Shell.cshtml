@@ -45,6 +45,7 @@
       <button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" popovertarget="shell-themes" data-lz-name><span class="lz-sr">@SettingsTexts.Theme.ToString(Texts)</span>@LozemaIcons.Of("sun")</button>
       <div class="lz-pop lz-list-pop" id="shell-themes" popover>@{ Themes(); }</div>
     </div>
+    <partial name="~/Modules/Notices/_Bell.cshtml" />
     <div>
       <button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" popovertarget="shell-account" data-lz-name><span class="lz-sr">@string.Format(System.Globalization.CultureInfo.CurrentCulture, ShellTexts.AccountOf.ToString(Texts), name)</span><span class="lz-avatar" aria-hidden="true">@ShellLook.Initials(name)</span></button>
       <div class="lz-pop lz-list-pop" id="shell-account" popover>

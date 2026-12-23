@@ -202,6 +202,17 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('the hint of the search is read from its first word, and its sign does not touch the edge', async () => {
+    const page = await open('list');
+    const found = await page.locator('.lz-find .lz-box').evaluate(box => {
+      const [edge, sign] = [box.getBoundingClientRect(), box.querySelector('svg')!.getBoundingClientRect()];
+      const input = box.querySelector('input')!;
+      return [getComputedStyle(input).direction, input.value, Math.min(edge.right - sign.right, sign.left - edge.left) > 8];
+    });
+    expect(found).toEqual([lang === 'ar' ? 'rtl' : 'ltr', '', true]);
+    await page.close();
+  });
+
   test('filters live in the address, survive a reload, and one step clears them', async () => {
     const page = await open('list');
     const rows = page.locator('.lib-list > li');

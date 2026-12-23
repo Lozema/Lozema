@@ -58,7 +58,10 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Modules/Texts/` | The texts of the interface in both languages, and what is missing |
 | `Modules/Sales/` | Products, categories and orders |
 | `Modules/Settings/` | What each person chose: theme, table density, page layout. `Company/` holds the company, `Mail/` the outgoing email |
+| `Modules/Notices/` | The notices behind the bell, and which ones a person wants |
 | `Modules/Dashboard/` | The figures of the dashboard |
+| `Host/Jobs/`, `Modules/Jobs/` | Work that the server does by itself, and its page |
+| `Modules/Reports/` | Reports that the reader arranges in rows and columns |
 
 ## A page in the menu
 
@@ -116,6 +119,10 @@ The layout writes the choices on the `html` element, and styles and scripts read
 | `data-grid-density` | `compact` (default), `comfortable` |
 | `data-record-layout` | `tabbed` (default), `classic` |
 
+### The default theme
+
+`Appearance:DefaultTheme` in `appsettings.json` (or `Lozema_Appearance__DefaultTheme`) is the only setting that changes the default. It stays `haly` until the owner decides otherwise. After a restart everyone without a theme of their own sees the new one; whoever chose a theme keeps it, also someone who chose Haly Teal itself. Nothing is written to the database, so putting the old value back brings everything back. `DefaultThemeTests` proves both ways. An unknown theme stops the start.
+
 ## Outgoing email
 
 There is no mail server at the start, and everything else works without one. `/settings/mail` (right `Settings:System`) takes the server, the protection of the connection, the account and the sender. The password is encrypted, is never shown again, and is forgotten when the server, port, protection or username changes, so nobody can send it to another server.
@@ -135,6 +142,20 @@ There is no mail server at the start, and everything else works without one. `/s
 ## Activity of one person
 
 `/people/{id}/activity` (right `Administration:Security`) shows the sign-ins and sessions of the last 90 days, and with `Audit:Read` also what the person changed and what was changed in the account. `PersonSession/End` ends one session or all of them by the rules of `AccessRules`, and writes it to the audit log. The page gets a hash of each session, never its id. Failed sign-ins are not kept; the log of the server says when an address was blocked for too many of them.
+
+## Notices
+
+The bell of the header shows the newest eight, `/account/notices` all of the last 90 days, and `/account/notices/choices` lets each person choose the kinds, in the application and by email. In the application is on at first, email is off.
+
+To send one from a module:
+
+1. Add a line to `NoticeKinds.All` with its name, sentence, icon and the right that a reader needs.
+2. Call `NoticeStore.Tell(connection, kind, userId, address, values)` for one person, or `TellEveryoneWith(connection, kind, exceptUserId, address, values)` for all active people with the right of the kind. Use the connection of the change, so a change that is undone tells nobody.
+
+- Only the names and numbers are stored. Each reader gets the sentence in the own language.
+- The same notice again takes the place of the one that was not read yet.
+- Whoever lost the right of a kind no longer sees its notices.
+- The number is read with each page and when the bell opens. There is no regular asking in between, because it would keep a session alive that nobody uses.
 
 ## State of the modules
 
@@ -191,3 +212,26 @@ Each part has its own service, so one can fail, or be refused, without the other
 - `Days` is 7, 30, 90 or 365, and the period ends today. A year is this month and the eleven before it, so its bars add up to its total.
 - `TimeZone` is required, such as `Asia/Riyadh`: it decides when a day begins. `Start` and `End` in the answer open the list of orders with the same period.
 - Cancelled orders are not counted.
+
+## Reports
+
+`/reports` adds up the stored orders for the days that the reader chooses. The database makes the sums and the page only arranges them (`PivotTable`), so another arrangement needs no new answer.
+
+| Service, under `Services/Reports/` | Right | A row of the answer |
+| --- | --- | --- |
+| `Orders` | `Orders:View` | A day, a status and a way of paying: how many orders, and their total with tax |
+| `Products` | `Orders:View` and `Products:View` | A month and a product with its category: how often, how many and the amount before tax. Deleted products are one row |
+
+- `From` and `To` are days of the reader and both belong to the report. `TimeZone` is required. Cancelled orders are counted only with `WithCancelled`.
+- More than 20,000 rows are refused, and never cut off without a word.
+- The report, its period and its arrangement stand in the address and can be saved as a view. A period such as "last 90 days" moves on with the days.
+- The page writes the CSV file itself. It holds only sums and names no customer, so unlike the export of a list it is not in the audit log.
+
+## Scheduled jobs
+
+A job is a class with `IJob` in `Host/Jobs/`, registered with `AddSingleton<IJob, …>`: a key, texts, how often, and `RunAsync`, which returns how many records it handled. `JobRunner` looks once a minute, starts what is due and writes every run to `JobRuns`. `/jobs` shows them.
+
+- Only one server runs a job at a time. The lock belongs to a connection of the database, so it goes away when a server stops, and the run is then shown as interrupted. A job must do no harm when it runs again.
+- A job that fails is tried again at its next time. The page shows the message of the error to whoever has `Jobs:View`; starting a job needs `Jobs:Run`.
+- The latest 100 runs of each job are kept.
+- `Jobs:Enabled` set to `false` stops this server from starting jobs by itself. A person can still start one.
