@@ -102,7 +102,7 @@ The owner reviews the whole application once, after the implementation (decided 
 
 - **Where:** https://staging.lozema.com/audit/retention, opened from the line under the title of https://staging.lozema.com/audit
 - **Question:** may the page about retention and holds stay a link of the audit log, without its own line in the side menu?
-- **Built meanwhile:** a link, because few people have the right. The archive is a box beside the buttons of the audit log, "With the archive". As one more filter it would cost a row of the table on a small window.
+- **Built meanwhile:** a link, because few people have the right. The archive is a button above the table of the audit log, "With the archive". As one more filter it would cost a row of the table on a small window.
 - **Other way:** a line in the side menu, or a section on the page of system settings, which other people may open.
 - **Task and pull request:** AD-05.2, #117
 

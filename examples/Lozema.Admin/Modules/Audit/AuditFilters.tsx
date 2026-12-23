@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { Button, Checkbox, DatePicker, Field, FilterBar, Select, Skeleton } from '@lozema/react';
+import { Button, DatePicker, Field, FilterBar, Select, Skeleton, ToggleButton } from '@lozema/react';
 import type { GridField } from '@lozema/react/grid-tools';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { daysNeedArchive, NO_FILTERS, type Filters, type Names } from './entries.ts';
@@ -24,7 +24,7 @@ export function AuditFilters({ names, fields, people, filters, onChange, onRefre
   return (
     <>
       <FilterBar search={filters.q} query={<ListQuery fields={fields} value={filters.q} hint={say('Site.Audit.SearchHint')} onChange={change} />} count={[filters.person, filters.action, filters.type, filters.from, filters.to, filters.archive].filter(Boolean).length}
-        onClear={() => change(NO_FILTERS)} tools={<>{/* Older days bring the archive by themselves. */}<Checkbox label={say('Site.Audit.WithArchive')} checked={needsArchive || filters.archive !== null} disabled={needsArchive} onChange={isOn => change({ archive: isOn ? 'yes' : null })} /><Button icon="chart" aria-expanded={isByDay} onClick={turnByDay}>{say('Site.Audit.ByDay')}</Button><Button icon="refresh" onClick={onRefresh}>{say('Site.Audit.Refresh')}</Button>{more}</>}>
+        onClear={() => change(NO_FILTERS)} tools={<>{/* Older days bring the archive by themselves. */}<ToggleButton icon="history" label={say('Site.Audit.WithArchive')} pressed={needsArchive || filters.archive !== null} disabled={needsArchive} onChange={isOn => change({ archive: isOn ? 'yes' : null })} /><Button icon="chart" aria-expanded={isByDay} onClick={turnByDay}>{say('Site.Audit.ByDay')}</Button><Button icon="refresh" onClick={onRefresh}>{say('Site.Audit.Refresh')}</Button>{more}</>}>
         <Field label={title('Username')}><Select items={people.map(p => ({ value: String(p.UserId), text: p.Username }))} value={filters.person} placeholder={say('Site.Audit.AllPeople')} onChange={person => change({ person })} /></Field>
         <Field label={title('Action')}><Select items={list(names.Actions)} value={filters.action} placeholder={say('Site.Audit.AllActions')} onChange={action => change({ action })} /></Field>
         <Field label={title('RecordType')}><Select items={Object.entries(names.Types).map(([value, { Name }]) => ({ value, text: Name }))} value={filters.type} placeholder={say('Site.Audit.AllTypes')} onChange={type => change({ type })} /></Field>

@@ -57,7 +57,7 @@ describe.each(LANGUAGES)('%s', lang => {
     const answer = (withArchive: boolean) => page.waitForResponse(r => r.url().endsWith('/Services/Audit/AuditEntry/List') && r.request().postData()!.includes(`"WithArchive":${withArchive}`)).then(r => r.json() as Promise<{ TotalCount: number }>);
     const [recent] = await Promise.all([answer(false), page.goto(`/audit?q=${encodeURIComponent(name)}`)]);
     expect(recent.TotalCount).toBe(0);
-    const [all] = await Promise.all([answer(true), page.getByRole('checkbox', { name: w.archive }).check()]);
+    const [all] = await Promise.all([answer(true), page.getByRole('button', { name: w.archive }).click()]);
     expect(all.TotalCount).toBe(1);
     const entries = page.locator('.slick-row .host-open');
     await expect.poll(() => entries.count()).toBe(1);
