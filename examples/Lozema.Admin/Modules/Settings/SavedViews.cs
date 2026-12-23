@@ -62,6 +62,7 @@ public sealed class SavedViews(ISqlConnections connections, IPermissionService p
     {
         ["orders"] = OrderPermissions.View,
         ["products"] = ProductPermissions.View,
+        ["refunds"] = OrderPermissions.View,
         ["movements"] = InventoryPermissions.View,
         ["audit"] = AuditPermissions.Read,
         ["people"] = AdministrationPermissions.Security,

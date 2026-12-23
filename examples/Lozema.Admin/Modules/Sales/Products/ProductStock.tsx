@@ -6,16 +6,19 @@ import { useCallback, useEffect, useState } from 'react';
 import { ask, reader, say } from '../../Shared/page.tsx';
 import { nameIn, type Product } from './products.ts';
 
-interface Level { WarehouseId: number; ArabicName: string; EnglishName?: string; IsDefault: boolean; OnHand: number; Reserved: number; Available: number }
-interface Stock extends ServiceResponse { Warehouses: Level[]; OnHand: number; Reserved: number; Available: number }
-type Action = 'Receive' | 'Count' | 'Transfer';
+interface Level { WarehouseId: number; ArabicName: string; EnglishName?: string; IsDefault: boolean; OnHand: number; Reserved: number; Available: number; Quarantined: number }
+interface Stock extends ServiceResponse { Warehouses: Level[]; OnHand: number; Reserved: number; Available: number; Quarantined: number }
+/** The last two are for damaged goods, which lie apart. */
+type Action = 'Receive' | 'Count' | 'Transfer' | 'Restore' | 'Scrap';
 
 const text = (key: string) => say(`Site.Inventory.${key}`);
 const number = (value: number) => <span className="lz-num">{formatNumber(value, reader)}</span>;
 const nameOf = (one: Level) => nameIn(reader.language, one);
 
 /** Every action is a movement in the ledger, so it is saved at once and not with the rest of the page. */
-function StockDialog({ action, product, levels, onDone, onClose }: { action: Action; product: Product; levels: readonly Level[]; onDone: (now: Stock) => void; onClose: () => void }) {
+function StockDialog({ action, product, levels: warehouses, onDone, onClose }: { action: Action; product: Product; levels: readonly Level[]; onDone: (now: Stock) => void; onClose: () => void }) {
+  const isApart = action === 'Restore' || action === 'Scrap';
+  const levels = isApart ? warehouses.filter(one => one.Quarantined > 0) : warehouses;
   const [from, setFrom] = useState(String((action === 'Transfer' ? levels.find(one => one.Available > 0) ?? levels[0]! : levels[0]!).WarehouseId));
   const others = levels.filter(one => String(one.WarehouseId) !== from);
   const [chosenTo, setTo] = useState<string | null>(null);
@@ -48,18 +51,18 @@ function StockDialog({ action, product, levels, onDone, onClose }: { action: Act
   };
   return (
     <Dialog open title={text(action)} dirty={quantity !== null || reason !== ''} onClose={onClose} onSubmit={() => void send()}
-      footer={<><CloseButton /><Button type="submit" variant="main" busy={isBusy}>{text('Save')}</Button></>}>
+      footer={<><CloseButton /><Button type="submit" variant={action === 'Scrap' ? 'danger' : 'main'} busy={isBusy}>{text('Save')}</Button></>}>
       <div className="host-ask">
         {problem ? <Callout tone="danger" title={problem} announce /> : null}
         <p>{text(`${action}Meaning`)}</p>
-        <Field label={text(action === 'Transfer' ? 'FromWarehouse' : 'Warehouse')} hint={stringFormat(text('InThisWarehouse'), formatNumber(level.OnHand, reader), formatNumber(level.Available, reader))}>
+        <Field label={text(action === 'Transfer' ? 'FromWarehouse' : 'Warehouse')} hint={isApart ? stringFormat(text('InQuarantine'), formatNumber(level.Quarantined, reader)) : stringFormat(text('InThisWarehouse'), formatNumber(level.OnHand, reader), formatNumber(level.Available, reader))}>
           <Select items={items(levels)} value={from} onChange={value => { setFrom(value ?? from); setProblem(null); }} />
         </Field>
         {action === 'Transfer' ? <Field label={text('ToWarehouse')}><Select items={items(others)} value={to} onChange={setTo} /></Field> : null}
         <Field label={text(action === 'Count' ? 'Counted' : 'Quantity')} required>
-          <NumberInput decimals={0} min={action === 'Count' ? level.Reserved : 1} max={action === 'Transfer' ? Math.max(1, level.Available) : 1_000_000} value={quantity} onChange={(value, found) => { setQuantity(value); setIsWrong(found !== null); setProblem(null); }} />
+          <NumberInput decimals={0} min={action === 'Count' ? level.Reserved : 1} max={isApart ? level.Quarantined : action === 'Transfer' ? Math.max(1, level.Available) : 1_000_000} value={quantity} onChange={(value, found) => { setQuantity(value); setIsWrong(found !== null); setProblem(null); }} />
         </Field>
-        <Field label={text('Reason')} required={action === 'Count'}><TextArea rows={2} maxLength={200} value={reason} onChange={setReason} /></Field>
+        <Field label={text('Reason')} required={action === 'Count' || isApart}><TextArea rows={2} maxLength={200} value={reason} onChange={setReason} /></Field>
       </div>
     </Dialog>
   );
@@ -76,15 +79,16 @@ export default function ProductStock({ product, mayChange, maySeeMovements }: { 
   if (problem) return <Callout tone="danger" title={text('NotRead')} announce actions={<Button size="sm" onClick={load}>{text('TryAgain')}</Button>}>{problem}</Callout>;
   if (!stock) return <Skeleton />;
   const levels = stock.Warehouses;
-  const actions: Action[] = ['Receive', 'Count', ...(levels.length > 1 && stock.Available > 0 ? ['Transfer' as const] : [])];
+  const actions: Action[] = ['Receive', 'Count', ...(levels.length > 1 && stock.Available > 0 ? ['Transfer' as const] : []), ...(stock.Quarantined > 0 ? (['Restore', 'Scrap'] as const) : [])];
+  const parts = (['OnHand', 'Reserved', 'Available', ...(stock.Quarantined > 0 ? (['Quarantined'] as const) : [])] as const);
   return (
     <div className="host-ask">
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than a phone must scroll with the keyboard */}
       <section className="host-scroll" aria-label={text('Warehouses')} tabIndex={0}>
         <table className="host-changes">
-          <thead><tr><th scope="col">{text('Warehouse')}</th>{(['OnHand', 'Reserved', 'Available'] as const).map(part => <th key={part} scope="col">{text(part)}</th>)}</tr></thead>
-          <tbody>{levels.map(one => <tr key={one.WarehouseId}><th scope="row"><bdi>{nameOf(one)}</bdi></th><td>{number(one.OnHand)}</td><td>{number(one.Reserved)}</td><td>{number(one.Available)}</td></tr>)}</tbody>
-          {levels.length > 1 ? <tfoot><tr><th scope="row">{text('Total')}</th><td>{number(stock.OnHand)}</td><td>{number(stock.Reserved)}</td><td><strong>{number(stock.Available)}</strong></td></tr></tfoot> : null}
+          <thead><tr><th scope="col">{text('Warehouse')}</th>{parts.map(part => <th key={part} scope="col">{text(part)}</th>)}</tr></thead>
+          <tbody>{levels.map(one => <tr key={one.WarehouseId}><th scope="row"><bdi>{nameOf(one)}</bdi></th>{parts.map(part => <td key={part}>{number(one[part])}</td>)}</tr>)}</tbody>
+          {levels.length > 1 ? <tfoot><tr><th scope="row">{text('Total')}</th>{parts.map(part => <td key={part}>{part === 'Available' ? <strong>{number(stock[part])}</strong> : number(stock[part])}</td>)}</tr></tfoot> : null}
         </table>
       </section>
       <div className="host-actions">

@@ -1,13 +1,14 @@
 /** @jsxImportSource react */
 import { formatMoney, formatNumber } from '@lozema/core';
-import { Button, Callout, EmptyState, ErrorSummary, Field, FormSection, Icon, IconButton, NumberInput, SaveBar, Select, TextInput } from '@lozema/react';
+import { Button, Callout, EmptyState, ErrorSummary, Field, FormSection, Icon, IconButton, MoneyInput, NumberInput, SaveBar, Select, TextInput } from '@lozema/react';
 import type { PickerColumn, RecordPickerProps } from '@lozema/react/record-picker';
 import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { ask, inPage, pageData, reader, Refusal, say } from '../../Shared/page.tsx';
-import { CURRENCY, draftOf, draftSums, withChosen, type DraftForm, type DraftLine, type OrderState, type PageData } from './orders.ts';
+import { draftOf, draftSums, withChosen, type DraftForm, type DraftLine } from './drafts.ts';
+import { CURRENCY, type OrderState, type PageData } from './orders.ts';
 import { nameIn, type Product } from '../Products/products.ts';
 
 const RecordPicker = lazy(async () => ({ default: (await import('@lozema/react/record-picker')).RecordPicker<Product | DraftLine> }));
@@ -16,7 +17,7 @@ const text = (key: string) => say(`Site.Orders.${key}`);
 const refusal = (key: string, ...parts: unknown[]) => stringFormat(say(`Site.Sales.${key}`), ...parts);
 const money = (amount: number) => <span className="lz-num">{formatMoney(amount, CURRENCY, reader)}</span>;
 const name = (one: Product | DraftLine) => nameIn(reader.language, one);
-const FIELDS = ['CustomerName', 'CustomerEmail', 'CustomerLanguage', 'Payment', 'Lines'] as const;
+const FIELDS = ['CustomerName', 'CustomerEmail', 'CustomerLanguage', 'Payment', 'Lines', 'Discount', 'Shipping'] as const;
 interface Wrong { fieldId?: string | undefined; message: string }
 const quantityId = (product: number) => `quantity-${product}`;
 /** As the server has them. */
@@ -45,13 +46,19 @@ function DraftEditor({ initial, version, hasDeleted }: { initial: DraftForm; ver
   const [errors, setErrors] = useState<Wrong[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [isBusy, setBusy] = useState(false);
-  const { CustomerName: customer, CustomerEmail: email, CustomerLanguage: language, Payment: payment, Lines: lines } = form;
+  const { CustomerName: customer, CustomerEmail: email, CustomerLanguage: language, Payment: payment, Lines: lines, Discount: discount, Shipping: shipping } = form;
   const change = (part: Partial<DraftForm>) => setForm(now => ({ ...now, ...part }));
   const setLine = (id: number, Quantity: number | null) => setForm(now => ({ ...now, Lines: now.Lines.map(line => (line.ProductId === id ? { ...line, Quantity } : line)) }));
   const errorOf = (id: string) => errors.find(error => error.fieldId === id)?.message;
   const fail = (...found: Wrong[]) => { setErrors(found); setAttempt(count => count + 1); };
-  const discard = () => { setForm(initial); setEdition(count => count + 1); setErrors([]); };
-  const { net, tax, total } = draftSums(lines);
+  const discard = () => { setForm(initial); setEdition(count => count + 1); setErrors([]); setUnread([]); };
+  const sum = draftSums(lines, discount, shipping);
+  /** Amounts that hold something which is not one. The fields say so themselves. */
+  const [unread, setUnread] = useState<readonly string[]>([]);
+  const setAmount = (field: 'Discount' | 'Shipping', value: number | null, isWrong: boolean) => {
+    change({ [field]: value });
+    setUnread(now => [...now.filter(one => one !== field), ...(isWrong ? [field] : [])]);
+  };
 
   const save = async () => {
     const wrong: Wrong[] = [
@@ -59,11 +66,13 @@ function DraftEditor({ initial, version, hasDeleted }: { initial: DraftForm; ver
       ...(payment ? [] : [{ fieldId: 'Payment', message: refusal('PaymentNeeded') }]),
       ...(lines.length > 0 && lines.length <= MOST.lines ? [] : [{ fieldId: 'Lines', message: refusal('InvalidDraftLines', MOST.lines) }]),
       ...lines.filter(line => !line.Quantity).map(line => ({ fieldId: quantityId(line.ProductId), message: stringFormat(text('NoQuantity'), name(line)) })),
+      ...(unread.includes('Discount') || (discount ?? 0) > sum.net ? [{ fieldId: 'Discount', message: say('Site.OrderMoney.InvalidDiscount') }] : []),
+      ...(unread.includes('Shipping') ? [{ fieldId: 'Shipping', message: say('Site.OrderMoney.InvalidShipping') }] : []),
     ];
     if (wrong.length) return fail(...wrong);
     setBusy(true);
     try {
-      const request = { OrderId: page.OrderId, Version: version, CustomerName: customer.trim(), CustomerEmail: email.trim(), CustomerLanguage: language, Payment: payment, Lines: lines.map(({ ProductId, Quantity }) => ({ ProductId, Quantity })) };
+      const request = { OrderId: page.OrderId, Version: version, CustomerName: customer.trim(), CustomerEmail: email.trim(), CustomerLanguage: language, Payment: payment, Lines: lines.map(({ ProductId, Quantity }) => ({ ProductId, Quantity })), Discount: discount ?? 0, Shipping: shipping ?? 0 };
       const { OrderId } = await ask<ServiceResponse & { OrderId: number }>('Sales/Order/SaveDraft', { ...request, RequestId: requestFor(JSON.stringify(request)) });
       /* Nothing is unsaved any more, so leaving does not ask. */
       flushSync(discard);
@@ -119,12 +128,18 @@ function DraftEditor({ initial, version, hasDeleted }: { initial: DraftForm; ver
             </section>
           ) : <EmptyState kind="noData" title={text('NoProducts')} text={text('NoProductsText')} level={3} />}
         </div>
+        <FormSection title={say('Site.Refunds.DiscountAndShipping')}>
+          <Field id="Discount" label={say('Db.Sales.Order.Discount')} hint={say('Site.Refunds.DiscountHint')} error={errorOf('Discount')}><MoneyInput key={edition} currency={CURRENCY} min={0} value={discount} onChange={(value, problem) => setAmount('Discount', value, problem !== null)} /></Field>
+          <Field id="Shipping" label={say('Db.Sales.Order.Shipping')} error={errorOf('Shipping')}><MoneyInput key={edition} currency={CURRENCY} min={0} value={shipping} onChange={(value, problem) => setAmount('Shipping', value, problem !== null)} /></Field>
+        </FormSection>
         <section className="host-card" aria-labelledby="summary">
           <h2 id="summary">{text('Summary')}</h2>
           <dl className="host-facts">
-            <div><dt>{text('Subtotal')}</dt><dd>{money(net)}</dd></div>
-            <div><dt>{text('Tax')}</dt><dd>{money(tax)}</dd></div>
-            <div><dt>{say('Db.Sales.Order.Total')}</dt><dd><strong>{money(total)}</strong></dd></div>
+            <div><dt>{text('Subtotal')}</dt><dd>{money(sum.net)}</dd></div>
+            {sum.discount ? <div><dt>{say('Db.Sales.Order.Discount')}</dt><dd>{money(-sum.discount)}</dd></div> : null}
+            <div><dt>{text('Tax')}</dt><dd>{money(sum.tax)}</dd></div>
+            {sum.shipping ? <div><dt>{say('Db.Sales.Order.Shipping')}</dt><dd>{money(sum.shipping)}</dd></div> : null}
+            <div><dt>{say('Db.Sales.Order.Total')}</dt><dd><strong>{money(sum.total)}</strong></dd></div>
           </dl>
         </section>
       </div>
@@ -144,5 +159,5 @@ const stored = page.OrderId ? (await ask<OrderState & ServiceResponse>('Sales/Or
 const ids = (stored?.Lines ?? []).flatMap(line => line.ProductId ?? []);
 const products = ids.length ? (await ask<ListResponse<Product>>('Sales/Product/List', { EqualityFilter: { ProductId: ids } })).Entities ?? [] : [];
 createRoot(document.getElementById('draft')!).render(inPage(
-  <DraftEditor initial={stored ? draftOf(stored, products) : { CustomerName: '', CustomerEmail: '', CustomerLanguage: 'ar', Payment: null, Lines: [] }} version={stored?.Version} hasDeleted={stored?.Lines?.some(line => !line.ProductId) ?? false} />,
+  <DraftEditor initial={stored ? draftOf(stored, products) : { CustomerName: '', CustomerEmail: '', CustomerLanguage: 'ar', Payment: null, Lines: [], Discount: null, Shipping: null }} version={stored?.Version} hasDeleted={stored?.Lines?.some(line => !line.ProductId) ?? false} />,
 ));

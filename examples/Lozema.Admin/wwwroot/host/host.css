@@ -192,6 +192,14 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-parcels > li { display: grid; gap: var(--lozema-space-2); }
 .host-parcels :is(h3, p, ul) { margin: 0; }
 .host-parcels p { color: var(--lozema-text-secondary); }
+/* Amounts that belong to one sum. The numbers stand below each other at the end. */
+.host-sums > div { justify-content: space-between; }
+.host-sums dt { min-inline-size: 0; }
+.host-sums dd { text-align: end; }
+.host-sums + .host-sums { margin-block-start: var(--lozema-space-3); padding-block-start: var(--lozema-space-3); border-block-start: 1px solid var(--lozema-border-default); }
+.host-sums ~ :is(.host-actions, .lz-callout) { margin-block-start: var(--lozema-space-3); }
+.host-ask .host-sums { margin-block: 0; }
+.host-fresh[aria-busy='true'] :is(dd, strong) { color: var(--lozema-text-secondary); }
 .host-chosen { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; }
 /* A page that is one table: the table fills the window below the header and scrolls inside. On a phone the page scrolls. */
 .lz-main > .host-screen { padding: 0; }
