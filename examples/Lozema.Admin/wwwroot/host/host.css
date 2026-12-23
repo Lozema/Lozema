@@ -168,3 +168,14 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-rows li > :first-child { flex: 1 1 6rem; overflow-wrap: anywhere; min-inline-size: 0; }
 .host-rows small { display: block; color: var(--lozema-text-secondary); }
 .host-rows .lz-bar { flex: 1 0 100%; }
+/* On paper: no fields to filter with, nothing scrolls, and cards stand below each other so that none is cut. */
+@media print {
+  :is(.host-filters, .host-actions, .host-more-below:not([open])) { display: none; }
+  .lz-main > .host-screen, .lz-main:has(> .host-screen) { display: block; block-size: auto; min-block-size: 0; }
+  .host-screen > * + * { margin-block-start: var(--lozema-space-2); }
+  .host-scroll { overflow: visible; }
+  .host-two, .host-fields, .host-record > div { display: block; }
+  :is(.host-two, .host-fields, .host-record > div) > * + * { margin-block-start: var(--lozema-space-4); }
+  .host-rows li { break-inside: avoid; }
+  .host-figure strong { font-size: var(--lozema-dialog-title-size); }
+}
