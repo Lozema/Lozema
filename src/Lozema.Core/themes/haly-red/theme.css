@@ -72,6 +72,9 @@
   --lozema-action-bg: var(--lozema-hr-brown-900);
   --lozema-action-bg-hover: var(--lozema-hr-brown-800);
   --lozema-accent: var(--lozema-hr-blue-600);
+  --lozema-check-on: var(--lozema-hr-brown-900);
+  --lozema-switch-on: var(--lozema-hr-green-600);
+  --lozema-switch-on-hover: var(--lozema-hr-green-700);
   --lozema-bg-picked: var(--lozema-hr-blue-600);
   --lozema-bg-menu-checked: var(--lozema-hr-blue-50);
   --lozema-text-menu-checked: var(--lozema-hr-ink-900);
