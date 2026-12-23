@@ -4,7 +4,7 @@ namespace Lozema.Admin.Administration;
 
 [ConnectionKey("Default"), Module("Administration"), TableName("Users")]
 [DisplayText("المستخدمون"), InstanceName("مستخدم")]
-[ReadPermission(AdministrationPermissions.Security), ModifyPermission(AdministrationPermissions.Security)]
+[DataAuditLog, ReadPermission(AdministrationPermissions.Security), ModifyPermission(AdministrationPermissions.Security)]
 public sealed class UserRow : LoggingRow<UserRow.RowFields>, IIdRow, INameRow, INormalizedUsernameRow, INormalizedEmailRow, IIsActiveRow,
     IDisplayNameRow, IEmailRow, IPasswordRow
 {
@@ -45,11 +45,11 @@ public sealed class UserRow : LoggingRow<UserRow.RowFields>, IIdRow, INameRow, I
     public short? IsActive { get => fields.IsActive[this]; set => fields.IsActive[this] = value; }
 
     /// <summary>A new password on its way in. It is never stored or sent out; only its hash is kept.</summary>
-    [DisplayText("كلمة المرور"), Size(256), NotMapped, MinSelectLevel(SelectLevel.Never)]
+    [DisplayText("كلمة المرور"), Size(256), NotMapped, MinSelectLevel(SelectLevel.Never), Audited(KeepValues = false)]
     public string? Password { get => fields.Password[this]; set => fields.Password[this] = value; }
 
     /// <summary>An administrator set the password, so the person chooses another one at the next sign-in.</summary>
-    [DisplayText("يجب تغيير كلمة المرور"), NotNull, Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Details)]
+    [DisplayText("يجب تغيير كلمة المرور"), NotNull, Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Details), Audited(false)]
     public bool? MustChangePassword { get => fields.MustChangePassword[this]; set => fields.MustChangePassword[this] = value; }
 
     /// <summary>The language the person chose, "ar" or "en". Empty until the first choice.</summary>

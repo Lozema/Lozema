@@ -25,6 +25,12 @@ public sealed partial class AdminServer : IAsyncLifetime
     public const string OtherRight = "Test:Other";
     public static readonly string Password = $"Aa1-{Guid.NewGuid():N}";
 
+    /// <summary>
+    /// The framework keeps the fields of rows once for the whole process, from the server that started last. A test that stops its
+    /// own server would leave the others without them, so all use those of the first, which runs until the end.
+    /// </summary>
+    private static IRowFieldsProvider? rowFields;
+
     private WebApplicationFactory<Program>? factory;
 
     public TestDatabase Database { get; private set; } = null!;
@@ -34,7 +40,12 @@ public sealed partial class AdminServer : IAsyncLifetime
     public static WebApplicationFactory<Program> For(string connectionString, bool migrate) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(host => host
             .UseEnvironment("Production")
-            .ConfigureTestServices(services => services.AddSingleton<IPermissionKeyLister, WithTestRight>())
+            .ConfigureTestServices(services =>
+            {
+                services.AddSingleton<IPermissionKeyLister, WithTestRight>();
+                if (rowFields is not null)
+                    services.AddSingleton(rowFields);
+            })
             .ConfigureAppConfiguration(settings => settings.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Data:Default:ConnectionString"] = connectionString,
@@ -48,6 +59,7 @@ public sealed partial class AdminServer : IAsyncLifetime
     {
         Database = await TestDatabase.CreateAsync();
         factory = For(Database.ConnectionString, migrate: true);
+        rowFields ??= Services.GetRequiredService<IRowFieldsProvider>();
         Services.GetRequiredService<FirstAdministrator>().Create(Administrator, Password);
         AddPerson(WithoutRights);
     }
