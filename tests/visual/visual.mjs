@@ -7,12 +7,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { bridgeFolders } from '../lib/framework.mjs';
+import { comparePictures } from '../lib/compare-pictures.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { LANGUAGES, scenes, SIZES, THEMES } from './scenes.mjs';
 
-/* Up to this many pixels may differ: the browser does not always draw rounded edges identically. */
-const NOISE = 12;
 const OUT = path.join(ROOT, 'artifacts/visual');
 const arg = name => process.argv[process.argv.indexOf(name) + 1];
 const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
@@ -65,46 +64,11 @@ async function capture(root, sabotage = '') {
   return pictures;
 }
 
-async function compare(before, now) {
-  const page = await browser.newPage();
-  const result = { same: 0, changed: [], missing: [...before.keys()].filter(k => !now.has(k)), added: [...now.keys()].filter(k => !before.has(k)) };
-  for (const [name, old] of before) {
-    const fresh = now.get(name);
-    if (!fresh) continue;
-    if (old.equals(fresh)) { result.same++; continue; }
-    const r = await page.evaluate(async ([a, b]) => {
-      const load = async s => createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob());
-      const [x, y] = [await load(a), await load(b)];
-      const [w, h] = [Math.max(x.width, y.width), Math.max(x.height, y.height)];
-      const pixels = i => { const c = new OffscreenCanvas(w, h).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, w, h); };
-      const [p, q] = [pixels(x), pixels(y)];
-      let count = 0;
-      const area = [w, h, 0, 0];
-      for (let k = 0; k < p.data.length; k += 4) if (Math.abs(p.data[k] - q.data[k]) + Math.abs(p.data[k + 1] - q.data[k + 1]) + Math.abs(p.data[k + 2] - q.data[k + 2]) > 24) {
-        const [left, top] = [k / 4 % w, Math.floor(k / 4 / w)];
-        area.splice(0, 4, Math.min(area[0], left), Math.min(area[1], top), Math.max(area[2], left), Math.max(area[3], top));
-        count++;
-        q.data.set([255, 0, 160, 255], k);
-      }
-      const canvas = new OffscreenCanvas(w, h);
-      canvas.getContext('2d').putImageData(q, 0, 0);
-      const bytes = new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer());
-      let marked = '';
-      for (let k = 0; k < bytes.length; k += 8192) marked += String.fromCharCode(...bytes.subarray(k, k + 8192));
-      return { count, area, sameSize: x.width === y.width && x.height === y.height, marked: btoa(marked) };
-    }, [old.toString('base64'), fresh.toString('base64')]);
-    if (r.count <= NOISE && r.sameSize) { result.same++; continue; }
-    result.changed.push({ name, where: `${r.count} pixels between ${r.area[0]},${r.area[1]} and ${r.area[2]},${r.area[3]}${r.sameSize ? '' : ', another size'}`, before: old, now: fresh, marked: Buffer.from(r.marked, 'base64') });
-  }
-  await page.close();
-  return result;
-}
-
 const write = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, data); };
 let code = 0;
 if (process.argv.includes('--self-test')) {
   const [plain, again, planted] = [await capture(ROOT), await capture(ROOT), await capture(ROOT, '[data-lz-theme=haly] body *{color:#c00!important}')];
-  const [equal, changed] = [await compare(plain, again), await compare(plain, planted)];
+  const [equal, changed] = [await comparePictures(browser, plain, again), await comparePictures(browser, plain, planted)];
   const good = plain.size > 0 && !equal.changed.length && changed.changed.length === scenes(ROOT).length * LANGUAGES.length * SIZES.length && changed.changed.every(c => c.name.includes('/haly-ar') || c.name.includes('/haly-en'));
   console.log(good ? `visual, self-test: ${plain.size} pictures repeat exactly and the planted color was found` : `FAIL visual self-test: ${equal.changed.length} differ without a change, ${changed.changed.length} found`);
   /* The color is planted on every text in Haly Teal, so that a new scene cannot hide it and no other theme may change. */
@@ -120,7 +84,7 @@ if (process.argv.includes('--self-test')) {
   fs.rmSync(OUT, { recursive: true, force: true });
   for (const [name, picture] of now) write(path.join(OUT, 'now', `${name}.png`), picture);
   const base = process.argv.includes('--base') ? await capture(path.resolve(arg('--base'))) : new Map();
-  const r = await compare(base, now);
+  const r = await comparePictures(browser, base, now);
   for (const c of r.changed) for (const part of ['before', 'marked']) write(path.join(OUT, part, `${c.name}.png`), c[part]);
   const accepted = process.env.DESIGN_CHANGE === 'true';
   const summary = [`Visual regression: ${now.size} pictures, ${r.same} the same, ${r.changed.length} changed, ${r.missing.length} missing, ${r.added.length} new.`, ...r.changed.map(c => `- changed: ${c.name}, ${c.where}`), ...r.missing.map(m => `- missing: ${m}`)].join('\n');
