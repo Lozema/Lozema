@@ -1,0 +1,51 @@
+import type { Page } from 'playwright';
+import type { Person } from '../app/app.ts';
+
+export interface Scene {
+  name: string;
+  address: string;
+  /** Not signed in, or another person than the administrator. */
+  person?: Person | 'nobody';
+  /** What a click changes before the picture. */
+  act?: (page: Page) => Promise<unknown>;
+  /** Attributes of the page as the server would write them for somebody who chose so. */
+  look?: { density?: 'comfortable'; layout?: 'classic' };
+  /** Only on these sizes. */
+  sizes?: string[];
+}
+
+const settled = (page: Page) => page.waitForLoadState('networkidle');
+
+/** Every page of the application, and the parts of it that open. `{product}`, `{order}` and `{person}` are the first invented records. */
+export const SCENES: Scene[] = [
+  { name: 'sign-in', address: '/account/sign-in', person: 'nobody' },
+  { name: 'home', address: '/' },
+  { name: 'dashboard', address: '/dashboard' },
+  { name: 'products', address: '/products' },
+  { name: 'products-comfortable', address: '/products', look: { density: 'comfortable' }, sizes: ['desktop', 'tablet'] },
+  { name: 'product-new', address: '/products/new' },
+  { name: 'product', address: '/products/{product}' },
+  { name: 'product-classic', address: '/products/{product}', look: { layout: 'classic' } },
+  { name: 'orders', address: '/orders' },
+  { name: 'order', address: '/orders/{order}' },
+  { name: 'reports', address: '/reports' },
+  { name: 'people', address: '/people' },
+  { name: 'person-activity', address: '/people/{person}/activity' },
+  { name: 'invitations', address: '/invitations' },
+  { name: 'roles', address: '/roles' },
+  { name: 'texts', address: '/texts' },
+  { name: 'settings', address: '/settings' },
+  { name: 'jobs', address: '/jobs' },
+  { name: 'mail', address: '/settings/mail' },
+  { name: 'audit', address: '/audit' },
+  { name: 'profile', address: '/account/profile' },
+  { name: 'appearance', address: '/account/appearance' },
+  { name: 'notices', address: '/account/notices' },
+  { name: 'sessions', address: '/account/sessions' },
+  { name: 'second-step', address: '/account/second-factor' },
+  { name: 'password', address: '/account/password' },
+  { name: 'not-found', address: '/nothing-here' },
+  { name: 'refused', address: '/people', person: 'demo-viewer' },
+  { name: 'menu', address: '/', sizes: ['tablet', 'phone'], act: async page => { await page.locator('[data-lz-toggle-side]').first().click(); await settled(page); } },
+  { name: 'search', address: '/account/profile', act: async page => { await page.locator('[data-lz-search]:visible').first().click(); await page.locator('dialog[open]').waitFor(); } },
+];
