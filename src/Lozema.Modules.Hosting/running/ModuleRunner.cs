@@ -1,6 +1,3 @@
-using System.Reflection;
-using System.Runtime.Loader;
-
 namespace Lozema.Modules.Hosting;
 
 /// <summary>A module that is loaded and answers calls.</summary>
@@ -19,7 +16,7 @@ public sealed class TrustedRunner : IModuleRunner
     private readonly ModuleManifest manifest;
     private readonly ModuleServices services;
     private readonly ModuleTexts texts;
-    private readonly LoadContext assemblies;
+    private readonly ModuleAssemblies assemblies;
     private readonly ModuleApplication application;
 
     public TrustedRunner(ModulePackage package, ModuleServices services)
@@ -29,7 +26,7 @@ public sealed class TrustedRunner : IModuleRunner
         assemblies = new(package);
         try
         {
-            application = new(ModuleApplication.Make(assemblies.LoadOwn(package.Manifest.Assembly)), manifest);
+            application = assemblies.Start();
         }
         catch
         {
@@ -46,15 +43,5 @@ public sealed class TrustedRunner : IModuleRunner
     {
         assemblies.Unload();
         return ValueTask.CompletedTask;
-    }
-
-    private sealed class LoadContext(ModulePackage package) : AssemblyLoadContext(package.FileName, isCollectible: true)
-    {
-        public Assembly LoadOwn(string file) => LoadFromStream(new MemoryStream(package.Files["lib/" + file], writable: false),
-            package.Files.TryGetValue("lib/" + Path.ChangeExtension(file, ".pdb"), out var symbols) ? new MemoryStream(symbols, writable: false) : null);
-
-        protected override Assembly? Load(AssemblyName assemblyName) =>
-            // Null means the copy of the application, which must be the same one for the types of the SDK.
-            assemblyName.Name is { } name && name != typeof(LozemaModule).Assembly.GetName().Name && package.Files.ContainsKey($"lib/{name}.dll") ? LoadOwn(name + ".dll") : null;
     }
 }

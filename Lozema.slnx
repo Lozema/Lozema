@@ -12,6 +12,7 @@
     <Project Path="src/Lozema.Modules.Cli/Lozema.Modules.Cli.csproj" />
     <Project Path="src/Lozema.Modules.Hosting/Lozema.Modules.Hosting.csproj" />
     <Project Path="src/Lozema.Modules.Testing/Lozema.Modules.Testing.csproj" />
+    <Project Path="src/Lozema.Modules.Worker/Lozema.Modules.Worker.csproj" />
     <Project Path="src/Lozema.Modules/Lozema.Modules.csproj" />
   </Folder>
   <Folder Name="/tests/">
