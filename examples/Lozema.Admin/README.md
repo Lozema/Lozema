@@ -276,7 +276,7 @@ The owner's rules of 2026-12-23 stand in [order-rules.md](../../docs/development
 - **Every cent once.** The part of the discount and of the tax is worked out from all units that are gone so far, minus what was adjusted before. So several partial returns add up to exactly the whole line. Quantities, not amounts, are what a person enters.
 - **A refund request** comes by itself when a cancellation or an approved return leaves more paid than the adjusted total. What was not paid yet is taken off first. After a refusal the money is still owed, and `RequestRefund` asks again, for at most that amount.
 - **The way of a refund:** `requested`, `approved`, `completed`, or `refused` before it is completed. Completing needs the way of paying, the day and a reference, such as the number of the transfer or of the receipt.
-- **Two people at once, or twice.** All steps lock the order and use its `Version` and `RequestId`, like the other steps. In the database, a trigger adds up the refunds of an order and refuses one that would give back more than is owed.
+- **Two people at once, or twice.** All steps lock the order and use its `Version` and `RequestId`, like the other steps. In the database, a trigger adds up the refunds of an order and refuses one that would give back more than is owed, or more than was paid. Another refuses to adjust a line for more than was ordered.
 - **History.** Payments, adjustments and the steps of refunds are only added. A payment recorded by mistake gets a second line with the opposite amount.
 - `Preview` says what a cancellation or a return would change, with the same code as the step itself.
 

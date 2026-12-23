@@ -236,6 +236,36 @@ public sealed class RefundTests(AdminServer server)
             await Assert.ThrowsAsync<PostgresException>(() => server.Database.ReadAsync<int>(sql));
     }
 
+    /// <summary>Whatever a program writes beside an order: never more goes back than was paid, no unit counts twice, and no line joins an order whose money has begun.</summary>
+    [Fact]
+    public async Task The_database_refuses_more_than_was_paid_even_when_the_adjustments_are_wrong()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var product = await ProductAsync(admin, 100);
+        var order = await OrderAsync(admin, "Confirm", 0, 0, (product, 2));
+        await StepAsync(admin, order, "OrderMoney/Pay", Payment(230));
+        await StepAsync(admin, order, "Order/Cancel");
+        var line = Line(await StateAsync(admin, order));
+        var draft = (await AskAsync(admin, "Order/SaveDraft", new { RequestId = Guid.NewGuid(), CustomerName = "عميل", Payment = "card", Lines = new[] { new { ProductId = product, Quantity = 1 } } })).GetProperty("OrderId").GetInt32();
+        var adjustment = await server.Database.ReadAsync<int>(Sql($"""
+            INSERT INTO "OrderAdjustments" ("OrderId", "Kind", "Net", "Discount", "Tax", "Shipping", "Amount", "Time") VALUES ({order}, 'cancel', 100, 0, 0, 0, 100, now()) RETURNING "AdjustmentId"
+            """));
+        var money = Money(await StateAsync(admin, order));
+        Assert.Equal((0, 0), (money.GetProperty("Unclaimed").GetDecimal(), money.GetProperty("Outstanding").GetDecimal()));
+        Assert.Equal("TooMuch", await RefusedAsync(admin, order, "OrderMoney/RequestRefund", new { Amount = 100, Reason = "خطأ" }));
+        var accepted = new List<string>();
+        foreach (var sql in new[]
+        {
+            Sql($"""INSERT INTO "OrderRefunds" ("OrderId", "Amount", "RequestedDate", "RequestedUserId") VALUES ({order}, 100, now(), 1) RETURNING 1"""),
+            Sql($"""INSERT INTO "OrderAdjustmentLines" ("AdjustmentId", "OrderLineId", "Quantity") VALUES ({adjustment}, {line}, 1) RETURNING 1"""),
+            Sql($"""INSERT INTO "OrderLines" ("OrderId", "ProductId", "Quantity", "Price") VALUES ({order}, {product}, 1, 100) RETURNING 1"""),
+            Sql($"""UPDATE "OrderLines" SET "OrderId" = {order} WHERE "OrderId" = {draft} RETURNING 1"""),
+        })
+            if (await Record.ExceptionAsync(() => server.Database.ReadAsync<int>(sql)) is not PostgresException)
+                accepted.Add(sql);
+        Assert.Empty(accepted);
+    }
+
     [Fact]
     public async Task Every_step_of_the_money_needs_its_right()
     {

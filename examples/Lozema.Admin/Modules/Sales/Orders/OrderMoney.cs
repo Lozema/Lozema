@@ -88,9 +88,9 @@ public sealed class OrderMoneyState
     /// <summary>In refunds that were approved and not paid out yet.</summary>
     public decimal Approved { get; init; }
     /// <summary>What the customer still has to pay.</summary>
-    public decimal Outstanding => Math.Max(0, Adjusted - Paid + Refunded + Requested + Approved);
+    public decimal Outstanding => Math.Max(0, Math.Max(0, Adjusted) - Paid + Refunded + Requested + Approved);
     /// <summary>What the customer paid too much and no refund covers, for example because one was refused.</summary>
-    public decimal Unclaimed => Math.Max(0, Paid - Refunded - Requested - Approved - Adjusted);
+    public decimal Unclaimed => Math.Max(0, Paid - Refunded - Requested - Approved - Math.Max(0, Adjusted));
     /// <summary>The newest first.</summary>
     public required IReadOnlyList<MoneyEntry> History { get; init; }
     public required IReadOnlyList<OrderPayment> Payments { get; init; }
@@ -102,7 +102,7 @@ public sealed class OrderMoneyState
 /// is written beside it, in proportion to its goods, and a customer who paid too much for what is left gets a request for a refund. It
 /// needs the approval of a person with that right. No money moves here: whoever paid it out writes down that it happened.
 /// </summary>
-/// <remarks>Whoever calls this has locked the order. The database checks the sums once more, see M202612240710_OrderMoney.</remarks>
+/// <remarks>Whoever calls this has locked the order. The database checks the sums once more, see M202612240710_OrderMoney and M202612240760_OrderMoneyGuards.</remarks>
 public sealed class OrderMoney(IUserAccessor users, NoticeStore notices, ITextLocalizer texts, TimeProvider clock)
 {
     private sealed class Line
@@ -132,8 +132,11 @@ public sealed class OrderMoney(IUserAccessor users, NoticeStore notices, ITextLo
         public decimal Requested { get; set; }
         public decimal Approved { get; set; }
 
+        public decimal Adjusted => Original - Cancelled - Returned - ShippingBack;
         /// <summary>What the customer has paid and does not owe, less what is on its way back.</summary>
-        public decimal Free => Paid - Refunded - Requested - Approved - (Original - Cancelled - Returned - ShippingBack);
+        public decimal Free => FreeAt(Adjusted);
+        /// <summary>An order is never worth less than nothing, so nobody is owed more than was paid.</summary>
+        public decimal FreeAt(decimal adjusted) => Paid - Refunded - Requested - Approved - Math.Max(0, adjusted);
     }
 
     private sealed class Policy
@@ -159,7 +162,14 @@ public sealed class OrderMoney(IUserAccessor users, NoticeStore notices, ITextLo
             line.Gone = Math.Min(line.Quantity, line.Gone + more.GetValueOrDefault(line.OrderLineId));
         var sums = SumsOf(connection, orderId);
         var back = Calculate(lines, sums, PolicyOf(connection));
-        return new() { Net = back.Net, Discount = back.Discount, Tax = back.Tax, Shipping = back.Shipping, Refund = Math.Clamp(sums.Free + back.Amount, 0, back.Amount) };
+        return new() { Net = back.Net, Discount = back.Discount, Tax = back.Tax, Shipping = back.Shipping, Refund = Math.Clamp(sums.FreeAt(sums.Adjusted - back.Amount), 0, back.Amount) };
+    }
+
+    /// <summary>What the customer pays for what is left of the order, also while a step still has to write its adjustment.</summary>
+    public static decimal TotalNow(IDbConnection connection, int orderId)
+    {
+        var sums = SumsOf(connection, orderId);
+        return sums.Adjusted - Calculate(LinesOf(connection, orderId), sums, PolicyOf(connection)).Amount;
     }
 
     /// <summary>
@@ -184,7 +194,7 @@ public sealed class OrderMoney(IUserAccessor users, NoticeStore notices, ITextLo
             connection.Execute("""INSERT INTO "OrderAdjustmentLines" ("AdjustmentId", "OrderLineId", "Quantity") VALUES (@id, @line, @quantity)""",
                 new { id, line = line.OrderLineId, quantity = line.Gone - line.Settled });
         var after = SumsOf(connection, orderId);
-        changes.Add(Number(nameof(AuditFieldTexts.AdjustedTotal), AdjustedOf(before), AdjustedOf(after)));
+        changes.Add(Number(nameof(AuditFieldTexts.AdjustedTotal), before.Adjusted, after.Adjusted));
         // What was free before, because a refund was refused, is not asked for again by itself.
         var refund = Math.Min(back.Amount, after.Free);
         if (refund > 0)
@@ -431,8 +441,6 @@ public sealed class OrderMoney(IUserAccessor users, NoticeStore notices, ITextLo
     }
 
     private int UserId => int.Parse(users.User!.GetIdentifier()!, CultureInfo.InvariantCulture);
-
-    private static decimal AdjustedOf(Sums sums) => sums.Original - sums.Cancelled - sums.Returned - sums.ShippingBack;
 
     private static FieldChange Number(string field, decimal? old, decimal? now) => new() { Field = field, Type = FieldChange.Number, Old = old, New = now };
 

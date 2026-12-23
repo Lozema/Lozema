@@ -289,6 +289,19 @@ public sealed class CustomerNoticeTests(AdminServer server)
         Assert.Equal(HttpStatusCode.NotFound, await shop.PostAsync("/orders/999999/messages", ("email", ""), ("language", "en")));
     }
 
+    /// <summary>A part of a draft can be cancelled before it is confirmed. The customer reads what is to be paid, not what was once in the draft.</summary>
+    [Fact]
+    public async Task The_confirmation_names_the_total_without_what_was_cancelled_in_the_draft()
+    {
+        await using var shop = await Shop.OpenAsync("Production");
+        var order = await shop.OrderAsync(Customer, "en", 5);
+        await shop.StepAsync(order, "Cancel", 2);
+        await shop.StepAsync(order, "Confirm");
+        var letter = string.Join('|', shop.Get<MailOutbox>().Open(await shop.Database.ReadAsync<string>("""SELECT "ProtectedContent" FROM "MailMessages" """) ?? "")!.Paragraphs);
+        Assert.Contains("\u2068Chair\u2069 × 3", letter, StringComparison.Ordinal);
+        Assert.Contains("34.50 SAR", letter, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Who_only_reads_orders_changes_no_address_and_no_notice()
     {
