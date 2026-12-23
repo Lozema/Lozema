@@ -1,6 +1,7 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
+using Lozema.Admin.Inventory;
 using Lozema.Admin.Jobs;
 using Lozema.Admin.Notices;
 using Lozema.Admin.Reports;
@@ -26,6 +27,8 @@ public static class MainMenu
         new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View),
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View),
         new(ShellTexts.Sales, ReportTexts.Title, "columns", "~/reports", OrderPermissions.View),
+        new(InventoryTexts.Stock, InventoryTexts.Movements, "list", "~/stock-movements", InventoryPermissions.View),
+        new(InventoryTexts.Stock, InventoryTexts.Warehouses, "pin", "~/warehouses", InventoryPermissions.View),
         new(ShellTexts.Administration, PeopleTexts.People, "users", "~/people", AdministrationPermissions.Security),
         new(ShellTexts.Administration, InvitationTexts.Title, "send", "~/invitations", AdministrationPermissions.Security),
         new(ShellTexts.Administration, PeopleTexts.Roles, "key", "~/roles", AdministrationPermissions.Security),

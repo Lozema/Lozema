@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { formatNumber } from '@lozema/core';
-import { DatePicker, Field, SegmentedControl, Toasts } from '@lozema/react';
+import { DatePicker, Field, Icon, SegmentedControl, Toasts } from '@lozema/react';
 import { gridPageInit, serviceCall, type ServiceResponse } from '@serenity-is/corelib';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -71,7 +71,7 @@ function OrderFilters() {
         <ListQuery fields={fields} value={filters.q} hint={say('Site.Orders.SearchHint')} onChange={change} />
         <Field label={say('Site.Orders.From')}><DatePicker value={filters.from} max={filters.to ?? undefined} onChange={(from, problem) => { if (!problem) change({ from }); }} /></Field>
         <Field label={say('Site.Orders.To')}><DatePicker value={filters.to} min={filters.from ?? undefined} onChange={(to, problem) => { if (!problem) change({ to }); }} /></Field>
-        <div className="host-query-end"><ExportMenu service="Sales/Order/Export" request={() => grid.exportRequest()} /></div>
+        <div className="host-query-end"><ExportMenu service="Sales/Order/Export" request={() => grid.exportRequest()} />{page.MayEdit ? <a className="lz-btn lz-btn-main" href="orders/new"><Icon name="plus" />{say('Site.Orders.Add')}</a> : null}</div>
       </div>
       <Toasts />
     </>

@@ -1,4 +1,5 @@
 using Lozema.Admin.Administration;
+using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 
 namespace Lozema.Admin.Notices;
@@ -15,7 +16,7 @@ public sealed record NoticeKind(string Key, LocalText Name, LocalText Text, stri
 [NestedLocalTexts(Prefix = "Site.NoticeKinds.")]
 public static class NoticeKinds
 {
-    public const string AccessChanged = "AccessChanged", SessionsEnded = "SessionsEnded", InvitationAccepted = "InvitationAccepted", MailFailed = "MailFailed";
+    public const string AccessChanged = "AccessChanged", SessionsEnded = "SessionsEnded", InvitationAccepted = "InvitationAccepted", MailFailed = "MailFailed", StockLow = "StockLow";
 
     public static readonly LocalText AccessChangedName = "تغيّر أدواري أو صلاحياتي";
     public static readonly LocalText AccessChangedText = "تغيّرت أدوارك أو صلاحياتك بواسطة {0}";
@@ -26,6 +27,9 @@ public static class NoticeKinds
     public static readonly LocalText MailFailedName = "تعذر إرسال بريد";
     public static readonly LocalText MailFailedText = "تعذر إرسال بريد إلى {0}";
 
+    public static readonly LocalText StockLowName = "وصول منتج إلى حد التنبيه";
+    public static readonly LocalText StockLowText = "وصل {0} ({1}) إلى حد التنبيه: المتاح {2} والحد {3}";
+
     /// <summary>Made on each call, because the framework puts the translated texts into the fields above after they were first set.</summary>
     public static IReadOnlyList<NoticeKind> All =>
     [
@@ -33,6 +37,7 @@ public static class NoticeKinds
         new(SessionsEnded, SessionsEndedName, SessionsEndedText, "shield"),
         new(InvitationAccepted, InvitationAcceptedName, InvitationAcceptedText, "send", AdministrationPermissions.Security),
         new(MailFailed, MailFailedName, MailFailedText, "mail", SettingsPermissions.System, CanEmail: false),
+        new(StockLow, StockLowName, StockLowText, "box", ProductPermissions.Stock),
     ];
 }
 

@@ -58,7 +58,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **IM-04.3** Advanced components, first group | Yes | Part | Part | Yes | Part | In progress | Print is used. On no page: phone, mask, color, slider, icon, tags, inline edit, tree select, transfer list, filter builder, rich text, event calendar, in-page navigation |
-| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, pivot table, donut. On no page: column filter, import, editing in the grid, long lists, trees, gauge, funnel, comments, image viewer, hover card |
+| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, pivot table, donut, import, record picker. On no page: column filter, editing in the grid, long lists, trees, gauge, funnel, comments, image viewer, hover card |
 | **IM-06.1** Component library site | Yes | n/a | n/a | Yes | No | Built, not published | Publishing needs the owner |
 | **IM-06.2** Theme editor | Yes | n/a | n/a | Yes | No | Built, not published | Part of the library site |
 
@@ -75,8 +75,8 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-03.1** Arabic first response and language switch | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-03.2** Language and text manager | n/a | Yes | Yes | Yes | Yes | Done | Other servers show a changed text after a restart |
 | **AD-04.1** Dashboard | n/a | Yes | Yes | Yes | Yes | Done | - |
-| **AD-04.2** Products list and orders | n/a | Part | Part | Part | Part | In progress | Reservations, warehouses, shipments, returns, the ledger and a screen for new orders |
-| **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. A test of WF-3 in a real browser with the server is missing |
+| **AD-04.2** Products list and orders | n/a | Part | Part | Yes | Yes | In progress | Telling the customer and paying back wait for the owner |
+| **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. WF-3 is tested in a browser with the server, in both layouts and languages |
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002; the 12 rows at 1280 x 760 (F-020) |
 | **AD-05.3** Advanced admin patterns | n/a | Part | Part | Part | No | In progress | The report page works on stored orders (`tests/app/reports.test.ts`), and the page for background jobs shows two real ones (`tests/app/jobs.test.ts`). Each person arranges the own dashboard (`tests/app/dashboard.test.ts`). Missing: split view |

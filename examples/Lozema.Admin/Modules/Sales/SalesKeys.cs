@@ -21,10 +21,16 @@ public static class OrderPermissions
 {
     [DescriptionText("عرض الطلبات")]
     public const string View = "Orders:View";
+    [DescriptionText("إضافة الطلبات وتعديل المسودات"), ImplicitPermission(View), ImplicitPermission(ProductPermissions.View)]
+    public const string Edit = "Orders:Edit";
     [DescriptionText("تغيير حالة الطلب"), ImplicitPermission(View)]
     public const string ChangeStatus = "Orders:ChangeStatus";
     [DescriptionText("إلغاء الطلبات"), ImplicitPermission(View)]
     public const string Cancel = "Orders:Cancel";
+    [DescriptionText("تسجيل المرتجعات واستلامها وفحصها"), ImplicitPermission(View)]
+    public const string Returns = "Orders:Returns";
+    [DescriptionText("اعتماد المرتجعات أو رفضها"), ImplicitPermission(View)]
+    public const string ApproveReturns = "Orders:ApproveReturns";
 }
 
 [EnumKey("Sales.ProductStatus")]
@@ -38,7 +44,7 @@ public abstract class ProductStatus : StringEnum
     public const string Stopped = "stopped";
 }
 
-/// <summary>Worked out from the stock and its limit; it is not a column.</summary>
+/// <summary>Worked out from what is available and its limit; it is not a column.</summary>
 [EnumKey("Sales.StockState")]
 public abstract class StockStates : StringEnum
 {
@@ -53,19 +59,34 @@ public abstract class StockStates : StringEnum
 [EnumKey("Sales.OrderStatus")]
 public abstract class OrderStatus : StringEnum
 {
-    [DescriptionText("جديد")]
+    /// <summary>It reserves nothing.</summary>
+    [DescriptionText("مسودة")]
     public const string New = "new";
+    [DescriptionText("مؤكد")]
+    public const string Confirmed = "confirmed";
     [DescriptionText("قيد التجهيز")]
     public const string Packing = "packing";
-    [DescriptionText("في الطريق")]
+    [DescriptionText("تم الشحن")]
     public const string Shipped = "shipped";
-    [DescriptionText("مكتمل")]
+    [DescriptionText("تم التسليم")]
     public const string Done = "done";
     [DescriptionText("ملغى")]
     public const string Cancelled = "cancelled";
+}
 
-    /// <summary>The steps of an order, in order.</summary>
-    public static readonly string[] Steps = [New, Packing, Shipped, Done];
+[EnumKey("Sales.ReturnStatus")]
+public abstract class ReturnStatus : StringEnum
+{
+    [DescriptionText("في انتظار الوصول")]
+    public const string Expected = "expected";
+    [DescriptionText("تم الاستلام")]
+    public const string Received = "received";
+    [DescriptionText("تم الفحص")]
+    public const string Inspected = "inspected";
+    [DescriptionText("معتمد")]
+    public const string Approved = "approved";
+    [DescriptionText("مرفوض")]
+    public const string Refused = "refused";
 }
 
 [EnumKey("Sales.Payment")]
@@ -82,6 +103,13 @@ public abstract class Payment : StringEnum
 [NestedLocalTexts(Prefix = "Site.Sales.")]
 public static class SalesTexts
 {
+    public static readonly LocalText StockNotImported = "كمية منتج موجود لا تتغير بالاستيراد. الموجود الآن {0}. غيّرها بالجرد في صفحة المنتج.";
+    public static readonly LocalText CustomerNeeded = "اكتب اسم العميل، بحد أقصى {0} حرف.";
+    public static readonly LocalText PaymentNeeded = "اختر طريقة الدفع.";
+    public static readonly LocalText InvalidDraftLines = "في الطلب من منتج واحد إلى {0} منتج، وكل منتج مرة واحدة.";
+    public static readonly LocalText OnlyDrafts = "يمكن تعديل المسودة فقط. أُكّد هذا الطلب أو أُلغي.";
+    public static readonly LocalText NotOnSale = "{0} غير متاح للبيع.";
+    public static readonly LocalText TotalTooLarge = "إجمالي الطلب أكبر مما يمكن حفظه.";
     public static readonly LocalText InvalidCode = "الرمز حرفان لاتينيان ثم شرطة ثم 3 إلى 6 أرقام، مثل FU-1007.";
     public static readonly LocalText CodeTaken = "رمز المنتج مستخدم من قبل.";
     public static readonly LocalText CategoryTaken = "توجد فئة بهذا الاسم.";
@@ -99,12 +127,31 @@ public static class SalesTexts
     public static readonly LocalText TooManyPictures = "للمنتج {0} صور على الأكثر.";
     public static readonly LocalText PicturesChanged = "تغيّرت صور المنتج. أعد تحميل الصفحة ثم رتّبها.";
     public static readonly LocalText InvalidStep = "لا يمكن نقل الطلب إلى هذه الحالة.";
+    public static readonly LocalText InvalidReturnStep = "لا يمكن تنفيذ هذه الخطوة على المرتجع الآن.";
+    public static readonly LocalText ChooseGoods = "اختر منتجات الطلب وكمياتها.";
+    public static readonly LocalText NotReserved = "{0}: المحجوز في هذا المستودع {1}.";
+    public static readonly LocalText NotOpen = "{0}: ما لم يُشحن بعد {1}.";
+    public static readonly LocalText NotReturnable = "{0}: ما يمكن إرجاعه {1}.";
+    public static readonly LocalText InvalidInspection = "حدد لكل منتج في المرتجع كم قطعة منه تصلح للبيع.";
 }
 
 /// <summary>The words of the pages of orders. A page reads them as <c>Site.Orders.*</c>.</summary>
 [NestedLocalTexts(Prefix = "Site.Orders.")]
 public static class OrderTexts
 {
+    public static readonly LocalText Add = "إضافة طلب";
+    public static readonly LocalText DeletedLines = "حُذف منتج كان في هذه المسودة، ولن يبقى فيها بعد الحفظ.";
+    public static readonly LocalText EditDraft = "تعديل المسودة";
+    public static readonly LocalText ChooseProducts = "اختيار المنتجات";
+    public static readonly LocalText NoProducts = "لم تُختر منتجات بعد";
+    public static readonly LocalText NoProductsText = "اختر المنتجات ثم اكتب كمية كل منها.";
+    public static readonly LocalText Remove = "إزالة {0}";
+    public static readonly LocalText QuantityOf = "كمية {0}";
+    public static readonly LocalText OverAvailable = "المتاح {0} فقط";
+    public static readonly LocalText SaveDraft = "حفظ المسودة";
+    public static readonly LocalText DraftMeaning = "المسودة لا تحجز شيئًا من المخزون. يُحجز عند تأكيد الطلب.";
+    public static readonly LocalText NoQuantity = "{0}: اكتب كمية من 1 فأكثر.";
+    public static readonly LocalText ChoosePayment = "اختر طريقة الدفع";
     public static readonly LocalText Title = "الطلبات";
     public static readonly LocalText Order = "الطلب";
     public static readonly LocalText SearchHint = "العميل أو رقم الطلب";
@@ -117,16 +164,13 @@ public static class OrderTexts
     public static readonly LocalText Summary = "الملخص";
     public static readonly LocalText Subtotal = "المجموع قبل الضريبة";
     public static readonly LocalText Tax = "الضريبة";
-    public static readonly LocalText StepDone = "تم";
-    public static readonly LocalText StepNow = "الحالية";
-    public static readonly LocalText StepLater = "لاحقًا";
+    public static readonly LocalText Progress = "مراحل الطلب";
     public static readonly LocalText StartPacking = "بدء التجهيز";
-    public static readonly LocalText ConfirmShipping = "تأكيد الشحن";
     public static readonly LocalText ConfirmDelivery = "تأكيد التسليم";
     public static readonly LocalText Cancel = "إلغاء الطلب";
     public static readonly LocalText CancelQuestion = "إلغاء الطلب {0}؟";
-    /// <summary>Exactly what happens today. It changes when the owner decides about the stock and the message to the customer.</summary>
-    public static readonly LocalText CancelMeaning = "لا يمكن الرجوع عن الإلغاء. لا تتغير كمية المخزون ولا يُبلَّغ العميل تلقائيًا.";
+    /// <summary>Exactly what happens today. Whether the amount changes and the customer is told is for the owner to decide.</summary>
+    public static readonly LocalText CancelMeaning = "لا يمكن الرجوع عن الإلغاء. تعود الكمية المحجوزة إلى المتاح للبيع. لا يتغير إجمالي الطلب ولا يُبلَّغ العميل تلقائيًا.";
     public static readonly LocalText Keep = "إبقاء الطلب";
     public static readonly LocalText Cancelled = "أُلغي هذا الطلب";
     public static readonly LocalText CancelledMeaning = "لا يُحسب ضمن المبيعات.";
@@ -136,6 +180,39 @@ public static class OrderTexts
     public static readonly LocalText NotSaved = "لم تُحفظ الحالة";
     public static readonly LocalText ShowLines = "منتجات الطلب {0}";
     public static readonly LocalText AllResults = "إجمالي كل النتائج";
+    public static readonly LocalText Confirm = "تأكيد الطلب";
+    public static readonly LocalText Ship = "شحن";
+    public static readonly LocalText BackTo = "إرجاع إلى: {0}";
+    public static readonly LocalText ReserveMissing = "حجز الناقص";
+    public static readonly LocalText MissingTitle = "جزء من هذا الطلب غير محجوز";
+    public static readonly LocalText MissingMeaning = "لا يمكن شحن غير المحجوز. احجزه عندما تتوفر الكمية، أو ألغِه من الطلب.";
+    public static readonly LocalText Quantity = "الكمية: {0}";
+    public static readonly LocalText ChooseSome = "اكتب كمية واحدة على الأقل.";
+    public static readonly LocalText ShipMeaning = "تخرج الكمية من المخزون الآن.";
+    public static readonly LocalText Warehouse = "المستودع";
+    public static readonly LocalText Shipments = "الشحنات";
+    public static readonly LocalText Shipment = "الشحنة {0}";
+    public static readonly LocalText OnTheWay = "في الطريق";
+    public static readonly LocalText Delivered = "سُلّمت";
+    public static readonly LocalText ShippedOn = "شُحنت";
+    public static readonly LocalText Returns = "المرتجعات";
+    public static readonly LocalText Return = "المرتجع {0}";
+    public static readonly LocalText AddReturn = "تسجيل مرتجع";
+    public static readonly LocalText ReturnMeaning = "لا يعود شيء إلى المخزون قبل الاستلام والفحص والموافقة.";
+    public static readonly LocalText Reason = "السبب";
+    public static readonly LocalText Receive = "وصل المرتجع";
+    public static readonly LocalText Inspect = "تسجيل الفحص";
+    public static readonly LocalText InspectMeaning = "اكتب لكل منتج الكمية الصالحة للبيع. يبقى الباقي تالفًا خارج المخزون.";
+    public static readonly LocalText Approve = "موافقة وإعادة إلى المخزون";
+    public static readonly LocalText ApproveQuestion = "الموافقة على المرتجع {0}؟";
+    public static readonly LocalText ApproveMeaning = "تعود الكمية الصالحة للبيع إلى المخزون. لا يمكن الرجوع عن الموافقة.";
+    public static readonly LocalText Refuse = "رفض";
+    public static readonly LocalText RefuseQuestion = "رفض المرتجع {0}؟";
+    public static readonly LocalText RefuseMeaning = "لا يعود شيء إلى المخزون، ويمكن تسجيل مرتجع جديد للمنتجات نفسها.";
+    public static readonly LocalText KeepReturn = "إبقاء المرتجع";
+    public static readonly LocalText Sellable = "صالح للبيع: {0} من {1}";
+    public static readonly LocalText ReturnSaved = "حالة المرتجع الآن: {0}";
+    public static readonly LocalText Saved = "حُفظ التغيير.";
 }
 
 /// <summary>The words of the page of products. A page reads them as <c>Site.Products.*</c>.</summary>
@@ -164,12 +241,14 @@ public static class ProductTexts
     public static readonly LocalText Keep = "إبقاء المنتجات";
     public static readonly LocalText Deleted = "المنتجات المحذوفة: {0}";
     public static readonly LocalText Add = "إضافة منتج";
+    public static readonly LocalText Import = "استيراد منتجات";
     public static readonly LocalText Edit = "تعديل المنتج";
     public static readonly LocalText Basics = "البيانات الأساسية";
     public static readonly LocalText EnglishNameHint = "بدونه يظهر الاسم العربي.";
     public static readonly LocalText CodeHint = "حرفان لاتينيان ثم شرطة ثم 3 إلى 6 أرقام، مثل FU-1007.";
     public static readonly LocalText ChooseCategory = "اختر فئة";
     public static readonly LocalText WithTax = "سعر البيع شاملًا الضريبة";
+    public static readonly LocalText OpeningHint = "تدخل المستودع الافتراضي. بعد الحفظ تتغير الكمية بالاستلام والجرد والنقل والطلبات.";
     public static readonly LocalText LimitHint = "يظهر تنبيه عندما تقل الكمية عنه.";
     public static readonly LocalText NoRight = "ليست لديك صلاحية تغيير هذه البيانات.";
     public static readonly LocalText Needed = "{0}: هذا الحقل مطلوب.";

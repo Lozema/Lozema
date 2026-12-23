@@ -1,4 +1,5 @@
 using System.Data;
+using Lozema.Admin.Inventory;
 
 namespace Lozema.Admin.Sales;
 
@@ -130,7 +131,7 @@ public sealed class ProductBulk(IProductSaveHandler save, IProductDeleteHandler 
 
 public interface IProductDeleteHandler : IDeleteHandlerAsync<ProductRow>;
 
-public sealed class ProductDeleteHandler(IRequestContext context) : DeleteRequestHandlerAsync<ProductRow>(context), IProductDeleteHandler
+public sealed class ProductDeleteHandler(IRequestContext context, StockLedger ledger) : DeleteRequestHandlerAsync<ProductRow>(context), IProductDeleteHandler
 {
     /// <summary>The lines of finished orders stay and lose only the link. The caller has locked the product, so no new line can appear.</summary>
     protected override async Task ValidateRequestAsync(CancellationToken cancellationToken = default)
@@ -141,5 +142,8 @@ public sealed class ProductDeleteHandler(IRequestContext context) : DeleteReques
             WHERE l."ProductId" = @id AND o."Status" NOT IN (@done, @cancelled) LIMIT 1
             """, new { id = Row.ProductId, done = OrderStatus.Done, cancelled = OrderStatus.Cancelled }).Any())
             throw new ValidationError("InOpenOrder", null, SalesTexts.InOpenOrder.ToString(Localizer));
+        // The ledger keeps the last word: what was still there goes out with the product.
+        foreach (var level in StockLedger.Lock(Connection, [Row.ProductId!.Value]).Where(level => level.OnHand > 0))
+            ledger.Move(Connection, new(MovementKind.Removed, level.ProductId, level.WarehouseId, -level.OnHand, 0));
     }
 }
