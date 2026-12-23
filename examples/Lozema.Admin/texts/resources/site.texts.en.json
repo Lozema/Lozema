@@ -179,6 +179,7 @@
     "Administration:Security": "Users, roles and permissions",
     "Settings:": "Settings",
     "Settings:System": "System settings for every user",
+    "Settings:ShareViews": "Share views of lists with everyone",
     "Products:": "Products",
     "Products:View": "See products",
     "Products:Edit": "Add and edit products",
@@ -450,6 +451,13 @@
       "PictureOrder": "Order of the images",
       "ExportedRecords": "Records exported",
       "ExportFormat": "File type"
+    },
+    "SavedViews": {
+      "NameTaken": "There is a view with this name.",
+      "TooMany": "Each list has at most {0} views. Delete one that you do not need.",
+      "TooLong": "The conditions of this view are too long to be saved.",
+      "Gone": "This view no longer exists.",
+      "MayNotShare": "You do not have the right to share views."
     },
     "Export": {
       "Export": "Export",

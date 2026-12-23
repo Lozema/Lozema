@@ -8,6 +8,8 @@ public static class SettingsPermissions
 {
     [DescriptionText("إعدادات النظام لكل المستخدمين")]
     public const string System = "Settings:System";
+    [DescriptionText("مشاركة طرق عرض القوائم مع الجميع")]
+    public const string ShareViews = "Settings:ShareViews";
 }
 
 /// <summary>The one row with what holds for everyone.</summary>

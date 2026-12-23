@@ -134,6 +134,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-group-of { color: var(--lozema-text-secondary); }
 @media (max-width: 767px) { .host-query > .host-query-end { margin-block-start: 0; } }
 .host-above { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-3); }
+/* On a phone the buttons of a list do not fit in one row. */
+.host-above .lz-filter-tools { flex-wrap: wrap; }
 /* The page of one record. */
 .host-record { display: grid; gap: var(--lozema-space-4); max-inline-size: 72rem; margin-inline: auto; padding: var(--lozema-space-4) var(--lozema-space-6); }
 .host-record > p, .host-record-head :is(h1, p) { margin: 0; }

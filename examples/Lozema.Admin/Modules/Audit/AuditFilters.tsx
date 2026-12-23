@@ -8,14 +8,9 @@ const DaysChart = lazy(() => import('./DaysChart.tsx'));
 export interface Person { UserId: number; Username: string }
 
 /** The filters work together. A day that is not right yet changes nothing. */
-export function AuditFilters({ names, people, initial, onChange, onRefresh, more }: { names: Names; people: readonly Person[]; initial: Filters; onChange: (filters: Filters) => void; onRefresh: () => void; more: ReactNode }) {
-  const [filters, setFilters] = useState(initial);
+export function AuditFilters({ names, people, filters, onChange, onRefresh, more }: { names: Names; people: readonly Person[]; filters: Filters; onChange: (filters: Filters) => void; onRefresh: () => void; more: ReactNode }) {
   const [isByDay, setByDay] = useState(false);
-  const change = (part: Partial<Filters>) => {
-    const next = { ...filters, ...part };
-    setFilters(next);
-    onChange(next);
-  };
+  const change = (part: Partial<Filters>) => onChange({ ...filters, ...part });
   const list = (texts: Record<string, string>) => Object.entries(texts).map(([value, text]) => ({ value, text }));
   const title = (field: string) => say(`Db.Audit.AuditEntry.${field}`);
   return (

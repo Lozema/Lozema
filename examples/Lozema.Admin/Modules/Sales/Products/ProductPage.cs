@@ -1,6 +1,7 @@
 using System.Data;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Services;
+using Lozema.Admin.Settings;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Sales;
@@ -18,17 +19,19 @@ public sealed class ProductPageModel
     public bool MayPrice { get; init; }
     public bool MayStock { get; init; }
     public bool MayDelete { get; init; }
+    /// <summary>Only for the list.</summary>
+    public SavedViewsResponse? Views { get; init; }
     /// <summary>What the history needs to name its entries. Null for a new product, and for those who may not read the audit log.</summary>
     public AuditNames? History { get; init; }
 }
 
 [PageAuthorize(ProductPermissions.View)]
-public sealed class ProductPage(ITextLocalizer texts, IPermissionService permissions, ISqlConnections connections, AuditNamesReader names) : Controller
+public sealed class ProductPage(ITextLocalizer texts, IPermissionService permissions, ISqlConnections connections, AuditNamesReader names, SavedViews views) : Controller
 {
     private const string EditorView = "~/Modules/Sales/Products/ProductPage.cshtml";
 
     [HttpGet("~/products")]
-    public IActionResult Index() => View("~/Modules/Sales/Products/ProductsPage.cshtml", Model());
+    public IActionResult Index() => View("~/Modules/Sales/Products/ProductsPage.cshtml", Model(views: views.Read(User, "products")));
 
     /// <summary>For those who may add one: a product has a price from the start.</summary>
     [HttpGet("~/products/new"), PageAuthorize(ProductPermissions.Edit + "&" + ProductPermissions.Price)]
@@ -43,12 +46,13 @@ public sealed class ProductPage(ITextLocalizer texts, IPermissionService permiss
         return product is null ? NotFound() : View(EditorView, Model(product));
     }
 
-    private ProductPageModel Model(ProductRow? product = null) => new()
+    private ProductPageModel Model(ProductRow? product = null, SavedViewsResponse? views = null) => new()
     {
         ProductId = product?.ProductId,
         Name = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? product?.EnglishName ?? product?.ArabicName : product?.ArabicName,
         Statuses = EnumNames.Of(typeof(ProductStatus), texts),
         StockStates = EnumNames.Of(typeof(StockStates), texts),
+        Views = views,
         MayEdit = permissions.HasPermission(ProductPermissions.Edit),
         MayPrice = permissions.HasPermission(ProductPermissions.Price),
         MayStock = permissions.HasPermission(ProductPermissions.Stock),

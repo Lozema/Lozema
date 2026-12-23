@@ -6,6 +6,8 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../../Shared/ExportMenu.tsx';
 import { inPage, pageData, reader, say } from '../../Shared/page.tsx';
+import { useViews } from '../../Shared/useViews.tsx';
+import { openingOf, type Shown } from '../../Shared/views.ts';
 import { readFilters, writeFilters, type Filters, type PageData } from './orders.ts';
 import { OrdersGrid } from './OrdersGrid.tsx';
 
@@ -15,19 +17,27 @@ const { Statuses: statuses } = page;
 /* Loaded beside the list, which needs it only for an address with a search. */
 const tools = import('./OrderTools.tsx');
 const OrderQuery = lazy(async () => ({ default: (await tools).OrderQuery }));
+const OrderViews = lazy(async () => ({ default: (await tools).OrderViews }));
 const OrderGroups = lazy(async () => ({ default: (await tools).OrderGroups }));
 
-const initial = readFilters(location.search, Object.keys(statuses));
-if (initial.q) initial.asked = (await tools).read(initial.q, page);
+
+const filtersIn = async (address: string): Promise<Filters> => {
+  const filters = readFilters(address, Object.keys(statuses));
+  return filters.q ? { ...filters, ...(await tools).read(filters.q, page) } : filters;
+};
+const opening = openingOf(location.search, page.Views!);
+const initial = await filtersIn(opening.address);
 const grid = new OrdersGrid({ element: '#orders', page, filters: initial });
 /* On a phone each order is a card, and the line of a group would be as high as one. */
 const isWide = !grid.isPhone;
+grid.prepare(initial, opening.sort);
 if (isWide && initial.groups.length) grid.showGroups(initial.groups);
 gridPageInit(grid);
 
 function OrderFilters() {
   const [filters, setFilters] = useState(initial);
   const [counts, setCounts] = useState<Counts | null>(null);
+  const { view, sort, setSort, keep } = useViews(grid, opening);
   useEffect(() => {
     let isHere = true;
     /* Without the counts the tabs still work. */
@@ -37,8 +47,18 @@ function OrderFilters() {
   const change = (part: Partial<Filters>) => {
     const next = { ...filters, ...part };
     setFilters(next);
-    history.replaceState(null, '', location.pathname + writeFilters(next));
+    keep(writeFilters(next));
     if (part.groups) grid.showGroups(part.groups);
+    else grid.filterBy(next);
+  };
+  const openView = async (id: number | null, shown?: Shown) => {
+    const next = shown ? await filtersIn(shown.address) : filters;
+    keep(writeFilters(next), id);
+    if (!shown) return;
+    setFilters(next);
+    setSort(shown.sort);
+    grid.prepare(next, shown.sort);
+    if (isWide && next.groups.join() !== filters.groups.join()) grid.showGroups(next.groups);
     else grid.filterBy(next);
   };
   const count = (number: number | undefined) => (number === undefined ? undefined : formatNumber(number, reader));
@@ -50,6 +70,7 @@ function OrderFilters() {
             items={[{ value: 'all', text: say('Site.Orders.All'), count: count(counts?.All) },
               ...Object.entries(statuses).map(([value, text]) => ({ value, text, count: count(counts?.Counts.find(c => c.Status === value)?.Orders) }))]} />
         </div>
+        <Suspense><OrderViews page={page} filters={filters} sort={sort} view={view} onView={(id, shown) => void openView(id, shown)} /></Suspense>
         {isWide ? <Suspense><OrderGroups value={filters.groups} onChange={groups => change({ groups })} /></Suspense> : null}
       </div>
       <div className="host-query">

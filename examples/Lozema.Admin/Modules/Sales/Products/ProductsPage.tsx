@@ -1,57 +1,28 @@
 /** @jsxImportSource react */
-import { formatDate, formatMoney, formatNumber, formatPercent } from '@lozema/core';
-import { Button, Callout, ConfirmDialog, Field, FilterBar, Icon, MenuButton, Select, showToast, SidePanel, Toasts } from '@lozema/react';
-import { gridPageInit, stringFormat, type ListResponse, type RetrieveResponse, type ServiceResponse } from '@serenity-is/corelib';
-import { useEffect, useState, type ReactNode } from 'react';
+import { formatNumber } from '@lozema/core';
+import { Button, Callout, ConfirmDialog, Field, FilterBar, Icon, MenuButton, Select, showToast, Toasts } from '@lozema/react';
+import { gridPageInit, stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../../Shared/ExportMenu.tsx';
-import { ask, inPage, momentText, pageData, reader, say } from '../../Shared/page.tsx';
-import { categoryOf, ProductsGrid, StockText } from './ProductsGrid.tsx';
-import { StatusBadge } from './StatusBadge.tsx';
-import { CURRENCY, inParts, nameIn, NO_FILTERS, readFilters, undoOf, writeFilters, type Category, type Failure, type Filters, type PageData, type Product, type StatusChange } from './products.ts';
+import { ask, inPage, pageData, reader, say } from '../../Shared/page.tsx';
+import { useViews, ViewsMenu } from '../../Shared/useViews.tsx';
+import { openingOf, type Shown } from '../../Shared/views.ts';
+import { ProductsGrid } from './ProductsGrid.tsx';
+import { inParts, nameIn, NO_FILTERS, readFilters, undoOf, writeFilters, type Category, type Failure, type Filters, type PageData, type Product, type StatusChange } from './products.ts';
 
 interface Changed extends ServiceResponse { Changed: StatusChange[]; Failed: Failure[] }
 interface Deleted extends ServiceResponse { Deleted: number[]; Failed: Failure[] }
 const page = pageData<PageData>();
-const initial = readFilters(location.search, page);
+const opening = openingOf(location.search, page.Views!);
+const initial = readFilters(opening.address, page);
+const ProductPanel = lazy(() => import('./ProductPanel.tsx'));
 /** Set by React below. The grid of the framework calls them. */
 const heard: { open?: (product: Product) => void; select?: (count: number) => void } = {};
 const grid = new ProductsGrid({ element: '#products', page, filters: initial, onOpen: product => heard.open?.(product), onSelect: count => heard.select?.(count) });
+grid.prepare(initial, opening.sort);
 gridPageInit(grid);
-const number = (value: number) => <span className="lz-num">{formatNumber(value, reader)}</span>;
 const counted = (key: string, count: number) => stringFormat(say(`Site.Products.${key}`), formatNumber(count, reader));
-
-function ProductPanel({ id, onClose }: { id: number; onClose: () => void }) {
-  const [product, setProduct] = useState<Product | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  useEffect(() => {
-    let isHere = true;
-    ask<RetrieveResponse<Product>>('Sales/Product/Retrieve', { EntityId: id }).then(({ Entity }) => { if (isHere) setProduct(Entity!); }, (error: Error) => { if (isHere) setProblem(error.message); });
-    return () => { isHere = false; };
-  }, [id]);
-  const facts: [string, ReactNode][] = product ? [
-    ['Code', <span key="code" className="lz-num" dir="ltr">{product.Code}</span>],
-    ['ArabicName', <bdi key="ar" lang="ar">{product.ArabicName}</bdi>],
-    ['EnglishName', product.EnglishName ? <bdi key="en" lang="en">{product.EnglishName}</bdi> : null],
-    ['CategoryId', <bdi key="category">{categoryOf(product)}</bdi>],
-    ['Status', <StatusBadge key="status" page={page} status={product.Status} />],
-    ['Price', <span key="price" className="lz-num">{formatMoney(product.Price, CURRENCY, reader)}</span>],
-    ['Cost', product.Cost === undefined ? null : <span key="cost" className="lz-num">{formatMoney(product.Cost, CURRENCY, reader)}</span>],
-    ['TaxRate', product.TaxRate ? <span key="tax" className="lz-num">{formatPercent(product.TaxRate / 100, reader)}</span> : say('Site.Products.Exempt')],
-    ['Stock', <StockText key="stock" page={page} product={product} />],
-    ['LowStockLimit', product.LowStockLimit === undefined ? null : number(product.LowStockLimit)],
-    ['AvailableSince', product.AvailableSince ? <span key="since" className="lz-num">{formatDate(product.AvailableSince.slice(0, 10), reader)}</span> : null],
-    ['Note', product.Note ? <bdi key="note">{product.Note}</bdi> : null],
-    ['LastChanged', <span key="changed"><span className="lz-num lz-ltr">{momentText(product.LastChanged)}</span>{product.LastChangedBy ? <> · <bdi>{product.LastChangedBy}</bdi></> : null}</span>],
-  ] : [];
-  return (
-    <SidePanel open title={product ? nameIn(reader.language, product) : say('Site.Products.Product')} onClose={onClose}
-      footer={page.MayEdit ? <a className="lz-btn lz-btn-main" href={`products/${id}`}>{say('Site.Products.Edit')}</a> : undefined}>
-      {problem ? <Callout tone="danger" title={problem} announce /> : null}
-      <dl className="host-facts">{facts.filter(([, value]) => value !== null).map(([field, value]) => <div key={field}><dt>{say(`Db.Sales.Product.${field}`)}</dt><dd>{value}</dd></div>)}</dl>
-    </SidePanel>
-  );
-}
 
 /** The products that the server refused, each with its reason. */
 function Failures({ failed, onClose }: { failed: readonly Failure[]; onClose: () => void }) {
@@ -74,10 +45,20 @@ function ProductsTop({ categories }: { categories: readonly Category[] }) {
     heard.open = product => setOpened(product.ProductId);
     heard.select = setCount;
   }, []);
+  const { view, sort, setSort, keep } = useViews(grid, opening);
   const change = (part: Partial<Filters>) => {
     const next = { ...filters, ...part };
     setFilters(next);
-    history.replaceState(null, '', location.pathname + writeFilters(next));
+    keep(writeFilters(next));
+    grid.filterBy(next);
+  };
+  const openView = (id: number | null, shown?: Shown) => {
+    const next = shown ? readFilters(shown.address, page) : filters;
+    keep(writeFilters(next), id);
+    if (!shown) return;
+    setFilters(next);
+    setSort(shown.sort);
+    grid.prepare(next, shown.sort);
     grid.filterBy(next);
   };
 
@@ -125,6 +106,7 @@ function ProductsTop({ categories }: { categories: readonly Category[] }) {
       <FilterBar search={filters.q} onSearch={q => change({ q })} placeholder={say('Site.Products.SearchHint')} count={[filters.category, filters.status, filters.stock].filter(Boolean).length}
         onClear={() => change(NO_FILTERS)} tools={(
           <>
+            <ViewsMenu list="products" data={page.Views!} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, page))} onView={openView} />
             <ExportMenu service="Sales/Product/Export" request={() => grid.exportRequest()} />
             {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
           </>
@@ -143,7 +125,7 @@ function ProductsTop({ categories }: { categories: readonly Category[] }) {
       ) : null}
       {problem ? <Callout tone="danger" title={problem} onClose={() => setProblem(null)} announce /> : null}
       {failed.length ? <Failures failed={failed} onClose={() => setFailed([])} /> : null}
-      {opened === null ? null : <ProductPanel key={opened} id={opened} onClose={() => setOpened(null)} />}
+      {opened === null ? null : <Suspense><ProductPanel key={opened} page={page} id={opened} onClose={() => setOpened(null)} /></Suspense>}
       <ConfirmDialog open={isAsking} danger title={counted('DeleteQuestion', count)} confirmText={say('Site.Products.Delete')} cancelText={say('Site.Products.Keep')} onCancel={() => setAsking(false)} onConfirm={remove}>
         {say('Site.Products.DeleteMeaning')}
       </ConfirmDialog>

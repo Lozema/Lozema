@@ -2,6 +2,7 @@ import { allOf, toCriteria, type FieldKind, type ListCriteria } from '@lozema/br
 import type { Tone } from '@lozema/react';
 import type { GridField, GridQuery, readQuery } from '@lozema/react/grid-tools';
 import { daysAsCriteria, isDay, toAddress } from '../../Shared/days.ts';
+import type { ViewsData } from '../../Shared/views.ts';
 
 export interface OrderLine { OrderLineId: number; ProductId?: number; ProductArabicName?: string; ProductEnglishName?: string; Quantity: number; Price: number }
 export interface Order {
@@ -17,7 +18,7 @@ export interface Order {
   Lines?: OrderLine[];
 }
 /** OrderPageModel of the server. */
-export interface PageData { OrderId?: number; Statuses: Record<string, string>; Payments: Record<string, string>; MayChange: boolean; MayCancel: boolean }
+export interface PageData { OrderId?: number; Statuses: Record<string, string>; Payments: Record<string, string>; MayChange: boolean; MayCancel: boolean; Views?: ViewsData }
 
 /** In the language of the page. An order keeps its lines when a product is deleted. */
 export const productName = (line: OrderLine, language: string): string | undefined => (language === 'en' ? line.ProductEnglishName : null) ?? line.ProductArabicName;

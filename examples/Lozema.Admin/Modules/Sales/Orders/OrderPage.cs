@@ -1,5 +1,6 @@
 using System.Data;
 using Lozema.Admin.Host.Services;
+using Lozema.Admin.Settings;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Sales;
@@ -13,10 +14,12 @@ public sealed class OrderPageModel
     /// <summary>The page hides what the reader may not do. The service refuses it in any case.</summary>
     public bool MayChange { get; init; }
     public bool MayCancel { get; init; }
+    /// <summary>Only for the list.</summary>
+    public SavedViewsResponse? Views { get; init; }
 }
 
 [PageAuthorize(OrderPermissions.View)]
-public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissions, ISqlConnections connections) : Controller
+public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissions, ISqlConnections connections, SavedViews views) : Controller
 {
     [HttpGet("~/orders")]
     public IActionResult Index() => View("~/Modules/Sales/Orders/OrdersPage.cshtml", Model(null));
@@ -34,6 +37,7 @@ public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissio
         Statuses = EnumNames.Of(typeof(OrderStatus), texts),
         Payments = EnumNames.Of(typeof(Payment), texts),
         MayChange = permissions.HasPermission(OrderPermissions.ChangeStatus),
+        Views = id is null ? views.Read(User, "orders") : null,
         MayCancel = permissions.HasPermission(OrderPermissions.Cancel),
     };
 }
