@@ -17,14 +17,18 @@ const OUT = path.join(ROOT, 'artifacts/visual');
 const arg = name => process.argv[process.argv.indexOf(name) + 1];
 const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
 
+/* What React draws may measure itself at once, such as the hours of a calendar. With letters that arrive a moment later the picture is sometimes a pixel off, so the letters come first. */
+const lettersFirst = html => html.replace(/<script type="module" src="([^"]*examples\.js)"><\/script>/, (_, src) => `<script type="module">await Promise.all([...document.fonts].map(font => font.load())); await import('${src}'); document.documentElement.dataset.drawn = '';</script>`);
+
 async function capture(root, sabotage = '') {
   const server = await serve(root, await bridgeFolders(root));
   const pictures = new Map();
   await Promise.all(SIZES.map(async size => {
     const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, reducedMotion: 'reduce' });
     for (const scene of scenes(root)) for (const { lang, dir } of LANGUAGES) {
-      server.pages.set(`/${scene.name}-${lang}`, `<!doctype html><html lang="${lang}" dir="${dir}">${scene.html(lang)}<style>${sabotage}</style></html>`);
+      server.pages.set(`/${scene.name}-${lang}`, `<!doctype html><html lang="${lang}" dir="${dir}">${lettersFirst(scene.html(lang))}<style>${sabotage}</style></html>`);
       await page.goto(`${server.url}/${scene.name}-${lang}`);
+      if (lettersFirst(scene.html(lang)) !== scene.html(lang)) await page.waitForSelector('html[data-drawn]');
       /* A native select may keep the text it drew before its font arrived. It is laid out once more. */
       await page.evaluate(async () => {
         await document.fonts.ready;

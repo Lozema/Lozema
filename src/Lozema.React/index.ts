@@ -18,7 +18,7 @@ export { Badge, ProgressBar, Skeleton, Spinner, StatusDot, Tags, type ProgressBa
 export { Callout, EmptyState, ErrorPage, PopoverButton, type CalloutProps, type EmptyStateProps, type ErrorPageProps, type MessageTone, type PopoverButtonProps } from './feedback/messages';
 export { announce, showToast, Toasts, type ToastOptions } from './feedback/Toasts';
 export { Field, useFieldLink, useOwnError, useOwnHint, type FieldProps } from './fields/Field';
-export { FileUpload, type FileState, type FileUploadProps, type UploadedFile } from './fields/FileUpload';
+export { FileUpload, isAccepted, type FileState, type FileUploadProps, type UploadedFile } from './fields/FileUpload';
 export { MoneyInput, NumberInput, type MoneyInputProps, type NumberInputProps, type NumberProblem } from './fields/NumberInput';
 export { CodeInput, passwordRules, PasswordStrength, type CodeInputProps, type PasswordRule } from './fields/secrets';
 export { EmailInput, PasswordInput, TextArea, TextInput, UrlInput, type AddressInputProps, type PasswordInputProps, type TextAreaProps, type TextInputProps } from './fields/TextInput';
