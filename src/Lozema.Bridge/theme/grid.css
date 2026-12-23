@@ -243,5 +243,5 @@
    thousands, and each change of theme took seconds. Nothing in a row waits for the end of one.
    WebKit starts them even for ::before and ::after without any content. */
 @media (prefers-reduced-motion: reduce) {
-  .slick-row, .slick-row *, .slick-row *::before, .slick-row *::after { transition-property: none; }
+  :is(.slick-row, .slick-row *), :is(.slick-row, .slick-row *)::before, :is(.slick-row, .slick-row *)::after { transition-property: none; }
 }

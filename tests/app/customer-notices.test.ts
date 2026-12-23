@@ -34,7 +34,7 @@ describe.each(LANGUAGES)('%s', lang => {
     await isAccessible(page, 'all notifications');
 
     await main.locator('a[href$="/order.confirmed/email"]').click();
-    expect(await main.locator('.host-letter').count()).toBe(2);
+    await expect.poll(() => main.locator('.host-letter').count()).toBe(2);
     expect(await main.locator(`.host-letter[lang="${lang}"]`).innerText()).toContain(w.sample);
     await isAccessible(page, 'one notification');
 
@@ -42,7 +42,8 @@ describe.each(LANGUAGES)('%s', lang => {
     const before = await text.inputValue();
     await text.fill('{customer}\nabc 123');
     await main.getByRole('button', { name: w.preview }).click();
-    expect(await main.locator(`.host-letter[lang="${lang}"]`).innerText()).toContain('abc 123');
+    /* The preview is a new page, and the old one still stands while it is on its way. */
+    await expect.poll(() => main.locator(`.host-letter[lang="${lang}"]`).innerText()).toContain('abc 123');
     await text.fill('{amount}');
     await main.locator('.host-panel .lz-btn-main').click();
     expect(await main.locator('.lz-callout, [role="alert"]').first().innerText()).toContain('{amount}');
