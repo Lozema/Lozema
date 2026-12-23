@@ -134,5 +134,8 @@ export const groups = [
     part('TransferList', 'قائمتا النقل', 'Transfer list', 'اختيار عناصر كثيرة بنقلها من قائمة إلى أخرى، مثل صلاحيات دور.', 'Chooses many items by moving them from one list to the other, such as the rights of a role.'),
     part('FilterBuilder', 'منشئ التصفية', 'Filter builder', 'شروط يركّبها المستخدم، ومجموعات يكفي فيها شرط واحد. للتصفية المعتادة استخدم FilterBar.', 'Conditions that a person puts together, with groups where one is enough. For the usual filters use FilterBar.'),
   ] },
+  { id: 'rich-text', icon: 'text', from: '@lozema/react/rich-text', ar: 'النص المنسق', en: 'Formatted text', tests: ['rich-text'], parts: [
+    part('RichTextEditor', 'محرر النص المنسق', 'Rich text editor', 'نص بعناوين وقوائم وروابط وجداول، ولكل فقرة اتجاهها. يجب أن ينظّف الخادم النص أيضًا قبل حفظه.', 'A text with titles, lists, links and tables, where each paragraph has its own direction. The server must clean the text too before it is saved.'),
+  ] },
 ];
 export const parts = groups.flatMap(group => group.parts.map(one => ({ ...one, group })));

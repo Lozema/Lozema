@@ -11,6 +11,7 @@
     "./search": { "types": "./components/search/search.ts", "default": "./dist/lozema-search.js" },
     "./styles.css": "./dist/lozema-core.css",
     "./print.css": "./dist/lozema-print.css",
+    "./rich-text.css": "./dist/lozema-rich-text.css",
     "./charts.css": "./dist/lozema-charts.css",
     "./advanced-forms.css": "./dist/lozema-advanced-forms.css"
   }
