@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Lozema.Admin.Administration;
@@ -321,6 +322,39 @@ public sealed class SalesTests(AdminServer server)
         Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
         Assert.Contains("\"MayEdit\":false,\"MayPrice\":false,\"MayStock\":false,\"MayDelete\":false", await viewer.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
         Assert.Contains("\"MayEdit\":true,\"MayPrice\":false,\"MayStock\":false,\"MayDelete\":false", await editor.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_search_of_the_header_finds_only_what_the_person_may_open()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var product = await ProductAsync(admin, await CategoryAsync(admin, "فئة بحث الرأس"), "أريكة <b>البحث</b>");
+        var order = await OrderAsync("new", product);
+        server.AddPerson("test-header-search-found");
+        using var viewer = await WithRightsAsync("test-header-search", ProductPermissions.View);
+        using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
+        using var visitor = server.Browser();
+
+        // Without the marks and with another form of the letter, as people type.
+        Assert.Contains($"\"url\":\"/products/{product}\"", await FindAsync(admin, "اريكه البحث"), StringComparison.Ordinal);
+        Assert.Contains($"\"url\":\"/orders/{order}\"", await FindAsync(admin, order.ToString(CultureInfo.InvariantCulture)), StringComparison.Ordinal);
+        var arabicDigits = string.Concat(order.ToString(CultureInfo.InvariantCulture).Select(digit => (char)('\u0660' + digit - '0')));
+        Assert.Contains($"\"url\":\"/orders/{order}\"", await FindAsync(admin, arabicDigits), StringComparison.Ordinal);
+        Assert.Contains("\"url\":\"/people?q=test-header-search-found\"", await FindAsync(admin, "test-header-search-found"), StringComparison.Ordinal);
+
+        // A person who may not edit is led to the list, and learns of nothing else.
+        var seen = await FindAsync(viewer, "اريكه البحث");
+        Assert.Contains("\"url\":\"/products?q=", seen, StringComparison.Ordinal);
+        Assert.DoesNotContain("<b>", seen, StringComparison.Ordinal);
+        Assert.Equal("[]", await FindAsync(viewer, order.ToString(CultureInfo.InvariantCulture)));
+        Assert.Equal("[]", await FindAsync(viewer, "test-header-search-found"));
+        Assert.Equal("[]", await FindAsync(stranger, "اريكه"));
+        Assert.Equal("[]", await FindAsync(admin, " "));
+        using var refused = await visitor.GetAsync(new Uri("/search?q=x", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
+
+        static Task<string> FindAsync(HttpClient person, string typed) =>
+            person.GetStringAsync(new Uri($"/search?q={Uri.EscapeDataString(typed)}", UriKind.Relative), TestContext.Current.CancellationToken);
     }
 
     [Fact]
