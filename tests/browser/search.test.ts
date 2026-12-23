@@ -95,7 +95,13 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   test('records come from the server, once typing stops, and their texts stay texts', async () => {
     const { page, context, asked } = await start();
     await shortcut(page);
-    await page.keyboard.type('11077', { delay: 15 });
+    /* Five letters without a pause. Typed from here, a slow machine can pause long enough for a question in between. */
+    await page.getByRole('combobox').evaluate((field: HTMLInputElement) => {
+      for (const letter of '11077') {
+        field.value += letter;
+        field.dispatchEvent(new InputEvent('input', { bubbles: true, data: letter }));
+      }
+    });
     const record = page.getByRole('option', { name: '11077' });
     await record.waitFor();
     expect(asked).toEqual(['11077']);
