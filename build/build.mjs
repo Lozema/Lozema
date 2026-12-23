@@ -36,6 +36,9 @@ async function buildReact() {
   const out = path.join(dir, 'dist');
   fs.rmSync(out, { recursive: true, force: true });
   await esbuild.build({ ...shared, entryPoints: { 'lozema-react': path.join(dir, 'index.ts') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core'] });
+  /* Parts that only some pages need are files of their own. They take the shared settings from the main file: a second copy would not know the language of the page. */
+  const once = { name: 'once', setup: build => build.onResolve({ filter: /shared\/(reader|texts)$/ }, ({ importer }) => ({ errors: [{ text: `${path.relative(ROOT, importer)} must import this from ../index` }] })) };
+  await esbuild.build({ ...shared, entryPoints: { 'lozema-react-content': path.join(dir, 'content/content.ts') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core'], plugins: [apart(/^\.\.\/index$/, './lozema-react.js'), once] });
 }
 
 /* The live examples of the component library, with React inside. They are not part of any package. */
