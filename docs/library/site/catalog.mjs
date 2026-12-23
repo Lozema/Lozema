@@ -147,5 +147,12 @@ export const groups = [
     part('FunnelChart', 'رسم القمع', 'Funnel chart', 'كم يكمل من خطوة إلى التالية وكم يُفقد بينهما.', 'How many go on from one step to the next, and how many are lost.'),
     part('StatusHistory', 'سجل المرات الأخيرة', 'Status history', 'آخر مرات التشغيل كمربعات صغيرة، مثل النسخ الاحتياطي. الارتفاع يقول ما يقوله اللون.', 'Recent runs as small blocks, such as a backup. The height says the same as the color.'),
   ] },
+  { id: 'advanced-records', icon: 'list', from: '@lozema/react/advanced-records', ar: 'سجلات متقدمة', en: 'Advanced records', tests: ['advanced-records'], parts: [
+    part('TreeView', 'عرض الشجرة', 'Tree view', 'تصفح التصنيفات أو المجلدات. الفروع الكبيرة تُحمّل عند فتحها.', 'Browses categories or folders. Large branches are loaded when they are opened.'),
+    part('CommentThread', 'التعليقات', 'Comments', 'تعليقات وردود على سجل، مع ذكر الأشخاص بعلامة @.', 'Comments and replies on a record, where people are named with an @.'),
+    part('HoverCard', 'بطاقة المعاينة', 'Hover card', 'أهم بيانات السجل عند الوقوف على رابطه، وتُحمّل مرة واحدة.', 'The main facts of a record while its link is pointed at, loaded once.'),
+    part('ImageViewer', 'عارض الصور', 'Image viewer', 'الصور كبيرة، مع التكبير والتنزيل ووصف كل صورة.', 'Images large, with zoom, download and a description of each.'),
+    part('SessionNotice', 'تنبيه انتهاء الجلسة', 'Session notice', 'ينبّه قبل تسجيل الخروج، ولا يضيع ما كُتب في الصفحة.', 'Warns before the person is signed out, and nothing on the page is lost.'),
+  ] },
 ];
 export const parts = groups.flatMap(group => group.parts.map(one => ({ ...one, group })));

@@ -14,6 +14,7 @@
     "./advanced-choices": { "types": "./advanced-choices/advanced-choices.ts", "default": "./dist/lozema-react-advanced-choices.js" },
     "./rich-text": { "types": "./rich-text/rich-text.ts", "default": "./dist/lozema-react-rich-text.js" },
     "./advanced-charts": { "types": "./advanced-data/advanced-charts.ts", "default": "./dist/lozema-react-advanced-charts.js" },
+    "./advanced-records": { "types": "./advanced-data/advanced-records.ts", "default": "./dist/lozema-react-advanced-records.js" },
     "./event-calendar": { "types": "./event-calendar/event-calendar.ts", "default": "./dist/lozema-react-event-calendar.js" }
   },
   "dependencies": {
