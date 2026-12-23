@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lozema.Modules;
 using Lozema.Modules.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -93,6 +94,8 @@ public sealed class ModuleBackupTests
         Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> Start(TestDatabase database, bool migrate) => AdminServer.For(As(database, owner), migrate, new Dictionary<string, string?>(ModuleServer.Settings)
         {
             ["Modules:IsolatedPublishers:Guest"] = GuestServer.Guest.Public,
+            // Not the two seconds of the tests that wait for a slow module. Here a call also starts the process, beside pg_dump and other tests.
+            ["Modules:CallSeconds"] = new ModuleOptions().CallSeconds.ToString(CultureInfo.InvariantCulture),
             ["Data:Default:ConnectionString"] = As(database, runner),
         });
 

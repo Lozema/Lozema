@@ -278,6 +278,7 @@ public sealed class ModuleNetworkTests
         private readonly TcpListener listener = new(IPAddress.Loopback, 0);
         private readonly X509Certificate2 certificate;
         private readonly Task work;
+        private volatile bool isClosing;
 
         public SecureServer()
         {
@@ -294,7 +295,8 @@ public sealed class ModuleNetworkTests
 
         private async Task ListenAsync()
         {
-            while (true)
+            // The end may come between two connections, when nobody waits for the next one.
+            while (!isClosing)
                 try
                 {
                     using var client = await listener.AcceptTcpClientAsync();
@@ -316,7 +318,7 @@ public sealed class ModuleNetworkTests
                 {
                     // Whoever asked went away.
                 }
-                catch (Exception error) when (error is ObjectDisposedException or SocketException or OperationCanceledException)
+                catch (Exception error) when (isClosing && error is InvalidOperationException or SocketException)
                 {
                     return;
                 }
@@ -324,6 +326,7 @@ public sealed class ModuleNetworkTests
 
         public async ValueTask DisposeAsync()
         {
+            isClosing = true;
             listener.Dispose();
             await work;
             certificate.Dispose();

@@ -226,9 +226,10 @@ public sealed class ModuleIsolationTests(HostileModule hostile) : IClassFixture<
     {
         await using var host = await HostileModule.StartAsync();
         Assert.Equal("done", await TryAsync(host, "spin-later", number: 300, company: 1));
-        // Linux may refuse so many threads itself, which is as good.
+        // Linux may refuse so many threads itself, which is as good. The process counts as busy when it gets more than half a processor for ten seconds,
+        // and beside many other tests that takes a while to happen.
         await Record.ExceptionAsync(() => TryAsync(host, "threads", number: 400, company: 2));
-        await UntilAsync(() => ProcessesOf(host).Running.Count == 0 || ProcessesOf(host).Running.All(one => one.CompanyId == 2 && Process.GetProcessById(one.ProcessId).Threads.Count <= 200), 30);
+        await UntilAsync(() => ProcessesOf(host).Running.Count == 0 || ProcessesOf(host).Running.All(one => one.CompanyId == 2 && Process.GetProcessById(one.ProcessId).Threads.Count <= 200), 120);
     }
 
     // Messages ------------------------------------------------------------------------------------------------------------------------------------
