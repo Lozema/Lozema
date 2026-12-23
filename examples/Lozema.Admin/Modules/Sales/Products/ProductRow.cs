@@ -17,9 +17,9 @@ public sealed class ProductRow : LoggingRow<ProductRow.RowFields>, IIdRow, IName
 
     /// <summary>The same values from the sums that the database keeps, see <see cref="Host.Services.Together"/>.</summary>
     internal const string AllStock = """SELECT "ProductId", "OnHand", "Reserved" FROM "ProductStock" """;
-    internal static string OnHandIn(string sums) => $"COALESCE({sums}.\"OnHand\", 0)";
-    internal static string ReservedIn(string sums) => $"COALESCE({sums}.\"Reserved\", 0)";
-    internal static string AvailableIn(string sums) => $"COALESCE({sums}.\"OnHand\" - {sums}.\"Reserved\", 0)";
+    internal static string OnHandIn(string sums) => $"{sums}.\"OnHand\"";
+    internal static string ReservedIn(string sums) => $"{sums}.\"Reserved\"";
+    internal static string AvailableIn(string sums) => $"({sums}.\"OnHand\" - {sums}.\"Reserved\")";
     internal static string StockStateOf(string available) => $"(CASE WHEN {available} = 0 THEN '{StockStates.Out}' WHEN {available} < T0.\"LowStockLimit\" THEN '{StockStates.Low}' ELSE '{StockStates.Enough}' END)";
 
     [DisplayText("الرقم"), Identity, IdProperty]

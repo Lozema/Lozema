@@ -29,7 +29,7 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
     private bool isShowing;
     private bool isSelecting;
     private bool isSorting;
-    /// <summary>Every row of the table was needed to filter. Then the count and the page come from one reading.</summary>
+    /// <summary>A filter needed every row of another table.</summary>
     private bool filtersByTogether;
 
     protected override string? MapFieldExpression(IField field, SqlQuery query)
@@ -41,7 +41,8 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
                 if (!values.Fields.TryGetValue(own.PublicName, out var expression))
                     continue;
                 filtersByTogether |= !isSorting;
-                query.EnsureJoin(new LeftJoin($"({values.Query})", values.Alias, new Criteria($"{values.Alias}.{values.Key} = T0.{values.Key}")));
+                var (table, on) = ($"({values.Query})", new Criteria($"{values.Alias}.{values.Key} = T0.{values.Key}"));
+                query.EnsureJoin(values.HasEveryRow ? new InnerJoin(table, values.Alias, on) : new LeftJoin(table, values.Alias, on));
                 return expression;
             }
 
@@ -62,6 +63,13 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
         isSelecting = true;
         base.SelectField(query, field);
         isSelecting = false;
+    }
+
+    /// <summary>A page is sorted last, so that the rows are counted without the tables that only their order needs.</summary>
+    protected override void ApplySort(SqlQuery query)
+    {
+        if (!IsPage)
+            base.ApplySort(query);
     }
 
     protected override void ApplySortBy(SqlQuery query, SortBy sortBy)
@@ -94,19 +102,7 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
             return;
         }
 
-        var keys = new List<long>();
-        if (filtersByTogether && Query.CountRecords)
-        {
-            var counted = Query.Clone().ClearSelect().Select(id.Expression, nameof(Place.Key)).Select("count(*) OVER ()", nameof(Place.Total));
-            counted.CountRecords = false;
-            var places = (await Connection.QueryAsync<Place>(counted.ToString(), counted.Params, cancellationToken: cancellationToken)).ToList();
-            keys.AddRange(places.Select(place => place.Key));
-            Response.TotalCount = places.FirstOrDefault()?.Total ?? 0;
-        }
-
-        // Also when that found nothing: behind the last page there is no row that could tell the count.
-        if (keys.Count == 0)
-            Response.TotalCount = await Query.ForEachAsync(Connection, () => keys.Add(KeyOf(Row)), null, cancellationToken);
+        var keys = await FindPageAsync(id, cancellationToken);
         if (keys.Count == 0)
             return;
         isShowing = true;
@@ -120,6 +116,26 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
                 Response.Entities.Add(shown);
 
         long KeyOf(TRow row) => Convert.ToInt64(id.AsObject(row), System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The keys of the page in their order. Sets the total count too.</summary>
+    private async Task<List<long>> FindPageAsync(Field id, CancellationToken cancellationToken)
+    {
+        var all = Query.Clone().ClearSelect().ClearOrderBy().Skip(0).Take(0).Select("count(*)");
+        base.ApplySort(Query);
+        var page = Query.Clone().ClearSelect().Select(id.Expression, nameof(Place.Key));
+        // When a filter needed every row anyway, the count comes from the same reading.
+        if (filtersByTogether)
+            page.Select("count(*) OVER ()", nameof(Place.Total));
+        page.CountRecords = all.CountRecords = false;
+
+        var places = (await Connection.QueryAsync<Place>(page.ToString(), page.Params, cancellationToken: cancellationToken)).ToList();
+        if (Query.CountRecords)
+            // An empty page tells no count: it may lie behind the last one.
+            Response.TotalCount = filtersByTogether && places.Count > 0
+                ? places[0].Total
+                : (await Connection.QueryAsync<int>(all.ToString(), all.Params, cancellationToken: cancellationToken)).Single();
+        return [.. places.Select(place => place.Key)];
     }
 
     /// <summary>A row on the page, and how many there are on all pages.</summary>
@@ -174,4 +190,5 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
 /// <param name="Query">One row for each <paramref name="Key"/> that has any value.</param>
 /// <param name="Key">The column that both tables share, quoted.</param>
 /// <param name="Fields">The field of the row, and its value here.</param>
-public sealed record Together(string Alias, string Query, string Key, IReadOnlyDictionary<string, string> Fields);
+/// <param name="HasEveryRow">There is one for every row of the list. Then PostgreSQL can begin here, and find a page in the order of an index.</param>
+public sealed record Together(string Alias, string Query, string Key, IReadOnlyDictionary<string, string> Fields, bool HasEveryRow = false);

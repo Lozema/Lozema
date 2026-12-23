@@ -97,6 +97,6 @@ public sealed class ProductListHandler(IRequestContext context) : SearchListHand
                 [nameof(ProductRow.Reserved)] = ProductRow.ReservedIn("allStock"),
                 [nameof(ProductRow.Available)] = ProductRow.AvailableIn("allStock"),
                 [nameof(ProductRow.StockState)] = ProductRow.StockStateOf(ProductRow.AvailableIn("allStock")),
-            }),
+            }, HasEveryRow: true),
     ];
 }

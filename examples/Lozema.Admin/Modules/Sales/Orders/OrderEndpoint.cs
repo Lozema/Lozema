@@ -150,7 +150,7 @@ public sealed class OrderListHandler(IRequestContext context) : SearchListHandle
 
     protected override IReadOnlyList<Together> AllTogether { get; } =
     [
-        new("allLines", """SELECT "OrderId", count(*)::int AS "Lines" FROM "OrderLines" GROUP BY "OrderId" """, "\"OrderId\"",
-            new Dictionary<string, string> { [nameof(OrderRow.LineCount)] = "COALESCE(allLines.\"Lines\", 0)" }),
+        new("allLines", """SELECT "OrderId", "Lines" FROM "OrderSizes" """, "\"OrderId\"",
+            new Dictionary<string, string> { [nameof(OrderRow.LineCount)] = "allLines.\"Lines\"" }, HasEveryRow: true),
     ];
 }

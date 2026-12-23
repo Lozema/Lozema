@@ -128,7 +128,7 @@ public sealed class DashboardFigures(TimeProvider clock)
         return new()
         {
             Products = connection.Query<int>($"""
-                SELECT count(*)::int FROM "Products" T0 LEFT JOIN ({ProductRow.AllStock}) allStock ON allStock."ProductId" = T0."ProductId"
+                SELECT count(*)::int FROM "Products" T0 JOIN ({ProductRow.AllStock}) allStock ON allStock."ProductId" = T0."ProductId"
                 WHERE T0."Status" = @active AND {ProductRow.StockStateOf(ProductRow.AvailableIn("allStock"))} IN (@low, @out)
                 """, new { active = ProductStatus.Active, low = StockStates.Low, @out = StockStates.Out }).Single(),
         };
