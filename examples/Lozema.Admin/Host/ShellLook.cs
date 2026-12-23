@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Lozema.Admin.Settings;
+using Lozema.AspNetCore.Culture;
 
 namespace Lozema.Admin.Host;
 
@@ -16,6 +17,15 @@ public static partial class ShellLook
     public static string Initials(string? name) => string.Join(' ',
         Other().Replace(name ?? "", "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Take(2)
             .Select(word => System.Globalization.StringInfo.GetNextTextElement(word.Length > 3 && word.StartsWith("ال", StringComparison.Ordinal) ? word[2..] : word)));
+
+    /// <summary>The same text in the language that the page is not in, so that the quick search finds a page in both.</summary>
+    public static string? InOtherLanguage(ILocalTextRegistry registry, LocalText text)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+        ArgumentNullException.ThrowIfNull(text);
+        var other = System.Globalization.CultureInfo.CurrentUICulture.Name == LozemaCultures.Arabic ? LozemaCultures.English : LozemaCultures.Arabic;
+        return registry.TryGet(other, text.Key, false);
+    }
 
     [GeneratedRegex(@"[^\p{L}\p{N}\s]")]
     private static partial Regex Other();

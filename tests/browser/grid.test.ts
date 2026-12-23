@@ -164,6 +164,18 @@ test.concurrent.each(['ar', 'en'] as const)('a person chooses the density of the
   await page.close();
 });
 
+test.concurrent.each(['compact', 'comfortable'])('a mark in a cell keeps its own height, density %s', async density => {
+  const page = await open('ar', { density });
+  const [mark, cell] = await page.evaluate(() => {
+    const at = document.querySelector('.slick-row .slick-cell')!;
+    at.innerHTML = '<span class="lz-badge">جديد</span>';
+    return [at.firstElementChild!, at].map(e => e.getBoundingClientRect().toJSON() as DOMRect) as [DOMRect, DOMRect];
+  });
+  expect(mark.height).toBe(22);
+  expect(mark.top).toBeGreaterThan(cell.top);
+  expect(mark.bottom).toBeLessThan(cell.bottom);
+  await page.close();
+});
 test.concurrent.each([[undefined, 36], ['comfortable', 48]] as const)('on a touch screen the rows are higher, density %s: %i', async (density, rows) => {
   const page = await open('ar', { ...(density && { density }) }, { width: 390, height: 844 }, true);
   expect(await page.evaluate(() => document.querySelector('.slick-row')!.getBoundingClientRect().height)).toBe(rows);
