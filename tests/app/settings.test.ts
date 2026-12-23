@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { LANGUAGES, open } from './app.ts';
 
 /* AD-05.1 and F-072. Every page with settings of the system names the default beside the setting. */
@@ -12,7 +13,7 @@ const WORDS = {
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch(); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 async function isAccessible(page: Page, what: string) {

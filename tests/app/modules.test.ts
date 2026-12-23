@@ -1,11 +1,12 @@
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import { afterAll, beforeAll, expect, inject, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { check } from './check.ts';
 import { open, sql } from './app.ts';
 
 /* A module from its package to its removal, as an administrator does it, with the published application. One after the other: a module is there for everybody. */
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 const listen = (page: Awaited<ReturnType<typeof open>>) => {

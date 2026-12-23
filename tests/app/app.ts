@@ -16,7 +16,7 @@ const PROXY = { 'x-forwarded-proto': 'https', 'x-forwarded-for': `10.${[...creat
 /** A page of the running application for somebody who has signed in. Each call has a context of its own; close it with `page.context().close()`. */
 export async function open(browser: Browser, person: Person, address: string, options: BrowserContextOptions = {}): Promise<Page> {
   const { url, password } = inject('app');
-  const settings: BrowserContextOptions = { baseURL: url, extraHTTPHeaders: PROXY, timezoneId: 'Asia/Riyadh', viewport: { width: 1280, height: 760 }, reducedMotion: 'reduce', ...options };
+  const settings: BrowserContextOptions = { baseURL: url, extraHTTPHeaders: PROXY, timezoneId: 'Asia/Riyadh', viewport: { width: 1280, height: 760 }, reducedMotion: 'reduce', ignoreHTTPSErrors: true, ...options };
   if (!signedIn.has(person)) signedIn.set(person, (async () => {
     /* One address may sign in only a few times a minute, and every test file signs in, so each time comes from another address. */
     const address = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 254) + 1).join('.')}`;

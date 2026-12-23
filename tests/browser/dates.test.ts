@@ -163,7 +163,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await date.fill('29/03/2026');
     expect([await value(page, CALL), await call.locator('.lz-field-error').textContent()]).toEqual([null, w.skipped]);
     await time.fill('03:30');
-    expect([await value(page, CALL), await call.locator('.lz-field-error').count()]).toEqual(['2026-03-29T03:30:00+02:00', 0]);
+    await call.locator('.lz-field-error').waitFor({ state: 'detached' });
+    expect(await value(page, CALL)).toBe('2026-03-29T03:30:00+02:00');
     await time.fill('');
     await meeting.getByRole('combobox').focus();
     expect([await value(page, CALL), await call.locator('.lz-field-error').textContent(), await date.inputValue()]).toEqual([null, w.noTime, '29/03/2026']);

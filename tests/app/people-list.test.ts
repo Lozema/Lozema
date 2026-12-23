@@ -1,5 +1,6 @@
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { LANGUAGES, open, sql } from './app.ts';
 import { check } from './check.ts';
 
@@ -9,7 +10,7 @@ const WORDS = {
   en: { add: 'Add user', roles: 'Roles', name: 'Trial Person', actions: 'Actions for Trial Person', met: '5 of 5 rules met', save: 'Save', active: 'Active', off: 'Turn off account', on: 'Turn on account', edit: 'Edit account', activity: 'Sign-ins, sessions and changes', copyName: 'Copy Username' },
 };
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 describe.each(LANGUAGES)('%s', lang => {

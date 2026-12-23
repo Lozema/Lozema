@@ -185,7 +185,8 @@ test.concurrent.each([[undefined, 36], ['comfortable', 48]] as const)('on a touc
   await page.close();
 });
 
-test.concurrent('10,000 rows: no empty flash while scrolling, and at most one second from a click on a name to the sorted rows', async () => {
+/* On its own, because it measures time. */
+test('10,000 rows: no empty flash while scrolling, and at most one second from a click on a name to the sorted rows', async () => {
   const page = await open('ar', { rows: 10_000 });
   const result = await page.evaluate(async () => {
     const frame = () => new Promise(r => requestAnimationFrame(r));

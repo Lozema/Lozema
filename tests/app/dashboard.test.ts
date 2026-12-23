@@ -1,5 +1,6 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { LANGUAGES, open, sql } from './app.ts';
 import { check } from './check.ts';
 
@@ -10,7 +11,7 @@ const words = {
 } as const;
 
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 const shown = (page: Page) => page.locator('[data-part]').evaluateAll(parts => parts.map(part => `${(part as HTMLElement).dataset['part']}:${(part as HTMLElement).dataset['size']}`).join(' '));
