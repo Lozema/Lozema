@@ -7,6 +7,7 @@ export const groups = [
     part('Colors', 'الألوان', 'Colors', 'ألوان لها أسماء بحسب دورها. تتغير قيمها مع المظهر، ولا يكتب أي مكوّن لونًا بنفسه.', 'Colors named by their role. Their values change with the theme, and no component writes a color of its own.'),
     part('Typography', 'الخطوط والنصوص', 'Typography', 'أحجام النص وأوزانه، والنص المختلط بين العربية والإنجليزية، والأرقام.', 'Sizes and weights of text, mixed Arabic and English text, and numbers.'),
     part('Icon', 'الأيقونات', 'Icons', 'تنعكس الأيقونات التي تشير إلى اتجاه في العربية وحدها.', 'Icons that point somewhere turn around in Arabic by themselves.'),
+    part('Print', 'الطباعة', 'Print', 'الصفحة على الورق: بلا قوائم ولا أزرار، وبخلفية بيضاء في كل مظهر، وبكل صفوف الجدول. يحتاج إلى ملف lozema-print.css.', 'The page on paper: without menus and buttons, white in every theme, and with all rows of a list. Needs the file lozema-print.css.'),
     part('LozemaProvider', 'لغة الصفحة', 'Language of the page', 'يخبر كل المكونات بلغة القارئ وأرقامه وتقويمه.', 'Tells every component the language, digits and calendar of the reader.'),
   ] },
   { id: 'frame', icon: 'panel', from: '@lozema/core', ar: 'إطار الصفحة', en: 'Page frame', tests: ['shell', 'search'], parts: [
@@ -101,6 +102,7 @@ export const groups = [
     part('ActivityFeed', 'سجل النشاط', 'Activity feed', 'من فعل ماذا ومتى.', 'Who did what, and when.'),
     part('StatusTracker', 'متتبع الحالة', 'Status tracker', 'أين وصل الطلب، وما الذي تأخر.', 'How far an order is and what is late.'),
     part('Accordion', 'الأقسام المطوية', 'Accordion', 'أقسام يفتح القارئ ما يحتاجه منها.', 'Sections of which the reader opens what is needed.'),
+    part('InPageNav', 'التنقل داخل الصفحة', 'In-page navigation', 'عناوين صفحة طويلة كروابط، ويظهر منها ما تقرؤه الآن. لصفحة واحدة لا تُقسم إلى تبويبات.', 'The headings of a long page as links. The one being read is marked. For one page that is not split into tabs.'),
   ] },
   { id: 'change', icon: 'history', from: '@lozema/react', ar: 'تغيّر القيمة', en: 'Changed values', tests: ['change'], parts: [
     part('ValueChange', 'القيمة القديمة والجديدة', 'Old and new value', 'القديمة ثم الجديدة بحسب اتجاه القراءة. القيمة الفارغة تُذكر بالكلمات.', 'The old value, then the new one, in the direction of reading. An empty value is said in words.'),

@@ -17,8 +17,8 @@ afterAll(async () => {
 });
 
 const words = {
-  ar: { parts: 'أجزاء المنتج', general: 'عام', prices: 'الأسعار أخطاء: 2', orders: 'الطلبات 38', log: 'السجل', name: 'الاسم', period: 'المدة', day: 'اليوم', year: 'السنة', above: 'صفحات أعلى', path: 'مسار الصفحة', middle: ['المنتجات', 'الأثاث', 'المكتب'], shown: ['المتجر', 'الكراسي'], settings: 'أقسام الإعدادات', mail: 'رسالة عند كل طلب', store: 'اسم المتجر', next: 'ArrowLeft', previous: 'ArrowRight' },
-  en: { parts: 'Parts of the product', general: 'General', prices: 'Prices Errors: 2', orders: 'Orders 38', log: 'History', name: 'Name', period: 'Period', day: 'Day', year: 'Year', above: 'Pages above', path: 'Path of the page', middle: ['Products', 'Furniture', 'Office'], shown: ['Store', 'Chairs'], settings: 'Sections of the settings', mail: 'A message for each order', store: 'Name of the store', next: 'ArrowRight', previous: 'ArrowLeft' },
+  ar: { parts: 'أجزاء المنتج', general: 'عام', prices: 'الأسعار أخطاء: 2', orders: 'الطلبات 38', log: 'السجل', name: 'الاسم', period: 'المدة', day: 'اليوم', year: 'السنة', above: 'صفحات أعلى', path: 'مسار الصفحة', middle: ['المنتجات', 'الأثاث', 'المكتب'], shown: ['المتجر', 'الكراسي'], settings: 'أقسام الإعدادات', mail: 'رسالة عند كل طلب', store: 'اسم المتجر', sections: 'أقسام الصفحة', first: 'المتجر', inner: 'مواعيد العمل', beforeLast: 'الرسائل', last: 'الأمان', next: 'ArrowLeft', previous: 'ArrowRight' },
+  en: { parts: 'Parts of the product', general: 'General', prices: 'Prices Errors: 2', orders: 'Orders 38', log: 'History', name: 'Name', period: 'Period', day: 'Day', year: 'Year', above: 'Pages above', path: 'Path of the page', middle: ['Products', 'Furniture', 'Office'], shown: ['Store', 'Chairs'], settings: 'Sections of the settings', mail: 'A message for each order', store: 'Name of the store', sections: 'Sections of the page', first: 'Store', inner: 'Opening hours', beforeLast: 'Messages', last: 'Security', next: 'ArrowRight', previous: 'ArrowLeft' },
 } as const;
 const open = (lang: 'ar' | 'en', name: string, options: BrowserContextOptions = {}) => openExample(browser, server, name, lang, options);
 
@@ -109,6 +109,41 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await items.nth(1).click();
     await page.waitForURL('**#level-3');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await page.close();
+  });
+
+  test('the list of a long page marks the part that is being read', async () => {
+    const page = await open(lang, 'long-page', { viewport: { width: 1200, height: 700 } });
+    const nav = page.getByRole('navigation', { name: w.sections });
+    const current = (name: string) => nav.locator('[aria-current="location"]', { hasText: name }).waitFor();
+    await current(w.first);
+    await page.mouse.move(600, 400);
+    await page.mouse.wheel(0, 300);
+    await current(w.inner);
+    expect(await nav.locator('[aria-current]').count()).toBe(1);
+    /* The last part never reaches the top, and still counts when it was asked for. So does the one before it. */
+    for (const name of [w.last, w.beforeLast]) {
+      await nav.getByRole('link', { name }).click();
+      await current(name);
+      await page.waitForTimeout(100);
+      await current(name);
+    }
+    await page.keyboard.press('Tab');
+    expect(new URL(page.url()).hash).toBe('#mail');
+    const list = await nav.boundingBox();
+    expect(list!.y).toBeGreaterThan(0);
+    await page.close();
+  });
+  test('paper has no buttons and is white in a dark theme', async () => {
+    const page = await open(lang, 'page-top');
+    await page.evaluate(() => new Promise(done => {
+      document.documentElement.dataset['lzTheme'] = 'azure-dark';
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', media: 'print', href: '/src/Lozema.Core/dist/lozema-print.css', onload: done }));
+    }));
+    await page.emulateMedia({ media: 'print' });
+    expect(await page.getByRole('button').count()).toBe(0);
+    expect(await page.getByRole('heading', { level: 1 }).isVisible()).toBe(true);
+    expect(await page.evaluate(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('h1')!).color])).toEqual(['rgb(255, 255, 255)', 'rgb(0, 0, 0)']);
     await page.close();
   });
 });

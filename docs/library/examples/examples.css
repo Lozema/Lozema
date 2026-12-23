@@ -51,3 +51,6 @@
   display: grid;
   gap: var(--lozema-space-4);
 }
+.lib-long {
+  min-block-size: 18rem;
+}

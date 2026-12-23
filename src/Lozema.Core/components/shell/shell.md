@@ -47,3 +47,7 @@ Opens with its button and with Ctrl K, on a Mac with ⌘ K. The script `lozema-s
 ```
 
 Only `title` and `url` are required. The texts are shown as text, never as markup, and only `http` and `https` addresses open.
+
+## On paper
+
+`<link rel="stylesheet" media="print" href="lozema-print.css">` after the other styles, and with the lists of the framework `lozema-bridge-print.css` after it. Menus, buttons and filters are left out, every theme prints on white, and a list prints all the rows it has loaded, up to 1,000. `lz-no-print` leaves out anything else, `lz-print` keeps a button.

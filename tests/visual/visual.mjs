@@ -33,9 +33,25 @@ async function capture(root, sabotage = '') {
           void select.offsetWidth;
           select.style.removeProperty('display');
         }
+        /* A grid measures itself once more about 200 ms after it was made, and drops rows. A picture taken at that moment differs. */
+        if (document.querySelector('.slick-container')) await new Promise(done => {
+          let timer = setTimeout(done, 500);
+          new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 500); }).observe(document.body, { childList: true, subtree: true });
+        });
       });
       for (const theme of THEMES) {
-        await page.evaluate(t => { document.documentElement.dataset.lzTheme = t; return document.fonts.ready; }, theme);
+        /* With reduced motion the framework still changes colors over 1 ms, and the old ones stay for some frames until that starts. The picture waits for the end. */
+        await page.evaluate(async t => {
+          document.documentElement.dataset.lzTheme = t;
+          await document.fonts.ready;
+          const frame = () => new Promise(requestAnimationFrame);
+          const moving = () => document.getAnimations().some(a => a instanceof CSSTransition);
+          for (let still = 0, frames = 0; still < 2; frames++) {
+            if (frames > 300) throw new Error('The page does not come to rest after a change of theme.');
+            await frame();
+            still = moving() ? 0 : still + 1;
+          }
+        }, theme);
         pictures.set(`${scene.name}/${theme}-${lang}-${size.name}`, await page.screenshot({ fullPage: true, animations: 'disabled' }));
       }
     }

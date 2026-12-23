@@ -185,3 +185,7 @@
   visibility: hidden;
   block-size: var(--lz-table-row);
 }
+/* The rows for paper, see grid/print.ts and print.css. */
+.lz-print-table {
+  display: none;
+}

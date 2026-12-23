@@ -25,6 +25,7 @@ export interface Grid {
   getSelectionModel(): unknown;
   getSelectedRows(): number[];
   getSortColumns(): { columnId?: string; sortAsc?: boolean }[];
+  getCellNode(row: number, cell: number): HTMLElement | null;
   getActiveCellNode(): HTMLElement | null;
   setActiveCell(row: number, cell: number): void;
   invalidate(): void;
