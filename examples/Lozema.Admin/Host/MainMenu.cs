@@ -12,8 +12,9 @@ namespace Lozema.Admin.Host;
 
 /// <param name="Section">The heading above it. Pages with the same heading stand together.</param>
 /// <param name="Permission">Who may open it. Null for everyone who is signed in.</param>
+/// <param name="Words">Other words that people use for it, in both languages, for the quick search.</param>
 /// <param name="Icon">A name of <see cref="Lozema.AspNetCore.LozemaIcons"/>.</param>
-public sealed record MenuPage(LocalText? Section, LocalText Name, string Icon, string Address, string? Permission = null);
+public sealed record MenuPage(LocalText? Section, LocalText Name, string Icon, string Address, string? Permission = null, string? Words = null);
 
 /// <summary>The pages of the side menu. A page joins it in the pull request that builds the page, so nothing leads to an empty place.</summary>
 public static class MainMenu
@@ -22,25 +23,25 @@ public static class MainMenu
     public static IReadOnlyList<MenuPage> All =>
     [
         new(null, HostTexts.Home, "home", "~/"),
-        new(null, DashboardTexts.Title, "chart", "~/dashboard", OrderPermissions.View + "|" + ProductPermissions.View),
-        new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View),
-        new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View),
-        new(ShellTexts.Sales, ReportTexts.Title, "columns", "~/reports", OrderPermissions.View),
-        new(ShellTexts.Administration, PeopleTexts.People, "users", "~/people", AdministrationPermissions.Security),
-        new(ShellTexts.Administration, InvitationTexts.Title, "send", "~/invitations", AdministrationPermissions.Security),
-        new(ShellTexts.Administration, PeopleTexts.Roles, "key", "~/roles", AdministrationPermissions.Security),
-        new(ShellTexts.Administration, TextManagerTexts.Title, "globe", "~/texts", TextPermissions.Translate),
-        new(ShellTexts.Administration, SystemSettingsTexts.Title, "gear", "~/settings", SettingsPermissions.System),
-        new(ShellTexts.Administration, CompanyTexts.Title, "info", "~/settings/company", SettingsPermissions.System),
-        new(ShellTexts.Administration, MailTexts.Title, "mail", "~/settings/mail", SettingsPermissions.System),
-        new(ShellTexts.Administration, JobTexts.Title, "refresh", "~/jobs", JobPermissions.View),
-        new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read),
+        new(null, DashboardTexts.Title, "chart", "~/dashboard", OrderPermissions.View + "|" + ProductPermissions.View, "تقارير إحصائيات أرقام مبيعات reports statistics figures sales overview"),
+        new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View, "أصناف سلع مخزون بضاعة items goods stock catalog inventory"),
+        new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View, "مبيعات عملاء فواتير شحن sales customers purchases shipping"),
+        new(ShellTexts.Sales, ReportTexts.Title, "columns", "~/reports", OrderPermissions.View, "تحليل جدول محوري مقارنة analysis pivot table compare"),
+        new(ShellTexts.Administration, PeopleTexts.People, "users", "~/people", AdministrationPermissions.Security, "أشخاص موظفون حسابات people staff accounts members"),
+        new(ShellTexts.Administration, InvitationTexts.Title, "send", "~/invitations", AdministrationPermissions.Security, "دعوة انضمام مستخدم جديد invite join new user"),
+        new(ShellTexts.Administration, PeopleTexts.Roles, "key", "~/roles", AdministrationPermissions.Security, "مجموعات صلاحية وصول permissions groups access"),
+        new(ShellTexts.Administration, TextManagerTexts.Title, "globe", "~/texts", TextPermissions.Translate, "ترجمة كلمات translations words localization"),
+        new(ShellTexts.Administration, SystemSettingsTexts.Title, "gear", "~/settings", SettingsPermissions.System, "خيارات ضبط أمان options configuration preferences security"),
+        new(ShellTexts.Administration, CompanyTexts.Title, "info", "~/settings/company", SettingsPermissions.System, "اسم الشركة مؤسسة تواصل عملة company name contact currency organization"),
+        new(ShellTexts.Administration, MailTexts.Title, "mail", "~/settings/mail", SettingsPermissions.System, "رسائل صادرة خادم smtp email outbox server"),
+        new(ShellTexts.Administration, JobTexts.Title, "refresh", "~/jobs", JobPermissions.View, "عمليات مجدولة خلفية scheduled background tasks"),
+        new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read, "سجل النشاط التغييرات الأحداث المراجعة activity history changes events log"),
         new(ShellTexts.MyAccount, AccountTexts.Profile, "user", "~/account/profile"),
-        new(ShellTexts.MyAccount, NoticeTexts.Title, "bell", "~" + NoticePages.Address),
-        new(ShellTexts.MyAccount, SettingsTexts.Appearance, "palette", "~/account/appearance"),
-        new(ShellTexts.MyAccount, AccountTexts.Sessions, "clock", "~/account/sessions"),
-        new(ShellTexts.MyAccount, SecondFactorTexts.Title, "shield", "~/account/second-factor"),
-        new(ShellTexts.MyAccount, AccountTexts.ChangePassword, "lock", "~/account/password"),
+        new(ShellTexts.MyAccount, NoticeTexts.Title, "bell", "~" + NoticePages.Address, Words: "إشعارات تنبيهات notifications alerts inbox"),
+        new(ShellTexts.MyAccount, SettingsTexts.Appearance, "palette", "~/account/appearance", Words: "سمة ألوان داكن ثيم theme colors dark density"),
+        new(ShellTexts.MyAccount, AccountTexts.Sessions, "clock", "~/account/sessions", Words: "جلسات خروج sessions sign out devices"),
+        new(ShellTexts.MyAccount, SecondFactorTexts.Title, "shield", "~/account/second-factor", Words: "رمز المصادقة 2FA two factor authenticator code"),
+        new(ShellTexts.MyAccount, AccountTexts.ChangePassword, "lock", "~/account/password", Words: "كلمة السر password secret"),
     ];
 
     public static IEnumerable<IGrouping<string?, MenuPage>> For(IPermissionService permissions, ITextLocalizer texts) =>

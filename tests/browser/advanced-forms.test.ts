@@ -1,5 +1,6 @@
-import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
+import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { openExample } from '../lib/example.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -8,7 +9,7 @@ import { ROOT } from '../lib/source-files.mjs';
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(ROOT);
 });
 afterAll(async () => {
@@ -107,22 +108,6 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.getByRole('slider', { name: w.to }).focus();
     await page.keyboard.press('Home');
     expect(await stored(page, 'price')).toEqual([750, 750]);
-    await page.close();
-  });
-
-  test('both handles of a range can be dragged', async () => {
-    const page = await open('advanced-forms-used', { viewport: { width: 1000, height: 900 } });
-    const track = (await page.locator('.lz-slider-pair').boundingBox())!;
-    const at = (share: number) => track.x + 10 + (track.width - 20) * (lang === 'ar' ? 1 - share : share);
-    const drag = async (start: number, end: number) => {
-      await page.mouse.move(at(start), track.y + track.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(at(end), track.y + track.height / 2, { steps: 4 });
-      await page.mouse.up();
-    };
-    await drag(0.2, 0.4);
-    await drag(0.75, 0.9);
-    expect(await stored(page, 'price')).toEqual([400, 900]);
     await page.close();
   });
 
@@ -226,4 +211,22 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.close();
   });
+});
+
+/* Alone, because Firefox lets go of the handle when the mouse is released on any other page. */
+test.each(['ar', 'en'] as const)('both handles of a range can be dragged: %s', async lang => {
+  const page = await openExample(browser, server, 'advanced-forms-used', lang, { viewport: { width: 1000, height: 900 } });
+  const track = (await page.locator('.lz-slider-pair').boundingBox())!;
+  const at = (share: number) => track.x + 10 + (track.width - 20) * (lang === 'ar' ? 1 - share : share);
+  /* The pointer is let go once the page has followed: Firefox tells about the last move a moment later. */
+  const drag = async (start: number, end: number, price: string) => {
+    await page.mouse.move(at(start), track.y + track.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(at(end), track.y + track.height / 2, { steps: 4 });
+    await page.waitForFunction(wanted => JSON.stringify(JSON.parse(document.querySelector<HTMLElement>('[data-values]')!.dataset['values']!).price) === wanted, price);
+    await page.mouse.up();
+  };
+  await drag(0.2, 0.4, '[400,750]');
+  await drag(0.75, 0.9, '[400,900]');
+  await page.close();
 });

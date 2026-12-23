@@ -23,7 +23,7 @@ The approved design runs with `sh study/v1/haly-theme/build.sh`; open `study/v1/
 
 The component library site is built by `pnpm build` into `docs/library/dist/site`. Serve that folder with any static server and open `ar/index.html`. A new component needs an entry in `docs/library/site/catalog.mjs` and an example in `docs/library/site/samples.tsx`; a test fails without them.
 
-Oldest supported browsers: Chrome and Edge 120, Firefox 128, Safari 17. The build targets them. Only Chromium is tested automatically.
+Oldest supported browsers: Chrome and Edge 120, Firefox 128, Safari 17. The build targets them. The required checks use Chromium. After each merge into `develop` that touches the components, the workflow "Other browsers" runs the browser tests in Firefox and in WebKit, the engine of Safari; the label `other-browsers` does it on a pull request, and `LZ_BROWSER=firefox pnpm test:browser` does it on your machine. That does not replace a look at real devices.
 
 ### Tests of the real application
 
@@ -62,6 +62,7 @@ No force-push and no rewritten history. Push every tested batch.
 | NuGet licenses, `tests/licenses/nuget-licenses.mjs` | A NuGet package whose license does not fit, or that nobody has read |
 | Staging package, `tests/staging/smoke.mjs` | The published admin application does not start on an empty database, or does not answer as staging needs |
 | Application, `tests/app` | A page of the real application, with the real server and database, that does not do what its test says |
+| Security rules, `SecurityTests.cs` and `tests/app/security.test.ts` | A page or service that answers without the right or without the token, a statement built from input, a stored script that runs. New pages and services are included by themselves; [SECURITY-CONTROLS.md](../SECURITY-CONTROLS.md) has all controls |
 | Security | A secret in any commit; a known high vulnerability in npm or NuGet packages |
 | Approved preview | The preview in `study/v1/haly-theme` no longer builds or breaks its own rules |
 

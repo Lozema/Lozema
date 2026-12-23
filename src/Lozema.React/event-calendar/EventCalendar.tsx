@@ -147,7 +147,7 @@ function Hours({ id, date, today, parts, onDay }: ViewProps) {
     const head = box.current?.querySelector<HTMLElement>('.lz-hours-corner');
     if (box.current && row && head) box.current.scrollTop = row.offsetTop - head.offsetHeight;
     /* On a phone not every day fits: the chosen one comes beside the hours. */
-    const [day, names] = [box.current?.querySelector(`[aria-labelledby="${id}-${date}"]`)?.getBoundingClientRect(), box.current?.firstElementChild?.getBoundingClientRect()];
+    const [day, names] = [box.current?.querySelector(`[aria-labelledby="${id}-${date}"]`)?.getBoundingClientRect(), box.current?.querySelector('.lz-hours-names')?.getBoundingClientRect()];
     if (box.current && day && names) box.current.scrollLeft += isRtl(box.current) ? day.right - names.left : day.left - names.right;
   });
   const shown = `${days[0]} ${days.length}`;
@@ -167,32 +167,34 @@ function Hours({ id, date, today, parts, onDay }: ViewProps) {
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a part that scrolls must be reached without a mouse
     <section ref={box} className={`lz-hours${days.length === 1 ? ' lz-hours-one' : ''}`} aria-labelledby={id} tabIndex={0}>
-      <div className="lz-hours-names" aria-hidden="true">
-        <div className="lz-hours-corner">{hasWhole ? <span className="lz-hours-whole">{words.allDay}</span> : null}</div>
-        {HOURS.map(hour => <div key={hour} data-hour={hour}><bdi className="lz-num">{clock(hour * 60)}</bdi></div>)}
+      <div>
+        <div className="lz-hours-names" aria-hidden="true">
+          <div className="lz-hours-corner">{hasWhole ? <span className="lz-hours-whole">{words.allDay}</span> : null}</div>
+          {HOURS.map(hour => <div key={hour} data-hour={hour}><bdi className="lz-num">{clock(hour * 60)}</bdi></div>)}
+        </div>
+        {days.map(day => {
+          const list = parts.get(day) ?? [];
+          const whole = list.filter(part => part.from === undefined);
+          return (
+            <section key={day} aria-labelledby={`${id}-${day}`}>
+              <header>
+                <button type="button" className="lz-month-day" id={`${id}-${day}`} aria-current={day === today ? 'date' : undefined} onClick={() => onDay(day)}>
+                  {`${say(day, { weekday: 'long' })} `}<bdi className="lz-num">{formatNumber(Number(day.slice(8)), reader)}</bdi>
+                  <span className="lz-sr">{` ${formatCount(list.length, eventCount, reader)}`}</span>
+                </button>
+                {whole.length ? <ul>{whole.map(part => <li key={part.event.id}><EventButton part={part} /></li>)}</ul> : null}
+              </header>
+              <ol>
+                {placed(list).map(part => (
+                  <li key={part.event.id} style={{ '--lz-min': `${part.from / 14.4}%`, '--lz-height': `${(part.to - part.from) / 14.4}%`, '--lz-width': `${100 / part.lanes}%`, '--lz-value': `${(100 * part.lane) / part.lanes}%` }}>
+                    <EventButton part={part} titleFirst />
+                  </li>
+                ))}
+              </ol>
+            </section>
+          );
+        })}
       </div>
-      {days.map(day => {
-        const list = parts.get(day) ?? [];
-        const whole = list.filter(part => part.from === undefined);
-        return (
-          <section key={day} aria-labelledby={`${id}-${day}`}>
-            <header>
-              <button type="button" className="lz-month-day" id={`${id}-${day}`} aria-current={day === today ? 'date' : undefined} onClick={() => onDay(day)}>
-                {`${say(day, { weekday: 'long' })} `}<bdi className="lz-num">{formatNumber(Number(day.slice(8)), reader)}</bdi>
-                <span className="lz-sr">{` ${formatCount(list.length, eventCount, reader)}`}</span>
-              </button>
-              {whole.length ? <ul>{whole.map(part => <li key={part.event.id}><EventButton part={part} /></li>)}</ul> : null}
-            </header>
-            <ol>
-              {placed(list).map(part => (
-                <li key={part.event.id} style={{ '--lz-min': `${part.from / 14.4}%`, '--lz-height': `${(part.to - part.from) / 14.4}%`, '--lz-width': `${100 / part.lanes}%`, '--lz-value': `${(100 * part.lane) / part.lanes}%` }}>
-                  <EventButton part={part} titleFirst />
-                </li>
-              ))}
-            </ol>
-          </section>
-        );
-      })}
     </section>
   );
 }

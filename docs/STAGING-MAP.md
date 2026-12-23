@@ -1,0 +1,47 @@
+# All pages of the application
+
+Every page at https://staging.lozema.com, which asks for the password of the server first and then for the sign-in of the application. A test fails when a page is missing here (`StagingMapTests.cs`).
+
+**The right** says who may open a page. The invented people of the examples are `demo-manager`, `demo-editor` and `demo-viewer`; they exist on staging after `first-data`. An administrator opens everything.
+
+The component library and the theme editor stand beside the application, behind the same password of the server and without a sign-in:
+
+- [Component library, Arabic](https://staging.lozema.com/library/ar/index.html) and [English](https://staging.lozema.com/library/en/index.html): every component with its states, its code and its tests
+- [Theme editor, Arabic](https://staging.lozema.com/library/ar/theme-editor.html) and [English](https://staging.lozema.com/library/en/theme-editor.html)
+
+| Page | Address | The right | What to look at |
+| --- | --- | --- | --- |
+| Sign in | [/account/sign-in](https://staging.lozema.com/account/sign-in) | Everyone | Both languages, a wrong password |
+| Second step | [/account/second-step](https://staging.lozema.com/account/second-step) | After the password | Opens only for a person who turned it on |
+| Home | [/](https://staging.lozema.com/) | Signed in | State of every module |
+| Dashboard | [/dashboard](https://staging.lozema.com/dashboard) | Orders or products | Four periods, a figure opens its orders |
+| Products | [/products](https://staging.lozema.com/products) | `Products:View` | Search with conditions, views, several at once, export |
+| New product | [/products/new](https://staging.lozema.com/products/new) | Edit and price | Errors, saving, both layouts |
+| Product | [/products/1](https://staging.lozema.com/products/1) | `Products:Edit` | Tabbed and Classic layout, pictures, history |
+| Picture of a product | /products/{product}/pictures/{picture} | `Products:View` | A file, opened by the product page |
+| Orders | [/orders](https://staging.lozema.com/orders) | `Orders:View` | Status tabs, groups, sum, unfolding a row |
+| Order | [/orders/10241](https://staging.lozema.com/orders/10241) | `Orders:View` | Steps of the order |
+| Reports | [/reports](https://staging.lozema.com/reports) | `Orders:View` | Pivot table over the stored orders, export |
+| People | [/people](https://staging.lozema.com/people) | Administration | Adding, rights, switching off |
+| Activity of a person | [/people/1/activity](https://staging.lozema.com/people/1/activity) | Administration | Sign-ins, sessions and changes |
+| Invitations | [/invitations](https://staging.lozema.com/invitations) | Administration | Inviting, copying the link, taking back |
+| Accept an invitation | [/account/invitation](https://staging.lozema.com/account/invitation) | Everyone with a link | Without a valid link it says so |
+| Roles and rights | [/roles](https://staging.lozema.com/roles) | Administration | Rights of a role |
+| Languages and texts | [/texts](https://staging.lozema.com/texts) | Translate | Missing texts, a changed text |
+| System settings | [/settings](https://staging.lozema.com/settings) | Settings | Length of a session, second step for everyone |
+| Background jobs | [/jobs](https://staging.lozema.com/jobs) | Jobs | Two real jobs, their runs, starting one by hand |
+| Company details | [/settings/company](https://staging.lozema.com/settings/company) | Settings | Names, email for answers, a wrong address |
+| Mail server | [/settings/mail](https://staging.lozema.com/settings/mail) | Settings | Server, test letter, letters that wait |
+| Mail server, after a button | /settings/mail/test | Settings | Leads back to the page above |
+| Mail server, after a button | /settings/mail/again | Settings | Leads back to the page above |
+| Audit log | [/audit](https://staging.lozema.com/audit) | Audit log | Old and new value (F-002), chart by day, export |
+| Name and email | [/account/profile](https://staging.lozema.com/account/profile) | Signed in | |
+| Notices | [/account/notices](https://staging.lozema.com/account/notices) | Signed in | What the bell holds, which kinds arrive |
+| Newest notices | /account/notices/latest | Signed in | A part for the bell, not a page |
+| Which notices arrive | [/account/notices/choices](https://staging.lozema.com/account/notices/choices) | Signed in | Each kind in the application and by email |
+| Appearance | [/account/appearance](https://staging.lozema.com/account/appearance) | Signed in | Six themes, table density, layout of records |
+| Where you are signed in | [/account/sessions](https://staging.lozema.com/account/sessions) | Signed in | Ending other sessions |
+| Two-step sign-in | [/account/second-factor](https://staging.lozema.com/account/second-factor) | Signed in | Code for the application, recovery codes |
+| Change password | [/account/password](https://staging.lozema.com/account/password) | Signed in | |
+| Password again | [/account/confirm-password](https://staging.lozema.com/account/confirm-password) | Signed in | Asked before a change of rights |
+| Quick search | /search | Signed in | An answer for the search in the header (Ctrl K), not a page |

@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { formatNumber } from '@lozema/core';
 import { useId, useState, type AriaAttributes } from 'react';
-import { Field, NumberInput, useFieldLink, useReader } from '../index';
+import { Field, moveByArrow, NumberInput, useFieldLink, useReader } from '../index';
 import { useWords } from './words';
 
 interface Common {
@@ -44,7 +44,7 @@ export function Slider({ value, onChange, min = 0, max = 100, step = 1, unit, di
   return (
     <div className="lz-slider">
       <div className="lz-slider-track" style={{ '--lz-min': '0%', '--lz-width': `${part(value, min, max)}%` }}>
-        <input {...aria} aria-required={undefined} type="range" min={min} max={max} step={step} value={value} disabled={disabled} aria-valuetext={spoken(value, unit, reader)} onChange={event => onChange(Number(event.target.value))} />
+        <input {...aria} aria-required={undefined} type="range" onKeyDown={moveByArrow} min={min} max={max} step={step} value={value} disabled={disabled} aria-valuetext={spoken(value, unit, reader)} onChange={event => onChange(Number(event.target.value))} />
       </div>
       <LinkedNumber id={id} aria-labelledby={field?.labelId} min={min} max={max} step={step} unit={unit} disabled={disabled} value={value} onChange={onChange} />
     </div>
@@ -60,8 +60,8 @@ export function RangeSlider({ value: [from, to], onChange, min = 0, max = 100, s
   return (
     <div className="lz-slider-range">
       <div className="lz-slider-track lz-slider-pair" style={{ '--lz-min': `${start}%`, '--lz-width': `${part(to, min, max) - start}%` }}>
-        <input {...shared} type="range" aria-label={words.from} aria-valuetext={spoken(from, unit, reader)} value={from} onChange={event => onChange([Math.min(Number(event.target.value), to), to])} />
-        <input {...shared} type="range" aria-label={words.to} aria-valuetext={spoken(to, unit, reader)} value={to} onChange={event => onChange([from, Math.max(Number(event.target.value), from)])} />
+        <input {...shared} type="range" onKeyDown={moveByArrow} aria-label={words.from} aria-valuetext={spoken(from, unit, reader)} value={from} onChange={event => onChange([Math.min(Number(event.target.value), to), to])} />
+        <input {...shared} type="range" onKeyDown={moveByArrow} aria-label={words.to} aria-valuetext={spoken(to, unit, reader)} value={to} onChange={event => onChange([from, Math.max(Number(event.target.value), from)])} />
       </div>
       <div className="lz-pair">
         <Field label={words.from}><LinkedNumber {...shared} unit={unit} max={to} value={from} onChange={next => onChange([next, to])} /></Field>
