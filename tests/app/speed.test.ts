@@ -93,9 +93,12 @@ describe('a first visit on a phone', () => {
 
   /* The table once stood there before its first rows, which then pushed the pager away. */
   test('nothing jumps on /texts when the texts arrive late', async () => {
-    const { page, seen } = await visit('/texts', '**/Services/Texts/**');
+    const { page } = await visit('/texts', '**/Services/Texts/**');
+    await page.locator('.slick-row').first().waitFor();
+    /* The framework looks at the size of a list every 100 ms. */
+    await page.waitForTimeout(400);
+    const seen = await page.evaluate(() => (window as unknown as { seen: Seen }).seen);
     expect(seen.moved, `movement: ${seen.moves.join('; ')}`).toBeLessThanOrEqual(0.1);
-    expect(await page.locator('.slick-row').first().isVisible()).toBe(true);
     await page.context().close();
   });
 });
