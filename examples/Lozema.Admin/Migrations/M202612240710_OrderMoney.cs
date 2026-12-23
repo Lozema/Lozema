@@ -100,6 +100,7 @@ public sealed class M202612240710_OrderMoney : Migration
                 "Reason" varchar(300),
                 CONSTRAINT "PK_OrderRefundSteps" PRIMARY KEY ("RefundId", "Status"));
             """);
+        Execute.Sql(LineTax);
         Execute.Sql(CarryOver);
         Execute.Sql("""
             CREATE FUNCTION lozema_order_money_stays() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -158,15 +159,19 @@ public sealed class M202612240710_OrderMoney : Migration
     }
 
     /// <summary>
-    /// The tax of each line where the rates of today give exactly the stored total, and one adjustment for each order of which something
-    /// had been cancelled or taken back. The invented data uses it too.
+    /// The tax of each line where the rates of today give exactly the stored total. The invented data uses it too, before it confirms
+    /// its orders.
     /// </summary>
-    public const string CarryOver = """
+    public const string LineTax = """
         UPDATE "OrderLines" l SET "Tax" = round(l."Quantity" * l."Price" * p."TaxRate" / 100, 2)
         FROM "Products" p WHERE p."ProductId" = l."ProductId" AND l."OrderId" IN (
             SELECT o."OrderId" FROM "Orders" o JOIN "OrderLines" x USING ("OrderId") LEFT JOIN "Products" y USING ("ProductId")
             GROUP BY o."OrderId" HAVING count(*) = count(y."ProductId") AND bool_and(x."Tax" IS NULL) AND o."Discount" = 0
                 AND sum(x."Quantity" * x."Price" + round(x."Quantity" * x."Price" * y."TaxRate" / 100, 2)) + o."Shipping" = o."Total");
+        """;
+
+    /// <summary>One adjustment for each order of which something had been cancelled or taken back. The invented data uses it too.</summary>
+    public const string CarryOver = """
         UPDATE "ReturnLines" b SET "Refunded" = b."Quantity" FROM "Returns" r WHERE r."ReturnId" = b."ReturnId" AND r."Status" = 'approved' AND b."Refunded" IS NULL;
         WITH gone AS (
             SELECT l."OrderId", l."OrderLineId", l."Quantity", l."Cancelled" + COALESCE((SELECT sum(b."Refunded") FROM "ReturnLines" b JOIN "Returns" r USING ("ReturnId")
