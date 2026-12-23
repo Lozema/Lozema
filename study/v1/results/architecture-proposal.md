@@ -1,6 +1,6 @@
 # Architecture proposal
 
-Proposed, 2026-12-22. Nothing here is approved. The owner decides at gate G1. "Verified" means tested or read in source during this study. "To test" means that it is still an assumption.
+2026-12-22. **The owner selected option A.** Everything else here is proposed, and the owner decides at gate G1. "Verified" means tested or read in source during this study. "To test" means that it is still an assumption.
 
 ## What is fixed by the owner
 
@@ -20,7 +20,16 @@ Free Serenity screens are written in TSX, but they do not run on React. They use
 | Page weight, compressed | Serenity 226 KB; React adds 67 KB only where used | React 67 KB plus new grid and forms | Serenity plus a small library |
 | Main risk | The two versions drift apart | Rebuilding tested features; goes against the rule not to replace Serenity's runtime without evaluation | Forms, server rendering and types need extra work |
 
-**Recommendation: A, with a small bridge.** It follows the project's rules, keeps the free grid and forms, and still gives a real React library. A shared test list keeps the two versions the same.
+### Owner decision
+
+Option A, the shared design system with a bridge, was selected by the owner on 2026-12-22, with these rules:
+
+- The free edition's native grids, forms and editors stay. None of them is rebuilt without a documented technical reason.
+- Both sides use the same design tokens.
+- ASP.NET Core and C# remain mandatory for the backend.
+- This architecture selection does not constitute approval to begin production implementation.
+
+**Why A was recommended:** It follows the project's rules, keeps the free grid and forms, and still gives a real React library. A shared test list keeps the two versions the same.
 
 ### What was tested for option A
 
@@ -41,10 +50,10 @@ Sizes are minified and gzip-compressed, from source 10.19.0, without the rich te
 | Lozema.Core | Tokens, CSS, icons, direction rules, Arabic text functions in TypeScript | Nothing |
 | Lozema.React | React components | Core, React |
 | Lozema.AspNetCore | Culture setup, layout, tag helpers, error pages, Arabic search function for PostgreSQL | ASP.NET Core |
-| Lozema.Serenity | Serenity theme, grid accessibility, adapted editors, the React bridge | Core, AspNetCore, free Serenity |
+| Lozema.Bridge | Serenity theme, grid accessibility, adapted editors, the React bridge | Core, AspNetCore, free Serenity |
 | Lozema.Admin (example) | The complete admin application | All |
 
-Core and React can be used in projects without Serenity. Dependencies point one way only. This matches the folder list in STRUCTURE.md.
+Core and React can be used in projects without Serenity. Dependencies point one way only. This matches the folder list in STRUCTURE.md, except that `src/Lozema.Serenity` becomes `src/Lozema.Bridge` by the owner's decision of 2026-12-22. STRUCTURE.md is written by the owner and was not edited.
 
 ## Decision records
 
@@ -60,13 +69,13 @@ Core and React can be used in projects without Serenity. Dependencies point one 
 - **To test:** Serenity migrations and generated queries on PostgreSQL. The free template is set up for SQL Server.
 
 ### ADR-03 Client rendering
-- **Proposed:** option A above.
-- **Status:** technical parts verified in a browser. **Owner decision.**
+- **Decided:** option A above, by the owner on 2026-12-22.
+- **Status:** technical parts verified in a browser. Production work still waits for G1.
 
 ### ADR-04 Styling
 - **Proposed:** plain CSS with `--lozema-*` variables and logical properties. One style sheet for both directions.
 - **Why:** both Serenity and React can use it, and no build tool is forced on users.
-- **Other choice:** a CSS framework. Rejected, because it adds a second set of rules. Serenity's own screens still need Bootstrap's grid and dialogs, so Bootstrap stays inside Lozema.Serenity only.
+- **Other choice:** a CSS framework. Rejected, because it adds a second set of rules. Serenity's own screens still need Bootstrap's grid and dialogs, so Bootstrap stays inside Lozema.Bridge only.
 
 ### ADR-05 Grid
 - **Proposed:** keep SleekGrid and add roles, sort state and row counts through an extension. Offer this work to the Serenity project.
@@ -123,7 +132,8 @@ No existing application is changed by this project. A Serenity application could
 
 ## Decisions for the owner at G1
 
-1. Serenity and React: option A, B or C. Recommended: A.
+1. Serenity and React: **decided, option A.**
 2. Default digits and calendar in Arabic.
-3. Package names and the public names on NuGet and npm.
-4. Arabic font.
+3. Package names: **decided.** Lozema.Bridge replaces Lozema.Serenity. Free names on NuGet and npm are still to be checked.
+4. Arabic font: IBM Plex Sans Arabic, beside Poppins, is in preview P3 for approval.
+5. Themes: three named themes on one token file, requested by the owner. See themes.md.

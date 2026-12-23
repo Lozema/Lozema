@@ -1,12 +1,12 @@
 # Design tokens
 
-Proposed, 2026-12-22. Not approved. This is the specification for the HTML preview; `design-tokens.json` holds the same values for tools.
+Preview revision P3, 2026-12-22. Not approved. This is the specification for the HTML preview; `design-tokens.json` holds the same values for tools.
 
-The owner asked for no new brand colors, fonts or styles before the prototype review. So the values start from what was measured in the reference and change only for the reasons listed under Deviations. Values are facts that were measured; no theme file was copied.
+The owner chose the **Azure** theme of the reference and then asked for three themes. The columns Classic and Dark reference were read from that theme; Accessible and Dark are adjusted from them. Every adjustment and its reason is in themes.md. Sources are in color-inventory.md. Values are facts that were measured; no theme file was copied.
 
 ## Three levels
 
-1. **Primitive**: raw values, such as `--lozema-blue-600`. Components never use them directly.
+1. **Primitive**: raw values, such as `--lozema-blue-618`. Components never use them directly.
 2. **Semantic**: roles, such as `--lozema-text-muted`. Themes change only this level.
 3. **Component**: parts, such as `--lozema-input-edge`. They point to semantic tokens.
 
@@ -14,88 +14,123 @@ A later brand can replace the primitives without touching a component.
 
 ## Primitive colors
 
+The number shows how dark the color is, from 0 for white to 1000 for black.
+
 | Family | Steps |
 | --- | --- |
-| neutral | 0 #ffffff, 25 #fafafa, 50 #f5f5f5, 100 #ebebeb, 200 #dedede, 300 #c9c9c9, 400 #a5a5a5, 500 #838383, 600 #6e6e6e, 650 #696969, 700 #4f4f4f, 800 #313131, 850 #1f1f1f, 900 #171717, 950 #0a0a0a, 1000 #000000 |
-| blue | 50 #e5f0ff, 100 #cfe1ff, 300 #6aa5ff, 400 #3d8bff, 600 #0065ff, 700 #0057db, 800 #00419f, 950 #0b1f3f |
-| green | 50 #e7f4ea, 300 #62c073, 600 #107d32, 800 #0b5a24, 950 #0c2413 |
-| red | 50 #fbeaea, 300 #ff8589, 600 #ca2a30, 800 #9a1c21, 950 #331012 |
-| amber | 50 #fff6dc, 300 #ffc107, 700 #8a5300, 900 #5c3700, 950 #2e2000 |
-| cyan | 50 #e2f7fb, 300 #0dcaf0, 700 #04697d, 900 #024552, 950 #04242b |
+| neutral | 0 #ffffff, 23 #f6fafc, 25 #f8f9fa, 28 #f8f8f9, 35 #f3f7fa, 49 #f3f3f3, 78 #e9ecef, 86 #e9eaea, 89 #e8e9ea, 109 #e4e4e4, 119 #dee2e6, 146 #d5dce0, 207 #c7ccd3, 536 #777777, 548 #6c757d, 556 #6c727f, 605 #606570, 664 #555555, 765 #343a40, 800 #2b3035, 839 #212529, 929 #080a0c, 1000 #000000 |
+| blue | 67 #e4f0fb, 74 #e2eeff, 75 #e5eef4, 94 #dbe9ff, 119 #bde8fd, 123 #cfe2ff, 139 #d8dde5, 148 #c5dcff, 166 #d0d6e3, 194 #c8cfdf, 227 #a4c9fc, 230 #b4c6ef, 288 #8bb9fe, 314 #6eb5ff, 323 #50b6ff, 352 #6ea8fe, 423 #8693c2, 455 #7f8bb5, 483 #6f82c5, 496 #007eff, 502 #3c78ff, 536 #3875d7, 538 #0d6efd, 559 #2671cb, 573 #616a9f, 587 #4a68ab, 603 #5c638d, 605 #0b5ed7, 625 #536078, 628 #005fb1, 629 #0a58ca, 639 #0c6190, 657 #4d5865, 696 #284991, 734 #35444e, 741 #354151, 782 #09326f, 783 #2d3542, 804 #052c65, 805 #0b2d5e, 815 #1f2c3e, 839 #12253d, 846 #0a2245, 865 #0d1d36, 869 #0d1c32, 872 #071b36, 883 #0a182c, 887 #031633, 890 #091628, 903 #071222 |
+| cyan | 71 #cff4fc, 134 #9eeaf9, 191 #6edff6, 279 #0dcaf0, 404 #39a7b9, 459 #4a95ab, 568 #087990, 706 #055160, 841 #032830 |
+| green | 88 #ddede5, 118 #d1e7dd, 232 #a3cfbb, 309 #20c997, 341 #75b798, 434 #51a351, 539 #198754, 717 #0f5132, 803 #0a3622, 885 #051b11 |
+| red | 130 #f8d7da, 255 #f1aeb5, 367 #ea868f, 539 #dc3545, 595 #bd362f, 608 #bb2d3b, 631 #b02a37, 720 #842029, 807 #58151c, 888 #2c0b0e |
+| amber | 48 #fff3cd, 95 #ffe69c, 136 #ffda6a, 211 #ffc107, 527 #997404, 680 #664d03, 825 #332701 |
+| purple | 514 #8075af, 539 #836ba8, 631 #6f42c1, 677 #4a4a8e |
+| pink | 364 #e685b5, 538 #d63384 |
+| orange | 373 #fd7e14 |
 
 ## Semantic colors
 
-| Token | Role | Light | Dark | High contrast |
-| --- | --- | --- | --- | --- |
-| `bg-page` | Page background | #fafafa | #000000 | #ffffff |
-| `bg-surface` | Cards, grids, forms | #ffffff | #0a0a0a | #ffffff |
-| `bg-raised` | Menus, dialogs, popovers | #ffffff | #171717 | #ffffff |
-| `bg-subtle` | Grid header, group rows | #f5f5f5 | #171717 | #ffffff |
-| `bg-hover` | Hovered row or item | #f5f5f5 | #1f1f1f | #ebebeb |
-| `bg-selected` | Selected row, current page | #e5f0ff | #0b1f3f | #cfe1ff |
-| `bg-disabled` | Disabled control | #ebebeb | #1f1f1f | #ffffff |
-| `text-primary` | Main text | #171717 | #ebebeb | #000000 |
-| `text-secondary` | Supporting text | #4f4f4f | #a5a5a5 | #000000 |
-| `text-muted` | Hints, grid headers | #696969 | #a5a5a5 | #171717 |
-| `text-disabled` | Disabled text | #838383 | #6e6e6e | #4f4f4f |
-| `text-link` | Links | #0057db | #6aa5ff | #00419f |
-| `text-on-action` | Text on main button | #fafafa | #000000 | #ffffff |
-| `border-subtle` | Dividers, card edges | #ebebeb | #1f1f1f | #000000 |
-| `border-default` | Buttons that also have text | #c9c9c9 | #4f4f4f | #000000 |
-| `border-control` | Input, checkbox and switch edges | #838383 | #838383 | #000000 |
-| `border-focus` | Keyboard focus ring | #0065ff | #3d8bff | #00419f |
-| `action-bg` | Main button | #171717 | #ebebeb | #000000 |
-| `action-bg-hover` | Main button, hover | #313131 | #ffffff | #313131 |
-| `accent` | Selected control, progress, chart start | #0065ff | #3d8bff | #00419f |
-| `success-text` | Success text and icon | #107d32 | #62c073 | #0b5a24 |
-| `success-bg` | Success background | #e7f4ea | #0c2413 | #ffffff |
-| `danger-text` | Error text, icon and invalid edge | #ca2a30 | #ff8589 | #9a1c21 |
-| `danger-bg` | Error background | #fbeaea | #331012 | #ffffff |
-| `danger-action-bg` | Destructive button | #ca2a30 | #ff8589 | #9a1c21 |
-| `danger-on-action` | Text on destructive button | #ffffff | #000000 | #ffffff |
-| `warning-text` | Warning text and icon | #8a5300 | #ffc107 | #5c3700 |
-| `warning-bg` | Warning background | #fff6dc | #2e2000 | #ffffff |
-| `info-text` | Information text and icon | #04697d | #0dcaf0 | #024552 |
-| `info-bg` | Information background | #e2f7fb | #04242b | #ffffff |
+**Bold** values differ from the measured reference.
 
-## Contrast check
-
-Calculated with the WCAG formula. Text needs 4.5:1; control edges and focus need 3:1. All 96 checks pass. Disabled text and decorative borders are exempt and are not in the table.
-
-| Foreground | Background | Needs | Light | Dark | High contrast |
+| Token | Role | Azure Classic | Azure Accessible, default | Azure Dark | High contrast |
 | --- | --- | --- | --- | --- | --- |
-| text-primary | bg-page | 4.5:1 | 17.18 | 17.62 | 21.00 |
-| text-primary | bg-surface | 4.5:1 | 17.93 | 16.61 | 21.00 |
-| text-primary | bg-raised | 4.5:1 | 17.93 | 15.04 | 21.00 |
-| text-primary | bg-hover | 4.5:1 | 16.44 | 13.83 | 17.62 |
-| text-primary | bg-selected | 4.5:1 | 15.57 | 13.74 | 15.87 |
-| text-secondary | bg-surface | 4.5:1 | 8.19 | 8.04 | 21.00 |
-| text-secondary | bg-page | 4.5:1 | 7.85 | 8.53 | 21.00 |
-| text-secondary | bg-hover | 4.5:1 | 7.51 | 6.69 | 17.62 |
-| text-muted | bg-surface | 4.5:1 | 5.49 | 8.04 | 17.93 |
-| text-muted | bg-subtle | 4.5:1 | 5.04 | 7.28 | 17.93 |
-| text-muted | bg-page | 4.5:1 | 5.26 | 8.53 | 17.93 |
-| text-muted | bg-selected | 4.5:1 | 4.77 | 6.65 | 13.55 |
-| text-link | bg-surface | 4.5:1 | 6.20 | 7.96 | 9.31 |
-| text-link | bg-selected | 4.5:1 | 5.39 | 6.58 | 7.03 |
-| text-link | bg-hover | 4.5:1 | 5.69 | 6.62 | 7.81 |
-| text-on-action | action-bg | 4.5:1 | 17.18 | 17.62 | 21.00 |
-| text-on-action | action-bg-hover | 4.5:1 | 12.46 | 21.00 | 13.01 |
-| danger-on-action | danger-action-bg | 4.5:1 | 5.41 | 8.97 | 8.20 |
-| success-text | success-bg | 4.5:1 | 4.63 | 7.29 | 8.39 |
-| success-text | bg-surface | 4.5:1 | 5.25 | 8.77 | 8.39 |
-| danger-text | danger-bg | 4.5:1 | 4.65 | 7.33 | 8.20 |
-| danger-text | bg-surface | 4.5:1 | 5.41 | 8.45 | 8.20 |
-| warning-text | warning-bg | 4.5:1 | 5.87 | 9.74 | 10.49 |
-| warning-text | bg-surface | 4.5:1 | 6.33 | 12.15 | 10.49 |
-| info-text | info-bg | 4.5:1 | 5.70 | 8.30 | 10.63 |
-| info-text | bg-surface | 4.5:1 | 6.32 | 10.11 | 10.63 |
-| border-control | bg-surface | 3:1 | 3.79 | 5.22 | 21.00 |
-| border-control | bg-page | 3:1 | 3.63 | 5.54 | 21.00 |
-| border-focus | bg-surface | 3:1 | 4.88 | 5.97 | 9.31 |
-| border-focus | bg-page | 3:1 | 4.67 | 6.34 | 9.31 |
-| border-focus | bg-selected | 3:1 | 4.24 | 4.94 | 7.03 |
-| accent | bg-surface | 3:1 | 4.88 | 5.97 | 9.31 |
+| `bg-page` | Page background | #f6fafc | #f6fafc | #071222 | #ffffff |
+| `bg-surface` | Cards, grids, forms | #ffffff | #ffffff | #0a182c | #ffffff |
+| `bg-raised` | Dialogs and notification panel | #ffffff | #ffffff | #0a182c | #ffffff |
+| `bg-menu` | Menus and quick search | #f6fafc | #f6fafc | #071222 | #ffffff |
+| `bg-subtle` | Input add-ons, inactive tabs, hints | #f8f9fa | #f8f9fa | #2b3035 | #ffffff |
+| `bg-hover` | Hover on a grid heading or a quiet item | #e4f0fb | #e4f0fb | #0d1d36 | #e9ecef |
+| `bg-menu-hover` | Hovered menu item, pressed tool button | #a4c9fc | #a4c9fc | #09326f | #cfe2ff |
+| `bg-option` | Current option in a list box | #3875d7 | **#3673d5** | **#3673d5** | #052c65 |
+| `bg-search-option` | Current result in quick search | #cfe2ff | #cfe2ff | #031633 | #cfe2ff |
+| `text-on-option` | Text on the current option | #ffffff | #ffffff | #ffffff | #ffffff |
+| `bg-selected` | Selected row, selection bar | #e2eeff | #e2eeff | #0a2245 | #cfe2ff |
+| `bg-active` | Selected row that is also current | #c5dcff | #c5dcff | #0b2d5e | #cfe2ff |
+| `bg-disabled` | Read-only field | #f3f3f3 | #f3f3f3 | #0d1c32 | #ffffff |
+| `text-primary` | Main text | #000000 | #000000 | #d0d6e3 | #000000 |
+| `text-field` | Text typed in a field | #000000 | #000000 | #c8cfdf | #000000 |
+| `text-secondary` | Supporting text | #212529 at 75% | #212529 at 75% | #dee2e6 at 75% | #000000 |
+| `text-muted` | Hints and captions | #212529 at 75% | #212529 at 75% | #dee2e6 at 75% | #212529 |
+| `text-placeholder` | Placeholder text | #777777 | **#727272** | **#74829b** | #212529 |
+| `text-disabled` | Disabled text | #606570 | #606570 | #6c727f | #606570 |
+| `text-link` | Links | #0d6efd | **#0057d1** | #6ea8fe | #052c65 |
+| `text-link-hover` | Links, hover | #0a58ca | **#0045aa** | #8bb9fe | #052c65 |
+| `text-on-action` | Text on the main button | #ffffff | #ffffff | #ffffff | #ffffff |
+| `text-section` | Section titles in forms and navigation | #39a7b9 | **#047d8d** | #6f82c5 | #000000 |
+| `icon-button` | Icon on a default button | #4a4a8e | #4a4a8e | **#8277b2** | #000000 |
+| `border-subtle` | Card and dialog edges | #e8e9ea | #e8e9ea | #354151 | #000000 |
+| `border-default` | Button edges and dividers | #d5dce0 | #d5dce0 | #354151 | #000000 |
+| `border-control` | Input and checkbox edges | #d5dce0 | **#899093** | **#5a6778** | #000000 |
+| `border-menu` | Menu edges | #000000 at 18% | #000000 at 18% | #ffffff at 15% | #000000 |
+| `border-focus` | Keyboard focus ring | #0d6efd | #0d6efd | **#1672ff** | #052c65 |
+| `ring-field` | Ring around a focused field | #2671cb at 25% | **#2671cb** | **#2671cb** | #052c65 |
+| `mark-edge` | Extra edge around status labels and bars | #000000 at 0% | #000000 at 0% | #000000 at 0% | #000000 |
+| `action-bg` | Main button | #0d6efd | #0d6efd | #0d6efd | #052c65 |
+| `action-bg-hover` | Main button, hover | #0b5ed7 | #0b5ed7 | #0b5ed7 | #000000 |
+| `accent` | Checked control, progress, first chart series | #0d6efd | #0d6efd | **#3480fe** | #052c65 |
+| `header-bg` | Top bar and icon rail | #005fb1 | #005fb1 | #071b36 | #052c65 |
+| `header-text` | Name and current area | #ffffff | #ffffff | #e4e4e4 | #ffffff |
+| `header-icon` | Icons in the top bar and rail | #bde8fd | #bde8fd | #616a9f | #ffffff |
+| `header-hover` | Hovered icon in the top bar | #ffffff at 12% | #ffffff at 12% | #e4e4e4 at 12% | #ffffff at 25% |
+| `nav-bg` | Sidebar | #ffffff | #ffffff | #0a182c | #ffffff |
+| `nav-text` | Sidebar link | #2d3542 | #2d3542 | #c7ccd3 | #000000 |
+| `nav-icon` | Sidebar icon | #0c6190 | #0c6190 | #5c638d | #000000 |
+| `nav-active-text` | Current or hovered sidebar link | #007eff | **#046ee0** | #ffffff | #052c65 |
+| `nav-active-icon` | Icon of the current link | #007eff | #007eff | #50b6ff | #052c65 |
+| `grid-head-bg` | Column headings | #f8f8f9 | #f8f8f9 | #0a182c | #ffffff |
+| `grid-head-text` | Column heading text | #4d5865 | #4d5865 | #8693c2 | #000000 |
+| `grid-foot-bg` | Totals row | #f8f8f9 | #f8f8f9 | #071222 | #ffffff |
+| `grid-alt` | Every second row, hovered row | #f3f7fa | #f3f7fa | #091628 | #ffffff |
+| `grid-row-hover` | Hovered row | #f3f7fa | #f3f7fa | #091628 | #e9ecef |
+| `grid-group` | Group row | #e5eef4 | #e5eef4 | #12253d | #ffffff |
+| `grid-line` | Line between rows | #35444e at 10% | #35444e at 10% | #b4c6ef at 10% | #000000 |
+| `tab-text` | Tab | #7f8bb5 | **#657099** | **#8a97c1** | #000000 |
+| `tab-active` | Current tab and its line | #3c78ff | **#2e68ee** | #6eb5ff | #052c65 |
+| `stat-a-bg` | Figure card, first tone | #dbe9ff | #dbe9ff | **#3d5a9c** | #ffffff |
+| `stat-b-bg` | Figure card, second tone | #ddede5 | #ddede5 | **#0d6479** | #ffffff |
+| `stat-text` | Text on a figure card | #000000 | #000000 | #d0d6e3 | #000000 |
+| `track` | Progress track | #e9ecef | #e9ecef | #343a40 | #e9ecef |
+| `code-text` | Code | #d63384 | **#c62077** | #e685b5 | #000000 |
+| `success-text` | Success text and icon | #198754 | **#007a49** | **#369c67** | #0a3622 |
+| `success-bg` | Success background | #d1e7dd | #d1e7dd | #051b11 | #ffffff |
+| `success-on-bg` | Text on the success background | #0a3622 | #0a3622 | #75b798 | #0a3622 |
+| `success-edge` | Edge of a success message | #a3cfbb | #a3cfbb | #0f5132 | #0a3622 |
+| `success-solid` | Success button, dot and count | #198754 | #198754 | #198754 | #0a3622 |
+| `toast-success-bg` | Success toast | #51a351 | **#328534** | **#328534** | #0a3622 |
+| `toast-danger-bg` | Error toast | #bd362f | #bd362f | #bd362f | #58151c |
+| `danger-text` | Error text and icon | #dc3545 | **#be072d** | **#ff6067** | #58151c |
+| `danger-bg` | Error background | #f8d7da | #f8d7da | #2c0b0e | #ffffff |
+| `danger-on-bg` | Text on the error background | #58151c | #58151c | #ea868f | #58151c |
+| `danger-edge` | Edge of an error message | #f1aeb5 | #f1aeb5 | #842029 | #58151c |
+| `danger-field` | Edge of an invalid field | #dc3545 | #dc3545 | #ea868f | #58151c |
+| `danger-action-bg` | Destructive button | #dc3545 | #dc3545 | #dc3545 | #58151c |
+| `danger-action-hover` | Destructive button, hover | #bb2d3b | #bb2d3b | #bb2d3b | #000000 |
+| `danger-on-action` | Text on the destructive button | #ffffff | #ffffff | #ffffff | #ffffff |
+| `warning-text` | Warning text | #664d03 | #664d03 | #ffda6a | #664d03 |
+| `warning-solid` | Warning icon and dot | #ffc107 | **#aa8003** | #ffc107 | #664d03 |
+| `warning-bg` | Warning background | #fff3cd | #fff3cd | #332701 | #ffffff |
+| `warning-on-bg` | Text on the warning background | #664d03 | #664d03 | #ffda6a | #664d03 |
+| `warning-edge` | Edge of a warning message | #ffe69c | #ffe69c | #997404 | #664d03 |
+| `info-text` | Information text | #055160 | #055160 | #6edff6 | #055160 |
+| `info-solid` | Information icon | #0dcaf0 | #0dcaf0 | #0dcaf0 | #055160 |
+| `info-bg` | Information background | #cff4fc | #cff4fc | #032830 | #ffffff |
+| `info-on-bg` | Text on the information background | #055160 | #055160 | #6edff6 | #055160 |
+| `info-edge` | Edge of an information message | #9eeaf9 | #9eeaf9 | #087990 | #055160 |
+| `neutral-bg` | Neutral status label | #e9eaea | #e9eaea | #1f2c3e | #ffffff |
+| `neutral-on-bg` | Text on the neutral label | #080a0c at 84% | #080a0c at 84% | #d8dde5 at 84% | #000000 |
+| `chart-1` | Series 1 | #0d6efd | #0d6efd | #0d6efd | #052c65 |
+| `chart-2` | Series 2 | #fd7e14 | **#e87101** | #fd7e14 | #664d03 |
+| `chart-3` | Series 3 | #6f42c1 | #6f42c1 | #836ba8 | #6f42c1 |
+| `chart-4` | Series 4 | #20c997 | **#00a67b** | #20c997 | #0a3622 |
+| `chart-5` | Series 5 | #d63384 | #d63384 | #d63384 | #58151c |
+
+Also set by each theme: `ring-width`, the thickness of the ring around a field: 1.5 px in Classic, 2 px in Accessible and Dark, 3 px in high contrast.
+
+The high contrast switch has no reference. It uses Azure's darkest colors.
+
+## Contrast
+
+Calculated with the WCAG formula for 130 pairs in each theme. Accessible, Dark and high contrast pass all of them. Classic does not, on purpose. See themes.md for every value.
 
 ## Typography
 
@@ -110,7 +145,8 @@ Calculated with the WCAG formula. Text needs 4.5:1; control edges and focus need
 | figure | 28 px | 700 | 36 px | 42 px |
 | code | 13 px | 400 | 20 px | 20 px |
 
-- Font list: Inter, then the system interface font, then Segoe UI, Geeza Pro, Tahoma, sans-serif. Inter has no Arabic letters, so Arabic uses the system font until the owner chooses one.
+- Fonts: **Poppins** for Latin text and **IBM Plex Sans Arabic** for Arabic, both under the SIL Open Font License 1.1, served with the preview. The owner asked for the change on 2026-12-22. Poppins is the font of the reference theme. IBM Plex Sans Arabic was chosen from five candidates because its weights and height sit well beside Poppins.
+- Poppins has no digits of equal width, so figures in tables use the Latin digits of IBM Plex Sans Arabic (`--lozema-font-number`).
 - Arabic lines are taller because letters and marks reach further up and down. The Arabic values are a proposal to be tested in the preview.
 - No letter spacing in Arabic, because it breaks joined letters. No italics for emphasis in Arabic; weight is used.
 - Digits in tables have equal width.
@@ -121,7 +157,7 @@ Calculated with the WCAG formula. Text needs 4.5:1; control edges and focus need
 | Scale | Values |
 | --- | --- |
 | space | 0: 0, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48 |
-| radius | sm: 4, md: 6, lg: 10, full: 9999 |
+| radius | sm: 3.5, md: 5.25, lg: 7, full: 9999 |
 | z | sticky: 100, header: 200, drawer: 300, dialog: 400, popover: 500, toast: 600 |
 | motion | fast: 120ms, base: 200ms, slow: 320ms, ease-out: cubic-bezier(.2,0,0,1) |
 | breakpoint | sm: 576, md: 768, lg: 992, xl: 1200, 2xl: 1400 |
@@ -141,17 +177,17 @@ Numbers are pixels, except layers and durations. With reduced motion, durations 
 
 Regular matches the reference. Touch applies when the main pointer is a finger. Every target stays at or above 24 px.
 
-## Component tokens for the preview
+## Component tokens
 
 | Component | Binding |
 | --- | --- |
 | button-main | background action-bg; text text-on-action; radius md; height control-height |
 | button-default | background bg-surface; text text-primary; edge border-default |
 | button-danger | background danger-action-bg; text danger-on-action |
-| input | background bg-surface; edge border-control; invalid edge danger-text; radius md |
-| grid-header | background bg-subtle; text text-muted; height grid-header |
-| grid-row | height grid-row; hover bg-hover; selected bg-selected; line border-subtle |
-| nav-item | text text-secondary; current background bg-selected and text text-primary |
+| input | background bg-surface (dark: bg-page); edge border-control; focused ring ring-field; invalid edge danger-field; radius md |
+| grid-header | background grid-head-bg; text grid-head-text; height grid-header |
+| grid-row | height grid-row; every second row grid-alt; hover grid-row-hover; selected bg-selected; line grid-line |
+| nav-item | text nav-text; icon nav-icon; current and hover nav-active-text |
 | card | background bg-surface; edge border-subtle; radius md |
 | dialog | background bg-raised; radius lg; shadow overlay |
 | badge | background and text from one tone pair |
@@ -167,23 +203,20 @@ Regular matches the reference. Touch applies when the main pointer is a finger. 
 
 ## Deviations from the reference
 
-| Topic | Reference | Proposed | Reason |
+| Topic | Reference | Preview | Reason |
 | --- | --- | --- | --- |
-| Input edge | #b2b2b2, 2.12:1 on white | #838383, 3.79:1 | WCAG asks for 3:1 on control edges |
-| Muted text | #6e6e6e | #696969 | The reference value reaches only 4.43:1 on a selected row |
-| Page title | 24.5 px | 24 px | Whole pixels |
-| Dialog title | 17.5 px, weight 500 | 18 px, weight 600 | Whole pixels, clearer level |
-| Menu item | 28 px | 32 px, 44 px on touch | Easier to hit |
+| Font | Poppins in Azure | Inter and system fonts, as in P1 | The font is decided later with the branding |
+| Page and dialog title size | 24.5 and 17.5 px | 24 and 18 px | Whole pixels |
+| Menu item height | 28 px | 32 px, 44 px on touch | Easier to hit |
 | Row and button height on phones | 36 and 32 px | 48 and 44 px | Finger use |
-| Dark page | #000000 | #000000 | Kept |
-| Dark raised surface | Not measured | #171717 | Separates menus from the page |
-| Error color in dark | #ff6166 | #ff8589 | Margin on error backgrounds |
-| Warning color for text | #ffc107 | #8a5300 in light | #ffc107 on white is only 1.63:1 |
-| Information color for text | #0dcaf0 | #04697d in light | #0dcaf0 on white is only 1.96:1 |
-| High contrast theme | None seen in the theme menu | Added | Required by the project |
+| Focused button | No visible ring in some states | 2 px ring in the reference's own focus color | Keyboard use |
+| List box corners | Square at the top | Rounded | One shape for all menus |
+| Toast | 3 px corners, 95% opacity | 5.25 px, solid | Text stays readable |
+| High contrast theme | None | Added | Required by the project |
 
 ## Open owner decisions
 
 1. Arabic font. Until then the system font is used.
 2. Default calendar and digits, as above.
-3. Brand colors, after the prototype review.
+3. The more readable colors above: use them, or keep the reference values as they are.
+4. Brand colors, after the reference-based preview is approved.

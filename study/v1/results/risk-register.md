@@ -16,7 +16,9 @@
 | R-08 | Arabic wording is judged by one person only | Medium | Medium | Word list and review by a second Arabic reader before release | Different words for one idea |
 | R-09 | TypeScript 7.1 and new libraries do not fit together | Medium | Medium | Fixed versions; check in IM-01.1 | Type errors in outside packages |
 | R-10 | Security features missing from free Serenity are built wrongly | Medium | High | Follow security-plan.md; tests for each control; outside review before real data | Any failed SEC test |
-| R-11 | System fonts look different on each device | High | Low | Choose a licensed Arabic font at the branding stage | Text wraps differently |
+| R-11 | A font fails to load and the system font takes its place | Low | Low | Fonts are served by the application; text stays visible while they load | Text wraps differently |
+| R-15 | Azure Classic keeps 16 weak colors by the owner's choice | High | Medium | Accessible is the default; the picker names the limit; themes.md lists it | A site that must meet WCAG 2.2 AA uses Classic |
+| R-14 | Reference branding stays in a text, file or package name | Medium | Medium | Automated branding check, QA-05 | A mention outside the allowed list |
 | R-12 | Preview was tested in Chromium only | Medium | Low | Owner review on the Mac; more browsers in the build | Reports from the review |
 | R-13 | The name Lozema or package names are already in use | Medium | Medium | Check package names and trademarks before release | Name taken |
 

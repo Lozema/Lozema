@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-lz-theme="light" data-density="regular">
+<html lang="ar" dir="rtl" data-lz-theme="azure-accessible" data-density="regular">
 <head>
 <meta charset="utf-8">
 <title>Lozema Preview</title>
@@ -11,7 +11,11 @@
 /* Apply the saved language and theme before the first paint. Arabic is the default. */
 var LZ_BOOT = {};
 try { LZ_BOOT = JSON.parse(localStorage.getItem('lozema-preview')) || {}; } catch (e) { LZ_BOOT = {}; }
-(function (h, p) { if (p.lang === 'en') { h.lang = 'en'; h.dir = 'ltr'; } var t = p.theme || 'light'; if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; h.dataset.lzTheme = t; if (p.density) h.dataset.density = p.density; })(document.documentElement, LZ_BOOT);
+(function (h, p) { if (p.lang === 'en') { h.lang = 'en'; h.dir = 'ltr'; } /* Names saved by earlier revisions of this preview. */
+  var old = { light: p.readable === false ? 'azure-classic' : 'azure-accessible', dark: 'azure-dark' };
+  if (p.theme === 'system') p.device = true; if (p.theme === 'contrast') p.contrast = true;
+  if (!/^azure-/.test(p.theme || '')) p.theme = old[p.theme] || 'azure-accessible'; delete p.readable;
+  h.dataset.lzTheme = p.contrast ? 'contrast' : p.device && matchMedia('(prefers-color-scheme: dark)').matches ? 'azure-dark' : p.theme; if (p.density) h.dataset.density = p.density; })(document.documentElement, LZ_BOOT);
 </script>
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/app.css">
@@ -21,6 +25,7 @@ try { LZ_BOOT = JSON.parse(localStorage.getItem('lozema-preview')) || {}; } catc
 <script src="assets/ui.js"></script>
 <script src="assets/data.js"></script>
 <script src="assets/specs.js"></script>
+<script src="assets/themes.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/catalog.js"></script>
 </body>

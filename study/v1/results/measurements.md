@@ -2,6 +2,8 @@
 
 Measured 2026-12-22 in the live demo: Chromium, theme Carbon, English, 1440x900. Values are computed styles read from the page unless marked inferred. Sizes are rounded to a pixel. They describe the reference and are not Lozema tokens.
 
+**Colors in this file are from the theme Carbon and were used for preview P1 only.** The owner chose the theme Azure on 2026-12-22. Its colors, shadows and corners are in color-inventory.md. Sizes are the same in both themes.
+
 ## Shell
 
 | Element | Value |
@@ -16,7 +18,7 @@ Measured 2026-12-22 in the live demo: Chromium, theme Carbon, English, 1440x900.
 
 | Role | Value |
 | --- | --- |
-| Font | Inter, then system fonts |
+| Font | Inter, then system fonts. The theme Azure uses Poppins. |
 | Base | 14 px, line height 21 px |
 | Page title and form title | 24.5 px, weight 600 |
 | Dialog title | 17.5 px, weight 500 |

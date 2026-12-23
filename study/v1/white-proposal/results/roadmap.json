@@ -1,0 +1,121 @@
+{
+ "every dependency exists": {
+  "pass": true,
+  "detail": []
+ },
+ "no circle": {
+  "pass": true,
+  "detail": []
+ },
+ "steps that can run together never own the same path": {
+  "pass": true,
+  "detail": {
+   "pairs": 182,
+   "clash": []
+  }
+ },
+ "each of the 43 build tasks is in exactly one step": {
+  "pass": true,
+  "detail": {
+   "wrong": [],
+   "extra": []
+  }
+ },
+ "the order of the build tasks is kept": {
+  "pass": true,
+  "detail": []
+ },
+ "every gate exists, and work in the repository always needs the production gate": {
+  "pass": true,
+  "detail": []
+ },
+ "waves": {
+  "pass": true,
+  "detail": {
+   "steps": 32,
+   "waves": 13,
+   "most_at_once": 5,
+   "list": [
+    [
+     "B-01"
+    ],
+    [
+     "P-01"
+    ],
+    [
+     "P-02",
+     "P-03",
+     "P-04"
+    ],
+    [
+     "P-05",
+     "P-06",
+     "P-07",
+     "W-01"
+    ],
+    [
+     "P-08",
+     "P-09",
+     "P-10"
+    ],
+    [
+     "P-11",
+     "P-12",
+     "P-13",
+     "P-14",
+     "P-15"
+    ],
+    [
+     "P-16",
+     "P-17",
+     "P-18",
+     "P-19"
+    ],
+    [
+     "P-20",
+     "P-21"
+    ],
+    [
+     "P-22",
+     "P-23",
+     "P-24",
+     "P-25"
+    ],
+    [
+     "Q-01"
+    ],
+    [
+     "Q-02"
+    ],
+    [
+     "D-01",
+     "D-02"
+    ],
+    [
+     "D-03"
+    ]
+   ]
+  }
+ },
+ "four planted mistakes are caught": {
+  "pass": true,
+  "detail": [
+   [
+    "circle",
+    true
+   ],
+   [
+    "owner",
+    true
+   ],
+   [
+    "order",
+    true
+   ],
+   [
+    "task",
+    true
+   ]
+  ]
+ }
+}

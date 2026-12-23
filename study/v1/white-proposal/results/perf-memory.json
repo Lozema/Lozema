@@ -1,0 +1,36 @@
+{
+ "before": {
+  "start": {
+   "megabytes": 1.18,
+   "nodes": 1020,
+   "listeners": 32
+  },
+  "after10pages": {
+   "megabytes": 1.53,
+   "nodes": 4039,
+   "listeners": 77
+  },
+  "after110pages": {
+   "megabytes": 1.81,
+   "nodes": 4039,
+   "listeners": 77
+  }
+ },
+ "after": {
+  "start": {
+   "megabytes": 1.28,
+   "nodes": 1069,
+   "listeners": 39
+  },
+  "after10pages": {
+   "megabytes": 1.7,
+   "nodes": 5183,
+   "listeners": 114
+  },
+  "after110pages": {
+   "megabytes": 2.05,
+   "nodes": 5183,
+   "listeners": 114
+  }
+ }
+}

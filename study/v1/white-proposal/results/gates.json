@@ -1,0 +1,28 @@
+{
+ "the record is complete and the four gates are separate": {
+  "pass": true,
+  "detail": {
+   "problems": [],
+   "now": {
+    "visual": "open",
+    "production": "open",
+    "freeze": "open",
+    "default": "open"
+   }
+  }
+ },
+ "the default theme of the product follows its own gate only": {
+  "pass": true,
+  "detail": {
+   "product_default": "azure-accessible",
+   "gate": "open",
+   "note": "The proposal opens in White because White is what is being reviewed. The product setting itself is azure-accessible."
+  }
+ },
+ "approving one gate leaves the others open, and an approval without words is refused": {
+  "pass": true,
+  "detail": {
+   "half": true
+  }
+ }
+}

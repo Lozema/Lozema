@@ -1,0 +1,30 @@
+[
+ {
+  "check": "every listed file is there and unchanged",
+  "pass": true,
+  "detail": {
+   "listed": 1069,
+   "wrong": []
+  }
+ },
+ {
+  "check": "nothing is there that is not listed",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "check": "every file named in the texts exists",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "check": "no path of another computer",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "check": "building again gives exactly the same app",
+  "pass": true,
+  "detail": []
+ }
+]

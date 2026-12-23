@@ -25,15 +25,31 @@
 | 2026-12-22 | RV-01, RV-02 | Review | Coverage, risks, quality plan and 42 detailed build tasks written. |
 | 2026-12-22 | RV-03 | In Progress | Approval checklist and handoff ready. Waiting for the owner. |
 | 2026-12-22 | - | Pushed | The owner asked for a commit and push. Results and preview were merged into `main`, and later work goes directly on `main`. This is not an approval of G1. |
+| 2026-12-22 | PV-05, RV-03 | Changes requested | The owner did not accept the colors of P1 and asked for a new color audit, an inventory, a revised preview and a comparison. |
+| 2026-12-22 | ST-21 | Decided | The owner selected option A, the shared design system with a bridge. This is not approval of production work. |
+| 2026-12-22 | PV-06 | Review | The owner chose the theme Azure. 298 color entries measured in light and dark, Arabic and English. Preview P2 built from them and tested. |
+| 2026-12-22 | PV-07 | Review | Before and after comparison written. |
+| 2026-12-22 | QA-05 | Added | The owner's branding and naming policy was added to the plan, with an automated check before release. |
+| 2026-12-22 | RV-03 | In Progress | P2 submitted. Not pushed to GitHub. Waiting for written approval of the revised design and the plan. |
+| 2026-12-22 | RV-03 | Approved, then on hold | 12:22 UTC: the owner approved P2 and the plan, with a font change and the package name Lozema.Bridge. 12:26 UTC: the owner put production on hold and asked for three themes first. No product code was written. |
+| 2026-12-22 | PV-08 | Review | Poppins and IBM Plex Sans Arabic replace the system fonts in the preview. |
+| 2026-12-22 | PV-09 | Review | Three themes on one token file, selector in Settings, Appearance, comparison page, separate tests for each theme. |
+| 2026-12-22 | PV-09 | Correction | The first list of 50 color pairs was too short. A longer list and a test of every component state found more weak places; all are corrected in Accessible and Dark and listed for Classic. |
+| 2026-12-22 | RV-03 | In Progress | P3 submitted. Not pushed to GitHub. Waiting for written approval of the design and of the start of production. |
 
 ## Next
 
-Stop at G1. The owner reviews the preview and the build plan; see approval-checklist.md.
+Stop at G1. The owner reviews preview P3 and decides on the start of production; see approval-checklist.md.
 
 ## Decisions by the owner
 
 - 2026-12-22: public MIT release, no deadline; no new branding before the prototype review; continue without Wayfind; keep the ten stages; research and HTML prototype authorized.
-- 2026-12-22: work in the local repository; no push to GitHub unless asked.
+- 2026-12-22: work in the local repository; no push to GitHub unless asked. Work directly on `main`.
+- 2026-12-22: option A for React and Serenity; the free edition's grids, forms and editors stay.
+- 2026-12-22: P1 colors not accepted; measured values of the theme Azure, and no own brand colors yet.
+- 2026-12-22: three themes, Lozema Azure Classic, Accessible (default) and Dark; production only after a new explicit approval.
+- 2026-12-22: font change, and Lozema.Bridge instead of Lozema.Serenity.
+- 2026-12-22: independent branding and naming policy; automated audit before release.
 
 ## Blockers
 

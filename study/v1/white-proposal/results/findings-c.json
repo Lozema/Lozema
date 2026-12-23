@@ -1,0 +1,440 @@
+{
+ "F-023": {
+  "pass": true,
+  "detail": [
+   "rgb(23, 23, 23)"
+  ]
+ },
+ "D4": {
+  "pass": true,
+  "detail": [
+   [
+    "rgb(0, 95, 177)"
+   ],
+   [
+    "rgb(246, 250, 252)",
+    "rgb(0, 0, 0)"
+   ]
+  ]
+ },
+ "F-024": {
+  "pass": true,
+  "detail": [
+   "rgb(250, 250, 250)"
+  ]
+ },
+ "F-022 ar": {
+  "pass": true,
+  "detail": [
+   [
+    "#orders-last30",
+    true
+   ],
+   [
+    "#orders-last30",
+    true
+   ],
+   [
+    "#orders-last30",
+    true
+   ],
+   [
+    "#products-low",
+    true
+   ]
+  ]
+ },
+ "F-055 ar": {
+  "pass": true,
+  "detail": {
+   "first": 959.375,
+   "last": 408.34375,
+   "aria": "المبيعات عبر الفترة. الإجمالي 216,390.04 ر.س. الزمن من اليمين إلى اليسار، من 23 نوفمبر 2026 إلى 22 ديسمبر 2026. استخدم الأسهم لقراءة القيم."
+  }
+ },
+ "F-025": {
+  "pass": true,
+  "detail": {
+   "top": [
+    "rgb(250, 250, 250)",
+    "rgb(235, 235, 235) 0px -1px 0px 0px inset"
+   ],
+   "rail": [
+    "rgb(250, 250, 250)"
+   ]
+  }
+ },
+ "F-027": {
+  "pass": true,
+  "detail": [
+   [
+    20,
+    32
+   ],
+   [
+    20,
+    32
+   ],
+   [
+    20,
+    32
+   ],
+   [
+    20,
+    32
+   ]
+  ]
+ },
+ "F-028": {
+  "pass": true,
+  "detail": "18px"
+ },
+ "F-021 ar": {
+  "pass": true,
+  "detail": {
+   "dayHeadings": 3
+  }
+ },
+ "F-020 ar": {
+  "pass": true,
+  "detail": "closed at first, totals visible"
+ },
+ "F-013": {
+  "pass": true,
+  "detail": "⌘ K, emulated platform"
+ },
+ "F-048": {
+  "pass": true,
+  "detail": "rgb(229, 229, 229)"
+ },
+ "F-047 kept": {
+  "pass": true,
+  "detail": "focus returns to the opener"
+ },
+ "F-030": {
+  "pass": true,
+  "detail": {
+   "ar": [
+    "13px",
+    "600",
+    "rgb(79, 79, 79)"
+   ],
+   "en": [
+    "13px",
+    "600",
+    "rgb(79, 79, 79)"
+   ]
+  }
+ },
+ "F-041": {
+  "pass": true,
+  "detail": [
+   "6px"
+  ]
+ },
+ "F-042": {
+  "pass": true,
+  "detail": [
+   "10px",
+   "rgba(16, 24, 40, 0.1) 0px 6px 12px -4px, rgba(16, 24, 40, 0.16) 0px 28px 72px -12px"
+  ]
+ },
+ "F-043/044": {
+  "pass": true,
+  "detail": [
+   "0 1px 2px rgb(16 24 40/.06),0 2px 8px -2px rgb(16 24 40/.06)",
+   "0 2px 6px -1px rgb(16 24 40/.06),0 14px 36px -8px rgb(16 24 40/.16)",
+   "0 7px 14px rgb(0 0 0/.15)",
+   "0 6px 12px -4px rgb(16 24 40/.1),0 28px 72px -12px rgb(16 24 40/.16)"
+  ]
+ },
+ "F-046 kept": {
+  "pass": true,
+  "detail": "menus work with arrow keys"
+ },
+ "F-016 ar": {
+  "pass": true,
+  "detail": [
+   {
+    "t": "الطلباتOrders · العمل اليومي",
+    "m": [
+     "Order"
+    ],
+    "sub": true
+   },
+   {
+    "t": "طلب 10760Order 10760مركز المدى للتدريب",
+    "m": [
+     "Order"
+    ],
+    "sub": true
+   }
+  ]
+ },
+ "F-018 ar": {
+  "pass": true,
+  "detail": {
+   "latin": "نورة الراشدNoura Al-Rashedمدير النظام",
+   "arabic": "نورة الراشدمدير النظام"
+  }
+ },
+ "F-019 ar": {
+  "pass": true,
+  "detail": {
+   "t": "سجل التغييراتالإدارة",
+   "m": [
+    "سجل"
+   ],
+   "sub": true
+  }
+ },
+ "F-017 ar": {
+  "pass": true,
+  "detail": 1
+ },
+ "F-038 rows of filters": {
+  "pass": true,
+  "detail": {
+   "products": 1,
+   "orders": 1,
+   "users": 1,
+   "audit": 2
+  }
+ },
+ "F-052": {
+  "pass": true,
+  "detail": 20
+ },
+ "F-071a ar": {
+  "pass": true,
+  "detail": {
+   "all": 9,
+   "role": 3,
+   "on": 1,
+   "tfa": 6,
+   "search": 1
+  }
+ },
+ "F-054": {
+  "pass": true,
+  "detail": 400
+ },
+ "F-065 ar": {
+  "pass": true,
+  "detail": "kept after a reload"
+ },
+ "F-071b ar is a sample only": {
+  "pass": true,
+  "detail": "the dialog opens, no invitation is stored or sent"
+ },
+ "F-035": {
+  "pass": true,
+  "detail": [
+   46,
+   930
+  ]
+ },
+ "F-045": {
+  "pass": true,
+  "detail": "rgb(229, 229, 229)"
+ },
+ "F-056": {
+  "pass": true,
+  "detail": [
+   "#0065ff",
+   "#d9620a",
+   "#00876a",
+   "#9333c7",
+   "#b8860b"
+  ]
+ },
+ "F-016 en": {
+  "pass": true,
+  "detail": [
+   {
+    "t": "OrdersDaily work",
+    "m": [
+     "Order"
+    ],
+    "sub": true
+   },
+   {
+    "t": "Order 10760مركز المدى للتدريب",
+    "m": [
+     "Order"
+    ],
+    "sub": true
+   }
+  ]
+ },
+ "F-018 en": {
+  "pass": true,
+  "detail": {
+   "latin": "نورة الراشدNoura Al-RashedAdministrator",
+   "arabic": "نورة الراشدAdministrator"
+  }
+ },
+ "F-019 en": {
+  "pass": true,
+  "detail": {
+   "t": "Audit logسجل التغييرات · Administration",
+   "m": [
+    "سجل"
+   ],
+   "sub": true
+  }
+ },
+ "F-017 en": {
+  "pass": true,
+  "detail": 1
+ },
+ "F-072 ar personal settings": {
+  "pass": true,
+  "detail": {
+   "general": [
+    3,
+    0
+   ],
+   "region": [
+    4,
+    3
+   ],
+   "look": [
+    4,
+    4
+   ],
+   "notify": [
+    0,
+    0
+   ],
+   "security": [
+    4,
+    2
+   ]
+  }
+ },
+ "F-073 ar": {
+  "pass": true,
+  "detail": [
+   "Ctrl S"
+  ]
+ },
+ "F-067 ar": {
+  "pass": true,
+  "detail": {
+   "dashboard": 1,
+   "products": 1,
+   "product-3": 1,
+   "orders": 1,
+   "users": 1,
+   "audit": 1,
+   "preferences-general": 1,
+   "translations": 1,
+   "components": 1,
+   "account": 1
+  }
+ },
+ "F-071a en": {
+  "pass": true,
+  "detail": {
+   "all": 9,
+   "role": 3,
+   "on": 1,
+   "tfa": 6,
+   "search": 1
+  }
+ },
+ "F-022 en": {
+  "pass": true,
+  "detail": [
+   [
+    "#orders-last30",
+    true
+   ],
+   [
+    "#orders-last30",
+    true
+   ],
+   [
+    "#orders-last30",
+    true
+   ],
+   [
+    "#products-low",
+    true
+   ]
+  ]
+ },
+ "F-055 en": {
+  "pass": true,
+  "detail": {
+   "first": 363,
+   "last": 879.328125,
+   "aria": "Sales over the period. Total 216,390.04 SAR. Time runs left to right, from 23 November 2026 to 22 December 2026. Use the arrow keys to read values."
+  }
+ },
+ "F-071b en is a sample only": {
+  "pass": true,
+  "detail": "the dialog opens, no invitation is stored or sent"
+ },
+ "F-021 en": {
+  "pass": true,
+  "detail": {
+   "dayHeadings": 3
+  }
+ },
+ "F-020 en": {
+  "pass": true,
+  "detail": "closed at first, totals visible"
+ },
+ "F-065 en": {
+  "pass": true,
+  "detail": "kept after a reload"
+ },
+ "F-072 en personal settings": {
+  "pass": true,
+  "detail": {
+   "general": [
+    3,
+    0
+   ],
+   "region": [
+    4,
+    3
+   ],
+   "look": [
+    4,
+    4
+   ],
+   "notify": [
+    0,
+    0
+   ],
+   "security": [
+    4,
+    2
+   ]
+  }
+ },
+ "F-073 en": {
+  "pass": true,
+  "detail": [
+   "Ctrl S"
+  ]
+ },
+ "F-067 en": {
+  "pass": true,
+  "detail": {
+   "dashboard": 1,
+   "products": 1,
+   "product-3": 1,
+   "orders": 1,
+   "users": 1,
+   "audit": 1,
+   "preferences-general": 1,
+   "translations": 1,
+   "components": 1,
+   "account": 1
+  }
+ }
+}

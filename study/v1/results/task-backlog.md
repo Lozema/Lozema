@@ -9,6 +9,29 @@ Version 1, 2026-12-22. Owner: Husam Safari. Prepared by Claude from the 13 instr
 - Work stays in the local repository. Nothing is pushed to GitHub unless Husam asks.
 - Only original or compatibly licensed material enters this repository. Reference screenshots stay private.
 - Status values come from STRUCTURE.md: Proposed, Ready, In Progress, Review, Approved, Blocked. **Review** means Claude has finished and the owner has not yet approved. Only the owner sets Approved.
+- React and Serenity follow option A, the shared design system with a bridge. The free edition's own grids, forms and editors stay, and none is rebuilt without a written reason. This choice does not approve production work.
+- Colors come from measured reference values. No brand color enters before the owner approves the reference-based preview.
+
+## Branding and naming policy
+
+Set by the owner on 2026-12-22. It is carried out after research, approved implementation and testing, as task QA-05, and before any release.
+
+**Lozema must have a completely independent public identity.** Serenity, Serene and StartSharp branding is removed from:
+
+- user interfaces and sign-in pages, dashboard and administration screens;
+- logos, icons and favicons;
+- page titles and browser metadata;
+- navigation menus and settings;
+- public component names and documentation;
+- package names owned by Lozema;
+- error messages and notifications;
+- demo pages and application templates.
+
+All components, modules and public APIs of this project use the Lozema name.
+
+**What stays:** legally required copyright notices, license files, third-party attribution, dependency names and technical references needed for compatibility. External dependencies are not renamed or changed in a way that breaks updates, functions, security or licenses.
+
+**How it is checked:** an automated check reads source, built files, packages, page titles, metadata, both language files and images' names, and opens the main pages. It compares each mention with an allowed list that gives a reason. A new mention stops the release. A person also looks at logos and pictures.
 
 ## Summary
 
@@ -19,13 +42,13 @@ Version 1, 2026-12-22. Owner: Husam Safari. Prepared by Claude from the 13 instr
 | 3. Component inventory and classification | 2 | 2 Review |
 | 4. Component specifications and design system architecture | 4 | 4 Review |
 | 5. Arabic-first admin panel architecture | 4 | 4 Review |
-| 6. Interactive HTML preview and component catalog | 5 | 5 Review |
+| 6. Interactive HTML preview and component catalog | 9 | 9 Review |
 | 7. Research review and implementation planning | 3 | 2 Review, 1 In Progress |
 | 8. React and TypeScript library implementation | 6 | 6 Blocked |
 | 9. ASP.NET Core admin panel implementation | 5 | 5 Blocked |
-| 10. Testing, documentation, performance and release | 4 | 4 Blocked |
+| 10. Testing, documentation, performance and release | 5 | 5 Blocked |
 
-Total: 45 tasks, 30 before G1 and 15 after it. Stages 8 to 10 are detailed at the end of this file.
+Total: 50 tasks, 34 before G1 and 16 after it. Stages 8 to 10 are detailed at the end of this file.
 
 ## Order of work
 
@@ -319,8 +342,8 @@ Stage 1 sources, routes, features, versions
 | Required deliverables | architecture-proposal.md with decision records |
 | Acceptance criteria | Alternatives and trade-offs stated; proposed and verified are kept apart. |
 | Status | Review |
-| Evidence | Three options compared; option A recommended. Bridge tested with a field, the grid and a dialog. C# not run. |
-| Approval | Owner approves the decisions at G1. |
+| Evidence | Three options compared. The owner selected option A on 2026-12-22. Bridge tested with a field, the grid and a dialog. C# not run. |
+| Approval | Option A selected by the owner. The other decisions wait for G1. |
 
 ### ST-22 Security plan
 
@@ -402,6 +425,58 @@ Stage 1 sources, routes, features, versions
 | Evidence | Local command and private link in preview-test-report.md. |
 | Approval | A private link needs no approval. Any public domain needs the owner's approval of the destination. |
 
+### PV-06 Second color audit and revised preview
+
+| Field | Detail |
+| --- | --- |
+| Objective | Measure every color of the owner's chosen theme and rebuild the preview's colors from it. |
+| Dependencies | PV-05 |
+| Source instructions | Owner review of 2026-12-22, parts 2, 3 and 4 |
+| Required deliverables | color-inventory.md, .csv and .json; design-tokens.md; preview revision P2 |
+| Acceptance criteria | Every listed area has a measured value, a source and a token; no estimated color; all 172 components keep their functions. |
+| Status | Review |
+| Evidence | 298 entries. 316 automatic comparisons between P2 and the reference match. All preview tests ran again; see preview-test-report.md. |
+| Approval | Owner approves the revised design at G1. |
+
+### PV-07 Before and after comparison
+
+| Field | Detail |
+| --- | --- |
+| Objective | Show the reference values, P1 and P2 side by side. |
+| Dependencies | PV-06 |
+| Source instructions | Owner review of 2026-12-22, part 5 |
+| Required deliverables | visual-comparison.md; visual-comparison/index.html |
+| Acceptance criteria | Pictures, swatches and remaining differences are shown; reference pictures stay outside the repository. |
+| Status | Review |
+| Evidence | 8 page pairs and all changed colors. The version with reference pictures is in the owner's private files. |
+| Approval | None. Research is authorized by the owner decisions of 2026-12-22. |
+
+### PV-08 Licensed fonts
+
+| Field | Detail |
+| --- | --- |
+| Objective | Replace the system fonts in the preview. |
+| Dependencies | PV-06 |
+| Source instructions | Owner message of 2026-12-22, 12:22 UTC |
+| Required deliverables | preview/assets/fonts; source-register.md |
+| Acceptance criteria | Latin and Arabic fonts have an open license and load from the preview itself; no text overflows. |
+| Status | Review |
+| Evidence | Poppins and IBM Plex Sans Arabic, both SIL OFL 1.1. Tests in preview-test-report.md. |
+| Approval | Owner approves the choice of fonts at G1. |
+
+### PV-09 Three themes
+
+| Field | Detail |
+| --- | --- |
+| Objective | Offer Lozema Azure Classic, Accessible and Dark on one token file. |
+| Dependencies | PV-06, PV-08 |
+| Source instructions | Owner message of 2026-12-22, 12:26 UTC |
+| Required deliverables | themes.md; theme-adjustments.json; design-tokens.json; preview revision P3 with a selector, a saved choice and a comparison page |
+| Acceptance criteria | Classic equals the measured values; Accessible and Dark have no contrast finding; no component style names a theme; each theme is tested alone in Arabic and English. |
+| Status | Review |
+| Evidence | themes.md and preview-test-report.md. |
+| Approval | Owner approves the revised design at G1. |
+
 ## Stage 7. Research review and implementation planning
 
 ### RV-01 Coverage and risk review
@@ -435,12 +510,12 @@ Stage 1 sources, routes, features, versions
 | Field | Detail |
 | --- | --- |
 | Objective | Present the preview and implementation plan and stop. |
-| Dependencies | PV-05, RV-02 |
-| Source instructions | STRUCTURE G1; prompt 07; project instructions 8 |
+| Dependencies | PV-07, PV-09, RV-02 |
+| Source instructions | STRUCTURE G1; prompt 07; project instructions 8; owner review of 2026-12-22, part 6 |
 | Required deliverables | approval-checklist.md; handoff.md |
 | Acceptance criteria | Written approval names the preview revision and the implementation scope. |
 | Status | In Progress |
-| Evidence | approval-checklist.md and handoff.md are ready. Waiting for the owner. |
+| Evidence | P1: the owner did not accept the colors, 2026-12-22. P2 and the plan were approved at 12:22 UTC and put on hold at 12:26 UTC. P3 is submitted. Waiting for the owner. |
 | Approval | GATE G1. Only Husam can approve, in writing, both the preview and the plan. |
 
 ## Stage 8. React and TypeScript library implementation
@@ -453,7 +528,7 @@ Stage 1 sources, routes, features, versions
 | Dependencies | RV-03 |
 | Source instructions | Prompt 08 |
 | Required deliverables | src/Lozema.Core |
-| Acceptance criteria | Both directions and all themes pass visual checks. |
+| Acceptance criteria | Both directions and all three themes pass visual checks; no component style names a theme. |
 | Status | Blocked |
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
@@ -504,7 +579,7 @@ Stage 1 sources, routes, features, versions
 | Objective | Connect Lozema styles and components to Serenity widgets. |
 | Dependencies | IM-01, ST-21 decision |
 | Source instructions | Prompt 08 |
-| Required deliverables | src/Lozema.Serenity |
+| Required deliverables | src/Lozema.Bridge, the name chosen by the owner on 2026-12-22; STRUCTURE.md still lists it as src/Lozema.Serenity |
 | Acceptance criteria | Works with free packages only; no duplicate runtime without a decision record. |
 | Status | Blocked |
 | Evidence | None. |
@@ -585,7 +660,7 @@ Stage 1 sources, routes, features, versions
 | Dependencies | AD-02 |
 | Source instructions | Prompt 09 |
 | Required deliverables | Admin modules |
-| Acceptance criteria | Changes are audited with user and time. |
+| Acceptance criteria | Changes are audited with user and time; the chosen theme is stored with the user account. |
 | Status | Blocked |
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
@@ -631,12 +706,25 @@ Stage 1 sources, routes, features, versions
 | Evidence | None. |
 | Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
 
+### QA-05 Branding and naming audit
+
+| Field | Detail |
+| --- | --- |
+| Objective | Make sure that the product presents itself only as Lozema. |
+| Dependencies | QA-01 |
+| Source instructions | Owner's Independent Branding and Naming Policy, 2026-12-22 |
+| Required deliverables | Automated branding check; branding-audit.md |
+| Acceptance criteria | No Serenity, Serene or StartSharp branding in the areas listed under Branding and naming policy; every remaining mention is on the allowed list; legal notices are complete. |
+| Status | Blocked |
+| Evidence | None. |
+| Approval | BLOCKED by G1. Needs Husam's written approval of the preview and the plan. |
+
 ### QA-04 Release candidate
 
 | Field | Detail |
 | --- | --- |
 | Objective | Prepare packages, documentation and rollback plan. |
-| Dependencies | QA-02, QA-03 |
+| Dependencies | QA-02, QA-03, QA-05 |
 | Source instructions | Prompt 10 |
 | Required deliverables | Release candidate |
 | Acceptance criteria | Reproducible from a clean checkout. |
@@ -655,7 +743,7 @@ The 166 core and advanced components are each assigned to one task. The 6 deferr
 | ID | Task | Components | Depends on | Size | Finished when |
 | --- | --- | --- | --- | --- | --- |
 | IM-01.1 | Workspace, build, checks and MIT notices | - | G1 | S | A clean checkout builds with one command; the license check runs |
-| IM-01.2 | Tokens, themes, densities and icons | FND 01, 02, 03, 04, 05, 06, 07 | IM-01.1 | M | All contrast pairs pass in three themes; generated CSS equals the token file |
+| IM-01.2 | Tokens, themes, densities and icons | FND 01, 02, 03, 04, 05, 06, 07 | IM-01.1 | M | All contrast pairs pass in Azure Accessible, Azure Dark and high contrast; Azure Classic equals the measured values; generated CSS equals the token file |
 | IM-01.3 | Direction, focus and theme rules in CSS | FND 08, 09 | IM-01.2 | M | No left or right properties in the CSS; pictures match in both directions |
 | IM-01.4 | Arabic text functions in TypeScript | - | IM-01.1 | S | Shared test list for search, digits and plurals passes |
 | IM-02.1 | Buttons and menus | ACT 01, 02, 03, 04, 05, 06, 07, 08, 09, 10; OVL 05, 06 | IM-01.3 | M | Keyboard and axe tests in both directions |
@@ -695,7 +783,8 @@ The 166 core and advanced components are each assigned to one task. The 6 deferr
 | QA-02.1 | Accessibility with people and screen readers | - | QA-01.1 | L | NVDA, VoiceOver and TalkBack in Arabic and English; failures fixed or accepted by the owner |
 | QA-02.2 | Picture comparison | - | QA-01.1 | M | Both directions, three widths, three themes |
 | QA-03.1 | Speed, security and license checks | - | QA-01.1 | M | Budgets in quality-plan.md and all SEC controls |
-| QA-04.1 | Release candidate and way back | - | QA-02.1, QA-02.2, QA-03.1 | M | Builds again from a clean checkout; the owner decides on release |
+| QA-05.1 | Branding and naming audit, automated | - | QA-01.1 | M | The check runs in CI; no mention outside the allowed list; pictures reviewed by a person; notices complete |
+| QA-04.1 | Release candidate and way back | - | QA-02.1, QA-02.2, QA-03.1, QA-05.1 | M | Builds again from a clean checkout; the owner decides on release |
 
 ### Order
 
@@ -715,7 +804,7 @@ Tasks on one line can run at the same time.
 | 10 | AD-04.1, AD-04.2, AD-05.1, AD-05.2 |
 | 11 | AD-05.3 |
 | 12 | QA-01.1 |
-| 13 | QA-02.1, QA-02.2, QA-03.1 |
+| 13 | QA-02.1, QA-02.2, QA-03.1, QA-05.1 |
 | 14 | QA-04.1 |
 
 ### Smaller first scope

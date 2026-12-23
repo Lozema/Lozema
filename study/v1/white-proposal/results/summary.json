@@ -1,0 +1,217 @@
+{
+ "suites": {
+  "design-lint": {
+   "pass": true,
+   "result": "design-lint: 21 rules, 0 failed",
+   "seconds": 0
+  },
+  "design-lint --self-test": {
+   "pass": true,
+   "result": "design-lint: 21 rules, 0 failed",
+   "seconds": 0
+  },
+  "gates": {
+   "pass": true,
+   "result": "gates.json: 3 passed, 0 failed",
+   "seconds": 0
+  },
+  "roadmap": {
+   "pass": true,
+   "result": "roadmap.json: 8 passed, 0 failed",
+   "seconds": 0
+  },
+  "contrast": {
+   "pass": true,
+   "result": "contrast.json: 4 passed, 0 failed",
+   "seconds": 2
+  },
+  "azure-lock": {
+   "pass": true,
+   "result": "azure-tokens.json: 5 passed, 0 failed",
+   "seconds": 2
+  },
+  "findings-b": {
+   "pass": true,
+   "result": "findings-b.json: 12 passed, 0 failed",
+   "seconds": 11
+  },
+  "acceptance": {
+   "pass": true,
+   "result": "acceptance.json: 19 passed, 0 failed",
+   "seconds": 10
+  },
+  "findings-c": {
+   "pass": true,
+   "result": "findings-c.json: 48 passed, 0 failed",
+   "seconds": 14
+  },
+  "findings-a": {
+   "pass": true,
+   "result": "findings-a.json: 14 passed, 0 failed",
+   "seconds": 29
+  },
+  "inherit": {
+   "pass": true,
+   "result": "inherit.json: 11 passed, 0 failed",
+   "seconds": 9
+  },
+  "library en": {
+   "pass": true,
+   "result": "library-en.json: 4 passed, 0 failed",
+   "seconds": 12
+  },
+  "library ar": {
+   "pass": true,
+   "result": "library-ar.json: 4 passed, 0 failed",
+   "seconds": 12
+  },
+  "responsive lozema-white ar": {
+   "pass": true,
+   "result": "responsive-lozema-white-ar.json: 7 passed, 0 failed",
+   "seconds": 24
+  },
+  "responsive lozema-white en": {
+   "pass": true,
+   "result": "responsive-lozema-white-en.json: 7 passed, 0 failed",
+   "seconds": 24
+  },
+  "responsive azure-accessible ar": {
+   "pass": true,
+   "result": "responsive-azure-accessible-ar.json: 7 passed, 0 failed",
+   "seconds": 23
+  },
+  "responsive azure-accessible en": {
+   "pass": true,
+   "result": "responsive-azure-accessible-en.json: 7 passed, 0 failed",
+   "seconds": 23
+  },
+  "a11y lozema-white ar 1440": {
+   "pass": true,
+   "result": "a11y-lozema-white-ar-1440.json: 24 passed, 0 failed",
+   "seconds": 22
+  },
+  "a11y lozema-white en 1024": {
+   "pass": true,
+   "result": "a11y-lozema-white-en-1024.json: 19 passed, 0 failed",
+   "seconds": 15
+  },
+  "a11y lozema-white ar 1024": {
+   "pass": true,
+   "result": "a11y-lozema-white-ar-1024.json: 19 passed, 0 failed",
+   "seconds": 16
+  },
+  "a11y lozema-white en 1440": {
+   "pass": true,
+   "result": "a11y-lozema-white-en-1440.json: 24 passed, 0 failed",
+   "seconds": 21
+  },
+  "a11y lozema-white ar 390": {
+   "pass": true,
+   "result": "a11y-lozema-white-ar-390.json: 19 passed, 0 failed",
+   "seconds": 15
+  },
+  "a11y lozema-white en 390": {
+   "pass": true,
+   "result": "a11y-lozema-white-en-390.json: 19 passed, 0 failed",
+   "seconds": 15
+  },
+  "a11y azure-accessible ar 1440": {
+   "pass": true,
+   "result": "a11y-azure-accessible-ar-1440.json: 24 passed, 0 failed",
+   "seconds": 22
+  },
+  "a11y azure-accessible en 1440": {
+   "pass": true,
+   "result": "a11y-azure-accessible-en-1440.json: 24 passed, 0 failed",
+   "seconds": 21
+  },
+  "a11y azure-accessible ar 390": {
+   "pass": true,
+   "result": "a11y-azure-accessible-ar-390.json: 19 passed, 0 failed",
+   "seconds": 15
+  },
+  "a11y azure-accessible en 390": {
+   "pass": true,
+   "result": "a11y-azure-accessible-en-390.json: 19 passed, 0 failed",
+   "seconds": 15
+  },
+  "a11y azure-dark ar 1440": {
+   "pass": true,
+   "result": "a11y-azure-dark-ar-1440.json: 24 passed, 0 failed",
+   "seconds": 21
+  },
+  "a11y azure-dark en 1440": {
+   "pass": true,
+   "result": "a11y-azure-dark-en-1440.json: 24 passed, 0 failed",
+   "seconds": 21
+  },
+  "perf size": {
+   "pass": true,
+   "result": "{\"before\":{\"raw\":263609,\"gzip\":74270,\"brotli\":63242},\"after\":{\"raw\":314924,\"gzip\":88304,\"brotli\":74728},\"libraryBefore\":{\"raw\":192224,\"gzip\":56477,\"brotli\":47027},\"libraryAfter\":{\"raw\":245570,\"gzip\":7",
+   "seconds": 1
+  },
+  "perf load": {
+   "pass": true,
+   "result": "{\"fast\":{\"before\":{\"firstPaint\":{\"median\":128,\"p95\":164,\"samples\":11},\"ready\":{\"median\":111.1,\"p95\":147,\"samples\":11},\"kilobytes\":{\"median\":355.1,\"p95\":355.1,\"samples\":11},\"requests\":{\"median\":18,\"p95",
+   "seconds": 35
+  },
+  "perf work": {
+   "pass": true,
+   "result": "theme switch to White    undefined {\"median\":18.4,\"p95\":18.7,\"samples\":6}",
+   "seconds": 25
+  },
+  "perf memory": {
+   "pass": true,
+   "result": "{\"before\":{\"start\":{\"megabytes\":1.18,\"nodes\":1020,\"listeners\":32},\"after10pages\":{\"megabytes\":1.53,\"nodes\":4039,\"listeners\":77},\"after110pages\":{\"megabytes\":1.81,\"nodes\":4039,\"listeners\":77}},\"after\":",
+   "seconds": 8
+  },
+  "perf report": {
+   "pass": true,
+   "result": "PASS three planted problems are caught",
+   "seconds": 0
+  },
+  "baseline compare baseline lozema-baseline-now": {
+   "pass": true,
+   "result": "796 pictures: 796 the same, 0 within 12 pixels, 0 changed, 0 missing, 0 added",
+   "seconds": 30
+  },
+  "baseline self-test": {
+   "pass": true,
+   "result": "PASS the changed and the missing picture were found, the unchanged one was accepted",
+   "seconds": 2
+  },
+  "matrix-check": {
+   "pass": true,
+   "result": "matrix-check.json: 4 passed, 0 failed",
+   "seconds": 0
+  },
+  "baseline capture lozema-baseline-now accessible": {
+   "pass": true,
+   "result": "124 pictures in 28 s",
+   "seconds": 28
+  },
+  "baseline capture lozema-baseline-now classic": {
+   "pass": true,
+   "result": "124 pictures in 29 s",
+   "seconds": 29
+  },
+  "baseline capture lozema-baseline-now dark": {
+   "pass": true,
+   "result": "124 pictures in 29 s",
+   "seconds": 29
+  },
+  "baseline capture lozema-baseline-now components": {
+   "pass": true,
+   "result": "300 pictures in 26 s",
+   "seconds": 26
+  },
+  "baseline capture lozema-baseline-now white": {
+   "pass": true,
+   "result": "124 pictures in 29 s",
+   "seconds": 30
+  }
+ },
+ "finished": "2026-12-22T18:15:21.981Z",
+ "suites_total": 42,
+ "suites_passed": 42
+}

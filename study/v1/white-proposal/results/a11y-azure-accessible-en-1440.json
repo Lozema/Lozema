@@ -1,0 +1,98 @@
+{
+ "dashboard": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "products": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "product-new": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "orders": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "order-10479": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "users": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "audit": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "translations": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "account": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "sign-in": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "preferences-look": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "preferences-region": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "white": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "themes": {
+  "pass": true,
+  "detail": "only the Azure Classic sample, accepted in F-068"
+ },
+ "components": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "c-lz-act-01": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "c-lz-inp-01": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "c-lz-grd-01": {
+  "pass": true,
+  "detail": "only the Azure Classic sample, accepted in F-068"
+ },
+ "c-lz-fbk-04": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "search": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "notifications": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "dialog": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "activity chart": {
+  "pass": true,
+  "detail": "no violation"
+ },
+ "collapsed navigation": {
+  "pass": true,
+  "detail": "no violation"
+ }
+}

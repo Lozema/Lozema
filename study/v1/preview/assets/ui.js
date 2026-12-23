@@ -6,7 +6,7 @@ let uidN = 0; const uid = (p = 'x') => p + '-' + (++uidN);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- preferences ---------- */
-LZ.prefs = Object.assign({ lang: 'ar', theme: 'light', density: 'regular', digits: 'latn', hijri: false, collapsed: false, week: '0' }, LZ_BOOT);
+LZ.prefs = Object.assign({ lang: 'ar', theme: 'azure-accessible', contrast: false, device: false, density: 'regular', digits: 'latn', hijri: false, collapsed: false, week: '0' }, LZ_BOOT);
 LZ.save = () => { try { localStorage.setItem('lozema-preview', JSON.stringify(LZ.prefs)); } catch { /* storage may be off */ } };
 LZ.lang = LZ.prefs.lang;
 const T = (ar, en) => LZ.lang === 'ar' ? ar : en;
@@ -14,10 +14,12 @@ LZ.withLang = (l, f) => { const o = LZ.lang; LZ.lang = l; try { return f(); } fi
 /* A playground stage can use another language than the page, so follow the language of the place being used. */
 ['pointerdown', 'pointermove', 'click', 'keydown', 'input', 'change', 'focusin', 'focusout'].forEach(n => document.addEventListener(n, e => { LZ.lang = e.target.closest?.('.scope')?.lang || LZ.prefs.lang; }, true));
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
+/* Choosing a theme by name ends the two automatic choices, so the click always shows a result. */
+LZ.setTheme = k => { Object.assign(LZ.prefs, { theme: k, contrast: false, device: false }); LZ.save(); };
 LZ.applyPrefs = () => {
   const h = document.documentElement, p = LZ.prefs; LZ.lang = p.lang;
   h.lang = p.lang; h.dir = p.lang === 'ar' ? 'rtl' : 'ltr';
-  h.dataset.lzTheme = p.theme === 'system' ? (systemDark.matches ? 'dark' : 'light') : p.theme; h.dataset.density = p.density;
+  h.dataset.lzTheme = p.contrast ? 'contrast' : p.device && systemDark.matches ? 'azure-dark' : p.theme; h.dataset.density = p.density;
 };
 systemDark.addEventListener('change', () => LZ.applyPrefs());
 
@@ -133,7 +135,7 @@ LZ.dialog = ({ title, body, foot, w, side, ask, dirty, scope, onOpen }) => new P
 LZ.ask = async ({ title, text, yes, no, danger, scope }) => (await LZ.dialog({ title, ask: true, w: 440, scope, body: `<p>${text}</p>`, foot: `${btn(yes, { v: danger ? 'danger' : 'main', a: 'data-close="yes"' })}${btn(no || T('إلغاء', 'Cancel'), { a: 'data-close="" autofocus' })}` })) === 'yes';
 LZ.toast = (text, tone = 'ok', act) => {
   let h = $('.toasts'); if (!h) { h = document.createElement('div'); h.className = 'toasts'; h.popover = 'manual'; h.innerHTML = '<div role="status" class="stack"></div><div role="alert" class="stack"></div>'; document.body.append(h); }
-  h.hidePopover(); h.showPopover(); const t = document.createElement('div'); t.className = 'toast'; t.lang = LZ.lang; t.dir = LZ.lang === 'ar' ? 'rtl' : 'ltr'; t.innerHTML = `<span class="${tone}">${icon(TI[tone])}</span><span class="grow">${text}</span>${act ? `<button type="button" class="btn sm" data-u>${act[0]}</button>` : ''}${ibtn('x', T('إغلاق', 'Close'), { a: 'data-x' })}`;
+  h.hidePopover(); h.showPopover(); const t = document.createElement('div'); t.className = 'toast t-' + tone; t.lang = LZ.lang; t.dir = LZ.lang === 'ar' ? 'rtl' : 'ltr'; t.innerHTML = `<span class="${tone}">${icon(TI[tone])}</span><span class="grow">${text}</span>${act ? `<button type="button" class="btn sm" data-u>${act[0]}</button>` : ''}${ibtn('x', T('إغلاق', 'Close'), { a: 'data-x' })}`;
   h.children[tone === 'bad' ? 1 : 0].append(t); let left = tone === 'bad' ? Infinity : 6000, hold = false; const shut = () => { clearInterval(iv); t.remove(); if (!$('.toast', h)) h.hidePopover(); };
   const iv = setInterval(() => { if (!hold && (left -= 250) <= 0) shut(); }, 250);
   t.onpointerenter = t.onfocusin = () => hold = true; t.onpointerleave = t.onfocusout = () => hold = false; t.onclick = e => { if (e.target.closest('[data-u]')) act[1](); if (e.target.closest('button')) shut(); };
@@ -242,8 +244,8 @@ const mountChart = el => {
     const short = v => nf(v, { notation: 'compact', maximumFractionDigits: 1 }), ev = Math.ceil(n / Math.max(2, Math.floor((x1 - x0) / 64)));
     let s = [0, .25, .5, .75, 1].map(k => `<line class="gridline" x1="${x0}" x2="${x1}" y1="${Y(mx * k)}" y2="${Y(mx * k)}"/><text x="${rtl ? W - 4 : 4}" y="${Y(mx * k) + 4}" direction="${rtl ? 'rtl' : 'ltr'}" text-anchor="start">${short(mx * k)}</text>`).join('');
     s += o.labels.map((l, i) => i % ev ? '' : `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${esc(l)}</text>`).join('');
-    o.series.forEach((se, k) => { if (hid.has(k)) return; if (o.type === 'bar') { const c = o.series.length, w = Math.min(26, bw * .64 / c); s += se.v.map((v, i) => { const h = Math.max(1, Y(0) - Y(v)), x = X(i) - w * c / 2 + (rtl ? c - 1 - k : k) * w + 1, r = Math.min(4, h); return `<path d="M${x} ${Y(0)}v${-(h - r)}q0 ${-r} ${r} ${-r}h${w - 2 - 2 * r}q${r} 0 ${r} ${r}v${h - r}z" fill="var(--lozema-${k ? 'text-muted' : 'accent'})"/>`; }).join(''); } else { let d = '', gap = true; se.v.forEach((v, i) => { if (v == null) { gap = true; return; } d += (gap ? 'M' : 'L') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); gap = false; }); if (!k) s += `<path d="${d}L${X(n - 1)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="var(--lozema-accent)" opacity="${se.v.includes(null) ? 0 : .08}"/>`; s += `<path d="${d}" fill="none" stroke="var(--lozema-${k ? 'text-muted' : 'accent'})" stroke-width="2" ${k ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round"/>`; } });
-    if (cur >= 0) s += `<line x1="${X(cur)}" x2="${X(cur)}" y1="${top}" y2="${H - bot}" stroke="var(--lozema-text-muted)"/>` + (o.type === 'bar' ? '' : o.series.map((se, k) => hid.has(k) || se.v[cur] == null ? '' : `<circle cx="${X(cur)}" cy="${Y(se.v[cur])}" r="4.5" fill="var(--lozema-${k ? 'text-muted' : 'accent'})" stroke="var(--lozema-bg-surface)" stroke-width="2"/>`).join(''));
+    o.series.forEach((se, k) => { if (hid.has(k)) return; if (o.type === 'bar') { const c = o.series.length, w = Math.min(26, bw * .64 / c); s += se.v.map((v, i) => { const h = Math.max(1, Y(0) - Y(v)), x = X(i) - w * c / 2 + (rtl ? c - 1 - k : k) * w + 1, r = Math.min(4, h); return `<path d="M${x} ${Y(0)}v${-(h - r)}q0 ${-r} ${r} ${-r}h${w - 2 - 2 * r}q${r} 0 ${r} ${r}v${h - r}z" fill="var(--lozema-chart-${k ? 2 : 1})"/>`; }).join(''); } else { let d = '', gap = true; se.v.forEach((v, i) => { if (v == null) { gap = true; return; } d += (gap ? 'M' : 'L') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); gap = false; }); if (!k) s += `<path d="${d}L${X(n - 1)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="var(--lozema-accent)" opacity="${se.v.includes(null) ? 0 : .08}"/>`; s += `<path d="${d}" fill="none" stroke="var(--lozema-chart-${k ? 2 : 1})" stroke-width="2" ${k ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round"/>`; } });
+    if (cur >= 0) s += `<line x1="${X(cur)}" x2="${X(cur)}" y1="${top}" y2="${H - bot}" stroke="var(--lozema-text-muted)"/>` + (o.type === 'bar' ? '' : o.series.map((se, k) => hid.has(k) || se.v[cur] == null ? '' : `<circle cx="${X(cur)}" cy="${Y(se.v[cur])}" r="4.5" fill="var(--lozema-chart-${k ? 2 : 1})" stroke="var(--lozema-bg-surface)" stroke-width="2"/>`).join(''));
     el.innerHTML = `<svg height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
     if (cur >= 0) { const t = document.createElement('div'); t.className = 'charttip'; t.innerHTML = `<strong><bdi>${esc(o.labels[cur])}</bdi></strong>` + o.series.map((se, k) => hid.has(k) ? '' : `<div>${esc(se.name)}: ${se.v[cur] == null ? '-' : o.fmt(se.v[cur])}</div>`).join(''); el.append(t); const x = X(cur), w = t.offsetWidth; t.style.left = (x + w + 12 > W ? Math.max(0, x - w - 10) : x + 10) + 'px'; }
   });

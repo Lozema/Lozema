@@ -1,0 +1,23 @@
+{
+ "all 74 findings are there once": {
+  "pass": true,
+  "detail": 74
+ },
+ "no finding claims more than its checks show": {
+  "pass": true,
+  "detail": []
+ },
+ "the counts are right": {
+  "pass": true,
+  "detail": {
+   "Verified": 44,
+   "Pending production verification": 5,
+   "Accepted difference": 19,
+   "Partially resolved": 5,
+   "Deferred": 1
+  }
+ },
+ "the old mistake would be caught": {
+  "pass": true
+ }
+}

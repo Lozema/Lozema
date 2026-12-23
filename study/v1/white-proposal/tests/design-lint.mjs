@@ -1,0 +1,46 @@
+/* Design system rules, checked on the source. No browser and no packages.
+   node design-lint.mjs               check app/assets (or TARGET=<folder>)
+   node design-lint.mjs --self-test   plant one violation of each rule and expect it to be found
+   Old exceptions live in design-lint.baseline.json as counts. A count may go down, never up. */
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = path.resolve(process.env.TARGET || path.join(HERE, '../app/assets')), BASE = path.join(HERE, 'design-lint.baseline.json');
+const COLOR = /#[0-9a-f]{3,8}\b(?![\w-])|\b(?:rgb|hsl|oklch|lab|lch|color)a?\(/i, NAMED = /(?:^|[\s:,(])(?:red|blue|green|black|white|gray|grey|orange|yellow|purple|pink)(?=[\s;,)]|$)/i;
+const PARAMS = ['min', 'w', 'h', 'n', 'cw', 'minw', 'fill', 'fg', 'r'];   /* values a page may pass to a shared class */
+const COMPONENT_CSS = ['app.css'], PAGES = ['app.js', 'catalog.js', 'library.js'], SHARED = ['ui.js'];
+const decls = css => { const out = []; const s = css.replace(/\/\*[\s\S]*?\*\//g, m => m.includes('lint-ok') ? '/*ok*/' : ' '.repeat(m.length)); const re = /([^{}]+)\{([^{}]*)\}/g; let m; while (m = re.exec(s)) { const sel = m[1].trim(); for (const d of m[2].split(';')) { const i = d.indexOf(':'); if (i > 0) out.push({ sel, k: d.slice(0, i).replace('/*ok*/', '').trim(), v: d.slice(i + 1).trim(), ok: d.includes('/*ok*/') || m[2].slice(0, m[2].indexOf(d) + 1).endsWith('/*ok*/') }); } } return out; };
+/* each rule: id, what it protects, which files, how it finds problems */
+const RULES = [
+  ['css-raw-color', 'Colors come from tokens', COMPONENT_CSS, (s, t) => decls(s).filter(d => !d.k.startsWith('--') && !d.ok && (COLOR.test(d.v) || (/color|background|border|shadow|fill|stroke/.test(d.k) && NAMED.test(d.v)))).map(d => `${d.sel} { ${d.k}: ${d.v} }`)],
+  ['css-token-definition', 'Components may not redefine theme tokens', COMPONENT_CSS, s => decls(s).filter(d => d.k.startsWith('--lozema-') && COLOR.test(d.v)).map(d => `${d.sel} { ${d.k}: ${d.v} }`)],
+  ['css-font-size', 'Text sizes come from tokens', COMPONENT_CSS, s => decls(s).filter(d => d.k === 'font-size' && !d.ok && !/var\(--lozema-|inherit|^\.?\d*\.?\d+em$|^1em$/.test(d.v)).map(d => `${d.sel} { ${d.v} }`)],
+  ['css-font-family', 'Fonts come from tokens', COMPONENT_CSS, s => decls(s).filter(d => d.k === 'font-family' && !/var\(--lozema-|inherit/.test(d.v)).map(d => `${d.sel} { ${d.v} }`)],
+  ['css-radius', 'Corners come from tokens', COMPONENT_CSS, s => decls(s).filter(d => /border.*radius/.test(d.k) && !d.v.replace(/!important/, '').trim().split(/\s+/).every(x => /^(0|50%|inherit|var\(--(lozema-radius[\w-]*|r)\))$/.test(x))).map(d => `${d.sel} { ${d.v} }`)],
+  ['css-shadow', 'Elevation comes from tokens', COMPONENT_CSS, s => decls(s).filter(d => d.k === 'box-shadow' && !/var\(--lozema-|^none/.test(d.v)).map(d => `${d.sel} { ${d.v} }`)],
+  ['css-layer', 'Stacking order comes from tokens', COMPONENT_CSS, s => decls(s).filter(d => d.k === 'z-index' && !/var\(--lozema-layer|^-?\d$/.test(d.v)).map(d => `${d.sel} { ${d.v} }`)],
+  ['css-physical-side', 'Right to left works by itself: start and end, never left and right', COMPONENT_CSS, s => decls(s).filter(d => !d.ok && (/^(margin|padding|border)-(left|right)|^(left|right)$/.test(d.k) || (/^(text-align|float|clear)$/.test(d.k) && /left|right/.test(d.v)))).map(d => `${d.sel} { ${d.k}: ${d.v} }`)],
+  ['css-theme-name', 'Components never name a theme', COMPONENT_CSS, s => decls(s).filter(d => /data-lz-theme/.test(d.sel)).map(d => d.sel)],
+  ['css-page-selector', 'No styles for one page only', COMPONENT_CSS, s => decls(s).filter(d => /\[data-(page|route)|\.(page|route|view)-(?!head)[\w-]+|body\.(?!rail-only)[\w-]+/.test(d.sel)).map(d => d.sel)],
+  ['css-id-selector', 'No styles for one element only', COMPONENT_CSS, s => decls(s).filter(d => /#[a-z][\w-]*/i.test(d.sel)).map(d => d.sel)],
+  ['css-important', 'Overrides stay rare', COMPONENT_CSS, s => decls(s).filter(d => /!important/.test(d.v)).map(d => `${d.sel} { ${d.k} }`)],
+  ['css-raw-length', 'Sizes come from tokens or the shared parts', COMPONENT_CSS, s => decls(s).filter(d => /^(margin|padding|gap|inset|inline-size|block-size|min-|max-)/.test(d.k) && (d.v.match(/\b\d+(\.\d+)?px\b/g) || []).some(x => parseFloat(x) > 2)).map(d => `${d.sel} { ${d.k}: ${d.v} }`)],
+  ['css-unknown-token', 'Every token used is defined', [...COMPONENT_CSS, ...PAGES, ...SHARED], (s, t) => [...new Set((s.match(/var\(--lozema-[\w-]+(?=[,)])/g) || []).map(x => x.slice(4)))].filter(x => !t.includes(x + ':'))],
+  ['page-style-attribute', 'Pages pass values to shared classes, they do not style', [...PAGES, ...SHARED], s => [...s.matchAll(/style="([^"]*)"/g)].map(m => m[1]).filter(v => v !== '${st}' && !v.split(';').filter(x => x.trim()).every(x => { const m = x.trim().match(/^--([a-z]+):([\s\S]+)$/); return m && PARAMS.includes(m[1]) && !(COLOR.test(m[2])); }))],
+  ['page-style-script', 'Pages do not set styles from code', PAGES, s => [...s.matchAll(/\.style\.(?!setProperty\()(\w+)\s*=[^;]{0,50}|cssText\s*=[^;]{0,50}/g)].map(m => m[0])],
+  ['page-style-tag', 'Pages bring no stylesheet of their own', [...PAGES, ...SHARED], s => (s.match(/<style\b|createElement\(['"]style|insertRule|adoptedStyleSheets/g) || [])],
+  ['page-raw-color', 'Pages contain no colors', PAGES, s => [...s.replace(/<code[\s\S]*?<\/code>/g, '').matchAll(/(?:fill|stroke|color|background)[=:]\s*["'`]?(#[0-9a-f]{3,8}|rgba?\([^)]*\))/gi)].map(m => m[0])],
+  ['page-own-dialog', 'One dialog, one toast, one tooltip: the shared ones', PAGES, s => (s.match(/createElement\(['"]dialog|<dialog\b|\bshowModal\(|(?<![.\w])alert\(|(?<![.\w])confirm\(/g) || [])],
+  ['page-own-icon', 'Icons come from the shared set', PAGES, s => (s.match(/<svg\b/g) || [])],
+  ['page-own-grid', 'Record lists use the shared table', ['app.js'], s => (s.match(/role="grid"|class="grid\b/g) || [])],
+];
+export const lint = (read, only) => { const tokens = read('tokens.css'), out = {}; for (const [id, , files, f] of RULES) { if (only && id !== only) continue; for (const x of files) { const t = read(x); if (t == null) continue; const l = f(t, tokens); if (l.length) out[`${id}|${x}`] = l; } } return out; };
+const disk = n => { const f = path.join(DIR, n); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null; };
+const found = lint(disk), allowed = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : {}; let bad = 0; const report = { rules: RULES.map(([id, why, files]) => ({ id, why, files })), counts: {}, new: {}, selfTest: {} };
+if (process.argv.includes('--write-baseline')) { fs.writeFileSync(BASE, JSON.stringify(Object.fromEntries(Object.entries(found).map(([k, l]) => [k, l.length])), null, 1) + '\n'); console.log('baseline written'); process.exit(0); }
+for (const [k, l] of Object.entries(found)) { const n = allowed[k] || 0; report.counts[k] = { found: l.length, allowed: n }; if (l.length > n) { bad++; report.new[k] = l; console.log(`FAIL ${k}: ${l.length} found, ${n} allowed`); l.slice(0, 12).forEach(x => console.log('   ' + x.slice(0, 150))); } else if (l.length < n) console.log(`NOTE ${k}: ${l.length} found, ${n} allowed. Lower the baseline.`); }
+if (process.argv.includes('--self-test')) {
+  const PLANT = { 'css-raw-color': ['app.css', '.card{color:#123456}'], 'css-token-definition': ['app.css', '.card{--lozema-accent:#123456}'], 'css-font-size': ['app.css', '.card{font-size:17px}'], 'css-font-family': ['app.css', '.card{font-family:Arial}'], 'css-radius': ['app.css', '.card{border-radius:9px}'], 'css-shadow': ['app.css', '.card{box-shadow:0 1px 2px currentColor}'], 'css-layer': ['app.css', '.card{z-index:9999}'], 'css-physical-side': ['app.css', '.card{margin-left:4px}'], 'css-theme-name': ['app.css', '[data-lz-theme=azure-dark] .card{opacity:1}'], 'css-page-selector': ['app.css', '.page-orders .card{opacity:1}'], 'css-id-selector': ['app.css', '#orders{opacity:1}'], 'css-important': ['app.css', '.card{opacity:1!important}'], 'css-raw-length': ['app.css', '.card{padding:13px}'], 'css-unknown-token': ['app.css', '.card{color:var(--lozema-nothing)}'], 'page-style-attribute': ['app.js', '`<div style="margin:3px"></div>`'], 'page-style-script': ['app.js', ';x.style.color = "x";'], 'page-style-tag': ['app.js', '`<style>`'], 'page-raw-color': ['app.js', '`<path fill="#ff0000">`'], 'page-own-dialog': ['app.js', 'x.showModal()'], 'page-own-icon': ['app.js', '`<svg>`'], 'page-own-grid': ['app.js', '`<table role="grid">`'] };
+  for (const [id] of RULES) { const [f, text] = PLANT[id], before = (found[`${id}|${f}`] || []).length, after = (lint(n => n === f ? disk(n) + '\n' + text + '\n' : disk(n), id)[`${id}|${f}`] || []).length, ok = after === before + 1; report.selfTest[id] = ok; if (!ok) { bad++; console.log('FAIL self-test', id, before, after); } }
+  console.log(`self-test: ${Object.values(report.selfTest).filter(Boolean).length} of ${RULES.length} planted violations found`);
+}
+if (!process.env.TARGET) { fs.mkdirSync(path.join(HERE, '../results'), { recursive: true }); fs.writeFileSync(path.join(HERE, '../results/design-lint.json'), JSON.stringify(report, null, 1) + '\n'); }
+console.log(`design-lint: ${RULES.length} rules, ${bad} failed`); process.exit(bad ? 1 : 0);
