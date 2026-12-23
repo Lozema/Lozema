@@ -4,6 +4,11 @@ Every page at https://staging.lozema.com, which asks for the password of the ser
 
 **The right** says who may open a page. The invented people of the examples are `demo-manager`, `demo-editor` and `demo-viewer`; they exist on staging after `first-data`. An administrator opens everything.
 
+The component library and the theme editor stand beside the application, behind the same password of the server and without a sign-in:
+
+- [Component library, Arabic](https://staging.lozema.com/library/ar/index.html) and [English](https://staging.lozema.com/library/en/index.html): every component with its states, its code and its tests
+- [Theme editor, Arabic](https://staging.lozema.com/library/ar/theme-editor.html) and [English](https://staging.lozema.com/library/en/theme-editor.html)
+
 | Page | Address | The right | What to look at |
 | --- | --- | --- | --- |
 | Sign in | [/account/sign-in](https://staging.lozema.com/account/sign-in) | Everyone | Both languages, a wrong password |

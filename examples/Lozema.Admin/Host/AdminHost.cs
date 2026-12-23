@@ -171,6 +171,7 @@ public static class AdminHost
         }
 
         app.UseStaticFiles();
+        app.UseComponentLibrary();
         app.UseRouting();
         app.UseRateLimiter();
         app.UseAuthentication();

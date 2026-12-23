@@ -59,8 +59,8 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **IM-04.3** Advanced components, first group | Yes | Part | Part | Yes | Part | In progress | Print is used. On no page: phone, mask, color, slider, icon, tags, inline edit, tree select, transfer list, filter builder, rich text, event calendar, in-page navigation |
 | **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping. On no page: column filter, import, pivot table, editing in the grid, long lists, trees, donut, gauge, funnel, comments, image viewer, hover card |
-| **IM-06.1** Component library site | Yes | n/a | n/a | Yes | No | Built, not published | Publishing needs the owner |
-| **IM-06.2** Theme editor | Yes | n/a | n/a | Yes | No | Built, not published | Part of the library site |
+| **IM-06.1** Component library site | Yes | n/a | n/a | Yes | Yes | Done | On the private staging server at `/library`. Publishing it to everyone needs the owner |
+| **IM-06.2** Theme editor | Yes | n/a | n/a | Yes | Yes | Done | At `/library/ar/theme-editor.html` on staging |
 
 ## Stage 9: application
 
@@ -78,7 +78,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-04.2** Products list and orders | n/a | Part | Part | Part | Part | In progress | Reservations, warehouses, shipments, returns, the ledger and a screen for new orders |
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. A test of WF-3 in a real browser with the server is missing |
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details and notifications |
-| **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002 confirmed by the owner (proof in `tests/app/audit.test.ts`) |
+| **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002 is proven in `tests/app/audit.test.ts` and still waits for the owner's confirmation |
 | **AD-05.3** Advanced admin patterns | n/a | No | No | No | No | Not started | Split view, report page, dashboard editor, background jobs |
 | **AD-05.4** Invitations and activity for each person | n/a | Yes | Yes | Yes | Part | Done | Invitations work with a copied link until a mail server is set. Sending is tested with a small server in the tests, never with a real one |
 
