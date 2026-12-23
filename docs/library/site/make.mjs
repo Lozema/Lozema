@@ -71,6 +71,7 @@ const page = ({ lang, name, title, body, icon }) => {
 <title>${escape(title)}</title>
 <link rel="stylesheet" href="../assets/lozema-core.css">
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" media="print" href="../assets/lozema-print.css">
 </head>
 <body class="lz-app" data-lz-side="open">
 <a class="lz-skip" href="#main">${w.skip}</a>

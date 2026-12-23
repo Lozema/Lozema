@@ -33,6 +33,11 @@ async function capture(root, sabotage = '') {
           void select.offsetWidth;
           select.style.removeProperty('display');
         }
+        /* A grid measures itself once more about 200 ms after it was made, and drops rows. A picture taken at that moment differs. */
+        if (document.querySelector('.slick-container')) await new Promise(done => {
+          let timer = setTimeout(done, 500);
+          new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 500); }).observe(document.body, { childList: true, subtree: true });
+        });
       });
       for (const theme of THEMES) {
         /* With reduced motion the framework still changes colors over 1 ms, and the old ones stay for some frames until that starts. The picture waits for the end. */
