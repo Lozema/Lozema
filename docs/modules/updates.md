@@ -9,11 +9,17 @@ New versions of modules and of Lozema itself: how a server learns of them, what 
 | Setting | Meaning |
 | --- | --- |
 | `Updates:Publishers:<name>` | The address of the list of releases of a publisher, under the same name as in `Modules:TrustedPublishers`. Its key checks the list. |
+| `Updates:Access:<name>` | The access token that this publisher gave the server, for modules that not everybody may have. A secret: give it as an environment variable or in a file that only the application reads. Empty when anybody may have the modules |
 | `Updates:CoreAddress`, `Updates:CoreKey` | The list of releases of Lozema itself, and the public key that it is signed with |
 | `Updates:CoreChannel` | `Stable` (the usual one), `Beta` or `Development` |
 | `Updates:KeptCopies` | How many copies of its tables each module keeps. Default: 3, at least 1 |
 
-Addresses begin with `https://`. The server sends nothing about itself: it fetches a file, and compares on its own side.
+Addresses begin with `https://`. The server fetches a file and compares on its own side. It sends nothing about itself but the access token, if there is one:
+
+- as `Authorization: Bearer …`, to the host of the list only. A file on another host, or behind a redirect, is fetched without it.
+- never for the list of Lozema itself, which is open to everybody.
+
+When a publisher answers 401 or 403, the page says whom to ask, and everything that is installed goes on.
 
 ## Finding a new version
 
@@ -98,6 +104,8 @@ lozema-module release releases/acme.tasks-1.2.0.lzmod --key acme.private.pem
 ```
 
 4. Put the folder `releases` on any web server with HTTPS: first the package, then `releases.json`.
+
+A list may stand under any path, also one with a version such as `/api/v1/updates/releases.json`. Its files are found beside it. For modules that not everybody may have, the web server compares the token with what this customer may have, and answers 403 for every other package. The list may name them all: a name is no package.
 
 `1.3.0-beta.1` and `-rc.1` go into the channel beta, any other version before a release into development. `--channel` says otherwise. `lozema-module withdraw acme.tasks@1.2.0 --ar … --en …` takes a bad one back.
 

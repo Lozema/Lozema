@@ -124,6 +124,20 @@ Core and React can be used in projects without Serenity. Dependencies point one 
 - **Proposed:** one form with one state, one field list and one rule set. A layout is only a template with places, so Classic and Tabbed never hold a field twice.
 - **Status:** works in the product page pilot with a simulated server. Which layouts stay is decision O-4. Other modules are not covered.
 
+### ADR-16 Two repositories, one domain
+- **Decided by the owner, 2026-12-23:** the public repository Lozema holds the whole core under MIT. One private repository, Lozema-Enterprise, holds the commercial modules and the owner's services, each with its own build, tests, package, version and deployment. The only domain is lozema.com, with the hosts lozema.com, staging.lozema.com and console.lozema.com. Another repository, domain or host needs the owner's approval. This replaces the earlier plan of two private repositories.
+- **The border:** the core works without anything private, also when it is built and tested. Private code uses released packages of the core. The two meet in three signed or open formats, and every address is a setting of the server:
+
+| Meeting point | Direction | Who asks is known by | Described in |
+| --- | --- | --- | --- |
+| List of releases and packages | A server fetches | An access token for each publisher. The core's own list needs none | `docs/modules/updates.md` |
+| Values of features | A server fetches | Its name and the access token | `docs/modules/features.md` |
+| Usage report | A server sends, only with consent | Nobody, on purpose | `docs/usage-report.md` |
+
+- **Proposed form:** these addresses for customers stand under `lozema.com/api/v1/`, and `console.lozema.com` answers the owner only. The way in, the rights and the program are not shared between the two. Addresses, isolation on one server and the move to several: `docs/development/deployment-plan.md`.
+- **Kept by a check:** `tests/boundary/boundary.mjs` refuses private projects, old repository names and hosts that nobody approved.
+- **Status:** the public side of all three works and is tested with receivers and publishers of the tests. The private side does not exist yet.
+
 ## Data
 
 - Every table has an ID, created and changed times in UTC, and the user who did it.

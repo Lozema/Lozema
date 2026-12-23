@@ -24,6 +24,13 @@ public sealed class UpdateServer : IAsyncLifetime
 
     /// <summary>What the publisher delivers, by the name of the file.</summary>
     public ConcurrentDictionary<string, byte[]> Files { get; } = new();
+    /// <summary>What each request said about who asks: the file and the token.</summary>
+    public ConcurrentQueue<(string File, string? Access)> Asked { get; } = new();
+    /// <summary>Files that lead to another address.</summary>
+    public ConcurrentDictionary<string, string> Moved { get; } = new();
+    /// <summary>When it is set, everything but the list of Lozema itself needs it.</summary>
+    public string? Needed { get; set; }
+    public string Address => address;
     public AdminServer App { get; }
     public ModuleManager Manager => App.Services.GetRequiredService<ModuleManager>();
     public ModuleRuntime Runtime => App.Services.GetRequiredService<ModuleRuntime>();
@@ -51,10 +58,16 @@ public sealed class UpdateServer : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
+        Listen();
+        await App.InitializeAsync();
+    }
+
+    /// <summary>Only the publisher, without an application.</summary>
+    public void Listen()
+    {
         listener.Prefixes.Add(address);
         listener.Start();
         _ = Task.Run(AnswerAsync);
-        await App.InitializeAsync();
     }
 
     public async ValueTask DisposeAsync()
@@ -69,7 +82,13 @@ public sealed class UpdateServer : IAsyncLifetime
             try
             {
                 var asked = await listener.GetContextAsync();
-                if (Files.TryGetValue(asked.Request.Url!.AbsolutePath[1..], out var content))
+                var (file, access) = (asked.Request.Url!.AbsolutePath[1..], asked.Request.Headers["Authorization"]);
+                Asked.Enqueue((file, access));
+                if (Needed is not null && file != "core.json" && access != "Bearer " + Needed)
+                    asked.Response.StatusCode = 401;
+                else if (Moved.TryGetValue(file, out var place))
+                    asked.Response.Redirect(place);
+                else if (Files.TryGetValue(file, out var content))
                     await asked.Response.OutputStream.WriteAsync(content);
                 else
                     asked.Response.StatusCode = 404;

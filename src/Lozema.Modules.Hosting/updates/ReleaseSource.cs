@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using Npgsql;
 
@@ -10,8 +12,8 @@ namespace Lozema.Modules.Hosting;
 public sealed record ReleaseSourceState(string Name, ReleaseList? List, DateTime? CheckedDate, string? Problem);
 
 /// <summary>
-/// Fetches the lists of releases and the files in them. It asks only the addresses in the settings, sends nothing about this server, and keeps the last
-/// good list in the database, so that everything but fetching works without a connection.
+/// Fetches the lists of releases and the files in them. It asks only the addresses in the settings, and keeps the last good list in the database, so that
+/// everything but fetching works without a connection. It sends nothing about this server but the access token that a publisher gave it, if there is one.
 /// </summary>
 public sealed partial class ReleaseSource(ModuleStore store, IHttpClientFactory clients, IOptions<ModuleOptions> modules, IOptions<UpdateOptions> updates, ILogger<ReleaseSource> log)
 {
@@ -28,13 +30,13 @@ public sealed partial class ReleaseSource(ModuleStore store, IHttpClientFactory 
     {
         var good = 0;
         await using var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false);
-        foreach (var (name, address, key) in Addresses())
+        foreach (var (name, address, key, access) in Addresses())
         {
             string? problem = null;
             try
             {
                 using var target = new MemoryStream();
-                await FetchAsync(address, target, ReleaseList.LargestFile, cancellationToken).ConfigureAwait(false);
+                await FetchAsync(address, target, ReleaseList.LargestFile, access, cancellationToken).ConfigureAwait(false);
                 var content = target.ToArray();
                 var list = ReleaseList.Read(content, key);
                 // Never an older one, which could hide that a release was withdrawn.
@@ -94,22 +96,36 @@ public sealed partial class ReleaseSource(ModuleStore store, IHttpClientFactory 
         var most = release.Id == Release.CoreId ? LargestCoreFile : ModulePackage.LargestFile;
         if (release.Size > most)
             throw new ModuleRefusalException(ModuleObstacles.NotFetched, $"The file is larger than {most / 1_000_000} MB.");
-        var address = Addresses().Find(one => one.Name == source).Address ?? throw new ModuleRefusalException(ModuleObstacles.NotFound);
+        var (_, address, _, access) = Addresses().Find(one => one.Name == source);
+        if (address is null)
+            throw new ModuleRefusalException(ModuleObstacles.NotFound);
+        var file = new Uri(address, release.File);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        var size = await FetchAsync(new Uri(address, release.File), target, release.Size, cancellationToken, hash).ConfigureAwait(false);
+        var size = await FetchAsync(file, target, release.Size, IsBeside(address, file) ? access : "", cancellationToken, hash).ConfigureAwait(false);
         if (size != release.Size || Convert.ToHexStringLower(hash.GetHashAndReset()) != release.Checksum)
             throw new ModuleRefusalException(ModuleObstacles.NotFetched, "The file differs from what the list says.");
     }
 
-    internal async Task<long> FetchAsync(Uri address, Stream target, long most, CancellationToken cancellationToken, IncrementalHash? hash = null)
+    /// <summary>A list may name files on another server, which must not learn the token.</summary>
+    private static bool IsBeside(Uri list, Uri file) => Uri.Compare(list, file, UriComponents.SchemeAndServer, UriFormat.SafeUnescaped, StringComparison.OrdinalIgnoreCase) == 0;
+
+    /// <param name="access">The token that the publisher gave this server. Empty when anybody may have the file. A redirect does not take it along.</param>
+    internal async Task<long> FetchAsync(Uri address, Stream target, long most, string access, CancellationToken cancellationToken, IncrementalHash? hash = null)
     {
         // Without a secure connection only from the same machine, for development.
         if (address.Scheme != Uri.UriSchemeHttps && !(address.Scheme == Uri.UriSchemeHttp && address.IsLoopback))
             throw new ModuleRefusalException(ModuleObstacles.NotFetched, "The address does not begin with https://.");
+        if (!access.All(sign => sign is > ' ' and <= '~'))
+            throw new ModuleRefusalException(ModuleObstacles.NotFetched, "The access token in the settings holds a sign that no token has.");
         try
         {
             using var client = clients.CreateClient(ClientName);
-            using var answer = await client.GetAsync(address, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            using var question = new HttpRequestMessage(HttpMethod.Get, address);
+            if (access.Length > 0)
+                question.Headers.Authorization = new AuthenticationHeaderValue("Bearer", access);
+            using var answer = await client.SendAsync(question, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            if (answer.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+                throw new ModuleRefusalException(ModuleObstacles.NotFetched, $"{address.Host} does not give this to this server ({(int)answer.StatusCode}). Ask the publisher about your access.");
             if (!answer.IsSuccessStatusCode)
                 throw new ModuleRefusalException(ModuleObstacles.NotFetched, $"{address.Host} answered {(int)answer.StatusCode}.");
             await using var source = await answer.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
@@ -131,12 +147,12 @@ public sealed partial class ReleaseSource(ModuleStore store, IHttpClientFactory 
         }
     }
 
-    private List<(string Name, Uri Address, string Key)> Addresses()
+    private List<(string Name, Uri Address, string Key, string Access)> Addresses()
     {
         // A publisher without a key could not prove anything.
-        var all = updates.Value.Publishers.Where(one => modules.Value.TrustedPublishers.ContainsKey(one.Key)).Select(one => (one.Key, one.Value, modules.Value.TrustedPublishers[one.Key])).ToList();
+        var all = updates.Value.Publishers.Where(one => modules.Value.TrustedPublishers.ContainsKey(one.Key)).Select(one => (one.Key, one.Value, modules.Value.TrustedPublishers[one.Key], updates.Value.Access.GetValueOrDefault(one.Key, ""))).ToList();
         if (updates.Value.CoreAddress is { } core && updates.Value.CoreKey.Length > 0)
-            all.Add((Release.CoreId, core, updates.Value.CoreKey));
+            all.Add((Release.CoreId, core, updates.Value.CoreKey, ""));
         return all;
     }
 
