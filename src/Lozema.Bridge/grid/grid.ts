@@ -12,6 +12,7 @@ export interface GridColumn {
 export interface GridView {
   getPagingInfo?(): { rowsPerPage?: number; actualRowsPerPage?: number; page?: number; totalCount?: number | null };
   getGrouping?(): unknown[] | null;
+  setItems?(items: unknown[], idProperty?: string | boolean): void;
 }
 
 /** The part of the framework's list view that makes groups. */
@@ -36,6 +37,7 @@ export interface Grid {
   getActiveCellNode(): HTMLElement | null;
   setActiveCell(row: number, cell: number): void;
   invalidate(): void;
+  render(): void;
   resizeCanvas(): void;
   readonly onActiveCellChanged: GridEvent<unknown>;
   readonly onSelectedRowsChanged: GridEvent<unknown>;

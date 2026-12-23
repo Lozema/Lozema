@@ -2,9 +2,9 @@
 import { formatDateTime, formatNumber, fromMoment, isLanguage, type Reader } from '@lozema/core';
 import { LozemaProvider } from '@lozema/react';
 import { localText, serviceCall, stringFormat, type ServiceError, type ServiceResponse } from '@serenity-is/corelib';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 
 export const say = (key: string): string => localText(key);
 
@@ -18,14 +18,17 @@ export const momentText = (moment: string): string => { const { date, time } = f
 
 export const inPage = (content: ReactNode) => <LozemaProvider {...reader} dates={{ timeZone: zone }}>{content}</LozemaProvider>;
 
+/* One place for all cells: a new root for each would listen to every event of the page again, which took most of the time of a list. */
+const place = document.createElement('div');
+let root: Root | undefined;
+let turn = 0;
+
 /** Draws components once, for a cell of the framework's grid. Nothing of React stays behind, so the grid may drop the cell. */
 export function drawn(content: ReactNode): DocumentFragment {
-  const place = document.createElement('div');
-  const root = createRoot(place);
-  flushSync(() => root.render(inPage(content)));
-  const result = document.createRange().createContextualFragment(place.innerHTML);
-  root.unmount();
-  return result;
+  root ??= createRoot(place);
+  /* With a new key nothing of the last cell is used again. */
+  flushSync(() => root!.render(<Fragment key={++turn}>{inPage(content)}</Fragment>));
+  return document.createRange().createContextualFragment(place.innerHTML);
 }
 
 /** What stands above the rows of a group: the column, the value and how many of its rows are on this page. */
