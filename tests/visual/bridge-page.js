@@ -17,6 +17,8 @@
     'Controls.Pager.NoRowStatus': t('لا توجد سجلات', 'No records'),
     'Controls.Pager.PageStatus': t('الطلبات من {from} إلى {to} من {total}', 'Showing {from} to {to} of {total} orders'),
     'Controls.Pager.DefaultStatus': t('الطلبات من {from} إلى {to} من {total}', 'Showing {from} to {to} of {total} orders'),
+    'Validation.Required': t('اكتب قيمة في هذا الحقل', 'Fill in this field'),
+    'Validation.Decimal': t('اكتب رقمًا', 'Enter a number'),
     'Controls.SelectEditor.EmptyItemText': t('اختر', 'select'),
   });
 
@@ -53,7 +55,7 @@
         e.value = 1250.5;
         e.domNode.classList.add('error');
         e.domNode.setAttribute('aria-invalid', 'true');
-        mark.innerHTML = `<label class="error" title="${t('السعر أكبر من الحد', 'The price is above the limit')}"></label>`;
+        mark.innerHTML = `<span class="error">${t('السعر أكبر من الحد', 'The price is above the limit')}</span>`;
       });
       field(form, t('الكمية', 'Quantity'), S.IntegerEditor, {}, e => { e.value = 12; });
       field(form, t('الحالة', 'Status'), combo(), {}, e => { e.value = '2'; });
@@ -68,6 +70,30 @@
       field(form, t('مخفي', 'Hidden'), S.BooleanEditor);
       field(form, t('إشعارات', 'Notifications'), S.BooleanEditor, { switch: true }, e => { e.domNode.classList.add('s-switch'); e.value = true; });
       field(form, t('نشرة البريد', 'Newsletter'), S.BooleanEditor, {}, e => { e.domNode.classList.add('s-switch'); });
+    },
+    /* A form as the server describes it from a C# class: tabs, sections, a hint, a condition, and the errors of a first try to save. */
+    form() {
+      const item = (name, ar, en, editorType, more = {}) => ({ name, title: t(ar, en), editorType, ...more });
+      const [general, stock, shipping] = [t('عام', 'General'), t('المخزون', 'Stock'), t('الشحن', 'Shipping')];
+      const main = { tab: general, category: t('بيانات المنتج', 'Product details') };
+      const more = { tab: general, category: stock, collapsible: true };
+      const StatusEditor = combo();
+      const form = document.createElement('form');
+      at('fields').append(form);
+      const element = form.appendChild(document.createElement('div'));
+      window.productForm = new S.PropertyGrid({ element, idPrefix: 'Product_', mode: 1, value: { Code: 'LZ-10760', Active: true }, items: [
+        item('Name', 'اسم المنتج', 'Product name', 'String', { ...main, required: true, maxLength: 80 }),
+        item('Code', 'الرمز', 'Code', 'String', { ...main, hint: t('يظهر في الفاتورة ولا يتكرر', 'Shown on the invoice, never used twice') }),
+        item('Status', 'الحالة', 'Status', StatusEditor, { ...main, required: true }),
+        item('Price', 'السعر', 'Price', 'Decimal', { ...main, required: true, editorParams: { minValue: '0', maxValue: '999999.99' } }),
+        item('Active', 'نشط', 'Active', 'Boolean', main),
+        item('Quantity', 'الكمية', 'Quantity', 'Integer', { ...more, hint: t('الموجود في المخزن الآن', 'In the warehouse now') }),
+        item('Tracked', 'تنبيه عند النقص', 'Warn when low', 'Boolean', more),
+        item('Lowest', 'أقل كمية', 'Lowest quantity', 'Integer', { ...more, required: true, visibleWhen: [{ field: 'Tracked' }] }),
+        item('Weight', 'الوزن بالكيلو', 'Weight in kg', 'Decimal', { tab: shipping, category: t('الطرد', 'Parcel'), required: true }),
+      ] });
+      window.productCheck = new S.Validator(form, S.validateOptions({ invalidHandler() {} }));
+      window.productCheck.form();
     },
     actions() {
       const none = () => {};
