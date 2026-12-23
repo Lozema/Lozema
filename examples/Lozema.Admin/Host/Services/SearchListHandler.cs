@@ -151,8 +151,11 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
         {
             var name = query.AddParam(word).Name;
             BaseCriteria anyField = isCopied ? new Criteria($"T0.\"SearchText\" LIKE {ArabicSearch.PatternFunction}({name})") : Criteria.Empty;
+            // The indexes hold groups of three letters. For less they return every row, one after the other, so the text is written in a
+            // way that no index has, and PostgreSQL reads the table with several processes instead.
+            var withoutIndex = word.Length < 3 ? " || ''" : "";
             foreach (var text in isCopied ? OtherTexts : searched)
-                anyField |= new Criteria($"{ArabicSearch.TextFunction}({text}) LIKE {ArabicSearch.PatternFunction}({name})");
+                anyField |= new Criteria($"({ArabicSearch.TextFunction}({text}){withoutIndex}) LIKE {ArabicSearch.PatternFunction}({name})");
             everyWord &= ~anyField;
         }
 
