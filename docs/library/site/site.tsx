@@ -2,11 +2,14 @@
 import { isLanguage, startShell } from '@lozema/core';
 import { CopyButton, LozemaProvider, PageHeader, Toasts } from '@lozema/react';
 import { createRoot } from 'react-dom/client';
+import { ThemeEditor } from '../../theme-editor/ThemeEditor';
 import { themeNames } from './themes.mjs';
 import * as samples from './samples';
 import type { Sample } from './samples';
 // oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
 import './site.css';
+// oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
+import '../../theme-editor/editor.css';
 
 interface PartData {
   name: string;
@@ -66,5 +69,8 @@ function PartPage({ data, language }: { data: PartData; language: 'ar' | 'en' })
 
 const place = document.querySelector<HTMLElement>('[data-part]');
 const { lang } = document.documentElement;
-if (place) createRoot(place).render(<PartPage language={isLanguage(lang) ? lang : 'ar'} data={JSON.parse(place.nextElementSibling?.textContent ?? '') as PartData} />);
+const language = isLanguage(lang) ? lang : 'ar';
+if (place) createRoot(place).render(<PartPage language={language} data={JSON.parse(place.nextElementSibling?.textContent ?? '') as PartData} />);
+const editor = document.querySelector('[data-theme-editor]');
+if (editor) createRoot(editor).render(<ThemeEditor language={language} />);
 startShell();
