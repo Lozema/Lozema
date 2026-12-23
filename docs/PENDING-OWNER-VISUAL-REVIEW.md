@@ -24,7 +24,25 @@ The owner reviews the whole application once, after the implementation (decided 
 
 ## Open
 
-No entry yet.
+### 3. Which notices also go by email at first
+
+![Arabic](review/3-notice-choices-ar.png) ![English](review/3-notice-choices-en.png)
+
+- **Where:** https://staging.lozema.com/account/notices/choices
+- **Question:** may every notice stay inside the application until a person asks for email?
+- **Built meanwhile:** yes. Each person chooses alone, and email starts off, so that nobody receives letters without asking.
+- **Other way:** email on from the start for changes of rights and ended sessions, because they concern security. One value in `NoticeKinds.cs`.
+- **Task and pull request:** IM-03.3 and AD-05.1, #126
+
+### 4. Settings of the system as three lines in the menu
+
+![Arabic](review/4-settings-pages-ar.png) ![English](review/4-settings-pages-en.png)
+
+- **Where:** https://staging.lozema.com/settings/company
+- **Question:** may system settings, company details and outgoing email stay three lines in the menu?
+- **Built meanwhile:** three lines, because each page is then found by its name in the menu and in the search.
+- **Other way:** one line "System settings" with three tabs. The menu becomes shorter, and two of the pages need one more click.
+- **Task and pull request:** AD-05.1, #PRN
 
 ## Decided
 
