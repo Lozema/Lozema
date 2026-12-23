@@ -7,6 +7,7 @@ const isPhone = matchMedia('(max-width: 767px)').matches;
 const LINE = 26;
 const AROUND_LINES = 16;
 const BORDERS = 2;
+const PAGE_SIZE = 'lozema-page-size';
 
 /** How much of the width the scroll bar of a list takes. */
 function scrollBar(): number {
@@ -65,6 +66,23 @@ export abstract class FilteredGrid<Item, Filters, Options extends { filters: Fil
     return isPhone ? { ...options, forceFitColumns: true, rowHeight: this.phoneLines().length * LINE + AROUND_LINES } : options;
   }
   get isPhone(): boolean { return isPhone; }
+
+  /** The number of rows that the reader chose last, on this device and for every list. */
+  protected override getViewOptions(): ReturnType<EntityGrid<Item>['getViewOptions']> {
+    const options = super.getViewOptions();
+    const kept = Number(localStorage.getItem(PAGE_SIZE));
+    return kept > 0 ? { ...options, rowsPerPage: kept } : options;
+  }
+  protected override afterInit() {
+    super.afterInit();
+    let known = this.view.getPagingInfo().rowsPerPage;
+    this.view.onPagingInfoChanged.subscribe((_, args) => {
+      const { rowsPerPage } = args!.pagingInfo;
+      if (rowsPerPage === known) return;
+      known = rowsPerPage;
+      localStorage.setItem(PAGE_SIZE, String(rowsPerPage));
+    });
+  }
 
   protected override getButtons(): ToolButton[] { return []; }
   protected override createQuickSearchInput() { /* see getButtons */ }

@@ -66,7 +66,7 @@
         }
         @foreach (var item in group)
         {
-          <a href="@Url.Content(item.Address)" aria-current="@Current(item.Address)" data-lz-other="@ShellLook.InOtherLanguage(Registry, item.Name)">@LozemaIcons.Of(item.Icon)<span>@item.Name.ToString(Texts)</span></a>
+          <a href="@Url.Content(item.Address)" aria-current="@Current(item.Address)" data-lz-other="@ShellLook.InOtherLanguage(Registry, item.Name)" data-lz-words="@item.Words">@LozemaIcons.Of(item.Icon)<span>@item.Name.ToString(Texts)</span></a>
         }
       }
     </nav>
