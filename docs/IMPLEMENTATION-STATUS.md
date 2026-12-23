@@ -35,7 +35,8 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | AD-01.2 Migrations and fictional data | Done | [#14](https://github.com/ornev-tech/Lozema/pull/14); `examples/Lozema.Admin/Migrations/`, command `demo-data`; `tests/dotnet/Lozema.Admin.Tests/DatabaseTests.cs` goes back and forward over each migration |
 | AD-01.3 Arabic search in the database | Done | [#17](https://github.com/ornev-tech/Lozema/pull/17); `src/Lozema.AspNetCore/search/`; `tests/dotnet/Lozema.Admin.Tests/SearchTests.cs` runs the shared `cases.json` |
 | AD-02.1 Sign-in, sessions and account | In progress | [#21](https://github.com/ornev-tech/Lozema/pull/21): server sessions, sign-out everywhere, limits on tries, password change: `Modules/Administration/Account/`, `AccountTests.cs`. **Missing:** the page for name and email and the final design of these pages, which need the property form (IM-05.3) |
-| AD-02.2 Second factor | In progress | Codes of an app and recovery codes: `Modules/Administration/SecondFactor/`, `SecondFactorTests.cs`. **Missing:** a picture code (QR) to scan, the final design, and passkeys, which the plan leaves for later |
+| AD-02.2 Second factor | In progress | [#22](https://github.com/ornev-tech/Lozema/pull/22): codes of an app and recovery codes: `Modules/Administration/SecondFactor/`, `SecondFactorTests.cs`. **Missing:** a picture code (QR) to scan, the final design, and passkeys, which the plan leaves for later |
+| AD-02.3 Users, roles and permissions | In progress | Services for people, roles and rights with the rules of SEC-06 and SEC-07: `Modules/Administration/Access/`, `AccessRulesTests.cs`. **Missing:** the screens (IM-05.2, IM-05.3), the password again before a change of access (SEC-15), a forced new password after an administrator set one, and global search |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
 ## Workstreams and the folders they own
@@ -53,7 +54,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 ## Not real yet
 
 - The preview in `study/v1/haly-theme` is a prototype: its data, permissions, uploads and saving are simulated.
-- The server has accounts, roles, rights and a plain sign-in page, and no business data. Saving people and roles is AD-02.3. The sign-in, session and password pages are plain forms until the property form exists.
+- The server has accounts, roles, rights and a plain sign-in page, and no business data. People, roles and rights can be saved through services, without screens. The sign-in, session and password pages are plain forms until the property form exists.
 - F-002 blocks the Design Freeze until it is proven on audit records saved by the real application.
 - Not tested: Safari, Firefox, real phones, screen readers (QA-02.1).
 

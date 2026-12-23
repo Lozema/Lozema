@@ -44,6 +44,10 @@ public sealed class UserRow : LoggingRow<UserRow.RowFields>, IIdRow, INameRow, I
     [DisplayText("نشط"), NotNull, Insertable(false)]
     public short? IsActive { get => fields.IsActive[this]; set => fields.IsActive[this] = value; }
 
+    /// <summary>A new password on its way in. It is never stored or sent out; only its hash is kept.</summary>
+    [DisplayText("كلمة المرور"), Size(256), NotMapped, MinSelectLevel(SelectLevel.Never)]
+    public string? Password { get => fields.Password[this]; set => fields.Password[this] = value; }
+
     /// <summary>The language the person chose, "ar" or "en". Empty until the first choice.</summary>
     [DisplayText("اللغة"), Size(5), Insertable(false), Updatable(false)]
     public string? Language { get => fields.Language[this]; set => fields.Language[this] = value; }
@@ -68,6 +72,7 @@ public sealed class UserRow : LoggingRow<UserRow.RowFields>, IIdRow, INameRow, I
         public StringField PasswordHash = null!;
         public StringField PasswordSalt = null!;
         public Int16Field IsActive = null!;
+        public StringField Password = null!;
         public StringField Language = null!;
     }
 }

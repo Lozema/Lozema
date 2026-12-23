@@ -32,6 +32,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Database:MigrateOnStart` | On in development. Elsewhere the server refuses to start on a database that is behind |
 | `Database:AllowDemoData` | Allows the command `demo-data`. On in development. Never set it for a database with real people |
 | `DataProtection:FolderPath` | Where the keys that protect cookies are kept. Needed when more than one server runs, or people are signed out at each restart. **Keep and back up this folder:** without it the second step of everyone stops working, and only recovery codes help |
+| `UploadSettings:Path` | A folder the application may write to, `App_Data/upload` by default. It is made at the first save, although nothing is uploaded yet |
 | `UseForwardedHeaders` | On behind a proxy that ends HTTPS |
 
 ## Commands
@@ -80,6 +81,8 @@ People can turn on a second step with any authenticator app. The secret is encry
 
 - Rights come from roles. The role `administrator` has every right; no username is special.
 - Each service states its right with `ServiceAuthorize`. A test calls every service without rights and fails when one answers.
+- `AccessRules` guards every change of access: nobody changes their own, nobody touches or gives more rights than they have, and one active administrator always remains. A new service that changes access goes through it.
+- People are switched off, never deleted.
 - Times are stored as `timestamptz` in UTC.
 
 ## Tests
