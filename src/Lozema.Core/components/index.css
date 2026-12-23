@@ -16,5 +16,6 @@
 @import "./shell/page-head.css";
 @import "./search/search.css";
 @import "./content/content.css";
+@import "./charts/charts.css";
 @import "./forms/form.css";
 @import "./filters/filter.css";
