@@ -498,6 +498,7 @@
       "DeleteOne": "Delete {0}?",
       "KeepOne": "Keep product",
       "Pictures": "Pictures",
+      "PicturesOf": "Pictures of {0}",
       "PicturesHelp": "The first picture is the main one. Every change here is saved at once.",
       "PicturesLater": "Save the product first, then add its pictures.",
       "NoPictures": "The pictures could not be read",

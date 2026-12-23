@@ -4,7 +4,7 @@ export interface Picture { PictureId: number; Name: string; Size: number; Width:
 export const KINDS = 'image/png,image/jpeg,image/webp';
 export const MOST = 10;
 /** Of the chosen file. What is sent is much smaller. */
-export const LARGEST_FILE = 25_000_000;
+export const LARGEST_FILE = 25 * 1_048_576;
 /** In pixels: sharp over the whole width of a large screen, and about 200 KB. */
 export const LONGEST_SIDE = 1600;
 

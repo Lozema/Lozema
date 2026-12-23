@@ -183,7 +183,7 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
       {SECTION_NAMES.map(name => createPortal(sections[name], places[name], name))}
       {createPortal(
         <FormSection title={text('Pictures')} description={text(product ? 'PicturesHelp' : 'PicturesLater')}>
-          {product ? <div className="lz-wide"><Suspense fallback={<Skeleton />}><ProductPictures productId={product.ProductId} /></Suspense></div> : null}
+          {product ? <div className="lz-wide"><Suspense fallback={<Skeleton />}><ProductPictures productId={product.ProductId} name={nameIn(reader.language, product)} /></Suspense></div> : null}
         </FormSection>,
         places.pictures,
       )}
