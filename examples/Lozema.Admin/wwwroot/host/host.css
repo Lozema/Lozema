@@ -127,6 +127,9 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 }
 /* A record as a card, on a phone. */
 .slick-row > .slick-cell.host-card-cell { padding-block: var(--lozema-space-2); line-height: 1.625rem; }
+/* A menu of a row opens inside its cell, so it must not take the line height of the row. */
+.slick-row > .slick-cell.host-actions-cell { line-height: normal; text-overflow: clip; }
+.host-actions-cell > span { display: grid; block-size: 100%; place-items: center; }
 .host-card-cell > div > div { display: flex; gap: var(--lozema-space-3); justify-content: space-between; block-size: 1.625rem; }
 .host-card-cell > div > div > * { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .host-card-cell > div > div > :last-child:not(:first-child) { flex: none; }
