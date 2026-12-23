@@ -10,6 +10,7 @@
     ".": "./dist/lozema-bridge.js",
     "./lists": { "types": "./lists.ts", "default": "./dist/lozema-bridge-lists.js" },
     "./react": { "types": "./react/index.ts", "default": "./dist/lozema-bridge-react.js" },
+    "./rows": { "types": "./rows.ts", "default": "./dist/lozema-bridge-rows.js" },
     "./global.js": "./dist/lozema-bridge.global.js",
     "./styles.css": "./dist/lozema-bridge.css",
     "./print.css": "./dist/lozema-bridge-print.css",

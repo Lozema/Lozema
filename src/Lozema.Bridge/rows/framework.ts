@@ -1,0 +1,70 @@
+import type { Grid, GridColumn } from '../grid/grid.ts';
+
+/* The parts of the framework's list that this folder uses. Only public members, and the protected ones it offers for views that load their rows in another way. */
+
+interface Event<Args> {
+  subscribe(handler: (e: { preventDefault?(): void; stopImmediatePropagation?(): void } & Event<unknown>, args: Args) => void): void;
+}
+export type Item = Record<string, unknown>;
+
+export interface EditedColumn extends GridColumn {
+  id: string;
+  field: string;
+  name?: string;
+  editor?: unknown;
+}
+export interface RowsGrid extends Omit<Grid, 'getColumns' | 'setOptions'> {
+  getColumns(): EditedColumn[];
+  setOptions(options: { editable?: boolean; autoEdit?: boolean; asyncEditorLoading?: boolean; editCommandHandler?: (item: Item, column: EditedColumn, command: EditCommand) => void }): void;
+  getActiveCell(): { row: number; cell: number } | null;
+  getEditorLock(): { isActive(): boolean; commitCurrentEdit(): boolean; cancelCurrentEdit(): boolean };
+  getViewport(): { top: number; bottom: number };
+  setCellCssStyles(key: string, rows: Record<number, Record<string, string>>): void;
+  scrollRowIntoView(row: number): void;
+  readonly onScroll: Event<unknown>;
+  readonly onKeyDown: Event<{ row: number; cell: number }>;
+  readonly onBeforeEditCell: Event<{ item: Item; column: EditedColumn }>;
+  readonly onValidationError: Event<{ cellNode: HTMLElement; validationResults: { msg?: string } }>;
+}
+export interface EditCommand {
+  serializedValue: unknown;
+  prevSerializedValue: unknown;
+}
+export interface RowsView {
+  rowsPerPage: number;
+  populate(): unknown;
+  getItems(): Item[];
+  getItem(row: number): Item | undefined;
+  getItemById(id: unknown): Item | undefined;
+  getRowById(id: unknown): number | undefined;
+  getIdPropertyName(): string;
+  setItems(items: Item[], isNew?: boolean): void;
+  updateItem(id: unknown, item: Item): void;
+  getPagingInfo(): { totalCount?: number | null; loading?: unknown; error?: string | null };
+  readonly onDataLoaded: Event<unknown>;
+  readonly onDataChanged: Event<unknown>;
+  readonly onRowsChanged: Event<unknown>;
+  readonly onRowCountChanged: Event<unknown>;
+}
+/** A list of the framework, such as `EntityGrid`. */
+export interface List {
+  readonly domNode: HTMLElement;
+  readonly slickGrid: unknown;
+  readonly view: unknown;
+}
+export const gridOf = (list: List) => list.slickGrid as RowsGrid;
+export const viewOf = (list: List) => list.view as RowsView;
+export const isArabic = (at: Element) => at.closest('[lang]')?.getAttribute('lang')?.startsWith('ar') ?? true;
+
+/** Does something that draws the rows anew. The active cell is then another element, and gets the focus that the old one had. */
+export function keepFocus(grid: RowsGrid, draw: () => void): void {
+  const had = grid.getContainerNode().contains(document.activeElement);
+  draw();
+  if (had) focusCell(grid);
+}
+export function focusCell(grid: RowsGrid): void {
+  const cell = grid.getActiveCellNode();
+  if (!cell) return;
+  cell.tabIndex = 0;
+  cell.focus({ preventScroll: true });
+}
