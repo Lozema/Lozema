@@ -7,6 +7,7 @@ import * as Choices from '@lozema/react/advanced-choices';
 import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
+import * as Rich from '@lozema/react/rich-text';
 import { useState, type ReactNode } from 'react';
 
 type Words = (ar: string, en: string) => string;
@@ -689,4 +690,10 @@ export const FilterBuilder: Sample = ({ t }) => {
       <p><code className="lz-ltr">{Choices.isFilterComplete(filter) ? JSON.stringify(Choices.toCriteria(filter, fields)) : '...'}</code></p>
     </>
   );
+};
+
+/* ---------- formatted text ---------- */
+export const RichTextEditor: Sample = ({ t }) => {
+  const [text, setText] = useState(t('<p>ظهر <strong>شبكي</strong> وارتفاع قابل للتعديل.</p><p>Weight 12 kg</p>', '<p>A <strong>mesh</strong> back and an adjustable height.</p><p>الوزن 12 كجم</p>'));
+  return <L.Field label={t('وصف المنتج', 'Description of the product')}><Rich.RichTextEditor value={text} onChange={setText} /></L.Field>;
 };
