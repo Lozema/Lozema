@@ -1,4 +1,5 @@
 using System.Reflection;
+using Lozema.Admin.Host.Services;
 
 namespace Lozema.Admin.Audit;
 
@@ -43,15 +44,8 @@ public sealed class AuditNamesReader(ITypeSource types, IPermissionKeyLister rig
             Name = texts.TryGet($"Db.{row.GetFields().LocalTextPrefix}.EntitySingular") ?? row.GetFields().RowIdentifier,
             Fields = fields.ToDictionary(field => field.PropertyName ?? field.Name, field => field.GetTitle(texts)),
             Values = fields.Where(field => field is IEnumTypeField { EnumType: not null })
-                .ToDictionary(field => field.PropertyName ?? field.Name, field => (IReadOnlyDictionary<string, string>)ValuesOf(((IEnumTypeField)field).EnumType!)),
+                .ToDictionary(field => field.PropertyName ?? field.Name, field => (IReadOnlyDictionary<string, string>)EnumNames.Of(((IEnumTypeField)field).EnumType!, texts)),
         };
-    }
-
-    private Dictionary<string, string> ValuesOf(Type list)
-    {
-        var key = list.GetCustomAttribute<EnumKeyAttribute>()?.Value ?? list.FullName;
-        return list.GetFields(BindingFlags.Public | BindingFlags.Static).Where(value => value.IsLiteral && value.FieldType == typeof(string))
-            .ToDictionary(value => (string)value.GetRawConstantValue()!, value => texts.TryGet($"Enums.{key}.{value.Name}") ?? value.Name);
     }
 
     private Dictionary<string, string> TextsOf(Type group) => group.GetFields(BindingFlags.Public | BindingFlags.Static)

@@ -95,3 +95,40 @@ public static class SalesTexts
     public static readonly LocalText StatusChanged = "تغيّرت الحالة منذ آخر مرة عُرضت فيها.";
     public static readonly LocalText InvalidStep = "لا يمكن نقل الطلب إلى هذه الحالة.";
 }
+
+/// <summary>The words of the pages of orders. A page reads them as <c>Site.Orders.*</c>.</summary>
+[NestedLocalTexts(Prefix = "Site.Orders.")]
+public static class OrderTexts
+{
+    public static readonly LocalText Title = "الطلبات";
+    public static readonly LocalText Order = "الطلب";
+    public static readonly LocalText Search = "بحث";
+    public static readonly LocalText SearchHint = "العميل أو رقم الطلب";
+    public static readonly LocalText From = "من تاريخ";
+    public static readonly LocalText To = "إلى تاريخ";
+    public static readonly LocalText Clear = "مسح التصفية";
+    public static readonly LocalText All = "الكل";
+    public static readonly LocalText Product = "المنتج";
+    public static readonly LocalText DeletedProduct = "منتج محذوف";
+    public static readonly LocalText LineTotal = "المجموع";
+    public static readonly LocalText Summary = "الملخص";
+    public static readonly LocalText Subtotal = "المجموع قبل الضريبة";
+    public static readonly LocalText Tax = "الضريبة";
+    public static readonly LocalText StepDone = "تم";
+    public static readonly LocalText StepNow = "الحالية";
+    public static readonly LocalText StepLater = "لاحقًا";
+    public static readonly LocalText StartPacking = "بدء التجهيز";
+    public static readonly LocalText ConfirmShipping = "تأكيد الشحن";
+    public static readonly LocalText ConfirmDelivery = "تأكيد التسليم";
+    public static readonly LocalText Cancel = "إلغاء الطلب";
+    public static readonly LocalText CancelQuestion = "إلغاء الطلب {0}؟";
+    /// <summary>Exactly what happens today. It changes when the owner decides about the stock and the message to the customer.</summary>
+    public static readonly LocalText CancelMeaning = "لا يمكن الرجوع عن الإلغاء. لا تتغير كمية المخزون ولا يُبلَّغ العميل تلقائيًا.";
+    public static readonly LocalText Keep = "إبقاء الطلب";
+    public static readonly LocalText Cancelled = "أُلغي هذا الطلب";
+    public static readonly LocalText CancelledMeaning = "لا يُحسب ضمن المبيعات.";
+    public static readonly LocalText NowIs = "حالة الطلب الآن: {0}";
+    public static readonly LocalText Undo = "تراجع";
+    public static readonly LocalText Reload = "عرض آخر نسخة";
+    public static readonly LocalText NotSaved = "لم تُحفظ الحالة";
+}

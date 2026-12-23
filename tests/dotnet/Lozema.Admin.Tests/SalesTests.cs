@@ -310,6 +310,29 @@ public sealed class SalesTests(AdminServer server)
     private static Task<int> ProductAsync(HttpClient browser, int category, string name, Dictionary<string, object>? more = null) =>
         IdAsync(browser, "Product/Create", new { Entity = new Dictionary<string, object>(more ?? []) { ["Code"] = NewCode(), ["ArabicName"] = name, ["CategoryId"] = category, ["Price"] = 10 } });
 
+    [Fact]
+    public async Task The_pages_of_orders_need_the_right_and_say_what_the_reader_may_do()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var id = await OrderAsync("new", await ProductAsync(admin, await CategoryAsync(admin, "فئة الصفحة"), "منتج الصفحة"));
+        using var viewer = await WithRightsAsync("test-order-page", OrderPermissions.View);
+        using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
+        foreach (var address in new[] { "/orders", $"/orders/{id}" })
+        {
+            Assert.NotEqual(HttpStatusCode.OK, await OpenAsync(stranger, address));
+            var page = await viewer.GetStringAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
+            Assert.Contains("\"MayChange\":false,\"MayCancel\":false", page, StringComparison.Ordinal);
+            Assert.Contains("\"shipped\":", page, StringComparison.Ordinal);
+        }
+        Assert.Equal(HttpStatusCode.NotFound, await OpenAsync(viewer, "/orders/999999"));
+
+        static async Task<HttpStatusCode> OpenAsync(HttpClient browser, string address)
+        {
+            using var answer = await browser.GetAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
+            return answer.StatusCode;
+        }
+    }
+
     /// <summary>Orders arrive from outside, so there is no service that adds one.</summary>
     private async Task<int> OrderAsync(string status, int product) => await server.Database.ReadAsync<int>($"""
         WITH o AS (INSERT INTO "Orders" ("CustomerName", "OrderDate", "Status", "Payment", "Total", "InsertDate", "InsertUserId")
