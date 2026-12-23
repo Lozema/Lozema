@@ -12,6 +12,7 @@
     "./styles.css": "./dist/lozema-core.css",
     "./print.css": "./dist/lozema-print.css",
     "./rich-text.css": "./dist/lozema-rich-text.css",
+    "./event-calendar.css": "./dist/lozema-event-calendar.css",
     "./charts.css": "./dist/lozema-charts.css",
     "./advanced-forms.css": "./dist/lozema-advanced-forms.css"
   }
