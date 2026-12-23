@@ -1,15 +1,14 @@
 /** @jsxImportSource react */
-import { formatDateTime, formatLongDate, formatNumber, fromMoment } from '@lozema/core';
+import { formatLongDate, formatNumber, fromMoment } from '@lozema/core';
 import { EntityGrid, type ListRequest, type ToolButton } from '@serenity-is/corelib';
 import type { Column } from '@serenity-is/sleekgrid';
 import { fieldName, toRequest, type Entry, type Filters, type Names } from './entries.ts';
 import { ActionBadge, EntryChange } from './EntryChange.tsx';
-import { drawn, reader, say, zone } from './page.tsx';
+import { drawn, momentText, reader, say, zone } from '../Shared/page.tsx';
 
 interface Options { names: Names; filters: Filters; onOpen: (entry: Entry) => void }
 
 const dayOf = (entry: Entry): string => fromMoment(entry.Time, zone).date;
-export const momentOf = (entry: Entry): string => { const { date, time } = fromMoment(entry.Time, zone); return formatDateTime(`${date}T${time}`, reader); };
 
 /** The entries, newest first, under the day of the reader on which they happened. */
 export class AuditGrid extends EntityGrid<Entry, Options> {
@@ -33,7 +32,7 @@ export class AuditGrid extends EntityGrid<Entry, Options> {
         open.type = 'button';
         open.className = 'host-open lz-num lz-ltr';
         open.setAttribute('aria-haspopup', 'dialog');
-        open.textContent = momentOf(item);
+        open.textContent = momentText(item.Time);
         open.addEventListener('click', () => onOpen(item));
         return open;
       } },

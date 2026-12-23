@@ -80,7 +80,7 @@ public sealed partial class AuditTests(AdminServer server)
             one => (string?)one!["Username"] == AdminServer.Administrator);
     }
 
-    [GeneratedRegex("<script type=\"application/json\" id=\"audit-names\">(.*?)</script>", RegexOptions.Singleline)]
+    [GeneratedRegex("<script type=\"application/json\" id=\"page-data\">(.*?)</script>", RegexOptions.Singleline)]
     private static partial Regex NamesInPage();
 
     [Fact]

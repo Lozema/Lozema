@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { isLanguage, type Reader } from '@lozema/core';
+import { formatDateTime, fromMoment, isLanguage, type Reader } from '@lozema/core';
 import { LozemaProvider } from '@lozema/react';
 import { localText } from '@serenity-is/corelib';
 import type { ReactNode } from 'react';
@@ -13,6 +13,9 @@ export const reader: Reader = { language: isLanguage(lang) ? lang : 'ar' };
 /** The zone of the device. Every time and every day of the page is in it. */
 export const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+/** A stored moment as the reader's day and time. */
+export const momentText = (moment: string): string => { const { date, time } = fromMoment(moment, zone); return formatDateTime(`${date}T${time}`, reader); };
+
 export const inPage = (content: ReactNode) => <LozemaProvider {...reader} dates={{ timeZone: zone }}>{content}</LozemaProvider>;
 
 /** Draws components once, for a cell of the framework's grid. Nothing of React stays behind, so the grid may drop the cell. */
@@ -24,3 +27,6 @@ export function drawn(content: ReactNode): DocumentFragment {
   root.unmount();
   return result;
 }
+
+/** What the server wrote into the page for its script. */
+export const pageData = <Data,>(): Data => JSON.parse(document.getElementById('page-data')!.textContent!) as Data;

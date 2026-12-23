@@ -4,12 +4,12 @@ import { gridPageInit, serviceCall, type ListResponse } from '@serenity-is/corel
 import { useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AuditFilters, type Person } from './AuditFilters.tsx';
-import { AuditGrid, momentOf } from './AuditGrid.tsx';
+import { AuditGrid } from './AuditGrid.tsx';
 import { readFilters, writeFilters, type Entry, type Names } from './entries.ts';
 import { ActionBadge, EntryDetails } from './EntryChange.tsx';
-import { inPage, say } from './page.tsx';
+import { inPage, momentText, pageData, say } from '../Shared/page.tsx';
 
-const names = JSON.parse(document.getElementById('audit-names')!.textContent!) as Names;
+const names = pageData<Names>();
 const filters = readFilters(location.search);
 
 /** The entry that is open. The grid of the framework sets it, and React shows it. */
@@ -28,7 +28,7 @@ function OpenEntry() {
   return entry && (
     <SidePanel open title={say('Site.Audit.Details')} onClose={() => opened.set(null)}>
       <p><ActionBadge names={names} action={entry.Action} /></p>
-      <p><span className="lz-num" dir="ltr">{momentOf(entry)}</span> · <bdi>{entry.Username ?? say('Site.Audit.Server')}</bdi></p>
+      <p><span className="lz-num" dir="ltr">{momentText(entry.Time)}</span> · <bdi>{entry.Username ?? say('Site.Audit.Server')}</bdi></p>
       <EntryDetails names={names} entry={entry} />
     </SidePanel>
   );
