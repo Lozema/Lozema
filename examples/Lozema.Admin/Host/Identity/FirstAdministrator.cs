@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Lozema.Admin.Administration;
 
 namespace Lozema.Admin.Host.Identity;
@@ -12,7 +11,7 @@ public sealed class FirstAdministrator(ISqlConnections connections, IPasswordHas
         if (!UserNames.IsValid(username))
             throw new ValidationError("InvalidUsername", "Username", "A username starts with a Latin letter and has only Latin letters, digits and . - _ @");
         if (password is null)
-            password = RandomNumberGenerator.GetString("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789", 20) + "-a7K";
+            password = Passwords.Random();
         else
             strength.Validate(password);
 

@@ -1,4 +1,5 @@
 using Lozema.Admin.Host.Identity;
+using Lozema.AspNetCore.Culture;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +11,7 @@ namespace Lozema.Admin.Administration;
 /// Signs people in and out. The page is plain on purpose: its final design, sessions and account page are task AD-02.1.
 /// </summary>
 [Route("account")]
-public sealed class AccountController(PasswordSignIn passwords, IUserClaimCreator claims) : Controller
+public sealed class AccountController(PasswordSignIn passwords, IUserClaimCreator claims, SavedLanguage languages) : Controller
 {
     private const string Page = "~/Modules/Administration/Account/SignIn.cshtml";
 
@@ -35,6 +36,17 @@ public sealed class AccountController(PasswordSignIn passwords, IUserClaimCreato
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return LocalRedirect("~/account/sign-in");
+    }
+
+    /// <summary>Changes the language and returns to the same address, with its filters.</summary>
+    [HttpPost("language"), AllowAnonymous, ValidateAntiForgeryToken]
+    public IActionResult Language([FromForm] string? language, [FromForm] string? returnUrl)
+    {
+        if (LozemaCultures.Known(language) is not string known)
+            return BadRequest();
+        languages.Save(User, known);
+        Response.RememberLanguage(known);
+        return LocalRedirect(SafeReturn(returnUrl));
     }
 
     /// <summary>An address of another site is never followed.</summary>

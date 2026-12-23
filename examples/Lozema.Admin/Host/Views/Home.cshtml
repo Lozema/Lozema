@@ -1,10 +1,10 @@
 @{
-    ViewData["Title"] = "الرئيسية";
+    ViewData["Title"] = HostTexts.Home.ToString(Texts);
 }
 <main class="host-page">
-  <h1>الخادم يعمل</h1>
-  <p>سجلت الدخول باسم <bdi>@User.Identity!.Name</bdi>.</p>
+  <h1>@HostTexts.Running.ToString(Texts)</h1>
+  <p>@HostTexts.SignedInAs.ToString(Texts) <bdi>@User.Identity!.Name</bdi></p>
   <form method="post" action="~/account/sign-out" asp-antiforgery="true" class="host-form">
-    <button type="submit">تسجيل الخروج</button>
+    <button type="submit">@AccountTexts.SignOut.ToString(Texts)</button>
   </form>
 </main>

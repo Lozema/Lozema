@@ -40,6 +40,8 @@ No force-push and no rewritten history. Push every tested batch.
 | Size, `tests/budgets` | A download above its limit |
 | Branding, `tests/branding` | A third-party product name used as our own |
 | Licenses, `tests/licenses` | A license that does not fit MIT, or a shipped package without a line in `THIRD-PARTY-NOTICES.md` |
+| NuGet licenses, `tests/licenses/nuget-licenses.mjs` | A NuGet package whose license does not fit, or that nobody has read |
+| Staging package, `tests/staging/smoke.mjs` | The published admin application does not start on an empty database, or does not answer as staging needs |
 | Security | A secret in any commit; a known high vulnerability in npm or NuGet packages |
 | Approved preview | The preview in `study/v1/haly-theme` no longer builds or breaks its own rules |
 

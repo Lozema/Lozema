@@ -1,19 +1,19 @@
 @model SignInModel
 @{
-    ViewData["Title"] = "تسجيل الدخول";
+    ViewData["Title"] = AccountTexts.SignIn.ToString(Texts);
 }
 <main class="host-page">
-  <h1>تسجيل الدخول</h1>
+  <h1>@AccountTexts.SignIn.ToString(Texts)</h1>
   @if (Model.Failed)
   {
-    <p role="alert">اسم المستخدم أو كلمة المرور غير صحيحة.</p>
+    <p role="alert">@AccountTexts.WrongNameOrPassword.ToString(Texts)</p>
   }
   <form method="post" asp-antiforgery="true" action="~/account/sign-in" class="host-form">
     <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
-    <label for="username">اسم المستخدم</label>
+    <label for="username">@AccountTexts.Username.ToString(Texts)</label>
     <input id="username" name="username" value="@Model.Username" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-    <label for="password">كلمة المرور</label>
+    <label for="password">@AccountTexts.Password.ToString(Texts)</label>
     <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" required>
-    <button type="submit">دخول</button>
+    <button type="submit">@AccountTexts.Enter.ToString(Texts)</button>
   </form>
 </main>
