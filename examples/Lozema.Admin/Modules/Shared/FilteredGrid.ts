@@ -89,6 +89,17 @@ export abstract class FilteredGrid<Item, Filters, Options extends { filters: Fil
     });
   }
 
+  /** The name under which conditions know what a column shows. */
+  protected conditionOf(field: string): string { return field; }
+  /** Tells the header of each column, now and each time that the framework draws it again. */
+  hearHeaders(tell: (condition: string, header: HTMLElement) => void): () => void {
+    const hear = (column: Column, header: HTMLElement) => { if (column.field) tell(this.conditionOf(column.field), header); };
+    const drawnAgain = (_: unknown, args?: { column: Column; node: HTMLElement }) => { if (args) hear(args.column, args.node); };
+    this.slickGrid.onHeaderCellRendered.subscribe(drawnAgain);
+    this.slickGrid.getColumns().forEach((column, at) => hear(column, this.slickGrid.getHeaderColumn(at)));
+    return () => this.slickGrid.onHeaderCellRendered.unsubscribe(drawnAgain);
+  }
+
   protected override getButtons(): ToolButton[] { return []; }
   protected override createQuickSearchInput() { /* see getButtons */ }
 

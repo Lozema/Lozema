@@ -45,7 +45,7 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 | **IM-03.5** Forms, filter bar and wizard | Yes | Part | Yes | Yes | Yes | In progress | On no page: wizard, setting row, translation fields |
 | **IM-03.6** Record page: one form, two layouts, image manager | Yes | Yes | Yes | Yes | Yes | Done | Both layouts are on the product page |
 | **IM-04.1** React grid wrapper | Part | Yes | Yes | Part | Yes | In progress | The pages use a shared grid class inside the application, not a part of the library. The record picker (LZ-SEL-10) works on the roles page (`tests/app/roles.test.ts`) |
-| **IM-04.2** Charts | Yes | Part | Yes | Yes | Yes | In progress | On no page: meter |
+| **IM-04.2** Charts | Yes | Yes | Yes | Yes | Yes | Done | The meter shows the stock of a product against its alert limit on the dashboard |
 | **IM-05.1** Theme for the free styles of the framework | Yes | Yes | n/a | Yes | Yes | Done | - |
 | **IM-05.2** Grid adapter with accessibility | Yes | Yes | Yes | Yes | Yes | Done | Offering it to the project of the framework needs the owner |
 | **IM-05.3** Property form and adapted editors | Yes | Yes | Yes | Yes | Yes | Done | One page uses it: the text manager |
@@ -56,7 +56,7 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **IM-04.3** Advanced components, first group | Yes | Part | Part | Yes | Part | In progress | Print is used. On no page: phone, mask, color, slider, icon, tags, inline edit, tree select, transfer list, filter builder, rich text, event calendar, in-page navigation |
-| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, pivot table, donut, import, record picker. On no page: column filter, editing in the grid, long lists, trees, gauge, funnel, comments, image viewer, hover card |
+| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, column filter (`tests/app/column-filter.test.ts`), pivot table, donut, funnel, gauge, import, record picker. On no page: editing in the grid, long lists, trees, comments, image viewer, hover card |
 | **IM-06.1** Component library site | Yes | n/a | n/a | Yes | Yes | Done | On the private staging server at `/library`. Publishing it to everyone needs the owner |
 | **IM-06.2** Theme editor | Yes | n/a | n/a | Yes | Yes | Done | At `/library/ar/theme-editor.html` on staging |
 

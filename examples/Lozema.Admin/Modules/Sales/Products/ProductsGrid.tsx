@@ -19,15 +19,16 @@ export const categoryOf = (product: Product): string => nameIn(reader.language, 
 /** The names of the columns, also for conditions and groups. */
 export const productTitle = (field: string): string => say(field === 'Price' ? `Site.Products.${field}` : `Db.Sales.Product.${field}`);
 
-/** The box of the framework has no name for a screen reader, so this one brings it. */
-function chooseAll(): HTMLElement {
+/** The box of the framework has no name for a screen reader, so this one brings it. It stands beside the box, which is hidden while the list is empty. */
+function chooseAll(): DocumentFragment {
   const box = document.createElement('span');
   box.className = 'select-all-items check-box no-float';
   const name = document.createElement('span');
   name.className = 'lz-sr';
   name.textContent = say('Site.Products.ChooseAll');
-  box.append(name);
-  return box;
+  const cell = document.createDocumentFragment();
+  cell.append(box, name);
+  return cell;
 }
 
 /** A press on the name opens the product. Rows can be chosen by those who may do something with them. */
@@ -41,6 +42,7 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
   protected override getInitialTitle(): string { return say('Site.Products.Title'); }
   protected override toRequest(filters: Filters) { return toRequest(filters, zone); }
 
+  protected override conditionOf(field: string) { return field.startsWith('Category') ? 'CategoryId' : field; }
   protected override usualSort() { return ['ProductId']; }
 
   /** The number is that of the loaded products, because the group can go on on the next page. */
@@ -57,7 +59,7 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
     const { page, onOpen } = this.options;
     const english = reader.language === 'en';
     const columns: Column<Product>[] = [
-      { field: english ? 'EnglishName' : 'ArabicName', name: say('Site.Products.Product'), width: 260, minWidth: 140, format: ({ item }) => {
+      { field: english ? 'EnglishName' : 'ArabicName', name: say('Site.Products.Product'), width: 260, minWidth: 128, format: ({ item }) => {
         if (!item) return '';
         const open = document.createElement('button');
         open.type = 'button';
@@ -67,8 +69,8 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
         open.addEventListener('click', () => onOpen(item));
         return open;
       } },
-      { field: 'Code', name: productTitle('Code'), width: 130, minWidth: 90, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.Code}</span>) },
-      { field: english ? 'CategoryEnglishName' : 'CategoryArabicName', name: productTitle('CategoryId'), width: 150, minWidth: 85, format: ({ item }) => item ? drawn(<bdi>{categoryOf(item)}</bdi>) : '' },
+      { field: 'Code', name: productTitle('Code'), width: 130, minWidth: 112, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.Code}</span>) },
+      { field: english ? 'CategoryEnglishName' : 'CategoryArabicName', name: productTitle('CategoryId'), width: 150, minWidth: 117, format: ({ item }) => item ? drawn(<bdi>{categoryOf(item)}</bdi>) : '' },
       { field: 'Price', name: productTitle('Price'), width: 140, minWidth: 105, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Price, CURRENCY, reader)}</span>) : '' },
       { field: 'Available', name: productTitle('Available'), width: 165, minWidth: 165, format: ({ item }) => item ? drawn(<StockText page={page} product={item} />) : '' },
       { field: 'Status', name: productTitle('Status'), width: 140, minWidth: 110, format: ({ item }) => item ? drawn(<span className="host-line"><StatusBadge page={page} status={item.Status} /></span>) : '' },

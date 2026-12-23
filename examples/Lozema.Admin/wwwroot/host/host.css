@@ -250,9 +250,16 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-rows li > :first-child { flex: 1 1 6rem; overflow-wrap: anywhere; min-inline-size: 0; }
 .host-rows small { display: block; color: var(--lozema-text-secondary); }
 .host-rows .lz-bar { flex: 1 0 100%; }
+/* The filter of a column stands at the end of its header. Its panel is no part of the header, where a press sorts. */
+.host-column-filter { flex: none; margin-inline-start: auto; font-weight: 400; cursor: auto; }
+/* Beside an order the list has room for the titles only. */
+.host-split:has(> .host-beside:not([hidden])) .host-column-filter { display: none; }
+/* The mark of the order takes room only where there is an order, because the name needs it. */
+.slick-header-column:has(.host-column-filter) .slick-sort-indicator:not(.slick-sort-indicator-asc, .slick-sort-indicator-desc) { display: none; }
+.host-column-filter .lz-pop { color: var(--lozema-text-primary); white-space: normal; user-select: auto; }
 /* On paper: no fields to filter with, nothing scrolls, and cards stand below each other so that none is cut. */
 @media print {
-  :is(.host-filters, .host-query > :not(.lz-query), .lz-query > .lz-field, .host-actions) { display: none; }
+  :is(.host-filters, .host-column-filter, .host-query > :not(.lz-query), .lz-query > .lz-field, .host-actions) { display: none; }
   .lz-main > .host-screen, .lz-main:has(> .host-screen) { display: block; block-size: auto; min-block-size: 0; }
   .host-screen > * + * { margin-block-start: var(--lozema-space-2); }
   .host-full { grid-column: 1 / -1; }

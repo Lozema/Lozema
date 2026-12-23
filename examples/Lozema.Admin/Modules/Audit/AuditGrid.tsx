@@ -40,9 +40,9 @@ export class AuditGrid extends FilteredGrid<Entry, Filters, Options> {
       } },
       { field: 'Username', name: title('Username'), width: 150, minWidth: 100, format: ({ item }) => drawn(<bdi>{item?.Username ?? say('Site.Audit.Server')}</bdi>) },
       { field: 'Action', name: title('Action'), width: 170, minWidth: 130, format: ({ item }) => item ? drawn(<ActionBadge names={names} action={item.Action} />) : '' },
-      { field: 'RecordType', name: title('RecordType'), width: 120, minWidth: 90, format: ({ item }) => names.Types[item?.RecordType ?? '']?.Name ?? item?.RecordType ?? '' },
+      { field: 'RecordType', name: title('RecordType'), width: 135, minWidth: 133, format: ({ item }) => names.Types[item?.RecordType ?? '']?.Name ?? item?.RecordType ?? '' },
       { field: 'RecordName', name: title('RecordName'), width: 190, minWidth: 120, format: ({ item }) => drawn(<bdi>{item?.RecordName ?? (item?.RecordId === WHOLE_LIST ? '' : item?.RecordId)}</bdi>) },
-      { field: 'Changes', name: title('Changes'), width: 460, minWidth: 300, format: ({ item }) => {
+      { field: 'Changes', name: title('Changes'), width: 460, minWidth: 295, format: ({ item }) => {
         const [first, ...more] = item?.Changes ?? [];
         return item && first ? drawn(<span className="host-line"><span className="host-field">{fieldName(names, item.RecordType, first.Field)}</span><EntryChange names={names} entry={item} change={first} />{more.length ? <span className="host-more lz-num" dir="ltr">+{formatNumber(more.length, reader)}</span> : null}</span>) : '';
       } },

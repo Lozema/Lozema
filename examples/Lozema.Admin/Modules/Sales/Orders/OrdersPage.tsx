@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../../Shared/ExportMenu.tsx';
 import { inPage, pageData, reader, say } from '../../Shared/page.tsx';
-import { ListGroups, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
+import { ListColumnFilters, ListGroups, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
 import { GROUPS, NO_FILTERS, orderFields, readFilters, writeFilters, type Filters, type PageData } from './orders.ts';
@@ -119,6 +119,7 @@ function OrderFilters() {
           <OrderBeside key={open} id={open} onClose={() => setOpen(null)} onPrevious={goTo(ids[at - 1])} onNext={goTo(ids[at + 1])}
             onChange={order => { if (grid.changeOrder(order)) readCounts(); }} />
         </Suspense>, place)}
+      <ListColumnFilters grid={grid} fields={fields} asked={filters.asked} onChange={change} />
       <Toasts />
     </>
   );
