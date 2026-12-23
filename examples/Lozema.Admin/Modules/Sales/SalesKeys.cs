@@ -230,6 +230,8 @@ public static class ProductTexts
     public static readonly LocalText Exempt = "معفى";
     public static readonly LocalText Chosen = "المحدد: {0}";
     public static readonly LocalText ChooseAll = "تحديد الكل";
+    public static readonly LocalText PriceHint = "انقر السعر مرتين أو اضغط F2 لتعديله في مكانه.";
+    public static readonly LocalText PriceNow = "عدّل شخص آخر هذا المنتج. سعره الآن {0}. احفظ مرة أخرى لاعتماد سعرك.";
     public static readonly LocalText ChooseNone = "إلغاء التحديد";
     public static readonly LocalText SetStatus = "تغيير الحالة";
     public static readonly LocalText Changed = "المنتجات التي تغيّرت حالتها: {0}";

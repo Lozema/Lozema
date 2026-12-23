@@ -616,6 +616,8 @@
       "Exempt": "Exempt",
       "Chosen": "Selected: {0}",
       "ChooseAll": "Select all",
+      "PriceHint": "Double-click the price or press F2 to change it in place.",
+      "PriceNow": "Somebody else changed this product. Its price is now {0}. Save again to use your price.",
       "ChooseNone": "Clear selection",
       "SetStatus": "Change status",
       "Changed": "Products with a new status: {0}",
