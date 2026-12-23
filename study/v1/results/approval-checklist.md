@@ -1,6 +1,6 @@
 # Approval checklist
 
-**State on 2026-12-23: nothing is approved and production is on hold.** Only Husam can fill in the last section. Silence, finished research, passing tests, a push or a merge are not approval.
+**State since 2026-12-23, 05:11 UTC: the design direction, both product layouts and the start of implementation are approved. The Design Freeze (O-6) and every release (O-7) are not.** Only the owner can fill in the last section. Silence, finished research, passing tests, a push or a merge are not approval.
 
 ## What to look at
 
@@ -15,9 +15,9 @@
 | Implementation plan, version 2 | task-backlog.md, section "Detailed build tasks" |
 | Architecture, quality targets, risks | architecture-proposal.md, quality-plan.md, risk-register.md |
 
-## Open decisions
+## The seven decisions
 
-Each needs its own answer. A yes to one says nothing about the others.
+O-1 to O-5 are answered; see the last section. O-6 and O-7 are open. The table keeps the wording that was put to the owner. Each needs its own answer. A yes to one says nothing about the others.
 
 | ID | Decision | A yes allows | It does not allow | Recommendation |
 | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ These do not stop the design decision.
 
 | Point | Proposal | Needed before |
 | --- | --- | --- |
-| Red of the logo | The owner's files in `logo/` use #E52405. The previews still show #E31F01, measured from the first picture. The plan follows the files. | PV-18 |
+| Red of the logo | Decided on 2026-12-23: #E52405, as in the files in `logo/`. The older #E31F01 was measured from a picture. | Done in PV-18 |
 | Default digits and calendar in Arabic | 123 and Gregorian, with ١٢٣ and Hijri as each user's choice | AD-03.1; can change later |
 | Partly met audit targets F-020, F-036, F-038 | Improve in the build, or accept the measured result | O-6 |
 | Invitations and activity for each person (F-071) | Build after the audit log, AD-05.4 | O-6 |
@@ -74,10 +74,14 @@ These do not stop the design decision.
 
 | Decision | Owner's words | Revision named | Date and place |
 | --- | --- | --- | --- |
-| O-1 Haly design | | | |
-| O-2 Look of Haly White | | | |
-| O-3 Default theme | | | |
-| O-4 Product page | | | |
-| O-5 Start of production, G1 | | | |
-| O-6 Design Freeze | | | |
-| O-7 Release | | | |
+| O-1 Haly design | "Haly design direction: APPROVED." "Haly Red: Preserve as an additional theme." "Use the official Lozema logo assets." "Minor visual adjustments will be provided after I review the working implementation." | Plan at `5ba23ab` | 2026-12-23, 05:11 UTC, project thread |
+| O-2 Look of Haly White | "Haly White: APPROVED for implementation." | Same | 2026-12-23, 05:11 UTC, project thread |
+| O-3 Default theme | "Haly Teal: APPROVED as the intended default theme." "Haly Teal as the default theme in development." | Same | 2026-12-23, 05:11 UTC, project thread |
+| O-4 Product page | "I approve both Product Page layouts." "Tabbed View becomes the default layout for applicable record and detail pages. Classic View must remain available." "Keep proposed fields documented separately until their business requirements and database mappings are confirmed." | Same. **The proposed fields are still open.** | 2026-12-23, 05:11 UTC, project thread |
+| O-5 Start of production, G1 | "I explicitly authorize actual implementation to begin. Follow the updated study/v1 roadmap and its ten stages." | Commit `5ba23ab` | 2026-12-23, 05:11 UTC, project thread |
+| O-6 Design Freeze | Not given. "F-002 remains a Design Freeze blocker until verified against the actual application implementation and representative persisted audit records." | | |
+| O-7 Release | Not given. "Do not merge implementation into main without my explicit approval." | | |
+
+### Still needs the owner's own words
+
+Final Design Freeze, merging implementation into `main`, production deployment, public release, paid infrastructure, DNS changes, destructive database operations, major architecture changes.
