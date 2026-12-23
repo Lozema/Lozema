@@ -15,6 +15,13 @@ public sealed class ProductRow : LoggingRow<ProductRow.RowFields>, IIdRow, IName
     private const string OnHand = "(SELECT COALESCE(SUM(s.[OnHand]), 0) FROM [WarehouseStock] s WHERE s.[ProductId] = T0.[ProductId])";
     private const string CanBeSold = "(SELECT COALESCE(SUM(s.[OnHand] - s.[Reserved]), 0) FROM [WarehouseStock] s WHERE s.[ProductId] = T0.[ProductId])";
 
+    /// <summary>The same values from the sums that the database keeps, see <see cref="Host.Services.Together"/>.</summary>
+    internal const string AllStock = """SELECT "ProductId", "OnHand", "Reserved" FROM "ProductStock" """;
+    internal static string OnHandIn(string sums) => $"{sums}.\"OnHand\"";
+    internal static string ReservedIn(string sums) => $"{sums}.\"Reserved\"";
+    internal static string AvailableIn(string sums) => $"({sums}.\"OnHand\" - {sums}.\"Reserved\")";
+    internal static string StockStateOf(string available) => $"(CASE WHEN {available} = 0 THEN '{StockStates.Out}' WHEN {available} < T0.\"LowStockLimit\" THEN '{StockStates.Low}' ELSE '{StockStates.Enough}' END)";
+
     [DisplayText("الرقم"), Identity, IdProperty]
     public int? ProductId { get => fields.ProductId[this]; set => fields.ProductId[this] = value; }
 

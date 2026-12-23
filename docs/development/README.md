@@ -33,7 +33,7 @@ Oldest supported browsers: Chrome and Edge 120, Firefox 128, Safari 17. The buil
 
 ```sh
 dotnet publish examples/Lozema.Admin -c Release -o artifacts/staging    # again after every change
-export LOZEMA_TEST_DATABASE="Host=localhost;Database=postgres;Username=...;Password=..."   # a local server, a role that may create databases
+export LOZEMA_TEST_DATABASE="Host=localhost;Database=postgres;Username=...;Password=..."   # a local server, a superuser as in CI, or a role with CREATEDB, CREATEROLE and BYPASSRLS
 pnpm test:app
 ```
 
@@ -66,6 +66,7 @@ No force-push and no rewritten history. Push every tested batch.
 | Branding, `tests/branding` | A third-party product name used as our own |
 | Licenses, `tests/licenses` | A license that does not fit MIT, or a shipped package without a line in `THIRD-PARTY-NOTICES.md` |
 | NuGet licenses, `tests/licenses/nuget-licenses.mjs` | A NuGet package whose license does not fit, or that nobody has read |
+| Queries, `ManyRowsTests.cs` | 95 of 100 requests of the pages need more than 100 ms in the database, or one needs more than a second, among 200,000 products, orders, people, stock movements and audit entries. A new list or figure needs its requests there. When it fails, repair the query; the limit is the owner's |
 | Staging package, `tests/staging/smoke.mjs` | The published admin application does not start on an empty database, or does not answer as staging needs |
 | Application, `tests/app` | A page of the real application, with the real server and database, that does not do what its test says |
 | Security rules, `SecurityTests.cs` and `tests/app/security.test.ts` | A page or service that answers without the right or without the token, a statement built from input, a stored script that runs. New pages and services are included by themselves; [SECURITY-CONTROLS.md](../SECURITY-CONTROLS.md) has all controls |
