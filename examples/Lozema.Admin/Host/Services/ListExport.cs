@@ -9,7 +9,7 @@ namespace Lozema.Admin.Host.Services;
 
 /// <summary>The request of the list that is on the screen, with the same search, filters and order.</summary>
 /// <remarks>TimeZone is where the reader is, such as Asia/Riyadh. Every moment is written in it, as on the screen.</remarks>
-public sealed class ExportRequest : ListRequest
+public class ExportRequest : ListRequest
 {
     /// <summary><see cref="ListExport.Excel"/> or <see cref="ListExport.Csv"/>.</summary>
     public string? Format { get; set; }

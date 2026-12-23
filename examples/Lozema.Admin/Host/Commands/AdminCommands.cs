@@ -1,5 +1,6 @@
 using System.Globalization;
 using Lozema.Admin.Administration;
+using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
 
@@ -32,6 +33,9 @@ public static class AdminCommands
                 return await CreateAdminAsync(app, username);
             case ["second-step-off", var username]:
                 return await SecondStepOffAsync(app, username);
+            case ["archive-audit"]:
+                await Console.Out.WriteLineAsync($"{app.Services.GetRequiredService<AuditArchiver>().Move()} entries moved to the archive of the audit log.");
+                return 0;
             case ["demo-data"]:
                 return await AddDemoDataAsync(app);
             default:
@@ -41,6 +45,7 @@ public static class AdminCommands
                       migrate-down <version> {AcceptLoss}   go back to a version; 0 removes every table
                       create-admin <username>                 create the first administrator
                       second-step-off <username>              for a person who lost both the phone and the recovery codes
+                      archive-audit                           move audit entries older than 12 months to the archive now
                       demo-data                               add invented people, products and orders to a test database
                     """);
                 return 2;

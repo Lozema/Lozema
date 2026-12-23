@@ -1,5 +1,6 @@
 @using Lozema.Admin.Audit
 @model AuditPageModel
+@inject IPermissionService Permissions
 @{
     ViewData["Title"] = AuditTexts.Title.ToString(Texts);
 }
@@ -13,7 +14,7 @@
 <div class="host-screen">
   <header>
     <h1 id="title">@AuditTexts.Title.ToString(Texts)</h1>
-    <p>@AuditTexts.Help.ToString(Texts)</p>
+    <p>@AuditTexts.Help.ToString(Texts)@if (Permissions.HasPermission(AuditPermissions.Retention)) {<text> <a href="~/audit/retention">@RetentionTexts.Title.ToString(Texts)</a></text>}</p>
   </header>
   <div id="filters" class="host-above"></div>
   <div id="entries" class="host-grid"></div>

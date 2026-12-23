@@ -16,6 +16,9 @@ public static class AuditTexts
     public static readonly LocalText AllTypes = "كل الأنواع";
     public static readonly LocalText From = "من تاريخ";
     public static readonly LocalText To = "إلى تاريخ";
+    public static readonly LocalText Scope = "النطاق";
+    public static readonly LocalText LastYear = "آخر 12 شهرًا";
+    public static readonly LocalText WithArchive = "مع الأرشيف";
     public static readonly LocalText Refresh = "تحديث";
     public static readonly LocalText Field = "الحقل";
     public static readonly LocalText Change = "التغيير";

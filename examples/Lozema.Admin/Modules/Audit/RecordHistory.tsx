@@ -8,14 +8,14 @@ import { ActionBadge, EntryChange } from './EntryChange.tsx';
 
 const STEP = 20;
 
-/** Who changed one record, newest first, from the audit log. A new `version` of the record reads it again. */
+/** Who changed one record, newest first, from the audit log and its archive. A new `version` of the record reads it again. */
 export function RecordHistory({ names, type, id, version }: { names: Names; type: string; id: number; version: number | undefined }) {
   const [most, setMost] = useState(STEP);
   const [found, setFound] = useState<ListResponse<Entry> | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   useEffect(() => {
     let isHere = true;
-    ask<ListResponse<Entry>>('Audit/AuditEntry/List', { EqualityFilter: { RecordType: type, RecordId: String(id) }, Take: most }).then(
+    ask<ListResponse<Entry>>('Audit/AuditEntry/List', { EqualityFilter: { RecordType: type, RecordId: String(id) }, WithArchive: true, Take: most }).then(
       now => { if (isHere) { setFound(now); setProblem(null); } },
       (error: Error) => { if (isHere) setProblem(error.message); },
     );

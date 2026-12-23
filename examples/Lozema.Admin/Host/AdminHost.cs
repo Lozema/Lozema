@@ -115,6 +115,9 @@ public static class AdminHost
         services.AddSingleton<ProductPictures>();
         services.AddSingleton<DashboardFigures>();
         services.AddSingleton<AuditDays>();
+        services.AddSingleton<AuditRetention>();
+        services.AddSingleton<AuditArchiver>();
+        services.AddHostedService(provider => provider.GetRequiredService<AuditArchiver>());
         services.AddSingleton<Preferences>();
         services.AddSingleton<SavedViews>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
