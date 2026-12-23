@@ -1,4 +1,5 @@
 using Lozema.Admin.Audit;
+using Lozema.Admin.Sales;
 
 namespace Lozema.Admin.Host;
 
@@ -39,6 +40,7 @@ public static class ModuleStates
     public static readonly LocalText Dashboard = "لوحة المعلومات";
     public static readonly LocalText Products = "المنتجات";
     public static readonly LocalText Orders = "الطلبات";
+    public static readonly LocalText OrdersNote = "تعمل القائمة وخطوات الطلب وإلغاؤه. ينقصها التصدير وفتح الصف داخل القائمة وتخطيط الهاتف.";
     public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
     public static readonly LocalText AuditLog = "سجل التدقيق";
     public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده. ينقصه الرسم اليومي والتصدير ومدة الحفظ.";
@@ -58,7 +60,7 @@ public static class ModuleStates
         new(Dashboard, ModuleState.Unavailable, null, ServerPart),
         new(Products, ModuleState.Unavailable, null, ServerPart),
         new(ProductPage, ModuleState.Unavailable, null, NotBuilt),
-        new(Orders, ModuleState.Unavailable, null, ServerPart),
+        new(Orders, ModuleState.Incomplete, "~/orders", OrdersNote, OrderPermissions.View),
         new(People, ModuleState.Unavailable, null, ServerPart),
         new(AuditLog, ModuleState.Incomplete, "~/audit", AuditNote, AuditPermissions.Read),
         new(Texts, ModuleState.Unavailable, null, InReview),

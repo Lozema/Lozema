@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { formatDateTime, fromMoment, isLanguage, type Reader } from '@lozema/core';
 import { LozemaProvider } from '@lozema/react';
-import { localText } from '@serenity-is/corelib';
+import { localText, serviceCall, type ServiceResponse } from '@serenity-is/corelib';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -26,6 +26,16 @@ export function drawn(content: ReactNode): DocumentFragment {
   const result = document.createRange().createContextualFragment(place.innerHTML);
   root.unmount();
   return result;
+}
+
+/** Calls a service of the server. When it refuses, the error has the words of the server, in the language of the reader. */
+export async function ask<Response extends ServiceResponse>(service: string, request: object): Promise<Response> {
+  let refusal: string | undefined;
+  try {
+    return await serviceCall<Response>({ service, request, errorMode: 'none', onError: response => { refusal = response?.Error?.Message; return true; } });
+  } catch (error) {
+    throw refusal ? new Error(refusal, { cause: error }) : error;
+  }
 }
 
 /** What the server wrote into the page for its script. */

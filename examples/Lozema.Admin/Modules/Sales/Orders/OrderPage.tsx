@@ -1,10 +1,10 @@
 /** @jsxImportSource react */
 import { formatMoney, formatNumber } from '@lozema/core';
 import { Button, Callout, ConfirmDialog, Icon, showToast, Toasts } from '@lozema/react';
-import { serviceCall, stringFormat, type RetrieveResponse, type SaveResponse } from '@serenity-is/corelib';
+import { stringFormat, type RetrieveResponse, type SaveResponse } from '@serenity-is/corelib';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { inPage, momentText, pageData, reader, say } from '../../Shared/page.tsx';
+import { ask, inPage, momentText, pageData, reader, say } from '../../Shared/page.tsx';
 import { canCancel, CURRENCY, lineTotal, nextStep, STEPS, sums, type Order, type OrderLine, type PageData } from './orders.ts';
 
 const page = pageData<PageData>();
@@ -12,7 +12,7 @@ const money = (amount: number) => <span className="lz-num">{formatMoney(amount, 
 const NEXT: Record<string, string> = { packing: 'StartPacking', shipped: 'ConfirmShipping', done: 'ConfirmDelivery' };
 
 async function read(): Promise<Order> {
-  const { Entity } = await serviceCall<RetrieveResponse<Order>>({ service: 'Sales/Order/Retrieve', request: { EntityId: page.OrderId } });
+  const { Entity } = await ask<RetrieveResponse<Order>>('Sales/Order/Retrieve', { EntityId: page.OrderId });
   return Entity!;
 }
 
@@ -46,7 +46,7 @@ function OrderView({ initial }: { initial: Order }) {
 
   /* The version says which state of the order was seen, so two people cannot both take the same step. */
   const save = async (from: Order, status: string) => {
-    await serviceCall<SaveResponse>({ service: 'Sales/Order/Update', request: { EntityId: from.OrderId, Entity: { Status: status, Version: from.Version } }, errorMode: 'none' });
+    await ask<SaveResponse>('Sales/Order/Update', { EntityId: from.OrderId, Entity: { Status: status, Version: from.Version } });
     const saved = await read();
     setProblem(null);
     setOrder(saved);
@@ -80,10 +80,10 @@ function OrderView({ initial }: { initial: Order }) {
         {order.Status === 'cancelled' ? <Callout tone="warning" title={say('Site.Orders.Cancelled')}>{say('Site.Orders.CancelledMeaning')}</Callout> : <Steps status={order.Status} />}
       </section>
       <div className="host-two">
-        <section className="host-card" aria-labelledby="lines">
+        <div className="host-card">
           <h2 id="lines">{say('Db.Sales.Order.Lines')}</h2>
           {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than a phone must scroll with the keyboard */}
-          <div className="host-scroll" role="region" aria-labelledby="lines" tabIndex={0}>
+          <section className="host-scroll" aria-labelledby="lines" tabIndex={0}>
             <table className="host-changes">
               <thead><tr><th scope="col">{say('Site.Orders.Product')}</th><th scope="col">{say('Db.Sales.OrderLine.Quantity')}</th><th scope="col">{say('Db.Sales.OrderLine.Price')}</th><th scope="col">{say('Site.Orders.LineTotal')}</th></tr></thead>
               <tbody>
@@ -92,8 +92,8 @@ function OrderView({ initial }: { initial: Order }) {
                 ))}
               </tbody>
             </table>
-          </div>
-        </section>
+          </section>
+        </div>
         <section className="host-card" aria-labelledby="summary">
           <h2 id="summary">{say('Site.Orders.Summary')}</h2>
           <dl className="host-facts">
