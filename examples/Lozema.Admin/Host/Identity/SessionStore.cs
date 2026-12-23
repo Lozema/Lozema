@@ -1,0 +1,79 @@
+using System.Data;
+using System.Globalization;
+using Lozema.Admin.Administration;
+
+namespace Lozema.Admin.Host.Identity;
+
+/// <summary>
+/// Keeps the sessions in the database. The framework asks it on every request, so a session that ended here is over at once,
+/// whatever cookie a browser still has.
+/// </summary>
+public sealed class SessionStore(ISqlConnections connections, IOptions<AccountSessionOptions> options) : IAccountSessionStore
+{
+    /// <summary>However busy it is, a session ends after this many hours and the person signs in again.</summary>
+    public const int LongestHours = 12;
+
+    private const string Columns = """
+        "SessionId", "UserId"::text AS "UserId", "CreatedDate", "LastSeenDate", "EndedDate", "EndReason", "Method", "IPAddress", "UserAgent"
+        """;
+
+    private static readonly string NotTooOld = $"""("CreatedDate" > now() - interval '{LongestHours} hours')""";
+
+    public void Create(AccountSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        using var connection = Open();
+        // Addresses and browsers are personal, so old sessions do not stay.
+        connection.Execute("""DELETE FROM "Sessions" WHERE "CreatedDate" < @before""", new { before = session.CreatedDate.AddDays(-options.Value.RetentionDays) });
+        connection.Execute("""
+            INSERT INTO "Sessions" ("SessionId", "UserId", "CreatedDate", "LastSeenDate", "Method", "IPAddress", "UserAgent")
+            VALUES (@SessionId, @userId, @CreatedDate, @LastSeenDate, @Method, @IPAddress, left(@UserAgent, 300))
+            """, new { session.SessionId, userId = Number(session.UserId), session.CreatedDate, session.LastSeenDate, session.Method, session.IPAddress, session.UserAgent });
+    }
+
+    public AccountSession? Get(string sessionId)
+    {
+        using var connection = Open();
+        return connection.Query<AccountSession>($"""SELECT {Columns} FROM "Sessions" WHERE "SessionId" = @sessionId AND {NotTooOld}""", new { sessionId }).FirstOrDefault();
+    }
+
+    /// <summary>Writes once a minute at most, not on every request.</summary>
+    public void Touch(string sessionId, DateTime lastSeen, string? ipAddress)
+    {
+        using var connection = Open();
+        connection.Execute("""
+            UPDATE "Sessions" SET "LastSeenDate" = @lastSeen, "IPAddress" = @ipAddress WHERE "SessionId" = @sessionId AND "LastSeenDate" < @before
+            """, new { sessionId, lastSeen, ipAddress, before = lastSeen.AddMinutes(-1) });
+    }
+
+    public bool End(string sessionId, AccountSessionEndReason reason, DateTime endedDate)
+    {
+        using var connection = Open();
+        return connection.Execute("""
+            UPDATE "Sessions" SET "EndedDate" = @endedDate, "EndReason" = @reason WHERE "SessionId" = @sessionId AND "EndedDate" IS NULL
+            """, new { sessionId, endedDate, reason = (int)reason }) > 0;
+    }
+
+    public int EndAll(string userId, AccountSessionEndReason reason, DateTime endedDate, string? exceptSessionId = null)
+    {
+        using var connection = Open();
+        return connection.Execute("""
+            UPDATE "Sessions" SET "EndedDate" = @endedDate, "EndReason" = @reason
+            WHERE "UserId" = @userId AND "EndedDate" IS NULL AND "SessionId" <> @except
+            """, new { userId = Number(userId), endedDate, reason = (int)reason, except = exceptSessionId ?? "" });
+    }
+
+    public List<AccountSession> ListActive(string userId, DateTime seenSince)
+    {
+        using var connection = Open();
+        return [.. connection.Query<AccountSession>($"""
+            SELECT {Columns} FROM "Sessions"
+            WHERE "UserId" = @userId AND "EndedDate" IS NULL AND "LastSeenDate" >= @seenSince AND {NotTooOld}
+            ORDER BY "LastSeenDate" DESC
+            """, new { userId = Number(userId), seenSince })];
+    }
+
+    private IDbConnection Open() => connections.NewFor<UserRow>();
+
+    private static int Number(string userId) => int.Parse(userId, CultureInfo.InvariantCulture);
+}
