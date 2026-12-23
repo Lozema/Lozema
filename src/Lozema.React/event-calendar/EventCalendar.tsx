@@ -151,7 +151,18 @@ function Hours({ id, date, today, parts, onDay }: ViewProps) {
     if (box.current && day && names) box.current.scrollLeft += isRtl(box.current) ? day.right - names.left : day.left - names.right;
   });
   const shown = `${days[0]} ${days.length}`;
-  useLayoutEffect(() => scroll(shown, start), [shown, start]);
+  useLayoutEffect(() => {
+    scroll(shown, start);
+    if (document.fonts.status === 'loaded') return undefined;
+    /* The letters of the page may still arrive and change the width of the hours. */
+    let isGone = false;
+    void document.fonts.ready.then(() => {
+      if (!isGone) scroll(shown, start);
+    });
+    return () => {
+      isGone = true;
+    };
+  }, [shown, start]);
   const hasWhole = [...parts.values()].flat().some(part => part.from === undefined);
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a part that scrolls must be reached without a mouse

@@ -199,6 +199,9 @@
   background: var(--lozema-bg-selected);
   font-weight: 600;
 }
+.lz-node[aria-selected="true"] > .lz-muted {
+  color: inherit;
+}
 .lz-node-toggle {
   display: grid;
   flex: none;

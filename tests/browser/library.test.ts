@@ -46,37 +46,42 @@ test('the code on every page can be used as it stands', () => {
   expect([...files.values()].filter(code => /\bt\(|\bL\./.test(code))).toEqual([]);
 });
 
+/* The pages are many by now. In groups they are opened beside each other. */
+const GROUPS = [0, 1, 2, 3];
+
 describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
-  test('every page shows its example in every theme and has no accessibility fault', async () => {
-    const problems: string[] = [];
-    const page = await browser.newPage({ reducedMotion: 'reduce' });
-    let at = '';
-    page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
-    page.on('response', response => { if (response.status() >= 400) problems.push(`${at}: ${response.url()} is missing`); });
-    for (const { name } of [{ name: 'index' }, ...parts]) {
-      at = name;
-      await page.setViewportSize({ width: 1300, height: 800 });
-      await page.goto(`${server.url}/${lang}/${name}.html`);
-      if (name !== 'index') await page.locator('.site-live > *').first().waitFor({ state: 'attached' });
-      await page.addScriptTag({ content: axe });
-      const look = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-      const found = await page.evaluate(async () => {
-        const { run } = (globalThis as unknown as { axe: { run(c: object, o: object): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe;
-        const { violations } = await run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
-        return violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).join(', ')}`);
-      });
-      if (await look()) found.push('sideways at 1300');
-      await page.setViewportSize({ width: 320, height: 700 });
-      if (await look()) found.push('sideways at 320');
-      if (name !== 'index') {
-        const counts = await page.evaluate(() => [document.querySelectorAll('.site-themes [data-lz-theme]').length, document.querySelectorAll('.site-themes [data-lz-theme] > *').length >= 7, document.querySelector('.site-code')!.textContent!.length > 20, document.querySelectorAll('[aria-labelledby="tests"] li').length > 0]);
-        if (JSON.stringify(counts) !== '[7,true,true,true]') found.push(`parts of the page: ${JSON.stringify(counts)}`);
+  describe.concurrent.each(GROUPS)('pages %#', group => {
+    test('every page shows its example in every theme and has no accessibility fault', async () => {
+      const problems: string[] = [];
+      const page = await browser.newPage({ reducedMotion: 'reduce' });
+      let at = '';
+      page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
+      page.on('response', response => { if (response.status() >= 400) problems.push(`${at}: ${response.url()} is missing`); });
+      for (const { name } of [{ name: 'index' }, ...parts].filter((_, index) => index % GROUPS.length === group)) {
+        at = name;
+        await page.setViewportSize({ width: 1300, height: 800 });
+        await page.goto(`${server.url}/${lang}/${name}.html`);
+        if (name !== 'index') await page.locator('.site-live > *').first().waitFor({ state: 'attached' });
+        await page.addScriptTag({ content: axe });
+        const look = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+        const found = await page.evaluate(async () => {
+          const { run } = (globalThis as unknown as { axe: { run(c: object, o: object): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe;
+          const { violations } = await run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
+          return violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).join(', ')}`);
+        });
+        if (await look()) found.push('sideways at 1300');
+        await page.setViewportSize({ width: 320, height: 700 });
+        if (await look()) found.push('sideways at 320');
+        if (name !== 'index') {
+          const counts = await page.evaluate(() => [document.querySelectorAll('.site-themes [data-lz-theme]').length, document.querySelectorAll('.site-themes [data-lz-theme] > *').length >= 7, document.querySelector('.site-code')!.textContent!.length > 20, document.querySelectorAll('[aria-labelledby="tests"] li').length > 0]);
+          if (JSON.stringify(counts) !== '[7,true,true,true]') found.push(`parts of the page: ${JSON.stringify(counts)}`);
+        }
+        problems.push(...found.map(one => `${name}: ${one}`));
       }
-      problems.push(...found.map(one => `${name}: ${one}`));
-    }
-    await page.close();
-    expect(problems).toEqual([]);
-  }, 180_000);
+      await page.close();
+      expect(problems).toEqual([]);
+    }, 180_000);
+  });
 
   test('the search finds a component by its name in either language or in the code, and the language can be changed there', async () => {
     const page = await browser.newPage({ viewport: { width: 1300, height: 800 } });
