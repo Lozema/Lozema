@@ -68,6 +68,15 @@ public sealed partial class TextTests : IAsyncLifetime
         await Eventually(async () => await database.ReadAsync<long>("""SELECT count(*) FROM "MissingTexts" """) == 1);
     }
 
+    /// <summary>QA-05.1. The texts of the framework count too: they appear in messages and on the page of texts.</summary>
+    [Fact]
+    public async Task No_text_names_another_product()
+    {
+        var all = (await ListAsync(new { Take = 0 }))["Entities"]!.AsArray();
+        Assert.True(all.Count > 900, $"Only {all.Count} texts");
+        Assert.DoesNotContain(all.SelectMany(text => new[] { (string?)text!["Arabic"] ?? "", (string?)text["English"] ?? "" }), text => OtherProduct().IsMatch(text));
+    }
+
     [Fact]
     public async Task A_saved_text_is_shown_at_once_survives_a_restart_and_can_be_taken_back()
     {
@@ -219,4 +228,7 @@ public sealed partial class TextTests : IAsyncLifetime
             await Task.Delay(100, Cancel);
         Assert.True(await holds());
     }
+
+    [GeneratedRegex("Serenity|Serene|StartSharp|Amazon|Shopify|Polaris|Carbon|Fiori|سيرينتي|سيرينيتي|أمازون|شوبيفاي", RegexOptions.IgnoreCase)]
+    private static partial Regex OtherProduct();
 }
