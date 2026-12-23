@@ -28,7 +28,7 @@ export class AuditGrid extends FilteredGrid<Entry, Filters, Options> {
     const title = (field: string) => say(`Db.Audit.AuditEntry.${field}`);
     /* The order is that of time: a heading for each day makes no sense in another one. */
     const columns: Column<Entry>[] = [
-      { field: 'Time', name: title('Time'), width: 170, format: ({ item }) => {
+      { field: 'Time', name: title('Time'), width: 170, minWidth: 150, format: ({ item }) => {
         if (!item) return '';
         const open = document.createElement('button');
         open.type = 'button';
@@ -38,11 +38,11 @@ export class AuditGrid extends FilteredGrid<Entry, Filters, Options> {
         open.addEventListener('click', () => onOpen(item));
         return open;
       } },
-      { field: 'Username', name: title('Username'), width: 150, format: ({ item }) => drawn(<bdi>{item?.Username ?? say('Site.Audit.Server')}</bdi>) },
-      { field: 'Action', name: title('Action'), width: 170, format: ({ item }) => item ? drawn(<ActionBadge names={names} action={item.Action} />) : '' },
-      { field: 'RecordType', name: title('RecordType'), width: 120, format: ({ item }) => names.Types[item?.RecordType ?? '']?.Name ?? item?.RecordType ?? '' },
-      { field: 'RecordName', name: title('RecordName'), width: 190, format: ({ item }) => drawn(<bdi>{item?.RecordName ?? (item?.RecordId === WHOLE_LIST ? '' : item?.RecordId)}</bdi>) },
-      { field: 'Changes', name: title('Changes'), width: 460, format: ({ item }) => {
+      { field: 'Username', name: title('Username'), width: 150, minWidth: 100, format: ({ item }) => drawn(<bdi>{item?.Username ?? say('Site.Audit.Server')}</bdi>) },
+      { field: 'Action', name: title('Action'), width: 170, minWidth: 130, format: ({ item }) => item ? drawn(<ActionBadge names={names} action={item.Action} />) : '' },
+      { field: 'RecordType', name: title('RecordType'), width: 120, minWidth: 90, format: ({ item }) => names.Types[item?.RecordType ?? '']?.Name ?? item?.RecordType ?? '' },
+      { field: 'RecordName', name: title('RecordName'), width: 190, minWidth: 120, format: ({ item }) => drawn(<bdi>{item?.RecordName ?? (item?.RecordId === WHOLE_LIST ? '' : item?.RecordId)}</bdi>) },
+      { field: 'Changes', name: title('Changes'), width: 460, minWidth: 300, format: ({ item }) => {
         const [first, ...more] = item?.Changes ?? [];
         return item && first ? drawn(<span className="host-line"><span className="host-field">{fieldName(names, item.RecordType, first.Field)}</span><EntryChange names={names} entry={item} change={first} />{more.length ? <span className="host-more lz-num" dir="ltr">+{formatNumber(more.length, reader)}</span> : null}</span>) : '';
       } },
