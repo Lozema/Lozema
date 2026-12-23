@@ -37,3 +37,14 @@
   padding-block: var(--lozema-space-2);
   border-block-end: 1px solid var(--lozema-border-subtle);
 }
+.lib-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: var(--lozema-space-4);
+  margin-block-start: var(--lozema-space-4);
+}
+.lib-cards > * > .lz-card-body {
+  display: grid;
+  gap: var(--lozema-space-4);
+}
