@@ -138,7 +138,7 @@
   background: var(--lozema-grid-group);
 }
 :is(.s-TreeToggle, .slick-group-toggle, .slick-group-expand-all, .slick-group-collapse-all) {
-  margin-inline: 0 var(--lozema-space-1);
+  margin-inline-end: var(--lozema-space-1);
 }
 :is(.s-TreeToggle, .slick-group-toggle, .slick-group-expand-all, .slick-group-collapse-all)::before {
   color: var(--lozema-icon-button);
