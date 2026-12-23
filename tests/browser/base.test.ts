@@ -109,3 +109,21 @@ test('content starts 24px from the edge, 16px on a phone, and the side menu foll
   expect(await read(768, 'en')).toEqual(['24px', '264px']);
   expect(await read(390, 'ar')).toEqual(['16px', '240px']);
 });
+
+test('three densities, and touch sizes by themselves on a touch screen unless compact is chosen', async () => {
+  const heights = async (options: BrowserContextOptions) => {
+    const page = await open('<main></main>', 'ar', options);
+    const found = await page.evaluate(() =>
+      [undefined, 'regular', 'compact', 'touch'].map(density => {
+        const root = document.documentElement;
+        if (density) root.dataset['density'] = density;
+        const now = getComputedStyle(root);
+        return ['--lozema-control-height', '--lozema-grid-row'].map(n => now.getPropertyValue(n)).join(' ');
+      }),
+    );
+    await page.close();
+    return found;
+  };
+  expect(await heights({})).toEqual(['2rem 2.25rem', '2rem 2.25rem', '1.75rem 1.875rem', '2.75rem 3rem']);
+  expect(await heights({ hasTouch: true, isMobile: true })).toEqual(['2.75rem 3rem', '2.75rem 3rem', '1.75rem 1.875rem', '2.75rem 3rem']);
+});
