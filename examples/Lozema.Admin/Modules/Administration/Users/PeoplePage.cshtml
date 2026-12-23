@@ -1,0 +1,22 @@
+@using Lozema.Admin.Administration
+@model PeoplePageModel
+@{
+    ViewData["Title"] = PeopleTexts.People.ToString(Texts);
+}
+@section Head {
+  <partial name="_LozemaBridge" />
+  <script type="application/json" id="page-data">@Html.Raw(Serenity.JSON.Stringify(Model).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
+  <script type="module" src="~/pages/Administration/Users/PeoplePage.js" asp-append-version="true"></script>
+}
+<main class="host-screen">
+  <header>
+    <p><a href="~/">@HostTexts.Home.ToString(Texts)</a></p>
+    <h1>@PeopleTexts.Lists.ToString(Texts)</h1>
+    <nav class="host-switch" aria-label="@PeopleTexts.Lists.ToString(Texts)">
+      <a href="~/people" aria-current="page">@PeopleTexts.People.ToString(Texts)</a>
+      <a href="~/roles">@PeopleTexts.Roles.ToString(Texts)</a>
+    </nav>
+  </header>
+  <div id="filters" class="host-above"></div>
+  <div id="list" class="host-grid"></div>
+</main>

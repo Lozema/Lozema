@@ -56,6 +56,20 @@ public sealed class UserRow : LoggingRow<UserRow.RowFields>, IIdRow, INameRow, I
     [DisplayText("اللغة"), Size(5), Insertable(false), Updatable(false)]
     public string? Language { get => fields.Language[this]; set => fields.Language[this] = value; }
 
+    /// <summary>The names of the roles, each on a line of its own.</summary>
+    [DisplayText("الأدوار"), MinSelectLevel(SelectLevel.List)]
+    [Expression("""(SELECT string_agg(r."RoleName", chr(10) ORDER BY r."RoleName") FROM "UserRoles" l JOIN "Roles" r ON r."RoleId" = l."RoleId" WHERE l."UserId" = T0."UserId")""")]
+    public string? RoleNames { get => fields.RoleNames[this]; set => fields.RoleNames[this] = value; }
+
+    [DisplayText("الدخول بخطوتين"), MinSelectLevel(SelectLevel.List)]
+    [Expression("""(EXISTS (SELECT 1 FROM "SecondFactors" s WHERE s."UserId" = T0."UserId" AND s."ConfirmedDate" IS NOT NULL))""")]
+    public bool? HasSecondFactor { get => fields.HasSecondFactor[this]; set => fields.HasSecondFactor[this] = value; }
+
+    /// <summary>Empty when it is longer ago than sessions are kept.</summary>
+    [DisplayText("آخر دخول"), MinSelectLevel(SelectLevel.List), DateTimeKind(DateTimeKind.Utc)]
+    [Expression("""(SELECT max(s."CreatedDate") FROM "Sessions" s WHERE s."UserId" = T0."UserId")""")]
+    public DateTime? LastSignIn { get => fields.LastSignIn[this]; set => fields.LastSignIn[this] = value; }
+
     StringField INormalizedUsernameRow.NormalizedUsernameField => fields.NormalizedUsername;
     StringField INormalizedEmailRow.NormalizedEmailField => fields.NormalizedEmail;
     StringField IDisplayNameRow.DisplayNameField => fields.DisplayName;
@@ -79,5 +93,8 @@ public sealed class UserRow : LoggingRow<UserRow.RowFields>, IIdRow, INameRow, I
         public StringField Password = null!;
         public BooleanField MustChangePassword = null!;
         public StringField Language = null!;
+        public StringField RoleNames = null!;
+        public BooleanField HasSecondFactor = null!;
+        public DateTimeField LastSignIn = null!;
     }
 }
