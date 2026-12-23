@@ -123,6 +123,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm build --web
       - run: pnpm test:browser
+      - run: pnpm check:speed
       - run: pnpm check:visual --self-test
       - name: Draw the target branch and compare
         env:

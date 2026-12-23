@@ -22,6 +22,7 @@
     "test:browser": "vitest run --project browser",
     "check:nuget-licenses": "node tests/licenses/nuget-licenses.mjs --self-test && node tests/licenses/nuget-licenses.mjs",
     "check:size": "node tests/budgets/size.mjs --self-test && node tests/budgets/size.mjs",
+    "check:speed": "node tests/budgets/speed.mjs --self-test && node tests/budgets/speed.mjs",
     "check:visual": "node tests/visual/visual.mjs"
   },
   "devDependencies": {
