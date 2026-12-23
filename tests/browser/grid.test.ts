@@ -242,7 +242,11 @@ test.each(['ar', 'en'] as const)('on paper every row is there with all its value
   });
   const before = await state();
   expect(await page.locator('.grid-canvas .slick-row').count()).toBeLessThan(120);
-  await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  await page.evaluate(() => {
+    const seen = Object.assign(window, { drawnAgain: false });
+    new MutationObserver(() => { seen.drawnAgain = true; }).observe(document.querySelector('.slick-header-columns')!, { childList: true });
+    dispatchEvent(new Event('beforeprint'));
+  });
   expect(await page.locator('.lz-print-table').isVisible()).toBe(false);
   await page.setViewportSize({ width: 720, height: 1000 });
   await page.emulateMedia({ media: 'print' });
@@ -256,12 +260,13 @@ test.each(['ar', 'en'] as const)('on paper every row is there with all its value
   expect(shown.rows).toHaveLength(60);
   for (const [i, row] of shown.rows.entries()) expect([row[0], row[1], Number(row[4]), Number(row[5])]).toEqual([`LZ-${10000 + i}`, `Customer ${(i * 7919) % 60}`, i % 9, (i * 137.5) % 9999]);
   expect(shown.fits).toBe(true);
+  /* Long enough for the page to measure the grid while paper hides it. */
+  await page.waitForTimeout(700);
   await page.emulateMedia({ media: 'screen' });
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.evaluate(() => dispatchEvent(new Event('afterprint')));
   expect(await state()).toEqual(before);
-  /* The grid draws its head again a moment after the size of the window has changed. */
-  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as unknown as { drawnAgain: boolean }).drawnAgain)).toBe(false);
   /* The column that chooses rows has a name for screen readers only. */
   const heads = await page.evaluate(() => {
     document.querySelector('.slick-header-column .slick-column-name')!.innerHTML = '<span class="check-box"><span class="lz-sr">Choose all</span></span>';
