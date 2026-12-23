@@ -1,6 +1,6 @@
 {
   "about": "Largest allowed size in bytes. Raising a number needs a reason in the pull request.",
-  "examples/Lozema.Admin/wwwroot/pages": { "gzip": 110000 },
+  "examples/Lozema.Admin/wwwroot/pages": { "gzipPerPage": 102400 },
   "src/Lozema.Core/dist/lozema-core.css": { "gzip": 18500 },
   "src/Lozema.Core/dist/lozema-charts.css": { "gzip": 1500 },
   "src/Lozema.Core/dist/lozema-core.js": { "gzip": 10500 },
