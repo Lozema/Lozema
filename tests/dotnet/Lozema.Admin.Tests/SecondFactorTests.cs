@@ -5,6 +5,7 @@ using Lozema.Admin.Administration;
 using Lozema.Admin.Host.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Serenity.Abstractions;
+using Serenity.Extensions;
 using Xunit;
 
 namespace Lozema.Admin.Tests;
@@ -165,6 +166,43 @@ public sealed partial class SecondFactorTests(AdminServer server)
         using var browser = server.Browser();
         using var answer = await AdminServer.PostAsync(browser, "/account/second-step", ("code", "123456"));
         Assert.Equal("/account/sign-in", answer.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
+    public async Task An_administrator_turns_it_off_for_somebody_who_lost_everything()
+    {
+        var (account, clock, factors) = Person("test-second-lost");
+        using var theirs = await server.SignedInAsync(account.Username);
+        TurnOn(factors, account, clock);
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        using var officer = await server.WithRightsAsync("test-second-officer", AdministrationPermissions.Security);
+        using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
+        var chief = await server.Database.ReadAsync<int>($"""SELECT "UserId" FROM "Users" WHERE "Username" = '{AdminServer.Administrator}'""");
+
+        Assert.NotEqual(HttpStatusCode.OK, (await TurnOffAsync(stranger, account.UserId)).Status);
+        Assert.Contains("\"MoreThanOwn\"", (await TurnOffAsync(officer, chief)).Body, StringComparison.Ordinal);
+        Assert.Contains("\"OwnAccess\"", (await TurnOffAsync(admin, chief)).Body, StringComparison.Ordinal);
+        Assert.Contains("\"EntityNotFound\"", (await TurnOffAsync(admin, 999_999_999)).Body, StringComparison.Ordinal);
+        Assert.True(factors.IsOn(account.UserId));
+
+        Assert.Equal(HttpStatusCode.OK, (await TurnOffAsync(officer, account.UserId)).Status);
+        Assert.False(factors.IsOn(account.UserId));
+        Assert.Equal(0, factors.RecoveryCodesLeft(account.UserId));
+        Assert.NotEqual(HttpStatusCode.OK, await StatusAsync(theirs));
+        // The log names who did it, and a second time changes nothing.
+        Assert.Equal(HttpStatusCode.OK, (await TurnOffAsync(admin, account.UserId)).Status);
+        Assert.Equal("test-second-officer", await server.Database.ReadAsync<string>($"""
+            SELECT string_agg("Username", ' ') FROM "AuditEntries"
+            WHERE "RecordType" = 'Administration.User' AND "RecordId" = '{account.UserId}' AND "Action" = '{AuditActions.ForAccountEvent(AccountEventKind.TwoFactorDisabled)}'
+            """));
+        using var again = await server.SignedInAsync(account.Username);
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(again));
+
+        static async Task<(HttpStatusCode Status, string Body)> TurnOffAsync(HttpClient person, int userId)
+        {
+            using var answer = await AdminServer.CallAsync(person, "/Services/Administration/User/TurnOffSecondStep", $$"""{"UserId":{{userId}}}""");
+            return (answer.StatusCode, await answer.Content.ReadAsStringAsync());
+        }
     }
 
     private (UserDefinition Account, TestClock Clock, SecondFactorService Factors) Person(string name)

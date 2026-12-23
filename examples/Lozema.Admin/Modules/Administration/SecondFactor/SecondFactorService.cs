@@ -98,10 +98,18 @@ public sealed partial class SecondFactorService(ISqlConnections connections, IDa
         ArgumentNullException.ThrowIfNull(account);
         using var connection = Open();
         using var work = new UnitOfWork(connection);
-        if (connection.Execute("""DELETE FROM "SecondFactors" WHERE "UserId" = @userId""", new { userId = account.UserId }) != 1)
+        if (!TurnOff(connection, account.UserId, account.Username))
             return false;
-        Note(connection, AccountEventKind.TwoFactorDisabled, account);
         work.Commit();
+        return true;
+    }
+
+    /// <summary>The same in the transaction of somebody else, who has checked that it is allowed.</summary>
+    public bool TurnOff(IDbConnection connection, int userId, string username)
+    {
+        if (connection.Execute("""DELETE FROM "SecondFactors" WHERE "UserId" = @userId""", new { userId }) != 1)
+            return false;
+        audit.Write(connection, AuditActions.ForAccountEvent(AccountEventKind.TwoFactorDisabled), UserRow.Fields.RowIdentifier, userId, username, []);
         return true;
     }
 

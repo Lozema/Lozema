@@ -1,4 +1,5 @@
 using System.Data;
+using System.Globalization;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Host.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -17,6 +18,29 @@ public sealed class UserEndpoint : ServiceEndpoint
     [HttpPost, AuthorizeUpdate(typeof(UserRow)), RequiresRecentPassword]
     public Task<SaveResponse> Update(IUnitOfWork uow, SaveRequest<UserRow> request, [FromServices] IUserSaveHandler handler,
         CancellationToken cancellationToken) => handler.UpdateAsync(uow, request, cancellationToken);
+
+    /// <summary>
+    /// For a person who lost both the phone and the recovery codes. The password alone opens the account until they turn it on again,
+    /// so it follows the same rules as a new password, and ends all their sessions.
+    /// </summary>
+    [HttpPost, AuthorizeUpdate(typeof(UserRow)), RequiresRecentPassword]
+    public ServiceResponse TurnOffSecondStep(IUnitOfWork uow, PersonRequest request, [FromServices] AccessRules rules,
+        [FromServices] SecondFactorService factors, [FromServices] IAccountSessionManager sessions)
+    {
+        ArgumentNullException.ThrowIfNull(uow);
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(factors);
+        ArgumentNullException.ThrowIfNull(sessions);
+        var id = request.UserId ?? throw new ValidationError("ArgumentNull", "UserId", "Send the UserId.");
+        rules.ChangePerson(uow, id, () =>
+        {
+            var person = uow.Connection.ById<UserRow>(id, query => query.Select(UserRow.Fields.UserId, UserRow.Fields.Username));
+            if (factors.TurnOff(uow.Connection, id, person.Username!))
+                uow.OnCommit += () => sessions.EndAll(id.ToString(CultureInfo.InvariantCulture), AccountSessionEndReason.TwoFactorReset);
+        });
+        return new();
+    }
 
     [HttpPost, AuthorizeList(typeof(UserRow))]
     public Task<ListResponse<UserRow>> List(IDbConnection connection, UserListRequest request, [FromServices] IUserListHandler handler,
