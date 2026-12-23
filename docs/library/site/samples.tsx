@@ -10,6 +10,7 @@ import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
 import * as Figures from '@lozema/react/advanced-charts';
 import * as Records from '@lozema/react/advanced-records';
+import * as Grids from '@lozema/react/grid-tools';
 import * as Images from '@lozema/react/image-manager';
 import * as Rich from '@lozema/react/rich-text';
 import { useState, type ReactNode } from 'react';
@@ -776,4 +777,44 @@ export const ImageManager: Sample = ({ t }) => {
       onRemove={async ids => setImages(now => now.filter(image => !ids.includes(image.id)))}
     />
   );
+};
+
+/* ---------- grid tools ---------- */
+export const QueryBar: Sample = ({ t }) => {
+  const fields: Grids.GridField[] = [
+    { id: 'status', title: t('الحالة', 'Status'), kind: 'choice', options: [{ value: 'new', text: t('جديد', 'New') }, { value: 'done', text: t('مكتمل', 'Done') }] },
+    { id: 'total', title: t('الإجمالي', 'Total'), kind: 'number' },
+  ];
+  const [query, setQuery] = useState(t('الإجمالي>100', 'Total>100'));
+  return <Grids.QueryBar fields={fields} value={query} onChange={setQuery} />;
+};
+
+export const ColumnFilter: Sample = ({ t }) => {
+  const [filter, setFilter] = useState<Grids.GridFilter | null>(null);
+  return <Grids.ColumnFilter field={{ id: 'total', title: t('الإجمالي', 'Total'), kind: 'number' }} value={filter} onChange={setFilter} />;
+};
+
+export const SavedViews: Sample = ({ t }) => {
+  const [views, setViews] = useState<Grids.SavedView[]>([{ id: 'today', name: t('طلبات اليوم', 'Orders of today') }]);
+  const [current, setCurrent] = useState<string | null>('today');
+  return (
+    <Grids.SavedViews
+      views={views}
+      current={current}
+      changed
+      onOpen={setCurrent}
+      onCreate={async view => {
+        setViews([...views, { ...view, id: view.name }]);
+        setCurrent(view.name);
+      }}
+      onSave={async () => {}}
+      onRename={async (id, change) => setViews(views.map(view => (view.id === id ? { ...view, ...change } : view)))}
+      onRemove={async id => setViews(views.filter(view => view.id !== id))}
+    />
+  );
+};
+
+export const GroupingBar: Sample = ({ t }) => {
+  const [groups, setGroups] = useState<string[]>(['status']);
+  return <Grids.GroupingBar columns={[{ id: 'status', title: t('الحالة', 'Status') }, { id: 'payment', title: t('الدفع', 'Payment') }]} value={groups} onChange={setGroups} />;
 };

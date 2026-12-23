@@ -57,3 +57,18 @@
 .lib-long {
   min-block-size: 18rem;
 }
+.lib-scroll {
+  overflow-x: auto;
+}
+.lib-scroll > table {
+  inline-size: 100%;
+  white-space: nowrap;
+}
+.lib-scroll :is(th, td) {
+  text-align: start;
+}
+.lib-head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lozema-space-1);
+}
