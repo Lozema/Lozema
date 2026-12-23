@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { Button, Callout, ConfirmDialog, EmailInput, ErrorSummary, Field, FormSection, PasswordInput, Select, showToast, SidePanel, Switch, TextInput, type FormError } from '@lozema/react';
-import { stringFormat, type ListResponse, type RetrieveResponse, type SaveResponse, type ServiceResponse } from '@serenity-is/corelib';
+import { resolveUrl, stringFormat, type ListResponse, type RetrieveResponse, type SaveResponse, type ServiceResponse } from '@serenity-is/corelib';
 import { useEffect, useState } from 'react';
 import { ask, Refusal, say } from '../../Shared/page.tsx';
 import { usePasswordAgain } from '../../Shared/passwordAgain.tsx';
@@ -100,6 +100,7 @@ export default function PersonPanel({ page, roles, id, onClose, onSaved }: { pag
       <div className="host-fields">
         <ErrorSummary errors={errors} attempt={attempt} />
         {isOwn ? <Callout title={text('OwnAccount')} /> : null}
+        {id === null ? null : <p><a className="lz-link" href={resolveUrl(`~/people/${id}/activity`)}>{say('Site.Activity.Title')}</a></p>}
         <FormSection title={text('Account')}>
           <Field id={fieldId('DisplayName')} label={name('DisplayName')} required error={errorOf('DisplayName')}><TextInput maxLength={100} value={form.DisplayName} onChange={DisplayName => change({ DisplayName })} /></Field>
           <Field id={fieldId('Username')} label={name('Username')} required error={errorOf('Username')}><TextInput dir="ltr" maxLength={100} autoComplete="off" autoCapitalize="off" spellCheck={false} value={form.Username} onChange={Username => change({ Username })} /></Field>

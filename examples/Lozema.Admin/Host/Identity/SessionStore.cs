@@ -20,6 +20,9 @@ public sealed class SessionStore(ISqlConnections connections, IOptions<AccountSe
 
     private static readonly string NotTooOld = $"""("CreatedDate" > now() - interval '{LongestHours} hours')""";
 
+    /// <summary>A condition in SQL: the session of this row still opens the application.</summary>
+    public static readonly string IsOpen = $"""("EndedDate" IS NULL AND {NotTooOld} AND {SystemSettings.StillUsed})""";
+
     public void Create(AccountSession session)
     {
         ArgumentNullException.ThrowIfNull(session);

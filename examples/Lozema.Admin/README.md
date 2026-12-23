@@ -132,6 +132,10 @@ There is no mail server at the start, and everything else works without one. `/s
 - It works for 7 days and once. Sending again makes a new link and ends the earlier one. A withdrawn or used link gives the same answer as an unknown one.
 - `AccessRules` decides which roles may be given, when the invitation is made and again when it is accepted: whoever lost a right since then no longer gives it.
 
+## Activity of one person
+
+`/people/{id}/activity` (right `Administration:Security`) shows the sign-ins and sessions of the last 90 days, and with `Audit:Read` also what the person changed and what was changed in the account. `PersonSession/End` ends one session or all of them by the rules of `AccessRules`, and writes it to the audit log. The page gets a hash of each session, never its id. Failed sign-ins are not kept; the log of the server says when an address was blocked for too many of them.
+
 ## State of the modules
 
 The first page lists every module as ready, incomplete or not available yet, from `Host/ModuleStates.cs`. Change its line in the pull request that changes the module.
