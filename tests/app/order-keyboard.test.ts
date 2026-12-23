@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Browser, Page } from 'playwright';
+import type { Browser, Page, Request } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { isChromium, launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -50,8 +50,16 @@ describe.runIf(isChromium).each(LANGUAGES)('%s', lang => {
     /** A step without a dialog. */
     const step = async (name: string) => {
       const before = sql<number>(`SELECT "Version" FROM "Orders" WHERE "OrderId" = ${order}`);
+      const asked: string[] = [];
+      const note = (request: Request) => { if (request.method() === 'POST') asked.push(new URL(request.url()).pathname); };
+      page.on('request', note);
       await press(page, name);
-      await expect.poll(() => sql<number>(`SELECT "Version" FROM "Orders" WHERE "OrderId" = ${order}`), { message: name }).not.toBe(before);
+      /* How fast a page answers has a test of its own. A press that did nothing names what the page asked for and where the focus is. */
+      try { await expect.poll(() => sql<number>(`SELECT "Version" FROM "Orders" WHERE "OrderId" = ${order}`), { timeout: 10_000 }).not.toBe(before); } catch {
+        const seen = await page.evaluate(() => `${document.activeElement?.outerHTML.slice(0, 200)} ${document.querySelector('.lz-callout')?.textContent ?? ''}`);
+        throw new Error(`${name} changed nothing. Asked: ${asked.join() || 'nothing'}. Focus: ${seen}`);
+      }
+      page.off('request', note);
       await kept(page, name);
     };
     const dialog = async (on: Page, name: string, fill: Record<string, string> = {}) => {
