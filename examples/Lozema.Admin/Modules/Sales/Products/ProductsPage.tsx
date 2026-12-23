@@ -1,8 +1,8 @@
 /** @jsxImportSource react */
 import { formatDate, formatMoney, formatNumber, formatPercent } from '@lozema/core';
-import { Button, Callout, ConfirmDialog, Field, Icon, MenuButton, Select, showToast, SidePanel, TextInput, Toasts } from '@lozema/react';
+import { Button, Callout, ConfirmDialog, Field, FilterBar, Icon, MenuButton, Select, showToast, SidePanel, Toasts } from '@lozema/react';
 import { gridPageInit, stringFormat, type ListResponse, type RetrieveResponse, type ServiceResponse } from '@serenity-is/corelib';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../../Shared/ExportMenu.tsx';
 import { ask, inPage, momentText, pageData, reader, say } from '../../Shared/page.tsx';
@@ -12,7 +12,6 @@ import { CURRENCY, inParts, nameIn, NO_FILTERS, readFilters, undoOf, writeFilter
 
 interface Changed extends ServiceResponse { Changed: StatusChange[]; Failed: Failure[] }
 interface Deleted extends ServiceResponse { Deleted: number[]; Failed: Failure[] }
-const TYPING_MS = 300;
 const page = pageData<PageData>();
 const initial = readFilters(location.search, page);
 /** Set by React below. The grid of the framework calls them. */
@@ -71,17 +70,15 @@ function ProductsTop({ categories }: { categories: readonly Category[] }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [isBusy, setBusy] = useState(false);
   const [isAsking, setAsking] = useState(false);
-  const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
     heard.open = product => setOpened(product.ProductId);
     heard.select = setCount;
-    return () => clearTimeout(typing.current);
   }, []);
-  const change = (part: Partial<Filters>, wait = 0) => {
+  const change = (part: Partial<Filters>) => {
     const next = { ...filters, ...part };
     setFilters(next);
-    clearTimeout(typing.current);
-    typing.current = setTimeout(() => { history.replaceState(null, '', location.pathname + writeFilters(next)); grid.filterBy(next); }, wait);
+    history.replaceState(null, '', location.pathname + writeFilters(next));
+    grid.filterBy(next);
   };
 
   /* When a later part fails, the parts before it are saved. So what was done is always told. */
@@ -125,17 +122,17 @@ function ProductsTop({ categories }: { categories: readonly Category[] }) {
 
   return (
     <>
-      <search className="host-filters">
-        <Field label={say('Site.Products.Search')}><TextInput type="search" start={<Icon name="search" />} placeholder={say('Site.Products.SearchHint')} value={filters.q} onChange={q => change({ q }, TYPING_MS)} /></Field>
+      <FilterBar search={filters.q} onSearch={q => change({ q })} placeholder={say('Site.Products.SearchHint')} count={[filters.category, filters.status, filters.stock].filter(Boolean).length}
+        onClear={() => change(NO_FILTERS)} tools={(
+          <>
+            <ExportMenu service="Sales/Product/Export" request={() => grid.exportRequest()} />
+            {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
+          </>
+        )}>
         <Field label={say('Db.Sales.Product.CategoryId')}><Select items={categories.map(one => ({ value: String(one.CategoryId), text: nameIn(reader.language, one) }))} value={filters.category} placeholder={say('Site.Products.AllCategories')} onChange={category => change({ category })} /></Field>
         <Field label={say('Db.Sales.Product.Status')}><Select items={list(page.Statuses)} value={filters.status} placeholder={say('Site.Products.AllStatuses')} onChange={status => change({ status })} /></Field>
         <Field label={say('Site.Products.Stock')}><Select items={list(page.StockStates)} value={filters.stock} placeholder={say('Site.Products.AllStock')} onChange={stock => change({ stock })} /></Field>
-        <div className="host-filter-ends">
-          {writeFilters(filters) ? <Button variant="quiet" onClick={() => change(NO_FILTERS)}>{say('Site.Products.Clear')}</Button> : null}
-          <ExportMenu service="Sales/Product/Export" request={() => grid.exportRequest()} />
-          {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
-        </div>
-      </search>
+      </FilterBar>
       {count ? (
         <section className="host-chosen" aria-label={counted('Chosen', count)}>
           <strong>{counted('Chosen', count)}</strong>

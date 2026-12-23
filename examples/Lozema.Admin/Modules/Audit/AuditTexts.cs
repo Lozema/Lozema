@@ -6,14 +6,12 @@ public static class AuditTexts
 {
     public static readonly LocalText Title = "سجل التدقيق";
     public static readonly LocalText Help = "للقراءة فقط. لا تُعرض القيم السرية. الأوقات بتوقيت جهازك.";
-    public static readonly LocalText Search = "بحث";
     public static readonly LocalText SearchHint = "شخص أو سجل";
     public static readonly LocalText AllPeople = "كل المستخدمين";
     public static readonly LocalText AllActions = "كل الإجراءات";
     public static readonly LocalText AllTypes = "كل الأنواع";
     public static readonly LocalText From = "من تاريخ";
     public static readonly LocalText To = "إلى تاريخ";
-    public static readonly LocalText Clear = "مسح التصفية";
     public static readonly LocalText Refresh = "تحديث";
     public static readonly LocalText Field = "الحقل";
     public static readonly LocalText Change = "التغيير";
@@ -21,6 +19,10 @@ public static class AuditTexts
     public static readonly LocalText NoValues = "لا توجد قيم";
     /// <summary>When a command on the server did it and no person.</summary>
     public static readonly LocalText Server = "الخادم";
+    public static readonly LocalText ByDay = "السجلات في كل يوم";
+    public static readonly LocalText InDays = "عدد السجلات: {0}. عدد الأيام: {1}.";
+    public static readonly LocalText Day = "اليوم";
+    public static readonly LocalText Entries = "السجلات";
     public static readonly LocalText Close = "إغلاق";
 }
 

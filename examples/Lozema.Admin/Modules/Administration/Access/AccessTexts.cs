@@ -34,7 +34,6 @@ public static class PeopleTexts
     public static readonly LocalText Off = "معطل";
     public static readonly LocalText On = "مفعّل";
     public static readonly LocalText NotOn = "غير مفعّل";
-    public static readonly LocalText Clear = "مسح التصفية";
     public static readonly LocalText AddPerson = "إضافة مستخدم";
     public static readonly LocalText AddRole = "إضافة دور";
     public static readonly LocalText Account = "الحساب";
