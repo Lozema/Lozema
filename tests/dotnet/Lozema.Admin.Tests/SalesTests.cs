@@ -483,16 +483,19 @@ public sealed class SalesTests(AdminServer server)
     [Fact]
     public async Task A_yes_or_no_condition_and_one_on_a_number_pick_the_right_people()
     {
+        // Only these people, because other tests add their own at the same time.
+        server.AddPerson("test-yes-or-no-1");
+        server.AddPerson("test-yes-or-no-2");
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
         var all = await CountAsync("null");
         var active = await CountAsync("""[["IsActive"], "in", [[1]]]""");
-        Assert.True(active > 0);
+        Assert.Equal((2, 2), (all, active));
         Assert.Equal(all, active + await CountAsync("""[["IsActive"], "in", [[0]]]"""));
         Assert.Equal(all, await CountAsync("""[["HasSecondFactor"], "in", [[true]]]""") + await CountAsync("""[["HasSecondFactor"], "in", [[false]]]"""));
 
         async Task<int> CountAsync(string condition)
         {
-            using var answer = await AdminServer.CallAsync(admin, "/Services/Administration/User/List", $$"""{"Take":1,"Criteria":{{condition}}}""");
+            using var answer = await AdminServer.CallAsync(admin, "/Services/Administration/User/List", $$"""{"Take":1,"ContainsText":"test-yes-or-no","Criteria":{{condition}}}""");
             var body = JsonSerializer.Deserialize<JsonElement>(await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
             return body.GetProperty("TotalCount").GetInt32();
         }

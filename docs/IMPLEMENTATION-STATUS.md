@@ -13,6 +13,8 @@ Updated 2026-12-23. This file is the starting point for anyone who continues the
 
 ## Build tasks
 
+The state of all 54 tasks, with component, pages, backend, tests and staging apart, is in [IMPLEMENTATION-MATRIX.md](IMPLEMENTATION-MATRIX.md). The table below says where the work is.
+
 Done means merged into `develop` with green checks. It does not mean approved for release.
 
 | Task | State | Evidence or what is missing |
@@ -85,8 +87,4 @@ The weak colors of Haly White and Haly Blue Classic were corrected on 2026-12-23
 
 ## Waiting for the owner
 
-- **Online staging of the application** runs at https://staging.lozema.com behind a password since 2026-12-23. Every push to `develop` with green checks is deployed by itself, and the sign-in page shows the commit. **Missing:** the first accounts and invented data, which the owner starts on the server, and the owner's check behind the password. See [development/staging.md](development/staging.md).
-- What a new order and its cancellation do to the stock, and how long audit entries are kept.
-- Whether the grid work is offered to the Serenity project. <!-- dependency-note -->
-- Which proposed product fields are real (`study/v1/pilot-product-page/docs/REPORT.md`).
-- Merging `develop` into `main`, the Design Freeze and every release.
+See [OWNER-BLOCKERS.md](OWNER-BLOCKERS.md), and [PENDING-OWNER-VISUAL-REVIEW.md](PENDING-OWNER-VISUAL-REVIEW.md) for choices about the look. Staging runs at https://staging.lozema.com behind a password; see [development/staging.md](development/staging.md).
