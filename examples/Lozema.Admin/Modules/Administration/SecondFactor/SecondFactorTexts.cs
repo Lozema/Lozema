@@ -21,5 +21,7 @@ public static class SecondFactorTexts
     public static readonly LocalText TurnOff = "إيقاف التحقق بخطوتين";
     public static readonly LocalText NewCodes = "إنشاء رموز استرداد جديدة";
     public static readonly LocalText SaveCodes = "احفظ هذه الرموز الآن في مكان آمن. لن تظهر مرة أخرى، وكل رمز يعمل مرة واحدة إذا لم يكن هاتفك معك.";
+    public static readonly LocalText CopyCodes = "نسخ الرموز";
+    public static readonly LocalText Copied = "نُسخت الرموز";
     public static readonly LocalText CodesSaved = "حفظت الرموز";
 }

@@ -2,19 +2,21 @@
 @{
     ViewData["Title"] = SecondFactorTexts.SecondStep.ToString(Texts);
 }
-<div class="host-page">
+<div class="host-sign">
   <span class="lz-logo" role="img" aria-label="Lozema"></span>
   <h1>@SecondFactorTexts.SecondStep.ToString(Texts)</h1>
   @if (Model.Failed)
   {
-    <p role="alert">@SecondFactorTexts.WrongCode.ToString(Texts)</p>
+    <partial name="~/Modules/Administration/Account/_Message.cshtml" model='new AccountMessage("danger", SecondFactorTexts.WrongCode.ToString(Texts))' />
   }
-  <p id="code-help">@SecondFactorTexts.SecondStepHelp.ToString(Texts)</p>
-  <form method="post" asp-antiforgery="true" action="~/account/second-step" class="host-form">
+  <form method="post" asp-antiforgery="true" action="~/account/second-step">
     <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
-    <label for="code">@SecondFactorTexts.Code.ToString(Texts)</label>
-    <input id="code" name="code" dir="ltr" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" aria-describedby="code-help" autofocus required>
-    <button type="submit">@AccountTexts.Enter.ToString(Texts)</button>
+    <div class="lz-field">
+      <label for="code">@SecondFactorTexts.Code.ToString(Texts)</label>
+      <input class="lz-input host-code" id="code" name="code" dir="ltr" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" aria-describedby="code-help" autofocus required>
+      <p class="lz-field-hint" id="code-help">@SecondFactorTexts.SecondStepHelp.ToString(Texts)</p>
+    </div>
+    <button type="submit" class="lz-btn lz-btn-main">@AccountTexts.Enter.ToString(Texts)</button>
   </form>
   <p><a href="~/account/sign-in">@SecondFactorTexts.OtherAccount.ToString(Texts)</a></p>
 </div>

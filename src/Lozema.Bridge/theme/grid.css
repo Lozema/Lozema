@@ -86,6 +86,10 @@
   padding-block: 0;
   line-height: calc(var(--sg-cell-height, 30px) - 1px);
 }
+/* A cell is one line high. A mark in it keeps its own height. */
+.slick-cell :is(.lz-badge, .lz-change) {
+  line-height: calc(var(--lozema-badge-height) - 2px);
+}
 /* "Right" is where numbers end in English. In Arabic they end at the left. */
 .align-right:is(.slick-cell, .slick-header-column, .slick-footerrow-column) {
   justify-content: end;
