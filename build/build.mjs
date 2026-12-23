@@ -162,6 +162,9 @@ async function buildAdmin() {
     name: 'react-package-from-source',
     setup(build) {
       build.onResolve({ filter: /^@lozema\/react(\/|$)/ }, ({ path: name }) => ({ path: path.join(react, parts[name.replace('@lozema/react', '.')].types), sideEffects: false }));
+      /* A list that loads while scrolling must not bring the cell editors along. */
+      build.onResolve({ filter: /^@lozema\/bridge\/rows$/ }, () => ({ path: path.join(ROOT, 'src/Lozema.Bridge/rows.ts'), sideEffects: false }));
+      build.onResolve({ filter: /^\.\/rows\// }, ({ path: name, resolveDir }) => ({ path: path.join(resolveDir, name), sideEffects: false }));
       build.onResolve({ filter: /^\.\/CalendarPanel$/ }, () => ({ path: 'calendar', namespace: 'later' }));
       build.onLoad({ filter: /.*/, namespace: 'later' }, () => ({ contents: calendarLater, resolveDir: react }));
       build.onLoad({ filter: /Lozema\.React.index\.ts$/ }, ({ path: file }) => ({ loader: 'ts', contents: fs.readFileSync(file, 'utf8').replace(/^export .* from '([^']+)';$/gm, (line, from) => (isRareFile(from) ? '' : line)) }));
