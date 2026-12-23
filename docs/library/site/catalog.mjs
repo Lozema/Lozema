@@ -140,5 +140,22 @@ export const groups = [
   { id: 'event-calendar', icon: 'calendar', from: '@lozema/react/event-calendar', ar: 'تقويم المواعيد', en: 'Event calendar', tests: ['event-calendar'], parts: [
     part('EventCalendar', 'تقويم المواعيد', 'Event calendar', 'السجلات بحسب تاريخها: شهر أو أسبوع أو يوم أو قائمة. على الهاتف يعرض الشهر عدد مواعيد كل يوم.', 'Records by their date: a month, a week, a day or a list. On a phone the month shows how many events each day has.'),
   ] },
+  { id: 'advanced-charts', icon: 'chart', from: '@lozema/react/advanced-charts', ar: 'رسوم متقدمة', en: 'Advanced charts', tests: ['advanced-charts'], parts: [
+    part('DonutChart', 'الرسم الحلقي', 'Donut chart', 'أجزاء من كل، ستة على الأكثر، وكل جزء مكتوب بقيمته ونسبته.', 'Parts of a whole, at most six, each with its value and share in words.'),
+    part('ShareBar', 'شريط الحصص', 'Share bar', 'أجزاء من كل في شريط واحد، حين لا تتسع المساحة للحلقة.', 'Parts of a whole in one bar, where a ring takes too much room.'),
+    part('GaugeChart', 'العدّاد', 'Gauge', 'قيمة واحدة على قوس، مع الحدود والتنبيه بالكلمات.', 'One value on an arc, with its limits and a warning in words.'),
+    part('FunnelChart', 'رسم القمع', 'Funnel chart', 'كم يكمل من خطوة إلى التالية وكم يُفقد بينهما.', 'How many go on from one step to the next, and how many are lost.'),
+    part('StatusHistory', 'سجل المرات الأخيرة', 'Status history', 'آخر مرات التشغيل كمربعات صغيرة، مثل النسخ الاحتياطي. الارتفاع يقول ما يقوله اللون.', 'Recent runs as small blocks, such as a backup. The height says the same as the color.'),
+  ] },
+  { id: 'advanced-records', icon: 'list', from: '@lozema/react/advanced-records', ar: 'سجلات متقدمة', en: 'Advanced records', tests: ['advanced-records'], parts: [
+    part('TreeView', 'عرض الشجرة', 'Tree view', 'تصفح التصنيفات أو المجلدات. الفروع الكبيرة تُحمّل عند فتحها.', 'Browses categories or folders. Large branches are loaded when they are opened.'),
+    part('CommentThread', 'التعليقات', 'Comments', 'تعليقات وردود على سجل، مع ذكر الأشخاص بعلامة @.', 'Comments and replies on a record, where people are named with an @.'),
+    part('HoverCard', 'بطاقة المعاينة', 'Hover card', 'أهم بيانات السجل عند الوقوف على رابطه، وتُحمّل مرة واحدة.', 'The main facts of a record while its link is pointed at, loaded once.'),
+    part('ImageViewer', 'عارض الصور', 'Image viewer', 'الصور كبيرة، مع التكبير والتنزيل ووصف كل صورة.', 'Images large, with zoom, download and a description of each.'),
+    part('SessionNotice', 'تنبيه انتهاء الجلسة', 'Session notice', 'ينبّه قبل تسجيل الخروج، ولا يضيع ما كُتب في الصفحة.', 'Warns before the person is signed out, and nothing on the page is lost.'),
+  ] },
+  { id: 'image-manager', icon: 'image', from: '@lozema/react/image-manager', ar: 'مدير الصور', en: 'Image manager', tests: ['image-manager'], parts: [
+    part('ImageManager', 'مدير الصور', 'Image manager', 'صور السجل: إضافة وترتيب وعرض وحذف. الأولى هي الرئيسية، وكل تغيير يُحفظ فورًا.', 'The images of a record: add, order, view and delete. The first one is the main image, and every change is saved at once.'),
+  ] },
 ];
 export const parts = groups.flatMap(group => group.parts.map(one => ({ ...one, group })));

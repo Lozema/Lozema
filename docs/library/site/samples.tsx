@@ -8,6 +8,9 @@ import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
+import * as Figures from '@lozema/react/advanced-charts';
+import * as Records from '@lozema/react/advanced-records';
+import * as Images from '@lozema/react/image-manager';
 import * as Rich from '@lozema/react/rich-text';
 import { useState, type ReactNode } from 'react';
 
@@ -708,4 +711,69 @@ export const EventCalendar: Sample = ({ t }) => {
     { id: '2', title: t('جرد المخزن', 'Count the stock'), start: '2026-12-27', end: '2026-12-28', tone: 'warning' as const },
   ];
   return <Events.EventCalendar label={t('التسليم', 'Deliveries')} events={events} view={view} onViewChange={setView} date={date} onDateChange={setDate} />;
+};
+
+/* ---------- advanced charts ---------- */
+export const DonutChart: Sample = ({ t }) => <Figures.DonutChart label={t('الطلبات حسب الحالة', 'Orders by status')} parts={[{ id: 'done', name: t('مكتمل', 'Completed'), value: 640 }, { id: 'sent', name: t('مشحون', 'Shipped'), value: 210 }, { id: 'new', name: t('جديد', 'New'), value: 150 }]} />;
+
+export const ShareBar: Sample = ({ t }) => <Figures.ShareBar label={t('المبيعات حسب القناة', 'Sales by channel')} parts={[{ id: 'web', name: t('الموقع', 'Website'), value: 62 }, { id: 'store', name: t('المتجر', 'Store'), value: 28 }, { id: 'phone', name: t('الهاتف', 'Phone'), value: 10 }]} />;
+
+export const GaugeChart: Sample = ({ t }) => <Figures.GaugeChart label={t('امتلاء المخزن', 'Warehouse space used')} value={84} max={100} limits={{ near: 80, past: 95 }} />;
+
+export const FunnelChart: Sample = ({ t }) => <Figures.FunnelChart label={t('من الزيارة إلى الطلب', 'From visit to order')} steps={[{ id: 'visit', name: t('زيارة', 'Visits'), value: 12_000 }, { id: 'cart', name: t('سلة', 'Carts'), value: 3000 }, { id: 'order', name: t('طلب', 'Orders'), value: 1800 }]} />;
+
+export const StatusHistory: Sample = ({ t }) => <Figures.StatusHistory label={t('النسخ الاحتياطي', 'Backup')} runs={[{ id: '1', tone: 'success', text: '20/12/2026' }, { id: '2', tone: 'warning', text: t('21/12/2026، ملفان ناقصان', '21/12/2026, 2 files missing') }, { id: '3', tone: 'danger', text: '22/12/2026' }, { id: '4', tone: 'success', text: '23/12/2026' }]} />;
+
+/* ---------- advanced records ---------- */
+export const TreeView: Sample = ({ t }) => {
+  const [chosen, setChosen] = useState<string | null>('chairs');
+  return <Records.TreeView label={t('التصنيفات', 'Categories')} selected={chosen} onSelect={setChosen} nodes={[{ id: 'furniture', text: t('أثاث', 'Furniture'), nodes: [{ id: 'chairs', text: t('كراسي', 'Chairs'), note: '40' }, { id: 'desks', text: t('مكاتب', 'Desks'), note: '12' }] }, { id: 'lamps', text: t('إضاءة', 'Lamps'), note: '7' }]} />;
+};
+
+export const CommentThread: Sample = ({ t }) => {
+  const [comments, setComments] = useState([{ id: '1', author: { name: 'Mona Ali' }, at: '2026-12-20T09:00:00Z', text: t('هل وصلت الشحنة؟', 'Has the shipment arrived?') }]);
+  return <Records.CommentThread comments={comments} people={[{ id: 'mona', name: 'Mona Ali' }]} onAdd={async ({ text }) => setComments([...comments, { id: String(comments.length + 1), author: { name: 'Sami Omar' }, at: '2026-12-20T10:00:00Z', text }])} />;
+};
+
+export const HoverCard: Sample = ({ t }) => <p>{t('طلب للعميل', 'Order for')} <Records.HoverCard href="#customer" load={async () => t('12 طلبًا هذا العام', '12 orders this year')}>Mona Ali</Records.HoverCard></p>;
+
+export const ImageViewer: Sample = ({ t }) => {
+  const [open, setOpen] = useState<string | null>(null);
+  const picture = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"/%3E';
+  return (
+    <>
+      <L.Button onClick={() => setOpen('front')}>{t('عرض الصور', 'Show the images')}</L.Button>
+      <Records.ImageViewer title={t('كرسي مكتب', 'Office chair')} open={open} onOpen={setOpen} images={[{ id: 'front', src: picture, text: t('الكرسي من الأمام', 'The chair from the front') }, { id: 'side', src: picture, text: t('الكرسي من الجانب', 'The chair from the side') }]} />
+    </>
+  );
+};
+
+export const SessionNotice: Sample = ({ t }) => {
+  const [endsAt, setEndsAt] = useState('2099-01-01T00:00:00Z');
+  return (
+    <>
+      <L.Button onClick={() => setEndsAt(new Date(Date.now() + 90_000).toISOString())}>{t('اقتراب انتهاء الجلسة', 'Let the session end soon')}</L.Button>
+      <Records.SessionNotice endsAt={endsAt} onStay={async () => setEndsAt('2099-01-01T00:00:00Z')} onLeave={() => setEndsAt('2099-01-01T00:00:00Z')} signInHref="#sign-in" />
+    </>
+  );
+};
+
+/* ---------- image manager ---------- */
+export const ImageManager: Sample = ({ t }) => {
+  const picture = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"/%3E';
+  const [images, setImages] = useState([{ id: 'front', url: picture, name: 'front.png', size: 240_000, width: 1200, height: 900 }, { id: 'side', url: picture, name: 'side.png', size: 310_000, width: 1200, height: 900 }]);
+  return (
+    <Images.ImageManager
+      label={t('صور المنتج', 'Images of the product')}
+      images={images}
+      maxSize={5_242_880}
+      maxImages={8}
+      onAdd={async file => {
+        await wait(600);
+        setImages(now => [...now, { id: String(now.length + 1), url: URL.createObjectURL(file), name: file.name, size: file.size, width: 0, height: 0 }]);
+      }}
+      onMove={async ids => setImages(now => now.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)))}
+      onRemove={async ids => setImages(now => now.filter(image => !ids.includes(image.id)))}
+    />
+  );
 };
