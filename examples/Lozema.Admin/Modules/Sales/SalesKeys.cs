@@ -129,6 +129,8 @@ public static class OrderTexts
     public static readonly LocalText Undo = "تراجع";
     public static readonly LocalText Reload = "عرض آخر نسخة";
     public static readonly LocalText NotSaved = "لم تُحفظ الحالة";
+    public static readonly LocalText ShowLines = "منتجات الطلب {0}";
+    public static readonly LocalText AllResults = "إجمالي كل النتائج";
 }
 
 /// <summary>The words of the page of products. A page reads them as <c>Site.Products.*</c>.</summary>

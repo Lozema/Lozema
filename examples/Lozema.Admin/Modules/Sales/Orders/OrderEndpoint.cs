@@ -40,6 +40,22 @@ public sealed class OrderEndpoint : ServiceEndpoint
         ], cancellationToken);
     }
 
+    /// <summary>What all orders of a list come to together, on every page of it. The handler of the list builds the query, so both hold the same orders.</summary>
+    [HttpPost, AuthorizeList(typeof(OrderRow))]
+    public async Task<OrderSumResponse> Sum(IDbConnection connection, ListRequest request, [FromServices] IRequestContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var query = await new OrderListHandler(context).CaptureQueryAsync(connection, new ListRequest
+        {
+            ContainsText = request.ContainsText,
+            EqualityFilter = request.EqualityFilter,
+            Criteria = request.Criteria,
+            ColumnSelection = ColumnSelection.KeyOnly,
+            IncludeColumns = [nameof(OrderRow.Total)],
+        }, cancellationToken);
+        return new() { Total = connection.Query<decimal>($"""SELECT COALESCE(sum(q."Total"), 0) FROM ({query}) q""", query.Params).Single() };
+    }
+
     /// <summary>How many orders have each status, for the tabs above the list. The search and the dates do not change them.</summary>
     [HttpPost, AuthorizeList(typeof(OrderRow))]
     public OrderCountsResponse CountByStatus(IDbConnection connection)
@@ -47,6 +63,11 @@ public sealed class OrderEndpoint : ServiceEndpoint
         var found = connection.Query<OrderCount>("""SELECT "Status", count(*)::int AS "Orders" FROM "Orders" GROUP BY "Status" """).ToDictionary(count => count.Status!);
         return new() { Counts = [.. StringEnum.GetValues<OrderStatus>().Select(status => found.GetValueOrDefault(status) ?? new() { Status = status })] };
     }
+}
+
+public sealed class OrderSumResponse : ServiceResponse
+{
+    public required decimal Total { get; init; }
 }
 
 public sealed class OrderCount

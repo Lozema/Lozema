@@ -17,6 +17,9 @@ export interface Order {
 /** OrderPageModel of the server. */
 export interface PageData { OrderId?: number; Statuses: Record<string, string>; Payments: Record<string, string>; MayChange: boolean; MayCancel: boolean }
 
+/** In the language of the page. An order keeps its lines when a product is deleted. */
+export const productName = (line: OrderLine, language: string): string | undefined => (language === 'en' ? line.ProductEnglishName : null) ?? line.ProductArabicName;
+
 export const CURRENCY = 'SAR';
 export const TONES: Record<string, Tone> = { new: 'info', packing: 'warning', shipped: 'info', done: 'success', cancelled: 'neutral' };
 export const STEPS = ['new', 'packing', 'shipped', 'done'];
