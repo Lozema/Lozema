@@ -1,3 +1,4 @@
+@inject IPermissionService Permissions
 @{
     ViewData["Title"] = HostTexts.Home.ToString(Texts);
 }
@@ -7,6 +8,10 @@
   <p><a href="~/account/sessions">@AccountTexts.Sessions.ToString(Texts)</a></p>
   <p><a href="~/account/password">@AccountTexts.ChangePassword.ToString(Texts)</a></p>
   <p><a href="~/account/second-factor">@SecondFactorTexts.Title.ToString(Texts)</a></p>
+  @if (Permissions.HasPermission(Lozema.Admin.Texts.TextPermissions.Translate))
+  {
+    <p><a href="~/texts">@Lozema.Admin.Texts.TextManagerTexts.Title.ToString(Texts)</a></p>
+  }
   <form method="post" action="~/account/sign-out" asp-antiforgery="true" class="host-form">
     <button type="submit">@AccountTexts.SignOut.ToString(Texts)</button>
   </form>

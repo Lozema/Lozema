@@ -3,8 +3,8 @@ using FluentMigrator;
 namespace Lozema.Admin.Migrations;
 
 /// <summary>Texts that people changed in the application, and texts that were shown in the other language because none existed.</summary>
-[Migration(202612231300, "Texts")]
-public sealed class M202612231300_Texts : Migration
+[Migration(202612231500, "Texts")]
+public sealed class M202612231500_Texts : Migration
 {
     public override void Up()
     {

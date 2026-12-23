@@ -173,11 +173,45 @@
       "EmailTaken": "This email is taken."
     },
     "Texts": {
+      "Title": "Languages and texts",
+      "Show": "Show",
+      "MissingAny": "Missing texts",
+      "MissingArabic": "Missing in Arabic",
+      "MissingEnglish": "Missing in English",
+      "SavedOnly": "Changed texts",
+      "ProgressArabic": "Arabic: {0} of {1}",
+      "ProgressEnglish": "English: {0} of {1}",
+      "Missing": "Missing",
+      "MissingShown": "Missing, shown on a page",
+      "Changed": "Changed",
+      "NoText": "No text",
+      "ShippedHint": "Original text: {0} - Leave the field empty to go back to it.",
+      "MissingHint": "There is no original text in this language, so pages show the other one.",
       "NoSuchText": "The application has no such text.",
       "TooLong": "The text is longer than {0} characters.",
       "Placeholders": "The text must contain these placeholders as they are: {0}",
       "NoPlaceholders": "This text uses no placeholders in curly braces.",
-      "NoHtml": "HTML tags cannot be written in a text."
+      "NoHtml": "HTML tags cannot be written in a text.",
+      "ShowAll": "All texts"
+    }
+  },
+  "Forms": {
+    "Texts": {
+      "Text": {
+        "Key": "Text key",
+        "Arabic": "Arabic",
+        "English": "English"
+      }
+    }
+  },
+  "Columns": {
+    "Texts": {
+      "Text": {
+        "Key": "Text key",
+        "Arabic": "Arabic",
+        "English": "English",
+        "State": "State"
+      }
     }
   }
 }
