@@ -29,7 +29,8 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | AD-03.1 Arabic right to left from the server | Done | [#13](https://github.com/ornev-tech/Lozema/pull/13); `src/Lozema.AspNetCore/culture/`; `tests/dotnet/Lozema.Admin.Tests/LanguageTests.cs` |
 | AD-01.2 Migrations and fictional data | Done | [#14](https://github.com/ornev-tech/Lozema/pull/14); `examples/Lozema.Admin/Migrations/`, command `demo-data`; `tests/dotnet/Lozema.Admin.Tests/DatabaseTests.cs` goes back and forward over each migration |
 | AD-01.3 Arabic search in the database | Done | [#17](https://github.com/ornev-tech/Lozema/pull/17); `src/Lozema.AspNetCore/search/`; `tests/dotnet/Lozema.Admin.Tests/SearchTests.cs` runs the shared `cases.json` |
-| AD-02.1 Sign-in, sessions and account | In progress | Server sessions, sign-out everywhere, limits on tries, password change: `Modules/Administration/Account/`, `AccountTests.cs`. **Missing:** the page for name and email and the final design of these pages, which need the property form (IM-05.3) |
+| AD-02.1 Sign-in, sessions and account | In progress | [#21](https://github.com/ornev-tech/Lozema/pull/21): server sessions, sign-out everywhere, limits on tries, password change: `Modules/Administration/Account/`, `AccountTests.cs`. **Missing:** the page for name and email and the final design of these pages, which need the property form (IM-05.3) |
+| AD-02.2 Second factor | In progress | Codes of an app and recovery codes: `Modules/Administration/SecondFactor/`, `SecondFactorTests.cs`. **Missing:** a picture code (QR) to scan, the final design, and passkeys, which the plan leaves for later |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
 ## Workstreams and the folders they own
@@ -42,7 +43,8 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
 | C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-02.1, IM-02.6, IM-04.2 | IM-01.3 |
 | D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/` | AD-02.1, AD-02.2, AD-02.3 (server parts) | IM-05.3 for the screens |
-| AD-02.1 Sign-in, sessions and account | In progress | Server sessions, sign-out everywhere, limits on tries, password change: `Modules/Administration/Account/`, `AccountTests.cs`. **Missing:** the page for name and email and the final design of these pages, which need the property form (IM-05.3) |
+| AD-02.1 Sign-in, sessions and account | In progress | [#21](https://github.com/ornev-tech/Lozema/pull/21): server sessions, sign-out everywhere, limits on tries, password change: `Modules/Administration/Account/`, `AccountTests.cs`. **Missing:** the page for name and email and the final design of these pages, which need the property form (IM-05.3) |
+| AD-02.2 Second factor | In progress | Codes of an app and recovery codes: `Modules/Administration/SecondFactor/`, `SecondFactorTests.cs`. **Missing:** a picture code (QR) to scan, the final design, and passkeys, which the plan leaves for later |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
 
 ## Not real yet

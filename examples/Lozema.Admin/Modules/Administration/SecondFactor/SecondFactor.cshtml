@@ -1,0 +1,59 @@
+@model SecondFactorModel
+@{
+    ViewData["Title"] = SecondFactorTexts.Title.ToString(Texts);
+}
+<main class="host-page">
+  <p><a href="~/">@HostTexts.Home.ToString(Texts)</a></p>
+  <h1>@SecondFactorTexts.Title.ToString(Texts)</h1>
+  @if (Model.Problem is not null)
+  {
+    <p role="alert">@Model.Problem</p>
+  }
+  @if (Model.Codes is not null)
+  {
+    <p role="status">@SecondFactorTexts.SaveCodes.ToString(Texts)</p>
+    <ul class="host-list">
+      @foreach (var code in Model.Codes)
+      {
+        <li><bdi><code>@code</code></bdi></li>
+      }
+    </ul>
+    <p><a href="~/account/second-factor">@SecondFactorTexts.CodesSaved.ToString(Texts)</a></p>
+  }
+  else if (Model.Key is not null || Model.AskAgain)
+  {
+    @if (Model.Key is not null)
+    {
+      <p>@SecondFactorTexts.AddKey.ToString(Texts)</p>
+      <p><bdi><code>@string.Join(' ', Model.Key.Chunk(4).Select(part => new string(part)))</code></bdi></p>
+      <p><a href="@Model.AppAddress">@SecondFactorTexts.OpenApp.ToString(Texts)</a></p>
+    }
+    <form method="post" asp-antiforgery="true" action="~/account/second-factor/confirm" class="host-form">
+      <label for="code">@SecondFactorTexts.AppCode.ToString(Texts)</label>
+      <input id="code" name="code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" required>
+      <button type="submit">@SecondFactorTexts.TurnOn.ToString(Texts)</button>
+    </form>
+  }
+  else if (Model.IsOn)
+  {
+    <p>@SecondFactorTexts.IsOn.ToString(Texts)</p>
+    <p>@SecondFactorTexts.CodesLeft.ToString(Texts) <bdi>@Model.CodesLeft</bdi></p>
+    <form method="post" asp-antiforgery="true" class="host-form">
+      <label for="password">@AccountTexts.CurrentPassword.ToString(Texts)</label>
+      <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" required>
+      <label for="code">@SecondFactorTexts.Code.ToString(Texts)</label>
+      <input id="code" name="code" dir="ltr" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" required>
+      <button type="submit" formaction="~/account/second-factor/recovery-codes">@SecondFactorTexts.NewCodes.ToString(Texts)</button>
+      <button type="submit" formaction="~/account/second-factor/off">@SecondFactorTexts.TurnOff.ToString(Texts)</button>
+    </form>
+  }
+  else
+  {
+    <p>@SecondFactorTexts.IsOff.ToString(Texts)</p>
+    <form method="post" asp-antiforgery="true" action="~/account/second-factor/begin" class="host-form">
+      <label for="password">@AccountTexts.CurrentPassword.ToString(Texts)</label>
+      <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" required>
+      <button type="submit">@SecondFactorTexts.Begin.ToString(Texts)</button>
+    </form>
+  }
+</main>

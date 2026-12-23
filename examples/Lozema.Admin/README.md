@@ -31,7 +31,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Data:Migrations:ConnectionString` | Optional. A second database user that may change tables, used only by migrations |
 | `Database:MigrateOnStart` | On in development. Elsewhere the server refuses to start on a database that is behind |
 | `Database:AllowDemoData` | Allows the command `demo-data`. On in development. Never set it for a database with real people |
-| `DataProtection:FolderPath` | Where the keys that protect cookies are kept. Needed when more than one server runs, or people are signed out at each restart |
+| `DataProtection:FolderPath` | Where the keys that protect cookies are kept. Needed when more than one server runs, or people are signed out at each restart. **Keep and back up this folder:** without it the second step of everyone stops working, and only recovery codes help |
 | `UseForwardedHeaders` | On behind a proxy that ends HTTPS |
 
 ## Commands
@@ -41,6 +41,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `migrate` | Brings the database up to date |
 | `migrate-down <version> --accept-data-loss` | Goes back to a version; `0` removes every table and its data |
 | `create-admin <username>` | Creates the first administrator, and refuses when there is one |
+| `second-step-off <username>` | For a person who lost both the phone and the recovery codes. Ends all their sessions |
 | `demo-data` | Adds 500 invented people and the roles manager, editor and viewer. Prints one password for `demo-manager`, `demo-editor` and `demo-viewer`, or takes `Lozema_DemoPassword`. Refuses when the database has people besides administrators |
 
 `/health/live` answers when the process runs. `/health/ready` also needs the database with every migration.
@@ -70,6 +71,10 @@ A list that derives from `SearchListHandler` finds أحمد from احمد, and a
 ## Sessions
 
 Each sign-in is a row in `Sessions`, checked on every request. It ends after 30 minutes without use, after 12 hours in any case, on sign-out, when the password changes, and when the account is switched off. Rows are removed after 90 days. Ten wrong passwords for one name from one address close that name for that address for 30 minutes, and one address may send 20 sign-ins a minute. These counts are in the memory of one server and start again when it restarts.
+
+## Second step
+
+People can turn on a second step with any authenticator app. The secret is encrypted with the keys of the server and recovery codes are stored as hashes. Every code works once. Ten wrong codes close the step for that address for 30 minutes. Turning it on, turning it off and making new recovery codes ask for the password again.
 
 ## Rules
 
