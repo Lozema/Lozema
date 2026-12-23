@@ -46,6 +46,8 @@ async function buildBridge() {
   const out = path.join(dir, 'dist');
   fs.rmSync(out, { recursive: true, force: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge': path.join(dir, 'index.css') }, minify: true, banner: { css: '/* Lozema, MIT License. Contains flatpickr, MIT License */' } });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge': path.join(dir, 'index.ts') }, format: 'esm', minify: true });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge.global': path.join(dir, 'global.ts') }, format: 'iife', minify: true });
   for (const file of ['framework-rtl.css', 'framework-ltr.css']) fs.copyFileSync(path.join(dir, file), path.join(out, file));
   const files = path.join(dir, 'wwwroot');
   fs.rmSync(files, { recursive: true, force: true });
