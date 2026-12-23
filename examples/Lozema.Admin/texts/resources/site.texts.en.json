@@ -390,7 +390,7 @@
       "ProductsNote": "Searching, filters, details, export, and changing the status of several products or deleting them work, on computer and phone.",
       "OrdersNote": "The list, the items and steps of each order, cancelling and export work. What an order does to the stock is not decided yet.",
       "PeopleNote": "Accounts, roles and rights work. Invitations by email are missing.",
-      "ProductPageNote": "Adding, editing and the history work in both layouts, Tabbed and Classic. Pictures are missing, and the proposed fields wait for the owner.",
+      "ProductPageNote": "Adding, editing, pictures and the history work in both layouts, Tabbed and Classic. The proposed fields wait for the owner.",
       "DashboardNote": "The figures, the sales chart, latest orders, best-selling categories and products to restock are real."
     },
     "Shell": {
@@ -496,7 +496,12 @@
       "ConflictMerged": "That change is shown here now, and what you typed is kept. Check it, then save.",
       "ConflictBoth": "You both changed: {0}. Your values are shown, and saving replaces the others.",
       "DeleteOne": "Delete {0}?",
-      "KeepOne": "Keep product"
+      "KeepOne": "Keep product",
+      "Pictures": "Pictures",
+      "PicturesHelp": "The first picture is the main one. Every change here is saved at once.",
+      "PicturesLater": "Save the product first, then add its pictures.",
+      "NoPictures": "The pictures could not be read",
+      "NotSent": "The picture did not reach the server. Try again."
     },
     "Orders": {
       "Title": "Orders",
