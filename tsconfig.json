@@ -16,6 +16,6 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["vitest.config.ts", "src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "docs/library/**/*.ts", "docs/library/**/*.tsx", "examples/Lozema.Admin/Modules/**/*.ts"],
+  "include": ["vitest.config.ts", "src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "docs/library/**/*.ts", "docs/library/**/*.tsx", "examples/Lozema.Admin/Modules/**/*.ts", "examples/Lozema.Admin/Modules/**/*.tsx"],
   "exclude": ["**/dist", "**/node_modules"]
 }

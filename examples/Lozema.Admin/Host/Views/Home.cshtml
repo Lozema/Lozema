@@ -1,3 +1,4 @@
+@inject IPermissionService Permissions
 @{
     ViewData["Title"] = HostTexts.Home.ToString(Texts);
 }
@@ -12,7 +13,7 @@
       {
         <li>
           <div>
-            @if (module.Address is null)
+            @if (module.Address is null || (module.Right is not null && !Permissions.HasPermission(module.Right)))
             {
               <strong>@module.Name.ToString(Texts)</strong>
             }
