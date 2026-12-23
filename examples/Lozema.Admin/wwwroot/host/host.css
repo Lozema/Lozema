@@ -11,3 +11,22 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-page a { color: var(--lozema-text-link); }
 .host-page [role="status"] { padding: var(--lozema-space-3); border-radius: var(--lozema-radius-sm); background: var(--lozema-success-bg); color: var(--lozema-success-on-bg); }
 .host-list { display: grid; gap: var(--lozema-space-4); margin-block: var(--lozema-space-4); padding: 0; list-style: none; }
+.host-wide { max-inline-size: 44rem; }
+.host-wide section { margin-block: var(--lozema-space-6); }
+.host-modules { margin: var(--lozema-space-3) 0 0; padding: 0; border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-sm); background: var(--lozema-bg-surface); list-style: none; }
+.host-modules li { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2) var(--lozema-space-4); align-items: start; justify-content: space-between; padding: var(--lozema-space-3) var(--lozema-space-4); }
+.host-modules li + li { border-block-start: 1px solid var(--lozema-border-default); }
+.host-modules li > div { flex: 1 1 14rem; }
+.host-modules p { margin: 0; color: var(--lozema-text-secondary); }
+.host-state { padding-inline: var(--lozema-space-2); border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-sm); color: var(--lozema-text-primary); white-space: nowrap; }
+.host-state[data-state="ready"] { border-color: transparent; background: var(--lozema-success-bg); color: var(--lozema-success-on-bg); }
+.host-state[data-state="incomplete"] { border-color: transparent; background: var(--lozema-warning-bg); color: var(--lozema-warning-on-bg); }
+.host-choice { margin-block: var(--lozema-space-4); }
+.host-choice fieldset { display: grid; gap: var(--lozema-space-1); margin: 0; padding: var(--lozema-space-3); border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-sm); }
+.host-choice legend { padding-inline: var(--lozema-space-1); font-weight: 600; }
+.host-choice p { margin: 0; color: var(--lozema-text-secondary); }
+.host-choice label { display: flex; gap: var(--lozema-space-2); align-items: center; min-block-size: 2rem; }
+.host-choice input { flex: none; min-block-size: 0; margin: 0; inline-size: 1rem; block-size: 1rem; accent-color: var(--lozema-action-bg); }
+.host-choice small { color: var(--lozema-text-secondary); }
+.host-wide > .host-form button { justify-self: start; padding-inline: var(--lozema-space-6); }
+.host-choice button { justify-self: start; padding-inline: var(--lozema-space-6); }

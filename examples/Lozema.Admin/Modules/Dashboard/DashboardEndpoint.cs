@@ -1,0 +1,31 @@
+using System.Data;
+using Lozema.Admin.Sales;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Lozema.Admin.Dashboard;
+
+/// <summary>
+/// One service for each part of the dashboard, so that a part fails, or is refused, without the others. The latest orders and the
+/// products low in stock are the ordinary lists of <see cref="OrderEndpoint"/> and <see cref="ProductEndpoint"/>.
+/// </summary>
+[Route("Services/Dashboard/[action]")]
+[ConnectionKey("Default"), ServiceAuthorize(OrderPermissions.View + "|" + ProductPermissions.View)]
+public sealed class DashboardEndpoint : ServiceEndpoint
+{
+    [HttpPost, ServiceAuthorize(OrderPermissions.View)]
+    public SalesResponse Sales(IDbConnection connection, FiguresRequest request, [FromServices] DashboardFigures figures)
+    {
+        ArgumentNullException.ThrowIfNull(figures);
+        return figures.Sales(connection, request);
+    }
+
+    [HttpPost, ServiceAuthorize(OrderPermissions.View + "&" + ProductPermissions.View)]
+    public TopCategoriesResponse TopCategories(IDbConnection connection, FiguresRequest request, [FromServices] DashboardFigures figures)
+    {
+        ArgumentNullException.ThrowIfNull(figures);
+        return figures.TopCategories(connection, request);
+    }
+
+    [HttpPost, ServiceAuthorize(ProductPermissions.View)]
+    public RestockResponse Restock(IDbConnection connection) => DashboardFigures.Restock(connection);
+}

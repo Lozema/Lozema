@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Tries deploy/staging/lozema-staging with real builds: first deployment, second one, a build that breaks after changing the
+# database, going back by hand, and wrong orders. The service is a stand-in for systemd; the database is thrown away.
+#   LOZEMA_TEST_DATABASE=<connection of a user who may create databases> tests/staging/deploy.test.sh <published folder> <commit>
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+package=$(realpath "$1")
+first=$2
+script=$PWD/deploy/staging/lozema-staging
+value() { tr ';' '\n' <<<"$LOZEMA_TEST_DATABASE" | sed -n "s/^$1=//p"; }
+
+work=$(mktemp -d)
+export LOZEMA_BASE=$work/base LOZEMA_TRIES=40 LOZEMA_SERVICE=$work/service
+export PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE
+PGHOST=$(value Host) PGPORT=$(value Port) PGUSER=$(value Username) PGPASSWORD=$(value Password)
+PGPORT=${PGPORT:-5432}
+PGDATABASE=lozema_deploy_$$
+LOZEMA_PORT=$(node -e 'const s=require("node:net").createServer().listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')
+mkdir -p "$LOZEMA_BASE/config" "$LOZEMA_BASE/keys"
+
+cat >"$LOZEMA_BASE/config/deploy.env" <<END
+PGHOST=$PGHOST PGPORT=$PGPORT PGUSER=$PGUSER PGDATABASE=$PGDATABASE PGPASSFILE=/dev/null LOZEMA_PORT=$LOZEMA_PORT
+END
+cat >"$LOZEMA_BASE/config/app.env" <<END
+ASPNETCORE_ENVIRONMENT=Staging
+ASPNETCORE_URLS=http://127.0.0.1:$LOZEMA_PORT
+ASPNETCORE_HTTPS_PORT=443
+Lozema_UseForwardedHeaders=true
+Lozema_DataProtection__FolderPath=$LOZEMA_BASE/keys
+Lozema_Data__Default__ConnectionString="Host=$PGHOST;Port=$PGPORT;Database=$PGDATABASE;Username=$PGUSER;Password=$PGPASSWORD"
+END
+cat >"$LOZEMA_SERVICE" <<'END'
+#!/usr/bin/env bash
+pid=$LOZEMA_BASE/pid
+if [ -f "$pid" ]; then kill "$(cat "$pid")" 2>/dev/null; while kill -0 "$(cat "$pid")" 2>/dev/null; do sleep 0.1; done; rm -f "$pid"; fi
+[ "$1" = start ] || exit 0
+set -a; . "$LOZEMA_BASE/config/app.env"; set +a
+cd "$LOZEMA_BASE/current" && { setsid ./Lozema.Admin >>"$LOZEMA_BASE/app.log" 2>&1 </dev/null 9>&- & echo $! >"$pid"; }
+END
+chmod +x "$LOZEMA_SERVICE"
+
+finish() {
+  "$LOZEMA_SERVICE" stop || true
+  psql -XAtq -d postgres -c "select datname from pg_database where datname like '$PGDATABASE%'" | while read -r name; do psql -Xq -d postgres -c "drop database \"$name\" with (force)"; done
+  rm -rf "$work"
+}
+trap finish EXIT
+psql -Xq -d postgres -c "create database $PGDATABASE"
+
+failed=0
+check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; failed=$((failed + 1)); fi; }
+running() { SSH_ORIGINAL_COMMAND=status "$script"; }
+shows() { curl -fsS -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$LOZEMA_PORT/account/sign-in" | grep -q "${1:0:12}"; }
+send() { tar -czf - -C "$2" . | SSH_ORIGINAL_COMMAND="deploy $1" "$script" >>"$work/log" 2>&1; }
+query() { psql -XAtq -c "$1"; }
+
+check 'the first build runs and shows its commit' 'send $first "$package" && [ "$(running)" = "$first" ] && shows $first'
+check 'there is nothing to go back to yet' '! SSH_ORIGINAL_COMMAND=rollback "$script" 2>/dev/null && [ "$(running)" = "$first" ]'
+
+# The same program with another commit in it, as the next change of develop would bring.
+second=$(printf 'b%.0s' {1..40})
+dotnet publish examples/Lozema.Admin -c Release --no-restore -o "$work/second" -p:SourceRevisionId=$second >"$work/publish.log" || { tail -20 "$work/publish.log"; exit 1; }
+check 'the next build replaces it' 'send $second "$work/second" && [ "$(running)" = "$second" ] && shows $second'
+check 'the same build again changes nothing' 'send $second "$work/second" && [ "$(running)" = "$second" ]'
+
+# A build that changes the tables and then does not start.
+third=$(printf 'c%.0s' {1..40})
+mkdir "$work/third"
+cat >"$work/third/Lozema.Admin" <<'END'
+#!/usr/bin/env bash
+[ "$1" = migrate ] || exit 1
+psql -Xq -c 'create table "Broken" ("Id" int); insert into "VersionInfo" ("Version") values (999912312359)'
+END
+chmod +x "$work/third/Lozema.Admin"
+query 'create table "Kept" ("Id" int); insert into "Kept" values (7)'
+export LOZEMA_TRIES=5
+check 'a build that does not start is refused' '! send $third "$work/third"'
+export LOZEMA_TRIES=40
+check 'the build before it runs again' '[ "$(running)" = "$second" ] && shows $second'
+check 'its change of the tables is gone and earlier data is there' '[ "$(query "select to_regclass('"'"'\"Broken\"'"'"') is null")" = t ] && [ "$(query "select \"Id\" from \"Kept\"")" = 7 ]'
+check 'the other database is kept, not dropped' '[ "$(query "select count(*) from pg_database where datname like '"'"'${PGDATABASE}_failed_%'"'"'")" = 1 ]'
+
+check 'going back by hand brings the first build' 'SSH_ORIGINAL_COMMAND=rollback "$script" 2>/dev/null && [ "$(running)" = "$first" ] && shows $first'
+check 'other orders are refused' '! SSH_ORIGINAL_COMMAND="deploy ../x" "$script" 2>/dev/null && ! SSH_ORIGINAL_COMMAND="bash -i" "$script" 2>/dev/null && ! SSH_ORIGINAL_COMMAND="status ; id" "$script" 2>/dev/null'
+
+echo "staging deployment: $failed failed"
+if [ "$failed" -gt 0 ]; then tail -40 "$work/log"; exit 1; fi

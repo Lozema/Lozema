@@ -43,8 +43,10 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | AD-02.1 Sign-in, sessions and account | In progress | [#21](https://github.com/ornev-tech/Lozema/pull/21): server sessions, sign-out everywhere, limits on tries, password change: `Modules/Administration/Account/`, `AccountTests.cs`. **Missing:** the page for name and email and the final design of these pages, which need the property form (IM-05.3) |
 | AD-02.2 Second factor | In progress | [#22](https://github.com/ornev-tech/Lozema/pull/22): codes of an app and recovery codes: `Modules/Administration/SecondFactor/`, `SecondFactorTests.cs`. **Missing:** a picture code (QR) to scan, the final design, and passkeys, which the plan leaves for later |
 | AD-02.3 Users, roles and permissions | In progress | [#27](https://github.com/ornev-tech/Lozema/pull/27): services for people, roles and rights with the rules of SEC-06 and SEC-07: `Modules/Administration/Access/`, `AccessRulesTests.cs`. The password again before a change of access (SEC-15), and a new password after an administrator set one: `PasswordAgainTests.cs` ([#29](https://github.com/ornev-tech/Lozema/pull/29)). **Missing:** the screens (IM-05.2, IM-05.3) and global search |
-| AD-04.2 Products list and orders | In progress | [#36](https://github.com/ornev-tech/Lozema/pull/36): services for products, categories and orders with the 12 fields that the approved product page has today: `examples/Lozema.Admin/Modules/Sales/`, `SalesTests.cs` covers search and filters, several products at once with failures and undo, rights, and two people editing one record. **Missing:** the screens (IM-05.2, IM-05.3), the counts on the order tabs, export, and the decision on what an order does to the stock |
-| AD-05.2 Audit log | In progress, F-002 stays open | [#34](https://github.com/ornev-tech/Lozema/pull/34): who changed what, with old and new values, for people, roles, rights, products and orders: `examples/Lozema.Admin/Modules/Audit/`, `AuditTests.cs`. Stored entries for the component: `tests/browser/data/audit-entries.json`. **Missing:** the page with filters, chart and export, F-002 shown on the stored entries, and the owner's decision on how long entries are kept |
+| AD-04.1 Dashboard | In progress | [#39](https://github.com/ornev-tech/Lozema/pull/39), the figures, one service for each part: `examples/Lozema.Admin/Modules/Dashboard/`. `DashboardTests.cs` compares every figure and every point of the chart with the stored rows, for four periods in three time zones, and checks the right of each part. **Missing:** the page (IM-04.2, IM-05.4) |
+| AD-04.2 Products list and orders | In progress | [#36](https://github.com/ornev-tech/Lozema/pull/36): services for products, categories and orders with the 12 fields that the approved product page has today: `examples/Lozema.Admin/Modules/Sales/`, `SalesTests.cs` covers search and filters, several products at once with failures and undo, rights, and two people editing one record. **Missing:** the screens (IM-05.2, IM-05.3), export, and the owner's decision on what an order does to the stock; until then it changes nothing |
+| AD-05.1 Settings | In progress | [#45](https://github.com/ornev-tech/Lozema/pull/45): each person's theme, table density (compact or comfortable, F-038), page layout, dark with the device and high contrast, saved with the account and each on its own: `examples/Lozema.Admin/Modules/Settings/`, page `/account/appearance`, `PreferenceTests.cs`. The first page lists the real state of every module (`Host/ModuleStates.cs`), and a test opens each one. **Missing:** the settings of the system, texts (IM-05.3), final design |
+| AD-05.2 Audit log | In progress, F-002 stays open | [#34](https://github.com/ornev-tech/Lozema/pull/34): who changed what, with old and new values, for people, roles, rights, products and orders: `examples/Lozema.Admin/Modules/Audit/`, `AuditTests.cs`. Stored entries for the component: `tests/browser/data/audit-entries.json`. **Missing:** the page with filters, chart and export, F-002 shown on the stored entries, and the owner's decision on how long entries are kept; until then they are never deleted |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
 ## Workstreams and the folders they own
@@ -56,13 +58,13 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | A Foundation and CI | `build/`, `.github/`, `tests/`, `docs/development/` | IM-01.1, IM-01.5, staging | - |
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
 | C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-03.2, then IM-03.5, IM-03.3, IM-03.4, IM-04.2 | IM-01.3 |
-| D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/`, `Modules/Audit/`, `Modules/Sales/` | AD-04.2 (server part) | IM-05.3 for the screens |
+| D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/`, `Modules/Audit/`, `Modules/Sales/`, `Modules/Dashboard/`, `Modules/Settings/` | AD-05.1, then the pages of AD-05.2, AD-02.3, AD-04.2, AD-04.1 | IM-05.3 for the screens |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
 
 ## Not real yet
 
 - The preview in `study/v1/haly-theme` is a prototype: its data, permissions, uploads and saving are simulated.
-- The server has accounts, roles, rights and a plain sign-in page, and no business data. People, roles and rights can be saved through services, without screens. The sign-in, session and password pages are plain forms until the property form exists.
+- The server saves people, roles, rights, products and orders through services, without screens. The sign-in, session, password and appearance pages are plain forms until the property form exists. The first page of the application says this for each module.
 - F-002 blocks the Design Freeze until it is proven on audit records saved by the real application.
 - Not tested: Safari, Firefox, real phones, screen readers (QA-02.1).
 
@@ -70,10 +72,11 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 
 In Haly White, `text-muted` on a selected row (2 pairs) and 18 pairs in Haly Blue Classic are below WCAG AA. The values are approved or locked, so they are listed in `tests/tokens/known-weak-pairs.json` and a new one stops a change.
 
+Four more weak pairs in Haly Blue Classic, for card titles and the ring of the field in use, are not in that list yet. Corrections for all of them are proposed in [development/contrast-proposal.md](development/contrast-proposal.md) and wait for the owner. No value has changed.
+
 ## Waiting for the owner
 
 - **Online staging of the application** needs a decision: a server or hosting service with HTTPS, a private address with sign-in, and a place for its secrets. GitHub Pages is not suitable, because it would be public and runs no server. The package itself is built, started and tested on every change; see [development/staging.md](development/staging.md).
-- F-038: accept 18 order rows at 1920 x 1080, or use the compact density on list pages, which shows 21. The build goes on with the approved 36-pixel rows until then.
 - Whether the grid work is offered to the Serenity project. <!-- dependency-note -->
 - Which proposed product fields are real (`study/v1/pilot-product-page/docs/REPORT.md`).
 - Merging `develop` into `main`, the Design Freeze and every release.
