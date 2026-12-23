@@ -14,7 +14,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 
 "n/a": the task has no such side. **On staging only the sign-in page can be opened so far**, because the first accounts do not exist yet.
 
-**54 tasks:** 23 in progress, 25 done, 2 not started, 2 built, not published, 1 needs people, 1 blocked.
+**54 tasks:** 22 in progress, 26 done, 2 not started, 2 built, not published, 1 needs people, 1 blocked.
 
 ## Stage 6: foundation
 
@@ -71,7 +71,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-01.3** Arabic search in the database | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-02.1** Sign-in, sessions and account | n/a | Yes | Yes | Yes | Yes | Done | No reset of a forgotten password by email, because there is no mail server |
 | **AD-02.2** Second factor | n/a | Yes | Yes | Yes | Yes | Done | Passkeys are left for later by the plan |
-| **AD-02.3** Users, roles and permissions | n/a | Yes | Yes | Yes | Yes | In progress | Speed and filters among 500 people are not proven by a test |
+| **AD-02.3** Users, roles and permissions | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-03.1** Arabic first response and language switch | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-03.2** Language and text manager | n/a | Yes | Yes | Yes | Yes | Done | Other servers show a changed text after a restart |
 | **AD-04.1** Dashboard | n/a | Yes | Yes | Yes | Yes | Done | - |
