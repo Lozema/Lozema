@@ -33,7 +33,7 @@ describe.each(LANGUAGES)('%s', lang => {
     const page = await visit('/dashboard');
     for (const width of [320, 390, 768, 992, 1024, 1280, 1366, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
-      const over = await page.evaluate(async () => {
+      const over = () => page.evaluate(async () => {
         const cards = [...document.querySelectorAll<HTMLElement>('.lz-kpi')];
         for (const card of cards) {
           const [value, words] = [card.querySelector<HTMLElement>('strong')!, card.querySelector('strong bdi')!];
@@ -48,8 +48,9 @@ describe.each(LANGUAGES)('%s', lang => {
           return Math.max(outer.left + parseFloat(style.paddingLeft) - text.left, text.right - outer.right + parseFloat(style.paddingRight));
         });
       });
-      expect(over.length).toBeGreaterThanOrEqual(3);
-      expect(Math.max(...over), `at ${width}`).toBeLessThanOrEqual(0.5);
+      expect((await over()).length).toBeGreaterThanOrEqual(3);
+      // The page follows the new width a moment later on a busy machine.
+      await expect.poll(async () => Math.max(...await over()), { message: `at ${width}` }).toBeLessThanOrEqual(0.5);
     }
     await page.context().close();
   });
@@ -160,17 +161,21 @@ describe.each(LANGUAGES)('%s', lang => {
 
   test('F-010, F-011, F-034, F-035: the search box and the content stand where they should', async () => {
     const page = await visit('/people');
-    const starts: number[] = [];
+    const starts = new Map<number, number>();
     for (const width of [1024, 1280, 1366, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
-      const [search, main] = [await boxOf(page, '.lz-search-btn'), await boxOf(page, '#main')];
-      expect(Math.abs(search.x + search.width / 2 - main.x - main.width / 2), `center at ${width}`).toBeLessThanOrEqual(1);
-      expect(search.width, `width at ${width}`).toBe(364);
-      if (width === 1024) expect(main.width).toBeGreaterThanOrEqual(900);
-      const inner = await boxOf(page, '#main h1');
-      if (width >= 1280) starts.push(Math.round(rtl ? main.x + main.width - inner.x - inner.width : inner.x - main.x));
+      // The frame follows the new width a moment later on a busy machine, so the place is asked for until it holds.
+      await expect.poll(async () => {
+        const [search, main, inner] = [await boxOf(page, '.lz-search-btn'), await boxOf(page, '#main'), await boxOf(page, '#main h1')];
+        starts.set(width, rtl ? main.x + main.width - inner.x - inner.width : inner.x - main.x);
+        return {
+          centered: Math.abs(search.x + search.width / 2 - main.x - main.width / 2) <= 1,
+          search: search.width,
+          wide: width !== 1024 || main.width >= 900,
+          start: width <= 1280 || Math.abs(starts.get(width)! - starts.get(1280)!) <= 0.5,
+        };
+      }, { message: `at ${width}` }).toEqual({ centered: true, search: 364, wide: true, start: true });
     }
-    expect(new Set(starts).size).toBe(1);
     await page.context().close();
   });
 

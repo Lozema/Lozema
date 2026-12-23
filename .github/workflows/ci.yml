@@ -113,7 +113,8 @@ jobs:
   browser:
     name: Tokens, RTL, LTR, accessibility, pictures
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 10 to 16 minutes on a usual machine. A slow one took more than 20.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -127,15 +128,14 @@ jobs:
       - run: pnpm build --web
       - run: pnpm test:browser
       - run: pnpm check:speed
-      - run: pnpm check:visual --self-test
-      - name: Draw the target branch and compare
+      - name: Test the picture check itself, draw the target branch and compare
         env:
           DESIGN_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'design-change') }}
         run: |
           if [ -f .base/build/build.mjs ]; then
             (cd .base && pnpm install --frozen-lockfile && node build/build.mjs --web)
           fi
-          if [ -d .base ]; then pnpm check:visual --base .base; else pnpm check:visual; fi
+          if [ -d .base ]; then pnpm check:visual --self-test --base .base; else pnpm check:visual --self-test; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with: { name: pictures, path: artifacts/visual, retention-days: 14, if-no-files-found: ignore }

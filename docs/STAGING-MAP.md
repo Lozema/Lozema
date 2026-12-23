@@ -17,6 +17,7 @@ Every page at https://staging.lozema.com, which asks for the password of the ser
 | Orders | [/orders](https://staging.lozema.com/orders) | `Orders:View` | Status tabs, groups, sum, unfolding a row |
 | Order | [/orders/10241](https://staging.lozema.com/orders/10241) | `Orders:View` | Steps of the order |
 | People | [/people](https://staging.lozema.com/people) | Administration | Adding, rights, switching off |
+| Activity of a person | [/people/1/activity](https://staging.lozema.com/people/1/activity) | Administration | Sign-ins, sessions and changes |
 | Invitations | [/invitations](https://staging.lozema.com/invitations) | Administration | Inviting, copying the link, taking back |
 | Accept an invitation | [/account/invitation](https://staging.lozema.com/account/invitation) | Everyone with a link | Without a valid link it says so |
 | Roles and rights | [/roles](https://staging.lozema.com/roles) | Administration | Rights of a role |
