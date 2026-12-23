@@ -154,5 +154,8 @@ export const groups = [
     part('ImageViewer', 'عارض الصور', 'Image viewer', 'الصور كبيرة، مع التكبير والتنزيل ووصف كل صورة.', 'Images large, with zoom, download and a description of each.'),
     part('SessionNotice', 'تنبيه انتهاء الجلسة', 'Session notice', 'ينبّه قبل تسجيل الخروج، ولا يضيع ما كُتب في الصفحة.', 'Warns before the person is signed out, and nothing on the page is lost.'),
   ] },
+  { id: 'image-manager', icon: 'image', from: '@lozema/react/image-manager', ar: 'مدير الصور', en: 'Image manager', tests: ['image-manager'], parts: [
+    part('ImageManager', 'مدير الصور', 'Image manager', 'صور السجل: إضافة وترتيب وعرض وحذف. الأولى هي الرئيسية، وكل تغيير يُحفظ فورًا.', 'The images of a record: add, order, view and delete. The first one is the main image, and every change is saved at once.'),
+  ] },
 ];
 export const parts = groups.flatMap(group => group.parts.map(one => ({ ...one, group })));

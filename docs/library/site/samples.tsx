@@ -10,6 +10,7 @@ import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
 import * as Figures from '@lozema/react/advanced-charts';
 import * as Records from '@lozema/react/advanced-records';
+import * as Images from '@lozema/react/image-manager';
 import * as Rich from '@lozema/react/rich-text';
 import { useState, type ReactNode } from 'react';
 
@@ -754,5 +755,25 @@ export const SessionNotice: Sample = ({ t }) => {
       <L.Button onClick={() => setEndsAt(new Date(Date.now() + 90_000).toISOString())}>{t('اقتراب انتهاء الجلسة', 'Let the session end soon')}</L.Button>
       <Records.SessionNotice endsAt={endsAt} onStay={async () => setEndsAt('2099-01-01T00:00:00Z')} onLeave={() => setEndsAt('2099-01-01T00:00:00Z')} signInHref="#sign-in" />
     </>
+  );
+};
+
+/* ---------- image manager ---------- */
+export const ImageManager: Sample = ({ t }) => {
+  const picture = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"/%3E';
+  const [images, setImages] = useState([{ id: 'front', url: picture, name: 'front.png', size: 240_000, width: 1200, height: 900 }, { id: 'side', url: picture, name: 'side.png', size: 310_000, width: 1200, height: 900 }]);
+  return (
+    <Images.ImageManager
+      label={t('صور المنتج', 'Images of the product')}
+      images={images}
+      maxSize={5_242_880}
+      maxImages={8}
+      onAdd={async file => {
+        await wait(600);
+        setImages(now => [...now, { id: String(now.length + 1), url: URL.createObjectURL(file), name: file.name, size: file.size, width: 0, height: 0 }]);
+      }}
+      onMove={async ids => setImages(now => now.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)))}
+      onRemove={async ids => setImages(now => now.filter(image => !ids.includes(image.id)))}
+    />
   );
 };
