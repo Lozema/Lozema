@@ -112,6 +112,7 @@ public static class AdminHost
         services.AddSingleton<ListExport>();
         services.AddSingleton<AuditNamesReader>();
         services.AddTransient<ProductBulk>();
+        services.AddSingleton<ProductPictures>();
         services.AddSingleton<DashboardFigures>();
         services.AddSingleton<AuditDays>();
         services.AddSingleton<Preferences>();
