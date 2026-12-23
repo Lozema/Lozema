@@ -1,2 +1,4 @@
 # Uploaded files, made by the running application
 /App_Data/
+# The scripts of the screens, made by build/build.mjs
+/wwwroot/pages/
