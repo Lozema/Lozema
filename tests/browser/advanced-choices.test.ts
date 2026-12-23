@@ -63,7 +63,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     expect(await page.getByRole('treeitem').count()).toBe(3);
     await page.getByRole('dialog').getByRole('searchbox').fill(w.other);
     await row(page, w.office).locator('.lz-tree-toggle').click();
-    await row(page, w.old).click();
+    await row(page, w.old).click({ force: true });
     expect((await values(page)).category).toBeNull();
     await page.close();
   });

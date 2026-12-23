@@ -17,7 +17,7 @@ const plainCode = {
 };
 
 /** Names that are types only. */
-const types = new Set(['DateRange', 'IconName']);
+const types = new Set(['DateRange', 'FilterField', 'FilterGroup', 'IconName']);
 const named = one => (types.has(one) ? `type ${one}` : one);
 
 /** The code of each sample in one language: t('ar', 'en') becomes the words of that language, and the imports are named in full. */
