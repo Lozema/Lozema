@@ -11,8 +11,9 @@ export async function check(page: Page, errors: readonly string[]) {
   await page.evaluate(axe);
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 });
+    /* It has no way into the closed frame of a module, and only its own letters to it fail, which Firefox reports as an error of the page. */
     expect(await page.evaluate(async () => {
-      const { violations } = await (globalThis as never as { axe: { run: () => Promise<{ violations: { id: string; nodes: { target: unknown }[] }[] }> } }).axe.run();
+      const { violations } = await (globalThis as never as { axe: { run: (what: Document, how: object) => Promise<{ violations: { id: string; nodes: { target: unknown }[] }[] }> } }).axe.run(document, { iframes: false });
       return violations.map(({ id, nodes }) => `${id}: ${JSON.stringify(nodes[0]?.target)}`);
     })).toEqual([]);
     /* With the names of what sticks out, because that differs from browser to browser. */

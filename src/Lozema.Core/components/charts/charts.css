@@ -217,7 +217,8 @@ a.lz-kpi:hover {
   font-size: min(var(--lozema-figure-size), calc(100cqi / (var(--lz-columns, 8) * 0.62)));
   font-weight: var(--lozema-figure-weight);
   line-height: var(--lozema-figure-line);
-  white-space: nowrap;
+  /* Safari may keep the size of a wider card after the window shrinks. The number then takes a second line and stays whole. */
+  overflow-wrap: anywhere;
 }
 .lz-kpi-better {
   color: var(--lozema-stat-up);
