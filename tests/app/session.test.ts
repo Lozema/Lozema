@@ -12,7 +12,9 @@ const WORDS = {
   en: { soon: 'Your session ends soon', stay: 'Stay signed in', over: 'Your session has ended' },
 };
 /* The newest session of the person is the one of this file. */
-const NEWEST = (person: string) => `"SessionId" = (SELECT "SessionId" FROM "Sessions" s JOIN "Users" u ON u."UserId" = s."UserId" WHERE u."Username" = '${person}' ORDER BY s."CreatedDate" DESC LIMIT 1)`;
+/* Other test files sign in as the same people at the same time, so the sessions of this one carry a name. */
+const userAgent = 'Lozema session test';
+const NEWEST = (person: string) => `"SessionId" = (SELECT "SessionId" FROM "Sessions" s JOIN "Users" u ON u."UserId" = s."UserId" WHERE u."Username" = '${person}' AND s."UserAgent" = '${userAgent}' ORDER BY s."CreatedDate" DESC LIMIT 1)`;
 const lastUsedBefore = (person: string, seconds: number) => sql(`WITH x AS (UPDATE "Sessions" SET "LastSeenDate" = now() - interval '${seconds} seconds' WHERE ${NEWEST(person)} RETURNING 1) SELECT count(*) FROM x`);
 const unusedFor = (person: string) => sql<number>(`SELECT floor(extract(epoch FROM now() - "LastSeenDate")) FROM "Sessions" WHERE ${NEWEST(person)}`);
 const dialog = (page: Page) => page.locator('dialog[open]');
@@ -21,7 +23,7 @@ const dialog = (page: Page) => page.locator('dialog[open]');
 test.each(LANGUAGES)('people are told before their session ends and lose nothing: %s', async lang => {
   const w = WORDS[lang];
   const person = `app-${lang}` as const;
-  const page = await open(browser, person, '/');
+  const page = await open(browser, person, '/', { userAgent });
   await page.clock.install();
   await page.goto('/account/profile');
   const field = page.locator('#displayName');

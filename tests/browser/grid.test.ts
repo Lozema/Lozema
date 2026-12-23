@@ -186,6 +186,22 @@ test.concurrent.each([[undefined, 36], ['comfortable', 48]] as const)('on a touc
 });
 
 /* On its own, because it measures time. */
+test('the last row stays when the grid measures itself, so a menu in it stays open, and follows a new number of rows', async () => {
+  const page = await open('ar', { rows: 3 });
+  const measure = (rows?: number) => page.evaluate(count => {
+    const { slickGrid, view } = (window as any).list;
+    const last = () => document.querySelector('.slick-row:last-child')!;
+    const before = last();
+    if (count) view.setItems(view.getItems().slice(0, count));
+    else slickGrid.resizeCanvas();
+    return [last() === before, document.querySelectorAll('.slick-row').length];
+  }, rows);
+  expect(await measure()).toEqual([true, 3]);
+  expect(await measure(2)).toEqual([false, 2]);
+  expect(await measure()).toEqual([true, 2]);
+  await page.close();
+});
+
 test('10,000 rows: no empty flash while scrolling, and at most one second from a click on a name to the sorted rows', async () => {
   const page = await open('ar', { rows: 10_000 });
   const result = await page.evaluate(async () => {

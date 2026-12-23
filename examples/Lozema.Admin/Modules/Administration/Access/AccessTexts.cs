@@ -34,6 +34,8 @@ public static class PeopleTexts
     public static readonly LocalText Off = "معطل";
     public static readonly LocalText On = "مفعّل";
     public static readonly LocalText NotOn = "غير مفعّل";
+    /// <summary>A short name for a narrow column. The whole one is the name of the field.</summary>
+    public static readonly LocalText TwoSteps = "بخطوتين";
     public static readonly LocalText AddPerson = "إضافة مستخدم";
     public static readonly LocalText AddRole = "إضافة دور";
     public static readonly LocalText Account = "الحساب";

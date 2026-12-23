@@ -42,10 +42,10 @@ export class PeopleGrid extends ListGrid<Person, Filters, Options> {
         return open;
       } },
       { field: 'Username', name: personTitle('Username'), width: 160, minWidth: 105, format: ({ item }) => drawn(<bdi>{item?.Username}</bdi>) },
-      { field: 'Email', name: personTitle('Email'), width: 250, minWidth: 160, format: ({ item }) => drawn(<bdi>{item?.Email}</bdi>) },
+      { field: 'Email', name: personTitle('Email'), width: 250, minWidth: 149, format: ({ item }) => drawn(<bdi>{item?.Email}</bdi>) },
       { field: 'RoleNames', name: personTitle('RoleNames'), width: 180, minWidth: 120, format: ({ item }) => drawn(<span className="host-line">{(item?.RoleNames?.split('\n') ?? []).map(role => <Badge key={role}>{role}</Badge>)}</span>) },
-      { field: 'IsActive', name: personTitle('IsActive'), width: 135, minWidth: 105, format: ({ item }) => item ? drawn(<span className="host-line">{item.IsActive === 1 ? <Badge tone="success" icon="check">{say('Site.People.Active')}</Badge> : <Badge icon="stop">{say('Site.People.Off')}</Badge>}</span>) : '' },
-      { field: 'HasSecondFactor', name: personTitle('HasSecondFactor'), width: 170, minWidth: 170, format: ({ item }) => item ? say(`Site.People.${item.HasSecondFactor ? 'On' : 'NotOn'}`) : '' },
+      { field: 'IsActive', name: personTitle('IsActive'), width: 135, minWidth: 124, format: ({ item }) => item ? drawn(<span className="host-line">{item.IsActive === 1 ? <Badge tone="success" icon="check">{say('Site.People.Active')}</Badge> : <Badge icon="stop">{say('Site.People.Off')}</Badge>}</span>) : '' },
+      { field: 'HasSecondFactor', name: say('Site.People.TwoSteps'), toolTip: personTitle('HasSecondFactor'), width: 130, minWidth: 120, format: ({ item }) => item ? say(`Site.People.${item.HasSecondFactor ? 'On' : 'NotOn'}`) : '' },
       { field: 'LastSignIn', name: personTitle('LastSignIn'), width: 160, minWidth: 150, format: ({ item }) => item?.LastSignIn ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastSignIn)}</span>) : '' },
     ];
     /* Without a field it is not a part of the record, so a phone keeps it beside the card. */

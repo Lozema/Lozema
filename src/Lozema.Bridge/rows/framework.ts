@@ -20,8 +20,6 @@ export interface RowsGrid extends Omit<Grid, 'getColumns' | 'setOptions'> {
   /** Private in the framework, so `keepEditor` leaves everything as it is when it is missing. */
   makeActiveCellNormal?(): void;
   prepareForOptionsChange?(): void;
-  removeRowFromCache?(row: number): void;
-  updateRowCount(): void;
   getActiveCell(): { row: number; cell: number } | null;
   getEditorLock(): { isActive(): boolean; commitCurrentEdit(): boolean; cancelCurrentEdit(): boolean };
   getViewport(): { top: number; bottom: number };
@@ -77,11 +75,11 @@ export function focusCell(grid: RowsGrid): void {
 }
 /**
  * The grid closes an open cell, and forgets what was typed, whenever it measures itself: when the window changes, or when the keyboard of
- * a phone comes up. The framework also gives it new options then, and that closes the cell too, and it always draws
- * the last row anew. This keeps the cell open as long as its row is there.
+ * a phone comes up. The framework also gives it new options then, and that closes the cell too. This keeps the cell open as long as its row
+ * is there.
  */
 export function keepEditor(grid: RowsGrid): void {
-  const { makeActiveCellNormal, prepareForOptionsChange, removeRowFromCache, updateRowCount } = grid;
+  const { makeActiveCellNormal, prepareForOptionsChange, updateRowCount } = grid;
   if (!makeActiveCellNormal) return;
   let isMeasuring = false;
   const hasRow = () => (grid.getActiveCell()?.row ?? Infinity) < grid.getDataLength();
@@ -90,9 +88,6 @@ export function keepEditor(grid: RowsGrid): void {
   };
   grid.prepareForOptionsChange = () => {
     if (!hasRow()) prepareForOptionsChange?.call(grid);
-  };
-  grid.removeRowFromCache = row => {
-    if (!isMeasuring || row !== grid.getActiveCell()?.row) removeRowFromCache?.call(grid, row);
   };
   grid.updateRowCount = () => {
     isMeasuring = hasRow();

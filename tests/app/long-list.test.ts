@@ -39,7 +39,8 @@ test.each(LANGUAGES)('the stock movements follow while a person scrolls, each on
     await list.evaluate(view => { view.scrollTop = view.scrollHeight; });
     return bar.innerText();
   }, { timeout: 20_000 }).toContain(said('1,050'));
-  expect(seen).toHaveLength(COUNT);
+  /* The page may read an answer before the test does. */
+  await expect.poll(() => seen.length).toBe(COUNT);
   expect(new Set(seen).size).toBe(COUNT);
   /* The other lists keep the number of rows for each page that the reader chose. */
   expect(await page.evaluate(() => localStorage.getItem('lozema-page-size'))).toBeNull();

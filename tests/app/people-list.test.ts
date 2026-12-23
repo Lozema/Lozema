@@ -44,8 +44,9 @@ describe.each(LANGUAGES)('%s', lang => {
     expect(sql<number>(`SELECT to_json(count(*)) FROM "UserRoles" WHERE "UserId" = ${id}`)).toBe(2);
 
     await page.locator('#filters input').first().fill(username);
-    /* An answer that comes later draws the rows again, which closes an open menu. */
-    await Promise.all([page.waitForResponse(answer => answer.url().endsWith('/Administration/User/List') && answer.request().postData()!.includes(username)), page.keyboard.press('Enter')]);
+    await page.keyboard.press('Enter');
+    /* The answer draws the rows again, which closes an open menu. */
+    await expect.poll(() => page.locator('.slick-row').count()).toBe(1);
     const row = page.locator('.slick-row', { hasText: username });
     const menu = row.getByRole('button', { name: w.actions });
     const isActive = () => sql<number>(`SELECT to_json("IsActive") FROM "Users" WHERE "UserId" = ${id}`);
