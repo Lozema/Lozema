@@ -91,6 +91,10 @@ A migration that is in `develop` is never edited; a new one follows it. Each has
 
 A list that derives from `SearchListHandler` finds أحمد from احمد, and a number typed in Arabic digits. Every typed word must be found, in any order. A column that is searched needs an index on `lozema_search_text("Column")`, and one that people read in order has the collation `ar-x-icu`. The database must use UTF-8 and a locale that knows Arabic letters, such as `C.UTF-8` or `en_US.UTF-8`; with plain `C` the results are the same and the index does not help. The extension `pg_trgm` is added by the migration.
 
+Lists stay fast with 200,000 rows (`ManyRowsTests.cs`). Three things of `SearchListHandler` do that. A table can have a column `SearchText`, which the database calculates from all searched columns (`HasSearchText`, migration 202612240220). A value that comes from another table is named in `AllTogether`, so that sorting and filtering by it reads the other table once and not for each row. And a page is read in two steps, first its keys and then its rows, so a query that a handler changes in `PrepareQueryAsync` runs twice.
+
+`ProductStock` and `OrderSizes` hold the stock of each product and the number of lines of each order. Triggers keep them in step. Nothing else writes them: change `WarehouseStock` and `OrderLines`.
+
 ## Sessions
 
 Each sign-in is a row in `Sessions`, checked on every request. It ends after 30 minutes without use, after 12 hours in any case, on sign-out, when the password changes, and when the account is switched off. Rows are removed after 90 days. Ten wrong passwords for one name from one address close that name for that address for 30 minutes, and one address may send 20 sign-ins a minute. These counts are in the memory of one server and start again when it restarts.

@@ -25,10 +25,14 @@ public sealed class SalesTests(AdminServer server)
     public async Task Only_the_confirmed_fields_are_in_the_database()
     {
         var columns = await server.Database.ReadAsync<string>("""
-            SELECT string_agg(column_name, ' ' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_name = 'Products'
+            SELECT string_agg(column_name, ' ' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_name = 'Products' AND is_generated = 'NEVER'
             """);
         Assert.Equal("ProductId Code ArabicName EnglishName CategoryId Status Price Cost TaxRate Stock LowStockLimit AvailableSince Note " +
             "Version InsertDate InsertUserId UpdateDate UpdateUserId", columns);
+        // Not a field: the database makes it from the code and the two names, for the search box, and nobody can write or see it.
+        Assert.Equal("SearchText", await server.Database.ReadAsync<string>("""
+            SELECT string_agg(column_name, ' ') FROM information_schema.columns WHERE table_name = 'Products' AND is_generated <> 'NEVER'
+            """));
     }
 
     [Fact]
@@ -167,6 +171,13 @@ public sealed class SalesTests(AdminServer server)
         Assert.Equal(["كرسي زوار"], await NamesAsync(new { EqualityFilter = new { CategoryId = both, StockState = "out" } }));
         // At the limit is not below it.
         Assert.Equal(["طاولة", "مصباح إداري"], await NamesAsync(new { EqualityFilter = new { CategoryId = both, StockState = "ok" }, Sort = (string[])["ArabicName"] }));
+
+        // The count comes with the page, and is also right behind the last page.
+        foreach (var (skip, shown) in new[] { (0, 1), (1, 1), (2, 0) })
+        {
+            var page = await AskAsync(admin, "Product/List", new { EqualityFilter = new { CategoryId = both, StockState = "ok" }, Sort = (string[])["Available DESC"], Skip = skip, Take = 1 });
+            Assert.Equal((2, shown), (page.GetProperty("TotalCount").GetInt32(), page.GetProperty("Entities").GetArrayLength()));
+        }
 
         // What the columns of the list show, without asking for each.
         var first = (await AskAsync(admin, "Product/List", new { EqualityFilter = new { CategoryId = lamps } })).GetProperty("Entities")[0];

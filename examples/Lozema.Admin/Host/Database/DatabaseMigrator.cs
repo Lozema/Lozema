@@ -77,6 +77,10 @@ public sealed partial class DatabaseMigrator(IConfiguration configuration, ILogg
             .BuildServiceProvider();
         using var scope = services.CreateScope();
         work(scope.ServiceProvider.GetRequiredService<IMigrationRunner>());
+        // A connection remembers the indexes as they were when it first saw them. If a migration replaced a function in between, such as
+        // that of the search text, it would never use the index again, so the application begins with new ones.
+        using (var pool = new NpgsqlConnection(MigrationConnection))
+            NpgsqlConnection.ClearPool(pool);
         LogState(KnownVersions.Count - Pending().Count, KnownVersions.Count);
     }
 

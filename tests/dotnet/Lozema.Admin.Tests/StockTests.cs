@@ -384,6 +384,12 @@ public sealed class StockTests(AdminServer server)
                 SELECT count(*) FROM "WarehouseStock" s WHERE s."ProductId" = {product} AND s."Reserved" <>
                     (SELECT COALESCE(sum(r."Quantity"), 0) FROM "Reservations" r JOIN "OrderLines" l USING ("OrderLineId") WHERE l."ProductId" = s."ProductId" AND r."WarehouseId" = s."WarehouseId")
                 """));
+            // What the database keeps for the lists.
+            Assert.Equal(0L, await server.Database.ReadAsync<long>("""
+                SELECT count(*) FROM "Orders" o LEFT JOIN "OrderSizes" s USING ("OrderId") WHERE s."Lines" IS DISTINCT FROM (SELECT count(*) FROM "OrderLines" l WHERE l."OrderId" = o."OrderId")
+                """));
+            Assert.Equal(await server.Database.ReadAsync<string>($"""SELECT sum("OnHand") || ' ' || sum("Reserved") FROM "WarehouseStock" WHERE "ProductId" = {product}"""),
+                await server.Database.ReadAsync<string>($"""SELECT "OnHand" || ' ' || "Reserved" FROM "ProductStock" WHERE "ProductId" = {product}"""));
         }
     }
 
