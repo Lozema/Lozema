@@ -32,7 +32,7 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Question:** may the page about retention and holds stay a link of the audit log, without its own line in the side menu?
 - **Built meanwhile:** a link, because few people have the right. The archive is one more filter of the audit log, "Scope", and stands in the second row on a window 1440 pixels wide.
 - **Other way:** a line in the side menu, or a section on the page of system settings, which other people may open.
-- **Task and pull request:** AD-05.2
+- **Task and pull request:** AD-05.2, #117
 
 ## Decided
 
