@@ -22,6 +22,7 @@ When the user is a superuser, the kit makes an ordinary user for the test, becau
 | `Database(company)` | The tables, as the module sees them for a company |
 | `CheckMigrationsAsync()` | Takes back all migrations, looks for leftovers, and runs them again |
 | `RestartAsync()` | Off and on again |
+| `UpdateAsync(newer)`, `RollBackAsync(older)` | Another version, as on a server. `ModuleRefusalException` says why not. `PackageOf(folder)` makes the packages. |
 
 `new TestPerson("Edit") { CompanyId = 2, Language = "en" }` is somebody with this right and those it implies.
 
@@ -31,5 +32,6 @@ When the user is a superuser, the kit makes an ordinary user for the test, becau
 2. A second company does not see the rows of the first.
 3. A wrong request is refused with a `ModuleProblem` that names the field.
 4. `CheckMigrationsAsync()`.
+5. From the second version on: the update from the version before, with rows in the tables.
 
-[The tests of the example](../../examples/modules/Announcements/tests/AnnouncementsTests.cs) do all four.
+[The tests of the example](../../examples/modules/Announcements/tests/AnnouncementsTests.cs) do all five.

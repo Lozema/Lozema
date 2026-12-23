@@ -39,6 +39,38 @@ public sealed class CommandTests : IDisposable
         Assert.Equal(1, (await RunAsync("new", "Tasks")).Code);
     }
 
+    [Fact]
+    public async Task Releases_stand_in_a_signed_list_and_can_be_withdrawn()
+    {
+        var cancel = TestContext.Current.CancellationToken;
+        await RunAsync("keys", "acme");
+        await RunAsync("keys", "other");
+        await File.WriteAllBytesAsync(InFolder("one.lzmod"), ModulePackage.Create(ProbePackage.Files()).ToArray(), cancel);
+        Assert.Contains("Nobody signed", (await RunAsync("release", "one.lzmod", "--key", "acme.private.pem")).Said, StringComparison.Ordinal);
+        await RunAsync("sign", "one.lzmod", "--key", "acme.private.pem");
+        Assert.Equal(0, (await RunAsync("release", "one.lzmod", "--key", "acme.private.pem")).Code);
+
+        var key = await File.ReadAllTextAsync(InFolder("acme.private.pem"), cancel);
+        var files = ProbePackage.Files(version: "1.1.0-beta.1");
+        files[Changelog.English] = System.Text.Encoding.UTF8.GetBytes("## 1.1.0-beta.1\n\n- Better");
+        await File.WriteAllBytesAsync(InFolder("two.lzmod"), ModulePackage.Create(files, key).ToArray(), cancel);
+        Assert.Equal(0, (await RunAsync("release", "two.lzmod", "--key", "acme.private.pem")).Code);
+        // Only who began the list may add to it.
+        Assert.Equal(1, (await RunAsync("release", "two.lzmod", "--key", "other.private.pem")).Code);
+        // The same version with other content.
+        files["web/probe.js"] = [32];
+        await File.WriteAllBytesAsync(InFolder("changed.lzmod"), ModulePackage.Create(files, key).ToArray(), cancel);
+        Assert.Contains("another content", (await RunAsync("release", "changed.lzmod", "--key", "acme.private.pem")).Said, StringComparison.Ordinal);
+
+        Assert.Equal(1, (await RunAsync("withdraw", "test.probe@3.0.0", "--ar", "خطأ", "--en", "A mistake", "--key", "acme.private.pem")).Code);
+        Assert.Equal(0, (await RunAsync("withdraw", "test.probe@1.0.0", "--ar", "خطأ", "--en", "A mistake", "--key", "acme.private.pem")).Code);
+        var publicKey = await File.ReadAllTextAsync(InFolder("acme.public.pem"), cancel);
+        var list = ReleaseList.Read(await File.ReadAllBytesAsync(InFolder(ReleaseList.FileName), cancel), publicKey);
+        Assert.Equal([("1.1.0-beta.1", ReleaseChannel.Beta, "two.lzmod", false), ("1.0.0", ReleaseChannel.Stable, "one.lzmod", true)],
+            list.Releases.Select(one => (one.Version.ToString(), one.Channel, one.File.ToString(), one.Withdrawn is not null)));
+        Assert.Contains("- Better", list.Releases[0].Notes!.En, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("destroy")]
     [InlineData("new")]

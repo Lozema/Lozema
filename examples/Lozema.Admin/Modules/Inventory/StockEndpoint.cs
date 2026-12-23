@@ -193,4 +193,7 @@ public sealed class StockMovementEndpoint : ServiceEndpoint
 
 public interface IStockMovementListHandler : IListHandlerAsync<StockMovementRow>;
 
-public sealed class StockMovementListHandler(IRequestContext context) : SearchListHandler<StockMovementRow>(context), IStockMovementListHandler;
+public sealed class StockMovementListHandler(IRequestContext context) : SearchListHandler<StockMovementRow>(context), IStockMovementListHandler
+{
+    protected override bool HasSearchText => true;
+}

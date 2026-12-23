@@ -6,6 +6,7 @@ A module adds pages, actions, tables, rights, menu lines and parts of pages to a
 - [Everything a module can use](reference.md): the public interface, the manifest, events, places and limits
 - [Test a module](testing.md)
 - [Run modules on a server](operating.md): keys, installing, what is in a backup, what to do when something fails
+- [Updates, the way back, and recovery](updates.md): new versions of modules and of Lozema itself
 - [Announcements](../../examples/modules/Announcements/README.md), the example module
 
 ## How it is built

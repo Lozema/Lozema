@@ -144,4 +144,13 @@ public sealed class OrderRetrieveHandler(IRequestContext context) : RetrieveRequ
 
 public interface IOrderListHandler : IListHandlerAsync<OrderRow>;
 
-public sealed class OrderListHandler(IRequestContext context) : SearchListHandler<OrderRow>(context), IOrderListHandler;
+public sealed class OrderListHandler(IRequestContext context) : SearchListHandler<OrderRow>(context), IOrderListHandler
+{
+    protected override bool HasSearchText => true;
+
+    protected override IReadOnlyList<Together> AllTogether { get; } =
+    [
+        new("allLines", """SELECT "OrderId", "Lines" FROM "OrderSizes" """, "\"OrderId\"",
+            new Dictionary<string, string> { [nameof(OrderRow.LineCount)] = "allLines.\"Lines\"" }, HasEveryRow: true),
+    ];
+}

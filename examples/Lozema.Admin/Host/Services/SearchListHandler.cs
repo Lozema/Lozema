@@ -13,6 +13,141 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
     /// <summary>Texts to search besides the quick search fields, in SQL as their index is written, unless the request names one field.</summary>
     protected virtual IEnumerable<string> OtherTexts => [];
 
+    /// <summary>The database keeps the searching copies of all quick search fields and other texts together, see <see cref="IsInSearchText"/>.</summary>
+    protected virtual bool HasSearchText => false;
+
+    /// <summary>Whether that text holds a word, in SQL. Usually it is a column of the table.</summary>
+    protected virtual string IsInSearchText(string pattern) => $"T0.\"SearchText\" LIKE {pattern}";
+
+    /// <summary>
+    /// Values that a row asks from another table. One by one that is quick for the rows of a page. To sort or filter by them, and for
+    /// an export, every row of the table is needed, so they are taken from this instead, all at once.
+    /// </summary>
+    protected virtual IReadOnlyList<Together> AllTogether => [];
+
+    /// <summary>A page is read in two steps: which rows stand on it, with nothing but what decides that, and then those rows with all they show.</summary>
+    private bool IsPage => Request.Take is > 0 and <= 1000 && ExecutionMode != ListExecutionMode.QueryCapture && DistinctFields is null && Row.IdField is not null;
+
+    /// <summary>The second step of a page.</summary>
+    private bool isShowing;
+    private bool isSelecting;
+    private bool isSorting;
+    /// <summary>A filter needed every row of another table.</summary>
+    private bool filtersByTogether;
+
+    protected override string? MapFieldExpression(IField field, SqlQuery query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        if (field is Field own && !(isSelecting && IsPage))
+            foreach (var values in AllTogether)
+            {
+                if (!values.Fields.TryGetValue(own.PublicName, out var expression))
+                    continue;
+                filtersByTogether |= !isSorting;
+                var (table, on) = ($"({values.Query})", new Criteria($"{values.Alias}.{values.Key} = T0.{values.Key}"));
+                query.EnsureJoin(values.HasEveryRow ? new InnerJoin(table, values.Alias, on) : new LeftJoin(table, values.Alias, on));
+                return expression;
+            }
+
+        return base.MapFieldExpression(field, query);
+    }
+
+    protected override void SelectFields(SqlQuery query)
+    {
+        // Nothing more, or the tables of the other fields would be joined to every row only to choose some.
+        if (IsPage && !isShowing)
+            query.Select(Row.IdField!);
+        else
+            base.SelectFields(query);
+    }
+
+    protected override void SelectField(SqlQuery query, Field field)
+    {
+        isSelecting = true;
+        base.SelectField(query, field);
+        isSelecting = false;
+    }
+
+    /// <summary>A page is sorted last, so that the rows are counted without the tables that only their order needs.</summary>
+    protected override void ApplySort(SqlQuery query)
+    {
+        if (!IsPage)
+            base.ApplySort(query);
+    }
+
+    protected override void ApplySortBy(SqlQuery query, SortBy sortBy)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(sortBy);
+        isSorting = true;
+        if (Row.FindFieldByPublicName(sortBy.Field) is { } field && AllowSortField(field) && MapFieldExpression(field, query) is { } expression)
+            query.OrderByFirst(expression, sortBy.Descending);
+        else
+            base.ApplySortBy(query, sortBy);
+        isSorting = false;
+    }
+
+    protected override void ApplyFieldEqualityFilter(SqlQuery query, Field field, object? value)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        // The framework would compare what the field says of itself.
+        if (value is string text && AllowFilterField(field) && MapFieldExpression(field, query) is not null)
+            query.Where(ToCriteria(field) == text);
+        else
+            base.ApplyFieldEqualityFilter(query, field, value);
+    }
+
+    protected override async Task ExecuteQueryAsync(CancellationToken cancellationToken = default)
+    {
+        if (!IsPage || Row.IdField is not { } id)
+        {
+            await base.ExecuteQueryAsync(cancellationToken);
+            return;
+        }
+
+        var keys = await FindPageAsync(id, cancellationToken);
+        if (keys.Count == 0)
+            return;
+        isShowing = true;
+        var rows = CreateQuery();
+        await PrepareQueryAsync(rows, cancellationToken);
+        var found = new Dictionary<long, TRow>();
+        await rows.Where(id.In(keys)).ForEachAsync(Connection, () => found[KeyOf(Row)] = Row.Clone(), null, cancellationToken);
+        // A row that somebody deleted between the two steps is left out.
+        foreach (var key in keys)
+            if (found.TryGetValue(key, out var row) && ProcessEntity(row) is { } shown)
+                Response.Entities.Add(shown);
+
+        long KeyOf(TRow row) => Convert.ToInt64(id.AsObject(row), System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The keys of the page in their order. Sets the total count too.</summary>
+    private async Task<List<long>> FindPageAsync(Field id, CancellationToken cancellationToken)
+    {
+        var all = Query.Clone().ClearSelect().ClearOrderBy().Skip(0).Take(0).Select("count(*)");
+        base.ApplySort(Query);
+        var page = Query.Clone().ClearSelect().Select(id.Expression, nameof(Place.Key));
+        // When a filter needed every row anyway, the count comes from the same reading.
+        if (filtersByTogether)
+            page.Select("count(*) OVER ()", nameof(Place.Total));
+        page.CountRecords = all.CountRecords = false;
+
+        var places = (await Connection.QueryAsync<Place>(page.ToString(), page.Params, cancellationToken: cancellationToken)).ToList();
+        if (Query.CountRecords)
+            // An empty page tells no count: it may lie behind the last one.
+            Response.TotalCount = filtersByTogether && places.Count > 0
+                ? places[0].Total
+                : (await Connection.QueryAsync<int>(all.ToString(), all.Params, cancellationToken: cancellationToken)).Single();
+        return [.. places.Select(place => place.Key)];
+    }
+
+    /// <summary>A row on the page, and how many there are on all pages.</summary>
+    private sealed class Place
+    {
+        public long Key { get; set; }
+        public int Total { get; set; }
+    }
+
     protected override BaseCriteria ReplaceFieldExpressions(BaseCriteria criteria) =>
         new SearchedConditions(Row, Permissions, Connection.GetDialect(), lookupAccessMode, ToCriteria, AllowFilterField).Process(criteria);
 
@@ -23,6 +158,7 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
         var texts = fields.OfType<StringField>().ToList<Field>();
         var searched = texts.Select(field => ToCriteria(field).ToStringIgnoreParams()).Concat(Request.ContainsField.IsEmptyOrNull() ? OtherTexts : []).ToList();
         var words = ArabicSearch.Words(containsText);
+        var isCopied = HasSearchText && Request.ContainsField.IsEmptyOrNull();
         if (searched.Count == 0 || words.Count == 0)
         {
             base.ApplyContainsText(query, containsText);
@@ -33,9 +169,12 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
         foreach (var word in words)
         {
             var name = query.AddParam(word).Name;
-            BaseCriteria anyField = Criteria.Empty;
-            foreach (var text in searched)
-                anyField |= new Criteria($"{ArabicSearch.TextFunction}({text}) LIKE {ArabicSearch.PatternFunction}({name})");
+            BaseCriteria anyField = isCopied ? new Criteria(IsInSearchText($"{ArabicSearch.PatternFunction}({name})")) : Criteria.Empty;
+            // The indexes hold groups of three letters. For less they return every row, one after the other, so the text is written in a
+            // way that no index has, and PostgreSQL reads the table with several processes instead.
+            var withoutIndex = word.Length < 3 ? " || ''" : "";
+            foreach (var text in isCopied ? [] : searched)
+                anyField |= new Criteria($"({ArabicSearch.TextFunction}({text}){withoutIndex}) LIKE {ArabicSearch.PatternFunction}({name})");
             everyWord &= ~anyField;
         }
 
@@ -49,3 +188,10 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
         query.Where(~found);
     }
 }
+
+/// <param name="Alias">Its name in the query.</param>
+/// <param name="Query">One row for each <paramref name="Key"/> that has any value.</param>
+/// <param name="Key">The column that both tables share, quoted.</param>
+/// <param name="Fields">The field of the row, and its value here.</param>
+/// <param name="HasEveryRow">There is one for every row of the list. Then PostgreSQL can begin here, and find a page in the order of an index.</param>
+public sealed record Together(string Alias, string Query, string Key, IReadOnlyDictionary<string, string> Fields, bool HasEveryRow = false);

@@ -3,23 +3,30 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { LANGUAGES, open, sql } from './app.ts';
 
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => {
+  /* People of its own: the other files sign in as the administrators at the same time, and each of them would then be the newest session. */
+  sql(`WITH made AS (
+    INSERT INTO "Users" ("Username", "NormalizedUsername", "Language", "DisplayName", "Source", "PasswordHash", "PasswordSalt", "InsertDate", "InsertUserId", "IsActive")
+    SELECT replace("Username", 'app', 'session'), replace("NormalizedUsername", 'APP', 'SESSION'), "Language", 'Session Test', "Source", "PasswordHash", "PasswordSalt", "InsertDate", "InsertUserId", "IsActive"
+    FROM "Users" WHERE "Username" IN ('app-ar', 'app-en') RETURNING 1) SELECT count(*) FROM made`);
+  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+});
 afterAll(async () => { await browser?.close(); });
 
 const WORDS = {
   ar: { soon: 'ستنتهي جلستك قريبًا', stay: 'البقاء مسجّلًا', over: 'انتهت جلستك' },
   en: { soon: 'Your session ends soon', stay: 'Stay signed in', over: 'Your session has ended' },
 };
-/* The newest session of the person is the one of this file. */
-const NEWEST = (person: string) => `"SessionId" = (SELECT "SessionId" FROM "Sessions" s JOIN "Users" u ON u."UserId" = s."UserId" WHERE u."Username" = '${person}' ORDER BY s."CreatedDate" DESC LIMIT 1)`;
-const lastUsedBefore = (person: string, seconds: number) => sql(`WITH x AS (UPDATE "Sessions" SET "LastSeenDate" = now() - interval '${seconds} seconds' WHERE ${NEWEST(person)} RETURNING 1) SELECT count(*) FROM x`);
-const unusedFor = (person: string) => sql<number>(`SELECT floor(extract(epoch FROM now() - "LastSeenDate")) FROM "Sessions" WHERE ${NEWEST(person)}`);
+/* Each person of this file signs in once. */
+const OWN = (person: string) => `"UserId" = (SELECT "UserId" FROM "Users" WHERE "Username" = '${person}')`;
+const lastUsedBefore = (person: string, seconds: number) => sql(`WITH x AS (UPDATE "Sessions" SET "LastSeenDate" = now() - interval '${seconds} seconds' WHERE ${OWN(person)} RETURNING 1) SELECT count(*) FROM x`);
+const unusedFor = (person: string) => sql<number>(`SELECT floor(extract(epoch FROM now() - "LastSeenDate")) FROM "Sessions" WHERE ${OWN(person)}`);
 const dialog = (page: Page) => page.locator('dialog[open]');
 
 /* IM-04.4, warning before the session ends. A session has 30 minutes without use. */
 test.each(LANGUAGES)('people are told before their session ends and lose nothing: %s', async lang => {
   const w = WORDS[lang];
-  const person = `app-${lang}` as const;
+  const person = `session-${lang}` as const;
   const page = await open(browser, person, '/');
   await page.clock.install();
   await page.goto('/account/profile');

@@ -12,7 +12,7 @@ export interface RunningApp {
   url: string;
   password: string;
   /** The packages of the example module: signed by a publisher that the application trusts, and by a stranger. */
-  modules: { trusted: string; stranger: string };
+  modules: { trusted: string; newer: string; stranger: string };
   /** Where the database is, for `sql` in `app.ts`. */
   database: { host: string; port: string; user: string; password: string; name: string };
 }
@@ -52,7 +52,19 @@ export default async function start(project: TestProject) {
     tool('pack', path.join(ROOT, 'examples/modules/Announcements'), '--key', `${who}.private.pem`, '--out', who);
     return path.join(made, who, 'example.announcements-1.0.0.lzmod');
   };
-  const modules = { trusted: packed('trusted'), stranger: packed('stranger') };
+  /* The next version of the example: its folder with one more change of the tables, at a place from where its project finds the kit. */
+  const newer = path.join(ROOT, 'artifacts/app-tests/Announcements/src');
+  fs.rmSync(path.dirname(newer), { recursive: true, force: true });
+  fs.cpSync(path.join(ROOT, 'examples/modules/Announcements/src'), newer, { recursive: true, filter: file => !/[\\/](?:bin|obj)$/.test(file) });
+  const manifest = path.join(newer, 'module.json');
+  fs.writeFileSync(manifest, fs.readFileSync(manifest, 'utf8').replace(/"version": "1\.0\.0"/, '"version": "1.1.0"'));
+  fs.writeFileSync(path.join(newer, 'migrations/0003_color.up.sql'), "ALTER TABLE announcements ADD COLUMN color text NOT NULL DEFAULT 'red';\n");
+  fs.writeFileSync(path.join(newer, 'migrations/0003_color.down.sql'), 'ALTER TABLE announcements DROP COLUMN color;\n');
+  fs.writeFileSync(path.join(newer, 'CHANGELOG.md'), '# Changes\n\n## 1.1.0\n\n- A color for each announcement\n\n## 1.0.0\n\n- The first version\n');
+  fs.writeFileSync(path.join(newer, 'CHANGELOG.ar.md'), '# التغييرات\n\n## 1.1.0\n\n- لون لكل إعلان\n\n## 1.0.0\n\n- الإصدار الأول\n');
+  const trusted = packed('trusted');
+  tool('pack', newer, '--key', 'trusted.private.pem', '--out', 'trusted');
+  const modules = { trusted, newer: trusted.replace('1.0.0', '1.1.0'), stranger: packed('stranger') };
 
   const port = await freePort();
   const password = `App-${crypto.randomBytes(9).toString('hex')}-7`;

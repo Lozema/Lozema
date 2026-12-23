@@ -9,7 +9,8 @@ using NpgsqlTypes;
 namespace Lozema.Modules.Hosting;
 
 /// <summary>Runs the commands of a module in its own schema, for one company.</summary>
-public sealed class ModuleDatabase(Func<CancellationToken, Task<NpgsqlConnection>> open, string moduleId, int companyId) : IModuleDatabase
+/// <param name="version">The version that runs the commands. When another one is installed by now, they are refused, because the tables may be others too.</param>
+public sealed class ModuleDatabase(Func<CancellationToken, Task<NpgsqlConnection>> open, string moduleId, int companyId, SemanticVersion? version = null) : IModuleDatabase
 {
     /// <summary>A module that needs more rows reads them in parts.</summary>
     public const int MostRows = 10_000;
@@ -22,6 +23,10 @@ public sealed class ModuleDatabase(Func<CancellationToken, Task<NpgsqlConnection
         ArgumentOutOfRangeException.ThrowIfGreaterThan(commands.Count, MostCommands);
         await using var connection = await open(cancellationToken).ConfigureAwait(false);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        // Many calls of a module run beside each other, and none beside a change of its tables.
+        await connection.RunAsync("SELECT pg_advisory_xact_lock_shared(hashtextextended($1, 0))", cancellationToken, ModuleSchema.LockOf(moduleId)).ConfigureAwait(false);
+        if (version is not null && await connection.OneAsync<string>("""SELECT "Version" FROM "Modules" WHERE "ModuleId" = $1""", cancellationToken, moduleId).ConfigureAwait(false) is { } installed && installed != version.ToString())
+            throw new InvalidOperationException($"Version {version} of the module was replaced by {installed}.");
         await connection.RunAsync($"SELECT set_config('search_path', $1, true), set_config('{ModuleSchema.CompanySetting}', $2, true), set_config('statement_timeout', $3, true)",
             cancellationToken, Sql.Name(ModuleSchema.NameOf(moduleId)), companyId.ToString(CultureInfo.InvariantCulture), $"{StatementSeconds}s").ConfigureAwait(false);
         var results = new List<ModuleResult>();

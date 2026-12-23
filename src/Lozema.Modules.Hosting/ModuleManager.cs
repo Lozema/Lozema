@@ -3,7 +3,7 @@ using Npgsql;
 namespace Lozema.Modules.Hosting;
 
 /// <summary>Installs modules, switches them on and off, and removes them. One change at a time, on all servers together.</summary>
-public sealed partial class ModuleManager(ModuleStore store, ModuleRuntime runtime, IModuleHost host, IOptions<ModuleOptions> options, ILogger<ModuleManager> log)
+public sealed partial class ModuleManager(ModuleStore store, ModuleRuntime runtime, IModuleHost host, IOptions<ModuleOptions> options, IOptions<UpdateOptions> updates, ILogger<ModuleManager> log)
 {
     /// <summary>Reads a package and says who signed it. Throws <see cref="ModuleRefusalException"/> when this server does not take it.</summary>
     public (ModulePackage Package, string? Publisher) Check(byte[] content)
@@ -160,11 +160,15 @@ public sealed partial class ModuleManager(ModuleStore store, ModuleRuntime runti
             await using var migrations = await store.OpenForMigrationsAsync(cancellationToken).ConfigureAwait(false);
             await using var change = await migrations.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
             await ModuleSchema.EraseAsync(migrations, id, cancellationToken).ConfigureAwait(false);
+            await ModuleCopy.RemoveAllAsync(migrations, id, cancellationToken).ConfigureAwait(false);
             await change.CommitAsync(cancellationToken).ConfigureAwait(false);
         }
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         if (eraseData)
+        {
             await connection.RunAsync("""DELETE FROM "ModuleSettings" WHERE "ModuleId" = $1""", cancellationToken, id).ConfigureAwait(false);
+            await connection.RunAsync("""UPDATE "Updates" SET "HasCopy" = false WHERE "Target" = $1""", cancellationToken, id).ConfigureAwait(false);
+        }
         await connection.RunAsync("""DELETE FROM "Modules" WHERE "ModuleId" = $1""", cancellationToken, id).ConfigureAwait(false);
         await connection.RunAsync("""DELETE FROM "ModulePackages" WHERE "ModuleId" = $1""", cancellationToken, id).ConfigureAwait(false);
         if (manifests.TryGetValue(id, out var manifest))
@@ -188,12 +192,18 @@ public sealed partial class ModuleManager(ModuleStore store, ModuleRuntime runti
 
     private async Task ChangeAsync(Func<NpgsqlConnection, Dictionary<string, InstalledModule>, Task> change, CancellationToken cancellationToken)
     {
-        await using (await store.LockAsync(cancellationToken).ConfigureAwait(false))
+        try
         {
+            await using var turn = await store.LockAsync(cancellationToken).ConfigureAwait(false);
             await using var connection = await store.OpenAsync(cancellationToken).ConfigureAwait(false);
+            await RecoverAsync(connection, cancellationToken).ConfigureAwait(false);
             await change(connection, (await ModuleStore.InstalledAsync(connection, cancellationToken).ConfigureAwait(false)).ToDictionary(module => module.Id)).ConfigureAwait(false);
         }
-        await runtime.RefreshAsync(CancellationToken.None).ConfigureAwait(false);
+        finally
+        {
+            // Also after a failure, which may have stopped a module and put it back.
+            await runtime.RefreshAsync(CancellationToken.None).ConfigureAwait(false);
+        }
     }
 
     private async Task EnsureFitsAsync(NpgsqlConnection connection, ModuleManifest manifest, CancellationToken cancellationToken)

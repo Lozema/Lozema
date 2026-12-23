@@ -64,6 +64,16 @@ public interface IUserListHandler : IListHandlerAsync<UserRow>;
 
 public sealed class UserListHandler(IRequestContext context) : SearchListHandler<UserRow>(context), IUserListHandler
 {
+    protected override bool HasSearchText => true;
+
+    protected override IReadOnlyList<Together> AllTogether { get; } =
+    [
+        new("allRoles", """SELECT l."UserId", string_agg(r."RoleName", chr(10) ORDER BY r."RoleName") AS "Names" FROM "UserRoles" l JOIN "Roles" r ON r."RoleId" = l."RoleId" GROUP BY l."UserId" """, "\"UserId\"",
+            new Dictionary<string, string> { [nameof(UserRow.RoleNames)] = "allRoles.\"Names\"" }),
+        new("allSessions", """SELECT "UserId", max("CreatedDate") AS "Last" FROM "Sessions" GROUP BY "UserId" """, "\"UserId\"",
+            new Dictionary<string, string> { [nameof(UserRow.LastSignIn)] = "allSessions.\"Last\"" }),
+    ];
+
     protected override async Task ApplyFiltersAsync(SqlQuery query, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(query);

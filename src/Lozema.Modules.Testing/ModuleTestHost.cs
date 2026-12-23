@@ -34,17 +34,20 @@ public sealed class ModuleTestHost : IAsyncDisposable
     private readonly ModuleStore store;
     private readonly ModuleRuntime runtime;
     private readonly ModuleManager manager;
-    private readonly ModulePackage package;
+    private ModulePackage package;
 
     private ModuleTestHost(ModuleTestDatabase database, ModulePackage package)
     {
         (this.database, this.package) = (database, package);
-        var options = Options.Create(new ModuleOptions { ConnectionString = database.ConnectionString, AllowUnsigned = true });
+        var options = Options.Create(new ModuleOptions { ConnectionString = database.ConnectionString, MigrationConnectionString = database.OwnerConnectionString, AllowUnsigned = true });
         store = new(options);
         var host = new Host();
         runtime = new(store, host, new(store, options, NullLoggerFactory.Instance), options, NullLogger<ModuleRuntime>.Instance);
-        manager = new(store, runtime, host, options, NullLogger<ModuleManager>.Instance);
+        manager = new(store, runtime, host, options, Options.Create(new UpdateOptions()), NullLogger<ModuleManager>.Instance);
     }
+
+    /// <summary>The user of the test database who owns the tables, for a backup.</summary>
+    internal string OwnerConnectionString => database.OwnerConnectionString;
 
     /// <summary>What the module says about itself.</summary>
     public ModuleManifest Manifest => package.Manifest;
@@ -55,7 +58,11 @@ public sealed class ModuleTestHost : IAsyncDisposable
     public static async Task<ModuleTestHost> StartAsync(string? folder = null, IReadOnlyList<ModulePackage>? needed = null, CancellationToken cancellationToken = default)
     {
         folder ??= ModuleFolder.Find(AppContext.BaseDirectory) ?? throw new InvalidOperationException($"There is no {ModuleManifest.FileName} above {AppContext.BaseDirectory}.");
-        var package = PackageOf(folder);
+        return await StartAsync(PackageOf(folder), needed, cancellationToken).ConfigureAwait(false);
+    }
+
+    internal static async Task<ModuleTestHost> StartAsync(ModulePackage package, IReadOnlyList<ModulePackage>? needed, CancellationToken cancellationToken)
+    {
         var server = Environment.GetEnvironmentVariable(ModuleTestDatabase.Variable) is { Length: > 0 } text ? text : throw new InvalidOperationException(
             $"Set {ModuleTestDatabase.Variable} to a PostgreSQL server for tests, for example Host=localhost;Database=postgres;Username=lozema_test;Password=... The user must be allowed to create databases.");
         var host = new ModuleTestHost(await ModuleTestDatabase.CreateAsync(server, cancellationToken).ConfigureAwait(false), package);
@@ -139,6 +146,26 @@ public sealed class ModuleTestHost : IAsyncDisposable
                 throw new InvalidOperationException($"After all \"down\" files these are left: {names}.");
         await ModuleSchema.MigrateAsync(connection, package, connection.UserName!, CancellationToken.None).ConfigureAwait(false);
         await change.CommitAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Puts a newer version in the place of the module, as an administrator does. Throws <see cref="ModuleRefusalException"/> when the application would refuse it,
+    /// and then the older version is still there with all its rows.
+    /// </summary>
+    public async Task UpdateAsync(ModulePackage newer)
+    {
+        ArgumentNullException.ThrowIfNull(newer);
+        await manager.AddAsync(newer.ToArray(), null, CancellationToken.None).ConfigureAwait(false);
+        await manager.UpdateAsync(newer.Manifest.Id, newer.Manifest.Version, null, false, CancellationToken.None).ConfigureAwait(false);
+        package = newer;
+    }
+
+    /// <summary>Goes back to an older version that was here before. Throws <see cref="ModuleRefusalException"/> when something would be lost.</summary>
+    public async Task RollBackAsync(ModulePackage older)
+    {
+        ArgumentNullException.ThrowIfNull(older);
+        await manager.RollBackAsync(older.Manifest.Id, older.Manifest.Version, null, CancellationToken.None).ConfigureAwait(false);
+        package = older;
     }
 
     /// <summary>Switches the module off and on again.</summary>

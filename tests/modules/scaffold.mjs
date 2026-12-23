@@ -30,7 +30,8 @@ try {
   run(work, tool, 'keys', 'acme');
   expect(run(work, tool, 'pack', 'acme.tasks', '--key', 'acme.private.pem'), 'acme.tasks 0.1.0: Tasks, المهام');
   expect(run(work, tool, 'check', 'acme.tasks-0.1.0.lzmod', '--key', 'acme.public.pem'), 'signature   key');
-  console.log('scaffold: a new module was started, tested, packed and signed');
+  expect(run(work, tool, 'release', 'acme.tasks-0.1.0.lzmod', '--key', 'acme.private.pem'), 'acme.tasks 0.1.0, stable');
+  console.log('scaffold: a new module was started, tested, packed, signed and released');
 } finally {
   fs.rmSync(place, { recursive: true, force: true });
 }

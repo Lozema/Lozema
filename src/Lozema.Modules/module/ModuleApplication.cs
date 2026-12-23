@@ -72,6 +72,7 @@ public sealed class ModuleApplication
         ModuleSteps.Installed => module.InstalledAsync(context, cancellationToken),
         ModuleSteps.Updated => module.UpdatedAsync(context, SemanticVersion.Parse(call.Request["previous"] ?? ""), cancellationToken),
         ModuleSteps.Activated => module.ActivatedAsync(context, cancellationToken),
+        ModuleSteps.Check => module.CheckAsync(context, cancellationToken),
         ModuleSteps.Deactivated => module.DeactivatedAsync(context, cancellationToken),
         ModuleSteps.Removing => module.RemovingAsync(context, cancellationToken),
         _ => throw new InvalidOperationException($"There is no step \"{call.Name}\"."),
