@@ -93,6 +93,27 @@
       "Home": "Home",
       "Running": "The server is running",
       "SignedInAs": "Signed in as:"
+    },
+    "SecondFactor": {
+      "Title": "Two-step sign-in",
+      "SecondStep": "Second step",
+      "SecondStepHelp": "Enter the code shown in your authenticator app, or one of your recovery codes.",
+      "Code": "Code",
+      "OtherAccount": "Sign in with another account",
+      "WrongCode": "The code is wrong or was used before. Wait for the next code and try again.",
+      "WrongAppCode": "The code is wrong. Enter the next code that the app shows.",
+      "IsOff": "Two-step sign-in is off. When it is on, a code from an app on your phone is needed after the password.",
+      "IsOn": "Two-step sign-in is on.",
+      "CodesLeft": "Recovery codes left:",
+      "Begin": "Start",
+      "AddKey": "Add this key to your authenticator app, then enter the code it shows.",
+      "OpenApp": "Open the authenticator app on this device",
+      "AppCode": "Code from the app",
+      "TurnOn": "Turn on two-step sign-in",
+      "TurnOff": "Turn off two-step sign-in",
+      "NewCodes": "Make new recovery codes",
+      "SaveCodes": "Save these codes now in a safe place. They are not shown again, and each one works once when you do not have your phone.",
+      "CodesSaved": "I have saved the codes"
     }
   }
 }
