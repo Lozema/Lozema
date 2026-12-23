@@ -75,7 +75,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 ## Not real yet
 
 - The preview in `study/v1/haly-theme` is a prototype: its data, permissions, uploads and saving are simulated.
-- The server saves people, roles, rights, products and orders through services, without screens. The sign-in, session, password and appearance pages are plain forms until the property form exists. The first page of the application says this for each module.
+- Which modules are finished, incomplete or missing is shown on the first page of the application (`Host/ModuleStates.cs`).
 - F-002 blocks the Design Freeze until it is proven on audit records saved by the real application.
 - Not tested: Safari, Firefox, real phones, screen readers (QA-02.1).
 
@@ -85,7 +85,8 @@ The weak colors of Haly White and Haly Blue Classic were corrected on 2026-12-23
 
 ## Waiting for the owner
 
-- **Online staging of the application** needs a decision: a server or hosting service with HTTPS, a private address with sign-in, and a place for its secrets. GitHub Pages is not suitable, because it would be public and runs no server. The package itself is built, started and tested on every change; see [development/staging.md](development/staging.md).
+- **Online staging of the application** runs at https://staging.lozema.com behind a password since 2026-12-23. Every push to `develop` with green checks is deployed by itself, and the sign-in page shows the commit. **Missing:** the first accounts and invented data, which the owner starts on the server, and the owner's check behind the password. See [development/staging.md](development/staging.md).
+- What a new order and its cancellation do to the stock, and how long audit entries are kept.
 - Whether the grid work is offered to the Serenity project. <!-- dependency-note -->
 - Which proposed product fields are real (`study/v1/pilot-product-page/docs/REPORT.md`).
 - Merging `develop` into `main`, the Design Freeze and every release.
