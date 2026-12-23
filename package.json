@@ -20,7 +20,7 @@
     "test": "vitest run --project unit --project browser",
     "test:unit": "vitest run --project unit --passWithNoTests",
     "test:browser": "vitest run --project browser",
-    "test:app": "vitest run --project app",
+    "test:app": "vitest run --project app --project app-speed",
     "check:nuget-licenses": "node tests/licenses/nuget-licenses.mjs --self-test && node tests/licenses/nuget-licenses.mjs",
     "check:size": "node tests/budgets/size.mjs --self-test && node tests/budgets/size.mjs",
     "check:speed": "node tests/budgets/speed.mjs --self-test && node tests/budgets/speed.mjs",

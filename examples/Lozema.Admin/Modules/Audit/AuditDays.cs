@@ -10,6 +10,7 @@ public sealed class AuditDaysRequest : ListRequest
     /// <summary>The days that the reader chose. Without them it is the last 30 days until today.</summary>
     public DateOnly? From { get; set; }
     public DateOnly? To { get; set; }
+    public bool WithArchive { get; set; }
 }
 
 public sealed class AuditDay
