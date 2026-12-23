@@ -122,6 +122,22 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.keyboard.press('F8');
     await page.keyboard.press('Escape');
     expect([await page.locator('.lz-toast').count(), await focused(page)]).toEqual([0, w.del]);
+    /* The same for somebody who came with Tab. */
+    await button(page, w.del).click();
+    await page.locator('.lz-toast button').last().focus();
+    await page.keyboard.press('Escape');
+    expect([await page.locator('.lz-toast').count(), await focused(page)]).toEqual([0, w.del]);
+    await page.close();
+  });
+
+  test('messages never grow into a wall, and an error among them stays', async () => {
+    const page = await open(lang);
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
+    await button(page, w.send).click();
+    for (let i = 0; i < 6; i++) { await button(page, w.del).click(); await page.clock.runFor(100); }
+    expect(await page.locator('.lz-toast').count()).toBe(4);
+    expect(await page.locator('.lz-toast', { hasText: w.notSent }).count()).toBe(1);
     await page.close();
   });
 
