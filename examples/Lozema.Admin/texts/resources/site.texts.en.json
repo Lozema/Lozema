@@ -75,13 +75,29 @@
         "UserId": "User",
         "UserRoleId": "ID"
       }
+    },
+    "Texts": {
+      "SavedText": {
+        "EntityPlural": "Interface texts",
+        "EntitySingular": "Text",
+        "InsertDate": "Created",
+        "InsertUserId": "Created by",
+        "LanguageId": "Language",
+        "SavedTextId": "ID",
+        "Text": "Text",
+        "TextKey": "Text key",
+        "UpdateDate": "Last changed",
+        "UpdateUserId": "Last changed by"
+      }
     }
   },
   "Permission": {
     "Audit:": "Audit log",
     "Audit:Read": "See the audit log",
     "Administration:": "Administration",
-    "Administration:Security": "Users, roles and permissions"
+    "Administration:Security": "Users, roles and permissions",
+    "Texts:": "Texts",
+    "Texts:Translate": "Change interface texts"
   },
   "Site": {
     "Account": {
@@ -155,6 +171,13 @@
       "InvalidUsername": "A username starts with a Latin letter and has only Latin letters, digits and . - _ @",
       "UsernameTaken": "This username is taken.",
       "EmailTaken": "This email is taken."
+    },
+    "Texts": {
+      "NoSuchText": "The application has no such text.",
+      "TooLong": "The text is longer than {0} characters.",
+      "Placeholders": "The text must contain these placeholders as they are: {0}",
+      "NoPlaceholders": "This text uses no placeholders in curly braces.",
+      "NoHtml": "HTML tags cannot be written in a text."
     }
   }
 }
