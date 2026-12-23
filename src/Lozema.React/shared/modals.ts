@@ -1,35 +1,4 @@
+import { onModalChange, topModal } from '@lozema/core';
 import { useSyncExternalStore } from 'react';
 
-/* The open modal dialogs, the last one on top. The browser turns off everything outside the top one, so messages move into it. */
-let open: readonly HTMLDialogElement[] = [];
-const listeners = new Set<() => void>();
-const change = (next: readonly HTMLDialogElement[]) => {
-  open = next;
-  for (const listener of listeners) listener();
-};
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
-
-/** Opens a modal dialog and locks the page behind it. Returns a function that closes it and gives the focus back to `cameFrom`. */
-export const openModal = (dialog: HTMLDialogElement, cameFrom: Element | null): (() => void) => {
-  const page = document.documentElement;
-  /* The page loses its scrollbar while it is locked. Its room is kept, so nothing moves. */
-  if (!open.length) page.classList.toggle('lz-bar-room', window.innerWidth > page.clientWidth);
-  dialog.showModal();
-  change([...open, dialog]);
-  return () => {
-    /* A question on top of it goes too. While that is open, nothing on the page can take the focus. */
-    for (const above of open.slice(open.indexOf(dialog) + 1)) above.close();
-    dialog.close();
-    change(open.filter(other => other !== dialog));
-    if (!open.length) page.classList.remove('lz-bar-room');
-    /* When a dialog closes together with the one it came from, that one has already given the focus back. */
-    const home = cameFrom?.closest('dialog');
-    if (cameFrom instanceof HTMLElement && cameFrom.isConnected && (!home || home.open)) cameFrom.focus();
-  };
-};
-
-export const isModalOpen = (): boolean => open.length > 0;
-export const useTopModal = (): HTMLDialogElement | null => useSyncExternalStore(subscribe, () => open.at(-1) ?? null, () => null);
+export const useTopModal = (): HTMLDialogElement | null => useSyncExternalStore(onModalChange, topModal, () => null);

@@ -1,0 +1,42 @@
+/* The top of a page: where it is, its name, and what can be done on it. */
+.lz-crumbs > ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lozema-space-1-5);
+  color: var(--lozema-text-secondary);
+}
+.lz-crumbs li {
+  display: flex;
+  align-items: center;
+  gap: var(--lozema-space-1-5);
+  min-inline-size: 0;
+}
+.lz-crumbs a {
+  display: inline-block;
+  min-block-size: var(--lozema-target-min);
+  color: inherit;
+}
+.lz-crumbs :is(a, [aria-current]) {
+  max-inline-size: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lz-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--lozema-space-3);
+  margin-block-end: var(--lozema-space-4);
+}
+.lz-page-head > :first-child {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.lz-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lozema-space-2);
+}
