@@ -1,4 +1,5 @@
 using System.Data;
+using Lozema.Admin.Host.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Administration;
@@ -19,7 +20,7 @@ public sealed class UserEndpoint : ServiceEndpoint
 
 public interface IUserListHandler : IListHandlerAsync<UserRow>;
 
-public sealed class UserListHandler(IRequestContext context) : ListRequestHandlerAsync<UserRow>(context), IUserListHandler;
+public sealed class UserListHandler(IRequestContext context) : SearchListHandler<UserRow>(context), IUserListHandler;
 
 public interface IUserRetrieveHandler : IRetrieveHandlerAsync<UserRow>;
 
