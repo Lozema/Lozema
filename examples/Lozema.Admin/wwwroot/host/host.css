@@ -90,8 +90,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 /* The name of the table is for screen readers: the page shows it above. */
 .host-screen .grid-title { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .host-open { padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; text-decoration: underline; cursor: pointer; }
-/* Measured by FilteredGrid.ts. */
-.host-scroll-bar { position: absolute; overflow: scroll; }
+/* Measured by ListGrid.ts. */
 .slick-cell .host-open { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .host-field { color: var(--lozema-text-secondary); }
 .host-line { display: flex; gap: var(--lozema-space-2); align-items: center; block-size: 100%; min-inline-size: 0; }
@@ -129,11 +128,6 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
   .host-screen .host-grid { padding: 0; border: 0; background: none; box-shadow: none; }
   .host-screen .slick-pg .slick-pg-current { inline-size: 3em; }
 }
-/* A record as a card, on a phone. */
-.slick-row > .slick-cell.host-card-cell { padding-block: var(--lozema-space-2); line-height: 1.625rem; }
-.host-card-cell > div > div { display: flex; gap: var(--lozema-space-3); justify-content: space-between; block-size: 1.625rem; }
-.host-card-cell > div > div > * { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
-.host-card-cell > div > div > :last-child:not(:first-child) { flex: none; }
 .host-tabs-and-tools { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2) var(--lozema-space-3); align-items: center; }
 .host-tabs-and-tools > .host-tabs { min-inline-size: 0; max-inline-size: 100%; }
 .host-tabs-and-tools > .lz-grouping { flex: 1 1 auto; }

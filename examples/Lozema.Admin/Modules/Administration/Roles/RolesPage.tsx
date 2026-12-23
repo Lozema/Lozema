@@ -5,7 +5,7 @@ import { gridPageInit, stringFormat, type ListResponse, type RetrieveResponse, t
 import type { Column } from '@serenity-is/sleekgrid';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { FilteredGrid } from '../../Shared/FilteredGrid.ts';
+import { ListGrid } from '@lozema/bridge/list-grid';
 import { ask, drawn, inPage, pageData, reader, Refusal, say } from '../../Shared/page.tsx';
 import { usePasswordAgain } from '../../Shared/passwordAgain.tsx';
 import { sameSet, type PageData, type Role } from '../people.ts';
@@ -17,7 +17,7 @@ const heard: { open?: (id: number) => void; people?: (role: Role) => void } = {}
 const text = (key: string) => say(`Site.People.${key}`);
 const name = (field: string) => say(`Db.Administration.Role.${field}`);
 
-class RolesGrid extends FilteredGrid<Role, string, { filters: string }> {
+class RolesGrid extends ListGrid<Role, string, { filters: string }> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Administration.RolesGrid');
   protected override getIdProperty() { return 'RoleId'; }
   protected override getService() { return 'Administration/Role'; }

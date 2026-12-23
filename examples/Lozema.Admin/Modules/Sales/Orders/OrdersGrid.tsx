@@ -3,7 +3,7 @@ import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge, Icon } from '@lozema/react';
 import { resolveUrl, serviceCall, stringFormat, type ListResponse, type RetrieveResponse, type ServiceResponse } from '@serenity-is/corelib';
 import type { Column, GridOptions, ItemMetadata } from '@serenity-is/sleekgrid';
-import { FilteredGrid } from '../../Shared/FilteredGrid.ts';
+import { ListGrid } from '@lozema/bridge/list-grid';
 import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
 import { CURRENCY, lineTotal, productName, toRequest, TONES, type Filters, type Order, type OrderLine, type PageData } from './orders.ts';
 
@@ -25,7 +25,7 @@ const isBelow = (item: Order): item is Below => 'Line' in item;
 const money = (amount: number) => <span className="lz-num">{formatMoney(amount, CURRENCY, reader)}</span>;
 
 /** The orders, newest first. A press on the number opens the order, and the arrow before it shows its products here. */
-export class OrdersGrid extends FilteredGrid<Order, Filters, Options> {
+export class OrdersGrid extends ListGrid<Order, Filters, Options> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Sales.OrdersGrid');
 
   private unfolded = new Map<number, Below[]>();

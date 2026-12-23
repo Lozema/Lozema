@@ -96,6 +96,13 @@ importers:
       react-dom:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@serenity-is/corelib':
+        specifier: 10.19.0
+        version: 10.19.0
+      '@serenity-is/sleekgrid':
+        specifier: 10.19.0
+        version: 10.19.0
 
   src/Lozema.Core: {}
 

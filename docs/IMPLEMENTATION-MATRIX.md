@@ -44,7 +44,7 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 | **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | The status tracker shows the steps of an order |
 | **IM-03.5** Forms, filter bar and wizard | Yes | Part | Yes | Yes | Yes | In progress | On no page: wizard, setting row, translation fields |
 | **IM-03.6** Record page: one form, two layouts, image manager | Yes | Yes | Yes | Yes | Yes | Done | Both layouts are on the product page |
-| **IM-04.1** React grid wrapper | Part | Yes | Yes | Part | Yes | In progress | The pages use a shared grid class inside the application, not a part of the library. The record picker (LZ-SEL-10) works on the roles page (`tests/app/roles.test.ts`) |
+| **IM-04.1** React grid wrapper | Yes | Yes | Yes | Yes | Yes | Done | `ListGrid` in `@lozema/bridge/list-grid` carries the search, filters, groups, saved order and phone cards of all lists of the application. 10,000 rows stay within the budget in `tests/browser/grid.test.ts`. The record picker (LZ-SEL-10) works on the roles page (`tests/app/roles.test.ts`) |
 | **IM-04.2** Charts | Yes | Yes | Yes | Yes | Yes | Done | The meter shows the stock of a product against its alert limit on the dashboard |
 | **IM-05.1** Theme for the free styles of the framework | Yes | Yes | n/a | Yes | Yes | Done | - |
 | **IM-05.2** Grid adapter with accessibility | Yes | Yes | Yes | Yes | Yes | Done | Offering it to the project of the framework needs the owner |

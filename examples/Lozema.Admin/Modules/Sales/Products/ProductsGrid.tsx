@@ -3,7 +3,7 @@ import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge } from '@lozema/react';
 import { GridRowSelectionMixin } from '@serenity-is/corelib';
 import type { Column } from '@serenity-is/sleekgrid';
-import { FilteredGrid } from '../../Shared/FilteredGrid.ts';
+import { ListGrid } from '@lozema/bridge/list-grid';
 import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import { toRequest, type Filters } from './productFilters.ts';
@@ -32,7 +32,7 @@ function chooseAll(): DocumentFragment {
 }
 
 /** A press on the name opens the product. Rows can be chosen by those who may do something with them. */
-export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
+export class ProductsGrid extends ListGrid<Product, Filters, Options> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Sales.ProductsGrid');
   /** Set while the constructor of the framework runs, so a field of its own would empty it again. */
   private declare selection?: GridRowSelectionMixin;

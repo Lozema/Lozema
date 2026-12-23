@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { Badge } from '@lozema/react';
 import type { Column } from '@serenity-is/sleekgrid';
-import { FilteredGrid } from '../../Shared/FilteredGrid.ts';
+import { ListGrid } from '@lozema/bridge/list-grid';
 import { drawn, momentText, say, zone } from '../../Shared/page.tsx';
 import { toRequest, type Filters, type Person } from '../people.ts';
 
@@ -11,7 +11,7 @@ interface Options { filters: Filters; onOpen: (id: number) => void }
 export const personTitle = (field: string): string => say(field === 'IsActive' ? 'Site.People.Status' : `Db.Administration.User.${field}`);
 
 /** A press on the name opens the person. */
-export class PeopleGrid extends FilteredGrid<Person, Filters, Options> {
+export class PeopleGrid extends ListGrid<Person, Filters, Options> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Administration.PeopleGrid');
 
   protected override getIdProperty() { return 'UserId'; }

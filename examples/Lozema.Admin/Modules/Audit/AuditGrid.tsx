@@ -3,7 +3,7 @@ import { formatLongDate, formatNumber, fromMoment } from '@lozema/core';
 import type { Column } from '@serenity-is/sleekgrid';
 import { fieldName, toRequest, type Entry, type Filters, type Names } from './entries.ts';
 import { ActionBadge, EntryChange } from './EntryChange.tsx';
-import { FilteredGrid } from '../Shared/FilteredGrid.ts';
+import { ListGrid } from '@lozema/bridge/list-grid';
 import { drawn, momentText, reader, say, zone } from '../Shared/page.tsx';
 
 interface Options { names: Names; filters: Filters; onOpen: (entry: Entry) => void }
@@ -13,7 +13,7 @@ const WHOLE_LIST = '*';
 const dayOf = (entry: Entry): string => fromMoment(entry.Time, zone).date;
 
 /** The entries, newest first, under the day of the reader on which they happened. */
-export class AuditGrid extends FilteredGrid<Entry, Filters, Options> {
+export class AuditGrid extends ListGrid<Entry, Filters, Options> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Audit.AuditGrid');
 
   protected override getIdProperty() { return 'AuditEntryId'; }

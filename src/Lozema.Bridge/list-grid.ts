@@ -1,6 +1,6 @@
-import { groupRows, type RowGroup } from '@lozema/bridge/lists';
 import { EntityGrid, type ListRequest, type ToolButton } from '@serenity-is/corelib';
 import type { Column, GridOptions } from '@serenity-is/sleekgrid';
+import { groupRows, type RowGroup } from './grid/groups.ts';
 
 /** Decided when the page opens: a phone that is turned keeps its cards. */
 const isPhone = matchMedia('(max-width: 767px)').matches;
@@ -12,16 +12,19 @@ const PAGE_SIZE = 'lozema-page-size';
 /** How much of the width the scroll bar of a list takes. */
 function scrollBar(): number {
   const box = document.createElement('div');
-  box.className = 'host-scroll-bar';
+  box.className = 'lz-list-scroll';
   document.body.append(box);
   const width = box.offsetWidth - box.clientWidth;
   box.remove();
   return width;
 }
 
-/** A grid whose search and filters stand above it in React. The page says what they mean for the list service. */
-export abstract class FilteredGrid<Item, Filters, Options extends { filters: Filters }> extends EntityGrid<Item, Options> {
-  static override [Symbol.typeInfo] = this.registerClass('Lozema.FilteredGrid');
+/**
+ * For the script of a page with a list: `import { ListGrid } from '@lozema/bridge/list-grid'`.
+ * A grid whose search and filters stand above it in React. The page says what they mean for the list service.
+ */
+export abstract class ListGrid<Item, Filters, Options extends { filters: Filters }> extends EntityGrid<Item, Options> {
+  static override [Symbol.typeInfo] = this.registerClass('Lozema.ListGrid');
 
   private groups: string[] = [];
   private tellOrder?: (sort: readonly string[]) => void;
@@ -36,7 +39,7 @@ export abstract class FilteredGrid<Item, Filters, Options extends { filters: Fil
   protected fit(columns: Column<Item>[]): Column<Item>[] {
     if (!isPhone) return this.fill(columns);
     const lines = this.phoneLines().map(line => line.map(field => columns.find(column => column.field === field)!));
-    const card: Column<Item> = { ...lines[0]![0]!, cssClass: 'host-card-cell', format: context => {
+    const card: Column<Item> = { ...lines[0]![0]!, cssClass: 'lz-list-card', format: context => {
       const box = document.createElement('div');
       for (const line of lines) {
         const row = document.createElement('div');
