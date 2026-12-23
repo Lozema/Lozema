@@ -1,6 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { isChromium, launch } from '../lib/browser.mjs';
+import { ROOT } from '../lib/source-files.mjs';
 import { open, sql } from './app.ts';
 
 /* QA-03.1: the real pages against the limits of study/v1/results/quality-plan.md, on a phone with a usual mobile connection and an empty cache. */
@@ -9,6 +12,9 @@ beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 const KB = 1024;
+/* From here docs/ACCESSIBILITY-AND-SPEED.md has its numbers. */
+const NUMBERS = path.join(ROOT, 'artifacts/speed.jsonl');
+fs.rmSync(NUMBERS, { force: true });
 const newest = (table: string, id: string) => sql<number>(`select max("${id}") from "${table}"`);
 
 interface Seen { largest: number; moved: number; moves: string[]; slowest: number }
@@ -73,14 +79,34 @@ const PAGES = [
   { address: () => '/texts', react: false },
   { address: () => '/settings', react: false },
   { address: () => '/account/sessions', react: false },
+  { address: () => '/', react: false },
+  { address: () => '/products/new', react: true },
+  { address: () => '/stock-movements', react: true },
+  { address: () => '/warehouses', react: true },
+  { address: () => '/reports', react: true },
+  { address: () => '/invitations', react: true },
+  { address: () => '/settings/company', react: false },
+  { address: () => '/settings/mail', react: false },
+  { address: () => '/settings/usage-report', react: false },
+  { address: () => '/jobs', react: true },
+  { address: () => '/modules', react: true },
+  { address: () => '/audit/retention', react: true },
+  { address: () => '/account/profile', react: false },
+  { address: () => '/account/appearance', react: false },
+  { address: () => '/account/notices', react: false },
+  { address: () => '/account/notices/choices', react: false },
+  { address: () => '/account/second-factor', react: false },
+  { address: () => '/account/password', react: false },
+  { address: () => `/people/${sql<number>('select min("UserId") from "Users"')}/activity`, react: true },
 ];
 
 /* Only Chromium can slow its connection and count what it receives and how far things move. */
 describe.runIf(isChromium)('a first visit on a phone', () => {
-  test.each(PAGES.map(page => [page.address.toString().match(/\/[a-z/]+/)![0], page] as const))('%s', async (_, { address, react }) => {
+  test.each(PAGES.map(page => [page.address.toString().match(/\/[a-z/-]*/)![0], page] as const))('%s', async (_, { address, react }) => {
     const { page, seen, files } = await visit(address());
     const sum = (wanted: (file: (typeof files)[number]) => boolean) => files.filter(wanted).reduce((all, { bytes }) => all + bytes, 0);
     const own = files.filter(({ type, address: file }) => ['Script', 'Stylesheet'].includes(type) && !file.startsWith('/DynJS.axd/'));
+    fs.appendFileSync(NUMBERS, `${JSON.stringify({ address: new URL(page.url()).pathname, largest: Math.round(seen.largest), moved: Number(seen.moved.toFixed(3)), scripts: Math.round(sum(file => file.type === 'Script') / KB), styles: Math.round(sum(file => file.type === 'Stylesheet' && file.address.startsWith('/_content/Lozema')) / KB) })}\n`);
     expect(own.filter(({ encoding }) => encoding !== 'br').map(file => file.address), 'sent without compression').toEqual([]);
     expect(seen.largest, 'largest content, ms').toBeLessThanOrEqual(2500);
     expect(seen.moved, `movement: ${seen.moves.join('; ')}`).toBeLessThanOrEqual(0.1);
@@ -127,5 +153,30 @@ test('a list is sorted within a second, and a press on it is answered at once', 
   await total.click();
   await page.waitForFunction(old => { const row = document.querySelector('.slick-row'); return row && row.textContent !== old; }, first);
   expect(performance.now() - start, 'sorted, ms').toBeLessThanOrEqual(1000);
+  await page.context().close();
+});
+
+/* The first press sorts one way, the second the other. A list may already stand in one of the two orders, so its rows alone say nothing. */
+test.runIf(isChromium).each(['/products', '/people', '/stock-movements', '/warehouses', '/roles', '/invitations', '/texts'])('%s is sorted within a second, and answers a press within 200 ms', async address => {
+  const page = await open(browser, 'app-ar', address);
+  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => !document.querySelector('.host-waiting, .host-late'));
+  await page.evaluate(() => {
+    const seen = { slowest: 0 };
+    (window as unknown as { seen: typeof seen }).seen = seen;
+    new PerformanceObserver(list => { for (const entry of list.getEntries()) seen.slowest = Math.max(seen.slowest, entry.duration); }).observe({ type: 'event', durationThreshold: 16 } as PerformanceObserverInit);
+  });
+  let sorted = 0;
+  for (const _ of [1, 2]) {
+    const start = performance.now();
+    await Promise.all([page.waitForResponse(answer => answer.url().includes('/Services/') && answer.request().method() === 'POST'), page.locator('.slick-header-sortable .slick-column-name').first().click()]);
+    await page.evaluate(() => new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
+    sorted = Math.max(sorted, performance.now() - start);
+  }
+  await page.waitForTimeout(100);
+  const slowest = await page.evaluate(() => (window as unknown as { seen: { slowest: number } }).seen.slowest);
+  fs.appendFileSync(NUMBERS, `${JSON.stringify({ address, sorted: Math.round(sorted), slowest })}\n`);
+  expect(sorted, 'sorted, ms').toBeLessThanOrEqual(1000);
+  expect(slowest, 'slowest answer to a press, ms').toBeLessThanOrEqual(200);
   await page.context().close();
 });
