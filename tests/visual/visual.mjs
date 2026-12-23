@@ -77,7 +77,7 @@ async function compare(before, now) {
 const write = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, data); };
 let code = 0;
 if (process.argv.includes('--self-test')) {
-  const [plain, again, planted] = [await capture(ROOT), await capture(ROOT), await capture(ROOT, '[data-lz-theme=haly] :is(h1,.modal-title){color:#c00!important}')];
+  const [plain, again, planted] = [await capture(ROOT), await capture(ROOT), await capture(ROOT, '[data-lz-theme=haly] :is(h1,.modal-title,.lz-dialog h2){color:#c00!important}')];
   const [equal, changed] = [await compare(plain, again), await compare(plain, planted)];
   const good = plain.size > 0 && !equal.changed.length && changed.changed.length === scenes(ROOT).length * LANGUAGES.length * SIZES.length && changed.changed.every(c => c.name.includes('/haly-ar') || c.name.includes('/haly-en'));
   console.log(good ? `visual, self-test: ${plain.size} pictures repeat exactly and the planted color was found` : `FAIL visual self-test: ${equal.changed.length} differ without a change, ${changed.changed.length} found`);
