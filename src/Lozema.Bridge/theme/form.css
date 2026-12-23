@@ -50,11 +50,17 @@
   }
 }
 /* An editor takes what is left beside the caption, and never a line of its own. */
-.field > :is(.editor, .editor-like, .input-group) {
+:is(.field, .lz-framework-editor) > :is(.editor, .editor-like, .input-group) {
   flex: 1 1 0;
+  min-inline-size: 0;
+}
+/* The place of an editor inside a React field. */
+.lz-framework-editor {
+  display: flex;
+  align-items: center;
 }
 /* These three keep their own width; the framework stretches every editor. */
-.field > .editor:is([type="checkbox"], [type="radio"]) {
+:is(.field, .lz-framework-editor) > .editor:is([type="checkbox"], [type="radio"]) {
   flex: none;
 }
 /* A date and the buttons beside it stay on one line on a phone. */
