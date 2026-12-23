@@ -3,7 +3,7 @@ import { Button, Field, FilterBar, Select, Toasts } from '@lozema/react';
 import { gridPageInit, type ListResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
+import { ListColumnFilters, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
 import { ask, inPage, pageData, say } from '../../Shared/page.tsx';
@@ -56,6 +56,7 @@ function PeopleTop({ roles }: { roles: readonly Role[] }) {
         <Field label={text('Status')}><Select items={[{ value: 'active', text: text('Active') }, { value: 'off', text: text('Off') }]} value={filters.status} placeholder={text('AllStatuses')} onChange={status => change({ status })} /></Field>
       </FilterBar>
       {opened === null ? null : <Suspense><PersonPanel key={opened} page={page} roles={roles} id={opened === 'new' ? null : opened} onClose={() => setOpened(null)} onSaved={() => grid.refresh()} /></Suspense>}
+      <ListColumnFilters grid={grid} fields={fields} asked={filters.asked} onChange={change} />
       <Toasts />
     </>
   );

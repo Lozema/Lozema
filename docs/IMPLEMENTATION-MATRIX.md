@@ -32,20 +32,20 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **IM-02.1** Buttons and menus | Yes | Part | n/a | Yes | Yes | In progress | On no page: toggle, button group, copy button, row actions, split button |
-| **IM-02.2** Text and number fields | Yes | Part | Yes | Yes | Yes | In progress | On no page: file upload, code field, password strength, web address. The sign-in pages use the same styles without React |
-| **IM-02.3** Choice controls | Yes | Part | Yes | Yes | Yes | In progress | On no page: combobox, multi select |
-| **IM-02.4** Date and time | Yes | Part | Yes | Yes | Yes | In progress | On no page: date with time, time, Hijri date |
-| **IM-02.5** Status and messages | Yes | Part | Yes | Yes | Yes | In progress | On no page: progress, tags, error page of React |
+| **IM-02.1** Buttons and menus | Yes | Part | n/a | Yes | Yes | In progress | The filter button of a column keeps its state, the row actions come with #141, the toggle with #117. On no page, on purpose: button group (no page has several actions of the same weight beside each other; the toolbar and the segmented control cover what there is) and split button (no main action of a page has variants; the export asks for the format, because each file is entered in the audit log) |
+| **IM-02.2** Text and number fields | Yes | Part | Yes | Yes | Yes | In progress | The file upload is in the import of products, the password strength comes with #141. On no page, on purpose: code field (the second step of signing in has to work without a script and uses the same styles) and web address (no record has one) |
+| **IM-02.3** Choice controls | Yes | Part | Yes | Yes | Yes | In progress | The multi select comes with #141. On no page, on purpose: combobox. The lists to choose one from are short, products are chosen in the record picker, and in the audit log it brings the page over its size limit |
+| **IM-02.4** Date and time | Yes | Yes | Yes | Yes | Yes | Done | On no page, on purpose: time, and date with time (no field that a person fills in has a time of day). The Hijri date is ready; whether it is shown waits for the owner (AR-19) |
+| **IM-02.5** Status and messages | Yes | Yes | Yes | Yes | Yes | Done | Tags are in the record picker. On no page, on purpose: progress bar (every long task is one request without a known share; the import and the jobs show a spinner and a live state) and the error page of React (an error page has to work without a script, so the server writes it) |
 | **IM-02.6** Old and new value | Yes | Yes | Yes | Yes | Yes | In progress | F-002 stays open until the owner has confirmed it on stored entries |
-| **IM-03.1** Dialogs and panels | Yes | Part | Yes | Yes | Yes | In progress | On no page: popover, record panel with its own address |
+| **IM-03.1** Dialogs and panels | Yes | Yes | Yes | Yes | Yes | Done | The record panel with its own address stands beside the list of orders (`tests/app/split.test.ts`), the popover holds the filter of a column (`tests/app/column-filter.test.ts`) |
 | **IM-03.2** Shell: header, back arrow, rail and side menu | Yes | Yes | Yes | Yes | Yes | Done | - |
 | **IM-03.3** Quick search and notices | Yes | Yes | Yes | Yes | Part | Done | The key of a Mac is not tried on a real one (F-013) |
-| **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | On no page: status tracker |
-| **IM-03.5** Forms, filter bar and wizard | Yes | Part | Yes | Yes | Yes | In progress | On no page: wizard, setting row, translation fields |
+| **IM-03.4** Content display | Yes | Yes | Yes | Yes | Yes | Done | Card, key-value list and accordion on the page of the jobs, item list and avatar on the roles page, activity feed on the dashboard, status tracker on an order. On no page, on purpose: person with picture (names stand in lists, where a compact row has no room for one) |
+| **IM-03.5** Forms, filter bar and wizard | Yes | Yes | Yes | Yes | Yes | Done | The wizard is the import of products (`tests/app/import.test.ts`). On no page, on purpose: setting row (the settings page works without a script and uses the server's form) and translation fields (with two languages both fields are seen at once; the tabs are for three or more) |
 | **IM-03.6** Record page: one form, two layouts, image manager | Yes | Yes | Yes | Yes | Yes | Done | Both layouts are on the product page |
-| **IM-04.1** React grid wrapper | Part | Yes | Yes | Part | Yes | In progress | The pages use a shared grid class inside the application, not a part of the library. The record picker (LZ-SEL-10) works on the roles page (`tests/app/roles.test.ts`) |
-| **IM-04.2** Charts | Yes | Part | Yes | Yes | Yes | In progress | On no page: meter |
+| **IM-04.1** React grid wrapper | Yes | Yes | Yes | Yes | Yes | Done | `ListGrid` in `@lozema/bridge/list-grid` carries the search, filters, groups, saved order and phone cards of all lists of the application. 10,000 rows stay within the budget in `tests/browser/grid.test.ts`. The record picker (LZ-SEL-10) works on the roles page (`tests/app/roles.test.ts`) |
+| **IM-04.2** Charts | Yes | Yes | Yes | Yes | Yes | Done | The meter shows the stock of a product against its alert limit on the dashboard |
 | **IM-05.1** Theme for the free styles of the framework | Yes | Yes | n/a | Yes | Yes | Done | - |
 | **IM-05.2** Grid adapter with accessibility | Yes | Yes | Yes | Yes | Yes | Done | Offering it to the project of the framework needs the owner |
 | **IM-05.3** Property form and adapted editors | Yes | Yes | Yes | Yes | Yes | Done | One page uses it: the text manager |
@@ -56,7 +56,7 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **IM-04.3** Advanced components, first group | Yes | Part | Part | Yes | Part | In progress | Print is used. On no page: phone, mask, color, slider, icon, tags, inline edit, tree select, transfer list, filter builder, rich text, event calendar, in-page navigation |
-| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, pivot table, donut, import, record picker. On no page: column filter, editing in the grid, long lists, trees, gauge, funnel, comments, image viewer, hover card |
+| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, column filter (`tests/app/column-filter.test.ts`), pivot table, donut, funnel, gauge, import, record picker. On no page: editing in the grid, long lists, trees, comments, image viewer, hover card |
 | **IM-06.1** Component library site | Yes | n/a | n/a | Yes | Yes | Done | On the private staging server at `/library`. Publishing it to everyone needs the owner |
 | **IM-06.2** Theme editor | Yes | n/a | n/a | Yes | Yes | Done | At `/library/ar/theme-editor.html` on staging |
 
@@ -75,9 +75,9 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 | **AD-04.1** Dashboard | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-04.2** Products list and orders | n/a | Part | Part | Yes | Yes | In progress | Telling the customer and paying back wait for the owner |
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. WF-3 is tested in a browser with the server, in both layouts and languages |
-| **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details |
+| **AD-05.1** Settings | n/a | Yes | Yes | Yes | Part | Done | The currency is fixed. Staging has the company page after its merge |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002 is proven in `tests/app/audit.test.ts` and still waits for the owner's confirmation |
-| **AD-05.3** Advanced admin patterns | n/a | Part | Part | Part | No | In progress | The report page works on stored orders (`tests/app/reports.test.ts`), and the page for background jobs shows three real ones (`tests/app/jobs.test.ts`). Each person arranges the own dashboard (`tests/app/dashboard.test.ts`). Missing: split view |
+| **AD-05.3** Advanced admin patterns | n/a | Yes | Yes | Yes | No | Done | The report page works on stored orders (`tests/app/reports.test.ts`), and the page for background jobs shows three real ones (`tests/app/jobs.test.ts`). Each person arranges the own dashboard (`tests/app/dashboard.test.ts`). An order opens beside the list (`tests/app/split.test.ts`). It reaches staging with the next deployment |
 | **AD-05.4** Invitations and activity for each person | n/a | Yes | Yes | Yes | Part | Done | Invitations work with a copied link until a mail server is set. Sending is tested with a small server in the tests, never with a real one |
 
 ## Stage 10: quality
@@ -89,6 +89,6 @@ Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026
 | **QA-02.2** Picture comparison with the baseline | n/a | n/a | n/a | Yes | n/a | In progress, waits for the owner's look | Components and every page of the menu are compared on each change, in both languages, three sizes, six themes and high contrast (#131). Left: the owner looks at the pictures, in the one visual review |
 | **QA-03.1** Speed, security and license checks | n/a | n/a | n/a | Part | n/a | In progress | `tests/app/speed.test.ts` holds 11 real pages to the limits of the quality plan. The 20 security controls are proven in [SECURITY-CONTROLS.md](SECURITY-CONTROLS.md). Left: database queries with 200,000 rows |
 | **QA-05.1** Branding and naming audit | n/a | n/a | n/a | Part | n/a | In progress | Pages, all 1,030 texts, exports and packages were read, see `study/v1/results/branding/`. A person still looks at the pictures, in the one visual review |
-| **QA-06.1** Evidence for the Design Freeze | n/a | n/a | n/a | Part | n/a | In progress | [FINDINGS.md](FINDINGS.md): 56 of 74 findings proven on the real pages, 15 kept on purpose; F-002, F-071 and F-072 are open. The freeze itself is the owner's |
+| **QA-06.1** Evidence for the Design Freeze | n/a | n/a | n/a | Part | n/a | In progress | [FINDINGS.md](FINDINGS.md): 57 of 74 findings proven on the real pages, 15 kept on purpose; F-002 waits for the owner, and F-071 for a mail server. The freeze itself is the owner's |
 | **QA-06.2** Default theme | Yes | Yes | Yes | Yes | Yes | Done | Haly Teal is the default. One setting changes it, `Appearance:DefaultTheme`; chosen themes stay, and the way back is tested |
 | **QA-04.1** Release candidate and way back | n/a | n/a | n/a | No | n/a | Blocked | Waits for the owner: Design Freeze and release |

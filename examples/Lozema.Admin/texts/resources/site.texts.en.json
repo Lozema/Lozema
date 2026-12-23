@@ -2,6 +2,9 @@
   "Controls": {
     "Pager": {
       "PageStatus": "Records {from}-{to} of {total}"
+    },
+    "ImageUpload": {
+      "FailedScan": "The file could not be checked for viruses, so it was not uploaded. Try again, and tell an administrator if it happens again."
     }
   },
   "Db": {
@@ -218,7 +221,8 @@
         "InsertDate": "Created",
         "InsertUserId": "Created by",
         "UpdateDate": "Last changed",
-        "UpdateUserId": "Last changed by"
+        "UpdateUserId": "Last changed by",
+        "ContactEmail": "Contact email"
       },
       "MailSettings": {
         "EntityPlural": "Mail server",
@@ -480,7 +484,8 @@
       "Save": "Save settings",
       "Saved": "The settings are saved.",
       "SetUpNow": "Two-factor is required for every user. Turn it on to continue.",
-      "CannotTurnOff": "Two-factor is required for every user, so it cannot be turned off."
+      "CannotTurnOff": "Two-factor is required for every user, so it cannot be turned off.",
+      "OffByDefault": "Default: off."
     },
     "Settings": {
       "Appearance": "Appearance",
@@ -533,7 +538,7 @@
       "ProductPage": "Product page",
       "Texts": "Language and texts",
       "System": "System settings",
-      "SystemNote": "The session length, two-factor for everyone and outgoing email work. Company details are missing.",
+      "SystemNote": "The session length, two-factor for everyone, company details and outgoing email work.",
       "TextsNote": "Works. Other servers show changed texts after a restart.",
       "AuditLog": "Audit log",
       "AddOnsNote": "Installing, turning on and off, and removing signed modules work. Updates and isolation are not built yet.",
@@ -768,6 +773,8 @@
       "Exempt": "Exempt",
       "Chosen": "Selected: {0}",
       "ChooseAll": "Select all",
+      "PriceHint": "Double-click the price or press F2 to change it in place.",
+      "PriceNow": "Somebody else changed this product. Its price is now {0}. Save again to use your price.",
       "ChooseNone": "Clear selection",
       "SetStatus": "Change status",
       "Changed": "Products with a new status: {0}",
@@ -829,6 +836,7 @@
       "Undo": "Undo",
       "Reload": "Show the latest version",
       "NotSaved": "The status was not saved",
+      "OpenPage": "Page of the order",
       "ShowLines": "Items of order {0}",
       "AllResults": "Total of all results",
       "Confirm": "Confirm order",
@@ -1031,6 +1039,13 @@
       "Before": "Period before: {0}",
       "NotCounted": "Cancelled orders are not counted.",
       "ByStatus": "Orders by status",
+      "Progress": "Progress of orders",
+      "Placed": "All orders",
+      "NotYet": "Not there yet:",
+      "Enough": "Products with enough stock",
+      "OfActive": "Of the active products",
+      "OfLimit": "Available, of the alert limit",
+      "NoProducts": "There are no active products.",
       "Activity": "Latest changes",
       "AllActivity": "Audit log",
       "NoActivity": "No changes yet.",
@@ -1223,7 +1238,8 @@
       "Expired": "Expired",
       "TryAgain": "Try again",
       "WillTryAgain": "The message will be sent again within a minute if sending is on.",
-      "CannotTryAgain": "This message can no longer be sent."
+      "CannotTryAgain": "This message can no longer be sent.",
+      "PortHint": "Default: {0}."
     },
     "Activity": {
       "Title": "Sign-ins, sessions and changes",
@@ -1283,7 +1299,7 @@
       "Kept": "Kept for 90 days.",
       "Older": "Show older",
       "Choose": "Choose notifications",
-      "ChooseHelp": "Only for you.",
+      "ChooseHelp": "Only for you. Default: in the app only.",
       "Event": "Event",
       "InApp": "In the app",
       "ByEmail": "Email",
@@ -1307,6 +1323,21 @@
       "TooLong": "The text is longer than {0} characters.",
       "TwiceInFile": "The code is in the file twice, also in row {0}.",
       "UnknownStatus": "Unknown status. Possible values: {0}."
+    },
+    "Company": {
+      "Title": "Company details",
+      "Help": "Affects every user.",
+      "ArabicName": "Company name in Arabic",
+      "ArabicNameHint": "Shown in Arabic emails.",
+      "EnglishName": "Company name in English",
+      "EnglishNameHint": "Shown in English emails. If empty, the Arabic name is shown.",
+      "ContactEmail": "Contact email",
+      "ContactEmailHint": "Replies to emails of the system arrive here. If empty, they go to the sender address.",
+      "Currency": "Currency",
+      "CurrencyValue": "Saudi riyal (SAR)",
+      "CurrencyHint": "Fixed, because prices and orders are stored in it.",
+      "NameNeeded": "Enter the company name in Arabic.",
+      "NameTooLong": "The company name is longer than 200 characters."
     }
   },
   "Enums": {
@@ -1369,11 +1400,6 @@
         "English": "English",
         "State": "State"
       }
-    }
-  },
-  "Controls": {
-    "ImageUpload": {
-      "FailedScan": "The file could not be checked for viruses, so it was not uploaded. Try again, and tell an administrator if it happens again."
     }
   }
 }

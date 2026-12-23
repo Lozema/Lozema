@@ -35,6 +35,7 @@ The component library and the theme editor stand beside the application, behind 
 | Languages and texts | [/texts](https://staging.lozema.com/texts) | Translate | Missing texts, a changed text |
 | System settings | [/settings](https://staging.lozema.com/settings) | Settings | Length of a session, second step for everyone |
 | Background jobs | [/jobs](https://staging.lozema.com/jobs) | Jobs | Three real jobs, their runs, starting one by hand |
+| Company details | [/settings/company](https://staging.lozema.com/settings/company) | Settings | Names, email for answers, a wrong address |
 | Mail server | [/settings/mail](https://staging.lozema.com/settings/mail) | Settings | Server, test letter, letters that wait |
 | Mail server, after a button | /settings/mail/test | Settings | Leads back to the page above |
 | Mail server, after a button | /settings/mail/again | Settings | Leads back to the page above |

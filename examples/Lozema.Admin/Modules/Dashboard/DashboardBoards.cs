@@ -32,8 +32,10 @@ public sealed class DashboardBoards(ISqlConnections connections, IPermissionServ
         ["chart"] = OrderPermissions.View,
         ["latest"] = OrderPermissions.View,
         ["status"] = OrderPermissions.View,
+        ["progress"] = OrderPermissions.View,
         ["categories"] = OrderPermissions.View + "&" + ProductPermissions.View,
         ["restock"] = ProductPermissions.View,
+        ["enough"] = ProductPermissions.View,
         ["activity"] = AuditPermissions.Read,
     };
 

@@ -152,12 +152,14 @@ public sealed class InvitationTests(AdminServer server)
         Assert.Equal(0, await delivery.SendDueAsync(Cancel));
 
         await SaveServerAsync(admin, HttpStatusCode.OK, post.Port);
+        await database.ReadAsync<int>("""UPDATE "Companies" SET "ContactEmail" = 'info@example.com'""");
         // Two at once, as with two servers.
         await Task.WhenAll(delivery.SendDueAsync(Cancel), delivery.SendDueAsync(Cancel));
         await EventuallyAsync(database, """SELECT count(*) FROM "MailMessages" WHERE "SentDate" IS NOT NULL AND "ProtectedContent" IS NULL""", 1);
         using var letter = await ReadAsync(Assert.Single(post.Letters));
         Assert.Equal("sara@example.com", letter.To.Mailboxes.Single().Address);
         Assert.Equal("Lozema", letter.From.Mailboxes.Single().Name);
+        Assert.Equal("info@example.com", letter.ReplyTo.Mailboxes.Single().Address);
         Assert.Equal("Invitation to My company", letter.Subject);
         Assert.Contains(link, letter.TextBody, StringComparison.Ordinal);
         Assert.Contains("dir=\"ltr\"", letter.HtmlBody, StringComparison.Ordinal);

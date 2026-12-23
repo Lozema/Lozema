@@ -211,6 +211,7 @@ public static class AdminHost
         app.UseComponentLibrary();
         app.UseRouting();
         app.UseRateLimiter();
+        app.UseSessionTime();
         app.UseAuthentication();
         app.UseLozemaLanguage();
         app.UseAuthorization();

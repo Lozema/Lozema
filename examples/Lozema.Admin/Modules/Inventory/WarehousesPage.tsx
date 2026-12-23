@@ -5,7 +5,7 @@ import { gridPageInit } from '@serenity-is/corelib';
 import type { Column } from '@serenity-is/sleekgrid';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { FilteredGrid } from '../Shared/FilteredGrid.ts';
+import { ListGrid } from '@lozema/bridge/list-grid';
 import { ask, drawn, inPage, pageData, reader, Refusal, say } from '../Shared/page.tsx';
 
 interface Warehouse { WarehouseId: number; Code: string; ArabicName: string; EnglishName?: string; IsDefault: boolean; IsActive: number; OnHand: number; Reserved: number; Version: number }
@@ -18,7 +18,7 @@ const heard: { open?: (one: Warehouse) => void } = {};
 const nameOf = (one: Warehouse) => (reader.language === 'en' ? one.EnglishName : undefined) ?? one.ArabicName;
 const NAME = reader.language === 'en' ? 'EnglishName' : 'ArabicName';
 
-class WarehousesGrid extends FilteredGrid<Warehouse, null, { filters: null }> {
+class WarehousesGrid extends ListGrid<Warehouse, null, { filters: null }> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Inventory.WarehousesGrid');
   protected override getIdProperty() { return 'WarehouseId'; }
   protected override getService() { return 'Inventory/Warehouse'; }

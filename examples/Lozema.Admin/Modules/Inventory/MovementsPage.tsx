@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import { loadWhileScrolling } from '@lozema/bridge/rows';
 import { formatNumber } from '@lozema/core';
 import { Badge, DatePicker, Field, Select, Toasts } from '@lozema/react';
 import { gridPageInit, resolveUrl } from '@serenity-is/corelib';
@@ -6,7 +7,7 @@ import type { Column } from '@serenity-is/sleekgrid';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../Shared/ExportMenu.tsx';
-import { FilteredGrid } from '../Shared/FilteredGrid.ts';
+import { ListGrid } from '@lozema/bridge/list-grid';
 import { drawn, inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
 import { ListQuery, ListViews, withAsked } from '../Shared/tools.tsx';
 import { useViews } from '../Shared/useViews.ts';
@@ -22,19 +23,24 @@ const number = (value: number) => <span className="lz-num">{formatNumber(value, 
 /** The sign stands before the number in both directions, and nothing stands where nothing changed. */
 const change = (value: number) => <span className="lz-num lz-ltr">{value === 0 ? '—' : `${value > 0 ? '+' : '\u2212'}${formatNumber(Math.abs(value), reader)}`}</span>;
 
-/** The ledger, newest first. Nothing in it can be changed. */
-class MovementsGrid extends FilteredGrid<Movement, Filters, { filters: Filters }> {
+/** The ledger, newest first. Nothing in it can be changed. It is read back in time, so the older lines follow while the reader scrolls. */
+class MovementsGrid extends ListGrid<Movement, Filters, { filters: Filters }> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Inventory.MovementsGrid');
   protected override getIdProperty() { return 'MovementId'; }
   protected override getService() { return 'Inventory/StockMovement'; }
   protected override getInitialTitle(): string { return text('Movements'); }
+  protected override usePager() { return false; }
+  protected override afterInit() {
+    super.afterInit();
+    loadWhileScrolling(this);
+  }
   protected override toRequest(filters: Filters) { return toRequest(filters, zone); }
   protected override phoneLines(): [string, string?][] { return [['ProductName', 'Kind'], ['Time', 'OnHandChange'], ['WarehouseId', 'ReservedChange']]; }
   protected override createColumns(): Column<Movement>[] {
     const columns: Column<Movement>[] = [
       { field: 'Time', name: title('Time'), width: 150, minWidth: 140, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.Time)}</span>) : '' },
       { field: 'Kind', name: title('Kind'), width: 150, minWidth: 125, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={TONES[item.Kind]}>{page.Kinds[item.Kind] ?? item.Kind}</Badge></span>) : '' },
-      { field: 'ProductCode', name: title('ProductCode'), width: 110, minWidth: 85, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.ProductCode}</span>) },
+      { field: 'ProductCode', name: title('ProductCode'), width: 110, minWidth: 105, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.ProductCode}</span>) },
       { field: 'ProductName', name: title('ProductName'), width: 200, minWidth: 130, format: ({ item }) => drawn(<bdi>{item?.ProductName}</bdi>) },
       { field: 'WarehouseId', name: title('WarehouseId'), width: 140, minWidth: 110, format: ({ item }) => item ? drawn(<bdi>{page.Warehouses[item.WarehouseId] ?? item.WarehouseId}</bdi>) : '' },
       { field: 'OnHandChange', name: title('OnHandChange'), width: 110, minWidth: 90, format: ({ item }) => item ? drawn(this.isPhone ? <>{text('OnHand')} {change(item.OnHandChange)}</> : change(item.OnHandChange)) : '' },

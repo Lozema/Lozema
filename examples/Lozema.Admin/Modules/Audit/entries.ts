@@ -15,6 +15,8 @@ export interface FieldChange {
 export interface Entry {
   AuditEntryId: number;
   Time: string;
+  /** Left out when no person did it. */
+  UserId?: number;
   Username?: string;
   Action: string;
   RecordType: string;

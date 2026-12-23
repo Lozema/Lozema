@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge, Button, Callout, SegmentedControl, Skeleton } from '@lozema/react';
-import { KpiTile, RankedList } from '@lozema/react/charts';
+import { KpiTile, Meter, RankedList } from '@lozema/react/charts';
 import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -10,7 +10,7 @@ import { TONES, type Order } from '../Sales/Orders/orders.ts';
 import { CURRENCY, nameIn, STOCK_LOOK, type Product } from '../Sales/Products/products.ts';
 import { ask, inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
 import { standardOf, type PartKey } from './board.ts';
-import { growth, ordersOf, PERIODS, readPeriod, type CategorySales, type PageData, type Period, type SalesResponse } from './dashboard.ts';
+import { growth, ordersOf, PERIODS, readPeriod, type CategorySales, type PageData, type Period, type ProgressResponse, type SalesResponse } from './dashboard.ts';
 
 /* The first answers come at different times and have different heights. Shown one by one they would push each other down while somebody reads,
    so the parts appear together, once nothing that `begins` is left to arrive. */
@@ -23,6 +23,8 @@ const withFirst = <T,>(file: Promise<T>) => { begins(); void file.then(ends, end
 const SalesChart = lazy(() => import('./SalesChart.tsx'));
 const BoardEditor = lazy(() => import('./BoardEditor.tsx'));
 const StatusRing = lazy(() => withFirst(import('./StatusRing.tsx')));
+const OrderSteps = lazy(() => withFirst(import('./OrderSteps.tsx')));
+const EnoughStock = lazy(() => withFirst(import('./EnoughStock.tsx')));
 const LatestChanges = lazy(() => withFirst(import('./LatestChanges.tsx')));
 const page = pageData<PageData>();
 const text = (key: string) => say(`Site.Dashboard.${key}`);
@@ -125,6 +127,24 @@ function ByStatus() {
   );
 }
 
+function Progress({ days }: { days: number }) {
+  const part = usePart<ProgressResponse>('Dashboard/Progress', { Days: days, TimeZone: zone });
+  return (
+    <Card title={text('Progress')} link={{ href: 'orders', text: text('AllOrders') }}>
+      <Shown part={part}>{progress => progress.Placed === 0 ? <p>{text('NoSales')}</p> : <Suspense fallback={<Skeleton />}><OrderSteps progress={progress} names={page.OrderStatuses} /></Suspense>}</Shown>
+    </Card>
+  );
+}
+
+function Enough() {
+  const part = usePart<ServiceResponse & { Active: number; Products: number }>('Dashboard/Restock', {});
+  return (
+    <Card title={text('Enough')} link={{ href: 'products', text: text('AllProducts') }}>
+      <Shown part={part}>{({ Active, Products }) => Active === 0 ? <p>{text('NoProducts')}</p> : <Suspense fallback={<Skeleton />}><EnoughStock enough={Active - Products} active={Active} /></Suspense>}</Shown>
+    </Card>
+  );
+}
+
 function Activity() {
   const part = usePart<ListResponse<Entry>>('Audit/AuditEntry/List', { Take: SHOWN, Sort: ['Time DESC'] });
   return (
@@ -146,17 +166,17 @@ function TopCategories({ days }: { days: number }) {
 }
 
 function Restock() {
-  const part = usePart<ListResponse<Product>>('Sales/Product/List', { Take: SHOWN, Sort: ['Stock'], EqualityFilter: { Status: 'active' }, Criteria: [['StockState'], 'in', [['low', 'out']]] });
+  const part = usePart<ListResponse<Product>>('Sales/Product/List', { Take: SHOWN, Sort: ['Available'], EqualityFilter: { Status: 'active' }, Criteria: [['StockState'], 'in', [['low', 'out']]] });
   return (
-    <Card title={text('Restock')} link={{ href: 'products', text: text('AllProducts') }}>
+    <Card title={text('Restock')} note={text('OfLimit')} link={{ href: 'products', text: text('AllProducts') }}>
       <Shown part={part}>{({ Entities = [], TotalCount = 0 }) => TotalCount === 0 ? <p>{text('EnoughStock')}</p> : (
         <>
           <p className="host-figure"><strong className="lz-num">{count(TotalCount)}</strong></p>
           <ul className="host-rows">{Entities.map(product => (
             <li key={product.ProductId}>
-              <span><bdi>{nameIn(reader.language, product)}</bdi><small><span className="lz-num lz-ltr">{product.Code}</span></small></span>
+              {/* Without a limit there is nothing to measure against. */}
+              <span>{product.LowStockLimit ? <Meter label={nameIn(reader.language, product)} value={product.Available} max={product.LowStockLimit} /> : <bdi>{nameIn(reader.language, product)}</bdi>}<small><span className="lz-num lz-ltr">{product.Code}</span></small></span>
               <Badge {...STOCK_LOOK[product.StockState]}>{page.StockStates[product.StockState]}</Badge>
-              <span className="lz-num">{count(product.Stock)}</span>
             </li>
           ))}</ul>
         </>
@@ -167,7 +187,7 @@ function Restock() {
 
 const PART_NAME: Record<PartKey, string> = {
   sales: text('Sales'), orders: text('Orders'), average: text('Average'), chart: text('SalesOverTime'), latest: text('LatestOrders'),
-  status: text('ByStatus'), categories: text('TopCategories'), restock: text('Restock'), activity: text('Activity'),
+  status: text('ByStatus'), progress: text('Progress'), categories: text('TopCategories'), restock: text('Restock'), enough: text('Enough'), activity: text('Activity'),
 };
 /** The parts that the chosen period changes, and that the sales service answers for. */
 const FROM_SALES: readonly PartKey[] = ['sales', 'orders', 'average', 'chart'];
@@ -178,8 +198,10 @@ function OnePart({ of, ...props }: PartProps & { of: PartKey }) {
     case 'chart': return <OverTime {...props} />;
     case 'latest': return <LatestOrders />;
     case 'status': return <ByStatus />;
+    case 'progress': return <Progress days={Number(props.period)} />;
     case 'categories': return <TopCategories days={Number(props.period)} />;
     case 'restock': return <Restock />;
+    case 'enough': return <Enough />;
     case 'activity': return <Activity />;
   }
 }
@@ -201,7 +223,7 @@ function Dashboard() {
       <header className="host-record-head">
         <h1>{text('Title')}</h1>
         <div className="host-filter-ends">
-          {hasSales || board.some(part => part.Key === 'categories') ? <SegmentedControl<Period> label={text('Period')} value={period} onChange={choose} items={PERIODS.map(value => ({ value, text: PERIOD_TEXT[value] }))} /> : null}
+          {hasSales || board.some(part => part.Key === 'categories' || part.Key === 'progress') ? <SegmentedControl<Period> label={text('Period')} value={period} onChange={choose} items={PERIODS.map(value => ({ value, text: PERIOD_TEXT[value] }))} /> : null}
           {isArranging ? null : <Button ref={arrange} icon="columns" onClick={() => setArranging(true)}>{text('Arrange')}</Button>}
         </div>
       </header>
