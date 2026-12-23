@@ -27,11 +27,13 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-01.6 Logo | Done | [#8](https://github.com/ornev-tech/Lozema/pull/8); `src/Lozema.Core/logo/`, `tests/browser/logo.test.ts` |
 | IM-02.1 Buttons and menus | Done | `src/Lozema.Core/components/actions/`, `src/Lozema.React/actions/`, `tests/browser/actions.test.ts`; live examples in `docs/library/examples/` |
 | IM-02.2 Text and number fields | Done | `src/Lozema.Core/components/fields/text/`, `src/Lozema.React/fields/`, `tests/browser/fields.test.ts`: typed ٠-٩ and 0-9 store the same number, errors are linked to their field |
-| IM-02.3 Choice controls | Done, Haly Red colors wait for the approval of the pictures | `src/Lozema.Core/components/fields/choice/`, `src/Lozema.React/choices/`, `tests/browser/choices.test.ts`: احمد finds أحمد, a switch goes back when saving fails |
+| IM-02.3 Choice controls | Done | `src/Lozema.Core/components/fields/choice/`, `src/Lozema.React/choices/`, `tests/browser/choices.test.ts`: احمد finds أحمد, a switch goes back when saving fails |
 | IM-02.4 Date and time | Done | `src/Lozema.Core/components/fields/date/`, `src/Lozema.React/dates/`, `tests/browser/dates.test.ts`: typed and chosen dates agree, 12 known Hijri dates, days when the clocks change |
 | IM-02.5 Status and messages | Done | `src/Lozema.Core/components/feedback/`, `src/Lozema.React/feedback/`, `tests/browser/feedback.test.ts`: every message is read out once, the count sits inside the bell button (F-053) |
 | IM-02.6 Old and new value | Done, F-002 stays open | `src/Lozema.React/change/`, `tests/browser/change.test.ts`: 132 pairs, 24 empty ones and every entry of `tests/browser/data/audit-entries.json`, saved by the server, in both directions. The finding closes on the audit page itself, by the owner (AD-05.2) |
-| IM-04.2 Charts | Planned | Stream C, after IM-03.1 |
+| IM-03.1 Dialogs and panels | Done | `src/Lozema.Core/components/overlays/`, `src/Lozema.React/overlays/`, `tests/browser/dialogs.test.ts`: the page behind stays locked and does not move (F-007); the focus enters, stays and returns; Escape closes the inner thing first and asks before typed text is lost |
+| IM-03.2 Shell: header, side menu, back arrow | Next | Stream C, before the charts because the real pages wait for it |
+| IM-04.2 Charts | Planned | Stream C, after IM-03.2, IM-03.5, IM-03.3 and IM-03.4 |
 | IM-05.1 Theme for the free styles of the framework | Done | [#20](https://github.com/ornev-tech/Lozema/pull/20); `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; its C# project follows with the first admin page |
 | IM-05.2 Grid adapter | Built, one target not met | [#23](https://github.com/ornev-tech/Lozema/pull/23); `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`; **F-038 stays open:** at 1920 x 1080 an order page shows 18 rows of 36 pixels, the audit asked for 21; the compact density (30 pixels) shows 21 |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
@@ -43,7 +45,7 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | AD-02.3 Users, roles and permissions | In progress | [#27](https://github.com/ornev-tech/Lozema/pull/27): services for people, roles and rights with the rules of SEC-06 and SEC-07: `Modules/Administration/Access/`, `AccessRulesTests.cs`. The password again before a change of access (SEC-15), and a new password after an administrator set one: `PasswordAgainTests.cs` ([#29](https://github.com/ornev-tech/Lozema/pull/29)). **Missing:** the screens (IM-05.2, IM-05.3) and global search |
 | AD-04.1 Dashboard | In progress | [#39](https://github.com/ornev-tech/Lozema/pull/39), the figures, one service for each part: `examples/Lozema.Admin/Modules/Dashboard/`. `DashboardTests.cs` compares every figure and every point of the chart with the stored rows, for four periods in three time zones, and checks the right of each part. **Missing:** the page (IM-04.2, IM-05.4) |
 | AD-04.2 Products list and orders | In progress | [#36](https://github.com/ornev-tech/Lozema/pull/36): services for products, categories and orders with the 12 fields that the approved product page has today: `examples/Lozema.Admin/Modules/Sales/`, `SalesTests.cs` covers search and filters, several products at once with failures and undo, rights, and two people editing one record. **Missing:** the screens (IM-05.2, IM-05.3), export, and the owner's decision on what an order does to the stock; until then it changes nothing |
-| AD-05.1 Settings | In progress | Each person's theme, table density (compact or comfortable, F-038), page layout, dark with the device and high contrast, saved with the account and each on its own: `examples/Lozema.Admin/Modules/Settings/`, page `/account/appearance`, `PreferenceTests.cs`. The first page lists the real state of every module (`Host/ModuleStates.cs`), and a test opens each one. **Missing:** the settings of the system, texts (IM-05.3), final design |
+| AD-05.1 Settings | In progress | [#45](https://github.com/ornev-tech/Lozema/pull/45): each person's theme, table density (compact or comfortable, F-038), page layout, dark with the device and high contrast, saved with the account and each on its own: `examples/Lozema.Admin/Modules/Settings/`, page `/account/appearance`, `PreferenceTests.cs`. The first page lists the real state of every module (`Host/ModuleStates.cs`), and a test opens each one. **Missing:** the settings of the system, texts (IM-05.3), final design |
 | AD-05.2 Audit log | In progress, F-002 stays open | [#34](https://github.com/ornev-tech/Lozema/pull/34): who changed what, with old and new values, for people, roles, rights, products and orders: `examples/Lozema.Admin/Modules/Audit/`, `AuditTests.cs`. Stored entries for the component: `tests/browser/data/audit-entries.json`. **Missing:** the page with filters, chart and export, F-002 shown on the stored entries, and the owner's decision on how long entries are kept; until then they are never deleted |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
@@ -55,7 +57,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | --- | --- | --- | --- |
 | A Foundation and CI | `build/`, `.github/`, `tests/`, `docs/development/` | IM-01.1, IM-01.5, staging | - |
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
-| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-03.1, then IM-04.2 | IM-01.3 |
+| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-03.2, then IM-03.5, IM-03.3, IM-03.4, IM-04.2 | IM-01.3 |
 | D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/`, `Modules/Audit/`, `Modules/Sales/`, `Modules/Dashboard/`, `Modules/Settings/` | AD-05.1, then the pages of AD-05.2, AD-02.3, AD-04.2, AD-04.1 | IM-05.3 for the screens |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
 
@@ -69,6 +71,8 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 ## Known weak colors
 
 In Haly White, `text-muted` on a selected row (2 pairs) and 18 pairs in Haly Blue Classic are below WCAG AA. The values are approved or locked, so they are listed in `tests/tokens/known-weak-pairs.json` and a new one stops a change.
+
+Four more weak pairs in Haly Blue Classic, for card titles and the ring of the field in use, are not in that list yet. Corrections for all of them are proposed in [development/contrast-proposal.md](development/contrast-proposal.md) and wait for the owner. No value has changed.
 
 ## Waiting for the owner
 

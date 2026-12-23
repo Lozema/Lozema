@@ -9,6 +9,8 @@
     "nav-active-text on nav-active-bg",
     "nav-hover-text on nav-hover-bg",
     "nav-section on nav-bg",
+    "ring-field on bg-surface",
+    "ring-field-invalid on bg-surface",
     "tab-active on bg-page",
     "tab-text on bg-surface",
     "text-link on bg-page",
@@ -18,6 +20,8 @@
     "text-on-option on bg-option",
     "text-on-status on toast-success-bg",
     "text-placeholder on bg-field",
+    "text-section on bg-page",
+    "text-section on bg-surface",
     "warning-solid on bg-surface"
   ]
 }

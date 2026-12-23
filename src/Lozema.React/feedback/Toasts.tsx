@@ -1,6 +1,8 @@
 /** @jsxImportSource react */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { Button, IconButton } from '../actions/Button';
+import { useTopModal } from '../shared/modals';
 import { useTexts } from '../shared/reader';
 import { classes } from '../shared/styles';
 import { ToneIcon, type MessageTone } from './messages';
@@ -88,10 +90,38 @@ function ToastItem({ toast, isHeld, onClose }: { toast: Toast; isHeld: boolean; 
   );
 }
 
-/** Shows the toasts and speaks for `announce`. Put it once on the page, inside `LozemaProvider`. F8 moves the focus to the newest toast and Escape closes it. */
-export function Toasts() {
+/* A place must exist for a moment before its words are read, and it moves when a dialog opens or closes. So a new place waits a little, then says only what no earlier place has said. */
+const SETTLE_MS = 100;
+let lastSaid = 0;
+
+function Speaker() {
+  const { spoken } = useSyncExternalStore(subscribe, () => state, () => nothing);
+  const [saidBefore] = useState(() => lastSaid);
+  const [isReady, setReady] = useState(false);
+  const place = useRef<HTMLOutputElement>(null);
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  const words = isReady && spoken && spoken.id > saidBefore ? spoken : null;
+  useEffect(() => {
+    /* Not when the dialog around it has just closed. */
+    if (words && place.current?.isConnected) lastSaid = words.id;
+  }, [words]);
+  /* The only places that are read out. A new key makes the same words count as new. */
+  return (
+    <>
+      <output ref={place} className="lz-sr">{words && !words.isUrgent ? <span key={words.id}>{words.text}</span> : null}</output>
+      <div className="lz-sr" role="alert">
+        {words?.isUrgent ? <span key={words.id}>{words.text}</span> : null}
+      </div>
+    </>
+  );
+}
+
+function ToastStack() {
   const texts = useTexts();
-  const { toasts, spoken } = useSyncExternalStore(subscribe, () => state, () => nothing);
+  const { toasts } = useSyncExternalStore(subscribe, () => state, () => nothing);
   const box = useRef<HTMLElement>(null);
   const cameFrom = useRef<HTMLElement>(null);
   const [isPointed, setPointed] = useState(false);
@@ -101,7 +131,8 @@ export function Toasts() {
   /* Opened again for each new toast, so that it lies above a dialog that opened in the meantime. Never while it holds the focus, which it would lose. */
   useEffect(() => {
     const element = box.current;
-    if (!element) return;
+    /* A dialog that closes takes its place away before the new one is ready. */
+    if (!element?.isConnected) return;
     if (newest === undefined) {
       if (element.matches(':popover-open')) element.hidePopover();
       return;
@@ -129,36 +160,42 @@ export function Toasts() {
     if (cameFrom.current?.isConnected) cameFrom.current.focus();
   };
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the time stops while somebody reads, and Escape closes what has the focus
+    <section
+      ref={box}
+      popover="manual"
+      aria-label={texts.messages}
+      className="lz-toasts"
+      onPointerEnter={() => setPointed(true)}
+      onPointerLeave={() => setPointed(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      onKeyDown={event => {
+        const id = (event.target as HTMLElement).closest<HTMLElement>('[data-toast]')?.dataset['toast'];
+        if (event.key !== 'Escape' || !id) return;
+        event.preventDefault();
+        event.stopPropagation();
+        close(Number(id));
+      }}
+    >
+      <ul className="lz-toast-list">
+        {toasts.map(toast => (
+          <ToastItem key={toast.id} toast={toast} isHeld={isPointed || isFocused} onClose={() => close(toast.id)} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Shows the toasts and speaks for `announce`. Put it once on the page, inside `LozemaProvider`. F8 moves the focus to the newest toast and Escape closes it. */
+export function Toasts() {
+  /* Everything outside an open modal dialog is off: its buttons cannot be pressed and its words are not read. */
+  const modal = useTopModal();
+  const content = (
     <>
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the time stops while somebody reads, and Escape closes what has the focus */}
-      <section
-        ref={box}
-        popover="manual"
-        aria-label={texts.messages}
-        className="lz-toasts"
-        onPointerEnter={() => setPointed(true)}
-        onPointerLeave={() => setPointed(false)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        onKeyDown={event => {
-          const id = (event.target as HTMLElement).closest<HTMLElement>('[data-toast]')?.dataset['toast'];
-          if (event.key !== 'Escape' || !id) return;
-          event.preventDefault();
-          event.stopPropagation();
-          close(Number(id));
-        }}
-      >
-        <ul className="lz-toast-list">
-          {toasts.map(toast => (
-            <ToastItem key={toast.id} toast={toast} isHeld={isPointed || isFocused} onClose={() => close(toast.id)} />
-          ))}
-        </ul>
-      </section>
-      {/* The only places that are read out. A new key makes the same words count as new. */}
-      <output className="lz-sr">{spoken && !spoken.isUrgent ? <span key={spoken.id}>{spoken.text}</span> : null}</output>
-      <div className="lz-sr" role="alert">
-        {spoken?.isUrgent ? <span key={spoken.id}>{spoken.text}</span> : null}
-      </div>
+      <ToastStack />
+      <Speaker />
     </>
   );
+  return modal ? createPortal(content, modal) : content;
 }
