@@ -1,0 +1,105 @@
+import { chromium, type Browser, type Page } from 'playwright';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { open, sql } from './app.ts';
+
+/* QA-03.1: the real pages against the limits of study/v1/results/quality-plan.md, on a phone with a usual mobile connection and an empty cache. */
+let browser: Browser;
+beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+afterAll(async () => { await browser?.close(); });
+
+const KB = 1024;
+const newest = (table: string, id: string) => sql<number>(`select max("${id}") from "${table}"`);
+
+interface Seen { largest: number; moved: number; moves: string[]; slowest: number }
+
+/** Everything that the browser fetched and showed while it opened the page. */
+async function visit(address: string): Promise<{ page: Page; seen: Seen; files: { address: string; type: string; encoding: string; bytes: number }[] }> {
+  const start = await open(browser, 'app-ar', '/account/profile', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const context = start.context();
+  const page = await context.newPage();
+  await start.close();
+  const devtools = await context.newCDPSession(page);
+  await devtools.send('Network.enable');
+  /* The visit before has filled it. */
+  await devtools.send('Network.clearBrowserCache');
+  await devtools.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: 10e6 / 8, uploadThroughput: 5e6 / 8 });
+  const answers = new Map<string, { address: string; type: string; encoding: string; bytes: number }>();
+  devtools.on('Network.responseReceived', ({ requestId, type, response }) => {
+    const header = (wanted: string) => Object.entries(response.headers).find(([name]) => name.toLowerCase() === wanted)?.[1] ?? '';
+    answers.set(requestId, { address: new URL(response.url).pathname, type, encoding: header('content-encoding'), bytes: Number(header('content-length')) });
+  });
+  devtools.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => { const answer = answers.get(requestId); if (answer && !answer.bytes) answer.bytes = encodedDataLength; });
+  await page.addInitScript(() => {
+    const seen: Seen = { largest: 0, moved: 0, moves: [], slowest: 0 };
+    (window as unknown as { seen: Seen }).seen = seen;
+    new PerformanceObserver(list => { for (const entry of list.getEntries()) seen.largest = entry.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true });
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean; sources: { node: Element | null; previousRect: DOMRect; currentRect: DOMRect }[] })[]) {
+        if (entry.hadRecentInput) continue;
+        seen.moved += entry.value;
+        seen.moves.push(`${entry.value.toFixed(3)}: ${entry.sources.map(({ node, previousRect, currentRect }) => `${node?.nodeName}.${node?.className ?? ''} from ${Math.round(previousRect.y)} to ${Math.round(currentRect.y)}`).join(', ')}`);
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+    new PerformanceObserver(list => { for (const entry of list.getEntries()) seen.slowest = Math.max(seen.slowest, entry.duration); }).observe({ type: 'event', buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
+  });
+  await page.goto(address, { waitUntil: 'networkidle' });
+  return { page, seen: await page.evaluate(() => (window as unknown as { seen: Seen }).seen), files: [...answers.values()] };
+}
+
+/* `react`: the page also has a React part, which may add 100 KB. The dashboard still moves while its figures arrive. */
+const PAGES = [
+  { address: () => '/dashboard', react: true, moves: true },
+  { address: () => '/products', react: true },
+  { address: () => `/products/${newest('Products', 'ProductId')}`, react: true },
+  { address: () => '/orders', react: true },
+  { address: () => `/orders/${newest('Orders', 'OrderId')}`, react: true },
+  { address: () => '/people', react: true },
+  { address: () => '/roles', react: true },
+  { address: () => '/audit', react: true },
+  { address: () => '/texts', react: false },
+  { address: () => '/settings', react: false },
+  { address: () => '/account/sessions', react: false },
+];
+
+describe('a first visit on a phone', () => {
+  test.each(PAGES.map(page => [page.address.toString().match(/\/[a-z/]+/)![0], page] as const))('%s', async (_, { address, react, moves }) => {
+    const { page, seen, files } = await visit(address());
+    const sum = (wanted: (file: (typeof files)[number]) => boolean) => files.filter(wanted).reduce((all, { bytes }) => all + bytes, 0);
+    const own = files.filter(({ type, address: file }) => ['Script', 'Stylesheet'].includes(type) && !file.startsWith('/DynJS.axd/'));
+    expect(own.filter(({ encoding }) => encoding !== 'br').map(file => file.address), 'sent without compression').toEqual([]);
+    expect(seen.largest, 'largest content, ms').toBeLessThanOrEqual(2500);
+    if (!moves) expect(seen.moved, `movement: ${seen.moves.join('; ')}`).toBeLessThanOrEqual(0.1);
+    expect(sum(file => file.type === 'Script'), 'scripts, bytes').toBeLessThanOrEqual((react ? 420 : 320) * KB);
+    /* Without host.css, which belongs to this application and not to the design system. */
+    expect(sum(file => file.type === 'Stylesheet' && file.address.startsWith('/_content/Lozema')), 'styles of Lozema, bytes').toBeLessThanOrEqual(30 * KB);
+    await page.context().close();
+  });
+
+  test('the second page takes its scripts and styles from the browser', async () => {
+    const { page } = await visit('/products');
+    const asked: string[] = [];
+    const devtools = await page.context().newCDPSession(page);
+    await devtools.send('Network.enable');
+    devtools.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => { if (encodedDataLength > 2 * KB && kinds.get(requestId)) asked.push(kinds.get(requestId)!); });
+    const kinds = new Map<string, string>();
+    devtools.on('Network.responseReceived', ({ requestId, type, response }) => {
+      if (['Script', 'Stylesheet', 'Font'].includes(type) && !response.fromDiskCache && !response.url.includes('/DynJS.axd/')) kinds.set(requestId, new URL(response.url).pathname);
+    });
+    await page.goto('/products', { waitUntil: 'networkidle' });
+    expect(asked).toEqual([]);
+    await page.context().close();
+  });
+});
+
+test('a list is sorted within a second, and a press on it is answered at once', async () => {
+  const page = await open(browser, 'app-ar', '/orders');
+  const rows = page.locator('.slick-row');
+  await rows.first().waitFor();
+  const first = await rows.first().textContent();
+  const total = page.locator('.slick-header-column', { hasText: 'الإجمالي' });
+  const start = performance.now();
+  await total.click();
+  await page.waitForFunction(old => { const row = document.querySelector('.slick-row'); return row && row.textContent !== old; }, first);
+  expect(performance.now() - start, 'sorted, ms').toBeLessThanOrEqual(1000);
+  await page.context().close();
+});

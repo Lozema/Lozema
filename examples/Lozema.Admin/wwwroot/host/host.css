@@ -80,6 +80,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-screen > header p { margin: 0; color: var(--lozema-text-secondary); }
 .host-screen h1 { margin: 0; }
 .host-grid { flex: 1 1 auto; min-block-size: 20rem; min-inline-size: 0; }
+/* The tools above a table arrive in parts. The table and the tools show together, so that nothing jumps, see tools.tsx. */
+.host-screen:has(.host-waiting) > :is(.host-above, .host-grid) { visibility: hidden; }
 .host-filters { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: end; }
 .host-filters > * { flex: 1 1 9.5rem; }
 .host-filters > .host-filter-ends { display: flex; flex: 0 0 auto; gap: var(--lozema-space-2); }
