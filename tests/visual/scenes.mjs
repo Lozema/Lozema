@@ -85,6 +85,8 @@ export function scenes(root) {
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/icons'))) list.push({ name: 'icons', html: lang => `${link}<style>${iconLayout}</style><main class="x-base"><h1>${text[lang].title}</h1><div class="x-icons">${icons(root)}</div></main>` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/components/shell')))
     for (const side of ['open', 'closed']) list.push({ name: `shell-${side}`, html: lang => `${link}${shellPage(lang, { side })}` });
+  if (fs.existsSync(path.join(root, 'src/Lozema.Core/components/search')))
+    for (const show of ['search', 'notices']) list.push({ name: `shell-${show}`, html: lang => `${link}${shellPage(lang, { show })}` });
   for (const [page, names] of Object.entries(EXAMPLES)) if (fs.existsSync(path.join(root, `docs/library/examples/${page}.tsx`))) for (const name of names) list.push({ name: `react-${name}`, html: () => `${link}${example(name)}` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Bridge/dist'))) {
     const calendar = fs.existsSync(path.join(root, 'src/Lozema.Bridge/dist/flatpickr.min.js'));

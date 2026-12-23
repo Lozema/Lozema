@@ -348,7 +348,8 @@
       "Language": "Language",
       "AccountOf": "Account of {0}",
       "MyAccount": "My account",
-      "Sales": "Sales"
+      "Sales": "Sales",
+      "Search": "Find a page or command"
     },
     "Audit": {
       "Title": "Audit log",
