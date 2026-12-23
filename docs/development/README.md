@@ -68,6 +68,7 @@ No force-push and no rewritten history. Push every tested batch.
 | NuGet licenses, `tests/licenses/nuget-licenses.mjs` | A NuGet package whose license does not fit, or that nobody has read |
 | Staging package, `tests/staging/smoke.mjs` | The published admin application does not start on an empty database, or does not answer as staging needs |
 | Application, `tests/app` | A page of the real application, with the real server and database, that does not do what its test says |
+| Security rules, `SecurityTests.cs` and `tests/app/security.test.ts` | A page or service that answers without the right or without the token, a statement built from input, a stored script that runs. New pages and services are included by themselves; [SECURITY-CONTROLS.md](../SECURITY-CONTROLS.md) has all controls |
 | Security | A secret in any commit; a known high vulnerability in npm or NuGet packages |
 | Approved preview | The preview in `study/v1/haly-theme` no longer builds or breaks its own rules |
 

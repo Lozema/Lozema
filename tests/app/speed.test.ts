@@ -46,9 +46,9 @@ async function visit(address: string): Promise<{ page: Page; seen: Seen; files: 
   return { page, seen: await page.evaluate(() => (window as unknown as { seen: Seen }).seen), files: [...answers.values()] };
 }
 
-/* `react`: the page also has a React part, which may add 100 KB. The dashboard still moves while its figures arrive. */
+/* `react`: the page also has a React part, which may add 100 KB. */
 const PAGES = [
-  { address: () => '/dashboard', react: true, moves: true },
+  { address: () => '/dashboard', react: true },
   { address: () => '/products', react: true },
   { address: () => `/products/${newest('Products', 'ProductId')}`, react: true },
   { address: () => '/orders', react: true },
@@ -62,13 +62,13 @@ const PAGES = [
 ];
 
 describe('a first visit on a phone', () => {
-  test.each(PAGES.map(page => [page.address.toString().match(/\/[a-z/]+/)![0], page] as const))('%s', async (_, { address, react, moves }) => {
+  test.each(PAGES.map(page => [page.address.toString().match(/\/[a-z/]+/)![0], page] as const))('%s', async (_, { address, react }) => {
     const { page, seen, files } = await visit(address());
     const sum = (wanted: (file: (typeof files)[number]) => boolean) => files.filter(wanted).reduce((all, { bytes }) => all + bytes, 0);
     const own = files.filter(({ type, address: file }) => ['Script', 'Stylesheet'].includes(type) && !file.startsWith('/DynJS.axd/'));
     expect(own.filter(({ encoding }) => encoding !== 'br').map(file => file.address), 'sent without compression').toEqual([]);
     expect(seen.largest, 'largest content, ms').toBeLessThanOrEqual(2500);
-    if (!moves) expect(seen.moved, `movement: ${seen.moves.join('; ')}`).toBeLessThanOrEqual(0.1);
+    expect(seen.moved, `movement: ${seen.moves.join('; ')}`).toBeLessThanOrEqual(0.1);
     expect(sum(file => file.type === 'Script'), 'scripts, bytes').toBeLessThanOrEqual((react ? 420 : 320) * KB);
     /* Without host.css, which belongs to this application and not to the design system. */
     expect(sum(file => file.type === 'Stylesheet' && file.address.startsWith('/_content/Lozema')), 'styles of Lozema, bytes').toBeLessThanOrEqual(30 * KB);

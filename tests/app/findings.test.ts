@@ -1,0 +1,288 @@
+import { chromium, type Browser, type Page } from 'playwright';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { call, LANGUAGES, open, sql } from './app.ts';
+
+/* The findings of the interface audit (study/v1/white-proposal/docs/01-findings-matrix.md) measured on the real pages, each with its
+   own acceptance rule. docs/FINDINGS.md says which finding is proven where. */
+let browser: Browser;
+beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+afterAll(async () => { await browser?.close(); });
+
+const LISTS = ['/orders', '/products', '/people', '/audit'];
+const at = (width: number, height: number) => ({ viewport: { width, height } });
+const settle = (page: Page) => page.waitForLoadState('networkidle');
+const boxOf = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!;
+const openSearch = async (page: Page, words = '') => {
+  /* A real press. `click` of Playwright scrolls the page first. */
+  const { x, y, width, height } = await boxOf(page, '.lz-search-btn');
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await page.locator('dialog.lz-search').waitFor();
+  if (words) await page.locator('dialog.lz-search input').fill(words);
+};
+const found = (page: Page) => page.locator('#lz-found .lz-option').allInnerTexts();
+
+describe.each(LANGUAGES)('%s', lang => {
+  const rtl = lang === 'ar';
+  const visit = async (address: string, options = {}) => {
+    const page = await open(browser, `app-${lang}`, address, options);
+    await settle(page);
+    return page;
+  };
+
+  test('F-001: an amount of nine digits stays inside its card at every width', async () => {
+    const page = await visit('/dashboard');
+    for (const width of [320, 390, 768, 992, 1024, 1280, 1366, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const over = () => page.evaluate(async () => {
+        const cards = [...document.querySelectorAll<HTMLElement>('.lz-kpi')];
+        for (const card of cards) {
+          const [value, words] = [card.querySelector<HTMLElement>('strong')!, card.querySelector('strong bdi')!];
+          words.textContent = words.textContent.replace(/[\d.,]+/, '123,456,789.00');
+          value.style.setProperty('--lz-columns', String(words.textContent.replace(/[\u061C\u200E\u200F\u2066-\u2069]/g, '').length));
+        }
+        await new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); });
+        return cards.map(card => {
+          const range = document.createRange();
+          range.selectNodeContents(card.querySelector('strong bdi')!);
+          const [text, outer, style] = [range.getBoundingClientRect(), card.getBoundingClientRect(), getComputedStyle(card)];
+          return Math.max(outer.left + parseFloat(style.paddingLeft) - text.left, text.right - outer.right + parseFloat(style.paddingRight));
+        });
+      });
+      expect((await over()).length).toBeGreaterThanOrEqual(3);
+      // The page follows the new width a moment later on a busy machine.
+      await expect.poll(async () => Math.max(...await over()), { message: `at ${width}` }).toBeLessThanOrEqual(0.5);
+    }
+    await page.context().close();
+  });
+
+  test('F-003: filters work together, stay in the address and are cleared in one step', async () => {
+    const page = await visit('/audit?type=Sales.Category&action=Insert');
+    const total = async () => Number((await page.locator('.slick-pg-stat').innerText()).replace(/[^\d ]/g, ' ').trim().split(/ +/).at(-1));
+    const both = await total();
+    await page.locator('#filters select').nth(1).selectOption('');
+    await expect.poll(() => new URL(page.url()).searchParams.get('action')).toBe(null);
+    expect(new URL(page.url()).searchParams.get('type')).toBe('Sales.Category');
+    await settle(page);
+    expect(await total()).toBeGreaterThanOrEqual(both);
+    await page.reload();
+    await settle(page);
+    expect(await page.locator('#filters select').nth(2).inputValue()).toBe('Sales.Category');
+    await page.getByRole('button', { name: rtl ? 'مسح التصفية' : 'Clear filters' }).click();
+    await expect.poll(() => new URL(page.url()).search).toBe('');
+    await expect.poll(total).toBeGreaterThan(both);
+    await page.context().close();
+  });
+
+  test('F-012, F-057: large targets for a finger, and digits of one width in columns', async () => {
+    const phone = await visit('/', { ...at(390, 844), hasTouch: true, isMobile: true });
+    const search = await phone.locator('.lz-search-btn').evaluate(b => {
+      const { x, y, width, height } = b.getBoundingClientRect();
+      const hits = (dx: number, dy: number) => b.contains(document.elementFromPoint(x + width / 2 + dx, y + height / 2 + dy));
+      return [hits(0, 0), hits(-21, 0), hits(21, 0), hits(0, -21), hits(0, 21)];
+    });
+    expect(search).toEqual([true, true, true, true, true]);
+    await phone.context().close();
+    const page = await visit('/orders');
+    const cell = page.locator('.slick-row').first().locator('.slick-cell:has(.lz-num)').last();
+    await cell.waitFor();
+    expect(await cell.evaluate(c => { const n = c.querySelector('.lz-num') ?? c; return getComputedStyle(n).fontVariantNumeric; })).toContain('tabular-nums');
+    await page.context().close();
+  });
+
+  test('F-004: the header of a list stays in sight after scrolling', async () => {
+    for (const address of LISTS) {
+      const page = await visit(address, at(1280, 500));
+      const header = '.slick-header';
+      await page.locator('.slick-row').first().waitFor();
+      await page.locator('.slick-viewport').last().evaluate(v => { v.scrollTop = v.scrollHeight; });
+      await page.evaluate(() => { window.scrollTo(0, document.documentElement.scrollHeight); });
+      const box = await boxOf(page, header);
+      const hit = await page.locator(header).first().evaluate(h => {
+        const r = h.getBoundingClientRect();
+        return h.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+      expect([box.y >= 48, box.y + box.height <= 500, hit], address).toEqual([true, true, true]);
+      await page.context().close();
+    }
+  });
+
+  test('F-005, F-006, F-016, F-019: every page is found by both names, with the match marked', async () => {
+    const page = await visit('/');
+    await openSearch(page);
+    const names = { '/orders': ['الطلبات', 'orders'], '/products': ['المنتجات', 'products'], '/people': ['المستخدمون', 'users'], '/roles': ['الأدوار', 'roles'], '/audit': ['سجل التدقيق', 'audit', 'activity', 'سجل النشاط', 'history'], '/texts': ['لغات', 'languages'], '/settings': ['إعدادات النظام', 'system settings'], '/account/appearance': ['المظهر', 'appearance'] };
+    for (const [address, words] of Object.entries(names)) for (const word of words) {
+      await page.locator('dialog.lz-search input').fill(word);
+      const name = await page.locator(`nav.lz-nav a[href="${address}"] > span`).textContent();
+      await expect.poll(() => found(page), { message: `${word} should find ${address}` }).toContainEqual(expect.stringContaining(name!));
+    }
+    await page.locator('dialog.lz-search input').fill(rtl ? 'الادوار' : 'role');
+    await expect.poll(() => page.locator('#lz-found mark').count()).toBeGreaterThan(0);
+    await page.context().close();
+  });
+
+  test('F-007, F-014, F-015: the search does not move the page, keeps its place, and gives the focus back', async () => {
+    const page = await visit('/', at(1280, 600));
+    await page.evaluate(() => { window.scrollTo(0, 200); });
+    await openSearch(page);
+    const input = 'dialog.lz-search input';
+    const place = (await boxOf(page, input)).y;
+    for (const words of ['a', rtl ? 'الطلبات' : 'orders', 'zzzzqq']) {
+      await page.locator(input).fill(words);
+      await page.waitForTimeout(400);
+      expect((await boxOf(page, input)).y, words).toBe(place);
+    }
+    await page.mouse.move(20, 400);
+    await page.mouse.wheel(0, 500);
+    await page.keyboard.press('PageDown');
+    expect(await page.evaluate(() => window.scrollY)).toBe(200);
+    await page.mouse.click(20, 400);
+    await page.locator('dialog.lz-search').waitFor({ state: 'hidden' });
+    expect(await page.evaluate(() => document.activeElement?.classList.contains('lz-search-btn'))).toBe(true);
+    await page.context().close();
+  });
+
+  test('F-008: with the menu closed every page is still reached', async () => {
+    const page = await visit('/');
+    const links = await page.locator('nav.lz-nav a').count();
+    await page.locator('.lz-side-end button').click();
+    expect((await boxOf(page, 'nav.lz-nav')).width).toBeLessThan(60);
+    for (const link of await page.locator('nav.lz-nav a').all()) {
+      expect(await link.isVisible()).toBe(true);
+      expect((await link.innerText()).trim()).not.toBe('');
+    }
+    await page.locator('nav.lz-nav a').first().focus();
+    for (let i = 1; i < links; i++) await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toBe('/account/password');
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/account/password');
+    await page.locator('.lz-side-end button').click();
+    await page.context().close();
+  });
+
+  test('F-010, F-011, F-034, F-035: the search box and the content stand where they should', async () => {
+    const page = await visit('/people');
+    const starts = new Map<number, number>();
+    for (const width of [1024, 1280, 1366, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      // The frame follows the new width a moment later on a busy machine, so the place is asked for until it holds.
+      await expect.poll(async () => {
+        // All three at the same moment.
+        const [search, main, inner] = await page.evaluate(() => ['.lz-search-btn', '#main', '#main h1'].map(one => document.querySelector(one)!.getBoundingClientRect().toJSON() as DOMRect) as [DOMRect, DOMRect, DOMRect]);
+        starts.set(width, rtl ? main.x + main.width - inner.x - inner.width : inner.x - main.x);
+        return {
+          centered: Math.abs(search.x + search.width / 2 - main.x - main.width / 2) <= 1,
+          search: search.width,
+          wide: width !== 1024 || main.width >= 900,
+          start: width <= 1280 || Math.abs(starts.get(width)! - starts.get(1280)!) <= 0.5,
+        };
+      }, { message: `at ${width}` }).toEqual({ centered: true, search: 364, wide: true, start: true });
+    }
+    await page.context().close();
+  });
+
+  test('F-013, F-073: the shortcut hint matches the device', async () => {
+    const devices = [['Macintosh; Intel Mac OS X 10_15_7', 'MacIntel', /⌘/], ['Windows NT 10.0; Win64; x64', 'Win32', /Ctrl/], ['X11; Linux x86_64', 'Linux x86_64', /Ctrl/]] as const;
+    for (const [system, platform, hint] of devices) {
+      const page = await visit('/', { userAgent: `Mozilla/5.0 (${system}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36` });
+      await page.addInitScript(p => { Object.defineProperty(navigator, 'platform', { value: p }); Object.defineProperty(navigator, 'userAgentData', { value: undefined }); }, platform);
+      await page.reload();
+      await settle(page);
+      expect(await page.locator('.lz-search-btn kbd').innerText(), platform).toMatch(hint);
+      await page.context().close();
+    }
+    const phone = await visit('/', { ...at(390, 844), hasTouch: true, isMobile: true });
+    expect(await phone.locator('.lz-search-btn kbd').isVisible()).toBe(false);
+    await phone.context().close();
+  });
+
+  test('F-018, F-071a: people are found by those who may see them, also among 500', async () => {
+    const page = await visit('/');
+    await openSearch(page, 'app-en');
+    await expect.poll(() => found(page)).toContainEqual(expect.stringContaining('Test Administrator'));
+    await page.context().close();
+    const viewer = await open(browser, 'demo-viewer', '/');
+    await openSearch(viewer, 'app-en');
+    await viewer.waitForTimeout(800);
+    expect((await found(viewer)).join()).not.toContain('Test Administrator');
+    await viewer.context().close();
+  });
+
+  test('F-020, F-036, F-038: enough rows are in sight', async () => {
+    /* Entries enough to fill the audit log. */
+    const first = await visit('/');
+    for (let i = 0; i < 20; i++) await call(first, 'Sales/Category/Create', { Entity: { ArabicName: `فئة ${lang} ${i}` } });
+    await first.context().close();
+    const rows = async (page: Page) => {
+      await page.locator('.slick-row').nth(5).waitFor();
+      return page.evaluate(() => {
+        const view = document.querySelector('.slick-row')!.closest('.slick-viewport')!.getBoundingClientRect();
+        return [...document.querySelectorAll('.slick-row:not(.slick-group)')].map(r => r.getBoundingClientRect()).filter(r => r.top >= view.top - 1 && r.bottom <= Math.min(view.bottom, innerHeight) + 1).length;
+      });
+    };
+    const audit = await visit('/audit');
+    expect.soft(await rows(audit), 'audit log at 1280 x 760').toBeGreaterThanOrEqual(12);
+    await audit.context().close();
+    const orders = await visit('/orders', at(1920, 1080));
+    expect.soft(await rows(orders), 'orders at 1920 x 1080').toBeGreaterThanOrEqual(21);
+    await orders.context().close();
+    const phone = await visit('/orders', { ...at(390, 844), hasTouch: true, isMobile: true });
+    await phone.locator('.slick-row').first().waitFor();
+    expect.soft((await boxOf(phone, '.slick-row')).y, 'first order on a phone').toBeLessThanOrEqual(330);
+    await phone.context().close();
+  });
+
+  test('F-022: every figure of the dashboard opens its list', async () => {
+    const page = await visit('/dashboard');
+    const links = await page.locator('a.lz-kpi').evaluateAll(all => all.map(a => a.getAttribute('href')!));
+    expect.soft(links.length).toBe(await page.locator('.lz-kpi').count());
+    for (const address of links) {
+      expect.soft(address).toMatch(/\?.+=/);
+      await page.goto(address);
+      await page.locator('.slick-header').first().waitFor();
+    }
+    await page.context().close();
+  });
+
+  test('F-053: the count of a notice stays inside its button; F-067: one title on each page; F-069: no motion when it is not wanted', async () => {
+    const page = await visit('/');
+    const menu = await page.locator('nav.lz-nav a').evaluateAll(links => links.map(a => a.getAttribute('href')!));
+    for (const address of menu) {
+      await page.goto(address);
+      await settle(page);
+      expect.soft(await page.locator('h1, [role=heading][aria-level="1"]').count(), address).toBe(1);
+      const moving = await page.evaluate(() => [...document.querySelectorAll('*')].filter(e => {
+        const s = getComputedStyle(e);
+        return [s.transitionDuration, s.animationDuration].some(d => d.split(',').some(x => parseFloat(x) * (x.trim().endsWith('ms') ? 1 : 1000) > 1));
+      }).map(e => e.className.toString().slice(0, 60)));
+      expect.soft([...new Set(moving)], address).toEqual([]);
+    }
+    await page.context().close();
+  });
+
+  test('F-062, F-065: a row answers to the pointer, and the page size stays', async () => {
+    const page = await visit('/products');
+    const cell = page.locator('.slick-row').nth(2).locator('.slick-cell').nth(1);
+    await cell.waitFor();
+    const color = () => cell.evaluate(c => { let e: Element | null = c; while (e && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)') e = e.parentElement; return e && getComputedStyle(e).backgroundColor; });
+    await page.mouse.move(5, 300);
+    const rest = await color();
+    await cell.hover();
+    await expect.poll(color).not.toBe(rest);
+    const size = page.locator('.slick-pg select');
+    const other = await size.locator('option').evaluateAll(all => (all as HTMLOptionElement[]).find(o => !o.selected)!.value);
+    await size.selectOption(other);
+    await settle(page);
+    await page.reload();
+    await settle(page);
+    expect(await size.inputValue()).toBe(other);
+    await page.context().close();
+  });
+});
+
+test('F-071a: the page and the service hold 500 people', async () => {
+  sql(`WITH p AS (INSERT INTO "Users" ("Username", "NormalizedUsername", "DisplayName", "Source", "PasswordHash", "PasswordSalt", "InsertDate", "InsertUserId", "IsActive")
+    SELECT 'many' || n, 'MANY' || n, 'شخص رقم ' || n, "Source", "PasswordHash", "PasswordSalt", "InsertDate", "InsertUserId", 1 FROM generate_series(1, 500) n, "Users" u WHERE u."Username" = 'app-ar' RETURNING 1) SELECT to_json(count(*)) FROM p`);
+  const page = await open(browser, 'app-ar', '/people?q=many437');
+  await expect.poll(() => page.locator('.slick-row').count()).toBe(1);
+  await page.context().close();
+});

@@ -64,8 +64,24 @@ try {
   check('the shared design is delivered', style.status === 200 && (await style.text()).includes('--lozema-'), `status ${style.status}`);
   const home = await ask('/');
   check('a visitor is sent to sign in', home.status === 302 && home.headers.get('location').includes('/account/sign-in'), `status ${home.status}`);
+  for (const [name, address, sign] of [['component library', '/library/ar/index.html', 'مكتبة مكونات لوزيما'], ['theme editor', '/library/en/theme-editor.html', 'data-theme-editor']]) {
+    const answer = await ask(address);
+    check(`the ${name} is delivered`, answer.status === 200 && (await answer.text()).includes(sign), `status ${answer.status}`);
+  }
   const plain = await fetch(`http://127.0.0.1:${port}/account/sign-in`, { redirect: 'manual' });
   check('a request without HTTPS is sent on to HTTPS', plain.status === 307 && plain.headers.get('location').startsWith('https://'), `status ${plain.status}`);
+
+  // The same package on a server that is open to everyone must not show the library.
+  app.kill('SIGTERM');
+  await new Promise(r => { app.once('exit', r); });
+  app = spawn(program, [], { cwd: folder, env: { ...env, ASPNETCORE_ENVIRONMENT: 'Production' } });
+  let open;
+  for (let i = 0; i < 60 && open?.status !== 200 && app.exitCode === null; i++) {
+    open = await ask('/health/ready').catch(() => null);
+    if (open?.status !== 200) await new Promise(r => { setTimeout(r, 500); });
+  }
+  const hidden = await ask('/library/ar/index.html');
+  check('production does not show the component library', open?.status === 200 && hidden.status === 404, `status ${hidden.status}`);
 } finally {
   if (app && app.exitCode === null) { app.kill('SIGTERM'); await new Promise(r => { app.once('exit', r); }); }
   sql(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);

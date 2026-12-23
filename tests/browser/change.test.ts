@@ -155,4 +155,22 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     expect(full).toMatchObject({ cut: false, inside: true, seen: true });
     await page.close();
   });
+
+  test('in a narrow column the value gives way, never the words Empty and Removed or the arrow', async () => {
+    const page = await openExample(browser, server, 'change', lang);
+    const crossed = await page.$$eval('tr .lz-change', all => all.filter(e => e.querySelector('.lz-change-none')).flatMap(e => {
+      /* On one line, as in the cell of a list. */
+      e.classList.remove('lz-change-wrap');
+      e.style.maxInlineSize = '10rem';
+      const range = document.createRange();
+      const boxes = [...e.children].filter(one => !one.classList.contains('lz-sr')).map(one => {
+        if (!one.classList.contains('lz-change-none')) return one.getBoundingClientRect();
+        range.selectNodeContents(one);
+        return range.getBoundingClientRect();
+      }).toSorted((a, b) => a.left - b.left);
+      return boxes.slice(1).map((box, at) => Math.round(boxes[at]!.right - box.left)).filter(over => over > 0);
+    }));
+    expect(crossed).toEqual([]);
+    await page.close();
+  });
 });
