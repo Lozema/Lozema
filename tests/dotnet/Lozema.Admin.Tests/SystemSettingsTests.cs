@@ -181,7 +181,8 @@ public sealed partial class SystemSettingsTests(AdminServer shared)
     private static async Task SaveAsync(HttpClient browser, HttpStatusCode? expected, string minutes, bool needsSecondStep, string? password = null)
     {
         using var answer = await AdminServer.PostAsync(browser, "/settings",
-            ("sessionMinutes", minutes), ("needsSecondStep", needsSecondStep ? "true" : "false"), ("current", password ?? AdminServer.Password));
+            ("sessionMinutes", minutes), ("needsSecondStep", needsSecondStep ? "true" : "false"),
+            ("shippingRefund", "unshipped"), ("refundsDamaged", "true"), ("refundNeedsSecond", "true"), ("current", password ?? AdminServer.Password));
         if (expected is not null)
             Assert.Equal(expected, answer.StatusCode);
         else

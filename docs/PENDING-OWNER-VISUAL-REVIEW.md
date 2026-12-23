@@ -254,6 +254,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a card on the page of the order. One press less, but the page grows.
 - **Task and pull request:** AD-04.2, #163
 
+### 29. The settings for refunds
+
+![Arabic](review/29-refund-settings-ar.png) ![English](review/29-refund-settings-en.png)
+
+- **Where:** https://staging.lozema.com/settings
+- **Question:** may the three choices for refunds stand on the page of the system settings, below the session and the second step?
+- **Built meanwhile:** yes, each with its default beside it. The page grows by half.
+- **Other way:** a page of its own for the settings of sales.
+- **Task and pull request:** AD-04.2, #164
+
 ## Decided
 
 No entry yet.

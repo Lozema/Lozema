@@ -381,7 +381,7 @@ public sealed class SalesTests(AdminServer server)
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
         var product = await ProductAsync(admin, await CategoryAsync(admin, "فئة المجموع"), "منتج المجموع");
         foreach (var status in new[] { "new", "new", "done" })
-            await server.Database.ReadAsync<int>($"""UPDATE "Orders" SET "CustomerName" = 'أحمد المجموع', "Total" = 23.45 WHERE "OrderId" = {await OrderAsync(status, product)} RETURNING "OrderId" """);
+            await server.Database.ReadAsync<int>($"""UPDATE "Orders" SET "CustomerName" = 'أحمد المجموع', "Total" = 23.45, "Status" = '{status}' WHERE "OrderId" = {await OrderAsync("new", product)} RETURNING "OrderId" """);
 
         Assert.Equal(70.35m, await SumAsync(new { ContainsText = "احمد المجموع" }));
         // The size of a page does not matter.

@@ -225,6 +225,10 @@ The tables have the fields of today's product and order pages and no others. A f
 | `Order/List`, `Order/Retrieve`, `Order/CountByStatus` | `Orders:View` |
 | `Order/SaveDraft` | `Orders:Edit` |
 | The steps of an order, see [Stock](#stock-and-the-way-of-an-order) | `Orders:ChangeStatus`, `Orders:Cancel`, `Orders:Returns`, `Orders:ApproveReturns` |
+| `OrderMoney/Preview`, `Refund/List`, `Refund/Export`, see [Money](#payments-adjustments-and-refunds) | `Orders:View` |
+| `OrderMoney/Pay`, `OrderMoney/VoidPayment`, `OrderMoney/RequestRefund` | `Orders:Payments` |
+| `OrderMoney/ApproveRefund`, `OrderMoney/RefuseRefund` | `Orders:ApproveRefunds` |
+| `OrderMoney/CompleteRefund` | `Orders:CompleteRefunds` |
 
 - **Two people, one record.** `Update` must send the `Version` that was read. When somebody saved in between, the answer is the error `ConcurrencyConflict` and nothing is saved; `Retrieve` then has `LastChangedBy` and `LastChanged`. For a product, `IgnoreConcurrencyVersion` overwrites on purpose. An order has no such way.
 - **Several products at once.** `SetStatus` and `Delete` take up to 100 products. The ones that are refused come back in `Failed` with the reason, and the others are done. To undo a status change, send `Changed` back with `Status` and `WasStatus` swapped.
@@ -234,7 +238,8 @@ The tables have the fields of today's product and order pages and no others. A f
 - `Order/SaveDraft` writes a new order as a draft, or changes a draft: customer, payment and up to 100 products. The server takes the price and the tax from the product and works out the total; a product that is in the draft already keeps its price. The same `RequestId` makes one order, however often it arrives. The pages are `/orders/new` and `/orders/{number}/edit`.
 - After its confirmation an order is changed only by its steps.
 - `Settings/SavedView/*` keeps the views of a list. Whoever may open the list has own ones; sharing one, and changing a shared one, needs `Settings:ShareViews`.
-- Customers are told by email, see [Letters to customers](#letters-to-customers). No money is paid back. The total of an order stays as it was when a part is cancelled or returned.
+- Customers are told by email, see [Letters to customers](#letters-to-customers).
+- `Total` is what was agreed and never changes after the confirmation. What became of it stands beside it, see [Money](#payments-adjustments-and-refunds).
 
 ## Stock and the way of an order
 
@@ -244,12 +249,12 @@ The owner's rules of 2026-12-23. `Modules/Inventory/StockLedger.cs` is the only 
 | --- | --- | --- | --- |
 | `Confirm` | draft | - | plus the whole order, or nothing when something is missing |
 | `StartPacking` | confirmed | - | - |
-| `StepBack` | confirmed, processing; nothing shipped or cancelled yet | - | back to a draft: minus what was reserved |
+| `StepBack` | confirmed, processing; nothing shipped, cancelled or paid yet | - | back to a draft: minus what was reserved |
 | `Ship`, all or a part, from one warehouse | processing | minus | minus |
 | `Deliver`, one shipment | processing, shipped | - | - |
 | `Cancel`, all or a part of what has not left | draft, confirmed, processing | - | minus |
 | `ExpectReturn`, `ReceiveReturn`, `InspectReturn`, `RefuseReturn` | something was shipped | - | - |
-| `ApproveReturn` | the return was inspected | plus what can be sold again | - |
+| `ApproveReturn` | the return was inspected | plus what can be sold again; the damaged part goes into quarantine | - |
 
 - **Available = on hand - reserved**, for each product in each warehouse. The database itself refuses a row where on hand is below reserved or below zero. There is no switch that allows it.
 - **Which warehouse.** One that has the whole line is taken before two, and the default one before the others.
@@ -257,10 +262,31 @@ The owner's rules of 2026-12-23. `Modules/Inventory/StockLedger.cs` is the only 
 - **Twice.** Every step and every change by hand carries a `RequestId`. The same one again changes nothing and answers with the present state; with other content it is refused.
 - **The ledger.** Every change is a row of `StockMovements` with both quantities after it, the order, the person and the reason. The database refuses to change or delete one. The sum of a product's movements is its stock, and tests hold that.
 - **By hand** (`Services/Inventory/Stock/Receive`, `Count`, `Transfer`; right `Products:Stock`): counting needs a reason and the quantity that the person saw. The stock is not a field of the product any more; only a new product brings an `OpeningStock`.
+- **Quarantine.** `WarehouseStock.Quarantined` holds the damaged goods of approved returns. They are no part of on hand. `Restore` brings them back into the stock, `Scrap` takes them out of the house; both need a reason and the right `Products:Stock`.
 
 **Low stock.** When a confirmed order, a count or a shipment takes a product to its limit, everybody with `Products:Stock` gets one notice, as far as they want it. A transfer between warehouses does not count.
 
 **A database from before** (migration `202612240200`): the stock of each product goes to the new main warehouse. Orders in preparation reserve what they need, the oldest first, as far as the stock reaches; the page of an order that lacks something says so and offers to reserve the rest. Shipped and finished orders get their shipment without a movement, because their goods had left before. Orders that were "new" are drafts now. The old column `Products.Stock` stays, unread, and `Down` writes the quantities back into it.
+
+## Payments, adjustments and refunds
+
+The owner's rules of 2026-12-23 stand in [order-rules.md](../../docs/development/order-rules.md). `Modules/Sales/Orders/OrderMoney.cs` is the only code that works out what changes. Nothing here talks to a bank or a payment service, on any server: a payment and a refund are facts that a person records.
+
+- **The amounts.** Adjusted total = `Orders.Total` minus every row of `OrderAdjustments`. Outstanding = adjusted total minus payments, plus the refunds that are requested, approved or completed. The database refuses to change the amounts of an order after its confirmation.
+- **Every cent once.** The part of the discount and of the tax is worked out from all units that are gone so far, minus what was adjusted before. So several partial returns add up to exactly the whole line. Quantities, not amounts, are what a person enters.
+- **A refund request** comes by itself when a cancellation or an approved return leaves more paid than the adjusted total. What was not paid yet is taken off first. After a refusal the money is still owed, and `RequestRefund` asks again, for at most that amount.
+- **The way of a refund:** `requested`, `approved`, `completed`, or `refused` before it is completed. Completing needs the way of paying, the day and a reference, such as the number of the transfer or of the receipt.
+- **Two people at once, or twice.** All steps lock the order and use its `Version` and `RequestId`, like the other steps. In the database, a trigger adds up the refunds of an order and refuses one that would give back more than is owed.
+- **History.** Payments, adjustments and the steps of refunds are only added. A payment recorded by mistake gets a second line with the opposite amount.
+- `Preview` says what a cancellation or a return would change, with the same code as the step itself.
+
+| Setting (`/settings`) | Default | Other way |
+| --- | --- | --- |
+| Shipping | Paid back only when the whole order is cancelled before anything is shipped | Also when all of it comes back, or in proportion |
+| Damaged returns | Paid back | Only what can be sold again counts |
+| Second person | Whoever caused the refund does not approve it | The same person may |
+
+**A database from before** (migration `202612240710`): totals stay as they are. An order of which something was cancelled or returned gets one adjustment for it. Payments were not kept before, so old orders have none and show their amount as outstanding. The tax of a line is filled in where the rates of today give exactly the stored total; elsewhere the difference between the total and the lines is spread over the lines.
 
 ## Dashboard
 

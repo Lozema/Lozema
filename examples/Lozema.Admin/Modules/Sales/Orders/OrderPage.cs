@@ -19,6 +19,11 @@ public sealed class OrderPageModel
     public bool MayCancel { get; init; }
     public bool MayReturn { get; init; }
     public bool MayApproveReturns { get; init; }
+    public bool MayRecordPayments { get; init; }
+    public bool MayApproveRefunds { get; init; }
+    public bool MayCompleteRefunds { get; init; }
+    public required IReadOnlyDictionary<string, string> RefundStatuses { get; init; }
+    public required IReadOnlyDictionary<string, string> MoneyKinds { get; init; }
     public required IReadOnlyDictionary<string, string> ReturnStatuses { get; init; }
     /// <summary>Only for the list.</summary>
     public SavedViewsResponse? Views { get; init; }
@@ -62,5 +67,10 @@ public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissio
         MayCancel = permissions.HasPermission(OrderPermissions.Cancel),
         MayReturn = permissions.HasPermission(OrderPermissions.Returns),
         MayApproveReturns = permissions.HasPermission(OrderPermissions.ApproveReturns),
+        MayRecordPayments = permissions.HasPermission(OrderPermissions.Payments),
+        MayApproveRefunds = permissions.HasPermission(OrderPermissions.ApproveRefunds),
+        MayCompleteRefunds = permissions.HasPermission(OrderPermissions.CompleteRefunds),
+        RefundStatuses = EnumNames.Of(typeof(RefundStatus), texts),
+        MoneyKinds = EnumNames.Of(typeof(MoneyKind), texts),
     };
 }

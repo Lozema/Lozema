@@ -31,6 +31,12 @@ public static class OrderPermissions
     public const string Returns = "Orders:Returns";
     [DescriptionText("اعتماد المرتجعات أو رفضها"), ImplicitPermission(View)]
     public const string ApproveReturns = "Orders:ApproveReturns";
+    [DescriptionText("تسجيل مدفوعات العملاء وطلب استردادها"), ImplicitPermission(View)]
+    public const string Payments = "Orders:Payments";
+    [DescriptionText("الموافقة المالية على الاسترداد أو رفضه"), ImplicitPermission(View)]
+    public const string ApproveRefunds = "Orders:ApproveRefunds";
+    [DescriptionText("تسجيل دفع الاسترداد للعميل"), ImplicitPermission(View)]
+    public const string CompleteRefunds = "Orders:CompleteRefunds";
 }
 
 [EnumKey("Sales.ProductStatus")]
@@ -89,6 +95,53 @@ public abstract class ReturnStatus : StringEnum
     public const string Refused = "refused";
 }
 
+[EnumKey("Sales.RefundStatus")]
+public abstract class RefundStatus : StringEnum
+{
+    [DescriptionText("في انتظار الموافقة")]
+    public const string Requested = "requested";
+    [DescriptionText("موافق عليه")]
+    public const string Approved = "approved";
+    [DescriptionText("مرفوض")]
+    public const string Refused = "refused";
+    [DescriptionText("رُدّ للعميل")]
+    public const string Completed = "completed";
+}
+
+/// <summary>When the customer gets the shipping back. An order of which nothing was shipped has none to pay for in any case.</summary>
+[EnumKey("Sales.ShippingRefund")]
+public abstract class ShippingRefund : StringEnum
+{
+    [DescriptionText("فقط إذا أُلغي الطلب كله قبل شحن أي شيء")]
+    public const string Unshipped = "unshipped";
+    [DescriptionText("إذا أُلغي الطلب كله أو أُرجع كله")]
+    public const string Complete = "complete";
+    [DescriptionText("بنسبة ما أُلغي أو أُرجع من قيمة المنتجات")]
+    public const string Proportional = "proportional";
+}
+
+/// <summary>The lines in the financial history of an order.</summary>
+[EnumKey("Sales.MoneyKind")]
+public abstract class MoneyKind : StringEnum
+{
+    [DescriptionText("إلغاء")]
+    public const string Cancel = "cancel";
+    [DescriptionText("مرتجع")]
+    public const string Return = "return";
+    [DescriptionText("دفعة من العميل")]
+    public const string Payment = "payment";
+    [DescriptionText("إلغاء تسجيل دفعة")]
+    public const string Void = "void";
+    [DescriptionText("طلب استرداد")]
+    public const string Requested = "requested";
+    [DescriptionText("موافقة على استرداد")]
+    public const string Approved = "approved";
+    [DescriptionText("رفض استرداد")]
+    public const string Refused = "refused";
+    [DescriptionText("رد مبلغ للعميل")]
+    public const string Completed = "completed";
+}
+
 [EnumKey("Sales.Payment")]
 public abstract class Payment : StringEnum
 {
@@ -107,6 +160,24 @@ public abstract class CustomerLanguage : StringEnum
     public const string Arabic = "ar";
     [DescriptionText("الإنجليزية")]
     public const string English = "en";
+}
+
+/// <summary>What the server says about money. A page reads them as <c>Site.OrderMoney.*</c>.</summary>
+[NestedLocalTexts(Prefix = "Site.OrderMoney.")]
+public static class MoneyTexts
+{
+    public static readonly LocalText InvalidAmount = "المبلغ أكبر من صفر، وبخانتين عشريتين على الأكثر.";
+    public static readonly LocalText InvalidDay = "اختر يوم الدفع. لا يكون في المستقبل.";
+    public static readonly LocalText ReferenceNeeded = "اكتب مرجع التحويل، بحد أقصى 100 حرف.";
+    public static readonly LocalText MoreThanOpen = "المتبقي على العميل {0} فقط.";
+    public static readonly LocalText MoreThanOwed = "المستحق للعميل دون طلب استرداد {0} فقط.";
+    public static readonly LocalText NoSuchPayment = "الدفعة غير موجودة أو أُلغي تسجيلها من قبل.";
+    public static readonly LocalText PaymentRefunded = "يعتمد طلب استرداد على هذه الدفعة. ارفضه أولًا، ولا يُلغى تسجيلها بعد رد المبلغ.";
+    public static readonly LocalText InvalidRefundStep = "لا يمكن تنفيذ هذه الخطوة على طلب الاسترداد الآن.";
+    public static readonly LocalText NeedsSecondPerson = "أنت من طلب هذا الاسترداد، فيوافق عليه شخص آخر. يمكن تغيير ذلك في إعدادات النظام.";
+    public static readonly LocalText HasPayments = "سُجلت دفعة لهذا الطلب، فلا يعود مسودة. ألغِ تسجيلها أولًا.";
+    public static readonly LocalText InvalidDiscount = "الخصم صفر أو أكثر، وبخانتين عشريتين على الأكثر، ولا يزيد على مجموع المنتجات.";
+    public static readonly LocalText InvalidShipping = "الشحن صفر أو أكثر، وبخانتين عشريتين على الأكثر.";
 }
 
 [NestedLocalTexts(Prefix = "Site.Sales.")]
@@ -182,7 +253,7 @@ public static class OrderTexts
     public static readonly LocalText Cancel = "إلغاء الطلب";
     public static readonly LocalText CancelQuestion = "إلغاء الطلب {0}؟";
     /// <summary>Exactly what happens today.</summary>
-    public static readonly LocalText CancelMeaning = "لا يمكن الرجوع عن الإلغاء. تعود الكمية المحجوزة إلى المتاح للبيع. لا يتغير إجمالي الطلب.";
+    public static readonly LocalText CancelMeaning = "لا يمكن الرجوع عن الإلغاء. تعود الكمية المحجوزة إلى المتاح للبيع. يقل المطلوب من العميل، ويُطلب استرداد ما دُفع.";
     public static readonly LocalText Keep = "إبقاء الطلب";
     public static readonly LocalText Cancelled = "أُلغي هذا الطلب";
     public static readonly LocalText CancelledMeaning = "لا يُحسب ضمن المبيعات.";
@@ -215,10 +286,10 @@ public static class OrderTexts
     public static readonly LocalText Reason = "السبب";
     public static readonly LocalText Receive = "وصل المرتجع";
     public static readonly LocalText Inspect = "تسجيل الفحص";
-    public static readonly LocalText InspectMeaning = "اكتب لكل منتج الكمية الصالحة للبيع. يبقى الباقي تالفًا خارج المخزون.";
+    public static readonly LocalText InspectMeaning = "اكتب لكل منتج الكمية الصالحة للبيع. يدخل الباقي الحجر عند الموافقة، ولا يُباع.";
     public static readonly LocalText Approve = "موافقة وإعادة إلى المخزون";
     public static readonly LocalText ApproveQuestion = "الموافقة على المرتجع {0}؟";
-    public static readonly LocalText ApproveMeaning = "تعود الكمية الصالحة للبيع إلى المخزون. لا يمكن الرجوع عن الموافقة.";
+    public static readonly LocalText ApproveMeaning = "تعود الكمية الصالحة للبيع إلى المخزون ويدخل التالف الحجر. يقل إجمالي الطلب، ويُطلب استرداد ما دُفع. لا يمكن الرجوع عن الموافقة.";
     public static readonly LocalText Refuse = "رفض";
     public static readonly LocalText RefuseQuestion = "رفض المرتجع {0}؟";
     public static readonly LocalText RefuseMeaning = "لا يعود شيء إلى المخزون، ويمكن تسجيل مرتجع جديد للمنتجات نفسها.";

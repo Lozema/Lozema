@@ -17,7 +17,7 @@ public sealed record NoticeKind(string Key, LocalText Name, LocalText Text, stri
 [NestedLocalTexts(Prefix = "Site.NoticeKinds.")]
 public static class NoticeKinds
 {
-    public const string AccessChanged = "AccessChanged", SessionsEnded = "SessionsEnded", InvitationAccepted = "InvitationAccepted", MailFailed = "MailFailed", StockLow = "StockLow", UpdateAvailable = "UpdateAvailable", UpdateFailed = "UpdateFailed";
+    public const string AccessChanged = "AccessChanged", SessionsEnded = "SessionsEnded", InvitationAccepted = "InvitationAccepted", MailFailed = "MailFailed", StockLow = "StockLow", UpdateAvailable = "UpdateAvailable", UpdateFailed = "UpdateFailed", RefundRequested = "RefundRequested";
 
     public static readonly LocalText AccessChangedName = "تغيّر أدواري أو صلاحياتي";
     public static readonly LocalText AccessChangedText = "تغيّرت أدوارك أو صلاحياتك بواسطة {0}";
@@ -30,6 +30,9 @@ public static class NoticeKinds
 
     public static readonly LocalText StockLowName = "وصول منتج إلى حد التنبيه";
     public static readonly LocalText StockLowText = "وصل {0} ({1}) إلى حد التنبيه: المتاح {2} والحد {3}";
+
+    public static readonly LocalText RefundRequestedName = "طلب استرداد ينتظر الموافقة";
+    public static readonly LocalText RefundRequestedText = "يحتاج استرداد {0} للطلب {1} إلى موافقة مالية";
 
     public static readonly LocalText UpdateAvailableName = "توفر إصدار أحدث";
     public static readonly LocalText UpdateAvailableText = "يتوفر إصدار أحدث من {0}: {1}";
@@ -44,6 +47,7 @@ public static class NoticeKinds
         new(InvitationAccepted, InvitationAcceptedName, InvitationAcceptedText, "send", AdministrationPermissions.Security),
         new(MailFailed, MailFailedName, MailFailedText, "mail", SettingsPermissions.System, CanEmail: false),
         new(StockLow, StockLowName, StockLowText, "box", ProductPermissions.Stock),
+        new(RefundRequested, RefundRequestedName, RefundRequestedText, "cart", OrderPermissions.ApproveRefunds),
         new(UpdateAvailable, UpdateAvailableName, UpdateAvailableText, "download", AddOnPermissions.Manage),
         new(UpdateFailed, UpdateFailedName, UpdateFailedText, "alert", AddOnPermissions.Manage),
     ];

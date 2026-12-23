@@ -133,6 +133,7 @@ public static class AdminHost
         services.AddSingleton<CustomerNotices>();
         services.AddTransient<OrderFlow>();
         services.AddTransient<OrderDrafts>();
+        services.AddSingleton<OrderMoney>();
         services.AddSingleton<StockLedger>();
         services.AddSingleton<StockDesk>();
         services.AddSingleton<HandledRequests>();

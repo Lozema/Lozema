@@ -34,6 +34,13 @@ public sealed class OrderRow : LoggingRow<OrderRow.RowFields>, IIdRow, INameRow,
     [DisplayText("الإجمالي"), Size(14), Scale(2), NotNull, Insertable(false), Updatable(false)]
     public decimal? Total { get => fields.Total[this]; set => fields.Total[this] = value; }
 
+    /// <summary>Of the whole order, before tax.</summary>
+    [DisplayText("الخصم"), Size(14), Scale(2), NotNull, Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Details)]
+    public decimal? Discount { get => fields.Discount[this]; set => fields.Discount[this] = value; }
+
+    [DisplayText("الشحن شامل الضريبة"), Size(14), Scale(2), NotNull, Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Details)]
+    public decimal? Shipping { get => fields.Shipping[this]; set => fields.Shipping[this] = value; }
+
     [DisplayText("عدد المنتجات"), MinSelectLevel(SelectLevel.List), Expression("(SELECT COUNT(*) FROM [OrderLines] l WHERE l.[OrderId] = T0.[OrderId])")]
     public int? LineCount { get => fields.LineCount[this]; set => fields.LineCount[this] = value; }
 
@@ -60,6 +67,8 @@ public sealed class OrderRow : LoggingRow<OrderRow.RowFields>, IIdRow, INameRow,
         public StringEnumField<OrderStatus> Status = null!;
         public StringEnumField<Payment> Payment = null!;
         public DecimalField Total = null!;
+        public DecimalField Discount = null!;
+        public DecimalField Shipping = null!;
         public Int32Field LineCount = null!;
         public RowListField<OrderLineRow> Lines = null!;
         public Int32Field Version = null!;

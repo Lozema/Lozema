@@ -114,9 +114,10 @@ describe.each(LANGUAGES)('%s', lang => {
 
     /* The ledger names every movement of the product, newest first. */
     await page.goto(`/stock-movements?q=OW-97${lang === 'ar' ? 1 : 2}1`);
-    await expect.poll(() => page.locator('.slick-row').count()).toBe(8);
-    expect(sql(`SELECT json_agg("Kind" || ' ' || "OnHandChange" || ' ' || "ReservedChange" ORDER BY "MovementId") FROM "StockMovements" WHERE "ProductId" = ${id}`))
-      .toEqual(['opening 6 0', 'receipt 4 0', 'reserve 0 5', 'release 0 -5', 'reserve 0 5', 'shipment -2 -2', 'shipment -3 -3', 'return 2 0']);
+    await expect.poll(() => page.locator('.slick-row').count()).toBe(9);
+    /* One of the three came back damaged. It lies in quarantine, apart from the stock. */
+    expect(sql(`SELECT json_agg("Kind" || ' ' || "OnHandChange" || ' ' || "ReservedChange" || CASE WHEN "QuarantineChange" <> 0 THEN ' ' || "QuarantineChange" ELSE '' END ORDER BY "MovementId") FROM "StockMovements" WHERE "ProductId" = ${id}`))
+      .toEqual(['opening 6 0', 'receipt 4 0', 'reserve 0 5', 'release 0 -5', 'reserve 0 5', 'shipment -2 -2', 'shipment -3 -3', 'return 2 0', 'quarantine 0 0 1']);
     expect(await problems(page)).toEqual([]);
     await page.context().close();
   });
