@@ -69,6 +69,7 @@ public sealed class SavedViewTests(AdminServer server)
     {
         using var viewer = await server.WithRightsAsync("test-views-limits", OrderPermissions.View);
         Assert.Equal("AccessDenied", await ErrorAsync(viewer, "List", new { List = "audit" }));
+        Assert.Equal("AccessDenied", await ErrorAsync(viewer, "List", new { List = "people" }));
         Assert.Equal("AccessDenied", await ErrorAsync(viewer, "Save", new { List = "products", Name = "x", Shared = false, Content = "" }));
         Assert.Equal("AccessDenied", await ErrorAsync(viewer, "List", new { List = "other" }));
         Assert.Equal("InvalidName", await ErrorAsync(viewer, "Save", new { List = "orders", Name = " ", Shared = false, Content = "" }));

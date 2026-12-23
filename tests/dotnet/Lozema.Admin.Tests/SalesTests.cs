@@ -455,6 +455,49 @@ public sealed class SalesTests(AdminServer server)
         static object Request(string condition) => new { Criteria = JsonSerializer.Deserialize<JsonElement>(condition) };
     }
 
+    /// <summary>Every column that the pages offer for a typed condition, with a value of its kind.</summary>
+    [Theory]
+    [InlineData("Sales/Product", "Code,ArabicName,EnglishName:text CategoryId:key Price,Stock:number StockState,Status:choice LastChanged:moment")]
+    [InlineData("Audit/AuditEntry", "Username,RecordName,RecordId,IPAddress:text Action,RecordType:choice Time:moment")]
+    [InlineData("Administration/User", "DisplayName,Username,Email,RoleNames:text IsActive:key HasSecondFactor:yesNo LastSignIn:moment")]
+    public async Task Every_column_with_conditions_can_be_asked_for(string list, string columns)
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        foreach (var part in columns.Split(' ').Select(one => one.Split(':')))
+            foreach (var field in part[0].Split(','))
+            {
+                var condition = part[1] switch
+                {
+                    "text" => $$"""[["{{field}}"], "like", "%أحمد%"]""",
+                    "key" => $$"""[["{{field}}"], "in", [[1, 2]]]""",
+                    "yesNo" => $$"""[["{{field}}"], "in", [[true]]]""",
+                    "number" => $$"""[["{{field}}"], ">", 10.5]""",
+                    "choice" => $$"""[["{{field}}"], "in", [["a", "b"]]]""",
+                    _ => $$"""[["{{field}}"], ">=", "2026-12-21T21:00:00.000Z"]""",
+                };
+                using var answer = await AdminServer.CallAsync(admin, $"/Services/{list}/List", $$"""{"Criteria":{{condition}}}""");
+                Assert.True(answer.StatusCode == HttpStatusCode.OK, $"{condition}: {await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)}");
+            }
+    }
+
+    [Fact]
+    public async Task A_yes_or_no_condition_and_one_on_a_number_pick_the_right_people()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var all = await CountAsync("null");
+        var active = await CountAsync("""[["IsActive"], "in", [[1]]]""");
+        Assert.True(active > 0);
+        Assert.Equal(all, active + await CountAsync("""[["IsActive"], "in", [[0]]]"""));
+        Assert.Equal(all, await CountAsync("""[["HasSecondFactor"], "in", [[true]]]""") + await CountAsync("""[["HasSecondFactor"], "in", [[false]]]"""));
+
+        async Task<int> CountAsync(string condition)
+        {
+            using var answer = await AdminServer.CallAsync(admin, "/Services/Administration/User/List", $$"""{"Take":1,"Criteria":{{condition}}}""");
+            var body = JsonSerializer.Deserialize<JsonElement>(await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+            return body.GetProperty("TotalCount").GetInt32();
+        }
+    }
+
     [Fact]
     public async Task The_pages_of_orders_need_the_right_and_say_what_the_reader_may_do()
     {

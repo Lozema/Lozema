@@ -1,21 +1,23 @@
 /** @jsxImportSource react */
 import { Button, DatePicker, Field, FilterBar, Select, Skeleton } from '@lozema/react';
+import type { GridField } from '@lozema/react/grid-tools';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { NO_FILTERS, type Filters, type Names } from './entries.ts';
 import { say } from '../Shared/page.tsx';
+import { ListQuery } from '../Shared/tools.tsx';
 
+export const title = (field: string) => say(`Db.Audit.AuditEntry.${field}`);
 const DaysChart = lazy(() => import('./DaysChart.tsx'));
 export interface Person { UserId: number; Username: string }
 
 /** The filters work together. A day that is not right yet changes nothing. */
-export function AuditFilters({ names, people, filters, onChange, onRefresh, more }: { names: Names; people: readonly Person[]; filters: Filters; onChange: (filters: Filters) => void; onRefresh: () => void; more: ReactNode }) {
+export function AuditFilters({ names, fields, people, filters, onChange, onRefresh, more }: { names: Names; fields: readonly GridField[]; people: readonly Person[]; filters: Filters; onChange: (filters: Filters) => void; onRefresh: () => void; more: ReactNode }) {
   const [isByDay, setByDay] = useState(false);
   const change = (part: Partial<Filters>) => onChange({ ...filters, ...part });
   const list = (texts: Record<string, string>) => Object.entries(texts).map(([value, text]) => ({ value, text }));
-  const title = (field: string) => say(`Db.Audit.AuditEntry.${field}`);
   return (
     <>
-      <FilterBar search={filters.q} onSearch={q => change({ q })} placeholder={say('Site.Audit.SearchHint')} count={[filters.person, filters.action, filters.type, filters.from, filters.to].filter(Boolean).length}
+      <FilterBar search={filters.q} query={<ListQuery fields={fields} value={filters.q} hint={say('Site.Audit.SearchHint')} onChange={change} />} count={[filters.person, filters.action, filters.type, filters.from, filters.to].filter(Boolean).length}
         onClear={() => change(NO_FILTERS)} tools={<><Button icon="refresh" onClick={onRefresh}>{say('Site.Audit.Refresh')}</Button>{more}</>}>
         <Field label={title('Username')}><Select items={people.map(p => ({ value: String(p.UserId), text: p.Username }))} value={filters.person} placeholder={say('Site.Audit.AllPeople')} onChange={person => change({ person })} /></Field>
         <Field label={title('Action')}><Select items={list(names.Actions)} value={filters.action} placeholder={say('Site.Audit.AllActions')} onChange={action => change({ action })} /></Field>

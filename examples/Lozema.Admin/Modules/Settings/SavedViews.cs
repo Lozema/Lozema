@@ -1,5 +1,6 @@
 using System.Data;
 using System.Security.Claims;
+using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Sales;
 using Microsoft.AspNetCore.Mvc;
@@ -61,6 +62,7 @@ public sealed class SavedViews(ISqlConnections connections, IPermissionService p
         ["orders"] = OrderPermissions.View,
         ["products"] = ProductPermissions.View,
         ["audit"] = AuditPermissions.Read,
+        ["people"] = AdministrationPermissions.Security,
     };
 
     private bool CanShare => permissions.HasPermission(SettingsPermissions.ShareViews);

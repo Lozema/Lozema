@@ -55,7 +55,7 @@ Tables have a density of their own, `data-grid-density` on the root element: `co
 
 `@lozema/bridge/lists` joins the controls of `@lozema/react/grid-tools` to a list of the framework.
 
-- `toCriteria(conditions, fields, zone)` makes the `Criteria` of the list request from the conditions of `QueryBar` or `ColumnFilter`. `fields` names the kind of each field: `text`, `number`, `date`, `moment` or `choice`. A day on a `moment` is that day in the zone of the reader.
+- `toCriteria(conditions, fields, zone)` makes the `Criteria` of the list request from the conditions of `QueryBar` or `ColumnFilter`. `fields` names the kind of each field: `text`, `number`, `date`, `moment`, `choice` or `key` (a choice whose values are numbers or yes and no, such as the number of a category). A day on a `moment` is that day in the zone of the reader.
 - `groupRows(grid, groups)` groups the rows by the fields of `GroupingBar`. The server sorts by the groups first. The rows of a group are those of the loaded page.
 
 A condition that a text contains something is sent as `like`. PostgreSQL then compares the letters as they are; `SearchListHandler` of `examples/Lozema.Admin` follows the Arabic rules instead. The orders page there uses both functions.

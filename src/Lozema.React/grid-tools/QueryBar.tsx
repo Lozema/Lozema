@@ -13,12 +13,14 @@ export interface QueryBarProps {
   value: string;
   /** Runs on Enter, and only when everything was understood. */
   onChange: (value: string, query: GridQuery) => void;
+  /** What plain words can find, such as "Name or code". */
+  placeholder?: string | undefined;
   /** Said to screen readers when it changes, such as "38 orders". */
   result?: string | undefined;
 }
 
 /** A search field that also understands conditions, such as `total>100`, in Arabic and English. */
-export function QueryBar({ fields, value, onChange, result }: QueryBarProps) {
+export function QueryBar({ fields, value, onChange, placeholder, result }: QueryBarProps) {
   const words = useWords();
   const texts = useTexts();
   const reader = useReader();
@@ -103,6 +105,7 @@ export function QueryBar({ fields, value, onChange, result }: QueryBarProps) {
             aria-expanded={hits.length > 0}
             aria-controls={hits.length ? listId : undefined}
             aria-activedescendant={hits.length && active >= 0 ? `${listId}-${active}` : undefined}
+            placeholder={placeholder}
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="search"
