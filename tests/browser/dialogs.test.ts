@@ -226,9 +226,14 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await note.fill('!');
     await note.press('Control+s');
     await page.getByRole('alert').filter({ hasText: w.taken }).waitFor();
+    /* The clock of the page stands still, so the second press comes while the first one is still saving. */
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
     await note.fill('ok');
     await note.press('Control+s');
     await note.press('Control+s');
+    await page.clock.runFor(200);
+    await page.clock.resume();
     await page.waitForFunction(() => document.querySelector('[data-test="saves"]')?.textContent === '1');
     expect([await saves.textContent(), await note.inputValue(), await page.getByRole('alert').filter({ hasText: w.taken }).count()]).toEqual(['1', '', 0]);
     await note.fill('new');
