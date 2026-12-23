@@ -25,6 +25,10 @@ public sealed class OrderDraftRequest : ServiceRequest
     public string? CustomerLanguage { get; set; }
     public string? Payment { get; set; }
     public List<DraftLine>? Lines { get; set; }
+    /// <summary>For the whole order, before tax.</summary>
+    public decimal? Discount { get; set; }
+    /// <summary>What the customer pays for it, tax included.</summary>
+    public decimal? Shipping { get; set; }
 }
 
 public sealed class OrderDraftResponse : ServiceResponse
@@ -116,29 +120,35 @@ public sealed class OrderDrafts(HandledRequests handled, StockLedger ledger, Aud
             if (agreed is not null)
                 product.Price = agreed.Price;
         }
-        var total = lines.Sum(line => WithTax(goods[line.ProductId].Price * line.Quantity, goods[line.ProductId].TaxRate));
+        var (discount, shipping) = (request.Discount ?? 0, request.Shipping ?? 0);
+        var amounts = Amounts([.. lines.Select(line => (goods[line.ProductId].Price * line.Quantity, goods[line.ProductId].TaxRate))], discount);
+        if (discount < 0 || decimal.Round(discount, 2) != discount || amounts.Sum(one => one.Discount) != discount || amounts.Exists(one => one.Discount > one.Net))
+            throw Refuse("InvalidDiscount", nameof(OrderRow.Discount), MoneyTexts.InvalidDiscount);
+        if (shipping is < 0 or > LargestTotal || decimal.Round(shipping, 2) != shipping)
+            throw Refuse("InvalidShipping", nameof(OrderRow.Shipping), MoneyTexts.InvalidShipping);
+        var total = amounts.Sum(one => one.Net - one.Discount + one.Tax) + shipping;
         if (total > LargestTotal)
             throw Refuse("TotalTooLarge", nameof(OrderRow.Lines), SalesTexts.TotalTooLarge);
 
-        var values = new { id, customer, email, language, payment = request.Payment, total, now = clock.GetUtcNow(), user = int.Parse(users.User!.GetIdentifier()!, CultureInfo.InvariantCulture) };
+        var values = new { id, customer, email, language, payment = request.Payment, total, discount, shipping, now = clock.GetUtcNow(), user = int.Parse(users.User!.GetIdentifier()!, CultureInfo.InvariantCulture) };
         if (id is null)
             id = connection.Query<int>("""
-                INSERT INTO "Orders" ("CustomerName", "CustomerEmail", "CustomerLanguage", "OrderDate", "Payment", "Total", "InsertDate", "InsertUserId") VALUES (@customer, @email, @language, @now, @payment, @total, @now, @user) RETURNING "OrderId"
+                INSERT INTO "Orders" ("CustomerName", "CustomerEmail", "CustomerLanguage", "OrderDate", "Payment", "Total", "Discount", "Shipping", "InsertDate", "InsertUserId") VALUES (@customer, @email, @language, @now, @payment, @total, @discount, @shipping, @now, @user) RETURNING "OrderId"
                 """, values).Single();
         else
             connection.Execute("""
-                UPDATE "Orders" SET "CustomerName" = @customer, "CustomerEmail" = @email, "CustomerLanguage" = @language, "Payment" = @payment, "Total" = @total, "UpdateDate" = @now, "UpdateUserId" = @user WHERE "OrderId" = @id
+                UPDATE "Orders" SET "CustomerName" = @customer, "CustomerEmail" = @email, "CustomerLanguage" = @language, "Payment" = @payment, "Total" = @total, "Discount" = @discount, "Shipping" = @shipping, "UpdateDate" = @now, "UpdateUserId" = @user WHERE "OrderId" = @id
                 """, values);
         // A part that was cancelled in the draft is gone once the draft is written again. An order from outside can name a product twice. The first line stays, with the whole quantity.
         foreach (var gone in known.Except(lines.Select(line => known.Find(one => one.ProductId == line.ProductId)).OfType<Known>()))
             connection.Execute("""DELETE FROM "OrderLines" WHERE "OrderLineId" = @line""", new { line = gone.OrderLineId });
-        foreach (var line in lines)
+        foreach (var (line, money) in lines.Zip(amounts))
         {
             var agreed = known.Find(one => one.ProductId == line.ProductId);
-            var by = new { id, line = agreed?.OrderLineId, product = line.ProductId, quantity = line.Quantity, price = goods[line.ProductId].Price };
+            var by = new { id, line = agreed?.OrderLineId, product = line.ProductId, quantity = line.Quantity, price = goods[line.ProductId].Price, money.Discount, money.Tax };
             connection.Execute(agreed is null
-                ? """INSERT INTO "OrderLines" ("OrderId", "ProductId", "Quantity", "Price") VALUES (@id, @product, @quantity, @price)"""
-                : """UPDATE "OrderLines" SET "Quantity" = @quantity, "Cancelled" = 0 WHERE "OrderLineId" = @line""", by);
+                ? """INSERT INTO "OrderLines" ("OrderId", "ProductId", "Quantity", "Price", "Discount", "Tax") VALUES (@id, @product, @quantity, @price, @Discount, @Tax)"""
+                : """UPDATE "OrderLines" SET "Quantity" = @quantity, "Cancelled" = 0, "Discount" = @Discount, "Tax" = @Tax WHERE "OrderLineId" = @line""", by);
         }
 
         var after = (OrderRow)AuditLog.Read(connection, new OrderRow(), id.Value)!;
@@ -151,8 +161,24 @@ public sealed class OrderDrafts(HandledRequests handled, StockLedger ledger, Aud
         return new() { OrderId = id.Value };
     }
 
-    /// <summary>The tax of each line is rounded by itself, as on an invoice.</summary>
-    private static decimal WithTax(decimal net, short rate) => net + decimal.Round(net * rate / 100, 2, MidpointRounding.AwayFromZero);
+    /// <summary>
+    /// Each line carries its part of the discount by its price, and the parts add up to the whole. The tax is worked out on what is
+    /// left, and rounded for each line by itself, as on an invoice.
+    /// </summary>
+    internal static List<(decimal Net, decimal Discount, decimal Tax)> Amounts(IReadOnlyList<(decimal Net, short Rate)> lines, decimal discount)
+    {
+        var all = lines.Sum(line => line.Net);
+        var (until, given) = (0m, 0m);
+        var found = new List<(decimal, decimal, decimal)>();
+        foreach (var (net, rate) in lines)
+        {
+            until += net;
+            var part = all == 0 ? 0 : decimal.Round(discount * until / all, 2, MidpointRounding.AwayFromZero) - given;
+            given += part;
+            found.Add((net, part, decimal.Round((net - part) * rate / 100, 2, MidpointRounding.AwayFromZero)));
+        }
+        return found;
+    }
 
     private static string ProductName => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? """COALESCE(p."EnglishName", p."ArabicName")""" : """p."ArabicName" """;
 

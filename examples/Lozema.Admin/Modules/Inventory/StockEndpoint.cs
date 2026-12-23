@@ -30,6 +30,7 @@ public sealed class WarehouseLevel
     public bool IsDefault { get; set; }
     public int OnHand { get; set; }
     public int Reserved { get; set; }
+    public int Quarantined { get; set; }
     public int Available => OnHand - Reserved;
 }
 
@@ -38,6 +39,7 @@ public sealed class StockResponse : ServiceResponse
     public required IReadOnlyList<WarehouseLevel> Warehouses { get; init; }
     public int OnHand => Warehouses.Sum(one => one.OnHand);
     public int Reserved => Warehouses.Sum(one => one.Reserved);
+    public int Quarantined => Warehouses.Sum(one => one.Quarantined);
     public int Available => OnHand - Reserved;
 }
 
@@ -63,6 +65,14 @@ public sealed class StockEndpoint : ServiceEndpoint
     [HttpPost, ServiceAuthorize(ProductPermissions.Stock)]
     public StockResponse Transfer(IUnitOfWork uow, StockRequest request, [FromServices] StockDesk desk) => Desk(desk).Transfer(uow, request);
 
+    /// <summary>Damaged goods were repaired, or were not damaged after all.</summary>
+    [HttpPost, ServiceAuthorize(ProductPermissions.Stock)]
+    public StockResponse Restore(IUnitOfWork uow, StockRequest request, [FromServices] StockDesk desk) => Desk(desk).Restore(uow, request);
+
+    /// <summary>Damaged goods are thrown away or sent back to the supplier.</summary>
+    [HttpPost, ServiceAuthorize(ProductPermissions.Stock)]
+    public StockResponse Scrap(IUnitOfWork uow, StockRequest request, [FromServices] StockDesk desk) => Desk(desk).Scrap(uow, request);
+
     private static StockDesk Desk(StockDesk desk)
     {
         ArgumentNullException.ThrowIfNull(desk);
@@ -76,7 +86,7 @@ public sealed class StockDesk(StockLedger ledger, HandledRequests handled, Audit
     public static StockResponse Read(IDbConnection connection, int productId) => new()
     {
         Warehouses = [.. connection.Query<WarehouseLevel>("""
-            SELECT w."WarehouseId", w."ArabicName", w."EnglishName", w."IsDefault", COALESCE(s."OnHand", 0) AS "OnHand", COALESCE(s."Reserved", 0) AS "Reserved"
+            SELECT w."WarehouseId", w."ArabicName", w."EnglishName", w."IsDefault", COALESCE(s."OnHand", 0) AS "OnHand", COALESCE(s."Reserved", 0) AS "Reserved", COALESCE(s."Quarantined", 0) AS "Quarantined"
             FROM "Warehouses" w LEFT JOIN "WarehouseStock" s ON s."WarehouseId" = w."WarehouseId" AND s."ProductId" = @productId
             WHERE w."IsActive" = 1 ORDER BY w."IsDefault" DESC, w."Code"
             """, new { productId })],
@@ -123,6 +133,21 @@ public sealed class StockDesk(StockLedger ledger, HandledRequests handled, Audit
             });
     });
 
+    public StockResponse Restore(IUnitOfWork uow, StockRequest request) => FromQuarantine(uow, request, nameof(Restore), MovementKind.Restore);
+
+    public StockResponse Scrap(IUnitOfWork uow, StockRequest request) => FromQuarantine(uow, request, nameof(Scrap), MovementKind.Scrap);
+
+    /// <summary>Always with a reason, because it decides about goods that a customer was paid back for.</summary>
+    private StockResponse FromQuarantine(IUnitOfWork uow, StockRequest request, string action, string kind) => Run(uow, request, action, [request?.WarehouseId ?? 0], (connection, levels) =>
+    {
+        var quantity = ledger.QuantityOf(request!.Quantity);
+        var reason = ledger.ReasonOf(request.Reason);
+        var there = levels.Single(one => one.WarehouseId == request.WarehouseId).Quarantined;
+        if (quantity > there)
+            throw Refuse("NotInQuarantine", "Quantity", InventoryTexts.NotInQuarantine, there);
+        ledger.Move(connection, new(kind, request.ProductId, request.WarehouseId, kind == MovementKind.Restore ? quantity : 0, 0) { Quarantine = -quantity, Reason = reason, RequestId = request.RequestId });
+    });
+
     private StockResponse Run(IUnitOfWork uow, StockRequest? request, string action, int[] warehouses, Action<IDbConnection, List<StockLevel>> change)
     {
         ArgumentNullException.ThrowIfNull(uow);
@@ -136,13 +161,15 @@ public sealed class StockDesk(StockLedger ledger, HandledRequests handled, Audit
             var before = StockLedger.Lock(connection, [request.ProductId]);
             change(connection, before);
             // The history of the product shows the total, and the ledger shows the rest.
-            log.Write(connection, AuditActions.Update, product, Difference(before.Sum(one => one.OnHand), StockLedger.Lock(connection, [request.ProductId]).Sum(one => one.OnHand)));
+            var after = StockLedger.Lock(connection, [request.ProductId]);
+            log.Write(connection, AuditActions.Update, product, Difference(nameof(ProductRow.Stock), before.Sum(one => one.OnHand), after.Sum(one => one.OnHand))
+                .Concat(Difference(nameof(AuditFieldTexts.Quarantined), before.Sum(one => one.Quarantined), after.Sum(one => one.Quarantined))));
         }
         return Read(connection, request.ProductId);
     }
 
-    internal static IEnumerable<FieldChange> Difference(int before, int after) => before == after ? []
-        : [new() { Field = nameof(ProductRow.Stock), Type = FieldChange.Number, Old = before, New = after }];
+    internal static IEnumerable<FieldChange> Difference(string field, int before, int after) => before == after ? []
+        : [new() { Field = field, Type = FieldChange.Number, Old = before, New = after }];
 
     private ValidationError Refuse(string code, string field, LocalText text, params object[] parts) => new(code, field, string.Format(CultureInfo.CurrentCulture, text.ToString(texts), parts));
 }
@@ -184,6 +211,8 @@ public sealed class StockMovementEndpoint : ServiceEndpoint
             new(fields.ReservedChange.GetTitle(texts), one => one.ReservedChange),
             new(fields.OnHandAfter.GetTitle(texts), one => one.OnHandAfter),
             new(fields.ReservedAfter.GetTitle(texts), one => one.ReservedAfter),
+            new(fields.QuarantineChange.GetTitle(texts), one => one.QuarantineChange),
+            new(fields.QuarantineAfter.GetTitle(texts), one => one.QuarantineAfter),
             new(fields.OrderId.GetTitle(texts), one => one.OrderId),
             new(fields.Reason.GetTitle(texts), one => one.Reason),
             new(fields.Username.GetTitle(texts), one => one.Username),

@@ -30,6 +30,12 @@ public abstract class MovementKind : StringEnum
     public const string Shipment = "shipment";
     [DescriptionText("مرتجع معتمد")]
     public const string Return = "return";
+    [DescriptionText("تالف إلى الحجر")]
+    public const string Quarantine = "quarantine";
+    [DescriptionText("إعادة من الحجر")]
+    public const string Restore = "restore";
+    [DescriptionText("إتلاف")]
+    public const string Scrap = "scrap";
     /// <summary>The product was deleted with goods still on hand.</summary>
     [DescriptionText("حذف المنتج")]
     public const string Removed = "removed";
@@ -52,10 +58,16 @@ public static class InventoryTexts
     public static readonly LocalText OnHand = "الموجود";
     public static readonly LocalText Reserved = "المحجوز";
     public static readonly LocalText Available = "المتاح";
+    public static readonly LocalText Quarantined = "الحجر";
     public static readonly LocalText Total = "الإجمالي";
     public static readonly LocalText Receive = "استلام بضاعة";
     public static readonly LocalText Count = "تسجيل جرد";
     public static readonly LocalText Transfer = "نقل";
+    public static readonly LocalText Restore = "إعادة من الحجر";
+    public static readonly LocalText Scrap = "إتلاف من الحجر";
+    public static readonly LocalText RestoreMeaning = "تخرج الكمية من الحجر وتُضاف إلى المتاح للبيع.";
+    public static readonly LocalText ScrapMeaning = "تخرج الكمية من الحجر ولا تعود إلى المخزون.";
+    public static readonly LocalText InQuarantine = "في الحجر {0}";
     public static readonly LocalText ReceiveMeaning = "تُضاف الكمية إلى الموجود في المستودع.";
     public static readonly LocalText CountMeaning = "اكتب ما وجدته فعلًا. يُسجل الفرق حركةً مع سببها.";
     public static readonly LocalText TransferMeaning = "يمكن نقل المتاح فقط، لأن المحجوز يُشحن من مستودعه.";
@@ -88,6 +100,7 @@ public static class InventoryTexts
     public static readonly LocalText StockChanged = "تغيّرت الكمية منذ عُرضت. هي الآن {0}. راجعها ثم احفظ مرة أخرى.";
     public static readonly LocalText BelowReserved = "{0} محجوز لطلبات، فلا يمكن أن تقل الكمية عنه.";
     public static readonly LocalText NotEnough = "المتاح من {0} هو {1} والمطلوب {2}.";
+    public static readonly LocalText NotInQuarantine = "في الحجر {0} فقط.";
     public static readonly LocalText SameWarehouse = "اختر مستودعين مختلفين.";
     public static readonly LocalText NothingToChange = "الكمية هي نفسها، فلم يتغير شيء.";
     public static readonly LocalText InvalidWarehouseCode = "الرمز من 2 إلى 12 حرفًا لاتينيًا أو رقمًا أو شرطة، مثل RUH-1.";

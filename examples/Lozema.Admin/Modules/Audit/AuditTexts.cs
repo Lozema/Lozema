@@ -76,6 +76,13 @@ public static class AuditFieldTexts
     /// <summary>Not a field: the name for a module as the thing that was changed.</summary>
     public static readonly LocalText Module = "وحدة";
     public static readonly LocalText Stock = "الموجود";
+    public static readonly LocalText Quarantined = "الحجر";
+    public static readonly LocalText AdjustedTotal = "الإجمالي بعد التعديل";
+    public static readonly LocalText PaymentReceived = "دفعة مستلمة";
+    public static readonly LocalText PaymentVoided = "دفعة أُلغي تسجيلها";
+    public static readonly LocalText RefundRequested = "طلب استرداد";
+    public static readonly LocalText RefundStatus = "حالة الاسترداد";
+    public static readonly LocalText RefundReference = "مرجع التحويل";
     public static readonly LocalText OrderedGoods = "المنتجات";
     public static readonly LocalText ShippedGoods = "شُحن";
     public static readonly LocalText DeliveredShipment = "شحنة سُلّمت";

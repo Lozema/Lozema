@@ -125,7 +125,7 @@ public sealed class DashboardFigures(TimeProvider clock)
         {
             Categories = [.. connection.Query<CategorySales>("""
                 SELECT c."CategoryId", c."ArabicName", c."EnglishName", sold."Total"
-                FROM (SELECT p."CategoryId", sum(l."Quantity" * l."Price") AS "Total"
+                FROM (SELECT p."CategoryId", sum(l."Quantity" * l."Price" - l."Discount") AS "Total"
                     FROM "Orders" o JOIN "OrderLines" l ON l."OrderId" = o."OrderId" JOIN "Products" p ON p."ProductId" = l."ProductId"
                     WHERE o."OrderDate" >= @start AND o."OrderDate" < @end AND o."Status" NOT IN (@draft, @cancelled) GROUP BY p."CategoryId") sold
                     JOIN "Categories" c ON c."CategoryId" = sold."CategoryId"

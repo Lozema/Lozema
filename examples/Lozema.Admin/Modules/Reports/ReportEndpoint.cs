@@ -69,7 +69,7 @@ public sealed class ReportEndpoint(ITextLocalizer texts) : ServiceEndpoint
     public ReportResponse<ProductReportRow> Products(IDbConnection connection, ReportRequest request) => Read<ProductReportRow>(connection, request, $"""
         SELECT to_char(o."OrderDate" AT TIME ZONE @zone, 'YYYY-MM') AS "Month", p."ProductId", p."ArabicName", p."EnglishName",
             c."CategoryId", c."ArabicName" AS "CategoryArabicName", c."EnglishName" AS "CategoryEnglishName",
-            count(*)::int AS "Lines", sum(l."Quantity")::int AS "Quantity", sum(l."Quantity" * l."Price") AS "Amount"
+            count(*)::int AS "Lines", sum(l."Quantity")::int AS "Quantity", sum(l."Quantity" * l."Price" - l."Discount") AS "Amount"
         FROM "Orders" o JOIN "OrderLines" l ON l."OrderId" = o."OrderId" LEFT JOIN "Products" p ON p."ProductId" = l."ProductId"
             LEFT JOIN "Categories" c ON c."CategoryId" = p."CategoryId"
         WHERE {Counted} GROUP BY 1, p."ProductId", c."CategoryId" ORDER BY 1, 2 LIMIT @most

@@ -1,5 +1,6 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Host.Identity;
+using Lozema.Admin.Sales;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Settings;
@@ -12,25 +13,35 @@ public sealed class SystemSettingsController(SystemSettings settings, PasswordSi
     public IActionResult Index() => Show(settings.Read());
 
     [HttpPost, ValidateAntiForgeryToken]
-    public IActionResult Save([FromForm] int sessionMinutes, [FromForm] bool needsSecondStep, [FromForm] string? current)
+    public IActionResult Save([FromForm] int sessionMinutes, [FromForm] bool needsSecondStep, [FromForm] string? shippingRefund, [FromForm] bool refundsDamaged,
+        [FromForm] bool refundNeedsSecond, [FromForm] string? current)
     {
-        if (!SystemSettings.SessionLengths.Contains(sessionMinutes))
+        if (!SystemSettings.SessionLengths.Contains(sessionMinutes) || !StringEnum.GetValues<ShippingRefund>().Contains(shippingRefund ?? ""))
             return BadRequest();
+        var chosen = new SystemSettingsRow
+        {
+            SessionMinutes = sessionMinutes,
+            NeedsSecondStep = needsSecondStep,
+            ShippingRefund = shippingRefund,
+            RefundsDamaged = refundsDamaged,
+            RefundNeedsSecond = refundNeedsSecond,
+        };
         if (passwords.Check(User.Identity?.Name, current, HttpContext.Connection.RemoteIpAddress) is null)
         {
             Response.StatusCode = StatusCodes.Status400BadRequest;
-            return Show(new() { SessionMinutes = sessionMinutes, NeedsSecondStep = needsSecondStep }, new("danger", AccountTexts.WrongCurrentPassword.ToString(texts)));
+            return Show(chosen, new("danger", AccountTexts.WrongCurrentPassword.ToString(texts)));
         }
-        settings.Save(sessionMinutes, needsSecondStep);
+        settings.Save(chosen);
         return Show(settings.Read(), new("success", SystemSettingsTexts.Saved.ToString(texts)));
     }
 
     private ViewResult Show(SystemSettingsRow shown, AccountMessage? message = null) =>
-        View("~/Modules/Settings/SystemSettings.cshtml", new SystemSettingsModel(shown.SessionMinutes!.Value, shown.NeedsSecondStep!.Value, message));
+        View("~/Modules/Settings/SystemSettings.cshtml", new SystemSettingsModel(shown.SessionMinutes!.Value, shown.NeedsSecondStep!.Value, shown.ShippingRefund!, shown.RefundsDamaged!.Value,
+            shown.RefundNeedsSecond!.Value, message));
 }
 
 /// <summary>After a mistake it holds what was chosen.</summary>
-public sealed record SystemSettingsModel(int SessionMinutes, bool NeedsSecondStep, AccountMessage? Message);
+public sealed record SystemSettingsModel(int SessionMinutes, bool NeedsSecondStep, string ShippingRefund, bool RefundsDamaged, bool RefundNeedsSecond, AccountMessage? Message);
 
 [NestedLocalTexts(Prefix = "Site.SystemSettings.")]
 public static class SystemSettingsTexts
@@ -46,6 +57,13 @@ public static class SystemSettingsTexts
     public static readonly LocalText NeedsSecondStep = "إلزام الجميع بالتحقق بخطوتين";
     public static readonly LocalText NeedsSecondStepHelp = "من لم يفعّله بعد، وأنت منهم، يُطلب منه إعداده قبل فتح أي صفحة أخرى. ولا يستطيع أحد إيقافه لحسابه.";
     public static readonly LocalText OffByDefault = "الافتراضي: متوقف.";
+    public static readonly LocalText OnByDefault = "الافتراضي: يعمل.";
+    public static readonly LocalText ShippingRefund = "رد مبلغ الشحن للعميل";
+    public static readonly LocalText ShippingRefundHelp = "إذا أُلغي الطلب كله قبل شحن أي شيء، فلا يدفع العميل الشحن في كل الأحوال.";
+    public static readonly LocalText RefundsDamaged = "رد ثمن المرتجع التالف";
+    public static readonly LocalText RefundsDamagedHelp = "إذا أُوقف، يُحسب للعميل من المرتجع المعتمد ما يصلح للبيع فقط.";
+    public static readonly LocalText RefundNeedsSecond = "موافقة شخص آخر على الاسترداد";
+    public static readonly LocalText RefundNeedsSecondHelp = "من طلب الاسترداد، أو ألغى الطلب المدفوع أو وافق على مرتجعه، لا يوافق عليه بنفسه.";
     public static readonly LocalText Save = "حفظ الإعدادات";
     public static readonly LocalText Saved = "حُفظت الإعدادات.";
     public static readonly LocalText SetUpNow = "التحقق بخطوتين مطلوب من كل المستخدمين. فعّله لتكمل.";

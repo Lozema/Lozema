@@ -121,6 +121,13 @@ internal static class DemoGoods
         WHERE w."Code" = 'JED-1' ORDER BY p."ProductId";
         """;
 
+    /// <summary>What was delivered is paid, and so is an order by card from its confirmation on.</summary>
+    private const string Payments = """
+        INSERT INTO "OrderPayments" ("OrderId", "Method", "Amount", "PaidOn", "Reference", "InsertDate", "InsertUserId")
+        SELECT o."OrderId", o."Payment", o."Total", o."OrderDate"::date, 'DEMO-' || o."OrderId", o."OrderDate", 0
+        FROM "Orders" o WHERE o."Status" = 'done' OR o."Payment" = 'card' AND o."Status" IN ('confirmed', 'packing', 'shipped') ORDER BY o."OrderId";
+        """;
+
     public static void Add(System.Data.IDbConnection connection, DateTime now)
     {
         var products = new List<(int Id, decimal Price)>();
@@ -187,6 +194,8 @@ internal static class DemoGoods
             }
         }
         connection.Execute(M202612240200_Inventory.CarryOver);
+        connection.Execute(M202612240710_OrderMoney.CarryOver);
+        connection.Execute(Payments);
         connection.Execute(SecondWarehouse);
     }
 }
