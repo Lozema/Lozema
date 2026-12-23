@@ -7,8 +7,6 @@ public static class ShellTexts
     public static readonly LocalText Skip = "تجاوز إلى المحتوى";
     public static readonly LocalText SideMenu = "القائمة الجانبية";
     public static readonly LocalText MainMenu = "القائمة الرئيسية";
-    public static readonly LocalText Areas = "مناطق التطبيق";
-    public static readonly LocalText Administration = "الإدارة";
     public static readonly LocalText Back = "الرجوع إلى الصفحة السابقة";
     public static readonly LocalText Language = "اللغة";
     public static readonly LocalText AccountOf = "حساب {0}";

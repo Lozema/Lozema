@@ -59,6 +59,10 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Modules/Settings/` | What each person chose: theme, table density, page layout |
 | `Modules/Dashboard/` | The figures of the dashboard |
 
+## A page in the menu
+
+Every page of a signed-in person stands in the header and side menu of `Host/Views/_Shell.cshtml`, so a view writes only its content and no `<main>`. Its line in `Host/MainMenu.cs` puts it into the menu, with an icon and the right that it asks for; a test opens each of them. The theme and the closed menu are saved with the account by `wwwroot/host/shell.js`. Icons come from `@LozemaIcons.Of("name")`.
+
 ## Languages
 
 Arabic is the default and is what every page falls back to. The server chooses the language before it draws a page: the choice saved with the account, then the cookie, then Arabic. The language of the browser is not used. `lang` and `dir` come from the server, and no script sets them.

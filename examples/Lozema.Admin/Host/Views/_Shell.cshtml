@@ -53,8 +53,6 @@
 </header>
 <div class="lz-shell">
   <div class="lz-side">
-    @* One area for now. The strip also holds the button that closes the menu. *@
-    <nav class="lz-areas" aria-label="@ShellTexts.Areas.ToString(Texts)"><a class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" href="@home" aria-current="true" aria-label="@ShellTexts.Administration.ToString(Texts)" data-lz-name>@LozemaIcons.Of("panel")</a></nav>
     <nav class="lz-nav" aria-label="@ShellTexts.MainMenu.ToString(Texts)">
       @foreach (var group in MainMenu.For(Permissions, Texts))
       {
