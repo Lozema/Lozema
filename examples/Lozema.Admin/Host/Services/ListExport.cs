@@ -39,8 +39,7 @@ public sealed class ListExport(ITextLocalizer texts, AuditLog log, TimeProvider 
         ArgumentNullException.ThrowIfNull(list);
         if (request.Format is not (Excel or Csv))
             throw new ValidationError("InvalidFormat", nameof(request.Format), "Format is xlsx or csv.");
-        if (request.TimeZone is not { Length: > 0 and < 100 } name || !TimeZoneInfo.TryFindSystemTimeZoneById(name, out var zone))
-            throw new ValidationError("InvalidTimeZone", nameof(request.TimeZone), "TimeZone is a name such as Asia/Riyadh.");
+        var zone = ReaderZone.Of(request.TimeZone);
         var found = await list.ListAsync(uow.Connection, new ListRequest
         {
             ContainsText = request.ContainsText,

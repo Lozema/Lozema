@@ -22,6 +22,7 @@
   inline-size: var(--lozema-check-size);
   block-size: var(--lozema-check-size);
   margin: 0;
+  padding: 0;
   border: 1px solid var(--lozema-border-control);
   border-radius: var(--lozema-radius-sm);
   background: var(--lozema-bg-field);

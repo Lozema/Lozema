@@ -1,6 +1,6 @@
 import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { LANGUAGES, open, sql } from './app.ts';
+import { call, LANGUAGES, open, sql } from './app.ts';
 
 /* AD-05.2: how long the audit log is kept, the holds, and the archive, used on the pages and read back from the database. */
 const WORDS = {
@@ -49,10 +49,11 @@ describe.each(LANGUAGES)('%s', lang => {
     const name = `قديم ${lang}`;
     sql(`WITH old AS (INSERT INTO "AuditEntries" ("Time", "UserId", "Username", "Action", "RecordType", "RecordId", "RecordName", "Changes")
       VALUES (now() - interval '3 years', 1, 'app-${lang}', 'Update', 'Sales.Product', 'old-${lang}', '${name}', '[{"Field":"Price","Type":"number","Old":1,"New":2}]') RETURNING 1) SELECT count(*) FROM old`);
-    /* The application does the same by itself once a day. */
-    await expect.poll(() => sql<number>(`SELECT count(lozema_archive_audit_entries(100)) * (SELECT count(*) FROM "AuditArchive" WHERE "RecordName" = '${name}')`)).toBe(1);
-
     const page = await open(browser, `app-${lang}`, '/');
+    /* The server starts the same job by itself once a day. */
+    await call(page, 'Jobs/Run', { Key: 'audit-archive' });
+    await expect.poll(() => sql<number>(`SELECT count(*) FROM "AuditArchive" WHERE "RecordName" = '${name}'`)).toBe(1);
+
     const answer = (withArchive: boolean) => page.waitForResponse(r => r.url().endsWith('/Services/Audit/AuditEntry/List') && r.request().postData()!.includes(`"WithArchive":${withArchive}`)).then(r => r.json() as Promise<{ TotalCount: number }>);
     const [recent] = await Promise.all([answer(false), page.goto(`/audit?q=${encodeURIComponent(name)}`)]);
     expect(recent.TotalCount).toBe(0);

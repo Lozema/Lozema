@@ -46,5 +46,8 @@ public static class RetentionTexts
     public static readonly LocalText ReasonNeeded = "اكتب السبب، في 500 حرف على الأكثر.";
     public static readonly LocalText RecordNeedsType = "اختر نوع السجل مع رقمه.";
     public static readonly LocalText PeriodEndsFirst = "يجب أن تنتهي الفترة بعد بدايتها.";
+    public static readonly LocalText Job = "أرشفة سجل التدقيق";
+    public static readonly LocalText JobAbout = "تنقل السجلات الأقدم من 12 شهرًا إلى الأرشيف. لا تحذف أي سجل.";
+    public static readonly LocalText JobResult = "السجلات المنقولة: {0}";
     public static readonly LocalText HoldGone = "رُفع هذا التعليق من قبل، أو لم يوجد.";
 }

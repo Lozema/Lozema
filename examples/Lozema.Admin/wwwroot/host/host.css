@@ -113,6 +113,9 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-changes :is(th, td) { padding: var(--lozema-space-2); border-block-end: 1px solid var(--lozema-border-default); font-weight: 400; text-align: start; vertical-align: top; }
 .host-changes thead th { color: var(--lozema-text-secondary); }
 .host-changes tbody th { font-weight: 400; }
+/* The runs of a job: short values stay in one line, and the table moves sideways on a phone. */
+.host-runs :is(th, td) { white-space: nowrap; }
+.host-runs td:last-child { min-inline-size: 14rem; white-space: normal; }
 .host-more-below > summary { inline-size: fit-content; color: var(--lozema-text-link); cursor: pointer; }
 .host-tabs { overflow-x: auto; }
 .host-tabs .lz-seg > label { flex: none; }
@@ -132,6 +135,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-query { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: flex-start; }
 .host-query > .lz-query { flex: 3 1 16rem; min-inline-size: 0; }
 .host-query > .lz-field { flex: 1 1 9rem; }
+/* A choice that would look lost across the whole page. */
+.host-query > .host-narrow { flex: 1 1 9rem; max-inline-size: 24rem; }
 /* In line with the fields, below their names. */
 .host-query > .host-query-end { margin-block-start: calc(1lh + var(--lozema-space-1)); }
 .host-group-of { color: var(--lozema-text-secondary); }
@@ -181,7 +186,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .lz-main > .full-height-page section.content { padding: 0; background: none; }
 .full-height-page + .host-version { margin-block-start: var(--lozema-space-2); }
 .lz-main > .host-record { margin-inline: 0; padding: 0; }
-.host-fields { display: grid; gap: var(--lozema-space-4); }
+.host-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); }
 /* The dashboard. */
 .host-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--lozema-space-4); margin: 0; }
 .host-figure { display: grid; gap: var(--lozema-space-1); margin: 0; }

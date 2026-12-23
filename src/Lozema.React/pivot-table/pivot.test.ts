@@ -27,6 +27,11 @@ test('records are counted, and a second field stands under the first', () => {
   expect(pivot.lines[1]!.lines.map(({ text, total }) => [text, total])).toEqual([['Cairo', 2], [null, 1]]);
 });
 
+test('rows that stand for several records are counted as many times', () => {
+  const pivot = makePivot([{ status: 'new', orders: 3 }, { status: 'done', orders: 4 }, { status: 'new', orders: 2 }], fields, { rows: ['status'], column: null, measure: null }, compare, 'orders');
+  expect([...pivot.lines.map(({ text, total }) => [text, total]), pivot.total]).toEqual([['New', 5], ['Done', 4], 9]);
+});
+
 test('the file for a spreadsheet runs no formula', () => {
   const pivot = makePivot(records, fields, { rows: ['city'], column: null, measure: 'total' }, compare);
   expect(pivotCsv(pivot, ['City'], { empty: 'Empty', total: 'Total' })).toBe('\uFEFF"City","Total"\r\n"\'=Giza",5\r\n"Cairo",0.3\r\n"Empty",0\r\n"Total",5.3\r\n');
