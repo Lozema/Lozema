@@ -21,8 +21,20 @@ interface AddOn {
   Rights: string[];
 }
 interface Waiting extends AddOn { Obstacles: string[] }
-interface Installed extends AddOn { IsActive: boolean; InstalledDate: string; Problem?: string; Address?: string }
-type Answer = ServiceResponse & { Installed: Installed[]; Waiting: Waiting[] };
+interface Newer { Version: string; Channel: Channel; Notes?: string; Obstacles: string[] }
+type Channel = 'Stable' | 'Beta' | 'Development';
+interface Installed extends AddOn {
+  IsActive: boolean; InstalledDate: string; Problem?: string; Address?: string;
+  Step?: string; Channel: Channel; IsAutomatic: boolean; Withdrawn?: string; Newer?: Newer; Older: string[];
+}
+interface Past { Id: number; Name: string; From?: string; To: string; Status: 'Running' | 'Done' | 'Unchanged' | 'Recovered' | 'Stuck'; Problem?: string; Started: string; By?: string; IsAutomatic: boolean }
+type Answer = ServiceResponse & {
+  Installed: Installed[]; Waiting: Waiting[]; Core?: { Version: string; Notes?: string; Unfit: string[] };
+  History: Past[]; HasSource: boolean; Looked?: string; SourceProblems: string[];
+};
+
+const STEP_MS = 700;
+const CHANNELS: Channel[] = ['Stable', 'Beta', 'Development'];
 
 const { IsOn: isOn, AllowsUnsigned: allowsUnsigned, LargestFile: largestFile } = pageData<{ IsOn: boolean; AllowsUnsigned: boolean; LargestFile: number }>();
 const text = (key: string) => say(`Site.AddOns.${key}`);
@@ -64,6 +76,70 @@ function Facts({ addOn, more = [] }: { addOn: AddOn; more?: { label: string; val
   );
 }
 
+/** What a publisher wrote: headings with ##, lines of a list, and paragraphs. Everything else stays as it was written. */
+function Notes({ children }: { children: string | undefined }) {
+  if (!children) return null;
+  const parts: ReactNode[] = [];
+  let lines: string[] = [];
+  const endList = () => { if (lines.length) parts.push(<ul key={parts.length}>{lines.map((line, i) => <li key={i} dir="auto">{line}</li>)}</ul>); lines = []; };
+  for (const line of children.split('\n').map(one => one.trim()).filter(Boolean)) {
+    const item = /^[-*] (.*)$/.exec(line);
+    if (item) { lines.push(item[1]!); continue; }
+    endList();
+    parts.push(<p key={parts.length} dir="auto">{line.replace(/^#+ /, '')}</p>);
+  }
+  endList();
+  return <div><h4>{text('Changes')}</h4>{parts}</div>;
+}
+
+/** Asks again and again how far it is, as long as the change of the version runs. */
+function Progress({ id }: { id: string }) {
+  const [step, setStep] = useState<string | undefined>();
+  useEffect(() => {
+    const timer = setInterval(() => void ask<ServiceResponse & { Step?: string }>('AddOns/Step', { Id: id }).then(answer => setStep(answer.Step), () => undefined), STEP_MS);
+    return () => clearInterval(timer);
+  }, [id]);
+  return <output>{step ?? text('StepCheck')}</output>;
+}
+
+/** Which releases are offered, and whether the server installs them itself. */
+function Following({ addOn, onSave }: { addOn: Installed; onSave: (channel: Channel, isAutomatic: boolean) => Promise<void> }) {
+  return (
+    <div className="host-chosen">
+      <Field label={text('Channel')} hint={text('ChannelHelp')}>
+        <select className="lz-input" value={addOn.Channel} onChange={event => void onSave(event.target.value as Channel, addOn.IsAutomatic)}>
+          {CHANNELS.map(one => <option key={one} value={one}>{text(one)}</option>)}
+        </select>
+      </Field>
+      <label className="lz-check">
+        <input type="checkbox" className="lz-check-box" checked={addOn.IsAutomatic} onChange={event => void onSave(addOn.Channel, event.target.checked)} />
+        <span className="lz-check-text">{text('Automatic')}</span>
+      </label>
+    </div>
+  );
+}
+
+const TONES = { Running: 'info', Done: 'success', Unchanged: 'warning', Recovered: 'warning', Stuck: 'danger' } as const;
+
+function History({ past }: { past: Past[] }) {
+  return (
+    <div className="host-scroll">
+      <table className="host-changes host-runs" aria-labelledby="history">
+        <thead><tr>{['When', 'What', 'Versions', 'By', 'Result'].map(one => <th key={one} scope="col">{text(one)}</th>)}</tr></thead>
+        <tbody>{past.map(one => (
+          <tr key={one.Id}>
+            <td><RelativeTime value={one.Started} /></td>
+            <th scope="row">{one.Name}</th>
+            <td><span dir="ltr">{one.From ? `${one.From} → ${one.To}` : one.To}</span></td>
+            <td>{one.IsAutomatic ? text('ByItself') : one.By ? <bdi>{one.By}</bdi> : text('ByServer')}</td>
+            <td><StatusDot tone={TONES[one.Status]}>{text(one.Status)}</StatusDot>{one.Problem ? <p>{one.Problem}</p> : null}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
+
 function Card({ addOn, state, actions, children }: { addOn: AddOn; state?: ReactNode; actions: ReactNode; children: ReactNode }) {
   return (
     <section className="host-card host-fields" aria-label={addOn.Name}>
@@ -76,7 +152,7 @@ function Card({ addOn, state, actions, children }: { addOn: AddOn; state?: React
   );
 }
 
-type Asked = { step: 'Install'; addOn: Waiting } | { step: 'Remove'; addOn: Installed };
+type Asked = { step: 'Install'; addOn: Waiting } | { step: 'Remove' | 'Update'; addOn: Installed } | { step: 'GoBack'; addOn: Installed; to: string };
 
 function AddOns() {
   const [found, setFound] = useState<Answer | null>(null);
@@ -106,6 +182,25 @@ function AddOns() {
     }
     setBusy(null);
   };
+  const look = async () => {
+    setBusy('look');
+    try {
+      await ask('AddOns/Look', {});
+      showToast(text('Looked'), { tone: 'success' });
+      await read();
+    } catch (error) {
+      showToast((error as Error).message, { tone: 'danger' });
+    }
+    setBusy(null);
+  };
+  const follow = async (addOn: Installed, Channel: Channel, IsAutomatic: boolean) => {
+    try {
+      await run('Follow', addOn, undefined, { Channel, IsAutomatic });
+      showToast(text('Saved'), { tone: 'success' });
+    } catch (error) {
+      showToast((error as Error).message, { tone: 'danger' });
+    }
+  };
   const close = () => { setAsked(null); setErasing(false); };
 
   return (
@@ -113,12 +208,19 @@ function AddOns() {
       <header className="host-record-head"><div><h1>{text('Title')}</h1><p>{text('Help')}</p></div></header>
       {isOn ? <Callout tone="warning" title={text('Trust')}>{text(allowsUnsigned ? 'UnsignedHelp' : 'TrustHelp')}</Callout> : <Callout tone="info" title={text('SwitchedOff')} />}
       {problem ? <Callout tone="danger" title={text('ReadFailed')} announce actions={<Button size="sm" onClick={read}>{text('Again')}</Button>}>{problem}</Callout> : null}
+      {found?.Core ? (
+        <Callout tone="info" title={stringFormat(text('CoreAvailable'), found.Core.Version)}>
+          <p>{text('CoreHelp')}</p>
+          {found.Core.Unfit.length ? <p>{stringFormat(text('CoreUnfit'), found.Core.Unfit.join(', '))}</p> : null}
+          <Notes>{found.Core.Notes}</Notes>
+        </Callout>
+      ) : null}
       {found ? (
         <section className="host-fields" aria-labelledby="installed">
           <h2 id="installed">{text('Installed')}</h2>
           {found.Installed.length ? found.Installed.map(addOn => (
             <Card key={addOn.Id} addOn={addOn}
-              state={addOn.Problem ? <StatusDot tone="danger">{text('Broken')}</StatusDot> : <StatusDot tone={addOn.IsActive ? 'success' : 'neutral'}>{text(addOn.IsActive ? 'On' : 'Off')}</StatusDot>}
+              state={addOn.Step ? <StatusDot tone="info">{addOn.Step}</StatusDot> : addOn.Problem ? <StatusDot tone="danger">{text('Broken')}</StatusDot> : <StatusDot tone={addOn.IsActive ? 'success' : 'neutral'}>{text(addOn.IsActive ? 'On' : 'Off')}</StatusDot>}
               actions={<>
                 {addOn.Address ? <a className="lz-btn" href={resolveUrl(addOn.Address)}>{text('Open')}</a> : null}
                 {addOn.IsActive ? <Button busy={busy === addOn.Id + addOn.Version} onClick={() => press('TurnOff', addOn, 'TurnedOff')}>{text('TurnOff')}</Button> : <>
@@ -127,7 +229,18 @@ function AddOns() {
                 </>}
               </>}>
               {addOn.Problem ? <Callout tone="danger" title={text('Broken')}>{addOn.Problem}</Callout> : null}
+              {addOn.Withdrawn ? <Callout tone="danger" title={text('Withdrawn')}>{addOn.Withdrawn}</Callout> : null}
+              {addOn.Newer ? (
+                <Callout tone={addOn.Newer.Obstacles.length ? 'warning' : 'info'} title={stringFormat(text(addOn.Newer.Obstacles.length ? 'CannotUpdate' : 'Available'), addOn.Newer.Version)}
+                  actions={addOn.Newer.Obstacles.length ? undefined : <Button size="sm" variant="main" onClick={() => setAsked({ step: 'Update', addOn })}>{stringFormat(text('Update'), addOn.Newer.Version)}</Button>}>
+                  {addOn.Newer.Obstacles.map(obstacle => <p key={obstacle}>{obstacle}</p>)}
+                  {addOn.Newer.Channel === 'Stable' ? null : <Badge tone="warning">{text(addOn.Newer.Channel)}</Badge>}
+                  <Notes>{addOn.Newer.Notes}</Notes>
+                </Callout>
+              ) : null}
               <Facts addOn={addOn} more={[{ label: text('InstalledDate'), value: <RelativeTime value={addOn.InstalledDate} /> }]} />
+              {found.HasSource ? <Following addOn={addOn} onSave={(channel, isAutomatic) => follow(addOn, channel, isAutomatic)} /> : null}
+              {addOn.Older.length ? <div className="host-actions">{addOn.Older.map(to => <Button key={to} size="sm" onClick={() => setAsked({ step: 'GoBack', addOn, to })}>{stringFormat(text('GoBack'), to)}</Button>)}</div> : null}
             </Card>
           )) : <EmptyState kind="noData" title={text('None')} text={text('NoneHelp')} level={3} />}
         </section>
@@ -153,6 +266,52 @@ function AddOns() {
               onChange={files => { if (files.length && files.every(file => file.state === 'done')) { setUploads(old => old + 1); void read(); } }} />
           </Field>
         </section>
+      ) : null}
+      {found && isOn ? (
+        <section className="host-card host-fields" aria-labelledby="updates">
+          <div className="host-record-head">
+            <h2 id="updates">{text('Updates')}</h2>
+            {found.HasSource ? <div className="host-chosen"><span>{text('LastLook')}: {found.Looked ? <RelativeTime value={found.Looked} /> : text('Never')}</span><Button busy={busy === 'look'} onClick={look}>{text('Look')}</Button></div> : null}
+          </div>
+          {found.HasSource ? null : <p>{text('NoSource')}</p>}
+          {found.SourceProblems.length ? <Callout tone="warning" title={text('SourcesFailed')}>{found.SourceProblems.map(one => <p key={one}>{one}</p>)}</Callout> : null}
+          <h3 id="history">{text('History')}</h3>
+          {found.History.length ? <History past={found.History} /> : <p>{text('HistoryNone')}</p>}
+        </section>
+      ) : null}
+      {asked?.step === 'Update' ? (
+        <ConfirmDialog open title={stringFormat(text('UpdateAsk'), asked.addOn.Name, asked.addOn.Newer!.Version)} confirmText={stringFormat(text('Update'), asked.addOn.Newer!.Version)} onCancel={close}
+          onConfirm={async () => {
+            setBusy('version');
+            try {
+              await run('Update', { ...asked.addOn, Version: asked.addOn.Newer!.Version }, 'Updated');
+              close();
+            } finally {
+              setBusy(null);
+              /* Also after a failure, which stands in the history now. */
+              void read();
+            }
+          }}>
+          <p>{text('UpdateHelp')}</p>
+          {busy === 'version' ? <Progress id={asked.addOn.Id} /> : null}
+          <Notes>{asked.addOn.Newer!.Notes}</Notes>
+        </ConfirmDialog>
+      ) : null}
+      {asked?.step === 'GoBack' ? (
+        <ConfirmDialog open title={stringFormat(text('GoBackAsk'), asked.addOn.Name, asked.to)} confirmText={stringFormat(text('GoBack'), asked.to)} onCancel={close}
+          onConfirm={async () => {
+            setBusy('version');
+            try {
+              await run('GoBack', { ...asked.addOn, Version: asked.to }, 'WentBack');
+              close();
+            } finally {
+              setBusy(null);
+              void read();
+            }
+          }}>
+          <p>{text('GoBackHelp')}</p>
+          {busy === 'version' ? <Progress id={asked.addOn.Id} /> : null}
+        </ConfirmDialog>
       ) : null}
       {asked?.step === 'Install' ? (
         <ConfirmDialog open title={stringFormat(text('InstallAsk'), asked.addOn.Name)} confirmText={text('Install')} onCancel={close}

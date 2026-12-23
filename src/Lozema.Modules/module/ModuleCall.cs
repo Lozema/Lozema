@@ -26,6 +26,8 @@ public static class ModuleSteps
     public const string Updated = "updated";
     /// <summary><see cref="LozemaModule.ActivatedAsync"/>.</summary>
     public const string Activated = "activated";
+    /// <summary><see cref="LozemaModule.CheckAsync"/>.</summary>
+    public const string Check = "check";
     /// <summary><see cref="LozemaModule.DeactivatedAsync"/>.</summary>
     public const string Deactivated = "deactivated";
     /// <summary><see cref="LozemaModule.RemovingAsync"/>.</summary>

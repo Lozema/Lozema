@@ -54,6 +54,34 @@ test('a package is refused, installed, used in both languages, and removed', asy
   await page.getByLabel('العنوان').fill('<img src=x onerror=alert(1)>');
   await page.getByRole('button', { name: 'حفظ' }).click();
   await page.getByRole('heading', { name: '<img src=x onerror=alert(1)>' }).waitFor();
+
+  /* A newer version: what changed, the update, the refusal to lose anything, and the way back. */
+  await page.goto('/modules');
+  await page.setInputFiles('input[type=file]', inject('app').modules.newer);
+  await card.getByText('لون لكل إعلان').waitFor();
+  await expect.poll(() => card.getByText('الإصدار الأول').count()).toBe(0);
+  await check(page, errors);
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await card.getByRole('button', { name: 'تحديث إلى 1.1.0' }).click();
+  await dialog.getByRole('button', { name: 'تحديث إلى 1.1.0' }).click();
+  await dialog.waitFor({ state: 'detached' });
+  await card.getByRole('button', { name: 'العودة إلى 1.0.0' }).waitFor();
+  expect(sql<string>(`SELECT to_json(string_agg(color, '')) FROM mod_example_announcements.announcements`)).toBe('red');
+  sql('UPDATE mod_example_announcements.announcements SET color = \'blue\' RETURNING 1');
+  await card.getByRole('button', { name: 'العودة إلى 1.0.0' }).click();
+  await dialog.getByRole('button', { name: 'العودة إلى 1.0.0' }).click();
+  await dialog.getByText(/تُفقد بيانات.*announcements\.color/).waitFor();
+  await check(page, errors);
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await dialog.getByRole('button', { name: 'إلغاء' }).click();
+  sql('UPDATE mod_example_announcements.announcements SET color = \'red\' RETURNING 1');
+  await card.getByRole('button', { name: 'العودة إلى 1.0.0' }).click();
+  await dialog.getByRole('button', { name: 'العودة إلى 1.0.0' }).click();
+  await card.getByRole('button', { name: 'تحديث إلى 1.1.0' }).waitFor();
+  const history = page.getByRole('table', { name: 'سجل الإصدارات' });
+  expect(await history.getByRole('row').count()).toBe(5);
+  expect(await history.getByText('فشل ولم يتغير شيء').count()).toBe(1);
+
   await page.goto('/dashboard');
   await page.getByRole('heading', { name: 'آخر الإعلانات' }).waitFor();
   await check(page, errors);

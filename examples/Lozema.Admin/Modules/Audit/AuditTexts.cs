@@ -44,6 +44,9 @@ public static class AuditActionTexts
     public static readonly LocalText SessionsRevoked = "إنهاء جلسات";
     public static readonly LocalText Export = "تصدير";
     public static readonly LocalText ModuleInstall = "تثبيت وحدة";
+    public static readonly LocalText ModuleUpdate = "تحديث وحدة";
+    public static readonly LocalText ModuleRollback = "إعادة وحدة إلى إصدار سابق";
+    public static readonly LocalText ModuleRecover = "استعادة وحدة بعد تحديث فشل";
     public static readonly LocalText ModuleActivate = "تشغيل وحدة";
     public static readonly LocalText ModuleDeactivate = "إيقاف وحدة";
     public static readonly LocalText ModuleRemove = "إزالة وحدة";

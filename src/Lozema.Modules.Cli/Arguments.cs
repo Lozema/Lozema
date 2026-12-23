@@ -13,6 +13,8 @@ internal sealed record Arguments(string Command, string? Target, IReadOnlyDictio
         ["check"] = ["key"],
         ["keys"] = ["out"],
         ["sign"] = ["key"],
+        ["release"] = ["key", "list", "channel", "version", "commit", "changes"],
+        ["withdraw"] = ["key", "list", "ar", "en"],
     };
 
     public string Named => Target ?? throw new CommandException($"\"{Command}\" needs a name behind it. \"lozema-module help\" shows how.");

@@ -168,6 +168,7 @@ public static class AdminHost
             options.MigrationConnectionString = configuration["Data:Migrations:ConnectionString"] ?? "";
         });
         services.AddSingleton<ModuleNames>();
+        services.AddSingleton<IJob, UpdateJob>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
     }
 
@@ -181,6 +182,7 @@ public static class AdminHost
         // Before the saved texts, which may replace a name that a module brings.
         app.Services.GetRequiredService<ModuleRuntime>().RefreshAsync(CancellationToken.None).GetAwaiter().GetResult();
         app.Services.GetRequiredService<ModuleNames>().Follow();
+        app.Services.GetRequiredService<UpdateDesk>().NoteCoreAsync(CancellationToken.None).GetAwaiter().GetResult();
         app.Services.GetRequiredService<SavedTexts>().Load();
 
         if (app.Configuration.GetValue<bool>("UseForwardedHeaders"))

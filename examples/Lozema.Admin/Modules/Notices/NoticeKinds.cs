@@ -1,3 +1,4 @@
+using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
@@ -16,7 +17,7 @@ public sealed record NoticeKind(string Key, LocalText Name, LocalText Text, stri
 [NestedLocalTexts(Prefix = "Site.NoticeKinds.")]
 public static class NoticeKinds
 {
-    public const string AccessChanged = "AccessChanged", SessionsEnded = "SessionsEnded", InvitationAccepted = "InvitationAccepted", MailFailed = "MailFailed", StockLow = "StockLow";
+    public const string AccessChanged = "AccessChanged", SessionsEnded = "SessionsEnded", InvitationAccepted = "InvitationAccepted", MailFailed = "MailFailed", StockLow = "StockLow", UpdateAvailable = "UpdateAvailable", UpdateFailed = "UpdateFailed";
 
     public static readonly LocalText AccessChangedName = "تغيّر أدواري أو صلاحياتي";
     public static readonly LocalText AccessChangedText = "تغيّرت أدوارك أو صلاحياتك بواسطة {0}";
@@ -30,6 +31,11 @@ public static class NoticeKinds
     public static readonly LocalText StockLowName = "وصول منتج إلى حد التنبيه";
     public static readonly LocalText StockLowText = "وصل {0} ({1}) إلى حد التنبيه: المتاح {2} والحد {3}";
 
+    public static readonly LocalText UpdateAvailableName = "توفر إصدار أحدث";
+    public static readonly LocalText UpdateAvailableText = "يتوفر إصدار أحدث من {0}: {1}";
+    public static readonly LocalText UpdateFailedName = "فشل تحديث تلقائي";
+    public static readonly LocalText UpdateFailedText = "فشل التحديث التلقائي للوحدة {0} إلى الإصدار {1}، وبقي الإصدار السابق";
+
     /// <summary>Made on each call, because the framework puts the translated texts into the fields above after they were first set.</summary>
     public static IReadOnlyList<NoticeKind> All =>
     [
@@ -38,6 +44,8 @@ public static class NoticeKinds
         new(InvitationAccepted, InvitationAcceptedName, InvitationAcceptedText, "send", AdministrationPermissions.Security),
         new(MailFailed, MailFailedName, MailFailedText, "mail", SettingsPermissions.System, CanEmail: false),
         new(StockLow, StockLowName, StockLowText, "box", ProductPermissions.Stock),
+        new(UpdateAvailable, UpdateAvailableName, UpdateAvailableText, "download", AddOnPermissions.Manage),
+        new(UpdateFailed, UpdateFailedName, UpdateFailedText, "alert", AddOnPermissions.Manage),
     ];
 }
 

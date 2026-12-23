@@ -34,7 +34,7 @@ public sealed class ModuleTestHost : IAsyncDisposable
     private readonly ModuleStore store;
     private readonly ModuleRuntime runtime;
     private readonly ModuleManager manager;
-    private readonly ModulePackage package;
+    private ModulePackage package;
 
     private ModuleTestHost(ModuleTestDatabase database, ModulePackage package)
     {
@@ -43,7 +43,7 @@ public sealed class ModuleTestHost : IAsyncDisposable
         store = new(options);
         var host = new Host();
         runtime = new(store, host, new(store, options, NullLoggerFactory.Instance), options, NullLogger<ModuleRuntime>.Instance);
-        manager = new(store, runtime, host, options, NullLogger<ModuleManager>.Instance);
+        manager = new(store, runtime, host, options, Options.Create(new UpdateOptions()), NullLogger<ModuleManager>.Instance);
     }
 
     /// <summary>What the module says about itself.</summary>
@@ -139,6 +139,26 @@ public sealed class ModuleTestHost : IAsyncDisposable
                 throw new InvalidOperationException($"After all \"down\" files these are left: {names}.");
         await ModuleSchema.MigrateAsync(connection, package, connection.UserName!, CancellationToken.None).ConfigureAwait(false);
         await change.CommitAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Puts a newer version in the place of the module, as an administrator does. Throws <see cref="ModuleRefusalException"/> when the application would refuse it,
+    /// and then the older version is still there with all its rows.
+    /// </summary>
+    public async Task UpdateAsync(ModulePackage newer)
+    {
+        ArgumentNullException.ThrowIfNull(newer);
+        await manager.AddAsync(newer.ToArray(), null, CancellationToken.None).ConfigureAwait(false);
+        await manager.UpdateAsync(newer.Manifest.Id, newer.Manifest.Version, null, false, CancellationToken.None).ConfigureAwait(false);
+        package = newer;
+    }
+
+    /// <summary>Goes back to an older version that was here before. Throws <see cref="ModuleRefusalException"/> when something would be lost.</summary>
+    public async Task RollBackAsync(ModulePackage older)
+    {
+        ArgumentNullException.ThrowIfNull(older);
+        await manager.RollBackAsync(older.Manifest.Id, older.Manifest.Version, null, CancellationToken.None).ConfigureAwait(false);
+        package = older;
     }
 
     /// <summary>Switches the module off and on again.</summary>
