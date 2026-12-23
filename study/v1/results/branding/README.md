@@ -6,7 +6,7 @@ Read on 2026-12-23, version `6f135d9` of `develop`, by Claude. The rule: no Sere
 
 | Part | How | Result |
 | --- | --- | --- |
-| 20 kinds of pages of the running application, 19 of them in Arabic and English, the product page in Arabic | Titles, words, names for screen readers, hints, comments and page data, searched by a script; then one picture of each page, looked at | No foreign name. The only logo is that of Lozema |
+| 19 pages of the running application in Arabic and English. The page of a saved product only as a picture, in Arabic | Titles, words, names for screen readers, hints, comments and page data, searched by a script; then one picture of each page, looked at | No foreign name. The only logo is that of Lozema |
 | All 1,030 texts in both languages, those of the framework included | Searched; now a test | **One found and corrected**, below |
 | Response headers and cookies | Listed | No foreign name. All cookies are `lozema-...` or `CSRF-TOKEN` |
 | Exported Excel file | Opened | File name and content are clean. The file says "Microsoft Excel" as its program, as this file format does |
