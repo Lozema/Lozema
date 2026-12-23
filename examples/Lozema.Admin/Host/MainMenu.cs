@@ -1,4 +1,5 @@
 using Lozema.Admin.Administration;
+using Lozema.Admin.Audit;
 using Lozema.Admin.Settings;
 
 namespace Lozema.Admin.Host;
@@ -15,6 +16,7 @@ public static class MainMenu
     public static IReadOnlyList<MenuPage> All =>
     [
         new(null, HostTexts.Home, "home", "~/"),
+        new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read),
         new(ShellTexts.MyAccount, SettingsTexts.Appearance, "palette", "~/account/appearance"),
         new(ShellTexts.MyAccount, AccountTexts.Sessions, "clock", "~/account/sessions"),
         new(ShellTexts.MyAccount, SecondFactorTexts.Title, "shield", "~/account/second-factor"),

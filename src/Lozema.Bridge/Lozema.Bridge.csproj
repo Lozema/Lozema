@@ -7,6 +7,10 @@
     <RestoreNodeTypes>false</RestoreNodeTypes>
     <DefaultItemExcludes>$(DefaultItemExcludes);dist/**;node_modules/**;package.json</DefaultItemExcludes>
   </PropertyGroup>
+  <!-- Files of the build. Both projects have them, and two files of one name stop a publish. -->
+  <ItemGroup>
+    <Content Update="package.json;tsconfig.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Serenity.Assets" />

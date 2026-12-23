@@ -1,0 +1,49 @@
+namespace Lozema.Admin.Audit;
+
+/// <summary>The words of the audit log page. The page reads them as <c>Site.Audit.*</c>.</summary>
+[NestedLocalTexts(Prefix = "Site.Audit.")]
+public static class AuditTexts
+{
+    public static readonly LocalText Title = "سجل التدقيق";
+    public static readonly LocalText Help = "للقراءة فقط. لا تُعرض القيم السرية. الأوقات بتوقيت جهازك.";
+    public static readonly LocalText Search = "بحث";
+    public static readonly LocalText SearchHint = "شخص أو سجل";
+    public static readonly LocalText AllPeople = "كل المستخدمين";
+    public static readonly LocalText AllActions = "كل الإجراءات";
+    public static readonly LocalText AllTypes = "كل الأنواع";
+    public static readonly LocalText From = "من تاريخ";
+    public static readonly LocalText To = "إلى تاريخ";
+    public static readonly LocalText Clear = "مسح التصفية";
+    public static readonly LocalText Refresh = "تحديث";
+    public static readonly LocalText Field = "الحقل";
+    public static readonly LocalText Change = "التغيير";
+    public static readonly LocalText Details = "تفاصيل التغيير";
+    public static readonly LocalText NoValues = "لا توجد قيم";
+    /// <summary>When a command on the server did it and no person.</summary>
+    public static readonly LocalText Server = "الخادم";
+    public static readonly LocalText Close = "إغلاق";
+}
+
+/// <summary>What happened, in the words of the reader. The names are the actions as they are stored.</summary>
+[NestedLocalTexts(Prefix = "Site.AuditActions.")]
+public static class AuditActionTexts
+{
+    public static readonly LocalText Insert = "إضافة";
+    public static readonly LocalText Update = "تعديل";
+    public static readonly LocalText Delete = "حذف";
+    public static readonly LocalText PermissionChange = "تغيير الصلاحيات";
+    public static readonly LocalText PasswordChanged = "تغيير كلمة المرور";
+    public static readonly LocalText TwoFactorEnabled = "تفعيل الدخول بخطوتين";
+    public static readonly LocalText TwoFactorDisabled = "إيقاف الدخول بخطوتين";
+}
+
+/// <summary>Fields that entries name and no table has.</summary>
+[NestedLocalTexts(Prefix = "Site.AuditFields.")]
+public static class AuditFieldTexts
+{
+    public static readonly LocalText Roles = "الدور";
+    public static readonly LocalText Rights = "الصلاحية";
+    public static readonly LocalText GrantedRights = "صلاحية ممنوحة";
+    public static readonly LocalText RefusedRights = "صلاحية ممنوعة";
+    public static readonly LocalText RecoveryCodes = "رموز الاسترداد";
+}
