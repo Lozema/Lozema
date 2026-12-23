@@ -14,7 +14,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 
 "n/a": the task has no such side. **On staging only the sign-in page can be opened so far**, because the first accounts do not exist yet.
 
-**54 tasks:** 24 in progress, 23 done, 3 not started, 2 built, not published, 1 needs people, 1 blocked.
+**54 tasks:** 25 in progress, 23 done, 2 not started, 2 built, not published, 1 needs people, 1 blocked.
 
 ## Stage 6: foundation
 
@@ -36,9 +36,9 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **IM-02.1** Buttons and menus | Yes | Part | n/a | Yes | Yes | In progress | On no page: icon button, toggle, button group, copy button, row actions, split button, toolbar, tooltip |
 | **IM-02.2** Text and number fields | Yes | Part | Yes | Yes | Yes | In progress | On no page: file upload, code field, password strength, web address. The sign-in pages use the same styles without React |
-| **IM-02.3** Choice controls | Yes | Part | Yes | Yes | Yes | In progress | On no page: radio group, combobox, multi select, single checkbox of React |
-| **IM-02.4** Date and time | Yes | Part | Yes | Yes | Yes | In progress | On no page: date range, date with time, time, Hijri date, relative time |
-| **IM-02.5** Status and messages | Yes | Part | Yes | Yes | Yes | In progress | On no page: progress, spinner, status dot, tags, empty state, error page of React |
+| **IM-02.3** Choice controls | Yes | Part | Yes | Yes | Yes | In progress | On no page: combobox, multi select |
+| **IM-02.4** Date and time | Yes | Part | Yes | Yes | Yes | In progress | On no page: date with time, time, Hijri date, relative time |
+| **IM-02.5** Status and messages | Yes | Part | Yes | Yes | Yes | In progress | On no page: progress, status dot, tags, error page of React |
 | **IM-02.6** Old and new value | Yes | Yes | Yes | Yes | Yes | In progress | F-002 stays open until the owner has confirmed it on stored entries |
 | **IM-03.1** Dialogs and panels | Yes | Part | Yes | Yes | Yes | In progress | On no page: popover, record panel with its own address |
 | **IM-03.2** Shell: header, back arrow, rail and side menu | Yes | Yes | Yes | Yes | Yes | Done | - |
@@ -58,7 +58,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **IM-04.3** Advanced components, first group | Yes | Part | Part | Yes | Part | In progress | Print is used. On no page: phone, mask, color, slider, icon, tags, inline edit, tree select, transfer list, filter builder, rich text, event calendar, in-page navigation |
-| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping. On no page: column filter, import, pivot table, editing in the grid, long lists, trees, donut, gauge, funnel, comments, image viewer, hover card |
+| **IM-04.4** Advanced components, second group | Yes | Part | Part | Yes | Part | In progress | Used: query bar, saved views, grouping, pivot table. On no page: column filter, import, editing in the grid, long lists, trees, donut, gauge, funnel, comments, image viewer, hover card |
 | **IM-06.1** Component library site | Yes | n/a | n/a | Yes | No | Built, not published | Publishing needs the owner |
 | **IM-06.2** Theme editor | Yes | n/a | n/a | Yes | No | Built, not published | Part of the library site |
 
@@ -79,7 +79,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. A test of WF-3 in a real browser with the server is missing |
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details and notifications |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002; the 12 rows at 1280 x 760 (F-020) |
-| **AD-05.3** Advanced admin patterns | n/a | No | No | No | No | Not started | Split view, report page, dashboard editor, background jobs |
+| **AD-05.3** Advanced admin patterns | n/a | Part | Part | Part | No | In progress | The report page works on stored orders (`tests/app/reports.test.ts`). Missing: split view, dashboard editor, background jobs |
 | **AD-05.4** Invitations and activity for each person | n/a | No | No | No | No | Not started | Sending needs a mail server; the rest does not |
 
 ## Stage 10: quality

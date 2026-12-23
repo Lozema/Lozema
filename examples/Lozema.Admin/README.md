@@ -59,6 +59,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Modules/Sales/` | Products, categories and orders |
 | `Modules/Settings/` | What each person chose: theme, table density, page layout |
 | `Modules/Dashboard/` | The figures of the dashboard |
+| `Modules/Reports/` | Reports that the reader arranges in rows and columns |
 
 ## A page in the menu
 
@@ -171,3 +172,17 @@ Each part has its own service, so one can fail, or be refused, without the other
 - `Days` is 7, 30, 90 or 365, and the period ends today. A year is this month and the eleven before it, so its bars add up to its total.
 - `TimeZone` is required, such as `Asia/Riyadh`: it decides when a day begins. `Start` and `End` in the answer open the list of orders with the same period.
 - Cancelled orders are not counted.
+
+## Reports
+
+`/reports` adds up the stored orders for the days that the reader chooses. The database makes the sums and the page only arranges them (`PivotTable`), so another arrangement needs no new answer.
+
+| Service, under `Services/Reports/` | Right | A row of the answer |
+| --- | --- | --- |
+| `Orders` | `Orders:View` | A day, a status and a way of paying: how many orders, and their total with tax |
+| `Products` | `Orders:View` and `Products:View` | A month and a product with its category: how often, how many and the amount before tax. Deleted products are one row |
+
+- `From` and `To` are days of the reader and both belong to the report. `TimeZone` is required. Cancelled orders are counted only with `WithCancelled`.
+- More than 20,000 rows are refused, and never cut off without a word.
+- The report, its period and its arrangement stand in the address and can be saved as a view. A period such as "last 90 days" moves on with the days.
+- The page writes the CSV file itself. It holds only sums and names no customer, so unlike the export of a list it is not in the audit log.

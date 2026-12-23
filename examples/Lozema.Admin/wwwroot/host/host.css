@@ -132,6 +132,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-query { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: flex-start; }
 .host-query > .lz-query { flex: 3 1 16rem; min-inline-size: 0; }
 .host-query > .lz-field { flex: 1 1 9rem; }
+/* A choice that would look lost across the whole page. */
+.host-query > .host-narrow { flex: 1 1 9rem; max-inline-size: 24rem; }
 /* In line with the fields, below their names. */
 .host-query > .host-query-end { margin-block-start: calc(1lh + var(--lozema-space-1)); }
 .host-group-of { color: var(--lozema-text-secondary); }
