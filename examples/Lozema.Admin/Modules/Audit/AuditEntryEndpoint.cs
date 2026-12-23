@@ -13,6 +13,27 @@ public sealed class AuditEntryEndpoint : ServiceEndpoint
     public Task<ListResponse<AuditEntryRow>> List(IDbConnection connection, ListRequest request, [FromServices] IAuditEntryListHandler handler,
         CancellationToken cancellationToken) => handler.ListAsync(connection, request, cancellationToken);
 
+    [HttpPost, AuthorizeList(typeof(AuditEntryRow))]
+    public Task<FileContentResult> Export(IUnitOfWork uow, ExportRequest request, [FromServices] IAuditEntryListHandler handler, [FromServices] ListExport export,
+        [FromServices] AuditNamesReader reader, [FromServices] ITextLocalizer texts, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(export);
+        ArgumentNullException.ThrowIfNull(reader);
+        var fields = AuditEntryRow.Fields;
+        var names = reader.Read();
+        return export.WriteAsync(uow, request, handler, "audit-log",
+        [
+            new(fields.Time.GetTitle(texts), entry => entry.Time),
+            new(fields.Username.GetTitle(texts), entry => entry.Username ?? AuditTexts.Server.ToString(texts)),
+            new(fields.Action.GetTitle(texts), entry => names.Actions.GetValueOrDefault(entry.Action!) ?? entry.Action),
+            new(fields.RecordType.GetTitle(texts), entry => names.Types.GetValueOrDefault(entry.RecordType!)?.Name ?? entry.RecordType),
+            new(fields.RecordId.GetTitle(texts), entry => entry.RecordId),
+            new(fields.RecordName.GetTitle(texts), entry => entry.RecordName),
+            new(AuditTexts.Change.ToString(texts), entry => string.Join("\n", (entry.Changes ?? []).Select(change => names.Describe(entry.RecordType!, change)))),
+            new(fields.IPAddress.GetTitle(texts), entry => entry.IPAddress),
+        ], cancellationToken);
+    }
+
     /// <summary>The people who have an entry, by name, for the filter.</summary>
     [HttpPost, AuthorizeList(typeof(AuditEntryRow))]
     public ListResponse<AuditPerson> People(IDbConnection connection, ServiceRequest request) => new()

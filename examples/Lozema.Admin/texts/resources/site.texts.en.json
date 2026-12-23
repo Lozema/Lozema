@@ -336,9 +336,9 @@
       "NotBuilt": "Not built yet.",
       "TextsNote": "Works. Other servers show changed texts after a restart.",
       "AuditLog": "Audit log",
-      "AuditNote": "Works, with filters and the values before and after a change. The daily chart, export and how long entries are kept are missing.",
-      "ProductsNote": "Searching, filters, details, and changing the status of several products or deleting them work. Export and a phone layout are missing.",
-      "OrdersNote": "The list, the steps of an order and cancelling work. Export, opening a row in the list and a phone layout are missing.",
+      "AuditNote": "Works, with filters and the values before and after a change, and with export. The daily chart and how long entries are kept are missing.",
+      "ProductsNote": "Searching, filters, details, export, and changing the status of several products or deleting them work. A phone layout is missing.",
+      "OrdersNote": "The list, the steps of an order, cancelling and export work. Opening a row in the list and a phone layout are missing.",
       "PeopleNote": "Accounts, roles and rights work. Invitations by email and a phone layout are missing.",
       "ProductPageNote": "Adding and editing work in both layouts, tabs and classic. Pictures and history are missing, and the proposed fields wait for the owner's decision.",
       "DashboardNote": "The figures, latest orders, best-selling categories and products to restock are real. The sales chart is missing."
@@ -381,14 +381,24 @@
       "PermissionChange": "Rights changed",
       "PasswordChanged": "Password changed",
       "TwoFactorEnabled": "Two-step sign-in on",
-      "TwoFactorDisabled": "Two-step sign-in off"
+      "TwoFactorDisabled": "Two-step sign-in off",
+      "Export": "Exported"
     },
     "AuditFields": {
       "Roles": "Role",
       "Rights": "Permission",
       "GrantedRights": "Permission given",
       "RefusedRights": "Permission refused",
-      "RecoveryCodes": "Recovery codes"
+      "RecoveryCodes": "Recovery codes",
+      "ExportedRecords": "Records exported",
+      "ExportFormat": "File type"
+    },
+    "Export": {
+      "Export": "Export",
+      "ToExcel": "Excel file",
+      "ToCsv": "CSV file",
+      "Done": "Downloaded: {0}",
+      "TooMany": "The list is longer than {0} records. Narrow the search or the period, then export."
     },
     "Products": {
       "Title": "Products",

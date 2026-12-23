@@ -43,12 +43,12 @@ public static class ModuleStates
     public static readonly LocalText DashboardNote = "الأرقام وأحدث الطلبات وأعلى الفئات والمنتجات التي تحتاج توريدًا حقيقية. ينقصها الرسم البياني للمبيعات.";
     public static readonly LocalText Products = "المنتجات";
     public static readonly LocalText Orders = "الطلبات";
-    public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها. ينقصها التصدير وتخطيط الهاتف.";
-    public static readonly LocalText OrdersNote = "تعمل القائمة وخطوات الطلب وإلغاؤه. ينقصها التصدير وفتح الصف داخل القائمة وتخطيط الهاتف.";
+    public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها والتصدير. ينقصها تخطيط الهاتف.";
+    public static readonly LocalText OrdersNote = "تعمل القائمة وخطوات الطلب وإلغاؤه والتصدير. ينقصها فتح الصف داخل القائمة وتخطيط الهاتف.";
     public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
     public static readonly LocalText PeopleNote = "تعمل الحسابات والأدوار والصلاحيات. تنقصها الدعوة بالبريد وتخطيط الهاتف.";
     public static readonly LocalText AuditLog = "سجل التدقيق";
-    public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده. ينقصه الرسم اليومي والتصدير ومدة الحفظ.";
+    public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده والتصدير. ينقصه الرسم اليومي ومدة الحفظ.";
     public static readonly LocalText ProductPage = "صفحة المنتج";
     public static readonly LocalText ProductPageNote = "تعمل الإضافة والتعديل بالتخطيطين، تبويبات وكلاسيكي. تنقصها الصور والسجل، وتنتظر الحقول المقترحة قرار المالك.";
     public static readonly LocalText Texts = "اللغة والنصوص";
