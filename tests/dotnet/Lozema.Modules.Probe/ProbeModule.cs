@@ -12,16 +12,16 @@ public sealed class ProbeModule : LozemaModule
             .Page("", "See", (request, context, _) => Task.FromResult(new ModuleView("Probe", $"<p>{context.Caller.Name}: {request["say"]}</p>")))
             .Page("open", null, (_, context, _) => Task.FromResult(new ModuleView("Open", $"<p>{string.Join(',', context.Caller.Rights)}</p>") { Scripts = ["probe.js"] }))
             .Page("problem", null, (_, _, _) => throw new ModuleProblem("Something to put right."))
-            .Page("broken", null, (_, _, _) => throw new InvalidOperationException("secret detail"))
+            .Page("broken", null, (_, _, _) => throw new InvalidOperationException("inner detail"))
             .Action("echo", "Do", (request, _, _) => Task.FromResult<object?>(request.Body))
             .Action("problem", null, (_, _, _) => throw new ModuleProblem("The name is missing.", "name"))
-            .Action("broken", null, (_, _, _) => throw new InvalidOperationException("secret detail"))
+            .Action("broken", null, (_, _, _) => throw new InvalidOperationException("inner detail"))
             // It does not listen when it is asked to stop.
             .Action("slow", null, async (_, _, _) => { await Task.Delay(TimeSpan.FromSeconds(20), CancellationToken.None); return null; })
             .Action("tell", null, async (request, context, cancellationToken) => { await context.Events.PublishAsync("told", request.Body, cancellationToken); return null; })
             .Action("sql", null, async (request, context, cancellationToken) => await context.Database.RunAsync([ModuleCommand.Of(request.Read<Command>().Sql)], cancellationToken))
             .Part(ModulePlaces.Home, "part", "See", (_, _, _) => Task.FromResult(new ModuleView("Probe part", $"<p>from the module</p>")))
-            .Part(ModulePlaces.Home, "broken", null, (_, _, _) => throw new InvalidOperationException("secret detail"))
+            .Part(ModulePlaces.Home, "broken", null, (_, _, _) => throw new InvalidOperationException("inner detail"))
             .On("core/administration.role/*", (happened, context, cancellationToken) => WriteAsync(context, $"{happened.Name} {happened.Read<CoreRecordEvent>().RecordId}", cancellationToken))
             .On("test.other/told", (happened, context, cancellationToken) => WriteAsync(context, "heard", cancellationToken));
     }

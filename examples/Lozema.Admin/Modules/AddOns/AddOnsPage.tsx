@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { Badge, Button, Callout, Checkbox, ConfirmDialog, EmptyState, Field, FileUpload, RelativeTime, showToast, Skeleton, StatusDot, Toasts } from '@lozema/react';
+import { Badge, Button, Callout, ConfirmDialog, EmptyState, Field, FileUpload, RelativeTime, showToast, Skeleton, StatusDot, Toasts } from '@lozema/react';
 import { KeyValueList } from '@lozema/react/content';
 import { getCookie, resolveUrl, stringFormat, type ServiceError, type ServiceResponse } from '@serenity-is/corelib';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -165,7 +165,11 @@ function AddOns() {
         <ConfirmDialog open danger title={stringFormat(text('RemoveAsk'), asked.addOn.Name)} confirmText={text(isErasing ? 'RemoveAndErase' : 'Remove')} onCancel={close}
           onConfirm={async () => { await run('Remove', asked.addOn, 'Removed', { EraseData: isErasing }); close(); }}>
           <p>{text('RemoveHelp')}</p>
-          <Checkbox label={text('Erase')} hint={text('EraseHelp')} checked={isErasing} onChange={setErasing} />
+          {/* Without the component: with this page a fourth folder would use it, and every page would load all choice controls. */}
+          <label className="lz-check">
+            <input type="checkbox" className="lz-check-box" checked={isErasing} onChange={event => setErasing(event.target.checked)} aria-describedby="erase-help" />
+            <span className="lz-check-text">{text('Erase')}<small className="lz-field-hint" id="erase-help">{text('EraseHelp')}</small></span>
+          </label>
         </ConfirmDialog>
       ) : null}
       {dialog}

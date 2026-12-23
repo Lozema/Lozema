@@ -147,7 +147,7 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
         using (var answer = await AdminServer.CallAsync(admin, $"/m/{id}/broken"))
         {
             Assert.Equal(HttpStatusCode.BadGateway, answer.StatusCode);
-            Assert.DoesNotContain("secret", await answer.Content.ReadAsStringAsync(Now), StringComparison.Ordinal);
+            Assert.DoesNotContain("inner detail", await answer.Content.ReadAsStringAsync(Now), StringComparison.Ordinal);
         }
         var started = DateTime.UtcNow;
         using (var answer = await AdminServer.CallAsync(admin, $"/m/{id}/slow"))
@@ -164,12 +164,12 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
         {
             var text = await page.Content.ReadAsStringAsync(Now);
             Assert.Equal(HttpStatusCode.BadGateway, page.StatusCode);
-            Assert.DoesNotContain("secret", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("inner detail", text, StringComparison.Ordinal);
             Assert.Contains("lz-shell", text, StringComparison.Ordinal);
         }
         var parts = await admin.GetStringAsync(new Uri("/m/parts/home", UriKind.Relative), Now);
         Assert.Contains("from the module", parts, StringComparison.Ordinal);
-        Assert.DoesNotContain("secret", parts, StringComparison.Ordinal);
+        Assert.DoesNotContain("inner detail", parts, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -17,17 +17,22 @@ namespace Lozema.Admin.Tests;
 /// <summary>Rules for every page and every service at once. A new one is part of these tests without anyone adding it.</summary>
 public sealed partial class SecurityTests(AdminServer server)
 {
-    /// <summary>Open to everyone who is signed in: the first page, what belongs to the person, and the search, which looks for rights itself.</summary>
-    private static readonly string[] ForEveryone = ["/", "/account/", "/search"];
+    /// <summary>Open to everyone who is signed in: the first page, what belongs to the person, and the search and the parts of modules, which look for rights themselves.</summary>
+    private static readonly string[] ForEveryone = ["/", "/account/", "/search", "/m/parts/"];
 
     /// <summary>Forms that a visitor sends before signing in. The page of an invitation answers "not found" without a valid link (InvitationTests).</summary>
     private static readonly string[] ForVisitors = ["/account/sign-in", "/account/second-step", "/account/language", "/account/invitation"];
+
+    /// <summary>Scripts and styles of modules, which hold nothing secret. Without a module there is none; ModuleTests asks for real ones, and for those that must not come.</summary>
+    private const string FilesOfModules = "/m/1/files/1/1";
+    /// <summary>The page of a module that is not installed. Its rights are tried with a real module in ModuleTests.</summary>
+    private const string PageOfModule = "/m/1/1";
 
     /// <summary>SEC-05 for pages. AccessTests does the same for services.</summary>
     [Fact]
     public async Task Every_page_refuses_visitors_and_people_without_rights()
     {
-        var pages = Endpoints("GET").Where(path => !ForVisitors.Contains(path)).ToList();
+        var pages = Endpoints("GET").Where(path => !ForVisitors.Contains(path) && path != FilesOfModules).ToList();
         Assert.Contains("/people", pages);
         using var visitor = server.Browser();
         using var person = await server.SignedInAsync(AdminServer.WithoutRights);
@@ -39,7 +44,7 @@ public sealed partial class SecurityTests(AdminServer server)
             if (path == "/" || ForEveryone.Skip(1).Any(start => path.StartsWith(start, StringComparison.Ordinal)))
                 continue;
             using var answer = await person.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
-            Assert.True(answer.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Redirect, $"{path} without rights: {answer.StatusCode}");
+            Assert.True(answer.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Redirect || (path == PageOfModule && answer.StatusCode == HttpStatusCode.NotFound), $"{path} without rights: {answer.StatusCode}");
         }
     }
 

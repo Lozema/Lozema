@@ -62,6 +62,8 @@ export default async function start(project: TestProject) {
     ASPNETCORE_URLS: `http://127.0.0.1:${port}`,
     ASPNETCORE_HTTPS_PORT: '443',
     Lozema_Modules__TrustedPublishers__Example: fs.readFileSync(path.join(made, 'trusted.public.pem'), 'utf8'),
+    /* All tests sign in from one address. AccountTests tries the limit. */
+    Lozema_AccountRateLimit__Enabled: 'false',
     Lozema_UseForwardedHeaders: 'true',
     Lozema_Database__AllowDemoData: 'true',
     Lozema_AdminPassword: password,
