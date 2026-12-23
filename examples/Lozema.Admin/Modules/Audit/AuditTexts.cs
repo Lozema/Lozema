@@ -44,6 +44,11 @@ public static class AuditActionTexts
     public static readonly LocalText TwoFactorDisabled = "إيقاف الدخول بخطوتين";
     public static readonly LocalText SessionsRevoked = "إنهاء جلسات";
     public static readonly LocalText Export = "تصدير";
+    public static readonly LocalText ModuleInstall = "تثبيت وحدة";
+    public static readonly LocalText ModuleActivate = "تشغيل وحدة";
+    public static readonly LocalText ModuleDeactivate = "إيقاف وحدة";
+    public static readonly LocalText ModuleRemove = "إزالة وحدة";
+    public static readonly LocalText ModuleErase = "إزالة وحدة وبياناتها";
 }
 
 /// <summary>Fields that entries name and no table has.</summary>
@@ -59,6 +64,9 @@ public static class AuditFieldTexts
     public static readonly LocalText ExportFormat = "نوع الملف";
     public static readonly LocalText Pictures = "الصور";
     public static readonly LocalText PictureOrder = "ترتيب الصور";
+    public static readonly LocalText ModuleVersion = "إصدار الوحدة";
+    /// <summary>Not a field: the name for a module as the thing that was changed.</summary>
+    public static readonly LocalText Module = "وحدة";
     public static readonly LocalText Stock = "الموجود";
     public static readonly LocalText OrderedGoods = "المنتجات";
     public static readonly LocalText ShippedGoods = "شُحن";

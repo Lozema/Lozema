@@ -1,4 +1,5 @@
 using System.Reflection;
+using Lozema.Admin.AddOns;
 using Lozema.Admin.Host.Services;
 
 namespace Lozema.Admin.Audit;
@@ -43,7 +44,10 @@ public sealed class AuditNamesReader(ITypeSource types, IPermissionKeyLister rig
             // The log itself is there too, because its export has an entry.
             .Where(type => !type.IsAbstract && (type == typeof(AuditEntryRow) || type.GetCustomAttribute<DataAuditLogAttribute>() is { Value: true }))
             .Select(type => (IRow)Activator.CreateInstance(type)!)
-            .ToDictionary(row => row.GetFields().RowIdentifier, NamesOf);
+            .Select(row => KeyValuePair.Create(row.GetFields().RowIdentifier, NamesOf(row)))
+            // The tables of modules are not known to the framework, so they have no row type.
+            .Append(new(AdminModuleHost.RecordType, new() { Name = AuditFieldTexts.Module.ToString(texts), Fields = new Dictionary<string, string>(), Values = new Dictionary<string, IReadOnlyDictionary<string, string>>() }))
+            .ToDictionary();
         // A hold names a type of records by its key.
         names[AuditHoldRow.Fields.RowIdentifier].Values[nameof(AuditHoldRow.RecordType)] = names.ToDictionary(type => type.Key, type => type.Value.Name);
         return new()

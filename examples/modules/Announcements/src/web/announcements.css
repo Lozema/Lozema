@@ -1,0 +1,2 @@
+/* Only what the design does not have. Colors and sizes are always variables of the design, so every theme fits. */
+.example-announcements-text { white-space: pre-line; overflow-wrap: anywhere; }

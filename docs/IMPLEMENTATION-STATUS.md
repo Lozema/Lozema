@@ -76,6 +76,19 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/`, `Modules/Audit/`, `Modules/Sales/`, `Modules/Dashboard/`, `Modules/Settings/` | AD-05.1, then the pages of AD-05.2, AD-02.3, AD-04.2, AD-04.1 | IM-05.3 for the screens |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
 
+## Module system
+
+Ordered by the owner on 2026-12-23, beside the 54 tasks and not counted among them. Four phases, each in its own pull request. Everything for developers is in [modules/README.md](modules/README.md).
+
+| Phase | State | Evidence or what is missing |
+| --- | --- | --- |
+| 1 Development kit | Done | `src/Lozema.Modules*`, `examples/modules/`, `examples/Lozema.Admin/Modules/AddOns/`; `tests/dotnet/Lozema.Modules.Tests`, `ModuleTests.cs`, `tests/app/modules.test.ts`, `tests/modules/scaffold.mjs` |
+| 2 Updates and rollback | Waiting for phase 1 | - |
+| 3 Sandbox and permissions | Waiting for phase 2 | Until then only modules of trusted publishers can be installed, and they run with the rights of the application |
+| 4 Feature flags and remote configuration | Waiting for phase 3 | This repository gets the public interfaces only |
+
+Commercial modules and the owner's console never enter this repository. They wait for private repositories, see [OWNER-BLOCKERS.md](OWNER-BLOCKERS.md).
+
 ## Not real yet
 
 - The preview in `study/v1/haly-theme` is a prototype: its data, permissions, uploads and saving are simulated.
