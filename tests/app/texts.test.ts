@@ -74,10 +74,14 @@ describe.each(LANGUAGES)('%s', lang => {
     /* Nothing is read while somebody writes, because new rows would close the cell. */
     await page.locator('.slick-row').first().locator('.slick-cell').nth(1).dblclick();
     await page.locator('.lz-cell-input').fill('...');
-    await view.evaluate(at => { at.scrollTop = at.scrollHeight; });
-    await page.waitForTimeout(300);
+    /* Safari shows what was typed a moment later, and goes back to the cell for it. Who scrolls after that stays at the end. */
+    await expect.poll(async () => {
+      await view.evaluate(at => { at.scrollTop = at.scrollHeight; });
+      await page.waitForTimeout(300);
+      return view.evaluate(at => at.scrollHeight - at.clientHeight - at.scrollTop);
+    }, { timeout: 5000 }).toBeLessThan(2);
     expect([await loaded(), await page.locator('.lz-cell-input').inputValue()]).toEqual([first, '...']);
-    /* The key itself: `press` of a locator takes the focus again first, and Safari then scrolls back to the cell, where nothing more is to be read. */
+    /* The key itself: `press` of a locator takes the focus again first, which may scroll. */
     expect(await page.evaluate(() => document.activeElement?.className)).toContain('lz-cell-input');
     await page.keyboard.press('Escape');
     await expect.poll(loaded).toBeGreaterThan(first);
