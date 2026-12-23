@@ -72,7 +72,7 @@
   min-inline-size: var(--lozema-space-4);
   padding-inline: 2px;
   border-radius: var(--lozema-radius-full);
-  background: var(--lozema-danger-action-bg);
+  background: var(--lozema-count-bg);
   color: var(--lozema-danger-on-action);
   font-size: var(--lozema-tiny-size);
   font-weight: 600;
