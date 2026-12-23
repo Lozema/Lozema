@@ -1,6 +1,6 @@
 import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { launch } from '../lib/browser.mjs';
+import { isChromium, launch } from '../lib/browser.mjs';
 import { openExample } from '../lib/example.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -25,6 +25,8 @@ const readable = (value: string | number | boolean, type: string, lang: 'ar' | '
   return type === 'date' ? (MOMENTS[value] ?? value.split('-').toReversed().join('/')) : value;
 };
 
+/* How far a letter may stand from its place, in px. Firefox and Safari round the place of each letter, Safari to whole pixels. The narrowest letter is wider than this, so letters in another order are still found. */
+const ROOM = isChromium ? 0.5 : 1.5;
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
@@ -39,7 +41,7 @@ afterAll(async () => {
 describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   test('132 pairs and 24 empty ones: old first, arrow to the new one, and every value as if it stood alone', async () => {
     const page = await openExample(browser, server, 'change-pairs', lang, { viewport: { width: 1200, height: 900 } });
-    const result = await page.evaluate(rtl => {
+    const result = await page.evaluate(({ rtl, room }) => {
       const box = (e: Element) => e.getBoundingClientRect();
       /* Where each letter stands, measured from the first edge of its value. */
       const letters = (bdi: Element) => {
@@ -52,8 +54,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           return range.getBoundingClientRect().left - left;
         });
       };
-      /* Each browser rounds the place of a letter in its own way, Safari to whole pixels. */
-      const isSame = (here: number[], there: number[]) => here.length === there.length && here.every((x, i) => Math.abs(x - there[i]!) < 1.5);
+      const isSame = (here: number[], there: number[]) => here.length === there.length && here.every((x, i) => Math.abs(x - there[i]!) < room);
       const alone = new Map([...document.querySelectorAll<HTMLElement>('.lib-alone > li')].map(li => [li.dataset['value']!, letters(li.firstElementChild!)]));
       const isBefore = (a: Element, b: Element) => (rtl ? box(a).left >= box(b).right - 1 : box(a).right <= box(b).left + 1);
       const problems: string[] = [];
@@ -73,7 +74,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
         if (!after && !second.textContent) say('removed is not said');
       }
       return { count: pairs.length, problems };
-    }, lang === 'ar');
+    }, { rtl: lang === 'ar', room: ROOM });
     expect(result).toEqual({ count: 156, problems: [] });
     await page.close();
   });
@@ -89,7 +90,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
         return Action === 'Insert' ? { field, only: to } : { field, from, to };
       }),
     );
-    const { shown, problems } = await page.evaluate(rtl => {
+    const { shown, problems } = await page.evaluate(({ rtl, room }) => {
       const box = (e: Element) => e.getBoundingClientRect();
       const letters = (bdi: Element) => {
         const text = bdi.firstChild!;
@@ -101,7 +102,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           return range.getBoundingClientRect().left - left;
         });
       };
-      const isSame = (here: number[], there: number[]) => here.length === there.length && here.every((x, i) => Math.abs(x - there[i]!) < 1.5);
+      const isSame = (here: number[], there: number[]) => here.length === there.length && here.every((x, i) => Math.abs(x - there[i]!) < room);
       const isBefore = (a: Element, b: Element) => (rtl ? box(a).left >= box(b).right - 1 : box(a).right <= box(b).left + 1);
       const found: string[] = [];
       /* Arabic numbers carry a hidden direction mark. */
@@ -118,7 +119,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           alone.remove();
           if (!isSame(here, there)) found.push(`${field}: a value is changed by its place, ${here.map(Math.round).join(' ')} instead of ${there.map(Math.round).join(' ')}`);
           /* Numbers, dates, codes and phone numbers run from left to right in both languages. */
-          if (!/\p{L}/u.test(bdi.textContent!) && here.some((x, i) => i > 0 && x < here[i - 1]! - 1)) found.push(`${field}: ${bdi.textContent} is turned around`);
+          if (!/\p{L}/u.test(bdi.textContent!) && here.some((x, i) => i > 0 && x < here[i - 1]! - (room > 1 ? 1 : 0))) found.push(`${field}: ${bdi.textContent} is turned around`);
         }
         const parts = [...root.querySelectorAll(':scope > :not(.lz-sr)')];
         if (parts.length === 0) return { field, secret: root.classList.contains('lz-change-none') };
@@ -129,7 +130,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
         return { field, from: first.tagName === 'DEL' ? seen(first) : null, to: second.tagName === 'INS' ? seen(second) : null };
       });
       return { shown: all, problems: found };
-    }, lang === 'ar');
+    }, { rtl: lang === 'ar', room: ROOM });
     expect(problems).toEqual([]);
     expect(shown).toEqual(expected);
     await page.close();

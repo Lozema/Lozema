@@ -145,15 +145,23 @@ test.concurrent('a form that comes later is repaired too, and a disabled button 
 });
 
 for (const { lang } of LANGUAGES)
-  /* Only Chromium can be sent the events of an Arabic keyboard. */
-  test.runIf(isChromium)(`a date is typed in either digits, ${lang}`, { concurrent: true }, async () => {
+  test.concurrent(`a date is typed in either digits, ${lang}`, async () => {
     const page = await open('bridge-fields', lang);
     const field = page.locator('.field:nth-child(10) input');
-    const keys = await page.context().newCDPSession(page);
+    /* Playwright has no Arabic keys: these are the events that a real one sends. The other browsers cannot be sent them from outside, so there the page makes them. */
+    const session = isChromium ? await page.context().newCDPSession(page) : null;
+    const press = async (key: string) => {
+      if (session) for (const type of ['keyDown', 'keyUp'] as const) await session.send('Input.dispatchKeyEvent', { type, key, ...(type === 'keyDown' && { text: key }) });
+      else
+        await field.evaluate((input, letter) => {
+          const send = (type: string, code: number) => input.dispatchEvent(new KeyboardEvent(type, { key: letter, charCode: code, keyCode: code, bubbles: true, cancelable: true }));
+          if (send('keydown', 0) && send('keypress', letter.charCodeAt(0))) document.execCommand('insertText', false, letter);
+          send('keyup', 0);
+        }, key);
+    };
     for (const [typed, shown] of [['٥١٢٢٠٢٦', '05/12/2026'], ['5122026', '05/12/2026'], ['۲۲/۱۲/۲۰۲۶', '22/12/2026']] as const) {
       await field.fill('');
-      /* Playwright has no Arabic keys: these are the events that a real one sends. */
-      for (const key of typed) for (const type of ['keyDown', 'keyUp'] as const) await keys.send('Input.dispatchKeyEvent', { type, key, ...(type === 'keyDown' && { text: key }) });
+      for (const key of typed) await press(key);
       expect([typed, await field.inputValue()]).toEqual([typed, shown]);
     }
     await field.fill('');

@@ -204,10 +204,15 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
 
   test('copying keeps the order of the value and says when the browser refuses', async () => {
     const page = await open(lang, { permissions: ['clipboard-read', 'clipboard-write'] });
+    /* Safari lets a page read the clipboard only after a question to the person, so there the test looks at what is written. */
+    await page.evaluate(() => {
+      const write = navigator.clipboard.writeText.bind(navigator.clipboard);
+      navigator.clipboard.writeText = value => write(value).then(() => void (document.body.dataset['copied'] = value));
+    });
     const copy = page.getByRole('button', { name: w.code });
     await copy.click();
     await page.getByRole('tooltip', { name: w.copied }).or(page.getByRole('tooltip').getByText(w.copied)).waitFor();
-    /* Safari reads the clipboard only after a question to the person. */
+    expect(await page.locator('body').getAttribute('data-copied')).toBe('FU-1007');
     if (engine !== 'webkit') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('FU-1007');
     await page.evaluate(() => {
       navigator.clipboard.writeText = () => Promise.reject(new Error('blocked'));

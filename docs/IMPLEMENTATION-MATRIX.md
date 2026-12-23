@@ -87,7 +87,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | Task | Component | In pages | Backend | Tested | Staging | State | Missing or to know |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **QA-01.1** Full automated run from a clean checkout | n/a | n/a | n/a | Part | n/a | In progress | CI does it on every change; the written record comes at the end |
-| **QA-02.1** Checks by people, devices and screen readers | n/a | n/a | n/a | No | n/a | Needs people | Firefox and WebKit run automatically soon; real devices and screen readers need people |
+| **QA-02.1** Checks by people, devices and screen readers | n/a | n/a | n/a | No | n/a | Needs people | The tests of the components run in Firefox and WebKit (Safari) too, on request and before a release; real devices and screen readers need people |
 | **QA-02.2** Picture comparison with the baseline | n/a | n/a | n/a | Part | n/a | In progress | Components are compared on every change. The pages of the application are not |
 | **QA-03.1** Speed, security and license checks | n/a | n/a | n/a | Part | n/a | In progress | Speed of the pages, and proof for each of the 20 security controls in one list |
 | **QA-05.1** Branding and naming audit | n/a | n/a | n/a | Part | n/a | In progress | Pages, all 1,030 texts, exports and packages were read, see `study/v1/results/branding/`. A person still looks at the pictures, in the one visual review |
