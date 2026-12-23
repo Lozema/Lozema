@@ -1,9 +1,10 @@
 using Lozema.Admin.Administration;
+using Lozema.Admin.Audit;
 
 namespace Lozema.Admin.Host.Identity;
 
 /// <summary>Creates the first administrator. No migration does it, so no account with a known password ever exists.</summary>
-public sealed class FirstAdministrator(ISqlConnections connections, IPasswordHashService hashes, IPasswordStrengthValidator strength)
+public sealed class FirstAdministrator(ISqlConnections connections, IPasswordHashService hashes, IPasswordStrengthValidator strength, AuditLog log)
 {
     /// <summary>Returns the password: the given one, or a new random one when none is given.</summary>
     public string Create(string username, string? password)
@@ -38,6 +39,9 @@ public sealed class FirstAdministrator(ISqlConnections connections, IPasswordHas
             InsertUserId = UserRow.SystemUserId,
         });
         connection.Insert(new UserRoleRow { UserId = (int)userId!.Value, RoleId = role.RoleId });
+        var stored = AuditLog.Read(connection, new UserRow(), userId.Value)!;
+        log.Write(connection, AuditActions.Insert, stored,
+            [.. AuditLog.Compare(null, stored), .. FieldChange.OfList("Roles", [], [RoleKeys.Administrator])]);
         work.Commit();
         return password;
     }

@@ -83,7 +83,7 @@ public sealed partial class LanguageTests(AdminServer server)
         Assert.True(missing.Count == 0, "No English text for:\n" + string.Join('\n', missing));
 
         // The other way round: a text that exists only in English would show in Arabic pages.
-        string[] applicationParts = ["Site.", "Db.Administration.", "Permission.", "Navigation."];
+        string[] applicationParts = ["Site.", "Db.Administration.", "Db.Audit.", "Permission.", "Navigation."];
         var onlyEnglish = keys.Except(own).Where(key => applicationParts.Any(part => key.StartsWith(part, StringComparison.Ordinal))).Order().ToList();
         Assert.True(onlyEnglish.Count == 0, "No Arabic text for:\n" + string.Join('\n', onlyEnglish));
     }
