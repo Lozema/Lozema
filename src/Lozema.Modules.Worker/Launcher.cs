@@ -22,6 +22,9 @@ internal static class Launcher
         Kernel.Must(Kernel.SetLimit(4, new(0)), "the limit for core files");
         Kernel.Must(Kernel.SetLimit(1, new(0)), "the limit for writing files");
         Kernel.Must(Kernel.SetLimit(7, new(128)), "the limit for open files");
+        // The next limit counts the whole stack of each thread, used or not. Without a size of its own that would be the size that this server gives, and
+        // the same module would end on one server and run on another.
+        Kernel.Must(Kernel.SetLimit(3, new(StackKilobytes << 10)), "the size of stacks");
         // Everything that can be written to counts, also the stacks of threads. .NET needs a part beside its heap.
         Kernel.Must(Kernel.SetLimit(2, new((ulong)(memoryMegabytes + OwnMegabytes) << 20)), "the limit for memory");
         // The application and the database come first when the processor is busy. This is worth nothing more than that, so no matter if it fails.
@@ -33,6 +36,9 @@ internal static class Launcher
         _ = Kernel.Execute(dotnet, [dotnet, "exec", worker, "run", null], environment);
         Kernel.Must(-1, "the start of the worker");
     }
+
+    /// <summary>As much as .NET takes where the system does not say.</summary>
+    private const ulong StackKilobytes = 1536;
 
     /// <summary>What .NET uses for itself.</summary>
     public const int OwnMegabytes = 192;

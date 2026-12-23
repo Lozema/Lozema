@@ -137,6 +137,17 @@ public sealed class ModuleIsolationTests(HostileModule hostile) : IClassFixture<
         static async Task<string> Retry(ModuleTestHost host) => await TryAsync(host, "nothing", company: 3);
     }
 
+    [Fact]
+    public async Task Its_threads_leave_it_the_memory_that_it_was_promised()
+    {
+        await using var host = await HostileModule.StartAsync();
+        Assert.Equal("done", await TryAsync(host, "ordinary-threads", number: 60));
+        // The space for the stack of a thread counts in full. When its size came from the server, a few threads more ended the module.
+        Assert.Equal("done", await TryAsync(host, "memory", number: 60));
+        var one = Assert.Single(ProcessesOf(host).Running);
+        Assert.Matches(@"Max stack size\s+1572864\s+1572864 ", await File.ReadAllTextAsync($"/proc/{one.ProcessId}/limits", TestContext.Current.CancellationToken));
+    }
+
     // Calls ---------------------------------------------------------------------------------------------------------------------------------------
 
     [Fact]
