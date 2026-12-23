@@ -11,6 +11,7 @@
     "./react": { "types": "./react/index.ts", "default": "./dist/lozema-bridge-react.js" },
     "./global.js": "./dist/lozema-bridge.global.js",
     "./styles.css": "./dist/lozema-bridge.css",
+    "./print.css": "./dist/lozema-bridge-print.css",
     "./framework-rtl.css": "./dist/framework-rtl.css",
     "./framework-ltr.css": "./dist/framework-ltr.css"
   },
