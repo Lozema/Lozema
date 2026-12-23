@@ -33,7 +33,20 @@ public sealed class TestDatabase : IAsyncDisposable
         return await command.ExecuteScalarAsync() is T value ? value : default;
     }
 
-    public async ValueTask DisposeAsync() => await OnServerAsync($"DROP DATABASE {name} WITH (FORCE)");
+    /// <summary>The server cleans a new database by itself now and then, and the test user may not stop that. It takes a moment, so ask again.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        for (var tries = 1; ; tries++)
+            try
+            {
+                await OnServerAsync($"DROP DATABASE {name} WITH (FORCE)");
+                return;
+            }
+            catch (PostgresException error) when (error.SqlState == PostgresErrorCodes.InsufficientPrivilege && tries < 50)
+            {
+                await Task.Delay(200);
+            }
+    }
 
     private async Task OnServerAsync(string sql)
     {

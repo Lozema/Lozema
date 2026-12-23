@@ -50,6 +50,14 @@ public static class DashboardTexts
     public static readonly LocalText NoOrders = "لا توجد طلبات بعد.";
     public static readonly LocalText NoSales = "لا توجد مبيعات في هذه الفترة.";
     public static readonly LocalText EnoughStock = "المخزون كافٍ لكل المنتجات النشطة.";
+    public static readonly LocalText SalesOverTime = "المبيعات عبر الفترة";
+    public static readonly LocalText ThisPeriod = "هذه الفترة";
+    public static readonly LocalText PeriodBefore = "الفترة السابقة";
+    public static readonly LocalText ChartSummary = "المبيعات {0} من {1} طلبًا، وفي الفترة السابقة {2}.";
+    public static readonly LocalText Day = "اليوم";
+    public static readonly LocalText WeekFrom = "الأسبوع من";
+    public static readonly LocalText Month = "الشهر";
+    public static readonly LocalText Longer = "عرض آخر 12 شهرًا";
     public static readonly LocalText Failed = "تعذر عرض هذا الجزء";
     public static readonly LocalText Again = "إعادة المحاولة";
 }

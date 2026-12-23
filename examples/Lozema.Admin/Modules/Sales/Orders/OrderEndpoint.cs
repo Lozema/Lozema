@@ -21,6 +21,25 @@ public sealed class OrderEndpoint : ServiceEndpoint
     public Task<ListResponse<OrderRow>> List(IDbConnection connection, ListRequest request, [FromServices] IOrderListHandler handler,
         CancellationToken cancellationToken) => handler.ListAsync(connection, request, cancellationToken);
 
+    [HttpPost, AuthorizeList(typeof(OrderRow))]
+    public Task<FileContentResult> Export(IUnitOfWork uow, ExportRequest request, [FromServices] IOrderListHandler handler, [FromServices] ListExport export,
+        [FromServices] ITextLocalizer texts, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(export);
+        var fields = OrderRow.Fields;
+        var (statuses, payments) = (EnumNames.Of(typeof(OrderStatus), texts), EnumNames.Of(typeof(Payment), texts));
+        return export.WriteAsync(uow, request, handler, "orders",
+        [
+            new(fields.OrderId.GetTitle(texts), order => order.OrderId),
+            new(fields.CustomerName.GetTitle(texts), order => order.CustomerName),
+            new(fields.OrderDate.GetTitle(texts), order => order.OrderDate),
+            new(fields.LineCount.GetTitle(texts), order => order.LineCount),
+            new(fields.Status.GetTitle(texts), order => statuses[order.Status!]),
+            new(fields.Payment.GetTitle(texts), order => payments[order.Payment!]),
+            new(fields.Total.GetTitle(texts), order => order.Total),
+        ], cancellationToken);
+    }
+
     /// <summary>How many orders have each status, for the tabs above the list. The search and the dates do not change them.</summary>
     [HttpPost, AuthorizeList(typeof(OrderRow))]
     public OrderCountsResponse CountByStatus(IDbConnection connection)

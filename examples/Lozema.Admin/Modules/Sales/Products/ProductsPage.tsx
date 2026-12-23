@@ -4,6 +4,7 @@ import { Button, Callout, ConfirmDialog, Field, Icon, MenuButton, Select, showTo
 import { gridPageInit, stringFormat, type ListResponse, type RetrieveResponse, type ServiceResponse } from '@serenity-is/corelib';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ExportMenu } from '../../Shared/ExportMenu.tsx';
 import { ask, inPage, momentText, pageData, reader, say } from '../../Shared/page.tsx';
 import { categoryOf, ProductsGrid, StockText } from './ProductsGrid.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
@@ -131,6 +132,7 @@ function ProductsTop({ categories }: { categories: readonly Category[] }) {
         <Field label={say('Site.Products.Stock')}><Select items={list(page.StockStates)} value={filters.stock} placeholder={say('Site.Products.AllStock')} onChange={stock => change({ stock })} /></Field>
         <div className="host-filter-ends">
           {writeFilters(filters) ? <Button variant="quiet" onClick={() => change(NO_FILTERS)}>{say('Site.Products.Clear')}</Button> : null}
+          <ExportMenu service="Sales/Product/Export" request={() => grid.exportRequest()} />
           {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
         </div>
       </search>

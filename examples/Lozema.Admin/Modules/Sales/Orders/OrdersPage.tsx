@@ -1,9 +1,10 @@
 /** @jsxImportSource react */
 import { formatNumber } from '@lozema/core';
-import { Button, DatePicker, Field, Icon, SegmentedControl, TextInput } from '@lozema/react';
+import { Button, DatePicker, Field, Icon, SegmentedControl, TextInput, Toasts } from '@lozema/react';
 import { gridPageInit, serviceCall, type ServiceResponse } from '@serenity-is/corelib';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ExportMenu } from '../../Shared/ExportMenu.tsx';
 import { inPage, pageData, reader, say } from '../../Shared/page.tsx';
 import { NO_FILTERS, readFilters, writeFilters, type Filters, type PageData } from './orders.ts';
 import { OrdersGrid } from './OrdersGrid.tsx';
@@ -43,8 +44,12 @@ function OrderFilters() {
         <Field label={say('Site.Orders.Search')}><TextInput type="search" start={<Icon name="search" />} placeholder={say('Site.Orders.SearchHint')} value={filters.q} onChange={q => change({ q }, TYPING_MS)} /></Field>
         <Field label={say('Site.Orders.From')}><DatePicker value={filters.from} max={filters.to ?? undefined} onChange={(from, problem) => { if (!problem) change({ from }); }} /></Field>
         <Field label={say('Site.Orders.To')}><DatePicker value={filters.to} min={filters.from ?? undefined} onChange={(to, problem) => { if (!problem) change({ to }); }} /></Field>
-        {writeFilters(filters) ? <div className="host-filter-ends"><Button variant="quiet" onClick={() => change(NO_FILTERS)}>{say('Site.Orders.Clear')}</Button></div> : null}
+        <div className="host-filter-ends">
+          {writeFilters(filters) ? <Button variant="quiet" onClick={() => change(NO_FILTERS)}>{say('Site.Orders.Clear')}</Button> : null}
+          <ExportMenu service="Sales/Order/Export" request={() => grid.exportRequest()} />
+        </div>
       </search>
+      <Toasts />
     </>
   );
 }

@@ -33,6 +33,31 @@ public sealed class ProductEndpoint : ServiceEndpoint
     [HttpPost, AuthorizeList(typeof(ProductRow))]
     public Task<ListResponse<ProductRow>> List(IDbConnection connection, ListRequest request, [FromServices] IProductListHandler handler,
         CancellationToken cancellationToken) => handler.ListAsync(connection, request, cancellationToken);
+
+    [HttpPost, AuthorizeList(typeof(ProductRow))]
+    public Task<FileContentResult> Export(IUnitOfWork uow, ExportRequest request, [FromServices] IProductListHandler handler, [FromServices] ListExport export,
+        [FromServices] ITextLocalizer texts, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(export);
+        var fields = ProductRow.Fields;
+        var isEnglish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+        var (statuses, stocks) = (EnumNames.Of(typeof(ProductStatus), texts), EnumNames.Of(typeof(StockStates), texts));
+        return export.WriteAsync(uow, request, handler, "products",
+        [
+            new(fields.Code.GetTitle(texts), product => product.Code),
+            new(fields.ArabicName.GetTitle(texts), product => product.ArabicName),
+            new(fields.EnglishName.GetTitle(texts), product => product.EnglishName),
+            new(fields.CategoryId.GetTitle(texts), product => (isEnglish ? product.CategoryEnglishName : null) ?? product.CategoryArabicName),
+            new(fields.Status.GetTitle(texts), product => statuses[product.Status!]),
+            new(fields.Price.GetTitle(texts), product => product.Price),
+            new(fields.Cost.GetTitle(texts), product => product.Cost),
+            new($"{fields.TaxRate.GetTitle(texts)} %", product => product.TaxRate),
+            new(fields.Stock.GetTitle(texts), product => product.Stock),
+            new(fields.LowStockLimit.GetTitle(texts), product => product.LowStockLimit),
+            new(fields.StockState.GetTitle(texts), product => stocks[product.StockState!]),
+            new(fields.LastChanged.GetTitle(texts), product => product.LastChanged),
+        ], cancellationToken);
+    }
 }
 
 public interface IProductRetrieveHandler : IRetrieveHandlerAsync<ProductRow>;
