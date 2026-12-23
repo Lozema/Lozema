@@ -2,7 +2,7 @@
 
 All 54 build tasks, each with five separate states. A task is done only when everything its line in [build-tasks.json](../study/v1/results/build-tasks.json) asks for is there. A finished component does not make a feature complete.
 
-Read from the code, the tests and the deployment log at commit `6f135d9` on 2026-12-23. Whoever changes a state in a pull request changes the line here too.
+Read from the code, the tests and the deployment log at commit `c9cd6b8` on 2026-12-23. Whoever changes a state in a pull request changes the line here too.
 
 | Column | "Yes" means |
 | --- | --- |
@@ -12,9 +12,9 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | Tested | Automatic tests pass in CI: Chromium, and .NET with PostgreSQL 18. **No person has tested on real devices yet** (QA-02.1) |
 | Staging | It is in the build that runs at https://staging.lozema.com |
 
-"n/a": the task has no such side. **On staging only the sign-in page can be opened so far**, because the first accounts do not exist yet.
+"n/a": the task has no such side. **On staging only the sign-in page, the component library and the theme editor can be opened so far**, because the first accounts do not exist yet.
 
-**54 tasks:** 23 in progress, 25 done, 2 not started, 2 built, not published, 1 needs people, 1 blocked.
+**54 tasks:** 27 done, 25 in progress, 1 needs people, 1 blocked.
 
 ## Stage 6: foundation
 
@@ -71,7 +71,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-01.3** Arabic search in the database | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-02.1** Sign-in, sessions and account | n/a | Yes | Yes | Yes | Yes | Done | No reset of a forgotten password by email, because there is no mail server |
 | **AD-02.2** Second factor | n/a | Yes | Yes | Yes | Yes | Done | Passkeys are left for later by the plan |
-| **AD-02.3** Users, roles and permissions | n/a | Yes | Yes | Yes | Yes | In progress | Speed and filters among 500 people are not proven by a test |
+| **AD-02.3** Users, roles and permissions | n/a | Yes | Yes | Yes | Yes | In progress | Finding people among 500 is proven in `tests/app/findings.test.ts`; the speed of the page comes with QA-03.1 |
 | **AD-03.1** Arabic first response and language switch | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-03.2** Language and text manager | n/a | Yes | Yes | Yes | Yes | Done | Other servers show a changed text after a restart |
 | **AD-04.1** Dashboard | n/a | Yes | Yes | Yes | Yes | Done | - |
@@ -79,7 +79,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. A test of WF-3 in a real browser with the server is missing |
 | **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002 is proven in `tests/app/audit.test.ts` and still waits for the owner's confirmation |
-| **AD-05.3** Advanced admin patterns | n/a | No | No | No | No | Not started | Split view, report page, dashboard editor, background jobs |
+| **AD-05.3** Advanced admin patterns | n/a | Part | Part | Part | No | In progress | Report page (#122) and background jobs (#128) wait for their merge. Split view and dashboard editor follow |
 | **AD-05.4** Invitations and activity for each person | n/a | Yes | Yes | Yes | Part | Done | Invitations work with a copied link until a mail server is set. Sending is tested with a small server in the tests, never with a real one |
 
 ## Stage 10: quality
