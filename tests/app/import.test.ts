@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { open, sql } from './app.ts';
 
@@ -12,7 +13,7 @@ const WORDS = {
 };
 const AXE = fs.readFileSync(path.join(ROOT, 'node_modules/axe-core/axe.min.js'), 'utf8');
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch(); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 const problems = async (page: Page) => {

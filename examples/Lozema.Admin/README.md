@@ -147,6 +147,10 @@ There is no mail server at the start, and everything else works without one. `/s
 - `MailDelivery` looks every 15 seconds and tries again after 1, 5, 30, 120 and 480 minutes. Then the letter is marked as failed, and the page has a button to try again.
 - While sending is off, letters wait. Do not write another module's own way to send.
 
+## Usage report
+
+`/settings/usage-report` (right `Settings:System`) can agree to a short daily report about the installation. It is off, and without `UsageReport:Address` it cannot be turned on. What it holds and never holds, and what a receiver has to do: [usage-report.md](../../docs/usage-report.md).
+
 ## Invitations
 
 `/invitations` (right `Administration:Security`) invites a person by name and email with roles. The person opens the link, chooses the username and the password, and is signed in.
@@ -160,6 +164,16 @@ There is no mail server at the start, and everything else works without one. `/s
 `/people/{id}/activity` (right `Administration:Security`) shows the sign-ins and sessions of the last 90 days, and with `Audit:Read` also what the person changed and what was changed in the account. `PersonSession/End` ends one session or all of them by the rules of `AccessRules`, and writes it to the audit log. The page gets a hash of each session, never its id. Failed sign-ins are not kept; the log of the server says when an address was blocked for too many of them.
 
 Two minutes before a session ends, every page says so and offers to stay signed in. `GET /account/session` tells the seconds that are left and does not count as use (`Host/Identity/SessionTime.cs`); `POST` to the same address does. After the end the page stays open with everything that was typed.
+
+## Letters to customers
+
+Each step of an order can tell its customer: confirmation, cancellation, shipment, delivery, a return and its decision, a refund and its completion, also for a part. `/settings/customer-notices` (right `Settings:System`) turns each on or off and changes its words in Arabic and English. All are on at first. The code is in `Modules/Sales/CustomerNotices/`.
+
+- **Only the live server writes to customers.** `CustomerReach` is open only in the environment `Production`. Everywhere else, such as on staging, a letter to a customer gets the state "held back" and its content is thrown away, also when a mail server is set and turned on. No setting opens it, and a held letter never leaves later. `CustomerNoticeTests.cs` proves it with a mail server that works.
+- An order holds the email of the customer and the language of the letters. Without an email nobody is told. `/orders/{number}/messages` shows every letter of an order and its state, and changes the address, also of letters that still wait.
+- `CustomerNotices.Tell(connection, kind, orderId, goods, amount)` writes the letter in the transaction of the step. The confirmation waits five minutes, so a step back takes it away again. A later step sends it at once, so that letters arrive in order. A cancelled draft tells nobody, and the reason that somebody types is never sent.
+- Texts name data in braces, such as `{order}`. A name that the kind does not know is refused when saving.
+- **WhatsApp and SMS** are not built. `ICustomerChannel` is where they join: a class, one line in `AdminHost.cs`, and a migration with a row for each kind. The page then shows the new channel beside email. A channel must write into an outbox and never send in the step, and on a server that is not live it is not called unless it says that its outbox holds letters back. The phone number of a customer is not stored yet.
 
 ## Notices
 
@@ -224,6 +238,7 @@ The tables have the fields of today's product and order pages and no others. A f
 - `Order/SaveDraft` writes a new order as a draft, or changes a draft: customer, payment and up to 100 products. The server takes the price and the tax from the product and works out the total; a product that is in the draft already keeps its price. The same `RequestId` makes one order, however often it arrives. The pages are `/orders/new` and `/orders/{number}/edit`.
 - After its confirmation an order is changed only by its steps.
 - `Settings/SavedView/*` keeps the views of a list. Whoever may open the list has own ones; sharing one, and changing a shared one, needs `Settings:ShareViews`.
+- Customers are told by email, see [Letters to customers](#letters-to-customers).
 - `Total` is what was agreed and never changes after the confirmation. What became of it stands beside it, see [Money](#payments-adjustments-and-refunds).
 
 ## Stock and the way of an order

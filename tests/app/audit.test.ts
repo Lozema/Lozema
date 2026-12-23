@@ -1,5 +1,6 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { call, LANGUAGES, open, sql } from './app.ts';
 
 /* F-002 and AD-05.2. Real changes through the real services, read back from the database, and compared with what a person sees on
@@ -13,7 +14,7 @@ const WORDS = {
 };
 
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 /** Creates, changes and deletes records with values that are easy to turn around: mixed directions, signs, brackets, empty ones. */

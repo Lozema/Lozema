@@ -1,19 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import { afterAll, beforeAll, expect, inject, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { LANGUAGES } from './app.ts';
 
 /* The component library and the theme editor as the staging server delivers them: under /library, with the security headers of the application. */
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch(); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 test.each(LANGUAGES)('%s: every page of the library works under the rules of the application', async lang => {
   const names = fs.readdirSync(path.join(ROOT, 'docs/library/dist/site', lang)).filter(file => file.endsWith('.html'));
   expect(names).toContain('theme-editor.html');
-  const context = await browser.newContext({ baseURL: inject('app').url, extraHTTPHeaders: { 'x-forwarded-proto': 'https' } });
+  const context = await browser.newContext({ baseURL: inject('app').url, extraHTTPHeaders: { 'x-forwarded-proto': 'https' }, ignoreHTTPSErrors: true });
   const page = await context.newPage();
   const problems: string[] = [];
   let now = '';
@@ -31,7 +32,7 @@ test.each(LANGUAGES)('%s: every page of the library works under the rules of the
 }, 180_000);
 
 test('the short address leads to the library, and nothing outside its folder is delivered', async () => {
-  const context = await browser.newContext({ baseURL: inject('app').url, extraHTTPHeaders: { 'x-forwarded-proto': 'https' } });
+  const context = await browser.newContext({ baseURL: inject('app').url, extraHTTPHeaders: { 'x-forwarded-proto': 'https' }, ignoreHTTPSErrors: true });
   const page = await context.newPage();
   const short = await context.request.get('/library', { maxRedirects: 0 });
   expect([short.status(), new URL(short.headers()['location']!).pathname]).toEqual([301, '/library/']);

@@ -1,13 +1,15 @@
 /** @jsxImportSource react */
-import { Button, Field, FilterBar, Select, Toasts } from '@lozema/react';
-import { gridPageInit, type ListResponse } from '@serenity-is/corelib';
+import { Button, ConfirmDialog, Field, FilterBar, RowActions, Select, showToast, Toasts } from '@lozema/react';
+import { gridPageInit, resolveUrl, stringFormat, type ListResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { liveCells } from '../../Shared/liveCells.tsx';
+import { usePasswordAgain } from '../../Shared/passwordAgain.tsx';
 import { ListColumnFilters, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
 import { ask, inPage, pageData, say } from '../../Shared/page.tsx';
-import { NO_FILTERS, personFields, readFilters, writeFilters, type Filters, type PageData, type Role } from '../people.ts';
+import { NO_FILTERS, personFields, readFilters, writeFilters, type Filters, type PageData, type Person, type Role } from '../people.ts';
 import { PeopleGrid, personTitle } from './PeopleGrid.tsx';
 
 const page = pageData<PageData>();
@@ -19,7 +21,8 @@ const initial = await filtersIn(opening.address);
 const PersonPanel = lazy(() => import('./PersonPanel.tsx'));
 /** Set by React below. The grid of the framework calls it. */
 const heard: { open?: (id: number) => void } = {};
-const grid = new PeopleGrid({ element: '#list', filters: initial, onOpen: id => heard.open?.(id) });
+const { place, Cells } = liveCells<Person>();
+const grid = new PeopleGrid({ element: '#list', filters: initial, onOpen: id => heard.open?.(id), actions: place });
 grid.prepare(initial, opening.sort);
 gridPageInit(grid);
 
@@ -27,6 +30,15 @@ function PeopleTop({ roles }: { roles: readonly Role[] }) {
   const [filters, setFilters] = useState(initial);
   const [opened, setOpened] = useState<number | 'new' | null>(null);
   useEffect(() => { heard.open = setOpened; }, []);
+  const [stopping, setStopping] = useState<Person | null>(null);
+  const { withPassword, dialog } = usePasswordAgain();
+  const setActive = async ({ UserId, DisplayName }: Person, isActive: boolean) => {
+    await withPassword(() => ask('Administration/User/Update', { EntityId: UserId, Entity: { IsActive: isActive ? 1 : 0 } }));
+    setStopping(null);
+    showToast(stringFormat(text(isActive ? 'IsTurnedOn' : 'IsTurnedOff'), DisplayName));
+    grid.refresh();
+  };
+  const copyEmail = (email: string) => navigator.clipboard.writeText(email).then(() => showToast(text('EmailCopied')), () => showToast(text('EmailNotCopied'), { tone: 'danger' }));
   const { view, sort, setSort, keep } = useViews(grid, opening);
   const change = (part: Partial<Filters>) => {
     const next = { ...filters, ...part };
@@ -57,6 +69,21 @@ function PeopleTop({ roles }: { roles: readonly Role[] }) {
       </FilterBar>
       {opened === null ? null : <Suspense><PersonPanel key={opened} page={page} roles={roles} id={opened === 'new' ? null : opened} onClose={() => setOpened(null)} onSaved={() => grid.refresh()} /></Suspense>}
       <ListColumnFilters grid={grid} fields={fields} asked={filters.asked} onChange={change} />
+      <Cells>{person => (
+        <RowActions record={person.DisplayName} items={[
+          { text: text('OpenPerson'), icon: 'edit', onSelect: () => setOpened(person.UserId) },
+          { text: say('Site.Activity.Title'), icon: 'history', href: resolveUrl(`~/people/${person.UserId}/activity`) },
+          ...(person.Email ? [{ text: text('CopyEmail'), icon: 'copy' as const, onSelect: () => void copyEmail(person.Email!) }] : []),
+          /* Nobody turns off their own account. The server refuses it too. */
+          ...(person.UserId === page.OwnId ? [] : ['separator' as const, person.IsActive === 1
+            ? { text: text('TurnOff'), icon: 'stop' as const, danger: true, onSelect: () => setStopping(person) }
+            : { text: text('TurnOn'), icon: 'check' as const, onSelect: () => { setActive(person, true).catch((error: Error) => showToast(error.message, { tone: 'danger' })); } }]),
+        ]} />
+      )}</Cells>
+      <ConfirmDialog open={stopping !== null} danger title={stringFormat(text('TurnOffPerson'), stopping?.DisplayName ?? '')} confirmText={text('TurnOff')} cancelText={text('KeepActive')} onCancel={() => setStopping(null)} onConfirm={() => setActive(stopping!, false)}>
+        {text('TurnOffPersonMeaning')}
+      </ConfirmDialog>
+      {dialog}
       <Toasts />
     </>
   );

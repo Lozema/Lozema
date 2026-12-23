@@ -22,6 +22,7 @@ public static class TextManagerTexts
     public static readonly LocalText Missing = "ناقص";
     public static readonly LocalText MissingShown = "ناقص، وظهر في صفحة";
     public static readonly LocalText Changed = "معدّل";
+    public static readonly LocalText EditHint = "انقر النص مرتين أو اضغط F2 لتعديله في مكانه.";
     public static readonly LocalText NoText = "لا يوجد نص";
     public static readonly LocalText ShippedHint = "النص الأصلي: {0} - اترك الحقل فارغًا للعودة إليه.";
     public static readonly LocalText MissingHint = "لا يوجد نص أصلي بهذه اللغة، لذلك تعرض الصفحات اللغة الأخرى.";

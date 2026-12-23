@@ -1,5 +1,6 @@
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, inject, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { call, LANGUAGES, open, sql } from './app.ts';
 
 /* SEC-09 and SEC-10. Somebody writes a script into every text that the application keeps. No page may run it, and no page may need
@@ -11,7 +12,7 @@ declare global { interface Window { ranScript?: number; seenViolations?: string[
 let browser: Browser;
 const records = { product: 0, order: 0 };
 beforeAll(async () => {
-  browser = await chromium.launch();
+  browser = await launch();
   const page = await open(browser, 'app-ar', '/');
   const save = async (service: string, Entity: object) => (await call<{ EntityId: number }>(page, service, { Entity })).EntityId;
   const category = await save('Sales/Category/Create', { ArabicName: `فئة ${SCRIPT}`, EnglishName: `Category ${SCRIPT}` });

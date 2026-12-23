@@ -34,6 +34,8 @@ public static class PeopleTexts
     public static readonly LocalText Off = "معطل";
     public static readonly LocalText On = "مفعّل";
     public static readonly LocalText NotOn = "غير مفعّل";
+    /// <summary>A short name for a narrow column. The whole one is the name of the field.</summary>
+    public static readonly LocalText TwoSteps = "بخطوتين";
     public static readonly LocalText AddPerson = "إضافة مستخدم";
     public static readonly LocalText AddRole = "إضافة دور";
     public static readonly LocalText Account = "الحساب";
@@ -70,6 +72,24 @@ public static class PeopleTexts
     public static readonly LocalText Undo = "تراجع";
     public static readonly LocalText ShowMore = "عرض المزيد";
     public static readonly LocalText RoleDeleted = "حُذف الدور.";
+    public static readonly LocalText RuleLength = "{0} حرفًا على الأقل";
+    public static readonly LocalText RuleDigit = "رقم واحد على الأقل";
+    public static readonly LocalText RuleLower = "حرف إنجليزي صغير واحد على الأقل";
+    public static readonly LocalText RuleUpper = "حرف إنجليزي كبير واحد على الأقل";
+    public static readonly LocalText RuleSymbol = "رمز واحد على الأقل، مثل !";
+    public static readonly LocalText Copy = "نسخ {0}";
+    public static readonly LocalText OpenPerson = "تعديل الحساب";
+    public static readonly LocalText CopyEmail = "نسخ البريد الإلكتروني";
+    public static readonly LocalText EmailCopied = "نُسخ البريد الإلكتروني.";
+    public static readonly LocalText EmailNotCopied = "تعذّر النسخ.";
+    public static readonly LocalText TurnOff = "تعطيل الحساب";
+    public static readonly LocalText TurnOn = "تفعيل الحساب";
+    public static readonly LocalText TurnOffPerson = "تعطيل حساب {0}؟";
+    public static readonly LocalText TurnOffPersonMeaning = "تنتهي كل جلساته الآن ولا يدخل مرة أخرى. يبقى اسمه على ما فعله، ويمكنك تفعيل الحساب في أي وقت.";
+    public static readonly LocalText KeepActive = "إبقاؤه نشطًا";
+    public static readonly LocalText IsTurnedOff = "عُطّل حساب {0}.";
+    public static readonly LocalText IsTurnedOn = "فُعّل حساب {0}.";
+    public static readonly LocalText Actions = "إجراءات";
     public static readonly LocalText NameNeeded = "أدخل الاسم.";
     public static readonly LocalText UsernameNeeded = "أدخل اسم المستخدم.";
     public static readonly LocalText PasswordNeeded = "أدخل كلمة مرور أولى.";
