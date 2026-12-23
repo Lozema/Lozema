@@ -1,0 +1,21 @@
+/** @jsxImportSource react */
+import { isLanguage } from '@lozema/core';
+import { LozemaProvider } from '@lozema/react';
+import type { ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { shared } from './shared';
+
+/** One page of examples. The library site, the pictures, the accessibility check and the keyboard tests show the same ones. */
+export type Example = (t: (ar: string, en: string) => string) => ReactNode;
+
+const examples: Record<string, Example> = { shared };
+
+/* <main data-example="shared"></main> in a page with lang and dir. The page is complete when the script has run. */
+for (const place of document.querySelectorAll<HTMLElement>('[data-example]')) {
+  const example = examples[place.dataset['example'] ?? ''];
+  if (!example) throw new Error(`There is no example "${place.dataset['example']}"`);
+  const lang = place.closest('[lang]')?.getAttribute('lang');
+  const language = isLanguage(lang) ? lang : 'ar';
+  flushSync(() => createRoot(place).render(<LozemaProvider language={language}>{example((ar, en) => (language === 'ar' ? ar : en))}</LozemaProvider>));
+}
