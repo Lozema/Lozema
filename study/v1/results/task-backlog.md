@@ -611,7 +611,7 @@ Stage 1 sources, routes, features, versions
 | Required deliverables | New preview revision with fingerprint; picture and speed baseline of all six themes |
 | Acceptance criteria | Logo comes from the files in logo/; opening a component page directly gives no script error; the two sample texts that name Serenity are replaced; the preview library shows all six themes; pictures of six themes in two languages and three sizes, taken twice and equal; 2,136 locked values equal. |
 | Status | Review |
-| Evidence | Revision P4: official logo files, #E52405, Haly Teal and Tabbed as defaults, no script error on a direct component page, sample texts replaced. 720 or more pictures taken twice and compared: haly-theme/baseline/README.md. 2,136 locked values equal. |
+| Evidence | Revision P4: official logo files, #E52405, Haly Teal and Tabbed as defaults, no script error on a direct component page, sample texts replaced. 1,080 pictures taken twice, none changed; 27 speed measures within limits: haly-theme/baseline/README.md. 2,136 locked values equal. |
 | Approval | O-1 approved on 2026-12-23. The owner reviews the published revision. |
 
 ## Stage 7. Research review and implementation planning
