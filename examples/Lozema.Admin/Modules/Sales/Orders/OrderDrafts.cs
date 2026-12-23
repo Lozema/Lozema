@@ -20,6 +20,9 @@ public sealed class OrderDraftRequest : ServiceRequest
     /// <summary>Of the order as the person saw it. Not for a new one.</summary>
     public int? Version { get; set; }
     public string? CustomerName { get; set; }
+    public string? CustomerEmail { get; set; }
+    /// <summary>One of <see cref="CustomerLanguage"/>. Null is Arabic.</summary>
+    public string? CustomerLanguage { get; set; }
     public string? Payment { get; set; }
     public List<DraftLine>? Lines { get; set; }
 }
@@ -67,6 +70,12 @@ public sealed class OrderDrafts(HandledRequests handled, StockLedger ledger, Aud
         var customer = request.CustomerName.TrimToNull();
         if (customer is null || customer.Length > LongestName)
             throw Refuse("CustomerNeeded", nameof(OrderRow.CustomerName), SalesTexts.CustomerNeeded, LongestName);
+        var email = request.CustomerEmail.TrimToNull();
+        if (!CustomerContact.IsAddress(email))
+            throw Refuse("WrongCustomerEmail", nameof(OrderRow.CustomerEmail), SalesTexts.WrongCustomerEmail);
+        var language = request.CustomerLanguage ?? CustomerLanguage.Arabic;
+        if (!StringEnum.GetValues<CustomerLanguage>().Contains(language))
+            throw Refuse("WrongCustomerLanguage", nameof(OrderRow.CustomerLanguage), SalesTexts.WrongCustomerLanguage);
         if (request.Payment is null || !StringEnum.GetValues<Payment>().Contains(request.Payment))
             throw Refuse("PaymentNeeded", nameof(OrderRow.Payment), SalesTexts.PaymentNeeded);
         var lines = request.Lines ?? [];
@@ -111,14 +120,14 @@ public sealed class OrderDrafts(HandledRequests handled, StockLedger ledger, Aud
         if (total > LargestTotal)
             throw Refuse("TotalTooLarge", nameof(OrderRow.Lines), SalesTexts.TotalTooLarge);
 
-        var values = new { id, customer, payment = request.Payment, total, now = clock.GetUtcNow(), user = int.Parse(users.User!.GetIdentifier()!, CultureInfo.InvariantCulture) };
+        var values = new { id, customer, email, language, payment = request.Payment, total, now = clock.GetUtcNow(), user = int.Parse(users.User!.GetIdentifier()!, CultureInfo.InvariantCulture) };
         if (id is null)
             id = connection.Query<int>("""
-                INSERT INTO "Orders" ("CustomerName", "OrderDate", "Payment", "Total", "InsertDate", "InsertUserId") VALUES (@customer, @now, @payment, @total, @now, @user) RETURNING "OrderId"
+                INSERT INTO "Orders" ("CustomerName", "CustomerEmail", "CustomerLanguage", "OrderDate", "Payment", "Total", "InsertDate", "InsertUserId") VALUES (@customer, @email, @language, @now, @payment, @total, @now, @user) RETURNING "OrderId"
                 """, values).Single();
         else
             connection.Execute("""
-                UPDATE "Orders" SET "CustomerName" = @customer, "Payment" = @payment, "Total" = @total, "UpdateDate" = @now, "UpdateUserId" = @user WHERE "OrderId" = @id
+                UPDATE "Orders" SET "CustomerName" = @customer, "CustomerEmail" = @email, "CustomerLanguage" = @language, "Payment" = @payment, "Total" = @total, "UpdateDate" = @now, "UpdateUserId" = @user WHERE "OrderId" = @id
                 """, values);
         // A part that was cancelled in the draft is gone once the draft is written again. An order from outside can name a product twice. The first line stays, with the whole quantity.
         foreach (var gone in known.Except(lines.Select(line => known.Find(one => one.ProductId == line.ProductId)).OfType<Known>()))

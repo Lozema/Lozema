@@ -141,6 +141,7 @@ public static class MailTexts
     public static readonly LocalText Failed = "لم تُرسل";
     public static readonly LocalText Cancelled = "أُلغيت";
     public static readonly LocalText Expired = "انتهت صلاحيتها";
+    public static readonly LocalText Held = "محجوبة عن العميل";
     public static readonly LocalText TryAgain = "إعادة المحاولة";
     public static readonly LocalText WillTryAgain = "ستُرسل الرسالة من جديد خلال دقيقة إذا كان الإرسال مفعّلًا.";
     public static readonly LocalText CannotTryAgain = "لم تعد هذه الرسالة قابلة للإرسال.";
@@ -151,6 +152,7 @@ public static class MailTexts
         MailOutbox.Failed => Failed,
         MailOutbox.Cancelled => Cancelled,
         MailOutbox.Expired => Expired,
+        MailOutbox.Held => Held,
         _ => Waiting,
     };
 }

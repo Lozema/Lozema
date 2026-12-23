@@ -14,6 +14,13 @@ public sealed class OrderRow : LoggingRow<OrderRow.RowFields>, IIdRow, INameRow,
     [DisplayText("العميل"), Size(200), NotNull, Insertable(false), Updatable(false), QuickSearch, NameProperty]
     public string? CustomerName { get => fields.CustomerName[this]; set => fields.CustomerName[this] = value; }
 
+    /// <summary>Without it the customer is not written to.</summary>
+    [DisplayText("بريد العميل"), Size(100), Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Details)]
+    public string? CustomerEmail { get => fields.CustomerEmail[this]; set => fields.CustomerEmail[this] = value; }
+
+    [DisplayText("لغة رسائل العميل"), Size(2), NotNull, Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Details)]
+    public string? CustomerLanguage { get => fields.CustomerLanguage[this]; set => fields.CustomerLanguage[this] = value; }
+
     [DisplayText("تاريخ الطلب"), NotNull, Insertable(false), Updatable(false), DateTimeKind(DateTimeKind.Utc)]
     public DateTime? OrderDate { get => fields.OrderDate[this]; set => fields.OrderDate[this] = value; }
 
@@ -47,6 +54,8 @@ public sealed class OrderRow : LoggingRow<OrderRow.RowFields>, IIdRow, INameRow,
     {
         public Int32Field OrderId = null!;
         public StringField CustomerName = null!;
+        public StringField CustomerEmail = null!;
+        public StringEnumField<CustomerLanguage> CustomerLanguage = null!;
         public DateTimeField OrderDate = null!;
         public StringEnumField<OrderStatus> Status = null!;
         public StringEnumField<Payment> Payment = null!;
