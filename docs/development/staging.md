@@ -1,6 +1,6 @@
 # Staging
 
-**State: the package and its deployment are ready and tested; nothing is deployed yet.** The owner wants an existing Linux server and prefers the name `staging.lozema.com`; server and access wait for the agreed proposal.
+**State: the package and its deployment are ready and tested; nothing is deployed yet.** The owner wants an existing Linux server and prefers the name `staging.lozema.com`; the setup of the server is in progress.
 
 Every change of `develop` publishes the admin application, starts it as a staging server does and keeps the package for 14 days as `staging-<commit>` in the run's artifacts. The page footer shows the version and the commit.
 
@@ -37,8 +37,8 @@ The job needs the variables `STAGING_HOST`, `STAGING_PORT`, `STAGING_USER`, `STA
 
 ## On the server, once
 
-1. A Linux user only for Lozema staging, with `loginctl enable-linger`, and no other rights.
-2. The ASP.NET Core 10 runtime, and the PostgreSQL user of the staging database, who may create databases there.
-3. `~/lozema/config/app.env` with the settings above and `~/lozema/config/deploy.env` with `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`, `PGPASSFILE` and `LOZEMA_PORT`. Only the staging user can read them.
-4. `lozema-staging` and `lozema-staging.service` from `deploy/staging/`, and the key in `authorized_keys` as `restrict,command="<path>/lozema-staging" <key>`.
-5. After the first deployment: `./Lozema.Admin create-admin <name>` and `./Lozema.Admin demo-data`. Each prints its passwords once.
+`deploy/staging/setup.sh` does it on Ubuntu 24.04 with CloudPanel. `setup.sh check <domain>` only looks; `setup.sh install <domain>` adds one Linux user with one site, PostgreSQL 18 with its own database that only the machine itself reaches, and the .NET runtime in the user's home, with limits of 768 MB for the application and 512 MB for the database. It refuses if PostgreSQL is there already. At the end it prints the five values for GitHub.
+
+After the first deployment, `~/lozema/bin/lozema-staging first-data` makes the administrator, one test person for each role and invented data, and prints the passwords once.
+
+The script was checked in parts (settings, rights of both database users, copy and restore) but not yet on a real CloudPanel server.

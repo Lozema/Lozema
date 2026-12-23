@@ -1,0 +1,19 @@
+@* What a page needs in its head to use the grids, forms and dialogs of the framework, in the language of the page.
+   The page has linked lozema-core.css already. *@
+@using System.Globalization
+@using Serenity.Web
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    var nonce = Html.CspNonce();
+    var direction = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr";
+}
+<meta name="csp-nonce" content="@nonce">
+<link rel="stylesheet" href="~/_content/Lozema.Bridge/framework-@(direction).css" asp-append-version="true">
+<link rel="stylesheet" href="~/_content/Lozema.Bridge/lozema-bridge.css" asp-append-version="true">
+<script type="application/json" id="ScriptCulture">@Html.Raw(Serenity.JSON.Stringify(new Serenity.ScriptCulture()))</script>
+<script src="~/Serenity.Assets/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+<script src="~/_content/Lozema.Bridge/flatpickr.min.js" asp-append-version="true"></script>
+<script src="~/Serenity.SleekGrid/index.global.min.js" asp-append-version="true"></script>
+<script src="~/Serenity.Corelib/index.global.min.js" asp-append-version="true"></script>
+<script src="~/_content/Lozema.Bridge/lozema-bridge.global.js" asp-append-version="true"></script>
+@Html.LocalTextScript("Site")

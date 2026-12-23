@@ -1,0 +1,70 @@
+namespace Lozema.Admin.Host;
+
+public enum ModuleState
+{
+    /// <summary>Everything the plan asks of it works here.</summary>
+    Ready,
+    /// <summary>It can be used, and parts are missing.</summary>
+    Incomplete,
+    /// <summary>There is no page to open yet.</summary>
+    Unavailable,
+}
+
+/// <param name="Address">Where to open it. Null when there is no page.</param>
+/// <param name="Note">What works and what is missing.</param>
+public sealed record ModuleEntry(LocalText Name, ModuleState State, string? Address, LocalText? Note);
+
+/// <summary>
+/// The real state of every module, for whoever reviews the application. Change the line in the pull request that changes the module;
+/// a test opens each address and fails when a module without a page has one.
+/// </summary>
+[NestedLocalTexts(Prefix = "Site.Modules.")]
+public static class ModuleStates
+{
+    public static readonly LocalText Title = "حالة الوحدات";
+    public static readonly LocalText Help = "هذا هو التطبيق الحقيقي وهو قيد البناء، والبيانات فيه خيالية.";
+    public static readonly LocalText Ready = "جاهزة";
+    public static readonly LocalText Incomplete = "غير مكتملة";
+    public static readonly LocalText Unavailable = "غير متاحة بعد";
+
+    public static readonly LocalText SignIn = "الدخول والجلسات";
+    public static readonly LocalText SignInNote = "يعمل. ينقصه التصميم النهائي وصفحة الملف الشخصي.";
+    public static readonly LocalText SecondStep = "الدخول بخطوتين";
+    public static readonly LocalText SecondStepNote = "يعمل بالرمز ورموز الاسترداد. ينقصه رمز QR والتصميم النهائي.";
+    public static readonly LocalText Appearance = "المظهر";
+    public static readonly LocalText AppearanceNote = "السمات تعمل. كثافة الجداول وتخطيط السجل يُحفظان، ويظهر أثرهما مع صفحاتهما.";
+    public static readonly LocalText Dashboard = "لوحة المعلومات";
+    public static readonly LocalText Products = "المنتجات";
+    public static readonly LocalText Orders = "الطلبات";
+    public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
+    public static readonly LocalText Audit = "سجل التدقيق";
+    public static readonly LocalText ServerPart = "جزء الخادم جاهز ومختبر، ولا توجد صفحة بعد.";
+    public static readonly LocalText ProductPage = "صفحة المنتج";
+    public static readonly LocalText Texts = "اللغة والنصوص";
+    public static readonly LocalText System = "إعدادات النظام";
+    public static readonly LocalText NotBuilt = "لم تُبنَ بعد.";
+    public static readonly LocalText InReview = "مبنية وتنتظر المراجعة قبل ضمها.";
+
+    /// <summary>Made on each call, because the framework puts the translated texts into the fields above after they were first set.</summary>
+    public static IReadOnlyList<ModuleEntry> All =>
+    [
+        new(SignIn, ModuleState.Incomplete, "~/account/sessions", SignInNote),
+        new(SecondStep, ModuleState.Incomplete, "~/account/second-factor", SecondStepNote),
+        new(Appearance, ModuleState.Incomplete, "~/account/appearance", AppearanceNote),
+        new(Dashboard, ModuleState.Unavailable, null, ServerPart),
+        new(Products, ModuleState.Unavailable, null, ServerPart),
+        new(ProductPage, ModuleState.Unavailable, null, NotBuilt),
+        new(Orders, ModuleState.Unavailable, null, ServerPart),
+        new(People, ModuleState.Unavailable, null, ServerPart),
+        new(Audit, ModuleState.Unavailable, null, ServerPart),
+        new(Texts, ModuleState.Unavailable, null, InReview),
+        new(System, ModuleState.Unavailable, null, NotBuilt),
+    ];
+
+    public static LocalText NameOf(ModuleState state) => state switch
+    {
+        ModuleState.Ready => Ready,
+        ModuleState.Incomplete => Incomplete,
+        _ => Unavailable,
+    };
+}

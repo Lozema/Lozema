@@ -51,6 +51,15 @@ importers:
         specifier: workspace:*
         version: link:../../src/Lozema.React
 
+  examples/Lozema.Admin:
+    devDependencies:
+      '@serenity-is/corelib':
+        specifier: 10.19.0
+        version: 10.19.0
+      '@serenity-is/sleekgrid':
+        specifier: 10.19.0
+        version: 10.19.0
+
   src/Lozema.Bridge:
     dependencies:
       '@lozema/core':
@@ -465,6 +474,12 @@ packages:
 
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
+
+  '@serenity-is/corelib@10.19.0':
+    resolution: {integrity: sha512-bbSSPdaD+lOPSheV8ORi2kT90MUuvehzbMV0Rfs3iaS+eVLX2kZiCNugQwE2sOZil6H+IrjmU8LYnnJ6ycprBQ==}
+
+  '@serenity-is/sleekgrid@10.19.0':
+    resolution: {integrity: sha512-KjvgbkjXuy079lW4pDOVAW7wffyABe5vzlaxS08otevqjy6JyyMCXaTTzqhq0ogj/RKnkZnh+jZelrVy+be6Ug==}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -1131,6 +1146,12 @@ snapshots:
     optional: true
 
   '@rolldown/pluginutils@1.1.2': {}
+
+  '@serenity-is/corelib@10.19.0':
+    dependencies:
+      '@serenity-is/sleekgrid': 10.19.0
+
+  '@serenity-is/sleekgrid@10.19.0': {}
 
   '@types/chai@5.2.3':
     dependencies:

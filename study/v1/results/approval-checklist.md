@@ -40,7 +40,8 @@ These do not stop the design decision.
 | Partly met audit targets F-020, F-036, F-038 | Improve in the build, or accept the measured result | O-6 |
 | Invitations and activity for each person (F-071) | Build after the audit log, AD-05.4 | O-6 |
 | Arabic theme names | Haly names are set; the Arabic wording is a proposal | PV-18 |
-| How long audit records are kept | 1 year; see security-plan.md | Real data |
+| How long audit records are kept | 1 year; see security-plan.md. **Today:** they are never deleted, and the database refuses it. | Real data |
+| What an order does to the stock | Not proposed yet: does a new order reduce the stock, and does its cancellation give it back? **Today:** neither changes the stock, and no customer is told. | Real orders |
 | First scope | Core components and the admin first; advanced later | O-5 |
 
 ## Decided

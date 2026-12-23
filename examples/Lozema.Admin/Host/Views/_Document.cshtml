@@ -1,16 +1,27 @@
+@inject Lozema.Admin.Settings.Preferences Preferences
 @{
+    var look = Lozema.Admin.Settings.Appearance.Of(Preferences.Find(User));
     var nonce = Html.CspNonce();
     Context.SetScriptNonce(nonce);
     var culture = System.Globalization.CultureInfo.CurrentUICulture;
     var other = culture.Name == LozemaCultures.Arabic ? LozemaCultures.English : LozemaCultures.Arabic;
 }
 <!DOCTYPE html>
-<html lang="@culture.Name" dir="@LozemaCultures.Direction(culture)" data-lz-theme="@LozemaThemes.Default">
+<html lang="@culture.Name" dir="@LozemaCultures.Direction(culture)" data-lz-theme="@look.ShownTheme" data-grid-density="@look.GridDensity" data-record-layout="@look.RecordLayout">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>@ViewData["Title"] - Lozema</title>
   <link rel="home" id="ApplicationPath" href="~/">
+  @if (look.FollowsDevice)
+  {
+    @* Before the styles, so that the page never appears in the light theme first. *@
+    <script nonce="@nonce">
+      { const dark = matchMedia('(prefers-color-scheme: dark)'), root = document.documentElement, chosen = root.dataset.lzTheme;
+        const show = () => { root.dataset.lzTheme = dark.matches ? 'azure-dark' : chosen; };
+        show(); dark.addEventListener('change', show); }
+    </script>
+  }
   <link rel="stylesheet" href="~/_content/Lozema/lozema-core.css">
   <link rel="stylesheet" href="~/host/host.css">
   @await RenderSectionAsync("Head", required: false)
