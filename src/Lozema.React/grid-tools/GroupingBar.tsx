@@ -11,6 +11,8 @@ export interface GroupingBarProps {
   value: readonly string[];
   onChange: (value: string[]) => void;
   max?: number | undefined;
+  /** `false` when the headers of the list cannot be dragged. The bar then speaks of the menu only. */
+  canDrop?: boolean | undefined;
 }
 const TYPE = 'application/x-lozema-column';
 
@@ -24,7 +26,7 @@ export const columnDrag = (id: string) => ({
 });
 
 /** The columns that a list is grouped by. Chosen from a menu, or dragged from the header. */
-export function GroupingBar({ columns, value, onChange, max = 3 }: GroupingBarProps) {
+export function GroupingBar({ columns, value, onChange, max = 3, canDrop = true }: GroupingBarProps) {
   const words = useWords();
   const reader = useReader();
   const id = useId();
@@ -84,7 +86,7 @@ export function GroupingBar({ columns, value, onChange, max = 3 }: GroupingBarPr
         </ol>
       ) : null}
       {isFull ? <span className="lz-muted">{fill(words.groupFull, formatNumber(max, reader))}</span> : left.length ? <span className="lz-grouping-add"><MenuButton size="sm" variant="quiet" icon="plus" label={words.addGroup} items={left.map(column => ({ text: column.title, onSelect: () => place(column.id, groups.length) }))} /></span> : null}
-      {groups.length ? null : <span className="lz-muted">{words.dropGroup}</span>}
+      {groups.length || !canDrop ? null : <span className="lz-muted">{words.dropGroup}</span>}
     </div>
   );
 }

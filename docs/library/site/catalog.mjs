@@ -163,5 +163,11 @@ export const groups = [
     part('SavedViews', 'طرق العرض المحفوظة', 'Saved views', 'أعمدة وترتيب وتصفية محفوظة باسم، خاصة بالمستخدم أو مشتركة.', 'Columns, order and filters saved under a name, for one person or shared.'),
     part('GroupingBar', 'شريط التجميع', 'Grouping bar', 'تجميع الصفوف حسب ثلاثة أعمدة على الأكثر، من القائمة أو بالسحب.', 'Groups the rows by up to three columns, from a menu or by dragging.'),
   ] },
+  { id: 'grid-import', icon: 'upload', from: '@lozema/react/grid-import', ar: 'الاستيراد من ملف', en: 'Import from a file', tests: ['grid-import'], parts: [
+    part('ImportDialog', 'نافذة الاستيراد', 'Import dialog', 'استيراد السجلات من Excel أو CSV: الملف، ثم مطابقة الأعمدة، ثم فحص كل صف قبل الحفظ. الخادم يقرأ الملف.', 'Brings records in from Excel or CSV: the file, its columns, then a check of every row before anything is saved. The server reads the file.'),
+  ] },
+  { id: 'pivot-table', icon: 'chart', from: '@lozema/react/pivot-table', ar: 'الجدول المحوري', en: 'Pivot table', tests: ['pivot-table'], parts: [
+    part('PivotTable', 'الجدول المحوري', 'Pivot table', 'يلخص السجلات بالعدد أو المجموع حسب حقول يختارها المستخدم، مع تنزيل النتيجة.', 'Summarizes records by count or sum along fields that the person chooses, and downloads the result.'),
+  ] },
 ];
 export const parts = groups.flatMap(group => group.parts.map(one => ({ ...one, group })));
