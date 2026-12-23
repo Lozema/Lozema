@@ -59,9 +59,11 @@ echo 'create_main_cluster = false' >/etc/postgresql-common/createcluster.d/lozem
 /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y -v 18 >/dev/null
 apt-get install -y -q postgresql-18 >/dev/null
 pg_createcluster 18 lozema -p "$database_port" -- --auth-local=peer --auth-host=scram-sha-256 --data-checksums >/dev/null
-pg_conftool 18 lozema set listen_addresses "'127.0.0.1'"
-pg_conftool 18 lozema set shared_buffers 128MB
-pg_conftool 18 lozema set max_connections 40
+cat >/etc/postgresql/18/lozema/conf.d/lozema.conf <<END
+listen_addresses = '127.0.0.1'
+shared_buffers = 128MB
+max_connections = 40
+END
 install -d /etc/systemd/system/postgresql@18-lozema.service.d
 printf '[Service]\nMemoryMax=512M\n' >/etc/systemd/system/postgresql@18-lozema.service.d/limit.conf
 systemctl daemon-reload
