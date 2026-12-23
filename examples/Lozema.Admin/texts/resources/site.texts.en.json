@@ -37,7 +37,8 @@
         "UpdateDate": "Last changed",
         "UpdateUserId": "Last changed by",
         "UserId": "ID",
-        "Username": "Username"
+        "Username": "Username",
+        "Password": "Password"
       },
       "UserPermission": {
         "EntityPlural": "User permissions",
@@ -114,6 +115,20 @@
       "NewCodes": "Make new recovery codes",
       "SaveCodes": "Save these codes now in a safe place. They are not shown again, and each one works once when you do not have your phone.",
       "CodesSaved": "I have saved the codes"
+    },
+    "Access": {
+      "OwnAccess": "You cannot change your own roles, rights, password or active state here.",
+      "MoreThanOwn": "You cannot manage rights that you do not have.",
+      "LastAdministrator": "At least one active administrator must remain.",
+      "AdministratorRole": "The rights of the administrator role cannot be changed, and it cannot be deleted.",
+      "RoleInUse": "This role is in use. Take it away from the users first.",
+      "UnknownRight": "One of the rights is unknown.",
+      "NoSuchPerson": "There is no such user.",
+      "NoSuchRole": "There is no such role.",
+      "InvalidRoleKey": "A key starts with a small Latin letter and has only small Latin letters, digits and dashes.",
+      "InvalidUsername": "A username starts with a Latin letter and has only Latin letters, digits and . - _ @",
+      "UsernameTaken": "This username is taken.",
+      "EmailTaken": "This email is taken."
     }
   }
 }

@@ -5,8 +5,10 @@ using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Serenity.Abstractions;
 using Serenity.Data;
 using Serenity.Extensions;
 using Xunit;
@@ -20,6 +22,7 @@ public sealed partial class AdminServer : IAsyncLifetime
 {
     public const string Administrator = "test-admin";
     public const string WithoutRights = "test-nobody";
+    public const string OtherRight = "Test:Other";
     public static readonly string Password = $"Aa1-{Guid.NewGuid():N}";
 
     private WebApplicationFactory<Program>? factory;
@@ -31,6 +34,7 @@ public sealed partial class AdminServer : IAsyncLifetime
     public static WebApplicationFactory<Program> For(string connectionString, bool migrate) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(host => host
             .UseEnvironment("Production")
+            .ConfigureTestServices(services => services.AddSingleton<IPermissionKeyLister, WithTestRight>())
             .ConfigureAppConfiguration(settings => settings.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Data:Default:ConnectionString"] = connectionString,
@@ -127,4 +131,10 @@ public sealed partial class AdminServer : IAsyncLifetime
 
     [GeneratedRegex("name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")]
     private static partial Regex Token();
+
+    /// <summary>The application has one right so far. The rules about giving rights need a second one.</summary>
+    private sealed class WithTestRight(ITwoLevelCache cache, ITypeSource types) : IPermissionKeyLister
+    {
+        public IEnumerable<string> ListPermissionKeys(bool includeRoles) => new PermissionKeyLister(cache, types).ListPermissionKeys(includeRoles).Append(OtherRight);
+    }
 }

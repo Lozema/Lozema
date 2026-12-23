@@ -94,6 +94,7 @@ public static class AdminHost
         services.AddSingleton<PasswordChange>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecondFactorService>();
+        services.AddSingleton<AccessRules>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
         services.AddHttpContextItemsAccessor();
         services.AddPasswordHashing();
@@ -104,6 +105,8 @@ public static class AdminHost
         services.AddLocalTextInitializer();
         services.AddDynamicScripts().AddCssAndScriptBundling();
         services.AddServiceHandlers();
+        // The save handlers of the framework ask for it, although no field of this application holds a file yet.
+        services.AddUploadStorage();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
     }
 
