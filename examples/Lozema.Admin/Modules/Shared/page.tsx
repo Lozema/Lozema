@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
-import { isLanguage, type Reader } from '@lozema/core';
+import { formatDateTime, fromMoment, isLanguage, type Reader } from '@lozema/core';
 import { LozemaProvider } from '@lozema/react';
-import { localText } from '@serenity-is/corelib';
+import { localText, serviceCall, type ServiceResponse } from '@serenity-is/corelib';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -12,6 +12,9 @@ const lang = document.documentElement.lang;
 export const reader: Reader = { language: isLanguage(lang) ? lang : 'ar' };
 /** The zone of the device. Every time and every day of the page is in it. */
 export const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/** A stored moment as the reader's day and time. */
+export const momentText = (moment: string): string => { const { date, time } = fromMoment(moment, zone); return formatDateTime(`${date}T${time}`, reader); };
 
 export const inPage = (content: ReactNode) => <LozemaProvider {...reader} dates={{ timeZone: zone }}>{content}</LozemaProvider>;
 
@@ -24,3 +27,16 @@ export function drawn(content: ReactNode): DocumentFragment {
   root.unmount();
   return result;
 }
+
+/** Calls a service of the server. When it refuses, the error has the words of the server, in the language of the reader. */
+export async function ask<Response extends ServiceResponse>(service: string, request: object): Promise<Response> {
+  let refusal: string | undefined;
+  try {
+    return await serviceCall<Response>({ service, request, errorMode: 'none', onError: response => { refusal = response?.Error?.Message; return true; } });
+  } catch (error) {
+    throw refusal ? new Error(refusal, { cause: error }) : error;
+  }
+}
+
+/** What the server wrote into the page for its script. */
+export const pageData = <Data,>(): Data => JSON.parse(document.getElementById('page-data')!.textContent!) as Data;

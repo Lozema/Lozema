@@ -7,6 +7,8 @@
     var home = Url.Content("~/");
     var signIn = $"{Url.Content("~/account/sign-in")} {Url.Content("~/account/second-step")} {Url.Content("~/account/confirm-password")}";
     bool IsHere(string address) => string.Equals(Url.Content(address).TrimEnd('/'), here.Value!.TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
+    // The page of one record marks its list in the menu. The home page is above everything and marks only itself.
+    string? Current(string address) => IsHere(address) ? "page" : address != "~/" && here.Value!.StartsWith(Url.Content(address) + "/", StringComparison.OrdinalIgnoreCase) ? "true" : null;
     var languages = new[] { (LozemaCultures.Arabic, "rtl", "العربية"), (LozemaCultures.English, "ltr", "English") };
     async Task Languages()
     {
@@ -62,7 +64,7 @@
         }
         @foreach (var item in group)
         {
-          <a href="@Url.Content(item.Address)" aria-current="@(IsHere(item.Address) ? "page" : null)">@LozemaIcons.Of(item.Icon)<span>@item.Name.ToString(Texts)</span></a>
+          <a href="@Url.Content(item.Address)" aria-current="@Current(item.Address)">@LozemaIcons.Of(item.Icon)<span>@item.Name.ToString(Texts)</span></a>
         }
       }
     </nav>

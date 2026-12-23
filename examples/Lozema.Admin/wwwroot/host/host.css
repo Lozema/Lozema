@@ -57,6 +57,29 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-changes { inline-size: 100%; border-collapse: collapse; }
 .host-changes :is(th, td) { padding: var(--lozema-space-2); border-block-end: 1px solid var(--lozema-border-default); font-weight: 400; text-align: start; vertical-align: top; }
 .host-changes thead th { color: var(--lozema-text-secondary); }
+.host-changes tbody th { font-weight: 400; }
+.host-tabs { overflow-x: auto; }
+.host-above { display: grid; gap: var(--lozema-space-3); }
+/* The page of one record. */
+.host-record { display: grid; gap: var(--lozema-space-4); max-inline-size: 72rem; margin-inline: auto; padding: var(--lozema-space-4) var(--lozema-space-6); }
+.host-record > p, .host-record-head :is(h1, p) { margin: 0; }
+.host-record > p a { color: var(--lozema-text-link); }
+.host-record > div { display: grid; gap: var(--lozema-space-4); min-inline-size: 0; }
+.host-record-head { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; justify-content: space-between; }
+.host-record-head p { color: var(--lozema-text-secondary); }
+.host-record-head .host-filter-ends { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); }
+.host-card { min-inline-size: 0; padding: var(--lozema-space-4); border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-sm); background: var(--lozema-bg-surface); }
+.host-card h2 { margin: 0 0 var(--lozema-space-3); }
+.host-card .host-facts { margin-block: 0; }
+.host-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--lozema-space-4); align-items: start; }
+.host-scroll { overflow-x: auto; }
+.host-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--lozema-space-3); margin: 0; padding: 0; list-style: none; }
+.host-steps li { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--lozema-space-2); align-items: center; }
+.host-steps small { grid-column: 2; color: var(--lozema-text-secondary); }
+.host-step-mark { display: grid; grid-row: span 2; place-items: center; inline-size: 2rem; block-size: 2rem; border: 1px solid var(--lozema-border-control); border-radius: 50%; }
+.host-steps [data-state="done"] .host-step-mark { border-color: transparent; background: var(--lozema-success-bg); color: var(--lozema-success-on-bg); }
+.host-steps [data-state="now"] .host-step-mark { border-color: transparent; background: var(--lozema-action-bg); color: var(--lozema-text-on-action); }
+.host-chosen { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; }
 /* A page that is one table: the table fills the window below the header and scrolls inside. On a phone the page scrolls. */
 .lz-main > .host-screen { padding: 0; }
 @media (min-width: 768px) {
@@ -72,3 +95,4 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 }
 .lz-main > .full-height-page section.content { padding: 0; background: none; }
 .full-height-page + .host-version { margin-block-start: var(--lozema-space-2); }
+.lz-main > .host-record { margin-inline: 0; padding: 0; }

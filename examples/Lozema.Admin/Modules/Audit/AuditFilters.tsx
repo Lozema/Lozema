@@ -2,7 +2,7 @@
 import { Button, DatePicker, Field, Icon, Select, TextInput } from '@lozema/react';
 import { useEffect, useRef, useState } from 'react';
 import { NO_FILTERS, writeFilters, type Filters, type Names } from './entries.ts';
-import { say } from './page.tsx';
+import { say } from '../Shared/page.tsx';
 
 export interface Person { UserId: number; Username: string }
 const TYPING_MS = 300;
