@@ -127,6 +127,25 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('a message never lies over the buttons of a dialog', async () => {
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 760 }]) {
+      const page = await open(lang, 'dialogs', { viewport });
+      await button(page, w.edit).click();
+      await button(page, w.copy).click();
+      const toast = page.locator('.lz-toast', { hasText: w.copied });
+      await toast.waitFor();
+      /* `click` fails when something else would take the press. */
+      await button(page, w.save).click({ timeout: 2000 });
+      expect(await dialogs(page)).toBe(0);
+      /* The message of the last step stays while the next window opens. */
+      await button(page, w.customer).click();
+      await toast.waitFor();
+      await button(page, w.done).click({ timeout: 2000 });
+      expect(await dialogs(page)).toBe(0);
+      await page.close();
+    }
+  });
+
   test('a risky step starts on Cancel, waits for the work and says why it failed', async () => {
     const page = await open(lang);
     await page.clock.install();
