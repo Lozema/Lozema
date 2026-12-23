@@ -1,0 +1,26 @@
+/** @jsxImportSource react */
+import { isLanguage, type Reader } from '@lozema/core';
+import { LozemaProvider } from '@lozema/react';
+import { localText } from '@serenity-is/corelib';
+import type { ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+
+export const say = (key: string): string => localText(key);
+
+const lang = document.documentElement.lang;
+export const reader: Reader = { language: isLanguage(lang) ? lang : 'ar' };
+/** The zone of the device. Every time and every day of the page is in it. */
+export const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+export const inPage = (content: ReactNode) => <LozemaProvider {...reader} dates={{ timeZone: zone }}>{content}</LozemaProvider>;
+
+/** Draws components once, for a cell of the framework's grid. Nothing of React stays behind, so the grid may drop the cell. */
+export function drawn(content: ReactNode): DocumentFragment {
+  const place = document.createElement('div');
+  const root = createRoot(place);
+  flushSync(() => root.render(inPage(content)));
+  const result = document.createRange().createContextualFragment(place.innerHTML);
+  root.unmount();
+  return result;
+}

@@ -42,6 +42,47 @@ public sealed partial class AuditTests(AdminServer server)
         Assert.Equal(["Email: sara@example.com >", "IsActive: True > False"], entries[2].Changes!.Select(Line));
     }
 
+    /// <summary>The page shows what is stored, so every name in it must have words in both languages.</summary>
+    [Fact]
+    public async Task The_page_is_for_those_with_the_right_and_names_everything_that_is_stored()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var person = await SaveAsync(admin, "User/Create", new { Entity = new { Username = "test-audit-page", DisplayName = "<script>", AdminServer.Password } });
+        await SaveAsync(admin, "UserPermission/Update", new { UserId = person, Rights = new Dictionary<string, bool> { [Security] = true } });
+        await SaveAsync(admin, "UserPermission/Update", new { UserId = person, Rights = new Dictionary<string, bool> { [Security] = false } });
+
+        using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
+        using var refused = await stranger.GetAsync(new Uri("/audit", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
+        Assert.DoesNotContain("href=\"/audit\"", await stranger.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+
+        using var connection = server.Services.GetRequiredService<ISqlConnections>().NewByKey("Default");
+        var stored = connection.List<AuditEntryRow>(q => q.SelectTableFields().Where(AuditEntryRow.Fields.RecordType.NotIn("Test.TestGoods")));
+        foreach (var language in new[] { "ar", "en" })
+        {
+            using var form = await AdminServer.PostAsync(admin, "/account/language", ("language", language), ("returnUrl", "/"));
+            var page = await admin.GetStringAsync(new Uri("/audit", UriKind.Relative), TestContext.Current.CancellationToken);
+            var names = JsonNode.Parse(NamesInPage().Match(page).Groups[1].Value)!;
+            foreach (var entry in stored)
+            {
+                Assert.True(names["Actions"]![entry.Action!] is not null, $"{language}: no name for the action {entry.Action}");
+                var type = names["Types"]![entry.RecordType!];
+                Assert.True(type is not null, $"{language}: no name for the type {entry.RecordType}");
+                foreach (var change in entry.Changes!)
+                    Assert.True((type["Fields"]![change.Field] ?? names["Fields"]![change.Field]) is not null, $"{language}: no name for {entry.RecordType}.{change.Field}");
+            }
+            Assert.Equal(language == "ar" ? "متاح للبيع" : "On sale", (string?)names["Types"]!["Sales.Product"]!["Values"]!["Status"]!["active"]);
+            Assert.Equal(language == "ar" ? "عرض الطلبات" : "See orders", (string?)names["Rights"]!["Orders:View"]);
+        }
+
+        using var people = await AdminServer.CallAsync(admin, "/Services/Audit/AuditEntry/People", "{}");
+        Assert.Contains(JsonNode.Parse(await people.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))!["Entities"]!.AsArray(),
+            one => (string?)one!["Username"] == AdminServer.Administrator);
+    }
+
+    [GeneratedRegex("<script type=\"application/json\" id=\"audit-names\">(.*?)</script>", RegexOptions.Singleline)]
+    private static partial Regex NamesInPage();
+
     [Fact]
     public async Task Roles_and_rights_are_written_as_what_was_added_and_taken()
     {

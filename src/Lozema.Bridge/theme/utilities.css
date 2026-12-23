@@ -69,3 +69,7 @@
     inset-block-end: calc(var(--lozema-control-height) + 2 * var(--lozema-space-4)) !important /* lint-ok: answers inline values of the framework */;
   }
 }
+/* The name of a group of rows starts where the row starts, also from right to left. */
+.slick-group .slick-group-cell {
+  text-align: start !important /* lint-ok: answers an important rule of the framework */;
+}
