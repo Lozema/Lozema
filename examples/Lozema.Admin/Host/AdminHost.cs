@@ -30,11 +30,19 @@ namespace Lozema.Admin.Host;
 /// <summary>Registers the services of the application and the order in which a request passes through them.</summary>
 public static class AdminHost
 {
+    /// <summary>More than the 100 connections to PostgreSQL that Npgsql opens at most, so that some are left when each connection holds one.</summary>
+    private const int ReadyThreads = 128;
+
     public static void AddAdminHost(this WebApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
         var services = builder.Services;
         var configuration = builder.Configuration;
+
+        // The framework waits for the database without giving its thread back. When more people than the server has processors wait for one locked row,
+        // the one who holds it finds no thread to go on, and the whole server stands still until .NET has added threads, one or two in a second.
+        ThreadPool.GetMinThreads(out var workers, out var forInput);
+        ThreadPool.SetMinThreads(Math.Max(workers, ReadyThreads), forInput);
 
         builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
         builder.WebHost.UseSerenityStaticAssets();

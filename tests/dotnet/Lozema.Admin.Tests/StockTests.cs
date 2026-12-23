@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
@@ -96,6 +97,46 @@ public sealed class StockTests(AdminServer server)
         Assert.Equal((10, 9, 1), await LevelsAsync(admin, a));
         Assert.Equal((1000, 3, 997), await LevelsAsync(admin, b));
         await LedgerAgreesAsync(a, b);
+    }
+
+    /// <summary>A step waits for the database on its thread. More of them than the server has processors must not keep everybody else waiting.</summary>
+    [Fact]
+    public async Task While_many_wait_for_the_same_goods_the_server_answers_everybody_else()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var product = await ProductAsync(admin, 100);
+        var orders = new List<int>();
+        for (var i = 0; i < Math.Clamp(Environment.ProcessorCount * 5, 20, 40); i++)
+            orders.Add(await OrderAsync((product, 1)));
+        await using var connection = new NpgsqlConnection(server.Database.ConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var holding = await connection.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        await using (var hold = new NpgsqlCommand("""SELECT 1 FROM "WarehouseStock" WHERE "ProductId" = $1 FOR UPDATE""", connection, holding) { Parameters = { new() { Value = product } } })
+            await hold.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+        var confirming = orders.Select(order => SendAsync(admin, order, "Confirm", 1)).ToList();
+
+        // Looked at from a thread of its own, which does not wait for the others.
+        var longest = await Task.Factory.StartNew(() =>
+        {
+            var longest = TimeSpan.Zero;
+            for (var i = 0; i < 20; i++)
+            {
+                var watch = Stopwatch.StartNew();
+                using var answer = admin.GetAsync(new Uri("/health/live", UriKind.Relative)).GetAwaiter().GetResult();
+                Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+                longest = watch.Elapsed > longest ? watch.Elapsed : longest;
+                Thread.Sleep(50);
+            }
+            return longest;
+        }, TestContext.Current.CancellationToken, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        Assert.All(confirming, one => Assert.False(one.IsCompleted));
+        await holding.CommitAsync(TestContext.Current.CancellationToken);
+
+        foreach (var answer in await Task.WhenAll(confirming))
+            using (answer)
+                Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        Assert.Equal((100, orders.Count, 100 - orders.Count), await LevelsAsync(admin, product));
+        Assert.True(longest < TimeSpan.FromSeconds(2), $"Somebody else waited {longest}.");
     }
 
     /// <summary>A double click or a repeat after a lost answer.</summary>
