@@ -9,6 +9,8 @@ public sealed record RunningModule(ModulePackage Package, IModuleRunner Runner)
     public ModuleManifest Manifest => Package.Manifest;
     /// <summary>It runs in a process of its own, because nobody trusts it. Its markup must not stand in a page of the application, only in a closed frame.</summary>
     public bool IsIsolated => Runner is IsolatedRunner;
+    /// <summary>The name in the settings of whoever signed it. Null when nobody known did.</summary>
+    public string? Publisher { get; init; }
     /// <summary>Somebody stopped it at once: it gets no more calls.</summary>
     internal bool IsStopped { get; set; }
 }
@@ -24,7 +26,7 @@ public sealed record ModuleSnapshot(IReadOnlyDictionary<string, RunningModule> R
 /// Keeps the modules running that the database says are switched on. A module that does not start, or that no longer fits, is left out and
 /// says why. The application itself always goes on.
 /// </summary>
-public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, ModuleServices services, ModuleProcesses processes, ModuleActivity activity, IOptions<ModuleOptions> options, ILogger<ModuleRuntime> log) : IAsyncDisposable
+public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, ModuleServices services, ModuleProcesses processes, ModuleActivity activity, ModuleConfigurations configurations, IOptions<ModuleOptions> options, ILogger<ModuleRuntime> log) : IAsyncDisposable
 {
     private static readonly TimeSpan ForLastCalls = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan ForStart = TimeSpan.FromSeconds(30);
@@ -129,7 +131,8 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
         try
         {
             // Every time, because the settings of the server may have changed since the package came.
-            if (options.Value.TrustOf(package).IsIsolated && !module.IsIsolated)
+            var trust = options.Value.TrustOf(package);
+            if (trust.IsIsolated && !module.IsIsolated)
                 throw new ModuleRefusalException(ModuleObstacles.NoLongerTrusted);
             if ((module.Approval ?? new(false, [], [])).Missing(ModuleApproval.Of(package.Manifest, module.IsIsolated)) is { Count: > 0 } missing)
                 throw new ModuleRefusalException(ModuleObstacles.NotApproved, string.Join(", ", missing));
@@ -137,7 +140,7 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
                 ? await IsolatedRunner.StartAsync(processes, services, package, services.BaseAddressOf(id), limit.Token).ConfigureAwait(false)
                 : new TrustedRunner(package, services);
             LogStarted(id, package.Manifest.Version, module.IsIsolated ? "in a process of its own" : "inside the application");
-            return (new(package, runner), null);
+            return (new(package, runner) { Publisher = trust.Publisher }, null);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -189,6 +192,7 @@ public sealed partial class ModuleRuntime(ModuleStore store, IModuleHost host, M
     {
         if (module.IsStopped)
             throw new ModuleFailedException("It was stopped.");
+        call = call with { Features = configurations.For(module, call.CompanyId) };
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         limit.CancelAfter(TimeSpan.FromSeconds(options.Value.CallSeconds));
         var watch = Stopwatch.StartNew();

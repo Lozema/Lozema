@@ -23,6 +23,7 @@ interface AddOn {
   Core: string;
   Dependencies: string[];
   Rights: string[];
+  HasFeatures: boolean;
   Access?: Access;
 }
 interface Waiting extends AddOn { Obstacles: string[] }
@@ -34,6 +35,10 @@ interface Installed extends AddOn {
 }
 interface Past { Id: number; Name: string; From?: string; To: string; Status: 'Running' | 'Done' | 'Unchanged' | 'Recovered' | 'Stuck'; Problem?: string; Started: string; By?: string; IsAutomatic: boolean }
 interface Done { Kind: string; Detail: string; Count: number; Milliseconds?: number; Last: string; IsBad: boolean }
+type Features = ServiceResponse & {
+  Lines: { Key: string; Name: string; Value: string; Source: string; IsDisabled: boolean }[];
+  Management?: { Publisher: string; Checked?: string; Expires?: string; History: { Version: number; Received: string; Notes?: string; Restores?: number }[] };
+};
 type Answer = ServiceResponse & {
   Installed: Installed[]; Waiting: Waiting[]; Core?: { Version: string; Notes?: string; Unfit: string[] };
   History: Past[]; HasSource: boolean; Looked?: string; SourceProblems: string[];
@@ -118,6 +123,46 @@ function Activity({ addOn, onClose }: { addOn: Installed; onClose: () => void })
   );
 }
 
+/** What the publisher can switch, and what it did. */
+function FeatureList({ addOn, onClose }: { addOn: Installed; onClose: () => void }) {
+  const [found, setFound] = useState<Features | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  useEffect(() => { void ask<Features>('AddOns/Features', { Id: addOn.Id }).then(setFound, (error: Error) => setProblem(error.message)); }, [addOn.Id]);
+  const by = found?.Management;
+  return (
+    <Dialog open size="lg" title={stringFormat(text('FeaturesOf'), addOn.Name)} onClose={onClose}>
+      {problem ? <Callout tone="danger" title={text('ReadFailed')} announce>{problem}</Callout> : found === null ? <Skeleton /> : (
+        <div className="host-fields">
+          <p>{text(by ? 'FeaturesHelp' : 'FeaturesUnmanaged')}</p>
+          <Rows heads={['Feature', 'FeatureValue', 'FeatureSource']} rows={found.Lines.map(one => ({ key: one.Key, cells: [one.Name, <bdi key="value">{one.Value}</bdi>, one.IsDisabled ? <StatusDot key="source" tone="danger">{one.Source}</StatusDot> : one.Source] }))} />
+          {by ? <>
+            <KeyValueList layout="grid" items={[
+              { label: text('ManagedBy'), value: <bdi>{by.Publisher}</bdi> },
+              { label: text('LastLook'), value: by.Checked ? <RelativeTime value={by.Checked} /> : text('Never') },
+              ...by.Expires ? [{ label: text('ConfigurationExpires'), value: momentText(by.Expires) }] : [],
+            ]} />
+            <h3>{text('ConfigurationHistory')}</h3>
+            {by.History.length ? <Rows heads={['Version', 'ConfigurationReceived', 'ConfigurationNotes']} rows={by.History.map(one => ({
+              key: String(one.Version), cells: [one.Version, momentText(one.Received), <>{one.Restores ? `${stringFormat(text('Restores'), one.Restores)} ` : ''}{one.Notes}</>],
+            }))} /> : <p>{text('ConfigurationNone')}</p>}
+          </> : null}
+        </div>
+      )}
+    </Dialog>
+  );
+}
+
+function Rows({ heads, rows }: { heads: string[]; rows: { key: string; cells: ReactNode[] }[] }) {
+  return (
+    <div className="host-scroll">
+      <table className="host-changes">
+        <thead><tr>{heads.map(one => <th key={one} scope="col">{text(one)}</th>)}</tr></thead>
+        <tbody>{rows.map(({ key, cells: [first, ...others] }) => <tr key={key}><th scope="row">{first}</th>{others.map((one, at) => <td key={heads[at + 1]}>{one}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+
 /** Everything that the manifest says, before and after the installation. */
 function Facts({ addOn, isReachShown = true, more = [] }: { addOn: AddOn; isReachShown?: boolean; more?: { label: string; value: ReactNode }[] }) {
   return (
@@ -170,10 +215,11 @@ function Progress({ id }: { id: string }) {
 
 /** Which releases are offered, and whether the server installs them itself. */
 function Following({ addOn, onSave }: { addOn: Installed; onSave: (channel: Channel, isAutomatic: boolean) => Promise<void> }) {
+  const id = `channel-${addOn.Id}`;
   return (
     <div className="host-chosen">
-      <Field label={text('Channel')} hint={text('ChannelHelp')}>
-        <select className="lz-input" value={addOn.Channel} onChange={event => void onSave(event.target.value as Channel, addOn.IsAutomatic)}>
+      <Field id={id} label={text('Channel')} hint={text('ChannelHelp')}>
+        <select className="lz-input" id={id} aria-describedby={`${id}-hint`} value={addOn.Channel} onChange={event => void onSave(event.target.value as Channel, addOn.IsAutomatic)}>
           {CHANNELS.map(one => <option key={one} value={one}>{text(one)}</option>)}
         </select>
       </Field>
@@ -218,7 +264,7 @@ function Card({ addOn, state, actions, children }: { addOn: AddOn; state?: React
   );
 }
 
-type Asked = { step: 'Install'; addOn: Waiting; access: Access } | { step: 'Update' | 'GoBack' | 'Approve'; addOn: Installed; to: string; access: Access } | { step: 'Remove' | 'StopNow' | 'Activity'; addOn: Installed };
+type Asked = { step: 'Install'; addOn: Waiting; access: Access } | { step: 'Update' | 'GoBack' | 'Approve'; addOn: Installed; to: string; access: Access } | { step: 'Remove' | 'StopNow' | 'Activity' | 'Features'; addOn: Installed };
 
 function AddOns() {
   const [found, setFound] = useState<Answer | null>(null);
@@ -331,6 +377,7 @@ function AddOns() {
               {found.HasSource ? <Following addOn={addOn} onSave={(channel, isAutomatic) => follow(addOn, channel, isAutomatic)} /> : null}
               <div className="host-actions">
                 <Button size="sm" onClick={() => setAsked({ step: 'Activity', addOn })}>{text('Activity')}</Button>
+                {addOn.HasFeatures ? <Button size="sm" onClick={() => setAsked({ step: 'Features', addOn })}>{text('FeaturesTitle')}</Button> : null}
                 {addOn.Older.map(to => <Button key={to} size="sm" busy={busy === `${addOn.Id}GoBack${to}`} onClick={() => review('GoBack', addOn, to)}>{stringFormat(text('GoBack'), to)}</Button>)}
               </div>
             </Card>
@@ -434,6 +481,7 @@ function AddOns() {
           <p>{text('StopNowHelp')}</p>
         </ConfirmDialog>
       ) : null}
+      {asked?.step === 'Features' ? <FeatureList addOn={asked.addOn} onClose={close} /> : null}
       {asked?.step === 'Activity' ? <Activity addOn={asked.addOn} onClose={close} /> : null}
       {asked?.step === 'Remove' ? (
         <ConfirmDialog open danger title={stringFormat(text('RemoveAsk'), asked.addOn.Name)} confirmText={text(isErasing ? 'RemoveAndErase' : 'Remove')} onCancel={close}

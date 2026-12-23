@@ -101,7 +101,7 @@ public sealed partial class ReleaseSource(ModuleStore store, IHttpClientFactory 
             throw new ModuleRefusalException(ModuleObstacles.NotFetched, "The file differs from what the list says.");
     }
 
-    private async Task<long> FetchAsync(Uri address, Stream target, long most, CancellationToken cancellationToken, IncrementalHash? hash = null)
+    internal async Task<long> FetchAsync(Uri address, Stream target, long most, CancellationToken cancellationToken, IncrementalHash? hash = null)
     {
         // Without a secure connection only from the same machine, for development.
         if (address.Scheme != Uri.UriSchemeHttps && !(address.Scheme == Uri.UriSchemeHttp && address.IsLoopback))

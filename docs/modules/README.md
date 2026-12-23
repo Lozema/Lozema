@@ -7,6 +7,7 @@ A module adds pages, actions, tables, rights, menu lines and parts of pages to a
 - [Test a module](testing.md)
 - [Run modules on a server](operating.md): keys, installing, what is in a backup, what to do when something fails
 - [Modules that you do not trust](isolation.md): what a module asks for, the closed process, the emergency stop, and the limits of the protection
+- [Features that a publisher can switch](features.md): for commercial modules in managed installations. The core has none
 - [Updates, the way back, and recovery](updates.md): new versions of modules and of Lozema itself
 - [Announcements](../../examples/modules/Announcements/README.md), the example module
 

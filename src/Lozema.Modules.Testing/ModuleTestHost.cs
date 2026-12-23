@@ -59,6 +59,19 @@ public sealed class ModuleTestHost : IAsyncDisposable
     /// </summary>
     public Func<ModuleWebRequest, Task<ModuleWebReply>>? Answer { get; set; }
 
+    /// <summary>
+    /// Gives features other values than their defaults, from now on. A module must work with every value that fits, so test each switch both ways.
+    /// </summary>
+    /// <param name="values">By key, such as <c>new() { ["new-board"] = true }</c>.</param>
+    public void SetFeatures(Dictionary<string, object> values)
+    {
+        var given = (values ?? []).ToDictionary(one => one.Key, one => Json(one.Value));
+        foreach (var (key, value) in given)
+            if (Manifest.Features.FirstOrDefault(one => one.Key == key)?.Fits(value) != true)
+                throw new ArgumentException($"{ModuleManifest.FileName} has no feature \"{key}\" that could have the value {value}.", nameof(values));
+        services.GetRequiredService<ModuleConfigurations>().Instead = given;
+    }
+
     /// <summary>The user of the test database who owns the tables, for a backup.</summary>
     internal string OwnerConnectionString => database.OwnerConnectionString;
 
@@ -126,7 +139,9 @@ public sealed class ModuleTestHost : IAsyncDisposable
         if (!runtime.Current.Running[Manifest.Id].Runner.Registration.Hears(eventName))
             throw new InvalidOperationException($"The module does not listen to {eventName}.");
         var happened = new ModuleEvent("test-" + Guid.NewGuid().ToString("N"), eventName, DateTimeOffset.UtcNow, Json(data));
-        await runtime.Current.Running[Manifest.Id].Runner.RunAsync(new(ModuleCallKind.Event, eventName, ModuleCaller.Application, companyId, ModuleRequest.Empty with { Body = Json(happened) }), CancellationToken.None).ConfigureAwait(false);
+        var call = new ModuleCall(ModuleCallKind.Event, eventName, ModuleCaller.Application, companyId, ModuleRequest.Empty with { Body = Json(happened) });
+        var module = runtime.Current.Running[Manifest.Id];
+        await module.Runner.RunAsync(call with { Features = services.GetRequiredService<ModuleConfigurations>().For(module, companyId) }, CancellationToken.None).ConfigureAwait(false);
     }
 
     /// <summary>The events that modules told so far, the oldest first.</summary>

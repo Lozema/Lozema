@@ -14,6 +14,7 @@ public sealed class ProbeModule : LozemaModule
             .Page("problem", null, (_, _, _) => throw new ModuleProblem("Something to put right."))
             .Page("broken", null, (_, _, _) => throw new InvalidOperationException("inner detail"))
             .Action("echo", "Do", (request, _, _) => Task.FromResult<object?>(request.Body))
+            .Action("features", null, (_, context, _) => Task.FromResult<object?>(new { all = context.Features.ToJson(), isOn = context.Features.IsOn("new-board"), most = context.Features.Number("most-rows"), look = context.Features.Text("look") }))
             .Action("problem", null, (_, _, _) => throw new ModuleProblem("The name is missing.", "name"))
             .Action("broken", null, (_, _, _) => throw new InvalidOperationException("inner detail"))
             // It does not listen when it is asked to stop.

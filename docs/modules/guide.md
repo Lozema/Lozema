@@ -130,6 +130,8 @@ Every new line there makes administrators agree again before an update. Ask for 
 
 An event comes after the change was saved, usually within seconds, and also after a restart. It can come twice, so handling it twice must do no harm. When your listener fails, it is tried again up to five times.
 
+When you want to switch something later without a new version, declare it as a [feature](features.md).
+
 ## 6. Pack, sign, deliver
 
 ```sh

@@ -35,7 +35,11 @@ public static class ModuleSteps
 }
 
 /// <summary>One call to a module. It holds data only, so it can also be sent to a module in another process.</summary>
-public sealed record ModuleCall(ModuleCallKind Kind, string Name, ModuleCaller Caller, int CompanyId, ModuleRequest Request);
+public sealed record ModuleCall(ModuleCallKind Kind, string Name, ModuleCaller Caller, int CompanyId, ModuleRequest Request)
+{
+    /// <summary>The values of features that are not the default, by key. The application puts them in, just before the call.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? Features { get; init; }
+}
 
 /// <summary>The answer to a call. A page and a part have a title and markup, an action has data.</summary>
 public sealed record ModuleReply

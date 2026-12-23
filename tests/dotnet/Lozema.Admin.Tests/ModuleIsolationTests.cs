@@ -40,7 +40,7 @@ public sealed class HostileModule : IAsyncLifetime
         return ModulePackage.Create(files);
     }
 
-    public static Dictionary<string, byte[]> Files(string id, string version = "1.0.0", object? network = null) => ProbePackage.Files(id, version, network: network)
+    public static Dictionary<string, byte[]> Files(string id, string version = "1.0.0", object? network = null, object? features = null) => ProbePackage.Files(id, version, network: network, features: features)
             .With("0001_steps", "CREATE TABLE steps (step_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, company_id integer NOT NULL DEFAULT lozema_company(), step text NOT NULL);", "DROP TABLE steps;")
             .With("0002_more", "CREATE TABLE notes (note_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, company_id integer NOT NULL DEFAULT lozema_company(), note text NOT NULL UNIQUE); CREATE TABLE colors (color text PRIMARY KEY); INSERT INTO colors VALUES ('red'); CREATE VIEW all_notes AS SELECT * FROM notes;",
                 "DROP VIEW all_notes; DROP TABLE colors; DROP TABLE notes;");

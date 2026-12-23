@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace Lozema.Modules;
 
 /// <summary>
@@ -19,28 +17,14 @@ public sealed record ReleaseList(DateTimeOffset Created, IReadOnlyList<Release> 
     {
         if (Problems() is { Count: > 0 } problems)
             throw new ModulePackageException(problems);
-        var content = JsonSerializer.SerializeToUtf8Bytes(this, ModuleJson.Options);
-        // The content is a text inside the file, so a signature never depends on how somebody formats JSON.
-        return JsonSerializer.SerializeToUtf8Bytes(new Signed(Convert.ToBase64String(content), PublisherKey.Sign(content, privatePem)), ModuleJson.Options);
+        return SignedFile.Write(this, privatePem);
     }
 
     /// <summary>Reads a list that the holder of this key signed. Throws <see cref="ModulePackageException"/> for any other.</summary>
     public static ReleaseList Read(ReadOnlySpan<byte> file, string publicPem)
     {
-        try
-        {
-            var signed = file.Length <= LargestFile ? JsonSerializer.Deserialize<Signed>(file, ModuleJson.Strict) : throw new ModulePackageException("The list of releases is too large.");
-            var content = Convert.FromBase64String(signed?.Content ?? "");
-            if (signed?.Signature is null || !PublisherKey.Verify(content, signed.Signature, publicPem))
-                throw new ModulePackageException("The list of releases is not signed with the key of this publisher.");
-            // A later version may write more into it, which this one does not need to know.
-            var list = JsonSerializer.Deserialize<ReleaseList>(content, ModuleJson.Options) ?? throw new JsonException("The list is empty.");
-            return list.Problems() is { Count: > 0 } problems ? throw new ModulePackageException(problems) : list;
-        }
-        catch (Exception error) when (error is JsonException or FormatException)
-        {
-            throw new ModulePackageException("This is not a list of releases, or it is damaged.", error);
-        }
+        var list = SignedFile.Read<ReleaseList>(file, publicPem, "list of releases", LargestFile);
+        return list.Problems() is { Count: > 0 } problems ? throw new ModulePackageException(problems) : list;
     }
 
     /// <summary>The newest version of something that a channel brings and that nobody withdrew. Null when there is none.</summary>
@@ -54,6 +38,4 @@ public sealed record ReleaseList(DateTimeOffset Created, IReadOnlyList<Release> 
             problems.Add("The list has no releases.");
         return problems;
     }
-
-    private sealed record Signed(string Content, ModuleSignature Signature);
 }

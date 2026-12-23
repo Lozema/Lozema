@@ -47,6 +47,8 @@ public class AddOnItem
     public required string Core { get; init; }
     public required IReadOnlyList<string> Dependencies { get; init; }
     public required IReadOnlyList<string> Rights { get; init; }
+    /// <summary>Whether its publisher can switch anything in it.</summary>
+    public required bool HasFeatures { get; init; }
     /// <summary>Null when its package cannot be read or used.</summary>
     public AddOnAccess? Access { get; init; }
 }
@@ -146,6 +148,29 @@ public sealed class AddOnActivityResponse : ServiceResponse
 /// <param name="Milliseconds">How long one took on average. Null for what takes no time.</param>
 public sealed record AddOnActivity(string Kind, string Detail, long Count, long? Milliseconds, DateTime Last, bool IsBad);
 
+/// <summary>What the publisher of a module can switch, as it is for this company now.</summary>
+public sealed class AddOnFeaturesResponse : ServiceResponse
+{
+    public required IReadOnlyList<AddOnFeature> Lines { get; init; }
+    /// <summary>Null when nobody manages this installation.</summary>
+    public AddOnManagement? Management { get; init; }
+}
+
+/// <param name="Source">Where the value comes from, in words.</param>
+public sealed record AddOnFeature(string Key, string Name, string Value, string Source, bool IsDisabled);
+
+public sealed class AddOnManagement
+{
+    public required string Publisher { get; init; }
+    public DateTime? Checked { get; init; }
+    /// <summary>After this only what was switched off in an emergency stays.</summary>
+    public DateTime? Expires { get; init; }
+    public required IReadOnlyList<AddOnConfiguration> History { get; init; }
+}
+
+/// <param name="Restores">The older version whose values it brought back.</param>
+public sealed record AddOnConfiguration(long Version, DateTime Received, string? Notes, long? Restores);
+
 public sealed class AddOnRequest : ServiceRequest
 {
     public string? Id { get; set; }
@@ -161,10 +186,11 @@ public sealed class AddOnRequest : ServiceRequest
 
 [Route("Services/AddOns/[action]")]
 [ConnectionKey("Default"), ServiceAuthorize(AddOnPermissions.Manage)]
-public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, ModuleRuntime runtime, UpdateDesk desk, ReleaseSource source, ModuleActivity activity, ITextLocalizer texts) : ServiceEndpoint
+public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, ModuleRuntime runtime, UpdateDesk desk, ReleaseSource source, ModuleActivity activity, ModuleConfigurations configurations, ITextLocalizer texts) : ServiceEndpoint
 {
     private const int ShownHistory = 50;
     private const int ShownDays = 7;
+    private const int ShownConfigurations = 20;
 
     [HttpPost]
     public async Task<AddOnsResponse> List(CancellationToken cancellationToken)
@@ -227,6 +253,7 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
         }
         var people = connection.Query<(int Id, string Name)>("""SELECT "UserId", "DisplayName" FROM "Users" WHERE "UserId" = ANY(@ids)""", new { ids = history.Select(one => one.UserId ?? 0).Distinct().ToArray() }).ToDictionary(one => one.Id, one => one.Name);
         var sources = await source.ReadAsync(cancellationToken);
+        var managed = await configurations.StatesAsync(cancellationToken);
         return new()
         {
             Installed = installed,
@@ -245,9 +272,9 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
                 By = one.UserId is { } person ? people.GetValueOrDefault(person) : null,
                 IsAutomatic = one.IsAutomatic,
             })],
-            HasSource = source.HasAny,
-            Looked = sources.Max(one => one.CheckedDate),
-            SourceProblems = [.. sources.Where(one => one.Problem is not null).Select(one => string.Format(CultureInfo.InvariantCulture, AddOnTexts.SourceProblem.ToString(texts), one.Name, one.Problem))],
+            HasSource = source.HasAny || configurations.HasAddress,
+            Looked = sources.Select(one => one.CheckedDate).Concat(managed.Select(one => one.CheckedDate)).Max(),
+            SourceProblems = [.. sources.Select(one => (one.Name, one.Problem)).Concat(managed.Select(one => (Name: one.Publisher, one.Problem))).Where(one => one.Problem is not null).Distinct().Select(one => string.Format(CultureInfo.InvariantCulture, AddOnTexts.SourceProblem.ToString(texts), one.Name, one.Problem))],
         };
     }
 
@@ -319,7 +346,41 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
 
     /// <summary>Asks the publishers now, as the job does once a day.</summary>
     [HttpPost]
-    public Task<ServiceResponse> Look(CancellationToken cancellationToken) => RunAsync(() => source.RefreshAsync(cancellationToken));
+    public Task<ServiceResponse> Look(CancellationToken cancellationToken) => RunAsync(async () =>
+    {
+        await source.RefreshAsync(cancellationToken);
+        await configurations.RefreshAsync(cancellationToken);
+    });
+
+    [HttpPost]
+    public async Task<AddOnFeaturesResponse> Features(AddOnRequest request, CancellationToken cancellationToken)
+    {
+        await using var connection = await store.OpenAsync(cancellationToken);
+        var id = request?.Id ?? "";
+        var version = (await ModuleStore.InstalledAsync(connection, cancellationToken)).Find(one => one.Id == id)?.Version;
+        var stored = (await ModuleStore.PackagesAsync(connection, cancellationToken)).Find(one => one.Id == id && one.Version == version);
+        if (stored is null || await ModuleStore.PackageAsync(connection, id, stored.Version, cancellationToken) is not { } package)
+            return new() { Lines = [] };
+        var state = (await configurations.StatesAsync(cancellationToken)).FirstOrDefault(one => one.Publisher == stored.Publisher);
+        return new()
+        {
+            Lines = [.. configurations.Values(package.Manifest, stored.Publisher, CompanyRow.FirstId).Select(one => new AddOnFeature(one.Feature.Key, Said(one.Feature.Name),
+                one.Value.ValueKind switch
+                {
+                    System.Text.Json.JsonValueKind.True => AddOnTexts.FeatureOn.ToString(texts),
+                    System.Text.Json.JsonValueKind.False => AddOnTexts.FeatureOff.ToString(texts),
+                    _ => one.Value.ToString(),
+                }, texts.Get("Site.AddOns.From" + one.Source), one.Source == FeatureSource.Disabled))],
+            Management = state is null ? null : new()
+            {
+                Publisher = state.Publisher,
+                Checked = state.CheckedDate,
+                Expires = state.Current?.Expires?.UtcDateTime,
+                History = [.. (await configurations.HistoryAsync(state.Publisher, ShownConfigurations, cancellationToken)).Select(one =>
+                    new AddOnConfiguration(one.Configuration.Version, one.ReceivedDate, Said(one.Configuration.Notes, null), one.Configuration.Restores))],
+            },
+        };
+    }
 
     [HttpPost]
     public async Task<AddOnStepResponse> Step(AddOnRequest request, CancellationToken cancellationToken)
@@ -378,6 +439,7 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
         Core = manifest.Core.ToString(),
         Dependencies = DependenciesOf(manifest),
         Rights = RightsOf(manifest),
+        HasFeatures = manifest is { Features.Count: > 0 },
         Access = access,
         Obstacles = [.. obstacles.Select(obstacle => AddOnObstacleTexts.Of(obstacle, texts))],
     };
@@ -395,6 +457,7 @@ public sealed class AddOnEndpoint(ModuleManager manager, ModuleStore store, Modu
         Core = manifest?.Core.ToString() ?? "",
         Dependencies = DependenciesOf(manifest),
         Rights = RightsOf(manifest),
+        HasFeatures = manifest is { Features.Count: > 0 },
         Access = access,
         IsActive = module.IsActive,
         Stopped = module.Stopped is null ? null : AddOnObstacleTexts.Of(ModuleRefusalException.FromText(module.Stopped), texts),

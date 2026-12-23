@@ -18,6 +18,7 @@ The types stand in the package `Lozema.Modules`, and each has a description that
 | `rights` | `key`, `name`, and in `implies` the rights that come with it. In the application the right is `Module:<id>:<key>`. |
 | `menu` | `page`, `name`, `icon`, `right` |
 | `access` | `network`: servers with `host` and a `reason` in `ar` and `en`. `events`: events of the core and of other modules, such as `core/sales.order/*`. [What a module asks for](isolation.md#what-a-module-asks-for) |
+| `features` | What the publisher can switch from outside: `key`, `kind`, `name`, `default`. [Features](features.md) |
 
 An unknown field is a mistake and not ignored. `^1.2.3` fits up to `2.0.0`, `^0.2.3` up to `0.3.0`, `~1.2.3` up to `1.3.0`. A version before a release, such as `1.5.0-beta.1`, fits only when the range names one of the same version.
 
@@ -55,6 +56,7 @@ Names have small letters, digits and hyphens. `files` is taken.
 | `CompanyId` | The company that the call is for |
 | `Database` | `QueryAsync<T>`, `ExecuteAsync`, and `RunAsync` for several commands in one transaction. The column `created_date` fills `CreatedDate`. |
 | `Network` | `SendAsync(new ModuleWebRequest("GET", address))` asks a server in `access.network` and gives status, headers and body. `ModuleNetworkException` when it is not allowed or nobody answers. In a closed process this is the only way out. |
+| `Features` | `IsOn(key)`, `Number(key)`, `Text(key)`, `ToJson()`: the [features](features.md) of the manifest with the values for this company |
 | `Settings` | `ReadAsync`, `WriteAsync`: small values for each company |
 | `Events` | `PublishAsync("name", data)`: others hear it as `<id>/name` |
 | `Text(key)`, `Text(key, values)` | A text of the module in the language of the caller |
@@ -80,6 +82,7 @@ A module does not hear what happened while it was switched off.
 | One request to an action | 1 MB |
 | One value in settings, one event | 100 KB |
 | Events | Kept for 7 days |
+| Features | 100 in a module |
 | Files in `web/` that a browser gets | `.js .css .json .svg .png .jpg .webp .woff2` |
 | Not possible | Native files, and satellite assemblies with texts |
 

@@ -42,6 +42,21 @@ public sealed class AnnouncementsTests
     }
 
     [Theory, InlineData(false), InlineData(true)]
+    public async Task The_features_change_what_people_see(bool isolated)
+    {
+        await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);
+        foreach (var title in new[] { "أول", "ثان", "ثالث", "رابع" })
+            await host.ActionAsync("save", new { title, text = "نص" }, Writer);
+        Assert.Contains(Writer.Name, (await host.PageAsync(person: Reader)).Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("أول", (await host.PartAsync(ModulePlaces.Dashboard, "latest", Reader)).Html, StringComparison.Ordinal);
+
+        host.SetFeatures(new() { ["writer-names"] = false, ["on-dashboard"] = 4 });
+        Assert.DoesNotContain(Writer.Name, (await host.PageAsync(person: Reader)).Html, StringComparison.Ordinal);
+        Assert.Contains("أول", (await host.PartAsync(ModulePlaces.Dashboard, "latest", Reader)).Html, StringComparison.Ordinal);
+        Assert.Throws<ArgumentException>(() => host.SetFeatures(new() { ["on-dashboard"] = 11 }));
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
     public async Task A_missing_title_is_named_with_its_field(bool isolated)
     {
         await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);

@@ -17,6 +17,8 @@ public sealed class AdminModuleHost(AuditLog audit) : IModuleHost
     /// <summary>How the audit log names what was changed.</summary>
     public const string RecordType = "Module";
     public const string VersionField = "ModuleVersion";
+    public const string ConfigurationField = "ModuleConfiguration";
+    public const string FeaturesField = "ModuleFeatures";
 
     public SemanticVersion CoreVersion { get; } = SemanticVersion.Parse(LozemaBuild.Of(Assembly.GetExecutingAssembly()).Version);
 
@@ -24,6 +26,17 @@ public sealed class AdminModuleHost(AuditLog audit) : IModuleHost
     {
         ArgumentNullException.ThrowIfNull(module);
         audit.Write(connection, action, RecordType, module.Id, module.Name.Ar, before == after ? [] : [new() { Field = VersionField, Old = before?.ToString(), New = after?.ToString() }]);
+    }
+
+    public void RecordConfiguration(DbConnection connection, string publisher, ManagedConfiguration? before, ManagedConfiguration after, IReadOnlyList<string> changes)
+    {
+        ArgumentNullException.ThrowIfNull(after);
+        foreach (var module in changes.Select(one => one.Split('/')).GroupBy(one => one[0], one => one[1]))
+            audit.Write(connection, ModuleActions.Configure, RecordType, module.Key, module.Key,
+            [
+                new() { Field = ConfigurationField, Old = before is null ? null : $"{publisher} {before.Version}", New = $"{publisher} {after.Version}" },
+                new() { Field = FeaturesField, New = string.Join(", ", module) },
+            ]);
     }
 
     public void ForgetRights(DbConnection connection, ModuleManifest module)
