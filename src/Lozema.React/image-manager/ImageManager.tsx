@@ -140,7 +140,7 @@ export function ImageManager({ label, images, onAdd, onMove, onRemove, readOnly 
           setOver(null);
         }}
       >
-        <button type="button" data-part="view" className="lz-image-picture" aria-label={`${words.view.replace('#', formatNumber(at + 1, reader))}: ${text ?? name}`} aria-keyshortcuts={canMove ? 'Alt+ArrowLeft Alt+ArrowRight' : undefined} onClick={() => setOpen(id)}>
+        <button type="button" data-part="view" className="lz-image-picture" aria-label={`${words.view.replace('#', formatNumber(at + 1, reader))}: ${text ?? name}${isBroken ? `. ${words.broken}` : ''}`} aria-keyshortcuts={canMove ? 'Alt+ArrowLeft Alt+ArrowRight' : undefined} onClick={() => setOpen(id)}>
           {isBroken ? <span className="lz-muted">{words.broken}</span> : <img src={url} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setBroken(now => [...now, id])} />}
         </button>
         {at ? null : <span className="lz-image-main"><Badge tone="info" icon="star">{words.main}</Badge></span>}
