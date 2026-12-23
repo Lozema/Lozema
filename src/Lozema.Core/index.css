@@ -1,0 +1,12 @@
+/* Lozema Core: fonts, tokens and the six themes. The order matters: shared values, component defaults, then themes. */
+@import "./fonts/fonts.css";
+@import "./tokens/palette.css";
+@import "./tokens/scale.css";
+@import "./tokens/component-defaults.css";
+@import "./themes/haly/theme.css";
+@import "./themes/haly-red/theme.css";
+@import "./themes/white/theme.css";
+@import "./themes/blue/theme.css";
+@import "./themes/blue-classic/theme.css";
+@import "./themes/blue-dark/theme.css";
+@import "./themes/contrast/theme.css";

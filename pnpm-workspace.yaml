@@ -1,0 +1,6 @@
+packages:
+  - src/Lozema.Core
+  - src/Lozema.React
+  - docs/library
+onlyBuiltDependencies:
+  - esbuild

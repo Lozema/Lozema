@@ -1,0 +1,6 @@
+{
+  "about": "Largest allowed size in bytes. Raising a number needs a reason in the pull request.",
+  "src/Lozema.Core/dist/lozema-core.css": { "gzip": 12000 },
+  "src/Lozema.Core/dist/lozema-core.js": { "gzip": 4000 },
+  "src/Lozema.Core/dist/fonts": { "raw": 340000 }
+}
