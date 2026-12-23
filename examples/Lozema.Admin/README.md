@@ -58,6 +58,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Modules/Texts/` | The texts of the interface in both languages, and what is missing |
 | `Modules/Sales/` | Products, categories and orders |
 | `Modules/Settings/` | What each person chose: theme, table density, page layout. `Company/` holds the company, `Mail/` the outgoing email |
+| `Modules/Notices/` | The notices behind the bell, and which ones a person wants |
 | `Modules/Dashboard/` | The figures of the dashboard |
 
 ## A page in the menu
@@ -139,6 +140,20 @@ There is no mail server at the start, and everything else works without one. `/s
 ## Activity of one person
 
 `/people/{id}/activity` (right `Administration:Security`) shows the sign-ins and sessions of the last 90 days, and with `Audit:Read` also what the person changed and what was changed in the account. `PersonSession/End` ends one session or all of them by the rules of `AccessRules`, and writes it to the audit log. The page gets a hash of each session, never its id. Failed sign-ins are not kept; the log of the server says when an address was blocked for too many of them.
+
+## Notices
+
+The bell of the header shows the newest eight, `/account/notices` all of the last 90 days, and `/account/notices/choices` lets each person choose the kinds, in the application and by email. In the application is on at first, email is off.
+
+To send one from a module:
+
+1. Add a line to `NoticeKinds.All` with its name, sentence, icon and the right that a reader needs.
+2. Call `NoticeStore.Tell(connection, kind, userId, address, values)` for one person, or `TellEveryoneWith(connection, kind, exceptUserId, address, values)` for all active people with the right of the kind. Use the connection of the change, so a change that is undone tells nobody.
+
+- Only the names and numbers are stored. Each reader gets the sentence in the own language.
+- The same notice again takes the place of the one that was not read yet.
+- Whoever lost the right of a kind no longer sees its notices.
+- The number is read with each page and when the bell opens. There is no regular asking in between, because it would keep a session alive that nobody uses.
 
 ## State of the modules
 

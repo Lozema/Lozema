@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Identity;
+using Lozema.Admin.Notices;
 using Lozema.Admin.Settings;
 using Lozema.AspNetCore.Culture;
 using Microsoft.AspNetCore.WebUtilities;
@@ -36,7 +37,8 @@ public sealed record AcceptResult(string? Problem, string? Field = null);
 
 /// <summary>AD-05.4. Writes, renews and withdraws invitations, and makes the account when one is accepted.</summary>
 public sealed class InvitationService(ISqlConnections connections, AccessRules rules, AuditLog log, MailOutbox outbox, MailSettings mail, IUserAccessor users,
-    IPasswordHashService hashes, IPasswordStrengthValidator strength, ITwoLevelCache cache, ILocalTextRegistry registry, ITextLocalizer texts)
+    IPasswordHashService hashes, IPasswordStrengthValidator strength, ITwoLevelCache cache, ILocalTextRegistry registry, ITextLocalizer texts,
+    NoticeStore notices)
 {
     public const int DaysOpen = 7;
     public const string LetterKind = "invitation";
@@ -183,6 +185,7 @@ public sealed class InvitationService(ISqlConnections connections, AccessRules r
             [.. AuditLog.Compare(null, person), .. FieldChange.OfList("Roles", new Dictionary<string, string?>(), UserRoleEndpoint.RolesOf(connection, userId))]);
         var after = AuditLog.Read(connection, new InvitationRow(), id)!;
         log.Write(connection, AuditActions.Update, after, AuditLog.Compare(before, after));
+        notices.Tell(connection, NoticeKinds.InvitationAccepted, giver, "/invitations", name);
         cache.InvalidateOnCommit(work, UserRow.Fields);
         work.Commit();
         return new(null);

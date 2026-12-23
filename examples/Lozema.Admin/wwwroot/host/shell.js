@@ -1,20 +1,19 @@
 /* Starts the header and the side menu, and keeps what a person chooses there with the account. */
-import { startShell } from '../_content/Lozema/lozema-core.js';
+import { formatAgo, showUnread, startShell } from '../_content/Lozema/lozema-core.js';
 
 const cookie = name => document.cookie.split('; ').find(part => part.startsWith(`${name}=`))?.slice(name.length + 1);
 /* The address of this file ends with /host/shell.js, also when the application runs under a path. */
-const service = new URL('../Services/Settings/Preference/Update', import.meta.url);
-const send = Choices => fetch(service, {
+const send = (service, request) => fetch(new URL(`../Services/${service}`, import.meta.url), {
   method: 'POST',
   /* The person may open the next page at once. */
   keepalive: true,
   headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': decodeURIComponent(cookie('CSRF-TOKEN') ?? '') },
-  body: JSON.stringify({ Choices }),
+  body: JSON.stringify(request),
 }).then(answer => answer.ok, () => false);
 /* One after the other, so that the last choice is the one that stays. */
 let last = Promise.resolve();
 const save = choices => {
-  last = last.then(() => send(choices)).then(ok => {
+  last = last.then(() => send('Settings/Preference/Update', { Choices: choices })).then(ok => {
     if (!ok) console.error('The choice was not saved.');
     document.dispatchEvent(new CustomEvent('host:saved', { detail: { ok, names: Object.keys(choices) } }));
   });
@@ -36,4 +35,30 @@ document.addEventListener('lozema:theme', ({ detail }) => {
 document.addEventListener('lozema:side', ({ detail }) => save({ MenuCollapsed: detail === 'closed' }));
 /* A page that offers a choice of its own, such as the appearance page. */
 document.addEventListener('host:choose', ({ detail }) => save(detail));
+
+/* ---------- notices ---------- */
+document.addEventListener('lozema:notice', ({ detail }) => send('Notices/Notice/Read', { NoticeId: Number(detail) }));
+document.addEventListener('lozema:notices', () => send('Notices/Notice/Read', {}));
+const reader = { language: document.documentElement.lang };
+const showTimes = place => { for (const time of place.querySelectorAll('time[data-ago]')) time.textContent = formatAgo(new Date(time.dateTime), new Date(), reader); };
+showTimes(document);
+const bell = document.getElementById('shell-notices');
+bell?.addEventListener('toggle', async ({ newState }) => {
+  if (newState !== 'open') return;
+  const list = bell.querySelector('ul');
+  try {
+    const answer = await fetch(bell.dataset.from);
+    /* When the session ended, the answer is the page to sign in. */
+    if (!answer.ok || answer.redirected) throw new Error(String(answer.status));
+    /* Written by this server, which encodes every value. */
+    list.innerHTML = await answer.text();
+    showTimes(list);
+    showUnread(Number(answer.headers.get('X-Unread')));
+  } catch {
+    const problem = document.createElement('li');
+    problem.className = 'lz-item';
+    problem.textContent = bell.dataset.failed;
+    list.replaceChildren(problem);
+  }
+});
 startShell();
