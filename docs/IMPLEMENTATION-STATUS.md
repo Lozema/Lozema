@@ -27,12 +27,13 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-01.6 Logo | Done | [#8](https://github.com/ornev-tech/Lozema/pull/8); `src/Lozema.Core/logo/`, `tests/browser/logo.test.ts` |
 | IM-02.1 Buttons and menus | Done | `src/Lozema.Core/components/actions/`, `src/Lozema.React/actions/`, `tests/browser/actions.test.ts`; live examples in `docs/library/examples/` |
 | IM-02.2 Text and number fields | Done | `src/Lozema.Core/components/fields/text/`, `src/Lozema.React/fields/`, `tests/browser/fields.test.ts`: typed ٠-٩ and 0-9 store the same number, errors are linked to their field |
-| IM-02.3 Choice controls | Done, Haly Red colors wait for the approval of the pictures | `src/Lozema.Core/components/fields/choice/`, `src/Lozema.React/choices/`, `tests/browser/choices.test.ts`: احمد finds أحمد, a switch goes back when saving fails |
+| IM-02.3 Choice controls | Done | `src/Lozema.Core/components/fields/choice/`, `src/Lozema.React/choices/`, `tests/browser/choices.test.ts`: احمد finds أحمد, a switch goes back when saving fails |
 | IM-02.4 Date and time | Done | `src/Lozema.Core/components/fields/date/`, `src/Lozema.React/dates/`, `tests/browser/dates.test.ts`: typed and chosen dates agree, 12 known Hijri dates, days when the clocks change |
 | IM-02.5 Status and messages | Done | `src/Lozema.Core/components/feedback/`, `src/Lozema.React/feedback/`, `tests/browser/feedback.test.ts`: every message is read out once, the count sits inside the bell button (F-053) |
 | IM-02.6 Old and new value | Done, F-002 stays open | `src/Lozema.React/change/`, `tests/browser/change.test.ts`: 132 pairs, 24 empty ones and every entry of `tests/browser/data/audit-entries.json`, saved by the server, in both directions. The finding closes on the audit page itself, by the owner (AD-05.2) |
 | IM-03.1 Dialogs and panels | Done | `src/Lozema.Core/components/overlays/`, `src/Lozema.React/overlays/`, `tests/browser/dialogs.test.ts`: the page behind stays locked and does not move (F-007); the focus enters, stays and returns; Escape closes the inner thing first and asks before typed text is lost |
-| IM-04.2 Charts | Next | Stream C |
+| IM-03.2 Shell: header, side menu, back arrow | Next | Stream C, before the charts because the real pages wait for it |
+| IM-04.2 Charts | Planned | Stream C, after IM-03.2, IM-03.5, IM-03.3 and IM-03.4 |
 | IM-05.1 Theme for the free styles of the framework | Done | [#20](https://github.com/ornev-tech/Lozema/pull/20); `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; its C# project follows with the first admin page |
 | IM-05.2 Grid adapter | Built, one target not met | [#23](https://github.com/ornev-tech/Lozema/pull/23); `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`; **F-038 stays open:** at 1920 x 1080 an order page shows 18 rows of 36 pixels, the audit asked for 21; the compact density (30 pixels) shows 21 |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
@@ -54,7 +55,7 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | --- | --- | --- | --- |
 | A Foundation and CI | `build/`, `.github/`, `tests/`, `docs/development/` | IM-01.1, IM-01.5, staging | - |
 | B Tokens, themes, branding | `src/Lozema.Core/` except `components/` | IM-01.2 icons, IM-01.3, IM-01.4, IM-01.6 | - |
-| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-04.2, then IM-03.4 and IM-06.1 | IM-01.3 |
+| C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/` | IM-03.2, then IM-03.5, IM-03.3, IM-03.4, IM-04.2 | IM-01.3 |
 | D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/`, `Modules/Audit/`, `Modules/Sales/` | AD-04.2 (server part) | IM-05.3 for the screens |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
 
