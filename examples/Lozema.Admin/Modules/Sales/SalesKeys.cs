@@ -132,3 +132,32 @@ public static class OrderTexts
     public static readonly LocalText Reload = "عرض آخر نسخة";
     public static readonly LocalText NotSaved = "لم تُحفظ الحالة";
 }
+
+/// <summary>The words of the page of products. A page reads them as <c>Site.Products.*</c>.</summary>
+[NestedLocalTexts(Prefix = "Site.Products.")]
+public static class ProductTexts
+{
+    public static readonly LocalText Title = "المنتجات";
+    public static readonly LocalText Product = "المنتج";
+    public static readonly LocalText Price = "السعر";
+    public static readonly LocalText Stock = "المخزون";
+    public static readonly LocalText Search = "بحث";
+    public static readonly LocalText SearchHint = "الاسم أو الرمز";
+    public static readonly LocalText AllCategories = "كل الفئات";
+    public static readonly LocalText AllStatuses = "كل الحالات";
+    public static readonly LocalText AllStock = "كل الكميات";
+    public static readonly LocalText Clear = "مسح التصفية";
+    public static readonly LocalText Exempt = "معفى";
+    public static readonly LocalText Chosen = "المحدد: {0}";
+    public static readonly LocalText ChooseAll = "تحديد الكل";
+    public static readonly LocalText ChooseNone = "إلغاء التحديد";
+    public static readonly LocalText SetStatus = "تغيير الحالة";
+    public static readonly LocalText Changed = "المنتجات التي تغيّرت حالتها: {0}";
+    public static readonly LocalText NothingChanged = "لم يتغير شيء، فهذه هي الحالة الحالية.";
+    public static readonly LocalText Refused = "منتجات لم تتغير: {0}";
+    public static readonly LocalText Delete = "حذف";
+    public static readonly LocalText DeleteQuestion = "حذف المنتجات المحددة ({0})؟";
+    public static readonly LocalText DeleteMeaning = "لا يمكن الرجوع عن الحذف. تبقى الطلبات المنتهية بأسعارها، ولا يُحذف منتج في طلب مفتوح.";
+    public static readonly LocalText Keep = "إبقاء المنتجات";
+    public static readonly LocalText Deleted = "المنتجات المحذوفة: {0}";
+}

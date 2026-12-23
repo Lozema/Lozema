@@ -311,6 +311,19 @@ public sealed class SalesTests(AdminServer server)
         IdAsync(browser, "Product/Create", new { Entity = new Dictionary<string, object>(more ?? []) { ["Code"] = NewCode(), ["ArabicName"] = name, ["CategoryId"] = category, ["Price"] = 10 } });
 
     [Fact]
+    public async Task The_page_of_products_needs_the_right_and_says_what_the_reader_may_do()
+    {
+        using var viewer = await WithRightsAsync("test-product-page", ProductPermissions.View);
+        using var editor = await WithRightsAsync("test-product-page-edit", ProductPermissions.Edit);
+        using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
+        var address = new Uri("/products", UriKind.Relative);
+        using var refused = await stranger.GetAsync(address, TestContext.Current.CancellationToken);
+        Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
+        Assert.Contains("\"MayEdit\":false,\"MayDelete\":false", await viewer.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Contains("\"MayEdit\":true,\"MayDelete\":false", await editor.GetStringAsync(address, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_pages_of_orders_need_the_right_and_say_what_the_reader_may_do()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);

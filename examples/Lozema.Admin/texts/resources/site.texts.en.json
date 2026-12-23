@@ -248,6 +248,31 @@
       "StatusChanged": "The status has changed since it was last shown.",
       "InvalidStep": "The order cannot be moved to this status."
     },
+    "Products": {
+      "Title": "Products",
+      "Product": "Product",
+      "Price": "Price",
+      "Stock": "Stock",
+      "Search": "Search",
+      "SearchHint": "Name or code",
+      "AllCategories": "All categories",
+      "AllStatuses": "All statuses",
+      "AllStock": "All quantities",
+      "Clear": "Clear filters",
+      "Exempt": "Exempt",
+      "Chosen": "Selected: {0}",
+      "ChooseAll": "Select all",
+      "ChooseNone": "Clear selection",
+      "SetStatus": "Change status",
+      "Changed": "Products with a new status: {0}",
+      "NothingChanged": "Nothing changed. The products already have this status.",
+      "Refused": "Products that were not changed: {0}",
+      "Delete": "Delete",
+      "DeleteQuestion": "Delete the selected products ({0})?",
+      "DeleteMeaning": "This cannot be undone. Finished orders keep their lines and prices, and a product in an open order is not deleted.",
+      "Keep": "Keep products",
+      "Deleted": "Products deleted: {0}"
+    },
     "Orders": {
       "Title": "Orders",
       "Order": "Order",
@@ -330,6 +355,7 @@
       "InReview": "Built, waiting for review before it is added.",
       "AuditLog": "Audit log",
       "AuditNote": "Works, with filters and the values before and after a change. The daily chart, export and how long entries are kept are missing.",
+      "ProductsNote": "Searching, filters, details, and changing the status of several products or deleting them work. Adding and editing, export and a phone layout are missing.",
       "OrdersNote": "The list, the steps of an order and cancelling work. Export, opening a row in the list and a phone layout are missing."
     },
     "Audit": {
