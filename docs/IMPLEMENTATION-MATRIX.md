@@ -14,7 +14,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 
 "n/a": the task has no such side. **On staging only the sign-in page can be opened so far**, because the first accounts do not exist yet.
 
-**54 tasks:** 24 in progress, 24 done, 2 not started, 2 built, not published, 1 needs people, 1 blocked.
+**54 tasks:** 23 in progress, 25 done, 2 not started, 2 built, not published, 1 needs people, 1 blocked.
 
 ## Stage 6: foundation
 
@@ -42,7 +42,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **IM-02.6** Old and new value | Yes | Yes | Yes | Yes | Yes | In progress | F-002 stays open until the owner has confirmed it on stored entries |
 | **IM-03.1** Dialogs and panels | Yes | Part | Yes | Yes | Yes | In progress | On no page: popover, record panel with its own address |
 | **IM-03.2** Shell: header, back arrow, rail and side menu | Yes | Yes | Yes | Yes | Yes | Done | - |
-| **IM-03.3** Quick search and notices | Yes | Part | Part | Yes | Part | In progress | Search is complete. Stored notices behind the bell are missing |
+| **IM-03.3** Quick search and notices | Yes | Yes | Yes | Yes | Part | Done | The key of a Mac is not tried on a real one (F-013) |
 | **IM-03.4** Content display | Yes | Part | Part | Yes | Yes | In progress | On no page: accordion, activity feed, item list, key and value list, avatar, status tracker |
 | **IM-03.5** Forms, filter bar and wizard | Yes | Part | Yes | Yes | Yes | In progress | On no page: wizard, setting row, translation fields |
 | **IM-03.6** Record page: one form, two layouts, image manager | Yes | Yes | Yes | Yes | Yes | Done | Both layouts are on the product page |
@@ -77,7 +77,7 @@ Read from the code, the tests and the deployment log at commit `6f135d9` on 2026
 | **AD-04.1** Dashboard | n/a | Yes | Yes | Yes | Yes | Done | - |
 | **AD-04.2** Products list and orders | n/a | Part | Part | Part | Part | In progress | Reservations, warehouses, shipments, returns, the ledger and a screen for new orders |
 | **AD-04.3** Product page | n/a | Yes | Yes | Yes | Yes | In progress | The proposed fields wait for the owner. A test of WF-3 in a real browser with the server is missing |
-| **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details and notifications |
+| **AD-05.1** Settings | n/a | Part | Part | Yes | Part | In progress | Company details |
 | **AD-05.2** Audit log | n/a | Yes | Yes | Yes | Yes | In progress | Five years with archive and holds; F-002 is proven in `tests/app/audit.test.ts` and still waits for the owner's confirmation |
 | **AD-05.3** Advanced admin patterns | n/a | No | No | No | No | Not started | Split view, report page, dashboard editor, background jobs |
 | **AD-05.4** Invitations and activity for each person | n/a | Yes | Yes | Yes | Part | Done | Invitations work with a copied link until a mail server is set. Sending is tested with a small server in the tests, never with a real one |

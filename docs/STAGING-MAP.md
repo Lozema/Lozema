@@ -33,6 +33,9 @@ The component library and the theme editor stand beside the application, behind 
 | Mail server, after a button | /settings/mail/again | Settings | Leads back to the page above |
 | Audit log | [/audit](https://staging.lozema.com/audit) | Audit log | Old and new value (F-002), chart by day, export |
 | Name and email | [/account/profile](https://staging.lozema.com/account/profile) | Signed in | |
+| Notices | [/account/notices](https://staging.lozema.com/account/notices) | Signed in | What the bell holds, which kinds arrive |
+| Newest notices | /account/notices/latest | Signed in | A part for the bell, not a page |
+| Which notices arrive | [/account/notices/choices](https://staging.lozema.com/account/notices/choices) | Signed in | Each kind in the application and by email |
 | Appearance | [/account/appearance](https://staging.lozema.com/account/appearance) | Signed in | Six themes, table density, layout of records |
 | Where you are signed in | [/account/sessions](https://staging.lozema.com/account/sessions) | Signed in | Ending other sessions |
 | Two-step sign-in | [/account/second-factor](https://staging.lozema.com/account/second-factor) | Signed in | Code for the application, recovery codes |

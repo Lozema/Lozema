@@ -1,6 +1,7 @@
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
+using Lozema.Admin.Notices;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Texts;
@@ -31,6 +32,7 @@ public static class MainMenu
         new(ShellTexts.Administration, MailTexts.Title, "mail", "~/settings/mail", SettingsPermissions.System, "رسائل صادرة خادم smtp email outbox server"),
         new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read, "سجل النشاط التغييرات الأحداث المراجعة activity history changes events log"),
         new(ShellTexts.MyAccount, AccountTexts.Profile, "user", "~/account/profile"),
+        new(ShellTexts.MyAccount, NoticeTexts.Title, "bell", "~" + NoticePages.Address, Words: "إشعارات تنبيهات notifications alerts inbox"),
         new(ShellTexts.MyAccount, SettingsTexts.Appearance, "palette", "~/account/appearance", Words: "سمة ألوان داكن ثيم theme colors dark density"),
         new(ShellTexts.MyAccount, AccountTexts.Sessions, "clock", "~/account/sessions", Words: "جلسات خروج sessions sign out devices"),
         new(ShellTexts.MyAccount, SecondFactorTexts.Title, "shield", "~/account/second-factor", Words: "رمز المصادقة 2FA two factor authenticator code"),
