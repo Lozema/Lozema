@@ -32,6 +32,15 @@ A module of anybody else runs in a process of its own, held back by Linux, Postg
 
 A server takes only signed packages, and shows what each one can reach before it is installed.
 
+## Commercial modules
+
+They use what stands on these pages and nothing else. A server that has none works in full, and none of them is in this repository.
+
+- Their packages, their updates and their switches come from the publisher that the owner of the server wrote into its settings, over addresses that the settings name. Nothing in the code knows an address of Lozema.
+- A publisher gives each server an access token of its own, so a customer gets only the modules that the license allows, and one server can be shut out without the others.
+- A module that asks for a license checks it itself. There is no place for licenses in the core, so a missing license can stop that module and nothing else.
+- There is no marketplace. What a later one can build on: the signed [list of releases](updates.md#publish-a-version), the manifest with names and texts in both languages, and the approval before an installation.
+
 ## Versions
 
 Modules, the application and the interface follow [semantic versioning](https://semver.org). A module names in `core` the versions of Lozema that it fits, and Lozema refuses to install or start it on others. Before 1.0.0 every minor version may change something, so `lozema-module new` writes a range that ends at the next one.

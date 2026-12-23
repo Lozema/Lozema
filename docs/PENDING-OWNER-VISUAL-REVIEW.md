@@ -226,14 +226,6 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a table with the values in words, and the exact text behind a button.
 - **Task and pull request:** module system, open core
 
-### 27. Choice lists in Safari
-
-- **Where:** every page with a choice list, for example https://staging.lozema.com/audit and https://staging.lozema.com/reports, in Safari only.
-- **Question:** may Safari show the same flat field as the other browsers, with a small filled arrow?
-- **Built meanwhile:** yes. The list of Safari's own was taller than the fields beside it, so the audit log showed one row less.
-- **Other way:** the look of Safari itself, with taller fields.
-- **Task and pull request:** QA-02.1, pull request 162
-
 ### 27. What customers are told about their orders
 
 ![Arabic](review/27-customer-notices-ar.png) ![English](review/27-customer-notices-en.png)
@@ -264,9 +256,17 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a page of its own for the settings of sales.
 - **Task and pull request:** AD-04.2, #164
 
-### 30. The money of an order on its page
+### 30. Choice lists in Safari
 
-![Arabic](review/30-order-money-ar.png) ![English](review/30-order-money-en.png)
+- **Where:** every page with a choice list, for example https://staging.lozema.com/audit and https://staging.lozema.com/reports, in Safari only.
+- **Question:** may Safari show the same flat field as the other browsers, with a small filled arrow?
+- **Built meanwhile:** yes. The list of Safari's own was taller than the fields beside it, so the audit log showed one row less.
+- **Other way:** the look of Safari itself, with taller fields.
+- **Task and pull request:** QA-02.1, pull request 162
+
+### 31. The money of an order on its page
+
+![Arabic](review/31-order-money-ar.png) ![English](review/31-order-money-en.png)
 
 - **Where:** https://staging.lozema.com/orders, then an order that was paid and cancelled in part.
 - **Question:** may the amounts, the payments, the refunds and the history of adjustments stand as four cards on the page of the order?

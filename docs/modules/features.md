@@ -55,7 +55,8 @@ The owner of the server writes this into its settings. No page can do it.
 | The name, here `Acme` | The one of this publisher in `Modules:TrustedPublishers` or `Modules:IsolatedPublishers`. It can set features only in packages that this publisher signed. |
 | `Installation` | The name that the publisher gave this installation: 8 to 100 letters, digits and hyphens. Use a random one, because whoever knows the address can read the file. |
 | `Key` | The public key for configurations. Better not the key of the packages, which should be used rarely. |
-| `Address` | Asked every 15 minutes. The request holds nothing but the name of the installation. Without an address somebody brings the file: `Lozema.Admin take-configuration Acme file.json` |
+| `Access` | The access token that the publisher gave this server, if it asks for one. A secret, like the one of [updates](updates.md#settings). It goes to `Address` only, not along with a redirect |
+| `Address` | Asked every 15 minutes. The request holds the name of the installation, and the token if there is one. Without an address somebody brings the file: `Lozema.Admin take-configuration Acme file.json` |
 
 Whoever can sign with this key can change how the modules of this publisher work here. Take the publisher out of `Management` to end that; at the next start all features have their own values again.
 

@@ -46,12 +46,13 @@ The job "Usage report" on `/jobs` sends it. A failed report is not kept or sent 
 
 A receiver takes a `POST` with `application/json` and answers with any 2xx. Its answer is not read, a redirect is not followed, and nothing it says can change an installation.
 
+- Ask for no credentials. They would say whose report it is. For the same reason the application sends no token here, not even to a host that gets one for updates.
 - Treat every report as a claim: anyone can send one. It is not signed and proves no license.
 - The first and last activity of an installation are the days of its first and last report. An installation without a report for 30 days may have ended, or only withdrawn.
 - Only installations that agreed are counted, so every number is "of those that take part".
 - Do not keep the IP address with the report, and delete the reports of a number when somebody asks for it.
 
-Lozema has no receiver yet. It belongs to the private console of the owner.
+Lozema has no receiver yet. It will belong to the private repository of the owner. Its address has a version in its path, and stays a setting of the server: see [the architecture](../study/v1/results/architecture-proposal.md#adr-16-two-repositories-one-domain).
 
 ## Recover
 

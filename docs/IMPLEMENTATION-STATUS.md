@@ -9,6 +9,7 @@ Updated 2026-12-23. This file is the starting point for anyone who continues the
 - Approved design: `study/v1/haly-theme/`, revision P4.
 - Online preview of the approved design, private to the owner: https://claude.ai/artifact/5dzRfWreT92QWjMTqxvhsX
 - Integrated work is on `develop`. `main` is still the plan at `5ba23ab`.
+- What belongs into which repository, and what comes after the build tasks: [ROADMAP.md](ROADMAP.md). Addresses and servers: [development/deployment-plan.md](development/deployment-plan.md).
 - How to build and check: [development/README.md](development/README.md).
 
 ## Build tasks
@@ -86,11 +87,11 @@ Ordered by the owner on 2026-12-23, beside the 54 tasks and not counted among th
 | 1 Development kit | Done | `src/Lozema.Modules*`, `examples/modules/`, `examples/Lozema.Admin/Modules/AddOns/`; `tests/dotnet/Lozema.Modules.Tests`, `ModuleTests.cs`, `tests/app/modules.test.ts`, `tests/modules/scaffold.mjs` |
 | 2 Updates and rollback | Done, not yet on a server with real data | `src/Lozema.Modules/release/`, `src/Lozema.Modules.Hosting/updates/`, `deploy/server/`; `ModuleUpdateTests.cs`, `ReleaseTests.cs`, `tests/app/modules.test.ts`, `tests/staging/deploy.test.sh`. How it works and how to recover: [modules/updates.md](modules/updates.md). **Limits:** the application shows its own new version, a command on the server installs it; large tables were not measured |
 | 3 Sandbox and permissions | Done, not tried on staging | `src/Lozema.Modules.Worker/`, `src/Lozema.Modules.Hosting/isolation/`; `ModuleIsolationTests.cs`, `ModuleApprovalTests.cs`, `ModuleBackupTests.cs`, `tests/app/modules.test.ts`. What it protects, what it needs and **what it does not promise**: [modules/isolation.md](modules/isolation.md). No independent test yet |
-| 4 Feature flags and remote configuration | The public side is done, not tried on staging | `src/Lozema.Modules/features/`, `src/Lozema.Modules.Hosting/features/`; `ConfigurationTests.cs`, `ModuleFeatureTests.cs`, `tests/app/modules.test.ts`. How it works and what it cannot do: [modules/features.md](modules/features.md). **Missing:** the console with which a publisher makes, signs and manages configurations for many installations. It belongs into a private repository, which does not exist yet |
+| 4 Feature flags and remote configuration | The public side is done, not tried on staging | `src/Lozema.Modules/features/`, `src/Lozema.Modules.Hosting/features/`; `ConfigurationTests.cs`, `ModuleFeatureTests.cs`, `tests/app/modules.test.ts`. A publisher can ask for an access token (`ModuleAccessTests.cs`). How it works and what it cannot do: [modules/features.md](modules/features.md). **Missing:** the console with which a publisher makes, signs and manages configurations for many installations. It belongs into a private repository, which does not exist yet |
 
 The optional usage report of the core belongs to the same order: off until an administrator agrees, and without a receiver it cannot be sent at all. `examples/Lozema.Admin/Modules/Settings/Usage/`; `UsageReportTests.cs`, `tests/app/usage-report.test.ts`; [usage-report.md](usage-report.md). **Missing:** the receiver, which belongs to the console.
 
-Commercial modules and the owner's console never enter this repository. They wait for private repositories, see [OWNER-BLOCKERS.md](OWNER-BLOCKERS.md).
+Commercial modules and the owner's console never enter this repository. They wait for the private repository `Lozema-Enterprise`, see [ROADMAP.md](ROADMAP.md) and [OWNER-BLOCKERS.md](OWNER-BLOCKERS.md).
 
 ## Not real yet
 
