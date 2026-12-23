@@ -22,6 +22,9 @@ beforeAll(async () => {
   browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
   /* The page of people shows who has signed in, so everyone does before the first picture. */
   for (const person of ['app-ar', 'app-en', 'demo-viewer'] as const) await (await open(browser, person, '/health/live')).context().close();
+  /* The invented orders lie a number of minutes before the moment that filled the database, and the other version is filled some minutes later. Just after
+     midnight an order would stand on another day there. So all are moved, as if both databases had been filled when the day began. */
+  sql(`WITH moved AS (UPDATE "Orders" SET "OrderDate" = "OrderDate" - ("InsertDate" - date_trunc('day', "InsertDate", 'Asia/Riyadh')) RETURNING 1) SELECT count(*) FROM moved`);
   records = sql(`SELECT json_build_object('product', (SELECT min("ProductId") FROM "Products"), 'order', (SELECT min("OrderId") FROM "Orders"), 'person', (SELECT "UserId" FROM "Users" WHERE "Username" = 'demo-editor'))`);
 });
 afterAll(async () => { await browser?.close(); });
