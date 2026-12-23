@@ -172,7 +172,7 @@ public static class AdminHost
             app.UseHttpsRedirection();
         }
 
-        app.UseStaticFiles();
+        app.UseLozemaStaticFiles();
         app.UseRouting();
         app.UseRateLimiter();
         app.UseAuthentication();

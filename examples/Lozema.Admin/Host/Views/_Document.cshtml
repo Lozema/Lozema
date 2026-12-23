@@ -22,8 +22,8 @@
         show(); dark.addEventListener('change', show); }
     </script>
   }
-  <link rel="stylesheet" href="~/_content/Lozema/lozema-core.css">
-  <link rel="stylesheet" href="~/host/host.css">
+  <link rel="stylesheet" href="~/_content/Lozema/lozema-core.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/host/host.css" asp-append-version="true">
   <script type="module" src="~/host/account.js" asp-append-version="true"></script>
   @await RenderSectionAsync("Head", required: false)
   <link rel="stylesheet" media="print" href="~/_content/Lozema/lozema-print.css" asp-append-version="true">
