@@ -7,6 +7,8 @@ Updated 2026-12-23. This file is the starting point for anyone who continues the
 - **Stage 8 of 10**, production components. Implementation was authorized by the owner on 2026-12-23; the words are in [approval-checklist.md](../study/v1/results/approval-checklist.md).
 - Plan: [task-backlog.md](../study/v1/results/task-backlog.md), 54 build tasks. Its data is `study/v1/results/build-tasks.json`.
 - Approved design: `study/v1/haly-theme/`, revision P4.
+- Online preview of the approved design, private to the owner: https://claude.ai/artifact/5dzRfWreT92QWjMTqxvhsX
+- Integrated work is on `develop`. `main` is still the plan at `5ba23ab`.
 - How to build and check: [development/README.md](development/README.md).
 
 ## Build tasks
@@ -15,12 +17,12 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 
 | Task | State | Evidence or what is missing |
 | --- | --- | --- |
-| PV-18 Final preview | In review | `study/v1/haly-theme`, `feature/final-preview` |
-| IM-01.1 Workspace, build, MIT notices | In review | `node build/build.mjs`, `THIRD-PARTY-NOTICES.md`, license check |
-| IM-01.5 Checks in the repository | In review | `tests/`, `.github/workflows/ci.yml`; interaction speed limits follow with the first components |
+| PV-18 Final preview | Done | [#3](https://github.com/ornev-tech/Lozema/pull/3); baseline in `study/v1/haly-theme/baseline/` |
+| IM-01.1 Workspace, build, MIT notices | Done | [#4](https://github.com/ornev-tech/Lozema/pull/4); `node build/build.mjs`, `THIRD-PARTY-NOTICES.md`, license check |
+| IM-01.5 Checks in the repository | Done, except one part | [#4](https://github.com/ornev-tech/Lozema/pull/4); `tests/`, `.github/workflows/ci.yml`; interaction speed limits follow with the first components |
 | IM-01.2 Tokens, blue themes, high contrast, densities, icons | In progress | Tokens equal the approved values. **Icons are missing** |
-| IM-01.7 Haly White, IM-01.8 Haly Teal, IM-01.9 Haly Red | In review | 6,076 values equal the approved preview; contrast pairs checked |
-| IM-01.3 Direction, focus, type and motion base | In review | `src/Lozema.Core/base/`, `tokens/layout.css`, `tests/browser/base.test.ts` |
+| IM-01.7 Haly White, IM-01.8 Haly Teal, IM-01.9 Haly Red | Done | [#4](https://github.com/ornev-tech/Lozema/pull/4); 6,076 values equal the approved preview; contrast pairs checked |
+| IM-01.3 Direction, focus, type and motion base | Done | [#6](https://github.com/ornev-tech/Lozema/pull/6); `src/Lozema.Core/base/`, `tokens/layout.css`, `tests/browser/base.test.ts` |
 | IM-01.4 Arabic text functions | Next | Stream B |
 | IM-01.6 Logo | Next | Stream B |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Next | Stream D |
