@@ -51,8 +51,8 @@ export const codeOf = (source, name, lang) => {
 export const testsOf = source => [...source.matchAll(/^\s*test\((?:'((?:[^'\\]|\\.)+)'|"([^"]+)")/gm)].map(found => (found[1] ?? found[2]).replaceAll("\\'", "'"));
 
 const words = {
-  ar: { dir: 'rtl', title: 'مكتبة مكونات لوزيما', intro: 'كل مكوّن بمثاله الحي وحالاته وشيفرته وشكله في كل مظهر واختباراته.', status: 'قيد التطوير: لم يُنشر إصدار بعد.', skip: 'تجاوز إلى المحتوى', menu: 'القائمة الجانبية', back: 'الرجوع إلى الصفحة السابقة', search: 'ابحث عن مكوّن', language: 'اللغة', theme: 'المظهر', main: 'المكونات', home: 'كل المكونات', device: 'مثل الجهاز', contrast: 'تباين عالٍ', count: 'عدد المكونات' },
-  en: { dir: 'ltr', title: 'Lozema component library', intro: 'Every component with its live example, its states, its code, its look in every theme and its tests.', status: 'In development: nothing has been released yet.', skip: 'Skip to content', menu: 'Side menu', back: 'Back to the previous page', search: 'Find a component', language: 'Language', theme: 'Theme', main: 'Components', home: 'All components', device: 'Same as the device', contrast: 'High contrast', count: 'Components' },
+  ar: { dir: 'rtl', title: 'مكتبة مكونات لوزيما', intro: 'كل مكوّن بمثاله الحي وحالاته وشيفرته وشكله في كل مظهر واختباراته.', status: 'قيد التطوير: لم يُنشر إصدار بعد.', skip: 'تجاوز إلى المحتوى', menu: 'القائمة الجانبية', back: 'الرجوع إلى الصفحة السابقة', search: 'ابحث عن مكوّن', language: 'اللغة', theme: 'المظهر', main: 'المكونات', home: 'كل المكونات', editor: 'محرر المظهر', device: 'مثل الجهاز', contrast: 'تباين عالٍ', count: 'عدد المكونات' },
+  en: { dir: 'ltr', title: 'Lozema component library', intro: 'Every component with its live example, its states, its code, its look in every theme and its tests.', status: 'In development: nothing has been released yet.', skip: 'Skip to content', menu: 'Side menu', back: 'Back to the previous page', search: 'Find a component', language: 'Language', theme: 'Theme', main: 'Components', home: 'All components', editor: 'Theme editor', device: 'Same as the device', contrast: 'High contrast', count: 'Components' },
 };
 
 const page = ({ lang, name, title, body, icon }) => {
@@ -84,7 +84,7 @@ ${list('looks', w.theme, 'sun', looks.map(([id, text]) => `<button type="button"
 </div>
 </header>
 <div class="lz-shell">
-<div class="lz-side"><nav class="lz-nav" aria-label="${w.main}"><a href="index.html" data-lz-other="${words[other].home}"${name === 'index' ? ' aria-current="page"' : ''}>${icon('home')}<span>${w.home}</span></a>${groups.map(group => `<h2>${escape(group[lang])}</h2>${group.parts.map(link).join('')}`).join('')}</nav></div>
+<div class="lz-side"><nav class="lz-nav" aria-label="${w.main}"><a href="index.html" data-lz-other="${words[other].home}"${name === 'index' ? ' aria-current="page"' : ''}>${icon('home')}<span>${w.home}</span></a><a href="theme-editor.html" data-lz-other="${words[other].editor}"${name === 'theme-editor' ? ' aria-current="page"' : ''}>${icon('edit')}<span>${w.editor}</span></a>${groups.map(group => `<h2>${escape(group[lang])}</h2>${group.parts.map(link).join('')}`).join('')}</nav></div>
 <main class="lz-main" id="main" tabindex="-1">${body}</main>
 </div>
 <script type="module" src="../assets/site.js"></script>
@@ -112,6 +112,7 @@ export const makeSite = async ({ root, bundle }) => {
     const write = (name, title, body) => fs.writeFileSync(path.join(out, lang, `${name}.html`), page({ lang, name, title, body, icon: iconMarkup }));
     write('index', w.title, `<h1>${w.title}</h1><p>${w.intro}</p><p class="lz-muted">${w.status} ${w.count}: <bdi class="lz-num">${parts.length}</bdi></p>
 ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2><ul class="site-parts">${group.parts.map(one => `<li class="lz-card"><h3><a href="${one.name}.html">${escape(one[lang])}</a></h3><p>${escape(one.use[lang])}</p></li>`).join('')}</ul></section>`).join('\n')}`);
+    write('theme-editor', `${w.editor} - ${w.title}`, '<div data-theme-editor></div><noscript>JavaScript</noscript>');
     for (const one of parts) {
       const code = codeOf(samples, one.name, lang);
       if (!code) throw new Error(`${one.name} has no example in docs/library/site/samples.tsx`);

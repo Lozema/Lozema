@@ -3,6 +3,7 @@ packages:
   - src/Lozema.Bridge
   - src/Lozema.React
   - docs/library
+  - docs/theme-editor
   - examples/Lozema.Admin
 onlyBuiltDependencies:
   - esbuild
