@@ -32,9 +32,9 @@ test('a mark that points somewhere turns around with the direction of its own pa
   await page.close();
 });
 
-test('a phone number, a code and a date with its time keep their order inside Arabic text', async () => {
-  const page = await open('<p>الهاتف <span class="lz-ltr">+966 11 234 5678</span> اليوم</p><p>في <span class="lz-ltr">22/12/2026 10:30</span> صباحًا</p>');
-  const inOrder = await page.$$eval('.lz-ltr', list =>
+test('a phone number, a date with its time and a negative number keep their order inside Arabic text', async () => {
+  const page = await open('<p>الهاتف <span class="lz-ltr">+966 11 234 5678</span> اليوم</p><p>في <span class="lz-ltr">22/12/2026 10:30</span> صباحًا</p><table><tr><td><bdi class="lz-num lz-ltr">22/12/2026 10:30</bdi></td><td><bdi class="lz-num">-1,250.00</bdi></td></tr></table>');
+  const inOrder = await page.$$eval('.lz-ltr, .lz-num', list =>
     list.map(e => {
       const text = e.firstChild!;
       const at = [...text.textContent!].map((_, i) => {
@@ -46,7 +46,7 @@ test('a phone number, a code and a date with its time keep their order inside Ar
       return at.every((x, i) => i === 0 || x >= at[i - 1]!);
     }),
   );
-  expect(inOrder).toEqual([true, true]);
+  expect(inOrder).toEqual([true, true, true, true]);
   await page.close();
 });
 

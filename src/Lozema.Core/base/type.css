@@ -28,6 +28,7 @@ small, .lz-small {
 .lz-soft {
   color: var(--lozema-text-secondary);
 }
+/* Goes on a <bdi> inside the cell, not on the cell: in Arabic a minus sign, or a time after its date, would change sides. Dates also take .lz-ltr. */
 .lz-num {
   font-family: var(--lozema-font-number);
   font-variant-numeric: tabular-nums;

@@ -44,7 +44,7 @@ const words = {
 };
 const base = (w, lang) => `<main class="x-base"><h1>${w.h1}</h1><h2>${w.h2}</h2><h3>${w.h3}</h3><p>${w.p}</p>
 <p>${w.phone} <span class="lz-ltr">+966 11 234 5678</span> <code>LZ-10760</code> ${w.found}</p><p class="lz-small lz-muted">${w.small}</p>
-<p class="lz-figure">1,250.00</p><table><tr><td class="lz-num">22/12/2026 10:30</td><td class="lz-num"><b>1,250.00</b></td></tr></table>
+<p class="lz-figure">1,250.00</p><table><tr><td><bdi class="lz-num lz-ltr">22/12/2026 10:30</bdi></td><td><bdi class="lz-num"><b>-1,250.00</b></bdi></td></tr></table>
 <svg class="lz-flip" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
 <div class="lz-scope" lang="${lang === 'ar' ? 'en' : 'ar'}" dir="${lang === 'ar' ? 'ltr' : 'rtl'}" data-lz-theme="azure-dark"><h2>${w.other}</h2><button autofocus>${w.other}</button></div></main>`;
 const baseLayout = '.x-base{padding:var(--lozema-page-gap)}.x-base>*{margin-block-end:1rem}.x-base .lz-scope{padding:1rem}.x-base table{inline-size:auto}.x-base button{background:none}';
