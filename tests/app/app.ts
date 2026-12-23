@@ -4,8 +4,8 @@ import path from 'node:path';
 import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { expect, inject } from 'vitest';
 
-/** `app-ar` and `app-en` may do everything and read in their language. The invented manager, editor and viewer read Arabic. */
-export type Person = 'app-ar' | 'app-en' | 'demo-manager' | 'demo-editor' | 'demo-viewer';
+/** `app-ar` and `app-en` may do everything and read in their language. The invented manager, editor and viewer read Arabic. `session.test.ts` makes its own two. */
+export type Person = 'app-ar' | 'app-en' | 'session-ar' | 'session-en' | 'demo-manager' | 'demo-editor' | 'demo-viewer';
 export const LANGUAGES = ['ar', 'en'] as const;
 
 const signedIn = new Map<Person, Promise<Awaited<ReturnType<Awaited<ReturnType<Browser['newContext']>>['storageState']>>>>();
