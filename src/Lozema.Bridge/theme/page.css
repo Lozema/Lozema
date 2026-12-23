@@ -5,6 +5,18 @@ html {
 body {
   font-feature-settings: normal; /* the framework turns off ligatures, which joined Arabic letters need */
 }
+/* The framework paints keys as dark boxes, also the one in the search button of the header. */
+kbd {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: revert;
+}
+/* The framework makes every line faint. This one has its own color. */
+.lz-menu-line {
+  opacity: 1;
+}
 .s-Panel,
 .s-DataGrid,
 .card {
