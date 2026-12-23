@@ -140,5 +140,12 @@ export const groups = [
   { id: 'event-calendar', icon: 'calendar', from: '@lozema/react/event-calendar', ar: 'تقويم المواعيد', en: 'Event calendar', tests: ['event-calendar'], parts: [
     part('EventCalendar', 'تقويم المواعيد', 'Event calendar', 'السجلات بحسب تاريخها: شهر أو أسبوع أو يوم أو قائمة. على الهاتف يعرض الشهر عدد مواعيد كل يوم.', 'Records by their date: a month, a week, a day or a list. On a phone the month shows how many events each day has.'),
   ] },
+  { id: 'advanced-charts', icon: 'chart', from: '@lozema/react/advanced-charts', ar: 'رسوم متقدمة', en: 'Advanced charts', tests: ['advanced-charts'], parts: [
+    part('DonutChart', 'الرسم الحلقي', 'Donut chart', 'أجزاء من كل، ستة على الأكثر، وكل جزء مكتوب بقيمته ونسبته.', 'Parts of a whole, at most six, each with its value and share in words.'),
+    part('ShareBar', 'شريط الحصص', 'Share bar', 'أجزاء من كل في شريط واحد، حين لا تتسع المساحة للحلقة.', 'Parts of a whole in one bar, where a ring takes too much room.'),
+    part('GaugeChart', 'العدّاد', 'Gauge', 'قيمة واحدة على قوس، مع الحدود والتنبيه بالكلمات.', 'One value on an arc, with its limits and a warning in words.'),
+    part('FunnelChart', 'رسم القمع', 'Funnel chart', 'كم يكمل من خطوة إلى التالية وكم يُفقد بينهما.', 'How many go on from one step to the next, and how many are lost.'),
+    part('StatusHistory', 'سجل المرات الأخيرة', 'Status history', 'آخر مرات التشغيل كمربعات صغيرة، مثل النسخ الاحتياطي. الارتفاع يقول ما يقوله اللون.', 'Recent runs as small blocks, such as a backup. The height says the same as the color.'),
+  ] },
 ];
 export const parts = groups.flatMap(group => group.parts.map(one => ({ ...one, group })));

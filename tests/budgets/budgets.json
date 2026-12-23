@@ -6,6 +6,7 @@
   "src/Lozema.Core/dist/lozema-advanced-forms.css": { "gzip": 2000 },
   "src/Lozema.Core/dist/lozema-rich-text.css": { "gzip": 900 },
   "src/Lozema.Core/dist/lozema-event-calendar.css": { "gzip": 1600 },
+  "src/Lozema.Core/dist/lozema-advanced-data.css": { "gzip": 1500 },
   "src/Lozema.Core/dist/lozema-print.css": { "gzip": 1200 },
   "src/Lozema.Core/dist/lozema-core.js": { "gzip": 10500 },
   "src/Lozema.Core/dist/lozema-search.js": { "gzip": 3000 },
@@ -20,5 +21,6 @@
   "src/Lozema.React/dist/lozema-react-advanced-forms.js": { "gzip": 10800 },
   "src/Lozema.React/dist/lozema-react-advanced-choices.js": { "gzip": 8500 },
   "src/Lozema.React/dist/lozema-react-rich-text.js": { "gzip": 145000 },
+  "src/Lozema.React/dist/lozema-react-advanced-charts.js": { "gzip": 3500 },
   "src/Lozema.React/dist/lozema-react-event-calendar.js": { "gzip": 5000 }
 }

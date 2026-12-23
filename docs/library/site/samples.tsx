@@ -8,6 +8,7 @@ import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
+import * as Figures from '@lozema/react/advanced-charts';
 import * as Rich from '@lozema/react/rich-text';
 import { useState, type ReactNode } from 'react';
 
@@ -709,3 +710,14 @@ export const EventCalendar: Sample = ({ t }) => {
   ];
   return <Events.EventCalendar label={t('التسليم', 'Deliveries')} events={events} view={view} onViewChange={setView} date={date} onDateChange={setDate} />;
 };
+
+/* ---------- advanced charts ---------- */
+export const DonutChart: Sample = ({ t }) => <Figures.DonutChart label={t('الطلبات حسب الحالة', 'Orders by status')} parts={[{ id: 'done', name: t('مكتمل', 'Completed'), value: 640 }, { id: 'sent', name: t('مشحون', 'Shipped'), value: 210 }, { id: 'new', name: t('جديد', 'New'), value: 150 }]} />;
+
+export const ShareBar: Sample = ({ t }) => <Figures.ShareBar label={t('المبيعات حسب القناة', 'Sales by channel')} parts={[{ id: 'web', name: t('الموقع', 'Website'), value: 62 }, { id: 'store', name: t('المتجر', 'Store'), value: 28 }, { id: 'phone', name: t('الهاتف', 'Phone'), value: 10 }]} />;
+
+export const GaugeChart: Sample = ({ t }) => <Figures.GaugeChart label={t('امتلاء المخزن', 'Warehouse space used')} value={84} max={100} limits={{ near: 80, past: 95 }} />;
+
+export const FunnelChart: Sample = ({ t }) => <Figures.FunnelChart label={t('من الزيارة إلى الطلب', 'From visit to order')} steps={[{ id: 'visit', name: t('زيارة', 'Visits'), value: 12_000 }, { id: 'cart', name: t('سلة', 'Carts'), value: 3000 }, { id: 'order', name: t('طلب', 'Orders'), value: 1800 }]} />;
+
+export const StatusHistory: Sample = ({ t }) => <Figures.StatusHistory label={t('النسخ الاحتياطي', 'Backup')} runs={[{ id: '1', tone: 'success', text: '20/12/2026' }, { id: '2', tone: 'warning', text: t('21/12/2026، ملفان ناقصان', '21/12/2026, 2 files missing') }, { id: '3', tone: 'danger', text: '22/12/2026' }, { id: '4', tone: 'success', text: '23/12/2026' }]} />;
