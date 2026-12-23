@@ -376,13 +376,13 @@ public sealed class OrderMoney(IUserAccessor users, NoticeStore notices, ITextLo
 
     private void Request(IDbConnection connection, int orderId, decimal amount, int? adjustmentId, string? reason, ICollection<FieldChange> changes)
     {
-        connection.Execute("""
+        var refund = connection.Query<int>("""
             WITH refund AS (INSERT INTO "OrderRefunds" ("OrderId", "AdjustmentId", "Amount", "Reason", "RequestedDate", "RequestedUserId")
                 VALUES (@orderId, @adjustmentId, @amount, @reason, @now, @UserId) RETURNING "RefundId")
-            INSERT INTO "OrderRefundSteps" ("RefundId", "Status", "Time", "UserId", "Reason") SELECT "RefundId", 'requested', @now, @UserId, @reason FROM refund
-            """, new { orderId, adjustmentId, amount, reason, now = clock.GetUtcNow(), UserId });
+            INSERT INTO "OrderRefundSteps" ("RefundId", "Status", "Time", "UserId", "Reason") SELECT "RefundId", 'requested', @now, @UserId, @reason FROM refund RETURNING "RefundId"
+            """, new { orderId, adjustmentId, amount, reason, now = clock.GetUtcNow(), UserId }).Single();
         changes.Add(Number(nameof(AuditFieldTexts.RefundRequested), null, amount));
-        notices.TellEveryoneWith(connection, NoticeKinds.RefundRequested, UserId, $"/orders/{orderId.ToString(CultureInfo.InvariantCulture)}", Shown(amount), orderId.ToString(CultureInfo.InvariantCulture));
+        notices.TellEveryoneWith(connection, NoticeKinds.RefundRequested, UserId, $"/refunds?refund={refund.ToString(CultureInfo.InvariantCulture)}", Shown(amount), orderId.ToString(CultureInfo.InvariantCulture));
     }
 
     private sealed class StoredRefund
