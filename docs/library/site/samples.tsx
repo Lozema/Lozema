@@ -12,6 +12,7 @@ import * as Figures from '@lozema/react/advanced-charts';
 import * as Records from '@lozema/react/advanced-records';
 import * as Grids from '@lozema/react/grid-tools';
 import * as Imports from '@lozema/react/grid-import';
+import * as Pickers from '@lozema/react/record-picker';
 import * as Pivots from '@lozema/react/pivot-table';
 import * as Images from '@lozema/react/image-manager';
 import * as Rich from '@lozema/react/rich-text';
@@ -859,5 +860,34 @@ export const PivotTable: Sample = ({ t }) => {
       value={layout}
       onChange={setLayout}
     />
+  );
+};
+
+export const RecordPicker: Sample = ({ t }) => {
+  const [open, setOpen] = useState(false);
+  const [names, setNames] = useState<string[]>([]);
+  const people = [{ id: '1', name: t('سارة أحمد', 'Sara Ahmed'), city: t('الرياض', 'Riyadh') }, { id: '2', name: t('خالد يوسف', 'Khaled Yousef'), city: t('جدة', 'Jeddah') }, { id: '3', name: t('منى علي', 'Mona Ali'), city: t('الدمام', 'Dammam') }];
+  return (
+    <>
+      <L.Button onClick={() => setOpen(true)}>{t('اختيار أشخاص', 'Choose people')}</L.Button>
+      <p>{names.join(t('، ', ', '))}</p>
+      <Pickers.RecordPicker<(typeof people)[number]>
+        open={open}
+        title={t('اختيار أشخاص', 'Choose people')}
+        columns={[{ id: 'name', title: t('الاسم', 'Name'), show: person => person.name }, { id: 'city', title: t('المدينة', 'City'), show: person => person.city }]}
+        onLoad={({ search, skip, take }) => {
+          const found = people.filter(person => person.name.includes(search));
+          return Promise.resolve({ records: found.slice(skip, skip + take), total: found.length });
+        }}
+        keyOf={person => person.id}
+        nameOf={person => person.name}
+        blocked={person => (person.id === '3' ? t('في هذا الدور من قبل', 'Already in this role') : undefined)}
+        onChoose={chosen => {
+          setNames(chosen.map(person => person.name));
+          setOpen(false);
+        }}
+        onClose={() => setOpen(false)}
+      />
+    </>
   );
 };

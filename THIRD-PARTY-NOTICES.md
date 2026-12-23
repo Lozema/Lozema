@@ -35,6 +35,17 @@ The license check fails when one is added without a line here.
 | `MailKit`, `MimeKit`, `Newtonsoft.Json`, `ClosedXML`, `DocumentFormat.OpenXml`, `ExcelNumberFormat`, `RBush.Signed` | MIT |
 | `NUglify`, `Scriban` | BSD-2-Clause |
 
+A published copy of the application also carries the files inside `Serenity.Assets`. Its pages use the first two rows; the others only lie in the folder.
+
+| Work | License |
+| --- | --- |
+| Bootstrap | MIT, Copyright The Bootstrap Authors |
+| Line Awesome, made from Font Awesome Free | MIT for the code, SIL Open Font License 1.1 for the font, CC BY 4.0 for the Font Awesome icons |
+| jQuery, jsPDF and its table plugin, GLightbox, NProgress, SortableJS, Tiptap | MIT |
+| Mousetrap | Apache-2.0 with the LLVM exception |
+| Fonts Inter, Geist Mono and Poppins | SIL Open Font License 1.1 |
+| Font Open Sans | SIL Open Font License 1.1, older versions Apache-2.0; the package does not say which version it holds |
+
 The start-up, accounts and rights in `examples/Lozema.Admin/Host` and `examples/Lozema.Admin/Modules/Administration` follow the project template of Serenity (`Serene.Templates` 10.19.0, Volkan Ceylan and contributors, MIT License).
 
 ## Development tools
