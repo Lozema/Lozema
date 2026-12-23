@@ -142,8 +142,42 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.getByRole('combobox').fill('red');
     if (lang === 'ar') await page.getByRole('combobox').fill('هالي ريد');
     await page.getByRole('option', { name: w.red }).click();
-    /* Firefox may answer the next question before the page has heard the press. */
-    await expect.poll(() => page.evaluate(() => document.documentElement.dataset['lzTheme'])).toBe('haly-red');
+    expect(await page.evaluate(() => document.documentElement.dataset['lzTheme'])).toBe('haly-red');
+    await context.close();
+  });
+
+  test('a press counts also when the records arrive before it is released', async () => {
+    const { page, context } = await start();
+    let answer = () => {};
+    const isAsked = new Promise<void>(asked => {
+      void page.route('**/find?*', async route => {
+        const later = new Promise<void>(resolve => { answer = resolve; });
+        asked();
+        await later;
+        await route.fulfill({ json: [{ name: w.group, items: [{ title: 'red 1', url: '/red-1', icon: 'cart' }] }] });
+      });
+    });
+    await shortcut(page);
+    await page.getByRole('combobox').fill(lang === 'ar' ? 'هالي ريد' : 'red');
+    await isAsked;
+    await page.getByRole('option', { name: w.red }).hover();
+    await page.mouse.down();
+    const arrived = page.waitForResponse('**/find?*');
+    answer();
+    await (await arrived).finished();
+    await page.waitForTimeout(200);
+    await page.mouse.up();
+    await page.waitForFunction(() => document.documentElement.dataset['lzTheme'] === 'haly-red');
+    /* Whoever moves away before the release chooses nothing, and gets the records. */
+    await shortcut(page);
+    await page.getByRole('combobox').fill(lang === 'ar' ? 'هالي ريد' : 'red');
+    await page.getByRole('option', { name: w.red }).hover();
+    await page.mouse.down();
+    await page.waitForTimeout(400);
+    answer();
+    await page.getByRole('combobox').hover();
+    await page.mouse.up();
+    await page.getByRole('option', { name: 'red 1' }).waitFor();
     await context.close();
   });
 
