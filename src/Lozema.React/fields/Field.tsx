@@ -18,6 +18,8 @@ interface FieldLink {
 const FieldContext = createContext<FieldLink | null>(null);
 
 export interface FieldProps {
+  /** The id of the control. An error summary leads to it. */
+  id?: string | undefined;
   label: ReactNode;
   hint?: ReactNode;
   error?: ReactNode;
@@ -31,9 +33,10 @@ export interface FieldProps {
 }
 
 /** A name, a hint and an error around one control. The control inside is linked to them by itself. */
-export function Field({ label, hint, error, required = false, layout = 'top', group = false, className, children }: FieldProps) {
+export function Field({ id: ownId, label, hint, error, required = false, layout = 'top', group = false, className, children }: FieldProps) {
   const texts = useTexts();
-  const id = useId();
+  const newId = useId();
+  const id = ownId ?? newId;
   const [ownError, report] = useState<string | null>(null);
   const [ownHint, explain] = useState<string | null>(null);
   const shownError = ownError ?? (error || null);
@@ -68,7 +71,7 @@ export function Field({ label, hint, error, required = false, layout = 'top', gr
   );
   if (group)
     return (
-      <fieldset className={classes('lz-field', className)} aria-describedby={describedBy}>
+      <fieldset id={id} className={classes('lz-field', className)} aria-describedby={describedBy}>
         <legend id={labelId}>{name}</legend>
         {content}
       </fieldset>

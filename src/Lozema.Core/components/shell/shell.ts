@@ -46,12 +46,14 @@ const pageBefore = (skip: string): boolean => {
 };
 /**
  * Goes to the page before this one in the application, or to `home`. A page with unsaved changes can stop it:
- * it listens for `lozema:leave` on the document and calls `preventDefault`.
+ * it listens for `lozema:leave` on the document and calls `preventDefault`. `detail()` goes after all.
  */
 export const goBack = (home = '/', skip = ''): void => {
-  if (!document.dispatchEvent(new CustomEvent('lozema:leave', { cancelable: true }))) return;
-  if (pageBefore(skip)) history.back();
-  else location.assign(home);
+  const leave = () => {
+    if (pageBefore(skip)) history.back();
+    else location.assign(home);
+  };
+  if (document.dispatchEvent(new CustomEvent('lozema:leave', { cancelable: true, detail: leave }))) leave();
 };
 
 const WIDE = '(min-width: 1200px)';
