@@ -54,3 +54,13 @@ export function sql<T>(query: string): T {
   if (r.status !== 0) throw new Error(`psql: ${r.stderr}`);
   return JSON.parse(r.stdout) as T;
 }
+
+/** Until the page has drawn nothing new for a moment. A list draws its rows and its header twice while it opens, and axe reports parts that were replaced while it looked. */
+export function settled(page: Page): Promise<void> {
+  return page.evaluate(() => new Promise<void>(resolve => {
+    const done = () => { observer.disconnect(); resolve(); };
+    let timer = setTimeout(done, 250);
+    const observer = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 250); });
+    observer.observe(document, { childList: true, subtree: true });
+  }));
+}

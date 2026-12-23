@@ -240,7 +240,8 @@
 .lz-list-card > div > div > * { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .lz-list-card > div > div > :last-child:not(:first-child) { flex: none; }
 /* For people who ask for less motion the framework gives every element a transition of 1ms. In a long list on a phone these are
-   thousands, and each change of theme took seconds. Nothing in a row waits for the end of one. */
+   thousands, and each change of theme took seconds. Nothing in a row waits for the end of one.
+   WebKit starts them even for ::before and ::after without any content. */
 @media (prefers-reduced-motion: reduce) {
-  .slick-row, .slick-row * { transition-property: none; }
+  .slick-row, .slick-row *, .slick-row *::before, .slick-row *::after { transition-property: none; }
 }

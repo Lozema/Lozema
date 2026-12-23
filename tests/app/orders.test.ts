@@ -4,7 +4,7 @@ import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
-import { call, LANGUAGES, open, sql } from './app.ts';
+import { call, LANGUAGES, open, settled, sql } from './app.ts';
 
 /* WF-3, AD-04.2 and AD-04.3. A person adds a product, an order for it goes its whole way, and after every step the database holds what
    the stock rules of 2026-12-23 say. Most orders are written into the database by the test. One is made in the page for new orders. */
@@ -37,6 +37,7 @@ const answer = async (page: Page, quantity: number, reason?: string) => {
 };
 const step = (page: Page) => page.locator('[aria-current=step]').evaluate(e => e.querySelector('span:not([aria-hidden])')!.firstChild!.textContent);
 const problems = async (page: Page) => {
+  await settled(page);
   await page.evaluate(AXE);
   const found = await page.evaluate(async () => (await (window as unknown as { axe: { run: () => Promise<{ violations: { id: string }[] }> } }).axe.run()).violations.map(one => one.id));
   const isWide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);

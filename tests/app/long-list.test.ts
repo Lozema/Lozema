@@ -73,14 +73,15 @@ test.each(['/orders', '/products', '/stock-movements', '/people', '/audit'])('on
   const list = page.locator('.slick-viewport.sg-body').first();
   await list.locator('.slick-row').first().waitFor();
   await list.hover();
-  /* How far the last row stands below the part of the list that can be seen. The movements go on while a person scrolls. */
+  /* How far the last row stands below the part of the list that can be seen. The movements go on while a person scrolls.
+     Firefox moves a list by one screen at most for each turn of the wheel. */
   await expect.poll(async () => {
-    await page.mouse.wheel(0, 200_000);
+    for (let turn = 0; turn < 10; turn++) await page.mouse.wheel(0, 200_000);
     return list.evaluate(view => {
       const box = view.closest('.grid-container')!.getBoundingClientRect();
       const end = Math.max(...[...view.querySelectorAll('.slick-row')].map(row => row.getBoundingClientRect().bottom));
       return Math.max(end - box.bottom, view.scrollHeight - view.scrollTop - view.clientHeight);
     });
-  }).toBeLessThanOrEqual(1);
+  }, { timeout: 40_000 }).toBeLessThanOrEqual(1);
   await page.context().close();
 });
