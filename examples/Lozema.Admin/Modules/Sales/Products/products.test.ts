@@ -1,13 +1,20 @@
 import { expect, test } from 'vitest';
-import { inParts, nameIn, NO_FILTERS, readFilters, toRequest, undoOf, writeFilters } from './products.ts';
+import { inParts, nameIn, NO_FILTERS, productFields, readFilters, toRequest, undoOf, writeFilters } from './products.ts';
+import { readTyped } from '../../Shared/words.ts';
 
 const known = { Statuses: { active: '' }, StockStates: { low: '' } };
 
 test('filters come back from the address, and unknown values are none', () => {
-  const all = { q: 'كرسي', category: '3', status: 'active', stock: 'low' };
+  const all = { ...NO_FILTERS, q: 'كرسي', category: '3', status: 'active', stock: 'low', groups: ['CategoryId'] };
   expect(readFilters(writeFilters(all), known)).toEqual(all);
-  expect(readFilters('?category=x&status=toString&stock=none', known)).toEqual(NO_FILTERS);
-  expect(toRequest(all)).toEqual({ ContainsText: 'كرسي', EqualityFilter: { CategoryId: 3, Status: 'active', StockState: 'low' } });
+  expect(readFilters('?category=x&status=toString&stock=none&groups=Note', known)).toEqual(NO_FILTERS);
+  expect(toRequest({ ...all, asked: { text: 'كرسي', filters: [] } }, 'UTC')).toEqual({ ContainsText: 'كرسي', EqualityFilter: { CategoryId: 3, Status: 'active', StockState: 'low' } });
+});
+
+test('a category is typed by its name and asked for by its number', () => {
+  const fields = productFields(field => field, known, [{ CategoryId: 3, ArabicName: 'أثاث مكتبي', EnglishName: 'Furniture' }, { CategoryId: 4, ArabicName: 'ورق' }], 'ar');
+  const { asked } = readTyped('كرسي CategoryId:اثاث مكتبي، ورق Price<200', fields);
+  expect(toRequest({ ...NO_FILTERS, asked }, 'UTC')).toEqual({ ContainsText: 'كرسي', EqualityFilter: {}, Criteria: [[['CategoryId'], 'in', [[3, 4]]], 'and', [['Price'], '<', 200]] });
 });
 
 test('a long selection goes in parts, and nothing is lost', () => {

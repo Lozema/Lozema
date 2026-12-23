@@ -18,7 +18,7 @@ interface Props {
   onView: (view: number | null, shown?: Shown) => void;
 }
 
-/** The saved views of a list. The page loads it later, because the list works without it. */
+/** The saved views of a list. */
 export default function ViewsMenu({ list, data, view, shown, tidy, onView }: Props) {
   const [{ Views: views, First: first, CanShare: canShare }, setData] = useState(data);
   const now = contentOf(shown);

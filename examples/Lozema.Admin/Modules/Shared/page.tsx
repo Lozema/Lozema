@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
-import { formatDateTime, fromMoment, isLanguage, type Reader } from '@lozema/core';
+import { formatDateTime, formatNumber, fromMoment, isLanguage, type Reader } from '@lozema/core';
 import { LozemaProvider } from '@lozema/react';
-import { localText, serviceCall, type ServiceError, type ServiceResponse } from '@serenity-is/corelib';
+import { localText, serviceCall, stringFormat, type ServiceError, type ServiceResponse } from '@serenity-is/corelib';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -27,6 +27,10 @@ export function drawn(content: ReactNode): DocumentFragment {
   root.unmount();
   return result;
 }
+
+/** What stands above the rows of a group: the column, the value and how many of its rows are on this page. */
+export const groupTitle = (column: string, value: string, count: number): DocumentFragment =>
+  drawn(<><span className="host-group-of">{column}:</span> <strong><bdi>{value}</bdi></strong> <span className="host-group-of">{stringFormat(say('Site.Host.OnThisPage'), formatNumber(count, reader))}</span></>);
 
 /** The server refused, in its own words and in the language of the reader. `field` is the name of the field that is wrong. */
 export class Refusal extends Error {

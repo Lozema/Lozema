@@ -11,6 +11,21 @@
 .lz-filters > .lz-find {
   flex: 2 1 14rem;
 }
+/* The conditions below the search may be higher than the fields beside it. */
+.lz-filters:has(> .lz-query) {
+  align-items: flex-start;
+}
+.lz-filters > .lz-query {
+  flex: 3 1 16rem;
+  min-inline-size: 0;
+}
+/* In line with the fields, below their names. */
+.lz-query ~ .lz-btn {
+  margin-block-start: calc(1lh + var(--lozema-space-1));
+}
+.lz-query ~ .lz-filter-tools {
+  align-self: flex-end;
+}
 .lz-filter-tools {
   display: flex;
   align-items: center;
@@ -26,10 +41,14 @@
   .lz-filters {
     gap: var(--lozema-space-2);
   }
-  .lz-filters > .lz-find {
+  .lz-filters > :is(.lz-find, .lz-query) {
     flex-basis: 8rem;
   }
-  .lz-find > label {
+  .lz-query ~ .lz-btn {
+    margin-block-start: 0;
+  }
+  .lz-find > label,
+  .lz-filters > .lz-query > .lz-field > label {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;

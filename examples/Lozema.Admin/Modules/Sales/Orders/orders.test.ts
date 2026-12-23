@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { readQuery } from '@lozema/react/grid-tools';
-import { askedFor, canCancel, fieldsOf, nextStep, NO_FILTERS, readFilters, sums, toRequest, writeFilters, type Filters } from './orders.ts';
-import { inWordsOf, withoutLanguage } from './words.ts';
+import { canCancel, orderFields, nextStep, NO_FILTERS, readFilters, sums, toRequest, writeFilters, type Filters } from './orders.ts';
+import { askedFor, inWordsOf, withoutLanguage } from '../../Shared/words.ts';
 
 test('an order goes one step at a time, and can be cancelled before it is on its way', () => {
   expect(['new', 'packing', 'shipped', 'done', 'cancelled'].map(nextStep)).toEqual(['packing', 'shipped', 'done', null, null]);
@@ -14,8 +14,8 @@ test('the lines, the tax and the total agree to the cent', () => {
 });
 
 const page = { Statuses: { new: 'جديد', done: 'مكتمل' }, Payments: { cash: 'نقدًا' } };
-const fields = fieldsOf(field => ({ Total: 'الإجمالي', Status: 'الحالة' })[field] ?? field, page);
-const request = ({ q = '', ...part }: Partial<Filters>) => toRequest({ ...NO_FILTERS, ...part, q, asked: askedFor(q, readQuery(q, fields)) }, 'Asia/Riyadh');
+const fields = orderFields(field => ({ Total: 'الإجمالي', Status: 'الحالة' })[field] ?? field, page);
+const request = ({ q = '', ...part }: Partial<Filters>) => toRequest({ ...NO_FILTERS, ...part, q, asked: askedFor(q, fields) }, 'Asia/Riyadh');
 
 test('filters come back from the address, and what is not known is left out', () => {
   const all = { ...NO_FILTERS, q: 'سامي الإجمالي>100', status: 'new', from: '2026-12-01', to: '2026-12-22', groups: ['Status', 'Payment'] };
@@ -36,7 +36,7 @@ test('a condition that nobody can read is searched for, and never left out', () 
 });
 
 test('a view that is saved in one language opens in the other', () => {
-  const english = fieldsOf(field => ({ Total: 'Total amount', Status: 'State' })[field] ?? field, { Statuses: { new: 'New', done: 'Done' }, Payments: { cash: 'Cash' } });
+  const english = orderFields(field => ({ Total: 'Total amount', Status: 'State' })[field] ?? field, { Statuses: { new: 'New', done: 'Done' }, Payments: { cash: 'Cash' } });
   const typed = 'سامي الإجمالي>100 الحالة:جديد، مكتمل OrderDate>=01/12/2026';
   const stored = inWordsOf(withoutLanguage(fields), typed, fields);
   expect(stored).not.toMatch(/الإجمالي|جديد/);

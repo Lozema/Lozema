@@ -34,6 +34,21 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   };
   const groups = (page: Page, wanted: string) => page.waitForFunction(value => [...document.querySelectorAll<HTMLElement>('[data-group]')].map(one => one.dataset['group']).join(' ') === value, wanted);
 
+  test('conditions stand beside other filters, and clearing takes both away', async () => {
+    const page = await open('grid-tools-filters');
+    await query(page).fill(w.typed.replace('a- ', ''));
+    await query(page).press('Enter');
+    await page.getByLabel(w.payment, { exact: true }).selectOption('card');
+    await rows(page, 'B-2001');
+    /* One landmark for the search, not one in the other. */
+    expect(await page.getByRole('search').count()).toBe(1);
+    await button(page, lang === 'ar' ? 'مسح التصفية' : 'Clear filters').click();
+    await rows(page, 'A-1101 A-1102 A-1103 B-2001 B-2002');
+    expect(await query(page).inputValue()).toBe('');
+    expect(await query(page).evaluate(input => input === document.activeElement)).toBe(true);
+    await page.context().close();
+  });
+
   test('a typed query filters on Enter, and each condition can be removed', async () => {
     const page = await open();
     await query(page).fill(w.typed);

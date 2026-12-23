@@ -4,7 +4,7 @@ import { Badge, Icon } from '@lozema/react';
 import { resolveUrl, serviceCall, stringFormat, type ListResponse, type RetrieveResponse, type ServiceResponse } from '@serenity-is/corelib';
 import type { Column, GridOptions, ItemMetadata } from '@serenity-is/sleekgrid';
 import { FilteredGrid } from '../../Shared/FilteredGrid.ts';
-import { drawn, momentText, reader, say, zone } from '../../Shared/page.tsx';
+import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
 import { CURRENCY, lineTotal, productName, toRequest, TONES, type Filters, type Order, type OrderLine, type PageData } from './orders.ts';
 
 interface Options { page: Pick<PageData, 'Statuses' | 'Payments'>; filters: Filters }
@@ -33,10 +33,7 @@ export class OrdersGrid extends FilteredGrid<Order, Filters, Options> {
   showGroups(fields: readonly string[]) {
     const { Statuses, Payments } = this.options.page;
     const names: Record<string, Record<string, string>> = { Status: Statuses, Payment: Payments };
-    this.groupBy(fields.map(field => ({ field, title: (value, rows) => {
-      const count = formatNumber(rows.filter(row => !isBelow(row)).length, reader);
-      return drawn(<><span className="host-group-of">{title(field)}:</span> <strong><bdi>{names[field]?.[String(value)] ?? String(value)}</bdi></strong> <span className="host-group-of">{stringFormat(say('Site.Orders.OnThisPage'), count)}</span></>);
-    } })));
+    this.groupBy(fields.map(field => ({ field, title: (value, rows) => groupTitle(title(field), names[field]?.[String(value)] ?? String(value), rows.filter(row => !isBelow(row)).length) })));
   }
 
   protected override phoneLines(): [string, string?][] { return [['OrderId', 'Status'], ['CustomerName'], ['OrderDate', 'Total']]; }

@@ -41,4 +41,4 @@ The job needs the variables `STAGING_HOST`, `STAGING_PORT`, `STAGING_USER`, `STA
 
 After the first deployment, `~/lozema/bin/lozema-staging first-data` makes the administrator, one test person for each role and invented data, and prints the passwords once.
 
-The script was checked in parts (settings, rights of both database users, copy and restore) but not yet on a real CloudPanel server.
+The script was checked in parts (settings, rights of both database users, copy and restore), and it set up the real CloudPanel server on 2026-12-23.

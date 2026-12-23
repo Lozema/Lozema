@@ -4,7 +4,7 @@ import { Badge } from '@lozema/react';
 import { GridRowSelectionMixin } from '@serenity-is/corelib';
 import type { Column } from '@serenity-is/sleekgrid';
 import { FilteredGrid } from '../../Shared/FilteredGrid.ts';
-import { drawn, momentText, reader, say } from '../../Shared/page.tsx';
+import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import { CURRENCY, nameIn, STOCK_LOOK, toRequest, type Filters, type PageData, type Product } from './products.ts';
 
@@ -14,6 +14,9 @@ export const StockText = ({ page, product }: { page: PageData; product: Product 
   <span className="host-line"><span className="lz-num">{formatNumber(product.Stock, reader)}</span>{STOCK_LOOK[product.StockState] ? <Badge {...STOCK_LOOK[product.StockState]}>{page.StockStates[product.StockState]}</Badge> : null}</span>
 );
 export const categoryOf = (product: Product): string => nameIn(reader.language, { ArabicName: product.CategoryArabicName, EnglishName: product.CategoryEnglishName });
+
+/** The names of the columns, also for conditions and groups. */
+export const productTitle = (field: string): string => say(field === 'Price' || field === 'Stock' ? `Site.Products.${field}` : `Db.Sales.Product.${field}`);
 
 /** The box of the framework has no name for a screen reader, so this one brings it. */
 function chooseAll(): HTMLElement {
@@ -35,13 +38,22 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
   protected override getIdProperty() { return 'ProductId'; }
   protected override getService() { return 'Sales/Product'; }
   protected override getInitialTitle(): string { return say('Site.Products.Title'); }
-  protected override toRequest(filters: Filters) { return toRequest(filters); }
+  protected override toRequest(filters: Filters) { return toRequest(filters, zone); }
+
+  protected override usualSort() { return ['ProductId']; }
+
+  /** The number is that of the loaded products, because the group can go on on the next page. */
+  showGroups(groups: readonly string[]) {
+    const { Statuses, StockStates } = this.options.page;
+    const names: Record<string, Record<string, string>> = { Status: Statuses, StockState: StockStates };
+    this.groupBy(groups.map(group => ({ field: group === 'CategoryId' ? (reader.language === 'en' ? 'CategoryEnglishName' : 'CategoryArabicName') : group, title: (value, rows) =>
+      groupTitle(productTitle(group), group === 'CategoryId' ? categoryOf(rows[0]!) : names[group]?.[String(value)] ?? String(value), rows.length) })));
+  }
 
   protected override phoneLines(): [string, string?][] { return [[reader.language === 'en' ? 'EnglishName' : 'ArabicName', 'Price'], ['Code', 'Stock'], [reader.language === 'en' ? 'CategoryEnglishName' : 'CategoryArabicName', 'Status']]; }
 
   protected override createColumns(): Column<Product>[] {
     const { page, onOpen } = this.options;
-    const title = (field: string) => say(`Db.Sales.Product.${field}`);
     const english = reader.language === 'en';
     const columns: Column<Product>[] = [
       { field: english ? 'EnglishName' : 'ArabicName', name: say('Site.Products.Product'), width: 260, format: ({ item }) => {
@@ -54,15 +66,18 @@ export class ProductsGrid extends FilteredGrid<Product, Filters, Options> {
         open.addEventListener('click', () => onOpen(item));
         return open;
       } },
-      { field: 'Code', name: title('Code'), width: 130, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.Code}</span>) },
-      { field: english ? 'CategoryEnglishName' : 'CategoryArabicName', name: title('CategoryId'), width: 150, format: ({ item }) => item ? drawn(<bdi>{categoryOf(item)}</bdi>) : '' },
-      { field: 'Price', name: say('Site.Products.Price'), width: 140, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Price, CURRENCY, reader)}</span>) : '' },
-      { field: 'Stock', name: say('Site.Products.Stock'), width: 150, format: ({ item }) => item ? drawn(<StockText page={page} product={item} />) : '' },
-      { field: 'Status', name: title('Status'), width: 140, format: ({ item }) => item ? drawn(<span className="host-line"><StatusBadge page={page} status={item.Status} /></span>) : '' },
-      { field: 'LastChanged', name: title('LastChanged'), width: 160, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastChanged)}</span>) : '' },
+      { field: 'Code', name: productTitle('Code'), width: 130, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.Code}</span>) },
+      { field: english ? 'CategoryEnglishName' : 'CategoryArabicName', name: productTitle('CategoryId'), width: 150, format: ({ item }) => item ? drawn(<bdi>{categoryOf(item)}</bdi>) : '' },
+      { field: 'Price', name: productTitle('Price'), width: 140, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Price, CURRENCY, reader)}</span>) : '' },
+      { field: 'Stock', name: productTitle('Stock'), width: 150, format: ({ item }) => item ? drawn(<StockText page={page} product={item} />) : '' },
+      { field: 'Status', name: productTitle('Status'), width: 140, format: ({ item }) => item ? drawn(<span className="host-line"><StatusBadge page={page} status={item.Status} /></span>) : '' },
+      { field: 'LastChanged', name: productTitle('LastChanged'), width: 160, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.LastChanged)}</span>) : '' },
     ];
     const sortable = this.fit(columns.map(column => ({ ...column, sortable: true })));
-    return page.MayEdit || page.MayDelete ? [GridRowSelectionMixin.createSelectColumn({ nameFormat: chooseAll, toolTip: say('Site.Products.ChooseAll'), width: 44, minWidth: 44, maxWidth: 44 }), ...sortable] : sortable;
+    if (!page.MayEdit && !page.MayDelete) return sortable;
+    const select = GridRowSelectionMixin.createSelectColumn({ nameFormat: chooseAll, toolTip: say('Site.Products.ChooseAll'), width: 44, minWidth: 44, maxWidth: 44 }) as Column<Product>;
+    /* The line of a group is no product, and a box in it would choose nothing. */
+    return [{ ...select, format: context => (context.item?.ProductId ? select.format!(context) : '') }, ...sortable];
   }
 
   protected override afterInit() {

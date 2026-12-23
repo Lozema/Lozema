@@ -1,6 +1,6 @@
 import { allOf, toCriteria, type FieldKind, type ListCriteria } from '@lozema/bridge/lists';
 import type { Tone } from '@lozema/react';
-import type { GridField, GridQuery, readQuery } from '@lozema/react/grid-tools';
+import { fieldsOf, NOTHING, type Asked } from '../../Shared/conditions.ts';
 import { daysAsCriteria, isDay, toAddress } from '../../Shared/days.ts';
 import type { ViewsData } from '../../Shared/views.ts';
 
@@ -38,18 +38,8 @@ export function sums(order: Order): { net: number; tax: number; total: number } 
 }
 
 const KINDS: Record<string, FieldKind> = { OrderId: 'number', CustomerName: 'text', OrderDate: 'moment', Status: 'choice', Payment: 'choice', LineCount: 'number', Total: 'number' };
-/** What a typed condition can name. */
-export function fieldsOf(title: (field: string) => string, { Statuses, Payments }: Pick<PageData, 'Statuses' | 'Payments'>): GridField[] {
-  const options = (names: Record<string, string>) => Object.entries(names).map(([value, text]) => ({ value, text }));
-  return Object.entries(KINDS).map(([id, kind]) => ({ id, title: title(id), kind: kind === 'moment' ? 'date' : kind, ...(id === 'Status' ? { options: options(Statuses) } : id === 'Payment' ? { options: options(Payments) } : {}) }));
-}
+export const orderFields = (title: (field: string) => string, { Statuses, Payments }: Pick<PageData, 'Statuses' | 'Payments'>) => fieldsOf(KINDS, title, { Status: Statuses, Payment: Payments });
 export const GROUPS = ['Status', 'Payment', 'CustomerName'];
-
-/** What the list is asked for: the words and the conditions of the search field. */
-export type Asked = Pick<GridQuery, 'text' | 'filters'>;
-const NOTHING: Asked = { text: '', filters: [] };
-/** An address may hold a condition that nobody can read. Then the whole of it is searched for, so that the list never shows more than was asked. */
-export const askedFor = (q: string, { problems, text, filters }: ReturnType<typeof readQuery>): Asked => (problems.length ? { text: q.trim(), filters: [] } : { text, filters });
 
 /** `q` is what stands in the search field, and `asked` is what it means. */
 export interface Filters { q: string; asked: Asked; status: string | null; from: string | null; to: string | null; groups: string[] }

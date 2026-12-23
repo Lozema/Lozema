@@ -24,6 +24,12 @@ test('a day of the reader is all of its moments', () => {
   expect(one('Made', 'between', '2026-12-21', '2026-12-22')).toEqual([[['Made'], '>=', '2026-12-20T21:00:00.000Z'], 'and', [['Made'], '<', end]]);
 });
 
+test('a key goes to the server as a number or as yes and no', () => {
+  const key = (...values: string[]) => toCriteria([{ field: 'Key', is: 'oneOf', values }], { Key: 'key' }, 'UTC');
+  expect(key('3', '12')).toEqual([['Key'], 'in', [[3, 12]]]);
+  expect(key('false')).toEqual([['Key'], 'in', [[false]]]);
+});
+
 test('several conditions are all true, none is no filter, and an unknown field is refused', () => {
   expect(toCriteria([{ field: 'Total', is: 'above', values: ['1'] }, { field: 'Status', is: 'oneOf', values: ['new'] }], fields, 'UTC')).toEqual([[['Total'], '>', 1], 'and', [['Status'], 'in', [['new']]]]);
   expect(toCriteria([], fields, 'UTC')).toBeUndefined();

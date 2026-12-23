@@ -135,7 +135,6 @@ public static class OrderTexts
     public static readonly LocalText Reload = "عرض آخر نسخة";
     public static readonly LocalText NotSaved = "لم تُحفظ الحالة";
     public static readonly LocalText ShowLines = "منتجات الطلب {0}";
-    public static readonly LocalText OnThisPage = "{0} في هذه الصفحة";
     public static readonly LocalText AllResults = "إجمالي كل النتائج";
 }
 
