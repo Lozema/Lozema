@@ -41,6 +41,14 @@
         "UpdateDate": "آخر تعديل",
         "UpdateUserId": "آخر من عدّله"
       }
+    },
+    "Settings": {
+      "Company": {
+        "InsertDate": "تاريخ الإنشاء",
+        "InsertUserId": "أنشأه",
+        "UpdateDate": "آخر تعديل",
+        "UpdateUserId": "آخر من عدّله"
+      }
     }
   }
 }
