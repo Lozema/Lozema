@@ -20,6 +20,10 @@ afterAll(async () => {
 
 type Lang = 'ar' | 'en';
 const open = (lang: Lang, name = 'fields') => openExample(browser, server, name, lang);
+/** The field takes over an error that the control found a moment later. Waited for in the page, because `expect.poll` loses its test when several run at once. */
+const settles = async (control: Locator, isWrong: boolean) => {
+  await control.page().waitForFunction(([e, wrong]) => (e?.getAttribute('aria-invalid') === 'true') === wrong, [await control.elementHandle(), isWrong] as const);
+};
 /** The texts that `aria-describedby` points to, as a screen reader says them. */
 const description = (field: Locator) => field.evaluate(e => (e.getAttribute('aria-describedby') ?? '').split(' ').map(id => (id ? document.getElementById(id)?.textContent ?? `MISSING ${id}` : '')).join(' ').replace(/\s+/g, ' ').trim());
 const values = async (page: Page) => JSON.parse((await page.locator('[data-test="values"]').textContent()) ?? '') as (number | null)[];
@@ -53,8 +57,10 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await email.pressSequentially('sara@');
     expect(await description(email)).toBe('');
     await email.blur();
+    await settles(email, true);
     expect([await email.getAttribute('aria-invalid'), await description(email)]).toEqual(['true', w.emailError]);
     await email.pressSequentially('example.com');
+    await settles(email, false);
     expect([await email.getAttribute('aria-invalid'), await description(email)]).toEqual([null, '']);
     await page.close();
   });
@@ -119,12 +125,13 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     for (const [typed, error] of [['abc', w.number], ['12,5', w.number], ['900', w.most], ['1.255', w.decimals]] as const) {
       await weight.fill(typed);
       await weight.blur();
-      /* The field takes the error over from the number inside it, a moment later. */
-      await expect.poll(() => description(weight)).toContain(error);
+      await page.waitForFunction(([e, text]) => [...document.querySelectorAll('.lz-field-error')].some(shown => e?.getAttribute('aria-describedby')?.split(' ').includes(shown.id) && shown.textContent.includes(text)), [await weight.elementHandle(), error] as const);
+      expect(await description(weight)).toContain(error);
       expect([await weight.inputValue(), await weight.getAttribute('aria-invalid')]).toEqual([typed, 'true']);
     }
     await weight.fill('100');
-    await expect.poll(() => weight.getAttribute('aria-invalid')).toBe(null);
+    await settles(weight, false);
+    expect(await weight.getAttribute('aria-invalid')).toBe(null);
     await page.close();
   });
 

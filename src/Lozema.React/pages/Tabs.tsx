@@ -1,10 +1,11 @@
 /** @jsxImportSource react */
 import { arrowStep, isRtl, type IconName } from '@lozema/core';
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Select } from '../choices/Select';
 import { Badge } from '../feedback/marks';
 import { Icon } from '../shared/Icon';
 import { useTexts } from '../shared/reader';
+import { SHOW } from '../shared/reveal';
 import { useIsWide } from '../shared/useIsWide';
 
 export interface TabItem {
@@ -35,17 +36,30 @@ export function Tabs({ label, items, selected, onSelect, vertical = false, activ
   const texts = useTexts();
   const id = useId();
   const isWide = useIsWide();
+  const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const isChoice = vertical && !isWide;
   useEffect(() => {
     /* Only sideways inside the list: the page itself does not jump. */
-    const box = list.current;
-    const tab = [...(box?.children ?? [])].find(child => child instanceof HTMLElement && child.dataset['tab'] === selected);
-    if (!box || !tab) return;
-    const [a, b] = [box.getBoundingClientRect(), tab.getBoundingClientRect()];
-    if (b.left < a.left) box.scrollLeft -= a.left - b.left;
-    else if (b.right > a.right) box.scrollLeft += b.right - a.right;
+    const row = list.current;
+    const tab = [...(row?.children ?? [])].find(child => child instanceof HTMLElement && child.dataset['tab'] === selected);
+    if (!row || !tab) return;
+    const [a, b] = [row.getBoundingClientRect(), tab.getBoundingClientRect()];
+    if (b.left < a.left) row.scrollLeft -= a.left - b.left;
+    else if (b.right > a.right) row.scrollLeft += b.right - a.right;
   }, [selected]);
+
+  /* A field that somebody looks for opens its tab. */
+  const show = useEffectEvent((event: Event) => {
+    const panel = event.target instanceof Element ? event.target.closest(`[data-tabs="${id}"]`) : null;
+    if (panel instanceof HTMLElement && panel.hidden && panel.dataset['panel']) onSelect(panel.dataset['panel']);
+  });
+  useEffect(() => {
+    const place = box.current;
+    const listener = (event: Event) => show(event);
+    place?.addEventListener(SHOW, listener);
+    return () => place?.removeEventListener(SHOW, listener);
+  }, []);
 
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
     const tabs = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)')];
@@ -62,7 +76,7 @@ export function Tabs({ label, items, selected, onSelect, vertical = false, activ
   /* When no tab is selected, the Tab key still enters the list. */
   const stop = items.some(item => item.id === selected) ? selected : items.find(item => !item.disabled)?.id;
   return (
-    <div className={vertical ? 'lz-tabs-beside' : undefined}>
+    <div ref={box} className={vertical ? 'lz-tabs-beside' : undefined}>
       {isChoice ? (
         <Select aria-label={label} value={selected} onChange={value => value && onSelect(value)} items={items.map(item => ({ value: item.id, text: item.errors ? `${item.label} (${texts.errorsIn.replace('#', String(item.errors))})` : item.label, disabled: item.disabled }))} />
       ) : (
@@ -79,7 +93,7 @@ export function Tabs({ label, items, selected, onSelect, vertical = false, activ
       )}
       <div>
         {items.map(item => (
-          <div key={item.id} role={isChoice ? undefined : 'tabpanel'} id={`${id}-${item.id}-panel`} aria-labelledby={isChoice ? undefined : `${id}-${item.id}`} hidden={item.id !== selected} className="lz-tab-panel">
+          <div key={item.id} role={isChoice ? undefined : 'tabpanel'} id={`${id}-${item.id}-panel`} aria-labelledby={isChoice ? undefined : `${id}-${item.id}`} hidden={item.id !== selected} data-tabs={id} data-panel={item.id} className="lz-tab-panel">
             {item.content}
           </div>
         ))}

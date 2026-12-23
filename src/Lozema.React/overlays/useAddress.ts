@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-const CHANGED = 'lozema:address';
-const subscribe = (listener: () => void) => {
+export const CHANGED = 'lozema:address';
+export const subscribe = (listener: () => void) => {
   window.addEventListener('popstate', listener);
   window.addEventListener(CHANGED, listener);
   return () => {
