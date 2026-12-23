@@ -58,10 +58,15 @@ public sealed partial class AuditTests(AdminServer server)
 
         using var connection = server.Services.GetRequiredService<ISqlConnections>().NewByKey("Default");
         var stored = connection.List<AuditEntryRow>(q => q.SelectTableFields().Where(AuditEntryRow.Fields.RecordType.NotIn("Test.TestGoods")));
+        // Not the administrator: the language stays with the person, and other tests read the administrator's messages in Arabic.
+        server.AddPerson("test-audit-reader");
+        var readerId = connection.First<UserRow>(q => q.Select(UserRow.Fields.UserId).Where(UserRow.Fields.Username == "test-audit-reader")).UserId!.Value;
+        await SaveAsync(admin, "UserPermission/Update", new { UserId = readerId, Rights = new Dictionary<string, bool> { [AuditPermissions.Read] = true } });
+        using var reader = await server.SignedInAsync("test-audit-reader");
         foreach (var language in new[] { "ar", "en" })
         {
-            using var form = await AdminServer.PostAsync(admin, "/account/language", ("language", language), ("returnUrl", "/"));
-            var page = await admin.GetStringAsync(new Uri("/audit", UriKind.Relative), TestContext.Current.CancellationToken);
+            using var form = await AdminServer.PostAsync(reader, "/account/language", ("language", language), ("returnUrl", "/"));
+            var page = await reader.GetStringAsync(new Uri("/audit", UriKind.Relative), TestContext.Current.CancellationToken);
             var names = JsonNode.Parse(NamesInPage().Match(page).Groups[1].Value)!;
             foreach (var entry in stored)
             {
@@ -75,7 +80,7 @@ public sealed partial class AuditTests(AdminServer server)
             Assert.Equal(language == "ar" ? "عرض الطلبات" : "See orders", (string?)names["Rights"]!["Orders:View"]);
         }
 
-        using var people = await AdminServer.CallAsync(admin, "/Services/Audit/AuditEntry/People", "{}");
+        using var people = await AdminServer.CallAsync(reader, "/Services/Audit/AuditEntry/People", "{}");
         Assert.Contains(JsonNode.Parse(await people.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))!["Entities"]!.AsArray(),
             one => (string?)one!["Username"] == AdminServer.Administrator);
     }
