@@ -53,12 +53,13 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | --- | --- |
 | `Host/` | Start, order of a request, sign-in check, rights, database updates |
 | `Migrations/` | Numbered changes of the database, each with a way back |
-| `Modules/Administration/` | Accounts, roles and rights |
+| `Modules/Administration/` | Accounts, roles, rights and invitations |
 | `Modules/Audit/` | Who changed what |
 | `Modules/Texts/` | The texts of the interface in both languages, and what is missing |
 | `Modules/Sales/` | Products, categories and orders |
 | `Modules/Inventory/` | Warehouses, quantities and the ledger of movements |
-| `Modules/Settings/` | What each person chose: theme, table density, page layout |
+| `Modules/Settings/` | What each person chose: theme, table density, page layout. `Company/` holds the company, `Mail/` the outgoing email |
+| `Modules/Notices/` | The notices behind the bell, and which ones a person wants |
 | `Modules/Dashboard/` | The figures of the dashboard |
 
 ## A page in the menu
@@ -116,6 +117,40 @@ The layout writes the choices on the `html` element, and styles and scripts read
 | `data-lz-theme` | A theme, or `contrast`. With "dark when my device is dark", a small script changes it to `azure-dark` |
 | `data-grid-density` | `compact` (default), `comfortable` |
 | `data-record-layout` | `tabbed` (default), `classic` |
+
+## Outgoing email
+
+There is no mail server at the start, and everything else works without one. `/settings/mail` (right `Settings:System`) takes the server, the protection of the connection, the account and the sender. The password is encrypted, is never shown again, and is forgotten when the server, port, protection or username changes, so nobody can send it to another server.
+
+- `MailOutbox.Add` writes a letter in the transaction of its reason, so a letter exists only when the change was saved. Texts and links of a letter are encrypted in the table and removed once it left.
+- `MailDelivery` looks every 15 seconds and tries again after 1, 5, 30, 120 and 480 minutes. Then the letter is marked as failed, and the page has a button to try again.
+- While sending is off, letters wait. Do not write another module's own way to send.
+
+## Invitations
+
+`/invitations` (right `Administration:Security`) invites a person by name and email with roles. The person opens the link, chooses the username and the password, and is signed in.
+
+- The link holds 32 random bytes. The table keeps only their SHA-256, so the link is shown once, to copy when no mail server is set.
+- It works for 7 days and once. Sending again makes a new link and ends the earlier one. A withdrawn or used link gives the same answer as an unknown one.
+- `AccessRules` decides which roles may be given, when the invitation is made and again when it is accepted: whoever lost a right since then no longer gives it.
+
+## Activity of one person
+
+`/people/{id}/activity` (right `Administration:Security`) shows the sign-ins and sessions of the last 90 days, and with `Audit:Read` also what the person changed and what was changed in the account. `PersonSession/End` ends one session or all of them by the rules of `AccessRules`, and writes it to the audit log. The page gets a hash of each session, never its id. Failed sign-ins are not kept; the log of the server says when an address was blocked for too many of them.
+
+## Notices
+
+The bell of the header shows the newest eight, `/account/notices` all of the last 90 days, and `/account/notices/choices` lets each person choose the kinds, in the application and by email. In the application is on at first, email is off.
+
+To send one from a module:
+
+1. Add a line to `NoticeKinds.All` with its name, sentence, icon and the right that a reader needs.
+2. Call `NoticeStore.Tell(connection, kind, userId, address, values)` for one person, or `TellEveryoneWith(connection, kind, exceptUserId, address, values)` for all active people with the right of the kind. Use the connection of the change, so a change that is undone tells nobody.
+
+- Only the names and numbers are stored. Each reader gets the sentence in the own language.
+- The same notice again takes the place of the one that was not read yet.
+- Whoever lost the right of a kind no longer sees its notices.
+- The number is read with each page and when the bell opens. There is no regular asking in between, because it would keep a session alive that nobody uses.
 
 ## State of the modules
 
@@ -182,6 +217,8 @@ The owner's rules of 2026-12-23. `Modules/Inventory/StockLedger.cs` is the only 
 - **Twice.** Every step and every change by hand carries a `RequestId`. The same one again changes nothing and answers with the present state; with other content it is refused.
 - **The ledger.** Every change is a row of `StockMovements` with both quantities after it, the order, the person and the reason. The database refuses to change or delete one. The sum of a product's movements is its stock, and tests hold that.
 - **By hand** (`Services/Inventory/Stock/Receive`, `Count`, `Transfer`; right `Products:Stock`): counting needs a reason and the quantity that the person saw. The stock is not a field of the product any more; only a new product brings an `OpeningStock`.
+
+**Low stock.** When a confirmed order, a count or a shipment takes a product to its limit, everybody with `Products:Stock` gets one notice, as far as they want it. A transfer between warehouses does not count.
 
 **A database from before** (migration `202612240200`): the stock of each product goes to the new main warehouse. Orders in preparation reserve what they need, the oldest first, as far as the stock reaches; the page of an order that lacks something says so and offers to reserve the rest. Shipped and finished orders get their shipment without a movement, because their goods had left before. Orders that were "new" are drafts now. The old column `Products.Stock` stays, unread, and `Down` writes the quantities back into it.
 

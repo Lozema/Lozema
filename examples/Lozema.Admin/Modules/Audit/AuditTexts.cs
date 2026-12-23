@@ -41,6 +41,7 @@ public static class AuditActionTexts
     public static readonly LocalText PasswordChanged = "تغيير كلمة المرور";
     public static readonly LocalText TwoFactorEnabled = "تفعيل الدخول بخطوتين";
     public static readonly LocalText TwoFactorDisabled = "إيقاف الدخول بخطوتين";
+    public static readonly LocalText SessionsRevoked = "إنهاء جلسات";
     public static readonly LocalText Export = "تصدير";
 }
 

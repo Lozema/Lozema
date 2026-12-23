@@ -69,6 +69,30 @@ public sealed partial class AccessRules(IUserAccessor users, IPermissionKeyListe
         LogRole(ActorId, roleId);
     }
 
+    /// <summary>
+    /// For an invitation: whoever gives the roles has every right in them, and may add people. It is asked when the invitation is written and
+    /// again when it is accepted, because both the giver and the roles may have changed. Returns false when the giver may not.
+    /// </summary>
+    public bool MayGive(IUnitOfWork work, int giverId, IReadOnlyCollection<int> roleIds)
+    {
+        ArgumentNullException.ThrowIfNull(roleIds);
+        Lock(work);
+        if (!work.Connection.Query<int>("""SELECT 1 FROM "Users" WHERE "UserId" = @giverId AND "IsActive" = 1""", new { giverId }).Any())
+            return false;
+        var own = RightsOfPerson(work.Connection, giverId);
+        if (own.All)
+            return true;
+        if (!own.Keys.Contains(AdministrationPermissions.Security))
+            return false;
+        foreach (var roleId in roleIds)
+        {
+            var key = work.Connection.Query<string>("""SELECT "RoleKey" FROM "Roles" WHERE "RoleId" = @roleId""", new { roleId }).FirstOrDefault();
+            if (key == RoleKeys.Administrator || !RightsOfRole(work.Connection, roleId).Keys.IsSubsetOf(own.Keys))
+                return false;
+        }
+        return true;
+    }
+
     /// <summary>A right that the application does not know is a mistake, or a try to prepare something.</summary>
     public void EnsureKnown(IEnumerable<string> rights)
     {

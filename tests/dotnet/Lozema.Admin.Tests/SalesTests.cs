@@ -455,7 +455,9 @@ public sealed class SalesTests(AdminServer server)
     public async Task A_yes_or_no_condition_and_one_on_a_number_pick_the_right_people()
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
-        var all = await CountAsync("null");
+        // Other tests add people meanwhile, so only the ones that are there now are counted.
+        var newest = await server.Database.ReadAsync<int>("""SELECT max("UserId") FROM "Users" """);
+        var all = await CountAsync("""[["UserId"], ">", 0]""");
         var active = await CountAsync("""[["IsActive"], "in", [[1]]]""");
         Assert.True(active > 0);
         Assert.Equal(all, active + await CountAsync("""[["IsActive"], "in", [[0]]]"""));
@@ -463,7 +465,7 @@ public sealed class SalesTests(AdminServer server)
 
         async Task<int> CountAsync(string condition)
         {
-            using var answer = await AdminServer.CallAsync(admin, "/Services/Administration/User/List", $$"""{"Take":1,"Criteria":{{condition}}}""");
+            using var answer = await AdminServer.CallAsync(admin, "/Services/Administration/User/List", $$"""{"Take":1,"Criteria":[{{condition}},"and",[["UserId"],"<=",{{newest}}]]}""");
             var body = JsonSerializer.Deserialize<JsonElement>(await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
             return body.GetProperty("TotalCount").GetInt32();
         }

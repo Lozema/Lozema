@@ -1,4 +1,5 @@
 using System.Data;
+using Lozema.Admin.Notices;
 
 namespace Lozema.Admin.Inventory;
 
@@ -32,7 +33,7 @@ public sealed record StockChange(string Kind, int ProductId, int WarehouseId, in
 /// them with <see cref="Lock"/>, always in the same order, so two orders for the same goods wait for each other and never block each
 /// other for good. The database refuses less than nothing, and more reserved than there is.
 /// </summary>
-public sealed class StockLedger(IUserAccessor users, ITextLocalizer texts)
+public sealed class StockLedger(IUserAccessor users, ITextLocalizer texts, NoticeStore notices)
 {
     /// <summary>For one movement.</summary>
     public const int Most = 1_000_000;
@@ -80,6 +81,29 @@ public sealed class StockLedger(IUserAccessor users, ITextLocalizer texts)
         });
         if (written != 1)
             throw new InvalidOperationException($"Product {change.ProductId} has no stock in warehouse {change.WarehouseId}.");
+        if (change.OnHand < change.Reserved && change.Kind is not (MovementKind.Transfer or MovementKind.Removed))
+            WarnWhenLow(connection, change);
+    }
+
+    private sealed class Low
+    {
+        public string Code { get; set; } = "";
+        public string Name { get; set; } = "";
+        public int Available { get; set; }
+        public int Limit { get; set; }
+    }
+
+    /// <summary>Once, when this change takes the product to its limit. A transfer between warehouses takes nothing from what can be sold.</summary>
+    private void WarnWhenLow(IDbConnection connection, StockChange change)
+    {
+        var low = connection.Query<Low>("""
+            SELECT p."Code", p."ArabicName" AS "Name", p."LowStockLimit" AS "Limit", sum(s."OnHand" - s."Reserved")::int AS "Available"
+            FROM "Products" p JOIN "WarehouseStock" s USING ("ProductId") WHERE p."ProductId" = @ProductId AND p."LowStockLimit" IS NOT NULL
+            GROUP BY p."ProductId" HAVING sum(s."OnHand" - s."Reserved") <= p."LowStockLimit" AND sum(s."OnHand" - s."Reserved") + @taken > p."LowStockLimit"
+            """, new { change.ProductId, taken = change.Reserved - change.OnHand }).FirstOrDefault();
+        if (low is not null)
+            notices.TellEveryoneWith(connection, NoticeKinds.StockLow, null, $"/products?q={Uri.EscapeDataString(low.Code)}", low.Name, low.Code,
+                low.Available.ToString(CultureInfo.InvariantCulture), low.Limit.ToString(CultureInfo.InvariantCulture));
     }
 
     /// <summary>A text that a person has to give, without spaces around it.</summary>

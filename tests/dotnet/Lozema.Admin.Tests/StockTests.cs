@@ -344,6 +344,33 @@ public sealed class StockTests(AdminServer server)
 
     // ---- helpers
 
+    [Fact]
+    public async Task Whoever_looks_after_the_stock_hears_once_that_a_product_reached_its_limit()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        using var keeper = await server.WithRightsAsync("test-stock-keeper", ProductPermissions.View, ProductPermissions.Stock);
+        using var viewer = await server.WithRightsAsync("test-stock-viewer", ProductPermissions.View);
+        var product = await ProductAsync(admin, 10);
+        await server.Database.ReadAsync<int>($"""UPDATE "Products" SET "LowStockLimit" = 4 WHERE "ProductId" = {product} RETURNING 1""");
+        var second = await WarehouseAsync(admin);
+        await DeskAsync(admin, "Transfer", new { ProductId = product, WarehouseId = await MainAsync(), ToWarehouseId = second, Quantity = 8 });
+        Assert.Equal("", await ToldAsync());
+
+        await StepAsync(admin, await OrderAsync((product, 5)), "Confirm");
+        Assert.Equal("", await ToldAsync());
+        var order = await OrderAsync((product, 1));
+        await StepAsync(admin, order, "Confirm");
+        Assert.Equal("test-stock-keeper 4 4", await ToldAsync());
+        // Lower still, and shipped: nothing new.
+        await StepAsync(admin, await OrderAsync((product, 1)), "Confirm");
+        Assert.Equal("test-stock-keeper 4 4", await ToldAsync());
+
+        Task<string?> ToldAsync() => server.Database.ReadAsync<string>($"""
+            SELECT coalesce(string_agg(concat_ws(' ', u."Username", n."Values"->>2, n."Values"->>3), ', '), '') FROM "Notices" n JOIN "Users" u USING ("UserId")
+            WHERE n."Kind" = 'StockLow' AND u."Username" LIKE 'test-stock-%' AND n."Values"->>1 = (SELECT "Code" FROM "Products" WHERE "ProductId" = {product})
+            """)!;
+    }
+
     private async Task LedgerAgreesAsync(params int[] products)
     {
         foreach (var product in products)
