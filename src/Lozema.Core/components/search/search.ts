@@ -137,6 +137,7 @@ export const openSearch = ({ url }: SearchOptions = {}): void => {
 
   let options: { element: HTMLElement; entry: Entry }[] = [];
   let active = 0;
+  let released: Promise<void> | undefined;
   let asked: AbortController | null = null;
   let timer = 0;
 
@@ -198,20 +199,21 @@ export const openSearch = ({ url }: SearchOptions = {}): void => {
     spoken.textContent = !query ? '' : state === 'failed' ? t.failed : state === 'loading' ? '' : options.length ? t.count.replace('#', formatNumber(options.length, { language })) : t.none;
   };
 
-  const ask = async (query: string, near: readonly Group[]) => {
+  const ask = async (query: string, near: Group[]) => {
     const control = new AbortController();
     asked = control;
+    let found: Group[] | undefined;
     try {
       const address = new URL(url ?? '', document.baseURI);
       address.searchParams.set('q', query);
       const answer = await fetch(address, { signal: control.signal, headers: { Accept: 'application/json' } });
-      if (!answer.ok) throw new Error(String(answer.status));
-      const groups = (await answer.json()) as FoundGroup[];
-      if (control.signal.aborted) return;
-      draw(query, [...near, ...groups.map(group => ({ name: group.name, entries: group.items.map(({ url: to, ...item }): Entry => ({ ...item, run: () => goTo(to) } as Entry)) }))], 'ready');
+      if (answer.ok) found = ((await answer.json()) as FoundGroup[]).map(({ name, items }) => ({ name, entries: items.map(({ url: to, ...item }): Entry => ({ ...item, run: () => goTo(to) } as Entry)) }));
     } catch {
-      if (!control.signal.aborted) draw(query, near, 'failed');
+      /* Shown below, unless nobody waits any more. */
     }
+    /* A new list would take the option away between the press and its release, and the press would do nothing. */
+    await released;
+    if (!control.signal.aborted) draw(query, near.concat(found ?? []), found ? 'ready' : 'failed');
   };
   const update = () => {
     const query = input.value.trim();
@@ -255,7 +257,11 @@ export const openSearch = ({ url }: SearchOptions = {}): void => {
     if (index >= 0 && index !== active) show(index);
   });
   /* The focus stays in the field, where the keys are. */
-  list.addEventListener('mousedown', event => event.preventDefault());
+  list.addEventListener('mousedown', event => {
+    event.preventDefault();
+    /* The click comes right after the release. A finger sends both at once. */
+    released = new Promise(resolve => addEventListener('mouseup', () => setTimeout(resolve), { once: true }));
+  });
   list.addEventListener('click', event => run(at(event)));
   closer.addEventListener('click', close);
   dialog.addEventListener('cancel', event => {
