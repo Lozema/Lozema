@@ -34,9 +34,9 @@ public static class ModuleStates
     public static readonly LocalText Unavailable = "غير متاحة بعد";
 
     public static readonly LocalText SignIn = "الدخول والجلسات";
-    public static readonly LocalText SignInNote = "يعمل. ينقصه التصميم النهائي وصفحة الملف الشخصي.";
+    public static readonly LocalText SignInNote = "يعمل. تنقصه صفحة الملف الشخصي.";
     public static readonly LocalText SecondStep = "الدخول بخطوتين";
-    public static readonly LocalText SecondStepNote = "يعمل بالرمز ورموز الاسترداد. ينقصه رمز QR والتصميم النهائي.";
+    public static readonly LocalText SecondStepNote = "يعمل بالرمز ورموز الاسترداد. ينقصه رمز QR.";
     public static readonly LocalText Appearance = "المظهر";
     public static readonly LocalText AppearanceNote = "السمات تعمل. كثافة الجداول وتخطيط السجل يُحفظان، ويظهر أثرهما مع صفحاتهما.";
     public static readonly LocalText Dashboard = "لوحة المعلومات";
