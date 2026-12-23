@@ -23,6 +23,6 @@ What is hidden on phones carries `lz-from-tablet`. The same choices must then be
 | --- | --- | --- |
 | `lozema:side` | the side menu was opened or closed | `open` or `closed` |
 | `lozema:theme` | a theme was chosen | `{ theme, contrast, device }` |
-| `lozema:leave` | the back arrow was pressed; `preventDefault()` stops it, for example while something is unsaved | - |
+| `lozema:leave` | the back arrow was pressed; `preventDefault()` stops it, for example while something is unsaved | a function that goes after all |
 
 The choices are kept in the cookies `lozema-side` and `lozema-theme` (`haly`, `haly.contrast` or `haly.device`), so that the server can draw the next page the right way. They hold nothing about the person.
