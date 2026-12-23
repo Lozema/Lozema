@@ -61,6 +61,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Modules/Notices/` | The notices behind the bell, and which ones a person wants |
 | `Modules/Dashboard/` | The figures of the dashboard |
 | `Host/Jobs/`, `Modules/Jobs/` | Work that the server does by itself, and its page |
+| `Modules/AddOns/` | Modules that somebody installs while the application runs: their pages, rights and texts, and the page that installs them. See [docs/modules](../../docs/modules/README.md) |
 | `Modules/Reports/` | Reports that the reader arranges in rows and columns |
 
 ## A page in the menu

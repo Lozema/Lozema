@@ -5,11 +5,15 @@ One place for everything that waits for the owner. Work goes on around each line
 | Needed | Without it | What goes on meanwhile |
 | --- | --- | --- |
 | Staging: the output of the read-only server commands | Nobody has confirmed the way from Nginx to the application | Every push to `develop` with green checks is deployed |
-| Staging: starting `first-data` once, when the owner allows it | Only the sign-in page can be opened on staging | The same pages are tested on PostgreSQL 18 in CI |
+| Staging: starting `first-data` once, when the owner allows it, on the server as `root`: `sudo -iu lozema-staging lozema/bin/lozema-staging first-data`. It prints new passwords once; they belong in a password manager, never in a chat | Only the sign-in page can be opened on staging | The same pages are tested on PostgreSQL 18 in CI |
 | A mail server for sending | Invitations and the reset of a forgotten password cannot be sent | Outbox, settings and a link to copy |
 | Which proposed product fields are real (`study/v1/pilot-product-page/docs/REPORT.md`) | They stay out of the database | The 12 confirmed fields work |
 | F-002 confirmed on stored entries | It blocks the Design Freeze | Automatic proof with stored entries |
 | People with real phones, Safari on a Mac, NVDA, VoiceOver and TalkBack | QA-02.1 stays open | Firefox and WebKit are tested automatically |
-| Publishing the component library site | It exists only in the build | The site grows with each component |
+| Publishing the component library site to everyone | It stands on the private staging server only | The site grows with each component |
 | Whether the grid work is offered to the Serenity project <!-- dependency-note --> | Nothing is sent | - |
+| A private way to report a security problem, for example "Private vulnerability reporting" in the settings of the repository | No `SECURITY.md`, because it has to name that way | - |
+| An independent penetration test: yes or no, and its cost | It is recommended before a public release with real data | The 20 controls are tested on every change: [SECURITY-CONTROLS.md](SECURITY-CONTROLS.md) |
 | Merging `develop` into `main`, the Design Freeze, every release | QA-04.1 stays closed | - |
+| Two empty private repositories, one for commercial modules and one for the owner's console, with access for the Claude GitHub App | No commercial module, license or console can be written, because this repository is public | The public side of the module system |
+| The public key of a publisher in the settings of staging (`Modules:TrustedPublishers`) | No module can be installed on staging | The whole way is tested in CI with keys made for the test |

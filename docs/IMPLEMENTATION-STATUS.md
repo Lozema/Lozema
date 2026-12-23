@@ -46,8 +46,8 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | IM-05.2 Grid adapter | Done | [#23](https://github.com/ornev-tech/Lozema/pull/23) and [#42](https://github.com/ornev-tech/Lozema/pull/42); `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`. F-038: Compact is the default for tables and shows 21 order rows at 1920 x 1080, Comfortable shows 18, in Arabic and English. A person chooses it on the page Appearance, and it is saved with the account |
 | IM-05.3 Property form and adapted editors | Done, look approved by the owner on 2026-12-23 | [#30](https://github.com/ornev-tech/Lozema/pull/30); text, number, date, list and check editors, tabs, sections, conditions, hints and errors: `src/Lozema.Bridge/forms/`, `tests/browser/form.test.ts`. A form from a running server is in the text manager ([#38](https://github.com/ornev-tech/Lozema/pull/38)) |
 | IM-05.4 React bridge | Done | `src/Lozema.Bridge/react/`, `tests/browser/react-bridge.test.ts` repeats the four tests of the study: field, grid, dialog, clean removal |
-| IM-06.1 Component library site | Done, not published | `docs/library/site/`: a page for each of the 85 components in Arabic and in English, with a live example, its code, a copy in every theme and its tests. `tests/browser/library.test.ts` fails when an exported component has no page, when the code of an example does not compile, or when a page has an accessibility fault. **Not shown:** the grid and the property form of the framework, which need the application. The copies in every theme show dialogs and lists closed; their open states in every theme are in the picture check. Publishing waits for the owner |
-| IM-06.2 Theme editor | Done, not published | `docs/theme-editor/`, a page of the library site. It always works on a copy, so no theme of Lozema changes. Every pair of `tests/tokens/color-pairs.ts` is measured while a color changes, and hard ones are named at the field and in a table. Exports CSS and JSON. `tests/browser/theme-editor.test.ts` loads the exported file and compares every token of the seven modes before and after. The draft stays in the browser of the person. **Only colors:** sizes, corners and shadows are copied as they are |
+| IM-06.1 Component library site | Done, on private staging | `docs/library/site/`: a page for each of the 85 components in Arabic and in English, with a live example, its code, a copy in every theme and its tests. `tests/browser/library.test.ts` fails when an exported component has no page, when the code of an example does not compile, or when a page has an accessibility fault. **Not shown:** the grid and the property form of the framework, which need the application. The copies in every theme show dialogs and lists closed; their open states in every theme are in the picture check. Publishing waits for the owner |
+| IM-06.2 Theme editor | Done, on private staging | `docs/theme-editor/`, a page of the library site. It always works on a copy, so no theme of Lozema changes. Every pair of `tests/tokens/color-pairs.ts` is measured while a color changes, and hard ones are named at the field and in a table. Exports CSS and JSON. `tests/browser/theme-editor.test.ts` loads the exported file and compares every token of the seven modes before and after. The draft stays in the browser of the person. **Only colors:** sizes, corners and shadows are copied as they are |
 | AD-01.1 Host on .NET 10 and PostgreSQL | Done | [#7](https://github.com/ornev-tech/Lozema/pull/7); `examples/Lozema.Admin/README.md` has the first-run steps; `tests/dotnet/Lozema.Admin.Tests` runs them on PostgreSQL 18 |
 | AD-03.1 Arabic right to left from the server | Done | [#13](https://github.com/ornev-tech/Lozema/pull/13); `src/Lozema.AspNetCore/culture/`; `tests/dotnet/Lozema.Admin.Tests/LanguageTests.cs` |
 | AD-03.2 Language and text manager | Done | [#38](https://github.com/ornev-tech/Lozema/pull/38); `examples/Lozema.Admin/Modules/Texts/`, page `/texts`, `TextTests.cs` runs on PostgreSQL: a missing text shows Arabic and is recorded, saved texts show at once and can be taken back, placeholders are checked. **Limits:** other servers show a changed text after a restart; texts used only by scripts are listed as missing and not recorded |
@@ -75,6 +75,19 @@ A stream edits only its own folders. Shared files (`package.json`, `Directory.Pa
 | C React components | `src/Lozema.Core/components/`, `src/Lozema.React/`, `docs/library/`, `docs/theme-editor/` | IM-04.4 | IM-01.3 |
 | D ASP.NET Core, PostgreSQL, permissions | `src/Lozema.AspNetCore/`, `examples/Lozema.Admin/Host/`, `Migrations/`, `Modules/Administration/`, `Modules/Audit/`, `Modules/Sales/`, `Modules/Dashboard/`, `Modules/Settings/` | AD-05.1, then the pages of AD-05.2, AD-02.3, AD-04.2, AD-04.1 | IM-05.3 for the screens |
 | E Bridge and admin pages | `src/Lozema.Bridge/`, other `examples/Lozema.Admin/Modules/` | IM-05.1, IM-05.2 | IM-01.3, AD-01.1 |
+
+## Module system
+
+Ordered by the owner on 2026-12-23, beside the 54 tasks and not counted among them. Four phases, each in its own pull request. Everything for developers is in [modules/README.md](modules/README.md).
+
+| Phase | State | Evidence or what is missing |
+| --- | --- | --- |
+| 1 Development kit | Done | `src/Lozema.Modules*`, `examples/modules/`, `examples/Lozema.Admin/Modules/AddOns/`; `tests/dotnet/Lozema.Modules.Tests`, `ModuleTests.cs`, `tests/app/modules.test.ts`, `tests/modules/scaffold.mjs` |
+| 2 Updates and rollback | Waiting for phase 1 | - |
+| 3 Sandbox and permissions | Waiting for phase 2 | Until then only modules of trusted publishers can be installed, and they run with the rights of the application |
+| 4 Feature flags and remote configuration | Waiting for phase 3 | This repository gets the public interfaces only |
+
+Commercial modules and the owner's console never enter this repository. They wait for private repositories, see [OWNER-BLOCKERS.md](OWNER-BLOCKERS.md).
 
 ## Not real yet
 
