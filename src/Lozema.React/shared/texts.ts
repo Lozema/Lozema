@@ -62,6 +62,34 @@ export interface Texts {
   firstOnly: string;
   results: string;
   andMore: string;
+  notDate: string;
+  datePattern: string;
+  dateBetween: string;
+  dateFrom: string;
+  dateUntil: string;
+  openCalendar: string;
+  calendar: string;
+  previousMonth: string;
+  nextMonth: string;
+  today: string;
+  thisMonth: string;
+  periods: string;
+  rangeFrom: string;
+  rangeTo: string;
+  rangeIncomplete: string;
+  endFirst: string;
+  rangeTooLong: string;
+  hijri: string;
+  hijriSame: string;
+  date: string;
+  time: string;
+  showTimes: string;
+  notTime: string;
+  timeBetween: string;
+  timeMissing: string;
+  dateMissing: string;
+  skipped: string;
+  zone: string;
 }
 
 export const texts: Record<Language, Texts> = {
@@ -126,6 +154,34 @@ export const texts: Record<Language, Texts> = {
     firstOnly: 'هذه أول # نتيجة. اكتب كلمة أخرى للتضييق.',
     results: 'عدد النتائج: #',
     andMore: 'و# غيرها',
+    notDate: 'اكتب التاريخ مثل #',
+    datePattern: 'يوم/شهر/سنة',
+    dateBetween: 'اختر تاريخًا من # إلى #',
+    dateFrom: 'اختر تاريخًا من # أو بعده',
+    dateUntil: 'اختر تاريخًا حتى #',
+    openCalendar: 'فتح التقويم',
+    calendar: 'التقويم',
+    previousMonth: 'الشهر السابق',
+    nextMonth: 'الشهر التالي',
+    today: 'اليوم',
+    thisMonth: 'هذا الشهر',
+    periods: 'فترات جاهزة',
+    rangeFrom: 'من تاريخ',
+    rangeTo: 'إلى تاريخ',
+    rangeIncomplete: 'اختر بداية الفترة ونهايتها',
+    endFirst: 'نهاية الفترة قبل بدايتها',
+    rangeTooLong: 'عدد الأيام المسموحة: #',
+    hijri: 'الموافق #.',
+    hijriSame: 'الموافق #',
+    date: 'التاريخ',
+    time: 'الوقت',
+    showTimes: 'إظهار الأوقات',
+    notTime: 'اكتب الوقت مثل #',
+    timeBetween: 'اختر وقتًا من # إلى #',
+    timeMissing: 'اختر الوقت أيضًا',
+    dateMissing: 'اختر التاريخ أيضًا',
+    skipped: 'هذا الوقت غير موجود في هذا اليوم لأن الساعة تُقدَّم فيه',
+    zone: 'المنطقة الزمنية: #.',
   },
   en: {
     more: 'More',
@@ -188,5 +244,33 @@ export const texts: Record<Language, Texts> = {
     firstOnly: 'These are the first # results. Type another word to narrow them.',
     results: 'Results: #',
     andMore: 'and # more',
+    notDate: 'Enter the date like #',
+    datePattern: 'dd/mm/yyyy',
+    dateBetween: 'Choose a date from # to #',
+    dateFrom: 'Choose # or later',
+    dateUntil: 'Choose # or earlier',
+    openCalendar: 'Open the calendar',
+    calendar: 'Calendar',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    today: 'Today',
+    thisMonth: 'This month',
+    periods: 'Ready periods',
+    rangeFrom: 'From',
+    rangeTo: 'To',
+    rangeIncomplete: 'Choose the start and the end of the period',
+    endFirst: 'The period ends before it starts',
+    rangeTooLong: 'Days allowed: #',
+    hijri: '#.',
+    hijriSame: '#',
+    date: 'Date',
+    time: 'Time',
+    showTimes: 'Show times',
+    notTime: 'Enter the time like #',
+    timeBetween: 'Choose a time from # to #',
+    timeMissing: 'Choose the time too',
+    dateMissing: 'Choose the date too',
+    skipped: 'This time does not exist on this day, because the clocks move forward',
+    zone: 'Time zone: #.',
   },
 };
