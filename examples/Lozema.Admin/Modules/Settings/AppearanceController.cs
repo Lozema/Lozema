@@ -8,7 +8,7 @@ namespace Lozema.Admin.Settings;
 public sealed class AppearanceController(Preferences preferences) : Controller
 {
     [HttpGet("")]
-    public IActionResult Index() => View("~/Modules/Settings/Appearance.cshtml", Appearance.Of(preferences.Find(User)));
+    public IActionResult Index() => View("~/Modules/Settings/Appearance.cshtml", preferences.ShownTo(User));
 
     [HttpPost(""), ValidateAntiForgeryToken]
     public IActionResult Save([FromForm] PreferenceChoices choices)

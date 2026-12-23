@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Lozema.AspNetCore.Hosting;
 
@@ -47,7 +48,8 @@ public static partial class LozemaErrorPages
         var language = context.Features.Get<IRequestCultureFeature>()?.RequestCulture.UICulture.Name
             ?? LozemaCultures.Known(context.Request.Cookies[LozemaLanguage.CookieName])
             ?? LozemaCultures.Default;
-        var look = response.StatusCode < 500 && theme is not null ? theme(context) : LozemaThemes.Default;
+        var look = response.StatusCode < 500 && theme is not null ? theme(context)
+            : context.RequestServices.GetRequiredService<IOptions<LozemaThemeSettings>>().Value.DefaultTheme;
         response.ContentType = "text/html; charset=utf-8";
         return response.WriteAsync(Page(response.StatusCode, context.TraceIdentifier, context.Request.PathBase, look, language == LozemaCultures.English));
     }
