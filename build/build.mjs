@@ -55,13 +55,13 @@ async function buildBridge() {
   fs.cpSync(out, files, { recursive: true });
 }
 
-/* The scripts of the admin screens: each Modules/<name>/<Name>Page.ts becomes wwwroot/pages/<name>/<Name>Page.js.
+/* The scripts of the admin screens: each Modules/<name>/<Name>Page.ts or .tsx becomes wwwroot/pages/<name>/<Name>Page.js.
    The framework stands on the page already, so its packages are read from there and only their types come from npm. */
 async function buildAdmin() {
   const dir = path.join(ROOT, 'examples/Lozema.Admin');
   const out = path.join(dir, 'wwwroot/pages');
   fs.rmSync(out, { recursive: true, force: true });
-  const pages = fs.readdirSync(path.join(dir, 'Modules'), { recursive: true }).filter(file => file.endsWith('Page.ts'));
+  const pages = fs.readdirSync(path.join(dir, 'Modules'), { recursive: true }).filter(file => /Page\.tsx?$/.test(file));
   if (!pages.length) return;
   const fromPage = {
     name: 'framework-from-page',
@@ -70,7 +70,7 @@ async function buildAdmin() {
       build.onLoad({ filter: /.*/, namespace: 'page' }, () => ({ contents: 'module.exports = globalThis.Serenity;' }));
     },
   };
-  await esbuild.build({ ...shared, entryPoints: pages.map(file => path.join(dir, 'Modules', file)), outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, plugins: [fromPage] });
+  await esbuild.build({ ...shared, entryPoints: pages.map(file => path.join(dir, 'Modules', file)), outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromPage] });
 }
 
 const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildExamples, 'docs/library/examples/main.tsx'], [buildBridge, 'src/Lozema.Bridge/index.css'], [buildAdmin, 'examples/Lozema.Admin/package.json']];

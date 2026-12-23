@@ -1,3 +1,5 @@
+using Lozema.Admin.Audit;
+
 namespace Lozema.Admin.Host;
 
 public enum ModuleState
@@ -12,7 +14,8 @@ public enum ModuleState
 
 /// <param name="Address">Where to open it. Null when there is no page.</param>
 /// <param name="Note">What works and what is missing.</param>
-public sealed record ModuleEntry(LocalText Name, ModuleState State, string? Address, LocalText? Note);
+/// <param name="Right">Who may open it. Null when everyone may.</param>
+public sealed record ModuleEntry(LocalText Name, ModuleState State, string? Address, LocalText? Note, string? Right = null);
 
 /// <summary>
 /// The real state of every module, for whoever reviews the application. Change the line in the pull request that changes the module;
@@ -37,7 +40,8 @@ public static class ModuleStates
     public static readonly LocalText Products = "المنتجات";
     public static readonly LocalText Orders = "الطلبات";
     public static readonly LocalText People = "المستخدمون والأدوار والصلاحيات";
-    public static readonly LocalText Audit = "سجل التدقيق";
+    public static readonly LocalText AuditLog = "سجل التدقيق";
+    public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده. ينقصه الرسم اليومي والتصدير ومدة الحفظ.";
     public static readonly LocalText ServerPart = "جزء الخادم جاهز ومختبر، ولا توجد صفحة بعد.";
     public static readonly LocalText ProductPage = "صفحة المنتج";
     public static readonly LocalText Texts = "اللغة والنصوص";
@@ -56,7 +60,7 @@ public static class ModuleStates
         new(ProductPage, ModuleState.Unavailable, null, NotBuilt),
         new(Orders, ModuleState.Unavailable, null, ServerPart),
         new(People, ModuleState.Unavailable, null, ServerPart),
-        new(Audit, ModuleState.Unavailable, null, ServerPart),
+        new(AuditLog, ModuleState.Incomplete, "~/audit", AuditNote, AuditPermissions.Read),
         new(Texts, ModuleState.Unavailable, null, InReview),
         new(System, ModuleState.Unavailable, null, NotBuilt),
     ];
