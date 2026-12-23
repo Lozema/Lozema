@@ -118,6 +118,7 @@
 }
 .lz-month td > ul {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   margin-block-start: 2px;
 }
@@ -168,7 +169,7 @@
 .lz-hours {
   position: relative;
   display: grid;
-  grid-template-columns: auto repeat(7, minmax(7rem, 1fr));
+  grid-template-columns: auto repeat(7, minmax(8rem, 1fr));
   grid-template-rows: auto auto;
   max-block-size: 38rem;
   border: 1px solid var(--lozema-border-default);
@@ -207,10 +208,12 @@
   background: var(--lozema-bg-surface);
 }
 .lz-hours > section {
+  grid-template-columns: minmax(0, 1fr);
   border-inline-start: 1px solid var(--lozema-border-subtle);
 }
 .lz-hours > section > header > ul {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 .lz-hours > section > ol {
@@ -220,16 +223,25 @@
 }
 .lz-hours > section > ol > li {
   position: absolute;
+  display: flex;
   inset-block-start: var(--lz-min);
   inset-inline-start: var(--lz-value);
   inline-size: var(--lz-width);
   block-size: var(--lz-height);
   padding: 1px;
+  container-type: size;
 }
 .lz-hours > section > ol .lz-event {
   align-items: flex-start;
   block-size: 100%;
   white-space: normal;
+}
+/* Half an hour has room for one line. */
+@container (max-height: 2.5rem) {
+  .lz-hours > section > ol .lz-event {
+    align-items: center;
+    white-space: nowrap;
+  }
 }
 
 .lz-agenda {
@@ -251,6 +263,7 @@
 }
 .lz-agenda > li > ul {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 @media (min-width: 768px) {

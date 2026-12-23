@@ -133,6 +133,9 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     const [frame, names, chosen] = [await page.locator('.lz-hours').boundingBox(), await page.locator('.lz-hours-names').boundingBox(), await page.locator('.lz-hours [aria-labelledby$="2026-12-22"]').boundingBox()];
     expect(lang === 'ar' ? names!.x - chosen!.x - chosen!.width : chosen!.x - names!.x - names!.width).toBeCloseTo(0, 0);
     expect(frame!.width).toBeLessThanOrEqual(390);
+    /* Nothing of a day lies on the next one. */
+    const right = await page.locator('.lz-hours [aria-labelledby$="2026-12-22"] .lz-event').evaluateAll(all => all.every(one => one.getBoundingClientRect().width <= one.closest('section')!.clientWidth));
+    expect(right).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await page.close();
   });
