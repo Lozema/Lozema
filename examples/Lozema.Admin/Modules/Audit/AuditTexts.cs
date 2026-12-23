@@ -55,4 +55,6 @@ public static class AuditFieldTexts
     public static readonly LocalText RecoveryCodes = "رموز الاسترداد";
     public static readonly LocalText ExportedRecords = "عدد السجلات المصدّرة";
     public static readonly LocalText ExportFormat = "نوع الملف";
+    public static readonly LocalText Pictures = "الصور";
+    public static readonly LocalText PictureOrder = "ترتيب الصور";
 }

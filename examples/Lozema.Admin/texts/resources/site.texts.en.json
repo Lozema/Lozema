@@ -290,6 +290,11 @@
       "InvalidTax": "The tax is 15% or exempt.",
       "InvalidQuantity": "The quantity is zero or more.",
       "InOpenOrder": "The product is used in an open order.",
+      "NotAPicture": "The file is not a whole picture. Use PNG, JPG or WebP.",
+      "PictureTooLarge": "The file is larger than 5 MB.",
+      "PictureTooWide": "The picture is more than 8000 pixels wide or high.",
+      "TooManyPictures": "A product has at most {0} pictures.",
+      "PicturesChanged": "The pictures of the product have changed. Reload the page, then arrange them.",
       "StatusChanged": "The status has changed since it was last shown.",
       "InvalidStep": "The order cannot be moved to this status."
     },
@@ -441,6 +446,8 @@
       "GrantedRights": "Permission given",
       "RefusedRights": "Permission refused",
       "RecoveryCodes": "Recovery codes",
+      "Pictures": "Pictures",
+      "PictureOrder": "Order of the pictures",
       "ExportedRecords": "Records exported",
       "ExportFormat": "File type"
     },
