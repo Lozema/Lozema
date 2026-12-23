@@ -157,3 +157,170 @@
 .lz-inline-edit:disabled > .lz-icon {
   display: none;
 }
+
+/* A tree in a panel. Its rows look like those of a menu. */
+.lz-tree-panel {
+  display: grid;
+  gap: var(--lozema-space-2);
+  inline-size: min(22rem, 80vw);
+}
+.lz-tree {
+  max-block-size: 18rem;
+  overflow-y: auto;
+}
+.lz-tree > .lz-item {
+  padding-inline-start: var(--lozema-space-1);
+}
+.lz-tree > .lz-tree-2 {
+  padding-inline-start: var(--lozema-space-6);
+}
+.lz-tree > .lz-tree-3 {
+  padding-inline-start: calc(2 * var(--lozema-space-6));
+}
+.lz-tree > .lz-tree-4 {
+  padding-inline-start: calc(3 * var(--lozema-space-6));
+}
+.lz-tree > .lz-tree-5 {
+  padding-inline-start: calc(4 * var(--lozema-space-6));
+}
+.lz-tree-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--lozema-target-min);
+  block-size: var(--lozema-target-min);
+  transition: rotate var(--lozema-motion-fast);
+}
+[aria-expanded="true"] > .lz-tree-toggle {
+  rotate: 90deg;
+}
+[aria-expanded="true"] > .lz-tree-toggle:dir(rtl) {
+  rotate: -90deg;
+}
+.lz-tree-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--lozema-space-4);
+  block-size: var(--lozema-space-4);
+  border: 1px solid var(--lozema-border-control);
+  border-radius: var(--lozema-radius-sm);
+  background: var(--lozema-bg-field);
+  color: var(--lozema-text-on-action);
+}
+:is([aria-checked="true"], [aria-checked="mixed"]) > .lz-tree-box {
+  border-color: var(--lozema-action-bg);
+  background: var(--lozema-action-bg);
+}
+[aria-checked="mixed"] > .lz-tree-box::before {
+  inline-size: 50%;
+  border-block-start: 2px solid;
+  content: "";
+}
+.lz-tree-field {
+  display: grid;
+  gap: var(--lozema-space-2);
+  justify-items: start;
+}
+
+/* Two lists with the buttons between them, on a phone above each other. */
+.lz-transfer {
+  display: grid;
+  gap: var(--lozema-space-3);
+}
+.lz-transfer-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lozema-space-2);
+  min-inline-size: 0;
+  padding: var(--lozema-space-3);
+  border: 1px solid var(--lozema-border-default);
+  border-radius: var(--lozema-radius-md);
+  background: var(--lozema-bg-surface);
+}
+.lz-transfer-side > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lz-transfer-side > ul {
+  block-size: 14rem;
+  margin: 0;
+  padding: var(--lozema-space-1) 0 0;
+  border-block-start: 1px solid var(--lozema-border-subtle);
+  overflow-y: auto;
+  list-style: none;
+}
+.lz-transfer-side > p {
+  block-size: 14rem;
+}
+.lz-transfer-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lozema-space-2);
+}
+.lz-transfer-buttons .lz-btn[aria-disabled="true"] {
+  color: var(--lozema-text-disabled);
+}
+@media (max-width: 767px) {
+  .lz-transfer-buttons .lz-icon {
+    rotate: 90deg;
+  }
+  .lz-transfer-buttons .lz-icon:dir(rtl) {
+    rotate: -90deg;
+  }
+}
+@media (min-width: 768px) {
+  .lz-transfer {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .lz-transfer-buttons {
+    flex-direction: column;
+  }
+}
+
+/* Conditions, one in each line. */
+.lz-rules-group {
+  display: grid;
+  gap: var(--lozema-space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lz-rules-group .lz-rules-group {
+  padding: var(--lozema-space-3);
+  border: 1px solid var(--lozema-border-default);
+  border-inline-start: 3px solid var(--lozema-accent);
+  border-radius: var(--lozema-radius-md);
+}
+.lz-rules-list {
+  display: grid;
+  gap: var(--lozema-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lz-rule,
+.lz-rules-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lozema-space-2);
+}
+.lz-rule {
+  align-items: flex-start;
+}
+.lz-rule > span {
+  line-height: var(--lozema-control-height);
+}
+.lz-rule > :is(.lz-input, .lz-rule-value) {
+  flex: 1 1 9rem;
+  max-inline-size: 18rem;
+}
+/* The name of the field is hidden, so it takes no room. */
+.lz-rule > .lz-rule-value {
+  gap: 0;
+  margin: 0;
+}
