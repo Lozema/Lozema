@@ -1,0 +1,31 @@
+@using Lozema.Admin.Settings
+@model SystemSettingsModel
+@{
+    ViewData["Title"] = SystemSettingsTexts.Title.ToString(Texts);
+}
+<div class="host-account">
+  <h1>@SystemSettingsTexts.Title.ToString(Texts)</h1>
+  <p>@SystemSettingsTexts.Help.ToString(Texts)</p>
+  @if (Model.Message is not null)
+  {
+    <partial name="~/Modules/Administration/Account/_Message.cshtml" model="Model.Message" />
+  }
+  <form method="post" action="~/settings" asp-antiforgery="true" class="lz-section host-panel">
+    <fieldset class="host-choice" aria-describedby="length-help">
+      <legend>@SystemSettingsTexts.SessionLength.ToString(Texts)</legend>
+      <p class="lz-field-hint" id="length-help">@SystemSettingsTexts.SessionLengthHelp.ToString(Texts)</p>
+      <div class="lz-cards">
+        @foreach (var minutes in SystemSettings.SessionLengths)
+        {
+          <label class="lz-check lz-card-choice"><input type="radio" class="lz-check-box" name="sessionMinutes" value="@minutes" checked="@(minutes == Model.SessionMinutes)"><span class="lz-check-text">@SystemSettingsTexts.LengthOf(minutes).ToString(Texts)</span></label>
+        }
+      </div>
+    </fieldset>
+    <div>
+      <label class="lz-check"><input type="checkbox" role="switch" class="lz-switch" name="needsSecondStep" aria-describedby="step-help" value="true" checked="@Model.NeedsSecondStep"><span class="lz-check-text lz-strong">@SystemSettingsTexts.NeedsSecondStep.ToString(Texts)</span></label>
+      <p class="lz-field-hint" id="step-help">@SystemSettingsTexts.NeedsSecondStepHelp.ToString(Texts)</p>
+    </div>
+    <partial name="~/Modules/Administration/Account/_PasswordField.cshtml" model='new PasswordField("current", AccountTexts.CurrentPassword, "current-password")' />
+    <div><button type="submit" class="lz-btn lz-btn-main">@SystemSettingsTexts.Save.ToString(Texts)</button></div>
+  </form>
+</div>
