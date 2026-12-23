@@ -8,7 +8,7 @@ namespace Lozema.Modules;
 public sealed record ModuleRequest(IReadOnlyDictionary<string, string> Query, JsonElement Body)
 {
     /// <summary>A request with nothing in it.</summary>
-    public static ModuleRequest Empty { get; } = new(new Dictionary<string, string>(), JsonDocument.Parse("{}").RootElement);
+    public static ModuleRequest Empty { get; } = new(new Dictionary<string, string>(), JsonElement.Parse("{}"));
 
     /// <summary>One value of the query, or null.</summary>
     public string? this[string name] => Query.GetValueOrDefault(name);
