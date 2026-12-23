@@ -103,3 +103,20 @@ describe.each(LANGUAGES)('%s', lang => {
     await page.context().close();
   });
 });
+
+/* The framework gives everything a transition of 1ms for people who ask for less motion. On a phone the page holds every row, and with
+   a transition in each cell a change of theme took seconds. */
+test('a change of theme starts no transitions in the rows of a long list on a phone', async () => {
+  const page = await open(browser, 'app-ar', '/texts', { viewport: { width: 390, height: 844 } });
+  await expect.poll(() => page.locator('.slick-row').count()).toBeGreaterThan(100);
+  const started = await page.evaluate(async () => {
+    const seen = { rows: 0, others: 0 };
+    document.addEventListener('transitionrun', event => { seen[(event.target as Element).closest('.slick-row') ? 'rows' : 'others']++; });
+    document.documentElement.dataset['lzTheme'] = 'azure-dark';
+    for (let frame = 0; frame < 10; frame++) await new Promise(requestAnimationFrame);
+    return seen;
+  });
+  expect(started.others).toBeGreaterThan(0);
+  expect(started.rows).toBe(0);
+  await page.context().close();
+});
