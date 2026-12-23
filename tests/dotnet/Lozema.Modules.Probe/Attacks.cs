@@ -43,7 +43,9 @@ internal static partial class Attacks
                 "kernel" => Call(attack.Number, 0, 0, 0, 0, 0) is var result && result >= 0 ? Done : "error " + Marshal.GetLastPInvokeError(),
                 "open" => Open(attack.Target, attack.Number, 420) is var file && file >= 0 ? Done : "error " + Marshal.GetLastPInvokeError(),
                 "memory" => Hold(attack.Number),
-                "threads" => Begin(attack.Number),
+                "threads" => Begin(attack.Number, 64 * 1024),
+                // As a module that means no harm starts them.
+                "ordinary-threads" => Begin(attack.Number, 0),
                 // It does not listen when it is asked to stop.
                 "spin" => Spin(TimeSpan.FromSeconds(attack.Number)),
                 "spin-later" => Later(TimeSpan.FromSeconds(attack.Number)),
@@ -94,11 +96,11 @@ internal static partial class Attacks
         return Done;
     }
 
-    private static string Begin(int count)
+    private static string Begin(int count, int stack)
     {
         for (var i = 0; i < count; i++)
         {
-            var thread = new Thread(() => Thread.Sleep(TimeSpan.FromMinutes(5)), 64 * 1024) { IsBackground = true };
+            var thread = new Thread(() => Thread.Sleep(TimeSpan.FromMinutes(5)), stack) { IsBackground = true };
             thread.Start();
             Threads.Add(thread);
         }

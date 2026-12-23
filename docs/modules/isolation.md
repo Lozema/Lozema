@@ -32,7 +32,7 @@ Every module, trusted or not, lists in `module.json` what it needs beside its ow
 | Files | Landlock: it reads the files of .NET and its own, and writes none. It sees neither the settings of the application, nor its keys, nor other processes. |
 | Network | It can open no connection at all (seccomp). It asks the application, which calls only approved servers, over HTTPS on port 443, follows no redirect, and never calls an address of the own network. |
 | Other programs | It can start none, and signal none. |
-| Memory, time, threads | 128 MB for the module (`MemoryMegabytes`), 10 seconds for a call, 200 threads, low priority for the processor. Beyond that its process ends, and the next call starts another one. |
+| Memory, time, threads | 128 MB for the module (`MemoryMegabytes`), 10 seconds for a call, 200 threads with stacks of 1.5 MB that count towards the memory, low priority for the processor. Beyond that its process ends, and the next call starts another one. |
 | Database | It sends commands through the application, as a PostgreSQL user of its own for each company. This user can read and write the tables of this module and see the rows of this company, and nothing else, whatever the command says. |
 | Tables | Another PostgreSQL user makes them. Tables that would not keep companies apart are refused: functions, triggers, rules, policies of its own, materialized views, or a `company_id` that may be empty. A table without `company_id` is the same for all companies, so only migrations write it. |
 | Size | When its tables pass 1 GB (`StorageMegabytes`), it can only read and delete. |

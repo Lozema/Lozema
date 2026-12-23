@@ -142,7 +142,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.getByRole('combobox').fill('red');
     if (lang === 'ar') await page.getByRole('combobox').fill('هالي ريد');
     await page.getByRole('option', { name: w.red }).click();
-    expect(await page.evaluate(() => document.documentElement.dataset['lzTheme'])).toBe('haly-red');
+    /* Firefox may answer the next question before the page has heard the press. */
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset['lzTheme'])).toBe('haly-red');
     await context.close();
   });
 

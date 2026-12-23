@@ -3,6 +3,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using ClosedXML.Excel;
+using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Services;
 using Lozema.Admin.Sales;
 using Microsoft.Extensions.DependencyInjection;
@@ -56,24 +57,24 @@ public sealed class ExportTests(AdminServer server)
     public async Task An_export_needs_the_right_to_the_list_and_is_in_the_audit_log()
     {
         using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
-        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        // Somebody who does nothing else: other tests export at the same time as the administrator.
+        using var reader = await server.WithRightsAsync("export-reader", ProductPermissions.View, OrderPermissions.View, AuditPermissions.Read);
         var before = await server.Database.ReadAsync<long>("""SELECT coalesce(max("AuditEntryId"), 0)::bigint FROM "AuditEntries" """);
         foreach (var service in new[] { "Sales/Product", "Sales/Order", "Audit/AuditEntry" })
         {
             var request = JsonSerializer.Serialize(new { Format = "csv", TimeZone = "Asia/Riyadh" });
             using var refused = await AdminServer.CallAsync(stranger, $"/Services/{service}/Export", request);
             Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
-            using var given = await AdminServer.CallAsync(admin, $"/Services/{service}/Export", request);
+            using var given = await AdminServer.CallAsync(reader, $"/Services/{service}/Export", request);
             Assert.Equal(HttpStatusCode.OK, given.StatusCode);
         }
         foreach (var type in new[] { "Sales.Product", "Sales.Order", "Audit.AuditEntry" })
-            // Other tests export at the same time, in another format.
             Assert.Equal(1, await server.Database.ReadAsync<long>($"""
                 SELECT count(*) FROM "AuditEntries" WHERE "AuditEntryId" > {before} AND "Action" = 'Export' AND "RecordType" = '{type}'
-                AND "Username" = '{AdminServer.Administrator}' AND "Changes"->1->>'New' = 'csv'
+                AND "Username" = 'export-reader' AND "Changes"->1->>'New' = 'csv'
                 """));
 
-        using var form = await ExportAsync(admin, "Order", new { Format = "pdf", TimeZone = "Asia/Riyadh" });
+        using var form = await ExportAsync(reader, "Order", new { Format = "pdf", TimeZone = "Asia/Riyadh" });
         Assert.Equal(HttpStatusCode.BadRequest, form.StatusCode);
     }
 
