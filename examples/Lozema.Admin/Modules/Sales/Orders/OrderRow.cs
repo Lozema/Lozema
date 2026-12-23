@@ -2,11 +2,10 @@ using Serenity.Extensions.Entities;
 
 namespace Lozema.Admin.Sales;
 
-/// <summary>An order. It arrives from outside, so only its status is changed here.</summary>
+/// <summary>An order. It arrives from outside, and only <see cref="OrderFlow"/> changes it.</summary>
 [ConnectionKey("Default"), Module("Sales"), TableName("Orders")]
 [DisplayText("الطلبات"), InstanceName("طلب")]
-[DataAuditLog, ReadPermission(OrderPermissions.View), InsertPermission("?"), DeletePermission("?")]
-[UpdatePermission(OrderPermissions.ChangeStatus + "|" + OrderPermissions.Cancel)]
+[DataAuditLog, ReadPermission(OrderPermissions.View), ModifyPermission("?")]
 public sealed class OrderRow : LoggingRow<OrderRow.RowFields>, IIdRow, INameRow, IConcurrencyVersionRow
 {
     [DisplayText("رقم الطلب"), Identity, IdProperty, QuickSearch(SearchType.Equals), SortOrder(1, true)]

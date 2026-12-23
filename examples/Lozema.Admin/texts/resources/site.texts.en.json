@@ -105,7 +105,7 @@
         "Price": "Sale price before tax",
         "Cost": "Cost",
         "TaxRate": "Tax",
-        "Stock": "Quantity in stock",
+        "Stock": "On hand",
         "LowStockLimit": "Low-stock limit",
         "StockState": "Stock state",
         "AvailableSince": "Available since",
@@ -116,7 +116,10 @@
         "InsertDate": "Created",
         "InsertUserId": "Created by",
         "UpdateDate": "Last changed",
-        "UpdateUserId": "Last changed by"
+        "UpdateUserId": "Last changed by",
+        "Reserved": "Reserved",
+        "Available": "Available",
+        "OpeningStock": "Opening quantity"
       },
       "Order": {
         "EntityPlural": "Orders",
@@ -145,7 +148,11 @@
         "ProductArabicName": "Product name in Arabic",
         "ProductEnglishName": "Product name in English",
         "Quantity": "Quantity",
-        "Price": "Price"
+        "Price": "Price",
+        "Shipped": "Shipped",
+        "Cancelled": "Cancelled",
+        "Reserved": "Reserved",
+        "Returned": "Returned"
       }
     },
     "Settings": {
@@ -170,6 +177,47 @@
         "UpdateDate": "Last changed",
         "UpdateUserId": "Last changed by"
       }
+    },
+    "Inventory": {
+      "Warehouse": {
+        "EntityPlural": "Warehouses",
+        "EntitySingular": "Warehouse",
+        "WarehouseId": "ID",
+        "Code": "Warehouse code",
+        "ArabicName": "Arabic name",
+        "EnglishName": "English name",
+        "IsDefault": "Default",
+        "IsActive": "In use",
+        "OnHand": "On hand",
+        "Reserved": "Reserved",
+        "Version": "Version",
+        "InsertDate": "Created",
+        "InsertUserId": "Created by",
+        "UpdateDate": "Changed",
+        "UpdateUserId": "Changed by"
+      },
+      "StockMovement": {
+        "EntityPlural": "Stock movements",
+        "EntitySingular": "Stock movement",
+        "MovementId": "Movement number",
+        "Time": "Time",
+        "Kind": "Kind of movement",
+        "ProductId": "Product",
+        "ProductCode": "Product code",
+        "ProductName": "Product name",
+        "WarehouseId": "Warehouse",
+        "WarehouseArabicName": "Warehouse in Arabic",
+        "WarehouseEnglishName": "Warehouse in English",
+        "OnHandChange": "Change on hand",
+        "ReservedChange": "Change reserved",
+        "OnHandAfter": "On hand after",
+        "ReservedAfter": "Reserved after",
+        "OrderId": "Order",
+        "ShipmentId": "Shipment",
+        "ReturnId": "Return",
+        "Reason": "Reason",
+        "Username": "User"
+      }
     }
   },
   "Permission": {
@@ -191,7 +239,12 @@
     "Orders:ChangeStatus": "Change the status of an order",
     "Orders:Cancel": "Cancel orders",
     "Texts:": "Texts",
-    "Texts:Translate": "Change interface texts"
+    "Texts:Translate": "Change interface texts",
+    "Orders:Returns": "Record, receive and inspect returns",
+    "Orders:ApproveReturns": "Approve or refuse returns",
+    "Inventory:": "Stock",
+    "Inventory:View": "See stock and its movements",
+    "Inventory:Warehouses": "Add and edit warehouses"
   },
   "Site": {
     "Account": {
@@ -298,7 +351,13 @@
       "TooManyPictures": "A product has at most {0} images.",
       "PicturesChanged": "The images of the product have changed. Reload the page, then arrange them.",
       "StatusChanged": "The status has changed since it was last shown.",
-      "InvalidStep": "The order cannot be moved to this status."
+      "InvalidStep": "The order cannot be moved to this status.",
+      "InvalidReturnStep": "This step is not possible for the return now.",
+      "ChooseGoods": "Choose products of the order and their quantities.",
+      "NotReserved": "{0}: {1} reserved in this warehouse.",
+      "NotOpen": "{0}: {1} not shipped yet.",
+      "NotReturnable": "{0}: {1} can be returned.",
+      "InvalidInspection": "Say for every product of the return how many pieces can be sold again."
     },
     "Texts": {
       "Title": "Languages and texts",
@@ -451,7 +510,14 @@
       "Pictures": "Images",
       "PictureOrder": "Order of the images",
       "ExportedRecords": "Records exported",
-      "ExportFormat": "File type"
+      "ExportFormat": "File type",
+      "Stock": "On hand",
+      "ShippedGoods": "Shipped",
+      "DeliveredShipment": "Shipment delivered",
+      "CancelledGoods": "Cancelled",
+      "ReturnedGoods": "Return",
+      "ReturnStatus": "Status of the return",
+      "Reason": "Reason"
     },
     "SavedViews": {
       "NameTaken": "There is a view with this name.",
@@ -630,6 +696,23 @@
       "Longer": "Show the last 12 months",
       "Failed": "This part could not be shown",
       "Again": "Try again"
+    },
+    "Inventory": {
+      "InvalidQuantity": "The quantity is a whole number from 1 to {0}.",
+      "InvalidCount": "The counted quantity is a whole number from 0 to {0}.",
+      "NeedsReason": "Write the reason, in {0} characters at most.",
+      "NoSuchWarehouse": "The warehouse does not exist or is not in use.",
+      "StockChanged": "The quantity has changed since you saw it. It is {0} now. Check it and save again.",
+      "BelowReserved": "{0} are reserved for orders, so the quantity cannot be lower.",
+      "NotEnough": "{0}: {1} available, {2} needed.",
+      "SameWarehouse": "Choose two different warehouses.",
+      "NothingToChange": "The quantity is the same, so nothing has changed.",
+      "InvalidWarehouseCode": "The code has 2 to 12 Latin letters, digits or dashes, such as RUH-1.",
+      "WarehouseTaken": "A warehouse with this code or name exists.",
+      "WarehouseInUse": "The warehouse has goods or unfinished returns. Move or finish them, then switch it off.",
+      "DefaultStays": "The default warehouse cannot be switched off. Choose another default first.",
+      "ProductDeleted": "The product was deleted.",
+      "RequestReused": "This request was sent before with other content. Reload the page."
     }
   },
   "Enums": {
@@ -644,16 +727,35 @@
       "Out": "Out of stock"
     },
     "Sales.OrderStatus": {
-      "New": "New",
-      "Packing": "Packing",
-      "Shipped": "On the way",
-      "Done": "Completed",
+      "New": "Draft",
+      "Confirmed": "Confirmed",
+      "Packing": "Processing",
+      "Shipped": "Shipped",
+      "Done": "Delivered",
       "Cancelled": "Cancelled"
     },
     "Sales.Payment": {
       "Card": "Card",
       "Transfer": "Bank transfer",
       "Cash": "Cash on delivery"
+    },
+    "Sales.ReturnStatus": {
+      "Expected": "Waiting for arrival",
+      "Received": "Received",
+      "Inspected": "Inspected",
+      "Approved": "Approved",
+      "Refused": "Refused"
+    },
+    "Inventory.MovementKind": {
+      "Opening": "Opening stock",
+      "Receipt": "Goods received",
+      "Count": "Correction after counting",
+      "Transfer": "Transfer between warehouses",
+      "Reserve": "Reserved for an order",
+      "Release": "Reservation released",
+      "Shipment": "Shipped",
+      "Return": "Approved return",
+      "Removed": "Product deleted"
     }
   },
   "Forms": {

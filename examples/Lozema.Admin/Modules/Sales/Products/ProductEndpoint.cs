@@ -53,6 +53,8 @@ public sealed class ProductEndpoint : ServiceEndpoint
             new(fields.Cost.GetTitle(texts), product => product.Cost),
             new($"{fields.TaxRate.GetTitle(texts)} %", product => product.TaxRate),
             new(fields.Stock.GetTitle(texts), product => product.Stock),
+            new(fields.Reserved.GetTitle(texts), product => product.Reserved),
+            new(fields.Available.GetTitle(texts), product => product.Available),
             new(fields.LowStockLimit.GetTitle(texts), product => product.LowStockLimit),
             new(fields.StockState.GetTitle(texts), product => stocks[product.StockState!]),
             new(fields.LastChanged.GetTitle(texts), product => product.LastChanged),

@@ -318,14 +318,22 @@
         "Field": "TaxRate"
       },
       {
-        "New": 250,
-        "Type": "number",
-        "Field": "Stock"
-      },
-      {
         "New": "2026-12-22",
         "Type": "date",
         "Field": "AvailableSince"
+      }
+    ],
+    "RecordName": "كرسي مكتب 120 × 60",
+    "RecordType": "Sales.Product"
+  },
+  {
+    "Action": "Update",
+    "Changes": [
+      {
+        "New": 1250,
+        "Old": 0,
+        "Type": "number",
+        "Field": "Stock"
       }
     ],
     "RecordName": "كرسي مكتب 120 × 60",
@@ -363,12 +371,6 @@
         "Old": 15,
         "Type": "number",
         "Field": "TaxRate"
-      },
-      {
-        "New": 0,
-        "Old": 250,
-        "Type": "number",
-        "Field": "Stock"
       },
       {
         "New": 10,
@@ -467,11 +469,6 @@
         "Old": 0,
         "Type": "number",
         "Field": "TaxRate"
-      },
-      {
-        "Old": 0,
-        "Type": "number",
-        "Field": "Stock"
       }
     ],
     "RecordName": "كرسي مكتب 120 × 60",

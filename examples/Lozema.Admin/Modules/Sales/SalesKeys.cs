@@ -25,6 +25,10 @@ public static class OrderPermissions
     public const string ChangeStatus = "Orders:ChangeStatus";
     [DescriptionText("إلغاء الطلبات"), ImplicitPermission(View)]
     public const string Cancel = "Orders:Cancel";
+    [DescriptionText("تسجيل المرتجعات واستلامها وفحصها"), ImplicitPermission(View)]
+    public const string Returns = "Orders:Returns";
+    [DescriptionText("اعتماد المرتجعات أو رفضها"), ImplicitPermission(View)]
+    public const string ApproveReturns = "Orders:ApproveReturns";
 }
 
 [EnumKey("Sales.ProductStatus")]
@@ -38,7 +42,7 @@ public abstract class ProductStatus : StringEnum
     public const string Stopped = "stopped";
 }
 
-/// <summary>Worked out from the stock and its limit; it is not a column.</summary>
+/// <summary>Worked out from what is available and its limit; it is not a column.</summary>
 [EnumKey("Sales.StockState")]
 public abstract class StockStates : StringEnum
 {
@@ -53,19 +57,34 @@ public abstract class StockStates : StringEnum
 [EnumKey("Sales.OrderStatus")]
 public abstract class OrderStatus : StringEnum
 {
-    [DescriptionText("جديد")]
+    /// <summary>It reserves nothing.</summary>
+    [DescriptionText("مسودة")]
     public const string New = "new";
+    [DescriptionText("مؤكد")]
+    public const string Confirmed = "confirmed";
     [DescriptionText("قيد التجهيز")]
     public const string Packing = "packing";
-    [DescriptionText("في الطريق")]
+    [DescriptionText("تم الشحن")]
     public const string Shipped = "shipped";
-    [DescriptionText("مكتمل")]
+    [DescriptionText("تم التسليم")]
     public const string Done = "done";
     [DescriptionText("ملغى")]
     public const string Cancelled = "cancelled";
+}
 
-    /// <summary>The steps of an order, in order.</summary>
-    public static readonly string[] Steps = [New, Packing, Shipped, Done];
+[EnumKey("Sales.ReturnStatus")]
+public abstract class ReturnStatus : StringEnum
+{
+    [DescriptionText("في انتظار الوصول")]
+    public const string Expected = "expected";
+    [DescriptionText("تم الاستلام")]
+    public const string Received = "received";
+    [DescriptionText("تم الفحص")]
+    public const string Inspected = "inspected";
+    [DescriptionText("معتمد")]
+    public const string Approved = "approved";
+    [DescriptionText("مرفوض")]
+    public const string Refused = "refused";
 }
 
 [EnumKey("Sales.Payment")]
@@ -99,6 +118,12 @@ public static class SalesTexts
     public static readonly LocalText TooManyPictures = "للمنتج {0} صور على الأكثر.";
     public static readonly LocalText PicturesChanged = "تغيّرت صور المنتج. أعد تحميل الصفحة ثم رتّبها.";
     public static readonly LocalText InvalidStep = "لا يمكن نقل الطلب إلى هذه الحالة.";
+    public static readonly LocalText InvalidReturnStep = "لا يمكن تنفيذ هذه الخطوة على المرتجع الآن.";
+    public static readonly LocalText ChooseGoods = "اختر منتجات الطلب وكمياتها.";
+    public static readonly LocalText NotReserved = "{0}: المحجوز في هذا المستودع {1}.";
+    public static readonly LocalText NotOpen = "{0}: ما لم يُشحن بعد {1}.";
+    public static readonly LocalText NotReturnable = "{0}: ما يمكن إرجاعه {1}.";
+    public static readonly LocalText InvalidInspection = "حدد لكل منتج في المرتجع كم قطعة منه تصلح للبيع.";
 }
 
 /// <summary>The words of the pages of orders. A page reads them as <c>Site.Orders.*</c>.</summary>
