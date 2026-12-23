@@ -53,9 +53,11 @@ export function describeGrid(grid: Grid): () => void {
   /* The grid keeps the focus in two empty elements without a name. Here the focus is on the cell itself, or stays where the reader clicked. */
   const viewports = canvases.map(canvas => canvas.parentElement!);
   for (const canvas of canvases) canvas.removeAttribute('tabindex');
-  for (const viewport of viewports) if (viewport.classList.contains('sg-start') || viewport.classList.contains('sg-end') || viewport.classList.contains('sg-top')) viewport.removeAttribute('tabindex');
-  /* Firefox lets the Tab key stop at every part that scrolls. Here it goes to a cell, and the cell scrolls the rows. */
-  if (cellByCell) for (const viewport of viewports) viewport.tabIndex = -1;
+  for (const viewport of viewports) {
+    /* Firefox lets the Tab key stop at every part that scrolls. Here it goes to a cell, and the cell scrolls the rows. */
+    if (cellByCell) viewport.tabIndex = -1;
+    else if (viewport.matches('.sg-start, .sg-end, .sg-top')) viewport.removeAttribute('tabindex');
+  }
   for (const sink of all('.slick-focus-sink')) {
     sink.removeAttribute('tabindex');
     sink.focus = () => { if (cellByCell) grid.getActiveCellNode()?.focus({ preventScroll: true }); };
@@ -72,7 +74,8 @@ export function describeGrid(grid: Grid): () => void {
     if (!cellByCell) return;
     const next = grid.getActiveCellNode() ?? firstCell();
     if (entry === next) return;
-    const follow = entry !== null && entry === focused && (document.activeElement === entry || document.activeElement === document.body);
+    const { activeElement: now } = document;
+    const follow = viewports.includes(now as HTMLElement) || (entry && entry === focused && (now === entry || now === document.body));
     if (next) next.tabIndex = 0;
     if (follow) next?.focus({ preventScroll: true });
     entry?.removeAttribute('tabindex');
