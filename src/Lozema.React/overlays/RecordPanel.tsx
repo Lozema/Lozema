@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, IconButton } from '../actions/Button';
 import { Callout } from '../feedback/messages';
 import { isModalOpen } from '@lozema/core';
@@ -33,7 +33,8 @@ export interface RecordPanelProps {
 function RecordTitle({ title, level }: { title: string; level: 1 | 2 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const Heading = `h${level}` as const;
-  useEffect(() => heading.current?.focus(), []);
+  /* Before the browser draws, so that the focus never stands on nothing while a record takes the place of its skeleton. */
+  useLayoutEffect(() => heading.current?.focus(), []);
   return (
     <Heading ref={heading} tabIndex={-1}>
       {title}

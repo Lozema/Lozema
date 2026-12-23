@@ -1,5 +1,6 @@
 export { Button, IconButton, ToggleButton, type ButtonProps, type ButtonVariant, type IconButtonProps, type ToggleButtonProps } from './actions/Button';
-export { ButtonGroup, CopyButton, RowActions, SegmentedControl, SplitButton, type ButtonGroupProps, type CopyButtonProps, type RowActionsProps, type Segment, type SegmentedControlProps, type SplitButtonProps } from './actions/groups';
+export { RowActions, type RowActionsProps } from './actions/RowActions';
+export { ButtonGroup, CopyButton, SegmentedControl, SplitButton, type ButtonGroupProps, type CopyButtonProps, type Segment, type SegmentedControlProps, type SplitButtonProps } from './actions/groups';
 export { MenuButton, type MenuAction, type MenuButtonProps, type MenuEntry } from './actions/Menu';
 export { Toolbar, type ToolbarAction, type ToolbarItem, type ToolbarProps } from './actions/Toolbar';
 export { Tooltip, type TooltipOptions, type TooltipProps } from './actions/Tooltip';

@@ -22,6 +22,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-actions { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); }
 .host-code { font-family: var(--lozema-font-number); }
 .host-key { padding: var(--lozema-space-3); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-subtle); }
+.host-report { margin: 0; padding: var(--lozema-space-3); overflow-x: auto; border-radius: var(--lozema-radius-md); background: var(--lozema-bg-subtle); }
 .host-choice { display: grid; gap: var(--lozema-space-3); min-inline-size: 0; padding: 0; border: 0; }
 .host-choice legend { padding: 0; }
 .host-choice > .lz-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
@@ -82,8 +83,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-screen > header:has(> .host-add) { align-items: center; }
 .host-add { margin-inline-start: auto; }
 .host-grid { flex: 1 1 auto; min-block-size: 20rem; min-inline-size: 0; }
-/* The tools above a table arrive in parts. The table and the tools show together, so that nothing jumps, see tools.tsx. */
-.host-screen:has(.host-waiting, > .host-above:empty) > :is(.host-above, .host-grid, .host-split) { visibility: hidden; }
+/* The tools above a table arrive in parts. The table and the tools show together, so that nothing jumps, see tools.tsx. page.tsx adds host-shown when that takes too long. */
+.host-screen:not(.host-shown):has(.host-waiting, > .host-above:empty) > :is(.host-above, .host-grid, .host-split) { visibility: hidden; }
 .host-filters { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: end; }
 .host-filters > * { flex: 1 1 9.5rem; }
 .host-filters > .host-filter-ends { display: flex; flex: 0 0 auto; gap: var(--lozema-space-2); }
@@ -130,6 +131,9 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
   .host-screen .host-grid { padding: 0; border: 0; background: none; box-shadow: none; }
   .host-screen .slick-pg .slick-pg-current { inline-size: 3em; }
 }
+/* A menu of a row opens inside its cell, so it must not take the line height of the row. */
+.slick-row > .slick-cell.host-actions-cell { line-height: normal; text-overflow: clip; }
+.host-actions-cell > span { display: grid; block-size: 100%; place-items: center; }
 .host-tabs-and-tools { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2) var(--lozema-space-3); align-items: center; }
 .host-tabs-and-tools > .host-tabs { min-inline-size: 0; max-inline-size: 100%; }
 .host-tabs-and-tools > .lz-grouping { flex: 1 1 auto; }

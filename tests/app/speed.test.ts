@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { isChromium, launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { open, sql } from './app.ts';
 
 /* QA-03.1: the real pages against the limits of study/v1/results/quality-plan.md, on a phone with a usual mobile connection and an empty cache. */
 let browser: Browser;
-beforeAll(async () => { browser = await chromium.launch({ args: ['--font-render-hinting=none'] }); });
+beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser?.close(); });
 
 const KB = 1024;
@@ -30,11 +31,17 @@ async function visit(address: string, slow?: string): Promise<{ page: Page; seen
   await devtools.send('Network.clearBrowserCache');
   await devtools.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: 10e6 / 8, uploadThroughput: 5e6 / 8 });
   const answers = new Map<string, { address: string; type: string; encoding: string; bytes: number }>();
+  /* When a page does not come to rest, the error names what it still waited for. */
+  const began = performance.now();
+  const waiting = new Map<string, string>();
+  devtools.on('Network.requestWillBeSent', ({ requestId, request }) => { waiting.set(requestId, `${request.method} ${new URL(request.url).pathname}, asked after ${Math.round(performance.now() - began)} ms`); });
+  devtools.on('Network.loadingFailed', ({ requestId }) => { waiting.delete(requestId); });
   devtools.on('Network.responseReceived', ({ requestId, type, response }) => {
+    if (waiting.has(requestId)) waiting.set(requestId, `${waiting.get(requestId)}, began to answer after ${Math.round(performance.now() - began)} ms`);
     const header = (wanted: string) => Object.entries(response.headers).find(([name]) => name.toLowerCase() === wanted)?.[1] ?? '';
     answers.set(requestId, { address: new URL(response.url).pathname, type, encoding: header('content-encoding'), bytes: Number(header('content-length')) });
   });
-  devtools.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => { const answer = answers.get(requestId); if (answer && !answer.bytes) answer.bytes = encodedDataLength; });
+  devtools.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => { waiting.delete(requestId); const answer = answers.get(requestId); if (answer && !answer.bytes) answer.bytes = encodedDataLength; });
   await page.addInitScript(() => {
     const seen: Seen = { largest: 0, moved: 0, moves: [], slowest: 0 };
     (window as unknown as { seen: Seen }).seen = seen;
@@ -49,7 +56,13 @@ async function visit(address: string, slow?: string): Promise<{ page: Page; seen
     new PerformanceObserver(list => { for (const entry of list.getEntries()) seen.slowest = Math.max(seen.slowest, entry.duration); }).observe({ type: 'event', buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
   });
   if (slow) await page.route(slow, async route => { await new Promise(done => { setTimeout(done, 600); }); await route.continue(); });
-  await page.goto(address, { waitUntil: 'networkidle' });
+  try {
+    await page.goto(address, { waitUntil: 'networkidle' });
+  } catch (error) {
+    const queries = sql<unknown>(`select coalesce(json_agg(json_build_object('state', state, 'waits', wait_event, 'since', now() - state_change, 'query', left(query, 200))), '[]') from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()`);
+    const ready = await page.evaluate(() => document.readyState).catch(String);
+    throw new Error(`${(error as Error).message}\nDocument: ${ready}\nOpen requests: ${[...waiting.values()].join('; ') || 'none'}\nDatabase: ${JSON.stringify(queries)}`, { cause: error });
+  }
   return { page, seen: await page.evaluate(() => (window as unknown as { seen: Seen }).seen), files: [...answers.values()] };
 }
 
@@ -74,6 +87,7 @@ const PAGES = [
   { address: () => '/invitations', react: true },
   { address: () => '/settings/company', react: false },
   { address: () => '/settings/mail', react: false },
+  { address: () => '/settings/usage-report', react: false },
   { address: () => '/jobs', react: true },
   { address: () => '/modules', react: true },
   { address: () => '/audit/retention', react: true },
@@ -86,7 +100,8 @@ const PAGES = [
   { address: () => `/people/${sql<number>('select min("UserId") from "Users"')}/activity`, react: true },
 ];
 
-describe('a first visit on a phone', () => {
+/* Only Chromium can slow its connection and count what it receives and how far things move. */
+describe.runIf(isChromium)('a first visit on a phone', () => {
   test.each(PAGES.map(page => [page.address.toString().match(/\/[a-z/-]*/)![0], page] as const))('%s', async (_, { address, react }) => {
     const { page, seen, files } = await visit(address());
     const sum = (wanted: (file: (typeof files)[number]) => boolean) => files.filter(wanted).reduce((all, { bytes }) => all + bytes, 0);
@@ -142,7 +157,7 @@ test('a list is sorted within a second, and a press on it is answered at once', 
 });
 
 /* The first press sorts one way, the second the other. A list may already stand in one of the two orders, so its rows alone say nothing. */
-test.each(['/products', '/people', '/stock-movements', '/warehouses', '/roles', '/invitations', '/texts'])('%s is sorted within a second, and answers a press within 200 ms', async address => {
+test.runIf(isChromium).each(['/products', '/people', '/stock-movements', '/warehouses', '/roles', '/invitations', '/texts'])('%s is sorted within a second, and answers a press within 200 ms', async address => {
   const page = await open(browser, 'app-ar', address);
   await page.waitForLoadState('networkidle');
   await page.waitForFunction(() => !document.querySelector('.host-waiting, .host-late'));

@@ -48,7 +48,7 @@ test('the code on every page can be used as it stands', () => {
 });
 
 /* The pages are many by now. In groups they are opened beside each other. */
-const GROUPS = [0, 1, 2, 3];
+const GROUPS = Array.from({ length: 12 }, (_, group) => group);
 
 describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   describe.concurrent.each(GROUPS)('pages %#', group => {

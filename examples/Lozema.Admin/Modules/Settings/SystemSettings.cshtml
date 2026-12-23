@@ -28,4 +28,9 @@
     <partial name="~/Modules/Administration/Account/_PasswordField.cshtml" model='new PasswordField("current", AccountTexts.CurrentPassword, "current-password")' />
     <div><button type="submit" class="lz-btn lz-btn-main">@SystemSettingsTexts.Save.ToString(Texts)</button></div>
   </form>
+  <section class="lz-section host-panel" aria-labelledby="usage-report">
+    <h2 id="usage-report">@UsageReportTexts.Title.ToString(Texts)</h2>
+    <p>@UsageReportTexts.Help.ToString(Texts)</p>
+    <p><a href="~/settings/usage-report">@UsageReportTexts.Open.ToString(Texts)</a></p>
+  </section>
 </div>

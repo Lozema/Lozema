@@ -2,10 +2,12 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
+import https from 'node:https';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import type { TestProject } from 'vitest/node';
+import { isChromium } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
 /** What every test of the application gets from `inject('app')`. */
@@ -16,6 +18,8 @@ export interface RunningApp {
   modules: { trusted: string; guest: string; newer: string; stranger: string };
   /** How the publisher of the guest manages this installation: the file that the application asks for, and the key that signs it. */
   management: { file: string; key: string; installation: string };
+  /** The file with every usage report that arrived. */
+  reports: string;
   /** Where the database is, for `sql` in `app.ts`. */
   database: { host: string; port: string; user: string; password: string; name: string };
 }
@@ -29,6 +33,28 @@ const freePort = () => new Promise<number>(resolve => {
     s.close(() => resolve(port));
   });
 });
+
+/* Safari and Firefox keep the cookies of a sign-in only on a secure address, so there stands what stands before the application on a server: a proxy that ends HTTPS. */
+async function secure(to: number): Promise<https.Server> {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'lozema-key-'));
+  try {
+    const [key, cert] = ['key.pem', 'cert.pem'].map(name => path.join(folder, name)) as [string, string];
+    const r = spawnSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost', '-keyout', key, '-out', cert], { encoding: 'utf8' });
+    if (r.status !== 0) throw new Error(`openssl: ${r.error?.message ?? r.stderr}`);
+    const server = https.createServer({ key: fs.readFileSync(key), cert: fs.readFileSync(cert) }, (request, response) => {
+      const passed = http.request({ host: '127.0.0.1', port: to, method: request.method, path: request.url, headers: { ...request.headers, 'x-forwarded-proto': 'https' } }, answer => {
+        response.writeHead(answer.statusCode!, answer.headers);
+        answer.pipe(response);
+      });
+      passed.on('error', () => { response.destroy(); });
+      request.pipe(passed);
+    });
+    await new Promise<void>(resolve => { server.listen(0, 'localhost', resolve); });
+    return server;
+  } finally {
+    fs.rmSync(folder, { recursive: true });
+  }
+}
 
 /* Runs once before all tests: the published application, a new database, the invented data, and two administrators, because the
    language stays with the person. The database is removed at the end. */
@@ -78,7 +104,14 @@ export default async function start(project: TestProject) {
   const modules = { trusted, guest: path.join(made, 'guest/guest.announcements-1.0.0.lzmod'), newer: trusted.replace('1.0.0', '1.1.0'), stranger: packed('stranger') };
 
   const management = { file: path.join(made, 'configuration.json'), key: fs.readFileSync(path.join(made, 'guest.private.pem'), 'utf8'), installation: 'the-installation-of-the-tests' };
+  /* It also takes the usage reports, as a receiver would. */
+  const reports = path.join(made, 'reports.txt');
+  fs.writeFileSync(reports, '');
   const publisher = http.createServer((request, answer) => {
+    if (request.method === 'POST' && request.url === '/reports') {
+      request.setEncoding('utf8').on('data', (part: string) => { fs.appendFileSync(reports, part); }).on('end', () => { answer.writeHead(204).end(); });
+      return;
+    }
     const isThere = request.url === `/${management.installation}` && fs.existsSync(management.file);
     answer.writeHead(isThere ? 200 : 404).end(isThere ? fs.readFileSync(management.file) : '');
   });
@@ -96,6 +129,7 @@ export default async function start(project: TestProject) {
     Lozema_Management__Publishers__Guest__Installation: management.installation,
     Lozema_Management__Publishers__Guest__Key: fs.readFileSync(path.join(made, 'guest.public.pem'), 'utf8'),
     Lozema_Management__Publishers__Guest__Address: `http://127.0.0.1:${(publisher.address() as net.AddressInfo).port}/{installation}`,
+    Lozema_UsageReport__Address: `http://127.0.0.1:${(publisher.address() as net.AddressInfo).port}/reports`,
     /* All tests sign in from one address. AccountTests tries the limit. */
     Lozema_AccountRateLimit__Enabled: 'false',
     Lozema_UseForwardedHeaders: 'true',
@@ -111,7 +145,10 @@ export default async function start(project: TestProject) {
   };
 
   let app: ChildProcess | undefined;
+  let proxy: https.Server | undefined;
   const stop = async () => {
+    proxy?.closeAllConnections();
+    proxy?.close();
     if (app && app.exitCode === null) {
       const ended = new Promise(resolve => { app!.once('exit', resolve); });
       app.kill('SIGTERM');
@@ -140,7 +177,8 @@ export default async function start(project: TestProject) {
       if (!ready) await new Promise(r => { setTimeout(r, 250); });
     }
     if (!ready) throw new Error(`The application does not answer: ${log}`);
-    project.provide('app', { url, password, modules, management, database });
+    if (!isChromium) proxy = await secure(port);
+    project.provide('app', { url: proxy ? `https://localhost:${(proxy.address() as net.AddressInfo).port}` : url, password, modules, management, reports, database });
   } catch (error) {
     await stop();
     throw error;

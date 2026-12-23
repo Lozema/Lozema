@@ -66,6 +66,8 @@ export function loadWhileScrolling(list: List, { size = 200 }: { size?: number }
       return apply(data);
     }
     received += data.Entities.length;
+    /* A cell that was opened since these rows were asked for keeps what is typed as a change. */
+    grid.getEditorLock().commitCurrentEdit();
     /* Somebody may have added or deleted a record since the last rows. */
     const news = data.Entities.filter(item => view.getItemById(item[id]) === undefined);
     /* Nothing came, so this is the end, whatever the count said. */
@@ -77,7 +79,8 @@ export function loadWhileScrolling(list: List, { size = 200 }: { size?: number }
   };
 
   const more = () => {
-    if (wantsMore || hasFailed || !received || received >= total()) return;
+    /* New rows draw the list anew, which would close a cell that somebody writes in. */
+    if (wantsMore || hasFailed || !received || received >= total() || grid.getEditorLock().isActive()) return;
     const { top, bottom } = grid.getViewport();
     if (bottom + (bottom - top) * AHEAD < grid.getDataLength()) return;
     ask();
@@ -94,6 +97,8 @@ export function loadWhileScrolling(list: List, { size = 200 }: { size?: number }
     ask();
   });
   grid.onScroll.subscribe(more);
+  /* The cell is closed a moment later. */
+  grid.onBeforeCellEditorDestroy.subscribe(() => queueMicrotask(more));
   view.onDataLoaded.subscribe(() => {
     /* The answer sets it back. When it is still set, there was none. */
     if (wantsMore && !view.getPagingInfo().loading) {

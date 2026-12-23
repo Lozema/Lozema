@@ -1,15 +1,16 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { chromium, type Browser, type ElementHandle, type Page } from 'playwright';
+import type { Browser, ElementHandle, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, inject, test } from 'vitest';
 import { SCENES } from '../app-pictures/pages.ts';
+import { isChromium, launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { THEMES } from '../visual/scenes.mjs';
 import { LANGUAGES, open, sql } from './app.ts';
 
 /* QA-03.2: every page of the application as somebody meets it who uses only the keyboard, a screen reader, large text or a narrow
-   window. The numbers go to artifacts/every-page.jsonl, from where docs/ACCESSIBILITY-AND-SPEED.md has them. */
+   window. Only in Chromium: Safari's Tab key passes over links and buttons unless a setting of the Mac says otherwise. The numbers go to artifacts/every-page.jsonl, from where docs/ACCESSIBILITY-AND-SPEED.md has them. */
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const NUMBERS = path.join(ROOT, 'artifacts/every-page.jsonl');
 /* The order pages have tests of their own (orders, split). Pages that only an address in a message leads to are not in the menu. */
@@ -23,7 +24,7 @@ const SIGNED_OUT = ['/account/sign-in', '/account/invitation'];
 let browser: Browser;
 let records: { product: number; person: number };
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   records = sql(`SELECT json_build_object('product', (SELECT min("ProductId") FROM "Products"), 'person', (SELECT "UserId" FROM "Users" WHERE "Username" = 'demo-editor'))`);
   fs.mkdirSync(path.dirname(NUMBERS), { recursive: true });
   fs.rmSync(NUMBERS, { force: true });
@@ -140,7 +141,7 @@ async function walk(page: Page, most = 60): Promise<{ stops: number; faults: str
   }
 }
 
-test('a planted fault of each kind is found', async () => {
+test.runIf(isChromium)('a planted fault of each kind is found', async () => {
   const page = await arrive('/account/profile', 'en');
   await page.evaluate(() => {
     const main = document.querySelector('main')!;
@@ -157,7 +158,7 @@ test('a planted fault of each kind is found', async () => {
   await page.context().close();
 });
 
-describe.each(LANGUAGES)('%s', lang => {
+describe.runIf(isChromium).each(LANGUAGES)('%s', lang => {
   test.each(PAGES)('%s', async address => {
     const page = await arrive(address, lang);
     const problems: string[] = [];
@@ -203,7 +204,7 @@ const OPENERS: { address: string; more?: string | RegExp }[] = [
 
 const inside = (page: Page) => page.evaluate(() => Boolean(document.activeElement!.closest('dialog[open], [popover]')));
 
-describe.each(LANGUAGES)('what opens, %s', lang => {
+describe.runIf(isChromium).each(LANGUAGES)('what opens, %s', lang => {
   test.each(OPENERS)('$address', async ({ address, more }) => {
     const page = await arrive(address, lang);
     const problems: string[] = [];
