@@ -18,6 +18,9 @@
   --lozema-icon-nav: 1.15em;
   --lozema-icon-nav-stroke: 1.8;
   --lozema-check-size: 18px;
+  --lozema-check-on: var(--lozema-accent);
+  --lozema-switch-on: var(--lozema-accent);
+  --lozema-switch-on-hover: var(--lozema-switch-on);
   --lozema-tab-line: var(--lozema-tab-active);
   --lozema-bg-picked: var(--lozema-action-bg);
   --lozema-bg-menu-checked: var(--lozema-action-bg);

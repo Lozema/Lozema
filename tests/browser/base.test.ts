@@ -163,3 +163,15 @@ test('in Arabic the currency stands to the left of every amount, positive or neg
   expect(wrong).toEqual([]);
   await page.close();
 });
+
+test('a chosen box or switch takes the accent, and its own colors only in Haly Red', async () => {
+  const themes = ['haly', 'haly-red', 'lozema-white', 'azure-accessible', 'azure-classic', 'azure-dark', 'contrast'];
+  const names = ['check-on', 'switch-on', 'switch-on-hover'];
+  const page = await open(themes.map(theme => `<div data-lz-theme="${theme}">${['accent', ...names].map(name => `<i style="color:var(--lozema-${name})">x</i>`).join('')}</div>`).join(''));
+  const colors = await page.$$eval('div', list => list.map(e => [e.dataset.lzTheme!, ...[...e.children].map(i => getComputedStyle(i).color)]));
+  expect(colors).toHaveLength(themes.length);
+  for (const [theme, accent, ...chosen] of colors) {
+    expect([theme, ...chosen]).toEqual([theme, ...(theme === 'haly-red' ? ['rgb(49, 45, 42)', 'rgb(80, 130, 35)', 'rgb(67, 107, 29)'] : [accent, accent, accent])]);
+  }
+  await page.close();
+});

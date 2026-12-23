@@ -50,7 +50,18 @@ export interface Texts {
   uploadFailed: string;
   uploadAgain: string;
   stopUpload: string;
-  removeFile: string;
+  removeItem: string;
+  selectAll: string;
+  notSaved: string;
+  clear: string;
+  showList: string;
+  typeMore: string;
+  loading: string;
+  loadFailed: string;
+  noResults: string;
+  firstOnly: string;
+  results: string;
+  andMore: string;
 }
 
 export const texts: Record<Language, Texts> = {
@@ -103,7 +114,18 @@ export const texts: Record<Language, Texts> = {
     uploadFailed: 'تعذر الرفع. حاول مرة أخرى.',
     uploadAgain: 'إعادة رفع #',
     stopUpload: 'إيقاف رفع #',
-    removeFile: 'إزالة #',
+    removeItem: 'إزالة #',
+    selectAll: 'تحديد الكل',
+    notSaved: 'لم يُحفظ التغيير. حاول مرة أخرى.',
+    clear: 'مسح',
+    showList: 'إظهار القائمة',
+    typeMore: 'عدد الحروف المطلوبة للبحث: #',
+    loading: 'جارٍ التحميل…',
+    loadFailed: 'تعذر التحميل. غيّر البحث أو حاول مرة أخرى.',
+    noResults: 'لا توجد نتائج',
+    firstOnly: 'هذه أول # نتيجة. اكتب كلمة أخرى للتضييق.',
+    results: 'عدد النتائج: #',
+    andMore: 'و# غيرها',
   },
   en: {
     more: 'More',
@@ -154,6 +176,17 @@ export const texts: Record<Language, Texts> = {
     uploadFailed: 'The upload failed. Try again.',
     uploadAgain: 'Upload # again',
     stopUpload: 'Stop uploading #',
-    removeFile: 'Remove #',
+    removeItem: 'Remove #',
+    selectAll: 'Select all',
+    notSaved: 'The change was not saved. Try again.',
+    clear: 'Clear',
+    showList: 'Show the list',
+    typeMore: 'Letters needed to search: #',
+    loading: 'Loading…',
+    loadFailed: 'Loading failed. Change the search or try again.',
+    noResults: 'No results',
+    firstOnly: 'These are the first # results. Type another word to narrow them.',
+    results: 'Results: #',
+    andMore: 'and # more',
   },
 };

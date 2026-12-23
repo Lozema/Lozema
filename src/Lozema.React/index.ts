@@ -4,6 +4,9 @@ export { MenuButton, type MenuAction, type MenuButtonProps, type MenuEntry } fro
 export { Toolbar, type ToolbarAction, type ToolbarItem, type ToolbarProps } from './actions/Toolbar';
 export { Tooltip, type TooltipOptions, type TooltipProps } from './actions/Tooltip';
 export { ValueChange, type ChangeValue, type ValueChangeProps } from './change/ValueChange';
+export { Checkbox, CheckboxGroup, RadioGroup, Switch, type CheckboxGroupProps, type CheckboxProps, type ChoiceItem, type RadioGroupProps, type SwitchProps } from './choices/checks';
+export { Combobox, MultiSelect, type ComboboxProps, type ComboItem, type MultiSelectProps } from './choices/Combobox';
+export { Select, type SelectItem, type SelectProps } from './choices/Select';
 export { Field, useFieldLink, useOwnError, useOwnHint, type FieldProps } from './fields/Field';
 export { FileUpload, type FileState, type FileUploadProps, type UploadedFile } from './fields/FileUpload';
 export { MoneyInput, NumberInput, type MoneyInputProps, type NumberInputProps, type NumberProblem } from './fields/NumberInput';

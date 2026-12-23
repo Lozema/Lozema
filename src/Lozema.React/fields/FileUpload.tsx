@@ -162,7 +162,7 @@ export function FileUpload<Result>({ accept, maxSize, multiple = false, disabled
                 ) : null}
                 <IconButton
                   icon={entry.state === 'uploading' ? 'x' : 'trash'}
-                  label={(entry.state === 'uploading' ? texts.stopUpload : texts.removeFile).replace('#', entry.file.name)}
+                  label={(entry.state === 'uploading' ? texts.stopUpload : texts.removeItem).replace('#', entry.file.name)}
                   onClick={() => remove(entry.id)}
                   onKeyDown={event => {
                     if (event.key === 'Delete') remove(entry.id);
