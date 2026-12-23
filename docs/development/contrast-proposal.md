@@ -44,7 +44,7 @@ With these values, every pair in `tests/tokens/color-pairs.ts` that WCAG covers 
 
 \* These four pairs were missing from the automatic check at first. They are in it now.
 
-Testing the approved values found one more weak color: `code-text`, `#d63384` on `bg-subtle`, has 4.27. It is not part of the approval, so it is unchanged and listed in `tests/tokens/known-weak-pairs.json`. Proposed: `#c62077`, which Haly Blue already uses.
+Testing the approved values found one more weak color: `code-text`, `#d63384` on `bg-subtle`, had 4.27. The owner chose "Use Haly Blue's pink" on 2026-12-23, 08:16 UTC, so it is `#c62077` now, as in Haly Blue. No weak pair is left in any theme.
 
 ## Haly Red
 
@@ -54,5 +54,5 @@ The notification count has this red too (`count-bg`), instead of `#e20202`. Dele
 
 ## What changed in the locked lists
 
-- `locked-blue-tokens.json`: 28 of 2,136 values, which are 14 tokens in two languages, all in Haly Blue Classic. Haly Blue, Haly Blue Dark and high contrast have no changed value.
-- `approved-tokens.json`: 52 of 6,076 values. 38 are Haly Blue Classic, with three tokens that follow others (`nav-hover-text`, `nav-section`, `tab-line`) and the two focus tokens that had only a default before. The other 14 are the Haly Red color `hr-red-500`, which the file lists under every theme although only Haly Red uses it.
+- `locked-blue-tokens.json`: 30 of 2,136 values, which are 15 tokens in two languages, all in Haly Blue Classic. Haly Blue, Haly Blue Dark and high contrast have no changed value.
+- `approved-tokens.json`: 54 of 6,076 values. 40 are Haly Blue Classic, with three tokens that follow others (`nav-hover-text`, `nav-section`, `tab-line`) and the two focus tokens that had only a default before. The other 14 are the Haly Red color `hr-red-500`, which the file lists under every theme although only Haly Red uses it.
