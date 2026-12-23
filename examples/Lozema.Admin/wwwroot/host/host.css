@@ -200,12 +200,16 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .full-height-page + .host-version { margin-block-start: var(--lozema-space-2); }
 .lz-main > .host-record { margin-inline: 0; padding: 0; }
 .host-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); }
-/* The dashboard. */
+/* The dashboard. While its first answers are on the way, the line below the page stays out of sight. */
+.host-arriving { min-block-size: 100vh; }
+/* As high as the chart. */
+.host-chart-place { min-block-size: 20.5rem; }
 .host-figure { margin: 0; }
 .host-figure strong { font-size: var(--lozema-figure-size); line-height: var(--lozema-figure-line); }
 .host-fields > p { margin: 0; }
 /* The dashboard: four columns, two on a tablet and on a phone. */
 .host-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--lozema-space-4); margin: 0; padding: 0; list-style: none; }
+.host-board[hidden] { display: none; }
 .host-board > * { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
 .host-board > [data-size='2'] { grid-column: span 2; }
 .host-board > [data-size='3'] { grid-column: span 3; }
