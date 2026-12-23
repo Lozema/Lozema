@@ -30,7 +30,7 @@ function Images({ t, first, readOnly = false }: { t: Words; first: ManagedImage[
         maxImages={6}
         onAdd={async (file, { signal, onProgress }) => {
           onProgress(0.4);
-          await wait(file.name.includes('slow') ? 3000 : 60);
+          await wait(file.name.includes('slow') ? 30_000 : 60);
           if (signal.aborted) return;
           note(`add ${file.name}`);
           if (file.name.includes('fail') && !log.includes(`add ${file.name}`)) throw new Error(t('الملف ليس صورة سليمة.', 'The file is not a good image.'));
