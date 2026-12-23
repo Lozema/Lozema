@@ -57,6 +57,7 @@ public sealed class ExportTests(AdminServer server)
     {
         using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var before = await server.Database.ReadAsync<long>("""SELECT coalesce(max("AuditEntryId"), 0)::bigint FROM "AuditEntries" """);
         foreach (var service in new[] { "Sales/Product", "Sales/Order", "Audit/AuditEntry" })
         {
             var request = JsonSerializer.Serialize(new { Format = "csv", TimeZone = "Asia/Riyadh" });
@@ -66,9 +67,10 @@ public sealed class ExportTests(AdminServer server)
             Assert.Equal(HttpStatusCode.OK, given.StatusCode);
         }
         foreach (var type in new[] { "Sales.Product", "Sales.Order", "Audit.AuditEntry" })
-            Assert.Equal($"{AdminServer.Administrator} csv", await server.Database.ReadAsync<string>($"""
-                SELECT "Username" || ' ' || ("Changes"->1->>'New') FROM "AuditEntries"
-                WHERE "Action" = 'Export' AND "RecordType" = '{type}' ORDER BY "AuditEntryId" DESC LIMIT 1
+            // Other tests export at the same time, in another format.
+            Assert.Equal(1, await server.Database.ReadAsync<long>($"""
+                SELECT count(*) FROM "AuditEntries" WHERE "AuditEntryId" > {before} AND "Action" = 'Export' AND "RecordType" = '{type}'
+                AND "Username" = '{AdminServer.Administrator}' AND "Changes"->1->>'New' = 'csv'
                 """));
 
         using var form = await ExportAsync(admin, "Order", new { Format = "pdf", TimeZone = "Asia/Riyadh" });
