@@ -227,3 +227,35 @@ test.concurrent.each([['ar', 'comfortable', 18], ['en', 'comfortable', 18], ['ar
   expect(full).toBeGreaterThanOrEqual(rows);
   await page.close();
 });
+
+test.each(['ar', 'en'] as const)('on paper every row is there with all its values, %s', async lang => {
+  const page = await open(lang, { rows: 60, pinned: true });
+  await page.evaluate(() => Promise.all(['/src/Lozema.Core/dist/lozema-print.css', '/_content/Lozema.Bridge/lozema-bridge-print.css'].map(href => new Promise(done => {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', media: 'print', href, onload: done }));
+  }))));
+  const state = () => page.evaluate(() => {
+    const box = document.querySelector<HTMLElement>('.slick-container')!;
+    return [box.offsetHeight, box.style.blockSize, box.checkVisibility(), document.querySelectorAll('.lz-print-table').length];
+  });
+  const before = await state();
+  expect(await page.locator('.grid-canvas .slick-row').count()).toBeLessThan(120);
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  expect(await page.locator('.lz-print-table').isVisible()).toBe(false);
+  await page.setViewportSize({ width: 720, height: 1000 });
+  await page.emulateMedia({ media: 'print' });
+  expect(await page.locator('.slick-container').isVisible()).toBe(false);
+  const shown = await page.evaluate(() => {
+    const table = document.querySelector<HTMLTableElement>('.lz-print-table')!;
+    const texts = (row: HTMLTableRowElement | undefined) => [...(row?.cells ?? [])].map(cell => cell.textContent.trim());
+    return { head: texts(table.tHead?.rows[0]), rows: [...table.tBodies[0]!.rows].map(texts), fits: table.offsetWidth <= innerWidth };
+  });
+  expect(shown.head).toEqual(['code', 'customer', 'date', 'status', 'count', 'total']);
+  expect(shown.rows).toHaveLength(60);
+  for (const [i, row] of shown.rows.entries()) expect([row[0], row[1], Number(row[4]), Number(row[5])]).toEqual([`LZ-${10000 + i}`, `Customer ${(i * 7919) % 60}`, i % 9, (i * 137.5) % 9999]);
+  expect(shown.fits).toBe(true);
+  await page.emulateMedia({ media: 'screen' });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+  expect(await state()).toEqual(before);
+  await page.close();
+});

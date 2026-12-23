@@ -49,6 +49,14 @@ export const Icon: Sample = () => (
   </ul>
 );
 
+export const Print: Sample = ({ t }) => (
+  <>
+    <p>{t('جملة تظهر على الشاشة وعلى الورق.', 'A sentence on the screen and on paper.')}</p>
+    <p className="lz-no-print">{t('جملة لا تُطبع.', 'A sentence that is not printed.')}</p>
+    <L.Button icon="file" onClick={() => window.print()}>{t('طباعة', 'Print')}</L.Button>
+  </>
+);
+
 export const LozemaProvider: Sample = ({ t }) => (
   <L.LozemaProvider language={t('ar', 'en') as 'ar' | 'en'} digits="arab" dates={{ timeZone: 'Asia/Riyadh', hour12: true, hijri: true }}>
     <p><L.DateText value="2026-12-22T10:30:00Z" /></p>
@@ -540,6 +548,20 @@ export const StatusTracker: Sample = ({ t }) => (
 );
 
 export const Accordion: Sample = ({ t }) => <Content.Accordion single items={[{ id: 'back', title: t('سياسة الإرجاع', 'Return policy'), open: true, content: t('يمكن الإرجاع خلال 14 يومًا.', 'Returns are possible for 14 days.') }, { id: 'pay', title: t('طرق الدفع', 'Payment methods'), content: t('تحويل بنكي أو بطاقة.', 'Bank transfer or card.') }]} />;
+
+export const InPageNav: Sample = ({ t }) => (
+  <div className="lz-tabs-beside">
+    <Content.InPageNav label={t('أقسام الصفحة', 'Sections of the page')} items={[{ id: 'store', title: t('المتجر', 'Store'), items: [{ id: 'hours', title: t('مواعيد العمل', 'Opening hours') }] }, { id: 'tax', title: t('الضريبة', 'Tax') }]} />
+    <div>
+      <h2 id="store">{t('المتجر', 'Store')}</h2>
+      <p>{t('الاسم والشعار والعنوان.', 'Name, logo and address.')}</p>
+      <h3 id="hours">{t('مواعيد العمل', 'Opening hours')}</h3>
+      <p>{t('من الأحد إلى الخميس.', 'From Sunday to Thursday.')}</p>
+      <h2 id="tax">{t('الضريبة', 'Tax')}</h2>
+      <p>{t('تُضاف إلى السعر عند الدفع.', 'Added to the price at payment.')}</p>
+    </div>
+  </div>
+);
 
 /* ---------- changed values ---------- */
 export const ValueChange: Sample = ({ t }) => (
