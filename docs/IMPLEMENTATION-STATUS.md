@@ -31,7 +31,7 @@ Done means merged into `develop` with green checks. It does not mean approved fo
 | AD-01.3 Arabic search in the database | Done | [#17](https://github.com/ornev-tech/Lozema/pull/17); `src/Lozema.AspNetCore/search/`; `tests/dotnet/Lozema.Admin.Tests/SearchTests.cs` runs the shared `cases.json` |
 | AD-02.1 Sign-in, sessions and account | In progress | Server sessions, sign-out everywhere, limits on tries, password change: `Modules/Administration/Account/`, `AccountTests.cs`. **Missing:** the page for name and email and the final design of these pages, which need the property form (IM-05.3) |
 | IM-05.1 Theme for the free styles of the framework | Done | [#20](https://github.com/ornev-tech/Lozema/pull/20); `src/Lozema.Bridge/theme/`, `tests/browser/bridge.test.ts`; its C# project follows with the first admin page |
-| IM-05.2 Grid adapter | Built, one owner decision open | `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`; at 1920 x 1080 an order page shows 18 rows in the regular density and 21 in the compact one |
+| IM-05.2 Grid adapter | Built, one target not met | `src/Lozema.Bridge/grid/`, `tests/browser/grid.test.ts`; **F-038 stays open:** at 1920 x 1080 an order page shows 18 rows of 36 pixels, the audit asked for 21; the compact density (30 pixels) shows 21 |
 | All others | Waiting for their dependencies | See `build-tasks.json` |
 
 ## Workstreams and the folders they own
@@ -61,7 +61,7 @@ In Haly White, `text-muted` on a selected row (2 pairs) and 18 pairs in Haly Blu
 ## Waiting for the owner
 
 - **Online staging of the application** needs a decision: a server or hosting service with HTTPS, a private address with sign-in, and a place for its secrets. GitHub Pages is not suitable, because it would be public and runs no server. The package itself is built, started and tested on every change; see [development/staging.md](development/staging.md).
-- Which density the list pages have on large screens: regular shows 18 order rows at 1920 x 1080, compact 21, and the audit (F-038) asked for 21.
+- F-038: accept 18 order rows at 1920 x 1080, or use the compact density on list pages, which shows 21. The build goes on with the approved 36-pixel rows until then.
 - Whether the grid work is offered to the Serenity project. <!-- dependency-note -->
 - Which proposed product fields are real (`study/v1/pilot-product-page/docs/REPORT.md`).
 - Merging `develop` into `main`, the Design Freeze and every release.
