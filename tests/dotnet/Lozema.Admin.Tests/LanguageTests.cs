@@ -108,12 +108,36 @@ public sealed partial class LanguageTests(AdminServer server)
         using var browser = await server.SignedInAsync(AdminServer.Administrator);
         var page = await browser.GetStringAsync(new Uri("/orders", UriKind.Relative), TestContext.Current.CancellationToken);
         var script = await browser.GetStringAsync(new Uri(TextScript().Match(page).Value, UriKind.Relative), TestContext.Current.CancellationToken);
-        using var texts = JsonDocument.Parse(script[(script.LastIndexOf(")({", StringComparison.Ordinal) + 2)..script.LastIndexOf(')')]);
+        using var texts = TextsIn(script);
         var groups = texts.RootElement.GetProperty("Site").EnumerateObject().Select(group => group.Name).ToHashSet();
         Assert.Empty(named.Except(groups));
         Assert.Empty(groups.Intersect(PageTexts.OnlyOnTheServer));
         Assert.True(texts.RootElement.TryGetProperty("Db", out _));
     }
+
+    /// <summary>The names of tables, fields and rights tell how the system is built. All three ask one after the other, so an answer kept for somebody else would show too.</summary>
+    [Fact]
+    public async Task Names_of_fields_and_rights_go_only_to_those_who_may_see_them()
+    {
+        using var administrator = await server.SignedInAsync(AdminServer.Administrator);
+        var page = await administrator.GetStringAsync(new Uri("/orders", UriKind.Relative), TestContext.Current.CancellationToken);
+        var address = new Uri(TextScript().Match(page).Value, UriKind.Relative);
+        using var stranger = server.Browser();
+        using var worker = await server.SignedInAsync(AdminServer.WithoutRights);
+
+        using var all = TextsIn(await administrator.GetStringAsync(address, TestContext.Current.CancellationToken));
+        Assert.True(all.RootElement.GetProperty("Db").TryGetProperty("Administration", out _));
+        Assert.True(all.RootElement.TryGetProperty("Permission", out _));
+
+        using var few = TextsIn(await worker.GetStringAsync(address, TestContext.Current.CancellationToken));
+        Assert.False(few.RootElement.TryGetProperty("Db", out var fields) && fields.TryGetProperty("Administration", out _));
+        Assert.False(few.RootElement.TryGetProperty("Permission", out _));
+
+        using var none = TextsIn(await stranger.GetStringAsync(address, TestContext.Current.CancellationToken));
+        Assert.All(["Db", "Columns", "Enums", "Permission"], part => Assert.False(none.RootElement.TryGetProperty(part, out _), part));
+    }
+
+    private static JsonDocument TextsIn(string script) => JsonDocument.Parse(script[(script.LastIndexOf(")({", StringComparison.Ordinal) + 2)..script.LastIndexOf(')')]);
 
     [Theory]
     [InlineData("ar", "22/12/2026", "22 ديسمبر 2026")]

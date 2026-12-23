@@ -166,6 +166,7 @@ public static class AdminHost
         services.AddHostedService(provider => provider.GetRequiredService<JobRunner>());
         services.Replace(ServiceDescriptor.Singleton<ITextLocalizer, NotingTextLocalizer>());
         services.AddDynamicScripts().AddCssAndScriptBundling();
+        services.AddSingleton<LocalTextPermissionFilter>();
         services.AddSingleton<ILocalTextPermissionFilter, PageTexts>();
         services.AddServiceHandlers();
         // The save handlers of the framework ask for it, although no field of this application holds a file yet.
