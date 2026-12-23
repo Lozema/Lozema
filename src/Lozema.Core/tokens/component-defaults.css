@@ -18,6 +18,8 @@
   --lozema-icon-nav: 1.15em;
   --lozema-icon-nav-stroke: 1.8;
   --lozema-check-size: 18px;
+  --lozema-count-bg: var(--lozema-danger-action-bg);
+  --lozema-text-muted-chosen: var(--lozema-text-muted);
   --lozema-check-on: var(--lozema-accent);
   --lozema-switch-on: var(--lozema-accent);
   --lozema-switch-on-hover: var(--lozema-switch-on);
@@ -54,4 +56,13 @@
   --lozema-header-search-edge-hover: var(--lozema-text-muted);
   --lozema-header-search-key: var(--lozema-text-secondary);
   --lozema-ring-field-invalid: var(--lozema-ring-field);
+}
+
+/* Quiet text on a chosen part. The rows are those of the framework's table. */
+.lz-drop-over,
+.lz-cal .lz-in-range,
+.lz-card-choice:has(:checked:not(:disabled)),
+.slick-row.checked-row,
+:is(.slick-highlight-active-row, .slick-row-navigation) .slick-row.active {
+  --lozema-text-muted: var(--lozema-text-muted-chosen);
 }

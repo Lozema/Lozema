@@ -1,4 +1,4 @@
-/* Plain pages of the server until the shared components and the application shell exist. */
+/* Plain pages of the server until the shared forms and fields take their place. */
 body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-primary); font-family: var(--lozema-font); font-size: var(--lozema-body-size); line-height: var(--lozema-body-line); }
 .host-page { max-inline-size: 24rem; margin-inline: auto; padding: var(--lozema-space-8) var(--lozema-space-4); }
 .host-form { display: grid; gap: var(--lozema-space-2); }
@@ -30,10 +30,12 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-choice small { color: var(--lozema-text-secondary); }
 .host-wide > .host-form button { justify-self: start; padding-inline: var(--lozema-space-6); }
 .host-choice button { justify-self: start; padding-inline: var(--lozema-space-6); }
+.lz-main > .host-page { margin-inline: 0; padding: 0; }
+.host-version { margin-block-start: var(--lozema-space-8); color: var(--lozema-text-muted); }
+@media (min-width: 768px) { .host-phone-only { display: none; } }
 /* A page with a list fills the window, and its rows scroll inside the table. */
 .host-screen { display: flex; flex-direction: column; gap: var(--lozema-space-3); box-sizing: border-box; min-block-size: 34rem; block-size: calc(100dvh - 6rem); padding: var(--lozema-space-4) var(--lozema-space-6) 0; }
 .host-screen > header p { margin: 0; color: var(--lozema-text-secondary); }
-.host-screen > header a { color: var(--lozema-text-link); }
 .host-screen h1 { margin: 0; }
 .host-grid { flex: 1 1 auto; min-block-size: 20rem; min-inline-size: 0; }
 .host-filters { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: end; }
@@ -78,3 +80,19 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-steps [data-state="done"] .host-step-mark { border-color: transparent; background: var(--lozema-success-bg); color: var(--lozema-success-on-bg); }
 .host-steps [data-state="now"] .host-step-mark { border-color: transparent; background: var(--lozema-action-bg); color: var(--lozema-text-on-action); }
 .host-chosen { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; }
+/* A page that is one table: the table fills the window below the header and scrolls inside. On a phone the page scrolls. */
+.lz-main > .host-screen { padding: 0; }
+@media (min-width: 768px) {
+  .lz-main:has(> .host-screen) { display: flex; flex-direction: column; box-sizing: border-box; block-size: calc(100dvh - var(--lozema-header-height)); min-block-size: 36rem; padding-block-end: var(--lozema-space-2); max-inline-size: none; }
+  .lz-main > .host-screen { flex: 1; min-block-size: 0; }
+  .host-screen + .host-version { margin-block-start: var(--lozema-space-2); }
+}
+/* A page that is one table: the table fills the window below the header and scrolls inside. On a phone the page scrolls. */
+@media (min-width: 768px) {
+  .lz-main:has(> .full-height-page) { display: flex; flex-direction: column; box-sizing: border-box; block-size: calc(100dvh - var(--lozema-header-height)); min-block-size: 32rem; padding-block-end: var(--lozema-space-2); max-inline-size: none; }
+  .lz-main > .full-height-page { flex: 1; min-block-size: 0; }
+  .lz-main > .full-height-page section.content { block-size: 100%; min-block-size: 0; }
+}
+.lz-main > .full-height-page section.content { padding: 0; background: none; }
+.full-height-page + .host-version { margin-block-start: var(--lozema-space-2); }
+.lz-main > .host-record { margin-inline: 0; padding: 0; }

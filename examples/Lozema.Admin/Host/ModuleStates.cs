@@ -1,5 +1,6 @@
 using Lozema.Admin.Audit;
 using Lozema.Admin.Sales;
+using Lozema.Admin.Texts;
 
 namespace Lozema.Admin.Host;
 
@@ -50,7 +51,7 @@ public static class ModuleStates
     public static readonly LocalText Texts = "اللغة والنصوص";
     public static readonly LocalText System = "إعدادات النظام";
     public static readonly LocalText NotBuilt = "لم تُبنَ بعد.";
-    public static readonly LocalText InReview = "مبنية وتنتظر المراجعة قبل ضمها.";
+    public static readonly LocalText TextsNote = "تعمل. تظهر النصوص المعدلة على الخوادم الأخرى بعد إعادة تشغيلها.";
 
     /// <summary>Made on each call, because the framework puts the translated texts into the fields above after they were first set.</summary>
     public static IReadOnlyList<ModuleEntry> All =>
@@ -64,7 +65,7 @@ public static class ModuleStates
         new(Orders, ModuleState.Incomplete, "~/orders", OrdersNote, OrderPermissions.View),
         new(People, ModuleState.Unavailable, null, ServerPart),
         new(AuditLog, ModuleState.Incomplete, "~/audit", AuditNote, AuditPermissions.Read),
-        new(Texts, ModuleState.Unavailable, null, InReview),
+        new(Texts, ModuleState.Incomplete, "~/texts", TextsNote, TextPermissions.Translate),
         new(System, ModuleState.Unavailable, null, NotBuilt),
     ];
 

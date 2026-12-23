@@ -25,6 +25,10 @@ async function buildCore() {
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-search': path.join(dir, 'components/search/search.ts') }, format: 'esm', minify: true, plugins: [apart(/index$/, './lozema-core.js')] });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-core': path.join(dir, 'index.ts') }, format: 'esm', minify: true, plugins: [apart(/search\/search$/, './lozema-search.js')] });
   for (const license of fs.readdirSync(path.join(dir, 'fonts')).filter(name => name.endsWith('-OFL.txt'))) fs.copyFileSync(path.join(dir, 'fonts', license), path.join(out, 'fonts', license));
+  /* The same icons for Razor pages, see LozemaIcons.cs. */
+  const { outputFiles } = await esbuild.build({ ...shared, entryPoints: [path.join(dir, 'icons/icon.ts')], format: 'esm', write: false });
+  const { iconNames, iconMarkup } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
+  fs.writeFileSync(path.join(ROOT, 'src/Lozema.AspNetCore/icons/icons.json'), JSON.stringify(Object.fromEntries(iconNames.map(name => [name, iconMarkup(name)]))));
   const web = path.join(ROOT, 'src/Lozema.AspNetCore/wwwroot');
   fs.rmSync(web, { recursive: true, force: true });
   fs.cpSync(out, web, { recursive: true });
