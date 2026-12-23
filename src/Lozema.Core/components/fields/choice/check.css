@@ -32,8 +32,8 @@
   border-radius: var(--lozema-radius-full);
 }
 .lz-check-box:is(:checked, :indeterminate:not([type="radio"])) {
-  border-color: var(--lozema-accent);
-  background: var(--lozema-accent);
+  border-color: var(--lozema-check-on);
+  background: var(--lozema-check-on);
 }
 .lz-check-box[aria-invalid="true"]:not(:checked) {
   border-color: var(--lozema-danger-field);
@@ -83,8 +83,12 @@
   transition: margin var(--lozema-motion-fast) var(--lozema-motion-ease-out);
 }
 .lz-switch:checked {
-  border-color: var(--lozema-accent);
-  background: var(--lozema-accent);
+  border-color: var(--lozema-switch-on);
+  background: var(--lozema-switch-on);
+}
+.lz-switch:checked:hover {
+  border-color: var(--lozema-switch-on-hover);
+  background: var(--lozema-switch-on-hover);
 }
 .lz-switch:checked::after {
   margin-inline-start: auto;
