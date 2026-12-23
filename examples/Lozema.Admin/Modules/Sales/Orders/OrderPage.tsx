@@ -5,7 +5,7 @@ import { stringFormat, type RetrieveResponse, type SaveResponse } from '@serenit
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ask, inPage, momentText, pageData, reader, say } from '../../Shared/page.tsx';
-import { canCancel, CURRENCY, lineTotal, nextStep, STEPS, sums, type Order, type OrderLine, type PageData } from './orders.ts';
+import { canCancel, CURRENCY, lineTotal, nextStep, productName, STEPS, sums, type Order, type PageData } from './orders.ts';
 
 const page = pageData<PageData>();
 const money = (amount: number) => <span className="lz-num">{formatMoney(amount, CURRENCY, reader)}</span>;
@@ -35,8 +35,6 @@ function Steps({ status }: { status: string }) {
 }
 
 /** A product without an English name has only the Arabic one. */
-const productName = (line: OrderLine) => (reader.language === 'en' ? line.ProductEnglishName : null) ?? line.ProductArabicName ?? say('Site.Orders.DeletedProduct');
-
 function OrderView({ initial }: { initial: Order }) {
   const [order, setOrder] = useState(initial);
   const [isAsking, setAsking] = useState(false);
@@ -88,7 +86,7 @@ function OrderView({ initial }: { initial: Order }) {
               <thead><tr><th scope="col">{say('Site.Orders.Product')}</th><th scope="col">{say('Db.Sales.OrderLine.Quantity')}</th><th scope="col">{say('Db.Sales.OrderLine.Price')}</th><th scope="col">{say('Site.Orders.LineTotal')}</th></tr></thead>
               <tbody>
                 {(order.Lines ?? []).map(line => (
-                  <tr key={line.OrderLineId}><th scope="row"><bdi>{productName(line)}</bdi></th><td><span className="lz-num">{formatNumber(line.Quantity, reader)}</span></td><td>{money(line.Price)}</td><td>{money(lineTotal(line))}</td></tr>
+                  <tr key={line.OrderLineId}><th scope="row"><bdi>{productName(line, reader.language) ?? say('Site.Orders.DeletedProduct')}</bdi></th><td><span className="lz-num">{formatNumber(line.Quantity, reader)}</span></td><td>{money(line.Price)}</td><td>{money(lineTotal(line))}</td></tr>
                 ))}
               </tbody>
             </table>

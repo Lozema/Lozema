@@ -486,7 +486,9 @@
       "NowIs": "The order is now: {0}",
       "Undo": "Undo",
       "Reload": "Show the latest version",
-      "NotSaved": "The status was not saved"
+      "NotSaved": "The status was not saved",
+      "ShowLines": "Items of order {0}",
+      "AllResults": "Total of all results"
     },
     "People": {
       "People": "Users",
