@@ -1,112 +1,76 @@
 /** @jsxImportSource react */
-import { formatNumber } from '@lozema/core';
-import { Button, Callout, ConfirmDialog, Field, FilterBar, Icon, MenuButton, Select, showToast, Toasts } from '@lozema/react';
-import { gridPageInit, stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
+import { Field, FilterBar, Icon, Select, Toasts } from '@lozema/react';
+import { gridPageInit, type ListResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../../Shared/ExportMenu.tsx';
+import { NOTHING } from '../../Shared/conditions.ts';
 import { ask, inPage, pageData, reader, say } from '../../Shared/page.tsx';
-import { useViews, ViewsMenu } from '../../Shared/useViews.tsx';
+import { ListGroups, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
+import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
-import { ProductsGrid } from './ProductsGrid.tsx';
-import { inParts, nameIn, NO_FILTERS, readFilters, undoOf, writeFilters, type Category, type Failure, type Filters, type PageData, type Product, type StatusChange } from './products.ts';
+import { ProductsGrid, productTitle } from './ProductsGrid.tsx';
+import { GROUPS, nameIn, productFields, readFilters, writeFilters, type Category, type Filters, type PageData, type Product } from './products.ts';
 
-interface Changed extends ServiceResponse { Changed: StatusChange[]; Failed: Failure[] }
-interface Deleted extends ServiceResponse { Deleted: number[]; Failed: Failure[] }
 const page = pageData<PageData>();
 const opening = openingOf(location.search, page.Views!);
-const initial = readFilters(opening.address, page);
+/* A condition on the category names it, so the list waits for them. */
+const { Entities: categories = [] } = await ask<ListResponse<Category>>('Sales/Category/List', { Sort: [reader.language === 'en' ? 'EnglishName' : 'ArabicName'] });
+const fields = productFields(productTitle, page, categories, reader.language);
+const groupColumns = GROUPS.map(id => ({ id, title: productTitle(id) }));
+const filtersIn = (address: string) => withAsked(readFilters(address, page), fields);
+const initial = await filtersIn(opening.address);
+/* Loaded with the first product that is chosen. */
+const ChosenProducts = lazy(() => import('./ChosenProducts.tsx'));
 const ProductPanel = lazy(() => import('./ProductPanel.tsx'));
 /** Set by React below. The grid of the framework calls them. */
 const heard: { open?: (product: Product) => void; select?: (count: number) => void } = {};
 const grid = new ProductsGrid({ element: '#products', page, filters: initial, onOpen: product => heard.open?.(product), onSelect: count => heard.select?.(count) });
 grid.prepare(initial, opening.sort);
+/* On a phone each product is a card, and the line of a group would be as high as one. */
+const isWide = !grid.isPhone;
+if (isWide && initial.groups.length) grid.showGroups(initial.groups);
 gridPageInit(grid);
-const counted = (key: string, count: number) => stringFormat(say(`Site.Products.${key}`), formatNumber(count, reader));
 
-/** The products that the server refused, each with its reason. */
-function Failures({ failed, onClose }: { failed: readonly Failure[]; onClose: () => void }) {
-  return (
-    <Callout tone="danger" title={counted('Refused', failed.length)} onClose={onClose} announce>
-      <ul>{failed.map(one => <li key={one.ProductId}><bdi>{nameIn(reader.language, one) || one.ProductId}</bdi>: {one.Message}</li>)}</ul>
-    </Callout>
-  );
-}
-
-function ProductsTop({ categories }: { categories: readonly Category[] }) {
+function ProductsTop() {
   const [filters, setFilters] = useState(initial);
   const [count, setCount] = useState(0);
+  const [hasChosen, setHasChosen] = useState(false);
   const [opened, setOpened] = useState<number | null>(null);
-  const [failed, setFailed] = useState<Failure[]>([]);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [isBusy, setBusy] = useState(false);
-  const [isAsking, setAsking] = useState(false);
   useEffect(() => {
     heard.open = product => setOpened(product.ProductId);
-    heard.select = setCount;
+    heard.select = chosen => {
+      setCount(chosen);
+      if (chosen) setHasChosen(true);
+    };
   }, []);
   const { view, sort, setSort, keep } = useViews(grid, opening);
   const change = (part: Partial<Filters>) => {
     const next = { ...filters, ...part };
     setFilters(next);
     keep(writeFilters(next));
-    grid.filterBy(next);
+    if (part.groups && isWide) grid.showGroups(part.groups);
+    else grid.filterBy(next);
   };
-  const openView = (id: number | null, shown?: Shown) => {
-    const next = shown ? readFilters(shown.address, page) : filters;
+  const openView = async (id: number | null, shown?: Shown) => {
+    const next = shown ? await filtersIn(shown.address) : filters;
     keep(writeFilters(next), id);
     if (!shown) return;
     setFilters(next);
     setSort(shown.sort);
     grid.prepare(next, shown.sort);
-    grid.filterBy(next);
-  };
-
-  /* When a later part fails, the parts before it are saved. So what was done is always told. */
-  const setStatus = async (changes: StatusChange[], isUndo = false) => {
-    setBusy(true);
-    setProblem(null);
-    const done: StatusChange[] = [];
-    const refused: Failure[] = [];
-    try {
-      for (const part of inParts(changes)) {
-        const answer = await ask<Changed>('Sales/Product/SetStatus', { Changes: part });
-        done.push(...answer.Changed);
-        refused.push(...answer.Failed);
-      }
-    } catch (error) {
-      setProblem((error as Error).message);
-    }
-    setFailed(refused);
-    setBusy(false);
-    grid.chooseNone();
-    if (done.length) showToast(counted('Changed', done.length), isUndo ? {} : { action: { text: say('Site.Orders.Undo'), run: () => void setStatus(undoOf(done), true) } });
-    else if (!refused.length) showToast(say('Site.Products.NothingChanged'), { tone: 'info' });
-  };
-  const remove = async () => {
-    const gone: number[] = [];
-    const refused: Failure[] = [];
-    try {
-      for (const part of inParts(grid.chosen)) {
-        const answer = await ask<Deleted>('Sales/Product/Delete', { ProductIds: part });
-        gone.push(...answer.Deleted);
-        refused.push(...answer.Failed);
-      }
-    } finally {
-      setFailed(refused);
-      if (gone.length) showToast(counted('Deleted', gone.length));
-      grid.chooseNone();
-    }
-    setAsking(false);
+    if (isWide && next.groups.join() !== filters.groups.join()) grid.showGroups(next.groups);
+    else grid.filterBy(next);
   };
   const list = (texts: Record<string, string>) => Object.entries(texts).map(([value, text]) => ({ value, text }));
 
   return (
     <>
-      <FilterBar search={filters.q} onSearch={q => change({ q })} placeholder={say('Site.Products.SearchHint')} count={[filters.category, filters.status, filters.stock].filter(Boolean).length}
-        onClear={() => change(NO_FILTERS)} tools={(
+      <FilterBar search={filters.q} query={<ListQuery fields={fields} value={filters.q} hint={say('Site.Products.SearchHint')} onChange={change} />} count={[filters.category, filters.status, filters.stock].filter(Boolean).length}
+        onClear={() => change({ q: '', asked: NOTHING, category: null, status: null, stock: null })} tools={(
           <>
-            <ViewsMenu list="products" data={page.Views!} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, page))} onView={openView} />
+            {isWide ? <ListGroups columns={groupColumns} value={filters.groups} onChange={groups => change({ groups })} /> : null}
+            <ListViews list="products" data={page.Views!} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, page))} onView={(id, shown) => void openView(id, shown)} />
             <ExportMenu service="Sales/Product/Export" request={() => grid.exportRequest()} />
             {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
           </>
@@ -115,24 +79,11 @@ function ProductsTop({ categories }: { categories: readonly Category[] }) {
         <Field label={say('Db.Sales.Product.Status')}><Select items={list(page.Statuses)} value={filters.status} placeholder={say('Site.Products.AllStatuses')} onChange={status => change({ status })} /></Field>
         <Field label={say('Site.Products.Stock')}><Select items={list(page.StockStates)} value={filters.stock} placeholder={say('Site.Products.AllStock')} onChange={stock => change({ stock })} /></Field>
       </FilterBar>
-      {count ? (
-        <section className="host-chosen" aria-label={counted('Chosen', count)}>
-          <strong>{counted('Chosen', count)}</strong>
-          {page.MayEdit ? <MenuButton label={say('Site.Products.SetStatus')} disabled={isBusy} items={Object.entries(page.Statuses).map(([status, text]) => ({ text, onSelect: () => void setStatus(grid.chosen.map(id => ({ ProductId: id, Status: status }))) }))} /> : null}
-          {page.MayDelete ? <Button variant="danger" disabled={isBusy} onClick={() => setAsking(true)}>{say('Site.Products.Delete')}</Button> : null}
-          <Button variant="quiet" onClick={() => grid.chooseNone()}>{say('Site.Products.ChooseNone')}</Button>
-        </section>
-      ) : null}
-      {problem ? <Callout tone="danger" title={problem} onClose={() => setProblem(null)} announce /> : null}
-      {failed.length ? <Failures failed={failed} onClose={() => setFailed([])} /> : null}
+      {hasChosen ? <Suspense><ChosenProducts page={page} grid={grid} count={count} /></Suspense> : null}
       {opened === null ? null : <Suspense><ProductPanel key={opened} page={page} id={opened} onClose={() => setOpened(null)} /></Suspense>}
-      <ConfirmDialog open={isAsking} danger title={counted('DeleteQuestion', count)} confirmText={say('Site.Products.Delete')} cancelText={say('Site.Products.Keep')} onCancel={() => setAsking(false)} onConfirm={remove}>
-        {say('Site.Products.DeleteMeaning')}
-      </ConfirmDialog>
       <Toasts />
     </>
   );
 }
 
-const { Entities: categories = [] } = await ask<ListResponse<Category>>('Sales/Category/List', { Sort: [reader.language === 'en' ? 'EnglishName' : 'ArabicName'] });
-createRoot(document.getElementById('filters')!).render(inPage(<ProductsTop categories={categories} />));
+createRoot(document.getElementById('filters')!).render(inPage(<ProductsTop />));

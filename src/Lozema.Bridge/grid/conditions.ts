@@ -6,8 +6,9 @@ export interface Condition {
   is: 'has' | 'is' | 'above' | 'from' | 'below' | 'to' | 'between' | 'oneOf';
   values: readonly string[];
 }
-/** What the server keeps in a field. A `date` is a day without a time; a `moment` is a time in UTC, which the reader sees in their own zone. */
-export type FieldKind = 'text' | 'number' | 'date' | 'moment' | 'choice';
+/** What the server keeps in a field. A `date` is a day without a time; a `moment` is a time in UTC, which the reader sees in their own zone.
+ * A `choice` has texts as its values, and a `key` numbers or yes and no, such as the number of a category. */
+export type FieldKind = 'text' | 'number' | 'date' | 'moment' | 'choice' | 'key';
 /** A filter in the form that the list services of the framework read. */
 export type ListCriteria = unknown[];
 
@@ -24,7 +25,7 @@ function criteriaOf({ field, is, values }: Condition, kind: FieldKind, zone: str
   const [first, last = first] = values;
   if (first === undefined || last === undefined) return undefined;
   const name = [field];
-  if (is === 'oneOf') return [name, 'in', [[...values]]];
+  if (is === 'oneOf') return [name, 'in', [kind === 'key' ? values.map(value => JSON.parse(value) as unknown) : [...values]]];
   if (is === 'has') {
     const text = first.replace(/[!%_[]/g, '!$&');
     return [name, 'like', `%${text}%`, ...(text === first ? [] : ['!'])];

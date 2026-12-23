@@ -1,4 +1,5 @@
-import type { ListCriteria } from '@lozema/bridge/lists';
+import { allOf, toCriteria, type FieldKind, type ListCriteria } from '@lozema/bridge/lists';
+import { fieldsOf, NOTHING, type Asked } from '../Shared/conditions.ts';
 import { daysAsCriteria, isDay, toAddress } from '../Shared/days.ts';
 
 /** One field of an entry, as FieldChange.cs writes it. A value that is left out was empty. */
@@ -43,30 +44,36 @@ export function valueName(names: Names, type: string, change: FieldChange, value
   return (RIGHTS.has(change.Field) ? names.Rights : names.Types[type]?.Values[change.Field])?.[String(value)] ?? null;
 }
 
+const KINDS: Record<string, FieldKind> = { Time: 'moment', Username: 'text', Action: 'choice', RecordType: 'choice', RecordName: 'text', RecordId: 'text', IPAddress: 'text' };
+export const entryFields = (title: (field: string) => string, { Actions, Types }: Pick<Names, 'Actions' | 'Types'>) =>
+  fieldsOf(KINDS, title, { Action: Actions, RecordType: Object.fromEntries(Object.entries(Types).map(([type, { Name }]) => [type, Name])) });
+
 export interface Filters {
+  /** What stands in the search field, and `asked` is what it means. */
   q: string;
+  asked: Asked;
   person: string | null;
   action: string | null;
   type: string | null;
   from: string | null;
   to: string | null;
 }
-export const NO_FILTERS: Filters = { q: '', person: null, action: null, type: null, from: null, to: null };
+export const NO_FILTERS: Filters = { q: '', asked: NOTHING, person: null, action: null, type: null, from: null, to: null };
 
-/** The filters stand in the address, so a filtered log can be kept, shared and opened again. */
+/** The filters stand in the address, so a filtered log can be kept, shared and opened again. Without `asked`, which needs the reader of conditions. */
 export function readFilters(address: string): Filters {
   const given = new URLSearchParams(address);
   const day = (name: string) => (isDay(given.get(name)) ? given.get(name) : null);
-  return { q: given.get('q') ?? '', person: /^\d+$/.test(given.get('person') ?? '') ? given.get('person') : null, action: given.get('action') || null, type: given.get('type') || null, from: day('from'), to: day('to') };
+  return { q: given.get('q') ?? '', asked: NOTHING, person: /^\d+$/.test(given.get('person') ?? '') ? given.get('person') : null, action: given.get('action') || null, type: given.get('type') || null, from: day('from'), to: day('to') };
 }
-export const writeFilters = (filters: Filters): string => toAddress({ ...filters });
+export const writeFilters = ({ q, person, action, type, from, to }: Filters): string => toAddress({ q, person, action, type, from, to });
 
 /** What the list service takes. Both days are included. */
-export function toRequest({ q, person, action, type, from, to }: Filters, zone: string): { ContainsText: string; EqualityFilter: Record<string, string>; Criteria?: ListCriteria } {
+export function toRequest({ asked, person, action, type, from, to }: Filters, zone: string): { ContainsText: string; EqualityFilter: Record<string, string>; Criteria?: ListCriteria } {
   const equal: Record<string, string> = {};
   if (person) equal['UserId'] = person;
   if (action) equal['Action'] = action;
   if (type) equal['RecordType'] = type;
-  const criteria = daysAsCriteria('Time', from, to, zone);
-  return { ContainsText: q.trim(), EqualityFilter: equal, ...(criteria ? { Criteria: criteria } : {}) };
+  const criteria = allOf([daysAsCriteria('Time', from, to, zone), toCriteria(asked.filters, KINDS, zone)]);
+  return { ContainsText: asked.text, EqualityFilter: equal, ...(criteria ? { Criteria: criteria } : {}) };
 }

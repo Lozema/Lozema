@@ -3,18 +3,21 @@ import { Toasts } from '@lozema/react';
 import { gridPageInit, serviceCall, type ListResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AuditFilters, type Person } from './AuditFilters.tsx';
+import { AuditFilters, title, type Person } from './AuditFilters.tsx';
 import { AuditGrid } from './AuditGrid.tsx';
-import { readFilters, writeFilters, type Entry, type Filters, type Names } from './entries.ts';
+import { entryFields, readFilters, writeFilters, type Entry, type Filters, type Names } from './entries.ts';
 import { ExportMenu } from '../Shared/ExportMenu.tsx';
 import { inPage, pageData } from '../Shared/page.tsx';
-import { useViews, ViewsMenu } from '../Shared/useViews.tsx';
+import { ListViews, withAsked } from '../Shared/tools.tsx';
+import { useViews } from '../Shared/useViews.ts';
 import { openingOf, type Shown, type ViewsData } from '../Shared/views.ts';
 
 const { Names: names, Views: views } = pageData<{ Names: Names; Views: ViewsData }>();
 const EntryPanel = lazy(() => import('./EntryPanel.tsx'));
 const opening = openingOf(location.search, views);
-const initial = readFilters(opening.address);
+const fields = entryFields(title, names);
+const filtersIn = (address: string) => withAsked(readFilters(address), fields);
+const initial = await filtersIn(opening.address);
 
 /** The entry that is open. The grid of the framework sets it, and React shows it. */
 const opened = {
@@ -43,11 +46,11 @@ function AuditTop({ people }: { people: readonly Person[] }) {
     keep(writeFilters(next), open);
     grid.filterBy(next);
   };
-  const openView = (id: number | null, shown?: Shown) => (shown ? show(readFilters(shown.address), id) : keep(writeFilters(filters), id));
+  const openView = async (id: number | null, shown?: Shown) => (shown ? show(await filtersIn(shown.address), id) : keep(writeFilters(filters), id));
   return (
-    <AuditFilters names={names} people={people} filters={filters} onChange={next => show(next)} onRefresh={() => grid.refresh()} more={(
+    <AuditFilters names={names} fields={fields} people={people} filters={filters} onChange={next => show(next)} onRefresh={() => grid.refresh()} more={(
       <>
-        <ViewsMenu list="audit" data={views} view={view} shown={{ address: writeFilters(filters), sort: [] }} tidy={address => writeFilters(readFilters(address))} onView={openView} />
+        <ListViews list="audit" data={views} fields={fields} view={view} shown={{ address: writeFilters(filters), sort: [] }} tidy={address => writeFilters(readFilters(address))} onView={(id, shown) => void openView(id, shown)} />
         <ExportMenu service="Audit/AuditEntry/Export" request={() => grid.exportRequest()} />
       </>
     )} />

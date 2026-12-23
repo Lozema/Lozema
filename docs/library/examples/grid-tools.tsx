@@ -1,5 +1,6 @@
 /** @jsxImportSource react */
 import { ColumnFilter, columnDrag, GroupingBar, QueryBar, readQuery, SavedViews, writeQuery, type GridField, type GridFilter, type SavedView } from '@lozema/react/grid-tools';
+import { Field, FilterBar, Select } from '@lozema/react';
 import { useState } from 'react';
 import type { Example } from './main';
 
@@ -109,3 +110,21 @@ function Orders({ t, start }: { t: Words; start: { query: string; groups: string
 }
 export const gridTools: Example = t => <Orders t={t} start={{ query: '', groups: [] }} />;
 export const gridToolsUsed: Example = t => <Orders t={t} start={{ query: writeQuery({ text: '', filters: [{ field: 'status', is: 'oneOf', values: ['work', 'done'] }, { field: 'total', is: 'above', values: ['100'] }, { field: 'date', is: 'between', values: ['2026-12-01', '2026-12-22'] }] }, fieldsOf(t)), groups: ['status', 'payment'] }} />;
+
+function Filtered({ t }: { t: Words }) {
+  const fields = fieldsOf(t);
+  const [query, setQuery] = useState('');
+  const [payment, setPayment] = useState<string | null>(null);
+  const { text, filters } = readQuery(query, fields);
+  const rows = orders.filter(order => order.number.includes(text) && (!payment || order.payment === payment) && filters.every(filter => fits(order, filter)));
+  return (
+    <>
+      <h1>{t('الطلبات', 'Orders')}</h1>
+      <FilterBar search={query} query={<QueryBar fields={fields} value={query} placeholder={t('رقم الطلب', 'Order number')} onChange={setQuery} />} count={payment ? 1 : 0} onClear={() => { setQuery(''); setPayment(null); }}>
+        <Field label={t('الدفع', 'Payment')}><Select items={fields[2]!.options!.map(({ value, text: name }) => ({ value, text: name }))} value={payment} placeholder={t('كل الطرق', 'Every way')} onChange={setPayment} /></Field>
+      </FilterBar>
+      <p data-rows={rows.map(order => order.number).join(' ')}>{rows.length}</p>
+    </>
+  );
+}
+export const gridToolsFilters: Example = t => <Filtered t={t} />;

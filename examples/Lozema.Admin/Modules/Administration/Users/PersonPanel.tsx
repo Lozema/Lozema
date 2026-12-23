@@ -26,7 +26,7 @@ const name = (field: string) => say(`Db.Administration.User.${field}`);
 const fieldId = (field: string) => `person-${field}`;
 
 /** The account of one person, the roles, and the rights besides them. Without an id it adds a person. */
-export function PersonPanel({ page, roles, id, onClose, onSaved }: { page: PageData; roles: readonly Role[]; id: number | null; onClose: () => void; onSaved: () => void }) {
+export default function PersonPanel({ page, roles, id, onClose, onSaved }: { page: PageData; roles: readonly Role[]; id: number | null; onClose: () => void; onSaved: () => void }) {
   const [saved, setSaved] = useState<{ id: number | null; form: PersonForm } | null>(id === null ? { id, form: NEW_PERSON } : null);
   const [form, setForm] = useState(NEW_PERSON);
   const [errors, setErrors] = useState<FormError[]>([]);

@@ -11,8 +11,10 @@ import { useIsWide } from '../shared/useIsWide';
 
 export interface FilterBarProps {
   search: string;
-  /** Runs a moment after typing stops. */
-  onSearch: (text: string) => void;
+  /** Runs a moment after typing stops. Not needed with `query`. */
+  onSearch?: ((text: string) => void) | undefined;
+  /** A search of its own in place of the search field, such as `QueryBar`. `search` is then what stands in it. */
+  query?: ReactNode;
   /** What can be found, such as "Number, name or phone". */
   placeholder?: string | undefined;
   /** How many filters are on. `useFilters` counts them. */
@@ -30,15 +32,15 @@ export interface FilterBarProps {
 const TYPING_MS = 250;
 
 /** The search and the filters above a list. */
-export function FilterBar({ search, onSearch, placeholder, count, onClear, result, children, tools }: FilterBarProps) {
+export function FilterBar({ search, onSearch, query, placeholder, count, onClear, result, children, tools }: FilterBarProps) {
   const texts = useTexts();
   const isWide = useIsWide();
-  const input = useRef<HTMLInputElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const [typed, setTyped] = useState<string | null>(null);
   const [isOpen, setOpen] = useState(false);
   const [note, setNote] = useState('');
   const send = useEffectEvent((text: string) => {
-    if (text !== search) onSearch(text);
+    if (text !== search) onSearch?.(text);
     setTyped(null);
   });
   useEffect(() => {
@@ -52,11 +54,12 @@ export function FilterBar({ search, onSearch, placeholder, count, onClear, resul
     onClear();
   };
   const isActive = count > 0 || (typed ?? search) !== '';
+  /* A search of its own is a landmark already. */
+  const Bar = query ? 'div' : 'search';
   return (
-    <search className="lz-filters">
-      <Field label={texts.search} className="lz-find">
+    <Bar ref={bar} className="lz-filters">
+      {query ?? <Field label={texts.search} className="lz-find">
         <TextInput
-          ref={input}
           type="search"
           start={<Icon name="search" />}
           placeholder={placeholder}
@@ -66,7 +69,7 @@ export function FilterBar({ search, onSearch, placeholder, count, onClear, resul
             setTyped(text);
           }}
         />
-      </Field>
+      </Field>}
       {isWide ? (
         <>
           {children}
@@ -76,7 +79,7 @@ export function FilterBar({ search, onSearch, placeholder, count, onClear, resul
               onClick={() => {
                 clear();
                 /* The button goes away, and the focus must not go with it. */
-                input.current?.focus();
+                bar.current?.querySelector('input')?.focus();
               }}
             >
               {texts.clearFilters}
@@ -106,6 +109,6 @@ export function FilterBar({ search, onSearch, placeholder, count, onClear, resul
       )}
       {tools ? <div className="lz-filter-tools">{tools}</div> : null}
       <output className="lz-sr">{[note, result].filter(Boolean).join('. ')}</output>
-    </search>
+    </Bar>
   );
 }

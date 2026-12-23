@@ -101,32 +101,34 @@ async function buildAdmin() {
     },
   };
   /* What a package offers to one page would be loaded by all of them, because a built package is one file. So the scripts take the React package from its
-     sources, and a part that only one folder of pages uses straight from its own file. The common parts stay together: many small files load slower. */
+     sources, and a part that few folders of pages use straight from its own file. The common parts stay together: many small files load slower. Two folders gave the lightest pages. */
   const react = path.join(ROOT, 'src/Lozema.React');
   const { exports: parts } = JSON.parse(fs.readFileSync(path.join(react, 'package.json'), 'utf8'));
   const homes = new Map();
   for (const [, names, file] of fs.readFileSync(path.join(react, 'index.ts'), 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm))
-    for (const name of names.split(',')) homes.set(name.trim().split(' as ').at(-1), file);
+    for (const name of names.split(',')) homes.set(name.trim().split(' as ').at(-1), { file, own: name.trim().split(' as ')[0] });
   const TAKEN = /^import \{([^}]*)\} from '(?:@lozema\/react|\.\.\/index)';/gm;
   const namesIn = list => list.split(',').map(name => name.trim()).filter(name => name && !name.startsWith('type '));
   const users = new Map();
-  for (const folder of [path.join(dir, 'Modules'), react])
-    for (const file of fs.readdirSync(folder, { recursive: true }).filter(one => /\.tsx?$/.test(one) && !one.includes('node_modules')))
-      for (const [, list] of fs.readFileSync(path.join(folder, file), 'utf8').matchAll(TAKEN))
-        for (const name of namesIn(list).map(one => one.split(' as ')[0])) users.set(homes.get(name), (users.get(homes.get(name)) ?? new Set()).add(path.dirname(path.join(folder, file))));
-  const isRareFile = file => { const [one, ...more] = users.get(file) ?? []; return one !== undefined && !more.length && one.startsWith(path.join(dir, 'Modules')) && !one.endsWith('Shared'); };
-  const isRare = name => isRareFile(homes.get(name));
+  const homeOf = name => homes.get(name.split(' as ')[0]);
+  const modules = path.join(dir, 'Modules');
+  for (const file of fs.readdirSync(modules, { recursive: true }).filter(one => /\.tsx?$/.test(one)))
+    for (const [, list] of fs.readFileSync(path.join(modules, file), 'utf8').matchAll(TAKEN))
+      for (const name of namesIn(list)) users.set(homeOf(name).file, (users.get(homeOf(name).file) ?? new Set()).add(path.dirname(file)));
+  const MOST_RARE = 2;
+  const isRareFile = file => { const by = users.get(file) ?? new Set(); return by.size <= MOST_RARE && !by.has('Shared'); };
+  const isRare = name => isRareFile(homeOf(name).file);
   const fromSource = {
     name: 'react-package-from-source',
     setup(build) {
       build.onResolve({ filter: /^@lozema\/react(\/|$)/ }, ({ path: name }) => ({ path: path.join(react, parts[name.replace('@lozema/react', '.')].types), sideEffects: false }));
       build.onLoad({ filter: /Lozema\.React.index\.ts$/ }, ({ path: file }) => ({ loader: 'ts', contents: fs.readFileSync(file, 'utf8').replace(/^export .* from '([^']+)';$/gm, (line, from) => (isRareFile(from) ? '' : line)) }));
-      build.onLoad({ filter: /Modules.*\.tsx?$/ }, ({ path: file }) => ({
+      build.onLoad({ filter: /(Modules|Lozema\.React).*\.tsx?$/ }, ({ path: file }) => ({
         loader: file.endsWith('x') ? 'tsx' : 'ts',
         contents: fs.readFileSync(file, 'utf8').replace(TAKEN, (_, list) => {
           const names = namesIn(list);
           const common = names.filter(name => !isRare(name));
-          return [...(common.length ? [`import { ${common.join(', ')} } from '@lozema/react';`] : []), ...names.filter(isRare).map(name => `import { ${name} } from ${JSON.stringify(path.join(react, homes.get(name)))};`)].join(' ');
+          return [...(common.length ? [`import { ${common.join(', ')} } from '@lozema/react';`] : []), ...names.filter(isRare).map(name => `import { ${homeOf(name).own} as ${name.split(' as ').at(-1)} } from ${JSON.stringify(path.join(react, homeOf(name).file))};`)].join(' ');
         }),
       }));
     },
