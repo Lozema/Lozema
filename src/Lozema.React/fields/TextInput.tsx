@@ -136,13 +136,19 @@ export function TextArea({ value, onChange, rows = 3, maxRows = 10, maxLength, c
     const element = area.current;
     if (!element) return undefined;
     let width = element.clientWidth;
+    let frame = 0;
     const observer = new ResizeObserver(() => {
       if (element.clientWidth === width) return;
       width = element.clientWidth;
-      grow(element, maxRows);
+      /* Safari reports an error when the size changes again while it tells about a size. */
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => grow(element, maxRows));
     });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [maxRows]);
 
   const count = maxLength === undefined ? null : `${formatNumber(value.length, reader)} / ${formatNumber(maxLength, reader)}`;

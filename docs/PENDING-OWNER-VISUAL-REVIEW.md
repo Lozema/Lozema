@@ -24,6 +24,56 @@ The owner reviews the whole application once, after the implementation (decided 
 
 ## Open
 
+### 10. Digits, calendar and first day of the week in Arabic
+
+![Arabic](review/10-digits-and-dates-ar.png) ![English](review/10-digits-and-dates-en.png)
+
+- **Where:** https://staging.lozema.com/dashboard
+- **Question:** Should Arabic pages show 0-9, dates of the Gregorian calendar such as 23/12/2026, and weeks that begin on Sunday?
+- **Built meanwhile:** Yes to all three. Codes, prices and phone numbers then look the same in both languages, and can be copied.
+- **Other way:** Arabic digits (٠-٩) or Hijri dates. The formatting is in one place, but every table and chart must be measured again.
+- **Task and pull request:** AR-18, AR-19, AR-23
+
+### 11. Names of the themes
+
+![Arabic](review/11-theme-names-ar.png) ![English](review/11-theme-names-en.png)
+
+- **Where:** https://staging.lozema.com/account/appearance
+- **Question:** Are the six names right: Haly Teal, Haly Red, Haly White, Haly Blue, Haly Blue Classic and Haly Blue Dark?
+- **Built meanwhile:** These names. That all begin with "Haly" is the owner's decision; the words "Teal", "Classic" and "Dark" are only a proposal.
+- **Other way:** Any other words. Only the shown names change, no saved choice is lost.
+- **Task and pull request:** IM-01.7 to IM-01.9
+
+### 12. When the logo moves
+
+![Arabic](review/12-logo-movement-ar.png) ![English](review/12-logo-movement-en.png)
+
+- **Where:** https://staging.lozema.com/
+- **Question:** Is it enough that the logo moves once when the application opens, once after signing in, and when the pointer comes to it?
+- **Built meanwhile:** Yes, and it stays still for people who ask their device for less motion. The pictures show the logo at rest.
+- **Other way:** A movement that repeats. It then needs a button to stop it, because of the accessibility rule WCAG 2.2.2.
+- **Task and pull request:** IM-01.6
+
+### 13. Error pages without the side menu
+
+![Arabic](review/13-error-page-ar.png) ![English](review/13-error-page-en.png)
+
+- **Where:** https://staging.lozema.com/nothing-here
+- **Question:** Should "page not found" and "you may not open this page" stay without the side menu and the search?
+- **Built meanwhile:** Only the logo, the message and the way home, so that the page also works when another part of the application fails.
+- **Other way:** The full frame with menu and search. That needs the database, so a page for failures of the server would stay as it is now.
+- **Task and pull request:** IM-03.2, pull request 108
+
+### 14. A menu line of two rows
+
+![Arabic](review/14-long-menu-line-ar.png) ![English](review/14-long-menu-line-en.png)
+
+- **Where:** https://staging.lozema.com/account/sessions
+- **Question:** May the menu line "الأجهزة التي سجلت الدخول منها" ("Where you are signed in") be shortened?
+- **Built meanwhile:** The full words, which take two rows in the menu.
+- **Other way:** "أجهزتي" ("My devices") in the menu only. The title of the page keeps the full words.
+- **Task and pull request:** AD-02.1
+
 ### 17. Where the hint of a search field begins
 
 ![Arabic](review/17-search-field-ar.png) ![English](review/17-search-field-en.png)
