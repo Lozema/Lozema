@@ -9,9 +9,9 @@ import { LANGUAGES, scenes, SIZES, THEMES } from '../visual/scenes.mjs';
 
 /* Every scene of the visual check, in both directions, on three sizes, in every theme: no axe finding, no sideways scroll, mirrored layout. */
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-/* Faults in the markup of the framework, which a style sheet cannot repair. The adapted editors of IM-05.3 repair them.
+/* Faults in the markup of the framework, that the adapters of Lozema.Bridge do not repair yet.
    The test also fails when one of these is gone, so that the list stays true. */
-const KNOWN: Record<string, string[]> = { 'bridge-fields': ['aria-valid-attr-value', 'button-name', 'link-name'] };
+const KNOWN: Record<string, string[]> = {};
 
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
@@ -49,9 +49,8 @@ for (const scene of scenes(ROOT))
                 for (const fade of fades) fade.finish();
               }
               const run = (globalThis as unknown as { axe: { run(c: object, o: object): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe.run;
-              /* a disabled button of a toolbar says so only by its class; WCAG asks no contrast of it */
               /* code text in Haly Blue Classic is the one weak color left, see tests/tokens/known-weak-pairs.json */
-              const { violations } = await run({ exclude: ['.tool-button.disabled', ...(mode === 'azure-classic' ? ['code'] : [])] }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
+              const { violations } = await run({ exclude: mode === 'azure-classic' ? ['code'] : [] }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
               const wide = document.documentElement.scrollWidth > innerWidth;
               const title = document.querySelector('h1')!.getBoundingClientRect();
               const text = document.createRange();

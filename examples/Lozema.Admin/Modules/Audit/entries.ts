@@ -1,4 +1,4 @@
-import { toMoment } from '@lozema/core';
+import { daysAsCriteria, isDay, toAddress, type Criteria } from '../Shared/days.ts';
 
 /** One field of an entry, as FieldChange.cs writes it. A value that is left out was empty. */
 export interface FieldChange {
@@ -55,18 +55,10 @@ export const NO_FILTERS: Filters = { q: '', person: null, action: null, type: nu
 /** The filters stand in the address, so a filtered log can be kept, shared and opened again. */
 export function readFilters(address: string): Filters {
   const given = new URLSearchParams(address);
-  const day = (name: string) => (/^\d{4}-\d{2}-\d{2}$/.test(given.get(name) ?? '') ? given.get(name) : null);
+  const day = (name: string) => (isDay(given.get(name)) ? given.get(name) : null);
   return { q: given.get('q') ?? '', person: /^\d+$/.test(given.get('person') ?? '') ? given.get('person') : null, action: given.get('action') || null, type: given.get('type') || null, from: day('from'), to: day('to') };
 }
-export function writeFilters(filters: Filters): string {
-  const set = Object.entries(filters).filter((entry): entry is [string, string] => Boolean(entry[1]));
-  return set.length ? `?${new URLSearchParams(set)}` : '';
-}
-
-type Criteria = unknown[];
-/** The first moment of a day in the zone of the reader, in UTC. Where the clocks change at midnight the day starts an hour later. */
-const startOf = (day: string, zone: string): string => new Date((toMoment(day, '00:00', zone) ?? toMoment(day, '01:00', zone))!).toISOString();
-const dayAfter = (day: string): string => new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+export const writeFilters = (filters: Filters): string => toAddress({ ...filters });
 
 /** What the list service takes. Both days are included. */
 export function toRequest({ q, person, action, type, from, to }: Filters, zone: string): { ContainsText: string; EqualityFilter: Record<string, string>; Criteria?: Criteria } {
@@ -74,9 +66,6 @@ export function toRequest({ q, person, action, type, from, to }: Filters, zone: 
   if (person) equal['UserId'] = person;
   if (action) equal['Action'] = action;
   if (type) equal['RecordType'] = type;
-  const limits: Criteria[] = [];
-  if (from) limits.push([['Time'], '>=', startOf(from, zone)]);
-  if (to) limits.push([['Time'], '<', startOf(dayAfter(to), zone)]);
-  const criteria = limits.length === 2 ? [limits[0], 'and', limits[1]] : limits[0];
+  const criteria = daysAsCriteria('Time', from, to, zone);
   return { ContainsText: q.trim(), EqualityFilter: equal, ...(criteria ? { Criteria: criteria } : {}) };
 }

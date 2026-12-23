@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { Badge, ValueChange, type Tone } from '@lozema/react';
-import { say } from './page.tsx';
+import { say } from '../Shared/page.tsx';
 import { fieldName, valueName, type Entry, type FieldChange, type Names } from './entries.ts';
 
 const TONES: Record<string, Tone> = { Insert: 'success', Update: 'info', Delete: 'danger' };
