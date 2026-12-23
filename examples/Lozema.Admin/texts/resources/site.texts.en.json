@@ -341,7 +341,7 @@
       "OrdersNote": "The list, the steps of an order, cancelling and export work. Opening a row in the list and a phone layout are missing.",
       "PeopleNote": "Accounts, roles and rights work. Invitations by email and a phone layout are missing.",
       "ProductPageNote": "Adding and editing work in both layouts, tabs and classic. Pictures and history are missing, and the proposed fields wait for the owner's decision.",
-      "DashboardNote": "The figures, latest orders, best-selling categories and products to restock are real. The sales chart is missing."
+      "DashboardNote": "The figures, the sales chart, latest orders, best-selling categories and products to restock are real."
     },
     "Shell": {
       "Skip": "Skip to content",
@@ -544,6 +544,14 @@
       "NoOrders": "There are no orders yet.",
       "NoSales": "There are no sales in this period.",
       "EnoughStock": "Every active product has enough stock.",
+      "SalesOverTime": "Sales over the period",
+      "ThisPeriod": "This period",
+      "PeriodBefore": "Period before",
+      "ChartSummary": "Sales of {0} from {1} orders, and {2} in the period before.",
+      "Day": "Day",
+      "WeekFrom": "Week from",
+      "Month": "Month",
+      "Longer": "Show the last 12 months",
       "Failed": "This part could not be shown",
       "Again": "Try again"
     }

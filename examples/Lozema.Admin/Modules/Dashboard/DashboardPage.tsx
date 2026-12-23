@@ -2,18 +2,20 @@
 import { formatMoney, formatNumber, formatPercent } from '@lozema/core';
 import { Badge, Button, Callout, SegmentedControl, Skeleton } from '@lozema/react';
 import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TONES, type Order } from '../Sales/Orders/orders.ts';
 import { CURRENCY, nameIn, STOCK_LOOK, type Product } from '../Sales/Products/products.ts';
 import { ask, inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
 import { growth, ordersOf, PERIODS, readPeriod, type CategorySales, type PageData, type Period, type SalesResponse } from './dashboard.ts';
 
+const SalesChart = lazy(() => import('./SalesChart.tsx'));
 const page = pageData<PageData>();
 const text = (key: string) => say(`Site.Dashboard.${key}`);
 const money = (amount: number) => formatMoney(amount, CURRENCY, reader);
 const count = (value: number) => formatNumber(value, reader);
 const SHOWN = 5;
+const LAST_PERIOD = 'lozema-dashboard-period';
 const PERIOD_TEXT: Record<Period, string> = { 7: text('Week'), 30: stringFormat(text('Days'), 30), 90: stringFormat(text('Days'), 90), 365: text('Year') };
 
 interface Part<Answer> { answer: Answer | null; problem: string | null; retry: () => void }
@@ -57,7 +59,8 @@ function Figure({ name, now, before, show }: { name: string; now: number; before
   );
 }
 
-function OrderParts({ days }: { days: number }) {
+function OrderParts({ period, choose }: { period: Period; choose: (next: Period) => void }) {
+  const days = Number(period);
   const sales = usePart<SalesResponse>('Dashboard/Sales', { Days: days, TimeZone: zone });
   const latest = usePart<ListResponse<Order>>('Sales/Order/List', { Take: SHOWN, Sort: ['OrderDate DESC'] });
   return (
@@ -72,6 +75,16 @@ function OrderParts({ days }: { days: number }) {
           <p className="host-field">{text('NotCounted')} <a href={ordersOf(Points)}>{text('AllOrders')}</a></p>
         </div>
       )}</Shown>
+      {sales.problem ? null : (
+        <Card title={text('SalesOverTime')}>
+          <Shown part={sales}>{answer => (answer.Current.Orders > 0 ? <Suspense fallback={<Skeleton />}><SalesChart sales={answer} period={period} /></Suspense> : (
+            <>
+              <p>{text('NoSales')}</p>
+              {period === '365' ? null : <p><Button size="sm" onClick={() => choose('365')}>{text('Longer')}</Button></p>}
+            </>
+          ))}</Shown>
+        </Card>
+      )}
       <Card title={text('LatestOrders')} link={{ href: 'orders', text: text('AllOrders') }}>
         <Shown part={latest}>{({ Entities = [] }) => Entities.length === 0 ? <p>{text('NoOrders')}</p> : (
           <ul className="host-rows">{Entities.map(order => (
@@ -124,15 +137,15 @@ function Restock() {
 }
 
 function Dashboard() {
-  const [period, setPeriod] = useState(() => readPeriod(location.search));
-  const choose = (next: Period) => { setPeriod(next); history.replaceState(null, '', `${location.pathname}?days=${next}`); };
+  const [period, setPeriod] = useState(() => readPeriod(location.search, localStorage.getItem(LAST_PERIOD)));
+  const choose = (next: Period) => { setPeriod(next); localStorage.setItem(LAST_PERIOD, next); history.replaceState(null, '', `${location.pathname}?days=${next}`); };
   return (
     <>
       <header className="host-record-head">
         <h1>{text('Title')}</h1>
         {page.MaySeeOrders ? <SegmentedControl<Period> label={text('Period')} value={period} onChange={choose} items={PERIODS.map(value => ({ value, text: PERIOD_TEXT[value] }))} /> : null}
       </header>
-      {page.MaySeeOrders ? <OrderParts days={Number(period)} /> : null}
+      {page.MaySeeOrders ? <OrderParts period={period} choose={choose} /> : null}
       {page.MaySeeProducts ? <div className="host-two">{page.MaySeeOrders ? <TopCategories days={Number(period)} /> : null}<Restock /></div> : null}
     </>
   );
