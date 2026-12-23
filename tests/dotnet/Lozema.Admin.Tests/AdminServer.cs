@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
@@ -33,11 +34,13 @@ public sealed partial class AdminServer : IAsyncLifetime
 
     private WebApplicationFactory<Program>? factory;
 
+    /// <summary>More settings, for a server of its own. The shared one has none.</summary>
+    internal IReadOnlyDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
     public TestDatabase Database { get; private set; } = null!;
     public IServiceProvider Services => factory!.Services;
 
     /// <summary>The settings are added last, so they win over a developer's own Lozema_ variables. Tests must never reach that database.</summary>
-    public static WebApplicationFactory<Program> For(string connectionString, bool migrate) =>
+    public static WebApplicationFactory<Program> For(string connectionString, bool migrate, IReadOnlyDictionary<string, string?>? more = null) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(host => host
             .UseEnvironment("Production")
             .ConfigureTestServices(services =>
@@ -55,12 +58,12 @@ public sealed partial class AdminServer : IAsyncLifetime
                 // JobTests starts jobs itself.
                 ["Jobs:Enabled"] = "false",
                 ["Database:MigrateOnStart"] = migrate ? "true" : "false",
-            })));
+            }).AddInMemoryCollection(more ?? new Dictionary<string, string?>())));
 
     public async ValueTask InitializeAsync()
     {
         Database = await TestDatabase.CreateAsync();
-        factory = For(Database.ConnectionString, migrate: true);
+        factory = For(Database.ConnectionString, migrate: true, Settings);
         rowFields ??= Services.GetRequiredService<IRowFieldsProvider>();
         Services.GetRequiredService<FirstAdministrator>().Create(Administrator, Password);
         AddPerson(WithoutRights);
@@ -161,8 +164,8 @@ public sealed partial class AdminServer : IAsyncLifetime
     private static partial Regex Token();
 
     /// <summary>The application has one right so far. The rules about giving rights need a second one.</summary>
-    private sealed class WithTestRight(ITwoLevelCache cache, ITypeSource types) : IPermissionKeyLister
+    private sealed class WithTestRight(ModulePermissionKeys own) : IPermissionKeyLister
     {
-        public IEnumerable<string> ListPermissionKeys(bool includeRoles) => new PermissionKeyLister(cache, types).ListPermissionKeys(includeRoles).Append(OtherRight);
+        public IEnumerable<string> ListPermissionKeys(bool includeRoles) => own.ListPermissionKeys(includeRoles).Append(OtherRight);
     }
 }
