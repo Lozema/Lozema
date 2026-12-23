@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Net.Codecrete.QrCodeGenerator;
 
 namespace Lozema.Admin.Administration;
 
@@ -103,4 +104,7 @@ public sealed record SecondFactorModel(bool IsOn, int CodesLeft, string Username
 {
     /// <summary>The address that an authenticator app on the same phone opens.</summary>
     public string AppAddress => $"otpauth://totp/Lozema:{Uri.EscapeDataString(Username)}?secret={Key}&issuer=Lozema";
+
+    /// <summary>The same address as a picture for the camera of a phone. It is drawn here and stands inside the page, so the key goes to no other server and into no address or log.</summary>
+    public QrCode Picture => QrCode.EncodeText(AppAddress, QrCode.Ecc.Medium);
 }
