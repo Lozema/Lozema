@@ -65,8 +65,8 @@ const lowContrast = (pairs: readonly ColorPair[], mode: string) =>
       document.documentElement.dataset['lzTheme'] = theme;
       const probe = document.body.appendChild(document.createElement('i'));
       type Rgb = [number, number, number];
-      const color = (name: string): Rgb => {
-        const under = name.startsWith('nav-') && name !== 'nav-bg' ? 'nav-bg' : 'header-bg'; // what a see-through color lies on
+      /* A see-through mark lies on the surface of its pair, a see-through surface on the menu or the header. */
+      const color = (name: string, under = name.startsWith('nav-') && name !== 'nav-bg' ? 'nav-bg' : 'header-bg'): Rgb => {
         probe.style.color = `var(--lozema-${name})`;
         const [r = 0, g = 0, b = 0, a = 1] = getComputedStyle(probe).color.match(/[\d.]+/g)!.map(Number);
         if (a === 1) return [r, g, b];
@@ -78,7 +78,7 @@ const lowContrast = (pairs: readonly ColorPair[], mode: string) =>
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
       };
       const out = list.flatMap(([mark, surface, least]) => {
-        const [x, y] = [light(color(mark)), light(color(surface))];
+        const [x, y] = [light(color(mark, surface)), light(color(surface))];
         return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) < least ? [`${mark} on ${surface}`] : [];
       });
       probe.remove();
