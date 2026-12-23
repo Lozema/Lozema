@@ -45,7 +45,7 @@ export default async function start(project: TestProject) {
   const made = fs.mkdtempSync(path.join(os.tmpdir(), 'lozema-modules-'));
   const tool = (...args: string[]) => {
     const r = spawnSync('dotnet', ['run', '--project', path.join(ROOT, 'src/Lozema.Modules.Cli'), '-c', 'Release', '--no-build', '--', ...args], { cwd: made, encoding: 'utf8', timeout: 120_000 });
-    if (r.status !== 0) throw new Error(`lozema-module ${args[0]}: ${r.stderr || r.stdout}`);
+    if (r.status !== 0) throw new Error(`lozema-module ${args[0]}: ${r.stderr}${r.stdout}`);
   };
   const packed = (who: string) => {
     tool('keys', who);
@@ -73,7 +73,7 @@ export default async function start(project: TestProject) {
   const program = path.join(folder, 'Lozema.Admin');
   const command = (...args: string[]) => {
     const r = spawnSync(program, args, { cwd: folder, env, encoding: 'utf8', timeout: 120_000 });
-    if (r.status !== 0) throw new Error(`${args[0]}: ${r.stderr || r.stdout}`);
+    if (r.status !== 0) throw new Error(`${args[0]}: ${r.stderr}${r.stdout}`);
   };
 
   let app: ChildProcess | undefined;
