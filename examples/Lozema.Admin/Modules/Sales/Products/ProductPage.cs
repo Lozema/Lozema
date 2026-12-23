@@ -1,4 +1,5 @@
 using System.Data;
+using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,10 +18,12 @@ public sealed class ProductPageModel
     public bool MayPrice { get; init; }
     public bool MayStock { get; init; }
     public bool MayDelete { get; init; }
+    /// <summary>What the history needs to name its entries. Null for a new product, and for those who may not read the audit log.</summary>
+    public AuditNames? History { get; init; }
 }
 
 [PageAuthorize(ProductPermissions.View)]
-public sealed class ProductPage(ITextLocalizer texts, IPermissionService permissions, ISqlConnections connections) : Controller
+public sealed class ProductPage(ITextLocalizer texts, IPermissionService permissions, ISqlConnections connections, AuditNamesReader names) : Controller
 {
     private const string EditorView = "~/Modules/Sales/Products/ProductPage.cshtml";
 
@@ -50,5 +53,6 @@ public sealed class ProductPage(ITextLocalizer texts, IPermissionService permiss
         MayPrice = permissions.HasPermission(ProductPermissions.Price),
         MayStock = permissions.HasPermission(ProductPermissions.Stock),
         MayDelete = permissions.HasPermission(ProductPermissions.Delete),
+        History = product is not null && permissions.HasPermission(AuditPermissions.Read) ? names.Read() : null,
     };
 }

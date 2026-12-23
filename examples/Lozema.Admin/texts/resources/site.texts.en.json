@@ -385,7 +385,7 @@
       "ProductsNote": "Searching, filters, details, export, and changing the status of several products or deleting them work, on computer and phone.",
       "OrdersNote": "The list, the items and steps of each order, cancelling and export work. What an order does to the stock is not decided yet.",
       "PeopleNote": "Accounts, roles and rights work. Invitations by email are missing.",
-      "ProductPageNote": "Adding and editing work in both layouts, tabs and classic. Pictures and history are missing, and the proposed fields wait for the owner's decision.",
+      "ProductPageNote": "Adding, editing and the history work in both layouts, Tabbed and Classic. Pictures are missing, and the proposed fields wait for the owner.",
       "DashboardNote": "The figures, the sales chart, latest orders, best-selling categories and products to restock are real."
     },
     "Shell": {
@@ -404,6 +404,10 @@
       "Title": "Audit log",
       "Help": "Read only. Secret values are never shown. Times are those of your device.",
       "SearchHint": "Person, record or value",
+      "History": "History",
+      "NoHistory": "The history could not be read",
+      "NothingYet": "No changes are recorded.",
+      "Older": "Show older",
       "AllPeople": "All users",
       "AllActions": "All actions",
       "AllTypes": "All types",

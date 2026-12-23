@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Lozema.Admin.Administration;
+using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Database;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Sales;
@@ -376,6 +377,20 @@ public sealed class SalesTests(AdminServer server)
             using var answer = await person.GetAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
             return answer.StatusCode == HttpStatusCode.OK;
         }
+    }
+
+    [Fact]
+    public async Task The_page_of_one_product_carries_its_history_only_for_those_who_may_read_the_audit_log()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var id = await ProductAsync(admin, await CategoryAsync(admin, "فئة سجل المنتج"), "منتج له سجل");
+        using var editor = await WithRightsAsync("test-editor-no-history", ProductPermissions.View, ProductPermissions.Edit);
+        using var auditor = await WithRightsAsync("test-editor-history", ProductPermissions.View, ProductPermissions.Edit, AuditPermissions.Read);
+        Assert.DoesNotContain("GrantedRights", await PageAsync(editor, $"/products/{id}"), StringComparison.Ordinal);
+        Assert.Contains("GrantedRights", await PageAsync(auditor, $"/products/{id}"), StringComparison.Ordinal);
+        Assert.DoesNotContain("GrantedRights", await PageAsync(admin, "/products/new"), StringComparison.Ordinal);
+
+        static Task<string> PageAsync(HttpClient person, string address) => person.GetStringAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
     }
 
     [Fact]
