@@ -9,8 +9,6 @@ import { LANGUAGES, scenes, SIZES, THEMES } from '../visual/scenes.mjs';
 
 /* Every scene of the visual check, in both directions, on three sizes, in every theme: no axe finding, no sideways scroll, mirrored layout. */
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-/* The colors of Haly Blue Classic are locked, weak ones included. They are listed in tests/tokens/known-weak-pairs.json. */
-const COLORS_LOCKED = new Set(['azure-classic']);
 /* Faults in the markup of the framework, that the adapters of Lozema.Bridge do not repair yet.
    The test also fails when one of these is gone, so that the list stays true. */
 const KNOWN: Record<string, string[]> = {};
@@ -42,7 +40,7 @@ for (const scene of scenes(ROOT))
         await page.addScriptTag({ content: axe });
         for (const theme of THEMES) {
           const found = await page.evaluate(
-            async ([mode, skipColor]) => {
+            async mode => {
               document.documentElement.dataset['lzTheme'] = mode;
               /* A color that fades to its new value is measured at its end. */
               for (let i = 0; i < 20; i++) {
@@ -51,7 +49,8 @@ for (const scene of scenes(ROOT))
                 for (const fade of fades) fade.finish();
               }
               const run = (globalThis as unknown as { axe: { run(c: object, o: object): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe.run;
-              const { violations } = await run({ exclude: [] }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], rules: { 'color-contrast': { enabled: !skipColor } } });
+              /* code text in Haly Blue Classic is the one weak color left, see tests/tokens/known-weak-pairs.json */
+              const { violations } = await run({ exclude: mode === 'azure-classic' ? ['code'] : [] }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
               const wide = document.documentElement.scrollWidth > innerWidth;
               const title = document.querySelector('h1')!.getBoundingClientRect();
               const text = document.createRange();
@@ -60,7 +59,7 @@ for (const scene of scenes(ROOT))
               const atStart = document.dir === 'rtl' ? Math.abs(words.right - title.right) < 2 : Math.abs(words.left - title.left) < 2;
               return [...violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`), ...(wide ? ['sideways scroll'] : []), ...(atStart ? [] : ['the title does not start at the reading side'])];
             },
-            [theme, COLORS_LOCKED.has(theme)] as const,
+            theme,
           );
           for (const id of known) if (found.some(f => f.startsWith(`${id}:`))) seen.add(id);
           problems.push(...found.filter(f => !known.some(id => f.startsWith(`${id}:`))).map(f => `${theme} ${size.name}: ${f}`));

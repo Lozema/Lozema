@@ -175,3 +175,22 @@ test('a chosen box or switch takes the accent, and its own colors only in Haly R
   }
   await page.close();
 });
+
+test('quiet text on a chosen part turns darker in Haly White, and stays as it is in the other themes', async () => {
+  const chosen = ['<div class="lz-drop-over">?</div>', '<div class="lz-cal"><div class="lz-in-range">?</div></div>', '<label class="lz-card-choice"><input type="checkbox" checked>?</label>', '<div class="slick-row checked-row">?</div>', '<div class="slick-highlight-active-row"><div class="slick-row active">?</div></div>', '<div class="slick-row-navigation"><div class="slick-row active">?</div></div>'];
+  const quiet = '<i class="lz-muted">x</i>';
+  const themes = ['lozema-white', 'haly', 'haly-red', 'azure-accessible', 'azure-classic', 'azure-dark', 'contrast'];
+  const page = await open(themes.map(theme => `<section data-lz-theme="${theme}">${quiet}${chosen.map(part => part.replace('?', quiet)).join('')}<div class="slick-row">${quiet}</div></section>`).join(''));
+  const colors = await page.$$eval('section', list => list.map(e => [...e.querySelectorAll('.lz-muted')].map(i => getComputedStyle(i).color)));
+  expect(colors[0]).toEqual(['rgb(110, 110, 110)', ...chosen.map(() => 'rgb(79, 79, 79)'), 'rgb(110, 110, 110)']);
+  for (const others of colors.slice(1)) expect(new Set(others).size).toBe(1);
+  await page.close();
+});
+
+test('the notification count has the official red in Haly Red, and the color of a danger button elsewhere', async () => {
+  const page = await open(['haly-red', 'haly', 'azure-classic'].map(theme => `<div data-lz-theme="${theme}"><b class="lz-count">3</b><i style="background:var(--lozema-danger-action-bg)">x</i></div>`).join(''));
+  const [red, ...others] = await page.$$eval('div', list => list.map(e => [...e.children].map(i => getComputedStyle(i).backgroundColor)));
+  expect(red).toEqual(['rgb(229, 36, 5)', 'rgb(179, 49, 31)']);
+  for (const [count, danger] of others) expect(count).toBe(danger);
+  await page.close();
+});
