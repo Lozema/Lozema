@@ -52,8 +52,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           return range.getBoundingClientRect().left - left;
         });
       };
-      /* Each browser rounds the place of a letter in its own way, by less than a pixel. */
-      const isSame = (here: number[], there: number[]) => here.length === there.length && here.every((x, i) => Math.abs(x - there[i]!) < 1);
+      /* Each browser rounds the place of a letter in its own way, Safari to whole pixels. */
+      const isSame = (here: number[], there: number[]) => here.length === there.length && here.every((x, i) => Math.abs(x - there[i]!) < 1.5);
       const alone = new Map([...document.querySelectorAll<HTMLElement>('.lib-alone > li')].map(li => [li.dataset['value']!, letters(li.firstElementChild!)]));
       const isBefore = (a: Element, b: Element) => (rtl ? box(a).left >= box(b).right - 1 : box(a).right <= box(b).left + 1);
       const problems: string[] = [];
@@ -101,7 +101,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           return range.getBoundingClientRect().left - left;
         });
       };
-      const isSame = (here: number[], there: number[]) => here.length === there.length && here.every((x, i) => Math.abs(x - there[i]!) < 1);
+      const isSame = (here: number[], there: number[]) => here.length === there.length && here.every((x, i) => Math.abs(x - there[i]!) < 1.5);
       const isBefore = (a: Element, b: Element) => (rtl ? box(a).left >= box(b).right - 1 : box(a).right <= box(b).left + 1);
       const found: string[] = [];
       /* Arabic numbers carry a hidden direction mark. */

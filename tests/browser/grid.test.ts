@@ -260,6 +260,8 @@ test.each(['ar', 'en'] as const)('on paper every row is there with all its value
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.evaluate(() => dispatchEvent(new Event('afterprint')));
   expect(await state()).toEqual(before);
+  /* The grid draws its head again a moment after the size of the window has changed. */
+  await page.waitForTimeout(300);
   /* The column that chooses rows has a name for screen readers only. */
   const heads = await page.evaluate(() => {
     document.querySelector('.slick-header-column .slick-column-name')!.innerHTML = '<span class="check-box"><span class="lz-sr">Choose all</span></span>';

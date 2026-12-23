@@ -111,7 +111,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
-  test('both handles of a range can be dragged', async () => {
+  /* Alone, because Firefox lets go of the handle when the mouse is released on any other page. */
+  test('both handles of a range can be dragged', { concurrent: false }, async () => {
     const page = await open('advanced-forms-used', { viewport: { width: 1000, height: 900 } });
     const track = (await page.locator('.lz-slider-pair').boundingBox())!;
     const at = (share: number) => track.x + 10 + (track.width - 20) * (lang === 'ar' ? 1 - share : share);
