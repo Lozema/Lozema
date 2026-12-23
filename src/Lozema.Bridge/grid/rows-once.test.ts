@@ -6,9 +6,9 @@ import { drawRowsOnce } from './rows-once.ts';
 function pair() {
   const drawn: unknown[][] = [];
   let rows: unknown[] = [];
-  const grid = { render: () => void drawn.push(rows) };
+  const grid = { render: () => { drawn.push(rows); } };
   const view = { setItems: (items: unknown[]) => { rows = items; for (let i = 0; i < 3; i++) grid.render(); } };
-  return { grid: { ...grid, getData: () => view } as unknown as Grid, view, drawn, bind: (real: Grid) => { grid.render = () => real.render(); } };
+  return { grid: { ...grid, getData: () => view } as unknown as Grid, view, drawn, bind: (real: Grid) => { grid.render = () => { real.render(); }; } };
 }
 
 test('new rows are drawn once, when all of them are there', () => {
