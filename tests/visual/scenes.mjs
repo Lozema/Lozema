@@ -22,6 +22,8 @@ const sheet = (t, colors) => `
 <div class="x-row"><i class="x-ok">${t.ok}</i><i class="x-bad">${t.bad}</i><i class="x-wait">${t.wait}</i></div>
 <div class="x-colors">${colors.map(c => `<s style="background:var(${c})" title="${c}"></s>`).join('')}</div></main>`;
 const layout = `
+/* what a browser does by itself, written down so that the sheet looks the same with and without the shared base */
+p{margin-block:1em}b{font-weight:700}input{box-sizing:content-box}
 body{margin:0;background:var(--lozema-bg-page);color:var(--lozema-text-primary);font:var(--lozema-body-weight) var(--lozema-body-size)/var(--lozema-body-line) var(--lozema-font)}
 .x-head{display:flex;gap:1rem;padding:.75rem 1rem;background:var(--lozema-header-bg);color:var(--lozema-header-text)}
 main{margin:1rem;padding:1rem;background:var(--lozema-bg-surface);border-radius:var(--lozema-radius-lg);box-shadow:var(--lozema-shadow-card)}
