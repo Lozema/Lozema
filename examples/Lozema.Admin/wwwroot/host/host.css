@@ -83,15 +83,14 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-add { margin-inline-start: auto; }
 .host-grid { flex: 1 1 auto; min-block-size: 20rem; min-inline-size: 0; }
 /* The tools above a table arrive in parts. The table and the tools show together, so that nothing jumps, see tools.tsx. */
-.host-screen:has(.host-waiting) > :is(.host-above, .host-grid) { visibility: hidden; }
+.host-screen:has(.host-waiting, > .host-above:empty) > :is(.host-above, .host-grid, .host-split) { visibility: hidden; }
 .host-filters { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: end; }
 .host-filters > * { flex: 1 1 9.5rem; }
 .host-filters > .host-filter-ends { display: flex; flex: 0 0 auto; gap: var(--lozema-space-2); }
 /* The name of the table is for screen readers: the page shows it above. */
 .host-screen .grid-title { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .host-open { padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; text-decoration: underline; cursor: pointer; }
-/* Measured by FilteredGrid.ts. */
-.host-scroll-bar { position: absolute; overflow: scroll; }
+/* Measured by ListGrid.ts. */
 .slick-cell .host-open { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .host-field { color: var(--lozema-text-secondary); }
 .host-line { display: flex; gap: var(--lozema-space-2); align-items: center; block-size: 100%; min-inline-size: 0; }
@@ -129,11 +128,6 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
   .host-screen .host-grid { padding: 0; border: 0; background: none; box-shadow: none; }
   .host-screen .slick-pg .slick-pg-current { inline-size: 3em; }
 }
-/* A record as a card, on a phone. */
-.slick-row > .slick-cell.host-card-cell { padding-block: var(--lozema-space-2); line-height: 1.625rem; }
-.host-card-cell > div > div { display: flex; gap: var(--lozema-space-3); justify-content: space-between; block-size: 1.625rem; }
-.host-card-cell > div > div > * { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
-.host-card-cell > div > div > :last-child:not(:first-child) { flex: none; }
 .host-tabs-and-tools { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2) var(--lozema-space-3); align-items: center; }
 .host-tabs-and-tools > .host-tabs { min-inline-size: 0; max-inline-size: 100%; }
 .host-tabs-and-tools > .lz-grouping { flex: 1 1 auto; }
@@ -154,6 +148,22 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 @media (min-width: 768px) { .host-many > .lz-filters { row-gap: var(--lozema-space-2); } .host-many > .lz-filters > .lz-query { flex: 1 1 13rem; } }
 /* On a phone the buttons of a list do not fit in one row. */
 .host-above .lz-filter-tools { flex-wrap: wrap; }
+/* A list with one record beside it. Without room for both, the record takes the place of the list. The same width stands in OrdersPage.tsx. */
+.host-split { display: flex; flex: 1 1 auto; gap: var(--lozema-space-4); min-block-size: 20rem; min-inline-size: 0; }
+/* The framework lets the size of a list grow slowly, and its columns would be shared out by the old width. */
+.host-split > .host-grid { transition: none; }
+.host-beside { flex: 1 1 0; box-sizing: border-box; min-inline-size: 0; overflow-y: auto; padding: var(--lozema-space-4); border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-sm); background: var(--lozema-bg-page); }
+.host-beside[hidden] { display: none; }
+.host-beside-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); }
+.host-open-row > .slick-cell { background: var(--lozema-bg-selected); }
+@media (min-width: 1200px) { .host-split:has(> .host-beside:not([hidden])) > .host-grid { flex: 0 0 27rem; } }
+@media (max-width: 1199px) {
+  .host-split:has(> .host-beside:not([hidden])) > .host-grid, .host-screen:has(.host-beside:not([hidden])) > .host-above, .host-screen:has(.host-beside:not([hidden])) .host-add { display: none; }
+  /* The page keeps its heading for screen readers. */
+  .host-screen:has(.host-beside:not([hidden])) > header { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .host-beside { padding: 0; border: 0; background: none; }
+}
+@media (max-width: 767px) { .host-screen:has(.host-beside:not([hidden])) { block-size: auto; } }
 /* The page of one record. */
 .host-record { display: grid; gap: var(--lozema-space-4); max-inline-size: 72rem; margin-inline: auto; padding: var(--lozema-space-4) var(--lozema-space-6); }
 .host-record > p, .host-record-head :is(h1, p) { margin: 0; }
@@ -235,9 +245,16 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-rows li > :first-child { flex: 1 1 6rem; overflow-wrap: anywhere; min-inline-size: 0; }
 .host-rows small { display: block; color: var(--lozema-text-secondary); }
 .host-rows .lz-bar { flex: 1 0 100%; }
+/* The filter of a column stands at the end of its header. Its panel is no part of the header, where a press sorts. */
+.host-column-filter { flex: none; margin-inline-start: auto; font-weight: 400; cursor: auto; }
+/* Beside an order the list has room for the titles only. */
+.host-split:has(> .host-beside:not([hidden])) .host-column-filter { display: none; }
+/* The mark of the order takes room only where there is an order, because the name needs it. */
+.slick-header-column:has(.host-column-filter) .slick-sort-indicator:not(.slick-sort-indicator-asc, .slick-sort-indicator-desc) { display: none; }
+.host-column-filter .lz-pop { color: var(--lozema-text-primary); white-space: normal; user-select: auto; }
 /* On paper: no fields to filter with, nothing scrolls, and cards stand below each other so that none is cut. */
 @media print {
-  :is(.host-filters, .host-query > :not(.lz-query), .lz-query > .lz-field, .host-actions) { display: none; }
+  :is(.host-filters, .host-column-filter, .host-query > :not(.lz-query), .lz-query > .lz-field, .host-actions) { display: none; }
   .lz-main > .host-screen, .lz-main:has(> .host-screen) { display: block; block-size: auto; min-block-size: 0; }
   .host-screen > * + * { margin-block-start: var(--lozema-space-2); }
   .host-full { grid-column: 1 / -1; }

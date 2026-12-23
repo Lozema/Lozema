@@ -8,6 +8,7 @@ One place for everything that waits for the owner. Work goes on around each line
 | Staging: starting `first-data` once, when the owner allows it, on the server as `root`: `sudo -iu lozema-staging lozema/bin/lozema-staging first-data`. It prints new passwords once; they belong in a password manager, never in a chat | Only the sign-in page can be opened on staging | The same pages are tested on PostgreSQL 18 in CI |
 | A mail server for sending | Invitations and the reset of a forgotten password cannot be sent | Outbox, settings and a link to copy |
 | What a cancelled or returned part does to the amount of an order, and whether the customer is told | The total stays, no money is paid back and nobody is told | Stock follows the rules of 2026-12-23 |
+| Whether a draft order is counted as a sale | It is not: the dashboard and the reports count an order from its confirmation on, because a draft reserves nothing either | Nothing waits for this |
 | Which proposed product fields are real (`study/v1/pilot-product-page/docs/REPORT.md`) | They stay out of the database | The 12 confirmed fields work |
 | F-002 confirmed on stored entries | It blocks the Design Freeze | Automatic proof with stored entries |
 | People with real phones, Safari on a Mac, NVDA, VoiceOver and TalkBack | QA-02.1 stays open | Firefox and WebKit are tested automatically |

@@ -17,13 +17,13 @@
       <div class="lz-cards">
         @foreach (var minutes in SystemSettings.SessionLengths)
         {
-          <label class="lz-check lz-card-choice"><input type="radio" class="lz-check-box" name="sessionMinutes" value="@minutes" checked="@(minutes == Model.SessionMinutes)"><span class="lz-check-text">@SystemSettingsTexts.LengthOf(minutes).ToString(Texts)</span></label>
+          <label class="lz-check lz-card-choice"><input type="radio" class="lz-check-box" name="sessionMinutes" value="@minutes" checked="@(minutes == Model.SessionMinutes)"><span class="lz-check-text">@SystemSettingsTexts.LengthOf(minutes).ToString(Texts)@if (minutes == SystemSettingsRow.DefaultMinutes) { <small class="lz-field-hint"> (@SettingsTexts.Default.ToString(Texts))</small> }</span></label>
         }
       </div>
     </fieldset>
     <div>
       <label class="lz-check"><input type="checkbox" role="switch" class="lz-switch" name="needsSecondStep" aria-describedby="step-help" value="true" checked="@Model.NeedsSecondStep"><span class="lz-check-text lz-strong">@SystemSettingsTexts.NeedsSecondStep.ToString(Texts)</span></label>
-      <p class="lz-field-hint" id="step-help">@SystemSettingsTexts.NeedsSecondStepHelp.ToString(Texts)</p>
+      <p class="lz-field-hint" id="step-help">@SystemSettingsTexts.NeedsSecondStepHelp.ToString(Texts) @SystemSettingsTexts.OffByDefault.ToString(Texts)</p>
     </div>
     <partial name="~/Modules/Administration/Account/_PasswordField.cshtml" model='new PasswordField("current", AccountTexts.CurrentPassword, "current-password")' />
     <div><button type="submit" class="lz-btn lz-btn-main">@SystemSettingsTexts.Save.ToString(Texts)</button></div>

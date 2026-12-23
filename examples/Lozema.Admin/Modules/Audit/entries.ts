@@ -1,4 +1,5 @@
 import { allOf, toCriteria, type FieldKind, type ListCriteria } from '@lozema/bridge/lists';
+import { fromMoment } from '@lozema/core';
 import { fieldsOf, NOTHING, type Asked } from '../Shared/conditions.ts';
 import { daysAsCriteria, isDay, toAddress } from '../Shared/days.ts';
 
@@ -14,6 +15,8 @@ export interface FieldChange {
 export interface Entry {
   AuditEntryId: number;
   Time: string;
+  /** Left out when no person did it. */
+  UserId?: number;
   Username?: string;
   Action: string;
   RecordType: string;
@@ -57,23 +60,32 @@ export interface Filters {
   type: string | null;
   from: string | null;
   to: string | null;
+  /** Not null: the entries older than 12 months too. */
+  archive: string | null;
 }
-export const NO_FILTERS: Filters = { q: '', asked: NOTHING, person: null, action: null, type: null, from: null, to: null };
+export const NO_FILTERS: Filters = { q: '', asked: NOTHING, person: null, action: null, type: null, from: null, to: null, archive: null };
 
 /** The filters stand in the address, so a filtered log can be kept, shared and opened again. Without `asked`, which needs the reader of conditions. */
 export function readFilters(address: string): Filters {
   const given = new URLSearchParams(address);
   const day = (name: string) => (isDay(given.get(name)) ? given.get(name) : null);
-  return { q: given.get('q') ?? '', asked: NOTHING, person: /^\d+$/.test(given.get('person') ?? '') ? given.get('person') : null, action: given.get('action') || null, type: given.get('type') || null, from: day('from'), to: day('to') };
+  return { q: given.get('q') ?? '', asked: NOTHING, person: /^\d+$/.test(given.get('person') ?? '') ? given.get('person') : null, action: given.get('action') || null, type: given.get('type') || null, from: day('from'), to: day('to'), archive: given.get('archive') === 'yes' ? 'yes' : null };
 }
-export const writeFilters = ({ q, person, action, type, from, to }: Filters): string => toAddress({ q, person, action, type, from, to });
+export const writeFilters = ({ q, person, action, type, from, to, archive }: Filters): string => toAddress({ q, person, action, type, from, to, archive });
+
+/** Whether the chosen days reach back into the archive, which holds what is older than 12 months. */
+export function daysNeedArchive({ from, to }: Pick<Filters, 'from' | 'to'>, zone: string, now = new Date()): boolean {
+  const today = fromMoment(now.toISOString(), zone).date;
+  const first = from ?? to;
+  return first !== null && first <= `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
+}
 
 /** What the list service takes. Both days are included. */
-export function toRequest({ asked, person, action, type, from, to }: Filters, zone: string): { ContainsText: string; EqualityFilter: Record<string, string>; Criteria?: ListCriteria } {
+export function toRequest({ asked, person, action, type, from, to, archive }: Filters, zone: string): { WithArchive: boolean; ContainsText: string; EqualityFilter: Record<string, string>; Criteria?: ListCriteria } {
   const equal: Record<string, string> = {};
   if (person) equal['UserId'] = person;
   if (action) equal['Action'] = action;
   if (type) equal['RecordType'] = type;
   const criteria = allOf([daysAsCriteria('Time', from, to, zone), toCriteria(asked.filters, KINDS, zone)]);
-  return { ContainsText: asked.text, EqualityFilter: equal, ...(criteria ? { Criteria: criteria } : {}) };
+  return { WithArchive: archive !== null || daysNeedArchive({ from, to }, zone), ContainsText: asked.text, EqualityFilter: equal, ...(criteria ? { Criteria: criteria } : {}) };
 }

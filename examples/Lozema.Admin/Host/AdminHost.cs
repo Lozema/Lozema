@@ -138,6 +138,8 @@ public static class AdminHost
         services.AddSingleton<ProductPictures>();
         services.AddSingleton<DashboardFigures>();
         services.AddSingleton<AuditDays>();
+        services.AddSingleton<AuditRetention>();
+        services.AddSingleton<AuditArchiver>();
         services.AddLozemaThemes();
         services.AddSingleton<Preferences>();
         services.AddSingleton<SavedViews>();
@@ -155,6 +157,7 @@ public static class AdminHost
         services.AddHostedService(provider => provider.GetRequiredService<MissingTexts>());
         services.AddSingleton<IJob, OldSessionsJob>();
         services.AddSingleton<IJob, FoundTextsJob>();
+        services.AddSingleton<IJob>(provider => provider.GetRequiredService<AuditArchiver>());
         services.AddSingleton<JobRunner>();
         services.AddHostedService(provider => provider.GetRequiredService<JobRunner>());
         services.Replace(ServiceDescriptor.Singleton<ITextLocalizer, NotingTextLocalizer>());
@@ -210,6 +213,7 @@ public static class AdminHost
         app.UseComponentLibrary();
         app.UseRouting();
         app.UseRateLimiter();
+        app.UseSessionTime();
         app.UseAuthentication();
         app.UseLozemaLanguage();
         app.UseAuthorization();

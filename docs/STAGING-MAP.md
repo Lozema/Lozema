@@ -34,7 +34,8 @@ The component library and the theme editor stand beside the application, behind 
 | Roles and rights | [/roles](https://staging.lozema.com/roles) | Administration | Rights of a role |
 | Languages and texts | [/texts](https://staging.lozema.com/texts) | Translate | Missing texts, a changed text |
 | System settings | [/settings](https://staging.lozema.com/settings) | Settings | Length of a session, second step for everyone |
-| Background jobs | [/jobs](https://staging.lozema.com/jobs) | Jobs | Two real jobs, their runs, starting one by hand |
+| Background jobs | [/jobs](https://staging.lozema.com/jobs) | Jobs | Three real jobs, their runs, starting one by hand |
+| Company details | [/settings/company](https://staging.lozema.com/settings/company) | Settings | Names, email for answers, a wrong address |
 | Mail server | [/settings/mail](https://staging.lozema.com/settings/mail) | Settings | Server, test letter, letters that wait |
 | Mail server, after a button | /settings/mail/test | Settings | Leads back to the page above |
 | Mail server, after a button | /settings/mail/again | Settings | Leads back to the page above |
@@ -43,6 +44,7 @@ The component library and the theme editor stand beside the application, behind 
 | Parts of modules | /m/parts/{place} | Signed in | Asked for by the home page, the dashboard, products and orders |
 | Files of a module | /m/{module}/files/{version}/{path} | Everyone | Scripts, styles and pictures, nothing secret |
 | Audit log | [/audit](https://staging.lozema.com/audit) | Audit log | Old and new value (F-002), chart by day, export |
+| Audit log retention | [/audit/retention](https://staging.lozema.com/audit/retention) | Audit log and `Audit:Retention` | Period, holds, what stands in the archive |
 | Name and email | [/account/profile](https://staging.lozema.com/account/profile) | Signed in | |
 | Notices | [/account/notices](https://staging.lozema.com/account/notices) | Signed in | What the bell holds, which kinds arrive |
 | Newest notices | /account/notices/latest | Signed in | A part for the bell, not a page |

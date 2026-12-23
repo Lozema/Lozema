@@ -6,8 +6,10 @@ export const PARTS = {
   chart: [4, 3, 2],
   latest: [2, 3, 4],
   status: [2, 3, 4],
+  progress: [2, 3, 4],
   categories: [2, 3, 4],
   restock: [2, 3, 4],
+  enough: [1, 2],
   activity: [2, 3, 4],
 } as const satisfies Record<string, readonly number[]>;
 export type PartKey = keyof typeof PARTS;

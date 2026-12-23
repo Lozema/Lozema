@@ -21,16 +21,19 @@ export function shownIn(content: string): Shown {
   return { address: given.size ? `?${given}` : '', sort };
 }
 
-/** The address with the open view in it, so that a reload shows the same. */
-export function withView(address: string, view: number | null): string {
+/** The address with the open view in it, so that a reload shows the same. What stands beside the list under the name `record` stays open. */
+export function withView(address: string, view: number | null, record?: string): string {
   const given = new URLSearchParams(address);
   if (view) given.set('view', String(view));
+  const open = record && new URLSearchParams(location.search).get(record);
+  if (open) given.set(record, open);
   return given.size ? `?${given}` : '';
 }
 
 /** What the list begins with. Filters in the address come first: they are from a link. Without any, it is the chosen view of the person. */
-export function openingOf(address: string, { Views, First }: ViewsData): Opening {
+export function openingOf(address: string, { Views, First }: ViewsData, record?: string): Opening {
   const given = new URLSearchParams(address);
+  if (record) given.delete(record);
   const named = Views.find(view => String(view.Id) === given.get('view'));
   given.delete('view');
   if (given.size) return { view: named?.Id ?? null, address: `?${given}`, sort: named ? shownIn(named.Content).sort : [] };

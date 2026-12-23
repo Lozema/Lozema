@@ -59,12 +59,12 @@ public static class ModuleStates
     public static readonly LocalText JobsNote = "تعمل المهام في مواعيدها، ويظهر كل تشغيل ونتيجته، ويمكن تشغيلها فورًا.";
     public static readonly LocalText PeopleNote = "تعمل الحسابات والأدوار والصلاحيات والدعوات. تصل الدعوات بالبريد بعد ضبط خادم البريد.";
     public static readonly LocalText AuditLog = "سجل التدقيق";
-    public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده والتصدير ورسم يومي. لم تُقرر مدة الحفظ بعد.";
+    public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده والتصدير ورسم يومي والأرشيف ومدة الحفظ وتعليق الحذف. لا يُحذف أي سجل.";
     public static readonly LocalText ProductPage = "صفحة المنتج";
     public static readonly LocalText ProductPageNote = "تعمل الإضافة والتعديل والصور والسجل بالتخطيطين، تبويبات وكلاسيكي. تنتظر الحقول المقترحة قرار المالك.";
     public static readonly LocalText Texts = "اللغة والنصوص";
     public static readonly LocalText System = "إعدادات النظام";
-    public static readonly LocalText SystemNote = "تعمل مدة الجلسة وإلزام الجميع بالتحقق بخطوتين وإعداد البريد المرسل. تنقصها بيانات المنشأة.";
+    public static readonly LocalText SystemNote = "تعمل مدة الجلسة وإلزام الجميع بالتحقق بخطوتين وبيانات المنشأة وإعداد البريد المرسل.";
     public static readonly LocalText NoticesNote = "تعمل مع اختيار ما يصلك. لا تصل بالبريد قبل ضبط خادم البريد.";
     public static readonly LocalText TextsNote = "تعمل. تظهر النصوص المعدلة على الخوادم الأخرى بعد إعادة تشغيلها.";
 
@@ -88,7 +88,7 @@ public static class ModuleStates
         new(AddOnTexts.Title, ModuleState.Incomplete, "~/modules", AddOnsNote, AddOnPermissions.Manage),
         new(AuditLog, ModuleState.Incomplete, "~/audit", AuditNote, AuditPermissions.Read),
         new(Texts, ModuleState.Incomplete, "~/texts", TextsNote, TextPermissions.Translate),
-        new(System, ModuleState.Incomplete, "~/settings", SystemNote, SettingsPermissions.System),
+        new(System, ModuleState.Ready, "~/settings", SystemNote, SettingsPermissions.System),
     ];
 
     public static LocalText NameOf(ModuleState state) => state switch

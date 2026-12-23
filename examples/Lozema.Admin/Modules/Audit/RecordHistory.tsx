@@ -8,10 +8,10 @@ import { ActionBadge, EntryChange } from './EntryChange.tsx';
 
 const STEP = 20;
 
-/** Who changed one record, newest first, from the audit log. A new `version` of the record reads it again. */
+/** Who changed one record, newest first, from the audit log and its archive. A new `version` of the record reads it again. */
 export const RecordHistory = ({ type, id, ...rest }: { names: Names; type: string; id: number; version: number | undefined }) => <History {...rest} type={type} of={String(id)} />;
 
-/** What one person changed anywhere, newest first. */
+/** What one person changed anywhere, newest first, with the archive. */
 export const PersonHistory = ({ names, id }: { names: Names; id: number }) => <History names={names} of={String(id)} version={undefined} />;
 
 /** Without a `type`, `of` is the person who changed something. */
@@ -21,7 +21,7 @@ function History({ names, type, of, version }: { names: Names; type?: string; of
   const [problem, setProblem] = useState<string | null>(null);
   useEffect(() => {
     let isHere = true;
-    ask<ListResponse<Entry>>('Audit/AuditEntry/List', { EqualityFilter: type ? { RecordType: type, RecordId: of } : { UserId: of }, Take: most }).then(
+    ask<ListResponse<Entry>>('Audit/AuditEntry/List', { EqualityFilter: type ? { RecordType: type, RecordId: of } : { UserId: of }, WithArchive: true, Take: most }).then(
       now => { if (isHere) { setFound(now); setProblem(null); } },
       (error: Error) => { if (isHere) setProblem(error.message); },
     );

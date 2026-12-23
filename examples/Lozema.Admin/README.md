@@ -30,6 +30,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Data:Default:ConnectionString` | The database, for the running application |
 | `Data:Migrations:ConnectionString` | Optional. A second database user that may change tables, used only by migrations |
 | `Database:MigrateOnStart` | On in development. Elsewhere the server refuses to start on a database that is behind |
+| `Audit:ArchiveDaily` | On by default. Once a day a job moves audit entries older than 12 months to the archive; `/jobs` shows each run |
 | `Database:AllowDemoData` | Allows the command `demo-data`. On in development. Never set it for a database with real people |
 | `DataProtection:FolderPath` | Where the keys that protect cookies are kept. Needed when more than one server runs, or people are signed out at each restart. **Keep and back up this folder:** without it the second step of everyone stops working, and only recovery codes help |
 | `UploadSettings:Path` | A folder the application may write to, `App_Data/upload` by default. It is made at the first save, although nothing is uploaded yet |
@@ -43,6 +44,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `migrate-down <version> --accept-data-loss` | Goes back to a version; `0` removes every table and its data |
 | `create-admin <username>` | Creates the first administrator, and refuses when there is one |
 | `second-step-off <username>` | For a person who lost both the phone and the recovery codes, when no other administrator can do it on the page of people. Ends all their sessions |
+| `archive-audit` | Moves audit entries older than 12 months to the archive now, and says how many |
 | `demo-data` | Adds 500 invented people, the roles manager, editor and viewer with their rights, and 68 invented products in 8 categories with 520 orders. Prints one password for `demo-manager`, `demo-editor` and `demo-viewer`, or takes `Lozema_DemoPassword`. A second run finds them, adds nothing and still succeeds. Refuses when the database has other people besides administrators, and always when `ASPNETCORE_ENVIRONMENT` is `Production` |
 
 `/health/live` answers when the process runs. `/health/ready` also needs the database with every migration.
@@ -99,13 +101,21 @@ People can turn on a second step with any authenticator app. They scan a QR code
 
 ## Audit log
 
-`AuditEntries` holds who changed what, when, and each field before and after, written in the transaction of the change. The database refuses to change or remove an entry. `Services/Audit/AuditEntry/List` reads it, with the right `Audit:Read`.
+`AuditEntries` holds who changed what, when, and each field before and after, written in the transaction of the change. `Services/Audit/AuditEntry/List` reads it, with the right `Audit:Read`.
 
 - A row with `DataAuditLog` is logged by the save and delete handlers. A test fails when a saved row lacks it. Code that changes a table with its own SQL calls `AuditLog.Write` itself.
 - Fields that are never sent out (`MinSelectLevel.Never`) are never logged. `Audited(KeepValues = false)` writes that a field changed, without its values; passwords and recovery codes use that.
 - Changes have no names in a language: a screen shows the field in the language of its reader. Moments are in UTC.
 - Not logged: signing in and out, which `Sessions` holds; the chosen language; everything that `demo-data` adds.
 - Entries are never deleted. That is the safe state until the owner decides how long they are kept.
+
+### Archive, period and holds
+
+- **Archive.** Entries older than 12 months move from `AuditEntries` to `AuditArchive`, unchanged and with their numbers. The view `AuditRecords` shows both. List, chart and export read the archive with `WithArchive`, under the same right; the page has the button "With the archive", and turns it on by itself for older days. The history of a record always reads both. A migration that adds a column to one table must add it to the other and make the view again.
+- **Append-only.** Triggers refuse every change, and every removal except one: an entry leaves `AuditEntries` when it is older than 12 months and an equal copy is in the archive. The archive takes only such copies and lets nothing out. The user of the application cannot switch this off, because it does not own the tables; that needs the second database user of `Data:Migrations:ConnectionString`. With one database user for both, that user could.
+- **Period.** `AuditRetention` holds the years for each company, 5 at first, changed at `/audit/retention` with the right `Audit:Retention` beside `Audit:Read`, and the password again. **Nothing deletes an entry.** The page only counts those past the period. Deleting would need a migration that opens the archive, and the owner's own words.
+- **Holds.** A hold in `AuditHolds` keeps entries past their period: the whole log, or one type, one record, one person, some days, or these together. It is released once, with a reason, and never deleted.
+- Every change of the period and of a hold is an entry of the log itself. Entries do not say which company they belong to; there is one company so far.
 
 `tests/browser/data/audit-entries.json` holds entries that this code saved. After a wanted change, write it again with `LOZEMA_WRITE_SAMPLES=1` and the tests of this application.
 
@@ -127,7 +137,7 @@ The layout writes the choices on the `html` element, and styles and scripts read
 
 ## Outgoing email
 
-There is no mail server at the start, and everything else works without one. `/settings/mail` (right `Settings:System`) takes the server, the protection of the connection, the account and the sender. The password is encrypted, is never shown again, and is forgotten when the server, port, protection or username changes, so nobody can send it to another server.
+There is no mail server at the start, and everything else works without one. `/settings/mail` (right `Settings:System`) takes the server, the protection of the connection, the account and the sender. Answers go to the contact email of `/settings/company`, or to the sender without one. The password is encrypted, is never shown again, and is forgotten when the server, port, protection or username changes, so nobody can send it to another server.
 
 - `MailOutbox.Add` writes a letter in the transaction of its reason, so a letter exists only when the change was saved. Texts and links of a letter are encrypted in the table and removed once it left.
 - `MailDelivery` looks every 15 seconds and tries again after 1, 5, 30, 120 and 480 minutes. Then the letter is marked as failed, and the page has a button to try again.
@@ -144,6 +154,8 @@ There is no mail server at the start, and everything else works without one. `/s
 ## Activity of one person
 
 `/people/{id}/activity` (right `Administration:Security`) shows the sign-ins and sessions of the last 90 days, and with `Audit:Read` also what the person changed and what was changed in the account. `PersonSession/End` ends one session or all of them by the rules of `AccessRules`, and writes it to the audit log. The page gets a hash of each session, never its id. Failed sign-ins are not kept; the log of the server says when an address was blocked for too many of them.
+
+Two minutes before a session ends, every page says so and offers to stay signed in. `GET /account/session` tells the seconds that are left and does not count as use (`Host/Identity/SessionTime.cs`); `POST` to the same address does. After the end the page stays open with everything that was typed.
 
 ## Notices
 
@@ -199,6 +211,7 @@ The tables have the fields of today's product and order pages and no others. A f
 - **Two people, one record.** `Update` must send the `Version` that was read. When somebody saved in between, the answer is the error `ConcurrencyConflict` and nothing is saved; `Retrieve` then has `LastChangedBy` and `LastChanged`. For a product, `IgnoreConcurrencyVersion` overwrites on purpose. An order has no such way.
 - **Several products at once.** `SetStatus` and `Delete` take up to 100 products. The ones that are refused come back in `Failed` with the reason, and the others are done. To undo a status change, send `Changed` back with `Status` and `WasStatus` swapped.
 - **Import from Excel and CSV** (`ProductImport.cs`, `Host/Services/ImportFiles.cs`). The code of a product says which one a row means: a known code changes the product, a new one adds it. An empty cell changes nothing. The quantity counts only for a new product, as its first movement; a row with another quantity for a product that exists is refused, because the file may be older than the last sale. A check does all that the import does and takes it back, so both give the same answer. A bad row is named and left out, and the others are saved. At most 2,000 rows and 5 MB; formulas are not worked out; the file stays in the memory of the server for at most half an hour, for that person only.
+- A press on an order number in `/orders` opens the order beside the list, with all its steps, and `?order=10758` in the address opens it again. Below 1200px the order takes the place of the list. The page `/orders/{number}` shows the same (`OrderView.tsx`).
 - A product in an open order is not deleted. The lines of finished orders stay and lose only the link to the product.
 - `Order/SaveDraft` writes a new order as a draft, or changes a draft: customer, payment and up to 100 products. The server takes the price and the tax from the product and works out the total; a product that is in the draft already keeps its price. The same `RequestId` makes one order, however often it arrives. The pages are `/orders/new` and `/orders/{number}/edit`.
 - After its confirmation an order is changed only by its steps.
@@ -239,7 +252,8 @@ Each part has its own service, so one can fail, or be refused, without the other
 | --- | --- | --- |
 | `Sales` | `Orders:View` | Orders, total with tax and average, for the period and the one before, and the points of the chart |
 | `TopCategories` | `Orders:View` and `Products:View` | The six categories that sold most, before tax. Lines of deleted products are left out |
-| `Restock` | `Products:View` | Products on sale that are out of stock or below their limit |
+| `Progress` | `Orders:View` | How many orders of the period were placed, confirmed, packed, shipped and delivered. An order that has gone further counts for every step before |
+| `Restock` | `Products:View` | Products on sale, and how many of them are out of stock or below their limit |
 
 - `Days` is 7, 30, 90 or 365, and the period ends today. A year is this month and the eleven before it, so its bars add up to its total.
 - `TimeZone` is required, such as `Asia/Riyadh`: it decides when a day begins. `Start` and `End` in the answer open the list of orders with the same period.
@@ -271,3 +285,9 @@ A job is a class with `IJob` in `Host/Jobs/`, registered with `AddSingleton<IJob
 ## Dashboard
 
 The dashboard is a row of parts, each with a width in quarters of the page. A new part needs three lines: its key and widths in `board.ts`, its right in `DashboardBoards.cs`, and how it looks in `OnePart` of `DashboardPage.tsx`. A part loads and fails alone. The server stores what a person arranged and leaves out a part whose right is gone; without an own arrangement everyone has the standard one.
+
+The parts "Progress of orders" and "Products with enough stock" are not in the standard arrangement; a person adds them. The list of products to restock measures what is available against the alert limit of each product. The dial of enough stock has no colors for good and bad, because nobody has said how many products are too few.
+
+## Filters in the headers of a list
+
+`ListColumnFilters` in `Modules/Shared/tools.tsx` puts a filter into the header of each column of numbers, dates or choices. It writes its condition into the search field, so the address and saved views keep it like a typed one. Columns of text have none, because the search field finds text and a title needs the room at 1280 pixels. A phone shows cards without headers, and the list of stock movements has too many columns: there conditions are typed. A list that wants them passes its grid (`ListGrid`), its fields and what is asked; a column whose field has another name than its condition says so in `conditionOf`.

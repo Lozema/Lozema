@@ -2,6 +2,9 @@
   "Controls": {
     "Pager": {
       "PageStatus": "Records {from}-{to} of {total}"
+    },
+    "ImageUpload": {
+      "FailedScan": "The file could not be checked for viruses, so it was not uploaded. Try again, and tell an administrator if it happens again."
     }
   },
   "Db": {
@@ -20,6 +23,26 @@
         "Time": "Time",
         "UserId": "User ID",
         "Username": "User"
+      },
+      "AuditRetention": {
+        "CompanyId": "Company",
+        "EntityPlural": "Audit log retention",
+        "EntitySingular": "Audit log retention",
+        "Years": "Retention period in years"
+      },
+      "AuditHold": {
+        "AuditHoldId": "ID",
+        "EntityPlural": "Retention holds",
+        "EntitySingular": "Retention hold",
+        "FromTime": "From time",
+        "Reason": "Reason",
+        "RecordId": "Record ID",
+        "RecordType": "Record type",
+        "ReleaseReason": "Reason for the release",
+        "ReleasedDate": "Released",
+        "ToTime": "Until time",
+        "UserId": "Changes by",
+        "Username": "Changes by"
       }
     },
     "Administration": {
@@ -198,7 +221,8 @@
         "InsertDate": "Created",
         "InsertUserId": "Created by",
         "UpdateDate": "Last changed",
-        "UpdateUserId": "Last changed by"
+        "UpdateUserId": "Last changed by",
+        "ContactEmail": "Contact email"
       },
       "MailSettings": {
         "EntityPlural": "Mail server",
@@ -276,6 +300,7 @@
     "Modules:Manage": "Install, turn on and remove modules. An installed module can do everything the application can.",
     "Audit:": "Audit log",
     "Audit:Read": "See the audit log",
+    "Audit:Retention": "Retention and holds of the audit log",
     "Administration:": "Administration",
     "Administration:Security": "Users, roles and permissions",
     "Jobs:": "Scheduled jobs",
@@ -459,7 +484,8 @@
       "Save": "Save settings",
       "Saved": "The settings are saved.",
       "SetUpNow": "Two-factor is required for every user. Turn it on to continue.",
-      "CannotTurnOff": "Two-factor is required for every user, so it cannot be turned off."
+      "CannotTurnOff": "Two-factor is required for every user, so it cannot be turned off.",
+      "OffByDefault": "Default: off."
     },
     "Settings": {
       "Appearance": "Appearance",
@@ -512,11 +538,11 @@
       "ProductPage": "Product page",
       "Texts": "Language and texts",
       "System": "System settings",
-      "SystemNote": "The session length, two-factor for everyone and outgoing email work. Company details are missing.",
+      "SystemNote": "The session length, two-factor for everyone, company details and outgoing email work.",
       "TextsNote": "Works. Other servers show changed texts after a restart.",
       "AuditLog": "Audit log",
       "AddOnsNote": "Installing, updating, going back to an older version, turning on and off, and removing signed modules work. Isolation is not built yet.",
-      "AuditNote": "Works, with filters and the values before and after a change, with export and a chart by day. How long entries are kept is not decided yet.",
+      "AuditNote": "Works, with filters, the values before and after a change, export, a chart by day, the archive, the retention period and holds. No entry is deleted.",
       "ProductsNote": "Searching, filters, details, export, import from Excel and CSV, and changing the status of several products or deleting them work, on computer and phone.",
       "OrdersNote": "The list, the export and the steps of an order work, with reserved stock, shipping, cancelling and returns in whole or in part. The customer is not told and no money is paid back yet.",
       "PeopleNote": "Accounts, roles, rights and invitations work. Invitations leave by email once a mail server is set.",
@@ -688,6 +714,7 @@
       "AllTypes": "All types",
       "From": "From",
       "To": "To",
+      "WithArchive": "With the archive",
       "Refresh": "Refresh",
       "Field": "Field",
       "Change": "Change",
@@ -699,6 +726,54 @@
       "Day": "Day",
       "Entries": "Entries",
       "Close": "Close"
+    },
+    "Retention": {
+      "Title": "Audit log retention",
+      "Help": "No entries are deleted for now. The retention period only shows which entries have reached its end.",
+      "Back": "Audit log",
+      "Period": "Retention period",
+      "PeriodHelp": "Counted from the time of each entry. Every change of it is recorded in the audit log.",
+      "OneYear": "1 year",
+      "TwoYears": "2 years",
+      "Years": "{0} years",
+      "Save": "Save period",
+      "Saved": "The period is saved.",
+      "Stored": "Stored entries",
+      "Recent": "Last 12 months",
+      "Archived": "In the archive",
+      "Oldest": "Oldest entry",
+      "Ended": "Past the period",
+      "Held": "Past the period and on hold",
+      "Holds": "Retention holds",
+      "HoldsHelp": "A hold keeps the entries it covers after their period ends, until it is released.",
+      "NoHolds": "There are no holds.",
+      "Place": "New hold",
+      "PlaceNow": "Place hold",
+      "Placed": "The hold is in force.",
+      "ScopeHelp": "Leave empty what you do not need. A hold with only a reason covers the whole log.",
+      "Reason": "Reason",
+      "AnyType": "All types",
+      "AnyPerson": "All users",
+      "PersonHint": "Entries caused by this user",
+      "WholeLog": "The whole log",
+      "ByPerson": "Changes by {0}",
+      "Since": "From {0}",
+      "Until": "Until {0}",
+      "PlacedBy": "Placed by {0} on {1}",
+      "ReleasedBy": "Released by {0} on {1}",
+      "InForce": "In force",
+      "Released": "Released",
+      "Release": "Release hold",
+      "ReleaseHelp": "A released hold cannot be put back, but you can place a new one. This deletes no entry.",
+      "ReleaseDone": "The hold is released.",
+      "Cancel": "Cancel",
+      "ReasonNeeded": "Write the reason, in at most 500 characters.",
+      "RecordNeedsType": "Choose the record type together with its ID.",
+      "PeriodEndsFirst": "The period must end after it begins.",
+      "Job": "Archive the audit log",
+      "JobAbout": "Moves entries older than 12 months to the archive. It deletes no entry.",
+      "JobResult": "Entries moved: {0}",
+      "HoldGone": "This hold was released already, or never existed."
     },
     "AuditActions": {
       "ModuleInstall": "Installed a module",
@@ -766,6 +841,8 @@
       "Exempt": "Exempt",
       "Chosen": "Selected: {0}",
       "ChooseAll": "Select all",
+      "PriceHint": "Double-click the price or press F2 to change it in place.",
+      "PriceNow": "Somebody else changed this product. Its price is now {0}. Save again to use your price.",
       "ChooseNone": "Clear selection",
       "SetStatus": "Change status",
       "Changed": "Products with a new status: {0}",
@@ -827,6 +904,7 @@
       "Undo": "Undo",
       "Reload": "Show the latest version",
       "NotSaved": "The status was not saved",
+      "OpenPage": "Page of the order",
       "ShowLines": "Items of order {0}",
       "AllResults": "Total of all results",
       "Confirm": "Confirm order",
@@ -1029,6 +1107,13 @@
       "Before": "Period before: {0}",
       "NotCounted": "Cancelled orders are not counted.",
       "ByStatus": "Orders by status",
+      "Progress": "Progress of orders",
+      "Placed": "All orders",
+      "NotYet": "Not there yet:",
+      "Enough": "Products with enough stock",
+      "OfActive": "Of the active products",
+      "OfLimit": "Available, of the alert limit",
+      "NoProducts": "There are no active products.",
       "Activity": "Latest changes",
       "AllActivity": "Audit log",
       "NoActivity": "No changes yet.",
@@ -1221,7 +1306,8 @@
       "Expired": "Expired",
       "TryAgain": "Try again",
       "WillTryAgain": "The message will be sent again within a minute if sending is on.",
-      "CannotTryAgain": "This message can no longer be sent."
+      "CannotTryAgain": "This message can no longer be sent.",
+      "PortHint": "Default: {0}."
     },
     "Activity": {
       "Title": "Sign-ins, sessions and changes",
@@ -1285,7 +1371,7 @@
       "Kept": "Kept for 90 days.",
       "Older": "Show older",
       "Choose": "Choose notifications",
-      "ChooseHelp": "Only for you.",
+      "ChooseHelp": "Only for you. Default: in the app only.",
       "Event": "Event",
       "InApp": "In the app",
       "ByEmail": "Email",
@@ -1309,6 +1395,21 @@
       "TooLong": "The text is longer than {0} characters.",
       "TwiceInFile": "The code is in the file twice, also in row {0}.",
       "UnknownStatus": "Unknown status. Possible values: {0}."
+    },
+    "Company": {
+      "Title": "Company details",
+      "Help": "Affects every user.",
+      "ArabicName": "Company name in Arabic",
+      "ArabicNameHint": "Shown in Arabic emails.",
+      "EnglishName": "Company name in English",
+      "EnglishNameHint": "Shown in English emails. If empty, the Arabic name is shown.",
+      "ContactEmail": "Contact email",
+      "ContactEmailHint": "Replies to emails of the system arrive here. If empty, they go to the sender address.",
+      "Currency": "Currency",
+      "CurrencyValue": "Saudi riyal (SAR)",
+      "CurrencyHint": "Fixed, because prices and orders are stored in it.",
+      "NameNeeded": "Enter the company name in Arabic.",
+      "NameTooLong": "The company name is longer than 200 characters."
     }
   },
   "Enums": {
@@ -1371,11 +1472,6 @@
         "English": "English",
         "State": "State"
       }
-    }
-  },
-  "Controls": {
-    "ImageUpload": {
-      "FailedScan": "The file could not be checked for viruses, so it was not uploaded. Try again, and tell an administrator if it happens again."
     }
   }
 }

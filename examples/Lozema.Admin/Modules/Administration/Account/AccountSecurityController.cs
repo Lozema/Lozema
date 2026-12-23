@@ -19,6 +19,10 @@ public sealed class AccountSecurityController(IAccountSessionManager sessions, P
     [HttpGet("sessions")]
     public IActionResult Sessions() => View(Folder + "Sessions.cshtml", new SessionsModel(sessions.ListActive(UserId), User.GetSessionId()));
 
+    /// <summary>"Stay signed in": the check of the sign-in noted the use already. Answers with the time that is left now.</summary>
+    [HttpPost("session"), AllowDuringAccountSetup, ValidateAntiForgeryToken]
+    public IActionResult Stay([FromServices] SessionStore store) => Json(new { secondsLeft = store.SecondsLeft(User.GetSessionId()!) });
+
     /// <summary>Only a session of the same person can be ended. Any other id gets the answer of one that does not exist.</summary>
     [HttpPost("sessions/end"), ValidateAntiForgeryToken]
     public IActionResult End([FromForm] string? sessionId) =>
