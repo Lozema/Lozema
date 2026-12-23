@@ -162,6 +162,17 @@
         "NeedsSecondStep": "Two-factor for everyone",
         "SessionMinutes": "Session length without activity, in minutes",
         "SystemSettingsId": "ID"
+      },
+      "Company": {
+        "ArabicName": "Arabic name",
+        "CompanyId": "ID",
+        "EnglishName": "English name",
+        "EntityPlural": "Companies",
+        "EntitySingular": "Company",
+        "InsertDate": "Created",
+        "InsertUserId": "Created by",
+        "UpdateDate": "Last changed",
+        "UpdateUserId": "Last changed by"
       }
     },
     "Texts": {
