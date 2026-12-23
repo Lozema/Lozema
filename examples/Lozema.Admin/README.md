@@ -51,6 +51,12 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Migrations/` | Numbered changes of the database, each with a way back |
 | `Modules/Administration/` | Accounts, roles and rights |
 
+## Languages
+
+Arabic is the default and is what every page falls back to. The server chooses the language before it draws a page: the choice saved with the account, then the cookie, then Arabic. The language of the browser is not used. `lang` and `dir` come from the server, and no script sets them.
+
+Arabic texts are written in the code, next to what they describe; `Host/SourceLanguage.cs` tells the framework so. `texts/resources/site.texts.ar.json` holds only the names of columns that come from the framework. English is in `site.texts.en.json` beside it, and a test fails when a text is missing in either language. Dates are Gregorian and day first, with the digits 0 to 9, in both languages.
+
 ## Rules
 
 - Rights come from roles. The role `administrator` has every right; no username is special.
