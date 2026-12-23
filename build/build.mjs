@@ -66,6 +66,7 @@ async function buildAdmin() {
   const out = path.join(dir, 'wwwroot/pages');
   fs.rmSync(out, { recursive: true, force: true });
   const pages = fs.readdirSync(path.join(dir, 'Modules'), { recursive: true }).filter(file => file.endsWith('Page.ts'));
+  if (!pages.length) return;
   const fromPage = {
     name: 'framework-from-page',
     setup(build) {
@@ -76,7 +77,7 @@ async function buildAdmin() {
   await esbuild.build({ ...shared, entryPoints: pages.map(file => path.join(dir, 'Modules', file)), outbase: path.join(dir, 'Modules'), outdir: out, format: 'esm', splitting: true, chunkNames: 'shared/[name]-[hash]', minify: true, plugins: [fromPage] });
 }
 
-const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildExamples, 'docs/library/examples/main.tsx'], [buildBridge, 'src/Lozema.Bridge/index.css'], [buildAdmin, 'examples/Lozema.Admin/Modules/Texts/TextPage.ts']];
+const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildExamples, 'docs/library/examples/main.tsx'], [buildBridge, 'src/Lozema.Bridge/index.css'], [buildAdmin, 'examples/Lozema.Admin/package.json']];
 if (only !== '--dotnet') for (const [build, file] of web) if (fs.existsSync(path.join(ROOT, file))) await build();
 if (only !== '--web' && fs.existsSync(path.join(ROOT, 'Lozema.slnx'))) execFileSync('dotnet', ['build', 'Lozema.slnx', '-c', 'Release', '--nologo'], { cwd: ROOT, stdio: 'inherit' });
 console.log('build: done');

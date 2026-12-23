@@ -5,7 +5,9 @@ It replaces no widget and holds no code of the paid edition.
 
 ## Use
 
-A Razor page of an application that references `Lozema.Bridge.csproj` writes `<partial name="_LozemaBridge" />` in its head, after the link to `lozema-core.css`. It loads everything below in the right order, with the texts, dates and numbers of the page's language. `examples/Lozema.Admin/Modules/Texts/` is a complete screen.
+A Razor page of an application that references `Lozema.Bridge.csproj` writes `<partial name="_LozemaBridge" />` in its head, after the link to `lozema-core.css`. It loads everything below in the right order, with the texts, dates and numbers of the page's language.
+
+The script of a screen of `examples/Lozema.Admin` is `Modules/<name>/<Name>Page.ts`. `node build/build.mjs` makes `wwwroot/pages/<name>/<Name>Page.js` of it, which the page loads as a module.
 
 Without the partial:
 
