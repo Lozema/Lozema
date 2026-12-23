@@ -51,7 +51,7 @@ public static class ModuleStates
     public static readonly LocalText AuditLog = "سجل التدقيق";
     public static readonly LocalText AuditNote = "يعمل بالتصفية والقيم قبل التغيير وبعده والتصدير ورسم يومي. لم تُقرر مدة الحفظ بعد.";
     public static readonly LocalText ProductPage = "صفحة المنتج";
-    public static readonly LocalText ProductPageNote = "تعمل الإضافة والتعديل والسجل بالتخطيطين، تبويبات وكلاسيكي. تنقصها الصور، وتنتظر الحقول المقترحة قرار المالك.";
+    public static readonly LocalText ProductPageNote = "تعمل الإضافة والتعديل والصور والسجل بالتخطيطين، تبويبات وكلاسيكي. تنتظر الحقول المقترحة قرار المالك.";
     public static readonly LocalText Texts = "اللغة والنصوص";
     public static readonly LocalText System = "إعدادات النظام";
     public static readonly LocalText SystemNote = "تعمل مدة الجلسة وإلزام الجميع بالتحقق بخطوتين. تنقصها بيانات المنشأة والإشعارات، ولا صفحة تستخدمها بعد.";

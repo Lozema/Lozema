@@ -290,11 +290,11 @@
       "InvalidTax": "The tax is 15% or exempt.",
       "InvalidQuantity": "The quantity is zero or more.",
       "InOpenOrder": "The product is used in an open order.",
-      "NotAPicture": "The file is not a whole picture. Use PNG, JPG or WebP.",
+      "NotAPicture": "The file is not a complete image. Use PNG, JPG or WebP.",
       "PictureTooLarge": "The file is larger than 5 MB.",
-      "PictureTooWide": "The picture is more than 8000 pixels wide or high.",
-      "TooManyPictures": "A product has at most {0} pictures.",
-      "PicturesChanged": "The pictures of the product have changed. Reload the page, then arrange them.",
+      "PictureTooWide": "The image is more than 8000 pixels wide or high.",
+      "TooManyPictures": "A product has at most {0} images.",
+      "PicturesChanged": "The images of the product have changed. Reload the page, then arrange them.",
       "StatusChanged": "The status has changed since it was last shown.",
       "InvalidStep": "The order cannot be moved to this status."
     },
@@ -390,7 +390,7 @@
       "ProductsNote": "Searching, filters, details, export, and changing the status of several products or deleting them work, on computer and phone.",
       "OrdersNote": "The list, the items and steps of each order, cancelling and export work. What an order does to the stock is not decided yet.",
       "PeopleNote": "Accounts, roles and rights work. Invitations by email are missing.",
-      "ProductPageNote": "Adding, editing and the history work in both layouts, Tabbed and Classic. Pictures are missing, and the proposed fields wait for the owner.",
+      "ProductPageNote": "Adding, editing, images and the history work in both layouts, Tabbed and Classic. The proposed fields wait for the owner.",
       "DashboardNote": "The figures, the sales chart, latest orders, best-selling categories and products to restock are real."
     },
     "Shell": {
@@ -446,8 +446,8 @@
       "GrantedRights": "Permission given",
       "RefusedRights": "Permission refused",
       "RecoveryCodes": "Recovery codes",
-      "Pictures": "Pictures",
-      "PictureOrder": "Order of the pictures",
+      "Pictures": "Images",
+      "PictureOrder": "Order of the images",
       "ExportedRecords": "Records exported",
       "ExportFormat": "File type"
     },
@@ -496,7 +496,13 @@
       "ConflictMerged": "That change is shown here now, and what you typed is kept. Check it, then save.",
       "ConflictBoth": "You both changed: {0}. Your values are shown, and saving replaces the others.",
       "DeleteOne": "Delete {0}?",
-      "KeepOne": "Keep product"
+      "KeepOne": "Keep product",
+      "Pictures": "Images",
+      "PicturesOf": "Images of {0}",
+      "PicturesHelp": "The first image is the main one. Every change here is saved at once.",
+      "PicturesLater": "Save the product first, then add its images.",
+      "NoPictures": "The images could not be read",
+      "NotSent": "The image did not reach the server. Try again."
     },
     "Orders": {
       "Title": "Orders",

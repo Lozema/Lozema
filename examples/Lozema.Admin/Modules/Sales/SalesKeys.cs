@@ -180,4 +180,10 @@ public static class ProductTexts
     public static readonly LocalText ConflictBoth = "غيّرتما معًا: {0}. تظهر قيمك أنت، والحفظ يستبدل القيم الأخرى.";
     public static readonly LocalText DeleteOne = "حذف {0}؟";
     public static readonly LocalText KeepOne = "إبقاء المنتج";
+    public static readonly LocalText Pictures = "الصور";
+    public static readonly LocalText PicturesOf = "صور {0}";
+    public static readonly LocalText PicturesHelp = "الصورة الأولى هي الرئيسية. يُحفظ كل تغيير هنا فورًا.";
+    public static readonly LocalText PicturesLater = "احفظ المنتج أولًا، ثم أضف صوره.";
+    public static readonly LocalText NoPictures = "تعذرت قراءة الصور";
+    public static readonly LocalText NotSent = "لم تصل الصورة إلى الخادم. حاول مرة أخرى.";
 }
