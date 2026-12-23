@@ -137,6 +137,36 @@ jobs:
         if: always()
         with: { name: pictures, path: artifacts/visual, retention-days: 14, if-no-files-found: ignore }
 
+  application:
+    name: The application in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: lozema_test
+          POSTGRES_PASSWORD: only-for-this-test-run
+          POSTGRES_DB: lozema_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lozema_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      LOZEMA_TEST_DATABASE: Host=localhost;Port=5432;Database=lozema_test;Username=lozema_test;Password=only-for-this-test-run
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with: { global-json-file: global.json }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: dotnet restore Lozema.slnx --locked-mode
+      - run: pnpm build
+      - run: dotnet publish examples/Lozema.Admin -c Release --no-restore -o artifacts/staging
+      - run: pnpm test:app
+
   approved-preview:
     name: Approved preview still builds and passes its rules
     runs-on: ubuntu-latest
@@ -161,7 +191,7 @@ jobs:
   staging:
     name: Deploy to staging
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.STAGING_HOST != ''
-    needs: [rules, security, build, browser, approved-preview]
+    needs: [rules, security, build, browser, application, approved-preview]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency: { group: staging, cancel-in-progress: false }
