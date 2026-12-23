@@ -15,8 +15,7 @@
             [("false", SettingsTexts.Off), ("true", SettingsTexts.On)]),
     };
 }
-<main class="host-page">
-  <p><a href="~/">@HostTexts.Home.ToString(Texts)</a></p>
+<div class="host-page">
   <h1>@SettingsTexts.Appearance.ToString(Texts)</h1>
   <p>@SettingsTexts.AppearanceHelp.ToString(Texts)</p>
   @foreach (var choice in chosen)
@@ -42,4 +41,4 @@
       <button type="submit" aria-label="@SettingsTexts.Save.ToString(Texts): @choice.Title.ToString(Texts)">@SettingsTexts.Save.ToString(Texts)</button>
     </form>
   }
-</main>
+</div>

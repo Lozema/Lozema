@@ -55,15 +55,26 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `Migrations/` | Numbered changes of the database, each with a way back |
 | `Modules/Administration/` | Accounts, roles and rights |
 | `Modules/Audit/` | Who changed what |
+| `Modules/Texts/` | The texts of the interface in both languages, and what is missing |
 | `Modules/Sales/` | Products, categories and orders |
 | `Modules/Settings/` | What each person chose: theme, table density, page layout |
 | `Modules/Dashboard/` | The figures of the dashboard |
+
+## A page in the menu
+
+Every page of a signed-in person stands in the header and side menu of `Host/Views/_Shell.cshtml`, so a view writes only its content and no `<main>`. Its line in `Host/MainMenu.cs` puts it into the menu, with an icon and the right that it asks for; a test opens each of them. The theme and the closed menu are saved with the account by `wwwroot/host/shell.js`. Icons come from `@LozemaIcons.Of("name")`.
 
 ## Languages
 
 Arabic is the default and is what every page falls back to. The server chooses the language before it draws a page: the choice saved with the account, then the cookie, then Arabic. The language of the browser is not used. `lang` and `dir` come from the server, and no script sets them.
 
 Arabic texts are written in the code, next to what they describe; `Host/SourceLanguage.cs` tells the framework so. `texts/resources/site.texts.ar.json` holds only the names of columns that come from the framework. English is in `site.texts.en.json` beside it, and a test fails when a text is missing in either language. Dates are Gregorian and day first, with the digits 0 to 9, in both languages.
+
+### Changing texts in the application
+
+People with the right `Texts:Translate` change the texts of the interface without a new version. A changed text is saved in `SavedTexts` and written to the audit log. Emptying it brings back the one that comes with the application. The places that the code fills in, such as `{0}`, must stay, and an HTML tag must be one that the shipped text has, letter for letter. The change shows at the next page of the server that saved it; **other servers show it after a restart**.
+
+When a page needs a text that its language does not have, it shows the other language, and the text is noted once in `MissingTexts` and in the server log. Texts that only scripts use are not noted, but the list of missing texts holds them too, because it compares the two languages.
 
 ## Database changes
 
