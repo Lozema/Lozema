@@ -1,4 +1,9 @@
 {
+  "Controls": {
+    "Pager": {
+      "PageStatus": "السجلات {from}-{to} من {total}"
+    }
+  },
   "Db": {
     "Administration": {
       "Role": {

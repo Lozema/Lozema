@@ -18,16 +18,19 @@ export interface PivotTableProps {
   fields: readonly PivotField[];
   value: PivotLayout;
   onChange: (value: PivotLayout) => void;
+  /** When a server has already added up the records: the field that says how many a row stands for, and what they are called, such as "Number of orders". */
+  count?: { field: string; title: string } | undefined;
   /** Writes a sum, such as an amount of money. `measure` is `null` for a count. */
   format?: ((value: number, measure: string | null) => string) | undefined;
 }
 
 /** Summarizes records by one or two fields down and one across. The person chooses the fields. */
-export function PivotTable({ label, records, fields, value, onChange, format }: PivotTableProps) {
+export function PivotTable({ label, records, fields, value, onChange, count, format }: PivotTableProps) {
   const reader = useReader();
   const w = words[reader.language];
   const [closed, setClosed] = useState<readonly (string | null)[]>([]);
-  const pivot = useMemo(() => makePivot(records, fields, value, compareTexts(reader.language)), [records, fields, value, reader]);
+  const counted = count?.field ?? null;
+  const pivot = useMemo(() => makePivot(records, fields, value, compareTexts(reader.language), counted), [records, fields, value, reader, counted]);
   const [first = '', second = ''] = value.rows;
   const groups = fields.filter(field => field.kind === 'group');
   const titleOf = (id: string) => fields.find(field => field.id === id)?.title ?? id;
@@ -59,7 +62,7 @@ export function PivotTable({ label, records, fields, value, onChange, format }: 
         }} /></Field>
         <Field label={w.second}><Select value={second} items={[none, ...items([first, value.column])]} onChange={next => onChange({ ...value, rows: next ? [first, next] : [first] })} /></Field>
         <Field label={w.column}><Select value={value.column ?? ''} items={[none, ...items([first, second])]} onChange={next => onChange({ ...value, column: next || null })} /></Field>
-        <Field label={w.measure}><Select value={value.measure ?? ''} items={[{ value: '', text: w.count }, ...fields.filter(field => field.kind === 'number').map(field => ({ value: field.id, text: w.sum.replace('#', field.title) }))]} onChange={next => onChange({ ...value, measure: next || null })} /></Field>
+        <Field label={w.measure}><Select value={value.measure ?? ''} items={[{ value: '', text: count?.title ?? w.count }, ...fields.filter(field => field.kind === 'number').map(field => ({ value: field.id, text: w.sum.replace('#', field.title) }))]} onChange={next => onChange({ ...value, measure: next || null })} /></Field>
         <Button icon="download" aria-disabled={!records.length || undefined} onClick={() => {
           if (records.length) save();
         }}>{w.download}</Button>

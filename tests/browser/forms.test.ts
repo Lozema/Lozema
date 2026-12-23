@@ -1,5 +1,6 @@
-import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
+import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
 import { openExample } from '../lib/example.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -8,7 +9,7 @@ import { ROOT } from '../lib/source-files.mjs';
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await launch();
   server = await serve(ROOT);
 });
 afterAll(async () => {
@@ -198,6 +199,17 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.getByRole('button', { name: w.review }).click();
     await button(page, w.finish).click();
     await page.getByText(w.started).waitFor();
+    await page.close();
+  });
+
+  test('the hint of the search is read from its first word, and its sign does not touch the edge', async () => {
+    const page = await open('list');
+    const found = await page.locator('.lz-find .lz-box').evaluate(box => {
+      const [edge, sign] = [box.getBoundingClientRect(), box.querySelector('svg')!.getBoundingClientRect()];
+      const input = box.querySelector('input')!;
+      return [getComputedStyle(input).direction, input.value, Math.min(edge.right - sign.right, sign.left - edge.left) > 8];
+    });
+    expect(found).toEqual([lang === 'ar' ? 'rtl' : 'ltr', '', true]);
     await page.close();
   });
 

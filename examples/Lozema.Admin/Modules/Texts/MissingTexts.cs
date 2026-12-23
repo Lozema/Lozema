@@ -8,7 +8,7 @@ namespace Lozema.Admin.Texts;
 /// Notes each text that a page showed in the other language because its own has none. A page never waits for the database: the notes
 /// are written behind it, once for each text.
 /// </summary>
-public sealed partial class MissingTexts(ISqlConnections connections, ILogger<MissingTexts> log) : BackgroundService
+public sealed partial class MissingTexts(ISqlConnections connections, ILocalTextRegistry registry, ILogger<MissingTexts> log) : BackgroundService
 {
     private readonly ConcurrentDictionary<(string Language, string Key), bool> seen = new();
     private readonly Channel<(string Language, string Key)> waiting = Channel.CreateBounded<(string, string)>(1000);
@@ -32,6 +32,20 @@ public sealed partial class MissingTexts(ISqlConnections connections, ILogger<Mi
         ArgumentNullException.ThrowIfNull(uow);
         uow.Connection.Execute("""DELETE FROM "MissingTexts" WHERE "LanguageId" = @language AND "TextKey" = @key""", new { language, key });
         uow.OnCommit += () => seen.TryRemove((language, key), out _);
+    }
+
+    /// <summary>Forgets the texts that are there by now, such as those that a new version brought.</summary>
+    public int ForgetFound()
+    {
+        using var connection = connections.NewFor<SavedTextRow>();
+        var found = Read(connection).Keys.Where(note => registry.TryGet(note.Language, note.Key, false) is not null
+            && (LozemaCultures.Known(note.Language) is null || SavedTexts.Find(registry, note.Language, note.Key) is not null)).ToList();
+        foreach (var (language, key) in found)
+        {
+            connection.Execute("""DELETE FROM "MissingTexts" WHERE "LanguageId" = @language AND "TextKey" = @key""", new { language, key });
+            seen.TryRemove((language, key), out _);
+        }
+        return found.Count;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

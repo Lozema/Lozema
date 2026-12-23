@@ -168,19 +168,23 @@
 /* The hours of one day or of seven. The head stays while the hours scroll. */
 .lz-hours {
   position: relative;
-  display: grid;
-  grid-template-columns: auto repeat(7, minmax(8rem, 1fr));
-  grid-template-rows: auto auto;
   max-block-size: 38rem;
   border: 1px solid var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
   overflow: auto;
 }
-.lz-hours-one {
+/* As wide as its days. In Safari the names of the hours stay in view only inside such a box, when the page runs from right to left. */
+.lz-hours > div {
+  display: grid;
+  grid-template-columns: auto repeat(7, minmax(8rem, 1fr));
+  grid-template-rows: auto auto;
+  min-inline-size: min-content;
+}
+.lz-hours-one > div {
   grid-template-columns: auto minmax(0, 1fr);
 }
-.lz-hours > section,
+.lz-hours > div > section,
 .lz-hours-names {
   display: grid;
   grid-row: 1 / 3;
@@ -198,7 +202,7 @@
 .lz-hours-names > div {
   padding-inline: var(--lozema-space-2);
 }
-.lz-hours > section > header,
+.lz-hours > div > section > header,
 .lz-hours-corner {
   position: sticky;
   z-index: 1;
@@ -207,21 +211,21 @@
   border-block-end: 1px solid var(--lozema-border-default);
   background: var(--lozema-bg-surface);
 }
-.lz-hours > section {
+.lz-hours > div > section {
   grid-template-columns: minmax(0, 1fr);
   border-inline-start: 1px solid var(--lozema-border-subtle);
 }
-.lz-hours > section > header > ul {
+.lz-hours > div > section > header > ul {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
-.lz-hours > section > ol {
+.lz-hours > div > section > ol {
   position: relative;
   block-size: calc(24 * var(--lozema-space-12));
   background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lozema-space-12) - 1px), var(--lozema-border-subtle) calc(var(--lozema-space-12) - 1px) var(--lozema-space-12));
 }
-.lz-hours > section > ol > li {
+.lz-hours > div > section > ol > li {
   position: absolute;
   display: flex;
   inset-block-start: var(--lz-min);
@@ -231,14 +235,14 @@
   padding: 1px;
   container-type: size;
 }
-.lz-hours > section > ol .lz-event {
+.lz-hours > div > section > ol .lz-event {
   align-items: flex-start;
   block-size: 100%;
   white-space: normal;
 }
 /* Half an hour has room for one line. */
 @container (max-height: 2.5rem) {
-  .lz-hours > section > ol .lz-event {
+  .lz-hours > div > section > ol .lz-event {
     align-items: center;
     white-space: nowrap;
   }
@@ -300,16 +304,19 @@
     border: 0;
     overflow: visible;
   }
-  .lz-hours > section {
+  .lz-hours > div {
+    display: block;
+  }
+  .lz-hours > div > section {
     display: block;
     border: 0;
     break-inside: avoid;
   }
-  .lz-hours > .lz-hours-names {
+  .lz-hours > div > .lz-hours-names {
     display: none;
   }
-  .lz-hours > section > :is(header, ol),
-  .lz-hours > section > ol > li {
+  .lz-hours > div > section > :is(header, ol),
+  .lz-hours > div > section > ol > li {
     position: static;
     block-size: auto;
     inline-size: auto;
