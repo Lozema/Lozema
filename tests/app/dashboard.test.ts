@@ -5,8 +5,8 @@ import { check } from './check.ts';
 
 /* LZ-ADM-14 in the application: arrange the dashboard with the keyboard and by dragging, and find it again on the next visit. */
 const words = {
-  ar: { arrange: 'ترتيب اللوحة', stop: 'إنهاء الترتيب', add: 'إضافة جزء', activity: 'أحدث التغييرات', status: 'الطلبات حسب الحالة', later: 'نقل للخلف', remove: 'إزالة', width: /^العرض/, full: 'عرض الصفحة كله', half: 'نصف الصفحة', standard: 'الترتيب الأصلي' },
-  en: { arrange: 'Arrange', stop: 'Stop arranging', add: 'Add a part', activity: 'Latest changes', status: 'Orders by status', later: 'Move back', remove: 'Remove', width: /^Width/, full: 'Full width', half: 'Half of the page', standard: 'Standard arrangement' },
+  ar: { arrange: 'ترتيب اللوحة', stop: 'إنهاء الترتيب', add: 'إضافة جزء', activity: 'أحدث التغييرات', status: 'الطلبات حسب الحالة', later: 'نقل للخلف', remove: 'إزالة', width: /^العرض/, full: 'عرض الصفحة كله', half: 'نصف الصفحة', standard: 'الترتيب الأصلي', progress: 'تقدّم الطلبات', enough: 'منتجات بمخزون كافٍ' },
+  en: { arrange: 'Arrange', stop: 'Stop arranging', add: 'Add a part', activity: 'Latest changes', status: 'Orders by status', later: 'Move back', remove: 'Remove', width: /^Width/, full: 'Full width', half: 'Half of the page', standard: 'Standard arrangement', progress: 'Progress of orders', enough: 'Products with enough stock' },
 } as const;
 
 let browser: Browser;
@@ -81,5 +81,42 @@ describe.each(LANGUAGES)('%s', lang => {
     await expect.poll(() => shown(next)).toBe(STANDARD);
     await expect.poll(() => stored(person)).toBe('');
     await next.context().close();
+  });
+
+  test('the progress of the orders, and the products with enough stock', async () => {
+    const page = await open(browser, person, '/dashboard?days=365', { viewport: { width: 1280, height: 2400 } });
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    /* How far a product is below its limit. */
+    const lowest = sql<{ available: number; limit: number }[]>(`SELECT json_agg(t) FROM (SELECT s."Available" AS available, p."LowStockLimit" AS "limit" FROM "Products" p JOIN (SELECT "ProductId", sum("OnHand" - "Reserved")::int AS "Available" FROM "WarehouseStock" GROUP BY 1) s USING ("ProductId")
+      WHERE p."Status" = 'active' AND (s."Available" = 0 OR s."Available" < p."LowStockLimit") ORDER BY 1 LIMIT 1) t`)[0]!;
+    const meter = page.locator('[data-part=restock] meter').first();
+    await expect.poll(() => meter.evaluate((one: HTMLMeterElement) => ({ available: one.value, limit: one.max }))).toEqual(lowest);
+    await page.getByRole('button', { name: w.arrange }).click();
+    for (const name of [w.progress, w.enough]) {
+      await page.getByRole('button', { name: w.add }).click();
+      await page.getByRole('menuitem', { name }).click();
+    }
+    await page.getByRole('button', { name: w.stop }).click();
+    const steps = page.locator('[data-part=progress] .lz-funnel > li');
+    await expect.poll(() => steps.count()).toBe(5);
+    const numbers = await steps.locator('strong').evaluateAll(all => all.map(one => Number(one.textContent!.replaceAll(/\D/g, ''))));
+    /* The first step is the number of orders above, which other tests raise meanwhile, and no step has more than the one before. */
+    const orders = async () => Number((await page.locator('[data-part=orders] .lz-kpi-value').innerText()).replaceAll(/\D/g, ''));
+    const before = await orders();
+    await page.reload();
+    await steps.first().waitFor();
+    expect(numbers[0]).toBeGreaterThanOrEqual(before);
+    expect(numbers[0]).toBeLessThanOrEqual(await orders());
+    expect(numbers).toEqual(numbers.toSorted((a, b) => b - a));
+    const gauge = await page.locator('[data-part=enough] meter').evaluate((one: HTMLMeterElement) => [one.value, one.max]);
+    const [active, low] = sql<[number, number]>(`SELECT json_build_array(count(*), count(*) FILTER (WHERE s."Available" = 0 OR s."Available" < p."LowStockLimit")) FROM "Products" p JOIN (SELECT "ProductId", sum("OnHand" - "Reserved") AS "Available" FROM "WarehouseStock" GROUP BY 1) s USING ("ProductId") WHERE p."Status" = 'active'`);
+    expect(gauge).toEqual([active - low, active]);
+    await check(page, errors);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole('button', { name: w.arrange }).click();
+    await page.getByRole('button', { name: w.standard }).click();
+    await expect.poll(() => stored(person)).toBe('');
+    await page.context().close();
   });
 });

@@ -8,7 +8,7 @@ import { AuditGrid } from './AuditGrid.tsx';
 import { entryFields, readFilters, writeFilters, type Entry, type Filters, type Names } from './entries.ts';
 import { ExportMenu } from '../Shared/ExportMenu.tsx';
 import { inPage, pageData } from '../Shared/page.tsx';
-import { ListViews, withAsked } from '../Shared/tools.tsx';
+import { ListColumnFilters, ListViews, withAsked } from '../Shared/tools.tsx';
 import { useViews } from '../Shared/useViews.ts';
 import { openingOf, type Shown, type ViewsData } from '../Shared/views.ts';
 
@@ -52,6 +52,7 @@ function AuditTop({ people }: { people: readonly Person[] }) {
       <>
         <ListViews list="audit" data={views} fields={fields} view={view} shown={{ address: writeFilters(filters), sort: [] }} tidy={address => writeFilters(readFilters(address))} onView={(id, shown) => void openView(id, shown)} />
         <ExportMenu service="Audit/AuditEntry/Export" request={() => grid.exportRequest()} />
+        <ListColumnFilters grid={grid} fields={fields} asked={filters.asked} onChange={part => show({ ...filters, ...part })} />
       </>
     )} />
   );

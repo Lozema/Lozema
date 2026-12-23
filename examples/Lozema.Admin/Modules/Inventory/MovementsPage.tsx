@@ -6,7 +6,7 @@ import type { Column } from '@serenity-is/sleekgrid';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../Shared/ExportMenu.tsx';
-import { FilteredGrid } from '../Shared/FilteredGrid.ts';
+import { ListGrid } from '@lozema/bridge/list-grid';
 import { drawn, inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
 import { ListQuery, ListViews, withAsked } from '../Shared/tools.tsx';
 import { useViews } from '../Shared/useViews.ts';
@@ -23,7 +23,7 @@ const number = (value: number) => <span className="lz-num">{formatNumber(value, 
 const change = (value: number) => <span className="lz-num lz-ltr">{value === 0 ? '—' : `${value > 0 ? '+' : '\u2212'}${formatNumber(Math.abs(value), reader)}`}</span>;
 
 /** The ledger, newest first. Nothing in it can be changed. */
-class MovementsGrid extends FilteredGrid<Movement, Filters, { filters: Filters }> {
+class MovementsGrid extends ListGrid<Movement, Filters, { filters: Filters }> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Inventory.MovementsGrid');
   protected override getIdProperty() { return 'MovementId'; }
   protected override getService() { return 'Inventory/StockMovement'; }

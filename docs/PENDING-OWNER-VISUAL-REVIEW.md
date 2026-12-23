@@ -126,6 +126,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a line in the side menu, or a section on the page of system settings, which other people may open.
 - **Task and pull request:** AD-05.2, #117
 
+### 18. An order beside the list
+
+![Arabic](review/18-order-beside-list-ar.png) ![English](review/18-order-beside-list-en.png)
+
+- **Where:** https://staging.lozema.com/orders
+- **Question:** Should a press on an order number open the order beside the list?
+- **Built meanwhile:** Yes. On a wide screen the list keeps number, customer and status, and the order stands beside it with all its steps. On a tablet or a phone the order takes the place of the list. The link "Page of the order" still opens it alone.
+- **Other way:** The number opens the page of the order at once, as before.
+- **Task and pull request:** AD-05.3
+
 ### 17. Where the hint of a search field begins
 
 ![Arabic](review/17-search-field-ar.png) ![English](review/17-search-field-en.png)

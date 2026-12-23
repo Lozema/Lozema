@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../../Shared/ExportMenu.tsx';
 import { NOTHING } from '../../Shared/conditions.ts';
 import { ask, inPage, pageData, reader, say } from '../../Shared/page.tsx';
-import { ListGroups, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
+import { ListColumnFilters, ListGroups, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
 import { ProductsGrid, productTitle } from './ProductsGrid.tsx';
@@ -86,6 +86,7 @@ function ProductsTop() {
       {hasChosen ? <Suspense><ChosenProducts page={page} grid={grid} count={count} /></Suspense> : null}
       {isImporting ? <Suspense><ProductImport fields={page.ImportFields!} onSaved={() => grid.refresh()} onClose={() => setImporting(false)} /></Suspense> : null}
       {opened === null ? null : <Suspense><ProductPanel key={opened} page={page} id={opened} onClose={() => setOpened(null)} /></Suspense>}
+      <ListColumnFilters grid={grid} fields={fields} asked={filters.asked} onChange={change} />
       <Toasts />
     </>
   );

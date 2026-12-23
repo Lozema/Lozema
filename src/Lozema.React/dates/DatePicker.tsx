@@ -1,42 +1,14 @@
 /** @jsxImportSource react */
 import { addDays, addMonths, daysBetween, formatCount, formatHijri, formatNumber, type CountForms } from '@lozema/core';
-import { useId, useRef, useState, type AriaAttributes, type RefObject } from 'react';
+import { useId, useRef, useState, type AriaAttributes } from 'react';
 import { IconButton } from '../actions/Button';
 import { MenuButton } from '../actions/Menu';
 import { useFieldLink, useOwnError, useOwnHint } from '../fields/Field';
 import { TextInput } from '../fields/TextInput';
 import { useDateSettings, useReader, useTexts } from '../shared/reader';
-import { usePopover } from '../shared/usePopover';
-import { Calendar, type CalendarProps } from './Calendar';
+import type { CalendarProps } from './Calendar';
+import { CalendarPanel } from './CalendarPanel';
 import { explainDate, isOutside, useDateText, useToday, type DateProblem, type Limits } from './useDates';
-
-function CalendarPanel({ id, anchor, onClose, ...calendar }: CalendarProps & { id: string; anchor: RefObject<HTMLElement | null>; onClose: (giveBack: boolean) => void }) {
-  const texts = useTexts();
-  const panel = useRef<HTMLDivElement>(null);
-  usePopover({ panel, anchor, onClose: () => onClose(false), onShown: element => element.querySelector<HTMLElement>('.lz-day[tabindex="0"]')?.focus() });
-  return (
-    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- the page stays usable, and Escape closes only the calendar
-    <div role="dialog"
-      ref={panel}
-      id={id}
-      popover="manual"
-      aria-label={texts.calendar}
-      className="lz-pop lz-pop-pad"
-      onKeyDown={event => {
-        if (event.key !== 'Escape') return;
-        event.preventDefault();
-        event.stopPropagation();
-        onClose(true);
-      }}
-      onBlur={event => {
-        /* A press on the page beside a control has no target; that is handled by the press itself. */
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && !anchor.current?.contains(event.relatedTarget)) onClose(false);
-      }}
-    >
-      <Calendar {...calendar} />
-    </div>
-  );
-}
 
 export interface DateBoxProps extends Limits, AriaAttributes {
   id?: string | undefined;

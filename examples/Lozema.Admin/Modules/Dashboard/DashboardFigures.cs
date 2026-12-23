@@ -56,8 +56,20 @@ public sealed class TopCategoriesResponse : ServiceResponse
     public required IReadOnlyList<CategorySales> Categories { get; init; }
 }
 
+public sealed class ProgressResponse : ServiceResponse
+{
+    /// <summary>How many orders of the period were confirmed or have gone further, and so on. An order that is packed was confirmed too.</summary>
+    public required int Placed { get; init; }
+    public required int Confirmed { get; init; }
+    public required int Packing { get; init; }
+    public required int Shipped { get; init; }
+    public required int Delivered { get; init; }
+}
+
 public sealed class RestockResponse : ServiceResponse
 {
+    /// <summary>All that are on sale.</summary>
+    public required int Active { get; init; }
     public required int Products { get; init; }
 }
 
@@ -120,12 +132,32 @@ public sealed class DashboardFigures(TimeProvider clock)
         };
     }
 
+    /// <summary>How far the orders of the period have come. The steps follow one another, so the status of an order says which ones it has behind it.</summary>
+    public ProgressResponse Progress(IDbConnection connection, FiguresRequest request)
+    {
+        var period = Period(request).Current;
+        var found = connection.Query<OrderCount>("""
+            SELECT "Status", count(*)::int AS "Orders" FROM "Orders"
+            WHERE "OrderDate" >= @start AND "OrderDate" < @end AND "Status" <> @cancelled GROUP BY 1
+            """, new { start = period[0].Start, end = period[^1].End, cancelled = OrderStatus.Cancelled }).ToDictionary(count => count.Status!, count => count.Orders);
+        int From(params string[] statuses) => statuses.Sum(status => found.GetValueOrDefault(status));
+        return new()
+        {
+            Placed = found.Values.Sum(),
+            Confirmed = From(OrderStatus.Confirmed, OrderStatus.Packing, OrderStatus.Shipped, OrderStatus.Done),
+            Packing = From(OrderStatus.Packing, OrderStatus.Shipped, OrderStatus.Done),
+            Shipped = From(OrderStatus.Shipped, OrderStatus.Done),
+            Delivered = From(OrderStatus.Done),
+        };
+    }
+
     /// <summary>On sale, and out of stock or below the limit: the list of products with Status "active" and StockState "low" and "out".</summary>
     public static RestockResponse Restock(IDbConnection connection)
     {
         var fields = ProductRow.Fields;
         return new()
         {
+            Active = connection.Count<ProductRow>(fields.Status == ProductStatus.Active),
             Products = connection.Count<ProductRow>(fields.Status == ProductStatus.Active
                 & new Criteria(fields.StockState).In(StockStates.Low, StockStates.Out)),
         };

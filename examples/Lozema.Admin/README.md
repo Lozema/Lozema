@@ -209,6 +209,7 @@ The tables have the fields of today's product and order pages and no others. A f
 - **Two people, one record.** `Update` must send the `Version` that was read. When somebody saved in between, the answer is the error `ConcurrencyConflict` and nothing is saved; `Retrieve` then has `LastChangedBy` and `LastChanged`. For a product, `IgnoreConcurrencyVersion` overwrites on purpose. An order has no such way.
 - **Several products at once.** `SetStatus` and `Delete` take up to 100 products. The ones that are refused come back in `Failed` with the reason, and the others are done. To undo a status change, send `Changed` back with `Status` and `WasStatus` swapped.
 - **Import from Excel and CSV** (`ProductImport.cs`, `Host/Services/ImportFiles.cs`). The code of a product says which one a row means: a known code changes the product, a new one adds it. An empty cell changes nothing. The quantity counts only for a new product, as its first movement; a row with another quantity for a product that exists is refused, because the file may be older than the last sale. A check does all that the import does and takes it back, so both give the same answer. A bad row is named and left out, and the others are saved. At most 2,000 rows and 5 MB; formulas are not worked out; the file stays in the memory of the server for at most half an hour, for that person only.
+- A press on an order number in `/orders` opens the order beside the list, with all its steps, and `?order=10758` in the address opens it again. Below 1200px the order takes the place of the list. The page `/orders/{number}` shows the same (`OrderView.tsx`).
 - A product in an open order is not deleted. The lines of finished orders stay and lose only the link to the product.
 - `Order/SaveDraft` writes a new order as a draft, or changes a draft: customer, payment and up to 100 products. The server takes the price and the tax from the product and works out the total; a product that is in the draft already keeps its price. The same `RequestId` makes one order, however often it arrives. The pages are `/orders/new` and `/orders/{number}/edit`.
 - After its confirmation an order is changed only by its steps.
@@ -249,7 +250,8 @@ Each part has its own service, so one can fail, or be refused, without the other
 | --- | --- | --- |
 | `Sales` | `Orders:View` | Orders, total with tax and average, for the period and the one before, and the points of the chart |
 | `TopCategories` | `Orders:View` and `Products:View` | The six categories that sold most, before tax. Lines of deleted products are left out |
-| `Restock` | `Products:View` | Products on sale that are out of stock or below their limit |
+| `Progress` | `Orders:View` | How many orders of the period were placed, confirmed, packed, shipped and delivered. An order that has gone further counts for every step before |
+| `Restock` | `Products:View` | Products on sale, and how many of them are out of stock or below their limit |
 
 - `Days` is 7, 30, 90 or 365, and the period ends today. A year is this month and the eleven before it, so its bars add up to its total.
 - `TimeZone` is required, such as `Asia/Riyadh`: it decides when a day begins. `Start` and `End` in the answer open the list of orders with the same period.
@@ -281,3 +283,9 @@ A job is a class with `IJob` in `Host/Jobs/`, registered with `AddSingleton<IJob
 ## Dashboard
 
 The dashboard is a row of parts, each with a width in quarters of the page. A new part needs three lines: its key and widths in `board.ts`, its right in `DashboardBoards.cs`, and how it looks in `OnePart` of `DashboardPage.tsx`. A part loads and fails alone. The server stores what a person arranged and leaves out a part whose right is gone; without an own arrangement everyone has the standard one.
+
+The parts "Progress of orders" and "Products with enough stock" are not in the standard arrangement; a person adds them. The list of products to restock measures what is available against the alert limit of each product. The dial of enough stock has no colors for good and bad, because nobody has said how many products are too few.
+
+## Filters in the headers of a list
+
+`ListColumnFilters` in `Modules/Shared/tools.tsx` puts a filter into the header of each column of numbers, dates or choices. It writes its condition into the search field, so the address and saved views keep it like a typed one. Columns of text have none, because the search field finds text and a title needs the room at 1280 pixels. A phone shows cards without headers, and the list of stock movements has too many columns: there conditions are typed. A list that wants them passes its grid (`ListGrid`), its fields and what is asked; a column whose field has another name than its condition says so in `conditionOf`.

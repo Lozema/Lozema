@@ -28,6 +28,9 @@ export const SCENES: Scene[] = [
   { name: 'product-classic', address: '/products/{product}', look: { layout: 'classic' } },
   { name: 'orders', address: '/orders' },
   { name: 'order', address: '/orders/{order}' },
+  /* On a phone the order takes the place of the list, as its own page does. */
+  { name: 'order-beside', address: '/orders?order={order}', sizes: ['desktop', 'tablet'] },
+  { name: 'order-new', address: '/orders/new' },
   { name: 'stock-movements', address: '/stock-movements' },
   { name: 'warehouses', address: '/warehouses' },
   { name: 'reports', address: '/reports' },
