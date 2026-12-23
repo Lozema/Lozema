@@ -146,7 +146,7 @@ function TopCategories({ days }: { days: number }) {
 }
 
 function Restock() {
-  const part = usePart<ListResponse<Product>>('Sales/Product/List', { Take: SHOWN, Sort: ['Stock'], EqualityFilter: { Status: 'active' }, Criteria: [['StockState'], 'in', [['low', 'out']]] });
+  const part = usePart<ListResponse<Product>>('Sales/Product/List', { Take: SHOWN, Sort: ['Available'], EqualityFilter: { Status: 'active' }, Criteria: [['StockState'], 'in', [['low', 'out']]] });
   return (
     <Card title={text('Restock')} link={{ href: 'products', text: text('AllProducts') }}>
       <Shown part={part}>{({ Entities = [], TotalCount = 0 }) => TotalCount === 0 ? <p>{text('EnoughStock')}</p> : (
@@ -156,7 +156,7 @@ function Restock() {
             <li key={product.ProductId}>
               <span><bdi>{nameIn(reader.language, product)}</bdi><small><span className="lz-num lz-ltr">{product.Code}</span></small></span>
               <Badge {...STOCK_LOOK[product.StockState]}>{page.StockStates[product.StockState]}</Badge>
-              <span className="lz-num">{count(product.Stock)}</span>
+              <span className="lz-num">{count(product.Available)}</span>
             </li>
           ))}</ul>
         </>

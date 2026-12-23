@@ -61,7 +61,7 @@ public sealed class RestockResponse : ServiceResponse
     public required int Products { get; init; }
 }
 
-/// <summary>WF-1. Every figure is read from the stored orders and products at that moment. A cancelled order is no sale.</summary>
+/// <summary>WF-1. Every figure is read from the stored orders and products at that moment. A cancelled order is no sale, and a draft (new) is none yet.</summary>
 public sealed class DashboardFigures(TimeProvider clock)
 {
     private const int MostCategories = 6;
@@ -74,12 +74,13 @@ public sealed class DashboardFigures(TimeProvider clock)
         var limits = parts.SelectMany(part => new[] { part.Start, part.End }).Distinct().Order().ToList();
         var found = connection.Query<Slot>("""
             SELECT width_bucket("OrderDate", string_to_array(@limits, ',')::timestamptz[]) AS "Part", count(*)::int AS "Orders", sum("Total") AS "Total"
-            FROM "Orders" WHERE "OrderDate" >= @start AND "OrderDate" < @end AND "Status" <> @cancelled GROUP BY 1
+            FROM "Orders" WHERE "OrderDate" >= @start AND "OrderDate" < @end AND "Status" NOT IN (@draft, @cancelled) GROUP BY 1
             """, new
         {
             limits = string.Join(',', limits.Select(limit => limit.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture))),
             start = limits[0],
             end = limits[^1],
+            draft = OrderStatus.New,
             cancelled = OrderStatus.Cancelled,
         }).ToDictionary(slot => slot.Part);
 
@@ -113,9 +114,9 @@ public sealed class DashboardFigures(TimeProvider clock)
                 SELECT c."CategoryId", c."ArabicName", c."EnglishName", sum(l."Quantity" * l."Price") AS "Total"
                 FROM "Orders" o JOIN "OrderLines" l ON l."OrderId" = o."OrderId" JOIN "Products" p ON p."ProductId" = l."ProductId"
                     JOIN "Categories" c ON c."CategoryId" = p."CategoryId"
-                WHERE o."OrderDate" >= @start AND o."OrderDate" < @end AND o."Status" <> @cancelled
+                WHERE o."OrderDate" >= @start AND o."OrderDate" < @end AND o."Status" NOT IN (@draft, @cancelled)
                 GROUP BY c."CategoryId" HAVING sum(l."Quantity" * l."Price") > 0 ORDER BY "Total" DESC, c."CategoryId" LIMIT @most
-                """, new { start = period[0].Start, end = period[^1].End, cancelled = OrderStatus.Cancelled, most = MostCategories })],
+                """, new { start = period[0].Start, end = period[^1].End, draft = OrderStatus.New, cancelled = OrderStatus.Cancelled, most = MostCategories })],
         };
     }
 
