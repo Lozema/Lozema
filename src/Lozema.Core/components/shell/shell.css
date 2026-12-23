@@ -126,7 +126,12 @@
   container: lz-side / inline-size;
   background: var(--lozema-nav-bg);
 }
-/* The areas of the application, and the button that closes the menu, on the narrow strip. */
+/* The narrow strip, with the areas of the application and the button that closes the menu. */
+.lz-side::before {
+  content: "";
+  grid-area: 1 / 1 / 4;
+  background: var(--lozema-header-bg);
+}
 .lz-areas,
 .lz-side-end {
   grid-area: 1 / 1 / 3;
@@ -135,7 +140,6 @@
   align-items: center;
   gap: var(--lozema-space-1);
   padding-block: var(--lozema-space-2);
-  background: var(--lozema-header-bg);
 }
 .lz-side-end {
   grid-row: 3;
