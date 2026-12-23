@@ -161,6 +161,18 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.keyboard.press('Enter');
     expect(await cell(page, 1, 0).innerText()).toBe('Desk');
     expect(await changed(page)).toBe(1);
+    /* The grid draws its last row anew each time. */
+    const last = await page.evaluate(() => {
+      const { slickGrid } = (window as any).list;
+      slickGrid.scrollRowIntoView(slickGrid.getDataLength() - 1);
+      return slickGrid.getDataLength() - 1;
+    });
+    await cell(page, last, 0).dblclick();
+    await page.locator('.lz-cell-input').fill('Lamp');
+    await page.evaluate(() => (window as any).list.slickGrid.resizeCanvas());
+    expect(await page.locator('.lz-cell-input').inputValue()).toBe('Lamp');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => (window as any).list.slickGrid.scrollRowIntoView(0));
     /* A row that is gone takes its open cell along. */
     await cell(page, 2, 1).click();
     await cell(page, 3, 1).dblclick();

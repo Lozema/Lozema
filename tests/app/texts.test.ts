@@ -36,8 +36,9 @@ describe.each(LANGUAGES)('%s', lang => {
     const cell = page.locator(`.slick-row [lang=${lang}]`);
     const shipped = await cell.innerText();
     const write = async (text: string) => {
-      /* `check` ends in the width of a phone, where the first press moves the cell into view and the second one misses it. */
+      /* `check` ends in the width of a phone. In the wide window the list takes its other layout a moment later, and a press in between misses the cell. */
       await page.setViewportSize({ width: 1280, height: 760 });
+      await page.waitForFunction(() => !(window as unknown as { Serenity: { tryGetWidget: (at: string) => { slickGrid: { getOptions: () => { autoHeight?: boolean } } } } }).Serenity.tryGetWidget('#GridDiv').slickGrid.getOptions().autoHeight);
       await page.locator('.slick-row .slick-cell', { has: page.locator(`[lang=${lang}]`) }).dblclick();
       await page.locator('.lz-cell-input').fill(text);
       await page.keyboard.press('Enter');
@@ -80,7 +81,8 @@ describe.each(LANGUAGES)('%s', lang => {
     await expect.poll(loaded).toBeGreaterThan(first);
     await expect.poll(async () => { await view.evaluate(at => { at.scrollTop = at.scrollHeight; }); return loaded(); }).toBe(total);
     const link = page.locator('.slick-row a', { hasText: key });
-    await link.waitFor();
+    /* The last texts may have come after the last scroll. */
+    await expect.poll(async () => { await view.evaluate(at => { at.scrollTop = at.scrollHeight; }); return link.isVisible(); }).toBe(true);
     const place = await view.evaluate(at => at.scrollTop);
     await link.click();
     const box = page.getByRole('dialog').locator(`textarea[name=${w.field}]`);
