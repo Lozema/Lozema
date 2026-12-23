@@ -25,6 +25,7 @@ public static class MainMenu
         new(ShellTexts.Administration, PeopleTexts.People, "users", "~/people", AdministrationPermissions.Security),
         new(ShellTexts.Administration, PeopleTexts.Roles, "key", "~/roles", AdministrationPermissions.Security),
         new(ShellTexts.Administration, TextManagerTexts.Title, "globe", "~/texts", TextPermissions.Translate),
+        new(ShellTexts.Administration, SystemSettingsTexts.Title, "gear", "~/settings", SettingsPermissions.System),
         new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read),
         new(ShellTexts.MyAccount, AccountTexts.Profile, "user", "~/account/profile"),
         new(ShellTexts.MyAccount, SettingsTexts.Appearance, "palette", "~/account/appearance"),

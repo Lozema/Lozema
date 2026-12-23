@@ -1,3 +1,4 @@
+@using Lozema.Admin.Settings
 @model SecondFactorModel
 @{
     ViewData["Title"] = SecondFactorTexts.Title.ToString(Texts);
@@ -7,6 +8,10 @@
   @if (Model.Problem is not null)
   {
     <partial name="~/Modules/Administration/Account/_Message.cshtml" model='new AccountMessage("danger", Model.Problem)' />
+  }
+  @if (Model.MustSetUp)
+  {
+    <partial name="~/Modules/Administration/Account/_Message.cshtml" model='new AccountMessage("warning", SystemSettingsTexts.SetUpNow.ToString(Texts))' />
   }
   @if (Model.Codes is not null)
   {

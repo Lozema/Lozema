@@ -1,0 +1,123 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Lozema.Admin.Administration;
+using Lozema.Admin.Host.Identity;
+using Lozema.Admin.Settings;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Serenity.Data;
+using Xunit;
+
+namespace Lozema.Admin.Tests;
+
+/// <summary>The settings hold for everyone, so each test has a server and a database of its own.</summary>
+public sealed partial class SystemSettingsTests(AdminServer shared)
+{
+    [Fact]
+    public async Task A_session_ends_after_the_chosen_time_without_use()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using var server = Start(database);
+        using var admin = await SignedInAsync(server);
+        using var unused = await SignedInAsync(server);
+        await UnusedForAsync(database, 29);
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(admin, "/account/sessions"));
+        await UnusedForAsync(database, 31);
+        Assert.Equal(HttpStatusCode.Redirect, await StatusAsync(unused, "/account/sessions"));
+
+        using var fresh = await SignedInAsync(server);
+        await SaveAsync(fresh, HttpStatusCode.OK, "120", needsSecondStep: false);
+        await UnusedForAsync(database, 119);
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(fresh, "/account/sessions"));
+        await SaveAsync(fresh, HttpStatusCode.OK, "15", needsSecondStep: false);
+        await UnusedForAsync(database, 16);
+        Assert.Equal(HttpStatusCode.Redirect, await StatusAsync(fresh, "/account/sessions"));
+        Assert.Empty(server.Services.GetRequiredService<Serenity.Extensions.IAccountSessionStore>().ListActive(await database.ReadAsync<string>("""SELECT "UserId"::text FROM "Sessions" LIMIT 1""") ?? "", DateTime.UtcNow.AddDays(-1)));
+
+        // Who changed it, with both values.
+        Assert.Equal(2, await database.ReadAsync<long>("""SELECT count(*) FROM "AuditEntries" WHERE "RecordType" = 'Settings.SystemSettings' AND "Changes"::text LIKE '%SessionMinutes%'"""));
+    }
+
+    [Fact]
+    public async Task The_second_step_is_asked_of_everyone_and_cannot_be_turned_off()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using var server = Start(database);
+        using var admin = await SignedInAsync(server);
+        await SaveAsync(admin, HttpStatusCode.BadRequest, "30", needsSecondStep: true, "wrong");
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(admin, "/people"));
+        await SaveAsync(admin, HttpStatusCode.OK, "30", needsSecondStep: true);
+
+        // The page to set it up opens and nothing else does, services included.
+        using var closed = await admin.GetAsync(new Uri("/people", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.EndsWith("/account/second-factor", closed.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        using var refused = await AdminServer.CallAsync(admin, "/Services/Administration/User/List");
+        Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(admin, "/account/second-factor"));
+
+        using var begun = await AdminServer.PostAsync(admin, "/account/second-factor/begin", ("password", AdminServer.Password));
+        var secret = SecondFactorTests.FromBase32(Key().Match(await begun.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Groups[1].Value);
+        using var confirmed = await AdminServer.PostAsync(admin, "/account/second-factor/confirm", ("code", TimeCode.At(secret, TimeCode.StepAt(DateTimeOffset.UtcNow))));
+        Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(admin, "/people"));
+
+        var recovery = Recovery().Match(await confirmed.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Value;
+        using var off = await AdminServer.PostAsync(admin, "/account/second-factor/off", ("password", AdminServer.Password), ("code", recovery));
+        Assert.Equal(HttpStatusCode.BadRequest, off.StatusCode);
+        Assert.Equal(1, await database.ReadAsync<long>("""SELECT count(*) FROM "SecondFactors" """));
+    }
+
+    [Fact]
+    public async Task Only_those_with_the_right_change_them_and_only_to_a_known_length()
+    {
+        using var stranger = await shared.SignedInAsync(AdminServer.WithoutRights);
+        Assert.NotEqual(HttpStatusCode.OK, await StatusAsync(stranger, "/settings"));
+        await SaveAsync(stranger, null, "120", needsSecondStep: false);
+        using var admin = await shared.SignedInAsync(AdminServer.Administrator);
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(admin, "/settings"));
+        await SaveAsync(admin, HttpStatusCode.BadRequest, "100000", needsSecondStep: false);
+        var stored = shared.Services.GetRequiredService<SystemSettings>().Read();
+        Assert.Equal((30, false), (stored.SessionMinutes, stored.NeedsSecondStep));
+    }
+
+    private static WebApplicationFactory<Program> Start(TestDatabase database)
+    {
+        var server = AdminServer.For(database.ConnectionString, migrate: true);
+        server.Services.GetRequiredService<FirstAdministrator>().Create(AdminServer.Administrator, AdminServer.Password);
+        return server;
+    }
+
+    private static async Task<HttpClient> SignedInAsync(WebApplicationFactory<Program> server)
+    {
+        var browser = server.CreateClient(new() { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
+        browser.DefaultRequestHeaders.Add("Accept", "text/html");
+        using var answer = await AdminServer.SignInAsync(browser, AdminServer.Administrator, AdminServer.Password);
+        Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
+        return browser;
+    }
+
+    private static Task<int> UnusedForAsync(TestDatabase database, int minutes) => database.ReadAsync<int>(
+        $"""UPDATE "Sessions" SET "LastSeenDate" = now() - interval '{minutes} minutes' """);
+
+    private static async Task<HttpStatusCode> StatusAsync(HttpClient browser, string path)
+    {
+        using var answer = await browser.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
+        return answer.StatusCode;
+    }
+
+    private static async Task SaveAsync(HttpClient browser, HttpStatusCode? expected, string minutes, bool needsSecondStep, string? password = null)
+    {
+        using var answer = await AdminServer.PostAsync(browser, "/settings",
+            ("sessionMinutes", minutes), ("needsSecondStep", needsSecondStep ? "true" : "false"), ("current", password ?? AdminServer.Password));
+        if (expected is not null)
+            Assert.Equal(expected, answer.StatusCode);
+        else
+            Assert.NotEqual(HttpStatusCode.OK, answer.StatusCode);
+    }
+
+    [GeneratedRegex("secret=([A-Z2-7]+)")]
+    private static partial Regex Key();
+
+    [GeneratedRegex("[a-z2-9]{4}(-[a-z2-9]{4}){3}")]
+    private static partial Regex Recovery();
+}

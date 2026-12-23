@@ -148,6 +148,15 @@
         "Price": "Price"
       }
     },
+    "Settings": {
+      "SystemSettings": {
+        "EntityPlural": "System settings",
+        "EntitySingular": "System settings",
+        "NeedsSecondStep": "Two-factor for everyone",
+        "SessionMinutes": "Session length without activity, in minutes",
+        "SystemSettingsId": "ID"
+      }
+    },
     "Texts": {
       "SavedText": {
         "EntityPlural": "Interface texts",
@@ -168,6 +177,8 @@
     "Audit:Read": "See the audit log",
     "Administration:": "Administration",
     "Administration:Security": "Users, roles and permissions",
+    "Settings:": "Settings",
+    "Settings:System": "System settings for every user",
     "Products:": "Products",
     "Products:View": "See products",
     "Products:Edit": "Add and edit products",
@@ -302,6 +313,22 @@
       "NoHtml": "A text can only hold the HTML tags of the original text, unchanged.",
       "ShowAll": "All texts"
     },
+    "SystemSettings": {
+      "Title": "System settings",
+      "Help": "They affect every user and apply as soon as they are saved.",
+      "SessionLength": "Session length",
+      "SessionLengthHelp": "Sign-in ends after this time without activity.",
+      "Minutes15": "15 minutes",
+      "Minutes30": "30 minutes",
+      "Minutes60": "1 hour",
+      "Minutes120": "2 hours",
+      "NeedsSecondStep": "Require two-factor for everyone",
+      "NeedsSecondStepHelp": "Whoever has not turned it on yet, you included, is asked to set it up before any other page opens. Nobody can turn it off for their account.",
+      "Save": "Save settings",
+      "Saved": "The settings are saved.",
+      "SetUpNow": "Two-factor is required for every user. Turn it on to continue.",
+      "CannotTurnOff": "Two-factor is required for every user, so it cannot be turned off."
+    },
     "Settings": {
       "Appearance": "Appearance",
       "AppearanceHelp": "Only for you, and it follows you to any device. Each choice is saved alone and changes no other.",
@@ -349,7 +376,7 @@
       "ProductPage": "Product page",
       "Texts": "Language and texts",
       "System": "System settings",
-      "NotBuilt": "Not built yet.",
+      "SystemNote": "The session length and two-factor for everyone work. Company details and notifications are missing, and no page uses them yet.",
       "TextsNote": "Works. Other servers show changed texts after a restart.",
       "AuditLog": "Audit log",
       "AuditNote": "Works, with filters and the values before and after a change, with export and a chart by day. How long entries are kept is not decided yet.",

@@ -1,5 +1,6 @@
 using Lozema.Admin.Host;
 using Lozema.Admin.Host.Identity;
+using Lozema.Admin.Settings;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -8,9 +9,9 @@ using Microsoft.AspNetCore.Mvc;
 namespace Lozema.Admin.Administration;
 
 /// <summary>Asks for the code after the password, and lets people turn the second step on and off. Every change asks for the password again.</summary>
-[Route("account"), Authorize]
+[Route("account"), Authorize, AllowDuringAccountSetup]
 public sealed class SecondFactorController(SecondFactorService factors, PasswordSignIn passwords, IUserRetrieveService users, IUserClaimCreator claims,
-    ITextLocalizer texts) : Controller
+    SystemSettings settings, ITextLocalizer texts) : Controller
 {
     /// <summary>The cookie between password and code. It opens no page of the application and lasts five minutes.</summary>
     public const string BetweenSteps = "BetweenSteps";
@@ -63,6 +64,8 @@ public sealed class SecondFactorController(SecondFactorService factors, Password
     [HttpPost("second-factor/off"), ValidateAntiForgeryToken]
     public IActionResult Off([FromForm] string? password, [FromForm] string? code)
     {
+        if (settings.Read().NeedsSecondStep == true)
+            return Refused(SystemSettingsTexts.CannotTurnOff);
         if (Allowed(password, code) is { } problem)
             return Refused(problem);
         factors.TurnOff(Account);
@@ -93,13 +96,13 @@ public sealed class SecondFactorController(SecondFactorService factors, Password
         // The page may hold a secret, so no browser or proxy keeps it.
         Response.Headers.CacheControl = "no-store";
         var account = Account;
-        return View(Folder + "SecondFactor.cshtml", new SecondFactorModel(factors.IsOn(account.UserId), factors.RecoveryCodesLeft(account.UserId), account.Username, problem, key, codes, askAgain));
+        return View(Folder + "SecondFactor.cshtml", new SecondFactorModel(factors.IsOn(account.UserId), factors.RecoveryCodesLeft(account.UserId), account.Username, problem, key, codes, askAgain, settings.MustSetUpSecondStep(User)));
     }
 }
 
 public sealed record SecondStepModel(string ReturnUrl, bool Failed);
 
-public sealed record SecondFactorModel(bool IsOn, int CodesLeft, string Username, string? Problem, string? Key, IReadOnlyList<string>? Codes, bool AskAgain)
+public sealed record SecondFactorModel(bool IsOn, int CodesLeft, string Username, string? Problem, string? Key, IReadOnlyList<string>? Codes, bool AskAgain, bool MustSetUp)
 {
     /// <summary>The address that an authenticator app on the same phone opens.</summary>
     public string AppAddress => $"otpauth://totp/Lozema:{Uri.EscapeDataString(Username)}?secret={Key}&issuer=Lozema";
