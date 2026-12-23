@@ -1,0 +1,15 @@
+# What only the owner can do
+
+One place for everything that waits for the owner. Work goes on around each line. Choices about the look are in [PENDING-OWNER-VISUAL-REVIEW.md](PENDING-OWNER-VISUAL-REVIEW.md).
+
+| Needed | Without it | What goes on meanwhile |
+| --- | --- | --- |
+| Staging: the output of the read-only server commands | Nobody has confirmed the way from Nginx to the application | Every push to `develop` with green checks is deployed |
+| Staging: starting `first-data` once, when the owner allows it | Only the sign-in page can be opened on staging | The same pages are tested on PostgreSQL 18 in CI |
+| A mail server for sending | Invitations and the reset of a forgotten password cannot be sent | Outbox, settings and a link to copy |
+| Which proposed product fields are real (`study/v1/pilot-product-page/docs/REPORT.md`) | They stay out of the database | The 12 confirmed fields work |
+| F-002 confirmed on stored entries | It blocks the Design Freeze | Automatic proof with stored entries |
+| People with real phones, Safari on a Mac, NVDA, VoiceOver and TalkBack | QA-02.1 stays open | Firefox and WebKit are tested automatically |
+| Publishing the component library site | It exists only in the build | The site grows with each component |
+| Whether the grid work is offered to the Serenity project <!-- dependency-note --> | Nothing is sent | - |
+| Merging `develop` into `main`, the Design Freeze, every release | QA-04.1 stays closed | - |
