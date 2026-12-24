@@ -2,7 +2,7 @@
 import { addDays } from '@lozema/core';
 import { showToast, type MenuEntry } from '@lozema/react';
 import { lazy, Suspense } from 'react';
-import { archiveTasks, changeTasks, may, nameOf, nextStatuses, page, restoreTasks, todayHere, turnedStatus, type Failure, type Priority, type Task } from './client.ts';
+import { agreed, archiveTasks, changeTasks, may, nameOf, nextStatuses, page, restoreTasks, todayHere, turnedStatus, type Failure, type Priority, type Task } from './client.ts';
 import { number, text } from './parts.tsx';
 
 export const failed = (error: unknown) => { showToast((error as Error).message, { tone: 'danger' }); };
@@ -24,18 +24,23 @@ export function taskActions(reload: () => void) {
     }
     reload();
   };
-  const change = (tasks: readonly Task[], entity: Parameters<typeof changeTasks>[1]) =>
-    run(() => changeTasks(tasks.map(task => task.TaskId), entity), () => showToast(text('Changed', number(tasks.length))));
+  const change = async (tasks: readonly Task[], entity: Parameters<typeof changeTasks>[1]) => {
+    const ids = tasks.map(task => task.TaskId);
+    if (entity.StatusId && !(await agreed(ids, entity.StatusId))) return;
+    await run(() => changeTasks(ids, entity), () => showToast(text('Changed', number(tasks.length))));
+  };
   return {
     change,
     /** Completes open tasks and opens completed ones again. Undo brings back the status that each had. */
-    turn(tasks: readonly Task[]) {
+    async turn(tasks: readonly Task[]) {
       const to = tasks.flatMap(task => { const status = turnedStatus(task); return status ? [{ task, status: status.StatusId }] : []; });
+      const done = to.filter(({ task }) => task.State !== 'done' && task.State !== 'cancelled');
+      if (done.length && !(await agreed(done.map(({ task }) => task.TaskId), done[0]!.status))) return;
       const byStatus = (pairs: readonly { task: Task; status: number }[]) => async () =>
         (await Promise.all([...new Set(pairs.map(pair => pair.status))].map(status => changeTasks(pairs.filter(pair => pair.status === status).map(pair => pair.task.TaskId), { StatusId: status })))).flat();
       const undo = () => run(byStatus(tasks.map(task => ({ task, status: task.StatusId }))), () => {});
       const isDone = tasks.length === 1 && turnedStatus(tasks[0]!)?.Category === 'done';
-      return run(byStatus(to), () => showToast(isDone ? text('Done', tasks[0]!.Title) : text('Changed', number(to.length)), { action: { text: text('Undo'), run: undo } }));
+      await run(byStatus(to), () => showToast(isDone ? text('Done', tasks[0]!.Title) : text('Changed', number(to.length)), { action: { text: text('Undo'), run: undo } }));
     },
     archive(tasks: readonly Task[]) {
       const ids = tasks.map(task => task.TaskId);

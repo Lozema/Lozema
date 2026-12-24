@@ -115,6 +115,7 @@ export const groups = [
     part('Sparkline', 'الرسم المصغّر', 'Sparkline', 'اتجاه الرقم في مساحة صغيرة بجانبه.', 'The course of a number in a small space beside it.'),
     part('Meter', 'مقياس الحد', 'Meter', 'قيمة مقابل حد، مع تنبيه بالكلمات.', 'A value against a limit, with a warning in words.'),
     part('RankedList', 'قائمة الترتيب', 'Ranked list', 'الأعلى أولًا، مثل أكثر المنتجات مبيعًا.', 'The highest first, such as the best-selling products.'),
+    part('LinkLines', 'خطوط الربط', 'Link lines', 'خطوط بأسهم بين عناصر خطة، مثل ما تنتظره كل مهمة.', 'Lines with arrows between the things of a plan, such as what each task waits for.'),
   ] },
   { id: 'advanced-forms', icon: 'edit', from: '@lozema/react/advanced-forms', ar: 'حقول متقدمة', en: 'Advanced fields', tests: ['advanced-forms'], parts: [
     part('PhoneInput', 'رقم الهاتف', 'Phone number', 'الدولة والرقم. الرقم الملصوق مع رمزه يختار دولته.', 'The country and the number. A number pasted with its code chooses its country.'),

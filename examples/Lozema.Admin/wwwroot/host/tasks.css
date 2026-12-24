@@ -120,3 +120,95 @@
   .time-entry { grid-template-columns: auto minmax(0, 1fr) auto; }
   .time-entry > .task-state { grid-column: 1 / -1; grid-row: 2; justify-content: start; }
 }
+/* The parts of a task: subtasks, checklists, dependencies, recurrence. */
+.task-part, .task-form, .task-checklist { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-3); align-content: start; }
+.task-part { gap: var(--lozema-space-4); }
+.task-checklist > header { display: flex; gap: var(--lozema-space-2); align-items: center; justify-content: space-between; }
+.task-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--lozema-space-2); }
+.task-row > .task-add { grid-column: 1 / -1; }
+.task-buttons { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); }
+.task-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--lozema-space-3); }
+.task-branch { padding-inline-start: calc(var(--lozema-space-3) + min(var(--lz-value), 6) * var(--lozema-space-5)); content-visibility: auto; contain-intrinsic-block-size: auto 3.5rem; }
+.task-fold { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; padding: 0; border: 0; border-radius: var(--lozema-radius-sm); background: none; color: var(--lozema-text-secondary); }
+button.task-fold { cursor: pointer; }
+button.task-fold:hover { background: var(--lozema-bg-hover); }
+.task-fold .lz-icon { transition: rotate var(--lozema-motion-fast); }
+.task-fold[aria-expanded='false'] .lz-icon { rotate: 90deg; }
+[dir='ltr'] .task-fold[aria-expanded='false'] .lz-icon { rotate: -90deg; }
+.task-checks { margin: 0; padding: 0; border: 1px solid var(--lozema-border-subtle); border-radius: var(--lozema-radius-md); list-style: none; }
+.task-check { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--lozema-space-2); align-items: center; padding: var(--lozema-space-2) var(--lozema-space-3); }
+.task-check + .task-check { border-block-start: 1px solid var(--lozema-border-subtle); }
+.task-check .task-facts { padding-inline-start: var(--lozema-space-6); }
+.task-check[data-done] .lz-check { color: var(--lozema-text-secondary); text-decoration: line-through; }
+.task-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--lozema-space-1) var(--lozema-space-3); margin: 0; padding: 0; list-style: none; }
+/* The calendar. */
+.task-filters { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: end; }
+.task-filters > .lz-field { inline-size: 13rem; }
+.task-calendar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-5); align-items: start; }
+.task-unplanned { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-2); }
+.task-unplanned > :is(h2, p) { margin: 0; }
+@media (min-width: 1600px) { .task-calendar { grid-template-columns: minmax(0, 1fr) 18rem; } }
+@media (max-width: 767px) { .task-filters, .task-filters > .lz-field { inline-size: 100%; } }
+/* The timeline: names at the start, time beside them. The lines have one height, so the page can draw only those in sight. */
+.gantt { position: relative; max-block-size: calc(100dvh - 14rem); min-block-size: 16rem; overflow: auto; border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-surface); overscroll-behavior-inline: contain; }
+.gantt-head { position: sticky; inset-block-start: 0; z-index: 3; display: grid; grid-template-columns: var(--gantt-names) var(--lz-width); inline-size: max-content; border-block-end: 1px solid var(--lozema-border-default); background: var(--lozema-bg-surface); color: var(--lozema-text-muted); font-size: var(--lozema-caption-size); }
+.gantt { --gantt-names: 22rem; }
+.gantt-corner { position: sticky; inset-inline-start: 0; z-index: 1; grid-row: 1 / 3; display: flex; align-items: end; padding: var(--lozema-space-1) var(--lozema-space-3); border-inline-end: 1px solid var(--lozema-border-default); background: inherit; font-weight: 600; }
+.gantt-tier { position: relative; grid-column: 2; block-size: 1.5rem; }
+.gantt-tier > span { position: absolute; inset-block: 0; inset-inline-start: var(--lz-min); inline-size: var(--lz-width); padding-inline: var(--lozema-space-1); border-inline-start: 1px solid var(--lozema-border-subtle); overflow: hidden; white-space: nowrap; }
+.gantt-body { position: relative; inline-size: calc(var(--gantt-names) + var(--lz-width)); block-size: calc(var(--lz-columns) * var(--lz-height)); }
+.gantt-time { position: absolute; inset-block: 0; inset-inline-start: var(--gantt-names); inline-size: var(--lz-width); }
+.gantt-off, .gantt-today { position: absolute; inset-block: 0; inset-inline-start: var(--lz-min); inline-size: var(--lz-width); background: var(--lozema-bg-subtle); }
+.gantt-today { background: none; border-inline-start: 2px solid var(--lozema-action-bg); }
+.gantt-time > .lz-links { position: absolute; inset: 0; }
+.gantt table { display: contents; }
+.gantt tbody { display: contents; }
+.gantt td { padding: 0; }
+.gantt-track { display: contents; }
+.gantt-row { position: absolute; inset-inline: 0; inset-block-start: calc(var(--lz-row) * var(--lz-height)); display: flex; align-items: center; block-size: var(--lz-height); border-block-end: 1px solid var(--lozema-border-subtle); outline: none; }
+.gantt-row:focus-visible { box-shadow: inset 0 0 0 2px var(--lozema-border-focus); }
+.gantt-row:focus-visible > .gantt-name { outline: 2px solid var(--lozema-border-focus); outline-offset: -2px; }
+.gantt td.gantt-name { position: sticky; inset-inline-start: 0; z-index: 2; box-sizing: border-box; display: flex; gap: var(--lozema-space-1); align-items: center; inline-size: var(--gantt-names); block-size: calc(100% - 1px); padding-inline: calc(var(--lozema-space-1) + min(var(--lz-value, 0), 6) * var(--lozema-space-4)) var(--lozema-space-8); border-inline-end: 1px solid var(--lozema-border-default); background: var(--lozema-bg-surface); }
+.gantt-row:hover > .gantt-name { background: var(--lozema-bg-hover); }
+.gantt-group > .gantt-name { background: var(--lozema-bg-subtle); }
+.gantt-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+a.gantt-title { color: var(--lozema-text-link); }
+.gantt-critical { color: var(--lozema-danger-text); }
+.gantt-menu { position: sticky; inset-inline-start: calc(var(--gantt-names) - 2.25rem); z-index: 2; inline-size: 2rem; margin-inline-start: -2.25rem; }
+@media (hover: hover) { .gantt:not(.gantt-list) .gantt-row:not(:hover, :focus-within) > .gantt-menu { visibility: hidden; } }
+.gantt-bar { position: absolute; inset-block-start: calc((var(--lz-height) - 1.25rem) / 2); inset-inline-start: calc(var(--gantt-names) + var(--lz-min)); box-sizing: border-box; inline-size: var(--lz-width); block-size: 1.25rem; border: 1px solid var(--lozema-info-text); border-radius: var(--lozema-radius-sm); background: var(--lozema-info-bg); overflow: hidden; }
+.gantt-bar[data-free] { cursor: grab; }
+.gantt-progress { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--lz-value); background: var(--lozema-info-text); opacity: 0.35; }
+.gantt-done { border-color: var(--lozema-success-text); background: var(--lozema-success-bg); }
+.gantt-done > .gantt-progress { background: var(--lozema-success-text); }
+.gantt-late { border-color: var(--lozema-danger-text); background: var(--lozema-danger-bg); }
+.gantt-late > .gantt-progress { background: var(--lozema-danger-text); }
+.gantt-blocked { border-color: var(--lozema-warning-text); border-style: dashed; background: var(--lozema-warning-bg); }
+.gantt-blocked > .gantt-progress { background: var(--lozema-warning-text); }
+.gantt-is-critical { border-width: 2px; border-color: var(--lozema-danger-text); }
+.gantt-milestone { inline-size: 1rem; block-size: 1rem; margin-inline-start: calc(var(--lz-width) / 2 - 0.5rem); inset-block-start: calc((var(--lz-height) - 1rem) / 2); border-radius: var(--lozema-radius-xs); border-color: var(--lozema-warning-text); background: var(--lozema-warning-bg); rotate: 45deg; }
+.gantt-milestone[data-done] { border-color: var(--lozema-success-text); background: var(--lozema-success-text); }
+.gantt-moved { box-shadow: var(--lozema-shadow); outline: 2px solid var(--lozema-border-focus); }
+.gantt-edge { position: absolute; inset-block: 0; inline-size: min(0.5rem, 30%); cursor: ew-resize; }
+.gantt-edge[data-edge='start'] { inset-inline-start: 0; }
+.gantt-edge[data-edge='end'] { inset-inline-end: 0; }
+.gantt-dragged { cursor: grabbing; user-select: none; }
+/* What was planned stands as a thin line below what is planned now. */
+.gantt-baseline { position: absolute; inset-block-end: 2px; inset-inline-start: calc(var(--gantt-names) + var(--lz-min)); inline-size: var(--lz-width); block-size: var(--lozema-space-1); border-radius: var(--lozema-radius-xs); background: var(--lozema-border-control); }
+.gantt-list > .gantt-body { inline-size: 100%; }
+.gantt-list .gantt-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 14rem auto; gap: 0 var(--lozema-space-3); padding-inline-end: var(--lozema-space-2); }
+.gantt-list td.gantt-name { position: static; inline-size: auto; border: 0; padding-inline-end: 0; }
+.gantt-list .gantt-menu { position: static; margin: 0; }
+.gantt-list .gantt-dates { color: var(--lozema-text-secondary); font-size: var(--lozema-caption-size); }
+.gantt-list .gantt-state { overflow: hidden; white-space: nowrap; }
+.gantt-changes h3 { margin: 0; }
+.gantt-change { display: grid; justify-items: end; }
+.gantt-change s { color: var(--lozema-text-muted); }
+@media (max-width: 1023px) { .gantt { --gantt-names: 15rem; } }
+@media (max-width: 767px) {
+  .gantt-list .gantt-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .gantt-list td.gantt-name { block-size: auto; }
+  .gantt-list td.gantt-dates { grid-column: 1; grid-row: 2; padding-inline-start: calc(var(--lozema-space-1) + var(--lozema-space-8)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gantt-list .gantt-state { display: none; }
+  .gantt-list .gantt-menu { grid-column: 2; grid-row: 1 / 3; }
+}

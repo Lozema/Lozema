@@ -27,6 +27,8 @@ The component library and the theme editor stand beside the application, behind 
 | Task overview | [/tasks](https://staging.lozema.com/tasks) | `Tasks:View` | Six numbers that open the list they count, what is due next, the latest changes, open projects with their progress |
 | My tasks | [/tasks/mine](https://staging.lozema.com/tasks/mine) | `Tasks:View` | What is assigned to the person by day, other views, own order, several at once, completing with undo |
 | Time tracking | [/tasks/time](https://staging.lozema.com/tasks/time) | `Tasks:View`; approving needs `TaskTime:Review` | A timer that goes on when the page is closed, the week, handing it in, sending it back and approving it, sums by day, task, project and person |
+| Task calendar | [/tasks/calendar](https://staging.lozema.com/tasks/calendar) | `Tasks:View` | Tasks as month, week, day and list; moving, stretching and adding by mouse and keyboard, days off, planned days of a series, tasks without a date |
+| Timeline | [/tasks/timeline](https://staging.lozema.com/tasks/timeline) | `Tasks:View` | Tasks of a project over time in four scales; moving and stretching with a list of what follows, dependencies, critical path, a kept plan to compare with, a list beside it |
 | Task | /tasks/{id} | `Tasks:View` and the task itself | All fields, activity and related records, both layouts, a warning when somebody else saved first |
 | Refund requests | [/refunds](https://staging.lozema.com/refunds) | Payments, approving or paying out refunds | Approving, refusing and writing down a payment; no money moves |
 | Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |
