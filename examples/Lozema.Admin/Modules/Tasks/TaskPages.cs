@@ -17,6 +17,8 @@ public sealed class TaskPageModel
     public required IReadOnlyList<Workflow> Workflows { get; init; }
     /// <summary>The names of the rights the person has, such as "Create". The page hides what is missing, and the service refuses it in any case.</summary>
     public required IReadOnlyList<string> Rights { get; init; }
+    /// <summary>Only for the list, the board and the archive.</summary>
+    public TaskViewModel? View { get; set; }
 }
 
 [PageAuthorize(TaskPermissions.View)]

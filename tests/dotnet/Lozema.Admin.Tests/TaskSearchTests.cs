@@ -16,6 +16,7 @@ public sealed class TaskSearchTests(AdminServer server)
     [InlineData("الحالة:مفتوحة الأولوية:عالية", "status=[open] priority=[high]")]
     [InlineData("الاولويه:عاليه", "priority=[high]")]
     [InlineData("المسؤول:أنا", "assignee=[me]")]
+    [InlineData("حالة:مفتوحة", "status=[open]")]
     [InlineData("عقد status:open المورد", "عقد المورد|status=[open]")]
     [InlineData("priority:high,urgent", "priority=[high,urgent]")]
     [InlineData("project:\"حملة العيد\"", "project=[?حملة العيد]")]

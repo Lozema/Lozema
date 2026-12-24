@@ -1,12 +1,13 @@
 import { formatDate, formatNumber, parseDate, parseNumber, withoutDirectionMarks } from '@lozema/core';
 import type { EditedColumn, Item } from './framework.ts';
 
+export interface CellChoice { value: string | number; text: string }
 /** How the cells of one column are edited. */
 export interface CellEdit {
   kind: 'text' | 'number' | 'date' | 'choice';
   required?: boolean;
-  /** For `choice`. */
-  items?: readonly { value: string | number; text: string }[];
+  /** For `choice`. As a function it offers each row its own. */
+  items?: readonly CellChoice[] | ((item: Item) => readonly CellChoice[]);
   /** For `number`: the most decimals. */
   decimals?: number;
   min?: number;
@@ -16,6 +17,7 @@ export interface CellEdit {
   check?: (value: unknown, item: Item) => string | null;
 }
 export type Language = 'ar' | 'en';
+const itemsOf = ({ items }: CellEdit, item: Item) => (typeof items === 'function' ? items(item) : items ?? []);
 
 const words = {
   ar: { required: 'اكتب قيمة.', number: 'اكتب رقمًا.', decimals: 'المسموح # من الأرقام بعد العلامة.', min: 'أقل قيمة #.', max: 'أكبر قيمة #.', date: 'اكتب تاريخًا مثل #.', long: 'المسموح # حرفًا على الأكثر.' },
@@ -40,7 +42,7 @@ export function readCell(typed: string, edit: CellEdit, item: Item, language: La
   } else if (edit.kind === 'date') {
     value = parseDate(plain);
     if (value === null) return { problem: w.date.replace('#', formatDate('2026-12-22', reader)) };
-  } else if (edit.kind === 'choice') value = edit.items?.find(one => String(one.value) === plain)?.value ?? null;
+  } else if (edit.kind === 'choice') value = itemsOf(edit, item).find(one => String(one.value) === plain)?.value ?? null;
   else if (edit.maxLength !== undefined && plain.length > edit.maxLength) return { problem: w.long.replace('#', show(edit.maxLength)) };
   const problem = edit.check?.(value, item);
   return problem ? { problem } : { value };
@@ -61,7 +63,7 @@ export function editorOf(edit: CellEdit, language: Language, wide: string) {
       input.setAttribute('aria-label', args.column.name || args.column.field);
       if (edit.required) input.setAttribute('aria-required', 'true');
       if (input instanceof HTMLSelectElement) {
-        for (const { value, text } of [...(edit.required ? [] : [{ value: '', text: wide }]), ...(edit.items ?? [])]) input.append(new Option(text, String(value)));
+        for (const { value, text } of [...(edit.required ? [] : [{ value: '', text: wide }]), ...itemsOf(edit, args.item)]) input.append(new Option(text, String(value)));
       } else {
         const isText = edit.kind === 'text';
         Object.assign(input, { type: 'text', autocomplete: 'off', dir: isText ? 'auto' : 'ltr', inputMode: isText ? '' : 'decimal' });

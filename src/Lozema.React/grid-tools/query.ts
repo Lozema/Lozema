@@ -9,6 +9,8 @@ export interface GridField {
   kind: 'text' | 'number' | 'date' | 'choice';
   /** The values of a `choice`. */
   options?: readonly GridOption[] | undefined;
+  /** A `choice` that takes other values as well, such as the name of a person. Whoever reads the query says whether one exists. */
+  free?: boolean | undefined;
 }
 export interface GridOption {
   value: string;
@@ -44,7 +46,9 @@ const COMMA = /^\s*[,،]\s*/;
 
 export const fieldNamed = (fields: readonly GridField[], name: string): GridField | undefined => {
   const wanted = normalize(name);
-  return wanted ? fields.find(({ id, title, other }) => [title, other ?? '', id].some(one => normalize(one) === wanted)) : undefined;
+  const named = (plain: string) => fields.find(({ id, title, other }) => [title, other ?? '', id].some(one => normalize(one) === plain));
+  /* "حالة:مدفوع" says the same as "الحالة:مدفوع". */
+  return wanted ? named(wanted) ?? named(`ال${wanted}`) : undefined;
 };
 const namesOf = ({ value, text, other }: GridOption) => [text, other ?? '', value].map(normalize).filter(Boolean);
 
@@ -71,10 +75,14 @@ const readOptions = (field: GridField, rest: string): Value => {
     const quoted = QUOTED.exec(left);
     const typed = quoted?.[1] ?? /^[^\s,،]*/.exec(left)?.[0] ?? '';
     const found = quoted ? options.find(one => namesOf(one).includes(normalize(typed))) : optionAt(options, left);
-    if (!found) return { problem: typed ? 'value' : 'missing', part: typed, length: at + (quoted?.[0].length ?? typed.length) };
-    const option = 'option' in found ? found.option : found;
-    if (!values.includes(option.value)) values.push(option.value);
-    at += quoted ? quoted[0].length : 'length' in found ? found.length : 0;
+    if (!found && field.free && typed) {
+      if (!values.includes(typed)) values.push(typed);
+    } else if (!found) return { problem: typed ? 'value' : 'missing', part: typed, length: at + (quoted?.[0].length ?? typed.length) };
+    else {
+      const option = 'option' in found ? found.option : found;
+      if (!values.includes(option.value)) values.push(option.value);
+    }
+    at += quoted ? quoted[0].length : found && 'length' in found ? found.length : typed.length;
     const comma = COMMA.exec(rest.slice(at));
     if (!comma) return { values, length: at };
     at += comma[0].length;
@@ -136,7 +144,7 @@ export const writeQuery = ({ text, filters }: GridQuery, fields: readonly GridFi
   const parts = filters.flatMap(({ field: id, is, values }) => {
     const field = fields.find(one => one.id === id);
     if (!field || !values.length) return [];
-    const shown = field.kind === 'choice' ? values.map(value => field.options?.find(one => one.value === value)?.text ?? value).join(/\p{Script=Arabic}/u.test(field.title) ? '، ' : ', ') : field.kind === 'text' ? quote(values[0]!) : (field.kind === 'date' ? values.map(dayFirst) : values).join('..');
+    const shown = field.kind === 'choice' ? values.map(value => field.options?.find(one => one.value === value)?.text ?? (/[\s,،:=<>]/.test(value) ? quote(value) : value)).join(/\p{Script=Arabic}/u.test(field.title) ? '، ' : ', ') : field.kind === 'text' ? quote(values[0]!) : (field.kind === 'date' ? values.map(dayFirst) : values).join('..');
     return [`${field.title}${written[is]}${shown}`];
   });
   const plain = text.trim();

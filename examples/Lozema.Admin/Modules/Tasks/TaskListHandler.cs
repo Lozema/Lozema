@@ -233,6 +233,8 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
             nameof(TaskRow.ProjectCode) => Joined("OP", SeenProjects, "ProjectId", "Code"),
             _ => null,
         };
+        if (sortBy.Field == nameof(TaskRow.AssigneeId))
+            sortBy = new(nameof(TaskRow.AssigneeName), sortBy.Descending);
         if (expression is null)
             base.ApplySortBy(query, sortBy);
         else

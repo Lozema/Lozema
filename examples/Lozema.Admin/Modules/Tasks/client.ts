@@ -1,6 +1,7 @@
 import { addDays, fromMoment } from '@lozema/core';
 import type { ListResponse, ServiceResponse } from '@serenity-is/corelib';
 import { ask, pageData, reader, zone } from '../Shared/page.tsx';
+import type { ViewsData } from '../Shared/views.ts';
 
 export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 export type State = 'backlog' | 'todo' | 'active' | 'review' | 'waiting' | 'blocked' | 'done' | 'cancelled';
@@ -73,6 +74,16 @@ export interface WorkflowStatus { StatusId: number; ArabicName: string; EnglishN
 export interface Workflow { WorkflowId: number; ArabicName: string; EnglishName?: string; IsDefault: boolean; OnlyListed: boolean; Statuses: WorkflowStatus[]; Steps: { FromStatusId: number; ToStatusId: number; Needs: string[] }[] }
 export type Right = 'Create' | 'EditOwn' | 'EditTeam' | 'EditProject' | 'Assign' | 'Archive' | 'Restore' | 'Delete' | 'Export' | 'Projects' | 'Teams' | 'Settings' | 'All';
 
+/** TaskViewModel of the server. */
+export interface SearchWord { Id: string; Text: string; Other: string }
+export interface TaskView {
+  Views: ViewsData;
+  Layout?: string;
+  Search: { Name: SearchWord; Takes: SearchWord[]; IsFree: boolean }[];
+  Facts: Record<string, string>;
+  Projects: { Id: number; Name: string; Code: string }[];
+}
+
 /** TaskPageModel of the server. */
 export interface TaskPage {
   Me: number;
@@ -81,6 +92,8 @@ export interface TaskPage {
   Visibilities: Record<Visibility, string>;
   Workflows: Workflow[];
   Rights: Right[];
+  /** Only on the list, the board and the archive. */
+  View?: TaskView;
 }
 export const page = pageData<TaskPage>();
 /** Only hides what would be refused. The server decides. */
@@ -96,9 +109,11 @@ export interface TaskFilter {
   Tags?: string[];
   RecordType?: string;
   RecordId?: string;
+  /** What was typed into the search field, with its conditions. */
+  Query?: string;
 }
 export interface TaskListRequest { Filter?: TaskFilter; EqualityFilter?: Record<string, unknown>; ContainsText?: string; Sort?: string[]; Skip?: number; Take?: number }
-export interface TaskListResponse extends ListResponse<Task> { People: Record<string, string> }
+export interface TaskListResponse extends ListResponse<Task> { People: Record<string, string>; HasMore?: boolean }
 export interface Failure { TaskId: number; Title?: string; ErrorCode: string; Message: string }
 export interface Person { UserId: number; Name: string }
 
@@ -108,6 +123,7 @@ export const listTasks = (request: TaskListRequest): Promise<TaskListResponse> =
 export const changeTasks = async (ids: readonly number[], entity: { [Field in keyof Task]?: Task[Field] | null }): Promise<Failure[]> =>
   (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/UpdateMany', { TaskIds: ids, Entity: entity })).Failed;
 export const archiveTasks = async (ids: readonly number[]): Promise<Failure[]> => (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/Archive', { TaskIds: ids })).Failed;
+export const deleteTasks = async (ids: readonly number[]): Promise<Failure[]> => (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/Delete', { TaskIds: ids })).Failed;
 export const restoreTasks = async (ids: readonly number[]): Promise<Failure[]> => (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/Restore', { TaskIds: ids })).Failed;
 
 let people: Promise<Person[]> | undefined;
@@ -153,9 +169,9 @@ export function periodOf(task: Task, today = todayHere()): Period {
   return day <= addDays(today, 6) ? 'Week' : 'Upcoming';
 }
 
-const workflowOf = (task: Task) => page.Workflows.find(one => one.Statuses.some(status => status.StatusId === task.StatusId));
+export const workflowOf = (task: Pick<Task, 'StatusId'>) => page.Workflows.find(one => one.Statuses.some(status => status.StatusId === task.StatusId));
 /** Where the task can go from its status. What a step needs first, the server says when it is missing. */
-export function nextStatuses(task: Task): WorkflowStatus[] {
+export function nextStatuses(task: Pick<Task, 'StatusId'>): WorkflowStatus[] {
   const workflow = workflowOf(task);
   if (!workflow) return [];
   const steps = new Set(workflow.Steps.filter(step => step.FromStatusId === task.StatusId).map(step => step.ToStatusId));

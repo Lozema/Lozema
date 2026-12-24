@@ -28,6 +28,10 @@ test('conditions are read in both languages, with names and values of several wo
   ]);
 });
 
+test('the name of a condition may leave out its article', () => {
+  expect(read('حالة:جديد إجمالي>5').filters.map(one => one.field)).toEqual(['status', 'total']);
+});
+
 test('what cannot be understood is named, and the rest still counts', () => {
   const { problems, filters, text } = read('colour:red total>many status:lost status: number>5 total>3 ahmed');
   expect(problems.map(({ kind, part, field }) => [kind, part, field?.id])).toEqual([['field', 'colour', undefined], ['value', 'many', 'total'], ['value', 'lost', 'status'], ['value', 'number>5', 'status'], ]);
@@ -53,4 +57,12 @@ test('suggestions follow the caret', () => {
   expect(next('total>10')).toEqual([]);
   expect(next('"الح')).toEqual([]);
   expect(suggest('الحالة:جديد، مك', fields)[0]).toMatchObject({ from: 13, insert: 'مكتمل ' });
+});
+
+test('a free choice knows some values and takes others', () => {
+  const people: GridField[] = [{ id: 'assignee', title: 'المسؤول', other: 'Assignee', kind: 'choice', free: true, options: [{ value: 'me', text: 'أنا', other: 'Me' }] }];
+  const { filters, problems } = readQuery('assignee:me,"Mona Ali"، سالم عقد', people);
+  expect({ filters, problems }).toEqual({ filters: [{ field: 'assignee', is: 'oneOf', values: ['me', 'Mona Ali', 'سالم'] }], problems: [] });
+  expect(writeQuery({ text: 'عقد', filters }, people)).toBe('المسؤول:أنا، "Mona Ali"، سالم عقد');
+  expect(readQuery('assignee:', people).problems).toEqual([{ kind: 'missing', part: '', field: people[0] }]);
 });

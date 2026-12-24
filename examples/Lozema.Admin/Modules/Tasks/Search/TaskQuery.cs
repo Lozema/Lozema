@@ -69,7 +69,8 @@ public sealed partial record TaskQuery(string Text, IReadOnlyList<TaskTerm> Term
     private static TaskSearchField? Named(string name, IReadOnlyList<TaskSearchField> fields)
     {
         var plain = PlainWords.Of(name);
-        return plain.Length == 0 ? null : fields.FirstOrDefault(field => field.Name.Is(plain));
+        /* "حالة:مفتوحة" says the same as "الحالة:مفتوحة". */
+        return plain.Length == 0 ? null : fields.FirstOrDefault(field => field.Name.Is(plain)) ?? fields.FirstOrDefault(field => field.Name.Is("ال" + plain));
     }
 
     private static (List<TaskTermValue> Values, TaskQueryProblem? Problem, int Length) Values(TaskSearchField field, string rest)
