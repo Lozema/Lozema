@@ -62,6 +62,29 @@ bell?.addEventListener('toggle', async ({ newState }) => {
   }
 });
 
+/* ---------- a new task ---------- */
+const newTask = document.querySelector('[data-task-new]');
+/* A page asks for it with what is known already, such as the day or the project. */
+const askTask = async from => {
+  newTask.disabled = true;
+  try {
+    const { openQuickTask } = await import('../pages/quick/quickTask.js');
+    await openQuickTask({ services: new URL('../Services/', import.meta.url), pages: new URL('../', import.meta.url), token: () => decodeURIComponent(cookie('CSRF-TOKEN') ?? ''), from });
+  } finally {
+    newTask.disabled = false;
+  }
+};
+if (newTask) {
+  newTask.addEventListener('click', () => askTask({}));
+  document.addEventListener('tasks:new', ({ detail }) => askTask(detail ?? {}));
+  /* By the place of the key, because an Arabic keyboard writes another letter there. */
+  document.addEventListener('keydown', event => {
+    if (event.code !== 'KeyN' || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat || event.defaultPrevented) return;
+    event.preventDefault();
+    if (!document.querySelector('dialog[open]')) askTask({});
+  });
+}
+
 /* ---------- the end of the session ---------- */
 const session = new URL('../account/session', import.meta.url);
 /* How many seconds before the end people are told. */

@@ -281,12 +281,11 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         return new();
     }
 
-    /// <summary>Who a task can be given to: everybody who can open the tasks at all.</summary>
     [HttpPost]
     public PeopleResponse People(IDbConnection connection, ServiceRequest request, [FromServices] Notices.NoticeStore people)
     {
         ArgumentNullException.ThrowIfNull(people);
-        return new() { People = [.. connection.Query<PersonChoice>("""SELECT "UserId", "DisplayName" AS "Name" FROM "Users" WHERE "UserId" = ANY(@ids) ORDER BY "DisplayName", "UserId" """, new { ids = people.PeopleWith(connection, TaskPermissions.View).ToArray() })] };
+        return new() { People = TaskDesk.Choices(connection, people) };
     }
 
     [HttpPost, ServiceAuthorize(TaskPermissions.Export)]
