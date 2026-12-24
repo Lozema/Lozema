@@ -47,12 +47,13 @@ const listening = (value: unknown, path: string, tell: Tell): unknown => {
 /** For an example that is no React component and tells its events itself. */
 export const useTell = (): Tell => use(Changes).events?.tell ?? (() => {});
 
-function Changed({ as: Part, given, name }: { as: ElementType; given: object; name: string }) {
+/* The properties stay where they are, because a component around this one may read them and add its own, as `Tooltip` does. */
+function Changed({ triedPart: Part, triedName: name, ...given }: { triedPart: ElementType; triedName: string; [property: string]: unknown }) {
   const { changes, events } = use(Changes);
   const props: Record<string, unknown> = { ...given, ...changes[name] };
   const isWatched = events?.of === name;
   useEffect(() => {
-    if (isWatched) events.given(given as Record<string, unknown>);
+    if (isWatched) events.given(given);
   });
   if (isWatched) {
     for (const [key, value] of Object.entries(props)) props[key] = listening(value, key, events.tell);
@@ -78,7 +79,7 @@ export function Try({ changes, events, children }: Trying & { children: ReactNod
 type Make = typeof make;
 const through = (create: Make): Make => (type, props, key) => {
   const name = watched.get(type);
-  return name ? make(Changed, { as: type, given: props, name }, key) : create(type, props, key);
+  return name ? make(Changed, { ...(props as object), triedPart: type as ElementType, triedName: name }, key) : create(type, props, key);
 };
 export const jsx = through(make);
 export const jsxs = through(makeAll);

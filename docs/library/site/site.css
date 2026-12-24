@@ -49,6 +49,12 @@
   padding-inline-start: var(--lozema-space-5);
   list-style: disc;
 }
+/* The path of a file breaks where it must, and each one is large enough for a finger. */
+.site-list > li > .lz-ltr {
+  display: inline-block;
+  min-block-size: var(--lozema-target-min);
+  overflow-wrap: anywhere;
+}
 .site-themes .lz-scope {
   padding: var(--lozema-space-4);
   border: 1px solid var(--lozema-border-default);

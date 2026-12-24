@@ -44,8 +44,9 @@ export function Field({ id: ownId, label, hint, error, warning, required = false
   const shownError = ownError ?? (error || null);
   const hasHint = Boolean(hint) || ownHint !== null;
   const invalid = shownError !== null;
+  const message = shownError ?? warning;
   const [labelId, hintId, errorId] = [`${id}-label`, `${id}-hint`, `${id}-error`];
-  const describedBy = classes(hasHint && hintId, (invalid || Boolean(warning)) && errorId) || undefined;
+  const describedBy = classes(hasHint && hintId, Boolean(message) && errorId) || undefined;
   const link = useMemo(() => ({ id, labelId, describedBy, invalid, required, report, explain }), [id, labelId, describedBy, invalid, required]);
   const name = (
     <>
@@ -63,10 +64,10 @@ export function Field({ id: ownId, label, hint, error, warning, required = false
           {ownHint}
         </span>
       ) : null}
-      {invalid || warning ? (
-        <span className={invalid ? 'lz-field-error' : 'lz-field-error lz-field-warning'} id={errorId}>
+      {message ? (
+        <span className={classes('lz-field-error', !invalid && 'lz-field-warning')} id={errorId}>
           <Icon name={invalid ? 'stop' : 'alert'} />
-          <span>{shownError ?? warning}</span>
+          <span>{message}</span>
         </span>
       ) : null}
     </FieldContext>

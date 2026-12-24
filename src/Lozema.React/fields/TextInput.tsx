@@ -1,10 +1,10 @@
 /** @jsxImportSource react */
-import { formatNumber } from '@lozema/core';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type ComponentProps, type ReactNode } from 'react';
 import { IconButton } from '../actions/Button';
-import { useReader, useTexts } from '../shared/reader';
+import { useTexts } from '../shared/reader';
 import { classes } from '../shared/styles';
 import { useFieldLink, useOwnError } from './Field';
+import { LetterCount } from './LetterCount';
 
 type Native = Omit<ComponentProps<'input'>, 'onChange' | 'value' | 'defaultValue' | 'size' | 'type'>;
 
@@ -20,11 +20,11 @@ export interface TextInputProps extends Native {
   clearable?: boolean | undefined;
 }
 
-/* The page hears of it as of any typing, whether it keeps the value itself or not. */
+/* As if the reader had marked all and pressed Delete: the page hears of it like of any typing, and undo brings the text back. */
 const empty = (input: HTMLInputElement) => {
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '');
-  input.dispatchEvent(new Event('input', { bubbles: true }));
   input.focus();
+  input.select();
+  document.execCommand('delete');
 };
 
 /* Written from left to right in every language. */
@@ -117,9 +117,6 @@ export interface TextAreaProps extends Omit<ComponentProps<'textarea'>, 'onChang
   maxLength?: number | undefined;
 }
 
-/** From here on the counter is also read out. */
-const NEAR = 0.9;
-
 const grow = (element: HTMLTextAreaElement, maxRows: number) => {
   element.style.setProperty('block-size', 'auto');
   const { lineHeight, paddingBlockStart, paddingBlockEnd, borderBlockStartWidth, borderBlockEndWidth } = getComputedStyle(element);
@@ -130,13 +127,9 @@ const grow = (element: HTMLTextAreaElement, maxRows: number) => {
 };
 
 export function TextArea({ value, onChange, rows = 3, maxRows = 10, maxLength, className, ...rest }: TextAreaProps) {
-  const reader = useReader();
-  const texts = useTexts();
   const area = useRef<HTMLTextAreaElement>(null);
   const counterId = useId();
   const { aria } = useFieldLink(rest);
-  const over = maxLength === undefined ? 0 : value.length - maxLength;
-  useOwnError(over > 0 ? texts.tooLong.replace('#', formatNumber(over, reader)) : null);
 
   /* After every change of the text. */
   useLayoutEffect(() => {
@@ -162,18 +155,10 @@ export function TextArea({ value, onChange, rows = 3, maxRows = 10, maxLength, c
     };
   }, [maxRows]);
 
-  const count = maxLength === undefined ? null : `${formatNumber(value.length, reader)} / ${formatNumber(maxLength, reader)}`;
   return (
     <>
-      <textarea {...rest} {...aria} aria-describedby={classes(aria['aria-describedby'], count !== null && counterId) || undefined} ref={area} dir="auto" rows={rows} value={value} className={classes('lz-input', className)} onChange={event => onChange?.(event.target.value)} />
-      {count === null || maxLength === undefined ? null : (
-        <span className="lz-field-hint lz-field-count">
-          <bdi className="lz-num lz-ltr" id={counterId}>
-            {count}
-          </bdi>
-          <output className="lz-sr">{value.length >= maxLength * NEAR && over <= 0 ? texts.lettersLeft.replace('#', formatNumber(-over, reader)) : ''}</output>
-        </span>
-      )}
+      <textarea {...rest} {...aria} aria-describedby={classes(aria['aria-describedby'], maxLength !== undefined && counterId) || undefined} ref={area} dir="auto" rows={rows} value={value} className={classes('lz-input', className)} onChange={event => onChange?.(event.target.value)} />
+      {maxLength === undefined ? null : <LetterCount value={value} max={maxLength} id={counterId} />}
     </>
   );
 }

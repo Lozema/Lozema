@@ -3,7 +3,6 @@ import { formatNumber, formatPercent } from '@lozema/core';
 import { useState } from 'react';
 import { useReader } from '../index';
 import { MOST_SERIES, useFills } from '../charts/marks';
-import { classes } from '../shared/styles';
 import { ringPath, sharesOf, type Part, type Share } from './shares';
 import { useWords } from './words';
 
@@ -23,12 +22,8 @@ const useParts = () => {
 
 /** The part under the pointer, in the picture and in the list: the others step back. The numbers are always there, so nobody needs a pointer. */
 const useOver = () => {
-  const [over, setOver] = useState<string | null>(null);
-  return {
-    leave: () => setOver(null),
-    on: (id: string) => ({ onPointerEnter: () => setOver(id) }),
-    look: (id: string) => (over === null ? undefined : over === id ? 'lz-over' : 'lz-behind'),
-  };
+  const [over, setOver] = useState<string>();
+  return (id: string) => ({ className: over && (over === id ? 'lz-over' : 'lz-behind'), onPointerEnter: () => setOver(id), onPointerLeave: () => setOver(undefined) });
 };
 type Over = ReturnType<typeof useOver>;
 
@@ -39,7 +34,7 @@ function PartList({ label, shares, format, over }: { label: string; shares: read
   return (
     <ul className="lz-parts" aria-label={label}>
       {shares.map(({ id, name, value, share }, place) => (
-        <li key={id} className={over.look(id)} {...over.on(id)}>
+        <li key={id} {...over(id)}>
           <svg width="12" height="12" aria-hidden="true">{place ? null : patterns}<rect width="12" height="12" rx="2" fill={fill(place)} /></svg>
           {/* The box keeps an English name at the side of the page. */}
           <span><bdi>{name}</bdi></span>
@@ -68,11 +63,11 @@ export function DonutChart(props: WholeProps) {
   const { size, outer, inner } = RING;
   if (!total) return <p className="lz-chart-none lz-muted">{words.none}</p>;
   return (
-    <div className="lz-whole" onPointerLeave={over.leave}>
+    <div className="lz-whole">
       <div className="lz-ring">
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
           {patterns}
-          {shares.map(({ id, share, from }, place) => (share ? <path key={id} d={ringPath(from, from + share, size / 2, outer, inner)} fill={fill(place)} className={classes(share < 1 && 'lz-part', over.look(id))} {...over.on(id)} /> : null))}
+          {shares.map(({ id, share, from }, place) => (share ? <path key={id} d={ringPath(from, from + share, size / 2, outer, inner)} fill={fill(place)} {...over(id)} /> : null))}
         </svg>
         <p><span className="lz-muted">{words.total}</span> <strong><bdi className="lz-num">{format(total)}</bdi></strong></p>
       </div>
@@ -89,10 +84,10 @@ export function ShareBar(props: WholeProps) {
   const over = useOver();
   if (!total) return <p className="lz-chart-none lz-muted">{words.none}</p>;
   return (
-    <div className="lz-shares" onPointerLeave={over.leave}>
+    <div className="lz-shares">
       <svg width="100%" height="16" aria-hidden="true">
         {patterns}
-        {shares.map(({ id, share, from }, place) => (share ? <rect key={id} x={`${(isRtl ? 1 - from - share : from) * 100}%`} width={`${share * 100}%`} height="16" fill={fill(place)} className={classes(share < 1 && 'lz-part', over.look(id))} {...over.on(id)} /> : null))}
+        {shares.map(({ id, share, from }, place) => (share ? <rect key={id} x={`${(isRtl ? 1 - from - share : from) * 100}%`} width={`${share * 100}%`} height="16" fill={fill(place)} {...over(id)} /> : null))}
       </svg>
       <PartList label={props.label} shares={shares} format={format} over={over} />
     </div>

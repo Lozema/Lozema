@@ -73,6 +73,8 @@ export interface FileListProps {
   onRemove?: ((id: string) => unknown) | undefined;
 }
 
+const DOWNLOAD = { ar: 'تنزيل', en: 'Download' };
+
 /** Files that are saved already. New ones are added with `FileUpload`. */
 export function FileList({ label, files, onPreview, onRemove }: FileListProps) {
   const texts = useTexts();
@@ -85,7 +87,7 @@ export function FileList({ label, files, onPreview, onRemove }: FileListProps) {
           <Icon name="file" />
           {preview && onPreview ? <Button variant="quiet" size="sm" className="lz-file-name" onClick={() => onPreview(id)}><bdi className="lz-clip">{name}</bdi></Button> : <bdi className="lz-clip">{name}</bdi>}
           <span className="lz-file-tools">
-            {href ? <Button variant="quiet" size="sm" className="lz-btn-icon" icon="download" href={href} download={name} aria-label={texts.downloadItem.replace('#', name)} /> : null}
+            {href ? <Button variant="quiet" size="sm" className="lz-btn-icon" icon="download" href={href} download={name} aria-label={`${DOWNLOAD[reader.language]} ${name}`} /> : null}
             {onRemove ? <IconButton icon="trash" size="sm" label={texts.removeItem.replace('#', name)} onClick={() => onRemove(id)} /> : null}
           </span>
           {size === undefined && !text ? null : <span className="lz-field-hint">{size === undefined ? null : <bdi>{formatNumber(size / 1_048_576, reader, { maximumFractionDigits: size < 104_858 ? 3 : 1 })} {texts.megabytes}</bdi>}{size !== undefined && text ? ' · ' : null}{text}</span>}

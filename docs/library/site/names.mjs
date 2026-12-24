@@ -26,6 +26,7 @@ const own = {
   Tooltip: ['LZ-OVL-06', 'hint title تلميحة'],
   Field: ['LZ-FRM-01 LZ-INP-11', 'form control label error message validation خطأ تسمية'],
   TextInput: ['LZ-INP-01', 'textbox input'],
+  LetterCount: ['LZ-INP-01', 'counter characters limit maxlength عداد حروف'],
   TextArea: ['LZ-INP-02', 'multiline textarea'],
   NumberInput: ['LZ-INP-03', 'spinner stepper quantity كمية'],
   MoneyInput: ['LZ-INP-04', 'currency amount price عملة سعر'],

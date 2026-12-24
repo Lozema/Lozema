@@ -19,6 +19,9 @@ export interface UploadedFile<Result = unknown> {
   error?: string;
 }
 
+/* Not among the shared texts: every page loads those, and few pages limit the number of files. */
+const TOO_MANY = { ar: 'العدد المسموح من الملفات #', en: 'At most # files are allowed' };
+
 export interface FileUploadProps<Result> {
   /** As in the `accept` of a file input: `.pdf,image/*`. The server checks type and size again. */
   accept?: string | undefined;
@@ -86,7 +89,7 @@ export function FileUpload<Result>({ accept, maxSize, multiple = false, maxFiles
   const add = (chosen: Iterable<File>) => {
     const free = maxFiles - (multiple ? current.current.filter(f => f.state !== 'refused').length : 0);
     const added = [...chosen].slice(0, multiple ? undefined : 1).map((file, at): UploadedFile<Result> => {
-      const error = !isAccepted(file, accept) ? texts.wrongType : maxSize !== undefined && file.size > maxSize ? texts.tooBig.replace('#', megabytes(maxSize)) : at >= free ? texts.tooManyFiles.replace('#', formatNumber(maxFiles, reader)) : null;
+      const error = !isAccepted(file, accept) ? texts.wrongType : maxSize !== undefined && file.size > maxSize ? texts.tooBig.replace('#', megabytes(maxSize)) : at >= free ? TOO_MANY[reader.language].replace('#', formatNumber(maxFiles, reader)) : null;
       return { id: ++lastId, file, progress: 0, state: error ? 'refused' : 'uploading', ...(error ? { error } : {}) };
     });
     if (!added.length) return;

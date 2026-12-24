@@ -217,6 +217,11 @@ export const TextInput: Sample = ({ t }) => (
   </div>
 );
 
+export const LetterCount: Sample = ({ t }) => {
+  const [title, setTitle] = useState(t('عباية سوداء', 'Black abaya'));
+  return <L.Field label={t('اسم المنتج', 'Product name')}><L.TextInput value={title} onChange={setTitle} /><L.LetterCount value={title} max={60} /></L.Field>;
+};
+
 export const TextArea: Sample = ({ t }) => {
   const [note, setNote] = useState('');
   return <L.Field label={t('ملاحظة', 'Note')}><L.TextArea value={note} onChange={setNote} maxLength={200} /></L.Field>;

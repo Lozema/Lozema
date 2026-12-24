@@ -4,12 +4,14 @@ import { useRef, useState, type ComponentProps, type MouseEvent } from 'react';
 import { useCount } from '../feedback/marks';
 import { Icon } from '../shared/Icon';
 import { classes } from '../shared/styles';
-import { useTip, type TooltipOptions } from './Tooltip';
+import { useTip, withOwn, type TooltipOptions } from './Tooltip';
 
 export type ButtonVariant = 'main' | 'default' | 'quiet' | 'danger';
 type ClickHandler = (event: MouseEvent<HTMLButtonElement>) => unknown;
 
 interface CommonProps extends Omit<ComponentProps<'button'>, 'onClick'> {
+  /** Off, but the keyboard still reaches it, so that a `Tooltip` can say why. `disabled` takes it out of the way of the keyboard. */
+  'aria-disabled'?: boolean | undefined;
   variant?: ButtonVariant | undefined;
   size?: 'md' | 'sm' | undefined;
   /** Work is running: the button stays in place and ignores further clicks. */
@@ -20,12 +22,12 @@ interface CommonProps extends Omit<ComponentProps<'button'>, 'onClick'> {
 
 const isPromise = (value: unknown): value is Promise<unknown> => typeof value === 'object' && value !== null && 'finally' in value;
 
-/* The ref answers at once, before React has drawn the busy state. */
+/* The ref answers at once, before React has drawn the busy state. `aria-disabled` also stands for a button that is off and can still be reached. */
 const useBusy = (busy: boolean, onClick: ClickHandler | undefined) => {
   const running = useRef(false);
   const [pending, setPending] = useState(false);
   const click = (event: MouseEvent<HTMLButtonElement>) => {
-    if (busy || running.current) {
+    if (running.current || event.currentTarget.getAttribute('aria-disabled') === 'true') {
       event.preventDefault();
       event.stopPropagation();
       return;
@@ -55,21 +57,16 @@ export interface ButtonProps extends CommonProps {
 
 export function Button({ variant = 'default', size = 'md', icon, wide = false, href, busy = false, type = 'button', className, onClick, children, ...rest }: ButtonProps) {
   const { isBusy, click } = useBusy(busy, onClick);
-  const look = classes('lz-btn', variant !== 'default' && `lz-btn-${variant}`, size === 'sm' && 'lz-btn-sm', wide && 'lz-btn-wide', className);
   /* A link cannot be off. Then it stays a button, which says so. */
-  if (href !== undefined && !rest.disabled && !isBusy)
-    return (
-      <a {...(rest as ComponentProps<'a'>)} href={href} className={look} onClick={onClick as ((event: MouseEvent) => void) | undefined}>
-        {icon ? <Icon name={icon} /> : null}
-        {children}
-      </a>
-    );
+  const isOff = isBusy || rest['aria-disabled'];
+  const isButton = href === undefined || rest.disabled || isOff;
+  const Tag = (isButton ? 'button' : 'a') as 'button';
   return (
-    <button {...rest} type={type} className={look} aria-busy={isBusy || undefined} aria-disabled={isBusy || rest['aria-disabled']} onClick={click}>
+    <Tag {...rest} {...(isButton ? { type } : { href })} className={classes('lz-btn', variant !== 'default' && `lz-btn-${variant}`, size === 'sm' && 'lz-btn-sm', wide && 'lz-btn-wide', className)} aria-busy={isBusy || undefined} aria-disabled={isOff} onClick={isButton ? click : onClick}>
       {isBusy ? <span className="lz-spin" /> : null}
       {icon ? <Icon name={icon} /> : null}
       {children}
-    </button>
+    </Tag>
   );
 }
 
@@ -83,10 +80,9 @@ export interface IconButtonProps extends Omit<CommonProps, 'children' | 'aria-la
   count?: number | undefined;
 }
 
-export function IconButton({ icon, label, side, message, count, variant = 'quiet', className, onClick, ...rest }: IconButtonProps) {
+export function IconButton({ icon, label, side, message, count, variant = 'quiet', className, ...rest }: IconButtonProps) {
   const counted = useCount(count);
   const { control, tip } = useTip(label, { side, message });
-  const { onPointerEnter, onPointerLeave, onFocus, onBlur } = rest;
   return (
     <>
       <Button
@@ -95,26 +91,7 @@ export function IconButton({ icon, label, side, message, count, variant = 'quiet
         icon={icon}
         className={classes('lz-btn-icon', counted && 'lz-btn-counted', className)}
         aria-label={counted ? undefined : label}
-        onPointerEnter={event => {
-          onPointerEnter?.(event);
-          control.onPointerEnter(event);
-        }}
-        onPointerLeave={event => {
-          onPointerLeave?.(event);
-          control.onPointerLeave();
-        }}
-        onFocus={event => {
-          onFocus?.(event);
-          control.onFocus(event);
-        }}
-        onBlur={event => {
-          onBlur?.(event);
-          control.onBlur();
-        }}
-        onClick={event => {
-          control.onClick(event);
-          return onClick?.(event);
-        }}
+        {...withOwn(control, rest)}
       >
         {counted ? (
           <span className="lz-sr">

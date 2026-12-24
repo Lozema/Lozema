@@ -38,7 +38,7 @@ export const states = {
   InPageNav: [['current-section', '[aria-current]']],
   Footer: [['default', '.lz-footer, footer']],
   /* ---------- buttons and menus ---------- */
-  Button: [['primary', '.lz-btn-main'], ['secondary', '.lz-btn:not([class*=btn-])'], ['quiet', '.lz-btn-quiet'], ['danger', '.lz-btn-danger'], ['linked', 'a.lz-btn', { name: ['رابط بشكل زر، وزر بعرض كامل', 'A link that looks like a button, and full width'], draw: 'ButtonLinks' }]],
+  Button: [['primary', '.lz-btn-main'], ['secondary', '.lz-btn:not([class*=btn-])'], ['quiet', '.lz-btn-quiet'], ['danger', '.lz-btn-danger'], ['linked', 'a.lz-btn', { name: ['رابط بشكل زر، وزر بعرض كامل', 'A link that looks like a button, and full width'], draw: 'ButtonLinks' }], ['off-with-reason', '.lz-tip', { name: ['معطّل مع السبب', 'Off, with the reason'], draw: 'ButtonOff', act: [['point', '.lz-btn']] }]],
   IconButton: [['default', '.lz-btn-icon'], ['toggled', '.lz-btn-icon[aria-pressed=true]', { name: ['زر أيقونة مضغوط', 'An icon button that is on'], draw: 'IconButtonToggled' }],
     ['side=block-start', '.lz-tip', { name: ['التلميح فوقه', 'Above'], draw: 'IconButtonSides', act: [['point', '.lz-group > :nth-child(1)']] }],
     ['side=block-end', '.lz-tip', { name: ['التلميح تحته', 'Below'], draw: 'IconButtonSides', act: [['point', '.lz-group > :nth-child(2)']] }],
@@ -60,6 +60,7 @@ export const states = {
   /* ---------- fields ---------- */
   Field: [['required', '[aria-required=true], [required]'], ['warning', '.lz-field-warning', { draw: 'FieldWarning' }]],
   TextInput: [['read-only', 'input[readonly]'], ['clearable', '.lz-clear', { name: ['زر مسح', 'A button that empties it'], draw: 'TextInputClear' }]],
+  LetterCount: [['over', '.lz-field-error', { name: ['أطول من المسموح', 'Too long'], draw: 'LetterCountOver' }]],
   TextArea: [['auto-grow', 'textarea', { name: ['يكبر مع النص', 'Grows with the text'], draw: 'TextAreaLong' }]],
   NumberInput: [['min', 'button[aria-disabled=true], button:disabled', { name: ['عند أقل قيمة', 'At the lowest value'], draw: 'NumberInputLowest' }], ['max', 'button[aria-disabled=true], button:disabled', { name: ['عند أعلى قيمة', 'At the highest value'], draw: 'NumberInputHighest' }]],
   MoneyInput: [['locale-formats', '.lz-field:nth-of-type(3) input', { name: ['عملات بمنازل عشرية مختلفة', 'Currencies with different decimals'], draw: 'MoneyInputCurrencies' }]],
@@ -193,7 +194,7 @@ export const states = {
     ['type=columns', '.lz-spark:not(:has(circle))'],
   ],
   Meter: [['tones', '.lz-bar-bad'], ['near', '.lz-bar-warn, .lz-meter-near', { name: ['قريب من الحد', 'Near the limit'] }]],
-  ShareBar: [['hover', '.lz-parts > .lz-over', { act: [['point', '.lz-part']] }]],
+  ShareBar: [['hover', '.lz-parts > .lz-over', { act: [['point', ':is(.lz-ring, .lz-shares) > svg > :is(path, rect)']] }]],
   RankedList: [['linked', '.lz-ranked a']],
   ChartLegend: [['hidden-series', '[aria-pressed=false]', { name: ['سلسلة مخفية', 'A hidden series'], act: [press('button:last-child')] }]],
   MapView: [['selected', '.lz-map-chosen']],

@@ -105,6 +105,12 @@ export const ButtonLinks: Sample = ({ t }) => (
   </>
 );
 
+export const ButtonOff: Sample = ({ t }) => (
+  <L.Tooltip text={t('أضف منتجًا واحدًا على الأقل أولًا', 'Add at least one product first')}>
+    <L.Button variant="main" aria-disabled>{t('تأكيد الطلب', 'Confirm order')}</L.Button>
+  </L.Tooltip>
+);
+
 export const IconButtonToggled: Sample = ({ t }) => {
   const [isOn, setOn] = useState(true);
   return <L.ToggleButton iconOnly icon="star" label={t('في المفضلة', 'Favorite')} pressed={isOn} onChange={setOn} />;
@@ -165,6 +171,11 @@ export const FieldWarning: Sample = ({ t }) => {
 export const TextInputClear: Sample = ({ t }) => {
   const [name, setName] = useState(t('شركة النور', 'Al Noor'));
   return <L.Field label={t('اسم العميل', 'Name of the customer')}><L.TextInput clearable value={name} onChange={setName} placeholder={t('كل العملاء', 'Every customer')} /></L.Field>;
+};
+
+export const LetterCountOver: Sample = ({ t }) => {
+  const [title, setTitle] = useState(t('عباية سوداء مطرزة يدويًا', 'Hand-embroidered black abaya'));
+  return <L.Field label={t('اسم المنتج', 'Product name')}><L.TextInput value={title} onChange={setTitle} /><L.LetterCount value={title} max={20} /></L.Field>;
 };
 
 export const TextAreaLong: Sample = ({ t }) => {

@@ -53,6 +53,40 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('a button that is off with a reason is reached by the keyboard, says why, and does nothing', async () => {
+    const page = await open('Button', 'off-with-reason');
+    const button = page.locator('#root button, button.lz-btn-main').first();
+    await button.evaluate(e => {
+      const form = document.createElement('form');
+      e.parentElement!.append(form);
+      form.append(e);
+      (e as HTMLButtonElement).type = 'submit';
+      form.addEventListener('submit', event => { event.preventDefault(); form.dataset.sent = 'yes'; });
+    });
+    await page.mouse.move(0, 0);
+    await page.keyboard.press('Tab');
+    expect(await button.evaluate(e => e === document.activeElement)).toBe(true);
+    await page.getByRole('tooltip').waitFor();
+    expect(await button.evaluate(e => document.getElementById(e.getAttribute('aria-describedby') ?? '')?.textContent)).toBe(t('أضف منتجًا واحدًا على الأقل أولًا', 'Add at least one product first'));
+    await page.keyboard.press('Enter');
+    await button.click({ force: true });
+    expect(await page.locator('form').getAttribute('data-sent')).toBe(null);
+    await page.close();
+  });
+
+  test('the counter keeps what is too long, marks it as an error of the field, and takes the error back', async () => {
+    const page = await open('LetterCount', 'over');
+    const field = page.getByRole('textbox');
+    const written = await field.inputValue();
+    expect(written.length).toBeGreaterThan(20);
+    expect(await field.getAttribute('aria-invalid')).toBe('true');
+    expect(await page.locator('.lz-field-count bdi').textContent()).toBe(`${written.length} / 20`);
+    await field.fill('Haly');
+    await page.waitForFunction(() => !document.querySelector('.lz-field-error'));
+    expect(await field.getAttribute('aria-invalid')).not.toBe('true');
+    await page.close();
+  });
+
   test('a warning is read with the field, does not make it wrong, and goes away', async () => {
     const page = await open('Field', 'warning');
     const field = page.getByRole('textbox');

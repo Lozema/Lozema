@@ -38,6 +38,7 @@ const own = [
     part('Field', 'الحقل', 'Field', 'يربط الاسم والمساعدة والخطأ بأي حقل إدخال.', 'Joins a name, a hint and an error to any input.'),
     part('TextInput', 'حقل النص', 'Text input', 'سطر واحد من النص.', 'One line of text.'),
     part('TextArea', 'النص الطويل', 'Text area', 'عدة أسطر، ويكبر مع الكتابة.', 'Several lines. It grows while you type.'),
+    part('LetterCount', 'عدّاد الأحرف', 'Letter counter', 'يعدّ أحرف الحقل الذي هو فيه، وما زاد عن الحد يظهر كخطأ.', 'Counts the letters of its field. What is over the limit shows as an error.'),
     part('NumberInput', 'حقل الرقم', 'Number input', 'يقبل الأرقام العربية واللاتينية وفواصلها.', 'Takes Arabic and Latin digits and their separators.'),
     part('MoneyInput', 'حقل المبلغ', 'Money input', 'مبلغ مع عملته، بعدد منازلها العشرية.', 'An amount with its currency and the decimals of that currency.'),
     part('EmailInput', 'حقل البريد', 'Email input', 'عنوان بريد، من اليسار إلى اليمين دائمًا.', 'An email address, always from left to right.'),
