@@ -29,6 +29,9 @@ test('an entry counts only for what its page really has', () => {
   expect(number('framework')).toEqual([0, 2]);
   expect(number('responsive')).toEqual([7, 14]);
   expect(number('themes')).toEqual([6, 12]);
+  const frame = { ...page, sections: { ar: [], en: [] } };
+  expect(of([frame]).number('themes')).toEqual([0, 12]);
+  expect(of([{ ...frame, themed: true }]).number('themes')).toEqual([6, 12]);
   expect(number('pictures')).toEqual([0, 2]);
   /* In both languages or not at all; a part left out with a reason is not asked for. */
   expect(number('sections')).toEqual([2, 2 * asked.length - 1]);
