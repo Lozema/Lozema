@@ -1,6 +1,8 @@
 /* The number of each component in the inventory (study/v1/results/component-specs), and what else people call it. The search finds all of them.
    Names that the page shows already, in Arabic, in English and in the code, are not repeated. */
-export const otherNames = {
+import { fromGroups } from './read-groups.mjs';
+
+const own = {
   Colors: ['LZ-FND-01', 'palette tokens variables درجات لوحة'],
   Typography: ['LZ-FND-02', 'fonts text headings bdi عناوين'],
   Icon: ['LZ-FND-04', 'svg symbols glyph رموز'],
@@ -122,4 +124,15 @@ export const otherNames = {
   ImportDialog: ['LZ-GRD-21', 'excel csv upload spreadsheet إكسل'],
   RecordPicker: ['LZ-SEL-10', 'lookup dialog choose records'],
   PivotTable: ['LZ-GRD-19', 'cross tab summary group ملخص'],
+};
+
+/** Entries of the inventory that a page is found by, but whose own example is still missing. */
+const withoutExample = { AppShell: ['LZ-NAV-01'], QuickSearch: ['LZ-OVL-09'], Tabs: ['LZ-NAV-09'], MenuButton: ['LZ-OVL-05'], Combobox: ['LZ-SEL-08'] };
+
+const inFolders = (await fromGroups('catalog.mjs', 'groups')).flatMap(({ value }) => value.flatMap(group => group.parts));
+export const otherNames = { ...own, ...Object.fromEntries(inFolders.map(({ name, ids = '', words = '' }) => [name, [ids, words]])) };
+/** Entries of the inventory (study/v1/results/component-specs) that have a working example on the page. */
+export const covers = {
+  ...Object.fromEntries(Object.entries(own).map(([name, [ids]]) => [name, ids.split(' ').filter(id => !withoutExample[name]?.includes(id))])),
+  ...Object.fromEntries(inFolders.map(one => [one.name, one.covers ?? []])),
 };

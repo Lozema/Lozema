@@ -7,6 +7,8 @@ export interface Property {
   required: boolean;
   initial?: string;
   words: string;
+  /** What a control of the page itself starts with. */
+  start?: string | number | boolean;
 }
 /** One attribute in the code of the playground. `bound` ones come from the state of the example. */
 export interface Attribute {
@@ -23,6 +25,34 @@ export interface Play {
   /** The example stands in a `Field`, which can show an error. */
   field: boolean;
 }
+export interface UsageWords {
+  when: string;
+  not: string;
+  keys: { keys: string; words: string }[];
+  reader: string;
+  arabic: string;
+  near: { name: string; title: string }[];
+  anatomy: { name: string; words: string }[];
+  responsive: string;
+  performance: string;
+  right: string[];
+  wrong: string[];
+  limits: string[];
+  changes: { version: string; words: string }[];
+  methods: { name: string; type: string; words: string }[];
+  /** Parts of the page that make no sense for this one, each with the reason. */
+  omitted: { section: string; title: string; words: string }[];
+}
+/** A variant or a state that the page shows. */
+export interface Look {
+  id: string;
+  /** How it stands in the code. */
+  written?: string;
+  given?: Given;
+  state?: 'hover' | 'focus' | 'pressed' | 'disabled' | 'busy' | 'readOnly' | 'error';
+}
+/** `react`, `serenity`, `csharp`, `html` and `css`, for each language of code that a page shows. */
+export type Codes = Partial<Record<'react' | 'serenity' | 'csharp' | 'html' | 'css', string>>;
 export interface PartData {
   name: string;
   title: string;
@@ -31,13 +61,27 @@ export interface PartData {
   from: string;
   id: string;
   version: string;
-  code: string;
+  status: 'preview' | 'stable' | 'deprecated';
+  codes: Codes;
+  /** The page has controls of its own for the playground, and its example receives their values. */
+  controls?: Property[];
+  /** The example is a whole document: it is shown in a frame everywhere. */
+  frame: boolean;
+  /** The example needs the scripts and style sheets of the admin framework. */
+  framework: boolean;
+  permissions: string;
+  /** Pages of the components that a pattern is made of. */
+  uses: { name: string; title: string }[];
+  looks: Look[];
   properties: Property[];
   /** It also takes the attributes of HTML. */
   html: boolean;
   /** Something opens over the page, which needs room. */
   tall: boolean;
   play: Play;
+  usage: UsageWords;
   tests: { file: string; href: string; names: string[] }[];
 }
-export type Given = Readonly<Record<string, string | number | boolean>>;
+/** What can stand in an address: data, never code. */
+export type Plain = string | number | boolean | null | readonly Plain[] | { readonly [name: string]: Plain };
+export type Given = Readonly<Record<string, Plain>>;

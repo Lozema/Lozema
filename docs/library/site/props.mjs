@@ -1,6 +1,8 @@
 /* What each property is for. The English words come from the comment beside the property in the code; the Arabic ones stand here.
    A property without a comment has both here: [Arabic, English]. `Part.name` comes before `name`, which is shared by all components. */
-export const propWords = {
+import { joined } from './read-groups.mjs';
+
+const own = {
   accept: 'كما في `accept` لحقل الملف: `.pdf,image/*`. الخادم يفحص النوع والحجم مرة أخرى.',
   'ImageManager.accept': 'كما في `accept` لحقل الملف. الخادم يفحص النوع والحجم مرة أخرى، ومن المحتوى نفسه.',
   'EmptyState.action': 'الخطوة التالية: إضافة أول سجل، أو مسح البحث، أو طلب صلاحية.',
@@ -392,3 +394,5 @@ export const propWords = {
   width: 'أي طول في CSS.',
   wrap: 'يعرض القيم الطويلة كاملة بدل قصها.',
 };
+
+export const propWords = await joined(own, 'props.mjs', 'propWords');

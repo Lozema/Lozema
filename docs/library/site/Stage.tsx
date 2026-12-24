@@ -8,8 +8,8 @@ import { wordsFor } from './content';
 import { dates } from './dates';
 import { force } from './forced';
 import type { PartData } from './page-data';
-import type { Sample } from './samples';
-import { changesOf } from './shown';
+import type { Example } from './samples';
+import { changesOf, valuesOf } from './shown';
 import { read, startOf } from './trial';
 import { Try } from './tried';
 
@@ -20,14 +20,19 @@ const follow = (change: () => void) => {
   return () => window.removeEventListener('hashchange', change);
 };
 
-export function Stage({ data, example: Example }: { data: PartData; example: Sample }) {
+export function Stage({ data, example: Drawn }: { data: PartData; example: Example }) {
   const address = useSyncExternalStore(follow, () => location.hash.slice(1));
-  const { language, theme, density, state, content, given } = read(address, startOf('ar'));
+  const { language, direction, theme, density, state, content, given } = read(address, startOf('ar'));
   const place = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    Object.assign(document.documentElement, { lang: language, dir: directionOf(language) });
+    const dir = direction === 'auto' ? directionOf(language) : direction;
+    Object.assign(document.documentElement, { lang: language, dir });
+    /* The style sheets of the admin framework come in one file for each direction. */
+    const sheet = document.querySelector<HTMLLinkElement>('link[data-framework]');
+    const file = sheet?.href.replace(/framework-(rtl|ltr)\.css$/, `framework-${dir}.css`);
+    if (sheet && file && sheet.href !== file) sheet.href = file;
     Object.assign(document.documentElement.dataset, { lzTheme: theme, density });
-  }, [language, theme, density]);
+  }, [language, direction, theme, density]);
   useEffect(() => {
     if (place.current) force(place.current, state === 'hover' || state === 'focus' || state === 'pressed' ? state : null);
   });
@@ -44,9 +49,9 @@ export function Stage({ data, example: Example }: { data: PartData; example: Sam
   }, []);
   return (
     <LozemaProvider key={`${language} ${content}`} language={language} dates={dates}>
-      <div ref={place} className="site-stage">
+      <div ref={place} className="site-stage" data-whole={data.frame || undefined}>
         <Try changes={changesOf(data, { given, state, content }, errorText(language))}>
-          <Example t={wordsFor(language, content)} />
+          <Drawn t={wordsFor(language, content)} values={valuesOf(data, given)} />
         </Try>
       </div>
       <Toasts />

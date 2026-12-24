@@ -73,7 +73,7 @@ export function Playground({ data, language, t }: { data: PartData; language: La
   const known = statesOf(data);
   const stateNames: Record<Trial['state'], string> = { normal: t('عادية', 'Normal'), hover: t('المؤشر فوقه', 'Pointer over it'), focus: t('لوحة المفاتيح عنده', 'Keyboard focus'), pressed: t('أثناء الضغط', 'While pressed'), disabled: t('معطّل', 'Disabled'), busy: t('مشغول', 'Busy'), readOnly: t('للقراءة فقط', 'Read only'), error: t('فيه خطأ', 'With an error') };
   const densityNames = { regular: t('عادية', 'Regular'), compact: t('مضغوطة', 'Compact'), touch: t('للمس', 'Touch') };
-  const contentNames = { usual: t('معتاد', 'Usual'), long: t('طويل', 'Long'), mixed: t('عربي مع لاتيني', 'Arabic with Latin'), empty: t('فارغ', 'Empty') };
+  const contentNames = { usual: t('معتاد', 'Usual'), short: t('قصير', 'Short'), extreme: t('طويل جدًا', 'Extreme'), arabic: t('عربي فقط', 'Arabic only'), english: t('إنجليزي فقط', 'English only'), numbers: t('أرقام', 'Numbers'), long: t('طويل', 'Long'), mixed: t('عربي مع لاتيني', 'Arabic with Latin'), empty: t('فارغ', 'Empty') };
   const list = <Value extends string>(label: string, value: Value, all: readonly Value[], textOf: (one: Value) => string, onChange: (value: Value) => void) => (
     <Field label={label}>
       <Select items={all.map(one => ({ value: one, text: textOf(one) }))} value={value} onChange={next => { if (next) onChange(next); }} />
@@ -103,7 +103,7 @@ export function Playground({ data, language, t }: { data: PartData; language: La
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a box that scrolls must be reachable with the keyboard */}
       <section className="site-frame" tabIndex={trial.width === 'full' ? undefined : 0} aria-label={t('المكوّن', 'The component')}>
         {/* oxlint-disable-next-line react/iframe-missing-sandbox -- the frame shows a page of this site, whose height this page has to read */}
-        <iframe ref={frame} src={first} title={t(`تجربة ${data.title}`, `Try ${data.title}`)} width={trial.width === 'full' ? undefined : trial.width} height={Math.max(height, data.tall ? 420 : 0)} onLoad={measure} />
+        <iframe ref={frame} src={first} title={t(`تجربة ${data.title}`, `Try ${data.title}`)} width={trial.width === 'full' ? undefined : trial.width} height={Math.max(height, data.frame ? 640 : data.tall ? 420 : 0)} onLoad={measure} />
       </section>
       <div className="lib-row site-after">
         <Button icon="refresh" onClick={() => setTrial(start)} disabled={words === ''}>{t('إعادة الضبط', 'Reset')}</Button>
