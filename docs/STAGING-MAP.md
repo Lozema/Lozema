@@ -27,6 +27,9 @@ The component library and the theme editor stand beside the application, behind 
 | Task overview | [/tasks](https://staging.lozema.com/tasks) | `Tasks:View` | Six numbers that open the list they count, what is due next, the latest changes, open projects with their progress |
 | My tasks | [/tasks/mine](https://staging.lozema.com/tasks/mine) | `Tasks:View` | What is assigned to the person by day, other views, own order, several at once, completing with undo |
 | Task | /tasks/{id} | `Tasks:View` and the task itself | All fields, activity and related records, both layouts, a warning when somebody else saved first |
+| Approvals | [/approvals](https://staging.lozema.com/approvals) | `Tasks:View` | What waits for the person's decision, and who stands in for them on which days |
+| Automatic rules | [/tasks/automation](https://staging.lozema.com/tasks/automation) | `Tasks:Automate` | Rules with conditions and actions, ready examples, a trial that changes nothing, the history of each rule |
+| Times of task notices | [/account/notices/tasks](https://staging.lozema.com/account/notices/tasks) | `Tasks:View` | Reminders before a task is due, time zone, start of the day, quiet hours, summaries |
 | Refund requests | [/refunds](https://staging.lozema.com/refunds) | Payments, approving or paying out refunds | Approving, refusing and writing down a payment; no money moves |
 | Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |
 | Warehouses | [/warehouses](https://staging.lozema.com/warehouses) | `Inventory:View` | Quantities per warehouse |

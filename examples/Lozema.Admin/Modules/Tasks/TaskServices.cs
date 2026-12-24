@@ -34,6 +34,8 @@ public static class TaskServices
         services.AddSingleton<ITaskPlanPart, TaskFieldPlans>();
         services.AddSingleton<WorkflowDesk>();
         services.AddSingleton<ITaskListener, ReopeningRule>();
+        services.AddSingleton<ITaskFact, CommentFact>();
+        services.AddSingleton<ITaskFact, FileFact>();
         services.AddSingleton<TaskComments>();
         services.AddSingleton<TaskFiles>();
         services.AddSingleton<TaskNotices>();

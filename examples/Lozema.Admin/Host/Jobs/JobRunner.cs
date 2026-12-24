@@ -28,6 +28,8 @@ public sealed partial class JobRunner(IEnumerable<IJob> jobs, ISqlConnections co
     public const int KeptRuns = 100;
     private const int LongestError = 500;
     private static readonly TimeSpan Look = TimeSpan.FromMinutes(1);
+    /// <summary>The timer is never exact. Without this a job of every minute misses each look that comes a little early, and runs every second minute.</summary>
+    private static readonly TimeSpan Early = TimeSpan.FromSeconds(5);
 
     public IReadOnlyList<IJob> Jobs { get; } = [.. jobs];
 
@@ -93,7 +95,7 @@ public sealed partial class JobRunner(IEnumerable<IJob> jobs, ISqlConnections co
                 return null;
             var now = clock.GetUtcNow().UtcDateTime;
             var last = connection.Query<DateTime?>("""SELECT max("StartedDate") FROM "JobRuns" WHERE "JobKey" = @key""", new { key = job.Key }).Single();
-            if (onlyIfDue && last + job.Every > now)
+            if (onlyIfDue && last + job.Every - Early > now)
             {
                 Unlock(connection, job);
                 return null;

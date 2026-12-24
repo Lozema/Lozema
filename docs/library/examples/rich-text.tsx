@@ -31,3 +31,22 @@ function Texts({ t, start }: { t: Words; start: string }) {
 }
 export const richText: Example = t => <Texts t={t} start={saved(t)} />;
 export const richTextEmpty: Example = t => <Texts t={t} start="" />;
+
+function Named({ t }: { t: Words }) {
+  const [text, setText] = useState('');
+  const [named, setNamed] = useState<string[]>([]);
+  const people = [
+    { value: 'sara', text: t('سارة أحمد', 'Sara Ahmed') }, { value: 'salem', text: t('سالم علي', 'Salem Ali') },
+    { value: 'mona', text: t('منى حسن', 'Mona Hassan') }, { value: 'omar', text: t('عمر خالد', 'Omar Khaled') },
+  ];
+  return (
+    <>
+      <h1>{t('ذكر الأشخاص', 'Naming people')}</h1>
+      <Field label={t('تعليق', 'Comment')} hint={t('اكتب @ ثم الاسم.', 'Type @ and a name.')}>
+        <RichTextEditor value={text} onChange={setText} mention={{ label: t('الأشخاص', 'People'), people, onMention: person => setNamed(now => [...now, person.value]) }} />
+      </Field>
+      <output data-text={text} data-named={named.join(' ')} />
+    </>
+  );
+}
+export const richTextNamed: Example = t => <Named t={t} />;

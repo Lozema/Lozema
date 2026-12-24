@@ -6,15 +6,15 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 38 | 73 |
-| Frontend implemented | 10 | 58 |
-| Backend implemented | 32 | 63 |
-| Database integrated | 30 | 61 |
-| Automated tests passed | 22 | 69 |
-| Merged into develop | 11 | 73 |
+| Designed | 39 | 73 |
+| Frontend implemented | 20 | 58 |
+| Backend implemented | 33 | 63 |
+| Database integrated | 31 | 61 |
+| Automated tests passed | 31 | 69 |
+| Merged into develop | 12 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
-| Human review pending | 10 | |
+| Human review pending | 20 | |
 
 | Task | Designed | Frontend implemented | Backend implemented | Database integrated | Automated tests passed | Merged into develop | Deployed to staging | Verified on staging | Human review pending | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -56,12 +56,12 @@
 | TM-08.2 Rules for the task above | · | · | · | · | · | · | · | · | · |  |
 | TM-08.3 Checklists | · | · | · | · | · | · | · | · | · |  |
 | TM-08.4 Dependencies | · | · | · | · | · | · | · | · | · |  |
-| TM-09.1 Comments | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
-| TM-09.2 Files | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
-| TM-09.3 Read marks | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
-| TM-10.1 Notices of tasks | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
-| TM-10.2 Reminders | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
-| TM-10.3 Choices of a person | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
+| TM-09.1 Comments | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-09.2 Files | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-09.3 Read marks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-10.1 Notices of tasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-10.2 Reminders | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-10.3 Choices of a person | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
 | TM-11.1 Work calendar | · | · | · | · | · | · | · | · | · |  |
 | TM-11.2 Calendar page | · | · | · | · | · | · | · | · | · |  |
 | TM-11.3 Recurring tasks | · | · | · | · | · | · | · | · | · |  |
@@ -71,10 +71,10 @@
 | TM-13.1 Timer and time entries | · | · | · | · | · | · | · | · | · |  |
 | TM-13.2 Time sheets | · | · | · | · | · | · | · | · | · |  |
 | TM-13.3 Workload | · | · | · | · | · | · | · | · | · |  |
-| TM-14.1 Approvals | ✓ | · | ✓ | ✓ | · | · | · | · | · |  |
-| TM-14.2 Stand-in | ✓ | · | ✓ | ✓ | · | · | · | · | · |  |
-| TM-15.1 Rules and their engine | ✓ | · | ✓ | ✓ | ✓ | · | · | · | · |  |
-| TM-15.2 Pages of the rules | · | · | · | · | · | · | · | · | · |  |
+| TM-14.1 Approvals | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-14.2 Stand-in | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
+| TM-15.1 Rules and their engine | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
+| TM-15.2 Pages of the rules | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#189](https://github.com/ornev-tech/Lozema/pull/189) |
 | TM-16.1 Contract for records | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
 | TM-16.2 Part for record pages | · | · | · | · | · | · | · | · | · |  |
 | TM-16.3 Modules of the module kit | · | · | · | · | · | · | · | · | · |  |

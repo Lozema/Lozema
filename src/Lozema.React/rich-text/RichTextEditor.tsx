@@ -5,6 +5,7 @@ import { Button, Field, MenuButton, PopoverButton, Select, TextInput, Tooltip, u
 import { useRoving } from '../shared/useRoving';
 import { extensions } from './extensions';
 import { readLink } from './link';
+import { useMention, type RichTextMention } from './useMention';
 import { useWords } from './words';
 
 export interface RichTextEditorProps {
@@ -16,6 +17,8 @@ export interface RichTextEditorProps {
   disabled?: boolean | undefined;
   /** The name, when there is no `Field` around it. */
   'aria-label'?: string | undefined;
+  /** Offers people while somebody types a name after an @. */
+  mention?: RichTextMention | undefined;
 }
 
 /* These signs are used here only, so they are not in the set of icons that every page loads. */
@@ -142,7 +145,7 @@ function Tools({ editor, id }: { editor: Editor; id: string }) {
 const htmlOf = (editor: Editor) => (editor.isEmpty ? '' : editor.getHTML());
 
 /** A text with titles, lists, links and tables, in Arabic and English. Each paragraph follows the direction of its first letter, or the one that was chosen for it. */
-export function RichTextEditor({ value, onChange, readOnly = false, disabled = false, 'aria-label': label }: RichTextEditorProps): ReactNode {
+export function RichTextEditor({ value, onChange, readOnly = false, disabled = false, 'aria-label': label, mention }: RichTextEditorProps): ReactNode {
   const newId = useId();
   const { aria, field } = useFieldLink();
   const id = aria.id ?? newId;
@@ -151,6 +154,7 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   const [, redraw] = useState(0);
   const last = useRef(value);
   const isEditable = !readOnly && !disabled;
+  const offer = useMention(editor, mention, place);
   const changed = useEffectEvent((html: string) => {
     if (html === last.current) return;
     last.current = html;
@@ -159,7 +163,7 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   /* The part that is written in belongs to the editor, so its names are set there. */
   const names: Record<string, string | undefined> = {
     'id': id, 'class': 'lz-rich-text', 'role': isEditable || disabled ? 'textbox' : 'document', 'aria-multiline': isEditable || disabled ? 'true' : undefined, 'aria-label': label, 'aria-labelledby': label === undefined ? field?.labelId : undefined, 'aria-describedby': aria['aria-describedby'],
-    'aria-invalid': aria['aria-invalid'] ? 'true' : undefined, 'aria-required': aria['aria-required'] ? 'true' : undefined, 'aria-disabled': disabled ? 'true' : undefined, 'tabindex': disabled ? undefined : '0',
+    'aria-invalid': aria['aria-invalid'] ? 'true' : undefined, 'aria-required': aria['aria-required'] ? 'true' : undefined, 'aria-disabled': disabled ? 'true' : undefined, 'tabindex': disabled ? undefined : '0', ...offer.attributes,
   };
   const key = JSON.stringify(names);
   const first = useEffectEvent(() => ({ content: value, editable: isEditable, editorProps: { attributes: JSON.parse(key) as Record<string, string> } }));
@@ -173,6 +177,8 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
       injectCSS: false,
       onUpdate: ({ editor: now }) => changed(htmlOf(now)),
       onTransaction: () => redraw(count => count + 1),
+      onFocus: () => redraw(count => count + 1),
+      onBlur: () => redraw(count => count + 1),
     });
     setEditor(made);
     return () => {
@@ -210,9 +216,10 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   };
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- one more key for the text inside
-    <div className="lz-rich" onKeyDown={toTools}>
+    <div className="lz-rich" onKeyDown={toTools} onKeyDownCapture={offer.onKeyDownCapture}>
       {editor && isEditable ? <Tools editor={editor} id={id} /> : null}
       <div ref={place} />
+      {offer.list}
     </div>
   );
 }
