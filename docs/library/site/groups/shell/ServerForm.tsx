@@ -53,7 +53,7 @@ const itemsOf = (t: Words, S: Framework): FormItem[] => {
   ];
 };
 
-export function ServerForm({ t }: { t: Words }) {
+export function ServerForm({ t, isTracked, isLocked }: { t: Words; isTracked: boolean; isLocked: boolean }) {
   const place = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const check = useRef<() => boolean>(() => false);
@@ -70,21 +70,21 @@ export function ServerForm({ t }: { t: Words }) {
       'Controls.SelectEditor.EmptyItemText': say('اختر', 'select'),
     });
     const element = holder.appendChild(document.createElement('div'));
-    const fields = new S.PropertyGrid({ element, idPrefix: 'Product_', mode: 2, items: itemsOf(say, S), value: { Name: say('كرسي مكتب بظهر شبكي', 'Office chair with a mesh back'), Code: 'LZ-10760', Status: 'active', Price: 1250, Quantity: 12, Tracked: true, Lowest: 5 } });
+    const fields = new S.PropertyGrid({ element, idPrefix: 'Product_', mode: 2, items: itemsOf(say, S).map(item => ({ ...item, ...(isLocked ? { readOnly: true } : {}) })), value: { Name: say('كرسي مكتب بظهر شبكي', 'Office chair with a mesh back'), Code: 'LZ-10760', Status: 'active', Price: 1250, Quantity: 12, Tracked: isTracked, Lowest: 5 } });
     const validator = new S.Validator(form.current!, S.validateOptions({ invalidHandler() {} }));
     check.current = () => validator.form();
     return () => {
       fields.destroy();
       holder.replaceChildren();
     };
-  }, [language]);
+  }, [language, isTracked, isLocked]);
   return (
     <form ref={form} className="frame-form s-Form" onSubmit={event => {
       event.preventDefault();
       if (check.current()) showToast(t('حُفظ المنتج', 'The product is saved'));
     }}>
       <div ref={place} />
-      <div><Button type="submit" variant="main">{t('حفظ', 'Save')}</Button></div>
+      <div><Button type="submit" variant="main" disabled={isLocked}>{t('حفظ', 'Save')}</Button></div>
     </form>
   );
 }

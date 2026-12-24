@@ -6,13 +6,13 @@ import { wait, type Words } from './words';
 const TRIES = 5;
 
 /** Sign-in with a name and a password, then a code from the phone. In this example every password from 8 characters on is right. */
-export function SignInPage({ t, onLanguage }: { t: Words; onLanguage?: (() => void) | undefined }) {
-  const [step, setStep] = useState<'password' | 'code' | 'in'>('password');
+export function SignInPage({ t, onLanguage, start = 'password' }: { t: Words; onLanguage?: (() => void) | undefined; start?: 'password' | 'wrong' | 'locked' | 'code' | undefined }) {
+  const [step, setStep] = useState<'password' | 'code' | 'in'>(start === 'code' ? 'code' : 'password');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [tries, setTries] = useState(0);
-  const [isWrong, setWrong] = useState(false);
+  const [tries, setTries] = useState(start === 'locked' ? TRIES : 0);
+  const [isWrong, setWrong] = useState(start === 'wrong');
   const [isBusy, setBusy] = useState(false);
   const field = useRef<HTMLDivElement>(null);
   const isLocked = tries >= TRIES;

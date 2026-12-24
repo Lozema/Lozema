@@ -44,3 +44,16 @@ test('however slow the form for a new task is, two presses open one, and the foc
   await expect.poll(() => button.evaluate(node => document.activeElement === node)).toBe(true);
   await page.context().close();
 });
+
+test.each(LANGUAGES)('the foot of the page names the version, below the content and never over it: %s', async lang => {
+  const page = await open(browser, `app-${lang}`, '/account/profile');
+  const foot = page.locator('.lz-main > .lz-footer');
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await foot.locator('bdi').innerText()).toMatch(/\d/);
+    const { top, last } = await foot.evaluate(one => ({ top: one.getBoundingClientRect().top, last: one.previousElementSibling!.getBoundingClientRect().bottom }));
+    expect(top).toBeGreaterThanOrEqual(last);
+    if (process.env['SHOT']) await page.screenshot({ path: `/tmp/foot-${lang}-${width}.png`, fullPage: true });
+  }
+  await page.context().close();
+});

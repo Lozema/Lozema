@@ -140,6 +140,28 @@ export const code = {
   UserMenu: { html: list('account') },
   LanguageSwitch: { html: list('languages') },
   ThemeSwitch: { html: list('looks'), csharp: csharp('Modules/Settings/AppearanceController.cs') },
+  QuickSearch: {
+    react: lang => {
+      const one = (ar, en) => (lang === 'ar' ? ar : en);
+      return `import type { FoundGroup } from '@lozema/core/search';
+import { Button } from '@lozema/react';
+
+/* The page frame opens the search with its own button and with Ctrl K, see the HTML code. This opens it from another place. */
+async function findRecords(query: string): Promise<FoundGroup[]> {
+  const answer = await fetch(\`/search?q=\${encodeURIComponent(query)}\`);
+  if (!answer.ok) throw new Error('The search did not answer');
+  return answer.json() as Promise<FoundGroup[]>;
+}
+/* The script loads when somebody needs it. */
+const open = async () => {
+  const { openSearch } = await import('@lozema/core/search');
+  openSearch({ find: findRecords, suggest: () => ['${one('الطلبات', 'orders')}'], recent: 'shop-searches' });
+};
+export const OpenSearch = () => <Button icon="search" onClick={() => void open()}>${one('ابحث في كل شيء', 'Search everything')}</Button>;
+`;
+    },
+    html: lang => `${NOTE}<!-- The search asks this address with ?q= and gets JSON: [{ "name": "${lang === 'ar' ? 'الطلبات' : 'Orders'}", "items": [{ "title": "10760", "url": "/orders/10760" }] }] -->\n${lines(cut(whole(lang), '<button type="button" class="lz-btn lz-search-btn"', '</button>'))}\n${START}`,
+  },
   NotificationCenter: { html: list('notices'), csharp: `${razor('Modules/Notices/_Bell.cshtml')}\n${razor('Modules/Notices/_Notices.cshtml')}` },
   PropertyForm: {
     serenity: `import { EntityDialog } from '@serenity-is/corelib';

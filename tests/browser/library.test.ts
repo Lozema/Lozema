@@ -317,14 +317,6 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     expect(await html.evaluate(() => window.innerWidth)).toBe(500);
     await press('إعادة', 'Redo');
     await within.poll(() => button.textContent()).toContain('XYZ');
-    /* Firefox gives the full screen only to the window that has the focus, and the other tests open windows at the same time. */
-    const fills = () => page.evaluate(() => document.fullscreenElement?.className);
-    await within.poll(async () => {
-      if (await fills()) return fills();
-      await page.bringToFront();
-      await press('ملء الشاشة', 'Full screen');
-      return fills();
-    }, { timeout: 30_000 }).toBe('site-frame');
     await page.close();
   });
 
@@ -488,6 +480,7 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     const page = await browser.newPage({ viewport: { width: 1300, height: 900 } });
     await page.goto(`${server.url}/${lang}/coverage.html`);
     const rows = page.locator('[aria-labelledby="entries"] tbody tr');
+    await page.locator('.cov-measures > li').first().waitFor();
     expect(await page.locator('.cov-measures > li').count()).toBe(18);
     await page.getByRole('radio', { name: lang === 'ar' ? 'الكل' : 'All' }).click();
     await within.poll(() => rows.count()).toBe(172);
@@ -501,4 +494,16 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     await page.waitForURL(`**/${lang}/Button.html`);
     await page.close();
   });
+});
+
+/* A browser gives the full screen only to the window that has the focus. So this one runs alone, after the tests that open windows at the same time. */
+test.each(['ar', 'en'] as const)('the example of the playground fills the screen: %s', async lang => {
+  const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+  await page.goto(`${server.url}/${lang}/Button.html`);
+  const play = page.locator('[aria-labelledby="try"]');
+  await page.frameLocator('[aria-labelledby="try"] iframe').locator('.site-stage button').waitFor();
+  await page.bringToFront();
+  await play.getByRole('button', { name: lang === 'ar' ? 'ملء الشاشة' : 'Full screen', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.className)).toBe('site-frame');
+  await page.close();
 });

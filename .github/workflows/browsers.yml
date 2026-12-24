@@ -21,12 +21,13 @@ concurrency:
 jobs:
   test:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'other-browsers')
-    name: Browser tests in ${{ matrix.browser }}
+    name: Browser tests in ${{ matrix.browser }}, half ${{ matrix.half }} of 2
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { browser: [firefox, webkit] }
+      # In two halves, because the machines differ: the same tests took 16 minutes on one and more than 30 on another.
+      matrix: { browser: [firefox, webkit], half: [1, 2] }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
@@ -35,7 +36,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm build --web
-      - run: pnpm test:browser
+      - run: pnpm test:browser --shard=${{ matrix.half }}/2
         env: { LZ_BROWSER: "${{ matrix.browser }}" }
 
   application:

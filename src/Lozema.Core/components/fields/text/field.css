@@ -5,7 +5,7 @@
   gap: var(--lozema-space-1);
   min-inline-size: 0;
 }
-.lz-field > :is(label, .lz-field-name) {
+.lz-field > label {
   font-weight: var(--lozema-weight-medium);
 }
 /* The framework gives a legend the full width. Safari keeps that width when the window shrinks, and the page then moves sideways.
@@ -15,7 +15,6 @@
   max-inline-size: 100vw;
   margin-block-end: var(--lozema-space-1);
   padding: 0;
-  font-weight: var(--lozema-weight-medium);
 }
 .lz-field-hint {
   color: var(--lozema-text-muted);
@@ -61,10 +60,10 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     column-gap: var(--lozema-space-4);
   }
-  .lz-field-start > :is(label, .lz-field-name) {
+  .lz-field-start > label {
     padding-block-start: calc((var(--lozema-control-height) - 1lh) / 2);
   }
-  .lz-field-start > :not(label, .lz-field-name) {
+  .lz-field-start > :not(label) {
     grid-column: 2;
   }
 }
@@ -211,10 +210,12 @@ textarea.lz-input {
   display: inline-flex;
   gap: var(--lozema-space-2);
   justify-self: start;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 .lz-code-boxes > .lz-input {
-  flex: 0 1 var(--lozema-space-10);
   inline-size: var(--lozema-space-10);
+  min-inline-size: 0;
   min-block-size: var(--lozema-target-touch);
   padding: 0;
   font-family: var(--lozema-font-number);

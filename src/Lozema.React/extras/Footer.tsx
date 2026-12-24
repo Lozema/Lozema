@@ -15,9 +15,9 @@ export interface FooterProps {
 export function Footer({ children, version, links = [] }: FooterProps) {
   const words = useWords();
   return (
-    <footer className="lz-footer">
+    <footer className="lz-footer lz-small lz-muted">
       {children ? <span>{children}</span> : null}
-      {links.length ? <nav aria-label={words.links}><ul>{links.map(({ text, href }) => <li key={href}><a href={href}><bdi>{text}</bdi></a></li>)}</ul></nav> : null}
+      {links.length ? <nav aria-label={words.links}>{links.map(({ text, href }) => <a key={href} href={href}><bdi>{text}</bdi></a>)}</nav> : null}
       {version ? <span>{words.version} <bdi className="lz-num lz-ltr">{version}</bdi></span> : null}
     </footer>
   );
