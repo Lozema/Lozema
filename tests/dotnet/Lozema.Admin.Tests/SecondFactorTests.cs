@@ -14,7 +14,7 @@ namespace Lozema.Admin.Tests;
 /// <summary>SEC-03: used and late codes fail, and nothing in the database is enough to sign in.</summary>
 public sealed partial class SecondFactorTests(AdminServer server)
 {
-    private static readonly Uri Home = new("/", UriKind.Relative);
+    private static readonly Uri Home = new("/account/profile", UriKind.Relative);
 
     /// <summary>The examples of RFC 6238, appendix B, cut to six digits.</summary>
     [Theory]

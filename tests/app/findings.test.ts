@@ -246,7 +246,8 @@ describe.each(LANGUAGES)('%s', lang => {
 
   test('F-053: the count of a notice stays inside its button; F-067: one title on each page; F-069: no motion when it is not wanted', async () => {
     const page = await visit('/');
-    const menu = await page.locator('nav.lz-nav a').evaluateAll(links => links.map(a => a.getAttribute('href')!));
+    /* The library beside the application shows examples of titles and of what turns, so it is not asked here. */
+    const menu = await page.locator('nav.lz-nav a:not([href^="/library/"])').evaluateAll(links => links.map(a => a.getAttribute('href')!));
     for (const address of menu) {
       await page.goto(address);
       await settle(page);

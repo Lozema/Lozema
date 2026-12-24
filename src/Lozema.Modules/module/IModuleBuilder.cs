@@ -31,7 +31,7 @@ public interface IModuleBuilder
 /// <summary>The places in pages of the application where modules can add a part.</summary>
 public static class ModulePlaces
 {
-    /// <summary>Below the first page.</summary>
+    /// <summary>Below the first page, which is the dashboard.</summary>
     public const string Home = "home";
     /// <summary>Below the dashboard.</summary>
     public const string Dashboard = "dashboard";

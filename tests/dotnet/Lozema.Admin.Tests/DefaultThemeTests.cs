@@ -74,7 +74,7 @@ public sealed partial class DefaultThemeTests(AdminServer server)
             using var browser = Browser(application);
             using (var answer = await AdminServer.SignInAsync(browser, name, AdminServer.Password))
                 Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
-            Assert.Equal($"{name} {shown}", $"{name} {await ShownAsync(browser, "/")}");
+            Assert.Equal($"{name} {shown}", $"{name} {await ShownAsync(browser, "/account/profile")}");
             var page = await browser.GetStringAsync(new Uri("/account/appearance", UriKind.Relative), TestContext.Current.CancellationToken);
             Assert.Equal(theme, MarkedAsDefault().Match(page).Groups[1].Value);
         }
