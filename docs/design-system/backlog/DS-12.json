@@ -1,0 +1,113 @@
+{
+  "id": "DS-12",
+  "title": "Six deferred components",
+  "stream": "Library site",
+  "depends": [
+    "DS-04"
+  ],
+  "tasks": [
+    {
+      "id": "DS-12.1",
+      "title": "Kanban board",
+      "done": [
+        "Drag, keyboard, columns, cards, order, lanes, limits, phone, both directions",
+        "The task board uses it"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-12.2",
+      "title": "Rating",
+      "done": [
+        "Half steps, read-only, keyboard"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-12.3",
+      "title": "Signature pad",
+      "done": [
+        "Says that it proves no identity"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-12.4",
+      "title": "Image carousel",
+      "done": [
+        "Stops by itself for reduced motion"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-12.5",
+      "title": "Map",
+      "done": [
+        "Works without a paid key; the provider can be changed"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-12.6",
+      "title": "Footer",
+      "done": [
+        "In the frame of the application"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}

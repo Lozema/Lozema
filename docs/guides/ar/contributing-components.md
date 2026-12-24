@@ -15,7 +15,7 @@
 | الأنماط، بالرموز فقط | `src/Lozema.Core/components/<group>/` |
 | مكوّن React بخصائص محددة الأنواع | `src/Lozema.React/<group>/` |
 | التصدير | `src/Lozema.React/index.ts`، أو ملف مجموعته |
-| صفحة في المكتبة مع مثال، باللغتين | `docs/library/site/` |
+| صفحة في المكتبة مع مثال، باللغتين | `docs/library/site/`. مجموعة الصفحات الجديدة مجلد في [groups](../../library/site/groups/README.md) |
 | اختبارات في متصفح | `tests/browser/<group>.test.ts` |
 
 تحتاج المجموعة الجديدة ذات الملف المستقل أيضًا إلى سطر في `exports` داخل `src/Lozema.React/package.json` وإلى مدخل في `build/build.mjs`.

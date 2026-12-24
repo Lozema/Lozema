@@ -15,7 +15,7 @@ From the idea to a component that is ready for everybody.
 | Styles, tokens only | `src/Lozema.Core/components/<group>/` |
 | React component with typed properties | `src/Lozema.React/<group>/` |
 | Export | `src/Lozema.React/index.ts`, or the file of its group |
-| Page in the library with an example, in both languages | `docs/library/site/` |
+| Page in the library with an example, in both languages | `docs/library/site/`. A new group of pages is a folder in [groups](../../library/site/groups/README.md) |
 | Tests in a browser | `tests/browser/<group>.test.ts` |
 
 A new group with its own file also needs a line in `exports` of `src/Lozema.React/package.json` and an entry in `build/build.mjs`.

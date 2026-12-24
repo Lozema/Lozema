@@ -39,7 +39,7 @@
   overflow: hidden;
 }
 .lz-btn.lz-event:hover {
-  text-decoration: underline;
+  border-color: currentColor;
 }
 .lz-btn.lz-event-info {
   border-color: var(--lozema-info-text);
@@ -290,9 +290,9 @@
     display: inline;
   }
   .lz-month-day[aria-current="date"] {
+    border: 1px solid;
     background: none;
     color: inherit;
-    text-decoration: underline;
   }
   .lz-events-head > :not(h2) {
     display: none;

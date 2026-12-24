@@ -15,5 +15,5 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 ### Changed
 
-- `@lozema/react` no longer installs the 14 packages of the text editor. They are inside its file already.
+- `@lozema/react` no longer installs the packages of the text editor. They are inside its file already.
 - `adaptGrid` takes a grid of `@serenity-is/sleekgrid` as it is, without a type cast.

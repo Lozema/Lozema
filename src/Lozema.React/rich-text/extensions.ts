@@ -9,13 +9,12 @@ import { BulletList, ListItem, ListKeymap, OrderedList } from '@tiptap/extension
 import { Paragraph } from '@tiptap/extension-paragraph';
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import { Text } from '@tiptap/extension-text';
-import { Underline } from '@tiptap/extension-underline';
 import { UndoRedo } from '@tiptap/extensions';
 import { Direction } from './direction';
 import { readLink } from './link';
 
 export const extensions = (): Extensions => [
-  Direction, Document, Paragraph, Text, HardBreak, Bold, Italic, Underline, UndoRedo, ListKeymap,
+  Direction, Document, Paragraph, Text, HardBreak, Bold, Italic, UndoRedo, ListKeymap,
   Heading.configure({ levels: [2, 3] }),
   BulletList, OrderedList, ListItem,
   /* Pressing a link while writing must not leave the page. */

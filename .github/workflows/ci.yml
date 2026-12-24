@@ -39,6 +39,7 @@ jobs:
       - run: pnpm check:boundary
       - run: pnpm check:guides
       - run: pnpm check:tasks
+      - run: pnpm check:design-system
       - run: pnpm check:licenses
 
   security:
@@ -104,6 +105,7 @@ jobs:
       - name: Start the application of the C# guide
         run: pnpm check:csharp
       - run: pnpm check:size
+      - run: pnpm check:coverage
       - run: pnpm check:nuget-licenses
       - name: Publish the admin application
         run: dotnet publish examples/Lozema.Admin -c Release --no-restore -o artifacts/staging

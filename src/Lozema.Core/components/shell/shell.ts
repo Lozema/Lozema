@@ -248,6 +248,8 @@ export const startShell = (): (() => void) => {
         place(tip, icon, icon.closest('.lz-side') ? 'inline-end' : 'block-end');
       });
     } else if (closest(event, '.lz-tip')) clearTimeout(hiding);
+    /* The pointer may cross the gap to the text. The keyboard goes on to the next control, which the text must not cover. */
+    else if (event.type === 'focusin') hideTip();
     else if (tip.matches(':popover-open')) {
       clearTimeout(hiding);
       hiding = window.setTimeout(hideTip, 150);

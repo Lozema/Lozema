@@ -13,7 +13,7 @@ public static partial class RichText
 {
     public static IReadOnlyDictionary<string, string[]> Allowed { get; } = new Dictionary<string, string[]>
     {
-        ["p"] = ["dir"], ["br"] = [], ["h2"] = ["dir"], ["h3"] = ["dir"], ["strong"] = [], ["em"] = [], ["u"] = [], ["a"] = ["href", "rel", "target"],
+        ["p"] = ["dir"], ["br"] = [], ["h2"] = ["dir"], ["h3"] = ["dir"], ["strong"] = [], ["em"] = [], ["a"] = ["href", "rel", "target"],
         ["ul"] = ["dir"], ["ol"] = ["dir", "start", "type"], ["li"] = [], ["table"] = ["dir"], ["tbody"] = [], ["tr"] = [], ["th"] = ["colspan", "rowspan"], ["td"] = ["colspan", "rowspan"],
     };
 
