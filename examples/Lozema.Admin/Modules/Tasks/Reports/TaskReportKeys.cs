@@ -37,6 +37,8 @@ public static class TaskReportTexts
     public static readonly LocalText BlockedTimeFormula = "الساعات داخل الفترة التي كانت فيها المهمة في حالة معناها \"متوقفة\"، حتى الآن إن كانت ما زالت متوقفة. المتوسط = مجموع الساعات ÷ عدد هذه المهام.";
     public static readonly LocalText Reopened = "المهام المعاد فتحها";
     public static readonly LocalText ReopenedFormula = "المهام التي انتقلت في الفترة من مكتملة أو ملغاة إلى حالة مفتوحة، وعدد مرات ذلك.";
+    public static readonly LocalText ApprovalTime = "مدة الموافقات";
+    public static readonly LocalText ApprovalTimeFormula = "طلبات الموافقة على المهام التي أُجيب عنها في الفترة، بالموافقة أو الرفض أو طلب تعديل: من الطلب حتى الإجابة الأخيرة. المتوسط = مجموع الساعات ÷ عدد الطلبات. الطلبات المسحوبة لا تدخل فيها.";
     public static readonly LocalText ProjectProgress = "تقدم المشاريع";
     public static readonly LocalText ProjectProgressFormula = "نسبة المكتمل = المهام المكتملة ÷ كل مهام المشروع ما عدا الملغاة والمؤرشفة × 100. وبجانبها ما كتبه مدير المشروع إن كان التقدم يُكتب يدويًا.";
     public static readonly LocalText Burndown = "المتبقي من المشروع";
@@ -68,6 +70,10 @@ public static class TaskReportTexts
     public static readonly LocalText ReopenedTasks = "أُعيد فتحها";
     public static readonly LocalText StillOpen = "ما زالت مفتوحة";
     public static readonly LocalText TimesReopened = "عدد المرات";
+    public static readonly LocalText AnsweredTasks = "مهام أُجيب عنها";
+    public static readonly LocalText Answers = "عدد الطلبات";
+    public static readonly LocalText SentBack = "رُفضت أو أُعيدت";
+    public static readonly LocalText LongestAnswer = "أطول مدة";
     public static readonly LocalText DoneShare = "نسبة المكتمل";
     public static readonly LocalText WrittenProgress = "التقدم المكتوب";
     public static readonly LocalText LeftTasks = "مهام متبقية";

@@ -25,6 +25,7 @@ Rules for all of them:
 | Tasks per team | `teams` | The tasks of each team now, without cancelled and archived ones. |
 | Blocked time | `blocked` | The hours within the period in which a task had a status that means "blocked", until now if it still has. Average = sum of the hours ÷ number of these tasks. |
 | Reopened tasks | `reopened` | Tasks that went from completed or cancelled back to an open status in the period, and how many times that happened. |
+| Duration of approvals | `approval` | Requests to approve tasks that were answered in the period, with a yes, a no or a wish for changes: from the request to the last answer. Average = sum of the hours ÷ number of requests. Requests that were taken back do not count. |
 | Project progress | `progress` | Share completed = completed tasks ÷ all tasks of the project without cancelled and archived ones × 100. Beside it is what the project manager wrote, if the progress is written by hand. |
 | Burndown | `burndown` | Tasks that were open at the end of each day, week or month, and the sum of their estimated time as it is now. |
 | Burnup | `burnup` | Tasks that were completed at the end of each day, week or month, and beside them the scope of the project: completed and open ones together, without cancelled ones. |
@@ -40,6 +41,7 @@ Each person adds them with "Arrange". Somebody who sees neither orders nor produ
 | Due in the next 7 days | `tasksUpcoming` | Open tasks that are due today or in the six days after it |
 | Blocked tasks | `tasksBlocked` | Tasks with a status that means "blocked" |
 | Recently completed tasks | `tasksDone` | Completed tasks, the newest first |
+| Waiting for your approval | `tasksAwaiting` | Decisions that the reader can take now, also for somebody whom they stand in for, the oldest first and at most 200. Needs `Tasks:Approve` |
 | Open tasks by priority, by project | `tasksPriority`, `tasksProject` | Open tasks of each group |
 | Tasks by status | `tasksStatus` | All tasks of each meaning of a status |
 | Open work by person | `tasksWorkload` | Open tasks of each main responsible person, in the order of the names |
@@ -51,8 +53,6 @@ Each person adds them with "Arrange". Somebody who sees neither orders nor produ
 | Report | Waits for |
 | --- | --- |
 | Time tracking, and estimated against actual time | TM-13, which stores the hours |
-| Approval duration | The next step, the approvals of TM-14 are stored now |
-| Part "Awaiting approval" of the dashboard | The next step, as above |
 | Part "Estimated against actual time" of the dashboard | TM-13 |
 
 Whoever builds them registers a `TaskReport` (`Reports/TaskReport.cs`) with its conditions, numbers and formula. The page, filters, way to the tasks and export come with it. The test `TaskReportTests.cs` asks for the formula in this file.

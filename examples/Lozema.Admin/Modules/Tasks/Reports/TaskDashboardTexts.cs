@@ -15,6 +15,10 @@ public static class TaskDashboardTexts
     public static readonly LocalText BlockedEmpty = "لا توجد مهام متوقفة.";
     public static readonly LocalText Done = "المهام المكتملة حديثًا";
     public static readonly LocalText DoneEmpty = "لم تكتمل أي مهمة بعد.";
+    public static readonly LocalText Awaiting = "بانتظار موافقتك";
+    public static readonly LocalText AwaitingEmpty = "لا شيء ينتظر موافقتك.";
+    public static readonly LocalText AskedBy = "طلبها {0}";
+    public static readonly LocalText InPlaceOf = "نيابةً عن {0}";
     public static readonly LocalText ByPriority = "المهام المفتوحة حسب الأولوية";
     public static readonly LocalText ByStatus = "المهام حسب الحالة";
     public static readonly LocalText ByProject = "المهام المفتوحة حسب المشروع";

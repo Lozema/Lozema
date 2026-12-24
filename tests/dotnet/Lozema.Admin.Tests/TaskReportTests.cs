@@ -128,6 +128,33 @@ public sealed class TaskReportTests(AdminServer server)
     }
 
     [Fact]
+    public async Task Approvals_are_measured_from_the_request_to_the_answer()
+    {
+        using var lead = await TaskPerson.WithAsync(server, [.. TaskPerson.Employee, TaskReportPermissions.View]);
+        var project = await lead.ProjectAsync(new { Visibility = "private" });
+        // The period begins on the 28th of February at 21:00 UTC and ends on the 10th of March at 21:00.
+        var twice = await lead.AddAsync(new { Title = "مرتان", ProjectId = project });
+        var once = await lead.AddAsync(new { Title = "مرة", ProjectId = project });
+        var none = await lead.AddAsync(new { Title = "بلا إجابة", ProjectId = project });
+        string Approval(int task, string state, string asked, string? ended) => $"""
+            INSERT INTO "Approvals" ("CompanyId", "Subject", "SubjectId", "UserId", "InsertDate", "InOrder", "SeparateDuties", "State", "EndedDate")
+            SELECT "CompanyId", 'task', {task}, {lead.UserId}, '{asked}Z', false, true, '{state}', {(ended is null ? "NULL" : $"'{ended}Z'")} FROM "Tasks" WHERE "TaskId" = {task};
+            """;
+        await server.WriteAsync(
+            // Two hours, and four that began before the period.
+            Approval(twice, "changes", "2026-03-02 08:00", "2026-03-02 10:00") + Approval(twice, "approved", "2026-02-28 18:00", "2026-02-28 22:00")
+            + Approval(once, "approved", "2026-03-05 00:00", "2026-03-06 00:00") + Approval(once, "rejected", "2026-03-10 20:00", "2026-03-10 21:00")
+            + Approval(none, "withdrawn", "2026-03-03 00:00", "2026-03-04 00:00") + Approval(none, "waiting", "2026-03-05 00:00", null));
+
+        // Tasks, requests, rejected or sent back, average of 2, 4 and 24 hours, longest.
+        var found = await lead.OkAsync("Report/Read", Asked("approval", project));
+        Assert.Equal("2 3 1 10 24", Total(found));
+        Assert.Equal("2 3 1 10 24", Row(found, $"{project}"));
+        Assert.Equal([twice, once], await BehindAsync(lead, Asked("approval", project)));
+        Assert.Equal([twice], await BehindAsync(lead, Asked("approval", project, "back")));
+    }
+
+    [Fact]
     public async Task What_is_left_of_a_project_is_told_for_the_end_of_each_day()
     {
         using var lead = await TaskPerson.WithAsync(server, [.. TaskPerson.Employee, TaskReportPermissions.View]);
@@ -217,7 +244,7 @@ public sealed class TaskReportTests(AdminServer server)
         var project = await lead.ProjectAsync(new { Visibility = "private", Name = "مشروع التقارير" });
         await TaskAsync(lead, new { Title = "أ", ProjectId = project, DueDate = "2026-03-03" }, "2026-03-01 09:00", ("active", "2026-03-02 09:00"), ("done", "2026-03-02 21:30"));
         var reports = (await lead.OkAsync("Report/List", new { })).GetProperty("Reports").EnumerateArray().ToList();
-        Assert.Equal(14, reports.Count);
+        Assert.Equal(15, reports.Count);
         foreach (var report in reports)
         {
             var key = report.GetProperty("Key").GetString()!;
@@ -251,7 +278,7 @@ public sealed class TaskReportTests(AdminServer server)
         var document = await File.ReadAllTextAsync(Path.Combine(folder.FullName, "docs/tasks/metrics.md"), TestContext.Current.CancellationToken);
         using var texts = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(folder.FullName, "examples/Lozema.Admin/texts/resources/site.texts.en.json"), TestContext.Current.CancellationToken));
         var formulas = texts.RootElement.GetProperty("Site").GetProperty("TaskReports").EnumerateObject().Where(text => text.Name.EndsWith("Formula", StringComparison.Ordinal)).ToList();
-        Assert.Equal(14, formulas.Count);
+        Assert.Equal(15, formulas.Count);
         Assert.All(formulas, text => Assert.Contains($"| {text.Value.GetString()} |", document, StringComparison.Ordinal));
     }
 }

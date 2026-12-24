@@ -223,6 +223,9 @@ public sealed class DashboardTests(AdminServer server)
         await AskAsync(tasks, "Dashboard/SaveBoard", new { Parts = parts.Select(Key => new { Key, Size = 2 }) });
         using var trend = await AdminServer.CallAsync(tasks, "/Services/Dashboard/SaveBoard", JsonSerializer.Serialize(new { Parts = new[] { new { Key = "tasksTrend", Size = 4 } } }));
         Assert.Equal(HttpStatusCode.BadRequest, trend.StatusCode);
+        // Only somebody who may approve has decisions that wait.
+        using var boss = await WithRightAsync("test-board-approves", "Tasks:Approve");
+        Assert.Contains("tasksAwaiting", await AllowedAsync(boss));
         using var foreign = await AdminServer.CallAsync(orders, "/Services/Dashboard/SaveBoard", JsonSerializer.Serialize(new { Parts = new[] { new { Key = "tasksToday", Size = 2 } } }));
         Assert.Equal(HttpStatusCode.BadRequest, foreign.StatusCode);
         using var refused = await AdminServer.CallAsync(nobody, "/Services/Dashboard/SaveBoard", "{}");
