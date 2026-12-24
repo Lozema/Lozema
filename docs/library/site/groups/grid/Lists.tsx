@@ -29,7 +29,7 @@ function Look({ list, cards: start, t }: { list: OrdersGrid; cards: boolean; t: 
     <>
       {list.isPhone ? null : (
         <>
-          <ColumnChooser iconOnly columns={columns} canPin={!hasCards} onChange={next => { arrangeColumns(list, next.map(one => ({ ...one, isPinned: Boolean(one.isPinned) }))); drawn(); }} onUsual={() => { list.usualColumns(); drawn(); }}
+          <ColumnChooser iconOnly columns={columns} canPin={!hasCards} onChange={next => { arrangeColumns(list, next); drawn(); }} onUsual={() => { list.usualColumns(); drawn(); }}
             onWidth={hasCards ? undefined : (id, step) => widenColumn(list, id, step)} />
           <ViewSwitch value={hasCards ? 'cards' : 'table'} onChange={view => { const isOn = view === 'cards'; list.keepCards(isOn); setCards(isOn); show(isOn); }} />
         </>

@@ -23,7 +23,7 @@ export const gridFeatures = [
   line('Column chooser', 'اختيار الأعمدة', 'LZ-GRD-10', 'page', 'src/Lozema.React/grid-tools/ColumnChooser.tsx', 'columnChooser', ''),
   line('Column width', 'عرض العمود', 'LZ-GRD-11', 'page', 'src/Lozema.Bridge/rows/columns.ts', 'allowColumnResizing', ''),
   line('Column order', 'ترتيب الأعمدة', 'LZ-GRD-10', 'page', 'src/Lozema.Bridge/rows/columns.ts', 'allowColumnReordering', ''),
-  line('Column pinning by the user', 'تثبيت الأعمدة', 'LZ-GRD-11', 'page', 'src/Lozema.Bridge/rows/columns.ts', 'columnFixing', 'fixed', 'At the start of the row only'),
+  line('Column pinning by the user', 'تثبيت الأعمدة', 'LZ-GRD-11', 'page', 'src/Lozema.Bridge/rows/columns.ts', 'columnFixing', 'fixed', 'At the start and at the end'),
   line('Header stays in view', 'رأس ثابت', 'LZ-GRD-01', 'page', 'tests/app/findings.test.ts', 'scrolling', 'sticky', 'Finding F-004'),
   line('Grouping', 'التجميع', 'LZ-GRD-13', 'page', 'src/Lozema.React/grid-tools/GroupingBar.tsx', 'groupPanel', '', 'The rows of a group are those of the loaded page'),
   line('Totals of a group', 'إجمالي المجموعة', 'LZ-GRD-14', 'page', 'src/Lozema.Bridge/rows/totals.ts', 'summary.groupItems', '', 'Of the rows on the loaded page. Sums only'),

@@ -79,7 +79,7 @@ A condition that a text contains something is sent as `like`. PostgreSQL then co
 | `order`, `hearOrder` | The order that the reader chose, for an address or a saved view |
 | `hearHeaders` | Calls with each header, for controls such as `ColumnFilter` |
 | `exportRequest` | What the list shows now on all its pages |
-| option `layout` | `{ content, keep }`: how a person arranged the list. The page keeps the text, such as with the account. With it columns can be pinned |
+| option `layout` | `{ content, keep }`: how a person arranged the list. The page keeps the text, such as with the account. With it columns can be pinned at both ends |
 | `usualColumns`, `wantsCards`, `keepCards` | Takes back what the person arranged; whether the person wants cards |
 
 The number of rows on a page is kept on the device, for every list. The lists of `examples/Lozema.Admin` are built on it.
@@ -88,7 +88,7 @@ The number of rows on a page is kept on the device, for every list. The lists of
 
 `@lozema/bridge/list-parts` is a file of its own. Its functions belong to the components of `@lozema/react/grid-panels`; the look is in `lozema-grid-panels.css`.
 
-- `arrangedColumns(list)`, `arrangeColumns(list, columns)` and `widenColumn(list, id, step)` are what `ColumnChooser` needs: which columns there are, their order, which are pinned, and their width. A column with `togglable: false` always stays.
+- `arrangedColumns(list)`, `arrangeColumns(list, columns)` and `widenColumn(list, id, step)` are what `ColumnChooser` needs: which columns there are, their order, which are pinned at the start (`true`) or at the end (`'end'`), and their width. A column with `togglable: false` always stays.
 - `cardsOf(list, { title, selection })` shows the rows as cards on any screen. Order, filters, pages, groups and chosen rows are those of the table. Cells are not edited in cards.
 - `openRows(list, { render, name })` opens rows that show something below them. `render` is called when a row is opened, may load, and its failure offers to try again. Open rows stay open when the list is read again. The details stand beside pinned columns, and longer ones than `height` scroll.
 - `hearRowMenu(list, tell)` tells of a right press, a long press or the menu key on a row, for `RowMenu`.

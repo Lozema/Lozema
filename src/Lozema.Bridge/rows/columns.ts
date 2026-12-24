@@ -19,26 +19,30 @@ export interface ArrangedColumn {
   id: string;
   title: string;
   isShown: boolean;
-  isPinned: boolean;
+  /** In place at the start, or at the end, while the others scroll. */
+  isPinned: boolean | 'end';
   /** `togglable: false` in the column: the name of the record always stays. */
   isFixed: boolean;
 }
 
 /** The columns as they stand now, with the hidden ones, for `ColumnChooser` of `@lozema/react/grid-panels`. */
 export const arrangedColumns = (list: List): ArrangedColumn[] => gridOf(list).getAllColumns().filter(column => !isOwn(column))
-  .map(({ id, name, visible, frozen, togglable }) => ({ id: id!, title: name ?? id!, isShown: visible !== false, isPinned: Boolean(frozen), isFixed: togglable === false }));
+  .map(({ id, name, visible, frozen, togglable }) => ({ id: id!, title: name ?? id!, isShown: visible !== false, isPinned: frozen === 'end' ? 'end' : Boolean(frozen), isFixed: togglable === false }));
 
-/** Shows these columns in this order and keeps that for the person. Pinning needs `layoutEngine: () => new FrozenLayout()` in the options of the grid; `ListGrid` with a `layout` has it. */
-export function arrangeColumns(list: List, columns: readonly Pick<ArrangedColumn, 'id' | 'isShown' | 'isPinned'>[]): void {
+/** Shows these columns in this order and keeps that for the person. `isPinned` is `true` for the start of the row and `'end'` for its end. Pinning needs a layout of the grid that can do it; `ListGrid` with a `layout` has it. */
+export function arrangeColumns(list: List, columns: readonly (Pick<ArrangedColumn, 'id' | 'isShown'> & { isPinned?: boolean | 'start' | 'end' | undefined })[]): void {
   const grid = gridOf(list);
   const all = grid.getAllColumns();
   const wanted = new Map(columns.map(one => [one.id, one]));
-  const isAnyPinned = columns.some(one => one.isPinned && one.isShown);
+  const placeOf = (isPinned: boolean | 'start' | 'end' | undefined) => (isPinned === 'end' ? 'end' : isPinned ? 'start' : undefined);
+  const isUsed = (place: 'start' | 'end') => columns.some(one => one.isShown && placeOf(one.isPinned) === place);
   const firstField = all.findIndex(column => !isOwn(column));
   const [before, after] = [all.filter((column, at) => isOwn(column) && at < firstField), all.filter((column, at) => isOwn(column) && at > firstField)].map(own => own.map(column => column.id!)) as [string[], string[]];
   for (const column of all) {
-    /* What is at the start of the row stays before the pinned columns. */
-    if (isOwn(column) ? isAnyPinned && before.includes(column.id!) : wanted.get(column.id!)?.isPinned) column.frozen = 'start';
+    /* The boxes at the start of the row stay before the columns that are pinned there, and its buttons behind those that are pinned at the end. */
+    const edge = before.includes(column.id!) ? 'start' : 'end';
+    const place = isOwn(column) ? (isUsed(edge) ? edge : undefined) : placeOf(wanted.get(column.id!)?.isPinned);
+    if (place) column.frozen = place;
     else delete column.frozen;
   }
   const shown = columns.filter(one => one.isShown || all.find(({ id }) => id === one.id)?.togglable === false);
@@ -52,7 +56,7 @@ export function arrangeColumns(list: List, columns: readonly Pick<ArrangedColumn
 function letKeysScroll(grid: ColumnsGrid): void {
   const isPinned = grid.getColumns().some(column => column.frozen);
   for (const part of grid.getContainerNode().querySelectorAll<HTMLElement>('.slick-viewport.sg-body'))
-    if (isPinned && !part.classList.contains('sg-start')) part.tabIndex = 0;
+    if (isPinned && part.classList.contains('sg-main')) part.tabIndex = 0;
     else if (part.tabIndex === 0) part.tabIndex = -1;
 }
 

@@ -1,6 +1,7 @@
 import { EntityGrid, omitAllGridPersistenceFlags, type GridPersistenceFlags, type ListRequest, type SettingStorage, type ToolButton } from '@serenity-is/corelib';
-import { FrozenLayout, type Column, type GridOptions } from '@serenity-is/sleekgrid';
+import type { Column, GridOptions } from '@serenity-is/sleekgrid';
 import { groupRows, type RowGroup } from './grid/groups.ts';
+import { PinLayout } from './grid/pin-layout.ts';
 import { reachCells } from './grid/reach.ts';
 
 /** Decided when the page opens: a phone that is turned keeps its cards. */
@@ -87,7 +88,7 @@ export abstract class ListGrid<Item, Filters, Options extends { filters: Filters
   protected override getSlickOptions(): GridOptions {
     const options = super.getSlickOptions();
     /* Only with this layout can a person pin columns. */
-    if (!isPhone && this.options.layout) return { ...options, layoutEngine: () => new FrozenLayout() };
+    if (!isPhone && this.options.layout) return { ...options, layoutEngine: () => new PinLayout() };
     return isPhone ? { ...options, forceFitColumns: true, rowHeight: this.phoneLines().length * LINE + AROUND_LINES } : options;
   }
   get isPhone(): boolean { return isPhone; }

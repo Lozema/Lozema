@@ -35,7 +35,7 @@ export function ListLook({ grid, title, isHidden = false }: { grid: PanelsGrid; 
   const drawn = () => { setColumns(arrangedColumns(grid)); cards.current?.draw(); };
   return grid.isPhone || isHidden ? null : (
     <>
-      <ColumnChooser columns={columns} iconOnly canPin={!hasCards} onChange={next => { arrangeColumns(grid, next.map(one => ({ ...one, isPinned: Boolean(one.isPinned) }))); drawn(); }} onUsual={() => { grid.usualColumns(); drawn(); }}
+      <ColumnChooser columns={columns} iconOnly canPin={!hasCards} onChange={next => { arrangeColumns(grid, next); drawn(); }} onUsual={() => { grid.usualColumns(); drawn(); }}
         onWidth={hasCards ? undefined : (id, step) => widenColumn(grid, id, step)} />
       <ViewSwitch value={hasCards ? 'cards' : 'table'} onChange={view => { const isOn = view === 'cards'; grid.keepCards(isOn); setCards(isOn); show(isOn); }} />
     </>

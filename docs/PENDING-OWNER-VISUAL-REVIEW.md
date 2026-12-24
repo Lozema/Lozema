@@ -315,6 +315,14 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** one button "Display" that opens both choices. It saves the row on a tablet and costs one press more.
 - **Pull request:** 203
 
+### 42. Columns held at the end of a list
+
+- **Where:** any list, the column button above it
+- **Question:** are two buttons for each column, one for each end, clear enough?
+- **Built meanwhile:** the pin became two buttons, "Pin to the start" and "Pin to the end", with the arrows that point to the first and the last place. They turn around with the language.
+- **Other way:** one button with a menu of the two ends. It is narrower and costs one press more.
+- **Pull request:** the one of the branch `feature/grid-phase-2`
+
 ## Decided
 
 No entry yet.

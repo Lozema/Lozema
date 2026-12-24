@@ -166,7 +166,7 @@ export const usage = {
   ColumnChooser: part({
     when: ['لكل قائمة لها أعمدة أكثر مما يحتاجه كل قارئ.', 'For every list with more columns than each reader needs.'],
     not: ['لحفظ أكثر من ترتيب بأسماء استخدم `SavedViews`.', 'To keep several arrangements by name use `SavedViews`.'],
-    anatomy: [['box', 'إظهار العمود أو إخفاؤه.', 'Shows or hides the column.'], ['up, down', 'تقديمه أو تأخيره.', 'Moves it earlier or later.'], ['−, +', 'تضييقه أو توسيعه.', 'Makes it narrower or wider.'], ['pin', 'تثبيته في أول القائمة.', 'Pins it to the start of the list.'], ['usual', 'العودة إلى الشكل الأول.', 'Goes back to the first look.']],
+    anatomy: [['box', 'إظهار العمود أو إخفاؤه.', 'Shows or hides the column.'], ['up, down', 'تقديمه أو تأخيره.', 'Moves it earlier or later.'], ['−, +', 'تضييقه أو توسيعه.', 'Makes it narrower or wider.'], ['pin', 'تثبيته في أول القائمة أو في آخرها.', 'Pins it to the start or to the end of the list.'], ['usual', 'العودة إلى الشكل الأول.', 'Goes back to the first look.']],
     keys: [['Tab', 'ينتقل بين الأعمدة وأزرارها.', 'Moves through the columns and their buttons.'], ['Space', 'يُظهر العمود أو يخفيه.', 'Shows or hides the column.'], ['up down', 'على اسم العمود يغيّر مكانه.', 'On the name of a column it moves the column.'], ['Escape', 'يغلق ويعيد التركيز إلى الزر.', 'Closes and gives the focus back to the button.']],
     reader: ['لكل زر اسم العمود الذي يخصه. ويُقرأ المكان الجديد والعرض الجديد بعد كل تغيير.', 'Each button has the name of its column. The new place and the new width are read after each change.'],
     arabic: ['ترتيب القائمة من أعلى إلى أسفل هو ترتيب الأعمدة من اليمين إلى اليسار.', 'The order from top to bottom is the order of the columns from right to left.'],
@@ -174,7 +174,7 @@ export const usage = {
     performance: ['تتبعه القائمة فورًا دون سؤال الخادم.', 'The list follows at once without asking the server.'],
     right: [['ثبّت العمود الذي يسمّي السجل، ولا تتح إخفاءه.', 'Pin the column that names the record, and do not let it be hidden.'], ['احفظ الترتيب مع حساب الشخص.', 'Keep the arrangement with the account of the person.']],
     wrong: [['لا تُخفِ عمودًا عن القارئ دون طريقة لإعادته.', 'Do not hide a column without a way to bring it back.']],
-    limits: [['يُثبَّت في أول القائمة فقط، لا في آخرها.', 'Columns are pinned to the start only, not to the end.'], ['لا تُسحب الأسماء داخل النافذة. السحب في رؤوس الأعمدة نفسها.', 'Names are not dragged in the panel. Dragging is done in the headers themselves.']],
+    limits: [['إذا ضاق ما بين المثبّت عن 100 بكسل تركت القائمة تثبيت آخرها أولًا، ليبقى ما يُمرَّر.', 'When less than 100 pixels are left between the pinned columns, the list gives up those at the end first, so that there is still something to scroll.'], ['لا تُسحب الأسماء داخل النافذة. السحب في رؤوس الأعمدة نفسها.', 'Names are not dragged in the panel. Dragging is done in the headers themselves.']],
     near: 'SavedViews ViewSwitch DataGrid',
   }),
   ViewSwitch: part({

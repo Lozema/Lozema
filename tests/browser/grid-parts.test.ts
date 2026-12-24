@@ -97,7 +97,7 @@ async function open({ lang = 'en', content = null, details = false, chosen = fal
 }
 const get = <T>(page: Page, code: string): Promise<T> => page.evaluate<T>(code);
 const headers = (page: Page) => page.locator('.slick-header-column:visible').evaluateAll(all => all.map(one => [one.getBoundingClientRect().x, one.textContent.replace('Name of ', '').trim()] as const).toSorted((a, b) => a[0] - b[0]).map(one => one[1]));
-const arrange = (page: Page, columns: [string, boolean?, boolean?][]) => page.evaluate(all => { const { parts, list } = window as unknown as Record<string, any>; parts.arrangeColumns(list, all.map(([id, isShown = true, isPinned = false]) => ({ id, isShown, isPinned }))); }, columns);
+const arrange = (page: Page, columns: [string, boolean?, (boolean | 'end')?][]) => page.evaluate(all => { const { parts, list } = window as unknown as Record<string, any>; parts.arrangeColumns(list, all.map(([id, isShown = true, isPinned = false]) => ({ id, isShown, isPinned }))); }, columns);
 const inOrder = (lang: Lang, names: string[]) => (lang === 'ar' ? names.toReversed() : names);
 const violations = async (page: Page) => {
   await page.evaluate(axe);
@@ -139,6 +139,52 @@ both('columns, %s', lang => {
 
     const { page: next } = await open({ lang, content: await get<string>(page, 'kept.at(-1)') });
     is(await get(next, 'parts.arrangedColumns(list).filter(one => one.isPinned).map(one => one.id)')).toEqual(['customer']);
+  });
+
+  test('that are pinned at both edges stay there, by mouse, by key and on the next visit', async ({ expect: is }) => {
+    const { page } = await open({ lang, keys: true, footer: true, chosen: true, wide: true });
+    await arrange(page, [['seller', true, 'end'], ['code', true, true], ['customer'], ['status'], ['total'], ['country'], ['phone', true, 'end']]);
+    const order = () => get(page, 'list.slickGrid.getColumns().map(one => one.id)');
+    const all = ['__select__', 'code', 'customer', 'status', 'total', 'country', 'seller', 'phone'];
+    is((await order() as string[]).slice(1)).toEqual(all.slice(1));
+    /* The place on the screen, measured from the start of the list. */
+    const places = () => page.evaluate(() => {
+      const box = document.querySelector('.slick-container, .s-DataGrid .slick-viewport')!.closest('[data-at="grid"]')!.getBoundingClientRect();
+      const isRtl = document.dir === 'rtl';
+      return Object.fromEntries(['code', 'customer', 'seller', 'phone'].map(name => {
+        const rects = [[...document.querySelectorAll('.slick-header-column')].find(one => one.textContent.includes(name))!, document.querySelector(`.slick-row[data-row="0"] .slick-cell.${CSS.escape(`l${(window as any).list.slickGrid.getColumns().findIndex((one: any) => one.id === name)}`)}`)].map(one => one?.getBoundingClientRect());
+        return [name, rects.map(one => one && Math.round(isRtl ? box.right - one.right : one.left - box.left))];
+      }));
+    });
+    const before = await places();
+    /* Each cell stands below its header, and both edges are in the box. */
+    for (const [head, cell] of Object.values(before)) is(Math.abs(head! - cell!)).toBeLessThanOrEqual(1);
+    is(before['code']![0]).toBeLessThan(100);
+    is(before['seller']![0]).toBeLessThan(before['phone']![0]!);
+    is(before['phone']![0]).toBeLessThan(900);
+    await page.locator('.slick-viewport.sg-main.sg-body').evaluate(one => { one.scrollLeft = document.dir === 'rtl' ? -300 : 300; });
+    await is.poll(async () => (await places())['customer']![0]).toBeLessThan(before['customer']![0]! - 200);
+    const after = await places();
+    is([after['code']![0], after['seller']![0], after['phone']![0]]).toEqual([before['code']![0], before['seller']![0], before['phone']![0]]);
+
+    /* The arrows go through all three parts, and End and Home to the two edges. */
+    await page.locator('.slick-row[data-row="0"] .slick-cell').nth(1).click();
+    const column = () => get(page, 'list.slickGrid.getColumns()[list.slickGrid.getActiveCell().cell].id');
+    await page.keyboard.press('End');
+    is(await column()).toBe('phone');
+    const seen: unknown[] = [];
+    for (let i = 0; i < 6; i += 1) { await page.keyboard.press(lang === 'ar' ? 'ArrowRight' : 'ArrowLeft'); seen.push(await column()); }
+    is(seen).toEqual(['seller', 'country', 'total', 'status', 'customer', 'code']);
+    is(await page.evaluate(() => document.activeElement!.matches('.slick-cell'))).toBe(true);
+    is(await page.locator('.slick-row[data-row="0"] [role="gridcell"]').evaluateAll(every => every.map(one => Number(one.ariaColIndex)).toSorted((a, b) => a - b))).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    is(await violations(page)).toEqual([]);
+    /* On paper the parts are one table again. */
+    await page.evaluate(() => { dispatchEvent(new Event('beforeprint')); });
+    is(await page.locator('.lz-print-table thead th').allTextContents()).toEqual(['All', ...all.slice(1).map(name => `Name of ${name}`)]);
+    await page.evaluate(() => { dispatchEvent(new Event('afterprint')); });
+
+    const { page: next } = await open({ lang, wide: true, content: await get<string>(page, 'kept.at(-1)') });
+    is(await get(next, 'parts.arrangedColumns(list).filter(one => one.isPinned).map(one => [one.id, one.isPinned])')).toEqual(is.arrayContaining([['code', true], ['seller', 'end'], ['phone', 'end']]));
   });
 
   test('get wider by steps, not narrower than they may be, and by dragging outward', async ({ expect: is }) => {

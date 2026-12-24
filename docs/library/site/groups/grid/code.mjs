@@ -145,7 +145,7 @@ export const Example = ({ list }: { list: ListGrid<object, Filters, { filters: F
     <FilterBar search={filters.q} placeholder="${t('رقم الطلب أو العميل', 'Order or customer')}" count={0} onSearch={search} onClear={() => search('')} tools={
       <>
         <ColumnChooser columns={columns} iconOnly canPin={!hasCards}
-          onChange={next => { arrangeColumns(list, next.map(one => ({ ...one, isPinned: Boolean(one.isPinned) }))); drawn(); }}
+          onChange={next => { arrangeColumns(list, next); drawn(); }}
           onUsual={() => { list.usualColumns(); drawn(); }}
           onWidth={hasCards ? undefined : (id, step) => widenColumn(list, id, step)} />
         <ViewSwitch value={hasCards ? 'cards' : 'table'} onChange={view => {
