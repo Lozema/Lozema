@@ -10,7 +10,7 @@ All 172 entries of the original inventory, each with its place in the code, its 
 | [Shell and navigation](shell-and-navigation.md) | 16 | 12 | 1 | 1 | 2 |
 | [Buttons and actions](buttons-and-actions.md) | 10 | 10 | 0 | 0 | 0 |
 | [Inputs](inputs.md) | 19 | 15 | 2 | 2 | 0 |
-| [Selection](selection.md) | 13 | 11 | 2 | 0 | 0 |
+| [Selection](selection.md) | 13 | 11 | 1 | 0 | 1 |
 | [Date and time](date-and-time.md) | 9 | 9 | 0 | 0 | 0 |
 | [Forms](forms.md) | 10 | 10 | 0 | 0 | 0 |
 | [Data grid](data-grid.md) | 22 | 11 | 9 | 2 | 0 |
@@ -19,7 +19,7 @@ All 172 entries of the original inventory, each with its place in the code, its 
 | [Overlays](overlays.md) | 11 | 11 | 0 | 0 | 0 |
 | [Charts and figures](charts-and-figures.md) | 12 | 9 | 2 | 1 | 0 |
 | [Admin patterns](admin-patterns.md) | 15 | 15 | 0 | 0 | 0 |
-| **Together** | 172 | 142 | 20 | 8 | 2 |
+| **Together** | 172 | 142 | 19 | 8 | 3 |
 
 ## What was read
 
@@ -67,7 +67,7 @@ Read on 2026-12-24. Only public names, addresses and documentation were used. No
 | Low | LZ-NAV-16 Link | DS-09 | The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight |
 | Low | LZ-INP-06 Password strength | DS-08 | The specification compares a second entry of the password (confirmId); there is no such property |
 | Low | LZ-INP-13 Image upload | DS-08 | The specification names a fixed ratio of the image (aspect); there is no such property |
-| Low | LZ-SEL-05 Select | DS-11 | The specification has the events open and close; only change is reported |
+| Low | LZ-SEL-05 Select | DS-11 | The list is the one of the browser, so a page can neither open it nor hear that it opens or closes. Chosen for the list of the phone and for screen readers; the combobox has a list of its own |
 | Low | LZ-LST-04 Avatar | DS-11 | The specification has a status on the picture; Avatar takes none |
 | Low | LZ-CHT-03 Line and area chart | DS-08 | The area is drawn by itself for a single series without gaps. It cannot be chosen or left out |
 | Waits for the owner | LZ-LST-08 Value change | IM-02.6 | Finding F-002 stays open until the owner has confirmed it on stored entries |

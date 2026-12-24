@@ -3363,7 +3363,7 @@
    "test": "a value of 60 letters does not widen the field"
   },
   "specification": "study/v1/results/component-specs/selection.md",
-  "build": "part",
+  "build": "other",
   "code": [
    "src/Lozema.React/choices/Select.tsx"
   ],
@@ -3427,8 +3427,8 @@
    {
     "severity": "low",
     "work": "DS-11",
-    "text": "The specification has the events open and close; only change is reported",
-    "ar": "في المواصفة حدثا الفتح والإغلاق، ولا يُبلَّغ إلا عن التغيير"
+    "text": "The list is the one of the browser, so a page can neither open it nor hear that it opens or closes. Chosen for the list of the phone and for screen readers; the combobox has a list of its own",
+    "ar": "القائمة هي قائمة المتصفح، فلا تستطيع الصفحة فتحها ولا معرفة فتحها وإغلاقها. اختيرت من أجل قائمة الهاتف وقارئات الشاشة، وللبحث والاختيار قائمة خاصة بها"
    }
   ],
   "wanted": []
