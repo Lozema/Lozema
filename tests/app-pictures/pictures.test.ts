@@ -73,6 +73,8 @@ const show = (page: Page, theme: string) => page.evaluate(async t => {
     const node = walker.currentNode as Text;
     const text = node.data.replace(/\b\d\d:\d\d\b/g, '00:00')
       .replace(/^Lozema \d.*$/, 'Lozema 0.0.0')
+      /* The footer names the version and the commit, and two versions never have the same commit. */
+      .replace(/^\d+\.\d+\.\S+ \([0-9a-f]{12}\)$/, '0.0.0')
       /* The usage report names the version, and counts the people that other pictures signed in. Its receiver has another port in each run. */
       .replace(/"(installation|version|day|month)": (?:"[^"]*"|\d+)/g, '"$1": 0')
       .replace(/127\.0\.0\.1:\d+/g, '127.0.0.1:0')
