@@ -257,3 +257,28 @@ a.lz-kpi:hover > .lz-kpi-open {
 .lz-ranked > li > .lz-bar {
   flex: 1 0 100%;
 }
+
+/* Lines between the things of a plan. Right to left they are drawn as in a mirror. */
+.lz-links {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--lozema-border-control);
+  stroke-width: 1.5;
+}
+.lz-links:dir(rtl) {
+  scale: -1 1;
+}
+.lz-links marker {
+  stroke: none;
+  fill: var(--lozema-border-control);
+}
+.lz-links .lz-link-strong {
+  stroke: var(--lozema-danger-text);
+  stroke-width: 2;
+}
+.lz-links marker.lz-link-strong {
+  stroke: none;
+  fill: var(--lozema-danger-text);
+}
