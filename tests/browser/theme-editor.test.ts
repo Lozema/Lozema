@@ -408,6 +408,8 @@ describe('theme editor, alone', () => {
     await expect.poll(() => main.evaluate(one => { const { backgroundColor, borderRadius } = getComputedStyle(one); return [backgroundColor, borderRadius]; }), { timeout: 15_000 }).toEqual(['rgb(91, 42, 134)', '12px']);
     /* Typing, a choice, a menu and a dialog, as soon as the examples have been drawn. */
     await frame.locator('.te-samples:not([inert])').waitFor();
+    /* Pressed first, as a person does: in Firefox the first field of a frame does not take the focus from the page around it without that. */
+    await frame.locator('[data-sample="TextArea"] textarea').click();
     await frame.locator('[data-sample="TextArea"] textarea').fill('Written in the preview');
     expect(await frame.locator('[data-sample="TextArea"] textarea').inputValue()).toBe('Written in the preview');
     /* A link leads to a place in the example. The page keeps its language and what was written. */
