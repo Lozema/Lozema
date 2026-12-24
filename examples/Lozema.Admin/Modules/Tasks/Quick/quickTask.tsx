@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
 import { Button, Checkbox, CloseButton, Combobox, DatePicker, Dialog, ErrorSummary, Field, Select, showToast, TextInput, Toasts, type FormError } from '@lozema/react';
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import type { NewTask } from '../client.ts';
 import { inPage } from '../../Shared/page.tsx';
@@ -137,7 +138,8 @@ export async function openQuickTask(asked: Asked): Promise<void> {
     if (hasToasts) {
       root.unmount();
       place.remove();
-    } else draw(false);
+    } else flushSync(() => draw(false));
+    /* Only now: as long as the dialog is there, nothing under it takes the focus. */
     if (back instanceof HTMLElement && back.isConnected) back.focus();
   };
   draw(true);
