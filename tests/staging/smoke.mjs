@@ -4,6 +4,7 @@
    The test database is removed at the end. */
 import { spawn, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 
@@ -71,6 +72,23 @@ try {
   const plain = await fetch(`http://127.0.0.1:${port}/account/sign-in`, { redirect: 'manual' });
   check('a request without HTTPS is sent on to HTTPS', plain.status === 307 && plain.headers.get('location').startsWith('https://'), `status ${plain.status}`);
 
+  // The account of deploy/staging/quick-sign-in.sh, when the package has it.
+  const signIn = async (username, password) => {
+    const form = await ask('/account/sign-in');
+    const token = (await form.text()).match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/)[1];
+    const cookie = form.headers.getSetCookie().map(one => one.split(';')[0]).join('; ');
+    return ask('/account/sign-in', { method: 'POST', headers: { cookie }, body: new URLSearchParams({ username, password, returnUrl: '/', __RequestVerificationToken: token }) });
+  };
+  const quickFile = path.join(folder, 'quick-sign-in.json');
+  const quick = fs.existsSync(quickFile) ? JSON.parse(fs.readFileSync(quickFile, 'utf8')) : null;
+  if (process.argv.includes('--quick')) check('the package has the quick sign-in', quick !== null);
+  if (quick) {
+    const inside = await signIn(quick.username, quick.password);
+    check('the quick sign-in opens staging', inside.status === 302 && inside.headers.getSetCookie().some(one => one.startsWith('__Host-lozema-session=')), `status ${inside.status}`);
+    const wrong = await signIn(quick.username, `${quick.password}x`);
+    check('another password is still refused', wrong.status === 401, `status ${wrong.status}`);
+  }
+
   // The same package on a server that is open to everyone must not show the library.
   app.kill('SIGTERM');
   await new Promise(r => { app.once('exit', r); });
@@ -82,6 +100,10 @@ try {
   }
   const hidden = await ask('/library/ar/index.html');
   check('production does not show the component library', open?.status === 200 && hidden.status === 404, `status ${hidden.status}`);
+  if (quick) {
+    const refused = await signIn(quick.username, quick.password);
+    check('production refuses the quick sign-in, with the same package and database', refused.status === 401, `status ${refused.status}`);
+  }
 } finally {
   if (app && app.exitCode === null) { app.kill('SIGTERM'); await new Promise(r => { app.once('exit', r); }); }
   sql(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
