@@ -5,3 +5,4 @@ export { openRows, type OpenRows, type RowDetail } from './rows/details.ts';
 export { hearRowMenu, type RowPress } from './rows/menu.ts';
 export { tellProblem } from './rows/problem.ts';
 export { shownRows, type ShownRows } from './rows/shown.ts';
+export { showTotals, withTotals, type GroupTotal, type Totals } from './rows/totals.ts';

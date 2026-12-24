@@ -30,7 +30,7 @@ afterAll(async () => {
 });
 
 type Lang = 'ar' | 'en';
-interface Setup { lang?: Lang; content?: string | null; details?: boolean; chosen?: boolean; keys?: boolean; rows?: number; touch?: boolean }
+interface Setup { lang?: Lang; content?: string | null; details?: boolean; chosen?: boolean; keys?: boolean; footer?: boolean; rows?: number; touch?: boolean }
 const both = describe.concurrent.each(['ar', 'en'] as const);
 const W = {
   ar: { details: 'تفاصيل', loading: 'جارٍ تحميل التفاصيل', again: 'إعادة المحاولة', choose: 'اختيار', failed: 'تعذّر تحميل القائمة' },
@@ -38,7 +38,7 @@ const W = {
 };
 
 /** `failing` makes the server refuse the list. */
-async function open({ lang = 'en', content = null, details = false, chosen = false, keys = false, rows = 60, touch = false }: Setup = {}) {
+async function open({ lang = 'en', content = null, details = false, chosen = false, keys = false, footer = false, rows = 60, touch = false }: Setup = {}) {
   const url = `/parts-${lang}`;
   const html = scenes(ROOT).find(one => one.name === 'bridge-fields')!.html(lang).replace('data-part="fields"', 'data-part=""');
   server.pages.set(url, `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-lz-theme="haly"><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-grid-panels.css">${html}</html>`);
@@ -62,7 +62,7 @@ async function open({ lang = 'en', content = null, details = false, chosen = fal
       getInitialTitle() { return 'Orders'; }
       toRequest() { return {}; }
       phoneLines() { return [['code', 'status']]; }
-      getSlickOptions() { return { ...super.getSlickOptions(), enableCellNavigation: setup.keys }; }
+      getSlickOptions() { return { ...super.getSlickOptions(), enableCellNavigation: setup.keys, showFooterRow: setup.footer }; }
       createColumns() {
         const columns = [['code', 220], ['customer', 420], ['status', 300], ['total', 400]].map(([field, width]) => ({ id: field, field, name: `Name of ${field}`, width, minWidth: 100, sortable: true, ...(field === 'code' ? { togglable: false } : {}) }));
         return setup.chosen ? [parts.GridRowSelectionMixin.createSelectColumn({ width: 44, nameFormat: () => 'All' }), ...columns] : columns;
@@ -87,7 +87,7 @@ async function open({ lang = 'en', content = null, details = false, chosen = fal
       },
     });
     list.slickGrid.resizeCanvas();
-  }, { content, details, chosen, keys });
+  }, { content, details, chosen, keys, footer });
   await page.waitForSelector('.slick-row[role] .slick-cell');
   return { page, server: state };
 }
@@ -283,6 +283,52 @@ both('rows that open, %s', lang => {
     if (lang === 'ar') is(box.x + box.width).toBeLessThanOrEqual(pinned.x + 2);
     else is(box.x).toBeGreaterThanOrEqual(pinned.x + pinned.width - 2);
     is(await violations(page)).toEqual([]);
+  });
+});
+
+both('totals, %s', lang => {
+  test('say what they cover, follow the pages and the columns, and an open row is not added up twice', async ({ expect: is }) => {
+    const { page } = await open({ lang, footer: true, details: true });
+    const footer = () => page.locator('.slick-footerrow-column:visible').evaluateAll(all => all.map(one => one.textContent.trim()).filter(Boolean));
+    await page.evaluate(() => { const w = window as unknown as Record<string, any>; w['again'] = w['parts'].showTotals(w['list'], { label: 'Total of this page', columns: { total: (sum: number) => `${sum} SAR` } }); });
+    await page.waitForFunction(() => document.querySelector('.slick-footerrow')!.parentElement!.textContent.includes('SAR'));
+    is(await footer()).toEqual(['Total of this page', '2100 SAR']);
+    await page.locator('button.lz-detail-toggle').first().click();
+    await page.getByText('Lines of LZ-1').waitFor();
+    await get(page, 'again()');
+    is(await footer()).toEqual(['Total of this page', '2100 SAR']);
+
+    await get(page, 'list.view.setPagingOptions({ page: 2 })');
+    await page.waitForFunction(() => document.body.textContent.includes('6100 SAR'));
+    /* The label stands under the first column that has no total. */
+    await arrange(page, [['total'], ['code'], ['customer', false], ['status']]);
+    await page.waitForFunction(() => document.querySelector('.slick-footerrow-column')!.textContent.includes('6100 SAR'));
+    is(await footer()).toEqual(['6100 SAR', 'Total of this page']);
+    is(await violations(page)).toEqual([]);
+  });
+
+  test('of all results come from the server, and a late answer of an older search does not count', async ({ expect: is }) => {
+    const { page } = await open({ lang, footer: true });
+    await page.evaluate(() => {
+      const w = window as unknown as Record<string, any>;
+      w['answers'] = [];
+      w['again'] = w['parts'].showTotals(w['list'], { label: 'Total of all results', columns: { total: String }, read: () => new Promise((done, fail) => { w['answers'].push({ done, fail }); }) });
+      w['again']();
+      w['answers'][1].done({ total: 18300 });
+      w['answers'][0].done({ total: 5 });
+    });
+    await page.getByText('18300').waitFor();
+    is(await page.locator('.slick-footerrow-column strong:visible').allInnerTexts()).toEqual(['18300']);
+    /* It fails: no number is better than an old one. */
+    await get(page, 'again(), answers[2].fail(new Error())');
+    await page.getByText('18300').waitFor({ state: 'hidden' });
+  });
+
+  test('in the line of a group are those of its loaded rows', async ({ expect: is }) => {
+    const { page } = await open({ lang });
+    await page.evaluate(() => { const w = window as unknown as Record<string, any>; w['parts'].groupRows(w['list'].slickGrid, [{ field: 'status', title: (value: unknown, rows: unknown[]) => w['parts'].withTotals(`${value}: ${rows.length}`, rows, [{ name: 'Total', of: (row: { total: number }) => row.total }]) }]); });
+    is((await page.locator('.slick-group').first().innerText()).replaceAll(/\s+/g, ' ')).toContain('New: 20');
+    is(await page.locator('.lz-group-total').first().innerText()).toBe('Total: 2100');
   });
 });
 

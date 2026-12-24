@@ -29,7 +29,8 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
 
   /** The products of an order below it. Loaded beside the list. */
   private declare lines?: OpenRows;
-  private sum: number | null = null;
+  private declare sumAgain?: () => void;
+  private declare withTotals?: typeof import('@lozema/bridge/list-parts').withTotals;
   private openId: number | null = null;
   private isNarrow = false;
 
@@ -43,7 +44,14 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
   showGroups(fields: readonly string[]) {
     const { Statuses, Payments } = this.options.page;
     const names: Record<string, Record<string, string>> = { Status: Statuses, Payment: Payments };
-    this.groupBy(fields.map(field => ({ field, title: (value, rows) => groupTitle(title(field), names[field]?.[String(value)] ?? String(value), rows.filter(row => !this.lines?.isDetail(row)).length) })));
+    this.groupBy(fields.map(field => ({
+      field,
+      title: (value, rows) => {
+        const own = rows.filter(row => !this.lines?.isDetail(row));
+        const text = groupTitle(title(field), names[field]?.[String(value)] ?? String(value), own.length);
+        return this.withTotals?.(text, own, [{ name: title('Total'), of: row => row.Total, format: sum => drawn(money(sum)) }]) ?? text;
+      },
+    })));
   }
 
   protected override phoneLines(): [string, string?][] { return [['OrderId', 'Status'], ['CustomerName'], ['OrderDate', 'Total']]; }
@@ -57,15 +65,20 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
       { field: 'LineCount', name: title('LineCount'), width: 145, minWidth: 135, format: ({ item }) => drawn(<span className="lz-num">{formatNumber(item?.LineCount ?? 0, reader)}</span>) },
       { field: 'Total', name: title('Total'), width: 160, minWidth: 115, format: ({ item }) => item ? drawn(money(item.Total)) : '' },
     ];
-    /* The grid draws its footer again whenever its rows change. */
-    return this.fit((this.isNarrow ? columns.filter(({ field }) => NARROW.includes(field!)) : columns).map(column => ({ ...column, sortable: true, groupTotalsFormat: () => this.footerOf(column.field!) })));
+    return this.fit((this.isNarrow ? columns.filter(({ field }) => NARROW.includes(field!)) : columns).map(column => ({ ...column, sortable: true })));
   }
 
   protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), showFooterRow: true }; }
 
   protected override afterInit() {
     super.afterInit();
-    void import('@lozema/bridge/list-parts').then(({ openRows }) => {
+    void import('@lozema/bridge/list-parts').then(({ openRows, showTotals, withTotals }) => {
+      this.withTotals = withTotals;
+      /* What all orders of the list come to, not only those of this page. */
+      this.sumAgain = showTotals(this, {
+        label: say('Site.Orders.AllResults'), columns: { Total: sum => drawn(money(sum)) },
+        read: async () => ({ Total: (await serviceCall<ServiceResponse & { Total: number }>({ service: 'Sales/Order/Sum', request: this.toRequest(this.options.filters), errorMode: 'none' })).Total }),
+      });
       this.lines = openRows<Order>(this, {
         name: order => String(order.OrderId),
         label: order => stringFormat(say('Site.Orders.ShowLines'), order.OrderId),
@@ -120,7 +133,7 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
     if (!row || row.Version === order.Version) return false;
     const { Lines: _, ...changed } = order;
     this.view.updateItem!(order.OrderId, { ...row, ...changed, LineCount: row.LineCount! });
-    void this.showSum();
+    this.sumAgain?.();
     return true;
   }
 
@@ -131,27 +144,6 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
 
   protected override onViewProcessData(response: ListResponse<Order>): ListResponse<Order> {
     this.options.onRows((response.Entities ?? []).map(order => order.OrderId));
-    void this.showSum();
     return super.onViewProcessData(response);
-  }
-
-  /** Below the table: what all orders of the list come to, not only those of this page. */
-  private async showSum() {
-    const { filters } = this.options;
-    let sum: number | null = null;
-    /* Without the sum the list still works. */
-    try { sum = (await serviceCall<ServiceResponse & { Total: number }>({ service: 'Sales/Order/Sum', request: this.toRequest(filters), errorMode: 'none' })).Total; } catch { /* It stays empty. */ }
-    if (filters !== this.options.filters) return;
-    this.sum = sum;
-    for (const { id } of this.slickGrid.getColumns()) this.slickGrid.getFooterRowColumn(id!).replaceChildren(this.footerOf(id!));
-  }
-
-  private footerOf(column: string): DocumentFragment {
-    const cell = document.createDocumentFragment();
-    /* The grid draws its first footer before this class has its fields. */
-    if (this.sum == null) return cell;
-    if (column === (this.isPhone ? 'OrderId' : 'CustomerName')) cell.append(say('Site.Orders.AllResults'), ' ');
-    if (column === (this.isPhone ? 'OrderId' : 'Total')) cell.append(drawn(<strong>{money(this.sum)}</strong>));
-    return cell;
   }
 }
