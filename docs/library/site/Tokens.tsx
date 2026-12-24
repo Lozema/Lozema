@@ -5,7 +5,7 @@ const TOKEN = /var\((--lozema-[\w-]+)/g;
 /* `:hover` and `::before` match nothing by themselves, but their rules belong to the component too. */
 const PSEUDO = /::?[a-z-]+(\((?:[^()]|\([^()]*\))*\))?/g;
 
-const rulesIn = (rules: CSSRuleList): CSSStyleRule[] => [...rules].flatMap(rule => (rule instanceof CSSStyleRule ? [rule, ...rulesIn(rule.cssRules)] : 'cssRules' in rule ? rulesIn(rule.cssRules as CSSRuleList) : []));
+const rulesIn = (rules: CSSRuleList): CSSStyleRule[] => [...rules].flatMap(rule => (rule instanceof CSSStyleRule ? [rule, ...rulesIn(rule.cssRules)] : rule instanceof CSSMediaRule && rule.media.mediaText === 'print' ? [] : 'cssRules' in rule ? rulesIn(rule.cssRules as CSSRuleList) : []));
 const isFor = (selector: string, elements: Element[]) => {
   const plain = selector.replace(PSEUDO, '').trim();
   try {
@@ -22,7 +22,7 @@ const tokensOf = (place: Element) => {
   const elements = [...place.querySelectorAll('*')];
   const names = new Set<string>();
   for (const sheet of document.styleSheets) {
-    if (!sheet.href?.endsWith('/lozema-core.css')) continue;
+    if (sheet.media.mediaText === 'print') continue;
     for (const rule of rulesIn(sheet.cssRules)) {
       if (rule.selectorText.includes('.lz-') && isFor(rule.selectorText, elements)) for (const [, name] of rule.cssText.matchAll(TOKEN)) names.add(name!);
     }
