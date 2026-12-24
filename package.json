@@ -27,6 +27,8 @@
     "test:browser": "vitest run --project browser --project browser-grid",
     "test:app": "vitest run --project app --project app-speed",
     "check:nuget-licenses": "node tests/licenses/nuget-licenses.mjs --self-test && node tests/licenses/nuget-licenses.mjs",
+    "check:coverage": "node docs/library/site/coverage/check.mjs",
+    "coverage:floor": "node docs/library/site/coverage/check.mjs --write",
     "check:size": "node tests/budgets/size.mjs --self-test && node tests/budgets/size.mjs",
     "check:speed": "node tests/budgets/speed.mjs --self-test && node tests/budgets/speed.mjs",
     "check:pages": "vitest run --project pictures",

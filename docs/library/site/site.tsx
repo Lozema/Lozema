@@ -5,6 +5,7 @@ import { ThemeEditor } from '../../theme-editor/ThemeEditor';
 import { Code } from './Code';
 import { exampleOf } from './example-of';
 import type { PartData } from './page-data';
+import { Dashboard, type CoverageData } from './coverage/Dashboard';
 import { PartPage } from './PartPage';
 import { Stage } from './Stage';
 import { watch } from './tried';
@@ -33,6 +34,8 @@ for (const pre of document.querySelectorAll<HTMLElement>('.site-guide pre')) {
   pre.replaceWith(box);
   createRoot(box).render(<Code code={pre.textContent ?? ''} label={pre.dataset.language ?? (language === 'ar' ? 'الشيفرة' : 'Code')} copy={language === 'ar' ? 'نسخ الشيفرة' : 'Copy the code'} />);
 }
+const coverage = document.querySelector('[data-coverage]');
+if (coverage) createRoot(coverage).render(<Dashboard language={language} data={JSON.parse(coverage.nextElementSibling?.textContent ?? '') as CoverageData} />);
 const editor = document.querySelector('[data-theme-editor]');
 if (editor) createRoot(editor).render(<ThemeEditor language={language} />);
 if (!stage) startShell();

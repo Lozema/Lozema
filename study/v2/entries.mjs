@@ -5,9 +5,9 @@
    State: `whole` does what the specification says, `part` lacks something named in the gaps, `none` is not built, `other` differs on purpose.
    Whether it is documented is never written here: make.mjs reads that from the built library site.
    References: C Carbon, F Fiori (UI5 web components), L Fluent, A Ant Design, D DevExtreme, S free Serenity. make.mjs checks every name against references.json.
-   Gap: severity (high, medium, low), the work package that closes it, what is missing.
+   Gap: severity (high, medium, low), the work package that closes it, what is missing in English and in Arabic.
    A gap of severity `owner` waits for a word of the owner. */
-const entry = (id, ar, code, state, refs, ...gaps) => ({ id, ar, code: code ? code.split(' ') : [], state, refs, gaps: gaps.map(([severity, work, text]) => ({ severity, work, text })) });
+const entry = (id, ar, code, state, refs, ...gaps) => ({ id, ar, code: code ? code.split(' ') : [], state, refs, gaps: gaps.map(([severity, work, text, words]) => ({ severity, work, text, ar: words })) });
 const R = 'Lozema.React/', C = 'Lozema.Core/', B = 'Lozema.Bridge/', A = 'app:';
 
 export const entries = [
@@ -15,16 +15,16 @@ export const entries = [
   entry('LZ-FND-01', 'الألوان', `${C}tokens/palette.css ${C}themes`, 'whole', 'C:Theme L:ColorSwatch A:ConfigProvider'),
   entry('LZ-FND-02', 'الخطوط', `${C}base/type.css`, 'whole', 'C:Text,Heading F:Title,Text A:Typography L:Display'),
   entry('LZ-FND-03', 'المسافات والأحجام', `${C}tokens/scale.css ${C}tokens/layout.css`, 'whole', 'C:Stack,Layout A:Space,Flex'),
-  entry('LZ-FND-04', 'الأيقونات', `${C}icons ${R}shared/Icon.tsx`, 'part', 'C:Icon F:Icon A:', ['low', 'DS-10', 'The specification names the sizes 16, 20 and 24 and a label; Icon takes only a name']),
+  entry('LZ-FND-04', 'الأيقونات', `${C}icons ${R}shared/Icon.tsx`, 'part', 'C:Icon F:Icon A:', ['low', 'DS-10', 'The specification names the sizes 16, 20 and 24 and a label; Icon takes only a name', 'تذكر المواصفة المقاسات 16 و20 و24 ووصفًا، بينما يقبل Icon الاسم فقط']),
   entry('LZ-FND-05', 'الارتفاع والحدود', `${C}tokens/scale.css`, 'whole', 'C:Layer'),
   entry('LZ-FND-06', 'الحركة', `${C}base/motion.css`, 'whole', 'L:PresenceGroup'),
-  entry('LZ-FND-07', 'شبكة الصفحة', `${C}base/page.css ${C}tokens/layout.css`, 'part', 'C:Grid A:Grid,Row,Col D:ResponsiveBox', ['medium', 'DS-10', 'There are no public classes for columns 1 to 12 with a gap; pages write their own CSS grid']),
-  entry('LZ-FND-08', 'مزوّد المظهر', `${C}themes/themes.ts ${R}shared/reader.tsx`, 'part', 'C:Theme,LayoutDirection A:ConfigProvider', ['medium', 'DS-18', 'LozemaProvider sets language, digits and dates only. Theme, density and direction are attributes that the application writes itself, which a React application without the server has no part for']),
+  entry('LZ-FND-07', 'شبكة الصفحة', `${C}base/page.css ${C}tokens/layout.css`, 'part', 'C:Grid A:Grid,Row,Col D:ResponsiveBox', ['medium', 'DS-10', 'There are no public classes for columns 1 to 12 with a gap; pages write their own CSS grid', 'لا توجد فئات عامة للأعمدة من 1 إلى 12 مع مسافة بينها، فتكتب كل صفحة شبكتها']),
+  entry('LZ-FND-08', 'مزوّد المظهر', `${C}themes/themes.ts ${R}shared/reader.tsx`, 'part', 'C:Theme,LayoutDirection A:ConfigProvider', ['medium', 'DS-18', 'LozemaProvider sets language, digits and dates only. Theme, density and direction are attributes that the application writes itself, which a React application without the server has no part for', 'يضبط LozemaProvider اللغة والأرقام والتواريخ فقط. أما المظهر والكثافة والاتجاه فيكتبها التطبيق بنفسه، ولا يوجد جزء لذلك في تطبيق React بلا الخادم']),
   entry('LZ-FND-09', 'حلقة التركيز', `${C}base/focus.css`, 'whole', ''),
   entry('LZ-FND-10', 'الطباعة', `${C}print ${B}theme/print.css`, 'whole', ''),
 
   /* Shell and navigation */
-  entry('LZ-NAV-01', 'إطار التطبيق', `${C}components/shell/shell.ts ${A}Host/Views/_Shell.cshtml`, 'part', 'C:UIShell F:NavigationLayout,Page A:Layout L:Nav', ['medium', 'DS-09', 'Plain HTML only. A React application has to write the markup by hand']),
+  entry('LZ-NAV-01', 'إطار التطبيق', `${C}components/shell/shell.ts ${A}Host/Views/_Shell.cshtml`, 'part', 'C:UIShell F:NavigationLayout,Page A:Layout L:Nav', ['medium', 'DS-09', 'Plain HTML only. A React application has to write the markup by hand', 'متاح بلغة HTML فقط، ويكتب تطبيق React البنية يدويًا']),
   entry('LZ-NAV-02', 'الشريط العلوي', `${C}components/shell/shell.css`, 'whole', 'C:UIShell F:ShellBar'),
   entry('LZ-NAV-03', 'القائمة الجانبية', `${C}components/shell/shell.css ${A}Host/MainMenu.cs`, 'whole', 'C:UIShell F:SideNavigation A:Menu L:Nav,NavCategory'),
   entry('LZ-NAV-04', 'شريط الأيقونات', `${C}components/shell/shell.css`, 'whole', 'C:UIShell F:SideNavigation'),
@@ -33,13 +33,13 @@ export const entries = [
   entry('LZ-NAV-07', 'مسار الصفحة', `${R}pages/PageHeader.tsx`, 'whole', 'C:Breadcrumb F:Breadcrumbs L:Breadcrumb A:Breadcrumb'),
   entry('LZ-NAV-08', 'التبويبات', `${R}pages/Tabs.tsx`, 'whole', 'C:Tabs,Tab F:TabContainer L:Tab A:Tabs D:Tabs,TabPanel'),
   entry('LZ-NAV-09', 'التبويبات الرأسية', `${R}pages/Tabs.tsx`, 'whole', 'C:Tabs A:Tabs D:Tabs'),
-  entry('LZ-NAV-10', 'رأس الصفحة', `${R}pages/PageHeader.tsx`, 'other', 'C:PageHeader F:DynamicPageTitle', ['low', 'DS-09', 'No back property: the back arrow stands in the header of the frame, on every page (approved design)']),
+  entry('LZ-NAV-10', 'رأس الصفحة', `${R}pages/PageHeader.tsx`, 'other', 'C:PageHeader F:DynamicPageTitle', ['low', 'DS-09', 'No back property: the back arrow stands in the header of the frame, on every page (approved design)', 'لا خاصية للرجوع: سهم الرجوع في الشريط العلوي لكل الصفحات، حسب التصميم المعتمد']),
   entry('LZ-NAV-11', 'قائمة المستخدم', `${C}components/shell/shell.css ${A}Host/Views/_Shell.cshtml`, 'whole', 'F:UserMenu'),
   entry('LZ-NAV-12', 'تبديل اللغة', `${A}Host/Views/_Shell.cshtml`, 'whole', ''),
   entry('LZ-NAV-13', 'تبديل المظهر', `${C}components/shell/shell.ts ${A}Host/Views/_Shell.cshtml`, 'whole', 'F:UserSettingsAppearanceView'),
-  entry('LZ-NAV-14', 'تذييل الصفحة', '', 'none', 'A:Layout', ['medium', 'DS-12', 'Not built']),
+  entry('LZ-NAV-14', 'تذييل الصفحة', '', 'none', 'A:Layout', ['medium', 'DS-12', 'Not built', 'غير مبني']),
   entry('LZ-NAV-15', 'التنقل داخل الصفحة', `${R}content/InPageNav.tsx`, 'whole', 'A:Anchor'),
-  entry('LZ-NAV-16', 'الرابط', `${C}base/type.css`, 'other', 'C:Link F:Link L:Link', ['low', 'DS-09', 'The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight'], ['medium', 'DS-09', 'No reusable part for an external or an unavailable link']),
+  entry('LZ-NAV-16', 'الرابط', `${C}base/type.css`, 'other', 'C:Link F:Link L:Link', ['low', 'DS-09', 'The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight', 'تطلب المواصفة خطًا تحت الرابط. وقرر المالك في 24 ديسمبر 2026 ألا يوضع خط تحت أي نص، فيتميز الرابط باللون والوزن'], ['medium', 'DS-09', 'No reusable part for an external or an unavailable link', 'لا يوجد جزء جاهز لرابط خارجي أو رابط غير متاح']),
 
   /* Buttons and actions */
   entry('LZ-ACT-01', 'الزر', `${R}actions/Button.tsx`, 'whole', 'C:Button F:Button L:Button A:Button D:Button'),
@@ -59,19 +59,19 @@ export const entries = [
   entry('LZ-INP-03', 'حقل الرقم', `${R}fields/NumberInput.tsx`, 'whole', 'C:NumberInput F:StepInput L:SpinButton A:InputNumber D:NumberBox S:DecimalEditor,IntegerEditor'),
   entry('LZ-INP-04', 'حقل المبلغ', `${R}fields/NumberInput.tsx`, 'whole', 'D:NumberBox S:DecimalEditor'),
   entry('LZ-INP-05', 'كلمة المرور', `${R}fields/secrets.tsx`, 'whole', 'C:PasswordInput A:Input S:PasswordEditor'),
-  entry('LZ-INP-06', 'قوة كلمة المرور', `${R}fields/secrets.tsx`, 'part', '', ['low', 'DS-08', 'The specification compares a second entry of the password (confirmId); there is no such property']),
+  entry('LZ-INP-06', 'قوة كلمة المرور', `${R}fields/secrets.tsx`, 'part', '', ['low', 'DS-08', 'The specification compares a second entry of the password (confirmId); there is no such property', 'تقارن المواصفة إدخالًا ثانيًا لكلمة المرور (confirmId)، ولا توجد هذه الخاصية']),
   entry('LZ-INP-07', 'رمز التحقق', `${R}fields/secrets.tsx`, 'whole', 'A:Input'),
   entry('LZ-INP-08', 'حقل البريد والرابط', `${R}fields/TextInput.tsx`, 'whole', 'S:EmailAddressEditor,URLEditor'),
   entry('LZ-INP-09', 'رقم الهاتف', `${R}advanced-forms/PhoneInput.tsx`, 'whole', ''),
   entry('LZ-INP-10', 'قيمة بشكل ثابت', `${R}advanced-forms/MaskedInput.tsx`, 'whole', 'D:TextBox S:MaskedEditor'),
   entry('LZ-INP-11', 'إضافات الحقل', `${R}fields/TextInput.tsx`, 'whole', 'F:InputIcon D:TextBox A:Input'),
   entry('LZ-INP-12', 'رفع الملفات', `${R}fields/FileUpload.tsx`, 'whole', 'C:FileUploader F:FileUploader,UploadCollection A:Upload D:FileUploader S:FileUploadEditor'),
-  entry('LZ-INP-13', 'رفع الصور', `${R}image-manager/ImageManager.tsx`, 'part', 'A:Upload S:ImageUploadEditor,MultipleImageUploadEditor', ['low', 'DS-08', 'The specification names a fixed ratio of the image (aspect); there is no such property']),
+  entry('LZ-INP-13', 'رفع الصور', `${R}image-manager/ImageManager.tsx`, 'part', 'A:Upload S:ImageUploadEditor,MultipleImageUploadEditor', ['low', 'DS-08', 'The specification names a fixed ratio of the image (aspect); there is no such property', 'تذكر المواصفة نسبة ثابتة للصورة (aspect)، ولا توجد هذه الخاصية']),
   entry('LZ-INP-14', 'محرر النص المنسق', `${R}rich-text/RichTextEditor.tsx`, 'whole', 'D:HtmlEditor S:HtmlContentEditor'),
   entry('LZ-INP-15', 'اختيار اللون', `${R}advanced-forms/ColorInput.tsx`, 'whole', 'F:ColorPicker,ColorPalette L:ColorPicker,SwatchPicker A:ColorPicker D:ColorBox'),
   entry('LZ-INP-16', 'شريط التمرير', `${R}advanced-forms/Slider.tsx`, 'whole', 'C:Slider F:Slider,RangeSlider L:Slider A:Slider D:Slider,RangeSlider'),
-  entry('LZ-INP-17', 'التقييم', '', 'none', 'F:RatingIndicator L:Rating,RatingDisplay A:Rate', ['medium', 'DS-12', 'Not built']),
-  entry('LZ-INP-18', 'لوحة التوقيع', '', 'none', '', ['medium', 'DS-12', 'Not built']),
+  entry('LZ-INP-17', 'التقييم', '', 'none', 'F:RatingIndicator L:Rating,RatingDisplay A:Rate', ['medium', 'DS-12', 'Not built', 'غير مبني']),
+  entry('LZ-INP-18', 'لوحة التوقيع', '', 'none', '', ['medium', 'DS-12', 'Not built', 'غير مبني']),
   entry('LZ-INP-19', 'اختيار الأيقونة', `${R}advanced-forms/IconPicker.tsx`, 'whole', ''),
 
   /* Selection */
@@ -79,10 +79,10 @@ export const entries = [
   entry('LZ-SEL-02', 'مجموعة مربعات', `${R}choices/checks.tsx`, 'whole', 'C:CheckboxGroup A:Checkbox S:CheckLookupEditor'),
   entry('LZ-SEL-03', 'اختيار واحد', `${R}choices/checks.tsx`, 'whole', 'C:RadioButtonGroup F:RadioButton L:RadioGroup A:Radio D:RadioGroup S:RadioButtonEditor'),
   entry('LZ-SEL-04', 'مفتاح التشغيل', `${R}choices/checks.tsx`, 'whole', 'C:Toggle F:Switch L:Switch A:Switch D:Switch'),
-  entry('LZ-SEL-05', 'القائمة المنسدلة', `${R}choices/Select.tsx`, 'part', 'C:Select,Dropdown F:Select L:Dropdown,Select A:Select D:SelectBox S:SelectEditor', ['low', 'DS-11', 'The specification has the events open and close; only change is reported']),
+  entry('LZ-SEL-05', 'القائمة المنسدلة', `${R}choices/Select.tsx`, 'part', 'C:Select,Dropdown F:Select L:Dropdown,Select A:Select D:SelectBox S:SelectEditor', ['low', 'DS-11', 'The specification has the events open and close; only change is reported', 'في المواصفة حدثا الفتح والإغلاق، ولا يُبلَّغ إلا عن التغيير']),
   entry('LZ-SEL-06', 'القائمة مع البحث', `${R}choices/Combobox.tsx`, 'whole', 'C:ComboBox F:ComboBox L:Combobox A:Select,AutoComplete D:SelectBox,Autocomplete S:LookupEditor,ServiceLookupEditor'),
   entry('LZ-SEL-07', 'اختيار متعدد', `${R}choices/Combobox.tsx`, 'whole', 'C:MultiSelect F:MultiComboBox L:TagPicker A:Select D:TagBox S:LookupEditor'),
-  entry('LZ-SEL-08', 'اختيار مع إضافة سجل', `${R}choices/Combobox.tsx`, 'part', 'D:Lookup S:LookupEditor', ['high', 'DS-08', 'Combobox adds a record through its property create, chooses it and gives the focus back. There is no ready dialog with fields and errors, no property for the right, and no example']),
+  entry('LZ-SEL-08', 'اختيار مع إضافة سجل', `${R}choices/Combobox.tsx`, 'part', 'D:Lookup S:LookupEditor', ['high', 'DS-08', 'Combobox adds a record through its property create, chooses it and gives the focus back. There is no ready dialog with fields and errors, no property for the right, and no example', 'تضيف القائمة سجلًا عبر الخاصية create وتختاره وتعيد التركيز. ولا توجد نافذة جاهزة بحقول وأخطاء، ولا خاصية للصلاحية، ولا مثال']),
   entry('LZ-SEL-09', 'بطاقات الاختيار', `${R}choices/checks.tsx`, 'whole', 'C:RadioTile,TileGroup'),
   entry('LZ-SEL-10', 'نافذة اختيار السجلات', `${R}record-picker/RecordPicker.tsx`, 'whole', 'D:DropDownBox'),
   entry('LZ-SEL-11', 'الاختيار من شجرة', `${R}advanced-choices/TreeSelect.tsx`, 'whole', 'A:TreeSelect,Cascader D:DropDownBox S:CheckTreeEditor'),
@@ -113,43 +113,43 @@ export const entries = [
   entry('LZ-FRM-10', 'الخطوات المتتابعة', `${R}forms/Wizard.tsx`, 'whole', 'C:ProgressIndicator F:Wizard A:Steps D:Stepper'),
 
   /* Data grid */
-  entry('LZ-GRD-01', 'جدول البيانات', `${B}grid ${B}list-grid.ts`, 'part', 'C:DataTable F:Table L:DataGrid A:Table D:DataGrid S:DataGrid,EntityGrid', ['high', 'DS-07', 'No example, playground or property table in the library'], ['high', 'DS-18', 'Only through the free widgets of the framework. How an application without the server uses it is not shown or tested']),
-  entry('LZ-GRD-02', 'جدول بسيط', '', 'none', 'C:StructuredList F:Table L:Table A:Table', ['high', 'DS-07', 'Not built. Each page writes its own table']),
-  entry('LZ-GRD-03', 'ترقيم الصفحات', `${B}list-grid.ts ${B}theme/variables.css`, 'part', 'C:Pagination,PaginationNav A:Pagination D:Pagination S:SlickPager', ['medium', 'DS-07', 'Only the pager of the framework in Lozema dress. A React list has no part of its own']),
+  entry('LZ-GRD-01', 'جدول البيانات', `${B}grid ${B}list-grid.ts`, 'part', 'C:DataTable F:Table L:DataGrid A:Table D:DataGrid S:DataGrid,EntityGrid', ['high', 'DS-07', 'No example, playground or property table in the library', 'لا مثال ولا مساحة تجربة ولا جدول خصائص في المكتبة'], ['high', 'DS-18', 'Only through the free widgets of the framework. How an application without the server uses it is not shown or tested', 'متاح عبر أدوات الإطار المجانية فقط. لم يُعرض ولم يُختبر كيف يستعمله تطبيق بلا الخادم']),
+  entry('LZ-GRD-02', 'جدول بسيط', '', 'none', 'C:StructuredList F:Table L:Table A:Table', ['high', 'DS-07', 'Not built. Each page writes its own table', 'غير مبني. تكتب كل صفحة جدولها بنفسها']),
+  entry('LZ-GRD-03', 'ترقيم الصفحات', `${B}list-grid.ts ${B}theme/variables.css`, 'part', 'C:Pagination,PaginationNav A:Pagination D:Pagination S:SlickPager', ['medium', 'DS-07', 'Only the pager of the framework in Lozema dress. A React list has no part of its own', 'شريط صفحات الإطار بشكل لوزيما فقط. لا يوجد جزء مستقل لقوائم React']),
   entry('LZ-GRD-04', 'البحث السريع', `${R}filters/FilterBar.tsx`, 'whole', 'C:Search F:Search L:SearchBox A:Input S:QuickSearchInput'),
   entry('LZ-GRD-05', 'التصفية السريعة', `${R}filters/FilterBar.tsx`, 'whole', 'F:FilterItem S:QuickFilterBar'),
   entry('LZ-GRD-06', 'تصفية العمود', `${R}grid-tools/ColumnFilter.tsx`, 'whole', 'A:Table D:DataGrid'),
   entry('LZ-GRD-07', 'شريط الاستعلام', `${R}grid-tools/QueryBar.tsx`, 'whole', ''),
-  entry('LZ-GRD-08', 'تحديد الصفوف', `${B}grid`, 'part', 'C:DataTable F:TableSelection L:TableSelectionCell A:Table D:DataGrid S:GridRowSelectionMixin', ['medium', 'DS-07', 'Not shown whether only this page or all results are chosen; no reusable part']),
-  entry('LZ-GRD-09', 'الإجراءات الجماعية', `${A}Modules/Sales/Products/ChosenProducts.tsx`, 'part', 'C:DataTable', ['high', 'DS-07', 'Written inside the application, not in the library']),
-  entry('LZ-GRD-10', 'اختيار الأعمدة', `${B}theme/dialogs.css`, 'part', 'D:DataGrid S:ColumnPickerDialog', ['high', 'DS-07', 'Only the dialog of the framework has the look. No list of the application opens it and nothing is kept for a person']),
-  entry('LZ-GRD-11', 'عرض الأعمدة وتثبيتها', `${B}grid`, 'part', 'L:TableResizeHandle A:Table D:DataGrid', ['high', 'DS-07', 'A person cannot pin a column. Width and order can be changed with the mouse only, against the keyboard line of the specification']),
+  entry('LZ-GRD-08', 'تحديد الصفوف', `${B}grid`, 'part', 'C:DataTable F:TableSelection L:TableSelectionCell A:Table D:DataGrid S:GridRowSelectionMixin', ['medium', 'DS-07', 'Not shown whether only this page or all results are chosen; no reusable part', 'لا يُوضَّح هل الاختيار لهذه الصفحة أم لكل النتائج، ولا يوجد جزء قابل لإعادة الاستخدام']),
+  entry('LZ-GRD-09', 'الإجراءات الجماعية', `${A}Modules/Sales/Products/ChosenProducts.tsx`, 'part', 'C:DataTable', ['high', 'DS-07', 'Written inside the application, not in the library', 'مكتوب داخل التطبيق لا في المكتبة']),
+  entry('LZ-GRD-10', 'اختيار الأعمدة', `${B}theme/dialogs.css`, 'part', 'D:DataGrid S:ColumnPickerDialog', ['high', 'DS-07', 'Only the dialog of the framework has the look. No list of the application opens it and nothing is kept for a person', 'لنافذة الإطار الشكل فقط. لا تفتحها أي قائمة في التطبيق ولا يُحفظ شيء للمستخدم']),
+  entry('LZ-GRD-11', 'عرض الأعمدة وتثبيتها', `${B}grid`, 'part', 'L:TableResizeHandle A:Table D:DataGrid', ['high', 'DS-07', 'A person cannot pin a column. Width and order can be changed with the mouse only, against the keyboard line of the specification', 'لا يستطيع المستخدم تثبيت عمود. ويتغير العرض والترتيب بالفأرة فقط، خلافًا لما تطلبه المواصفة للوحة المفاتيح']),
   entry('LZ-GRD-12', 'طرق العرض المحفوظة', `${R}grid-tools/SavedViews.tsx`, 'whole', 'F:ViewSettingsDialog'),
   entry('LZ-GRD-13', 'شريط التجميع', `${R}grid-tools/GroupingBar.tsx`, 'whole', 'F:TableGroupRow,GroupItem D:DataGrid'),
-  entry('LZ-GRD-14', 'سطر الإجماليات', `${B}theme/grid.css`, 'part', 'A:Table D:DataGrid', ['medium', 'DS-07', 'No reusable part that says whether a total covers the page or all results']),
-  entry('LZ-GRD-15', 'صف تتفتح تفاصيله', '', 'none', 'C:DataTable A:Table D:DataGrid', ['high', 'DS-07', 'Not built']),
+  entry('LZ-GRD-14', 'سطر الإجماليات', `${B}theme/grid.css`, 'part', 'A:Table D:DataGrid', ['medium', 'DS-07', 'No reusable part that says whether a total covers the page or all results', 'لا يوجد جزء جاهز يوضح هل الإجمالي للصفحة أم لكل النتائج']),
+  entry('LZ-GRD-15', 'صف تتفتح تفاصيله', '', 'none', 'C:DataTable A:Table D:DataGrid', ['high', 'DS-07', 'Not built', 'غير مبني']),
   entry('LZ-GRD-16', 'تعديل داخل الجدول', `${B}rows/edit.ts`, 'whole', 'D:DataGrid'),
   entry('LZ-GRD-17', 'القوائم الطويلة', `${B}rows/endless.ts`, 'whole', 'F:TableVirtualizer,TableGrowing A:Table D:DataGrid'),
   entry('LZ-GRD-18', 'الجدول الشجري', `${B}rows/tree.ts`, 'whole', 'A:Table D:TreeList S:TreeGridMixin'),
   entry('LZ-GRD-19', 'الجدول المحوري', `${R}pivot-table/PivotTable.tsx`, 'whole', 'D:PivotGrid'),
-  entry('LZ-GRD-20', 'نافذة التصدير', `${A}Modules/Shared/ExportMenu.tsx`, 'part', 'D:DataGrid', ['high', 'DS-07', 'A menu with Excel and CSV. Rows, columns and summaries cannot be chosen']),
+  entry('LZ-GRD-20', 'نافذة التصدير', `${A}Modules/Shared/ExportMenu.tsx`, 'part', 'D:DataGrid', ['high', 'DS-07', 'A menu with Excel and CSV. Rows, columns and summaries cannot be chosen', 'قائمة فيها Excel وCSV فقط. لا يمكن اختيار الصفوف أو الأعمدة أو الإجماليات']),
   entry('LZ-GRD-21', 'نافذة الاستيراد', `${R}grid-import/ImportDialog.tsx`, 'whole', ''),
-  entry('LZ-GRD-22', 'عرض البطاقات', `${B}list-grid.ts`, 'part', 'D:CardView', ['high', 'DS-07', 'Cards appear on phones only. On a wide screen nobody can switch to them']),
+  entry('LZ-GRD-22', 'عرض البطاقات', `${B}list-grid.ts`, 'part', 'D:CardView', ['high', 'DS-07', 'Cards appear on phones only. On a wide screen nobody can switch to them', 'تظهر البطاقات على الهاتف فقط، ولا يمكن التبديل إليها على الشاشة العريضة']),
 
   /* Lists and records */
   entry('LZ-LST-01', 'البطاقة', `${R}content/Card.tsx`, 'whole', 'C:Tile,Card F:Card L:Card A:Card'),
   entry('LZ-LST-02', 'قائمة العناصر', `${R}content/lists.tsx`, 'whole', 'C:ContainedList F:List A:List,Listy D:List'),
   entry('LZ-LST-03', 'قائمة البيانات', `${R}content/lists.tsx`, 'whole', 'C:StructuredList A:Descriptions'),
-  entry('LZ-LST-04', 'الصورة الرمزية', `${R}content/people.tsx`, 'part', 'F:Avatar L:Avatar,PresenceBadge A:Avatar', ['low', 'DS-11', 'The specification has a status on the picture; Avatar takes none']),
+  entry('LZ-LST-04', 'الصورة الرمزية', `${R}content/people.tsx`, 'part', 'F:Avatar L:Avatar,PresenceBadge A:Avatar', ['low', 'DS-11', 'The specification has a status on the picture; Avatar takes none', 'في المواصفة حالة تظهر على الصورة، ولا يقبلها Avatar']),
   entry('LZ-LST-05', 'الشخص', `${R}content/people.tsx`, 'whole', 'L:Persona'),
   entry('LZ-LST-06', 'سجل النشاط', `${R}content/ActivityFeed.tsx`, 'whole', 'F:Timeline A:Timeline'),
   entry('LZ-LST-07', 'التعليقات', `${R}advanced-data/records/CommentThread.tsx`, 'whole', 'D:Chat A:Mentions'),
-  entry('LZ-LST-08', 'تغيّر القيمة', `${R}change/ValueChange.tsx`, 'whole', '', ['owner', 'IM-02.6', 'Finding F-002 stays open until the owner has confirmed it on stored entries']),
+  entry('LZ-LST-08', 'تغيّر القيمة', `${R}change/ValueChange.tsx`, 'whole', '', ['owner', 'IM-02.6', 'Finding F-002 stays open until the owner has confirmed it on stored entries', 'تبقى الملاحظة F-002 مفتوحة حتى يؤكدها المالك على سجلات محفوظة']),
   entry('LZ-LST-09', 'متتبع الحالة', `${R}content/StatusTracker.tsx`, 'whole', 'C:ProgressIndicator A:Steps'),
   entry('LZ-LST-10', 'عرض الشجرة', `${R}advanced-data/records/TreeView.tsx`, 'whole', 'C:TreeView F:Tree L:Tree A:Tree D:TreeView'),
   entry('LZ-LST-11', 'الأقسام المطوية', `${R}content/Accordion.tsx`, 'whole', 'C:Accordion F:Panel L:Accordion A:Collapse D:Accordion'),
-  entry('LZ-LST-12', 'شريط الصور', '', 'none', 'F:Carousel L:Carousel A:Carousel D:Gallery', ['medium', 'DS-12', 'Not built']),
-  entry('LZ-LST-13', 'لوحة كانبان', '', 'none', 'D:Sortable', ['high', 'DS-12', 'Not built as a reusable part. A board for tasks is in work elsewhere and has to be joined with it']),
+  entry('LZ-LST-12', 'شريط الصور', '', 'none', 'F:Carousel L:Carousel A:Carousel D:Gallery', ['medium', 'DS-12', 'Not built', 'غير مبني']),
+  entry('LZ-LST-13', 'لوحة كانبان', '', 'none', 'D:Sortable', ['high', 'DS-12', 'Not built as a reusable part. A board for tasks is in work elsewhere and has to be joined with it', 'غير مبنية كجزء قابل لإعادة الاستخدام. يجري العمل على لوحة للمهام ويجب ضمها إليها']),
 
   /* Feedback and status */
   entry('LZ-FBK-01', 'الشارة', `${R}feedback/marks.tsx`, 'whole', 'C:Tag F:Tag L:Badge A:Badge,Tag'),
@@ -180,15 +180,15 @@ export const entries = [
 
   /* Charts and figures. Carbon, Fiori and Fluent keep their charts in packages of their own, which were not read. */
   entry('LZ-CHT-01', 'المؤشر الرئيسي', `${R}charts/figures.tsx`, 'whole', 'A:Statistic'),
-  entry('LZ-CHT-02', 'رسم الأعمدة والأشرطة', `${R}charts/Chart.tsx`, 'part', 'D:Chart', ['high', 'DS-08', 'Only upright columns. Horizontal bars are not built']),
-  entry('LZ-CHT-03', 'الرسم الخطي والمساحي', `${R}charts/Chart.tsx`, 'part', 'D:Chart', ['low', 'DS-08', 'The area is drawn by itself for a single series without gaps. It cannot be chosen or left out']),
+  entry('LZ-CHT-02', 'رسم الأعمدة والأشرطة', `${R}charts/Chart.tsx`, 'part', 'D:Chart', ['high', 'DS-08', 'Only upright columns. Horizontal bars are not built', 'أعمدة رأسية فقط. الأشرطة الأفقية غير مبنية']),
+  entry('LZ-CHT-03', 'الرسم الخطي والمساحي', `${R}charts/Chart.tsx`, 'part', 'D:Chart', ['low', 'DS-08', 'The area is drawn by itself for a single series without gaps. It cannot be chosen or left out', 'تُرسم المساحة تلقائيًا لسلسلة واحدة بلا فجوات، ولا يمكن اختيارها أو إلغاؤها']),
   entry('LZ-CHT-04', 'الرسم الحلقي', `${R}advanced-data/wholes.tsx`, 'whole', 'D:PieChart'),
   entry('LZ-CHT-05', 'الرسم المصغّر', `${R}charts/figures.tsx`, 'whole', 'D:Sparkline'),
   entry('LZ-CHT-06', 'مقياس الحد', `${R}charts/figures.tsx`, 'whole', 'D:LinearGauge,Bullet'),
   entry('LZ-CHT-07', 'شريط الحصص', `${R}advanced-data/wholes.tsx`, 'whole', 'D:Chart'),
   entry('LZ-CHT-08', 'قائمة الترتيب', `${R}charts/figures.tsx`, 'whole', ''),
   entry('LZ-CHT-09', 'مفتاح الرسم', `${R}charts/ChartLegend.tsx`, 'whole', 'D:Chart'),
-  entry('LZ-CHT-10', 'الخريطة', '', 'none', 'D:Map,VectorMap', ['medium', 'DS-12', 'Not built']),
+  entry('LZ-CHT-10', 'الخريطة', '', 'none', 'D:Map,VectorMap', ['medium', 'DS-12', 'Not built', 'غير مبني']),
   entry('LZ-CHT-11', 'العدّاد', `${R}advanced-data/GaugeChart.tsx`, 'whole', 'D:CircularGauge,BarGauge'),
   entry('LZ-CHT-12', 'رسم القمع', `${R}advanced-data/FunnelChart.tsx`, 'whole', 'D:Funnel'),
 

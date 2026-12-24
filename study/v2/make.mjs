@@ -36,7 +36,7 @@ export function problems({ inventory, entries: own, outside: further, features, 
     if (state === 'none' && code.length) wrong.push(`${id}: not built, but has code`);
     for (const file of code.map(fileOf)) if (!exists(file)) wrong.push(`${id}: ${file} does not exist`);
     for (const gap of gaps) {
-      if (!SEVERITIES[gap.severity] || !gap.text) wrong.push(`${id}: a gap without severity or words`);
+      if (!SEVERITIES[gap.severity] || !gap.text || !gap.ar) wrong.push(`${id}: a gap without severity or words`);
       if (gap.severity !== 'owner' && !works.has(gap.work)) wrong.push(`${id}: ${gap.work} is no phase`);
     }
     known(id, refs);
@@ -77,6 +77,8 @@ function demoPages(map, routes) {
 const cell = text => String(text).replaceAll('|', '\\|');
 const source = code => `[${code.split('/').at(-1)}](${REPOSITORY}/tree/develop/${code})`;
 const slug = text => text.toLowerCase().replaceAll(' ', '-');
+/** The states of a specification as words that a page can prove with data-shows="read-only". */
+const wordsOf = states => [...new Set(states.split(/[,;] /).map(one => one.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')))];
 
 function comparison(inventory, specs, pages, references) {
   return entries.map((own, index) => {
@@ -84,7 +86,7 @@ function comparison(inventory, specs, pages, references) {
     const spec = specs.get(id)?.spec;
     return {
       id, en: name, ar: own.ar, category, priority, decision,
-      required: { purpose, anatomy, states, properties: spec?.props ?? null, events: spec?.events ?? null, keyboard: spec?.keys ?? null, accessibility: spec?.a11y ?? accessibility, rtl: spec?.rtl ?? rtl, responsive, tokens: spec?.tokens ?? null, test: spec?.test ?? inventory[index].acceptance },
+      required: { purpose, anatomy, states, shows: wordsOf(states), properties: spec?.props ?? null, events: spec?.events ?? null, keyboard: spec?.keys ?? null, accessibility: spec?.a11y ?? accessibility, rtl: spec?.rtl ?? rtl, responsive, tokens: spec?.tokens ?? null, test: spec?.test ?? inventory[index].acceptance },
       specification: `study/v1/results/component-specs/${slug(category)}.md`,
       build: own.state, code: own.code.map(fileOf),
       references: refsOf(own.refs).map(({ system, name: part }) => ({ system: references[system].name, name: part, ...link(system, part) })),
@@ -150,7 +152,7 @@ function selfTest() {
   const good = { inventory: [{ id: 'A' }], entries: [{ id: 'A', ar: 'أ', code: ['a'], state: 'whole', refs: 'C:Button', gaps: [] }], outside: [], features: [], references: { C: { compared: ['Button'] } }, phases: [{ id: 'P', depends: [], tasks: [{ id: 'P.1', done: ['a'], pull_requests: [], evidence: [], state: { implemented: 'open', tested: 'open', merged: 'open', deployed: 'open', verified: 'open' } }] }], exists: () => true };
   const entry = change => ({ ...good, entries: [{ ...good.entries[0], ...change }] });
   const task = change => ({ ...good, phases: [{ ...good.phases[0], tasks: [{ ...good.phases[0].tasks[0], ...change, state: { ...good.phases[0].tasks[0].state, ...change.state } }] }] });
-  const gap = { severity: 'high', work: 'P', text: 'a' };
+  const gap = { severity: 'high', work: 'P', text: 'a', ar: 'أ' };
   const cases = [[good, 0], [{ ...good, inventory: [{ id: 'A' }, { id: 'B' }] }, 1], [entry({ refs: 'C:Butto' }), 1], [entry({ state: 'part' }), 1], [entry({ gaps: [gap] }), 1], [entry({ state: 'part', gaps: [{ ...gap, work: 'X' }] }), 1], [entry({ state: 'none', gaps: [gap] }), 1],
     [{ ...good, exists: () => false }, 1], [task({ state: { merged: 'done' } }), 1], [task({ state: { deployed: 'done' } }), 1], [{ ...good, outside: [{ name: 'a', ar: 'أ', class: 'exists', why: 'a', seen: '', ids: [] }] }, 1], [{ ...good, features: [{ name: 'a', ids: ['Z'], state: 'none', where: '' }] }, 1]];
   cases.forEach(([given, count], index) => { const found = problems(given); if (found.length !== count) throw new Error(`Self test ${index}: ${found.join('; ') || 'nothing found'}`); });

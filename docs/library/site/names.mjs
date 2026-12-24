@@ -127,7 +127,7 @@ const own = {
 };
 
 /** Entries of the inventory that a page is found by, but whose own example is still missing. */
-const withoutExample = { AppShell: ['LZ-NAV-01'], QuickSearch: ['LZ-OVL-09'], Tabs: ['LZ-NAV-09'], MenuButton: ['LZ-OVL-05'], Combobox: ['LZ-SEL-08'] };
+const withoutExample = { AppShell: ['LZ-NAV-01'], QuickSearch: ['LZ-OVL-09'], Tabs: ['LZ-NAV-09'], Field: ['LZ-INP-11'], Combobox: ['LZ-SEL-08'] };
 
 const inFolders = (await fromGroups('catalog.mjs', 'groups')).flatMap(({ value }) => value.flatMap(group => group.parts));
 export const otherNames = { ...own, ...Object.fromEntries(inFolders.map(({ name, ids = '', words = '' }) => [name, [ids, words]])) };

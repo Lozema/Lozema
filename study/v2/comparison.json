@@ -10,6 +10,11 @@
    "purpose": "Name every color by role",
    "anatomy": "Primitive, semantic, component",
    "states": "Light, dark, high contrast",
+   "shows": [
+    "light",
+    "dark",
+    "high-contrast"
+   ],
    "properties": "names from design-tokens.json",
    "events": "theme change",
    "keyboard": "none",
@@ -59,6 +64,12 @@
    "purpose": "Text styles for Arabic and Latin",
    "anatomy": "Family, size, line height, weight",
    "states": "Title, body, caption, code",
+   "shows": [
+    "title",
+    "body",
+    "caption",
+    "code"
+   ],
    "properties": "style: caption, body, body-strong, section, dialog-title, page-title, figure, code",
    "events": "none",
    "keyboard": "none",
@@ -125,6 +136,11 @@
    "purpose": "One scale for gaps and heights",
    "anatomy": "Scale steps",
    "states": "Compact, regular, touch",
+   "shows": [
+    "compact",
+    "regular",
+    "touch"
+   ],
    "properties": "step 0 to 12; density: compact, regular, touch",
    "events": "density change",
    "keyboard": "none",
@@ -180,6 +196,9 @@
    "purpose": "Consistent original or licensed icon set",
    "anatomy": "Glyph, size, label",
    "states": "Directional and neutral",
+   "shows": [
+    "directional-and-neutral"
+   ],
    "properties": "name, size 16/20/24, label, flip",
    "events": "none",
    "keyboard": "none",
@@ -219,7 +238,8 @@
    {
     "severity": "low",
     "work": "DS-10",
-    "text": "The specification names the sizes 16, 20 and 24 and a label; Icon takes only a name"
+    "text": "The specification names the sizes 16, 20 and 24 and a label; Icon takes only a name",
+    "ar": "تذكر المواصفة المقاسات 16 و20 و24 ووصفًا، بينما يقبل Icon الاسم فقط"
    }
   ]
  },
@@ -234,6 +254,11 @@
    "purpose": "Depth and separation",
    "anatomy": "Shadow, border, radius",
    "states": "Flat, raised, overlay",
+   "shows": [
+    "flat",
+    "raised",
+    "overlay"
+   ],
    "properties": "level: flat, raised, overlay; radius: sm, md, lg, full",
    "events": "none",
    "keyboard": "none",
@@ -270,6 +295,10 @@
    "purpose": "Timing of changes",
    "anatomy": "Duration, easing",
    "states": "Normal, reduced",
+   "shows": [
+    "normal",
+    "reduced"
+   ],
    "properties": "duration: fast, base, slow",
    "events": "none",
    "keyboard": "none",
@@ -306,6 +335,10 @@
    "purpose": "Page columns and breakpoints",
    "anatomy": "Columns, gaps, container",
    "states": "Fluid, fixed",
+   "shows": [
+    "fluid",
+    "fixed"
+   ],
    "properties": "columns 1 to 12, gap, container",
    "events": "none",
    "keyboard": "none",
@@ -358,7 +391,8 @@
    {
     "severity": "medium",
     "work": "DS-10",
-    "text": "There are no public classes for columns 1 to 12 with a gap; pages write their own CSS grid"
+    "text": "There are no public classes for columns 1 to 12 with a gap; pages write their own CSS grid",
+    "ar": "لا توجد فئات عامة للأعمدة من 1 إلى 12 مع مسافة بينها، فتكتب كل صفحة شبكتها"
    }
   ]
  },
@@ -373,6 +407,11 @@
    "purpose": "Apply theme, density and direction",
    "anatomy": "Root attributes",
    "states": "Light, dark, system",
+   "shows": [
+    "light",
+    "dark",
+    "system"
+   ],
    "properties": "theme: light, dark, contrast, system; density; dir; lang",
    "events": "themechange, languagechange",
    "keyboard": "none",
@@ -413,7 +452,8 @@
    {
     "severity": "medium",
     "work": "DS-18",
-    "text": "LozemaProvider sets language, digits and dates only. Theme, density and direction are attributes that the application writes itself, which a React application without the server has no part for"
+    "text": "LozemaProvider sets language, digits and dates only. Theme, density and direction are attributes that the application writes itself, which a React application without the server has no part for",
+    "ar": "يضبط LozemaProvider اللغة والأرقام والتواريخ فقط. أما المظهر والكثافة والاتجاه فيكتبها التطبيق بنفسه، ولا يوجد جزء لذلك في تطبيق React بلا الخادم"
    }
   ]
  },
@@ -428,6 +468,11 @@
    "purpose": "Visible keyboard focus",
    "anatomy": "Outline, offset",
    "states": "Default, on dark, inset",
+   "shows": [
+    "default",
+    "on-dark",
+    "inset"
+   ],
    "properties": "inset, offset",
    "events": "none",
    "keyboard": "appears for keyboard focus only",
@@ -457,6 +502,10 @@
    "purpose": "Readable printed pages",
    "anatomy": "Print rules",
    "states": "Grid, record",
+   "shows": [
+    "grid",
+    "record"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -487,6 +536,11 @@
    "purpose": "Frame of every admin page",
    "anatomy": "Header, sidebar, main",
    "states": "Expanded, collapsed, mobile",
+   "shows": [
+    "expanded",
+    "collapsed",
+    "mobile"
+   ],
    "properties": "sidebarCollapsed, area, contentWidth",
    "events": "collapse, areachange",
    "keyboard": "Tab: skip link, header, sidebar, main",
@@ -539,7 +593,8 @@
    {
     "severity": "medium",
     "work": "DS-09",
-    "text": "Plain HTML only. A React application has to write the markup by hand"
+    "text": "Plain HTML only. A React application has to write the markup by hand",
+    "ar": "متاح بلغة HTML فقط، ويكتب تطبيق React البنية يدويًا"
    }
   ]
  },
@@ -554,6 +609,10 @@
    "purpose": "Global tools and identity",
    "anatomy": "Brand, search, actions",
    "states": "Default, compact",
+   "shows": [
+    "default",
+    "compact"
+   ],
    "properties": "brand, search slot, actions, compact",
    "events": "search open, action",
    "keyboard": "Tab in visual order",
@@ -596,6 +655,11 @@
    "purpose": "Move between modules",
    "anatomy": "Groups, links, icons, badge",
    "states": "Current, expanded, collapsed",
+   "shows": [
+    "current",
+    "expanded",
+    "collapsed"
+   ],
    "properties": "items(id, text, url, icon, count, children, permission), currentId, collapsed",
    "events": "navigate, expand",
    "keyboard": "Tab to items; Enter opens; Space or Enter expands a group",
@@ -657,6 +721,10 @@
    "purpose": "Switch top-level areas",
    "anatomy": "Icons, tooltip",
    "states": "Current, hover",
+   "shows": [
+    "current",
+    "hover"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -699,6 +767,10 @@
    "purpose": "Navigation on small screens",
    "anatomy": "Panel, scrim, close",
    "states": "Open, closed",
+   "shows": [
+    "open",
+    "closed"
+   ],
    "properties": "open, label",
    "events": "open, close",
    "keyboard": "Escape closes; focus stays inside",
@@ -747,6 +819,10 @@
    "purpose": "Jump to content",
    "anatomy": "Link",
    "states": "Hidden, focused",
+   "shows": [
+    "hidden",
+    "focused"
+   ],
    "properties": "targetId",
    "events": "activate",
    "keyboard": "first Tab stop; Enter moves focus to main",
@@ -783,6 +859,9 @@
    "purpose": "Show location",
    "anatomy": "Links, separator",
    "states": "Collapsed middle",
+   "shows": [
+    "collapsed-middle"
+   ],
    "properties": "items(text, url), maxItems",
    "events": "navigate, expand middle",
    "keyboard": "Tab, Enter",
@@ -837,6 +916,12 @@
    "purpose": "Switch related views",
    "anatomy": "List, tab, panel",
    "states": "Selected, disabled, count, scroll",
+   "shows": [
+    "selected",
+    "disabled",
+    "count",
+    "scroll"
+   ],
    "properties": "items(id, label, count, disabled), selected, activation: auto or manual",
    "events": "change",
    "keyboard": "arrows follow the visual direction; Home, End",
@@ -914,6 +999,9 @@
    "purpose": "Section list for settings",
    "anatomy": "List, panel",
    "states": "Selected",
+   "shows": [
+    "selected"
+   ],
    "properties": "items, selected",
    "events": "change",
    "keyboard": "Up, Down, Home, End",
@@ -967,6 +1055,10 @@
    "purpose": "Title and page actions",
    "anatomy": "Title, summary, actions",
    "states": "With back, with status",
+   "shows": [
+    "with-back",
+    "with-status"
+   ],
    "properties": "title, summary, status, back, actions",
    "events": "action, back",
    "keyboard": "Tab through actions",
@@ -1000,7 +1092,8 @@
    {
     "severity": "low",
     "work": "DS-09",
-    "text": "No back property: the back arrow stands in the header of the frame, on every page (approved design)"
+    "text": "No back property: the back arrow stands in the header of the frame, on every page (approved design)",
+    "ar": "لا خاصية للرجوع: سهم الرجوع في الشريط العلوي لكل الصفحات، حسب التصميم المعتمد"
    }
   ]
  },
@@ -1015,6 +1108,10 @@
    "purpose": "Account actions",
    "anatomy": "Avatar, name, links",
    "states": "Open, closed",
+   "shows": [
+    "open",
+    "closed"
+   ],
    "properties": "name, email, avatar, items",
    "events": "select, sign-out",
    "keyboard": "as Menu",
@@ -1052,6 +1149,9 @@
    "purpose": "Change language and direction",
    "anatomy": "Button, list",
    "states": "Current",
+   "shows": [
+    "current"
+   ],
    "properties": "languages(code, nativeName, dir), current",
    "events": "change",
    "keyboard": "as Menu",
@@ -1081,6 +1181,11 @@
    "purpose": "Change color scheme",
    "anatomy": "Button, list",
    "states": "Light, dark, system",
+   "shows": [
+    "light",
+    "dark",
+    "system"
+   ],
    "properties": "value: light, dark, contrast, system",
    "events": "change",
    "keyboard": "as Menu",
@@ -1118,6 +1223,9 @@
    "purpose": "Legal and version text",
    "anatomy": "Text, links",
    "states": "Default",
+   "shows": [
+    "default"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -1143,7 +1251,8 @@
    {
     "severity": "medium",
     "work": "DS-12",
-    "text": "Not built"
+    "text": "Not built",
+    "ar": "غير مبني"
    }
   ]
  },
@@ -1158,6 +1267,9 @@
    "purpose": "Jump within long pages",
    "anatomy": "Link list",
    "states": "Current section",
+   "shows": [
+    "current-section"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -1194,6 +1306,11 @@
    "purpose": "Go to a page",
    "anatomy": "Text, optional icon",
    "states": "Visited, external, disabled",
+   "shows": [
+    "visited",
+    "external",
+    "disabled"
+   ],
    "properties": "href, external, icon",
    "events": "activate",
    "keyboard": "Enter",
@@ -1233,12 +1350,14 @@
    {
     "severity": "low",
     "work": "DS-09",
-    "text": "The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight"
+    "text": "The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight",
+    "ar": "تطلب المواصفة خطًا تحت الرابط. وقرر المالك في 24 ديسمبر 2026 ألا يوضع خط تحت أي نص، فيتميز الرابط باللون والوزن"
    },
    {
     "severity": "medium",
     "work": "DS-09",
-    "text": "No reusable part for an external or an unavailable link"
+    "text": "No reusable part for an external or an unavailable link",
+    "ar": "لا يوجد جزء جاهز لرابط خارجي أو رابط غير متاح"
    }
   ]
  },
@@ -1253,6 +1372,14 @@
    "purpose": "Start an action",
    "anatomy": "Label, icon",
    "states": "Primary, secondary, quiet, danger; busy, disabled",
+   "shows": [
+    "primary",
+    "secondary",
+    "quiet",
+    "danger",
+    "busy",
+    "disabled"
+   ],
    "properties": "variant: main, default, quiet, danger; size; icon; busy; disabled",
    "events": "click",
    "keyboard": "Enter, Space",
@@ -1313,6 +1440,11 @@
    "purpose": "Compact action",
    "anatomy": "Icon, tooltip",
    "states": "Default, toggled, disabled",
+   "shows": [
+    "default",
+    "toggled",
+    "disabled"
+   ],
    "properties": "icon, label, pressed, disabled",
    "events": "click",
    "keyboard": "Enter, Space",
@@ -1361,6 +1493,10 @@
    "purpose": "Related actions",
    "anatomy": "Buttons",
    "states": "Joined, spaced",
+   "shows": [
+    "joined",
+    "spaced"
+   ],
    "properties": "items, joined",
    "events": "click of item",
    "keyboard": "Tab to each button",
@@ -1403,6 +1539,10 @@
    "purpose": "Main action with options",
    "anatomy": "Button, menu",
    "states": "Open, disabled",
+   "shows": [
+    "open",
+    "disabled"
+   ],
    "properties": "label, items, variant",
    "events": "click, select",
    "keyboard": "Enter runs the main action; Down on the arrow opens",
@@ -1466,6 +1606,9 @@
    "purpose": "Several actions behind one button",
    "anatomy": "Button, menu",
    "states": "Open",
+   "shows": [
+    "open"
+   ],
    "properties": "label, items",
    "events": "open, select",
    "keyboard": "Enter, Space or Down opens at the first item",
@@ -1526,6 +1669,10 @@
    "purpose": "Turn a view option on",
    "anatomy": "Label, icon",
    "states": "On, off",
+   "shows": [
+    "on",
+    "off"
+   ],
    "properties": "label, icon, pressed",
    "events": "change",
    "keyboard": "Enter, Space",
@@ -1573,6 +1720,10 @@
    "purpose": "Choose one of few views",
    "anatomy": "Segments",
    "states": "Selected, disabled",
+   "shows": [
+    "selected",
+    "disabled"
+   ],
    "properties": "name, items(value, text, count, disabled), value, label",
    "events": "change",
    "keyboard": "arrows move and choose",
@@ -1636,6 +1787,9 @@
    "purpose": "Group page or grid actions",
    "anatomy": "Buttons, separator, overflow",
    "states": "Overflowed",
+   "shows": [
+    "overflowed"
+   ],
    "properties": "items(button, separator, group), label, overflow: menu or wrap",
    "events": "action",
    "keyboard": "Tab enters once; arrows move",
@@ -1695,6 +1849,10 @@
    "purpose": "Copy a value",
    "anatomy": "Icon, confirmation",
    "states": "Copied, failed",
+   "shows": [
+    "copied",
+    "failed"
+   ],
    "properties": "value, label",
    "events": "copied, failed",
    "keyboard": "Enter, Space",
@@ -1731,6 +1889,10 @@
    "purpose": "Actions for one record",
    "anatomy": "Trigger, menu",
    "states": "Open, danger item",
+   "shows": [
+    "open",
+    "danger-item"
+   ],
    "properties": "record, items(permission, danger)",
    "events": "select",
    "keyboard": "Enter opens; Escape closes",
@@ -1784,6 +1946,11 @@
    "purpose": "Single-line text",
    "anatomy": "Label, input, hint, error",
    "states": "Read-only, disabled, invalid",
+   "shows": [
+    "read-only",
+    "disabled",
+    "invalid"
+   ],
    "properties": "value, maxLength, placeholder, readOnly, disabled, required, dir: auto",
    "events": "input, change",
    "keyboard": "native",
@@ -1850,6 +2017,10 @@
    "purpose": "Long text",
    "anatomy": "Label, area, counter",
    "states": "Auto grow, invalid",
+   "shows": [
+    "auto-grow",
+    "invalid"
+   ],
    "properties": "value, rows, maxRows, maxLength",
    "events": "input, change",
    "keyboard": "native; Tab leaves",
@@ -1916,6 +2087,11 @@
    "purpose": "Numeric entry",
    "anatomy": "Input, steps, unit",
    "states": "Min, max, invalid",
+   "shows": [
+    "min",
+    "max",
+    "invalid"
+   ],
    "properties": "value, min, max, step, decimals, unit",
    "events": "change",
    "keyboard": "Up and Down change by step",
@@ -1988,6 +2164,9 @@
    "purpose": "Money entry",
    "anatomy": "Input, currency",
    "states": "Locale formats",
+   "shows": [
+    "locale-formats"
+   ],
    "properties": "value, currency, decimals",
    "events": "change",
    "keyboard": "as Number field",
@@ -2030,6 +2209,10 @@
    "purpose": "Secret entry",
    "anatomy": "Input, reveal",
    "states": "Hidden, shown",
+   "shows": [
+    "hidden",
+    "shown"
+   ],
    "properties": "value, revealed, autocomplete",
    "events": "input, reveal",
    "keyboard": "Tab to reveal button",
@@ -2083,6 +2266,9 @@
    "purpose": "Guide a new password",
    "anatomy": "Rules, meter",
    "states": "Weak to strong",
+   "shows": [
+    "weak-to-strong"
+   ],
    "properties": "value, rules, confirmId",
    "events": "rule change",
    "keyboard": "none",
@@ -2108,7 +2294,8 @@
    {
     "severity": "low",
     "work": "DS-08",
-    "text": "The specification compares a second entry of the password (confirmId); there is no such property"
+    "text": "The specification compares a second entry of the password (confirmId); there is no such property",
+    "ar": "تقارن المواصفة إدخالًا ثانيًا لكلمة المرور (confirmId)، ولا توجد هذه الخاصية"
    }
   ]
  },
@@ -2123,6 +2310,10 @@
    "purpose": "Enter a short code",
    "anatomy": "Digit boxes",
    "states": "Complete, invalid",
+   "shows": [
+    "complete",
+    "invalid"
+   ],
    "properties": "length, value",
    "events": "complete, change",
    "keyboard": "typing moves on; Backspace moves back; paste fills all",
@@ -2159,6 +2350,9 @@
    "purpose": "Validated address",
    "anatomy": "Input",
    "states": "Invalid",
+   "shows": [
+    "invalid"
+   ],
    "properties": "type: email or url, value",
    "events": "change",
    "keyboard": "native",
@@ -2201,6 +2395,9 @@
    "purpose": "Phone with country code",
    "anatomy": "Code, number",
    "states": "Invalid",
+   "shows": [
+    "invalid"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -2230,6 +2427,9 @@
    "purpose": "Fixed pattern entry",
    "anatomy": "Input, mask",
    "states": "Incomplete",
+   "shows": [
+    "incomplete"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -2272,6 +2472,10 @@
    "purpose": "Unit, icon or button in a field",
    "anatomy": "Prefix, suffix",
    "states": "Interactive, static",
+   "shows": [
+    "interactive",
+    "static"
+   ],
    "properties": "start, end, interactive",
    "events": "action of the add-on",
    "keyboard": "Tab reaches only interactive add-ons",
@@ -2325,6 +2529,11 @@
    "purpose": "Attach files",
    "anatomy": "Drop area, list, progress",
    "states": "Uploading, failed, done",
+   "shows": [
+    "uploading",
+    "failed",
+    "done"
+   ],
    "properties": "accept, maxSize, multiple, files",
    "events": "add, progress, remove, error",
    "keyboard": "Enter opens the picker; Delete removes the focused file",
@@ -2391,6 +2600,10 @@
    "purpose": "Attach and preview images",
    "anatomy": "Drop area, thumbnail",
    "states": "Uploading, failed",
+   "shows": [
+    "uploading",
+    "failed"
+   ],
    "properties": "as File upload, plus aspect, alt",
    "events": "as File upload",
    "keyboard": "as File upload",
@@ -2430,7 +2643,8 @@
    {
     "severity": "low",
     "work": "DS-08",
-    "text": "The specification names a fixed ratio of the image (aspect); there is no such property"
+    "text": "The specification names a fixed ratio of the image (aspect); there is no such property",
+    "ar": "تذكر المواصفة نسبة ثابتة للصورة (aspect)، ولا توجد هذه الخاصية"
    }
   ]
  },
@@ -2445,6 +2659,9 @@
    "purpose": "Formatted text",
    "anatomy": "Toolbar, area",
    "states": "Read-only",
+   "shows": [
+    "read-only"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -2492,6 +2709,9 @@
    "purpose": "Choose a color",
    "anatomy": "Swatch, field",
    "states": "Selected",
+   "shows": [
+    "selected"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -2558,6 +2778,10 @@
    "purpose": "Choose from a range",
    "anatomy": "Track, handle",
    "states": "Single, range",
+   "shows": [
+    "single",
+    "range"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -2630,6 +2854,9 @@
    "purpose": "Give a score",
    "anatomy": "Symbols",
    "states": "Read-only",
+   "shows": [
+    "read-only"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -2673,7 +2900,8 @@
    {
     "severity": "medium",
     "work": "DS-12",
-    "text": "Not built"
+    "text": "Not built",
+    "ar": "غير مبني"
    }
   ]
  },
@@ -2688,6 +2916,10 @@
    "purpose": "Capture a signature",
    "anatomy": "Canvas, clear",
    "states": "Empty, signed",
+   "shows": [
+    "empty",
+    "signed"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -2706,7 +2938,8 @@
    {
     "severity": "medium",
     "work": "DS-12",
-    "text": "Not built"
+    "text": "Not built",
+    "ar": "غير مبني"
    }
   ]
  },
@@ -2721,6 +2954,10 @@
    "purpose": "Choose an icon",
    "anatomy": "Field, searchable icon list",
    "states": "Selected, no results",
+   "shows": [
+    "selected",
+    "no-results"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -2750,6 +2987,11 @@
    "purpose": "Turn items on",
    "anatomy": "Box, label",
    "states": "Mixed, disabled, invalid",
+   "shows": [
+    "mixed",
+    "disabled",
+    "invalid"
+   ],
    "properties": "checked, mixed, disabled",
    "events": "change",
    "keyboard": "Space",
@@ -2821,6 +3063,9 @@
    "purpose": "Choose several",
    "anatomy": "Legend, boxes",
    "states": "Select all",
+   "shows": [
+    "select-all"
+   ],
    "properties": "items, values, selectAll",
    "events": "change",
    "keyboard": "Tab to each; Space",
@@ -2869,6 +3114,10 @@
    "purpose": "Choose one",
    "anatomy": "Legend, options",
    "states": "Disabled, invalid",
+   "shows": [
+    "disabled",
+    "invalid"
+   ],
    "properties": "items, value",
    "events": "change",
    "keyboard": "arrows move and choose",
@@ -2940,6 +3189,11 @@
    "purpose": "Instant on or off",
    "anatomy": "Track, label",
    "states": "On, off, busy",
+   "shows": [
+    "on",
+    "off",
+    "busy"
+   ],
    "properties": "checked, busy",
    "events": "change",
    "keyboard": "Space",
@@ -3005,6 +3259,10 @@
    "purpose": "Choose from a short list",
    "anatomy": "Trigger, list",
    "states": "Open, invalid",
+   "shows": [
+    "open",
+    "invalid"
+   ],
    "properties": "items, value, placeholder",
    "events": "change, open, close",
    "keyboard": "Enter, Space or Down opens; letters jump; Escape closes",
@@ -3079,7 +3337,8 @@
    {
     "severity": "low",
     "work": "DS-11",
-    "text": "The specification has the events open and close; only change is reported"
+    "text": "The specification has the events open and close; only change is reported",
+    "ar": "في المواصفة حدثا الفتح والإغلاق، ولا يُبلَّغ إلا عن التغيير"
    }
   ]
  },
@@ -3094,6 +3353,10 @@
    "purpose": "Search and choose",
    "anatomy": "Input, list, clear",
    "states": "Loading, no results",
+   "shows": [
+    "loading",
+    "no-results"
+   ],
    "properties": "items or service, value, minLength, clearable",
    "events": "search, change, load",
    "keyboard": "typing filters; arrows; Enter chooses; Escape closes",
@@ -3183,6 +3446,9 @@
    "purpose": "Search and choose several",
    "anatomy": "Tags, list",
    "states": "Count summary",
+   "shows": [
+    "count-summary"
+   ],
    "properties": "as Combobox, plus values, maxShown",
    "events": "add, remove, change",
    "keyboard": "as Combobox; Backspace removes the last tag",
@@ -3254,6 +3520,9 @@
    "purpose": "Choose or add a related record",
    "anatomy": "Combobox, add button",
    "states": "Creating",
+   "shows": [
+    "creating"
+   ],
    "properties": "lookup, value, canCreate, dialog",
    "events": "change, created",
    "keyboard": "as Combobox; add button is a Tab stop",
@@ -3292,7 +3561,8 @@
    {
     "severity": "high",
     "work": "DS-08",
-    "text": "Combobox adds a record through its property create, chooses it and gives the focus back. There is no ready dialog with fields and errors, no property for the right, and no example"
+    "text": "Combobox adds a record through its property create, chooses it and gives the focus back. There is no ready dialog with fields and errors, no property for the right, and no example",
+    "ar": "تضيف القائمة سجلًا عبر الخاصية create وتختاره وتعيد التركيز. ولا توجد نافذة جاهزة بحقول وأخطاء، ولا خاصية للصلاحية، ولا مثال"
    }
   ]
  },
@@ -3307,6 +3577,10 @@
    "purpose": "Choose from rich options",
    "anatomy": "Cards",
    "states": "Single, multiple",
+   "shows": [
+    "single",
+    "multiple"
+   ],
    "properties": "items(title, text, icon), multiple, value",
    "events": "change",
    "keyboard": "as Radio or Checkbox group",
@@ -3349,6 +3623,10 @@
    "purpose": "Choose many records from a grid",
    "anatomy": "Dialog, grid, selection",
    "states": "Empty, selected",
+   "shows": [
+    "empty",
+    "selected"
+   ],
    "properties": "service, columns, multiple, excluded",
    "events": "confirm, cancel",
    "keyboard": "as Dialog and Data grid",
@@ -3394,6 +3672,9 @@
    "purpose": "Choose in a hierarchy",
    "anatomy": "Field, tree",
    "states": "Expanded",
+   "shows": [
+    "expanded"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -3448,6 +3729,9 @@
    "purpose": "Move items between lists",
    "anatomy": "Two lists, buttons",
    "states": "Filtered",
+   "shows": [
+    "filtered"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -3484,6 +3768,9 @@
    "purpose": "Enter free tags",
    "anatomy": "Tags, input",
    "states": "Duplicate",
+   "shows": [
+    "duplicate"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -3538,6 +3825,10 @@
    "purpose": "Choose a date",
    "anatomy": "Field, calendar",
    "states": "Invalid, limited",
+   "shows": [
+    "invalid",
+    "limited"
+   ],
    "properties": "value ISO, min, max, calendar: gregorian or hijri display",
    "events": "change, open",
    "keyboard": "typing always works; arrows by day; PageUp by month; Home, End by week",
@@ -3617,6 +3908,9 @@
    "purpose": "Choose a period",
    "anatomy": "Two dates, presets",
    "states": "Incomplete",
+   "shows": [
+    "incomplete"
+   ],
    "properties": "from, to, presets, max days",
    "events": "change",
    "keyboard": "as Date picker; Tab between two fields",
@@ -3677,6 +3971,9 @@
    "purpose": "Choose a time",
    "anatomy": "Field, list",
    "states": "12 and 24 hour",
+   "shows": [
+    "12-and-24-hour"
+   ],
    "properties": "value HH:mm, step, hour12",
    "events": "change",
    "keyboard": "typing; Up and Down by step",
@@ -3737,6 +4034,9 @@
    "purpose": "Choose a moment",
    "anatomy": "Field, calendar, time",
    "states": "Time zone",
+   "shows": [
+    "time-zone"
+   ],
    "properties": "value ISO with offset, zone",
    "events": "change",
    "keyboard": "as both parts",
@@ -3791,6 +4091,9 @@
    "purpose": "Choose several dates",
    "anatomy": "Field, calendar",
    "states": "Selected",
+   "shows": [
+    "selected"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -3838,6 +4141,9 @@
    "purpose": "Choose a period unit",
    "anatomy": "Field, grid",
    "states": "Selected",
+   "shows": [
+    "selected"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -3880,6 +4186,10 @@
    "purpose": "Show the Hijri equivalent",
    "anatomy": "Text beside date",
    "states": "On, off",
+   "shows": [
+    "on",
+    "off"
+   ],
    "properties": "date, calendar: umm al-qura",
    "events": "none",
    "keyboard": "none",
@@ -3916,6 +4226,10 @@
    "purpose": "See records by date",
    "anatomy": "Month, week, day, agenda",
    "states": "Empty, busy",
+   "shows": [
+    "empty",
+    "busy"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -3967,6 +4281,9 @@
    "purpose": "Say how long ago",
    "anatomy": "Text, exact time",
    "states": "Live",
+   "shows": [
+    "live"
+   ],
    "properties": "date, maxAge",
    "events": "none",
    "keyboard": "none",
@@ -3996,6 +4313,10 @@
    "purpose": "Label, hint and error around a control",
    "anatomy": "Label, control, hint, error",
    "states": "Required, invalid",
+   "shows": [
+    "required",
+    "invalid"
+   ],
    "properties": "label, required, hint, error, layout: start or top",
    "events": "none",
    "keyboard": "none",
@@ -4062,6 +4383,9 @@
    "purpose": "Group fields",
    "anatomy": "Title, fields",
    "states": "Collapsed",
+   "shows": [
+    "collapsed"
+   ],
    "properties": "title, description, collapsible, open",
    "events": "toggle",
    "keyboard": "Enter, Space on the title",
@@ -4110,6 +4434,9 @@
    "purpose": "Form built from C# definitions",
    "anatomy": "Sections, fields",
    "states": "Conditional fields",
+   "shows": [
+    "conditional-fields"
+   ],
    "properties": "items from C#, value, readOnly, conditions",
    "events": "change, validate",
    "keyboard": "Tab in visual order",
@@ -4158,6 +4485,9 @@
    "purpose": "List all form errors",
    "anatomy": "Title, links",
    "states": "Shown",
+   "shows": [
+    "shown"
+   ],
    "properties": "errors(fieldId, message)",
    "events": "jump",
    "keyboard": "Enter moves to the field",
@@ -4194,6 +4524,10 @@
    "purpose": "Keep save in view",
    "anatomy": "Status, save, discard",
    "states": "Dirty, saving",
+   "shows": [
+    "dirty",
+    "saving"
+   ],
    "properties": "dirty, saving, message",
    "events": "save, discard",
    "keyboard": "Ctrl or Command S saves",
@@ -4230,6 +4564,10 @@
    "purpose": "One setting with its control",
    "anatomy": "Name, hint, control",
    "states": "Overridden, locked",
+   "shows": [
+    "overridden",
+    "locked"
+   ],
    "properties": "name, hint, control, overridden, locked",
    "events": "change",
    "keyboard": "as the control",
@@ -4266,6 +4604,10 @@
    "purpose": "Edit a value in place",
    "anatomy": "Text, field",
    "states": "Viewing, editing",
+   "shows": [
+    "viewing",
+    "editing"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -4302,6 +4644,9 @@
    "purpose": "Enter each language of a value",
    "anatomy": "Language tabs, fields",
    "states": "Missing",
+   "shows": [
+    "missing"
+   ],
    "properties": "languages, values, required",
    "events": "change",
    "keyboard": "as Tabs",
@@ -4338,6 +4683,9 @@
    "purpose": "Compose conditions",
    "anatomy": "Rows, operators, groups",
    "states": "Invalid",
+   "shows": [
+    "invalid"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -4380,6 +4728,11 @@
    "purpose": "Complete a task in steps",
    "anatomy": "Steps, content, buttons",
    "states": "Done, current, error",
+   "shows": [
+    "done",
+    "current",
+    "error"
+   ],
    "properties": "steps, current, canSkip",
    "events": "next, back, finish",
    "keyboard": "Tab; Enter on completed steps",
@@ -4439,6 +4792,11 @@
    "purpose": "Work with many records",
    "anatomy": "Header, rows, footer",
    "states": "Loading, empty, error",
+   "shows": [
+    "loading",
+    "empty",
+    "error"
+   ],
    "properties": "columns(field, title, width, align, format, sortable, pinned), service, pageSize, keyColumn",
    "events": "sort, page, select, open, columnchange",
    "keyboard": "arrows by cell in visual order; Home, End; PageUp, PageDown; Enter opens; Space selects",
@@ -4528,12 +4886,14 @@
    {
     "severity": "high",
     "work": "DS-07",
-    "text": "No example, playground or property table in the library"
+    "text": "No example, playground or property table in the library",
+    "ar": "لا مثال ولا مساحة تجربة ولا جدول خصائص في المكتبة"
    },
    {
     "severity": "high",
     "work": "DS-18",
-    "text": "Only through the free widgets of the framework. How an application without the server uses it is not shown or tested"
+    "text": "Only through the free widgets of the framework. How an application without the server uses it is not shown or tested",
+    "ar": "متاح عبر أدوات الإطار المجانية فقط. لم يُعرض ولم يُختبر كيف يستعمله تطبيق بلا الخادم"
    }
   ]
  },
@@ -4548,6 +4908,10 @@
    "purpose": "Show few rows",
    "anatomy": "Header, rows",
    "states": "Striped, compact",
+   "shows": [
+    "striped",
+    "compact"
+   ],
    "properties": "columns, rows, caption, striped",
    "events": "none",
    "keyboard": "none, unless cells hold controls",
@@ -4591,7 +4955,8 @@
    {
     "severity": "high",
     "work": "DS-07",
-    "text": "Not built. Each page writes its own table"
+    "text": "Not built. Each page writes its own table",
+    "ar": "غير مبني. تكتب كل صفحة جدولها بنفسها"
    }
   ]
  },
@@ -4606,6 +4971,10 @@
    "purpose": "Move between pages",
    "anatomy": "Range, size, buttons",
    "states": "First, last",
+   "shows": [
+    "first",
+    "last"
+   ],
    "properties": "page, pageSize, total, sizes",
    "events": "change",
    "keyboard": "Tab, Enter",
@@ -4658,7 +5027,8 @@
    {
     "severity": "medium",
     "work": "DS-07",
-    "text": "Only the pager of the framework in Lozema dress. A React list has no part of its own"
+    "text": "Only the pager of the framework in Lozema dress. A React list has no part of its own",
+    "ar": "شريط صفحات الإطار بشكل لوزيما فقط. لا يوجد جزء مستقل لقوائم React"
    }
   ]
  },
@@ -4673,6 +5043,9 @@
    "purpose": "Search the grid",
    "anatomy": "Field, clear",
    "states": "No results",
+   "shows": [
+    "no-results"
+   ],
    "properties": "value, field, delay",
    "events": "search, clear",
    "keyboard": "Enter searches now; Escape clears",
@@ -4733,6 +5106,9 @@
    "purpose": "Filter by common fields",
    "anatomy": "Filter chips",
    "states": "Active",
+   "shows": [
+    "active"
+   ],
    "properties": "filters(field, type, value), layout",
    "events": "change, clear",
    "keyboard": "as each control",
@@ -4780,6 +5156,9 @@
    "purpose": "Filter from the header",
    "anatomy": "Menu, value list",
    "states": "Active",
+   "shows": [
+    "active"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -4827,6 +5206,9 @@
    "purpose": "Type search and conditions",
    "anatomy": "Field, suggestions, help",
    "states": "Invalid query",
+   "shows": [
+    "invalid-query"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -4856,6 +5238,10 @@
    "purpose": "Select records",
    "anatomy": "Checkbox, bar",
    "states": "Some, all",
+   "shows": [
+    "some",
+    "all"
+   ],
    "properties": "mode: one or many, keys, allPages",
    "events": "change",
    "keyboard": "Space toggles; Shift with arrows extends",
@@ -4918,7 +5304,8 @@
    {
     "severity": "medium",
     "work": "DS-07",
-    "text": "Not shown whether only this page or all results are chosen; no reusable part"
+    "text": "Not shown whether only this page or all results are chosen; no reusable part",
+    "ar": "لا يُوضَّح هل الاختيار لهذه الصفحة أم لكل النتائج، ولا يوجد جزء قابل لإعادة الاستخدام"
    }
   ]
  },
@@ -4933,6 +5320,9 @@
    "purpose": "Act on selected records",
    "anatomy": "Count, actions",
    "states": "Running",
+   "shows": [
+    "running"
+   ],
    "properties": "count, actions, progress",
    "events": "action, clear",
    "keyboard": "Tab after the grid header; Escape clears",
@@ -4965,7 +5355,8 @@
    {
     "severity": "high",
     "work": "DS-07",
-    "text": "Written inside the application, not in the library"
+    "text": "Written inside the application, not in the library",
+    "ar": "مكتوب داخل التطبيق لا في المكتبة"
    }
   ]
  },
@@ -4980,6 +5371,9 @@
    "purpose": "Show and order columns",
    "anatomy": "Dialog, list",
    "states": "Pinned",
+   "shows": [
+    "pinned"
+   ],
    "properties": "columns, visible, pinned, order",
    "events": "apply, reset",
    "keyboard": "Up and Down move; Space shows or hides",
@@ -5013,7 +5407,8 @@
    {
     "severity": "high",
     "work": "DS-07",
-    "text": "Only the dialog of the framework has the look. No list of the application opens it and nothing is kept for a person"
+    "text": "Only the dialog of the framework has the look. No list of the application opens it and nothing is kept for a person",
+    "ar": "لنافذة الإطار الشكل فقط. لا تفتحها أي قائمة في التطبيق ولا يُحفظ شيء للمستخدم"
    }
   ]
  },
@@ -5028,6 +5423,10 @@
    "purpose": "Adjust columns",
    "anatomy": "Handle, menu",
    "states": "Pinned start, end",
+   "shows": [
+    "pinned-start",
+    "end"
+   ],
    "properties": "minWidth, width, pinned",
    "events": "resize, pin",
    "keyboard": "column menu offers width and pin without a mouse",
@@ -5072,7 +5471,8 @@
    {
     "severity": "high",
     "work": "DS-07",
-    "text": "A person cannot pin a column. Width and order can be changed with the mouse only, against the keyboard line of the specification"
+    "text": "A person cannot pin a column. Width and order can be changed with the mouse only, against the keyboard line of the specification",
+    "ar": "لا يستطيع المستخدم تثبيت عمود. ويتغير العرض والترتيب بالفأرة فقط، خلافًا لما تطلبه المواصفة للوحة المفاتيح"
    }
   ]
  },
@@ -5087,6 +5487,10 @@
    "purpose": "Reuse grid settings",
    "anatomy": "List, save",
    "states": "Shared, default",
+   "shows": [
+    "shared",
+    "default"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -5128,6 +5532,9 @@
    "purpose": "Group rows by column",
    "anatomy": "Drop area, groups",
    "states": "Expanded",
+   "shows": [
+    "expanded"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -5181,6 +5588,11 @@
    "purpose": "Totals of columns",
    "anatomy": "Cells",
    "states": "Sum, average, count",
+   "shows": [
+    "sum",
+    "average",
+    "count"
+   ],
    "properties": "field, function, format",
    "events": "none",
    "keyboard": "reached by arrow keys after the last row",
@@ -5219,7 +5631,8 @@
    {
     "severity": "medium",
     "work": "DS-07",
-    "text": "No reusable part that says whether a total covers the page or all results"
+    "text": "No reusable part that says whether a total covers the page or all results",
+    "ar": "لا يوجد جزء جاهز يوضح هل الإجمالي للصفحة أم لكل النتائج"
    }
   ]
  },
@@ -5234,6 +5647,9 @@
    "purpose": "Details under a row",
    "anatomy": "Toggle, content",
    "states": "Open",
+   "shows": [
+    "open"
+   ],
    "properties": "expanded, content",
    "events": "toggle",
    "keyboard": "Enter or Space on the toggle",
@@ -5271,7 +5687,8 @@
    {
     "severity": "high",
     "work": "DS-07",
-    "text": "Not built"
+    "text": "Not built",
+    "ar": "غير مبني"
    }
   ]
  },
@@ -5286,6 +5703,10 @@
    "purpose": "Edit cells",
    "anatomy": "Cell editor, undo",
    "states": "Dirty, invalid",
+   "shows": [
+    "dirty",
+    "invalid"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -5331,6 +5752,9 @@
    "purpose": "Browse very long lists",
    "anatomy": "Viewport",
    "states": "Loading rows",
+   "shows": [
+    "loading-rows"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -5390,6 +5814,9 @@
    "purpose": "Show hierarchy in a grid",
    "anatomy": "Toggle, indent",
    "states": "Expanded",
+   "shows": [
+    "expanded"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -5443,6 +5870,9 @@
    "purpose": "Summarize by two dimensions",
    "anatomy": "Fields, matrix",
    "states": "Collapsed",
+   "shows": [
+    "collapsed"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -5484,6 +5914,10 @@
    "purpose": "Export records",
    "anatomy": "Format, rows, columns",
    "states": "Preparing, failed",
+   "shows": [
+    "preparing",
+    "failed"
+   ],
    "properties": "formats, scope: page, selection, all; columns",
    "events": "export, cancel",
    "keyboard": "as Dialog",
@@ -5511,7 +5945,8 @@
    {
     "severity": "high",
     "work": "DS-07",
-    "text": "A menu with Excel and CSV. Rows, columns and summaries cannot be chosen"
+    "text": "A menu with Excel and CSV. Rows, columns and summaries cannot be chosen",
+    "ar": "قائمة فيها Excel وCSV فقط. لا يمكن اختيار الصفوف أو الأعمدة أو الإجماليات"
    }
   ]
  },
@@ -5526,6 +5961,9 @@
    "purpose": "Import records from a file",
    "anatomy": "Upload, mapping, result",
    "states": "Errors by row",
+   "shows": [
+    "errors-by-row"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -5560,6 +5998,9 @@
    "purpose": "Show records as cards",
    "anatomy": "Cards, switch",
    "states": "Selected",
+   "shows": [
+    "selected"
+   ],
    "properties": "items, template, selected",
    "events": "open, select",
    "keyboard": "Tab to each card; Enter opens",
@@ -5592,7 +6033,8 @@
    {
     "severity": "high",
     "work": "DS-07",
-    "text": "Cards appear on phones only. On a wide screen nobody can switch to them"
+    "text": "Cards appear on phones only. On a wide screen nobody can switch to them",
+    "ar": "تظهر البطاقات على الهاتف فقط، ولا يمكن التبديل إليها على الشاشة العريضة"
    }
   ]
  },
@@ -5607,6 +6049,10 @@
    "purpose": "Group related content",
    "anatomy": "Header, body, footer",
    "states": "Linked, toned",
+   "shows": [
+    "linked",
+    "toned"
+   ],
    "properties": "title, href, footer, tone",
    "events": "click when linked",
    "keyboard": "one Tab stop for the link; inner buttons separate",
@@ -5684,6 +6130,9 @@
    "purpose": "Short list of records",
    "anatomy": "Media, title, value, actions",
    "states": "Current",
+   "shows": [
+    "current"
+   ],
    "properties": "items(media, title, text, value, actions)",
    "events": "open",
    "keyboard": "Tab, Enter",
@@ -5749,6 +6198,10 @@
    "purpose": "Show record facts",
    "anatomy": "Label, value",
    "states": "Columns, grid",
+   "shows": [
+    "columns",
+    "grid"
+   ],
    "properties": "items(label, value, hint), columns",
    "events": "none",
    "keyboard": "none",
@@ -5791,6 +6244,10 @@
    "purpose": "Represent a person or record",
    "anatomy": "Image or initials",
    "states": "Sizes, status",
+   "shows": [
+    "sizes",
+    "status"
+   ],
    "properties": "name, image, size, status",
    "events": "none",
    "keyboard": "none",
@@ -5836,7 +6293,8 @@
    {
     "severity": "low",
     "work": "DS-11",
-    "text": "The specification has a status on the picture; Avatar takes none"
+    "text": "The specification has a status on the picture; Avatar takes none",
+    "ar": "في المواصفة حالة تظهر على الصورة، ولا يقبلها Avatar"
    }
   ]
  },
@@ -5851,6 +6309,9 @@
    "purpose": "Name with avatar",
    "anatomy": "Avatar, name, detail",
    "states": "Linked",
+   "shows": [
+    "linked"
+   ],
    "properties": "name, detail, avatar, href",
    "events": "open",
    "keyboard": "Enter when linked",
@@ -5887,6 +6348,9 @@
    "purpose": "History of a record",
    "anatomy": "Icon, text, time",
    "states": "Grouped by day",
+   "shows": [
+    "grouped-by-day"
+   ],
    "properties": "entries(actor, action, target, time), groupBy",
    "events": "load more, open",
    "keyboard": "Tab to links and load more",
@@ -5934,6 +6398,9 @@
    "purpose": "Discuss a record",
    "anatomy": "Comment, reply, editor",
    "states": "Read-only",
+   "shows": [
+    "read-only"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -5976,6 +6443,10 @@
    "purpose": "Show old and new value",
    "anatomy": "Old, arrow, new",
    "states": "Added, removed",
+   "shows": [
+    "added",
+    "removed"
+   ],
    "properties": "field, before, after, type",
    "events": "none",
    "keyboard": "none",
@@ -5996,7 +6467,8 @@
    {
     "severity": "owner",
     "work": "IM-02.6",
-    "text": "Finding F-002 stays open until the owner has confirmed it on stored entries"
+    "text": "Finding F-002 stays open until the owner has confirmed it on stored entries",
+    "ar": "تبقى الملاحظة F-002 مفتوحة حتى يؤكدها المالك على سجلات محفوظة"
    }
   ]
  },
@@ -6011,6 +6483,10 @@
    "purpose": "Steps a record passes",
    "anatomy": "Steps, dates",
    "states": "Done, late",
+   "shows": [
+    "done",
+    "late"
+   ],
    "properties": "steps(label, date, state)",
    "events": "none",
    "keyboard": "none",
@@ -6053,6 +6529,9 @@
    "purpose": "Browse a hierarchy",
    "anatomy": "Node, toggle",
    "states": "Selected",
+   "shows": [
+    "selected"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -6113,6 +6592,9 @@
    "purpose": "Show and hide sections",
    "anatomy": "Header, panel",
    "states": "Open",
+   "shows": [
+    "open"
+   ],
    "properties": "items, multiple, open",
    "events": "toggle",
    "keyboard": "Enter, Space; Tab between headers",
@@ -6178,6 +6660,9 @@
    "purpose": "Browse images",
    "anatomy": "Slides, controls",
    "states": "Current",
+   "shows": [
+    "current"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -6221,7 +6706,8 @@
    {
     "severity": "medium",
     "work": "DS-12",
-    "text": "Not built"
+    "text": "Not built",
+    "ar": "غير مبني"
    }
   ]
  },
@@ -6236,6 +6722,9 @@
    "purpose": "Move work between stages",
    "anatomy": "Columns, cards",
    "states": "Dragging",
+   "shows": [
+    "dragging"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -6261,7 +6750,8 @@
    {
     "severity": "high",
     "work": "DS-12",
-    "text": "Not built as a reusable part. A board for tasks is in work elsewhere and has to be joined with it"
+    "text": "Not built as a reusable part. A board for tasks is in work elsewhere and has to be joined with it",
+    "ar": "غير مبنية كجزء قابل لإعادة الاستخدام. يجري العمل على لوحة للمهام ويجب ضمها إليها"
    }
   ]
  },
@@ -6276,6 +6766,9 @@
    "purpose": "Show a status or count",
    "anatomy": "Text, icon",
    "states": "Five tones",
+   "shows": [
+    "five-tones"
+   ],
    "properties": "text, tone: neutral, success, warning, danger, info; icon",
    "events": "none",
    "keyboard": "none",
@@ -6341,6 +6834,9 @@
    "purpose": "Quiet status",
    "anatomy": "Dot, text",
    "states": "Live",
+   "shows": [
+    "live"
+   ],
    "properties": "text, tone, live",
    "events": "none",
    "keyboard": "none",
@@ -6395,6 +6891,9 @@
    "purpose": "Label or filter chip",
    "anatomy": "Text, remove",
    "states": "Selected",
+   "shows": [
+    "selected"
+   ],
    "properties": "text, removable, selected",
    "events": "remove, select",
    "keyboard": "Delete or Backspace removes when focused",
@@ -6455,6 +6954,12 @@
    "purpose": "Message that stays on a page",
    "anatomy": "Icon, text, actions",
    "states": "Info, success, warning, danger",
+   "shows": [
+    "info",
+    "success",
+    "warning",
+    "danger"
+   ],
    "properties": "tone, title, text, actions, closable",
    "events": "close, action",
    "keyboard": "Tab to actions",
@@ -6514,6 +7019,9 @@
    "purpose": "Short result message",
    "anatomy": "Text, action",
    "states": "Four tones",
+   "shows": [
+    "four-tones"
+   ],
    "properties": "tone, text, action, duration",
    "events": "close, action",
    "keyboard": "a shortcut moves focus to it; Escape closes",
@@ -6586,6 +7094,10 @@
    "purpose": "Known progress",
    "anatomy": "Track, value",
    "states": "Paused, failed",
+   "shows": [
+    "paused",
+    "failed"
+   ],
    "properties": "value, max, label, state",
    "events": "none",
    "keyboard": "none",
@@ -6651,6 +7163,9 @@
    "purpose": "Unknown wait",
    "anatomy": "Indicator, label",
    "states": "Sizes",
+   "shows": [
+    "sizes"
+   ],
    "properties": "label, size",
    "events": "none",
    "keyboard": "none",
@@ -6723,6 +7238,11 @@
    "purpose": "Hold space while loading",
    "anatomy": "Shapes",
    "states": "List, record, card",
+   "shows": [
+    "list",
+    "record",
+    "card"
+   ],
    "properties": "shape: list, record, card; count",
    "events": "none",
    "keyboard": "none",
@@ -6771,6 +7291,11 @@
    "purpose": "Explain missing content",
    "anatomy": "Icon, title, action",
    "states": "No data, no results, no access",
+   "shows": [
+    "no-data",
+    "no-results",
+    "no-access"
+   ],
    "properties": "kind: no data, no results, no access; title, text, action",
    "events": "action",
    "keyboard": "Tab to the action",
@@ -6813,6 +7338,12 @@
    "purpose": "Explain a failed page",
    "anatomy": "Title, text, action",
    "states": "403, 404, 500, offline",
+   "shows": [
+    "403",
+    "404",
+    "500",
+    "offline"
+   ],
    "properties": "code: 403, 404, 500, offline; reference",
    "events": "home, retry",
    "keyboard": "Tab to actions",
@@ -6856,6 +7387,9 @@
    "purpose": "Recent runs at a glance",
    "anatomy": "Blocks, legend",
    "states": "Tones",
+   "shows": [
+    "tones"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -6885,6 +7419,9 @@
    "purpose": "Warn before sign-out",
    "anatomy": "Text, countdown",
    "states": "Expired",
+   "shows": [
+    "expired"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -6919,6 +7456,10 @@
    "purpose": "Focused task over the page",
    "anatomy": "Title, body, footer",
    "states": "Sizes, unsaved",
+   "shows": [
+    "sizes",
+    "unsaved"
+   ],
    "properties": "title, size: sm, md, lg; dirty, closeOnEscape",
    "events": "open, close(result)",
    "keyboard": "Tab stays inside; Escape closes; asks first when dirty",
@@ -7002,6 +7543,9 @@
    "purpose": "Confirm a risky step",
    "anatomy": "Question, buttons",
    "states": "Danger",
+   "shows": [
+    "danger"
+   ],
    "properties": "title, text, confirmLabel, danger",
    "events": "confirm, cancel",
    "keyboard": "focus starts on Cancel for danger",
@@ -7061,6 +7605,9 @@
    "purpose": "Details beside the page",
    "anatomy": "Title, body, footer",
    "states": "Pinned",
+   "shows": [
+    "pinned"
+   ],
    "properties": "title, width, pinned, modal",
    "events": "open, close, pin",
    "keyboard": "Escape closes; F6 moves between page and panel",
@@ -7121,6 +7668,11 @@
    "purpose": "Open a record in the shell",
    "anatomy": "Header, form, side summary",
    "states": "New, edit, read-only",
+   "shows": [
+    "new",
+    "edit",
+    "read-only"
+   ],
    "properties": "entity, id, readOnly, sections, side",
    "events": "save, delete, close, navigate",
    "keyboard": "Ctrl or Command S saves; Escape closes with the dirty check",
@@ -7168,6 +7720,10 @@
    "purpose": "List of actions",
    "anatomy": "Items, separator",
    "states": "Nested, checked",
+   "shows": [
+    "nested",
+    "checked"
+   ],
    "properties": "items(text, icon, shortcut, danger, checked, children)",
    "events": "select, close",
    "keyboard": "Down, Up, Home, End, letters; Escape; arrow toward the submenu opens it",
@@ -7246,6 +7802,10 @@
    "purpose": "Explain a control",
    "anatomy": "Text",
    "states": "Hover, focus",
+   "shows": [
+    "hover",
+    "focus"
+   ],
    "properties": "text, side, delay",
    "events": "none",
    "keyboard": "shows on focus; Escape hides",
@@ -7306,6 +7866,9 @@
    "purpose": "Small extra content",
    "anatomy": "Content, close",
    "states": "Open",
+   "shows": [
+    "open"
+   ],
    "properties": "content, side, modal: false",
    "events": "open, close",
    "keyboard": "Escape closes; Tab moves through and out",
@@ -7378,6 +7941,9 @@
    "purpose": "Preview a record",
    "anatomy": "Avatar, facts",
    "states": "Loading",
+   "shows": [
+    "loading"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -7414,6 +7980,9 @@
    "purpose": "Find pages, records, commands",
    "anatomy": "Field, groups, keys",
    "states": "No results",
+   "shows": [
+    "no-results"
+   ],
    "properties": "sources(pages, records, commands), query",
    "events": "open, run",
    "keyboard": "Ctrl or Command K; arrows; Enter; Escape",
@@ -7451,6 +8020,10 @@
    "purpose": "Read notices",
    "anatomy": "List, tabs, settings",
    "states": "Unread, empty",
+   "shows": [
+    "unread",
+    "empty"
+   ],
    "properties": "items(title, time, unread, url), tab",
    "events": "open, read, read all",
    "keyboard": "Tab; Escape closes",
@@ -7488,6 +8061,9 @@
    "purpose": "See images large",
    "anatomy": "Image, controls",
    "states": "Zoomed",
+   "shows": [
+    "zoomed"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -7535,6 +8111,10 @@
    "purpose": "One key figure",
    "anatomy": "Label, value, change",
    "states": "Better, worse",
+   "shows": [
+    "better",
+    "worse"
+   ],
    "properties": "label, value, unit, change, better: up or down, href",
    "events": "open",
    "keyboard": "Enter when linked",
@@ -7576,6 +8156,10 @@
    "purpose": "Compare values",
    "anatomy": "Axis, bars, legend",
    "states": "Stacked, grouped",
+   "shows": [
+    "stacked",
+    "grouped"
+   ],
    "properties": "series, categories, stacked, format",
    "events": "select, hover",
    "keyboard": "arrows move by category; Enter opens",
@@ -7603,7 +8187,8 @@
    {
     "severity": "high",
     "work": "DS-08",
-    "text": "Only upright columns. Horizontal bars are not built"
+    "text": "Only upright columns. Horizontal bars are not built",
+    "ar": "أعمدة رأسية فقط. الأشرطة الأفقية غير مبنية"
    }
   ]
  },
@@ -7618,6 +8203,9 @@
    "purpose": "Show change over time",
    "anatomy": "Axis, lines, legend",
    "states": "Gaps",
+   "shows": [
+    "gaps"
+   ],
    "properties": "series, dates, gaps, format",
    "events": "hover, select",
    "keyboard": "arrows move by point",
@@ -7645,7 +8233,8 @@
    {
     "severity": "low",
     "work": "DS-08",
-    "text": "The area is drawn by itself for a single series without gaps. It cannot be chosen or left out"
+    "text": "The area is drawn by itself for a single series without gaps. It cannot be chosen or left out",
+    "ar": "تُرسم المساحة تلقائيًا لسلسلة واحدة بلا فجوات، ولا يمكن اختيارها أو إلغاؤها"
    }
   ]
  },
@@ -7660,6 +8249,9 @@
    "purpose": "Parts of a whole",
    "anatomy": "Ring, legend",
    "states": "Few parts only",
+   "shows": [
+    "few-parts-only"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -7696,6 +8288,9 @@
    "purpose": "Trend in a small space",
    "anatomy": "Line or bars",
    "states": "Plain",
+   "shows": [
+    "plain"
+   ],
    "properties": "values, type",
    "events": "none",
    "keyboard": "none",
@@ -7737,6 +8332,9 @@
    "purpose": "Value against a limit",
    "anatomy": "Track, mark",
    "states": "Tones",
+   "shows": [
+    "tones"
+   ],
    "properties": "value, min, max, limits, label",
    "events": "none",
    "keyboard": "none",
@@ -7784,6 +8382,9 @@
    "purpose": "Parts in one bar",
    "anatomy": "Segments, legend",
    "states": "Hover",
+   "shows": [
+    "hover"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -7825,6 +8426,9 @@
    "purpose": "Rank items",
    "anatomy": "Label, bar, value",
    "states": "Linked",
+   "shows": [
+    "linked"
+   ],
    "properties": "items(label, value, href), max",
    "events": "open",
    "keyboard": "Tab to links",
@@ -7859,6 +8463,9 @@
    "purpose": "Name the series",
    "anatomy": "Marks, names",
    "states": "Hidden series",
+   "shows": [
+    "hidden-series"
+   ],
    "properties": "items(name, color, mark, hidden)",
    "events": "toggle",
    "keyboard": "Tab; Space hides a series",
@@ -7895,6 +8502,9 @@
    "purpose": "Show places or regions",
    "anatomy": "Map, legend",
    "states": "Selected",
+   "shows": [
+    "selected"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -7939,7 +8549,8 @@
    {
     "severity": "medium",
     "work": "DS-12",
-    "text": "Not built"
+    "text": "Not built",
+    "ar": "غير مبني"
    }
   ]
  },
@@ -7954,6 +8565,9 @@
    "purpose": "One value on a dial",
    "anatomy": "Arc, value, limits",
    "states": "Tones",
+   "shows": [
+    "tones"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -7996,6 +8610,9 @@
    "purpose": "Loss between steps",
    "anatomy": "Steps, values, share",
    "states": "Hover",
+   "shows": [
+    "hover"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -8032,6 +8649,10 @@
    "purpose": "Overview of the business",
    "anatomy": "KPIs, charts, lists",
    "states": "Loading, empty",
+   "shows": [
+    "loading",
+    "empty"
+   ],
    "properties": "widgets, range, refresh",
    "events": "range change, refresh",
    "keyboard": "Tab in reading order",
@@ -8093,6 +8714,10 @@
    "purpose": "Find and manage records",
    "anatomy": "Header, filters, grid",
    "states": "Empty, no access",
+   "shows": [
+    "empty",
+    "no-access"
+   ],
    "properties": "title, grid, filters, views, actions",
    "events": "as Data grid",
    "keyboard": "as Data grid",
@@ -8205,6 +8830,11 @@
    "purpose": "View and edit one record",
    "anatomy": "Header, tabs, form, summary",
    "states": "New, dirty, locked",
+   "shows": [
+    "new",
+    "dirty",
+    "locked"
+   ],
    "properties": "entity, id, tabs, side",
    "events": "save, delete, navigate",
    "keyboard": "Ctrl or Command S",
@@ -8265,6 +8895,9 @@
    "purpose": "List beside details",
    "anatomy": "List, details",
    "states": "Phone: one at a time",
+   "shows": [
+    "phone-one-at-a-time"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -8326,6 +8959,9 @@
    "purpose": "Manage settings by section",
    "anatomy": "Sections, rows, save bar",
    "states": "Dirty",
+   "shows": [
+    "dirty"
+   ],
    "properties": "sections, values, scope",
    "events": "save, discard",
    "keyboard": "as Vertical tabs and form",
@@ -8367,6 +9003,10 @@
    "purpose": "Manage accounts",
    "anatomy": "Grid, record, invite",
    "states": "Active, disabled",
+   "shows": [
+    "active",
+    "disabled"
+   ],
    "properties": "users, roles, status, invitations",
    "events": "create, invite, disable",
    "keyboard": "as List page",
@@ -8401,6 +9041,10 @@
    "purpose": "Decide who can do what",
    "anatomy": "Roles, permission tree",
    "states": "Mixed, inherited",
+   "shows": [
+    "mixed",
+    "inherited"
+   ],
    "properties": "roles, permissions tree, grants",
    "events": "change, save",
    "keyboard": "tree keys; Space changes the grant",
@@ -8442,6 +9086,9 @@
    "purpose": "Manage languages and texts",
    "anatomy": "List, progress, editor",
    "states": "Missing",
+   "shows": [
+    "missing"
+   ],
    "properties": "languages, texts, missing filter",
    "events": "edit, save, add language",
    "keyboard": "as Data grid with fields",
@@ -8480,6 +9127,9 @@
    "purpose": "See who changed what",
    "anatomy": "Filters, grid, change view",
    "states": "Empty",
+   "shows": [
+    "empty"
+   ],
    "properties": "filters(user, record, action, date), entries",
    "events": "filter, open, export",
    "keyboard": "as List page",
@@ -8514,6 +9164,10 @@
    "purpose": "Enter the application",
    "anatomy": "Form, language, help",
    "states": "Error, locked",
+   "shows": [
+    "error",
+    "locked"
+   ],
    "properties": "username, password, remember, providers, language",
    "events": "submit",
    "keyboard": "Enter submits",
@@ -8544,6 +9198,10 @@
    "purpose": "Protect the account",
    "anatomy": "Methods, code",
    "states": "On, off",
+   "shows": [
+    "on",
+    "off"
+   ],
    "properties": "methods, state, recovery codes",
    "events": "enable, verify, disable",
    "keyboard": "as Step wizard",
@@ -8578,6 +9236,9 @@
    "purpose": "Manage own profile and sessions",
    "anatomy": "Profile, security, sessions",
    "states": "Changed",
+   "shows": [
+    "changed"
+   ],
    "properties": "profile, password, sessions, language, theme",
    "events": "save, end session",
    "keyboard": "as Settings page",
@@ -8624,6 +9285,9 @@
    "purpose": "Choose and run reports",
    "anatomy": "List, parameters, result",
    "states": "Running",
+   "shows": [
+    "running"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -8662,6 +9326,9 @@
    "purpose": "Arrange widgets",
    "anatomy": "Canvas, widget list",
    "states": "Editing",
+   "shows": [
+    "editing"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,
@@ -8725,6 +9392,10 @@
    "purpose": "Watch scheduled work",
    "anatomy": "Jobs, history",
    "states": "Running, failed",
+   "shows": [
+    "running",
+    "failed"
+   ],
    "properties": null,
    "events": null,
    "keyboard": null,

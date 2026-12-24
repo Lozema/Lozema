@@ -20,7 +20,9 @@
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        196
+      ],
       "evidence": [
         "study/v2/comparison.json"
       ],
@@ -34,14 +36,16 @@
         "Nothing is typed by hand that a program can read"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/library/site/coverage/measure.mjs"
+      ],
       "left": []
     },
     {
@@ -51,14 +55,16 @@
         "It shows the measurements and every entry, with filters, in both languages"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "tests/browser/library.test.ts"
+      ],
       "left": []
     },
     {
@@ -68,14 +74,16 @@
         "CI fails when a dimension falls below the last merged value"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/library/site/coverage/check.mjs"
+      ],
       "left": []
     }
   ]

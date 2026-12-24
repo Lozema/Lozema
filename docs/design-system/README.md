@@ -23,7 +23,7 @@ The comparison names other products, so it stands with the research and not in `
 
 Without an example at 2541141 were therefore 172 − 117 = 55 entries: 34 parts, the 15 page patterns and the 6 deferred ones.
 
-Two corrections of that count. LZ-NAV-01 (frame of the application) and LZ-OVL-09 (command palette) show a sentence where the example should be, so strictly **115** entries had one. LZ-SEL-08 was listed as missing; its core exists (`Combobox` adds, chooses and returns the focus, with tests), and the dialog, the right and the example are missing.
+Counted again one by one, it is **116**. LZ-NAV-01 (frame of the application) and LZ-OVL-09 (command palette) show a sentence where the example should be, so they go out. LZ-FND-08 (theme provider) does have an example, so it comes in; that the provider sets no theme is a gap of the component, not of the example. LZ-SEL-08 was listed as missing; its core exists (`Combobox` adds, chooses and returns the focus, with tests), and the dialog, the right and the example are missing.
 
 ## Where we start
 
@@ -33,9 +33,11 @@ Two corrections of that count. LZ-NAV-01 (frame of the application) and LZ-OVL-0
 | Partly built | 20 of 172 | 0 |
 | Not built | 8 of 172 | 0 |
 | Different on purpose | 2 of 172 | Each with its reason |
-| With a working example in the library | 115 of 172 | 172 |
+| With a working example in the library | 116 of 172 | 172 |
 
 "Built" comes from reading the code against the specification. It does not say that the library documents the entry, nor that every state was seen working. Those are measured apart, and no single percentage is made of them.
+
+The library counts eighteen measures from itself at every build and shows them on its page `coverage.html`, with every entry and what it lacks. How each is counted stands beside it there and in `docs/library/site/coverage/measure.mjs`; the numbers of the start are in `start.json` beside it. `pnpm check:coverage` fails when more is missing than `floor.json` allows. Whoever closes something runs `pnpm coverage:floor`, so that it stays closed.
 
 ## Since the last audit
 
@@ -50,6 +52,6 @@ The audit of 2026-12-24 looked at 2541141. Until 0cc653b only two things reached
 | Tokens and theme editor | DS-10, 15, 16 | `src/Lozema.Core/tokens/` and `themes/`, `docs/theme-editor/` |
 | Shell and page patterns | DS-09, 13 | `docs/library/site/groups/shell/` and `patterns/` |
 | Packages and guides | DS-18, 19 | `docs/guides/`, README and the other files at the top |
-| Program | DS-00 to 03, 17, 20, 21, 22 | `docs/design-system/`, `study/v2/` |
+| Program | DS-00 to 03, 17, 20, 21, 22 | `docs/design-system/`, `study/v2/`, `docs/library/site/coverage/` |
 
 Each stream changes the state of its own tasks in `backlog/`, and removes a gap from `study/v2/entries.mjs` in the same pull request that closes it.

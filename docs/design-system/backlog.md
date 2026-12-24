@@ -8,8 +8,8 @@ Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 bui
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 12 | 78 |
-| Tested | 8 | 74 |
+| Implemented | 15 | 78 |
+| Tested | 11 | 74 |
 | Merged | 0 | 78 |
 | On staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
@@ -20,8 +20,8 @@ Stream: Program. Waits for: nothing.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-00.1** Read the latest develop and name what changed after 2541141 | Every change is named with its pull request | ✓ | – | · | – | – | – |
-| **DS-00.2** Divide the work so that no two streams build the same thing | Each stream has its own folders and phases | ✓ | – | · | – | – | – |
+| **DS-00.1** Read the latest develop and name what changed after 2541141 | Every change is named with its pull request | ✓ | – | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
+| **DS-00.2** Divide the work so that no two streams build the same thing | Each stream has its own folders and phases | ✓ | – | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
 
 ## DS-01 Original requirements reconciliation
 
@@ -29,9 +29,9 @@ Stream: Program. Waits for: DS-00.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-01.1** Read each of the 172 entries against its specification and the code | Each entry has a state, a place in the code and its gaps<br>The check fails when a named file does not exist | ✓ | ✓ | · | – | – | – |
-| **DS-01.2** Explain the counts 85, 117, 172, 126, 40 and 6 | Each number has its method and commit | ✓ | – | · | – | – | – |
-| **DS-01.3** Reopen IM-06.1 and IM-06.2 | The matrix and the status say what is missing | ✓ | – | · | – | – | – |
+| **DS-01.1** Read each of the 172 entries against its specification and the code | Each entry has a state, a place in the code and its gaps<br>The check fails when a named file does not exist | ✓ | ✓ | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
+| **DS-01.2** Explain the counts 85, 117, 172, 126, 40 and 6 | Each number has its method and commit | ✓ | – | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
+| **DS-01.3** Reopen IM-06.1 and IM-06.2 | The matrix and the status say what is missing | ✓ | – | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
 
 ## DS-02 External library comparison
 
@@ -39,10 +39,10 @@ Stream: Program. Waits for: DS-00.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-02.1** Read what each reference system offers | Package, version and license of each are recorded<br>No name is written from memory | ✓ | ✓ | · | – | – | – |
-| **DS-02.2** Name the counterpart of each entry with its address | Every name exists in the package read<br>No address is guessed | ✓ | ✓ | · | – | – | – |
-| **DS-02.3** Classify what the references have beyond the 172 | Core, recommended, future, business or out of scope, each with a reason | ✓ | ✓ | · | – | – | – |
-| **DS-02.4** Compare the data grid feature by feature | Every line of section 10 has a state and a place | ✓ | ✓ | · | – | – | – |
+| **DS-02.1** Read what each reference system offers | Package, version and license of each are recorded<br>No name is written from memory | ✓ | ✓ | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
+| **DS-02.2** Name the counterpart of each entry with its address | Every name exists in the package read<br>No address is guessed | ✓ | ✓ | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
+| **DS-02.3** Classify what the references have beyond the 172 | Core, recommended, future, business or out of scope, each with a reason | ✓ | ✓ | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
+| **DS-02.4** Compare the data grid feature by feature | Every line of section 10 has a state and a place | ✓ | ✓ | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
 | **DS-02.5** Compare properties and events with the references | For each entry: what a reference offers and Lozema does not, and whether it matters | · | · | · | · | · | – |
 
 - DS-02.1: The Fluent documentation needs a browser that the build machine may not open; its names come from the published package.
@@ -53,10 +53,10 @@ Stream: Program. Waits for: DS-01, DS-02.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-03.1** Machine-readable inventory of all entries | One file holds requirement, code, counterparts and gaps of each id | ✓ | ✓ | · | – | – | – |
-| **DS-03.2** Measure the 18 dimensions from the built site | Each has numerator, denominator, baseline and target<br>Nothing is typed by hand that a program can read | · | · | · | · | · | – |
-| **DS-03.3** Dashboard page in the library | It shows the measurements and every entry, with filters, in both languages | · | · | · | · | · | – |
-| **DS-03.4** Numbers never fall unnoticed | CI fails when a dimension falls below the last merged value | · | · | · | · | · | – |
+| **DS-03.1** Machine-readable inventory of all entries | One file holds requirement, code, counterparts and gaps of each id | ✓ | ✓ | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
+| **DS-03.2** Measure the 18 dimensions from the built site | Each has numerator, denominator, baseline and target<br>Nothing is typed by hand that a program can read | ✓ | ✓ | · | · | · | – |
+| **DS-03.3** Dashboard page in the library | It shows the measurements and every entry, with filters, in both languages | ✓ | ✓ | · | · | · | – |
+| **DS-03.4** Numbers never fall unnoticed | CI fails when a dimension falls below the last merged value | ✓ | ✓ | · | · | · | – |
 
 ## DS-04 Documentation architecture
 

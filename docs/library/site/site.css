@@ -330,3 +330,24 @@
   text-align: start;
   vertical-align: top;
 }
+/* How complete the library is */
+.cov-measures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--lozema-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cov-measures p {
+  margin-block: var(--lozema-space-2) 0;
+}
+.cov-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--lozema-space-4);
+}
+.cov-filters > * {
+  min-inline-size: 0;
+}

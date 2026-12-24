@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openTypes } from './api.mjs';
+import { coverageOf } from './coverage/coverage.mjs';
 import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
 import { covers, otherNames } from './names.mjs';
@@ -105,8 +106,8 @@ export const usageOf = (name, lang) => {
 export const testsOf = source => [...source.matchAll(/^\s*test\((?:'((?:[^'\\]|\\.)+)'|"([^"]+)")/gm)].map(found => (found[1] ?? found[2]).replaceAll("\\'", "'"));
 
 const words = {
-  ar: { dir: 'rtl', title: 'مكتبة مكونات لوزيما', intro: 'كل مكوّن بمثاله الحي وحالاته وشيفرته وشكله في كل مظهر واختباراته.', status: 'قيد التطوير: لم يُنشر إصدار بعد.', skip: 'تجاوز إلى المحتوى', menu: 'القائمة الجانبية', back: 'الرجوع إلى الصفحة السابقة', search: 'ابحث عن مكوّن', language: 'اللغة', theme: 'المظهر', main: 'المكونات', guides: 'الأدلة', onPage: 'في هذه الصفحة', home: 'كل المكونات', editor: 'محرر المظهر', device: 'مثل الجهاز', contrast: 'تباين عالٍ', count: 'عدد المكونات' },
-  en: { dir: 'ltr', title: 'Lozema component library', intro: 'Every component with its live example, its states, its code, its look in every theme and its tests.', status: 'In development: nothing has been released yet.', skip: 'Skip to content', menu: 'Side menu', back: 'Back to the previous page', search: 'Find a component', language: 'Language', theme: 'Theme', main: 'Components', guides: 'Guides', onPage: 'On this page', home: 'All components', editor: 'Theme editor', device: 'Same as the device', contrast: 'High contrast', count: 'Components' },
+  ar: { dir: 'rtl', title: 'مكتبة مكونات لوزيما', intro: 'كل مكوّن بمثاله الحي وحالاته وشيفرته وشكله في كل مظهر واختباراته.', status: 'قيد التطوير: لم يُنشر إصدار بعد.', skip: 'تجاوز إلى المحتوى', menu: 'القائمة الجانبية', back: 'الرجوع إلى الصفحة السابقة', search: 'ابحث عن مكوّن', language: 'اللغة', theme: 'المظهر', main: 'المكونات', guides: 'الأدلة', onPage: 'في هذه الصفحة', home: 'كل المكونات', editor: 'محرر المظهر', coverage: 'اكتمال المكتبة', device: 'مثل الجهاز', contrast: 'تباين عالٍ', count: 'عدد المكونات' },
+  en: { dir: 'ltr', title: 'Lozema component library', intro: 'Every component with its live example, its states, its code, its look in every theme and its tests.', status: 'In development: nothing has been released yet.', skip: 'Skip to content', menu: 'Side menu', back: 'Back to the previous page', search: 'Find a component', language: 'Language', theme: 'Theme', main: 'Components', guides: 'Guides', onPage: 'On this page', home: 'All components', editor: 'Theme editor', coverage: 'How complete it is', device: 'Same as the device', contrast: 'High contrast', count: 'Components' },
 };
 
 /* The guides are written in docs/guides and read by guides/guides.mjs. */
@@ -145,7 +146,7 @@ ${list('looks', w.theme, 'sun', looks.map(([id, text]) => `<button type="button"
 </div>
 </header>
 <div class="lz-shell">
-<div class="lz-side"><nav class="lz-nav" aria-label="${w.main}"><a href="${up}index.html" data-lz-other="${words[other].home}"${name === 'index' ? ' aria-current="page"' : ''}>${icon('home')}<span>${w.home}</span></a><a href="${up}theme-editor.html" data-lz-other="${words[other].editor}"${name === 'theme-editor' ? ' aria-current="page"' : ''}>${icon('edit')}<span>${w.editor}</span></a>${guides.length ? `<h2>${w.guides}</h2>${guides.map(guide => `<a href="${up}guides/${guide.name}.html" data-lz-other="${escape(guide.title[other])}"${name === `guides/${guide.name}` ? ' aria-current="page"' : ''}><span>${escape(guide.title[lang])}</span></a>`).join('')}` : ''}${groups.map(group => `<h2>${escape(group[lang])}</h2>${group.parts.map(link).join('')}`).join('')}</nav></div>
+<div class="lz-side"><nav class="lz-nav" aria-label="${w.main}"><a href="${up}index.html" data-lz-other="${words[other].home}"${name === 'index' ? ' aria-current="page"' : ''}>${icon('home')}<span>${w.home}</span></a><a href="${up}theme-editor.html" data-lz-other="${words[other].editor}"${name === 'theme-editor' ? ' aria-current="page"' : ''}>${icon('edit')}<span>${w.editor}</span></a><a href="${up}coverage.html" data-lz-other="${words[other].coverage}"${name === 'coverage' ? ' aria-current="page"' : ''}>${icon('chart')}<span>${w.coverage}</span></a>${guides.length ? `<h2>${w.guides}</h2>${guides.map(guide => `<a href="${up}guides/${guide.name}.html" data-lz-other="${escape(guide.title[other])}"${name === `guides/${guide.name}` ? ' aria-current="page"' : ''}><span>${escape(guide.title[lang])}</span></a>`).join('')}` : ''}${groups.map(group => `<h2>${escape(group[lang])}</h2>${group.parts.map(link).join('')}`).join('')}</nav></div>
 <main class="lz-main" id="main" tabindex="-1">${body}</main>
 </div>
 <script type="module" src="${up}../assets/site.js"></script>
@@ -248,6 +249,8 @@ export const makeSite = async ({ root, bundle, framework }) => {
   };
 
   const report = parts.map(one => ({ one, marks: [...sourceOf(samplesOf(one), one.name).matchAll(SHOWS)].flatMap(([, shown]) => shown.split(' ')), ar: dataOf(one, 'ar'), en: dataOf(one, 'en') }));
+  const pages = report.map(summaryOf);
+  const coverage = coverageOf(root, pages);
   for (const lang of ['ar', 'en']) {
     const w = words[lang];
     fs.mkdirSync(path.join(out, lang, 'stage'), { recursive: true });
@@ -255,6 +258,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
     write('index', w.title, `<h1>${w.title}</h1><p>${w.intro}</p><p class="lz-muted">${w.status} ${w.count}: <bdi class="lz-num">${parts.length}</bdi></p>
 ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2><ul class="site-parts">${group.parts.map(one => `<li class="lz-card"><h3><a href="${one.name}.html">${escape(one[lang])}</a></h3><p>${escape(one.use[lang])}</p></li>`).join('')}</ul></section>`).join('\n')}`);
     write('theme-editor', `${w.editor} - ${w.title}`, '<div data-theme-editor></div><noscript>JavaScript</noscript>');
+    write('coverage', `${w.coverage} - ${w.title}`, `<div data-coverage></div><script type="application/json">${JSON.stringify(coverage).replaceAll('<', '\\u003c')}</script><noscript>JavaScript</noscript>`);
     if (guides.length) fs.mkdirSync(path.join(out, lang, 'guides'), { recursive: true });
     for (const guide of guides) {
       const list = guide.headings[lang].filter(({ level }) => level === 2);
@@ -267,7 +271,8 @@ ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2>
     }
   }
   types.close();
-  fs.writeFileSync(path.join(out, 'pages.json'), `${JSON.stringify({ version, pages: report.map(summaryOf) }, null, 1)}\n`);
+  fs.writeFileSync(path.join(out, 'pages.json'), `${JSON.stringify({ version, pages }, null, 1)}\n`);
+  fs.writeFileSync(path.join(out, 'coverage.json'), `${JSON.stringify(coverage, null, 1)}\n`);
   fs.writeFileSync(path.join(out, 'index.html'), `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${words.ar.title}</title><meta http-equiv="refresh" content="0;url=ar/index.html"><a href="ar/index.html">${words.ar.title}</a></html>\n`);
 };
 
