@@ -126,6 +126,8 @@ describe.each(LANGUAGES)('%s', lang => {
     await page.evaluate(() => { window.scrollTo(0, 200); });
     await openSearch(page);
     const input = 'dialog.lz-search input';
+    /* The window slides into its place while it opens. Only what moves after that is a fault. */
+    await expect.poll(() => page.locator('dialog.lz-search').evaluate(dialog => dialog.getAnimations().length)).toBe(0);
     const place = (await boxOf(page, input)).y;
     for (const words of ['a', rtl ? 'الطلبات' : 'orders', 'zzzzqq']) {
       await page.locator(input).fill(words);
