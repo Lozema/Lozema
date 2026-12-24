@@ -2,6 +2,7 @@ import { isThemeId, defaultTheme, shownTheme, type ThemeChoice } from '../../the
 import { defaultLanguage, isLanguage } from '../../base/direction';
 import { startLogo } from '../../logo/logo';
 import { formatNumber } from '../../text/format';
+import { matches } from '../../text/search';
 import { place } from '../actions/place';
 import { isModalOpen, openModal } from '../overlays/modals';
 
@@ -83,30 +84,66 @@ export const startShell = (): (() => void) => {
   const side = document.querySelector<HTMLElement>('.lz-shell > .lz-side');
   const wide = matchMedia(WIDE);
   const isClosed = () => app.dataset['lzSide'] === 'closed';
+  /* A page that is a section by itself, such as a dashboard, keeps the full width: the server writes `none`, and the pages of a section open above it. */
+  const staysBeside = () => wide.matches && app.dataset['lzSide'] !== 'none';
 
   /* ---------- side menu and drawer ---------- */
   const buttons = () => document.querySelectorAll<HTMLElement>('[data-lz-toggle-side]');
-  const showState = () => {
-    for (const button of buttons()) button.setAttribute('aria-expanded', String(wide.matches && !isClosed()));
-  };
   let closeDrawer: (() => void) | null = null;
+  /* The sections of the application: one icon for each, and beside the icons the pages of one of them. */
+  const areaButtons = () => [...(side?.querySelectorAll<HTMLElement>('[data-lz-area]') ?? [])];
+  const areaOf = (button: HTMLElement | undefined) => document.getElementById(button?.getAttribute('aria-controls') ?? '');
+  const ownArea = () => areaButtons().find(button => button.hasAttribute('aria-current')) ?? areaButtons()[0];
+  let shownArea = areaButtons().find(button => areaOf(button)?.hidden === false) ?? ownArea();
+  const showState = () => {
+    const isBeside = staysBeside() && !isClosed();
+    for (const button of buttons()) button.setAttribute('aria-expanded', String(isBeside));
+    for (const button of areaButtons()) button.setAttribute('aria-expanded', String(button === shownArea && (isBeside || closeDrawer !== null)));
+  };
+  const findPages = (area: Element | null | undefined) => {
+    const query = area?.querySelector<HTMLInputElement>('[data-lz-find-page]')?.value ?? '';
+    const pages = [...(area?.querySelectorAll<HTMLElement>('a') ?? [])];
+    for (const page of pages) page.hidden = !matches(query, page.textContent, page.dataset['lzOther'], page.dataset['lzWords']);
+    /* A heading without pages says nothing. */
+    for (const title of area?.querySelectorAll<HTMLElement>('h3') ?? []) title.hidden = query.trim() !== '';
+    const none = area?.querySelector<HTMLElement>('[data-lz-no-page]');
+    if (none) none.textContent = pages.some(page => !page.hidden) ? '' : none.dataset['lzNoPage'] ?? '';
+  };
+  const showArea = (chosen: HTMLElement | undefined) => {
+    const before = areaOf(shownArea);
+    const next = areaOf(chosen);
+    if (before !== next) {
+      const field = before?.querySelector<HTMLInputElement>('[data-lz-find-page]');
+      if (field) field.value = '';
+      findPages(before);
+    }
+    shownArea = chosen;
+    for (const button of areaButtons()) {
+      const area = areaOf(button);
+      if (area) area.hidden = area !== next;
+    }
+    showState();
+  };
   const openDrawer = (from: HTMLElement) => {
     if (!side || closeDrawer) return;
     const drawer = document.createElement('dialog');
     drawer.className = 'lz-dialog lz-drawer lz-arrive';
-    drawer.setAttribute('aria-label', from.getAttribute('aria-label') ?? '');
+    drawer.setAttribute('aria-label', (from.getAttribute('aria-label') ?? from.textContent).trim());
     /* The same menu moves in and out again. A copy would double its ids and forget what is open. */
     const { parentElement: home } = side;
     drawer.append(side);
     document.body.append(drawer);
     const giveBack = openModal(drawer, from);
-    (side.querySelector<HTMLElement>('.lz-nav [aria-current]') ?? side.querySelector<HTMLElement>('a'))?.focus();
+    const inside = ['.lz-nav [aria-current]', '[aria-current]', 'a'].flatMap(one => [...side.querySelectorAll<HTMLElement>(one)]);
+    (side.contains(from) ? from : inside.find(one => one.checkVisibility()))?.focus();
     closeDrawer = () => {
       closeDrawer = null;
       home?.prepend(side);
       giveBack();
       drawer.remove();
+      showArea(ownArea());
     };
+    showState();
     drawer.addEventListener('cancel', event => {
       event.preventDefault();
       closeDrawer?.();
@@ -117,17 +154,36 @@ export const startShell = (): (() => void) => {
       if (event.target === drawer || closest(event, 'a, [data-lz-close]')) closeDrawer?.();
     });
   };
-  const toggleSide = (button: HTMLElement) => {
-    if (!wide.matches) {
-      openDrawer(button);
-      return;
-    }
-    const next: SideChoice = isClosed() ? 'open' : 'closed';
+  const setSide = (next: SideChoice) => {
+    /* The button in the menu goes with it, so the focus moves to the icon that opens it again. */
+    const isInside = side?.querySelector('.lz-nav')?.contains(document.activeElement);
     app.dataset['lzSide'] = next;
     save('lozema-side', next);
     showState();
+    if (next === 'closed' && isInside) shownArea?.focus();
     tell('lozema:side', next);
   };
+  const toggleSide = (button: HTMLElement) => {
+    if (closeDrawer) closeDrawer();
+    else if (staysBeside()) setSide(isClosed() ? 'open' : 'closed');
+    else openDrawer(button);
+  };
+  const pressArea = (button: HTMLElement) => {
+    const isShown = button.getAttribute('aria-expanded') === 'true';
+    showArea(button);
+    if (closeDrawer) return;
+    if (!staysBeside()) openDrawer(button);
+    else if (isShown || isClosed()) setSide(isShown ? 'closed' : 'open');
+  };
+  side?.addEventListener('input', event => findPages(closest(event, '.lz-area')), { signal });
+  side?.addEventListener('keydown', event => {
+    const field = event.target;
+    if (event.key !== 'Escape' || !(field instanceof HTMLInputElement) || !field.value) return;
+    /* The first press empties the field, the next one closes the drawer. */
+    event.preventDefault();
+    field.value = '';
+    findPages(field.closest('.lz-area'));
+  }, { signal });
   wide.addEventListener('change', () => {
     if (wide.matches) closeDrawer?.();
     showState();
@@ -197,6 +253,8 @@ export const startShell = (): (() => void) => {
     readNotices(event);
     const toggle = closest(event, '[data-lz-toggle-side]');
     if (toggle) toggleSide(toggle);
+    const area = closest(event, '[data-lz-area]');
+    if (area) pressArea(area);
     if (closest(event, '[data-lz-back]')) goBack(home, skip);
     const value = closest(event, '[data-lz-choose-theme]')?.dataset['lzChooseTheme'];
     const { theme } = savedTheme();
@@ -248,6 +306,8 @@ export const startShell = (): (() => void) => {
         place(tip, icon, icon.closest('.lz-side') ? 'inline-end' : 'block-end');
       });
     } else if (closest(event, '.lz-tip')) clearTimeout(hiding);
+    /* The pointer may cross the gap to the text. The keyboard goes on to the next control, which the text must not cover. */
+    else if (event.type === 'focusin') hideTip();
     else if (tip.matches(':popover-open')) {
       clearTimeout(hiding);
       hiding = window.setTimeout(hideTip, 150);

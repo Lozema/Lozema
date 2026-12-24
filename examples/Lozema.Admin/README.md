@@ -71,7 +71,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 
 ## A page in the menu
 
-Every page of a signed-in person stands in the header and side menu of `Host/Views/_Shell.cshtml`, so a view writes only its content and no `<main>`. Its line in `Host/MainMenu.cs` puts it into the menu, with an icon and the right that it asks for; a test opens each of them. The theme and the closed menu are saved with the account by `wwwroot/host/shell.js`. Icons come from `@LozemaIcons.Of("name")`.
+Every page of a signed-in person stands in the header and side menu of `Host/Views/_Shell.cshtml`, so a view writes only its content and no `<main>`. Its line in `Host/MainMenu.cs` puts it into its section of the menu, with an icon and the right that it asks for (a new section gets its icon in `MainMenu.For`); a test opens each of them. The theme and the closed menu are saved with the account by `wwwroot/host/shell.js`. Icons come from `@LozemaIcons.Of("name")`.
 
 ## Languages
 

@@ -70,7 +70,7 @@ select.lz-input option {
   min-inline-size: 0;
   min-block-size: var(--lozema-target-min);
   padding-inline: var(--lozema-space-2);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-sm);
   background: var(--lozema-bg-subtle);
   color: var(--lozema-text-primary);
@@ -105,7 +105,7 @@ select.lz-input option {
   scroll-margin-block: var(--lozema-space-1);
 }
 .lz-option[aria-selected="true"] {
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .lz-option-active:not([aria-disabled="true"]) {
   background: var(--lozema-bg-option);

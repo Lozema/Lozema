@@ -7,13 +7,13 @@ namespace Lozema.Admin.Host.Services;
 
 /// <summary>
 /// SEC-09. Formatted text from people, cleaned before it is stored. It keeps what the editor writes, the list "allowedHtml" of
-/// <c>src/Lozema.React/rich-text/extensions.ts</c>, and drops everything else. A test compares both lists.
+/// <c>src/Lozema.React/rich-text/allowed.ts</c>, and drops everything else. A test compares both lists.
 /// </summary>
 public static partial class RichText
 {
     public static IReadOnlyDictionary<string, string[]> Allowed { get; } = new Dictionary<string, string[]>
     {
-        ["p"] = ["dir"], ["br"] = [], ["h2"] = ["dir"], ["h3"] = ["dir"], ["strong"] = [], ["em"] = [], ["u"] = [], ["a"] = ["href", "rel", "target"],
+        ["p"] = ["dir"], ["br"] = [], ["h2"] = ["dir"], ["h3"] = ["dir"], ["strong"] = [], ["em"] = [], ["a"] = ["href", "rel", "target"],
         ["ul"] = ["dir"], ["ol"] = ["dir", "start", "type"], ["li"] = [], ["table"] = ["dir"], ["tbody"] = [], ["tr"] = [], ["th"] = ["colspan", "rowspan"], ["td"] = ["colspan", "rowspan"],
     };
 

@@ -48,7 +48,7 @@
 .lz-tabs {
   display: flex;
   gap: var(--lozema-space-1);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -81,7 +81,7 @@
 }
 .lz-tabs > button[aria-selected="true"] {
   border-color: var(--lozema-tab-line);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .lz-tab-panel {
   padding-block-start: var(--lozema-space-4);
@@ -107,6 +107,7 @@
   border-radius: var(--lozema-radius-md);
   color: var(--lozema-nav-text);
   text-align: start;
+  white-space: normal;
 }
 .lz-tabs-list > .lz-inner {
   padding-inline-start: var(--lozema-space-6);
@@ -121,7 +122,7 @@
 .lz-tabs-list > :is([aria-selected="true"], [aria-current]) {
   background: var(--lozema-nav-active-bg);
   color: var(--lozema-nav-active-text);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .lz-tabs-list > :is([aria-selected="true"], [aria-current]) > .lz-icon {
   color: var(--lozema-nav-active-icon);

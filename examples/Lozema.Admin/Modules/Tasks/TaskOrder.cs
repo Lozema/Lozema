@@ -8,7 +8,7 @@ namespace Lozema.Admin.Tasks;
 /// </summary>
 internal static class TaskOrder
 {
-    /// <summary>A half needs one more digit each time. After this many the places around are spread out again.</summary>
+    /// <summary>A half needs one more digit each time. After this many the places around are spread out again. The database counts zeros at the end as well, so they are taken off.</summary>
     private const int MostDigits = 15;
     private const int Around = 50;
 

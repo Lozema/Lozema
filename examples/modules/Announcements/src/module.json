@@ -9,7 +9,7 @@
   },
   "publisher": "Lozema contributors",
   "license": "MIT",
-  "homepage": "https://github.com/ornev-tech/Lozema",
+  "homepage": "https://github.com/Lozema/Lozema",
   "core": ">=0.1.0 <1.0.0",
   "assembly": "Example.Announcements.dll",
   "rights": [

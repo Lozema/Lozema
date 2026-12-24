@@ -19,7 +19,17 @@ import * as Rich from '@lozema/react/rich-text';
 import { useState, type ReactNode } from 'react';
 
 type Words = (ar: string, en: string) => string;
+/** What the controls of a page say, where it has controls of its own. */
+export type Values = Readonly<Record<string, string | number | boolean>>;
+/** An example with controls of its own. */
+export type Example = (props: { t: Words; values: Values }) => ReactNode;
 export type Sample = (props: { t: Words }) => ReactNode;
+/** For what is not a React component: markup, and a script that brings it to life and can be stopped. */
+export interface HtmlSample {
+  html: (t: Words, values: Values) => string;
+  /** `tell` writes an event into the log of the playground. */
+  start?: (element: HTMLElement, tools: { t: Words; values: Values; tell: (event: string, sent: readonly unknown[]) => void }) => (() => void) | void;
+}
 
 const { announce, showToast } = L;
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
@@ -48,15 +58,18 @@ export const Typography: Sample = ({ t }) => (
   </>
 );
 
-export const Icon: Sample = () => (
-  <ul className="site-icons">
-    {iconNames.map(name => (
-      <li key={name}>
-        <L.Icon name={name} />
-        <code className="lz-ltr">{name}</code>
-      </li>
-    ))}
-  </ul>
+export const Icon: Sample = ({ t }) => (
+  <>
+    <p><L.Icon name="check" size={16} /> <L.Icon name="check" size={20} /> <L.Icon name="check" size={24} label={t('تم الدفع', 'Paid')} /></p>
+    <ul className="site-icons">
+      {iconNames.map(name => (
+        <li key={name}>
+          <L.Icon name={name} />
+          <code className="lz-ltr">{name}</code>
+        </li>
+      ))}
+    </ul>
+  </>
 );
 
 export const Print: Sample = ({ t }) => (
@@ -74,7 +87,6 @@ export const LozemaProvider: Sample = ({ t }) => (
 );
 
 /* ---------- page frame ---------- */
-export const AppShell: Sample = ({ t }) => <p>{t('هذه الصفحة نفسها داخل الإطار: الشريط العلوي، والقائمة الجانبية، وسهم الرجوع.', 'This page stands in the frame: the header, the side menu and the back arrow.')}</p>;
 
 export const QuickSearch: Sample = ({ t }) => <p>{t('اضغط زر البحث في الأعلى واكتب اسم مكوّن بالعربية أو الإنجليزية.', 'Press the search button at the top and type the name of a component in Arabic or English.')}</p>;
 

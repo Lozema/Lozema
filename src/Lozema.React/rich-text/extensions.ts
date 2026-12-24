@@ -9,19 +9,12 @@ import { BulletList, ListItem, ListKeymap, OrderedList } from '@tiptap/extension
 import { Paragraph } from '@tiptap/extension-paragraph';
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import { Text } from '@tiptap/extension-text';
-import { Underline } from '@tiptap/extension-underline';
 import { UndoRedo } from '@tiptap/extensions';
 import { Direction } from './direction';
 import { readLink } from './link';
 
-/** What a text can hold. Everything else in a pasted or a saved text is left out when it is read. The server must allow the same and no more. */
-export const allowedHtml = {
-  p: ['dir'], br: [], h2: ['dir'], h3: ['dir'], strong: [], em: [], u: [], a: ['href', 'rel', 'target'],
-  ul: ['dir'], ol: ['dir', 'start', 'type'], li: [], table: ['dir'], tbody: [], tr: [], th: ['colspan', 'rowspan'], td: ['colspan', 'rowspan'],
-} as const;
-
 export const extensions = (): Extensions => [
-  Direction, Document, Paragraph, Text, HardBreak, Bold, Italic, Underline, UndoRedo, ListKeymap,
+  Direction, Document, Paragraph, Text, HardBreak, Bold, Italic, UndoRedo, ListKeymap,
   Heading.configure({ levels: [2, 3] }),
   BulletList, OrderedList, ListItem,
   /* Pressing a link while writing must not leave the page. */

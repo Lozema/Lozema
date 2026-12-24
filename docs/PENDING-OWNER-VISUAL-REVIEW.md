@@ -11,6 +11,7 @@ The owner reviews the whole application once, after the implementation (decided 
 3. When the owner has decided, move the entry to "Decided" with the owner's words and the date.
 
 ```
+
 ### 1. What the choice is about, in a few words
 
 ![Arabic](review/1-short-name-ar.png) ![English](review/1-short-name-en.png)
@@ -304,16 +305,6 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** "My tasks today" and "Overdue tasks" stand on everybody's dashboard from the beginning.
 - **Task and pull request:** TM-17.1
 
-### 35. What waits for my approval, and my stand-ins
-
-![Arabic](review/35-approvals-ar.png) ![English](review/35-approvals-en.png)
-
-- **Where:** https://staging.lozema.com/approvals, after the pull request is on staging.
-- **Question:** may the stand-ins have half of the page, beside what waits for a decision?
-- **Built meanwhile:** yes. On a phone they come below it.
-- **Other way:** the stand-ins on a page of the account. The approvals get the full width, but nobody sees there that somebody else can decide.
-- **Task and pull request:** TM-14.1, TM-14.2, #189
-
 ### 36. The editor of an automatic rule
 
 ![Arabic](review/36-rule-editor-ar.png) ![English](review/36-rule-editor-en.png)
@@ -323,6 +314,47 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Built meanwhile:** yes. The list stays behind it, and a ready example fills the whole panel.
 - **Other way:** a page of its own with steps drawn as a chain. More room for long rules, more pages to learn.
 - **Task and pull request:** TM-15.2, #189
+
+### 35. Links without a line
+
+![Products](review/35-no-underline-products-ar.png) ![Library](review/35-no-underline-library-ar.png)
+
+- **Where:** every page, for example https://staging.lozema.com/products and https://staging.lozema.com/library/ar/index.html
+- **Decided by Husam, 2026-12-24:** no underlined text anywhere.
+- **Question:** is this enough to see that a name can be pressed? And may the line below the current tab stay?
+- **Built meanwhile:** links have the link color and a heavier weight. The current tab keeps its line, because it is the edge of the tab and not a line below a word. The text editor has no underline tool any more. Lines through old prices and finished tasks stay.
+- **Other way for the tab:** a filled background instead of the line.
+- **Pull request:** 195
+
+### 38. The theme editor and the foundations
+
+![Editor](review/38-theme-editor-ar.png) ![Before and after](review/38-theme-editor-compare-en.png)
+
+- **Where:** https://staging.lozema.com/library/ar/theme-editor.html, and the six pages from https://staging.lozema.com/library/ar/Spacing.html
+- **Question:** is it easy to find a value and to see what it changes?
+- **Built meanwhile:** values on the start side in closed groups with a search, real pages beside them. A theme comes out as a file; nothing is published to the application.
+- **Pull request:** 202
+
+### 39. The side menu with an icon for each section
+
+![Orders](review/39-side-menu-ar.png) ![Settings](review/39-side-menu-settings-en.png) ![Dashboard](review/39-dashboard-full-width-ar.png)
+
+- **Where:** every page, for example https://staging.lozema.com/orders and https://staging.lozema.com/library/ar/index.html
+- **Decided by Husam, 2026-12-24:** the rail holds an icon for each section, an icon opens only the pages of its section, the settings icon stands below the two arrows, and the dashboard opens at the full width.
+- **Question:** may the settings icon get a new drawing? The approved gear is a circle with rays and looks almost like the sun of the theme button in the header.
+- **Built meanwhile:** the approved gear, because all 57 icons are locked to the approved preview. Its name shows beside it.
+- **Other way:** a gear with teeth, everywhere the gear stands.
+- **Also to look at:** users, roles and jobs are under Administration, not under Settings. My account is the second part of Settings.
+
+### 40. What waits for my approval, and my stand-ins
+
+![Arabic](review/40-approvals-ar.png) ![English](review/40-approvals-en.png)
+
+- **Where:** https://staging.lozema.com/approvals, after the pull request is on staging.
+- **Question:** may the stand-ins have half of the page, beside what waits for a decision?
+- **Built meanwhile:** yes. On a phone they come below it.
+- **Other way:** the stand-ins on a page of the account. The approvals get the full width, but nobody sees there that somebody else can decide.
+- **Task and pull request:** TM-14.1, TM-14.2, #189
 
 ## Decided
 

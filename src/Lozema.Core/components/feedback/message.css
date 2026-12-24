@@ -4,7 +4,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--lozema-space-1) var(--lozema-space-3);
   padding: var(--lozema-space-3) var(--lozema-space-4);
-  border: 1px solid var(--lozema-info-edge);
+  border: var(--lozema-line) var(--lozema-info-edge);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-info-bg);
   color: var(--lozema-info-on-bg);
@@ -73,7 +73,7 @@
   align-items: center;
   gap: var(--lozema-space-2);
   padding: var(--lozema-space-2) var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-raised);
   color: var(--lozema-text-primary);
@@ -101,8 +101,8 @@
 .lz-toast:is(.lz-toast-success, .lz-toast-danger) .lz-btn:hover {
   background: var(--lozema-hover-on-status);
 }
-.lz-toast .lz-btn-sm {
-  text-decoration: underline;
+.lz-toast:is(.lz-toast-success, .lz-toast-danger) .lz-btn-sm {
+  border-color: currentColor;
 }
 .lz-toast :focus-visible {
   outline-color: currentColor;

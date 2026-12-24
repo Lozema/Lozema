@@ -25,6 +25,7 @@
 .task-what { display: grid; min-inline-size: 0; }
 .task-title { overflow-wrap: anywhere; }
 .task-title a { color: var(--lozema-text-primary); font-weight: var(--lozema-body-strong-weight); text-decoration: none; }
+.task-title a:hover { color: var(--lozema-text-link-hover); }
 .task-row[data-done] .task-title a { color: var(--lozema-text-secondary); text-decoration: line-through; }
 .task-facts { display: flex; flex-wrap: wrap; gap: 0 var(--lozema-space-2); align-items: center; margin: 0; color: var(--lozema-text-secondary); }
 .task-facts > * + :not(.lz-badge)::before { content: '·'; margin-inline-end: var(--lozema-space-2); }

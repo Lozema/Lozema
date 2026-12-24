@@ -2,6 +2,7 @@ import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
 import { call, LANGUAGES, open, sql } from './app.ts';
+import { rest } from './barriers.ts';
 
 /* The findings of the interface audit (study/v1/white-proposal/docs/01-findings-matrix.md) measured on the real pages, each with its
    own acceptance rule. docs/FINDINGS.md says which finding is proven where. */
@@ -145,20 +146,61 @@ describe.each(LANGUAGES)('%s', lang => {
   });
 
   test('F-008: with the menu closed every page is still reached', async () => {
-    const page = await visit('/');
-    const links = await page.locator('nav.lz-nav a').count();
-    await page.locator('.lz-side-end button').click();
-    expect((await boxOf(page, 'nav.lz-nav')).width).toBeLessThan(60);
-    for (const link of await page.locator('nav.lz-nav a').all()) {
+    const page = await visit('/products');
+    const arrows = page.locator('.lz-side-end [data-lz-toggle-side]');
+    const nav = page.locator('nav.lz-nav');
+    const all = await page.locator('.lz-side a').evaluateAll(links => links.map(a => a.getAttribute('href')!));
+    /* The script of the frame says so when it has started. */
+    await expect.poll(() => arrows.getAttribute('aria-expanded')).toBe('true');
+    await arrows.click();
+    /* With less motion the framework still gives every change a millisecond, so the page comes to rest first. */
+    await rest(page);
+    expect((await boxOf(page, '.lz-side')).width).toBeLessThan(60);
+    /* Only with the keyboard: Enter on the icon of a section opens its pages, and Enter again closes them. */
+    const reached: string[] = [];
+    for (const link of await page.locator('nav.lz-areas a').all()) {
       expect(await link.isVisible()).toBe(true);
-      expect((await link.innerText()).trim()).not.toBe('');
+      reached.push((await link.getAttribute('href'))!);
     }
-    await page.locator('nav.lz-nav a').first().focus();
-    for (let i = 1; i < links; i++) await page.keyboard.press('Tab');
-    expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toBe('/account/password');
+    const icons = await page.locator('[data-lz-area]').all();
+    expect(icons.length).toBeGreaterThanOrEqual(5);
+    for (const icon of icons) {
+      expect((await icon.textContent())!.trim()).not.toBe('');
+      expect(await nav.isVisible()).toBe(false);
+      await icon.press('Enter');
+      await rest(page);
+      expect(await icon.getAttribute('aria-expanded')).toBe('true');
+      const links = await nav.getByRole('link').all();
+      expect(links.length).toBeGreaterThan(0);
+      for (const link of links) {
+        expect((await link.innerText()).trim()).not.toBe('');
+        reached.push((await link.getAttribute('href'))!);
+      }
+      await icon.press('Enter');
+      await rest(page);
+    }
+    expect(reached.toSorted()).toEqual(all.toSorted());
+    await page.locator('[aria-controls="shell-settings"]').press('Enter');
+    await rest(page);
+    await nav.locator('a[href="/account/password"]').focus();
     await page.keyboard.press('Enter');
     await page.waitForURL('**/account/password');
-    await page.locator('.lz-side-end button').click();
+    /* It stayed open, because that was the last choice. */
+    expect((await boxOf(page, '.lz-side')).width).toBeGreaterThan(200);
+    await page.context().close();
+  });
+
+  test('the dashboard has the full width, and the settings have their icon at the foot', async () => {
+    const page = await visit('/dashboard', at(1280, 720));
+    expect(Math.round((await boxOf(page, '#main')).width)).toBe(1280 - 46);
+    expect(await page.locator('nav.lz-areas a[aria-current="page"]').getAttribute('href')).toBe('/dashboard');
+    const [arrows, gear] = [await boxOf(page, '.lz-side-end [data-lz-toggle-side]'), await boxOf(page, '[aria-controls="shell-settings"]')];
+    expect([gear.y >= arrows.y + arrows.height, gear.y + gear.height <= 720]).toEqual([true, true]);
+    await page.locator('[aria-controls="shell-settings"]').click();
+    const links = page.locator('dialog.lz-drawer').getByRole('link').filter({ visible: true });
+    expect(await links.evaluateAll(all => all.filter(a => a.closest('.lz-nav')).map(a => a.getAttribute('href')))).toEqual(['/settings', '/settings/company', '/texts', '/settings/mail', '/settings/customer-notices', '/account/profile', '/account/notices', '/account/appearance', '/account/sessions', '/account/second-factor', '/account/password']);
+    expect(Math.round((await boxOf(page, '#main')).width)).toBe(1280 - 46);
+    await page.keyboard.press('Escape');
     await page.context().close();
   });
 
@@ -204,6 +246,7 @@ describe.each(LANGUAGES)('%s', lang => {
     await expect.poll(() => found(page)).toContainEqual(expect.stringContaining('Test Administrator'));
     await page.context().close();
     const viewer = await open(browser, 'demo-viewer', '/');
+    await settle(viewer);
     await openSearch(viewer, 'app-en');
     await viewer.waitForTimeout(800);
     expect((await found(viewer)).join()).not.toContain('Test Administrator');
@@ -249,7 +292,7 @@ describe.each(LANGUAGES)('%s', lang => {
   test('F-053: the count of a notice stays inside its button; F-067: one title on each page; F-069: no motion when it is not wanted', async () => {
     const page = await visit('/');
     /* The library beside the application shows examples of titles and of what turns, so it is not asked here. */
-    const menu = await page.locator('nav.lz-nav a:not([href^="/library/"])').evaluateAll(links => links.map(a => a.getAttribute('href')!));
+    const menu = await page.locator('.lz-side a:not([href^="/library/"])').evaluateAll(links => links.map(a => a.getAttribute('href')!));
     for (const address of menu) {
       await page.goto(address);
       await settle(page);
@@ -269,9 +312,9 @@ describe.each(LANGUAGES)('%s', lang => {
     await cell.waitFor();
     const color = () => cell.evaluate(c => { let e: Element | null = c; while (e && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)') e = e.parentElement; return e && getComputedStyle(e).backgroundColor; });
     await page.mouse.move(5, 300);
-    const rest = await color();
+    const before = await color();
     await cell.hover();
-    await expect.poll(color).not.toBe(rest);
+    await expect.poll(color).not.toBe(before);
     const size = page.locator('.slick-pg select');
     const other = await size.locator('option').evaluateAll(all => (all as HTMLOptionElement[]).find(o => !o.selected)!.value);
     await size.selectOption(other);

@@ -104,7 +104,7 @@
   --s-input-readonly-bg: transparent;
   --s-input-clear: var(--lozema-icon-button);
   --s-placeholder: var(--lozema-text-placeholder);
-  --s-focus-outline: 2px solid var(--lozema-border-focus);
+  --s-focus-outline: var(--lozema-focus-width) solid var(--lozema-border-focus);
   --s-disabled: var(--lozema-text-disabled);
   --s-inactive: var(--lozema-text-muted);
   --s-deleted: var(--lozema-text-muted);
