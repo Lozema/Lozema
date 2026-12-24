@@ -6,6 +6,10 @@
     var files = $"~/m/{Model.Module.Id}/files/{Model.Module.Version}/";
 }
 @section Head {
+  @if (Model.Record is not null)
+  {
+    <partial name="_LozemaBridge" />
+  }
   @foreach (var style in Model.Reply?.Styles ?? [])
   {
     <link rel="stylesheet" href="@Url.Content(files + style)">
@@ -28,3 +32,8 @@
     @Html.Raw(Model.Reply!.Html)
   }
 </div>
+@if (Model.Record is not null)
+{
+    ViewData["HasNoToasts"] = true;
+    <partial name="~/Modules/Tasks/Records/_RecordTasks.cshtml" model="Model.Record" />
+}

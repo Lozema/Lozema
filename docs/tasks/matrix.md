@@ -6,15 +6,15 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 31 | 73 |
-| Frontend implemented | 13 | 58 |
-| Backend implemented | 25 | 63 |
-| Database integrated | 22 | 60 |
-| Automated tests passed | 22 | 69 |
+| Designed | 32 | 73 |
+| Frontend implemented | 14 | 58 |
+| Backend implemented | 26 | 63 |
+| Database integrated | 22 | 59 |
+| Automated tests passed | 23 | 69 |
 | Merged into develop | 12 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
-| Human review pending | 13 | |
+| Human review pending | 14 | |
 
 | Task | Designed | Frontend implemented | Backend implemented | Database integrated | Automated tests passed | Merged into develop | Deployed to staging | Verified on staging | Human review pending | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -77,7 +77,7 @@
 | TM-15.2 Pages of the rules | · | · | · | · | · | · | · | · | · |  |
 | TM-16.1 Contract for records | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
 | TM-16.2 Part for record pages | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes |  |
-| TM-16.3 Modules of the module kit | · | · | · | · | · | · | · | · | · |  |
+| TM-16.3 Modules of the module kit | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes |  |
 | TM-17.1 Parts of the dashboard | · | · | · | · | · | · | · | · | · |  |
 | TM-17.2 Reports | · | · | · | · | · | · | · | · | · |  |
 | TM-18.1 Workflows and statuses | · | · | · | · | · | · | · | · | · |  |

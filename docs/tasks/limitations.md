@@ -16,6 +16,6 @@ State of 2026-12-24.
 - Speed is not measured beyond the tests. See [performance.md](performance.md).
 - Never tried on staging, nor with a copy of real data.
 - An installation with several companies has never been run. The border between companies is tested with a second company in the database of the tests.
-- Modules in packages cannot name records yet, see [integration.md](integration.md).
+- When a module does not answer, a task shows its other records and does not say that some are missing.
 - Comments and files have services and no page. What they leave out: [comments-files.md](comments-files.md).
 - Notices and reminders work without a page of their own for the choices. What they leave out: [notices.md](notices.md).

@@ -30,6 +30,7 @@ public static class ProbePackage
                     new { key = "Do", name = new { ar = "تنفيذ", en = "Do" }, implies = new[] { "See" } },
                 },
                 menu = new[] { new { page = "", name = new { ar = "صفحة المسبار", en = "Probe page" }, icon = "box", right = "See" } },
+                records = new[] { new { key = "thing", name = new { ar = "شيء", en = "Thing" }, icon = "no-such-icon", page = "thing" } },
                 access = new { network = network ?? Array.Empty<object>(), events = new[] { "core/administration.role/*", "test.other/told" } },
                 features = features ?? Array.Empty<object>(),
             }),

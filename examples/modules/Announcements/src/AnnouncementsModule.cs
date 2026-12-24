@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lozema.Modules;
 
 namespace Example.Announcements;
@@ -16,7 +17,9 @@ public sealed class AnnouncementsModule : LozemaModule
         ArgumentNullException.ThrowIfNull(module);
         module
             .Page("", View, ListAsync)
+            .Page("read", View, ReadOneAsync)
             .Page("edit", Manage, EditAsync)
+            .Records("announcement", RecordsAsync)
             .Action("save", Manage, SaveAsync)
             .Action("delete", Manage, DeleteAsync)
             .Part(ModulePlaces.Dashboard, "latest", View, LatestAsync)
@@ -40,7 +43,7 @@ public sealed class AnnouncementsModule : LozemaModule
         Html none = $"""<p>{context.Text("none")}</p>""";
         var cards = found.Select(one => Html.Of($"""
             <article class="lz-card">
-              <h2>{one.Title}</h2>
+              <h2><a href="{context.PageAddress("read")}?id={one.AnnouncementId}">{one.Title}</a></h2>
               {(one.IsPinned ? Html.Of($"""<p><span class="lz-badge">{context.Text("pinned")}</span></p>""") : null)}
               <p class="example-announcements-text">{one.Text}</p>
               <p><small>{(showsWriters ? Html.Of($"<bdi>{one.CreatedBy}</bdi> · ") : null)}<time datetime="{one.CreatedDate:O}">{one.CreatedDate:yyyy-MM-dd}</time></small></p>
@@ -48,6 +51,24 @@ public sealed class AnnouncementsModule : LozemaModule
             </article>
             """));
         return new(context.Text("title"), $"{(mayManage ? add : null)}{(found.Count == 0 ? none : null)}<div class=\"lz-cards\">{cards}</div>") { Styles = ["announcements.css"] };
+    }
+
+    /// <summary>One announcement. The application shows its tasks below, because the manifest names this page for the kind <c>announcement</c>.</summary>
+    private static async Task<ModuleView> ReadOneAsync(ModuleRequest request, IModuleContext context, CancellationToken cancellationToken)
+    {
+        var one = await FindAsync(request["id"] ?? "", context, cancellationToken);
+        return new(one.Title, $"""
+            <p><a href="{context.PageAddress()}">{context.Text("back")}</a></p>
+            <p class="example-announcements-text">{one.Text}</p>
+            """) { Styles = ["announcements.css"] };
+    }
+
+    /// <summary>For a task that belongs to an announcement. The keys come from a request and can be anything.</summary>
+    private static async Task<IReadOnlyList<ModuleRecord>> RecordsAsync(IReadOnlyList<string> ids, IModuleContext context, CancellationToken cancellationToken)
+    {
+        var numbers = ids.Select(id => int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : 0).ToArray();
+        var found = await context.Database.QueryAsync<Announcement>("SELECT * FROM announcements WHERE announcement_id = ANY(@numbers)", new { numbers }, cancellationToken);
+        return [.. found.Select(one => new ModuleRecord(one.AnnouncementId.ToString(CultureInfo.InvariantCulture), one.Title, $"{one.CreatedDate:yyyy-MM-dd}"))];
     }
 
     private static async Task<ModuleView> EditAsync(ModuleRequest request, IModuleContext context, CancellationToken cancellationToken)

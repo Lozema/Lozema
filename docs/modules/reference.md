@@ -18,6 +18,7 @@ The types stand in the package `Lozema.Modules`, and each has a description that
 | `rights` | `key`, `name`, and in `implies` the rights that come with it. In the application the right is `Module:<id>:<key>`. |
 | `menu` | `page`, `name`, `icon`, `right` |
 | `access` | `network`: servers with `host` and a `reason` in `ar` and `en`. `events`: events of the core and of other modules, such as `core/sales.order/*`. [What a module asks for](isolation.md#what-a-module-asks-for) |
+| `records` | Kinds of records that the application may show, such as beside a task: `key` (at most 19 letters, stored with each link, so never change it), `name` of one of them, `icon`, and `page`, which shows one and gets its key as `id` |
 | `features` | What the publisher can switch from outside: `key`, `kind`, `name`, `default`. [Features](features.md) |
 
 An unknown field is a mistake and not ignored. `^1.2.3` fits up to `2.0.0`, `^0.2.3` up to `0.3.0`, `~1.2.3` up to `1.3.0`. A version before a release, such as `1.5.0-beta.1`, fits only when the range names one of the same version.
@@ -44,6 +45,7 @@ One public class that inherits from `LozemaModule`, with a constructor without a
 | `Page(name, right, draw)` | `/m/<id>/<name>`. The first page has an empty name. |
 | `Action(name, right, run)` | A POST request that only pages of the application can send |
 | `Part(place, name, right, draw)` | A part of a page: `ModulePlaces.Home`, `Dashboard`, `Product`, `Order`. For the last two, `request["record"]` is the number of the record. |
+| `Records(kind, read)` | Reads records by their keys for a kind in `records`. [Tasks of your records](guide.md#tasks-of-your-records) |
 | `On(eventName, hear)` | Hears an event. The name may end with `*`. Events of the core and of other modules must stand in `access.events`, also for modules that are trusted. |
 
 Names have small letters, digits and hyphens. `files` is taken.

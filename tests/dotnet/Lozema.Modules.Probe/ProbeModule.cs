@@ -10,6 +10,8 @@ public sealed class ProbeModule : LozemaModule
         ArgumentNullException.ThrowIfNull(module);
         module
             .Page("", "See", (request, context, _) => Task.FromResult(new ModuleView("Probe", $"<p>{context.Caller.Name}: {request["say"]}</p>")))
+            .Page("thing", "See", (request, _, _) => Task.FromResult(new ModuleView("Thing", $"<p>{request["id"]}</p>")))
+            .Records("thing", ThingsAsync)
             .Page("open", null, (_, context, _) => Task.FromResult(new ModuleView("Open", $"<p>{string.Join(',', context.Caller.Rights)}</p>") { Scripts = ["probe.js"] }))
             .Page("problem", null, (_, _, _) => throw new ModuleProblem("Something to put right."))
             .Page("broken", null, (_, _, _) => throw new InvalidOperationException("inner detail"))
@@ -51,6 +53,16 @@ public sealed class ProbeModule : LozemaModule
     public override Task ActivatedAsync(IModuleContext context, CancellationToken cancellationToken) => WriteAsync(context, "activated", cancellationToken);
     public override Task DeactivatedAsync(IModuleContext context, CancellationToken cancellationToken) => WriteAsync(context, "deactivated", cancellationToken);
     public override Task RemovingAsync(IModuleContext context, CancellationToken cancellationToken) => WriteAsync(context, "removing", cancellationToken);
+
+    /// <summary>Knows things that begin with an a, and answers more than it was asked for.</summary>
+    private static async Task<IReadOnlyList<ModuleRecord>> ThingsAsync(IReadOnlyList<string> ids, IModuleContext context, CancellationToken cancellationToken)
+    {
+        if (ids.Contains("broken"))
+            throw new InvalidOperationException("inner detail");
+        if (ids.Contains("slow"))
+            await Task.Delay(TimeSpan.FromSeconds(20), CancellationToken.None);
+        return [.. ids.Where(id => id.StartsWith('a')).Select(id => new ModuleRecord(id, $"Thing {id} for {context.Caller.Name}" + new string('x', 500), "")), new("other", "Not asked for"), new("a1", "Twice")];
+    }
 
     private static async Task WriteAsync(IModuleContext context, string step, CancellationToken cancellationToken)
     {

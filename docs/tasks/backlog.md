@@ -999,16 +999,16 @@ Open and overdue tasks of a record, a new one, a link to an existing one, on pro
 
 The same for a module in a package.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-16.1
 - **Done when:**
   - A module that runs apart gives its records through data only
   - A working example is built by the tests
-- **Source:** `docs/tasks/integration.md`, `examples/modules/`
+- **Source:** `examples/Lozema.Admin/Modules/Tasks/Records/ModuleRecords.cs`, `src/Lozema.Modules/`, `examples/modules/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/ModuleTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `ModuleTests.cs`: a task belongs to a record of a module, 2026-12-24; `AnnouncementsTests.cs`: 18 runs, inside the application and in a process of its own; `modules.test.ts`: from the announcement to its task and back, in Chromium
+- **Limits:** A module that does not answer is not named on the task
 
 ## TM-17 Dashboard and reports
 

@@ -132,6 +132,30 @@ An event comes after the change was saved, usually within seconds, and also afte
 
 When you want to switch something later without a new version, declare it as a [feature](features.md).
 
+### Tasks of your records
+
+The task management of Lozema can show tasks below a record of your module, and lead from a task back to the record. Your module needs to know nothing about tasks. It names the kind of record and the page that shows one:
+
+```json
+"records": [{ "key": "invoice", "name": { "ar": "فاتورة", "en": "Invoice" }, "icon": "file", "page": "invoice" }]
+```
+
+and reads some of them by their keys:
+
+```csharp
+.Page("invoice", "View", DrawInvoiceAsync)      // /m/acme.billing/invoice?id=5
+.Records("invoice", ReadInvoicesAsync)
+
+private static async Task<IReadOnlyList<ModuleRecord>> ReadInvoicesAsync(IReadOnlyList<string> ids, IModuleContext context, CancellationToken cancellationToken)
+```
+
+- Whoever may open the page may ask for the records. Leave out what does not exist and what `context.Caller` may not see, and do not say which of the two it was.
+- The keys come from requests and can be anything. A title has at most 200 letters, a key at most 60.
+- Answer from one query. After three seconds the application goes on without your records.
+- When the module is switched off or removed, its links stay stored and are not shown. They come back with it.
+
+[Announcements](../../examples/modules/Announcements/src/AnnouncementsModule.cs) does this, and its tests show it inside the application and in a process of its own.
+
 ## 6. Pack, sign, deliver
 
 ```sh

@@ -93,25 +93,32 @@
         "A working example is built by the tests"
       ],
       "source": [
-        "docs/tasks/integration.md",
+        "examples/Lozema.Admin/Modules/Tasks/Records/ModuleRecords.cs",
+        "src/Lozema.Modules/",
         "examples/modules/"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/ModuleTests.cs"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`ModuleTests.cs`: a task belongs to a record of a module, 2026-12-24",
+        "`AnnouncementsTests.cs`: 18 runs, inside the application and in a process of its own",
+        "`modules.test.ts`: from the announcement to its task and back, in Chromium"
+      ],
+      "limitations": [
+        "A module that does not answer is not named on the task"
+      ]
     }
   ]
 }

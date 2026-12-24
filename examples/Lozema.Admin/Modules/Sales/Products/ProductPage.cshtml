@@ -15,6 +15,6 @@
 </div>
 @if (Model.ProductId is not null)
 {
-  <partial name="~/Modules/Tasks/Records/_RecordTasks.cshtml" model='$"Sales.Product/{Model.ProductId}"' />
+  <partial name="~/Modules/Tasks/Records/_RecordTasks.cshtml" model='new Lozema.Admin.Tasks.RecordPlace("Sales.Product", $"{Model.ProductId}")' />
   <partial name="~/Modules/AddOns/_Parts.cshtml" model='$"product?record={Model.ProductId}"' />
 }

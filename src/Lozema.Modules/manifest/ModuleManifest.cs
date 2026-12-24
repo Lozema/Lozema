@@ -21,6 +21,13 @@ public sealed record ModuleRight(string Key, ModuleText Name, IReadOnlyList<stri
 /// <param name="Right">The key of the right that a person needs to see it. Everyone sees it without one.</param>
 public sealed record ModuleMenuLine(string Page, ModuleText Name, string Icon, string? Right = null);
 
+/// <summary>A kind of record that the application may show, such as beside a task. <see cref="IModuleBuilder.Records"/> reads them.</summary>
+/// <param name="Key">A name in small letters, such as <c>invoice</c>. It is stored with each link, so it never changes.</param>
+/// <param name="Name">What people call one of them.</param>
+/// <param name="Icon">A name from the icons of Lozema.</param>
+/// <param name="Page">The page of the module that shows one. It gets the key of the record as <c>id</c>.</param>
+public sealed record ModuleRecordKind(string Key, ModuleText Name, string Icon, string Page);
+
 /// <summary>What <c>module.json</c> says: everything the application must know before it runs a single line of the module.</summary>
 public sealed partial record ModuleManifest
 {
@@ -29,6 +36,8 @@ public sealed partial record ModuleManifest
     /// <summary>The form of the file that this version writes and reads.</summary>
     public const int CurrentSchema = 1;
     private const int LongestId = 40;
+    // With the id in front it has to fit where the application stores links.
+    private const int LongestKind = 19;
 
     /// <summary>The form of this file. Always 1 so far.</summary>
     public required int Schema { get; init; }
@@ -56,6 +65,8 @@ public sealed partial record ModuleManifest
     public IReadOnlyList<ModuleRight> Rights { get; init; } = [];
     /// <summary>Its lines in the side menu.</summary>
     public IReadOnlyList<ModuleMenuLine> Menu { get; init; } = [];
+    /// <summary>The kinds of its records that the application may show.</summary>
+    public IReadOnlyList<ModuleRecordKind> Records { get; init; } = [];
     /// <summary>What it needs beside its own tables, pages and settings.</summary>
     public ModuleAccess Access { get; init; } = ModuleAccess.None;
     /// <summary>What its publisher can switch without a new version. Most modules have none.</summary>
@@ -66,6 +77,9 @@ public sealed partial record ModuleManifest
 
     /// <summary>The name of a right in the application.</summary>
     public static string RightName(string moduleId, string key) => $"Module:{moduleId}:{key}";
+
+    /// <summary>The name of a kind of record in the application, such as <c>example.announcements/announcement</c>.</summary>
+    public string RecordType(string key) => $"{Id}/{key}";
 
     /// <summary>These rights with all that they imply. Keys that the module does not have are left out.</summary>
     public IReadOnlyList<string> RightsWith(IEnumerable<string> keys)
@@ -134,6 +148,17 @@ public sealed partial record ModuleManifest
                 yield return $"menu: the line for \"{line.Page}\" needs a name in \"ar\" and in \"en\".";
             if (line.Right is not null && !keys.Contains(line.Right))
                 yield return $"menu: the right {line.Right} does not exist.";
+        }
+        if (Records.Select(kind => kind.Key).Distinct().Count() != Records.Count)
+            yield return "records: a key stands there twice.";
+        foreach (var kind in Records)
+        {
+            if (kind.Key is not { Length: <= LongestKind } || !IsName(kind.Key))
+                yield return $"records: \"{kind.Key}\" must have small letters, digits and hyphens, at most {LongestKind}.";
+            if (string.IsNullOrWhiteSpace(kind.Name?.Ar) || string.IsNullOrWhiteSpace(kind.Name.En))
+                yield return $"records: {kind.Key} needs a name in \"ar\" and in \"en\".";
+            if (!IsPage(kind.Page))
+                yield return $"records: \"{kind.Page}\" is not the name of a page.";
         }
         foreach (var problem in Access.Problems().Concat(ModuleFeature.Problems(Features)))
             yield return problem;

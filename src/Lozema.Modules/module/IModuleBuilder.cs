@@ -9,6 +9,12 @@ public delegate Task<object?> ModuleActionHandler(ModuleRequest request, IModule
 /// <summary>Hears an event. When it throws, the application tries again a few times, so it must do no harm when it runs twice.</summary>
 public delegate Task ModuleEventListener(ModuleEvent happened, IModuleContext context, CancellationToken cancellationToken);
 
+/// <summary>
+/// Reads some records of the module for the person in the context, by their keys. It leaves out what does not exist and what this person may not see, and says
+/// nothing about either.
+/// </summary>
+public delegate Task<IReadOnlyList<ModuleRecord>> ModuleRecordReader(IReadOnlyList<string> ids, IModuleContext context, CancellationToken cancellationToken);
+
 /// <summary>What a module adds to the application. A right is the key of a right in the manifest; null lets everyone in who is signed in.</summary>
 public interface IModuleBuilder
 {
@@ -22,10 +28,26 @@ public interface IModuleBuilder
     IModuleBuilder Part(string place, string name, string? right, ModuleViewHandler draw);
 
     /// <summary>
+    /// Lets the application show records of the module, such as beside a task that belongs to one. The kind stands in <see cref="ModuleManifest.Records"/>, and
+    /// whoever may open its page may ask for it.
+    /// </summary>
+    IModuleBuilder Records(string kind, ModuleRecordReader read);
+
+    /// <summary>
     /// Hears an event, after what happened was saved. The name is that of the core (see <see cref="CoreEvents"/>) or
     /// <c>&lt;id of another module&gt;/&lt;name&gt;</c>. It may end with <c>*</c>.
     /// </summary>
     IModuleBuilder On(string eventName, ModuleEventListener hear);
+}
+
+/// <summary>A record as the application shows it: as a link to its page.</summary>
+/// <param name="Id">The key that was asked for, with at most <see cref="LongestId"/> letters.</param>
+/// <param name="Title">What a person calls it.</param>
+/// <param name="Detail">A second, smaller line.</param>
+public sealed record ModuleRecord(string Id, string Title, string? Detail = null)
+{
+    /// <summary>The longest key.</summary>
+    public const int LongestId = 60;
 }
 
 /// <summary>The places in pages of the application where modules can add a part.</summary>

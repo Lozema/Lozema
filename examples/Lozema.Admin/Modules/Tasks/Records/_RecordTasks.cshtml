@@ -1,18 +1,17 @@
-@* The tasks of one record at the end of its page: <partial name="~/Modules/Tasks/Records/_RecordTasks.cshtml" model='"Sales.Order/5"' />. Without a number, such as "Sales.Refund", it only
-   prepares the page for the component RecordTasks. Whoever may not see tasks gets nothing. The page itself shows the messages with <Toasts />. *@
+@* The tasks of one record at the end of its page: <partial name="~/Modules/Tasks/Records/_RecordTasks.cshtml" model='new RecordPlace("Sales.Order", "5")' />. Without a number, it only
+   prepares the page for the component RecordTasks. Whoever may not see tasks gets nothing. The page itself shows the messages with <Toasts />; one without React says ViewData["HasNoToasts"]. *@
 @using Lozema.Admin.Tasks
-@model string
+@model RecordPlace
 @inject TaskPages.Data Data
 @inject IPermissionService Permissions
 @if (Permissions.HasPermission(TaskPermissions.View))
 {
-  var parts = Model.Split('/', 2);
   <link rel="stylesheet" href="~/_content/Lozema/lozema-rich-text.css" asp-append-version="true">
   <link rel="stylesheet" href="~/host/tasks.css" asp-append-version="true">
   <script type="application/json" id="task-data">@Html.Raw(Serenity.JSON.Stringify(Data.Model()).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
-  if (parts.Length == 2)
+  if (Model.Id is not null)
   {
-    <div class="host-record host-parts"><div data-record-type="@parts[0]" data-record-id="@parts[1]" id="record-tasks"></div></div>
+    <div class="host-record host-parts"><div data-record-type="@Model.Type" data-record-id="@Model.Id" data-toasts="@(ViewData["HasNoToasts"] is true ? "own" : null)" id="record-tasks"></div></div>
     <script type="module" src="~/pages/Tasks/Records/recordTasks.js" asp-append-version="true"></script>
   }
 }

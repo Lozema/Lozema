@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Lozema.Admin.AddOns;
+using Lozema.Admin.Tasks;
 using Lozema.Modules;
 using Lozema.Modules.Hosting;
 using Lozema.Modules.Probe;
@@ -178,6 +179,49 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
         var parts = await admin.GetStringAsync(new Uri("/m/parts/home", UriKind.Relative), Now);
         Assert.Contains("from the module", parts, StringComparison.Ordinal);
         Assert.DoesNotContain("inner detail", parts, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_task_belongs_to_a_record_of_a_module_and_the_core_works_without_it()
+    {
+        const string id = "test.things";
+        const string type = $"{id}/thing";
+        await server.InstallAsync(ProbePackage.Files(id));
+        using var person = await server.App.WithRightsAsync("things-both", TaskPermissions.Create, TaskPermissions.EditOwn, $"Module:{id}:See");
+        using var stranger = await server.App.WithRightsAsync("things-tasks", TaskPermissions.Create, TaskPermissions.EditOwn);
+        using var visitor = await server.App.WithRightsAsync("things-module", $"Module:{id}:See");
+
+        var task = await TellAsync(person, "Create", new { RequestId = Guid.NewGuid(), Entity = new { Title = "x", Visibility = "company" }, Records = new[] { new { RecordType = type, RecordId = "a1" } } });
+        Assert.True(task.TryGetProperty("TaskId", out var created), task.ToString());
+        var number = created.GetInt32();
+        var record = Assert.Single(await RecordsAsync(person));
+        // At most 200 letters, an icon that exists, and nothing that was not asked for.
+        Assert.StartsWith("Thing a1 for things-both", record.GetProperty("Title").GetString(), StringComparison.Ordinal);
+        Assert.Equal((200, $"/m/{id}/thing?id=a1", "box"), (record.GetProperty("Title").GetString()!.Length, record.GetProperty("Url").GetString(), record.GetProperty("Icon").GetString()));
+        Assert.Empty(await RecordsAsync(stranger));
+
+        // Missing, failing, slow, unknown and forbidden records get one answer.
+        foreach (var (browser, kind, key) in new[] { (person, type, "b1"), (person, type, "broken"), (person, type, "slow"), (person, $"{id}/none", "a1"), (person, "test.none/thing", "a1"), (stranger, type, "a1") })
+            Assert.Equal("NoSuchRecord", (await TellAsync(browser, "Create", new { RequestId = Guid.NewGuid(), Entity = new { Title = "x" }, Records = new[] { new { RecordType = kind, RecordId = key } } })).GetProperty("Error").GetProperty("Code").GetString());
+
+        // Below the page of the record, for whoever sees tasks and only for a record that is there.
+        Assert.Contains($"data-record-type=\"{type}\" data-record-id=\"a1\"", await PageAsync(person, "thing?id=a1"), StringComparison.Ordinal);
+        foreach (var (browser, page) in new[] { (person, "thing?id=b1"), (person, "thing"), (person, "open?id=a1"), (visitor, "thing?id=a1") })
+            Assert.DoesNotContain("record-tasks", await PageAsync(browser, page), StringComparison.Ordinal);
+
+        // The link outlives the module.
+        await server.Manager.DeactivateAsync(id, Now);
+        Assert.Empty(await RecordsAsync(person));
+        await server.Manager.ActivateAsync(id, Now);
+        Assert.Single(await RecordsAsync(person));
+
+        async Task<JsonElement> TellAsync(HttpClient browser, string service, object request)
+        {
+            using var answer = await AdminServer.CallAsync(browser, "/Services/Tasks/Task/" + service, JsonSerializer.Serialize(request));
+            return JsonDocument.Parse(await answer.Content.ReadAsStringAsync(Now)).RootElement;
+        }
+        async Task<List<JsonElement>> RecordsAsync(HttpClient browser) => [.. (await TellAsync(browser, "Retrieve", new { TaskId = number })).GetProperty("Records").EnumerateArray()];
+        Task<string> PageAsync(HttpClient browser, string page) => browser.GetStringAsync(new Uri($"/m/{id}/{page}", UriKind.Relative), Now);
     }
 
     [Fact]

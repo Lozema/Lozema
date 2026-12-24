@@ -12,5 +12,5 @@
   <p><a href="~/orders">@OrderTexts.Title.ToString(Texts)</a></p>
   <div id="order"></div>
 </div>
-<partial name="~/Modules/Tasks/Records/_RecordTasks.cshtml" model='$"Sales.Order/{Model.OrderId}"' />
+<partial name="~/Modules/Tasks/Records/_RecordTasks.cshtml" model='new Lozema.Admin.Tasks.RecordPlace("Sales.Order", $"{Model.OrderId}")' />
 <partial name="~/Modules/AddOns/_Parts.cshtml" model='$"order?record={Model.OrderId}"' />

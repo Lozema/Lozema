@@ -32,5 +32,7 @@ public static class TaskServices
         services.AddSingleton<ITaskRecordProvider, ProductRecords>();
         services.AddSingleton<ITaskRecordProvider, OrderRecords>();
         services.AddSingleton<ITaskRecordProvider, RefundRecords>();
+        services.AddSingleton<ModuleRecords>();
+        services.AddSingleton<ITaskRecordSource>(services => services.GetRequiredService<ModuleRecords>());
     }
 }

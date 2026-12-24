@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Lozema.Admin.Settings;
+using Lozema.Admin.Tasks;
 using Lozema.AspNetCore.Hosting;
 using Lozema.Modules;
 using Lozema.Modules.Hosting;
@@ -12,7 +13,8 @@ namespace Lozema.Admin.AddOns;
 
 /// <param name="Problem">Shown in place of the page.</param>
 /// <param name="Frame">The address of the closed frame that shows the page. Null when it stands in the page itself.</param>
-public sealed record ModulePageModel(ModuleManifest Module, ModuleReply? Reply, string? Problem, string? Frame = null);
+/// <param name="Record">The record that the page shows, when tasks can belong to it.</param>
+public sealed record ModulePageModel(ModuleManifest Module, ModuleReply? Reply, string? Problem, string? Frame = null, RecordPlace? Record = null);
 
 /// <param name="Reply">Null for a part that could not be drawn, or that a frame shows.</param>
 /// <param name="Frame">The address of the closed frame that shows the part.</param>
@@ -20,7 +22,7 @@ public sealed record ModulePart(ModuleManifest Module, ModuleReply? Reply, strin
 
 /// <summary>Everything that modules show and answer, below <c>/m/&lt;id&gt;</c>.</summary>
 [Authorize]
-public sealed class ModulePagesController(ModuleRuntime modules, IPermissionService permissions, ITextLocalizer texts) : Controller
+public sealed class ModulePagesController(ModuleRuntime modules, IPermissionService permissions, ITextLocalizer texts, ISqlConnections connections, TaskActors actors, ModuleRecords records) : Controller
 {
     private const string Folder = "~/Modules/AddOns/";
     private const int LargestRequest = 1_000_000;
@@ -48,13 +50,13 @@ public sealed class ModulePagesController(ModuleRuntime modules, IPermissionServ
                 return NotFound();
             // The frame asks for the page. The right is checked again there.
             return entry.Right is null || ModulePermissionKeys.Of(running.Manifest, permissions).Contains(entry.Right)
-                ? View(Folder + "ModulePage.cshtml", new ModulePageModel(running.Manifest, null, null, FrameOf(module, "page", page) + Request.QueryString))
+                ? View(Folder + "ModulePage.cshtml", new ModulePageModel(running.Manifest, null, null, FrameOf(module, "page", page) + Request.QueryString, RecordOn(running.Manifest, page)))
                 : Forbid();
         }
         try
         {
             var reply = await modules.RunAsync(module, Call(running.Manifest, ModuleCallKind.Page, page ?? "", Asked()), cancellationToken);
-            return reply is null ? NotFound() : View(Folder + "ModulePage.cshtml", new ModulePageModel(running.Manifest, reply, null));
+            return reply is null ? NotFound() : View(Folder + "ModulePage.cshtml", new ModulePageModel(running.Manifest, reply, null, null, RecordOn(running.Manifest, page)));
         }
         catch (ModuleAccessException)
         {
@@ -169,6 +171,15 @@ public sealed class ModulePagesController(ModuleRuntime modules, IPermissionServ
     private ModuleRequest Asked() => Request.QueryString.Value is { Length: > LongestQuery }
         ? throw new BadHttpRequestException("The address is too long.", StatusCodes.Status414UriTooLong)
         : ModuleRequest.Empty with { Query = Request.Query.ToDictionary(one => one.Key, one => one.Value.ToString()) };
+
+    /// <summary>The page of a record gets its tasks below it, outside a closed frame. The module knows nothing about them.</summary>
+    private RecordPlace? RecordOn(ModuleManifest module, string? page)
+    {
+        if (ModuleRecords.ShownOn(module, page ?? "") is not { } kind || Request.Query["id"].ToString() is not { Length: > 0 and <= ModuleRecord.LongestId } id || !permissions.HasPermission(TaskPermissions.View))
+            return null;
+        using var connection = connections.NewByKey("Default");
+        return records.Find(module.RecordType(kind.Key))!.Read(connection, actors.Current, [id]).Any() ? new(module.RecordType(kind.Key), id) : null;
+    }
 
     private static string FrameOf(string module, string kind, string? name) => $"~/m/{module}/frame/{kind}/{name}";
 
