@@ -8,7 +8,7 @@ const group = (Key: string, Count: number) => ({ Key, Name: Key, Count });
 
 test('subtasks stand below their task, each level further in', () => {
   const lines = treeLines([task(1), task(2)], new Map([[1, [task(3)]], [3, [task(4)]]]));
-  expect(lines.map(line => [line.TaskId, line._indent])).toEqual([[1, 0], [3, 1], [4, 2], [2, 0]]);
+  expect(lines.map(line => [line.TaskId, line['_indent']])).toEqual([[1, 0], [3, 1], [4, 2], [2, 0]]);
 });
 
 test('a task with two tags stands in both groups under a key of its own', () => {

@@ -5,6 +5,7 @@ namespace Lozema.Admin.Tasks;
 public static class TaskListTexts
 {
     public static readonly LocalText Title = "كل المهام";
+    public static readonly LocalText Tasks = "المهام";
     public static readonly LocalText Archive = "أرشيف المهام";
     public static readonly LocalText SearchHint = "كلمة أو رقم أو شرط مثل الحالة:مفتوحة";
     public static readonly LocalText AllProjects = "كل المشاريع";

@@ -2,7 +2,8 @@
 import { announce, Button, Checkbox, IconButton, PopoverButton, ToggleButton } from '@lozema/react';
 import { useState } from 'react';
 import { number } from '../parts.tsx';
-import { text, type TasksGrid } from './TasksGrid.tsx';
+import { text } from './listText.ts';
+import type { TasksGrid } from './TasksGrid.tsx';
 
 /** Which columns stand in the table, in what order, and which stay in sight while the others scroll. The same as dragging a header, for everybody who cannot drag. */
 export default function ColumnsMenu({ grid, onUsual }: { grid: TasksGrid; onUsual: () => void }) {

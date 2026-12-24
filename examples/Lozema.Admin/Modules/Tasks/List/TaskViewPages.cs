@@ -31,7 +31,7 @@ public sealed class TaskViewModel
 [PageAuthorize(TaskPermissions.View)]
 public sealed class TaskViewPages(TaskActors actors, TaskWords words, TaskLayouts layouts, SavedViews views, ITextLocalizer texts, ISqlConnections connections) : Controller
 {
-    public const string List = "~/tasks/all", Archive = "~/tasks/archive";
+    public const string List = "~/tasks/all", Archive = "~/tasks/archive", Board = "~/tasks/board";
     private const int MostProjects = 1000;
 
     [HttpGet(List)]
@@ -39,6 +39,9 @@ public sealed class TaskViewPages(TaskActors actors, TaskWords words, TaskLayout
 
     [HttpGet(Archive)]
     public IActionResult Archived() => View("~/Modules/Tasks/List/ArchivePage.cshtml", Model("archive", null));
+
+    [HttpGet(Board)]
+    public IActionResult OnBoard() => View("~/Modules/Tasks/Board/BoardPage.cshtml", Model("board", TaskLayouts.Board));
 
     /// <param name="list">The name of the list in <see cref="SavedViews"/>.</param>
     private TaskPageModel Model(string list, string? layout)

@@ -32,6 +32,7 @@ public static class MainMenu
         new(TaskTexts.Section, OverviewTexts.Title, "list", TaskPages.Overview, TaskPermissions.View, "ملخص المهام مشاريع مواعيد متأخرة summary due projects progress"),
         new(TaskTexts.Section, TaskTexts.Mine, "done", TaskPages.Mine, TaskPermissions.View, "مهام اليوم متأخرة واجبات عمل todo today overdue assigned work"),
         new(TaskTexts.Section, TaskListTexts.Title, "columns", TaskViewPages.List, TaskPermissions.View, "قائمة المهام بحث تصفية تجميع task list search filter group"),
+        new(TaskTexts.Section, TaskBoardTexts.Title, "cards", TaskViewPages.Board, TaskPermissions.View, "لوحة كانبان أعمدة بطاقات kanban board cards columns"),
         new(TaskTexts.Section, TaskListTexts.Archive, "box", TaskViewPages.Archive, TaskPermissions.View, "مهام مؤرشفة قديمة استعادة حذف archived old restore delete"),
         new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View, "أصناف سلع مخزون بضاعة items goods stock catalog inventory"),
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View, "مبيعات عملاء فواتير شحن sales customers purchases shipping"),

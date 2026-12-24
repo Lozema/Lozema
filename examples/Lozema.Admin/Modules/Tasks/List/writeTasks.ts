@@ -4,7 +4,7 @@ import type { ServiceResponse } from '@serenity-is/corelib';
 import { ask, reader, Refusal, say } from '../../Shared/page.tsx';
 import { may, nameOf, nextStatuses, page, workflowOf, type Person, type Priority, type Task } from '../client.ts';
 import { isTask, type Line } from './lines.ts';
-import { text } from './TasksGrid.tsx';
+import { text } from './listText.ts';
 
 const LONGEST_TITLE = 300;
 const read = async (id: number) => (await ask<ServiceResponse & { Entity: Task }>('Tasks/Task/Retrieve', { TaskId: id })).Entity;

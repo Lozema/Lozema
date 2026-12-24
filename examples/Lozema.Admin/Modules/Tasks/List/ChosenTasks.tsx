@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { failed, dayItems, priorityItems, TaskDialogs, type Asking, type TaskActions } from '../actions.tsx';
 import { archiveTasks, changeTasks, deleteTasks, may, nameOf, nextStatuses, restoreTasks, workflowOf, type Failure, type Task } from '../client.ts';
 import { number, text as shared } from '../parts.tsx';
-import { text } from './TasksGrid.tsx';
+import { text } from './listText.ts';
 
 /** The most that the server changes with one request. */
 const MOST = 200;

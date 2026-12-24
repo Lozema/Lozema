@@ -3,14 +3,14 @@ import { FrozenLayout, type Column, type GridOptions, type ItemMetadata } from '
 import { formatNumber, isRtl } from '@lozema/core';
 import { Badge, Icon } from '@lozema/react';
 import { ListGrid } from '@lozema/bridge/list-grid';
-import { GridRowSelectionMixin, omitAllGridPersistenceFlags, resolveServiceUrl, stringFormat, type ListResponse, type RemoteViewAjaxCallback, type SettingStorage } from '@serenity-is/corelib';
-import { ask, drawn, momentText, reader, say, zone } from '../../Shared/page.tsx';
+import { GridRowSelectionMixin, omitAllGridPersistenceFlags, resolveServiceUrl, type ListResponse, type RemoteViewAjaxCallback, type SettingStorage } from '@serenity-is/corelib';
+import { drawn, momentText, reader, say, zone } from '../../Shared/page.tsx';
 import { isOverdue, listTasks, nameOf, page, workflowOf, type Task, type TaskFilter, type TaskListResponse } from '../client.ts';
 import { DueText, PriorityMark, TaskNumber } from '../parts.tsx';
 import type { Filters } from './filters.ts';
+import { keepLayout } from './keepLayout.ts';
 import { groupLines, isTask, lineOf, treeLines, type GroupsAnswer, type Line } from './lines.ts';
-
-export const text = (key: string, ...values: string[]): string => stringFormat(say(`Site.TaskList.${key}`), ...values);
+import { text } from './listText.ts';
 
 interface Options {
   filters: Filters;
@@ -20,6 +20,8 @@ interface Options {
   onSelect: (tasks: Task[]) => void;
   onLoad: (total: number, hasMore: boolean) => void;
   onProblem: (message: string | null) => void;
+  /** The columns could not be kept for the next time. */
+  onLost: () => void;
 }
 
 /** The columns that a person can hide. The name of a task always stays. */
@@ -158,6 +160,8 @@ export class TasksGrid extends ListGrid<Line, Filters, Options> {
 
   protected override afterInit() {
     super.afterInit();
+    /* The columns that were kept come after this. */
+    this.view.onDataLoaded.subscribe(() => this.letKeysScroll());
     this.folded = new Set();
     this.subtasks = new Map();
     this.chosenTasks = new Map();
@@ -226,7 +230,7 @@ export class TasksGrid extends ListGrid<Line, Filters, Options> {
   protected override getPersistenceKey() { return 'columns'; }
   protected override getPersistenceStorage(): SettingStorage {
     if (this.isPhone || this.options.isArchive) return null!;
-    return { getItem: () => page.View?.Layout ?? null!, setItem: (_, content) => keepLayout(content) };
+    return { getItem: () => page.View?.Layout ?? null!, setItem: (_, content) => keepLayout('list', content, this.options.onLost) };
   }
   /** Shows these columns in this order. */
   arrange(columns: readonly { id: string; isShown: boolean; isPinned: boolean }[]) {
@@ -235,20 +239,19 @@ export class TasksGrid extends ListGrid<Line, Filters, Options> {
     const select = grid.getAllColumns().filter(GridRowSelectionMixin.isSelectColumn).map(column => column.id!);
     grid.reorderColumns([...select, ...columns.map(one => one.id)], { notify: false, setVisible: [...select, ...columns.filter(one => one.isShown).map(one => one.id)] });
     grid.invalidate();
+    this.letKeysScroll();
     this.persistSettings();
+  }
+  /** With the names pinned, nothing in the part that scrolls takes the focus, so that part takes it itself and the arrows scroll it. */
+  private letKeysScroll() {
+    if (this.isPhone) return;
+    const isPinned = this.slickGrid.getColumns().some(column => column.frozen);
+    /* Everywhere else the bridge keeps the Tab key away from a viewport, but lets it hand the focus to a cell. */
+    for (const part of this.slickContainer.getNode().querySelectorAll<HTMLElement>('.slick-viewport.sg-body')) part.tabIndex = isPinned && !part.classList.contains('sg-start') ? 0 : -1;
   }
   get arranged(): { id: string; title: string; isShown: boolean; isPinned: boolean; isFixed: boolean }[] {
     return this.slickGrid.getAllColumns().filter(column => !GridRowSelectionMixin.isSelectColumn(column))
       .map(column => ({ id: column.id!, title: column.name!, isShown: column.visible !== false, isPinned: Boolean(column.frozen), isFixed: column.togglable === false }));
   }
   get isRtl() { return isRtl(this.domNode); }
-}
-
-let waiting: ReturnType<typeof setTimeout> | undefined;
-const heard: { problem?: () => void } = {};
-export const onLayoutLost = (tell: () => void) => { heard.problem = tell; };
-/** While somebody drags the edge of a column, only the last width is worth a request. */
-export function keepLayout(content: string | null, View: 'list' | 'board' = 'list') {
-  clearTimeout(waiting);
-  waiting = setTimeout(() => { ask('Tasks/View/SaveLayout', { View, Content: content }).catch(() => heard.problem?.()); }, 600);
 }
