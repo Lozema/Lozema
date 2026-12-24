@@ -45,7 +45,8 @@ public sealed class TaskRecords(IEnumerable<ITaskRecordProvider> providers, IEnu
         public string RecordId { get; set; } = "";
     }
 
-    private ITaskRecordProvider? Find(string recordType) => known.GetValueOrDefault(recordType) ?? sources.Select(source => source.Find(recordType)).FirstOrDefault(one => one is not null);
+    /// <summary>The kind with this name, of the application or of a module that is installed now. Null when there is none.</summary>
+    public ITaskRecordProvider? Find(string recordType) => known.GetValueOrDefault(recordType) ?? sources.Select(source => source.Find(recordType)).FirstOrDefault(one => one is not null);
 
     /// <summary>The records of a task that this person may see. Nothing says that there are others.</summary>
     public IReadOnlyList<TaskRecord> OfTask(IDbConnection connection, TaskActor actor, int taskId)
