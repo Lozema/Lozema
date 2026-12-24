@@ -13,7 +13,7 @@ import type { PartData } from './page-data';
 import type { Example } from './samples';
 import { changesOf, valuesOf } from './shown';
 import { hear, inWords, plainOf, post, type Action, type ToFrame } from './messages';
-import { read, startOf } from './trial';
+import { read, startOf, settingsNow } from './trial';
 import { Try } from './tried';
 
 export const errorText = (language: Language) => (language === 'ar' ? 'هذه القيمة مستخدمة في سجل آخر' : 'Another record has this value');
@@ -70,7 +70,7 @@ function Scene({ example: Drawn, ...rest }: { example: Example } & Parameters<Ex
 }
 
 export function Stage({ data, example: Drawn }: { data: PartData; example: Example }) {
-  const address = useSyncExternalStore(follow, () => location.hash.slice(1));
+  const address = useSyncExternalStore(follow, settingsNow);
   const { language, direction, theme, density, state, content, given, heard } = read(address, startOf('ar'));
   const place = useRef<HTMLDivElement>(null);
   /* One state alone, with what a person does to reach it. */

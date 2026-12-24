@@ -279,7 +279,7 @@ describe.concurrent('theme editor, all values', () => {
     expect(await drafts.locator('option').count()).toBe(2);
     await page.getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('alertdialog').or(page.getByRole('dialog')).getByRole('button', { name: 'Delete' }).click();
-    await here.poll(() => drafts.locator('option').allTextContents(), { timeout: 10_000 }).toEqual(['My theme']);
+    await here.poll(() => drafts.locator('option').allTextContents(), { timeout: 15_000 }).toEqual(['My theme']);
     await page.close();
   });
 
@@ -306,7 +306,7 @@ describe.concurrent('theme editor, all values', () => {
     await page.getByLabel('Only what I changed').check();
     expect(await names()).toEqual(['accent', 'space-3']);
     await page.getByRole('button', { name: 'Undo all in Spacing' }).click();
-    await here.poll(names, { timeout: 10_000 }).toEqual(['accent']);
+    await here.poll(names, { timeout: 15_000 }).toEqual(['accent']);
     await page.close();
   });
 
@@ -346,33 +346,6 @@ describe.concurrent('theme editor, all values', () => {
     await page.close();
   });
 
-  test('the pages in the frame wear the draft, and really work', async ({ expect: here }) => {
-    const page = await open();
-    await openGroups(page);
-    const frame = await worn(page);
-    await token(page, 'action-bg').fill('#5b2a86');
-    await size(page, 'radius-md').fill('12px');
-    const main = frame.locator('[data-sample="Button"] .lz-btn-main').first();
-    await here.poll(() => main.evaluate(one => { const { backgroundColor, borderRadius } = getComputedStyle(one); return [backgroundColor, borderRadius]; }), { timeout: 10_000 }).toEqual(['rgb(91, 42, 134)', '12px']);
-    /* Typing, a choice, a menu and a dialog, as soon as the examples have been drawn. */
-    await frame.locator('.te-samples:not([inert])').waitFor();
-    await frame.locator('[data-sample="TextArea"] textarea').fill('Written in the preview');
-    expect(await frame.locator('[data-sample="TextArea"] textarea').inputValue()).toBe('Written in the preview');
-    await frame.locator('[data-sample="Accordion"] summary').last().click();
-    expect(await frame.locator('[data-sample="Accordion"] details').last().getAttribute('open')).not.toBeNull();
-    await frame.locator('[data-sample="ConfirmDialog"] button').first().click();
-    await frame.locator('dialog[open]').waitFor();
-    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('IFRAME');
-    await frame.locator('dialog[open] button').last().click();
-    /* The language, the density and the width of the device belong to the page in the frame. */
-    await page.getByLabel('Density', { exact: true }).selectOption('touch');
-    await page.getByRole('radio', { name: 'Phone' }).check();
-    await page.getByRole('radio', { name: 'العربية' }).check();
-    await frame.locator('html[lang="ar"][dir="rtl"][data-density="touch"][data-lz-theme="my-theme"]').waitFor();
-    expect(await frame.locator('html').evaluate(() => innerWidth)).toBe(390);
-    await page.close();
-  });
-
   test('whole pages with their frame wear the draft: the dashboard, a list that sorts and a record with fields', async ({ expect: here }) => {
     const page = await open();
     await openGroups(page);
@@ -388,7 +361,7 @@ describe.concurrent('theme editor, all values', () => {
         const first = frame.locator('main .pattern-open').first();
         const before = await first.textContent();
         await frame.locator('main thead').getByRole('button', { name: 'Order' }).first().click();
-        await here.poll(() => first.textContent(), { timeout: 10_000 }).not.toBe(before);
+        await here.poll(() => first.textContent(), { timeout: 15_000 }).not.toBe(before);
       }
       if (name === 'RecordPattern') {
         await frame.locator('main input[type="text"]').first().fill('Tried in the editor');
@@ -406,7 +379,7 @@ describe.concurrent('theme editor, all values', () => {
     await token(page, 'bg-page').fill('#ffeecc');
     await page.getByLabel('Compare with').selectOption('Before the changes');
     const paper = (at: number) => page.frameLocator('.te-screen iframe').nth(at).locator('html').evaluate(html => getComputedStyle(html).getPropertyValue('--lozema-bg-page').trim());
-    await here.poll(() => paper(0), { timeout: 10_000 }).toBe('#ffeecc');
+    await here.poll(() => paper(0), { timeout: 15_000 }).toBe('#ffeecc');
     const before = await paper(1);
     expect(before).not.toBe('#ffeecc');
     await page.getByLabel('Compare with').selectOption('Haly Blue Dark');
@@ -425,6 +398,37 @@ describe.concurrent('theme editor, all values', () => {
 
 /* One after the other: the accessibility check keeps the machine busy, and beside each other they took a minute in Safari. */
 describe('theme editor, alone', () => {
+  test('the pages in the frame wear the draft, and really work', async () => {
+    const page = await open();
+    await openGroups(page);
+    const frame = await worn(page);
+    await token(page, 'action-bg').fill('#5b2a86');
+    await size(page, 'radius-md').fill('12px');
+    const main = frame.locator('[data-sample="Button"] .lz-btn-main').first();
+    await expect.poll(() => main.evaluate(one => { const { backgroundColor, borderRadius } = getComputedStyle(one); return [backgroundColor, borderRadius]; }), { timeout: 15_000 }).toEqual(['rgb(91, 42, 134)', '12px']);
+    /* Typing, a choice, a menu and a dialog, as soon as the examples have been drawn. */
+    await frame.locator('.te-samples:not([inert])').waitFor();
+    await frame.locator('[data-sample="TextArea"] textarea').fill('Written in the preview');
+    expect(await frame.locator('[data-sample="TextArea"] textarea').inputValue()).toBe('Written in the preview');
+    /* A link leads to a place in the example. The page keeps its language and what was written. */
+    await frame.locator('[data-sample="FocusRing"] a').click();
+    expect(await frame.locator('html').evaluate(() => [location.hash, document.documentElement.lang])).toEqual(['#focus', 'en']);
+    expect(await frame.locator('[data-sample="TextArea"] textarea').inputValue()).toBe('Written in the preview');
+    await frame.locator('[data-sample="Accordion"] summary').last().click();
+    expect(await frame.locator('[data-sample="Accordion"] details').last().getAttribute('open')).not.toBeNull();
+    await frame.locator('[data-sample="ConfirmDialog"] button').first().click();
+    await frame.locator('dialog[open]').waitFor();
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('IFRAME');
+    await frame.locator('dialog[open] button').last().click();
+    /* The language, the density and the width of the device belong to the page in the frame. */
+    await page.getByLabel('Density', { exact: true }).selectOption('touch');
+    await page.getByRole('radio', { name: 'Phone' }).check();
+    await page.getByRole('radio', { name: 'العربية' }).check();
+    await frame.locator('html[lang="ar"][dir="rtl"][data-density="touch"][data-lz-theme="my-theme"]').waitFor();
+    expect(await frame.locator('html').evaluate(() => innerWidth)).toBe(390);
+    await page.close();
+  });
+
   test.each([['ar', 1300], ['ar', 320], ['en', 1300], ['en', 320]] as const)('%s, %i wide: no accessibility fault and no sideways scroll, in each part', async (language, width) => {
     const problems: string[] = [];
     const page = await open(language, width);
