@@ -1,7 +1,7 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
-import { call, open, settled, sql } from './app.ts';
+import { call, newPerson, open, settled, sql } from './app.ts';
 import { check } from './check.ts';
 
 /* TM-18.4: workflows, categories and own fields, and the values of these fields on a task. */
@@ -68,7 +68,9 @@ test('a workflow is copied, gets a status and a condition, and a removed status 
 }, 90_000);
 
 test('an own field is added and filled in on a task, and a category is replaced', async () => {
-  const page = await open(browser, 'app-en', '/tasks/settings?part=fields');
+  /* The fields of a task stand in tabs only in the usual layout, and another test file chooses the other one for its person. */
+  newPerson('own-fields', 'Person With Fields');
+  const page = await open(browser, 'own-fields', '/tasks/settings?part=fields');
   const errors = errorsOf(page);
   await page.getByRole('button', { name: 'New field' }).click();
   const editor = page.getByRole('dialog', { name: 'New field' });

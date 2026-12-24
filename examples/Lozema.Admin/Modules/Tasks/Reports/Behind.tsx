@@ -7,8 +7,8 @@ import { listTasks, type Task, type TaskListRequest, type TaskListResponse } fro
 import { DueText, Facts, number, PriorityMark, StatusBadge, TaskNumber, text as shared } from '../parts.tsx';
 
 const AT_ONCE = 50;
-/** One group of tasks: the others are folded. */
-export type GroupRequest = Pick<TaskListRequest, 'Filter' | 'EqualityFilter'> & { By: string; Folded: string[] };
+/** One group of tasks. */
+export type GroupRequest = Pick<TaskListRequest, 'Filter' | 'EqualityFilter'> & { By: string; Only: string };
 
 async function read(request: TaskListRequest | GroupRequest, Take: number): Promise<{ tasks: Task[]; total: number }> {
   const asked = { Sort: ['DueDate', 'TaskId'], ...request, Take };

@@ -104,7 +104,7 @@ export default function TaskPart({ of, answer, question }: { of: TaskPartKey; an
     if ('Groups' in answer) {
       const groups = answer.Groups as Group[];
       const asked = question as GroupRequest;
-      return <Groups groups={groups} open={group => setOpened({ title: `${title}: ${group.Name}`, request: { ...asked, Folded: groups.filter(one => one !== group).map(one => one.Key) } })} />;
+      return <Groups groups={groups} open={group => setOpened({ title: `${title}: ${group.Name}`, request: { ...asked, Only: group.Key } })} />;
     }
     const { Entities: tasks = [], TotalCount: total = 0 } = answer as ListResponse<Task>;
     return <Tasks of={of} tasks={tasks} total={total} open={() => setOpened({ title, request: question as TaskListRequest })} />;
