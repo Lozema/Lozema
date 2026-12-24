@@ -5,7 +5,7 @@ import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { placesInArabic } from '../../docs/theme-editor/places';
 import { sizes } from '../../docs/theme-editor/sizes';
-import { launch } from '../lib/browser.mjs';
+import { isChromium, launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { underlines } from '../lib/underlines.mjs';
@@ -41,7 +41,10 @@ const download = async (page: Page, name: string): Promise<string> => {
   return fs.readFileSync(await file.path(), 'utf8');
 };
 
-describe.concurrent('theme editor', () => {
+/* Each editor draws every component of the library. Firefox and WebKit draw on the processor on GitHub, and several editors at once leave a press waiting for
+   half a minute. So there they stand one after the other. */
+const group = isChromium ? describe.concurrent : describe;
+group('theme editor', () => {
   test('nothing in it is underlined', async () => {
     const page = await open();
     await openGroups(page);
@@ -155,7 +158,7 @@ const worn = async (page: Page, id = 'my-theme') => {
 };
 const importFile = (page: Page, text: string) => page.getByLabel('Theme file').setInputFiles({ name: 'theme.json', mimeType: 'application/json', buffer: Buffer.from(text) });
 
-describe.concurrent('theme editor, all values', () => {
+group('theme editor, all values', () => {
   test('every value on offer is used by a component', () => {
     const shipped = ['src/Lozema.Core/dist', 'src/Lozema.Bridge/dist'].flatMap(folder => fs.readdirSync(path.join(ROOT, folder), { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.css')).map(file => fs.readFileSync(path.join(ROOT, folder, file), 'utf8'))).join('\n');
     expect(sizes.map(one => one.name).filter(name => !new RegExp(`var\\(--lozema-${name}[,)]`).test(shipped))).toEqual([]);
@@ -279,7 +282,7 @@ describe.concurrent('theme editor, all values', () => {
     expect(await drafts.locator('option').count()).toBe(2);
     await page.getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('alertdialog').or(page.getByRole('dialog')).getByRole('button', { name: 'Delete' }).click();
-    await here.poll(() => drafts.locator('option').allTextContents(), { timeout: 10_000 }).toEqual(['My theme']);
+    await here.poll(() => drafts.locator('option').allTextContents(), { timeout: 15_000 }).toEqual(['My theme']);
     await page.close();
   });
 
@@ -306,7 +309,7 @@ describe.concurrent('theme editor, all values', () => {
     await page.getByLabel('Only what I changed').check();
     expect(await names()).toEqual(['accent', 'space-3']);
     await page.getByRole('button', { name: 'Undo all in Spacing' }).click();
-    await here.poll(names, { timeout: 10_000 }).toEqual(['accent']);
+    await here.poll(names, { timeout: 15_000 }).toEqual(['accent']);
     await page.close();
   });
 
@@ -323,6 +326,8 @@ describe.concurrent('theme editor, all values', () => {
 
   test.each(MODES)('one color for the brand gives a whole palette that is easy to read, and the colors of the states stay, %s', async mode => {
     const page = await open();
+    /* The colors are the point here. With every component beside them each step would draw all of those anew. */
+    await page.getByLabel('Page to show').selectOption('Button');
     for (const brand of ['#7a3db8', '#f2c200', '#0a5c2e']) {
       await page.getByLabel('Start from').selectOption(mode);
       const before = await page.evaluate(() => getComputedStyle(document.querySelector('.te-scope')!).getPropertyValue('--lozema-danger-text'));
@@ -346,32 +351,6 @@ describe.concurrent('theme editor, all values', () => {
     await page.close();
   });
 
-  test('the pages in the frame wear the draft, and really work', async ({ expect: here }) => {
-    const page = await open();
-    await openGroups(page);
-    const frame = await worn(page);
-    await token(page, 'action-bg').fill('#5b2a86');
-    await size(page, 'radius-md').fill('12px');
-    const main = frame.locator('[data-sample="Button"] .lz-btn-main').first();
-    await here.poll(() => main.evaluate(one => { const { backgroundColor, borderRadius } = getComputedStyle(one); return [backgroundColor, borderRadius]; }), { timeout: 10_000 }).toEqual(['rgb(91, 42, 134)', '12px']);
-    /* Typing, a choice, a menu and a dialog. */
-    await frame.locator('[data-sample="TextArea"] textarea').fill('Written in the preview');
-    expect(await frame.locator('[data-sample="TextArea"] textarea').inputValue()).toBe('Written in the preview');
-    await frame.locator('[data-sample="Accordion"] summary').last().click();
-    expect(await frame.locator('[data-sample="Accordion"] details').last().getAttribute('open')).not.toBeNull();
-    await frame.locator('[data-sample="ConfirmDialog"] button').first().click();
-    await frame.locator('dialog[open]').waitFor();
-    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('IFRAME');
-    await frame.locator('dialog[open] button').last().click();
-    /* The language, the density and the width of the device belong to the page in the frame. */
-    await page.getByLabel('Density', { exact: true }).selectOption('touch');
-    await page.getByRole('radio', { name: 'Phone' }).check();
-    await page.getByRole('radio', { name: 'العربية' }).check();
-    await frame.locator('html[lang="ar"][dir="rtl"][data-density="touch"][data-lz-theme="my-theme"]').waitFor();
-    expect(await frame.locator('html').evaluate(() => innerWidth)).toBe(390);
-    await page.close();
-  });
-
   test('whole pages with their frame wear the draft: the dashboard, a list that sorts and a record with fields', async ({ expect: here }) => {
     const page = await open();
     await openGroups(page);
@@ -387,7 +366,7 @@ describe.concurrent('theme editor, all values', () => {
         const first = frame.locator('main .pattern-open').first();
         const before = await first.textContent();
         await frame.locator('main thead').getByRole('button', { name: 'Order' }).first().click();
-        await here.poll(() => first.textContent(), { timeout: 10_000 }).not.toBe(before);
+        await here.poll(() => first.textContent(), { timeout: 15_000 }).not.toBe(before);
       }
       if (name === 'RecordPattern') {
         await frame.locator('main input[type="text"]').first().fill('Tried in the editor');
@@ -405,7 +384,7 @@ describe.concurrent('theme editor, all values', () => {
     await token(page, 'bg-page').fill('#ffeecc');
     await page.getByLabel('Compare with').selectOption('Before the changes');
     const paper = (at: number) => page.frameLocator('.te-screen iframe').nth(at).locator('html').evaluate(html => getComputedStyle(html).getPropertyValue('--lozema-bg-page').trim());
-    await here.poll(() => paper(0), { timeout: 10_000 }).toBe('#ffeecc');
+    await here.poll(() => paper(0), { timeout: 15_000 }).toBe('#ffeecc');
     const before = await paper(1);
     expect(before).not.toBe('#ffeecc');
     await page.getByLabel('Compare with').selectOption('Haly Blue Dark');
@@ -424,6 +403,39 @@ describe.concurrent('theme editor, all values', () => {
 
 /* One after the other: the accessibility check keeps the machine busy, and beside each other they took a minute in Safari. */
 describe('theme editor, alone', () => {
+  test('the pages in the frame wear the draft, and really work', async () => {
+    const page = await open();
+    await openGroups(page);
+    const frame = await worn(page);
+    await token(page, 'action-bg').fill('#5b2a86');
+    await size(page, 'radius-md').fill('12px');
+    const main = frame.locator('[data-sample="Button"] .lz-btn-main').first();
+    await expect.poll(() => main.evaluate(one => { const { backgroundColor, borderRadius } = getComputedStyle(one); return [backgroundColor, borderRadius]; }), { timeout: 15_000 }).toEqual(['rgb(91, 42, 134)', '12px']);
+    /* Typing, a choice, a menu and a dialog, as soon as the examples have been drawn. */
+    await frame.locator('.te-samples:not([inert])').waitFor();
+    /* Pressed first, as a person does: in Firefox the first field of a frame does not take the focus from the page around it without that. */
+    await frame.locator('[data-sample="TextArea"] textarea').click();
+    await frame.locator('[data-sample="TextArea"] textarea').fill('Written in the preview');
+    expect(await frame.locator('[data-sample="TextArea"] textarea').inputValue()).toBe('Written in the preview');
+    /* A link leads to a place in the example. The page keeps its language and what was written. */
+    await frame.locator('[data-sample="FocusRing"] a').click();
+    expect(await frame.locator('html').evaluate(() => [location.hash, document.documentElement.lang])).toEqual(['#focus', 'en']);
+    expect(await frame.locator('[data-sample="TextArea"] textarea').inputValue()).toBe('Written in the preview');
+    await frame.locator('[data-sample="Accordion"] summary').last().click();
+    expect(await frame.locator('[data-sample="Accordion"] details').last().getAttribute('open')).not.toBeNull();
+    await frame.locator('[data-sample="ConfirmDialog"] button').first().click();
+    await frame.locator('dialog[open]').waitFor();
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('IFRAME');
+    await frame.locator('dialog[open] button').last().click();
+    /* The language, the density and the width of the device belong to the page in the frame. */
+    await page.getByLabel('Density', { exact: true }).selectOption('touch');
+    await page.getByRole('radio', { name: 'Phone' }).check();
+    await page.getByRole('radio', { name: 'العربية' }).check();
+    await frame.locator('html[lang="ar"][dir="rtl"][data-density="touch"][data-lz-theme="my-theme"]').waitFor();
+    expect(await frame.locator('html').evaluate(() => innerWidth)).toBe(390);
+    await page.close();
+  });
+
   test.each([['ar', 1300], ['ar', 320], ['en', 1300], ['en', 320]] as const)('%s, %i wide: no accessibility fault and no sideways scroll, in each part', async (language, width) => {
     const problems: string[] = [];
     const page = await open(language, width);

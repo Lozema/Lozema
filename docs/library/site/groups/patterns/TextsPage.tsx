@@ -1,9 +1,10 @@
 /** @jsxImportSource react */
+/* oxlint-disable react/no-unstable-nested-components -- the cells of a table are functions that return a part of a row, not components */
 import { matches } from '@lozema/core';
 import { Badge, Button, Dialog, EmptyState, FilterBar, Field, PageHeader, ProgressBar, Select, showToast, SidePanel, TranslationFields } from '@lozema/react';
+import { SimpleTable } from '@lozema/react/simple-table';
 import { useState } from 'react';
 import { PageState, type PatternProps } from './PageState';
-import { Table } from './Table';
 import { useNumber, wait } from './words';
 
 interface Text { key: string; values: Record<string, string> }
@@ -68,9 +69,9 @@ export function TextsPage({ t, state = 'ready' }: PatternProps) {
             <Field label={t('العرض', 'Show')}><Select value={show} onChange={setShow} placeholder={t('كل النصوص', 'All texts')} items={[{ value: 'missing', text: t('الناقصة فقط', 'Missing only') }]} /></Field>
           </FilterBar>
           {shown.length ? (
-            <Table label={t('النصوص', 'Texts')} rows={shown} rowId={({ key }) => key} columns={[
-              { id: 'key', title: t('المفتاح', 'Key'), render: text => <button type="button" className="pattern-open" aria-haspopup="dialog" onClick={() => { setErrors({}); setEdited(text); }}><bdi className="lz-ltr">{text.key}</bdi></button> },
-              ...languages.map(({ id, name, dir }) => ({ id, title: name, render: ({ values }: Text) => (values[id] ? <span lang={id} dir={dir}>{values[id]}</span> : <Badge tone="warning">{t('ناقص', 'Missing')}</Badge>) })),
+            <SimpleTable label={t('النصوص', 'Texts')} rows={shown} rowId={({ key }) => key} rowName={({ key }) => key} columns={[
+              { id: 'key', title: t('المفتاح', 'Key'), cell: text => <button type="button" className="pattern-open" aria-haspopup="dialog" onClick={() => { setErrors({}); setEdited(text); }}><bdi className="lz-ltr">{text.key}</bdi></button> },
+              ...languages.map(({ id, name, dir }) => ({ id, title: name, cell: ({ values }: Text) => (values[id] ? <span lang={id} dir={dir}>{values[id]}</span> : <Badge tone="warning">{t('ناقص', 'Missing')}</Badge>) })),
             ]} />
           ) : <EmptyState kind="noResults" />}
         </div>

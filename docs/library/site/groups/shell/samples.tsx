@@ -47,8 +47,8 @@ const MobileDrawer: Example = ({ t, values }) => (
   <Frame t={t} current="orders" open={values['open'] ? 'drawer' : undefined}><Orders t={t} /></Frame>
 );
 
-const SkipLink: Example = ({ t }) => (
-  <Frame t={t} current="orders">
+const SkipLink: Example = ({ t, values }) => (
+  <Frame t={t} current="orders" open={values['focused'] ? 'skip' : undefined}>
     <Callout title={t('اضغط Tab وأنت في أول الصفحة ليظهر الرابط، ثم Enter لينتقل التركيز إلى هنا.', 'Press Tab at the start of the page to see the link, then Enter to move the focus here.')} />
     <Orders t={t} />
   </Frame>
@@ -60,11 +60,13 @@ const LanguageSwitch: Example = ({ t, values }) => <Frame t={t} current="orders"
 
 const ThemeSwitch: Example = ({ t, values }) => <Frame t={t} current="orders" open={values['open'] ? 'looks' : undefined}><Orders t={t} /></Frame>;
 
+const QuickSearch: Example = ({ t, values }) => <Frame t={t} current="orders" open={values['open'] ? 'search' : undefined} records={values['records'] as 'found'}><Orders t={t} /></Frame>;
+
 const NotificationCenter: Example = ({ t, values }) => <Frame t={t} current="orders" open={values['open'] ? 'notices' : undefined} unread={Number(values['unread'])} noNotices={Boolean(values['empty'])}><Orders t={t} /></Frame>;
 
 /* Their code is the markup of a server, see code.mjs. So the build must not cut React code from here. */
 export { AppShell, HeaderBar, Sidebar, IconRail, MobileDrawer,
-  SkipLink, UserMenu, LanguageSwitch, ThemeSwitch, NotificationCenter };
+  SkipLink, UserMenu, LanguageSwitch, ThemeSwitch, QuickSearch, NotificationCenter };
 
 /* ---------- navigation inside a page ---------- */
 export const VerticalTabs: Sample = ({ t }) => {
@@ -119,5 +121,5 @@ export const FieldAddons: Sample = ({ t }) => {
   );
 };
 
-const PropertyForm: Sample = ({ t }) => <ServerForm t={t} />;
+const PropertyForm: Example = ({ t, values }) => <ServerForm key={JSON.stringify(values)} t={t} isTracked={values['tracked'] !== false} isLocked={Boolean(values['locked'])} />;
 export { PropertyForm };

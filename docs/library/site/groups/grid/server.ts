@@ -70,6 +70,9 @@ const TAKES = 250;
 /** Answers the requests of the list `Library/Order` in place of a server, after a moment. With the state `error` it fails the first time. Returns how to stop. */
 export const playServer = (orders: readonly Order[], state: State): (() => void) => {
   const { fetch: real } = window;
+  /* The framework reports a question that was taken back for a newer one as a promise that failed. That is no error; every other one stays in sight. */
+  const hush = (event: PromiseRejectionEvent) => { if ((event.reason as { kind?: string } | null)?.kind === 'abort') event.preventDefault(); };
+  window.addEventListener('unhandledrejection', hush);
   /* The list and the message above it ask once each. The next one, from "Try again", is answered. */
   let failures = state === 'error' ? 2 : 0;
   const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -77,12 +80,12 @@ export const playServer = (orders: readonly Order[], state: State): (() => void)
   window.fetch = async (address, options) => {
     const [, action] = /\/Library\/Order\/(\w+)$/.exec(String(address)) ?? [];
     if (!action) return real(address, options);
-    /* A question that was taken back fails, as it does in a browser. Without an answer the framework would keep its layer over the page. */
+    /* A question that was taken back ends at once with an error, as in the browser's own `fetch`, and so does one that is open when the list goes. Without that the framework waits for ever, and its invisible layer over the page stops every click. */
     await new Promise<void>((done, fail) => {
-      const takeBack = () => fail(new DOMException('Taken back', 'AbortError'));
+      const taken = () => fail(new DOMException('The question was taken back.', 'AbortError'));
       const signals = [ending.signal, ...(options?.signal ? [options.signal] : [])];
-      if (signals.some(one => one.aborted)) takeBack();
-      for (const signal of signals) signal.addEventListener('abort', takeBack, { once: true });
+      if (signals.some(one => one.aborted)) return taken();
+      for (const signal of signals) signal.addEventListener('abort', taken, { once: true });
       if (state !== 'loading') setTimeout(done, TAKES);
     });
     if (failures) {
@@ -98,5 +101,7 @@ export const playServer = (orders: readonly Order[], state: State): (() => void)
   return () => {
     window.fetch = real;
     ending.abort();
+    /* A list that goes takes its last question back, and that is reported a moment later. */
+    setTimeout(() => window.removeEventListener('unhandledrejection', hush), 0);
   };
 };

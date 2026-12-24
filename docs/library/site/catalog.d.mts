@@ -12,7 +12,7 @@ export interface CatalogPart extends Both {
   frame?: boolean;
   framework?: boolean;
   tall?: boolean;
-  controls?: { name: string; kind: 'boolean' | 'choice' | 'string' | 'number'; values?: (string | number)[]; start: string | number | boolean; words: [ar: string, en: string] }[];
+  controls?: { name: string; kind: 'boolean' | 'choice' | 'string' | 'number'; values?: (string | number)[]; start: string | number | boolean; words: [ar: string, en: string]; /** Seen only after a press, so no still picture of it is drawn. */ still?: false }[];
   /** The table of properties of something that has no types to read: attributes, methods of C#, options of a widget. */
   api?: { name: string; type: string; initial?: string; required?: boolean; event?: boolean; words: [ar: string, en: string] }[];
   permissions?: [ar: string, en: string];

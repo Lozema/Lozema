@@ -2,7 +2,8 @@
 /* The frame of an admin page around an example: header, side menu, drawer and content, as src/Lozema.Core/components/shell/shell.md asks for.
    The markup is the one a server writes. Nothing in it leaves the page: links stay, forms are not sent, and the theme and the side menu
    that somebody chose for this site are not touched. */
-import { formatAgo, formatNumber, startShell, type IconName } from '@lozema/core';
+import { formatAgo, formatNumber, matches, startShell, type IconName } from '@lozema/core';
+import type { FoundGroup } from '@lozema/core/search';
 import { Badge, Icon, showToast, useReader } from '@lozema/react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { dates } from '../../dates';
@@ -53,10 +54,12 @@ export interface FrameProps {
   /** How many notices are unread. */
   unread?: number | undefined;
   /** What stands open when the example starts. */
-  open?: 'languages' | 'looks' | 'notices' | 'account' | 'drawer' | undefined;
+  open?: 'languages' | 'looks' | 'notices' | 'account' | 'drawer' | 'search' | 'skip' | undefined;
   /** Pages that this person may not open are not in the menu at all. */
   without?: readonly PageId[] | undefined;
   search?: boolean | undefined;
+  /** What the server answers when the quick search asks for records. Without it, pages and commands are found. */
+  records?: 'found' | 'slow' | 'failed' | undefined;
   noNotices?: boolean | undefined;
   children: ReactNode;
 }
@@ -89,15 +92,33 @@ const markTheme = () => {
   for (const button of document.querySelectorAll<HTMLElement>('[data-lz-choose-theme]')) button.setAttribute('aria-pressed', String(button.dataset['lzChooseTheme'] === shown));
 };
 
-const useShell = ({ t, side, open }: Pick<FrameProps, 't' | 'open'> & { side: 'open' | 'closed' | 'none' }) => {
+/* In the place of the server: the pages of the menu and four invented records. */
+const records: readonly { title: Both; detail?: string; where: Both; url: string; icon: IconName }[] = [
+  { title: ['شركة النور للتجارة', 'Al Noor Trading'], detail: '10760', where: ['طلب، قيد التجهيز', 'Order, processing'], url: '#order-10760', icon: 'cart' },
+  { title: ['مؤسسة البيان', 'Albayan Company'], detail: '10761', where: ['طلب، تم الشحن', 'Order, shipped'], url: '#order-10761', icon: 'cart' },
+  { title: ['كرسي مكتب بظهر شبكي', 'Office chair with a mesh back'], detail: 'CH-204', where: ['منتج، نفد المخزون', 'Product, out of stock'], url: '#product-204', icon: 'box' },
+  { title: ['مكتب خشب بلوط', 'Oak desk'], detail: 'DS-118', where: ['منتج', 'Product'], url: '#product-118', icon: 'box' },
+];
+const answerOf = async (query: string, t: Words, how: 'found' | 'slow' | 'failed'): Promise<FoundGroup[]> => {
+  const pages = menu.flatMap(({ title, pages: all }) => all.map(page => ({ ...page, section: title }))).filter(({ name, words }) => matches(query, ...name, words ?? ''));
+  if (how === 'slow') await new Promise(done => { setTimeout(done, 2000); });
+  if (how === 'failed') throw new Error('The server did not answer');
+  return [
+    { name: t('الصفحات', 'Pages'), items: pages.map(({ id, icon, name, section }) => ({ title: t(...name), other: t(name[1], name[0]), url: `#${id}`, icon, ...(section ? { where: t(...section) } : {}) })) },
+    { name: t('السجلات', 'Records'), items: records.filter(({ title, detail }) => matches(query, ...title, detail ?? '')).map(({ title, where, ...one }) => ({ ...one, title: t(...title), other: t(title[1], title[0]), where: t(...where) })) },
+  ];
+};
+
+const useShell = ({ t, side, open, records: how }: Pick<FrameProps, 't' | 'open' | 'records'> & { side: 'open' | 'closed' | 'none' }) => {
   const words = useRef(t);
-  useEffect(() => { words.current = t; });
+  const server = useRef(how);
+  useEffect(() => { words.current = t; server.current = how; });
   useEffect(() => {
     const root = document.documentElement;
     const theme = root.dataset['lzTheme'];
     document.body.classList.add('lz-app');
     const giveBack = keepCookies();
-    const stop = startShell();
+    const stop = startShell(server.current ? { search: { find: query => answerOf(query, words.current, server.current ?? 'found'), suggest: () => [words.current('الطلبات', 'orders'), '10760'] } } : {});
     /* The start of the frame shows the saved theme of the site. This page shows the one it was asked for. */
     if (theme) root.dataset['lzTheme'] = theme;
     markTheme();
@@ -127,22 +148,27 @@ const useShell = ({ t, side, open }: Pick<FrameProps, 't' | 'open'> & { side: 'o
   }, [side]);
   useEffect(() => {
     if (!open) return undefined;
-    const button = document.querySelector<HTMLElement>(open === 'drawer' ? '.lz-top [data-lz-toggle-side]' : `[popovertarget="frame-${open}"]`);
+    if (open === 'skip') {
+      const link = document.querySelector<HTMLElement>('.lz-skip');
+      link?.focus();
+      return () => link?.blur();
+    }
+    const button = document.querySelector<HTMLElement>(open === 'drawer' ? '.lz-top [data-lz-toggle-side]' : open === 'search' ? '[data-lz-search]' : `[popovertarget="frame-${open}"]`);
     button?.click();
     return () => {
-      if (open === 'drawer') document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+      if (open === 'drawer' || open === 'search') document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
       else document.getElementById(`frame-${open}`)?.hidePopover();
     };
   }, [open]);
 };
 
-export function Frame({ t, current, side = 'open', sections = true, unread = 3, open, without = [], search = true, noNotices = false, children }: FrameProps) {
+export function Frame({ t, current, side = 'open', sections = true, unread = 3, open, without = [], search = true, records: answers, noNotices = false, children }: FrameProps) {
   const reader = useReader();
   const allowed = menu.map(section => ({ ...section, pages: section.pages.filter(({ id }) => !without.includes(id as PageId)) })).filter(({ pages }) => pages.length > 0);
   const withPanel = allowed.filter(({ title }) => title);
   const isHere = ({ pages }: { pages: readonly MenuPage[] }) => pages.some(({ id }) => id === current);
   const shown = withPanel.find(isHere) ?? withPanel[0];
-  useShell({ t, side: sections && !withPanel.some(isHere) ? 'none' : side, open });
+  useShell({ t, side: sections && !withPanel.some(isHere) ? 'none' : side, open, records: answers });
   const frameButton = 'lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn';
   const languages = (
     <form method="post" action="/account/language">

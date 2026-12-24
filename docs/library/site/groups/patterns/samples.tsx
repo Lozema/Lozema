@@ -37,7 +37,7 @@ export const UsersPattern: Example = inFrame(UsersPage, 'users');
 export const RolesPattern: Example = inFrame(RolesPage, 'roles');
 export const TextsPattern: Example = inFrame(TextsPage, 'texts');
 export const AuditPattern: Example = inFrame(AuditPage, 'audit');
-export const SignInPattern: Example = ({ t }) => <SignInPage t={t} onLanguage={() => chooseLanguage(t('en', 'ar'))} />;
+export const SignInPattern: Example = ({ t, values }) => <SignInPage key={String(values['step'])} t={t} start={values['step'] as 'password'} onLanguage={() => chooseLanguage(t('en', 'ar'))} />;
 export const SecondFactorPattern: Example = inFrame(SecondFactorPage, 'account');
 export const AccountPattern: Example = inFrame(AccountPage, 'account');
 export const ReportPattern: Example = inFrame(ReportPage, 'reports');

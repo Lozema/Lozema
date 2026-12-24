@@ -112,6 +112,6 @@
   </div>
   <main class="lz-main" id="main" tabindex="-1">
     @ViewData["Body"]
-    <footer class="host-version"><small dir="ltr">Lozema @LozemaBuild.Of(typeof(AdminHost).Assembly)</small></footer>
+    <footer class="lz-footer lz-small lz-muted host-version"><span>Lozema</span><span>@ShellTexts.Version.ToString(Texts) <bdi class="lz-num lz-ltr">@LozemaBuild.Of(typeof(AdminHost).Assembly)</bdi></span></footer>
   </main>
 </div>

@@ -6,7 +6,7 @@ import * as plays from './play';
 import * as own from './samples';
 import * as scenes from './scenes';
 import { useTell } from './tried';
-import type { Example, HtmlSample, Sample } from './samples';
+import type { Example, HtmlSample } from './samples';
 
 const samples = { ...scenes, ...own, ...inFolders } as unknown as Record<string, Example | HtmlSample>;
 
@@ -40,4 +40,4 @@ export const sampleOf = (name: string): Example => {
 };
 
 /** The one that the playground changes: one component, not several beside each other. */
-export const exampleOf = (name: string): Example => (plays as Record<string, Sample>)[name] ?? sampleOf(name);
+export const exampleOf = (name: string): Example => (plays as unknown as Record<string, Example>)[name] ?? sampleOf(name);

@@ -307,7 +307,7 @@ export const startShell = (options: { search?: SearchOptions } = {}): (() => voi
       hideTip();
       /* A list that closes gives the focus back while it is still closing, and the browser refuses to open anything until it is done. */
       showing = requestAnimationFrame(() => {
-        if (!icon.isConnected || listOf(icon)?.matches(':popover-open')) return;
+        if (!icon.checkVisibility() || listOf(icon)?.matches(':popover-open')) return;
         tip.textContent = icon.getAttribute('aria-label') ?? words?.textContent ?? '';
         (icon.closest('dialog') ?? document.body).append(tip);
         tip.showPopover();
@@ -326,6 +326,8 @@ export const startShell = (options: { search?: SearchOptions } = {}): (() => voi
   }, { signal });
   document.addEventListener('focusin', showTip, { signal });
   document.addEventListener('click', hideTip, { signal });
+  /* In a narrower window the icon moves or is gone, and its name would cover something else. */
+  window.addEventListener('resize', hideTip, { signal });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') hideTip();
   }, { signal });

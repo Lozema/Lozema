@@ -274,6 +274,13 @@ describe.each(LANGUAGES)('%s', lang => {
     };
     const audit = await visit('/audit');
     expect.soft(await rows(audit), 'audit log at 1280 x 760').toBeGreaterThanOrEqual(12);
+    /* The filters enter the head after the first drawing. The rows must not reach over the frame of the list then. */
+    await audit.locator('.host-column-filter button').first().waitFor();
+    await expect.poll(() => audit.evaluate(() => {
+      const view = document.querySelector('.slick-row')!.closest('.slick-viewport')!;
+      return Math.round(view.getBoundingClientRect().bottom - view.closest('.grid-container')!.getBoundingClientRect().bottom);
+    })).toBeLessThanOrEqual(1);
+    expect.soft(await rows(audit), 'audit log with the filters in its head').toBeGreaterThanOrEqual(12);
     await audit.context().close();
     const orders = await visit('/orders', at(1920, 1080));
     expect.soft(await rows(orders), 'orders at 1920 x 1080').toBeGreaterThanOrEqual(21);

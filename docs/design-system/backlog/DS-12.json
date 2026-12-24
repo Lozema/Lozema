@@ -16,7 +16,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
@@ -135,15 +135,16 @@
         "verified": "open"
       },
       "pull_requests": [
-        204
+        204,
+        208
       ],
       "evidence": [
         "src/Lozema.React/extras/Footer.tsx",
-        "tests/browser/extras.test.ts"
+        "tests/browser/extras.test.ts",
+        "examples/Lozema.Admin/Host/Views/_Shell.cshtml",
+        "tests/app/header.test.ts"
       ],
-      "left": [
-        "The frame of the application does not use it yet"
-      ]
+      "left": []
     }
   ]
 }

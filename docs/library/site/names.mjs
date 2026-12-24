@@ -8,7 +8,6 @@ const own = {
   Icon: ['LZ-FND-04', 'svg symbols glyph رموز'],
   Print: ['LZ-FND-10', 'paper pdf ورق'],
   LozemaProvider: ['LZ-FND-08', 'provider context rtl ltr locale direction i18n digits hijri اتجاه أرقام'],
-  QuickSearch: ['LZ-OVL-09', 'command palette spotlight ctrl k أوامر'],
   PageHeader: ['LZ-NAV-10', 'title heading عنوان'],
   Breadcrumb: ['LZ-NAV-07', 'path trail خبز'],
   Tabs: ['LZ-NAV-08', 'vertical tabs tablist علامات تبويب'],
@@ -129,13 +128,10 @@ const own = {
   PivotTable: ['LZ-GRD-19', 'cross tab summary group ملخص'],
 };
 
-/** Entries of the inventory that a page is found by, but whose own example is still missing. */
-const withoutExample = { QuickSearch: ['LZ-OVL-09'] };
-
 const inFolders = (await fromGroups('catalog.mjs', 'groups')).flatMap(({ value }) => value.flatMap(group => group.parts));
 export const otherNames = { ...own, ...Object.fromEntries(inFolders.map(({ name, ids = '', words = '' }) => [name, [ids, words]])) };
 /** Entries of the inventory (study/v1/results/component-specs) that have a working example on the page. */
 export const covers = {
-  ...Object.fromEntries(Object.entries(own).map(([name, [ids]]) => [name, ids.split(' ').filter(id => id && !withoutExample[name]?.includes(id))])),
+  ...Object.fromEntries(Object.entries(own).map(([name, [ids]]) => [name, ids.split(' ').filter(Boolean)])),
   ...Object.fromEntries(inFolders.map(one => [one.name, one.covers ?? []])),
 };

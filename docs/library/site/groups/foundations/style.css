@@ -23,6 +23,8 @@
 .fnd-runner { inline-size: var(--lozema-space-8); block-size: var(--lozema-space-8); margin-inline-start: 0; border-radius: var(--lozema-radius-md); background: var(--lozema-accent); transition: margin-inline-start var(--lozema-motion-base) var(--lozema-motion-ease-out); }
 .fnd-fast { transition-duration: var(--lozema-motion-fast); }
 .fnd-slow { transition-duration: var(--lozema-motion-slow); }
+/* What happens by itself for people who ask their device for less motion. */
+.fnd-still .fnd-runner { transition: none; }
 .fnd-moved .fnd-runner { margin-inline-start: calc(100% - var(--lozema-space-8)); }
 .fnd-place { min-block-size: 4rem; padding: var(--lozema-space-2) 0; text-align: center; border: var(--lozema-line) var(--lozema-border-default); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-selected); }
 .fnd-place.lz-card { padding: var(--lozema-space-2); text-align: start; background: var(--lozema-bg-surface); }

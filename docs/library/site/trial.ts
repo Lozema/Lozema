@@ -76,3 +76,11 @@ export const read = (text: string, start: Trial): Trial => {
     heard: (words.get('hear') ?? '').split(',').filter(name => /^on[A-Z]\w*$/.test(name)),
   };
 };
+
+let ours = '';
+/** The settings in the address of a frame. A link inside an example, such as `#order`, changes the address too, but it must not take the language and the theme away. */
+export const settingsNow = (): string => {
+  const text = location.hash.slice(1);
+  if (text === 'usual' || text.includes('=')) ours = text;
+  return ours;
+};

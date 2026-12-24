@@ -87,7 +87,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
-  test('a text area grows up to its limit and never cuts a pasted text', async () => {
+  test('a text area grows up to its limit and never cuts a pasted text', async ({ expect: within }) => {
     const page = await open(lang);
     const notes = page.getByRole('textbox', { name: w.notes, exact: true });
     const height = () => notes.evaluate(e => e.clientHeight);
@@ -99,9 +99,9 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await notes.fill('1\n2\n3\n4\n5\n6\n7\n8\n9');
     expect([before < five, five < six, await height(), await notes.evaluate(e => e.scrollHeight > e.clientHeight)]).toEqual([true, true, six, true]);
     await notes.fill('x'.repeat(58));
-    expect(await page.locator('.lz-field-count output').textContent()).toBe(w.left);
+    await within.poll(() => page.locator('.lz-field-count output').textContent()).toBe(w.left);
     await notes.fill('x'.repeat(65));
-    expect([(await notes.inputValue()).length, await notes.getAttribute('aria-invalid')]).toEqual([65, 'true']);
+    await within.poll(async () => [(await notes.inputValue()).length, await notes.getAttribute('aria-invalid')]).toEqual([65, 'true']);
     expect(await description(notes)).toContain(w.over);
     await page.close();
   });

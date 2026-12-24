@@ -61,6 +61,17 @@ both('the list of orders, %s', lang => {
     await page.close();
   });
 
+  test('can be pressed after a question was taken back for a newer one', async ({ expect: is }) => {
+    const { page, problems } = await open(lang, 'DataGrid');
+    await page.locator(row).first().waitFor();
+    await page.locator('.slick-header-column[data-id="total"]').evaluate((head: HTMLElement) => { head.click(); head.click(); });
+    await page.locator('.slick-header-column[data-id="total"] .slick-sort-indicator-desc').waitFor();
+    await is.poll(() => page.locator('.blockOverlay').count()).toBe(0);
+    await page.locator('.slick-row[role] [aria-expanded="false"]').first().click({ timeout: 5000 });
+    is(problems).toEqual([]);
+    await page.close();
+  });
+
   test('sorts, searches and pages 100,000 orders of its own without a server', async ({ expect: is }) => {
     const { page, problems } = await open(lang, 'DataGrid', { data: 'local', rows: '100000' });
     const asked: string[] = [];
@@ -68,7 +79,8 @@ both('the list of orders, %s', lang => {
     await page.locator(row).first().waitFor();
     is(await page.locator('.slick-row').count()).toBeLessThan(60);
     await page.getByRole('searchbox').fill('LZ-100421');
-    await is.poll(() => page.locator('.slick-row[role]').count(), { timeout: 10_000 }).toBeLessThan(15);
+    /* That it comes, not how fast: on a full machine Safari's engine needed more than 10 seconds. The speed has limits of its own in tests/budgets/grid-limits.mjs. */
+    await is.poll(() => page.locator('.slick-row[role]').count(), { timeout: 30_000 }).toBeLessThan(15);
     is(await code(page, 0).innerText()).toContain('LZ-100421');
     is(asked).toEqual([]);
     is(problems).toEqual([]);

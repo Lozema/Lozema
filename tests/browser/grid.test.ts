@@ -62,6 +62,28 @@ async function open(lang: Lang, setup: Setup = {}, viewport = { width: 1280, hei
 }
 const attribute = (page: Page, selector: string, name: string) => page.locator(selector).first().getAttribute(name);
 
+test.concurrent('a head that grows after the first drawing takes its room from the rows, and gives it back', async () => {
+  const page = await open('ar');
+  const over = () => page.evaluate(() => {
+    const bottom = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().bottom;
+    return Math.round(bottom('.slick-footerrow') - bottom('.slick-container'));
+  });
+  const before = await over();
+  const rows = () => page.evaluate(() => document.querySelector('.slick-row[role]')!.closest<HTMLElement>('.slick-viewport')!.offsetHeight);
+  const height = await rows();
+  await page.locator('.slick-header-column').first().evaluate(head => {
+    const filter = document.createElement('span');
+    filter.className = 'test-filter';
+    filter.style.cssText = 'display: block; block-size: 60px';
+    head.append(filter);
+  });
+  await expect.poll(rows).toBeLessThan(height - 20);
+  expect(await over()).toBe(before);
+  await page.locator('.test-filter').evaluate(filter => { filter.remove(); });
+  await expect.poll(rows).toBe(height);
+  await page.close();
+});
+
 for (const { lang } of LANGUAGES)
   for (const pinned of [false, true]) {
     const name = `${lang}${pinned ? ', first column pinned' : ''}`;

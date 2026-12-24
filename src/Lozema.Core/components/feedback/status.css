@@ -43,12 +43,16 @@
   border-radius: var(--lozema-radius-full);
   background: var(--lozema-text-muted);
 }
+/* The colors of a bar too, see bar.css. */
+.lz-bar-ok::before,
 .lz-dot-success::before {
   background: var(--lozema-success-text);
 }
+.lz-bar-warn::before,
 .lz-dot-warning::before {
   background: var(--lozema-warning-solid);
 }
+.lz-bar-bad::before,
 .lz-dot-danger::before {
   background: var(--lozema-danger-text);
 }

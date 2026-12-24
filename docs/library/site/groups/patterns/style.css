@@ -6,27 +6,7 @@
 .pattern-row > p { margin: 0; }
 .pattern-end { justify-content: space-between; }
 
-/* A short table. Below 768 pixels each row is a card. */
-.pattern-table { inline-size: 100%; border-collapse: collapse; background: var(--lozema-bg-surface); }
-.pattern-table :is(th, td) { padding: var(--lozema-space-2) var(--lozema-space-3); border-block-end: 1px solid var(--lozema-border-subtle); font-weight: 400; text-align: start; vertical-align: middle; overflow-wrap: anywhere; }
-.pattern-table thead th { color: var(--lozema-text-secondary); font-weight: 600; }
-.pattern-table .pattern-number { text-align: end; }
-.pattern-table .pattern-check { inline-size: var(--lozema-space-8); }
-.pattern-table tbody tr:hover { background: var(--lozema-bg-subtle); }
-.pattern-table tbody tr:is([data-chosen], [aria-current]) { background: var(--lozema-bg-selected); }
-.pattern-label { display: none; }
-.pattern-sort, .pattern-open { display: inline-flex; align-items: center; gap: var(--lozema-space-1); min-block-size: var(--lozema-target-min); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.pattern-open { color: var(--lozema-text-link); font-weight: 500; }
-@media (max-width: 767px) {
-  .pattern-table, .pattern-table > tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-3); }
-  .pattern-table { background: none; }
-  .pattern-table > thead { display: none; }
-  .pattern-table tr { display: grid; grid-template-columns: minmax(0, 1fr); padding: var(--lozema-space-3); border: 1px solid var(--lozema-border-subtle); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-surface); }
-  .pattern-table :is(th, td), .pattern-table .pattern-number { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--lozema-space-1) var(--lozema-space-3); padding: var(--lozema-space-1) 0; border: 0; }
-  .pattern-table :is(th, td) > * { min-inline-size: 0; max-inline-size: 100%; }
-  .pattern-table .pattern-check { inline-size: auto; }
-  .pattern-label { display: inline; color: var(--lozema-text-secondary); }
-}
+.pattern-open { display: inline-flex; align-items: center; min-block-size: var(--lozema-target-min); padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; font-weight: 500; text-align: start; cursor: pointer; }
 
 /* Dashboard and its editor. */
 .pattern-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--lozema-space-4); margin: 0; padding: 0; list-style: none; }

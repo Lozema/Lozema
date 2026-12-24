@@ -1,11 +1,12 @@
 /** @jsxImportSource react */
+/* oxlint-disable react/no-unstable-nested-components -- the cells of a table are functions that return a part of a row, not components */
 import { matches } from '@lozema/core';
 import { Badge, Button, DateRangePicker, EmptyState, Field, FilterBar, PageHeader, Select, showToast, SidePanel, ValueChange, type DateRange, type Tone, type ValueChangeProps } from '@lozema/react';
 import { KeyValueList } from '@lozema/react/content';
+import { SimpleTable } from '@lozema/react/simple-table';
 import { useState } from 'react';
 import { Moment, PageState, type PatternProps } from './PageState';
 import { allPeople } from './people';
-import { Table } from './Table';
 import { useNumber, type Both, type Words } from './words';
 
 type Action = 'added' | 'changed' | 'deleted';
@@ -49,11 +50,11 @@ export function AuditPage({ t, state = 'ready' }: PatternProps) {
             <Field label={t('الفترة', 'Period')} group><DateRangePicker value={days} onChange={setDays} /></Field>
           </FilterBar>
           {shown.length ? (
-            <Table label={t('التغييرات', 'Changes')} rows={shown} rowId={({ id }) => id} columns={[
-              { id: 'record', title: t('السجل', 'Record'), render: entry => <button type="button" className="pattern-open" aria-haspopup="dialog" onClick={() => setOpen(entry)}><bdi>{t(...entry.record)}</bdi></button> },
-              { id: 'action', title: t('الإجراء', 'Action'), render: entry => <Badge tone={actions[entry.action].tone}>{t(...actions[entry.action].name)}</Badge> },
-              { id: 'person', title: t('الشخص', 'Person'), render: entry => <bdi>{nameOf(t, entry.person)}</bdi> },
-              { id: 'time', title: t('الوقت', 'Time'), render: entry => <Moment value={entry.time} /> },
+            <SimpleTable label={t('التغييرات', 'Changes')} rows={shown} rowId={({ id }) => id} rowName={({ record }) => t(...record)} columns={[
+              { id: 'record', title: t('السجل', 'Record'), cell: entry => <button type="button" className="pattern-open" aria-haspopup="dialog" onClick={() => setOpen(entry)}><bdi>{t(...entry.record)}</bdi></button> },
+              { id: 'action', title: t('الإجراء', 'Action'), cell: entry => <Badge tone={actions[entry.action].tone}>{t(...actions[entry.action].name)}</Badge> },
+              { id: 'person', title: t('الشخص', 'Person'), cell: entry => <bdi>{nameOf(t, entry.person)}</bdi> },
+              { id: 'time', title: t('الوقت', 'Time'), cell: entry => <Moment value={entry.time} /> },
             ]} />
           ) : <EmptyState kind="noResults" action={<Button onClick={clear}>{t('مسح المرشحات', 'Clear filters')}</Button>} />}
         </div>

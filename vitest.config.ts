@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 const GRID = 'tests/browser/grid.test.ts';
-const components = { testTimeout: process.env.LZ_BROWSER ? 180_000 : 60_000, hookTimeout: 60_000, ...(process.env.LZ_BROWSER && { expect: { poll: { timeout: 15_000 } } }) };
+const components = { testTimeout: process.env.LZ_BROWSER ? 180_000 : 60_000, hookTimeout: 60_000, expect: { poll: { timeout: process.env.LZ_BROWSER ? 15_000 : 5000 } } };
 const SPEED = 'tests/app/speed.test.ts';
 const application = { include: ['tests/app/**/*.test.ts'], globalSetup: ['tests/app/start.ts'], testTimeout: 60_000, hookTimeout: 60_000 };
 
