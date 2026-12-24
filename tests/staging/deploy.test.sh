@@ -117,5 +117,27 @@ check 'then this is the newest version' '[ -z "$("$update" apply 2>>"$work/log")
 check 'the history knows both versions' '[ "$(query "select string_agg(\"ToVersion\", '"'"' '"'"' order by \"UpdateId\") from \"Updates\" where \"Target\" = '"'"'core'"'"'")" = "0.1.0 0.2.0 0.1.0 0.2.0" ]'
 kill $web
 
+# Encrypted copies: made while the application runs, tried at once, and opened with the key that the server does not have.
+copies=$PWD/deploy/server/lozema-backup
+sealed=$LOZEMA_BASE/backups/sealed
+databases() { query "select count(*) from pg_database where datname like '${PGDATABASE}%'"; }
+mkdir "$work/owner" "$work/thief"
+check 'without a key nothing is copied' '! "$copies" make >>"$work/log" 2>&1 && [ ! -e "$sealed" ]'
+LOZEMA_KEY_WITHOUT_PASSWORD=1 "$copies" key "$work/owner" >>"$work/log" 2>&1
+LOZEMA_KEY_WITHOUT_PASSWORD=1 "$copies" key "$work/thief" >>"$work/log" 2>&1
+check 'a key is never written over' '! LOZEMA_KEY_WITHOUT_PASSWORD=1 "$copies" key "$work/owner" >>"$work/log" 2>&1'
+cp "$work/owner/backup.pem" "$LOZEMA_BASE/config/"
+before=$(databases)
+check 'a copy is made, and nothing else is left behind' 'copy=$(LOZEMA_BACKUP_PART=100K "$copies" make 2>>"$work/log") && [ -d "$copy" ] && [ "$(ls "$copy" | wc -l)" -gt 3 ] && [ "$(databases)" = "$before" ] && [ -z "$(find "$LOZEMA_BASE" -maxdepth 1 -name "backup.*")" ]'
+check 'the application still runs' 'shows $second'
+check 'a copy shows nothing readable' '! grep -rqaE "PGDMP|ConnectionString|BEGIN" "$copy"'
+check 'another key does not open it' '! "$copies" open "$copy" "$work/thief/backup.private.pem" >>"$work/log" 2>&1 && [ "$(databases)" = "$before" ]'
+query 'update "Kept" set "Id" = 8'
+check 'the key of the owner brings back what was there, beside the present database' 'opened=$("$copies" open "$copy" "$work/owner/backup.private.pem" "$work/opened" 2>>"$work/log") && [ "$(PGDATABASE=$opened query "select \"Id\" from \"Kept\"")" = 7 ] && [ "$(query "select \"Id\" from \"Kept\"")" = 8 ]'
+check 'keys and settings are in it' 'diff -r "$LOZEMA_BASE/keys" "$work/opened/keys" && cmp "$LOZEMA_BASE/config/app.env" "$work/opened/config/app.env" && [ "$(cat "$work/opened/build.txt")" = "$second" ]'
+printf x >>"$copy/aaab"
+check 'a damaged copy is refused' '! "$copies" open "$copy" "$work/owner/backup.private.pem" "$work/again" >>"$work/log" 2>&1 && [ ! -e "$work/again" ]'
+check 'only the newest copies stay' 'sleep 1; LOZEMA_BACKUPS_KEPT=1 "$copies" make >>"$work/log" 2>&1 && [ "$(ls "$sealed" | wc -l)" = 1 ] && [ ! -e "$copy" ]'
+
 echo "staging deployment: $failed failed"
 if [ "$failed" -gt 0 ]; then tail -40 "$work/log"; exit 1; fi
