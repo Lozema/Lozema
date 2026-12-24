@@ -26,5 +26,6 @@ Each acceptance line of [data-grid.md](../../study/v1/results/component-specs/da
 - **LZ-GRD-14, keyboard line:** "reached by arrow keys after the last row". The keys end at the last row. A screen reader reads the totals as text below the rows.
 - **LZ-GRD-09, keyboard line:** "Tab after the grid header". The bar stands above the list, so it comes before the header. Escape clears, as asked.
 - **LZ-GRD-01:** with an order of several columns only the first is announced as sorted, because the standard allows one. Choosing exactly one row is a part of the framework and has no test here.
+- **LZ-GRD-22:** the row of totals and what is open below a row are not shown while a wide list has cards. Cells are not edited in cards.
 - **Findings F-004, F-036 and F-038** stay open.
 - **Speed:** what was measured, and what was not, stands in [grid-limits.md](grid-limits.md).

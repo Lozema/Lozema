@@ -70,7 +70,7 @@ export const usage = {
     keys: [tab, ['Enter Space', 'على الزر يفتح التفاصيل أو يغلقها.', 'On the button it opens or closes the details.']],
     reader: ['يقول الزر اسم السجل وهل هو مفتوح. والتفاصيل منطقة باسمها، ويُعلن التحميل والفشل.', 'The button says the name of the record and whether it is open. The details are a region with a name, and loading and failure are announced.'],
     arabic: ['يشير السهم إلى اليسار حين يُغلق، وتبدأ التفاصيل من اليمين.', 'The arrow points to the left while closed, and the details start on the right.'],
-    responsive: ['على الهاتف كل صف بطاقة تعرض أهم الحقول، ولا زر تفاصيل. يُفتح السجل نفسه.', 'On a phone each row is a card with the main fields and has no button for details. The record itself is opened.'],
+    responsive: ['على الهاتف كل صف بطاقة تعرض أهم الحقول، والزر في أولها، وتنفتح التفاصيل تحتها.', 'On a phone each row is a card with the main fields. The button stands at its start, and the details open below it.'],
     performance: ['تُحمَّل التفاصيل عند أول فتح، لا مع القائمة.', 'The details are loaded when they are first opened, not with the list.'],
     right: [['أبقِ المفتوح مفتوحًا حين تُقرأ القائمة من جديد.', 'Keep open what is open when the list is read again.'], ['إذا فشل التحميل فقل ذلك في الصف نفسه مع زر إعادة المحاولة.', 'When loading fails, say so in the row itself, with a button to try again.']],
     wrong: [['لا تضع نموذجًا طويلًا داخل صف.', 'Do not put a long form into a row.']],
@@ -88,7 +88,7 @@ export const usage = {
     performance: ['تُرسم بطاقات الصفحة كلها. أبقِ الصفحة عند مئة سجل أو أقل.', 'All cards of the page are drawn. Keep a page at a hundred records or fewer.'],
     right: [['احفظ اختيار المستخدم بين الجدول والبطاقات للمرة القادمة.', 'Keep the choice between table and cards for the next time.']],
     wrong: [['لا تحذف في البطاقات ما اختار القارئ إظهاره في الأعمدة.', 'Do not leave out in cards what the reader chose to see in columns.']],
-    limits: [['لا تُعدَّل الخلايا داخل البطاقات.', 'Cells are not edited in cards.'], ['مع البيانات المحلية بلا صفحات تُرسم كل السجلات بطاقات، فلا تستخدمها مع الآلاف.', 'With local data there are no pages, and every record becomes a card. Do not use it with thousands.']],
+    limits: [['لا تُعدَّل الخلايا داخل البطاقات.', 'Cells are not edited in cards.'], ['لا يظهر صف الإجماليات مع البطاقات على الشاشة العريضة.', 'The row of totals is not shown with cards on a wide screen.'], ['مع البيانات المحلية بلا صفحات تُرسم كل السجلات بطاقات، فلا تستخدمها مع الآلاف.', 'With local data there are no pages, and every record becomes a card. Do not use it with thousands.']],
     near: 'ViewSwitch DataGrid Kanban', omit: { ...noProperties, ...noMethods, ...noCsharp },
   }),
   LongGrid: list({

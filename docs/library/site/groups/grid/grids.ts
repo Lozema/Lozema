@@ -106,7 +106,7 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
       this.selection = new GridRowSelectionMixin(this, { selectable: item => !this.rows?.isDetail(item) });
       this.selection.onSelectionChanged.subscribe(({ count, onPage }: { count: number; onPage: number }) => onChosen({ count, onPage }));
     }
-    if (hasDetails) this.rows = openRows<Order>(this, { name: order => order.code, has: () => !this.isPhone, render: (order, place) => { place.append(linesOf(order, this.options)); } });
+    if (hasDetails) this.rows = openRows<Order>(this, { name: order => order.code, render: (order, place) => { place.append(linesOf(order, this.options)); } });
     if (totals !== 'none') showTotals(this, {
       label: totals === 'page' ? t('إجمالي هذه الصفحة', 'Total of this page') : t('إجمالي كل النتائج', 'Total of all results'),
       columns: { total: sum => part('lz-num', money(sum, language), 'bdi') },
