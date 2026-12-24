@@ -104,6 +104,8 @@ public static class AuditFieldTexts
     public static readonly LocalText CommentRemoved = "تعليق حُذف";
     public static readonly LocalText AttachedFiles = "الملفات المرفقة";
     public static readonly LocalText LargestFile = "أكبر حجم لملف مرفق (م.ب.)";
+    public static readonly LocalText SeparateDuties = "منع الموافقة على العمل الشخصي";
+    public static readonly LocalText ApprovalStandIn = "نائب في الموافقات";
     public static readonly LocalText EscalateAfter = "إبلاغ مدير المشروع بعد تأخر المهمة (أيام)";
     public static readonly LocalText MostFiles = "أقصى عدد ملفات للمهمة";
     public static readonly LocalText FileKinds = "أنواع الملفات المسموحة";

@@ -520,7 +520,8 @@
     "Tasks:Settings": "Manage statuses, workflows and task settings",
     "Tasks:All": "See and manage all tasks and projects except private ones",
     "Tasks:Comment": "Write comments and attach files to the tasks they see",
-    "Tasks:InternalNotes": "Read and write internal notes"
+    "Tasks:InternalNotes": "Read and write internal notes",
+    "Tasks:Approve": "Approve tasks when asked"
   },
   "Site": {
     "Account": {
@@ -1148,7 +1149,9 @@
       "LargestFile": "Largest attached file (MB)",
       "MostFiles": "Most files for a task",
       "FileKinds": "Allowed kinds of files",
-      "EscalateAfter": "Tell the project manager when a task is overdue (days)"
+      "EscalateAfter": "Tell the project manager when a task is overdue (days)",
+      "SeparateDuties": "Nobody approves their own work",
+      "ApprovalStandIn": "Stand-in for approvals"
     },
     "SavedViews": {
       "NameTaken": "There is a view with this name.",
@@ -2046,6 +2049,36 @@
       "Job": "Task reminders",
       "JobAbout": "Sends reminders of due and overdue tasks, summaries, and what waited for the end of quiet hours.",
       "JobResult": "Notices sent: {0}"
+    },
+    "TaskApprovalRules": {
+      "ApprovalNeeded": "This status needs an approval first. Ask for one in the approvals of the task.",
+      "CannotSee": "The person you chose does not see this task. Let them see it first."
+    },
+    "ApprovalRules": {
+      "AskedName": "My approval is needed",
+      "AskedText": "{1} asks for your approval: {0}",
+      "DecidedName": "What I asked for is approved",
+      "DecidedText": "Approved: {0}",
+      "RejectedName": "What I asked for is rejected",
+      "RejectedText": "{1} rejected: {0}",
+      "ChangesName": "Changes are requested before an approval",
+      "ChangesText": "{1} asks for changes before approving: {0}",
+      "NoSuchApproval": "This request does not exist, or you cannot see it.",
+      "NoRight": "You cannot ask for an approval of this.",
+      "AlreadyAsked": "There is a request that nobody has decided yet. Withdraw it before you ask again.",
+      "AlreadyEnded": "This request has ended and cannot change.",
+      "AlreadyDecided": "This decision was made already.",
+      "NotYourTurn": "It is not the turn of this decision yet.",
+      "NotYours": "This decision is not yours.",
+      "PeopleNeeded": "Choose who approves, from one to {0} people, each of them once.",
+      "CannotApprove": "{0} does not have the right to approve.",
+      "OwnWork": "{0} asked for this approval or did the work, and the rule of the company does not let them approve it.",
+      "SamePerson": "You have already decided on this request, and the rule of the company asks for another person for each decision.",
+      "CommentNeeded": "Write the reason.",
+      "TooLong": "{0} characters at most.",
+      "WrongDays": "Choose another person, and days that do not end before today or last longer than a year.",
+      "TooManyStandIns": "{0} periods at most.",
+      "Overlap": "Somebody else stands in on these days already."
     }
   },
   "Enums": {
@@ -2190,6 +2223,13 @@
       "Text": "Text and CSV",
       "Archive": "ZIP archives",
       "Media": "Audio and video"
+    },
+    "Approvals.State": {
+      "Waiting": "Waiting for approval",
+      "Approved": "Approved",
+      "Rejected": "Rejected",
+      "Changes": "Changes requested",
+      "Withdrawn": "Request withdrawn"
     }
   },
   "Forms": {

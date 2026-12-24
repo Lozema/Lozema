@@ -3,8 +3,8 @@
 State of 2026-12-24.
 
 - **There is no page yet.** Services, tables and rights exist; the pages follow from TM-04 on.
-- Checklists, dependencies, time, recurrence, approvals, rules, templates and own fields are planned and do not exist, neither as a table nor as a service.
-- A status can say that it needs an approval. Nothing asks for it before TM-14.
+- Checklists, dependencies, time, recurrence, rules, templates and own fields are planned and do not exist, neither as a table nor as a service.
+- Approvals have services and no page. No page turns "needs an approval" on for a status yet.
 - Workflows can be read and not yet changed; only the standard workflow exists.
 - A project can be put away, not removed.
 - Speed is not measured beyond the tests. See [performance.md](performance.md).

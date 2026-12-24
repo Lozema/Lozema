@@ -1,6 +1,7 @@
 using System.Data.Common;
 using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
+using Lozema.Admin.Approvals;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
 using Lozema.Admin.Notices;
@@ -144,6 +145,7 @@ public static class AdminHost
         services.AddHostedService(provider => provider.GetRequiredService<MailDelivery>());
         services.AddSingleton<InvitationService>();
         services.AddSingleton<NoticeStore>();
+        services.AddSingleton<ApprovalDesk>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
