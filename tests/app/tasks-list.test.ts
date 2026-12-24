@@ -101,6 +101,11 @@ test('many at once: what the server refuses is named and stays chosen', async ()
   await page.goto(`/tasks/all?project=${own}`);
   for (const id of [free, held]) await row(page, id).locator('.select-item').click();
   const bar = page.locator('.host-chosen');
+  /* The cell around the box chooses as well. */
+  for (const count of ['1', '2']) {
+    await row(page, held).locator('.slick-cell').first().click({ position: { x: 3, y: 3 } });
+    await bar.getByText(count, { exact: false }).first().waitFor();
+  }
   await bar.getByRole('button', { name: 'Change status' }).click();
   await page.getByRole('menuitem', { name: 'Completed' }).click();
   const refused = page.getByRole('alert').filter({ hasText: 'limit is 1' });

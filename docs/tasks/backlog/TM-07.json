@@ -24,18 +24,22 @@
         "tests/dotnet/Lozema.Admin.Tests/TaskBoardTests.cs"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "2026-12-24: tests/app/tasks-board.test.ts, 7 tests; TaskBoardTests"
+      ],
+      "limitations": [
+        "At most 40 columns, 50 lanes and 1,200 cards at once"
+      ]
     },
     {
       "id": "TM-07.2",
@@ -58,18 +62,22 @@
         "tests/app/tasks-board.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "2026-12-24: tests/app/tasks-board.test.ts; TaskBoardTests with ten moves at once"
+      ],
+      "limitations": [
+        "Not tried with a finger on a real device or with a screen reader"
+      ]
     },
     {
       "id": "TM-07.3",
@@ -90,17 +98,19 @@
         "tests/app/tasks-board.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "2026-12-24: tests/app/tasks-board.test.ts"
+      ],
       "limitations": []
     }
   ]

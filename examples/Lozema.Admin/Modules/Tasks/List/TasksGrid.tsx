@@ -167,6 +167,14 @@ export class TasksGrid extends ListGrid<Line, Filters, Options> {
     this.chosenTasks = new Map();
     this.selection = new GridRowSelectionMixin(this, { selectable: line => isTask(line as Line) });
     this.selection.onSelectionChanged.subscribe(() => this.tellChosen());
+    /* The whole cell chooses, not only the box in it: it is easier to hit, and a press is not lost when the row is drawn anew under it. */
+    this.slickGrid.onClick.subscribe((event: Event & { row?: number }) => {
+      const target = event.target as Element;
+      if (!target.matches('.slick-cell') || !target.querySelector('.select-item')) return;
+      const key = (this.view.getItem(event.row!) as Line).Line;
+      const keys = this.selection!.getSelectedKeys();
+      this.selectKeys(keys.includes(key) ? keys.filter(one => one !== key) : [...keys, key]);
+    });
     this.slickContainer.getNode().addEventListener('click', event => {
       const toggle = (event.target as Element).closest('.s-TreeToggle');
       const row = toggle?.closest<HTMLElement>('.slick-row');
@@ -213,7 +221,10 @@ export class TasksGrid extends ListGrid<Line, Filters, Options> {
   }
   /** Leaves only these chosen, such as those that the server refused. */
   choose(ids: readonly number[]) {
-    this.selection!.setSelectedKeys([...this.chosenTasks!].filter(([, task]) => ids.includes(task.TaskId)).map(([key]) => key));
+    this.selectKeys([...this.chosenTasks!].filter(([, task]) => ids.includes(task.TaskId)).map(([key]) => key));
+  }
+  private selectKeys(keys: string[]) {
+    this.selection!.setSelectedKeys(keys);
     this.slickGrid.invalidate();
     this.tellChosen();
   }
