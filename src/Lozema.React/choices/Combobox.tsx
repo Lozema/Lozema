@@ -97,8 +97,6 @@ const useFound = ({ items, load, minLength = 0 }: ComboCommon, query: string, is
 interface ListProps {
   id: string;
   label: string | undefined;
-  /** Its name, where no element has it. */
-  name?: string | undefined;
   hits: readonly ComboItem[];
   query: string;
   active: number;
@@ -111,7 +109,7 @@ interface ListProps {
   onClose: () => void;
 }
 
-export function OptionList({ id, label, name, hits, query, active, chosen, multiple, message, anchor, onActive, onChoose, onClose }: ListProps) {
+export function OptionList({ id, label, hits, query, active, chosen, multiple, message, anchor, onActive, onChoose, onClose }: ListProps) {
   const panel = useRef<HTMLDivElement>(null);
   usePopover({ panel, anchor, onClose });
   /* The list changes its height while typing, so it is put in place again. */
@@ -128,7 +126,7 @@ export function OptionList({ id, label, name, hits, query, active, chosen, multi
     <div ref={panel} popover="manual" className="lz-pop lz-pop-list" onMouseDown={event => event.preventDefault()}>
       {hits.length ? (
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the browser's own list cannot search or mark letters
-        <div role="listbox" id={id} aria-label={name} aria-labelledby={label} aria-multiselectable={multiple || undefined}>
+        <div role="listbox" id={id} aria-labelledby={label} aria-multiselectable={multiple || undefined}>
           {hits.map((item, index) => {
             const isChosen = chosen.includes(item.value);
             return (

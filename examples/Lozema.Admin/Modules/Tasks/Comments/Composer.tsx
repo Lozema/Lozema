@@ -5,7 +5,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent } from 
 import { ask } from '../../Shared/page.tsx';
 import { page, type Person } from '../client.ts';
 import { FileField } from '../Files/FileField.tsx';
-import { namedIn, readDraft, text, writeDraft, type Comment, type Draft, type OneComment } from './comment.ts';
+import { namedIn, noDraft, readDraft, text, writeDraft, type Comment, type Draft, type OneComment } from './comment.ts';
 
 /* The same file as the description of the task uses, loaded when somebody writes. */
 const Editor = lazy(async () => ({ default: (await import('../Page/DescriptionEditor.tsx')).DescriptionEditor }));
@@ -25,6 +25,8 @@ interface ComposerProps {
 export default function Composer({ taskId, answers, changes, mayWriteInternal, onDone, onCancel }: ComposerProps) {
   const key = `task-comment:${page.Me}:${taskId}:${changes ? `edit-${changes.CommentId}-${changes.Version}` : answers?.CommentId ?? 'new'}`;
   const [draft, setDraft] = useState<Draft>(() => { const kept = readDraft(key); return kept.html || !changes ? kept : { ...kept, html: changes.Html ?? '' }; });
+  const latest = useRef(draft);
+  const keep = (next: Draft) => { latest.current = next; setDraft(next); };
   const [people, setPeople] = useState<ComboItem[]>([]);
   const [files, setFiles] = useState<{ ids: number[]; isSending: boolean }>();
   const [problem, setProblem] = useState<string>();
@@ -40,14 +42,19 @@ export default function Composer({ taskId, answers, changes, mayWriteInternal, o
         if (!isHere) return;
         setPeople(answer.People.map(one => ({ value: String(one.UserId), text: one.Name })));
         /* Those who were named before and are still in the text stay named. */
-        if (changes) setDraft(now => ({ ...now, people: [...now.people, ...answer.People.filter(one => changes.Mentions.includes(one.UserId)).map(one => ({ id: one.UserId, name: one.Name }))] }));
+        if (!changes) return;
+        latest.current = { ...latest.current, people: [...latest.current.people, ...answer.People.filter(one => changes.Mentions.includes(one.UserId)).map(one => ({ id: one.UserId, name: one.Name }))] };
+        setDraft(latest.current);
       }, () => { /* Writing goes on without the list. */ });
     return () => { isHere = false; };
   }, [taskId, isInternal, changes]);
 
+  /* Written down at once and not when the page is drawn again, so a page that closes right after a letter loses nothing. */
   const change = (part: Partial<Draft>) => {
     setProblem(undefined);
-    setDraft(now => { const next = { ...now, ...part }; writeDraft(key, next.html === (changes?.Html ?? '') ? null : next); return next; });
+    const next = { ...latest.current, ...part };
+    writeDraft(key, next.html === (changes?.Html ?? '') ? null : next);
+    keep(next);
   };
   const sendIt = async () => {
     if (isBusy) return;
@@ -64,7 +71,7 @@ export default function Composer({ taskId, answers, changes, mayWriteInternal, o
         onDone(await ask<OneComment>('Tasks/Comment/Add', { RequestId: request.current.id, TaskId: taskId, Comment: wish }));
       }
       writeDraft(key, null);
-      setDraft({ html: '', people: [], isInternal: false });
+      keep(noDraft);
       setFiles(undefined);
       setEdition(count => count + 1);
       showToast(text(changes ? 'Changed' : 'Sent'));

@@ -25,6 +25,8 @@ test('people talk about a task: naming somebody, an answer, a reaction, an edit 
   await page.keyboard.press('Enter');
   await page.keyboard.type('من فضلك');
 
+  expect(await editor(page).textContent()).toContain('@Test Administrator من فضلك');
+
   /* What is typed stays when the page is loaded again. */
   await page.reload();
   await expect.poll(() => editor(page).textContent()).toContain('@Test Administrator من فضلك');

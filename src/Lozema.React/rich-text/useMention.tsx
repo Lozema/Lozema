@@ -45,7 +45,12 @@ export function useMention(editor: Editor | null, mention: RichTextMention | und
   };
   return {
     attributes: { 'aria-autocomplete': 'list', 'aria-controls': id, 'aria-activedescendant': `${id}-${current}` },
-    list: <OptionList id={id} label={undefined} name={mention!.label} hits={hits} query={query} active={current} chosen={[]} multiple={false} message={null} anchor={anchor} onActive={setActive} onChoose={choose} onClose={() => setClosed(start)} />,
+    list: (
+      <>
+        <span id={`${id}-name`} hidden>{mention!.label}</span>
+        <OptionList id={id} label={`${id}-name`} hits={hits} query={query} active={current} chosen={[]} multiple={false} message={null} anchor={anchor} onActive={setActive} onChoose={choose} onClose={() => setClosed(start)} />
+      </>
+    ),
     onKeyDownCapture: event => {
       if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const { key } = event;
