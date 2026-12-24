@@ -4,13 +4,17 @@
 
 **Do not write it into an issue, a pull request or a discussion.** Those are public at once.
 
-There is no private channel for reports yet. The owner of the project still has to open one, and this page will then name it. Until then, please open an issue that says only that you want to report a fault in security, without any detail, and wait for an answer.
+Send a [private report on GitHub](https://github.com/Lozema/Lozema/security/advisories/new). Only you and the people who maintain Lozema can read it. You need a GitHub account. Arabic and English are both fine.
+
+Say what somebody could do with the fault, how to repeat it, and which version or commit you used. Leave out real data of people.
 
 ## الإبلاغ عن خطأ في الأمان
 
 **لا تكتبه في موضوع أو طلب دمج أو نقاش**، فهي علنية فورًا.
 
-لا توجد قناة خاصة للبلاغات بعد. على مالك المشروع أن يفتحها، وستذكرها هذه الصفحة عندها. إلى ذلك الحين افتح موضوعًا يقول فقط إنك تريد الإبلاغ عن خطأ في الأمان، دون أي تفصيل، وانتظر الرد.
+أرسل [بلاغًا خاصًا على GitHub](https://github.com/Lozema/Lozema/security/advisories/new). لا يقرؤه إلا أنت والقائمون على لوزيما. تحتاج إلى حساب على GitHub، ويمكنك الكتابة بالعربية أو بالإنجليزية.
+
+اذكر ما يمكن فعله بهذا الخطأ، وكيف يتكرر، والإصدار أو الـ commit الذي استخدمته. ولا ترسل بيانات حقيقية لأشخاص.
 
 ## Versions
 

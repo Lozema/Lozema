@@ -16,7 +16,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
@@ -29,9 +29,7 @@
         "CHANGELOG.md",
         "SECURITY.md"
       ],
-      "left": [
-        "The owner names the private channel for security reports"
-      ]
+      "left": []
     },
     {
       "id": "DS-19.2",
@@ -42,7 +40,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
