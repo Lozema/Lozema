@@ -35,7 +35,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        181
+      ],
       "evidence": [
         "`TaskCommentTests.cs`: 11 tests on PostgreSQL 18, 2026-12-24"
       ],
@@ -74,7 +76,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        181
+      ],
       "evidence": [
         "`TaskFileTests.cs`: 4 tests on PostgreSQL 18, 2026-12-24"
       ],
@@ -111,7 +115,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        181
+      ],
       "evidence": [
         "`TaskCommentTests.What_is_new_is_counted_for_each_person_alone`, 2026-12-24"
       ],

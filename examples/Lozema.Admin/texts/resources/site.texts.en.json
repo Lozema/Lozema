@@ -1145,7 +1145,8 @@
       "AttachedFiles": "Attached files",
       "LargestFile": "Largest attached file (MB)",
       "MostFiles": "Most files for a task",
-      "FileKinds": "Allowed kinds of files"
+      "FileKinds": "Allowed kinds of files",
+      "EscalateAfter": "Tell the project manager when a task is overdue (days)"
     },
     "SavedViews": {
       "NameTaken": "There is a view with this name.",
@@ -1741,7 +1742,8 @@
       "MailIsOff": "Email is turned off in the system. None arrives until an administrator turns it on.",
       "Save": "Save",
       "Saved": "Your choice is saved.",
-      "Open": "Open in Lozema"
+      "Open": "Open in Lozema",
+      "Several": "New notices: {0}"
     },
     "Import": {
       "NotATable": "The file is not a valid Excel or CSV file. Old Excel files (xls) and files with a password cannot be read.",
@@ -1992,6 +1994,52 @@
       "TooManyFiles": "{0} files at most for one task.",
       "OnlySender": "Only the person who attached the file, or somebody who may change the task, removes it.",
       "WrongLimits": "Choose a size from 1 to {0} MB, a number from 1 to {1}, and at least one kind."
+    },
+    "TaskNoticeKinds": {
+      "AssignedName": "A task is assigned to me",
+      "AssignedText": "{1} assigned you the task: {0}",
+      "ReviewName": "I become a reviewer of a task",
+      "ReviewText": "{1} asked you to review the task: {0}",
+      "MentionedName": "I am mentioned in a comment",
+      "MentionedText": "{1} mentioned you in a comment on the task: {0}",
+      "CommentedName": "A comment on a task of mine",
+      "CommentedText": "{1} commented on the task: {0}",
+      "CompletedName": "A task of mine is completed",
+      "CompletedText": "{1} completed the task: {0}",
+      "ReopenedName": "A task of mine is reopened",
+      "ReopenedText": "{1} reopened the task: {0}",
+      "StatusName": "The status of a task of mine changes",
+      "StatusText": "{1} changed the status of the task: {0}",
+      "PriorityName": "The priority of a task of mine changes",
+      "PriorityText": "{1} changed the priority of the task: {0}",
+      "DueName": "The due date of a task of mine changes",
+      "DueText": "{1} changed the due date of the task: {0}",
+      "UnblockedName": "What my task waited for is completed",
+      "UnblockedText": "What this task waited for is completed, so it can begin: {0}",
+      "DueSoonName": "A task of mine is due soon",
+      "DueSoonText": "Due {1}: {0}",
+      "OverdueName": "A task of mine is overdue",
+      "OverdueText": "Overdue since {1}: {0}",
+      "EscalatedName": "A task in a project I manage is overdue",
+      "EscalatedText": "A task in your project is overdue since {1}: {0}",
+      "ReminderName": "A reminder I set",
+      "ReminderText": "Reminder: {0}",
+      "DailyName": "Daily summary",
+      "DailyText": "Your tasks today: {0}, overdue: {1}",
+      "WeeklyName": "Weekly summary",
+      "WeeklyText": "Your tasks in the next seven days: {0}, overdue: {1}, completed in the last seven: {2}",
+      "ProjectName": "I am added to a project",
+      "ProjectText": "{1} added you to the project: {0}"
+    },
+    "TaskNoticeRules": {
+      "WrongTime": "Write a time such as 08:30.",
+      "WrongQuiet": "Choose when quiet hours begin and end. The two must differ.",
+      "WrongReminder": "Choose a time up to 31 days before or after the due date, or a day and hour that have not passed.",
+      "WrongDays": "The number of days goes from {0} to {1}.",
+      "TooManyReminders": "{0} reminders at most.",
+      "Job": "Task reminders",
+      "JobAbout": "Sends reminders of due and overdue tasks, summaries, and what waited for the end of quiet hours.",
+      "JobResult": "Notices sent: {0}"
     }
   },
   "Enums": {

@@ -2,6 +2,7 @@ using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
+using Lozema.Admin.Tasks;
 
 namespace Lozema.Admin.Notices;
 
@@ -50,6 +51,7 @@ public static class NoticeKinds
         new(RefundRequested, RefundRequestedName, RefundRequestedText, "cart", OrderPermissions.ApproveRefunds),
         new(UpdateAvailable, UpdateAvailableName, UpdateAvailableText, "download", AddOnPermissions.Manage),
         new(UpdateFailed, UpdateFailedName, UpdateFailedText, "alert", AddOnPermissions.Manage),
+        .. TaskNoticeKinds.All,
     ];
 }
 
@@ -76,4 +78,5 @@ public static class NoticeTexts
     public static readonly LocalText Save = "حفظ";
     public static readonly LocalText Saved = "حُفظ اختيارك.";
     public static readonly LocalText Open = "فتح في Lozema";
+    public static readonly LocalText Several = "إشعارات جديدة: {0}";
 }

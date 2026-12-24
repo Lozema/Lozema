@@ -7,7 +7,7 @@ using Xunit;
 namespace Lozema.Admin.Tests;
 
 /// <summary>People, tasks and answers for the tests of working together on tasks: comments, files, notices, approvals and rules.</summary>
-internal static class TaskHelper
+internal static class Together
 {
     private static int last;
 
@@ -24,21 +24,21 @@ internal static class TaskHelper
     public static int Number(this JsonElement from, string name) => from.GetProperty(name).GetInt32();
     public static List<JsonElement> List(this JsonElement from, string name) => [.. from.GetProperty(name).EnumerateArray()];
 
-    public static async Task<TaskPerson> PersonAsync(this AdminServer server, params string[] rights)
+    public static async Task<Colleague> PersonAsync(this AdminServer server, params string[] rights)
     {
         var name = $"test-together-{Interlocked.Increment(ref last)}";
         var browser = await server.WithRightsAsync(name, rights);
         return new(browser, await server.Database.ReadAsync<int>($"""SELECT "UserId" FROM "Users" WHERE "Username" = '{name}'"""), name, server);
     }
 
-    public static async Task<TaskPerson> AdministratorAsync(this AdminServer server) =>
+    public static async Task<Colleague> AdministratorAsync(this AdminServer server) =>
         new(await server.SignedInAsync(AdminServer.Administrator), await server.Database.ReadAsync<int>($"""SELECT "UserId" FROM "Users" WHERE "Username" = '{AdminServer.Administrator}'"""), AdminServer.Administrator, server);
 
-    public static Task<int> StatusAsync(this AdminServer server, string category) => server.Database.ReadAsync<int>($"""
+    public static Task<int> StatusOfAsync(this AdminServer server, string category) => server.Database.ReadAsync<int>($"""
         SELECT s."StatusId" FROM "TaskStatuses" s JOIN "TaskWorkflows" w USING ("WorkflowId") WHERE w."IsDefault" AND w."CompanyId" = (SELECT min("CompanyId") FROM "Companies") AND s."Category" = '{category}'
         """);
 
-    public static async Task WriteAsync(this AdminServer server, string sql)
+    public static async Task RunSqlAsync(this AdminServer server, string sql)
     {
         await using var connection = new Npgsql.NpgsqlConnection(server.Database.ConnectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
@@ -47,7 +47,7 @@ internal static class TaskHelper
     }
 }
 
-internal sealed class TaskPerson(HttpClient browser, int userId, string name, AdminServer server) : IDisposable
+internal sealed class Colleague(HttpClient browser, int userId, string name, AdminServer server) : IDisposable
 {
     public int UserId => userId;
     public string Name => name;
@@ -81,7 +81,7 @@ internal sealed class TaskPerson(HttpClient browser, int userId, string name, Ad
     {
         var values = JsonSerializer.SerializeToNode(entity)!.AsObject();
         values["Code"] ??= $"Q{Guid.NewGuid():N}"[..10].ToUpperInvariant();
-        values[nameof(Name)] ??= TaskHelper.Unique("مشروع");
+        values[nameof(Name)] ??= Together.Unique("مشروع");
         return (await OkAsync("Project/Create", new { RequestId = Guid.NewGuid(), Entity = values })).Number("ProjectId");
     }
 

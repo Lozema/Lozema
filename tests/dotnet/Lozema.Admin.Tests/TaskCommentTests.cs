@@ -4,7 +4,7 @@ using Lozema.Admin.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Serenity.Data;
 using Xunit;
-using static Lozema.Admin.Tests.TaskHelper;
+using static Lozema.Admin.Tests.Together;
 
 namespace Lozema.Admin.Tests;
 
@@ -229,7 +229,7 @@ public sealed class TaskCommentTests(AdminServer server)
         // No answer says how far somebody else has read.
         Assert.DoesNotContain("Read", string.Join(' ', (await mona.CommentsAsync(task)).Select(one => one.GetRawText())), StringComparison.Ordinal);
 
-        async Task<int> NewAsync(TaskPerson person) => (await person.OkAsync("Comment/List", new { TaskId = task })).GetProperty("Counts").Number("New");
+        async Task<int> NewAsync(Colleague person) => (await person.OkAsync("Comment/List", new { TaskId = task })).GetProperty("Counts").Number("New");
     }
 
     [Fact]
@@ -237,7 +237,7 @@ public sealed class TaskCommentTests(AdminServer server)
     {
         using var mona = await server.PersonAsync(Employee);
         var task = await mona.AddAsync(new { Title = "طويلة" });
-        await server.WriteAsync($"""
+        await server.RunSqlAsync($"""
             INSERT INTO "TaskComments" ("TaskId", "UserId", "Html", "Text", "InsertDate") SELECT {task}, {mona.UserId}, '<p>' || n || '</p>', n::text, now() FROM generate_series(1, {TaskComments.OnePage + 5}) n
             """);
         var oldest = await server.Database.ReadAsync<int>($"""SELECT min("CommentId") FROM "TaskComments" WHERE "TaskId" = {task}""");

@@ -657,7 +657,7 @@ Formatted comments with answers, mentions, reactions, pinning, editing with its 
   - Removing leaves a trace without the words
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Comments/`, `docs/tasks/comments-files.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskCommentTests.cs`, `tests/app/tasks-comments.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
 - **Evidence:** `TaskCommentTests.cs`: 11 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** No page yet
 
@@ -673,7 +673,7 @@ Several at once, by dragging and from the clipboard, with preview of pictures an
   - Names and bytes of a file cannot run anything in the browser
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Files/`, `docs/tasks/comments-files.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`, `tests/app/tasks-files.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
 - **Evidence:** `TaskFileTests.cs`: 4 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** No page yet; Files are not searched for viruses
 
@@ -687,7 +687,7 @@ What is new since the last visit.
   - Only the person sees what they have read
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Comments/`, `docs/tasks/comments-files.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskCommentTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
 - **Evidence:** `TaskCommentTests.What_is_new_is_counted_for_each_person_alone`, 2026-12-24
 - **Limits:** No page yet
 
@@ -699,47 +699,47 @@ Workstream 5.
 
 Twelve events of the order, to those who are concerned and still see the task.
 
-- **State:** Planned. **Size:** M
+- **State:** In progress. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - Nobody is told about what they did themselves
   - One change tells a person once
   - Access is asked again when the notice is read
-- **Source:** `examples/Lozema.Admin/Modules/Tasks/Notices/`
+- **Source:** `examples/Lozema.Admin/Modules/Tasks/Notices/`, `docs/tasks/notices.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskNoticeTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
+- **Evidence:** `TaskNoticeTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
+- **Limits:** The notice about a completed dependency comes with TM-11
 
 ### TM-10.2 Reminders
 
 At, before and after the due day, own times, repeated while overdue, put off, and to a manager when set.
 
-- **State:** Planned. **Size:** M
+- **State:** In progress. **Size:** M
 - **Depends on:** TM-10.1
 - **Done when:**
   - A job that runs twice, or on two servers, reminds once
   - Days are those of the person
-- **Source:** `examples/Lozema.Admin/Modules/Tasks/Reminders/`
+- **Source:** `examples/Lozema.Admin/Modules/Tasks/Reminders/`, `docs/tasks/notices.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReminderTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
+- **Evidence:** `TaskReminderTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
+- **Limits:** No page yet; Letters of the job have no link
 
 ### TM-10.3 Choices of a person
 
 Each event on or off, daily and weekly summary, quiet hours, muted tasks.
 
-- **State:** Planned. **Size:** M
+- **State:** In progress. **Size:** M
 - **Depends on:** TM-10.1
 - **Done when:**
   - Notices during quiet hours come afterwards, together
   - Without a mail server everything inside works
-- **Source:** `examples/Lozema.Admin/Modules/Tasks/Notices/`
+- **Source:** `examples/Lozema.Admin/Modules/Tasks/Notices/`, `docs/tasks/notices.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskNoticeTests.cs`, `tests/app/tasks-notices.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
+- **Evidence:** `TaskNoticeTests.cs`: quiet hours, mute and choices, 2026-12-24
+- **Limits:** No page yet
 
 ## TM-11 Calendar and recurrence
 

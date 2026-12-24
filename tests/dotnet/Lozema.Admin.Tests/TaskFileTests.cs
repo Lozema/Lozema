@@ -3,7 +3,7 @@ using System.Net;
 using System.Text;
 using Lozema.Admin.Tasks;
 using Xunit;
-using static Lozema.Admin.Tests.TaskHelper;
+using static Lozema.Admin.Tests.Together;
 
 namespace Lozema.Admin.Tests;
 
@@ -132,7 +132,7 @@ public sealed class TaskFileTests(AdminServer server)
         await mona.OkAsync("Comment/Remove", new { CommentId = note.Number("CommentId") });
         Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(mona, draft));
 
-        async Task<HttpStatusCode> StatusAsync(TaskPerson person, int file)
+        async Task<HttpStatusCode> StatusAsync(Colleague person, int file)
         {
             using var answer = await person.GetAsync($"/tasks/files/{file}");
             return answer.StatusCode;
