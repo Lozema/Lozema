@@ -5,7 +5,7 @@ const read = name => fs.readFileSync(new URL(`./${name}.tsx`, import.meta.url), 
 /** The components that a pattern takes from the library, from its own imports. */
 const usesOf = file => {
   const source = read(file);
-  const all = [source, ...['PageState', 'Table'].filter(one => source.includes(`from './${one}'`)).map(read)].join('\n');
+  const all = [source, ...(source.includes("from './PageState'") ? [read('PageState')] : [])].join('\n');
   const names = [...all.matchAll(/^import \{ (.*) \} from '@lozema\/react[\w/-]*';$/gm)].flatMap(([, list]) => list.split(', '));
   return [...new Set(names.map(name => (name === 'showToast' ? 'Toasts' : name)).filter(name => /^[A-Z]\w+$/.test(name)))].toSorted();
 };

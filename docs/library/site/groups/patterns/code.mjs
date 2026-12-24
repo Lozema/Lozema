@@ -86,7 +86,9 @@ export const reactOf = (name, lang) => {
     for (const piece of pieces) if (used.has(piece.name)) for (const other of pieces) if (new RegExp(`\\b${other.name}\\b`).test(piece.code.replace(/^\/\*.*$/gm, ''))) used.add(other.name);
   }
   const body = pieces.filter(piece => used.has(piece.name)).map(piece => (piece.name === name ? piece.code : piece.code.replace(/^export /m, ''))).join('\n\n');
-  return `${importsOf(sources, body)}\n\n${body}\n`;
+  const imports = importsOf(sources, body);
+  const note = imports.includes('/simple-table') ? '\n/* The page also loads the styles: lozema-simple-table.css */' : '';
+  return `${imports}${note}\n\n${body}\n`;
 };
 
 /** The layout rules whose classes stand in the code. */
