@@ -15,8 +15,8 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
-        "deployed": "open",
+        "merged": "done",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -37,8 +37,8 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
-        "deployed": "open",
+        "merged": "done",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -59,8 +59,8 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
-        "deployed": "open",
+        "merged": "done",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -81,8 +81,8 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
-        "deployed": "open",
+        "merged": "done",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
