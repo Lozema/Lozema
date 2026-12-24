@@ -2,6 +2,7 @@
 @import "../../../src/Lozema.Core/components/advanced-forms/advanced-forms.css";
 @import "../../../src/Lozema.Core/components/rich-text/rich-text.css";
 @import "../../../src/Lozema.Core/components/event-calendar/event-calendar.css";
+@import "../../../src/Lozema.Core/components/kanban/kanban.css";
 @import "../../../src/Lozema.Core/components/advanced-data/advanced-data.css";
 
 /* The page around the examples. The components bring their own look. */
