@@ -144,6 +144,13 @@ public sealed class ImportTests(AdminServer server)
                 part.Write(new byte[1_000_000]);
         }
         Assert.Equal("FileTooLarge", await UnreadableAsync(admin, stream.ToArray()));
+
+        // Nothing in it, but in very many parts.
+        using var parts = new MemoryStream();
+        using (var zip = new ZipArchive(parts, ZipArchiveMode.Create, leaveOpen: true))
+            for (var i = 0; i <= 1_000; i++)
+                zip.CreateEntry($"xl/{i}.xml");
+        Assert.Equal("FileTooLarge", await UnreadableAsync(admin, parts.ToArray()));
     }
 
     [Fact]

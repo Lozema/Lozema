@@ -27,7 +27,7 @@ public sealed class HostingTests(AdminServer server)
         using var page = await browser.GetAsync(new Uri("/account/sign-in", UriKind.Relative), TestContext.Current.CancellationToken);
         using var signIn = await AdminServer.SignInAsync(browser, AdminServer.Administrator, AdminServer.Password);
         var cookies = page.Headers.GetValues("Set-Cookie").Concat(signIn.Headers.GetValues("Set-Cookie")).ToList();
-        Assert.Contains(cookies, c => c.StartsWith("lozema-session=", StringComparison.Ordinal));
+        Assert.Contains(cookies, c => c.StartsWith("__Host-lozema-session=", StringComparison.Ordinal));
         Assert.All(cookies, c => Assert.Contains("; secure", c, StringComparison.OrdinalIgnoreCase));
         // Scripts must read this one, to send it back in a header. It does not sign anyone in.
         Assert.All(cookies.Where(c => !c.StartsWith("CSRF-TOKEN=", StringComparison.Ordinal)),

@@ -39,6 +39,8 @@ The license check fails when one is added without a line here.
 | `MailKit`, `MimeKit`, `Newtonsoft.Json`, `ClosedXML`, `DocumentFormat.OpenXml`, `ExcelNumberFormat`, `RBush.Signed` | MIT |
 | `NUglify`, `Scriban` | BSD-2-Clause |
 
+The application also carries `Host/Identity/common-passwords.bin`: six bytes of the SHA-256 of each of 20,000 common passwords with 12 signs or more. `build/common-passwords.mjs` makes it from the list `xato-net-10-million-passwords-1000000.txt` of [SecLists](https://github.com/danielmiessler/SecLists), MIT, Copyright (c) 2018 Daniel Miessler. The passwords themselves are not in this repository.
+
 A published copy of the application also carries the files inside `Serenity.Assets`. Its pages use the first two rows; the others only lie in the folder.
 
 | Work | License |

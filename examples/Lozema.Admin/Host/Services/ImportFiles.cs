@@ -21,6 +21,8 @@ public sealed partial record ImportFile(IReadOnlyList<string> Columns, IReadOnly
     public const int MostColumns = 50;
     /// <summary>A small packed file can hold one that fills the memory of the server.</summary>
     private const int LargestUnpacked = 30_000_000;
+    /// <summary>Excel writes about ten, and a few more for each sheet.</summary>
+    private const int MostParts = 1_000;
 
     /// <summary>
     /// SEC-12. An Excel or CSV file, told apart by its content and not by its name. Formulas are not worked out: only the value that
@@ -84,6 +86,8 @@ public sealed partial record ImportFile(IReadOnlyList<string> Columns, IReadOnly
     private static void CheckUnpackedSize(byte[] file, ITextLocalizer texts)
     {
         using var zip = new ZipArchive(new MemoryStream(file), ZipArchiveMode.Read);
+        if (zip.Entries.Count > MostParts)
+            throw Refuse("FileTooLarge", ImportTexts.TooLarge, texts);
         var buffer = new byte[81_920];
         long total = 0;
         foreach (var part in zip.Entries)

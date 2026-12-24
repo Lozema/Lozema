@@ -2,12 +2,12 @@
 
 The 20 controls of [security-plan.md](../study/v1/results/security-plan.md), checked on 2026-12-23. Every test named here runs on each pull request. Tests without a folder are in `tests/dotnet/Lozema.Admin.Tests/`.
 
-These are automated checks by the people who built the application. They are not an independent penetration test and not a full review against OWASP ASVS level 2; both are still to do before a public release with real data.
+These are automated checks by the people who built the application. They are not an independent penetration test, which is still to do before a public release with real data. The comparison with OWASP ASVS level 2, with every open point, is in [SECURITY-REVIEW.md](SECURITY-REVIEW.md).
 
 | ID | Control | State | Proof |
 | --- | --- | --- | --- |
-| SEC-01 | Password hashing | Proven | PBKDF2 with SHA-512 and 220,000 rounds, set in `appsettings.json`. The stored format is read back in `DatabaseTests.Passwords_are_stored_as_slow_hashes` |
-| SEC-02 | Limits on sign-in attempts | Proven | `AccessTests`: many wrong tries block the right password too; a wrong name and a wrong password get the same answer. `AccountTests`: guessing the current password and many requests from one address are limited |
+| SEC-01 | Password hashing | Proven | PBKDF2 with SHA-512 and 220,000 rounds, set in `appsettings.json`. The stored format is read back in `DatabaseTests.Passwords_are_stored_as_slow_hashes`. `SecurityLogTests`: common passwords and those made of the username are refused, any script and any signs are taken |
+| SEC-02 | Limits on sign-in attempts | Proven | `AccessTests`: many wrong tries block the right password too; a wrong name and a wrong password get the same answer. `AccountTests`: guessing the current password and many requests from one address are limited. `SecurityLogTests`: wrong tries and refused requests are in the log, without what was typed |
 | SEC-03 | Second factor | Proven | `SecondFactorTests`: a code works once, also when sent many times at once; late codes and codes of others fail; nothing readable is stored. Passkeys are a later topic |
 | SEC-04 | Sessions | Proven | `AccountTests`: a copied cookie fails after signing out; a new password ends the other sessions; one, all others or all sessions can be ended. `SystemSettingsTests`: length without use. `HostingTests`: cookie flags |
 | SEC-05 | Permission on every request | Proven | `AccessTests.Every_service_refuses_people_without_rights` and `SecurityTests.Every_page_refuses_visitors_and_people_without_rights` ask every address of the application |
@@ -29,6 +29,7 @@ These are automated checks by the people who built the application. They are not
 
 ## Still open before a public release
 
-- An independent penetration test (its cost is the owner's decision) and the ASVS level 2 review.
+- An independent penetration test (its cost is the owner's decision).
+- The open points of the comparison with ASVS level 2: [SECURITY-REVIEW.md](SECURITY-REVIEW.md#open-points).
 - `SECURITY.md` with a private way to report a problem. The owner has to choose the way, for example "Private vulnerability reporting" in the settings of the repository.
 - Encrypted backups on a real server. The program for it exists and is tried on every change, restore included: [staging.md](development/staging.md#encrypted-copies). The owner makes the key and chooses the place outside of the server.
