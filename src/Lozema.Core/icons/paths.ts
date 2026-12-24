@@ -18,7 +18,6 @@ export const iconPaths = {
   shield: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z',
   text: 'M4 6h16M12 6v13M9 19h6',
   plus: 'M12 5v14M5 12h14',
-  minus: 'M5 12h14',
   x: 'M6 6l12 12M18 6 6 18',
   check: 'M5 12.500 10 17 19 7',
   next: 'M9 5l7 7-7 7',

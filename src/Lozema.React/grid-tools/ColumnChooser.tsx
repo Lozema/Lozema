@@ -76,8 +76,8 @@ function Columns<Column extends ChooserColumn>({ columns: given, onChange, onUsu
             <IconButton size="sm" variant="quiet" icon="down" label={fill(words.later, one.title)} aria-disabled={!canMove(at, 1) || undefined} onClick={() => move(at, 1)} />
             {onWidth ? (
               <>
-                <IconButton size="sm" variant="quiet" icon="minus" label={fill(words.narrower, one.title)} aria-disabled={!one.isShown || undefined} onClick={() => { if (one.isShown) resize(one, -1); }} />
-                <IconButton size="sm" variant="quiet" icon="plus" label={fill(words.wider, one.title)} aria-disabled={!one.isShown || undefined} onClick={() => { if (one.isShown) resize(one, 1); }} />
+                <Button size="sm" variant="quiet" aria-label={fill(words.narrower, one.title)} aria-disabled={!one.isShown || undefined} onClick={() => { if (one.isShown) resize(one, -1); }}>−</Button>
+                <Button size="sm" variant="quiet" aria-label={fill(words.wider, one.title)} aria-disabled={!one.isShown || undefined} onClick={() => { if (one.isShown) resize(one, 1); }}>+</Button>
               </>
             ) : null}
             {canPin ? <ToggleButton size="sm" icon="pin" iconOnly label={fill(words.pin, one.title)} pressed={Boolean(one.isPinned)} onChange={isPinned => change(one.id, { isPinned })} /> : null}
