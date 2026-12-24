@@ -19,7 +19,7 @@ const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe
 let browser: Browser;
 let records: { product: number; order: number; person: number };
 beforeAll(async () => {
-  browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
+  browser = await chromium.launch({ args: ['--font-render-hinting=none', '--disable-partial-raster'] });
   /* The page of people shows who has signed in, so everyone does before the first picture. */
   for (const person of ['app-ar', 'app-en', 'demo-viewer'] as const) await (await open(browser, person, '/health/live')).context().close();
   /* The invented orders lie a number of minutes before the moment that filled the database, and the other version is filled some minutes later. Just after
