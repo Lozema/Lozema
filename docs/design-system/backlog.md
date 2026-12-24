@@ -217,10 +217,10 @@ Stream: Program. Waits for: DS-07, DS-09, DS-11, DS-12, DS-13.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-17.1** Automatic check of every page | Both languages, all themes, no serious fault | ✓ | ✓ | · | · | · | – |
-| **DS-17.2** Keyboard and focus of every part | Tested in a browser, not read from the code | ✓ | ✓ | · | · | · | – |
-| **DS-17.3** Mixed text, digits, dates, amounts and addresses | Both directions | ✓ | ✓ | · | · | · | – |
-| **DS-17.4** Zoom and touch targets | 400 percent and 24 pixels | ✓ | ✓ | · | · | · | – |
+| **DS-17.1** Automatic check of every page | Both languages, all themes, no serious fault | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-17.2** Keyboard and focus of every part | Tested in a browser, not read from the code | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-17.3** Mixed text, digits, dates, amounts and addresses | Both directions | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-17.4** Zoom and touch targets | 400 percent and 24 pixels | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
 | **DS-17.5** Checks by people | Counted apart from the automatic ones | · | · | · | · | · | – |
 
 - DS-17.1: The page around an example is checked in the default theme, the example in all.
@@ -256,10 +256,10 @@ Stream: Program. Waits for: DS-04, DS-07, DS-11.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-20.1** Test matrix | Seven widths, six themes, three browsers; what runs when is written down | ✓ | ✓ | · | · | · | – |
-| **DS-20.2** A new public component without page, example or words fails | Proven by a self test | ✓ | ✓ | · | · | · | – |
-| **DS-20.3** Links, pictures, console errors, overflow, translations | Checked on every page | ✓ | ✓ | · | · | · | – |
-| **DS-20.4** Speed of the site and of the grid | Budgets in CI | ✓ | ✓ | · | · | · | – |
+| **DS-20.1** Test matrix | Seven widths, six themes, three browsers; what runs when is written down | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-20.2** A new public component without page, example or words fails | Proven by a self test | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-20.3** Links, pictures, console errors, overflow, translations | Checked on every page | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-20.4** Speed of the site and of the grid | Budgets in CI | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
 
 - DS-20.3: Addresses outside the library are not opened.
 - DS-20.4: Every page loads the script of all components, 346 KB packed; it should load only what the page shows.
@@ -271,7 +271,7 @@ Stream: Program. Waits for: DS-07, DS-08, DS-12, DS-15, DS-16.
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-21.1** Read the references again and close the matrix | Every gap is closed or named with its reason | · | · | · | · | · | – |
-| **DS-21.2** Private comparison page | Filter by component; only public addresses, no private pictures | ✓ | ✓ | · | · | · | – |
+| **DS-21.2** Private comparison page | Filter by component; only public addresses, no private pictures | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
 
 - DS-21.2: Make and publish it again when the last gaps are closed.
 
