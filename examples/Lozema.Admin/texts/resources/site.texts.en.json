@@ -550,6 +550,8 @@
       "WrongCurrentPassword": "The current password is not correct.",
       "PasswordsDiffer": "The two new passwords are not the same.",
       "PasswordIsTheSame": "The new password is the same as the current one.",
+      "PasswordIsKnown": "This password is common and easy to guess. Choose another one, such as a short sentence that only you know.",
+      "PasswordHasName": "This password is too close to the username or the name of the application. Choose another one.",
       "PasswordTooLong": "The password is too long. The limit is 256 characters.",
       "ChooseOwnPassword": "An administrator set your password. Choose your own to continue.",
       "ConfirmPassword": "Confirm your password",
@@ -1156,7 +1158,8 @@
       "ToExcel": "Excel file",
       "ToCsv": "CSV file",
       "Done": "Downloaded: {0}",
-      "TooMany": "The list is longer than {0} records. Narrow the search or the period, then export."
+      "TooMany": "The list is longer than {0} records. Narrow the search or the period, then export.",
+      "TooOften": "Too many exports in a short time. Wait a minute, then try again."
     },
     "Products": {
       "Title": "Products",

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using Lozema.Admin.Administration;
@@ -74,6 +75,17 @@ public sealed partial class SecondFactorTests(AdminServer server)
     }
 
     [Fact]
+    public async Task A_shorter_code_from_before_still_works_once()
+    {
+        var (account, clock, factors) = Person("test-factor-old-code");
+        TurnOn(factors, account, clock);
+        var hash = Convert.ToHexStringLower(SHA256.HashData("abcdefghjkmnpqrs"u8));
+        await server.Database.ReadAsync<int>($"""INSERT INTO "RecoveryCodes" ("UserId", "CodeHash") VALUES ({account.UserId}, '{hash}') RETURNING 1""");
+        Assert.True(factors.Check(account, "abcd-efgh-jkmn-pqrs", null));
+        Assert.False(factors.Check(account, "abcd-efgh-jkmn-pqrs", null));
+    }
+
+    [Fact]
     public void Codes_of_one_person_do_not_work_for_another()
     {
         var (first, clock, factors) = Person("test-factor-first");
@@ -144,7 +156,7 @@ public sealed partial class SecondFactorTests(AdminServer server)
         using var again = server.Browser();
         using var password = await AdminServer.SignInAsync(again, name, AdminServer.Password, "/account/sessions");
         Assert.Equal("/account/second-step?returnUrl=%2Faccount%2Fsessions", password.Headers.Location!.OriginalString);
-        Assert.DoesNotContain(password.Headers.GetValues("Set-Cookie"), c => c.StartsWith("lozema-session=", StringComparison.Ordinal));
+        Assert.DoesNotContain(password.Headers.GetValues("Set-Cookie"), c => c.StartsWith("__Host-lozema-session=", StringComparison.Ordinal));
         Assert.Equal(HttpStatusCode.Redirect, await StatusAsync(again));
         using var turnOff = await AdminServer.PostAsync(again, "/account/second-factor/off", ("password", AdminServer.Password), ("code", codes[0]));
         Assert.Equal("/account/sign-in", turnOff.Headers.Location!.AbsolutePath);
@@ -237,7 +249,7 @@ public sealed partial class SecondFactorTests(AdminServer server)
     [GeneratedRegex("secret=([A-Z2-7]+)&")]
     private static partial Regex Key();
 
-    [GeneratedRegex("[a-z2-9]{4}(-[a-z2-9]{4}){3}")]
+    [GeneratedRegex("[a-z2-9]{4}(-[a-z2-9]{4}){5}")]
     private static partial Regex Recovery();
 
     private sealed class TestClock : TimeProvider

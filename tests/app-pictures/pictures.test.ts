@@ -72,7 +72,10 @@ const show = (page: Page, theme: string) => page.evaluate(async t => {
       .replace(/^Lozema \d.*$/, 'Lozema 0.0.0')
       /* The usage report names the version, and counts the people that other pictures signed in. Its receiver has another port in each run. */
       .replace(/"(installation|version|day|month)": (?:"[^"]*"|\d+)/g, '"$1": 0')
-      .replace(/127\.0\.0\.1:\d+/g, '127.0.0.1:0');
+      .replace(/127\.0\.0\.1:\d+/g, '127.0.0.1:0')
+      /* The page of the texts says how many the application has, which every new feature changes. A language that lacks some still shows. */
+      .replace(/\b(\d{4,}) (of|من) \1\b/g, '1000 $2 1000')
+      .replace(/^(.*\b200 (?:of|من) )\d,\d{3}\b/, '$11,000');
     if (text !== node.data) node.data = text;
   }
   document.documentElement.dataset['lzTheme'] = t;
