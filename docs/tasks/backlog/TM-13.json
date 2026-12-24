@@ -114,7 +114,9 @@
       },
       "pull_requests": [],
       "evidence": [],
-      "limitations": []
+      "limitations": [
+        "Paused by the owner on 2026-12-24. The page is built and tested outside the repository, see paused.md"
+      ]
     }
   ]
 }

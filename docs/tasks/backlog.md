@@ -890,7 +890,7 @@ Planned work of each person against their hours.
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskWorkloadTests.cs`
 - **Pull request:** none yet
 - **Evidence:** none yet
-- **Limits:** none known
+- **Limits:** Paused by the owner on 2026-12-24. The page is built and tested outside the repository, see paused.md
 
 ## TM-14 Approvals and delegation
 

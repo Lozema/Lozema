@@ -19,6 +19,7 @@ A part of the free core, ordered by the owner on 2026-12-24. It needs no license
 | [decisions.md](decisions.md) | What was assumed or decided without asking, and what other products do |
 | [performance.md](performance.md) | Budgets, written before anything was measured |
 | [limitations.md](limitations.md) | What does not work or was not tried |
+| [paused.md](paused.md) | Where the work stopped on 2026-12-24 and what comes first when it goes on |
 | [staging.md](staging.md) | What to check on staging |
 
 The backlog and the matrix are made from `backlog/`, one file for each phase. After a change there: `pnpm tasks:docs`. The check `pnpm check:tasks` refuses unknown dependencies, circles, missing fields, and files that a finished task names and that do not exist.
