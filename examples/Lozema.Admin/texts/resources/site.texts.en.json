@@ -1012,7 +1012,8 @@
       "ToExcel": "Excel file",
       "ToCsv": "CSV file",
       "Done": "Downloaded: {0}",
-      "TooMany": "The list is longer than {0} records. Narrow the search or the period, then export."
+      "TooMany": "The list is longer than {0} records. Narrow the search or the period, then export.",
+      "TooOften": "Too many exports in a short time. Wait a minute, then try again."
     },
     "Products": {
       "Title": "Products",

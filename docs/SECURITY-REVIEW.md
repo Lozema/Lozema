@@ -31,6 +31,7 @@ Made on 2026-12-24 for the admin application (`examples/Lozema.Admin`, `src/Loze
 | --- | --- | --- |
 | 3.3.1, 3.3.3 | Cookies of session, second step and form token without a protecting name | `__Host-` in front: a browser takes them only over HTTPS and from this host |
 | 3.4.1 | HSTS of 30 days | A year. Addresses below join with `Hsts:IncludeSubDomains` |
+| 2.4.1, 15.2.2 | A person could export without end | 20 exports in a minute |
 | 5.2.3 | Unpacked size limited, number of parts not | At most 1,000 parts in an Excel file |
 | 6.2.4, 6.2.11, 6.2.12 | Only the length was checked | 20,000 common passwords, the username and the name of the application are refused |
 | 6.2.5 | Small, capital, digit and sign were required, though the page said "12 characters or more". An Arabic password was refused | Any signs in any script, 12 to 256 long |
@@ -42,7 +43,7 @@ Made on 2026-12-24 for the admin application (`examples/Lozema.Admin`, `src/Loze
 | Requirement | What is missing | Who |
 | --- | --- | --- |
 | 2.1.1, 8.1.2 | The rules for single fields are in the code and in the messages of the pages, not in one document | Development, with the documentation of the modules |
-| 2.4.1, 15.2.2 | Limits by address exist for signing in. A signed-in person can ask for lists and exports without a limit in time; an export stops at 20,000 rows | Development |
+| 2.4.1, 15.2.2 | Limits by address exist for signing in. Exports have one too since this review: 20 in a minute for each person, 20,000 rows at most. Lists have no limit in time, and a list asked for without a number of rows answers with all of them | Development |
 | 3.3.1, 3.3.3 | The language and the copy of the form token that scripts read (`CSRF-TOKEN`) have no `__Host-` in front. The first is no secret, the second is worth nothing without its protected partner; its name belongs to the framework | Accepted |
 | 3.5.4 | The Component Library stands under the same address as the application, only on staging | Accepted for staging |
 | 4.1.2 | Services move from HTTP to HTTPS like pages do. The cookies are never sent over HTTP | Accepted |

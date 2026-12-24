@@ -1,5 +1,6 @@
 using System.Data;
 using System.Text;
+using System.Threading.RateLimiting;
 using ClosedXML.Excel;
 using Lozema.Admin.Audit;
 using Lozema.AspNetCore.Culture;
@@ -22,14 +23,21 @@ public sealed record ExportColumn<TRow>(string Title, Func<TRow, object?> Value)
 /// A list as a file (SEC-13, AR-38, AR-40). The rows come from the handler of the list itself, so a file holds only what its
 /// reader may see. A text that a spreadsheet would run as a formula is made harmless, and every export is in the audit log.
 /// </summary>
-public sealed class ListExport(ITextLocalizer texts, AuditLog log, TimeProvider clock)
+public sealed class ListExport(ITextLocalizer texts, AuditLog log, TimeProvider clock, IUserAccessor user) : IDisposable
 {
     public const string Excel = "xlsx";
     public const string Csv = "csv";
     /// <summary>A longer list is refused, and never cut off without a word.</summary>
     public const int Most = 20_000;
+    /// <summary>For one person. An export reads the whole list, so nobody may keep the server busy with them.</summary>
+    public const int MostInAMinute = 20;
     private const string MomentForm = "dd/mm/yyyy hh:mm";
     private const int WidestColumn = 60;
+
+    private readonly PartitionedRateLimiter<string> pace = PartitionedRateLimiter.Create<string, string>(person =>
+        RateLimitPartition.GetFixedWindowLimiter(person, _ => new() { PermitLimit = MostInAMinute, Window = TimeSpan.FromMinutes(1) }));
+
+    public void Dispose() => pace.Dispose();
 
     public async Task<FileContentResult> WriteAsync<TRow>(IUnitOfWork uow, ExportRequest request, IListHandlerAsync<TRow> list, string fileName,
         IReadOnlyList<ExportColumn<TRow>> columns, CancellationToken cancellationToken) where TRow : class, IRow, new()
@@ -39,6 +47,9 @@ public sealed class ListExport(ITextLocalizer texts, AuditLog log, TimeProvider 
         ArgumentNullException.ThrowIfNull(list);
         if (request.Format is not (Excel or Csv))
             throw new ValidationError("InvalidFormat", nameof(request.Format), "Format is xlsx or csv.");
+        using (var turn = pace.AttemptAcquire(user.User?.GetIdentifier() ?? ""))
+            if (!turn.IsAcquired)
+                throw new ValidationError("TooOften", null, ExportTexts.TooOften.ToString(texts));
         var zone = ReaderZone.Of(request.TimeZone);
         var found = await list.ListAsync(uow.Connection, new ListRequest
         {
@@ -142,4 +153,5 @@ public static class ExportTexts
     public static readonly LocalText ToCsv = "ملف CSV";
     public static readonly LocalText Done = "نزل الملف: {0}";
     public static readonly LocalText TooMany = "القائمة أطول من {0} سجل. ضيّق البحث أو الفترة ثم صدّر.";
+    public static readonly LocalText TooOften = "صدّرت ملفات كثيرة في وقت قصير. انتظر دقيقة ثم حاول مرة أخرى.";
 }
