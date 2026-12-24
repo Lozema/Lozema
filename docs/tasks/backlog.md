@@ -649,47 +649,47 @@ Workstream 5.
 
 Formatted comments with answers, mentions, reactions, pinning, editing with its history, and internal notes.
 
-- **State:** Planned. **Size:** L
+- **State:** In progress. **Size:** L
 - **Depends on:** TM-02.4, TM-01.3
 - **Done when:**
   - Only people who see the task can be mentioned
   - Internal notes need a right of their own, also in search, notices and export
   - Removing leaves a trace without the words
-- **Source:** `examples/Lozema.Admin/Modules/Tasks/Comments/`
+- **Source:** `examples/Lozema.Admin/Modules/Tasks/Comments/`, `docs/tasks/comments-files.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskCommentTests.cs`, `tests/app/tasks-comments.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `TaskCommentTests.cs`: 11 tests on PostgreSQL 18, 2026-12-24
+- **Limits:** No page yet
 
 ### TM-09.2 Files
 
 Several at once, by dragging and from the clipboard, with preview of pictures and PDF.
 
-- **State:** Planned. **Size:** L
+- **State:** In progress. **Size:** L
 - **Depends on:** TM-02.4
 - **Done when:**
   - Every download asks the rights of that moment; no address works for others
   - Size and kinds are settings, the content is checked and not only the name
   - Names and bytes of a file cannot run anything in the browser
-- **Source:** `examples/Lozema.Admin/Modules/Tasks/Files/`
+- **Source:** `examples/Lozema.Admin/Modules/Tasks/Files/`, `docs/tasks/comments-files.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`, `tests/app/tasks-files.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `TaskFileTests.cs`: 4 tests on PostgreSQL 18, 2026-12-24
+- **Limits:** No page yet; Files are not searched for viruses
 
 ### TM-09.3 Read marks
 
 What is new since the last visit.
 
-- **State:** Planned. **Size:** S
+- **State:** In progress. **Size:** S
 - **Depends on:** TM-09.1
 - **Done when:**
   - Only the person sees what they have read
-- **Source:** `examples/Lozema.Admin/Modules/Tasks/Comments/`
+- **Source:** `examples/Lozema.Admin/Modules/Tasks/Comments/`, `docs/tasks/comments-files.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskCommentTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `TaskCommentTests.What_is_new_is_counted_for_each_person_alone`, 2026-12-24
+- **Limits:** No page yet
 
 ## TM-10 Notices and reminders
 

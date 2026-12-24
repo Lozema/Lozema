@@ -6,10 +6,10 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 12 | 73 |
+| Designed | 15 | 73 |
 | Frontend implemented | 0 | 58 |
-| Backend implemented | 8 | 65 |
-| Database integrated | 7 | 64 |
+| Backend implemented | 11 | 65 |
+| Database integrated | 10 | 64 |
 | Automated tests passed | 9 | 69 |
 | Merged into develop | 0 | 73 |
 | Deployed to staging | 0 | 68 |
@@ -56,9 +56,9 @@
 | TM-08.2 Rules for the task above | · | · | · | · | · | · | · | · | · |  |
 | TM-08.3 Checklists | · | · | · | · | · | · | · | · | · |  |
 | TM-08.4 Dependencies | · | · | · | · | · | · | · | · | · |  |
-| TM-09.1 Comments | · | · | · | · | · | · | · | · | · |  |
-| TM-09.2 Files | · | · | · | · | · | · | · | · | · |  |
-| TM-09.3 Read marks | · | · | · | · | · | · | · | · | · |  |
+| TM-09.1 Comments | ✓ | · | ✓ | ✓ | · | · | · | · | · |  |
+| TM-09.2 Files | ✓ | · | ✓ | ✓ | · | · | · | · | · |  |
+| TM-09.3 Read marks | ✓ | · | ✓ | ✓ | · | · | · | · | · |  |
 | TM-10.1 Notices of tasks | · | · | · | · | · | · | · | · | · |  |
 | TM-10.2 Reminders | · | · | · | · | · | · | · | · | · |  |
 | TM-10.3 Choices of a person | · | · | · | · | · | · | · | · | · |  |

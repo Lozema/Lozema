@@ -518,7 +518,9 @@
     "Tasks:Projects": "Create projects and manage those they lead",
     "Tasks:Teams": "Manage teams",
     "Tasks:Settings": "Manage statuses, workflows and task settings",
-    "Tasks:All": "See and manage all tasks and projects except private ones"
+    "Tasks:All": "See and manage all tasks and projects except private ones",
+    "Tasks:Comment": "Write comments and attach files to the tasks they see",
+    "Tasks:InternalNotes": "Read and write internal notes"
   },
   "Site": {
     "Account": {
@@ -1136,7 +1138,14 @@
       "Members": "Members",
       "MemberTeams": "Teams",
       "Sections": "Sections",
-      "Milestones": "Milestones"
+      "Milestones": "Milestones",
+      "CommentAdded": "New comment",
+      "CommentEdited": "Comment changed",
+      "CommentRemoved": "Comment removed",
+      "AttachedFiles": "Attached files",
+      "LargestFile": "Largest attached file (MB)",
+      "MostFiles": "Most files for a task",
+      "FileKinds": "Allowed kinds of files"
     },
     "SavedViews": {
       "NameTaken": "There is a view with this name.",
@@ -1966,6 +1975,23 @@
       "WorkflowInUse": "The project has tasks, so its workflow cannot be changed.",
       "OnlyOwner": "Only the owner of the project hands it to somebody else.",
       "NoSuchRecord": "There is no such record, or you may not see it."
+    },
+    "TaskCommentRules": {
+      "NoSuchComment": "There is no such comment, or you may not see it.",
+      "TextNeeded": "Write a comment, up to {0} characters.",
+      "CannotMention": "{0} cannot see this comment, so you cannot mention them in it.",
+      "TooManyMentions": "{0} people at most in one comment.",
+      "OnlyAuthor": "Only the author of a comment changes it.",
+      "OnlyAuthorOrManager": "Only the author, the owner of the task or the manager of its project removes a comment.",
+      "IsRemoved": "This comment was removed.",
+      "OnlyFirst": "Comments can be pinned, replies cannot, and {0} comments at most for a task.",
+      "NoSuchFile": "There is no such file, or you may not see it.",
+      "FileTooLarge": "The file is larger than {0} MB.",
+      "FileEmpty": "The file is empty.",
+      "WrongKind": "This kind of file is not allowed, or its content does not match its name. Allowed: {0}.",
+      "TooManyFiles": "{0} files at most for one task.",
+      "OnlySender": "Only the person who attached the file, or somebody who may change the task, removes it.",
+      "WrongLimits": "Choose a size from 1 to {0} MB, a number from 1 to {1}, and at least one kind."
     }
   },
   "Enums": {
@@ -2095,6 +2121,21 @@
     "Tasks.ProgressBy": {
       "Tasks": "From completed tasks",
       "Manual": "By hand"
+    },
+    "Tasks.CommentReaction": {
+      "Agree": "Agree",
+      "Thanks": "Thanks",
+      "Done": "Done",
+      "Seen": "Seen",
+      "Question": "I have a question"
+    },
+    "Tasks.FileKind": {
+      "Picture": "Images",
+      "Pdf": "PDF",
+      "Office": "Office documents",
+      "Text": "Text and CSV",
+      "Archive": "ZIP archives",
+      "Media": "Audio and video"
     }
   },
   "Forms": {
