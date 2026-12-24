@@ -1,7 +1,7 @@
 using Lozema.Admin.Sales;
 using Lozema.Admin.Tasks;
 using Xunit;
-using static Lozema.Admin.Tests.Colleague;
+using static Lozema.Admin.Tests.ProjectPerson;
 
 namespace Lozema.Admin.Tests;
 
@@ -186,7 +186,7 @@ public sealed class TaskProjectTests(AdminServer server)
         Assert.Single((await mona.OkAsync("Project/List", new { Filter = new { Mine = true, Tags = new[] { tag } } })).Rows());
         Assert.Empty((await omar.OkAsync("Project/List", new { Filter = new { Mine = true, Tags = new[] { tag } } })).Rows());
 
-        async Task<(int, int, int)> NumbersAsync(Colleague reader)
+        async Task<(int, int, int)> NumbersAsync(ProjectPerson reader)
         {
             var row = Assert.Single((await reader.OkAsync("Project/List", new { EqualityFilter = new { ProjectId = project }, TimeZone = Riyadh })).Rows());
             return (row.Number("Tasks"), row.Number("TasksOverdue"), row.Number("TasksMinutes"));
@@ -215,14 +215,14 @@ public sealed class TaskProjectTests(AdminServer server)
         Assert.Equal("EntityNotFound", await mona.RefusedAsync("Team/Work", new { TeamId = 999999, TimeZone = Riyadh }));
         Assert.Equal("AccessDenied", await mona.RefusedAsync("Team/Save", new { TeamId = team, Version = 1, Entity = new { Note = "x" } }));
 
-        async Task<(int, int, int)> WorkAsync(Colleague reader)
+        async Task<(int, int, int)> WorkAsync(ProjectPerson reader)
         {
             var work = (await reader.OkAsync("Team/Work", new { TeamId = team, TimeZone = Riyadh })).GetProperty("Work");
             Assert.Equal([mona.UserId, omar.UserId], work.List("Members").Select(one => one.Number("UserId")).Order());
             return (work.Number("Open"), work.Number("Overdue"), work.Number("WithOthers"));
         }
 
-        async Task<(int, int)> RowAsync(Colleague reader)
+        async Task<(int, int)> RowAsync(ProjectPerson reader)
         {
             var row = Assert.Single((await reader.OkAsync("Team/List", new { EqualityFilter = new { TeamId = team } })).Rows());
             return (row.Number("OpenTasks"), row.Number("ProjectCount"));

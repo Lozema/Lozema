@@ -24,6 +24,9 @@ The component library and the theme editor stand beside the application, behind 
 | Messages to the customer of an order | [/orders/10241/messages](https://staging.lozema.com/orders/10241/messages) | `Orders:View` | Email and language of the customer, each letter and its state. On staging every letter is held back |
 | New order | [/orders/new](https://staging.lozema.com/orders/new) | `Orders:Edit` | Choosing products, quantities, sums; it is saved as a draft |
 | Draft of an order | /orders/{order}/edit | `Orders:Edit` | Only a new order can be changed |
+| Task overview | [/tasks](https://staging.lozema.com/tasks) | `Tasks:View` | Six numbers that open the list they count, what is due next, the latest changes, open projects with their progress |
+| My tasks | [/tasks/mine](https://staging.lozema.com/tasks/mine) | `Tasks:View` | What is assigned to the person by day, other views, own order, several at once, completing with undo |
+| Task | /tasks/{id} | `Tasks:View` and the task itself | All fields, activity and related records, both layouts, a warning when somebody else saved first |
 | Refund requests | [/refunds](https://staging.lozema.com/refunds) | Payments, approving or paying out refunds | Approving, refusing and writing down a payment; no money moves |
 | Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |
 | Warehouses | [/warehouses](https://staging.lozema.com/warehouses) | `Inventory:View` | Quantities per warehouse |
@@ -60,4 +63,6 @@ The component library and the theme editor stand beside the application, behind 
 | Two-step sign-in | [/account/second-factor](https://staging.lozema.com/account/second-factor) | Signed in | Code for the application, recovery codes |
 | Change password | [/account/password](https://staging.lozema.com/account/password) | Signed in | |
 | Password again | [/account/confirm-password](https://staging.lozema.com/account/confirm-password) | Signed in | Asked before a change of rights |
+| File of a task | /tasks/files/{fileId} | Whoever sees the task | Saves the file. Only a link inside a task |
+| Picture or PDF of a task | /tasks/files/{fileId}/view | Whoever sees the task | Shows it in the browser |
 | Quick search | /search | Signed in | An answer for the search in the header (Ctrl K), not a page |

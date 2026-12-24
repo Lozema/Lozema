@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Serenity.Data;
 using Serenity.Services;
 using Xunit;
-using static Lozema.Admin.Tests.Colleague;
+using static Lozema.Admin.Tests.ProjectPerson;
 
 namespace Lozema.Admin.Tests;
 
@@ -25,13 +25,13 @@ public sealed class TaskSettingTests(AdminServer server)
         }
         """)!.AsObject();
 
-    private static async Task<JsonObject> SaveAsync(Colleague person, JsonObject wish, object? replace = null)
+    private static async Task<JsonObject> SaveAsync(ProjectPerson person, JsonObject wish, object? replace = null)
     {
         var answer = await person.OkAsync("Workflow/Save", new { WorkflowId = (int?)wish["WorkflowId"], Version = (int?)wish["Version"], Entity = wish, Replace = replace });
         return JsonNode.Parse(answer.List("Workflows").Single(one => one.Number("WorkflowId") == answer.Number("SavedId")).GetRawText())!.AsObject();
     }
 
-    private static Task<string?> RefusedAsync(Colleague person, JsonObject wish, object? replace = null) =>
+    private static Task<string?> RefusedAsync(ProjectPerson person, JsonObject wish, object? replace = null) =>
         person.RefusedAsync("Workflow/Save", new { WorkflowId = (int?)wish["WorkflowId"], Version = (int?)wish["Version"], Entity = wish, Replace = replace });
 
     private static JsonObject Status(JsonObject workflow, string name) => workflow["Statuses"]!.AsArray().Select(one => one!.AsObject()).Single(one => (string?)one["ArabicName"] == name);
@@ -213,7 +213,7 @@ public sealed class TaskSettingTests(AdminServer server)
         flow = await SaveAsync(mona, flow);
         Assert.Equal("WrongStep", await MoveAsync(mona, "جديدة"));
 
-        async Task<string?> MoveAsync(Colleague person, string name)
+        async Task<string?> MoveAsync(ProjectPerson person, string name)
         {
             var version = await server.Database.ReadAsync<int>($"""SELECT "Version" FROM "Tasks" WHERE "TaskId" = {task}""");
             using var answer = await person.SendAsync("Task/Update", new { TaskId = task, Version = version, Entity = new { StatusId = IdOf(flow, name) } });

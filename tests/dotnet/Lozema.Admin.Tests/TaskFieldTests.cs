@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Lozema.Admin.Tasks;
 using Xunit;
-using static Lozema.Admin.Tests.Colleague;
+using static Lozema.Admin.Tests.ProjectPerson;
 
 namespace Lozema.Admin.Tests;
 
@@ -12,7 +12,7 @@ public sealed class TaskFieldTests(AdminServer server)
     private static readonly string[] wrongOrder = ["Own:1); DROP TABLE x"];
     private static readonly object[] sizes = [new { ArabicName = "صغير", EnglishName = "Small" }, new { ArabicName = "كبير" }];
 
-    private static async Task<JsonElement> AddAsync(Colleague person, string kind, int? projectId = null, string? name = null, object[]? choices = null)
+    private static async Task<JsonElement> AddAsync(ProjectPerson person, string kind, int? projectId = null, string? name = null, object[]? choices = null)
     {
         var answer = await person.OkAsync("Field/Save", new { Entity = new { Kind = kind, ArabicName = name ?? Unique("حقل"), ProjectId = projectId, Choices = choices ?? [] } });
         return answer.List("Fields").Single(one => one.Number("FieldId") == answer.Number("SavedId"));
@@ -20,7 +20,7 @@ public sealed class TaskFieldTests(AdminServer server)
 
     private static Dictionary<string, object?> Values(params (int Field, object? Value)[] values) => values.ToDictionary(one => $"{one.Field}", one => one.Value);
 
-    private async Task<string?> SetAsync(Colleague person, int task, params (int Field, object? Value)[] values)
+    private async Task<string?> SetAsync(ProjectPerson person, int task, params (int Field, object? Value)[] values)
     {
         var request = new { TaskId = task, Version = await server.Database.ReadAsync<int>($"""SELECT "Version" FROM "Tasks" WHERE "TaskId" = {task}"""), Values = Values(values) };
         using var answer = await person.SendAsync("Field/SetValues", request);
@@ -61,7 +61,7 @@ public sealed class TaskFieldTests(AdminServer server)
         Assert.Equal("ConcurrencyConflict", await mona.RefusedAsync("Field/SetValues", new { TaskId = task, Version = 1, Values = Values((ids["yesno"], true)) }));
         Assert.Equal("Required", await mona.RefusedAsync("Field/SetValues", new { TaskId = task, Values = Values((ids["yesno"], true)) }));
 
-        Task<Colleague> PersonWithoutTasksAsync() => NewAsync(server, Sales.ProductPermissions.View);
+        Task<ProjectPerson> PersonWithoutTasksAsync() => NewAsync(server, Sales.ProductPermissions.View);
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public sealed class TaskFieldTests(AdminServer server)
         Assert.Equal([task], await FoundAsync(mona, tag, new { FieldId = field, Operator = "from", Value = 5 }));
     }
 
-    private static async Task<List<int>> FoundAsync(Colleague person, string tag, params object[] fields) =>
+    private static async Task<List<int>> FoundAsync(ProjectPerson person, string tag, params object[] fields) =>
         [.. (await person.OkAsync("Task/List", new { Filter = new { Tags = new[] { tag }, Fields = fields } })).Rows().Select(one => one.Number("TaskId")).Order()];
 
     [Fact]

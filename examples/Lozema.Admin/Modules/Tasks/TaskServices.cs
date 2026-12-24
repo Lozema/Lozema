@@ -1,3 +1,6 @@
+using Lozema.Admin.Host.Jobs;
+using Lozema.Admin.Notices;
+
 namespace Lozema.Admin.Tasks;
 
 public static class TaskServices
@@ -30,6 +33,16 @@ public static class TaskServices
         services.AddSingleton<ITaskPlanPart, TaskFieldPlans>();
         services.AddSingleton<WorkflowDesk>();
         services.AddSingleton<ITaskListener, ReopeningRule>();
+        services.AddSingleton<TaskComments>();
+        services.AddSingleton<TaskFiles>();
+        services.AddSingleton<TaskNotices>();
+        services.AddSingleton<ITaskListener, TaskNoticeListener>();
+        services.AddSingleton<ITaskCommentListener, TaskNoticeListener>();
+        services.AddSingleton<IProjectListener, TaskNoticeListener>();
+        services.AddSingleton<INoticeSubject, TaskSubject>();
+        services.AddSingleton<INoticeSubject, ProjectSubject>();
+        services.AddSingleton<TaskReminders>();
+        services.AddSingleton<IJob, TaskReminderJob>();
         services.AddSingleton<ITaskRecordProvider, ProductRecords>();
         services.AddSingleton<ITaskRecordProvider, OrderRecords>();
     }

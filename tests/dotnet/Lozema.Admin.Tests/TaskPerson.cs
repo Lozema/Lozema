@@ -24,6 +24,9 @@ internal sealed class TaskPerson(HttpClient browser, int userId, AdminServer ser
         return new(browser, await server.Database.ReadAsync<int>($"""SELECT "UserId" FROM "Users" WHERE "Username" = '{name}'"""), server);
     }
 
+    /// <summary>The same, for the tests of the pages.</summary>
+    public static Task<TaskPerson> OfAsync(AdminServer server, params string[] rights) => WithAsync(server, rights);
+
     public Task<HttpResponseMessage> SendAsync(string service, object request) => AdminServer.CallAsync(browser, $"/Services/Tasks/{service}", JsonSerializer.Serialize(request));
 
     public async Task<JsonElement> OkAsync(string service, object request)

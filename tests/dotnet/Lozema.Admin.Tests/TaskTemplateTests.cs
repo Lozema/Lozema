@@ -1,6 +1,6 @@
 using Lozema.Admin.Tasks;
 using Xunit;
-using static Lozema.Admin.Tests.Colleague;
+using static Lozema.Admin.Tests.ProjectPerson;
 
 namespace Lozema.Admin.Tests;
 
@@ -12,9 +12,9 @@ public sealed class TaskTemplateTests(AdminServer server)
 
     private static object Steps(params object[] tasks) => new { Tasks = tasks };
 
-    private static Task<string?> RefusedAsync(Colleague person, object entity) => person.RefusedAsync("Template/Create", new { RequestId = Guid.NewGuid(), Entity = entity });
+    private static Task<string?> RefusedAsync(ProjectPerson person, object entity) => person.RefusedAsync("Template/Create", new { RequestId = Guid.NewGuid(), Entity = entity });
 
-    private static async Task<int> AddAsync(Colleague person, object entity) => (await person.OkAsync("Template/Create", new { RequestId = Guid.NewGuid(), Entity = entity })).Number("TemplateId");
+    private static async Task<int> AddAsync(ProjectPerson person, object entity) => (await person.OkAsync("Template/Create", new { RequestId = Guid.NewGuid(), Entity = entity })).Number("TemplateId");
 
     [Fact]
     public async Task A_template_becomes_a_task_with_its_subtasks_on_the_right_days()
@@ -87,7 +87,7 @@ public sealed class TaskTemplateTests(AdminServer server)
         await mona.OkAsync("Template/Delete", new { TemplateId = shared });
         Assert.DoesNotContain(shared, await IdsAsync(omar));
 
-        async Task<List<int>> IdsAsync(Colleague person) => [.. (await person.OkAsync("Template/List", new { })).List("Templates").Select(one => one.Number("TemplateId"))];
+        async Task<List<int>> IdsAsync(ProjectPerson person) => [.. (await person.OkAsync("Template/List", new { })).List("Templates").Select(one => one.Number("TemplateId"))];
     }
 
     [Fact]
@@ -126,13 +126,13 @@ public sealed class TaskTemplateTests(AdminServer server)
         var his = await TakeAsync(omar, new { RequestId = Guid.NewGuid(), ProjectId = project, Name = "مشروع" });
         Assert.Equal("TemplateStaysOwn", await omar.RefusedAsync("Template/Update", new { TemplateId = his.Id, Version = 1, Entity = new { IsShared = true } }));
 
-        static async Task<(int Id, int LeftOut)> TakeAsync(Colleague person, object request)
+        static async Task<(int Id, int LeftOut)> TakeAsync(ProjectPerson person, object request)
         {
             var answer = await person.OkAsync("Template/Take", request);
             return (answer.Number("TemplateId"), answer.Number("TasksLeftOut"));
         }
 
-        static async Task<int> CountAsync(Colleague person, int id) => (await person.OkAsync("Template/Retrieve", new { TemplateId = id })).GetProperty("Entity").Number("Tasks");
+        static async Task<int> CountAsync(ProjectPerson person, int id) => (await person.OkAsync("Template/Retrieve", new { TemplateId = id })).GetProperty("Entity").Number("Tasks");
     }
 
     [Fact]

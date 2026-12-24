@@ -120,3 +120,20 @@ Every answer with tasks has `OwnValues`: by the number of the task, then of the 
 | `NoSuchRecord` | Unknown kind, missing record, or no right to it |
 
 The others name a wrong field: `TitleNeeded`, `NameNeeded`, `NameTaken`, `CodeTaken`, `WrongCode`, `WrongDates`, `WrongTime`, `WrongValue`, `NotInProject`, `NoSuchProject`, `NoSuchTeam`, `NoSuchMember`, `TooMany`, `TooManyTags`, `TooManyRecords`, `TooManyTasks`, `TooManyFields`, `WrongStatuses`, `WrongReplacement`, `WrongOrder`, `WrongContent`, `EmptyTemplate`, `ChoicesNeeded`, `InvalidFilter`.
+
+## Personal marks, `Services/Tasks/Mark/…`
+
+They change no task and no version. A task that the person may not see answers `EntityNotFound`.
+
+| Method | Request | What happens |
+| --- | --- | --- |
+| `Favorite`, `Mute` | `TaskId`, `On` | Set or taken away for the signed-in person |
+| `Seen` | `TaskId` | Remembers the moment, for "last seen" |
+| `Arrange` | `TaskIds`, at most 200 | The own order. Tasks that the person may not see are left out |
+
+## What the forms offer
+
+| Method | Request | Answer |
+| --- | --- | --- |
+| `Services/Tasks/Quick/Form` | nothing | Words, projects and people for the form that opens over every page. Needs the right to create |
+| `Services/Tasks/Choices/List` | `ProjectId`, may be missing | Projects in which the person may work, sections and milestones of the project, teams, categories and people. A project that the person may not see gives empty lists |

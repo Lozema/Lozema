@@ -8,7 +8,7 @@ using Npgsql;
 namespace Lozema.Admin.Tasks;
 
 /// <summary>The only place that writes projects, with their members, teams, sections and milestones.</summary>
-public sealed class ProjectDesk(TaskActors actors, WorkflowDesk workflows, AuditLog log, ITextLocalizer texts, TimeProvider clock)
+public sealed class ProjectDesk(TaskActors actors, WorkflowDesk workflows, AuditLog log, ITextLocalizer texts, TimeProvider clock, IEnumerable<IProjectListener> listeners)
 {
     public const int LongestName = 300, LongestPartName = 100, MostMembers = 500, MostParts = 100;
 
@@ -59,6 +59,7 @@ public sealed class ProjectDesk(TaskActors actors, WorkflowDesk workflows, Audit
             """, values).Single());
         WriteLists(uow.Connection, actor, project);
         Log(uow.Connection, AuditActions.Insert, null, Read(uow.Connection, project.ProjectId.Value));
+        TellJoined(uow, actor, null, project);
         return project.ProjectId.Value;
     }
 
@@ -94,6 +95,16 @@ public sealed class ProjectDesk(TaskActors actors, WorkflowDesk workflows, Audit
             """, values));
         WriteLists(uow.Connection, actor, after);
         Log(uow.Connection, AuditActions.Update, before, Read(uow.Connection, projectId));
+        TellJoined(uow, actor, before, after);
+    }
+
+    private void TellJoined(IUnitOfWork uow, TaskActor actor, ProjectRow? before, ProjectRow after)
+    {
+        if (PeopleOf(after).Except(PeopleOf(before)).ToList() is { Count: > 0 } joined)
+            foreach (var listener in listeners)
+                listener.Joined(uow, actor, after.ProjectId!.Value, joined);
+
+        static IEnumerable<int> PeopleOf(ProjectRow? project) => project is null ? [] : new[] { project.OwnerId, project.ManagerId }.OfType<int>().Concat(project.Members!.Select(one => one.UserId));
     }
 
     /// <summary>Another workflow. Every task gets the status that takes the place of its own one, also a task that this person does not see.</summary>

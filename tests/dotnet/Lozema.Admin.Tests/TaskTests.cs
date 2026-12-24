@@ -7,6 +7,7 @@ using Lozema.Admin.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Serenity.Data;
 using Xunit;
+using Person = Lozema.Admin.Tests.TaskPerson;
 
 namespace Lozema.Admin.Tests;
 
