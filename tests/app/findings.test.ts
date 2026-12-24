@@ -18,6 +18,8 @@ const openSearch = async (page: Page, words = '') => {
   const { x, y, width, height } = await boxOf(page, '.lz-search-btn');
   await page.mouse.click(x + width / 2, y + height / 2);
   await page.locator('dialog.lz-search').waitFor();
+  /* It arrives with a short movement, and its place is measured after that. */
+  await page.locator('dialog.lz-search').evaluate(dialog => Promise.allSettled(dialog.getAnimations({ subtree: true }).filter(one => one.effect?.getTiming().iterations !== Infinity).map(one => one.finished)));
   if (words) await page.locator('dialog.lz-search input').fill(words);
 };
 const found = (page: Page) => page.locator('#lz-found .lz-option').allInnerTexts();
