@@ -117,6 +117,65 @@ public sealed class ExportTests(AdminServer server)
         (await ExportAsync(other, "Product", small)).EnsureSuccessStatusCode().Dispose();
     }
 
+    [Fact]
+    public async Task The_dialog_decides_the_rows_the_columns_their_order_and_a_last_row_with_the_sums()
+    {
+        await AddProductsAsync("EZ-800", 5);
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var ids = await server.Database.ReadAsync<string>("""SELECT string_agg("ProductId"::text, ',' ORDER BY "Code") FROM "Products" WHERE "Code" IN ('EZ-8002', 'EZ-8004')""");
+        using var chosen = await ExportAsync(admin, "Product", new { ContainsText = "EZ-800", Sort = (List<string>)["Code"], Chosen = ids!.Split(','), Columns = (List<string>)["Available", "Code"], HasTotals = true, Format = "xlsx", TimeZone = "Asia/Riyadh" });
+        Assert.Equal(HttpStatusCode.OK, chosen.StatusCode);
+        using var book = new XLWorkbook(await chosen.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken));
+        var rows = book.Worksheet(1).RowsUsed().Select(row => (row.Cell(1).GetString(), row.Cell(2).GetString(), row.Cell(1).Style.Font.Bold)).ToList();
+        // The sum stands in its own column, and the name of the row in the first one that has no sum.
+        Assert.Equal([("المتاح", "رمز المنتج", true), ("0", "EZ-8002", false), ("0", "EZ-8004", false), ("0", "الإجمالي", true)], rows);
+
+        using var page = await ExportAsync(admin, "Product", new { ContainsText = "EZ-800", Sort = (List<string>)["Code"], Skip = 2, Take = 2, Columns = (List<string>)["Code"], Format = "csv", TimeZone = "Asia/Riyadh" });
+        Assert.Equal("رمز المنتج\r\nEZ-8003\r\nEZ-8004\r\n", (await page.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).TrimStart('\uFEFF'));
+    }
+
+    [Fact]
+    public async Task A_file_holds_no_column_and_no_record_that_the_list_would_not_show()
+    {
+        await AddProductsAsync("FA-800", 2);
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var hidden = await server.Database.ReadAsync<int>("""SELECT "ProductId" FROM "Products" WHERE "Code" = 'FA-8002'""");
+        // The filters of the list hold for the chosen records too.
+        using var other = await ExportAsync(admin, "Product", new { ContainsText = "FA-8001", Chosen = (List<string>)[hidden.ToString(CultureInfo.InvariantCulture)], Columns = (List<string>)["Code"], Format = "csv", TimeZone = "Asia/Riyadh" });
+        Assert.DoesNotContain("FA-8002", await other.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+
+        foreach (var wrong in new object[]
+        {
+            new { Columns = (List<string>)["Code", "InsertUserId"], Format = "csv", TimeZone = "Asia/Riyadh" },
+            new { Columns = (List<string>)["Code", "Code"], Format = "csv", TimeZone = "Asia/Riyadh" },
+            new { Columns = (List<string>)[], Format = "csv", TimeZone = "Asia/Riyadh" },
+            new { Chosen = (List<string>)["1) OR (1=1"], Format = "csv", TimeZone = "Asia/Riyadh" },
+            new { Chosen = (List<string>)[], Format = "csv", TimeZone = "Asia/Riyadh" },
+        })
+        {
+            using var refused = await ExportAsync(admin, "Product", wrong);
+            Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task Every_list_tells_its_columns_to_those_who_may_open_it()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
+        foreach (var (list, canTotal) in new[] { ("Sales/Product", true), ("Sales/Order", true), ("Sales/Refund", true), ("Inventory/StockMovement", true), ("Audit/AuditEntry", false) })
+        {
+            using var refused = await AdminServer.CallAsync(stranger, $"/Services/{list}/ExportColumns", "{}");
+            Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
+            using var given = await AdminServer.CallAsync(admin, $"/Services/{list}/ExportColumns", "{}");
+            using var answer = JsonDocument.Parse(await given.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+            var ids = answer.RootElement.GetProperty("Columns").EnumerateArray().Select(column => column.GetProperty("Id").GetString()).ToList();
+            Assert.Equal((canTotal, ListExport.Most), (answer.RootElement.TryGetProperty("CanTotal", out var total) && total.GetBoolean(), answer.RootElement.GetProperty("Most").GetInt32()));
+            using var file = await AdminServer.CallAsync(admin, $"/Services/{list}/Export", JsonSerializer.Serialize(new { Columns = ids, Take = 1, HasTotals = true, Format = "csv", TimeZone = "Asia/Riyadh" }));
+            Assert.Equal(HttpStatusCode.OK, file.StatusCode);
+        }
+    }
+
     private static Task<HttpResponseMessage> ExportAsync(HttpClient person, string list, object request) =>
         AdminServer.CallAsync(person, $"/Services/Sales/{list}/Export", JsonSerializer.Serialize(request));
 }
