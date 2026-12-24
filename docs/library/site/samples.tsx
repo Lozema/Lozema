@@ -19,7 +19,16 @@ import * as Rich from '@lozema/react/rich-text';
 import { useState, type ReactNode } from 'react';
 
 type Words = (ar: string, en: string) => string;
+/** What the controls of a page say, where it has controls of its own. */
+export type Values = Readonly<Record<string, string | number | boolean>>;
+/** An example with controls of its own. */
+export type Example = (props: { t: Words; values: Values }) => ReactNode;
 export type Sample = (props: { t: Words }) => ReactNode;
+/** For what is not a React component: markup, and a script that brings it to life and can be stopped. */
+export interface HtmlSample {
+  html: (t: Words, values: Values) => string;
+  start?: (element: HTMLElement, tools: { t: Words; values: Values }) => (() => void) | void;
+}
 
 const { announce, showToast } = L;
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));

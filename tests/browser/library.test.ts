@@ -6,7 +6,6 @@ import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { openTypes } from '../../docs/library/site/api.mjs';
 import { parts } from '../../docs/library/site/catalog.mjs';
-import { codeOf } from '../../docs/library/site/make.mjs';
 import { otherNames } from '../../docs/library/site/names.mjs';
 import { propWords } from '../../docs/library/site/props.mjs';
 import { usage } from '../../docs/library/site/usage.mjs';
@@ -26,6 +25,23 @@ afterAll(async () => {
   await browser?.close();
   server?.close();
 });
+
+interface Page {
+  name: string;
+  covers: string[];
+  ids: string[];
+  properties: { name: string; documented: { ar: boolean; en: boolean } }[];
+  events: Page['properties'];
+  variants: string[];
+  states: string[];
+  shows: string[];
+  frame: boolean;
+  framework: boolean;
+  sections: Record<'ar' | 'en', string[]>;
+  omitted: string[];
+}
+let read: Page[] | undefined;
+const pages = () => (read ??= (JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/library/dist/site/pages.json'), 'utf8')) as { pages: Page[] }).pages);
 
 test('no component is without a page', () => {
   const components = ['index.ts', 'content/content.ts', 'charts/charts.ts', 'advanced-forms/advanced-forms.ts'].flatMap(file =>
@@ -70,18 +86,31 @@ test('every page says when to use the component, its keys, what is read out and 
 });
 
 test('the code on every page can be used as it stands', () => {
-  const samples = fs.readFileSync(path.join(ROOT, 'docs/library/site/samples.tsx'), 'utf8');
   /* The files stand beside the examples, so that their imports are found. */
   const folder = path.join(ROOT, 'docs/library/dist/code');
   fs.rmSync(folder, { recursive: true, force: true });
   fs.mkdirSync(folder, { recursive: true });
-  const files = new Map(parts.filter(part => part.group.id !== 'frame' && part.name !== 'Colors').flatMap(part => (['ar', 'en'] as const).map(lang => [`${part.name}-${lang}.tsx`, codeOf(samples, part.name, lang)!])));
+  const files = new Map(parts.flatMap(part => (['ar', 'en'] as const).flatMap(lang => {
+    const { react } = (JSON.parse(/<script type="application\/json">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(ROOT, `docs/library/dist/site/${lang}/${part.name}.html`), 'utf8'))![1]!) as { codes: { react?: string } }).codes;
+    return react ? [[`${part.name}-${lang}.tsx`, react] as const] : [];
+  })));
   for (const [name, code] of files) fs.writeFileSync(path.join(folder, name), code);
   fs.writeFileSync(path.join(folder, 'tsconfig.json'), JSON.stringify({ extends: '../../../../tsconfig.json', include: ['*.tsx'], exclude: [] }));
   const wrong = spawnSync(path.join(ROOT, 'node_modules/.bin/tsc'), ['-p', folder], { encoding: 'utf8' });
   expect(files.size).toBeGreaterThan(150);
   expect([wrong.stdout, wrong.status]).toEqual(['', 0]);
   expect([...files.values()].filter(code => /\bt\(|\bL\./.test(code))).toEqual([]);
+});
+
+test('pages.json tells what each page has, and claims only entries of the inventory', () => {
+  const inventory = new Set((JSON.parse(fs.readFileSync(path.join(ROOT, 'study/v1/results/component-specs/specs.json'), 'utf8')) as { components: { id: string }[] }).components.map(one => one.id));
+  const all = pages();
+  expect(all.map(one => one.name)).toEqual(parts.map(one => one.name));
+  expect(all.flatMap(one => [...one.covers, ...one.ids]).filter(id => !inventory.has(id))).toEqual([]);
+  expect(all.flatMap(one => [...one.properties, ...one.events].filter(({ documented }) => !documented.ar || !documented.en).map(({ name }) => `${one.name}.${name}`))).toEqual([]);
+  expect(all.filter(one => JSON.stringify(one.sections.ar) !== JSON.stringify(one.sections.en)).map(one => one.name)).toEqual([]);
+  /* A part of the page cannot be there and be left out with a reason. */
+  expect(all.filter(one => one.omitted.some(section => one.sections.ar.includes(section))).map(one => one.name)).toEqual([]);
 });
 
 /* The pages are many by now. In groups they are opened beside each other. */
@@ -99,7 +128,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
         at = name;
         await page.setViewportSize({ width: 1300, height: 800 });
         await page.goto(`${server.url}/${lang}/${name}.html`);
-        if (name !== 'index') await page.locator('.site-live > *').first().waitFor({ state: 'attached' });
+        if (name !== 'index') await page.locator('.site-live > *, .site-live-frame').first().waitFor({ state: 'attached' });
         await page.addScriptTag({ content: axe });
         const look = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
         const found = await page.evaluate(async () => {
@@ -111,7 +140,16 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
         await page.setViewportSize({ width: 320, height: 700 });
         if (await look()) found.push('sideways at 320');
         if (name !== 'index') {
+          /* What pages.json says stands on the page. */
+          const drawn = await page.evaluate(() => ({ sections: [...document.querySelectorAll('.site-page > div > section > h2')].map(one => one.id), looks: document.querySelectorAll('.site-looks > figure').length, shows: [...document.querySelectorAll('.site-live [data-shows], .site-looks [data-shows]')].flatMap(one => (one as HTMLElement).dataset.shows!.split(' ')) }));
+          const said = pages().find(one => one.name === name)!;
+          if (JSON.stringify(drawn.sections) !== JSON.stringify(said.sections[lang])) found.push(`sections: ${drawn.sections.join(' ')}`);
+          if (drawn.looks !== said.variants.length + said.states.length) found.push(`shows ${drawn.looks} variants and states, not ${said.variants.length + said.states.length}`);
+          /* A frame has its marks in a document of its own. */
+          if (!said.frame && !said.framework && JSON.stringify([...new Set(drawn.shows)].toSorted()) !== JSON.stringify(said.shows.toSorted())) found.push(`shows the states ${drawn.shows.join(' ')}, not ${said.shows.join(' ')}`);
           const counts = await page.evaluate(() => [document.querySelectorAll('.site-themes [data-lz-theme]').length, document.querySelectorAll('.site-themes [data-lz-theme] > *').length >= 7, document.querySelector('.site-code')!.textContent!.length > 20, document.querySelectorAll('[aria-labelledby="tests"] li').length > 0]);
+          /* A whole page is not copied into seven themes; its playground has them. */
+          if (said.frame || said.framework) counts.splice(0, 2, 7, true);
           if (JSON.stringify(counts) !== '[7,true,true,true]') found.push(`parts of the page: ${JSON.stringify(counts)}`);
         }
         problems.push(...found.map(one => `${name}: ${one}`));
