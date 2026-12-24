@@ -477,6 +477,15 @@
         "FolderId": "Folder number",
         "Name": "Folder name",
         "Position": "Order"
+      },
+      "TaskWorkflow": {
+        "EntityPlural": "Workflows",
+        "EntitySingular": "Workflow",
+        "WorkflowId": "Workflow number",
+        "ArabicName": "Name in Arabic",
+        "EnglishName": "Name in English",
+        "IsDefault": "Default",
+        "OnlyListed": "Only the listed steps"
       }
     }
   },
@@ -1147,7 +1156,11 @@
       "Members": "Members",
       "MemberTeams": "Teams",
       "Sections": "Sections",
-      "Milestones": "Milestones"
+      "Milestones": "Milestones",
+      "Statuses": "Statuses",
+      "StatusSteps": "Steps between statuses",
+      "ReplacedStatuses": "Status that took the place of another",
+      "Reopening": "Who reopens tasks"
     },
     "SavedViews": {
       "NameTaken": "There is a view with this name.",
@@ -1982,6 +1995,18 @@
       "NoSuchFolder": "There is no such folder.",
       "WrongOrder": "The folders have changed. Load the page again and then sort them.",
       "TooManyTasks": "The project has more than {0} tasks, so it cannot be copied with them. Copy it without."
+    },
+    "TaskSettingRules": {
+      "NoSuchWorkflow": "There is no such workflow.",
+      "WrongStatuses": "A workflow needs an open status in which tasks begin, a completed one, and {0} statuses at most.",
+      "StatusNamedTwice": "Each status needs a name of its own: {0}",
+      "MeaningStays": "There are tasks in the status \"{0}\", so its meaning stays. Add a new status and move the tasks to it.",
+      "StatusInUse": "There are tasks in the status \"{0}\". Choose the status that they move to.",
+      "WrongReplacement": "The new status is not part of the new workflow.",
+      "DefaultStays": "This is the default workflow. Make another one the default first.",
+      "WorkflowHasProjects": "Projects use this workflow, so it cannot be removed.",
+      "ReopenedByManagers": "Only the owner of the task or a manager of its project opens it again.",
+      "NeverReopened": "The workflow does not allow finished tasks to be opened again."
     }
   },
   "Enums": {
@@ -2111,6 +2136,11 @@
     "Tasks.ProgressBy": {
       "Tasks": "From completed tasks",
       "Manual": "By hand"
+    },
+    "Tasks.Reopening": {
+      "Anyone": "Whoever may change the task",
+      "Managers": "The owner of the task or a manager of its project",
+      "Nobody": "Nobody"
     }
   },
   "Forms": {

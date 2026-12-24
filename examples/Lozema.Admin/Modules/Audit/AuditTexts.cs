@@ -99,4 +99,8 @@ public static class AuditFieldTexts
     public static readonly LocalText MemberTeams = "الفرق";
     public static readonly LocalText Sections = "الأقسام";
     public static readonly LocalText Milestones = "المراحل";
+    public static readonly LocalText Statuses = "الحالات";
+    public static readonly LocalText StatusSteps = "الخطوات بين الحالات";
+    public static readonly LocalText ReplacedStatuses = "حالة حلّت محل أخرى";
+    public static readonly LocalText Reopening = "من يعيد فتح المهام";
 }

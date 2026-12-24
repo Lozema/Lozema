@@ -8,7 +8,7 @@ using Npgsql;
 namespace Lozema.Admin.Tasks;
 
 /// <summary>The only place that writes projects, with their members, teams, sections and milestones.</summary>
-public sealed class ProjectDesk(TaskActors actors, AuditLog log, ITextLocalizer texts, TimeProvider clock)
+public sealed class ProjectDesk(TaskActors actors, WorkflowDesk workflows, AuditLog log, ITextLocalizer texts, TimeProvider clock)
 {
     public const int LongestName = 300, LongestPartName = 100, MostMembers = 500, MostParts = 100;
 
@@ -93,6 +93,31 @@ public sealed class ProjectDesk(TaskActors actors, AuditLog log, ITextLocalizer 
             UPDATE "Projects" SET "UpdateDate" = @now, "UpdateUserId" = @user{string.Concat(changed.Select(field => $", \"{field.Name}\" = @{field.Name}"))} WHERE "ProjectId" = @id
             """, values));
         WriteLists(uow.Connection, actor, after);
+        Log(uow.Connection, AuditActions.Update, before, Read(uow.Connection, projectId));
+    }
+
+    /// <summary>Another workflow. Every task gets the status that takes the place of its own one, also a task that this person does not see.</summary>
+    public void SetWorkflow(IUnitOfWork uow, TaskActor actor, int projectId, int workflowId, IReadOnlyDictionary<int, int>? replace, int? version)
+    {
+        ArgumentNullException.ThrowIfNull(uow);
+        ArgumentNullException.ThrowIfNull(actor);
+        // Whoever changes a task holds it and then asks for its project, so the tasks come first here as well.
+        if (TaskAccess.LevelOf(uow.Connection, actor, projectId) >= ProjectLevel.Manager)
+            uow.Connection.Execute("""SELECT 1 FROM "Tasks" WHERE "ProjectId" = @projectId ORDER BY "TaskId" FOR UPDATE""", new { projectId });
+        var before = Managed(uow.Connection, actor, projectId);
+        if (version is null)
+            throw DataValidation.RequiredError(F.Version, texts);
+        if (version != before.Version)
+            throw DataValidation.ConcurrencyConflictError(texts);
+        if (before.ArchivedDate is not null)
+            throw Refuse("ProjectIsArchived", null, TaskRuleTexts.ProjectIsArchived);
+        if (before.WorkflowId == workflowId)
+            return;
+        if (!uow.Connection.Query<int>("""SELECT 1 FROM "TaskWorkflows" WHERE "WorkflowId" = @workflowId AND "CompanyId" = @CompanyId FOR SHARE""", new { workflowId, actor.CompanyId }).Any())
+            throw Wrong(F.WorkflowId);
+        var now = clock.GetUtcNow();
+        workflows.Rehome(uow.Connection, actor, "t.\"ProjectId\" = @scope", projectId, workflowId, replace, now);
+        uow.Connection.Execute("""UPDATE "Projects" SET "WorkflowId" = @workflowId, "UpdateDate" = @now, "UpdateUserId" = @user WHERE "ProjectId" = @projectId""", new { projectId, workflowId, now, user = actor.UserId });
         Log(uow.Connection, AuditActions.Update, before, Read(uow.Connection, projectId));
     }
 

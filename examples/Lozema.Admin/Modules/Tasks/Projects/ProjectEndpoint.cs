@@ -57,6 +57,15 @@ public sealed class ProjectCopyResponse : ServiceResponse
     public required int PeopleLeftOut { get; init; }
 }
 
+public sealed class ProjectWorkflowRequest : ServiceRequest
+{
+    public int ProjectId { get; set; }
+    public int? Version { get; set; }
+    public int WorkflowId { get; set; }
+    /// <summary>The new status for each old one. Without a word about one, its tasks get the first status of the same meaning.</summary>
+    public Dictionary<int, int>? Replace { get; set; }
+}
+
 public sealed class ProjectRecordRequest : ServiceRequest
 {
     public int ProjectId { get; set; }
@@ -191,6 +200,15 @@ public sealed class ProjectEndpoint(TaskActors actors, ProjectDesk desk, Project
         return new() { ProjectId = id };
     }
 
+    /// <summary>Another workflow for a project that has tasks already.</summary>
+    [HttpPost]
+    public ProjectSaveResponse SetWorkflow(IUnitOfWork uow, ProjectWorkflowRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        desk.SetWorkflow(uow, actors.Current, request.ProjectId, request.WorkflowId, request.Replace, request.Version);
+        return new() { ProjectId = request.ProjectId };
+    }
+
     [HttpPost]
     public ProjectSaveResponse Archive(IUnitOfWork uow, ProjectIdRequest request) => SetArchived(uow, request, true);
 
@@ -202,71 +220,5 @@ public sealed class ProjectEndpoint(TaskActors actors, ProjectDesk desk, Project
         ArgumentNullException.ThrowIfNull(request);
         desk.SetArchived(uow, actors.Current, request.ProjectId, isArchived);
         return new() { ProjectId = request.ProjectId };
-    }
-}
-
-public sealed class WorkflowStatus
-{
-    public int StatusId { get; set; }
-    public int WorkflowId { get; set; }
-    public string ArabicName { get; set; } = "";
-    public string? EnglishName { get; set; }
-    /// <summary>One of <see cref="TaskState"/>.</summary>
-    public string Category { get; set; } = "";
-    /// <summary>A tone of the badge: neutral, info, success, warning or danger.</summary>
-    public string Tone { get; set; } = "";
-    public int Position { get; set; }
-    public bool IsDefault { get; set; }
-    public bool NeedsApproval { get; set; }
-}
-
-public sealed class WorkflowStep
-{
-    public int FromStatusId { get; set; }
-    public int ToStatusId { get; set; }
-    /// <summary>Fields of a task that have to be filled in first.</summary>
-    public string[] Needs { get; set; } = [];
-}
-
-public sealed class Workflow
-{
-    public int WorkflowId { get; set; }
-    public string ArabicName { get; set; } = "";
-    public string? EnglishName { get; set; }
-    public bool IsDefault { get; set; }
-    /// <summary>Only the steps in <see cref="Steps"/> are allowed.</summary>
-    public bool OnlyListed { get; set; }
-    public IReadOnlyList<WorkflowStatus> Statuses { get; set; } = [];
-    public IReadOnlyList<WorkflowStep> Steps { get; set; } = [];
-}
-
-public sealed class WorkflowsResponse : ServiceResponse
-{
-    public required IReadOnlyList<Workflow> Workflows { get; init; }
-}
-
-[Route("Services/Tasks/Workflow/[action]")]
-[ConnectionKey("Default"), ServiceAuthorize(TaskPermissions.View)]
-public sealed class WorkflowEndpoint(TaskActors actors) : ServiceEndpoint
-{
-    [HttpPost]
-    public WorkflowsResponse List(IDbConnection connection, ServiceRequest request)
-    {
-        var company = new { actors.Current.CompanyId };
-        var statuses = connection.Query<WorkflowStatus>("""
-            SELECT s."StatusId", s."WorkflowId", s."ArabicName", s."EnglishName", s."Category", s."Tone", s."Position", s."IsDefault", s."NeedsApproval"
-            FROM "TaskStatuses" s JOIN "TaskWorkflows" w USING ("WorkflowId") WHERE w."CompanyId" = @CompanyId ORDER BY s."Position", s."StatusId"
-            """, company).ToLookup(one => one.WorkflowId);
-        var steps = connection.Query<WorkflowStep>("""
-            SELECT t."FromStatusId", t."ToStatusId", t."Needs"::text[] AS "Needs" FROM "TaskTransitions" t JOIN "TaskWorkflows" w USING ("WorkflowId") WHERE w."CompanyId" = @CompanyId ORDER BY 1, 2
-            """, company).ToList();
-        var workflows = connection.Query<Workflow>("""SELECT "WorkflowId", "ArabicName", "EnglishName", "IsDefault", "OnlyListed" FROM "TaskWorkflows" WHERE "CompanyId" = @CompanyId ORDER BY "IsDefault" DESC, "ArabicName" """, company).ToList();
-        foreach (var workflow in workflows)
-        {
-            workflow.Statuses = [.. statuses[workflow.WorkflowId]];
-            var own = workflow.Statuses.Select(one => one.StatusId).ToHashSet();
-            workflow.Steps = [.. steps.Where(step => own.Contains(step.FromStatusId))];
-        }
-        return new() { Workflows = workflows };
     }
 }
