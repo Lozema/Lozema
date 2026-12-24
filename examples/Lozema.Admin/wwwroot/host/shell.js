@@ -66,12 +66,12 @@ bell?.addEventListener('toggle', async ({ newState }) => {
 const newTask = document.querySelector('[data-task-new]');
 /* A page asks for it with what is known already, such as the day or the project. */
 const askTask = async from => {
-  newTask.disabled = true;
+  newTask.ariaBusy = 'true';
   try {
     const { openQuickTask } = await import('../pages/quick/quickTask.js');
     await openQuickTask({ services: new URL('../Services/', import.meta.url), pages: new URL('../', import.meta.url), token: () => decodeURIComponent(cookie('CSRF-TOKEN') ?? ''), from });
   } finally {
-    newTask.disabled = false;
+    newTask.ariaBusy = null;
   }
 };
 if (newTask) {
