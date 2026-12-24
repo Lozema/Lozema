@@ -33,7 +33,7 @@ const failedOnce = new Set<string>();
 const detailsOf = (t: Words): TableDetails<Order, Line[]> => ({
   has: one => one.id !== '1004',
   load: async one => {
-    await new Promise(done => setTimeout(done, 150));
+    await new Promise(done => setTimeout(done, 700));
     if (one.id === '1002' && !failedOnce.has(one.id)) { failedOnce.add(one.id); throw new Error('503'); }
     return Array.from({ length: one.lines }, (_, i) => ({ id: `${one.id}-${i + 1}`, product: t(`منتج ${i + 1}`, `Product ${i + 1}`), count: i + 2 }));
   },
