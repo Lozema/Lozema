@@ -42,7 +42,7 @@ async function capture(root, sabotage = '', themes = THEMES) {
           new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 500); }).observe(document.body, { childList: true, subtree: true });
         });
       });
-      for (const theme of themes) {
+      for (const theme of themes.filter(one => !scene.themes || scene.themes.includes(one))) {
         /* With reduced motion the framework still changes colors over 1 ms, and the old ones stay for some frames until that starts. The picture waits for the end. */
         await page.evaluate(async t => {
           document.documentElement.dataset.lzTheme = t;

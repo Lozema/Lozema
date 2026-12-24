@@ -73,3 +73,51 @@
   align-items: center;
   gap: var(--lozema-space-1);
 }
+
+/* The colors and icons of the foundations. */
+.site-colors,
+.site-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--lozema-space-3);
+  padding: 0;
+  list-style: none;
+}
+.site-colors > li,
+.site-icons > li {
+  display: flex;
+  align-items: center;
+  gap: var(--lozema-space-2);
+  min-inline-size: 0;
+}
+.site-color {
+  flex: none;
+  inline-size: 3rem;
+  block-size: 2rem;
+  border: 1px solid var(--lozema-border-default);
+  border-radius: var(--lozema-radius-sm);
+}
+.site-colors code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.site-color[data-color="bg-page"] { background: var(--lozema-bg-page); }
+.site-color[data-color="bg-surface"] { background: var(--lozema-bg-surface); }
+.site-color[data-color="bg-subtle"] { background: var(--lozema-bg-subtle); }
+.site-color[data-color="bg-selected"] { background: var(--lozema-bg-selected); }
+.site-color[data-color="text-primary"] { background: var(--lozema-text-primary); }
+.site-color[data-color="text-secondary"] { background: var(--lozema-text-secondary); }
+.site-color[data-color="text-muted"] { background: var(--lozema-text-muted); }
+.site-color[data-color="text-link"] { background: var(--lozema-text-link); }
+.site-color[data-color="border-default"] { background: var(--lozema-border-default); }
+.site-color[data-color="border-control"] { background: var(--lozema-border-control); }
+.site-color[data-color="action-bg"] { background: var(--lozema-action-bg); }
+.site-color[data-color="accent"] { background: var(--lozema-accent); }
+.site-color[data-color="success-text"] { background: var(--lozema-success-text); }
+.site-color[data-color="warning-text"] { background: var(--lozema-warning-text); }
+.site-color[data-color="danger-text"] { background: var(--lozema-danger-text); }
+.site-color[data-color="chart-1"] { background: var(--lozema-chart-1); }
+.site-color[data-color="chart-2"] { background: var(--lozema-chart-2); }
+.site-color[data-color="chart-3"] { background: var(--lozema-chart-3); }
+.site-color[data-color="chart-4"] { background: var(--lozema-chart-4); }
+.site-color[data-color="chart-5"] { background: var(--lozema-chart-5); }

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pageChecks } from '../../../../tests/lib/library-matrix.mjs';
-import { EXAMPLES } from '../../../../tests/visual/scenes.mjs';
+import { PICTURED } from '../../../../tests/visual/scenes.mjs';
 import { measure } from './measure.mjs';
 import { noCounterpart } from './no-counterpart.mjs';
 import { reasonFor } from './unseen.mjs';
@@ -17,7 +17,7 @@ const usedIn = root => {
   const folder = 'docs/library/examples';
   const files = fs.readdirSync(path.join(root, folder)).filter(name => name.endsWith('.tsx')).map(name => [name.slice(0, -4), read(root, `${folder}/${name}`)]);
   const has = list => name => list.some(([, text]) => new RegExp(`<${name}\\b|\\b${name}\\(`).test(text));
-  return { tested: has(files), pictures: has(files.filter(([name]) => name in EXAMPLES)) };
+  return { tested: has(files), pictures: has(files.filter(([name]) => PICTURED.includes(name))) };
 };
 
 export function coverageOf(root, pages) {

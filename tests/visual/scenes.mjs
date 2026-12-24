@@ -69,9 +69,17 @@ const bridge = (part, title, lang, flatpickr = '_content/Lozema.Bridge/flatpickr
 ${['Serenity.Assets/bootstrap/js/bootstrap.bundle.min.js', flatpickr, 'Serenity.SleekGrid/index.global.min.js', 'Serenity.Corelib/index.global.min.js', '_content/Lozema.Bridge/lozema-bridge.global.js', 'tests/visual/bridge-page.js'].map(src => `<script src="/${src}"></script>`).join('')}`;
 /* The live examples of the component library, drawn by React. A checkout that lacks an example has no picture of it. */
 /** The pages of docs/library/examples that are photographed, with their examples. */
-export const EXAMPLES = { shared: ['shared'], actions: ['actions', 'actions-open'], change: ['change'], fields: ['fields', 'secrets'], choices: ['choices', 'searching-full'], dates: ['dates', 'dates-hijri'], feedback: ['feedback', 'missing'], dialogs: ['dialog-open', 'confirm-open', 'panel-open', 'record'], pages: ['page-top', 'settings'], 'long-page': ['long-page'], forms: ['form', 'setting-rows', 'wizard'], lists: ['list'], content: ['content', 'content-long'], charts: ['charts'], 'advanced-forms': ['advanced-forms'], 'advanced-choices': ['advanced-choices'], 'rich-text': ['rich-text'], 'event-calendar': ['event-calendar', 'event-week', 'event-list'], 'advanced-charts': ['advanced-charts'], 'advanced-records': ['advanced-records', 'viewer-open'], 'image-manager': ['image-manager', 'image-manager-read'], 'grid-tools': ['grid-tools', 'grid-tools-used'], 'grid-import': ['import-open'], 'pivot-table': ['pivot-table'], extras: ['extras'], 'record-picker': ['record-picker-open'] };
+const EXAMPLES = { shared: ['shared'], actions: ['actions', 'actions-open'], change: ['change'], fields: ['fields', 'secrets'], choices: ['choices', 'searching-full'], dates: ['dates', 'dates-hijri'], feedback: ['feedback', 'missing'], dialogs: ['dialog-open', 'confirm-open', 'panel-open', 'record'], pages: ['page-top', 'settings'], 'long-page': ['long-page'], forms: ['form', 'setting-rows', 'wizard'], lists: ['list'], content: ['content', 'content-long'], charts: ['charts'], 'advanced-forms': ['advanced-forms'], 'advanced-choices': ['advanced-choices'], 'rich-text': ['rich-text'], 'event-calendar': ['event-calendar', 'event-week', 'event-list'], 'advanced-charts': ['advanced-charts'], 'advanced-records': ['advanced-records', 'viewer-open'], 'image-manager': ['image-manager', 'image-manager-read'], 'grid-tools': ['grid-tools', 'grid-tools-used'], 'grid-import': ['import-open'], 'pivot-table': ['pivot-table'], extras: ['extras'], foundations: ['foundations'], 'record-picker': ['record-picker-open'] };
+/* Whole pages with a frame of their own. What differs from theme to theme is photographed part by part above, so three themes are enough: light, dark and high contrast. */
+const PAGES = {
+  frames: ['shell', 'header', 'side', 'list', 'drawer', 'skip', 'account', 'languages', 'looks', 'search', 'notices'].map(name => `frame-${name}`),
+  patterns: ['dashboard', 'list', 'record', 'split', 'settings', 'users', 'roles', 'texts', 'audit', 'sign-in', 'second-factor', 'account', 'report', 'dashboard-editor', 'jobs'].map(name => `pattern-${name}`),
+};
+/** The files of examples that are photographed. */
+export const PICTURED = [...Object.keys(EXAMPLES), ...Object.keys(PAGES)];
 /* The margin of the page is set here too, because an older checkout may lack the style sheet of the examples. */
 const example = name => `<style>.lib-page{padding:var(--lozema-page-gap)}</style><link rel="stylesheet" href="/docs/library/dist/examples.css"><main class="lib-page" data-example="${name}"></main><script type="module" src="/docs/library/dist/examples.js"></script>`;
+const whole = name => `<link rel="stylesheet" href="/docs/library/dist/examples.css"><div data-example="${name}"></div><script type="module" src="/docs/library/dist/examples.js"></script>`;
 
 /** The pages of one checkout. `root` is its folder; its design must be built. */
 export function scenes(root) {
@@ -89,6 +97,7 @@ export function scenes(root) {
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/components/search')))
     for (const show of ['search', 'notices']) list.push({ name: `shell-${show}`, html: lang => `${link}${shellPage(lang, { show })}` });
   for (const [page, names] of Object.entries(EXAMPLES)) if (fs.existsSync(path.join(root, `docs/library/examples/${page}.tsx`))) for (const name of names) list.push({ name: `react-${name}`, html: () => `${link}${example(name)}` });
+  for (const [page, names] of Object.entries(PAGES)) if (fs.existsSync(path.join(root, `docs/library/examples/${page}.tsx`))) for (const name of names) list.push({ name: `react-${name}`, themes: ['haly', 'azure-dark', 'contrast'], html: () => `${link}${whole(name)}` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Bridge/dist'))) {
     const calendar = fs.existsSync(path.join(root, 'src/Lozema.Bridge/dist/flatpickr.min.js'));
     for (const [name, part] of [...(calendar ? [['bridge-calendar', 'calendar']] : []), ['bridge-fields', 'fields'], ['bridge-form', 'form'], ['bridge-grid', 'actions grid'], ['bridge-dialog', 'dialog']])
