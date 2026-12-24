@@ -221,7 +221,14 @@ test('whoever completes a task with open subtasks is asked first, in a list and 
   /* The field of the status in the form asks the same. */
   await page.goto(`/tasks/${second}`);
   await page.locator('#task-StatusId').selectOption({ label: 'مكتملة' });
+  /* Who presses again before the question is there is not asked twice. */
+  let asked = 0;
+  await page.route('**/Tasks/Subtask/BeforeDone', async route => { asked += 1; await new Promise(resolve => setTimeout(resolve, 300)); await route.continue(); });
   await page.keyboard.press('Control+S');
+  await page.keyboard.press('Control+S');
+  await ask.first().waitFor();
+  await page.waitForTimeout(400);
+  expect([asked, await ask.count()]).toEqual([1, 1]);
   await ask.getByRole('button', { name: 'إلغاء' }).click();
   await ask.waitFor({ state: 'detached' });
   expect(stateOf(second)).not.toBe('done');
