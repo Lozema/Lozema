@@ -9,6 +9,7 @@ import { parts } from '../../docs/library/site/catalog.mjs';
 import { codeOf } from '../../docs/library/site/make.mjs';
 import { otherNames } from '../../docs/library/site/names.mjs';
 import { propWords } from '../../docs/library/site/props.mjs';
+import { usage } from '../../docs/library/site/usage.mjs';
 import { launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -54,6 +55,18 @@ test('every property of every component is explained in both languages, and noth
   /* What stands between the tags of a button comes from HTML. */
   expect(Object.keys(propWords).filter(key => !used.has(key) && !/^(Button|CloseButton)\.children$/.test(key))).toEqual([]);
   expect(Object.keys(otherNames).toSorted()).toEqual(parts.map(part => part.name).toSorted());
+});
+
+test('every page says when to use the component, its keys, what is read out and what is particular in Arabic', () => {
+  const names = new Set(parts.map(part => part.name));
+  expect(Object.keys(usage).toSorted()).toEqual([...names].toSorted());
+  const faults = Object.entries(usage).flatMap(([name, { when, not, keys = [], reader, arabic, near }]) => [
+    ...[when, not, reader, arabic, ...keys.map(([, ...words]) => words)].flatMap(([ar, en]) => (/[\u0600-\u06ff]/.test(ar) && ar.endsWith('.') && en.length > 8 && en.endsWith('.') && ar !== en ? [] : [`${name}: ${en}`])),
+    ...[when, not, reader, arabic].flatMap(both => both.flatMap(text => text.split('`').filter((other, at) => at % 2 && !names.has(other)))).map(other => `${name}: ${other} has no page`),
+    ...near.split(' ').filter(other => !names.has(other) || other === name).map(other => `${name}: ${other} is no other page`),
+    ...(new Set(keys.map(([pressed]) => pressed)).size === keys.length ? [] : [`${name}: a key stands twice`]),
+  ]);
+  expect(faults).toEqual([]);
 });
 
 test('the code on every page can be used as it stands', () => {

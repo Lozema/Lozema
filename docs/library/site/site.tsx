@@ -13,7 +13,9 @@ import * as samples from './samples';
 import type { Sample } from './samples';
 import { Stage } from './Stage';
 import { themeNames } from './themes.mjs';
+import { Tokens } from './Tokens';
 import { watch } from './tried';
+import { Keys, WhenToUse, withNames } from './Usage';
 // oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
 import './site.css';
 // oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
@@ -39,6 +41,10 @@ function PartPage({ data, language }: { data: PartData; language: 'ar' | 'en' })
         <h2 id="live">{t('مثال حي', 'Live example')}</h2>
         <div className="site-live"><Example t={t} /></div>
       </section>
+      <section className="lib-part" aria-labelledby="usage">
+        <h2 id="usage">{t('متى تستخدمه', 'When to use it')}</h2>
+        <WhenToUse data={data} t={t} />
+      </section>
       {looks.length ? (
         <section className="lib-part" aria-labelledby="looks">
           <h2 id="looks">{t('الأشكال والحالات', 'Variants and states')}</h2>
@@ -63,6 +69,26 @@ function PartPage({ data, language }: { data: PartData; language: 'ar' | 'en' })
           <Properties data={data} t={t} />
         </section>
       ) : null}
+      <section className="lib-part" aria-labelledby="keys">
+        <h2 id="keys">{t('لوحة المفاتيح', 'Keyboard')}</h2>
+        <Keys data={data} language={language} t={t} />
+      </section>
+      <section className="lib-part" aria-labelledby="reader">
+        <h2 id="reader">{t('سهولة الوصول', 'Accessibility')}</h2>
+        <p>{withNames(data.usage.reader, data.name)}</p>
+      </section>
+      <section className="lib-part" aria-labelledby="arabic">
+        <h2 id="arabic">{t('في العربية', 'In Arabic')}</h2>
+        <p>{withNames(data.usage.arabic, data.name)}</p>
+      </section>
+      <section className="lib-part" aria-labelledby="tokens">
+        <h2 id="tokens">{t('رموز التصميم المستخدمة', 'Design tokens it uses')}</h2>
+        <Tokens t={t} />
+      </section>
+      <section className="lib-part" aria-labelledby="near">
+        <h2 id="near">{t('مكونات قريبة', 'Related components')}</h2>
+        <ul className="site-near">{data.usage.near.map(({ name, title }) => <li key={name}><a href={`${name}.html`}>{title}</a></li>)}</ul>
+      </section>
       <section className="lib-part" aria-labelledby="themes">
         <h2 id="themes">{t('في كل مظهر', 'In every theme')}</h2>
         <p className="lz-muted">{t('صور من المثال للمقارنة. جرّب المثال نفسه في الأعلى.', 'Copies of the example to compare. Try the example itself above.')}</p>

@@ -8,6 +8,7 @@ import { groups, parts, tall } from './catalog.mjs';
 import { otherNames } from './names.mjs';
 import { propWords } from './props.mjs';
 import { themeNames } from './themes.mjs';
+import { usage } from './usage.mjs';
 
 const SOURCE = 'https://github.com/ornev-tech/Lozema/blob/develop';
 const escape = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt(0)};`);
@@ -59,6 +60,17 @@ export const wordsOf = (part, { name, doc }, lang) => {
   if (doc) return doc;
   if (typeof own === 'string') throw new Error(`${part}.${name} has no English words in props.mjs or in the code`);
   return own[1];
+};
+
+/** When to use a part, its keys and the rest of its words, in one language. */
+export const usageOf = (name, lang) => {
+  const at = lang === 'ar' ? 0 : 1;
+  const { when, not, keys = [], reader, arabic, near } = usage[name];
+  return {
+    when: when[at], not: not[at], reader: reader[at], arabic: arabic[at],
+    keys: keys.map(([pressed, ...both]) => ({ keys: pressed, words: both[at] })),
+    near: near.split(' ').map(other => ({ name: other, title: parts.find(one => one.name === other)[lang] })),
+  };
 };
 
 /** The names of the tests in one file, as they are written there. */
@@ -147,7 +159,7 @@ ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2>
       /* The words between the tags are a property too, also where the type takes them from HTML. */
       const all = tag?.children && !props.some(prop => prop.name === 'children') ? [{ name: 'children', type: 'ReactNode', kind: 'node', required: true, doc: '' }, ...props] : props;
       const data = JSON.stringify({
-        name: one.name, title: one[lang], use: one.use[lang], group: one.group[lang], from: one.group.from, id: otherNames[one.name][0], version, code, html, tests, tall: tall.has(one.name),
+        name: one.name, title: one[lang], use: one.use[lang], group: one.group[lang], from: one.group.from, id: otherNames[one.name][0], version, code, html, tests, tall: tall.has(one.name), usage: usageOf(one.name, lang),
         properties: all.map(({ doc, ...prop }) => ({ ...prop, words: wordsOf(one.name, { name: prop.name, doc }, lang) })),
         play: { code: own, ...(tag ? { tag } : {}), field: one.name !== 'Field' && /<Field\b/.test(own) },
       }).replaceAll('<', '\\u003c');

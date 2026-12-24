@@ -190,3 +190,69 @@
 .site-table code {
   overflow-wrap: anywhere;
 }
+
+/* When to use it, its keys, its tokens. */
+.site-usage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--lozema-space-4);
+  margin: 0;
+}
+.site-usage > div {
+  padding: var(--lozema-space-4);
+  border: 1px solid var(--lozema-border-subtle);
+  border-radius: var(--lozema-radius-md);
+  background: var(--lozema-bg-surface);
+}
+.site-usage dt {
+  display: flex;
+  align-items: center;
+  gap: var(--lozema-space-2);
+  margin-block-end: var(--lozema-space-1);
+  font-weight: 600;
+}
+.site-usage dd {
+  margin: 0;
+}
+.lib-scroll > .site-keys {
+  min-inline-size: 0;
+}
+.site-keys kbd {
+  display: inline-block;
+  min-inline-size: 1.5rem;
+  padding-inline: var(--lozema-space-1);
+  border: 1px solid var(--lozema-border-default);
+  border-radius: var(--lozema-radius-sm);
+  background: var(--lozema-bg-subtle);
+  font-family: inherit;
+  text-align: center;
+}
+.site-near,
+.site-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lozema-space-2) var(--lozema-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-tokens {
+  margin-block-start: var(--lozema-space-2);
+}
+.site-tokens > li {
+  display: flex;
+  align-items: center;
+  gap: var(--lozema-space-1);
+  min-inline-size: 0;
+}
+.site-tokens code {
+  overflow-wrap: anywhere;
+}
+.site-swatch {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 1px solid var(--lozema-border-default);
+  border-radius: var(--lozema-radius-sm);
+  background: var(--lz-swatch);
+}

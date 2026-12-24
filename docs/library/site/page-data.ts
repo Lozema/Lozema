@@ -23,6 +23,14 @@ export interface Play {
   /** The example stands in a `Field`, which can show an error. */
   field: boolean;
 }
+export interface UsageWords {
+  when: string;
+  not: string;
+  keys: { keys: string; words: string }[];
+  reader: string;
+  arabic: string;
+  near: { name: string; title: string }[];
+}
 export interface PartData {
   name: string;
   title: string;
@@ -38,6 +46,7 @@ export interface PartData {
   /** Something opens over the page, which needs room. */
   tall: boolean;
   play: Play;
+  usage: UsageWords;
   tests: { file: string; href: string; names: string[] }[];
 }
 export type Given = Readonly<Record<string, string | number | boolean>>;
