@@ -73,3 +73,7 @@
 .slick-group .slick-group-cell {
   text-align: start !important /* lint-ok: answers an important rule of the framework */;
 }
+/* The framework's own underlines. tests/lib/underlines.mjs knows these and refuses any other. */
+:is(.btn-link, .text-decoration-underline) {
+  text-decoration: none !important /* lint-ok: answers an important rule of the framework */;
+}

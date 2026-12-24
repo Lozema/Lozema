@@ -4,6 +4,7 @@ import { launch } from '../lib/browser.mjs';
 import { bridgeFolders } from '../lib/framework.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
+import { TAKEN_BACK, underlines } from '../lib/underlines.mjs';
 import { LANGUAGES, scenes, THEMES } from '../visual/scenes.mjs';
 
 /* The free widgets of the framework follow the tokens in every theme and direction (IM-05.1). */
@@ -154,3 +155,12 @@ for (const { lang, dir } of LANGUAGES) {
     await page.close();
   });
 }
+
+test("the underlines of the framework's own stylesheets are taken back", async () => {
+  const page = await open('bridge-fields', 'ar');
+  await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<a href="#x">a</a><abbr title="x">b</abbr><a href="#x" class="btn-link">c</a><button class="btn btn-link">d</button><p class="text-decoration-underline">e</p><ul class="select2-results"><li class="select2-result-selectable"><span class="select2-match">f</span></li><li class="select2-result-unselectable"><span class="select2-match">g</span></li></ul>'));
+  /* Without the rules of the framework this would prove nothing. */
+  expect((await underlines(page, [])).toSorted()).toEqual(TAKEN_BACK.map(one => `rule ${one}`).toSorted());
+  expect(await underlines(page)).toEqual([]);
+  await page.close();
+});

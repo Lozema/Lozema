@@ -50,7 +50,14 @@ code:where(:not(td *)) {
 }
 a {
   color: var(--lozema-text-link);
-  text-underline-offset: 0.25em; /* leaves room for the dots below Arabic letters */
+}
+/* Nothing in Lozema is underlined, also not under the pointer (the owner's rule, checked by tests/design and tests/lib/underlines.mjs). */
+:is(a, abbr, ins, u) {
+  text-decoration: none;
+}
+/* Between other words a link differs by more than its color. */
+a:where(p *, dd *, .lz-callout *, .lz-rich-text *) {
+  font-weight: var(--lozema-body-strong-weight);
 }
 a:where(:hover) {
   color: var(--lozema-text-link-hover);
@@ -59,8 +66,7 @@ a:where(:hover) {
 mark {
   background: var(--lozema-bg-mark);
   color: inherit;
-  text-decoration: underline 2px var(--lozema-text-link);
-  text-underline-offset: 3px;
+  font-weight: var(--lozema-body-strong-weight);
 }
 /* Arabic has no italics and its letters are joined: emphasis is weight, and letters are never spaced out. */
 :lang(ar) {

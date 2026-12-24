@@ -13,6 +13,7 @@ import { launch } from '../lib/browser.mjs';
 import { pageChecks } from '../lib/library-matrix.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
+import { underlines } from '../lib/underlines.mjs';
 
 /* IM-06.1. Every component that an application can import has a page with a live example, its code, every theme and its tests. */
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -140,6 +141,7 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
           const { violations } = await run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
           return violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).join(', ')}`);
         });
+        found.push(...(await underlines(page)).map(one => `underlined: ${one}`));
         for (const width of pageChecks.widths) {
           await page.setViewportSize({ width, height: 800 });
           if (await look()) found.push(`sideways at ${width}`);
