@@ -444,6 +444,24 @@ export const KeyValueGrid: Sample = ({ t }) => <Content.KeyValueList layout="gri
 
 export const LineChartArea: Sample = ({ t }) => <Charts.LineChart area title={t('الزيارات', 'Visits')} summary={t('الجوال أعلى من المكتب.', 'More came from phones than from desks.')} axis={t('اليوم', 'Day')} categories={['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22']} series={[{ id: 'phone', name: t('الجوال', 'Phone'), values: [62, 71, null, 78, 92] }, { id: 'desk', name: t('المكتب', 'Desk'), values: [38, 40, 45, 44, 50] }]} />;
 
+export const StatusTrackerDates: Sample = ({ t }) => (
+  <Content.StatusTracker
+    label={t('سير الشحنة', 'Progress of the parcel')}
+    steps={[
+      { id: 'packed', label: t('التجهيز', 'Packed'), date: <L.DateText value="2026-12-20" />, state: 'done' },
+      { id: 'road', label: t('في الطريق', 'On the way'), date: <L.DateText value="2026-12-22" />, state: 'current' },
+      { id: 'end', label: t('التسليم', 'Delivered'), date: <L.DateText value="2026-12-24" />, state: 'todo' },
+    ]}
+  />
+);
+
+export const ErrorSummaryLinked: Sample = ({ t }) => (
+  <div className="lib-form">
+    <L.ErrorSummary errors={[{ fieldId: 'phone-of-customer', message: t('رقم الهاتف ناقص', 'The phone number is not complete') }]} />
+    <L.Field id="phone-of-customer" label={t('هاتف العميل', 'Phone of the customer')} error={t('رقم الهاتف ناقص', 'The phone number is not complete')}><L.TextInput defaultValue="+966 50 12" /></L.Field>
+  </div>
+);
+
 export const AvatarStatus: Sample = ({ t }) => (
   <div className="lib-row">
     <Content.Person name={t('سارة أحمد', 'Sara Ahmed')} status={{ tone: 'success', text: t('متصل', 'Online') }} />

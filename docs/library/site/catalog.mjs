@@ -2,14 +2,35 @@
    A part is: name in code, Arabic name, English name, Arabic use, English use. Its example is the constant of the same name in samples.tsx. */
 import { fromGroups } from './read-groups.mjs';
 
-const part = (name, ar, en, useAr, useEn) => ({ name, ar, en, use: { ar: useAr, en: useEn } });
+const part = (name, ar, en, useAr, useEn, api) => ({ name, ar, en, use: { ar: useAr, en: useEn }, ...(api ? { api } : {}) });
+/* What the types of the component of that name do not hold: a token, a class or an option of a function. */
+const row = (name, type, ar, en, more = {}) => ({ name, type, words: [ar, en], ...more });
+const token = (name, type, initial, ar, en) => row(name, type, ar, en, { initial });
 
 const own = [
   { id: 'base', icon: 'gear', from: '@lozema/core', ar: 'الأساس', en: 'Foundation', tests: ['base', 'tokens'], parts: [
-    part('Colors', 'الألوان', 'Colors', 'ألوان لها أسماء بحسب دورها. تتغير قيمها مع المظهر، ولا يكتب أي مكوّن لونًا بنفسه.', 'Colors named by their role. Their values change with the theme, and no component writes a color of its own.'),
-    part('Typography', 'الخطوط والنصوص', 'Typography', 'أحجام النص وأوزانه، والنص المختلط بين العربية والإنجليزية، والأرقام.', 'Sizes and weights of text, mixed Arabic and English text, and numbers.'),
+    part('Colors', 'الألوان', 'Colors', 'ألوان لها أسماء بحسب دورها. تتغير قيمها مع المظهر، ولا يكتب أي مكوّن لونًا بنفسه.', 'Colors named by their role. Their values change with the theme, and no component writes a color of its own.', [
+      token('--lozema-bg-page, -surface', 'color', '#fafafa, #ffffff', 'خلفية الصفحة وخلفية ما يقف عليها.', 'The background of the page, and of what stands on it.'),
+      token('--lozema-text-primary, -secondary', 'color', '#232f3e, #404959', 'النص الأساسي ونص أقل أهمية.', 'Text, and text that matters less.'),
+      token('--lozema-border-default', 'color', '#d3d5d8', 'الحد المعتاد. حد الحقول له متغير آخر بتباين أعلى.', 'The usual border. That of fields is another token with more contrast.'),
+      token('--lozema-accent', 'color', '#138296', 'لون المظهر، للزر الرئيسي وما اختير.', 'The color of the theme, for the main button and what is chosen.'),
+      token('--lozema-success-text, -danger-text', 'color', '#387010, #cc0b3a', 'نص النجاح ونص الخطأ. لكل حالة أيضًا خلفية وحد.', 'Text for success and for an error. Each state has a background and a border too.'),
+      row('data-lz-theme', 'string', 'على html أو أي جزء من الصفحة: اسم المظهر الذي تؤخذ منه القيم. القيم هنا من مظهر haly.', 'On html or any part of a page: the theme that the values come from. Those here are of the theme haly.'),
+    ]),
+    part('Typography', 'الخطوط والنصوص', 'Typography', 'أحجام النص وأوزانه، والنص المختلط بين العربية والإنجليزية، والأرقام.', 'Sizes and weights of text, mixed Arabic and English text, and numbers.', [
+      token('--lozema-font', 'font-family', 'Poppins, "IBM Plex Sans Arabic"', 'الخطان معًا. يأخذ كل حرف الخط الذي فيه لغته.', 'Both typefaces. Each letter takes the one that has its script.'),
+      token('--lozema-body-size', 'length', '0.875rem', 'حجم النص المعتاد.', 'The usual size of text.'),
+      token('--lozema-section-size', 'length', '1rem', 'عنوان القسم.', 'The heading of a section.'),
+      token('--lozema-caption-size', 'length', '0.75rem', 'السطر الصغير تحت الحقل أو الصورة.', 'The small line under a field or a picture.'),
+      row('.lz-num', 'class', 'رقم أو تاريخ: أرقام بعرض واحد، ولا تقلب ترتيب الجملة.', 'A number or a date: digits of one width that do not turn the sentence around.'),
+      row('.lz-ltr', 'class', 'ما يُكتب من اليسار دائمًا، مثل هاتف أو رمز.', 'What always runs from left to right, such as a phone number or a code.'),
+      row('.lz-small, .lz-muted', 'class', 'سطر أصغر، وسطر أخف.', 'A smaller line, and a quieter one.'),
+    ]),
     part('Icon', 'الأيقونات', 'Icons', 'تنعكس الأيقونات التي تشير إلى اتجاه في العربية وحدها.', 'Icons that point somewhere turn around in Arabic by themselves.'),
-    part('Print', 'الطباعة', 'Print', 'الصفحة على الورق: بلا قوائم ولا أزرار، وبخلفية بيضاء في كل مظهر، وبكل صفوف الجدول. يحتاج إلى ملف lozema-print.css.', 'The page on paper: without menus and buttons, white in every theme, and with all rows of a list. Needs the file lozema-print.css.'),
+    part('Print', 'الطباعة', 'Print', 'الصفحة على الورق: بلا قوائم ولا أزرار، وبخلفية بيضاء في كل مظهر، وبكل صفوف الجدول. يحتاج إلى ملف lozema-print.css.', 'The page on paper: without menus and buttons, white in every theme, and with all rows of a list. Needs the file lozema-print.css.', [
+      row('.lz-no-print', 'class', 'لا يظهر على الورق.', 'Does not appear on paper.'),
+      row('media="print"', 'attribute', 'على رابط الملف، فلا يؤخر عرض الصفحة.', 'On the link to the file, so that it does not hold up the page.'),
+    ]),
     part('LozemaProvider', 'لغة الصفحة', 'Language of the page', 'يخبر كل المكونات بلغة القارئ وأرقامه وتقويمه.', 'Tells every component the language, digits and calendar of the reader.'),
   ] },
   { id: 'frame', icon: 'panel', from: '@lozema/core', ar: 'إطار الصفحة', en: 'Page frame', tests: ['shell', 'search'], parts: [
@@ -54,7 +75,10 @@ const own = [
     part('Switch', 'مفتاح التشغيل', 'Switch', 'تشغيل أو إيقاف يعمل فورًا، بلا زر حفظ.', 'On or off, at once, without a save button.'),
     part('Select', 'القائمة المنسدلة', 'Select', 'اختيار واحد من قائمة لا تحتاج إلى بحث.', 'One choice from a list that needs no search.'),
     part('Combobox', 'القائمة مع البحث', 'Combobox', 'اختيار واحد من قائمة طويلة أو من الخادم.', 'One choice from a long list or from the server.'),
-    part('LookupCreate', 'اختيار سجل أو إضافته', 'Lookup with a new record', 'قائمة بحث مع زر يفتح نافذة لإضافة سجل ناقص، ثم يختاره.', 'A combobox with a button that opens a dialog for a missing record and then chooses it.'),
+    part('LookupCreate', 'اختيار سجل أو إضافته', 'Lookup with a new record', 'قائمة بحث مع زر يفتح نافذة لإضافة سجل ناقص، ثم يختاره.', 'A combobox with a button that opens a dialog for a missing record and then chooses it.', [
+      row('create.label', 'string', 'اسم الزر، ويذكر السجل: «إضافة عميل».', 'The name of the button. It names the record: “Add customer”.', { required: true }),
+      row('create.run', '(typed: string) => Promise<ComboItem | null>', 'يفتح نافذتك بما كُتب، ثم يعيد السجل الجديد ليُختار، أو null إن أُلغيت.', 'Opens your dialog with what was typed, then gives back the new record, which is chosen, or null after a cancel.', { required: true, event: true }),
+    ]),
     part('MultiSelect', 'اختيار متعدد', 'Multi-select', 'عدة اختيارات من قائمة طويلة.', 'Several choices from a long list.'),
   ] },
   { id: 'dates', icon: 'calendar', from: '@lozema/react', ar: 'التاريخ والوقت', en: 'Date and time', tests: ['dates'], parts: [
@@ -81,7 +105,12 @@ const own = [
     part('StatusDot', 'نقطة الحالة', 'Status dot', 'حالة تتغير، مثل الاتصال.', 'A state that changes, such as being online.'),
     part('Tags', 'الوسوم', 'Tags', 'كلمات أضافها المستخدم، يمكن حذفها أو اختيارها.', 'Words that people added. They can be removed or chosen.'),
     part('Callout', 'رسالة في الصفحة', 'Callout', 'رسالة تبقى في الصفحة ما دامت صحيحة.', 'A message that stays on the page as long as it is true.'),
-    part('Toasts', 'الرسالة القصيرة', 'Toast', 'تأكيد قصير يختفي وحده. الأخطاء تبقى حتى تُغلق.', 'A short confirmation that leaves by itself. Errors stay until they are closed.'),
+    part('Toasts', 'الرسالة القصيرة', 'Toast', 'تأكيد قصير يختفي وحده. الأخطاء تبقى حتى تُغلق.', 'A short confirmation that leaves by itself. Errors stay until they are closed.', [
+      row('text', 'string', 'ما حدث، في جملة قصيرة.', 'What happened, in a short sentence.', { required: true }),
+      row('options.tone', "'success' | 'info' | 'warning' | 'danger'", 'اللون والأيقونة. رسالة الخطأ تبقى حتى تُغلق.', 'The color and the icon. An error stays until it is closed.', { initial: "'success'" }),
+      row('options.action', '{ text: string; run: () => void }', 'اختصار مثل التراجع. يجب أن يكون الفعل نفسه ممكنًا في مكان آخر.', 'A shortcut, such as Undo. The same must also be possible somewhere else on the page.'),
+      row('options.duration', 'number', 'مدة البقاء بالمللي ثانية.', 'How long it stays, in milliseconds.', { initial: '6000' }),
+    ]),
     part('PopoverButton', 'النافذة الصغيرة', 'Popover', 'خيارات قليلة قرب الزر الذي يفتحها.', 'A few options near the button that opens them.'),
     part('ProgressBar', 'شريط التقدم', 'Progress bar', 'عمل جارٍ تُعرف نسبة ما تم منه.', 'Work in progress with a known share done.'),
     part('Spinner', 'مؤشر الانتظار', 'Spinner', 'انتظار قصير لا تُعرف مدته.', 'A short wait of unknown length.'),

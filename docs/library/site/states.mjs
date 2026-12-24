@@ -114,7 +114,7 @@ export const states = {
   ],
   /* ---------- forms and filters ---------- */
   FormSection: [['collapsed', 'details:not([open])', { draw: 'FormSectionClosed' }]],
-  ErrorSummary: [['shown', '[role=alert], .lz-callout-danger']],
+  ErrorSummary: [['shown', '[role=alert], .lz-callout-danger'], ['linked', 'a[href], button', { name: ['خطأ واحد يقود إلى حقله', 'One error that leads to its field'], draw: 'ErrorSummaryLinked' }]],
   SaveBar: [['dirty', '.lz-savebar button', { draw: 'SaveBarDirty' }], ['saving', '.lz-savebar [aria-busy=true]', { name: ['أثناء الحفظ', 'While it saves'], draw: 'SaveBarSaving' }]],
   SettingRow: [['overridden', '.lz-setting-note button', { name: ['قيمة غير الافتراضية', 'Not the default value'] }], ['locked', '.lz-setting-note .lz-icon', { draw: 'SettingRowLocked' }]],
   TranslationFields: [['missing', '.lz-translations .lz-field-hint, .lz-translations .lz-badge']],
@@ -141,7 +141,7 @@ export const states = {
     ['type=code', '[data-type=code] .lz-change', { name: ['رمز', 'Code'], draw: 'ValueChangeTypes' }],
     ['type=secret', '[data-type=secret] .lz-change', { name: ['سر', 'Secret'], draw: 'ValueChangeTypes' }],
   ],
-  StatusTracker: [['done', '[class*=lz-track-done]'], ['late', '[class*=lz-track-late]']],
+  StatusTracker: [['done', '[class*=lz-track-done]'], ['late', '[class*=lz-track-late]'], ['current', '[class*=lz-track-current]', { name: ['المرحلة الحالية، مع التواريخ', 'The present stage, with dates'], draw: 'StatusTrackerDates' }]],
   TreeView: [['selected', '[role=treeitem][aria-selected=true]'], ['failed', '.lz-node-failed', { name: ['تعذر تحميل فرع', 'A branch that could not be loaded'], draw: 'TreeViewFails', act: [press('.lz-node-toggle')] }]],
   Accordion: [['open', 'details[open]'], ['loaded', 'details:last-child p', { name: ['محتوى يُحمَّل عند الفتح', 'Content that loads when it opens'], draw: 'AccordionLoads', act: [press('details:last-child summary')] }]],
   ImageCarousel: [['current', '[aria-current]']],

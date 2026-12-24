@@ -6,7 +6,7 @@
   "events": 0,
   "variants": 17,
   "states": 45,
-  "react": 17,
+  "react": 16,
   "framework": 19,
   "accessibility": 16,
   "arabic": 16,
@@ -15,6 +15,6 @@
   "themes": 252,
   "tests": 25,
   "pictures": 52,
-  "sections": 316,
+  "sections": 304,
   "references": 17
 }

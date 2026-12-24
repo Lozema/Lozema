@@ -42,7 +42,7 @@ export const usage = {
     responsive: ['واحدة على كل الشاشات.', 'The same on all screens.'], performance: ['حرّك translate وopacity ما أمكن، فهما لا يعيدان ترتيب الصفحة.', 'Move with translate and opacity where you can: they do not arrange the page anew.'],
     right: [['اكتب المدة بالمتغير دائمًا، فتتوقف الحركة وحدها عند من لا يريدها.', 'Always write the duration as a token, so that motion stops by itself for people who do not want it.']], wrong: [['لا تجعل القارئ ينتظر نهاية حركة ليكمل عمله.', 'Do not make a reader wait for the end of a movement.']],
     limits: [['لا توجد حركة عند الخروج: ما يُغلق يختفي فورًا.', 'Nothing moves when it leaves: what is closed is gone at once.']],
-    near: 'Dialog SidePanel Spinner Skeleton', omit,
+    near: 'Dialog SidePanel Spinner Skeleton', omit: { ...omit, looks: ['الحركة تُرى أثناء حدوثها فقط. اضغط زر المثال الحي لتراها، والمدد في جدول الخصائص.', 'Motion is seen only while it happens. Press the button of the live example. The durations stand in the table of properties.'] },
   },
   LayoutGrid: {
     when: ['لوضع بطاقات أو أقسام بجانب بعضها في صفحة.', 'To put cards or sections of a page beside each other.'],
@@ -80,6 +80,6 @@ export const usage = {
     responsive: ['تظهر أيضًا على الهاتف واللوح مع لوحة مفاتيح موصولة.', 'It also shows on a phone or tablet with a keyboard.'], performance: ['قاعدة CSS واحدة لكل العناصر.', 'One CSS rule for all elements.'],
     right: [['غيّر لونها فقط على الخلفيات الداكنة.', 'Change only its color on dark surfaces.']], wrong: [['لا تكتب outline: none. ففحص التصميم والاختبارات تبحث عن الحلقة.', 'Do not write outline: none. The tests look for the ring.']],
     limits: [['الحقول لها حلقة بلون آخر أثناء الكتابة، تظهر مع المؤشر أيضًا.', 'Fields have a ring in another color while somebody types, which a pointer shows too.']],
-    near: 'Button SkipLink ThemeProvider', omit,
+    near: 'Button SkipLink ThemeProvider', omit: { ...omit, looks: ['حلقة واحدة لكل شيء. تظهر في المثال الحي مع مفتاح Tab.', 'One ring for everything. It appears in the live example with the Tab key.'] },
   },
 };
