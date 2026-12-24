@@ -171,6 +171,8 @@
   margin: 0;
 }
 .lz-carousel-track button {
+  /* Keeps the words for screen readers inside the image that scrolls away. */
+  position: relative;
   display: block;
   inline-size: 100%;
   padding: 0;

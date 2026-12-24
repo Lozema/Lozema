@@ -73,7 +73,7 @@ export function ImageCarousel({ label, images, onChange, onOpen, thumbnails = fa
           {images.map((image, index) => (
             <li key={image.id} inert={index !== at}>
               <figure>
-                {onOpen ? <button type="button" aria-label={`${words.open}: ${image.text}`} onClick={() => onOpen(image.id)}><Picture image={image} isFirst={index === 0} /></button> : <Picture image={image} isFirst={index === 0} />}
+                {onOpen ? <button type="button" onClick={() => onOpen(image.id)}><span className="lz-sr">{words.open}: </span><Picture image={image} isFirst={index === 0} /></button> : <Picture image={image} isFirst={index === 0} />}
                 {image.caption ? <figcaption><bdi>{image.caption}</bdi></figcaption> : null}
               </figure>
             </li>

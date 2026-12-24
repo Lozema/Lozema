@@ -94,6 +94,8 @@ async function buildExamples() {
   const out = path.join(dir, 'dist');
   fs.rmSync(out, { recursive: true, force: true });
   await esbuild.build({ ...shared, entryPoints: { examples: path.join(dir, 'examples/main.tsx') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } });
+  /* The site has a copy of its own beside its scripts. */
+  fs.cpSync(path.join(dir, 'site/pictures'), path.join(out, 'pictures'), { recursive: true });
   await makeSite({ root: ROOT, bundle: options => esbuild.build({ ...shared, ...options }), framework: () => bridgeFolders(ROOT) });
 }
 
