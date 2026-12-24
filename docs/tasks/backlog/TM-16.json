@@ -32,8 +32,12 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        179
+      ],
+      "evidence": [
+        "`TaskTests.cs`: 52 tests on PostgreSQL 18, 2026-12-24"
+      ],
       "limitations": []
     },
     {

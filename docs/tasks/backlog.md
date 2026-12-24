@@ -37,7 +37,7 @@ Read the application, its rules, jobs, notices, audit log, search, lists and tes
   - Nothing that exists is built a second time
 - **Source:** `docs/tasks/architecture.md`
 - **Tests:** none, a document
-- **Pull request:** none yet
+- **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
 - **Evidence:** none yet
 - **Limits:** none known
 
@@ -52,7 +52,7 @@ Borders of the module, its contracts and the decisions that are hard to change l
   - Each contract for other modules has an example
 - **Source:** `docs/tasks/architecture.md`, `docs/tasks/integration.md`, `study/v1/results/architecture-proposal.md`
 - **Tests:** none, a document
-- **Pull request:** none yet
+- **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
 - **Evidence:** none yet
 - **Limits:** none known
 
@@ -68,7 +68,7 @@ One file for each phase, from which the readable backlog, the matrix and the cri
   - The 54 build tasks and their matrix are untouched
 - **Source:** `docs/tasks/backlog/`, `docs/tasks/make.mjs`
 - **Tests:** `pnpm check:tasks`
-- **Pull request:** none yet
+- **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
 - **Evidence:** none yet
 - **Limits:** none known
 
@@ -82,7 +82,7 @@ Read how nine products solve the same, for the way of working and not for the lo
   - What was read is linked, and what was not read is named
 - **Source:** `docs/tasks/decisions.md`
 - **Tests:** none, a document
-- **Pull request:** none yet
+- **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
 - **Evidence:** none yet
 - **Limits:** The page of Odoo could not be opened
 
@@ -102,8 +102,8 @@ Teams, workflows, statuses, folders, projects, members, sections, milestones, ta
   - Version grows with every change of the task and not with a new order of cards
 - **Source:** `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`, `docs/tasks/database.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/DatabaseTests.cs`, `tests/dotnet/Lozema.Admin.Tests/TaskTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
+- **Evidence:** `TaskTests.cs`: 52 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
 ### TM-01.2 Rights and visibility
@@ -119,8 +119,8 @@ Fourteen rights, and one place that decides who sees which task and project.
   - A migration gives nobody a new right
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/TaskKeys.cs`, `examples/Lozema.Admin/Modules/Tasks/TaskAccess.cs`, `docs/tasks/permissions.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTests.cs`, `tests/dotnet/Lozema.Admin.Tests/AccessTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
+- **Evidence:** `TaskTests.cs`: 52 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
 ### TM-01.3 Cleaner for rich text
@@ -134,8 +134,8 @@ SEC-09: text with formatting is cleaned on the server before it is stored, for e
   - A plain text for the search is made from the same source
 - **Source:** `examples/Lozema.Admin/Host/Services/RichText.cs`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
+- **Evidence:** `TaskTests.cs`: 52 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
 ## TM-02 Services of the tasks
@@ -155,8 +155,8 @@ One place for every change of a task, whoever makes it: page, rule or job.
   - Circles and more than ten levels are refused
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/TaskDesk.cs`, `examples/Lozema.Admin/Modules/Tasks/TaskOrder.cs`, `examples/Lozema.Admin/Modules/Tasks/TaskEndpoint.cs`, `docs/tasks/api.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
+- **Evidence:** `TaskTests.cs`: 52 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
 ### TM-02.2 List, counts, history and export
@@ -171,8 +171,8 @@ One list behind every view, filtered and sorted by the server.
   - Today is the day of the reader
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/TaskListHandler.cs`, `examples/Lozema.Admin/Modules/Tasks/TaskLists.cs`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
+- **Evidence:** `TaskTests.cs`: 52 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
 ### TM-02.3 Services of projects, teams and workflows
@@ -187,8 +187,8 @@ Create, change, archive and read projects with members, teams, sections and mile
   - A team is switched off, never removed
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Projects/ProjectDesk.cs`, `examples/Lozema.Admin/Modules/Tasks/Teams/TeamDesk.cs`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
+- **Evidence:** `TaskTests.cs`: 52 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
 ### TM-02.4 Events and listeners
@@ -202,8 +202,8 @@ Every change is stored as an event and told to registered listeners in the same 
   - An event never holds a name or a title
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/TaskEvents.cs`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
+- **Evidence:** `TaskTests.cs`: 52 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
 ## TM-03 Projects and teams
@@ -975,8 +975,8 @@ Providers for products and orders, links in both directions.
   - A task opens no record, and a record opens no task
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Records/`, `docs/tasks/integration.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#179](https://github.com/ornev-tech/Lozema/pull/179)
+- **Evidence:** `TaskTests.cs`: 52 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
 ### TM-16.2 Part for record pages

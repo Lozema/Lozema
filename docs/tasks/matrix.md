@@ -18,17 +18,17 @@
 
 | Task | Designed | Frontend implemented | Backend implemented | Database integrated | Automated tests passed | Merged into develop | Deployed to staging | Verified on staging | Human review pending | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TM-00.1 Audit of what exists | ✓ | – | – | – | – | · | – | – | – |  |
-| TM-00.2 Architecture and decision record | ✓ | – | – | – | – | · | – | – | – |  |
-| TM-00.3 Backlog, matrix and critical path | ✓ | – | – | – | ✓ | · | – | – | – |  |
-| TM-00.4 Study of other products | ✓ | – | – | – | – | · | – | – | – |  |
-| TM-01.1 Tables of teams, projects and tasks | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – |  |
-| TM-01.2 Rights and visibility | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – |  |
-| TM-01.3 Cleaner for rich text | ✓ | – | ✓ | – | ✓ | · | · | · | – |  |
-| TM-02.1 Create, change, move, archive, restore, delete | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – |  |
-| TM-02.2 List, counts, history and export | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – |  |
-| TM-02.3 Services of projects, teams and workflows | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – |  |
-| TM-02.4 Events and listeners | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – |  |
+| TM-00.1 Audit of what exists | ✓ | – | – | – | – | · | – | – | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-00.2 Architecture and decision record | ✓ | – | – | – | – | · | – | – | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-00.3 Backlog, matrix and critical path | ✓ | – | – | – | ✓ | · | – | – | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-00.4 Study of other products | ✓ | – | – | – | – | · | – | – | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-01.1 Tables of teams, projects and tasks | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-01.2 Rights and visibility | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-01.3 Cleaner for rich text | ✓ | – | ✓ | – | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-02.1 Create, change, move, archive, restore, delete | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-02.2 List, counts, history and export | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-02.3 Services of projects, teams and workflows | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-02.4 Events and listeners | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
 | TM-03.1 Project list and folders | · | · | · | · | · | · | · | · | · |  |
 | TM-03.2 Project page | · | · | · | · | · | · | · | · | · |  |
 | TM-03.3 Copy, archive and restore a project | · | · | · | · | · | · | · | · | · |  |
@@ -75,7 +75,7 @@
 | TM-14.2 Stand-in | · | · | · | · | · | · | · | · | · |  |
 | TM-15.1 Rules and their engine | · | · | · | · | · | · | · | · | · |  |
 | TM-15.2 Pages of the rules | · | · | · | · | · | · | · | · | · |  |
-| TM-16.1 Contract for records | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – |  |
+| TM-16.1 Contract for records | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
 | TM-16.2 Part for record pages | · | · | · | · | · | · | · | · | · |  |
 | TM-16.3 Modules of the module kit | · | · | · | · | · | · | · | · | · |  |
 | TM-17.1 Parts of the dashboard | · | · | · | · | · | · | · | · | · |  |

@@ -29,7 +29,9 @@
         "staging": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        179
+      ],
       "evidence": [],
       "limitations": []
     },
@@ -63,7 +65,9 @@
         "staging": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        179
+      ],
       "evidence": [],
       "limitations": []
     },
@@ -97,7 +101,9 @@
         "staging": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        179
+      ],
       "evidence": [],
       "limitations": []
     },
@@ -128,7 +134,9 @@
         "staging": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        179
+      ],
       "evidence": [],
       "limitations": [
         "The page of Odoo could not be opened"
