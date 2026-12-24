@@ -202,6 +202,26 @@ describe.concurrent('cards of a list that', () => {
     await page.keyboard.press(' ');
     await page.waitForFunction(() => document.querySelectorAll('.lz-row-cards > li').length === 21);
   });
+  test('has nothing to press: the list takes the focus and the keys scroll it', async ({ expect: is }) => {
+    const { page } = await open();
+    await page.evaluate(() => { const w = window as unknown as Record<string, any>; w['parts'].cardsOf(w['list']).show(true); (document.querySelector('.lz-row-cards') as HTMLElement).style.blockSize = '300px'; });
+    const cards = page.locator('.lz-row-cards');
+    await cards.focus();
+    is(await cards.evaluate(one => one === document.activeElement)).toBe(true);
+    await page.keyboard.press('End');
+    await page.waitForFunction(() => document.querySelector('.lz-row-cards')!.scrollTop > 0);
+  });
+  test('is empty: it says so after the answer, not while it waits and not after a failure', async ({ expect: is }) => {
+    const { page, server: at } = await open({ failing: true });
+    const words = page.locator('.lz-row-cards');
+    await page.evaluate(() => { const w = window as unknown as Record<string, any>; w['cards'] = w['parts'].cardsOf(w['list']); w['cards'].show(true); });
+    is(await words.textContent()).toBe('');
+    at.isFailing = false;
+    at.rows = 0;
+    /* Looked at in the same step, while the question is on its way. */
+    is(await get(page, `list.refresh(), cards.draw(), document.querySelector('.lz-row-cards').textContent`)).toBe('');
+    await page.waitForFunction(() => document.querySelector('.lz-row-cards')!.textContent === 'No results');
+  });
   test('has rows that open: no card for what was open, and it is still open in the table', async ({ expect: is }) => {
     const { page } = await open({ details: true });
     await page.locator('button.lz-detail-toggle').first().click();
