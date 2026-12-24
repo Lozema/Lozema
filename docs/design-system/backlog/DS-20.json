@@ -15,14 +15,17 @@
         "Seven widths, six themes, three browsers; what runs when is written down"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/development/test-matrix.md",
+        "tests/lib/library-matrix.mjs"
+      ],
       "left": []
     },
     {
@@ -32,14 +35,18 @@
         "Proven by a self test"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "tests/browser/library.test.ts",
+        "tests/lib/library-page.mjs",
+        "tests/lib/planted-component.tsx"
+      ],
       "left": []
     },
     {
@@ -49,15 +56,20 @@
         "Checked on every page"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "evidence": [
+        "tests/lib/library-page.mjs",
+        "tests/browser/library.test.ts"
+      ],
+      "left": [
+        "Addresses outside the library are not opened"
+      ]
     },
     {
       "id": "DS-20.4",
@@ -66,15 +78,20 @@
         "Budgets in CI"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "evidence": [
+        "tests/budgets/speed.mjs",
+        "tests/budgets/budgets.json"
+      ],
+      "left": [
+        "Every page loads the script of all components, 346 KB packed; it should load only what the page shows"
+      ]
     }
   ]
 }

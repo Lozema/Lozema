@@ -8,8 +8,8 @@ Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 bui
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 16 | 78 |
-| Tested | 12 | 74 |
+| Implemented | 20 | 78 |
+| Tested | 16 | 74 |
 | Merged | 0 | 78 |
 | On staging | 0 | 67 |
 | Verified on staging | 0 | 67 |
@@ -237,10 +237,13 @@ Stream: Program. Waits for: DS-04, DS-07, DS-11.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-20.1** Test matrix | Seven widths, six themes, three browsers; what runs when is written down | · | · | · | · | · | – |
-| **DS-20.2** A new public component without page, example or words fails | Proven by a self test | · | · | · | · | · | – |
-| **DS-20.3** Links, pictures, console errors, overflow, translations | Checked on every page | · | · | · | · | · | – |
-| **DS-20.4** Speed of the site and of the grid | Budgets in CI | · | · | · | · | · | – |
+| **DS-20.1** Test matrix | Seven widths, six themes, three browsers; what runs when is written down | ✓ | ✓ | · | · | · | – |
+| **DS-20.2** A new public component without page, example or words fails | Proven by a self test | ✓ | ✓ | · | · | · | – |
+| **DS-20.3** Links, pictures, console errors, overflow, translations | Checked on every page | ✓ | ✓ | · | · | · | – |
+| **DS-20.4** Speed of the site and of the grid | Budgets in CI | ✓ | ✓ | · | · | · | – |
+
+- DS-20.3: Addresses outside the library are not opened.
+- DS-20.4: Every page loads the script of all components, 346 KB packed; it should load only what the page shows.
 
 ## DS-21 Final external comparison
 

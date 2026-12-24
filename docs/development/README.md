@@ -62,7 +62,7 @@ No force-push and no rewritten history. Push every tested batch.
 | Pages, `tests/browser/pages.test.ts` | An accessibility finding, a sideways scroll or a layout that does not mirror, in six themes and high contrast, Arabic and English, three sizes |
 | Pictures, `tests/visual` | Any visible difference from the target branch. A wanted change needs the label `design-change` and a reviewer who has seen the marked pictures |
 | Size, `tests/budgets` | A download above its limit |
-| Speed, `tests/budgets/speed.mjs` | A component that answers a press after more than 200 ms, or 10,000 rows that take more than 1 s to sort, on a browser slowed to a weak phone. It does not measure real devices or the server |
+| Speed, `tests/budgets/speed.mjs` | A component or the library site that answers a press after more than 200 ms, or 10,000 rows that take more than 1 s to sort, on a browser slowed to a weak phone. It does not measure real devices or the server |
 | Branding, `tests/branding` | A third-party product name used as our own |
 | Licenses, `tests/licenses` | A license that does not fit MIT, or a shipped package without a line in `THIRD-PARTY-NOTICES.md` |
 | NuGet licenses, `tests/licenses/nuget-licenses.mjs` | A NuGet package whose license does not fit, or that nobody has read |

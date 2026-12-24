@@ -24,6 +24,7 @@
 
 /* One event. Its color stands at the start of the line and never alone: the words are always there. */
 .lz-btn.lz-event {
+  white-space: nowrap;
   justify-content: flex-start;
   inline-size: 100%;
   min-block-size: var(--lozema-target-min);

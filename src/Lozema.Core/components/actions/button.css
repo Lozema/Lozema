@@ -16,6 +16,14 @@
   white-space: nowrap;
   cursor: pointer;
 }
+/* On a phone a long name goes on in a second line. It would make the page wider than the screen. */
+@media (max-width: 767px) {
+  .lz-btn {
+    flex-shrink: 0;
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+}
 .lz-btn:hover {
   background: var(--lozema-button-hover-bg);
   color: var(--lozema-button-hover-text);

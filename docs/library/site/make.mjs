@@ -142,7 +142,7 @@ const page = ({ lang, name, title, body, icon }) => {
 <div class="lz-top-mid"><button type="button" class="lz-btn lz-search-btn" data-lz-search aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">${icon('search')}<span>${w.search}</span><kbd aria-hidden="true">Ctrl K</kbd></button></div>
 <div class="lz-top-end">
 ${list('languages', w.language, 'globe', `<a class="lz-item" lang="ar" dir="rtl" href="${up}../ar/${name}.html">العربية</a><a class="lz-item" lang="en" dir="ltr" href="${up}../en/${name}.html">English</a>`)}
-${list('looks', w.theme, 'sun', looks.map(([id, text]) => `<button type="button" class="lz-item" data-lz-choose-theme="${id}" data-lz-command="${w.theme}: ${text}" aria-pressed="${id === 'haly'}">${text}</button>`).join(''))}
+${list('theme-menu', w.theme, 'sun', looks.map(([id, text]) => `<button type="button" class="lz-item" data-lz-choose-theme="${id}" data-lz-command="${w.theme}: ${text}" aria-pressed="${id === 'haly'}">${text}</button>`).join(''))}
 </div>
 </header>
 <div class="lz-shell">

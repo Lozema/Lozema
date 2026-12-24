@@ -31,5 +31,7 @@
   "src/Lozema.React/dist/lozema-react-record-picker.js": { "gzip": 3000 },
   "src/Lozema.React/dist/lozema-react-grid-tools.js": { "gzip": 9000 },
   "src/Lozema.React/dist/lozema-react-image-manager.js": { "gzip": 7000 },
-  "src/Lozema.React/dist/lozema-react-event-calendar.js": { "gzip": 5000 }
+  "src/Lozema.React/dist/lozema-react-event-calendar.js": { "gzip": 5000 },
+  "docs/library/dist/site/assets/site.js": { "gzip": 360000 },
+  "docs/library/dist/site/assets/site.css": { "gzip": 9000 }
 }

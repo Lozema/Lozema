@@ -84,6 +84,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--lozema-space-1);
+  max-inline-size: 100%;
 }
 .lz-tag-list > li {
   max-inline-size: 100%;
