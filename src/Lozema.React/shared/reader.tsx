@@ -9,6 +9,8 @@ export interface DateSettings {
   weekStart?: Weekday | undefined;
   /** Shows the Umm al-Qura date beside the Gregorian one. */
   hijri?: boolean | undefined;
+  /** Shows the number of each week in calendars, counted as in ISO 8601: week 1 holds the first Thursday of the year. */
+  weekNumbers?: boolean | undefined;
   /** 10:30 PM in place of 22:30. */
   hour12?: boolean | undefined;
   /** The zone of moments, such as `Asia/Riyadh`. Without it, that of the device. */

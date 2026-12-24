@@ -28,6 +28,16 @@
   font-size: var(--lozema-caption-size);
   font-weight: var(--lozema-body-weight);
 }
+.lz-cal .lz-cal-week {
+  padding-inline: var(--lozema-space-1) var(--lozema-space-2);
+}
+.lz-cal-two {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  align-items: start;
+  column-gap: var(--lozema-space-5);
+}
 .lz-day {
   display: grid;
   place-content: center;

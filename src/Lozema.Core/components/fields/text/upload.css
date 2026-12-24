@@ -33,6 +33,11 @@
 .lz-files > li:last-child {
   border: 0;
 }
+/* The name of a file is Latin on an Arabic page too, and stays beside its sign. */
+.lz-files > li > .lz-clip {
+  justify-self: start;
+  max-inline-size: 100%;
+}
 .lz-files > li > :is(.lz-field-error, .lz-field-hint, .lz-bar) {
   grid-column: 2;
 }
