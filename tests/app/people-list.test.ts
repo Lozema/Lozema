@@ -6,8 +6,8 @@ import { check } from './check.ts';
 
 /* IM-03.3 on the page of the people: roles are chosen from a list that is searched, a new password shows which rules it meets, and each row has its actions. */
 const WORDS = {
-  ar: { add: 'إضافة مستخدم', roles: 'الأدوار', name: 'سلوى التجربة', actions: 'إجراءات سلوى التجربة', met: 'تحقق 5 من 5 شروط', save: 'حفظ', active: 'نشط', off: 'تعطيل الحساب', on: 'تفعيل الحساب', edit: 'تعديل الحساب', activity: 'الدخول والجلسات والتغييرات', copyName: 'نسخ اسم المستخدم' },
-  en: { add: 'Add user', roles: 'Roles', name: 'Trial Person', actions: 'Actions for Trial Person', met: '5 of 5 rules met', save: 'Save', active: 'Active', off: 'Turn off account', on: 'Turn on account', edit: 'Edit account', activity: 'Sign-ins, sessions and changes', copyName: 'Copy Username' },
+  ar: { add: 'إضافة مستخدم', roles: 'الأدوار', name: 'سلوى التجربة', actions: 'إجراءات سلوى التجربة', met: 'تحقق 1 من 1 شروط', known: 'كلمة المرور هذه شائعة', save: 'حفظ', active: 'نشط', off: 'تعطيل الحساب', on: 'تفعيل الحساب', edit: 'تعديل الحساب', activity: 'الدخول والجلسات والتغييرات', copyName: 'نسخ اسم المستخدم' },
+  en: { add: 'Add user', roles: 'Roles', name: 'Trial Person', actions: 'Actions for Trial Person', met: '1 of 1 rules met', known: 'This password is common', save: 'Save', active: 'Active', off: 'Turn off account', on: 'Turn on account', edit: 'Edit account', activity: 'Sign-ins, sessions and changes', copyName: 'Copy Username' },
 };
 let browser: Browser;
 beforeAll(async () => { browser = await launch(); });
@@ -26,8 +26,14 @@ describe.each(LANGUAGES)('%s', lang => {
     await panel.locator('#person-Username').fill(username);
     await panel.locator('#person-Password').fill('short');
     expect(await panel.getByText(w.met).count()).toBe(0);
-    await panel.locator('#person-Password').fill('A-Trial-Pass-4821');
+    /* Long enough, but one that everybody tries. Only the server knows them. */
+    await panel.locator('#person-Password').fill('123qweasdzxc');
     await panel.locator('.lz-rules p', { hasText: w.met }).waitFor();
+    await panel.getByRole('button', { name: w.save, exact: true }).click();
+    await panel.getByText(w.known).first().waitFor();
+    expect(await panel.locator('#person-Password').getAttribute('aria-invalid')).toBe('true');
+    expect(sql<number>(`SELECT to_json(count(*)) FROM "Users" WHERE "Username" = '${username}'`)).toBe(0);
+    await panel.locator('#person-Password').fill('A-Trial-Pass-4821');
     const chosen = sql<string[]>(`SELECT json_agg("RoleName") FROM (SELECT "RoleName" FROM "Roles" WHERE "RoleKey" IN ('editor', 'viewer') ORDER BY "RoleKey") r`);
     const roles = panel.getByRole('combobox', { name: w.roles });
     for (const role of chosen) {
