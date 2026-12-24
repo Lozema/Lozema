@@ -2,7 +2,7 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 309 sizes in 48 of 58 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 314 sizes in 49 of 61 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
@@ -46,7 +46,7 @@ A printed page has centimetres and points, and no theme.
 
 One pixel is the known way to hide words from the eye and keep them for a screen reader.
 
-12 places. Sizes: 1px.
+14 places. Sizes: 1px.
 
 | Style sheet | What |
 | --- | --- |
@@ -55,13 +55,14 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 | `Core/components/actions/menu.css` | `block-size: 1px` |
 | `Core/components/filters/filter.css` | `inline-size: 1px`<br>`block-size: 1px` |
 | `Core/components/forms/form.css` | `inline-size: 1px`<br>`block-size: 1px` |
+| `Core/components/layout/layout.css` | `inline-size: 1px`<br>`block-size: 1px` |
 | `Core/components/shell/shell.css` | `inline-size: 1px`<br>`block-size: 1px` |
 
 ## Line and mark
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-136 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+139 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -96,6 +97,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/forms/form.css` | `border-block-start: 3px solid var(--lozema-border-default)` |
 | `Core/components/grid-panels/grid-panels.css` | `border: 1px solid var(--lozema-border-default)`<br>`outline-offset: -2px` |
 | `Core/components/kanban/kanban.css` | `border: 1px solid var(--lozema-border-subtle)`<br>`border: 1px solid transparent`<br>`border: 2px dashed var(--lozema-border-focus)` |
+| `Core/components/layout/layout.css` | `border-width: 2px`<br>`box-shadow: 0 0 0 1px var(--lozema-border-control)`<br>`box-shadow: 0 0 0 1px var(--lozema-accent)` |
 | `Core/components/rich-text/rich-text.css` | `gap: 2px` |
 | `Core/components/shell/page-head.css` | `outline-offset: -2px`<br>`border-block-end: 2px solid transparent`<br>`gap: 2px` |
 | `Core/components/shell/shell.css` | `box-shadow: inset 0 -1px var(--lozema-header-edge)`<br>`gap: 2px`<br>`outline-offset: -2px` |
@@ -181,7 +183,8 @@ From here on a column moves to the next line, a list scrolls, or a menu stops gr
 | --- | --- |
 | `Bridge/theme/form.css` | `--lz-caption: 9.5rem`<br>`flex-basis: 8rem` |
 | `Bridge/theme/rich-text.css` | `min-block-size: 10rem` |
-| `Core/components/advanced-data/advanced-data.css` | `flex: 1 1 14rem`<br>`min-inline-size: 12rem`<br>`max-inline-size: min(22rem, 90vw)`<br>`block-size: min(60vh, 32rem)`<br>`grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr))`<br>`max-block-size: 16rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr))`<br>`max-block-size: 18rem`<br>`flex: 1 1 9rem` |
+| `Core/components/advanced-data/advanced-data.css` | `flex: 1 1 14rem`<br>`min-inline-size: 12rem`<br>`max-inline-size: min(22rem, 90vw)`<br>`grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr))`<br>`max-block-size: 16rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr))`<br>`max-block-size: 18rem`<br>`flex: 1 1 9rem` |
+| `Core/components/advanced-data/viewer.css` | `block-size: min(60vh, 32rem)` |
 | `Core/components/advanced-forms/advanced-forms.css` | `min-inline-size: 11rem`<br>`grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 8rem)`<br>`inline-size: min(17rem, 80vw)`<br>`max-block-size: 14rem`<br>`inline-size: min(22rem, 80vw)`<br>`max-block-size: 18rem`<br>`block-size: 14rem`<br>`flex: 1 1 9rem`<br>`max-inline-size: 18rem` |
 | `Core/components/charts/charts.css` | `max-block-size: 20rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr))` |
 | `Core/components/content/content.css` | `min-inline-size: 8rem`<br>`flex: 1 1 9rem`<br>`grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr))` |
