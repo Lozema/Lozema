@@ -6,7 +6,7 @@ import { LANGUAGES, open, sql } from './app.ts';
 
 /* LZ-ADM-15 in the application: see how the jobs stand, start one, and see its end and what came of it. */
 const words = {
-  ar: { job: 'حذف جلسات الدخول القديمة', run: 'تشغيل الآن', finished: 'انتهت المهمة: حذف جلسات الدخول القديمة', result: 'الجلسات المحذوفة: 1', all: /^كل مرات التشغيل/, page: /^السجلات 1-\d+ من \d+$/ },
+  ar: { job: 'حذف جلسات الدخول القديمة', run: 'تشغيل الآن', finished: 'انتهت المهمة: حذف جلسات الدخول القديمة', result: 'الجلسات المحذوفة: 1', all: /^كل مرات التشغيل/, page: /^السجلات من 1 إلى \d+ من \d+$/ },
   en: { job: 'Delete old sign-in sessions', run: 'Run now', finished: 'The job has finished: Delete old sign-in sessions', result: 'Sessions deleted: 1', all: /^All runs/, page: /^Records 1-\d+ of \d+$/ },
 } as const;
 
