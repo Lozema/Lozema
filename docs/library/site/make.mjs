@@ -7,6 +7,7 @@ import { openTypes } from './api.mjs';
 import { areaFile, areaOf, areas } from './areas.mjs';
 import { makePreview } from '../../theme-editor/make-preview.mjs';
 import { coverageOf } from './completeness/coverage.mjs';
+import { openFramework, without, withoutOwn } from './framework.mjs';
 import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
 import { stateNames, states as ownStates } from './states.mjs';
@@ -253,6 +254,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
   const { iconMarkup } = await import(pathToFileURL(path.join(core, 'lozema-core.js')).href);
 
   const application = readApplication(root);
+  const frameworkOf = openFramework(root, application);
   const usedIn = name => application.filter(({ names }) => names.has(name)).map(({ file }) => ({ file: file.slice(APPLICATION.length + 1), href: `${SOURCE}/${file}` }));
 
   /** Everything that the page of one part says, in one language. */
@@ -272,7 +274,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
     const at = lang === 'ar' ? 0 : 1;
     const data = {
       name: one.name, title: one[lang], use: one.use[lang], group: one.group[lang], area: { text: areaOf(one.group)[lang], href: `${areaFile(areaOf(one.group).id)}.html` }, from: one.group.from, id: otherNames[one.name][0], version, status: one.status ?? 'preview', html: takesHtml, tall: tall.has(one.name),
-      codes: Object.fromEntries(Object.entries({ react, html, css, serenity: text(own.serenity), csharp: text(own.csharp) }).filter(([, piece]) => piece)),
+      codes: Object.fromEntries(Object.entries({ react, html, css, ...frameworkOf(one.name, lang), ...(own.serenity ? { serenity: text(own.serenity) } : {}), ...(own.csharp ? { csharp: text(own.csharp) } : {}) }).filter(([, piece]) => piece)),
       frame: one.frame ?? false, framework: one.framework ?? false, permissions: one.permissions?.[at] ?? '', uses: (one.uses ?? []).map(name => titled(name, lang)), usage: usageOf(one.name, lang, weights.has(one.name) ? weightText(weights.get(one.name), lang) : ''),
       ...(one.controls ? { controls: one.controls.map(control => ({ type: control.kind, required: false, ...control, words: control.words[at] })) } : {}),
       tests: (one.tests ?? one.group.tests).map(file => {
@@ -284,6 +286,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
     };
     data.inUse = usedIn(one.name);
     if (!data.inUse.length && react) data.usage.omitted.unshift({ section: 'inUse', title: sectionNames.inUse[at], words: unused[at] });
+    if ((react || css) && !data.codes.serenity && !data.codes.csharp) data.usage.omitted.push({ section: 'serenity', title: sectionNames.serenity[at], words: (withoutOwn[one.name] ?? without)[at] });
     data.linked = [...new Set([...`${JSON.stringify(data.usage)}${data.permissions}`.matchAll(/`([A-Za-z]+)`/g)].map(([, piece]) => piece))].filter(piece => parts.some(other => other.name === piece));
     data.looks = looksOf(data);
     data.scenes = (states[one.name] ?? []).flatMap(([id, , more]) => {

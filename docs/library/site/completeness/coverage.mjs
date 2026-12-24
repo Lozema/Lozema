@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pageChecks } from '../../../../tests/lib/library-matrix.mjs';
 import { EXAMPLES } from '../../../../tests/visual/scenes.mjs';
 import { measure } from './measure.mjs';
+import { reasonFor } from './unseen.mjs';
 
 const read = (root, file) => fs.readFileSync(path.join(root, file), 'utf8');
 
@@ -17,10 +18,10 @@ const usedIn = root => {
 
 export function coverageOf(root, pages) {
   const used = usedIn(root);
-  const { measures, entries } = measure({
+  const { measures, entries, unseen } = measure({
     entries: JSON.parse(read(root, 'study/v2/comparison.json')),
     pages: pages.map(page => ({ ...page, tested: page.tests.length > 0 && used.tested(page.name), pictures: used.pictures(page.name) })),
     checks: pageChecks,
   });
-  return { start: JSON.parse(read(root, 'docs/library/site/completeness/start.json')), measures, entries };
+  return { start: JSON.parse(read(root, 'docs/library/site/completeness/start.json')), measures, entries, unseen: unseen.map(one => ({ ...one, why: reasonFor(one.page, one.property) })) };
 }

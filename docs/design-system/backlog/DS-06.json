@@ -58,15 +58,22 @@
         "Every published example compiles"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "evidence": [
+        "docs/library/site/framework.mjs",
+        "docs/library/site/framework",
+        "tests/browser/library-framework.test.ts",
+        "tests/dotnet/Lozema.Admin.Tests/LibraryExampleTests.cs"
+      ],
+      "left": [
+        "76 of the 172 entries have no counterpart in the framework. Their pages say so with a reason, and the measure asks for the other 96: 80 have an example"
+      ]
     }
   ]
 }

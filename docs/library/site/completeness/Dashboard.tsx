@@ -3,13 +3,14 @@
 import { formatNumber, type Language } from '@lozema/core';
 import { Badge, Field, LozemaProvider, PageHeader, ProgressBar, SegmentedControl, Select, TextInput, type Tone } from '@lozema/react';
 import { useState } from 'react';
-import type { Class, EntryState, Measure } from './measure.mjs';
+import type { Class, EntryState, Measure, Unseen } from './measure.mjs';
 
 export interface CoverageData {
   /** The commit that was measured, and the numbers of the audit at the start. */
   start: { commit: string; values: Record<string, [done: number, of: number] | null> };
   measures: Measure[];
   entries: EntryState[];
+  unseen: (Unseen & { why: [ar: string, en: string] | null })[];
 }
 
 const classes: Record<Class, [ar: string, en: string, tone: Tone]> = {
@@ -54,6 +55,19 @@ export function Dashboard({ data, language }: { data: CoverageData; language: La
           })}
         </ul>
       </section>
+      {data.unseen.length ? (
+        <section className="lib-part" aria-labelledby="unseen">
+          <h2 id="unseen">{t('أشكال بلا مثال', 'Variants without an example')}</h2>
+          <p className="lz-muted">{t('كلها محسوبة في مقياس الأشكال على أنها غير معروضة.', 'All of them count as not shown in the measure of variants.')}</p>
+          <ul className="site-list">
+            {data.unseen.map(one => (
+              <li key={`${one.page} ${one.property}`}>
+                <a href={`${one.page}.html#prop-${one.property}`}><bdi className="lz-ltr">{one.page}.{one.property}</bdi></a> <bdi className="lz-ltr lz-num">{one.values.join(', ')}</bdi>: {one.why ? t(...one.why) : t('لا سبب مكتوب بعد.', 'No reason is written yet.')}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section className="lib-part" aria-labelledby="entries">
         <h2 id="entries">{t('العناصر واحدًا واحدًا', 'Entry by entry')}</h2>
         <div className="cov-filters">

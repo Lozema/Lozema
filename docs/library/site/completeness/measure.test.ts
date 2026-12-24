@@ -1,5 +1,7 @@
+import fs from 'node:fs';
 import { expect, test } from 'vitest';
 import { pageChecks } from '../../../../tests/lib/library-matrix.mjs';
+import { reasonFor, unseen } from './unseen.mjs';
 import { asked, measure, type LibraryPage } from './measure.mjs';
 
 const entry = (id: string, build = 'whole', gaps: { severity: string; work: string; text: string; ar: string }[] = []) => ({ id, ar: 'أ', en: id, category: 'c', priority: 'Core', build, gaps, wanted: [], references: [{}], required: { shows: ['busy', 'disabled'] } });
@@ -40,4 +42,14 @@ test('an entry without a page counts nowhere but in what was built', () => {
 test('a gap is never hidden by a page', () => {
   const { states } = of([page], [entry('A', 'part', [{ severity: 'high', work: 'DS-07', text: 'a', ar: 'أ' }]), entry('B', 'part', [{ severity: 'owner', work: 'x', text: 'a', ar: 'أ' }]), entry('C', 'none', [{ severity: 'high', work: 'DS-12', text: 'a', ar: 'أ' }]), entry('D', 'other', [{ severity: 'low', work: 'DS-09', text: 'a', ar: 'أ' }])]);
   expect(states.map(one => one.class)).toEqual(['part', 'owner', 'missing', 'other']);
+});
+
+test('a value that no example shows is named, still counts, and has a reason on the page', () => {
+  const { unseen: found } = measure({ entries: [entry('A')], pages: [page], checks: pageChecks });
+  expect(found).toEqual([{ page: 'Button', property: 'size', values: ['large'] }]);
+  const real = JSON.parse(fs.readFileSync(new URL('../../dist/site/coverage.json', import.meta.url), 'utf8')) as { unseen: { page: string; property: string; why: string[] | null }[] };
+  expect(real.unseen.filter(one => !one.why).map(one => `${one.page}.${one.property}`)).toEqual([]);
+  /* A reason that explains nothing any more goes. */
+  const used = new Set(real.unseen.map(one => reasonFor(one.page, one.property)));
+  expect(Object.entries(unseen).filter(([, why]) => !used.has(why)).map(([key]) => key)).toEqual([]);
 });

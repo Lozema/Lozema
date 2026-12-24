@@ -167,7 +167,7 @@
 }
 .lz-bars-line > svg {
   inline-size: 100%;
-  block-size: 0.875rem;
+  block-size: var(--lozema-space-3-5);
 }
 
 .lz-legend {

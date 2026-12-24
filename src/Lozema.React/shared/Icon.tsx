@@ -11,7 +11,7 @@ export interface IconProps {
 /** A line icon. */
 export function Icon({ name, size, label }: IconProps) {
   return (
-    <svg className={iconClass(name) + (size ? ` lz-icon-${size}` : '')} viewBox="0 0 24 24" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
+    <svg className={iconClass(name) + (size ? ` lz-icon-${size}` : '')} viewBox="0 0 24 24" role={label && 'img'} aria-label={label} aria-hidden={!label || undefined}>
       <path d={iconPaths[name]} />
     </svg>
   );

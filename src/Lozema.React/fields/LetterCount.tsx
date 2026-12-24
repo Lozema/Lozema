@@ -19,14 +19,15 @@ export interface LetterCountProps {
 export function LetterCount({ value, max, id }: LetterCountProps) {
   const reader = useReader();
   const texts = useTexts();
+  const number = (count: number) => formatNumber(count, reader);
   const left = max - value.length;
-  useOwnError(left < 0 ? texts.tooLong.replace('#', formatNumber(-left, reader)) : null);
+  useOwnError(left < 0 ? texts.tooLong.replace('#', number(-left)) : null);
   return (
     <span className="lz-field-hint lz-field-count">
       <bdi className="lz-num lz-ltr" id={id}>
-        {formatNumber(value.length, reader)} / {formatNumber(max, reader)}
+        {number(value.length)} / {number(max)}
       </bdi>
-      <output className="lz-sr">{left >= 0 && value.length >= max * NEAR ? texts.lettersLeft.replace('#', formatNumber(left, reader)) : ''}</output>
+      <output className="lz-sr">{left >= 0 && value.length >= max * NEAR ? texts.lettersLeft.replace('#', number(left)) : ''}</output>
     </span>
   );
 }

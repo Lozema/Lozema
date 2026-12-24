@@ -8,8 +8,8 @@ Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 bui
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 51 | 78 |
-| Tested | 47 | 74 |
+| Implemented | 52 | 78 |
+| Tested | 48 | 74 |
 | Merged | 0 | 78 |
 | On staging | 0 | 63 |
 | Verified on staging | 0 | 63 |
@@ -92,9 +92,10 @@ Stream: Library site. Waits for: DS-04.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-06.1** Properties and events from the types | A property without words in both languages fails the check | ✓ | ✓ | · | · | · | [#192](https://github.com/Lozema/Lozema/pull/192) |
 | **DS-06.2** Methods, deprecated and version introduced | Nothing is invented where it is not known | ✓ | ✓ | · | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-06.3** Interfaces for the framework and for C# | Every published example compiles | · | · | · | · | · | – |
+| **DS-06.3** Interfaces for the framework and for C# | Every published example compiles | ✓ | ✓ | · | · | · | – |
 
 - DS-06.2: No property is marked as deprecated or with a version, because nothing has been released. The table shows both as soon as the comment in the source has them.
+- DS-06.3: 76 of the 172 entries have no counterpart in the framework. Their pages say so with a reason, and the measure asks for the other 96: 80 have an example.
 
 ## DS-07 Data Grid completion
 
