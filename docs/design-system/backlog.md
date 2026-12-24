@@ -2,17 +2,19 @@
 
 <!-- Made by study/v2/make.mjs. Change the files that it reads, then run: pnpm design-system:docs -->
 
-Ordered by the owner on 2026-12-24. 79 tasks in 23 phases, apart from the 54 build tasks and from the task management, and counted with neither. One file for each phase in `backlog/`.
+Ordered by the owner on 2026-12-24. 129 tasks in 35 phases, apart from the 54 build tasks and from the task management, and counted with neither. One file for each phase in `backlog/`.
 
 ✓ done, · not yet, – does not apply. No step stands for another: merged is not on staging, and on staging is not verified.
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 77 | 79 |
-| Tested | 71 | 73 |
-| Merged | 76 | 78 |
-| On staging | 49 | 63 |
-| Verified on staging | 0 | 64 |
+| Implemented | 77 | 129 |
+| Tested | 71 | 110 |
+| Merged | 76 | 128 |
+| On staging | 49 | 100 |
+| Verified on staging | 0 | 101 |
+
+# First part: the 172
 
 ## DS-00 Repository inspection and coordination
 
@@ -283,3 +285,141 @@ Stream: Program. Waits for: DS-17, DS-18, DS-19, DS-20, DS-21.
 
 - DS-22.1: Pages behind the password need the owner or a signed-in browser.
 - DS-22.2: The owner reads it; it is a private document, outside the repository.
+
+# Second part: ordered on 2026-12-24, 23:13 UTC
+
+New components, the rest of the grid, speed, capabilities, the comparison with eight systems and the final review.
+
+## DS-23 Previous delivery verified
+
+Stream: Program and foundation. Waits for: DS-22.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-23.1** Every check on develop after pull requests 218 and 219 | Chromium, Firefox and WebKit, application, packages, accessibility and pictures are green on the same commit<br>A failure has its cause and its repair | · | – | · | – | – | – |
+| **DS-23.2** Deployment to staging confirmed | The deployment log and the running version name the same commit<br>Pages behind the password are named as not verified | · | – | · | – | – | – |
+| **DS-23.3** 169 and 168 brought together | Every document says 168 built, 3 different on purpose, 1 waiting for the owner | · | – | · | – | – | – |
+
+## DS-24 Remaining gaps of the first inventory
+
+Stream: Program. Waits for: DS-23.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-24.1** The 17 values without a picture | Each has a test of what it does or means<br>The measure still counts them as not shown | · | · | · | · | · | – |
+| **DS-24.2** The 5 states without a picture | Built, or the reason stands on the page of the component | · | · | · | · | · | – |
+| **DS-24.3** The 3 differences from the reference systems | Each has its reason in the comparison | · | – | · | – | – | – |
+| **DS-24.4** Digits, accessibility and other open findings | Each open line of the backlog and of the findings is closed or classified one by one | · | · | · | · | · | – |
+
+## DS-25 Speed and size of the library site
+
+Stream: Packages. Waits for: DS-23.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-25.1** Budgets before the work | A limit for ordinary pages and a justified one for each heavy page<br>The state before is measured | · | · | · | · | · | – |
+| **DS-25.2** Each page loads what it shows | The page of the button loads no grid, board, chart or editor<br>Less than 150 KB of packed JavaScript at first on ordinary pages | · | · | · | · | · | – |
+| **DS-25.3** Fonts, styles, icons and search | Loaded when they are needed, and kept by the browser | · | · | · | · | · | – |
+| **DS-25.4** Measured before and after | JavaScript, styles, fonts, load, time to use, memory, drawing, moving layout, slow phone, cold and warm | · | – | · | – | – | – |
+
+## DS-26 Rest of the data grid
+
+Stream: Data grid. Waits for: DS-23.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-26.1** Digits of the person in the framework grid | Arabic or Latin digits, with the same values in sorting, filters, editing and export | · | · | · | · | · | – |
+| **DS-26.2** Columns kept at the end | At the logical start and end, in Arabic and in English | · | · | · | · | · | – |
+| **DS-26.3** Average, count, smallest, largest and own formulas | In totals of page, group and all results | · | · | · | · | · | – |
+| **DS-26.4** Tree grid and local data in the application | Each on a real page | · | · | · | · | · | – |
+| **DS-26.5** Measured with 10,000 to 1,000,000 rows | Server and browser apart, phone sizes, and the limits written down | · | – | · | – | – | – |
+
+## DS-27 Four essential components
+
+Stream: React library. Waits for: DS-23.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-27.1** QR code | Every point of the order, LZ-ADD-01 | · | · | · | · | · | – |
+| **DS-27.2** Splitter | Every point of the order, LZ-ADD-02 | · | · | · | · | · | – |
+| **DS-27.3** Attachment manager | Every point of the order, LZ-ADD-03 | · | · | · | · | · | – |
+| **DS-27.4** Divider | Every point of the order, LZ-ADD-04 | · | · | · | · | · | – |
+
+## DS-28 Fourteen recommended components
+
+Stream: React library. Waits for: DS-27.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-28.1** Rule builder | Page, playground, tests, six themes and use outside, LZ-ADD-05 | · | · | · | · | · | – |
+| **DS-28.2** Time range picker | Page, playground, tests, six themes and use outside, LZ-ADD-06 | · | · | · | · | · | – |
+| **DS-28.3** Recurrence editor | Page, playground, tests, six themes and use outside, LZ-ADD-07 | · | · | · | · | · | – |
+| **DS-28.4** Barcode input | Page, playground, tests, six themes and use outside, LZ-ADD-08 | · | · | · | · | · | – |
+| **DS-28.5** Address editor | Page, playground, tests, six themes and use outside, LZ-ADD-09 | · | · | · | · | · | – |
+| **DS-28.6** Unit selector | Page, playground, tests, six themes and use outside, LZ-ADD-10 | · | · | · | · | · | – |
+| **DS-28.7** Scheduler | Page, playground, tests, six themes and use outside, LZ-ADD-11 | · | · | · | · | · | – |
+| **DS-28.8** Gantt | Page, playground, tests, six themes and use outside, LZ-ADD-12 | · | · | · | · | · | – |
+| **DS-28.9** Heatmap | Page, playground, tests, six themes and use outside, LZ-ADD-13 | · | · | · | · | · | – |
+| **DS-28.10** Comparison viewer | Page, playground, tests, six themes and use outside, LZ-ADD-14 | · | · | · | · | · | – |
+| **DS-28.11** Code block | Page, playground, tests, six themes and use outside, LZ-ADD-15 | · | · | · | · | · | – |
+| **DS-28.12** Shortened text with more | Page, playground, tests, six themes and use outside, LZ-ADD-16 | · | · | · | · | · | – |
+| **DS-28.13** Avatar group | Page, playground, tests, six themes and use outside, LZ-ADD-17 | · | · | · | · | · | – |
+| **DS-28.14** Free arrangement by dragging | Page, playground, tests, six themes and use outside, LZ-ADD-18 | · | · | · | · | · | – |
+
+## DS-29 The 22 capabilities that were put off
+
+Stream: Program. Waits for: DS-24.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-29.1** Each weighed by eight questions | Use, relevance, reuse, effort, accessibility, speed, fit with the interface, upkeep<br>The 15 left out are looked at again | · | – | · | – | – | – |
+| **DS-29.2** The useful and safe ones built | With words, example and test | · | · | · | · | · | – |
+
+## DS-30 Comparison with eight systems
+
+Stream: Program. Waits for: DS-29.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-30.1** The commercial edition of the admin framework | Thirteen areas compared from the public demo and documentation | · | – | · | – | – | – |
+| **DS-30.2** The common workshop tool for components | Thirteen points compared from the public documentation | · | – | · | – | – | – |
+| **DS-30.3** Seven dimensions for each system | Existence, interface, behaviour, look, documentation, accessibility and use by developers stand apart<br>What was not measured says so | · | – | · | – | – | – |
+
+## DS-31 Consistency of all components
+
+Stream: Program. Waits for: DS-24, DS-28.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-31.1** Type, spacing, heights, borders, icons and focus measured in the browser | Every component, old and new, in both languages<br>Each difference has a reason or a repair | · | · | · | · | · | – |
+| **DS-31.2** Sizes and colors written by hand | Each stands on a token or has a reason | · | · | · | · | · | – |
+| **DS-31.3** A changed token reaches every component | A test changes tokens and looks at the components | · | · | · | · | · | – |
+
+## DS-32 Theme editor audited
+
+Stream: Themes. Waits for: DS-28.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-32.1** Every feature used by a test | The 21 points of the order | · | · | · | · | · | – |
+| **DS-32.2** Every token changes what it should | Measured in the preview | · | · | · | · | · | – |
+| **DS-32.3** Round trip and locked themes | Export and import give the same values<br>No locked theme can be changed | · | · | · | · | · | – |
+| **DS-32.4** New components in the preview | All 18 | · | · | · | · | · | – |
+
+## DS-33 Owner review
+
+Stream: Program. Waits for: DS-31, DS-32.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-33.1** One review page | All components, before and after, six themes, both languages, phone and desktop, decisions, F-002 | · | – | · | – | – | – |
+| **DS-33.2** Checklist for people and real devices | iPhone, Android, Safari on a Mac, Windows, keyboard, VoiceOver, NVDA | · | – | · | – | – | – |
+
+## DS-34 Final report of the second phase
+
+Stream: Program. Waits for: DS-33.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-34.1** One report | The 17 points of section 12, with separate counts | · | – | · | – | – | – |
+| **DS-34.2** Whole library checked together | All streams joined, every test once more | · | · | · | · | · | – |

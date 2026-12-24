@@ -12,7 +12,7 @@ import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
 import { stateNames, states as ownStates } from './states.mjs';
 import { noCounterpart } from './completeness/no-counterpart.mjs';
-import { covers, otherNames } from './names.mjs';
+import { adds, covers, otherNames } from './names.mjs';
 import { changesIn, crumbs, overviewOf, tools } from './overview.mjs';
 import { propWords } from './props.mjs';
 import { folders, joined } from './read-groups.mjs';
@@ -393,7 +393,7 @@ const summaryOf = ({ one, ar, en, marks, seen }) => {
   const isState = look => look.state !== undefined;
   return {
     name: one.name, title: { ar: ar.title, en: en.title }, group: one.group.id, from: en.from, version: en.version, status: en.status,
-    covers: covers[one.name], ids: otherNames[one.name][0].split(' ').filter(Boolean),
+    covers: covers[one.name], adds: adds[one.name] ?? [], ids: otherNames[one.name][0].split(' ').filter(Boolean),
     properties: listed(false), events: listed(true), methods: en.usage.methods.map(({ name, type }) => ({ name, type })),
     variants: [...en.looks.filter(look => !isState(look)).map(look => look.written), ...seen.filter(isValue).flatMap(({ id }) => {
       const [prop, value] = id.split('=');

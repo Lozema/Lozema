@@ -21,6 +21,7 @@ export const groups = [{
   parts: [{
     name: 'SideMenu', ar: 'القائمة الجانبية', en: 'Side menu', use: { ar: '…', en: '…' },
     ids: 'LZ-NAV-03', words: 'sidebar navigation', // found by the search
+    adds: ['LZ-ADD-01'], // instead of `covers`: an entry of the second inventory, study/v2/additions.mjs
     covers: ['LZ-NAV-03'], // only entries of the inventory whose own working example stands on this page
   }],
 }];
