@@ -394,6 +394,8 @@ public sealed class TaskTests(AdminServer server)
             await mona.OkAsync("Task/Move", new { Move = new { TaskId = card, AfterId = ids[0] } });
             ids.Remove(card);
             ids.Insert(1, card);
+            // After every move and not only at the end: where the numbers stand then depends on the tasks of other tests.
+            Assert.InRange(await server.Database.ReadAsync<int>($"""SELECT max(scale("Position")) FROM "Tasks" WHERE "ProjectId" = {project}"""), 0, 15);
         }
         await mona.OkAsync("Task/Move", new { Move = new { TaskId = ids[3], BeforeId = ids[0] } });
         ids.Insert(0, ids[3]);

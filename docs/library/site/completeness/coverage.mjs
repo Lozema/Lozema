@@ -1,0 +1,26 @@
+/* Joins what the site contains with the inventory and with what the tests really use, and writes coverage.json. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { pageChecks } from '../../../../tests/lib/library-matrix.mjs';
+import { EXAMPLES } from '../../../../tests/visual/scenes.mjs';
+import { measure } from './measure.mjs';
+
+const read = (root, file) => fs.readFileSync(path.join(root, file), 'utf8');
+
+/** Which components stand in the examples that the tests open, and in those that are photographed. */
+const usedIn = root => {
+  const folder = 'docs/library/examples';
+  const files = fs.readdirSync(path.join(root, folder)).filter(name => name.endsWith('.tsx')).map(name => [name.slice(0, -4), read(root, `${folder}/${name}`)]);
+  const has = list => name => list.some(([, text]) => new RegExp(`<${name}\\b|\\b${name}\\(`).test(text));
+  return { tested: has(files), pictures: has(files.filter(([name]) => name in EXAMPLES)) };
+};
+
+export function coverageOf(root, pages) {
+  const used = usedIn(root);
+  const { measures, entries } = measure({
+    entries: JSON.parse(read(root, 'study/v2/comparison.json')),
+    pages: pages.map(page => ({ ...page, tested: page.tests.length > 0 && used.tested(page.name), pictures: used.pictures(page.name) })),
+    checks: pageChecks,
+  });
+  return { start: JSON.parse(read(root, 'docs/library/site/completeness/start.json')), measures, entries };
+}

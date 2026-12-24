@@ -1,8 +1,10 @@
 /* Every released component, in the groups of the side menu. The build makes one page for each, in Arabic and in English.
    A part is: name in code, Arabic name, English name, Arabic use, English use. Its example is the constant of the same name in samples.tsx. */
+import { fromGroups } from './read-groups.mjs';
+
 const part = (name, ar, en, useAr, useEn) => ({ name, ar, en, use: { ar: useAr, en: useEn } });
 
-export const groups = [
+const own = [
   { id: 'base', icon: 'gear', from: '@lozema/core', ar: 'الأساس', en: 'Foundation', tests: ['base', 'tokens'], parts: [
     part('Colors', 'الألوان', 'Colors', 'ألوان لها أسماء بحسب دورها. تتغير قيمها مع المظهر، ولا يكتب أي مكوّن لونًا بنفسه.', 'Colors named by their role. Their values change with the theme, and no component writes a color of its own.'),
     part('Typography', 'الخطوط والنصوص', 'Typography', 'أحجام النص وأوزانه، والنص المختلط بين العربية والإنجليزية، والأرقام.', 'Sizes and weights of text, mixed Arabic and English text, and numbers.'),
@@ -173,4 +175,13 @@ export const groups = [
     part('PivotTable', 'الجدول المحوري', 'Pivot table', 'يلخص السجلات بالعدد أو المجموع حسب حقول يختارها المستخدم، مع تنزيل النتيجة.', 'Summarizes records by count or sum along fields that the person chooses, and downloads the result.'),
   ] },
 ];
+/* The groups of this file stand at 10, 20 and so on. A folder says its own place with `order`. */
+export const groups = [...own.map((group, at) => ({ order: (at + 1) * 10, ...group })), ...(await fromGroups('catalog.mjs', 'groups')).flatMap(({ folder, value }) => value.map(group => ({ order: 1000, folder, ...group })))].toSorted((a, b) => a.order - b.order);
 export const parts = groups.flatMap(group => group.parts.map(one => ({ ...one, group })));
+
+/** Components that open something over the page. The frame of their playground is high enough for it. */
+export const tall = new Set([
+  ...groups.filter(group => ['choices', 'dates', 'overlays', 'advanced-choices', 'grid-import', 'record-picker', 'grid-tools'].includes(group.id)).flatMap(group => group.parts.map(one => one.name)),
+  ...groups.flatMap(group => group.parts.filter(one => one.tall).map(one => one.name)),
+  'MenuButton', 'SplitButton', 'RowActions', 'PopoverButton', 'IconPicker', 'ColorInput', 'PhoneInput', 'MultiDatePicker', 'MonthPicker', 'TagInput', 'HoverCard', 'ImageViewer', 'SessionNotice', 'ImageManager', 'CommentThread', 'Breadcrumb', 'FilterBar', 'ErrorPage',
+]);

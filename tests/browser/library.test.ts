@@ -4,11 +4,16 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { openTypes } from '../../docs/library/site/api.mjs';
 import { parts } from '../../docs/library/site/catalog.mjs';
-import { codeOf } from '../../docs/library/site/make.mjs';
+import { otherNames } from '../../docs/library/site/names.mjs';
+import { propWords } from '../../docs/library/site/props.mjs';
+import { usage } from '../../docs/library/site/usage.mjs';
 import { launch } from '../lib/browser.mjs';
+import { pageChecks } from '../lib/library-matrix.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
+import { underlines } from '../lib/underlines.mjs';
 
 /* IM-06.1. Every component that an application can import has a page with a live example, its code, every theme and its tests. */
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -23,6 +28,23 @@ afterAll(async () => {
   server?.close();
 });
 
+interface Page {
+  name: string;
+  covers: string[];
+  ids: string[];
+  properties: { name: string; documented: { ar: boolean; en: boolean } }[];
+  events: Page['properties'];
+  variants: string[];
+  states: string[];
+  shows: string[];
+  frame: boolean;
+  framework: boolean;
+  sections: Record<'ar' | 'en', string[]>;
+  omitted: string[];
+}
+let read: Page[] | undefined;
+const pages = () => (read ??= (JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/library/dist/site/pages.json'), 'utf8')) as { pages: Page[] }).pages);
+
 test('no component is without a page', () => {
   const components = ['index.ts', 'content/content.ts', 'charts/charts.ts', 'advanced-forms/advanced-forms.ts'].flatMap(file =>
     [...fs.readFileSync(path.join(ROOT, 'src/Lozema.React', file), 'utf8').matchAll(/^export \{ (.*) \} from/gm)].flatMap(line => line[1]!.split(', ').map(name => name.split(' as ').at(-1)!)).filter(name => /^[A-Z]/.test(name)));
@@ -32,13 +54,48 @@ test('no component is without a page', () => {
   expect(named.size).toBe(parts.length);
 });
 
+test('every property of every component is explained in both languages, and nothing is explained that does not exist', () => {
+  const { exports: files } = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/Lozema.React/package.json'), 'utf8')) as { exports: Record<string, { types: string }> };
+  const types = openTypes(ROOT);
+  const components = Object.values(files).flatMap(file => Object.entries(types.componentsOf(path.join('src/Lozema.React', file.types))));
+  types.close();
+  const used = new Set<string>();
+  const faults = components.flatMap(([part, { props }]) => props.flatMap(({ name, doc }) => {
+    const key = `${part}.${name}` in propWords ? `${part}.${name}` : name;
+    used.add(key);
+    const words = propWords[key];
+    if (!words) return [`${key}: no words`];
+    const [ar, en] = typeof words === 'string' ? [words, doc] : words;
+    return /[\u0600-\u06ff]/.test(ar) && en ? [] : [`${key}: a language is missing`];
+  }));
+  expect(components.length).toBeGreaterThan(100);
+  expect(faults).toEqual([]);
+  /* What stands between the tags of a button comes from HTML. */
+  expect(Object.keys(propWords).filter(key => !used.has(key) && !/^(Button|CloseButton)\.children$/.test(key))).toEqual([]);
+  expect(Object.keys(otherNames).toSorted()).toEqual(parts.map(part => part.name).toSorted());
+});
+
+test('every page says when to use the component, its keys, what is read out and what is particular in Arabic', () => {
+  const names = new Set(parts.map(part => part.name));
+  expect(Object.keys(usage).toSorted()).toEqual([...names].toSorted());
+  const faults = Object.entries(usage).flatMap(([name, { when, not, keys = [], reader, arabic, near }]) => [
+    ...[when, not, reader, arabic, ...keys.map(([, ...words]) => words)].flatMap(([ar, en]) => (/[\u0600-\u06ff]/.test(ar) && ar.endsWith('.') && en.length > 8 && en.endsWith('.') && ar !== en ? [] : [`${name}: ${en}`])),
+    ...[when, not, reader, arabic].flatMap(both => both.flatMap(text => text.split('`').filter((other, at) => at % 2 && !names.has(other)))).map(other => `${name}: ${other} has no page`),
+    ...near.split(' ').filter(other => !names.has(other) || other === name).map(other => `${name}: ${other} is no other page`),
+    ...(new Set(keys.map(([pressed]) => pressed)).size === keys.length ? [] : [`${name}: a key stands twice`]),
+  ]);
+  expect(faults).toEqual([]);
+});
+
 test('the code on every page can be used as it stands', () => {
-  const samples = fs.readFileSync(path.join(ROOT, 'docs/library/site/samples.tsx'), 'utf8');
   /* The files stand beside the examples, so that their imports are found. */
   const folder = path.join(ROOT, 'docs/library/dist/code');
   fs.rmSync(folder, { recursive: true, force: true });
   fs.mkdirSync(folder, { recursive: true });
-  const files = new Map(parts.filter(part => part.group.id !== 'frame' && part.name !== 'Colors').flatMap(part => (['ar', 'en'] as const).map(lang => [`${part.name}-${lang}.tsx`, codeOf(samples, part.name, lang)!])));
+  const files = new Map(parts.flatMap(part => (['ar', 'en'] as const).flatMap(lang => {
+    const { react } = (JSON.parse(/<script type="application\/json">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(ROOT, `docs/library/dist/site/${lang}/${part.name}.html`), 'utf8'))![1]!) as { codes: { react?: string } }).codes;
+    return react ? [[`${part.name}-${lang}.tsx`, react] as const] : [];
+  })));
   for (const [name, code] of files) fs.writeFileSync(path.join(folder, name), code);
   fs.writeFileSync(path.join(folder, 'tsconfig.json'), JSON.stringify({ extends: '../../../../tsconfig.json', include: ['*.tsx'], exclude: [] }));
   const wrong = spawnSync(path.join(ROOT, 'node_modules/.bin/tsc'), ['-p', folder], { encoding: 'utf8' });
@@ -47,10 +104,24 @@ test('the code on every page can be used as it stands', () => {
   expect([...files.values()].filter(code => /\bt\(|\bL\./.test(code))).toEqual([]);
 });
 
+test('pages.json tells what each page has, and claims only entries of the inventory', () => {
+  const inventory = new Set((JSON.parse(fs.readFileSync(path.join(ROOT, 'study/v1/results/component-specs/specs.json'), 'utf8')) as { components: { id: string }[] }).components.map(one => one.id));
+  const all = pages();
+  expect(all.map(one => one.name)).toEqual(parts.map(one => one.name));
+  expect(all.flatMap(one => [...one.covers, ...one.ids]).filter(id => !inventory.has(id))).toEqual([]);
+  expect(all.flatMap(one => [...one.properties, ...one.events].filter(({ documented }) => !documented.ar || !documented.en).map(({ name }) => `${one.name}.${name}`))).toEqual([]);
+  expect(all.filter(one => JSON.stringify(one.sections.ar) !== JSON.stringify(one.sections.en)).map(one => one.name)).toEqual([]);
+  /* A part of the page cannot be there and be left out with a reason. */
+  expect(all.filter(one => one.omitted.some(section => one.sections.ar.includes(section))).map(one => one.name)).toEqual([]);
+});
+
+/** Pages that show no component. */
+const isList = (name: string) => name === 'index' || name === 'coverage';
+
 /* The pages are many by now. In groups they are opened beside each other. */
 const GROUPS = Array.from({ length: 12 }, (_, group) => group);
 
-describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
+describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => {
   describe.concurrent.each(GROUPS)('pages %#', group => {
     test('every page shows its example in every theme and has no accessibility fault', async () => {
       const problems: string[] = [];
@@ -58,11 +129,11 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
       let at = '';
       page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
       page.on('response', response => { if (response.status() >= 400) problems.push(`${at}: ${response.url()} is missing`); });
-      for (const { name } of [{ name: 'index' }, ...parts].filter((_, index) => index % GROUPS.length === group)) {
+      for (const { name } of [{ name: 'index' }, { name: 'coverage' }, ...parts].filter((_, index) => index % GROUPS.length === group)) {
         at = name;
         await page.setViewportSize({ width: 1300, height: 800 });
         await page.goto(`${server.url}/${lang}/${name}.html`);
-        if (name !== 'index') await page.locator('.site-live > *').first().waitFor({ state: 'attached' });
+        if (!isList(name)) await page.locator('.site-live > *, .site-live-frame').first().waitFor({ state: 'attached' });
         await page.addScriptTag({ content: axe });
         const look = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
         const found = await page.evaluate(async () => {
@@ -70,11 +141,24 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           const { violations } = await run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
           return violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).join(', ')}`);
         });
-        if (await look()) found.push('sideways at 1300');
-        await page.setViewportSize({ width: 320, height: 700 });
-        if (await look()) found.push('sideways at 320');
-        if (name !== 'index') {
+        found.push(...(await underlines(page)).map(one => `underlined: ${one}`));
+        for (const width of pageChecks.widths) {
+          await page.setViewportSize({ width, height: 800 });
+          if (await look()) found.push(`sideways at ${width}`);
+        }
+        if (!isList(name)) {
+          /* What pages.json says stands on the page. */
+          const drawn = await page.evaluate(() => ({ sections: [...document.querySelectorAll('.site-page > div > section > h2')].map(one => one.id), looks: document.querySelectorAll('.site-looks > figure').length, shows: [...document.querySelectorAll('.site-live [data-shows], .site-looks [data-shows]')].flatMap(one => (one as HTMLElement).dataset.shows!.split(' ')) }));
+          const said = pages().find(one => one.name === name)!;
+          if (JSON.stringify(drawn.sections) !== JSON.stringify(said.sections[lang])) found.push(`sections: ${drawn.sections.join(' ')}`);
+          if (drawn.looks !== said.variants.length + said.states.length) found.push(`shows ${drawn.looks} variants and states, not ${said.variants.length + said.states.length}`);
+          /* A frame has its marks in a document of its own. */
+          if (!said.frame && !said.framework && JSON.stringify([...new Set(drawn.shows)].toSorted()) !== JSON.stringify(said.shows.toSorted())) found.push(`shows the states ${drawn.shows.join(' ')}, not ${said.shows.join(' ')}`);
+          const inThemes = await page.locator('.site-themes [data-lz-theme]').evaluateAll(all => all.map(one => (one as HTMLElement).dataset.lzTheme!));
+          if (!said.frame && !said.framework && inThemes.toSorted().join() !== [...pageChecks.themes, 'contrast'].toSorted().join()) found.push(`themes: ${inThemes.join(', ')}`);
           const counts = await page.evaluate(() => [document.querySelectorAll('.site-themes [data-lz-theme]').length, document.querySelectorAll('.site-themes [data-lz-theme] > *').length >= 7, document.querySelector('.site-code')!.textContent!.length > 20, document.querySelectorAll('[aria-labelledby="tests"] li').length > 0]);
+          /* A whole page is not copied into seven themes; its playground has them. */
+          if (said.frame || said.framework) counts.splice(0, 2, 7, true);
           if (JSON.stringify(counts) !== '[7,true,true,true]') found.push(`parts of the page: ${JSON.stringify(counts)}`);
         }
         problems.push(...found.map(one => `${name}: ${one}`));
@@ -82,6 +166,202 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
       await page.close();
       expect(problems).toEqual([]);
     }, 180_000);
+  });
+
+  describe.concurrent.each(GROUPS)('playgrounds %#', group => {
+    test('every example can be drawn in every state, with long words and without records', async () => {
+      const problems: string[] = [];
+      const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 800 } });
+      let at = '';
+      page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
+      for (const { name } of parts.filter((_, index) => index % GROUPS.length === group)) {
+        at = name;
+        await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}`);
+        await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });
+        for (const words of ['state=hover', 'state=focus', 'state=pressed', 'state=disabled', 'state=busy', 'state=readOnly', 'state=error', 'content=long', 'content=mixed', 'content=empty', 'density=touch&theme=contrast']) {
+          at = `${name} ${words}`;
+          await page.evaluate(address => {
+            location.hash = address;
+            return new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          }, `language=${lang}&${words}`);
+          if ((await page.locator('.site-stage').count()) !== 1) problems.push(`${at}: nothing is drawn any more`);
+        }
+      }
+      await page.close();
+      expect(problems).toEqual([]);
+    }, 180_000);
+  });
+
+  test('the playground changes the language, the theme, the width, the state and the properties, writes the code and keeps all of it in the address', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+    await page.goto(`${server.url}/${lang}/Button.html`);
+    const play = page.locator('[aria-labelledby="try"]');
+    const inside = page.frameLocator('iframe');
+    const button = inside.locator('.site-stage button');
+    await button.waitFor();
+    const html = inside.locator('html');
+    const choose = (name: string, value: string) => play.getByLabel(name, { exact: true }).selectOption(value);
+
+    await choose(t('اللغة', 'Language'), lang === 'ar' ? 'en' : 'ar');
+    await within.poll(() => html.getAttribute('dir')).toBe(lang === 'ar' ? 'ltr' : 'rtl');
+    expect(await button.textContent()).toBe(t('Save', 'حفظ'));
+    await choose(t('المظهر', 'Theme'), 'azure-dark');
+    await within.poll(() => html.getAttribute('data-lz-theme')).toBe('azure-dark');
+    await choose(t('عرض الشاشة', 'Width of the screen'), '320');
+    await within.poll(() => html.evaluate(() => window.innerWidth)).toBe(320);
+    const before = await button.evaluate(one => getComputedStyle(one).backgroundColor);
+    await choose(t('الحالة', 'State'), 'hover');
+    await within.poll(() => button.evaluate(one => getComputedStyle(one).backgroundColor)).not.toBe(before);
+    const forced = await button.evaluate(one => getComputedStyle(one).backgroundColor);
+    await choose(t('الحالة', 'State'), 'normal');
+    await button.hover();
+    /* The shown state is the real one. */
+    await within.poll(() => button.evaluate(one => getComputedStyle(one).backgroundColor)).toBe(forced);
+
+    await choose('variant', 'danger');
+    await choose(t('الحالة', 'State'), 'busy');
+    await play.getByLabel('children', { exact: true }).fill('OK');
+    await within.poll(() => button.getAttribute('class')).toContain('lz-btn-danger');
+    await within.poll(() => button.getAttribute('aria-busy')).toBe('true');
+    expect(await play.getByLabel(t('شيفرة التجربة', 'Code of the trial'), { exact: true }).textContent()).toContain('<Button variant="danger" busy>OK</Button>');
+
+    /* Somebody else opens the link. */
+    const other = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    await other.goto(page.url());
+    const same = other.frameLocator('iframe').locator('.site-stage button');
+    await same.waitFor();
+    expect(await same.textContent()).toBe('OK');
+    expect(await same.getAttribute('class')).toContain('lz-btn-danger');
+    expect(await other.locator('[aria-labelledby="try"]').getByLabel(t('المظهر', 'Theme'), { exact: true }).inputValue()).toBe('azure-dark');
+    await other.close();
+
+    await play.getByRole('button', { name: t('إعادة الضبط', 'Reset') }).click();
+    await within.poll(() => button.textContent()).toBe(t('حفظ', 'Save'));
+    expect(new URL(page.url()).hash).toBe('');
+    await page.close();
+  });
+
+  test('a trial can be taken back and repeated, in another direction and at any width, and its settings can be read', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+    await page.goto(`${server.url}/${lang}/Button.html`);
+    const play = page.locator('[aria-labelledby="try"]');
+    const inside = page.frameLocator('[aria-labelledby="try"] iframe');
+    const button = inside.locator('.site-stage button');
+    await button.waitFor();
+    const html = inside.locator('html');
+    const press = (ar: string, en: string) => play.getByRole('button', { name: t(ar, en), exact: true }).click();
+
+    /* The direction alone, the language stays. */
+    await play.getByLabel(t('الاتجاه', 'Direction'), { exact: true }).selectOption(lang === 'ar' ? 'ltr' : 'rtl');
+    await within.poll(() => html.getAttribute('dir')).toBe(lang === 'ar' ? 'ltr' : 'rtl');
+    expect(await html.getAttribute('lang')).toBe(lang);
+    await play.getByLabel(t('عرض الشاشة', 'Width of the screen'), { exact: true }).selectOption('own');
+    const width = play.getByLabel(t('العرض بالبكسل', 'Width in pixels'), { exact: true });
+    await width.fill('500');
+    await width.blur();
+    await within.poll(() => html.evaluate(() => window.innerWidth)).toBe(500);
+    /* Typing a word is one step. */
+    await play.getByLabel('children', { exact: true }).pressSequentially('XYZ');
+    await within.poll(() => button.textContent()).toContain('XYZ');
+    await play.locator('summary', { hasText: 'JSON' }).click();
+    const settings = JSON.parse((await play.getByLabel(t('الإعدادات', 'Settings'), { exact: true }).textContent())!) as { component: string; width: string; properties: { children: string } };
+    expect([settings.component, settings.width]).toEqual(['Button', '500']);
+    expect(settings.properties.children).toContain('XYZ');
+
+    await press('تراجع', 'Undo');
+    await within.poll(() => button.textContent()).toBe(t('حفظ', 'Save'));
+    expect(await html.evaluate(() => window.innerWidth)).toBe(500);
+    await press('إعادة', 'Redo');
+    await within.poll(() => button.textContent()).toContain('XYZ');
+    await press('ملء الشاشة', 'Full screen');
+    await page.waitForFunction(() => document.fullscreenElement?.className === 'site-frame');
+    await page.close();
+  });
+
+  test('the log tells what the component really reported, and data can be changed but never brings code', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+    const play = page.locator('[aria-labelledby="try"]');
+    const inside = page.frameLocator('[aria-labelledby="try"] iframe');
+    const log = play.getByRole('list', { name: t('الأحداث', 'Events') });
+    await page.goto(`${server.url}/${lang}/Checkbox.html`);
+    const box = inside.getByRole('checkbox');
+    await box.click();
+    await within.poll(() => log.textContent()).toContain('onChange(false');
+    /* The example goes on as without the log. */
+    expect(await box.isChecked()).toBe(false);
+
+    /* An event that the example leaves alone, sent by a button of the page. */
+    await page.goto(`${server.url}/${lang}/Button.html`);
+    await inside.getByRole('button').waitFor();
+    await play.locator('summary', { hasText: t('سجل الأحداث', 'Event log') }).click();
+    await play.getByRole('button', { name: 'onClick', exact: true }).click();
+    await within.poll(() => page.url()).toContain('hear=onClick');
+    await play.getByRole('button', { name: t('ضغطة', 'Click'), exact: true }).click();
+    await within.poll(() => log.textContent()).toContain('onClick("click event")');
+
+    await page.goto(`${server.url}/${lang}/Select.html`);
+    const select = inside.getByRole('combobox');
+    await select.waitFor();
+    await play.locator('summary', { hasText: t('بيانات المثال', 'Data of the example') }).click();
+    const data = play.getByLabel('items', { exact: true });
+    const use = play.getByRole('button', { name: t('تطبيق البيانات', 'Use this data') });
+    await data.fill('alert(1)');
+    await use.click();
+    await play.getByText(t('لا يمكن قراءة هذه البيانات:', 'This cannot be read:')).waitFor();
+    await data.fill('[{"value":"a","text":"First <b>one</b>"}]');
+    await use.click();
+    await within.poll(() => select.textContent()).toContain('First <b>one</b>');
+    await page.close();
+  });
+
+  test('an address cannot put more into an example than data, and only of the right kind', async () => {
+    const page = await browser.newPage();
+    const asked: string[] = [];
+    page.on('dialog', dialog => { asked.push(dialog.message()); void dialog.dismiss(); });
+    await page.goto(`${server.url}/${lang}/stage/Button.html#p.dangerouslySetInnerHTML=${encodeURIComponent('{"__html":"<img src=x onerror=alert(1)>"}')}&p.onClick=%22alert(1)%22&p.variant=${encodeURIComponent('{"a":1}')}&p.children=${encodeURIComponent('[{"$$typeof":"x"}]')}&theme=nothing&width=99999&p.x=broken`);
+    const button = page.locator('.site-stage button');
+    await button.waitFor();
+    expect(await page.locator('.site-stage img').count()).toBe(0);
+    expect(await page.locator('html').getAttribute('data-lz-theme')).toBe('haly');
+    expect(asked).toEqual([]);
+    await page.close();
+  });
+
+  test('the search also finds what other people call a component', async () => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 800 } });
+    await page.goto(`${server.url}/${lang}/index.html`);
+    for (const [typed, name] of [['dropdown', 'Select'], ['modal', 'Dialog'], ['snackbar', 'Toasts'], ['grid', 'QueryBar'], ['LZ-ACT-10', 'RowActions'], ['منسدل', 'Select'], ['مودال', 'Dialog']] as const) {
+      await page.keyboard.press('Control+k');
+      await page.getByRole('combobox').fill(typed);
+      await page.locator(`[role="option"][href$="${name}.html"], [role="option"] [href$="${name}.html"], [role="option"]`).first().waitFor();
+      const found = await page.getByRole('option').allTextContents();
+      expect(found.some(text => text.includes(parts.find(part => part.name === name)![lang])), `${typed}: ${found.join(', ')}`).toBe(true);
+      await page.keyboard.press('Escape');
+    }
+    await page.close();
+  });
+
+  test('the search opens again at once after the browser itself closed it', async () => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 800 } });
+    await page.goto(`${server.url}/${lang}/index.html`);
+    await page.keyboard.press('Control+k');
+    await page.getByRole('combobox').waitFor();
+    /* The browser tells the page a moment later that a dialog is closed. The next press may come before that. */
+    await page.evaluate(() => {
+      document.querySelector('dialog')!.close();
+      document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK', key: 'k', ctrlKey: true, bubbles: true }));
+    });
+    await page.waitForTimeout(300);
+    expect(await page.locator('dialog[open]').count()).toBe(1);
+    await page.getByRole('combobox').fill('modal');
+    await page.getByRole('option').first().waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('dialog').waitFor({ state: 'detached' });
+    expect(await page.evaluate(() => document.documentElement.classList.contains('lz-bar-room'))).toBe(false);
+    await page.close();
   });
 
   test('the search finds a component by its name in either language or in the code, and the language can be changed there', async () => {
@@ -99,6 +379,24 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.locator('[popovertarget="languages"]').click();
     await page.locator(`#languages [lang="${other}"]`).click();
     await page.waitForURL(`**/${other}/ConfirmDialog.html`);
+    await page.close();
+  });
+
+  test('the page about completeness shows every measure with its numbers, and finds an entry by its id and by what it lacks', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 } });
+    await page.goto(`${server.url}/${lang}/coverage.html`);
+    const rows = page.locator('[aria-labelledby="entries"] tbody tr');
+    expect(await page.locator('.cov-measures > li').count()).toBe(18);
+    await page.getByRole('radio', { name: lang === 'ar' ? 'الكل' : 'All' }).click();
+    await within.poll(() => rows.count()).toBe(172);
+    await page.getByLabel(lang === 'ar' ? 'الحالة' : 'State', { exact: true }).selectOption('missing');
+    const missing = await rows.count();
+    expect(missing).toBeLessThan(172);
+    await page.getByLabel(lang === 'ar' ? 'الحالة' : 'State', { exact: true }).selectOption('');
+    await page.getByLabel(lang === 'ar' ? 'بحث' : 'Search', { exact: true }).fill('act-01');
+    await within.poll(() => rows.count()).toBe(1);
+    await rows.getByRole('link').click();
+    await page.waitForURL(`**/${lang}/Button.html`);
     await page.close();
   });
 });

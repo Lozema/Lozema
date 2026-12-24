@@ -141,7 +141,7 @@ export function TreeSelect({ items, value, onChange, placeholder, disabled }: Tr
   const named = useNamed();
   const path = value === null ? [] : pathOf(items, value);
   return (
-    <span>
+    <span className="lz-tree-path">
       <PopoverButton {...named} label={path.map(item => item.text).join(' / ') || (value ?? placeholder ?? words.choose)} heading={placeholder ?? words.choose} disabled={disabled}>
         {close => <Tree items={items} chosen={value === null ? [] : [value]} multiple={false} onChoose={item => {
           onChange(item.value, item);

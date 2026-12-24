@@ -1,0 +1,146 @@
+{
+  "id": "DS-07",
+  "title": "Data Grid completion",
+  "stream": "Data grid and Kanban",
+  "depends": [
+    "DS-04"
+  ],
+  "tasks": [
+    {
+      "id": "DS-07.1",
+      "title": "Simple table",
+      "done": [
+        "Reusable, from data and columns, with its own page"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-07.2",
+      "title": "Expandable rows",
+      "done": [
+        "Lazy, loading, empty, error, keyboard, nested"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-07.3",
+      "title": "Column chooser and pinning by the person",
+      "done": [
+        "Works by keyboard and is remembered"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-07.4",
+      "title": "List and card switch on wide screens",
+      "done": [
+        "The choice is remembered"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-07.5",
+      "title": "Export dialog",
+      "done": [
+        "Rows, columns, format, summaries; rights are checked on the server"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-07.6",
+      "title": "Chosen rows, bulk bar and totals as reusable parts",
+      "done": [
+        "Used by at least one real page"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-07.7",
+      "title": "Grid section and grid playground in the library",
+      "done": [
+        "The real grid with small and large invented data"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-07.8",
+      "title": "Measured limits",
+      "done": [
+        "Speed and memory with large data, written down"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}
