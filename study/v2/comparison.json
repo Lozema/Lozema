@@ -51,7 +51,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FND-02",
@@ -123,7 +124,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FND-03",
@@ -183,7 +185,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FND-04",
@@ -241,7 +244,8 @@
     "text": "The specification names the sizes 16, 20 and 24 and a label; Icon takes only a name",
     "ar": "تذكر المواصفة المقاسات 16 و20 و24 ووصفًا، بينما يقبل Icon الاسم فقط"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-FND-05",
@@ -282,7 +286,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FND-06",
@@ -322,7 +327,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FND-07",
@@ -394,7 +400,8 @@
     "text": "There are no public classes for columns 1 to 12 with a gap; pages write their own CSS grid",
     "ar": "لا توجد فئات عامة للأعمدة من 1 إلى 12 مع مسافة بينها، فتكتب كل صفحة شبكتها"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-FND-08",
@@ -455,7 +462,8 @@
     "text": "LozemaProvider sets language, digits and dates only. Theme, density and direction are attributes that the application writes itself, which a React application without the server has no part for",
     "ar": "يضبط LozemaProvider اللغة والأرقام والتواريخ فقط. أما المظهر والكثافة والاتجاه فيكتبها التطبيق بنفسه، ولا يوجد جزء لذلك في تطبيق React بلا الخادم"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-FND-09",
@@ -489,7 +497,8 @@
   ],
   "references": [],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FND-10",
@@ -523,7 +532,8 @@
   ],
   "references": [],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-01",
@@ -596,7 +606,8 @@
     "text": "Plain HTML only. A React application has to write the markup by hand",
     "ar": "متاح بلغة HTML فقط، ويكتب تطبيق React البنية يدويًا"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-02",
@@ -642,7 +653,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-03",
@@ -708,7 +720,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-04",
@@ -754,7 +767,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-05",
@@ -806,7 +820,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-06",
@@ -846,7 +861,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-07",
@@ -903,7 +919,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-08",
@@ -986,7 +1003,8 @@
     "href": "https://demo.serenity.is/UIElements/Tabs"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-09",
@@ -1042,7 +1060,8 @@
     "href": "https://demo.serenity.is/Administration/EmailQueue"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-10",
@@ -1095,7 +1114,8 @@
     "text": "No back property: the back arrow stands in the header of the frame, on every page (approved design)",
     "ar": "لا خاصية للرجوع: سهم الرجوع في الشريط العلوي لكل الصفحات، حسب التصميم المعتمد"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-11",
@@ -1136,7 +1156,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-12",
@@ -1168,7 +1189,8 @@
   ],
   "references": [],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-13",
@@ -1210,7 +1232,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-14",
@@ -1254,7 +1277,8 @@
     "text": "Not built",
     "ar": "غير مبني"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-15",
@@ -1293,7 +1317,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-NAV-16",
@@ -1359,7 +1384,8 @@
     "text": "No reusable part for an external or an unavailable link",
     "ar": "لا يوجد جزء جاهز لرابط خارجي أو رابط غير متاح"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-ACT-01",
@@ -1427,7 +1453,17 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": [
+   {
+    "en": "Button that is a link",
+    "ar": "زر يعمل كرابط"
+   },
+   {
+    "en": "Full width",
+    "ar": "زر بعرض كامل"
+   }
+  ]
  },
  {
   "id": "LZ-ACT-02",
@@ -1480,7 +1516,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ACT-03",
@@ -1526,7 +1563,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ACT-04",
@@ -1593,7 +1631,8 @@
     "href": "https://demo.serenity.is/UIElements/ToolbarButtons"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ACT-05",
@@ -1656,7 +1695,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ACT-06",
@@ -1707,7 +1747,8 @@
     "href": "https://demo.serenity.is/UIElements/ToolbarButtons"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ACT-07",
@@ -1774,7 +1815,8 @@
     "href": "https://demo.serenity.is/WorkLog/WorkLog"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ACT-08",
@@ -1836,7 +1878,8 @@
     "href": "https://demo.serenity.is/UIElements/ToolbarButtons"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ACT-09",
@@ -1876,7 +1919,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ACT-10",
@@ -1933,7 +1977,8 @@
     "href": "https://demo.serenity.is/Samples/RowActions"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-01",
@@ -2004,7 +2049,13 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": [
+   {
+    "en": "Button that empties the field",
+    "ar": "زر يفرغ الحقل"
+   }
+  ]
  },
  {
   "id": "LZ-INP-02",
@@ -2074,7 +2125,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-03",
@@ -2151,7 +2203,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-04",
@@ -2196,7 +2249,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-05",
@@ -2253,7 +2307,8 @@
     "href": "https://demo.serenity.is/Account/ChangePassword"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-06",
@@ -2297,7 +2352,8 @@
     "text": "The specification compares a second entry of the password (confirmId); there is no such property",
     "ar": "تقارن المواصفة إدخالًا ثانيًا لكلمة المرور (confirmId)، ولا توجد هذه الخاصية"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-INP-07",
@@ -2337,7 +2393,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-08",
@@ -2382,7 +2439,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-09",
@@ -2414,7 +2472,8 @@
   ],
   "references": [],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-10",
@@ -2459,7 +2518,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-11",
@@ -2516,7 +2576,8 @@
     "href": "https://demo.serenity.is/Samples/Addons"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-12",
@@ -2587,7 +2648,17 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": [
+   {
+    "en": "Download and preview of a file",
+    "ar": "تنزيل الملف ومعاينته"
+   },
+   {
+    "en": "A limit for the number of files",
+    "ar": "حد لعدد الملفات"
+   }
+  ]
  },
  {
   "id": "LZ-INP-13",
@@ -2646,7 +2717,8 @@
     "text": "The specification names a fixed ratio of the image (aspect); there is no such property",
     "ar": "تذكر المواصفة نسبة ثابتة للصورة (aspect)، ولا توجد هذه الخاصية"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-INP-14",
@@ -2696,7 +2768,8 @@
     "href": "https://demo.serenity.is/UIElements/HtmlEditors"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-15",
@@ -2765,7 +2838,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-16",
@@ -2841,7 +2915,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-INP-17",
@@ -2903,7 +2978,8 @@
     "text": "Not built",
     "ar": "غير مبني"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-INP-18",
@@ -2941,7 +3017,8 @@
     "text": "Not built",
     "ar": "غير مبني"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-INP-19",
@@ -2974,7 +3051,8 @@
   ],
   "references": [],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-01",
@@ -3050,7 +3128,8 @@
     "href": "https://demo.serenity.is/Samples/Choices"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-02",
@@ -3101,7 +3180,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-03",
@@ -3176,7 +3256,8 @@
     "href": "https://demo.serenity.is/Samples/Choices"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-04",
@@ -3246,7 +3327,8 @@
     "href": "https://demo.serenity.is/Samples/Choices"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-05",
@@ -3340,7 +3422,8 @@
     "text": "The specification has the events open and close; only change is reported",
     "ar": "في المواصفة حدثا الفتح والإغلاق، ولا يُبلَّغ إلا عن التغيير"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-06",
@@ -3433,7 +3516,8 @@
     "href": "https://demo.serenity.is/UIElements/ComboboxStyles"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-07",
@@ -3507,7 +3591,8 @@
     "href": "https://demo.serenity.is/UIElements/ComboboxStyles"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-08",
@@ -3564,7 +3649,8 @@
     "text": "Combobox adds a record through its property create, chooses it and gives the focus back. There is no ready dialog with fields and errors, no property for the right, and no example",
     "ar": "تضيف القائمة سجلًا عبر الخاصية create وتختاره وتعيد التركيز. ولا توجد نافذة جاهزة بحقول وأخطاء، ولا خاصية للصلاحية، ولا مثال"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-09",
@@ -3610,7 +3696,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-10",
@@ -3659,7 +3746,8 @@
     "href": "https://demo.serenity.is/AdvancedSamples/ProductPicker"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-11",
@@ -3716,7 +3804,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-12",
@@ -3755,7 +3844,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-SEL-13",
@@ -3812,7 +3902,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-DAT-01",
@@ -3895,7 +3986,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-DAT-02",
@@ -3958,7 +4050,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-DAT-03",
@@ -4021,7 +4114,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-DAT-04",
@@ -4078,7 +4172,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-DAT-05",
@@ -4128,7 +4223,8 @@
     "href": "https://demo.serenity.is/AdvancedSamples/MultiDatesPicker"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-DAT-06",
@@ -4173,7 +4269,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-DAT-07",
@@ -4213,7 +4310,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-DAT-08",
@@ -4268,7 +4366,8 @@
     "href": "https://demo.serenity.is/Meeting/Meeting"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-DAT-09",
@@ -4300,7 +4399,8 @@
   ],
   "references": [],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FRM-01",
@@ -4370,7 +4470,13 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": [
+   {
+    "en": "A warning that does not stop saving",
+    "ar": "تحذير لا يمنع الحفظ"
+   }
+  ]
  },
  {
   "id": "LZ-FRM-02",
@@ -4421,7 +4527,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FRM-03",
@@ -4472,7 +4579,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FRM-04",
@@ -4511,7 +4619,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FRM-05",
@@ -4551,7 +4660,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FRM-06",
@@ -4591,7 +4701,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FRM-07",
@@ -4631,7 +4742,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FRM-08",
@@ -4670,7 +4782,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FRM-09",
@@ -4715,7 +4828,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FRM-10",
@@ -4779,7 +4893,8 @@
     "href": "https://demo.serenity.is/AdvancedSamples/OrderWizard"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-01",
@@ -4895,7 +5010,8 @@
     "text": "Only through the free widgets of the framework. How an application without the server uses it is not shown or tested",
     "ar": "متاح عبر أدوات الإطار المجانية فقط. لم يُعرض ولم يُختبر كيف يستعمله تطبيق بلا الخادم"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-02",
@@ -4958,7 +5074,8 @@
     "text": "Not built. Each page writes its own table",
     "ar": "غير مبني. تكتب كل صفحة جدولها بنفسها"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-03",
@@ -5030,7 +5147,8 @@
     "text": "Only the pager of the framework in Lozema dress. A React list has no part of its own",
     "ar": "شريط صفحات الإطار بشكل لوزيما فقط. لا يوجد جزء مستقل لقوائم React"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-04",
@@ -5093,7 +5211,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-05",
@@ -5143,7 +5262,8 @@
     "href": "https://demo.serenity.is/Samples/Filters"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-06",
@@ -5193,7 +5313,8 @@
     "href": "https://demo.serenity.is/Samples/Filters"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-07",
@@ -5225,7 +5346,8 @@
   ],
   "references": [],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-08",
@@ -5307,7 +5429,8 @@
     "text": "Not shown whether only this page or all results are chosen; no reusable part",
     "ar": "لا يُوضَّح هل الاختيار لهذه الصفحة أم لكل النتائج، ولا يوجد جزء قابل لإعادة الاستخدام"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-09",
@@ -5358,7 +5481,8 @@
     "text": "Written inside the application, not in the library",
     "ar": "مكتوب داخل التطبيق لا في المكتبة"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-10",
@@ -5410,7 +5534,8 @@
     "text": "Only the dialog of the framework has the look. No list of the application opens it and nothing is kept for a person",
     "ar": "لنافذة الإطار الشكل فقط. لا تفتحها أي قائمة في التطبيق ولا يُحفظ شيء للمستخدم"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-11",
@@ -5474,7 +5599,8 @@
     "text": "A person cannot pin a column. Width and order can be changed with the mouse only, against the keyboard line of the specification",
     "ar": "لا يستطيع المستخدم تثبيت عمود. ويتغير العرض والترتيب بالفأرة فقط، خلافًا لما تطلبه المواصفة للوحة المفاتيح"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-12",
@@ -5519,7 +5645,8 @@
     "href": "https://demo.serenity.is/AdvancedSamples/CardView"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-13",
@@ -5575,7 +5702,8 @@
     "href": "https://demo.serenity.is/Samples/Grouping"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-14",
@@ -5634,7 +5762,8 @@
     "text": "No reusable part that says whether a total covers the page or all results",
     "ar": "لا يوجد جزء جاهز يوضح هل الإجمالي للصفحة أم لكل النتائج"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-15",
@@ -5690,7 +5819,8 @@
     "text": "Not built",
     "ar": "غير مبني"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-16",
@@ -5739,7 +5869,8 @@
     "href": "https://demo.serenity.is/Samples/SleekEditing"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-17",
@@ -5801,7 +5932,8 @@
     "href": "https://demo.serenity.is/AdvancedSamples/InfiniteVirtualScroll"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-18",
@@ -5857,7 +5989,8 @@
     "href": "https://demo.serenity.is/Samples/TreeGrid"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-19",
@@ -5901,7 +6034,8 @@
     "href": "https://demo.serenity.is/AdvancedSamples/PivotGrid"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-20",
@@ -5948,7 +6082,8 @@
     "text": "A menu with Excel and CSV. Rows, columns and summaries cannot be chosen",
     "ar": "قائمة فيها Excel وCSV فقط. لا يمكن اختيار الصفوف أو الأعمدة أو الإجماليات"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-21",
@@ -5985,7 +6120,8 @@
     "href": "https://demo.serenity.is/AdvancedSamples/ProductExcelImport"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-GRD-22",
@@ -6036,7 +6172,8 @@
     "text": "Cards appear on phones only. On a wide screen nobody can switch to them",
     "ar": "تظهر البطاقات على الهاتف فقط، ولا يمكن التبديل إليها على الشاشة العريضة"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-LST-01",
@@ -6117,7 +6254,17 @@
     "href": "https://demo.serenity.is/Pro/Dashboards"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": [
+   {
+    "en": "Card while it loads",
+    "ar": "بطاقة أثناء التحميل"
+   },
+   {
+    "en": "Picture at the top",
+    "ar": "صورة أعلى البطاقة"
+   }
+  ]
  },
  {
   "id": "LZ-LST-02",
@@ -6185,7 +6332,13 @@
     "href": "https://demo.serenity.is/WorkLog/Invoicing"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": [
+   {
+    "en": "Load more, loading and empty",
+    "ar": "تحميل المزيد والتحميل والخلو"
+   }
+  ]
  },
  {
   "id": "LZ-LST-03",
@@ -6231,7 +6384,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-LST-04",
@@ -6296,7 +6450,8 @@
     "text": "The specification has a status on the picture; Avatar takes none",
     "ar": "في المواصفة حالة تظهر على الصورة، ولا يقبلها Avatar"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-LST-05",
@@ -6335,7 +6490,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-LST-06",
@@ -6385,7 +6541,8 @@
     "href": "https://demo.serenity.is/Samples/Components"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-LST-07",
@@ -6430,7 +6587,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-LST-08",
@@ -6470,7 +6628,8 @@
     "text": "Finding F-002 stays open until the owner has confirmed it on stored entries",
     "ar": "تبقى الملاحظة F-002 مفتوحة حتى يؤكدها المالك على سجلات محفوظة"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-LST-09",
@@ -6516,7 +6675,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-LST-10",
@@ -6579,7 +6739,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-LST-11",
@@ -6647,7 +6808,13 @@
     "href": "https://demo.serenity.is/UIElements/Tabs"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": [
+   {
+    "en": "Told when a part opens",
+    "ar": "حدث عند فتح جزء"
+   }
+  ]
  },
  {
   "id": "LZ-LST-12",
@@ -6709,7 +6876,8 @@
     "text": "Not built",
     "ar": "غير مبني"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-LST-13",
@@ -6753,7 +6921,8 @@
     "text": "Not built as a reusable part. A board for tasks is in work elsewhere and has to be joined with it",
     "ar": "غير مبنية كجزء قابل لإعادة الاستخدام. يجري العمل على لوحة للمهام ويجب ضمها إليها"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-FBK-01",
@@ -6821,7 +6990,8 @@
     "href": "https://demo.serenity.is/Samples/Components"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FBK-02",
@@ -6878,7 +7048,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FBK-03",
@@ -6941,7 +7112,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FBK-04",
@@ -7006,7 +7178,8 @@
     "href": "https://demo.serenity.is/BasicSamples/StaticTextBlock"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FBK-05",
@@ -7081,7 +7254,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FBK-06",
@@ -7150,7 +7324,8 @@
     "href": "https://demo.serenity.is/Samples/BulkActions"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FBK-07",
@@ -7225,7 +7400,13 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": [
+   {
+    "en": "Waits a moment before it appears",
+    "ar": "ينتظر لحظة قبل الظهور"
+   }
+  ]
  },
  {
   "id": "LZ-FBK-08",
@@ -7278,7 +7459,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FBK-09",
@@ -7325,7 +7507,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FBK-10",
@@ -7374,7 +7557,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FBK-11",
@@ -7406,7 +7590,8 @@
   ],
   "references": [],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-FBK-12",
@@ -7443,7 +7628,8 @@
     "href": "https://demo.serenity.is/AdvancedSamples/IdleTimeout"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-OVL-01",
@@ -7530,7 +7716,13 @@
     "href": "https://demo.serenity.is/Samples/CustomDialogs"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": [
+   {
+    "en": "The first field that gets the focus",
+    "ar": "الحقل الذي يبدأ عنده التركيز"
+   }
+  ]
  },
  {
   "id": "LZ-OVL-02",
@@ -7592,7 +7784,8 @@
     "href": "https://demo.serenity.is/Samples/CustomDialogs"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-OVL-03",
@@ -7655,7 +7848,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-OVL-04",
@@ -7707,7 +7901,8 @@
     "href": "https://demo.serenity.is/Samples/DialogButtons"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-OVL-05",
@@ -7789,7 +7984,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-OVL-06",
@@ -7853,7 +8049,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-OVL-07",
@@ -7928,7 +8125,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-OVL-08",
@@ -7967,7 +8165,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-OVL-09",
@@ -8007,7 +8206,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-OVL-10",
@@ -8048,7 +8248,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-OVL-11",
@@ -8098,7 +8299,8 @@
     "href": "https://demo.serenity.is/Samples/Cells"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-CHT-01",
@@ -8143,7 +8345,13 @@
     "href": "https://demo.serenity.is/Samples/Components"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": [
+   {
+    "en": "Tile while it loads",
+    "ar": "بطاقة رقم أثناء التحميل"
+   }
+  ]
  },
  {
   "id": "LZ-CHT-02",
@@ -8190,7 +8398,8 @@
     "text": "Only upright columns. Horizontal bars are not built",
     "ar": "أعمدة رأسية فقط. الأشرطة الأفقية غير مبنية"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-CHT-03",
@@ -8236,7 +8445,8 @@
     "text": "The area is drawn by itself for a single series without gaps. It cannot be chosen or left out",
     "ar": "تُرسم المساحة تلقائيًا لسلسلة واحدة بلا فجوات، ولا يمكن اختيارها أو إلغاؤها"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-CHT-04",
@@ -8275,7 +8485,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-CHT-05",
@@ -8319,7 +8530,8 @@
     "href": "https://demo.serenity.is/Northwind/Category"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-CHT-06",
@@ -8369,7 +8581,8 @@
     "href": "https://demo.serenity.is/Northwind/Shipper"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-CHT-07",
@@ -8413,7 +8626,8 @@
     "href": "https://demo.serenity.is/Northwind/Category"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-CHT-08",
@@ -8450,7 +8664,8 @@
     "href": "https://demo.serenity.is/Northwind/Shipper"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-CHT-09",
@@ -8489,7 +8704,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-CHT-10",
@@ -8552,7 +8768,8 @@
     "text": "Not built",
     "ar": "غير مبني"
    }
-  ]
+  ],
+  "wanted": []
  },
  {
   "id": "LZ-CHT-11",
@@ -8597,7 +8814,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-CHT-12",
@@ -8636,7 +8854,8 @@
    }
   ],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-01",
@@ -8701,7 +8920,8 @@
     "href": "https://demo.serenity.is/Pro/Dashboards/View/northwind-operations"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-02",
@@ -8817,7 +9037,8 @@
     "href": "https://demo.serenity.is/Administration/ExceptionLog"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-03",
@@ -8882,7 +9103,8 @@
     "href": "https://demo.serenity.is/Samples/TwoForms"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-04",
@@ -8946,7 +9168,8 @@
     "href": "https://demo.serenity.is/AdvancedSamples/SplitMasterDetail"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-05",
@@ -8990,7 +9213,8 @@
     "href": "https://demo.serenity.is/Administration/DbSettings"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-06",
@@ -9028,7 +9252,8 @@
     "href": "https://demo.serenity.is/Administration/User"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-07",
@@ -9073,7 +9298,8 @@
     "href": "https://demo.serenity.is/Administration/Role"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-08",
@@ -9114,7 +9340,8 @@
     "href": "https://demo.serenity.is/Administration/Translation"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-09",
@@ -9151,7 +9378,8 @@
     "href": "https://demo.serenity.is/Administration/AuditLog"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-10",
@@ -9185,7 +9413,8 @@
   ],
   "references": [],
   "demo": [],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-11",
@@ -9223,7 +9452,8 @@
     "href": "https://demo.serenity.is/2FA/UserSettings"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-12",
@@ -9272,7 +9502,8 @@
     "href": "https://demo.serenity.is/Account/ExternalLogins"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-13",
@@ -9313,7 +9544,8 @@
     "href": "https://demo.serenity.is/WorkLog/Reports"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-14",
@@ -9379,7 +9611,8 @@
     "href": "https://demo.serenity.is/Pro/Dashboards/View/northwind-operations"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  },
  {
   "id": "LZ-ADM-15",
@@ -9417,6 +9650,7 @@
     "href": "https://demo.serenity.is/Administration/BackgroundJob"
    }
   ],
-  "gaps": []
+  "gaps": [],
+  "wanted": []
  }
 ]

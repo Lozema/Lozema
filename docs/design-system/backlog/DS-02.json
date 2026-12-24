@@ -101,15 +101,21 @@
         "For each entry: what a reference offers and Lozema does not, and whether it matters"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
-        "deployed": "open",
-        "verified": "open"
+        "deployed": "none",
+        "verified": "none"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        197
+      ],
+      "evidence": [
+        "study/v2/capabilities.md"
+      ],
+      "left": [
+        "Fluent, Carbon and DevExtreme are compared by component, not yet property by property"
+      ]
     }
   ]
 }

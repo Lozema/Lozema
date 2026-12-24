@@ -1,8 +1,9 @@
-/* Makes comparison.json, comparison/, recommended.md and grid.md from the files beside it, and docs/design-system/backlog.md from its folder backlog/.
+/* Makes comparison.json, comparison/, capabilities.md, recommended.md and grid.md from the files beside it, and docs/design-system/backlog.md from its folder backlog/.
    It stands in study/ because it names other systems, which src/, examples/ and docs/ never do.
    With --check it only compares, and fails for a wrong or an old file. What the library shows is measured at its build, not here. */
 import fs from 'node:fs';
 import path from 'node:path';
+import { capabilities } from './capabilities.mjs';
 import { entries } from './entries.mjs';
 import { gridFeatures } from './grid.mjs';
 import { link } from './links.mjs';
@@ -14,6 +15,7 @@ const REPOSITORY = 'https://github.com/Lozema/Lozema';
 export const buildStates = { whole: 'Built', part: 'Partly built', none: 'Not built', other: 'Different on purpose' };
 const SEVERITIES = { high: 'High', medium: 'Medium', low: 'Low', owner: 'Waits for the owner' };
 const CLASSES = { exists: 'Lozema has it', core: 'Essential for the core', recommended: 'Recommended reusable part', future: 'Later, large', business: 'Belongs to a business module', out: 'Out of scope' };
+const VERDICTS = { add: 'Will be added', later: 'Useful, not needed yet', no: 'Left out on purpose' };
 const FEATURES = { page: 'On a real page', code: 'Built, on no page', part: 'Partly built', none: 'Not built' };
 const STEPS = { implemented: 'Implemented', tested: 'Tested', merged: 'Merged', deployed: 'On staging', verified: 'Verified on staging' };
 const MARKS = { done: '✓', open: '·', none: '–' };
@@ -24,7 +26,7 @@ const fileOf = code => (code.startsWith('app:') ? `examples/Lozema.Admin/${code.
 const refsOf = text => text.split(' ').filter(Boolean).flatMap(part => { const [system, names] = part.split(':'); return names.split(',').filter(Boolean).map(name => ({ system, name })); });
 
 /** What is wrong with the files that people write. */
-export function problems({ inventory, entries: own, outside: further, features, references, phases, exists }) {
+export function problems({ abilities, inventory, entries: own, outside: further, features, references, phases, exists }) {
   const wrong = [], ids = new Set(inventory.map(one => one.id)), works = new Set(phases.map(phase => phase.id));
   const known = (owner, refs) => { for (const { system, name } of refsOf(refs)) if (!references[system]?.compared.includes(name)) wrong.push(`${owner}: ${system}:${name} is not in references.json`); };
   if (own.map(one => one.id).join() !== inventory.map(one => one.id).join()) wrong.push('entries.mjs has other entries, or another order, than the inventory');
@@ -51,6 +53,11 @@ export function problems({ inventory, entries: own, outside: further, features, 
     if (!FEATURES[one.state]) wrong.push(`${one.name}: "${one.state}" is no state`);
     if (one.state !== 'none' && !exists(one.where)) wrong.push(`${one.name}: ${one.where || 'no file'} does not exist`);
     for (const id of one.ids) if (!ids.has(id)) wrong.push(`${one.name}: ${id} is not in the inventory`);
+  }
+  for (const one of abilities) {
+    if (!ids.has(one.id)) wrong.push(`${one.name}: ${one.id} is not in the inventory`);
+    if (!VERDICTS[one.verdict] || !one.ar || !one.why || !one.whyAr) wrong.push(`${one.id} ${one.name}: verdict, reason or Arabic words are missing`);
+    known(`${one.id} ${one.name}`, one.seen.replaceAll(/\.\S+/g, ''));
   }
   for (const phase of phases) {
     for (const other of phase.depends) if (!works.has(other)) wrong.push(`${phase.id}: ${other} is no phase`);
@@ -90,7 +97,7 @@ function comparison(inventory, specs, pages, references) {
       specification: `study/v1/results/component-specs/${slug(category)}.md`,
       build: own.state, code: own.code.map(fileOf),
       references: refsOf(own.refs).map(({ system, name: part }) => ({ system: references[system].name, name: part, ...link(system, part) })),
-      demo: pages[id] ?? [], gaps: own.gaps,
+      demo: pages[id] ?? [], gaps: own.gaps, wanted: capabilities.filter(one => one.id === id && one.verdict === 'add').map(one => ({ en: one.name, ar: one.ar })),
     };
   });
 }
@@ -128,6 +135,12 @@ function recommendedPage(references) {
   return lines.join('\n').trimEnd() + '\n';
 }
 
+function capabilitiesPage(references) {
+  const lines = ['# What the reference components can do and ours cannot', '', NOTE, '', 'Read property by property and event by event from the public types of Ant Design and of the UI5 web components, the two systems whose types name every event. Things that Lozema does under another name are not listed. Fluent, Carbon and DevExtreme were compared by component only.', '', '| Verdict | Number |', '| --- | --- |', ...Object.entries(VERDICTS).map(([verdict, name]) => `| ${name} | ${capabilities.filter(one => one.verdict === verdict).length} |`), ''];
+  for (const [verdict, name] of Object.entries(VERDICTS)) lines.push(`## ${name}`, '', '| Entry | Capability | Why | Seen in |', '| --- | --- | --- | --- |', ...capabilities.filter(one => one.verdict === verdict).map(one => `| ${one.id} | **${one.name}**<br>${one.ar} | ${cell(one.why)}<br>${one.whyAr} | ${one.seen.split(' ').map(part => `${references[part[0]].name}: \`${part.slice(2)}\``).join('<br>')} |`), '');
+  return lines.join('\n').trimEnd() + '\n';
+}
+
 function gridPage() {
   return ['# The data grid, feature by feature', '', NOTE, '', 'Every feature that the owner named on 2026-12-24. "On a real page" means that a person can use it in the application, not only a test.', '', '| State | Number |', '| --- | --- |', ...Object.entries(FEATURES).map(([state, name]) => `| ${name} | ${gridFeatures.filter(one => one.state === state).length} |`), `| Together | ${gridFeatures.length} |`, '',
     '| Feature | Entry | State | Where | DevExtreme option | Ant Design option | To know |', '| --- | --- | --- | --- | --- | --- | --- |',
@@ -149,12 +162,13 @@ function backlogPage(phases) {
 }
 
 function selfTest() {
-  const good = { inventory: [{ id: 'A' }], entries: [{ id: 'A', ar: 'أ', code: ['a'], state: 'whole', refs: 'C:Button', gaps: [] }], outside: [], features: [], references: { C: { compared: ['Button'] } }, phases: [{ id: 'P', depends: [], tasks: [{ id: 'P.1', done: ['a'], pull_requests: [], evidence: [], state: { implemented: 'open', tested: 'open', merged: 'open', deployed: 'open', verified: 'open' } }] }], exists: () => true };
+  const good = { abilities: [], inventory: [{ id: 'A' }], entries: [{ id: 'A', ar: 'أ', code: ['a'], state: 'whole', refs: 'C:Button', gaps: [] }], outside: [], features: [], references: { C: { compared: ['Button'] } }, phases: [{ id: 'P', depends: [], tasks: [{ id: 'P.1', done: ['a'], pull_requests: [], evidence: [], state: { implemented: 'open', tested: 'open', merged: 'open', deployed: 'open', verified: 'open' } }] }], exists: () => true };
   const entry = change => ({ ...good, entries: [{ ...good.entries[0], ...change }] });
   const task = change => ({ ...good, phases: [{ ...good.phases[0], tasks: [{ ...good.phases[0].tasks[0], ...change, state: { ...good.phases[0].tasks[0].state, ...change.state } }] }] });
   const gap = { severity: 'high', work: 'P', text: 'a', ar: 'أ' };
   const cases = [[good, 0], [{ ...good, inventory: [{ id: 'A' }, { id: 'B' }] }, 1], [entry({ refs: 'C:Butto' }), 1], [entry({ state: 'part' }), 1], [entry({ gaps: [gap] }), 1], [entry({ state: 'part', gaps: [{ ...gap, work: 'X' }] }), 1], [entry({ state: 'none', gaps: [gap] }), 1],
-    [{ ...good, exists: () => false }, 1], [task({ state: { merged: 'done' } }), 1], [task({ state: { deployed: 'done' } }), 1], [{ ...good, outside: [{ name: 'a', ar: 'أ', class: 'exists', why: 'a', seen: '', ids: [] }] }, 1], [{ ...good, features: [{ name: 'a', ids: ['Z'], state: 'none', where: '' }] }, 1]];
+    [{ ...good, exists: () => false }, 1], [task({ state: { merged: 'done' } }), 1], [task({ state: { deployed: 'done' } }), 1], [{ ...good, outside: [{ name: 'a', ar: 'أ', class: 'exists', why: 'a', seen: '', ids: [] }] }, 1], [{ ...good, features: [{ name: 'a', ids: ['Z'], state: 'none', where: '' }] }, 1],
+    [{ ...good, abilities: [{ id: 'A', name: 'a', ar: 'أ', seen: 'C:Button.gone C:Butto.on:x', verdict: 'add', why: 'a', whyAr: 'أ' }] }, 1]];
   cases.forEach(([given, count], index) => { const found = problems(given); if (found.length !== count) throw new Error(`Self test ${index}: ${found.join('; ') || 'nothing found'}`); });
 }
 
@@ -164,11 +178,11 @@ const inventory = Object.values(JSON.parse(read(`${results}/component-inventory.
 const specs = new Map(JSON.parse(read(`${results}/component-specs/specs.json`)).components.map(one => [one.id, one]));
 const references = JSON.parse(read('study/v2/references.json')).systems;
 const phases = fs.readdirSync(path.join(ROOT, PLAN, 'backlog')).toSorted().map(name => JSON.parse(read(`${PLAN}/backlog/${name}`)));
-const wrong = problems({ inventory, entries, outside, features: gridFeatures, references, phases, exists: file => fs.existsSync(path.join(ROOT, file)) });
+const wrong = problems({ abilities: capabilities, inventory, entries, outside, features: gridFeatures, references, phases, exists: file => fs.existsSync(path.join(ROOT, file)) });
 if (!wrong.length) {
   const all = comparison(inventory, specs, demoPages(read(`${results}/gap-map.md`), read(`${results}/route-inventory.md`)), references);
   const categories = [...new Set(all.map(one => one.category))];
-  const files = { 'comparison.json': JSON.stringify(all, null, 1) + '\n', 'comparison/README.md': overviewPage(all, categories, references), ...Object.fromEntries(categories.map(name => [`comparison/${slug(name)}.md`, categoryPage(name, all.filter(one => one.category === name))])), 'recommended.md': recommendedPage(references), 'grid.md': gridPage(), [`../../${PLAN}/backlog.md`]: backlogPage(phases) };
+  const files = { 'comparison.json': JSON.stringify(all, null, 1) + '\n', 'comparison/README.md': overviewPage(all, categories, references), ...Object.fromEntries(categories.map(name => [`comparison/${slug(name)}.md`, categoryPage(name, all.filter(one => one.category === name))])), 'capabilities.md': capabilitiesPage(references), 'recommended.md': recommendedPage(references), 'grid.md': gridPage(), [`../../${PLAN}/backlog.md`]: backlogPage(phases) };
   for (const [name, text] of Object.entries(files)) {
     const file = path.join(HERE, name);
     if (!process.argv.includes('--check')) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); }

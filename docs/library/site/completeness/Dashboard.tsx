@@ -76,7 +76,7 @@ export function Dashboard({ data, language }: { data: CoverageData; language: La
                     <th scope="row">{one.pages[0] ? <a href={`${one.pages[0]}.html`}>{one[language]}</a> : one[language]}<br /><bdi className="lz-muted lz-small lz-ltr">{one.id}</bdi></th>
                     <td><Badge tone={tone}>{t(ar, en)}</Badge></td>
                     <td>{one.lacks.map(id => nameOf.get(id)).join(t('، ', ', ')) || '–'}</td>
-                    <td>{one.gaps.length ? <ul>{one.gaps.map(gap => <li key={gap.text}><strong>{t(...(severities[gap.severity] ?? ['', '']))}</strong> {t(gap.ar, gap.text)}</li>)}</ul> : '–'}</td>
+                    <td>{one.gaps.length + one.wanted.length ? <ul>{one.gaps.map(gap => <li key={gap.text}><strong>{t(...(severities[gap.severity] ?? ['', '']))}</strong> {t(gap.ar, gap.text)}</li>)}{one.wanted.map(more => <li key={more.en}><strong>{t('إضافة', 'To add')}</strong> {t(more.ar, more.en)}</li>)}</ul> : '–'}</td>
                   </tr>
                 );
               })}

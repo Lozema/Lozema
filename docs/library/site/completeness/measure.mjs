@@ -59,8 +59,8 @@ export function measure({ entries, pages, checks }) {
   many('sections', 'أقسام الصفحة', 'Parts of the page', `أقسام صفحة العنصر الموجودة باللغتين من ${asked.length}، ولا يُطلب ما استُبعد بسبب مكتوب.`, `Parts of the page of an entry that are there in both languages, of ${asked.length}. What is left out with a written reason is not asked for.`,
     one => asked.filter(part => !left(one.id, part)), (one, part) => any(one.id, page => page.sections.ar.includes(part) && page.sections.en.includes(part)));
   const compared = entries.filter(one => one.references.length);
-  add('references', 'ما في الأنظمة المرجعية', 'What reference systems have', 'العناصر الموجودة في نظام مرجعي والمبنية هنا بلا نقص، من كل ما له نظير.', 'Entries that a reference system has and that are built here without a gap, of all with a counterpart.', compared.filter(one => one.build === 'whole' && !one.gaps.length).length, compared.length);
+  add('references', 'ما في الأنظمة المرجعية', 'What reference systems have', 'العناصر الموجودة في نظام مرجعي والمبنية هنا بلا نقص وبلا خاصية منتظرة من تلك الأنظمة، من كل ما له نظير.', 'Entries that a reference system has and that are built here without a gap and without a property that we still want from them, of all with a counterpart.', compared.filter(one => one.build === 'whole' && !one.gaps.length && !one.wanted.length).length, compared.length);
 
   const classOf = one => (one.build === 'none' ? 'missing' : one.build === 'other' ? 'other' : one.gaps.length && one.gaps.every(gap => gap.severity === 'owner') ? 'owner' : one.build === 'part' ? 'part' : of.get(one.id).length ? 'full' : 'undocumented');
-  return { measures, entries: entries.map(one => ({ id: one.id, ar: one.ar, en: one.en, category: one.category, priority: one.priority, class: classOf(one), pages: of.get(one.id).map(page => page.name), lacks: lacks.get(one.id), gaps: one.gaps })) };
+  return { measures, entries: entries.map(one => ({ id: one.id, ar: one.ar, en: one.en, category: one.category, priority: one.priority, class: classOf(one), pages: of.get(one.id).map(page => page.name), lacks: lacks.get(one.id), gaps: one.gaps, wanted: one.wanted })) };
 }

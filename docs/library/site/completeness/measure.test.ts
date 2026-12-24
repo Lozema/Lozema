@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { pageChecks } from '../../../../tests/lib/library-matrix.mjs';
 import { asked, measure, type LibraryPage } from './measure.mjs';
 
-const entry = (id: string, build = 'whole', gaps: { severity: string; work: string; text: string; ar: string }[] = []) => ({ id, ar: 'أ', en: id, category: 'c', priority: 'Core', build, gaps, references: [{}], required: { shows: ['busy', 'disabled'] } });
+const entry = (id: string, build = 'whole', gaps: { severity: string; work: string; text: string; ar: string }[] = []) => ({ id, ar: 'أ', en: id, category: 'c', priority: 'Core', build, gaps, wanted: [], references: [{}], required: { shows: ['busy', 'disabled'] } });
 const words = { ar: true, en: true };
 const page: LibraryPage = { name: 'Button', covers: ['A'], shows: ['loading'], states: ['hover'], variants: ['size="small"'], controls: [{ name: 'size' }], properties: [{ name: 'size', type: 'Size', values: ['small', 'large'], documented: words }, { name: 'icon', type: 'IconName', values: ['a', 'b'], documented: { ar: false, en: true } }], events: [{ name: 'onClick', documented: words }], codes: ['react'], sections: { ar: ['live', 'tokens', 'themes'], en: ['live', 'themes'] }, omitted: ['keys'], tested: true, pictures: false };
 const of = (pages: LibraryPage[], entries = [entry('A'), entry('B')]) => {

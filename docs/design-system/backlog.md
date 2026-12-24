@@ -8,11 +8,11 @@ Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 bui
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 15 | 78 |
-| Tested | 11 | 74 |
+| Implemented | 16 | 78 |
+| Tested | 12 | 74 |
 | Merged | 0 | 78 |
-| On staging | 0 | 68 |
-| Verified on staging | 0 | 68 |
+| On staging | 0 | 67 |
+| Verified on staging | 0 | 67 |
 
 ## DS-00 Repository inspection and coordination
 
@@ -43,9 +43,10 @@ Stream: Program. Waits for: DS-00.
 | **DS-02.2** Name the counterpart of each entry with its address | Every name exists in the package read<br>No address is guessed | ✓ | ✓ | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
 | **DS-02.3** Classify what the references have beyond the 172 | Core, recommended, future, business or out of scope, each with a reason | ✓ | ✓ | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
 | **DS-02.4** Compare the data grid feature by feature | Every line of section 10 has a state and a place | ✓ | ✓ | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
-| **DS-02.5** Compare properties and events with the references | For each entry: what a reference offers and Lozema does not, and whether it matters | · | · | · | · | · | – |
+| **DS-02.5** Compare properties and events with the references | For each entry: what a reference offers and Lozema does not, and whether it matters | ✓ | ✓ | · | – | – | [#197](https://github.com/Lozema/Lozema/pull/197) |
 
 - DS-02.1: The Fluent documentation needs a browser that the build machine may not open; its names come from the published package.
+- DS-02.5: Fluent, Carbon and DevExtreme are compared by component, not yet property by property.
 
 ## DS-03 Master coverage matrix
 
@@ -54,9 +55,9 @@ Stream: Program. Waits for: DS-01, DS-02.
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-03.1** Machine-readable inventory of all entries | One file holds requirement, code, counterparts and gaps of each id | ✓ | ✓ | · | – | – | [#196](https://github.com/Lozema/Lozema/pull/196) |
-| **DS-03.2** Measure the 18 dimensions from the built site | Each has numerator, denominator, baseline and target<br>Nothing is typed by hand that a program can read | ✓ | ✓ | · | · | · | – |
-| **DS-03.3** Dashboard page in the library | It shows the measurements and every entry, with filters, in both languages | ✓ | ✓ | · | · | · | – |
-| **DS-03.4** Numbers never fall unnoticed | CI fails when a dimension falls below the last merged value | ✓ | ✓ | · | · | · | – |
+| **DS-03.2** Measure the 18 dimensions from the built site | Each has numerator, denominator, baseline and target<br>Nothing is typed by hand that a program can read | ✓ | ✓ | · | · | · | [#197](https://github.com/Lozema/Lozema/pull/197) |
+| **DS-03.3** Dashboard page in the library | It shows the measurements and every entry, with filters, in both languages | ✓ | ✓ | · | · | · | [#197](https://github.com/Lozema/Lozema/pull/197) |
+| **DS-03.4** Numbers never fall unnoticed | CI fails when a dimension falls below the last merged value | ✓ | ✓ | · | · | · | [#197](https://github.com/Lozema/Lozema/pull/197) |
 
 ## DS-04 Documentation architecture
 
