@@ -71,7 +71,7 @@ export interface Task {
 
 export interface WorkflowStatus { StatusId: number; ArabicName: string; EnglishName?: string; Category: State; Tone: Tone; IsDefault: boolean; NeedsApproval: boolean }
 export interface Workflow { WorkflowId: number; ArabicName: string; EnglishName?: string; IsDefault: boolean; OnlyListed: boolean; Statuses: WorkflowStatus[]; Steps: { FromStatusId: number; ToStatusId: number; Needs: string[] }[] }
-export type Right = 'Create' | 'EditOwn' | 'EditTeam' | 'EditProject' | 'Assign' | 'Archive' | 'Restore' | 'Delete' | 'Export' | 'Projects' | 'Teams' | 'Settings' | 'All';
+export type Right = 'Create' | 'EditOwn' | 'EditTeam' | 'EditProject' | 'Assign' | 'Archive' | 'Restore' | 'Delete' | 'Export' | 'Projects' | 'Teams' | 'Settings' | 'All' | 'TaskTimeReview' | 'TaskTimeCorrect';
 
 /** TaskPageModel of the server. */
 export interface TaskPage {

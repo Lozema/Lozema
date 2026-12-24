@@ -850,7 +850,7 @@ Workstream 1.
 
 Start, pause, go on and stop, kept by the server; entries by hand; with or without a bill.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - One running timer for each person, refused by the database
@@ -859,22 +859,22 @@ Start, pause, go on and stop, kept by the server; entries by hand; with or witho
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Time/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTimeTests.cs`, `tests/app/tasks-time.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `TaskTimeTests.cs`: 10 tests on PostgreSQL 18, 2026-12-24; `tasks-time.test.ts`: 2 tests in Chromium, 2026-12-24; `hours.test.ts`: reading and adding up hours
+- **Limits:** A timer over midnight counts for the day on which it began
 
 ### TM-13.2 Time sheets
 
 Day and week of a person, handing in, approval and correction.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-13.1
 - **Done when:**
   - An approved entry changes only with the right to it
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Time/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTimeTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `TaskTimeTests.cs` and `tasks-time.test.ts`, 2026-12-24
+- **Limits:** Handing in tells the reviewer nothing by notice
 
 ### TM-13.3 Workload
 

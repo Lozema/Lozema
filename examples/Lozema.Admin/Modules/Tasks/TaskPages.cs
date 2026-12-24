@@ -15,19 +15,19 @@ public sealed class TaskPageModel
     public required IReadOnlyDictionary<string, string> Kinds { get; init; }
     public required IReadOnlyDictionary<string, string> Visibilities { get; init; }
     public required IReadOnlyList<Workflow> Workflows { get; init; }
-    /// <summary>The names of the rights the person has, such as "Create". The page hides what is missing, and the service refuses it in any case.</summary>
+    /// <summary>The names of the rights the person has, such as "Create" and "TaskTimeReview". The page hides what is missing, and the service refuses it in any case.</summary>
     public required IReadOnlyList<string> Rights { get; init; }
 }
 
 [PageAuthorize(TaskPermissions.View)]
 public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer texts, ISqlConnections connections, TaskPages.Data data) : Controller
 {
-    public const string Overview = "~/tasks", Mine = "~/tasks/mine";
+    public const string Overview = "~/tasks", Mine = "~/tasks/mine", Time = "~/tasks/time";
 
     private static readonly string[] Known =
     [
         TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditTeam, TaskPermissions.EditProject, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore, TaskPermissions.Delete,
-        TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TaskPermissions.Settings, TaskPermissions.All,
+        TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TaskPermissions.Settings, TaskPermissions.All, TimePermissions.Review, TimePermissions.Correct,
     ];
 
     [HttpGet(Overview)]
@@ -35,6 +35,9 @@ public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer t
 
     [HttpGet(Mine)]
     public IActionResult MyTasks() => View("~/Modules/Tasks/Mine/MyTasksPage.cshtml", data.Model());
+
+    [HttpGet(Time)]
+    public IActionResult Hours() => View("~/Modules/Tasks/Time/TimePage.cshtml", data.Model());
 
     /// <summary>The same answer for a task that does not exist and one that the person may not see.</summary>
     [HttpGet("~/tasks/{id:int}")]
@@ -65,7 +68,7 @@ public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer t
             Kinds = EnumNames.Of(typeof(TaskKind), texts),
             Visibilities = EnumNames.Of(typeof(TaskVisibility), texts),
             Workflows = WorkflowEndpoint.Read(connection, actor),
-            Rights = [.. Known.Where(actor.Has).Select(right => right["Tasks:".Length..])],
+            Rights = [.. Known.Where(actor.Has).Select(right => right.Replace("Tasks:", "", StringComparison.Ordinal).Replace(":", "", StringComparison.Ordinal))],
         };
     }
 

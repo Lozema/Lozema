@@ -26,6 +26,7 @@ The component library and the theme editor stand beside the application, behind 
 | Draft of an order | /orders/{order}/edit | `Orders:Edit` | Only a new order can be changed |
 | Task overview | [/tasks](https://staging.lozema.com/tasks) | `Tasks:View` | Six numbers that open the list they count, what is due next, the latest changes, open projects with their progress |
 | My tasks | [/tasks/mine](https://staging.lozema.com/tasks/mine) | `Tasks:View` | What is assigned to the person by day, other views, own order, several at once, completing with undo |
+| Time tracking | [/tasks/time](https://staging.lozema.com/tasks/time) | `Tasks:View`; approving needs `TaskTime:Review` | A timer that goes on when the page is closed, the week, handing it in, sending it back and approving it, sums by day, task, project and person |
 | Task | /tasks/{id} | `Tasks:View` and the task itself | All fields, activity and related records, both layouts, a warning when somebody else saved first |
 | Refund requests | [/refunds](https://staging.lozema.com/refunds) | Payments, approving or paying out refunds | Approving, refusing and writing down a payment; no money moves |
 | Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |

@@ -71,6 +71,26 @@ A change of several tasks takes up to 200. Each stands for itself: `Failed` has 
 
 The others name a wrong field: `TitleNeeded`, `NameNeeded`, `NameTaken`, `CodeTaken`, `WrongCode`, `WrongDates`, `WrongTime`, `WrongValue`, `NotInProject`, `NoSuchProject`, `NoSuchTeam`, `NoSuchMember`, `TooMany`, `TooManyTags`, `TooManyRecords`, `InvalidFilter`.
 
+## Hours: `Time/…`
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `Timer` | | `Timer` of the signed-in person, or nothing. `Seconds` is counted by the server |
+| `Start` | `TaskId`, `TimeZone`, `StopOther` | `Timer`. With another timer it refuses (`TimerExists`), unless `StopOther` writes that one down first |
+| `Pause`, `Resume` | | `Timer` |
+| `Stop` | `Entity`, may be missing | `TimeEntryId`. `Minutes` in it takes the place of what was counted, and is needed after 24 hours (`TimerTooLong`) |
+| `Discard` | | Removes the timer without hours |
+| `List` | `From`, `To`, `UserId` | `Entries` of the person, or of somebody whose hours the reader reviews |
+| `OfTask` | `TaskId` | `Entries` the reader may see one by one, `Minutes` of everybody, `MayRecord`, `Timer` |
+| `Create` | `RequestId`, `TimeZone`, `Entity` | `TimeEntryId`. The same `RequestId` again gives the same entry |
+| `Update`, `Delete` | `Key` with `TimeEntryId` and `Version`; `Entity` | |
+| `HandIn`, `TakeBack` | `From`, `To` | `Count` |
+| `People` | `From`, `To` | People whose hours the reader reviews, what waits, and since when. Needs `TaskTime:Review` |
+| `Review` | `UserId`, `Keys`, `IsApproved`, `Reason` | All or nothing. A reason is needed to send back. Needs `TaskTime:Review` |
+| `Report` | `From`, `To` (at most 366 days), `Scope` (`mine`, `people`, `work`), `By` (`day`, `task`, `project`, `person`) | `Rows` with sums and the estimate |
+
+`Entity` has `TaskId`, `Day`, `Minutes` (1 to 1,440), `Note` and `IsBillable`.
+
 ## Personal marks, `Services/Tasks/Mark/…`
 
 They change no task and no version. A task that the person may not see answers `EntityNotFound`.

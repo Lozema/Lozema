@@ -18,6 +18,8 @@ Two questions are always asked: does the person have the right at all, and does 
 | `Tasks:Projects` | New shared projects, and changing those they manage |
 | `Tasks:Teams` | Keeping the teams |
 | `Tasks:Settings` | Statuses, workflows and settings |
+| `TaskTime:Review` | Seeing, approving and sending back the hours of the people in the teams that the person leads; together with `Tasks:All`, of everybody |
+| `TaskTime:Correct` | Changing or removing hours of those people that were handed in or approved |
 | `Tasks:All` | Seeing and managing everything except private tasks and personal projects |
 
 After an update no existing role has any of them, except the administrator, who has every right. An administrator gives them on the page of the roles. Rights of later parts, such as comments, time or approvals, are added here by those parts.
@@ -59,6 +61,14 @@ Tasks of a personal project are private or for named people. A shared task in a 
 | Change who sees it | Owner, manager of the project, `Tasks:All` |
 | Give it to others | Whoever may change it, with `Assign` |
 | Remove it | Owner or manager, with `Delete`, and only from the archive |
+
+## Hours
+
+- Hours are written down by a person for themselves, with `EditOwn`, on tasks that are assigned to them or that they review. Nobody writes them for somebody else.
+- One by one they are seen by the person and by whoever reviews them. Everybody else who sees the task sees only the sum of all.
+- Nobody approves, sends back or corrects their own hours once they are handed in, not even an administrator.
+- A reviewer who may not see the task sees the hours without its name and without the note.
+- A correction and a return are told to the person. Handing in tells nobody: the page of the reviewer shows what waits, and since when.
 
 ## What is never told
 

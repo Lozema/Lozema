@@ -15,6 +15,8 @@ Made by `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`. Every main ta
 | `Tasks` | Tasks and subtasks | The key is the number that people read: `T-1042`, beginning at 1001 |
 | `TaskPeople` | Further people it is assigned to, reviewers, followers | |
 | `TaskRecords` | Links to records of other modules | Kind and key as text; the kinds are known to the code |
+| `TimeEntries` | Hours of a person on a day, `M202612241110_TaskTime.cs` | Stay when the task is removed. The state is open, submitted, approved or returned |
+| `TaskTimers` | The timer of a person | The key is the person, so there cannot be two |
 | `TaskEvents` | What happened | Keys, never names. Removed with the task; the audit log stays |
 
 ## What the database refuses by itself
@@ -26,6 +28,7 @@ Made by `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`. Every main ta
 - An end before the beginning, a time without its day, a time without a zone.
 - A second default workflow in a company, and a second default status in a workflow.
 - A personal project with another manager than its owner.
+- A second timer for one person, hours under a minute or over a day, and hours reviewed by the person who worked them.
 
 Circles and the depth of subtasks are checked by `TaskDesk` under a lock.
 

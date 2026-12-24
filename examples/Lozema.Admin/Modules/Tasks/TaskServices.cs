@@ -16,6 +16,7 @@ public static class TaskServices
         services.AddSingleton<TaskDesk>();
         services.AddSingleton<ProjectDesk>();
         services.AddSingleton<TeamDesk>();
+        services.AddSingleton<TimeDesk>();
         services.AddSingleton<TaskRecords>();
         services.AddSingleton<TaskPages.Data>();
         services.AddSingleton<TaskComments>();

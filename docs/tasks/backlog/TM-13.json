@@ -24,18 +24,24 @@
         "tests/app/tasks-time.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`TaskTimeTests.cs`: 10 tests on PostgreSQL 18, 2026-12-24",
+        "`tasks-time.test.ts`: 2 tests in Chromium, 2026-12-24",
+        "`hours.test.ts`: reading and adding up hours"
+      ],
+      "limitations": [
+        "A timer over midnight counts for the day on which it began"
+      ]
     },
     {
       "id": "TM-13.2",
@@ -55,18 +61,22 @@
         "tests/dotnet/Lozema.Admin.Tests/TaskTimeTests.cs"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`TaskTimeTests.cs` and `tasks-time.test.ts`, 2026-12-24"
+      ],
+      "limitations": [
+        "Handing in tells the reviewer nothing by notice"
+      ]
     },
     {
       "id": "TM-13.3",

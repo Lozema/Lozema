@@ -6,15 +6,15 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 29 | 73 |
-| Frontend implemented | 11 | 58 |
-| Backend implemented | 23 | 63 |
-| Database integrated | 20 | 60 |
-| Automated tests passed | 20 | 69 |
+| Designed | 31 | 73 |
+| Frontend implemented | 13 | 58 |
+| Backend implemented | 25 | 63 |
+| Database integrated | 22 | 60 |
+| Automated tests passed | 22 | 69 |
 | Merged into develop | 12 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
-| Human review pending | 11 | |
+| Human review pending | 13 | |
 
 | Task | Designed | Frontend implemented | Backend implemented | Database integrated | Automated tests passed | Merged into develop | Deployed to staging | Verified on staging | Human review pending | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -68,8 +68,8 @@
 | TM-12.1 Timeline | · | · | · | · | · | · | · | · | · |  |
 | TM-12.2 Dependencies and new dates | · | · | · | · | · | · | · | · | · |  |
 | TM-12.3 Critical path and baseline | · | · | · | · | · | · | · | · | · |  |
-| TM-13.1 Timer and time entries | · | · | · | · | · | · | · | · | · |  |
-| TM-13.2 Time sheets | · | · | · | · | · | · | · | · | · |  |
+| TM-13.1 Timer and time entries | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-13.2 Time sheets | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
 | TM-13.3 Workload | · | · | · | · | · | · | · | · | · |  |
 | TM-14.1 Approvals | · | · | · | · | · | · | · | · | · |  |
 | TM-14.2 Stand-in | · | · | · | · | · | · | · | · | · |  |
