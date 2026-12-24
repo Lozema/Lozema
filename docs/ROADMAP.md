@@ -6,7 +6,7 @@ Decided by the owner on 2026-12-23. The ten stages and the 54 build tasks stay a
 
 | Repository | Holds | For whom |
 | --- | --- | --- |
-| [ornev-tech/Lozema](https://github.com/ornev-tech/Lozema), public, MIT | The whole core: design system, component library, admin application, the kit for modules, and the public side of updates, isolation and features | Everybody. It works in full without the other one |
+| [Lozema/Lozema](https://github.com/Lozema/Lozema), public, MIT | The whole core: design system, component library, admin application, the kit for modules, and the public side of updates, isolation and features | Everybody. It works in full without the other one |
 | `ornev-tech/Lozema-Enterprise`, private | Commercial modules, and the services with which the owner licenses, delivers and watches them | The owner. A customer receives only the built modules that the license allows, never this repository |
 
 There is no third repository. The private one is a monorepo with a directory for each part: owner's console, commercial modules, licensing, updates, analytics, registry of modules, and infrastructure. Each service and each commercial module is built, tested, packed, versioned and deployed on its own.
