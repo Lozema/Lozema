@@ -13,14 +13,19 @@
         "Each is a token or an intended constant"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        202
+      ],
+      "evidence": [
+        "docs/design-system/fixed-sizes.md",
+        "tests/design/fixed-sizes.mjs"
+      ],
       "left": []
     },
     {
@@ -30,14 +35,19 @@
         "The approved look does not change by one pixel"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        202
+      ],
+      "evidence": [
+        "docs/design-system/tokens.md",
+        "1,785 pictures of the real pages before and after are the same (pull request 202)"
+      ],
       "left": []
     },
     {
@@ -47,14 +57,19 @@
         "Six entries with working examples"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        202
+      ],
+      "evidence": [
+        "docs/library/site/groups/foundations/",
+        "tests/browser/foundations.test.ts"
+      ],
       "left": []
     },
     {
@@ -64,14 +79,19 @@
         "A check fails for an underline"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        195
+      ],
+      "evidence": [
+        "tests/lib/underlines.mjs",
+        "tests/design/rules.mjs, rule no-underline"
+      ],
       "left": []
     }
   ]
