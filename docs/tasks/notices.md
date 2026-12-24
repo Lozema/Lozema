@@ -1,6 +1,6 @@
 # Notices and reminders
 
-Services of `Modules/Tasks/Notices` and `Modules/Tasks/Reminders`, tables of `M202612241810_TaskNotices.cs`. The bell, its page, the choice of kinds and the email are those of the whole application (`Modules/Notices`).
+Services of `Modules/Tasks/Notices` and `Modules/Tasks/Reminders`, tables of `M202612241810_TaskNotices.cs` and `M202612241840_TaskZones.cs`. The bell, its page, the choice of kinds and the email are those of the whole application (`Modules/Notices`).
 
 ## Who hears what
 
