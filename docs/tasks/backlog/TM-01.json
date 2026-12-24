@@ -30,7 +30,7 @@
         "backend": "done",
         "database": "done",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },
@@ -71,7 +71,7 @@
         "backend": "done",
         "database": "done",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },
@@ -107,7 +107,7 @@
         "backend": "done",
         "database": "none",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },

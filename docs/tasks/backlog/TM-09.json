@@ -18,25 +18,32 @@
         "Removing leaves a trace without the words"
       ],
       "source": [
-        "examples/Lozema.Admin/Modules/Tasks/Comments/"
+        "examples/Lozema.Admin/Modules/Tasks/Comments/",
+        "docs/tasks/comments-files.md"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/TaskCommentTests.cs",
         "tests/app/tasks-comments.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "pull_requests": [
+        181
+      ],
+      "evidence": [
+        "`TaskCommentTests.cs`: 11 tests on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "No page yet"
+      ]
     },
     {
       "id": "TM-09.2",
@@ -52,25 +59,34 @@
         "Names and bytes of a file cannot run anything in the browser"
       ],
       "source": [
-        "examples/Lozema.Admin/Modules/Tasks/Files/"
+        "examples/Lozema.Admin/Modules/Tasks/Files/",
+        "docs/tasks/comments-files.md",
+        "examples/Lozema.Admin/Host/Files/FileScanner.cs"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs",
         "tests/app/tasks-files.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "pull_requests": [
+        181
+      ],
+      "evidence": [
+        "`TaskFileTests.cs`: 5 tests on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "No page yet",
+        "Without ClamAV on the server only pictures are accepted; never tried with ClamAV itself"
+      ]
     },
     {
       "id": "TM-09.3",
@@ -84,24 +100,31 @@
         "Only the person sees what they have read"
       ],
       "source": [
-        "examples/Lozema.Admin/Modules/Tasks/Comments/"
+        "examples/Lozema.Admin/Modules/Tasks/Comments/",
+        "docs/tasks/comments-files.md"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/TaskCommentTests.cs"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "pull_requests": [
+        181
+      ],
+      "evidence": [
+        "`TaskCommentTests.What_is_new_is_counted_for_each_person_alone`, 2026-12-24"
+      ],
+      "limitations": [
+        "No page yet"
+      ]
     }
   ]
 }

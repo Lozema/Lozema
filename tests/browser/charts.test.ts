@@ -183,7 +183,7 @@ describe.each(['ar', 'en'] as const)('%s, alone', lang => {
     await page.mouse.move(lateSide, box.y + 100);
     expect(await sales.locator('.lz-chart-tip > bdi').textContent()).toBe('22/12/2026');
     await page.mouse.move(lateSide, box.y - 60);
-    expect(await sales.locator('.lz-chart-tip').count()).toBe(0);
+    await sales.locator('.lz-chart-tip').waitFor({ state: 'detached' });
     await page.touchscreen.tap(lateSide, box.y + 100);
     await sales.locator('.lz-chart-tip').waitFor();
     const tip = (await sales.locator('.lz-chart-tip').boundingBox())!;

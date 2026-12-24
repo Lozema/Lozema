@@ -23,21 +23,25 @@
         "examples/Lozema.Admin/Modules/Tasks/parts.tsx"
       ],
       "required_tests": [
-        "tests/app/tasks.test.ts",
+        "tests/app/tasks-mine.test.ts",
         "pnpm check:size"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "none",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        182
+      ],
+      "evidence": [
+        "Heaviest page 102,279 bytes, 2026-12-24"
+      ],
       "limitations": []
     },
     {
@@ -58,21 +62,28 @@
         "examples/Lozema.Admin/Modules/Tasks/Quick/"
       ],
       "required_tests": [
-        "tests/app/tasks-quick.test.ts"
+        "tests/app/tasks-mine.test.ts",
+        "tests/dotnet/Lozema.Admin.Tests/TaskMarkTests.cs"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "pull_requests": [
+        182
+      ],
+      "evidence": [
+        "`tasks-mine.test.ts`: 5 tests in Chromium, 2026-12-24"
+      ],
+      "limitations": [
+        "Opened from lists, boards, the calendar and business records when those pages are built"
+      ]
     },
     {
       "id": "TM-04.3",
@@ -95,19 +106,25 @@
         "tests/dotnet/Lozema.Admin.Tests/TaskMarkTests.cs"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        182
+      ],
+      "evidence": [
+        "`tasks-mine.test.ts`: 5 tests in Chromium, 2026-12-24"
+      ],
       "limitations": [
-        "\"Waiting for my approval\" fills with TM-14, snoozing with TM-10"
+        "\"Waiting for my approval\" fills with TM-14, snoozing with TM-10",
+        "The own order is changed by the menu and Alt with the arrow keys, not by dragging",
+        "Saved views come with TM-06"
       ]
     },
     {
@@ -129,17 +146,21 @@
         "tests/dotnet/Lozema.Admin.Tests/TaskMarkTests.cs"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        182
+      ],
+      "evidence": [
+        "`TaskMarkTests.cs`: 3 tests on PostgreSQL 18, 2026-12-24"
+      ],
       "limitations": []
     },
     {
@@ -160,18 +181,24 @@
         "tests/app/tasks-overview.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "pull_requests": [
+        182
+      ],
+      "evidence": [
+        "`tasks-overview.test.ts`: every number equals the rows of its list, 2026-12-24"
+      ],
+      "limitations": [
+        "The names of projects become links when the pages of projects exist (TM-03)"
+      ]
     }
   ]
 }

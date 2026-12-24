@@ -25,7 +25,7 @@
         "backend": "none",
         "database": "none",
         "tests": "none",
-        "merged": "open",
+        "merged": "done",
         "staging": "none",
         "verified": "none"
       },
@@ -61,7 +61,7 @@
         "backend": "none",
         "database": "none",
         "tests": "none",
-        "merged": "open",
+        "merged": "done",
         "staging": "none",
         "verified": "none"
       },
@@ -97,7 +97,7 @@
         "backend": "none",
         "database": "none",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "none",
         "verified": "none"
       },
@@ -130,7 +130,7 @@
         "backend": "none",
         "database": "none",
         "tests": "none",
-        "merged": "open",
+        "merged": "done",
         "staging": "none",
         "verified": "none"
       },

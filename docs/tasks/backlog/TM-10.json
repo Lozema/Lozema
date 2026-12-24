@@ -17,24 +17,31 @@
         "Access is asked again when the notice is read"
       ],
       "source": [
-        "examples/Lozema.Admin/Modules/Tasks/Notices/"
+        "examples/Lozema.Admin/Modules/Tasks/Notices/",
+        "docs/tasks/notices.md"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/TaskNoticeTests.cs"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "pull_requests": [
+        181
+      ],
+      "evidence": [
+        "`TaskNoticeTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "The notice about a completed dependency comes with TM-11"
+      ]
     },
     {
       "id": "TM-10.2",
@@ -49,24 +56,32 @@
         "Days are those of the person"
       ],
       "source": [
-        "examples/Lozema.Admin/Modules/Tasks/Reminders/"
+        "examples/Lozema.Admin/Modules/Tasks/Reminders/",
+        "docs/tasks/notices.md"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/TaskReminderTests.cs"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "pull_requests": [
+        181
+      ],
+      "evidence": [
+        "`TaskReminderTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "No page yet",
+        "Letters of the job have no link"
+      ]
     },
     {
       "id": "TM-10.3",
@@ -81,25 +96,32 @@
         "Without a mail server everything inside works"
       ],
       "source": [
-        "examples/Lozema.Admin/Modules/Tasks/Notices/"
+        "examples/Lozema.Admin/Modules/Tasks/Notices/",
+        "docs/tasks/notices.md"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/TaskNoticeTests.cs",
         "tests/app/tasks-notices.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "pull_requests": [
+        181
+      ],
+      "evidence": [
+        "`TaskNoticeTests.cs`: quiet hours, mute and choices, 2026-12-24"
+      ],
+      "limitations": [
+        "No page yet"
+      ]
     }
   ]
 }

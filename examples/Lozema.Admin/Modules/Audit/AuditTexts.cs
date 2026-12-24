@@ -99,4 +99,12 @@ public static class AuditFieldTexts
     public static readonly LocalText MemberTeams = "الفرق";
     public static readonly LocalText Sections = "الأقسام";
     public static readonly LocalText Milestones = "المراحل";
+    public static readonly LocalText CommentAdded = "تعليق جديد";
+    public static readonly LocalText CommentEdited = "تعليق عُدّل";
+    public static readonly LocalText CommentRemoved = "تعليق حُذف";
+    public static readonly LocalText AttachedFiles = "الملفات المرفقة";
+    public static readonly LocalText LargestFile = "أكبر حجم لملف مرفق (م.ب.)";
+    public static readonly LocalText EscalateAfter = "إبلاغ مدير المشروع بعد تأخر المهمة (أيام)";
+    public static readonly LocalText MostFiles = "أقصى عدد ملفات للمهمة";
+    public static readonly LocalText FileKinds = "أنواع الملفات المسموحة";
 }

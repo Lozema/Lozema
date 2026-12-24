@@ -113,6 +113,9 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
 
   test('F8 goes to the newest toast; its action and Escape close it and give the focus back', async () => {
     const page = await open(lang);
+    /* The message with an action leaves after 1.5 seconds. The clock stands still, so that a slow machine does not lose it on the way. */
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
     await button(page, w.send).click();
     await button(page, w.del).click();
     await page.keyboard.press('F8');
