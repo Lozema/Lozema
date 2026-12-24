@@ -15,12 +15,13 @@ These are not the work of others. The files in `logo/` belong to the owner of Lo
 
 ## npm packages that ship to users
 
-The license check fails when one is added without a line here.
+Their code is inside the built files of the packages named below. The build fails when one is added without a line here, and it writes the full text of each license to `THIRD-PARTY-LICENSES.txt` beside those files.
 
 | Name | License | Use |
 | --- | --- | --- |
 | `react`, `react-dom`, `scheduler` | MIT, Copyright Meta Platforms, Inc. and affiliates | Not copied into `@lozema/react`: the application that uses it installs them |
 | `flatpickr` 4.6.13 | MIT, Copyright Gregory Petrosyan | Its style sheet is part of `lozema-bridge-dates.css` of `@lozema/bridge`, which also has its script, `flatpickr.min.js`, unchanged |
+| `@serenity-is/sleekgrid` 10.19.0 | MIT, (c) Volkan Ceylan, Furkan Evran and Victor Tomaili, (c) Michael Leibman and Ben McIntyre | Its style sheets are part of `lozema-grid.css` of `@lozema/bridge`. Its script is not copied: the application that uses the grid installs it |
 | `@tiptap/core`, `@tiptap/pm`, `@tiptap/extensions`, `@tiptap/extension-bold`, `@tiptap/extension-document`, `@tiptap/extension-hard-break`, `@tiptap/extension-heading`, `@tiptap/extension-italic`, `@tiptap/extension-link`, `@tiptap/extension-list`, `@tiptap/extension-paragraph`, `@tiptap/extension-table`, `@tiptap/extension-text`, `@tiptap/extension-underline` 3.35.2 | MIT, Copyright Tiptap GmbH | Part of `lozema-react-rich-text.js` of `@lozema/react` |
 | `prosemirror-changeset`, `prosemirror-commands`, `prosemirror-dropcursor`, `prosemirror-gapcursor`, `prosemirror-history`, `prosemirror-inputrules`, `prosemirror-keymap`, `prosemirror-model`, `prosemirror-schema-list`, `prosemirror-state`, `prosemirror-tables`, `prosemirror-transform`, `prosemirror-view`, `orderedmap`, `rope-sequence`, `w3c-keyname` | MIT, Copyright Marijn Haverbeke and others | The same file |
 | `linkifyjs` | MIT, Copyright Nick Frasser | The same file |

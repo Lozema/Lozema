@@ -96,6 +96,16 @@ Commercial modules and the owner's console never enter this repository. They are
 
 Ordered by the owner on 2026-12-24, a free part of the core, beside the 54 tasks and not counted among them. Phases TM-00 to TM-20, their states and the critical path: [tasks/README.md](tasks/README.md). Tables, rights and services exist (TM-01, TM-02); there is no page yet.
 
+## Packages and guides
+
+A part of the design system order of 2026-12-24 (DS-18 and DS-19).
+
+| Part | State | Evidence or what is missing |
+| --- | --- | --- |
+| Packages for other applications | Done, not published | `build/packages.mjs`, `examples/react-app/`, `tests/packages/`; numbers in [development/packages.md](development/packages.md). A release waits for the owner |
+| Guides in Arabic and English | Done | 14 in `docs/guides/`; `tests/guides`, `tests/packages/csharp.mjs`. The site of the library reads them through `docs/library/site/guides/guides.mjs` |
+| `README`, `CONTRIBUTING`, `CHANGELOG`, `SECURITY` | Done | **Missing:** a private way to report a security problem, see [OWNER-BLOCKERS.md](OWNER-BLOCKERS.md) |
+
 ## Not real yet
 
 - The preview in `study/v1/haly-theme` is a prototype: its data, permissions, uploads and saving are simulated.

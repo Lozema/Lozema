@@ -12,6 +12,7 @@
   "src/Lozema.Core/dist/lozema-search.js": { "gzip": 3000 },
   "src/Lozema.Bridge/dist/lozema-bridge.css": { "gzip": 8800 },
   "src/Lozema.Bridge/dist/lozema-bridge-dates.css": { "gzip": 4000 },
+  "src/Lozema.Bridge/dist/lozema-grid.css": { "gzip": 7400 },
   "src/Lozema.Bridge/dist/lozema-bridge-print.css": { "gzip": 600 },
   "src/Lozema.Bridge/dist/lozema-bridge-rows.js": { "gzip": 6000 },
   "src/Lozema.Bridge/dist/lozema-bridge.global.js": { "gzip": 7700 },

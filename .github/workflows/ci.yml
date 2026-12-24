@@ -37,6 +37,7 @@ jobs:
       - run: pnpm check:design
       - run: pnpm check:branding
       - run: pnpm check:boundary
+      - run: pnpm check:guides
       - run: pnpm check:tasks
       - run: pnpm check:licenses
 
@@ -100,6 +101,8 @@ jobs:
       - run: dotnet test --solution Lozema.slnx -c Release --no-build
       - name: Start, test, pack and sign a new module, with the packages only
         run: node tests/modules/scaffold.mjs
+      - name: Start the application of the C# guide
+        run: pnpm check:csharp
       - run: pnpm check:size
       - run: pnpm check:nuget-licenses
       - name: Publish the admin application
@@ -141,6 +144,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm build --web
+      - name: Install the packages in an application outside of the repository
+        run: pnpm check:packages
       - run: pnpm test:browser
       - run: pnpm check:speed
       - name: Test the picture check itself, draw the target branch and compare
