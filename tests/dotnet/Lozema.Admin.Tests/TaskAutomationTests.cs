@@ -140,6 +140,44 @@ public sealed class TaskAutomationTests
     }
 
     [Fact]
+    public async Task A_task_that_the_owner_of_a_rule_does_not_see_leaves_no_trace()
+    {
+        await using var server = await StartAsync();
+        using var mona = await server.PersonAsync(Writer);
+        using var omar = await server.PersonAsync(Writer);
+        await RuleAsync(mona, "priority", Condition("priority", "urgent"), Action("comment", new { Text = "x" }));
+        var untouched = await TraceAsync();
+        var hidden = await omar.AddAsync(new { Title = "سر", Visibility = "private" });
+        await omar.ChangeAsync(hidden, new { Priority = "urgent" });
+        Assert.Equal(untouched, await TraceAsync());
+        await WorkAsync(server);
+        Assert.Equal(untouched, await TraceAsync());
+
+        // A chain that is too long is written down at once, without the runner. Not for her.
+        await RuleAsync(omar, "status", null, Action("priority", new { Priority = "low" }), Action("priority", new { Priority = "urgent" }));
+        await server.RunSqlAsync($"""INSERT INTO "TaskRuleRuns" ("RuleId", "TaskId", "Key", "Chain", "InsertDate", "NextDate") SELECT "RuleId", {hidden}, 'test', ARRAY[901, 902, 903, 904, 905], now(), now() FROM "TaskRules" WHERE "Trigger" = 'status'""");
+        await WorkAsync(server);
+        Assert.Equal("done", Assert.Single(await RunsAsync(omar, "status")).Text("State"));
+        Assert.Equal(untouched, await TraceAsync());
+        Assert.Equal(0, await server.Database.ReadAsync<int>("""SELECT count(*)::int FROM "TaskRuleRuns" n JOIN "TaskRules" r USING ("RuleId") WHERE r."Trigger" = 'priority'"""));
+
+        // A run from the time when she saw the task goes with her sight of it, whatever its state is.
+        var shared = await omar.AddAsync(new { Title = "مشتركة", Visibility = "company" });
+        await omar.ChangeAsync(shared, new { Priority = "urgent" });
+        Assert.Equal("waiting", Assert.Single(await RunsAsync(mona, "priority")).Text("State"));
+        await WorkAsync(server);
+        Assert.NotEqual(untouched, await TraceAsync());
+        await omar.ChangeAsync(shared, new { Visibility = "private" });
+        Assert.Equal(untouched, await TraceAsync());
+
+        async Task<string> TraceAsync()
+        {
+            var rule = Assert.Single(await RulesAsync(mona));
+            return $"{(await RunsAsync(mona, "priority")).Count} {rule.Number("Runs")} {rule.Text("LastRunDate")} {rule.Text("LastRunState")}";
+        }
+    }
+
+    [Fact]
     public async Task What_is_refused_leaves_nothing_behind_and_many_refusals_stop_the_rule()
     {
         await using var server = await StartAsync();

@@ -1,10 +1,12 @@
+using Lozema.Admin.Notices;
+
 namespace Lozema.Admin.Tasks;
 
 /// <summary>
 /// TM-15.1. Writes down, in the transaction of the change itself, which rules it starts. <see cref="TaskRuleRunner"/> carries them out a
 /// moment later. So a change is as fast as before, a rule that fails cannot stop it, and a restart loses nothing.
 /// </summary>
-public sealed class TaskRuleListener(ITextLocalizer texts, TimeProvider clock) : ITaskListener
+public sealed class TaskRuleListener(NoticeStore people, ITextLocalizer texts, TimeProvider clock) : ITaskListener
 {
     /// <summary>So many rules may follow from each other.</summary>
     public const int Deepest = 5;
@@ -15,6 +17,7 @@ public sealed class TaskRuleListener(ITextLocalizer texts, TimeProvider clock) :
     private sealed class Candidate
     {
         public int RuleId { get; set; }
+        public int OwnerId { get; set; }
         public string Trigger { get; set; } = "";
         public string Conditions { get; set; } = "";
     }
@@ -44,13 +47,19 @@ public sealed class TaskRuleListener(ITextLocalizer texts, TimeProvider clock) :
         if (started.Count == 0)
             return;
         var rules = uow.Connection.Query<Candidate>("""
-            SELECT "RuleId", "Trigger", "Conditions"::text AS "Conditions" FROM "TaskRules" WHERE "CompanyId" = @CompanyId AND "IsOn" AND "Trigger" = ANY(@triggers) ORDER BY "RuleId"
+            SELECT "RuleId", "OwnerId", "Trigger", "Conditions"::text AS "Conditions" FROM "TaskRules" WHERE "CompanyId" = @CompanyId AND "IsOn" AND "Trigger" = ANY(@triggers) ORDER BY "RuleId"
             """, new { actor.CompanyId, triggers = started.Keys.ToArray() }).ToList();
+        if (rules.Count == 0)
+            return;
+        // What the owner of a rule cannot see leaves no trace with them, neither a line nor a number. Whether they still have their rights, the runner asks.
+        var owners = rules.Select(rule => rule.OwnerId).Distinct().ToArray();
+        var haveAll = people.PeopleWith(uow.Connection, TaskPermissions.All);
+        var seeing = started.Values.Select(one => one.TaskId).Distinct().ToDictionary(id => id, id => TaskAccess.WhoSees(uow.Connection, actor.CompanyId, id, owners, haveAll));
         var behind = chain.Value ?? [];
         foreach (var rule in rules)
         {
             var (_, taskId, eventId) = started[rule.Trigger];
-            if (!TaskRuleTest.Holds(uow.Connection, TaskRuleTest.Conditions(rule.Conditions), taskId))
+            if (!seeing[taskId].Contains(rule.OwnerId) || !TaskRuleTest.Holds(uow.Connection, TaskRuleTest.Conditions(rule.Conditions), taskId))
                 continue;
             var (code, message) = behind.Contains(rule.RuleId) ? ("Circle", TaskAutomationTexts.Circle.ToString(texts))
                 : behind.Length >= Deepest ? ("TooDeep", string.Format(CultureInfo.CurrentCulture, TaskAutomationTexts.TooDeep.ToString(texts), Deepest)) : ((string?)null, (string?)null);

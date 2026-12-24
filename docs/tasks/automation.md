@@ -28,7 +28,7 @@ There is no script, no letter to the outside and no call to another server.
 
 ## Whose rights
 
-A rule acts as its owner, with the rights they have at that moment, through the same `TaskDesk`, `TaskComments` and `ApprovalDesk` as a page. What the owner may not do is refused. A task that the owner does not see leaves no trace in the history of the rule. Without `Tasks:Automate`, or when the account is closed, the rule is turned off.
+A rule acts as its owner, with the rights they have at that moment, through the same `TaskDesk`, `TaskComments` and `ApprovalDesk` as a page. What the owner may not do is refused. A task that the owner does not see starts nothing, and runs with a task that the reader does not see are in no history, no count and no last run. Without `Tasks:Automate`, or when the account is closed, the rule is turned off.
 
 Only the owner changes a rule or turns it on. Whoever has `Tasks:All` sees all rules, turns them off and removes them. Every change of a rule is in the audit log of its owner's account. The history of a task says which rule acted (`ruleActed`), and a comment says that a rule wrote it.
 

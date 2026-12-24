@@ -40,11 +40,12 @@ public sealed class TaskRules(AuditLog log, ITextLocalizer texts, TimeProvider c
     private List<TaskRule> Read(IDbConnection connection, TaskActor actor, int? ruleId)
     {
         ArgumentNullException.ThrowIfNull(actor);
-        return [.. connection.Query<Stored>("""
+        // Runs with a task that the reader does not see are not counted either.
+        return [.. connection.Query<Stored>($"""
             SELECT r."RuleId", r."OwnerId", u."DisplayName" AS "OwnerName", r."Name", r."Trigger", r."Days", r."Conditions"::text AS "Conditions", r."Actions"::text AS "Actions", r."IsOn", r."StopReason", r."Version",
-                n."EndedDate" AS "LastRunDate", n."State" AS "LastRunState", (SELECT count(*)::int FROM "TaskRuleRuns" x WHERE x."RuleId" = r."RuleId" AND x."EndedDate" > @week) AS "Runs"
+                n."EndedDate" AS "LastRunDate", n."State" AS "LastRunState", (SELECT count(*)::int FROM "TaskRuleRuns" x WHERE x."RuleId" = r."RuleId" AND x."EndedDate" > @week AND {SeesTaskOf(actor, "x")}) AS "Runs"
             FROM "TaskRules" r JOIN "Users" u ON u."UserId" = r."OwnerId"
-            LEFT JOIN LATERAL (SELECT x."EndedDate", x."State" FROM "TaskRuleRuns" x WHERE x."RuleId" = r."RuleId" AND x."EndedDate" IS NOT NULL ORDER BY x."RunId" DESC LIMIT 1) n ON true
+            LEFT JOIN LATERAL (SELECT x."EndedDate", x."State" FROM "TaskRuleRuns" x WHERE x."RuleId" = r."RuleId" AND x."EndedDate" IS NOT NULL AND {SeesTaskOf(actor, "x")} ORDER BY x."RunId" DESC LIMIT 1) n ON true
             WHERE r."CompanyId" = @CompanyId AND (@ruleId::int IS NULL OR r."RuleId" = @ruleId) AND (@HasAll OR r."OwnerId" = @UserId) ORDER BY r."OwnerId" <> @UserId, r."Name", r."RuleId"
             """, new { actor.CompanyId, actor.UserId, actor.HasAll, ruleId, week = clock.GetUtcNow().AddDays(-7) }).Select(one => new TaskRule
         {
@@ -132,19 +133,19 @@ public sealed class TaskRules(AuditLog log, ITextLocalizer texts, TimeProvider c
         Log(uow.Connection, rule.OwnerId, rule, null);
     }
 
-    /// <summary>The newest first. A task that the reader does not see has no title.</summary>
+    private static string SeesTaskOf(TaskActor actor, string run) => $"""EXISTS (SELECT 1 FROM "Tasks" t WHERE t."TaskId" = {run}."TaskId" AND {TaskAccess.SeesTask(actor, "t")})""";
+
+    /// <summary>The newest first. A run with a task that the reader does not see is left out.</summary>
     public IReadOnlyList<TaskRuleRun> Runs(IDbConnection connection, TaskActor actor, int ruleId, long? before)
     {
         One(connection, actor, ruleId);
         return [.. connection.Query<TaskRuleRun>($"""
-            SELECT n."RunId", n."TaskId", (SELECT t."Title" FROM "Tasks" t WHERE t."TaskId" = n."TaskId" AND {TaskAccess.SeesTask(actor, "t")}) AS "Title", n."State", n."ErrorCode", n."Message", n."InsertDate", n."EndedDate"
-            FROM "TaskRuleRuns" n WHERE n."RuleId" = @ruleId AND (@before::bigint IS NULL OR n."RunId" < @before) ORDER BY n."RunId" DESC LIMIT 50
+            SELECT n."RunId", n."TaskId", t."Title", n."State", n."ErrorCode", n."Message", n."InsertDate", n."EndedDate"
+            FROM "TaskRuleRuns" n JOIN "Tasks" t ON t."TaskId" = n."TaskId" WHERE n."RuleId" = @ruleId AND {TaskAccess.SeesTask(actor, "t")} AND (@before::bigint IS NULL OR n."RunId" < @before) ORDER BY n."RunId" DESC LIMIT 50
             """, new { ruleId, before }).Select(one =>
         {
             one.InsertDate = DateTime.SpecifyKind(one.InsertDate, DateTimeKind.Utc);
             one.EndedDate = one.EndedDate is { } ended ? DateTime.SpecifyKind(ended, DateTimeKind.Utc) : null;
-            if (one.Title is null)
-                (one.TaskId, one.Message) = (0, null);
             return one;
         })];
     }
