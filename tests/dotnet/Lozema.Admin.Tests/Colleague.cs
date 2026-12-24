@@ -2,6 +2,9 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Lozema.Admin.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using Serenity;
+using Serenity.Abstractions;
 using Xunit;
 
 namespace Lozema.Admin.Tests;
@@ -37,6 +40,9 @@ internal static class Together
     public static Task<int> StatusOfAsync(this AdminServer server, string category) => server.Database.ReadAsync<int>($"""
         SELECT s."StatusId" FROM "TaskStatuses" s JOIN "TaskWorkflows" w USING ("WorkflowId") WHERE w."IsDefault" AND w."CompanyId" = (SELECT min("CompanyId") FROM "Companies") AND s."Category" = '{category}'
         """);
+
+    /// <summary>After a right was changed past the application, which would have forgotten it by itself.</summary>
+    public static void ForgetRights(this AdminServer server) => server.Services.GetRequiredService<ITwoLevelCache>().ExpireGroupItems(Administration.UserPermissionRow.Fields.GenerationKey);
 
     public static async Task RunSqlAsync(this AdminServer server, string sql)
     {

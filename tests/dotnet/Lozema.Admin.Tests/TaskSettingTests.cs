@@ -169,12 +169,17 @@ public sealed class TaskSettingTests(AdminServer server)
     [Fact]
     public async Task A_project_with_tasks_changes_its_workflow_by_meaning_or_by_choice()
     {
-        using var mona = await NewAsync(server, keeper);
+        using var mona = await NewAsync(server, [.. keeper, TaskApprovalPermissions.Approve]);
         using var omar = await NewAsync(server, Employee);
         var (first, second) = (await SaveAsync(mona, Plan()), await SaveAsync(mona, Without(await SaveAsync(mona, Plan()), "فحص")));
         var project = await omar.AddProjectAsync(new { Visibility = "private", WorkflowId = (int)first["WorkflowId"]!, Members = new[] { new { mona.UserId, Role = "member" } } });
         var working = await omar.AddTaskAsync(new { Title = "جارية", ProjectId = project, StatusId = IdOf(first, "جارية") });
-        var checking = await omar.AddTaskAsync(new { Title = "فحص", ProjectId = project, StatusId = IdOf(first, "فحص") });
+        // This status wants an approval first, so nothing begins there.
+        Assert.Equal("ApprovalNeeded", await omar.RefusedAsync("Task/Create", new { RequestId = Guid.NewGuid(), Entity = new { Title = "فحص", ProjectId = project, StatusId = IdOf(first, "فحص") } }));
+        var checking = await omar.AddTaskAsync(new { Title = "فحص", ProjectId = project });
+        var approval = (await omar.OkAsync("../Approvals/Approval/Ask", new { RequestId = Guid.NewGuid(), Subject = "task", SubjectId = checking, UserIds = new[] { mona.UserId } })).List("Approvals")[0].Number("ApprovalId");
+        await mona.OkAsync("../Approvals/Approval/Decide", new { ApprovalId = approval, Position = 1, Decision = "approved" });
+        await omar.ChangeTaskAsync(checking, new { StatusId = IdOf(first, "فحص") });
         var wish = new { ProjectId = project, Version = 1, WorkflowId = (int)second["WorkflowId"]! };
         Assert.Equal("WorkflowInUse", await omar.RefusedAsync("Project/Update", new { ProjectId = project, Version = 1, Entity = new { wish.WorkflowId } }));
         Assert.Equal("AccessDenied", await mona.RefusedAsync("Project/SetWorkflow", wish));

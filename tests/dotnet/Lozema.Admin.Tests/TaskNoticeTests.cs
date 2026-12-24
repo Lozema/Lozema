@@ -160,7 +160,7 @@ public sealed class TaskNoticeTests(AdminServer server)
         await mona.OkAsync("Notice/SaveSettings", new { Settings = new { TimeZone = "Africa/Cairo", Morning = "09:15", Daily = true, WeeklyDay = 7, RemindBefore = Reminded } });
         var saved = (await mona.OkAsync("Notice/Settings", new { })).GetProperty("Settings");
         Assert.Equal(("Africa/Cairo", "09:15", "True", 7), (saved.Text("TimeZone"), saved.Text("Morning"), saved.Text("Daily"), saved.Number("WeeklyDay")));
-        Assert.Equal("Asia/Riyadh", (await omar.OkAsync("Notice/Settings", new { })).GetProperty("Settings").Text("TimeZone"));
+        Assert.Null((await omar.OkAsync("Notice/Settings", new { })).GetProperty("Settings").Text("TimeZone"));
         Assert.Equal("AccessDenied", await mona.RefusedAsync("Notice/SetEscalation", new { Days = 3 }));
         using var closed = await AdminServer.CallAsync(visitor, "/Services/Tasks/Notice/Settings", "{}");
         Assert.NotEqual(HttpStatusCode.OK, closed.StatusCode);

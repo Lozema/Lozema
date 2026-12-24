@@ -1,3 +1,4 @@
+using Lozema.Admin.Approvals;
 using Lozema.Admin.Host.Jobs;
 using Lozema.Admin.Notices;
 
@@ -41,6 +42,12 @@ public static class TaskServices
         services.AddSingleton<IProjectListener, TaskNoticeListener>();
         services.AddSingleton<INoticeSubject, TaskSubject>();
         services.AddSingleton<INoticeSubject, ProjectSubject>();
+        services.AddSingleton<IApprovalSubject, TaskApprovalSubject>();
+        services.AddSingleton<ITaskListener, TaskApprovalListener>();
+        services.AddSingleton<ITaskListener, TaskRuleListener>();
+        services.AddSingleton<TaskRules>();
+        services.AddSingleton<TaskRuleRunner>();
+        services.AddSingleton<IJob, TaskRuleJob>();
         services.AddSingleton<TaskReminders>();
         services.AddSingleton<IJob, TaskReminderJob>();
         services.AddSingleton<ITaskRecordProvider, ProductRecords>();
