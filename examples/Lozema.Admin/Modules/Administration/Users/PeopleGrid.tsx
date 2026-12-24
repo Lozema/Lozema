@@ -1,11 +1,11 @@
 /** @jsxImportSource react */
 import { Badge } from '@lozema/react';
 import type { Column, FormatterContext } from '@serenity-is/sleekgrid';
-import { ListGrid } from '@lozema/bridge/list-grid';
+import { ListGrid, type ListLayout } from '@lozema/bridge/list-grid';
 import { drawn, momentText, say, zone } from '../../Shared/page.tsx';
 import { toRequest, type Filters, type Person } from '../people.ts';
 
-interface Options { filters: Filters; onOpen: (id: number) => void; actions: (person: Person) => HTMLElement }
+interface Options { filters: Filters; layout?: ListLayout; onOpen: (id: number) => void; actions: (person: Person) => HTMLElement }
 
 /** The names of the columns, also for conditions. */
 export const personTitle = (field: string): string => say(field === 'IsActive' ? 'Site.People.Status' : `Db.Administration.User.${field}`);

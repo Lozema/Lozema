@@ -24,9 +24,12 @@
     "./pivot-table": { "types": "./pivot-table/pivot-table.ts", "default": "./dist/lozema-react-pivot-table.js" },
     "./record-picker": { "types": "./record-picker/record-picker.ts", "default": "./dist/lozema-react-record-picker.js" },
     "./grid-tools": { "types": "./grid-tools/grid-tools.ts", "default": "./dist/lozema-react-grid-tools.js" },
+    "./grid-panels": { "types": "./grid-tools/grid-panels.ts", "default": "./dist/lozema-react-grid-panels.js" },
     "./image-manager": { "types": "./image-manager/image-manager.ts", "default": "./dist/lozema-react-image-manager.js" },
     "./extras": { "types": "./extras/extras.ts", "default": "./dist/lozema-react-extras.js" },
-    "./event-calendar": { "types": "./event-calendar/event-calendar.ts", "default": "./dist/lozema-react-event-calendar.js" }
+    "./event-calendar": { "types": "./event-calendar/event-calendar.ts", "default": "./dist/lozema-react-event-calendar.js" },
+    "./simple-table": { "types": "./simple-table/simple-table.ts", "default": "./dist/lozema-react-simple-table.js" },
+    "./kanban": { "types": "./kanban/board.ts", "default": "./dist/lozema-react-kanban.js" }
   },
   "dependencies": {
     "@lozema/core": "workspace:*"

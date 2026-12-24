@@ -1,6 +1,6 @@
 /** SavedView and SavedViewsResponse of the server. */
 export interface StoredView { Id: number; Name: string; Shared?: boolean; ReadOnly?: boolean; Content: string }
-export interface ViewsData { Views: StoredView[]; First?: number; CanShare?: boolean }
+export interface ViewsData { Views: StoredView[]; First?: number; CanShare?: boolean; Layout?: string }
 
 /** What a list shows: its filters and groups as they stand in the address, and its order. An empty order is the usual one. */
 export interface Shown { address: string; sort: readonly string[] }

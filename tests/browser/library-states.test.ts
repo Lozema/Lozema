@@ -74,12 +74,12 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
-  test('the counter keeps what is too long, marks it as an error of the field, and takes the error back', async () => {
+  test('the counter keeps what is too long, marks it as an error of the field, and takes the error back', async ({ expect: within }) => {
     const page = await open('LetterCount', 'over');
     const field = page.getByRole('textbox');
     const written = await field.inputValue();
     expect(written.length).toBeGreaterThan(20);
-    expect(await field.getAttribute('aria-invalid')).toBe('true');
+    await within.poll(() => field.getAttribute('aria-invalid')).toBe('true');
     expect(await page.locator('.lz-field-count bdi').textContent()).toBe(`${written.length} / 20`);
     await field.fill('Haly');
     await page.waitForFunction(() => !document.querySelector('.lz-field-error'));

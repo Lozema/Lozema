@@ -203,7 +203,7 @@ export function editCells(list: List, { columns, isLocked, onSave }: EditOptions
 
   /* By the place of the keys: with Arabic letters they type other signs. */
   const onKey = (event: KeyboardEvent) => {
-    if (!list.domNode.isConnected) {
+    if (!list.domNode?.isConnected) {
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('beforeunload', onLeave);
       return;
@@ -219,7 +219,7 @@ export function editCells(list: List, { columns, isLocked, onSave }: EditOptions
     }
   };
   const onLeave = (event: BeforeUnloadEvent) => {
-    if (list.domNode.isConnected && (changes.count || (grid.getEditorLock().isActive() && container.querySelector('.lz-cell-input')))) event.preventDefault();
+    if (list.domNode?.isConnected && (changes.count || (grid.getEditorLock().isActive() && container.querySelector('.lz-cell-input')))) event.preventDefault();
   };
   document.addEventListener('keydown', onKey);
   window.addEventListener('beforeunload', onLeave);
