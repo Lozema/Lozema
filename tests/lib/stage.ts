@@ -34,9 +34,17 @@ export const openStage = async () => {
     /** Another theme, state or language in the same page. */
     change: (page: Page, name: string, language: Language, theme: string, values: Values = {}) => page.evaluate(address => {
       location.hash = new URL(address).hash;
-      const drawn = new Promise<void>(done => { requestAnimationFrame(() => requestAnimationFrame(() => done())); });
-      /* The admin framework fades every element to its new color, for a moment also with reduced motion. */
-      return drawn.then(() => Promise.allSettled(document.getAnimations().map(one => one.finished))).then(() => undefined);
+      const drawn = () => new Promise<void>(done => { requestAnimationFrame(() => requestAnimationFrame(() => done())); });
+      /* The admin framework fades every element to its new color, for a moment also with reduced motion. When the color of a parent
+         has arrived, the fade of what inherits it can start, so this looks again until nothing moves. */
+      const settled = async (): Promise<void> => {
+        await drawn();
+        const moving = document.getAnimations().filter(one => one.playState === 'running' && one.effect?.getComputedTiming().endTime !== Infinity);
+        if (!moving.length) return undefined;
+        await Promise.allSettled(moving.map(one => one.finished));
+        return settled();
+      };
+      return settled();
     }, addressOf(name, language, theme, values)),
     close: async () => {
       await browser.close();

@@ -96,6 +96,7 @@ export function Playground({ data, language, t }: { data: PartData; language: La
   const [sample, setSample] = useState<Record<string, Plain>>({});
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLElement>(null);
+  const [isRefused, setRefused] = useState(false);
   const words = write(trial, start);
   /* The frame gets every setting in words of its own: its start is always the Arabic one. */
   const settings = `#${write(trial, startOf('ar')) || 'usual'}`;
@@ -139,6 +140,15 @@ export function Playground({ data, language, t }: { data: PartData; language: La
   const configuration = JSON.stringify({ component: data.name, version: data.version, ...around, properties: given, ...(heard.length ? { listensTo: heard } : {}) }, null, 2);
   const control = (one: (typeof controls)[number]) => <Control key={one.name} property={one} data={data} given={given} onChange={value => give(one.name, value)} t={t} />;
 
+  /* A browser can refuse, such as Firefox in a window without the focus. A phone may not have it at all. */
+  const fillScreen = async () => {
+    try {
+      await box.current!.requestFullscreen();
+      setRefused(false);
+    } catch {
+      setRefused(true);
+    }
+  };
   return (
     <>
       <Surroundings data={data} trial={trial} change={change} t={t} />
@@ -159,10 +169,11 @@ export function Playground({ data, language, t }: { data: PartData; language: La
         <Button onClick={undo} disabled={!undo}>{t('تراجع', 'Undo')}</Button>
         <Button onClick={redo} disabled={!redo}>{t('إعادة', 'Redo')}</Button>
         <Button icon="refresh" onClick={() => set(() => start)} disabled={words === ''}>{t('إعادة الضبط', 'Reset')}</Button>
-        <Button icon="panel" onClick={() => { void box.current?.requestFullscreen(); }}>{t('ملء الشاشة', 'Full screen')}</Button>
+        <Button icon="panel" onClick={fillScreen}>{t('ملء الشاشة', 'Full screen')}</Button>
         <CopyButton value={new URL(words ? `#${words}` : location.pathname, location.href).href} label={t('نسخ رابط هذه التجربة', 'Copy a link to this trial')} />
         <a href={address} target="_blank" rel="noreferrer">{t('فتح وحده في نافذة جديدة', 'Open alone in a new window')}</a>
       </div>
+      {isRefused ? <Callout tone="warning" announce title={t('رفض المتصفح ملء الشاشة. افتح المثال وحده في نافذة جديدة.', 'The browser refused the full screen. Open the example alone in a new window.')} /> : null}
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a box that scrolls must be reachable with the keyboard */}
       <section ref={box} className="site-frame" tabIndex={trial.width === 'full' ? undefined : 0} aria-label={t('المكوّن', 'The component')}>
         {/* oxlint-disable-next-line react/iframe-missing-sandbox -- the frame shows a page of this site, whose height this page has to read */}

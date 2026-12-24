@@ -275,8 +275,24 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     expect(await html.evaluate(() => window.innerWidth)).toBe(500);
     await press('إعادة', 'Redo');
     await within.poll(() => button.textContent()).toContain('XYZ');
-    await press('ملء الشاشة', 'Full screen');
-    await page.waitForFunction(() => document.fullscreenElement?.className === 'site-frame');
+    /* Firefox gives the full screen only to the window that has the focus, and the other tests open windows at the same time. */
+    const fills = () => page.evaluate(() => document.fullscreenElement?.className);
+    await within.poll(async () => {
+      if (await fills()) return fills();
+      await page.bringToFront();
+      await press('ملء الشاشة', 'Full screen');
+      return fills();
+    }, { timeout: 30_000 }).toBe('site-frame');
+    await page.close();
+  });
+
+  test('says so when the browser refuses the full screen', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    await page.goto(`${server.url}/${lang}/Button.html`);
+    const play = page.locator('[aria-labelledby="try"]');
+    await page.evaluate(() => { Element.prototype.requestFullscreen = () => Promise.reject(new TypeError('denied')); });
+    await play.getByRole('button', { name: lang === 'ar' ? 'ملء الشاشة' : 'Full screen', exact: true }).click();
+    await within.poll(() => play.getByText(lang === 'ar' ? 'رفض المتصفح' : 'The browser refused').isVisible()).toBe(true);
     await page.close();
   });
 
