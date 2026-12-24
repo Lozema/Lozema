@@ -94,7 +94,7 @@ public static class TaskPageTexts
     public static readonly LocalText Unblocked = "لم تعد تنتظر أي مهمة مفتوحة";
     public static readonly LocalText SomethingChanged = "تغيّرت المهمة";
     public static readonly LocalText NoRecords = "لا سجلات مرتبطة";
-    public static readonly LocalText NoRecordsText = "اربط المهمة بطلب أو عميل من صفحته.";
+    public static readonly LocalText NoRecordsText = "اربط المهمة بطلب أو منتج من صفحته.";
     public static readonly LocalText Unlink = "إزالة الربط";
     public static readonly LocalText UnlinkOne = "إزالة الربط: {0}";
 }

@@ -1198,11 +1198,11 @@ Arabic and English.
 - **Depends on:** TM-20.1
 - **Done when:**
   - Each page of the tasks has a part in both languages
-- **Source:** `docs/tasks/`
+- **Source:** `docs/tasks/guide/`
 - **Tests:** none, a document
 - **Pull request:** none yet
 - **Evidence:** none yet
-- **Limits:** none known
+- **Limits:** Only the pages that exist: overview, my tasks, the task, tasks on records, hours, workload
 
 ### TM-20.4 Staging and final package
 

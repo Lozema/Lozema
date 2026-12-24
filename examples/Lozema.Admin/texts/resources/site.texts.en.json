@@ -2489,7 +2489,7 @@
       "Unlinked": "Unlinked a record",
       "SomethingChanged": "The task changed",
       "NoRecords": "No related records",
-      "NoRecordsText": "Link the task to an order or a customer from its page.",
+      "NoRecordsText": "Link the task to an order or a product from its page.",
       "Unlink": "Unlink",
       "UnlinkOne": "Unlink: {0}",
       "ListAdded": "Added the checklist “{0}”",

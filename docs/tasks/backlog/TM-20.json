@@ -100,7 +100,7 @@
         "Each page of the tasks has a part in both languages"
       ],
       "source": [
-        "docs/tasks/"
+        "docs/tasks/guide/"
       ],
       "required_tests": [
         "none, a document"
@@ -117,7 +117,9 @@
       },
       "pull_requests": [],
       "evidence": [],
-      "limitations": []
+      "limitations": [
+        "Only the pages that exist: overview, my tasks, the task, tasks on records, hours, workload"
+      ]
     },
     {
       "id": "TM-20.4",
