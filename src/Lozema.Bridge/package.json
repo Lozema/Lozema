@@ -14,6 +14,7 @@
     "./rows": { "types": "./rows.ts", "default": "./dist/lozema-bridge-rows.js" },
     "./global.js": "./dist/lozema-bridge.global.js",
     "./styles.css": "./dist/lozema-bridge.css",
+    "./dates.css": "./dist/lozema-bridge-dates.css",
     "./print.css": "./dist/lozema-bridge-print.css",
     "./framework-rtl.css": "./dist/framework-rtl.css",
     "./framework-ltr.css": "./dist/framework-ltr.css"

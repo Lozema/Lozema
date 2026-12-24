@@ -5,7 +5,7 @@ It replaces no widget and holds no code of the paid edition.
 
 ## Use
 
-A Razor page of an application that references `Lozema.Bridge.csproj` writes `<partial name="_LozemaBridge" />` in its head, after the link to `lozema-core.css`. It loads everything below in the right order, with the texts, dates and numbers of the page's language.
+A Razor page of an application that references `Lozema.Bridge.csproj` writes `<partial name="_LozemaBridge" />` in its head, after the link to `lozema-core.css`. It loads everything below in the right order, with the texts, dates and numbers of the page's language. A page with a date editor of the framework also writes `ViewData["LozemaCalendar"] = true`, because the calendar is 17 KB that most pages do not need. The dates of the React components have a calendar of their own.
 
 The script of a screen of `examples/Lozema.Admin` is `Modules/<name>/<Name>Page.ts`. `node build/build.mjs` makes `wwwroot/pages/<name>/<Name>Page.js` of it, which the page loads as a module.
 
@@ -17,6 +17,7 @@ Load the style sheets in this order. The first one is chosen by the direction of
 <link rel="stylesheet" href="/_content/Lozema.Bridge/framework-rtl.css"> <!-- framework-ltr.css when dir is ltr -->
 <link rel="stylesheet" href="/_content/Lozema/lozema-core.css">
 <link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge.css">
+<link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge-dates.css"> <!-- only with date editors -->
 <link rel="stylesheet" media="print" href="/_content/Lozema/lozema-print.css">
 <link rel="stylesheet" media="print" href="/_content/Lozema.Bridge/lozema-bridge-print.css">
 ```
@@ -24,7 +25,7 @@ Load the style sheets in this order. The first one is chosen by the direction of
 Load the script after the scripts of the grid and of the widgets, and before the scripts of the pages. Every grid and form is adapted from then on; no page has to change. The first script is the calendar of the date editors; without it they are plain date fields of the browser.
 
 ```html
-<script src="/_content/Lozema.Bridge/flatpickr.min.js"></script>
+<script src="/_content/Lozema.Bridge/flatpickr.min.js"></script> <!-- only with date editors -->
 <script src="/Serenity.SleekGrid/index.global.min.js"></script>
 <script src="/Serenity.Corelib/index.global.min.js"></script>
 <script src="/_content/Lozema.Bridge/lozema-bridge.global.js"></script>
