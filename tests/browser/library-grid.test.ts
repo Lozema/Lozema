@@ -98,6 +98,17 @@ both('the list of orders, %s', lang => {
     await page.close();
   });
 
+  test('is loaded with one press after a failure, also when it was sorted before the first answer', async ({ expect: is }) => {
+    const { page } = await open(lang, 'DataGrid', { state: 'error' });
+    /* The message of the failure is in the page now, hidden, and the first question is on its way. */
+    await page.locator('.lz-grid-problem').waitFor({ state: 'attached' });
+    await page.locator('.slick-header-column[data-id="total"]').evaluate((head: HTMLElement) => { head.click(); });
+    await page.locator('.lz-grid-problem').getByRole('button').click();
+    await page.locator(row).first().waitFor({ timeout: 10_000 });
+    is(await page.locator('.lz-grid-problem').isVisible()).toBe(false);
+    await page.close();
+  });
+
   test('is exported, arranged and shown as cards from the bar above it', async ({ expect: is }) => {
     const { page, problems } = await open(lang, 'DataGrid');
     await page.locator(row).first().waitFor();
