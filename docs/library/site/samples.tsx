@@ -308,10 +308,10 @@ export const Combobox: Sample = ({ t }) => {
   return <L.Field label={t('المدينة', 'City')}><L.Combobox clearable value={city} onChange={setCity} items={[{ value: 'ruh', text: t('الرياض', 'Riyadh'), other: t('Riyadh', 'الرياض') }, { value: 'jed', text: t('جدة', 'Jeddah'), other: t('Jeddah', 'جدة') }]} /></L.Field>;
 };
 
-export const LookupCreate: Sample = ({ t }) => {
+export const LookupCreate: Example = ({ t, values }) => {
+  const mayAdd = !values['noPermission'];
   const [customers, setCustomers] = useState<L.ComboItem[]>([{ value: 'c1', text: t('شركة النور', 'Alnoor Company') }, { value: 'c2', text: t('مؤسسة البيان', 'Albayan Trading') }]);
   const [customer, setCustomer] = useState<string | null>(null);
-  const [mayAdd, setMayAdd] = useState(true);
   /* The open dialog, and the list that waits for its answer. */
   const [asked, setAsked] = useState<{ typed: string; answer: (item: L.ComboItem | null) => void } | null>(null);
   const [name, setName] = useState('');
@@ -337,7 +337,6 @@ export const LookupCreate: Sample = ({ t }) => {
   };
   return (
     <>
-      <L.Switch label={t('لديه صلاحية إضافة العملاء', 'May add customers')} checked={mayAdd} onChange={setMayAdd} />
       <L.Field label={t('العميل', 'Customer')} hint={mayAdd ? t('اختر عميلًا أو أضف واحدًا.', 'Choose a customer or add one.') : t('إضافة العملاء تحتاج إلى صلاحية.', 'Adding customers needs a permission.')}>
         <L.Combobox
           clearable

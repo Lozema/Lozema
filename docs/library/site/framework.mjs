@@ -45,14 +45,6 @@ export const without = [
 
 /** Pages that look as if they had a counterpart, and why the example is left out all the same. */
 export const withoutOwn = {
-  RichTextEditor: [
-    'لإطار الإدارة محرر نص منسق، ولا يُعرض له مثال هنا: لا يُحفظ نص منسق قبل أن ينظّفه الخادم أيضًا.',
-    'The administration framework has an editor for formatted text. No example of it stands here: formatted text is not saved before the server cleans it too.',
-  ],
-  ImageViewer: [
-    'يفتح إطار الإدارة الصورة بمكتبة أخرى إن حُمّلت، ولوزيما لا تحمّلها. يُستخدم المكوّن كما هو في مثال React.',
-    'The administration framework opens an image with another library if that is loaded, and Lozema does not load it. The component is used as in the React example.',
-  ],
   TreeSelect: [
     'شجرة إطار الإدارة تختار أكثر من عنصر، ومثالها في صفحة `TreeMultiSelect`. لاختيار واحد يُستخدم هذا المكوّن كما هو في مثال React.',
     'The tree of the administration framework chooses several entries. Its example is on the page of `TreeMultiSelect`. For one entry this component is used as in the React example.',
@@ -88,7 +80,7 @@ export const openFramework = (root, application) => {
   return (page, lang) => {
     /* Two pages for one component. */
     const name = page === 'ThemeProvider' ? 'LozemaProvider' : page;
-    const [serenity, csharp] = [own(name, 'ts') ?? real(name, 'serenity') ?? found(name), own(name, 'cs') ?? real(name, 'csharp')];
+    const [serenity, csharp] = [own(name, 'ts') ?? own(name, 'tsx') ?? real(name, 'serenity') ?? found(name), own(name, 'cs') ?? real(name, 'csharp')];
     return { ...(serenity ? { serenity: inLanguage(serenity, lang) } : {}), ...(csharp ? { csharp: inLanguage(csharp, lang) } : {}) };
   };
 };

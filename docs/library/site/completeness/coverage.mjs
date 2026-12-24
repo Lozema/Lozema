@@ -12,6 +12,12 @@ const read = (root, file) => fs.readFileSync(path.join(root, file), 'utf8');
 /** Whether a test opens the example of this very page: `open('Rating'`. A test that goes through a list of all pages does not count. */
 const opens = (root, page) => page.tests.some(({ file }) => read(root, file).includes(`open('${page.name}'`));
 
+/** Whether a test of its folder checks every page there in all themes. A page that fills the window is not drawn six times on its own page, so this counts for it. */
+const inAllThemes = (root, page) => page.folder !== null && page.tests.some(({ file }) => {
+  const text = read(root, file);
+  return text.includes(`part.group.folder === '${page.folder}'`) && text.includes('allThemes');
+});
+
 /** Which components stand in the examples that the tests open, and in those that are photographed. */
 const usedIn = root => {
   const folder = 'docs/library/examples';
@@ -24,7 +30,7 @@ export function coverageOf(root, pages) {
   const used = usedIn(root);
   const { measures, entries, unseen, notApplicable } = measure({
     entries: JSON.parse(read(root, 'study/v2/comparison.json')),
-    pages: pages.map(page => ({ ...page, tested: page.tests.length > 0 && (used.tested(page.name) || opens(root, page)), pictures: used.pictures(page.name) })),
+    pages: pages.map(page => ({ ...page, tested: page.tests.length > 0 && (used.tested(page.name) || opens(root, page)), pictures: used.pictures(page.name), themed: inAllThemes(root, page) })),
     checks: pageChecks,
     apart: noCounterpart,
   });

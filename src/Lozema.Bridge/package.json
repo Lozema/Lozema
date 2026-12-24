@@ -15,6 +15,7 @@
     ".": { "types": "./index.ts", "default": "./dist/lozema-bridge.js" },
     "./lists": { "types": "./lists.ts", "default": "./dist/lozema-bridge-lists.js" },
     "./list-grid": { "types": "./list-grid.ts", "default": "./dist/lozema-bridge-list-grid.js" },
+    "./list-keys": { "types": "./list-keys.ts", "default": "./dist/lozema-bridge-list-keys.js" },
     "./list-parts": { "types": "./list-parts.ts", "default": "./dist/lozema-bridge-list-parts.js" },
     "./react": { "types": "./react/index.ts", "default": "./dist/lozema-bridge-react.js" },
     "./rows": { "types": "./rows.ts", "default": "./dist/lozema-bridge-rows.js" },

@@ -96,8 +96,9 @@ export function Stage({ data, example: Drawn }: { data: PartData; example: Examp
   useEffect(() => {
     if (place.current && !scene) force(place.current, state === 'hover' || state === 'focus' || state === 'pressed' ? state : null);
   });
-  /* The page around the frame shows the events and the data of the example. Alone in a window there is nobody to tell. */
-  useEffect(() => hear<ToFrame>(around, message => {
+  /* The page around the frame shows the events and the data of the example. Alone in a window there is nobody to tell.
+     In a layout effect: who sees the example can send at once, and nothing is lost. */
+  useLayoutEffect(() => hear<ToFrame>(around, message => {
     if (message.kind === 'tokens') showTokens(message.values);
     else if (place.current) perform(place.current, message.action);
   }), [place]);

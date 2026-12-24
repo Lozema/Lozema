@@ -67,19 +67,20 @@ export const found = (orders: readonly Order[], { ContainsText: text = '', Equal
 export type State = 'ready' | 'loading' | 'empty' | 'error';
 const TAKES = 250;
 
-/** Answers the requests of the list `Library/Order` in place of a server, after a moment. With the state `error` it fails the first time. Returns how to stop. */
+/** Answers the requests of the list `Library/Order` in place of a server, after a moment. With the state `error` it fails until the list has said so, and the press on "Try again" is answered. Returns how to stop. */
 export const playServer = (orders: readonly Order[], state: State): (() => void) => {
   const { fetch: real } = window;
   /* The framework reports a question that was taken back for a newer one as a promise that failed. That is no error; every other one stays in sight. */
   const hush = (event: PromiseRejectionEvent) => { if ((event.reason as { kind?: string } | null)?.kind === 'abort') event.preventDefault(); };
   window.addEventListener('unhandledrejection', hush);
-  /* The list and the message above it ask once each. The next one, from "Try again", is answered. */
-  let failures = state === 'error' ? 2 : 0;
+  /* How often the list asks before its message is there depends on which of the two was ready first. */
+  let fails = state === 'error';
   const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   const ending = new AbortController();
   window.fetch = async (address, options) => {
     const [, action] = /\/Library\/Order\/(\w+)$/.exec(String(address)) ?? [];
     if (!action) return real(address, options);
+    if (document.querySelector('.lz-grid-problem:not([hidden])')) fails = false;
     /* A question that was taken back ends at once with an error, as in the browser's own `fetch`, and so does one that is open when the list goes. Without that the framework waits for ever, and its invisible layer over the page stops every click. */
     await new Promise<void>((done, fail) => {
       const taken = () => fail(new DOMException('The question was taken back.', 'AbortError'));
@@ -88,8 +89,7 @@ export const playServer = (orders: readonly Order[], state: State): (() => void)
       for (const signal of signals) signal.addEventListener('abort', taken, { once: true });
       if (state !== 'loading') setTimeout(done, TAKES);
     });
-    if (failures) {
-      if (action === 'List') failures -= 1;
+    if (fails) {
       return json({ Error: { Code: 'Down', Message: document.documentElement.lang === 'ar' ? 'الخادم لا يرد الآن.' : 'The server does not answer now.' } }, 500);
     }
     const asked = JSON.parse(String(options?.body ?? '{}')) as Asked;

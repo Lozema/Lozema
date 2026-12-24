@@ -13,13 +13,13 @@ All 172 entries of the original inventory, each with its place in the code, its 
 | [Selection](selection.md) | 13 | 12 | 0 | 0 | 1 |
 | [Date and time](date-and-time.md) | 9 | 9 | 0 | 0 | 0 |
 | [Forms](forms.md) | 10 | 10 | 0 | 0 | 0 |
-| [Data grid](data-grid.md) | 22 | 20 | 2 | 0 | 0 |
+| [Data grid](data-grid.md) | 22 | 22 | 0 | 0 | 0 |
 | [Lists and records](lists-and-records.md) | 13 | 13 | 0 | 0 | 0 |
 | [Feedback and status](feedback-and-status.md) | 12 | 12 | 0 | 0 | 0 |
 | [Overlays](overlays.md) | 11 | 11 | 0 | 0 | 0 |
 | [Charts and figures](charts-and-figures.md) | 12 | 12 | 0 | 0 | 0 |
 | [Admin patterns](admin-patterns.md) | 15 | 15 | 0 | 0 | 0 |
-| **Together** | 172 | 167 | 2 | 0 | 3 |
+| **Together** | 172 | 169 | 0 | 0 | 3 |
 
 ## What was read
 
@@ -34,13 +34,11 @@ All 172 entries of the original inventory, each with its place in the code, its 
 
 Read on 2026-12-24. Only public names, addresses and documentation were used. No code, picture or style of these systems is in Lozema, and none of them is needed to run it.
 
-## The 6 gaps in the code
+## The 4 gaps in the code
 
 | Severity | Entry | Closed by | What is missing |
 | --- | --- | --- | --- |
-| Medium | LZ-GRD-08 Row selection | DS-07 | In the main grid Shift with the arrows does not choose more rows, as the specification asks. In the simple table it does |
 | Low | LZ-NAV-10 Page header | DS-09 | No back property: the back arrow stands in the header of the frame, on every page (approved design) |
 | Low | LZ-NAV-16 Link | DS-09 | The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight |
 | Low | LZ-SEL-05 Select | DS-11 | The list is the one of the browser, so a page can neither open it nor hear that it opens or closes. Chosen for the list of the phone and for screen readers; the combobox has a list of its own |
-| Low | LZ-GRD-14 Summary row | DS-07 | The arrow keys do not go from the last row to the totals, as the specification asks. A screen reader reaches them as text |
 | Waits for the owner | LZ-LST-08 Value change | IM-02.6 | Finding F-002 stays open until the owner has confirmed it on stored entries |

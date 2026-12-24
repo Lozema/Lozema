@@ -18,7 +18,6 @@ export const usage = {
       methods: ['لا دوال لها. كل شيء من الخصائص، و`moveItem` دالة مساعدة تعيد القائمة بعد النقل.', 'It has no methods. Everything comes from the properties; `moveItem` is a helper that returns the list after a move.'],
       themes: ['اختر المظهر في التجربة أعلاه.', 'Choose the theme in the trial above.'],
       changes: ['لم يُنشر إصدار بعد، فلا تغييرات تُذكر.', 'No version has been released yet, so there are no changes to list.'],
-      serenity: ['لا تحتاج إلى إطار الإدارة. لوحة المهام في التطبيق مكتوبة بـ React وحدها.', 'It does not need the admin framework. The task board of the application is written in React alone.'],
       csharp: ['الخادم الذي يحفظ النقل خاص بكل سجل: يفحص الصلاحية والمرحلة ورقم الإصدار.', 'The server that saves a move belongs to each kind of record: it checks the right, the stage and the version.'],
     },
   },

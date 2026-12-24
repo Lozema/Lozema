@@ -80,6 +80,7 @@ export const SimpleTable: Example = ({ t, values }) => {
   return (
     <div className="grid-demo-stack">
       <div data-shows="ready selected"><Table key={JSON.stringify(values)} t={t} values={values} /></div>
+      <div data-shows="striped compact"><Tables.SimpleTable {...same} label={t('صفوف بلونين، متقاربة', 'Rows in two shades, close together')} hasCaption rows={ordersOf(t, 4)} striped density="compact" /></div>
       <div data-shows="loading"><Tables.SimpleTable {...same} label={t('جارٍ التحميل', 'Loading')} hasCaption rows={[]} busy /></div>
       <div data-shows="empty"><Tables.SimpleTable {...same} label={t('بلا طلبات', 'Without orders')} hasCaption rows={[]} /></div>
       <div data-shows="error"><Tables.SimpleTable {...same} label={t('تعذر التحميل', 'It failed')} hasCaption rows={[]} error={t('تعذر تحميل الطلبات.', 'The orders could not be loaded.')} onRetry={() => showToast(t('أُعيد الطلب', 'Asked again'))} /></div>
@@ -91,6 +92,10 @@ export const Pager: Sample = () => {
   const [at, setAt] = useState<Tables.PageOf>({ page: 2, pageSize: 25 });
   return <Tables.Pager page={at.page} pageSize={at.pageSize} total={830} sizes={[25, 50, 100]} onChange={setAt} />;
 };
+
+export const PagerFirst: Sample = () => <Tables.Pager page={1} pageSize={25} total={830} onChange={() => {}} />;
+
+export const PagerLast: Sample = () => <Tables.Pager page={34} pageSize={25} total={830} onChange={() => {}} />;
 
 /* ---------- what a person does with a list ---------- */
 export const ColumnChooser: Sample = ({ t }) => {
@@ -143,6 +148,10 @@ export const ChosenBarScopes: Sample = ({ t }) => (
   </>
 );
 
+export const ChosenBarRunning: Sample = ({ t }) => (
+  <Panels.ChosenBar count={42} scope="all" total={42} onNone={() => {}} progress={{ done: 17, of: 42 }}><L.Button>{t('شحن', 'Ship')}</L.Button></Panels.ChosenBar>
+);
+
 export const ChosenProblems: Sample = ({ t }) => {
   const [isOpen, setOpen] = useState(true);
   const problems = [
@@ -185,6 +194,18 @@ export const ExportDialog: Sample = ({ t }) => {
     </>
   );
 };
+
+/** The file takes long. The person can stop it. */
+export const ExportSlow: Sample = ({ t }) => (
+  <Panels.ExportDialog open onClose={() => {}} rows={{ page: 25, all: 830 }} columns={[{ id: 'code', title: t('الطلب', 'Order') }, { id: 'total', title: t('الإجمالي', 'Total') }]} shown={['code', 'total']}
+    onExport={() => new Promise(() => {})} />
+);
+
+/** The reason is shown, and what was chosen stays. */
+export const ExportFails: Sample = ({ t }) => (
+  <Panels.ExportDialog open onClose={() => {}} rows={{ page: 25, all: 830 }} columns={[{ id: 'code', title: t('الطلب', 'Order') }, { id: 'total', title: t('الإجمالي', 'Total') }]} shown={['code', 'total']}
+    onExport={() => Promise.reject(new Error(t('الخادم لا يرد الآن.', 'The server does not answer now.')))} />
+);
 
 export const ExportButton: Sample = ({ t }) => {
   const props = () => ({

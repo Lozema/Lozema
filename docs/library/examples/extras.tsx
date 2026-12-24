@@ -10,7 +10,7 @@ export const extras: Example = t => (
     <h1>{t('مكونات إضافية', 'More components')}</h1>
     <Part title={t('التقييم', 'Rating')}><Rating t={t} /></Part>
     <Part title={t('التوقيع', 'Signature')} wide><SignaturePad t={t} /></Part>
-    <Part title={t('اختيار سجل أو إضافته', 'Lookup with a new record')} wide><div className="lib-form"><LookupCreate t={t} /></div></Part>
+    <Part title={t('اختيار سجل أو إضافته', 'Lookup with a new record')} wide><div className="lib-form"><LookupCreate t={t} values={{}} /></div></Part>
     <Part title={t('عارض الصور', 'Image carousel')} wide><ImageCarousel t={t} /></Part>
     <Part title={t('الخريطة', 'Map')} wide><MapView t={t} /></Part>
     <Part title={t('مفتاح الرسم والرسم المصغّر', 'Chart legend and sparkline')} wide><ChartLegend t={t} /><Sparkline t={t} /></Part>

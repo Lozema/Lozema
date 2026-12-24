@@ -52,6 +52,32 @@ const grid = new LocalOrdersGrid({ element: '#orders', filters: { q: '', status:
 grid.view.setItems([{ id: 1, code: 'LZ-1', customer: '${t('منى الحربي', 'Mona Alharbi')}', status: '${t('جديد', 'New')}', total: 250 }], true);
 `;
 
+/** A list of the framework as a React component. `more` stands where the list was made, `states` and `above` belong to what React draws above it. */
+const inReact = ({ imports, states = '', more, above = '', row = 'interface Order { id: number; code: string; total: number }', type = 'ListGrid<Order, object, { filters: object }>' }) => `${imports}
+import type { ${type.split('<')[0]} } from '${type.startsWith('ListGrid') ? '@lozema/bridge/list-grid' : '@serenity-is/corelib'}';
+import { useEffect, useRef${states ? ', useState' : ''} } from 'react';
+
+${row}
+
+/* The list is a class of the framework, see the TypeScript code below. The property make is a function that stays the same: element => new OrdersGrid({ element, … }).
+   The list lives as long as the component. */
+export const Example = ({ make }: { make: (element: HTMLElement) => ${type} }) => {
+  const place = useRef<HTMLDivElement>(null);
+${states}  useEffect(() => {
+    const element = place.current!.appendChild(document.createElement('div'));
+    const list = make(element);
+${more}
+    return () => { list.destroy(); element.remove(); };
+  }, [make]);
+  return ${above ? `(
+    <>
+${above}
+      <div ref={place} />
+    </>
+  )` : '<div ref={place} />'};
+};
+`;
+
 const table = lang => {
   const t = wordsIn(lang);
   return `import { SimpleTable, type TableColumn } from '@lozema/react/simple-table';
@@ -135,7 +161,21 @@ export const Example = ({ list }: { list: ListGrid<object, Filters, { filters: F
     csharp: () => inOrders('ListResponse<OrderRow>> List('),
   },
   GridSelection: {
-    serenity: lang => `import { hearRowMenu } from '@lozema/bridge/list-parts';
+    react: lang => inReact({
+      imports: `import { ChosenBar } from '@lozema/react/grid-panels';
+import { Button } from '@lozema/react';
+import { GridRowSelectionMixin } from '@serenity-is/corelib';`,
+      states: `  const [count, setCount] = useState(0);
+  const selection = useRef<GridRowSelectionMixin>(null);
+`,
+      more: `    selection.current = new GridRowSelectionMixin(list);
+    selection.current.onSelectionChanged.subscribe(chosen => setCount(chosen.count));`,
+      above: `      <ChosenBar count={count} onNone={() => selection.current?.resetCheckedAndRefresh()}>
+        <Button onClick={() => { /* Send selection.current.getSelectedKeys() to the server. */ }}>${wordsIn(lang)('شحن', 'Ship')}</Button>
+      </ChosenBar>`,
+    }),
+    serenity: lang => `import { chooseWithArrows } from '@lozema/bridge/list-keys';
+import { hearRowMenu } from '@lozema/bridge/list-parts';
 import { GridRowSelectionMixin } from '@serenity-is/corelib';
 import type { OrdersGrid } from './OrdersGrid';
 
@@ -146,6 +186,8 @@ export const boxes = GridRowSelectionMixin.createSelectColumn({ nameFormat: () =
 export const chooseRows = (list: OrdersGrid, tell: (count: number, onPage: number) => void) => {
   const selection = new GridRowSelectionMixin(list);
   selection.onSelectionChanged.subscribe(({ count, onPage }: { count: number; onPage: number }) => tell(count, onPage));
+  /* Shift with the arrows takes the rows along. The options of the list have enableCellNavigation: true. */
+  chooseWithArrows(list, selection);
   hearRowMenu(list, ({ row, at, back }) => { /* Show RowMenu for the row at this place. */ });
   return selection;
 };
@@ -153,9 +195,15 @@ export const chooseRows = (list: OrdersGrid, tell: (count: number, onPage: numbe
     csharp: () => `// Each record by itself: one that is refused does not hold up the others.\n// Whole: examples/Lozema.Admin/Modules/Sales/Products/ProductEndpoint.cs\npublic sealed class ProductFailure\n{\n    public int ProductId { get; set; }\n    public string? Message { get; set; }\n}\n\npublic sealed class ChangedResponse : ServiceResponse\n{\n    public List<int> Changed { get; set; } = [];\n    public List<ProductFailure> Failed { get; set; } = [];\n}\n`,
   },
   GridTotals: {
+    react: lang => inReact({
+      imports: `import { showTotals } from '@lozema/bridge/list-parts';`,
+      more: `    /* The options of the list have showFooterRow: true. Without read, the rows of the page are added up. */
+    showTotals(list, { label: '${wordsIn(lang)('إجمالي هذه الصفحة', 'Total of this page')}', columns: { total: sum => sum.toFixed(2) } });`,
+    }),
     serenity: lang => {
       const t = wordsIn(lang);
-      return `import { showTotals, withTotals } from '@lozema/bridge/list-parts';
+      return `import { reachTotals } from '@lozema/bridge/list-keys';
+import { showTotals, withTotals } from '@lozema/bridge/list-parts';
 import { serviceCall, type ServiceResponse } from '@serenity-is/corelib';
 import type { OrdersGrid } from './OrdersGrid';
 
@@ -170,6 +218,8 @@ export const addTotals = (list: OrdersGrid) => {
       return { total: Total };
     },
   });
+  /* When the arrows go from cell to cell, they go on to the totals. */
+  reachTotals(list);
   /* The total of each group, in its own line. */
   list.groupBy([{
     field: 'status',
@@ -181,6 +231,17 @@ export const addTotals = (list: OrdersGrid) => {
     csharp: () => inOrders(' Sum('),
   },
   GridDetails: {
+    react: () => inReact({
+      imports: `import { openRows } from '@lozema/bridge/list-parts';`,
+      more: `    openRows<Order>(list, {
+      name: order => order.code,
+      render: async (order, row, signal) => {
+        const answer = await fetch(\`/orders/\${order.id}/lines\`, { signal });
+        if (!answer.ok) throw new Error(answer.statusText);
+        row.textContent = await answer.text();
+      },
+    });`,
+    }),
     serenity: lang => `import { openRows } from '@lozema/bridge/list-parts';
 import type { OrdersGrid } from './OrdersGrid';
 
@@ -200,6 +261,15 @@ export const openOrders = (list: OrdersGrid) =>
 `,
   },
   GridCards: {
+    react: () => inReact({
+      imports: `import { cardsOf, type RowCards } from '@lozema/bridge/list-parts';
+import { ViewSwitch, type ListView } from '@lozema/react/grid-panels';`,
+      states: `  const [view, setView] = useState<ListView>('table');
+  const cards = useRef<RowCards>(null);
+`,
+      more: `    cards.current = cardsOf(list, { title: 'code' });`,
+      above: `      <ViewSwitch value={view} onChange={next => { setView(next); cards.current?.show(next === 'cards'); }} />`,
+    }),
     serenity: () => `import { cardsOf } from '@lozema/bridge/list-parts';
 import type { OrdersGrid } from './OrdersGrid';
 
@@ -213,6 +283,11 @@ export const showAsCards = (list: OrdersGrid, isOn: boolean) => {
 `,
   },
   LongGrid: {
+    react: () => inReact({
+      imports: `import { loadWhileScrolling } from '@lozema/bridge/rows';`,
+      more: `    /* The list has no pager: usePager() returns false. */
+    loadWhileScrolling(list, { size: 200 });`,
+    }),
     serenity: lang => `import { loadWhileScrolling } from '@lozema/bridge/rows';
 ${classOf(wordsIn(lang), `
   protected override usePager() { return false; }
@@ -222,6 +297,18 @@ ${classOf(wordsIn(lang), `
   }`)}`,
   },
   GridEditing: {
+    react: () => inReact({
+      imports: `import { editCells } from '@lozema/bridge/rows';`,
+      more: `    /* The options of the list have enableCellNavigation: true. */
+    editCells(list, {
+      columns: { total: { kind: 'number', required: true, decimals: 2, min: 0 } },
+      /* Returns what was refused. It stays in its cell with the reason. */
+      onSave: async changes => {
+        const answer = await fetch('/orders/totals', { method: 'POST', body: JSON.stringify(changes) });
+        return answer.ok ? [] : changes.map(({ id }) => ({ id, message: answer.statusText }));
+      },
+    });`,
+    }),
     serenity: lang => {
       const t = wordsIn(lang);
       return `import { editCells } from '@lozema/bridge/rows';
@@ -246,6 +333,14 @@ ${whole('Modules/Sales/Products/writePrices.ts')}`;
     },
   },
   TreeGrid: {
+    react: () => inReact({
+      row: 'interface Category { id: number; parent?: number; name: string }',
+      type: 'EntityGrid<Category>',
+      imports: `import { adaptTree } from '@lozema/bridge/rows';
+import { TreeGridMixin } from '@serenity-is/corelib';`,
+      more: `    new TreeGridMixin<Category>({ grid: list, getParentId: category => category.parent, toggleField: 'name', initialCollapse: () => false });
+    adaptTree(list);`,
+    }).replaceAll('OrdersGrid', 'CategoriesGrid'),
     serenity: () => `import { adaptTree } from '@lozema/bridge/rows';
 import { TreeGridMixin, type EntityGrid } from '@serenity-is/corelib';
 

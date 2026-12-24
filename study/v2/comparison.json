@@ -5256,7 +5256,7 @@
    "test": "says clearly if only this page or all results are chosen"
   },
   "specification": "study/v1/results/component-specs/data-grid.md",
-  "build": "part",
+  "build": "whole",
   "code": [
    "src/Lozema.Bridge/list-grid.ts",
    "src/Lozema.React/grid-tools/ChosenBar.tsx"
@@ -5305,14 +5305,7 @@
     "href": "https://demo.serenity.is/Samples/Selection"
    }
   ],
-  "gaps": [
-   {
-    "severity": "medium",
-    "work": "DS-07",
-    "text": "In the main grid Shift with the arrows does not choose more rows, as the specification asks. In the simple table it does",
-    "ar": "لا يزيد Shift مع الأسهم الاختيار في الجدول الرئيسي كما تطلب المواصفة، ويعمل ذلك في الجدول البسيط"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -5595,7 +5588,7 @@
    "test": "says whether the total covers the page or all results"
   },
   "specification": "study/v1/results/component-specs/data-grid.md",
-  "build": "part",
+  "build": "whole",
   "code": [
    "src/Lozema.Bridge/rows/totals.ts"
   ],
@@ -5619,14 +5612,7 @@
     "href": "https://demo.serenity.is/Samples/Grouping"
    }
   ],
-  "gaps": [
-   {
-    "severity": "low",
-    "work": "DS-07",
-    "text": "The arrow keys do not go from the last row to the totals, as the specification asks. A screen reader reaches them as text",
-    "ar": "لا تنتقل الأسهم من آخر صف إلى الإجماليات كما تطلب المواصفة، ويصل إليها قارئ الشاشة كنص"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {

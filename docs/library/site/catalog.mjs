@@ -32,7 +32,7 @@ const own = [
     part('Print', 'الطباعة', 'Print', 'الصفحة على الورق: بلا قوائم ولا أزرار، وبخلفية بيضاء في كل مظهر، وبكل صفوف الجدول. يحتاج إلى ملف lozema-print.css.', 'The page on paper: without menus and buttons, white in every theme, and with all rows of a list. Needs the file lozema-print.css.', [
       row('.lz-no-print', 'class', 'لا يظهر على الورق.', 'Does not appear on paper.'),
       row('media="print"', 'attribute', 'على رابط الملف، فلا يؤخر عرض الصفحة.', 'On the link to the file, so that it does not hold up the page.'),
-    ]),
+    ], [control('paper', 'boolean', false, 'على الورق', 'On paper', { still: false }), control('marked', 'boolean', true, 'الملاحظة لا تُطبع: lz-no-print', 'The note is not printed: lz-no-print', { still: false })]),
     part('LozemaProvider', 'لغة الصفحة', 'Language of the page', 'يخبر كل المكونات بلغة القارئ وأرقامه وتقويمه.', 'Tells every component the language, digits and calendar of the reader.'),
   ] },
   { id: 'pages', icon: 'file', from: '@lozema/react', ar: 'رأس الصفحة والتبويبات', en: 'Page head and tabs', tests: ['tabs'], parts: [
@@ -77,7 +77,7 @@ const own = [
     part('LookupCreate', 'اختيار سجل أو إضافته', 'Lookup with a new record', 'قائمة بحث مع زر يفتح نافذة لإضافة سجل ناقص، ثم يختاره.', 'A combobox with a button that opens a dialog for a missing record and then chooses it.', [
       row('create.label', 'string', 'اسم الزر، ويذكر السجل: «إضافة عميل».', 'The name of the button. It names the record: “Add customer”.', { required: true }),
       row('create.run', '(typed: string) => Promise<ComboItem | null>', 'يفتح نافذتك بما كُتب، ثم يعيد السجل الجديد ليُختار، أو null إن أُلغيت.', 'Opens your dialog with what was typed, then gives back the new record, which is chosen, or null after a cancel.', { required: true, event: true }),
-    ]),
+    ], [control('noPermission', 'boolean', false, 'بلا صلاحية الإضافة', 'Without the permission to add')]),
     part('MultiSelect', 'اختيار متعدد', 'Multi-select', 'عدة اختيارات من قائمة طويلة.', 'Several choices from a long list.'),
   ] },
   { id: 'dates', icon: 'calendar', from: '@lozema/react', ar: 'التاريخ والوقت', en: 'Date and time', tests: ['dates'], parts: [

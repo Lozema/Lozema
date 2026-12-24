@@ -69,7 +69,7 @@ Stream: Library site. Waits for: DS-01.
 | **DS-04.3** Sections of the site beside the components | Every section of the order has a page, in both languages<br>Breadcrumbs, table of contents and a link to each section | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 | **DS-04.4** The 30 parts of a component page | Each part is there or its absence is explained | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 
-- DS-04.4: 19 of the 128 entries with a counterpart in the framework have no example of it yet, see DS-06.3.
+- DS-04.4: 2 of the 128 entries with a counterpart in the framework have no example of it yet, see DS-06.3.
 
 ## DS-05 Universal Playground
 
@@ -93,7 +93,7 @@ Stream: Library site. Waits for: DS-04.
 | **DS-06.3** Interfaces for the framework and for C# | Every published example compiles | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 
 - DS-06.2: No property is marked as deprecated or with a version, because nothing has been released. The table shows both as soon as the comment in the source has them.
-- DS-06.3: 44 of the 172 entries have no counterpart in the framework. They are listed on the coverage page, each with its reason, and a test compares the list with the integration map of the study. The measure asks for the other 128, at the start too: 109 have an example. Open: 16 entries without a page yet, focus ring, rich text and image viewer.
+- DS-06.3: 44 of the 172 entries have no counterpart in the framework. They are listed on the coverage page, each with its reason, and a test compares the list with the integration map of the study. The measure asks for the other 128, at the start too: 126 have an example. Open: pagination and the Kanban board, see DS-07 and DS-13.
 
 ## DS-07 Data Grid completion
 
