@@ -44,7 +44,7 @@ export const usage = {
     responsive: ['واحدة على كل الشاشات.', 'The same on all screens.'], performance: ['حرّك translate وopacity ما أمكن، فهما لا يعيدان ترتيب الصفحة.', 'Move with translate and opacity where you can: they do not arrange the page anew.'],
     right: [['اكتب المدة بالمتغير دائمًا، فتتوقف الحركة وحدها عند من لا يريدها.', 'Always write the duration as a token, so that motion stops by itself for people who do not want it.']], wrong: [['لا تجعل القارئ ينتظر نهاية حركة ليكمل عمله.', 'Do not make a reader wait for the end of a movement.']],
     limits: [['لا توجد حركة عند الخروج: ما يُغلق يختفي فورًا.', 'Nothing moves when it leaves: what is closed is gone at once.']],
-    near: 'Dialog SidePanel Spinner Skeleton', omit: { ...omit, looks: ['الحركة تُرى أثناء حدوثها فقط. اضغط زر المثال الحي لتراها، والمدد في جدول الخصائص.', 'Motion is seen only while it happens. Press the button of the live example. The durations stand in the table of properties.'] },
+    near: 'Dialog SidePanel Spinner Skeleton', omit,
   },
   LayoutGrid: {
     when: ['لوضع بطاقات أو أقسام بجانب بعضها في صفحة.', 'To put cards or sections of a page beside each other.'],

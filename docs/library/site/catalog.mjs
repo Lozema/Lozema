@@ -2,7 +2,9 @@
    A part is: name in code, Arabic name, English name, Arabic use, English use. Its example is the constant of the same name in samples.tsx. */
 import { fromGroups } from './read-groups.mjs';
 
-const part = (name, ar, en, useAr, useEn, api) => ({ name, ar, en, use: { ar: useAr, en: useEn }, ...(api ? { api } : {}) });
+const part = (name, ar, en, useAr, useEn, api, controls) => ({ name, ar, en, use: { ar: useAr, en: useEn }, ...(api ? { api } : {}), ...(controls ? { controls } : {}) });
+/* What the playground changes where the example is no component with properties. It stands in play.tsx. `still: false` for what only a press shows. */
+const control = (name, kind, start, ar, en, more = {}) => ({ name, kind, start, words: [ar, en], ...more });
 /* What the types of the component of that name do not hold: a token, a class or an option of a function. */
 const row = (name, type, ar, en, more = {}) => ({ name, type, words: [ar, en], ...more });
 const token = (name, type, initial, ar, en) => row(name, type, ar, en, { initial });
@@ -16,7 +18,7 @@ const own = [
       token('--lozema-accent', 'color', '#138296', 'لون المظهر، للزر الرئيسي وما اختير.', 'The color of the theme, for the main button and what is chosen.'),
       token('--lozema-success-text, -danger-text', 'color', '#387010, #cc0b3a', 'نص النجاح ونص الخطأ. لكل حالة أيضًا خلفية وحد.', 'Text for success and for an error. Each state has a background and a border too.'),
       row('data-lz-theme', 'string', 'على html أو أي جزء من الصفحة: اسم المظهر الذي تؤخذ منه القيم. القيم هنا من مظهر haly.', 'On html or any part of a page: the theme that the values come from. Those here are of the theme haly.'),
-    ]),
+    ], [control('role', 'choice', 'success', 'الدور', 'Role', { values: ['success', 'info', 'warning', 'danger'] })]),
     part('Typography', 'الخطوط والنصوص', 'Typography', 'أحجام النص وأوزانه، والنص المختلط بين العربية والإنجليزية، والأرقام.', 'Sizes and weights of text, mixed Arabic and English text, and numbers.', [
       token('--lozema-font', 'font-family', 'Poppins, "IBM Plex Sans Arabic"', 'الخطان معًا. يأخذ كل حرف الخط الذي فيه لغته.', 'Both typefaces. Each letter takes the one that has its script.'),
       token('--lozema-body-size', 'length', '0.875rem', 'حجم النص المعتاد.', 'The usual size of text.'),
@@ -25,16 +27,13 @@ const own = [
       row('.lz-num', 'class', 'رقم أو تاريخ: أرقام بعرض واحد، ولا تقلب ترتيب الجملة.', 'A number or a date: digits of one width that do not turn the sentence around.'),
       row('.lz-ltr', 'class', 'ما يُكتب من اليسار دائمًا، مثل هاتف أو رمز.', 'What always runs from left to right, such as a phone number or a code.'),
       row('.lz-small, .lz-muted', 'class', 'سطر أصغر، وسطر أخف.', 'A smaller line, and a quieter one.'),
-    ]),
+    ], [control('text', 'string', '', 'النص', 'Text', { still: false })]),
     part('Icon', 'الأيقونات', 'Icons', 'تنعكس الأيقونات التي تشير إلى اتجاه في العربية وحدها.', 'Icons that point somewhere turn around in Arabic by themselves.'),
     part('Print', 'الطباعة', 'Print', 'الصفحة على الورق: بلا قوائم ولا أزرار، وبخلفية بيضاء في كل مظهر، وبكل صفوف الجدول. يحتاج إلى ملف lozema-print.css.', 'The page on paper: without menus and buttons, white in every theme, and with all rows of a list. Needs the file lozema-print.css.', [
       row('.lz-no-print', 'class', 'لا يظهر على الورق.', 'Does not appear on paper.'),
       row('media="print"', 'attribute', 'على رابط الملف، فلا يؤخر عرض الصفحة.', 'On the link to the file, so that it does not hold up the page.'),
     ]),
     part('LozemaProvider', 'لغة الصفحة', 'Language of the page', 'يخبر كل المكونات بلغة القارئ وأرقامه وتقويمه.', 'Tells every component the language, digits and calendar of the reader.'),
-  ] },
-  { id: 'frame', icon: 'panel', from: '@lozema/core', ar: 'إطار الصفحة', en: 'Page frame', tests: ['shell', 'search'], parts: [
-    part('QuickSearch', 'البحث السريع', 'Quick search', 'يجد الصفحات والأوامر والسجلات بالعربية والإنجليزية.', 'Finds pages, commands and records in Arabic and English.'),
   ] },
   { id: 'pages', icon: 'file', from: '@lozema/react', ar: 'رأس الصفحة والتبويبات', en: 'Page head and tabs', tests: ['tabs'], parts: [
     part('PageHeader', 'رأس الصفحة', 'Page header', 'عنوان الصفحة وحالتها وإجراءاتها.', 'The title of the page, its status and its actions.'),
@@ -110,7 +109,7 @@ const own = [
       row('options.tone', "'success' | 'info' | 'warning' | 'danger'", 'اللون والأيقونة. رسالة الخطأ تبقى حتى تُغلق.', 'The color and the icon. An error stays until it is closed.', { initial: "'success'" }),
       row('options.action', '{ text: string; run: () => void }', 'اختصار مثل التراجع. يجب أن يكون الفعل نفسه ممكنًا في مكان آخر.', 'A shortcut, such as Undo. The same must also be possible somewhere else on the page.'),
       row('options.duration', 'number', 'مدة البقاء بالمللي ثانية.', 'How long it stays, in milliseconds.', { initial: '6000' }),
-    ]),
+    ], [control('tone', 'choice', 'success', 'اللون', 'Tone', { values: ['success', 'info', 'warning', 'danger'], still: false }), control('text', 'string', '', 'النص', 'Text', { still: false }), control('undo', 'boolean', false, 'زر التراجع', 'A button that undoes', { still: false })]),
     part('PopoverButton', 'النافذة الصغيرة', 'Popover', 'خيارات قليلة قرب الزر الذي يفتحها.', 'A few options near the button that opens them.'),
     part('ProgressBar', 'شريط التقدم', 'Progress bar', 'عمل جارٍ تُعرف نسبة ما تم منه.', 'Work in progress with a known share done.'),
     part('Spinner', 'مؤشر الانتظار', 'Spinner', 'انتظار قصير لا تُعرف مدته.', 'A short wait of unknown length.'),

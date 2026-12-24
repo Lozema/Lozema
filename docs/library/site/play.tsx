@@ -5,8 +5,40 @@ import * as L from '@lozema/react';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
 import { useState } from 'react';
-import type { Sample } from './samples';
+import type { Example, Sample } from './samples';
 
+/* ---------- with controls of their own, see `control` in catalog.mjs ---------- */
+export const Colors: Example = ({ t, values }) => <p className="site-role" data-role={values['role']}><strong>{t('حالة الطلب', 'State of the order')}</strong> {t('الخلفية والنص من دور واحد.', 'Background and text come from one role.')}</p>;
+
+export const Typography: Example = ({ t, values }) => {
+  const text = String(values['text'] || t('طلب شركة النور رقم 1007 (ABC)', 'Order 1007 of Al Noor (شركة النور)'));
+  return <><h2><bdi>{text}</bdi></h2><h3><bdi>{text}</bdi></h3><p><bdi>{text}</bdi></p><p className="lz-small lz-muted"><bdi>{text}</bdi></p><p><code>{text}</code></p></>;
+};
+
+export const Toasts: Example = ({ t, values }) => (
+  <L.Button onClick={() => void L.showToast(String(values['text'] || t('حُفظ الطلب', 'The order is saved')), { tone: values['tone'] as 'success', ...(values['undo'] ? { action: { text: t('تراجع', 'Undo'), run: () => {} } } : {}) })}>{t('إظهار الرسالة', 'Show the message')}</L.Button>
+);
+
+/* ---------- navigation inside a page ---------- */
+export const VerticalTabs: Example = ({ t, values }) => {
+  const [open, setOpen] = useState('general');
+  return <L.Tabs vertical label={t('الإعدادات', 'Settings')} selected={open} onSelect={setOpen} items={[
+    { id: 'general', label: t('عام', 'General'), content: t('العملة ولغة التقارير', 'Currency and language of the reports') },
+    { id: 'returns', label: t('المرتجعات', 'Returns'), count: 2, content: t('مدة الإرجاع', 'Days to return') },
+    { id: 'mail', label: t('البريد', 'Mail'), errors: Number(values['errors']), content: t('عنوان المرسل', 'Address of the sender') },
+    { id: 'payment', label: t('الدفع', 'Payment'), disabled: Boolean(values['off']), content: t('طرق الدفع', 'Ways to pay') },
+  ]} />;
+};
+
+export const Link: Example = ({ t, values }) => {
+  const text = String(values['text'] || t('تفاصيل الطلب', 'Details of the order'));
+  if (values['kind'] === 'unavailable') return <p><span className="lz-muted">{text}: {t('متاحة بعد الشحن', 'available after shipping')}</span></p>;
+  if (values['kind'] === 'file') return <p><a href="#file" download><L.Icon name="download" /> {text} ({t('PDF، 120 كيلوبايت', 'PDF, 120 KB')})</a></p>;
+  if (values['kind'] === 'new window') return <p><a href="#outside" target="_blank" rel="noreferrer">{text} ({t('يفتح في نافذة جديدة', 'opens in a new window')})</a></p>;
+  return <p>{t('اقرأ', 'Read the')} <a href="#order">{text}</a> {t('قبل التأكيد.', 'before you confirm.')}</p>;
+};
+
+/* ---------- one component each ---------- */
 export const Button: Sample = ({ t }) => <L.Button variant="main">{t('حفظ', 'Save')}</L.Button>;
 
 export const IconButton: Sample = ({ t }) => <L.IconButton icon="bell" label={t('الإشعارات', 'Notices')} />;

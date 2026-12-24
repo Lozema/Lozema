@@ -7,6 +7,8 @@ export interface Property {
   required: boolean;
   initial?: string;
   words: string;
+  /** Seen only after a press, so no still picture of it is drawn. */
+  still?: false;
   /** How it is written in one of the examples of the page. */
   example?: string;
   /** What a handler is given, and what it should return. */

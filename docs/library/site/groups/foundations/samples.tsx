@@ -15,7 +15,7 @@ function Step({ step }: { step: string }) {
   return <li><code className="lz-ltr">{name}</code><div ref={paint} className="fnd-bar" /></li>;
 }
 export const Spacing: Example = ({ t, values }) => (
-  <div data-density={String(values['density'])}>
+  <div data-density={String(values['density'])} data-shows={String(values['density'])}>
     <ul className="fnd-steps" aria-label={t('درجات المسافات', 'Steps of space')}>{steps.map(step => <Step key={step} step={step} />)}</ul>
     <div className="fnd-form">
       <Field label={t('اسم المنتج', 'Name of the product')}><TextInput defaultValue={t('كرسي مكتب', 'Office chair')} /></Field>
@@ -30,14 +30,14 @@ export const Elevation: Example = ({ t, values }) => (
   <ul className="fnd-levels" aria-label={values['show'] === 'corners' ? t('الحواف', 'Corners') : t('المستويات', 'Levels')}>
     {values['show'] === 'corners'
       ? ['sm', 'md', 'lg', 'full'].map(size => <li key={size} className={`fnd-level fnd-flat fnd-corner-${size}`}><code className="lz-ltr">--lozema-radius-{size}</code></li>)
-      : levels.map(([id, ar, en, token]) => <li key={id} className={`fnd-level fnd-${id}`}><strong>{t(ar, en)}</strong><code className="lz-ltr">--lozema-{token}</code></li>)}
+      : levels.map(([id, ar, en, token]) => <li key={id} className={`fnd-level fnd-${id}`} data-shows={id === 'flat' ? 'flat' : id === 'card' ? 'raised' : 'overlay'}><strong>{t(ar, en)}</strong><code className="lz-ltr">--lozema-{token}</code></li>)}
   </ul>
 );
 
-export const Motion: Example = ({ t }) => {
+export const Motion: Example = ({ t, values }) => {
   const [isMoved, setMoved] = useState(false);
   return (
-    <div className={isMoved ? 'fnd-moved' : undefined}>
+    <div className={`${isMoved ? 'fnd-moved' : ''}${values['reduced'] ? ' fnd-still' : ''}`} data-shows={values['reduced'] ? 'reduced' : 'normal'}>
       <Button onClick={() => setMoved(now => !now)}>{t('حرّك', 'Move')}</Button>
       <div className="fnd-moves">
         {[['fast', 'fnd-fast'], ['base', ''], ['slow', 'fnd-slow']].map(([name, own]) => <div key={name}><code className="lz-ltr">--lozema-motion-{name}</code><div className="fnd-track"><div className={`fnd-runner ${own}`} /></div></div>)}
@@ -52,7 +52,7 @@ export const LayoutGrid: Example = ({ t, values }) => {
   if (values['layout'] === 'columns') return <div className={cols}>{Array.from({ length: 12 }, (_, i) => <div key={i} className="fnd-place lz-span-1"><bdi className="lz-num">{i + 1}</bdi></div>)}</div>;
   const equal = values['layout'] === 'equal';
   return (
-    <div className={values['fixed'] ? `lz-container` : undefined}>
+    <div className={values['fixed'] ? `lz-container` : undefined} data-shows={values['fixed'] ? 'fixed' : 'fluid'}>
       <div className={cols}>
         {equal
           ? [t('المبيعات', 'Sales'), t('الطلبات', 'Orders'), t('المرتجعات', 'Returns'), t('العملاء', 'Customers')].map(name => <section key={name} className="lz-card fnd-place lz-span-6 lz-wide-span-3"><h3>{name}</h3></section>)
@@ -79,10 +79,13 @@ export const ThemeProvider: Example = ({ t, values }) => {
   );
 };
 
-export const FocusRing: Example = ({ t }) => (
-  <div className="fnd-rings">
-    <div className="fnd-ring"><p>{t('عادية', 'Usual')}</p><Button>{t('حفظ', 'Save')}</Button><a href="#focus">{t('تفاصيل', 'Details')}</a></div>
-    <div className="fnd-ring fnd-on-dark"><p>{t('على خلفية داكنة', 'On a dark surface')}</p><button type="button" className="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" aria-label={t('بحث', 'Search')}><Icon name="search" /></button></div>
-    <div className="fnd-ring"><p>{t('داخل الحد، حيث يُقص ما في الخارج', 'Inside the edge, where the outside is cut off')}</p><ul className="fnd-inside"><li><button type="button" className="lz-item">{t('الطلبات', 'Orders')}</button></li><li><button type="button" className="lz-item">{t('المنتجات', 'Products')}</button></li></ul></div>
-  </div>
-);
+export const FocusRing: Example = ({ t, values }) => {
+  const isShown = (surface: string) => values['surface'] === surface || values['surface'] === 'all';
+  return (
+    <div className="fnd-rings">
+      {isShown('page') ? <div className="fnd-ring" data-shows="default"><p>{t('عادية', 'Usual')}</p><Button>{t('حفظ', 'Save')}</Button><a href="#focus">{t('تفاصيل', 'Details')}</a></div> : null}
+      {isShown('dark') ? <div className="fnd-ring fnd-on-dark" data-shows="on-dark"><p>{t('على خلفية داكنة', 'On a dark surface')}</p><button type="button" className="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" aria-label={t('بحث', 'Search')}><Icon name="search" /></button></div> : null}
+      {isShown('inside') ? <div className="fnd-ring" data-shows="inset"><p>{t('داخل الحد، حيث يُقص ما في الخارج', 'Inside the edge, where the outside is cut off')}</p><ul className="fnd-inside"><li><button type="button" className="lz-item">{t('الطلبات', 'Orders')}</button></li><li><button type="button" className="lz-item">{t('المنتجات', 'Products')}</button></li></ul></div> : null}
+    </div>
+  );
+};
