@@ -37,7 +37,7 @@ Counted again one by one, it is **116**. LZ-NAV-01 (frame of the application) an
 
 "Built" comes from reading the code against the specification. It does not say that the library documents the entry, nor that every state was seen working. Those are measured apart, and no single percentage is made of them.
 
-The library counts eighteen measures from itself at every build and shows them on its page `coverage.html`, with every entry and what it lacks. How each is counted stands beside it there and in `docs/library/site/coverage/measure.mjs`; the numbers of the start are in `start.json` beside it. `pnpm check:coverage` fails when more is missing than `floor.json` allows. Whoever closes something runs `pnpm coverage:floor`, so that it stays closed.
+The library counts eighteen measures from itself at every build and shows them on its page `coverage.html`, with every entry and what it lacks. How each is counted stands beside it there and in `docs/library/site/completeness/measure.mjs`; the numbers of the start are in `start.json` beside it. `pnpm check:coverage` fails when more is missing than `floor.json` allows. Whoever closes something runs `pnpm coverage:floor`, so that it stays closed.
 
 ## Since the last audit
 
@@ -52,6 +52,6 @@ The audit of 2026-12-24 looked at 2541141. Until 0cc653b only two things reached
 | Tokens and theme editor | DS-10, 15, 16 | `src/Lozema.Core/tokens/` and `themes/`, `docs/theme-editor/` |
 | Shell and page patterns | DS-09, 13 | `docs/library/site/groups/shell/` and `patterns/` |
 | Packages and guides | DS-18, 19 | `docs/guides/`, README and the other files at the top |
-| Program | DS-00 to 03, 17, 20, 21, 22 | `docs/design-system/`, `study/v2/`, `docs/library/site/coverage/` |
+| Program | DS-00 to 03, 17, 20, 21, 22 | `docs/design-system/`, `study/v2/`, `docs/library/site/completeness/` |
 
 Each stream changes the state of its own tasks in `backlog/`, and removes a gap from `study/v2/entries.mjs` in the same pull request that closes it.

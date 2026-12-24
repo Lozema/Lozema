@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openTypes } from './api.mjs';
-import { coverageOf } from './coverage/coverage.mjs';
+import { coverageOf } from './completeness/coverage.mjs';
 import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
 import { covers, otherNames } from './names.mjs';

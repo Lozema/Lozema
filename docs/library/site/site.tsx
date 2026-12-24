@@ -5,7 +5,7 @@ import { ThemeEditor } from '../../theme-editor/ThemeEditor';
 import { Code } from './Code';
 import { exampleOf } from './example-of';
 import type { PartData } from './page-data';
-import { Dashboard, type CoverageData } from './coverage/Dashboard';
+import { Dashboard, type CoverageData } from './completeness/Dashboard';
 import { PartPage } from './PartPage';
 import { Stage } from './Stage';
 import { watch } from './tried';
