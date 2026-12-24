@@ -26,6 +26,8 @@ public sealed class TaskFilter
     public string? RecordId { get; set; }
     /// <summary>Own fields, see <see cref="TaskFieldQuery"/>. Every one has to hold.</summary>
     public List<TaskFieldFilter>? Fields { get; set; }
+    /// <summary>The tasks behind a report or one of its numbers, see <see cref="TaskReports"/>. It says itself what it does with the archive.</summary>
+    public TaskReportFilter? Report { get; set; }
     /// <summary>What somebody typed, with conditions such as status:open, see <see cref="TaskSearch"/>. ContainsText holds plain words only.</summary>
     public string? Query { get; set; }
 }
@@ -122,7 +124,7 @@ public interface ITaskListHandler : IListHandlerAsync<TaskRow>
 /// The one list of tasks behind every page, count, search and file. It holds only what the actor may see, and names of a project, of the
 /// task above and the numbers of subtasks only as far as the actor may see those. A filter or an order by such a field asks the same value.
 /// </summary>
-public sealed partial class TaskListHandler(IRequestContext context, TaskActors actors, TaskSearch search, TimeProvider clock) : SearchListHandler<TaskRow>(context), ITaskListHandler
+public sealed partial class TaskListHandler(IRequestContext context, TaskActors actors, TaskSearch search, TaskReports reports, TimeProvider clock) : SearchListHandler<TaskRow>(context), ITaskListHandler
 {
     private static readonly TaskRow.RowFields F = TaskRow.Fields;
 
@@ -172,6 +174,8 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
         query.Where(TaskAccess.SeesTask(For, "T0"));
         foreach (var condition in Conditions(For, Filter, Request.TimeZone ?? TimeZone, clock.GetUtcNow(), "T0"))
             query.Where(condition);
+        foreach (var condition in Filter.Report is { } report ? reports.Conditions(For, report, Request.TimeZone ?? TimeZone) : [])
+            query.Where(condition);
         foreach (var condition in Searched.Conditions)
             query.Where(condition(query));
         if (Filter.Tags is { Count: > 0 } tags)
@@ -192,7 +196,8 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
     /// <summary>Those that need no text from the request. Counts and reports use them as well.</summary>
     internal static IEnumerable<string> Conditions(TaskActor actor, TaskFilter filter, string? timeZone, DateTimeOffset now, string alias)
     {
-        yield return $"""{alias}."ArchivedDate" IS {(filter.Archived == true ? "NOT NULL" : "NULL")}""";
+        if (filter.Report is null)
+            yield return $"""{alias}."ArchivedDate" IS {(filter.Archived == true ? "NOT NULL" : "NULL")}""";
         if (filter.Open is bool open)
             yield return $"""{alias}."State" {(open ? "NOT IN" : "IN")} ('{TaskState.Done}', '{TaskState.Cancelled}')""";
         if (filter.TopOnly)

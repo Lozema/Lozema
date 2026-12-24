@@ -9,6 +9,7 @@ A part of the free core, ordered by the owner on 2026-12-24. It needs no license
 | [architecture.md](architecture.md) | Parts, borders, who owns which folder, what is reused |
 | [database.md](database.md) | Tables, keys and what the database refuses by itself |
 | [api.md](api.md) | The services and what they answer |
+| [metrics.md](metrics.md) | Every report with its formula |
 | [permissions.md](permissions.md) | Rights, and who sees and changes what |
 | [integration.md](integration.md) | How a module makes its records something that tasks belong to, and how a part listens to changes |
 | [decisions.md](decisions.md) | What was assumed or decided without asking, and what other products do |

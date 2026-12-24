@@ -111,7 +111,7 @@ public sealed class TaskViewEndpoint(TaskActors actors, ITextLocalizer texts, Ti
             return [];
         // A handler keeps what it was asked, so each question gets one of its own.
         var handler = services.GetRequiredService<ITaskListHandler>();
-        handler.Filter = new() { Archived = filter.Archived };
+        handler.Filter = new() { Archived = filter.Archived, Report = filter.Report };
         return (await handler.ListAsync(connection, new ListRequest { Criteria = new Criteria(nameof(TaskRow.TaskId)).In(taskIds), Take = taskIds.Count, ExcludeTotalCount = true }, cancellationToken)).Entities;
     }
 }

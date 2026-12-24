@@ -30,6 +30,9 @@ public static class TaskServices
         services.AddSingleton<ITaskPlanPart, TaskFieldPlans>();
         services.AddSingleton<WorkflowDesk>();
         services.AddSingleton<ITaskListener, ReopeningRule>();
+        foreach (var report in StandardReports.All)
+            services.AddSingleton(report);
+        services.AddSingleton<TaskReports>();
         services.AddSingleton<ITaskRecordProvider, ProductRecords>();
         services.AddSingleton<ITaskRecordProvider, OrderRecords>();
     }
