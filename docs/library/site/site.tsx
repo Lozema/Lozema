@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { ThemeEditor } from '../../theme-editor/ThemeEditor';
 import { Code } from './Code';
 import { exampleOf } from './example-of';
+import { finder } from './find';
 import type { PartData } from './page-data';
 import { PartPage } from './PartPage';
 import { Stage } from './Stage';
@@ -35,4 +36,4 @@ for (const [at, pre] of [...document.querySelectorAll<HTMLElement>('.site-guide 
 }
 const editor = document.querySelector('[data-theme-editor]');
 if (editor) createRoot(editor).render(<ThemeEditor language={language} />);
-if (!stage) startShell();
+if (!stage) startShell({ search: finder(language, new URL('./', import.meta.url).href) });

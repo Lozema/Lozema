@@ -23,7 +23,7 @@ export function Properties({ data, t }: { data: PartData; t: (ar: string, en: st
           </thead>
           <tbody>
             {rows.map(one => (
-              <tr key={one.name}>
+              <tr key={one.name} id={`prop-${one.name}`}>
                 <th scope="row"><code className="lz-ltr">{one.name}</code>{one.required ? <span className="lz-muted lz-small"> {t('مطلوبة', 'required')}</span> : null}</th>
                 <td><code className="lz-ltr">{one.kind === 'choice' && one.values!.length < 9 ? one.values!.map(value => (typeof value === 'string' ? `'${value}'` : value)).join(' | ') : one.type}</code></td>
                 {hasInitial ? <td>{one.initial === undefined ? '' : <code className="lz-ltr">{one.initial}</code>}</td> : null}

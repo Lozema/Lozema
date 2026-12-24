@@ -266,6 +266,16 @@ ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2>
       fs.writeFileSync(path.join(out, lang, 'stage', `${one.name}.html`), stagePage({ one, lang, data }));
     }
   }
+  /* What the search finds, see find.ts. */
+  for (const lang of ['ar', 'en']) {
+    const other = lang === 'ar' ? 'en' : 'ar';
+    fs.writeFileSync(path.join(out, 'assets', `search-${lang}.json`), JSON.stringify({
+      pages: report.map(({ one }) => [one[lang], one[other], one.name, `${otherNames[one.name].join(' ')} ${one.group[lang]} ${one.group[other]}`, one.group[lang], `${one.name}.html`]),
+      guides: guides.flatMap(guide => [[guide.title[lang], guide.title[other], '', guide.name, '', `guides/${guide.name}.html`], ...guide.headings[lang].map(({ id, text }) => [text, '', '', '', guide.title[lang], `guides/${guide.name}.html#${id}`])]),
+      properties: report.flatMap(({ one, [lang]: found }) => (found.controls ?? found.properties).map(prop => [prop.name, '', one.name, `${one[lang]} ${one[other]}`, `${one[lang]}: ${prop.words.replaceAll('`', '')}`, `${one.name}.html#prop-${prop.name}`])),
+      texts: report.map(({ one, [lang]: { use, usage: said } }) => [one[lang], '', '', [use, said.when, said.not, said.reader, said.arabic].join(' ').replaceAll('`', ''), use, `${one.name}.html`]),
+    }));
+  }
   types.close();
   fs.writeFileSync(path.join(out, 'pages.json'), `${JSON.stringify({ version, pages: report.map(summaryOf) }, null, 1)}\n`);
   fs.writeFileSync(path.join(out, 'index.html'), `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${words.ar.title}</title><meta http-equiv="refresh" content="0;url=ar/index.html"><a href="ar/index.html">${words.ar.title}</a></html>\n`);

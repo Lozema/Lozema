@@ -382,3 +382,11 @@
 .site-frame:fullscreen > iframe {
   block-size: 100%;
 }
+
+/* A property that was found by the search. */
+.site-table tr {
+  scroll-margin-block-start: calc(var(--lozema-header-height) + var(--lozema-space-10));
+}
+.site-table tr:target {
+  background: var(--lozema-bg-selected);
+}

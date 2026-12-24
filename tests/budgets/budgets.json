@@ -9,7 +9,7 @@
   "src/Lozema.Core/dist/lozema-advanced-data.css": { "gzip": 2500 },
   "src/Lozema.Core/dist/lozema-print.css": { "gzip": 1200 },
   "src/Lozema.Core/dist/lozema-core.js": { "gzip": 10500 },
-  "src/Lozema.Core/dist/lozema-search.js": { "gzip": 3000 },
+  "src/Lozema.Core/dist/lozema-search.js": { "gzip": 3600 },
   "src/Lozema.Bridge/dist/lozema-bridge.css": { "gzip": 8800 },
   "src/Lozema.Bridge/dist/lozema-bridge-dates.css": { "gzip": 4000 },
   "src/Lozema.Bridge/dist/lozema-bridge-print.css": { "gzip": 600 },

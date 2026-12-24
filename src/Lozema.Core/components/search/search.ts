@@ -19,6 +19,12 @@ export interface FoundItem {
   icon?: string | undefined;
 }
 export interface SearchOptions {
+  /** Answers instead of `url`, for a page that knows everything already. Its answer also replaces the pages of the side menu. */
+  find?: ((query: string) => readonly FoundGroup[] | Promise<readonly FoundGroup[]>) | undefined;
+  /** Words to try when nothing was found. */
+  suggest?: ((query: string) => readonly string[]) | undefined;
+  /** Keeps the last searches of this person in this browser, under this name. Without it nothing is kept. */
+  recent?: string | undefined;
   /** Asked with `?q=`. Answers with JSON: a list of `FoundGroup`. Without it, only pages and commands are found. */
   url?: string | undefined;
 }
@@ -27,6 +33,8 @@ interface Entry extends Findable {
   where?: string | undefined;
   icon?: Element | string | undefined;
   run: () => void;
+  /** The search stays open: another word, or more results. */
+  stays?: boolean;
 }
 interface Group {
   name: string;
@@ -34,12 +42,15 @@ interface Group {
 }
 
 const texts = {
-  ar: { title: 'البحث السريع', label: 'ابحث بالعربية أو الإنجليزية', results: 'النتائج', count: 'عدد النتائج: #', pages: 'الصفحات', commands: 'الأوامر', none: 'لا توجد نتائج', hint: 'جرّب كلمة أقصر أو رقمًا، بأي من اللغتين.', failed: 'تعذر البحث في السجلات. حاول مرة أخرى بعد قليل.', loading: 'جارٍ البحث', close: 'إغلاق' },
-  en: { title: 'Quick search', label: 'Search in Arabic or English', results: 'Results', count: 'Results: #', pages: 'Pages', commands: 'Commands', none: 'No results', hint: 'Try a shorter word or a number, in either language.', failed: 'The records could not be searched. Try again in a moment.', loading: 'Searching', close: 'Close' },
+  ar: { title: 'البحث السريع', label: 'ابحث بالعربية أو الإنجليزية', results: 'النتائج', count: 'عدد النتائج: #', pages: 'الصفحات', commands: 'الأوامر', recent: 'آخر ما بحثت عنه', instead: 'جرّب بدلًا منها', all: 'عرض كل النتائج: #', none: 'لا توجد نتائج', hint: 'جرّب كلمة أقصر أو رقمًا، بأي من اللغتين.', failed: 'تعذر البحث في السجلات. حاول مرة أخرى بعد قليل.', loading: 'جارٍ البحث', close: 'إغلاق' },
+  en: { title: 'Quick search', label: 'Search in Arabic or English', results: 'Results', count: 'Results: #', pages: 'Pages', commands: 'Commands', recent: 'Your last searches', instead: 'Try instead', all: 'Show all results: #', none: 'No results', hint: 'Try a shorter word or a number, in either language.', failed: 'The records could not be searched. Try again in a moment.', loading: 'Searching', close: 'Close' },
 };
 const TYPING_MS = 200;
 /** In each group while something is typed. */
 const MOST = 5;
+/** Of what `find` answers, until all are asked for. */
+const FIRST = 10;
+const KEPT_SEARCHES = 5;
 
 const make = <Name extends keyof HTMLElementTagNameMap>(name: Name, className = '', text = ''): HTMLElementTagNameMap[Name] => {
   const element = document.createElement(name);
@@ -95,10 +106,28 @@ const marked = (text: string, query: string): HTMLElement => {
   return box;
 };
 
+const readRecent = (name: string | undefined): string[] => {
+  try {
+    const all: unknown = JSON.parse((name && localStorage.getItem(name)) || '[]');
+    return Array.isArray(all) ? all.filter(one => typeof one === 'string').slice(0, KEPT_SEARCHES) : [];
+  } catch {
+    /* No storage, or something else stands there. */
+    return [];
+  }
+};
+const keepRecent = (name: string | undefined, query: string) => {
+  if (!name || query.length < 2) return;
+  try {
+    localStorage.setItem(name, JSON.stringify([query, ...readRecent(name).filter(one => one !== query)].slice(0, KEPT_SEARCHES)));
+  } catch {
+    /* A browser without storage simply forgets. */
+  }
+};
+
 let isOpen = false;
 
 /** Opens the search over the page. Arrow keys choose, Enter opens, Escape or a press beside it closes. */
-export const openSearch = ({ url }: SearchOptions = {}): void => {
+export const openSearch = ({ url, find, suggest, recent }: SearchOptions = {}): void => {
   if (isOpen) return;
   isOpen = true;
   const { lang } = document.documentElement;
@@ -199,21 +228,46 @@ export const openSearch = ({ url }: SearchOptions = {}): void => {
     spoken.textContent = !query ? '' : state === 'failed' ? t.failed : state === 'loading' ? '' : options.length ? t.count.replace('#', formatNumber(options.length, { language })) : t.none;
   };
 
+  const type = (text: string) => (): void => {
+    input.value = text;
+    update();
+  };
+  const tries = (name: string, all: readonly string[], icon: string): Group => ({ name, entries: all.map(title => ({ title, icon, run: type(title), stays: true })) });
+  const entries = (items: readonly FoundItem[]) => items.map(({ url: to, ...item }): Entry => ({ ...item, run: () => goTo(to) } as Entry));
+  /** The first ones over all groups, and a last line that shows the others. */
+  const firstOf = (groups: readonly Group[], query: string): Group[] => {
+    const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
+    let left = FIRST;
+    const first = groups.map(group => {
+      const some = group.entries.slice(0, left);
+      left -= some.length;
+      return { ...group, entries: some };
+    });
+    if (total <= FIRST) return first;
+    const last = first.findLast(group => group.entries.length)!;
+    last.entries = [...last.entries, { title: t.all.replace('#', formatNumber(total, { language })), icon: 'down', stays: true, run: () => { draw(query, groups, 'ready'); show(FIRST); } }];
+    return first;
+  };
+  const orInstead = (query: string, groups: Group[]) => (suggest && !groups.some(group => group.entries.length) ? [tries(t.instead, suggest(query), 'search')] : groups);
+
   const ask = async (query: string, near: Group[]) => {
     const control = new AbortController();
     asked = control;
     let found: Group[] | undefined;
     try {
-      const address = new URL(url ?? '', document.baseURI);
-      address.searchParams.set('q', query);
-      const answer = await fetch(address, { signal: control.signal, headers: { Accept: 'application/json' } });
-      if (answer.ok) found = ((await answer.json()) as FoundGroup[]).map(({ name, items }) => ({ name, entries: items.map(({ url: to, ...item }): Entry => ({ ...item, run: () => goTo(to) } as Entry)) }));
+      if (find) found = firstOf((await find(query)).map(({ name, items }) => ({ name, entries: entries(items) })), query);
+      else {
+        const address = new URL(url ?? '', document.baseURI);
+        address.searchParams.set('q', query);
+        const answer = await fetch(address, { signal: control.signal, headers: { Accept: 'application/json' } });
+        if (answer.ok) found = ((await answer.json()) as FoundGroup[]).map(({ name, items }) => ({ name, entries: entries(items) }));
+      }
     } catch {
       /* Shown below, unless nobody waits any more. */
     }
     /* A new list would take the option away between the press and its release, and the press would do nothing. */
     await released;
-    if (!control.signal.aborted) draw(query, near.concat(found ?? []), found ? 'ready' : 'failed');
+    if (!control.signal.aborted) draw(query, orInstead(query, find ? [...(found ?? []), ...near] : near.concat(found ?? [])), found ? 'ready' : 'failed');
   };
   const update = () => {
     const query = input.value.trim();
@@ -221,9 +275,9 @@ export const openSearch = ({ url }: SearchOptions = {}): void => {
     asked?.abort();
     active = 0;
     options = [];
-    const near = [{ name: t.pages, entries: query ? search(pages, query).slice(0, MOST) : pages }, { name: t.commands, entries: query ? search(commands, query).slice(0, MOST) : commands }];
-    draw(query, near, url && query ? 'loading' : 'ready');
-    if (url && query) timer = window.setTimeout(() => void ask(query, near), TYPING_MS);
+    const near = [tries(t.recent, query ? [] : readRecent(recent), 'history'), { name: t.pages, entries: query ? (find ? [] : search(pages, query).slice(0, MOST)) : pages }, { name: t.commands, entries: query ? search(commands, query).slice(0, MOST) : commands }];
+    draw(query, near, (url || find) && query ? 'loading' : 'ready');
+    if ((url || find) && query) timer = window.setTimeout(() => void ask(query, near), find ? 0 : TYPING_MS);
   };
 
   const giveBack = openModal(dialog, document.activeElement);
@@ -238,8 +292,12 @@ export const openSearch = ({ url }: SearchOptions = {}): void => {
   const run = (index: number) => {
     const entry = options[index]?.entry;
     if (!entry) return;
-    close();
-    entry.run();
+    if (entry.stays) entry.run();
+    else {
+      keepRecent(recent, input.value.trim());
+      close();
+      entry.run();
+    }
   };
   input.addEventListener('input', update);
   input.addEventListener('keydown', event => {

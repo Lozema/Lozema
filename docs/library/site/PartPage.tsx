@@ -2,7 +2,7 @@
 /* The page of one part. Which sections it has, and in which order, says sections.mjs. */
 import { Badge, Icon, LozemaProvider, PageHeader, Toasts } from '@lozema/react';
 import { InPageNav } from '@lozema/react/content';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Code } from './Code';
 import { dates } from './dates';
 import { exampleOf, sampleOf } from './example-of';
@@ -110,6 +110,11 @@ const bodies: Record<Section, Body> = {
 
 export function PartPage({ data, language }: { data: PartData; language: 'ar' | 'en' }) {
   const t = (ar: string, en: string) => (language === 'ar' ? ar : en);
+  /* The page is drawn after it was loaded, so the browser has not found the place in its address yet. The settings of the playground stand there too. */
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (id && !id.includes('=') && document.getElementById(id)) location.replace(`#${id}`);
+  }, []);
   const sections = sectionsOf(data);
   const status = { preview: t('تجريبي', 'Preview'), stable: t('ثابت', 'Stable'), deprecated: t('سيُزال', 'Deprecated') }[data.status];
 

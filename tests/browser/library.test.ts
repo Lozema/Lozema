@@ -335,6 +335,50 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('the search ranks, shows ten first, finds properties and texts, suggests, remembers and leads to the very place', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 800 }, reducedMotion: 'reduce' });
+    const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+    const field = page.getByRole('combobox');
+    const options = page.getByRole('option');
+    /* Its name in the code stands at the end of the line. */
+    const codes = () => options.locator('.lz-item-end').allTextContents();
+    await page.goto(`${server.url}/${lang}/index.html`);
+    await page.keyboard.press('Control+k');
+    for (const [typed, name] of [['dropdown', 'Select'], ['select', 'Select'], ['combobox', 'Combobox'], ['grid', 'QueryBar'], ['table', 'PivotTable'], ['modal', 'Dialog'], ['dialog', 'Dialog'], ['popup', 'PopoverButton'], ['drawer', 'SidePanel'], ['datepicker', 'DatePicker'], ['إختيار', 'RadioGroup'], ['اختيار', 'RadioGroup'], ['جدول', 'PivotTable'], ['قائمة', 'Select'], ['نافذة', 'Dialog'], ['تاريخ', 'DatePicker']] as const) {
+      await field.fill(typed);
+      await within.poll(codes, { message: typed }).toContain(name);
+    }
+    for (const [typed, name] of [['datepicker', 'DatePicker'], ['LZ-ACT-10', 'RowActions'], ['combobox', 'Combobox']] as const) {
+      await field.fill(typed);
+      await within.poll(async () => (await codes())[0], { message: typed }).toBe(name);
+    }
+
+    /* More than ten: the last line brings the others and the search stays open. */
+    await field.fill('disabled');
+    await within.poll(() => options.count()).toBe(11);
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await within.poll(() => options.count()).toBeGreaterThan(20);
+
+    /* Nothing found: words that are written almost like that. */
+    await field.fill('buton');
+    await within.poll(() => options.allTextContents()).toEqual(['Button']);
+    await page.keyboard.press('Enter');
+    await within.poll(async () => (await codes())[0]).toBe('Button');
+
+    await field.fill('maxShown');
+    await within.poll(codes).toEqual(['MultiSelect']);
+    await page.keyboard.press('Enter');
+    await page.waitForURL(`**/${lang}/MultiSelect.html#prop-maxShown`);
+    await page.locator('#prop-maxShown:target').waitFor();
+    await within.poll(() => page.locator('#prop-maxShown').evaluate(row => { const { top } = row.getBoundingClientRect(); return top > 48 && top < innerHeight; })).toBe(true);
+
+    await page.keyboard.press('Control+k');
+    await page.getByRole('group', { name: t('آخر ما بحثت عنه', 'Your last searches') }).getByRole('option', { name: 'maxShown' }).click();
+    await within.poll(codes).toEqual(['MultiSelect']);
+    await page.close();
+  });
+
   test('the search finds a component by its name in either language or in the code, and the language can be changed there', async () => {
     const page = await browser.newPage({ viewport: { width: 1300, height: 800 } });
     for (const typed of ['النافذة', 'Dialog', 'ConfirmDialog']) {
