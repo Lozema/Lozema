@@ -12,7 +12,8 @@ export const onModalChange = (listener: () => void): (() => void) => {
   return () => listeners.delete(listener);
 };
 export const topModal = (): HTMLDialogElement | null => open.at(-1) ?? null;
-export const isModalOpen = (): boolean => open.length > 0;
+/** The browser may close a dialog by itself, and says so a moment later. Until then it stands in the list, but it is not open any more. */
+export const isModalOpen = (): boolean => open.some(dialog => dialog.open);
 
 /** Opens a modal dialog and locks the page behind it. Returns a function that closes it and gives the focus back to `cameFrom`. */
 export const openModal = (dialog: HTMLDialogElement, cameFrom: Element | null): (() => void) => {
@@ -20,10 +21,10 @@ export const openModal = (dialog: HTMLDialogElement, cameFrom: Element | null): 
   /* The page loses its scrollbar while it is locked. Its room is kept, so nothing moves. */
   if (!open.length) page.classList.toggle('lz-bar-room', window.innerWidth > page.clientWidth);
   dialog.showModal();
-  change([...open, dialog]);
+  change([...open.filter(other => other.open), dialog]);
   return () => {
-    /* A question on top of it goes too. While that is open, nothing on the page can take the focus. */
-    for (const above of open.slice(open.indexOf(dialog) + 1)) above.close();
+    /* A question on top of it goes too. While that is open, nothing on the page can take the focus. A dialog that has left the list has nothing on top. */
+    if (open.includes(dialog)) for (const above of open.slice(open.indexOf(dialog) + 1)) above.close();
     dialog.close();
     change(open.filter(other => other !== dialog));
     if (!open.length) page.classList.remove('lz-bar-room');

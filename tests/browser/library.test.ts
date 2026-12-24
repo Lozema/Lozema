@@ -344,6 +344,26 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     await page.close();
   });
 
+  test('the search opens again at once after the browser itself closed it', async () => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 800 } });
+    await page.goto(`${server.url}/${lang}/index.html`);
+    await page.keyboard.press('Control+k');
+    await page.getByRole('combobox').waitFor();
+    /* The browser tells the page a moment later that a dialog is closed. The next press may come before that. */
+    await page.evaluate(() => {
+      document.querySelector('dialog')!.close();
+      document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK', key: 'k', ctrlKey: true, bubbles: true }));
+    });
+    await page.waitForTimeout(300);
+    expect(await page.locator('dialog[open]').count()).toBe(1);
+    await page.getByRole('combobox').fill('modal');
+    await page.getByRole('option').first().waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('dialog').waitFor({ state: 'detached' });
+    expect(await page.evaluate(() => document.documentElement.classList.contains('lz-bar-room'))).toBe(false);
+    await page.close();
+  });
+
   test('the search finds a component by its name in either language or in the code, and the language can be changed there', async () => {
     const page = await browser.newPage({ viewport: { width: 1300, height: 800 } });
     for (const typed of ['النافذة', 'Dialog', 'ConfirmDialog']) {
