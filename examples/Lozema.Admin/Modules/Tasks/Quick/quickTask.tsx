@@ -1,13 +1,11 @@
 /** @jsxImportSource react */
-import { isLanguage, type Language } from '@lozema/core';
-import { Button, Checkbox, CloseButton, Combobox, DatePicker, Dialog, ErrorSummary, Field, LozemaProvider, Select, showToast, TextInput, Toasts, type FormError } from '@lozema/react';
+import { Button, Checkbox, CloseButton, Combobox, DatePicker, Dialog, ErrorSummary, Field, Select, showToast, TextInput, Toasts, type FormError } from '@lozema/react';
 import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { NewTask } from '../client.ts';
-/* Every page has it. Without it the builder cuts the file that all pages share in two, and each of them grows. */
-import '../../Shared/page.tsx';
+import { inPage } from '../../Shared/page.tsx';
 
-/* It opens on every page, also where nothing of the framework is, so it asks the server by itself and has its words from there. */
+/* It opens on every page, also where nothing of the framework is, so it asks the server by itself and has its words from there. Of page.tsx it may use only what needs nothing of the framework. */
 interface Asked {
   services: URL;
   pages: URL;
@@ -121,8 +119,6 @@ let isThere = false;
 export async function openQuickTask(asked: Asked): Promise<void> {
   if (isThere) return;
   isThere = true;
-  const { lang } = document.documentElement;
-  const language: Language = isLanguage(lang) ? lang : 'ar';
   const back = document.activeElement;
   let form: Form;
   try {
@@ -135,12 +131,7 @@ export async function openQuickTask(asked: Asked): Promise<void> {
   const root = createRoot(place);
   /* A page with messages of its own shows this one there. On the others the place stays, because the message outlives the form. */
   const hasToasts = Boolean(document.querySelector('.lz-toasts'));
-  const draw = (isOpen: boolean) => root.render(
-    <LozemaProvider language={language} dates={{ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }}>
-      {isOpen ? <QuickTask asked={asked} form={form} onGone={onGone} /> : null}
-      {hasToasts ? null : <Toasts />}
-    </LozemaProvider>,
-  );
+  const draw = (isOpen: boolean) => root.render(inPage(<>{isOpen ? <QuickTask asked={asked} form={form} onGone={onGone} /> : null}{hasToasts ? null : <Toasts />}</>));
   const onGone = () => {
     isThere = false;
     if (hasToasts) {

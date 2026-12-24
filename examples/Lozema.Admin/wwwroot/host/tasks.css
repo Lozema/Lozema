@@ -38,6 +38,18 @@
 .task-loading { display: grid; gap: var(--lozema-space-3); }
 /* Stays in sight while the person looks for more tasks to choose. */
 .task-bulk { position: sticky; inset-block-start: 0; z-index: var(--lozema-layer-sticky); display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); align-items: center; padding: var(--lozema-space-2) var(--lozema-space-3); border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-surface); box-shadow: var(--lozema-shadow-card); }
+/* An open task, in the panel and on its page. */
+.task-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-3); }
+.task-panel-head { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); align-items: center; }
+.task-panel-tools { display: flex; gap: var(--lozema-space-1); margin-inline-start: auto; }
+.task-favorite .lz-icon { fill: currentcolor; }
+.task-description { display: grid; gap: var(--lozema-space-2); justify-items: start; }
+.task-text { overflow-wrap: anywhere; }
+.task-records { display: grid; gap: var(--lozema-space-2); margin: 0; padding: 0; list-style: none; }
+.task-records > li { display: flex; gap: var(--lozema-space-3); align-items: center; padding: var(--lozema-space-2) var(--lozema-space-3); border: 1px solid var(--lozema-border-subtle); border-radius: var(--lozema-radius-md); }
+.task-records > li > div { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
+.task-records p { margin: 0; color: var(--lozema-text-secondary); }
+.task-records a { color: var(--lozema-text-link); }
 @media (max-width: 767px) {
   .task-page { padding-inline: var(--lozema-space-4); }
   .task-row { grid-template-columns: auto auto minmax(0, 1fr) auto; }

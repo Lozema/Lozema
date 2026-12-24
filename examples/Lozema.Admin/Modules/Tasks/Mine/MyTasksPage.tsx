@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { ask, inPage, zone } from '../../Shared/page.tsx';
 import { dayItems, priorityItems, TaskDialogs, taskActions, taskMenu, type Asking, type TaskActions } from '../actions.tsx';
 import { isOpen, listTasks, may, newTask, onNewTask, page, periodOf, turnedStatus, type Period, type Task, type TaskListRequest } from '../client.ts';
+import { OpenTask } from '../openTask.tsx';
 import { DueText, Facts, number, PriorityMark, StatusBadge, TaskNumber, text } from '../parts.tsx';
 import { moved, sectionsOf } from './sections.ts';
 
@@ -175,6 +176,7 @@ function MyTasks() {
       {picked.length ? <BulkBar tasks={picked} actions={actions} onAsk={setAsking} onClear={() => setChosen(new Set())} /> : null}
       {list()}
       {found && tasks && tasks.length < found.total ? <Button onClick={() => setAsked({ take: asked.take + FIRST })}>{text('More')}</Button> : null}
+      <OpenTask onChanged={load} />
       <TaskDialogs asking={asking} actions={actions} onClose={() => setAsking(null)} />
       <Toasts />
     </>
