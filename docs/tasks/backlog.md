@@ -214,22 +214,22 @@ Workstream 3.
 
 Page of all projects as list and cards, with folders, filters, views and the archive.
 
-- **State:** Planned. **Size:** M
+- **State:** In progress. **Size:** M
 - **Depends on:** TM-04.1, TM-02.3
 - **Done when:**
   - Folders can be added, renamed, ordered and removed by those with the right
   - A project shows progress, dates, manager and open tasks, counted from what the reader sees
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Projects/`
 - **Tests:** `tests/app/tasks-projects.test.ts`, `tests/dotnet/Lozema.Admin.Tests/TaskProjectTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
+- **Evidence:** `TaskProjectTests.cs`: folders, filters and numbers that count what the reader sees, on PostgreSQL 18, 2026-12-24
+- **Limits:** Server side only, the page follows
 
 ### TM-03.2 Project page
 
 Overview, tasks, sections, milestones, members and teams, files and activity, in the layouts of the application.
 
-- **State:** Planned. **Size:** L
+- **State:** In progress. **Size:** L
 - **Depends on:** TM-03.1
 - **Done when:**
   - All fields of the order can be read and changed, with a warning before typed text is lost
@@ -237,39 +237,39 @@ Overview, tasks, sections, milestones, members and teams, files and activity, in
   - Tags and linked records of a project can be changed
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Projects/`
 - **Tests:** `tests/app/tasks-projects.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
+- **Evidence:** `TaskProjectTests.cs`: linked records and activity, on PostgreSQL 18, 2026-12-24
+- **Limits:** Server side only, the page follows; Files of a project come from stream 5, hours from TM-13
 
 ### TM-03.3 Copy, archive and restore a project
 
 Make a new project from another, put a project away and bring it back, from the page.
 
-- **State:** Planned. **Size:** M
+- **State:** In progress. **Size:** M
 - **Depends on:** TM-03.2
 - **Done when:**
   - A copy takes sections, milestones, members, and tasks when asked, moves the dates by one distance, and takes nothing the person may not see
   - A repeated request makes one copy
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Projects/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskProjectTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
+- **Evidence:** `TaskProjectTests.cs`: copies, also a repeated request and 500 tasks, on PostgreSQL 18, 2026-12-24
+- **Limits:** Server side only, the page follows; A copy takes no files and does not ask for working days
 
 ### TM-03.4 Team pages
 
 Teams with members and leads, their open work and projects.
 
-- **State:** Planned. **Size:** M
+- **State:** In progress. **Size:** M
 - **Depends on:** TM-04.1, TM-02.3
 - **Done when:**
   - Members come from the people of the application, no second list of people
   - Somebody without the right sees teams and cannot change them
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Teams/`
 - **Tests:** `tests/app/tasks-teams.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
+- **Evidence:** `TaskProjectTests.cs`: the work of a team, on PostgreSQL 18, 2026-12-24
+- **Limits:** Server side only, the page follows
 
 ## TM-04 My tasks and quick creation
 
@@ -900,31 +900,31 @@ Workstream 5.
 
 Ask, approve, refuse, ask for changes; one after the other or all at once; needed before completion when the status says so.
 
-- **State:** Planned. **Size:** L
+- **State:** In progress. **Size:** L
 - **Depends on:** TM-02.4
 - **Done when:**
   - The contract does not know tasks, so other modules can use it
   - Nobody approves their own work when the rule is on
   - The history names who acted and for whom
-- **Source:** `examples/Lozema.Admin/Modules/Approvals/`, `examples/Lozema.Admin/Modules/Tasks/Approvals/`
+- **Source:** `examples/Lozema.Admin/Modules/Approvals/`, `examples/Lozema.Admin/Modules/Tasks/Approvals/`, `docs/tasks/approvals.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`, `tests/app/tasks-approvals.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
+- **Limits:** No page yet
 
 ### TM-14.2 Stand-in
 
 Somebody else decides during an absence.
 
-- **State:** Planned. **Size:** S
+- **State:** In progress. **Size:** S
 - **Depends on:** TM-14.1
 - **Done when:**
   - It begins and ends by itself, and gives no other right
-- **Source:** `examples/Lozema.Admin/Modules/Approvals/`
+- **Source:** `examples/Lozema.Admin/Modules/Approvals/`, `docs/tasks/approvals.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
+- **Limits:** No page yet
 
 ## TM-15 Automation
 
@@ -934,16 +934,16 @@ Workstream 5.
 
 Eleven triggers, conditions and ten actions, run by a job.
 
-- **State:** Planned. **Size:** L
+- **State:** In progress. **Size:** L
 - **Depends on:** TM-02.4, TM-09.1, TM-10.1, TM-14.1
 - **Done when:**
   - A rule acts with the rights of its owner and stops when they lose them
   - A chain of rules ends, a circle is found, and nothing runs twice after a restart
   - No script and no message to the outside
-- **Source:** `examples/Lozema.Admin/Modules/Tasks/Automation/`
+- **Source:** `examples/Lozema.Admin/Modules/Tasks/Automation/`, `docs/tasks/automation.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskAutomationTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
+- **Evidence:** `TaskAutomationTests.cs`: 8 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
 ### TM-15.2 Pages of the rules
@@ -1053,46 +1053,46 @@ Workstream 3.
 
 Own names in two languages, order, steps, needed fields and approval, for each project.
 
-- **State:** Planned. **Size:** M
+- **State:** In progress. **Size:** M
 - **Depends on:** TM-02.3
 - **Done when:**
   - A status in use can be taken away only with another in its place
   - The number of tasks before and after is the same
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Settings/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSettingTests.cs`, `tests/app/tasks-settings.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
+- **Evidence:** `TaskSettingTests.cs`: 7 tests, the number of tasks before and after is the same, on PostgreSQL 18, 2026-12-24
+- **Limits:** Server side only, the page follows
 
 ### TM-18.2 Templates
 
 Of tasks, projects and checklists.
 
-- **State:** Planned. **Size:** M
+- **State:** In progress. **Size:** M
 - **Depends on:** TM-03.3, TM-08.3
 - **Done when:**
   - Dates of a template are distances from the beginning
   - A template never holds what its reader may not see
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Templates/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTemplateTests.cs`, `tests/app/tasks-templates.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
+- **Evidence:** `TaskTemplateTests.cs`: 5 tests, on PostgreSQL 18, 2026-12-24
+- **Limits:** Server side only, the page follows; Templates of checklists come with TM-08.3
 
 ### TM-18.3 Own fields and categories
 
 Text, number, date, choice, person and yes or no, for a project or everywhere.
 
-- **State:** Planned. **Size:** M
+- **State:** In progress. **Size:** M
 - **Depends on:** TM-02.1
 - **Done when:**
   - They can be filtered, sorted and exported
   - A value of a wrong kind is refused by the server
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Fields/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskFieldTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
+- **Evidence:** `TaskFieldTests.cs`: 7 tests, on PostgreSQL 18, 2026-12-24
+- **Limits:** Server side only, the page follows; Not in the typed search and not for groups
 
 ### TM-18.4 Settings page
 

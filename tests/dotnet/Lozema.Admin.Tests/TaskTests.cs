@@ -16,9 +16,7 @@ public sealed class TaskTests(AdminServer server)
 {
     private static int last;
 
-    /// <summary>What an ordinary employee has.</summary>
-    private static readonly string[] Employee =
-        [TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditProject, TaskPermissions.EditTeam, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore, TaskPermissions.Delete, TaskPermissions.Projects];
+    private static readonly string[] Employee = TaskPerson.Employee;
 
     [Fact]
     public async Task A_task_is_added_read_changed_and_finished()
@@ -67,7 +65,7 @@ public sealed class TaskTests(AdminServer server)
     [InlineData("""{"Title":"x","ArchivedDate":"2027-02-01"}""", "ReadOnly")]
     public async Task What_a_task_cannot_be_is_refused(string entity, string code)
     {
-        using var admin = new Person(await server.SignedInAsync(AdminServer.Administrator), 0, server);
+        using var admin = new TaskPerson(await server.SignedInAsync(AdminServer.Administrator), 0, server);
         Assert.Equal(code, await admin.RefusedAsync("Task/Create", new { RequestId = Guid.NewGuid(), Entity = JsonDocument.Parse(entity).RootElement }));
     }
 
@@ -76,7 +74,7 @@ public sealed class TaskTests(AdminServer server)
     public async Task A_private_task_exists_for_its_owner_alone()
     {
         using var mona = await PersonAsync(Employee);
-        using var admin = new Person(await server.SignedInAsync(AdminServer.Administrator), 0, server);
+        using var admin = new TaskPerson(await server.SignedInAsync(AdminServer.Administrator), 0, server);
         var word = $"سري{Interlocked.Increment(ref last)}";
         var project = await admin.ProjectAsync(new { Visibility = "company", Members = new[] { new { mona.UserId, Role = "member" } } });
         var parent = await admin.AddAsync(new { Title = "مهمة معلنة", ProjectId = project });
@@ -150,7 +148,7 @@ public sealed class TaskTests(AdminServer server)
         using var inTeam = await PersonAsync(Employee);
         using var stranger = await PersonAsync(Employee);
         using var reader = await PersonAsync(TaskPermissions.View);
-        using var admin = new Person(await server.SignedInAsync(AdminServer.Administrator), 0, server);
+        using var admin = new TaskPerson(await server.SignedInAsync(AdminServer.Administrator), 0, server);
         var team = (await admin.OkAsync("Team/Save", new { Entity = new { ArabicName = Unique("فريق"), Members = new[] { new { inTeam.UserId } } } })).GetProperty("Entity").GetProperty("TeamId").GetInt32();
         var project = await manager.ProjectAsync(new
         {
@@ -220,7 +218,7 @@ public sealed class TaskTests(AdminServer server)
     {
         using var mona = await PersonAsync(TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.Assign);
         using var omar = await PersonAsync(Employee);
-        using var admin = new Person(await server.SignedInAsync(AdminServer.Administrator), 0, server);
+        using var admin = new TaskPerson(await server.SignedInAsync(AdminServer.Administrator), 0, server);
         var project = await mona.ProjectAsync(new { Visibility = "personal" });
         Assert.Equal("AccessDenied", await mona.RefusedAsync("Project/Create", new { RequestId = Guid.NewGuid(), Entity = new { Code = "AB", Name = "x", Visibility = "company" } }));
         Assert.Equal("EntityNotFound", await admin.RefusedAsync("Project/Retrieve", new { ProjectId = project }));
@@ -265,7 +263,7 @@ public sealed class TaskTests(AdminServer server)
     [Fact]
     public async Task Nothing_of_another_company_is_seen_or_used()
     {
-        using var admin = new Person(await server.SignedInAsync(AdminServer.Administrator), 0, server);
+        using var admin = new TaskPerson(await server.SignedInAsync(AdminServer.Administrator), 0, server);
         var word = Unique("أجنبية");
         var other = await server.Database.ReadAsync<int>("""INSERT INTO "Companies" ("ArabicName", "InsertDate", "InsertUserId") VALUES ('منشأة أخرى', now(), 0) RETURNING "CompanyId" """);
         try
@@ -404,7 +402,7 @@ public sealed class TaskTests(AdminServer server)
     [Fact]
     public async Task A_workflow_can_allow_only_some_steps_and_ask_for_fields()
     {
-        using var admin = new Person(await server.SignedInAsync(AdminServer.Administrator), 0, server);
+        using var admin = new TaskPerson(await server.SignedInAsync(AdminServer.Administrator), 0, server);
         var workflow = await server.Database.ReadAsync<int>("""INSERT INTO "TaskWorkflows" ("CompanyId", "ArabicName", "OnlyListed", "InsertDate", "InsertUserId") SELECT min("CompanyId"), 'مشتريات', true, now(), 0 FROM "Companies" RETURNING "WorkflowId" """);
         var (open, bought, done) = (await AddAsync("طلب", "todo", true), await AddAsync("شراء", "active", false), await AddAsync("استلام", "done", false));
         await WriteAsync($$"""INSERT INTO "TaskTransitions" ("WorkflowId", "FromStatusId", "ToStatusId", "Needs") VALUES ({{workflow}}, {{open}}, {{bought}}, '{EstimatedMinutes,AssigneeId}'), ({{workflow}}, {{bought}}, {{done}}, '{}')""");
@@ -642,17 +640,9 @@ public sealed class TaskTests(AdminServer server)
     private static JsonElement Only(JsonElement answer) => Assert.Single(answer.GetProperty("Entities").EnumerateArray());
     private static string Unique(string word) => $"{word} {Interlocked.Increment(ref last)}x{Guid.NewGuid():N}"[..(word.Length + 14)];
 
-    private Task<int> StatusAsync(string category) => server.Database.ReadAsync<int>($"""
-        SELECT s."StatusId" FROM "TaskStatuses" s JOIN "TaskWorkflows" w USING ("WorkflowId") WHERE w."IsDefault" AND w."CompanyId" = (SELECT min("CompanyId") FROM "Companies") AND s."Category" = '{category}'
-        """);
+    private Task<int> StatusAsync(string category) => server.StatusAsync(category);
 
-    private async Task WriteAsync(string sql)
-    {
-        await using var connection = new Npgsql.NpgsqlConnection(server.Database.ConnectionString);
-        await connection.OpenAsync(TestContext.Current.CancellationToken);
-        await using var command = new Npgsql.NpgsqlCommand(sql, connection);
-        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
-    }
+    private Task WriteAsync(string sql) => server.WriteAsync(sql);
 
-    private Task<Person> PersonAsync(params string[] rights) => Person.OfAsync(server, rights);
+    private Task<TaskPerson> PersonAsync(params string[] rights) => TaskPerson.WithAsync(server, rights);
 }

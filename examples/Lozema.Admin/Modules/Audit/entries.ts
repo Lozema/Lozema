@@ -37,8 +37,8 @@ export interface Names {
 
 const RIGHTS = new Set(['Rights', 'GrantedRights', 'RefusedRights']);
 
-/** An entry never hides what it holds: a name that is no longer known is shown as it was stored. */
-export const fieldName = (names: Names, type: string, field: string): string => names.Types[type]?.Fields[field] ?? names.Fields[field] ?? field;
+/** An entry never hides what it holds: a name that is no longer known is shown as it was stored. "Own:12" is one of many fields with the name of "Own". */
+export const fieldName = (names: Names, type: string, field: string): string => names.Types[type]?.Fields[field] ?? names.Fields[field.split(':')[0]!] ?? field;
 
 /** The name of a value that is a key, or null when the value says enough by itself. */
 export function valueName(names: Names, type: string, change: FieldChange, value: string | number | boolean): string | null {
