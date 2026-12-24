@@ -17,11 +17,13 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [209],
+      "pull_requests": [
+        209
+      ],
       "evidence": [
         "docs/development/test-matrix.md",
         "tests/lib/library-matrix.mjs"
@@ -37,11 +39,13 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [209],
+      "pull_requests": [
+        209
+      ],
       "evidence": [
         "tests/browser/library.test.ts",
         "tests/lib/library-page.mjs",
@@ -58,11 +62,13 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [209],
+      "pull_requests": [
+        209
+      ],
       "evidence": [
         "tests/lib/library-page.mjs",
         "tests/browser/library.test.ts"
@@ -80,17 +86,19 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [209],
+      "pull_requests": [
+        209
+      ],
       "evidence": [
         "tests/budgets/speed.mjs",
         "tests/budgets/budgets.json"
       ],
       "left": [
-        "Every page loads the script of all components, 346 KB packed; it should load only what the page shows"
+        "Every page loads the script of all components, 445 KB packed; it should load only what the page shows"
       ]
     }
   ]

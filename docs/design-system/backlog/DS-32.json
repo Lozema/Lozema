@@ -1,0 +1,79 @@
+{
+  "id": "DS-32",
+  "title": "Theme editor audited",
+  "stream": "Themes",
+  "depends": [
+    "DS-28"
+  ],
+  "tasks": [
+    {
+      "id": "DS-32.1",
+      "title": "Every feature used by a test",
+      "done": [
+        "The 21 points of the order"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-32.2",
+      "title": "Every token changes what it should",
+      "done": [
+        "Measured in the preview"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-32.3",
+      "title": "Round trip and locked themes",
+      "done": [
+        "Export and import give the same values",
+        "No locked theme can be changed"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-32.4",
+      "title": "New components in the preview",
+      "done": [
+        "All 18"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}
