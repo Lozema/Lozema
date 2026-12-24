@@ -5,7 +5,6 @@ State of 2026-12-24.
 - The own order in "My tasks" is changed by the menu or with Alt and the arrow keys, not by dragging.
 - Workload: everybody has the work time of the company; there are no part-time hours or personal leave yet. Work is spread evenly up to the due day, and work without a due day stands beside the table. Private tasks are left out, so the sum can be too low.
 - A timer that runs over midnight counts for the day on which it began. The person can correct it by hand.
-- The week begins on the day that the language of the reader begins it, not yet on that of the company.
 - Handing in hours tells the reviewer nothing by notice or email; their page shows what waits.
 - Hours are no payroll and no invoice. "Billable" is only a mark that the report adds up.
 - Rules act up to a minute after the change that starts them.

@@ -1,4 +1,4 @@
-import { addDays, fromMoment } from '@lozema/core';
+import { addDays, fromMoment, type Weekday } from '@lozema/core';
 import type { ListResponse, ServiceResponse } from '@serenity-is/corelib';
 import { ask, pageData, reader, zone } from '../Shared/page.tsx';
 import type { ViewsData } from '../Shared/views.ts';
@@ -90,6 +90,8 @@ export interface TaskPage {
   Kinds: Record<string, string>;
   Visibilities: Record<Visibility, string>;
   Workflows: Workflow[];
+  /** The day on which the week of the company begins. Sunday is 0. */
+  FirstDay: Weekday;
   Rights: Right[];
   /** Only on the list, the board and the archive. */
   View?: TaskView;
