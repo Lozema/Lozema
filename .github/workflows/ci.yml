@@ -112,6 +112,13 @@ jobs:
         run: tests/staging/deploy.test.sh artifacts/staging "$(git rev-parse HEAD)"
       # One archive, because an artifact forgets which files may run.
       - run: tar -czf artifacts/staging.tar.gz -C artifacts/staging .
+      - name: Try the quick sign-in of staging with an invented password, in a copy that nobody gets
+        run: |
+          cp artifacts/staging.tar.gz /tmp/quick.tar.gz
+          QUICK_PASSWORD="$(openssl rand -hex 8)" deploy/staging/quick-sign-in.sh /tmp/quick.tar.gz
+          mkdir /tmp/quick
+          tar -xzf /tmp/quick.tar.gz -C /tmp/quick
+          node tests/staging/smoke.mjs /tmp/quick "$(git rev-parse HEAD)" --quick
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
         with: { name: "staging-${{ github.sha }}", path: artifacts/staging.tar.gz, retention-days: 14, if-no-files-found: error }
@@ -212,6 +219,11 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with: { name: "staging-${{ github.sha }}" }
+      # Here and not in the build, because everybody may download the package of the build.
+      - name: Add the quick sign-in, when the owner has set one
+        env:
+          QUICK_PASSWORD: ${{ secrets.STAGING_QUICK_PASSWORD }}
+        run: deploy/staging/quick-sign-in.sh staging.tar.gz
       - name: Send the package, unless a newer one runs already
         env:
           HOST: ${{ vars.STAGING_HOST }}
