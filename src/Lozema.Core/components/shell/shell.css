@@ -202,17 +202,14 @@
 .lz-side-end .lz-icon + .lz-icon {
   margin-inline-start: calc(-1 * var(--lozema-space-2-5));
 }
-.lz-frame-btn.lz-btn[aria-current] {
+.lz-frame-btn.lz-btn[aria-current],
+.lz-frame-btn.lz-btn[data-lz-area][aria-expanded="true"] {
   background: var(--lozema-rail-active-bg);
   color: var(--lozema-rail-active-icon);
 }
 /* The icon of a section: marked at its edge when the open page belongs to it, and filled when its pages show. */
 .lz-frame-btn.lz-btn[data-lz-area] {
   position: relative;
-}
-.lz-frame-btn.lz-btn[data-lz-area][aria-expanded="true"] {
-  background: var(--lozema-rail-active-bg);
-  color: var(--lozema-rail-active-icon);
 }
 .lz-frame-btn[data-lz-area][aria-current]::before,
 .lz-area a[aria-current]::before {
@@ -224,16 +221,19 @@
   border-radius: var(--lozema-radius-full);
   background: currentcolor;
 }
-.lz-nav {
-  grid-area: 1 / 2 / 4;
+.lz-nav,
+.lz-area {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.lz-nav {
+  grid-area: 1 / 2 / 4;
   padding: var(--lozema-space-2);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.lz-nav h2 {
+.lz-nav :is(h2, h3) {
   padding: var(--lozema-space-3) var(--lozema-space-2-5) var(--lozema-space-1);
   color: var(--lozema-nav-section);
   font-size: var(--lozema-nav-section-size);
@@ -285,14 +285,11 @@
     min-block-size: var(--lozema-target-touch);
   }
 }
-/* The pages of one section: its name, how many there are, a field that finds one of them, and the pages. */
-.lz-area {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
+/* The pages of one section: its name, how many there are, a field that finds one of them, and the pages. The icon stands for the
+   section, so a page shows none here; the quick search still shows it. */
 .lz-area[hidden],
-.lz-area [hidden] {
+.lz-area [hidden],
+.lz-area a > .lz-icon {
   display: none;
 }
 .lz-area > header {
@@ -309,8 +306,12 @@
   text-transform: none;
   overflow-wrap: anywhere;
 }
-.lz-area > header p {
+.lz-area > header p,
+.lz-area > [data-lz-no-page],
+.lz-area > .lz-box > .lz-icon {
   color: var(--lozema-text-muted);
+}
+.lz-area > header p {
   font-size: var(--lozema-caption-size);
   line-height: var(--lozema-caption-line);
 }
@@ -321,26 +322,12 @@
 .lz-area > .lz-box > .lz-icon {
   flex: none;
   margin-inline-start: var(--lozema-space-2);
-  color: var(--lozema-text-muted);
-}
-.lz-area h3 {
-  padding: var(--lozema-space-3) var(--lozema-space-2-5) var(--lozema-space-1);
-  color: var(--lozema-nav-section);
-  font-size: var(--lozema-nav-section-size);
-  font-weight: 600;
 }
 .lz-area a {
   position: relative;
 }
 .lz-area a[aria-current]::before {
   background: var(--lozema-nav-active-icon);
-}
-/* The icon stands for the section. The quick search still shows the one of the page. */
-.lz-area a > .lz-icon {
-  display: none;
-}
-.lz-area > [data-lz-no-page] {
-  color: var(--lozema-text-muted);
 }
 .lz-area > [data-lz-no-page]:not(:empty) {
   padding: var(--lozema-space-1) var(--lozema-space-2-5);
