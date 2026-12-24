@@ -16,7 +16,6 @@ const frame = {
   themes: ['سبع صفحات كاملة بجانب بعضها ثقيلة. اختر المظهر في التجربة أعلاه.', 'Seven whole pages beside each other are too heavy. Choose the theme in the trial above.'],
 };
 const changes = ['لم يُنشر إصدار بعد، فلا تغييرات تُذكر.', 'No version has been released yet, so there are no changes to list.'];
-const noCSharp = { csharp: ['ملف C# الذي يكتبه موجود في صفحة إطار التطبيق.', 'The C# file that writes it is on the page of the app shell.'] };
 const own = { changes, css: frame.css, html: ['شيفرة React أعلاه تكفي، وتخرج منها علامات HTML نفسها.', 'The React code above is enough. It gives the same HTML.'], serenity: ['لا يحتاج إلى TypeScript خاص بصفحات الإدارة.', 'It needs no TypeScript of its own for admin pages.'], csharp: ['لا جزء له في الخادم.', 'It has no part on the server.'], methods: ['لا دوال له.', 'It has no methods.'] };
 
 export const usage = {
@@ -49,7 +48,7 @@ export const usage = {
     wrong: [['لا تضف زرًا لكل ميزة جديدة: خمسة أزرار هي الحد قبل أن يضيق الهاتف.', 'Do not add a button for each new feature: five are the limit before a phone gets too narrow.']],
     limits: [['سهم الرجوع في المثال يعرض رسالة بدل أن يغادر الصفحة.', 'In the example the back arrow shows a message and does not leave the page.']],
     near: 'AppShell QuickSearch NotificationCenter UserMenu',
-    omit: { ...frame, ...noCSharp, changes },
+    omit: { ...frame, changes },
   },
   Sidebar: {
     when: ['للتنقل بين صفحات التطبيق كلها، من خمس صفحات إلى ثلاثين، في أقسام قصيرة.', 'To move between all pages of the application, from five to thirty, in short sections.'],
@@ -79,7 +78,7 @@ export const usage = {
     wrong: [['لا تستخدم الأيقونة نفسها لصفحتين: لا يبقى ما يفرّق بينهما هنا.', 'Do not use one icon for two pages: nothing else tells them apart here.']],
     limits: [['لا تظهر الأعداد بجانب الأيقونات في هذا العرض.', 'Numbers do not show beside the icons at this width.']],
     near: 'Sidebar MobileDrawer Tooltip',
-    omit: { ...frame, ...noCSharp, changes },
+    omit: { ...frame, changes },
   },
   MobileDrawer: {
     when: ['تلقائيًا تحت 992 بكسل، ومن زر القائمة تحت 1200.', 'By itself below 992 pixels, and from the menu button below 1200.'],
@@ -94,7 +93,7 @@ export const usage = {
     wrong: [['لا تجعل السحب من حافة الشاشة الطريقة الوحيدة لفتحه.', 'Do not make a swipe from the edge the only way to open it.']],
     limits: [['لا يُفتح بالسحب. بالزر فقط.', 'It does not open by a swipe, only with the button.']],
     near: 'Sidebar IconRail SidePanel',
-    omit: { ...frame, ...noCSharp, changes },
+    omit: { ...frame, changes },
   },
   SkipLink: {
     when: ['في كل صفحة لها شريط وقائمة قبل المحتوى، أول عنصر فيها.', 'On every page with a header and a menu before the content, as its first element.'],
@@ -109,7 +108,7 @@ export const usage = {
     wrong: [['لا تُخفه بـ display: none، فلا يصل إليه التركيز أبدًا.', 'Do not hide it with display: none, or the focus never reaches it.']],
     limits: [['رابط واحد إلى المحتوى. لا روابط إلى البحث أو القائمة.', 'One link to the content. There are none to the search or the menu.']],
     near: 'AppShell InPageNav Link',
-    omit: { ...frame, ...noCSharp, properties: attributes, changes },
+    omit: { ...frame, properties: attributes, changes },
   },
   UserMenu: {
     when: ['في آخر الشريط العلوي، لما يخص الشخص الذي دخل.', 'At the end of the header, for what belongs to the person who is signed in.'],
@@ -124,7 +123,7 @@ export const usage = {
     wrong: [['لا تسأل قبل الخروج إلا إن كان في الصفحة تعديل لم يُحفظ.', 'Do not ask before signing out unless something on the page is unsaved.']],
     limits: [['زر الخروج في المثال يعرض رسالة فقط.', 'The button to sign out only shows a message here.']],
     near: 'HeaderBar AccountPattern LanguageSwitch ThemeSwitch',
-    omit: { ...frame, ...noCSharp, properties: attributes, changes },
+    omit: { ...frame, properties: attributes, changes },
   },
   LanguageSwitch: {
     when: ['في الشريط العلوي وفي صفحة الدخول، متى كان للتطبيق أكثر من لغة.', 'In the header and on the sign-in page, whenever the application has more than one language.'],
@@ -139,7 +138,7 @@ export const usage = {
     wrong: [['لا تستخدم الأعلام: العلم بلد وليس لغة.', 'Do not use flags: a flag is a country, not a language.']],
     limits: [['يعيد تحميل الصفحة. يسأل الإطار أولًا إن كان فيها ما لم يُحفظ.', 'It loads the page again. The page asks first when something is unsaved.']],
     near: 'ThemeSwitch UserMenu LozemaProvider',
-    omit: { ...frame, ...noCSharp, properties: attributes, changes },
+    omit: { ...frame, properties: attributes, changes },
   },
   ThemeSwitch: {
     when: ['حين يُترك للقارئ اختيار شكل التطبيق.', 'When readers may choose the look of the application.'],
@@ -154,7 +153,7 @@ export const usage = {
     wrong: [['لا تكتب لونًا ثابتًا في صفحة: يصير غير مقروء في مظهر آخر.', 'Do not write a fixed color on a page: another theme makes it unreadable.']],
     limits: [['في هذا المثال لا يُحفظ الاختيار، حتى لا يتغير مظهر الموقع نفسه.', 'This example does not keep the choice, so that the look of this site stays as it is.']],
     near: 'Colors LanguageSwitch UserMenu',
-    omit: { ...frame, ...noCSharp, changes },
+    omit: { ...frame, changes },
   },
   NotificationCenter: {
     when: ['لما حدث وغاب عنه القارئ: طلب جديد أو عملية انتهت أو سجل ينتظره.', 'For what happened while the reader was away: a new order, a job that ended, a record that waits.'],

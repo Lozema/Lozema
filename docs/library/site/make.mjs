@@ -286,7 +286,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
     };
     data.inUse = usedIn(one.name);
     if (!data.inUse.length && react) data.usage.omitted.unshift({ section: 'inUse', title: sectionNames.inUse[at], words: unused[at] });
-    if ((react || css) && !data.codes.serenity && !data.codes.csharp) data.usage.omitted.push({ section: 'serenity', title: sectionNames.serenity[at], words: (withoutOwn[one.name] ?? without)[at] });
+    if ((react || css) && !data.codes.serenity && !data.codes.csharp && !data.usage.omitted.some(({ section }) => section === 'serenity')) data.usage.omitted.push({ section: 'serenity', title: sectionNames.serenity[at], words: (withoutOwn[one.name] ?? without)[at] });
     data.linked = [...new Set([...`${JSON.stringify(data.usage)}${data.permissions}`.matchAll(/`([A-Za-z]+)`/g)].map(([, piece]) => piece))].filter(piece => parts.some(other => other.name === piece));
     data.looks = looksOf(data);
     data.scenes = (states[one.name] ?? []).flatMap(([id, , more]) => {

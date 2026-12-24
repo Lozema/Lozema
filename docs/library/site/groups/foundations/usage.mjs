@@ -68,7 +68,7 @@ export const usage = {
     right: [['اكتب الخصائص في الخادم، فتصل الصفحة بمظهرها من أول لحظة.', 'Write the attributes on the server, so that the page arrives in its theme.']], wrong: [['لا تكتب dir بغير lang، ولا العكس.', 'Do not write dir without lang, or the other way round.']],
     limits: [['لا مكوّن React يكتب هذه الخصائص. `LozemaProvider` يحدد اللغة والتواريخ والأرقام.', 'No React component writes these attributes. `LozemaProvider` sets language, dates and digits.']],
     methods: [['chooseTheme', '(choice: ThemeChoice): void', 'يغيّر مظهر الصفحة ويحفظه.', 'Changes the theme of the page and keeps it.'], ['savedTheme', '(): ThemeChoice', 'المظهر المحفوظ.', 'The saved theme.'], ['directionOf', "(language: Language): 'rtl' | 'ltr'", 'اتجاه اللغة.', 'The direction of a language.'], ['isRtl', '(element: Element): boolean', 'هل العنصر من اليمين إلى اليسار.', 'Whether an element runs from right to left.']],
-    near: 'ThemeSwitch LanguageSwitch LozemaProvider', omit: { csharp: ['ملف C# الذي يكتب الخصائص موجود في صفحة إطار التطبيق.', 'The C# file that writes the attributes is on the page of the app shell.'], serenity: omit.serenity, changes, ...noCss },
+    near: 'ThemeSwitch LanguageSwitch LozemaProvider', omit: { changes, ...noCss },
   },
   FocusRing: {
     when: ['موجودة وحدها على كل زر ورابط وحقل. اكتب قاعدة فقط على خلفية داكنة أو في قائمة تقص أطرافها.', 'It is there by itself on every button, link and field. Write a rule only on a dark surface, or in a list that cuts off its edges.'],
