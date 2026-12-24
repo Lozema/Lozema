@@ -9,4 +9,4 @@ Delivered is not verified. A line is ticked only by somebody who did it there, w
 
 Each phase adds its lines when it is delivered.
 
-Invented data comes only with the command `first-data`, which needs the owner's own words.
+Invented data comes only with the command `demo-data`, which needs the owner's own words.
