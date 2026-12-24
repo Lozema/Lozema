@@ -55,6 +55,13 @@ export interface FrameProps {
   children: ReactNode;
 }
 
+/** The language of a preview stands in its address. An application posts the choice instead. */
+export const chooseLanguage = (language: string) => {
+  const words = new URLSearchParams(location.hash.slice(1));
+  words.set('language', language);
+  location.hash = words.toString();
+};
+
 /* The choices belong to this site and not to the example, so an example puts them back. */
 const keepCookies = () => {
   const names = ['lozema-theme', 'lozema-side'];
@@ -90,9 +97,12 @@ const useShell = ({ t, side, open }: Pick<FrameProps, 't' | 'side' | 'open'>) =>
     markTheme();
     const watching = new MutationObserver(markTheme);
     watching.observe(root, { attributeFilter: ['data-lz-theme'] });
+    /* The arrow would leave the example. A page with unsaved changes still asks first, and then does this instead of leaving. */
     const leave = (event: Event) => {
+      const say = () => showToast(words.current('سهم الرجوع يعيد إلى الصفحة السابقة في التطبيق', 'The arrow goes to the page before this one in the application'));
       event.preventDefault();
-      showToast(words.current('سهم الرجوع يعيد إلى الصفحة السابقة في التطبيق', 'The arrow goes to the page before this one in the application'));
+      Object.defineProperty(event, 'detail', { value: say });
+      setTimeout(() => { if (!document.querySelector('dialog[open]')) say(); });
     };
     document.addEventListener('lozema:leave', leave);
     return () => {
@@ -116,15 +126,10 @@ const useShell = ({ t, side, open }: Pick<FrameProps, 't' | 'side' | 'open'>) =>
 export function Frame({ t, current, side, areas = false, unread = 3, open, without = [], search = true, children }: FrameProps) {
   useShell({ t, side, open });
   const frameButton = 'lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn';
-  /* The language of a preview stands in its address. An application posts the choice instead. */
   const languages = (
     <form method="post" action="/account/language">
       {(['ar', 'en'] as const).map(one => (
-        <button key={one} type="button" className="lz-item" lang={one} dir={one === 'ar' ? 'rtl' : 'ltr'} aria-pressed={t('ar', 'en') === one} onClick={() => {
-          const words = new URLSearchParams(location.hash.slice(1));
-          words.set('language', one);
-          location.hash = words.toString();
-        }}>{one === 'ar' ? 'العربية' : 'English'}</button>
+        <button key={one} type="button" className="lz-item" lang={one} dir={one === 'ar' ? 'rtl' : 'ltr'} aria-pressed={t('ar', 'en') === one} onClick={() => chooseLanguage(one)}>{one === 'ar' ? 'العربية' : 'English'}</button>
       ))}
     </form>
   );
@@ -197,7 +202,7 @@ function Notices({ t, unread }: { t: Words; unread: number }) {
         <span className="lz-count" aria-hidden="true" data-lz-when-unread="" hidden={unread === 0}>{number('span')}</span>
       </button>
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- it takes the focus when "Mark all as read" turns off */}
-      <div className="lz-pop lz-list-pop lz-notices" id="frame-notices" popover="auto" tabIndex={-1} role="region" aria-label={t('الإشعارات', 'Notices')}>
+      <section className="lz-pop lz-list-pop lz-notices" id="frame-notices" popover="auto" tabIndex={-1} aria-label={t('الإشعارات', 'Notices')}>
         <header><h2>{t('الإشعارات', 'Notices')}</h2><button type="button" className="lz-btn lz-btn-quiet lz-btn-sm" data-lz-read-all="" disabled={unread === 0}>{t('تحديد الكل كمقروء', 'Mark all as read')}</button></header>
         <ul>
           {notices.map(({ id, icon, text, time }, at) => (
@@ -206,7 +211,7 @@ function Notices({ t, unread }: { t: Words; unread: number }) {
         </ul>
         <hr className="lz-menu-line" />
         <a className="lz-item" href="#notices">{t('كل الإشعارات', 'All notices')}</a>
-      </div>
+      </section>
     </div>
   );
 }
