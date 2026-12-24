@@ -58,7 +58,7 @@ const perform = (place: Element, action: Action) => {
 
 export function Stage({ data, example: Drawn }: { data: PartData; example: Example }) {
   const address = useSyncExternalStore(follow, () => location.hash.slice(1));
-  const { language, direction, theme, density, state, content, given, heard } = read(address, startOf('ar'));
+  const { language, direction, digits, theme, density, state, content, given, heard } = read(address, startOf('ar'));
   const place = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const dir = direction === 'auto' ? directionOf(language) : direction;
@@ -86,7 +86,7 @@ export function Stage({ data, example: Drawn }: { data: PartData; example: Examp
     return () => document.removeEventListener('click', stay);
   }, []);
   return (
-    <LozemaProvider key={`${language} ${content}`} language={language} dates={dates}>
+    <LozemaProvider key={`${language} ${content}`} language={language} digits={digits} dates={dates}>
       <div ref={place} className="site-stage" data-whole={data.frame || undefined}>
         <Try changes={changesOf(data, { given, state, content }, errorText(language))} events={reporter(data.controls ? 'events' : data.name, heard)}>
           <Drawn t={wordsFor(language, content)} values={valuesOf(data, given)} />

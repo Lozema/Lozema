@@ -4,10 +4,11 @@ import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { rest, walk } from '../app/barriers.ts';
 import { isChromium, launch } from '../lib/browser.mjs';
+import { orderFaults } from '../lib/order.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
-/* DS-17. Every component alone on a page, as the playground shows it: with the keyboard, with wider text and in the high contrast of Windows. */
+/* DS-17. Every component alone on a page, as the playground shows it: with the keyboard, with wider text, with mixed text and both kinds of digits, and in the high contrast of Windows. */
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 const SITE = path.join(ROOT, 'docs/library/dist/site');
@@ -39,6 +40,26 @@ const filled = (page: Page) => page.evaluate(only => {
   })));
 }, ONLY_LOOK);
 
+/** The digits that the words of an example hold themselves, such as the number of an order. The component made the others. */
+const ownDigits = (lang: string, name: string) => {
+  const { react = '' } = (JSON.parse(/<script type="application\/json">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(SITE, lang, `${name}.html`), 'utf8'))![1]!) as { codes: { react?: string } }).codes;
+  return new Set([...react.matchAll(/'[^'\n]*'|"[^"\n]*"|`[^`]*`|>[^<>{}]+</g)].flatMap(([text]) => text.match(/\d+/g) ?? []));
+};
+
+test('a number that turns around, and two texts that lie inside each other, are found', async () => {
+  const page = await browser.newPage();
+  const look = async (html: string) => {
+    await page.setContent(`<!doctype html><html lang="ar" dir="rtl"><p>${html}</p>`);
+    return (await orderFaults(page)).map(fault => fault.split(':')[0]);
+  };
+  expect(await look('الهاتف +966 11 234 5678 اليوم')).toEqual(['turned around']);
+  expect(await look('في 2026-12-22 تم')).toEqual(['turned around']);
+  expect(await look('الرصيد -5 جنيه')).toEqual(['turned around']);
+  expect(await look('<span>شركة ABC</span> <span>12 kg</span> نص')).toEqual(['mixed']);
+  expect(await look('<bdi>شركة ABC</bdi> <bdi>12 kg</bdi> في 22/12/2026، <bdi>+966 11 234 5678</bdi>، ٢٢/١٢/٢٠٢٦')).toEqual([]);
+  await page.close();
+});
+
 const GROUPS = Array.from({ length: 6 }, (_, group) => group);
 
 describe.concurrent.each(['ar', 'en'])('%s', lang => {
@@ -57,6 +78,31 @@ describe.concurrent.each(['ar', 'en'])('%s', lang => {
       await page.close();
       expect(problems).toEqual([]);
     }, 180_000);
+
+    test('mixed text, numbers and dates keep their order, in Latin and in Arabic digits', async () => {
+      const problems: string[] = [];
+      const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 800 } });
+      for (const name of names.filter((_, index) => index % GROUPS.length === group)) {
+        for (const [content, digits] of [['mixed', 'latn'], ['numbers', 'latn'], ['mixed', 'arab'], ['usual', 'arab']] as const) {
+          await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}&content=${content}&digits=${digits}`);
+          await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });
+          await rest(page);
+          problems.push(...(await orderFaults(page)).map(fault => `${name}, ${content}, ${digits}: ${fault}`));
+          if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) problems.push(`${name}, ${content}, ${digits}: sideways`);
+          /* An English text keeps its Latin digits. */
+          if (content !== 'usual' || lang !== 'ar') continue;
+          const own = ownDigits(lang, name);
+          /* Codes and names that run from left to right stay as they are, and so does the code of a country. */
+          const shown = await page.evaluate(() => {
+            for (const code of document.querySelectorAll('.site-stage :is(.lz-ltr, code, .lz-phone)')) code.remove();
+            return document.querySelector<HTMLElement>('.site-stage')!.innerText.match(/[0-9]+/g) ?? [];
+          });
+          problems.push(...shown.filter(one => !own.has(one)).map(one => `${name}: ${one} is written in Latin digits`));
+        }
+      }
+      await page.close();
+      expect(problems).toEqual([]);
+    }, 240_000);
 
     test('nothing is cut off with the wider text that a reader may set', async () => {
       const problems: string[] = [];

@@ -2,7 +2,7 @@
    and proves on a planted page that each fault is found. */
 
 /** Names of things that are the same in every language. */
-const SAME = ['Lozema', 'English', 'React', 'HTML', 'CSS', 'C#', 'JSON', 'Excel', 'PDF', 'CSV', 'Enter', 'Escape', 'العربية'];
+const SAME = ['Lozema', 'English', 'React', 'HTML', 'CSS', 'C#', 'JSON', 'Excel', 'PDF', 'CSV', '١٢٣', 'Enter', 'Escape', 'العربية'];
 
 /** Dead links, broken pictures, empty examples, ids that stand twice and words in the wrong language, on the page that is open now.
     `exists` says whether an address of the same site has a file. */

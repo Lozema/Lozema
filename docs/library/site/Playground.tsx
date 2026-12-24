@@ -9,7 +9,7 @@ import { actions, hear, post, type FromFrame } from './messages';
 import type { PartData, Plain } from './page-data';
 import { canBeEmpty, codeWith, controlsOf, dataOf, silentOf, statesOf } from './shown';
 import { themeNames } from './themes.mjs';
-import { contents, densities, directions, NARROWEST, read, startOf, states, themeIds, WIDEST, widths, write, type Trial } from './trial';
+import { contents, densities, digitKinds, directions, NARROWEST, read, startOf, states, themeIds, WIDEST, widths, write, type Trial } from './trial';
 
 type Words = (ar: string, en: string) => string;
 type Change = (part: Partial<Trial>, what?: string) => void;
@@ -41,6 +41,7 @@ function Surroundings({ data, trial, change, t }: { data: PartData; trial: Trial
     <div className="site-controls">
       {list(t('اللغة', 'Language'), trial.language, ['ar', 'en'], one => (one === 'ar' ? 'العربية' : 'English'), language => change({ language }))}
       {list(t('الاتجاه', 'Direction'), trial.direction, directions, one => directionNames[one], direction => change({ direction }))}
+      {list(t('الأرقام', 'Digits'), trial.digits, digitKinds, one => (one === 'latn' ? '123' : '١٢٣'), digits => change({ digits }))}
       {list(t('المظهر', 'Theme'), trial.theme, themeIds, one => (one === 'contrast' ? t('تباين عالٍ', 'High contrast') : t(...(themeNames as Record<string, [string, string]>)[one]!)), theme => change({ theme }))}
       {list(t('الكثافة', 'Density'), trial.density, densities, one => densityNames[one], density => change({ density }))}
       {list(t('عرض الشاشة', 'Width of the screen'), width, [...widths, 'own'], one => (one === 'full' ? t('كامل', 'Full') : one === 'own' ? t('عرض آخر', 'Another width') : `${one}px`), next => {

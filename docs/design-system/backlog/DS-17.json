@@ -59,14 +59,17 @@
         "Both directions"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "tests/lib/order.mjs",
+        "tests/browser/library-keys.test.ts"
+      ],
       "left": []
     },
     {

@@ -128,7 +128,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
-  test('a period: its end, its length and the ready ones', async () => {
+  test('a period: its end, its length and the ready ones', async ({ expect: within }) => {
     const page = await open(lang);
     const field = fieldOf(page, w.period);
     const [from, to] = [field.getByRole('textbox', { name: w.from }), field.getByRole('textbox', { name: w.to })];
@@ -143,7 +143,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await fieldOf(page, w.opening).getByRole('combobox').focus();
     expect([await error.textContent(), await to.getAttribute('aria-invalid')]).toEqual([w.endFirst, 'true']);
     await to.fill('30/06/2027');
-    await expect.poll(() => error.textContent()).toBe(w.tooLong);
+    await within.poll(() => error.textContent()).toBe(w.tooLong);
     await field.getByRole('button', { name: w.ready }).click();
     await page.getByRole('menuitemradio', { name: w.last7 }).click();
     expect([(await values(page)).slice(FROM, TO + 1), await error.count(), await from.inputValue()]).toEqual([['2026-12-17', '2026-12-23'], 0, '17/12/2026']);
