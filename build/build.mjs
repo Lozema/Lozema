@@ -13,10 +13,27 @@ const only = process.argv[2];
 const banner = { js: '/* Lozema, MIT License */', css: '/* Lozema, MIT License. Fonts: SIL Open Font License 1.1 */' };
 
 /* The oldest browsers Lozema supports. Menus and dialogs need the popover function, in Firefox since 125; 128 is the long-term version after it. */
-const shared = { bundle: true, target: ['chrome120', 'firefox128', 'safari17'], banner, logLevel: 'warning' };
+const shared = { bundle: true, metafile: true, absWorkingDir: ROOT, target: ['chrome120', 'firefox128', 'safari17'], banner, logLevel: 'warning' };
 
 /* Leaves an import as the address of another file of the same folder. */
 const apart = (filter, file) => ({ name: 'apart', setup: build => build.onResolve({ filter }, ({ kind }) => (kind === 'entry-point' ? null : { path: file, external: true })) });
+
+/* The license of every npm package whose code is inside the built files, in full, beside them. Read from what the builder really took in, so the list cannot be forgotten.
+   `copied` are files that are copied and not built. */
+function writeLicenses(out, results, copied = []) {
+  const files = [...results.flatMap(({ metafile }) => Object.values(metafile.outputs).flatMap(({ inputs }) => Object.keys(inputs).filter(name => inputs[name].bytesInOutput > 0))), ...copied];
+  const folders = new Set(files.map(file => /^(?:.*\/)?node_modules\/(?:@[^/]+\/)?[^/]+/.exec(path.relative(ROOT, path.resolve(ROOT, file)))?.[0]).filter(Boolean));
+  const packages = [...folders].map(folder => ({ folder: path.join(ROOT, folder), ...JSON.parse(fs.readFileSync(path.join(ROOT, folder, 'package.json'), 'utf8')) })).toSorted((a, b) => (a.name < b.name ? -1 : 1));
+  if (!packages.length) return;
+  const notices = fs.readFileSync(path.join(ROOT, 'THIRD-PARTY-NOTICES.md'), 'utf8');
+  const parts = packages.map(({ folder, name, version, license, author }) => {
+    if (!notices.includes(`\`${name}\``)) throw new Error(`${name} is inside ${path.relative(ROOT, out)} but not in THIRD-PARTY-NOTICES.md`);
+    const file = fs.readdirSync(folder).find(one => /^licen[cs]e(\.|$)/i.test(one));
+    const words = file ? fs.readFileSync(path.join(folder, file), 'utf8').trim() : `License: ${license}. The package holds no license file.${author ? ` Author: ${author.name ?? author}` : ''}`;
+    return `${name} ${version}\n\n${words}\n`;
+  });
+  fs.writeFileSync(path.join(out, 'THIRD-PARTY-LICENSES.txt'), `Parts of the files in this folder come from these packages.\n\n${parts.join(`\n${'-'.repeat(80)}\n\n`)}`);
+}
 
 async function buildCore() {
   const dir = path.join(ROOT, 'src/Lozema.Core');
@@ -50,12 +67,13 @@ async function buildReact() {
   const dir = path.join(ROOT, 'src/Lozema.React');
   const out = path.join(dir, 'dist');
   fs.rmSync(out, { recursive: true, force: true });
-  await esbuild.build({ ...shared, entryPoints: { 'lozema-react': path.join(dir, 'index.ts') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core'] });
+  const main = await esbuild.build({ ...shared, entryPoints: { 'lozema-react': path.join(dir, 'index.ts') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core'] });
   /* Parts that only some pages need are files of their own. They take the shared settings from the main file: a second copy would not know the language of the page. */
   const once = { name: 'once', setup: build => build.onResolve({ filter: /shared\/(reader|texts)$/ }, ({ importer }) => ({ errors: [{ text: `${path.relative(ROOT, importer)} must import this from ../index` }] })) };
   const group = { ...shared, outdir: out, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core'], plugins: [apart(/^(\.\.\/)+index$/, './lozema-react.js'), once] };
-  await esbuild.build({ ...group, entryPoints: { 'lozema-react-content': path.join(dir, 'content/content.ts'), 'lozema-react-charts': path.join(dir, 'charts/charts.ts'), 'lozema-react-advanced-forms': path.join(dir, 'advanced-forms/advanced-forms.ts'), 'lozema-react-advanced-choices': path.join(dir, 'advanced-choices/advanced-choices.ts'), 'lozema-react-grid-import': path.join(dir, 'grid-import/grid-import.ts'), 'lozema-react-pivot-table': path.join(dir, 'pivot-table/pivot-table.ts'), 'lozema-react-record-picker': path.join(dir, 'record-picker/record-picker.ts'), 'lozema-react-grid-tools': path.join(dir, 'grid-tools/grid-tools.ts'), 'lozema-react-extras': path.join(dir, 'extras/extras.ts'), 'lozema-react-image-manager': path.join(dir, 'image-manager/image-manager.ts'), 'lozema-react-advanced-records': path.join(dir, 'advanced-data/advanced-records.ts'), 'lozema-react-advanced-charts': path.join(dir, 'advanced-data/advanced-charts.ts'), 'lozema-react-event-calendar': path.join(dir, 'event-calendar/event-calendar.ts') } });
-  await esbuild.build({ ...group, entryPoints: { 'lozema-react-rich-text': path.join(dir, 'rich-text/rich-text.ts') }, banner: { js: '/* Lozema, MIT License. Contains Tiptap, ProseMirror and linkifyjs, MIT License: see THIRD-PARTY-NOTICES.md */' } });
+  const groups = await esbuild.build({ ...group, entryPoints: { 'lozema-react-content': path.join(dir, 'content/content.ts'), 'lozema-react-extras': path.join(dir, 'extras/extras.ts'), 'lozema-react-charts': path.join(dir, 'charts/charts.ts'), 'lozema-react-advanced-forms': path.join(dir, 'advanced-forms/advanced-forms.ts'), 'lozema-react-advanced-choices': path.join(dir, 'advanced-choices/advanced-choices.ts'), 'lozema-react-grid-import': path.join(dir, 'grid-import/grid-import.ts'), 'lozema-react-pivot-table': path.join(dir, 'pivot-table/pivot-table.ts'), 'lozema-react-record-picker': path.join(dir, 'record-picker/record-picker.ts'), 'lozema-react-grid-tools': path.join(dir, 'grid-tools/grid-tools.ts'), 'lozema-react-image-manager': path.join(dir, 'image-manager/image-manager.ts'), 'lozema-react-advanced-records': path.join(dir, 'advanced-data/advanced-records.ts'), 'lozema-react-advanced-charts': path.join(dir, 'advanced-data/advanced-charts.ts'), 'lozema-react-event-calendar': path.join(dir, 'event-calendar/event-calendar.ts') } });
+  const richText = await esbuild.build({ ...group, entryPoints: { 'lozema-react-rich-text': path.join(dir, 'rich-text/rich-text.ts') }, banner: { js: '/* Lozema, MIT License. Contains Tiptap, ProseMirror and linkifyjs, MIT License: see THIRD-PARTY-LICENSES.txt */' } });
+  writeLicenses(out, [main, groups, richText]);
 }
 
 /* The live examples of the component library, with React inside. They are not part of any package. */
@@ -73,7 +91,9 @@ async function buildBridge() {
   const out = path.join(dir, 'dist');
   fs.rmSync(out, { recursive: true, force: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge': path.join(dir, 'index.css') }, minify: true });
-  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-dates': path.join(dir, 'dates.css') }, minify: true, banner: { css: '/* Lozema, MIT License. Contains flatpickr, MIT License */' } });
+  const dates = await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-dates': path.join(dir, 'dates.css') }, minify: true, banner: { css: '/* Lozema, MIT License. Contains flatpickr, MIT License */' } });
+  /* For an application with the grid alone. The structure of the grid comes from its own package. */
+  const grid = await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-grid': path.join(dir, 'grid.css') }, minify: true, banner: { css: '/* Lozema, MIT License. Contains SleekGrid, MIT License: see THIRD-PARTY-LICENSES.txt */' }, plugins: [{ name: 'grid-styles', setup: build => build.onResolve({ filter: /^@serenity-is\/sleekgrid\/css\// }, ({ path: name }) => ({ path: path.join(dir, 'node_modules', name) })) }] });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-print': path.join(dir, 'theme/print.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge': path.join(dir, 'index.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-lists': path.join(dir, 'lists.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
@@ -86,6 +106,7 @@ async function buildBridge() {
   for (const file of ['framework-rtl.css', 'framework-ltr.css']) fs.copyFileSync(path.join(dir, file), path.join(out, file));
   /* The calendar of the date editors, loaded before the widgets. Its license stands in the first line. */
   fs.copyFileSync(path.join(dir, 'node_modules/flatpickr/dist/flatpickr.min.js'), path.join(out, 'flatpickr.min.js'));
+  writeLicenses(out, [dates, grid], [path.join(dir, 'node_modules/flatpickr/dist/flatpickr.min.js')]);
   const files = path.join(dir, 'wwwroot');
   fs.rmSync(files, { recursive: true, force: true });
   fs.cpSync(out, files, { recursive: true });

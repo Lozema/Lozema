@@ -322,6 +322,10 @@
 .site-guide {
   min-inline-size: 0;
 }
+/* Between other words a link differs by more than its color, also in a list and in a table. */
+.site-guide :is(li, td) a {
+  font-weight: var(--lozema-body-strong-weight);
+}
 .site-guide > .lib-scroll > table {
   white-space: normal;
 }

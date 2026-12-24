@@ -170,3 +170,7 @@ artifacts/
 src/Lozema.AspNetCore/wwwroot/
 /src/Lozema.Bridge/wwwroot/
 .base/
+
+# The Lozema packages of the example outside the workspace, made by build/packages.mjs
+/examples/react-app/packages/
+/examples/react-app/package-lock.json

@@ -1,8 +1,13 @@
 {
   "name": "@lozema/react",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Lozema components for React, in Arabic and English.",
+  "keywords": ["design-system", "react", "components", "rtl", "arabic", "accessibility"],
+  "homepage": "https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React#readme",
+  "bugs": "https://github.com/Lozema/Lozema/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/Lozema/Lozema.git", "directory": "src/Lozema.React" },
+  "author": "Ornev Tech",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -24,7 +29,9 @@
     "./event-calendar": { "types": "./event-calendar/event-calendar.ts", "default": "./dist/lozema-react-event-calendar.js" }
   },
   "dependencies": {
-    "@lozema/core": "workspace:*",
+    "@lozema/core": "workspace:*"
+  },
+  "devDependencies": {
     "@tiptap/core": "3.35.2",
     "@tiptap/extension-bold": "3.35.2",
     "@tiptap/extension-document": "3.35.2",
