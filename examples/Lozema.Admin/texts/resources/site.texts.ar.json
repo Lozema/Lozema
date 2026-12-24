@@ -1,7 +1,7 @@
 {
   "Controls": {
     "Pager": {
-      "PageStatus": "السجلات {from}-{to} من {total}"
+      "PageStatus": "السجلات من {from} إلى {to} من {total}"
     },
     "ImageUpload": {
       "FailedScan": "تعذر فحص الملف بحثًا عن الفيروسات، فلم يُرفع. حاول مرة أخرى، وإذا تكرر الخطأ فأخبر مدير النظام."

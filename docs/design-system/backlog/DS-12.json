@@ -14,15 +14,24 @@
         "The task board uses it"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        203,
+        199
+      ],
+      "evidence": [
+        "src/Lozema.React/kanban/Kanban.tsx",
+        "tests/browser/kanban.test.ts",
+        "docs/library/site/groups/kanban/catalog.mjs"
+      ],
+      "left": [
+        "The task board that uses it comes with pull request 199"
+      ]
     },
     {
       "id": "DS-12.2",

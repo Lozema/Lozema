@@ -70,7 +70,9 @@
         "tests/lib/order.mjs",
         "tests/browser/library-keys.test.ts"
       ],
-      "left": []
+      "left": [
+        "The grid of the framework writes numbers for the culture of the server; the choice of digits does not reach it"
+      ]
     },
     {
       "id": "DS-17.4",

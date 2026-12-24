@@ -1,0 +1,132 @@
+import type { Browser, Page } from 'playwright';
+import { afterAll, beforeAll, describe, test } from 'vitest';
+import path from 'node:path';
+import { launch } from '../lib/browser.mjs';
+import { serve } from '../lib/serve.mjs';
+import { ROOT } from '../lib/source-files.mjs';
+
+/* The grid pages of the component library: the real grid on a server that is played in the page and on data of the page itself (DS-07.7). */
+let browser: Browser;
+let server: Awaited<ReturnType<typeof serve>>;
+beforeAll(async () => {
+  [browser, server] = await Promise.all([launch(), serve(path.join(ROOT, 'docs/library/dist/site'))]);
+});
+afterAll(async () => {
+  await browser?.close();
+  server?.close();
+});
+
+type Lang = 'ar' | 'en';
+const both = describe.concurrent.each(['ar', 'en'] as const);
+const wordsOf = (lang: Lang) => (ar: string, en: string) => (lang === 'ar' ? ar : en);
+/** The playground of a page alone in a window, with the values of its controls. */
+async function open(lang: Lang, name: string, values: Record<string, string | boolean> = {}): Promise<{ page: Page; problems: string[] }> {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  const problems: string[] = [];
+  page.on('pageerror', error => problems.push(error.message));
+  const controls = Object.entries(values).map(([key, value]) => `&p.${key}=${encodeURIComponent(JSON.stringify(value))}`).join('');
+  await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}${controls}`);
+  return { page, problems };
+}
+const row = '.slick-row[role] .slick-cell';
+
+both('the list of orders, %s', lang => {
+  const t = wordsOf(lang);
+  const code = (page: Page, at: number) => page.locator('.slick-row[role]').filter({ hasText: /LZ-/ }).nth(at);
+
+  test('asks the played server for a page, a search, a status and an order', async ({ expect: is }) => {
+    const { page, problems } = await open(lang, 'DataGrid');
+    await page.locator(row).first().waitFor();
+    is(await code(page, 0).innerText()).toContain('LZ-10200');
+    is(await page.locator('.slick-pg-stat').innerText()).toBe(t('السجلات من 1 إلى 100 من 200', 'Records 1-100 of 200'));
+    const total = async (at: number) => Number((await code(page, at).innerText()).match(/([\d,]+\.\d\d)/)![1]!.replace(',', ''));
+    await page.locator('.slick-header-column[data-id="total"]').click();
+    await page.locator('.slick-header-column[data-id="total"] .slick-sort-indicator-asc').waitFor();
+    await page.locator('.slick-header-column[data-id="total"]').click();
+    await is.poll(async () => (await total(0)) >= (await total(1)) && (await total(0)) > 4000).toBe(true);
+    await page.locator('.slick-header-column[data-id="code"]').click();
+    await page.locator('.slick-header-column[data-id="code"]').click();
+    await is.poll(() => code(page, 0).innerText()).toContain('LZ-10200');
+    await page.getByRole('button', { name: t('الصفحة التالية', 'Next page') }).click();
+    await is.poll(() => code(page, 0).innerText()).toContain('LZ-10100');
+    await page.getByRole('searchbox').fill('LZ-10042');
+    await is.poll(() => page.locator('.slick-pg-stat').innerText()).toBe(t('السجلات من 1 إلى 1 من 1', 'Records 1-1 of 1'));
+    is(await page.locator('.slick-footerrow-column strong:visible').innerText()).toMatch(/\d/);
+    await page.getByRole('searchbox').fill('nobody');
+    await page.getByRole('heading', { name: t('لا توجد نتائج', 'No results') }).waitFor();
+    is(await page.locator('.s-DataGrid').isVisible()).toBe(false);
+    await page.getByRole('button', { name: t('مسح البحث', 'Clear the search') }).click();
+    await page.locator(row).first().waitFor();
+    is(problems).toEqual([]);
+    await page.close();
+  });
+
+  test('sorts, searches and pages 100,000 orders of its own without a server', async ({ expect: is }) => {
+    const { page, problems } = await open(lang, 'DataGrid', { data: 'local', rows: '100000' });
+    const asked: string[] = [];
+    page.on('request', request => { if (request.url().includes('/Library/')) asked.push(request.url()); });
+    await page.locator(row).first().waitFor();
+    is(await page.locator('.slick-row').count()).toBeLessThan(60);
+    await page.getByRole('searchbox').fill('LZ-100421');
+    await is.poll(() => page.locator('.slick-row[role]').count(), { timeout: 10_000 }).toBeLessThan(15);
+    is(await code(page, 0).innerText()).toContain('LZ-100421');
+    is(asked).toEqual([]);
+    is(problems).toEqual([]);
+    await page.close();
+  });
+
+  test('says that it could not be loaded and never that it is empty', async ({ expect: is }) => {
+    const { page } = await open(lang, 'DataGrid', { state: 'error' });
+    const again = page.locator('.lz-grid-problem').getByRole('button', { name: t('إعادة المحاولة', 'Try again') });
+    await again.waitFor();
+    is(await page.locator('.lz-empty').count()).toBe(0);
+    await again.click();
+    await page.locator(row).first().waitFor();
+    await again.waitFor({ state: 'hidden' });
+    await page.close();
+  });
+
+  test('is exported, arranged and shown as cards from the bar above it', async ({ expect: is }) => {
+    const { page, problems } = await open(lang, 'DataGrid');
+    await page.locator(row).first().waitFor();
+    await page.getByRole('radio', { name: t('بطاقات', 'Cards') }).check({ force: true });
+    await page.locator('.lz-row-cards').first().waitFor();
+    await page.getByRole('radio', { name: t('جدول', 'Table') }).check({ force: true });
+    await page.getByRole('button', { name: t('تصدير', 'Export') }).click();
+    await page.getByRole('dialog').waitFor();
+    await page.keyboard.press('Escape');
+    is(problems).toEqual([]);
+    await page.close();
+  });
+
+  test('chooses rows, changes them on the server and names the refused one', async ({ expect: is }) => {
+    const { page, problems } = await open(lang, 'GridSelection');
+    await page.locator(row).first().waitFor();
+    for (const at of [0, 1, 2]) await page.locator('.slick-row[role] .slick-cell').filter({ has: page.locator('.select-item') }).nth(at).click();
+    await page.getByRole('button', { name: t('شحن', 'Ship'), exact: true }).first().click();
+    await page.getByText(t(/شُحن \d طلبًا/ as never, /\d orders shipped/ as never)).first().waitFor();
+    is(problems).toEqual([]);
+    await page.close();
+  });
+
+  test('opens a row and adds up the groups', async ({ expect: is }) => {
+    const { page, problems } = await open(lang, 'DataGrid', { groups: true });
+    await page.locator('.lz-group-total').first().waitFor();
+    is(await page.locator('.slick-group').first().innerText()).toMatch(/\d/);
+    await page.locator('.slick-row[role] [aria-expanded="false"]').first().click();
+    await page.locator('.slick-row[role] [aria-expanded="true"]').first().waitFor();
+    is(problems).toEqual([]);
+    await page.close();
+  });
+
+  test('loads more orders while the rows are scrolled', async ({ expect: is }) => {
+    const { page, problems } = await open(lang, 'LongGrid');
+    await page.locator(row).first().waitFor();
+    const height = () => page.locator('.grid-canvas').evaluateAll(all => Math.max(...all.map(one => (one as HTMLElement).offsetHeight)));
+    const before = await height();
+    await page.locator('.slick-viewport.sg-main.sg-body').evaluate(one => { one.scrollTop = one.scrollHeight; });
+    await is.poll(height).toBeGreaterThan(before);
+    is(problems).toEqual([]);
+    await page.close();
+  });
+});

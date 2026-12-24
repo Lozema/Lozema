@@ -4924,12 +4924,6 @@
   "gaps": [
    {
     "severity": "high",
-    "work": "DS-07",
-    "text": "No example, playground or property table in the library",
-    "ar": "لا مثال ولا مساحة تجربة ولا جدول خصائص في المكتبة"
-   },
-   {
-    "severity": "high",
     "work": "DS-18",
     "text": "Only through the free widgets of the framework. How an application without the server uses it is not shown or tested",
     "ar": "متاح عبر أدوات الإطار المجانية فقط. لم يُعرض ولم يُختبر كيف يستعمله تطبيق بلا الخادم"
@@ -4962,8 +4956,10 @@
    "test": "scrolls inside its own box at 390"
   },
   "specification": "study/v1/results/component-specs/data-grid.md",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/simple-table/SimpleTable.tsx"
+  ],
   "references": [
    {
     "system": "IBM Carbon",
@@ -4991,14 +4987,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "high",
-    "work": "DS-07",
-    "text": "Not built. Each page writes its own table",
-    "ar": "غير مبني. تكتب كل صفحة جدولها بنفسها"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -5026,10 +5015,10 @@
    "test": "deleting the last row of the last page goes back one page"
   },
   "specification": "study/v1/results/component-specs/data-grid.md",
-  "build": "part",
+  "build": "whole",
   "code": [
    "src/Lozema.Bridge/list-grid.ts",
-   "src/Lozema.Bridge/theme/variables.css"
+   "src/Lozema.React/simple-table/Pager.tsx"
   ],
   "references": [
    {
@@ -5064,14 +5053,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "medium",
-    "work": "DS-07",
-    "text": "Only the pager of the framework in Lozema dress. A React list has no part of its own",
-    "ar": "شريط صفحات الإطار بشكل لوزيما فقط. لا يوجد جزء مستقل لقوائم React"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -5300,7 +5282,8 @@
   "specification": "study/v1/results/component-specs/data-grid.md",
   "build": "part",
   "code": [
-   "src/Lozema.Bridge/grid"
+   "src/Lozema.Bridge/list-grid.ts",
+   "src/Lozema.React/grid-tools/ChosenBar.tsx"
   ],
   "references": [
    {
@@ -5350,8 +5333,8 @@
    {
     "severity": "medium",
     "work": "DS-07",
-    "text": "Not shown whether only this page or all results are chosen; no reusable part",
-    "ar": "لا يُوضَّح هل الاختيار لهذه الصفحة أم لكل النتائج، ولا يوجد جزء قابل لإعادة الاستخدام"
+    "text": "In the main grid Shift with the arrows does not choose more rows, as the specification asks. In the simple table it does",
+    "ar": "لا يزيد Shift مع الأسهم الاختيار في الجدول الرئيسي كما تطلب المواصفة، ويعمل ذلك في الجدول البسيط"
    }
   ],
   "wanted": []
@@ -5380,9 +5363,9 @@
    "test": "partial failure lists which records failed and why"
   },
   "specification": "study/v1/results/component-specs/data-grid.md",
-  "build": "part",
+  "build": "whole",
   "code": [
-   "examples/Lozema.Admin/Modules/Sales/Products/ChosenProducts.tsx"
+   "src/Lozema.React/grid-tools/ChosenBar.tsx"
   ],
   "references": [
    {
@@ -5398,14 +5381,7 @@
     "href": "https://demo.serenity.is/Samples/BulkActions"
    }
   ],
-  "gaps": [
-   {
-    "severity": "high",
-    "work": "DS-07",
-    "text": "Written inside the application, not in the library",
-    "ar": "مكتوب داخل التطبيق لا في المكتبة"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -5432,9 +5408,10 @@
    "test": "settings are kept per user"
   },
   "specification": "study/v1/results/component-specs/data-grid.md",
-  "build": "part",
+  "build": "whole",
   "code": [
-   "src/Lozema.Bridge/theme/dialogs.css"
+   "src/Lozema.React/grid-tools/ColumnChooser.tsx",
+   "src/Lozema.Bridge/rows/columns.ts"
   ],
   "references": [
    {
@@ -5451,14 +5428,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "high",
-    "work": "DS-07",
-    "text": "Only the dialog of the framework has the look. No list of the application opens it and nothing is kept for a person",
-    "ar": "لنافذة الإطار الشكل فقط. لا تفتحها أي قائمة في التطبيق ولا يُحفظ شيء للمستخدم"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -5486,9 +5456,10 @@
    "test": "dragging outward widens in both directions"
   },
   "specification": "study/v1/results/component-specs/data-grid.md",
-  "build": "part",
+  "build": "whole",
   "code": [
-   "src/Lozema.Bridge/grid"
+   "src/Lozema.React/grid-tools/ColumnChooser.tsx",
+   "src/Lozema.Bridge/rows/columns.ts"
   ],
   "references": [
    {
@@ -5516,14 +5487,7 @@
     "href": "https://demo.serenity.is/Samples/SleekColumns"
    }
   ],
-  "gaps": [
-   {
-    "severity": "high",
-    "work": "DS-07",
-    "text": "A person cannot pin a column. Width and order can be changed with the mouse only, against the keyboard line of the specification",
-    "ar": "لا يستطيع المستخدم تثبيت عمود. ويتغير العرض والترتيب بالفأرة فقط، خلافًا لما تطلبه المواصفة للوحة المفاتيح"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -5657,7 +5621,7 @@
   "specification": "study/v1/results/component-specs/data-grid.md",
   "build": "part",
   "code": [
-   "src/Lozema.Bridge/theme/grid.css"
+   "src/Lozema.Bridge/rows/totals.ts"
   ],
   "references": [
    {
@@ -5681,10 +5645,10 @@
   ],
   "gaps": [
    {
-    "severity": "medium",
+    "severity": "low",
     "work": "DS-07",
-    "text": "No reusable part that says whether a total covers the page or all results",
-    "ar": "لا يوجد جزء جاهز يوضح هل الإجمالي للصفحة أم لكل النتائج"
+    "text": "The arrow keys do not go from the last row to the totals, as the specification asks. A screen reader reaches them as text",
+    "ar": "لا تنتقل الأسهم من آخر صف إلى الإجماليات كما تطلب المواصفة، ويصل إليها قارئ الشاشة كنص"
    }
   ],
   "wanted": []
@@ -5713,8 +5677,11 @@
    "test": "row stays open after a refresh"
   },
   "specification": "study/v1/results/component-specs/data-grid.md",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.Bridge/rows/details.ts",
+   "src/Lozema.React/simple-table/RowDetails.tsx"
+  ],
   "references": [
    {
     "system": "IBM Carbon",
@@ -5736,14 +5703,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "high",
-    "work": "DS-07",
-    "text": "Not built",
-    "ar": "غير مبني"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -5986,9 +5946,10 @@
    "test": "exports only what the user may see; formulas in text are neutralized"
   },
   "specification": "study/v1/results/component-specs/data-grid.md",
-  "build": "part",
+  "build": "whole",
   "code": [
-   "examples/Lozema.Admin/Modules/Shared/ExportMenu.tsx"
+   "src/Lozema.React/grid-tools/ExportDialog.tsx",
+   "examples/Lozema.Admin/Host/Services/ListExport.cs"
   ],
   "references": [
    {
@@ -5999,14 +5960,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "high",
-    "work": "DS-07",
-    "text": "A menu with Excel and CSV. Rows, columns and summaries cannot be chosen",
-    "ar": "قائمة فيها Excel وCSV فقط. لا يمكن اختيار الصفوف أو الأعمدة أو الإجماليات"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -6071,9 +6025,10 @@
    "test": "sort, filter and selection carry over from the grid"
   },
   "specification": "study/v1/results/component-specs/data-grid.md",
-  "build": "part",
+  "build": "whole",
   "code": [
-   "src/Lozema.Bridge/list-grid.ts"
+   "src/Lozema.Bridge/rows/cards.ts",
+   "src/Lozema.React/grid-tools/ViewSwitch.tsx"
   ],
   "references": [
    {
@@ -6089,14 +6044,7 @@
     "href": "https://demo.serenity.is/AdvancedSamples/CardView"
    }
   ],
-  "gaps": [
-   {
-    "severity": "high",
-    "work": "DS-07",
-    "text": "Cards appear on phones only. On a wide screen nobody can switch to them",
-    "ar": "تظهر البطاقات على الهاتف فقط، ولا يمكن التبديل إليها على الشاشة العريضة"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -6796,8 +6744,10 @@
    "test": "Mixed Arabic and Latin values read in the right order"
   },
   "specification": "study/v1/results/component-specs/lists-and-records.md",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/kanban/Kanban.tsx"
+  ],
   "references": [
    {
     "system": "DevExtreme",
@@ -6807,14 +6757,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "high",
-    "work": "DS-12",
-    "text": "Not built as a reusable part. A board for tasks is in work elsewhere and has to be joined with it",
-    "ar": "غير مبنية كجزء قابل لإعادة الاستخدام. يجري العمل على لوحة للمهام ويجب ضمها إليها"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -7814,7 +7757,8 @@
   "specification": "study/v1/results/component-specs/overlays.md",
   "build": "whole",
   "code": [
-   "src/Lozema.React/actions/Menu.tsx"
+   "src/Lozema.React/actions/Menu.tsx",
+   "src/Lozema.React/grid-tools/RowMenu.tsx"
   ],
   "references": [
    {

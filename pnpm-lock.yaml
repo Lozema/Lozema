@@ -47,6 +47,9 @@ importers:
 
   docs/library:
     dependencies:
+      '@lozema/bridge':
+        specifier: workspace:*
+        version: link:../../src/Lozema.Bridge
       '@lozema/core':
         specifier: workspace:*
         version: link:../../src/Lozema.Core
@@ -55,6 +58,9 @@ importers:
         version: link:../../src/Lozema.React
     devDependencies:
       '@serenity-is/corelib':
+        specifier: 10.19.0
+        version: 10.19.0
+      '@serenity-is/sleekgrid':
         specifier: 10.19.0
         version: 10.19.0
 

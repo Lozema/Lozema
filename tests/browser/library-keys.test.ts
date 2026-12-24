@@ -41,12 +41,19 @@ const filled = (page: Page) => page.evaluate(only => {
   })));
 }, ONLY_LOOK);
 
-/* The numbers of the invented orders in the page patterns: a number that names a record is written as it is saved. */
-const ORDERS = Array.from({ length: 23 }, (_, i) => String(10760 - i));
+/* The numbers of the invented orders and purchases: a number that names a record is written as it is saved. */
+const RECORDS = [[10738, 10760], [1001, 1006], [101, 125]].flatMap(([first, last]) => Array.from({ length: last! - first! + 1 }, (_, i) => String(first! + i)));
+/* The grid of the framework writes numbers for the culture of the server, which has no choice of digits. */
+const byServer = new Set((JSON.parse(fs.readFileSync(path.join(SITE, 'pages.json'), 'utf8')) as { pages: { name: string; framework: boolean }[] }).pages.filter(one => one.framework).map(one => one.name));
+/** Waits for the example, and for the rows of a list. While they load, a layer lies over the list. */
+const drawn = async (page: Page) => {
+  await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });
+  await page.waitForFunction(() => !document.querySelector('.blockUI'));
+};
 /** The digits that the words of an example hold themselves, such as the number of an order. The component made the others. */
 const ownDigits = (lang: string, name: string) => {
   const { react = '' } = (JSON.parse(/<script type="application\/json">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(SITE, lang, `${name}.html`), 'utf8'))![1]!) as { codes: { react?: string } }).codes;
-  return new Set([...react.matchAll(/'[^'\n]*'|"[^"\n]*"|`[^`]*`|>[^<>{}]+</g)].flatMap(([text]) => text.match(/\d+/g) ?? []).concat(ORDERS));
+  return new Set([...react.matchAll(/'[^'\n]*'|"[^"\n]*"|`[^`]*`|>[^<>{}]+</g)].flatMap(([text]) => text.match(/\d+/g) ?? []).concat(RECORDS));
 };
 
 test('a number that turns around, and two texts that lie inside each other, are found', async () => {
@@ -72,7 +79,7 @@ describe.concurrent.each(['ar', 'en'])('%s', lang => {
       const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1000, height: 700 } });
       for (const name of names.filter((_, index) => index % GROUPS.length === group)) {
         await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}`);
-        await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });
+        await drawn(page);
         const reachable = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]')].some(one => one.tabIndex >= 0 && one.checkVisibility() && !(one as HTMLButtonElement).disabled));
         const { stops, faults } = await walk(page, 80);
         problems.push(...faults.map(fault => `${name}: ${fault}`));
@@ -88,12 +95,12 @@ describe.concurrent.each(['ar', 'en'])('%s', lang => {
       for (const name of names.filter((_, index) => index % GROUPS.length === group)) {
         for (const [content, digits] of [['mixed', 'latn'], ['numbers', 'latn'], ['mixed', 'arab'], ['usual', 'arab']] as const) {
           await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}&content=${content}&digits=${digits}`);
-          await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });
+          await drawn(page);
           await rest(page);
           problems.push(...(await orderFaults(page)).map(fault => `${name}, ${content}, ${digits}: ${fault}`));
           if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) problems.push(`${name}, ${content}, ${digits}: sideways`);
           /* An English text keeps its Latin digits. */
-          if (content !== 'usual' || lang !== 'ar') continue;
+          if (content !== 'usual' || lang !== 'ar' || byServer.has(name)) continue;
           const own = ownDigits(lang, name);
           /* Codes and names that run from left to right stay as they are, and so does the code of a country. */
           const shown = await page.evaluate(() => {
@@ -112,7 +119,7 @@ describe.concurrent.each(['ar', 'en'])('%s', lang => {
       const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 800 } });
       for (const name of names.filter((_, index) => index % GROUPS.length === group)) {
         await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}`);
-        await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });
+        await drawn(page);
         const cut = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.site-stage *')].filter(one => {
           const { overflowX, overflowY, textOverflow, clipPath } = getComputedStyle(one);
           return one.checkVisibility() && one.innerText?.trim() && clipPath === 'none' && textOverflow !== 'ellipsis' && ((overflowY === 'hidden' && one.scrollHeight > one.clientHeight + 1) || (overflowX === 'hidden' && one.scrollWidth > one.clientWidth + 1));
@@ -135,7 +142,7 @@ describe.concurrent.each(['ar', 'en'])('%s', lang => {
       for (const name of names.filter((_, index) => index % GROUPS.length === group)) {
         await page.emulateMedia({ forcedColors: 'none' });
         await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}`);
-        await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });
+        await drawn(page);
         const before = await filled(page);
         await page.emulateMedia({ forcedColors: 'active' });
         await rest(page);

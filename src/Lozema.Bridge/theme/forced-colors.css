@@ -1,5 +1,7 @@
 /* The high contrast of Windows takes backgrounds away. The icons of the framework are a background behind a mask, and a check box is filled with one. */
 @media (forced-colors: active) {
+  :is(.s-TreeToggle, .slick-group-toggle, .slick-group-expand-all, .slick-group-collapse-all)::before,
+  .slick-pg-btn > span::before,
   :is(.select2-arrow, .select2-search-choice-close, .select2-search, .select2-search-field, .select2-more-results)::after {
     background: ButtonText;
   }
