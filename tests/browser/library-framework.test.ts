@@ -12,6 +12,7 @@ import { scenes } from '../visual/scenes.mjs';
 
 /* The examples for the admin framework on the pages of the library, each one alone on a page with the real widgets and the bridge. */
 const FOLDER = path.join(ROOT, 'docs/library/site/framework');
+const files = fs.globSync('*.{ts,tsx}', { cwd: FOLDER });
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
@@ -32,6 +33,12 @@ const press = (name: string): Look => page => page.getByRole('button', { name, e
 /** What a person sees after the example ran, in Arabic, and what the person does before that. */
 const seen: Record<string, [look: Look, expected: unknown, first?: Look]> = {
   TextInput: [field('Name'), 'كرسي مكتب'],
+  FocusRing: [page => page.evaluate(() => { const { outlineStyle, outlineWidth } = getComputedStyle(document.activeElement!); return `${document.activeElement!.id} ${outlineStyle} ${outlineWidth}`; }), 'Card solid 2px', page => page.keyboard.press('Tab')],
+  RichTextEditor: [words('.ProseMirror strong'), 'بظهر شبكي'],
+  ImageViewer: [page => page.getByRole('dialog').getByRole('img').first().getAttribute('alt'), 'الكرسي من الأمام', async page => {
+    await page.route('**/upload/**', route => route.fulfill({ path: path.join(ROOT, 'docs/library/site/pictures/chair-front.svg'), contentType: 'image/svg+xml' }));
+    await press('عرض الصور')(page);
+  }],
   TextArea: [field('Notes'), 'يُسلَّم بعد الظهر'],
   NumberInput: [field('Quantity'), '12'],
   MoneyInput: [field('Price'), '1,250.50'],
@@ -65,22 +72,24 @@ const seen: Record<string, [look: Look, expected: unknown, first?: Look]> = {
 };
 
 test('every example for the framework is run here', () => {
-  expect(Object.keys(seen).toSorted()).toEqual(fs.globSync('*.ts', { cwd: FOLDER }).map(file => file.slice(0, -3)).toSorted());
+  expect(Object.keys(seen).toSorted()).toEqual(files.map(file => path.parse(file).name).toSorted());
 });
 
 test.concurrent.each(Object.keys(seen))('%s does with the framework what its page shows', async name => {
-  const code = inLanguage(fs.readFileSync(path.join(FOLDER, `${name}.ts`), 'utf8'), 'ar');
+  const file = files.find(one => path.parse(one).name === name)!;
+  const code = inLanguage(fs.readFileSync(path.join(FOLDER, file), 'utf8'), 'ar');
   const html = /^\/\* (.*?) \*\//.exec(code)![1]!;
   const built = await esbuild.build({
-    stdin: { contents: code, loader: 'ts', resolveDir: FOLDER }, bundle: true, write: false, format: 'iife',
+    stdin: { contents: code, loader: path.extname(file) === '.tsx' ? 'tsx' : 'ts', resolveDir: FOLDER }, jsx: 'automatic', bundle: true, write: false, format: 'iife',
     plugins: [{ name: 'framework', setup: build => {
       build.onResolve({ filter: /^@serenity-is\/corelib$/ }, () => ({ path: 'corelib', namespace: 'page' }));
       build.onLoad({ filter: /.*/, namespace: 'page' }, () => ({ contents: 'module.exports = globalThis.Serenity;' })); // dependency-note
     } }],
   });
   const frame = scenes(ROOT).find(scene => scene.name === 'bridge-fields')!.html('ar').replace('data-part="fields"', 'data-part=""');
+  const sheets = [...code.matchAll(/`(lozema-[a-z-]+\.css)`/g)].map(([, sheet]) => `<link rel="stylesheet" href="/src/Lozema.Core/dist/${sheet}">`).join('');
   const place = html.startsWith('<form') ? html : html.startsWith('<') ? `<form>${html}</form>` : '';
-  server.pages.set(`/${name}`, `<!doctype html><html lang="ar" dir="rtl" data-lz-theme="haly">${frame}${place}<script>${built.outputFiles[0]!.text.replaceAll('</script', '<\\/script')}</script></html>`);
+  server.pages.set(`/${name}`, `<!doctype html><html lang="ar" dir="rtl" data-lz-theme="haly">${frame}${sheets}${place}<script>${built.outputFiles[0]!.text.replaceAll('</script', '<\\/script')}</script></html>`);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, locale: 'ar' });
   const problems: string[] = [];
   page.on('pageerror', error => problems.push(error.message));
