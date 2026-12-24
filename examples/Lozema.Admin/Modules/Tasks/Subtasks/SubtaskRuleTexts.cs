@@ -16,4 +16,9 @@ public static class SubtaskRuleTexts
     public static readonly LocalText RefuseHint = "تكتمل المهام الفرعية أو تُلغى أولًا. يسري هذا أيضًا على القواعد الآلية والتعديل الجماعي.";
     public static readonly LocalText Saved = "حُفظت القاعدة.";
     public static readonly LocalText NoRight = "ليس لك تغيير هذه القاعدة.";
+    public static readonly LocalText AskOne = "إكمال المهمة قبل مهامها الفرعية؟";
+    public static readonly LocalText AskMany = "إكمال هذه المهام قبل مهامها الفرعية؟";
+    public static readonly LocalText OpenOne = "تبقى مهام فرعية مفتوحة، عددها: {0}.";
+    public static readonly LocalText OpenMany = "مهام لها مهام فرعية مفتوحة: {0}. وعدد المهام الفرعية المفتوحة: {1}.";
+    public static readonly LocalText Complete = "إكمال";
 }

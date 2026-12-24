@@ -593,7 +593,7 @@ Add, order, make a task a subtask, make it independent again.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Subtasks/`
 - **Tests:** `tests/app/tasks-subtasks.test.ts`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
-- **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
+- **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
 - **Limits:** none known
 
 ### TM-08.2 Rules for the task above
@@ -609,7 +609,7 @@ Progress from the subtasks or by hand, and what happens when somebody completes 
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSubtaskTests.cs`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** `Subtasks/SubtaskRule.tsx` is built and waits for its place in the settings of a project and of the company; The page does not ask before it completes a task with open subtasks yet
+- **Limits:** `Subtasks/SubtaskRule.tsx` is built and waits for its place in the settings of a project and of the company
 
 ### TM-08.3 Checklists
 
@@ -623,7 +623,7 @@ Points with a person, required points, and ready lists.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Checklists/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskChecklistTests.cs`, `tests/app/tasks-subtasks.test.ts`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
-- **Evidence:** Server: `TaskChecklistTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
+- **Evidence:** Server: `TaskChecklistTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
 - **Limits:** none known
 
 ### TM-08.4 Dependencies
@@ -638,7 +638,7 @@ Four kinds with a distance in days, before or after.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Dependencies/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskDependencyTests.cs`, `tests/app/tasks-subtasks.test.ts`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
-- **Evidence:** Server: `TaskDependencyTests.cs`, 6 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
+- **Evidence:** Server: `TaskDependencyTests.cs`, 6 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
 - **Limits:** none known
 
 ## TM-09 Comments and files

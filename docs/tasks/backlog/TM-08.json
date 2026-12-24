@@ -36,7 +36,7 @@
       ],
       "evidence": [
         "Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24",
-        "Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+        "Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
       ],
       "limitations": []
     },
@@ -75,8 +75,7 @@
         "Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24"
       ],
       "limitations": [
-        "`Subtasks/SubtaskRule.tsx` is built and waits for its place in the settings of a project and of the company",
-        "The page does not ask before it completes a task with open subtasks yet"
+        "`Subtasks/SubtaskRule.tsx` is built and waits for its place in the settings of a project and of the company"
       ]
     },
     {
@@ -113,7 +112,7 @@
       ],
       "evidence": [
         "Server: `TaskChecklistTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24",
-        "Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+        "Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
       ],
       "limitations": []
     },
@@ -151,7 +150,7 @@
       ],
       "evidence": [
         "Server: `TaskDependencyTests.cs`, 6 tests on PostgreSQL 16, 2026-12-24",
-        "Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+        "Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
       ],
       "limitations": []
     }

@@ -2,6 +2,7 @@ import { showToast, type FormError } from '@lozema/react';
 import type { ServiceResponse } from '@serenity-is/corelib';
 import { useCallback, useEffect, useState } from 'react';
 import { ask, Refusal, say } from '../../Shared/page.tsx';
+import { agreed } from '../client.ts';
 import { changedFields, changesOf, formOf, mergeOver, type FieldName, type OpenTask, type TaskForm } from './task.ts';
 
 export const fieldId = (field: FieldName): string => `task-${field}`;
@@ -50,6 +51,7 @@ export function useTask(id: number, onChanged?: () => void) {
     const { task, saved, form } = edited;
     const wrong: FormError[] = [...(form.Title.trim() ? [] : [{ fieldId: fieldId('Title'), message: text('TitleNeeded') }]), ...unread.map(field => ({ fieldId: fieldId(field), message: text('NotReadable').replace('{0}', fieldTitle(field)) }))];
     if (wrong.length) { fail(...wrong); return false; }
+    if (form.StatusId !== saved.StatusId && !(await agreed([id], form.StatusId))) return false;
     setBusy(true);
     try {
       await ask('Tasks/Task/Update', { TaskId: id, Version: task.Entity.Version, Entity: changesOf(saved, form, task.Entity) });

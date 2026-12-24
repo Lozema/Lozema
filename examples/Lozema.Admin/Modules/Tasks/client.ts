@@ -107,6 +107,8 @@ export const listTasks = (request: TaskListRequest): Promise<TaskListResponse> =
 /** Writes the same into each of the tasks. The answer names those that did not change. `null` empties a field. */
 export const changeTasks = async (ids: readonly number[], entity: { [Field in keyof Task]?: Task[Field] | null }): Promise<Failure[]> =>
   (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/UpdateMany', { TaskIds: ids, Entity: entity })).Failed;
+/** Asks the person first where a rule about subtasks wants it. False: nothing may change. */
+export const agreed = (ids: readonly number[], statusId?: number | null): Promise<boolean> => import('./Subtasks/beforeDone.tsx').then(part => part.default(ids, statusId));
 export const archiveTasks = async (ids: readonly number[]): Promise<Failure[]> => (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/Archive', { TaskIds: ids })).Failed;
 export const restoreTasks = async (ids: readonly number[]): Promise<Failure[]> => (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/Restore', { TaskIds: ids })).Failed;
 

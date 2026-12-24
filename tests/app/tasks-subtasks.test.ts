@@ -195,3 +195,44 @@ test('a task repeats: the rule with its next days, a pause, one that is skipped'
   await page.locator('.host-history', { hasText: 'Paused the recurrence' }).waitFor();
   await page.context().close();
 }, 90_000);
+
+test('whoever completes a task with open subtasks is asked first, in a list and in the form, and only where the rule says so', async () => {
+  const page = await open(browser, 'app-ar', '/tasks/mine');
+  const errors = errorsOf(page);
+  const { ProjectId } = await call<{ ProjectId: number }>(page, 'Tasks/Project/Create', { RequestId: crypto.randomUUID(), Entity: { Code: 'ASK', Name: 'مشروع السؤال' } });
+  const stateOf = (id: number) => sql<string>(`SELECT to_json("State") FROM "Tasks" WHERE "TaskId" = ${id}`);
+  const top = await add(page, { Title: 'رأس الشجرة', ProjectId });
+  const [first, second, third] = [await add(page, { Title: 'أولى', ProjectId, ParentId: top }), await add(page, { Title: 'ثانية', ProjectId, ParentId: top }), await add(page, { Title: 'ثالثة', ProjectId, ParentId: top })];
+  for (const ParentId of [first, second, third]) await add(page, { Title: `تحت ${ParentId}`, ProjectId, ParentId });
+  await inPanel(page, top, 'subtasks');
+  const ask = page.getByRole('alertdialog', { name: 'إكمال المهمة قبل مهامها الفرعية؟' });
+  const complete = page.getByRole('button', { name: 'إكمال: أولى' });
+  await complete.click();
+  await ask.getByText('تبقى مهام فرعية مفتوحة، عددها: 1.').waitFor();
+  await check(page, errors);
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await ask.getByRole('button', { name: 'إلغاء' }).click();
+  await ask.waitFor({ state: 'detached' });
+  expect(stateOf(first)).not.toBe('done');
+  await complete.click();
+  await ask.getByRole('button', { name: 'إكمال', exact: true }).click();
+  await expect.poll(() => stateOf(first)).toBe('done');
+
+  /* The field of the status in the form asks the same. */
+  await page.goto(`/tasks/${second}`);
+  await page.locator('#task-StatusId').selectOption({ label: 'مكتملة' });
+  await page.keyboard.press('Control+S');
+  await ask.getByRole('button', { name: 'إلغاء' }).click();
+  await ask.waitFor({ state: 'detached' });
+  expect(stateOf(second)).not.toBe('done');
+  await page.keyboard.press('Control+S');
+  await ask.getByRole('button', { name: 'إكمال', exact: true }).click();
+  await expect.poll(() => stateOf(second)).toBe('done');
+
+  await call(page, 'Tasks/Subtask/SaveRule', { ProjectId, WhenOpen: 'allow' });
+  await inPanel(page, top, 'subtasks');
+  await page.getByRole('button', { name: 'إكمال: ثالثة' }).click();
+  await expect.poll(() => stateOf(third)).toBe('done');
+  expect(await ask.count()).toBe(0);
+  await page.context().close();
+}, 90_000);
