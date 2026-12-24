@@ -4,7 +4,7 @@ import { formatMoney } from '@lozema/core';
 import * as L from '@lozema/react';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Example, Sample } from './samples';
 
 /* ---------- with controls of their own, see `control` in catalog.mjs ---------- */
@@ -13,6 +13,21 @@ export const Colors: Example = ({ t, values }) => <p className="site-role" data-
 export const Typography: Example = ({ t, values }) => {
   const text = String(values['text'] || t('طلب شركة النور رقم 1007 (ABC)', 'Order 1007 of Al Noor (شركة النور)'));
   return <><h2><bdi>{text}</bdi></h2><h3><bdi>{text}</bdi></h3><p><bdi>{text}</bdi></p><p className="lz-small lz-muted"><bdi>{text}</bdi></p><p><code>{text}</code></p></>;
+};
+
+/* On paper: the frame of the playground uses the style sheet for the printer on the screen. */
+export const Print: Example = ({ t, values }) => {
+  const isOnPaper = Boolean(values['paper']);
+  useEffect(() => {
+    for (const sheet of document.querySelectorAll<HTMLLinkElement>('link[href$="/lozema-print.css"]')) sheet.media = isOnPaper ? 'all' : 'print';
+  }, [isOnPaper]);
+  return (
+    <>
+      <p>{t('جملة تظهر على الشاشة وعلى الورق.', 'A sentence on the screen and on paper.')}</p>
+      <p className={values['marked'] ? 'lz-no-print' : undefined}>{t('ملاحظة للموظفين.', 'A note for the staff.')}</p>
+      <L.Button icon="file" onClick={() => window.print()}>{t('طباعة', 'Print')}</L.Button>
+    </>
+  );
 };
 
 export const Toasts: Example = ({ t, values }) => (

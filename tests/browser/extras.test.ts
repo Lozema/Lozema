@@ -210,7 +210,7 @@ const oneByOne = engine === 'firefox';
     await page.getByRole('option', { name: 'Zamzam Trading', selected: true }).waitFor();
     await page.keyboard.press('Escape');
     /* Without the permission there is nothing to press. */
-    await page.getByRole('switch').click();
+    await page.evaluate(() => { location.hash += '&p.noPermission=true'; });
     await within.poll(() => add.count()).toBe(0);
     await page.close();
   });
