@@ -146,5 +146,7 @@ function Group({ fields, value, onChange, showProblems = false, prefix, onRemove
 
 /** Conditions that a person puts together, in groups where all or any must hold. `toCriteria` turns them into a request. */
 export function FilterBuilder(props: FilterBuilderProps) {
-  return <Group {...props} prefix="" />;
+  const words = useWords();
+  /* Nothing can be asked about yet, such as while the fields are on their way. */
+  return props.fields.length ? <Group {...props} prefix="" /> : <p className="lz-muted">{words.none}</p>;
 }
