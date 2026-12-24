@@ -9,6 +9,7 @@ public static class TaskTexts
     public static readonly LocalText New = "مهمة جديدة";
     public static readonly LocalText Views = "أي المهام";
     public static readonly LocalText Assigned = "مسندة إليّ";
+    public static readonly LocalText AllAssigned = "عرض كل المسندة إليّ";
     public static readonly LocalText Created = "أنشأتها";
     public static readonly LocalText Delegated = "أسندتها لغيري";
     public static readonly LocalText Watching = "أتابعها";

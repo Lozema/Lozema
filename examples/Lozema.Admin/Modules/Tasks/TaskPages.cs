@@ -22,13 +22,16 @@ public sealed class TaskPageModel
 [PageAuthorize(TaskPermissions.View)]
 public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer texts, ISqlConnections connections) : Controller
 {
-    public const string Mine = "~/tasks/mine";
+    public const string Overview = "~/tasks", Mine = "~/tasks/mine";
 
     private static readonly string[] Known =
     [
         TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditTeam, TaskPermissions.EditProject, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore, TaskPermissions.Delete,
         TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TaskPermissions.Settings, TaskPermissions.All,
     ];
+
+    [HttpGet(Overview)]
+    public IActionResult First() => View("~/Modules/Tasks/Overview/OverviewPage.cshtml", Model());
 
     [HttpGet(Mine)]
     public IActionResult MyTasks() => View("~/Modules/Tasks/Mine/MyTasksPage.cshtml", Model());

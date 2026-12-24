@@ -25,6 +25,10 @@ const REQUESTS: Record<View, TaskListRequest> = {
 const VIEWS = Object.keys(REQUESTS) as View[];
 /** One page of the assigned ones holds what a person can look over. Other views load more on demand. */
 const FIRST = 200;
+/** Narrows the assigned ones, as the numbers of the overview do: `?due=today`. */
+const DUES = { overdue: 'Overdue', today: 'Today', tomorrow: 'Tomorrow', week: 'Week', upcoming: 'Upcoming', none: 'NoDate' } as const;
+type Due = keyof typeof DUES;
+const isDue = (value: string | null): value is Due => value !== null && Object.hasOwn(DUES, value);
 const isView = (value: string | null): value is View => VIEWS.includes(value as View);
 type Counts = Partial<Record<View, number>>;
 
@@ -83,7 +87,9 @@ function BulkBar({ tasks, actions, onAsk, onClear }: { tasks: Task[]; actions: T
 function MyTasks() {
   const [address, setAddress] = useAddress('view');
   const view: View = isView(address) ? address : 'Assigned';
-  const [found, setFound] = useState<{ view: View; tasks: Task[]; total: number }>();
+  const [dueAddress, setDue] = useAddress('due');
+  const due = view === 'Assigned' && isDue(dueAddress) ? dueAddress : null;
+  const [found, setFound] = useState<{ view: View; due: Due | null; tasks: Task[]; total: number }>();
   const [problem, setProblem] = useState<string>();
   const [counts, setCounts] = useState<Counts>({});
   /* A new object asks again, also for the same. */
@@ -95,15 +101,15 @@ function MyTasks() {
   useEffect(() => {
     /* An answer that comes after the next question is no longer wanted. */
     let isWanted = true;
-    Promise.all([listTasks({ ...REQUESTS[view], Take: asked.take }), ask<ServiceResponse & Counts>('Tasks/Task/Count', { TimeZone: zone })]).then(([{ Entities: tasks = [], TotalCount: total = 0 }, numbers]) => {
+    Promise.all([listTasks({ ...REQUESTS[view], ...(due ? { Filter: { ...REQUESTS[view].Filter, Due: due } } : {}), Take: asked.take }), ask<ServiceResponse & Counts>('Tasks/Task/Count', { TimeZone: zone })]).then(([{ Entities: tasks = [], TotalCount: total = 0 }, numbers]) => {
       if (!isWanted) return;
-      setFound({ view, tasks, total });
+      setFound({ view, due, tasks, total });
       setCounts(numbers);
       setChosen(now => new Set(tasks.map(task => task.TaskId).filter(id => now.has(id))));
       setProblem(undefined);
     }, (error: Error) => { if (isWanted) setProblem(error.message || text('NotLoaded')); });
     return () => { isWanted = false; };
-  }, [view, asked]);
+  }, [view, due, asked]);
   useEffect(() => onNewTask(load), [load]);
   const actions = useMemo(() => taskActions(load), [load]);
 
@@ -145,12 +151,12 @@ function MyTasks() {
     return <Row key={task.TaskId} task={task} isChosen={chosen.has(task.TaskId)} hasPerson={task.AssigneeId !== page.Me} menu={menu} actions={actions} onChoose={isOn => choose([task], isOn)} onStep={among && (by => step(among, task, by))} />;
   };
 
-  const tasks = found?.view === view ? found.tasks : undefined;
+  const tasks = found?.view === view && found.due === due ? found.tasks : undefined;
   const add = may('Create') ? <Button variant="main" icon="plus" onClick={() => newTask(view === 'Assigned' ? { AssigneeId: page.Me } : {})}>{text('New')}</Button> : null;
   const list = () => {
     if (!tasks) return problem ? null : <div aria-busy="true" className="task-loading">{[1, 2, 3, 4, 5].map(one => <Skeleton key={one} />)}</div>;
-    if (!tasks.length) return <EmptyState kind="noData" title={text(view === 'Assigned' ? 'NothingAssigned' : 'Nothing')} text={text('NothingText')} action={add} />;
-    if (view !== 'Assigned') return <ul className="task-list">{tasks.map(task => row(task))}</ul>;
+    if (!tasks.length) return <EmptyState kind="noData" title={text(view === 'Assigned' && !due ? 'NothingAssigned' : 'Nothing')} text={text('NothingText')} action={add} />;
+    if (view !== 'Assigned' || due) return <ul className="task-list">{tasks.map(task => row(task))}</ul>;
     return sectionsOf(tasks, one => periodOf(one)).map(({ period, tasks: some }) => {
       const isClosed = closed.includes(period);
       const count = some.filter(task => chosen.has(task.TaskId)).length;
@@ -169,10 +175,11 @@ function MyTasks() {
   return (
     <>
       <div className="task-tools">
-        <div className="host-tabs"><SegmentedControl label={text('Views')} value={view} items={VIEWS.map(value => ({ value, text: text(value), count: counts[value] ? number(counts[value]) : undefined }))} onChange={value => { setAsked({ take: FIRST }); setChosen(new Set()); setAddress(value === 'Assigned' ? null : value); }} /></div>
+        <div className="host-tabs"><SegmentedControl label={text('Views')} value={view} items={VIEWS.map(value => ({ value, text: text(value), count: counts[value] ? number(counts[value]) : undefined }))} onChange={value => { setAsked({ take: FIRST }); setChosen(new Set()); setDue(null); setAddress(value === 'Assigned' ? null : value); }} /></div>
         {add}
       </div>
       {problem ? <Callout tone="danger" title={text('NotLoaded')} actions={<Button size="sm" onClick={load}>{text('Reload')}</Button>}>{problem}</Callout> : null}
+      {due ? <div className="task-narrow"><h2>{text(DUES[due])}{found && tasks ? <> <span className="lz-num task-count">{number(found.total)}</span></> : null}</h2><Button size="sm" onClick={() => { setChosen(new Set()); setDue(null); }}>{text('AllAssigned')}</Button></div> : null}
       {picked.length ? <BulkBar tasks={picked} actions={actions} onAsk={setAsking} onClear={() => setChosen(new Set())} /> : null}
       {list()}
       {found && tasks && tasks.length < found.total ? <Button onClick={() => setAsked({ take: asked.take + FIRST })}>{text('More')}</Button> : null}

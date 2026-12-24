@@ -57,3 +57,17 @@
   .task-row { grid-template-columns: auto auto minmax(0, 1fr) auto; }
   .task-state { grid-column: 3 / -1; grid-row: 2; justify-content: start; }
 }
+/* The first page of the tasks. */
+.task-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--lozema-space-4); margin: 0; padding: 0; list-style: none; }
+.task-figures > li { display: grid; min-inline-size: 0; }
+.task-halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--lozema-space-4); align-items: start; }
+.task-brief { margin: 0; padding: 0; list-style: none; }
+.task-brief > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--lozema-space-1) var(--lozema-space-3); align-items: center; padding-block: var(--lozema-space-2); }
+.task-brief > li + li { border-block-start: 1px solid var(--lozema-border-subtle); }
+.task-brief > li > .lz-progress { min-inline-size: 11rem; }
+.task-brief a { color: var(--lozema-text-link); }
+.task-narrow { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; }
+.task-narrow h2 { margin: 0; }
+/* The card for a link to a task. */
+.task-preview:popover-open { display: grid; gap: var(--lozema-space-2); inline-size: 22rem; padding: var(--lozema-space-3); }
+.task-preview-words { display: -webkit-box; overflow: hidden; margin: 0; color: var(--lozema-text-secondary); -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }

@@ -787,7 +787,7 @@
       "StockNote": "Quantities on hand, reserved and available for each warehouse work, with receiving, counting, moving, damaged goods in quarantine, the list of movements and its export.",
       "NoticesNote": "Works, and you choose what you get. None arrives by email before a mail server is set.",
       "Tasks": "Task management",
-      "TasksNote": "\"My tasks\", the page of a task and adding a task from any page work. The other pages are being built."
+      "TasksNote": "The overview, \"My tasks\", the page of a task and adding a task from any page work. The other pages are being built."
     },
     "AddOns": {
       "Access": "What it can reach",
@@ -1973,8 +1973,30 @@
       "OnlyOwner": "Only the owner of the project hands it to somebody else.",
       "NoSuchRecord": "There is no such record, or you may not see it."
     },
+    "TaskOverview": {
+      "Title": "Task overview",
+      "Mine": "Assigned to me",
+      "Overdue": "Overdue",
+      "Today": "Due today",
+      "Week": "Within seven days",
+      "NoDate": "No date",
+      "Reviewing": "Waiting for my review",
+      "Delegated": "Given to others",
+      "Show": "Show tasks",
+      "Next": "Next due",
+      "AllMine": "All my tasks",
+      "NothingNext": "No open task with a due date is assigned to you.",
+      "Latest": "Latest changes",
+      "NothingLatest": "No task has changed yet.",
+      "Projects": "Projects",
+      "NoProjects": "There is no open project that you can see.",
+      "DoneOf": "Completed tasks: {0} of {1}",
+      "NoTasks": "No tasks",
+      "NotLoaded": "This part did not load."
+    },
     "Tasks": {
       "Section": "Task Management",
+      "AllAssigned": "Show all assigned to me",
       "Mine": "My tasks",
       "New": "New task",
       "Views": "Which tasks",
