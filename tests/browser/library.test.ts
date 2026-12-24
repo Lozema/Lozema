@@ -488,7 +488,8 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     const page = await browser.newPage({ viewport: { width: 1300, height: 900 } });
     await page.goto(`${server.url}/${lang}/coverage.html`);
     const rows = page.locator('[aria-labelledby="entries"] tbody tr');
-    await within.poll(() => page.locator('.cov-measures > li').count()).toBe(18);
+    await page.locator('.cov-measures > li').first().waitFor();
+    expect(await page.locator('.cov-measures > li').count()).toBe(18);
     await page.getByRole('radio', { name: lang === 'ar' ? 'الكل' : 'All' }).click();
     await within.poll(() => rows.count()).toBe(172);
     await page.getByLabel(lang === 'ar' ? 'الحالة' : 'State', { exact: true }).selectOption('missing');
