@@ -356,6 +356,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** the stand-ins on a page of the account. The approvals get the full width, but nobody sees there that somebody else can decide.
 - **Task and pull request:** TM-14.1, TM-14.2, #189
 
+### 41. The tools above a list
+
+![Arabic](review/41-list-tools-ar.png) ![English, on a tablet](review/41-list-tools-en.png)
+
+- **Where:** https://staging.lozema.com/orders, and products, refunds, stock movements, audit log and users
+- **Question:** are the column button and the switch between table and cards in the right place, and is it fine that on a tablet they can take a row of their own above the list?
+- **Built meanwhile:** both stand before the export button, as icons whose names show beside them. Export opens a dialog, so its arrow is gone. On a phone neither is shown, because each record is a card there already, and the button that opens the products of an order stands in the middle of its card.
+- **Other way:** one button "Display" that opens both choices. It saves the row on a tablet and costs one press more.
+- **Pull request:** 203
+
 ## Decided
 
 No entry yet.

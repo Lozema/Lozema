@@ -196,27 +196,35 @@ public sealed class StockMovementEndpoint : ServiceEndpoint
         [FromServices] ITextLocalizer texts, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(export);
+        return export.WriteAsync(uow, request, handler, "stock-movements", Columns(texts), cancellationToken);
+    }
+
+    [HttpPost, AuthorizeList(typeof(StockMovementRow))]
+    public ExportColumnsResponse ExportColumns(ServiceRequest request, [FromServices] ITextLocalizer texts) => ListExport.Describe(Columns(texts));
+
+    private static List<ExportColumn<StockMovementRow>> Columns(ITextLocalizer texts)
+    {
         var fields = StockMovementRow.Fields;
         var isEnglish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
         var kinds = EnumNames.Of(typeof(MovementKind), texts);
-        return export.WriteAsync(uow, request, handler, "stock-movements",
+        return
         [
-            new(fields.MovementId.GetTitle(texts), one => one.MovementId),
-            new(fields.Time.GetTitle(texts), one => one.Time),
-            new(fields.Kind.GetTitle(texts), one => kinds[one.Kind!]),
-            new(fields.ProductCode.GetTitle(texts), one => one.ProductCode),
-            new(fields.ProductName.GetTitle(texts), one => one.ProductName),
-            new(fields.WarehouseId.GetTitle(texts), one => (isEnglish ? one.WarehouseEnglishName : null) ?? one.WarehouseArabicName),
-            new(fields.OnHandChange.GetTitle(texts), one => one.OnHandChange),
-            new(fields.ReservedChange.GetTitle(texts), one => one.ReservedChange),
-            new(fields.OnHandAfter.GetTitle(texts), one => one.OnHandAfter),
-            new(fields.ReservedAfter.GetTitle(texts), one => one.ReservedAfter),
-            new(fields.QuarantineChange.GetTitle(texts), one => one.QuarantineChange),
-            new(fields.QuarantineAfter.GetTitle(texts), one => one.QuarantineAfter),
-            new(fields.OrderId.GetTitle(texts), one => one.OrderId),
-            new(fields.Reason.GetTitle(texts), one => one.Reason),
-            new(fields.Username.GetTitle(texts), one => one.Username),
-        ], cancellationToken);
+            new(fields.MovementId, texts, one => one.MovementId),
+            new(fields.Time, texts, one => one.Time),
+            new(fields.Kind, texts, one => kinds[one.Kind!]),
+            new(fields.ProductCode, texts, one => one.ProductCode),
+            new(fields.ProductName, texts, one => one.ProductName),
+            new(fields.WarehouseId, texts, one => (isEnglish ? one.WarehouseEnglishName : null) ?? one.WarehouseArabicName),
+            new(fields.OnHandChange, texts, one => one.OnHandChange, isSummed: true),
+            new(fields.ReservedChange, texts, one => one.ReservedChange, isSummed: true),
+            new(fields.OnHandAfter, texts, one => one.OnHandAfter),
+            new(fields.ReservedAfter, texts, one => one.ReservedAfter),
+            new(fields.QuarantineChange, texts, one => one.QuarantineChange, isSummed: true),
+            new(fields.QuarantineAfter, texts, one => one.QuarantineAfter),
+            new(fields.OrderId, texts, one => one.OrderId),
+            new(fields.Reason, texts, one => one.Reason),
+            new(fields.Username, texts, one => one.Username),
+        ];
     }
 }
 

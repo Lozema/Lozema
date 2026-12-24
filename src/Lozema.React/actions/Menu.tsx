@@ -49,7 +49,7 @@ interface PanelProps {
   isSub?: boolean;
 }
 
-function MenuPanel({ id, label, items, anchor, start, side, open, onClose, onDone, isSub = false }: PanelProps) {
+export function MenuPanel({ id, label, items, anchor, start, side, open, onClose, onDone, isSub = false }: PanelProps) {
   const panel = useRef<HTMLDivElement>(null);
   const subAnchor = useRef<HTMLElement>(null);
   const subId = useId();

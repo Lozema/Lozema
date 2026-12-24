@@ -19,6 +19,8 @@ const openSearch = async (page: Page, words = '') => {
   const { x, y, width, height } = await boxOf(page, '.lz-search-btn');
   await page.mouse.click(x + width / 2, y + height / 2);
   await page.locator('dialog.lz-search').waitFor();
+  /* It arrives with a short movement, and its place is measured after that. */
+  await page.locator('dialog.lz-search').evaluate(dialog => Promise.allSettled(dialog.getAnimations({ subtree: true }).filter(one => one.effect?.getTiming().iterations !== Infinity).map(one => one.finished)));
   if (words) await page.locator('dialog.lz-search input').fill(words);
 };
 const found = (page: Page) => page.locator('#lz-found .lz-option').allInnerTexts();
@@ -69,6 +71,11 @@ describe.each(LANGUAGES)('%s', lang => {
     await page.reload();
     await settle(page);
     expect(await page.locator('#filters select').nth(2).inputValue()).toBe('Sales.Category');
+    /* Another page and Back again (LZ-GRD-05). */
+    await page.goto('/products');
+    await page.goBack();
+    await settle(page);
+    expect(await page.locator('#filters select').nth(2).inputValue()).toBe('Sales.Category');
     await page.getByRole('button', { name: rtl ? 'مسح التصفية' : 'Clear filters' }).click();
     await expect.poll(() => new URL(page.url()).search).toBe('');
     await expect.poll(total).toBeGreaterThan(both);
@@ -94,9 +101,9 @@ describe.each(LANGUAGES)('%s', lang => {
   test('F-004: the header of a list stays in sight after scrolling', async () => {
     for (const address of LISTS) {
       const page = await visit(address, at(1280, 500));
-      const header = '.slick-header';
+      const header = '.slick-header.sg-main';
       await page.locator('.slick-row').first().waitFor();
-      await page.locator('.slick-viewport').last().evaluate(v => { v.scrollTop = v.scrollHeight; });
+      await page.locator('.slick-viewport.sg-main.sg-body').evaluate(v => { v.scrollTop = v.scrollHeight; });
       await page.evaluate(() => { window.scrollTo(0, document.documentElement.scrollHeight); });
       const box = await boxOf(page, header);
       const hit = await page.locator(header).first().evaluate(h => {
@@ -284,7 +291,7 @@ describe.each(LANGUAGES)('%s', lang => {
     for (const address of links) {
       expect.soft(address).toMatch(/\?.+=/);
       await page.goto(address);
-      await page.locator('.slick-header').first().waitFor();
+      await page.locator('.slick-header:visible').first().waitFor();
     }
     await page.context().close();
   });

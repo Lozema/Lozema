@@ -34,7 +34,7 @@ test.each(LANGUAGES)('the stock movements follow while a person scrolls, each on
   seen.length = 0;
   await page.locator('.slick-header-column').nth(1).click();
   await expect.poll(() => seen.length).toBe(200);
-  const list = page.locator('.slick-viewport.sg-body').first();
+  const list = page.locator('.slick-viewport.sg-main.sg-body');
   await expect.poll(async () => {
     await list.evaluate(view => { view.scrollTop = view.scrollHeight; });
     return bar.innerText();
@@ -70,7 +70,7 @@ test.each([['/stock-movements?q=ZL-100200', 'StockMovement/List'], ['/texts', 'T
 test.each(['/orders', '/products', '/stock-movements', '/people', '/audit'])('on a phone every row of a list can be reached: %s', async address => {
   const page = await open(browser, 'app-en', '/account/profile', { viewport: { width: 390, height: 844 } });
   await page.goto(address);
-  const list = page.locator('.slick-viewport.sg-body').first();
+  const list = page.locator('.slick-viewport.sg-main.sg-body');
   await list.locator('.slick-row').first().waitFor();
   await list.hover();
   /* How far the last row stands below the part of the list that can be seen. The movements go on while a person scrolls.

@@ -13,14 +13,20 @@
         "Reusable, from data and columns, with its own page"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        203
+      ],
+      "evidence": [
+        "src/Lozema.React/simple-table/SimpleTable.tsx",
+        "tests/browser/simple-table.test.ts",
+        "examples/Lozema.Admin/Modules/Sales/Orders/OrderLines.tsx"
+      ],
       "left": []
     },
     {
@@ -30,14 +36,19 @@
         "Lazy, loading, empty, error, keyboard, nested"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        203
+      ],
+      "evidence": [
+        "src/Lozema.Bridge/rows/details.ts",
+        "tests/browser/grid-parts.test.ts"
+      ],
       "left": []
     },
     {
@@ -47,14 +58,19 @@
         "Works by keyboard and is remembered"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        203
+      ],
+      "evidence": [
+        "src/Lozema.React/grid-tools/ColumnChooser.tsx",
+        "tests/app/list-panels.test.ts"
+      ],
       "left": []
     },
     {
@@ -64,14 +80,19 @@
         "The choice is remembered"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        203
+      ],
+      "evidence": [
+        "src/Lozema.Bridge/rows/cards.ts",
+        "tests/app/list-panels.test.ts"
+      ],
       "left": []
     },
     {
@@ -81,14 +102,19 @@
         "Rows, columns, format, summaries; rights are checked on the server"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        203
+      ],
+      "evidence": [
+        "src/Lozema.React/grid-tools/ExportDialog.tsx",
+        "tests/dotnet/Lozema.Admin.Tests/ExportTests.cs"
+      ],
       "left": []
     },
     {
@@ -98,15 +124,24 @@
         "Used by at least one real page"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        203
+      ],
+      "evidence": [
+        "src/Lozema.Bridge/rows/totals.ts",
+        "src/Lozema.React/grid-tools/ChosenBar.tsx",
+        "tests/browser/grid-parts.test.ts"
+      ],
+      "left": [
+        "Shift with the arrows in the main grid",
+        "Totals reached with the arrow keys"
+      ]
     },
     {
       "id": "DS-07.7",
@@ -115,14 +150,19 @@
         "The real grid with small and large invented data"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        203
+      ],
+      "evidence": [
+        "docs/library/site/groups/grid/catalog.mjs",
+        "tests/browser/library-grid.test.ts"
+      ],
       "left": []
     },
     {
@@ -132,15 +172,22 @@
         "Speed and memory with large data, written down"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "none",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        203
+      ],
+      "evidence": [
+        "docs/design-system/grid-limits.md",
+        "tests/budgets/grid-limits.mjs"
+      ],
+      "left": [
+        "Phones, Firefox and WebKit, and more than 100,000 rows"
+      ]
     }
   ]
 }

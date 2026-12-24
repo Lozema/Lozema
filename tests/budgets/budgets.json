@@ -7,6 +7,9 @@
   "src/Lozema.Core/dist/lozema-advanced-forms.css": { "gzip": 2000 },
   "src/Lozema.Core/dist/lozema-rich-text.css": { "gzip": 900 },
   "src/Lozema.Core/dist/lozema-event-calendar.css": { "gzip": 2000 },
+  "src/Lozema.Core/dist/lozema-grid-panels.css": { "gzip": 1200 },
+  "src/Lozema.Core/dist/lozema-simple-table.css": { "gzip": 1500 },
+  "src/Lozema.Core/dist/lozema-kanban.css": { "gzip": 1500 },
   "src/Lozema.Core/dist/lozema-advanced-data.css": { "gzip": 2500 },
   "src/Lozema.Core/dist/lozema-layout.css": { "gzip": 500 },
   "src/Lozema.Core/dist/lozema-print.css": { "gzip": 1200 },
@@ -17,6 +20,7 @@
   "src/Lozema.Bridge/dist/lozema-grid.css": { "gzip": 7400 },
   "src/Lozema.Bridge/dist/lozema-bridge-print.css": { "gzip": 600 },
   "src/Lozema.Bridge/dist/lozema-bridge-rows.js": { "gzip": 6000 },
+  "src/Lozema.Bridge/dist/lozema-bridge-list-parts.js": { "gzip": 5500 },
   "src/Lozema.Bridge/dist/lozema-bridge.global.js": { "gzip": 7700 },
   "src/Lozema.Bridge/dist/lozema-bridge-lists.js": { "gzip": 900 },
   "src/Lozema.Bridge/dist/lozema-bridge-react.js": { "gzip": 1400 },
@@ -33,7 +37,10 @@
   "src/Lozema.React/dist/lozema-react-pivot-table.js": { "gzip": 3500 },
   "src/Lozema.React/dist/lozema-react-record-picker.js": { "gzip": 3000 },
   "src/Lozema.React/dist/lozema-react-grid-tools.js": { "gzip": 9000 },
+  "src/Lozema.React/dist/lozema-react-grid-panels.js": { "gzip": 5500 },
   "src/Lozema.React/dist/lozema-react-extras.js": { "gzip": 7000 },
   "src/Lozema.React/dist/lozema-react-image-manager.js": { "gzip": 7000 },
-  "src/Lozema.React/dist/lozema-react-event-calendar.js": { "gzip": 7300 }
+  "src/Lozema.React/dist/lozema-react-event-calendar.js": { "gzip": 7300 },
+  "src/Lozema.React/dist/lozema-react-simple-table.js": { "gzip": 5000 },
+  "src/Lozema.React/dist/lozema-react-kanban.js": { "gzip": 7300 }
 }

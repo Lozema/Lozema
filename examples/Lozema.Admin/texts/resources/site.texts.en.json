@@ -1274,12 +1274,12 @@
       "TooMany": "Each list has at most {0} views. Delete one that you do not need.",
       "TooLong": "The conditions of this view are too long to be saved.",
       "Gone": "This view no longer exists.",
+      "NotKept": "The look of the list was not kept for the next time.",
       "MayNotShare": "You do not have the right to share views."
     },
     "Export": {
       "Export": "Export",
-      "ToExcel": "Excel file",
-      "ToCsv": "CSV file",
+      "Total": "Total",
       "Done": "Downloaded: {0}",
       "TooMany": "The list is longer than {0} records. Narrow the search or the period, then export.",
       "TooOften": "Too many exports in a short time. Wait a minute, then try again."
@@ -1294,15 +1294,12 @@
       "AllStatuses": "All statuses",
       "AllStock": "All quantities",
       "Exempt": "Exempt",
-      "Chosen": "Selected: {0}",
       "ChooseAll": "Select all",
       "PriceHint": "Double-click the price or press F2 to change it in place.",
       "PriceNow": "Somebody else changed this product. Its price is now {0}. Save again to use your price.",
-      "ChooseNone": "Clear selection",
       "SetStatus": "Change status",
       "Changed": "Products with a new status: {0}",
       "NothingChanged": "Nothing changed. The products already have this status.",
-      "Refused": "Products that were not changed: {0}",
       "Delete": "Delete",
       "DeleteQuestion": "Delete the selected products ({0})?",
       "DeleteMeaning": "This cannot be undone. Finished orders keep their lines and prices, and a product in an open order is not deleted.",
@@ -1310,6 +1307,7 @@
       "Deleted": "Products deleted: {0}",
       "Add": "Add product",
       "Edit": "Edit product",
+      "Open": "Open the product",
       "Basics": "Basic details",
       "EnglishNameHint": "Without it the Arabic name is shown.",
       "CodeHint": "Two Latin letters, a dash and 3 to 6 digits, such as FU-1007.",
@@ -3010,6 +3008,8 @@
       "AllRows": "All"
     },
     "TaskReportPage": {
+      "ToExcel": "Excel file",
+      "ToCsv": "CSV file",
       "Title": "Task reports",
       "Report": "Report",
       "By": "By",

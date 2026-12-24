@@ -7,8 +7,9 @@ import { AuditFilters, title, type Person } from './AuditFilters.tsx';
 import { AuditGrid } from './AuditGrid.tsx';
 import { entryFields, readFilters, writeFilters, type Entry, type Filters, type Names } from './entries.ts';
 import { ExportMenu } from '../Shared/ExportMenu.tsx';
+import { layoutOf } from '../Shared/keepLayout.ts';
 import { inPage, pageData } from '../Shared/page.tsx';
-import { ListColumnFilters, ListViews, withAsked } from '../Shared/tools.tsx';
+import { ListColumnFilters, ListLook, ListViews, withAsked } from '../Shared/tools.tsx';
 import { useViews } from '../Shared/useViews.ts';
 import { openingOf, type Shown, type ViewsData } from '../Shared/views.ts';
 
@@ -27,7 +28,7 @@ const opened = {
   subscribe(changed: () => void) { opened.changed = changed; return () => { opened.changed = () => {}; }; },
 };
 
-const grid = new AuditGrid({ element: '#entries', names, filters: initial, onOpen: opened.set });
+const grid = new AuditGrid({ element: '#entries', names, filters: initial, layout: layoutOf('audit', views.Layout), onOpen: opened.set });
 gridPageInit(grid);
 
 function OpenEntry() {
@@ -51,7 +52,8 @@ function AuditTop({ people }: { people: readonly Person[] }) {
     <AuditFilters names={names} fields={fields} people={people} filters={filters} onChange={next => show(next)} onRefresh={() => grid.refresh()} more={(
       <>
         <ListViews list="audit" data={views} fields={fields} view={view} shown={{ address: writeFilters(filters), sort: [] }} tidy={address => writeFilters(readFilters(address))} onView={(id, shown) => void openView(id, shown)} />
-        <ExportMenu service="Audit/AuditEntry/Export" request={() => grid.exportRequest()} />
+        <ListLook grid={grid} title="Time" />
+        <ExportMenu service="Audit/AuditEntry/Export" request={() => grid.exportRequest()} grid={grid} />
         <ListColumnFilters grid={grid} fields={fields} asked={filters.asked} onChange={part => show({ ...filters, ...part })} />
       </>
     )} />

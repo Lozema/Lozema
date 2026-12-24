@@ -27,6 +27,8 @@ public sealed class SavedViewsResponse : ServiceResponse
     /// <summary>The view that the list opens with. Null for the standard one.</summary>
     public int? First { get; init; }
     public bool CanShare { get; init; }
+    /// <summary>How this person arranged the list, as its page wrote it. Null for the usual look.</summary>
+    public string? Layout { get; init; }
     /// <summary>The view that was just saved.</summary>
     public int? Saved { get; init; }
 }
@@ -46,6 +48,13 @@ public sealed class SavedViewSaveRequest : SavedViewRequest
     public string? Content { get; set; }
 }
 
+public sealed class ListLayoutRequest : ServiceRequest
+{
+    public string? List { get; set; }
+    /// <summary>What the page wrote. Null goes back to the usual look.</summary>
+    public string? Content { get; set; }
+}
+
 /// <summary>
 /// LZ-GRD-12. A person changes only the own views. A shared one is seen by everyone who may open the list, and changed by everyone who
 /// may share. When it is no longer shared, it goes back to the person who made it.
@@ -56,6 +65,7 @@ public sealed class SavedViews(ISqlConnections connections, IPermissionService p
     public const int Most = 50;
     private const int LongestName = 80;
     private const int LongestContent = 2000;
+    private const int LongestLayout = 4000;
     private const string Seen = """v."List" = @list AND (v."Shared" OR v."UserId" = @userId)""";
 
     /// <summary>The lists that have views, each with the right that opens it.</summary>
@@ -154,6 +164,20 @@ public sealed class SavedViews(ISqlConnections connections, IPermissionService p
         return Read(connection, userId, list);
     }
 
+    /// <summary>Only for this person. It decides nothing but the look: the list service sends the same rows and fields.</summary>
+    public void SetLayout(IDbConnection connection, int userId, ListLayoutRequest? request)
+    {
+        var (list, content) = (Checked(request?.List), request!.Content);
+        if (content is { Length: > LongestLayout })
+            throw new ValidationError("InvalidContent", nameof(request.Content), "The layout is too long.");
+        if (content is null)
+            connection.Execute("""DELETE FROM "ListLayouts" WHERE "UserId" = @userId AND "List" = @list""", new { userId, list });
+        else
+            connection.Execute("""
+                INSERT INTO "ListLayouts" ("UserId", "List", "Content") VALUES (@userId, @list, @content) ON CONFLICT ("UserId", "List") DO UPDATE SET "Content" = excluded."Content"
+                """, new { userId, list, content });
+    }
+
     private SavedViewsResponse Read(IDbConnection connection, int userId, string list, int? saved = null)
     {
         var canShare = CanShare;
@@ -167,6 +191,7 @@ public sealed class SavedViews(ISqlConnections connections, IPermissionService p
                 SELECT v."SavedViewId" FROM "FirstViews" f JOIN "SavedViews" v USING ("SavedViewId") WHERE f."UserId" = @userId AND f."List" = @list AND {Seen}
                 """, new { list, userId }).FirstOrDefault(),
             CanShare = canShare,
+            Layout = connection.Query<string>("""SELECT "Content" FROM "ListLayouts" WHERE "UserId" = @userId AND "List" = @list""", new { userId, list }).FirstOrDefault(),
             Saved = saved,
         };
     }
@@ -211,6 +236,13 @@ public sealed class SavedViewEndpoint(SavedViews views) : ServiceEndpoint
     [HttpPost]
     public SavedViewsResponse SetFirst(IUnitOfWork uow, SavedViewRequest request) => views.SetFirst(Of(uow), UserId, request);
 
+    [HttpPost]
+    public ServiceResponse SetLayout(IUnitOfWork uow, ListLayoutRequest request)
+    {
+        views.SetLayout(Of(uow), UserId, request);
+        return new();
+    }
+
     private int UserId => SavedViews.IdOf(User);
 
     private static IDbConnection Of(IUnitOfWork uow) => (uow ?? throw new ArgumentNullException(nameof(uow))).Connection;
@@ -223,5 +255,6 @@ public static class SavedViewTexts
     public static readonly LocalText TooMany = "لكل قائمة {0} عرضًا على الأكثر. احذف عرضًا لا تحتاجه.";
     public static readonly LocalText TooLong = "شروط هذا العرض أطول من أن تُحفظ.";
     public static readonly LocalText Gone = "لم يعد هذا العرض موجودًا.";
+    public static readonly LocalText NotKept = "لم يُحفظ شكل القائمة للمرة القادمة.";
     public static readonly LocalText MayNotShare = "ليست لديك صلاحية مشاركة طرق العرض.";
 }

@@ -40,4 +40,6 @@ public static class ReportPageTexts
     public static readonly LocalText BehindOf = "{0}، {1}";
     public static readonly LocalText More = "عرض المزيد";
     public static readonly LocalText NothingBehind = "لا مهام خلف هذا الرقم";
+    public static readonly LocalText ToExcel = "ملف Excel";
+    public static readonly LocalText ToCsv = "ملف CSV";
 }

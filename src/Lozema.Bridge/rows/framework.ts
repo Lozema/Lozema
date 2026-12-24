@@ -6,6 +6,8 @@ interface Event<Args> {
   subscribe(handler: (e: { preventDefault?(): void; stopImmediatePropagation?(): void } & Event<unknown>, args: Args) => void): void;
 }
 export type Item = Record<string, unknown>;
+/** In the empty rows that hold the details of the row above them: the key of that row. */
+export const DETAIL = '__detail';
 
 export interface EditedColumn extends GridColumn {
   id: string;

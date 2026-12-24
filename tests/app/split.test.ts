@@ -39,7 +39,7 @@ describe.each(LANGUAGES)('%s', lang => {
     expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('H2');
     expect(await page.locator('.slick-header-column').count()).toBe(3);
     /* All three columns stand inside the list. */
-    expect(await page.locator('.slick-viewport').first().evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await page.locator('.slick-viewport.sg-main.sg-body').evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
 
     /* The row learns what happened beside it, and the search stays. */
     await beside(page).getByRole('button', { name: w.confirm }).click();

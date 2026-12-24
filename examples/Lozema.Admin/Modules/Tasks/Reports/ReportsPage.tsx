@@ -4,10 +4,10 @@ import { Button, Callout, Combobox, DateRangePicker, EmptyState, Field, Select, 
 import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ExportMenu } from '../../Shared/ExportMenu.tsx';
 import { ask, inPage, reader, say, zone } from '../../Shared/page.tsx';
 import { everybody, nameOf, page, type Priority } from '../client.ts';
 import { number, text as shared } from '../parts.tsx';
+import { ReportExport } from './ReportExport.tsx';
 import { figure, nameOfRow, pictureOf, readAsked, requestOf, writeAsked, type About, type Asked, type Found } from './reports.ts';
 
 const ReportPicture = lazy(() => import('./ReportPicture.tsx'));
@@ -107,7 +107,7 @@ function Reports() {
       <section className="host-card report-card" aria-label={about.Name} aria-busy={wanted !== null && made?.of !== wanted && !failure}>
         <div className="host-card-head">
           <h2>{about.Name} <small>{!about.OverPeriod ? text('Now') : shown?.From && shown.To ? <bdi>{text('FromTo', formatDate(shown.From, reader), formatDate(shown.To, reader))}</bdi> : null}</small></h2>
-          {all!.mayExport && request ? <ExportMenu service="Tasks/Report/Export" request={() => request as object} /> : null}
+          {all!.mayExport && request ? <ReportExport request={request} /> : null}
         </div>
         {failure ? <Callout tone="danger" title={text('NotLoaded')} announce actions={<Button size="sm" onClick={() => setTurn(turn + 1)}>{shared('Reload')}</Button>}>{failure}</Callout> : null}
         {isWaiting ? <EmptyState kind="noData" level={3} title={text('NeedsProject')} text={text('NeedsProjectText')} /> : null}
