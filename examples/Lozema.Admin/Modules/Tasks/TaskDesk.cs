@@ -132,8 +132,8 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
         var isMoving = Says(wish, F.ProjectId) || Says(wish, F.ParentId);
         if (isMoving)
             LockTree(connection, actor);
-        var before = Locked(connection, actor, taskId, version);
-        if (!RightsTo(connection, actor, taskId).MayEdit)
+        var (before, rights) = Locked(connection, actor, taskId, version);
+        if (!rights.MayEdit)
             throw Refuse("AccessDenied", null, before.ArchivedDate is null ? TaskRuleTexts.NotYours : TaskRuleTexts.IsArchived);
         if (before.ProjectId is int own && PlaceOf(connection, actor, own).IsArchived)
             throw Refuse("ProjectIsArchived", F.ProjectId, TaskRuleTexts.ProjectIsArchived);
@@ -177,10 +177,10 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
         var beside = move.AfterId ?? move.BeforeId;
         if (beside is not null)
             TaskOrder.Lock(connection, actor);
-        var task = Locked(connection, actor, move.TaskId, null);
+        var (task, rights) = Locked(connection, actor, move.TaskId, null);
         if (move.StatusId is int statusId && statusId != task.StatusId)
             Update(uow, actor, move.TaskId, new TaskRow { StatusId = statusId }, move.Version ?? throw DataValidation.RequiredError(F.Version, texts));
-        else if (!RightsTo(connection, actor, move.TaskId).MayEdit)
+        else if (!rights.MayEdit)
             throw Refuse("AccessDenied", null, task.ArchivedDate is null ? TaskRuleTexts.NotYours : TaskRuleTexts.IsArchived);
         if (beside is null || beside == move.TaskId)
             return;
@@ -202,10 +202,9 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
         ArgumentNullException.ThrowIfNull(actor);
         var connection = uow.Connection;
         MustHave(actor, isRestoring ? TaskPermissions.Restore : TaskPermissions.Archive);
-        var first = Locked(connection, actor, taskId, null);
+        var (first, rights) = Locked(connection, actor, taskId, null);
         if (first.ArchivedDate is not null != isRestoring)
             return;
-        var rights = RightsTo(connection, actor, taskId);
         if (!(isRestoring ? rights.MayRestore : rights.MayArchive))
             throw Refuse("AccessDenied", null, TaskRuleTexts.NotYours);
         var below = Below(connection, taskId);
@@ -214,7 +213,7 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
         var now = clock.GetUtcNow().UtcDateTime;
         foreach (var id in below.Where(id => allowed.TryGetValue(id, out var theirs) && (isRestoring ? theirs.MayRestore : theirs.MayArchive)).Prepend(taskId))
         {
-            var before = id == taskId ? first : Locked(connection, actor, id, null);
+            var before = id == taskId ? first : Locked(connection, actor, id, null).Task;
             if (before.ArchivedDate is not null != isRestoring || (isRestoring && before.ArchivedDate != first.ArchivedDate))
                 continue;
             var after = Copy(before);
@@ -236,10 +235,10 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
         var connection = uow.Connection;
         MustHave(actor, TaskPermissions.Delete);
         LockTree(connection, actor);
-        var task = Locked(connection, actor, taskId, null);
+        var (task, rights) = Locked(connection, actor, taskId, null);
         if (task.ArchivedDate is null)
             throw Refuse("OnlyArchived", null, TaskRuleTexts.OnlyArchived);
-        if (!RightsTo(connection, actor, taskId).MayDelete)
+        if (!rights.MayDelete)
             throw Refuse("AccessDenied", null, TaskRuleTexts.NotYours);
         if (Below(connection, taskId).Count > 0)
             throw Refuse("HasSubtasks", null, TaskRuleTexts.HasSubtasks);
@@ -291,27 +290,47 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
     }
 
     /// <summary>The task as it is stored, with its lists, or the same refusal for one that is not there and one that the person may not see.</summary>
-    public TaskRow Seen(IDbConnection connection, TaskActor actor, int taskId, Field? field)
-    {
-        var task = Read(connection, taskId);
-        return task is not null && TaskAccess.RightsTo(connection, actor, [taskId]).ContainsKey(taskId) ? task : throw Refuse("EntityNotFound", field, TaskRuleTexts.NoSuchTask);
-    }
+    public TaskRow Seen(IDbConnection connection, TaskActor actor, int taskId, Field? field) => SeenWithRights(connection, actor, taskId, field).Task;
+
+    private (TaskRow Task, TaskRights Rights) SeenWithRights(IDbConnection connection, TaskActor actor, int taskId, Field? field) =>
+        TaskAccess.RightsTo(connection, actor, [taskId]).TryGetValue(taskId, out var rights) && Read(connection, taskId) is { } task ? (task, rights) : throw Refuse("EntityNotFound", field, TaskRuleTexts.NoSuchTask);
 
     /// <summary>Keeps the task as it is until the end of the transaction, and refuses when somebody else has changed it since.</summary>
-    private TaskRow Locked(IDbConnection connection, TaskActor actor, int taskId, int? version)
+    private (TaskRow Task, TaskRights Rights) Locked(IDbConnection connection, TaskActor actor, int taskId, int? version)
     {
         connection.Execute("""SELECT 1 FROM "Tasks" WHERE "TaskId" = @taskId FOR UPDATE""", new { taskId });
-        var task = Seen(connection, actor, taskId, null);
-        return version is null || version == task.Version ? task : throw DataValidation.ConcurrencyConflictError(texts);
+        var seen = SeenWithRights(connection, actor, taskId, null);
+        return version is null || version == seen.Task.Version ? seen : throw DataValidation.ConcurrencyConflictError(texts);
     }
 
     private static TaskRow? Read(IDbConnection connection, int taskId)
     {
-        var task = connection.TryFirst<TaskRow>(query => query.SelectTableFields().Select(F.ProjectName, F.SectionName, F.MilestoneName, F.CategoryArabicName, F.StatusArabicName, F.OwnerName, F.AssigneeName, F.TeamArabicName)
-            .Where(F.TaskId == taskId));
-        if (task is not null)
-            TaskLists.Fill(connection, [task]);
+        var task = connection.TryFirst<TaskRow>(query => query.SelectTableFields().Where(F.TaskId == taskId));
+        if (task is null)
+            return null;
+        // Apart, and without a join: with eight of them the database thinks ten times longer about their order than it reads.
+        var names = connection.Query<Names>("""
+            SELECT (SELECT p."Name" FROM "Projects" p WHERE p."ProjectId" = @ProjectId) AS "Project", (SELECT s."Name" FROM "ProjectSections" s WHERE s."SectionId" = @SectionId) AS "Section",
+                (SELECT m."Name" FROM "ProjectMilestones" m WHERE m."MilestoneId" = @MilestoneId) AS "Milestone", (SELECT c."ArabicName" FROM "TaskCategories" c WHERE c."CategoryId" = @CategoryId) AS "Category",
+                (SELECT s."ArabicName" FROM "TaskStatuses" s WHERE s."StatusId" = @StatusId) AS "Status", (SELECT u."DisplayName" FROM "Users" u WHERE u."UserId" = @OwnerId) AS "Owner",
+                (SELECT u."DisplayName" FROM "Users" u WHERE u."UserId" = @AssigneeId) AS "Assignee", (SELECT t."ArabicName" FROM "Teams" t WHERE t."TeamId" = @TeamId) AS "Team"
+            """, new { task.ProjectId, task.SectionId, task.MilestoneId, task.CategoryId, task.StatusId, task.OwnerId, task.AssigneeId, task.TeamId }).Single();
+        (task.ProjectName, task.SectionName, task.MilestoneName, task.CategoryArabicName) = (names.Project, names.Section, names.Milestone, names.Category);
+        (task.StatusArabicName, task.OwnerName, task.AssigneeName, task.TeamArabicName) = (names.Status, names.Owner, names.Assignee, names.Team);
+        TaskLists.Fill(connection, [task]);
         return task;
+    }
+
+    private sealed class Names
+    {
+        public string? Project { get; set; }
+        public string? Section { get; set; }
+        public string? Milestone { get; set; }
+        public string? Category { get; set; }
+        public string? Status { get; set; }
+        public string? Owner { get; set; }
+        public string? Assignee { get; set; }
+        public string? Team { get; set; }
     }
 
     private static TaskRow Copy(TaskRow task)

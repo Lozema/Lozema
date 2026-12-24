@@ -81,7 +81,7 @@ public sealed class TaskBoardMoreResponse : TaskCardsResponse
 [ConnectionKey(typeof(TaskRow)), ServiceAuthorize(TaskPermissions.View)]
 public sealed class TaskBoardEndpoint(TaskActors actors, TaskWords words, TaskColumnLimits limits, ITextLocalizer texts, TimeProvider clock) : ServiceEndpoint
 {
-    private const int UsualCards = 30, MostCards = 100, MostColumns = 40, MostLanes = 50, MostDays = 3650;
+    private const int UsualCards = 30, UsualCardsInLane = 10, MostCards = 100, MostColumns = 40, MostLanes = 50, MostDays = 3650;
     private static readonly string[] ColumnsBy = [TaskGrouping.Status, TaskGrouping.Assignee], LanesBy = [TaskGrouping.Assignee, TaskGrouping.Priority, TaskGrouping.Project];
 
     [HttpPost]
@@ -161,16 +161,17 @@ public sealed class TaskBoardEndpoint(TaskActors actors, TaskWords words, TaskCo
         handler.Filter.Archived = null;
         request.Sort = null;
         var found = await TaskFound.ReadAsync(connection, handler, request, cancellationToken);
+        // Open tasks and finished ones apart, because the database finds each with an index of its own, and with "or" between them with none.
+        string[] ended = [TaskState.Done, TaskState.Cancelled];
+        var finished = found.And($"""T0."State" IN ('{TaskState.Done}', '{TaskState.Cancelled}')""");
         if (request.FinishedDays is >= 0 and <= MostDays and int days)
-            found = found.And($"""
-                (T0."State" NOT IN ('{TaskState.Done}', '{TaskState.Cancelled}') OR COALESCE(T0."CompletedDate", T0."UpdateDate", T0."InsertDate") >= TIMESTAMPTZ '{now.UtcDateTime.AddDays(-days):yyyy-MM-dd HH:mm:ss}Z')
-                """);
-        return (found, Group(columns), lanes is null ? null : Group(lanes));
+            finished = finished.And($"""COALESCE(T0."CompletedDate", T0."UpdateDate", T0."InsertDate") >= TIMESTAMPTZ '{now.UtcDateTime.AddDays(-days):yyyy-MM-dd HH:mm:ss}Z'""");
+        return (found.And($"""T0."State" IN ({string.Join(", ", StringEnum.GetValues<TaskState>().Except(ended).Select(state => $"'{state}'"))})""").Or(finished), Group(columns), lanes is null ? null : Group(lanes));
 
         TaskGrouping Group(string by) => TaskGrouping.Of(by, actor, request.ProjectId, () => ReaderZone.Of(request.TimeZone), now, texts);
     }
 
-    private static int EachOf(TaskBoardRequest request) => request.Cards is > 0 and <= MostCards and int cards ? cards : UsualCards;
+    private static int EachOf(TaskBoardRequest request) => request.Cards is > 0 and <= MostCards and int cards ? cards : request.Lanes is null ? UsualCards : UsualCardsInLane;
 
     private static List<string> StatusesOf(IDbConnection connection, int? projectId) => projectId is null ? [.. StringEnum.GetValues<TaskState>()]
         : [.. connection.Query<string>("""SELECT s."StatusId"::text FROM "TaskStatuses" s JOIN "Projects" p USING ("WorkflowId") WHERE p."ProjectId" = @projectId""", new { projectId })];

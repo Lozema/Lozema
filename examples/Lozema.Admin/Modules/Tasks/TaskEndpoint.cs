@@ -76,6 +76,8 @@ public sealed class TaskListResponse : ListResponse<TaskRow>, ITaskAnswer
 {
     /// <summary>The names of everybody in the lists of these tasks.</summary>
     public IReadOnlyDictionary<string, string> People { get; set; } = new Dictionary<string, string>();
+    /// <summary>There are more than TotalCount says, see <see cref="TaskListHandler.Most"/>.</summary>
+    public bool HasMore { get; set; }
 }
 
 public sealed class TaskHistoryRequest : ServiceRequest
@@ -137,7 +139,7 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
             request.Take = MostRows;
         var found = await handler.ListAsync(connection, request, cancellationToken);
         var tasks = found.Entities ?? [];
-        return TaskLists.Finish(connection, actors.Current, tasks, new TaskListResponse { Entities = tasks, TotalCount = found.TotalCount, Skip = found.Skip, Take = found.Take, Values = found.Values });
+        return TaskLists.Finish(connection, actors.Current, tasks, new TaskListResponse { Entities = tasks, TotalCount = found.TotalCount, Skip = found.Skip, Take = found.Take, Values = found.Values, HasMore = handler.HasMoreThanCounted });
     }
 
     [HttpPost]

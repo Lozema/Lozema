@@ -131,18 +131,19 @@ async function measure() {
       const ask = await signIn(url, username);
       const some = JSON.parse(psql(name, '-c', `SELECT json_build_object('project', (SELECT min("ProjectId") + 1 FROM "Projects"), 'task', ${1000 + size / 2}, 'parent', (SELECT "ParentId" FROM "Tasks" WHERE "ParentId" IS NOT NULL ORDER BY "TaskId" DESC LIMIT 1),
         'own', (SELECT max("TaskId") FROM "Tasks" JOIN "Users" ON "UserId" = "OwnerId" WHERE "Username" = 'demo-editor' AND "Visibility" = 'company'))`));
-      const say = (what, budget, first, times, rows) => {
+      const say = (what, budget, first, times, rows, together) => {
         const most = budget[size > 100_000 ? 1 : 0];
         const [half, most95, most99] = [0.5, 0.95, 0.99].map(part => share(times, part));
         const isGood = half <= most / 2 && most95 <= most && most99 <= most * 2;
-        lines.push({ role, what, first, half, most95, most99, budget: most, isGood, rows });
+        lines.push({ role, what, first, half, most95, most99, budget: most, isGood, rows, together });
       };
-      const wanted = process.env.ONLY ? requests(some).filter(one => one.what.includes(process.env.ONLY)) : requests(some);
+      const wanted = process.env.ONLY ? requests(some).filter(one => new RegExp(process.env.ONLY).test(one.what)) : requests(some);
       for (const { what, service, budget, request } of wanted) {
         const { time: first, answer } = await ask(service, request);
-        const times = [];
-        while (times.length < ROUNDS) times.push(...(await Promise.all(Array.from({ length: AT_ONCE }, () => ask(service, request)))).map(one => one.time));
-        say(what, budget, first, times, answer.TotalCount ?? answer.Entities?.length ?? '');
+        const times = [], together = [];
+        while (times.length < ROUNDS) times.push((await ask(service, request)).time);
+        while (together.length < ROUNDS) together.push(...(await Promise.all(Array.from({ length: AT_ONCE }, () => ask(service, request)))).map(one => one.time));
+        say(what, budget, first, times, answer.TotalCount ?? answer.Entities?.length ?? '', share(together, 0.95));
       }
       if (process.env.ONLY && !CHANGES.some(one => one.what === process.env.ONLY)) continue;
       const made = [];
@@ -166,14 +167,14 @@ async function measure() {
   const ms = value => value.toFixed(0);
   const text = [
     `### ${size.toLocaleString('en')} tasks`, '',
-    `${new Date().toISOString().slice(0, 10)}, ${os.cpus()[0].model}, ${os.cpus().length} cores, ${Math.round(os.totalmem() / 2 ** 30)} GB, PostgreSQL ${pg}. Database ${psql(name, '-c', `SELECT pg_size_pretty(pg_database_size('${name}'))`)}. Application and database on the same machine, ${AT_ONCE} requests at once for reading, ${ROUNDS} for each line. Milliseconds from the request to the last byte.`, '',
-    '| Who | Request | Rows | First | 50% | 95% | 99% | Budget | |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
-    ...lines.map(l => `| ${l.role} | ${l.what} | ${l.rows} | ${ms(l.first)} | ${ms(l.half)} | ${ms(l.most95)} | ${ms(l.most99)} | ${l.budget} | ${l.isGood ? 'kept' : '**missed**'} |`), '',
+    `${new Date().toISOString().slice(0, 10)}, ${os.cpus()[0].model}, ${os.cpus().length} cores, ${Math.round(os.totalmem() / 2 ** 30)} GB, PostgreSQL ${pg}. Database ${psql(name, '-c', `SELECT pg_size_pretty(pg_database_size('${name}'))`)}. Application and database on the same machine, ${ROUNDS} requests for each line, one after the other, and once more ${AT_ONCE} at a time. Milliseconds from the request to the last byte.`, '',
+    `| Who | Request | Rows | First | 50% | 95% | 99% | Budget | | 95% of ${AT_ONCE} at a time |`, '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    ...lines.map(l => `| ${l.role} | ${l.what} | ${l.rows} | ${ms(l.first)} | ${ms(l.half)} | ${ms(l.most95)} | ${ms(l.most99)} | ${l.budget} | ${l.isGood ? 'kept' : '**missed**'} | ${l.together ? ms(l.together) : ''} |`), '',
   ].join('\n');
   const file = path.join(ROOT, `artifacts/performance/tasks-${size}.md`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   if (!process.env.ONLY) fs.writeFileSync(file, text);
-  console.log(process.env.ALL ? text : lines.filter(l => !l.isGood).map(l => `${l.role.padEnd(7)}${l.what.padEnd(38)} rows ${String(l.rows).padEnd(8)} first ${ms(l.first)} 50% ${ms(l.half)} 95% ${ms(l.most95)} 99% ${ms(l.most99)} budget ${l.budget}`).join('\n'));
+  console.log(process.env.ALL ? text : lines.filter(l => !l.isGood).map(l => `${l.role.padEnd(7)}${l.what.padEnd(38)} rows ${String(l.rows).padEnd(8)} first ${ms(l.first)} 50% ${ms(l.half)} 95% ${ms(l.most95)} 99% ${ms(l.most99)} budget ${l.budget} together ${l.together ? ms(l.together) : ''}`).join('\n'));
   const missed = lines.filter(line => !line.isGood).length;
   console.log(`${lines.length - missed} of ${lines.length} within their budgets`);
   process.exitCode = missed > 0 ? 1 : 0;

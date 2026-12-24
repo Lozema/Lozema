@@ -24,10 +24,15 @@ public sealed class M202612241200_TaskViews : Migration
 
         -- A board without a project shows the first cards of each meaning.
         CREATE INDEX "IX_Tasks_State" ON "Tasks" ("CompanyId", "State", "Position") WHERE "ArchivedDate" IS NULL;
+        -- Everything that says who sees a task and in which group it stands. A count over all tasks reads this and not the table, which is ten times as large.
+        CREATE INDEX "IX_Tasks_Seen" ON "Tasks" ("CompanyId", "State") INCLUDE ("TaskId", "Visibility", "OwnerId", "AssigneeId", "TeamId", "ProjectId", "StatusId", "Priority") WHERE "ArchivedDate" IS NULL;
+        -- A board leaves out what was finished long ago.
+        CREATE INDEX "IX_Tasks_Finished" ON "Tasks" ("CompanyId", (COALESCE("CompletedDate", "UpdateDate", "InsertDate"))) WHERE "ArchivedDate" IS NULL AND "State" IN ('done', 'cancelled');
+        CREATE INDEX "IX_Tasks_LastChanged" ON "Tasks" ((COALESCE("UpdateDate", "InsertDate")), "TaskId");
         """);
 
     public override void Down() => Execute.Sql("""
-        DROP INDEX "IX_Tasks_State";
+        DROP INDEX "IX_Tasks_State", "IX_Tasks_Seen", "IX_Tasks_Finished", "IX_Tasks_LastChanged";
         DROP TABLE "TaskColumnLimits", "TaskLayouts";
         """);
 }
