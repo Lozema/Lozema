@@ -32,7 +32,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        191
+      ],
       "evidence": [
         "`dashboard.test.ts`: every part, and a number opens the tasks that it counted, in both languages, 2026-12-24",
         "`DashboardTests.cs`: the parts follow the rights, 2026-12-24"
@@ -76,7 +78,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        191
+      ],
       "evidence": [
         "`TaskReportTests.cs`: 8 tests, numbers counted by hand, rights, export, on PostgreSQL 18, 2026-12-24",
         "`tasks-reports.test.ts`: filters, chart, tasks behind a number, file, 2026-12-24"
