@@ -294,6 +294,26 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** another color for the critical path. The themes have no free color with enough contrast that does not already mean something.
 - **Task and pull request:** TM-12, pull request 184
 
+### 35. What waits for my approval, and my stand-ins
+
+![Arabic](review/35-approvals-ar.png) ![English](review/35-approvals-en.png)
+
+- **Where:** https://staging.lozema.com/approvals, after the pull request is on staging.
+- **Question:** may the stand-ins have half of the page, beside what waits for a decision?
+- **Built meanwhile:** yes. On a phone they come below it.
+- **Other way:** the stand-ins on a page of the account. The approvals get the full width, but nobody sees there that somebody else can decide.
+- **Task and pull request:** TM-14.1, TM-14.2, #189
+
+### 36. The editor of an automatic rule
+
+![Arabic](review/36-rule-editor-ar.png) ![English](review/36-rule-editor-en.png)
+
+- **Where:** https://staging.lozema.com/tasks/automation, then "New rule", after the pull request is on staging.
+- **Question:** may a rule be written in a panel from the side, from top to bottom: when, conditions, actions, trial?
+- **Built meanwhile:** yes. The list stays behind it, and a ready example fills the whole panel.
+- **Other way:** a page of its own with steps drawn as a chain. More room for long rules, more pages to learn.
+- **Task and pull request:** TM-15.2, #189
+
 ## Decided
 
 No entry yet.
