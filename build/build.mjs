@@ -96,7 +96,12 @@ async function buildExamples() {
   const dir = path.join(ROOT, 'docs/library');
   const out = path.join(dir, 'dist');
   fs.rmSync(out, { recursive: true, force: true });
-  await esbuild.build({ ...shared, entryPoints: { examples: path.join(dir, 'examples/main.tsx') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } });
+  /* The lists on the grid of the framework take it from their page. */
+  const framework = { name: 'framework', setup: build => {
+    build.onResolve({ filter: /^@serenity-is\/(corelib|sleekgrid)$/ }, () => ({ path: 'framework', namespace: 'on-page' }));
+    build.onLoad({ filter: /.*/, namespace: 'on-page' }, () => ({ contents: 'module.exports = globalThis.Serenity;' })); // dependency-note: the global name of the framework
+  } };
+  await esbuild.build({ ...shared, entryPoints: { examples: path.join(dir, 'examples/main.tsx') }, outdir: out, format: 'esm', minify: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [framework] });
   /* The site has a copy of its own beside its scripts. */
   fs.cpSync(path.join(dir, 'site/pictures'), path.join(out, 'pictures'), { recursive: true });
   await makeSite({ root: ROOT, bundle: options => esbuild.build({ ...shared, ...options }), framework: () => bridgeFolders(ROOT) });

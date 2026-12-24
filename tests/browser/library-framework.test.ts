@@ -68,6 +68,12 @@ const seen: Record<string, [look: Look, expected: unknown, first?: Look]> = {
   Tooltip: [words('.tooltip'), 'يبقى السجل ويختفي من القوائم', page => page.locator('#Archive').hover()],
   Toasts: [toast, 'لم يُرسل الطلب. تحقق من الاتصال. | حُفظ المنتج'],
   Dialog: [toast, 'أُلغي الطلب', press('إلغاء الطلب')],
+  Pager: [async page => (await page.locator('.slick-row').allInnerTexts()).slice(0, 1).join(''), 'LZ-26', page => page.locator('.slick-pg-next').click()],
+  Kanban: [page => page.locator('[data-cell][data-column="sent"] [data-card]').count(), 2, async page => {
+    await page.route('**/Services/Purchasing/Supply/Move', route => route.fulfill({ contentType: 'application/json', body: '{}' }));
+    await page.locator('[data-card="PO-101"] button').focus();
+    await page.keyboard.press('Alt+ArrowLeft');
+  }],
   ConfirmDialog: [toast, 'حُذف المنتج', press('Yes')],
 };
 
@@ -93,6 +99,11 @@ test.concurrent.each(Object.keys(seen))('%s does with the framework what its pag
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, locale: 'ar' });
   const problems: string[] = [];
   page.on('pageerror', error => problems.push(error.message));
+  /* The list of an example asks its service as soon as it stands there. */
+  await page.route('**/Services/Sales/Order/List', route => {
+    const { Skip = 0, Take = 0 } = route.request().postDataJSON() as { Skip?: number; Take?: number };
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ Entities: Array.from({ length: Take }, (_, at) => ({ id: Skip + at + 1, code: `LZ-${Skip + at + 1}` })), TotalCount: 830, Skip, Take }) });
+  });
   await page.goto(`${server.url}/${name}`);
   const [look, expected, first] = seen[name]!;
   await first?.(page);

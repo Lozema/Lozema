@@ -5,7 +5,7 @@
 export const asked = ['live', 'usage', 'anatomy', 'looks', 'try', 'code', 'properties', 'keys', 'reader', 'arabic', 'responsive', 'performance', 'rightWrong', 'tokens', 'near', 'themes', 'tests', 'limits', 'changes'];
 
 /* A specification and a property can have different words for the same state. */
-const sameState = { invalid: ['error'], 'read-only': ['readOnly'], loading: ['busy'], busy: ['loading'], focused: ['focus'], active: ['selected'], 'no-access': ['denied'], changed: ['dirty'], 'phone-one-at-a-time': ['phone'] };
+const sameState = { invalid: ['error'], 'read-only': ['readOnly'], loading: ['busy'], busy: ['loading'], focused: ['focus'], active: ['selected'], 'no-access': ['denied'], changed: ['dirty'], 'phone-one-at-a-time': ['phone'], some: ['selected'], all: ['allSelected'], 'pinned-start': ['pinned'], 'loading-rows': ['loadingMore'], expanded: ['open'] };
 
 const WIDTHS = 7, THEMES = 6;
 

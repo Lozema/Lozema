@@ -201,6 +201,7 @@ export const usage = {
     performance: ['لا يُرسم شيء حين لا اختيار، إلا النص المقروء.', 'Nothing is drawn while nothing is chosen, except the text that is read out.'],
     right: [['قل دائمًا هل الاختيار لهذه الصفحة أم لكل النتائج.', 'Always say whether this page or all results are chosen.']],
     wrong: [['لا تحذف بضغطة واحدة: اسأل بعدد السجلات.', 'Do not delete with one press: ask, with the number of records.']],
+    limits: [['لا يوقف العمل بعد أن يبدأ: ما بدأ يكتمل.', 'It has no button to stop work that has begun.'], ['لا يسأل قبل الإجراء. السؤال من عمل الصفحة.', 'It does not ask before an action. That is up to the page.']],
     near: 'GridSelection ChosenProblems MenuButton',
   }),
   ChosenProblems: part({
