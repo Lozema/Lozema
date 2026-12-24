@@ -60,7 +60,7 @@ public sealed class ModuleFeatureTests(UpdateServer server) : IClassFixture<Upda
         // Everything of it is off, and expired as well. The pages of the core work as before, and so does the module.
         await GiveAsync(false, new ManagedFeature("test.mine", "new-board") { IsDisabled = true }, new ManagedFeature("test.mine", "most-rows") { IsDisabled = true });
         using var admin = await server.App.SignedInAsync(AdminServer.Administrator);
-        foreach (var page in new[] { "/", "/orders", "/products", "/people", "/modules", "/m/test.mine" })
+        foreach (var page in new[] { "/dashboard", "/orders", "/products", "/people", "/modules", "/m/test.mine" })
             Assert.Equal(HttpStatusCode.OK, await StatusAsync(admin, page));
         Assert.True((await ListAsync(admin)).GetProperty("Installed").EnumerateArray().Single(one => one.GetProperty("Id").GetString() == "test.mine").GetProperty("IsActive").GetBoolean());
     }

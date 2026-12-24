@@ -36,7 +36,7 @@ describe.each(LANGUAGES)('%s', lang => {
     });
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(`${page.url()}: ${e.message}`));
-    const menu = await page.locator('nav a[href^="/"]').evaluateAll(links => [...new Set(links.map(a => a.getAttribute('href')!))]);
+    const menu = await page.locator('nav a[href^="/"]:not([href^="/library/"])').evaluateAll(links => [...new Set(links.map(a => a.getAttribute('href')!))]);
     expect(menu.length).toBeGreaterThanOrEqual(14);
     const addresses = [...menu, '/products?q=XS-970001', '/products/new', `/products/${records.product}`, `/orders/${records.order}`, `/orders?q=${encodeURIComponent('عميل <img')}`,
       `/audit?q=${encodeURIComponent('ranScript')}`, `/people?q=script-person`, `/products?q=${encodeURIComponent(SCRIPT)}`];

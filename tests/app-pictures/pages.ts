@@ -8,6 +8,8 @@ export interface Scene {
   person?: Person | 'nobody';
   /** What a click changes before the picture. */
   act?: (page: Page) => Promise<unknown>;
+  /** What is held still before the page is asked for. */
+  before?: (page: Page) => Promise<unknown>;
   /** Attributes of the page as the server would write them for somebody who chose so. */
   look?: { density?: 'comfortable'; layout?: 'classic' };
   /** Only on these sizes. */
@@ -16,10 +18,22 @@ export interface Scene {
 
 const settled = (page: Page) => page.waitForLoadState('networkidle');
 
+/** A job that runs every minute has another number of runs in each picture, so every job shows its first run only, and its next one lies ahead. */
+const firstRuns = (page: Page) => page.route(/\/services\/jobs\/list$/i, async route => {
+  const answer = await route.fetch();
+  const body = await answer.json() as { Jobs: { EveryMinutes: number; NextRun?: string; Runs: unknown[] }[] };
+  if (!body.Jobs.some(job => job.Runs.length)) throw new Error('No job has run.');
+  for (const job of body.Jobs) {
+    job.Runs = job.Runs.slice(-1);
+    if (job.NextRun) job.NextRun = new Date(Date.now() + job.EveryMinutes * 60_000).toISOString();
+  }
+  await route.fulfill({ response: answer, json: body });
+});
+
 /** Every page of the application, and the parts of it that open. `{product}`, `{order}` and `{person}` are the first invented records. */
 export const SCENES: Scene[] = [
   { name: 'sign-in', address: '/account/sign-in', person: 'nobody' },
-  { name: 'home', address: '/' },
+  { name: 'module-states', address: '/module-states' },
   { name: 'dashboard', address: '/dashboard' },
   { name: 'products', address: '/products' },
   { name: 'products-comfortable', address: '/products', look: { density: 'comfortable' }, sizes: ['desktop', 'tablet'] },
@@ -45,7 +59,7 @@ export const SCENES: Scene[] = [
   { name: 'texts', address: '/texts' },
   { name: 'settings', address: '/settings' },
   { name: 'company', address: '/settings/company' },
-  { name: 'jobs', address: '/jobs' },
+  { name: 'jobs', address: '/jobs', before: firstRuns },
   { name: 'modules', address: '/modules' },
   { name: 'mail', address: '/settings/mail' },
   { name: 'customer-notices', address: '/settings/customer-notices' },
@@ -62,6 +76,6 @@ export const SCENES: Scene[] = [
   { name: 'password', address: '/account/password' },
   { name: 'not-found', address: '/nothing-here' },
   { name: 'refused', address: '/people', person: 'demo-viewer' },
-  { name: 'menu', address: '/', sizes: ['tablet', 'phone'], act: async page => { await page.locator('[data-lz-toggle-side]').first().click(); await settled(page); } },
+  { name: 'menu', address: '/account/profile', sizes: ['tablet', 'phone'], act: async page => { await page.locator('[data-lz-toggle-side]').first().click(); await settled(page); } },
   { name: 'search', address: '/account/profile', act: async page => { await page.locator('[data-lz-search]:visible').first().click(); await page.locator('dialog[open]').waitFor(); } },
 ];

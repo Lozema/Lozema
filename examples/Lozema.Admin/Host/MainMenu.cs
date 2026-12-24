@@ -27,8 +27,7 @@ public static class MainMenu
     /// <summary>Made on each call, for the same reason as <see cref="ModuleStates.All"/>.</summary>
     public static IReadOnlyList<MenuPage> All =>
     [
-        new(null, HostTexts.Home, "home", "~/"),
-        new(null, DashboardTexts.Title, "chart", "~/dashboard", OrderPermissions.View + "|" + ProductPermissions.View, "تقارير إحصائيات أرقام مبيعات reports statistics figures sales overview"),
+        new(null, DashboardTexts.Title, "chart", "~/dashboard", OrderPermissions.View + "|" + ProductPermissions.View, "تقارير إحصائيات أرقام مبيعات reports statistics figures sales overview الرئيسية home"),
         new(TaskTexts.Section, OverviewTexts.Title, "list", TaskPages.Overview, TaskPermissions.View, "ملخص المهام مشاريع مواعيد متأخرة summary due projects progress"),
         new(TaskTexts.Section, TaskTexts.Mine, "done", TaskPages.Mine, TaskPermissions.View, "مهام اليوم متأخرة واجبات عمل todo today overdue assigned work"),
         new(TaskTexts.Section, TimeTexts.Title, "clock", TaskPages.Time, TaskPermissions.View, "ساعات العمل مؤقت كشف أسبوعي اعتماد hours timer timesheet approval"),
@@ -48,6 +47,7 @@ public static class MainMenu
         new(ShellTexts.Administration, CustomerNoticeTexts.Title, "send", "~/settings/customer-notices", SettingsPermissions.System, "رسائل العميل تأكيد الطلب شحن قوالب customer messages templates order confirmation shipping email"),
         new(ShellTexts.Administration, JobTexts.Title, "refresh", "~/jobs", JobPermissions.View, "عمليات مجدولة خلفية scheduled background tasks"),
         new(ShellTexts.Administration, AddOnTexts.Title, "plus", "~/modules", AddOnPermissions.Manage, "إضافات حزم تثبيت add-ons plugins extensions packages install"),
+        new(ShellTexts.Administration, ModuleStates.Title, "check", "~" + ModuleStates.Address, SettingsPermissions.System, "جاهزة قيد البناء مكتملة ready incomplete progress state"),
         new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read, "سجل النشاط التغييرات الأحداث المراجعة activity history changes events log"),
         new(ShellTexts.MyAccount, AccountTexts.Profile, "user", "~/account/profile"),
         new(ShellTexts.MyAccount, NoticeTexts.Title, "bell", "~" + NoticePages.Address, Words: "إشعارات تنبيهات notifications alerts inbox"),
@@ -66,8 +66,9 @@ public static class MainMenu
             $"~/m/{module.Manifest.Id}{(line.Page.Length == 0 ? "" : "/")}{line.Page}", line.Right is null ? null : ModulePermissionKeys.ThatGive(module.Manifest, line.Right))));
     }
 
-    public static IEnumerable<IGrouping<string?, MenuPage>> For(IPermissionService permissions, ITextLocalizer texts, ModuleRuntime modules) =>
-        All.TakeWhile(page => page.Section != ShellTexts.Administration).Concat(OfModules(modules)).Concat(All.SkipWhile(page => page.Section != ShellTexts.Administration))
+    public static IEnumerable<IGrouping<string?, MenuPage>> For(IPermissionService permissions, ITextLocalizer texts, ModuleRuntime modules, IWebHostEnvironment environment) =>
+        All.TakeWhile(page => page.Section is null).Concat(ComponentLibrary.Pages(environment))
+            .Concat(All.SkipWhile(page => page.Section is null).TakeWhile(page => page.Section != ShellTexts.Administration)).Concat(OfModules(modules)).Concat(All.SkipWhile(page => page.Section != ShellTexts.Administration))
             .Where(page => page.Permission is null || permissions.HasPermission(page.Permission))
             .GroupBy(page => page.Section?.ToString(texts));
 }

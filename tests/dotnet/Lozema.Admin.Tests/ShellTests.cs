@@ -34,7 +34,7 @@ public sealed partial class ShellTests(AdminServer server)
         server.AddPerson($"test-shell-{language}");
         using var browser = await server.SignedInAsync($"test-shell-{language}");
         using var chosen = await AdminServer.PostAsync(browser, "/account/language", ("language", language), ("returnUrl", "/"));
-        var html = WebUtility.HtmlDecode(await browser.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken));
+        var html = WebUtility.HtmlDecode(await browser.GetStringAsync(new Uri("/account/profile", UriKind.Relative), TestContext.Current.CancellationToken));
         Assert.Contains($"<a href=\"/account/appearance\" data-lz-other=\"{other}\" data-lz-words=\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-lz-other=\"\"", html, StringComparison.Ordinal);
         using var script = await browser.GetAsync(new Uri("/_content/Lozema/lozema-search.js", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -54,7 +54,7 @@ public sealed partial class ShellTests(AdminServer server)
     public async Task The_page_loads_every_script_and_style_it_names_and_its_icons_are_drawn()
     {
         using var browser = await server.SignedInAsync(AdminServer.WithoutRights);
-        var html = await browser.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
+        var html = await browser.GetStringAsync(new Uri("/account/profile", UriKind.Relative), TestContext.Current.CancellationToken);
         var files = File().Matches(html).Select(m => WebUtility.HtmlDecode(m.Groups[1].Value)).ToList();
         Assert.Contains(files, file => file.StartsWith("/host/shell.js", StringComparison.Ordinal));
         foreach (var file in files.Append("/_content/Lozema/lozema-core.js"))

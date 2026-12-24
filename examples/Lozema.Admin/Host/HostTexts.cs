@@ -4,8 +4,6 @@ namespace Lozema.Admin.Host;
 [NestedLocalTexts(Prefix = "Site.Host.")]
 public static class HostTexts
 {
-    public static readonly LocalText Home = "الرئيسية";
-    public static readonly LocalText SignedInAs = "سجلت الدخول باسم:";
     /// <summary>How many rows of a group the page of a list has.</summary>
     public static readonly LocalText OnThisPage = "{0} في هذه الصفحة";
 }

@@ -84,7 +84,7 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
         Assert.Equal("installed", await server.StepsAsync(id));
         Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(admin, $"/m/{id}"));
         await DoneAsync(admin, "TurnOn", new { Id = id });
-        Assert.Contains($"href=\"/m/{id}\"", await admin.GetStringAsync(new Uri("/", UriKind.Relative), Now), StringComparison.Ordinal);
+        Assert.Contains($"href=\"/m/{id}\"", await admin.GetStringAsync(new Uri("/account/profile", UriKind.Relative), Now), StringComparison.Ordinal);
 
         // Somebody with the smaller right, somebody with the right that implies it, and somebody without.
         using var reader = await server.App.WithRightsAsync("life-reader", $"Module:{id}:See");
@@ -99,7 +99,7 @@ public sealed class ModuleTests(ModuleServer server) : IClassFixture<ModuleServe
         Assert.Contains("life-worker: &lt;b&gt;", await worker.GetStringAsync(new Uri($"/m/{id}?say=<b>", UriKind.Relative), Now), StringComparison.Ordinal);
         Assert.Contains("<p>Do,See</p>", await worker.GetStringAsync(new Uri($"/m/{id}/open", UriKind.Relative), Now), StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.Forbidden, await StatusAsync(nobody, $"/m/{id}"));
-        Assert.DoesNotContain("صفحة المسبار", WebUtility.HtmlDecode(await nobody.GetStringAsync(new Uri("/", UriKind.Relative), Now)), StringComparison.Ordinal);
+        Assert.DoesNotContain("صفحة المسبار", WebUtility.HtmlDecode(await nobody.GetStringAsync(new Uri("/account/profile", UriKind.Relative), Now)), StringComparison.Ordinal);
         using (var refused = await AdminServer.CallAsync(reader, $"/m/{id}/echo"))
             Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
         using (var stranger = server.App.Browser())
