@@ -69,6 +69,29 @@ public sealed class TaskFileTests(AdminServer server)
     }
 
     [Fact]
+    public async Task Work_in_one_project_opens_nothing_in_another()
+    {
+        using var mona = await server.PersonAsync(Employee);
+        using var omar = await server.PersonAsync(Employee);
+        using var admin = await server.AdministratorAsync();
+        var team = (await admin.OkAsync("Team/Save", new { Entity = new { ArabicName = Unique("فريق"), Members = new[] { new { omar.UserId } } } })).GetProperty("Entity").Number("TeamId");
+        // Omar manages one project through his team. The task of the other one he only sees.
+        await mona.ProjectAsync(new { Visibility = "team", Teams = new[] { new { TeamId = team, Role = "manager" } } });
+        var project = await mona.ProjectAsync(new { Visibility = "company" });
+        var task = await mona.AddAsync(new { Title = "ليست له", ProjectId = project });
+        var comment = (await mona.SayAsync(task, "<p>كلام</p>")).Number("CommentId");
+        var file = (await mona.SendAsync(task, "a.pdf", Pdf)).File.Number("FileId");
+
+        Assert.Equal("False", Assert.Single(await omar.CommentsAsync(task)).Text("MayRemove"));
+        Assert.Equal("False", (await omar.OkAsync("Comment/List", new { TaskId = task })).Text("MayPin"));
+        Assert.Equal("AccessDenied", await omar.RefusedAsync("Comment/Pin", new { CommentId = comment, Pin = true }));
+        Assert.Equal("AccessDenied", await omar.RefusedAsync("Comment/Remove", new { CommentId = comment }));
+        Assert.Equal("False", Assert.Single((await omar.OkAsync("File/List", new { TaskId = task })).List("Files")).Text("MayRemove"));
+        Assert.Equal("AccessDenied", await omar.RefusedAsync("File/Remove", new { FileId = file }));
+        Assert.Equal("AccessDenied", await omar.RefusedAsync("Approvals/Approval/Ask", new { RequestId = Guid.NewGuid(), Subject = "task", SubjectId = task, UserIds = new[] { mona.UserId }, InOrder = false }));
+    }
+
+    [Fact]
     public void A_file_is_what_it_holds_and_not_what_it_is_called()
     {
         Assert.Equal("image/png", KnownFile.Read("a.PNG", Png)!.ContentType);

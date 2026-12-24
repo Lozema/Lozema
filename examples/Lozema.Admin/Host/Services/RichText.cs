@@ -7,7 +7,7 @@ namespace Lozema.Admin.Host.Services;
 
 /// <summary>
 /// SEC-09. Formatted text from people, cleaned before it is stored. It keeps what the editor writes, the list "allowedHtml" of
-/// <c>src/Lozema.React/rich-text/extensions.ts</c>, and drops everything else. A test compares both lists.
+/// <c>src/Lozema.React/rich-text/allowed.ts</c>, and drops everything else. A test compares both lists.
 /// </summary>
 public static partial class RichText
 {

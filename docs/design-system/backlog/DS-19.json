@@ -14,14 +14,21 @@
         "No reporting address is invented"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
-        "deployed": "open",
-        "verified": "open"
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
+        "deployed": "none",
+        "verified": "none"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        198
+      ],
+      "evidence": [
+        "README.md",
+        "CONTRIBUTING.md",
+        "CHANGELOG.md",
+        "SECURITY.md"
+      ],
       "left": [
         "The owner names the private channel for security reports"
       ]
@@ -33,14 +40,20 @@
         "Nine guides of section 23"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        198
+      ],
+      "evidence": [
+        "docs/guides/",
+        "tests/guides/guides.mjs",
+        "tests/browser/guides.test.ts"
+      ],
       "left": []
     }
   ]

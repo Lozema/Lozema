@@ -1,0 +1,37 @@
+# An application with Lozema as its library
+
+A form, a table with 400 rows, a chart, two languages, six themes and own colors. It lies outside of the workspace and knows Lozema only from its packages, as your application would.
+
+مثال لتطبيق مستقل يستخدم لوزيما من حزمها فقط. الشرح في [دليل البدء](../../docs/guides/ar/getting-started.md).
+
+## Start it
+
+In the main folder of the repository, once:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm packages examples/react-app/packages
+```
+
+Then here:
+
+```sh
+cd examples/react-app
+npm install
+npm run dev
+```
+
+`npm run typecheck` and `npm run build` do what their names say. After you make the packages again, delete `node_modules` and `package-lock.json` first: npm keeps the old files when the version is the same.
+
+## Where to look
+
+| File | What it shows |
+| --- | --- |
+| `index.html` | Language, direction and theme before anything loads |
+| `src/main.tsx` | The style sheets |
+| `src/App.tsx` | Changing the language and the theme |
+| `src/ProductForm.tsx` | Fields, errors, numbers and dates |
+| `src/ProductGrid.tsx` | The data grid with sorting and formats |
+| `src/own-theme.css` | Own colors over any theme |
+
+`pnpm check:packages` copies this folder to an empty place, installs it, checks the types, builds it and uses it in a browser.
