@@ -7,7 +7,7 @@ const arrows = ['up down next prev', 'ينتقل من خلية إلى خلية،
 const cards = ['تحت 768 بكسل يصير كل صف بطاقة، ولا تمرير جانبي للصفحة. ويُحدَّد ذلك عند فتح الصفحة.', 'Below 768 pixels each row is a card, and the page does not scroll sideways. This is decided when the page opens.'];
 const none = ['لم يُنشر إصدار بعد، فلا تغييرات تُذكر.', 'No version has been released yet, so there are no changes to list.'];
 const noServer = { csharp: ['لا شيء منه في الخادم.', 'Nothing of it is on the server.'] };
-const onlyReact = { serenity: ['لا يحتاج إلى إطار الإدارة. وربطه بقائمة الإطار في صفحة `DataGrid`.', 'It does not need the admin framework. How it is joined to a list of the framework stands on the page `DataGrid`.'], html: ['العلامات يصنعها المكوّن.', 'The component makes the markup.'], methods: ['لا دوال له. كل شيء من الخصائص.', 'It has no methods. Everything comes from the properties.'] };
+const onlyReact = { html: ['العلامات يصنعها المكوّن.', 'The component makes the markup.'], methods: ['لا دوال له. كل شيء من الخصائص.', 'It has no methods. Everything comes from the properties.'] };
 const inFrame = {
   themes: ['اختر المظهر في التجربة أعلاه: كل قائمة هنا صفحة كاملة.', 'Choose the theme in the trial above: each list here is a whole page.'],
   html: ['العلامات يصنعها الجدول أثناء التمرير.', 'The grid makes the markup while it scrolls.'],
@@ -243,8 +243,8 @@ export const usage = {
     limits: [['الحد الأعلى 20,000 صف في الملف الواحد في التطبيق.', 'The application puts at most 20,000 rows into one file.']],
     near: 'ImportDialog DataGrid ColumnChooser',
     hasServer: true,
-    omit: { serenity: ['كيف تسأل القائمة عن أعمدتها وصفوفها: صفحة `DataGrid`.', 'How a list is asked for its columns and rows: the page `DataGrid`.'] },
-  }),  ExportButton: part({
+  }),
+  ExportButton: part({
     when: ['في شريط أدوات القائمة، حين يكفي زر واحد يفتح نافذة التصدير.', 'In the bar of a list, when one button that opens the export dialog is enough.'],
     not: ['إذا كان التصدير بندًا في قائمة إجراءات فافتح `ExportDialog` بنفسك.', 'When the export is an entry of a menu, open `ExportDialog` yourself.'],
     anatomy: [['button', 'الزر، نصًا أو أيقونة فقط.', 'The button, as text or as an icon only.'], ['dialog', 'النافذة، بخصائص تُسأل عنها لحظة الضغط.', 'The dialog, with properties that are asked for at the press.']],
