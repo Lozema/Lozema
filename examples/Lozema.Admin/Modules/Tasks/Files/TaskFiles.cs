@@ -1,5 +1,6 @@
 using System.Data;
 using Lozema.Admin.Audit;
+using Lozema.Admin.Host.Files;
 using Lozema.Admin.Host.Services;
 
 namespace Lozema.Admin.Tasks;
@@ -43,7 +44,7 @@ public sealed class TaskFileLimits : ServiceResponse
 /// TM-09.2. The files of tasks and of their comments. A file is as closed as what it belongs to: every reading asks <see cref="TaskAccess"/>
 /// again, and a file of an internal note also needs the right for those.
 /// </summary>
-public sealed class TaskFiles(TaskDesk desk, TaskEvents events, AuditLog log, ITextLocalizer texts, TimeProvider clock)
+public sealed partial class TaskFiles(TaskDesk desk, TaskEvents events, AuditLog log, IFileScanner scanner, ILogger<TaskFiles> journal, ITextLocalizer texts, TimeProvider clock)
 {
     private static readonly TimeSpan DraftsStay = TimeSpan.FromDays(1);
 
@@ -79,6 +80,7 @@ public sealed class TaskFiles(TaskDesk desk, TaskEvents events, AuditLog log, IT
             var kinds = EnumNames.Of(typeof(FileKind), texts);
             throw Refuse("WrongKind", TaskCommentTexts.WrongKind, string.Join(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "، " : ", ", limits.Kinds.Select(kind => kinds[kind])));
         }
+        MustBeClean(known, content);
         connection.Execute("""DELETE FROM "TaskFiles" WHERE "IsDraft" AND "InsertDate" < @old""", new { old = clock.GetUtcNow() - DraftsStay });
         // One after the other, or two at once could pass the limit together.
         connection.Execute("""SELECT 1 FROM "Tasks" WHERE "TaskId" = @taskId FOR NO KEY UPDATE""", new { taskId });
@@ -96,6 +98,36 @@ public sealed class TaskFiles(TaskDesk desk, TaskEvents events, AuditLog log, IT
         }
         return Query(connection, actor, """f."FileId" = @id""", new { id }).Single();
     }
+
+    /// <summary>A picture was read by its content. Everything else is checked by the scanner of the server, and refused while there is none or it is silent.</summary>
+    private void MustBeClean(KnownFile known, byte[] content)
+    {
+        if (known.Kind == FileKind.Picture)
+            return;
+        if (!scanner.IsOn)
+            throw Refuse("NoScanner", TaskCommentTexts.NoScanner);
+        ScanResult result;
+        try
+        {
+            result = scanner.Scan(content);
+        }
+        catch (IOException exception)
+        {
+            LogSilent(journal, exception);
+            throw Refuse("ScannerSilent", TaskCommentTexts.ScannerSilent);
+        }
+        if (result.Found is { } virus)
+        {
+            LogVirus(journal, virus);
+            throw Refuse("Virus", TaskCommentTexts.Virus);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "A file was refused, because the file scanner did not check it.")]
+    private static partial void LogSilent(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "A file was refused, because the file scanner found {Virus}.")]
+    private static partial void LogVirus(ILogger logger, string virus);
 
     /// <summary>Removes the bytes for good. The name stays in the history of the files.</summary>
     public void Remove(IUnitOfWork uow, TaskActor actor, int fileId)

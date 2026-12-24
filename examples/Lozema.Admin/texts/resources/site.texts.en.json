@@ -1996,7 +1996,10 @@
       "WrongKind": "This kind of file is not allowed, or its content does not match its name. Allowed: {0}.",
       "TooManyFiles": "{0} files at most for one task.",
       "OnlySender": "Only the person who attached the file, or somebody who may change the task, removes it.",
-      "WrongLimits": "Choose a size from 1 to {0} MB, a number from 1 to {1}, and at least one kind."
+      "WrongLimits": "Choose a size from 1 to {0} MB, a number from 1 to {1}, and at least one kind.",
+      "NoScanner": "Only pictures are accepted for now, because the server has no virus scanner. Whoever runs the server can set one up.",
+      "ScannerSilent": "The file could not be checked for viruses, so it was not saved. Try again in a while.",
+      "Virus": "The scanner found a virus in the file, so it was not saved."
     },
     "TaskNoticeKinds": {
       "AssignedName": "A task is assigned to me",

@@ -671,11 +671,11 @@ Several at once, by dragging and from the clipboard, with preview of pictures an
   - Every download asks the rights of that moment; no address works for others
   - Size and kinds are settings, the content is checked and not only the name
   - Names and bytes of a file cannot run anything in the browser
-- **Source:** `examples/Lozema.Admin/Modules/Tasks/Files/`, `docs/tasks/comments-files.md`
+- **Source:** `examples/Lozema.Admin/Modules/Tasks/Files/`, `docs/tasks/comments-files.md`, `examples/Lozema.Admin/Host/Files/FileScanner.cs`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`, `tests/app/tasks-files.test.ts`
 - **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
-- **Evidence:** `TaskFileTests.cs`: 4 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** No page yet; Files are not searched for viruses
+- **Evidence:** `TaskFileTests.cs`: 5 tests on PostgreSQL 18, 2026-12-24
+- **Limits:** No page yet; Without ClamAV on the server only pictures are accepted; never tried with ClamAV itself
 
 ### TM-09.3 Read marks
 

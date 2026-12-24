@@ -2,6 +2,8 @@ using System.IO.Compression;
 using System.Net;
 using System.Text;
 using Lozema.Admin.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using Serenity.Data;
 using Xunit;
 using static Lozema.Admin.Tests.Together;
 
@@ -84,6 +86,30 @@ public sealed class TaskFileTests(AdminServer server)
             ("a.docx", Zip("[Content_Types].xml", "word/document.xml", "word/vbaProject.bin")), ("a.docm", Zip("[Content_Types].xml", "word/document.xml")), ("a.zip", "PK\x03\x04 broken"u8.ToArray()), ("a.mp4", "ftyp"u8.ToArray()),
         })
             Assert.True(KnownFile.Read(name, content) is null, name);
+    }
+
+    [Fact]
+    public async Task Everything_but_a_picture_needs_the_scanner()
+    {
+        using var mona = await server.PersonAsync(Employee);
+        var task = await mona.AddAsync(new { Title = "فحص" });
+        Assert.Equal("Virus", (await mona.SendAsync(task, "a.txt", Encoding.ASCII.GetBytes($"x {TestScanner.Virus} x"))).Refused);
+        // Longer than one part of the conversation, with the virus at the end.
+        Assert.Equal("Virus", (await mona.SendAsync(task, "a.txt", Encoding.ASCII.GetBytes(new string('x', 200_000) + TestScanner.Virus))).Refused);
+        Assert.Equal("ScannerSilent", (await mona.SendAsync(task, "a.txt", Encoding.ASCII.GetBytes(TestScanner.Broken))).Refused);
+        Assert.Null((await mona.SendAsync(task, "a.txt", "x"u8.ToArray())).Refused);
+
+        foreach (var (address, code) in new[] { ("", "NoScanner"), ("127.0.0.1:1", "ScannerSilent") })
+        {
+            await using var other = AdminServer.For(server.Database.ConnectionString, migrate: false, new Dictionary<string, string?> { ["Files:Scanner"] = address });
+            var files = other.Services.GetRequiredService<TaskFiles>();
+            using var connection = other.Services.GetRequiredService<ISqlConnections>().NewByKey("Default");
+            using var work = new UnitOfWork(connection);
+            var actor = other.Services.GetRequiredService<TaskActors>().Of(connection, mona.UserId);
+            Assert.Equal(code, Assert.Throws<Serenity.Services.ValidationError>(() => files.Add(work, actor, task, "a.pdf", Pdf, isDraft: false)).ErrorCode);
+            Assert.Equal("image/png", files.Add(work, actor, task, "a.png", Png, isDraft: false).ContentType);
+        }
+        Assert.Single((await mona.OkAsync("File/List", new { TaskId = task })).List("Files"));
     }
 
     [Fact]

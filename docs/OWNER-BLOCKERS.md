@@ -6,6 +6,7 @@ One place for everything that waits for the owner. Work goes on around each line
 | --- | --- | --- |
 | Staging: the output of the read-only server commands | Nobody has confirmed the way from Nginx to the application | Every push to `develop` with green checks is deployed |
 | Staging: starting `first-data` once, when the owner allows it, on the server as `root`: `sudo -iu lozema-staging lozema/bin/lozema-staging first-data`. It prints new passwords once; they belong in a password manager, never in a chat | Only the sign-in page can be opened on staging | The same pages are tested on PostgreSQL 18 in CI |
+| A virus scanner on staging: whether the free ClamAV may be installed there (about 1.5 GB of memory), then `Lozema_Files__Scanner` is its address | Tasks take pictures only, no PDF, Office or other files | The conversation with the scanner is tested in CI against a stand-in, never with ClamAV itself |
 | A mail server for sending | Invitations and the reset of a forgotten password cannot be sent | Outbox, settings and a link to copy |
 | What customers are told at first | Every notification about an order is on, and each can be turned off on `/settings/customer-notices`. Letters leave only from the live server, once a mail server is set and the order holds an email | Nothing waits for this |
 | Whether a draft order is counted as a sale | It is not: the dashboard and the reports count an order from its confirmation on, because a draft reserves nothing either | Nothing waits for this |

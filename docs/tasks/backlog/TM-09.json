@@ -60,7 +60,8 @@
       ],
       "source": [
         "examples/Lozema.Admin/Modules/Tasks/Files/",
-        "docs/tasks/comments-files.md"
+        "docs/tasks/comments-files.md",
+        "examples/Lozema.Admin/Host/Files/FileScanner.cs"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs",
@@ -80,11 +81,11 @@
         181
       ],
       "evidence": [
-        "`TaskFileTests.cs`: 4 tests on PostgreSQL 18, 2026-12-24"
+        "`TaskFileTests.cs`: 5 tests on PostgreSQL 18, 2026-12-24"
       ],
       "limitations": [
         "No page yet",
-        "Files are not searched for viruses"
+        "Without ClamAV on the server only pictures are accepted; never tried with ClamAV itself"
       ]
     },
     {

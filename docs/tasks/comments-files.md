@@ -44,6 +44,7 @@ An archived task, or a task of an archived project, takes no comments, reactions
 | `IsRemoved` | The comment above has been removed |
 | `OnlyFirst` | Answers cannot be pinned, and only five comments can |
 | `NoSuchFile` | Not a draft of this person for this task |
+| `NoScanner`, `ScannerSilent`, `Virus` | The file was not checked, or something was found |
 | `WrongKind`, `FileTooLarge`, `FileEmpty`, `TooManyFiles`, `WrongLimits` | The limits of the files |
 
 ## What holds always
@@ -56,7 +57,12 @@ An archived task, or a task of an archived project, takes no comments, reactions
 - How far somebody has read is told only to that person.
 - A file is what its bytes say. The ending has to belong to them, the type that the browser claims is not used, and a page, an SVG, a program and a document with macros are refused whatever they are called. A text is always sent as plain text. Content stands in the database, so a backup holds it and no folder of the server serves it.
 
+## The virus scanner
+
+Only pictures are accepted until the server has a scanner. `Files:Scanner` (in the environment `Lozema_Files__Scanner`) is the address of [ClamAV](https://www.clamav.net/), a free program that runs beside the application, such as `127.0.0.1:3310`. A file is checked before it is stored. When the scanner finds something, or gives no answer within 30 seconds, the file is refused and the journal of the server says why. `StreamMaxLength` in `clamd.conf` has to be at least as large as the largest file that is allowed. Another scanner takes the place of this one with a class for `IFileScanner`.
+
 ## Not there
 
-- Files are not searched for viruses. The interface has no place for a scanner yet.
+- A file that was clean when it came is not checked again when the scanner learns something new.
+
 - Internal notes do not tell the history of the task that they exist, on purpose.

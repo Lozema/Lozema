@@ -49,6 +49,9 @@ public static class TaskCommentTexts
     public static readonly LocalText FileTooLarge = "الملف أكبر من {0} م.ب.";
     public static readonly LocalText FileEmpty = "الملف فارغ.";
     public static readonly LocalText WrongKind = "هذا النوع من الملفات غير مسموح، أو أن محتواه لا يطابق اسمه. المسموح: {0}.";
+    public static readonly LocalText NoScanner = "تُقبل الصور فقط الآن، لأن الخادم بلا فاحص فيروسات. يضبطه مسؤول الخادم.";
+    public static readonly LocalText ScannerSilent = "تعذر فحص الملف من الفيروسات، فلم يُحفظ. حاول بعد قليل.";
+    public static readonly LocalText Virus = "وجد الفاحص فيروسًا في الملف، فلم يُحفظ.";
     public static readonly LocalText TooManyFiles = "{0} ملفًا بحد أقصى في المهمة الواحدة.";
     public static readonly LocalText OnlySender = "من أرفق الملف أو من يستطيع تعديل المهمة فقط يحذفه.";
     public static readonly LocalText WrongLimits = "اختر حجمًا من 1 إلى {0} م.ب.، وعددًا من 1 إلى {1}، ونوعًا واحدًا على الأقل.";
