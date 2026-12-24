@@ -10,9 +10,21 @@ let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 beforeAll(async () => {
   browser = await launch();
+  const make = browser.newPage.bind(browser);
+  browser.newPage = async options => {
+    const page = await make(options);
+    await page.addInitScript(() => {
+      const seen: string[] = [];
+      (globalThis as unknown as { seen: string[] }).seen = seen;
+      for (const type of ['pointerdown', 'pointerup', 'mousemove', 'click', 'keydown', 'focus', 'blur', 'scroll', 'scrollend', 'change', 'resize'])
+        addEventListener(type, event => { const e = event as KeyboardEvent & MouseEvent; const on = e.target as Element; seen.push(`${Math.round(performance.now())} ${type} ${e.key ?? `${e.clientX},${e.clientY}`} ${on.localName ?? 'window'}.${on.getAttribute?.('class') ?? ''} ${document.hasFocus()} ${document.querySelector('output')?.textContent}`); }, true);
+    });
+    return page;
+  };
   server = await serve(path.join(ROOT, 'docs/library/dist/site'));
 });
 afterAll(async () => {
+  for (const context of browser.contexts()) for (const page of context.pages()) console.log(`--- ${page.url()}\n${(await page.evaluate(() => (globalThis as unknown as { seen: string[] }).seen)).join('\n')}`);
   await browser?.close();
   server?.close();
 });
