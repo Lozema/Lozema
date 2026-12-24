@@ -97,6 +97,13 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
     expect(lang === 'ar' ? a.x + a.width <= b.x + 1 : a.x >= b.x + b.width - 1).toBe(true);
     await page.keyboard.press('Escape');
     expect(await tip.count()).toBe(0);
+    /* In a window of another width its icon stands elsewhere. */
+    await page.mouse.move(700, 500);
+    await users.hover();
+    await tip.waitFor();
+    const { width, height } = page.viewportSize()!;
+    await page.setViewportSize({ width: width - 20, height });
+    await expect.poll(() => tip.count()).toBe(0);
     await users.click();
     await page.waitForURL('**users');
     await context.close();

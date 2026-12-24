@@ -107,6 +107,8 @@ export const listTasks = (request: TaskListRequest): Promise<TaskListResponse> =
 /** Writes the same into each of the tasks. The answer names those that did not change. `null` empties a field. */
 export const changeTasks = async (ids: readonly number[], entity: { [Field in keyof Task]?: Task[Field] | null }): Promise<Failure[]> =>
   (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/UpdateMany', { TaskIds: ids, Entity: entity })).Failed;
+/** Asks the person first where a rule about subtasks wants it. False: nothing may change. */
+export const agreed = (ids: readonly number[], statusId?: number | null): Promise<boolean> => import('./Subtasks/beforeDone.tsx').then(part => part.default(ids, statusId));
 export const archiveTasks = async (ids: readonly number[]): Promise<Failure[]> => (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/Archive', { TaskIds: ids })).Failed;
 export const restoreTasks = async (ids: readonly number[]): Promise<Failure[]> => (await ask<ServiceResponse & { Failed: Failure[] }>('Tasks/Task/Restore', { TaskIds: ids })).Failed;
 
@@ -120,7 +122,7 @@ export const everybody = (): Promise<Person[]> => {
 };
 
 /** What a page knows already about a task that somebody wants to add. */
-export interface NewTask { Title?: string; DueDate?: string; ProjectId?: number; StatusId?: number; ParentId?: number; AssigneeId?: number; SectionId?: number; MilestoneId?: number; Records?: { RecordType: string; RecordId: string }[] }
+export interface NewTask { Title?: string; DueDate?: string; /** With it goes the zone of the clock. */ DueTime?: string; TimeZone?: string; ProjectId?: number; StatusId?: number; ParentId?: number; AssigneeId?: number; SectionId?: number; MilestoneId?: number; Records?: { RecordType: string; RecordId: string }[] }
 /** Opens the small form over the page, see Quick/quickTask.tsx. */
 export const newTask = (detail: NewTask = {}): void => { document.dispatchEvent(new CustomEvent('tasks:new', { detail })); };
 /** Runs after a task was added with that form. Returns what ends it. */

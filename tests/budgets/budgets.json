@@ -2,10 +2,10 @@
   "about": "Largest allowed size in bytes. Raising a number needs a reason in the pull request.",
   "examples/Lozema.Admin/wwwroot/pages": { "gzipPerPage": 102400 },
   "src/Lozema.Core/dist/lozema-core.css": { "gzip": 18500 },
-  "src/Lozema.Core/dist/lozema-charts.css": { "gzip": 1500 },
+  "src/Lozema.Core/dist/lozema-charts.css": { "gzip": 1600 },
   "src/Lozema.Core/dist/lozema-advanced-forms.css": { "gzip": 2000 },
   "src/Lozema.Core/dist/lozema-rich-text.css": { "gzip": 900 },
-  "src/Lozema.Core/dist/lozema-event-calendar.css": { "gzip": 1600 },
+  "src/Lozema.Core/dist/lozema-event-calendar.css": { "gzip": 2000 },
   "src/Lozema.Core/dist/lozema-advanced-data.css": { "gzip": 2500 },
   "src/Lozema.Core/dist/lozema-print.css": { "gzip": 1200 },
   "src/Lozema.Core/dist/lozema-core.js": { "gzip": 10500 },
@@ -31,5 +31,5 @@
   "src/Lozema.React/dist/lozema-react-record-picker.js": { "gzip": 3000 },
   "src/Lozema.React/dist/lozema-react-grid-tools.js": { "gzip": 9000 },
   "src/Lozema.React/dist/lozema-react-image-manager.js": { "gzip": 7000 },
-  "src/Lozema.React/dist/lozema-react-event-calendar.js": { "gzip": 5000 }
+  "src/Lozema.React/dist/lozema-react-event-calendar.js": { "gzip": 7300 }
 }

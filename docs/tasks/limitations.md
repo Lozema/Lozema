@@ -2,11 +2,11 @@
 
 State of 2026-12-24.
 
-- The overview, "My tasks", one task and adding a task are the only pages so far. Lists, board, projects, calendar and the others are being built.
+- The overview, "My tasks", one task and adding a task were the first pages. Calendar and timeline came next. Lists, board, projects and the others are being built.
 - The own order in "My tasks" is changed by the menu or with Alt and the arrow keys, not by dragging.
 - Comments, files, notices, reminders, approvals and rules exist as tables and services, and no page shows them yet. No page turns "needs an approval" on for a status.
 - Rules act up to a minute after the change that starts them.
-- Checklists, dependencies, time and recurrence are planned and do not exist, neither as a table nor as a service.
+- Time is planned and does not exist, neither as a table nor as a service.
 - Workflows, templates, own fields, categories and folders have services and no page yet.
 - A copy takes no files, no comments and no hours, and moves days by one distance without asking which are working days. It takes up to 500 tasks; 500 took about 6 seconds in a cloud container.
 - The activity of a project shows what is in the audit log, without what has moved to the archive.
@@ -17,5 +17,12 @@ State of 2026-12-24.
 - Never tried on staging, nor with a copy of real data.
 - An installation with several companies has never been run. The border between companies is tested with a second company in the database of the tests.
 - Modules in packages cannot name records yet, see [integration.md](integration.md).
+- Work days, holidays and the rule about open subtasks have a finished form that no page shows yet.
+- On a touch screen a bar of the timeline is not dragged, because a finger scrolls. Its menu opens the dates as fields.
+- Loading more than 500 tasks of the timeline happens in parts while somebody scrolls, so the end of a long project is not there at once.
+- A new task of a series copies people, tags and checklists, and neither subtasks nor links to records.
+- Planned days of a series after completion are not on the calendar, because nobody knows them.
+- Moving a task with subtasks on the timeline does not move the subtasks.
+- The timeline shows one project of up to 10,000 tasks. Dependencies on other projects count in the preview and are not drawn.
 - Comments and files have services and no page. What they leave out: [comments-files.md](comments-files.md).
 - Notices and reminders work without a page of their own for the choices. What they leave out: [notices.md](notices.md).

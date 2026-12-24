@@ -18,6 +18,7 @@ Two questions are always asked: does the person have the right at all, and does 
 | `Tasks:Projects` | New shared projects, and changing those they manage |
 | `Tasks:Teams` | Keeping the teams |
 | `Tasks:Settings` | Statuses, workflows, categories, fields of the company and settings |
+| `Tasks:ChecklistTemplates` | Sharing ready checklists with everybody, and changing shared ones |
 | `Tasks:Templates` | Shared templates. Whoever has `Tasks:Create` keeps own ones without it |
 | `Tasks:All` | Seeing and managing everything except private tasks and personal projects |
 
@@ -79,3 +80,17 @@ Tasks of a personal project are private or for named people. A shared task in a 
 - `TaskEvents` holds keys. Names are read when somebody looks, with the rights of that moment.
 
 Rights are read for each request, so a right that is taken away ends at the next one.
+
+## Structure and time line
+
+| What | Who |
+| --- | --- |
+| Checklists, dependencies, recurrence of a task | Whoever may change the task. An item can also be ticked by the person it is assigned to, who has to see the task already |
+| A dependency | Whoever may change the task that waits and sees the other one |
+| A hidden task before one that is seen | Shown as something hidden: open or not, kind and distance. Never number, title or dates |
+| A hidden task after one that is seen | Not shown. The preview of new dates gives only how many there are, and never counts private ones of others |
+| Progress from subtasks | Counts only those that the reader sees, so two people may see two numbers |
+| The rule for open subtasks | Counts hidden ones too and names none |
+| A series | Its next tasks are made with the rights of whoever saved it last. When these end, no task is made and the page says why |
+| Work days | `Tasks:Settings` |
+| Baselines, the rule of a project | Managers of the project |

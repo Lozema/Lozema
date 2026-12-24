@@ -6,15 +6,15 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 38 | 73 |
-| Frontend implemented | 10 | 58 |
-| Backend implemented | 32 | 63 |
-| Database integrated | 30 | 61 |
-| Automated tests passed | 22 | 69 |
+| Designed | 48 | 73 |
+| Frontend implemented | 18 | 58 |
+| Backend implemented | 42 | 63 |
+| Database integrated | 40 | 61 |
+| Automated tests passed | 32 | 69 |
 | Merged into develop | 11 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
-| Human review pending | 10 | |
+| Human review pending | 18 | |
 
 | Task | Designed | Frontend implemented | Backend implemented | Database integrated | Automated tests passed | Merged into develop | Deployed to staging | Verified on staging | Human review pending | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -52,22 +52,22 @@
 | TM-07.1 Board | · | · | · | · | · | · | · | · | · |  |
 | TM-07.2 Move cards | · | · | · | · | · | · | · | · | · |  |
 | TM-07.3 Lanes, filters and quick card | · | · | · | · | · | · | · | · | · |  |
-| TM-08.1 Tree of subtasks | · | · | · | · | · | · | · | · | · |  |
-| TM-08.2 Rules for the task above | · | · | · | · | · | · | · | · | · |  |
-| TM-08.3 Checklists | · | · | · | · | · | · | · | · | · |  |
-| TM-08.4 Dependencies | · | · | · | · | · | · | · | · | · |  |
+| TM-08.1 Tree of subtasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-08.2 Rules for the task above | ✓ | · | ✓ | ✓ | ✓ | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-08.3 Checklists | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-08.4 Dependencies | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-09.1 Comments | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
 | TM-09.2 Files | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
 | TM-09.3 Read marks | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
 | TM-10.1 Notices of tasks | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
 | TM-10.2 Reminders | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
 | TM-10.3 Choices of a person | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
-| TM-11.1 Work calendar | · | · | · | · | · | · | · | · | · |  |
-| TM-11.2 Calendar page | · | · | · | · | · | · | · | · | · |  |
-| TM-11.3 Recurring tasks | · | · | · | · | · | · | · | · | · |  |
-| TM-12.1 Timeline | · | · | · | · | · | · | · | · | · |  |
-| TM-12.2 Dependencies and new dates | · | · | · | · | · | · | · | · | · |  |
-| TM-12.3 Critical path and baseline | · | · | · | · | · | · | · | · | · |  |
+| TM-11.1 Work calendar | ✓ | · | ✓ | ✓ | ✓ | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-11.2 Calendar page | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-11.3 Recurring tasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-12.1 Timeline | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-12.2 Dependencies and new dates | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-12.3 Critical path and baseline | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-13.1 Timer and time entries | · | · | · | · | · | · | · | · | · |  |
 | TM-13.2 Time sheets | · | · | · | · | · | · | · | · | · |  |
 | TM-13.3 Workload | · | · | · | · | · | · | · | · | · |  |

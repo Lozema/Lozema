@@ -64,6 +64,10 @@ public static class TaskTexts
     public static readonly LocalText DayNeeded = "اختر يومًا.";
     public static readonly LocalText PersonNeeded = "اختر شخصًا.";
     public static readonly LocalText Person = "الشخص";
+    public static readonly LocalText Add = "إضافة";
+    public static readonly LocalText Number = "الرقم";
+    public static readonly LocalText FindTask = "العنوان أو الرقم";
+    public static readonly LocalText PartNotLoaded = "لم يُحمّل هذا الجزء";
 }
 
 /// <summary>The words of the small form that opens over every page. The server sends them with it, so no page loads them before.</summary>
@@ -74,6 +78,7 @@ public static class QuickTexts
     public static readonly LocalText What = "ما المطلوب؟";
     public static readonly LocalText Needed = "اكتب عنوان المهمة.";
     public static readonly LocalText Due = "تاريخ الاستحقاق";
+    public static readonly LocalText Hour = "الساعة";
     public static readonly LocalText Priority = "الأولوية";
     public static readonly LocalText Assignee = "المسند إليه";
     public static readonly LocalText Project = "المشروع";

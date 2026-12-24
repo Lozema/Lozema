@@ -1,4 +1,4 @@
-import { addDays, addMonths, compareTexts, daysBetween, fromMoment, minutesOf, monthWeeks, weekStart as startOfWeek, type Weekday } from '@lozema/core';
+import { addDays, addMonths, compareTexts, daysBetween, fromMoment, minutesOf, monthWeeks, weekStart as startOfWeek, type IconName, type Weekday } from '@lozema/core';
 
 export interface CalendarEvent {
   id: string;
@@ -12,6 +12,10 @@ export interface CalendarEvent {
   detail?: string | undefined;
   /** The page of the record. */
   href?: string | undefined;
+  /** A small sign before the title, and what it means in words: "Overdue". */
+  sign?: { icon: IconName; text: string } | undefined;
+  /** It is only planned and has no record yet. */
+  isPlanned?: boolean | undefined;
 }
 export type CalendarView = 'month' | 'week' | 'day' | 'agenda';
 export interface Period {

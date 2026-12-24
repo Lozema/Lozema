@@ -159,6 +159,8 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
             return Children("");
         if (ReferenceEquals(field, F.SubtasksDone))
             return Children($"""AND x."State" = '{TaskState.Done}'""");
+        if (ReferenceEquals(field, F.Progress))
+            return SubtaskRules.Progress(For, "T0");
         if (ReferenceEquals(field, F.IsFavorite))
             return $"COALESCE({Mark("IsFavorite")}, false)";
         if (ReferenceEquals(field, F.IsMuted))
