@@ -37,7 +37,8 @@ public static class TaskScopes
     /// <summary>A condition on "Tasks", or null for a word that is none.</summary>
     internal static string? Condition(string scope, int me, string alias) => scope switch
     {
-        Assigned => $"""({alias}."AssigneeId" = {me} OR {alias}."TaskId" IN (SELECT s."TaskId" FROM "TaskPeople" s WHERE s."UserId" = {me} AND s."Role" = '{TaskPersonRole.Assignee}'))""",
+        // Not with "or", for which the database would look at every task. As a list, because it would expect far more than one person has and read all.
+        Assigned => $"""{alias}."TaskId" = ANY(ARRAY(SELECT s."TaskId" FROM "Tasks" s WHERE s."AssigneeId" = {me} UNION ALL SELECT s."TaskId" FROM "TaskPeople" s WHERE s."UserId" = {me} AND s."Role" = '{TaskPersonRole.Assignee}'))""",
         Created => $"""{alias}."InsertUserId" = {me}""",
         Delegated => $"""({alias}."OwnerId" = {me} AND {alias}."AssigneeId" <> {me})""",
         Watching => $"""{alias}."TaskId" IN (SELECT s."TaskId" FROM "TaskPeople" s WHERE s."UserId" = {me} AND s."Role" = '{TaskPersonRole.Follower}')""",
@@ -118,6 +119,8 @@ public interface ITaskListHandler : IListHandlerAsync<TaskRow>
     TaskFilter Filter { get; set; }
     /// <summary>For a request that has none.</summary>
     string? TimeZone { get; set; }
+    /// <summary>After a list: there are more than its total count says.</summary>
+    bool HasMoreThanCounted { get; }
 }
 
 /// <summary>
@@ -142,6 +145,10 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
     private TaskFieldQuery OwnFields => ownFields ??= new(Connection, For);
 
     protected override bool HasSearchText => true;
+
+    /// <summary>Also the last row that a page can ask for.</summary>
+    internal const int Most = 10_000;
+    protected override int? MostCounted => Most;
 
     protected override string? MapFieldExpression(IField field, SqlQuery query)
     {
@@ -228,14 +235,27 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
         {
             "Position" => """T0."Position" """,
             nameof(TaskRow.Priority) => """T0."PriorityRank" """,
-            nameof(TaskRow.StatusId) or nameof(TaskRow.StatusArabicName) or nameof(TaskRow.StatusEnglishName) => """(SELECT x."Position" FROM "TaskStatuses" x WHERE x."StatusId" = T0."StatusId")""",
+            nameof(TaskRow.StatusId) or nameof(TaskRow.StatusArabicName) or nameof(TaskRow.StatusEnglishName) => Joined("OS", """SELECT x."StatusId", x."Position" FROM "TaskStatuses" x""", "StatusId", "Position"),
+            nameof(TaskRow.ProjectName) => Joined("OP", SeenProjects, "ProjectId", "Name"),
+            nameof(TaskRow.ProjectCode) => Joined("OP", SeenProjects, "ProjectId", "Code"),
             _ => OwnFields.Order(sortBy.Field),
         };
+        if (sortBy.Field == nameof(TaskRow.AssigneeId))
+            sortBy = new(nameof(TaskRow.AssigneeName), sortBy.Descending);
         if (expression is null)
             base.ApplySortBy(query, sortBy);
         else
             query.OrderByFirst(expression, sortBy.Descending);
+
+        // Every task is compared here. Asking the other table once and not for each of them is many times faster.
+        string Joined(string alias, string from, string key, string value)
+        {
+            query.EnsureJoin(new LeftJoin($"({from})", alias, new Criteria($"""{alias}."{key}" = T0."{key}" """)));
+            return $"""{alias}."{value}" """;
+        }
     }
+
+    private string SeenProjects => $"""SELECT q."ProjectId", q."Name", q."Code" FROM "Projects" q WHERE {TaskAccess.SeesProject(For, "q")}""";
 
     /// <summary>T-1042 finds the task with this number, as it is written everywhere.</summary>
     protected override void ApplyContainsText(SqlQuery query, string? containsText)

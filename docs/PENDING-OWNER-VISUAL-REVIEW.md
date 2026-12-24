@@ -274,6 +274,26 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a tab "Money" beside the products and shipments. The page gets shorter, but the open amount is no longer seen at once.
 - **Task and pull request:** AD-04.2, refunds and order adjustments
 
+### 36. The tools above the board on a phone
+
+![Arabic](review/36-task-board-phone-ar.png) ![English](review/36-task-board-phone-en.png)
+
+- **Where:** https://staging.lozema.com/tasks/board and `/tasks/all`, on a phone.
+- **Question:** may the search, the views, the columns, the lanes and the button for a new task stand in four rows above the cards?
+- **Built meanwhile:** yes. Everything is in sight, and the first card begins in the middle of the screen.
+- **Other way:** the search and the button only, and one button that opens the rest from below.
+- **Task and pull request:** TM-06.1, TM-07.1
+
+### 37. The board of tasks on a wide window
+
+![Arabic](review/37-task-board-ar.png) ![English](review/37-task-board-en.png)
+
+- **Where:** https://staging.lozema.com/tasks/board
+- **Question:** is the board right with neutral columns, a dot in the tone of the status, and white cards with priority, day and estimated time?
+- **Built meanwhile:** yes. Red is only for what is late or urgent. Each person chooses compact or detailed cards and what they show.
+- **Other way:** columns in the color of their status, or a colored edge on the cards for the priority.
+- **Task and pull request:** TM-07.1
+
 ## Decided
 
 No entry yet.

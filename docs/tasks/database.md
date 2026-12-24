@@ -21,6 +21,14 @@ Begun by `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`. Every main t
 | `TaskTemplates` | Templates of tasks and projects | `M202612241420`. `Content` is a plan in JSON and names no task and no project |
 | `TaskFields`, `TaskFieldChoices` | Own fields of the company, or of one project | `M202612241430`. The kind of a field never changes |
 | `TaskFieldValues` | One value for a task and a field | A column for each kind |
+| `TaskLayouts` | How a person arranged the list and the board | `M202612241200`. One row for a person and a view |
+| `TaskColumnLimits` | The most cards of a status in a project | `M202612241200`. No row means no limit |
+
+## Indexes for many tasks
+
+`M202612241200` adds five to `Tasks`. `IX_Tasks_Seen` holds everything that says who sees a task and in which group it stands, so a count over all tasks reads it and not the table, which is ten times as large. `IX_Tasks_State` finds the first cards of a column, `IX_Tasks_Finished` leaves out what ended long ago, `IX_Tasks_Archived` is for the archive, `IX_Tasks_LastChanged` for the order by the last change. The migration builds them while nobody can write into the table; with 1,000,000 tasks this takes some seconds.
+
+`AdminHost` switches the compiler of PostgreSQL off for its connections (`jit=off`): it took longer than it saved.
 
 ## What the database refuses by itself
 

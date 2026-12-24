@@ -142,12 +142,14 @@ public sealed partial class AdminServer : IAsyncLifetime
     }
 
     /// <summary>Calls a service the way the screens do: JSON, with the token of the session in a header.</summary>
-    public static async Task<HttpResponseMessage> CallAsync(HttpClient browser, string path, string json = "{}")
+    public static async Task<HttpResponseMessage> CallAsync(HttpClient browser, string path, string json = "{}", (string Name, string Value)? header = null)
     {
         ArgumentNullException.ThrowIfNull(browser);
         var page = await browser.GetStringAsync(new Uri("/account/sign-in", UriKind.Relative));
         using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json") };
         request.Headers.Add("X-CSRF-TOKEN", TokenIn(page));
+        if (header is var (name, value))
+            request.Headers.Add(name, value);
         return await browser.SendAsync(request);
     }
 

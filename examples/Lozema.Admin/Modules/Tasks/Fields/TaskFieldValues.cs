@@ -23,6 +23,8 @@ public sealed class TaskFieldValues(TaskDesk tasks, TaskActors actors, ITextLoca
         public int? ChoiceId { get; set; }
         public int? PersonId { get; set; }
         public bool? Flag { get; set; }
+        /// <summary>Of the person.</summary>
+        public string? Name { get; set; }
 
         public object Value => Text ?? (object?)(Number / 1.0000m) ?? (object?)Day?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? (object?)ChoiceId ?? (object?)PersonId ?? Flag!.Value;
     }
@@ -34,7 +36,23 @@ public sealed class TaskFieldValues(TaskDesk tasks, TaskActors actors, ITextLoca
             FROM "TaskFieldValues" v JOIN "TaskFields" f USING ("FieldId") JOIN "Tasks" t USING ("TaskId")
             WHERE v."TaskId" = ANY(@tasks) AND v."FieldId" = ANY(@fields) AND (f."ProjectId" IS NULL OR f."ProjectId" = t."ProjectId")
             """, new { tasks = taskIds.ToArray(), fields = fields.Select(one => one.FieldId).ToArray() })
-            .GroupBy(one => one.TaskId).ToDictionary(group => group.Key, group => (IReadOnlyDictionary<int, object>)group.ToDictionary(one => one.FieldId, one => one.Value));
+            .GroupBy(one => one.TaskId).ToDictionary(group => group.Key, Together);
+
+    /// <summary>The same for a list or a board, with one question to the database: which fields this person sees, their values, and the people in them.</summary>
+    /// <param name="names">Gets the names of these people.</param>
+    internal static Dictionary<int, IReadOnlyDictionary<int, object>> Seen(IDbConnection connection, TaskActor actor, IReadOnlyCollection<int> taskIds, Dictionary<string, string> names)
+    {
+        var found = connection.Query<Stored>($"""
+            SELECT v."TaskId", v."FieldId", v."Text", v."Number", v."Day", v."ChoiceId", v."PersonId", v."Flag", u."DisplayName" AS "Name"
+            FROM "TaskFieldValues" v JOIN "TaskFields" f USING ("FieldId") JOIN "Tasks" t USING ("TaskId") LEFT JOIN "Users" u ON u."UserId" = v."PersonId"
+            WHERE v."TaskId" = ANY(@tasks) AND (f."ProjectId" IS NULL OR f."ProjectId" = t."ProjectId") AND {TaskFieldDesk.Sees(actor, "f")}
+            """, new { tasks = taskIds.ToArray() }).ToList();
+        foreach (var one in found.Where(one => one.PersonId is not null))
+            names[one.PersonId!.Value.ToString(CultureInfo.InvariantCulture)] = one.Name!;
+        return found.GroupBy(one => one.TaskId).ToDictionary(group => group.Key, Together);
+    }
+
+    private static IReadOnlyDictionary<int, object> Together(IEnumerable<Stored> values) => values.ToDictionary(one => one.FieldId, one => one.Value);
 
     /// <summary>As words, for a file and the audit log.</summary>
     internal static object? Shown(TaskField field, object? value, IReadOnlyDictionary<string, string> people, ITextLocalizer texts) => (field.Kind, value) switch

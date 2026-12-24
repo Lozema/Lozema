@@ -1,6 +1,6 @@
 # Speed of the task management
 
-**Nothing here has been measured yet.** These budgets were written on 2026-12-24, before the first measurement (TM-19). A budget is not raised because a measurement misses it; a miss is repaired or named in [limitations.md](limitations.md).
+These budgets were written on 2026-12-24, before the first measurement (TM-19). A budget is not raised because a measurement misses it; a miss is repaired or named here. [What was measured](#measured) stands below: the list, the search, groups, the board, one task and changes. The timeline, the dashboard and the reports are **not measured yet**.
 
 ## Budgets
 
@@ -38,3 +38,54 @@ Questions to the database: at most 12 for a request, and the same number for 1 r
 ## Conditions
 
 Every measurement names processor, memory, disk, PostgreSQL and its settings, the number of tasks, how many people ask at once, and the first request after a start apart from the others. The data is invented, the same each time, and stands in a database of its own. The program refuses any other. It never runs against staging or production.
+
+## Measured
+
+On 2026-12-24 with `tests/performance/tasks/tasks.mjs`: Intel Xeon at 2.10 GHz, 4 cores, 16 GB, PostgreSQL 16.16 with `shared_buffers` 1 GB, application and database on the same cloud machine. 90 lines for each size: 45 requests of an administrator and of a person with ordinary rights, each 20 times one after the other, and once more 4 at a time. A line is inside only when 95 % stay below the budget, the middle below half of it, and 99 % below twice.
+
+| Tasks | Inside | Missed only in the middle | 95 % over the budget |
+| --- | --- | --- | --- |
+| 10,000 | 88 of 90 | | 200 at once |
+| 100,000 | 77 of 90 | 11 lines | 200 at once |
+| 500,000 | 81 of 90 | 9 lines | |
+| 1,000,000 | 70 of 90 | 16 lines | Groups by due day and by tag, search with subtasks, board of everything with lanes of people |
+
+100,000 was measured after own fields came into the lists, the other sizes before. At 1,000,000 a second run of the list, the board and the groups, after fewer questions to the database, had 45 of 60 lines inside.
+
+The slowest at 1,000,000 tasks, 95 of 100 requests, one after the other:
+
+| Request | Administrator | Person | Budget |
+| --- | --- | --- | --- |
+| Board of everything, lanes of people | 659 ms, later 609 ms | 368 ms | 500 ms |
+| Search with subtasks | 393 ms | 673 ms | 500 ms |
+| Groups by due day | 519 ms | 370 ms | 500 ms |
+| Groups by tag | 425 ms | 515 ms | 500 ms |
+| List by the name of a person | 253 ms | 266 ms | 300 ms |
+| 200 tasks at once | 2,501 ms | 2,722 ms | 3,000 ms |
+
+200 tasks at once need 2.1 to 2.9 seconds at every size, because each task keeps its own rules, history and refusal. The budget is 2 seconds up to 100,000 tasks.
+
+With 4 people at the same moment the slowest lines take about twice as long, because the machine has 4 cores for the database, the application and the program that asks.
+
+| In the browser, `tests/app/tasks-speed.test.ts` | Measured | Budget |
+| --- | --- | --- |
+| Board of 8 columns and 400 cards ready after the answer | 321 ms | 500 ms |
+| Longest single piece of work while dragging, middle of five drags | 0 ms, once 55 ms | 50 ms |
+| Answer to a press on a card on a phone, processor four times slower | 128 to 184 ms | 200 ms |
+| Growth of memory after 50 tasks were opened and closed | 0.8 MB | 10 MB |
+| Scripts of the heaviest page | 102,274 bytes | 102,400 bytes |
+
+On a wide window with the processor four times slower the same press takes 280 ms. The budget is for a phone.
+
+Questions to the database, for 1 task and for 100: list 9, groups 10, board 11 (`TaskQuestionsTests`).
+
+## Measure again
+
+```
+export LOZEMA_TEST_DATABASE="Host=localhost;Port=5432;Database=lozema_test;Username=…;Password=…"
+node tests/performance/tasks/tasks.mjs fill 100000
+node tests/performance/tasks/tasks.mjs measure 100000
+node tests/performance/tasks/tasks.mjs drop 100000
+```
+
+It accepts only a database on the same machine that it made itself. Filling 500,000 tasks took 108 seconds. The full table goes to `artifacts/performance/`.

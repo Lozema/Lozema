@@ -1,7 +1,8 @@
 /** @jsxImportSource react */
 import type { GridField } from '@lozema/react/grid-tools';
-import { lazy, Suspense, type ComponentProps } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentProps } from 'react';
 import type { Asked } from './conditions.ts';
+import { withView, type Opening } from './views.ts';
 
 /* Loaded beside the list, which needs it only for an address with a search. */
 const tools = import('./ListTools.tsx');
@@ -25,3 +26,15 @@ export const ListViews = (props: ComponentProps<typeof Views>) => <Suspense fall
 export const ListGroups = (props: ComponentProps<typeof Groups>) => <Suspense fallback={<Waiting />}><Groups {...props} /></Suspense>;
 /** On a phone a list has no headers, and its conditions are typed. */
 export const ListColumnFilters = ({ grid, ...more }: Omit<ComponentProps<typeof InHeaders>, 'grid'> & { grid: ComponentProps<typeof InHeaders>['grid'] & { isPhone: boolean } }) => (grid.isPhone ? null : <Suspense><InHeaders grid={grid} {...more} /></Suspense>);
+
+/** The open view and the order of a list. `keep` writes the filters and the view into the address, and leaves the `record` there that stands beside the list. */
+export function useViews(grid: { hearOrder: (tell: (sort: readonly string[]) => void) => void }, opening: Opening, record?: string) {
+  const [view, setView] = useState(opening.view);
+  const [sort, setSort] = useState(opening.sort);
+  useEffect(() => { grid.hearOrder(setSort); }, [grid]);
+  const keep = (address: string, open = view) => {
+    setView(open);
+    history.replaceState(null, '', location.pathname + withView(address, open, record));
+  };
+  return { view, sort, setSort, keep };
+}

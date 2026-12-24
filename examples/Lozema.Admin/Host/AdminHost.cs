@@ -123,6 +123,17 @@ public static class AdminHost
         services.AddSingleton<IAccountSessionStore>(provider => provider.GetRequiredService<SessionStore>());
         services.AddAccountSessions();
 
+        // PostgreSQL would compile a long query before it runs it, which takes up to 0.4 seconds, for pages whose queries take less than that.
+        services.PostConfigure<ConnectionStringOptions>(options =>
+        {
+            foreach (var entry in options.Values.Where(entry => !string.IsNullOrEmpty(entry.ConnectionString)))
+            {
+                var parts = new Npgsql.NpgsqlConnectionStringBuilder(entry.ConnectionString);
+                if (parts.Options?.Contains("jit", StringComparison.Ordinal) != true)
+                    parts.Options = $"{parts.Options} -c jit=off".Trim();
+                entry.ConnectionString = parts.ConnectionString;
+            }
+        });
         services.AddSingleton<DatabaseMigrator>();
         services.AddSingleton<FirstAdministrator>();
         services.AddSingleton<DemoData>();

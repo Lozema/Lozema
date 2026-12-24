@@ -25,6 +25,15 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
     /// </summary>
     protected virtual IReadOnlyList<Together> AllTogether => [];
 
+    /// <summary>
+    /// A list where every row asks whether the reader may see it is not counted further than this, and <see cref="HasMoreThanCounted"/> says so. Nobody
+    /// turns 200 pages, and counting all would take longer than reading the page. Null counts all.
+    /// </summary>
+    protected virtual int? MostCounted => null;
+
+    /// <summary>The total count of the answer is <see cref="MostCounted"/>, and there are more.</summary>
+    public bool HasMoreThanCounted { get; private set; }
+
     /// <summary>A page is read in two steps: which rows stand on it, with nothing but what decides that, and then those rows with all they show.</summary>
     private bool IsPage => Request.Take is > 0 and <= 1000 && ExecutionMode != ListExecutionMode.QueryCapture && DistinctFields is null && Row.IdField is not null;
 
@@ -134,10 +143,17 @@ public abstract class SearchListHandler<TRow>(IRequestContext context) : ListReq
 
         var places = (await Connection.QueryAsync<Place>(page.ToString(), page.Params, cancellationToken: cancellationToken)).ToList();
         if (Query.CountRecords)
+        {
+            var most = MostCounted;
+            if (most is int limit)
+                all.ClearSelect().Select("1", "One").Take(limit + 1);
             // An empty page tells no count: it may lie behind the last one.
             Response.TotalCount = filtersByTogether && places.Count > 0
                 ? places[0].Total
-                : (await Connection.QueryAsync<int>(all.ToString(), all.Params, cancellationToken: cancellationToken)).Single();
+                : (await Connection.QueryAsync<int>(most is null ? all.ToString() : $"SELECT count(*) FROM ({all}) counted", all.Params, cancellationToken: cancellationToken)).Single();
+            if (Response.TotalCount > most)
+                (Response.TotalCount, HasMoreThanCounted) = (most.Value, true);
+        }
         return [.. places.Select(place => place.Key)];
     }
 

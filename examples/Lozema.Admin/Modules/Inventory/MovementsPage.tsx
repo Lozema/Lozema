@@ -9,8 +9,7 @@ import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../Shared/ExportMenu.tsx';
 import { ListGrid } from '@lozema/bridge/list-grid';
 import { drawn, inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
-import { ListQuery, ListViews, withAsked } from '../Shared/tools.tsx';
-import { useViews } from '../Shared/useViews.ts';
+import { ListQuery, ListViews, withAsked, useViews } from '../Shared/tools.tsx';
 import { openingOf, type Shown } from '../Shared/views.ts';
 import { movementFields, readFilters, TONES, toRequest, writeFilters, type Filters, type Movement, type PageData } from './movements.ts';
 

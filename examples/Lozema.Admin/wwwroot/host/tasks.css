@@ -74,3 +74,38 @@
 /* The card for a link to a task. */
 .task-preview:popover-open { display: grid; gap: var(--lozema-space-2); inline-size: 22rem; padding: var(--lozema-space-3); }
 .task-preview-words { display: -webkit-box; overflow: hidden; margin: 0; color: var(--lozema-text-secondary); -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+/* The list of all tasks. */
+.task-heading, .task-name { display: flex; gap: var(--lozema-space-2); align-items: center; min-inline-size: 0; }
+.task-name > a, .task-name > .task-count { overflow: hidden; text-overflow: ellipsis; }
+.task-name > a { flex: 0 1 auto; min-inline-size: 0; color: var(--lozema-text-link); }
+.task-name > [dir] { flex: none; }
+.task-name > .task-parent { flex: 0 1000 auto; min-inline-size: 0; }
+.task-toggle { display: inline-grid; flex: none; place-items: center; inline-size: 1.25rem; margin: 0; }
+.task-toggle::before { content: none; }
+.s-TreeExpand.task-toggle .lz-icon { rotate: 90deg; }
+[dir='ltr'] .s-TreeExpand.task-toggle .lz-icon { rotate: -90deg; }
+.task-name[data-indent='1'] { padding-inline-start: var(--lozema-space-6); }
+.task-name[data-indent='2'] { padding-inline-start: calc(var(--lozema-space-6) * 2); }
+.task-name:is([data-indent='3'], [data-indent='4'], [data-indent='5'], [data-indent='6']) { padding-inline-start: calc(var(--lozema-space-6) * 3); }
+.slick-row.task-line-group > .slick-cell { background: var(--lozema-grid-group); }
+.task-columns { display: grid; gap: var(--lozema-space-3); inline-size: min(22rem, 100%); }
+.task-columns p { margin: 0; color: var(--lozema-text-secondary); }
+.task-columns ul { display: grid; max-block-size: 20rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.task-columns li { display: flex; gap: var(--lozema-space-1); align-items: center; }
+.task-columns li > .lz-check { flex: 1 1 auto; min-inline-size: 0; }
+.task-columns > .lz-btn { justify-self: start; }
+.host-screen:has(.task-none) > .host-grid { display: none; }
+.task-none { padding-block: var(--lozema-space-8); border: 1px solid var(--lozema-border-subtle); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-surface); }
+.task-settings { display: grid; gap: var(--lozema-space-4); inline-size: min(20rem, 100%); max-block-size: 26rem; overflow-y: auto; }
+.task-settings > .lz-btn { justify-self: start; }
+/* The page around the board. The board itself is LZ-LST-13 of the library, in lozema-kanban.css. */
+.task-screen { display: flex; flex: 1; flex-direction: column; gap: var(--lozema-space-3); min-block-size: 0; }
+/* The board shows together with the tools above it, or it would jump under the pointer. As in host.css for the lists. The question is put to the tools
+   and not to the page, or the browser would work out every card anew whenever one is added or dragged. */
+.host-screen:not(.host-shown) .task-screen > .host-above:has(.host-waiting), .host-screen:not(.host-shown) .task-screen > .host-above:has(.host-waiting) + * { visibility: hidden; }
+.task-board-place { display: flex; flex: 1; flex-direction: column; min-block-size: 0; }
+.task-card-head, .task-card-foot, .task-card-tags { display: flex; flex-wrap: wrap; gap: var(--lozema-space-1) var(--lozema-space-2); align-items: center; min-inline-size: 0; margin: 0; color: var(--lozema-text-secondary); }
+.task-card-head { flex-wrap: nowrap; }
+.task-card-project { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-card-person { margin-inline-start: auto; }
+@media (max-width: 767px) { .task-board-place > .lz-kanban { block-size: calc(100dvh - 8rem); } }

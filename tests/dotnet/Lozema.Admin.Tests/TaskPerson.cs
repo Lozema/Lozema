@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Lozema.Admin.Tests;
 
-/// <summary>Somebody who works with tasks through the services, as the pages do.</summary>
+/// <summary>Somebody who works with tasks, for the tests of every part of the module.</summary>
 internal sealed class TaskPerson(HttpClient browser, int userId, AdminServer server) : IDisposable
 {
     private static int last;
@@ -29,13 +29,16 @@ internal sealed class TaskPerson(HttpClient browser, int userId, AdminServer ser
 
     public Task<HttpResponseMessage> SendAsync(string service, object request) => AdminServer.CallAsync(browser, $"/Services/Tasks/{service}", JsonSerializer.Serialize(request));
 
-    public async Task<JsonElement> OkAsync(string service, object request)
+    /// <param name="trace">Names the request for whoever listens to what the server does for it.</param>
+    public async Task<JsonElement> OkAsync(string service, object request, string? trace = null)
     {
-        using var answer = await SendAsync(service, request);
+        using var answer = await AdminServer.CallAsync(browser, $"/Services/Tasks/{service}", JsonSerializer.Serialize(request), trace is null ? null : ("traceparent", trace));
         var text = await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.True(answer.StatusCode == HttpStatusCode.OK, $"{service}: {text}");
         return JsonDocument.Parse(text).RootElement;
     }
+
+    public Task<string> PageAsync(string address) => browser.GetStringAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
 
     public async Task<JsonElement> ErrorAsync(string service, object request)
     {

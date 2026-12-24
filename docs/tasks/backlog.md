@@ -440,7 +440,7 @@ Workstream 2.
 
 Grid of the application with groups, subtasks that unfold, columns, density and cards on a phone.
 
-- **State:** Planned. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-04.1
 - **Done when:**
   - Groups by status, person, project, priority, due day, team, milestone and tag, counted by the server
@@ -449,14 +449,14 @@ Grid of the application with groups, subtasks that unfold, columns, density and 
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/List/`
 - **Tests:** `tests/app/tasks-list.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** 2026-12-24: tests/app/tasks-list.test.ts, 7 tests
+- **Limits:** Counts to 10,000 and then says that there are more
 
 ### TM-06.2 Change in the row and several at once
 
 Edit a cell in its place, and one change for all chosen tasks.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-06.1
 - **Done when:**
   - Status, person, priority and dates in the row and for up to 200 tasks
@@ -464,14 +464,14 @@ Edit a cell in its place, and one change for all chosen tasks.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/List/`
 - **Tests:** `tests/app/tasks-list.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** 2026-12-24: tests/app/tasks-list.test.ts
+- **Limits:** 200 at once take 2.1 to 2.9 seconds, the budget is 2
 
 ### TM-06.3 Search expressions
 
 status:open priority:high assignee:me due:today project:marketing created:me blocked:true has:attachment has:subtasks, also in Arabic words.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.2
 - **Done when:**
   - Each expression of the order works in both languages, with and without other words
@@ -480,28 +480,28 @@ status:open priority:high assignee:me due:today project:marketing created:me blo
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Search/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSearchTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** 2026-12-24: TaskSearchTests
+- **Limits:** has:attachment waits for the pages of comments and files
 
 ### TM-06.4 Saved and shared views
 
 Views of the person and views for everybody, with the existing service.
 
-- **State:** Planned. **Size:** S
+- **State:** Built, not merged. **Size:** S
 - **Depends on:** TM-06.1
 - **Done when:**
   - A shared view shows each reader only their own tasks
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/List/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/SavedViewTests.cs`, `tests/app/tasks-list.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
+- **Evidence:** 2026-12-24: TaskViewTests and SavedViewTests
 - **Limits:** none known
 
 ### TM-06.5 Tasks in the search of the application
 
 Group "Tasks" and "Projects" in the command palette.
 
-- **State:** Planned. **Size:** S
+- **State:** Built, not merged. **Size:** S
 - **Depends on:** TM-02.2
 - **Done when:**
   - T-1042 finds the task
@@ -509,21 +509,21 @@ Group "Tasks" and "Projects" in the command palette.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Search/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSearchTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
+- **Evidence:** 2026-12-24: TaskQuestionsTests.The_search_of_the_header_finds_tasks_and_projects_and_tells_nothing_of_others
 - **Limits:** none known
 
 ### TM-06.6 Archive page
 
 Archived tasks with restore and final removal.
 
-- **State:** Planned. **Size:** S
+- **State:** Built, not merged. **Size:** S
 - **Depends on:** TM-06.1
 - **Done when:**
   - Final removal asks first and is written to the audit log
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/List/`
 - **Tests:** `tests/app/tasks-list.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
+- **Evidence:** 2026-12-24: tests/app/tasks-list.test.ts
 - **Limits:** none known
 
 ## TM-07 Kanban board
@@ -534,7 +534,7 @@ Workstream 2.
 
 Columns of a workflow with cards, totals, loading further cards, folding and limits.
 
-- **State:** Planned. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-04.1
 - **Done when:**
   - A board without a project puts statuses of the same meaning into one column
@@ -543,14 +543,14 @@ Columns of a workflow with cards, totals, loading further cards, folding and lim
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Board/`
 - **Tests:** `tests/app/tasks-board.test.ts`, `tests/dotnet/Lozema.Admin.Tests/TaskBoardTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** 2026-12-24: tests/app/tasks-board.test.ts, 7 tests; TaskBoardTests
+- **Limits:** At most 40 columns, 50 lanes and 1,200 cards at once
 
 ### TM-07.2 Move cards
 
 By pointer, finger and keyboard, between columns and inside one.
 
-- **State:** Planned. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-07.1
 - **Done when:**
   - A failed move puts the card back and says why
@@ -560,21 +560,21 @@ By pointer, finger and keyboard, between columns and inside one.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Board/`
 - **Tests:** `tests/app/tasks-board.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** 2026-12-24: tests/app/tasks-board.test.ts; TaskBoardTests with ten moves at once
+- **Limits:** Not tried with a finger on a real device or with a screen reader
 
 ### TM-07.3 Lanes, filters and quick card
 
 Lanes by person, priority or project; the filters of the list; a new task in a column.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-07.1, TM-06.3
 - **Done when:**
   - A new card has the status of its column and the value of its lane
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Board/`
 - **Tests:** `tests/app/tasks-board.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
+- **Evidence:** 2026-12-24: tests/app/tasks-board.test.ts
 - **Limits:** none known
 
 ## TM-08 Subtasks and dependencies
@@ -1117,21 +1117,21 @@ Workstream 2.
 
 10,000, 100,000, 500,000 and 1,000,000 tasks with people, rights, comments and dependencies, the same each time.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-01.1
 - **Done when:**
   - A command that refuses any database that is not for tests
 - **Source:** `tests/performance/tasks/`
 - **Tests:** `tests/performance/tasks/`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** 2026-12-24: 10,000 to 1,000,000 tasks
+- **Limits:** Without comments and dependencies in the data
 
 ### TM-19.2 Measure and repair
 
 P50, P95 and P99 against the budgets that were written down before.
 
-- **State:** Planned. **Size:** L
+- **State:** In progress. **Size:** L
 - **Depends on:** TM-19.1, TM-06.1, TM-07.1, TM-12.1, TM-17.2
 - **Done when:**
   - Every budget of the performance document is measured, machine and conditions are named
@@ -1139,8 +1139,8 @@ P50, P95 and P99 against the budgets that were written down before.
 - **Source:** `docs/tasks/performance.md`
 - **Tests:** `tests/performance/tasks/`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** docs/tasks/performance.md
+- **Limits:** Timeline, dashboard and reports are not measured yet
 
 ### TM-19.3 Accessibility, themes and sizes
 
@@ -1154,8 +1154,8 @@ Every page by keyboard, with the automatic rules, in six themes, two languages a
 - **Source:** `docs/tasks/accessibility.md`
 - **Tests:** `tests/app-pictures/pages.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** docs/tasks/accessibility.md, for the list and the board
+- **Limits:** Pages of other parts are missing
 
 ## TM-20 Together, staging and evidence
 

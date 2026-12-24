@@ -41,15 +41,19 @@ public sealed class TaskFieldDesk(ProjectDesk projects, AuditLog log, ITextLocal
 {
     private const int LongestName = 100, MostFields = 50, MostChoices = 100;
 
+    /// <summary>In SQL, whether a field is one of those that this person sees: of every task, or of a project of theirs.</summary>
+    /// <param name="alias">The name of "TaskFields" in the query.</param>
+    internal static string Sees(TaskActor actor, string alias, bool withInactive = false) => $"""({alias}."CompanyId" = {actor.CompanyId}{(withInactive ? "" : $""" AND {alias}."IsActive" """)} AND ({alias}."ProjectId" IS NULL OR {alias}."ProjectId" IN (SELECT q."ProjectId" FROM "Projects" q WHERE {TaskAccess.SeesProject(actor, "q")})))""";
+
     /// <summary>In their order: those of the company first, then those of projects that the reader sees.</summary>
     public static IReadOnlyList<TaskField> Read(IDbConnection connection, TaskActor actor, bool withInactive = false)
     {
         ArgumentNullException.ThrowIfNull(actor);
         var fields = connection.Query<TaskField>($"""
             SELECT f."FieldId", f."ProjectId", f."Kind", f."ArabicName", f."EnglishName", f."IsActive", f."Position", f."Version" FROM "TaskFields" f
-            WHERE f."CompanyId" = @CompanyId AND (@withInactive OR f."IsActive") AND (f."ProjectId" IS NULL OR f."ProjectId" IN (SELECT q."ProjectId" FROM "Projects" q WHERE {TaskAccess.SeesProject(actor, "q")}))
+            WHERE {Sees(actor, "f", withInactive)}
             ORDER BY f."ProjectId" NULLS FIRST, f."Position", f."FieldId"
-            """, new { actor.CompanyId, withInactive }).ToList();
+            """).ToList();
         var choices = connection.Query<TaskFieldChoice>("""SELECT "ChoiceId", "FieldId", "ArabicName", "EnglishName" FROM "TaskFieldChoices" WHERE "FieldId" = ANY(@ids) ORDER BY "Position", "ChoiceId" """, new { ids = fields.Select(one => one.FieldId).ToArray() }).ToLookup(one => one.FieldId);
         foreach (var field in fields)
             field.Choices = [.. choices[field.FieldId]];

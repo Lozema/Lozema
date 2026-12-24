@@ -23,18 +23,22 @@
         "tests/app/tasks-list.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "2026-12-24: tests/app/tasks-list.test.ts, 7 tests"
+      ],
+      "limitations": [
+        "Counts to 10,000 and then says that there are more"
+      ]
     },
     {
       "id": "TM-06.2",
@@ -55,18 +59,22 @@
         "tests/app/tasks-list.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "2026-12-24: tests/app/tasks-list.test.ts"
+      ],
+      "limitations": [
+        "200 at once take 2.1 to 2.9 seconds, the budget is 2"
+      ]
     },
     {
       "id": "TM-06.3",
@@ -88,18 +96,22 @@
         "tests/dotnet/Lozema.Admin.Tests/TaskSearchTests.cs"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "2026-12-24: TaskSearchTests"
+      ],
+      "limitations": [
+        "has:attachment waits for the pages of comments and files"
+      ]
     },
     {
       "id": "TM-06.4",
@@ -120,17 +132,19 @@
         "tests/app/tasks-list.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "2026-12-24: TaskViewTests and SavedViewTests"
+      ],
       "limitations": []
     },
     {
@@ -152,17 +166,19 @@
         "tests/dotnet/Lozema.Admin.Tests/TaskSearchTests.cs"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "none",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "2026-12-24: TaskQuestionsTests.The_search_of_the_header_finds_tasks_and_projects_and_tells_nothing_of_others"
+      ],
       "limitations": []
     },
     {
@@ -183,17 +199,19 @@
         "tests/app/tasks-list.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "2026-12-24: tests/app/tasks-list.test.ts"
+      ],
       "limitations": []
     }
   ]

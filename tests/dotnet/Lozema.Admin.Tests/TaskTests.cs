@@ -180,6 +180,27 @@ public sealed class TaskTests(AdminServer server)
     }
 
     [Fact]
+    public async Task What_somebody_is_in_one_project_counts_in_no_other()
+    {
+        using var mona = await PersonAsync(Employee);
+        using var omar = await PersonAsync(Employee);
+        using var admin = new TaskPerson(await server.SignedInAsync(AdminServer.Administrator), 0, server);
+        var team = (await admin.OkAsync("Team/Save", new { Entity = new { ArabicName = Unique("فريق"), Members = new[] { new { omar.UserId } } } })).GetProperty("Entity").GetProperty("TeamId").GetInt32();
+        // Omar manages one project through his team and another as its owner. In the third he may only look.
+        await mona.ProjectAsync(new { Visibility = "team", Teams = new[] { new { TeamId = team, Role = "manager" } } });
+        var own = await omar.ProjectAsync(new { });
+        var other = await mona.ProjectAsync(new { Visibility = "company" });
+        var id = await mona.AddAsync(new { Title = "ليست له", ProjectId = other });
+
+        var read = await omar.ReadAsync(id);
+        Assert.All(read.GetProperty("Rights").EnumerateObject().Where(right => right.Value.ValueKind == JsonValueKind.True), right => Assert.Fail(right.Name));
+        Assert.Equal("AccessDenied", await omar.RefusedAsync("Task/Update", new { TaskId = id, Version = 1, Entity = new { Title = "x" } }));
+        var offered = (await omar.OkAsync("Quick/Form", new { })).GetProperty("Projects").EnumerateArray().Select(one => one.GetProperty("ProjectId").GetInt32()).ToList();
+        Assert.Contains(own, offered);
+        Assert.DoesNotContain(other, offered);
+    }
+
+    [Fact]
     public async Task Everybody_may_look_into_a_project_of_the_company_and_only_members_work_in_it()
     {
         using var mona = await PersonAsync(Employee);

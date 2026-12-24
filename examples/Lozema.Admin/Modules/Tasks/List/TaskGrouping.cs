@@ -23,7 +23,7 @@ public sealed class TaskGroup
 internal sealed class TaskGrouping
 {
     public const string Status = "status", Assignee = "assignee", Project = "project", Priority = "priority", Due = "due", Team = "team", Milestone = "milestone", Tag = "tag";
-    public static readonly IReadOnlyList<string> All = [Status, Assignee, Project, Priority, Due, Team, Milestone, Tag];
+    public static readonly IReadOnlyList<string> Words = [Status, Assignee, Project, Priority, Due, Team, Milestone, Tag];
 
     private const string Earlier = "earlier";
 
@@ -38,9 +38,10 @@ internal sealed class TaskGrouping
     private readonly Func<IDbConnection, IReadOnlyCollection<string>, IReadOnlyList<TaskGroup>> name;
     private readonly Func<string, string>? isIn;
     private readonly bool isNumber;
+    private readonly Func<IDbConnection, IReadOnlyList<TaskGroup>>? all;
 
-    private TaskGrouping(string by, string key, bool isNumber, Func<IDbConnection, IReadOnlyCollection<string>, IReadOnlyList<TaskGroup>> name, Func<string, string>? isIn = null) =>
-        (By, Key, this.isNumber, this.name, this.isIn) = (by, key, isNumber, name, isIn);
+    private TaskGrouping(string by, string key, bool isNumber, Func<IDbConnection, IReadOnlyCollection<string>, IReadOnlyList<TaskGroup>> name, Func<string, string>? isIn = null, Func<IDbConnection, IReadOnlyList<TaskGroup>>? all = null) =>
+        (By, Key, this.isNumber, this.name, this.isIn, this.all) = (by, key, isNumber, name, isIn, all);
 
     public string By { get; }
     /// <summary>The key of the group of a task as text, null for none, on "Tasks" with the name T0.</summary>
@@ -51,11 +52,17 @@ internal sealed class TaskGrouping
     /// <summary>The groups with these keys, with names, in the order in which a reader expects them. Those without a value come last.</summary>
     public IReadOnlyList<TaskGroup> Name(IDbConnection connection, IReadOnlyCollection<string> keys) => name(connection, keys);
 
+    /// <summary>Also the statuses that no task has: those of the project, or every meaning.</summary>
+    public IReadOnlyList<TaskGroup> All(IDbConnection connection) => all!(connection);
+
     public void Join(SqlQuery query)
     {
         if (IsManifold)
             query.EnsureJoin(new LeftJoin("\"TaskTagLinks\"", "GT", new Criteria("""GT."TaskId" = T0."TaskId" """)));
     }
+
+    /// <summary>What the statuses of a group mean, when each group has one meaning.</summary>
+    public string? StateOf(string group) => By == Status && !isNumber ? group : null;
 
     /// <summary>A condition for the tasks of one group. A key comes from a request, so only what the grouping knows gets into the query.</summary>
     public string Holds(string group)
@@ -72,12 +79,16 @@ internal sealed class TaskGrouping
     {
         var isEnglish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
         var seen = $"""SELECT q."ProjectId" FROM "Projects" q WHERE {TaskAccess.SeesProject(actor, "q")}""";
+        var status = $"""SELECT s."StatusId"::text AS "Key", {TaskDesk.Name("s")} AS "Name", s."Tone", s."Category" AS "State" FROM "TaskStatuses" s""";
+        var meanings = Listed(typeof(TaskState), (key, text) => new() { Key = key, Name = text, Tone = ToneOf(key), State = key });
         return by switch
         {
             Status when projectId is not null => new(Status, """T0."StatusId"::text""", true, Read(null, $"""
-                SELECT s."StatusId"::text AS "Key", {TaskDesk.Name("s")} AS "Name", s."Tone", s."Category" AS "State" FROM "TaskStatuses" s WHERE s."StatusId" = ANY(@numbers) ORDER BY s."Position", s."StatusId"
-                """), key => $"""T0."StatusId" = {key}"""),
-            Status => new(Status, """T0."State" """, false, Listed(typeof(TaskState), (key, text) => new() { Key = key, Name = text, Tone = ToneOf(key), State = key }), key => $"""T0."State" = '{key}'"""),
+                {status} WHERE s."StatusId" = ANY(@numbers) ORDER BY s."Position", s."StatusId"
+                """), key => $"""T0."StatusId" = {key}""", connection => [.. connection.Query<Named>($"""
+                {status} JOIN "Projects" p USING ("WorkflowId") WHERE p."ProjectId" = @projectId ORDER BY s."Position", s."StatusId"
+                """, new { projectId }).Select(Group)]),
+            Status => new(Status, """T0."State" """, false, meanings, key => $"""T0."State" = '{key}'""", connection => meanings(connection, [.. StringEnum.GetValues<TaskState>()])),
             Priority => new(Priority, """T0."Priority" """, false, Listed(typeof(TaskPriority), (key, text) => new() { Key = key, Name = text }), key => $"""T0."Priority" = '{key}'"""),
             Assignee => new(Assignee, """T0."AssigneeId"::text""", true, Read(TaskViewTexts.Nobody, """SELECT "UserId"::text AS "Key", "DisplayName" AS "Name" FROM "Users" WHERE "UserId" = ANY(@numbers) ORDER BY "DisplayName", "UserId" """),
                 key => $"""T0."AssigneeId" = {key}"""),
@@ -97,11 +108,13 @@ internal sealed class TaskGrouping
         Func<IDbConnection, IReadOnlyCollection<string>, IReadOnlyList<TaskGroup>> Read(LocalText? none, string query) => (connection, keys) =>
         {
             var numbers = keys.Where(key => key.Length > 0).Select(key => int.Parse(key, CultureInfo.InvariantCulture)).ToArray();
-            var found = numbers.Length == 0 ? [] : connection.Query<Named>(query, new { numbers }).Select(one => new TaskGroup { Key = one.Key, Name = one.Name, Tone = one.Tone, State = one.State }).ToList();
+            var found = numbers.Length == 0 ? [] : connection.Query<Named>(query, new { numbers }).Select(Group).ToList();
             if (keys.Contains(""))
                 found.Add(new() { Key = "", Name = none?.ToString(texts) ?? "" });
             return found;
         };
+
+        static TaskGroup Group(Named one) => new() { Key = one.Key, Name = one.Name, Tone = one.Tone, State = one.State };
 
         Func<IDbConnection, IReadOnlyCollection<string>, IReadOnlyList<TaskGroup>> Listed(Type list, Func<string, string, TaskGroup> make) =>
             (_, keys) => [.. EnumNames.Of(list, texts).Where(one => keys.Contains(one.Key)).Select(one => make(one.Key, one.Value))];

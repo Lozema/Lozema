@@ -8,8 +8,7 @@ import { AuditGrid } from './AuditGrid.tsx';
 import { entryFields, readFilters, writeFilters, type Entry, type Filters, type Names } from './entries.ts';
 import { ExportMenu } from '../Shared/ExportMenu.tsx';
 import { inPage, pageData } from '../Shared/page.tsx';
-import { ListColumnFilters, ListViews, withAsked } from '../Shared/tools.tsx';
-import { useViews } from '../Shared/useViews.ts';
+import { ListColumnFilters, ListViews, withAsked, useViews } from '../Shared/tools.tsx';
 import { openingOf, type Shown, type ViewsData } from '../Shared/views.ts';
 
 const { Names: names, Views: views, MaySeePeople: maySeePeople = false } = pageData<{ Names: Names; Views: ViewsData; MaySeePeople?: boolean }>();
