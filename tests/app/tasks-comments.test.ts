@@ -27,9 +27,9 @@ test('people talk about a task: naming somebody, an answer, a reaction, an edit 
 
   expect(await editor(page).textContent()).toContain('@Test Administrator من فضلك');
 
-  /* What is typed stays when the page is loaded again. */
+  /* What is typed stays when the page is loaded again. The editor is loaded for it first, which takes a second in Safari's engine. */
   await page.reload();
-  await expect.poll(() => editor(page).textContent()).toContain('@Test Administrator من فضلك');
+  await editor(page).filter({ hasText: '@Test Administrator من فضلك' }).waitFor();
   await editor(page).click();
   await page.keyboard.press('Control+Enter');
   await sent(page).waitFor();
