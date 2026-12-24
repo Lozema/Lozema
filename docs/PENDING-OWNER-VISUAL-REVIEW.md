@@ -282,7 +282,7 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Question:** may the stand-ins have half of the page, beside what waits for a decision?
 - **Built meanwhile:** yes. On a phone they come below it.
 - **Other way:** the stand-ins on a page of the account. The approvals get the full width, but nobody sees there that somebody else can decide.
-- **Task:** TM-14.1, TM-14.2
+- **Task and pull request:** TM-14.1, TM-14.2, #189
 
 ### 33. The editor of an automatic rule
 
@@ -292,7 +292,7 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Question:** may a rule be written in a panel from the side, from top to bottom: when, conditions, actions, trial?
 - **Built meanwhile:** yes. The list stays behind it, and a ready example fills the whole panel.
 - **Other way:** a page of its own with steps drawn as a chain. More room for long rules, more pages to learn.
-- **Task:** TM-15.2
+- **Task and pull request:** TM-15.2, #189
 
 ## Decided
 

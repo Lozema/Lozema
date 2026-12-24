@@ -34,7 +34,8 @@
         "verified": "open"
       },
       "pull_requests": [
-        181
+        181,
+        189
       ],
       "evidence": [
         "`TaskNoticeTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24"
@@ -73,7 +74,8 @@
         "verified": "open"
       },
       "pull_requests": [
-        181
+        181,
+        189
       ],
       "evidence": [
         "`TaskReminderTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24",
@@ -114,7 +116,8 @@
         "verified": "open"
       },
       "pull_requests": [
-        181
+        181,
+        189
       ],
       "evidence": [
         "`TaskNoticeTests.cs`: quiet hours, mute and choices, 2026-12-24",
