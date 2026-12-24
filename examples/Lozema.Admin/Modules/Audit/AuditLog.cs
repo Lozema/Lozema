@@ -106,6 +106,7 @@ public sealed class AuditLog(IUserAccessor users, IHttpContextAccessor http)
         {
             BooleanField => (FieldChange.YesNo, value),
             DateTimeField date => (FieldChange.Date, value is DateTime time ? Iso(date, time) : null),
+            DateOnlyField => (FieldChange.Date, value is DateOnly day ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null),
             StringField => (FieldChange.Text, value is "" ? null : value),
             _ when value is null => (IsNumber(field) ? FieldChange.Number : FieldChange.Text, null),
             _ when IsNumber(field) => (FieldChange.Number, value),

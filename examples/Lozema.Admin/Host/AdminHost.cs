@@ -12,6 +12,7 @@ using Lozema.Admin.Inventory;
 using Lozema.Admin.Jobs;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
+using Lozema.Admin.Tasks;
 using Lozema.Admin.Texts;
 using Lozema.AspNetCore;
 using Lozema.AspNetCore.Culture;
@@ -184,6 +185,7 @@ public static class AdminHost
             options.ConnectionString = configuration["Data:Default:ConnectionString"] ?? "";
             options.MigrationConnectionString = configuration["Data:Migrations:ConnectionString"] ?? "";
         });
+        services.AddTasks();
         services.AddSingleton<ModuleNames>();
         services.AddSingleton<IJob, UpdateJob>();
         services.AddSingleton<IJob, ConfigurationJob>();

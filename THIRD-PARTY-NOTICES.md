@@ -36,7 +36,7 @@ The license check fails when one is added without a line here.
 | `FluentMigrator` and its runner for PostgreSQL | Apache-2.0 |
 | `Dapper`, `FastMember`, `nClam`, `SixLabors.Fonts` | Apache-2.0 |
 | `Net.Codecrete.QrCodeGenerator` | MIT |
-| `MailKit`, `MimeKit`, `Newtonsoft.Json`, `ClosedXML`, `DocumentFormat.OpenXml`, `ExcelNumberFormat`, `RBush.Signed` | MIT |
+| `HtmlSanitizer`, `AngleSharp`, `AngleSharp.Css`, `MailKit`, `MimeKit`, `Newtonsoft.Json`, `ClosedXML`, `DocumentFormat.OpenXml`, `ExcelNumberFormat`, `RBush.Signed` | MIT |
 | `NUglify`, `Scriban` | BSD-2-Clause |
 
 A published copy of the application also carries the files inside `Serenity.Assets`. Its pages use the first two rows; the others only lie in the folder.

@@ -36,11 +36,17 @@ public sealed class NoticeStore(ISqlConnections connections, IPermissionService 
     /// <summary>Tells every active person who has the right of the kind, except the one who did it.</summary>
     public void TellEveryoneWith(IDbConnection connection, string kind, int? exceptUserId, string? address, params string[] values)
     {
-        ArgumentNullException.ThrowIfNull(connection);
         var right = KindOf(kind).Right ?? throw new ArgumentException("This kind has no right, so name the person.", nameof(kind));
+        Tell(connection, kind, PeopleWith(connection, right, exceptUserId), address, values);
+    }
+
+    /// <summary>Every active person who has a right, by a role or by name.</summary>
+    public IReadOnlyList<int> PeopleWith(IDbConnection connection, string right, int? exceptUserId = null)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
         // Some rights bring others with them.
         var givers = BasePermissionService.GetImplicitPermissions(cache.Memory, types).Where(one => one.Value.Contains(right)).Select(one => one.Key).Append(right).Distinct().ToArray();
-        Tell(connection, kind, [.. connection.Query<int>("""
+        return [.. connection.Query<int>("""
             SELECT u."UserId" FROM "Users" u WHERE u."IsActive" = 1 AND u."UserId" IS DISTINCT FROM @exceptUserId AND (
                 EXISTS (SELECT 1 FROM "UserRoles" l JOIN "Roles" r ON r."RoleId" = l."RoleId" WHERE l."UserId" = u."UserId" AND r."RoleKey" = @administrator)
                 OR (NOT EXISTS (SELECT 1 FROM "UserPermissions" p WHERE p."UserId" = u."UserId" AND NOT p."Granted" AND p."PermissionKey" = @right)
@@ -48,7 +54,7 @@ public sealed class NoticeStore(ISqlConnections connections, IPermissionService 
                         SELECT p."PermissionKey" FROM "RolePermissions" p JOIN "UserRoles" l ON l."RoleId" = p."RoleId" WHERE l."UserId" = u."UserId" AND p."PermissionKey" = ANY(@givers)
                         UNION SELECT p."PermissionKey" FROM "UserPermissions" p WHERE p."UserId" = u."UserId" AND p."Granted" AND p."PermissionKey" = ANY(@givers)
                         EXCEPT SELECT p."PermissionKey" FROM "UserPermissions" p WHERE p."UserId" = u."UserId" AND NOT p."Granted")))
-            """, new { exceptUserId, administrator = RoleKeys.Administrator, right, givers })], address, values);
+            """, new { exceptUserId, administrator = RoleKeys.Administrator, right, givers })];
     }
 
     private void Tell(IDbConnection connection, string kind, IReadOnlyCollection<int> userIds, string? address, string[] values)
