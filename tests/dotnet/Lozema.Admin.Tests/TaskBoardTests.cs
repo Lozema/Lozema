@@ -43,13 +43,16 @@ public sealed class TaskBoardTests(AdminServer server)
     [Fact]
     public async Task A_board_without_a_project_puts_the_same_meanings_of_all_workflows_into_one_column()
     {
-        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        // It asks for everything that the reader sees. On the shared server this includes what other tests made for the whole company.
+        await using var own = new AdminServer();
+        await own.InitializeAsync();
+        using var mona = await TaskPerson.WithAsync(own, TaskPerson.Employee);
         var (one, two) = (await mona.ProjectAsync(new { Visibility = "private" }), await mona.ProjectAsync(new { Visibility = "private" }));
-        var other = await server.Database.ReadAsync<int>("""
+        var other = await own.Database.ReadAsync<int>("""
             WITH w AS (INSERT INTO "TaskWorkflows" ("CompanyId", "ArabicName", "EnglishName", "InsertDate", "InsertUserId") SELECT min("CompanyId"), 'لوحة أخرى', 'Another board', now(), 0 FROM "Companies" RETURNING "WorkflowId")
             SELECT "WorkflowId" FROM w
             """);
-        await server.WriteAsync($"""
+        await own.WriteAsync($"""
             INSERT INTO "TaskStatuses" ("WorkflowId", "ArabicName", "EnglishName", "Category", "Tone", "Position", "IsDefault") VALUES ({other}, 'وارد', 'Inbox', 'todo', 'neutral', 1, true), ({other}, 'منته', 'Finished', 'done', 'success', 2, false);
             UPDATE "Projects" SET "WorkflowId" = {other} WHERE "ProjectId" = {two};
             """);
