@@ -153,9 +153,11 @@ test('a dead link, a broken picture, an empty example, an id that stands twice a
 
 /* The pages are many by now. In groups they are opened beside each other, each small enough to end in time on a slow machine. */
 const GROUPS = Array.from({ length: 24 }, (_, group) => group);
+/* Four pages with every theme take the engine of Safari a minute and more, eight took it up to three. */
+const PAGES = Array.from({ length: 48 }, (_, group) => group);
 
 describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => {
-  describe.concurrent.each(GROUPS)('pages %#', group => {
+  describe.concurrent.each(PAGES)('pages %#', group => {
     test('every page shows its example in every theme and has no accessibility fault', async () => {
       const problems: string[] = [];
       const page = await browser.newPage({ reducedMotion: 'reduce' });
@@ -163,7 +165,7 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
       page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
       page.on('console', message => { if (message.type() === 'error') problems.push(`${at}: console: ${message.text().slice(0, 200)}`); });
       page.on('response', response => { if (response.status() >= 400) problems.push(`${at}: ${response.url()} is missing`); });
-      for (const name of namesOf(lang).filter((_, index) => index % GROUPS.length === group)) {
+      for (const name of namesOf(lang).filter((_, index) => index % PAGES.length === group)) {
         at = name;
         await page.setViewportSize({ width: 1300, height: 800 });
         await page.goto(`${server.url}/${lang}/${name}.html`);

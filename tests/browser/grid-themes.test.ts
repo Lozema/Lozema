@@ -23,6 +23,14 @@ const drawn = async (page: Opened, part: Part, values: Values = {}) => {
 /** Five cards show what 200 of them show, in a tenth of the time. */
 const startOf = (part: Part): Values => (part.name === 'GridCards' ? { rows: '5' } : {});
 
+interface Look { width: number; theme: (typeof allThemes)[number]; values: Values }
+const looksOf = (part: Part): Look[] => [1300, 390].flatMap(width => [
+  ...allThemes.map((theme): Look => ({ width, theme, values: {} })),
+  ...casesOf(part).map((values): Look => ({ width, theme: 'haly', values })),
+]);
+/** A data grid has more than 60 looks, too many for one test in the engine of Safari on a slow machine. */
+const shares = (looks: Look[]) => Array.from({ length: Math.ceil(looks.length / 12) }, (_, share) => ({ looks: looks.slice(share * 12, (share + 1) * 12) }));
+
 test('the entries of the inventory about lists and boards have a page', () => {
   expect(parts.length).toBeGreaterThan(15);
   expect(parts.flatMap(part => part.covers ?? [])).toEqual(expect.arrayContaining(['LZ-GRD-01', 'LZ-GRD-02', 'LZ-GRD-03', 'LZ-GRD-18', 'LZ-GRD-22', 'LZ-LST-13']));
@@ -30,31 +38,22 @@ test('the entries of the inventory about lists and boards have a page', () => {
 
 describe.concurrent.each(languages)('%s', language => {
   describe.concurrent.each(parts.map(part => [part.name, part] as const))('%s', (name, part) => {
-    test('has no accessibility fault in any theme or state, on a wide screen and on a phone', async ({ expect: within }) => {
+    test.each(shares(looksOf(part)))('has no accessibility fault in any theme or state, on a wide screen and on a phone, share %#', async ({ looks }) => {
       const { page, faults } = await stage.open(name, language);
       /* Cards out of sight take the colors of a new theme only when they come into sight. Here all of them count as in sight. */
       if (part.framework) await page.addStyleTag({ content: '.lz-row-cards > li { content-visibility: visible }' });
       const found: string[] = [];
-      const look = async (where: string) => found.push(...(await checkAccess(page, Boolean(part.frame))).map(one => `${where}: ${one}`));
-      for (const width of [1300, 390]) {
+      for (const { width, theme, values } of looks) {
         await page.setViewportSize({ width, height: 900 });
-        for (const theme of allThemes) {
-          await stage.change(page, name, language, theme, startOf(part));
-          await drawn(page, part);
-          await look(`${theme} at ${width}`);
-        }
-        for (const one of casesOf(part)) {
-          const values = { ...startOf(part), ...one };
-          await stage.change(page, name, language, 'haly', values);
-          await drawn(page, part, values);
-          await look(`${JSON.stringify(values)} at ${width}`);
-        }
+        await stage.change(page, name, language, theme, { ...startOf(part), ...values });
+        await drawn(page, part, values);
+        found.push(...(await checkAccess(page, Boolean(part.frame))).map(one => `${theme} ${JSON.stringify(values)} at ${width}: ${one}`));
       }
       await page.close();
-      within([...new Set(found)]).toEqual([]);
+      expect(found).toEqual([]);
       /* The state `error` plays a server that fails, and the framework says so in the console. */
-      within(faults.filter(one => !/resulted in HTTP 500/.test(one))).toEqual([]);
-    }, 180_000);
+      expect(faults.filter(one => !/resulted in HTTP 500/.test(one))).toEqual([]);
+    });
 
     test('fits from 320 to 1920 pixels', async ({ expect: within }) => {
       const { page } = await stage.open(name, language);
