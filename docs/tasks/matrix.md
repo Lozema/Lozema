@@ -52,22 +52,22 @@
 | TM-07.1 Board | · | · | · | · | · | · | · | · | · |  |
 | TM-07.2 Move cards | · | · | · | · | · | · | · | · | · |  |
 | TM-07.3 Lanes, filters and quick card | · | · | · | · | · | · | · | · | · |  |
-| TM-08.1 Tree of subtasks | · | · | ✓ | ✓ | · | · | · | · | · |  |
-| TM-08.2 Rules for the task above | · | · | ✓ | ✓ | ✓ | · | · | · | · |  |
-| TM-08.3 Checklists | · | · | ✓ | ✓ | · | · | · | · | · |  |
-| TM-08.4 Dependencies | · | · | ✓ | ✓ | ✓ | · | · | · | · |  |
+| TM-08.1 Tree of subtasks | · | · | ✓ | ✓ | · | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-08.2 Rules for the task above | · | · | ✓ | ✓ | ✓ | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-08.3 Checklists | · | · | ✓ | ✓ | · | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-08.4 Dependencies | · | · | ✓ | ✓ | ✓ | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-09.1 Comments | · | · | · | · | · | · | · | · | · |  |
 | TM-09.2 Files | · | · | · | · | · | · | · | · | · |  |
 | TM-09.3 Read marks | · | · | · | · | · | · | · | · | · |  |
 | TM-10.1 Notices of tasks | · | · | · | · | · | · | · | · | · |  |
 | TM-10.2 Reminders | · | · | · | · | · | · | · | · | · |  |
 | TM-10.3 Choices of a person | · | · | · | · | · | · | · | · | · |  |
-| TM-11.1 Work calendar | · | · | ✓ | ✓ | ✓ | · | · | · | · |  |
-| TM-11.2 Calendar page | · | · | ✓ | ✓ | · | · | · | · | · |  |
-| TM-11.3 Recurring tasks | · | · | ✓ | ✓ | ✓ | · | · | · | · |  |
-| TM-12.1 Timeline | · | · | ✓ | ✓ | · | · | · | · | · |  |
-| TM-12.2 Dependencies and new dates | · | · | ✓ | ✓ | · | · | · | · | · |  |
-| TM-12.3 Critical path and baseline | · | · | ✓ | ✓ | ✓ | · | · | · | · |  |
+| TM-11.1 Work calendar | · | · | ✓ | ✓ | ✓ | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-11.2 Calendar page | · | · | ✓ | ✓ | · | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-11.3 Recurring tasks | · | · | ✓ | ✓ | ✓ | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-12.1 Timeline | · | · | ✓ | ✓ | · | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-12.2 Dependencies and new dates | · | · | ✓ | ✓ | · | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-12.3 Critical path and baseline | · | · | ✓ | ✓ | ✓ | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-13.1 Timer and time entries | · | · | · | · | · | · | · | · | · |  |
 | TM-13.2 Time sheets | · | · | · | · | · | · | · | · | · |  |
 | TM-13.3 Workload | · | · | · | · | · | · | · | · | · |  |

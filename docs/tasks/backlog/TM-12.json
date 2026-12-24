@@ -33,7 +33,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        184
+      ],
       "evidence": [
         "Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24"
       ],
@@ -71,7 +73,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        184
+      ],
       "evidence": [
         "Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24"
       ],
@@ -107,7 +111,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        184
+      ],
       "evidence": [
         "Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24"
       ],

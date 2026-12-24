@@ -592,7 +592,7 @@ Add, order, make a task a subtask, make it independent again.
   - A tree of 1,000 tasks opens inside the budget
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Subtasks/`
 - **Tests:** `tests/app/tasks-subtasks.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24
 - **Limits:** No page yet
 
@@ -607,7 +607,7 @@ Progress from the subtasks or by hand, and what happens when somebody completes 
   - Automation and bulk changes follow the same rule
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Subtasks/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSubtaskTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24
 - **Limits:** No page yet
 
@@ -622,7 +622,7 @@ Points with a person, required points, and ready lists.
   - A list can be saved and used again
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Checklists/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskChecklistTests.cs`, `tests/app/tasks-subtasks.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskChecklistTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24
 - **Limits:** No page yet
 
@@ -637,7 +637,7 @@ Four kinds with a distance in days, before or after.
   - Somebody sees that a task waits for something hidden, never its title
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Dependencies/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskDependencyTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskDependencyTests.cs`, 6 tests on PostgreSQL 16, 2026-12-24
 - **Limits:** No page yet
 
@@ -756,7 +756,7 @@ Work days, holidays and first day of the week of the company.
   - Used by calendar, Gantt, recurrence and workload alike
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/WorkDays/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/WorkDayTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `WorkDayTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24
 - **Limits:** No page yet
 
@@ -772,7 +772,7 @@ Day, week, month and agenda, for a person, a team or a project, with tasks witho
   - A phone gets the agenda first
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Calendar/`
 - **Tests:** `tests/app/tasks-calendar.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskCalendarTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24
 - **Limits:** No page yet
 
@@ -788,7 +788,7 @@ All rules of the order, with exceptions, pause, end and count.
   - Change of one, of the following and of all
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Recurrence/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskRecurrenceTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskRecurrenceTests.cs`, 13 tests on PostgreSQL 16, 2026-12-24
 - **Limits:** No page yet
 
@@ -808,7 +808,7 @@ Own component without a paid part: bars, hierarchy, milestones, progress, today,
   - A list stands beside it for keyboard, screen reader and phone
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Timeline/`
 - **Tests:** `tests/app/tasks-timeline.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24
 - **Limits:** No page yet
 
@@ -823,7 +823,7 @@ Lines, dragging and stretching, and a preview of what moves with it.
   - Tasks that the person may not change are named without their title when hidden
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Timeline/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskScheduleTests.cs`, `tests/app/tasks-timeline.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24
 - **Limits:** No page yet
 
@@ -838,7 +838,7 @@ Calculate which tasks decide the end of the project, and compare with dates that
   - A baseline is kept and compared
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Timeline/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskScheduleTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24
 - **Limits:** No page yet
 
