@@ -75,7 +75,8 @@ describe.each(LANGUAGES)('%s', lang => {
   });
 
   test('products: chosen rows, all results, and a file with only them', async () => {
-    const page = await open(browser, person, '/products', { acceptDownloads: true });
+    /* Other files add products of their own while this one runs. Nobody adds one whose code starts with KI. */
+    const page = await open(browser, person, '/products?q=KI-', { acceptDownloads: true });
     await ready(page);
     await page.locator('.slick-row').first().locator('.slick-cell').first().click();
     await page.getByText(w.chosen).waitFor();
@@ -90,7 +91,7 @@ describe.each(LANGUAGES)('%s', lang => {
     expect(rows[0]).toContain(w.code);
     await dialog.waitFor({ state: 'hidden' });
 
-    const total = sql<number>('SELECT to_json(count(*)) FROM "Products"');
+    const total = sql<number>(`SELECT to_json(count(*)) FROM "Products" WHERE "Code" LIKE 'KI-%'`);
     await page.getByRole('button', { name: w.selectAll }).click();
     await page.getByText(w.all).waitFor();
     expect(await page.locator('.lz-chosen').innerText()).toContain(String(total));

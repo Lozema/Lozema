@@ -49,6 +49,8 @@
 .task-text { overflow-wrap: anywhere; }
 /* Below the page of a record. It is not the record itself, so it does not have that class. */
 .record-tasks { max-inline-size: 72rem; }
+/* The record above is drawn when the server has answered. Until then this part would stand in its place, and jump down afterwards. A page of a module comes complete. */
+.host-record:not([data-module]):has(> div:empty) ~ .record-tasks { display: none; }
 .record-tasks > div { display: grid; gap: var(--lozema-space-4); min-inline-size: 0; }
 @media print { .record-tasks > div { display: block; } .record-tasks > div > * + * { margin-block-start: var(--lozema-space-4); } }
 .task-records { display: grid; gap: var(--lozema-space-2); margin: 0; padding: 0; list-style: none; }

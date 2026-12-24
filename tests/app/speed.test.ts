@@ -146,6 +146,15 @@ describe.runIf(isChromium)('a first visit on a phone', () => {
     expect(seen.moved, `movement: ${seen.moves.join('; ')}`).toBeLessThanOrEqual(0.1);
     await page.context().close();
   });
+
+  /* They come from a script of their own, and stood in the place of the record while the server had not answered with it. */
+  test('nothing jumps on the page of a product when its tasks are ready before it', async () => {
+    const { page } = await visit(`/products/${newest('Products', 'ProductId')}`, '**/Services/Sales/Product/Retrieve');
+    await page.locator('#record-tasks .task-panel-tools').waitFor();
+    const seen = await page.evaluate(() => (window as unknown as { seen: Seen }).seen);
+    expect(seen.moved, `movement: ${seen.moves.join('; ')}`).toBeLessThanOrEqual(0.1);
+    await page.context().close();
+  });
 });
 
 test('a list is sorted within a second, and a press on it is answered at once', async () => {
