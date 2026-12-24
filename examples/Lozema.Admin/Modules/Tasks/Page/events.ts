@@ -39,5 +39,14 @@ export const sentences: Record<string, Sentence> = {
   restored: () => text('WasRestored'),
   linked: () => text('Linked'),
   unlinked: () => text('Unlinked'),
+  checklist: ({ Fields = [] }) => list(Fields.map(({ Field, Old, New }) => {
+    if (Field === 'CheckItemDone') return text(New ? 'ItemDone' : 'ItemReopened', New ?? Old ?? '');
+    const what = Field === 'Checklist' ? 'List' : 'Item';
+    return !Old ? text(`${what}Added`, New ?? '') : !New ? text(`${what}Removed`, Old) : what === 'List' ? text('ListRenamed', Old, New) : text('ItemChanged', New);
+  })),
+  /* T-1042 FS+2: the task, and the kind of the link that the part itself explains. */
+  dependency: ({ Fields = [] }) => list(Fields.map(({ Old, New }) => text(!Old ? 'WaitAdded' : New ? 'WaitChanged' : 'WaitRemoved', (New ?? Old ?? '').split(' ')[0]!))),
+  recurrence: ({ Fields = [] }) => list(Fields.map(({ Old, New }) => (New === 'paused' ? text('RepeatPaused') : Old === 'paused' ? text('RepeatResumed') : New?.startsWith('skipped ') ? text('RepeatSkipped', formatDate(New.slice(8), reader)) : text(New ? 'RepeatChanged' : 'RepeatEnded')))),
+  unblocked: () => text('Unblocked'),
 };
 export const sentenceOf = (event: TaskEvent, person: Parameters<Sentence>[1]): string => (sentences[event.Kind] ?? (() => text('SomethingChanged')))(event.Data, person);

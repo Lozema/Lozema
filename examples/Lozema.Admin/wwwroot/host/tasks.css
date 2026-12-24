@@ -74,3 +74,24 @@
 /* The card for a link to a task. */
 .task-preview:popover-open { display: grid; gap: var(--lozema-space-2); inline-size: 22rem; padding: var(--lozema-space-3); }
 .task-preview-words { display: -webkit-box; overflow: hidden; margin: 0; color: var(--lozema-text-secondary); -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+/* The parts of a task: subtasks, checklists, dependencies, recurrence. */
+.task-part, .task-form, .task-checklist { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-3); align-content: start; }
+.task-part { gap: var(--lozema-space-4); }
+.task-checklist > header { display: flex; gap: var(--lozema-space-2); align-items: center; justify-content: space-between; }
+.task-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--lozema-space-2); }
+.task-row > .task-add { grid-column: 1 / -1; }
+.task-buttons { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); }
+.task-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--lozema-space-3); }
+.task-branch { padding-inline-start: calc(var(--lozema-space-3) + min(var(--lz-value), 6) * var(--lozema-space-5)); content-visibility: auto; contain-intrinsic-block-size: auto 3.5rem; }
+.task-fold { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; padding: 0; border: 0; border-radius: var(--lozema-radius-sm); background: none; color: var(--lozema-text-secondary); }
+button.task-fold { cursor: pointer; }
+button.task-fold:hover { background: var(--lozema-bg-hover); }
+.task-fold .lz-icon { transition: rotate var(--lozema-motion-fast); }
+.task-fold[aria-expanded='false'] .lz-icon { rotate: 90deg; }
+[dir='ltr'] .task-fold[aria-expanded='false'] .lz-icon { rotate: -90deg; }
+.task-checks { margin: 0; padding: 0; border: 1px solid var(--lozema-border-subtle); border-radius: var(--lozema-radius-md); list-style: none; }
+.task-check { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--lozema-space-2); align-items: center; padding: var(--lozema-space-2) var(--lozema-space-3); }
+.task-check + .task-check { border-block-start: 1px solid var(--lozema-border-subtle); }
+.task-check .task-facts { padding-inline-start: var(--lozema-space-6); }
+.task-check[data-done] .lz-check { color: var(--lozema-text-secondary); text-decoration: line-through; }
+.task-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--lozema-space-1) var(--lozema-space-3); margin: 0; padding: 0; list-style: none; }

@@ -37,7 +37,7 @@ export function TaskParts({ editing, layout, open, onOpen }: { editing: EditedTa
       {layout === 'tabbed' ? (
         <Tabs label={text('Task')} selected={open} onSelect={onOpen} items={[
           { id: OVERVIEW, label: text('Overview'), errors: wrong || undefined, content: <Place element={places.get(OVERVIEW)!} /> },
-          ...parts.map(part => ({ id: part.id, label: say(part.title), count: part.count?.(task.Entity) || undefined, content: <Place element={places.get(part.id)!} /> })),
+          ...parts.map(part => ({ id: part.id, label: say(part.title), count: part.count?.(task.Entity) || undefined, content: <><h2 className="lz-sr">{say(part.title)}</h2><Place element={places.get(part.id)!} /></> })),
         ]} />
       ) : (
         <div className="host-fields task-classic">
