@@ -34,6 +34,7 @@ public static class MainMenu
         new(TaskTexts.Section, ProjectPageTexts.Title, "box", ProjectPages.Address, TaskPermissions.View, "مشروع مراحل مجلدات فريق عمل milestones folders plan progress"),
         new(TaskTexts.Section, TeamPageTexts.Title, "users", TeamPages.Address, TaskPermissions.View, "فريق أعضاء قائد مجموعة members lead group people"),
         new(TaskTexts.Section, TemplatePageTexts.Title, "copy", TemplatePages.Address, TaskPermissions.View, "قالب نموذج تكرار checklist repeat copy model"),
+        new(TaskTexts.Section, ReportPageTexts.Title, "chart", ReportPages.Address, TaskReportPermissions.View, "تقرير إنجاز تأخير توزيع العمل المتبقي زمن completion overdue workload burndown burnup cycle lead time"),
         new(TaskTexts.Section, TaskSettingPageTexts.Title, "gear", TaskSettingPages.Address, TaskPermissions.Settings, "سير العمل حالات تصنيفات حقول خطوات workflow statuses categories custom fields steps"),
         new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View, "أصناف سلع مخزون بضاعة items goods stock catalog inventory"),
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View, "مبيعات عملاء فواتير شحن sales customers purchases shipping"),

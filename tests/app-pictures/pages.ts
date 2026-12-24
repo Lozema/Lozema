@@ -38,6 +38,7 @@ export const SCENES: Scene[] = [
   { name: 'tasks-projects', address: '/tasks/projects' },
   { name: 'tasks-teams', address: '/tasks/teams' },
   { name: 'tasks-templates', address: '/tasks/templates' },
+  { name: 'tasks-reports', address: '/tasks/reports' },
   { name: 'tasks-settings', address: '/tasks/settings' },
   { name: 'refunds', address: '/refunds' },
   { name: 'reports', address: '/reports' },

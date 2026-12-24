@@ -96,6 +96,8 @@ export interface TaskFilter {
   Tags?: string[];
   RecordType?: string;
   RecordId?: string;
+  /** The tasks behind a report, behind one of its numbers, or behind one number of one row, see Reports/TaskReports.cs. */
+  Report?: { Key: string; By?: string; From?: string; To?: string; Measure?: string; Row?: string };
 }
 export interface TaskListRequest { Filter?: TaskFilter; EqualityFilter?: Record<string, unknown>; ContainsText?: string; Sort?: string[]; Skip?: number; Take?: number }
 export interface TaskListResponse extends ListResponse<Task> { People: Record<string, string> }
