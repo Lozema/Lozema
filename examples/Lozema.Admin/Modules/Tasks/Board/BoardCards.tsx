@@ -1,5 +1,6 @@
 /** @jsxImportSource react */
 import { showToast, type MenuEntry } from '@lozema/react';
+import type { KanbanSpot } from '@lozema/react/kanban';
 import type { ServiceResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { ask } from '../../Shared/page.tsx';
@@ -7,8 +8,8 @@ import { failed, taskActions, TaskDialogs, taskMenu, type Asking } from '../acti
 import { may, nextStatuses, page, type Task } from '../client.ts';
 import type { TaskGroup } from '../List/lines.ts';
 import { text as shared } from '../parts.tsx';
-import type { BoardLayout } from './boardLayout.ts';
-import { cellOf, statusIn, type Board, type Division, type Limit, type Place } from './boardState.ts';
+import { keyIn, type BoardLayout } from './boardLayout.ts';
+import { cellOf, statusIn, type Board, type Division, type Limit } from './boardState.ts';
 import type { BoardStore } from './boardStore.ts';
 import { text } from './boardText.ts';
 import { BoardView } from './BoardView.tsx';
@@ -32,7 +33,7 @@ export default function BoardCards({ store, board, filters, division, layout, on
   const reload = useMemo(() => () => void store.reload(), [store]);
 
   /* What the column and the lane mean, for a new card. */
-  const wishAt = ({ column, lane }: Place) => {
+  const wishAt = ({ column, lane }: KanbanSpot) => {
     const { by, lanes, project } = filters;
     const [person, laneProject] = [by === 'assignee' ? column : lanes === 'assignee' ? lane : '', project ?? (lanes === 'project' ? lane : '')];
     const workflow = page.Workflows.find(one => (project ? one.Statuses.some(status => String(status.StatusId) === column) : one.IsDefault));
@@ -42,7 +43,7 @@ export default function BoardCards({ store, board, filters, division, layout, on
       ...(lanes === 'priority' && lane ? { Priority: lane } : {}),
     };
   };
-  const add = async (Title: string, place: Place): Promise<number | null> => {
+  const add = async (Title: string, place: KanbanSpot): Promise<number | null> => {
     const { ProjectId, StatusId, ...rest } = wishAt(place);
     try {
       /* A project may have a workflow of its own, and then its usual status is the right one until the card is moved. */
@@ -68,8 +69,8 @@ export default function BoardCards({ store, board, filters, division, layout, on
   const actions = useMemo(() => taskActions(reload), [reload]);
   const menuOf = (task: Task): MenuEntry[] => {
     const items = taskMenu(task, actions, setAsking);
-    /* The columns are the statuses already. */
-    return filters.by === 'status' ? items.filter(item => !(typeof item === 'object' && 'text' in item && item.text === shared('SetStatus'))) : items;
+    /* The columns are the statuses already, unless one of them is hidden. */
+    return filters.by === 'status' && !board.columns.some(({ group }) => layout.hidden.includes(keyIn(division, 'column', group.Key))) ? items.filter(item => !(typeof item === 'object' && 'text' in item && item.text === shared('SetStatus'))) : items;
   };
   return (
     <>

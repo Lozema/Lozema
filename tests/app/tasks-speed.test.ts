@@ -32,11 +32,11 @@ const board = async (options: BrowserContextOptions = { viewport: { width: 1440,
     new PerformanceObserver(list => { for (const { duration } of list.getEntries()) seen.long = Math.max(seen.long, duration); }).observe({ type: 'longtask' });
     new PerformanceObserver(list => { for (const { duration } of list.getEntries()) seen.press = Math.max(seen.press, duration); }).observe({ type: 'event', durationThreshold: 16 } as PerformanceObserverInit);
     new PerformanceObserver(list => { for (const entry of list.getEntries() as PerformanceResourceTiming[]) if (entry.name.endsWith('/Tasks/Board/Read')) seen.answered = entry.responseEnd; }).observe({ type: 'resource', buffered: true });
-    const look = () => { if (document.querySelectorAll('.task-board [data-card]').length >= 400) seen.drawn = performance.now(); else requestAnimationFrame(look); };
+    const look = () => { if (document.querySelectorAll('.lz-kanban [data-card]').length >= 400) seen.drawn = performance.now(); else requestAnimationFrame(look); };
     look();
   });
   await page.goto(`/tasks/board?project=${project}&lanes=priority`, { waitUntil: 'networkidle' });
-  await page.waitForFunction(most => document.querySelectorAll('.task-board [data-card]').length >= most, CARDS);
+  await page.waitForFunction(most => document.querySelectorAll('.lz-kanban [data-card]').length >= most, CARDS);
   return page;
 };
 const seen = (page: Page) => page.evaluate(() => (window as unknown as { seen: { long: number; press: number; answered: number; drawn: number } }).seen);
@@ -52,7 +52,7 @@ describe.runIf(isChromium)('the board with 400 cards', () => {
 
   test('a card follows the pointer without a stop', async () => {
     const page = await board();
-    const card = page.locator('.task-board [data-card] .task-title').first();
+    const card = page.locator('.lz-kanban [data-card] .lz-kanban-title').first();
     const { x, y } = (await card.boundingBox())!;
     /* The middle of five drags, because the machine also does other work, and one stop of its own is none of the board. */
     const longest: number[] = [];
@@ -76,7 +76,7 @@ describe.runIf(isChromium)('the board with 400 cards', () => {
     const devtools = await page.context().newCDPSession(page);
     await devtools.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await forget(page);
-    await page.locator('.task-board [data-card] [aria-haspopup]').first().tap();
+    await page.locator('.lz-kanban [data-card] [aria-haspopup]').first().tap();
     await page.waitForTimeout(400);
     note('Answer to a press on the menu of a card on a phone, processor four times slower, ms', (await seen(page)).press, 200);
     await page.context().close();
@@ -85,7 +85,7 @@ describe.runIf(isChromium)('the board with 400 cards', () => {
   test('keeps nothing of 50 tasks that were opened and closed', async () => {
     const page = await board();
     const devtools = await page.context().newCDPSession(page);
-    const links = page.locator('.task-board .task-title a');
+    const links = page.locator('.lz-kanban .lz-kanban-title a');
     const openAndClose = async (index: number) => {
       await links.nth(index).click();
       await page.locator('dialog[open], [role="dialog"]').first().waitFor();

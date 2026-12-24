@@ -97,7 +97,7 @@ function BoardTop() {
         {problem ? <Callout tone="danger" title={listText('NotRead')} announce actions={<Button size="sm" onClick={reload}>{shared('Reload')}</Button>}>{problem}</Callout> : null}
         {board?.leftOut ? <Callout tone="warning" title={text('LeftOut', number(board.leftOut))}>{text('LeftOutText')}</Callout> : null}
       </div>
-      <div className="task-board-place" aria-busy={isLoading}>
+      <div className="task-board-place" data-compact={layout.compact || undefined} aria-busy={isLoading}>
         {board && !problem && (board.columns.length === 0 || (total === 0 && count > 0 && filters.q)) ? (
           <div className="task-none">{count ? <EmptyState kind="noResults" action={<Button onClick={clear}>{listText('ClearSearch')}</Button>} /> : <EmptyState kind="noData" title={listText('Nothing')} text={listText('NothingText')} />}</div>
         ) : board ? (

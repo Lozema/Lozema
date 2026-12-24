@@ -19,7 +19,7 @@ const project = async (page: Page, Code: string, Name: string): Promise<number> 
 const status = (meaning: string) => sql<number>(`SELECT "StatusId" FROM "TaskStatuses" JOIN "TaskWorkflows" w USING ("WorkflowId") WHERE w."IsDefault" AND "Category" = '${meaning}' LIMIT 1`);
 const stateOf = (id: number) => sql<string>(`SELECT to_json("State") FROM "Tasks" WHERE "TaskId" = ${id}`);
 const cell = (page: Page, column: number | string, lane = '') => page.locator(`[data-cell][data-column="${column}"][data-lane="${lane}"]`);
-const card = (page: Page, id: number) => page.locator(`.task-board [data-card="${id}"]`);
+const card = (page: Page, id: number) => page.locator(`.lz-kanban [data-card="${id}"]`);
 const cards = (where: Locator) => where.locator('[data-card]').evaluateAll(all => all.map(one => Number((one as HTMLElement).dataset['card'])));
 const focused = (page: Page) => page.evaluate(() => Number(document.activeElement?.closest<HTMLElement>('[data-card]')?.dataset['card'] ?? 0));
 const said = (page: Page) => page.evaluate(() => [...document.querySelectorAll('[aria-live], [role="status"], output')].map(one => one.textContent).join(' | '));
@@ -36,7 +36,7 @@ async function board(person: 'app-ar' | 'app-en', code: string, options = {}) {
   return { page, errors, own, ids, todo, active, done };
 }
 async function drag(page: Page, id: number, to: Locator, below: number) {
-  const from = (await card(page, id).locator('.task-title').boundingBox())!;
+  const from = (await card(page, id).locator('.lz-kanban-title').boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + 5);
   await page.mouse.down();
   await page.mouse.move(from.x + from.width / 2 + 12, from.y + 14, { steps: 3 });
@@ -66,7 +66,7 @@ test('a card is dragged into another column and between two others, and stays th
 
 test('everything also goes with the keys: the focus stays on the card, and the new place is said', async () => {
   const { page, errors, ids: [one, two, three], todo, active } = await board('app-ar', 'BOARDKEYS');
-  await card(page, two).locator('.task-title a').focus();
+  await card(page, two).locator('.lz-kanban-title a').focus();
   await page.keyboard.press('Alt+ArrowUp');
   await expect.poll(() => cards(cell(page, todo))).toEqual([two, one, three]);
   expect(await focused(page)).toBe(two);
@@ -84,7 +84,7 @@ test('everything also goes with the keys: the focus stays on the card, and the n
   expect(await focused(page)).toBe(one);
 
   /* Enter opens the card, and F2 writes its title. */
-  await card(page, three).locator('.task-title a').focus();
+  await card(page, three).locator('.lz-kanban-title a').focus();
   await page.keyboard.press('F2');
   await page.keyboard.press('Control+a');
   await page.keyboard.type('Renamed');
@@ -105,11 +105,11 @@ test('a full column gives the card back and says why, and a card that somebody m
   await dialog.getByLabel('Refuse more cards at the limit').check();
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect.poll(() => sql<number>(`SELECT count(*) FROM "TaskColumnLimits" WHERE "ProjectId" = ${own} AND "StatusId" = ${active} AND "Most" = 1 AND "Refuses"`)).toBe(1);
-  await card(page, one).locator('.task-title a').focus();
+  await card(page, one).locator('.lz-kanban-title a').focus();
   await page.keyboard.press('Alt+ArrowRight');
   await page.getByText('The column has reached its limit: 1 of 1').first().waitFor({ state: 'attached' });
   await expect.poll(() => stateOf(one)).toBe('active');
-  await card(page, two).locator('.task-title a').focus();
+  await card(page, two).locator('.lz-kanban-title a').focus();
   await page.keyboard.press('Alt+ArrowRight');
   await page.locator('.lz-toast').filter({ hasText: 'its limit is 1' }).waitFor();
   await expect.poll(() => cards(cell(page, todo))).toContain(two);
@@ -133,8 +133,8 @@ test('two people move cards at the same time, and nothing is lost', async () => 
   const other = await open(browser, 'app-ar', `/tasks/board?project=${own}`);
   await card(other, three).waitFor();
   await Promise.all([
-    (async () => { await card(page, one).locator('.task-title a').focus(); await page.keyboard.press('Alt+ArrowRight'); })(),
-    (async () => { await card(other, two).locator('.task-title a').focus(); await other.keyboard.press('Alt+ArrowLeft'); })(),
+    (async () => { await card(page, one).locator('.lz-kanban-title a').focus(); await page.keyboard.press('Alt+ArrowRight'); })(),
+    (async () => { await card(other, two).locator('.lz-kanban-title a').focus(); await other.keyboard.press('Alt+ArrowLeft'); })(),
   ]);
   await expect.poll(() => [stateOf(one), stateOf(two)]).toEqual(['active', 'active']);
   /* Each board reads itself anew after its own move. */
@@ -179,7 +179,7 @@ test('what a card shows and which columns stand there go with the person, and th
   await look(page, errors);
   await page.reload();
   await card(page, one).waitFor();
-  expect([await cell(page, done).count(), await card(page, one).locator('.task-number').count(), await page.locator('.task-board[data-compact]').count()]).toEqual([0, 0, 1]);
+  expect([await cell(page, done).count(), await card(page, one).locator('.task-number').count(), await page.locator('.task-board-place[data-compact]').count()]).toEqual([0, 0, 1]);
   await page.goto(`/tasks/board?project=${own}&q=${encodeURIComponent('priority:high')}`);
   await card(page, one).waitFor();
   expect(await card(page, two).count()).toBe(0);
@@ -200,7 +200,7 @@ test('a finger scrolls the board, and carries a card after it has rested on it',
   await card(page, three).scrollIntoViewIfNeeded();
   await cell(page, todo).evaluate(column => column.scrollIntoView({ inline: 'center', block: 'start' }));
   await page.waitForTimeout(300);
-  const from = (await card(page, three).locator('.task-title').boundingBox())!;
+  const from = (await card(page, three).locator('.lz-kanban-title').boundingBox())!;
   const to = (await card(page, one).boundingBox())!;
   const [x, y] = [from.x + from.width / 2, from.y + 8];
   await touch('touchStart', x, y);
