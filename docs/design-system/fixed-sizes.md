@@ -2,7 +2,7 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 296 sizes in 46 of 55 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 298 sizes in 47 of 56 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
@@ -60,7 +60,7 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-126 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+127 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -72,6 +72,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Bridge/theme/grid-alone.css` | `border-inline-end-width: 1px` |
 | `Bridge/theme/grid.css` | `outline-offset: -2px`<br>`border-inline-end-width: min(1px, var(--sg-start-width, 1px))`<br>`border-inline-start-width: min(1px, var(--sg-end-width, 1px))`<br>`line-height: calc(var(--sg-cell-height, 30px) - 1px)`<br>`line-height: calc(var(--lozema-badge-height) - 2px)`<br>`outline: 1px solid var(--lozema-danger-field)`<br>`border: 2px dashed var(--lozema-border-focus)`<br>`outline-offset: -1px` |
 | `Bridge/theme/menus.css` | `padding: 2px var(--lozema-space-3)`<br>`outline-offset: -2px`<br>`padding: var(--lozema-space-1-5) var(--lozema-space-3) 2px`<br>`border-block-end: 2px solid transparent` |
+| `Bridge/theme/rich-text.css` | `gap: 2px` |
 | `Bridge/theme/select.css` | `margin: 2px` |
 | `Bridge/theme/variables.css` | `--s-input-inner-height: calc(var(--lozema-control-height) - 2px)` |
 | `Core/base/focus.css` | `outline-offset: 2px` |
@@ -171,11 +172,12 @@ A row in a list of results, a legend or an accordion stays large enough in the c
 
 From here on a column moves to the next line, a list scrolls, or a menu stops growing. It depends on what stands inside, not on the theme, and is in rem, so it grows with the letters.
 
-73 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 32rem, 36rem, 38rem, 40rem.
+74 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 32rem, 36rem, 38rem, 40rem.
 
 | Style sheet | What |
 | --- | --- |
 | `Bridge/theme/form.css` | `--lz-caption: 9.5rem`<br>`flex-basis: 8rem` |
+| `Bridge/theme/rich-text.css` | `min-block-size: 10rem` |
 | `Core/components/advanced-data/advanced-data.css` | `flex: 1 1 14rem`<br>`min-inline-size: 12rem`<br>`max-inline-size: min(22rem, 90vw)`<br>`block-size: min(60vh, 32rem)`<br>`grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr))`<br>`max-block-size: 16rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr))`<br>`max-block-size: 18rem`<br>`flex: 1 1 9rem` |
 | `Core/components/advanced-forms/advanced-forms.css` | `min-inline-size: 11rem`<br>`grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 8rem)`<br>`inline-size: min(17rem, 80vw)`<br>`max-block-size: 14rem`<br>`inline-size: min(22rem, 80vw)`<br>`max-block-size: 18rem`<br>`block-size: 14rem`<br>`flex: 1 1 9rem`<br>`max-inline-size: 18rem` |
 | `Core/components/charts/charts.css` | `max-block-size: 20rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr))` |
