@@ -132,11 +132,7 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
         var isMoving = Says(wish, F.ProjectId) || Says(wish, F.ParentId);
         if (isMoving)
             LockTree(connection, actor);
-        var before = Locked(connection, actor, taskId, version);
-        if (!RightsTo(connection, actor, taskId).MayEdit)
-            throw Refuse("AccessDenied", null, before.ArchivedDate is null ? TaskRuleTexts.NotYours : TaskRuleTexts.IsArchived);
-        if (before.ProjectId is int own && PlaceOf(connection, actor, own).IsArchived)
-            throw Refuse("ProjectIsArchived", F.ProjectId, TaskRuleTexts.ProjectIsArchived);
+        var before = Changeable(connection, actor, taskId, version);
 
         var after = Copy(before);
         Take(wish, after);
@@ -165,6 +161,27 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
         if (after.ProjectId != before.ProjectId)
             foreach (var below in Below(connection, taskId))
                 Follow(uow, actor, below, after.ProjectId);
+    }
+
+    /// <summary>
+    /// For a change that another part of the module keeps in a table of its own, such as the value of an own field. It asks the same as
+    /// <see cref="Update"/>, gives the task a new version, and writes the audit log and the history. Call it before writing.
+    /// </summary>
+    /// <param name="changes">For the audit log. The history only names the fields: a value could tell of a project that its reader does not see.</param>
+    public void Note(IUnitOfWork uow, TaskActor actor, int taskId, int? version, IReadOnlyList<FieldChange> changes)
+    {
+        ArgumentNullException.ThrowIfNull(uow);
+        ArgumentNullException.ThrowIfNull(actor);
+        ArgumentNullException.ThrowIfNull(changes);
+        var connection = uow.Connection;
+        var task = Changeable(connection, actor, taskId, version);
+        if (changes.Count == 0)
+            return;
+        var names = changes.DistinctBy(change => change.Field).Select(change => new FieldChange { Field = change.Field, Type = FieldChange.Secret }).ToList();
+        var isPrivate = task.Visibility == TaskVisibility.Private;
+        connection.Execute("""UPDATE "Tasks" SET "UpdateDate" = @now, "UpdateUserId" = @UserId WHERE "TaskId" = @taskId""", new { taskId, now = clock.GetUtcNow(), actor.UserId });
+        log.Write(connection, AuditActions.Update, F.RowIdentifier, taskId, isPrivate ? $"T-{taskId}" : task.Title, isPrivate ? names : changes);
+        events.Tell(uow, actor, task, [(TaskEventKinds.Changed, new() { Fields = names })]);
     }
 
     /// <summary>A card on a board: another status, another place among the cards, or both.</summary>
@@ -303,6 +320,17 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
         connection.Execute("""SELECT 1 FROM "Tasks" WHERE "TaskId" = @taskId FOR UPDATE""", new { taskId });
         var task = Seen(connection, actor, taskId, null);
         return version is null || version == task.Version ? task : throw DataValidation.ConcurrencyConflictError(texts);
+    }
+
+    /// <summary>The same for somebody who may change it now.</summary>
+    private TaskRow Changeable(IDbConnection connection, TaskActor actor, int taskId, int? version)
+    {
+        var task = Locked(connection, actor, taskId, version);
+        if (!RightsTo(connection, actor, taskId).MayEdit)
+            throw Refuse("AccessDenied", null, task.ArchivedDate is null ? TaskRuleTexts.NotYours : TaskRuleTexts.IsArchived);
+        if (task.ProjectId is int own && PlaceOf(connection, actor, own).IsArchived)
+            throw Refuse("ProjectIsArchived", F.ProjectId, TaskRuleTexts.ProjectIsArchived);
+        return task;
     }
 
     private static TaskRow? Read(IDbConnection connection, int taskId)
@@ -645,6 +673,10 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
         public int UserId { get; set; }
         public string DisplayName { get; set; } = "";
     }
+
+    /// <summary>Who a task can be given to: everybody who can open the tasks at all.</summary>
+    internal static IReadOnlyList<PersonChoice> Choices(IDbConnection connection, Notices.NoticeStore people) =>
+        [.. connection.Query<PersonChoice>("""SELECT "UserId", "DisplayName" AS "Name" FROM "Users" WHERE "UserId" = ANY(@ids) ORDER BY "DisplayName", "UserId" """, new { ids = people.PeopleWith(connection, TaskPermissions.View).ToArray() })];
 
     internal static Dictionary<string, string> NamesOf(IDbConnection connection, IEnumerable<int> people) =>
         connection.Query<Person>("""SELECT "UserId", "DisplayName" FROM "Users" WHERE "UserId" = ANY(@ids)""", new { ids = people.Distinct().ToArray() })

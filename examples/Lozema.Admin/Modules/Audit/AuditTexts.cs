@@ -99,6 +99,15 @@ public static class AuditFieldTexts
     public static readonly LocalText MemberTeams = "الفرق";
     public static readonly LocalText Sections = "الأقسام";
     public static readonly LocalText Milestones = "المراحل";
+    public static readonly LocalText Statuses = "الحالات";
+    public static readonly LocalText StatusSteps = "الخطوات بين الحالات";
+    public static readonly LocalText ReplacedStatuses = "حالة حلّت محل أخرى";
+    public static readonly LocalText TemplateContent = "محتوى القالب";
+    /// <summary>A field that the company added to its tasks. An entry has its number, as in "Own:12", and its name then stands in the value.</summary>
+    public static readonly LocalText Own = "حقل أضافته الشركة";
+    public static readonly LocalText FieldChoices = "الاختيارات";
+    public static readonly LocalText ReplacedCategory = "تصنيف حلّ محل آخر";
+    public static readonly LocalText Reopening = "من يعيد فتح المهام";
     public static readonly LocalText CommentAdded = "تعليق جديد";
     public static readonly LocalText CommentEdited = "تعليق عُدّل";
     public static readonly LocalText CommentRemoved = "تعليق حُذف";
