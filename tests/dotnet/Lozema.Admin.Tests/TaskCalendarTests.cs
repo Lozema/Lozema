@@ -66,8 +66,11 @@ public sealed class TaskCalendarTests(AdminServer server)
     [Fact]
     public async Task It_shows_what_the_reader_sees_and_the_filters_leave()
     {
-        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
-        using var omar = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        // It asks for everything in these days, so it needs a server on which no other test has shared a task with the whole company.
+        await using var own = new AdminServer();
+        await own.InitializeAsync();
+        using var mona = await TaskPerson.WithAsync(own, TaskPerson.Employee);
+        using var omar = await TaskPerson.WithAsync(own, TaskPerson.Employee);
         var project = await mona.ProjectAsync(new { Name = "مشروع مغلق", Visibility = "private" });
         var secret = await mona.AddAsync(new { Title = "سر", DueDate = "2027-05-10" });
         var shared = await mona.AddAsync(new { Title = "مشتركة", ProjectId = project, Visibility = "people", AssigneeId = omar.UserId, StartDate = "2027-05-01", DueDate = "2027-05-20" });
@@ -106,8 +109,8 @@ public sealed class TaskCalendarTests(AdminServer server)
         await mona.OkAsync("Recurrence/Pause", new { TaskId = id, Pause = true });
         Assert.Empty(await PlannedAsync(mona, Riyadh));
 
-        static async Task<List<string?>> PlannedAsync(TaskPerson person, string zone) =>
-            [.. (await person.OkAsync("Calendar/Read", new { From = "2027-06-01", To = "2027-06-30", TimeZone = zone })).GetProperty("Items").EnumerateArray().Where(one => Text(one, "Planned") is not null).Select(one => Text(one, "Start"))];
+        async Task<List<string?>> PlannedAsync(TaskPerson person, string zone) =>
+            [.. (await person.OkAsync("Calendar/Read", new { From = "2027-06-01", To = "2027-06-30", TimeZone = zone })).GetProperty("Items").EnumerateArray().Where(one => Text(one, "Planned") is not null && one.GetProperty("TaskId").GetInt32() == id).Select(one => Text(one, "Start"))];
     }
 
     private static string? Text(JsonElement one, string name) => one.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null ? value.GetString() : null;
