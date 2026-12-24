@@ -279,7 +279,7 @@ Workstream 1.
 
 Menu group "Task Management", the typed client of the services, and the small parts that every page of the tasks uses: status, priority, person, due day.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.1, TM-02.2
 - **Done when:**
   - Somebody without the right sees no menu group
@@ -295,7 +295,7 @@ Menu group "Task Management", the typed client of the services, and the small pa
 
 A button in the header, a key and a command open one small form over the page that is open.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-04.1
 - **Done when:**
   - Only the title is needed; other fields are shown on request
@@ -312,7 +312,7 @@ A button in the header, a key and a command open one small form over the page th
 
 The fifteen views of the order, with sections that fold, own order and several at once.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-04.1
 - **Done when:**
   - Today, overdue, tomorrow, this week, upcoming, without a date, assigned, created, delegated, watching, waiting for my approval, blocked, completed, favorites and last seen
@@ -328,7 +328,7 @@ The fifteen views of the order, with sections that fold, own order and several a
 
 Favorites, own order, last seen and muted, for each person.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-02.1
 - **Done when:**
   - Nobody sees the marks of another person
@@ -343,7 +343,7 @@ Favorites, own order, last seen and muted, for each person.
 
 What is due, what is new and how projects stand, for the person who looks.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-04.3
 - **Done when:**
   - Each number opens the list it counts, with the same number
@@ -361,7 +361,7 @@ Workstream 1.
 
 The task opens in a panel at the side, can be read and edited there, and the list keeps its place.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-04.1
 - **Done when:**
   - Each field is saved with the version; a conflict shows both values and loses nothing
@@ -377,7 +377,7 @@ The task opens in a panel at the side, can be read and edited there, and the lis
 
 Page of one task with tabs for overview, subtasks, checklist, comments, files, dependencies, time, approvals, records and activity.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-05.1
 - **Done when:**
   - Tabbed at first, then what the person chose
@@ -393,7 +393,7 @@ Page of one task with tabs for overview, subtasks, checklist, comments, files, d
 
 A small card for a number such as T-1042, opened by pointer and keyboard.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-05.1
 - **Done when:**
   - A task that the reader may not see gives nothing but the number
@@ -407,7 +407,7 @@ A small card for a number such as T-1042, opened by pointer and keyboard.
 
 Editor of the component library for the description, cleaned by the server.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-05.1, TM-01.3
 - **Done when:**
   - A stored script never runs, in any view
@@ -422,7 +422,7 @@ Editor of the component library for the description, cleaned by the server.
 
 History of the task in words, in pages.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-05.1, TM-02.4
 - **Done when:**
   - Every kind of event has a sentence in both languages

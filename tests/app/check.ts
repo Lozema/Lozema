@@ -11,10 +11,14 @@ export async function check(page: Page, errors: readonly string[]) {
   await page.evaluate(axe);
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    /* With less motion the framework gives every change a millisecond, also the new sizes of a narrow window. Until the next frame the old ones are measured. */
+    /* With less motion the framework gives every change a millisecond, also the new sizes of a narrow window, and one change starts the next: the side menu gets its width first and its colors a frame later. */
     await page.evaluate(async () => {
-      await new Promise(resolve => { requestAnimationFrame(resolve); });
-      await Promise.allSettled(document.getAnimations().filter(one => one instanceof CSSTransition).map(one => one.finished));
+      for (let quiet = 0; quiet < 2;) {
+        await new Promise(resolve => { requestAnimationFrame(resolve); });
+        const changes = document.getAnimations().filter(one => one instanceof CSSTransition);
+        quiet = changes.length ? 0 : quiet + 1;
+        await Promise.allSettled(changes.map(one => one.finished));
+      }
     });
     /* It has no way into the closed frame of a module, and only its own letters to it fail, which Firefox reports as an error of the page. */
     expect(await page.evaluate(async () => {
