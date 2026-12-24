@@ -518,6 +518,7 @@
     "Tasks:Projects": "Create projects and manage those they lead",
     "Tasks:Teams": "Manage teams",
     "Tasks:Settings": "Manage statuses, workflows and task settings",
+    "Tasks:ChecklistTemplates": "Share saved checklists with everybody and change them",
     "Tasks:All": "See and manage all tasks and projects except private ones"
   },
   "Site": {
@@ -1136,7 +1137,18 @@
       "Members": "Members",
       "MemberTeams": "Teams",
       "Sections": "Sections",
-      "Milestones": "Milestones"
+      "Milestones": "Milestones",
+      "WorkDays": "Work days",
+      "FirstWeekDay": "First day of the week",
+      "DayMinutes": "Work minutes in a day",
+      "Holidays": "Holidays",
+      "OpenSubtasks": "Completing with open subtasks",
+      "Checklist": "Checklist",
+      "CheckItem": "Checklist item",
+      "CheckItemDone": "Completed item",
+      "WaitsFor": "Waits for",
+      "Recurrence": "Recurrence",
+      "Baseline": "Baseline"
     },
     "SavedViews": {
       "NameTaken": "There is a view with this name.",
@@ -1965,7 +1977,67 @@
       "NoSuchMember": "Each member once, with a known role.",
       "WorkflowInUse": "The project has tasks, so its workflow cannot be changed.",
       "OnlyOwner": "Only the owner of the project hands it to somebody else.",
-      "NoSuchRecord": "There is no such record, or you may not see it."
+      "NoSuchRecord": "There is no such record, or you may not see it.",
+      "WorkDays": {
+        "NeedsDays": "Choose at least one work day.",
+        "WrongDay": "Unknown day.",
+        "WrongMinutes": "A work day has between one minute and 24 hours.",
+        "WrongHoliday": "A holiday ends on its first day or later, and lasts up to {0} days.",
+        "TooManyHolidays": "{0} holidays at most.",
+        "Changed": "Somebody else changed the work days. Load the page again and try once more."
+      },
+      "Subtasks": {
+        "Open": "This task cannot be completed before its subtasks.",
+        "IsCounted": "Progress is worked out from the subtasks in this project.",
+        "WrongRule": "Unknown rule."
+      },
+      "Checklists": {
+        "NoSuchList": "There is no such checklist.",
+        "NoSuchItem": "There is no such item.",
+        "NoSuchTemplate": "There is no such saved checklist, or you may not see it.",
+        "ItemTitle": "Enter the text of the item, up to {0} characters.",
+        "TooManyLists": "{0} checklists at most for one task.",
+        "TooManyItems": "{0} items at most in one checklist.",
+        "OpenItems": "Complete the required checklist items first. Still open: {0}.",
+        "IsDone": "The task is completed. Open it again before you leave a required item open.",
+        "CannotSee": "{0} cannot see this task.",
+        "NotYourItem": "Only somebody who may change the task, or the person the item is assigned to, can complete it.",
+        "NotYourTemplate": "Only the owner of a saved checklist, or somebody who manages shared ones, can change it."
+      },
+      "Dependencies": {
+        "Circle": "This link would make tasks wait for each other in a circle.",
+        "OwnTree": "A task cannot wait for a task above it or for one of its own subtasks.",
+        "AlreadyThere": "The task already waits for this one.",
+        "WrongKind": "Unknown kind of link.",
+        "WrongLag": "The gap is between {0} and {1} work days.",
+        "TooMany": "A task waits for {0} tasks at most.",
+        "NoSuchDependency": "There is no such link."
+      },
+      "Recurrence": {
+        "DueNeeded": "Choose a due date first. The recurrence starts from it.",
+        "WrongRule": "This recurrence rule is not valid.",
+        "NoSeries": "This task does not repeat.",
+        "DatesByRule": "The dates of repeating tasks follow the rule. Change the rule, or change only this task.",
+        "NotPlanned": "No task is planned for this day.",
+        "NoCancelled": "The workflow of this task has no cancelled status.",
+        "WrongScope": "Choose this task, this and the following ones, or all.",
+        "WrongAhead": "A task is created {0} days before it is due at most.",
+        "JobName": "Repeating tasks",
+        "JobAbout": "Creates the next tasks of those that repeat.",
+        "JobResult": "New tasks: {0}"
+      },
+      "Calendar": {
+        "WrongPeriod": "This calendar period is not valid. {0} days at most.",
+        "WrongTime": "Enter a day, or a day and a time."
+      },
+      "Timeline": {
+        "NothingToMove": "There are no new dates.",
+        "TooMany": "This changes more than {0} tasks. Change fewer at a time.",
+        "TooLarge": "The timeline shows {0} tasks of a project at most.",
+        "NoSuchBaseline": "There is no such baseline.",
+        "SameName": "There is already a baseline with this name.",
+        "TooManyBaselines": "A project has {0} baselines at most."
+      }
     }
   },
   "Enums": {
@@ -2061,6 +2133,34 @@
       "Issue": "Issue",
       "Meeting": "Meeting",
       "Milestone": "Milestone"
+    },
+    "Tasks.WhenOpen": {
+      "Allow": "Allowed",
+      "Warn": "Allowed after a warning",
+      "Refuse": "Not allowed"
+    },
+    "Tasks.DependencyKind": {
+      "FinishToStart": "Finish to start",
+      "StartToStart": "Start to start",
+      "FinishToFinish": "Finish to finish",
+      "StartToFinish": "Start to finish"
+    },
+    "Tasks.RecurrenceUnit": {
+      "Day": "Day",
+      "Week": "Week",
+      "Month": "Month",
+      "Year": "Year"
+    },
+    "Tasks.RecurrenceInMonth": {
+      "Date": "On a day of the month",
+      "Weekday": "On a weekday of the month",
+      "FirstWorkDay": "First work day of the month",
+      "LastWorkDay": "Last work day of the month"
+    },
+    "Tasks.RecurrenceDayOff": {
+      "Keep": "Stays on its day",
+      "Before": "Moves to the work day before",
+      "After": "Moves to the work day after"
     },
     "Tasks.Visibility": {
       "Private": "Only me",

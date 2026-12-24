@@ -16,5 +16,20 @@ public static class TaskServices
         services.AddSingleton<TaskRecords>();
         services.AddSingleton<ITaskRecordProvider, ProductRecords>();
         services.AddSingleton<ITaskRecordProvider, OrderRecords>();
+
+        services.AddSingleton<WorkDayStore>();
+        services.AddSingleton<TaskParts>();
+        services.AddSingleton<SubtaskRules>();
+        services.AddSingleton<ITaskListener>(all => all.GetRequiredService<SubtaskRules>());
+        services.AddSingleton<ChecklistDesk>();
+        services.AddSingleton<ChecklistTemplates>();
+        services.AddSingleton<ITaskListener, ChecklistRule>();
+        services.AddSingleton<DependencyDesk>();
+        services.AddSingleton<ITaskListener, DependencyWatch>();
+        services.AddSingleton<SeriesDesk>();
+        services.AddSingleton<Host.Jobs.IJob, RecurrenceJob>();
+        services.AddSingleton<CalendarDesk>();
+        services.AddSingleton<TimelineDesk>();
+        services.AddSingleton<BaselineDesk>();
     }
 }

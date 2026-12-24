@@ -132,6 +132,8 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
             return Children("");
         if (ReferenceEquals(field, F.SubtasksDone))
             return Children($"""AND x."State" = '{TaskState.Done}'""");
+        if (ReferenceEquals(field, F.Progress))
+            return SubtaskRules.Progress(For, "T0");
         return base.MapFieldExpression(field, query);
 
         string OfProject(string column) => $"""(SELECT q.{column} FROM "Projects" q WHERE q."ProjectId" = T0."ProjectId" AND {TaskAccess.SeesProject(For, "q")})""";

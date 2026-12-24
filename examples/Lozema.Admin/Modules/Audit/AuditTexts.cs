@@ -99,4 +99,15 @@ public static class AuditFieldTexts
     public static readonly LocalText MemberTeams = "الفرق";
     public static readonly LocalText Sections = "الأقسام";
     public static readonly LocalText Milestones = "المراحل";
+    public static readonly LocalText WorkDays = "أيام العمل";
+    public static readonly LocalText FirstWeekDay = "أول أيام الأسبوع";
+    public static readonly LocalText DayMinutes = "دقائق العمل في اليوم";
+    public static readonly LocalText Holidays = "الإجازات";
+    public static readonly LocalText OpenSubtasks = "الإكمال مع مهام فرعية مفتوحة";
+    public static readonly LocalText Checklist = "قائمة التحقق";
+    public static readonly LocalText CheckItem = "بند في قائمة التحقق";
+    public static readonly LocalText CheckItemDone = "بند مكتمل";
+    public static readonly LocalText WaitsFor = "تنتظر مهمة";
+    public static readonly LocalText Recurrence = "التكرار";
+    public static readonly LocalText Baseline = "خطة مرجعية";
 }
