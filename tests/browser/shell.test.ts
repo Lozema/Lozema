@@ -205,6 +205,18 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
     await context.close();
   });
 
+  test('the name of a button is gone at once when the keyboard goes on, so it never covers the next control', async () => {
+    const { page, context } = await open(`open-${lang}-products`);
+    await page.keyboard.press('Tab');
+    await page.evaluate(() => { document.querySelector<HTMLElement>('.lz-top [data-lz-name]')!.focus(); });
+    await page.locator('.lz-tip:popover-open').waitFor();
+    expect(await page.evaluate(() => {
+      document.querySelector<HTMLElement>('.lz-search-btn')!.focus();
+      return document.querySelectorAll('.lz-tip:popover-open').length;
+    })).toBe(0);
+    await context.close();
+  });
+
   test('the name of a button stays away from its open list, and closing the list makes no error', async () => {
     const { page, context } = await open(`open-${lang}-products`, 390);
     const errors: string[] = [];

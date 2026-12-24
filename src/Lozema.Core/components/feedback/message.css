@@ -101,8 +101,8 @@
 .lz-toast:is(.lz-toast-success, .lz-toast-danger) .lz-btn:hover {
   background: var(--lozema-hover-on-status);
 }
-.lz-toast .lz-btn-sm {
-  text-decoration: underline;
+.lz-toast:is(.lz-toast-success, .lz-toast-danger) .lz-btn-sm {
+  border-color: currentColor;
 }
 .lz-toast :focus-visible {
   outline-color: currentColor;

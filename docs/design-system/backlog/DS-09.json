@@ -1,0 +1,44 @@
+{
+  "id": "DS-09",
+  "title": "Navigation and application shell",
+  "stream": "Shell and page patterns",
+  "depends": [
+    "DS-04"
+  ],
+  "tasks": [
+    {
+      "id": "DS-09.1",
+      "title": "Working examples of the ten entries of the frame",
+      "done": [
+        "Header, side menu, rail, phone menu, skip link, vertical tabs, user menu, language, theme, links"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-09.2",
+      "title": "Notification center, C# form and field additions",
+      "done": [
+        "Working examples, not sentences"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}

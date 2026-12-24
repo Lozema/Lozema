@@ -1,0 +1,47 @@
+{
+  "id": "DS-19",
+  "title": "Documentation and open-source readiness",
+  "stream": "Packages and guides",
+  "depends": [
+    "DS-18"
+  ],
+  "tasks": [
+    {
+      "id": "DS-19.1",
+      "title": "README, CONTRIBUTING, CHANGELOG, SECURITY",
+      "done": [
+        "No command that was not run",
+        "No reporting address is invented"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": [
+        "The owner names the private channel for security reports"
+      ]
+    },
+    {
+      "id": "DS-19.2",
+      "title": "Guides",
+      "done": [
+        "Nine guides of section 23"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}

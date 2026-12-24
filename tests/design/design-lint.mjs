@@ -7,10 +7,12 @@ import { listFiles, readFile, ROOT } from '../lib/source-files.mjs';
 import { RULES } from './rules.mjs';
 
 const TOKEN_FILES = /^src\/Lozema\.Core\/(tokens|themes|fonts)\//;
-const CHECKED = /^(src|examples|docs\/library|docs\/theme-editor)\/.*\.(css|ts|tsx|js|jsx|mjs|cshtml)$/;
+const CHECKED = /^(src|examples|docs\/library|docs\/theme-editor)\/.*\.(css|ts|tsx|js|jsx|mjs|cshtml|cs)$/;
 const PAGES = /^(examples|docs\/library|docs\/theme-editor)\//;
 
-const kind = f => ({ css: f.endsWith('.css'), code: !f.endsWith('.css'), pages: PAGES.test(f) && !f.endsWith('.css'), any: true });
+/* C# writes a little HTML, such as the letters. Only the rules for every file apply to it. */
+const isCode = f => !/\.(css|cs)$/.test(f);
+const kind = f => ({ css: f.endsWith('.css'), code: isCode(f), pages: PAGES.test(f) && isCode(f), any: true });
 const appliesTo = (rule, file) => kind(file)[rule.on];
 
 if (process.argv.includes('--self-test')) {
