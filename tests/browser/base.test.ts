@@ -3,6 +3,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { isChromium, launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
+import { underlines } from '../lib/underlines.mjs';
 
 /* The shared base in a real browser: direction, focus, fonts and motion. */
 let browser: Browser;
@@ -48,6 +49,22 @@ test('a phone number, a date with its time and a negative number keep their orde
     }),
   );
   expect(inOrder).toEqual([true, true, true, true]);
+  await page.close();
+});
+
+test('nothing is underlined, and a link between other words is heavier than they are', async () => {
+  const page = await open('<p>راجع <a href="#x">الطلب</a> <u>الآن</u> <ins>جديد</ins> <abbr title="a">ض.ق.م</abbr> <mark>كر</mark>سي</p><a href="#y">منتج</a>');
+  expect(await underlines(page)).toEqual([]);
+  expect(Number(await style(page, 'p a', 'font-weight'))).toBeGreaterThan(Number(await style(page, 'p', 'font-weight')));
+  /* Planted: one line that is there, one that comes under the pointer. */
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('p a { text-decoration: underline; } @media (min-width: 1px) { body > a:hover { text-decoration: underline dotted; } }');
+    document.adoptedStyleSheets.push(sheet);
+  });
+  const found = (await underlines(page)).join();
+  expect(found).toContain('a.: الطلب');
+  expect(found).toContain('rule body > a:hover');
   await page.close();
 });
 

@@ -10,7 +10,7 @@
     <Version>0.1.0</Version>
     <Authors>Lozema contributors</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <RepositoryUrl>https://github.com/ornev-tech/Lozema</RepositoryUrl>
+    <RepositoryUrl>https://github.com/Lozema/Lozema</RepositoryUrl>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 </Project>

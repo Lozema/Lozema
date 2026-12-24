@@ -1,0 +1,78 @@
+{
+  "id": "DS-10",
+  "title": "Foundations and design tokens",
+  "stream": "Tokens and theme editor",
+  "depends": [
+    "DS-01"
+  ],
+  "tasks": [
+    {
+      "id": "DS-10.1",
+      "title": "Classify fixed sizes in shared parts",
+      "done": [
+        "Each is a token or an intended constant"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-10.2",
+      "title": "Tokens for type, space, borders, elevation, sizes, density and motion",
+      "done": [
+        "The approved look does not change by one pixel"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-10.3",
+      "title": "Pages for the foundations",
+      "done": [
+        "Six entries with working examples"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-10.4",
+      "title": "Nothing is underlined",
+      "done": [
+        "A check fails for an underline"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}

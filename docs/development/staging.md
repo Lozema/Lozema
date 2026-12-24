@@ -41,7 +41,7 @@ The job needs the variables `STAGING_HOST`, `STAGING_PORT`, `STAGING_USER`, `STA
 
 ## The quick sign-in
 
-The owner can open staging with the username `admin` and a short password of their own choice. It is the secret `STAGING_QUICK_PASSWORD` of the repository, which the owner sets [on GitHub](https://github.com/ornev-tech/lozema/settings/secrets/actions/new). The deployment writes it into the file `quick-sign-in.json` of the package that goes to the server (`deploy/staging/quick-sign-in.sh`), never into the package that GitHub keeps for download. The application makes the account at every start: an administrator, switched on. It adds no invented data. A new value works from the next deployment on.
+The owner can open staging with the username `admin` and a short password of their own choice. It is the secret `STAGING_QUICK_PASSWORD` of the repository, which the owner sets [on GitHub](https://github.com/Lozema/Lozema/settings/secrets/actions/new). The deployment writes it into the file `quick-sign-in.json` of the package that goes to the server (`deploy/staging/quick-sign-in.sh`), never into the package that GitHub keeps for download. The application makes the account at every start: an administrator, switched on. It adds no invented data. A new value works from the next deployment on.
 
 - It works only when `ASPNETCORE_ENVIRONMENT` is `Staging` **and** the file is there. The database never holds this password, so a copy of it elsewhere opens nothing. `QuickSignInTests` and `tests/staging/smoke.mjs` prove it with the same package and database in `Production`.
 - The rules for passwords stay as they are for everybody.

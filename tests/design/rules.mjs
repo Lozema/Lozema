@@ -1,4 +1,4 @@
-/* The 21 design rules. Each one protects the shared design from styles that bypass it.
+/* The 22 design rules. Each one protects the shared design from styles that bypass it.
    A rule gets the text of one file and returns the places that break it. */
 const COLOR = /#[0-9a-f]{3,8}\b(?![\w-])|\b(?:rgb|hsl|oklch|oklab|lab|lch|color)a?\(/i;
 const NAMED_COLOR = /(?:^|[\s:,(])(?:red|blue|green|black|white|gray|grey|orange|yellow|purple|pink)(?=[\s;,)]|$)/i;
@@ -75,4 +75,6 @@ export const RULES = [
     find: all(/<svg\b/g) },
   { id: 'code-own-grid', on: 'pages', why: 'Record lists use the shared table', plant: 'const x = <table role="grid" />;',
     find: all(/role="grid"/g) },
+  { id: 'no-underline', on: 'any', why: 'Nothing in Lozema is underlined, also not under the pointer', plant: '.a:hover{text-decoration:underline}',
+    find: all(/text-decoration(?:-line)?\s*:[^;}"']*\bunderline\b|textDecoration(?:Line)?\s*[:=]\s*["'`][^"'`]*\bunderline\b|(?<!\.)\btext-decoration-underline\b|<u(?=[\s>])/gi) },
 ];
