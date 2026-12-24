@@ -391,7 +391,7 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
   test('the search also finds what other people call a component', async () => {
     const page = await browser.newPage({ viewport: { width: 1300, height: 800 } });
     await page.goto(`${server.url}/${lang}/index.html`);
-    for (const [typed, name] of [['dropdown', 'Select'], ['modal', 'Dialog'], ['snackbar', 'Toasts'], ['grid', 'QueryBar'], ['LZ-ACT-10', 'RowActions'], ['منسدل', 'Select'], ['مودال', 'Dialog']] as const) {
+    for (const [typed, name] of [['dropdown', 'Select'], ['modal', 'Dialog'], ['snackbar', 'Toasts'], ['grid', 'DataGrid'], ['query bar', 'QueryBar'], ['LZ-ACT-10', 'RowActions'], ['منسدل', 'Select'], ['مودال', 'Dialog']] as const) {
       await page.keyboard.press('Control+k');
       await page.getByRole('combobox').fill(typed);
       await page.locator(`[role="option"][href$="${name}.html"], [role="option"] [href$="${name}.html"], [role="option"]`).first().waitFor();

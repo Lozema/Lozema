@@ -5,9 +5,10 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { liveCells } from '../../Shared/liveCells.tsx';
 import { usePasswordAgain } from '../../Shared/passwordAgain.tsx';
-import { ListColumnFilters, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
+import { ListColumnFilters, ListLook, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
+import { layoutOf } from '../../Shared/keepLayout.ts';
 import { ask, inPage, pageData, say } from '../../Shared/page.tsx';
 import { NO_FILTERS, personFields, readFilters, writeFilters, type Filters, type PageData, type Person, type Role } from '../people.ts';
 import { PeopleGrid, personTitle } from './PeopleGrid.tsx';
@@ -22,7 +23,7 @@ const PersonPanel = lazy(() => import('./PersonPanel.tsx'));
 /** Set by React below. The grid of the framework calls it. */
 const heard: { open?: (id: number) => void } = {};
 const { place, Cells } = liveCells<Person>();
-const grid = new PeopleGrid({ element: '#list', filters: initial, onOpen: id => heard.open?.(id), actions: place });
+const grid = new PeopleGrid({ element: '#list', filters: initial, layout: layoutOf('people', page.Views!.Layout), onOpen: id => heard.open?.(id), actions: place });
 grid.prepare(initial, opening.sort);
 gridPageInit(grid);
 
@@ -61,6 +62,7 @@ function PeopleTop({ roles }: { roles: readonly Role[] }) {
         onClear={() => change(NO_FILTERS)} tools={(
           <>
             <ListViews list="people" data={page.Views!} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address))} onView={(id, shown) => void openView(id, shown)} />
+            <ListLook grid={grid} title="DisplayName" />
             <Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('AddPerson')}</Button>
           </>
         )}>

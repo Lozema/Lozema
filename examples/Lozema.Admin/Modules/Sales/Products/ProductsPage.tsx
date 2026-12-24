@@ -5,11 +5,12 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../../Shared/ExportMenu.tsx';
 import { NOTHING } from '../../Shared/conditions.ts';
+import { layoutOf } from '../../Shared/keepLayout.ts';
 import { ask, inPage, pageData, reader, say } from '../../Shared/page.tsx';
-import { ListColumnFilters, ListGroups, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
+import { ListColumnFilters, ListGroups, ListLook, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
-import { ProductsGrid, productTitle } from './ProductsGrid.tsx';
+import { ProductsGrid, productTitle, type Chosen } from './ProductsGrid.tsx';
 import { GROUPS, productFields, readFilters, writeFilters, type Filters } from './productFilters.ts';
 import { nameIn, type Category, type PageData, type Product } from './products.ts';
 
@@ -21,13 +22,13 @@ const fields = productFields(productTitle, page, categories, reader.language);
 const groupColumns = GROUPS.map(id => ({ id, title: productTitle(id) }));
 const filtersIn = (address: string) => withAsked(readFilters(address, page), fields);
 const initial = await filtersIn(opening.address);
-/* Loaded with the first product that is chosen. */
+/* Loaded beside the list. It also hears a right press on a row. */
 const ChosenProducts = lazy(() => import('./ChosenProducts.tsx'));
 const ProductImport = lazy(() => import('./ProductImport.tsx'));
 const ProductPanel = lazy(() => import('./ProductPanel.tsx'));
 /** Set by React below. The grid of the framework calls them. */
-const heard: { open?: (product: Product) => void; select?: (count: number) => void } = {};
-const grid = new ProductsGrid({ element: '#products', page, filters: initial, onOpen: product => heard.open?.(product), onSelect: count => heard.select?.(count) });
+const heard: { open?: (product: Product) => void; select?: (chosen: Chosen) => void } = {};
+const grid = new ProductsGrid({ element: '#products', page, filters: initial, layout: layoutOf('products', page.Views!.Layout), onOpen: product => heard.open?.(product), onSelect: chosen => heard.select?.(chosen) });
 grid.prepare(initial, opening.sort);
 /* On a phone each product is a card, and the line of a group would be as high as one. */
 const isWide = !grid.isPhone;
@@ -36,16 +37,12 @@ gridPageInit(grid);
 
 function ProductsTop() {
   const [filters, setFilters] = useState(initial);
-  const [count, setCount] = useState(0);
-  const [hasChosen, setHasChosen] = useState(false);
+  const [chosen, setChosen] = useState<Chosen>({ count: 0, onPage: 0 });
   const [isImporting, setImporting] = useState(false);
   const [opened, setOpened] = useState<number | null>(null);
   useEffect(() => {
     heard.open = product => setOpened(product.ProductId);
-    heard.select = chosen => {
-      setCount(chosen);
-      if (chosen) setHasChosen(true);
-    };
+    heard.select = setChosen;
   }, []);
   const { view, sort, setSort, keep } = useViews(grid, opening);
   const change = (part: Partial<Filters>) => {
@@ -74,7 +71,8 @@ function ProductsTop() {
           <>
             {isWide ? <ListGroups columns={groupColumns} value={filters.groups} onChange={groups => change({ groups })} /> : null}
             <ListViews list="products" data={page.Views!} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, page))} onView={(id, shown) => void openView(id, shown)} />
-            <ExportMenu service="Sales/Product/Export" request={() => grid.exportRequest()} />
+            <ListLook grid={grid} title={reader.language === 'en' ? 'EnglishName' : 'ArabicName'} />
+            <ExportMenu service="Sales/Product/Export" request={() => grid.exportRequest()} grid={grid} {...(page.MayEdit || page.MayDelete ? { chosen: () => grid.chosen } : {})} />
             {page.ImportFields ? <Button onClick={() => setImporting(true)}><Icon name="upload" />{say('Site.Products.Import')}</Button> : null}
             {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
           </>
@@ -83,7 +81,7 @@ function ProductsTop() {
         <Field label={say('Db.Sales.Product.Status')}><Select items={list(page.Statuses)} value={filters.status} placeholder={say('Site.Products.AllStatuses')} onChange={status => change({ status })} /></Field>
         <Field label={say('Site.Products.Stock')}><Select items={list(page.StockStates)} value={filters.stock} placeholder={say('Site.Products.AllStock')} onChange={stock => change({ stock })} /></Field>
       </FilterBar>
-      {hasChosen ? <Suspense><ChosenProducts page={page} grid={grid} count={count} /></Suspense> : null}
+      {page.MayEdit || page.MayDelete ? <Suspense><ChosenProducts page={page} grid={grid} chosen={chosen} onOpen={product => setOpened(product.ProductId)} /></Suspense> : null}
       {isImporting ? <Suspense><ProductImport fields={page.ImportFields!} onSaved={() => grid.refresh()} onClose={() => setImporting(false)} /></Suspense> : null}
       {opened === null ? null : <Suspense><ProductPanel key={opened} page={page} id={opened} onClose={() => setOpened(null)} /></Suspense>}
       <ListColumnFilters grid={grid} fields={fields} asked={filters.asked} onChange={change} />
