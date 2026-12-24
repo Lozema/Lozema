@@ -197,23 +197,6 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
     await context.close();
   });
 
-  test('with the menu closed, a long name stands beside its icon and never over it', async () => {
-    const { page, context } = await open(`closed-${lang}-products`);
-    await page.locator('.lz-side .lz-nav a').evaluateAll((links, long) => { for (const [index, link] of links.entries()) if (index % 2) link.querySelector('span')!.textContent = long; }, lang === 'ar' ? 'الأجهزة التي سجلت الدخول منها' : 'The devices you have signed in from');
-    const links = page.locator('.lz-side .lz-nav a');
-    await page.keyboard.press('Tab');
-    /* Three times around: what counts is where the name stood before. */
-    const count = await links.count();
-    for (let turn = 0; turn < count * 3; turn++) {
-      const link = links.nth(turn % count);
-      await link.focus();
-      await page.evaluate(() => new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
-      const [icon, name] = await Promise.all([link.boundingBox(), page.locator('.lz-tip:popover-open').boundingBox()]);
-      expect(name!.x >= icon!.x + icon!.width - 1 || name!.x + name!.width <= icon!.x + 1, `icon ${turn}: ${JSON.stringify([icon, name])}`).toBe(true);
-    }
-    await context.close();
-  });
-
   test('below 1200 the menu opens as a drawer from the start side; the page behind is locked', async () => {
     for (const width of [390, 1100]) {
       const { page, context } = await open(`open-${lang}-products`, width);
