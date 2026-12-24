@@ -1,4 +1,5 @@
 using System.Data;
+using Lozema.Admin.Audit;
 
 namespace Lozema.Admin.Tasks;
 
@@ -21,8 +22,10 @@ public sealed class ChecklistTemplate
     public List<ChecklistTemplateItem> Items { get; set; } = [];
 }
 
-public sealed class ChecklistTemplates(TaskParts parts, ITextLocalizer texts)
+public sealed class ChecklistTemplates(TaskParts parts, AuditLog log, ITextLocalizer texts)
 {
+    /// <summary>In the audit log.</summary>
+    public const string RecordType = "Tasks.ChecklistTemplate";
     private const int MostTemplates = 500;
 
     private sealed class StoredItem
@@ -70,9 +73,10 @@ public sealed class ChecklistTemplates(TaskParts parts, ITextLocalizer texts)
         }
         if (!actor.Has(TaskPermissions.Create) || (wish.IsShared && !actor.Has(ChecklistPermissions.Templates)))
             throw parts.Refuse("AccessDenied", nameof(wish.IsShared), TaskRuleTexts.NoRight);
+        ChecklistTemplate? before = null;
         if (templateId is int id)
         {
-            var before = Locked(connection, actor, id);
+            before = Locked(connection, actor, id);
             if (version is null)
                 throw new ValidationError("Required", "Version", "Version is needed.");
             if (version != before.Version)
@@ -85,6 +89,7 @@ public sealed class ChecklistTemplates(TaskParts parts, ITextLocalizer texts)
         connection.Execute("""
             INSERT INTO "ChecklistTemplateItems" ("TemplateId", "Position", "Title", "IsRequired") SELECT @id, place, title, required FROM unnest(@titles, @needed) WITH ORDINALITY i (title, required, place)
             """, new { id, titles = wish.Items.Select(item => item.Title!).ToArray(), needed = wish.Items.Select(item => item.IsRequired).ToArray() });
+        Log(connection, before is null ? AuditActions.Insert : AuditActions.Update, id, before, new() { Name = name, IsShared = wish.IsShared, Items = wish.Items });
         return id;
     }
 
@@ -92,8 +97,25 @@ public sealed class ChecklistTemplates(TaskParts parts, ITextLocalizer texts)
     public void Remove(IUnitOfWork uow, TaskActor actor, int templateId)
     {
         ArgumentNullException.ThrowIfNull(uow);
-        Locked(uow.Connection, actor, templateId);
+        var before = Locked(uow.Connection, actor, templateId);
         uow.Connection.Execute("""DELETE FROM "ChecklistTemplates" WHERE "TemplateId" = @templateId""", new { templateId });
+        Log(uow.Connection, AuditActions.Delete, templateId, before, null);
+    }
+
+    /// <summary>Of one that others use or used. The list of one person alone is nobody else's business.</summary>
+    private void Log(IDbConnection connection, string action, int templateId, ChecklistTemplate? before, ChecklistTemplate? after)
+    {
+        if (before?.IsShared != true && after?.IsShared != true)
+            return;
+        var changes = new (string Field, object? Old, object? New)[]
+        {
+            (nameof(AuditFieldTexts.ReadyListName), before?.Name, after?.Name),
+            (nameof(AuditFieldTexts.ReadyListShared), before?.IsShared, after?.IsShared),
+            (nameof(AuditFieldTexts.CheckItem), Lines(before), Lines(after)),
+        };
+        log.Write(connection, action, RecordType, templateId, (after ?? before)!.Name, changes.Where(change => !Equals(change.Old, change.New)).Select(change => new FieldChange { Field = change.Field, Old = change.Old, New = change.New }));
+
+        static string? Lines(ChecklistTemplate? list) => list is null ? null : string.Join("\n", list.Items.Select(item => item.IsRequired ? $"{item.Title} (!)" : item.Title));
     }
 
     private ChecklistTemplate Locked(IDbConnection connection, TaskActor actor, int templateId)

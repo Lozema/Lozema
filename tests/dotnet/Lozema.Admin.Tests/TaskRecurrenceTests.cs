@@ -260,6 +260,56 @@ public sealed class TaskRecurrenceTests(AdminServer server) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task One_that_was_made_narrower_gives_its_checklist_to_nobody()
+    {
+        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        using var omar = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        var project = await mona.ProjectAsync(new { Visibility = "private", Members = new[] { new { omar.UserId, Role = "member" } } });
+        var first = await mona.AddAsync(new { Title = "أسبوعية", ProjectId = project, DueDate = "2027-01-03" });
+        await ItemAsync(first, "للجميع", omar.UserId);
+        await SaveAsync(mona, first, new { Unit = "week" });
+        Assert.Equal(1, await RunAsync("2027-01-10T12:00:00Z"));
+        var second = (await SeriesAsync(first))[1].TaskId;
+        await mona.ChangeAsync(second, new { Visibility = "private" });
+        await ItemAsync(second, "سر", null);
+
+        Assert.Equal(1, await RunAsync("2027-01-17T12:00:00Z"));
+        var third = (await SeriesAsync(first))[2].TaskId;
+        Assert.Equal([("للجميع", omar.UserId)], await ItemsAsync(omar, third));
+
+        // Omar leaves the project: his item stays and belongs to nobody.
+        await server.WriteAsync($"""DELETE FROM "ProjectMembers" WHERE "ProjectId" = {project} AND "UserId" = {omar.UserId}""");
+        Assert.Equal(1, await RunAsync("2027-01-24T12:00:00Z"));
+        Assert.Equal([("للجميع", null)], await ItemsAsync(mona, (await SeriesAsync(first))[3].TaskId));
+
+        async Task ItemAsync(int task, string title, int? person)
+        {
+            var list = (await mona.OkAsync("Checklist/Add", new { TaskId = task, Name = "قائمة", RequestId = Guid.NewGuid() })).GetProperty("Id").GetInt32();
+            await mona.OkAsync("Checklist/AddItem", new { ChecklistId = list, RequestId = Guid.NewGuid(), Item = new { Title = title, AssigneeId = person } });
+        }
+
+        static async Task<List<(string, int?)>> ItemsAsync(TaskPerson person, int task) =>
+            [.. (await person.OkAsync("Checklist/Of", new { TaskId = task })).GetProperty("Checklists").EnumerateArray().SelectMany(list => list.GetProperty("Items").EnumerateArray())
+                .Select(item => (item.GetProperty("Title").GetString()!, item.TryGetProperty("AssigneeId", out var id) && id.ValueKind == JsonValueKind.Number ? id.GetInt32() : (int?)null))];
+    }
+
+    [Fact]
+    public async Task A_broken_series_does_not_stop_the_others()
+    {
+        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        var broken = await mona.AddAsync(new { Title = "تالفة", DueDate = "2027-01-03" });
+        var sound = await mona.AddAsync(new { Title = "سليمة", DueDate = "2027-01-03" });
+        await SaveAsync(mona, broken, new { Unit = "day" });
+        await SaveAsync(mona, sound, new { Unit = "day" });
+        // Not what the code reads: a list in place of the task.
+        await server.WriteAsync($"""UPDATE "TaskSeries" SET "Template" = '[]' WHERE "SeriesId" = (SELECT "SeriesId" FROM "TaskOccurrences" WHERE "TaskId" = {broken})""");
+        Assert.Equal(1, await RunAsync("2027-01-04T12:00:00Z"));
+        Assert.Equal(2, (await SeriesAsync(sound)).Count);
+        Assert.Single(await SeriesAsync(broken));
+        Assert.Equal("Exception", await server.Database.ReadAsync<string>($"""SELECT "Problem" FROM "TaskSeries" WHERE "SeriesId" = (SELECT "SeriesId" FROM "TaskOccurrences" WHERE "TaskId" = {broken})"""));
+    }
+
+    [Fact]
     public async Task What_is_not_allowed_is_refused_and_strangers_learn_nothing()
     {
         using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);

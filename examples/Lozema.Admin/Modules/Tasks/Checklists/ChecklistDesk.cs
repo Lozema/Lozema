@@ -188,8 +188,8 @@ public sealed class ChecklistDesk(TaskParts parts, TaskActors actors, ITextLocal
             """, new { target, order = order.ToArray() });
     }
 
-    /// <summary>A copy of every list, with nothing done, for the next task of a series.</summary>
-    internal static void Copy(IDbConnection connection, int fromTaskId, int toTaskId)
+    /// <summary>A copy of every list, with nothing done, for the next task of a series. An item of somebody who does not see the new task belongs to nobody.</summary>
+    internal static void Copy(IDbConnection connection, TaskActors actors, int fromTaskId, int toTaskId)
     {
         foreach (var list in Read(connection, fromTaskId))
         {
@@ -200,6 +200,19 @@ public sealed class ChecklistDesk(TaskParts parts, TaskActors actors, ITextLocal
                 INSERT INTO "TaskCheckItems" ("ChecklistId", "Title", "IsRequired", "AssigneeId", "Position") SELECT @id, "Title", "IsRequired", "AssigneeId", "Position" FROM "TaskCheckItems" WHERE "ChecklistId" = @ChecklistId
                 """, new { id, list.ChecklistId });
         }
+        var strangers = connection.Query<int>("""SELECT DISTINCT i."AssigneeId" FROM "TaskCheckItems" i JOIN "TaskChecklists" l USING ("ChecklistId") WHERE l."TaskId" = @toTaskId AND i."AssigneeId" IS NOT NULL""", new { toTaskId })
+            .ToList().Where(person => NameOf(connection, person) is null || !MaySee(connection, actors, person, toTaskId)).ToArray();
+        if (strangers.Length > 0)
+            connection.Execute("""UPDATE "TaskCheckItems" SET "AssigneeId" = NULL WHERE "AssigneeId" = ANY(@strangers) AND "ChecklistId" IN (SELECT "ChecklistId" FROM "TaskChecklists" WHERE "TaskId" = @toTaskId)""", new { strangers, toTaskId });
+    }
+
+    /// <summary>Null for somebody who is not there any more.</summary>
+    private static string? NameOf(IDbConnection connection, int person) => connection.Query<string>("""SELECT "DisplayName" FROM "Users" WHERE "UserId" = @person AND "IsActive" = 1""", new { person }).FirstOrDefault();
+
+    private static bool MaySee(IDbConnection connection, TaskActors actors, int person, int taskId)
+    {
+        var other = actors.Of(connection, person);
+        return other.Has(TaskPermissions.View) && TaskAccess.RightsTo(connection, other, [taskId]).ContainsKey(taskId);
     }
 
     /// <summary>A new list with the items of a ready one.</summary>
@@ -248,10 +261,9 @@ public sealed class ChecklistDesk(TaskParts parts, TaskActors actors, ITextLocal
             return;
         if (person != actor.UserId && !actor.Has(TaskPermissions.Assign))
             throw parts.Refuse("AccessDenied", nameof(CheckItemWish.AssigneeId), TaskRuleTexts.MayNotAssign);
-        var name = connection.Query<string>("""SELECT "DisplayName" FROM "Users" WHERE "UserId" = @person AND "IsActive" = 1""", new { person }).FirstOrDefault() ?? throw parts.Refuse("NoSuchPerson", nameof(CheckItemWish.AssigneeId), TaskRuleTexts.NoSuchPerson);
+        var name = NameOf(connection, person) ?? throw parts.Refuse("NoSuchPerson", nameof(CheckItemWish.AssigneeId), TaskRuleTexts.NoSuchPerson);
         // An item opens no task: whoever gets one must see the task already.
-        var other = actors.Of(connection, person);
-        if (!other.Has(TaskPermissions.View) || !TaskAccess.RightsTo(connection, other, [task.TaskId!.Value]).ContainsKey(task.TaskId.Value))
+        if (!MaySee(connection, actors, person, task.TaskId!.Value))
             throw parts.Refuse("PersonCannotOpen", nameof(CheckItemWish.AssigneeId), ChecklistTexts.CannotSee, name);
     }
 

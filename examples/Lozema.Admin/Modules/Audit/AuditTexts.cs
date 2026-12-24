@@ -106,6 +106,9 @@ public static class AuditFieldTexts
     public static readonly LocalText OpenSubtasks = "الإكمال مع مهام فرعية مفتوحة";
     public static readonly LocalText Checklist = "قائمة التحقق";
     public static readonly LocalText CheckItem = "بند في قائمة التحقق";
+    public static readonly LocalText ReadyList = "قائمة تحقق جاهزة";
+    public static readonly LocalText ReadyListName = "اسم القائمة";
+    public static readonly LocalText ReadyListShared = "متاحة للجميع";
     public static readonly LocalText CheckItemDone = "بند مكتمل";
     public static readonly LocalText WaitsFor = "تنتظر مهمة";
     public static readonly LocalText Recurrence = "التكرار";

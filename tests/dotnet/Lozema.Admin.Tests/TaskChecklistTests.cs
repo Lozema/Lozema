@@ -141,6 +141,9 @@ public sealed class TaskChecklistTests(AdminServer server)
         await keeper.OkAsync("Checklist/SaveTemplate", new { TemplateId = shared, Version = 1, Entity = new { Name = "أخرى", IsShared = true, Items = items[..1] } });
         Assert.Equal("ConcurrencyConflict", await keeper.RefusedAsync("Checklist/SaveTemplate", new { TemplateId = shared, Version = 1, Entity = new { Name = "x", IsShared = true, Items = items } }));
         await keeper.OkAsync("Checklist/RemoveTemplate", new { TemplateId = shared });
+        // Shared ones stand in the audit log, and the one of a single person does not.
+        Assert.Equal("Insert Update Delete", await server.Database.ReadAsync<string>($"""SELECT string_agg("Action", ' ' ORDER BY "AuditEntryId") FROM "AuditEntries" WHERE "RecordType" = '{ChecklistTemplates.RecordType}' AND "RecordId" = '{shared}'"""));
+        Assert.Equal(0, await server.Database.ReadAsync<int>($"""SELECT count(*)::int FROM "AuditEntries" WHERE "RecordType" = '{ChecklistTemplates.RecordType}' AND "RecordId" = '{own}'"""));
         // What was made from it stays as it was.
         var list = Assert.Single((await omar.OkAsync("Checklist/Of", new { TaskId = task })).GetProperty("Checklists").EnumerateArray());
         Assert.Equal("للجميع", list.GetProperty("Name").GetString());

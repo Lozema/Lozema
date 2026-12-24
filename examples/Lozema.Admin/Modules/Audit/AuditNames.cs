@@ -47,6 +47,7 @@ public sealed class AuditNamesReader(ITypeSource types, IPermissionKeyLister rig
             .Select(row => KeyValuePair.Create(row.GetFields().RowIdentifier, NamesOf(row)))
             // The tables of modules are not known to the framework, so they have no row type.
             .Append(new(AdminModuleHost.RecordType, new() { Name = AuditFieldTexts.Module.ToString(texts), Fields = new Dictionary<string, string>(), Values = new Dictionary<string, IReadOnlyDictionary<string, string>>() }))
+            .Append(new(Tasks.ChecklistTemplates.RecordType, new() { Name = AuditFieldTexts.ReadyList.ToString(texts), Fields = new Dictionary<string, string>(), Values = new Dictionary<string, IReadOnlyDictionary<string, string>>() }))
             .ToDictionary();
         // A hold names a type of records by its key.
         names[AuditHoldRow.Fields.RowIdentifier].Values[nameof(AuditHoldRow.RecordType)] = names.ToDictionary(type => type.Key, type => type.Value.Name);

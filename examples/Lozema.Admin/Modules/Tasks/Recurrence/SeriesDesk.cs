@@ -328,10 +328,30 @@ public sealed class SeriesDesk(TaskDesk desk, TaskActors actors, TaskParts parts
             field.AsObject(task, field.AsObject(series.Template.Task));
         var id = desk.Create(uow, actor, task);
         connection.Execute("""UPDATE "TaskOccurrences" SET "TaskId" = @id WHERE "SeriesId" = @SeriesId AND "Day" = @Day""", new { id, series.SeriesId, planned.Day });
-        // Its checklists come from the latest one that has not been removed.
-        if (connection.Query<int?>("""SELECT "TaskId" FROM "TaskOccurrences" WHERE "SeriesId" = @SeriesId AND "Day" < @Day AND "TaskId" IS NOT NULL ORDER BY "Day" DESC LIMIT 1""", new { series.SeriesId, planned.Day }).FirstOrDefault() is int from)
-            ChecklistDesk.Copy(connection, from, id);
+        if (ListsFrom(connection, series, planned, id) is int from)
+            ChecklistDesk.Copy(connection, actors, from, id);
         return id;
+    }
+
+    /// <summary>
+    /// The latest one before it whose checklists everybody who sees the new task may see too. Somebody can make a single one narrower than its
+    /// series and write into it what the others must not read.
+    /// </summary>
+    private int? ListsFrom(IDbConnection connection, TaskSeries series, PlannedOccurrence planned, int taskId)
+    {
+        const int Most = 20;
+        var earlier = connection.Query<int>($"""
+            SELECT t."TaskId" FROM "TaskOccurrences" o JOIN "Tasks" t USING ("TaskId") JOIN "Tasks" n ON n."TaskId" = @taskId
+            WHERE o."SeriesId" = @SeriesId AND o."Day" < @Day AND (n."Visibility" IN ('{TaskVisibility.Private}', '{TaskVisibility.People}') OR t."Visibility" = '{TaskVisibility.Company}'
+                OR (t."Visibility" = n."Visibility" AND t."ProjectId" IS NOT DISTINCT FROM n."ProjectId" AND t."TeamId" IS NOT DISTINCT FROM n."TeamId"))
+            ORDER BY o."Day" DESC LIMIT {Most}
+            """, new { taskId, series.SeriesId, planned.Day }).ToList();
+        if (earlier.Count == 0)
+            return null;
+        var seen = connection.Query<int>("""
+            SELECT "OwnerId" FROM "Tasks" WHERE "TaskId" = @taskId UNION SELECT "AssigneeId" FROM "Tasks" WHERE "TaskId" = @taskId AND "AssigneeId" IS NOT NULL UNION SELECT "UserId" FROM "TaskPeople" WHERE "TaskId" = @taskId
+            """, new { taskId }).ToList().Select(person => TaskAccess.RightsTo(connection, actors.Of(connection, person), earlier)).ToList();
+        return earlier.Where(one => seen.TrueForAll(rights => rights.ContainsKey(one))).Select(one => (int?)one).FirstOrDefault();
     }
 
     private static SeriesTemplate TemplateOf(TaskRow task)
