@@ -65,6 +65,7 @@ export const SCENES: Scene[] = [
   { name: 'tasks-templates', address: '/tasks/templates' },
   { name: 'tasks-reports', address: '/tasks/reports' },
   { name: 'tasks-settings', address: '/tasks/settings' },
+  { name: 'tasks-workload', address: '/tasks/workload' },
   { name: 'refunds', address: '/refunds' },
   { name: 'reports', address: '/reports' },
   { name: 'reports-explore', address: '/reports?report=Explore&measure=Total&by=Month&split=Payment' },

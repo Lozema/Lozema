@@ -56,6 +56,7 @@ public static class MainMenu
         new(TaskTexts.Section, TemplatePageTexts.Title, "copy", TemplatePages.Address, TaskPermissions.View, "قالب نموذج تكرار checklist repeat copy model"),
         new(TaskTexts.Section, ReportPageTexts.Title, "chart", ReportPages.Address, TaskReportPermissions.View, "تقرير إنجاز تأخير توزيع العمل المتبقي زمن completion overdue workload burndown burnup cycle lead time"),
         new(TaskTexts.Section, TaskSettingPageTexts.Title, "gear", TaskSettingPages.Address, TaskPermissions.Settings, "سير العمل حالات تصنيفات حقول خطوات workflow statuses categories custom fields steps"),
+        new(TaskTexts.Section, WorkloadTexts.Title, "users", TaskPages.Workload, TimePermissions.Workload, "توزيع العمل طاقة الفريق ضغط ساعات متاحة capacity planning team load"),
         new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View, "أصناف سلع مخزون بضاعة items goods stock catalog inventory"),
         new(ShellTexts.Sales, CategoryTexts.Title, "list", "~/categories", ProductPermissions.View, "تصنيفات أقسام مجموعات شجرة categories groups tree hierarchy"),
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View, "مبيعات عملاء فواتير شحن sales customers purchases shipping"),

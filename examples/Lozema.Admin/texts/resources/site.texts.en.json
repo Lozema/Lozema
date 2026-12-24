@@ -617,7 +617,8 @@
     "Tasks:ChecklistTemplates": "Share saved checklists with everybody and change them",
     "TaskTime:": "Time spent on tasks",
     "TaskTime:Review": "See and approve the time of the teams they lead",
-    "TaskTime:Correct": "Correct time of others that was handed in or approved"
+    "TaskTime:Correct": "Correct time of others that was handed in or approved",
+    "TaskTime:Workload": "See the planned work of the teams they lead"
   },
   "Site": {
     "Account": {
@@ -4032,6 +4033,35 @@
       "Hours": "{0} h",
       "LeftOut": "Columns or lanes that found no room: {0}",
       "LeftOutText": "Narrow the search to see them."
+    },
+    "TaskWorkload": {
+      "Title": "Workload",
+      "About": "Work left from the estimates of open tasks, spread evenly over the work days until they are due. Private tasks do not count.",
+      "Views": "View",
+      "Weeks": "Eight weeks",
+      "Days": "Days of a week",
+      "Team": "Team",
+      "AllTeams": "Everybody I follow",
+      "Before": "Earlier",
+      "After": "Later",
+      "Now": "Current period",
+      "Person": "Person",
+      "Capacity": "Available to each person",
+      "Over": "{0} too much",
+      "Of": "of {0}",
+      "Hidden": "{0} of it for tasks you may not see",
+      "Undated": "No due date: {0}",
+      "NoEstimate": "No estimate: {0}",
+      "ShowTasks": "Tasks of {0}",
+      "Planned": "In this period",
+      "Left": "Left in all",
+      "Unestimated": "No estimate",
+      "NoTasks": "There is no open task that you may see.",
+      "Nobody": "Nobody here",
+      "NobodyText": "The members of the teams you lead are shown here.",
+      "More": "The first {0} people are shown. Choose a team for a shorter list.",
+      "NotLoaded": "The workload did not load.",
+      "Again": "Try again"
     }
   },
   "Enums": {

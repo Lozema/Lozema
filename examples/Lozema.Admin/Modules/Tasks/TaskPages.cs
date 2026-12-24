@@ -24,12 +24,12 @@ public sealed class TaskPageModel
 [PageAuthorize(TaskPermissions.View)]
 public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer texts, ISqlConnections connections, TaskPages.Data data) : Controller
 {
-    public const string Overview = "~/tasks", Mine = "~/tasks/mine", Time = "~/tasks/time";
+    public const string Overview = "~/tasks", Mine = "~/tasks/mine", Time = "~/tasks/time", Workload = "~/tasks/workload";
 
     private static readonly string[] Known =
     [
         TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditTeam, TaskPermissions.EditProject, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore, TaskPermissions.Delete,
-        TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TaskPermissions.Settings, TaskPermissions.All, TimePermissions.Review, TimePermissions.Correct,
+        TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TaskPermissions.Settings, TaskPermissions.All, TimePermissions.Review, TimePermissions.Correct, TimePermissions.Workload,
     ];
 
     [HttpGet(Overview)]
@@ -40,6 +40,9 @@ public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer t
 
     [HttpGet(Time)]
     public IActionResult Hours() => View("~/Modules/Tasks/Time/TimePage.cshtml", data.Model());
+
+    [HttpGet(Workload), PageAuthorize(TimePermissions.Workload)]
+    public IActionResult Planned() => View("~/Modules/Tasks/Workload/WorkloadPage.cshtml", data.Model());
 
     /// <summary>The same answer for a task that does not exist and one that the person may not see.</summary>
     [HttpGet("~/tasks/{id:int}")]

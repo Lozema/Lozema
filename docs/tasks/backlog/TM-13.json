@@ -100,22 +100,27 @@
         "examples/Lozema.Admin/Modules/Tasks/Workload/"
       ],
       "required_tests": [
-        "tests/dotnet/Lozema.Admin.Tests/TaskWorkloadTests.cs"
+        "tests/dotnet/Lozema.Admin.Tests/TaskWorkloadTests.cs",
+        "tests/app/tasks-workload.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "`TaskWorkloadTests.cs`: 4 tests on PostgreSQL 18, 2026-12-24",
+        "`tasks-workload.test.ts`: 2 tests in Chromium, 2026-12-24"
+      ],
       "limitations": [
-        "The page is built and tested outside the repository, see paused.md"
+        "Everybody has the work time of the company: no part-time hours and no personal leave",
+        "Private tasks are left out, so a sum can be too low"
       ]
     }
   ]

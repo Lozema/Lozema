@@ -232,6 +232,15 @@ The others name a wrong field: `TitleNeeded`, `NameNeeded`, `NameTaken`, `CodeTa
 
 `Entity` has `TaskId`, `Day`, `Minutes` (1 to 1,440), `Note` and `IsBillable`.
 
+## Planned work: `Workload/…`
+
+Both need `TaskTime:Workload`.
+
+| Service | Request | Answer |
+|---|---|---|
+| `List` | `TimeZone`, `From` (two years at most from today), `ByDay`, `TeamId` | `Columns` with `First`, `Last`, `Capacity` in minutes: eight weeks, or seven days. `People` by name with `Planned` for each column, `Hidden`, `Undated`, `NoEstimate`. `Teams`, `HasMore` after 300 people |
+| `Of` | The same and `UserId` | `Tasks` of that person that the reader may see, with `Planned` in the columns and `Left` |
+
 ## Personal marks, `Services/Tasks/Mark/…`
 
 They change no task and no version. A task that the person may not see answers `EntityNotFound`.

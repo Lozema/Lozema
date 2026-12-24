@@ -10,6 +10,7 @@ Delivered is not verified. A line is ticked only by somebody who did it there, w
 | `/tasks/mine`: a new task with Alt+N, completing it and undoing that | | |
 | `/tasks/{id}`: changing a field in both layouts, and saving in two windows at once | | |
 | `/tasks/time`: start the timer, close the browser, open it again, stop it | | |
+| `/tasks/workload`: with an account that leads a team, see the planned work of its people, open one, change the week | | |
 | `/tasks/time`: hand in a week, send it back with another account, hand it in again, approve it | | |
 
 Each phase adds its lines when it is delivered.

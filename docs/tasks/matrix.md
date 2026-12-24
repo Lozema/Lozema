@@ -6,15 +6,15 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 68 | 73 |
-| Frontend implemented | 47 | 56 |
-| Backend implemented | 57 | 63 |
-| Database integrated | 48 | 51 |
-| Automated tests passed | 58 | 69 |
+| Designed | 69 | 73 |
+| Frontend implemented | 48 | 56 |
+| Backend implemented | 58 | 63 |
+| Database integrated | 49 | 51 |
+| Automated tests passed | 59 | 69 |
 | Merged into develop | 23 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
-| Human review pending | 47 | |
+| Human review pending | 48 | |
 
 | Task | Designed | Frontend implemented | Backend implemented | Database integrated | Automated tests passed | Merged into develop | Deployed to staging | Verified on staging | Human review pending | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -70,7 +70,7 @@
 | TM-12.3 Critical path and baseline | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-13.1 Timer and time entries | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
 | TM-13.2 Time sheets | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
-| TM-13.3 Workload | · | · | · | · | · | · | · | · | · |  |
+| TM-13.3 Workload | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
 | TM-14.1 Approvals | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
 | TM-14.2 Stand-in | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
 | TM-15.1 Rules and their engine | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181) |

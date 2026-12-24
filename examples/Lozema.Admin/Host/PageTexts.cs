@@ -28,7 +28,7 @@ public sealed class PageTexts(LocalTextPermissionFilter rights) : ILocalTextPerm
     public static readonly IReadOnlyList<string> OnlyForTasks =
     [
         "Approvals", "OwnFieldPage", "ProjectPage", "RecordTasks", "SubtaskRule", "TaskBoard", "TaskCalendar", "TaskChecklists", "TaskComments", "TaskCompany", "TaskDependencies", "TaskFiles", "TaskList",
-        "TaskNotices", "TaskOverview", "TaskPage", "TaskRecurrence", "TaskReminders", "TaskReportPage", "TaskRulesPage", "TaskSettingPage", "TaskSubtasks", "TaskTime", "TaskTimeline", "Tasks",
+        "TaskNotices", "TaskOverview", "TaskPage", "TaskRecurrence", "TaskReminders", "TaskReportPage", "TaskRulesPage", "TaskSettingPage", "TaskSubtasks", "TaskTime", "TaskTimeline", "TaskWorkload", "Tasks",
         "TeamPage", "TemplatePage", "WorkDaysForm",
     ];
 

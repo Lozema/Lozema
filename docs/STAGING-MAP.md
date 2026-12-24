@@ -34,6 +34,7 @@ The component library and the theme editor stand beside the application, behind 
 | All tasks | [/tasks/all](https://staging.lozema.com/tasks/all) | `Tasks:View` | Groups with totals, subtasks, own columns, search with conditions, writing in the row, up to 200 at once, saved views, file |
 | Task board | [/tasks/board](https://staging.lozema.com/tasks/board) | `Tasks:View` | Columns by status or person, lanes, limits, moving with mouse, finger, keys or menu, quick cards |
 | Archive of tasks | [/tasks/archive](https://staging.lozema.com/tasks/archive) | `Tasks:View` | Archived tasks, bringing back, removing for good after a question |
+| Workload | [/tasks/workload](https://staging.lozema.com/tasks/workload) | `TaskTime:Workload` | What is left of the estimates against the work days, for eight weeks or one, with the tasks of each person |
 | Task | /tasks/{id} | `Tasks:View` and the task itself | All fields, activity and related records, both layouts, a warning when somebody else saved first |
 | Approvals | [/approvals](https://staging.lozema.com/approvals) | `Tasks:View` | What waits for the person's decision, and who stands in for them on which days |
 | Automatic rules | [/tasks/automation](https://staging.lozema.com/tasks/automation) | `Tasks:Automate` | Rules with conditions and actions, ready examples, a trial that changes nothing, the history of each rule |

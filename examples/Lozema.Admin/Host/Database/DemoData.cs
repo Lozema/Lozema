@@ -32,7 +32,7 @@ public sealed class DemoData(ISqlConnections connections, IPasswordHashService h
             OrderPermissions.Payments, OrderPermissions.ApproveRefunds, OrderPermissions.CompleteRefunds,
             InventoryPermissions.View, InventoryPermissions.Warehouses, SettingsPermissions.ShareViews,
             TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditTeam, TaskPermissions.EditProject, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore, TaskPermissions.Delete,
-            TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TimePermissions.Review, TimePermissions.Correct],
+            TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams, TimePermissions.Review, TimePermissions.Correct, TimePermissions.Workload],
         [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Stock, OrderPermissions.View, OrderPermissions.All, OrderPermissions.Edit, OrderPermissions.ChangeStatus, OrderPermissions.Returns, InventoryPermissions.View,
             TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditTeam, TaskPermissions.EditProject, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore],
         [ProductPermissions.View, OrderPermissions.View, OrderPermissions.All, TaskPermissions.View],

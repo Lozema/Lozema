@@ -880,17 +880,17 @@ Day and week of a person, handing in, approval and correction.
 
 Planned work of each person against their hours.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-13.1, TM-11.1
 - **Done when:**
   - Needs its own right
   - Hidden work is one sum without titles
   - No order of rank between people
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Workload/`
-- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskWorkloadTests.cs`
+- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskWorkloadTests.cs`, `tests/app/tasks-workload.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** The page is built and tested outside the repository, see paused.md
+- **Evidence:** `TaskWorkloadTests.cs`: 4 tests on PostgreSQL 18, 2026-12-24; `tasks-workload.test.ts`: 2 tests in Chromium, 2026-12-24
+- **Limits:** Everybody has the work time of the company: no part-time hours and no personal leave; Private tasks are left out, so a sum can be too low
 
 ## TM-14 Approvals and delegation
 
