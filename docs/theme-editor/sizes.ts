@@ -162,7 +162,7 @@ export function sizeValue(size: Size, text: string): string | null {
     }
     case 'font': {
       const all = typed.split(',').map(family => family.trim().replace(/^'(.*)'$/, '"$1"'));
-      return all.length <= 12 && all.every(family => FAMILY.test(family)) ? all.join(',') : null;
+      return all.length <= 12 && all.every(family => FAMILY.test(family) && !/^(inherit|initial|unset|revert|revert-layer|default)$/i.test(family)) ? all.join(',') : null;
     }
     case 'shadow': {
       if (typed === 'none') return typed;

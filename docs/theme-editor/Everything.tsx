@@ -1,0 +1,41 @@
+/** @jsxImportSource react */
+/* The page inside the frame of the theme editor: every component of the library once, and each of them works. Whole pages have frames of their own. */
+import { directionOf } from '@lozema/core';
+import { LozemaProvider, Toasts } from '@lozema/react';
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { wordsFor } from '../library/site/content';
+import { dates } from '../library/site/dates';
+import { sampleOf } from '../library/site/example-of';
+import { read, startOf } from '../library/site/trial';
+import { usePages } from './pages';
+
+const follow = (change: () => void) => {
+  window.addEventListener('hashchange', change);
+  return () => window.removeEventListener('hashchange', change);
+};
+export function Everything() {
+  const address = useSyncExternalStore(follow, () => location.hash.slice(1));
+  const { language, theme, density } = read(address, startOf('ar'));
+  const pages = usePages('../../pages.json').filter(page => !page.frame && !page.framework);
+  useLayoutEffect(() => {
+    Object.assign(document.documentElement, { lang: language, dir: directionOf(language) });
+    Object.assign(document.documentElement.dataset, { lzTheme: theme, density });
+  }, [language, theme, density]);
+  /* Some examples take the focus when they are drawn, such as a list of errors. Here none of them may, or the editor would lose it. */
+  const [drawn, setDrawn] = useState('');
+  const state = `${language} ${pages.length}`;
+  useEffect(() => { const frame = requestAnimationFrame(() => setDrawn(state)); return () => cancelAnimationFrame(frame); }, [state]);
+  const t = wordsFor(language, 'usual');
+  return (
+    <LozemaProvider key={language} language={language} dates={dates}>
+      <h1>{t('كل المكونات', 'All components')}</h1>
+      <div className="te-samples" inert={drawn !== state}>
+        {pages.map(({ name, title }) => {
+          const Example = sampleOf(name);
+          return <section key={name} className="lz-card" data-sample={name}><h2>{title[language]}</h2><Example t={t} values={{}} /></section>;
+        })}
+      </div>
+      <Toasts />
+    </LozemaProvider>
+  );
+}

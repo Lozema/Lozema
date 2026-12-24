@@ -57,15 +57,50 @@ const rulesOf = (base: string): { selector: string; body: string; names: string[
   });
 };
 
-/** What each token is written as: a value, or the name of another token. The rules of the theme come last. */
+/** Every rule of the page, with the condition it stands under. */
+const rulesUnder = (list: Iterable<CSSRule>, under = ''): { rule: CSSStyleRule; under: string }[] => [...list].flatMap(rule =>
+  rule instanceof CSSStyleRule ? [{ rule, under }] : rule instanceof CSSMediaRule ? rulesUnder(rule.cssRules, rule.conditionText) : []);
+
+/** What each token is written as in a theme: a value, or the name of another token. A token with several values stands there once for each: `body-line@ar`. */
 export const writtenIn = (base: string): Map<string, string> => {
   const found = new Map<string, string>();
-  const own = `[data-lz-theme="${base}"]`;
-  for (const where of [':root', '[data-lz-theme]', own]) for (const rule of styleRules()) {
-    if (!selectorsOf(rule).includes(where)) continue;
-    for (const name of rule.style) if (name.startsWith('--lozema-')) found.set(name.slice('--lozema-'.length), rule.style.getPropertyValue(name).trim());
-  }
+  const rules = [...document.styleSheets].flatMap(sheet => rulesUnder(sheet.cssRules)).filter(({ under }) => under === '');
+  const read = (where: string, keysOf: (name: string) => readonly string[]) => {
+    for (const { rule } of rules) if (selectorsOf(rule).includes(where)) for (const name of rule.style) {
+      if (name.startsWith('--lozema-')) for (const key of keysOf(name.slice('--lozema-'.length))) found.set(key, rule.style.getPropertyValue(name).trim());
+    }
+  };
+  const every = (name: string) => {
+    const size = sizeOf.get(name);
+    return size?.per ? variantsOf(size).map(variant => keyOf(name, variant)) : [name];
+  };
+  const only = (variant: Variant) => (name: string) => { const size = sizeOf.get(name); return size && variantsOf(size).includes(variant) ? [keyOf(name, variant)] : []; };
+  read(':root', every);
+  read('[data-lz-theme]', every);
+  read(':lang(en)', only('en'));
+  read(':lang(ar)', only('ar'));
+  read(':root:lang(ar)', only('ar'));
+  for (const density of ['regular', 'compact', 'touch'] as const) read(`[data-density="${density}"]`, only(density));
+  read(`[data-lz-theme="${base}"]`, every);
   return found;
+};
+/** The value itself, where a token only names another one. */
+export const plainValue = (key: string, written: ReadonlyMap<string, string>): string => {
+  let value = written.get(key) ?? '';
+  for (let step = 0; step < 8; step++) {
+    const next = /^var\(--lozema-([\w-]+)\)$/.exec(value)?.[1];
+    if (!next) break;
+    value = written.get(next) ?? '';
+  }
+  return value;
+};
+/** The value of every size, as the editor shows it. */
+export const sizesOf = (base: string): Record<string, string> => {
+  const written = writtenIn(base);
+  return Object.fromEntries(sizes.flatMap(size => (size.per ? variantsOf(size).map(variant => keyOf(size.name, variant)) : [size.name]).map(key => {
+    const value = plainValue(key, written);
+    return [key, sizeValue(size, value) ?? value];
+  })));
 };
 /** The tokens that a value is made of. */
 export const madeOf = (written: string): string[] => [...written.matchAll(/var\(--lozema-([\w-]+)/g)].map(found => found[1]!);
@@ -130,7 +165,7 @@ export const readTheme = (text: string, colors: ReadonlySet<string>): Omit<Draft
   if (!isRecord(changes)) return [...problems, { is: 'changes' }];
   const read: Record<string, string> = {};
   for (const [key, value] of Object.entries(changes)) {
-    const clean = typeof value === 'string' ? valueOf(key, value, colors) : null;
+    const clean = typeof value === 'string' && value.length <= 400 ? valueOf(key, value, colors) : null;
     if (clean !== null) read[key] = clean;
     else problems.push({ is: colors.has(key) || sizeOf.has(partsOf(key)[0]) ? 'value' : 'token', at: key.slice(0, 60) });
   }

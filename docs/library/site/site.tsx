@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
 import { isLanguage, startShell } from '@lozema/core';
 import { createRoot } from 'react-dom/client';
+import { Everything } from '../../theme-editor/Everything';
 import { ThemeEditor } from '../../theme-editor/ThemeEditor';
 import { Code } from './Code';
 import { exampleOf } from './example-of';
@@ -35,4 +36,6 @@ for (const [at, pre] of [...document.querySelectorAll<HTMLElement>('.site-guide 
 }
 const editor = document.querySelector('[data-theme-editor]');
 if (editor) createRoot(editor).render(<ThemeEditor language={language} />);
-if (!stage) startShell();
+const everything = document.querySelector('[data-everything]');
+if (everything) createRoot(everything).render(<Everything />);
+if (!stage && !everything) startShell();

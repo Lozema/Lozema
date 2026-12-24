@@ -8,7 +8,7 @@ const application = { include: ['tests/app/**/*.test.ts'], globalSetup: ['tests/
 export default defineConfig({
   test: {
     projects: [
-      { test: { name: 'unit', include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'examples/**/*.test.ts'] } },
+      { test: { name: 'unit', include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'examples/**/*.test.ts', 'docs/theme-editor/*.test.ts'] } },
       { test: { ...components, name: 'browser', include: ['tests/browser/**/*.test.ts'], exclude: [GRID] } },
       /* It also measures the time of a sort, so it runs alone, after the others. */
       { test: { ...components, name: 'browser-grid', include: [GRID], sequence: { groupOrder: 1 } } },

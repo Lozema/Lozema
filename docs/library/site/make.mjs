@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openTypes } from './api.mjs';
+import { makePreview } from '../../theme-editor/make-preview.mjs';
 import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
 import { covers, otherNames } from './names.mjs';
@@ -266,6 +267,7 @@ ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2>
       fs.writeFileSync(path.join(out, lang, 'stage', `${one.name}.html`), stagePage({ one, lang, data }));
     }
   }
+  makePreview(out);
   types.close();
   fs.writeFileSync(path.join(out, 'pages.json'), `${JSON.stringify({ version, pages: report.map(summaryOf) }, null, 1)}\n`);
   fs.writeFileSync(path.join(out, 'index.html'), `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${words.ar.title}</title><meta http-equiv="refresh" content="0;url=ar/index.html"><a href="ar/index.html">${words.ar.title}</a></html>\n`);
