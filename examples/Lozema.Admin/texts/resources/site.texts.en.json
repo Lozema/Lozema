@@ -391,7 +391,9 @@
         "Version": "Version",
         "Visibility": "Who sees it",
         "WorkflowArabicName": "Workflow in Arabic",
-        "WorkflowId": "Workflow"
+        "WorkflowId": "Workflow",
+        "TasksOverdue": "Overdue tasks",
+        "TasksMinutes": "Estimates of the tasks in minutes"
       },
       "Task": {
         "ArchivedDate": "Archived",
@@ -465,7 +467,16 @@
         "TeamId": "Team number",
         "UpdateDate": "Changed",
         "UpdateUserId": "Changed by",
-        "Version": "Version"
+        "Version": "Version",
+        "OpenTasks": "Open tasks",
+        "ProjectCount": "Number of projects"
+      },
+      "ProjectFolder": {
+        "EntityPlural": "Project folders",
+        "EntitySingular": "Project folder",
+        "FolderId": "Folder number",
+        "Name": "Folder name",
+        "Position": "Order"
       }
     }
   },
@@ -1966,6 +1977,11 @@
       "WorkflowInUse": "The project has tasks, so its workflow cannot be changed.",
       "OnlyOwner": "Only the owner of the project hands it to somebody else.",
       "NoSuchRecord": "There is no such record, or you may not see it."
+    },
+    "ProjectRules": {
+      "NoSuchFolder": "There is no such folder.",
+      "WrongOrder": "The folders have changed. Load the page again and then sort them.",
+      "TooManyTasks": "The project has more than {0} tasks, so it cannot be copied with them. Copy it without."
     }
   },
   "Enums": {

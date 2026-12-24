@@ -91,12 +91,27 @@ public sealed class TeamDesk(AuditLog log, ITextLocalizer texts, TimeProvider cl
 
 public interface ITeamListHandler : IListHandlerAsync<TeamRow>;
 
+/// <summary>Everybody who opens the tasks sees every team. The numbers of its tasks and projects count only what the reader sees.</summary>
 public sealed class TeamListHandler(IRequestContext context, TaskActors actors) : SearchListHandler<TeamRow>(context), ITeamListHandler
 {
+    private static readonly TeamRow.RowFields F = TeamRow.Fields;
+    private TaskActor? actor;
+
+    private TaskActor For => actor ??= actors.Current;
+
+    protected override string? MapFieldExpression(IField field, SqlQuery query) =>
+        ReferenceEquals(field, F.OpenTasks) ? $"""
+            (SELECT count(*)::int FROM "Tasks" x WHERE x."TeamId" = T0."TeamId" AND x."ArchivedDate" IS NULL AND x."State" NOT IN ('{TaskState.Done}', '{TaskState.Cancelled}') AND {TaskAccess.SeesTask(For, "x")})
+            """
+        : ReferenceEquals(field, F.ProjectCount) ? $"""
+            (SELECT count(*)::int FROM "ProjectTeams" l JOIN "Projects" q USING ("ProjectId") WHERE l."TeamId" = T0."TeamId" AND q."ArchivedDate" IS NULL AND {TaskAccess.SeesProject(For, "q")})
+            """
+        : base.MapFieldExpression(field, query);
+
     protected override async Task ApplyFiltersAsync(SqlQuery query, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(query);
         await base.ApplyFiltersAsync(query, cancellationToken);
-        query.Where($"""T0."CompanyId" = {actors.Current.CompanyId}""");
+        query.Where($"""T0."CompanyId" = {For.CompanyId}""");
     }
 }

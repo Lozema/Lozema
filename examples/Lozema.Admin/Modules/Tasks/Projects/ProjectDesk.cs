@@ -114,7 +114,7 @@ public sealed class ProjectDesk(TaskActors actors, AuditLog log, ITextLocalizer 
     public static ProjectRow? Seen(IDbConnection connection, TaskActor actor, int projectId) => TaskAccess.LevelOf(connection, actor, projectId) is null ? null : Read(connection, projectId);
 
     /// <summary>Locks the project, for somebody who manages it.</summary>
-    private ProjectRow Managed(IDbConnection connection, TaskActor actor, int projectId)
+    internal ProjectRow Managed(IDbConnection connection, TaskActor actor, int projectId)
     {
         connection.Execute("""SELECT 1 FROM "Projects" WHERE "ProjectId" = @projectId FOR UPDATE""", new { projectId });
         var level = TaskAccess.LevelOf(connection, actor, projectId) ?? throw Refuse("EntityNotFound", null, TaskRuleTexts.NoSuchProject);
