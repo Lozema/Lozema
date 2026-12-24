@@ -15,7 +15,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps firefox
       - run: pnpm build --web
-      - run: for i in 1 2 3; do pnpm exec vitest run --project browser tests/browser/extras.test.ts || true; done
+      - run: for i in 1 2 3 4 5; do pnpm exec vitest run --project browser tests/browser/extras.test.ts || true; done
         env: { LZ_BROWSER: firefox }
       - run: pnpm exec vitest run --project browser tests/browser/extras.test.ts tests/browser/board tests/browser/frame.test.ts tests/browser/dialogs tests/browser/fields.test.ts tests/browser/dates || true
         env: { LZ_BROWSER: firefox }
