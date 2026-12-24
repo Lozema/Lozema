@@ -1,6 +1,6 @@
 import { addDays, fromMoment } from '@lozema/core';
 
-export type TaskPartKey = 'tasksToday' | 'tasksOverdue' | 'tasksUpcoming' | 'tasksBlocked' | 'tasksDone' | 'tasksPriority' | 'tasksStatus' | 'tasksProject' | 'tasksWorkload' | 'tasksProgress' | 'tasksTrend';
+export type TaskPartKey = 'tasksToday' | 'tasksOverdue' | 'tasksUpcoming' | 'tasksBlocked' | 'tasksDone' | 'tasksAwaiting' | 'tasksPriority' | 'tasksStatus' | 'tasksProject' | 'tasksWorkload' | 'tasksProgress' | 'tasksTrend';
 interface Named { name: string; link?: { href: string; text: string } }
 /** TM-17.1. The parts of the dashboard that show tasks: the word for the title, and the page behind it. */
 export const TASK_PARTS: Record<TaskPartKey, Named> = {
@@ -9,6 +9,7 @@ export const TASK_PARTS: Record<TaskPartKey, Named> = {
   tasksUpcoming: { name: 'Upcoming' },
   tasksBlocked: { name: 'Blocked' },
   tasksDone: { name: 'Done' },
+  tasksAwaiting: { name: 'Awaiting' },
   tasksPriority: { name: 'ByPriority' },
   tasksStatus: { name: 'ByStatus' },
   tasksProject: { name: 'ByProject' },
@@ -30,6 +31,7 @@ export function taskQuestion(of: TaskPartKey, days: number, zone: string, now = 
     case 'tasksUpcoming': return list({ Filter: { Open: true, Due: 'week' } });
     case 'tasksBlocked': return list({ EqualityFilter: { State: 'blocked' } });
     case 'tasksDone': return list({ EqualityFilter: { State: 'done' }, Sort: ['CompletedDate DESC', 'TaskId DESC'] });
+    case 'tasksAwaiting': return { service: 'Approvals/Approval/Waiting', request: {} };
     case 'tasksPriority': return groups('priority', { Open: true });
     case 'tasksStatus': return groups('status', {});
     case 'tasksProject': return groups('project', { Open: true });

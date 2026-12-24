@@ -7,11 +7,12 @@ import { momentText, say } from '../../Shared/page.tsx';
 import type { Task, TaskListRequest } from '../client.ts';
 import { DueText, number, StatusBadge, TaskNumber } from '../parts.tsx';
 import Behind, { type GroupRequest } from './Behind.tsx';
-import { TASK_PARTS, type TaskPartKey } from './dashboardParts.ts';
+import { SHOWN, TASK_PARTS, type TaskPartKey } from './dashboardParts.ts';
 import ReportPicture from './ReportPicture.tsx';
 import { pictureOf, type Found } from './reports.ts';
 
 interface Group { Key: string; Name: string; Count: number }
+interface Decision { ApprovalId: number; Position: number; Title: string; Address?: string; AskedBy: string; InsertDate: string; ForName?: string }
 interface Project { ProjectId: number; Name: string; Code: string; Tasks: number; TasksDone: number }
 type Opened = { title: string; request: TaskListRequest | GroupRequest } | null;
 
@@ -37,6 +38,27 @@ const Tasks = ({ of, tasks, total, open }: { of: TaskPartKey; tasks: readonly Ta
     {total > tasks.length ? <p><Button size="sm" onClick={open}>{text('ShowAll', number(total))}</Button></p> : null}
   </>
 );
+
+/** What this person can decide now, the oldest first, whatever kind of thing it is. The answer is given on the page of the thing. */
+function Awaiting({ decisions }: { decisions: readonly Decision[] }) {
+  const [isLong, setLong] = useState(false);
+  if (decisions.length === 0) return <p>{text('AwaitingEmpty')}</p>;
+  return (
+    <>
+      <p className="host-figure"><strong className="lz-num">{number(decisions.length)}</strong></p>
+      <ul className="host-rows">{(isLong ? decisions : decisions.slice(0, SHOWN)).map(one => (
+        <li key={`${one.ApprovalId}-${one.Position}`} data-approval={one.ApprovalId}>
+          <span>
+            {one.Address ? <a href={one.Address.replace(/^[~/]+/, '')}><bdi>{one.Title}</bdi></a> : <bdi>{one.Title}</bdi>}
+            <small><bdi>{text('AskedBy', one.AskedBy)}</bdi>{one.ForName ? <> · <bdi>{text('InPlaceOf', one.ForName)}</bdi></> : null}</small>
+          </span>
+          <bdi className="lz-num lz-muted" dir="ltr">{momentText(one.InsertDate)}</bdi>
+        </li>
+      ))}</ul>
+      {decisions.length > SHOWN && !isLong ? <p><Button size="sm" onClick={() => setLong(true)}>{text('ShowAll', number(decisions.length))}</Button></p> : null}
+    </>
+  );
+}
 
 /** The groups keep the order of the server, people by their names. Nobody stands first because of a number. */
 function Groups({ groups, open }: { groups: readonly Group[]; open: (group: Group) => void }) {
@@ -77,11 +99,12 @@ export default function TaskPart({ of, answer, question }: { of: TaskPartKey; an
   const title = text(TASK_PARTS[of].name);
   const inside = () => {
     if (of === 'tasksTrend') return <Trend found={(answer as { Found: Found }).Found} />;
+    if (of === 'tasksAwaiting') return <Awaiting decisions={(answer as { Decisions: Decision[] }).Decisions} />;
     if (of === 'tasksProgress') return <Projects projects={(answer as ListResponse<Project>).Entities ?? []} />;
     if ('Groups' in answer) {
       const groups = answer.Groups as Group[];
       const asked = question as GroupRequest;
-      return <Groups groups={groups} open={group => setOpened({ title: `${title}: ${group.Name}`, request: { ...asked, Folded: groups.filter(one => one !== group).map(one => one.Key) } })} />;
+      return <Groups groups={groups} open={group => setOpened({ title: `${title}: ${group.Name}`, request: { ...asked, Only: group.Key } })} />;
     }
     const { Entities: tasks = [], TotalCount: total = 0 } = answer as ListResponse<Task>;
     return <Tasks of={of} tasks={tasks} total={total} open={() => setOpened({ title, request: question as TaskListRequest })} />;

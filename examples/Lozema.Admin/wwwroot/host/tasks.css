@@ -320,4 +320,5 @@ a.gantt-title { color: var(--lozema-text-link); }
 .report-table :is(tbody, tfoot) th { position: sticky; inset-inline-start: 0; min-inline-size: 9rem; max-inline-size: 18rem; background: var(--lozema-bg-surface); font-weight: inherit; overflow-wrap: anywhere; }
 .report-table tfoot :is(th, td) { border-block-end: 0; font-weight: var(--lozema-body-strong-weight); }
 .report-number { padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; cursor: pointer; }
+.report-number:hover { color: var(--lozema-text-link-hover); }
 .report-formula summary { inline-size: fit-content; color: var(--lozema-text-link); cursor: pointer; }

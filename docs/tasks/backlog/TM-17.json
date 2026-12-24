@@ -40,7 +40,7 @@
         "`DashboardTests.cs`: the parts follow the rights, 2026-12-24"
       ],
       "limitations": [
-        "Eleven of thirteen parts: approvals are the next step, estimated against actual time for TM-13",
+        "Twelve of thirteen parts: estimated against actual time waits for TM-13",
         "Styles of the dashboard were above 30 KB before, see limitations.md"
       ]
     },
@@ -82,11 +82,11 @@
         191
       ],
       "evidence": [
-        "`TaskReportTests.cs`: 8 tests, numbers counted by hand, rights, export, on PostgreSQL 18, 2026-12-24",
+        "`TaskReportTests.cs`: 9 tests, numbers counted by hand, rights, export, on PostgreSQL 18, 2026-12-24",
         "`tasks-reports.test.ts`: filters, chart, tasks behind a number, file, 2026-12-24"
       ],
       "limitations": [
-        "Fourteen of sixteen reports: time tracking waits for TM-13, the duration of approvals is the next step"
+        "Fifteen of sixteen reports: time tracking, with estimated against actual time, waits for TM-13"
       ]
     }
   ]

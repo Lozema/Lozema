@@ -16,6 +16,7 @@ export const PARTS = {
   tasksUpcoming: [2, 3, 4],
   tasksBlocked: [2, 3, 4],
   tasksDone: [2, 3, 4],
+  tasksAwaiting: [2, 3, 4],
   tasksPriority: [2, 3, 4],
   tasksStatus: [2, 3, 4],
   tasksProject: [2, 3, 4],

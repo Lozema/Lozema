@@ -46,6 +46,7 @@ public sealed class DashboardBoards(ISqlConnections connections, IPermissionServ
         ["tasksUpcoming"] = TaskPermissions.View,
         ["tasksBlocked"] = TaskPermissions.View,
         ["tasksDone"] = TaskPermissions.View,
+        ["tasksAwaiting"] = TaskPermissions.View + "&" + TaskApprovalPermissions.Approve,
         ["tasksPriority"] = TaskPermissions.View,
         ["tasksStatus"] = TaskPermissions.View,
         ["tasksProject"] = TaskPermissions.View,

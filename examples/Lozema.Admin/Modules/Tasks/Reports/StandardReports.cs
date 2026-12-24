@@ -1,3 +1,4 @@
+using Lozema.Admin.Approvals;
 using static Lozema.Admin.Tasks.TaskReportTexts;
 
 namespace Lozema.Admin.Tasks;
@@ -84,6 +85,25 @@ internal static class StandardReports
             [
                 ReportMeasure.Count("tasks", ReopenedTasks), ReportMeasure.Count("open", StillOpen, IsOpen),
                 ReportMeasure.Total("times", TimesReopened, ReportUnits.Count, $"""(SELECT count(*) FROM {again} AND e."TaskId" = T0."TaskId")"""),
+            ]);
+        }),
+
+        new("approval", ApprovalTime, ApprovalTimeFormula, [TaskGrouping.Project, TaskGrouping.Team, TaskGrouping.Priority], on =>
+        {
+            // A question that was taken back got no answer, so it says nothing about how long one takes.
+            var answered = $"""
+                "Approvals" a WHERE a."Subject" = '{TaskSubject.Named}' AND a."State" IN ('{ApprovalState.Approved}', '{ApprovalState.Rejected}', '{ApprovalState.Changes}')
+                AND a."EndedDate" >= {on.Start} AND a."EndedDate" < {on.End}
+                """;
+            string OfTask(string what) => $"""(SELECT {what} FROM {answered} AND a."SubjectId" = T0."TaskId")""";
+            const string hours = """extract(epoch FROM a."EndedDate" - a."InsertDate") / 3600""";
+            return new($"""T0."TaskId" IN (SELECT a."SubjectId" FROM {answered})""",
+            [
+                ReportMeasure.Count("tasks", AnsweredTasks), ReportMeasure.Total("times", Answers, ReportUnits.Count, OfTask("count(*)")),
+                ReportMeasure.Count("back", SentBack, $"""EXISTS (SELECT 1 FROM {answered} AND a."SubjectId" = T0."TaskId" AND a."State" <> '{ApprovalState.Approved}')"""),
+                // Of the answers, not of the tasks: a task that was asked about twice counts twice.
+                new("average", AverageTime, ReportUnits.Hours, "true", $"sum({OfTask($"sum({hours})")}) / NULLIF(sum({OfTask("count(*)")}), 0)"),
+                ReportMeasure.Most("most", LongestAnswer, ReportUnits.Hours, OfTask($"max({hours})")),
             ]);
         }),
 

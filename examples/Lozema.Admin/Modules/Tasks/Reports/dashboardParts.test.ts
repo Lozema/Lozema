@@ -9,6 +9,6 @@ test('the trend covers the chosen days up to today, where the reader is', () => 
 
 test('every part of tasks asks for something, and only its own tasks need the person', () => {
   const asked = (Object.keys(TASK_PARTS) as TaskPartKey[]).map(of => [of, taskQuestion(of, 30, 'Africa/Cairo')] as const);
-  expect(asked.every(([, question]) => question.service.startsWith('Tasks/'))).toBe(true);
+  expect(asked.every(([, question]) => /^(Tasks|Approvals)\//.test(question.service))).toBe(true);
   expect(asked.filter(([, question]) => JSON.stringify(question.request).includes('assigned')).map(([of]) => of)).toEqual(['tasksToday']);
 });

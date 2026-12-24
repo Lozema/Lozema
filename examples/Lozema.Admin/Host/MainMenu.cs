@@ -28,7 +28,7 @@ public static class MainMenu
     /// <summary>Made on each call, for the same reason as <see cref="ModuleStates.All"/>.</summary>
     public static IReadOnlyList<MenuPage> All =>
     [
-        new(null, DashboardTexts.Title, "chart", "~/dashboard", DashboardBoards.View, "تقارير إحصائيات أرقام مبيعات reports statistics figures sales overview"),
+        new(null, DashboardTexts.Title, "chart", "~/dashboard", DashboardBoards.View, "تقارير إحصائيات أرقام مبيعات reports statistics figures sales overview الرئيسية home"),
         new(TaskTexts.Section, OverviewTexts.Title, "list", TaskPages.Overview, TaskPermissions.View, "ملخص المهام مشاريع مواعيد متأخرة summary due projects progress"),
         new(TaskTexts.Section, TaskTexts.Mine, "done", TaskPages.Mine, TaskPermissions.View, "مهام اليوم متأخرة واجبات عمل todo today overdue assigned work"),
         new(TaskTexts.Section, TimeTexts.Title, "clock", TaskPages.Time, TaskPermissions.View, "ساعات العمل مؤقت كشف أسبوعي اعتماد hours timer timesheet approval"),

@@ -1027,7 +1027,7 @@ Thirteen parts that a person can add to the dashboard.
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReportTests.cs`, `tests/app/dashboard.test.ts`
 - **Pull request:** [#191](https://github.com/ornev-tech/Lozema/pull/191)
 - **Evidence:** `dashboard.test.ts`: every part, and a number opens the tasks that it counted, in both languages, 2026-12-24; `DashboardTests.cs`: the parts follow the rights, 2026-12-24
-- **Limits:** Eleven of thirteen parts: approvals are the next step, estimated against actual time for TM-13; Styles of the dashboard were above 30 KB before, see limitations.md
+- **Limits:** Twelve of thirteen parts: estimated against actual time waits for TM-13; Styles of the dashboard were above 30 KB before, see limitations.md
 
 ### TM-17.2 Reports
 
@@ -1042,8 +1042,8 @@ Sixteen reports of the order, each with its formula, filters, way to the tasks a
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Reports/`, `docs/tasks/metrics.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReportTests.cs`, `tests/app/tasks-reports.test.ts`
 - **Pull request:** [#191](https://github.com/ornev-tech/Lozema/pull/191)
-- **Evidence:** `TaskReportTests.cs`: 8 tests, numbers counted by hand, rights, export, on PostgreSQL 18, 2026-12-24; `tasks-reports.test.ts`: filters, chart, tasks behind a number, file, 2026-12-24
-- **Limits:** Fourteen of sixteen reports: time tracking waits for TM-13, the duration of approvals is the next step
+- **Evidence:** `TaskReportTests.cs`: 9 tests, numbers counted by hand, rights, export, on PostgreSQL 18, 2026-12-24; `tasks-reports.test.ts`: filters, chart, tasks behind a number, file, 2026-12-24
+- **Limits:** Fifteen of sixteen reports: time tracking, with estimated against actual time, waits for TM-13
 
 ## TM-18 Templates and settings
 
