@@ -2,14 +2,16 @@
 const part = (id, name, ar, en, useAr, useEn, more = {}) => ({ name, ar, en, use: { ar: useAr, en: useEn }, ids: id, covers: [id], ...more });
 const yes = (name, start, ar, en) => ({ name, kind: 'boolean', start, words: [ar, en] });
 const open = yes('open', true, 'مفتوحة', 'Open');
-const areas = yes('areas', false, 'شريط المناطق', 'Strip of areas');
+const sections = yes('sections', true, 'أيقونة لكل قسم', 'An icon for each section');
 const unread = { name: 'unread', kind: 'number', start: 3, words: ['عدد غير المقروء', 'Unread notices'] };
 const frame = { frame: true };
 const attribute = (name, type, ar, en, more = {}) => ({ name, type, words: [ar, en], ...more });
 const event = (name, type, ar, en) => attribute(name, type, ar, en, { event: true });
 
 const side = [
-  attribute('data-lz-side', "'open' | 'closed'", 'على body: حالة القائمة التي حفظها الخادم.', 'On body: the state of the menu that the server has saved.', { initial: 'open' }),
+  attribute('data-lz-side', "'open' | 'closed' | 'none'", 'على body: حالة القائمة التي حفظها الخادم. وnone لصفحة هي قسم بنفسها، فتأخذ العرض كله.', 'On body: the state of the menu that the server has saved. none is for a page that is a section by itself and has the full width.', { initial: 'open' }),
+  attribute('data-lz-area', 'attribute', 'على أيقونة قسم: يعرض صفحاته، ومعه aria-controls برمز مجموعته.', 'On the icon of a section: shows its pages. aria-controls holds the id of their group.'),
+  attribute('data-lz-find-page', 'attribute', 'على حقل داخل القسم: يُبقي الصفحات التي تطابق ما كُتب.', 'On a field in a section: keeps the pages that match what was typed.'),
   attribute('data-lz-toggle-side', 'attribute', 'على زر: يفتح القائمة أو يغلقها، وعلى الشاشات الأضيق يفتح درجًا.', 'On a button: opens or closes the menu, and on narrower screens opens the drawer.'),
   event('lozema:side', "CustomEvent<'open' | 'closed'>", 'تغيرت القائمة. يحفظ التطبيق الاختيار.', 'The menu has changed. The application saves the choice.'),
 ];
@@ -37,10 +39,10 @@ const notices = [
 
 export const groups = [
   { id: 'shell', order: 21, icon: 'panel', from: '@lozema/core', ar: 'أجزاء إطار التطبيق', en: 'Application shell', tests: ['shell', 'frame'], parts: [
-    part('LZ-NAV-01', 'AppShell', 'إطار التطبيق', 'App shell', 'الشريط العلوي والقائمة الجانبية ومكان المحتوى، حول كل صفحة إدارة. تعمل من HTML بلا React.', 'Header, side menu and the place of the content, around every admin page. Works from plain HTML, without React.', { ...frame, words: 'layout navbar frame قائمة جانبية شريط علوي هيكل', shows: ['expanded', 'collapsed', 'mobile'], controls: [{ name: 'side', kind: 'choice', values: ['open', 'closed'], start: 'open', words: ['القائمة الجانبية', 'Side menu'] }, areas, unread], api: [...side, ...back, search, ...theme] }),
+    part('LZ-NAV-01', 'AppShell', 'إطار التطبيق', 'App shell', 'الشريط العلوي والقائمة الجانبية ومكان المحتوى، حول كل صفحة إدارة. تعمل من HTML بلا React.', 'Header, side menu and the place of the content, around every admin page. Works from plain HTML, without React.', { ...frame, words: 'layout navbar frame قائمة جانبية شريط علوي هيكل', shows: ['expanded', 'collapsed', 'mobile'], controls: [{ name: 'side', kind: 'choice', values: ['open', 'closed'], start: 'open', words: ['القائمة الجانبية', 'Side menu'] }, sections, unread], api: [...side, ...back, search, ...theme] }),
     part('LZ-NAV-02', 'HeaderBar', 'الشريط العلوي', 'Header bar', 'الشعار والبحث وأدوات الشخص في أعلى كل صفحة.', 'The logo, the search and the tools of the person, at the top of every page.', { ...frame, words: 'topbar navbar banner شريط الأدوات العلوي ترويسة', shows: ['default', 'compact'], controls: [yes('search', true, 'زر البحث', 'Search button'), unread], api: [search, ...back] }),
     part('LZ-NAV-03', 'Sidebar', 'القائمة الجانبية', 'Sidebar', 'صفحات التطبيق في مجموعات، ولا يظهر فيها إلا ما يحق للشخص فتحه.', 'The pages of the application in groups. It holds only what the person may open.', { ...frame, words: 'navigation menu side nav قائمة رئيسية تنقل', shows: ['current', 'expanded', 'collapsed'], controls: [yes('limited', false, 'شخص بلا صلاحيات إدارة', 'A person without administration rights')], api: [...menu, ...side], permissions: ['يكتب الخادم روابط ما يحق للشخص فتحه فقط، ويتحقق مرة أخرى عند فتح الصفحة. إخفاء الرابط وحده ليس حماية.', 'The server writes only the links that the person may open, and checks again when the page is opened. Hiding a link is no protection by itself.'] }),
-    part('LZ-NAV-04', 'IconRail', 'شريط الأيقونات', 'Icon rail', 'القائمة الجانبية مطوية: أيقونات بأسماء تظهر عند المرور، ومساحة أوسع للمحتوى.', 'The side menu closed: icons whose names show on hover, and more room for the content.', { ...frame, words: 'mini sidebar collapsed قائمة مطوية مصغرة', shows: ['current', 'hover'], controls: [areas], api: side }),
+    part('LZ-NAV-04', 'IconRail', 'شريط الأيقونات', 'Icon rail', 'القائمة الجانبية مطوية: أيقونات بأسماء تظهر عند المرور، ومساحة أوسع للمحتوى.', 'The side menu closed: icons whose names show on hover, and more room for the content.', { ...frame, words: 'mini sidebar collapsed قائمة مطوية مصغرة', shows: ['current', 'hover'], controls: [sections], api: side }),
     part('LZ-NAV-05', 'MobileDrawer', 'درج التنقل', 'Mobile drawer', 'القائمة نفسها فوق الصفحة على الهاتف والجهاز اللوحي. ضيّق العرض لترى المثال.', 'The same menu over the page on phones and tablets. Choose a narrow width to see it.', { ...frame, words: 'offcanvas hamburger قائمة الهاتف', shows: ['open', 'closed'], controls: [open], api: side }),
     part('LZ-NAV-06', 'SkipLink', 'رابط التجاوز', 'Skip link', 'أول محطة لزر Tab في الصفحة: ينقل التركيز إلى المحتوى مباشرة.', 'The first stop of the Tab key on a page: it moves the focus straight to the content.', { ...frame, words: 'bypass blocks تخطي المحتوى', shows: ['hidden', 'focused'] }),
     part('LZ-NAV-11', 'UserMenu', 'قائمة المستخدم', 'User menu', 'حساب الشخص وتسجيل الخروج. وعلى الهاتف تضم اللغة والمظهر أيضًا.', 'The account of the person and signing out. On a phone it also holds language and theme.', { ...frame, words: 'account profile avatar حساب خروج', shows: ['open', 'closed'], controls: [open] }),

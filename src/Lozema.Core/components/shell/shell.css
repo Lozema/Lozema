@@ -185,6 +185,15 @@
   gap: var(--lozema-space-1);
   padding-block: var(--lozema-space-2);
 }
+.lz-areas {
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.lz-areas > *,
+.lz-side-end > * {
+  flex: none;
+}
 .lz-side-end {
   grid-row: 3;
 }
@@ -197,6 +206,24 @@
 .lz-frame-btn.lz-btn[aria-current] {
   background: var(--lozema-rail-active-bg);
   color: var(--lozema-rail-active-icon);
+}
+/* The icon of a section: marked at its edge when the open page belongs to it, and filled when its pages show. */
+.lz-frame-btn.lz-btn[data-lz-area] {
+  position: relative;
+}
+.lz-frame-btn.lz-btn[data-lz-area][aria-expanded="true"] {
+  background: var(--lozema-rail-active-bg);
+  color: var(--lozema-rail-active-icon);
+}
+.lz-frame-btn[data-lz-area][aria-current]::before,
+.lz-area a[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--lozema-space-1-5);
+  inset-inline-start: 0;
+  inline-size: var(--lozema-space-1);
+  border-radius: var(--lozema-radius-full);
+  background: currentcolor;
 }
 .lz-nav {
   grid-area: 1 / 2 / 4;
@@ -259,6 +286,66 @@
     min-block-size: var(--lozema-target-touch);
   }
 }
+/* The pages of one section: its name, how many there are, a field that finds one of them, and the pages. */
+.lz-area {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lz-area[hidden],
+.lz-area [hidden] {
+  display: none;
+}
+.lz-area > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--lozema-space-2);
+  padding-inline-start: var(--lozema-space-2-5);
+}
+.lz-area h2 {
+  padding: 0;
+  color: var(--lozema-text-primary);
+  font-size: var(--lozema-body-size);
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.lz-area > header p {
+  color: var(--lozema-text-muted);
+  font-size: var(--lozema-caption-size);
+  line-height: var(--lozema-caption-line);
+}
+.lz-area > .lz-box {
+  flex: none;
+  margin-block: var(--lozema-space-2);
+}
+.lz-area > .lz-box > .lz-icon {
+  flex: none;
+  margin-inline-start: var(--lozema-space-2);
+  color: var(--lozema-text-muted);
+}
+.lz-area h3 {
+  padding: var(--lozema-space-3) var(--lozema-space-2-5) var(--lozema-space-1);
+  color: var(--lozema-nav-section);
+  font-size: var(--lozema-nav-section-size);
+  font-weight: 600;
+}
+.lz-area a {
+  position: relative;
+}
+.lz-area a[aria-current]::before {
+  background: var(--lozema-nav-active-icon);
+}
+/* The icon stands for the section. The quick search still shows the one of the page. */
+.lz-area a > .lz-icon {
+  display: none;
+}
+.lz-area > [data-lz-no-page] {
+  color: var(--lozema-text-muted);
+}
+.lz-area > [data-lz-no-page]:not(:empty) {
+  padding: var(--lozema-space-1) var(--lozema-space-2-5);
+}
 
 /* The drawer. The side menu moves into it, so there is one menu and not two. */
 .lz-drawer {
@@ -276,8 +363,21 @@
   min-block-size: 0;
 }
 /* The drawer closes with Escape, with a press beside it, or by choosing a page. */
-.lz-drawer .lz-side-end > * {
+.lz-drawer .lz-side-end > [data-lz-toggle-side] {
   visibility: hidden;
+}
+/* Beside the header there is room, so the menu opens below it and the page stays in sight. */
+@media (min-width: 992px) {
+  .lz-drawer {
+    inset-block-start: var(--lozema-header-height);
+    inline-size: var(--lozema-side-width);
+    block-size: calc(100dvh - var(--lozema-header-height));
+    box-shadow: var(--lozema-shadow-panel);
+    animation: none;
+  }
+  .lz-drawer::backdrop {
+    background: none;
+  }
 }
 
 @media (min-width: 992px) {
@@ -292,13 +392,23 @@
   }
 }
 @media (min-width: 1200px) {
-  .lz-app:not([data-lz-side="closed"]) {
+  .lz-app:not([data-lz-side="closed"], [data-lz-side="none"]) {
     --lz-side: var(--lozema-side-width);
+  }
+}
+/* The pages of another section show: the one of the open page keeps only its mark. */
+@container lz-side (min-width: 6.1rem) {
+  .lz-frame-btn.lz-btn[data-lz-area][aria-current][aria-expanded="false"]:not(:hover) {
+    background: none;
   }
 }
 /* Closed: one strip with the areas and then the pages of this area. The names stay for screen readers and show beside the icon. */
 @container lz-side (max-width: 6rem) {
-  .lz-areas {
+  /* With sections their icons are enough: each one opens its pages. */
+  .lz-side-areas > .lz-nav {
+    display: none;
+  }
+  .lz-side:not(.lz-side-areas) > .lz-areas {
     grid-row: 1;
   }
   .lz-nav {

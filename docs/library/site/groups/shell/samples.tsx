@@ -27,7 +27,7 @@ const Orders = ({ t }: { t: Words }) => (
 );
 
 const AppShell: Example = ({ t, values }) => (
-  <Frame t={t} current="orders" side={values['side'] as 'open'} areas={Boolean(values['areas'])} unread={Number(values['unread'])}><Orders t={t} /></Frame>
+  <Frame t={t} current="orders" side={values['side'] as 'open'} sections={values['sections'] !== false} unread={Number(values['unread'])}><Orders t={t} /></Frame>
 );
 
 const HeaderBar: Example = ({ t, values }) => (
@@ -35,11 +35,11 @@ const HeaderBar: Example = ({ t, values }) => (
 );
 
 const Sidebar: Example = ({ t, values }) => (
-  <Frame t={t} current="products" side="open" without={values['limited'] ? ['users', 'roles', 'texts', 'jobs', 'audit', 'settings'] : []}><Orders t={t} /></Frame>
+  <Frame t={t} current="products" side="open" without={values['limited'] ? ['users', 'roles', 'texts', 'jobs', 'audit', 'settings', 'account'] : []}><Orders t={t} /></Frame>
 );
 
 const IconRail: Example = ({ t, values }) => (
-  <Frame t={t} current="orders" side="closed" areas={Boolean(values['areas'])}><Orders t={t} /></Frame>
+  <Frame t={t} current="orders" side="closed" sections={values['sections'] !== false}><Orders t={t} /></Frame>
 );
 
 const MobileDrawer: Example = ({ t, values }) => (

@@ -12,21 +12,25 @@ type Both = readonly [ar: string, en: string];
 
 /** A page in the side menu. `other` words are only for the quick search. */
 interface MenuPage { id: string; icon: IconName; name: Both; words?: string; count?: number }
-const menu: readonly { title?: Both; pages: readonly MenuPage[] }[] = [
-  { pages: [{ id: 'dashboard', icon: 'home', name: ['لوحة التحكم', 'Dashboard'], words: 'أرقام مبيعات figures home' }] },
-  { title: ['المبيعات', 'Sales'], pages: [
+/* A page without a title above it is a section by itself. */
+const menu: readonly { id: string; title?: Both; icon: IconName; pages: readonly MenuPage[] }[] = [
+  { id: 'start', icon: 'chart', pages: [{ id: 'dashboard', icon: 'chart', name: ['لوحة التحكم', 'Dashboard'], words: 'أرقام مبيعات figures home' }] },
+  { id: 'sales', icon: 'cart', title: ['المبيعات', 'Sales'], pages: [
     { id: 'products', icon: 'box', name: ['المنتجات', 'Products'], words: 'أصناف مخزون items stock' },
     { id: 'orders', icon: 'cart', name: ['الطلبات', 'Orders'], words: 'فواتير شحن invoices shipping', count: 12 },
     { id: 'customers', icon: 'user', name: ['العملاء', 'Customers'], words: 'شركات زبائن companies clients' },
     { id: 'reports', icon: 'chart', name: ['التقارير', 'Reports'], words: 'تحليل analysis' },
   ] },
-  { title: ['الإدارة', 'Administration'], pages: [
+  { id: 'administration', icon: 'users', title: ['الإدارة', 'Administration'], pages: [
     { id: 'users', icon: 'users', name: ['المستخدمون', 'Users'], words: 'حسابات موظفون accounts staff' },
     { id: 'roles', icon: 'key', name: ['الأدوار والصلاحيات', 'Roles and rights'], words: 'وصول access permissions' },
-    { id: 'texts', icon: 'globe', name: ['اللغات والنصوص', 'Languages and texts'], words: 'ترجمة translations' },
     { id: 'jobs', icon: 'refresh', name: ['العمليات المجدولة', 'Background jobs'], words: 'مهام خلفية tasks scheduled' },
     { id: 'audit', icon: 'history', name: ['سجل التدقيق', 'Audit log'], words: 'تغييرات changes' },
-    { id: 'settings', icon: 'gear', name: ['الإعدادات', 'Settings'], words: 'خيارات options' },
+  ] },
+  { id: 'preferences', icon: 'gear', title: ['الإعدادات', 'Settings'], pages: [
+    { id: 'settings', icon: 'gear', name: ['إعدادات النظام', 'System settings'], words: 'خيارات options' },
+    { id: 'texts', icon: 'globe', name: ['اللغات والنصوص', 'Languages and texts'], words: 'ترجمة translations' },
+    { id: 'account', icon: 'user', name: ['حسابي', 'My account'], words: 'ملف شخصي profile' },
   ] },
 ];
 export type PageId = 'dashboard' | 'products' | 'orders' | 'customers' | 'reports' | 'users' | 'roles' | 'texts' | 'jobs' | 'audit' | 'settings' | 'account';
@@ -43,8 +47,8 @@ export interface FrameProps {
   current?: PageId | undefined;
   /** The side menu on a wide screen. */
   side?: 'open' | 'closed' | undefined;
-  /** The narrow strip of areas beside the menu. */
-  areas?: boolean | undefined;
+  /** An icon for each section. Without them all pages stand in one list, for a small application. */
+  sections?: boolean | undefined;
   /** How many notices are unread. */
   unread?: number | undefined;
   /** What stands open when the example starts. */
@@ -84,7 +88,7 @@ const markTheme = () => {
   for (const button of document.querySelectorAll<HTMLElement>('[data-lz-choose-theme]')) button.setAttribute('aria-pressed', String(button.dataset['lzChooseTheme'] === shown));
 };
 
-const useShell = ({ t, side, open }: Pick<FrameProps, 't' | 'side' | 'open'>) => {
+const useShell = ({ t, side, open }: Pick<FrameProps, 't' | 'open'> & { side: 'open' | 'closed' | 'none' }) => {
   const words = useRef(t);
   useEffect(() => { words.current = t; });
   useEffect(() => {
@@ -115,8 +119,10 @@ const useShell = ({ t, side, open }: Pick<FrameProps, 't' | 'side' | 'open'>) =>
     };
   }, []);
   useEffect(() => {
-    document.body.dataset['lzSide'] = side ?? 'open';
-    for (const button of document.querySelectorAll('[data-lz-toggle-side]')) button.setAttribute('aria-expanded', String(side !== 'closed' && matchMedia('(min-width: 1200px)').matches));
+    document.body.dataset['lzSide'] = side;
+    const isBeside = side === 'open' && matchMedia('(min-width: 1200px)').matches;
+    for (const button of document.querySelectorAll('[data-lz-toggle-side]')) button.setAttribute('aria-expanded', String(isBeside));
+    for (const button of document.querySelectorAll('[data-lz-area]')) button.setAttribute('aria-expanded', String(isBeside && button.hasAttribute('aria-current')));
   }, [side]);
   useEffect(() => {
     if (!open) return undefined;
@@ -129,8 +135,12 @@ const useShell = ({ t, side, open }: Pick<FrameProps, 't' | 'side' | 'open'>) =>
   }, [open]);
 };
 
-export function Frame({ t, current, side, areas = false, unread = 3, open, without = [], search = true, noNotices = false, children }: FrameProps) {
-  useShell({ t, side, open });
+export function Frame({ t, current, side = 'open', sections = true, unread = 3, open, without = [], search = true, noNotices = false, children }: FrameProps) {
+  const allowed = menu.map(section => ({ ...section, pages: section.pages.filter(({ id }) => !without.includes(id as PageId)) })).filter(({ pages }) => pages.length > 0);
+  const withPanel = allowed.filter(({ title }) => title);
+  const isHere = ({ pages }: { pages: readonly MenuPage[] }) => pages.some(({ id }) => id === current);
+  const shown = withPanel.find(isHere) ?? withPanel[0];
+  useShell({ t, side: sections && !withPanel.some(isHere) ? 'none' : side, open });
   const frameButton = 'lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn';
   const languages = (
     <form method="post" action="/account/language">
@@ -153,6 +163,16 @@ export function Frame({ t, current, side, areas = false, unread = 3, open, witho
       <Icon name={icon} /><span>{t(...name)}</span>{count ? <Badge><bdi className="lz-num">{count}</bdi></Badge> : null}
     </a>
   );
+  const opener = (section: (typeof allowed)[number]) => {
+    const { id, name: page, words } = section.pages[0]!;
+    const name = <span className="lz-sr">{t(...(section.title ?? page))}</span>;
+    return section.title ? (
+      <button key={section.id} type="button" className={frameButton} data-lz-area="" aria-controls={`frame-area-${section.id}`} aria-expanded="false" aria-current={isHere(section) || undefined} data-lz-name="">{name}<Icon name={section.icon} /></button>
+    ) : (
+      <a key={section.id} className={frameButton} href={`#${id}`} data-lz-other={t(page[1], page[0])} data-lz-words={words} aria-current={isHere(section) ? 'page' : undefined} data-lz-name="">{name}<Icon name={section.icon} /></a>
+    );
+  };
+  const arrows = <button type="button" className={frameButton} data-lz-toggle-side="" aria-expanded="false" aria-label={t('القائمة الجانبية', 'Side menu')} data-lz-name=""><Icon name="back" /><Icon name="back" /></button>;
   return (
     <div className="frame" onSubmit={event => event.preventDefault()}>
       <a className="lz-skip" href="#main" onClick={() => document.getElementById('main')?.focus()}>{t('تجاوز إلى المحتوى', 'Skip to content')}</a>
@@ -176,22 +196,34 @@ export function Frame({ t, current, side, areas = false, unread = 3, open, witho
         </div>
       </header>
       <div className="lz-shell">
-        <div className="lz-side">
-          {areas ? (
-            <nav className="lz-areas" aria-label={t('مناطق التطبيق', 'Areas')}>
-              <a className={frameButton} href="#administration" aria-current="true" aria-label={t('الإدارة', 'Administration')} data-lz-name=""><Icon name="panel" /></a>
-              <a className={frameButton} href="#store" aria-label={t('المتجر', 'Store')} data-lz-name=""><Icon name="cart" /></a>
-              <a className={frameButton} href="#library" aria-label={t('مكتبة المكونات', 'Component library')} data-lz-name=""><Icon name="book" /></a>
+        {sections ? (
+          <div className="lz-side lz-side-areas">
+            <nav className="lz-areas" aria-label={t('أقسام التطبيق', 'Sections')}>
+              {allowed.filter(({ id }) => id !== 'preferences').map(opener)}
             </nav>
-          ) : null}
-          <nav className="lz-nav" aria-label={t('القائمة الرئيسية', 'Main menu')}>
-            {menu.flatMap(({ title, pages }) => {
-              const allowed = pages.filter(({ id }) => !without.includes(id as PageId));
-              return allowed.length ? [title ? <h2 key={title[1]}>{t(...title)}</h2> : null, ...allowed.map(link)] : [];
-            })}
-          </nav>
-          <div className="lz-side-end"><button type="button" className={frameButton} data-lz-toggle-side="" aria-expanded="false" aria-label={t('القائمة الجانبية', 'Side menu')} data-lz-name=""><Icon name="back" /><Icon name="back" /></button></div>
-        </div>
+            <nav className="lz-nav" aria-label={t('القائمة الرئيسية', 'Main menu')}>
+              {withPanel.map(section => (
+                <div key={section.id} className="lz-area" id={`frame-area-${section.id}`} hidden={section !== shown}>
+                  <header>
+                    <div><h2>{t(...section.title!)}</h2><p>{t('عدد الصفحات', 'Pages')}: <bdi className="lz-num">{section.pages.length}</bdi></p></div>
+                    <button type="button" className="lz-btn lz-btn-quiet lz-btn-icon lz-btn-sm" data-lz-toggle-side="" aria-expanded="false" aria-label={t('إغلاق القائمة', 'Close the menu')}><Icon name="back" /></button>
+                  </header>
+                  <div className="lz-box"><Icon name="search" /><input className="lz-input" dir="auto" autoComplete="off" placeholder={t('ابحث في الصفحات', 'Find a page')} aria-label={t('ابحث في الصفحات', 'Find a page')} data-lz-find-page="" /></div>
+                  {section.pages.map(link)}
+                  <p aria-live="polite" data-lz-no-page={t('لا توجد صفحة بهذا الاسم', 'No page has this name')} />
+                </div>
+              ))}
+            </nav>
+            <div className="lz-side-end">{arrows}{allowed.filter(({ id }) => id === 'preferences').map(opener)}</div>
+          </div>
+        ) : (
+          <div className="lz-side">
+            <nav className="lz-nav" aria-label={t('القائمة الرئيسية', 'Main menu')}>
+              {allowed.flatMap(({ title, pages }) => [title ? <h2 key={title[1]}>{t(...title)}</h2> : null, ...pages.map(link)])}
+            </nav>
+            <div className="lz-side-end">{arrows}</div>
+          </div>
+        )}
         <main className="lz-main" id="main" tabIndex={-1}>{children}</main>
       </div>
     </div>

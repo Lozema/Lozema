@@ -72,8 +72,8 @@ const entryOf = (element: HTMLElement, title: string, where?: string): Entry => 
 const pagesOf = (): Entry[] => {
   let section = '';
   const found: Entry[] = [];
-  for (const element of document.querySelectorAll<HTMLElement>('.lz-nav > :is(a, h2)')) {
-    if (element.tagName === 'H2') section = element.textContent.trim();
+  for (const element of document.querySelectorAll<HTMLElement>('.lz-areas > a:has(> span), .lz-nav :is(a, h2, h3)')) {
+    if (element.tagName !== 'A') section = element.textContent.trim();
     else found.push(entryOf(element, element.querySelector(':scope > span:not(.lz-badge)')?.textContent.trim() ?? '', section));
   }
   return found;

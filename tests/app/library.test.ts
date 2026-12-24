@@ -37,6 +37,7 @@ test.each(LANGUAGES)('%s: after signing in the menu leads to the library and the
   const names = lang === 'ar' ? { 'مكتبة المكونات': 'index.html', 'محرر المظهر': 'theme-editor.html' } : { 'Component library': 'index.html', 'Theme editor': 'theme-editor.html' };
   for (const [name, file] of Object.entries(names)) {
     await page.goto('/orders');
+    await page.getByRole('button', { name: lang === 'ar' ? 'نظام التصميم' : 'Design system', exact: true }).click();
     await page.locator('nav.lz-nav').getByRole('link', { name, exact: true }).click();
     await page.waitForURL(`**/library/${lang}/${file}`);
     await page.locator('#main h1').first().waitFor();
