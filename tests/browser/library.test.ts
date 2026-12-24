@@ -113,8 +113,8 @@ test('pages.json tells what each page has, and claims only entries of the invent
   expect(all.filter(one => one.omitted.some(section => one.sections.ar.includes(section))).map(one => one.name)).toEqual([]);
 });
 
-/* The pages are many by now. In groups they are opened beside each other. */
-const GROUPS = Array.from({ length: 12 }, (_, group) => group);
+/* The pages are many by now. In groups they are opened beside each other, each small enough to end in time on a slow machine. */
+const GROUPS = Array.from({ length: 24 }, (_, group) => group);
 
 describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   describe.concurrent.each(GROUPS)('pages %#', group => {
