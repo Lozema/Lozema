@@ -609,7 +609,7 @@ Progress from the subtasks or by hand, and what happens when somebody completes 
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSubtaskTests.cs`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** `Subtasks/SubtaskRule.tsx` is built and waits for its place in the settings of a project and of the company
+- **Limits:** The page of a project does not show the rule yet, only the settings of the company
 
 ### TM-08.3 Checklists
 
@@ -749,16 +749,16 @@ Workstream 4.
 
 Work days, holidays and first day of the week of the company.
 
-- **State:** In progress. **Size:** S
+- **State:** Built, not merged. **Size:** S
 - **Depends on:** TM-02.1
 - **Done when:**
   - Friday and Saturday can be the weekend
   - Used by calendar, Gantt, recurrence and workload alike
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/WorkDays/`
-- **Tests:** `tests/dotnet/Lozema.Admin.Tests/WorkDayTests.cs`
+- **Tests:** `tests/dotnet/Lozema.Admin.Tests/WorkDayTests.cs`, `tests/app/tasks-company.test.ts`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
-- **Evidence:** Server: `WorkDayTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** `WorkDays/WorkDaysForm.tsx` is built and waits for its place in the settings of tasks
+- **Evidence:** Server: `WorkDayTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24; Settings: `tasks-company.test.ts` in Chromium, a holiday is added on /tasks/settings and stored, 2026-12-24
+- **Limits:** none known
 
 ### TM-11.2 Calendar page
 

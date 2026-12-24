@@ -9,9 +9,9 @@ State of 2026-12-24.
 - Handing in hours tells the reviewer nothing by notice or email; their page shows what waits.
 - Hours are no payroll and no invoice. "Billable" is only a mark that the report adds up.
 - Rules act up to a minute after the change that starts them.
-- The file limits, the time zone, the late notice of a company and "nobody approves their own work" have their fields in `Notices/CompanySettings.tsx`. They show when the page for the settings of the tasks is joined.
 - The page of a project looks up orders and products to connect. Records of other modules can be connected by the service only.
-- A template holds no checklists before TM-08.3.
+- A template holds no checklists yet.
+- The rule about open subtasks can be chosen for the company in the settings; for one project only the service can change it.
 - One report and one part of the dashboard wait for the recorded hours, see [metrics.md](metrics.md).
 - The styles of the dashboard were 33 KB compressed before the tasks, above the budget of 30 KB in [performance.md](performance.md). Those of the tasks add 2 KB, and only for somebody who has such a part.
 - A copy takes no files, no comments and no hours, and moves days by one distance without asking which are working days. It takes up to 500 tasks; 500 took about 6 seconds in a cloud container.
@@ -23,7 +23,6 @@ State of 2026-12-24.
 - Never tried on staging, nor with a copy of real data.
 - An installation with several companies has never been run. The border between companies is tested with a second company in the database of the tests.
 - When a module does not answer, a task shows its other records and does not say that some are missing.
-- Work days, holidays and the rule about open subtasks have a finished form that no page shows yet.
 - On a touch screen a bar of the timeline is not dragged, because a finger scrolls. Its menu opens the dates as fields.
 - Loading more than 500 tasks of the timeline happens in parts while somebody scrolls, so the end of a long project is not there at once.
 - A new task of a series copies people, tags and checklists, and neither subtasks nor links to records.

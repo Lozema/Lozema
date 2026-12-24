@@ -7,14 +7,14 @@
 | State | Done | Of |
 | --- | --- | --- |
 | Designed | 56 | 73 |
-| Frontend implemented | 37 | 58 |
+| Frontend implemented | 38 | 58 |
 | Backend implemented | 47 | 63 |
 | Database integrated | 44 | 57 |
 | Automated tests passed | 48 | 69 |
 | Merged into develop | 23 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
-| Human review pending | 37 | |
+| Human review pending | 38 | |
 
 | Task | Designed | Frontend implemented | Backend implemented | Database integrated | Automated tests passed | Merged into develop | Deployed to staging | Verified on staging | Human review pending | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -62,7 +62,7 @@
 | TM-10.1 Notices of tasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
 | TM-10.2 Reminders | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
 | TM-10.3 Choices of a person | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189) |
-| TM-11.1 Work calendar | ✓ | · | ✓ | ✓ | ✓ | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
+| TM-11.1 Work calendar | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-11.2 Calendar page | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-11.3 Recurring tasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-12.1 Timeline | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |

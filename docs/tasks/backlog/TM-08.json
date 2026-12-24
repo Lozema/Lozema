@@ -75,7 +75,7 @@
         "Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24"
       ],
       "limitations": [
-        "`Subtasks/SubtaskRule.tsx` is built and waits for its place in the settings of a project and of the company"
+        "The page of a project does not show the rule yet, only the settings of the company"
       ]
     },
     {
