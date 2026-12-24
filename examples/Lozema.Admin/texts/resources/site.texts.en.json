@@ -1966,6 +1966,32 @@
       "WorkflowInUse": "The project has tasks, so its workflow cannot be changed.",
       "OnlyOwner": "Only the owner of the project hands it to somebody else.",
       "NoSuchRecord": "There is no such record, or you may not see it."
+    },
+    "TaskSearch": {
+      "TooLong": "A search has {0} characters at most.",
+      "NoField": "There is no condition named \"{0}\". There are: {1}. To search for the text itself, put it in quotation marks.",
+      "Missing": "Type a value after \"{0}\".",
+      "WrongValue": "\"{0}\" is not a value of \"{1}\". There are: {2}",
+      "NobodyKnows": "There is no \"{0}\" in \"{1}\", or you may not see it."
+    },
+    "TaskViews": {
+      "Nobody": "Not assigned",
+      "NoProject": "No project",
+      "NoTeam": "No team",
+      "NoMilestone": "No milestone",
+      "NoTag": "No tags",
+      "Overdue": "Overdue",
+      "Today": "Today",
+      "Tomorrow": "Tomorrow",
+      "InAWeek": "Within a week",
+      "Later": "Later",
+      "Earlier": "Earlier days",
+      "NoDay": "No due date",
+      "ColumnFull": "The column \"{0}\" is full: its limit is {1} cards, some of which you may not see. Finish or move a card first.",
+      "ColumnBusy": "Somebody else is moving a card into the same column right now. Try again.",
+      "OnlyManagers": "Only a manager of the project changes the limits of its columns.",
+      "WrongLimit": "The limit is a number from 1 to {0}.",
+      "LayoutTooLong": "This arrangement is too long to be saved."
     }
   },
   "Enums": {
