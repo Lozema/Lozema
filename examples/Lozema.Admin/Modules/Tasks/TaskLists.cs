@@ -3,7 +3,6 @@ using Lozema.AspNetCore.Search;
 
 namespace Lozema.Admin.Tasks;
 
-/// <summary>The people and the tags of tasks, which have tables of their own.</summary>
 /// <summary>What every answer with tasks holds beside them, for the list, its groups and the board. <see cref="TaskLists.Finish"/> fills it.</summary>
 public interface ITaskAnswer
 {
@@ -11,19 +10,15 @@ public interface ITaskAnswer
     IReadOnlyDictionary<string, string> People { get; set; }
 }
 
+/// <summary>The people and the tags of tasks, which have tables of their own.</summary>
 internal static class TaskLists
 {
-    private sealed class Person
+    private sealed class PersonOrTag
     {
         public int TaskId { get; set; }
         public int UserId { get; set; }
-        public string Role { get; set; } = "";
-    }
-
-    private sealed class Tag
-    {
-        public int TaskId { get; set; }
-        public string Name { get; set; } = "";
+        public string? Role { get; set; }
+        public string? Name { get; set; }
     }
 
     public static readonly IReadOnlyDictionary<string, ListField<int>> Roles = new Dictionary<string, ListField<int>>
@@ -34,13 +29,18 @@ internal static class TaskLists
     public static void Fill(IDbConnection connection, IReadOnlyCollection<TaskRow> tasks)
     {
         var ids = tasks.Select(task => task.TaskId!.Value).ToArray();
-        var people = connection.Query<Person>("""SELECT "TaskId", "UserId", "Role" FROM "TaskPeople" WHERE "TaskId" = ANY(@ids) ORDER BY "UserId" """, new { ids }).ToLookup(one => (one.TaskId, one.Role));
-        var tags = connection.Query<Tag>("""SELECT l."TaskId", t."Name" FROM "TaskTagLinks" l JOIN "TaskTags" t USING ("TagId") WHERE l."TaskId" = ANY(@ids) ORDER BY t."Name" """, new { ids }).ToLookup(one => one.TaskId);
+        // One question for both. A person has a role and a tag has none.
+        var both = connection.Query<PersonOrTag>("""
+            SELECT "TaskId", "UserId", "Role", NULL AS "Name" FROM "TaskPeople" WHERE "TaskId" = ANY(@ids)
+            UNION ALL SELECT l."TaskId", 0, NULL, t."Name" FROM "TaskTagLinks" l JOIN "TaskTags" t USING ("TagId") WHERE l."TaskId" = ANY(@ids) ORDER BY "Name", "UserId"
+            """, new { ids }).ToList();
+        var people = both.Where(one => one.Role is not null).ToLookup(one => (one.TaskId, one.Role));
+        var tags = both.Where(one => one.Role is null).ToLookup(one => one.TaskId);
         foreach (var task in tasks)
         {
             foreach (var (role, field) in Roles)
-                field[task] = [.. people[(task.TaskId!.Value, role)].Select(one => one.UserId)];
-            task.Tags = [.. tags[task.TaskId!.Value].Select(one => one.Name)];
+                field[task] = [.. people[(task.TaskId!.Value, (string?)role)].Select(one => one.UserId)];
+            task.Tags = [.. tags[task.TaskId!.Value].Select(one => one.Name!)];
         }
     }
 

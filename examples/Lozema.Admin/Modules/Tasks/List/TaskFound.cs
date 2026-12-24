@@ -56,12 +56,12 @@ internal sealed class TaskFound(IDbConnection connection, params TaskPart[] quer
     public TaskFound Or(TaskFound others) => new(connection, [.. parts, .. others.parts]);
 
     /// <summary>How many tasks each group has, or each pair of groups. A group without any is missing.</summary>
-    public IReadOnlyList<(string Key, string Other, int Count)> Count(TaskGrouping by, TaskGrouping? other = null) => [.. parts.SelectMany(part =>
+    public IReadOnlyList<(string Key, string Other, int Count)> Count(TaskGrouping by, TaskGrouping? other = null) => [.. Ask<Counted>(string.Join(" UNION ALL ", parts.Select(part =>
         {
             var counted = Bare(part, by, other).ClearOrderBy().Select(by.Key, nameof(Counted.Key)).Select(other?.Key ?? "NULL::text", nameof(Counted.Other)).Select("count(*)::int", nameof(Counted.Count));
             counted.GroupBy("1, 2");
-            return Ask<Counted>(counted.ToString(), counted);
-        }).GroupBy(one => (Key: one.Key ?? "", Other: one.Other ?? ""), (group, some) => (group.Key, group.Other, some.Sum(one => one.Count)))];
+            return $"({counted})";
+        })), parts[0].Query).GroupBy(one => (Key: one.Key ?? "", Other: one.Other ?? ""), (group, some) => (group.Key, group.Other, some.Sum(one => one.Count)))];
 
     public int Total() => parts.Sum(part =>
     {

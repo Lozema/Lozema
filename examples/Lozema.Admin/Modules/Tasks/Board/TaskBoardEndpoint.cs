@@ -89,12 +89,11 @@ public sealed class TaskBoardEndpoint(TaskActors actors, TaskWords words, TaskCo
     {
         ArgumentNullException.ThrowIfNull(request);
         var actor = actors.Current;
-        var (found, by, lanesBy) = await FindAsync(connection, actor, request, services, cancellationToken);
+        var (found, by, lanesBy, level) = await FindAsync(connection, actor, request, services, cancellationToken);
         var counts = found.Count(by, lanesBy);
 
         // An empty status is a place to drop a card on, and an empty person is not.
-        var keys = by.By == TaskGrouping.Status ? StatusesOf(connection, request.ProjectId) : [.. counts.Select(one => one.Key).Distinct()];
-        var columns = by.Name(connection, keys);
+        var columns = by.By == TaskGrouping.Status ? by.All(connection) : by.Name(connection, [.. counts.Select(one => one.Key).Distinct()]);
         var lanes = lanesBy?.Name(connection, [.. counts.Select(one => one.Other).Distinct()]);
         var leftOut = Math.Max(columns.Count - MostColumns, 0) + Math.Max((lanes?.Count ?? 0) - MostLanes, 0);
         (columns, lanes) = ([.. columns.Take(MostColumns)], lanes is null ? null : [.. lanes.Take(MostLanes)]);
@@ -117,7 +116,7 @@ public sealed class TaskBoardEndpoint(TaskActors actors, TaskWords words, TaskCo
             Cells = [.. counts.Where(one => columns.Any(column => column.Key == one.Key) && (lanes is null || lanes.Any(lane => lane.Key == one.Other)))
                 .Select(one => new TaskBoardCell { Column = one.Key, Lane = one.Other, Count = one.Count, TaskIds = [.. cards[(one.Key, one.Other)]] })],
             Entities = tasks, Facts = FactsOf(connection, actor, tasks),
-            MayLimit = request.ProjectId is int own && TaskColumnLimits.MayChange(connection, actor, own),
+            MayLimit = TaskColumnLimits.MayChange(actor, level),
         });
     }
 
@@ -127,7 +126,7 @@ public sealed class TaskBoardEndpoint(TaskActors actors, TaskWords words, TaskCo
     {
         ArgumentNullException.ThrowIfNull(request);
         var actor = actors.Current;
-        var (found, by, lanesBy) = await FindAsync(connection, actor, request, services, cancellationToken);
+        var (found, by, lanesBy, _) = await FindAsync(connection, actor, request, services, cancellationToken);
         if (lanesBy is not null)
             found = found.And(lanesBy.Holds(request.Lane ?? ""));
         if (request.AfterId is int last)
@@ -144,15 +143,17 @@ public sealed class TaskBoardEndpoint(TaskActors actors, TaskWords words, TaskCo
         return new();
     }
 
-    private async Task<(TaskFound Found, TaskGrouping By, TaskGrouping? Lanes)> FindAsync(IDbConnection connection, TaskActor actor, TaskBoardRequest request, IServiceProvider services, CancellationToken cancellationToken)
+    private async Task<(TaskFound Found, TaskGrouping By, TaskGrouping? Lanes, ProjectLevel? Level)> FindAsync(IDbConnection connection, TaskActor actor, TaskBoardRequest request, IServiceProvider services, CancellationToken cancellationToken)
     {
         var (columns, lanes) = (request.Columns ?? TaskGrouping.Status, request.Lanes);
         if (!ColumnsBy.Contains(columns) || (lanes is not null && (!LanesBy.Contains(lanes) || lanes == columns)))
             throw new ValidationError("InvalidFilter", nameof(request.Columns), "The board cannot be divided like this.");
+        ProjectLevel? level = null;
         if (request.ProjectId is int project)
         {
             // The names of the columns are those of the project, so it has to be one that this person sees.
-            if (TaskAccess.LevelOf(connection, actor, project) is null)
+            level = TaskAccess.LevelOf(connection, actor, project);
+            if (level is null)
                 throw new ValidationError("NoSuchProject", nameof(request.ProjectId), TaskRuleTexts.NoSuchProject.ToString(texts));
             (request.EqualityFilter ??= [])[nameof(TaskRow.ProjectId)] = project;
         }
@@ -167,15 +168,12 @@ public sealed class TaskBoardEndpoint(TaskActors actors, TaskWords words, TaskCo
         var finished = found.In(ended);
         if (request.FinishedDays is >= 0 and <= MostDays and int days)
             finished = finished.Among($"""COALESCE(T0."CompletedDate", T0."UpdateDate", T0."InsertDate") >= TIMESTAMPTZ '{now.UtcDateTime.AddDays(-days):yyyy-MM-dd HH:mm:ss}Z'""");
-        return (found.In([.. StringEnum.GetValues<TaskState>().Except(ended)]).Or(finished), Group(columns), lanes is null ? null : Group(lanes));
+        return (found.In([.. StringEnum.GetValues<TaskState>().Except(ended)]).Or(finished), Group(columns), lanes is null ? null : Group(lanes), level);
 
         TaskGrouping Group(string by) => TaskGrouping.Of(by, actor, request.ProjectId, () => ReaderZone.Of(request.TimeZone), now, texts);
     }
 
     private static int EachOf(TaskBoardRequest request) => request.Cards is > 0 and <= MostCards and int cards ? cards : request.Lanes is null ? UsualCards : UsualCardsInLane;
-
-    private static List<string> StatusesOf(IDbConnection connection, int? projectId) => projectId is null ? [.. StringEnum.GetValues<TaskState>()]
-        : [.. connection.Query<string>("""SELECT s."StatusId"::text FROM "TaskStatuses" s JOIN "Projects" p USING ("WorkflowId") WHERE p."ProjectId" = @projectId""", new { projectId })];
 
     private Dictionary<string, IReadOnlyDictionary<int, TaskCount>> FactsOf(IDbConnection connection, TaskActor actor, List<TaskRow> tasks)
     {

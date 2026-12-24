@@ -1,6 +1,7 @@
 import type { GridField } from '@lozema/react/grid-tools';
 import { expect, test } from 'vitest';
-import { NO_FILTERS, readFilters, valueIn, withValue, writeFilters } from './filters.ts';
+import { NO_FILTERS, readFilters, writeFilters } from './filters.ts';
+import { valueIn, withValue } from './oneCondition.ts';
 
 const fields: GridField[] = [
   { id: 'status', title: 'الحالة', other: 'Status', kind: 'choice', free: true, options: [{ value: 'open', text: 'مفتوحة', other: 'open' }, { value: 'done', text: 'مكتملة', other: 'done' }] },

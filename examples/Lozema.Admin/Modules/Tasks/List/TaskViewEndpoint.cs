@@ -7,7 +7,7 @@ namespace Lozema.Admin.Tasks;
 public sealed class TaskGroupsRequest : ListRequest
 {
     public TaskFilter? Filter { get; set; }
-    /// <summary>One of <see cref="TaskGrouping.All"/>.</summary>
+    /// <summary>One of <see cref="TaskGrouping.Words"/>.</summary>
     public string? By { get; set; }
     /// <summary>The keys of the groups that are folded. Their tasks take no place on a page.</summary>
     public List<string>? Folded { get; set; }
@@ -108,10 +108,10 @@ public sealed class TaskViewEndpoint(TaskActors actors, ITextLocalizer texts, Ti
     {
         if (taskIds.Count == 0)
             return [];
-        // A handler keeps what it was asked, so each question gets one of its own.
+        // A handler keeps what it was asked, so each question gets one of its own. Without Take, or it would first ask which tasks stand on the page.
         var handler = services.GetRequiredService<ITaskListHandler>();
         handler.Filter = new() { Archived = filter.Archived };
-        return (await handler.ListAsync(connection, new ListRequest { Criteria = new Criteria(nameof(TaskRow.TaskId)).In(taskIds), Take = taskIds.Count, ExcludeTotalCount = true }, cancellationToken)).Entities;
+        return (await handler.ListAsync(connection, new ListRequest { Criteria = new Criteria(nameof(TaskRow.TaskId)).In(taskIds), ExcludeTotalCount = true }, cancellationToken)).Entities;
     }
 }
 

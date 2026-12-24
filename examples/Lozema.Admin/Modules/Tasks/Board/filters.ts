@@ -1,5 +1,4 @@
-import { toAddress } from '../../Shared/days.ts';
-import { readFilters, type Filters } from '../List/filters.ts';
+import { readFilters, toAddress, type Filters } from '../List/filters.ts';
 import type { ColumnsBy, LanesBy } from './boardState.ts';
 
 const LANES = ['assignee', 'priority', 'project'] as const;

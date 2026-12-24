@@ -29,8 +29,11 @@ public sealed class TaskColumnLimits(ITextLocalizer texts) : ITaskListener
         FROM "TaskColumnLimits" l WHERE l."ProjectId" = @projectId
         """, new { projectId }).ToDictionary(one => one.StatusId.ToString(CultureInfo.InvariantCulture));
 
-    public static bool MayChange(IDbConnection connection, TaskActor actor, int projectId) =>
-        actor.Has(TaskPermissions.Projects) && TaskAccess.LevelOf(connection, actor, projectId) is ProjectLevel.Manager;
+    public static bool MayChange(TaskActor actor, ProjectLevel? level)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        return level is ProjectLevel.Manager && actor.Has(TaskPermissions.Projects);
+    }
 
     public void Set(IUnitOfWork uow, TaskActor actor, TaskLimitRequest request)
     {
@@ -38,9 +41,10 @@ public sealed class TaskColumnLimits(ITextLocalizer texts) : ITaskListener
         ArgumentNullException.ThrowIfNull(actor);
         ArgumentNullException.ThrowIfNull(request);
         var connection = uow.Connection;
-        if (TaskAccess.LevelOf(connection, actor, request.ProjectId) is null)
+        var level = TaskAccess.LevelOf(connection, actor, request.ProjectId);
+        if (level is null)
             throw new ValidationError("NoSuchProject", nameof(request.ProjectId), TaskRuleTexts.NoSuchProject.ToString(texts));
-        if (!MayChange(connection, actor, request.ProjectId))
+        if (!MayChange(actor, level))
             throw new ValidationError("AccessDenied", null, TaskViewTexts.OnlyManagers.ToString(texts));
         if (!connection.Query<int>("""SELECT 1 FROM "TaskStatuses" s JOIN "Projects" p USING ("WorkflowId") WHERE p."ProjectId" = @ProjectId AND s."StatusId" = @StatusId""", new { request.ProjectId, request.StatusId }).Any())
             throw new ValidationError("WrongStatus", nameof(request.StatusId), TaskRuleTexts.WrongStatus.ToString(texts));
