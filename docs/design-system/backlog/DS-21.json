@@ -19,7 +19,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
@@ -43,7 +43,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
@@ -54,9 +54,7 @@
         "study/v2/page.mjs",
         "study/v2/page.html"
       ],
-      "left": [
-        "Make and publish it again when the last gaps are closed"
-      ]
+      "left": []
     }
   ]
 }
