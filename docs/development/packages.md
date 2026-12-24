@@ -28,9 +28,9 @@ After gzip, without React unless it says so. The limits are in `tests/packages/s
 
 | Package | File to install | Installs |
 | --- | --- | --- |
-| `@lozema/core` | 334 KB, most of it fonts | nothing |
-| `@lozema/react` | 272 KB | `@lozema/core` |
-| `@lozema/bridge` | 65 KB | `@lozema/core` |
+| `@lozema/core` | 335 KB, most of it fonts | nothing |
+| `@lozema/react` | 267 KB | `@lozema/core` |
+| `@lozema/bridge` | 64 KB | `@lozema/core` |
 
 ## When the owner decides to release
 

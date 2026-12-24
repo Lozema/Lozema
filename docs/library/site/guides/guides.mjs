@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Marked } from 'marked';
+import { Marked, Renderer } from 'marked';
 
 const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 export const GUIDES = path.join(ROOT, 'docs/guides');
@@ -37,6 +37,7 @@ function address(href, language) {
 
 function draw(language, name, ids) {
   const headings = [];
+  const tables = new Map();
   const marked = new Marked({
     renderer: {
       heading({ tokens, depth }) {
@@ -45,6 +46,13 @@ function draw(language, name, ids) {
         return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
       },
       code: ({ text, lang }) => `<pre dir="ltr" data-language="${escape(lang ?? 'text')}" tabindex="0"><code>${escape(text)}</code></pre>\n`,
+      /* A wide table scrolls by itself on a phone. It is named after its heading, and no two have the same name. */
+      table(token) {
+        const heading = headings.at(-1)?.text ?? '';
+        const times = (tables.get(heading) ?? 0) + 1;
+        tables.set(heading, times);
+        return `<section class="lib-scroll" tabindex="0" aria-label="${escape(times > 1 ? `${heading} ${times}` : heading)}">${Renderer.prototype.table.call(this, token)}</section>\n`;
+      },
       link({ href, tokens }) {
         return `<a href="${escape(address(href, language))}">${this.parser.parseInline(tokens)}</a>`;
       },
