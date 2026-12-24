@@ -143,7 +143,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     const page = await open();
     /* The clock of the page stands still, so that the file cannot be ready before Escape, however slow the machine is. */
     await page.clock.install();
-    await page.clock.pauseAt(Date.now() + 1000);
+    await page.clock.pauseAt(Date.now() + 60_000);
     const made = () => page.locator('[data-made]').getAttribute('data-made');
     const ask = async () => {
       await page.getByRole('button', { name: w.export }).click();
