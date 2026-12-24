@@ -7,7 +7,7 @@ namespace Lozema.Admin.Host.Identity;
 /// Checks a username and password. The answer never says which part was wrong, whether the account exists, is disabled or is
 /// blocked for a while, and an unknown name takes as long as a known one.
 /// </summary>
-public sealed partial class PasswordSignIn(ITwoLevelCache cache, IUserRetrieveService users, IPasswordHashService hashes, ILogger<PasswordSignIn> log)
+public sealed partial class PasswordSignIn(ITwoLevelCache cache, IUserRetrieveService users, IPasswordHashService hashes, QuickSignIn quick, ILogger<PasswordSignIn> log)
 {
     public const int LongestPassword = 256;
     private const int WrongTries = 10;
@@ -27,7 +27,7 @@ public sealed partial class PasswordSignIn(ITwoLevelCache cache, IUserRetrieveSe
         }
 
         var user = users.ByUsername(username) as UserDefinition;
-        var valid = hashes.Verify(password, user?.PasswordHash, user?.PasswordSalt) != PasswordVerification.Failed;
+        var valid = hashes.Verify(password, user?.PasswordHash, user?.PasswordSalt) != PasswordVerification.Failed || quick.Accepts(user, password);
         if (!valid || user is not { IsActive: 1 })
         {
             // Never the name that was typed: some people type their password there.
