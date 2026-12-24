@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'reac
 import { wordsFor } from '../library/site/content';
 import { dates } from '../library/site/dates';
 import { sampleOf } from '../library/site/example-of';
-import { read, startOf } from '../library/site/trial';
+import { read, startOf, settingsNow } from '../library/site/trial';
 import { usePages } from './pages';
 
 const follow = (change: () => void) => {
@@ -14,7 +14,7 @@ const follow = (change: () => void) => {
   return () => window.removeEventListener('hashchange', change);
 };
 export function Everything() {
-  const address = useSyncExternalStore(follow, () => location.hash.slice(1));
+  const address = useSyncExternalStore(follow, settingsNow);
   const { language, theme, density } = read(address, startOf('ar'));
   const pages = usePages('../../pages.json').filter(page => !page.frame && !page.framework);
   useLayoutEffect(() => {
