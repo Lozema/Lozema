@@ -71,18 +71,26 @@ public sealed class OrderEndpoint : ServiceEndpoint
         [FromServices] ITextLocalizer texts, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(export);
+        return export.WriteAsync(uow, request, handler, "orders", Columns(texts), cancellationToken);
+    }
+
+    [HttpPost, AuthorizeList(typeof(OrderRow))]
+    public ExportColumnsResponse ExportColumns(ServiceRequest request, [FromServices] ITextLocalizer texts) => ListExport.Describe(Columns(texts));
+
+    private static List<ExportColumn<OrderRow>> Columns(ITextLocalizer texts)
+    {
         var fields = OrderRow.Fields;
         var (statuses, payments) = (EnumNames.Of(typeof(OrderStatus), texts), EnumNames.Of(typeof(Payment), texts));
-        return export.WriteAsync(uow, request, handler, "orders",
+        return
         [
-            new(fields.OrderId.GetTitle(texts), order => order.OrderId),
-            new(fields.CustomerName.GetTitle(texts), order => order.CustomerName),
-            new(fields.OrderDate.GetTitle(texts), order => order.OrderDate),
-            new(fields.LineCount.GetTitle(texts), order => order.LineCount),
-            new(fields.Status.GetTitle(texts), order => statuses[order.Status!]),
-            new(fields.Payment.GetTitle(texts), order => payments[order.Payment!]),
-            new(fields.Total.GetTitle(texts), order => order.Total),
-        ], cancellationToken);
+            new(fields.OrderId, texts, order => order.OrderId),
+            new(fields.CustomerName, texts, order => order.CustomerName),
+            new(fields.OrderDate, texts, order => order.OrderDate),
+            new(fields.LineCount, texts, order => order.LineCount, isSummed: true),
+            new(fields.Status, texts, order => statuses[order.Status!]),
+            new(fields.Payment, texts, order => payments[order.Payment!]),
+            new(fields.Total, texts, order => order.Total, isSummed: true),
+        ];
     }
 
     /// <summary>What all orders of a list come to together, on every page of it. The handler of the list builds the query, so both hold the same orders.</summary>

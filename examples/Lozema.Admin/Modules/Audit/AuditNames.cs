@@ -44,12 +44,14 @@ public sealed class AuditTypeNames
 
 public sealed class AuditNamesReader(ITypeSource types, IPermissionKeyLister rights, ITextLocalizer texts)
 {
+    // These have no entries for their changes, but the export of their list has one.
+    private static readonly Type[] OnlyExported = [typeof(AuditEntryRow), typeof(Sales.RefundRow), typeof(Inventory.StockMovementRow)];
+
     /// <summary>The names in the language of this request.</summary>
     public AuditNames Read()
     {
         var names = types.GetTypesWithInterface(typeof(IRow))
-            // The log itself is there too, because its export has an entry.
-            .Where(type => !type.IsAbstract && (type == typeof(AuditEntryRow) || type.GetCustomAttribute<DataAuditLogAttribute>() is { Value: true }))
+            .Where(type => !type.IsAbstract && (OnlyExported.Contains(type) || type.GetCustomAttribute<DataAuditLogAttribute>() is { Value: true }))
             .Select(type => (IRow)Activator.CreateInstance(type)!)
             .Select(row => KeyValuePair.Create(row.GetFields().RowIdentifier, NamesOf(row)))
             // The tables of modules are not known to the framework, so they have no row type.

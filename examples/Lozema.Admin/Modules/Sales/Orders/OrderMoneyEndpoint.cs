@@ -127,25 +127,33 @@ public sealed class RefundEndpoint : ServiceEndpoint
         [FromServices] ITextLocalizer texts, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(export);
+        return export.WriteAsync(uow, request, handler, "refunds", Columns(texts), cancellationToken);
+    }
+
+    [HttpPost, AuthorizeList(typeof(RefundRow))]
+    public ExportColumnsResponse ExportColumns(ServiceRequest request, [FromServices] ITextLocalizer texts) => ListExport.Describe(Columns(texts));
+
+    private static List<ExportColumn<RefundRow>> Columns(ITextLocalizer texts)
+    {
         var fields = RefundRow.Fields;
         var (statuses, methods) = (EnumNames.Of(typeof(RefundStatus), texts), EnumNames.Of(typeof(Payment), texts));
-        return export.WriteAsync(uow, request, handler, "refunds",
+        return
         [
-            new(fields.RefundId.GetTitle(texts), one => one.RefundId),
-            new(fields.OrderId.GetTitle(texts), one => one.OrderId),
-            new(fields.CustomerName.GetTitle(texts), one => one.CustomerName),
-            new(fields.Amount.GetTitle(texts), one => one.Amount),
-            new(fields.Status.GetTitle(texts), one => statuses[one.Status!]),
-            new(fields.Reason.GetTitle(texts), one => one.Reason),
-            new(fields.RequestedDate.GetTitle(texts), one => one.RequestedDate),
-            new(fields.RequestedBy.GetTitle(texts), one => one.RequestedBy),
-            new(fields.DecidedDate.GetTitle(texts), one => one.DecidedDate),
-            new(fields.DecidedBy.GetTitle(texts), one => one.DecidedBy),
-            new(fields.DecisionReason.GetTitle(texts), one => one.DecisionReason),
-            new(fields.CompletedDate.GetTitle(texts), one => one.CompletedDate),
-            new(fields.Method.GetTitle(texts), one => one.Method is null ? null : methods[one.Method]),
-            new(fields.Reference.GetTitle(texts), one => one.Reference),
-        ], cancellationToken);
+            new(fields.RefundId, texts, one => one.RefundId),
+            new(fields.OrderId, texts, one => one.OrderId),
+            new(fields.CustomerName, texts, one => one.CustomerName),
+            new(fields.Amount, texts, one => one.Amount, isSummed: true),
+            new(fields.Status, texts, one => statuses[one.Status!]),
+            new(fields.Reason, texts, one => one.Reason),
+            new(fields.RequestedDate, texts, one => one.RequestedDate),
+            new(fields.RequestedBy, texts, one => one.RequestedBy),
+            new(fields.DecidedDate, texts, one => one.DecidedDate),
+            new(fields.DecidedBy, texts, one => one.DecidedBy),
+            new(fields.DecisionReason, texts, one => one.DecisionReason),
+            new(fields.CompletedDate, texts, one => one.CompletedDate),
+            new(fields.Method, texts, one => one.Method is null ? null : methods[one.Method]),
+            new(fields.Reference, texts, one => one.Reference),
+        ];
     }
 }
 

@@ -1,11 +1,12 @@
 /** @jsxImportSource react */
+/* oxlint-disable react/no-unstable-nested-components -- the cells of a table are functions that return a part of a row, not components */
 import { formatMoney, formatNumber } from '@lozema/core';
 import { Button, Callout, DateRangePicker, DateText, EmptyState, Field, MenuButton, PageHeader, ProgressBar, Select, showToast, useReader, type DateRange } from '@lozema/react';
 import { ColumnChart, KpiTile } from '@lozema/react/charts';
 import { Card, ItemList } from '@lozema/react/content';
+import { SimpleTable } from '@lozema/react/simple-table';
 import { useEffect, useRef, useState } from 'react';
 import { PageState, type PatternProps } from './PageState';
-import { Table } from './Table';
 import type { Both } from './words';
 
 const reports: readonly { id: string; name: Both; text: Both }[] = [
@@ -83,10 +84,10 @@ export function ReportPage({ t, state = 'ready' }: PatternProps) {
               <Card title={t('المبيعات حسب الفرع', 'Sales by branch')}>
                 <ColumnChart title={t('المبيعات حسب الفرع', 'Sales by branch')} summary={t('الرياض هي الأعلى.', 'Riyadh is the highest.')} axis={t('الفرع', 'Branch')} categories={shown.map(({ name }) => t(...name))} series={[{ id: 'total', name: t('المبيعات', 'Sales'), values: shown.map(row => row.total) }]} format={money} />
               </Card>
-              <Table label={t('المبيعات حسب الفرع', 'Sales by branch')} rows={shown} rowId={({ id }) => id} columns={[
-                { id: 'name', title: t('الفرع', 'Branch'), render: ({ name }) => t(...name) },
-                { id: 'orders', title: t('الطلبات', 'Orders'), number: true, render: row => <bdi className="lz-num">{formatNumber(row.orders, reader)}</bdi> },
-                { id: 'total', title: t('المبيعات', 'Sales'), number: true, render: row => <bdi className="lz-num">{money(row.total)}</bdi> },
+              <SimpleTable label={t('المبيعات حسب الفرع', 'Sales by branch')} rows={shown} rowId={({ id }) => id} rowName={({ name }) => t(...name)} columns={[
+                { id: 'name', title: t('الفرع', 'Branch'), cell: ({ name }) => t(...name) },
+                { id: 'orders', title: t('الطلبات', 'Orders'), number: true, cell: row => <bdi className="lz-num">{formatNumber(row.orders, reader)}</bdi> },
+                { id: 'total', title: t('المبيعات', 'Sales'), number: true, cell: row => <bdi className="lz-num">{money(row.total)}</bdi> },
               ]} />
             </section>
           ) : null}

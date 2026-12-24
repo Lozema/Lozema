@@ -3,10 +3,10 @@ import { formatLongDate, formatNumber, fromMoment } from '@lozema/core';
 import type { Column } from '@serenity-is/sleekgrid';
 import { fieldName, toRequest, type Entry, type Filters, type Names } from './entries.ts';
 import { ActionBadge, EntryChange } from './EntryChange.tsx';
-import { ListGrid } from '@lozema/bridge/list-grid';
+import { ListGrid, type ListLayout } from '@lozema/bridge/list-grid';
 import { drawn, momentText, reader, say, zone } from '../Shared/page.tsx';
 
-interface Options { names: Names; filters: Filters; onOpen: (entry: Entry) => void }
+interface Options { names: Names; filters: Filters; layout?: ListLayout; onOpen: (entry: Entry) => void }
 
 /** What ListExport.cs writes in place of a record. */
 const WHOLE_LIST = '*';

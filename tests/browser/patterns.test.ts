@@ -66,9 +66,9 @@ describe.concurrent.each(languages)('%s', language => {
     /* The search waits until the typing stops. */
     await page.getByText(t('عدد الطلبات: 10', 'Orders: 10'), { exact: true }).waitFor();
     await page.getByRole('button', { name: t('الإجمالي', 'Total'), exact: true }).click();
-    await page.getByRole('button', { name: t('التالي', 'Next'), exact: true }).click();
+    await page.getByRole('button', { name: t('الصفحة التالية', 'Next page'), exact: true }).click();
     const rows = () => page.getByRole('row').allInnerTexts();
-    await within.poll(async () => page.locator('.pattern-table tbody tr').count()).toBeGreaterThan(0);
+    await within.poll(async () => page.locator('.lz-table [data-row]').count()).toBeGreaterThan(0);
     const before = await rows();
     await page.locator('.pattern-open').first().click();
     await page.getByRole('button', { name: t('الرجوع إلى القائمة', 'Back to the list') }).click();
@@ -80,12 +80,12 @@ describe.concurrent.each(languages)('%s', language => {
 
   test('every search finds what was typed and nothing else', async ({ expect: within }) => {
     for (const [name, words, rows, count] of [
-      ['ListPattern', '10751', '.pattern-table tbody tr', 1],
+      ['ListPattern', '10751', '.lz-table [data-row]', 1],
       ['SplitViewPattern', '10751', '.pattern-pick', 1],
-      ['UsersPattern', 'omar@', '.pattern-table tbody tr', 1],
+      ['UsersPattern', 'omar@', '.lz-table [data-row]', 1],
       ['RolesPattern', 'refund', '[aria-level="2"]', 1],
-      ['TextsPattern', 'outofstock', '.pattern-table tbody tr', 1],
-      ['AuditPattern', 'LZ-10760', '.pattern-table tbody tr', 1],
+      ['TextsPattern', 'outofstock', '.lz-table [data-row]', 1],
+      ['AuditPattern', 'LZ-10760', '.lz-table [data-row]', 1],
     ] as const) {
       const { page } = await stage.open(name, language);
       await page.getByRole('searchbox').fill(words);
@@ -98,8 +98,8 @@ describe.concurrent.each(languages)('%s', language => {
 
   test('list: nothing is deleted without a question that says how many', async ({ expect: within }) => {
     const { page } = await stage.open('ListPattern', language);
-    await page.locator('.pattern-table tbody .pattern-check input').first().check();
-    await page.locator('.pattern-table tbody .pattern-check input').nth(1).check();
+    await page.locator('[data-choose]').first().check();
+    await page.locator('[data-choose]').nth(1).check();
     const first = await page.locator('.pattern-open').first().innerText();
     await page.getByRole('button', { name: t('حذف', 'Delete'), exact: true }).click();
     const question = page.getByRole('alertdialog');

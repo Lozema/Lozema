@@ -1,11 +1,12 @@
 /** @jsxImportSource react */
+/* oxlint-disable react/no-unstable-nested-components -- the cells of a table are functions that return a part of a row, not components */
 import { matches } from '@lozema/core';
 import { Badge, Button, Callout, CheckboxGroup, Dialog, EmailInput, EmptyState, ErrorSummary, Field, FilterBar, PageHeader, RelativeTime, Select, showToast, SidePanel, StatusDot, Switch, Tags, type FormError } from '@lozema/react';
 import { Person } from '@lozema/react/content';
+import { SimpleTable } from '@lozema/react/simple-table';
 import { useState } from 'react';
 import { PageState, type PatternProps } from './PageState';
 import { allPeople, me, roles, type Employee, type RoleId } from './people';
-import { Table } from './Table';
 import { wait } from './words';
 
 const roleIds = Object.keys(roles) as RoleId[];
@@ -58,12 +59,12 @@ export function UsersPage({ t, state = 'ready' }: PatternProps) {
             <Field label={t('الحالة', 'Status')}><Select value={status} onChange={setStatus} placeholder={t('الكل', 'All')} items={[{ value: 'active', text: t('نشط', 'Active') }, { value: 'off', text: t('موقوف', 'Turned off') }]} /></Field>
           </FilterBar>
           {shown.length ? (
-            <Table label={t('المستخدمون', 'Users')} rows={shown} rowId={({ id }) => id} columns={[
-              { id: 'name', title: t('الاسم', 'Name'), render: person => <button type="button" className="pattern-open" aria-haspopup="dialog" onClick={() => open(person)}><Person name={t(...person.name)} /></button> },
-              { id: 'email', title: t('البريد', 'Mail'), render: ({ email }) => <bdi className="lz-ltr">{email}</bdi> },
-              { id: 'roles', title: t('الأدوار', 'Roles'), render: ({ roles: theirs }) => <Tags label={t('الأدوار', 'Roles')} items={theirs.map(id => ({ value: id, text: t(...roles[id]) }))} /> },
-              { id: 'status', title: t('الحالة', 'Status'), render: ({ active }) => <StatusDot tone={active ? 'success' : 'neutral'}>{active ? t('نشط', 'Active') : t('موقوف', 'Turned off')}</StatusDot> },
-              { id: 'seen', title: t('آخر دخول', 'Last sign-in'), render: ({ seen }) => (seen ? <RelativeTime value={seen} /> : <Badge>{t('لم يدخل بعد', 'Not yet')}</Badge>) },
+            <SimpleTable label={t('المستخدمون', 'Users')} rows={shown} rowId={({ id }) => id} rowName={({ name }) => t(...name)} columns={[
+              { id: 'name', title: t('الاسم', 'Name'), cell: person => <button type="button" className="pattern-open" aria-haspopup="dialog" onClick={() => open(person)}><Person name={t(...person.name)} /></button> },
+              { id: 'email', title: t('البريد', 'Mail'), cell: ({ email }) => <bdi className="lz-ltr">{email}</bdi> },
+              { id: 'roles', title: t('الأدوار', 'Roles'), cell: ({ roles: theirs }) => <Tags label={t('الأدوار', 'Roles')} items={theirs.map(id => ({ value: id, text: t(...roles[id]) }))} /> },
+              { id: 'status', title: t('الحالة', 'Status'), cell: ({ active }) => <StatusDot tone={active ? 'success' : 'neutral'}>{active ? t('نشط', 'Active') : t('موقوف', 'Turned off')}</StatusDot> },
+              { id: 'seen', title: t('آخر دخول', 'Last sign-in'), cell: ({ seen }) => (seen ? <RelativeTime value={seen} /> : <Badge>{t('لم يدخل بعد', 'Not yet')}</Badge>) },
             ]} />
           ) : <EmptyState kind="noResults" />}
         </div>

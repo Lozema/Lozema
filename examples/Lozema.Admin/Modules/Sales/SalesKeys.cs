@@ -312,15 +312,12 @@ public static class ProductTexts
     public static readonly LocalText AllStatuses = "كل الحالات";
     public static readonly LocalText AllStock = "كل الكميات";
     public static readonly LocalText Exempt = "معفى";
-    public static readonly LocalText Chosen = "المحدد: {0}";
     public static readonly LocalText ChooseAll = "تحديد الكل";
     public static readonly LocalText PriceHint = "انقر السعر مرتين أو اضغط F2 لتعديله في مكانه.";
     public static readonly LocalText PriceNow = "عدّل شخص آخر هذا المنتج. سعره الآن {0}. احفظ مرة أخرى لاعتماد سعرك.";
-    public static readonly LocalText ChooseNone = "إلغاء التحديد";
     public static readonly LocalText SetStatus = "تغيير الحالة";
     public static readonly LocalText Changed = "المنتجات التي تغيّرت حالتها: {0}";
     public static readonly LocalText NothingChanged = "لم يتغير شيء، فهذه هي الحالة الحالية.";
-    public static readonly LocalText Refused = "منتجات لم تتغير: {0}";
     public static readonly LocalText Delete = "حذف";
     public static readonly LocalText DeleteQuestion = "حذف المنتجات المحددة ({0})؟";
     public static readonly LocalText DeleteMeaning = "لا يمكن الرجوع عن الحذف. تبقى الطلبات المنتهية بأسعارها، ولا يُحذف منتج في طلب مفتوح.";
@@ -329,6 +326,7 @@ public static class ProductTexts
     public static readonly LocalText Add = "إضافة منتج";
     public static readonly LocalText Import = "استيراد منتجات";
     public static readonly LocalText Edit = "تعديل المنتج";
+    public static readonly LocalText Open = "فتح المنتج";
     public static readonly LocalText Basics = "البيانات الأساسية";
     public static readonly LocalText EnglishNameHint = "بدونه يظهر الاسم العربي.";
     public static readonly LocalText CodeHint = "حرفان لاتينيان ثم شرطة ثم 3 إلى 6 أرقام، مثل FU-1007.";

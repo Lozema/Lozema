@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { ListGrid } from '@lozema/bridge/list-grid';
+import { ListGrid, type ListLayout } from '@lozema/bridge/list-grid';
 import { formatMoney } from '@lozema/core';
 import { Badge, DatePicker, Field, SegmentedControl, showToast, Toasts, useAddress } from '@lozema/react';
 import { gridPageInit, resolveUrl, stringFormat } from '@serenity-is/corelib';
@@ -7,8 +7,9 @@ import type { Column } from '@serenity-is/sleekgrid';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../../Shared/ExportMenu.tsx';
+import { layoutOf } from '../../Shared/keepLayout.ts';
 import { drawn, inPage, momentText, pageData, reader, say, zone } from '../../Shared/page.tsx';
-import { ListColumnFilters, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
+import { ListColumnFilters, ListLook, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
 import { REFUND_TONES } from '../Orders/money.ts';
@@ -27,7 +28,7 @@ const filtersIn = (address: string) => withAsked(readFilters(address, statuses),
 let openRefund = (_id: number) => {};
 
 /** All refunds, the newest first. A press on the number opens one. */
-class RefundsGrid extends ListGrid<RefundLine, Filters, { filters: Filters }> {
+class RefundsGrid extends ListGrid<RefundLine, Filters, { filters: Filters; layout?: ListLayout }> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Sales.RefundsGrid');
   protected override getIdProperty() { return 'RefundId'; }
   protected override getService() { return 'Sales/Refund'; }
@@ -62,7 +63,7 @@ class RefundsGrid extends ListGrid<RefundLine, Filters, { filters: Filters }> {
 
 const opening = openingOf(location.search, page.Views, RECORD);
 const initial = await filtersIn(opening.address);
-const grid = new RefundsGrid({ element: '#list', filters: initial });
+const grid = new RefundsGrid({ element: '#list', filters: initial, layout: layoutOf('refunds', page.Views.Layout) });
 grid.prepare(initial, opening.sort);
 gridPageInit(grid);
 
@@ -95,7 +96,8 @@ function RefundFilters() {
             items={[{ value: 'all', text: text('All') }, ...Object.entries(page.RefundStatuses).map(([value, name]) => ({ value, text: name }))]} />
         </div>
         <ListViews list="refunds" data={page.Views} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, statuses))} onView={(id, shown) => void openView(id, shown)} />
-        <ExportMenu service="Sales/Refund/Export" request={() => grid.exportRequest()} />
+        <ListLook grid={grid} title="RefundId" />
+        <ExportMenu service="Sales/Refund/Export" request={() => grid.exportRequest()} grid={grid} />
       </div>
       <div className="host-query">
         <ListQuery fields={fields} value={filters.q} hint={text('SearchHint')} onChange={change} />

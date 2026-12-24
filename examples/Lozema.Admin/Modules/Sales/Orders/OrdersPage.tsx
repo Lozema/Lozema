@@ -6,8 +6,9 @@ import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, use
 import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../../Shared/ExportMenu.tsx';
+import { layoutOf } from '../../Shared/keepLayout.ts';
 import { inPage, pageData, reader, say } from '../../Shared/page.tsx';
-import { ListColumnFilters, ListGroups, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
+import { ListColumnFilters, ListGroups, ListLook, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
 import { GROUPS, NO_FILTERS, orderFields, readFilters, writeFilters, type Filters, type PageData } from './orders.ts';
@@ -34,7 +35,7 @@ const place = document.getElementById('order')!;
 /** Below this width there is room for one of them at a time. The same number stands in host.css. */
 const bothFit = matchMedia('(min-width: 1200px)');
 const hearWidth = (tell: () => void) => { bothFit.addEventListener('change', tell); return () => bothFit.removeEventListener('change', tell); };
-const grid = new OrdersGrid({ element: '#orders', page, filters: initial, onOpen: id => openOrder(id), onRows: ids => { rows = ids; tellRows(); } });
+const grid = new OrdersGrid({ element: '#orders', page, filters: initial, layout: layoutOf('orders', page.Views!.Layout), onOpen: id => openOrder(id), onRows: ids => { rows = ids; tellRows(); } });
 /* On a phone each order is a card, and the line of a group would be as high as one. */
 const isWide = !grid.isPhone;
 grid.prepare(initial, opening.sort);
@@ -110,7 +111,7 @@ function OrderFilters() {
         {isWide ? <ListGroups columns={groupColumns} value={filters.groups} onChange={groups => change({ groups })} /> : null}
       </div>
       <FilterBar search={filters.q} query={<ListQuery fields={fields} value={filters.q} hint={say('Site.Orders.SearchHint')} onChange={change} />} count={[filters.from, filters.to].filter(Boolean).length}
-        onClear={() => change({ q: '', asked: NO_FILTERS.asked, from: null, to: null })} tools={<>{isWide ? null : views}<ExportMenu service="Sales/Order/Export" request={() => grid.exportRequest()} /></>}>
+        onClear={() => change({ q: '', asked: NO_FILTERS.asked, from: null, to: null })} tools={<>{isWide ? null : views}<ListLook grid={grid} title="OrderId" isHidden={open !== null && hasRoom} /><ExportMenu service="Sales/Order/Export" request={() => grid.exportRequest()} grid={grid} /></>}>
         <Field label={say('Site.Orders.From')}><DatePicker value={filters.from} max={filters.to ?? undefined} onChange={(from, problem) => { if (!problem) change({ from }); }} /></Field>
         <Field label={say('Site.Orders.To')}><DatePicker value={filters.to} min={filters.from ?? undefined} onChange={(to, problem) => { if (!problem) change({ to }); }} /></Field>
       </FilterBar>

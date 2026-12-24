@@ -39,6 +39,26 @@ public sealed class SavedViewTests(AdminServer server)
     }
 
     [Fact]
+    public async Task Each_person_arranges_a_list_alone_and_finds_it_so_on_the_page()
+    {
+        using var one = await server.WithRightsAsync("test-layout-one", ProductPermissions.View);
+        using var two = await server.WithRightsAsync("test-layout-two", ProductPermissions.View);
+        const string layout = """{"cards":true}""";
+        await AskAsync(one, "SetLayout", new { List = "products", Content = """{"cards":false}""" });
+        await AskAsync(one, "SetLayout", new { List = "products", Content = layout });
+        Assert.Equal(layout, (await AskAsync(one, "List", new { List = "products" })).GetProperty("Layout").GetString());
+        Assert.False((await AskAsync(two, "List", new { List = "products" })).TryGetProperty("Layout", out _));
+        Assert.Contains("\"Layout\":", await one.GetStringAsync(new Uri("/products", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+
+        // The list needs its right, and nobody can fill the database.
+        Assert.Equal("AccessDenied", await ErrorAsync(one, "SetLayout", new { List = "orders", Content = layout }));
+        Assert.Equal("AccessDenied", await ErrorAsync(one, "SetLayout", new { List = "none", Content = layout }));
+        Assert.Equal("InvalidContent", await ErrorAsync(one, "SetLayout", new { List = "products", Content = new string('x', 4001) }));
+        await AskAsync(one, "SetLayout", new { List = "products" });
+        Assert.False((await AskAsync(one, "List", new { List = "products" })).TryGetProperty("Layout", out _));
+    }
+
+    [Fact]
     public async Task A_shared_view_is_for_everyone_who_may_open_the_list_and_changed_only_with_the_right()
     {
         using var maker = await server.WithRightsAsync("test-views-maker", ProductPermissions.View, SettingsPermissions.ShareViews);

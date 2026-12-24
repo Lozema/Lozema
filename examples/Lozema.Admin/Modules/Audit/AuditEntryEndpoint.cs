@@ -28,19 +28,30 @@ public sealed class AuditEntryEndpoint : ServiceEndpoint
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(handler);
         handler.WithArchive = request.WithArchive;
+        return export.WriteAsync(uow, request, handler, "audit-log", Columns(reader.Read(), texts), cancellationToken);
+    }
+
+    [HttpPost, AuthorizeList(typeof(AuditEntryRow))]
+    public ExportColumnsResponse ExportColumns(ServiceRequest request, [FromServices] AuditNamesReader reader, [FromServices] ITextLocalizer texts)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return ListExport.Describe(Columns(reader.Read(), texts));
+    }
+
+    private static List<ExportColumn<AuditEntryRow>> Columns(AuditNames names, ITextLocalizer texts)
+    {
         var fields = AuditEntryRow.Fields;
-        var names = reader.Read();
-        return export.WriteAsync(uow, request, handler, "audit-log",
+        return
         [
-            new(fields.Time.GetTitle(texts), entry => entry.Time),
-            new(fields.Username.GetTitle(texts), entry => entry.Username ?? AuditTexts.Server.ToString(texts)),
-            new(fields.Action.GetTitle(texts), entry => names.Actions.GetValueOrDefault(entry.Action!) ?? entry.Action),
-            new(fields.RecordType.GetTitle(texts), entry => names.Types.GetValueOrDefault(entry.RecordType!)?.Name ?? entry.RecordType),
-            new(fields.RecordId.GetTitle(texts), entry => entry.RecordId),
-            new(fields.RecordName.GetTitle(texts), entry => entry.RecordName),
-            new(AuditTexts.Change.ToString(texts), entry => string.Join("\n", (entry.Changes ?? []).Select(change => names.Describe(entry.RecordType!, change)))),
-            new(fields.IPAddress.GetTitle(texts), entry => entry.IPAddress),
-        ], cancellationToken);
+            new(fields.Time, texts, entry => entry.Time),
+            new(fields.Username, texts, entry => entry.Username ?? AuditTexts.Server.ToString(texts)),
+            new(fields.Action, texts, entry => names.Actions.GetValueOrDefault(entry.Action!) ?? entry.Action),
+            new(fields.RecordType, texts, entry => names.Types.GetValueOrDefault(entry.RecordType!)?.Name ?? entry.RecordType),
+            new(fields.RecordId, texts, entry => entry.RecordId),
+            new(fields.RecordName, texts, entry => entry.RecordName),
+            new(AuditTexts.Change.ToString(texts), entry => string.Join("\n", (entry.Changes ?? []).Select(change => names.Describe(entry.RecordType!, change)))) { Id = nameof(AuditEntryRow.Changes) },
+            new(fields.IPAddress, texts, entry => entry.IPAddress),
+        ];
     }
 
     [HttpPost, AuthorizeList(typeof(AuditEntryRow))]
