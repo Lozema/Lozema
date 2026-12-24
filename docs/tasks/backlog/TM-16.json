@@ -71,7 +71,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        188
+      ],
       "evidence": [
         "`tasks-records.test.ts`: 3 tests in Chromium, 2026-12-24",
         "`TaskTests.cs`: a refund opens where the person may go"
@@ -110,7 +112,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        188
+      ],
       "evidence": [
         "`ModuleTests.cs`: a task belongs to a record of a module, 2026-12-24",
         "`AnnouncementsTests.cs`: 18 runs, inside the application and in a process of its own",

@@ -858,7 +858,7 @@ Start, pause, go on and stop, kept by the server; entries by hand; with or witho
   - Every change of an entry is in the audit log
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Time/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTimeTests.cs`, `tests/app/tasks-time.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#188](https://github.com/ornev-tech/Lozema/pull/188)
 - **Evidence:** `TaskTimeTests.cs`: 10 tests on PostgreSQL 18, 2026-12-24; `tasks-time.test.ts`: 2 tests in Chromium, 2026-12-24; `hours.test.ts`: reading and adding up hours
 - **Limits:** A timer over midnight counts for the day on which it began
 
@@ -872,7 +872,7 @@ Day and week of a person, handing in, approval and correction.
   - An approved entry changes only with the right to it
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Time/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTimeTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#188](https://github.com/ornev-tech/Lozema/pull/188)
 - **Evidence:** `TaskTimeTests.cs` and `tasks-time.test.ts`, 2026-12-24
 - **Limits:** Handing in tells the reviewer nothing by notice
 
@@ -991,7 +991,7 @@ Open and overdue tasks of a record, a new one, a link to an existing one, on pro
   - From the task back to the record
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Records/`
 - **Tests:** `tests/app/tasks-records.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#188](https://github.com/ornev-tech/Lozema/pull/188)
 - **Evidence:** `tasks-records.test.ts`: 3 tests in Chromium, 2026-12-24; `TaskTests.cs`: a refund opens where the person may go
 - **Limits:** A return has no page and no kind of its own, its tasks belong to the order
 
@@ -1006,7 +1006,7 @@ The same for a module in a package.
   - A working example is built by the tests
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Records/ModuleRecords.cs`, `src/Lozema.Modules/`, `examples/modules/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/ModuleTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#188](https://github.com/ornev-tech/Lozema/pull/188)
 - **Evidence:** `ModuleTests.cs`: a task belongs to a record of a module, 2026-12-24; `AnnouncementsTests.cs`: 18 runs, inside the application and in a process of its own; `modules.test.ts`: from the announcement to its task and back, in Chromium
 - **Limits:** A module that does not answer is not named on the task
 

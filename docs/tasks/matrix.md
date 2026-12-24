@@ -68,16 +68,16 @@
 | TM-12.1 Timeline | · | · | · | · | · | · | · | · | · |  |
 | TM-12.2 Dependencies and new dates | · | · | · | · | · | · | · | · | · |  |
 | TM-12.3 Critical path and baseline | · | · | · | · | · | · | · | · | · |  |
-| TM-13.1 Timer and time entries | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
-| TM-13.2 Time sheets | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-13.1 Timer and time entries | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
+| TM-13.2 Time sheets | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
 | TM-13.3 Workload | · | · | · | · | · | · | · | · | · |  |
 | TM-14.1 Approvals | · | · | · | · | · | · | · | · | · |  |
 | TM-14.2 Stand-in | · | · | · | · | · | · | · | · | · |  |
 | TM-15.1 Rules and their engine | · | · | · | · | · | · | · | · | · |  |
 | TM-15.2 Pages of the rules | · | · | · | · | · | · | · | · | · |  |
 | TM-16.1 Contract for records | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-16.2 Part for record pages | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes |  |
-| TM-16.3 Modules of the module kit | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes |  |
+| TM-16.2 Part for record pages | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
+| TM-16.3 Modules of the module kit | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes | [#188](https://github.com/ornev-tech/Lozema/pull/188) |
 | TM-17.1 Parts of the dashboard | · | · | · | · | · | · | · | · | · |  |
 | TM-17.2 Reports | · | · | · | · | · | · | · | · | · |  |
 | TM-18.1 Workflows and statuses | · | · | · | · | · | · | · | · | · |  |
