@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { Callout, ErrorSummary, FormSection, Skeleton, Tabs } from '@lozema/react';
+import { Callout, FormSection, Skeleton, Tabs } from '@lozema/react';
 import { stringFormat } from '@serenity-is/corelib';
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -12,6 +12,7 @@ const text = (key: string, ...values: string[]) => stringFormat(say(`Site.TaskPa
 /* Asked for at once and not waited for: the name of the task and its tabs stand there before the fields. */
 const overview = import('./Overview.tsx');
 const Overview = lazy(() => overview);
+const Errors = lazy(async () => ({ default: (await overview).ErrorSummary }));
 const contents = new Map(parts.map(part => [part.id, lazy(part.load)]));
 const OVERVIEW = 'overview';
 export const isPart = (id: string): boolean => id === OVERVIEW || contents.has(id);
@@ -33,7 +34,7 @@ export function TaskParts({ editing, layout, open, onOpen }: { editing: EditedTa
   return (
     <>
       {conflict ? <Callout tone="warning" title={text('Conflict')} announce>{conflict.length ? text('ConflictBoth', conflict.map(fieldTitle).join(reader.language === 'ar' ? '، ' : ', ')) : text('ConflictMerged')}</Callout> : null}
-      <ErrorSummary errors={errors} attempt={attempt} />
+      <Suspense><Errors errors={errors} attempt={attempt} /></Suspense>
       {layout === 'tabbed' ? (
         <Tabs label={text('Task')} selected={open} onSelect={onOpen} items={[
           { id: OVERVIEW, label: text('Overview'), errors: wrong || undefined, content: <Place element={places.get(OVERVIEW)!} /> },

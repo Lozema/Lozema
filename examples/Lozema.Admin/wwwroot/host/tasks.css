@@ -25,7 +25,6 @@
 .task-what { display: grid; min-inline-size: 0; }
 .task-title { overflow-wrap: anywhere; }
 .task-title a { color: var(--lozema-text-primary); font-weight: var(--lozema-body-strong-weight); text-decoration: none; }
-.task-title a:hover { text-decoration: underline; }
 .task-row[data-done] .task-title a { color: var(--lozema-text-secondary); text-decoration: line-through; }
 .task-facts { display: flex; flex-wrap: wrap; gap: 0 var(--lozema-space-2); align-items: center; margin: 0; color: var(--lozema-text-secondary); }
 .task-facts > * + :not(.lz-badge)::before { content: '·'; margin-inline-end: var(--lozema-space-2); }
@@ -321,5 +320,4 @@ a.gantt-title { color: var(--lozema-text-link); }
 .report-table :is(tbody, tfoot) th { position: sticky; inset-inline-start: 0; min-inline-size: 9rem; max-inline-size: 18rem; background: var(--lozema-bg-surface); font-weight: inherit; overflow-wrap: anywhere; }
 .report-table tfoot :is(th, td) { border-block-end: 0; font-weight: var(--lozema-body-strong-weight); }
 .report-number { padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; cursor: pointer; }
-.report-number:hover { text-decoration: underline; }
 .report-formula summary { inline-size: fit-content; color: var(--lozema-text-link); cursor: pointer; }

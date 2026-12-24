@@ -1,51 +1,29 @@
 /** @jsxImportSource react */
-import { Button, Callout, Checkbox, Combobox, Field, LozemaProvider, SegmentedControl, showToast, Skeleton, Toasts, useAddress } from '@lozema/react';
+import { Button, Callout, LozemaProvider, showToast, Skeleton, Toasts, useAddress } from '@lozema/react';
 import type { CalendarEvent, CalendarView, Period } from '@lozema/react/event-calendar';
-import type { ListResponse, ServiceResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ask, inPage, reader, zone } from '../../Shared/page.tsx';
-import { may, newTask, onNewTask, page, todayHere, type Person, type TaskFilter } from '../client.ts';
+import { may, newTask, onNewTask, page, todayHere, type TaskFilter } from '../client.ts';
 import { OpenTask } from '../openTask.tsx';
 import { text as shared } from '../parts.tsx';
 import { refused } from '../usePart.ts';
 import { datesAt, dayOffOf, eventOf, idOf, type CalendarAnswer, type CalendarItem, type Dates } from './events.ts';
 import { text } from './words.ts';
 
-/* Asked for at once, together with the tasks: the page is there before both. */
+/* Asked for at once, together with the tasks: the page is there before all of them. */
 const board = import('./Board.tsx');
 const Board = lazy(() => board);
+const filters = import('./Filters.tsx');
+const Filters = lazy(() => filters);
 const Unplanned = lazy(() => import('./Unplanned.tsx'));
 const DatesDialog = lazy(() => import('./DatesDialog.tsx'));
 
-interface Choice { Id: number; Name: string }
-interface Project { ProjectId: number; Code: string; Name: string }
-interface Choices { Teams: Choice[]; People: Person[] }
 const VIEWS: readonly string[] = ['month', 'week', 'day', 'agenda'] satisfies CalendarView[];
 /* A phone has no room for a month with its tasks: it begins with the list of the days. */
 const firstView = (): CalendarView => (matchMedia('(max-width: 767px)').matches ? 'agenda' : 'month');
 const numberOf = (value: string | null) => (value !== null && /^[1-9]\d{0,9}$/.test(value) ? Number(value) : undefined);
 const WORDS = { Overdue: shared('Overdue'), Planned: text('Planned'), Repeats: text('Repeats') };
-
-function Filters({ who, project, team, withDone, onWho, onProject, onTeam, onDone }: { who: string; project: number | undefined; team: number | undefined; withDone: boolean; onWho: (who: string) => void; onProject: (id: string | null) => void; onTeam: (id: string | null) => void; onDone: (isOn: boolean) => void }) {
-  const [choices, setChoices] = useState<Choices>({ Teams: [], People: [] });
-  const [projects, setProjects] = useState<Project[]>([]);
-  useEffect(() => {
-    ask<ServiceResponse & Choices>('Tasks/Choices/List', {}).then(setChoices, refused);
-    /* All that the person may see. The choices of a form hold only those in which they may add. */
-    ask<ListResponse<Project>>('Tasks/Project/List', { Sort: ['Name'], Take: 1000 }).then(answer => setProjects(answer.Entities ?? []), refused);
-  }, []);
-  return (
-    <div className="task-filters">
-      {choices.People.length
-        ? <Field label={text('Whose')}><Combobox items={[{ value: 'mine', text: text('Mine') }, { value: 'all', text: text('Everybody') }, ...choices.People.filter(one => one.UserId !== page.Me).map(one => ({ value: String(one.UserId), text: one.Name }))]} value={who} onChange={value => onWho(value ?? 'mine')} /></Field>
-        : <SegmentedControl label={text('Whose')} value={who === 'mine' ? 'mine' : 'all'} items={[{ value: 'mine', text: text('Mine') }, { value: 'all', text: text('Everybody') }]} onChange={onWho} />}
-      {projects.length ? <Field label={text('Project')}><Combobox clearable placeholder={text('AnyProject')} items={projects.map(one => ({ value: String(one.ProjectId), text: one.Name, detail: one.Code }))} value={project ? String(project) : null} onChange={onProject} /></Field> : null}
-      {choices.Teams.length ? <Field label={text('Team')}><Combobox clearable placeholder={text('AnyTeam')} items={choices.Teams.map(one => ({ value: String(one.Id), text: one.Name }))} value={team ? String(team) : null} onChange={onTeam} /></Field> : null}
-      <Checkbox label={text('WithDone')} checked={withDone} onChange={onDone} />
-    </div>
-  );
-}
 
 function TaskCalendar() {
   const [viewAddress, setViewAddress] = useAddress('view');
@@ -128,7 +106,9 @@ function TaskCalendar() {
   return (
     <LozemaProvider {...reader} dates={dates}>
       <div className="task-tools">
-        <Filters who={who} project={project} team={team} withDone={withDone} onWho={value => setWho(value === 'mine' ? null : value)} onProject={setProject} onTeam={setTeam} onDone={isOn => setDone(isOn ? '1' : null)} />
+        <Suspense fallback={<div className="task-filters" aria-busy="true" />}>
+          <Filters who={who} project={project} team={team} withDone={withDone} onWho={value => setWho(value === 'mine' ? null : value)} onProject={setProject} onTeam={setTeam} onDone={isOn => setDone(isOn ? '1' : null)} />
+        </Suspense>
         {canAdd ? <Button variant="main" icon="plus" onClick={() => add()}>{shared('New')}</Button> : null}
       </div>
       {problem ? <Callout tone="danger" title={text('NotLoaded')} announce actions={<Button size="sm" onClick={load}>{shared('Reload')}</Button>}>{problem}</Callout> : null}
