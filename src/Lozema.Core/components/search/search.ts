@@ -83,8 +83,8 @@ const entryOf = (element: HTMLElement, title: string, where?: string): Entry => 
 const pagesOf = (): Entry[] => {
   let section = '';
   const found: Entry[] = [];
-  for (const element of document.querySelectorAll<HTMLElement>('.lz-nav > :is(a, h2)')) {
-    if (element.tagName === 'H2') section = element.textContent.trim();
+  for (const element of document.querySelectorAll<HTMLElement>('.lz-areas > a:has(> span), .lz-nav :is(a, h2, h3)')) {
+    if (element.tagName !== 'A') section = element.textContent.trim();
     else found.push(entryOf(element, element.querySelector(':scope > span:not(.lz-badge)')?.textContent.trim() ?? '', section));
   }
   return found;
@@ -101,8 +101,7 @@ const commandsOf = (): Entry[] => {
 
 const marked = (text: string, query: string): HTMLElement => {
   const box = make('bdi');
-  if (query) for (const piece of pieces(text, query)) box.append(piece.found ? make('mark', '', piece.text) : piece.text);
-  else box.textContent = text;
+  for (const piece of pieces(text, query)) box.append(piece.found ? make('mark', '', piece.text) : piece.text);
   return box;
 };
 
@@ -138,7 +137,6 @@ export const openSearch = ({ url, find, suggest, recent }: SearchOptions = {}): 
   const box = make('div', 'lz-box');
   box.innerHTML = `<span class="lz-search-sign">${iconMarkup('search')}</span>`;
   const input = make('input', 'lz-input');
-  input.type = 'text';
   input.dir = 'auto';
   input.autocomplete = 'off';
   input.spellcheck = false;
@@ -189,7 +187,7 @@ export const openSearch = ({ url, find, suggest, recent }: SearchOptions = {}): 
     else element.append(make('span', 'lz-item-space'));
     const words = make('span', 'lz-found-text');
     words.append(marked(entry.title, query));
-    const title = query ? pieces(entry.title, query).some(piece => piece.found) : true;
+    const title = !query || pieces(entry.title, query).some(piece => piece.found);
     const under = make('span', 'lz-muted');
     if (!title && entry.other && pieces(entry.other, query).some(piece => piece.found)) under.append(marked(entry.other, query));
     if (entry.where) under.append(under.childNodes.length ? ' · ' : '', make('bdi', '', entry.where));

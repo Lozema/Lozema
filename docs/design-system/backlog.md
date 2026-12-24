@@ -8,8 +8,8 @@ Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 bui
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 52 | 78 |
-| Tested | 48 | 74 |
+| Implemented | 56 | 78 |
+| Tested | 52 | 74 |
 | Merged | 0 | 78 |
 | On staging | 0 | 63 |
 | Verified on staging | 0 | 63 |
@@ -127,8 +127,10 @@ Stream: Shell and page patterns. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-09.1** Working examples of the ten entries of the frame | Header, side menu, rail, phone menu, skip link, vertical tabs, user menu, language, theme, links | · | · | · | · | · | – |
-| **DS-09.2** Notification center, C# form and field additions | Working examples, not sentences | · | · | · | · | · | – |
+| **DS-09.1** Working examples of the ten entries of the frame | Header, side menu, rail, phone menu, skip link, vertical tabs, user menu, language, theme, links | ✓ | ✓ | · | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
+| **DS-09.2** Notification center, C# form and field additions | Working examples, not sentences | ✓ | ✓ | · | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
+
+- DS-09.1: A ready React component for the frame (LZ-NAV-01). Until then the page gives the React code to copy.
 
 ## DS-10 Foundations and design tokens
 
@@ -175,8 +177,10 @@ Stream: Shell and page patterns. Waits for: DS-04, DS-09.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-13.1** The 15 patterns LZ-ADM-01 to 15 | Live, with invented data, with anatomy, rights, states and code | · | · | · | · | · | – |
-| **DS-13.2** Classic and tabbed records, split view, page and dialog | Each can be tried | · | · | · | · | · | – |
+| **DS-13.1** The 15 patterns LZ-ADM-01 to 15 | Live, with invented data, with anatomy, rights, states and code | ✓ | ✓ | · | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
+| **DS-13.2** Classic and tabbed records, split view, page and dialog | Each can be tried | ✓ | ✓ | · | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
+
+- DS-13.1: The tables move to the simple table of the library when it is merged.
 
 ## DS-14 Search and discovery
 

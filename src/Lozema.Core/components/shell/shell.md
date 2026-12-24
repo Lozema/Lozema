@@ -4,13 +4,13 @@ Header, side menu and content from plain HTML. A complete page is in [shell.mjs]
 
 | Part | Markup |
 | --- | --- |
-| Page | `<body class="lz-app" data-lz-side="open">`. The server writes `closed` when the cookie `lozema-side` says so, so nothing jumps |
+| Page | `<body class="lz-app" data-lz-side="open">`. The server writes `closed` when the cookie `lozema-side` says so, so nothing jumps, and `none` for a page that is a section by itself |
 | First Tab stop | `<a class="lz-skip" href="#main">` and `<main class="lz-main" id="main" tabindex="-1">` |
 | Header | `<header class="lz-top">` with the menu button, the back arrow, the logo, `.lz-top-mid` for the search and `.lz-top-end` for the rest |
 | Button of the frame | `class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn"`. With `data-lz-name` its name shows beside it |
 | Menu buttons | `data-lz-toggle-side`: closes and opens the side menu; below 1200px it opens the drawer |
 | Back arrow | `data-lz-back="/"` holds the home page, `data-lz-back-skip="/account/sign-in"` the pages it never returns to, with a space between them |
-| Side menu | `<div class="lz-side">` inside `<div class="lz-shell">`, with `nav.lz-areas` (leave it out when there is one area), `nav.lz-nav` and `.lz-side-end` |
+| Side menu | `<div class="lz-side lz-side-areas">` inside `<div class="lz-shell">`, with `nav.lz-areas`, `nav.lz-nav` and `.lz-side-end`. See below |
 | Page in the menu | `<a href aria-current="page">`, icon, `<span>name</span>`, and a `.lz-badge` when there is a number. Leave out pages the person may not open |
 | List of the header | `<button popovertarget="id">` and `<div class="lz-pop lz-list-pop" id="id" popover>` with `.lz-item` links and buttons. Signing out and the language are forms that post |
 | Quick search | `<button class="lz-btn lz-search-btn" data-lz-search="/search" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">` with an icon, `<span>words</span>` and `<kbd aria-hidden="true">Ctrl K</kbd>`, which becomes ⌘ K on a Mac. See below |
@@ -19,6 +19,24 @@ Header, side menu and content from plain HTML. A complete page is in [shell.mjs]
 | Theme choice | a button with `data-lz-choose-theme` and the id of a theme, `device` or `contrast` |
 
 What is hidden on phones carries `lz-from-tablet`. The same choices must then be in the list of the account.
+
+## Sections of the side menu
+
+The rail `nav.lz-areas` holds one icon for each section. Pressing it shows the pages of that section, and only those, in `nav.lz-nav`. Nothing is loaded and the open page stays.
+
+| Part | Markup |
+| --- | --- |
+| Icon of a section | `<button data-lz-area aria-controls="id" aria-expanded="false" data-lz-name>` with `<span class="lz-sr">name</span>` and the icon. `aria-current="true"` when the open page belongs to it |
+| Icon of a page that is a section by itself, such as the dashboard | the same as a link: `<a href data-lz-name>`, `aria-current="page"` when it is open. Write `data-lz-side="none"` on its page: it then has the full width, and the pages of a section open above it |
+| Pages of a section | `<div class="lz-area" id="id">`, all but one with `hidden`: the one of the open page shows, or else the first |
+| Its head | `<header>` with `<div><h2>name</h2><p>number of pages</p></div>` and a button `data-lz-toggle-side` that closes the menu |
+| Field that finds a page | `<div class="lz-box">` with the icon and `<input class="lz-input" data-lz-find-page>`. It looks at the name, `data-lz-other` and `data-lz-words`. `<p aria-live="polite" data-lz-no-page="words">` at the end says when nothing fits |
+| Headings between the pages | `<h3>` |
+| Foot of the rail | `.lz-side-end` with the two arrows, and below them the icon of the settings |
+
+Leave out pages that the person may not open, and a section without pages. From 1200px the pages stand beside the content; on narrower screens they open above it, below 992px in the drawer.
+
+A small application can do without sections: `<div class="lz-side">` without `nav.lz-areas`, and in `nav.lz-nav` all links with an `h2` above each group. Closed, it then shows the icon of every page.
 
 ## What the page can hear
 
@@ -38,7 +56,7 @@ The choices are kept in the cookies `lozema-side` and `lozema-theme` (`haly`, `h
 
 Opens with its button and with Ctrl K, on a Mac with ⌘ K. The script `lozema-search.js` must lie beside `lozema-core.js`; it loads at the first use.
 
-- **Pages** come from `nav.lz-nav`, so a page that the person may not open is not found. `data-lz-other` on a link holds its name in the other language, `data-lz-words` more words that people use for it.
+- **Pages** come from the side menu, also from the sections that do not show, so a page that the person may not open is not found. `data-lz-other` on a link holds its name in the other language, `data-lz-words` more words that people use for it.
 - **Commands** are the buttons and links with `data-lz-command` (its value, or else the text, is the name). Choosing one presses it.
 - **Records** come from the address in `data-lz-search`, asked with `?q=`. Without a value nothing is asked. The server checks the rights and answers with the groups in the order to show:
 

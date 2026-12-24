@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Marked } from 'marked';
-import { areaFile, areaOf, areas } from './areas.mjs';
+import { areaFile, areas, groupsIn } from './areas.mjs';
 
 const escape = text => String(text).replace(/[&<>"]/g, sign => `&#${sign.charCodeAt(0)};`);
 const words = {
@@ -37,9 +37,7 @@ export const changesIn = (root, lang) => {
 /** `found` holds, for each component, what the build knows of it. The answer is a list of `[file, title, body]`. */
 export const overviewOf = ({ lang, icon, groups, guides, found, changes, status }) => {
   const w = words[lang];
-  /* As the area names them. A group that names its area itself comes last. */
-  const place = (id, group) => { const at = areas.find(one => one.id === id).groups.indexOf(group.id); return at < 0 ? Infinity : at; };
-  const inArea = id => groups.filter(group => areaOf(group).id === id).toSorted((a, b) => (place(id, a) < place(id, b) ? -1 : 1));
+  const inArea = id => groupsIn(id, groups);
   const guide = name => guides.find(one => one.name === name);
   const head = (title, use, steps = []) => `${crumbs(lang, icon, [...steps, [title]])}<h1>${escape(title)}</h1><p>${escape(use)}</p>`;
   const step = id => { const { [lang]: title } = areas.find(one => one.id === id); return [title, `${areaFile(id)}.html`]; };

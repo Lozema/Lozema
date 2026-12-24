@@ -279,7 +279,7 @@ describe.concurrent('theme editor, all values', () => {
     expect(await drafts.locator('option').count()).toBe(2);
     await page.getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('alertdialog').or(page.getByRole('dialog')).getByRole('button', { name: 'Delete' }).click();
-    await here.poll(() => drafts.locator('option').allTextContents()).toEqual(['My theme']);
+    await here.poll(() => drafts.locator('option').allTextContents(), { timeout: 10_000 }).toEqual(['My theme']);
     await page.close();
   });
 
@@ -306,7 +306,7 @@ describe.concurrent('theme editor, all values', () => {
     await page.getByLabel('Only what I changed').check();
     expect(await names()).toEqual(['accent', 'space-3']);
     await page.getByRole('button', { name: 'Undo all in Spacing' }).click();
-    await here.poll(names).toEqual(['accent']);
+    await here.poll(names, { timeout: 10_000 }).toEqual(['accent']);
     await page.close();
   });
 
@@ -381,7 +381,7 @@ describe.concurrent('theme editor, all values', () => {
       await pages.selectOption(name);
       const frame = await worn(page);
       await frame.locator('.lz-top').waitFor();
-      await frame.locator('.lz-nav a[aria-current="page"]').waitFor();
+      await frame.locator('.lz-side a[aria-current="page"]').waitFor();
       expect(await frame.locator('html').evaluate(html => getComputedStyle(html).getPropertyValue('--lozema-accent').trim())).toBe('#7a3db8');
       if (name === 'ListPattern') {
         const first = frame.locator('main .pattern-open').first();

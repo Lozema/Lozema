@@ -12,4 +12,5 @@ export interface Area extends Both {
 }
 export const areas: Area[];
 export const areaOf: (group: CatalogGroup) => Area;
+export const groupsIn: (id: string, groups: CatalogGroup[]) => CatalogGroup[];
 export const areaFile: (id: string) => string;

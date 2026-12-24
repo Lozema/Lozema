@@ -18,6 +18,15 @@ const shared = { bundle: true, metafile: true, absWorkingDir: ROOT, target: ['ch
 /* Leaves an import as the address of another file of the same folder. */
 const apart = (filter, file) => ({ name: 'apart', setup: build => build.onResolve({ filter }, ({ kind }) => (kind === 'entry-point' ? null : { path: file, external: true })) });
 
+/* esbuild leaves the values of custom properties as they are written: " 0.250rem" becomes ".25rem" here. Then the palette. It holds every raw color
+   of the approved preview, --lozema-blue-139 for example. Only roles may point at them, so those that no role uses stay in the source and are not sent. */
+function shortenTokens(file) {
+  let css = fs.readFileSync(file, 'utf8').replaceAll(/(--[\w-]+:) +/g, '$1').replaceAll(/(--lozema-[\w-]+:)0?(\.\d*[1-9])0*(?=\D)/g, '$1$2').replaceAll(/(--lozema-[\w-]+:\d+)(\.\d*[1-9])0+(?=\D)/g, '$1$2');
+  for (const [, name] of css.matchAll(/(--lozema-(?:hr-)?(?:blue|cyan|gray|green|neutral|purple|red|white)-\d+):/g))
+    if (!css.includes(`var(${name})`)) css = css.replaceAll(new RegExp(`${name}:[^;}]*;?`, 'g'), '');
+  fs.writeFileSync(file, css);
+}
+
 /* The license of every npm package whose code is inside the built files, in full, beside them. Read from what the builder really took in, so the list cannot be forgotten.
    `copied` are files that are copied and not built. */
 function writeLicenses(out, results, copied = []) {
@@ -33,15 +42,6 @@ function writeLicenses(out, results, copied = []) {
     return `${name} ${version}\n\n${words}\n`;
   });
   fs.writeFileSync(path.join(out, 'THIRD-PARTY-LICENSES.txt'), `Parts of the files in this folder come from these packages.\n\n${parts.join(`\n${'-'.repeat(80)}\n\n`)}`);
-}
-
-/* esbuild leaves the values of custom properties as they are written: " 0.250rem" becomes ".25rem" here. Then the palette. It holds every raw color
-   of the approved preview, --lozema-blue-139 for example. Only roles may point at them, so those that no role uses stay in the source and are not sent. */
-function shortenTokens(file) {
-  let css = fs.readFileSync(file, 'utf8').replaceAll(/(--[\w-]+:) +/g, '$1').replaceAll(/(--lozema-[\w-]+:)0?(\.\d*[1-9])0*(?=\D)/g, '$1$2').replaceAll(/(--lozema-[\w-]+:\d+)(\.\d*[1-9])0+(?=\D)/g, '$1$2');
-  for (const [, name] of css.matchAll(/(--lozema-(?:hr-)?(?:blue|cyan|gray|green|neutral|purple|red|white)-\d+):/g))
-    if (!css.includes(`var(${name})`)) css = css.replaceAll(new RegExp(`${name}:[^;}]*;?`, 'g'), '');
-  fs.writeFileSync(file, css);
 }
 
 async function buildCore() {

@@ -6,6 +6,8 @@ const omit = {
   methods: ['قيم وتنسيقات فقط، بلا دوال.', 'Only values and styles, no methods.'],
   changes,
 };
+/* The columns of a form are named in C#, so its page has an example of that. */
+const { csharp: _, ...withoutServer } = omit;
 const noCss = { css: ['الأصناف جاهزة في ملفات لوزيما، فلا تكتب CSS.', 'The classes are ready in the files of Lozema, so you write no CSS.'] };
 
 export const usage = {
@@ -54,7 +56,7 @@ export const usage = {
     performance: ['ملف صغير مستقل، أقل من نصف كيلوبايت. حمّله في الصفحات التي تحتاجه فقط.', 'A small file of its own, less than half a kilobyte. Load it only on pages that need it.'],
     right: [['اجعل مجموع الأعمدة في كل صف 12.', 'Let the columns of each row add up to 12.']], wrong: [['لا تضع أعمدة داخل أعمدة لترتيب كلمات. استخدم gap من المقياس.', 'Do not nest columns to arrange words. Use a gap from the scale.']],
     limits: [['لا توجد أصناف لترك أعمدة فارغة. ضع gap أو جزءًا أوسع.', 'There are no classes that leave columns empty. Use a gap or a wider part.']],
-    near: 'Spacing Card AppShell', omit: { ...omit, ...noCss },
+    near: 'Spacing Card AppShell', omit: { ...withoutServer, ...noCss },
   },
   ThemeProvider: {
     when: ['مرة واحدة في القالب المشترك، ولجزء من الصفحة بلغة أو مظهر آخر، مثل معاينة رسالة.', 'Once in the shared layout, and for a part of a page in another language or theme, such as the preview of a message.'],

@@ -15,11 +15,19 @@ using Lozema.Modules.Hosting;
 
 namespace Lozema.Admin.Host;
 
-/// <param name="Section">The heading above it. Pages with the same heading stand together.</param>
+/// <param name="Section">The section it belongs to. Null for a page that is a section by itself.</param>
 /// <param name="Permission">Who may open it. Null for everyone who is signed in.</param>
 /// <param name="Words">Other words that people use for it, in both languages, for the quick search.</param>
 /// <param name="Icon">A name of <see cref="Lozema.AspNetCore.LozemaIcons"/>.</param>
 public sealed record MenuPage(LocalText? Section, LocalText Name, string Icon, string Address, string? Permission = null, string? Words = null);
+
+/// <param name="Id">Empty for a page that is a section by itself, such as the dashboard.</param>
+public sealed record MenuSection(string Id, LocalText Name, string Icon, IReadOnlyList<MenuPage> Pages)
+{
+    /// <summary>Stands at the foot of the rail, below the arrows.</summary>
+    public const string Settings = "settings";
+    public bool IsPage => Id.Length == 0;
+}
 
 /// <summary>The pages of the side menu. A page joins it in the pull request that builds the page, so nothing leads to an empty place.</summary>
 public static class MainMenu
@@ -39,15 +47,15 @@ public static class MainMenu
         new(ShellTexts.Administration, PeopleTexts.People, "users", "~/people", AdministrationPermissions.Security, "أشخاص موظفون حسابات people staff accounts members"),
         new(ShellTexts.Administration, InvitationTexts.Title, "send", "~/invitations", AdministrationPermissions.Security, "دعوة انضمام مستخدم جديد invite join new user"),
         new(ShellTexts.Administration, PeopleTexts.Roles, "key", "~/roles", AdministrationPermissions.Security, "مجموعات صلاحية وصول permissions groups access"),
-        new(ShellTexts.Administration, TextManagerTexts.Title, "globe", "~/texts", TextPermissions.Translate, "ترجمة كلمات translations words localization"),
-        new(ShellTexts.Administration, SystemSettingsTexts.Title, "gear", "~/settings", SettingsPermissions.System, "خيارات ضبط أمان options configuration preferences security"),
-        new(ShellTexts.Administration, CompanyTexts.Title, "info", "~/settings/company", SettingsPermissions.System, "اسم الشركة مؤسسة تواصل عملة company name contact currency organization"),
-        new(ShellTexts.Administration, MailTexts.Title, "mail", "~/settings/mail", SettingsPermissions.System, "رسائل صادرة خادم smtp email outbox server"),
-        new(ShellTexts.Administration, CustomerNoticeTexts.Title, "send", "~/settings/customer-notices", SettingsPermissions.System, "رسائل العميل تأكيد الطلب شحن قوالب customer messages templates order confirmation shipping email"),
         new(ShellTexts.Administration, JobTexts.Title, "refresh", "~/jobs", JobPermissions.View, "عمليات مجدولة خلفية scheduled background tasks"),
         new(ShellTexts.Administration, AddOnTexts.Title, "plus", "~/modules", AddOnPermissions.Manage, "إضافات حزم تثبيت add-ons plugins extensions packages install"),
         new(ShellTexts.Administration, ModuleStates.Title, "check", "~" + ModuleStates.Address, SettingsPermissions.System, "جاهزة قيد البناء مكتملة ready incomplete progress state"),
         new(ShellTexts.Administration, AuditTexts.Title, "history", "~/audit", AuditPermissions.Read, "سجل النشاط التغييرات الأحداث المراجعة activity history changes events log"),
+        new(ShellTexts.Settings, SystemSettingsTexts.Title, "gear", "~/settings", SettingsPermissions.System, "خيارات ضبط أمان options configuration preferences security"),
+        new(ShellTexts.Settings, CompanyTexts.Title, "info", "~/settings/company", SettingsPermissions.System, "اسم الشركة مؤسسة تواصل عملة company name contact currency organization"),
+        new(ShellTexts.Settings, TextManagerTexts.Title, "globe", "~/texts", TextPermissions.Translate, "ترجمة كلمات translations words localization"),
+        new(ShellTexts.Settings, MailTexts.Title, "mail", "~/settings/mail", SettingsPermissions.System, "رسائل صادرة خادم smtp email outbox server"),
+        new(ShellTexts.Settings, CustomerNoticeTexts.Title, "send", "~/settings/customer-notices", SettingsPermissions.System, "رسائل العميل تأكيد الطلب شحن قوالب customer messages templates order confirmation shipping email"),
         new(ShellTexts.MyAccount, AccountTexts.Profile, "user", "~/account/profile"),
         new(ShellTexts.MyAccount, NoticeTexts.Title, "bell", "~" + NoticePages.Address, Words: "إشعارات تنبيهات notifications alerts inbox"),
         new(ShellTexts.MyAccount, SettingsTexts.Appearance, "palette", "~/account/appearance", Words: "سمة ألوان داكن ثيم theme colors dark density"),
@@ -65,9 +73,42 @@ public static class MainMenu
             $"~/m/{module.Manifest.Id}{(line.Page.Length == 0 ? "" : "/")}{line.Page}", line.Right is null ? null : ModulePermissionKeys.ThatGive(module.Manifest, line.Right))));
     }
 
-    public static IEnumerable<IGrouping<string?, MenuPage>> For(IPermissionService permissions, ITextLocalizer texts, ModuleRuntime modules, IWebHostEnvironment environment) =>
-        All.TakeWhile(page => page.Section is null).Concat(ComponentLibrary.Pages(environment))
-            .Concat(All.SkipWhile(page => page.Section is null).TakeWhile(page => page.Section != ShellTexts.Administration)).Concat(OfModules(modules)).Concat(All.SkipWhile(page => page.Section != ShellTexts.Administration))
-            .Where(page => page.Permission is null || permissions.HasPermission(page.Permission))
-            .GroupBy(page => page.Section?.ToString(texts));
+    /// <summary>
+    /// The sections in the order of their icons, each with the pages that this person may open. The rail holds an icon for every section, and
+    /// pressing it shows the pages of that section only. A new section needs its icon here; a page needs only its line above.
+    /// </summary>
+    public static IReadOnlyList<MenuSection> For(IPermissionService permissions, ModuleRuntime modules, IWebHostEnvironment environment)
+    {
+        ArgumentNullException.ThrowIfNull(permissions);
+        var pages = All.Concat(ComponentLibrary.Pages(environment)).Concat(OfModules(modules))
+            .Where(page => page.Permission is null || permissions.HasPermission(page.Permission)).ToLookup(page => page.Section);
+        return
+        [
+            // A page without a section is one by itself. Its icon opens it at the full width.
+            .. pages[null].Select(page => new MenuSection("", page.Name, page.Icon, [page])),
+            .. new MenuSection[]
+            {
+                new("library", LibraryTexts.Section, "book", [.. pages[LibraryTexts.Section]]),
+                new("tasks", TaskTexts.Section, "done", [.. pages[TaskTexts.Section]]),
+                new("sales", ShellTexts.Sales, "cart", [.. pages[ShellTexts.Sales]]),
+                new("stock", InventoryTexts.Stock, "box", [.. pages[InventoryTexts.Stock]]),
+                new("modules", ShellTexts.Modules, "cards", [.. pages[ShellTexts.Modules]]),
+                new("administration", ShellTexts.Administration, "users", [.. pages[ShellTexts.Administration]]),
+                new(MenuSection.Settings, ShellTexts.Settings, "gear", [.. pages[ShellTexts.Settings], .. pages[ShellTexts.MyAccount]]),
+            }.Where(section => section.Pages.Count > 0),
+        ];
+    }
+
+    /// <summary>The page to mark at this address. A page without a line of its own marks the nearest one above it, such as the list of its record.</summary>
+    /// <param name="full">Turns the address of a page into the one that the browser shows.</param>
+    public static MenuPage? Marked(IEnumerable<MenuSection> sections, string here, Func<string, string> full) =>
+        sections.SelectMany(section => section.Pages).Where(page => IsAt(full(page.Address), here) || here.StartsWith(full(page.Address) + "/", StringComparison.OrdinalIgnoreCase))
+            .MaxBy(page => page.Address.Length);
+
+    public static bool IsAt(string address, string here)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        ArgumentNullException.ThrowIfNull(here);
+        return string.Equals(address.TrimEnd('/'), here.TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
+    }
 }

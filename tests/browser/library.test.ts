@@ -134,8 +134,8 @@ test('pages.json tells what each page has, and claims only entries of the invent
 /** Pages that show no component. */
 const isList = (name: string) => name === 'index' || name === 'coverage';
 
-/* The pages are many by now. In groups they are opened beside each other. */
-const GROUPS = Array.from({ length: 12 }, (_, group) => group);
+/* The pages are many by now. In groups they are opened beside each other, each small enough to end in time on a slow machine. */
+const GROUPS = Array.from({ length: 24 }, (_, group) => group);
 
 describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => {
   describe.concurrent.each(GROUPS)('pages %#', group => {

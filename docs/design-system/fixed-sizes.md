@@ -2,13 +2,13 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 267 sizes in 43 of 51 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 269 sizes in 43 of 51 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
 A media or container query cannot read a token. 768 and 767 pixels part phone and tablet, 992 and 1200 are the steps of the layout grid.
 
-27 places. Sizes: 2.5rem, 6rem, 20rem, 32rem, 640px, 760px, 767px, 767.98px, 768px, 992px, 1200px.
+29 places. Sizes: 2.5rem, 6rem, 6.1rem, 20rem, 32rem, 640px, 760px, 767px, 767.98px, 768px, 992px, 1200px.
 
 | Style sheet | What |
 | --- | --- |
@@ -27,7 +27,7 @@ A media or container query cannot read a token. 768 and 767 pixels part phone an
 | `Core/components/layout/layout.css` | `@media (min-width: 768px)`<br>`@media (min-width: 1200px)` |
 | `Core/components/overlays/dialog.css` | `@media (min-width: 768px)`<br>`@media (max-width: 767px)` |
 | `Core/components/shell/page-head.css` | `@media (min-width: 768px)` |
-| `Core/components/shell/shell.css` | `@media (min-width: 992px)`<br>`@media (min-width: 1200px)`<br>`@container lz-side (max-width: 6rem)`<br>`@media (max-width: 767px)` |
+| `Core/components/shell/shell.css` | `@media (min-width: 992px)`<br>`@media (min-width: 1200px)`<br>`@container lz-side (min-width: 6.1rem)`<br>`@container lz-side (max-width: 6rem)`<br>`@media (max-width: 767px)` |
 
 ## Paper
 

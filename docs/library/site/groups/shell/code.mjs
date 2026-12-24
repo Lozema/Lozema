@@ -34,7 +34,7 @@ const NOTE = '<!-- A name in a comment is an icon, which the server writes: @Loz
 const whole = lang => shellPage(lang, { at: '/', find: '/search' });
 const skip = lang => cut(whole(lang), '<a class="lz-skip"', '</a>');
 const top = lang => cut(whole(lang), '<header class="lz-top"', '</div>\n</header>');
-const side = lang => cut(whole(lang), '<div class="lz-side">', '</button></div>\n  </div>');
+const side = lang => cut(whole(lang), '<div class="lz-side lz-side-areas">', '</button></div>\n  </div>');
 const toggle = lang => cut(whole(lang), '<button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" data-lz-toggle-side', '</button>');
 /** One list of the header with its button. */
 const list = id => lang => {
@@ -55,19 +55,28 @@ import { Icon } from '@lozema/react';
 import { useEffect, type ReactNode } from 'react';
 
 interface MenuPage { href: string; icon: IconName; name: string }
-/* Your server sends only the pages that this person may open. */
-const menu: readonly { title?: string; pages: readonly MenuPage[] }[] = [
-  { pages: [{ href: '/', icon: 'home', name: '${one('لوحة التحكم', 'Dashboard')}' }] },
-  { title: '${one('المبيعات', 'Sales')}', pages: [{ href: '/products', icon: 'box', name: '${one('المنتجات', 'Products')}' }, { href: '/orders', icon: 'cart', name: '${one('الطلبات', 'Orders')}' }] },
+interface Section { id: string; icon: IconName; name: string; pages: readonly MenuPage[] }
+/* Your server sends only the pages that this person may open, and no section without pages. */
+const home: MenuPage = { href: '/', icon: 'chart', name: '${one('لوحة التحكم', 'Dashboard')}' };
+const sections: readonly Section[] = [
+  { id: 'sales', icon: 'cart', name: '${one('المبيعات', 'Sales')}', pages: [{ href: '/products', icon: 'box', name: '${one('المنتجات', 'Products')}' }, { href: '/orders', icon: 'cart', name: '${one('الطلبات', 'Orders')}' }] },
+  { id: 'settings', icon: 'gear', name: '${one('الإعدادات', 'Settings')}', pages: [{ href: '/settings', icon: 'gear', name: '${one('إعدادات النظام', 'System settings')}' }] },
 ];
 const button = 'lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn';
 
 /** The frame around every page. startShell() brings the drawer, the lists, the back arrow and the quick search. */
 export function AppFrame({ current, account, children }: { current: string; account: ReactNode; children: ReactNode }) {
+  const own = sections.find(({ pages }) => pages.some(({ href }) => href === current));
+  const shown = own ?? sections[0];
   useEffect(() => {
     document.body.classList.add('lz-app');
+    /* A page that is a section by itself, such as the dashboard, has the full width. */
+    document.body.dataset.lzSide = own ? 'open' : 'none';
     return startShell();
-  }, []);
+  }, [own]);
+  const opener = (section: Section) => (
+    <button key={section.id} type="button" className={button} data-lz-area="" aria-controls={section.id} aria-expanded="false" aria-current={section === own || undefined} data-lz-name=""><span className="lz-sr">{section.name}</span><Icon name={section.icon} /></button>
+  );
   return (
     <>
       <a className="lz-skip" href="#main">${one('تجاوز إلى المحتوى', 'Skip to content')}</a>
@@ -86,14 +95,28 @@ export function AppFrame({ current, account, children }: { current: string; acco
         </div>
       </header>
       <div className="lz-shell">
-        <div className="lz-side">
-          <nav className="lz-nav" aria-label="${one('القائمة الرئيسية', 'Main menu')}">
-            {menu.flatMap(({ title, pages }) => [
-              title ? <h2 key={title}>{title}</h2> : null,
-              ...pages.map(({ href, icon, name }) => <a key={href} href={href} aria-current={href === current ? 'page' : undefined}><Icon name={icon} /><span>{name}</span></a>),
-            ])}
+        <div className="lz-side lz-side-areas">
+          <nav className="lz-areas" aria-label="${one('أقسام التطبيق', 'Sections')}">
+            <a className={button} href={home.href} aria-current={home.href === current ? 'page' : undefined} data-lz-name=""><span className="lz-sr">{home.name}</span><Icon name={home.icon} /></a>
+            {sections.slice(0, -1).map(opener)}
           </nav>
-          <div className="lz-side-end"><button type="button" className={button} data-lz-toggle-side="" aria-expanded="false" aria-label="${one('القائمة الجانبية', 'Side menu')}" data-lz-name=""><Icon name="back" /><Icon name="back" /></button></div>
+          <nav className="lz-nav" aria-label="${one('القائمة الرئيسية', 'Main menu')}">
+            {sections.map(section => (
+              <div key={section.id} className="lz-area" id={section.id} hidden={section !== shown}>
+                <header>
+                  <div><h2>{section.name}</h2><p>${one('عدد الصفحات', 'Pages')}: {section.pages.length}</p></div>
+                  <button type="button" className="lz-btn lz-btn-quiet lz-btn-icon lz-btn-sm" data-lz-toggle-side="" aria-expanded="false" aria-label="${one('إغلاق القائمة', 'Close the menu')}"><Icon name="back" /></button>
+                </header>
+                <div className="lz-box"><Icon name="search" /><input className="lz-input" dir="auto" autoComplete="off" placeholder="${one('ابحث في الصفحات', 'Find a page')}" aria-label="${one('ابحث في الصفحات', 'Find a page')}" data-lz-find-page="" /></div>
+                {section.pages.map(({ href, icon, name }) => <a key={href} href={href} aria-current={href === current ? 'page' : undefined}><Icon name={icon} /><span>{name}</span></a>)}
+                <p aria-live="polite" data-lz-no-page="${one('لا توجد صفحة بهذا الاسم', 'No page has this name')}" />
+              </div>
+            ))}
+          </nav>
+          <div className="lz-side-end">
+            <button type="button" className={button} data-lz-toggle-side="" aria-expanded="false" aria-label="${one('القائمة الجانبية', 'Side menu')}" data-lz-name=""><Icon name="back" /><Icon name="back" /></button>
+            {sections.slice(-1).map(opener)}
+          </div>
         </div>
         <main className="lz-main" id="main" tabIndex={-1}>{children}</main>
       </div>

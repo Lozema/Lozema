@@ -323,7 +323,8 @@
   min-inline-size: 0;
 }
 /* Between other words a link differs by more than its color, also in a list and in a table. */
-.site-guide :is(li, td) a {
+.site-guide :is(li, td) a,
+.site-list a {
   font-weight: var(--lozema-body-strong-weight);
 }
 .site-guide > .lib-scroll > table {

@@ -14,15 +14,22 @@
         "Live, with invented data, with anatomy, rights, states and code"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        201
+      ],
+      "evidence": [
+        "docs/library/site/groups/patterns",
+        "tests/browser/patterns.test.ts"
+      ],
+      "left": [
+        "The tables move to the simple table of the library when it is merged"
+      ]
     },
     {
       "id": "DS-13.2",
@@ -31,14 +38,21 @@
         "Each can be tried"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        201
+      ],
+      "evidence": [
+        "docs/library/site/groups/patterns/RecordPage.tsx",
+        "docs/library/site/groups/patterns/SplitView.tsx",
+        "docs/library/site/groups/patterns/ListPage.tsx",
+        "tests/browser/patterns.test.ts"
+      ],
       "left": []
     }
   ]
