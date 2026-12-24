@@ -93,7 +93,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-filters > .host-filter-ends { display: flex; flex: 0 0 auto; gap: var(--lozema-space-2); }
 /* The name of the table is for screen readers: the page shows it above. */
 .host-screen .grid-title { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-.host-open { padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; text-decoration: underline; cursor: pointer; }
+.host-open { padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; font-weight: 500; cursor: pointer; }
+.slick-cell a { font-weight: 500; }
 /* Measured by ListGrid.ts. */
 .slick-cell .host-open { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 /* As high as its cell, which cuts off a ring around it. The ring stands inside, with room beside the name, and the name does not move. */

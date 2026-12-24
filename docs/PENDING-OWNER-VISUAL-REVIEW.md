@@ -274,6 +274,17 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a tab "Money" beside the products and shipments. The page gets shorter, but the open amount is no longer seen at once.
 - **Task and pull request:** AD-04.2, refunds and order adjustments
 
+### 35. Links without a line
+
+![Products](review/35-no-underline-products-ar.png) ![Library](review/35-no-underline-library-ar.png)
+
+- **Where:** every page, for example https://staging.lozema.com/products and https://staging.lozema.com/library/ar/index.html
+- **Decided by Husam, 2026-12-24:** no underlined text anywhere.
+- **Question:** is this enough to see that a name can be pressed? And may the line below the current tab stay?
+- **Built meanwhile:** links have the link color and a heavier weight. The current tab keeps its line, because it is the edge of the tab and not a line below a word. The text editor has no underline tool any more. Lines through old prices and finished tasks stay.
+- **Other way for the tab:** a filled background instead of the line.
+- **Pull request:** 195
+
 ## Decided
 
 No entry yet.

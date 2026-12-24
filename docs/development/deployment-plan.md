@@ -56,7 +56,7 @@ Prepared from the start, so that a move changes settings and no code:
 
 | Step | Why |
 | --- | --- |
-| Creating `ornev-tech/Lozema-Enterprise` as a private repository, with access for the Claude GitHub App | Nothing private can be built before |
+| Creating `Lozema/Lozema-Enterprise` as a private repository, with access for the Claude GitHub App | Nothing private can be built before |
 | DNS for `lozema.com` and `console.lozema.com` | Not changed without the owner's words |
 | A server for production, and its cost | Not ordered without the owner's words |
 | Making and keeping the signing keys | Only the owner holds them; they never appear in a repository or a chat |

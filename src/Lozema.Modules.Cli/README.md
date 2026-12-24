@@ -11,4 +11,4 @@ lozema-module check acme.tasks-0.1.0.lzmod --key acme.public.pem
 lozema-module release acme.tasks-0.1.0.lzmod --key acme.private.pem    # writes the signed releases.json that servers ask for
 ```
 
-`lozema-module help` lists everything. The guide is in `docs/modules/` of the [repository](https://github.com/ornev-tech/Lozema).
+`lozema-module help` lists everything. The guide is in `docs/modules/` of the [repository](https://github.com/Lozema/Lozema).

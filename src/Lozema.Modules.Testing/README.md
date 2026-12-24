@@ -9,4 +9,4 @@ Assert.Contains("Hello", (await host.PageAsync()).Html);
 ```
 
 Set `LOZEMA_TEST_DATABASE` to a PostgreSQL server for tests. Each host makes a database of its own and removes it.
-The guide is in `docs/modules/testing.md` of the [repository](https://github.com/ornev-tech/Lozema).
+The guide is in `docs/modules/testing.md` of the [repository](https://github.com/Lozema/Lozema).
