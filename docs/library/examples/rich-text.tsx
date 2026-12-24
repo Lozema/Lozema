@@ -50,3 +50,17 @@ function Named({ t }: { t: Words }) {
   );
 }
 export const richTextNamed: Example = t => <Named t={t} />;
+
+/* The page answers after a moment, as a busy one does. */
+function Late({ t }: { t: Words }) {
+  const [text, setText] = useState('');
+  return (
+    <>
+      <h1>{t('صفحة مشغولة', 'A busy page')}</h1>
+      <Field label={t('ملاحظة', 'Note')}><RichTextEditor value={text} onChange={html => { setTimeout(() => setText(html), 100); }} /></Field>
+      <p className="lib-row"><Button onClick={() => setText('')}>{t('نص جديد', 'New text')}</Button></p>
+      <output data-text={text} />
+    </>
+  );
+}
+export const richTextLate: Example = t => <Late t={t} />;

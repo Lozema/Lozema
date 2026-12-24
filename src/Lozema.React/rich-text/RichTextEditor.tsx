@@ -141,6 +141,9 @@ function Tools({ editor, id }: { editor: Editor; id: string }) {
   );
 }
 
+/** So many reports are remembered while a page does not answer. Nobody types more letters in the time that a page needs to draw. */
+const MOST_TOLD = 100;
+
 const htmlOf = (editor: Editor) => (editor.isEmpty ? '' : editor.getHTML());
 
 /** A text with titles, lists, links and tables, in Arabic and English. Each paragraph follows the direction of its first letter, or the one that was chosen for it. */
@@ -152,11 +155,14 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   const [editor, setEditor] = useState<Editor | null>(null);
   const [, redraw] = useState(0);
   const last = useRef(value);
+  /* What the editor has reported since the page last had the newest text. */
+  const told = useRef<string[]>([]);
   const isEditable = !readOnly && !disabled;
   const offer = useMention(editor, mention, place);
   const changed = useEffectEvent((html: string) => {
     if (html === last.current) return;
     last.current = html;
+    told.current = [...told.current, html].slice(-MOST_TOLD);
     onChange?.(html);
   });
   /* The part that is written in belongs to the editor, so its names are set there. */
@@ -188,9 +194,12 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   useEffect(() => {
     editor?.setEditable(isEditable, false);
   }, [editor, isEditable]);
-  /* A new value from the page, such as another record. What the editor itself reported is not written back. */
+  /* A new value from the page, such as another record. What the editor itself reported is not written back, also when the page answers late:
+     somebody who types fast is some letters ahead by then, and would lose them. */
   useEffect(() => {
-    if (!editor || value === last.current) return;
+    if (!editor || (value !== last.current && told.current.includes(value))) return;
+    told.current = [];
+    if (value === last.current) return;
     last.current = value;
     editor.commands.setContent(value, { emitUpdate: false });
   }, [editor, value]);

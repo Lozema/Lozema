@@ -179,6 +179,23 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('a page that answers late takes no letter away, and can still give another text', async () => {
+    const page = await open('rich-text-late');
+    const note = page.getByRole('textbox', { name: lang === 'ar' ? 'ملاحظة' : 'Note' });
+    await note.click();
+    const letters = lang === 'ar' ? 'المستودعات' : 'Warehouses';
+    /* One letter after the other, each before the page has answered to the one before. */
+    for (const letter of letters) {
+      await write(page, letter);
+      await page.waitForTimeout(30);
+    }
+    await saved(page, `<p dir="auto">${letters}</p>`);
+    expect(await note.textContent()).toBe(letters);
+    await page.getByRole('button', { name: lang === 'ar' ? 'نص جديد' : 'New text' }).click();
+    await saved(page, '');
+    await note.filter({ hasNotText: letters }).waitFor();
+  });
+
   test('people are named after an @, with the keyboard and the pointer', async () => {
     const page = await open('rich-text-named');
     const comment = page.getByRole('textbox', { name: lang === 'ar' ? 'تعليق' : 'Comment' });
