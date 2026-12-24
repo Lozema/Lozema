@@ -241,7 +241,7 @@ describe.each(LANGUAGES)('%s', lang => {
     for (const address of links) {
       expect.soft(address).toMatch(/\?.+=/);
       await page.goto(address);
-      await page.locator('.slick-header').first().waitFor();
+      await page.locator('.slick-header:visible').first().waitFor();
     }
     await page.context().close();
   });

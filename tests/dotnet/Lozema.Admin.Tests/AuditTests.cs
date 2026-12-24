@@ -68,6 +68,9 @@ public sealed partial class AuditTests(AdminServer server)
             using var form = await AdminServer.PostAsync(reader, "/account/language", ("language", language), ("returnUrl", "/"));
             var page = await reader.GetStringAsync(new Uri("/audit", UriKind.Relative), TestContext.Current.CancellationToken);
             var names = JsonNode.Parse(NamesInPage().Match(page).Groups[1].Value)!["Names"]!;
+            // Their changes are not recorded, but the export of their lists is, in whatever order the tests run.
+            foreach (var exported in new[] { "Audit.AuditEntry", "Sales.Refund", "Inventory.StockMovement" })
+                Assert.True(names["Types"]![exported] is not null, $"{language}: no name for the type {exported}");
             foreach (var entry in stored)
             {
                 Assert.True(names["Actions"]![entry.Action!] is not null, $"{language}: no name for the action {entry.Action}");
