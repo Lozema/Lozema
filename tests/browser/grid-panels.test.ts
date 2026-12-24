@@ -86,11 +86,19 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   test('an action shows how far it is, and names each record that was refused with the reason', async ({ expect }) => {
     const page = await open();
     await choose(page, 0, 2);
+    /* Each step stands for a moment only, so the page keeps what the bar said and whether the action could be pressed then. */
+    await page.locator('.lz-chosen').evaluate((bar, hide) => {
+      const steps: Record<string, boolean> = {};
+      Object.assign(window, { steps });
+      new MutationObserver(() => {
+        const canPress = [...bar.querySelectorAll('button')].some(one => one.textContent.trim() === hide);
+        for (const one of bar.querySelectorAll('*')) if (!one.childElementCount && one.textContent) steps[one.textContent.trim()] = canPress;
+      }).observe(bar, { subtree: true, childList: true, characterData: true });
+    }, w.hide);
     await page.getByRole('button', { name: w.hide }).click();
-    await page.getByText(w.done, { exact: true }).waitFor();
-    expect(await page.getByRole('button', { name: w.hide }).count()).toBe(0);
     const problem = page.locator('.lz-callout[role=alert]');
     await problem.waitFor();
+    expect(await page.evaluate(() => (window as unknown as { steps: Record<string, boolean> }).steps)).toMatchObject({ [w.done]: false });
     expect(await problem.innerText()).toContain(w.refused);
     expect(await problem.getByRole('listitem').allInnerTexts()).toEqual([w.reason]);
     await page.close();

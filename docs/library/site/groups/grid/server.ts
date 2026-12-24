@@ -70,15 +70,22 @@ const TAKES = 250;
 /** Answers the requests of the list `Library/Order` in place of a server, after a moment. With the state `error` it fails the first time. Returns how to stop. */
 export const playServer = (orders: readonly Order[], state: State): (() => void) => {
   const { fetch: real } = window;
+  /* The framework reports a question that was taken back for a newer one as a promise that failed. That is no error; every other one stays in sight. */
+  const hush = (event: PromiseRejectionEvent) => { if ((event.reason as { kind?: string } | null)?.kind === 'abort') event.preventDefault(); };
+  window.addEventListener('unhandledrejection', hush);
   /* The list and the message above it ask once each. The next one, from "Try again", is answered. */
   let failures = state === 'error' ? 2 : 0;
   const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   window.fetch = async (address, options) => {
     const [, action] = /\/Library\/Order\/(\w+)$/.exec(String(address)) ?? [];
     if (!action) return real(address, options);
-    /* A question that was taken back gets no answer. */
-    await new Promise<void>(done => {
-      if (state !== 'loading') setTimeout(() => { if (!options?.signal?.aborted) done(); }, TAKES);
+    /* A question that was taken back ends at once with an error, as in the browser's own `fetch`. Without that the framework waits for ever, and its invisible layer over the page stops every click. */
+    await new Promise<void>((done, fail) => {
+      const signal = options?.signal;
+      const taken = () => fail(new DOMException('The question was taken back.', 'AbortError'));
+      if (signal?.aborted) return taken();
+      signal?.addEventListener('abort', taken, { once: true });
+      if (state !== 'loading') setTimeout(done, TAKES);
     });
     if (failures) {
       if (action === 'List') failures -= 1;
@@ -90,5 +97,9 @@ export const playServer = (orders: readonly Order[], state: State): (() => void)
     const { Skip = 0, Take = 0 } = asked;
     return json({ Entities: rows.slice(Skip, Take ? Skip + Take : undefined), TotalCount: rows.length, Skip, Take });
   };
-  return () => { window.fetch = real; };
+  return () => {
+    window.fetch = real;
+    /* A list that goes takes its last question back, and that is reported a moment later. */
+    setTimeout(() => window.removeEventListener('unhandledrejection', hush), 0);
+  };
 };
