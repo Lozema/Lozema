@@ -27,11 +27,13 @@ const prepare = () => {
 
 const controls = 'button, input:not([type=hidden]), select, textarea, a[href], summary, [contenteditable=true], [tabindex="0"]';
 
+export const firstControl = (place: Element) => place.querySelector<HTMLElement>(controls);
+
 /** @returns whether there is a control that can have this state. */
 export const force = (place: Element, state: Forced | null): boolean => {
   for (const one of place.querySelectorAll(`[${mark}]`)) one.removeAttribute(mark);
   if (state === null) return true;
-  const control = place.querySelector(controls);
+  const control = firstControl(place);
   if (!control) return false;
   prepare();
   const own = { hover: 'hover', focus: 'focus within', pressed: 'hover active' }[state];

@@ -158,9 +158,6 @@
 .site-frame > iframe:not([width]) {
   inline-size: 100%;
 }
-.site-after {
-  margin-block: var(--lozema-space-3) var(--lozema-space-4);
-}
 .site-stage {
   padding: var(--lozema-space-5) var(--lozema-space-4);
   background: var(--lozema-bg-surface);
@@ -314,6 +311,16 @@
 }
 
 /* A guide is plain text with headings, lists, tables and code. */
+.site-guide {
+  min-inline-size: 0;
+}
+.site-guide > .lib-scroll > table {
+  white-space: normal;
+}
+.site-guide > .lib-scroll :is(th, td) {
+  min-inline-size: 7rem;
+  white-space: normal;
+}
 .site-guide > * + * {
   margin-block-start: var(--lozema-space-3);
 }
@@ -354,4 +361,48 @@
 }
 .cov-filters > * {
   min-inline-size: 0;
+
+.site-more + h3 {
+  margin-block: var(--lozema-space-4) var(--lozema-space-2);
+}
+
+/* The playground: its tools, the log of events and the data. */
+.site-tools {
+  margin-block: var(--lozema-space-4) var(--lozema-space-3);
+}
+.site-more {
+  margin-block-start: var(--lozema-space-3);
+  padding: var(--lozema-space-2) var(--lozema-space-3);
+  border: 1px solid var(--lozema-border-subtle);
+  border-radius: var(--lozema-radius-md);
+  background: var(--lozema-bg-surface);
+}
+.site-more > summary {
+  padding-block: var(--lozema-space-1);
+  font-weight: 600;
+  cursor: pointer;
+}
+.site-more[open] > summary {
+  margin-block-end: var(--lozema-space-2);
+}
+.site-told {
+  max-block-size: 14rem;
+  overflow: auto;
+  margin: var(--lozema-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.site-data {
+  margin-block-end: var(--lozema-space-4);
+}
+.site-data > button {
+  margin-block-start: var(--lozema-space-2);
+}
+.site-frame:fullscreen {
+  overflow: auto;
+  background: var(--lozema-bg-surface);
+}
+.site-frame:fullscreen > iframe {
+  block-size: 100%;
 }

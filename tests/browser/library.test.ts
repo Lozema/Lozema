@@ -201,7 +201,7 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     const html = inside.locator('html');
     const choose = (name: string, value: string) => play.getByLabel(name, { exact: true }).selectOption(value);
 
-    await choose(t('اللغة والاتجاه', 'Language and direction'), lang === 'ar' ? 'en' : 'ar');
+    await choose(t('اللغة', 'Language'), lang === 'ar' ? 'en' : 'ar');
     await within.poll(() => html.getAttribute('dir')).toBe(lang === 'ar' ? 'ltr' : 'rtl');
     expect(await button.textContent()).toBe(t('Save', 'حفظ'));
     await choose(t('المظهر', 'Theme'), 'azure-dark');
@@ -222,7 +222,7 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     await play.getByLabel('children', { exact: true }).fill('OK');
     await within.poll(() => button.getAttribute('class')).toContain('lz-btn-danger');
     await within.poll(() => button.getAttribute('aria-busy')).toBe('true');
-    expect(await play.locator('.site-code').textContent()).toContain('<Button variant="danger" busy>OK</Button>');
+    expect(await play.getByLabel(t('شيفرة التجربة', 'Code of the trial'), { exact: true }).textContent()).toContain('<Button variant="danger" busy>OK</Button>');
 
     /* Somebody else opens the link. */
     const other = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
@@ -240,11 +240,86 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     await page.close();
   });
 
-  test('an address cannot put more into an example than words, numbers and yes or no', async () => {
+  test('a trial can be taken back and repeated, in another direction and at any width, and its settings can be read', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+    await page.goto(`${server.url}/${lang}/Button.html`);
+    const play = page.locator('[aria-labelledby="try"]');
+    const inside = page.frameLocator('[aria-labelledby="try"] iframe');
+    const button = inside.locator('.site-stage button');
+    await button.waitFor();
+    const html = inside.locator('html');
+    const press = (ar: string, en: string) => play.getByRole('button', { name: t(ar, en), exact: true }).click();
+
+    /* The direction alone, the language stays. */
+    await play.getByLabel(t('الاتجاه', 'Direction'), { exact: true }).selectOption(lang === 'ar' ? 'ltr' : 'rtl');
+    await within.poll(() => html.getAttribute('dir')).toBe(lang === 'ar' ? 'ltr' : 'rtl');
+    expect(await html.getAttribute('lang')).toBe(lang);
+    await play.getByLabel(t('عرض الشاشة', 'Width of the screen'), { exact: true }).selectOption('own');
+    const width = play.getByLabel(t('العرض بالبكسل', 'Width in pixels'), { exact: true });
+    await width.fill('500');
+    await width.blur();
+    await within.poll(() => html.evaluate(() => window.innerWidth)).toBe(500);
+    /* Typing a word is one step. */
+    await play.getByLabel('children', { exact: true }).pressSequentially('XYZ');
+    await within.poll(() => button.textContent()).toContain('XYZ');
+    await play.locator('summary', { hasText: 'JSON' }).click();
+    const settings = JSON.parse((await play.getByLabel(t('الإعدادات', 'Settings'), { exact: true }).textContent())!) as { component: string; width: string; properties: { children: string } };
+    expect([settings.component, settings.width]).toEqual(['Button', '500']);
+    expect(settings.properties.children).toContain('XYZ');
+
+    await press('تراجع', 'Undo');
+    await within.poll(() => button.textContent()).toBe(t('حفظ', 'Save'));
+    expect(await html.evaluate(() => window.innerWidth)).toBe(500);
+    await press('إعادة', 'Redo');
+    await within.poll(() => button.textContent()).toContain('XYZ');
+    await press('ملء الشاشة', 'Full screen');
+    await page.waitForFunction(() => document.fullscreenElement?.className === 'site-frame');
+    await page.close();
+  });
+
+  test('the log tells what the component really reported, and data can be changed but never brings code', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+    const play = page.locator('[aria-labelledby="try"]');
+    const inside = page.frameLocator('[aria-labelledby="try"] iframe');
+    const log = play.getByRole('list', { name: t('الأحداث', 'Events') });
+    await page.goto(`${server.url}/${lang}/Checkbox.html`);
+    const box = inside.getByRole('checkbox');
+    await box.click();
+    await within.poll(() => log.textContent()).toContain('onChange(false');
+    /* The example goes on as without the log. */
+    expect(await box.isChecked()).toBe(false);
+
+    /* An event that the example leaves alone, sent by a button of the page. */
+    await page.goto(`${server.url}/${lang}/Button.html`);
+    await inside.getByRole('button').waitFor();
+    await play.locator('summary', { hasText: t('سجل الأحداث', 'Event log') }).click();
+    await play.getByRole('button', { name: 'onClick', exact: true }).click();
+    await within.poll(() => page.url()).toContain('hear=onClick');
+    await play.getByRole('button', { name: t('ضغطة', 'Click'), exact: true }).click();
+    await within.poll(() => log.textContent()).toContain('onClick("click event")');
+
+    await page.goto(`${server.url}/${lang}/Select.html`);
+    const select = inside.getByRole('combobox');
+    await select.waitFor();
+    await play.locator('summary', { hasText: t('بيانات المثال', 'Data of the example') }).click();
+    const data = play.getByLabel('items', { exact: true });
+    const use = play.getByRole('button', { name: t('تطبيق البيانات', 'Use this data') });
+    await data.fill('alert(1)');
+    await use.click();
+    await play.getByText(t('لا يمكن قراءة هذه البيانات:', 'This cannot be read:')).waitFor();
+    await data.fill('[{"value":"a","text":"First <b>one</b>"}]');
+    await use.click();
+    await within.poll(() => select.textContent()).toContain('First <b>one</b>');
+    await page.close();
+  });
+
+  test('an address cannot put more into an example than data, and only of the right kind', async () => {
     const page = await browser.newPage();
     const asked: string[] = [];
     page.on('dialog', dialog => { asked.push(dialog.message()); void dialog.dismiss(); });
-    await page.goto(`${server.url}/${lang}/stage/Button.html#p.dangerouslySetInnerHTML=${encodeURIComponent('{"__html":"<img src=x onerror=alert(1)>"}')}&p.onClick=%22alert(1)%22&theme=nothing&p.x=broken`);
+    await page.goto(`${server.url}/${lang}/stage/Button.html#p.dangerouslySetInnerHTML=${encodeURIComponent('{"__html":"<img src=x onerror=alert(1)>"}')}&p.onClick=%22alert(1)%22&p.variant=${encodeURIComponent('{"a":1}')}&p.children=${encodeURIComponent('[{"$$typeof":"x"}]')}&theme=nothing&width=99999&p.x=broken`);
     const button = page.locator('.site-stage button');
     await button.waitFor();
     expect(await page.locator('.site-stage img').count()).toBe(0);
