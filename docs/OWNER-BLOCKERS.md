@@ -13,6 +13,7 @@ One place for everything that waits for the owner. Work goes on around each line
 | Refunds: who counts as having caused one, and when an order is fixed | Whoever cancelled or approved the return may not approve the refund; whoever only registered or inspected the return may. A confirmed order can go back to draft and be changed until its first payment, shipment or cancellation, and from then on its original amount stays | Nothing waits for this |
 | Refunds: payments of orders from before 2026-12-24 | They were not kept, so such an order shows its amount as outstanding until somebody records the payment | Nothing waits for this |
 | Reports: whether sales are counted before or after cancellations and returns | The dashboard and the reports count the agreed total, without cancelled orders, as before | Nothing waits for this |
+| Encrypted copies of the database: a key that only the owner holds, and a place outside of the server ([staging.md](development/staging.md#encrypted-copies)) | The server keeps only the copies of its last 14 deployments, on the same disk | Making, trying and opening such copies is tested on every change |
 | Which proposed product fields are real (`study/v1/pilot-product-page/docs/REPORT.md`) | They stay out of the database | The 12 confirmed fields work |
 | F-002 confirmed on stored entries | It blocks the Design Freeze | Automatic proof with stored entries |
 | People with real phones, Safari on a Mac, NVDA, VoiceOver and TalkBack | QA-02.1 stays open | Firefox and WebKit are tested automatically |
