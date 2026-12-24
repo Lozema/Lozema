@@ -25,7 +25,7 @@ const plainCode = {
 };
 
 /** Names that are types only. */
-const typeNames = new Set(['CalendarView', 'DateRange', 'FilterField', 'FilterGroup', 'GridField', 'GridFilter', 'IconName', 'PivotLayout', 'SavedView']);
+const typeNames = new Set(['CalendarView', 'DateRange', 'FilterField', 'FilterGroup', 'GridField', 'GridFilter', 'IconName', 'ChooserColumn', 'ExportChoice', 'KanbanColumn', 'ListView', 'PageOf', 'PivotLayout', 'SavedView']);
 const named = one => (typeNames.has(one) ? `type ${one}` : one);
 
 /** Marks in a sample that say which states it shows. They are for the checks, not for the reader. */
@@ -44,8 +44,8 @@ export const codeOf = (source, name, lang) => {
   if (!head) return null;
   const start = source.indexOf(head);
   const end = source.slice(start).search(/;\n(\n|$)/);
-  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set(), '@lozema/react/advanced-choices': new Set(), '@lozema/react/rich-text': new Set(), '@lozema/react/event-calendar': new Set(), '@lozema/react/advanced-charts': new Set(), '@lozema/react/advanced-records': new Set(), '@lozema/react/image-manager': new Set(), '@lozema/react/grid-tools': new Set(), '@lozema/react/grid-import': new Set(), '@lozema/react/pivot-table': new Set(), '@lozema/react/record-picker': new Set() };
-  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms', Choices: '@lozema/react/advanced-choices', Rich: '@lozema/react/rich-text', Events: '@lozema/react/event-calendar', Figures: '@lozema/react/advanced-charts', Records: '@lozema/react/advanced-records', Images: '@lozema/react/image-manager', Grids: '@lozema/react/grid-tools', Imports: '@lozema/react/grid-import', Pivots: '@lozema/react/pivot-table', Pickers: '@lozema/react/record-picker' };
+  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set(), '@lozema/react/advanced-choices': new Set(), '@lozema/react/rich-text': new Set(), '@lozema/react/event-calendar': new Set(), '@lozema/react/advanced-charts': new Set(), '@lozema/react/advanced-records': new Set(), '@lozema/react/image-manager': new Set(), '@lozema/react/grid-tools': new Set(), '@lozema/react/grid-import': new Set(), '@lozema/react/pivot-table': new Set(), '@lozema/react/record-picker': new Set(), '@lozema/react/grid-panels': new Set(), '@lozema/react/simple-table': new Set(), '@lozema/react/kanban': new Set() };
+  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms', Choices: '@lozema/react/advanced-choices', Rich: '@lozema/react/rich-text', Events: '@lozema/react/event-calendar', Figures: '@lozema/react/advanced-charts', Records: '@lozema/react/advanced-records', Images: '@lozema/react/image-manager', Grids: '@lozema/react/grid-tools', Imports: '@lozema/react/grid-import', Pivots: '@lozema/react/pivot-table', Pickers: '@lozema/react/record-picker', Panels: '@lozema/react/grid-panels', Tables: '@lozema/react/simple-table', Boards: '@lozema/react/kanban' };
   const text = "('(?:[^'\\\\]|\\\\.)*'|\"[^\"]*\")";
   let code = source.slice(start, start + end + 1)
     .replace(SHOWS, '')
@@ -209,6 +209,11 @@ export const makeSite = async ({ root, bundle, framework }) => {
   if (parts.some(one => one.framework)) copyFramework(await framework(), out);
   await bundle({ entryPoints: { site: path.join(here, 'site.tsx') }, outdir: path.join(out, 'assets'), minify: true, format: 'esm', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [
     samplesOfFolders(here),
+    /* An example with the framework loads its file later, inside a frame that has these scripts. */
+    { name: 'framework', setup: build => {
+      build.onResolve({ filter: /^@serenity-is\/(corelib|sleekgrid)$/ }, () => ({ path: 'framework', namespace: 'on-page' }));
+      build.onLoad({ filter: /.*/, namespace: 'on-page' }, () => ({ contents: 'module.exports = globalThis.Serenity;' })); // dependency-note: the global name of the framework
+    } },
     /* The frame and the examples use the same copy of the core. */
     { name: 'core', setup: build => build.onResolve({ filter: /^@lozema\/core$/ }, () => ({ path: './lozema-core.js', external: true })) },
     /* The playground can change the properties of a component inside an example, see tried.tsx. */

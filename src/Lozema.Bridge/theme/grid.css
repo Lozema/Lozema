@@ -94,6 +94,10 @@
 .slick-cell :is(.lz-badge, .lz-change) {
   line-height: calc(var(--lozema-badge-height) - 2px);
 }
+/* With an icon in front, the lower edge of the icon would stand on the line of the text and lift the mark. */
+.slick-cell .lz-badge:has(> .lz-icon) {
+  vertical-align: middle;
+}
 /* "Right" is where numbers end in English. In Arabic they end at the left. */
 .align-right:is(.slick-cell, .slick-header-column, .slick-footerrow-column) {
   justify-content: end;

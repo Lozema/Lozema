@@ -39,8 +39,10 @@ export function tellProblem(list: List): void {
   const asking = list.view as AskingView;
   const usual = asking.onAjaxCall;
   let isFailed = false;
+  let hasAsked = false;
   asking.onAjaxCall = (from, call) => {
     isFailed = false;
+    hasAsked = true;
     call.onError = response => {
       isFailed = true;
       show(response?.Error?.Message ?? w.unknown);
@@ -48,9 +50,17 @@ export function tellProblem(list: List): void {
     };
     return usual?.(from, call);
   };
+  /* The first request can fail before anybody listens here, or was on its way already. Then the list asks again. */
+  const askAgain = () => {
+    const { loading, totalCount } = asking.getPagingInfo();
+    if (hasAsked || loading || totalCount != null) return;
+    hasAsked = true;
+    view.populate();
+  };
   /* It comes after an error too. */
-  asking.onDataLoaded.subscribe(() => { if (!isFailed) show(null); });
-  /* The first request failed before anybody listened here. */
-  const { loading, totalCount } = asking.getPagingInfo();
-  if (!loading && totalCount == null) view.populate();
+  asking.onDataLoaded.subscribe(() => {
+    if (!isFailed) show(null);
+    queueMicrotask(askAgain);
+  });
+  askAgain();
 }

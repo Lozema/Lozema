@@ -30,7 +30,7 @@ afterAll(async () => {
 });
 
 type Lang = 'ar' | 'en';
-interface Setup { lang?: Lang; content?: string | null; details?: boolean; chosen?: boolean; keys?: boolean; footer?: boolean; rows?: number; touch?: boolean }
+interface Setup { lang?: Lang; content?: string | null; details?: boolean; chosen?: boolean; keys?: boolean; footer?: boolean; failing?: boolean; rows?: number; touch?: boolean }
 const both = describe.concurrent.each(['ar', 'en'] as const);
 const W = {
   ar: { details: 'تفاصيل', loading: 'جارٍ تحميل التفاصيل', again: 'إعادة المحاولة', choose: 'اختيار', failed: 'تعذّر تحميل القائمة' },
@@ -38,12 +38,12 @@ const W = {
 };
 
 /** `failing` makes the server refuse the list. */
-async function open({ lang = 'en', content = null, details = false, chosen = false, keys = false, footer = false, rows = 60, touch = false }: Setup = {}) {
+async function open({ lang = 'en', content = null, details = false, chosen = false, keys = false, footer = false, failing = false, rows = 60, touch = false }: Setup = {}) {
   const url = `/parts-${lang}`;
   const html = scenes(ROOT).find(one => one.name === 'bridge-fields')!.html(lang).replace('data-part="fields"', 'data-part=""');
   server.pages.set(url, `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-lz-theme="haly"><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-grid-panels.css">${html}</html>`);
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, hasTouch: touch });
-  const state = { isFailing: false };
+  const state = { isFailing: failing };
   await page.route('**/Demo/Order/List', async route => {
     if (state.isFailing) return route.fulfill({ status: 500, contentType: 'application/json', body: '{"Error":{"Message":"No room"}}' });
     const { Skip = 0, Take = 20 } = route.request().postDataJSON() as { Skip?: number; Take?: number };
@@ -86,9 +86,10 @@ async function open({ lang = 'en', content = null, details = false, chosen = fal
         place.innerHTML = `<strong>Lines of ${row.code}</strong><p>One</p><p>Two</p><p>Three</p><input aria-label="Note"><button type="button">Print</button>`;
       },
     });
+    if (setup.failing) parts.tellProblem(list);
     list.slickGrid.resizeCanvas();
-  }, { content, details, chosen, keys, footer });
-  await page.waitForSelector('.slick-row[role] .slick-cell');
+  }, { content, details, chosen, keys, footer, failing });
+  await page.waitForSelector(failing ? '.lz-grid-problem:not([hidden])' : '.slick-row[role] .slick-cell');
   return { page, server: state };
 }
 const get = <T>(page: Page, code: string): Promise<T> => page.evaluate<T>(code);
@@ -366,5 +367,14 @@ both('around the rows, %s', lang => {
     at.isFailing = false;
     await box.getByRole('button', { name: W[lang].again }).click();
     await box.waitFor({ state: 'hidden' });
+  });
+  test('a list whose first request was on its way already says so as well', async ({ expect: is }) => {
+    const { page, server: at } = await open({ lang, failing: true });
+    const box = page.locator('.lz-grid-problem');
+    is(await box.innerText()).toContain('No room');
+    at.isFailing = false;
+    await box.getByRole('button', { name: W[lang].again }).click();
+    await box.waitFor({ state: 'hidden' });
+    is(await page.locator('.slick-row').count()).toBeGreaterThan(5);
   });
 });

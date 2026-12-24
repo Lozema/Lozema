@@ -39,6 +39,8 @@ export function showTotals(list: List, { label, columns, read }: Totals): () => 
     return cell;
   };
   const draw = () => {
+    /* An answer can arrive after the list is gone. */
+    if (!grid.getColumns()) return;
     for (const column of grid.getColumns()) {
       /* The grid empties its footer whenever its rows change, and asks this for the content. */
       column.groupTotalsFormat = () => cellOf(column.id!);
