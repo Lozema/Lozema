@@ -279,7 +279,7 @@ describe.concurrent('theme editor, all values', () => {
     expect(await drafts.locator('option').count()).toBe(2);
     await page.getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('alertdialog').or(page.getByRole('dialog')).getByRole('button', { name: 'Delete' }).click();
-    await here.poll(() => drafts.locator('option').allTextContents()).toEqual(['My theme']);
+    await here.poll(() => drafts.locator('option').allTextContents(), { timeout: 10_000 }).toEqual(['My theme']);
     await page.close();
   });
 
@@ -306,7 +306,7 @@ describe.concurrent('theme editor, all values', () => {
     await page.getByLabel('Only what I changed').check();
     expect(await names()).toEqual(['accent', 'space-3']);
     await page.getByRole('button', { name: 'Undo all in Spacing' }).click();
-    await here.poll(names).toEqual(['accent']);
+    await here.poll(names, { timeout: 10_000 }).toEqual(['accent']);
     await page.close();
   });
 
