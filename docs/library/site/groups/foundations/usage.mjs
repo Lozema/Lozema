@@ -8,6 +8,8 @@ const omit = {
 };
 /* The columns of a form are named in C#, so its page has an example of that. */
 const { csharp: _, ...withoutServer } = omit;
+/* The ring has an example for the framework. */
+const { serenity: __, ...withFramework } = omit;
 const noCss = { css: ['الأصناف جاهزة في ملفات لوزيما، فلا تكتب CSS.', 'The classes are ready in the files of Lozema, so you write no CSS.'] };
 
 export const usage = {
@@ -82,6 +84,6 @@ export const usage = {
     responsive: ['تظهر أيضًا على الهاتف واللوح مع لوحة مفاتيح موصولة.', 'It also shows on a phone or tablet with a keyboard.'], performance: ['قاعدة CSS واحدة لكل العناصر.', 'One CSS rule for all elements.'],
     right: [['غيّر لونها فقط على الخلفيات الداكنة.', 'Change only its color on dark surfaces.']], wrong: [['لا تكتب outline: none. ففحص التصميم والاختبارات تبحث عن الحلقة.', 'Do not write outline: none. The tests look for the ring.']],
     limits: [['الحقول لها حلقة بلون آخر أثناء الكتابة، تظهر مع المؤشر أيضًا.', 'Fields have a ring in another color while somebody types, which a pointer shows too.']],
-    near: 'Button SkipLink ThemeProvider', omit: { ...omit, looks: ['حلقة واحدة لكل شيء. تظهر في المثال الحي مع مفتاح Tab.', 'One ring for everything. It appears in the live example with the Tab key.'] },
+    near: 'Button SkipLink ThemeProvider', omit: { ...withFramework, looks: ['حلقة واحدة لكل شيء. تظهر في المثال الحي مع مفتاح Tab.', 'One ring for everything. It appears in the live example with the Tab key.'] },
   },
 };
