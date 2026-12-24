@@ -5,7 +5,7 @@ import { matches, type IconName } from '@lozema/core';
 import type { FoundGroup } from '@lozema/core/search';
 import { Icon, showToast, useReader } from '@lozema/react';
 import { AppShell } from '@lozema/react/shell';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 
 export type Words = (ar: string, en: string) => string;
 type Both = readonly [ar: string, en: string];
@@ -107,17 +107,25 @@ const answerOf = async (query: string, t: Words, how: 'found' | 'slow' | 'failed
   ];
 };
 
+/** Stands before the frame, so that its effect runs before the frame starts: the start shows the theme that is kept for this site, and this page shows the one it was asked for.
+   Every example has a page before it, so the arrow can be used on its first page too. */
+function BeforeStart({ themeRef }: { themeRef: RefObject<string | undefined> }) {
+  useEffect(() => {
+    themeRef.current = document.documentElement.dataset['lzTheme'];
+    const back = document.querySelector<HTMLElement>('[data-lz-back]');
+    if (back) back.dataset['lzBack'] = 'back';
+  }, [themeRef]);
+  return null;
+}
+
 /** What is different in an example: the choices of this site stay, the arrow does not leave, and something can stand open at the start. */
-const useExample = ({ t, open }: Pick<FrameProps, 't' | 'open'>) => {
+const useExample = ({ t, open }: Pick<FrameProps, 't' | 'open'>, themeRef: RefObject<string | undefined>) => {
   const words = useRef(t);
   useEffect(() => { words.current = t; });
-  /* The start of the frame shows the theme that is kept for this site. This page shows the one it was asked for. */
-  const theme = useRef<string>(undefined);
-  useLayoutEffect(() => { theme.current = document.documentElement.dataset['lzTheme']; }, []);
   useEffect(() => {
     const root = document.documentElement;
     const giveBack = keepCookies();
-    if (theme.current) root.dataset['lzTheme'] = theme.current;
+    if (themeRef.current) root.dataset['lzTheme'] = themeRef.current;
     markTheme();
     const watching = new MutationObserver(markTheme);
     watching.observe(root, { attributeFilter: ['data-lz-theme'] });
@@ -134,7 +142,7 @@ const useExample = ({ t, open }: Pick<FrameProps, 't' | 'open'>) => {
       watching.disconnect();
       giveBack();
     };
-  }, []);
+  }, [themeRef]);
   useEffect(() => {
     if (!open) return undefined;
     if (open === 'skip') {
@@ -156,9 +164,11 @@ export function Frame({ t, current, side = 'open', sections = true, unread = 3, 
   /* Another number in the playground starts anew. */
   const ids = read.of === unread ? read.ids : [];
   const list = noNotices ? [] : notices.map(({ text, ...one }, at) => ({ ...one, text: t(...text), href: `#notice-${one.id}`, unread: at < unread && !ids.includes(one.id) }));
-  useExample({ t, open });
+  const themeRef = useRef<string>(undefined);
+  useExample({ t, open }, themeRef);
   return (
     <div className="frame">
+      <BeforeStart themeRef={themeRef} />
       <AppShell
         menu={menu.map(({ title, pages, ...section }) => ({
           ...section, title: title && t(...title),

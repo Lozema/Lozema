@@ -83,6 +83,15 @@ describe.concurrent.each(languages)('%s', language => {
     await page.close();
   });
 
+  test('an example starts in the theme that its address asks for, and its arrow can be used', async ({ expect: within }) => {
+    const { page } = await stage.open('DashboardPattern', language, { theme: 'azure-dark' });
+    await page.locator('.lz-side [aria-current]').first().waitFor({ state: 'attached' });
+    await within.poll(() => page.locator('#shell-looks [aria-pressed="true"]').getAttribute('data-lz-choose-theme')).toBe('azure-dark');
+    within(await page.locator('html').getAttribute('data-lz-theme')).toBe('azure-dark');
+    within(await page.locator('[data-lz-back]').isEnabled()).toBe(true);
+    await page.close();
+  });
+
   test('a theme can be chosen, and the choice of this site is not touched', async ({ expect: within }) => {
     const { page } = await stage.open('ThemeSwitch', language);
     await page.locator('#shell-looks [data-lz-choose-theme="azure-dark"]').click();
