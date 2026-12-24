@@ -90,4 +90,13 @@ public static class AuditFieldTexts
     public static readonly LocalText ReturnedGoods = "مرتجع";
     public static readonly LocalText ReturnStatus = "حالة المرتجع";
     public static readonly LocalText Reason = "السبب";
+    public static readonly LocalText AssigneeIds = "مسند إليهم أيضًا";
+    public static readonly LocalText ReviewerIds = "المراجعون";
+    public static readonly LocalText FollowerIds = "المتابعون";
+    public static readonly LocalText Tags = "الوسوم";
+    public static readonly LocalText LinkedRecords = "السجلات المرتبطة";
+    public static readonly LocalText Members = "الأعضاء";
+    public static readonly LocalText MemberTeams = "الفرق";
+    public static readonly LocalText Sections = "الأقسام";
+    public static readonly LocalText Milestones = "المراحل";
 }

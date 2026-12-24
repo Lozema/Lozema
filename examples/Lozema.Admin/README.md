@@ -35,6 +35,8 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `DataProtection:FolderPath` | Where the keys that protect cookies are kept. Needed when more than one server runs, or people are signed out at each restart. **Keep and back up this folder:** without it the second step of everyone stops working, and only recovery codes help |
 | `UploadSettings:Path` | A folder the application may write to, `App_Data/upload` by default. It is made at the first save, although nothing is uploaded yet |
 | `UseForwardedHeaders` | On behind a proxy that ends HTTPS |
+| `Hsts:IncludeSubDomains` | Off by default. Browsers remember for a year that this address is only served over HTTPS; with this, also every address below it. Turn it on only when all of those have a certificate |
+| `Membership:MinPasswordLength` | 12 by default. A new password is also refused when it is one of 20,000 common ones, or little more than the username or the name of the application |
 
 ## Commands
 

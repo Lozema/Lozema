@@ -103,6 +103,20 @@ public sealed class ExportTests(AdminServer server)
         SELECT '{code}' || n, '{Formula}', "CategoryId", 'draft', 12.5, now(), 0 FROM c, generate_series(1, {count.ToString(CultureInfo.InvariantCulture)}) n RETURNING "ProductId"
         """);
 
+    [Fact]
+    public async Task One_person_exports_only_so_often_and_others_go_on()
+    {
+        using var busy = await server.WithRightsAsync("test-export-often", ProductPermissions.View);
+        using var other = await server.WithRightsAsync("test-export-other", ProductPermissions.View);
+        var small = new { ContainsText = "no product has this name", Format = "csv", TimeZone = "Asia/Riyadh" };
+        for (var i = 0; i < ListExport.MostInAMinute; i++)
+            (await ExportAsync(busy, "Product", small)).EnsureSuccessStatusCode().Dispose();
+        using var refused = await ExportAsync(busy, "Product", small);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains("TooOften", await refused.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        (await ExportAsync(other, "Product", small)).EnsureSuccessStatusCode().Dispose();
+    }
+
     private static Task<HttpResponseMessage> ExportAsync(HttpClient person, string list, object request) =>
         AdminServer.CallAsync(person, $"/Services/Sales/{list}/Export", JsonSerializer.Serialize(request));
 }

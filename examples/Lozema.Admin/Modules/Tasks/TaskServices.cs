@@ -1,0 +1,20 @@
+namespace Lozema.Admin.Tasks;
+
+public static class TaskServices
+{
+    /// <summary>
+    /// The services of the module. A part that takes part in changes of tasks adds an <see cref="ITaskListener"/>, and a module whose records can
+    /// have tasks adds an <see cref="ITaskRecordProvider"/>.
+    /// </summary>
+    public static void AddTasks(this IServiceCollection services)
+    {
+        services.AddSingleton<TaskActors>();
+        services.AddSingleton<TaskEvents>();
+        services.AddSingleton<TaskDesk>();
+        services.AddSingleton<ProjectDesk>();
+        services.AddSingleton<TeamDesk>();
+        services.AddSingleton<TaskRecords>();
+        services.AddSingleton<ITaskRecordProvider, ProductRecords>();
+        services.AddSingleton<ITaskRecordProvider, OrderRecords>();
+    }
+}

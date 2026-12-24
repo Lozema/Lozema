@@ -93,6 +93,16 @@ public sealed partial class AccessRules(IUserAccessor users, IPermissionKeyListe
         return true;
     }
 
+    /// <summary>What a person may do, read from the database now, for work that nobody is signed in for. Somebody whose account is switched off may do nothing.</summary>
+    public Func<string, bool> RightsOf(IDbConnection connection, int userId)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        if (!connection.Query<int>("""SELECT 1 FROM "Users" WHERE "UserId" = @userId AND "IsActive" = 1""", new { userId }).Any())
+            return _ => false;
+        var own = RightsOfPerson(connection, userId);
+        return right => own.All || own.Keys.Contains(right);
+    }
+
     /// <summary>A right that the application does not know is a mistake, or a try to prepare something.</summary>
     public void EnsureKnown(IEnumerable<string> rights)
     {

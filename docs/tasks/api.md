@@ -1,0 +1,72 @@
+# Services of the task management
+
+All are `POST` with JSON under `/Services/Tasks/`, need a session, the key against forged requests, and `Tasks:View`. They are the services of the pages, not a public interface for programs outside. The shapes are the classes in `Modules/Tasks/**/…Endpoint.cs`.
+
+An answer without an error has the fields below. A refusal has `Error.Code`, `Error.Message` in the language of the person, and `Error.Arguments` with the name of the field when there is one.
+
+## Tasks: `Task/…`
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `List` | The usual list request (`Take`, `Skip`, `Sort`, `ContainsText`, `EqualityFilter`, `Criteria`, `TimeZone`) and `Filter` | `Entities`, `TotalCount`, `People` with the name of each number in the lists. At most 1,000 rows |
+| `Retrieve` | `TaskId` | `Entity`, `Rights`, `People`, `Records` that the person may see |
+| `Create` | `RequestId`, `Entity`, `Records` | `TaskId`. The same `RequestId` again gives the same task |
+| `Update` | `TaskId`, `Version`, `Entity` with only the changed fields | `TaskId` |
+| `UpdateMany` | `TaskIds`, `Entity` | `Failed` |
+| `Move` | `Move`: `TaskId`, `StatusId` with `Version`, `AfterId` or `BeforeId` | `TaskId` |
+| `Archive`, `Restore`, `Delete` | `TaskIds` | `Failed` |
+| `Follow` | `TaskId`, `Follow` | |
+| `History` | `TaskId`, `Before` | 50 `Events`, the newest first, and `People` |
+| `Count` | `TimeZone` | The numbers beside the views of "My tasks" |
+| `Link`, `Unlink` | `TaskId`, `RecordType`, `RecordId` | |
+| `People` | | Everybody a task can be given to |
+| `Export` | The list request | An Excel file. Needs `Tasks:Export` |
+
+`Filter`:
+
+| Field | Values |
+| --- | --- |
+| `Scope` | `assigned`, `created`, `delegated`, `watching`, `reviewing`, `teams`, seen from the signed-in person |
+| `Due` | `overdue`, `today`, `tomorrow`, `week`, `upcoming`, `none`, in the zone of the reader. `week` is today and the six days after it |
+| `Open` | True for what is to do, false for completed and cancelled |
+| `Archived` | Without it the archive is left out, true shows only the archive |
+| `TopOnly` | Without subtasks |
+| `PersonId`, `Tags`, `RecordType` with `RecordId` | |
+
+Only named fields of `Entity` are written, so a field that is sent as `null` is emptied and a field that is missing stays. `AssigneeIds`, `ReviewerIds`, `FollowerIds` and `Tags` replace the whole list. Fields that follow from others are refused.
+
+A change of several tasks takes up to 200. Each stands for itself: `Failed` has `TaskId`, `ErrorCode`, `Message`, and `Title` only when the person sees the task.
+
+## Projects, teams, workflows
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `Project/List` | List request, `Archived` | Projects that the person sees, with tasks and completed tasks as far as they see those |
+| `Project/Retrieve` | `ProjectId` | `Entity`, `MayManage`, `MayAddTasks` |
+| `Project/Create`, `Project/Update` | As for tasks | `ProjectId` |
+| `Project/Archive`, `Project/Restore` | `ProjectId` | `ProjectId` |
+| `Team/List`, `Team/Retrieve` | | Teams |
+| `Team/Save` | `TeamId` for a change, `Version`, `Entity`. Needs `Tasks:Teams` | `Entity` |
+| `Workflow/List` | | Workflows with statuses and steps |
+
+`Sections` and `Milestones` of a project replace the whole list. One with an `Id` keeps its tasks; one that is missing is removed and its tasks stay in the project.
+
+## Codes of refusals
+
+| Code | Means |
+| --- | --- |
+| `EntityNotFound` | It does not exist, or the person may not see it |
+| `AccessDenied` | It is seen and may not be changed, or a right is missing |
+| `ConcurrencyConflict` | Somebody changed it since. Read it again and show both values |
+| `IsArchived`, `ProjectIsArchived` | It has to be restored first |
+| `WrongStatus`, `WrongStep`, `StepNeeds` | The workflow does not allow it. `StepNeeds` names the fields |
+| `Circle`, `TooDeep`, `FollowsParent`, `HasSubtasks` | The tree of subtasks |
+| `OnlyArchived` | Only an archived task can be removed |
+| `WorkflowInUse` | The project has tasks, so its workflow stays |
+| `NotAMember`, `NotInTeam` | The person sees the project or team and does not belong to it |
+| `PrivateStays`, `PersonalStays`, `SharedTasks` | It has to be shared, or made private, first |
+| `PersonCannotOpen`, `NoSuchPerson` | The person cannot get a task |
+| `BoardChanged` | The neighbour card is gone. Load the column again |
+| `NoSuchRecord` | Unknown kind, missing record, or no right to it |
+
+The others name a wrong field: `TitleNeeded`, `NameNeeded`, `NameTaken`, `CodeTaken`, `WrongCode`, `WrongDates`, `WrongTime`, `WrongValue`, `NotInProject`, `NoSuchProject`, `NoSuchTeam`, `NoSuchMember`, `TooMany`, `TooManyTags`, `TooManyRecords`, `InvalidFilter`.

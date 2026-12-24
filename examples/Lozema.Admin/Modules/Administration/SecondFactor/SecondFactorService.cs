@@ -21,9 +21,11 @@ public sealed partial class SecondFactorService(ISqlConnections connections, IDa
     private const int SecretBytes = 20;
     private const int WrongTriesFromOneAddress = 10;
     private const int WrongTriesInAll = 50;
-    // 32 letters and digits without 0, 1, i and o. 16 of them are 80 random bits, too many to guess from a plain hash.
+    // 32 letters and digits without 0, 1, i and o. 24 of them are 120 random bits, too many to guess from a plain hash.
     private const string RecoveryLetters = "abcdefghjklmnpqrstuvwxyz23456789";
-    private const int RecoveryLength = 16;
+    private const int RecoveryLength = 24;
+    /// <summary>Until 2026-12-24. People keep the codes that they wrote down.</summary>
+    private const int OldRecoveryLength = 16;
 
     private readonly IDataProtector protector = protection.CreateProtector("Lozema.Admin.SecondFactor.v1");
 
@@ -132,7 +134,10 @@ public sealed partial class SecondFactorService(ISqlConnections connections, IDa
             return false;
         }
         if (!check())
+        {
+            LogWrong(account.UserId, address);
             return false;
+        }
         throttler.Reset();
         return true;
     }
@@ -162,7 +167,7 @@ public sealed partial class SecondFactorService(ISqlConnections connections, IDa
 
     private bool UseRecoveryCode(int userId, string code)
     {
-        if (code.Length != RecoveryLength)
+        if (code.Length is not (RecoveryLength or OldRecoveryLength))
             return false;
         using var connection = Open();
         return connection.Execute("""
@@ -193,6 +198,9 @@ public sealed partial class SecondFactorService(ISqlConnections connections, IDa
 
     [LoggerMessage(1, LogLevel.Warning, "Second step blocked for user {UserId} after too many wrong codes, last from {Address}")]
     private partial void LogBlocked(int userId, IPAddress? address);
+
+    [LoggerMessage(3, LogLevel.Warning, "Wrong code for the second step of user {UserId} from {Address}")]
+    private partial void LogWrong(int userId, IPAddress? address);
 
     [LoggerMessage(2, LogLevel.Error, "The second step of user {UserId} cannot be read. Were the keys in DataProtection:FolderPath lost?")]
     private partial void LogUnreadable(Exception error, int userId);

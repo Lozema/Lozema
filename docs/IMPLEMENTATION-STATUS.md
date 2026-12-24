@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated 2026-12-23. This file is the starting point for anyone who continues the work, on any computer. Update it in the same pull request as the work it describes.
+Updated 2026-12-24. This file is the starting point for anyone who continues the work, on any computer. Update it in the same pull request as the work it describes.
 
 ## Now
 
@@ -91,6 +91,10 @@ Ordered by the owner on 2026-12-23, beside the 54 tasks and not counted among th
 The optional usage report of the core belongs to the same order: off until an administrator agrees, and without a receiver it cannot be sent at all. `examples/Lozema.Admin/Modules/Settings/Usage/`; `UsageReportTests.cs`, `tests/app/usage-report.test.ts`; [usage-report.md](usage-report.md). **Missing:** the receiver, which belongs to the console.
 
 Commercial modules and the owner's console never enter this repository. They are built in the private repository `Lozema-Enterprise`, which exists since 2026-12-23, see [ROADMAP.md](ROADMAP.md).
+
+## Task management
+
+Ordered by the owner on 2026-12-24, a free part of the core, beside the 54 tasks and not counted among them. Phases TM-00 to TM-20, their states and the critical path: [tasks/README.md](tasks/README.md). Tables, rights and services exist (TM-01, TM-02); there is no page yet.
 
 ## Not real yet
 

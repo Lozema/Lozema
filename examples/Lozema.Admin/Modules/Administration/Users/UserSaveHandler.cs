@@ -5,7 +5,7 @@ namespace Lozema.Admin.Administration;
 public interface IUserSaveHandler : ISaveHandlerAsync<UserRow>;
 
 /// <summary>Adds people and changes their accounts. People are switched off and never deleted, so their name stays on what they did.</summary>
-public sealed class UserSaveHandler(IRequestContext context, AccessRules rules, IPasswordStrengthValidator strength, IPasswordHashService hashes,
+public sealed class UserSaveHandler(IRequestContext context, AccessRules rules, NewPassword password, IPasswordHashService hashes,
     IAccountSessionManager sessions) : SaveRequestHandlerAsync<UserRow>(context), IUserSaveHandler
 {
     private bool NewPassword => IsCreate || !string.IsNullOrEmpty(Row.Password);
@@ -29,11 +29,7 @@ public sealed class UserSaveHandler(IRequestContext context, AccessRules rules, 
         if (Row.IsActive is not (null or 0 or 1))
             throw new ValidationError("InvalidIsActive", nameof(UserRow.IsActive), "IsActive is 0 or 1.");
         if (NewPassword)
-        {
-            if (Row.Password?.Length > PasswordSignIn.LongestPassword)
-                throw new ValidationError("PasswordTooLong", nameof(UserRow.Password), AccountTexts.PasswordTooLong.ToString(Localizer));
-            strength.Validate(Row.Password ?? "");
-        }
+            password.Validate(Row.Password, Row.Username);
 
         var fields = UserRow.Fields;
         var normalized = BaseUserRetrieveService.NormalizeUsername(Row.Username!);

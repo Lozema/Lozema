@@ -14,7 +14,11 @@
     <Content Update="package.json;tsconfig.json" CopyToPublishDirectory="Never" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Host/Identity/common-passwords.bin" LogicalName="common-passwords.bin" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="FluentMigrator.Runner.Postgres" />
+    <PackageReference Include="HtmlSanitizer" />
     <PackageReference Include="MailKit" />
     <PackageReference Include="Net.Codecrete.QrCodeGenerator" />
     <PackageReference Include="Npgsql" />
