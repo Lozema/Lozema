@@ -458,3 +458,21 @@
 .site-pairs code {
   overflow-wrap: anywhere;
 }
+
+/* What an event gives, one below the other. */
+.site-gives {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A name is never cut in two: the table scrolls instead. */
+.site-table th[scope="row"] code {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.site-written {
+  min-inline-size: 11rem;
+}
+.site-written code {
+  overflow-wrap: break-word;
+}

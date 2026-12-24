@@ -14,6 +14,7 @@ import { folders, joined } from './read-groups.mjs';
 import { sectionNames, sectionsOf } from './sections.mjs';
 import { controlsOf } from './shown.ts';
 import { themeNames } from './themes.mjs';
+import { exampleOf, relatedOf } from './handlers.mjs';
 import { usage } from './usage.mjs';
 import { weigh, weightText } from './weights.mjs';
 
@@ -270,6 +271,14 @@ export const makeSite = async ({ root, bundle, framework }) => {
       if (more.draw && !written) throw new Error(`${one.name}: there is no example ${more.draw} in scenes.tsx`);
       return [{ id, title, draw: more.draw ?? one.name, ...(more.act ? { act: more.act } : {}), code: written ?? '' }];
     });
+    /* Taken from the code that the tests compile. */
+    const written = [react, code, ...data.scenes.map(scene => scene.code)].filter(Boolean).flatMap(piece => types.writtenIn(piece, one.name));
+    for (const prop of data.properties) {
+      const example = exampleOf(one.name, prop, written);
+      if (example) prop.example = example;
+      const related = prop.kind === 'event' ? relatedOf(prop, data.properties) : [];
+      if (related.length) prop.related = related;
+    }
     return data;
   };
 

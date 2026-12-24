@@ -34,7 +34,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     /* The library keeps its examples from leading away, so the address is read and not followed. */
     expect(await link.getAttribute('href')).toBe('#orders');
     expect(await link.getAttribute('role')).toBeNull();
-    const [wide, around] = await page.getByRole('button', { name: t('تسجيل الدخول', 'Sign in') }).evaluate(e => [e.getBoundingClientRect().width, e.parentElement!.clientWidth]);
+    const [wide, around] = await page.getByRole('button', { name: t('تسجيل الدخول', 'Sign in') }).evaluate(e => [e.getBoundingClientRect().width, e.parentElement!.clientWidth - 2 * Number.parseFloat(getComputedStyle(e.parentElement!).paddingInlineStart)]);
     expect(wide).toBe(around);
     await page.close();
   });

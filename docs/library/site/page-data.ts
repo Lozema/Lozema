@@ -7,6 +7,16 @@ export interface Property {
   required: boolean;
   initial?: string;
   words: string;
+  /** How it is written in one of the examples of the page. */
+  example?: string;
+  /** What a handler is given, and what it should return. */
+  gives?: { name: string; type: string }[];
+  returns?: string;
+  /** Properties that an event works together with, such as `value` with `onChange`. */
+  related?: string[];
+  /** From the comment in the source. Without it nothing is known. */
+  deprecated?: string;
+  since?: string;
   /** What a control of the page itself starts with. */
   start?: string | number | boolean;
 }

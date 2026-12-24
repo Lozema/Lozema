@@ -6,6 +6,7 @@ import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { openTypes } from '../../docs/library/site/api.mjs';
 import { parts } from '../../docs/library/site/catalog.mjs';
+import { surroundings } from '../../docs/library/site/handlers.mjs';
 import { otherNames } from '../../docs/library/site/names.mjs';
 import { propWords } from '../../docs/library/site/props.mjs';
 import { usage } from '../../docs/library/site/usage.mjs';
@@ -94,10 +95,18 @@ test('the code on every page can be used as it stands', () => {
   const folder = path.join(ROOT, 'docs/library/dist/code');
   fs.rmSync(folder, { recursive: true, force: true });
   fs.mkdirSync(folder, { recursive: true });
-  const files = new Map(parts.flatMap(part => (['ar', 'en'] as const).flatMap(lang => {
+  const files = new Map<string, string>(parts.flatMap(part => (['ar', 'en'] as const).flatMap(lang => {
     const { codes: { react }, scenes } = JSON.parse(/<script type="application\/json">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(ROOT, `docs/library/dist/site/${lang}/${part.name}.html`), 'utf8'))![1]!) as { codes: { react?: string }; scenes: { id: string; code: string }[] };
     return [...(react ? [[`${part.name}-${lang}.tsx`, react] as const] : []), ...scenes.filter(one => one.code).map(one => [`${part.name}-${one.id}-${lang}.tsx`, one.code] as const)];
   })));
+  /* Examples in the tables that stand in no example of the page follow the type. They have to compile too. */
+  for (const part of parts) {
+    const { from, properties, codes, scenes } = JSON.parse(/<script type="application\/json">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(ROOT, `docs/library/dist/site/en/${part.name}.html`), 'utf8'))![1]!) as { from: string; properties: { name: string; example?: string }[]; codes: { react?: string }; scenes: { code: string }[] };
+    if (!from.startsWith('@lozema/react') || !codes.react) continue;
+    const written = [codes.react, ...scenes.map(one => one.code)].join('\n').replace(/\s+/g, ' ');
+    const own = properties.flatMap(({ example }) => (example && !written.includes(example) ? [example] : []));
+    if (own.length) files.set(`${part.name}-table.tsx`, `import { ${part.name} } from '${from}';\nimport type { ComponentProps } from 'react';\n${surroundings}declare const given: ComponentProps<typeof ${part.name}>;\nexport const all = [\n${own.map(example => `  <${part.name} key="" {...given} ${example} />,\n`).join('')}];\n`);
+  }
   /* Stands for the outlines that an application brings for its map. */
   fs.copyFileSync(path.join(ROOT, 'docs/library/site/data/gulf.ts'), path.join(folder, 'gulf.ts'));
   for (const [name, code] of files) fs.writeFileSync(path.join(folder, name), code);
