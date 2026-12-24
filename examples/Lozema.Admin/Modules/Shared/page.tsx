@@ -52,11 +52,14 @@ export class Refusal extends Error {
   }
 }
 
-/** Calls a service of the server. When it refuses, the error is a `Refusal`. */
-export async function ask<Response extends ServiceResponse>(service: string, request: object): Promise<Response> {
+/**
+ * Calls a service of the server. When it refuses, the error is a `Refusal`. Until the answer comes the framework takes every press of the pointer, so that
+ * nothing is sent twice. Work beside which a person goes on, such as reading anew, passes `blockUI` as false.
+ */
+export async function ask<Response extends ServiceResponse>(service: string, request: object, blockUI = true): Promise<Response> {
   let refusal: ServiceError | undefined;
   try {
-    return await serviceCall<Response>({ service, request, errorMode: 'none', onError: response => { refusal = response?.Error; return true; } });
+    return await serviceCall<Response>({ service, request, blockUI, errorMode: 'none', onError: response => { refusal = response?.Error; return true; } });
   } catch (error) {
     throw refusal?.Message ? new Refusal(refusal.Message, refusal.Code, refusal.Arguments, error) : error;
   }

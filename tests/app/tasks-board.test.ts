@@ -47,6 +47,8 @@ async function drag(page: Page, id: number, to: Locator, below: number) {
 
 test('a card is dragged into another column and between two others, and stays there', async () => {
   const { page, errors, ids: [one, two, three], todo, active } = await board('app-ar', 'BOARDDRAG');
+  /* A slow server. The next card can be taken while the board is still read anew. */
+  await page.route('**/Services/Tasks/Board/Read', async route => { await new Promise(resolve => { setTimeout(resolve, 700); }); await route.continue(); });
   await drag(page, one, cell(page, active), 80);
   await expect.poll(() => cards(cell(page, active))).toEqual([one]);
   await expect.poll(() => stateOf(one)).toBe('active');

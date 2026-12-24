@@ -89,6 +89,12 @@
 .lz-top-mid > * {
   pointer-events: auto;
 }
+/* On a tablet five buttons at the end of the header need this room, and the same is left on the other side. */
+@media (min-width: 641px) {
+  .lz-top-mid > .lz-search-btn {
+    max-inline-size: calc(100% - 2 * 14rem);
+  }
+}
 .lz-avatar {
   display: inline-grid;
   flex: none;

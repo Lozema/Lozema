@@ -113,9 +113,9 @@ export class TasksGrid extends ListGrid<Line, Filters, Options> {
     const plain = (value: string | undefined) => (value ? drawn(<bdi>{value}</bdi>) : '');
     const days = (value: string | undefined) => (value ? drawn(<DueText task={{ State: 'done', DueDate: value } as Task} />) : '');
     const columns: Column<Line>[] = [
-      { field: 'TaskId', name: text('Number'), width: 84, minWidth: 76, format: of(task => drawn(<TaskNumber id={task.TaskId} />)) },
+      { field: 'TaskId', name: text('Number'), width: 100, minWidth: 76, format: of(task => drawn(<TaskNumber id={task.TaskId} />)) },
       { field: 'Title', name: text('Name'), width: 340, minWidth: 160, togglable: false, format: ({ item }) => (item?.Group ? this.heading(item) : isTask(item) ? this.title(item) : '') } as Column<Line>,
-      { field: 'StatusId', name: text('Status'), width: 130, minWidth: 104, format: of(task => { const status = statusOf(task); return drawn(<span className="host-line"><Badge tone={status?.Tone ?? task.StatusTone}>{status ? nameOf(status) : task.StatusArabicName}</Badge></span>); }) },
+      { field: 'StatusId', name: text('Status'), width: 146, minWidth: 104, format: of(task => { const status = statusOf(task); return drawn(<span className="host-line"><Badge tone={status?.Tone ?? task.StatusTone}>{status ? nameOf(status) : task.StatusArabicName}</Badge></span>); }) },
       { field: 'Priority', name: text('Priority'), width: 110, minWidth: 92, format: of(task => drawn(<PriorityMark priority={task.Priority} />)) },
       { field: 'AssigneeId', name: text('Assignee'), width: 150, minWidth: 104, format: of(task => plain(task.AssigneeId ? names.get(task.AssigneeId) ?? task.AssigneeName : undefined)) },
       /* A day that was typed over the stored one has no hour yet. */

@@ -110,7 +110,7 @@ export function dragCards(board: HTMLElement, { mayDrag, onStart, onOver, onEnd 
   const onUp = (event: PointerEvent) => { if (event.pointerId === held?.pointer) { at = { x: event.clientX, y: event.clientY }; stop(true); } };
   const onCancel = (event: PointerEvent) => { if (event.pointerId === held?.pointer) stop(false); };
   const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && held?.ghost) { event.preventDefault(); event.stopPropagation(); stop(false); } };
-  /* Without these the browser scrolls under the card, drags the link itself, opens its own menu, or shows the preview of a card in passing. */
+  /* Without these the browser scrolls under the card, drags the link itself, opens its own menu, chooses text, or shows the preview of a card in passing. */
   const onTouch = (event: TouchEvent) => { if (held?.ghost) event.preventDefault(); };
   const onNative = (event: Event) => { if (held) event.preventDefault(); };
   const onPass = (event: Event) => { if (held?.ghost) event.stopPropagation(); };
@@ -119,6 +119,7 @@ export function dragCards(board: HTMLElement, { mayDrag, onStart, onOver, onEnd 
   board.addEventListener('touchmove', onTouch, { passive: false });
   board.addEventListener('dragstart', onNative);
   board.addEventListener('contextmenu', onNative);
+  board.addEventListener('selectstart', onNative);
   addEventListener('pointermove', onMove);
   addEventListener('pointerup', onUp);
   addEventListener('pointercancel', onCancel);
@@ -130,6 +131,7 @@ export function dragCards(board: HTMLElement, { mayDrag, onStart, onOver, onEnd 
     board.removeEventListener('touchmove', onTouch);
     board.removeEventListener('dragstart', onNative);
     board.removeEventListener('contextmenu', onNative);
+    board.removeEventListener('selectstart', onNative);
     removeEventListener('pointermove', onMove);
     removeEventListener('pointerup', onUp);
     removeEventListener('pointercancel', onCancel);

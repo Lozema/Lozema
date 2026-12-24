@@ -30,12 +30,13 @@ const CONFLICT = 'ConcurrencyConflict';
 /* Somebody who comes back to the page after a while sees what others did. */
 const OLD_MS = 30_000;
 
+/* Nothing here stops the pointer: the next card can be taken while the last one is saved. The store sends one change after the other. */
 const store = new BoardStore({
-  read: question => ask<ServiceResponse & BoardAnswer>('Tasks/Board/Read', question),
-  more: question => ask<ServiceResponse & MoreAnswer>('Tasks/Board/More', question),
-  update: (TaskId, Version, Entity) => ask('Tasks/Task/Update', { TaskId, Version, Entity }),
-  move: Move => ask('Tasks/Task/Move', { Move }),
-  task: async TaskId => (await ask<ServiceResponse & { Entity: Task }>('Tasks/Task/Retrieve', { TaskId })).Entity,
+  read: question => ask<ServiceResponse & BoardAnswer>('Tasks/Board/Read', question, false),
+  more: question => ask<ServiceResponse & MoreAnswer>('Tasks/Board/More', question, false),
+  update: (TaskId, Version, Entity) => ask('Tasks/Task/Update', { TaskId, Version, Entity }, false),
+  move: Move => ask('Tasks/Task/Move', { Move }, false),
+  task: async TaskId => (await ask<ServiceResponse & { Entity: Task }>('Tasks/Task/Retrieve', { TaskId }, false)).Entity,
   next: nextStatuses,
   isConflict: error => error instanceof Refusal && error.code === CONFLICT,
 }, (task, reason) => {

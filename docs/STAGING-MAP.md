@@ -26,6 +26,9 @@ The component library and the theme editor stand beside the application, behind 
 | Draft of an order | /orders/{order}/edit | `Orders:Edit` | Only a new order can be changed |
 | Task overview | [/tasks](https://staging.lozema.com/tasks) | `Tasks:View` | Six numbers that open the list they count, what is due next, the latest changes, open projects with their progress |
 | My tasks | [/tasks/mine](https://staging.lozema.com/tasks/mine) | `Tasks:View` | What is assigned to the person by day, other views, own order, several at once, completing with undo |
+| All tasks | [/tasks/all](https://staging.lozema.com/tasks/all) | `Tasks:View` | Groups with totals, subtasks, own columns, search with conditions, writing in the row, up to 200 at once, saved views, file |
+| Task board | [/tasks/board](https://staging.lozema.com/tasks/board) | `Tasks:View` | Columns by status or person, lanes, limits, moving with mouse, finger, keys or menu, quick cards |
+| Archive of tasks | [/tasks/archive](https://staging.lozema.com/tasks/archive) | `Tasks:View` | Archived tasks, bringing back, removing for good after a question |
 | Task | /tasks/{id} | `Tasks:View` and the task itself | All fields, activity and related records, both layouts, a warning when somebody else saved first |
 | Refund requests | [/refunds](https://staging.lozema.com/refunds) | Payments, approving or paying out refunds | Approving, refusing and writing down a payment; no money moves |
 | Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |

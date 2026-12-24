@@ -117,7 +117,7 @@ export interface TaskListResponse extends ListResponse<Task> { People: Record<st
 export interface Failure { TaskId: number; Title?: string; ErrorCode: string; Message: string }
 export interface Person { UserId: number; Name: string }
 
-export const listTasks = (request: TaskListRequest): Promise<TaskListResponse> => ask('Tasks/Task/List', { ...request, TimeZone: zone });
+export const listTasks = (request: TaskListRequest): Promise<TaskListResponse> => ask('Tasks/Task/List', { ...request, TimeZone: zone }, false);
 
 /** Writes the same into each of the tasks. The answer names those that did not change. `null` empties a field. */
 export const changeTasks = async (ids: readonly number[], entity: { [Field in keyof Task]?: Task[Field] | null }): Promise<Failure[]> =>
@@ -129,7 +129,7 @@ export const restoreTasks = async (ids: readonly number[]): Promise<Failure[]> =
 let people: Promise<Person[]> | undefined;
 /** Everybody a task can be given to. Asked once for each page. */
 export const everybody = (): Promise<Person[]> => {
-  people ??= ask<ServiceResponse & { People: Person[] }>('Tasks/Task/People', {}).then(answer => answer.People);
+  people ??= ask<ServiceResponse & { People: Person[] }>('Tasks/Task/People', {}, false).then(answer => answer.People);
   /* The next one asks again. */
   people.catch(() => { people = undefined; });
   return people;

@@ -93,6 +93,7 @@ const OPENERS: { address: string; more?: string | RegExp }[] = [
   { address: '/refunds' }, { address: '/stock-movements' },
   { address: '/warehouses', more: 'main .lz-btn-main' },
   { address: '/reports' },
+  { address: '/tasks/all' }, { address: '/tasks/board' }, { address: '/tasks/archive' },
   { address: '/people', more: 'main .lz-btn-main' },
   { address: '/invitations', more: 'main .lz-btn-main' },
   { address: '/roles', more: 'main .lz-btn-main' },
