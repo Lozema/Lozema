@@ -4,7 +4,7 @@ import type { IconName } from '@lozema/core';
 export const iconWords: Record<IconName, readonly [ar: string, en: string]> = {
   menu: ['قائمة', 'Menu'], search: ['بحث', 'Search'], bell: ['جرس, إشعارات', 'Bell, notifications'], globe: ['كرة أرضية, لغة', 'Globe, language'], sun: ['شمس, مظهر', 'Sun, theme'], moon: ['قمر, ليل', 'Moon, night'],
   user: ['مستخدم', 'User'], users: ['مستخدمون, فريق', 'Users, team'], home: ['بيت رئيسية', 'Home'], box: ['صندوق, منتج', 'Box, product'], cart: ['عربة, طلبات', 'Cart, orders'], gear: ['ترس, إعدادات', 'Gear, settings'],
-  book: ['كتاب', 'Book'], palette: ['لوحة ألوان', 'Palette, colors'], history: ['سجل', 'History'], shield: ['درع, حماية', 'Shield, protection'], text: ['نص', 'Text'], plus: ['زائد, إضافة', 'Plus, add'],
+  book: ['كتاب', 'Book'], palette: ['لوحة ألوان', 'Palette, colors'], history: ['سجل', 'History'], shield: ['درع, حماية', 'Shield, protection'], text: ['نص', 'Text'], plus: ['زائد, إضافة', 'Plus, add'], minus: ['ناقص', 'Minus'],
   x: ['إكس, إغلاق', 'X, close'], check: ['صح', 'Check'], next: ['التالي', 'Next'], back: ['السابق', 'Back'], last: ['الأخير', 'Last'], first: ['الأول', 'First'], down: ['أسفل', 'Down'], up: ['أعلى', 'Up'],
   arrow: ['سهم', 'Arrow'], more: ['المزيد', 'More'], edit: ['قلم, تعديل', 'Pencil, edit'], trash: ['سلة, حذف', 'Trash, delete'], copy: ['نسخ', 'Copy'], download: ['تنزيل', 'Download'], upload: ['رفع', 'Upload'],
   refresh: ['تحديث', 'Refresh'], filter: ['تصفية', 'Filter'], columns: ['أعمدة', 'Columns'], list: ['قائمة نقاط', 'List'], cards: ['بطاقات', 'Cards'], eye: ['عين, عرض', 'Eye, view'], calendar: ['تقويم', 'Calendar'],
