@@ -248,7 +248,7 @@ describe.concurrent('theme editor, all values', () => {
     await page.close();
   });
 
-  test('drafts are kept apart: steps back and forward, a copy, a new name, and a question before one is deleted', async ({ expect }) => {
+  test('drafts are kept apart: steps back and forward, a copy, a new name, and a question before one is deleted', async ({ expect: here }) => {
     const page = await open();
     await openGroups(page);
     const [back, forward] = [page.getByRole('button', { name: 'Undo', exact: true }), page.getByRole('button', { name: 'Redo', exact: true })];
@@ -279,11 +279,11 @@ describe.concurrent('theme editor, all values', () => {
     expect(await drafts.locator('option').count()).toBe(2);
     await page.getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('alertdialog').or(page.getByRole('dialog')).getByRole('button', { name: 'Delete' }).click();
-    await expect.poll(() => drafts.locator('option').allTextContents()).toEqual(['My theme']);
+    await here.poll(() => drafts.locator('option').allTextContents()).toEqual(['My theme']);
     await page.close();
   });
 
-  test('a value is found by its name or its words, with where it comes from and what follows it', async ({ expect }) => {
+  test('a value is found by its name or its words, with where it comes from and what follows it', async ({ expect: here }) => {
     const page = await open();
     const rows = page.locator('.te-side [data-token]');
     const names = () => rows.evaluateAll(all => all.map(one => one.getAttribute('data-token')));
@@ -306,7 +306,7 @@ describe.concurrent('theme editor, all values', () => {
     await page.getByLabel('Only what I changed').check();
     expect(await names()).toEqual(['accent', 'space-3']);
     await page.getByRole('button', { name: 'Undo all in Spacing' }).click();
-    await expect.poll(names).toEqual(['accent']);
+    await here.poll(names).toEqual(['accent']);
     await page.close();
   });
 
@@ -346,14 +346,14 @@ describe.concurrent('theme editor, all values', () => {
     await page.close();
   });
 
-  test('the pages in the frame wear the draft, and really work', async ({ expect }) => {
+  test('the pages in the frame wear the draft, and really work', async ({ expect: here }) => {
     const page = await open();
     await openGroups(page);
     const frame = await worn(page);
     await token(page, 'action-bg').fill('#5b2a86');
     await size(page, 'radius-md').fill('12px');
     const main = frame.locator('[data-sample="Button"] .lz-btn-main').first();
-    await expect.poll(() => main.evaluate(one => { const { backgroundColor, borderRadius } = getComputedStyle(one); return [backgroundColor, borderRadius]; })).toEqual(['rgb(91, 42, 134)', '12px']);
+    await here.poll(() => main.evaluate(one => { const { backgroundColor, borderRadius } = getComputedStyle(one); return [backgroundColor, borderRadius]; })).toEqual(['rgb(91, 42, 134)', '12px']);
     /* Typing, a choice, a menu and a dialog. */
     await frame.locator('[data-sample="TextArea"] textarea').fill('Written in the preview');
     expect(await frame.locator('[data-sample="TextArea"] textarea').inputValue()).toBe('Written in the preview');
@@ -365,20 +365,20 @@ describe.concurrent('theme editor, all values', () => {
     await frame.locator('dialog[open] button').last().click();
     /* The language, the density and the width of the device belong to the page in the frame. */
     await page.getByLabel('Density', { exact: true }).selectOption('touch');
-    await page.getByText('Phone', { exact: true }).click();
-    await page.getByRole('group', { name: 'Language of the page' }).or(page.getByRole('radiogroup', { name: 'Language of the page' })).getByText('العربية').click();
+    await page.getByRole('radio', { name: 'Phone' }).check();
+    await page.getByRole('radio', { name: 'العربية' }).check();
     await frame.locator('html[lang="ar"][dir="rtl"][data-density="touch"][data-lz-theme="my-theme"]').waitFor();
     expect(await frame.locator('html').evaluate(() => innerWidth)).toBe(390);
     await page.close();
   });
 
-  test('before and after stand side by side, also beside another theme', async ({ expect }) => {
+  test('before and after stand side by side, also beside another theme', async ({ expect: here }) => {
     const page = await open();
     await openGroups(page);
     await token(page, 'bg-page').fill('#ffeecc');
     await page.getByLabel('Compare with').selectOption('Before the changes');
     const paper = (at: number) => page.frameLocator('.te-screen iframe').nth(at).locator('html').evaluate(html => getComputedStyle(html).getPropertyValue('--lozema-bg-page').trim());
-    await expect.poll(() => paper(0)).toBe('#ffeecc');
+    await here.poll(() => paper(0)).toBe('#ffeecc');
     const before = await paper(1);
     expect(before).not.toBe('#ffeecc');
     await page.getByLabel('Compare with').selectOption('Haly Blue Dark');
