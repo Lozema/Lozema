@@ -15,7 +15,8 @@ export { DatePicker, DateRangePicker, type DatePickerProps, type DatePreset, typ
 export { DateText, HijriDate, RelativeTime } from './dates/shown';
 export { DateTimePicker, TimePicker, type DateTimePickerProps, type TimePickerProps } from './dates/TimePicker';
 export type { DateProblem } from './dates/useDates';
-export { Badge, ProgressBar, Skeleton, Spinner, StatusDot, Tags, type ProgressBarProps, type TagItem, type TagsProps, type Tone } from './feedback/marks';
+export { ProgressBar, type ProgressBarProps } from './feedback/ProgressBar';
+export { Badge, Skeleton, Spinner, StatusDot, Tags, type TagItem, type TagsProps, type Tone } from './feedback/marks';
 export { Callout, EmptyState, ErrorPage, PopoverButton, type CalloutProps, type EmptyStateProps, type ErrorPageProps, type MessageTone, type PopoverButtonProps } from './feedback/messages';
 export { announce, showToast, Toasts, type ToastOptions } from './feedback/Toasts';
 export { Field, useFieldLink, useOwnError, useOwnHint, type FieldProps } from './fields/Field';

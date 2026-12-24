@@ -28,7 +28,7 @@ public sealed class TaskFilter
 
 public static class TaskScopes
 {
-    public const string Assigned = "assigned", Created = "created", Delegated = "delegated", Watching = "watching", Reviewing = "reviewing", Teams = "teams";
+    public const string Assigned = "assigned", Created = "created", Delegated = "delegated", Watching = "watching", Reviewing = "reviewing", Teams = "teams", Favorites = "favorites", Seen = "seen";
 
     /// <summary>A condition on "Tasks", or null for a word that is none.</summary>
     internal static string? Condition(string scope, int me, string alias) => scope switch
@@ -39,6 +39,8 @@ public static class TaskScopes
         Watching => $"""{alias}."TaskId" IN (SELECT s."TaskId" FROM "TaskPeople" s WHERE s."UserId" = {me} AND s."Role" = '{TaskPersonRole.Follower}')""",
         Reviewing => $"""{alias}."TaskId" IN (SELECT s."TaskId" FROM "TaskPeople" s WHERE s."UserId" = {me} AND s."Role" = '{TaskPersonRole.Reviewer}')""",
         Teams => $"""{alias}."TeamId" IN (SELECT s."TeamId" FROM "TeamMembers" s WHERE s."UserId" = {me})""",
+        Favorites => $"""{alias}."TaskId" IN (SELECT s."TaskId" FROM "TaskMarks" s WHERE s."UserId" = {me} AND s."IsFavorite")""",
+        Seen => $"""{alias}."TaskId" IN (SELECT s."TaskId" FROM "TaskMarks" s WHERE s."UserId" = {me} AND s."SeenAt" IS NOT NULL)""",
         _ => null,
     };
 }
@@ -134,7 +136,17 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
             return Children($"""AND x."State" = '{TaskState.Done}'""");
         if (ReferenceEquals(field, F.Progress))
             return SubtaskRules.Progress(For, "T0");
+        if (ReferenceEquals(field, F.IsFavorite))
+            return $"COALESCE({Mark("IsFavorite")}, false)";
+        if (ReferenceEquals(field, F.IsMuted))
+            return $"COALESCE({Mark("IsMuted")}, false)";
+        if (ReferenceEquals(field, F.SeenAt))
+            return Mark("SeenAt");
+        if (ReferenceEquals(field, F.MyPlace))
+            return Mark("Place");
         return base.MapFieldExpression(field, query);
+
+        string Mark(string column) => $"""(SELECT x."{column}" FROM "TaskMarks" x WHERE x."TaskId" = T0."TaskId" AND x."UserId" = {For.UserId})""";
 
         string OfProject(string column) => $"""(SELECT q.{column} FROM "Projects" q WHERE q."ProjectId" = T0."ProjectId" AND {TaskAccess.SeesProject(For, "q")})""";
         string Children(string more) => $"""

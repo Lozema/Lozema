@@ -78,6 +78,10 @@ public static class TaskAccess
                 WHERE t."ProjectId" = {project} AND m."UserId" = {actor.UserId} AND p."Visibility" IN ('{ProjectVisibility.Team}', '{ProjectVisibility.Company}')) l), 0)::int
         """;
 
+    /// <summary>The projects in which the person may add tasks.</summary>
+    /// <param name="alias">The name of "Projects" in the query.</param>
+    public static string WorksIn(TaskActor actor, string alias) => $"""({SeesProject(actor, alias)} AND {LevelIn(actor, $"{alias}.\"ProjectId\"")} >= {(int)ProjectLevel.Member})""";
+
     private static string Level(string alias) => $"""CASE {alias}."Role" WHEN '{ProjectRole.Manager}' THEN 3 WHEN '{ProjectRole.Member}' THEN 2 ELSE 1 END""";
 
     private sealed class Facts

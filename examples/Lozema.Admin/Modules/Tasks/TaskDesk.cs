@@ -647,6 +647,10 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
         public string DisplayName { get; set; } = "";
     }
 
+    /// <summary>Who a task can be given to: everybody who can open the tasks at all.</summary>
+    internal static IReadOnlyList<PersonChoice> Choices(IDbConnection connection, Notices.NoticeStore people) =>
+        [.. connection.Query<PersonChoice>("""SELECT "UserId", "DisplayName" AS "Name" FROM "Users" WHERE "UserId" = ANY(@ids) ORDER BY "DisplayName", "UserId" """, new { ids = people.PeopleWith(connection, TaskPermissions.View).ToArray() })];
+
     internal static Dictionary<string, string> NamesOf(IDbConnection connection, IEnumerable<int> people) =>
         connection.Query<Person>("""SELECT "UserId", "DisplayName" FROM "Users" WHERE "UserId" = ANY(@ids)""", new { ids = people.Distinct().ToArray() })
             .ToDictionary(one => one.UserId.ToString(CultureInfo.InvariantCulture), one => one.DisplayName);

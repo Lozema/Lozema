@@ -156,6 +156,19 @@ public sealed class TaskRow : LoggingRow<TaskRow.RowFields>, IIdRow, INameRow, I
     [DisplayText("المهام الفرعية المكتملة"), MinSelectLevel(SelectLevel.List), Expression("CAST(NULL AS integer)")]
     public int? SubtasksDone { get => fields.SubtasksDone[this]; set => fields.SubtasksDone[this] = value; }
 
+    /// <summary>These four belong to the reader, see <see cref="MarkEndpoint"/>.</summary>
+    [DisplayText("في المفضلة"), MinSelectLevel(SelectLevel.List), Expression("CAST(NULL AS boolean)")]
+    public bool? IsFavorite { get => fields.IsFavorite[this]; set => fields.IsFavorite[this] = value; }
+
+    [DisplayText("بلا إشعارات"), MinSelectLevel(SelectLevel.List), Expression("CAST(NULL AS boolean)")]
+    public bool? IsMuted { get => fields.IsMuted[this]; set => fields.IsMuted[this] = value; }
+
+    [DisplayText("آخر مشاهدة"), MinSelectLevel(SelectLevel.List), Expression("CAST(NULL AS timestamptz)"), DateTimeKind(DateTimeKind.Utc)]
+    public DateTime? SeenAt { get => fields.SeenAt[this]; set => fields.SeenAt[this] = value; }
+
+    [DisplayText("ترتيبها عندي"), MinSelectLevel(SelectLevel.List), Expression("CAST(NULL AS integer)")]
+    public int? MyPlace { get => fields.MyPlace[this]; set => fields.MyPlace[this] = value; }
+
     // In a request each of these is the whole new list. In an answer they are filled for one task and for the rows of a page.
     [DisplayText("مسند إليهم أيضًا"), NotMapped, MinSelectLevel(SelectLevel.Explicit)]
     public List<int>? AssigneeIds { get => fields.AssigneeIds[this]; set => fields.AssigneeIds[this] = value; }
@@ -222,6 +235,10 @@ public sealed class TaskRow : LoggingRow<TaskRow.RowFields>, IIdRow, INameRow, I
         public DateTimeField LastChanged = null!;
         public Int32Field Subtasks = null!;
         public Int32Field SubtasksDone = null!;
+        public BooleanField IsFavorite = null!;
+        public BooleanField IsMuted = null!;
+        public DateTimeField SeenAt = null!;
+        public Int32Field MyPlace = null!;
         public ListField<int> AssigneeIds = null!;
         public ListField<int> ReviewerIds = null!;
         public ListField<int> FollowerIds = null!;
