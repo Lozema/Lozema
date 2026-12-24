@@ -426,7 +426,7 @@ export const texts = {
   ImageManager: page([['drop', 'مكان إضافة الصور.', 'The place that takes images.'], ['tiles', 'الصور، والأولى هي الرئيسية.', 'The images. The first is the main one.'], ['order', 'ترتيب بالسحب أو من قائمة كل صورة أو بالأسهم.', 'Order by dragging, from the menu of an image or with the arrow keys.']],
     ['تحت 640 بكسل عمودان.', 'Two columns below 640 pixels.'],
     ['اكتب وصفًا لكل صورة في `text`.', 'Describe each image in `text`.'], ['لا تنتظر حفظ النموذج: كل تغيير يُحفظ فورًا.', 'Do not wait for the form to be saved: every change is saved at once.'],
-    ['بلا قص ولا تدوير. نسب الصور الثابتة غير مدعومة بعد.', 'No cropping and no turning. A fixed shape for images is not there yet.']),
+    ['بلا قص ولا تدوير: `aspect` يغيّر شكل المكان لا الصورة.', 'No cropping and no turning: `aspect` shapes the place and not the image.']),
 
   KpiTile: page([['label', 'اسم الرقم.', 'What the number is.'], ['value', 'الرقم بصيغته.', 'The number, ready to show.'], ['change', 'التغير، ولونه بحسب `better`.', 'The change. Its color follows `better`.'], ['trend', 'خط صغير لمساره.', 'A small line of its course.']],
     ['في `lz-kpis` تتوزع البطاقات بحسب العرض، ويصغر الرقم الطويل ولا يُقص.', 'In `lz-kpis` the tiles share the width. A long number gets smaller and is never cut.'],

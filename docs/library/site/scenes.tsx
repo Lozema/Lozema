@@ -237,6 +237,8 @@ export const ImageManagerSlow: Sample = ({ t }) => <Images.ImageManager label={t
 
 export const ImageManagerFails: Sample = ({ t }) => <Images.ImageManager label={t('صور المنتج', 'Images of the product')} images={[{ id: 'front', url: pictures.chairFront, name: 'front.jpg', size: 240_000 }]} onAdd={async () => { throw new Error(t('الصورة تالفة', 'The image is damaged')); }} />;
 
+export const ImageManagerWide: Sample = ({ t }) => <Images.ImageManager label={t('صور المنتج', 'Images of the product')} aspect={4 / 3} readOnly images={[{ id: 'front', url: pictures.chairFront, name: 'front.jpg', size: 240_000 }, { id: 'side', url: pictures.chairSide, name: 'side.jpg', size: 210_000 }]} />;
+
 export const ImageManagerEmpty: Sample = ({ t }) => <Images.ImageManager label={t('صور المنتج', 'Images of the product')} images={[]} onAdd={async () => wait(400)} />;
 
 export const RatingShown: Sample = ({ t }) => <p>{t('تقييم العملاء', 'Rating by customers')} <Extras.Rating value={4.5} /></p>;

@@ -73,7 +73,7 @@ export const states = {
     ['refused', '.lz-files li:nth-child(3) .lz-field-error', { name: ['ملفات أكثر من المسموح', 'More files than allowed'], act: [['file', 'input[type=file]', 'chair.jpg', 'desk.jpg', 'lamp.jpg']], draw: 'FileUploadTwo' }],
   ],
   FileList: [['done', '.lz-files a']],
-  ImageManager: [['uploading', '[class*=lz-image] progress, progress', { draw: 'ImageManagerSlow', act: [['file', 'input[type=file]', 'desk.png']] }], ['failed', '.lz-field-error', { name: ['تعذر الرفع', 'The upload failed'], draw: 'ImageManagerFails', act: [['file', 'input[type=file]', 'desk.png']] }], ['empty', '.lz-images-drop', { draw: 'ImageManagerEmpty' }]],
+  ImageManager: [['wide', '.lz-images[style*="--lz-aspect"] .lz-image-picture', { name: ['مكان بنسبة 4 إلى 3', 'Places of 4 to 3'], draw: 'ImageManagerWide' }], ['uploading', '[class*=lz-image] progress, progress', { draw: 'ImageManagerSlow', act: [['file', 'input[type=file]', 'desk.png']] }], ['failed', '.lz-field-error', { name: ['تعذر الرفع', 'The upload failed'], draw: 'ImageManagerFails', act: [['file', 'input[type=file]', 'desk.png']] }], ['empty', '.lz-images-drop', { draw: 'ImageManagerEmpty' }]],
   ColorInput: [['selected', '[aria-pressed=true]', { act: [press('.lz-combo-end button')] }]],
   Slider: [['single', 'input[type=range]:only-of-type']],
   RangeSlider: [['range', 'input[type=range] ~ input[type=range]']],

@@ -34,14 +34,17 @@
         "320 to 1440, full and own width"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/library/site/Playground.tsx",
+        "tests/browser/library.test.ts"
+      ],
       "left": []
     },
     {
@@ -51,14 +54,18 @@
         "Shared addresses carry data only, never code"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/library/site/history.ts",
+        "docs/library/site/trial.ts",
+        "tests/browser/library.test.ts"
+      ],
       "left": []
     },
     {
@@ -68,14 +75,17 @@
         "Only controls that matter to the component"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/library/site/Control.tsx",
+        "tests/browser/library.test.ts"
+      ],
       "left": []
     }
   ]

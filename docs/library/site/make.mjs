@@ -113,6 +113,16 @@ export const usageOf = (name, lang, weight = '') => {
   };
 };
 
+const APPLICATION = 'examples/Lozema.Admin/Modules';
+const unused = ['لا تستخدمه صفحة في تطبيق الإدارة الآن.', 'No page of the administration application uses it yet.'];
+
+/** The files of the application, each with the names that it takes from the library. */
+const readApplication = root => fs.globSync(`${APPLICATION}/**/*.tsx`, { cwd: root }).map(file => {
+  const text = fs.readFileSync(path.join(root, file), 'utf8');
+  const names = new Set([...text.matchAll(/import \{([^}]*)\} from '@lozema\/react[^']*'/g)].flatMap(([, list]) => list.split(',').map(one => one.trim())));
+  return { file: file.replaceAll(path.sep, '/'), size: text.length, names };
+}).toSorted((a, b) => a.size - b.size);
+
 /** The names of the tests in one file, as they are written there. */
 export const testsOf = source => [...source.matchAll(/^\s*test\((?:'((?:[^'\\]|\\.)+)'|"([^"]+)")/gm)].map(found => (found[1] ?? found[2]).replaceAll("\\'", "'"));
 
@@ -234,6 +244,9 @@ export const makeSite = async ({ root, bundle, framework }) => {
   const weights = await weigh({ root, bundle, files, wanted: packed });
   const { iconMarkup } = await import(pathToFileURL(path.join(core, 'lozema-core.js')).href);
 
+  const application = readApplication(root);
+  const usedIn = name => application.filter(({ names }) => names.has(name)).map(({ file }) => ({ file: file.slice(APPLICATION.length + 1), href: `${SOURCE}/${file}` }));
+
   /** Everything that the page of one part says, in one language. */
   const dataOf = (one, lang) => {
     const own = codes[one.name] ?? {};
@@ -261,6 +274,8 @@ export const makeSite = async ({ root, bundle, framework }) => {
       properties: one.api ? one.api.map(({ event, ...prop }) => ({ kind: event ? 'event' : 'other', required: false, ...prop, words: prop.words[at] })) : all.map(({ doc, ...prop }) => ({ ...prop, words: wordsOf(one.name, { name: prop.name, doc }, lang) })),
       play: { code, ...(tag ? { tag } : {}), field: one.name !== 'Field' && /<Field\b/.test(code) },
     };
+    data.inUse = usedIn(one.name);
+    if (!data.inUse.length && react) data.usage.omitted.unshift({ section: 'inUse', title: sectionNames.inUse[at], words: unused[at] });
     data.linked = [...new Set([...`${JSON.stringify(data.usage)}${data.permissions}`.matchAll(/`([A-Za-z]+)`/g)].map(([, piece]) => piece))].filter(piece => parts.some(other => other.name === piece));
     data.looks = looksOf(data);
     data.scenes = (states[one.name] ?? []).flatMap(([id, , more]) => {

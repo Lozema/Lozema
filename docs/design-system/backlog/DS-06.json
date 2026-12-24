@@ -34,15 +34,20 @@
         "Nothing is invented where it is not known"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "evidence": [
+        "docs/library/site/api.mjs",
+        "docs/library/site/handlers.mjs"
+      ],
+      "left": [
+        "No property is marked as deprecated or with a version, because nothing has been released. The table shows both as soon as the comment in the source has them"
+      ]
     },
     {
       "id": "DS-06.3",

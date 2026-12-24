@@ -210,6 +210,7 @@ const own = {
   'GroupingBar.max': ['أكثر عدد للأعمدة في التجميع.', 'The most columns to group by.'],
   'RankedList.max': 'قيمة الشريط الكامل. بدونها: أعلى قيمة.',
   maxDays: 'أكثر عدد للأيام، ومنها الطرفان.',
+  aspect: ['نسبة عرض مكان الصورة إلى ارتفاعه، مثل `4 / 3`. تظهر الصورة كاملة ولا تُقص.', 'Width through height of the places in the list, such as `4 / 3`. Images are shown whole and never cut.'],
   maxImages: ['أكثر عدد للصور.', 'The most images.'],
   maxItems: 'إذا زادت الصفحات عن هذا العدد تنتقل الوسطى إلى قائمة.',
   maxLength: ['أكثر عدد للحروف.', 'The most letters.'],

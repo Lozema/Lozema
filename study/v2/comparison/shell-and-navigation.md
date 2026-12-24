@@ -19,7 +19,7 @@
 | **LZ-NAV-11** User menu<br>قائمة المستخدم | Built | [shell.css](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Core/components/shell/shell.css)<br>[_Shell.cshtml](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Host/Views/_Shell.cshtml) | – | [UserMenu](https://ui5.github.io/webcomponents/components/) | – | – | – | – |
 | **LZ-NAV-12** Language switch<br>تبديل اللغة | Built | [_Shell.cshtml](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Host/Views/_Shell.cshtml) | – | – | – | – | – | – |
 | **LZ-NAV-13** Theme switch<br>تبديل المظهر | Built | [shell.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Core/components/shell/shell.ts)<br>[_Shell.cshtml](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Host/Views/_Shell.cshtml) | – | [UserSettingsAppearanceView](https://ui5.github.io/webcomponents/components/) | – | – | – | – |
-| **LZ-NAV-14** Footer<br>تذييل الصفحة | Not built | – | – | – | [Layout](https://ant.design/components/layout) | – | – | – |
+| **LZ-NAV-14** Footer<br>تذييل الصفحة | Built | [Footer.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/extras/Footer.tsx) | – | – | [Layout](https://ant.design/components/layout) | – | – | – |
 | **LZ-NAV-15** In-page navigation<br>التنقل داخل الصفحة | Built | [InPageNav.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/content/InPageNav.tsx) | – | – | [Anchor](https://ant.design/components/anchor) | – | – | – |
 | **LZ-NAV-16** Link<br>الرابط | Different on purpose | [type.css](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Core/base/type.css) | [Link](https://www.carbondesignsystem.com/building-blocks/core/components/link) | [Link](https://ui5.github.io/webcomponents/components/Link/) | – | [Link](https://react.fluentui.dev/) | – | – |
 
@@ -27,6 +27,5 @@
 
 - **LZ-NAV-01 App shell** (medium, DS-09): Plain HTML only. A React application has to write the markup by hand.
 - **LZ-NAV-10 Page header** (low, DS-09): No back property: the back arrow stands in the header of the frame, on every page (approved design).
-- **LZ-NAV-14 Footer** (medium, DS-12): Not built.
 - **LZ-NAV-16 Link** (low, DS-09): The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight.
 - **LZ-NAV-16 Link** (medium, DS-09): No reusable part for an external or an unavailable link.

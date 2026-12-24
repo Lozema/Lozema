@@ -389,7 +389,7 @@
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   inline-size: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: var(--lz-aspect, 1);
   padding: var(--lozema-space-1);
   border: 0;
   background: var(--lozema-bg-subtle);

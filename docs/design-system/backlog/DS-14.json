@@ -14,14 +14,17 @@
         "All 20 searches of the order are tested"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/library/site/find.ts",
+        "tests/browser/library.test.ts"
+      ],
       "left": []
     },
     {
@@ -31,14 +34,17 @@
         "By keyboard too"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/library/site/find.ts",
+        "tests/browser/library.test.ts"
+      ],
       "left": []
     }
   ]

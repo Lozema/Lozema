@@ -78,6 +78,8 @@ export interface PartData {
   name: string;
   /** The names in the texts that have a page of their own. */
   linked: string[];
+  /** Files of the application that use it, the shortest first. */
+  inUse: { file: string; href: string }[];
   title: string;
   use: string;
   group: string;

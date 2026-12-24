@@ -62,6 +62,13 @@ const bodies: Record<Section, Body> = {
   css: code('css'),
   serenity: code('serenity'),
   csharp: code('csharp'),
+  inUse: ({ data, t }) => (
+    <>
+      <p>{t('صفحات تعمل بهذا المكوّن، وشيفرتها كاملة.', 'Pages that work with this component, with their whole code.')}</p>
+      <ul className="site-list">{data.inUse.slice(0, 6).map(({ file, href }) => <li key={file}><a href={href} className="lz-ltr">{file}</a></li>)}</ul>
+      {data.inUse.length > 6 ? <p className="lz-muted">{t('ملفات أخرى:', 'More files:')} <bdi className="lz-num">{data.inUse.length - 6}</bdi></p> : null}
+    </>
+  ),
   properties: Properties,
   methods: ({ data }) => <Pairs data={data} all={data.usage.methods.map(one => ({ term: <code className="lz-ltr">{one.name}{one.type}</code>, words: one.words }))} />,
   keys: Keys,

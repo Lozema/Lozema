@@ -13,14 +13,17 @@
         "Dialog, rights, errors, choice at once, cancel, refresh"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/library/site/samples.tsx, LookupCreate",
+        "tests/browser/extras.test.ts"
+      ],
       "left": []
     },
     {
@@ -30,14 +33,17 @@
         "Long names stay readable in both directions"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "src/Lozema.React/charts/BarChart.tsx",
+        "tests/browser/extras.test.ts"
+      ],
       "left": []
     }
   ]
