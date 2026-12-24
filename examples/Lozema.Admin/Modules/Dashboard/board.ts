@@ -11,6 +11,17 @@ export const PARTS = {
   restock: [2, 3, 4],
   enough: [1, 2],
   activity: [2, 3, 4],
+  tasksToday: [2, 3, 4],
+  tasksOverdue: [2, 3, 4],
+  tasksUpcoming: [2, 3, 4],
+  tasksBlocked: [2, 3, 4],
+  tasksDone: [2, 3, 4],
+  tasksPriority: [2, 3, 4],
+  tasksStatus: [2, 3, 4],
+  tasksProject: [2, 3, 4],
+  tasksWorkload: [2, 3, 4],
+  tasksProgress: [2, 3, 4],
+  tasksTrend: [4, 3, 2],
 } as const satisfies Record<string, readonly number[]>;
 export type PartKey = keyof typeof PARTS;
 export interface Placed { Key: PartKey; Size: number }
@@ -20,8 +31,13 @@ const STANDARD: Board = [
   { Key: 'sales', Size: 2 }, { Key: 'orders', Size: 1 }, { Key: 'average', Size: 1 }, { Key: 'chart', Size: 4 },
   { Key: 'latest', Size: 4 }, { Key: 'categories', Size: 2 }, { Key: 'restock', Size: 2 },
 ];
+/** For somebody who sees no sales and no products. The others add these parts when they want them. */
+const ONLY_TASKS: Board = [{ Key: 'tasksToday', Size: 2 }, { Key: 'tasksOverdue', Size: 2 }, { Key: 'tasksUpcoming', Size: 2 }, { Key: 'tasksDone', Size: 2 }];
 /** What a person sees who has arranged nothing. */
-export const standardOf = (allowed: readonly PartKey[]): Board => STANDARD.filter(part => allowed.includes(part.Key));
+export const standardOf = (allowed: readonly PartKey[]): Board => {
+  const [usual = [], ofTasks = []] = [STANDARD, ONLY_TASKS].map(board => board.filter(part => allowed.includes(part.Key)));
+  return usual.length ? usual : ofTasks;
+};
 
 const isSame = (a: Board, b: Board) => a.length === b.length && a.every((part, at) => part.Key === b[at]!.Key && part.Size === b[at]!.Size);
 export const isChanged = (a: Board, b: Board): boolean => !isSame(a, b);

@@ -29,11 +29,30 @@ Rules for all of them:
 | Burndown | `burndown` | Tasks that were open at the end of each day, week or month, and the sum of their estimated time as it is now. |
 | Burnup | `burnup` | Tasks that were completed at the end of each day, week or month, and beside them the scope of the project: completed and open ones together, without cancelled ones. |
 
+## Parts of the dashboard
+
+Each person adds them with "Arrange". Somebody who sees neither orders nor products has the first three and the completed ones from the beginning. A part counts what its reader sees, without archived tasks, and its button opens exactly the tasks that it counted.
+
+| Part | Key | What it counts |
+| --- | --- | --- |
+| My tasks today | `tasksToday` | Open tasks for which the reader is responsible and that are due today |
+| Overdue tasks | `tasksOverdue` | Open tasks whose due time has passed |
+| Due in the next 7 days | `tasksUpcoming` | Open tasks that are due today or in the six days after it |
+| Blocked tasks | `tasksBlocked` | Tasks with a status that means "blocked" |
+| Recently completed tasks | `tasksDone` | Completed tasks, the newest first |
+| Open tasks by priority, by project | `tasksPriority`, `tasksProject` | Open tasks of each group |
+| Tasks by status | `tasksStatus` | All tasks of each meaning of a status |
+| Open work by person | `tasksWorkload` | Open tasks of each main responsible person, in the order of the names |
+| Progress of projects | `tasksProgress` | Completed tasks of all tasks, for the five open projects with the nearest target day |
+| Completed tasks over time | `tasksTrend` | The report `ontime` over the period of the dashboard. Needs `Tasks:Reports` |
+
 ## Not there yet
 
 | Report | Waits for |
 | --- | --- |
 | Time tracking, and estimated against actual time | TM-13, which stores the hours |
 | Approval duration | TM-14, which stores the approvals |
+| Part "Awaiting approval" of the dashboard | TM-14 |
+| Part "Estimated against actual time" of the dashboard | TM-13 |
 
 Whoever builds them registers a `TaskReport` (`Reports/TaskReport.cs`) with its conditions, numbers and formula. The page, filters, way to the tasks and export come with it. The test `TaskReportTests.cs` asks for the formula in this file.

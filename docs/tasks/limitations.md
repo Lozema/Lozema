@@ -2,12 +2,15 @@
 
 State of 2026-12-24.
 
-- The overview, "My tasks", one task and adding a task are the only pages so far. Lists, board, projects, calendar and the others are being built.
+- The overview, "My tasks", tasks, projects, teams, templates, reports and settings have pages. Lists, board, calendar and the others are being built.
 - The own order in "My tasks" is changed by the menu or with Alt and the arrow keys, not by dragging.
 - Comments, files, notices and reminders exist as tables and services, and no page shows them yet.
 - Checklists, dependencies, time, recurrence, approvals and rules are planned and do not exist, neither as a table nor as a service.
 - A status can say that it needs an approval. Nothing asks for it before TM-14.
-- Workflows, templates, own fields, categories and folders have services and no page yet.
+- Related records of a project are shown on its page. They are added and removed by the service only.
+- A template holds no checklists before TM-08.3.
+- Two reports and two parts of the dashboard wait for time and approvals, see [metrics.md](metrics.md).
+- The styles of the dashboard were 33 KB compressed before the tasks, above the budget of 30 KB in [performance.md](performance.md). Those of the tasks add 2 KB, and only for somebody who has such a part.
 - A copy takes no files, no comments and no hours, and moves days by one distance without asking which are working days. It takes up to 500 tasks; 500 took about 6 seconds in a cloud container.
 - The activity of a project shows what is in the audit log, without what has moved to the archive.
 - When a status or a workflow is replaced, no notice goes out and no rule runs for the moved tasks. Each has a line in its history.

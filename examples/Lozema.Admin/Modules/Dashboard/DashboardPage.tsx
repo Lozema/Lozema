@@ -1,23 +1,18 @@
 /** @jsxImportSource react */
 import { formatMoney, formatNumber } from '@lozema/core';
-import { Badge, Button, Callout, SegmentedControl, Skeleton } from '@lozema/react';
+import { Badge, Button, SegmentedControl, Skeleton } from '@lozema/react';
 import { KpiTile, Meter, RankedList } from '@lozema/react/charts';
 import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Entry } from '../Audit/entries.ts';
 import { TONES, type Order } from '../Sales/Orders/orders.ts';
 import { CURRENCY, nameIn, STOCK_LOOK, type Product } from '../Sales/Products/products.ts';
-import { ask, inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
+import { inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
+import { TASK_PARTS, taskQuestion, type TaskPartKey } from '../Tasks/Reports/dashboardParts.ts';
 import { standardOf, type PartKey } from './board.ts';
 import { growth, ordersOf, PERIODS, readPeriod, type CategorySales, type PageData, type Period, type ProgressResponse, type SalesResponse } from './dashboard.ts';
-
-/* The first answers come at different times and have different heights. Shown one by one they would push each other down while somebody reads,
-   so the parts appear together, once nothing that `begins` is left to arrive. */
-const first = { left: 0, arrived: () => {} };
-const begins = () => { first.left++; };
-const ends = () => { if (--first.left === 0) first.arrived(); };
-const withFirst = <T,>(file: Promise<T>) => { begins(); void file.then(ends, ends); return file; };
+import { Card, first, Shown, usePart, withFirst, type Part } from './parts.tsx';
 
 /* Not waited for: its place is kept. */
 const SalesChart = lazy(() => import('./SalesChart.tsx'));
@@ -26,6 +21,14 @@ const StatusRing = lazy(() => withFirst(import('./StatusRing.tsx')));
 const OrderSteps = lazy(() => withFirst(import('./OrderSteps.tsx')));
 const EnoughStock = lazy(() => withFirst(import('./EnoughStock.tsx')));
 const LatestChanges = lazy(() => withFirst(import('./LatestChanges.tsx')));
+/** The styles of the tasks, for those who have such a part. Without them it still can be read, so a failure stops nothing. */
+const taskStyles = () => new Promise<void>(resolve => {
+  const link = document.querySelector<HTMLLinkElement>('#task-styles')!;
+  link.addEventListener('load', () => resolve(), { once: true });
+  link.addEventListener('error', () => resolve(), { once: true });
+  link.disabled = false;
+});
+const TaskPart = lazy(() => withFirst(Promise.all([import('../Tasks/Reports/TaskPart.tsx'), taskStyles()]).then(([file]) => file)));
 const page = pageData<PageData>();
 const text = (key: string) => say(`Site.Dashboard.${key}`);
 const money = (amount: number) => formatMoney(amount, CURRENCY, reader);
@@ -34,40 +37,6 @@ const FIGURE_TEXT = { sales: 'Sales', orders: 'Orders', average: 'Average' } as 
 const SHOWN = 5;
 const LAST_PERIOD = 'lozema-dashboard-period';
 const PERIOD_TEXT: Record<Period, string> = { 7: text('Week'), 30: stringFormat(text('Days'), 30), 90: stringFormat(text('Days'), 90), 365: text('Year') };
-
-interface Part<Answer> { answer: Answer | null; problem: string | null; retry: () => void }
-/** One part of the page. It loads and fails alone. Without a service it asks for nothing. While it loads again, the last answer stays. */
-function usePart<Answer extends ServiceResponse>(service: string | null, request: object): Part<Answer> {
-  const [state, setState] = useState<{ answer: Answer | null; problem: string | null }>({ answer: null, problem: null });
-  const turn = useRef(0);
-  const sent = JSON.stringify(request);
-  const load = useCallback(async () => {
-    if (service === null) return;
-    const own = ++turn.current;
-    const next = await ask<Answer>(service, JSON.parse(sent) as object).then(answer => ({ answer, problem: null }), (error: Error) => ({ answer: null, problem: error.message }));
-    /* An answer to an earlier question does not replace a later one. */
-    if (own === turn.current) setState(next);
-  }, [service, sent]);
-  useEffect(() => { void load(); }, [load]);
-  const hasFirst = service === null || state.answer !== null || state.problem !== null;
-  /* Ends with the answer, and also when the part leaves the page before that. */
-  useLayoutEffect(() => { if (hasFirst) return; begins(); return ends; }, [hasFirst]);
-  return { ...state, retry: () => void load() };
-}
-
-function Shown<Answer>({ part, children }: { part: Part<Answer>; children: (answer: Answer) => ReactNode }) {
-  if (part.problem) return <Callout tone="danger" title={text('Failed')} announce actions={<Button size="sm" onClick={part.retry}>{text('Again')}</Button>}>{part.problem}</Callout>;
-  return part.answer ? children(part.answer) : <Skeleton />;
-}
-
-function Card({ title, note, link, children }: { title: string; note?: string; link?: { href: string; text: string }; children: ReactNode }) {
-  return (
-    <section className="host-card" aria-label={title}>
-      <div className="host-card-head"><h2>{title}{note ? <small> {note}</small> : null}</h2>{link ? <a href={link.href}>{link.text}</a> : null}</div>
-      {children}
-    </section>
-  );
-}
 
 type Sales = Part<SalesResponse>;
 interface PartProps { period: Period; choose: (next: Period) => void; sales: Sales }
@@ -185,14 +154,31 @@ function Restock() {
   );
 }
 
-const PART_NAME: Record<PartKey, string> = {
+const taskText = (key: string) => say(`Site.TaskDashboard.${key}`);
+const isTaskPart = (key: PartKey): key is TaskPartKey => Object.hasOwn(TASK_PARTS, key);
+/** A part of the tasks. All of them share one file, see Modules/Tasks/Reports. */
+function OfTasks({ of, days }: { of: TaskPartKey; days: number }) {
+  const { name, link } = TASK_PARTS[of];
+  const question = taskQuestion(of, days, zone);
+  const part = usePart<ServiceResponse>(question.service, question.request);
+  return (
+    <Card title={taskText(name)} {...(link ? { link: { href: link.href, text: taskText(link.text) } } : {})}>
+      <Shown part={part}>{answer => <Suspense fallback={<Skeleton />}><TaskPart of={of} answer={answer} question={question.request} /></Suspense>}</Shown>
+    </Card>
+  );
+}
+
+const PART_NAME: Record<Exclude<PartKey, TaskPartKey>, string> = {
   sales: text('Sales'), orders: text('Orders'), average: text('Average'), chart: text('SalesOverTime'), latest: text('LatestOrders'),
   status: text('ByStatus'), progress: text('Progress'), categories: text('TopCategories'), restock: text('Restock'), enough: text('Enough'), activity: text('Activity'),
 };
+const partName = (key: PartKey) => (isTaskPart(key) ? taskText(TASK_PARTS[key].name) : PART_NAME[key]);
 /** The parts that the chosen period changes, and that the sales service answers for. */
 const FROM_SALES: readonly PartKey[] = ['sales', 'orders', 'average', 'chart'];
+const WITH_PERIOD: readonly PartKey[] = ['categories', 'progress', 'tasksTrend'];
 
 function OnePart({ of, ...props }: PartProps & { of: PartKey }) {
+  if (isTaskPart(of)) return <OfTasks of={of} days={Number(props.period)} />;
   switch (of) {
     case 'sales': case 'orders': case 'average': return <Figure of={of} sales={props.sales} />;
     case 'chart': return <OverTime {...props} />;
@@ -223,13 +209,13 @@ function Dashboard() {
       <header className="host-record-head">
         <h1>{text('Title')}</h1>
         <div className="host-filter-ends">
-          {hasSales || board.some(part => part.Key === 'categories' || part.Key === 'progress') ? <SegmentedControl<Period> label={text('Period')} value={period} onChange={choose} items={PERIODS.map(value => ({ value, text: PERIOD_TEXT[value] }))} /> : null}
+          {hasSales || board.some(part => WITH_PERIOD.includes(part.Key)) ? <SegmentedControl<Period> label={text('Period')} value={period} onChange={choose} items={PERIODS.map(value => ({ value, text: PERIOD_TEXT[value] }))} /> : null}
           {isArranging ? null : <Button ref={arrange} icon="columns" onClick={() => setArranging(true)}>{text('Arrange')}</Button>}
         </div>
       </header>
       {hasArrived || isArranging ? null : <div className="host-arriving"><Skeleton shape="card" count={3} /></div>}
       {isArranging ? (
-        <Suspense fallback={<Skeleton />}><BoardEditor board={board} onChange={setBoard} allowed={page.Allowed} nameOf={key => PART_NAME[key]} show={show} onClose={close} /></Suspense>
+        <Suspense fallback={<Skeleton />}><BoardEditor board={board} onChange={setBoard} allowed={page.Allowed} nameOf={partName} show={show} onClose={close} /></Suspense>
       ) : board.length ? (
         <div className="host-board" hidden={!hasArrived}>{board.map(({ Key, Size }) => <div key={Key} data-part={Key} data-size={Size}>{show(Key)}</div>)}</div>
       ) : <p>{text('EmptyBoard')}</p>}

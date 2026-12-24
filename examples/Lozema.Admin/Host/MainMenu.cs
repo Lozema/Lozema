@@ -28,7 +28,7 @@ public static class MainMenu
     public static IReadOnlyList<MenuPage> All =>
     [
         new(null, HostTexts.Home, "home", "~/"),
-        new(null, DashboardTexts.Title, "chart", "~/dashboard", OrderPermissions.View + "|" + ProductPermissions.View, "تقارير إحصائيات أرقام مبيعات reports statistics figures sales overview"),
+        new(null, DashboardTexts.Title, "chart", "~/dashboard", DashboardBoards.View, "تقارير إحصائيات أرقام مبيعات reports statistics figures sales overview"),
         new(TaskTexts.Section, OverviewTexts.Title, "list", TaskPages.Overview, TaskPermissions.View, "ملخص المهام مشاريع مواعيد متأخرة summary due projects progress"),
         new(TaskTexts.Section, TaskTexts.Mine, "done", TaskPages.Mine, TaskPermissions.View, "مهام اليوم متأخرة واجبات عمل todo today overdue assigned work"),
         new(TaskTexts.Section, ProjectPageTexts.Title, "box", ProjectPages.Address, TaskPermissions.View, "مشروع مراحل مجلدات فريق عمل milestones folders plan progress"),

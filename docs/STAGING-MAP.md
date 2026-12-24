@@ -14,7 +14,7 @@ The component library and the theme editor stand beside the application, behind 
 | Sign in | [/account/sign-in](https://staging.lozema.com/account/sign-in) | Everyone | Both languages, a wrong password |
 | Second step | [/account/second-step](https://staging.lozema.com/account/second-step) | After the password | Opens only for a person who turned it on |
 | Home | [/](https://staging.lozema.com/) | Signed in | State of every module |
-| Dashboard | [/dashboard](https://staging.lozema.com/dashboard) | Orders or products | Four periods, a figure opens its orders |
+| Dashboard | [/dashboard](https://staging.lozema.com/dashboard) | Orders, products or `Tasks:View` | Four periods, a figure opens its orders, 11 parts for tasks that open their lists |
 | Products | [/products](https://staging.lozema.com/products) | `Products:View` | Search with conditions, views, several at once, import, export |
 | New product | [/products/new](https://staging.lozema.com/products/new) | Edit and price | Errors, saving, both layouts |
 | Product | [/products/1](https://staging.lozema.com/products/1) | `Products:Edit` | Tabbed and Classic layout, pictures, stock, history |

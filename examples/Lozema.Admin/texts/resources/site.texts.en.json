@@ -835,12 +835,12 @@
       "OrdersNote": "The list, the export and the steps of an order work, with reserved stock, shipping, cancelling and returns in whole or in part. The customer is written to when the order holds an email; no message leaves before the mail server is set up. Payments and refunds are recorded and approved here; no money leaves from here.",
       "PeopleNote": "Accounts, roles, rights and invitations work. Invitations leave by email once a mail server is set.",
       "ProductPageNote": "Adding, editing, images and the history work in both layouts, Tabbed and Classic. The proposed fields wait for the owner.",
-      "DashboardNote": "The figures, the sales chart, latest orders, best-selling categories and products to restock are real.",
+      "DashboardNote": "The figures, the sales chart, latest orders, best-selling categories, products to restock and tasks are real.",
       "Stock": "Stock and warehouses",
       "StockNote": "Quantities on hand, reserved and available for each warehouse work, with receiving, counting, moving, damaged goods in quarantine, the list of movements and its export.",
       "NoticesNote": "Works, and you choose what you get. None arrives by email before a mail server is set.",
       "Tasks": "Task management",
-      "TasksNote": "The overview, \"My tasks\", the page of a task and adding a task from any page work. The other pages are being built."
+      "TasksNote": "The overview, \"My tasks\", tasks, projects, teams, templates, reports, settings and the parts of tasks on the dashboard work. The other pages are being built."
     },
     "AddOns": {
       "Access": "What it can reach",
@@ -2842,6 +2842,35 @@
       "NothingBehind": "There are no tasks behind this number",
       "AllPeople": "All people",
       "Filters": "Choose and filter"
+    },
+    "TaskDashboard": {
+      "Today": "My tasks today",
+      "TodayEmpty": "Nothing is due for you today.",
+      "Mine": "My tasks",
+      "Overdue": "Overdue tasks",
+      "OverdueEmpty": "No task is overdue.",
+      "Upcoming": "Due in the next 7 days",
+      "UpcomingEmpty": "Nothing is due in the next 7 days.",
+      "Blocked": "Blocked tasks",
+      "BlockedEmpty": "No task is blocked.",
+      "Done": "Recently completed tasks",
+      "DoneEmpty": "No task has been completed yet.",
+      "ByPriority": "Open tasks by priority",
+      "ByStatus": "Tasks by status",
+      "ByProject": "Open tasks by project",
+      "Workload": "Open work by person",
+      "Progress": "Progress of projects",
+      "AllProjects": "All projects",
+      "Trend": "Completed tasks over time",
+      "AllReports": "Task reports",
+      "TrendEmpty": "No task was completed in this period.",
+      "Day": "Day",
+      "NoTasks": "No tasks.",
+      "NoProjects": "No open projects.",
+      "DoneOf": "{0} of {1} completed",
+      "Show": "Show",
+      "ShowOf": "Show: {0}",
+      "ShowAll": "Show all ({0})"
     }
   },
   "Enums": {
