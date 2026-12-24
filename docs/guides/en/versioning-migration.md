@@ -37,4 +37,4 @@ A name that goes away is first marked as `@deprecated` in the types, with its re
 
 ## What a release needs
 
-The owner decides about each one. The package names have to be reserved on npm, `"private": true` has to be taken out of the three `package.json` files, and the changelog needs a date. Until then npm refuses to publish the packages, and `pnpm check:packages` fails when that line is missing.
+The owner decides about each one. The names are reserved on npm. `"private": true` has to be taken out of the three `package.json` files, and the changelog needs a date. Until then npm refuses to publish the packages, and `pnpm check:packages` fails when that line is missing.
