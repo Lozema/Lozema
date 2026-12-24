@@ -37,7 +37,7 @@ export const sectionsOf = data => {
     code: Boolean(codes.react), html: Boolean(codes.html), css: Boolean(codes.css), serenity: Boolean(codes.serenity), csharp: Boolean(codes.csharp),
     properties: Boolean(data.play.tag) || data.properties.length > 0, methods: usage.methods.length > 0,
     keys: true, reader: true, arabic: true, responsive: Boolean(usage.responsive), performance: Boolean(usage.performance), rightWrong: usage.right.length + usage.wrong.length > 0,
-    permissions: Boolean(data.permissions), tokens: !data.frame, uses: data.uses.length > 0, near: usage.near.length > 0,
+    permissions: Boolean(data.permissions), tokens: true, uses: data.uses.length > 0, near: usage.near.length > 0,
     /* Seven whole pages beside each other are too heavy. The theme is chosen in the playground there. */
     themes: !data.frame && !data.framework,
     tests: data.tests.length > 0, limits: usage.limits.length > 0, changes: usage.changes.length > 0, omitted: usage.omitted.length > 0,

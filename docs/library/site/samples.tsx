@@ -84,7 +84,6 @@ export const LozemaProvider: Sample = ({ t }) => (
 );
 
 /* ---------- page frame ---------- */
-export const AppShell: Sample = ({ t }) => <p>{t('هذه الصفحة نفسها داخل الإطار: الشريط العلوي، والقائمة الجانبية، وسهم الرجوع.', 'This page stands in the frame: the header, the side menu and the back arrow.')}</p>;
 
 export const QuickSearch: Sample = ({ t }) => <p>{t('اضغط زر البحث في الأعلى واكتب اسم مكوّن بالعربية أو الإنجليزية.', 'Press the search button at the top and type the name of a component in Arabic or English.')}</p>;
 
