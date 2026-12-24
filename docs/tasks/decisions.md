@@ -18,6 +18,11 @@ Made without asking, as the owner wished. Each can be changed later; the last co
 | Tags are shared by the company | One word for one thing. A list of tags may name only those of visible tasks | Medium |
 | Archive first, remove afterwards | Nothing is lost by one press | Small |
 | No existing role gets a new right | An update must not open anything | An administrator gives them |
+| A status in use keeps its meaning, and goes only with another in its place | Reports of the past would change without anybody working on a task | Small |
+| Moving tasks to another status in the settings tells no listener | Nobody worked on those tasks, and hundreds of notices help nobody | Small |
+| Own fields with values are switched off, not deleted | Nothing is lost by one press | Small |
+| The history names an own field and not its value | A value of a field of a project could reach somebody who does not see the project. The audit log has it | Small |
+| A copy or template without a day for its beginning counts from its first day | Days have to begin somewhere | Small |
 
 ## What other products do
 

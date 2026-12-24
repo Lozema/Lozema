@@ -23,18 +23,22 @@
         "tests/app/tasks-settings.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`TaskSettingTests.cs`: 7 tests, the number of tasks before and after is the same, on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "Server side only, the page follows"
+      ]
     },
     {
       "id": "TM-18.2",
@@ -57,18 +61,23 @@
         "tests/app/tasks-templates.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`TaskTemplateTests.cs`: 5 tests, on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "Server side only, the page follows",
+        "Templates of checklists come with TM-08.3"
+      ]
     },
     {
       "id": "TM-18.3",
@@ -89,18 +98,23 @@
         "tests/dotnet/Lozema.Admin.Tests/TaskFieldTests.cs"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`TaskFieldTests.cs`: 7 tests, on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "Server side only, the page follows",
+        "Not in the typed search and not for groups"
+      ]
     },
     {
       "id": "TM-18.4",

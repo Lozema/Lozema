@@ -17,7 +17,8 @@ Two questions are always asked: does the person have the right at all, and does 
 | `Tasks:Export` | A file of the tasks they see |
 | `Tasks:Projects` | New shared projects, and changing those they manage |
 | `Tasks:Teams` | Keeping the teams |
-| `Tasks:Settings` | Statuses, workflows and settings |
+| `Tasks:Settings` | Statuses, workflows, categories, fields of the company and settings |
+| `Tasks:Templates` | Shared templates. Whoever has `Tasks:Create` keeps own ones without it |
 | `Tasks:All` | Seeing and managing everything except private tasks and personal projects |
 
 After an update no existing role has any of them, except the administrator, who has every right. An administrator gives them on the page of the roles. Rights of later parts, such as comments, time or approvals, are added here by those parts.
@@ -59,6 +60,15 @@ Tasks of a personal project are private or for named people. A shared task in a 
 | Change who sees it | Owner, manager of the project, `Tasks:All` |
 | Give it to others | Whoever may change it, with `Assign` |
 | Remove it | Owner or manager, with `Delete`, and only from the archive |
+
+## Folders, workflows, templates and own fields
+
+- Folders and categories have no secret names: everybody who opens the tasks reads them. The number of projects in a folder counts only those the reader sees.
+- What was changed in a project itself is read by its members, not by those who only look because the project is open to the company: an older name could be from a time when it was closed.
+- A copy and a template are made with the rights of the person who makes them. They hold no task that this person does not see, and make nothing that this person could not make by hand. People who cannot open the tasks any more are left out, and their number is told.
+- A shared template takes only tasks that its maker could have opened to everybody: tasks of the whole company, their own, and those of projects they manage. A private task goes in only when it was chosen by itself. A template with anything else stays with its owner.
+- When a status is taken away, all its tasks move, also private ones that the person at the settings does not see. The refusal and the answer name the status, never a task.
+- The fields of a project are known only to those who see the project. Somebody else who sees one of its tasks sees neither the name nor the value, and a filter or an order by it answers as for a field that does not exist.
 
 ## What is never told
 

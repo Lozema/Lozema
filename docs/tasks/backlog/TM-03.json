@@ -24,18 +24,22 @@
         "tests/dotnet/Lozema.Admin.Tests/TaskProjectTests.cs"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`TaskProjectTests.cs`: folders, filters and numbers that count what the reader sees, on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "Server side only, the page follows"
+      ]
     },
     {
       "id": "TM-03.2",
@@ -57,18 +61,23 @@
         "tests/app/tasks-projects.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`TaskProjectTests.cs`: linked records and activity, on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "Server side only, the page follows",
+        "Files of a project come from stream 5, hours from TM-13"
+      ]
     },
     {
       "id": "TM-03.3",
@@ -89,18 +98,23 @@
         "tests/dotnet/Lozema.Admin.Tests/TaskProjectTests.cs"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`TaskProjectTests.cs`: copies, also a repeated request and 500 tasks, on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "Server side only, the page follows",
+        "A copy takes no files and does not ask for working days"
+      ]
     },
     {
       "id": "TM-03.4",
@@ -122,18 +136,22 @@
         "tests/app/tasks-teams.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`TaskProjectTests.cs`: the work of a team, on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "Server side only, the page follows"
+      ]
     }
   ]
 }
