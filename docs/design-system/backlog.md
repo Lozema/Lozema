@@ -46,7 +46,6 @@ Stream: Program. Waits for: DS-00.
 | **DS-02.5** Compare properties and events with the references | For each entry: what a reference offers and Lozema does not, and whether it matters | ✓ | ✓ | · | – | – | [#197](https://github.com/Lozema/Lozema/pull/197) |
 
 - DS-02.1: The Fluent documentation needs a browser that the build machine may not open; its names come from the published package.
-- DS-02.5: Three of the five systems are compared by component, not yet property by property.
 
 ## DS-03 Master coverage matrix
 

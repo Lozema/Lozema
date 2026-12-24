@@ -1462,6 +1462,10 @@
    {
     "en": "Full width",
     "ar": "زر بعرض كامل"
+   },
+   {
+    "en": "Disabled, but still reached by the keyboard",
+    "ar": "زر معطل يصل إليه مستخدم لوحة المفاتيح"
    }
   ]
  },
@@ -2054,6 +2058,10 @@
    {
     "en": "Button that empties the field",
     "ar": "زر يفرغ الحقل"
+   },
+   {
+    "en": "Counter of letters",
+    "ar": "عداد الحروف"
    }
   ]
  },
@@ -3987,7 +3995,12 @@
   ],
   "demo": [],
   "gaps": [],
-  "wanted": []
+  "wanted": [
+   {
+    "en": "Days that cannot be chosen",
+    "ar": "أيام لا يمكن اختيارها"
+   }
+  ]
  },
  {
   "id": "LZ-DAT-02",
@@ -4367,7 +4380,12 @@
    }
   ],
   "gaps": [],
-  "wanted": []
+  "wanted": [
+   {
+    "en": "Line for the present time",
+    "ar": "خط الوقت الحالي"
+   }
+  ]
  },
  {
   "id": "LZ-DAT-09",
@@ -6035,7 +6053,12 @@
    }
   ],
   "gaps": [],
-  "wanted": []
+  "wanted": [
+   {
+    "en": "Records behind a number",
+    "ar": "السجلات وراء الرقم"
+   }
+  ]
  },
  {
   "id": "LZ-GRD-20",
@@ -8399,7 +8422,12 @@
     "ar": "أعمدة رأسية فقط. الأشرطة الأفقية غير مبنية"
    }
   ],
-  "wanted": []
+  "wanted": [
+   {
+    "en": "Line for a target",
+    "ar": "خط الهدف"
+   }
+  ]
  },
  {
   "id": "LZ-CHT-03",
