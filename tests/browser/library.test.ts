@@ -39,7 +39,7 @@ interface Page {
   variants: string[];
   states: string[];
   shows: string[];
-  seen: { id: string; where: string; scene: boolean }[];
+  seen: { id: string; where: string; scene: boolean; isWide?: boolean }[];
   frame: boolean;
   framework: boolean;
   sections: Record<'ar' | 'en', string[]>;
@@ -216,8 +216,9 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
       page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
       const all = pages().flatMap(({ name, seen }) => seen.map(one => ({ ...one, name }))).filter((_, index) => index % GROUPS.length === group);
       expect(all.length).toBeGreaterThan(5);
-      for (const { name, id, where, scene } of all) {
+      for (const { name, id, where, scene, isWide } of all) {
         at = `${name} ${id}`;
+        await page.setViewportSize({ width: isWide ? 1280 : 1100, height: 800 });
         /* The same page with another hash would not be loaded again. */
         await page.goto('about:blank');
         await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}&scene=${scene ? id : 'all'}`);

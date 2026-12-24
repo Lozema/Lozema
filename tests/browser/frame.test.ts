@@ -85,10 +85,10 @@ describe.concurrent.each(languages)('%s', language => {
 
   test('a theme can be chosen, and the choice of this site is not touched', async ({ expect: within }) => {
     const { page } = await stage.open('ThemeSwitch', language);
-    await page.locator('#frame-looks [data-lz-choose-theme="azure-dark"]').click();
+    await page.locator('#shell-looks [data-lz-choose-theme="azure-dark"]').click();
     const html = page.locator('html');
     within(await html.getAttribute('data-lz-theme')).toBe('azure-dark');
-    within(await page.locator('#frame-looks [aria-pressed="true"]').getAttribute('data-lz-choose-theme')).toBe('azure-dark');
+    within(await page.locator('#shell-looks [aria-pressed="true"]').getAttribute('data-lz-choose-theme')).toBe('azure-dark');
     within(await page.evaluate(() => document.cookie)).not.toContain('azure-dark');
     await page.close();
   });
@@ -97,8 +97,8 @@ describe.concurrent.each(languages)('%s', language => {
     const { page } = await stage.open('LanguageSwitch', language, { values: { open: false } });
     const html = page.locator('html');
     const other = language === 'ar' ? 'en' : 'ar';
-    await page.locator('[popovertarget="frame-languages"]').click();
-    await page.locator(`#frame-languages [lang="${other}"]`).click();
+    await page.locator('[popovertarget="shell-languages"]').click();
+    await page.locator(`#shell-languages [lang="${other}"]`).click();
     await within.poll(() => html.getAttribute('dir')).toBe(other === 'ar' ? 'rtl' : 'ltr');
     await page.close();
   });
@@ -111,18 +111,18 @@ describe.concurrent.each(languages)('%s', language => {
     within(await page.evaluate(() => scrollY)).toBe(600);
     within(await place()).toEqual({ ...before, top: 0 });
     /* A count that is read aloud stands in the name of the button. */
-    within(await page.locator('[popovertarget="frame-notices"]').getAttribute('aria-label') ?? await page.locator('[popovertarget="frame-notices"] .lz-sr').textContent()).toContain('120');
+    within(await page.locator('[popovertarget="shell-notices"]').getAttribute('aria-label') ?? await page.locator('[popovertarget="shell-notices"] .lz-sr').textContent()).toContain('120');
     await page.close();
   });
 
   test('an icon of the rail opens the pages of its section alone, and its name shows on focus', async ({ expect: within }) => {
     const { page } = await stage.open('IconRail', language);
-    const icon = page.locator('[aria-controls="frame-area-administration"]');
+    const icon = page.locator('[aria-controls="shell-area-administration"]');
     const names = await page.locator('.lz-areas .lz-sr').allTextContents();
     within(names.filter(Boolean)).toHaveLength(3);
     await icon.focus();
     await page.keyboard.press('Enter');
-    await page.locator('#frame-area-administration').waitFor();
+    await page.locator('#shell-area-administration').waitFor();
     within(await page.locator('.lz-area:visible').count()).toBe(1);
     within(await icon.getAttribute('aria-expanded')).toBe('true');
     await page.close();
@@ -144,8 +144,8 @@ describe.concurrent.each(languages)('%s', language => {
 
   test('the account menu opens with the keyboard, gives the focus back, and holds language and theme on a phone', async ({ expect: within }) => {
     const { page } = await stage.open('UserMenu', language, { values: { open: false } });
-    const button = page.locator('[popovertarget="frame-account"]');
-    const menu = page.locator('#frame-account');
+    const button = page.locator('[popovertarget="shell-account"]');
+    const menu = page.locator('#shell-account');
     await button.focus();
     await page.keyboard.press('Enter');
     await menu.waitFor();
@@ -178,7 +178,7 @@ describe.concurrent.each(languages)('%s', language => {
     within(await count()).toBe('3');
     await page.locator('[data-lz-notice="order"]').click();
     await within.poll(count).toBe('2');
-    if (!(await page.locator('#frame-notices').isVisible())) await page.locator('[popovertarget="frame-notices"]').click();
+    if (!(await page.locator('#shell-notices').isVisible())) await page.locator('[popovertarget="shell-notices"]').click();
     await page.locator('[data-lz-read-all]').click();
     await within.poll(() => page.locator('.lz-count').isVisible()).toBe(false);
     await page.close();

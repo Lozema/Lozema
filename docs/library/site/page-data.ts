@@ -72,6 +72,8 @@ export interface Scene {
   /** The name of the example in scenes.tsx, or of the page. */
   draw: string;
   act?: readonly Act[];
+  /** Only a wide screen shows it. */
+  isWide?: boolean;
   code: string;
 }
 /** `react`, `serenity`, `csharp`, `html` and `css`, for each language of code that a page shows. */

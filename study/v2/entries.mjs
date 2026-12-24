@@ -19,12 +19,12 @@ export const entries = [
   entry('LZ-FND-05', 'الارتفاع والحدود', `${C}tokens/scale.css`, 'whole', 'C:Layer'),
   entry('LZ-FND-06', 'الحركة', `${C}base/motion.css`, 'whole', 'L:PresenceGroup'),
   entry('LZ-FND-07', 'شبكة الصفحة', `${C}components/layout/layout.css ${C}base/page.css ${C}tokens/layout.css`, 'whole', 'C:Grid A:Grid,Row,Col D:ResponsiveBox'),
-  entry('LZ-FND-08', 'مزوّد المظهر', `${C}themes/themes.ts ${R}shared/reader.tsx`, 'part', 'C:Theme,LayoutDirection A:ConfigProvider', ['medium', 'DS-18', 'LozemaProvider sets language, digits and dates only. Theme, density and direction are attributes that the application writes itself, which a React application without the server has no part for', 'يضبط LozemaProvider اللغة والأرقام والتواريخ فقط. أما المظهر والكثافة والاتجاه فيكتبها التطبيق بنفسه، ولا يوجد جزء لذلك في تطبيق React بلا الخادم']),
+  entry('LZ-FND-08', 'مزوّد المظهر', `${C}themes/themes.ts ${R}shell/ThemeProvider.tsx ${R}shared/reader.tsx`, 'whole', 'C:Theme,LayoutDirection A:ConfigProvider'),
   entry('LZ-FND-09', 'حلقة التركيز', `${C}base/focus.css`, 'whole', ''),
   entry('LZ-FND-10', 'الطباعة', `${C}print ${B}theme/print.css`, 'whole', ''),
 
   /* Shell and navigation */
-  entry('LZ-NAV-01', 'إطار التطبيق', `${C}components/shell/shell.ts ${A}Host/Views/_Shell.cshtml`, 'part', 'C:UIShell F:NavigationLayout,Page A:Layout L:Nav', ['medium', 'DS-09', 'Plain HTML only. A React application has to write the markup by hand', 'متاح بلغة HTML فقط، ويكتب تطبيق React البنية يدويًا']),
+  entry('LZ-NAV-01', 'إطار التطبيق', `${C}components/shell/shell.ts ${R}shell/AppShell.tsx ${A}Host/Views/_Shell.cshtml`, 'whole', 'C:UIShell F:NavigationLayout,Page A:Layout L:Nav'),
   entry('LZ-NAV-02', 'الشريط العلوي', `${C}components/shell/shell.css`, 'whole', 'C:UIShell F:ShellBar'),
   entry('LZ-NAV-03', 'القائمة الجانبية', `${C}components/shell/shell.css ${A}Host/MainMenu.cs`, 'whole', 'C:UIShell F:SideNavigation A:Menu L:Nav,NavCategory'),
   entry('LZ-NAV-04', 'شريط الأيقونات', `${C}components/shell/shell.css`, 'whole', 'C:UIShell F:SideNavigation'),
@@ -39,7 +39,7 @@ export const entries = [
   entry('LZ-NAV-13', 'تبديل المظهر', `${C}components/shell/shell.ts ${A}Host/Views/_Shell.cshtml`, 'whole', 'F:UserSettingsAppearanceView'),
   entry('LZ-NAV-14', 'تذييل الصفحة', `${R}extras/Footer.tsx`, 'whole', 'A:Layout'),
   entry('LZ-NAV-15', 'التنقل داخل الصفحة', `${R}content/InPageNav.tsx`, 'whole', 'A:Anchor'),
-  entry('LZ-NAV-16', 'الرابط', `${C}base/type.css`, 'other', 'C:Link F:Link L:Link', ['low', 'DS-09', 'The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight', 'تطلب المواصفة خطًا تحت الرابط. وقرر المالك في 24 ديسمبر 2026 ألا يوضع خط تحت أي نص، فيتميز الرابط باللون والوزن'], ['medium', 'DS-09', 'No reusable part for an external or an unavailable link', 'لا يوجد جزء جاهز لرابط خارجي أو رابط غير متاح']),
+  entry('LZ-NAV-16', 'الرابط', `${C}base/type.css ${R}shell/Link.tsx`, 'other', 'C:Link F:Link L:Link', ['low', 'DS-09', 'The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight', 'تطلب المواصفة خطًا تحت الرابط. وقرر المالك في 24 ديسمبر 2026 ألا يوضع خط تحت أي نص، فيتميز الرابط باللون والوزن']),
 
   /* Buttons and actions */
   entry('LZ-ACT-01', 'الزر', `${R}actions/Button.tsx`, 'whole', 'C:Button F:Button L:Button A:Button D:Button'),
@@ -113,7 +113,7 @@ export const entries = [
   entry('LZ-FRM-10', 'الخطوات المتتابعة', `${R}forms/Wizard.tsx`, 'whole', 'C:ProgressIndicator F:Wizard A:Steps D:Stepper'),
 
   /* Data grid */
-  entry('LZ-GRD-01', 'جدول البيانات', `${B}grid ${B}list-grid.ts`, 'part', 'C:DataTable F:Table L:DataGrid A:Table D:DataGrid S:DataGrid,EntityGrid', ['high', 'DS-18', 'Only through the free widgets of the framework. How an application without the server uses it is not shown or tested', 'متاح عبر أدوات الإطار المجانية فقط. لم يُعرض ولم يُختبر كيف يستعمله تطبيق بلا الخادم']),
+  entry('LZ-GRD-01', 'جدول البيانات', `${B}grid ${B}list-grid.ts`, 'whole', 'C:DataTable F:Table L:DataGrid A:Table D:DataGrid S:DataGrid,EntityGrid'),
   entry('LZ-GRD-02', 'جدول بسيط', `${R}simple-table/SimpleTable.tsx`, 'whole', 'C:StructuredList F:Table L:Table A:Table'),
   entry('LZ-GRD-03', 'ترقيم الصفحات', `${B}list-grid.ts ${R}simple-table/Pager.tsx`, 'whole', 'C:Pagination,PaginationNav A:Pagination D:Pagination S:SlickPager'),
   entry('LZ-GRD-04', 'البحث السريع', `${R}filters/FilterBar.tsx`, 'whole', 'C:Search F:Search L:SearchBox A:Input S:QuickSearchInput'),

@@ -44,5 +44,6 @@
   "docs/library/dist/site/assets/site.js": { "gzip": 460000 },
   "docs/library/dist/site/assets/site.css": { "gzip": 13000 },
   "src/Lozema.React/dist/lozema-react-simple-table.js": { "gzip": 5000 },
-  "src/Lozema.React/dist/lozema-react-kanban.js": { "gzip": 7300 }
+  "src/Lozema.React/dist/lozema-react-kanban.js": { "gzip": 7300 },
+  "src/Lozema.React/dist/lozema-react-shell.js": { "gzip": 4600 }
 }

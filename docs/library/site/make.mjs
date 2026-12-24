@@ -51,8 +51,8 @@ export const codeOf = (source, name, lang) => {
   if (!head) return null;
   const start = source.indexOf(head);
   const end = source.slice(start).search(/;\n(\n|$)/);
-  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set(), '@lozema/react/advanced-choices': new Set(), '@lozema/react/rich-text': new Set(), '@lozema/react/event-calendar': new Set(), '@lozema/react/advanced-charts': new Set(), '@lozema/react/advanced-records': new Set(), '@lozema/react/image-manager': new Set(), '@lozema/react/grid-tools': new Set(), '@lozema/react/grid-import': new Set(), '@lozema/react/pivot-table': new Set(), '@lozema/react/record-picker': new Set(), '@lozema/react/grid-panels': new Set(), '@lozema/react/simple-table': new Set(), '@lozema/react/kanban': new Set(), '@lozema/react/extras': new Set() };
-  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms', Choices: '@lozema/react/advanced-choices', Rich: '@lozema/react/rich-text', Events: '@lozema/react/event-calendar', Figures: '@lozema/react/advanced-charts', Records: '@lozema/react/advanced-records', Images: '@lozema/react/image-manager', Grids: '@lozema/react/grid-tools', Imports: '@lozema/react/grid-import', Pivots: '@lozema/react/pivot-table', Pickers: '@lozema/react/record-picker', Panels: '@lozema/react/grid-panels', Tables: '@lozema/react/simple-table', Boards: '@lozema/react/kanban', Extras: '@lozema/react/extras' };
+  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set(), '@lozema/react/advanced-choices': new Set(), '@lozema/react/rich-text': new Set(), '@lozema/react/event-calendar': new Set(), '@lozema/react/advanced-charts': new Set(), '@lozema/react/advanced-records': new Set(), '@lozema/react/image-manager': new Set(), '@lozema/react/grid-tools': new Set(), '@lozema/react/grid-import': new Set(), '@lozema/react/pivot-table': new Set(), '@lozema/react/record-picker': new Set(), '@lozema/react/grid-panels': new Set(), '@lozema/react/simple-table': new Set(), '@lozema/react/kanban': new Set(), '@lozema/react/extras': new Set(), '@lozema/react/shell': new Set() };
+  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms', Choices: '@lozema/react/advanced-choices', Rich: '@lozema/react/rich-text', Events: '@lozema/react/event-calendar', Figures: '@lozema/react/advanced-charts', Records: '@lozema/react/advanced-records', Images: '@lozema/react/image-manager', Grids: '@lozema/react/grid-tools', Imports: '@lozema/react/grid-import', Pivots: '@lozema/react/pivot-table', Pickers: '@lozema/react/record-picker', Panels: '@lozema/react/grid-panels', Tables: '@lozema/react/simple-table', Boards: '@lozema/react/kanban', Extras: '@lozema/react/extras', Shell: '@lozema/react/shell' };
   const text = "('(?:[^'\\\\]|\\\\.)*'|\"[^\"]*\")";
   let code = source.slice(start, start + end + 1)
     .replace(SHOWS, '')
@@ -304,7 +304,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
     const all = tag?.children && !props.some(prop => prop.name === 'children') ? [{ name: 'children', type: 'ReactNode', kind: 'node', required: true, doc: '' }, ...props] : props;
     const at = lang === 'ar' ? 0 : 1;
     const data = {
-      name: one.name, title: one[lang], use: one.use[lang], group: one.group[lang], area: { text: areaOf(one.group)[lang], href: `${areaFile(areaOf(one.group).id)}.html` }, from: one.group.from, id: otherNames[one.name][0], version, status: one.status ?? 'preview', html: takesHtml, tall: tall.has(one.name),
+      name: one.name, title: one[lang], use: one.use[lang], group: one.group[lang], area: { text: areaOf(one.group)[lang], href: `${areaFile(areaOf(one.group).id)}.html` }, from: one.from ?? one.group.from, id: otherNames[one.name][0], version, status: one.status ?? 'preview', html: takesHtml, tall: tall.has(one.name),
       codes: Object.fromEntries(Object.entries({ react, html, css, ...frameworkOf(one.name, lang), ...(own.serenity ? { serenity: text(own.serenity) } : {}), ...(own.csharp ? { csharp: text(own.csharp) } : {}) }).filter(([, piece]) => piece)),
       frame: one.frame ?? false, framework: one.framework ?? false, permissions: one.permissions?.[at] ?? '', uses: (one.uses ?? []).map(name => titled(name, lang)), usage: usageOf(one.name, lang, weights.has(one.name) ? weightText(weights.get(one.name), lang) : ''),
       ...(one.controls ? { controls: one.controls.map(control => ({ type: control.kind, required: false, ...control, words: control.words[at] })) } : {}),
@@ -312,7 +312,11 @@ export const makeSite = async ({ root, bundle, framework }) => {
         const address = `tests/browser/${file}.test.ts`;
         return { file: address, href: `${SOURCE}/${address}`, names: testsOf(fs.readFileSync(path.join(root, address), 'utf8')) };
       }),
-      properties: one.api ? one.api.map(({ event, ...prop }) => ({ kind: event ? 'event' : 'other', required: false, ...prop, words: prop.words[at] })) : all.map(({ doc, ...prop }) => ({ ...prop, words: wordsOf(one.name, { name: prop.name, doc }, lang) })),
+      /* A page can have a component, and the marks that a server writes for the same thing. */
+      properties: [
+        ...(one.api && !(one.name in components) ? [] : all.map(({ doc, ...prop }) => ({ ...prop, words: wordsOf(one.name, { name: prop.name, doc }, lang) }))),
+        ...(one.api ?? []).map(({ event, ...prop }) => ({ kind: event ? 'event' : 'other', required: false, ...prop, words: prop.words[at] })),
+      ],
       play: { code, ...(tag ? { tag } : {}), field: one.name !== 'Field' && /<Field\b/.test(code) },
     };
     data.inUse = usedIn(one.name);
@@ -326,7 +330,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
       if (!title) throw new Error(`${one.name}: the state ${id} has no words in states.mjs`);
       const written = more.draw && (codeOf(scenes, more.draw, lang) ?? codeOf(samplesOf(one), more.draw, lang));
       if (more.draw && !written) throw new Error(`${one.name}: there is no example ${more.draw} in scenes.tsx`);
-      return [{ id, title, draw: more.draw ?? one.name, ...(more.act ? { act: more.act } : {}), code: written ?? '' }];
+      return [{ id, title, draw: more.draw ?? one.name, ...(more.act ? { act: more.act } : {}), ...(more.isWide ? { isWide: true } : {}), code: written ?? '' }];
     });
     /* Taken from the code that the tests compile. */
     const written = [react, code, ...data.scenes.map(scene => scene.code)].filter(Boolean).flatMap(piece => types.writtenIn(piece, one.name));
@@ -341,7 +345,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
 
   const strange = Object.keys(states).filter(name => !parts.some(one => one.name === name));
   if (strange.length) throw new Error(`states.mjs names what has no page: ${strange.join(', ')}`);
-  const report = parts.map(one => ({ one, seen: (states[one.name] ?? []).map(([id, where, more]) => ({ id, where, scene: Boolean(more) })), marks: [...sourceOf(samplesOf(one), one.name).matchAll(SHOWS)].flatMap(([, shown]) => shown.split(' ')), ar: dataOf(one, 'ar'), en: dataOf(one, 'en') }));
+  const report = parts.map(one => ({ one, seen: (states[one.name] ?? []).map(([id, where, more]) => ({ id, where, scene: Boolean(more), ...(more?.isWide ? { isWide: true } : {}) })), marks: [...sourceOf(samplesOf(one), one.name).matchAll(SHOWS)].flatMap(([, shown]) => shown.split(' ')), ar: dataOf(one, 'ar'), en: dataOf(one, 'en') }));
   const pages = report.map(summaryOf);
   const coverage = coverageOf(root, pages);
   for (const lang of ['ar', 'en']) {

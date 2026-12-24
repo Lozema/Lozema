@@ -1,6 +1,6 @@
 # The frame of a page
 
-Header, side menu and content from plain HTML. A complete page is in [shell.mjs](../../../../docs/library/examples/shell.mjs). No React is needed. Call `startShell()` from `lozema-core.js` once, at the end of the page.
+Header, side menu and content from plain HTML. A complete page is in [shell.mjs](../../../../docs/library/examples/shell.mjs). No React is needed; in a React application `AppShell` from `@lozema/react/shell` writes all of it. Call `startShell()` from `lozema-core.js` once, at the end of the page.
 
 | Part | Markup |
 | --- | --- |

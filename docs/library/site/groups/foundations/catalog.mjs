@@ -37,7 +37,7 @@ export const groups = [
       attribute('.lz-cols-near, .lz-cols-far', 'class', 'مسافة أصغر أو أكبر بين الأجزاء.', 'Less or more room between the parts.'),
       attribute('.lz-container', 'class', 'محتوى في الوسط بأقصى عرض للصفحة.', 'Content in the middle, at most as wide as a page.'),
     ] }),
-    part('LZ-FND-08', 'ThemeProvider', 'مزوّد المظهر', 'Theme provider', 'أربع خصائص HTML تحدد المظهر والكثافة واللغة والاتجاه، للصفحة أو لجزء منها.', 'Four HTML attributes set theme, density, language and direction, for a page or a part of it.', { words: 'theme dark mode scope provider rtl مظهر داكن اتجاه', controls: [density, choice('language', ['ar', 'en'], 'ar', 'لغة الجزء', 'Language of the part')], api: [
+    part('LZ-FND-08', 'ThemeProvider', 'مزوّد المظهر', 'Theme provider', 'يحدد المظهر والكثافة واللغة والاتجاه، للصفحة أو لجزء منها. مكوّن React، أو أربع خصائص HTML من الخادم.', 'Sets theme, density, language and direction, for a page or a part of it. A React component, or four HTML attributes from a server.', { from: '@lozema/react/shell', words: 'theme dark mode scope provider rtl مظهر داكن اتجاه', controls: [density, choice('language', ['ar', 'en'], 'ar', 'لغة الجزء', 'Language of the part')], api: [
       attribute('data-lz-theme', "ThemeId | 'contrast'", 'رمز المظهر على html أو على عنصر له الصنف lz-scope.', 'The id of the theme, on html or on an element with the class lz-scope.', { initial: 'haly' }),
       attribute('data-density', "'regular' | 'compact' | 'touch'", 'كثافة الأزرار والحقول.', 'The density of buttons and fields.', { initial: 'regular' }),
       attribute('lang, dir', "'ar' | 'en', 'rtl' | 'ltr'", 'اللغة والاتجاه. يُكتبان معًا دائمًا.', 'Language and direction. Always write both.', { required: true }),

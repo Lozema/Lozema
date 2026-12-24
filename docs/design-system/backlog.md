@@ -2,17 +2,17 @@
 
 <!-- Made by study/v2/make.mjs. Change the files that it reads, then run: pnpm design-system:docs -->
 
-Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 build tasks and from the task management, and counted with neither. One file for each phase in `backlog/`.
+Ordered by the owner on 2026-12-24. 79 tasks in 23 phases, apart from the 54 build tasks and from the task management, and counted with neither. One file for each phase in `backlog/`.
 
 ✓ done, · not yet, – does not apply. No step stands for another: merged is not on staging, and on staging is not verified.
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 74 | 78 |
-| Tested | 69 | 73 |
-| Merged | 65 | 78 |
-| On staging | 10 | 63 |
-| Verified on staging | 0 | 63 |
+| Implemented | 75 | 79 |
+| Tested | 70 | 74 |
+| Merged | 65 | 79 |
+| On staging | 10 | 64 |
+| Verified on staging | 0 | 64 |
 
 ## DS-00 Repository inspection and coordination
 
@@ -131,8 +131,7 @@ Stream: Shell and page patterns. Waits for: DS-04.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-09.1** Working examples of the ten entries of the frame | Header, side menu, rail, phone menu, skip link, vertical tabs, user menu, language, theme, links | ✓ | ✓ | ✓ | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
 | **DS-09.2** Notification center, C# form and field additions | Working examples, not sentences | ✓ | ✓ | ✓ | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
-
-- DS-09.1: A ready React component for the frame (LZ-NAV-01). Until then the page gives the React code to copy.
+| **DS-09.3** Frame, look and links as React components | AppShell, ThemeProvider and Link in one file of the package<br>The pages of the library draw the frame with it | ✓ | ✓ | · | · | · | – |
 
 ## DS-10 Foundations and design tokens
 

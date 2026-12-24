@@ -2,7 +2,8 @@
    [state, where it is seen, more]. Without `more` it stands in the example at the top of the page.
    more.name: its words, when they differ from those in `stateNames`. more.draw: an example of its own, in scenes.tsx.
    A state such as `side=block-end` is a value of a property that a still picture of the main example cannot show. `value=*` shows all values at once.
-   more.act: what a person does to get there. It is done in a frame of its own, because a menu or a dialog takes the focus. */
+   more.act: what a person does to get there. It is done in a frame of its own, because a menu or a dialog takes the focus.
+   more.isWide: only a wide screen shows it, so its frame has the width of one and the reader can scroll it. */
 export const stateNames = {
   active: ['مفعّل', 'Active'], busy: ['مشغول', 'Busy'], checked: ['خيارات بعلامة', 'With checked options'], collapsed: ['مطوي', 'Collapsed'], current: ['العنصر الحالي', 'The current one'],
   danger: ['إجراء خطر', 'A dangerous action'], default: ['الشكل المعتاد', 'As usual'], dirty: ['تغييرات لم تُحفظ', 'Unsaved changes'], disabled: ['معطّل', 'Disabled'], done: ['مكتمل', 'Done'],

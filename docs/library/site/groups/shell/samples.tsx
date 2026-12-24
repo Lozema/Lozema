@@ -4,6 +4,7 @@ import { formatMoney } from '@lozema/core';
 import * as L from '@lozema/react';
 import { Badge, Button, Callout, PageHeader, showToast } from '@lozema/react';
 import { Card, KeyValueList } from '@lozema/react/content';
+import * as Shell from '@lozema/react/shell';
 import { useState } from 'react';
 import type { Example, Sample } from '../../samples';
 // oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
@@ -93,11 +94,12 @@ export const VerticalTabs: Sample = ({ t }) => {
 
 export const Link: Sample = ({ t }) => (
   <ul className="frame-stack">
-    <li><p>{t('داخل جملة: الطلب', 'In a sentence: order')} <a href="#order">10760</a> {t('جاهز للشحن.', 'is ready to ship.')}</p></li>
-    <li><a href="#order"><bdi>LZ-10760</bdi></a></li>
-    <li><a href="#file" download><L.Icon name="download" /> {t('الفاتورة (PDF، 120 كيلوبايت)', 'Invoice (PDF, 120 KB)')}</a></li>
-    <li data-shows="external"><a href="#carrier" target="_blank" rel="noreferrer">{t('تتبع الشحنة (يفتح في نافذة جديدة)', 'Track the parcel (opens in a new window)')} <L.Icon name="next" /></a></li>
-    <li data-shows="disabled"><span className="lz-muted">{t('الفاتورة: متاحة بعد الشحن', 'Invoice: available after shipping')}</span></li>
+    <li><p>{t('داخل جملة: الطلب', 'In a sentence: order')} <Shell.Link href="#order">10760</Shell.Link> {t('جاهز للشحن.', 'is ready to ship.')}</p></li>
+    <li><Shell.Link href="#order"><bdi>LZ-10760</bdi></Shell.Link></li>
+    <li><Shell.Link href="#file" download icon="download">{t('الفاتورة (PDF، 120 كيلوبايت)', 'Invoice (PDF, 120 KB)')}</Shell.Link></li>
+    <li data-shows="external"><Shell.Link href="#carrier" external>{t('تتبع الشحنة', 'Track the parcel')}</Shell.Link></li>
+    <li data-shows="disabled"><Shell.Link reason={t('متاحة بعد الشحن', 'available after shipping')}>{t('الفاتورة', 'Invoice')}</Shell.Link></li>
+    <li data-shows="visited"><Shell.Link href="#top">{t('رابط زرته من قبل يبقى بلونه', 'A link that you visited keeps its color')}</Shell.Link></li>
     <li><a href="mailto:sales@example.com"><bdi>sales@example.com</bdi></a></li>
     <li><a href="tel:+966110000000"><bdi className="lz-num lz-ltr">+966 11 000 0000</bdi></a></li>
   </ul>

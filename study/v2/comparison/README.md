@@ -6,20 +6,20 @@ All 172 entries of the original inventory, each with its place in the code, its 
 
 | Category | Entries | Built | Partly built | Not built | Different on purpose |
 | --- | --- | --- | --- | --- | --- |
-| [Foundations](foundations.md) | 10 | 9 | 1 | 0 | 0 |
-| [Shell and navigation](shell-and-navigation.md) | 16 | 13 | 1 | 0 | 2 |
+| [Foundations](foundations.md) | 10 | 10 | 0 | 0 | 0 |
+| [Shell and navigation](shell-and-navigation.md) | 16 | 14 | 0 | 0 | 2 |
 | [Buttons and actions](buttons-and-actions.md) | 10 | 10 | 0 | 0 | 0 |
 | [Inputs](inputs.md) | 19 | 19 | 0 | 0 | 0 |
 | [Selection](selection.md) | 13 | 12 | 0 | 0 | 1 |
 | [Date and time](date-and-time.md) | 9 | 9 | 0 | 0 | 0 |
 | [Forms](forms.md) | 10 | 10 | 0 | 0 | 0 |
-| [Data grid](data-grid.md) | 22 | 19 | 3 | 0 | 0 |
+| [Data grid](data-grid.md) | 22 | 20 | 2 | 0 | 0 |
 | [Lists and records](lists-and-records.md) | 13 | 13 | 0 | 0 | 0 |
 | [Feedback and status](feedback-and-status.md) | 12 | 12 | 0 | 0 | 0 |
 | [Overlays](overlays.md) | 11 | 11 | 0 | 0 | 0 |
 | [Charts and figures](charts-and-figures.md) | 12 | 12 | 0 | 0 | 0 |
 | [Admin patterns](admin-patterns.md) | 15 | 15 | 0 | 0 | 0 |
-| **Together** | 172 | 164 | 5 | 0 | 3 |
+| **Together** | 172 | 167 | 2 | 0 | 3 |
 
 ## What was read
 
@@ -34,14 +34,10 @@ All 172 entries of the original inventory, each with its place in the code, its 
 
 Read on 2026-12-24. Only public names, addresses and documentation were used. No code, picture or style of these systems is in Lozema, and none of them is needed to run it.
 
-## The 10 gaps in the code
+## The 6 gaps in the code
 
 | Severity | Entry | Closed by | What is missing |
 | --- | --- | --- | --- |
-| High | LZ-GRD-01 Data grid | DS-18 | Only through the free widgets of the framework. How an application without the server uses it is not shown or tested |
-| Medium | LZ-FND-08 Theme provider | DS-18 | LozemaProvider sets language, digits and dates only. Theme, density and direction are attributes that the application writes itself, which a React application without the server has no part for |
-| Medium | LZ-NAV-01 App shell | DS-09 | Plain HTML only. A React application has to write the markup by hand |
-| Medium | LZ-NAV-16 Link | DS-09 | No reusable part for an external or an unavailable link |
 | Medium | LZ-GRD-08 Row selection | DS-07 | In the main grid Shift with the arrows does not choose more rows, as the specification asks. In the simple table it does |
 | Low | LZ-NAV-10 Page header | DS-09 | No back property: the back arrow stands in the header of the frame, on every page (approved design) |
 | Low | LZ-NAV-16 Link | DS-09 | The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight |

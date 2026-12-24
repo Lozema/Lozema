@@ -4,7 +4,7 @@ Arabic is the first language of Lozema. English is a full second one, not a tran
 
 ## Three things belong together
 
-`lang`, `dir` and the `language` of `LozemaProvider`. Set all three when a person changes the language, and set `lang` and `dir` first.
+`lang`, `dir` and the `language` of `LozemaProvider`. Set all three when a person changes the language, and set `lang` and `dir` first. In a React application [ThemeProvider](react.md) does all of it.
 
 ```tsx
 import { directionOf, type Language } from '@lozema/core';

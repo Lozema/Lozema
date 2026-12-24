@@ -26,9 +26,7 @@
         "docs/library/site/groups/shell",
         "tests/browser/frame.test.ts"
       ],
-      "left": [
-        "A ready React component for the frame (LZ-NAV-01). Until then the page gives the React code to copy"
-      ]
+      "left": []
     },
     {
       "id": "DS-09.2",
@@ -49,6 +47,28 @@
       "evidence": [
         "docs/library/site/groups/shell",
         "tests/browser/frame.test.ts"
+      ],
+      "left": []
+    },
+    {
+      "id": "DS-09.3",
+      "title": "Frame, look and links as React components",
+      "done": [
+        "AppShell, ThemeProvider and Link in one file of the package",
+        "The pages of the library draw the frame with it"
+      ],
+      "state": {
+        "implemented": "done",
+        "tested": "done",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [
+        "src/Lozema.React/shell",
+        "tests/browser/app-shell.test.ts",
+        "examples/react-app/src/App.tsx"
       ],
       "left": []
     }
