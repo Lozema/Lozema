@@ -2,8 +2,8 @@
 export const states = {
   ViewSwitch: [['value=*', '.lz-seg']],
   Pager: [
-    ['first', '.lz-pager button:disabled', { name: ['الصفحة الأولى', 'The first page'], draw: 'PagerFirst' }],
-    ['last', '.lz-pager button:disabled', { name: ['الصفحة الأخيرة', 'The last page'], draw: 'PagerLast' }],
+    ['first', '.lz-pager [aria-disabled=true]', { name: ['الصفحة الأولى', 'The first page'], draw: 'PagerFirst' }],
+    ['last', '.lz-pager [aria-disabled=true]', { name: ['الصفحة الأخيرة', 'The last page'], draw: 'PagerLast' }],
   ],
   ColumnChooser: [['pinned', '.lz-pop li button[aria-pressed=true]', { name: ['عمود مثبّت في أول القائمة', 'A column pinned at the start'], act: [['press', 'button']] }]],
   ExportDialog: [

@@ -6,9 +6,9 @@ Every feature that the owner named on 2026-12-24. "On a real page" means that a 
 
 | State | Number |
 | --- | --- |
-| On a real page | 45 |
+| On a real page | 46 |
 | Built, on no page | 2 |
-| Partly built | 1 |
+| Partly built | 0 |
 | Not built | 0 |
 | Together | 48 |
 
@@ -27,7 +27,7 @@ Every feature that the owner named on 2026-12-24. "On a real page" means that a 
 | Search<br>البحث | LZ-GRD-04 | On a real page | [FilterBar.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/filters/FilterBar.tsx) | searchPanel | – | – |
 | Pages<br>ترقيم الصفحات | LZ-GRD-03 | On a real page | [list-grid.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/list-grid.ts) | pager | pagination | – |
 | Rows on a page<br>عدد الصفوف في الصفحة | LZ-GRD-03 | On a real page | [list-grid.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/list-grid.ts) | pager.allowedPageSizes | pagination.pageSizeOptions | – |
-| Choosing rows<br>اختيار الصفوف | LZ-GRD-08 | Partly built | [ChosenBar.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/ChosenBar.tsx) | selection | rowSelection | Shift with the arrows chooses more rows in the simple table, not in the main grid |
+| Choosing rows<br>اختيار الصفوف | LZ-GRD-08 | On a real page | [keys.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/keys.ts) | selection | rowSelection | With Space, and with Shift and the arrows |
 | Select all<br>اختيار الكل | LZ-GRD-08 | On a real page | [ChosenBar.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/ChosenBar.tsx) | selection.allowSelectAll | rowSelection.selections | Up to 1,000 results at once |
 | Bulk actions<br>إجراءات جماعية | LZ-GRD-09 | On a real page | [ChosenBar.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/ChosenBar.tsx) | – | – | – |
 | Column chooser<br>اختيار الأعمدة | LZ-GRD-10 | On a real page | [ColumnChooser.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/ColumnChooser.tsx) | columnChooser | – | – |
@@ -37,7 +37,7 @@ Every feature that the owner named on 2026-12-24. "On a real page" means that a 
 | Header stays in view<br>رأس ثابت | LZ-GRD-01 | On a real page | [findings.test.ts](https://github.com/Lozema/Lozema/tree/develop/tests/app/findings.test.ts) | scrolling | sticky | Finding F-004 |
 | Grouping<br>التجميع | LZ-GRD-13 | On a real page | [GroupingBar.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/GroupingBar.tsx) | groupPanel | – | The rows of a group are those of the loaded page |
 | Totals of a group<br>إجمالي المجموعة | LZ-GRD-14 | On a real page | [totals.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/totals.ts) | summary.groupItems | – | Of the rows on the loaded page. Sums only |
-| Grand totals<br>الإجمالي العام | LZ-GRD-14 | On a real page | [totals.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/totals.ts) | summary.totalItems | summary | Sums only. The arrow keys do not reach them |
+| Grand totals<br>الإجمالي العام | LZ-GRD-14 | On a real page | [totals.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/totals.ts) | summary.totalItems | summary | Sums only |
 | Expandable detail rows<br>صف تتفتح تفاصيله | LZ-GRD-15 | On a real page | [details.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/details.ts) | masterDetail | expandable | – |
 | Master and detail<br>سجل رئيسي وتفاصيله | LZ-GRD-15, LZ-ADM-04 | On a real page | [details.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/details.ts) | masterDetail | expandable | Below the row, or beside the list as a split view |
 | Editing cells<br>تعديل الخلايا | LZ-GRD-16 | On a real page | [edit.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/edit.ts) | editing | – | – |

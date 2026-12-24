@@ -20,6 +20,7 @@
   "src/Lozema.Bridge/dist/lozema-grid.css": { "gzip": 7400 },
   "src/Lozema.Bridge/dist/lozema-bridge-print.css": { "gzip": 600 },
   "src/Lozema.Bridge/dist/lozema-bridge-rows.js": { "gzip": 6000 },
+  "src/Lozema.Bridge/dist/lozema-bridge-list-keys.js": { "gzip": 1000 },
   "src/Lozema.Bridge/dist/lozema-bridge-list-parts.js": { "gzip": 5500 },
   "src/Lozema.Bridge/dist/lozema-bridge.global.js": { "gzip": 7700 },
   "src/Lozema.Bridge/dist/lozema-bridge-lists.js": { "gzip": 900 },

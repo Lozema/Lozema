@@ -40,7 +40,7 @@ function chooseAll(): DocumentFragment {
 export class ProductsGrid extends ListGrid<Product, Filters, Options> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Sales.ProductsGrid');
   /** Set while the constructor of the framework runs, so a field of its own would empty it again. */
-  private declare selection?: GridRowSelectionMixin;
+  declare selection?: GridRowSelectionMixin;
 
   protected override getIdProperty() { return 'ProductId'; }
   protected override getService() { return 'Sales/Product'; }
@@ -62,7 +62,7 @@ export class ProductsGrid extends ListGrid<Product, Filters, Options> {
 
   /** On a phone the price is a part of a card and changes on the page of the product. */
   private get writesPrices(): boolean { return this.options.page.MayEdit && this.options.page.MayPrice && !this.isPhone; }
-  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: this.writesPrices }; }
+  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: !this.isPhone && (this.options.page.MayEdit || this.options.page.MayDelete) }; }
 
   protected override createColumns(): Column<Product>[] {
     const { page, onOpen } = this.options;

@@ -1,5 +1,6 @@
 /* The lists of these pages, on the real grid of the admin framework. This file is loaded when a page with such a list opens, because it needs the scripts of the framework. */
 import { ListGrid } from '@lozema/bridge/list-grid';
+import { chooseWithArrows, reachTotals } from '@lozema/bridge/list-keys';
 import { openRows, showTotals, withTotals, type OpenRows } from '@lozema/bridge/list-parts';
 import { adaptTree, editCells, loadWhileScrolling, type RowProblem } from '@lozema/bridge/rows';
 import { formatDate, formatMoney, formatNumber, iconMarkup } from '@lozema/core';
@@ -73,7 +74,7 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
 
   protected override usePager() { return !this.options.local && !this.options.isEndless; }
   protected override getViewOptions() { return { ...super.getViewOptions(), ...(this.options.local ? { url: '', localSort: true } : {}) }; }
-  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: this.options.hasKeys, showFooterRow: this.options.totals !== 'none' }; }
+  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: this.options.hasKeys || this.options.hasBoxes, showFooterRow: this.options.totals !== 'none' }; }
 
   protected override createColumns(): Column<Order>[] {
     const { t, language, hasBoxes } = this.options;
@@ -105,8 +106,10 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
     if (hasBoxes) {
       this.selection = new GridRowSelectionMixin(this, { selectable: item => !this.rows?.isDetail(item) });
       this.selection.onSelectionChanged.subscribe(({ count, onPage }: { count: number; onPage: number }) => onChosen({ count, onPage }));
+      chooseWithArrows(this, this.selection);
     }
     if (hasDetails) this.rows = openRows<Order>(this, { name: order => order.code, render: (order, place) => { place.append(linesOf(order, this.options)); } });
+    if (totals !== 'none') reachTotals(this);
     if (totals !== 'none') showTotals(this, {
       label: totals === 'page' ? t('إجمالي هذه الصفحة', 'Total of this page') : t('إجمالي كل النتائج', 'Total of all results'),
       columns: { total: sum => part('lz-num', money(sum, language), 'bdi') },

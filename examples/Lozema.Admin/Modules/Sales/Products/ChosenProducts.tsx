@@ -2,6 +2,7 @@
 import { formatNumber } from '@lozema/core';
 import { Button, Callout, ConfirmDialog, MenuButton, showToast } from '@lozema/react';
 import { ChosenBar, ChosenProblems, RowMenu } from '@lozema/react/grid-panels';
+import { chooseWithArrows } from '@lozema/bridge/list-keys';
 import { hearRowMenu, type RowPress } from '@lozema/bridge/list-parts';
 import { stringFormat, type ServiceResponse } from '@serenity-is/corelib';
 import { useEffect, useState } from 'react';
@@ -22,6 +23,7 @@ export default function ChosenProducts({ page, grid, chosen: { count, onPage }, 
   const [leaving, setLeaving] = useState<number[] | null>(null);
   const [pressed, setPressed] = useState<RowPress<Product> | null>(null);
   useEffect(() => hearRowMenu<Product>(grid, setPressed), [grid]);
+  useEffect(() => chooseWithArrows(grid, grid.selection), [grid]);
 
   /** What was chosen stays chosen after an action on another row. */
   const settle = (ids: readonly number[]) => {

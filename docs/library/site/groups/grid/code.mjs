@@ -53,19 +53,22 @@ grid.view.setItems([{ id: 1, code: 'LZ-1', customer: '${t('منى الحربي',
 `;
 
 /** A list of the framework as a React component. `more` stands where the list was made, `states` and `above` belong to what React draws above it. */
-const inReact = ({ imports, states = '', more, above = '', list = 'OrdersGrid' }) => `${imports}
+const inReact = ({ imports, states = '', more, above = '', row = 'interface Order { id: number; code: string; total: number }', type = 'ListGrid<Order, object, { filters: object }>' }) => `${imports}
+import type { ${type.split('<')[0]} } from '${type.startsWith('ListGrid') ? '@lozema/bridge/list-grid' : '@serenity-is/corelib'}';
 import { useEffect, useRef${states ? ', useState' : ''} } from 'react';
-import { ${list} } from './${list}';
 
-/* The list is a class of the framework, see the TypeScript code below. It lives as long as the component. */
-export const Example = () => {
+${row}
+
+/* The list is a class of the framework, see the TypeScript code below. `make` is a function that stays the same: element => new OrdersGrid({ element, … }).
+   The list lives as long as the component. */
+export const Example = ({ make }: { make: (element: HTMLElement) => ${type} }) => {
   const place = useRef<HTMLDivElement>(null);
 ${states}  useEffect(() => {
     const element = place.current!.appendChild(document.createElement('div'));
-    const list = new ${list}({ element, filters: { q: '', status: null } });
+    const list = make(element);
 ${more}
     return () => { list.destroy(); element.remove(); };
-  }, []);
+  }, [make]);
   return ${above ? `(
     <>
 ${above}
@@ -171,7 +174,8 @@ import { GridRowSelectionMixin } from '@serenity-is/corelib';`,
         <Button onClick={() => { /* Send selection.current.getSelectedKeys() to the server. */ }}>${wordsIn(lang)('شحن', 'Ship')}</Button>
       </ChosenBar>`,
     }),
-    serenity: lang => `import { hearRowMenu } from '@lozema/bridge/list-parts';
+    serenity: lang => `import { chooseWithArrows } from '@lozema/bridge/list-keys';
+import { hearRowMenu } from '@lozema/bridge/list-parts';
 import { GridRowSelectionMixin } from '@serenity-is/corelib';
 import type { OrdersGrid } from './OrdersGrid';
 
@@ -182,6 +186,8 @@ export const boxes = GridRowSelectionMixin.createSelectColumn({ nameFormat: () =
 export const chooseRows = (list: OrdersGrid, tell: (count: number, onPage: number) => void) => {
   const selection = new GridRowSelectionMixin(list);
   selection.onSelectionChanged.subscribe(({ count, onPage }: { count: number; onPage: number }) => tell(count, onPage));
+  /* Shift with the arrows takes the rows along. The options of the list have enableCellNavigation: true. */
+  chooseWithArrows(list, selection);
   hearRowMenu(list, ({ row, at, back }) => { /* Show RowMenu for the row at this place. */ });
   return selection;
 };
@@ -196,7 +202,8 @@ export const chooseRows = (list: OrdersGrid, tell: (count: number, onPage: numbe
     }),
     serenity: lang => {
       const t = wordsIn(lang);
-      return `import { showTotals, withTotals } from '@lozema/bridge/list-parts';
+      return `import { reachTotals } from '@lozema/bridge/list-keys';
+import { showTotals, withTotals } from '@lozema/bridge/list-parts';
 import { serviceCall, type ServiceResponse } from '@serenity-is/corelib';
 import type { OrdersGrid } from './OrdersGrid';
 
@@ -211,6 +218,8 @@ export const addTotals = (list: OrdersGrid) => {
       return { total: Total };
     },
   });
+  /* When the arrows go from cell to cell, they go on to the totals. */
+  reachTotals(list);
   /* The total of each group, in its own line. */
   list.groupBy([{
     field: 'status',
@@ -224,7 +233,7 @@ export const addTotals = (list: OrdersGrid) => {
   GridDetails: {
     react: () => inReact({
       imports: `import { openRows } from '@lozema/bridge/list-parts';`,
-      more: `    openRows<{ id: number; code: string }>(list, {
+      more: `    openRows<Order>(list, {
       name: order => order.code,
       render: async (order, row, signal) => {
         const answer = await fetch(\`/orders/\${order.id}/lines\`, { signal });
@@ -325,12 +334,13 @@ ${whole('Modules/Sales/Products/writePrices.ts')}`;
   },
   TreeGrid: {
     react: () => inReact({
-      list: 'CategoriesGrid',
+      row: 'interface Category { id: number; parent?: number; name: string }',
+      type: 'EntityGrid<Category>',
       imports: `import { adaptTree } from '@lozema/bridge/rows';
 import { TreeGridMixin } from '@serenity-is/corelib';`,
-      more: `    new TreeGridMixin({ grid: list, getParentId: category => category.parent, toggleField: 'name', initialCollapse: () => false });
+      more: `    new TreeGridMixin<Category>({ grid: list, getParentId: category => category.parent, toggleField: 'name', initialCollapse: () => false });
     adaptTree(list);`,
-    }).replace("{ element, filters: { q: '', status: null } }", '{ element }'),
+    }).replaceAll('OrdersGrid', 'CategoriesGrid'),
     serenity: () => `import { adaptTree } from '@lozema/bridge/rows';
 import { TreeGridMixin, type EntityGrid } from '@serenity-is/corelib';
 

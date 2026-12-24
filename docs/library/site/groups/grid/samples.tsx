@@ -93,6 +93,7 @@ export const Pager: Sample = () => {
 };
 
 export const PagerFirst: Sample = () => <Tables.Pager page={1} pageSize={25} total={830} onChange={() => {}} />;
+
 export const PagerLast: Sample = () => <Tables.Pager page={34} pageSize={25} total={830} onChange={() => {}} />;
 
 /* ---------- what a person does with a list ---------- */
@@ -193,11 +194,17 @@ export const ExportDialog: Sample = ({ t }) => {
   );
 };
 
-const exported = (t: Words) => ({ open: true, rows: { page: 25, all: 830 }, columns: [{ id: 'code', title: t('الطلب', 'Order') }, { id: 'total', title: t('الإجمالي', 'Total') }], shown: ['code', 'total'], onClose: () => {} });
 /** The file takes long. The person can stop it. */
-export const ExportSlow: Sample = ({ t }) => <Panels.ExportDialog {...exported(t)} onExport={() => new Promise(() => {})} />;
+export const ExportSlow: Sample = ({ t }) => (
+  <Panels.ExportDialog open onClose={() => {}} rows={{ page: 25, all: 830 }} columns={[{ id: 'code', title: t('الطلب', 'Order') }, { id: 'total', title: t('الإجمالي', 'Total') }]} shown={['code', 'total']}
+    onExport={() => new Promise(() => {})} />
+);
+
 /** The reason is shown, and what was chosen stays. */
-export const ExportFails: Sample = ({ t }) => <Panels.ExportDialog {...exported(t)} onExport={() => Promise.reject(new Error(t('الخادم لا يرد الآن.', 'The server does not answer now.')))} />;
+export const ExportFails: Sample = ({ t }) => (
+  <Panels.ExportDialog open onClose={() => {}} rows={{ page: 25, all: 830 }} columns={[{ id: 'code', title: t('الطلب', 'Order') }, { id: 'total', title: t('الإجمالي', 'Total') }]} shown={['code', 'total']}
+    onExport={() => Promise.reject(new Error(t('الخادم لا يرد الآن.', 'The server does not answer now.')))} />
+);
 
 export const ExportButton: Sample = ({ t }) => {
   const props = () => ({
