@@ -1,6 +1,7 @@
 import { EntityGrid, omitAllGridPersistenceFlags, type GridPersistenceFlags, type ListRequest, type SettingStorage, type ToolButton } from '@serenity-is/corelib';
 import { FrozenLayout, type Column, type GridOptions } from '@serenity-is/sleekgrid';
 import { groupRows, type RowGroup } from './grid/groups.ts';
+import { reachCells } from './grid/reach.ts';
 
 /** Decided when the page opens: a phone that is turned keeps its cards. */
 const isPhone = matchMedia('(max-width: 767px)').matches;
@@ -25,6 +26,8 @@ export interface ListLayout {
   content: string | null;
   keep: (content: string | null) => void;
 }
+/* The framework offers this to a view that uses an answer in another way, but its type is another one. */
+interface Answered { applyResponse(answer: { Entities?: unknown[]; TotalCount?: number; Skip?: number; Take?: number }): boolean | void }
 interface KeptLayout { columns?: unknown; cards?: boolean }
 
 /**
@@ -122,6 +125,7 @@ export abstract class ListGrid<Item, Filters, Options extends { filters: Filters
   }
   protected override afterInit() {
     super.afterInit();
+    if (this.slickGrid.getOptions().enableCellNavigation) reachCells(this.slickGrid);
     /* A list without pages has no number of rows that the reader chose. */
     if (!this.usePager()) return;
     let known = this.view.getPagingInfo().rowsPerPage;
@@ -131,6 +135,15 @@ export abstract class ListGrid<Item, Filters, Options extends { filters: Filters
       known = rowsPerPage;
       localStorage.setItem(PAGE_SIZE, String(rowsPerPage));
     });
+    /* When the last rows of the last page are gone, the page before it is the last one. The framework would show an empty one. */
+    const view = this.view as unknown as Answered;
+    const apply = view.applyResponse.bind(view);
+    view.applyResponse = answer => {
+      if (answer.Entities?.length || !answer.TotalCount || !answer.Skip) return apply(answer);
+      this.view.seekToPage = Math.ceil(answer.TotalCount / (answer.Take || known));
+      this.view.populate();
+      return false;
+    };
   }
 
   /** The name under which conditions know what a column shows. */

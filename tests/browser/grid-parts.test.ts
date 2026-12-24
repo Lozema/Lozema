@@ -30,7 +30,7 @@ afterAll(async () => {
 });
 
 type Lang = 'ar' | 'en';
-interface Setup { lang?: Lang; content?: string | null; details?: boolean; chosen?: boolean; keys?: boolean; footer?: boolean; failing?: boolean; rows?: number; touch?: boolean }
+interface Setup { lang?: Lang; content?: string | null; details?: boolean; chosen?: boolean; keys?: boolean; footer?: boolean; failing?: boolean; wide?: boolean; rows?: number; touch?: boolean }
 const both = describe.concurrent.each(['ar', 'en'] as const);
 const W = {
   ar: { details: 'تفاصيل', loading: 'جارٍ تحميل التفاصيل', again: 'إعادة المحاولة', choose: 'اختيار', failed: 'تعذّر تحميل القائمة' },
@@ -38,17 +38,20 @@ const W = {
 };
 
 /** `failing` makes the server refuse the list. */
-async function open({ lang = 'en', content = null, details = false, chosen = false, keys = false, footer = false, failing = false, rows = 60, touch = false }: Setup = {}) {
+async function open({ lang = 'en', content = null, details = false, chosen = false, keys = false, footer = false, failing = false, wide = false, rows = 60, touch = false }: Setup = {}) {
   const url = `/parts-${lang}`;
   const html = scenes(ROOT).find(one => one.name === 'bridge-fields')!.html(lang).replace('data-part="fields"', 'data-part=""');
   server.pages.set(url, `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-lz-theme="haly"><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-grid-panels.css">${html}</html>`);
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, hasTouch: touch });
-  const state = { isFailing: failing };
+  const state = { isFailing: failing, rows, isSlow: false, asked: [] as string[] };
   await page.route('**/Demo/Order/List', async route => {
     if (state.isFailing) return route.fulfill({ status: 500, contentType: 'application/json', body: '{"Error":{"Message":"No room"}}' });
-    const { Skip = 0, Take = 20 } = route.request().postDataJSON() as { Skip?: number; Take?: number };
-    const Entities = Array.from({ length: Math.max(0, Math.min(Take, rows - Skip)) }, (_, at) => Skip + at + 1).map(id => ({ id, code: `LZ-${id}`, customer: `Customer ${id}`, status: 'New', total: id * 10 }));
-    return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ Entities, TotalCount: rows, Skip, Take }) });
+    const { Skip = 0, Take = 20, ContainsText: text = '' } = route.request().postDataJSON() as { Skip?: number; Take?: number; ContainsText?: string };
+    state.asked.push(text);
+    if (state.isSlow) await new Promise(done => { setTimeout(done, text === 'old' ? 900 : 100); });
+    const Entities = Array.from({ length: Math.max(0, Math.min(Take, state.rows - Skip)) }, (_, at) => Skip + at + 1).map(id => ({ id, code: `LZ-${id}`, customer: `Customer ${text || id}`, status: 'New', total: id * 10 }));
+    /* The list may have asked something else in the meantime. */
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ Entities, TotalCount: state.rows, Skip, Take }) }).catch(() => {});
   });
   await page.goto(server.url + url);
   await page.addScriptTag({ content: script });
@@ -60,11 +63,11 @@ async function open({ lang = 'en', content = null, details = false, chosen = fal
       getIdProperty() { return 'id'; }
       getService() { return 'Demo/Order'; }
       getInitialTitle() { return 'Orders'; }
-      toRequest() { return {}; }
+      toRequest(filters: { q?: string }) { return filters.q ? { ContainsText: filters.q } : {}; }
       phoneLines() { return [['code', 'status']]; }
       getSlickOptions() { return { ...super.getSlickOptions(), enableCellNavigation: setup.keys, showFooterRow: setup.footer }; }
       createColumns() {
-        const columns = [['code', 220], ['customer', 420], ['status', 300], ['total', 400]].map(([field, width]) => ({ id: field, field, name: `Name of ${field}`, width, minWidth: 100, sortable: true, ...(field === 'code' ? { togglable: false } : {}) }));
+        const columns = [['code', 220], ['customer', 420], ['status', 300], ['total', 400], ...(setup.wide ? ['city', 'country', 'phone', 'seller', 'note', 'source'].map(field => [field, 200] as const) : [])].map(([field, width]) => ({ id: field, field, name: `Name of ${field}`, width, minWidth: 100, sortable: true, ...(field === 'code' ? { togglable: false } : {}) }));
         return setup.chosen ? [parts.GridRowSelectionMixin.createSelectColumn({ width: 44, nameFormat: () => 'All' }), ...columns] : columns;
       }
       getViewOptions() { return { ...super.getViewOptions(), rowsPerPage: 20 }; }
@@ -88,7 +91,7 @@ async function open({ lang = 'en', content = null, details = false, chosen = fal
     });
     if (setup.failing) parts.tellProblem(list);
     list.slickGrid.resizeCanvas();
-  }, { content, details, chosen, keys, footer, failing });
+  }, { content, details, chosen, keys, footer, failing, wide });
   await page.waitForSelector(failing ? '.lz-grid-problem:not([hidden])' : '.slick-row[role] .slick-cell');
   return { page, server: state };
 }
@@ -376,5 +379,56 @@ both('around the rows, %s', lang => {
     await box.getByRole('button', { name: W[lang].again }).click();
     await box.waitFor({ state: 'hidden' });
     is(await page.locator('.slick-row').count()).toBeGreaterThan(5);
+  });
+});
+
+both('a list with pages, %s', lang => {
+  test('goes back one page when the last row of the last page is gone', async ({ expect: is }) => {
+    const { page, server: at } = await open({ lang, rows: 41 });
+    await get(page, 'list.view.setPagingOptions({ page: 3 })');
+    await is.poll(() => page.locator('.slick-row').count()).toBe(1);
+    at.rows = 40;
+    await get(page, 'list.refresh()');
+    await page.getByText('LZ-21', { exact: true }).waitFor();
+    is(await page.locator('.slick-pg-current').inputValue()).toBe('2');
+  });
+
+  test('never shows an old answer that comes after a newer one', async ({ expect: is }) => {
+    const { page, server: at } = await open({ lang });
+    at.isSlow = true;
+    await get(page, `list.filterBy({ q: 'old' })`);
+    await is.poll(() => at.asked.at(-1)).toBe('old');
+    await get(page, `list.filterBy({ q: 'new' })`);
+    await page.getByText('Customer new').first().waitFor();
+    await page.waitForTimeout(1200);
+    is(await page.getByText('Customer old').count()).toBe(0);
+    is(at.asked.slice(-2)).toEqual(['old', 'new']);
+  });
+
+  test('ten columns and 500 rows are reached with the keys, and only the list scrolls sideways', async ({ expect: is }) => {
+    const { page } = await open({ lang, rows: 500, keys: true, wide: true });
+    await get(page, 'list.view.setPagingOptions({ page: 1, rowsPerPage: 500 })');
+    await is.poll(() => get(page, 'list.slickGrid.getDataLength()')).toBe(500);
+    is(await page.locator('.slick-header.sg-main .slick-header-column').count()).toBe(10);
+    await page.locator('.slick-row[role] .slick-cell').first().click();
+    const at = () => get<[number, number]>(page, '(({ row, cell }) => [row, cell])(list.slickGrid.getActiveCell())');
+    for (let step = 0; step < 9; step += 1) await page.keyboard.press(lang === 'ar' ? 'ArrowLeft' : 'ArrowRight');
+    is(await at()).toEqual([0, 9]);
+    const box = (await page.locator('.slick-cell.active').boundingBox())!;
+    const list = (await page.locator('.slick-viewport.sg-main.sg-body').boundingBox())!;
+    is(box.x >= list.x - 1 && box.x + box.width <= list.x + list.width + 1).toBe(true);
+    await page.keyboard.press('Home');
+    is(await at()).toEqual([0, 0]);
+    await page.keyboard.press('End');
+    is(await at()).toEqual([0, 9]);
+    await page.keyboard.press('PageDown');
+    is((await at())[0]).toBeGreaterThan(5);
+    await page.keyboard.press('Control+End');
+    is(await at()).toEqual([499, 9]);
+    is(await page.locator('.slick-cell.active').isVisible()).toBe(true);
+    await page.keyboard.press('Control+Home');
+    is(await at()).toEqual([0, 9]);
+    is(await page.evaluate(() => document.activeElement?.classList.contains('active'))).toBe(true);
+    is(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 });
