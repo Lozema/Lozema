@@ -172,6 +172,7 @@ export function Frame({ t, current, side = 'open', sections = true, unread = 3, 
         person={{ name: t('منى أحمد', 'Mona Ahmed'), short: useReader().language === 'ar' ? 'م أ' : 'MA', menu: (
           <>
             <a className="lz-item" href="#account"><Icon name="user" />{t('حسابي', 'My account')}</a>
+            <hr className="lz-menu-line" />
             <button type="button" className="lz-item" data-lz-command="" onClick={() => showToast(t('يرسل هذا الزر طلب POST يُنهي الجلسة', 'This button sends a POST request that ends the session'))}><Icon name="out" />{t('تسجيل الخروج', 'Sign out')}</button>
           </>
         ) }}
