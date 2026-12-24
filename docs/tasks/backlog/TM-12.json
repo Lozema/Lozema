@@ -24,17 +24,22 @@
         "tests/app/tasks-timeline.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-timeline.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+      ],
       "limitations": []
     },
     {
@@ -58,17 +63,22 @@
         "tests/app/tasks-timeline.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-timeline.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+      ],
       "limitations": []
     },
     {
@@ -87,20 +97,26 @@
         "examples/Lozema.Admin/Modules/Tasks/Timeline/"
       ],
       "required_tests": [
-        "tests/dotnet/Lozema.Admin.Tests/TaskScheduleTests.cs"
+        "tests/dotnet/Lozema.Admin.Tests/TaskScheduleTests.cs",
+        "tests/app/tasks-timeline.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-timeline.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+      ],
       "limitations": []
     }
   ]

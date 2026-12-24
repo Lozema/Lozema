@@ -34,6 +34,11 @@
   text-align: start;
   overflow: hidden;
 }
+.lz-event-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .lz-btn.lz-event:hover {
   border-color: currentColor;
 }
@@ -62,6 +67,72 @@
   gap: var(--lozema-space-1);
   min-inline-size: 12rem;
   max-inline-size: 20rem;
+}
+.lz-event-keys {
+  color: var(--lozema-text-muted);
+  font-size: var(--lozema-caption-size);
+}
+.lz-btn.lz-event-planned {
+  border: 1px dashed var(--lozema-border-control);
+  background: none;
+  color: inherit;
+}
+/* What is being moved, where it would come to lie. */
+.lz-btn.lz-event-moved {
+  box-shadow: var(--lozema-shadow);
+  outline: 2px solid var(--lozema-border-focus);
+}
+:is(.lz-month, .lz-agenda, .lz-hours header) li[data-event] {
+  position: relative;
+}
+/* The end of an event, for the mouse. */
+.lz-event-end {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: var(--lozema-space-1-5);
+  cursor: ew-resize;
+}
+.lz-hours-grid .lz-event-end {
+  inset-block-start: auto;
+  inset-inline: 0;
+  inline-size: auto;
+  block-size: var(--lozema-space-1-5);
+  cursor: ns-resize;
+}
+.lz-events-dragged {
+  user-select: none;
+  cursor: grabbing;
+}
+
+/* Days on which nobody works. Their name stands beside the number. */
+.lz-events .lz-day-off {
+  background: var(--lozema-bg-subtle);
+}
+.lz-day-name {
+  color: var(--lozema-text-muted);
+  font-size: var(--lozema-caption-size);
+}
+.lz-events [data-day] {
+  position: relative;
+}
+.lz-btn.lz-day-add {
+  position: absolute;
+  inset-block-start: var(--lozema-space-1);
+  inset-inline-end: var(--lozema-space-1);
+}
+@media (hover: none) {
+  .lz-event-keys {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .lz-btn.lz-day-add {
+    opacity: 0;
+  }
+  [data-day]:is(:hover, :focus-within) .lz-day-add {
+    opacity: 1;
+  }
 }
 
 .lz-month-day {
@@ -106,6 +177,8 @@
   vertical-align: top;
 }
 .lz-month th {
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding-inline: calc(var(--lozema-space-1) + var(--lozema-space-1-5));
 }
 .lz-month :is(th, td):last-child {
@@ -140,7 +213,7 @@
     padding-inline: 0;
     text-align: center;
   }
-  .lz-month td > ul {
+  .lz-month td > :is(ul, .lz-day-add, .lz-day-name) {
     display: none;
   }
   .lz-month-day {
@@ -264,9 +337,6 @@
 .lz-agenda > li:last-child {
   border: 0;
 }
-.lz-agenda > li > .lz-month-day {
-  justify-self: start;
-}
 .lz-agenda > li > ul {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -296,7 +366,7 @@
     background: none;
     color: inherit;
   }
-  .lz-events-head > :not(h2) {
+  .lz-events :is(.lz-events-head > :not(h2), .lz-day-add, .lz-event-end) {
     display: none;
   }
   /* Seven days with their hours do not fit a sheet, so the events of each day stand below its name. */

@@ -1,6 +1,7 @@
 using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
+using Lozema.Admin.Dashboard;
 using Lozema.Admin.Inventory;
 using Lozema.Admin.Jobs;
 using Lozema.Admin.Notices;
@@ -48,10 +49,10 @@ public static class ModuleStates
     public static readonly LocalText Appearance = "المظهر";
     public static readonly LocalText AppearanceNote = "يعمل: السمات والداكن مع الجهاز والتباين العالي وكثافة الجداول وتخطيط صفحة المنتج.";
     public static readonly LocalText Dashboard = "لوحة المعلومات";
-    public static readonly LocalText DashboardNote = "الأرقام والرسم البياني للمبيعات وأحدث الطلبات وأعلى الفئات والمنتجات التي تحتاج توريدًا حقيقية.";
+    public static readonly LocalText DashboardNote = "الأرقام والرسم البياني للمبيعات وأحدث الطلبات وأعلى الفئات والمنتجات التي تحتاج توريدًا والمهام حقيقية.";
     public static readonly LocalText Products = "المنتجات";
     public static readonly LocalText Tasks = "إدارة المهام";
-    public static readonly LocalText TasksNote = "تعمل النظرة العامة وصفحة مهامي وصفحة المهمة وإضافة مهمة من أي صفحة. بقية الصفحات قيد البناء.";
+    public static readonly LocalText TasksNote = "تعمل النظرة العامة ومهامي والمهمة وتسجيل الوقت والتقويم والمخطط الزمني والموافقات والقواعد التلقائية والمشاريع والفرق والقوالب والتقارير والإعدادات. القوائم واللوحة قيد البناء.";
     public static readonly LocalText Orders = "الطلبات";
     public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها والتصدير والاستيراد من Excel وCSV، على الحاسوب والهاتف.";
     public static readonly LocalText OrdersNote = "تعمل القائمة والتصدير وخطوات الطلب بحجز المخزون والشحن والإلغاء والمرتجعات كليًا أو جزئيًا. يُكتب إلى العميل بالبريد إذا كان بريده في الطلب، ولا تخرج رسالة قبل ضبط خادم البريد. تُسجل المدفوعات وطلبات الاسترداد والموافقة عليها هنا، ولا يخرج مال من هنا.";
@@ -82,7 +83,7 @@ public static class ModuleStates
         new(SecondStep, ModuleState.Ready, "~/account/second-factor", SecondStepNote),
         new(Appearance, ModuleState.Ready, "~/account/appearance", AppearanceNote),
         new(NoticeTexts.Title, ModuleState.Ready, "~" + NoticePages.Address, NoticesNote),
-        new(Dashboard, ModuleState.Ready, "~/dashboard", DashboardNote, OrderPermissions.View + "|" + ProductPermissions.View),
+        new(Dashboard, ModuleState.Ready, "~/dashboard", DashboardNote, DashboardBoards.View),
         new(Products, ModuleState.Ready, "~/products", ProductsNote, ProductPermissions.View),
         new(ProductPage, ModuleState.Incomplete, "~/products/new", ProductPageNote, ProductPermissions.Edit + "&" + ProductPermissions.Price),
         new(Tasks, ModuleState.Incomplete, TaskPages.Overview, TasksNote, TaskPermissions.View),

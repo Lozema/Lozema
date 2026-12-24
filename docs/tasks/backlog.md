@@ -214,16 +214,16 @@ Workstream 3.
 
 Page of all projects as list and cards, with folders, filters, views and the archive.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-04.1, TM-02.3
 - **Done when:**
   - Folders can be added, renamed, ordered and removed by those with the right
   - A project shows progress, dates, manager and open tasks, counted from what the reader sees
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Projects/`
 - **Tests:** `tests/app/tasks-projects.test.ts`, `tests/dotnet/Lozema.Admin.Tests/TaskProjectTests.cs`
-- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
-- **Evidence:** `TaskProjectTests.cs`: folders, filters and numbers that count what the reader sees, on PostgreSQL 18, 2026-12-24
-- **Limits:** Server side only, the page follows
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191)
+- **Evidence:** `TaskProjectTests.cs`: folders, filters and numbers that count what the reader sees, on PostgreSQL 18, 2026-12-24; `tasks-projects.test.ts`: folder, search, a new project and its page, cards and saved views, 7 tests in Chromium, 2026-12-24
+- **Limits:** none known
 
 ### TM-03.2 Project page
 
@@ -237,39 +237,39 @@ Overview, tasks, sections, milestones, members and teams, files and activity, in
   - Tags and linked records of a project can be changed
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Projects/`
 - **Tests:** `tests/app/tasks-projects.test.ts`
-- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
-- **Evidence:** `TaskProjectTests.cs`: linked records and activity, on PostgreSQL 18, 2026-12-24
-- **Limits:** Server side only, the page follows; Files of a project come from stream 5, hours from TM-13
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191)
+- **Evidence:** `TaskProjectTests.cs`: linked records and activity, on PostgreSQL 18, 2026-12-24; `tasks-projects.test.ts`: two people save at once, orders connected and taken away, sections and counts, 2026-12-24
+- **Limits:** Files of a project come from stream 5, actual hours from TM-13; Records of other modules than orders and products are connected by the service only
 
 ### TM-03.3 Copy, archive and restore a project
 
 Make a new project from another, put a project away and bring it back, from the page.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-03.2
 - **Done when:**
   - A copy takes sections, milestones, members, and tasks when asked, moves the dates by one distance, and takes nothing the person may not see
   - A repeated request makes one copy
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Projects/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskProjectTests.cs`
-- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
-- **Evidence:** `TaskProjectTests.cs`: copies, also a repeated request and 500 tasks, on PostgreSQL 18, 2026-12-24
-- **Limits:** Server side only, the page follows; A copy takes no files and does not ask for working days
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191)
+- **Evidence:** `TaskProjectTests.cs`: copies, also a repeated request and 500 tasks, on PostgreSQL 18, 2026-12-24; `tasks-projects.test.ts`: copy, template, archive and back from the page, 2026-12-24
+- **Limits:** A copy takes no files and does not ask for working days
 
 ### TM-03.4 Team pages
 
 Teams with members and leads, their open work and projects.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-04.1, TM-02.3
 - **Done when:**
   - Members come from the people of the application, no second list of people
   - Somebody without the right sees teams and cannot change them
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Teams/`
-- **Tests:** `tests/app/tasks-teams.test.ts`
-- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
-- **Evidence:** `TaskProjectTests.cs`: the work of a team, on PostgreSQL 18, 2026-12-24
-- **Limits:** Server side only, the page follows
+- **Tests:** `tests/app/tasks-teams-templates.test.ts`
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191)
+- **Evidence:** `TaskProjectTests.cs`: the work of a team, on PostgreSQL 18, 2026-12-24; `tasks-teams-templates.test.ts`: 2026-12-24
+- **Limits:** none known
 
 ## TM-04 My tasks and quick creation
 
@@ -279,7 +279,7 @@ Workstream 1.
 
 Menu group "Task Management", the typed client of the services, and the small parts that every page of the tasks uses: status, priority, person, due day.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.1, TM-02.2
 - **Done when:**
   - Somebody without the right sees no menu group
@@ -295,7 +295,7 @@ Menu group "Task Management", the typed client of the services, and the small pa
 
 A button in the header, a key and a command open one small form over the page that is open.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-04.1
 - **Done when:**
   - Only the title is needed; other fields are shown on request
@@ -312,7 +312,7 @@ A button in the header, a key and a command open one small form over the page th
 
 The fifteen views of the order, with sections that fold, own order and several at once.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-04.1
 - **Done when:**
   - Today, overdue, tomorrow, this week, upcoming, without a date, assigned, created, delegated, watching, waiting for my approval, blocked, completed, favorites and last seen
@@ -328,7 +328,7 @@ The fifteen views of the order, with sections that fold, own order and several a
 
 Favorites, own order, last seen and muted, for each person.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-02.1
 - **Done when:**
   - Nobody sees the marks of another person
@@ -343,7 +343,7 @@ Favorites, own order, last seen and muted, for each person.
 
 What is due, what is new and how projects stand, for the person who looks.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-04.3
 - **Done when:**
   - Each number opens the list it counts, with the same number
@@ -361,7 +361,7 @@ Workstream 1.
 
 The task opens in a panel at the side, can be read and edited there, and the list keeps its place.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-04.1
 - **Done when:**
   - Each field is saved with the version; a conflict shows both values and loses nothing
@@ -377,7 +377,7 @@ The task opens in a panel at the side, can be read and edited there, and the lis
 
 Page of one task with tabs for overview, subtasks, checklist, comments, files, dependencies, time, approvals, records and activity.
 
-- **State:** Built, not merged. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-05.1
 - **Done when:**
   - Tabbed at first, then what the person chose
@@ -393,7 +393,7 @@ Page of one task with tabs for overview, subtasks, checklist, comments, files, d
 
 A small card for a number such as T-1042, opened by pointer and keyboard.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-05.1
 - **Done when:**
   - A task that the reader may not see gives nothing but the number
@@ -407,7 +407,7 @@ A small card for a number such as T-1042, opened by pointer and keyboard.
 
 Editor of the component library for the description, cleaned by the server.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-05.1, TM-01.3
 - **Done when:**
   - A stored script never runs, in any view
@@ -422,7 +422,7 @@ Editor of the component library for the description, cleaned by the server.
 
 History of the task in words, in pages.
 
-- **State:** Built, not merged. **Size:** S
+- **State:** Merged. **Size:** S
 - **Depends on:** TM-05.1, TM-02.4
 - **Done when:**
   - Every kind of event has a sentence in both languages
@@ -585,60 +585,60 @@ Workstream 4.
 
 Add, order, make a task a subtask, make it independent again.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-05.1
 - **Done when:**
   - Each has its own people, dates and priority
   - A tree of 1,000 tasks opens inside the budget
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Subtasks/`
 - **Tests:** `tests/app/tasks-subtasks.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
+- **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
 - **Limits:** none known
 
 ### TM-08.2 Rules for the task above
 
 Progress from the subtasks or by hand, and what happens when somebody completes a task with open subtasks: allow, warn or refuse.
 
-- **State:** Planned. **Size:** M
+- **State:** In progress. **Size:** M
 - **Depends on:** TM-08.1
 - **Done when:**
   - The rule is a setting of the project
   - Automation and bulk changes follow the same rule
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Subtasks/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSubtaskTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
+- **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24
+- **Limits:** The page of a project does not show the rule yet, only the settings of the company
 
 ### TM-08.3 Checklists
 
 Points with a person, required points, and ready lists.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - A task with an open required point cannot be completed
   - A list can be saved and used again
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Checklists/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskChecklistTests.cs`, `tests/app/tasks-subtasks.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
+- **Evidence:** Server: `TaskChecklistTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
 - **Limits:** none known
 
 ### TM-08.4 Dependencies
 
 Four kinds with a distance in days, before or after.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - Every circle is refused, also when two people build it at the same time
   - Somebody sees that a task waits for something hidden, never its title
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Dependencies/`
-- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskDependencyTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskDependencyTests.cs`, `tests/app/tasks-subtasks.test.ts`
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
+- **Evidence:** Server: `TaskDependencyTests.cs`, 6 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
 - **Limits:** none known
 
 ## TM-09 Comments and files
@@ -649,7 +649,7 @@ Workstream 5.
 
 Formatted comments with answers, mentions, reactions, pinning, editing with its history, and internal notes.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-02.4, TM-01.3
 - **Done when:**
   - Only people who see the task can be mentioned
@@ -657,15 +657,15 @@ Formatted comments with answers, mentions, reactions, pinning, editing with its 
   - Removing leaves a trace without the words
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Comments/`, `docs/tasks/comments-files.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskCommentTests.cs`, `tests/app/tasks-comments.test.ts`
-- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
-- **Evidence:** `TaskCommentTests.cs`: 11 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** No page yet
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189)
+- **Evidence:** `TaskCommentTests.cs`: 11 tests on PostgreSQL 18, 2026-12-24; `tests/app/tasks-comments.test.ts`: naming a person, answer, reaction, edit with its history and removal, in Arabic and English, 2026-12-24
+- **Limits:** none known
 
 ### TM-09.2 Files
 
 Several at once, by dragging and from the clipboard, with preview of pictures and PDF.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-02.4
 - **Done when:**
   - Every download asks the rights of that moment; no address works for others
@@ -673,23 +673,23 @@ Several at once, by dragging and from the clipboard, with preview of pictures an
   - Names and bytes of a file cannot run anything in the browser
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Files/`, `docs/tasks/comments-files.md`, `examples/Lozema.Admin/Host/Files/FileScanner.cs`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`, `tests/app/tasks-files.test.ts`
-- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
-- **Evidence:** `TaskFileTests.cs`: 5 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** No page yet; Without ClamAV on the server only pictures are accepted; never tried with ClamAV itself
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189)
+- **Evidence:** `TaskFileTests.cs`: 5 tests on PostgreSQL 18, 2026-12-24; `tests/app/tasks-files.test.ts`: sent, shown, in a comment, refused by content, removed, 2026-12-24
+- **Limits:** Without ClamAV on the server only pictures are accepted; never tried with ClamAV itself
 
 ### TM-09.3 Read marks
 
 What is new since the last visit.
 
-- **State:** In progress. **Size:** S
+- **State:** Built, not merged. **Size:** S
 - **Depends on:** TM-09.1
 - **Done when:**
   - Only the person sees what they have read
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Comments/`, `docs/tasks/comments-files.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskCommentTests.cs`
-- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
-- **Evidence:** `TaskCommentTests.What_is_new_is_counted_for_each_person_alone`, 2026-12-24
-- **Limits:** No page yet
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189)
+- **Evidence:** `TaskCommentTests.What_is_new_is_counted_for_each_person_alone`, 2026-12-24; `tests/app/tasks-comments.test.ts`: the other person sees the comment as new, 2026-12-24
+- **Limits:** none known
 
 ## TM-10 Notices and reminders
 
@@ -699,7 +699,7 @@ Workstream 5.
 
 Twelve events of the order, to those who are concerned and still see the task.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - Nobody is told about what they did themselves
@@ -707,39 +707,39 @@ Twelve events of the order, to those who are concerned and still see the task.
   - Access is asked again when the notice is read
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Notices/`, `docs/tasks/notices.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskNoticeTests.cs`
-- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189)
 - **Evidence:** `TaskNoticeTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** The notice about a completed dependency comes with TM-11
+- **Limits:** The notice about a completed dependency comes when TM-11 is joined
 
 ### TM-10.2 Reminders
 
 At, before and after the due day, own times, repeated while overdue, put off, and to a manager when set.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-10.1
 - **Done when:**
   - A job that runs twice, or on two servers, reminds once
   - Days are those of the person
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Reminders/`, `docs/tasks/notices.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReminderTests.cs`
-- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
-- **Evidence:** `TaskReminderTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** No page yet; Letters of the job have no link
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189)
+- **Evidence:** `TaskReminderTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24; `tests/app/tasks-notices.test.ts`: own reminders on the page of a task, 2026-12-24
+- **Limits:** Letters of the job have no link
 
 ### TM-10.3 Choices of a person
 
 Each event on or off, daily and weekly summary, quiet hours, muted tasks.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-10.1
 - **Done when:**
   - Notices during quiet hours come afterwards, together
   - Without a mail server everything inside works
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Notices/`, `docs/tasks/notices.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskNoticeTests.cs`, `tests/app/tasks-notices.test.ts`
-- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
-- **Evidence:** `TaskNoticeTests.cs`: quiet hours, mute and choices, 2026-12-24
-- **Limits:** No page yet
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189)
+- **Evidence:** `TaskNoticeTests.cs`: quiet hours, mute and choices, 2026-12-24; `tests/app/tasks-notices.test.ts`: quiet hours chosen and taken back on `/account/notices/tasks`, 2026-12-24
+- **Limits:** none known
 
 ## TM-11 Calendar and recurrence
 
@@ -749,22 +749,22 @@ Workstream 4.
 
 Work days, holidays and first day of the week of the company.
 
-- **State:** Planned. **Size:** S
+- **State:** Built, not merged. **Size:** S
 - **Depends on:** TM-02.1
 - **Done when:**
   - Friday and Saturday can be the weekend
   - Used by calendar, Gantt, recurrence and workload alike
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/WorkDays/`
-- **Tests:** `tests/dotnet/Lozema.Admin.Tests/WorkDayTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Tests:** `tests/dotnet/Lozema.Admin.Tests/WorkDayTests.cs`, `tests/app/tasks-company.test.ts`
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
+- **Evidence:** Server: `WorkDayTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24; Settings: `tasks-company.test.ts` in Chromium, a holiday is added on /tasks/settings and stored, 2026-12-24
 - **Limits:** none known
 
 ### TM-11.2 Calendar page
 
 Day, week, month and agenda, for a person, a team or a project, with tasks without a date beside it.
 
-- **State:** Planned. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-04.1, TM-11.1
 - **Done when:**
   - Drag, stretch and create on a day, each also by keyboard
@@ -772,24 +772,24 @@ Day, week, month and agenda, for a person, a team or a project, with tasks witho
   - A phone gets the agenda first
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Calendar/`
 - **Tests:** `tests/app/tasks-calendar.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
+- **Evidence:** Server: `TaskCalendarTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-calendar.test.ts`, 9 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
 - **Limits:** none known
 
 ### TM-11.3 Recurring tasks
 
 All rules of the order, with exceptions, pause, end and count.
 
-- **State:** Planned. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-11.1, TM-02.4
 - **Done when:**
   - Month ends, leap years and clock changes are tested
   - Two jobs at the same time make one task
   - Change of one, of the following and of all
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Recurrence/`
-- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskRecurrenceTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskRecurrenceTests.cs`, `tests/app/tasks-subtasks.test.ts`
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
+- **Evidence:** Server: `TaskRecurrenceTests.cs`, 13 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
 - **Limits:** none known
 
 ## TM-12 Gantt and timeline
@@ -800,7 +800,7 @@ Workstream 4.
 
 Own component without a paid part: bars, hierarchy, milestones, progress, today, four scales.
 
-- **State:** Planned. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-04.1, TM-11.1
 - **Done when:**
   - 500 rows scroll inside the budget, more are loaded by the server
@@ -808,38 +808,38 @@ Own component without a paid part: bars, hierarchy, milestones, progress, today,
   - A list stands beside it for keyboard, screen reader and phone
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Timeline/`
 - **Tests:** `tests/app/tasks-timeline.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
+- **Evidence:** Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-timeline.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
 - **Limits:** none known
 
 ### TM-12.2 Dependencies and new dates
 
 Lines, dragging and stretching, and a preview of what moves with it.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-12.1, TM-08.4
 - **Done when:**
   - No other task moves before the person has confirmed the list of changes
   - Tasks that the person may not change are named without their title when hidden
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Timeline/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskScheduleTests.cs`, `tests/app/tasks-timeline.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
+- **Evidence:** Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-timeline.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
 - **Limits:** none known
 
 ### TM-12.3 Critical path and baseline
 
 Calculate which tasks decide the end of the project, and compare with dates that were kept earlier.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-12.2
 - **Done when:**
   - The path is right for all four kinds of dependencies, checked against examples worked out by hand
   - A baseline is kept and compared
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Timeline/`
-- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskScheduleTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskScheduleTests.cs`, `tests/app/tasks-timeline.test.ts`
+- **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
+- **Evidence:** Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-timeline.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
 - **Limits:** none known
 
 ## TM-13 Time and workload
@@ -850,7 +850,7 @@ Workstream 1.
 
 Start, pause, go on and stop, kept by the server; entries by hand; with or without a bill.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - One running timer for each person, refused by the database
@@ -858,23 +858,23 @@ Start, pause, go on and stop, kept by the server; entries by hand; with or witho
   - Every change of an entry is in the audit log
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Time/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTimeTests.cs`, `tests/app/tasks-time.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#188](https://github.com/ornev-tech/Lozema/pull/188)
+- **Evidence:** `TaskTimeTests.cs`: 10 tests on PostgreSQL 18, 2026-12-24; `tasks-time.test.ts`: 2 tests in Chromium, 2026-12-24; `hours.test.ts`: reading and adding up hours
+- **Limits:** A timer over midnight counts for the day on which it began
 
 ### TM-13.2 Time sheets
 
 Day and week of a person, handing in, approval and correction.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-13.1
 - **Done when:**
   - An approved entry changes only with the right to it
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Time/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTimeTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#188](https://github.com/ornev-tech/Lozema/pull/188)
+- **Evidence:** `TaskTimeTests.cs` and `tasks-time.test.ts`, 2026-12-24
+- **Limits:** Handing in tells the reviewer nothing by notice
 
 ### TM-13.3 Workload
 
@@ -890,7 +890,7 @@ Planned work of each person against their hours.
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskWorkloadTests.cs`
 - **Pull request:** none yet
 - **Evidence:** none yet
-- **Limits:** none known
+- **Limits:** Paused by the owner on 2026-12-24. The page is built and tested outside the repository, see paused.md
 
 ## TM-14 Approvals and delegation
 
@@ -900,7 +900,7 @@ Workstream 5.
 
 Ask, approve, refuse, ask for changes; one after the other or all at once; needed before completion when the status says so.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-02.4
 - **Done when:**
   - The contract does not know tasks, so other modules can use it
@@ -908,23 +908,23 @@ Ask, approve, refuse, ask for changes; one after the other or all at once; neede
   - The history names who acted and for whom
 - **Source:** `examples/Lozema.Admin/Modules/Approvals/`, `examples/Lozema.Admin/Modules/Tasks/Approvals/`, `docs/tasks/approvals.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`, `tests/app/tasks-approvals.test.ts`
-- **Pull request:** none yet
-- **Evidence:** `ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** No page yet
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189)
+- **Evidence:** `ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24; `tests/app/tasks-approvals.test.ts`: asked on the task, refused with a reason on `/approvals`, 2026-12-24
+- **Limits:** none known
 
 ### TM-14.2 Stand-in
 
 Somebody else decides during an absence.
 
-- **State:** In progress. **Size:** S
+- **State:** Built, not merged. **Size:** S
 - **Depends on:** TM-14.1
 - **Done when:**
   - It begins and ends by itself, and gives no other right
 - **Source:** `examples/Lozema.Admin/Modules/Approvals/`, `docs/tasks/approvals.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`
-- **Pull request:** none yet
-- **Evidence:** `ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** No page yet
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181), [#189](https://github.com/ornev-tech/Lozema/pull/189)
+- **Evidence:** `ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24; `tests/app/tasks-approvals.test.ts`: a stand-in begins and ends on `/approvals`, 2026-12-24
+- **Limits:** none known
 
 ## TM-15 Automation
 
@@ -934,7 +934,7 @@ Workstream 5.
 
 Eleven triggers, conditions and ten actions, run by a job.
 
-- **State:** In progress. **Size:** L
+- **State:** Merged. **Size:** L
 - **Depends on:** TM-02.4, TM-09.1, TM-10.1, TM-14.1
 - **Done when:**
   - A rule acts with the rights of its owner and stops when they lose them
@@ -942,7 +942,7 @@ Eleven triggers, conditions and ten actions, run by a job.
   - No script and no message to the outside
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Automation/`, `docs/tasks/automation.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskAutomationTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
 - **Evidence:** `TaskAutomationTests.cs`: 8 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
@@ -950,14 +950,14 @@ Eleven triggers, conditions and ten actions, run by a job.
 
 List, editor, ready rules, trial run and history.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-15.1, TM-04.1
 - **Done when:**
   - A trial changes nothing and says what would happen
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Automation/`
 - **Tests:** `tests/app/tasks-automation.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
+- **Pull request:** [#189](https://github.com/ornev-tech/Lozema/pull/189)
+- **Evidence:** `tests/app/tasks-automation.test.ts`: written, tried without a change, saved, ran, changed, stopped and deleted, 2026-12-24
 - **Limits:** none known
 
 ## TM-16 Tasks of every business record
@@ -968,7 +968,7 @@ Workstream 1.
 
 Providers for products and orders, links in both directions.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.1
 - **Done when:**
   - An unknown kind and a record that the person may not see get the same answer
@@ -983,7 +983,7 @@ Providers for products and orders, links in both directions.
 
 Open and overdue tasks of a record, a new one, a link to an existing one, on products, orders, returns and refunds.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-16.1, TM-04.2, TM-05.1
 - **Done when:**
   - One line of code adds it to a page
@@ -991,24 +991,24 @@ Open and overdue tasks of a record, a new one, a link to an existing one, on pro
   - From the task back to the record
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Records/`
 - **Tests:** `tests/app/tasks-records.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#188](https://github.com/ornev-tech/Lozema/pull/188)
+- **Evidence:** `tasks-records.test.ts`: 3 tests in Chromium, 2026-12-24; `TaskTests.cs`: a refund opens where the person may go
+- **Limits:** A return has no page and no kind of its own, its tasks belong to the order
 
 ### TM-16.3 Modules of the module kit
 
 The same for a module in a package.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-16.1
 - **Done when:**
   - A module that runs apart gives its records through data only
   - A working example is built by the tests
-- **Source:** `docs/tasks/integration.md`, `examples/modules/`
+- **Source:** `examples/Lozema.Admin/Modules/Tasks/Records/ModuleRecords.cs`, `src/Lozema.Modules/`, `examples/modules/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/ModuleTests.cs`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#188](https://github.com/ornev-tech/Lozema/pull/188)
+- **Evidence:** `ModuleTests.cs`: a task belongs to a record of a module, 2026-12-24; `AnnouncementsTests.cs`: 18 runs, inside the application and in a process of its own; `modules.test.ts`: from the announcement to its task and back, in Chromium
+- **Limits:** A module that does not answer is not named on the task
 
 ## TM-17 Dashboard and reports
 
@@ -1025,15 +1025,15 @@ Thirteen parts that a person can add to the dashboard.
   - Styles of the dashboard stay inside 30 KB
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Reports/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReportTests.cs`, `tests/app/dashboard.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** Time and approvals fill with TM-13 and TM-14
+- **Pull request:** [#191](https://github.com/ornev-tech/Lozema/pull/191)
+- **Evidence:** `dashboard.test.ts`: every part, and a number opens the tasks that it counted, in both languages, 2026-12-24; `DashboardTests.cs`: the parts follow the rights, 2026-12-24
+- **Limits:** Twelve of thirteen parts: estimated against actual time waits for TM-13; Styles of the dashboard were above 30 KB before, see limitations.md
 
 ### TM-17.2 Reports
 
 Sixteen reports of the order, each with its formula, filters, way to the tasks and export.
 
-- **State:** Planned. **Size:** L
+- **State:** In progress. **Size:** L
 - **Depends on:** TM-02.4, TM-13.1, TM-14.1, TM-08.4
 - **Done when:**
   - Every number equals one that is counted by hand from known data
@@ -1041,9 +1041,9 @@ Sixteen reports of the order, each with its formula, filters, way to the tasks a
   - Every formula is in the document and on the page
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Reports/`, `docs/tasks/metrics.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReportTests.cs`, `tests/app/tasks-reports.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#191](https://github.com/ornev-tech/Lozema/pull/191)
+- **Evidence:** `TaskReportTests.cs`: 9 tests, numbers counted by hand, rights, export, on PostgreSQL 18, 2026-12-24; `tasks-reports.test.ts`: filters, chart, tasks behind a number, file, 2026-12-24
+- **Limits:** Fifteen of sixteen reports: time tracking, with estimated against actual time, waits for TM-13
 
 ## TM-18 Templates and settings
 
@@ -1053,16 +1053,16 @@ Workstream 3.
 
 Own names in two languages, order, steps, needed fields and approval, for each project.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.3
 - **Done when:**
   - A status in use can be taken away only with another in its place
   - The number of tasks before and after is the same
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Settings/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSettingTests.cs`, `tests/app/tasks-settings.test.ts`
-- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
-- **Evidence:** `TaskSettingTests.cs`: 7 tests, the number of tasks before and after is the same, on PostgreSQL 18, 2026-12-24
-- **Limits:** Server side only, the page follows
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191)
+- **Evidence:** `TaskSettingTests.cs`: 7 tests, the number of tasks before and after is the same, on PostgreSQL 18, 2026-12-24; `tasks-settings.test.ts`: 2026-12-24
+- **Limits:** The approval that a status asks for has services and no page yet, see TM-14
 
 ### TM-18.2 Templates
 
@@ -1074,25 +1074,25 @@ Of tasks, projects and checklists.
   - Dates of a template are distances from the beginning
   - A template never holds what its reader may not see
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Templates/`
-- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTemplateTests.cs`, `tests/app/tasks-templates.test.ts`
-- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
-- **Evidence:** `TaskTemplateTests.cs`: 5 tests, on PostgreSQL 18, 2026-12-24
-- **Limits:** Server side only, the page follows; Templates of checklists come with TM-08.3
+- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTemplateTests.cs`, `tests/app/tasks-teams-templates.test.ts`
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191)
+- **Evidence:** `TaskTemplateTests.cs`: 5 tests, on PostgreSQL 18, 2026-12-24; `tasks-teams-templates.test.ts`: 2026-12-24
+- **Limits:** Templates of checklists come with TM-08.3
 
 ### TM-18.3 Own fields and categories
 
 Text, number, date, choice, person and yes or no, for a project or everywhere.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.1
 - **Done when:**
   - They can be filtered, sorted and exported
   - A value of a wrong kind is refused by the server
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Fields/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskFieldTests.cs`
-- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
-- **Evidence:** `TaskFieldTests.cs`: 7 tests, on PostgreSQL 18, 2026-12-24
-- **Limits:** Server side only, the page follows; Not in the typed search and not for groups
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183), [#191](https://github.com/ornev-tech/Lozema/pull/191)
+- **Evidence:** `TaskFieldTests.cs`: 7 tests, on PostgreSQL 18, 2026-12-24; `tasks-settings.test.ts`: own fields of the company and of a project, 2026-12-24
+- **Limits:** Not in the typed search and not for groups
 
 ### TM-18.4 Settings page
 
@@ -1105,9 +1105,9 @@ One page for workflows, categories, own fields, work days, rules for files and f
   - Without the right the page is not in the menu and its services refuse
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Settings/`
 - **Tests:** `tests/app/tasks-settings.test.ts`
-- **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Pull request:** [#191](https://github.com/ornev-tech/Lozema/pull/191)
+- **Evidence:** `tasks-settings.test.ts`: 2026-12-24
+- **Limits:** Work days and the rule for subtasks come with stream 4, files and notices with stream 5
 
 ## TM-19 Speed and accessibility
 

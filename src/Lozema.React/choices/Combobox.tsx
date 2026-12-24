@@ -4,10 +4,9 @@ import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, use
 import { IconButton } from '../actions/Button';
 import { useFieldLink } from '../fields/Field';
 import { Icon } from '../shared/Icon';
-import { useReader, useTexts } from '../shared/reader';
+import { useReader, useTexts, withNumbers } from '../shared/reader';
 import { classes } from '../shared/styles';
 import { usePopover } from '../shared/usePopover';
-import { withNumbers } from '../shared/withNumbers';
 
 export interface ComboItem {
   value: string;

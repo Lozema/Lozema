@@ -17,8 +17,8 @@ public sealed class ProjectRecords(TaskRecords records, ProjectDesk desk, AuditL
     /// <summary>Those that this person may see. Nothing says that there are others. The caller has asked whether the person sees the project.</summary>
     public IReadOnlyList<TaskRecord> OfProject(IDbConnection connection, TaskActor actor, int projectId)
     {
-        var links = connection.Query<Stored>("""SELECT "RecordType", "RecordId" FROM "ProjectRecords" WHERE "ProjectId" = @projectId ORDER BY "InsertDate", "RecordType", "RecordId" """, new { projectId }).ToLookup(link => link.RecordType, link => link.RecordId);
-        return [.. records.Providers.Where(one => links.Contains(one.RecordType)).SelectMany(one => one.Read(connection, actor, [.. links[one.RecordType]]))];
+        var links = connection.Query<Stored>("""SELECT "RecordType", "RecordId" FROM "ProjectRecords" WHERE "ProjectId" = @projectId ORDER BY "InsertDate", "RecordType", "RecordId" """, new { projectId }).GroupBy(link => link.RecordType);
+        return [.. links.SelectMany(group => records.Find(group.Key)?.Read(connection, actor, [.. group.Select(link => link.RecordId)]) ?? [])];
     }
 
     public void Change(IUnitOfWork uow, TaskActor actor, int projectId, string? recordType, string? recordId, bool isLinking)

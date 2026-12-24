@@ -9,6 +9,12 @@ import type { OrderState } from '../Orders/orders.ts';
 import { readOrder, takeStep } from '../Orders/steps.ts';
 import type { PageData, RefundLine } from './refunds.ts';
 
+/* The server writes it only for those who may see tasks. */
+const taskData = document.getElementById('task-data');
+const RecordTasks = lazy(async () => {
+  const [part] = await Promise.all([import('../../Tasks/Records/RecordTasks.tsx'), import(taskData!.dataset['texts']!)]);
+  return part;
+});
 const MoneyDialog = lazy(() => import('../Orders/MoneyDialog.tsx'));
 const text = (key: string) => say(`Site.Refunds.${key}`);
 
@@ -47,6 +53,7 @@ export default function RefundPanel({ id, page, onChange, onClose }: { id: numbe
           </li>
         </ul>
       ) : problem ? null : <Skeleton shape="record" />}
+      {taskData && refund ? <Suspense fallback={<Skeleton />}><RecordTasks type="Sales.Refund" id={String(id)} level="h3" /></Suspense> : null}
       <Suspense>
         {asking && order ? (
           <MoneyDialog asking={asking} methods={page.Payments} usual={order.Payment} onClose={() => setAsking(null)}

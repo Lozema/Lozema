@@ -178,4 +178,59 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     expect(await page.evaluate(() => document.activeElement!.getAttribute('aria-label'))).toBe(lang === 'ar' ? 'مائل' : 'Italic');
     await page.close();
   });
+
+  test('a page that answers late takes no letter away, and can still give another text', async () => {
+    const page = await open('rich-text-late');
+    const note = page.getByRole('textbox', { name: lang === 'ar' ? 'ملاحظة' : 'Note' });
+    await note.click();
+    const letters = lang === 'ar' ? 'المستودعات' : 'Warehouses';
+    /* One letter after the other, each before the page has answered to the one before. */
+    for (const letter of letters) {
+      await write(page, letter);
+      await page.waitForTimeout(30);
+    }
+    await saved(page, `<p dir="auto">${letters}</p>`);
+    expect(await note.textContent()).toBe(letters);
+    await page.getByRole('button', { name: lang === 'ar' ? 'نص جديد' : 'New text' }).click();
+    await saved(page, '');
+    await note.filter({ hasNotText: letters }).waitFor();
+  });
+
+  test('people are named after an @, with the keyboard and the pointer', async () => {
+    const page = await open('rich-text-named');
+    const comment = page.getByRole('textbox', { name: lang === 'ar' ? 'تعليق' : 'Comment' });
+    const list = page.getByRole('listbox', { name: lang === 'ar' ? 'الأشخاص' : 'People' });
+    const named = () => page.locator('[data-text]').getAttribute('data-named');
+    const [sara, salem, mona] = lang === 'ar' ? ['سارة أحمد', 'سالم علي', 'منى حسن'] : ['Sara Ahmed', 'Salem Ali', 'Mona Hassan'];
+    await comment.click();
+    await write(page, '@');
+    await list.waitFor();
+    expect(await list.getByRole('option').count()).toBe(4);
+    /* The focus stays in the text, which names the row that Enter takes. */
+    await page.keyboard.press('ArrowDown');
+    const active = await comment.getAttribute('aria-activedescendant');
+    expect(await page.evaluate(id => document.getElementById(id!)!.textContent, active)).toBe(salem);
+    await page.keyboard.press('Enter');
+    await list.waitFor({ state: 'detached' });
+    await saved(page, `<p dir="auto">@${salem} </p>`);
+    expect(await named()).toBe('salem');
+
+    /* Without the marks of Arabic letters and in any case, as everywhere. */
+    await write(page, lang === 'ar' ? '@مني' : '@MON');
+    await list.getByRole('option', { name: mona }).click();
+    await saved(page, `<p dir="auto">@${salem} @${mona} </p>`);
+    expect(await named()).toBe('salem mona');
+
+    /* Escape closes the list and keeps what is typed, and an address of email opens none. */
+    await write(page, `@${sara!.slice(0, 2)}`);
+    await list.waitFor();
+    await page.keyboard.press('Escape');
+    await list.waitFor({ state: 'detached' });
+    await page.keyboard.press('Enter');
+    await write(page, 'name@example');
+    await saved(page, `<p dir="auto">@${salem} @${mona} @${sara!.slice(0, 2)}</p><p dir="auto">name@example</p>`);
+    expect(await list.count()).toBe(0);
+    expect(await comment.getAttribute('aria-activedescendant')).toBeNull();
+    await page.close();
+  });
 });

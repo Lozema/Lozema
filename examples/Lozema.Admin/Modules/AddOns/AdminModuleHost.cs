@@ -74,6 +74,8 @@ public sealed class ModuleNames(ModuleRuntime modules, ILocalTextRegistry regist
     public static string NameKey(ModuleManifest module) => $"Module.{module?.Id}.Name";
     public static string MenuKey(ModuleManifest module, ModuleMenuLine line) => $"Module.{module?.Id}.Menu.{(line?.Page is { Length: > 0 } page ? page : "start")}";
 
+    public static string RecordKey(ModuleManifest module, ModuleRecordKind kind) => $"Module.{module?.Id}.Record.{kind?.Key}";
+
     public void Follow()
     {
         modules.Changed += Put;
@@ -89,6 +91,8 @@ public sealed class ModuleNames(ModuleRuntime modules, ILocalTextRegistry regist
             Add(NameKey(module), module.Name);
             foreach (var line in module.Menu)
                 Add(MenuKey(module, line), line.Name);
+            foreach (var kind in module.Records)
+                Add(RecordKey(module, kind), kind.Name);
             foreach (var right in module.Rights)
                 Add("Permission." + module.RightName(right.Key), new($"{module.Name.Ar}: {right.Name.Ar}", $"{module.Name.En}: {right.Name.En}"));
         }

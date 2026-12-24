@@ -17,6 +17,15 @@ Made without asking, as the owner wished. Each can be changed later; the last co
 | Progress is written by hand and does not change with the status | A completed task with 40 percent says something true. TM-08.2 adds the calculated way | Setting of the project |
 | Tags are shared by the company | One word for one thing. A list of tags may name only those of visible tasks | Medium |
 | Archive first, remove afterwards | Nothing is lost by one press | Small |
+| Completing a task with open subtasks asks first, until a project says otherwise | It fits most teams, and a rule or a job is not stopped | Setting |
+| Progress of a task with subtasks is the share of completed ones directly under it, worked out for each reader | One number for all would tell about hidden subtasks | Medium |
+| A dependency warns and does not stop anybody from starting or completing | Real work overlaps. "Blocked" shows it | One condition |
+| Distances between tasks are in work days; a milestone stands at the end of its day | As in other planning tools | Medium |
+| New dates push other tasks later, never earlier, and only when a task before them moved | Nobody loses dates that were agreed | Medium |
+| The critical path uses the dates as they are planned | Dates are commitments here, not the earliest possible ones | Medium |
+| An occurrence counts days in the zone of its series | No change of the clocks can move or repeat a day | Large |
+| After a stop of the server the days of the last 31 days are made up for, those of a pause are not | Older ones would only be noise | A number |
+| Dates of several tasks of a series change only through the rule | Otherwise the rule and the tasks say different things | Medium |
 | Reminders follow the zone of the person, then of their device, then of the company, then Africa/Cairo | The owner works from Cairo and the first companies are in Egypt | One constant, and a setting of the company |
 | Morning reminders at 08:00, overdue tasks named once, no summaries at first | Little noise before somebody asks for more | Setting of the person |
 | Managers hear of overdue tasks only after the company turns it on | Reporting on people is a decision of the company | Setting of the company |

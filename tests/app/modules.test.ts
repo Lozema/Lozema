@@ -79,6 +79,22 @@ test('a package is refused, installed, used in both languages, and removed', asy
   await page.getByRole('button', { name: 'حفظ' }).click();
   await page.getByRole('heading', { name: '<img src=x onerror=alert(1)>' }).waitFor();
 
+  /* A task that belongs to it: made below its page, and from the task back to it. The module knows nothing about tasks. */
+  await page.waitForLoadState();
+  await page.getByRole('link', { name: '<img src=x onerror=alert(1)>' }).click();
+  const tasks = page.getByRole('region', { name: 'المهام', exact: true });
+  await tasks.getByText('لا مهام مفتوحة هنا.').waitFor();
+  await tasks.getByRole('button', { name: 'مهمة جديدة' }).click();
+  await page.locator('dialog[open] input').first().fill('ترجمة الإعلان');
+  await page.keyboard.press('Enter');
+  await tasks.getByRole('link', { name: 'ترجمة الإعلان' }).waitFor();
+  await check(page, errors);
+  await page.setViewportSize({ width: 1280, height: 760 });
+  const made = sql<number>(`SELECT "TaskId" FROM "TaskRecords" WHERE "RecordType" = 'example.announcements/announcement'`);
+  await page.goto(`/tasks/${made}#records`);
+  await page.getByRole('link', { name: '<img src=x onerror=alert(1)>' }).click();
+  await tasks.getByRole('link', { name: 'ترجمة الإعلان' }).waitFor();
+
   /* A newer version: what changed, the update, the refusal to lose anything, and the way back. */
   await page.waitForLoadState();
   await page.goto('/modules');
@@ -180,6 +196,16 @@ test('a module that nobody trusts works in a closed frame and reaches nothing ou
   await page.waitForURL('**/m/guest.announcements');
   await frame.getByRole('heading', { name: 'عنوان' }).waitFor();
   expect(sql<number>('SELECT count(*) FROM mod_guest_announcements.announcements')).toBe(1);
+  /* The tasks of a record stand below the frame, where the module cannot reach them. */
+  await frame.getByRole('link', { name: 'عنوان' }).click();
+  await page.waitForURL('**/m/guest.announcements/read?id=1');
+  await page.getByRole('region', { name: 'المهام', exact: true }).getByText('لا مهام مفتوحة هنا.').waitFor();
+  expect(await frame.getByText('لا مهام مفتوحة هنا.').count()).toBe(0);
+  await check(page, errors);
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await frame.getByRole('link', { name: 'كل الإعلانات' }).click();
+  await page.waitForURL('**/m/guest.announcements');
+  await frame.getByRole('heading', { name: 'عنوان' }).waitFor();
   await page.evaluate(() => { document.documentElement.dataset['lzTheme'] = 'azure-dark'; });
   await expect.poll(() => frame.locator('html').getAttribute('data-lz-theme')).toBe('azure-dark');
   expect(errors).toEqual([]);

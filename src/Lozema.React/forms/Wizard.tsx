@@ -3,9 +3,8 @@ import { formatNumber } from '@lozema/core';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../actions/Button';
 import { Icon } from '../shared/Icon';
-import { useReader, useTexts } from '../shared/reader';
+import { useReader, useTexts, withNumbers } from '../shared/reader';
 import { classes } from '../shared/styles';
-import { withNumbers } from '../shared/withNumbers';
 
 export interface WizardStep {
   id: string;

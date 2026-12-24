@@ -217,13 +217,26 @@ public sealed class ModuleTestHost : IAsyncDisposable
         await database.DisposeAsync().ConfigureAwait(false);
     }
 
-    private async Task<ModuleReply> CallAsync(ModuleCallKind kind, string name, TestPerson? person, ModuleRequest request)
+    /// <summary>Records of the module, as the application gets them for somebody.</summary>
+    public Task<IReadOnlyList<ModuleRecord>> RecordsAsync(string kind, TestPerson? person = null, params string[] ids)
+    {
+        person = Known(person);
+        return runtime.RecordsAsync(Manifest.Id, kind, ids, CallerOf(person), person.CompanyId, CancellationToken.None);
+    }
+
+    private ModuleCaller CallerOf(TestPerson person) => new(person.UserId, person.Name, person.Language, Manifest.RightsWith(person.Rights));
+
+    private TestPerson Known(TestPerson? person)
     {
         person ??= new([.. Manifest.Rights.Select(right => right.Key)]);
         var unknown = person.Rights.Except(Manifest.Rights.Select(right => right.Key)).ToList();
-        if (unknown.Count > 0)
-            throw new ArgumentException($"The module has no right {string.Join(", ", unknown)}.", nameof(person));
-        return await runtime.RunAsync(Manifest.Id, new(kind, name, new(person.UserId, person.Name, person.Language, Manifest.RightsWith(person.Rights)), person.CompanyId, request), CancellationToken.None).ConfigureAwait(false)
+        return unknown.Count == 0 ? person : throw new ArgumentException($"The module has no right {string.Join(", ", unknown)}.", nameof(person));
+    }
+
+    private async Task<ModuleReply> CallAsync(ModuleCallKind kind, string name, TestPerson? person, ModuleRequest request)
+    {
+        person = Known(person);
+        return await runtime.RunAsync(Manifest.Id, new(kind, name, CallerOf(person), person.CompanyId, request), CancellationToken.None).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"The module has no {kind} \"{name}\".");
     }
 

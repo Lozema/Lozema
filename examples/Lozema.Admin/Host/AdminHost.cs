@@ -229,6 +229,7 @@ public static class AdminHost
         app.Services.GetRequiredService<ModuleNames>().Follow();
         app.Services.GetRequiredService<UpdateDesk>().NoteCoreAsync(CancellationToken.None).GetAwaiter().GetResult();
         app.Services.GetRequiredService<SavedTexts>().Load();
+        PageTexts.AddTasks(app.Services);
 
         if (app.Configuration.GetValue<bool>("UseForwardedHeaders"))
             app.UseForwardedHeaders();

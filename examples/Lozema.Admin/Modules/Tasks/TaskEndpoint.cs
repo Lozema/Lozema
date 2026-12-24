@@ -70,6 +70,8 @@ public sealed class TaskResponse : ServiceResponse
     /// <summary>The names of everybody in the lists of the task.</summary>
     public required IReadOnlyDictionary<string, string> People { get; init; }
     public required IReadOnlyList<TaskRecord> Records { get; init; }
+    /// <summary>The progress follows from the subtasks, so it cannot be written.</summary>
+    public bool ProgressIsCounted { get; init; }
 }
 
 public sealed class TaskListResponse : ListResponse<TaskRow>, ITaskAnswer
@@ -158,6 +160,7 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         return new()
         {
             Entity = task, Rights = TaskAccess.RightsTo(connection, actor, [request.TaskId])[request.TaskId], People = TaskDesk.NamesOf(connection, TaskLists.PeopleIn(task)), Records = records.OfTask(connection, actor, request.TaskId),
+            ProgressIsCounted = SubtaskRules.IsProgressCounted(connection, actor, request.TaskId),
         };
     }
 

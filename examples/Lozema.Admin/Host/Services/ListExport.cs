@@ -83,13 +83,9 @@ public sealed class ListExport(ITextLocalizer texts, AuditLog log, TimeProvider 
         ArgumentNullException.ThrowIfNull(uow);
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(list);
-        if (request.Format is not (Excel or Csv))
-            throw new ValidationError("InvalidFormat", nameof(request.Format), "Format is xlsx or csv.");
         columns = Wanted(columns, request.Columns);
         var criteria = request.Chosen is null ? request.Criteria : request.Criteria & In(new TRow(), request.Chosen);
-        using (var turn = pace.AttemptAcquire(user.User?.GetIdentifier() ?? ""))
-            if (!turn.IsAcquired)
-                throw new ValidationError("TooOften", null, ExportTexts.TooOften.ToString(texts));
+        Admit(request);
         var zone = ReaderZone.Of(request.TimeZone);
         var found = await list.ListAsync(uow.Connection, new ListRequest
         {
@@ -105,17 +101,40 @@ public sealed class ListExport(ITextLocalizer texts, AuditLog log, TimeProvider 
             throw new ValidationError("TooMany", null, string.Format(CultureInfo.CurrentCulture, ExportTexts.TooMany.ToString(texts), Most.ToString("N0", CultureInfo.InvariantCulture)));
 
         var rows = found.Entities.Select(row => columns.Select(column => Shown(column.Value(row), zone)).ToList()).ToList();
-        if (request.HasTotals && rows.Count > 0 && columns.Any(column => column.IsSummed))
+        var hasTotals = request.HasTotals && rows.Count > 0 && columns.Any(column => column.IsSummed);
+        if (hasTotals)
             rows.Add(TotalsOf(columns, rows));
-        var titles = columns.Select(column => column.Title).ToList();
-        log.Write(uow.Connection, nameof(AuditActionTexts.Export), new TRow().GetFields().RowIdentifier, "*", null,
+        return File(uow.Connection, request, zone, new TRow().GetFields().RowIdentifier, null, fileName, [.. columns.Select(column => column.Title)], rows, hasTotals);
+    }
+
+    /// <summary>A table that is not the rows of a list, such as a report. The caller has counted only what the reader may see.</summary>
+    /// <param name="recordType">What it is about, for the audit log, and <paramref name="recordName"/> its name.</param>
+    public FileContentResult Write(IDbConnection connection, ExportRequest request, string recordType, string recordName, string fileName, IReadOnlyList<string> titles, IReadOnlyList<List<object?>> rows)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        Admit(request);
+        return File(connection, request, ReaderZone.Of(request.TimeZone), recordType, recordName, fileName, [.. titles], [.. rows], false);
+    }
+
+    private void Admit(ExportRequest request)
+    {
+        if (request.Format is not (Excel or Csv))
+            throw new ValidationError("InvalidFormat", nameof(request.Format), "Format is xlsx or csv.");
+        using var turn = pace.AttemptAcquire(user.User?.GetIdentifier() ?? "");
+        if (!turn.IsAcquired)
+            throw new ValidationError("TooOften", null, ExportTexts.TooOften.ToString(texts));
+    }
+
+    private FileContentResult File(IDbConnection connection, ExportRequest request, TimeZoneInfo zone, string recordType, string? recordName, string fileName, List<string> titles, List<List<object?>> rows, bool hasTotals)
+    {
+        log.Write(connection, nameof(AuditActionTexts.Export), recordType, "*", recordName,
         [
-            new() { Field = nameof(AuditFieldTexts.ExportedRecords), Type = FieldChange.Number, New = found.Entities.Count },
+            new() { Field = nameof(AuditFieldTexts.ExportedRecords), Type = FieldChange.Number, New = hasTotals ? rows.Count - 1 : rows.Count },
             new() { Field = nameof(AuditFieldTexts.ExportFormat), Type = FieldChange.Text, New = request.Format },
         ]);
         var today = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         return request.Format == Excel
-            ? new(ExcelOf(titles, rows, rows.Count > found.Entities.Count), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") { FileDownloadName = $"{fileName}-{today}.xlsx" }
+            ? new(ExcelOf(titles, rows, hasTotals), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") { FileDownloadName = $"{fileName}-{today}.xlsx" }
             : new(CsvOf(titles, rows), "text/csv; charset=utf-8") { FileDownloadName = $"{fileName}-{today}.csv" };
     }
 

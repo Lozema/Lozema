@@ -19,20 +19,26 @@
         "examples/Lozema.Admin/Modules/Tasks/WorkDays/"
       ],
       "required_tests": [
-        "tests/dotnet/Lozema.Admin.Tests/WorkDayTests.cs"
+        "tests/dotnet/Lozema.Admin.Tests/WorkDayTests.cs",
+        "tests/app/tasks-company.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `WorkDayTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24",
+        "Settings: `tasks-company.test.ts` in Chromium, a holiday is added on /tasks/settings and stored, 2026-12-24"
+      ],
       "limitations": []
     },
     {
@@ -56,17 +62,22 @@
         "tests/app/tasks-calendar.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskCalendarTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-calendar.test.ts`, 9 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+      ],
       "limitations": []
     },
     {
@@ -87,20 +98,26 @@
         "examples/Lozema.Admin/Modules/Tasks/Recurrence/"
       ],
       "required_tests": [
-        "tests/dotnet/Lozema.Admin.Tests/TaskRecurrenceTests.cs"
+        "tests/dotnet/Lozema.Admin.Tests/TaskRecurrenceTests.cs",
+        "tests/app/tasks-subtasks.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        184
+      ],
+      "evidence": [
+        "Server: `TaskRecurrenceTests.cs`, 13 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
+      ],
       "limitations": []
     }
   ]

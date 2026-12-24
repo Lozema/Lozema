@@ -28,7 +28,7 @@
         "backend": "done",
         "database": "done",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },
@@ -62,18 +62,25 @@
         "tests/app/tasks-records.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "pull_requests": [
+        188
+      ],
+      "evidence": [
+        "`tasks-records.test.ts`: 3 tests in Chromium, 2026-12-24",
+        "`TaskTests.cs`: a refund opens where the person may go"
+      ],
+      "limitations": [
+        "A return has no page and no kind of its own, its tasks belong to the order"
+      ]
     },
     {
       "id": "TM-16.3",
@@ -88,25 +95,34 @@
         "A working example is built by the tests"
       ],
       "source": [
-        "docs/tasks/integration.md",
+        "examples/Lozema.Admin/Modules/Tasks/Records/ModuleRecords.cs",
+        "src/Lozema.Modules/",
         "examples/modules/"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/ModuleTests.cs"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "pull_requests": [
+        188
+      ],
+      "evidence": [
+        "`ModuleTests.cs`: a task belongs to a record of a module, 2026-12-24",
+        "`AnnouncementsTests.cs`: 18 runs, inside the application and in a process of its own",
+        "`modules.test.ts`: from the announcement to its task and back, in Chromium"
+      ],
+      "limitations": [
+        "A module that does not answer is not named on the task"
+      ]
     }
   ]
 }

@@ -25,22 +25,23 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [
-        181
+        181,
+        189
       ],
       "evidence": [
         "`TaskNoticeTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24"
       ],
       "limitations": [
-        "The notice about a completed dependency comes with TM-11"
+        "The notice about a completed dependency comes when TM-11 is joined"
       ]
     },
     {
@@ -64,22 +65,23 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [
-        181
+        181,
+        189
       ],
       "evidence": [
-        "`TaskReminderTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24"
+        "`TaskReminderTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24",
+        "`tests/app/tasks-notices.test.ts`: own reminders on the page of a task, 2026-12-24"
       ],
       "limitations": [
-        "No page yet",
         "Letters of the job have no link"
       ]
     },
@@ -105,23 +107,23 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [
-        181
+        181,
+        189
       ],
       "evidence": [
-        "`TaskNoticeTests.cs`: quiet hours, mute and choices, 2026-12-24"
+        "`TaskNoticeTests.cs`: quiet hours, mute and choices, 2026-12-24",
+        "`tests/app/tasks-notices.test.ts`: quiet hours chosen and taken back on `/account/notices/tasks`, 2026-12-24"
       ],
-      "limitations": [
-        "No page yet"
-      ]
+      "limitations": []
     }
   ]
 }

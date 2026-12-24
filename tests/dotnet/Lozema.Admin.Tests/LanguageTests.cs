@@ -98,21 +98,40 @@ public sealed partial class LanguageTests(AdminServer server)
         while (!File.Exists(Path.Combine(folder!.FullName, "Lozema.slnx")))
             folder = folder.Parent;
         var modules = Path.Combine(folder.FullName, "examples", "Lozema.Admin", "Modules");
-        var named = new HashSet<string>();
+        var (named, onlyByTasks) = (new HashSet<string>(), new HashSet<string>());
         foreach (var file in Directory.EnumerateFiles(modules, "*.ts*", SearchOption.AllDirectories))
+        {
+            var isOfTasks = Path.GetRelativePath(modules, file).Split(Path.DirectorySeparatorChar)[0] is "Tasks" or "Approvals";
             foreach (Match match in SiteGroup().Matches(await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken)))
-                named.Add(match.Groups[1].Value);
+                (isOfTasks ? onlyByTasks : named).Add(match.Groups[1].Value);
+        }
+        onlyByTasks.ExceptWith(named);
         Assert.Contains("Orders", named);
-        Assert.Empty(named.Intersect(PageTexts.OnlyOnTheServer));
+        Assert.Contains("TaskPage", onlyByTasks);
+        Assert.Empty(named.Union(onlyByTasks).Intersect(PageTexts.OnlyOnTheServer));
 
+        // Most pages show no task, so its texts are a package of their own.
         using var browser = await server.SignedInAsync(AdminServer.Administrator);
-        var page = await browser.GetStringAsync(new Uri("/orders", UriKind.Relative), TestContext.Current.CancellationToken);
-        var script = await browser.GetStringAsync(new Uri(TextScript().Match(page).Value, UriKind.Relative), TestContext.Current.CancellationToken);
-        using var texts = TextsIn(script);
-        var groups = texts.RootElement.GetProperty("Site").EnumerateObject().Select(group => group.Name).ToHashSet();
+        var groups = await GroupsAsync("/orders", TextScript());
         Assert.Empty(named.Except(groups));
         Assert.Empty(groups.Intersect(PageTexts.OnlyOnTheServer));
-        Assert.True(texts.RootElement.TryGetProperty("Db", out _));
+        Assert.Empty(groups.Intersect(onlyByTasks));
+        Assert.DoesNotMatch(TaskTextScript(), await browser.GetStringAsync(new Uri("/orders", UriKind.Relative), TestContext.Current.CancellationToken));
+        Assert.Equal(onlyByTasks.Order(), (await GroupsAsync("/tasks", TaskTextScript())).Order());
+
+        using var stranger = server.Browser();
+        var address = TaskTextScript().Match(await browser.GetStringAsync(new Uri("/tasks", UriKind.Relative), TestContext.Current.CancellationToken)).Value;
+        using var refused = await stranger.GetAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
+
+        async Task<HashSet<string>> GroupsAsync(string place, Regex wanted)
+        {
+            var page = await browser.GetStringAsync(new Uri(place, UriKind.Relative), TestContext.Current.CancellationToken);
+            Assert.Matches(wanted, page);
+            using var texts = TextsIn(await browser.GetStringAsync(new Uri(wanted.Match(page).Value, UriKind.Relative), TestContext.Current.CancellationToken));
+            Assert.Equal(place == "/orders", texts.RootElement.TryGetProperty("Db", out _));
+            return [.. texts.RootElement.GetProperty("Site").EnumerateObject().Select(group => group.Name)];
+        }
     }
 
     /// <summary>The names of tables, fields and rights tell how the system is built. All three ask one after the other, so an answer kept for somebody else would show too.</summary>
@@ -173,4 +192,7 @@ public sealed partial class LanguageTests(AdminServer server)
 
     [GeneratedRegex(@"/DynJS\.axd/LocalText\.Site\.[^""]+")]
     private static partial Regex TextScript();
+
+    [GeneratedRegex(@"/DynJS\.axd/LocalText\.Tasks\.[^""]+")]
+    private static partial Regex TaskTextScript();
 }

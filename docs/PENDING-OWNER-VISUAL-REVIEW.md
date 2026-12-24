@@ -11,6 +11,7 @@ The owner reviews the whole application once, after the implementation (decided 
 3. When the owner has decided, move the entry to "Decided" with the owner's words and the date.
 
 ```
+
 ### 1. What the choice is about, in a few words
 
 ![Arabic](review/1-short-name-ar.png) ![English](review/1-short-name-en.png)
@@ -274,6 +275,46 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a tab "Money" beside the products and shipments. The page gets shorter, but the open amount is no longer seen at once.
 - **Task and pull request:** AD-04.2, refunds and order adjustments
 
+### 32. The calendar of tasks
+
+![Arabic](review/32-task-calendar-ar.png) ![English](review/32-task-calendar-en.png)
+
+- **Where:** https://staging.lozema.com/tasks/calendar
+- **Question:** may a task of several days stand on each of its days with its name, and may days off have a gray ground?
+- **Built meanwhile:** yes. A phone begins with the list of the days. Tasks are dragged, stretched and added with the mouse, and with Alt and the arrow keys.
+- **Other way:** one long bar across the days. It shows the length better and takes more lines in a full week.
+- **Task and pull request:** TM-11.2, pull request 184
+
+### 33. The timeline of a project
+
+![Arabic](review/33-task-timeline-ar.png) ![English](review/33-task-timeline-en.png)
+
+- **Where:** https://staging.lozema.com/tasks/timeline, then a project with dates.
+- **Question:** may the time run from right to left in Arabic, as in the calendar, and may red mark both late tasks and the critical path?
+- **Built meanwhile:** yes. A late task has a red ground, a critical one a thick red border with a sign beside its name. The gray line under a bar is the kept plan.
+- **Other way:** another color for the critical path. The themes have no free color with enough contrast that does not already mean something.
+- **Task and pull request:** TM-12, pull request 184
+
+### 34. Tasks on the dashboard
+
+![Arabic](review/34-dashboard-tasks-ar.png) ![English](review/34-dashboard-tasks-en.png)
+
+- **Where:** https://staging.lozema.com/dashboard, then "Arrange" and "Add a part".
+- **Question:** may the eleven parts for tasks stay off until somebody adds them?
+- **Built meanwhile:** yes. The dashboard of people who see orders or products looks as before. Only somebody who sees neither starts with four parts for tasks.
+- **Other way:** "My tasks today" and "Overdue tasks" stand on everybody's dashboard from the beginning.
+- **Task and pull request:** TM-17.1
+
+### 36. The editor of an automatic rule
+
+![Arabic](review/36-rule-editor-ar.png) ![English](review/36-rule-editor-en.png)
+
+- **Where:** https://staging.lozema.com/tasks/automation, then "New rule", after the pull request is on staging.
+- **Question:** may a rule be written in a panel from the side, from top to bottom: when, conditions, actions, trial?
+- **Built meanwhile:** yes. The list stays behind it, and a ready example fills the whole panel.
+- **Other way:** a page of its own with steps drawn as a chain. More room for long rules, more pages to learn.
+- **Task and pull request:** TM-15.2, #189
+
 ### 35. Links without a line
 
 ![Products](review/35-no-underline-products-ar.png) ![Library](review/35-no-underline-library-ar.png)
@@ -304,6 +345,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Built meanwhile:** the approved gear, because all 57 icons are locked to the approved preview. Its name shows beside it.
 - **Other way:** a gear with teeth, everywhere the gear stands.
 - **Also to look at:** users, roles and jobs are under Administration, not under Settings. My account is the second part of Settings.
+
+### 40. What waits for my approval, and my stand-ins
+
+![Arabic](review/40-approvals-ar.png) ![English](review/40-approvals-en.png)
+
+- **Where:** https://staging.lozema.com/approvals, after the pull request is on staging.
+- **Question:** may the stand-ins have half of the page, beside what waits for a decision?
+- **Built meanwhile:** yes. On a phone they come below it.
+- **Other way:** the stand-ins on a page of the account. The approvals get the full width, but nobody sees there that somebody else can decide.
+- **Task and pull request:** TM-14.1, TM-14.2, #189
 
 ### 41. The tools above a list
 

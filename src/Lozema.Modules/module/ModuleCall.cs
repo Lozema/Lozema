@@ -11,6 +11,8 @@ public enum ModuleCallKind
     Action,
     /// <summary>Draw a part. The name is <c>&lt;place&gt;/&lt;name&gt;</c>.</summary>
     Part,
+    /// <summary>Read records. The body is a list of keys, and the answer a list of <see cref="ModuleRecord"/>.</summary>
+    Records,
     /// <summary>Hear an event. The body is a <see cref="ModuleEvent"/>.</summary>
     Event,
     /// <summary>A step in the life of the module. The name is one of <see cref="ModuleSteps"/>.</summary>
@@ -62,6 +64,9 @@ public sealed record ModuleEntry(string Name, string? Right);
 /// <summary>Everything that a module offers and listens to.</summary>
 public sealed record ModuleRegistration(IReadOnlyList<ModuleEntry> Pages, IReadOnlyList<ModuleEntry> Actions, IReadOnlyList<ModuleEntry> Parts, IReadOnlyList<string> Events)
 {
+    /// <summary>The kinds of records that it reads, each with the right of the page that shows one.</summary>
+    public IReadOnlyList<ModuleEntry> Records { get; init; } = [];
+
     /// <summary>What does not fit the manifest, in English for the developer. The application asks this also about a module that it does not trust.</summary>
     public IEnumerable<string> Problems(ModuleManifest manifest)
     {
@@ -70,6 +75,7 @@ public sealed record ModuleRegistration(IReadOnlyList<ModuleEntry> Pages, IReadO
         {
             ("page", Pages, ModuleManifest.IsPage),
             ("action", Actions, ModuleManifest.IsName),
+            ("records", Records, name => manifest.Records.Any(kind => kind.Key == name)),
             ("part", Parts, name => name.Split('/') is [var place, var own] && ModulePlaces.All.Contains(place) && ModuleManifest.IsName(own)),
         })
             foreach (var entry in entries)
@@ -81,6 +87,13 @@ public sealed record ModuleRegistration(IReadOnlyList<ModuleEntry> Pages, IReadO
             }
         foreach (var line in manifest.Menu.Where(line => Find(ModuleCallKind.Page, line.Page) is null))
             yield return $"menu: there is no page \"{line.Page}\".";
+        foreach (var kind in manifest.Records)
+            if (Find(ModuleCallKind.Page, kind.Page) is not { } page)
+                yield return $"records: there is no page \"{kind.Page}\".";
+            else if (Find(ModuleCallKind.Records, kind.Key) is not { } reader)
+                yield return $"records: nothing reads the kind \"{kind.Key}\".";
+            else if (reader.Right != page.Right)
+                yield return $"records \"{kind.Key}\": the right must be that of the page \"{kind.Page}\".";
         foreach (var name in Events)
             if (string.IsNullOrEmpty(name) || !name.Contains('/', StringComparison.Ordinal))
                 yield return $"event \"{name}\": the name needs the core or a module in front, such as core/sales.order/*.";
@@ -88,12 +101,13 @@ public sealed record ModuleRegistration(IReadOnlyList<ModuleEntry> Pages, IReadO
                 yield return $"event \"{name}\" is not in access.events of {ModuleManifest.FileName}.";
     }
 
-    /// <summary>What a call of this kind may name, or null when there is no such page, action or part.</summary>
+    /// <summary>What a call of this kind may name, or null when there is no such page, action, part or kind of record.</summary>
     public ModuleEntry? Find(ModuleCallKind kind, string name) => (kind switch
     {
         ModuleCallKind.Page => Pages,
         ModuleCallKind.Action => Actions,
         ModuleCallKind.Part => Parts,
+        ModuleCallKind.Records => Records,
         _ => [],
     }).FirstOrDefault(entry => entry.Name == name);
 

@@ -1,5 +1,6 @@
 using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
+using Lozema.Admin.Approvals;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
 using Lozema.Admin.Inventory;
@@ -35,9 +36,20 @@ public static class MainMenu
     /// <summary>Made on each call, for the same reason as <see cref="ModuleStates.All"/>.</summary>
     public static IReadOnlyList<MenuPage> All =>
     [
-        new(null, DashboardTexts.Title, "chart", "~/dashboard", OrderPermissions.View + "|" + ProductPermissions.View, "تقارير إحصائيات أرقام مبيعات reports statistics figures sales overview الرئيسية home"),
+        new(null, DashboardTexts.Title, "chart", "~/dashboard", DashboardBoards.View, "تقارير إحصائيات أرقام مبيعات reports statistics figures sales overview الرئيسية home"),
         new(TaskTexts.Section, OverviewTexts.Title, "list", TaskPages.Overview, TaskPermissions.View, "ملخص المهام مشاريع مواعيد متأخرة summary due projects progress"),
         new(TaskTexts.Section, TaskTexts.Mine, "done", TaskPages.Mine, TaskPermissions.View, "مهام اليوم متأخرة واجبات عمل todo today overdue assigned work"),
+        new(TaskTexts.Section, TimeTexts.Title, "clock", TaskPages.Time, TaskPermissions.View, "ساعات العمل مؤقت كشف أسبوعي اعتماد hours timer timesheet approval"),
+        new(TaskTexts.Section, CalendarPageTexts.Title, "calendar", CalendarPages.Address, TaskPermissions.View, "مواعيد أسبوع شهر جدول calendar schedule week month agenda dates"),
+        new(TaskTexts.Section, TimelinePageTexts.Title, "columns", TimelinePages.Address, TaskPermissions.View, "جانت مخطط مشروع اعتماديات مسار حرج gantt timeline project plan dependencies critical path"),
+        // When another kind of record can be approved, its right joins here.
+        new(TaskTexts.Section, ApprovalPageTexts.Title, "check", "~" + ApprovalPage.Address, TaskPermissions.View, "موافقة اعتماد قرار نيابة تفويض approve decision delegate stand-in sign-off"),
+        new(TaskTexts.Section, TaskRulePageTexts.Title, "refresh", "~" + TaskRules.Address, TaskRulePermissions.Automate, "أتمتة تلقائي قاعدة شرط إجراء automation automatic trigger condition action workflow"),
+        new(TaskTexts.Section, ProjectPageTexts.Title, "box", ProjectPages.Address, TaskPermissions.View, "مشروع مراحل مجلدات فريق عمل milestones folders plan progress"),
+        new(TaskTexts.Section, TeamPageTexts.Title, "users", TeamPages.Address, TaskPermissions.View, "فريق أعضاء قائد مجموعة members lead group people"),
+        new(TaskTexts.Section, TemplatePageTexts.Title, "copy", TemplatePages.Address, TaskPermissions.View, "قالب نموذج تكرار checklist repeat copy model"),
+        new(TaskTexts.Section, ReportPageTexts.Title, "chart", ReportPages.Address, TaskReportPermissions.View, "تقرير إنجاز تأخير توزيع العمل المتبقي زمن completion overdue workload burndown burnup cycle lead time"),
+        new(TaskTexts.Section, TaskSettingPageTexts.Title, "gear", TaskSettingPages.Address, TaskPermissions.Settings, "سير العمل حالات تصنيفات حقول خطوات workflow statuses categories custom fields steps"),
         new(ShellTexts.Sales, ProductTexts.Title, "box", "~/products", ProductPermissions.View, "أصناف سلع مخزون بضاعة items goods stock catalog inventory"),
         new(ShellTexts.Sales, OrderTexts.Title, "cart", "~/orders", OrderPermissions.View, "مبيعات عملاء فواتير شحن sales customers purchases shipping"),
         new(ShellTexts.Sales, RefundTexts.List, "history", "~" + RefundsPage.Address, RefundsPage.Right, "مرتجعات استرجاع رد مبالغ مدفوعات تسويات refunds returns money back payments adjustments"),
@@ -58,6 +70,7 @@ public static class MainMenu
         new(ShellTexts.Settings, CustomerNoticeTexts.Title, "send", "~/settings/customer-notices", SettingsPermissions.System, "رسائل العميل تأكيد الطلب شحن قوالب customer messages templates order confirmation shipping email"),
         new(ShellTexts.MyAccount, AccountTexts.Profile, "user", "~/account/profile"),
         new(ShellTexts.MyAccount, NoticeTexts.Title, "bell", "~" + NoticePages.Address, Words: "إشعارات تنبيهات notifications alerts inbox"),
+        new(ShellTexts.MyAccount, TaskNoticePageTexts.Title, "clock", "~" + TaskNoticePage.Address, TaskPermissions.View, "تذكير ساعات الهدوء ملخص منطقة زمنية reminders quiet hours summary time zone digest"),
         new(ShellTexts.MyAccount, SettingsTexts.Appearance, "palette", "~/account/appearance", Words: "سمة ألوان داكن ثيم theme colors dark density"),
         new(ShellTexts.MyAccount, AccountTexts.Sessions, "clock", "~/account/sessions", Words: "جلسات خروج sessions sign out devices"),
         new(ShellTexts.MyAccount, SecondFactorTexts.Title, "shield", "~/account/second-factor", Words: "رمز المصادقة 2FA two factor authenticator code"),

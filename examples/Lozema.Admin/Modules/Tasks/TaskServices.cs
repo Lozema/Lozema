@@ -23,7 +23,9 @@ public static class TaskServices
         services.AddSingleton<TaskDesk>();
         services.AddSingleton<ProjectDesk>();
         services.AddSingleton<TeamDesk>();
+        services.AddSingleton<TimeDesk>();
         services.AddSingleton<TaskRecords>();
+        services.AddSingleton<TaskPages.Data>();
         services.AddSingleton<ProjectFolders>();
         services.AddSingleton<ProjectRecords>();
         services.AddSingleton<TaskPlans>();
@@ -34,6 +36,8 @@ public static class TaskServices
         services.AddSingleton<ITaskPlanPart, TaskFieldPlans>();
         services.AddSingleton<WorkflowDesk>();
         services.AddSingleton<ITaskListener, ReopeningRule>();
+        services.AddSingleton<ITaskFact, CommentFact>();
+        services.AddSingleton<ITaskFact, FileFact>();
         services.AddSingleton<TaskComments>();
         services.AddSingleton<TaskFiles>();
         services.AddSingleton<TaskNotices>();
@@ -50,7 +54,30 @@ public static class TaskServices
         services.AddSingleton<IJob, TaskRuleJob>();
         services.AddSingleton<TaskReminders>();
         services.AddSingleton<IJob, TaskReminderJob>();
+        foreach (var report in StandardReports.All)
+            services.AddSingleton(report);
+        services.AddSingleton<TaskReports>();
         services.AddSingleton<ITaskRecordProvider, ProductRecords>();
         services.AddSingleton<ITaskRecordProvider, OrderRecords>();
+        services.AddSingleton<ITaskRecordProvider, RefundRecords>();
+        services.AddSingleton<ModuleRecords>();
+        services.AddSingleton<ITaskRecordSource>(services => services.GetRequiredService<ModuleRecords>());
+
+        services.AddSingleton<WorkDayStore>();
+        services.AddSingleton<TaskParts>();
+        services.AddSingleton<SubtaskRules>();
+        services.AddSingleton<ITaskListener>(all => all.GetRequiredService<SubtaskRules>());
+        services.AddSingleton<ChecklistDesk>();
+        services.AddSingleton<ChecklistTemplates>();
+        services.AddSingleton<ITaskListener, ChecklistRule>();
+        services.AddSingleton<DependencyDesk>();
+        services.AddSingleton<ITaskListener, DependencyWatch>();
+        services.AddSingleton<ITaskFact, BlockerFact>();
+        services.AddSingleton<ITaskFact, ChecklistFact>();
+        services.AddSingleton<SeriesDesk>();
+        services.AddSingleton<Host.Jobs.IJob, RecurrenceJob>();
+        services.AddSingleton<CalendarDesk>();
+        services.AddSingleton<TimelineDesk>();
+        services.AddSingleton<BaselineDesk>();
     }
 }

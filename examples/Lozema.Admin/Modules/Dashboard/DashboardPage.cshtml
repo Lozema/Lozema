@@ -5,8 +5,12 @@
 }
 @section Head {
   <partial name="_LozemaBridge" />
+  @* The names of its parts about tasks. *@
+  @Html.LocalTextScript(PageTexts.Tasks)
   <link rel="stylesheet" href="~/_content/Lozema/lozema-charts.css" asp-append-version="true">
   <link rel="stylesheet" href="~/_content/Lozema/lozema-advanced-data.css" asp-append-version="true">
+  @* The browser fetches it once a part of the tasks takes "disabled" away. *@
+  <link rel="stylesheet" id="task-styles" href="~/host/tasks.css" asp-append-version="true" disabled>
   <script type="application/json" id="page-data">@Html.Raw(Serenity.JSON.Stringify(Model).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
   <script type="module" src="~/pages/Dashboard/DashboardPage.js" asp-append-version="true"></script>
 }

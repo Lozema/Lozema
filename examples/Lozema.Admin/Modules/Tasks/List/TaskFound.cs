@@ -88,6 +88,14 @@ internal sealed class TaskFound(IDbConnection connection, SqlQuery query)
         return [.. Ask<Placed>($"""SELECT "Key", "Other", "TaskId" FROM ({rows}) cards WHERE "Place" <= {each} ORDER BY "Place" """, query).Select(one => (one.Key ?? "", one.Other ?? "", one.TaskId))];
     }
 
+    /// <summary>For a report: a query of its own over these tasks, which are a table with every column of "Tasks" and the group of each.</summary>
+    /// <param name="key">An expression on "Tasks" with the name T0, and <paramref name="name"/> its column.</param>
+    public IEnumerable<T> Read<T>(string key, string name, Func<string, string> over)
+    {
+        var rows = Bare().ClearOrderBy().Select("T0.*").Select(key, name);
+        return Ask<T>(over(rows.ToString()), rows);
+    }
+
     private SqlQuery Bare(params TaskGrouping?[] groupings)
     {
         var bare = query.Clone().ClearSelect();

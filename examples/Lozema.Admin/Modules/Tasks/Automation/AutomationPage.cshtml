@@ -1,0 +1,17 @@
+@using Lozema.Admin.Tasks
+@model TaskPageModel
+@{
+    ViewData["Title"] = TaskRulePageTexts.Title.ToString(Texts);
+}
+@section Head {
+  <partial name="_LozemaBridge" />
+  @Html.LocalTextScript(PageTexts.Tasks)
+  <link rel="stylesheet" href="~/host/tasks.css" asp-append-version="true">
+  <script type="application/json" id="page-data">@Html.Raw(Serenity.JSON.Stringify(Model).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
+  <script type="module" src="~/pages/Tasks/Automation/AutomationPage.js" asp-append-version="true"></script>
+}
+<div class="task-page">
+  <h1>@TaskRulePageTexts.Title.ToString(Texts)</h1>
+  <p class="task-about">@TaskRulePageTexts.Help.ToString(Texts)</p>
+  <div id="rules" class="host-arriving"></div>
+</div>

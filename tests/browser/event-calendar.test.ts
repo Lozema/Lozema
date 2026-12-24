@@ -172,4 +172,118 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     expect(await empty.locator('.lz-events').getAttribute('aria-busy')).toBe('true');
     await empty.close();
   });
+
+  const said = (page: Page, wanted: string) => page.waitForFunction(value => document.querySelector<HTMLElement>('[data-said]')!.dataset['said'] === value, wanted);
+  const middle = async (page: Page, selector: string) => { const { x, y, width, height } = (await page.locator(selector).first().boundingBox())!; return { x: x + width / 2, y: y + height / 2 }; };
+  const drag = async (page: Page, from: { x: number; y: number }, to: { x: number; y: number }) => {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 3 });
+    await page.mouse.move(to.x, to.y, { steps: 3 });
+    await page.mouse.up();
+  };
+
+  test('the mouse moves an event to another day, and the hour stays', async () => {
+    const page = await open('event-edit');
+    await drag(page, await middle(page, '[data-event="a"]'), await middle(page, '[data-day="2026-12-15"]'));
+    await said(page, 'a 2026-12-15T09:00 2026-12-15T10:30');
+    /* The drag opened nothing. */
+    expect(await page.getByRole('dialog').count()).toBe(0);
+    await drag(page, await middle(page, '[data-day="2026-12-23"] [data-event="e"]'), await middle(page, '[data-day="2026-12-16"]'));
+    await said(page, 'e 2026-12-16 2026-12-18');
+    await page.close();
+  });
+
+  test('the end of an event is stretched alone, and never before its start', async () => {
+    const page = await open('event-edit');
+    await drag(page, await middle(page, '[data-day="2026-12-25"] [data-event="e"] .lz-event-end'), await middle(page, '[data-day="2026-12-28"]'));
+    await said(page, 'e 2026-12-23 2026-12-28');
+    await drag(page, await middle(page, '[data-day="2026-12-28"] [data-event="e"] .lz-event-end'), await middle(page, '[data-day="2026-12-20"]'));
+    await said(page, 'e 2026-12-23 2026-12-23');
+    await page.close();
+  });
+
+  test('what the person may not move stays, and Escape ends a drag', async () => {
+    const week = await open('event-edit-week');
+    await drag(week, await middle(week, '[data-event="b"]'), await middle(week, '[data-day="2026-12-23"] .lz-hours-grid'));
+    await week.locator('[data-event="b"] .lz-event').focus();
+    await week.keyboard.press(`Alt+${w.next}`);
+    expect(await week.locator('[data-day="2026-12-22"] [data-event="b"]').count()).toBe(1);
+    expect(await week.locator('.lz-event-moved').count()).toBe(0);
+    expect(await week.locator('[data-said]').getAttribute('data-said')).toBe('');
+    await week.close();
+    const page = await open('event-edit');
+    const from = await middle(page, '[data-event="f"]');
+    const to = await middle(page, '[data-day="2026-12-15"]');
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y, { steps: 4 });
+    /* It is drawn a moment after the mouse has moved. */
+    await page.locator('[data-day="2026-12-15"] [data-event="f"]').waitFor();
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    expect(await page.locator('[data-day="2026-12-15"] [data-event="f"]').count()).toBe(0);
+    await page.close();
+  });
+
+  test('the keys move and stretch an event, over the end of the month too, and Enter keeps it', async () => {
+    const page = await open('event-edit');
+    await page.locator('[data-day="2026-12-23"] [data-event="e"] .lz-event').focus();
+    await page.keyboard.press(`Alt+${w.next}`);
+    await page.keyboard.press('Alt+ArrowDown');
+    expect(await page.evaluate(() => document.activeElement?.closest<HTMLElement>('[data-event]')?.dataset['event'])).toBe('e');
+    expect(await page.evaluate(() => document.activeElement?.closest<HTMLElement>('[data-day]')?.dataset['day'])).toBe('2026-12-31');
+    await page.waitForFunction(() => document.querySelector('.lz-events > output')!.textContent!.includes('31'));
+    await page.keyboard.press(`Alt+${w.next}`);
+    await heading(page, w.january);
+    expect(await page.locator('[data-said]').getAttribute('data-said')).toBe('');
+    await page.keyboard.press(`Alt+Shift+${w.next}`);
+    await page.keyboard.press('Enter');
+    await said(page, 'e 2027-01-01 2027-01-04');
+    /* Escape takes back what was not kept. */
+    await page.locator('[data-day="2027-01-01"] [data-event="e"] .lz-event').focus();
+    await page.keyboard.press('Alt+ArrowDown');
+    await page.keyboard.press('Escape');
+    expect(await page.locator('[data-day="2027-01-01"] [data-event="e"]').count()).toBe(1);
+    expect(await page.locator('[data-said]').getAttribute('data-said')).toBe('e 2027-01-01 2027-01-04');
+    await page.close();
+  });
+
+  test('among the hours the mouse and the keys move by a quarter of an hour', async () => {
+    const page = await open('event-edit-week');
+    const grid = (await page.locator('[data-day="2026-12-23"] .lz-hours-grid').boundingBox())!;
+    const from = await middle(page, '[data-event="c"]');
+    await drag(page, from, { x: grid.x + grid.width / 2, y: from.y + (grid.height / 24) * 1.25 });
+    await said(page, 'c 2026-12-23T13:15 -');
+    await drag(page, await middle(page, '[data-event="a"] .lz-event-end'), { x: from.x, y: (await middle(page, '[data-event="a"] .lz-event-end')).y + grid.height / 24 });
+    await said(page, 'a 2026-12-22T09:00 2026-12-22T11:30');
+    await page.locator('[data-event="c"] .lz-event').focus();
+    await page.keyboard.press('Alt+ArrowUp');
+    await page.keyboard.press('Enter');
+    await said(page, 'c 2026-12-23T13:00 -');
+    await page.close();
+  });
+
+  test('something new begins on a day or at an hour, by mouse and keyboard', async () => {
+    const page = await open('event-edit');
+    await page.locator('.lz-month-day[tabindex="0"]').focus();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await said(page, 'new 2026-12-15');
+    await page.close();
+    const week = await open('event-edit-week');
+    const grid = (await week.locator('[data-day="2026-12-21"] .lz-hours-grid').boundingBox())!;
+    await week.mouse.click(grid.x + 20, grid.y + (grid.height / 24) * 10.6);
+    await said(week, 'new 2026-12-21T10:30');
+    await week.close();
+  });
+
+  test('days off have a name, and a sign is told in words', async () => {
+    const page = await open('event-edit');
+    expect(await page.locator('.lz-day-off').count()).toBe(9);
+    expect(await page.locator('[data-day="2026-12-24"] .lz-day-name').innerText()).toBe(lang === 'ar' ? 'إجازة' : 'Holiday');
+    expect(await page.locator('[data-event="d"] .lz-event').getAttribute('aria-label')).toContain(lang === 'ar' ? 'متأخر' : 'Overdue');
+    await page.close();
+  });
 });

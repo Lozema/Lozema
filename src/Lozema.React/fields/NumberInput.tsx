@@ -2,9 +2,8 @@
 import { formatMoney, formatNumber, normalize, parseNumber, withoutDirectionMarks, type Reader } from '@lozema/core';
 import { useState, type KeyboardEvent } from 'react';
 import { Button } from '../actions/Button';
-import { useReader, useTexts } from '../shared/reader';
+import { useReader, useTexts, withNumbers } from '../shared/reader';
 import type { Texts } from '../shared/texts';
-import { withNumbers } from '../shared/withNumbers';
 import { useOwnError, useOwnHint } from './Field';
 import { TextInput, type TextInputProps } from './TextInput';
 

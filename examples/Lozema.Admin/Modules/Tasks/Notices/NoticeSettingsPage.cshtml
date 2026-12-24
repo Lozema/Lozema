@@ -1,0 +1,15 @@
+@using Lozema.Admin.Tasks
+@{
+    ViewData["Title"] = TaskNoticePageTexts.Title.ToString(Texts);
+}
+@section Head {
+  <partial name="_LozemaBridge" />
+  @Html.LocalTextScript(PageTexts.Tasks)
+  <link rel="stylesheet" href="~/host/tasks.css" asp-append-version="true">
+  <script type="module" src="~/pages/Tasks/Notices/NoticeSettingsPage.js" asp-append-version="true"></script>
+}
+<div class="host-account">
+  <h1>@TaskNoticePageTexts.Title.ToString(Texts)</h1>
+  <p>@TaskNoticePageTexts.Help.ToString(Texts) <a href="~/account/notices/choices">@TaskNoticePageTexts.Kinds.ToString(Texts)</a></p>
+  <div id="notice-settings" class="host-arriving"></div>
+</div>

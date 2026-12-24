@@ -333,7 +333,8 @@ public sealed class TaskDesk(TaskEvents events, TaskActors actors, AuditLog log,
         return task;
     }
 
-    private static TaskRow? Read(IDbConnection connection, int taskId)
+    /// <summary>Without asking who reads. Only for listeners; what it finds never goes into an answer.</summary>
+    internal static TaskRow? Read(IDbConnection connection, int taskId)
     {
         var task = connection.TryFirst<TaskRow>(query => query.SelectTableFields().Select(F.ProjectName, F.SectionName, F.MilestoneName, F.CategoryArabicName, F.StatusArabicName, F.OwnerName, F.AssigneeName, F.TeamArabicName)
             .Where(F.TaskId == taskId));

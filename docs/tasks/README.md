@@ -9,6 +9,7 @@ A part of the free core, ordered by the owner on 2026-12-24. It needs no license
 | [architecture.md](architecture.md) | Parts, borders, who owns which folder, what is reused |
 | [database.md](database.md) | Tables, keys and what the database refuses by itself |
 | [api.md](api.md) | The services and what they answer |
+| [metrics.md](metrics.md) | Every report with its formula |
 | [permissions.md](permissions.md) | Rights, and who sees and changes what |
 | [comments-files.md](comments-files.md) | Comments, internal notes and files: rights, services, what holds always |
 | [notices.md](notices.md) | Who hears what, reminders, quiet hours and summaries |
@@ -18,6 +19,7 @@ A part of the free core, ordered by the owner on 2026-12-24. It needs no license
 | [decisions.md](decisions.md) | What was assumed or decided without asking, and what other products do |
 | [performance.md](performance.md) | Budgets, written before anything was measured |
 | [limitations.md](limitations.md) | What does not work or was not tried |
+| [paused.md](paused.md) | Where the work stopped on 2026-12-24 and what comes first when it goes on |
 | [staging.md](staging.md) | What to check on staging |
 
 The backlog and the matrix are made from `backlog/`, one file for each phase. After a change there: `pnpm tasks:docs`. The check `pnpm check:tasks` refuses unknown dependencies, circles, missing fields, and files that a finished task names and that do not exist.

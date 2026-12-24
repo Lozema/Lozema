@@ -123,9 +123,6 @@
   }
 }
 
-.lz-avatar {
-  position: relative;
-}
 .lz-avatar-lg {
   inline-size: var(--lozema-space-12);
   block-size: var(--lozema-space-12);

@@ -7,7 +7,6 @@ using Lozema.Admin.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Serenity.Data;
 using Xunit;
-using Person = Lozema.Admin.Tests.TaskPerson;
 
 namespace Lozema.Admin.Tests;
 
@@ -558,6 +557,25 @@ public sealed class TaskTests(AdminServer server)
         Assert.Equal("NoSuchRecord", await omar.RefusedAsync("Task/Unlink", new { TaskId = id, RecordType = type, RecordId = $"{order}" }));
         await mona.OkAsync("Task/Unlink", new { TaskId = id, RecordType = type, RecordId = $"{order}" });
         Assert.Empty((await mona.ReadAsync(id)).GetProperty("Records").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task A_refund_opens_in_the_list_only_for_those_who_have_it()
+    {
+        using var clerk = await PersonAsync([.. Employee, OrderPermissions.View]);
+        using var finance = await PersonAsync([.. Employee, OrderPermissions.View, OrderPermissions.ApproveRefunds]);
+        using var omar = await PersonAsync(Employee);
+        var order = await server.Database.ReadAsync<int>("""INSERT INTO "Orders" ("CustomerName", "OrderDate", "Payment", "Total", "InsertDate", "InsertUserId") VALUES ('عميل الاسترداد', now(), 'card', 10, now(), 0) RETURNING "OrderId" """);
+        // The database refuses a refund of more than the customer is owed.
+        await server.Database.ReadAsync<int>($"""INSERT INTO "OrderPayments" ("OrderId", "Method", "Amount", "PaidOn", "InsertDate", "InsertUserId") VALUES ({order}, 'card', 15, current_date, now(), 0) RETURNING "PaymentId" """);
+        var refund = await server.Database.ReadAsync<int>($"""INSERT INTO "OrderRefunds" ("OrderId", "Amount", "Status", "RequestedDate", "RequestedUserId") VALUES ({order}, 5, 'requested', now(), 0) RETURNING "RefundId" """);
+        var records = new[] { new { RecordType = RefundRow.Fields.RowIdentifier, RecordId = $"{refund}" } };
+        foreach (var (person, address) in new[] { (clerk, $"/orders/{order}"), (finance, $"/refunds?refund={refund}") })
+        {
+            var id = (await person.OkAsync("Task/Create", new { RequestId = Guid.NewGuid(), Entity = new { Title = "متابعة الاسترداد" }, Records = records })).GetProperty("TaskId").GetInt32();
+            Assert.Equal(address, Text(Assert.Single((await person.ReadAsync(id)).GetProperty("Records").EnumerateArray()), "Url"));
+        }
+        Assert.Equal("NoSuchRecord", await omar.RefusedAsync("Task/Create", new { RequestId = Guid.NewGuid(), Entity = new { Title = "بلا صلاحية" }, Records = records }));
     }
 
     [Fact]

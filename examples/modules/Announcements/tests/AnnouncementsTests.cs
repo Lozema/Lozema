@@ -77,6 +77,18 @@ public sealed class AnnouncementsTests
     }
 
     [Theory, InlineData(false), InlineData(true)]
+    public async Task The_application_gets_the_announcements_that_a_person_may_see(bool isolated)
+    {
+        await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);
+        var id = (await host.ActionAsync("save", new { title = "جرد المستودع", text = "يوم الخميس" }, Writer)).GetProperty("id").GetInt32();
+        var record = Assert.Single(await host.RecordsAsync("announcement", Reader, $"{id}", "0", "x", "999999999999"));
+        Assert.Equal(($"{id}", "جرد المستودع"), (record.Id, record.Title));
+        Assert.Contains("يوم الخميس", (await host.PageAsync("read", Reader, new { id })).Html, StringComparison.Ordinal);
+        Assert.Empty(await host.RecordsAsync("announcement", new TestPerson(), $"{id}"));
+        Assert.Empty(await host.RecordsAsync("announcement", Reader with { CompanyId = 2 }, $"{id}"));
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
     public async Task Changed_orders_are_counted_also_after_a_restart(bool isolated)
     {
         await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);

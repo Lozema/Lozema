@@ -5,6 +5,8 @@ import { Button, Field, MenuButton, PopoverButton, Select, TextInput, Tooltip, u
 import { useRoving } from '../shared/useRoving';
 import { extensions } from './extensions';
 import { readLink } from './link';
+import type { RichTextMention } from './mention';
+import { useMention } from './useMention';
 import { useWords } from './words';
 
 export interface RichTextEditorProps {
@@ -16,6 +18,8 @@ export interface RichTextEditorProps {
   disabled?: boolean | undefined;
   /** The name, when there is no `Field` around it. */
   'aria-label'?: string | undefined;
+  /** Offers people while somebody types a name after an @. */
+  mention?: RichTextMention | undefined;
 }
 
 /* These signs are used here only, so they are not in the set of icons that every page loads. */
@@ -137,10 +141,13 @@ function Tools({ editor, id }: { editor: Editor; id: string }) {
   );
 }
 
+/** So many reports are remembered while a page does not answer. Nobody types more letters in the time that a page needs to draw. */
+const MOST_TOLD = 100;
+
 const htmlOf = (editor: Editor) => (editor.isEmpty ? '' : editor.getHTML());
 
 /** A text with titles, lists, links and tables, in Arabic and English. Each paragraph follows the direction of its first letter, or the one that was chosen for it. */
-export function RichTextEditor({ value, onChange, readOnly = false, disabled = false, 'aria-label': label }: RichTextEditorProps): ReactNode {
+export function RichTextEditor({ value, onChange, readOnly = false, disabled = false, 'aria-label': label, mention }: RichTextEditorProps): ReactNode {
   const newId = useId();
   const { aria, field } = useFieldLink();
   const id = aria.id ?? newId;
@@ -148,16 +155,20 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   const [editor, setEditor] = useState<Editor | null>(null);
   const [, redraw] = useState(0);
   const last = useRef(value);
+  /* What the editor has reported since the page last had the newest text. */
+  const told = useRef<string[]>([]);
   const isEditable = !readOnly && !disabled;
+  const offer = useMention(editor, mention, place);
   const changed = useEffectEvent((html: string) => {
     if (html === last.current) return;
     last.current = html;
+    told.current = [...told.current, html].slice(-MOST_TOLD);
     onChange?.(html);
   });
   /* The part that is written in belongs to the editor, so its names are set there. */
   const names: Record<string, string | undefined> = {
     'id': id, 'class': 'lz-rich-text', 'role': isEditable || disabled ? 'textbox' : 'document', 'aria-multiline': isEditable || disabled ? 'true' : undefined, 'aria-label': label, 'aria-labelledby': label === undefined ? field?.labelId : undefined, 'aria-describedby': aria['aria-describedby'],
-    'aria-invalid': aria['aria-invalid'] ? 'true' : undefined, 'aria-required': aria['aria-required'] ? 'true' : undefined, 'aria-disabled': disabled ? 'true' : undefined, 'tabindex': disabled ? undefined : '0',
+    'aria-invalid': aria['aria-invalid'] ? 'true' : undefined, 'aria-required': aria['aria-required'] ? 'true' : undefined, 'aria-disabled': disabled ? 'true' : undefined, 'tabindex': disabled ? undefined : '0', ...offer.attributes,
   };
   const key = JSON.stringify(names);
   const first = useEffectEvent(() => ({ content: value, editable: isEditable, editorProps: { attributes: JSON.parse(key) as Record<string, string> } }));
@@ -171,6 +182,8 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
       injectCSS: false,
       onUpdate: ({ editor: now }) => changed(htmlOf(now)),
       onTransaction: () => redraw(count => count + 1),
+      onFocus: () => redraw(count => count + 1),
+      onBlur: () => redraw(count => count + 1),
     });
     setEditor(made);
     return () => {
@@ -181,9 +194,12 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   useEffect(() => {
     editor?.setEditable(isEditable, false);
   }, [editor, isEditable]);
-  /* A new value from the page, such as another record. What the editor itself reported is not written back. */
+  /* A new value from the page, such as another record. What the editor itself reported is not written back, also when the page answers late:
+     somebody who types fast is some letters ahead by then, and would lose them. */
   useEffect(() => {
-    if (!editor || value === last.current) return;
+    if (!editor || (value !== last.current && told.current.includes(value))) return;
+    told.current = [];
+    if (value === last.current) return;
     last.current = value;
     editor.commands.setContent(value, { emitUpdate: false });
   }, [editor, value]);
@@ -208,9 +224,10 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   };
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- one more key for the text inside
-    <div className="lz-rich" onKeyDown={toTools}>
+    <div className="lz-rich" onKeyDown={toTools} onKeyDownCapture={offer.onKeyDownCapture}>
       {editor && isEditable ? <Tools editor={editor} id={id} /> : null}
       <div ref={place} />
+      {offer.list}
     </div>
   );
 }

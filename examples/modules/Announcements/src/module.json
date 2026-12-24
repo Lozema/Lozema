@@ -19,6 +19,9 @@
   "menu": [
     { "page": "", "name": { "ar": "الإعلانات", "en": "Announcements" }, "icon": "bell", "right": "View" }
   ],
+  "records": [
+    { "key": "announcement", "name": { "ar": "إعلان", "en": "Announcement" }, "icon": "bell", "page": "read" }
+  ],
   "access": {
     "events": ["core/sales.order/update"]
   },

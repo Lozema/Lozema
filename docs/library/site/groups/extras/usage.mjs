@@ -59,6 +59,7 @@ export const usage = {
     limits: [['لا تتبّع مباشر ولا رسم طرق.', 'No live tracking and no routes.'], ['المناطق التي تعبر خط التاريخ الدولي تُقسم إلى حدّين.', 'A region that crosses the date line must be split into two outlines.'], ['الخلفية من خدمة خارجية ترسل عناوين القطع المعروضة إلى تلك الخدمة.', 'A background from another service tells that service which part of the map is looked at.']],
     near: 'BarChart RankedList ColumnChart',
   },
+  LinkLines: { when: ['لخطوط بأسهم بين عناصر رسم أو خطة تضع أنت أماكنها، مثل الاعتماديات في مخطط زمني.', 'For lines with arrows between the things of a drawing or plan that you place yourself, such as dependencies on a timeline.'], not: ['لقيم عبر الزمن استخدم `LineChart`.', 'For values over time use `LineChart`.'], reader: ['لا تُقرأ الخطوط. اكتب بالكلام في مكان آخر ما الذي ينتظر ماذا.', 'The lines are not read. Say in words elsewhere what waits for what.'], arabic: ['تُقاس الأماكن من بداية الإطار: من اليمين في العربية، فلا يتغير المسار بين اللغتين.', 'Places are measured from the start of the box: from the right in Arabic, so the path is the same in both languages.'], near: 'LineChart' },
   Footer: {
     when: ['في أسفل صفحات الدخول والصفحات العامة، أو تحت محتوى التطبيق.', 'At the foot of sign-in and public pages, or under the content of the application.'],
     not: ['ليس لروابط التسويق ولا لخريطة الموقع. ولأزرار الحفظ `SaveBar`.', 'Not for marketing links or a map of the site. For buttons that save use `SaveBar`.'],

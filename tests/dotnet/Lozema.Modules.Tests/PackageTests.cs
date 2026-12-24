@@ -108,6 +108,7 @@ public sealed class PackageTests
             ("test.probe", "test.pro_be", "id"),
             ("\"implies\":[\"See\"]", "\"implies\":[\"Nothing\"]", "Nothing"),
             ("\"right\":\"See\"", "\"right\":\"Other\"", "Other"),
+            ("\"key\":\"thing\"", "\"key\":\"a-name-that-is-too-long\"", "at most 19"),
             ("\"license\":\"MIT\"", "\"license\":\"MIT\",\"unknown\":1", "unknown"),
             ("\"core\":\"*\"", "\"core\":\"newest\"", "newest"),
             ("\"dependencies\":{}", "\"dependencies\":{\"test.probe\":\"*\"}", "test.probe"),
@@ -125,6 +126,12 @@ public sealed class PackageTests
         var manifest = ModuleManifest.Read(ProbePackage.Files()[ModuleManifest.FileName]);
         Assert.Contains(Assert.Throws<ModulePackageException>(() => new ModuleApplication(new ProbeModule(), manifest with { Rights = [], Menu = [] })).Problems, problem => problem.Contains("See", StringComparison.Ordinal));
         Assert.Contains(Assert.Throws<ModulePackageException>(() => new ModuleApplication(new ProbeModule(), manifest with { Menu = [new("missing", manifest.Name, "box")] })).Problems, problem => problem.Contains("missing", StringComparison.Ordinal));
+        Assert.Contains(Assert.Throws<ModulePackageException>(() => new ModuleApplication(new ProbeModule(), manifest with { Records = [new("nobody", manifest.Name, "box", "thing")] })).Problems, problem => problem.Contains("nothing reads", StringComparison.Ordinal));
+        Assert.Contains(Assert.Throws<ModulePackageException>(() => new ModuleApplication(new ProbeModule(), manifest with { Records = [new("thing", manifest.Name, "box", "missing")] })).Problems, problem => problem.Contains("no page", StringComparison.Ordinal));
+        // Whoever may not open the page of a record gets nothing of it, also from a process that says otherwise.
+        var offered = new ModuleApplication(new ProbeModule(), manifest).Registration;
+        Assert.Equal("See", Assert.Single(offered.Records).Right);
+        Assert.Contains((offered with { Records = [new("thing", null)] }).Problems(manifest), problem => problem.Contains("the right", StringComparison.Ordinal));
     }
 
     [Fact]

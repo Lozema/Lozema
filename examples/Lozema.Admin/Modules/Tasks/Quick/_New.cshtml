@@ -6,5 +6,6 @@
   var title = TaskTexts.New.ToString(Texts);
   <div>
     <button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" data-task-new data-lz-command="@title" aria-haspopup="dialog" aria-keyshortcuts="Alt+N" aria-label="@title" data-lz-name>@LozemaIcons.Of("plus")</button>
+    <div class="lz-toasts" role="alert" popover="manual" data-task-failed="@TaskTexts.NewFailed.ToString(Texts)"></div>
   </div>
 }

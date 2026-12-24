@@ -4,7 +4,7 @@ import { getCookie, resolveServiceUrl, type ServiceResponse } from '@serenity-is
 const fileName = (answer: Response): string => /filename="?([^";]+)/.exec(answer.headers.get('Content-Disposition') ?? '')?.[1] ?? 'export';
 
 /** Asks a service for a file, saves it and returns its name. The error has the words of the server. */
-export async function download(service: string, request: object, signal: AbortSignal): Promise<string> {
+export async function download(service: string, request: object, signal: AbortSignal | null = null): Promise<string> {
   const answer = await fetch(resolveServiceUrl(service), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': String(getCookie('CSRF-TOKEN') ?? '') },

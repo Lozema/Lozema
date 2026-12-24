@@ -19,7 +19,10 @@ public sealed class ModuleApplication
         this.module = module;
         parts = new();
         module.Configure(parts);
-        Registration = new(Entries(parts.Pages), Entries(parts.Actions), Entries(parts.Parts), [.. parts.Events.Select(one => one.Name).Distinct()]);
+        Registration = new(Entries(parts.Pages), Entries(parts.Actions), Entries(parts.Parts), [.. parts.Events.Select(one => one.Name).Distinct()])
+        {
+            Records = [.. parts.Records.Keys.Select(kind => new ModuleEntry(kind, manifest.Records.FirstOrDefault(one => one.Key == kind) is { } known && parts.Pages.TryGetValue(known.Page, out var page) ? page.Right : null))],
+        };
         parts.Problems.AddRange(Registration.Problems(manifest));
         if (parts.Problems.Count > 0)
             throw new ModulePackageException(parts.Problems);
@@ -53,6 +56,9 @@ public sealed class ModuleApplication
             case ModuleCallKind.Action:
                 var answer = await Found(parts.Actions)(call.Request, context, cancellationToken).ConfigureAwait(false);
                 return new() { Data = JsonSerializer.SerializeToElement(answer, answer?.GetType() ?? typeof(object), ModuleJson.Options) };
+            case ModuleCallKind.Records:
+                var records = await Found(parts.Records)(call.Request.Read<List<string>>(), context, cancellationToken).ConfigureAwait(false);
+                return new() { Data = JsonSerializer.SerializeToElement(records, ModuleJson.Options) };
             case ModuleCallKind.Event:
                 var happened = call.Request.Read<ModuleEvent>();
                 foreach (var (name, hear) in parts.Events.Where(one => ModuleRegistration.Fits(one.Name, happened.Name)))
@@ -85,6 +91,7 @@ public sealed class ModuleApplication
         public Dictionary<string, (string? Right, ModuleViewHandler Handler)> Pages { get; } = [];
         public Dictionary<string, (string? Right, ModuleActionHandler Handler)> Actions { get; } = [];
         public Dictionary<string, (string? Right, ModuleViewHandler Handler)> Parts { get; } = [];
+        public Dictionary<string, (string? Right, ModuleRecordReader Handler)> Records { get; } = [];
         public List<(string Name, ModuleEventListener Hear)> Events { get; } = [];
         public List<string> Problems { get; } = [];
 
@@ -93,6 +100,8 @@ public sealed class ModuleApplication
         public IModuleBuilder Action(string name, string? right, ModuleActionHandler run) => Add(Actions, "action", name, right, run);
 
         public IModuleBuilder Part(string place, string name, string? right, ModuleViewHandler draw) => Add(Parts, "part", $"{place}/{name}", right, draw);
+
+        IModuleBuilder IModuleBuilder.Records(string kind, ModuleRecordReader read) => Add(Records, "records", kind, null, read);
 
         public IModuleBuilder On(string eventName, ModuleEventListener hear)
         {

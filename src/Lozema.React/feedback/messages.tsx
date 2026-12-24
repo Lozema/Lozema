@@ -171,6 +171,8 @@ export interface PopoverButtonProps extends Omit<ButtonProps, 'href' | 'download
   label: string;
   /** Shows only the icon; the label becomes the name and the tooltip. */
   iconOnly?: boolean | undefined;
+  /** What the button shows in place of the label, with the same words. */
+  face?: ReactNode;
   /** The title of the panel, when the button shows something else, such as the chosen value. */
   heading?: string | undefined;
   /** As a function it gets `close`, for a panel that is done after one choice. */
@@ -178,7 +180,7 @@ export interface PopoverButtonProps extends Omit<ButtonProps, 'href' | 'download
 }
 
 /** A button with a small panel of extra content, such as view options. The page stays usable. */
-export function PopoverButton({ label, icon, iconOnly = false, heading, children, ...rest }: PopoverButtonProps) {
+export function PopoverButton({ label, face = label, icon, iconOnly = false, heading, children, ...rest }: PopoverButtonProps) {
   const id = useId();
   const anchor = useRef<HTMLButtonElement>(null);
   const [isOpen, setOpen] = useState(false);
@@ -189,7 +191,7 @@ export function PopoverButton({ label, icon, iconOnly = false, heading, children
         <IconButton {...shared} icon={icon} label={label} />
       ) : (
         <Button {...shared} icon={icon}>
-          {label}
+          {face}
         </Button>
       )}
       {isOpen ? (

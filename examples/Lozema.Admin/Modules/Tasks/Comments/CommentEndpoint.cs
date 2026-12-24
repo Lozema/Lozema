@@ -63,6 +63,8 @@ public sealed class CommentListResponse : ServiceResponse
     /// <summary>The tasks that the texts name, such as T-1042, as far as the reader sees them.</summary>
     public required IReadOnlyList<NamedTask> Tasks { get; init; }
     public required CommentCounts Counts { get; init; }
+    /// <summary>The names of <see cref="CommentReaction"/> in the language of the reader.</summary>
+    public required IReadOnlyDictionary<string, string> ReactionNames { get; init; }
     public required bool MayWrite { get; init; }
     /// <summary>Whether this person may read and write internal notes.</summary>
     public required bool MayWriteInternal { get; init; }
@@ -83,7 +85,7 @@ public sealed class CommentVersionsResponse : ServiceResponse
 /// <summary>TM-09. The contract in words: docs/tasks/api.md.</summary>
 [Route("Services/Tasks/Comment/[action]")]
 [ConnectionKey(typeof(TaskRow)), ServiceAuthorize(TaskPermissions.View)]
-public sealed class CommentEndpoint(TaskActors actors, TaskComments comments) : ServiceEndpoint
+public sealed class CommentEndpoint(TaskActors actors, TaskComments comments, ITextLocalizer texts) : ServiceEndpoint
 {
     [HttpPost]
     public CommentListResponse List(IDbConnection connection, CommentListRequest request)
@@ -99,6 +101,7 @@ public sealed class CommentEndpoint(TaskActors actors, TaskComments comments) : 
             Comments = found, Pinned = pinned,
             HasOlder = found.Count(one => one.ParentId is null) == TaskComments.OnePage && comments.Read(connection, actor, request.TaskId, first, pinned: false).Count > 0,
             Tasks = TaskComments.TasksIn(connection, actor, found.Concat(pinned).Select(one => one.Html)), Counts = comments.Count(connection, actor, request.TaskId),
+            ReactionNames = EnumNames.Of(typeof(CommentReaction), texts),
             MayWrite = isOpen && actor.Has(TaskCommentPermissions.Write), MayWriteInternal = isOpen && actor.Has(TaskCommentPermissions.Internal),
             MayPin = isOpen && actor.Has(TaskCommentPermissions.Write) && TaskAccess.RightsTo(connection, actor, [request.TaskId])[request.TaskId].MayEdit,
         };

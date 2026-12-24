@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { LozemaProvider } from '@lozema/react';
-import { EventCalendar, type CalendarEvent, type CalendarView, type Period } from '@lozema/react/event-calendar';
+import { EventCalendar, useCalendarEdit, type CalendarEvent, type CalendarView, type Period } from '@lozema/react/event-calendar';
 import { useState } from 'react';
 import type { Example } from './main';
 
@@ -34,3 +34,34 @@ export const eventWeek: Example = t => <Calendar t={t} start="week" events={even
 export const eventDay: Example = t => <Calendar t={t} start="day" events={eventsOf(t)} />;
 export const eventList: Example = t => <Calendar t={t} start="agenda" events={eventsOf(t)} />;
 export const eventCalendarEmpty: Example = t => <Calendar t={t} start="agenda" events={[]} busy />;
+
+const HOLIDAY = '2026-12-24';
+const note = ({ id }: CalendarEvent, t: Words) => (id === 'b' ? <p>{t('ليس لك تغييره', 'Not yours to change')}</p> : null);
+function Editable({ t, start }: { t: Words; start: CalendarView }) {
+  const [events, setEvents] = useState(() => eventsOf(t).map(event => (event.id === 'd' ? { ...event, sign: { icon: 'alert' as const, text: t('متأخر', 'Overdue') } } : event.id === 'g' ? { ...event, isPlanned: true } : event)));
+  const [view, setView] = useState(start);
+  const [date, setDate] = useState('2026-12-22');
+  const [said, setSaid] = useState('');
+  const edit = useCalendarEdit({
+    events,
+    /* The call belongs to somebody else. */
+    mayMove: ({ id }) => id !== 'b',
+    onMove: ({ id }, place) => {
+      setSaid(`${id} ${place.start} ${place.end ?? '-'}`);
+      const moment = (at: string) => (at.length === 10 ? at : new Date(`${at}+02:00`).toISOString());
+      setEvents(now => now.map(event => (event.id === id ? { ...event, start: moment(place.start), end: place.end && moment(place.end) } : event)));
+    },
+    onCreate: at => setSaid(`new ${at}`),
+  });
+  return (
+    <>
+      <h1>{t('تخطيط التسليم', 'Plan the deliveries')}</h1>
+      <EventCalendar label={t('التسليم', 'Deliveries')} events={events} view={view} onViewChange={setView} date={date} onDateChange={setDate} edit={edit} more={event => note(event, t)}
+        dayOff={day => (day === HOLIDAY ? t('إجازة', 'Holiday') : [5, 6].includes(new Date(day).getUTCDay()) ? '' : null)} />
+      <output data-said={said} />
+    </>
+  );
+}
+const inCairo = (t: Words, start: CalendarView) => <LozemaProvider language={t('ar', 'en') as 'ar' | 'en'} dates={{ now: '2026-12-22T08:15:00Z', timeZone: 'Africa/Cairo', weekStart: 6 }}><Editable t={t} start={start} /></LozemaProvider>;
+export const eventEdit: Example = t => inCairo(t, 'month');
+export const eventEditWeek: Example = t => inCairo(t, 'week');
