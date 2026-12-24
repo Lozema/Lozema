@@ -10,7 +10,7 @@ Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 bui
 | --- | --- | --- |
 | Implemented | 56 | 78 |
 | Tested | 52 | 74 |
-| Merged | 20 | 78 |
+| Merged | 19 | 78 |
 | On staging | 0 | 63 |
 | Verified on staging | 0 | 63 |
 
@@ -148,7 +148,7 @@ Stream: Library site. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-11.1** All states of section 13 | Each state that a specification names can be seen | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204), [#208](https://github.com/Lozema/Lozema/pull/208) |
+| **DS-11.1** All states of section 13 | Each state that a specification names can be seen | ✓ | ✓ | · | · | · | [#204](https://github.com/Lozema/Lozema/pull/204), [#208](https://github.com/Lozema/Lozema/pull/208) |
 | **DS-11.2** Pictures for image parts | Own pictures, no empty frames | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 | **DS-11.3** 403, 404, 500 and offline | Shown as pages | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 

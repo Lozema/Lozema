@@ -15,7 +15,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "done",
+        "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
