@@ -1,15 +1,16 @@
 /** @jsxImportSource react */
-import { announce, Button, CheckboxGroup, Dialog, EmptyState, IconButton, PageHeader, SaveBar, showToast, useLeaveGuard } from '@lozema/react';
+import { announce, Button, CheckboxGroup, Dialog, EmptyState, IconButton, PageHeader, SaveBar, showToast } from '@lozema/react';
 import { KpiTile, RankedList } from '@lozema/react/charts';
 import { Card, ItemList } from '@lozema/react/content';
 import { useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { orders, wait, type Words } from './data';
+import { allOrders } from './orders';
 import { PageState, type PatternProps } from './PageState';
+import { wait, type Both, type Words } from './words';
 
 type PartId = 'sales' | 'orders' | 'late' | 'best' | 'latest';
 interface Part { id: PartId; size: 1 | 2 | 4 }
-const names: Record<PartId, readonly [string, string]> = { sales: ['المبيعات', 'Sales'], orders: ['الطلبات', 'Orders'], late: ['طلبات متأخرة', 'Late orders'], best: ['الأكثر مبيعًا', 'Best sellers'], latest: ['أحدث الطلبات', 'Latest orders'] };
+const names: Record<PartId, Both> = { sales: ['المبيعات', 'Sales'], orders: ['الطلبات', 'Orders'], late: ['طلبات متأخرة', 'Late orders'], best: ['الأكثر مبيعًا', 'Best sellers'], latest: ['أحدث الطلبات', 'Latest orders'] };
 const first: readonly Part[] = [{ id: 'sales', size: 1 }, { id: 'orders', size: 1 }, { id: 'best', size: 2 }, { id: 'latest', size: 4 }];
 const wider = { 1: 2, 2: 4, 4: 4 } as const;
 const narrower = { 1: 1, 2: 1, 4: 2 } as const;
@@ -19,7 +20,7 @@ const contentOf = (t: Words): Record<PartId, ReactNode> => ({
   orders: <KpiTile label={t(...names.orders)} value="23" change={0.04} />,
   late: <KpiTile label={t(...names.late)} value="2" better="down" change={-0.5} />,
   best: <Card title={t(...names.best)}><RankedList items={[{ id: '1', label: t('كرسي مكتب بظهر شبكي', 'Office chair with a mesh back'), value: 42 }, { id: '2', label: t('مكتب خشبي', 'Wooden desk'), value: 27 }]} /></Card>,
-  latest: <Card title={t(...names.latest)}><ItemList items={orders.slice(0, 3).map(({ id, customer }) => ({ id, title: `${t('طلب', 'Order')} ${id}`, text: t(...customer) }))} /></Card>,
+  latest: <Card title={t(...names.latest)}><ItemList items={allOrders.slice(0, 3).map(({ id, customer }) => ({ id, title: `${t('طلب', 'Order')} ${id}`, text: t(...customer) }))} /></Card>,
 });
 
 /** Everybody arranges a dashboard of their own. All of it works with buttons, dragging is only a shorter way. */
@@ -33,7 +34,6 @@ export function DashboardEditor({ t, state = 'ready' }: PatternProps) {
   const [moving, setMoving] = useState<PartId | null>(null);
   const board = useRef<HTMLUListElement>(null);
   const isDirty = JSON.stringify(parts) !== JSON.stringify(saved);
-  const question = useLeaveGuard(isDirty);
   const contents = contentOf(t);
   const free = (Object.keys(names) as PartId[]).filter(id => !parts.some(part => part.id === id));
   const focus = (id: string, action: string) => board.current?.querySelector<HTMLElement>(`[data-part="${id}"] [data-action="${action}"]:enabled`)?.focus();
@@ -108,7 +108,6 @@ export function DashboardEditor({ t, state = 'ready' }: PatternProps) {
       <Dialog open={isAdding} size="sm" title={t('إضافة جزء', 'Add a part')} onClose={() => setAdding(false)} onSubmit={() => { setParts([...parts, ...chosen.map(id => ({ id, size: 2 as const }))]); setAdding(false); }} footer={<Button type="submit" variant="main" disabled={!chosen.length}>{t('إضافة', 'Add')}</Button>}>
         <CheckboxGroup value={chosen} onChange={setChosen} items={free.map(value => ({ value, text: t(...names[value]) }))} />
       </Dialog>
-      {question}
     </>
   );
 }

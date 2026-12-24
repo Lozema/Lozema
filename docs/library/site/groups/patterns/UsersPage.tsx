@@ -3,14 +3,15 @@ import { matches } from '@lozema/core';
 import { Badge, Button, Callout, CheckboxGroup, Dialog, EmailInput, EmptyState, ErrorSummary, Field, FilterBar, PageHeader, RelativeTime, Select, showToast, SidePanel, StatusDot, Switch, Tags, type FormError } from '@lozema/react';
 import { Person } from '@lozema/react/content';
 import { useState } from 'react';
-import { me, people as start, roles, wait, type Employee, type RoleId } from './data';
 import { PageState, type PatternProps } from './PageState';
+import { allPeople, me, roles, type Employee, type RoleId } from './people';
 import { Table } from './Table';
+import { wait } from './words';
 
 const roleIds = Object.keys(roles) as RoleId[];
 
 export function UsersPage({ t, state = 'ready' }: PatternProps) {
-  const [people, setPeople] = useState(start);
+  const [people, setPeople] = useState(allPeople);
   const [words, setWords] = useState('');
   const [status, setStatus] = useState<string | null>(null);
   const [edited, setEdited] = useState<Employee | null>(null);

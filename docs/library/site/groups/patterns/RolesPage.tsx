@@ -1,13 +1,14 @@
 /** @jsxImportSource react */
 import { arrowStep, isRtl } from '@lozema/core';
-import { announce, Badge, Button, EmptyState, Field, Icon, PageHeader, SaveBar, Select, showToast, TextInput, useLeaveGuard, type Tone } from '@lozema/react';
+import { announce, Badge, Button, EmptyState, Field, Icon, PageHeader, SaveBar, Select, showToast, TextInput, type Tone } from '@lozema/react';
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { roles, wait, type RoleId, type Words } from './data';
 import { PageState, type PatternProps } from './PageState';
+import { roles, type RoleId } from './people';
+import { wait, type Both, type Words } from './words';
 
 type Grant = 'inherited' | 'granted' | 'denied';
-interface Right { key: string; name: readonly [string, string] }
-const groups: readonly { id: string; name: readonly [string, string]; rights: readonly Right[] }[] = [
+interface Right { key: string; name: Both }
+const groups: readonly { id: string; name: Both; rights: readonly Right[] }[] = [
   { id: 'orders', name: ['الطلبات', 'Orders'], rights: [{ key: 'Orders:Read', name: ['عرض الطلبات', 'See orders'] }, { key: 'Orders:Modify', name: ['تعديل الطلبات', 'Change orders'] }, { key: 'Orders:Refund', name: ['رد المبالغ', 'Refund money'] }] },
   { id: 'products', name: ['المنتجات', 'Products'], rights: [{ key: 'Products:Read', name: ['عرض المنتجات', 'See products'] }, { key: 'Products:Modify', name: ['تعديل المنتجات', 'Change products'] }] },
   { id: 'administration', name: ['الإدارة', 'Administration'], rights: [{ key: 'Administration:Users', name: ['إدارة المستخدمين', 'Manage users'] }, { key: 'Administration:Audit', name: ['عرض سجل التدقيق', 'See the audit log'] }] },
@@ -34,7 +35,6 @@ export function RolesPage({ t, state = 'ready' }: PatternProps) {
   const table = useRef<HTMLTableElement>(null);
   const grantOf = (all: Record<string, Grant>, key: string): Grant => all[key] ?? 'inherited';
   const isDirty = groups.some(({ rights }) => rights.some(({ key }) => grantOf(grants, key) !== grantOf(saved[role] ?? {}, key)));
-  const question = useLeaveGuard(isDirty);
 
   const found = groups.map(group => ({ ...group, rights: group.rights.filter(({ key, name }) => `${key} ${name.join(' ')} ${group.name.join(' ')}`.toLowerCase().includes(words.toLowerCase())) })).filter(({ rights }) => rights.length);
   const rows = found.flatMap(group => [group.id, ...(closed.includes(group.id) ? [] : group.rights.map(({ key }) => key))]);
@@ -114,7 +114,6 @@ export function RolesPage({ t, state = 'ready' }: PatternProps) {
           <SaveBar dirty={isDirty} saving={isSaving} onSave={save} onDiscard={() => setGrants(saved[role] ?? {})} />
         </div>
       </PageState>
-      {question}
     </>
   );
 }

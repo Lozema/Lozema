@@ -1,14 +1,37 @@
 /** @jsxImportSource react */
-/* A form that the server describes from a C# class, drawn by the free widgets of the framework. */
-import { Button, Callout, showToast, Skeleton } from '@lozema/react';
-import { useEffect, useRef, useState } from 'react';
-import { loadFramework, type Framework, type PropertyGridWidget } from '../framework';
+/* A form that the server describes from a C# class, drawn by the free widgets of the framework. The page of the example loads them. */
+import { Button, showToast } from '@lozema/react';
+import { useEffect, useRef } from 'react';
 import type { Words } from './Frame';
+
+interface FormItem {
+  name: string;
+  title: string;
+  editorType: unknown;
+  tab: string;
+  category: string;
+  hint?: string;
+  required?: boolean;
+  readOnly?: boolean;
+  maxLength?: number;
+  collapsible?: boolean;
+  editorParams?: Record<string, unknown>;
+  visibleWhen?: readonly { field: string }[];
+}
+/** Only what this example uses of the global name of the framework. */
+interface Framework {
+  PropertyGrid: new (options: { element: HTMLElement; idPrefix: string; mode: number; value: Record<string, unknown>; items: readonly FormItem[] }) => { destroy: () => void };
+  Validator: new (form: HTMLFormElement, options: unknown) => { form: () => boolean };
+  validateOptions: (options: Record<string, unknown>) => unknown;
+  ComboboxEditor: new (props: unknown) => { items: readonly { id: string; text: string }[] };
+  Culture: Record<string, string>;
+  addLocalText: (texts: Record<string, string>) => void;
+}
 
 const statuses = [['active', 'متاح', 'Available'], ['paused', 'موقوف', 'Paused'], ['draft', 'مسودة', 'Draft']] as const;
 
 /* What the server sends for the class ProductForm. */
-const itemsOf = (t: Words, S: Framework) => {
+const itemsOf = (t: Words, S: Framework): FormItem[] => {
   const StatusEditor = class extends S.ComboboxEditor {
     constructor(props: unknown) {
       super(props);
@@ -33,46 +56,37 @@ const itemsOf = (t: Words, S: Framework) => {
 export function ServerForm({ t }: { t: Words }) {
   const place = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
-  const made = useRef<{ fields: PropertyGridWidget; check: () => boolean } | null>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const check = useRef<() => boolean>(() => false);
   const words = useRef(t);
   useEffect(() => { words.current = t; });
-  const language = t('ar', 'en') as 'ar' | 'en';
+  const language = t('ar', 'en');
   useEffect(() => {
-    let isHere = true;
+    const say = words.current;
+    const S = (window as unknown as Record<string, Framework>)['Serenity']!; // dependency-note: the global name of the framework
     const holder = place.current!;
-    loadFramework(language).then(S => {
-      if (!isHere) return;
-      const say = words.current;
-      Object.assign(S.Culture, { dateOrder: 'dmy', dateFormat: 'dd/MM/yyyy', dateSeparator: '/' });
-      S.addLocalText({
-        'Validation.Required': say('اكتب قيمة في هذا الحقل', 'Fill in this field'),
-        'Validation.Decimal': say('اكتب رقمًا', 'Enter a number'),
-        'Validation.Integer': say('اكتب رقمًا بلا كسور', 'Enter a whole number'),
-        'Controls.SelectEditor.EmptyItemText': say('اختر', 'select'),
-      });
-      const element = holder.appendChild(document.createElement('div'));
-      const fields = new S.PropertyGrid({ element, idPrefix: 'Product_', mode: 2, items: itemsOf(say, S), value: { Name: say('كرسي مكتب بظهر شبكي', 'Office chair with a mesh back'), Code: 'LZ-10760', Status: 'active', Price: 1250, Quantity: 12, Tracked: true, Lowest: 5 } });
-      const validator = new S.Validator(form.current!, S.validateOptions({ invalidHandler() {} }));
-      made.current = { fields, check: () => validator.form() };
-      setState('ready');
-    }, () => { if (isHere) setState('failed'); });
+    Object.assign(S.Culture, { dateOrder: 'dmy', dateFormat: 'dd/MM/yyyy', dateSeparator: '/' });
+    S.addLocalText({
+      'Validation.Required': say('اكتب قيمة في هذا الحقل', 'Fill in this field'),
+      'Validation.Decimal': say('اكتب رقمًا', 'Enter a number'),
+      'Validation.Integer': say('اكتب رقمًا بلا كسور', 'Enter a whole number'),
+      'Controls.SelectEditor.EmptyItemText': say('اختر', 'select'),
+    });
+    const element = holder.appendChild(document.createElement('div'));
+    const fields = new S.PropertyGrid({ element, idPrefix: 'Product_', mode: 2, items: itemsOf(say, S), value: { Name: say('كرسي مكتب بظهر شبكي', 'Office chair with a mesh back'), Code: 'LZ-10760', Status: 'active', Price: 1250, Quantity: 12, Tracked: true, Lowest: 5 } });
+    const validator = new S.Validator(form.current!, S.validateOptions({ invalidHandler() {} }));
+    check.current = () => validator.form();
     return () => {
-      isHere = false;
-      made.current?.fields.destroy();
-      made.current = null;
+      fields.destroy();
       holder.replaceChildren();
     };
   }, [language]);
-  if (state === 'failed') return <Callout tone="danger" title={t('تعذر تحميل ملفات الإطار', 'The files of the framework could not be loaded')} />;
   return (
     <form ref={form} className="frame-form s-Form" onSubmit={event => {
       event.preventDefault();
-      if (made.current?.check()) showToast(t('حُفظ المنتج', 'The product is saved'));
+      if (check.current()) showToast(t('حُفظ المنتج', 'The product is saved'));
     }}>
-      {state === 'loading' ? <Skeleton /> : null}
       <div ref={place} />
-      <div><Button type="submit" variant="main" disabled={state !== 'ready'}>{t('حفظ', 'Save')}</Button></div>
+      <div><Button type="submit" variant="main">{t('حفظ', 'Save')}</Button></div>
     </form>
   );
 }

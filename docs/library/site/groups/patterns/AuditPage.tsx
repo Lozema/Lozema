@@ -3,17 +3,18 @@ import { matches } from '@lozema/core';
 import { Badge, Button, DateRangePicker, EmptyState, Field, FilterBar, PageHeader, Select, showToast, SidePanel, ValueChange, type DateRange, type Tone, type ValueChangeProps } from '@lozema/react';
 import { KeyValueList } from '@lozema/react/content';
 import { useState } from 'react';
-import { people, type Words } from './data';
 import { Moment, PageState, type PatternProps } from './PageState';
+import { allPeople } from './people';
 import { Table } from './Table';
+import type { Both, Words } from './words';
 
 type Action = 'added' | 'changed' | 'deleted';
-const actions: Record<Action, { name: readonly [string, string]; tone: Tone }> = {
+const actions: Record<Action, { name: Both; tone: Tone }> = {
   added: { name: ['إضافة', 'Added'], tone: 'success' },
   changed: { name: ['تعديل', 'Changed'], tone: 'info' },
   deleted: { name: ['حذف', 'Deleted'], tone: 'danger' },
 };
-interface Entry { id: string; time: string; person: string; action: Action; record: readonly [string, string]; changes: readonly { field: readonly [string, string]; change: ValueChangeProps }[] }
+interface Entry { id: string; time: string; person: string; action: Action; record: Both; changes: readonly { field: Both; change: ValueChangeProps }[] }
 /* The server never sends the value of a secret field, only that it has changed. */
 const entries: readonly Entry[] = [
   { id: '904', time: '2026-12-22T11:42:00Z', person: 'omar', action: 'changed', record: ['المنتج LZ-10760', 'Product LZ-10760'], changes: [{ field: ['السعر', 'Price'], change: { before: 1250, after: 1190, type: 'number' } }, { field: ['المخزون', 'Stock'], change: { before: 12, after: 9, type: 'number' } }] },
@@ -21,7 +22,7 @@ const entries: readonly Entry[] = [
   { id: '902', time: '2026-12-21T16:30:00Z', person: 'mona', action: 'added', record: ['المستخدم هدى يوسف', 'User Huda Youssef'], changes: [{ field: ['البريد', 'Mail'], change: { after: 'huda@example.com', type: 'code' } }] },
   { id: '901', time: '2026-12-20T08:05:00Z', person: 'omar', action: 'deleted', record: ['الطلب 10702', 'Order 10702'], changes: [{ field: ['العميل', 'Customer'], change: { before: 'Blue Office LLC', after: null } }] },
 ];
-const nameOf = (t: Words, id: string) => t(...people.find(person => person.id === id)!.name);
+const nameOf = (t: Words, id: string) => t(...allPeople.find(person => person.id === id)!.name);
 
 /** Entries can be read and exported. There is no way to change one. */
 export function AuditPage({ t, state = 'ready' }: PatternProps) {

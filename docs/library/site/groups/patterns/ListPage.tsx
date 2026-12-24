@@ -3,7 +3,7 @@ import { formatMoney, matches } from '@lozema/core';
 import { Badge, Button, ConfirmDialog, DateText, Dialog, EmptyState, Field, FilterBar, PageHeader, Select, showToast, useFilters, useReader } from '@lozema/react';
 import { Card, KeyValueList } from '@lozema/react/content';
 import { useState } from 'react';
-import { orders as start, statuses, type Order } from './data';
+import { allOrders, statuses, type Order } from './orders';
 import { PageState, type PatternProps } from './PageState';
 import { Table } from './Table';
 
@@ -12,7 +12,7 @@ const statusIds = Object.keys(statuses) as Order['status'][];
 
 export function ListPage({ t, state = 'ready' }: PatternProps) {
   const reader = useReader();
-  const [orders, setOrders] = useState(start);
+  const [orders, setOrders] = useState(allOrders);
   /* Search, filter, order and page stand in the address. They are still there after a reload and after Back from a record. */
   const { values, count, set, clear } = useFilters({ q: '', status: '', sort: 'id', down: 'yes', page: '1' }, { uncounted: ['q', 'sort', 'down', 'page'] });
   const [selected, setSelected] = useState<string[]>([]);

@@ -4,7 +4,7 @@ import { Badge, Button, DateText, EmptyState, Field, Icon, PageHeader, showToast
 import { Card, KeyValueList, StatusTracker } from '@lozema/react/content';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { orders, statuses } from './data';
+import { allOrders, statuses } from './orders';
 import { PageState, type PatternProps } from './PageState';
 
 /** The list stays beside the open record. Below 992 pixels one of them is shown. */
@@ -14,7 +14,7 @@ export function SplitView({ t, state = 'ready' }: PatternProps) {
   const [open, setOpen] = useState<string | null>(null);
   const detail = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const found = orders.filter(({ id, customer }) => !words || matches(`${id} ${customer.join(' ')}`, words));
+  const found = allOrders.filter(({ id, customer }) => !words || matches(`${id} ${customer.join(' ')}`, words));
   const at = found.findIndex(({ id }) => id === open);
   const order = found[at];
   const show = (id: string) => {
@@ -37,7 +37,8 @@ export function SplitView({ t, state = 'ready' }: PatternProps) {
               <ul ref={list} className="lz-items" aria-label={t('الطلبات', 'Orders')}>
                 {found.map(({ id, customer, status }) => (
                   <li key={id} aria-current={id === open || undefined}>
-                    <button type="button" className="pattern-pick" data-order={id} aria-label={`${id}, ${t(...customer)}`} onClick={() => show(id)}><span className="lz-strong"><bdi className="lz-num">{id}</bdi></span><span className="lz-muted"><bdi>{t(...customer)}</bdi></span></button>
+                    {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- its text is the number and the customer */}
+                    <button type="button" className="pattern-pick" data-order={id} onClick={() => show(id)}><span className="lz-strong"><bdi className="lz-num">{id}</bdi></span><span className="lz-muted"><bdi>{t(...customer)}</bdi></span></button>
                     <Badge tone={statuses[status].tone}>{t(...statuses[status].name)}</Badge>
                   </li>
                 ))}

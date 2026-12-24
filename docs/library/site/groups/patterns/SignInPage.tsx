@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { Button, Callout, CodeInput, Field, PasswordInput, showToast, TextInput } from '@lozema/react';
 import { useRef, useState, type FormEvent } from 'react';
-import { wait, type Words } from './data';
+import { wait, type Words } from './words';
 
 const TRIES = 5;
 

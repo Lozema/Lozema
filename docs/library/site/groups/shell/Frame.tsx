@@ -52,6 +52,7 @@ export interface FrameProps {
   /** Pages that this person may not open are not in the menu at all. */
   without?: readonly PageId[] | undefined;
   search?: boolean | undefined;
+  noNotices?: boolean | undefined;
   children: ReactNode;
 }
 
@@ -118,12 +119,17 @@ const useShell = ({ t, side, open }: Pick<FrameProps, 't' | 'side' | 'open'>) =>
     for (const button of document.querySelectorAll('[data-lz-toggle-side]')) button.setAttribute('aria-expanded', String(side !== 'closed' && matchMedia('(min-width: 1200px)').matches));
   }, [side]);
   useEffect(() => {
-    if (!open) return;
-    document.querySelector<HTMLElement>(open === 'drawer' ? '.lz-top [data-lz-toggle-side]' : `[popovertarget="frame-${open}"]`)?.click();
+    if (!open) return undefined;
+    const button = document.querySelector<HTMLElement>(open === 'drawer' ? '.lz-top [data-lz-toggle-side]' : `[popovertarget="frame-${open}"]`);
+    button?.click();
+    return () => {
+      if (open === 'drawer') document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+      else document.getElementById(`frame-${open}`)?.hidePopover();
+    };
   }, [open]);
 };
 
-export function Frame({ t, current, side, areas = false, unread = 3, open, without = [], search = true, children }: FrameProps) {
+export function Frame({ t, current, side, areas = false, unread = 3, open, without = [], search = true, noNotices = false, children }: FrameProps) {
   useShell({ t, side, open });
   const frameButton = 'lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn';
   const languages = (
@@ -133,7 +139,7 @@ export function Frame({ t, current, side, areas = false, unread = 3, open, witho
       ))}
     </form>
   );
-  const looks = [...Object.entries(themeNames), ['contrast', ['تباين عالٍ', 'High contrast']] as const].map(([id, [ar, en]]) => (
+  const looks = [...Object.entries(themeNames), ['device', ['مثل الجهاز', 'Same as the device']] as const, ['contrast', ['تباين عالٍ', 'High contrast']] as const].map(([id, [ar, en]]) => (
     <button key={id} type="button" className="lz-item" data-lz-choose-theme={id} data-lz-command={`${t('المظهر', 'Theme')}: ${t(ar, en)}`}>{t(ar, en)}</button>
   ));
   const list = (id: string, name: string, sign: ReactNode, items: ReactNode, className?: string) => (
@@ -158,7 +164,7 @@ export function Frame({ t, current, side, areas = false, unread = 3, open, witho
         <div className="lz-top-end">
           {list('languages', t('اللغة', 'Language'), <Icon name="globe" />, languages, 'lz-from-tablet')}
           {list('looks', t('المظهر', 'Theme'), <Icon name="sun" />, looks, 'lz-from-tablet')}
-          <Notices key={unread} t={t} unread={unread} />
+          <Notices key={`${unread} ${noNotices}`} t={t} unread={noNotices ? 0 : unread} isEmpty={noNotices} />
           {list('account', t('حساب منى أحمد', 'Account of Mona Ahmed'), <span className="lz-avatar" aria-hidden="true">{t('م أ', 'MA')}</span>, (
             <>
               <a className="lz-item" href="#account"><Icon name="user" />{t('حسابي', 'My account')}</a>
@@ -192,7 +198,7 @@ export function Frame({ t, current, side, areas = false, unread = 3, open, witho
   );
 }
 
-function Notices({ t, unread }: { t: Words; unread: number }) {
+function Notices({ t, unread, isEmpty }: { t: Words; unread: number; isEmpty: boolean }) {
   const number = (Part: 'span' | 'bdi') => <Part data-lz-unread={unread}>{unread}</Part>;
   return (
     <div>
@@ -204,11 +210,13 @@ function Notices({ t, unread }: { t: Words; unread: number }) {
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- it takes the focus when "Mark all as read" turns off */}
       <section className="lz-pop lz-list-pop lz-notices" id="frame-notices" popover="auto" tabIndex={-1} aria-label={t('الإشعارات', 'Notices')}>
         <header><h2>{t('الإشعارات', 'Notices')}</h2><button type="button" className="lz-btn lz-btn-quiet lz-btn-sm" data-lz-read-all="" disabled={unread === 0}>{t('تحديد الكل كمقروء', 'Mark all as read')}</button></header>
-        <ul>
-          {notices.map(({ id, icon, text, time }, at) => (
-            <li key={id}><a className={`lz-item lz-notice${at < unread ? ' lz-notice-new' : ''}`} data-lz-notice={id} href={`#notice-${id}`}><Icon name={icon} /><span><span>{t(...text)}</span><span className="lz-muted">{t(...time)}<span className="lz-notice-state"> · {t('غير مقروء', 'Unread')}</span></span></span></a></li>
-          ))}
-        </ul>
+        {isEmpty ? <p className="lz-muted frame-none">{t('لا إشعارات بعد', 'No notices yet')}</p> : (
+          <ul>
+            {notices.map(({ id, icon, text, time }, at) => (
+              <li key={id}><a className={`lz-item lz-notice${at < unread ? ' lz-notice-new' : ''}`} data-lz-notice={id} href={`#notice-${id}`}><Icon name={icon} /><span><span>{t(...text)}</span><span className="lz-muted">{t(...time)}<span className="lz-notice-state"> · {t('غير مقروء', 'Unread')}</span></span></span></a></li>
+            ))}
+          </ul>
+        )}
         <hr className="lz-menu-line" />
         <a className="lz-item" href="#notices">{t('كل الإشعارات', 'All notices')}</a>
       </section>

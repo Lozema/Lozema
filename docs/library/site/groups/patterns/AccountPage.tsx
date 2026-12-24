@@ -1,9 +1,9 @@
 /** @jsxImportSource react */
-import { Badge, Button, ConfirmDialog, EmailInput, ErrorSummary, Field, Icon, PageHeader, PasswordInput, PasswordStrength, RelativeTime, SaveBar, showToast, Tabs, TextInput, useLeaveGuard, type FormError } from '@lozema/react';
+import { Badge, Button, ConfirmDialog, EmailInput, ErrorSummary, Field, Icon, PageHeader, PasswordInput, PasswordStrength, RelativeTime, SaveBar, Select, SettingRow, showToast, Tabs, TextInput, type FormError } from '@lozema/react';
 import { Card, ItemList, Person } from '@lozema/react/content';
 import { useState, type FormEvent } from 'react';
-import { wait } from './data';
 import { PageState, type PatternProps } from './PageState';
+import { wait } from './words';
 
 const devices = [
   { id: 'here', name: 'Chrome, Windows', icon: 'panel', address: '192.0.2.10', seen: '2026-12-22T11:58:00Z' },
@@ -22,8 +22,15 @@ export function AccountPage({ t, state = 'ready' }: PatternProps) {
   const [next, setNext] = useState('');
   const [errors, setErrors] = useState<FormError[]>([]);
   const [attempt, setAttempt] = useState(0);
+  const [language, setLanguage] = useState(t('ar', 'en'));
+  const [theme, setTheme] = useState('device');
+  /* A preference counts at once. The next page arrives in the chosen language and theme. */
+  const prefer = (value: string | null, set: (value: string) => void) => {
+    if (!value) return;
+    set(value);
+    showToast(t('حُفظ اختيارك، ويظهر من الصفحة التالية', 'Your choice is saved and shows from the next page on'));
+  };
   const isDirty = form.name !== saved.name || form.phone !== saved.phone;
-  const question = useLeaveGuard(isDirty);
   const save = async () => {
     setSaving(true);
     await wait();
@@ -66,6 +73,12 @@ export function AccountPage({ t, state = 'ready' }: PatternProps) {
                 <SaveBar dirty={isDirty} saving={isSaving} onSave={save} onDiscard={() => setForm(saved)} />
               </div>
             ) },
+            { id: 'preferences', label: t('التفضيلات', 'Preferences'), content: (
+              <>
+                <SettingRow label={t('لغة التطبيق', 'Language')} hint={t('للصفحات والرسائل التي تصلك', 'For the pages and the messages you get')}><Select value={language} onChange={value => prefer(value, setLanguage)} items={[{ value: 'ar', text: 'العربية' }, { value: 'en', text: 'English' }]} /></SettingRow>
+                <SettingRow label={t('المظهر', 'Theme')}><Select value={theme} onChange={value => prefer(value, setTheme)} items={[{ value: 'device', text: t('مثل الجهاز', 'Same as the device') }, { value: 'light', text: t('فاتح', 'Light') }, { value: 'dark', text: t('داكن', 'Dark') }]} /></SettingRow>
+              </>
+            ) },
             { id: 'security', label: t('الأمان', 'Security'), errors: errors.length || undefined, content: (
               <div className="pattern pattern-narrow">
                 <Card title={t('كلمة المرور', 'Password')}>
@@ -95,7 +108,6 @@ export function AccountPage({ t, state = 'ready' }: PatternProps) {
       <ConfirmDialog open={isAsking} danger title={t('إنهاء كل الجلسات الأخرى؟', 'End all other sessions?')} confirmText={t('إنهاء', 'End')} onCancel={() => setAsking(false)} onConfirm={() => { end(others); setAsking(false); }}>
         {t('تبقى هذه الجلسة وحدها. على كل جهاز آخر يلزم الدخول من جديد.', 'Only this session stays. Every other device has to sign in again.')}
       </ConfirmDialog>
-      {question}
     </>
   );
 }

@@ -6,8 +6,8 @@ import { Card, ItemList } from '@lozema/react/content';
 import { useEffect, useRef, useState } from 'react';
 import { PageState, type PatternProps } from './PageState';
 import { Table } from './Table';
+import type { Both } from './words';
 
-type Both = readonly [ar: string, en: string];
 const reports: readonly { id: string; name: Both; text: Both }[] = [
   { id: 'sales', name: ['المبيعات حسب الفرع', 'Sales by branch'], text: ['إجمالي الطلبات المسلّمة لكل فرع', 'Delivered orders of each branch'] },
   { id: 'stock', name: ['المخزون الراكد', 'Stock that does not move'], text: ['منتجات لم تُبع خلال الفترة', 'Products not sold in the period'] },

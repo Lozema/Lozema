@@ -2,8 +2,8 @@
 import { Button, Callout, Checkbox, CodeInput, ConfirmDialog, CopyButton, Field, PageHeader, showToast, StatusDot } from '@lozema/react';
 import { Card, StatusTracker } from '@lozema/react/content';
 import { useState } from 'react';
-import { wait } from './data';
 import { PageState, type PatternProps } from './PageState';
+import { wait } from './words';
 
 /* The server makes the key and the codes. These are examples and open nothing. */
 const KEY = 'EXAM PLEK EYNO TREA L234';

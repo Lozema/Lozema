@@ -1,8 +1,8 @@
 /** @jsxImportSource react */
-import { Button, Callout, ErrorSummary, NumberInput, PageHeader, PasswordInput, SaveBar, Select, SettingRow, showToast, Switch, Tabs, TextInput, useLeaveGuard, type FormError } from '@lozema/react';
+import { Button, Callout, ErrorSummary, NumberInput, PageHeader, PasswordInput, SaveBar, Select, SettingRow, showToast, Switch, Tabs, TextInput, type FormError } from '@lozema/react';
 import { useState } from 'react';
-import { wait } from './data';
 import { PageState, type PatternProps } from './PageState';
+import { wait } from './words';
 
 const defaults = { currency: 'SAR', returns: 14 as number | null, notify: true, sender: 'sales@example.com', key: null as string | null };
 
@@ -14,7 +14,6 @@ export function SettingsPage({ t, state = 'ready' }: PatternProps) {
   const [attempt, setAttempt] = useState(0);
   const [isSaving, setSaving] = useState(false);
   const isDirty = JSON.stringify(form) !== JSON.stringify(saved);
-  const question = useLeaveGuard(isDirty);
   const change = (part: Partial<typeof form>) => setForm({ ...form, ...part });
   const save = async () => {
     const found = /^\S+@\S+\.\S+$/.test(form.sender) ? [] : [{ fieldId: 'settings-sender', message: t('اكتب عنوان بريد كاملًا، مثل sales@example.com', 'Write a whole mail address, such as sales@example.com') }];
@@ -57,7 +56,6 @@ export function SettingsPage({ t, state = 'ready' }: PatternProps) {
           <SaveBar dirty={isDirty} saving={isSaving} onSave={save} onDiscard={() => { setForm(saved); setErrors([]); }} />
         </div>
       </PageState>
-      {question}
     </>
   );
 }

@@ -1,11 +1,12 @@
 /** @jsxImportSource react */
 import { formatMoney, formatNumber } from '@lozema/core';
-import { Badge, PageHeader, SegmentedControl, useReader } from '@lozema/react';
+import { announce, Badge, Button, PageHeader, SegmentedControl, useReader } from '@lozema/react';
 import { KpiTile, LineChart, RankedList } from '@lozema/react/charts';
 import { Card, ItemList } from '@lozema/react/content';
 import { useState, type ReactNode } from 'react';
-import { orders, statuses } from './data';
+import { allOrders, statuses } from './orders';
 import { PageState, type PatternProps, type State } from './PageState';
+import { wait } from './words';
 
 type Period = 'week' | 'month';
 const figures = {
@@ -16,6 +17,13 @@ const figures = {
 export function Dashboard({ t, state = 'ready' }: PatternProps) {
   const reader = useReader();
   const [period, setPeriod] = useState<Period>('week');
+  const [isLoading, setLoading] = useState(false);
+  const refresh = async () => {
+    setLoading(true);
+    await wait();
+    setLoading(false);
+    announce(t('الأرقام محدّثة الآن', 'The figures are up to date'));
+  };
   const money = (value: number) => formatMoney(value, 'SAR', reader);
   const now = figures[period];
   /* Each part asks the server by itself. One that fails says so in its own place, and the others work. */
@@ -26,7 +34,10 @@ export function Dashboard({ t, state = 'ready' }: PatternProps) {
   return (
     <>
       <PageHeader title={t('لوحة التحكم', 'Dashboard')} actions={(
-        <SegmentedControl label={t('الفترة', 'Period')} value={period} onChange={setPeriod} items={[{ value: 'week', text: t('7 أيام', '7 days') }, { value: 'month', text: t('30 يومًا', '30 days') }]} />
+        <>
+          <SegmentedControl label={t('الفترة', 'Period')} value={period} onChange={setPeriod} items={[{ value: 'week', text: t('7 أيام', '7 days') }, { value: 'month', text: t('30 يومًا', '30 days') }]} />
+          <Button icon="refresh" busy={isLoading} onClick={refresh}>{t('تحديث', 'Refresh')}</Button>
+        </>
       )} />
       <div className="pattern-board">
         {part(<KpiTile label={t('المبيعات', 'Sales')} value={money(now.sales)} change={0.12} trend={now.values} href="#reports" />)}
@@ -49,7 +60,7 @@ export function Dashboard({ t, state = 'ready' }: PatternProps) {
         </div>
         <div data-size="4">
           <Card title={t('أحدث الطلبات', 'Latest orders')} footer={<a href="#orders">{t('كل الطلبات', 'All orders')}</a>}>
-            {part(<ItemList label={t('أحدث الطلبات', 'Latest orders')} items={orders.slice(0, 4).map(({ id, customer, status, total }) => ({
+            {part(<ItemList label={t('أحدث الطلبات', 'Latest orders')} items={allOrders.slice(0, 4).map(({ id, customer, status, total }) => ({
               id, title: `${t('طلب', 'Order')} ${id}`, href: `#order-${id}`, text: <bdi>{t(...customer)}</bdi>,
               value: <><Badge tone={statuses[status].tone}>{t(...statuses[status].name)}</Badge> <bdi className="lz-num">{money(total)}</bdi></>,
             }))} />)}

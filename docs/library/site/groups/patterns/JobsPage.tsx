@@ -3,12 +3,12 @@ import { Button, Callout, EmptyState, PageHeader, ProgressBar, showToast, Status
 import { StatusHistory } from '@lozema/react/advanced-charts';
 import { Accordion, Card, KeyValueList } from '@lozema/react/content';
 import { useEffect, useRef, useState } from 'react';
-import { type Words } from './data';
 import { Moment, PageState, type PatternProps } from './PageState';
 import { Table } from './Table';
+import type { Both, Words } from './words';
 
 interface Run { id: string; at: string; seconds: number; failed: boolean }
-interface Job { id: string; name: readonly [string, string]; every: readonly [string, string]; next: string; on: boolean; runs: readonly Run[] }
+interface Job { id: string; name: Both; every: Both; next: string; on: boolean; runs: readonly Run[] }
 const runsOf = (hour: string, failed: readonly number[]): Run[] => Array.from({ length: 7 }, (_, i) => ({ id: String(i), at: `2026-12-${16 + i}T${hour}:00Z`, seconds: 18 + i * 3, failed: failed.includes(i) }));
 const jobs: readonly Job[] = [
   { id: 'backup', name: ['النسخ الاحتياطي', 'Backup'], every: ['كل ليلة 03:00', 'Every night at 03:00'], next: '2026-12-23T00:00:00Z', on: true, runs: runsOf('00:00', [3]) },
