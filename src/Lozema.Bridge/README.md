@@ -3,6 +3,10 @@
 Lozema's look and behavior for the free widgets of the admin framework (`Serenity.Assets`, `Serenity.Corelib`, `Serenity.SleekGrid`, all MIT). <!-- dependency-note -->
 It replaces no widget and holds no code of the paid edition.
 
+## The grid alone
+
+An application without the admin framework loads `@lozema/bridge/grid.css` and calls `adaptGrid(grid)` for each table. The [React guide](https://github.com/Lozema/Lozema/blob/develop/docs/guides/en/react.md) has a complete example.
+
 ## Use
 
 A Razor page of an application that references `Lozema.Bridge.csproj` writes `<partial name="_LozemaBridge" />` in its head, after the link to `lozema-core.css`. It loads everything below in the right order, with the texts, dates and numbers of the page's language. A page with a date editor of the framework also writes `ViewData["LozemaCalendar"] = true`, because the calendar is 17 KB that most pages do not need. The dates of the React components have a calendar of their own.

@@ -8,11 +8,11 @@ Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 bui
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 44 | 78 |
-| Tested | 39 | 73 |
+| Implemented | 49 | 78 |
+| Tested | 44 | 73 |
 | Merged | 0 | 78 |
-| On staging | 0 | 67 |
-| Verified on staging | 0 | 67 |
+| On staging | 0 | 63 |
+| Verified on staging | 0 | 63 |
 
 ## DS-00 Repository inspection and coordination
 
@@ -230,9 +230,11 @@ Stream: Packages and guides. Waits for: DS-00.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-18.1** Clean example outside the workspace | Installs the locally built packages and builds for production | · | · | · | · | · | – |
-| **DS-18.2** Sizes, tree shaking and dependencies | Measured and written down | · | · | · | · | · | – |
-| **DS-18.3** Package data and release settings | Nothing is published | · | · | · | · | · | – |
+| **DS-18.1** Clean example outside the workspace | Installs the locally built packages and builds for production | ✓ | ✓ | · | – | – | [#198](https://github.com/Lozema/Lozema/pull/198) |
+| **DS-18.2** Sizes, tree shaking and dependencies | Measured and written down | ✓ | ✓ | · | – | – | [#198](https://github.com/Lozema/Lozema/pull/198) |
+| **DS-18.3** Package data and release settings | Nothing is published | ✓ | ✓ | · | – | – | [#198](https://github.com/Lozema/Lozema/pull/198) |
+
+- DS-18.3: The owner decides about a release and reserves the name on npm.
 
 ## DS-19 Documentation and open-source readiness
 
@@ -240,8 +242,8 @@ Stream: Packages and guides. Waits for: DS-18.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-19.1** README, CONTRIBUTING, CHANGELOG, SECURITY | No command that was not run<br>No reporting address is invented | · | · | · | · | · | – |
-| **DS-19.2** Guides | Nine guides of section 23 | · | · | · | · | · | – |
+| **DS-19.1** README, CONTRIBUTING, CHANGELOG, SECURITY | No command that was not run<br>No reporting address is invented | ✓ | ✓ | · | – | – | [#198](https://github.com/Lozema/Lozema/pull/198) |
+| **DS-19.2** Guides | Nine guides of section 23 | ✓ | ✓ | · | · | · | [#198](https://github.com/Lozema/Lozema/pull/198) |
 
 - DS-19.1: The owner names the private channel for security reports.
 

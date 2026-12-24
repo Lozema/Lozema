@@ -13,14 +13,19 @@
         "Installs the locally built packages and builds for production"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
-        "deployed": "open",
-        "verified": "open"
+        "deployed": "none",
+        "verified": "none"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        198
+      ],
+      "evidence": [
+        "examples/react-app/",
+        "tests/packages/install.mjs"
+      ],
       "left": []
     },
     {
@@ -30,14 +35,19 @@
         "Measured and written down"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
-        "deployed": "open",
-        "verified": "open"
+        "deployed": "none",
+        "verified": "none"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        198
+      ],
+      "evidence": [
+        "docs/development/packages.md",
+        "tests/packages/shaking.mjs"
+      ],
       "left": []
     },
     {
@@ -47,15 +57,22 @@
         "Nothing is published"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
-        "deployed": "open",
-        "verified": "open"
+        "deployed": "none",
+        "verified": "none"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        198
+      ],
+      "evidence": [
+        "build/packages.mjs",
+        "tests/packages/metadata.mjs"
+      ],
+      "left": [
+        "The owner decides about a release and reserves the name on npm"
+      ]
     }
   ]
 }
