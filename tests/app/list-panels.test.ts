@@ -52,8 +52,9 @@ describe.each(LANGUAGES)('%s', lang => {
     const card = page.locator('.lz-row-cards > li').first();
     await card.waitFor();
     /* Each part of a card is its own, not the last one of the row again. */
-    const parts = await card.locator('> div').allInnerTexts();
-    expect(new Set(parts.map(part => part.split('\n').at(-1))).size).toBeGreaterThan(3);
+    const partsOf = () => card.locator('> div').allInnerTexts();
+    await expect.poll(async () => new Set((await partsOf()).map(part => part.split('\n').at(-1))).size).toBeGreaterThan(3);
+    const parts = await partsOf();
     expect(parts.join()).not.toContain(w.code);
     await check(page, errors);
     await page.context().close();
@@ -64,7 +65,7 @@ describe.each(LANGUAGES)('%s', lang => {
     await again.getByRole('button', { name: w.columns, exact: true }).click();
     await again.getByRole('button', { name: w.usual }).click();
     await usual;
-    expect(await again.locator('.lz-row-cards > li').first().innerText()).toContain(w.code);
+    await expect.poll(() => again.locator('.lz-row-cards > li').first().innerText()).toContain(w.code);
     const table = again.waitForResponse('**/Settings/SavedView/SetLayout');
     await again.keyboard.press('Escape');
     await again.getByRole('radio').first().check({ force: true });
