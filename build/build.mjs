@@ -39,6 +39,7 @@ async function buildCore() {
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-rich-text': path.join(dir, 'components/rich-text/rich-text.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-event-calendar': path.join(dir, 'components/event-calendar/event-calendar.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-advanced-data': path.join(dir, 'components/advanced-data/advanced-data.css') }, minify: true });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-layout': path.join(dir, 'components/layout/layout.css') }, minify: true });
   /* For paper. Loaded with media="print", so it does not hold up the page. */
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-print': path.join(dir, 'print/print.css') }, minify: true });
   /* Quick search is a file of its own, loaded when somebody opens it. The two files name each other, so what they share exists once. */

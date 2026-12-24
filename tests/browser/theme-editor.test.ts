@@ -372,6 +372,33 @@ describe.concurrent('theme editor, all values', () => {
     await page.close();
   });
 
+  test('whole pages with their frame wear the draft: the dashboard, a list that sorts and a record with fields', async ({ expect: here }) => {
+    const page = await open();
+    await openGroups(page);
+    await token(page, 'accent').fill('#7a3db8');
+    const pages = page.getByLabel('Page to show');
+    for (const name of ['DashboardPattern', 'ListPattern', 'RecordPattern']) {
+      await pages.selectOption(name);
+      const frame = await worn(page);
+      await frame.locator('.lz-top').waitFor();
+      await frame.locator('.lz-nav a[aria-current="page"]').waitFor();
+      expect(await frame.locator('html').evaluate(html => getComputedStyle(html).getPropertyValue('--lozema-accent').trim())).toBe('#7a3db8');
+      if (name === 'ListPattern') {
+        const first = frame.locator('main .pattern-open').first();
+        const before = await first.textContent();
+        await frame.locator('main thead').getByRole('button', { name: 'Order' }).first().click();
+        await here.poll(() => first.textContent()).not.toBe(before);
+      }
+      if (name === 'RecordPattern') {
+        await frame.locator('main input[type="text"]').first().fill('Tried in the editor');
+        expect(await frame.locator('main input[type="text"]').first().inputValue()).toBe('Tried in the editor');
+      }
+    }
+    /* A theme that is chosen inside the frame does not take the draft off. */
+    await worn(page);
+    await page.close();
+  });
+
   test('before and after stand side by side, also beside another theme', async ({ expect: here }) => {
     const page = await open();
     await openGroups(page);

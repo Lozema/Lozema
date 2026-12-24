@@ -30,9 +30,9 @@ export function Everything() {
     <LozemaProvider key={language} language={language} dates={dates}>
       <h1>{t('كل المكونات', 'All components')}</h1>
       <div className="te-samples" inert={drawn !== state}>
-        {pages.map(({ name, title }) => {
+        {pages.map(({ name, title, controls }) => {
           const Example = sampleOf(name);
-          return <section key={name} className="lz-card" data-sample={name}><h2>{title[language]}</h2><Example t={t} values={{}} /></section>;
+          return <section key={name} className="lz-card" data-sample={name}><h2>{title[language]}</h2><Example t={t} values={Object.fromEntries(controls.flatMap(one => (one.start === undefined ? [] : [[one.name, one.start]])))} /></section>;
         })}
       </div>
       <Toasts />

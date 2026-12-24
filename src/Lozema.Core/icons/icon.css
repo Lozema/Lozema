@@ -13,3 +13,12 @@
 .lz-icon-dots {
   stroke-width: 3.2;
 }
+.lz-icon-16 {
+  --lz-icon-size: 1rem;
+}
+.lz-icon-20 {
+  --lz-icon-size: 1.25rem;
+}
+.lz-icon-24 {
+  --lz-icon-size: 1.5rem;
+}

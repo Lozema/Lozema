@@ -6,6 +6,8 @@ export interface LibraryPage {
   title: Record<'ar' | 'en', string>;
   group: string;
   covers: string[];
+  /** Settings of the example, with the value it starts with. */
+  controls: { name: string; start?: string | number | boolean }[];
   /** A whole document with a header, a menu and content. */
   frame: boolean;
   /** With the real data grid of the admin framework. */
