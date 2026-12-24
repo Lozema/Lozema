@@ -131,7 +131,7 @@ Stream: Shell and page patterns. Waits for: DS-04.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-09.1** Working examples of the ten entries of the frame | Header, side menu, rail, phone menu, skip link, vertical tabs, user menu, language, theme, links | ✓ | ✓ | ✓ | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
 | **DS-09.2** Notification center, C# form and field additions | Working examples, not sentences | ✓ | ✓ | ✓ | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
-| **DS-09.3** Frame, look and links as React components | AppShell, ThemeProvider and Link in one file of the package<br>The pages of the library draw the frame with it | ✓ | ✓ | · | · | · | – |
+| **DS-09.3** Frame, look and links as React components | AppShell, ThemeProvider and Link in one file of the package<br>The pages of the library draw the frame with it | ✓ | ✓ | · | · | · | [#218](https://github.com/Lozema/Lozema/pull/218) |
 
 ## DS-10 Foundations and design tokens
 

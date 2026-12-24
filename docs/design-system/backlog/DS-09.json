@@ -64,7 +64,9 @@
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        218
+      ],
       "evidence": [
         "src/Lozema.React/shell",
         "tests/browser/app-shell.test.ts",
