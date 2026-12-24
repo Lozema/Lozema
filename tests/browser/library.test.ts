@@ -44,10 +44,11 @@ let read: Page[] | undefined;
 const pages = () => (read ??= (JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/library/dist/site/pages.json'), 'utf8')) as { pages: Page[] }).pages);
 
 test('no component is without a page', () => {
-  const components = ['index.ts', 'content/content.ts', 'charts/charts.ts', 'advanced-forms/advanced-forms.ts'].flatMap(file =>
+  const { exports: files } = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/Lozema.React/package.json'), 'utf8')) as { exports: Record<string, { types: string }> };
+  const components = Object.values(files).flatMap(({ types: file }) =>
     [...fs.readFileSync(path.join(ROOT, 'src/Lozema.React', file), 'utf8').matchAll(/^export \{ (.*) \} from/gm)].flatMap(line => line[1]!.split(', ').map(name => name.split(' as ').at(-1)!)).filter(name => /^[A-Z]/.test(name)));
   const named = new Set(parts.map(part => part.name));
-  expect(components.length).toBeGreaterThan(60);
+  expect(components.length).toBeGreaterThan(100);
   expect(components.filter(name => !named.has(name))).toEqual([]);
   expect(named.size).toBe(parts.length);
 });

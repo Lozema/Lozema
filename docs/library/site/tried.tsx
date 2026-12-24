@@ -9,6 +9,7 @@ import * as Records from '@lozema/react/advanced-records';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
+import * as Extras from '@lozema/react/extras';
 import * as Imports from '@lozema/react/grid-import';
 import * as Grids from '@lozema/react/grid-tools';
 import * as Images from '@lozema/react/image-manager';
@@ -18,7 +19,7 @@ import * as Rich from '@lozema/react/rich-text';
 import { createContext, use, useEffect, useMemo, type ElementType, type ReactNode } from 'react';
 import { Fragment, jsx as make, jsxs as makeAll } from 'react/jsx-runtime';
 
-const all: Record<string, unknown> = { ...L, ...Choices, ...Figures, ...Advanced, ...Records, ...Charts, ...Content, ...Events, ...Imports, ...Grids, ...Images, ...Pivots, ...Pickers, ...Rich };
+const all: Record<string, unknown> = { ...L, ...Choices, ...Figures, ...Advanced, ...Records, ...Charts, ...Content, ...Events, ...Extras, ...Imports, ...Grids, ...Images, ...Pivots, ...Pickers, ...Rich };
 
 /** Called with the name of an event and what came with it. */
 export type Tell = (name: string, all: readonly unknown[]) => void;

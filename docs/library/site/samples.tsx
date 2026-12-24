@@ -17,6 +17,7 @@ import * as Pivots from '@lozema/react/pivot-table';
 import * as Images from '@lozema/react/image-manager';
 import * as Rich from '@lozema/react/rich-text';
 import { useState, type ReactNode } from 'react';
+import { pictures } from './data/pictures';
 
 type Words = (ar: string, en: string) => string;
 /** What the controls of a page say, where it has controls of its own. */
@@ -300,6 +301,61 @@ export const Select: Sample = ({ t }) => {
 export const Combobox: Sample = ({ t }) => {
   const [city, setCity] = useState<string | null>('ruh');
   return <L.Field label={t('المدينة', 'City')}><L.Combobox clearable value={city} onChange={setCity} items={[{ value: 'ruh', text: t('الرياض', 'Riyadh'), other: t('Riyadh', 'الرياض') }, { value: 'jed', text: t('جدة', 'Jeddah'), other: t('Jeddah', 'جدة') }]} /></L.Field>;
+};
+
+export const LookupCreate: Sample = ({ t }) => {
+  const [customers, setCustomers] = useState<L.ComboItem[]>([{ value: 'c1', text: t('شركة النور', 'Alnoor Company') }, { value: 'c2', text: t('مؤسسة البيان', 'Albayan Trading') }]);
+  const [customer, setCustomer] = useState<string | null>(null);
+  const [mayAdd, setMayAdd] = useState(true);
+  /* The open dialog, and the list that waits for its answer. */
+  const [asked, setAsked] = useState<{ typed: string; answer: (item: L.ComboItem | null) => void } | null>(null);
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
+  const [isSaving, setSaving] = useState(false);
+  const finish = (item: L.ComboItem | null) => {
+    asked?.answer(item);
+    setAsked(null);
+  };
+  const save = async () => {
+    if (isSaving) return;
+    const text = name.trim();
+    if (!text) return setError(t('اكتب اسم العميل', 'Enter the name of the customer'));
+    setSaving(true);
+    await wait(600);
+    setSaving(false);
+    /* The server decides: it checks the permission and the name again. */
+    if (customers.some(one => one.text === text)) return setError(t('يوجد عميل بهذا الاسم', 'A customer has this name already'));
+    const added = { value: `c${customers.length + 1}`, text };
+    setCustomers([...customers, added]);
+    finish(added);
+    showToast(t('أُضيف العميل', 'Customer added'));
+  };
+  return (
+    <>
+      <L.Switch label={t('لديه صلاحية إضافة العملاء', 'May add customers')} checked={mayAdd} onChange={setMayAdd} />
+      <L.Field label={t('العميل', 'Customer')} hint={mayAdd ? t('اختر عميلًا أو أضف واحدًا.', 'Choose a customer or add one.') : t('إضافة العملاء تحتاج إلى صلاحية.', 'Adding customers needs a permission.')}>
+        <L.Combobox
+          clearable
+          items={customers}
+          value={customer}
+          onChange={setCustomer}
+          create={mayAdd ? {
+            label: t('إضافة عميل', 'Add customer'),
+            run: typed => new Promise(answer => {
+              setName(typed);
+              setError('');
+              setAsked({ typed, answer });
+            }),
+          } : undefined}
+        />
+      </L.Field>
+      <L.Dialog open={asked !== null} size="sm" title={t('عميل جديد', 'New customer')} dirty={name !== asked?.typed} onClose={() => finish(null)} onSubmit={save} footer={<><L.CloseButton /><L.Button variant="main" type="submit" busy={isSaving}>{t('إضافة', 'Add')}</L.Button></>}>
+        <L.Field label={t('الاسم', 'Name')} required error={error}>
+          <L.TextInput value={name} onChange={text => { setName(text); setError(''); }} />
+        </L.Field>
+      </L.Dialog>
+    </>
+  );
 };
 
 export const MultiSelect: Sample = ({ t }) => {
@@ -607,6 +663,17 @@ export const LineChart: Sample = ({ t }) => <Charts.LineChart title={t('الطل
 
 export const ColumnChart: Sample = ({ t }) => <Charts.ColumnChart stacked title={t('المبيعات حسب الفرع', 'Sales by branch')} summary={t('الرياض هي الأعلى.', 'Riyadh is the highest.')} axis={t('الفرع', 'Branch')} categories={[t('الرياض', 'Riyadh'), t('جدة', 'Jeddah'), t('الدمام', 'Dammam')]} series={[{ id: 'desks', name: t('مكاتب', 'Desks'), values: [120, 90, 60] }, { id: 'chairs', name: t('كراسي', 'Chairs'), values: [80, 70, 45] }]} />;
 
+export const BarChart: Sample = ({ t }) => {
+  const [opened, setOpened] = useState('');
+  const reasons = [t('المنتج غير مطابق للوصف', 'Not as described'), t('وصل متأخرًا عن الموعد', 'Arrived later than promised'), t('تغليف تالف', 'Damaged packaging'), t('غيّر العميل رأيه', 'The customer changed their mind')];
+  return (
+    <>
+      <Charts.BarChart title={t('المرتجعات حسب السبب', 'Returns by reason')} summary={t('أكثرها لأن المنتج غير مطابق للوصف.', 'Most are not as described.')} axis={t('السبب', 'Reason')} categories={reasons} series={[{ id: 'online', name: t('المتجر', 'Online'), values: [42, 31, 18, 9] }, { id: 'shops', name: t('الفروع', 'Shops'), values: [16, 4, 7, 12] }]} onSelect={place => setOpened(reasons[place]!)} />
+      <output>{opened}</output>
+    </>
+  );
+};
+
 export const ChartLegend: Sample = ({ t }) => {
   const [hidden, setHidden] = useState('');
   return <Charts.ChartLegend kind="line" onToggle={id => setHidden(hidden === id ? '' : id)} items={[{ id: 'now', name: t('هذا العام', 'This year'), hidden: hidden === 'now' }, { id: 'before', name: t('العام السابق', 'Last year'), hidden: hidden === 'before' }]} />;
@@ -753,11 +820,10 @@ export const HoverCard: Sample = ({ t }) => <p>{t('طلب للعميل', 'Order 
 
 export const ImageViewer: Sample = ({ t }) => {
   const [open, setOpen] = useState<string | null>(null);
-  const picture = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"/%3E';
   return (
     <>
       <L.Button onClick={() => setOpen('front')}>{t('عرض الصور', 'Show the images')}</L.Button>
-      <Records.ImageViewer title={t('كرسي مكتب', 'Office chair')} open={open} onOpen={setOpen} images={[{ id: 'front', src: picture, text: t('الكرسي من الأمام', 'The chair from the front') }, { id: 'side', src: picture, text: t('الكرسي من الجانب', 'The chair from the side') }]} />
+      <Records.ImageViewer title={t('كرسي مكتب', 'Office chair')} open={open} onOpen={setOpen} images={[{ id: 'front', src: pictures.chairFront, text: t('الكرسي من الأمام', 'The chair from the front') }, { id: 'side', src: pictures.chairSide, text: t('الكرسي من الجانب', 'The chair from the side') }, { id: 'back', src: pictures.chairBack, text: t('الكرسي من الخلف', 'The chair from the back') }]} />
     </>
   );
 };
@@ -774,8 +840,7 @@ export const SessionNotice: Sample = ({ t }) => {
 
 /* ---------- image manager ---------- */
 export const ImageManager: Sample = ({ t }) => {
-  const picture = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"/%3E';
-  const [images, setImages] = useState([{ id: 'front', url: picture, name: 'front.png', size: 240_000, width: 1200, height: 900 }, { id: 'side', url: picture, name: 'side.png', size: 310_000, width: 1200, height: 900 }]);
+  const [images, setImages] = useState([{ id: 'front', url: pictures.chairFront, name: 'front.jpg', size: 240_000, width: 1200, height: 900 }, { id: 'side', url: pictures.chairSide, name: 'side.jpg', size: 310_000, width: 1200, height: 900 }, { id: 'back', url: pictures.chairBack, name: 'back.jpg', size: 280_000, width: 1200, height: 900 }]);
   return (
     <Images.ImageManager
       label={t('صور المنتج', 'Images of the product')}

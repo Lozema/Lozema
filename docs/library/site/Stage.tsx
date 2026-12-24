@@ -16,6 +16,13 @@ import { Try } from './tried';
 
 export const errorText = (language: Language) => (language === 'ar' ? 'هذه القيمة مستخدمة في سجل آخر' : 'Another record has this value');
 
+/* Only tokens, and never an address: a value cannot load anything. */
+const showTokens = (values: Readonly<Record<string, string>>) => {
+  const { style } = document.documentElement;
+  for (const name of [...style].filter(one => one.startsWith('--lozema-'))) style.removeProperty(name);
+  for (const [name, value] of Object.entries(values)) if (/^--lozema-[a-z0-9-]+$/.test(name) && !/url|image-set|\\/i.test(value)) style.setProperty(name, value);
+};
+
 const follow = (change: () => void) => {
   window.addEventListener('hashchange', change);
   return () => window.removeEventListener('hashchange', change);
@@ -73,7 +80,10 @@ export function Stage({ data, example: Drawn }: { data: PartData; example: Examp
     if (place.current) force(place.current, state === 'hover' || state === 'focus' || state === 'pressed' ? state : null);
   });
   /* The page around the frame shows the events and the data of the example. Alone in a window there is nobody to tell. */
-  useEffect(() => hear<ToFrame>(around, ({ action }) => { if (place.current) perform(place.current, action); }), [place]);
+  useEffect(() => hear<ToFrame>(around, message => {
+    if (message.kind === 'tokens') showTokens(message.values);
+    else if (place.current) perform(place.current, message.action);
+  }), [place]);
   /* The links of an example lead nowhere, and the address of this page is taken. */
   useEffect(() => {
     const stay = (event: MouseEvent) => {

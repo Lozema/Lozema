@@ -25,7 +25,7 @@ const plainCode = {
 };
 
 /** Names that are types only. */
-const typeNames = new Set(['CalendarView', 'DateRange', 'FilterField', 'FilterGroup', 'GridField', 'GridFilter', 'IconName', 'PivotLayout', 'SavedView']);
+const typeNames = new Set(['CalendarView', 'DateRange', 'FilterField', 'FilterGroup', 'GridField', 'GridFilter', 'IconName', 'PivotLayout', 'SavedView', 'Signature']);
 const named = one => (typeNames.has(one) ? `type ${one}` : one);
 
 /** Marks in a sample that say which states it shows. They are for the checks, not for the reader. */
@@ -44,12 +44,14 @@ export const codeOf = (source, name, lang) => {
   if (!head) return null;
   const start = source.indexOf(head);
   const end = source.slice(start).search(/;\n(\n|$)/);
-  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set(), '@lozema/react/advanced-choices': new Set(), '@lozema/react/rich-text': new Set(), '@lozema/react/event-calendar': new Set(), '@lozema/react/advanced-charts': new Set(), '@lozema/react/advanced-records': new Set(), '@lozema/react/image-manager': new Set(), '@lozema/react/grid-tools': new Set(), '@lozema/react/grid-import': new Set(), '@lozema/react/pivot-table': new Set(), '@lozema/react/record-picker': new Set() };
-  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms', Choices: '@lozema/react/advanced-choices', Rich: '@lozema/react/rich-text', Events: '@lozema/react/event-calendar', Figures: '@lozema/react/advanced-charts', Records: '@lozema/react/advanced-records', Images: '@lozema/react/image-manager', Grids: '@lozema/react/grid-tools', Imports: '@lozema/react/grid-import', Pivots: '@lozema/react/pivot-table', Pickers: '@lozema/react/record-picker' };
+  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set(), '@lozema/react/advanced-choices': new Set(), '@lozema/react/rich-text': new Set(), '@lozema/react/event-calendar': new Set(), '@lozema/react/extras': new Set(), '@lozema/react/advanced-charts': new Set(), '@lozema/react/advanced-records': new Set(), '@lozema/react/image-manager': new Set(), '@lozema/react/grid-tools': new Set(), '@lozema/react/grid-import': new Set(), '@lozema/react/pivot-table': new Set(), '@lozema/react/record-picker': new Set() };
+  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms', Choices: '@lozema/react/advanced-choices', Rich: '@lozema/react/rich-text', Events: '@lozema/react/event-calendar', Extras: '@lozema/react/extras', Figures: '@lozema/react/advanced-charts', Records: '@lozema/react/advanced-records', Images: '@lozema/react/image-manager', Grids: '@lozema/react/grid-tools', Imports: '@lozema/react/grid-import', Pivots: '@lozema/react/pivot-table', Pickers: '@lozema/react/record-picker' };
   const text = "('(?:[^'\\\\]|\\\\.)*'|\"[^\"]*\")";
   let code = source.slice(start, start + end + 1)
     .replace(SHOWS, '')
     .replace(head, 'export const Example = ')
+    /* The drawings of the site stand for the files of an application. */
+    .replace(/\bpictures\.(\w+)/g, (_, one) => `'/images/${one.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}.jpg'`)
     .replace('({ t }) =>', '() =>')
     .replace('({ t, values }) =>', '({ values }: { values: Record<string, string | number | boolean> }) =>')
     .replace(new RegExp(`=\\{t\\(${text}, ${text}\\)\\}`, 'g'), (_, ar, en) => `="${(lang === 'ar' ? ar : en).slice(1, -1)}"`)
@@ -61,6 +63,7 @@ export const codeOf = (source, name, lang) => {
   const imports = [
     core.length ? `import { ${core.join(', ')} } from '@lozema/core';` : '',
     ...Object.entries(names).map(([file, used]) => (used.size ? `import { ${[...used].toSorted().map(named).join(', ')} } from '${file}';` : '')),
+    code.includes('gulf.') ? "/* Your outlines: lists of [longitude, latitude], such as the coordinates of a GeoJSON file. */\nimport { gulf } from './gulf';" : '',
     code.includes('useState') ? "import { useState } from 'react';" : '',
   ].filter(Boolean);
   if (/\bwait\(/.test(code)) imports.push('', '/* Stands for your request to the server. */', 'const wait = (ms: number) => new Promise(done => setTimeout(done, ms));');
@@ -206,6 +209,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
   const components = Object.assign({}, ...Object.values(files).map(({ types: file }) => types.componentsOf(path.join('src/Lozema.React', file))));
   fs.rmSync(out, { recursive: true, force: true });
   fs.cpSync(core, path.join(out, 'assets'), { recursive: true });
+  fs.cpSync(path.join(here, 'pictures'), path.join(out, 'assets/pictures'), { recursive: true });
   if (parts.some(one => one.framework)) copyFramework(await framework(), out);
   await bundle({ entryPoints: { site: path.join(here, 'site.tsx') }, outdir: path.join(out, 'assets'), minify: true, format: 'esm', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [
     samplesOfFolders(here),

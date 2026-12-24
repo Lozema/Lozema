@@ -1,9 +1,10 @@
 /** @jsxImportSource react */
-import { formatDate, formatNumber } from '@lozema/core';
+import { formatNumber } from '@lozema/core';
 import { Fragment, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Icon, moveByArrow, useDateSettings, useReader } from '../index';
 import { ChartLegend } from './ChartLegend';
+import { ChartTable, isDay, useSaid } from './ChartTable';
 import { columnPath, linePath, scaleFor } from './geometry';
 import { colorOf, dashes, MOST_SERIES, useFills } from './marks';
 import { useWords } from './words';
@@ -43,7 +44,6 @@ const LETTER_WIDTH = 8;
 const WIDEST_COLUMN = 24;
 /* What fits on A4 and Letter, upright, with room for a card around it. */
 const PAPER_WIDTH = 640;
-const isDay = (text: string) => /^\d{4}-\d\d-\d\d$/.test(text);
 
 const useWidth = () => {
   const box = useRef<HTMLDivElement>(null);
@@ -89,9 +89,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
 
   const pageIsRtl = reader.language === 'ar';
   const rtl = pageIsRtl && !(time && chartsLtr);
-  const full = format ?? ((value: number) => formatNumber(value, reader));
-  const said = (value: number | null | undefined) => (value === null || value === undefined ? words.missing : full(value));
-  const nameOf = (category: string) => (isDay(category) ? formatDate(category, reader) : category);
+  const { said, nameOf } = useSaid(format);
   const count = categories.length;
   const shown = series.map((one, place) => ({ ...one, place })).filter(one => !hidden.includes(one.id));
   const known = shown.flatMap(one => one.values.filter(value => value !== null));
@@ -223,16 +221,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
           <span dir={pageIsRtl ? 'rtl' : 'ltr'}>{words.latest} <bdi className="lz-num">{ends[1]}</bdi></span>
         </div>
       ) : null}
-      <details className="lz-chart-data">
-        <summary>{words.table}</summary>
-        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a box that scrolls must be reachable with the keyboard */}
-        <section tabIndex={0} aria-label={title}>
-          <table>
-            <thead><tr><th scope="col">{axis}</th>{series.map(({ id, name }) => <th key={id} scope="col"><bdi>{name}</bdi></th>)}</tr></thead>
-            <tbody>{categories.map((category, at) => <tr key={category}><th scope="row"><bdi className={isDay(category) ? 'lz-num lz-ltr' : undefined}>{nameOf(category)}</bdi></th>{series.map(({ id, values }) => <td key={id}><bdi className="lz-num">{said(values[at])}</bdi></td>)}</tr>)}</tbody>
-          </table>
-        </section>
-      </details>
+      <ChartTable title={title} axis={axis} categories={categories} series={series} format={format} />
     </figure>
   );
 }

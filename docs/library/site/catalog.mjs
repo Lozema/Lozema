@@ -54,6 +54,7 @@ const own = [
     part('Switch', 'مفتاح التشغيل', 'Switch', 'تشغيل أو إيقاف يعمل فورًا، بلا زر حفظ.', 'On or off, at once, without a save button.'),
     part('Select', 'القائمة المنسدلة', 'Select', 'اختيار واحد من قائمة لا تحتاج إلى بحث.', 'One choice from a list that needs no search.'),
     part('Combobox', 'القائمة مع البحث', 'Combobox', 'اختيار واحد من قائمة طويلة أو من الخادم.', 'One choice from a long list or from the server.'),
+    part('LookupCreate', 'اختيار سجل أو إضافته', 'Lookup with a new record', 'قائمة بحث مع زر يفتح نافذة لإضافة سجل ناقص، ثم يختاره.', 'A combobox with a button that opens a dialog for a missing record and then chooses it.'),
     part('MultiSelect', 'اختيار متعدد', 'Multi-select', 'عدة اختيارات من قائمة طويلة.', 'Several choices from a long list.'),
   ] },
   { id: 'dates', icon: 'calendar', from: '@lozema/react', ar: 'التاريخ والوقت', en: 'Date and time', tests: ['dates'], parts: [
@@ -113,6 +114,7 @@ const own = [
     part('KpiTile', 'المؤشر الرئيسي', 'Key figure', 'رقم واحد مهم وتغيّره.', 'One important number and its change.'),
     part('LineChart', 'الرسم الخطي', 'Line chart', 'التغيّر عبر الزمن. القيمة الناقصة فراغ وليست صفرًا.', 'Change over time. A missing value is a gap, not zero.'),
     part('ColumnChart', 'رسم الأعمدة', 'Column chart', 'مقارنة قيم بجانب بعضها أو فوق بعضها.', 'Compares values, side by side or stacked.'),
+    part('BarChart', 'رسم الأعمدة الأفقي', 'Bar chart', 'مقارنة قيم تحت بعضها، حين تكون الأسماء طويلة أو كثيرة.', 'Compares values under each other, where names are long or many.'),
     part('ChartLegend', 'مفتاح الرسم', 'Chart legend', 'أسماء السلاسل. الضغط يخفي سلسلة أو يعيدها.', 'The names of the series. A press hides one or brings it back.'),
     part('Sparkline', 'الرسم المصغّر', 'Sparkline', 'اتجاه الرقم في مساحة صغيرة بجانبه.', 'The course of a number in a small space beside it.'),
     part('Meter', 'مقياس الحد', 'Meter', 'قيمة مقابل حد، مع تنبيه بالكلمات.', 'A value against a limit, with a warning in words.'),

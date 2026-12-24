@@ -40,7 +40,8 @@ const own = {
   RadioGroup: ['LZ-SEL-03 LZ-SEL-09', 'radio button option cards selectable cards بطاقات اختيار'],
   Switch: ['LZ-SEL-04', 'toggle on off'],
   Select: ['LZ-SEL-05', 'dropdown listbox picker منسدل'],
-  Combobox: ['LZ-SEL-06 LZ-SEL-08', 'dropdown autocomplete typeahead lookup create إكمال تلقائي منسدلة'],
+  Combobox: ['LZ-SEL-06', 'dropdown autocomplete typeahead lookup إكمال تلقائي منسدلة'],
+  LookupCreate: ['LZ-SEL-08', 'lookup quick create inline add customer إضافة سريعة عميل'],
   MultiSelect: ['LZ-SEL-07', 'dropdown multiple tags منسدلة'],
   DatePicker: ['LZ-DAT-01', 'calendar day datepicker يوم'],
   DateRangePicker: ['LZ-DAT-02', 'calendar period from to'],
@@ -86,6 +87,7 @@ const own = {
   KpiTile: ['LZ-CHT-01', 'metric stat statistic إحصائية'],
   LineChart: ['LZ-CHT-03', 'area graph trend منحنى'],
   ColumnChart: ['LZ-CHT-02', 'bar graph stacked بياني'],
+  BarChart: ['LZ-CHT-02', 'horizontal bars graph stacked أعمدة أفقية'],
   ChartLegend: ['LZ-CHT-09', 'key series'],
   Sparkline: ['LZ-CHT-05', 'mini chart trend'],
   Meter: ['LZ-CHT-06', 'quota limit usage استهلاك'],
@@ -127,12 +129,12 @@ const own = {
 };
 
 /** Entries of the inventory that a page is found by, but whose own example is still missing. */
-const withoutExample = { AppShell: ['LZ-NAV-01'], QuickSearch: ['LZ-OVL-09'], Tabs: ['LZ-NAV-09'], MenuButton: ['LZ-OVL-05'], Combobox: ['LZ-SEL-08'] };
+const withoutExample = { AppShell: ['LZ-NAV-01'], QuickSearch: ['LZ-OVL-09'], Tabs: ['LZ-NAV-09'], MenuButton: ['LZ-OVL-05'] };
 
 const inFolders = (await fromGroups('catalog.mjs', 'groups')).flatMap(({ value }) => value.flatMap(group => group.parts));
 export const otherNames = { ...own, ...Object.fromEntries(inFolders.map(({ name, ids = '', words = '' }) => [name, [ids, words]])) };
 /** Entries of the inventory (study/v1/results/component-specs) that have a working example on the page. */
 export const covers = {
-  ...Object.fromEntries(Object.entries(own).map(([name, [ids]]) => [name, ids.split(' ').filter(id => !withoutExample[name]?.includes(id))])),
+  ...Object.fromEntries(Object.entries(own).map(([name, [ids]]) => [name, ids.split(' ').filter(id => id && !withoutExample[name]?.includes(id))])),
   ...Object.fromEntries(inFolders.map(one => [one.name, one.covers ?? []])),
 };

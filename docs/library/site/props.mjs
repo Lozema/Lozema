@@ -101,6 +101,7 @@ const own = {
   first: 'طريقة العرض التي تُفتح بها القائمة، أو `null` للأصلية.',
   footer: ['ما يبقى ظاهرًا في الأسفل، وغالبًا الأزرار.', 'What stays in view at the bottom, usually the buttons.'],
   'Dialog.footer': 'الأزرار. `CloseButton` هو زر الإلغاء.',
+  'BarChart.stacked': ['سلاسل الفئة في عمود واحد، ومجموعها عند نهايته. للقيم غير السالبة فقط.', 'The series of one category in one bar, with their sum at its end. Only for amounts that are not below zero.'],
   format: ['يكتب القيمة بشكل آخر، مثل مبلغ مع عملته.', 'Writes the value in another way, such as an amount with its currency.'],
   'ValueChange.format': 'بديل للعرض المعتاد، مثل اسم الحالة. لا يُستدعى للقيم الفارغة.',
   'ColumnChart.format': 'القيمة الكاملة، مثل مبلغ مع عملته. المحور يعرض أرقامًا مختصرة.',
