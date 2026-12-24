@@ -246,6 +246,7 @@ describe.each(LANGUAGES)('%s', lang => {
     await expect.poll(() => found(page)).toContainEqual(expect.stringContaining('Test Administrator'));
     await page.context().close();
     const viewer = await open(browser, 'demo-viewer', '/');
+    await settle(viewer);
     await openSearch(viewer, 'app-en');
     await viewer.waitForTimeout(800);
     expect((await found(viewer)).join()).not.toContain('Test Administrator');
