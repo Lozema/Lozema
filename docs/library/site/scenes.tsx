@@ -6,7 +6,10 @@ import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
+import * as Files from '@lozema/react/attachments';
 import * as Extras from '@lozema/react/extras';
+import * as Layout from '@lozema/react/layout';
+import * as Codes from '@lozema/react/qr-code';
 import * as Figures from '@lozema/react/advanced-charts';
 import * as Records from '@lozema/react/advanced-records';
 import * as Grids from '@lozema/react/grid-tools';
@@ -16,6 +19,7 @@ import * as Pivots from '@lozema/react/pivot-table';
 import * as Shell from '@lozema/react/shell';
 import { useState } from 'react';
 import { pictures } from './data/pictures';
+import { orderFiles, pageStorage } from './groups/attachments/storage';
 import type { Sample } from './samples';
 
 const { showToast } = L;
@@ -705,3 +709,34 @@ export const ItemListMore: Sample = ({ t }) => {
   };
   return <Content.ItemList label={t('المنتجات', 'Products')} items={all.slice(0, count).map((title, at) => ({ id: String(at), title }))} loadingMore={isLoading} {...(count < all.length ? { onMore: () => void more() } : {})} />;
 };
+
+/** The files of an order, with one answer of the storage that is not the usual one. */
+function OrderFiles({ t, change, ...rest }: { t: Parameters<Sample>[0]['t']; change: Partial<Files.AttachmentStorage> } & Partial<Files.AttachmentManagerProps>) {
+  const [storage] = useState((): Files.AttachmentStorage => ({ ...pageStorage(t, orderFiles(t), 0), ...change }));
+  return <Files.AttachmentManager label={t('ملفات الطلب', 'Files of the order')} storage={storage} {...rest} />;
+}
+export const AttachmentsEmpty: Sample = ({ t }) => <OrderFiles t={t} change={{ list: async () => [] }} />;
+
+export const AttachmentsLoading: Sample = ({ t }) => <OrderFiles t={t} change={{ list: unanswered }} />;
+
+export const AttachmentsBroken: Sample = ({ t }) => <OrderFiles t={t} change={{ list: async () => { throw new Error(t('لا يوجد اتصال بالخادم', 'There is no connection to the server')); } }} />;
+
+export const AttachmentsSlow: Sample = ({ t }) => <OrderFiles t={t} change={{ upload: async (_, { onProgress }) => { onProgress(0.4); return unanswered(); } }} />;
+
+export const AttachmentsFail: Sample = ({ t }) => <OrderFiles t={t} change={{ upload: async () => { throw new Error(t('الصورة تالفة', 'The image is damaged')); } }} />;
+
+export const AttachmentsDenied: Sample = ({ t }) => <OrderFiles t={t} rights={{ add: false, remove: false }} change={{ address: async () => { throw new Error(t('ليس لديك صلاحية لفتح هذا الملف', 'You do not have permission to open this file')); } }} />;
+
+export const AttachmentsReadOnly: Sample = ({ t }) => <OrderFiles t={t} rights={{ add: false, remove: false }} change={{}} />;
+
+const besides = (t: Parameters<Sample>[0]['t'], first: Partial<Layout.SplitPanel>): Layout.SplitPanel[] => [
+  { id: 'orders', label: t('الطلبات', 'Orders'), size: 30, content: <p>{t('ثلاثة طلبات', 'Three orders')}</p>, ...first },
+  { id: 'order', label: t('الطلب', 'Order'), content: <p>{t('كرسيان ومكتب', 'Two chairs and a desk')}</p> },
+];
+export const SplitterClosed: Sample = ({ t }) => <Layout.Splitter height={160} panels={besides(t, { collapsible: true, collapsed: true })} />;
+
+export const SplitterFixed: Sample = ({ t }) => <Layout.Splitter disabled height={160} panels={besides(t, {})} />;
+
+export const QrCodeEmpty: Sample = ({ t }) => <Codes.QrCode value="" label={t('رابط الطلب', 'Link of the order')} size={160} />;
+
+export const QrCodeTooLong: Sample = ({ t }) => <Codes.QrCode value={'https://example.com/'.repeat(200)} label={t('رابط الطلب', 'Link of the order')} />;

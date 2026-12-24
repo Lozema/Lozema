@@ -75,6 +75,12 @@ export const states = {
     ['refused', '.lz-files li:nth-child(3) .lz-field-error', { name: ['ملفات أكثر من المسموح', 'More files than allowed'], act: [['file', 'input[type=file]', 'chair.jpg', 'desk.jpg', 'lamp.jpg']], draw: 'FileUploadTwo' }],
   ],
   FileList: [['done', '.lz-files a']],
+  AttachmentManager: [
+    ['empty', '.lz-attach .lz-empty', { name: ['بلا ملفات بعد', 'No files yet'], draw: 'AttachmentsEmpty' }], ['loading', '.lz-attach[aria-busy=true] .lz-skeleton', { draw: 'AttachmentsLoading' }],
+    ['uploading', '.lz-attach progress', { draw: 'AttachmentsSlow', act: [['file', 'input[type=file]', 'desk.png']] }], ['failed', '.lz-files .lz-field-error', { name: ['تعذّر الرفع، ويمكن تكراره', 'The upload failed and can be repeated'], draw: 'AttachmentsFail', act: [['file', 'input[type=file]', 'desk.png']] }],
+    ['error', '.lz-attach > .lz-callout-danger', { name: ['تعذّر تحميل القائمة', 'The list could not be loaded'], draw: 'AttachmentsBroken' }], ['denied', '.lz-attach .lz-field-error', { name: ['لا صلاحية لفتح الملف', 'No right to open the file'], draw: 'AttachmentsDenied', act: [press('.lz-attach-name')] }],
+    ['read-only', '.lz-attach:not(:has(.lz-drop)) .lz-files', { draw: 'AttachmentsReadOnly' }],
+  ],
   ImageManager: [['wide', '.lz-images[style*="--lz-aspect"] .lz-image-picture', { name: ['مكان بنسبة 4 إلى 3', 'Places of 4 to 3'], draw: 'ImageManagerWide' }], ['uploading', '[class*=lz-image] progress, progress', { draw: 'ImageManagerSlow', act: [['file', 'input[type=file]', 'desk.png']] }], ['failed', '.lz-field-error', { name: ['تعذر الرفع', 'The upload failed'], draw: 'ImageManagerFails', act: [['file', 'input[type=file]', 'desk.png']] }], ['empty', '.lz-images-drop', { draw: 'ImageManagerEmpty' }]],
   ColorInput: [['selected', '[aria-pressed=true]', { act: [press('.lz-combo-end button')] }]],
   Slider: [['single', 'input[type=range]:only-of-type']],
@@ -147,6 +153,12 @@ export const states = {
   Accordion: [['open', 'details[open]'], ['loaded', 'details:last-child p', { name: ['محتوى يُحمَّل عند الفتح', 'Content that loads when it opens'], draw: 'AccordionLoads', act: [press('details:last-child summary')] }]],
   ImageCarousel: [['current', '[aria-current]']],
   ImageViewer: [['zoomed', '.lz-viewer-large', { act: [press('button'), press('.lz-viewer-tools button:nth-of-type(3)')] }]],
+  Divider: [['label', '.lz-divider bdi', { name: ['مع كلمة', 'With a word'] }], ['icon', '.lz-divider .lz-icon', { name: ['مع أيقونة', 'With an icon'] }]],
+  Splitter: [
+    ['focus', '[role=separator]:focus', { name: ['التركيز على الحد', 'The focus on a bar'], act: [['focus', '[role=separator]']] }], ['dragging', '.lz-split-moving', { name: ['أثناء السحب', 'While a bar is pulled'], act: [['pull', '[role=separator]', '-40']] }],
+    ['collapsed', '.lz-split-panel[hidden]', { name: ['لوحة مغلقة', 'A closed panel'], draw: 'SplitterClosed' }], ['disabled', '[role=separator][aria-disabled=true]', { name: ['حدود ثابتة', 'Bars that stand still'], draw: 'SplitterFixed' }],
+  ],
+  QrCode: [['empty', '.lz-qr-none', { name: ['لا نص بعد', 'No text yet'], draw: 'QrCodeEmpty' }], ['too-long', '.lz-callout-danger', { name: ['نص أطول من أن يحمله رمز', 'A text too long for a code'], draw: 'QrCodeTooLong' }]],
   /* ---------- status and messages ---------- */
   Badge: [['five-tones', '.lz-badge:nth-child(5)']],
   StatusDot: [['live', '.lz-dot-live']],

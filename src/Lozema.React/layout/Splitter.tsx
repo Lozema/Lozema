@@ -31,6 +31,8 @@ export interface SplitterProps {
   vertical?: boolean | undefined;
   /** In pixels. Without it the splitter fills the height of its place. */
   height?: number | undefined;
+  /** The bars stand still, and their buttons are gone. The layout stays as it is. */
+  disabled?: boolean | undefined;
   /** Keeps the layout in this browser under this name. */
   saveAs?: string | undefined;
   /** The layout at first, such as one that the server keeps. */
@@ -42,7 +44,7 @@ const STEP = 16;
 const LARGE_STEP = 64;
 
 /** Panels with bars between them that people move. A panel can hold another splitter. */
-export function Splitter({ panels, vertical = false, height, saveAs, layout: given, onLayout }: SplitterProps) {
+export function Splitter({ panels, vertical = false, height, disabled = false, saveAs, layout: given, onLayout }: SplitterProps) {
   const words = useWords();
   const reader = useReader();
   const id = useId();
@@ -72,7 +74,7 @@ export function Splitter({ panels, vertical = false, height, saveAs, layout: giv
 
   const placeOf = (event: PointerEvent) => (vertical ? event.clientY : isRtl(root.current!) ? -event.clientX : event.clientX);
   const down = (event: PointerEvent<HTMLElement>, bar: number) => {
-    if (event.button !== 0 || pulled.current) return;
+    if (disabled || event.button !== 0 || pulled.current) return;
     event.preventDefault();
     event.currentTarget.focus();
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -101,7 +103,7 @@ export function Splitter({ panels, vertical = false, height, saveAs, layout: giv
       end(false);
       return;
     }
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (disabled || event.altKey || event.ctrlKey || event.metaKey) return;
     const step = vertical ? { ArrowUp: -1, ArrowDown: 1 }[event.key] : arrowStep(event.key, isRtl(event.currentTarget) ? 'rtl' : 'ltr');
     const { low, high } = rangeOf(shares, limits, bar, room);
     const closable = [bar, bar + 1].find(at => panels[at]?.collapsible && barOf(at, panels.length) === bar);
@@ -120,7 +122,7 @@ export function Splitter({ panels, vertical = false, height, saveAs, layout: giv
     return (
       <div className={classes('lz-split-bar', moving === bar && 'lz-split-moving')}>
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex, jsx-a11y/prefer-tag-over-role -- a separator that moves takes the focus, and an hr cannot */}
-        <div role="separator" tabIndex={0}
+        <div role="separator" tabIndex={disabled ? -1 : 0} aria-disabled={disabled || undefined}
           aria-orientation={vertical ? 'horizontal' : 'vertical'}
           aria-label={(vertical ? words.height : words.width).replace('#', label)}
           aria-controls={`${id}-${bar}`}
@@ -132,10 +134,10 @@ export function Splitter({ panels, vertical = false, height, saveAs, layout: giv
           onPointerMove={move}
           onPointerUp={() => end(true)}
           onPointerCancel={() => end(false)}
-          onDoubleClick={reset}
+          onDoubleClick={disabled ? undefined : reset}
           onKeyDown={event => keys(event, bar)}
         />
-        {[bar, bar + 1].filter(at => panels[at]?.collapsible && barOf(at, panels.length) === bar).map(at => {
+        {(disabled ? [] : [bar, bar + 1]).filter(at => panels[at]?.collapsible && barOf(at, panels.length) === bar).map(at => {
           const isShut = limits[at]!.isClosed;
           /* The arrow points where the bar will go. */
           const isBack = (at === bar) !== isShut;

@@ -30,6 +30,14 @@ const point = (at: HTMLElement) => {
   for (const kind of ['pointerover', 'pointerenter', 'pointermove']) at.dispatchEvent(new PointerEvent(kind, { bubbles: kind !== 'pointerenter', pointerType: 'mouse' }));
   at.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
 };
+/* Holds it a little further on, as a finger that has not let go. */
+const pull = (at: HTMLElement, by: number) => {
+  /* No real pointer is down that could be captured. */
+  at.setPointerCapture = () => {};
+  const { left, top, width, height } = at.getBoundingClientRect();
+  const from = { clientX: left + width / 2, clientY: top + height / 2 };
+  for (const [kind, step] of [['pointerdown', 0], ['pointermove', by]] as const) at.dispatchEvent(new PointerEvent(kind, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', clientX: from.clientX + step, clientY: from.clientY + step }));
+};
 
 const run = async ([kind, where = '', ...more]: Act, signal: AbortSignal) => {
   if (kind === 'paper') {
@@ -50,6 +58,7 @@ const run = async ([kind, where = '', ...more]: Act, signal: AbortSignal) => {
   else if (kind === 'leave') at.blur();
   else if (kind === 'hover') force(at.parentElement!, 'hover', at);
   else if (kind === 'point') point(at);
+  else if (kind === 'pull') pull(at, Number(more[0]));
   else if (kind === 'type') type(at as HTMLInputElement, more[0] ?? '');
   else if (kind === 'key') for (const event of ['keydown', 'keyup']) at.dispatchEvent(new KeyboardEvent(event, { key: more[0] ?? '', bubbles: true, cancelable: true }));
   else if (kind === 'file') choose(at as HTMLInputElement, more);

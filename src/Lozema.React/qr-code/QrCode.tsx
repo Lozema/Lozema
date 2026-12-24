@@ -5,8 +5,8 @@ import { encode, type QrCorrection } from './encode';
 import { drawing, QUIET, save, toPng, toSvg, printOne } from './output';
 
 const words = {
-  ar: { svg: 'تنزيل SVG', png: 'تنزيل PNG', print: 'طباعة الرمز', tooLong: 'النص أطول من أن يحمله رمز QR. اختصره، أو ضع رابطًا إليه.' },
-  en: { svg: 'Download SVG', png: 'Download PNG', print: 'Print the code', tooLong: 'The text is too long for a QR code. Shorten it, or use a link to it.' },
+  ar: { svg: 'تنزيل SVG', png: 'تنزيل PNG', print: 'طباعة الرمز', none: 'لا يوجد نص للرمز بعد', tooLong: 'النص أطول من أن يحمله رمز QR. اختصره، أو ضع رابطًا إليه.' },
+  en: { svg: 'Download SVG', png: 'Download PNG', print: 'Print the code', none: 'There is no text for the code yet', tooLong: 'The text is too long for a QR code. Shorten it, or use a link to it.' },
 };
 
 export interface QrCodeProps {
@@ -33,6 +33,7 @@ export function QrCode({ value, label, size = 192, correction = 'medium', foregr
   const text = words[useReader().language];
   const picture = useRef<SVGSVGElement>(null);
   const grid = useMemo(() => encode(value, correction), [value, correction]);
+  if (!value) return <span className="lz-qr-none lz-muted" style={{ '--lz-width': `${size}px` }}>{text.none}</span>;
   if (!grid) return <Callout tone="danger" title={label}>{text.tooLong}</Callout>;
   const side = grid.length + QUIET * 2;
   /* A color can be a token, so the file takes what the page really shows. */

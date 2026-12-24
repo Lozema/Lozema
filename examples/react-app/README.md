@@ -31,6 +31,7 @@ npm run dev
 | `src/main.tsx` | The style sheets |
 | `src/App.tsx` | Changing the language and the theme |
 | `src/ProductForm.tsx` | Fields, errors, numbers and dates |
+| `src/ProductDetails.tsx` | Panels that people size, attachments with a storage of your own, a QR code and a divider |
 | `src/ProductGrid.tsx` | The data grid with sorting and formats |
 | `src/own-theme.css` | Own colors over any theme |
 

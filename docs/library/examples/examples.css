@@ -1,5 +1,8 @@
 @import "../../../src/Lozema.Core/components/charts/charts.css";
 @import "../../../src/Lozema.Core/components/extras/extras.css";
+@import "../../../src/Lozema.Core/components/layout/layout.css";
+@import "../../../src/Lozema.Core/components/qr-code/qr-code.css";
+@import "../../../src/Lozema.Core/components/attachments/attachments.css";
 @import "../../../src/Lozema.Core/components/advanced-forms/advanced-forms.css";
 @import "../../../src/Lozema.Core/components/rich-text/rich-text.css";
 @import "../../../src/Lozema.Core/components/event-calendar/event-calendar.css";

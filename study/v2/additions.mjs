@@ -8,10 +8,10 @@
 const add = (number, name, code, state, shows, does, near = '', ...gaps) => ({ id: `LZ-ADD-${String(number).padStart(2, '0')}`, name, code: code ? code.split(' ') : [], state, shows: shows.split(' '), does, near, gaps: gaps.map(([severity, work, text, ar]) => ({ severity, work, text, ar })) });
 
 export const additions = [
-  add(1, 'QR code', '', 'none', 'empty too-long', 'Any text as SVG, with size, colors from tokens, four levels of correction, PNG, printing and a description for screen readers'),
-  add(2, 'Splitter and resizable panels', '', 'none', 'focus dragging collapsed disabled', 'Two or more panels beside or below each other, with smallest and largest sizes, closing, nesting, a layout that is kept, keyboard, touch and both directions'),
-  add(3, 'Attachment manager', '', 'none', 'empty loading uploading error denied read-only', 'Several files by dropping or choosing, progress, preview of images and PDF, checks, try again, remove, download, rights, and a storage that the application brings', 'LZ-INP-12 only chooses and sends files, LZ-INP-13 only knows images'),
-  add(4, 'Divider', '', 'none', 'label icon', 'Beside or below each other, with words or an icon, placed at the start, middle or end, with thickness, color and spacing from tokens, as decoration or with a meaning'),
+  add(1, 'QR code', 'Lozema.React/qr-code', 'whole', 'empty too-long', 'Any text as SVG, with size, colors from tokens, four levels of correction, PNG, printing and a description for screen readers'),
+  add(2, 'Splitter and resizable panels', 'Lozema.React/layout', 'whole', 'focus dragging collapsed disabled', 'Two or more panels beside or below each other, with smallest and largest sizes, closing, nesting, a layout that is kept, keyboard, touch and both directions'),
+  add(3, 'Attachment manager', 'Lozema.React/attachments', 'whole', 'empty loading uploading error denied read-only', 'Several files by dropping or choosing, progress, preview of images and PDF, checks, try again, remove, download, rights, and a storage that the application brings', 'LZ-INP-12 only chooses and sends files, LZ-INP-13 only knows images'),
+  add(4, 'Divider', 'Lozema.React/layout', 'whole', 'label icon', 'Beside or below each other, with words or an icon, placed at the start, middle or end, with thickness, color and spacing from tokens, as decoration or with a meaning'),
   add(5, 'Rule builder', '', 'none', 'empty error disabled', 'When, if and then as one rule', 'LZ-FRM-09 builds the conditions only and is used for them'),
   add(6, 'Time range picker', '', 'none', 'error disabled read-only', 'From and to on one day or over midnight, with the length and a check of the order', 'LZ-DAT-03 is one time'),
   add(7, 'Recurrence editor', '', 'none', 'error disabled', 'Repeats by day, week, month or year, with an end, the next dates and the rule in words'),
@@ -29,4 +29,8 @@ export const additions = [
 ];
 
 /** Which of them have no counterpart in the administration framework, by id, each with a reason of its own in Arabic and English. All others need an example for the framework or for C#. */
-export const withoutCounterpart = {};
+export const withoutCounterpart = {
+  'LZ-ADD-01': ['ليس في الإطار ما يرسم رمز QR. يُستخدم المكوّن كما هو في مثال React.', 'The framework draws no QR codes. The component is used as in the React example.'],
+  'LZ-ADD-02': ['ليس في الإطار لوحات يغيّر المستخدم مساحتها.', 'The framework has no panels that people size.'],
+  'LZ-ADD-04': ['الفاصل عنصر HTML، ولا أداة له في الإطار. اكتبه في قالب الصفحة كما في مثال HTML.', 'A divider is plain HTML, and the framework has no widget for it. Write it in the template of the page as in the HTML example.'],
+};

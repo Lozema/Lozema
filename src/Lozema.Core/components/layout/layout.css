@@ -228,12 +228,19 @@
   inline-size: 100%;
   block-size: 1px;
 }
-.lz-split-bar:not(.lz-split-moving) > [role="separator"]:hover::before {
+.lz-split-bar:not(.lz-split-moving) > [role="separator"]:not([aria-disabled]):hover::before {
   box-shadow: 0 0 0 1px var(--lozema-border-control);
 }
 .lz-split-moving > [role="separator"]::before {
   background: var(--lozema-accent);
   box-shadow: 0 0 0 1px var(--lozema-accent);
+}
+.lz-split-bar > [aria-disabled] {
+  cursor: auto;
+}
+.lz-split-bar > [aria-disabled]::before {
+  box-shadow: none;
+  background: var(--lozema-border-subtle);
 }
 /* Above the line, which ends at the button. */
 .lz-split-bar > .lz-btn {

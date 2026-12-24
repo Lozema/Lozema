@@ -11,11 +11,23 @@
   forced-color-adjust: none;
   print-color-adjust: exact;
 }
-.lz-qr rect {
+.lz-qr > svg > rect {
   fill: #fff /* lint-ok: a camera needs it */;
 }
-.lz-qr path {
+.lz-qr > svg > path {
   fill: #000 /* lint-ok: a camera needs it */;
+}
+/* The same place, before there is a text. */
+.lz-qr-none {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--lz-width);
+  max-inline-size: 100%;
+  aspect-ratio: 1;
+  padding: var(--lozema-space-3);
+  border: 1px dashed var(--lozema-border-control);
+  border-radius: var(--lozema-radius-sm);
+  text-align: center;
 }
 .lz-qr-tools {
   display: flex;

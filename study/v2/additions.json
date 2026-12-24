@@ -14,8 +14,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/qr-code"
+  ],
   "references": [
    {
     "system": "Ant Design",
@@ -50,8 +52,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/layout"
+  ],
   "references": [
    {
     "system": "Ant Design",
@@ -100,8 +104,10 @@
    ]
   },
   "near": "LZ-INP-12 only chooses and sends files, LZ-INP-13 only knows images",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/attachments"
+  ],
   "references": [
    {
     "system": "SAP Fiori",
@@ -128,8 +134,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/layout"
+  ],
   "references": [
    {
     "system": "Microsoft Fluent UI",

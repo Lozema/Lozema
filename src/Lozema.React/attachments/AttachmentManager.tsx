@@ -86,7 +86,7 @@ export function AttachmentManager({ label, storage, rights, accept, maxSize, max
 
   const dropArea = () => {
     const isFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files');
-    const limits = [accept?.split(',').map(kind => kind.trim().replace(/^(image|application)\/(?!\*)|^\.|\/\*$/g, '').toUpperCase()).join(', '), maxSize === undefined ? '' : words.upTo.replace('#', sizeOf(maxSize)), maxFiles === undefined ? '' : `${formatNumber(taken, reader)} / ${formatNumber(maxFiles, reader)}`];
+    const limits = [accept?.split(',').map(kind => (kind.trim() === 'image/*' ? words.images : kind.trim().replace(/^\w+\/|^\./, '').toUpperCase())).join(', '), maxSize === undefined ? '' : words.upTo.replace('#', sizeOf(maxSize)), maxFiles === undefined ? '' : `${formatNumber(taken, reader)} / ${formatNumber(maxFiles, reader)}`];
     return (
       <div className={classes('lz-drop lz-attach-drop', isOver && 'lz-drop-over')}
         onDragOver={event => {

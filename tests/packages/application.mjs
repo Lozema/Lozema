@@ -57,6 +57,16 @@ export async function tryApplication(place) {
     expect(await page.locator('.slick-header-column').first().getAttribute('aria-sort') === 'ascending', 'Enter on a column name does not sort');
     expect((await page.locator('.slick-row[data-row="0"]').textContent()).startsWith('أباجورة'), 'the Arabic order is wrong');
 
+    /* The parts that come in files of their own. */
+    await page.getByRole('img', { name: 'يفتح صفحة المنتج' }).waitFor();
+    await page.locator('input[type=file]').setInputFiles({ name: 'price.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
+    await page.getByRole('button', { name: 'تنزيل price.pdf' }).waitFor();
+    await page.getByRole('separator', { name: 'عرض: الملفات' }).press('End');
+    expect(await page.evaluate(() => localStorage.getItem('lozema-split-product-details') !== null), 'the sizes of the panels are not kept');
+    await page.getByRole('button', { name: 'إغلاق: الرمز' }).click();
+    await page.getByRole('img', { name: 'يفتح صفحة المنتج' }).waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: 'فتح: الرمز' }).click();
+
     await page.getByRole('radio', { name: 'English' }).check();
     await page.getByRole('heading', { name: 'All products' }).waitFor();
     expect(await root() === 'en ltr haly', `English is ${await root()}`);
