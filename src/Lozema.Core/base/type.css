@@ -41,7 +41,7 @@ small, .lz-small {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-code, .lz-code {
+code {
   font-family: var(--lozema-font-code);
   font-size: var(--lozema-code-size);
 }

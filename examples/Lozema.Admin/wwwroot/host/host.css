@@ -72,7 +72,9 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-state[data-state="incomplete"] { border-color: transparent; background: var(--lozema-warning-bg); color: var(--lozema-warning-on-bg); }
 .host-wide > .host-form button { justify-self: start; padding-inline: var(--lozema-space-6); }
 .lz-main > .host-page { margin-inline: 0; padding: 0; }
-.host-version { margin-block-start: var(--lozema-space-8); color: var(--lozema-text-muted); }
+.host-version { margin-block-start: var(--lozema-space-8); }
+/* Below a table that fills the window the rows need the room. */
+@media (min-width: 768px) { :is(.host-screen, .full-height-page) + .host-version { margin-block-start: var(--lozema-space-2); padding-block: 0; border-block-start: 0; } }
 @media (min-width: 768px) { .host-phone-only { display: none; } }
 /* "New task" is one button more than the header of the design system has room for beside the search field on a tablet. The field stays in the
    middle and gives way: on both sides it leaves the room of the five buttons at the end, also when they are larger for a finger. */
@@ -216,7 +218,6 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 @media (min-width: 768px) {
   .lz-main:has(> .host-screen) { display: flex; flex-direction: column; box-sizing: border-box; block-size: calc(100dvh - var(--lozema-header-height)); min-block-size: 36rem; padding-block-end: var(--lozema-space-2); max-inline-size: none; }
   .lz-main > .host-screen { flex: 1; min-block-size: 0; }
-  .host-screen + .host-version { margin-block-start: var(--lozema-space-2); }
 }
 /* With the chart open the window is too low for both, so the page scrolls. */
 .lz-main .host-screen:has(> .host-above > .host-below) { block-size: auto; }
@@ -231,7 +232,6 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .lz-main > .full-height-page section.content { padding: 0; background: none; }
 /* See TextPage.ts. */
 .host-late { visibility: hidden; }
-.full-height-page + .host-version { margin-block-start: var(--lozema-space-2); }
 .lz-main > .host-record { margin-inline: 0; padding: 0; }
 .lz-main > .host-parts { margin-block-start: var(--lozema-space-4); }
 .host-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); }

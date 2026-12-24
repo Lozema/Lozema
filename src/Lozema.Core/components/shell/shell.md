@@ -18,6 +18,8 @@ Header, side menu and content from plain HTML. A complete page is in [shell.mjs]
 | Number of unread notices | `<span data-lz-unread="3">3</span>` wherever the number stands, inside something with `data-lz-when-unread` that hides at zero |
 | Theme choice | a button with `data-lz-choose-theme` and the id of a theme, `device` or `contrast` |
 
+| Foot of a page | `<footer class="lz-footer lz-small lz-muted">` at the end of `<main>`: a `<span>` for the owner, `<nav aria-label>` with links such as the terms, and a `<span>` with the version. In React it is `Footer` from `@lozema/react/extras` |
+
 What is hidden on phones carries `lz-from-tablet`. The same choices must then be in the list of the account.
 
 ## Sections of the side menu
