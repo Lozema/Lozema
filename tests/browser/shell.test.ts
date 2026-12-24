@@ -15,10 +15,10 @@ beforeAll(async () => {
   server = await serve(ROOT);
   for (const lang of ['ar', 'en'] as const)
     for (const current of PAGES)
-      for (const side of ['open', 'closed'] as const)
+      for (const [name, side, sections] of [['open', 'open', true], ['closed', 'closed', true], ['list', 'closed', false]] as const)
         server.pages.set(
-          `/${side}-${lang}-${current}`,
-          `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-lz-theme="haly"><meta name="viewport" content="width=device-width"><title>${current}</title><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css">${shellPage(lang, { current, side, at: `/${side}-${lang}-` })}</html>`,
+          `/${name}-${lang}-${current}`,
+          `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-lz-theme="haly"><meta name="viewport" content="width=device-width"><title>${current}</title><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css">${shellPage(lang, { current, side, sections, at: `/${name}-${lang}-` })}</html>`,
         );
 });
 afterAll(async () => {
@@ -37,8 +37,8 @@ const open = async (address: string, width = 1300, options: BrowserContextOption
   return { page, context };
 };
 const words = {
-  ar: { menu: 'القائمة الجانبية', back: 'الرجوع إلى الصفحة السابقة', main: 'القائمة الرئيسية', orders: 'الطلبات', users: 'المستخدمون', account: 'حساب منى أحمد', theme: 'المظهر', red: 'هالي ريد', contrast: 'تباين عالٍ', device: 'مثل الجهاز', out: 'تسجيل الخروج' },
-  en: { menu: 'Side menu', back: 'Back to the previous page', main: 'Main menu', orders: 'Orders', users: 'Users', account: 'Account of Mona Ahmed', theme: 'Theme', red: 'Haly Red', contrast: 'High contrast', device: 'Same as the device', out: 'Sign out' },
+  ar: { menu: 'القائمة الجانبية', back: 'الرجوع إلى الصفحة السابقة', main: 'القائمة الرئيسية', sales: 'المبيعات', people: 'الأشخاص والصلاحيات', settings: 'الإعدادات', dashboard: 'لوحة التحكم', find: 'ابحث في الصفحات', none: 'لا توجد صفحة بهذا الاسم', close: 'إغلاق القائمة', products: 'المنتجات', typed: 'orders', orders: 'الطلبات', users: 'المستخدمون', audit: 'سجل التدقيق', account: 'حساب منى أحمد', theme: 'المظهر', red: 'هالي ريد', contrast: 'تباين عالٍ', device: 'مثل الجهاز', out: 'تسجيل الخروج' },
+  en: { menu: 'Side menu', back: 'Back to the previous page', main: 'Main menu', sales: 'Sales', people: 'People and rights', settings: 'Settings', dashboard: 'Dashboard', find: 'Find a page', none: 'No page has this name', close: 'Close the menu', products: 'Products', typed: 'الطلبات', orders: 'Orders', users: 'Users', audit: 'Audit log', account: 'Account of Mona Ahmed', theme: 'Theme', red: 'Haly Red', contrast: 'High contrast', device: 'Same as the device', out: 'Sign out' },
 } as const;
 
 describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
@@ -46,7 +46,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
   const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
   const menuButton = (page: Page) => page.locator('.lz-top [data-lz-toggle-side]');
   const sideWidth = (page: Page) => page.locator('.lz-shell > .lz-side').evaluate(e => e.getBoundingClientRect().width);
-  const at = (page: Page) => new URL(page.url()).pathname.replace(/^\/(open|closed)-(ar|en)-/, '');
+  const at = (page: Page) => new URL(page.url()).pathname.replace(/^\/(open|closed|list)-(ar|en)-/, '');
 
   test('the header is always there, nothing overlaps and nothing scrolls sideways', async () => {
     for (const width of [320, 390, 768, 992, 1199, 1200, 1440]) {
@@ -75,7 +75,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
   test('both buttons close the menu and open it again, and the choice is kept', async () => {
     const { page, context } = await open(`open-${lang}-products`);
     expect(await menuButton(page).getAttribute('aria-expanded')).toBe('true');
-    const arrows = page.locator('.lz-side-end button');
+    const arrows = page.locator('.lz-side-end [data-lz-toggle-side]');
     await arrows.click();
     expect([await sideWidth(page), await arrows.getAttribute('aria-expanded'), await arrows.evaluate(e => e === document.activeElement)]).toEqual([46, 'false', true]);
     expect((await context.cookies()).find(c => c.name === 'lozema-side')).toMatchObject({ value: 'closed', sameSite: 'Lax', path: '/' });
@@ -84,8 +84,103 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
     await context.close();
   });
 
-  test('every page can be reached with the menu closed, and each icon says its name', async () => {
+  test('the rail has an icon for each section, and beside it stand the pages of one section only', async () => {
+    const { page, context } = await open(`open-${lang}-products`);
+    const menu = page.getByRole('navigation', { name: w.main });
+    const icon = (name: string) => button(page, name);
+    const names = () => menu.getByRole('link').evaluateAll(links => links.map(link => link.querySelector('span')!.textContent));
+    expect(await names()).toEqual([w.products, w.orders]);
+    expect(await menu.getByRole('heading').allInnerTexts()).toEqual([w.sales]);
+    expect([await icon(w.sales).getAttribute('aria-expanded'), await icon(w.sales).getAttribute('aria-current')]).toEqual(['true', 'true']);
+    await icon(w.people).click();
+    expect([await names(), at(page)]).toEqual([[w.users, w.audit], 'products']);
+    expect([await icon(w.sales).getAttribute('aria-expanded'), await icon(w.people).getAttribute('aria-expanded'), await icon(w.people).evaluate(e => e === document.activeElement)]).toEqual(['false', 'true', true]);
+    /* The settings stand at the foot, below the two arrows. */
+    const [arrows, settings] = [(await page.locator('.lz-side-end [data-lz-toggle-side]').boundingBox())!, (await icon(w.settings).boundingBox())!];
+    expect(settings.y).toBeGreaterThanOrEqual(arrows.y + arrows.height);
+    await icon(w.settings).press('Enter');
+    expect(await names()).toEqual([w.settings]);
+    /* Pressing the icon of what shows closes it, and any icon opens the menu again. */
+    await icon(w.settings).press('Enter');
+    expect([await sideWidth(page), await menu.isVisible(), (await context.cookies()).find(c => c.name === 'lozema-side')?.value]).toEqual([46, false, 'closed']);
+    await icon(w.sales).click();
+    expect([await names(), await sideWidth(page) > 200]).toEqual([[w.products, w.orders], true]);
+    await button(page, w.close).click();
+    expect([await sideWidth(page), await icon(w.sales).evaluate(e => e === document.activeElement)]).toEqual([46, true]);
+    await context.close();
+  });
+
+  test('the field of a section finds its pages by their names in both languages', async () => {
+    const { page, context } = await open(`open-${lang}-products`);
+    const links = page.getByRole('navigation', { name: w.main }).getByRole('link');
+    const field = page.getByRole('textbox', { name: w.find });
+    const none = page.locator('.lz-area:not([hidden]) [data-lz-no-page]');
+    await field.fill(w.typed);
+    expect([await links.count(), await none.innerText()]).toEqual([1, '']);
+    await field.fill('zzz');
+    expect([await links.count(), await none.innerText()]).toEqual([0, w.none]);
+    await field.press('Escape');
+    expect([await field.inputValue(), await links.count(), await none.innerText()]).toEqual(['', 2, '']);
+    /* Another section starts with all of its pages, and so does this one the next time. */
+    await field.fill('zzz');
+    await button(page, w.people).click();
+    await button(page, w.sales).click();
+    expect([await field.inputValue(), await links.count()]).toEqual(['', 2]);
+    await context.close();
+  });
+
+  test('a page that is a section by itself has the full width, and the pages of a section open above it', async () => {
+    const { page, context } = await open(`open-${lang}-home`);
+    const mainWidth = () => page.locator('main').evaluate(e => e.getBoundingClientRect().width);
+    const before = await mainWidth();
+    expect([await sideWidth(page), before]).toEqual([46, 1300 - 46]);
+    expect(await page.getByRole('link', { name: w.dashboard, exact: true }).getAttribute('aria-current')).toBe('page');
+    await button(page, w.sales).click();
+    const drawer = page.locator('dialog.lz-drawer');
+    const box = (await drawer.boundingBox())!;
+    expect([await mainWidth(), box.y, await drawer.getByRole('link', { name: w.orders }).isVisible()]).toEqual([before, 48, true]);
+    /* The icons go on working there. */
+    await button(page, w.people).click();
+    expect([await drawer.count(), await drawer.getByRole('link', { name: w.users }).isVisible(), await drawer.getByRole('link', { name: w.orders }).isVisible()]).toEqual([1, true, false]);
+    await page.keyboard.press('Escape');
+    expect([await drawer.count(), await button(page, w.sales).evaluate(e => e === document.activeElement), await mainWidth()]).toEqual([0, true, before]);
+    /* It was not a choice about the other pages. */
+    expect((await context.cookies()).find(c => c.name === 'lozema-side')).toBeUndefined();
+    await button(page, w.sales).click();
+    await drawer.getByRole('link', { name: w.orders }).click();
+    await page.waitForURL('**orders');
+    expect(await sideWidth(page)).toBeGreaterThan(200);
+    await context.close();
+  });
+
+  test('from 992 to 1199 an icon opens its pages above the content, and on a phone in the drawer', async () => {
+    const { page, context } = await open(`open-${lang}-products`, 1100);
+    const drawer = page.locator('dialog.lz-drawer');
+    await button(page, w.people).click();
+    expect([await drawer.getByRole('link', { name: w.users }).isVisible(), await page.locator('main').evaluate(e => e.getBoundingClientRect().width)]).toEqual([true, 1100 - 46]);
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 390, height: 800 });
+    await menuButton(page).click();
+    expect(await drawer.getByRole('link', { name: w.orders }).isVisible()).toBe(true);
+    await button(page, w.settings).click();
+    await drawer.getByRole('link', { name: w.settings }).click();
+    await page.waitForURL('**settings');
+    await context.close();
+  });
+
+  test('with the menu closed each icon of a section says its name', async () => {
     const { page, context } = await open(`closed-${lang}-products`);
+    const people = button(page, w.people);
+    await people.hover();
+    const tip = page.locator('.lz-tip:popover-open');
+    expect(await tip.textContent()).toBe(w.people);
+    const [a, b] = [(await tip.boundingBox())!, (await people.boundingBox())!];
+    expect(lang === 'ar' ? a.x + a.width <= b.x + 1 : a.x >= b.x + b.width - 1).toBe(true);
+    await context.close();
+  });
+
+  test('in one list, every page can be reached with the menu closed, and each icon says its name', async () => {
+    const { page, context } = await open(`list-${lang}-products`);
     const menu = page.getByRole('navigation', { name: w.main });
     expect(await menu.getByRole('link').count()).toBe(6);
     expect(await menu.locator('[aria-current="page"]').count()).toBe(1);
@@ -262,7 +357,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
   });
 
   test('the strip keeps its color when the application has one area', async () => {
-    const { page, context } = await open(`open-${lang}-products`);
+    const { page, context } = await open(`list-${lang}-products`);
     const color = await page.evaluate(() => {
       document.querySelector('.lz-areas')!.remove();
       return getComputedStyle(document.querySelector('.lz-side')!, '::before').backgroundColor;

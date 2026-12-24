@@ -43,8 +43,7 @@ export const position = (anchor: Box, size: Size, view: Size, side: Side, rtl: b
 export const place = (popover: HTMLElement, anchor: Element, side: Side = 'block-end'): void => {
   const view = { width: document.documentElement.clientWidth, height: window.innerHeight };
   /* Near the edge of the window a text has less room and breaks into more lines. So it is measured away from the place it had before. */
-  popover.style.setProperty('left', '0px');
-  popover.style.setProperty('top', '0px');
+  popover.style.setProperty('left', '0');
   const size = { width: popover.offsetWidth, height: popover.offsetHeight };
   const { left, top } = position(anchor.getBoundingClientRect(), size, view, side, getComputedStyle(anchor).direction === 'rtl');
   popover.style.setProperty('left', `${left}px`);

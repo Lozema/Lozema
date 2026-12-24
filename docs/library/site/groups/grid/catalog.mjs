@@ -13,7 +13,7 @@ const listStates = ['ready', 'loading', 'empty', 'noResults', 'error', 'selected
 const parts = ['FilterBar', 'ColumnChooser', 'ViewSwitch', 'ExportDialog', 'ChosenBar', 'RowMenu', 'EmptyState'];
 
 export const groups = [
-  { id: 'data-grid', order: 242, icon: 'list', from: '@lozema/bridge', ar: 'جدول البيانات', en: 'Data grid', tests: ['grid-parts', 'grid'], parts: [
+  { id: 'data-grid', area: 'grid', order: 242, icon: 'list', from: '@lozema/bridge', ar: 'جدول البيانات', en: 'Data grid', tests: ['grid-parts', 'grid'], parts: [
     { name: 'DataGrid', ar: 'جدول البيانات', en: 'Data grid', use: { ar: 'قائمة سجلات كاملة: بحث وترتيب واختيار وأعمدة وبطاقات وتصدير، على بيانات من خادم أو من المتصفح.', en: 'A whole list of records: search, order, choice, columns, cards and export, on data from a server or from the browser.' },
       ids: 'LZ-GRD-01', covers: ['LZ-GRD-01'], words: 'table list datagrid playground sort rows جدول قائمة ترتيب', framework: true, tall: true, controls: [data, rows, state, density, boxes, details, grouped, totals, cells], shows: listStates, uses: parts, tests: ['grid-parts', 'grid', 'library-grid'],
       permissions: ['يسأل الخادم عن الصلاحية مع كل طلب: القراءة تفتح القائمة، والتعديل والحذف والتصدير لكل منها صلاحيته. وإخفاء الزر وحده لا يحمي شيئًا.', 'The server checks the rights with every request: reading opens the list; changing, deleting and exporting each have a right of their own. Hiding a button protects nothing.'],
@@ -46,13 +46,13 @@ export const groups = [
       controls: [on('cells', true, 'التنقل بالأسهم وفتح الفروع بها.', 'The arrows move, and open branches.'), on('closed', false, 'تبدأ الفروع مغلقة.', 'The branches start closed.')],
       permissions: ['الفرع الذي لا يحق للقارئ رؤيته لا يرسله الخادم أصلًا.', 'The server does not send a branch that the reader may not see.'] },
   ] },
-  { id: 'simple-table', order: 244, icon: 'list', from: '@lozema/react/simple-table', ar: 'الجدول البسيط', en: 'Simple table', tests: ['simple-table'], parts: [
+  { id: 'simple-table', area: 'grid', order: 244, icon: 'list', from: '@lozema/react/simple-table', ar: 'الجدول البسيط', en: 'Simple table', tests: ['simple-table'], parts: [
     { name: 'SimpleTable', ar: 'جدول بسيط', en: 'Simple table', use: { ar: 'صفوف قليلة من بيانات وأعمدة، بلا إطار الإدارة: ترتيب واختيار وصفوف تنفتح.', en: 'A few rows from data and columns, without the admin framework: sorting, choosing and rows that open.' },
       ids: 'LZ-GRD-02', covers: ['LZ-GRD-02'], words: 'table rows columns static nested جدول صفوف', uses: ['Button', 'Checkbox', 'EmptyState', 'MenuButton'],
       controls: [{ ...rows, values: ['3', '6', '50'], start: '6' }, { name: 'view', kind: 'choice', values: ['auto', 'table', 'cards'], start: 'auto', words: ['جدول أو بطاقات. مع `auto` يصير بطاقات على الهاتف.', 'Table or cards. With `auto` it turns into cards on a phone.'] }, density, on('striped', false, 'صفوف بلونين.', 'Rows in two shades.'), boxes, details] },
     { name: 'Pager', ar: 'ترقيم الصفحات', en: 'Pages', use: { ar: 'التنقل بين صفحات قائمة، واختيار عدد الصفوف.', en: 'Move through the pages of a list and choose how many rows each has.' }, ids: 'LZ-GRD-03', covers: ['LZ-GRD-03'], words: 'pagination page size next previous صفحة التالي', uses: ['IconButton', 'Select'] },
   ] },
-  { id: 'grid-panels', order: 246, icon: 'columns', from: '@lozema/react/grid-panels', ar: 'ما يفعله المستخدم بالقائمة', en: 'What a person does with a list', tests: ['grid-panels', 'grid-parts'], parts: [
+  { id: 'grid-panels', area: 'grid', order: 246, icon: 'columns', from: '@lozema/react/grid-panels', ar: 'ما يفعله المستخدم بالقائمة', en: 'What a person does with a list', tests: ['grid-panels', 'grid-parts'], parts: [
     { name: 'ColumnChooser', ar: 'اختيار الأعمدة', en: 'Column chooser', use: { ar: 'إظهار الأعمدة وترتيبها وعرضها وتثبيتها، بالماوس أو بلوحة المفاتيح.', en: 'Show, order, size and pin columns, with the mouse or the keyboard.' }, ids: 'LZ-GRD-10 LZ-GRD-11', covers: ['LZ-GRD-10', 'LZ-GRD-11'], words: 'columns visibility reorder resize freeze pin picker أعمدة تثبيت عرض', tall: true, uses: ['Button', 'Checkbox', 'IconButton', 'ToggleButton'] },
     { name: 'ViewSwitch', ar: 'جدول أو بطاقات', en: 'Table or cards', use: { ar: 'التبديل بين الجدول والبطاقات للصفوف نفسها.', en: 'Switch the same rows between a table and cards.' }, ids: 'LZ-GRD-22', covers: [], words: 'toggle layout grid tiles list تبديل', uses: ['SegmentedControl'] },
     { name: 'ChosenBar', ar: 'شريط الإجراءات الجماعية', en: 'Bulk action bar', use: { ar: 'ما يمكن فعله بالسجلات المختارة، وعددها، وهل هي الصفحة أم كل النتائج.', en: 'What can be done with the chosen records, how many there are, and whether they are the page or all results.' }, ids: 'LZ-GRD-09', covers: ['LZ-GRD-09'], words: 'bulk mass selection toolbar جماعي', uses: ['Button', 'MenuButton', 'ProgressBar'] },

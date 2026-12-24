@@ -204,6 +204,18 @@ export const MoneyInputCurrencies: Sample = ({ t }) => {
   );
 };
 
+export const PasswordStrengthAgain: Sample = ({ t }) => {
+  const [password, setPassword] = useState('abcdefghij1!');
+  const [again, setAgain] = useState('abcdef');
+  return (
+    <div className="lib-form">
+      <L.Field label={t('كلمة المرور الجديدة', 'New password')}><L.PasswordInput autoComplete="new-password" value={password} onChange={setPassword} /></L.Field>
+      <L.Field label={t('مرة أخرى', 'Once more')}><L.PasswordInput autoComplete="new-password" value={again} onChange={setAgain} /></L.Field>
+      <L.PasswordStrength value={password} again={again} />
+    </div>
+  );
+};
+
 export const PasswordStrengthSteps: Sample = () => (
   <div className="lib-form">
     {['abc', 'abcdefghij1', 'abcdefghij1!'].map(word => <L.PasswordStrength key={word} value={word} />)}
@@ -430,10 +442,31 @@ export const ItemListEmpty: Sample = ({ t }) => <Content.ItemList label={t('ال
 
 export const KeyValueGrid: Sample = ({ t }) => <Content.KeyValueList layout="grid" items={[{ label: t('الاسم', 'Name'), value: t('شركة النور للتجارة', 'Al Noor Trading') }, { label: t('المدينة', 'City'), value: t('الرياض', 'Riyadh') }, { label: t('الرقم الضريبي', 'Tax number') }, { label: t('الهاتف', 'Phone'), value: '+966 11 234 5678', ltr: true }]} />;
 
+export const LineChartArea: Sample = ({ t }) => <Charts.LineChart area title={t('الزيارات', 'Visits')} summary={t('الجوال أعلى من المكتب.', 'More came from phones than from desks.')} axis={t('اليوم', 'Day')} categories={['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22']} series={[{ id: 'phone', name: t('الجوال', 'Phone'), values: [62, 71, null, 78, 92] }, { id: 'desk', name: t('المكتب', 'Desk'), values: [38, 40, 45, 44, 50] }]} />;
+
+export const StatusTrackerDates: Sample = ({ t }) => (
+  <Content.StatusTracker
+    label={t('سير الشحنة', 'Progress of the parcel')}
+    steps={[
+      { id: 'packed', label: t('التجهيز', 'Packed'), date: <L.DateText value="2026-12-20" />, state: 'done' },
+      { id: 'road', label: t('في الطريق', 'On the way'), date: <L.DateText value="2026-12-22" />, state: 'current' },
+      { id: 'end', label: t('التسليم', 'Delivered'), date: <L.DateText value="2026-12-24" />, state: 'todo' },
+    ]}
+  />
+);
+
+export const ErrorSummaryLinked: Sample = ({ t }) => (
+  <div className="lib-form">
+    <L.ErrorSummary errors={[{ fieldId: 'phone-of-customer', message: t('رقم الهاتف ناقص', 'The phone number is not complete') }]} />
+    <L.Field id="phone-of-customer" label={t('هاتف العميل', 'Phone of the customer')} error={t('رقم الهاتف ناقص', 'The phone number is not complete')}><L.TextInput defaultValue="+966 50 12" /></L.Field>
+  </div>
+);
+
 export const AvatarStatus: Sample = ({ t }) => (
   <div className="lib-row">
-    <Content.Person name={t('سارة أحمد', 'Sara Ahmed')} detail={<L.StatusDot tone="success">{t('متصل', 'Online')}</L.StatusDot>} />
-    <Content.Person name={t('عمر حسن', 'Omar Hassan')} detail={<L.StatusDot>{t('غير متصل', 'Offline')}</L.StatusDot>} />
+    <Content.Person name={t('سارة أحمد', 'Sara Ahmed')} status={{ tone: 'success', text: t('متصل', 'Online') }} />
+    <Content.Person name={t('عمر حسن', 'Omar Hassan')} status={{ tone: 'neutral', text: t('غير متصل', 'Offline') }} />
+    <Content.Avatar name={t('نورة علي', 'Noura Ali')} size="lg" status={{ tone: 'success', text: t('متصل', 'Online') }} alone />
   </div>
 );
 

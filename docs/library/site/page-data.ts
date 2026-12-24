@@ -83,6 +83,8 @@ export interface PartData {
   title: string;
   use: string;
   group: string;
+  /** The area that the group stands in, for the way back. */
+  area: { text: string; href: string };
   from: string;
   id: string;
   version: string;

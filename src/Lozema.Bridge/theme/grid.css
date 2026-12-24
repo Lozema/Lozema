@@ -1,40 +1,40 @@
 /* The table of records. A person chooses its density apart from the one of the page (data-density), so buttons and fields keep their size.
    Compact is the default. On a touch screen each choice is one step higher. */
 .slick-container {
-  --lz-table-row: 1.875rem;
-  --lz-table-header: 1.875rem;
+  --lz-table-row: var(--lozema-row-compact);
+  --lz-table-header: var(--lozema-row-head-compact);
 }
 [data-grid-density=comfortable] .slick-container {
-  --lz-table-row: 2.25rem;
-  --lz-table-header: 2rem;
+  --lz-table-row: var(--lozema-row-comfortable);
+  --lz-table-header: var(--lozema-row-head-comfortable);
 }
 @media (pointer: coarse) {
   .slick-container {
-    --lz-table-row: 2.25rem;
-    --lz-table-header: 2.75rem;
+    --lz-table-row: var(--lozema-row-comfortable);
+    --lz-table-header: var(--lozema-row-head-touch);
   }
   [data-grid-density=comfortable] .slick-container {
-    --lz-table-row: 3rem;
-    --lz-table-header: 2.75rem;
+    --lz-table-row: var(--lozema-row-touch);
+    --lz-table-header: var(--lozema-row-head-touch);
   }
 }
 .slick-container {
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
-  --sg-padding-h: var(--lozema-space-3);
+  --sg-padding-h: var(--lozema-cell-pad);
 }
 :is(.slick-header, .slick-headerrow) {
   background: var(--lozema-grid-head-bg);
 }
 .slick-header {
-  border-block-end: 1px solid var(--lozema-grid-line);
+  border-block-end: var(--lozema-line) var(--lozema-grid-line);
 }
 .slick-header-column,
 .slick-group-header-column {
   align-items: center;
   min-block-size: var(--lz-table-header);
   color: var(--lozema-grid-head-text);
-  font-weight: 500;
+  font-weight: var(--lozema-weight-medium);
 }
 .slick-header-column:hover,
 .slick-header-column-active {
@@ -49,7 +49,7 @@
   flex: 0 1 auto;
 }
 .slick-column-name:focus-visible {
-  outline: 2px solid var(--lozema-border-focus);
+  outline: var(--lozema-focus-width) solid var(--lozema-border-focus);
   outline-offset: -2px;
   border-radius: var(--lozema-radius-sm);
 }
@@ -111,7 +111,7 @@
 }
 .slick-cell.active {
   box-shadow: none;
-  outline: 2px solid var(--lozema-border-focus);
+  outline: var(--lozema-focus-width) solid var(--lozema-border-focus);
   outline-offset: -2px;
 }
 .slick-row-navigation .slick-cell.active:not(.editable) {
@@ -126,7 +126,7 @@
   border: 0;
   background: var(--lozema-bg-field);
   box-shadow: none;
-  outline: 2px solid var(--lozema-border-focus);
+  outline: var(--lozema-focus-width) solid var(--lozema-border-focus);
   outline-offset: -2px;
 }
 .slick-row.active .slick-cell-dirty:not(.editable) {
@@ -241,8 +241,8 @@
 }
 /* `ListGrid` measures the width of a scroll bar with the first one. On a phone each record is a card in one column. */
 .lz-list-scroll { position: absolute; overflow: scroll; }
-.slick-row > .slick-cell.lz-list-card { padding-block: var(--lozema-space-2); line-height: 1.625rem; }
-.lz-list-lines > div { display: flex; gap: var(--lozema-space-3); justify-content: space-between; block-size: 1.625rem; }
+.slick-row > .slick-cell.lz-list-card { padding-block: var(--lozema-space-2); line-height: calc(var(--lozema-row-compact) - var(--lozema-space-1)); }
+.lz-list-lines > div { display: flex; gap: var(--lozema-space-3); justify-content: space-between; block-size: calc(var(--lozema-row-compact) - var(--lozema-space-1)); }
 .lz-list-lines > div > * { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .lz-list-lines > div > :last-child:not(:first-child) { flex: none; }
 /* For people who ask for less motion the framework gives every element a transition of 1ms. In a long list on a phone these are

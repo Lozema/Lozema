@@ -67,7 +67,7 @@
   pointer-events: none;
 }
 .lz-chart-plot:has(> input:focus-visible) {
-  outline: 2px solid var(--lozema-border-focus);
+  outline: var(--lozema-focus-width) solid var(--lozema-border-focus);
   outline-offset: 2px;
   border-radius: var(--lozema-radius-sm);
 }
@@ -76,7 +76,7 @@
   inset-block-start: 0;
   z-index: 1;
   padding: var(--lozema-space-1) var(--lozema-space-2);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-raised);
   box-shadow: var(--lozema-shadow);
@@ -101,7 +101,7 @@
   min-inline-size: var(--lozema-space-4);
   margin: 0;
   border: 0;
-  border-block-start: 1px solid var(--lozema-border-default);
+  border-block-start: var(--lozema-line) var(--lozema-border-default);
 }
 .lz-chart-data > summary {
   inline-size: fit-content;
@@ -119,11 +119,11 @@
 }
 .lz-chart-data :is(th, td) {
   padding: var(--lozema-space-1) var(--lozema-space-2);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
   text-align: end;
 }
 .lz-chart-data th:first-child {
-  font-weight: 400;
+  font-weight: var(--lozema-body-weight);
   text-align: start;
 }
 .lz-chart-none {
@@ -167,16 +167,13 @@
 }
 .lz-bars-line > svg {
   inline-size: 100%;
-  block-size: 0.875rem;
+  block-size: var(--lozema-space-3-5);
 }
 
 .lz-legend {
   display: flex;
   flex-wrap: wrap;
   gap: var(--lozema-space-1) var(--lozema-space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .lz-legend button {
   display: inline-flex;
@@ -226,8 +223,8 @@
   align-content: start;
   align-items: end;
   gap: 2px var(--lozema-space-2);
-  padding: var(--lozema-space-4);
-  border: 1px solid var(--lozema-border-subtle);
+  padding: var(--lozema-card-pad);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-stat-a-bg);
   box-shadow: var(--lozema-shadow-card);
@@ -272,14 +269,9 @@ a.lz-kpi:hover {
 }
 .lz-kpi-open {
   color: var(--lozema-stat-link);
-  font-weight: 500;
+  font-weight: var(--lozema-weight-medium);
 }
 
-.lz-ranked {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 .lz-ranked > li {
   display: flex;
   flex-wrap: wrap;

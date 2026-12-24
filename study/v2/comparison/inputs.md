@@ -11,7 +11,7 @@
 | **LZ-INP-03** Number field<br>حقل الرقم | Built | [NumberInput.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/fields/NumberInput.tsx) | [NumberInput](https://www.carbondesignsystem.com/building-blocks/core/components/number-input) | [StepInput](https://ui5.github.io/webcomponents/components/StepInput/) | [SpinButton](https://react.fluentui.dev/) | [InputNumber](https://ant.design/components/input-number) | [NumberBox](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/NumberBox/Overview/) | [DecimalEditor](https://github.com/serenity-is/Serenity)<br>[IntegerEditor](https://github.com/serenity-is/Serenity) | – |
 | **LZ-INP-04** Currency field<br>حقل المبلغ | Built | [NumberInput.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/fields/NumberInput.tsx) | – | – | – | – | [NumberBox](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/NumberBox/Overview/) | [DecimalEditor](https://github.com/serenity-is/Serenity) | – |
 | **LZ-INP-05** Password field<br>كلمة المرور | Built | [secrets.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/fields/secrets.tsx) | [PasswordInput](https://www.carbondesignsystem.com/building-blocks/core/components/text-input) | – | – | [Input](https://ant.design/components/input) | – | [PasswordEditor](https://github.com/serenity-is/Serenity) | [Change Password](https://demo.serenity.is/Account/ChangePassword) |
-| **LZ-INP-06** Password strength<br>قوة كلمة المرور | Partly built | [secrets.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/fields/secrets.tsx) | – | – | – | – | – | – | [Change Password](https://demo.serenity.is/Account/ChangePassword) |
+| **LZ-INP-06** Password strength<br>قوة كلمة المرور | Built | [secrets.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/fields/secrets.tsx) | – | – | – | – | – | – | [Change Password](https://demo.serenity.is/Account/ChangePassword) |
 | **LZ-INP-07** One-time code<br>رمز التحقق | Built | [secrets.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/fields/secrets.tsx) | – | – | – | [Input](https://ant.design/components/input) | – | – | – |
 | **LZ-INP-08** Email and URL field<br>حقل البريد والرابط | Built | [TextInput.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/fields/TextInput.tsx) | – | – | – | – | – | [EmailAddressEditor](https://github.com/serenity-is/Serenity)<br>[URLEditor](https://github.com/serenity-is/Serenity) | – |
 | **LZ-INP-09** Phone field<br>رقم الهاتف | Built | [PhoneInput.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/advanced-forms/PhoneInput.tsx) | – | – | – | – | – | – | – |
@@ -28,4 +28,4 @@
 
 ## What is missing or different
 
-- **LZ-INP-06 Password strength** (low, DS-08): The specification compares a second entry of the password (confirmId); there is no such property.
+Nothing in the code. What the library shows of it is measured at each build.

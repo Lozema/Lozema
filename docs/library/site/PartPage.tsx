@@ -117,7 +117,7 @@ const bodies: Record<Section, Body> = {
     );
   },
   limits: ({ data }) => <List all={data.usage.limits} data={data} />,
-  changes: ({ data }) => <Pairs data={data} all={data.usage.changes.map(one => ({ term: <bdi className="lz-num lz-ltr">{one.version}</bdi>, words: one.words }))} />,
+  changes: ({ data }) => <Pairs data={data} all={data.usage.changes.map(one => ({ term: one.version, words: one.words }))} />,
   omitted: ({ data }) => <Pairs data={data} all={data.usage.omitted.map(one => ({ term: one.title, words: one.words }))} />,
 };
 
@@ -133,7 +133,7 @@ export function PartPage({ data, language }: { data: PartData; language: 'ar' | 
 
   return (
     <LozemaProvider language={language} dates={dates}>
-      <PageHeader title={data.title} status={<Badge>{status} <bdi className="lz-num lz-ltr">{data.version}</bdi></Badge>} summary={data.use} crumbs={[{ text: t('كل المكونات', 'All components'), href: 'index.html' }]} />
+      <PageHeader title={data.title} status={<Badge>{status} <bdi className="lz-num lz-ltr">{data.version}</bdi></Badge>} summary={data.use} crumbs={[{ text: t('مكتبة لوزيما', 'Lozema library'), href: 'index.html' }, data.area]} />
       {data.id ? <p className="lz-muted lz-small">{t('الرقم في حصر المكونات:', 'Number in the inventory:')} <span className="lz-ltr">{data.id}</span></p> : null}
       <div className="lz-tabs-beside site-page">
         <InPageNav label={t('في هذه الصفحة', 'On this page')} items={sections.map(id => ({ id, title: t(...sectionNames[id]) }))} />

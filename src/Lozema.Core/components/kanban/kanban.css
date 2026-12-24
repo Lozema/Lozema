@@ -63,8 +63,8 @@
   rotate: -90deg;
 }
 :is(.lz-kanban-head, .lz-kanban-cell)[data-folded] {
-  flex: 0 0 3rem;
-  inline-size: 3rem;
+  flex: 0 0 var(--lozema-space-12);
+  inline-size: var(--lozema-space-12);
 }
 .lz-kanban-head[data-folded] {
   flex-direction: column;
@@ -176,7 +176,7 @@
   color: var(--lozema-text-link-hover);
 }
 .lz-kanban-drop {
-  block-size: 2.5rem;
+  block-size: var(--lozema-space-10);
   border: 2px dashed var(--lozema-border-focus);
   border-radius: var(--lozema-radius-md);
 }

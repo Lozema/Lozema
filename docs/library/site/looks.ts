@@ -5,7 +5,7 @@ import { controlsOf, statesOf } from './shown.ts';
 /* Properties that change the look. The others change what a component does, which a still picture cannot show. */
 const looks = new Set(['variant', 'tone', 'size', 'state', 'kind', 'shape', 'layout', 'code', 'digits']);
 /* The same, for one component only: elsewhere the property does not change the look. */
-const own = new Map([['TextInput', ['type']], ['Toolbar', ['overflow']]]);
+const own = new Map([['TextInput', ['type']], ['Sparkline', ['type']], ['Toolbar', ['overflow']]]);
 const switches = new Set(['joined', 'cards', 'row', 'vertical', 'stacked', 'steps', 'clearable', 'mixed', 'large', 'live', 'multiline', 'collapsible', 'iconOnly', 'hijri', 'gone', 'byDay', 'selectAll', 'loadingMore', 'saving', 'group', 'required', 'wrap']);
 
 /* They have keys, but their example has no control: a link comes only with a property, or the editor is loaded later. */

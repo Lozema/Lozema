@@ -146,6 +146,39 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('a status on a picture is said in words, once, and stands in words beside a person', async () => {
+    const page = await open('Avatar', 'status');
+    const online = t('متصل', 'Online');
+    const all = await page.locator('.lib-row').innerText();
+    /* Once under the name, and once only read out, for the picture that stands alone. */
+    expect([all.split('\n').filter(line => line === online).length, await page.locator('.lib-row .lz-sr').allTextContents()]).toEqual([1, [`${t('نورة علي', 'Noura Ali')}, ${online}`]]);
+    /* The dot lies at the end corner of the round picture. */
+    const [dot, picture] = await Promise.all(['.lz-avatar-lg > .lz-dot', '.lz-avatar-lg'].map(async where => (await page.locator(where).boundingBox())!));
+    expect(lang === 'ar' ? Math.abs(dot!.x - picture!.x) : Math.abs(dot!.x + dot!.width - picture!.x - picture!.width)).toBeLessThan(3);
+    await page.close();
+  });
+
+  test('the second password has to be the same, and an empty one never is', async () => {
+    const page = await open('PasswordStrength', 'confirm');
+    const [first, second] = [page.locator('input').nth(0), page.locator('input').nth(1)];
+    const met = page.locator('.lz-rules li').last().and(page.locator('.lz-met'));
+    expect([await page.locator('.lz-rules li').count(), await met.count()]).toEqual([5, 0]);
+    await second.fill('abcdefghij1!');
+    await met.waitFor();
+    await first.fill('');
+    await second.fill('');
+    await met.waitFor({ state: 'detached' });
+    await page.close();
+  });
+
+  test('a filled chart keeps the gap of a missing value', async () => {
+    const page = await open('LineChart', 'area');
+    const areas = page.locator('.lz-chart-area');
+    await areas.first().waitFor();
+    expect((await areas.evaluateAll(all => all.map(one => one.getAttribute('d')!.match(/Z/g)!.length)))).toEqual([2, 1]);
+    await page.close();
+  });
+
   test('a wait with a pause is invisible at first', async () => {
     const page = await browser.newPage({ viewport: { width: 900, height: 900 } });
     await page.goto(`${server.url}/${lang}/stage/Spinner.html#language=${lang}&scene=delayed`);

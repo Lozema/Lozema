@@ -1,6 +1,6 @@
 /* Formatted text, in lozema-rich-text.css. `lz-rich-text` alone also fits a saved text that the server has cleaned. */
 .lz-rich {
-  border: 1px solid var(--lozema-border-control);
+  border: var(--lozema-line) var(--lozema-border-control);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-field);
   color: var(--lozema-text-field);
@@ -26,7 +26,7 @@
   flex-wrap: wrap;
   gap: 2px;
   padding: var(--lozema-space-1);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-rich-tools > .lz-input {
   flex: 0 1 10rem;
@@ -52,7 +52,7 @@
   max-block-size: none;
 }
 .lz-rich .lz-rich-text:focus-visible {
-  outline: 2px solid transparent; /* shows in the high contrast mode of the system */
+  outline: var(--lozema-focus-width) solid transparent; /* shows in the high contrast mode of the system */
 }
 .lz-rich-text > * + * {
   margin-block-start: var(--lozema-space-2);
@@ -80,7 +80,7 @@
 }
 .lz-rich-text :is(th, td) {
   padding: var(--lozema-space-1) var(--lozema-space-2);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   text-align: start;
   vertical-align: top;
 }

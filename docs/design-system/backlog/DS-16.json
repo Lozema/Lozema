@@ -13,14 +13,19 @@
         "A draft survives closing the browser"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        202
+      ],
+      "evidence": [
+        "docs/theme-editor/drafts.ts",
+        "tests/browser/theme-editor.test.ts"
+      ],
       "left": []
     },
     {
@@ -30,14 +35,19 @@
         "A round trip loses nothing; wrong files are refused"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        202
+      ],
+      "evidence": [
+        "docs/theme-editor/theme.schema.json",
+        "docs/theme-editor/theme-editor.test.ts"
+      ],
       "left": []
     },
     {
@@ -47,14 +57,19 @@
         "Every documented pair is measured"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        202
+      ],
+      "evidence": [
+        "docs/theme-editor/palette.ts",
+        "docs/theme-editor/contrast.ts"
+      ],
       "left": []
     },
     {
@@ -64,14 +79,18 @@
         "In both languages and three widths"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        202
+      ],
+      "evidence": [
+        "tests/browser/theme-editor.test.ts, \"before and after stand side by side\""
+      ],
       "left": []
     }
   ]

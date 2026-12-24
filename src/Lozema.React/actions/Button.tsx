@@ -20,7 +20,7 @@ interface CommonProps extends Omit<ComponentProps<'button'>, 'onClick'> {
   onClick?: ClickHandler | undefined;
 }
 
-const isPromise = (value: unknown): value is Promise<unknown> => typeof value === 'object' && value !== null && 'finally' in value;
+const isPromise = (value: unknown): value is Promise<unknown> => typeof (value as Partial<Promise<unknown>> | null | undefined)?.finally === 'function';
 
 /* The ref answers at once, before React has drawn the busy state. `aria-disabled` also stands for a button that is off and can still be reached. */
 const useBusy = (busy: boolean, onClick: ClickHandler | undefined) => {

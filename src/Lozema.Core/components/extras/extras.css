@@ -61,12 +61,13 @@
 .lz-rating-star:hover {
   background: var(--lozema-bg-hover);
 }
+/* In lengths and not in percent: inside columns of text Chromium takes the percentage of the column. */
 .lz-rating-star > input {
   position: absolute;
-  inset-block: 0;
-  inset-inline: 0;
-  block-size: 100%;
-  inline-size: 100%;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  block-size: var(--lozema-control-height);
+  inline-size: var(--lozema-control-height);
   margin: 0;
   appearance: none;
   border-radius: inherit;
@@ -74,11 +75,11 @@
 }
 /* Two halves, each with its own value. */
 .lz-rating-star > input + input {
-  inset-inline-start: 50%;
-  inline-size: 50%;
+  inset-inline-start: calc(var(--lozema-control-height) / 2);
+  inline-size: calc(var(--lozema-control-height) / 2);
 }
 .lz-rating-star > input:has(+ input) {
-  inline-size: 50%;
+  inline-size: calc(var(--lozema-control-height) / 2);
 }
 .lz-rating-star:has(:disabled) {
   background: none;
@@ -170,6 +171,8 @@
   margin: 0;
 }
 .lz-carousel-track button {
+  /* Keeps the words for screen readers inside the image that scrolls away. */
+  position: relative;
   display: block;
   inline-size: 100%;
   padding: 0;
@@ -222,7 +225,7 @@
 }
 .lz-carousel-thumbs img {
   display: block;
-  inline-size: 4rem;
+  inline-size: calc(var(--lozema-space-8) * 2);
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
@@ -314,7 +317,7 @@
 .lz-map-place > .lz-map-touch {
   fill: transparent;
   stroke: none;
-  transform: translateY(-0.75rem);
+  transform: translateY(calc(var(--lozema-space-3) * -1));
 }
 .lz-map-place.lz-map-chosen > path {
   stroke: var(--lozema-text-primary);

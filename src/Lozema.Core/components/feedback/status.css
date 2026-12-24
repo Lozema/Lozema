@@ -5,12 +5,12 @@
   gap: var(--lozema-space-1);
   min-block-size: var(--lozema-badge-height);
   padding-inline: var(--lozema-space-2);
-  border: 1px solid var(--lozema-mark-edge);
+  border: var(--lozema-line) var(--lozema-mark-edge);
   border-radius: var(--lozema-radius-full);
   background: var(--lozema-neutral-bg);
   color: var(--lozema-neutral-on-bg);
   font-size: var(--lozema-caption-size);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
   white-space: nowrap;
 }
 .lz-badge-success {
@@ -75,7 +75,7 @@
   background: var(--lozema-count-bg);
   color: var(--lozema-danger-on-action);
   font-size: var(--lozema-tiny-size);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
   line-height: var(--lozema-space-4);
   text-align: center;
 }

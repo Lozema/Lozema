@@ -1,6 +1,6 @@
 /* Keyboard focus. One ring for everything that takes focus; a part on a colored surface changes only the color. */
 :focus-visible {
-  outline: 2px solid var(--lozema-border-focus);
+  outline: var(--lozema-focus-width) solid var(--lozema-border-focus);
   outline-offset: 2px;
 }
 /* The first stop of the Tab key on every page: past the menus, to the content. */
@@ -10,7 +10,7 @@
   inset-inline-start: var(--lozema-space-3);
   z-index: var(--lozema-layer-toast);
   padding: var(--lozema-space-2-5) var(--lozema-space-3-5);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-raised);
 }

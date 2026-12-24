@@ -158,8 +158,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
+  inline-size: var(--lozema-space-6);
+  block-size: var(--lozema-space-6);
   padding: 0;
   border: 0;
   border-radius: var(--lozema-radius-sm);

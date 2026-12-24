@@ -9,7 +9,7 @@
 .s-FilterPanel :where(input, select) {
   min-block-size: var(--lozema-control-height);
   padding: 0 var(--lozema-space-2-5);
-  border: 1px solid var(--lozema-border-control);
+  border: var(--lozema-line) var(--lozema-border-control);
   border-radius: var(--lozema-radius-md);
   background-color: var(--lozema-bg-field);
   color: var(--lozema-text-field);
@@ -32,7 +32,7 @@ textarea.editor {
 :is(.editor:where(input, select, textarea), .form-control, .form-select, .s-QuickSearchInput, .slick-pg input, .slick-pg select):focus,
 .select2-container-active {
   border-color: var(--lozema-field-focus-edge);
-  outline: 2px solid transparent;
+  outline: var(--lozema-focus-width) solid transparent;
   outline-offset: 0;
   box-shadow: 0 0 0 var(--lozema-ring-width) var(--lozema-ring-field);
 }
@@ -74,7 +74,7 @@ textarea.editor {
   margin-block: 0;
   margin-inline: var(--lozema-space-1) 0;
   padding: 0;
-  border: 1px solid var(--lozema-button-border);
+  border: var(--lozema-line) var(--lozema-button-border);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
   color: var(--lozema-button-icon);

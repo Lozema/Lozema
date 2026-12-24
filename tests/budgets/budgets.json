@@ -11,6 +11,7 @@
   "src/Lozema.Core/dist/lozema-simple-table.css": { "gzip": 1500 },
   "src/Lozema.Core/dist/lozema-kanban.css": { "gzip": 1500 },
   "src/Lozema.Core/dist/lozema-advanced-data.css": { "gzip": 2500 },
+  "src/Lozema.Core/dist/lozema-layout.css": { "gzip": 500 },
   "src/Lozema.Core/dist/lozema-print.css": { "gzip": 1200 },
   "src/Lozema.Core/dist/lozema-core.js": { "gzip": 10500 },
   "src/Lozema.Core/dist/lozema-search.js": { "gzip": 3600 },
