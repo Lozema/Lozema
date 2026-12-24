@@ -16,7 +16,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
@@ -27,9 +27,7 @@
         "docs/library/site/groups/patterns",
         "tests/browser/patterns.test.ts"
       ],
-      "left": [
-        "The tables move to the simple table of the library when it is merged"
-      ]
+      "left": []
     },
     {
       "id": "DS-13.2",
@@ -40,7 +38,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
