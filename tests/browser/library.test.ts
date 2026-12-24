@@ -45,6 +45,9 @@ interface Page {
 let read: Page[] | undefined;
 const pages = () => (read ??= (JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/library/dist/site/pages.json'), 'utf8')) as { pages: Page[] }).pages);
 
+/** The copies of an example, one in each theme. An example may have a part with a theme of its own inside, which is no copy. */
+const COPIES = '.site-themes [data-lz-theme]:not(.site-themes [data-lz-theme] *)';
+
 test('no component is without a page', () => {
   const components = ['index.ts', 'content/content.ts', 'charts/charts.ts', 'advanced-forms/advanced-forms.ts'].flatMap(file =>
     [...fs.readFileSync(path.join(ROOT, 'src/Lozema.React', file), 'utf8').matchAll(/^export \{ (.*) \} from/gm)].flatMap(line => line[1]!.split(', ').map(name => name.split(' as ').at(-1)!)).filter(name => /^[A-Z]/.test(name)));
@@ -154,9 +157,9 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
           if (drawn.looks !== said.variants.length + said.states.length) found.push(`shows ${drawn.looks} variants and states, not ${said.variants.length + said.states.length}`);
           /* A frame has its marks in a document of its own. */
           if (!said.frame && !said.framework && JSON.stringify([...new Set(drawn.shows)].toSorted()) !== JSON.stringify(said.shows.toSorted())) found.push(`shows the states ${drawn.shows.join(' ')}, not ${said.shows.join(' ')}`);
-          const inThemes = await page.locator('.site-themes [data-lz-theme]').evaluateAll(all => all.map(one => (one as HTMLElement).dataset.lzTheme!));
+          const inThemes = await page.locator(COPIES).evaluateAll(all => all.map(one => (one as HTMLElement).dataset.lzTheme!));
           if (!said.frame && !said.framework && inThemes.toSorted().join() !== [...pageChecks.themes, 'contrast'].toSorted().join()) found.push(`themes: ${inThemes.join(', ')}`);
-          const counts = await page.evaluate(() => [document.querySelectorAll('.site-themes [data-lz-theme]').length, document.querySelectorAll('.site-themes [data-lz-theme] > *').length >= 7, document.querySelector('.site-code')!.textContent!.length > 20, document.querySelectorAll('[aria-labelledby="tests"] li').length > 0]);
+          const counts = await page.evaluate(copies => [document.querySelectorAll(copies).length, [...document.querySelectorAll(copies)].every(one => one.childElementCount > 0), document.querySelector('.site-code')!.textContent!.length > 20, document.querySelectorAll('[aria-labelledby="tests"] li').length > 0], COPIES);
           /* A whole page is not copied into seven themes; its playground has them. */
           if (said.frame || said.framework) counts.splice(0, 2, 7, true);
           if (JSON.stringify(counts) !== '[7,true,true,true]') found.push(`parts of the page: ${JSON.stringify(counts)}`);

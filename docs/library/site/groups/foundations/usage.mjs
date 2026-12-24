@@ -6,7 +6,6 @@ const omit = {
   methods: ['قيم وتنسيقات فقط، بلا دوال.', 'Only values and styles, no methods.'],
   changes,
 };
-const noReact = { code: ['لا مكوّن React له. الشيفرة هنا CSS وHTML وتعمل في كل صفحة.', 'It has no React component. The code here is CSS and HTML and works on every page.'] };
 const noCss = { css: ['الأصناف جاهزة في ملفات لوزيما، فلا تكتب CSS.', 'The classes are ready in the files of Lozema, so you write no CSS.'] };
 
 export const usage = {
@@ -31,7 +30,7 @@ export const usage = {
     responsive: ['واحدة على كل الشاشات.', 'The same on all screens.'], performance: ['ظل CSS واحد أو اثنان لكل عنصر، بلا صور.', 'One or two CSS shadows for an element, without pictures.'],
     right: [['استخدم --lozema-line قبل لون الحد.', 'Write --lozema-line before the color of a border.']], wrong: [['لا تضع ظل نافذة على بطاقة لتبدو أهم.', 'Do not give a card the shadow of a dialog to make it look more important.']],
     limits: [['ترتيب الطبقات فوق بعضها له متغيرات أخرى، تبدأ بـ --lozema-layer.', 'Which layer lies on top has tokens of its own, which start with --lozema-layer.']],
-    near: 'Card Dialog MenuButton', omit: { ...omit, ...noReact },
+    near: 'Card Dialog MenuButton', omit,
   },
   Motion: {
     when: ['عندما يظهر شيء أو يتحرك أو يتغير لونه، ليفهم القارئ من أين جاء.', 'When something appears, moves or changes its color, so that the reader sees where it came from.'],
@@ -43,7 +42,7 @@ export const usage = {
     responsive: ['واحدة على كل الشاشات.', 'The same on all screens.'], performance: ['حرّك translate وopacity ما أمكن، فهما لا يعيدان ترتيب الصفحة.', 'Move with translate and opacity where you can: they do not arrange the page anew.'],
     right: [['اكتب المدة بالمتغير دائمًا، فتتوقف الحركة وحدها عند من لا يريدها.', 'Always write the duration as a token, so that motion stops by itself for people who do not want it.']], wrong: [['لا تجعل القارئ ينتظر نهاية حركة ليكمل عمله.', 'Do not make a reader wait for the end of a movement.']],
     limits: [['لا توجد حركة عند الخروج: ما يُغلق يختفي فورًا.', 'Nothing moves when it leaves: what is closed is gone at once.']],
-    near: 'Dialog SidePanel Spinner Skeleton', omit: { ...omit, ...noReact },
+    near: 'Dialog SidePanel Spinner Skeleton', omit,
   },
   LayoutGrid: {
     when: ['لوضع بطاقات أو أقسام بجانب بعضها في صفحة.', 'To put cards or sections of a page beside each other.'],
@@ -81,6 +80,6 @@ export const usage = {
     responsive: ['تظهر أيضًا على الهاتف واللوح مع لوحة مفاتيح موصولة.', 'It also shows on a phone or tablet with a keyboard.'], performance: ['قاعدة CSS واحدة لكل العناصر.', 'One CSS rule for all elements.'],
     right: [['غيّر لونها فقط على الخلفيات الداكنة.', 'Change only its color on dark surfaces.']], wrong: [['لا تكتب outline: none. ففحص التصميم والاختبارات تبحث عن الحلقة.', 'Do not write outline: none. The tests look for the ring.']],
     limits: [['الحقول لها حلقة بلون آخر أثناء الكتابة، تظهر مع المؤشر أيضًا.', 'Fields have a ring in another color while somebody types, which a pointer shows too.']],
-    near: 'Button SkipLink ThemeProvider', omit: { ...omit, ...noReact },
+    near: 'Button SkipLink ThemeProvider', omit,
   },
 };

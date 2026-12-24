@@ -7,7 +7,7 @@ const part = (id, name, ar, en, useAr, useEn, more) => ({ name, ar, en, use: { a
 
 export const groups = [
   { id: 'measures', order: 11, icon: 'columns', from: '@lozema/core', ar: 'المقاسات والسلوك المشترك', en: 'Shared sizes and behavior', tests: ['foundations', 'tokens'], parts: [
-    part('LZ-FND-03', 'Spacing', 'المسافات والأحجام', 'Spacing and sizes', 'مقياس واحد لكل المسافات، وثلاث كثافات لارتفاع الأزرار والحقول.', 'One scale for all room, and three densities for the height of buttons and fields.', { words: 'padding margin gap scale density حشو هامش كثافة', shows: [], controls: [density], api: [
+    part('LZ-FND-03', 'Spacing', 'المسافات والأحجام', 'Spacing and sizes', 'مقياس واحد لكل المسافات، وثلاث كثافات لارتفاع الأزرار والحقول.', 'One scale for all room, and three densities for the height of buttons and fields.', { words: 'padding margin gap scale density حشو هامش كثافة', controls: [density], api: [
       token('--lozema-space-1 … -14', 'length', '0.25rem … 3.5rem', 'درجات المسافات. الدرجة 4 تساوي 16 بكسل.', 'The steps of space. Step 4 is 16 pixels.'),
       token('--lozema-control-height', 'length', '2rem', 'ارتفاع الأزرار والحقول، ويتغير مع الكثافة.', 'The height of buttons and fields. It changes with the density.'),
       token('--lozema-field-gap', 'length', '0.75rem', 'المسافة بين حقول النموذج.', 'The room between the fields of a form.'),
@@ -37,7 +37,7 @@ export const groups = [
       attribute('.lz-cols-near, .lz-cols-far', 'class', 'مسافة أصغر أو أكبر بين الأجزاء.', 'Less or more room between the parts.'),
       attribute('.lz-container', 'class', 'محتوى في الوسط بأقصى عرض للصفحة.', 'Content in the middle, at most as wide as a page.'),
     ] }),
-    part('LZ-FND-08', 'ThemeProvider', 'مزوّد المظهر', 'Theme provider', 'أربع خصائص HTML تحدد المظهر والكثافة واللغة والاتجاه، للصفحة أو لجزء منها.', 'Four HTML attributes set theme, density, language and direction, for a page or a part of it.', { words: 'theme dark mode scope provider rtl مظهر داكن اتجاه', shows: ['light', 'dark'], controls: [density, choice('language', ['ar', 'en'], 'ar', 'لغة الجزء', 'Language of the part')], api: [
+    part('LZ-FND-08', 'ThemeProvider', 'مزوّد المظهر', 'Theme provider', 'أربع خصائص HTML تحدد المظهر والكثافة واللغة والاتجاه، للصفحة أو لجزء منها.', 'Four HTML attributes set theme, density, language and direction, for a page or a part of it.', { words: 'theme dark mode scope provider rtl مظهر داكن اتجاه', controls: [density, choice('language', ['ar', 'en'], 'ar', 'لغة الجزء', 'Language of the part')], api: [
       attribute('data-lz-theme', "ThemeId | 'contrast'", 'رمز المظهر على html أو على عنصر له الصنف lz-scope.', 'The id of the theme, on html or on an element with the class lz-scope.', { initial: 'haly' }),
       attribute('data-density', "'regular' | 'compact' | 'touch'", 'كثافة الأزرار والحقول.', 'The density of buttons and fields.', { initial: 'regular' }),
       attribute('lang, dir', "'ar' | 'en', 'rtl' | 'ltr'", 'اللغة والاتجاه. يُكتبان معًا دائمًا.', 'Language and direction. Always write both.', { required: true }),
