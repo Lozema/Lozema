@@ -140,6 +140,8 @@ export function Kanban<Item>(props: KanbanProps<Item>) {
   const carried = useRef<string | null>(null);
   /** Where more cards were asked for, and how many stood there. The first new one gets the focus, because the button may be gone. */
   const awaited = useRef<{ spot: KanbanSpot; known: number } | null>(null);
+  /** The question that was answered last. React draws it together with the new cards. A timer is no measure for that: in Safari it runs before they are drawn. */
+  const [answered, setAnswered] = useState<typeof awaited.current>(null);
   useLayoutEffect(() => {
     const more = awaited.current;
     const first = more ? spots.at(more.spot)[more.known] : undefined;
@@ -156,6 +158,8 @@ export function Kanban<Item>(props: KanbanProps<Item>) {
     target.focus();
     (card ?? target).scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
+  /* The cards had their chance above. What comes later by another way takes no focus. */
+  useEffect(() => { if (awaited.current === answered) awaited.current = null; }, [answered]);
 
   const fold = (kind: keyof KanbanFolded, id: string) => {
     const next = { ...folded, [kind]: toggled(folded[kind], id) };
@@ -256,12 +260,12 @@ export function Kanban<Item>(props: KanbanProps<Item>) {
   const [acts] = useState<CardActs>(() => ({ menu: id => latest.current.menu(id), onKey: (id, event) => latest.current.onKey(id, event), onName: (id, title) => latest.current.onName(id, title), onOpen: id => latest.current.onOpen(id) }));
 
   const load = async (spot: KanbanSpot) => {
-    awaited.current = { spot, known: spots.at(spot).length };
+    const asked = { spot, known: spots.at(spot).length };
+    awaited.current = asked;
     try {
       await onMore!(spot);
     } finally {
-      /* What comes later by another way takes no focus. */
-      setTimeout(() => { awaited.current = null; }, 0);
+      setAnswered(asked);
     }
   };
 
