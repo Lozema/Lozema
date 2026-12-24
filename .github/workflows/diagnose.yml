@@ -1,24 +1,23 @@
-name: Pages of the application
+name: Diagnose pictures
 
 # Draws every page with invented data in both languages, on three sizes, in every theme, before and after a change. It takes
 # longer than the checks of ci.yml and may run beside them, so it is a workflow of its own.
 on:
-  pull_request:
-    branches: [develop, main]
-    paths: ["src/**", "examples/**", "tests/app/**", "tests/app-pictures/**", "tests/lib/**", "pnpm-lock.yaml", "Directory.Packages.props", ".github/workflows/pages.yml"]
+  push:
+    branches: [diagnose/theme-editor-preview]
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: diagnose-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   pages:
     name: Pictures of the real pages
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:18
@@ -35,7 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 2 }
       # The change is checked out merged into the newest target branch. Its first parent is that branch, so only the change differs.
-      - run: git worktree add --detach .base HEAD^1
+      - run: git fetch --depth 1 origin 1f8314e0 2>/dev/null || git fetch --depth 1 origin develop; git worktree add --detach .base FETCH_HEAD
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version-file: .nvmrc, cache: pnpm }
@@ -48,18 +47,11 @@ jobs:
         run: |
           pnpm build && dotnet publish examples/Lozema.Admin -c Release -o artifacts/staging
           cd .base && pnpm install --frozen-lockfile && pnpm build && dotnet publish examples/Lozema.Admin -c Release -o artifacts/staging
-      - name: Draw the pages of the target branch
-        # A page that only the change has cannot be drawn here, and counts as new.
+      - name: Draw develop twice, then this change twice
         continue-on-error: true
-        env: { LOZEMA_APP: .base/artifacts/staging, LOZEMA_PICTURES: before }
-        run: pnpm check:pages
-      - name: Draw and measure the pages of this change
-        run: pnpm check:pages
+        run: |
+          LOZEMA_APP=.base/artifacts/staging LOZEMA_PICTURES=before pnpm check:pages || true
+          LOZEMA_APP=.base/artifacts/staging LOZEMA_PICTURES=before2 pnpm check:pages || true
+          LOZEMA_PICTURES=now pnpm check:pages || true
       - name: Compare
-        if: ${{ !cancelled() }}
-        env:
-          DESIGN_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'design-change') }}
-        run: node tests/app-pictures/compare.mjs
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always()
-        with: { name: pages, path: artifacts/pages, retention-days: 14, if-no-files-found: ignore }
+        run: node diagnose.mjs before2 now
