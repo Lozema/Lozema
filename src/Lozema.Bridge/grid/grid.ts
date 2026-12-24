@@ -40,7 +40,6 @@ export interface Grid {
   render(): void;
   resizeCanvas(): void;
   updateRowCount(): void;
-  removeRowFromCache?(row: number): void;
   readonly onActiveCellChanged: GridEvent<unknown>;
   readonly onSelectedRowsChanged: GridEvent<unknown>;
   readonly onBeforeDestroy: GridEvent<unknown>;

@@ -1,0 +1,149 @@
+# مكونات React
+
+اللغة والحقول والأيقونات وجدول البيانات في تطبيق React.
+
+## أخبر المكونات باللغة
+
+ضع `LozemaProvider` مرة واحدة حول التطبيق. كل مكوّن داخله يتحدث بهذه اللغة ويكتب الأرقام والتواريخ بها. دونه تتحدث المكونات بالعربية.
+
+```tsx
+import { LozemaProvider, Toasts } from '@lozema/react';
+import type { ReactNode } from 'react';
+
+export const Frame = ({ children }: { children: ReactNode }) => (
+  <LozemaProvider language="en" digits="latn" dates={{ weekStart: 0, timeZone: 'Asia/Riyadh' }}>
+    {children}
+    <Toasts />
+  </LozemaProvider>
+);
+```
+
+يعرض `Toasts` الرسائل القصيرة ويخبر بها قارئات الشاشة. ضعه في الصفحة مرة واحدة.
+
+## خذ ما تحتاج إليه فقط
+
+المكونات الشائعة في `@lozema/react`. لكل مجموعة كبيرة ملف خاص، وبعضها يحتاج إلى ملف أنماط ثانٍ.
+
+| الاستيراد | ما فيه | ملف الأنماط إلى جانب `styles.css` |
+| --- | --- | --- |
+| `@lozema/react` | الأزرار والحقول والاختيارات والتواريخ والنوافذ والرسائل والتبويبات والنماذج | - |
+| `@lozema/react/content` | البطاقات والقوائم والأقسام القابلة للطي والنشاط | - |
+| `@lozema/react/charts` | رسوم الخطوط والأعمدة والأرقام الرئيسية | `@lozema/core/charts.css` |
+| `@lozema/react/advanced-forms` | الهاتف والوسوم والمنزلق واللون والأيقونة | `@lozema/core/advanced-forms.css` |
+| `@lozema/react/advanced-choices` | الاختيار من شجرة، وقائمتا النقل، وبناء المرشحات | `@lozema/core/advanced-forms.css` |
+| `@lozema/react/rich-text` | محرر النص المنسق | `@lozema/core/rich-text.css` |
+| `@lozema/react/event-calendar` | السجلات في شهر | `@lozema/core/event-calendar.css` |
+| `@lozema/react/advanced-charts` | الحلقة والمقياس والقمع وشريط الحصص | `@lozema/core/charts.css` و`@lozema/core/advanced-data.css` |
+| `@lozema/react/advanced-records`، `grid-tools`، `grid-import`، `pivot-table`، `record-picker`، `image-manager` | أجزاء للصفحات كثيرة البيانات | `@lozema/core/advanced-data.css` |
+
+## الحجم
+
+تترك أدوات البناء ما لم تستورده. هذه الأحجام بعد ضغط gzip ودون React:
+
+| ما يستخدمه التطبيق | الحجم |
+| --- | --- |
+| دالة واحدة من الأساس | 2 كيلوبايت |
+| زر واحد | 7 كيلوبايت |
+| نموذج بخمسة أنواع من الحقول | 15 كيلوبايت |
+| كل ما في `@lozema/react` | 37 كيلوبايت |
+
+كلمات اللغتين جزء من كل حجم. محرر النص المنسق أكبر الملفات بفارق كبير، نحو 140 كيلوبايت. حمّله فقط في الصفحة التي تحتاج إليه.
+
+## نموذج
+
+يربط `Field` الاسم والتلميح والخطأ بالحقل الذي داخله. القيم بيانات دائمًا: رقم أو `null`، ويوم مثل `2026-12-24`.
+
+```tsx
+import { Button, DatePicker, Field, MoneyInput } from '@lozema/react';
+import { useState } from 'react';
+
+export function PriceForm({ onSave }: { onSave: (price: number, from: string) => void }) {
+  const [price, setPrice] = useState<number | null>(null);
+  const [from, setFrom] = useState<string | null>(null);
+  const [tried, setTried] = useState(false);
+  return (
+    <form
+      noValidate
+      onSubmit={event => {
+        event.preventDefault();
+        setTried(true);
+        if (price !== null && from !== null) onSave(price, from);
+      }}
+    >
+      <Field label="Price" required error={tried && price === null ? 'Enter the price' : undefined}>
+        <MoneyInput currency="SAR" min={0} value={price} onChange={setPrice} />
+      </Field>
+      <Field label="Valid from" required error={tried && from === null ? 'Choose a day' : undefined}>
+        <DatePicker value={from} onChange={setFrom} />
+      </Field>
+      <Button type="submit" variant="main">Save</Button>
+    </form>
+  );
+}
+```
+
+السعر المكتوب `١٢٥٠` يصل رقمًا: `1250`.
+
+## الأيقونات
+
+```tsx
+import { Icon, IconButton } from '@lozema/react';
+
+export const Tools = () => (
+  <p>
+    <Icon name="box" /> Products <IconButton icon="edit" label="Edit the product" />
+  </p>
+);
+```
+
+الأيقونة زينة. النص بجانبها أو `label` الزر هو الذي يحمل الاسم. يعرض TypeScript أسماء كل الأيقونات.
+
+## جدول البيانات
+
+الجدول هو SleekGrid، حزمة مفتوحة برخصة MIT لقوائم من آلاف الصفوف. تعطيه `@lozema/bridge` شكل لوزيما والأسماء لقارئات الشاشة والترتيب بلوحة المفاتيح والكتابة من اليمين.
+
+```sh
+npm install ./packages/lozema-bridge-0.1.0.tgz ./packages/lozema-core-0.1.0.tgz ./packages/lozema-react-0.1.0.tgz @serenity-is/sleekgrid@10.19.0
+npm install --save-dev @serenity-is/domwise@10.19.0
+```
+
+يجلب الأمر الثاني أنواعًا يحتاج إليها الجدول ولا يذكرها بنفسه.
+
+```tsx
+import '@lozema/bridge/grid.css';
+import { adaptGrid } from '@lozema/bridge';
+import { Grid, type Column } from '@serenity-is/sleekgrid';
+import { useEffect, useRef } from 'react';
+
+interface City { id: number; name: string; people: number }
+const columns: Column<City>[] = [
+  { id: 'name', field: 'name', name: 'City', width: 200 },
+  { id: 'people', field: 'people', name: 'People', width: 120, cssClass: 'align-right' },
+];
+
+export function Cities({ rows }: { rows: City[] }) {
+  const place = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const grid = new Grid<City>(place.current!, rows, columns, { enableColumnReorder: false });
+    adaptGrid(grid);
+    return () => grid.destroy();
+  }, [rows]);
+  return <div ref={place} aria-label="Cities" style={{ blockSize: '20rem' }} />;
+}
+```
+
+يقرأ الجدول اتجاه الصفحة عند إنشائه. غيّر `dir` على العنصر الجذر قبل أن تنشئه من جديد، لا داخل effect. يعرض [ProductGrid.tsx](../../../examples/react-app/src/ProductGrid.tsx) الترتيب والصيغ وتغيير اللغة.
+
+## الرسم على الخادم
+
+يمكن رسم مكونات `@lozema/react` بالدالة `renderToString`، وهناك فحص يفعل ذلك. لم تُجرَّب الأطر التي فيها مكونات خادم. ستحتاج إلى `'use client'` في أول الملف الذي يستخدم لوزيما، لأن الحزم لا تحملها.
+
+## ما يأتي معها
+
+| الحزمة | تثبّت | يجلب تطبيقك |
+| --- | --- | --- |
+| `@lozema/core` | لا شيء | لا شيء |
+| `@lozema/react` | `@lozema/core` | `react` و`react-dom` |
+| `@lozema/bridge` | `@lozema/core` | `@serenity-is/sleekgrid` للجدول |
+
+الملفات مصغّرة، وليس معها خرائط المصدر بعد.

@@ -14,6 +14,7 @@ pnpm check                              # lint, types, design rules, branding, l
 pnpm test                               # unit and browser tests
 pnpm test:app                           # the real application in a browser, see below
 pnpm check:size                         # download size limits
+pnpm check:packages                     # the packages in an application outside, after a build
 pnpm check:speed                        # how fast the components react
 pnpm check:visual                       # pictures of the shared values, in artifacts/visual/
 dotnet test --solution Lozema.slnx -c Release --no-build
@@ -63,6 +64,9 @@ No force-push and no rewritten history. Push every tested batch.
 | Pictures, `tests/visual` | Any visible difference from the target branch. A wanted change needs the label `design-change` and a reviewer who has seen the marked pictures |
 | Size, `tests/budgets` | A download above its limit |
 | Speed, `tests/budgets/speed.mjs` | A component that answers a press after more than 200 ms, or 10,000 rows that take more than 1 s to sort, on a browser slowed to a weak phone. It does not measure real devices or the server |
+| Packages, `tests/packages/install.mjs` | A package that does not work outside of this repository: a missing file or type, a package that nobody declared, code that cannot be left out, an example of a guide that does not compile, a fault in the example application. See [packages.md](packages.md) |
+| C# guide, `tests/packages/csharp.mjs` | The application in the guide does not build or does not answer in both languages |
+| Guides, `tests/guides` | Arabic and English with different code or headings; a link, a `pnpm` command or a token that does not exist |
 | Branding, `tests/branding` | A third-party product name used as our own |
 | Licenses, `tests/licenses` | A license that does not fit MIT, or a shipped package without a line in `THIRD-PARTY-NOTICES.md` |
 | NuGet licenses, `tests/licenses/nuget-licenses.mjs` | A NuGet package whose license does not fit, or that nobody has read |

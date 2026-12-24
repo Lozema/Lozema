@@ -640,7 +640,7 @@ public sealed class TaskTests(AdminServer server)
     public void The_cleaner_and_the_editor_allow_the_same()
     {
         Assert.Equal("أول ثان", RichText.TextOf("<p>أول</p><p>ثان</p>"));
-        var source = File.ReadAllText(Path.Combine(Root(), "src/Lozema.React/rich-text/extensions.ts"));
+        var source = File.ReadAllText(Path.Combine(Root(), "src/Lozema.React/rich-text/allowed.ts"));
         var list = source[source.IndexOf("allowedHtml", StringComparison.Ordinal)..];
         foreach (var (tag, attributes) in RichText.Allowed)
         {
