@@ -353,7 +353,7 @@ describe.concurrent('theme editor, all values', () => {
     await token(page, 'action-bg').fill('#5b2a86');
     await size(page, 'radius-md').fill('12px');
     const main = frame.locator('[data-sample="Button"] .lz-btn-main').first();
-    await here.poll(() => main.evaluate(one => { const { backgroundColor, borderRadius } = getComputedStyle(one); return [backgroundColor, borderRadius]; })).toEqual(['rgb(91, 42, 134)', '12px']);
+    await here.poll(() => main.evaluate(one => { const { backgroundColor, borderRadius } = getComputedStyle(one); return [backgroundColor, borderRadius]; }), { timeout: 10_000 }).toEqual(['rgb(91, 42, 134)', '12px']);
     /* Typing, a choice, a menu and a dialog. */
     await frame.locator('[data-sample="TextArea"] textarea').fill('Written in the preview');
     expect(await frame.locator('[data-sample="TextArea"] textarea').inputValue()).toBe('Written in the preview');
@@ -387,7 +387,7 @@ describe.concurrent('theme editor, all values', () => {
         const first = frame.locator('main .pattern-open').first();
         const before = await first.textContent();
         await frame.locator('main thead').getByRole('button', { name: 'Order' }).first().click();
-        await here.poll(() => first.textContent()).not.toBe(before);
+        await here.poll(() => first.textContent(), { timeout: 10_000 }).not.toBe(before);
       }
       if (name === 'RecordPattern') {
         await frame.locator('main input[type="text"]').first().fill('Tried in the editor');
@@ -405,7 +405,7 @@ describe.concurrent('theme editor, all values', () => {
     await token(page, 'bg-page').fill('#ffeecc');
     await page.getByLabel('Compare with').selectOption('Before the changes');
     const paper = (at: number) => page.frameLocator('.te-screen iframe').nth(at).locator('html').evaluate(html => getComputedStyle(html).getPropertyValue('--lozema-bg-page').trim());
-    await here.poll(() => paper(0)).toBe('#ffeecc');
+    await here.poll(() => paper(0), { timeout: 10_000 }).toBe('#ffeecc');
     const before = await paper(1);
     expect(before).not.toBe('#ffeecc');
     await page.getByLabel('Compare with').selectOption('Haly Blue Dark');

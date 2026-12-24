@@ -88,10 +88,10 @@ span.flatpickr-weekday {
 }
 .flatpickr-day {
   max-inline-size: none;
-  block-size: 2.25rem;
+  block-size: var(--lozema-space-9);
   border-radius: var(--lozema-radius-md);
   color: inherit;
-  line-height: 2.125rem;
+  line-height: calc(var(--lozema-space-9) - 2px);
 }
 .flatpickr-day:is(.today, .today:hover, .today:focus) {
   border-color: var(--lozema-text-muted);

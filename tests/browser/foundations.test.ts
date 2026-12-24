@@ -127,15 +127,10 @@ describe.concurrent.each(languages)('%s', language => {
 
 test('an icon has three sizes, and is read out only when it has a label', async () => {
   const { page } = await stage.open('Icon', 'en');
-  const sizes = await page.evaluate(() => {
-    const place = document.querySelector('.site-stage')!;
-    return [16, 20, 24].map(size => {
-      const icon = place.querySelector('.lz-icon')!.cloneNode(true) as SVGElement;
-      icon.classList.add(`lz-icon-${size}`);
-      place.append(icon);
-      return icon.getBoundingClientRect().width;
-    });
-  });
-  expect(sizes).toEqual([16, 20, 24]);
+  const three = page.locator('p > .lz-icon');
+  expect(await three.evaluateAll(list => list.map(one => [one.getBoundingClientRect().width, one.getAttribute('aria-hidden'), one.getAttribute('aria-label')]))).toEqual([[16, 'true', null], [20, 'true', null], [24, null, 'Paid']]);
+  expect(await page.getByRole('img').count()).toBe(1);
+  /* Without a size it follows the text, as before. */
+  expect(await page.locator('.site-icons .lz-icon').first().evaluate(one => (one.getBoundingClientRect().width / Number.parseFloat(getComputedStyle(one.parentElement!).fontSize)).toFixed(2))).toBe('1.15');
   await page.close();
 });
