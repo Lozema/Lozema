@@ -12,11 +12,27 @@ public static class TaskServices
     public static void AddTasks(this IServiceCollection services)
     {
         services.AddSingleton<TaskActors>();
+        services.AddSingleton<ITaskFact, SubtaskFact>();
+        services.AddSingleton<TaskWords>();
+        services.AddSingleton<TaskSearch>();
+        services.AddSingleton<TaskLayouts>();
+        services.AddSingleton<TaskColumnLimits>();
+        services.AddSingleton<ITaskListener>(all => all.GetRequiredService<TaskColumnLimits>());
         services.AddSingleton<TaskEvents>();
         services.AddSingleton<TaskDesk>();
         services.AddSingleton<ProjectDesk>();
         services.AddSingleton<TeamDesk>();
         services.AddSingleton<TaskRecords>();
+        services.AddSingleton<ProjectFolders>();
+        services.AddSingleton<ProjectRecords>();
+        services.AddSingleton<TaskPlans>();
+        services.AddSingleton<TemplateDesk>();
+        services.AddSingleton<TaskCategoryDesk>();
+        services.AddSingleton<TaskFieldDesk>();
+        services.AddSingleton<TaskFieldValues>();
+        services.AddSingleton<ITaskPlanPart, TaskFieldPlans>();
+        services.AddSingleton<WorkflowDesk>();
+        services.AddSingleton<ITaskListener, ReopeningRule>();
         services.AddSingleton<TaskComments>();
         services.AddSingleton<TaskFiles>();
         services.AddSingleton<TaskNotices>();
@@ -39,6 +55,8 @@ public static class TaskServices
         services.AddSingleton<ITaskListener, ChecklistRule>();
         services.AddSingleton<DependencyDesk>();
         services.AddSingleton<ITaskListener, DependencyWatch>();
+        services.AddSingleton<ITaskFact, BlockerFact>();
+        services.AddSingleton<ITaskFact, ChecklistFact>();
         services.AddSingleton<SeriesDesk>();
         services.AddSingleton<Host.Jobs.IJob, RecurrenceJob>();
         services.AddSingleton<CalendarDesk>();

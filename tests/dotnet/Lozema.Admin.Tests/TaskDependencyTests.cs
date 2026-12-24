@@ -119,6 +119,30 @@ public sealed class TaskDependencyTests(AdminServer server)
         Task<bool> BlockedAsync(int id) => server.Database.ReadAsync<bool>($"""SELECT {DependencyDesk.IsBlocked("t")} FROM "Tasks" t WHERE t."TaskId" = {id}""");
     }
 
+    [Fact]
+    public async Task The_search_finds_what_waits_and_says_nothing_of_a_hidden_task()
+    {
+        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        using var omar = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        var word = $"انتظار{mona.UserId}";
+        var hidden = await mona.AddAsync(new { Title = $"{word} مخفية", Visibility = "people" });
+        var seen = await mona.AddAsync(new { Title = $"{word} ظاهرة", Visibility = "people", ReviewerIds = new[] { omar.UserId } });
+        var (one, two) = (await mona.AddAsync(new { Title = $"{word} أولى", Visibility = "people", ReviewerIds = new[] { omar.UserId } }), await mona.AddAsync(new { Title = $"{word} ثانية", Visibility = "people", ReviewerIds = new[] { omar.UserId } }));
+        await LinkAsync(mona, one, hidden);
+        await LinkAsync(mona, two, seen);
+        await mona.OkAsync("Checklist/AddItem", new { ChecklistId = (await mona.OkAsync("Checklist/Add", new { TaskId = two, Name = "قائمة", RequestId = Guid.NewGuid() })).GetProperty("Id").GetInt32(), RequestId = Guid.NewGuid(), Item = new { Title = "بند" } });
+
+        Assert.Equal([one, two], await FoundAsync(mona, "blocked:true"));
+        Assert.Equal([two], await FoundAsync(omar, "blocked:true"));
+        Assert.Equal([seen, one], await FoundAsync(omar, "blocked:false"));
+        Assert.Equal([two], await FoundAsync(omar, "has:checklist"));
+        await mona.ChangeAsync(seen, new { StatusId = await server.StatusAsync("done") });
+        Assert.Empty(await FoundAsync(omar, "blocked:true"));
+
+        async Task<int[]> FoundAsync(TaskPerson person, string words) =>
+            [.. (await person.OkAsync("Task/List", new { Filter = new { Query = $"{word} {words}" } })).GetProperty("Entities").EnumerateArray().Select(task => task.GetProperty("TaskId").GetInt32()).Order()];
+    }
+
     private static async Task<int> LinkAsync(TaskPerson person, int task, int before, string kind = "fs", int lag = 0) =>
         (await person.OkAsync("Dependency/Add", new { TaskId = task, BeforeId = before, Kind = kind, LagDays = lag })).GetProperty("Id").GetInt32();
 }

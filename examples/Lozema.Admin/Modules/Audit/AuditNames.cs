@@ -14,12 +14,19 @@ public sealed class AuditNames
     public required IReadOnlyDictionary<string, string> Fields { get; init; }
     public required IReadOnlyDictionary<string, string> Rights { get; init; }
 
+    /// <summary>"Own:12" is one of many fields of the same kind, which have one name together. Any other field is its own kind.</summary>
+    public static string KindOf(string field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        return field.Split(':')[0];
+    }
+
     /// <summary>One changed field in one line, for a file: the name of the field, the value before and the value after.</summary>
     public string Describe(string recordType, FieldChange change)
     {
         ArgumentNullException.ThrowIfNull(change);
         var type = Types.GetValueOrDefault(recordType);
-        var field = type?.Fields.GetValueOrDefault(change.Field) ?? Fields.GetValueOrDefault(change.Field) ?? change.Field;
+        var field = type?.Fields.GetValueOrDefault(change.Field) ?? Fields.GetValueOrDefault(KindOf(change.Field)) ?? change.Field;
         return change.Type == FieldChange.Secret ? field : $"{field}: {Shown(change.Old, change.OldText)} → {Shown(change.New, change.NewText)}";
 
         string Shown(object? value, string? text) => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) is { Length: > 0 } stored

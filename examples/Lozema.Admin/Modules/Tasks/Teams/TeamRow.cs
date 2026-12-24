@@ -37,6 +37,13 @@ public sealed class TeamRow : LoggingRow<TeamRow.RowFields>, IIdRow, INameRow, I
     [DisplayText("عدد الأعضاء"), MinSelectLevel(SelectLevel.List), Expression("(SELECT COUNT(*) FROM [TeamMembers] m WHERE m.[TeamId] = T0.[TeamId])")]
     public int? MemberCount { get => fields.MemberCount[this]; set => fields.MemberCount[this] = value; }
 
+    /// <summary>Only <see cref="TeamListHandler"/> fills these two, with what the reader may see.</summary>
+    [DisplayText("المهام المفتوحة"), MinSelectLevel(SelectLevel.List), Expression("CAST(NULL AS integer)")]
+    public int? OpenTasks { get => fields.OpenTasks[this]; set => fields.OpenTasks[this] = value; }
+
+    [DisplayText("عدد المشاريع"), MinSelectLevel(SelectLevel.List), Expression("CAST(NULL AS integer)")]
+    public int? ProjectCount { get => fields.ProjectCount[this]; set => fields.ProjectCount[this] = value; }
+
     /// <summary>In a request the whole new list.</summary>
     [DisplayText("الأعضاء"), NotMapped, MinSelectLevel(SelectLevel.Explicit)]
     public List<TeamMember>? Members { get => fields.Members[this]; set => fields.Members[this] = value; }
@@ -53,6 +60,8 @@ public sealed class TeamRow : LoggingRow<TeamRow.RowFields>, IIdRow, INameRow, I
         public Int16Field IsActive = null!;
         public Int32Field Version = null!;
         public Int32Field MemberCount = null!;
+        public Int32Field OpenTasks = null!;
+        public Int32Field ProjectCount = null!;
         public ListField<TeamMember> Members = null!;
     }
 }

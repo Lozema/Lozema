@@ -6,11 +6,11 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 38 | 73 |
+| Designed | 45 | 73 |
 | Frontend implemented | 18 | 58 |
-| Backend implemented | 32 | 63 |
-| Database integrated | 30 | 61 |
-| Automated tests passed | 29 | 69 |
+| Backend implemented | 39 | 63 |
+| Database integrated | 37 | 61 |
+| Automated tests passed | 31 | 69 |
 | Merged into develop | 11 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
@@ -29,10 +29,10 @@
 | TM-02.2 List, counts, history and export | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
 | TM-02.3 Services of projects, teams and workflows | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
 | TM-02.4 Events and listeners | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-03.1 Project list and folders | · | · | · | · | · | · | · | · | · |  |
-| TM-03.2 Project page | · | · | · | · | · | · | · | · | · |  |
-| TM-03.3 Copy, archive and restore a project | · | · | · | · | · | · | · | · | · |  |
-| TM-03.4 Team pages | · | · | · | · | · | · | · | · | · |  |
+| TM-03.1 Project list and folders | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#183](https://github.com/ornev-tech/Lozema/pull/183) |
+| TM-03.2 Project page | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#183](https://github.com/ornev-tech/Lozema/pull/183) |
+| TM-03.3 Copy, archive and restore a project | ✓ | · | ✓ | ✓ | ✓ | · | · | · | · | [#183](https://github.com/ornev-tech/Lozema/pull/183) |
+| TM-03.4 Team pages | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#183](https://github.com/ornev-tech/Lozema/pull/183) |
 | TM-04.1 Menu, client and shared parts | ✓ | ✓ | – | – | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
 | TM-04.2 Quick creation from everywhere | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
 | TM-04.3 My tasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
@@ -80,9 +80,9 @@
 | TM-16.3 Modules of the module kit | · | · | · | · | · | · | · | · | · |  |
 | TM-17.1 Parts of the dashboard | · | · | · | · | · | · | · | · | · |  |
 | TM-17.2 Reports | · | · | · | · | · | · | · | · | · |  |
-| TM-18.1 Workflows and statuses | · | · | · | · | · | · | · | · | · |  |
-| TM-18.2 Templates | · | · | · | · | · | · | · | · | · |  |
-| TM-18.3 Own fields and categories | · | · | · | · | · | · | · | · | · |  |
+| TM-18.1 Workflows and statuses | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#183](https://github.com/ornev-tech/Lozema/pull/183) |
+| TM-18.2 Templates | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#183](https://github.com/ornev-tech/Lozema/pull/183) |
+| TM-18.3 Own fields and categories | ✓ | · | ✓ | ✓ | ✓ | · | · | · | · | [#183](https://github.com/ornev-tech/Lozema/pull/183) |
 | TM-18.4 Settings page | · | · | · | · | · | · | · | · | · |  |
 | TM-19.1 Invented data in four sizes | · | · | · | · | · | · | · | · | · |  |
 | TM-19.2 Measure and repair | · | · | · | · | · | · | · | · | · |  |

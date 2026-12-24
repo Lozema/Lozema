@@ -391,7 +391,9 @@
         "Version": "Version",
         "Visibility": "Who sees it",
         "WorkflowArabicName": "Workflow in Arabic",
-        "WorkflowId": "Workflow"
+        "WorkflowId": "Workflow",
+        "TasksOverdue": "Overdue tasks",
+        "TasksMinutes": "Estimates of the tasks in minutes"
       },
       "Task": {
         "ArchivedDate": "Archived",
@@ -469,7 +471,52 @@
         "TeamId": "Team number",
         "UpdateDate": "Changed",
         "UpdateUserId": "Changed by",
-        "Version": "Version"
+        "Version": "Version",
+        "OpenTasks": "Open tasks",
+        "ProjectCount": "Number of projects"
+      },
+      "ProjectFolder": {
+        "EntityPlural": "Project folders",
+        "EntitySingular": "Project folder",
+        "FolderId": "Folder number",
+        "Name": "Folder name",
+        "Position": "Order"
+      },
+      "TaskWorkflow": {
+        "EntityPlural": "Workflows",
+        "EntitySingular": "Workflow",
+        "WorkflowId": "Workflow number",
+        "ArabicName": "Name in Arabic",
+        "EnglishName": "Name in English",
+        "IsDefault": "Default",
+        "OnlyListed": "Only the listed steps"
+      },
+      "TaskTemplate": {
+        "EntityPlural": "Task templates",
+        "EntitySingular": "Task template",
+        "TemplateId": "Template number",
+        "Kind": "Kind",
+        "Name": "Template name",
+        "Note": "Note",
+        "IsShared": "Shared"
+      },
+      "TaskField": {
+        "EntityPlural": "Task fields",
+        "EntitySingular": "Task field",
+        "FieldId": "Field number",
+        "ProjectId": "Project",
+        "Kind": "Kind",
+        "ArabicName": "Name in Arabic",
+        "EnglishName": "Name in English",
+        "Position": "Order",
+        "IsActive": "In use"
+      },
+      "TaskCategory": {
+        "EntityPlural": "Task categories",
+        "EntitySingular": "Task category",
+        "CategoryId": "Category number",
+        "ArabicName": "Name in Arabic",
+        "EnglishName": "Name in English"
       }
     }
   },
@@ -521,6 +568,7 @@
     "Tasks:Export": "Export tasks",
     "Tasks:Projects": "Create projects and manage those they lead",
     "Tasks:Teams": "Manage teams",
+    "Tasks:Templates": "Manage shared templates of tasks and projects",
     "Tasks:Settings": "Manage statuses, workflows and task settings",
     "Tasks:All": "See and manage all tasks and projects except private ones",
     "Tasks:Comment": "Write comments and attach files to the tasks they see",
@@ -1148,6 +1196,14 @@
       "MemberTeams": "Teams",
       "Sections": "Sections",
       "Milestones": "Milestones",
+      "Statuses": "Statuses",
+      "StatusSteps": "Steps between statuses",
+      "ReplacedStatuses": "Status that took the place of another",
+      "Reopening": "Who reopens tasks",
+      "TemplateContent": "Content of the template",
+      "Own": "Field added by the company",
+      "FieldChoices": "Choices",
+      "ReplacedCategory": "Category that took the place of another",
       "CommentAdded": "New comment",
       "CommentEdited": "Comment changed",
       "CommentRemoved": "Comment removed",
@@ -2062,6 +2118,67 @@
         "TooManyBaselines": "A project has {0} baselines at most."
       }
     },
+    "ProjectRules": {
+      "NoSuchFolder": "There is no such folder.",
+      "WrongOrder": "The folders have changed. Load the page again and then sort them.",
+      "TooManyTasks": "The project has more than {0} tasks, so it cannot be copied with them. Copy it without."
+    },
+    "TaskSettingRules": {
+      "NoSuchWorkflow": "There is no such workflow.",
+      "WrongStatuses": "A workflow needs an open status in which tasks begin, a completed one, and {0} statuses at most.",
+      "StatusNamedTwice": "Each status needs a name of its own: {0}",
+      "MeaningStays": "There are tasks in the status \"{0}\", so its meaning stays. Add a new status and move the tasks to it.",
+      "StatusInUse": "There are tasks in the status \"{0}\". Choose the status that they move to.",
+      "WrongReplacement": "The new status is not part of the new workflow.",
+      "DefaultStays": "This is the default workflow. Make another one the default first.",
+      "WorkflowHasProjects": "Projects use this workflow, so it cannot be removed.",
+      "ReopenedByManagers": "Only the owner of the task or a manager of its project opens it again.",
+      "NeverReopened": "The workflow does not allow finished tasks to be opened again."
+    },
+    "TemplateRules": {
+      "NoSuchTemplate": "There is no such template, or you cannot see it.",
+      "TemplateStaysOwn": "This template was taken from tasks that you may not show to others, so it stays yours alone.",
+      "WrongContent": "The content of the template is not valid: {0}",
+      "EmptyTemplate": "Add at least one task."
+    },
+    "TaskSearch": {
+      "TooLong": "A search has {0} characters at most.",
+      "NoField": "There is no condition named \"{0}\". There are: {1}. To search for the text itself, put it in quotation marks.",
+      "Missing": "Type a value after \"{0}\".",
+      "WrongValue": "\"{0}\" is not a value of \"{1}\". There are: {2}",
+      "NobodyKnows": "There is no \"{0}\" in \"{1}\", or you may not see it."
+    },
+    "TaskViews": {
+      "Nobody": "Not assigned",
+      "NoProject": "No project",
+      "NoTeam": "No team",
+      "NoMilestone": "No milestone",
+      "NoTag": "No tags",
+      "Overdue": "Overdue",
+      "Today": "Today",
+      "Tomorrow": "Tomorrow",
+      "InAWeek": "Within a week",
+      "Later": "Later",
+      "Earlier": "Earlier days",
+      "NoDay": "No due date",
+      "ColumnFull": "The column \"{0}\" is full: its limit is {1} cards, some of which you may not see. Finish or move a card first.",
+      "ColumnBusy": "Somebody else is moving a card into the same column right now. Try again.",
+      "OnlyManagers": "Only a manager of the project changes the limits of its columns.",
+      "WrongLimit": "The limit is a number from 1 to {0}.",
+      "LayoutTooLong": "This arrangement is too long to be saved."
+    },
+    "TaskFieldRules": {
+      "NoSuchField": "There is no such field, or you cannot see it.",
+      "WrongKind": "The value of \"{0}\" is not of its kind.",
+      "KindStays": "The kind of a field does not change. Add a new field.",
+      "FieldInUse": "Tasks have values in \"{0}\", so it cannot be removed. Switch it off, and its values are kept.",
+      "ChoiceInUse": "Tasks use the choice \"{0}\", so it cannot be removed.",
+      "ChoicesNeeded": "Add at least one choice, {0} at most, and give each a name of its own.",
+      "TooManyFields": "{0} fields at most.",
+      "NoSuchCategory": "There is no such category.",
+      "Yes": "Yes",
+      "No": "No"
+    },
     "TaskOverview": {
       "Title": "Task overview",
       "Mine": "Assigned to me",
@@ -2239,6 +2356,7 @@
       "FollowerAdded": "Watchers added: {0}",
       "FollowerRemoved": "Watchers removed: {0}",
       "FieldsChanged": "Changed: {0}",
+      "OwnField": "a field added by the company",
       "Linked": "Linked a record",
       "Unlinked": "Unlinked a record",
       "SomethingChanged": "The task changed",
@@ -2769,6 +2887,23 @@
     "Tasks.ProgressBy": {
       "Tasks": "From completed tasks",
       "Manual": "By hand"
+    },
+    "Tasks.Reopening": {
+      "Anyone": "Whoever may change the task",
+      "Managers": "The owner of the task or a manager of its project",
+      "Nobody": "Nobody"
+    },
+    "Tasks.TemplateKind": {
+      "Task": "Task",
+      "Project": "Project"
+    },
+    "Tasks.FieldKind": {
+      "Text": "Text",
+      "Number": "Number",
+      "Date": "Date",
+      "Choice": "Choice from a list",
+      "Person": "Person",
+      "YesNo": "Yes or no"
     },
     "Tasks.CommentReaction": {
       "Agree": "Agree",
