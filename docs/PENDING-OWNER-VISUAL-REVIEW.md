@@ -285,6 +285,15 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way for the tab:** a filled background instead of the line.
 - **Pull request:** 195
 
+### 38. The theme editor and the foundations
+
+![Editor](review/38-theme-editor-ar.png) ![Before and after](review/38-theme-editor-compare-en.png)
+
+- **Where:** https://staging.lozema.com/library/ar/theme-editor.html, and the six pages from https://staging.lozema.com/library/ar/Spacing.html
+- **Question:** is it easy to find a value and to see what it changes?
+- **Built meanwhile:** values on the start side in closed groups with a search, real pages beside them. A theme comes out as a file; nothing is published to the application.
+- **Pull request:** 202
+
 ## Decided
 
 No entry yet.

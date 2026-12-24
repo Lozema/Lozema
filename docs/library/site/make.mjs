@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openTypes } from './api.mjs';
+import { makePreview } from '../../theme-editor/make-preview.mjs';
 import { coverageOf } from './completeness/coverage.mjs';
 import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
@@ -24,7 +25,6 @@ const escape = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt(0)};
 /* What people write for a part that is not a React component. */
 const plainCode = {
   Colors: '.my-note {\n  background: var(--lozema-bg-subtle);\n  color: var(--lozema-text-primary);\n}\n',
-  AppShell: `<!-- The whole markup: ${SOURCE}/src/Lozema.Core/components/shell/shell.md -->\n<body class="lz-app" data-lz-side="open">\n  <header class="lz-top">...</header>\n  <div class="lz-shell">\n    <div class="lz-side"><nav class="lz-nav">...</nav></div>\n    <main class="lz-main" id="main" tabindex="-1">...</main>\n  </div>\n  <script type="module">\n    import { startShell } from './lozema-core.js';\n    startShell();\n  </script>\n</body>\n`,
   QuickSearch: `<!-- What the server answers: ${SOURCE}/src/Lozema.Core/components/shell/shell.md -->\n<button type="button" class="lz-btn lz-search-btn" data-lz-search="/search" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">\n  <span>...</span><kbd aria-hidden="true">Ctrl K</kbd>\n</button>\n`,
 };
 
@@ -253,7 +253,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
     const text = piece => (typeof piece === 'function' ? piece(lang) : piece);
     const cut = Object.keys(own).length && !samplesOf(one).includes(`export const ${one.name}: `) ? null : codeOf(samplesOf(one), one.name, lang);
     const react = own.react ? text(own.react) : one.name in plainCode ? null : cut;
-    const css = one.name === 'Colors' ? cut : null;
+    const css = own.css ? text(own.css) : one.name === 'Colors' ? cut : null;
     const html = own.html ? text(own.html) : one.name in plainCode && !css ? cut : null;
     if (!react && !html && !css && !own.serenity && !own.csharp) throw new Error(`${one.name} has no example with code in docs/library/site`);
     const { props = [], html: takesHtml = false } = components[one.name] ?? {};
@@ -331,6 +331,7 @@ ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2>
       texts: report.map(({ one, [lang]: { use, usage: said } }) => [one[lang], '', '', [use, said.when, said.not, said.reader, said.arabic].join(' ').replaceAll('`', ''), use, `${one.name}.html`]),
     }));
   }
+  makePreview(out);
   types.close();
   fs.writeFileSync(path.join(out, 'pages.json'), `${JSON.stringify({ version, pages }, null, 1)}\n`);
   fs.writeFileSync(path.join(out, 'coverage.json'), `${JSON.stringify(coverage, null, 1)}\n`);
@@ -353,7 +354,7 @@ const summaryOf = ({ one, ar, en, marks, seen }) => {
       return (value === '*' ? en.properties.find(({ name }) => name === prop).values : [value]).map(each => `${prop}="${each}"`);
     })], states: en.looks.filter(isState).map(look => look.state),
     shows: [...new Set([...en.looks.flatMap(look => look.state ?? []), ...marks, ...seen.filter(state => !isValue(state)).map(state => state.id), ...(one.shows ?? [])])], seen,
-    controls: controlsOf(en).map(control => ({ name: control.name, kind: control.kind })),
+    controls: controlsOf(en).map(control => ({ name: control.name, kind: control.kind, ...(control.start === undefined ? {} : { start: control.start }) })),
     sections: { ar: sectionsOf(ar), en: sectionsOf(en) }, omitted: en.usage.omitted.map(({ section }) => section),
     codes: Object.keys(en.codes), frame: en.frame, framework: en.framework, tests: en.tests.map(({ file, names }) => ({ file, count: names.length })),
   };

@@ -5,7 +5,7 @@
   max-inline-size: none;
   max-block-size: calc(100dvh - 2 * var(--lozema-space-6));
   padding: 0;
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-dialog);
   background: var(--lozema-bg-raised);
   color: var(--lozema-text-primary);
@@ -34,10 +34,10 @@
   display: flex;
   align-items: center;
   gap: var(--lozema-space-2);
-  padding: var(--lozema-space-3) var(--lozema-space-5);
+  padding: var(--lozema-space-3) var(--lozema-dialog-pad);
 }
 .lz-dialog-head {
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-dialog-head > h2 {
   flex: 1;
@@ -49,7 +49,7 @@
 }
 .lz-dialog-body {
   flex: 1;
-  padding: var(--lozema-space-5);
+  padding: var(--lozema-dialog-pad);
   overflow: auto;
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
@@ -59,7 +59,7 @@
 }
 .lz-dialog-foot {
   flex-wrap: wrap;
-  border-block-start: 1px solid var(--lozema-border-subtle);
+  border-block-start: var(--lozema-line) var(--lozema-border-subtle);
 }
 
 /* The page behind stays where it is and keeps the room of its scrollbar. */
@@ -97,7 +97,7 @@ html.lz-bar-room {
   flex: none;
   inline-size: min(var(--lz-width, var(--lozema-sheet-width)), 45%);
   max-block-size: calc(100dvh - 2 * var(--lozema-space-4));
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-dialog);
   background: var(--lozema-bg-raised);
 }
@@ -132,7 +132,7 @@ html.lz-bar-room {
 }
 .lz-record-side {
   padding: var(--lozema-space-4);
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
 }

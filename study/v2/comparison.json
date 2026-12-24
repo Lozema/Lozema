@@ -212,7 +212,7 @@
    "test": "the flip list renders mirrored in Arabic only"
   },
   "specification": "study/v1/results/component-specs/foundations.md",
-  "build": "part",
+  "build": "whole",
   "code": [
    "src/Lozema.Core/icons",
    "src/Lozema.React/shared/Icon.tsx"
@@ -237,14 +237,7 @@
     "href": "https://demo.serenity.is/UIElements/Icons"
    }
   ],
-  "gaps": [
-   {
-    "severity": "low",
-    "work": "DS-10",
-    "text": "The specification names the sizes 16, 20 and 24 and a label; Icon takes only a name",
-    "ar": "تذكر المواصفة المقاسات 16 و20 و24 ووصفًا، بينما يقبل Icon الاسم فقط"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -355,8 +348,9 @@
    "test": "one column at 390 with no page overflow"
   },
   "specification": "study/v1/results/component-specs/foundations.md",
-  "build": "part",
+  "build": "whole",
   "code": [
+   "src/Lozema.Core/components/layout/layout.css",
    "src/Lozema.Core/base/page.css",
    "src/Lozema.Core/tokens/layout.css"
   ],
@@ -393,14 +387,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "medium",
-    "work": "DS-10",
-    "text": "There are no public classes for columns 1 to 12 with a gap; pages write their own CSS grid",
-    "ar": "لا توجد فئات عامة للأعمدة من 1 إلى 12 مع مسافة بينها، فتكتب كل صفحة شبكتها"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {

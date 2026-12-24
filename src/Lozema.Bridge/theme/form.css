@@ -12,7 +12,7 @@
   inline-size: var(--lz-caption);
   margin-inline: 0 var(--lozema-space-3);
   color: var(--lozema-text-primary);
-  font-weight: 500;
+  font-weight: var(--lozema-weight-medium);
   line-height: var(--lozema-body-line);
   text-align: start;
 }
@@ -117,7 +117,7 @@
 }
 .category-title::after {
   margin-inline: var(--lozema-space-3) 0;
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
 }
 .category.collapsible .category-title > i {
   margin-inline: var(--lozema-space-2) 0;

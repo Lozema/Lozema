@@ -40,7 +40,7 @@ export { SidePanel, type SidePanelProps } from './overlays/SidePanel';
 export { useAddress } from './overlays/useAddress';
 export { Breadcrumb, PageHeader, type BreadcrumbProps, type Crumb, type PageHeaderProps } from './pages/PageHeader';
 export { Tabs, type TabItem, type TabsProps } from './pages/Tabs';
-export { Icon } from './shared/Icon';
+export { Icon, type IconProps } from './shared/Icon';
 export { moveByArrow } from './shared/range';
 export { LozemaProvider, useDateSettings, useReader, useTexts, type LozemaProviderProps } from './shared/reader';
 export type { Texts } from './shared/texts';

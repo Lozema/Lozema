@@ -6,7 +6,7 @@ All 172 entries of the original inventory, each with its place in the code, its 
 
 | Category | Entries | Built | Partly built | Not built | Different on purpose |
 | --- | --- | --- | --- | --- | --- |
-| [Foundations](foundations.md) | 10 | 7 | 3 | 0 | 0 |
+| [Foundations](foundations.md) | 10 | 9 | 1 | 0 | 0 |
 | [Shell and navigation](shell-and-navigation.md) | 16 | 13 | 1 | 0 | 2 |
 | [Buttons and actions](buttons-and-actions.md) | 10 | 10 | 0 | 0 | 0 |
 | [Inputs](inputs.md) | 19 | 18 | 1 | 0 | 0 |
@@ -19,7 +19,7 @@ All 172 entries of the original inventory, each with its place in the code, its 
 | [Overlays](overlays.md) | 11 | 11 | 0 | 0 | 0 |
 | [Charts and figures](charts-and-figures.md) | 12 | 11 | 1 | 0 | 0 |
 | [Admin patterns](admin-patterns.md) | 15 | 15 | 0 | 0 | 0 |
-| **Together** | 172 | 150 | 17 | 3 | 2 |
+| **Together** | 172 | 152 | 15 | 3 | 2 |
 
 ## What was read
 
@@ -34,7 +34,7 @@ All 172 entries of the original inventory, each with its place in the code, its 
 
 Read on 2026-12-24. Only public names, addresses and documentation were used. No code, picture or style of these systems is in Lozema, and none of them is needed to run it.
 
-## The 25 gaps in the code
+## The 23 gaps in the code
 
 | Severity | Entry | Closed by | What is missing |
 | --- | --- | --- | --- |
@@ -48,14 +48,12 @@ Read on 2026-12-24. Only public names, addresses and documentation were used. No
 | High | LZ-GRD-20 Export dialog | DS-07 | A menu with Excel and CSV. Rows, columns and summaries cannot be chosen |
 | High | LZ-GRD-22 Card view | DS-07 | Cards appear on phones only. On a wide screen nobody can switch to them |
 | High | LZ-LST-13 Kanban board | DS-12 | Not built as a reusable part. A board for tasks is in work elsewhere and has to be joined with it |
-| Medium | LZ-FND-07 Layout grid | DS-10 | There are no public classes for columns 1 to 12 with a gap; pages write their own CSS grid |
 | Medium | LZ-FND-08 Theme provider | DS-18 | LozemaProvider sets language, digits and dates only. Theme, density and direction are attributes that the application writes itself, which a React application without the server has no part for |
 | Medium | LZ-NAV-01 App shell | DS-09 | Plain HTML only. A React application has to write the markup by hand |
 | Medium | LZ-NAV-16 Link | DS-09 | No reusable part for an external or an unavailable link |
 | Medium | LZ-GRD-03 Pagination | DS-07 | Only the pager of the framework in Lozema dress. A React list has no part of its own |
 | Medium | LZ-GRD-08 Row selection | DS-07 | Not shown whether only this page or all results are chosen; no reusable part |
 | Medium | LZ-GRD-14 Summary row | DS-07 | No reusable part that says whether a total covers the page or all results |
-| Low | LZ-FND-04 Icons | DS-10 | The specification names the sizes 16, 20 and 24 and a label; Icon takes only a name |
 | Low | LZ-NAV-10 Page header | DS-09 | No back property: the back arrow stands in the header of the frame, on every page (approved design) |
 | Low | LZ-NAV-16 Link | DS-09 | The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight |
 | Low | LZ-INP-06 Password strength | DS-08 | The specification compares a second entry of the password (confirmId); there is no such property |
