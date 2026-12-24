@@ -1,0 +1,65 @@
+{
+  "id": "DS-06",
+  "title": "Automatic API documentation",
+  "stream": "Library site",
+  "depends": [
+    "DS-04"
+  ],
+  "tasks": [
+    {
+      "id": "DS-06.1",
+      "title": "Properties and events from the types",
+      "done": [
+        "A property without words in both languages fails the check"
+      ],
+      "state": {
+        "implemented": "done",
+        "tested": "done",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [
+        192
+      ],
+      "evidence": [
+        "docs/library/site/api.mjs"
+      ],
+      "left": []
+    },
+    {
+      "id": "DS-06.2",
+      "title": "Methods, deprecated and version introduced",
+      "done": [
+        "Nothing is invented where it is not known"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-06.3",
+      "title": "Interfaces for the framework and for C#",
+      "done": [
+        "Every published example compiles"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}

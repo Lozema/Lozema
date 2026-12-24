@@ -10,6 +10,7 @@ import { otherNames } from '../../docs/library/site/names.mjs';
 import { propWords } from '../../docs/library/site/props.mjs';
 import { usage } from '../../docs/library/site/usage.mjs';
 import { launch } from '../lib/browser.mjs';
+import { pageChecks } from '../lib/library-matrix.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { underlines } from '../lib/underlines.mjs';
@@ -114,10 +115,13 @@ test('pages.json tells what each page has, and claims only entries of the invent
   expect(all.filter(one => one.omitted.some(section => one.sections.ar.includes(section))).map(one => one.name)).toEqual([]);
 });
 
+/** Pages that show no component. */
+const isList = (name: string) => name === 'index' || name === 'coverage';
+
 /* The pages are many by now. In groups they are opened beside each other. */
 const GROUPS = Array.from({ length: 12 }, (_, group) => group);
 
-describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
+describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => {
   describe.concurrent.each(GROUPS)('pages %#', group => {
     test('every page shows its example in every theme and has no accessibility fault', async () => {
       const problems: string[] = [];
@@ -125,11 +129,11 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
       let at = '';
       page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
       page.on('response', response => { if (response.status() >= 400) problems.push(`${at}: ${response.url()} is missing`); });
-      for (const { name } of [{ name: 'index' }, ...parts].filter((_, index) => index % GROUPS.length === group)) {
+      for (const { name } of [{ name: 'index' }, { name: 'coverage' }, ...parts].filter((_, index) => index % GROUPS.length === group)) {
         at = name;
         await page.setViewportSize({ width: 1300, height: 800 });
         await page.goto(`${server.url}/${lang}/${name}.html`);
-        if (name !== 'index') await page.locator('.site-live > *, .site-live-frame').first().waitFor({ state: 'attached' });
+        if (!isList(name)) await page.locator('.site-live > *, .site-live-frame').first().waitFor({ state: 'attached' });
         await page.addScriptTag({ content: axe });
         const look = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
         const found = await page.evaluate(async () => {
@@ -137,11 +141,12 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           const { violations } = await run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
           return violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).join(', ')}`);
         });
-        if (await look()) found.push('sideways at 1300');
         found.push(...(await underlines(page)).map(one => `underlined: ${one}`));
-        await page.setViewportSize({ width: 320, height: 700 });
-        if (await look()) found.push('sideways at 320');
-        if (name !== 'index') {
+        for (const width of pageChecks.widths) {
+          await page.setViewportSize({ width, height: 800 });
+          if (await look()) found.push(`sideways at ${width}`);
+        }
+        if (!isList(name)) {
           /* What pages.json says stands on the page. */
           const drawn = await page.evaluate(() => ({ sections: [...document.querySelectorAll('.site-page > div > section > h2')].map(one => one.id), looks: document.querySelectorAll('.site-looks > figure').length, shows: [...document.querySelectorAll('.site-live [data-shows], .site-looks [data-shows]')].flatMap(one => (one as HTMLElement).dataset.shows!.split(' ')) }));
           const said = pages().find(one => one.name === name)!;
@@ -149,6 +154,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           if (drawn.looks !== said.variants.length + said.states.length) found.push(`shows ${drawn.looks} variants and states, not ${said.variants.length + said.states.length}`);
           /* A frame has its marks in a document of its own. */
           if (!said.frame && !said.framework && JSON.stringify([...new Set(drawn.shows)].toSorted()) !== JSON.stringify(said.shows.toSorted())) found.push(`shows the states ${drawn.shows.join(' ')}, not ${said.shows.join(' ')}`);
+          const inThemes = await page.locator('.site-themes [data-lz-theme]').evaluateAll(all => all.map(one => (one as HTMLElement).dataset.lzTheme!));
+          if (!said.frame && !said.framework && inThemes.toSorted().join() !== [...pageChecks.themes, 'contrast'].toSorted().join()) found.push(`themes: ${inThemes.join(', ')}`);
           const counts = await page.evaluate(() => [document.querySelectorAll('.site-themes [data-lz-theme]').length, document.querySelectorAll('.site-themes [data-lz-theme] > *').length >= 7, document.querySelector('.site-code')!.textContent!.length > 20, document.querySelectorAll('[aria-labelledby="tests"] li').length > 0]);
           /* A whole page is not copied into seven themes; its playground has them. */
           if (said.frame || said.framework) counts.splice(0, 2, 7, true);
@@ -352,6 +359,24 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.locator('[popovertarget="languages"]').click();
     await page.locator(`#languages [lang="${other}"]`).click();
     await page.waitForURL(`**/${other}/ConfirmDialog.html`);
+    await page.close();
+  });
+
+  test('the page about completeness shows every measure with its numbers, and finds an entry by its id and by what it lacks', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 } });
+    await page.goto(`${server.url}/${lang}/coverage.html`);
+    const rows = page.locator('[aria-labelledby="entries"] tbody tr');
+    expect(await page.locator('.cov-measures > li').count()).toBe(18);
+    await page.getByRole('radio', { name: lang === 'ar' ? 'الكل' : 'All' }).click();
+    await within.poll(() => rows.count()).toBe(172);
+    await page.getByLabel(lang === 'ar' ? 'الحالة' : 'State', { exact: true }).selectOption('missing');
+    const missing = await rows.count();
+    expect(missing).toBeLessThan(172);
+    await page.getByLabel(lang === 'ar' ? 'الحالة' : 'State', { exact: true }).selectOption('');
+    await page.getByLabel(lang === 'ar' ? 'بحث' : 'Search', { exact: true }).fill('act-01');
+    await within.poll(() => rows.count()).toBe(1);
+    await rows.getByRole('link').click();
+    await page.waitForURL(`**/${lang}/Button.html`);
     await page.close();
   });
 });

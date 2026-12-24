@@ -38,6 +38,7 @@ jobs:
       - run: pnpm check:branding
       - run: pnpm check:boundary
       - run: pnpm check:tasks
+      - run: pnpm check:design-system
       - run: pnpm check:licenses
 
   security:
@@ -101,6 +102,7 @@ jobs:
       - name: Start, test, pack and sign a new module, with the packages only
         run: node tests/modules/scaffold.mjs
       - run: pnpm check:size
+      - run: pnpm check:coverage
       - run: pnpm check:nuget-licenses
       - name: Publish the admin application
         run: dotnet publish examples/Lozema.Admin -c Release --no-restore -o artifacts/staging
