@@ -573,7 +573,9 @@
     "Tasks:All": "See and manage all tasks and projects except private ones",
     "Tasks:Comment": "Write comments and attach files to the tasks they see",
     "Tasks:InternalNotes": "Read and write internal notes",
-    "Tasks:ChecklistTemplates": "Share saved checklists with everybody and change them"
+    "Tasks:ChecklistTemplates": "Share saved checklists with everybody and change them",
+    "Tasks:Approve": "Approve tasks when asked",
+    "Tasks:Automate": "Write rules that act on tasks by themselves with the person's rights"
   },
   "Site": {
     "Account": {
@@ -1225,7 +1227,11 @@
       "CheckItemDone": "Completed item",
       "WaitsFor": "Waits for",
       "Recurrence": "Recurrence",
-      "Baseline": "Baseline"
+      "Baseline": "Baseline",
+      "SeparateDuties": "Nobody approves their own work",
+      "ApprovalStandIn": "Stand-in for approvals",
+      "TaskRule": "Automation rule for tasks",
+      "CompanyZone": "Time zone of the company"
     },
     "SavedViews": {
       "NameTaken": "There is a view with this name.",
@@ -2436,7 +2442,11 @@
       "WeeklyName": "Weekly summary",
       "WeeklyText": "Your tasks in the next seven days: {0}, overdue: {1}, completed in the last seven: {2}",
       "ProjectName": "I am added to a project",
-      "ProjectText": "{1} added you to the project: {0}"
+      "ProjectText": "{1} added you to the project: {0}",
+      "RuleName": "Notice from an automation rule",
+      "RuleText": "{1}, in the task: {0}",
+      "RuleStoppedName": "A rule I wrote was stopped",
+      "RuleStoppedText": "The system stopped your automation rule: {0}"
     },
     "TaskNoticeRules": {
       "WrongTime": "Write a time such as 08:30.",
@@ -2758,6 +2768,69 @@
       "RefuseHint": "Its subtasks are completed or cancelled first. This also holds for automatic rules and for changing many tasks at once.",
       "Saved": "The rule was saved.",
       "NoRight": "You may not change this rule."
+    },
+    "TaskApprovalRules": {
+      "ApprovalNeeded": "This status needs an approval first. Ask for one in the approvals of the task.",
+      "CannotSee": "The person you chose does not see this task. Let them see it first."
+    },
+    "ApprovalRules": {
+      "AskedName": "My approval is needed",
+      "AskedText": "{1} asks for your approval: {0}",
+      "DecidedName": "What I asked for is approved",
+      "DecidedText": "Approved: {0}",
+      "RejectedName": "What I asked for is rejected",
+      "RejectedText": "{1} rejected: {0}",
+      "ChangesName": "Changes are requested before an approval",
+      "ChangesText": "{1} asks for changes before approving: {0}",
+      "NoSuchApproval": "This request does not exist, or you cannot see it.",
+      "NoRight": "You cannot ask for an approval of this.",
+      "AlreadyAsked": "There is a request that nobody has decided yet. Withdraw it before you ask again.",
+      "AlreadyEnded": "This request has ended and cannot change.",
+      "AlreadyDecided": "This decision was made already.",
+      "NotYourTurn": "It is not the turn of this decision yet.",
+      "NotYours": "This decision is not yours.",
+      "PeopleNeeded": "Choose who approves, from one to {0} people, each of them once.",
+      "CannotApprove": "{0} does not have the right to approve.",
+      "OwnWork": "{0} asked for this approval or did the work, and the rule of the company does not let them approve it.",
+      "SamePerson": "You have already decided on this request, and the rule of the company asks for another person for each decision.",
+      "CommentNeeded": "Write the reason.",
+      "TooLong": "{0} characters at most.",
+      "WrongDays": "Choose another person, and days that do not end before today or last longer than a year.",
+      "TooManyStandIns": "{0} periods at most.",
+      "Overlap": "Somebody else stands in on these days already.",
+      "NoAccess": "You have no right to use approvals."
+    },
+    "TaskAutomation": {
+      "NoSuchRule": "The rule does not exist.",
+      "NameNeeded": "Give the rule a name of up to {0} characters.",
+      "TriggerNeeded": "Choose when the rule runs. For a due date that comes close, also choose from 0 to {0} days.",
+      "WrongCondition": "Condition {0} is not complete.",
+      "WrongAction": "Action {0} is not complete.",
+      "ActionsNeeded": "Choose from one to {0} actions.",
+      "TooManyConditions": "Up to {0} conditions.",
+      "TooManyRules": "You have {0} rules, which is the limit.",
+      "NobodyFound": "Nobody has this role in the task.",
+      "NoSuchStatus": "The workflow of this task does not have this status.",
+      "Circle": "This rule began the same chain, so it stopped here instead of going round forever.",
+      "TooDeep": "The chain of rules is longer than {0}, so it stopped here.",
+      "NoLonger": "The conditions no longer held when the rule ran.",
+      "Technical": "A fault prevented this. We tried {0} times.",
+      "Job": "Task rules",
+      "JobAbout": "Carries out what rules have begun, and watches due dates for them.",
+      "JobResult": "Rule runs: {0}"
+    },
+    "TaskRuleTemplates": {
+      "Overdue": "Tell the owner when a task is overdue",
+      "OverdueText": "The task is overdue",
+      "Urgent": "Speed up urgent tasks",
+      "UrgentText": "The task became urgent",
+      "Rejected": "Go back to work after a rejected approval",
+      "RejectedText": "The approval was rejected. Read the reason and go on",
+      "Unblocked": "Start when what came before is finished",
+      "Subtask": "Tell the owner about finished subtasks",
+      "SubtaskText": "A subtask was finished",
+      "FollowUp": "Follow up after completion",
+      "FollowUpText": "Follow up: {title}"
     }
   },
   "Enums": {
@@ -2947,6 +3020,56 @@
       "Keep": "Stays on its day",
       "Before": "Moves to the work day before",
       "After": "Moves to the work day after"
+    },
+    "Approvals.State": {
+      "Waiting": "Waiting for approval",
+      "Approved": "Approved",
+      "Rejected": "Rejected",
+      "Changes": "Changes requested",
+      "Withdrawn": "Request withdrawn"
+    },
+    "Tasks.RuleTrigger": {
+      "Created": "Task added",
+      "Status": "Status changed",
+      "Assigned": "Task assigned",
+      "Priority": "Priority changed",
+      "DueSoon": "Due date comes close",
+      "Overdue": "Task overdue",
+      "Completed": "Task completed",
+      "ApprovalAsked": "Approval asked for",
+      "ApprovalRejected": "Approval rejected",
+      "Unblocked": "What the task waited for is finished",
+      "SubtaskDone": "Subtask completed"
+    },
+    "Tasks.RuleAction": {
+      "Assign": "Assign the task",
+      "Status": "Change the status",
+      "Priority": "Change the priority",
+      "Due": "Set the due date",
+      "Follow": "Add followers",
+      "Task": "Add a task",
+      "Subtask": "Add a subtask",
+      "Comment": "Write a comment",
+      "Notice": "Send an internal notice",
+      "Approval": "Ask for approval"
+    },
+    "Tasks.RulePerson": {
+      "Owner": "Owner of the task",
+      "Assignee": "Assignee",
+      "Reviewer": "Reviewers",
+      "Follower": "Followers",
+      "Manager": "Project manager"
+    },
+    "Tasks.RuleRun": {
+      "Waiting": "Waiting",
+      "Done": "Done",
+      "Failed": "Not done",
+      "Skipped": "Left out"
+    },
+    "Tasks.RuleStop": {
+      "Rights": "Its owner no longer has the right",
+      "Failures": "It was refused too many times in a row",
+      "Flood": "More tasks were waiting than the limit"
     }
   },
   "Forms": {

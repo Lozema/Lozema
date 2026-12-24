@@ -83,8 +83,8 @@ public sealed class TaskReminderTests(AdminServer server)
         // A server that was off: once, and the next one is in the future.
         Assert.Equal("TaskReminder", await SaidAsync("2027-03-09T12:00", omar));
         Assert.Equal("2027-03-11", await server.Database.ReadAsync<string>($"""SELECT to_char("NextDate" AT TIME ZONE 'UTC', 'YYYY-MM-DD') FROM "TaskReminders" WHERE "UserId" = {omar.UserId} AND "NextDate" IS NOT NULL"""));
-        Assert.Equal("TaskReminder", await SaidAsync("2027-03-10T05:00", omar));
-        Assert.Equal("TaskReminder", await SaidAsync("2027-03-10T07:00", omar));
+        Assert.Equal("TaskReminder", await SaidAsync("2027-03-10T06:00", omar));
+        Assert.Equal("TaskReminder", await SaidAsync("2027-03-10T08:00", omar));
         // Nobody takes away a reminder of somebody else, and it ends with the access.
         await mona.OkAsync("Reminder/Remove", new { ReminderId = own[0].Number("ReminderId") });
         Assert.Equal(3, (await omar.OkAsync("Reminder/List", new { TaskId = task })).List("Reminders").Count);
@@ -112,15 +112,15 @@ public sealed class TaskReminderTests(AdminServer server)
         await mona.OkAsync("Notice/SaveSettings", new { Settings = new { Daily = true, WeeklyDay = 1, RemindBefore = Array.Empty<int>() } });
         foreach (var day in new[] { "2027-04-04", "2027-04-05", "2027-04-05", "2027-04-09", "2027-05-09" })
             await mona.AddAsync(new { Title = day, DueDate = day });
-        Assert.Equal("TaskDaily TaskWeekly", await SaidAsync("2027-04-05T05:00", mona));
+        Assert.Equal("TaskDaily TaskWeekly", await SaidAsync("2027-04-05T06:00", mona));
         Assert.Equal("""["2", "1"] ["3", "1", "0"]""", await server.Database.ReadAsync<string>($"""SELECT string_agg("Values"::text, ' ' ORDER BY "NoticeId") FROM "Notices" WHERE "UserId" = {mona.UserId}"""));
         await ForgetAsync(mona);
-        Assert.Equal("TaskDaily", await SaidAsync("2027-04-06T05:00", mona));
+        Assert.Equal("TaskDaily", await SaidAsync("2027-04-06T06:00", mona));
 
         // Somebody without a summary who would get six at once.
         for (var i = 0; i < 6; i++)
             await omar.AddAsync(new { Title = "x", DueDate = "2027-04-04" });
-        Assert.Equal("TaskDaily", await SaidAsync("2027-04-05T05:00", omar));
+        Assert.Equal("TaskDaily", await SaidAsync("2027-04-05T06:00", omar));
     }
 
     [Fact]
@@ -142,6 +142,30 @@ public sealed class TaskReminderTests(AdminServer server)
         Assert.Equal("TaskEscalated", await SaidAsync(own, "2027-06-04T05:00", chief));
         await own.RunSqlAsync("""DELETE FROM "Notices" """);
         Assert.Equal("", await SaidAsync(own, "2027-06-05T05:00", chief));
+    }
+
+    [Fact]
+    public async Task Without_a_choice_the_device_counts_then_the_company_then_Cairo()
+    {
+        await using var own = new AdminServer();
+        await own.InitializeAsync();
+        using var admin = await own.AdministratorAsync();
+        using var mona = await own.PersonAsync(Employee);
+        await mona.AddAsync(new { Title = "x", DueDate = "2027-01-20" });
+        // 08:00 in Cairo, Riyadh, Tokyo and Berlin.
+        Assert.Equal(("Africa/Cairo", "TaskDueSoon"), await ZoneAsync("2027-01-20T06:00"));
+        Assert.Equal("AccessDenied", await mona.RefusedAsync("Notice/SetCompanyZone", new { TimeZone = "Asia/Riyadh" }));
+        await admin.OkAsync("Notice/SetCompanyZone", new { TimeZone = "Asia/Riyadh" });
+        Assert.Equal(("Asia/Riyadh", "TaskDueSoon"), await ZoneAsync("2027-01-20T05:00"));
+        await mona.OkAsync("Notice/See", new { TimeZone = "Asia/Tokyo" });
+        Assert.Equal(("Asia/Tokyo", "TaskDueSoon"), await ZoneAsync("2027-01-19T23:00"));
+        await mona.OkAsync("Notice/SaveSettings", new { Settings = new { Morning = "08:00", RemindBefore = AtOnce } });
+        Assert.Equal(("Asia/Tokyo", "TaskDueSoon"), await ZoneAsync("2027-01-19T23:00"));
+        await mona.OkAsync("Notice/SaveSettings", new { Settings = new { TimeZone = "Europe/Berlin", Morning = "08:00", RemindBefore = AtOnce } });
+        Assert.Equal(("Europe/Berlin", "TaskDueSoon"), await ZoneAsync("2027-01-20T07:00"));
+        Assert.Equal("InvalidTimeZone", await mona.RefusedAsync("Notice/See", new { TimeZone = "Moon" }));
+
+        async Task<(string?, string)> ZoneAsync(string at) => ((await mona.OkAsync("Notice/Settings", new { })).Text("ZoneNow"), await SaidAsync(own, at, mona));
     }
 
     [Fact]

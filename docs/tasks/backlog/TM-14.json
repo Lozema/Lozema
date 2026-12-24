@@ -18,25 +18,30 @@
       ],
       "source": [
         "examples/Lozema.Admin/Modules/Approvals/",
-        "examples/Lozema.Admin/Modules/Tasks/Approvals/"
+        "examples/Lozema.Admin/Modules/Tasks/Approvals/",
+        "docs/tasks/approvals.md"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs",
         "tests/app/tasks-approvals.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "No page yet"
+      ]
     },
     {
       "id": "TM-14.2",
@@ -50,24 +55,29 @@
         "It begins and ends by itself, and gives no other right"
       ],
       "source": [
-        "examples/Lozema.Admin/Modules/Approvals/"
+        "examples/Lozema.Admin/Modules/Approvals/",
+        "docs/tasks/approvals.md"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24"
+      ],
+      "limitations": [
+        "No page yet"
+      ]
     }
   ]
 }

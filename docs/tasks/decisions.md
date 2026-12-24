@@ -26,6 +26,11 @@ Made without asking, as the owner wished. Each can be changed later; the last co
 | An occurrence counts days in the zone of its series | No change of the clocks can move or repeat a day | Large |
 | After a stop of the server the days of the last 31 days are made up for, those of a pause are not | Older ones would only be noise | A number |
 | Dates of several tasks of a series change only through the rule | Otherwise the rule and the tasks say different things | Medium |
+| Reminders follow the zone of the person, then of their device, then of the company, then Africa/Cairo | The owner works from Cairo and the first companies are in Egypt | One constant, and a setting of the company |
+| Morning reminders at 08:00, overdue tasks named once, no summaries at first | Little noise before somebody asks for more | Setting of the person |
+| Managers hear of overdue tasks only after the company turns it on | Reporting on people is a decision of the company | Setting of the company |
+| Nobody approves their own work, and nobody decides twice | The careful way. A small company can turn it off | Setting of the company |
+| Rules act with the rights of their owner, at most 5 behind each other and 200 an hour | A rule is no way around a right, and mistakes end by themselves | Numbers in the code |
 | No existing role gets a new right | An update must not open anything | An administrator gives them |
 | A status in use keeps its meaning, and goes only with another in its place | Reports of the past would change without anybody working on a task | Small |
 | Moving tasks to another status in the settings tells no listener | Nobody worked on those tasks, and hundreds of notices help nobody | Small |
