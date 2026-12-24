@@ -28,3 +28,19 @@ test.each(LANGUAGES.flatMap(lang => [false, true].map(touch => ({ lang, touch })
   expect(covered).toEqual([]);
   await page.context().close();
 });
+
+test('however slow the form for a new task is, two presses open one, and the focus comes back', async () => {
+  const page = await open(browser, 'app-en', '/account/profile');
+  const button = page.locator('[data-task-new]');
+  for (const part of ['**/pages/quick/quickTask*.js', '**/Services/Tasks/Quick/Form']) await page.route(part, async route => { await new Promise(done => { setTimeout(done, 400); }); await route.continue(); });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.locator('dialog[open]').waitFor();
+  await page.waitForLoadState('networkidle');
+  expect(await page.locator('dialog[open]').count()).toBe(1);
+  await page.keyboard.press('Escape');
+  await page.locator('dialog[open]').waitFor({ state: 'detached' });
+  await expect.poll(() => button.evaluate(node => document.activeElement === node)).toBe(true);
+  await page.context().close();
+});
