@@ -2,6 +2,7 @@ import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
 import { call, LANGUAGES, open, sql } from './app.ts';
+import { rest } from './barriers.ts';
 
 /* The findings of the interface audit (study/v1/white-proposal/docs/01-findings-matrix.md) measured on the real pages, each with its
    own acceptance rule. docs/FINDINGS.md says which finding is proven where. */
@@ -128,6 +129,8 @@ describe.each(LANGUAGES)('%s', lang => {
     await page.evaluate(() => { window.scrollTo(0, 200); });
     await openSearch(page);
     const input = 'dialog.lz-search input';
+    /* The window slides into its place while it opens. Only what moves after that is a fault. */
+    await expect.poll(() => page.locator('dialog.lz-search').evaluate(dialog => dialog.getAnimations().length)).toBe(0);
     const place = (await boxOf(page, input)).y;
     for (const words of ['a', rtl ? 'الطلبات' : 'orders', 'zzzzqq']) {
       await page.locator(input).fill(words);
@@ -148,6 +151,8 @@ describe.each(LANGUAGES)('%s', lang => {
     const page = await visit('/');
     const links = await page.locator('nav.lz-nav a').count();
     await page.locator('.lz-side-end button').click();
+    /* The framework gives every change a millisecond, and on a busy machine the old width was measured. */
+    await rest(page);
     expect((await boxOf(page, 'nav.lz-nav')).width).toBeLessThan(60);
     for (const link of await page.locator('nav.lz-nav a').all()) {
       expect(await link.isVisible()).toBe(true);
@@ -269,9 +274,9 @@ describe.each(LANGUAGES)('%s', lang => {
     await cell.waitFor();
     const color = () => cell.evaluate(c => { let e: Element | null = c; while (e && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)') e = e.parentElement; return e && getComputedStyle(e).backgroundColor; });
     await page.mouse.move(5, 300);
-    const rest = await color();
+    const before = await color();
     await cell.hover();
-    await expect.poll(color).not.toBe(rest);
+    await expect.poll(color).not.toBe(before);
     const size = page.locator('.slick-pg select');
     const other = await size.locator('option').evaluateAll(all => (all as HTMLOptionElement[]).find(o => !o.selected)!.value);
     await size.selectOption(other);

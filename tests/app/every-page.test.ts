@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, inject, test } from 'vitest';
 import { SCENES } from '../app-pictures/pages.ts';
 import { isChromium, launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
+import { underlines } from '../lib/underlines.mjs';
 import { THEMES } from '../visual/scenes.mjs';
 import { LANGUAGES, open, sql } from './app.ts';
 import { findings, narrow, outOfSight, rest, walk } from './barriers.ts';
@@ -70,6 +71,7 @@ describe.runIf(isChromium).each(LANGUAGES)('%s', lang => {
     expect(await page.evaluate(() => document.getAnimations().filter(one => Number(one.effect?.getComputedTiming().duration) > 10).length), 'moves although nobody wants it').toBe(0);
 
     problems.push(...await findings(page));
+    problems.push(...(await underlines(page)).map(one => `underlined: ${one}`));
     /* The check of the pictures (tests/app-pictures) looks at the other pages in every theme. */
     if (EXTRA.includes(address)) for (const theme of THEMES) {
       await page.evaluate(name => { document.documentElement.dataset['lzTheme'] = name; }, theme);

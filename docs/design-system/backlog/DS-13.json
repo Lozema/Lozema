@@ -1,0 +1,45 @@
+{
+  "id": "DS-13",
+  "title": "Administrative page patterns",
+  "stream": "Shell and page patterns",
+  "depends": [
+    "DS-04",
+    "DS-09"
+  ],
+  "tasks": [
+    {
+      "id": "DS-13.1",
+      "title": "The 15 patterns LZ-ADM-01 to 15",
+      "done": [
+        "Live, with invented data, with anatomy, rights, states and code"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-13.2",
+      "title": "Classic and tabbed records, split view, page and dialog",
+      "done": [
+        "Each can be tried"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}

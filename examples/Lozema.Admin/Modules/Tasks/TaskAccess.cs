@@ -88,13 +88,14 @@ public static class TaskAccess
         """, new { view = mayView.ToArray(), all = haveAll.ToArray(), taskId, companyId })];
 
     /// <summary>The level of a person in a project as a number, 0 when there is none.</summary>
-    /// <param name="project">An expression with the key of the project.</param>
-    private static string LevelIn(TaskActor actor, string project) => $"""
+    /// <param name="project">An expression with the key of the project. The tables in here have names that no other query uses, or the expression would mean one of them.</param>
+    internal static string LevelIn(TaskActor actor, string project) => $"""
         COALESCE((SELECT max(l."Level") FROM (
-            SELECT 3 AS "Level" FROM "Projects" p WHERE p."ProjectId" = {project} AND (p."OwnerId" = {actor.UserId} OR p."ManagerId" = {actor.UserId} {(actor.HasAll ? $"""OR p."Visibility" <> '{ProjectVisibility.Personal}'""" : "")})
-            UNION ALL SELECT {Level("m")} FROM "ProjectMembers" m WHERE m."ProjectId" = {project} AND m."UserId" = {actor.UserId}
-            UNION ALL SELECT {Level("t")} FROM "ProjectTeams" t JOIN "TeamMembers" m ON m."TeamId" = t."TeamId" JOIN "Projects" p ON p."ProjectId" = t."ProjectId"
-                WHERE t."ProjectId" = {project} AND m."UserId" = {actor.UserId} AND p."Visibility" IN ('{ProjectVisibility.Team}', '{ProjectVisibility.Company}')) l), 0)::int
+            SELECT 3 AS "Level" FROM "Projects" lp WHERE lp."ProjectId" = {project} AND (lp."OwnerId" = {actor.UserId} OR lp."ManagerId" = {actor.UserId} {(actor.HasAll ? $"""OR lp."Visibility" <> '{ProjectVisibility.Personal}'""" : "")})
+            UNION ALL SELECT {Level("lm")} FROM "ProjectMembers" lm WHERE lm."ProjectId" = {project} AND lm."UserId" = {actor.UserId}
+            -- Without a join, for which the database would read every project again for each task.
+            UNION ALL SELECT {Level("lt")} FROM "ProjectTeams" lt WHERE lt."ProjectId" = {project} AND lt."TeamId" IN (SELECT m."TeamId" FROM "TeamMembers" m WHERE m."UserId" = {actor.UserId})
+                AND (SELECT lp."Visibility" FROM "Projects" lp WHERE lp."ProjectId" = {project}) IN ('{ProjectVisibility.Team}', '{ProjectVisibility.Company}')) l), 0)::int
         """;
 
     /// <summary>The projects in which the person may add tasks.</summary>

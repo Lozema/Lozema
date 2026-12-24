@@ -152,6 +152,7 @@
 }
 .select2-results li em,
 .select2-results .select2-match {
+  text-decoration: none;
   background: none;
   font-weight: 600;
 }

@@ -1,0 +1,101 @@
+{
+  "id": "DS-17",
+  "title": "Accessibility and internationalization",
+  "stream": "Program",
+  "depends": [
+    "DS-07",
+    "DS-09",
+    "DS-11",
+    "DS-12",
+    "DS-13"
+  ],
+  "tasks": [
+    {
+      "id": "DS-17.1",
+      "title": "Automatic check of every page",
+      "done": [
+        "Both languages, all themes, no serious fault"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-17.2",
+      "title": "Keyboard and focus of every part",
+      "done": [
+        "Tested in a browser, not read from the code"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-17.3",
+      "title": "Mixed text, digits, dates, amounts and addresses",
+      "done": [
+        "Both directions"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-17.4",
+      "title": "Zoom and touch targets",
+      "done": [
+        "400 percent and 24 pixels"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-17.5",
+      "title": "Checks by people",
+      "done": [
+        "Counted apart from the automatic ones"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": [
+        "Needs people with a screen reader and real devices"
+      ]
+    }
+  ]
+}

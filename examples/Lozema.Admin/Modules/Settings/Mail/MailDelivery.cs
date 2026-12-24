@@ -186,7 +186,7 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
     {
         var direction = LozemaCultures.Direction(CultureInfo.GetCultureInfo(content.Language));
         static string Lines(IEnumerable<string> all, string style) => string.Concat(all.Select(line => $"<p style=\"margin:0 0 16px;{style}\">{WebUtility.HtmlEncode(line)}</p>"));
-        var link = content.Link is null ? "" : $"<p style=\"margin:0 0 16px\"><a href=\"{WebUtility.HtmlEncode(content.Link)}\" style=\"font-weight:600\">{WebUtility.HtmlEncode(content.LinkText ?? content.Link)}</a></p>";
+        var link = content.Link is null ? "" : $"<p style=\"margin:0 0 16px\"><a href=\"{WebUtility.HtmlEncode(content.Link)}\" style=\"font-weight:600;text-decoration:none\">{WebUtility.HtmlEncode(content.LinkText ?? content.Link)}</a></p>";
         return $"<!DOCTYPE html><html lang=\"{content.Language}\" dir=\"{direction}\"><body style=\"margin:0;padding:24px;font-family:Tahoma,Arial,sans-serif;font-size:16px;line-height:1.6\" dir=\"{direction}\">"
             + Lines(content.Paragraphs, "") + link + Lines(content.After ?? [], "font-size:14px") + "</body></html>";
     }

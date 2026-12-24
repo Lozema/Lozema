@@ -7,6 +7,7 @@ import { placesInArabic } from '../../docs/theme-editor/places';
 import { launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
+import { underlines } from '../lib/underlines.mjs';
 import { colorPairs, halyRedPairs } from '../tokens/color-pairs';
 import { MODES, readTokens } from '../tokens/read-tokens';
 
@@ -40,6 +41,17 @@ const download = async (page: Page, name: string): Promise<string> => {
 };
 
 describe.concurrent('theme editor', () => {
+  test('nothing in it is underlined', async () => {
+    const page = await open();
+    await openGroups(page);
+    expect(await underlines(page)).toEqual([]);
+    for (const name of ['Contrast', 'Export']) {
+      await page.getByRole('tab', { name }).click();
+      expect(await underlines(page)).toEqual([]);
+    }
+    await page.close();
+  });
+
   test('a color that is too weak is named beside its field, in the count and in the table, and undo repairs it', async () => {
     const page = await open();
     await openGroups(page);

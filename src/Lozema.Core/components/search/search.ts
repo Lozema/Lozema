@@ -95,12 +95,10 @@ const marked = (text: string, query: string): HTMLElement => {
   return box;
 };
 
-let isOpen = false;
-
 /** Opens the search over the page. Arrow keys choose, Enter opens, Escape or a press beside it closes. */
 export const openSearch = ({ url }: SearchOptions = {}): void => {
-  if (isOpen) return;
-  isOpen = true;
+  /* The shell asks for it only while nothing is open. One that the browser closed by itself may still stand here, because it says so only in a moment. */
+  document.querySelector('.lz-search')?.dispatchEvent(new Event('close'));
   const { lang } = document.documentElement;
   const language = isLanguage(lang) ? lang : 'ar';
   const t = texts[language];
@@ -228,8 +226,7 @@ export const openSearch = ({ url }: SearchOptions = {}): void => {
 
   const giveBack = openModal(dialog, document.activeElement);
   const close = () => {
-    if (!isOpen) return;
-    isOpen = false;
+    if (!dialog.isConnected) return;
     clearTimeout(timer);
     asked?.abort();
     giveBack();

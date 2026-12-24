@@ -1,0 +1,45 @@
+{
+  "id": "DS-14",
+  "title": "Search and discovery",
+  "stream": "Library site",
+  "depends": [
+    "DS-04"
+  ],
+  "tasks": [
+    {
+      "id": "DS-14.1",
+      "title": "Ranked search in both languages",
+      "done": [
+        "Names, ids, synonyms, properties, events, descriptions",
+        "All 20 searches of the order are tested"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-14.2",
+      "title": "Marks, last searches and help without results",
+      "done": [
+        "By keyboard too"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}
