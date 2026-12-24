@@ -62,11 +62,14 @@ const icons = root => {
 const iconLayout = '.x-base{padding:var(--lozema-page-gap)}.x-icons{display:flex;flex-wrap:wrap;gap:1rem;padding-block:1rem;--lz-icon-size:24px}';
 
 /* The free widgets of the admin framework under the theme of Lozema.Bridge. bridge-page.js builds them in the browser. */
-const bridge = (part, title, lang, flatpickr = '_content/Lozema.Bridge/flatpickr.min.js') => `<title>Lozema</title><link rel="home" id="ApplicationPath" href="/">
-<link rel="stylesheet" href="/_content/Lozema.Bridge/framework-${lang === 'ar' ? 'rtl' : 'ltr'}.css"><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css"><link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge.css"><link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge-dates.css">
+const widgets = lang => `<title>Lozema</title><link rel="home" id="ApplicationPath" href="/">
+<link rel="stylesheet" href="/_content/Lozema.Bridge/framework-${lang === 'ar' ? 'rtl' : 'ltr'}.css"><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css"><link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge.css"><link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge-dates.css">`;
+const scripts = files => files.map(src => `<script src="/${src}"></script>`).join('');
+const framework = (flatpickr = '_content/Lozema.Bridge/flatpickr.min.js') => ['Serenity.Assets/bootstrap/js/bootstrap.bundle.min.js', flatpickr, 'Serenity.SleekGrid/index.global.min.js', 'Serenity.Corelib/index.global.min.js', '_content/Lozema.Bridge/lozema-bridge.global.js'];
+const bridge = (part, title, lang, flatpickr) => `${widgets(lang)}
 <style>.x-bridge{padding:var(--lozema-page-gap)}.x-bridge>[data-at=grid]:not(:empty){block-size:26rem;margin-block-start:1rem}</style>
 <body data-part="${part}"><main class="x-bridge"><h1>${title}</h1><div data-at="toolbar"></div><div data-at="fields" class="s-Form"></div><div data-at="grid"></div></main>
-${['Serenity.Assets/bootstrap/js/bootstrap.bundle.min.js', flatpickr, 'Serenity.SleekGrid/index.global.min.js', 'Serenity.Corelib/index.global.min.js', '_content/Lozema.Bridge/lozema-bridge.global.js', 'tests/visual/bridge-page.js'].map(src => `<script src="/${src}"></script>`).join('')}`;
+${scripts([...framework(flatpickr), 'tests/visual/bridge-page.js'])}`;
 /* The live examples of the component library, drawn by React. A checkout that lacks an example has no picture of it. */
 /** The pages of docs/library/examples that are photographed, with their examples. */
 const EXAMPLES = { shared: ['shared'], actions: ['actions', 'actions-open'], change: ['change'], fields: ['fields', 'secrets'], choices: ['choices', 'searching-full'], dates: ['dates', 'dates-hijri'], feedback: ['feedback', 'missing'], dialogs: ['dialog-open', 'confirm-open', 'panel-open', 'record'], pages: ['page-top', 'settings'], 'long-page': ['long-page'], forms: ['form', 'setting-rows', 'wizard'], lists: ['list'], content: ['content', 'content-long'], charts: ['charts'], 'advanced-forms': ['advanced-forms'], 'advanced-choices': ['advanced-choices'], 'rich-text': ['rich-text'], 'event-calendar': ['event-calendar', 'event-week', 'event-list'], 'advanced-charts': ['advanced-charts'], 'advanced-records': ['advanced-records', 'viewer-open'], 'image-manager': ['image-manager', 'image-manager-read'], 'grid-tools': ['grid-tools', 'grid-tools-used'], 'grid-import': ['import-open'], 'pivot-table': ['pivot-table'], extras: ['extras'], foundations: ['foundations'], 'record-picker': ['record-picker-open'], kanban: ['kanban', 'kanban-lanes'], 'simple-table': ['simple-table', 'simple-table-paged'], 'grid-panels': ['grid-panels', 'grid-panels-export'] };
@@ -75,8 +78,10 @@ const PAGES = {
   frames: ['shell', 'header', 'side', 'list', 'drawer', 'skip', 'account', 'languages', 'looks', 'search', 'notices'].map(name => `frame-${name}`),
   patterns: ['dashboard', 'list', 'record', 'split', 'settings', 'users', 'roles', 'texts', 'audit', 'sign-in', 'second-factor', 'account', 'report', 'dashboard-editor', 'jobs'].map(name => `pattern-${name}`),
 };
+/* Examples that need the widgets of the admin framework on their page. */
+const WITH_WIDGETS = { 'server-form': ['server-form', 'server-form-locked'] };
 /** The files of examples that are photographed. */
-export const PICTURED = [...Object.keys(EXAMPLES), ...Object.keys(PAGES)];
+export const PICTURED = [EXAMPLES, PAGES, WITH_WIDGETS].flatMap(Object.keys);
 /* The margin of the page is set here too, because an older checkout may lack the style sheet of the examples. */
 const example = name => `<style>.lib-page{padding:var(--lozema-page-gap)}</style><link rel="stylesheet" href="/docs/library/dist/examples.css"><main class="lib-page" data-example="${name}"></main><script type="module" src="/docs/library/dist/examples.js"></script>`;
 const whole = name => `<link rel="stylesheet" href="/docs/library/dist/examples.css"><div data-example="${name}"></div><script type="module" src="/docs/library/dist/examples.js"></script>`;
@@ -102,6 +107,8 @@ export function scenes(root) {
     const calendar = fs.existsSync(path.join(root, 'src/Lozema.Bridge/dist/flatpickr.min.js'));
     for (const [name, part] of [...(calendar ? [['bridge-calendar', 'calendar']] : []), ['bridge-fields', 'fields'], ['bridge-form', 'form'], ['bridge-grid', 'actions grid'], ['bridge-dialog', 'dialog']])
       list.push({ name, html: lang => bridge(part, text[lang].title, lang, calendar ? undefined : '_content/flatpickr/flatpickr.min.js') });
+    for (const [page, names] of Object.entries(WITH_WIDGETS)) if (fs.existsSync(path.join(root, `docs/library/examples/${page}.tsx`)))
+      for (const name of names) list.push({ name: `react-${name}`, html: lang => `${widgets(lang)}${scripts(framework())}${example(name)}` });
   }
   return list;
 }
