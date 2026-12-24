@@ -37,7 +37,18 @@ They live on the server or in the secrets of the repository, never in a file her
 
 A server can also fetch a signed release by itself, with `deploy/server/lozema-update`: [Updates](../modules/updates.md). Staging does not use that.
 
-The job needs the variables `STAGING_HOST`, `STAGING_PORT`, `STAGING_USER`, `STAGING_HOST_KEY` and the secret `STAGING_SSH_KEY`. Without `STAGING_HOST` it does not run. `tests/staging/deploy.test.sh` tries all of this on every change, a broken build included.
+The job needs the variables `STAGING_HOST`, `STAGING_PORT`, `STAGING_USER`, `STAGING_HOST_KEY` and the secret `STAGING_SSH_KEY`; `STAGING_QUICK_PASSWORD` is optional. Without `STAGING_HOST` it does not run. `tests/staging/deploy.test.sh` tries all of this on every change, a broken build included.
+
+## The quick sign-in
+
+The owner can open staging with the username `admin` and a short password of their own choice. It is the secret `STAGING_QUICK_PASSWORD` of the repository, which the owner sets [on GitHub](https://github.com/ornev-tech/lozema/settings/secrets/actions/new). The deployment writes it into the file `quick-sign-in.json` of the package that goes to the server (`deploy/staging/quick-sign-in.sh`), never into the package that GitHub keeps for download. The application makes the account at every start: an administrator, switched on. It adds no invented data. A new value works from the next deployment on.
+
+- It works only when `ASPNETCORE_ENVIRONMENT` is `Staging` **and** the file is there. The database never holds this password, so a copy of it elsewhere opens nothing. `QuickSignInTests` and `tests/staging/smoke.mjs` prove it with the same package and database in `Production`.
+- The rules for passwords stay as they are for everybody.
+- A short password can be guessed. The password of the server before the application keeps strangers out, so keep that one on, and put no real data on staging while the quick sign-in is there.
+- To end it, delete the secret. From the next deployment on the short password is refused. The account stays with a random password that nobody knows.
+
+With it there is an administrator already, so `first-data` stops at its first step. The invented data alone comes with `cd ~/lozema/current && (set -a; . ~/lozema/config/app.env; ./Lozema.Admin demo-data)`.
 
 ## Encrypted copies
 
@@ -61,6 +72,6 @@ Every change tries all of this in `tests/staging/deploy.test.sh`, with a wrong k
 
 `deploy/staging/setup.sh` does it on Ubuntu 24.04 with CloudPanel. `setup.sh check <domain>` only looks; `setup.sh install <domain>` adds one Linux user with one site, PostgreSQL 18 with its own database that only the machine itself reaches, and the .NET runtime in the user's home, with limits of 768 MB for the application and 512 MB for the database. It refuses if PostgreSQL is there already. At the end it prints the five values for GitHub.
 
-After the first deployment, `~/lozema/bin/lozema-staging first-data` makes the administrator, one test person for each role and invented data, and prints the passwords once.
+On a server without the quick sign-in, `~/lozema/bin/lozema-staging first-data` makes the administrator, one test person for each role and invented data, and prints the passwords once.
 
 The script was checked in parts (settings, rights of both database users, copy and restore), and it set up the real CloudPanel server on 2026-12-23.
