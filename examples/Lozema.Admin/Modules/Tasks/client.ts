@@ -120,7 +120,7 @@ export const everybody = (): Promise<Person[]> => {
 };
 
 /** What a page knows already about a task that somebody wants to add. */
-export interface NewTask { Title?: string; DueDate?: string; ProjectId?: number; StatusId?: number; ParentId?: number; AssigneeId?: number; SectionId?: number; MilestoneId?: number; Records?: { RecordType: string; RecordId: string }[] }
+export interface NewTask { Title?: string; DueDate?: string; /** With it goes the zone of the clock. */ DueTime?: string; TimeZone?: string; ProjectId?: number; StatusId?: number; ParentId?: number; AssigneeId?: number; SectionId?: number; MilestoneId?: number; Records?: { RecordType: string; RecordId: string }[] }
 /** Opens the small form over the page, see Quick/quickTask.tsx. */
 export const newTask = (detail: NewTask = {}): void => { document.dispatchEvent(new CustomEvent('tasks:new', { detail })); };
 /** Runs after a task was added with that form. Returns what ends it. */

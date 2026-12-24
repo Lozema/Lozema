@@ -78,6 +78,7 @@ public static class QuickTexts
     public static readonly LocalText What = "ما المطلوب؟";
     public static readonly LocalText Needed = "اكتب عنوان المهمة.";
     public static readonly LocalText Due = "تاريخ الاستحقاق";
+    public static readonly LocalText Hour = "الساعة";
     public static readonly LocalText Priority = "الأولوية";
     public static readonly LocalText Assignee = "المسند إليه";
     public static readonly LocalText Project = "المشروع";

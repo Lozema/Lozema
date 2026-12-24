@@ -35,6 +35,7 @@ export const SCENES: Scene[] = [
   { name: 'warehouses', address: '/warehouses' },
   { name: 'tasks-overview', address: '/tasks' },
   { name: 'tasks-mine', address: '/tasks/mine' },
+  { name: 'tasks-calendar', address: '/tasks/calendar' },
   { name: 'refunds', address: '/refunds' },
   { name: 'reports', address: '/reports' },
   { name: 'people', address: '/people' },

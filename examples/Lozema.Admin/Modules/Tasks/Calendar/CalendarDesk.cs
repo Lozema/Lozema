@@ -119,6 +119,10 @@ public sealed class CalendarDesk(TaskDesk desk, ITextLocalizer texts, TimeProvid
         }
         var week = WorkDayStore.Read(connection, actor.CompanyId);
         var planned = Planned(connection, actor, request, filter, now, week, zone);
+        // Whoever may change the latest task may create or skip the days after it.
+        var ofSeries = TaskAccess.RightsTo(connection, actor, planned.Select(one => one.TaskId).Distinct());
+        foreach (var one in planned)
+            one.MayEdit = ofSeries.TryGetValue(one.TaskId, out var own) && own.MayEdit;
         isCut |= items.Count + planned.Count > MostItems;
         return new() { Items = [.. items.Select(one => one.Item).Concat(planned).Take(MostItems)], IsCut = isCut, Today = today, DaysOff = DaysOff.Of(week, request.From, request.To) };
 

@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { Button, Checkbox, CloseButton, Combobox, DatePicker, Dialog, ErrorSummary, Field, Select, showToast, TextInput, Toasts, type FormError } from '@lozema/react';
+import { Button, Checkbox, CloseButton, Combobox, DatePicker, Dialog, ErrorSummary, Field, Select, showToast, TextInput, TimePicker, Toasts, type FormError } from '@lozema/react';
 import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { NewTask } from '../client.ts';
@@ -38,12 +38,12 @@ async function post<Response>({ services, token }: Asked, service: string, reque
 }
 
 /** Fields of the form that the server can name in a refusal. */
-const FIELDS = ['Title', 'DueDate', 'Priority', 'ProjectId', 'AssigneeId', 'Visibility'];
+const FIELDS = ['Title', 'DueDate', 'DueTime', 'Priority', 'ProjectId', 'AssigneeId', 'Visibility'];
 
 function QuickTask({ asked, form, onGone }: { asked: Asked; form: Form; onGone: () => void }) {
   const { from } = asked;
   const { Words: words } = form;
-  const start = { title: from.Title ?? '', due: from.DueDate ?? null, priority: 'none', project: from.ProjectId ? String(from.ProjectId) : null, person: from.AssigneeId ? String(from.AssigneeId) : null, sees: '' };
+  const start = { title: from.Title ?? '', due: from.DueDate ?? null, hour: from.DueTime ?? null, priority: 'none', project: from.ProjectId ? String(from.ProjectId) : null, person: from.AssigneeId ? String(from.AssigneeId) : null, sees: '' };
   const [values, setValues] = useState(start);
   const [hasMore, setMore] = useState(Boolean(from.ProjectId && form.Projects.some(one => one.ProjectId === from.ProjectId)));
   const [isAnother, setAnother] = useState(false);
@@ -71,7 +71,7 @@ function QuickTask({ asked, form, onGone }: { asked: Asked; form: Form; onGone: 
         RequestId: request.current,
         Records,
         Entity: {
-          ...fixed, Title: title, Priority: values.priority, DueDate: values.due ?? undefined, ProjectId: values.project ? Number(values.project) : undefined,
+          ...fixed, Title: title, Priority: values.priority, DueDate: values.due ?? undefined, DueTime: (values.due && values.hour) || undefined, ProjectId: values.project ? Number(values.project) : undefined,
           AssigneeId: values.person ? Number(values.person) : undefined, Visibility: values.sees || undefined,
           /* They belong to the project that the page gave. */
           ...(values.project === start.project ? {} : { SectionId: undefined, MilestoneId: undefined, StatusId: undefined }),
@@ -85,7 +85,7 @@ function QuickTask({ asked, form, onGone }: { asked: Asked; form: Form; onGone: 
       document.getElementById('new-task-Title')?.focus();
     } catch (error) {
       const field = error instanceof Refused && FIELDS.find(one => one === error.field);
-      if (field && !['Title', 'DueDate', 'Priority'].includes(field)) setMore(true);
+      if (field && !['Title', 'DueDate', 'DueTime', 'Priority'].includes(field)) setMore(true);
       fail([{ message: (error instanceof Refused && error.message) || words['NotSent']!, fieldId: field ? `new-task-${field}` : undefined }]);
     }
     setBusy(false);
@@ -101,6 +101,7 @@ function QuickTask({ asked, form, onGone }: { asked: Asked; form: Form; onGone: 
         <ErrorSummary errors={errors} attempt={attempt} />
         <Field id="new-task-Title" label={words['What']} required error={errorOf('Title')} className="lz-wide"><TextInput maxLength={300} dir="auto" autoComplete="off" value={values.title} onChange={title => change({ title })} /></Field>
         <Field id="new-task-DueDate" label={words['Due']} error={errorOf('DueDate')}><DatePicker value={values.due} onChange={(due, problem) => { change({ due }); setBadDate(problem !== null); }} /></Field>
+        {from.DueTime ? <Field id="new-task-DueTime" label={words['Hour']} error={errorOf('DueTime')}><TimePicker value={values.hour} onChange={(hour, problem) => { change({ hour }); setBadDate(problem !== null); }} /></Field> : null}
         <Field id="new-task-Priority" label={words['Priority']} error={errorOf('Priority')}><Select required items={Object.entries(form.Priorities).map(([value, text]) => ({ value, text }))} value={values.priority} onChange={value => change({ priority: value ?? 'none' })} /></Field>
         {hasMore ? <>
           <Field id="new-task-ProjectId" label={words['Project']} error={errorOf('ProjectId')}><Combobox clearable placeholder={words['NoProject']} items={form.Projects.map(one => ({ value: String(one.ProjectId), text: one.Name, detail: one.Code }))} value={values.project} onChange={project => change({ project })} /></Field>

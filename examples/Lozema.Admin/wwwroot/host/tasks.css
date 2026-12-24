@@ -95,3 +95,11 @@ button.task-fold:hover { background: var(--lozema-bg-hover); }
 .task-check .task-facts { padding-inline-start: var(--lozema-space-6); }
 .task-check[data-done] .lz-check { color: var(--lozema-text-secondary); text-decoration: line-through; }
 .task-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--lozema-space-1) var(--lozema-space-3); margin: 0; padding: 0; list-style: none; }
+/* The calendar. */
+.task-filters { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: end; }
+.task-filters > .lz-field { inline-size: 13rem; }
+.task-calendar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-5); align-items: start; }
+.task-unplanned { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-2); }
+.task-unplanned > :is(h2, p) { margin: 0; }
+@media (min-width: 1600px) { .task-calendar { grid-template-columns: minmax(0, 1fr) 18rem; } }
+@media (max-width: 767px) { .task-filters, .task-filters > .lz-field { inline-size: 100%; } }

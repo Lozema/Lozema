@@ -2157,7 +2157,8 @@
       "Added": "Task T-{0} added",
       "Open": "Open",
       "NotSent": "The task was not added. Check your connection and try again.",
-      "BadDate": "Correct the date first."
+      "BadDate": "Correct the date first.",
+      "Hour": "Time"
     },
     "TaskPage": {
       "Task": "Task",
@@ -2425,6 +2426,37 @@
       "Following": "Apply to the following ones",
       "All": "Apply to all open ones",
       "Applied": "The details of this task were applied"
+    },
+    "TaskCalendar": {
+      "Title": "Task calendar",
+      "Label": "Tasks by their dates",
+      "Whose": "Whose tasks",
+      "Mine": "Mine",
+      "Everybody": "All that I see",
+      "Team": "Team",
+      "AnyTeam": "All teams",
+      "Project": "Project",
+      "AnyProject": "All projects",
+      "WithDone": "Completed ones too",
+      "Moved": "New dates: {0}",
+      "Dates": "Change the dates",
+      "Start": "Starts on",
+      "StartHour": "Start time",
+      "Due": "Due on",
+      "DueHour": "Due time",
+      "HourHint": "Leave it empty when the whole day counts.",
+      "HourNeedsDay": "Choose the day of this time.",
+      "BadDates": "Correct the date or the time first.",
+      "Planned": "Planned, not created yet",
+      "Repeats": "Repeats",
+      "Make": "Create it now",
+      "Made": "The task was created",
+      "Skip": "Skip this one",
+      "Unplanned": "Without a date",
+      "UnplannedText": "Open tasks that have no day yet. Choose one to see them in the calendar.",
+      "NothingUnplanned": "All tasks shown here have a date.",
+      "Cut": "There are many tasks and only some are shown. Narrow the choice or show a shorter period.",
+      "NotLoaded": "The calendar was not loaded"
     }
   },
   "Enums": {
