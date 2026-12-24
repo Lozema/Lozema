@@ -155,8 +155,8 @@ test('a day of a series can be created early or skipped, and not dragged', async
   await page.getByRole('button', { name: 'التالي' }).click();
   await ready(page);
   const planned = page.locator('.lz-event-planned');
+  await expect.poll(() => planned.count()).toBeGreaterThan(27);
   const all = await planned.count();
-  expect(all).toBeGreaterThan(27);
   expect(await planned.first().getAttribute('aria-keyshortcuts')).toBeNull();
   await planned.nth(1).click();
   await page.getByRole('button', { name: 'تخطي هذه المرة' }).click();

@@ -120,6 +120,7 @@ button.task-fold:hover { background: var(--lozema-bg-hover); }
 .gantt td { padding: 0; }
 .gantt-track { display: contents; }
 .gantt-row { position: absolute; inset-inline: 0; inset-block-start: calc(var(--lz-row) * var(--lz-height)); display: flex; align-items: center; block-size: var(--lz-height); border-block-end: 1px solid var(--lozema-border-subtle); outline: none; }
+.gantt-row:focus-visible { box-shadow: inset 0 0 0 2px var(--lozema-border-focus); }
 .gantt-row:focus-visible > .gantt-name { outline: 2px solid var(--lozema-border-focus); outline-offset: -2px; }
 .gantt td.gantt-name { position: sticky; inset-inline-start: 0; z-index: 2; box-sizing: border-box; display: flex; gap: var(--lozema-space-1); align-items: center; inline-size: var(--gantt-names); block-size: calc(100% - 1px); padding-inline: calc(var(--lozema-space-1) + min(var(--lz-value, 0), 6) * var(--lozema-space-4)) var(--lozema-space-8); border-inline-end: 1px solid var(--lozema-border-default); background: var(--lozema-bg-surface); }
 .gantt-row:hover > .gantt-name { background: var(--lozema-bg-hover); }

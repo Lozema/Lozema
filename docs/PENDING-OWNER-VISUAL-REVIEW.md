@@ -274,6 +274,26 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a tab "Money" beside the products and shipments. The page gets shorter, but the open amount is no longer seen at once.
 - **Task and pull request:** AD-04.2, refunds and order adjustments
 
+### 32. The calendar of tasks
+
+![Arabic](review/32-task-calendar-ar.png) ![English](review/32-task-calendar-en.png)
+
+- **Where:** https://staging.lozema.com/tasks/calendar
+- **Question:** may a task of several days stand on each of its days with its name, and may days off have a gray ground?
+- **Built meanwhile:** yes. A phone begins with the list of the days. Tasks are dragged, stretched and added with the mouse, and with Alt and the arrow keys.
+- **Other way:** one long bar across the days. It shows the length better and takes more lines in a full week.
+- **Task and pull request:** TM-11.2, pull request 184
+
+### 33. The timeline of a project
+
+![Arabic](review/33-task-timeline-ar.png) ![English](review/33-task-timeline-en.png)
+
+- **Where:** https://staging.lozema.com/tasks/timeline, then a project with dates.
+- **Question:** may the time run from right to left in Arabic, as in the calendar, and may red mark both late tasks and the critical path?
+- **Built meanwhile:** yes. A late task has a red ground, a critical one a thick red border with a sign beside its name. The gray line under a bar is the kept plan.
+- **Other way:** another color for the critical path. The themes have no free color with enough contrast that does not already mean something.
+- **Task and pull request:** TM-12, pull request 184
+
 ## Decided
 
 No entry yet.

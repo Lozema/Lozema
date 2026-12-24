@@ -258,6 +258,8 @@ export const startShell = (): (() => void) => {
   }, { signal });
   document.addEventListener('focusin', showTip, { signal });
   document.addEventListener('click', hideTip, { signal });
+  /* Its icon has another place now, or none in a narrow window. */
+  window.addEventListener('resize', hideTip, { signal });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') hideTip();
   }, { signal });

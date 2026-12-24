@@ -603,6 +603,7 @@ export const ChartLegend: Sample = ({ t }) => {
 };
 
 export const LinkLines: Sample = () => <Charts.LinkLines lines={[{ id: 1, path: 'M10 20H60V60H120' }, { id: 2, path: 'M120 20H170V60H230', isStrong: true }]} />;
+
 export const Sparkline: Sample = () => <p><bdi className="lz-num">125</bdi> <Charts.Sparkline values={[3, 5, 4, 7, 8]} /> <Charts.Sparkline type="columns" values={[3, 5, 4, 7, 8]} /></p>;
 
 export const Meter: Sample = ({ t }) => (
