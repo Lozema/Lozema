@@ -4,8 +4,11 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { openTypes } from '../../docs/library/site/api.mjs';
 import { parts } from '../../docs/library/site/catalog.mjs';
 import { codeOf } from '../../docs/library/site/make.mjs';
+import { otherNames } from '../../docs/library/site/names.mjs';
+import { propWords } from '../../docs/library/site/props.mjs';
 import { launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
@@ -30,6 +33,27 @@ test('no component is without a page', () => {
   expect(components.length).toBeGreaterThan(60);
   expect(components.filter(name => !named.has(name))).toEqual([]);
   expect(named.size).toBe(parts.length);
+});
+
+test('every property of every component is explained in both languages, and nothing is explained that does not exist', () => {
+  const { exports: files } = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/Lozema.React/package.json'), 'utf8')) as { exports: Record<string, { types: string }> };
+  const types = openTypes(ROOT);
+  const components = Object.values(files).flatMap(file => Object.entries(types.componentsOf(path.join('src/Lozema.React', file.types))));
+  types.close();
+  const used = new Set<string>();
+  const faults = components.flatMap(([part, { props }]) => props.flatMap(({ name, doc }) => {
+    const key = `${part}.${name}` in propWords ? `${part}.${name}` : name;
+    used.add(key);
+    const words = propWords[key];
+    if (!words) return [`${key}: no words`];
+    const [ar, en] = typeof words === 'string' ? [words, doc] : words;
+    return /[\u0600-\u06ff]/.test(ar) && en ? [] : [`${key}: a language is missing`];
+  }));
+  expect(components.length).toBeGreaterThan(100);
+  expect(faults).toEqual([]);
+  /* What stands between the tags of a button comes from HTML. */
+  expect(Object.keys(propWords).filter(key => !used.has(key) && !/^(Button|CloseButton)\.children$/.test(key))).toEqual([]);
+  expect(Object.keys(otherNames).toSorted()).toEqual(parts.map(part => part.name).toSorted());
 });
 
 test('the code on every page can be used as it stands', () => {
@@ -82,6 +106,107 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
       await page.close();
       expect(problems).toEqual([]);
     }, 180_000);
+  });
+
+  describe.concurrent.each(GROUPS)('playgrounds %#', group => {
+    test('every example can be drawn in every state, with long words and without records', async () => {
+      const problems: string[] = [];
+      const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 800 } });
+      let at = '';
+      page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
+      for (const { name } of parts.filter((_, index) => index % GROUPS.length === group)) {
+        at = name;
+        await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}`);
+        await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });
+        for (const words of ['state=hover', 'state=focus', 'state=pressed', 'state=disabled', 'state=busy', 'state=readOnly', 'state=error', 'content=long', 'content=mixed', 'content=empty', 'density=touch&theme=contrast']) {
+          at = `${name} ${words}`;
+          await page.evaluate(address => {
+            location.hash = address;
+            return new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          }, `language=${lang}&${words}`);
+          if ((await page.locator('.site-stage').count()) !== 1) problems.push(`${at}: nothing is drawn any more`);
+        }
+      }
+      await page.close();
+      expect(problems).toEqual([]);
+    }, 180_000);
+  });
+
+  test('the playground changes the language, the theme, the width, the state and the properties, writes the code and keeps all of it in the address', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+    await page.goto(`${server.url}/${lang}/Button.html`);
+    const play = page.locator('[aria-labelledby="try"]');
+    const inside = page.frameLocator('iframe');
+    const button = inside.locator('.site-stage button');
+    await button.waitFor();
+    const html = inside.locator('html');
+    const choose = (name: string, value: string) => play.getByLabel(name, { exact: true }).selectOption(value);
+
+    await choose(t('اللغة والاتجاه', 'Language and direction'), lang === 'ar' ? 'en' : 'ar');
+    await within.poll(() => html.getAttribute('dir')).toBe(lang === 'ar' ? 'ltr' : 'rtl');
+    expect(await button.textContent()).toBe(t('Save', 'حفظ'));
+    await choose(t('المظهر', 'Theme'), 'azure-dark');
+    await within.poll(() => html.getAttribute('data-lz-theme')).toBe('azure-dark');
+    await choose(t('عرض الشاشة', 'Width of the screen'), '320');
+    await within.poll(() => html.evaluate(() => window.innerWidth)).toBe(320);
+    const before = await button.evaluate(one => getComputedStyle(one).backgroundColor);
+    await choose(t('الحالة', 'State'), 'hover');
+    await within.poll(() => button.evaluate(one => getComputedStyle(one).backgroundColor)).not.toBe(before);
+    const forced = await button.evaluate(one => getComputedStyle(one).backgroundColor);
+    await choose(t('الحالة', 'State'), 'normal');
+    await button.hover();
+    /* The shown state is the real one. */
+    await within.poll(() => button.evaluate(one => getComputedStyle(one).backgroundColor)).toBe(forced);
+
+    await choose('variant', 'danger');
+    await choose(t('الحالة', 'State'), 'busy');
+    await play.getByLabel('children', { exact: true }).fill('OK');
+    await within.poll(() => button.getAttribute('class')).toContain('lz-btn-danger');
+    await within.poll(() => button.getAttribute('aria-busy')).toBe('true');
+    expect(await play.locator('.site-code').textContent()).toContain('<Button variant="danger" busy>OK</Button>');
+
+    /* Somebody else opens the link. */
+    const other = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    await other.goto(page.url());
+    const same = other.frameLocator('iframe').locator('.site-stage button');
+    await same.waitFor();
+    expect(await same.textContent()).toBe('OK');
+    expect(await same.getAttribute('class')).toContain('lz-btn-danger');
+    expect(await other.locator('[aria-labelledby="try"]').getByLabel(t('المظهر', 'Theme'), { exact: true }).inputValue()).toBe('azure-dark');
+    await other.close();
+
+    await play.getByRole('button', { name: t('إعادة الضبط', 'Reset') }).click();
+    await within.poll(() => button.textContent()).toBe(t('حفظ', 'Save'));
+    expect(new URL(page.url()).hash).toBe('');
+    await page.close();
+  });
+
+  test('an address cannot put more into an example than words, numbers and yes or no', async () => {
+    const page = await browser.newPage();
+    const asked: string[] = [];
+    page.on('dialog', dialog => { asked.push(dialog.message()); void dialog.dismiss(); });
+    await page.goto(`${server.url}/${lang}/stage/Button.html#p.dangerouslySetInnerHTML=${encodeURIComponent('{"__html":"<img src=x onerror=alert(1)>"}')}&p.onClick=%22alert(1)%22&theme=nothing&p.x=broken`);
+    const button = page.locator('.site-stage button');
+    await button.waitFor();
+    expect(await page.locator('.site-stage img').count()).toBe(0);
+    expect(await page.locator('html').getAttribute('data-lz-theme')).toBe('haly');
+    expect(asked).toEqual([]);
+    await page.close();
+  });
+
+  test('the search also finds what other people call a component', async () => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 800 } });
+    await page.goto(`${server.url}/${lang}/index.html`);
+    for (const [typed, name] of [['dropdown', 'Select'], ['modal', 'Dialog'], ['snackbar', 'Toasts'], ['grid', 'QueryBar'], ['LZ-ACT-10', 'RowActions'], ['منسدل', 'Select'], ['مودال', 'Dialog']] as const) {
+      await page.keyboard.press('Control+k');
+      await page.getByRole('combobox').fill(typed);
+      await page.locator(`[role="option"][href$="${name}.html"], [role="option"] [href$="${name}.html"], [role="option"]`).first().waitFor();
+      const found = await page.getByRole('option').allTextContents();
+      expect(found.some(text => text.includes(parts.find(part => part.name === name)![lang])), `${typed}: ${found.join(', ')}`).toBe(true);
+      await page.keyboard.press('Escape');
+    }
+    await page.close();
   });
 
   test('the search finds a component by its name in either language or in the code, and the language can be changed there', async () => {

@@ -174,3 +174,9 @@ export const groups = [
   ] },
 ];
 export const parts = groups.flatMap(group => group.parts.map(one => ({ ...one, group })));
+
+/** Components that open something over the page. The frame of their playground is high enough for it. */
+export const tall = new Set([
+  ...groups.filter(group => ['choices', 'dates', 'overlays', 'advanced-choices', 'grid-import', 'record-picker', 'grid-tools'].includes(group.id)).flatMap(group => group.parts.map(one => one.name)),
+  'MenuButton', 'SplitButton', 'RowActions', 'PopoverButton', 'IconPicker', 'ColorInput', 'PhoneInput', 'MultiDatePicker', 'MonthPicker', 'TagInput', 'HoverCard', 'ImageViewer', 'SessionNotice', 'ImageManager', 'CommentThread', 'Breadcrumb', 'FilterBar', 'ErrorPage',
+]);

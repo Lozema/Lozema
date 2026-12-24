@@ -16,3 +16,4 @@ export interface CatalogGroup extends Both {
 }
 export const groups: CatalogGroup[];
 export const parts: (CatalogPart & { group: CatalogGroup })[];
+export const tall: ReadonlySet<string>;

@@ -217,6 +217,12 @@
   border-block-start: 2px solid;
   content: "";
 }
+/* A path can be longer than a phone is wide. */
+.lz-tree-path > .lz-btn {
+  max-inline-size: 100%;
+  text-align: start;
+  white-space: normal;
+}
 .lz-tree-field {
   display: grid;
   gap: var(--lozema-space-2);

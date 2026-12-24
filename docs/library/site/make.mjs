@@ -3,7 +3,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { groups, parts } from './catalog.mjs';
+import { openTypes } from './api.mjs';
+import { groups, parts, tall } from './catalog.mjs';
+import { otherNames } from './names.mjs';
+import { propWords } from './props.mjs';
 import { themeNames } from './themes.mjs';
 
 const SOURCE = 'https://github.com/ornev-tech/Lozema/blob/develop';
@@ -17,8 +20,8 @@ const plainCode = {
 };
 
 /** Names that are types only. */
-const types = new Set(['CalendarView', 'DateRange', 'FilterField', 'FilterGroup', 'GridField', 'GridFilter', 'IconName', 'PivotLayout', 'SavedView']);
-const named = one => (types.has(one) ? `type ${one}` : one);
+const typeNames = new Set(['CalendarView', 'DateRange', 'FilterField', 'FilterGroup', 'GridField', 'GridFilter', 'IconName', 'PivotLayout', 'SavedView']);
+const named = one => (typeNames.has(one) ? `type ${one}` : one);
 
 /** The code of each sample in one language: t('ar', 'en') becomes the words of that language, and the imports are named in full. */
 export const codeOf = (source, name, lang) => {
@@ -48,6 +51,16 @@ export const codeOf = (source, name, lang) => {
   return code.trimStart();
 };
 
+/** What a property is for, in one language: from the comment in the code, or from props.mjs. */
+export const wordsOf = (part, { name, doc }, lang) => {
+  const own = propWords[`${part}.${name}`] ?? propWords[name];
+  if (!own) throw new Error(`${part}.${name} has no words in docs/library/site/props.mjs`);
+  if (lang === 'ar') return typeof own === 'string' ? own : own[0];
+  if (doc) return doc;
+  if (typeof own === 'string') throw new Error(`${part}.${name} has no English words in props.mjs or in the code`);
+  return own[1];
+};
+
 /** The names of the tests in one file, as they are written there. */
 export const testsOf = source => [...source.matchAll(/^\s*test\((?:'((?:[^'\\]|\\.)+)'|"([^"]+)")/gm)].map(found => (found[1] ?? found[2]).replaceAll("\\'", "'"));
 
@@ -60,7 +73,7 @@ const page = ({ lang, name, title, body, icon }) => {
   const w = words[lang];
   const other = lang === 'ar' ? 'en' : 'ar';
   const button = 'lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn';
-  const link = one => `<a href="${one.name}.html" data-lz-other="${escape(one[other])}" data-lz-words="${one.name}"${one.name === name ? ' aria-current="page"' : ''}><span>${escape(one[lang])}</span></a>`;
+  const link = one => `<a href="${one.name}.html" data-lz-other="${escape(one[other])}" data-lz-words="${one.name} ${escape(otherNames[one.name].join(' '))}"${one.name === name ? ' aria-current="page"' : ''}><span>${escape(one[lang])}</span></a>`;
   const list = (id, label, sign, items) => `<div><button type="button" class="${button}" popovertarget="${id}" data-lz-name><span class="lz-sr">${label}</span>${icon(sign)}</button><div class="lz-pop lz-list-pop" id="${id}" popover>${items}</div></div>`;
   const looks = [...Object.entries(themeNames).map(([id, both]) => [id, both[lang === 'ar' ? 0 : 1]]), ['device', w.device], ['contrast', w.contrast]];
   return `<!doctype html>
@@ -101,11 +114,17 @@ export const makeSite = async ({ root, bundle }) => {
   const out = path.join(root, 'docs/library/dist/site');
   const core = path.join(root, 'src/Lozema.Core/dist');
   const samples = fs.readFileSync(path.join(here, 'samples.tsx'), 'utf8');
+  const plays = fs.readFileSync(path.join(here, 'play.tsx'), 'utf8');
+  const { version, exports: files } = JSON.parse(fs.readFileSync(path.join(root, 'src/Lozema.React/package.json'), 'utf8'));
+  const types = openTypes(root);
+  const components = Object.assign({}, ...Object.values(files).map(({ types: file }) => types.componentsOf(path.join('src/Lozema.React', file))));
   fs.rmSync(out, { recursive: true, force: true });
   fs.cpSync(core, path.join(out, 'assets'), { recursive: true });
   await bundle({ entryPoints: { site: path.join(here, 'site.tsx') }, outdir: path.join(out, 'assets'), minify: true, format: 'esm', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [
     /* The frame and the examples use the same copy of the core. */
     { name: 'core', setup: build => build.onResolve({ filter: /^@lozema\/core$/ }, () => ({ path: './lozema-core.js', external: true })) },
+    /* The playground can change the properties of a component inside an example, see tried.tsx. */
+    { name: 'tried', setup: build => build.onResolve({ filter: /^react\/jsx-runtime$/ }, ({ importer }) => (/library\/site\/(samples|play)\.tsx$/.test(importer) ? { path: path.join(here, 'tried.tsx') } : null)) },
   ] });
   const { iconMarkup } = await import(pathToFileURL(path.join(core, 'lozema-core.js')).href);
   for (const lang of ['ar', 'en']) {
@@ -122,9 +141,22 @@ ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2>
         const address = `tests/browser/${file}.test.ts`;
         return { file: address, href: `${SOURCE}/${address}`, names: testsOf(fs.readFileSync(path.join(root, address), 'utf8')) };
       });
-      const data = JSON.stringify({ name: one.name, title: one[lang], use: one.use[lang], group: one.group[lang], from: one.group.from, code, tests }).replaceAll('<', '\\u003c');
+      const { props = [], html = false } = components[one.name] ?? {};
+      const own = plays.includes(`export const ${one.name}: Sample = `) ? codeOf(plays, one.name, lang) : code;
+      const tag = plainCode[one.name] ? null : types.tagOf(own, one.name);
+      /* The words between the tags are a property too, also where the type takes them from HTML. */
+      const all = tag?.children && !props.some(prop => prop.name === 'children') ? [{ name: 'children', type: 'ReactNode', kind: 'node', required: true, doc: '' }, ...props] : props;
+      const data = JSON.stringify({
+        name: one.name, title: one[lang], use: one.use[lang], group: one.group[lang], from: one.group.from, id: otherNames[one.name][0], version, code, html, tests, tall: tall.has(one.name),
+        properties: all.map(({ doc, ...prop }) => ({ ...prop, words: wordsOf(one.name, { name: prop.name, doc }, lang) })),
+        play: { code: own, ...(tag ? { tag } : {}), field: one.name !== 'Field' && /<Field\b/.test(own) },
+      }).replaceAll('<', '\\u003c');
       write(one.name, `${one[lang]} - ${w.title}`, `<div data-part></div><script type="application/json">${data}</script><noscript>JavaScript</noscript>`);
+      /* The frame of the playground. Its language, theme and direction come from the address. */
+      fs.mkdirSync(path.join(out, lang, 'stage'), { recursive: true });
+      fs.writeFileSync(path.join(out, lang, 'stage', `${one.name}.html`), `<!doctype html>\n<html lang="${lang}" dir="${w.dir}" data-lz-theme="haly">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width">\n<title>${escape(one[lang])}</title>\n<link rel="stylesheet" href="../../assets/lozema-core.css">\n<link rel="stylesheet" href="../../assets/site.css">\n<link rel="stylesheet" media="print" href="../../assets/lozema-print.css">\n</head>\n<body><main data-stage></main><script type="application/json">${data}</script><noscript>JavaScript</noscript><script type="module" src="../../assets/site.js"></script></body>\n</html>\n`);
     }
   }
+  types.close();
   fs.writeFileSync(path.join(out, 'index.html'), `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${words.ar.title}</title><meta http-equiv="refresh" content="0;url=ar/index.html"><a href="ar/index.html">${words.ar.title}</a></html>\n`);
 };
