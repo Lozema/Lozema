@@ -19,6 +19,7 @@ public sealed class ProjectWords
     public required IReadOnlyDictionary<string, string> Statuses { get; init; }
     public required IReadOnlyDictionary<string, string> Visibilities { get; init; }
     public required IReadOnlyDictionary<string, string> Roles { get; init; }
+    public required IReadOnlyDictionary<string, string> FieldKinds { get; init; }
     public required IReadOnlyDictionary<string, string> Measures { get; init; }
 }
 
@@ -53,6 +54,7 @@ public sealed class ProjectPages(TaskActors actors, ITextLocalizer texts, ISqlCo
             Statuses = EnumNames.Of(typeof(ProjectStatus), texts),
             Visibilities = EnumNames.Of(typeof(ProjectVisibility), texts),
             Roles = EnumNames.Of(typeof(ProjectRole), texts),
+            FieldKinds = EnumNames.Of(typeof(TaskFieldKind), texts),
             Measures = EnumNames.Of(typeof(ProgressBy), texts),
         },
     };

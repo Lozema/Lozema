@@ -3,7 +3,7 @@ import { Button, Callout, ConfirmDialog, MenuButton, showToast, Skeleton, Tabs, 
 import type { ListResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ask, inPage, zone } from '../../Shared/page.tsx';
+import { ask, inPage, say, zone } from '../../Shared/page.tsx';
 import { may, newTask, onNewTask } from '../client.ts';
 import { OpenTask } from '../openTask.tsx';
 import { Facts, number, text as shared } from '../parts.tsx';
@@ -12,6 +12,7 @@ import { folders, openProject, words, type Folder, type OpenProject, type Projec
 
 const About = lazy(() => import('./About.tsx'));
 const Tasks = lazy(() => import('./ProjectTasks.tsx'));
+const Fields = lazy(() => import('../Fields/OwnFields.tsx'));
 const Activity = lazy(() => import('./ProjectActivity.tsx'));
 const EditPanel = lazy(() => import('./EditPanel.tsx'));
 const NewProject = lazy(() => import('./NewProject.tsx'));
@@ -71,6 +72,7 @@ function OneProject() {
   const tabs: TabItem[] = [
     { id: 'about', label: text('About'), content: <Suspense fallback={wait}><About project={project} counts={counts} records={found.Records} mayManage={mayManage && !isArchived} onChanged={load} /></Suspense> },
     { id: 'tasks', label: text('Tasks'), count: counts.Tasks || undefined, content: <Suspense fallback={wait}><Tasks project={project} turn={turn} mayAdd={mayAddTasks} onChanged={load} /></Suspense> },
+    ...(mayManage && !isArchived ? [{ id: 'fields', label: say('Site.OwnFieldPage.Title'), content: <Suspense fallback={wait}><Fields projectId={id} kinds={words.FieldKinds} hint={text('FieldsText')} /></Suspense> }] : []),
     { id: 'activity', label: text('Activity'), content: <Suspense fallback={wait}><Activity project={project} turn={turn} mayReadChanges={found.MayReadChanges} /></Suspense> },
   ];
   const shown = tabs.some(one => one.id === tab) ? tab! : 'about';

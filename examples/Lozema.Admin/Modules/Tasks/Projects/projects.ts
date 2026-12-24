@@ -3,6 +3,7 @@ import { resolveUrl, type ServiceResponse } from '@serenity-is/corelib';
 import { ask } from '../../Shared/page.tsx';
 import type { Priority } from '../client.ts';
 import type { TaskRecord } from '../Page/task.ts';
+import type { FieldKind } from '../Fields/ownFields.ts';
 
 export type ProjectStatus = 'planned' | 'active' | 'paused' | 'done' | 'cancelled';
 export type ProjectVisibility = 'personal' | 'private' | 'team' | 'company';
@@ -60,6 +61,7 @@ interface ProjectWords {
   Statuses: Record<ProjectStatus, string>;
   Visibilities: Record<ProjectVisibility, string>;
   Roles: Record<ProjectRole, string>;
+  FieldKinds: Record<FieldKind, string>;
   Measures: Record<Project['ProgressBy'], string>;
 }
 export const words = JSON.parse(document.getElementById('project-data')!.textContent!) as ProjectWords;

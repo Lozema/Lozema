@@ -31,6 +31,7 @@ The component library and the theme editor stand beside the application, behind 
 | Project | /tasks/projects/{id} | `Tasks:View` and the project itself | Details, progress, milestones, people, related records, tasks by section, activity, editing, copy, archive, another workflow |
 | Teams | [/tasks/teams](https://staging.lozema.com/tasks/teams) | `Tasks:View`, changing them `Tasks:Teams` | Every team with its members, open work and projects |
 | Task templates | [/tasks/templates](https://staging.lozema.com/tasks/templates) | `Tasks:View`, shared ones `Tasks:Templates` | Own and shared templates of tasks and projects, using, changing and deleting them |
+| Task settings | [/tasks/settings](https://staging.lozema.com/tasks/settings) | `Tasks:Settings` | Workflows with their statuses and steps, categories, own fields of the company |
 | Refund requests | [/refunds](https://staging.lozema.com/refunds) | Payments, approving or paying out refunds | Approving, refusing and writing down a payment; no money moves |
 | Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |
 | Warehouses | [/warehouses](https://staging.lozema.com/warehouses) | `Inventory:View` | Quantities per warehouse |

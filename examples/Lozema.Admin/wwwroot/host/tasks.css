@@ -115,3 +115,14 @@
   .template-list > li { grid-template-columns: auto minmax(0, 1fr) auto; }
   .template-list > li > .task-state { grid-column: 2 / -1; grid-row: 2; justify-content: start; }
 }
+/* Settings, and the lists that a person keeps in an order. */
+.setting-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-3); }
+.setting-part h2, .setting-part > p { margin: 0; }
+.setting-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--lozema-space-3); align-items: center; padding: var(--lozema-space-3); overflow-wrap: anywhere; }
+.setting-list > li + li { border-block-start: 1px solid var(--lozema-border-subtle); }
+.setting-statuses { display: flex; flex-wrap: wrap; gap: var(--lozema-space-1); margin: var(--lozema-space-2) 0 0; padding: 0; list-style: none; }
+.setting-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); margin: 0 0 var(--lozema-space-3); padding: 0; list-style: none; }
+.setting-fields { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2) var(--lozema-space-3); align-items: end; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.setting-fields > legend { padding: 0; font-weight: var(--lozema-body-strong-weight); }
+.setting-fields > .lz-field { flex: 1 1 11rem; min-inline-size: 0; }
+.setting-marks { display: flex; flex: 1 1 100%; gap: var(--lozema-space-3); align-items: center; justify-content: space-between; }

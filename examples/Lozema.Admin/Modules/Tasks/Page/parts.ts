@@ -21,6 +21,7 @@ export interface TaskPart {
 
 /** In the order of the page. Each part of the module adds its line here and keeps everything else in its own folder. */
 export const parts: readonly TaskPart[] = [
+  { id: 'fields', title: 'Site.OwnFieldPage.Title', load: () => import('../Fields/TaskFields.tsx') },
   { id: 'records', title: 'Site.TaskPage.Records', load: () => import('../Records/RelatedRecords.tsx') },
   { id: 'activity', title: 'Site.TaskPage.Activity', load: () => import('./Activity.tsx') },
 ];

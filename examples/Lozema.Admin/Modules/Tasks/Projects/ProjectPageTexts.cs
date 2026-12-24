@@ -165,4 +165,5 @@ public static class ProjectPageTexts
     public static readonly LocalText IconPalette = "لوحة ألوان";
     public static readonly LocalText IconBook = "كتاب";
     public static readonly LocalText IconHome = "منزل";
+    public static readonly LocalText FieldsText = "حقول لمهام هذا المشروع وحده. حقول الشركة تظهر فيها أيضًا.";
 }
