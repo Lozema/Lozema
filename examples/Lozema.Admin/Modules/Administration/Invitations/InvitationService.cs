@@ -37,7 +37,7 @@ public sealed record AcceptResult(string? Problem, string? Field = null);
 
 /// <summary>AD-05.4. Writes, renews and withdraws invitations, and makes the account when one is accepted.</summary>
 public sealed class InvitationService(ISqlConnections connections, AccessRules rules, AuditLog log, MailOutbox outbox, MailSettings mail, IUserAccessor users,
-    IPasswordHashService hashes, IPasswordStrengthValidator strength, ITwoLevelCache cache, ILocalTextRegistry registry, ITextLocalizer texts,
+    IPasswordHashService hashes, NewPassword newPassword, ITwoLevelCache cache, ILocalTextRegistry registry, ITextLocalizer texts,
     NoticeStore notices)
 {
     public const int DaysOpen = 7;
@@ -128,11 +128,9 @@ public sealed class InvitationService(ISqlConnections connections, AccessRules r
             return Wrong(AccessTexts.InvalidUsername, "username");
         if (password != repeated)
             return Wrong(InvitationTexts.PasswordsDiffer, "repeated");
-        if (password?.Length > PasswordSignIn.LongestPassword)
-            return Wrong(AccountTexts.PasswordTooLong, "wanted");
         try
         {
-            strength.Validate(password ?? "");
+            newPassword.Validate(password, username);
         }
         catch (ValidationError error)
         {

@@ -28,6 +28,8 @@ public static class AccountTexts
     public static readonly LocalText WrongCurrentPassword = "كلمة المرور الحالية غير صحيحة.";
     public static readonly LocalText PasswordsDiffer = "كلمتا المرور الجديدتان غير متطابقتين.";
     public static readonly LocalText PasswordIsTheSame = "كلمة المرور الجديدة هي نفسها الحالية.";
+    public static readonly LocalText PasswordIsKnown = "كلمة المرور هذه شائعة ويسهل تخمينها. اختر كلمة أخرى، مثل جملة قصيرة تعرفها أنت وحدك.";
+    public static readonly LocalText PasswordHasName = "كلمة المرور هذه قريبة جدًا من اسم المستخدم أو اسم التطبيق. اختر كلمة أخرى.";
     public static readonly LocalText PasswordTooLong = "كلمة المرور طويلة جدًا. الحد الأقصى 256 حرفًا.";
     public static readonly LocalText ChooseOwnPassword = "كلمة مرورك وضعها مدير النظام. اختر كلمة مرور خاصة بك للمتابعة.";
     public static readonly LocalText ConfirmPassword = "تأكيد كلمة المرور";

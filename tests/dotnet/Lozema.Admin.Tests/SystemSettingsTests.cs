@@ -192,6 +192,6 @@ public sealed partial class SystemSettingsTests(AdminServer shared)
     [GeneratedRegex("secret=([A-Z2-7]+)")]
     private static partial Regex Key();
 
-    [GeneratedRegex("[a-z2-9]{4}(-[a-z2-9]{4}){3}")]
+    [GeneratedRegex("[a-z2-9]{4}(-[a-z2-9]{4}){5}")]
     private static partial Regex Recovery();
 }
