@@ -55,6 +55,9 @@ async function buildCore() {
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-advanced-forms': path.join(dir, 'components/advanced-forms/advanced-forms.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-rich-text': path.join(dir, 'components/rich-text/rich-text.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-event-calendar': path.join(dir, 'components/event-calendar/event-calendar.css') }, minify: true });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-grid-panels': path.join(dir, 'components/grid-panels/grid-panels.css') }, minify: true });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-simple-table': path.join(dir, 'components/simple-table/simple-table.css') }, minify: true });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-kanban': path.join(dir, 'components/kanban/kanban.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-extras': path.join(dir, 'components/extras/extras.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-advanced-data': path.join(dir, 'components/advanced-data/advanced-data.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-layout': path.join(dir, 'components/layout/layout.css') }, minify: true });
@@ -83,7 +86,7 @@ async function buildReact() {
   /* Parts that only some pages need are files of their own. They take the shared settings from the main file: a second copy would not know the language of the page. */
   const once = { name: 'once', setup: build => build.onResolve({ filter: /shared\/(reader|texts)$/ }, ({ importer }) => ({ errors: [{ text: `${path.relative(ROOT, importer)} must import this from ../index` }] })) };
   const group = { ...shared, outdir: out, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core'], plugins: [apart(/^(\.\.\/)+index$/, './lozema-react.js'), once] };
-  const groups = await esbuild.build({ ...group, entryPoints: { 'lozema-react-content': path.join(dir, 'content/content.ts'), 'lozema-react-extras': path.join(dir, 'extras/extras.ts'), 'lozema-react-charts': path.join(dir, 'charts/charts.ts'), 'lozema-react-advanced-forms': path.join(dir, 'advanced-forms/advanced-forms.ts'), 'lozema-react-advanced-choices': path.join(dir, 'advanced-choices/advanced-choices.ts'), 'lozema-react-grid-import': path.join(dir, 'grid-import/grid-import.ts'), 'lozema-react-pivot-table': path.join(dir, 'pivot-table/pivot-table.ts'), 'lozema-react-record-picker': path.join(dir, 'record-picker/record-picker.ts'), 'lozema-react-grid-tools': path.join(dir, 'grid-tools/grid-tools.ts'), 'lozema-react-image-manager': path.join(dir, 'image-manager/image-manager.ts'), 'lozema-react-advanced-records': path.join(dir, 'advanced-data/advanced-records.ts'), 'lozema-react-advanced-charts': path.join(dir, 'advanced-data/advanced-charts.ts'), 'lozema-react-event-calendar': path.join(dir, 'event-calendar/event-calendar.ts') } });
+  const groups = await esbuild.build({ ...group, entryPoints: { 'lozema-react-content': path.join(dir, 'content/content.ts'), 'lozema-react-extras': path.join(dir, 'extras/extras.ts'), 'lozema-react-charts': path.join(dir, 'charts/charts.ts'), 'lozema-react-advanced-forms': path.join(dir, 'advanced-forms/advanced-forms.ts'), 'lozema-react-advanced-choices': path.join(dir, 'advanced-choices/advanced-choices.ts'), 'lozema-react-grid-import': path.join(dir, 'grid-import/grid-import.ts'), 'lozema-react-pivot-table': path.join(dir, 'pivot-table/pivot-table.ts'), 'lozema-react-record-picker': path.join(dir, 'record-picker/record-picker.ts'), 'lozema-react-grid-tools': path.join(dir, 'grid-tools/grid-tools.ts'), 'lozema-react-image-manager': path.join(dir, 'image-manager/image-manager.ts'), 'lozema-react-advanced-records': path.join(dir, 'advanced-data/advanced-records.ts'), 'lozema-react-advanced-charts': path.join(dir, 'advanced-data/advanced-charts.ts'), 'lozema-react-event-calendar': path.join(dir, 'event-calendar/event-calendar.ts'), 'lozema-react-grid-panels': path.join(dir, 'grid-tools/grid-panels.ts'), 'lozema-react-simple-table': path.join(dir, 'simple-table/simple-table.ts'), 'lozema-react-kanban': path.join(dir, 'kanban/board.ts') } });
   const richText = await esbuild.build({ ...group, entryPoints: { 'lozema-react-rich-text': path.join(dir, 'rich-text/rich-text.ts') }, banner: { js: '/* Lozema, MIT License. Contains Tiptap, ProseMirror and linkifyjs, MIT License: see THIRD-PARTY-LICENSES.txt */' } });
   writeLicenses(out, [main, groups, richText]);
 }
@@ -112,7 +115,8 @@ async function buildBridge() {
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge': path.join(dir, 'index.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-lists': path.join(dir, 'lists.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
   /* Editing, trees and endless lists, for the pages that have them. */
-  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-list-grid': path.join(dir, 'list-grid.ts') }, format: 'esm', minify: true, external: ['@serenity-is/corelib'] });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-list-grid': path.join(dir, 'list-grid.ts') }, format: 'esm', minify: true, external: ['@serenity-is/corelib', '@serenity-is/sleekgrid'] });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-list-parts': path.join(dir, 'list-parts.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-rows': path.join(dir, 'rows.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
   /* From the source of the core, so that only what is used comes along. */
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge.global': path.join(dir, 'global.ts') }, format: 'iife', minify: true, alias: { '@lozema/core': path.join(ROOT, 'src/Lozema.Core/index.ts') } });
@@ -179,9 +183,9 @@ async function buildAdmin() {
     }`;
   const isLate = file => late.has(file.replace(/\.tsx?$/, ''));
   /* The same file by file for the parts that are packages of their own: a key figure must not bring the charts along, nor a list that loads while scrolling the cell editors. */
-  const GROUP = /^import \{([^}]*)\} from '@lozema\/(react\/[\w-]+|bridge\/rows)';/gm;
+  const GROUP = /^import \{([^}]*)\} from '@lozema\/(react\/[\w-]+|bridge\/(?:rows|list-parts))';/gm;
   const takeFromGroup = (_, list, group) => {
-    const source = group === 'bridge/rows' ? path.join(ROOT, 'src/Lozema.Bridge/rows.ts') : path.join(react, parts[group.replace('react', '.')].types);
+    const source = group.startsWith('bridge/') ? path.join(ROOT, `src/Lozema.Bridge/${group.slice('bridge/'.length)}.ts`) : path.join(react, parts[group.replace('react', '.')].types);
     const own = new Map([...fs.readFileSync(source, 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm)].flatMap(([, names, file]) => names.split(',').map(name => [name.trim(), file])));
     return namesIn(list).map(name => `import { ${name} } from ${JSON.stringify(path.join(path.dirname(source), own.get(name.split(' as ')[0])))};`).join(' ');
   };

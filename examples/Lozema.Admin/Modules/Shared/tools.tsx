@@ -8,6 +8,7 @@ const tools = import('./ListTools.tsx');
 const Query = lazy(async () => ({ default: (await tools).QueryBar }));
 const Views = lazy(async () => ({ default: (await tools).ListViews }));
 const InHeaders = lazy(async () => ({ default: (await tools).ColumnFilters }));
+const Look = lazy(async () => ({ default: (await import('./ListPanels.tsx')).ListLook }));
 const Groups = lazy(async () => ({ default: (await tools).ListGroups }));
 
 /** Filters from an address, with what their search means. */
@@ -23,5 +24,7 @@ export function ListQuery({ fields, value, hint, onChange }: { fields: readonly 
 }
 export const ListViews = (props: ComponentProps<typeof Views>) => <Suspense fallback={<Waiting />}><Views {...props} /></Suspense>;
 export const ListGroups = (props: ComponentProps<typeof Groups>) => <Suspense fallback={<Waiting />}><Groups {...props} /></Suspense>;
+/** Which columns there are, table or cards, and what went wrong with the list. */
+export const ListLook = (props: ComponentProps<typeof Look>) => <Suspense fallback={<Waiting />}><Look {...props} /></Suspense>;
 /** On a phone a list has no headers, and its conditions are typed. */
 export const ListColumnFilters = ({ grid, ...more }: Omit<ComponentProps<typeof InHeaders>, 'grid'> & { grid: ComponentProps<typeof InHeaders>['grid'] & { isPhone: boolean } }) => (grid.isPhone ? null : <Suspense><InHeaders grid={grid} {...more} /></Suspense>);

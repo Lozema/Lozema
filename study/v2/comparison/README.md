@@ -13,13 +13,13 @@ All 172 entries of the original inventory, each with its place in the code, its 
 | [Selection](selection.md) | 13 | 12 | 1 | 0 | 0 |
 | [Date and time](date-and-time.md) | 9 | 9 | 0 | 0 | 0 |
 | [Forms](forms.md) | 10 | 10 | 0 | 0 | 0 |
-| [Data grid](data-grid.md) | 22 | 11 | 9 | 2 | 0 |
-| [Lists and records](lists-and-records.md) | 13 | 12 | 0 | 1 | 0 |
+| [Data grid](data-grid.md) | 22 | 19 | 3 | 0 | 0 |
+| [Lists and records](lists-and-records.md) | 13 | 13 | 0 | 0 | 0 |
 | [Feedback and status](feedback-and-status.md) | 12 | 12 | 0 | 0 | 0 |
 | [Overlays](overlays.md) | 11 | 11 | 0 | 0 | 0 |
 | [Charts and figures](charts-and-figures.md) | 12 | 12 | 0 | 0 | 0 |
 | [Admin patterns](admin-patterns.md) | 15 | 15 | 0 | 0 | 0 |
-| **Together** | 172 | 155 | 12 | 3 | 2 |
+| **Together** | 172 | 164 | 6 | 0 | 2 |
 
 ## What was read
 
@@ -34,27 +34,17 @@ All 172 entries of the original inventory, each with its place in the code, its 
 
 Read on 2026-12-24. Only public names, addresses and documentation were used. No code, picture or style of these systems is in Lozema, and none of them is needed to run it.
 
-## The 20 gaps in the code
+## The 10 gaps in the code
 
 | Severity | Entry | Closed by | What is missing |
 | --- | --- | --- | --- |
-| High | LZ-GRD-01 Data grid | DS-07 | No example, playground or property table in the library |
 | High | LZ-GRD-01 Data grid | DS-18 | Only through the free widgets of the framework. How an application without the server uses it is not shown or tested |
-| High | LZ-GRD-02 Simple table | DS-07 | Not built. Each page writes its own table |
-| High | LZ-GRD-09 Bulk action bar | DS-07 | Written inside the application, not in the library |
-| High | LZ-GRD-10 Column picker | DS-07 | Only the dialog of the framework has the look. No list of the application opens it and nothing is kept for a person |
-| High | LZ-GRD-11 Column resize and pin | DS-07 | A person cannot pin a column. Width and order can be changed with the mouse only, against the keyboard line of the specification |
-| High | LZ-GRD-15 Expandable row | DS-07 | Not built |
-| High | LZ-GRD-20 Export dialog | DS-07 | A menu with Excel and CSV. Rows, columns and summaries cannot be chosen |
-| High | LZ-GRD-22 Card view | DS-07 | Cards appear on phones only. On a wide screen nobody can switch to them |
-| High | LZ-LST-13 Kanban board | DS-12 | Not built as a reusable part. A board for tasks is in work elsewhere and has to be joined with it |
 | Medium | LZ-FND-08 Theme provider | DS-18 | LozemaProvider sets language, digits and dates only. Theme, density and direction are attributes that the application writes itself, which a React application without the server has no part for |
 | Medium | LZ-NAV-01 App shell | DS-09 | Plain HTML only. A React application has to write the markup by hand |
 | Medium | LZ-NAV-16 Link | DS-09 | No reusable part for an external or an unavailable link |
-| Medium | LZ-GRD-03 Pagination | DS-07 | Only the pager of the framework in Lozema dress. A React list has no part of its own |
-| Medium | LZ-GRD-08 Row selection | DS-07 | Not shown whether only this page or all results are chosen; no reusable part |
-| Medium | LZ-GRD-14 Summary row | DS-07 | No reusable part that says whether a total covers the page or all results |
+| Medium | LZ-GRD-08 Row selection | DS-07 | In the main grid Shift with the arrows does not choose more rows, as the specification asks. In the simple table it does |
 | Low | LZ-NAV-10 Page header | DS-09 | No back property: the back arrow stands in the header of the frame, on every page (approved design) |
 | Low | LZ-NAV-16 Link | DS-09 | The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight |
 | Low | LZ-SEL-05 Select | DS-11 | The specification has the events open and close; only change is reported |
+| Low | LZ-GRD-14 Summary row | DS-07 | The arrow keys do not go from the last row to the totals, as the specification asks. A screen reader reaches them as text |
 | Waits for the owner | LZ-LST-08 Value change | IM-02.6 | Finding F-002 stays open until the owner has confirmed it on stored entries |

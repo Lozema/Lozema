@@ -1,20 +1,25 @@
 /** @jsxImportSource react */
 import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge } from '@lozema/react';
-import { GridRowSelectionMixin } from '@serenity-is/corelib';
+import { ColumnSelection, GridRowSelectionMixin, type ListResponse } from '@serenity-is/corelib';
 import type { Column, GridOptions } from '@serenity-is/sleekgrid';
-import { ListGrid } from '@lozema/bridge/list-grid';
-import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
+import { ListGrid, type ListLayout } from '@lozema/bridge/list-grid';
+import { ask, drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import { toRequest, type Filters } from './productFilters.ts';
 import { CURRENCY, nameIn, STOCK_LOOK, type PageData, type Product } from './products.ts';
 
-interface Options { page: PageData; filters: Filters; onOpen: (product: Product) => void; onSelect: (count: number) => void }
+/** How many products are chosen, and how many of them stand on this page. */
+export interface Chosen { count: number; onPage: number }
+interface Options { page: PageData; filters: Filters; layout?: ListLayout; onOpen: (product: Product) => void; onSelect: (chosen: Chosen) => void }
 
 export const StockText = ({ page, product }: { page: PageData; product: Product }) => (
   <span className="host-line"><span className="lz-num">{formatNumber(product.Available, reader)}</span>{STOCK_LOOK[product.StockState] ? <Badge {...STOCK_LOOK[product.StockState]}>{page.StockStates[product.StockState]}</Badge> : null}</span>
 );
 export const categoryOf = (product: Product): string => nameIn(reader.language, { ArabicName: product.CategoryArabicName, EnglishName: product.CategoryEnglishName });
+
+/** The most that one read of the list gives, and more is hardly meant to change at once. */
+export const MOST_CHOSEN = 1000;
 
 /** The names of the columns, also for conditions and groups. */
 export const productTitle = (field: string): string => say(field === 'Price' ? `Site.Products.${field}` : `Db.Sales.Product.${field}`);
@@ -42,7 +47,7 @@ export class ProductsGrid extends ListGrid<Product, Filters, Options> {
   protected override getInitialTitle(): string { return say('Site.Products.Title'); }
   protected override toRequest(filters: Filters) { return toRequest(filters, zone); }
 
-  protected override conditionOf(field: string) { return field.startsWith('Category') ? 'CategoryId' : field; }
+  override conditionOf(field: string) { return field.startsWith('Category') ? 'CategoryId' : field; }
   protected override usualSort() { return ['ProductId']; }
 
   /** The number is that of the loaded products, because the group can go on on the next page. */
@@ -63,7 +68,7 @@ export class ProductsGrid extends ListGrid<Product, Filters, Options> {
     const { page, onOpen } = this.options;
     const english = reader.language === 'en';
     const columns: Column<Product>[] = [
-      { field: english ? 'EnglishName' : 'ArabicName', name: say('Site.Products.Product'), width: 260, minWidth: 128, format: ({ item }) => {
+      { field: english ? 'EnglishName' : 'ArabicName', name: say('Site.Products.Product'), width: 260, minWidth: 128, togglable: false, format: ({ item }) => {
         if (!item) return '';
         const open = document.createElement('button');
         open.type = 'button';
@@ -94,10 +99,18 @@ export class ProductsGrid extends ListGrid<Product, Filters, Options> {
     if (this.writesPrices) void import('./writePrices.ts').then(({ writePrices }) => writePrices(this));
     if (!page.MayEdit && !page.MayDelete) return;
     this.selection = new GridRowSelectionMixin(this);
-    this.selection.onSelectionChanged.subscribe(({ count }: { count: number }) => onSelect(count));
+    this.selection.onSelectionChanged.subscribe(({ count, onPage }: Chosen) => onSelect({ count, onPage }));
   }
 
   get chosen(): number[] { return this.selection?.getSelectedAsInt32() ?? []; }
+  /** Every product of the search and the filters, on all pages. */
+  async chooseAll() {
+    const { Entities = [] } = await ask<ListResponse<Product>>('Sales/Product/List', { ...this.exportRequest(), ColumnSelection: ColumnSelection.KeyOnly, Take: MOST_CHOSEN });
+    this.selection!.setSelectedKeys(Entities.map(product => String(product.ProductId)));
+    this.view.setItems(this.view.getItems(), true);
+    this.options.onSelect(this.selection!.getSelectionState());
+  }
+  get total(): number { return this.view.getPagingInfo().totalCount ?? 0; }
   chooseNone() { this.selection?.resetCheckedAndRefresh(); }
 
   /** What was chosen under other filters is out of sight, so it must not be changed with the rest. */

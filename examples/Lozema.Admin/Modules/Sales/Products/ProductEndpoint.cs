@@ -39,26 +39,34 @@ public sealed class ProductEndpoint : ServiceEndpoint
         [FromServices] ITextLocalizer texts, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(export);
+        return export.WriteAsync(uow, request, handler, "products", Columns(texts), cancellationToken);
+    }
+
+    [HttpPost, AuthorizeList(typeof(ProductRow))]
+    public ExportColumnsResponse ExportColumns(ServiceRequest request, [FromServices] ITextLocalizer texts) => ListExport.Describe(Columns(texts));
+
+    private static List<ExportColumn<ProductRow>> Columns(ITextLocalizer texts)
+    {
         var fields = ProductRow.Fields;
         var isEnglish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
         var (statuses, stocks) = (EnumNames.Of(typeof(ProductStatus), texts), EnumNames.Of(typeof(StockStates), texts));
-        return export.WriteAsync(uow, request, handler, "products",
+        return
         [
-            new(fields.Code.GetTitle(texts), product => product.Code),
-            new(fields.ArabicName.GetTitle(texts), product => product.ArabicName),
-            new(fields.EnglishName.GetTitle(texts), product => product.EnglishName),
-            new(fields.CategoryId.GetTitle(texts), product => (isEnglish ? product.CategoryEnglishName : null) ?? product.CategoryArabicName),
-            new(fields.Status.GetTitle(texts), product => statuses[product.Status!]),
-            new(fields.Price.GetTitle(texts), product => product.Price),
-            new(fields.Cost.GetTitle(texts), product => product.Cost),
-            new($"{fields.TaxRate.GetTitle(texts)} %", product => product.TaxRate),
-            new(fields.Stock.GetTitle(texts), product => product.Stock),
-            new(fields.Reserved.GetTitle(texts), product => product.Reserved),
-            new(fields.Available.GetTitle(texts), product => product.Available),
-            new(fields.LowStockLimit.GetTitle(texts), product => product.LowStockLimit),
-            new(fields.StockState.GetTitle(texts), product => stocks[product.StockState!]),
-            new(fields.LastChanged.GetTitle(texts), product => product.LastChanged),
-        ], cancellationToken);
+            new(fields.Code, texts, product => product.Code),
+            new(fields.ArabicName, texts, product => product.ArabicName),
+            new(fields.EnglishName, texts, product => product.EnglishName),
+            new(fields.CategoryId, texts, product => (isEnglish ? product.CategoryEnglishName : null) ?? product.CategoryArabicName),
+            new(fields.Status, texts, product => statuses[product.Status!]),
+            new(fields.Price, texts, product => product.Price),
+            new(fields.Cost, texts, product => product.Cost),
+            new($"{fields.TaxRate.GetTitle(texts)} %", product => product.TaxRate) { Id = nameof(ProductRow.TaxRate) },
+            new(fields.Stock, texts, product => product.Stock, isSummed: true),
+            new(fields.Reserved, texts, product => product.Reserved, isSummed: true),
+            new(fields.Available, texts, product => product.Available, isSummed: true),
+            new(fields.LowStockLimit, texts, product => product.LowStockLimit),
+            new(fields.StockState, texts, product => stocks[product.StockState!]),
+            new(fields.LastChanged, texts, product => product.LastChanged),
+        ];
     }
 
     /// <summary>Reads the file and keeps it for the next request. Nothing is saved.</summary>

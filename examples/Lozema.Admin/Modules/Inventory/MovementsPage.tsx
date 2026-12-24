@@ -7,9 +7,10 @@ import type { Column } from '@serenity-is/sleekgrid';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ExportMenu } from '../Shared/ExportMenu.tsx';
-import { ListGrid } from '@lozema/bridge/list-grid';
+import { ListGrid, type ListLayout } from '@lozema/bridge/list-grid';
+import { layoutOf } from '../Shared/keepLayout.ts';
 import { drawn, inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
-import { ListQuery, ListViews, withAsked } from '../Shared/tools.tsx';
+import { ListLook, ListQuery, ListViews, withAsked } from '../Shared/tools.tsx';
 import { useViews } from '../Shared/useViews.ts';
 import { openingOf, type Shown } from '../Shared/views.ts';
 import { movementFields, readFilters, TONES, toRequest, writeFilters, type Filters, type Movement, type PageData } from './movements.ts';
@@ -24,7 +25,7 @@ const number = (value: number) => <span className="lz-num">{formatNumber(value, 
 const change = (value: number) => <span className="lz-num lz-ltr">{value === 0 ? '—' : `${value > 0 ? '+' : '\u2212'}${formatNumber(Math.abs(value), reader)}`}</span>;
 
 /** The ledger, newest first. Nothing in it can be changed. It is read back in time, so the older lines follow while the reader scrolls. */
-class MovementsGrid extends ListGrid<Movement, Filters, { filters: Filters }> {
+class MovementsGrid extends ListGrid<Movement, Filters, { filters: Filters; layout?: ListLayout }> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Inventory.MovementsGrid');
   protected override getIdProperty() { return 'MovementId'; }
   protected override getService() { return 'Inventory/StockMovement'; }
@@ -59,7 +60,7 @@ class MovementsGrid extends ListGrid<Movement, Filters, { filters: Filters }> {
 
 const opening = openingOf(location.search, page.Views);
 const initial = await filtersIn(opening.address);
-const grid = new MovementsGrid({ element: '#list', filters: initial });
+const grid = new MovementsGrid({ element: '#list', filters: initial, layout: layoutOf('movements', page.Views.Layout) });
 grid.prepare(initial, opening.sort);
 gridPageInit(grid);
 
@@ -86,7 +87,8 @@ function MovementFilters() {
     <>
       <div className="host-tabs-and-tools">
         <ListViews list="movements" data={page.Views} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, page))} onView={(id, shown) => void openView(id, shown)} />
-        <ExportMenu service="Inventory/StockMovement/Export" request={() => grid.exportRequest()} />
+        <ListLook grid={grid} title="ProductName" />
+        <ExportMenu service="Inventory/StockMovement/Export" request={() => grid.exportRequest()} grid={grid} />
       </div>
       <div className="host-query">
         <ListQuery fields={fields} value={filters.q} hint={text('SearchHint')} onChange={ask} />
