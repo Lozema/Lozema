@@ -165,6 +165,48 @@ public sealed class TaskFileTests(AdminServer server)
         }
     }
 
+    [Fact]
+    public async Task The_search_and_the_cards_know_what_was_said_and_sent_as_far_as_the_reader_may_know()
+    {
+        using var mona = await server.PersonAsync([.. Employee, TaskCommentPermissions.Internal]);
+        using var omar = await server.PersonAsync(Employee);
+        var word = $"بحث{Guid.NewGuid():N}";
+        var quiet = await mona.AddAsync(new { Title = word, Visibility = "company" });
+        var noted = await mona.AddAsync(new { Title = word, Visibility = "company" });
+        var open = await mona.AddAsync(new { Title = word, Visibility = "company" });
+        await mona.SendAsync(quiet, "مسودة.pdf", Pdf, isDraft: true);
+        var secret = (await mona.SendAsync(noted, "سري.pdf", Pdf, isDraft: true)).File.Number("FileId");
+        var note = await mona.SayAsync(noted, "", new { IsInternal = true, FileIds = new[] { secret } });
+        await mona.SayAsync(open, "<p>معلن</p>");
+        await mona.SayAsync(open, "<p>وأيضًا</p>");
+        var file = (await mona.SendAsync(open, "عقد.pdf", Pdf)).File.Number("FileId");
+
+        foreach (var typed in new[] { "has:comments", "لها:تعليقات", "has:attachment", "لها:مرفقات" })
+        {
+            Assert.Equal([noted, open], await FoundAsync(mona, typed));
+            Assert.Equal([open], await FoundAsync(omar, typed));
+        }
+        Assert.Equal((1, 2, 1, 1), await CountsAsync(mona));
+        Assert.Equal((0, 2, 0, 1), await CountsAsync(omar));
+
+        // What was removed is not found any more.
+        await mona.OkAsync("Comment/Remove", new { CommentId = note.Number("CommentId") });
+        await mona.OkAsync("File/Remove", new { FileId = file });
+        Assert.Equal([open], await FoundAsync(mona, "has:comments"));
+        Assert.Empty(await FoundAsync(mona, "has:attachment"));
+
+        async Task<int[]> FoundAsync(Colleague person, string typed) =>
+            [.. (await person.OkAsync("Task/List", new { Filter = new { Query = $"{word} {typed}" } })).List("Entities").Select(task => task.Number("TaskId")).Order()];
+
+        async Task<(int, int, int, int)> CountsAsync(Colleague person)
+        {
+            var facts = (await person.OkAsync("Board/Read", new { Filter = new { Query = word } })).GetProperty("Facts");
+            return (Of("comments", noted), Of("comments", open), Of("attachments", noted), Of("attachments", open));
+
+            int Of(string key, int task) => facts.GetProperty(key).TryGetProperty($"{task}", out var count) ? count.Number("All") : 0;
+        }
+    }
+
     private static byte[] Zip(params string[] parts)
     {
         using var memory = new MemoryStream();
