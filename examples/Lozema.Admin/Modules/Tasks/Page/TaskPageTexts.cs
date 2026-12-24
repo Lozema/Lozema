@@ -17,8 +17,7 @@ public static class TaskPageTexts
     public static readonly LocalText OwnerShares = "صاحب المهمة وحده يغيّر من يراها.";
     public static readonly LocalText WithParent = "المهمة الفرعية تبقى في مشروع المهمة الأعلى.";
     public static readonly LocalText TagsHint = "افصل بين الوسوم بفاصلة.";
-    public static readonly LocalText InHours = "بالساعات";
-    public static readonly LocalText InPercent = "من 0 إلى 100";
+    public static readonly LocalText InHours = "الوقت المقدّر بالساعات";
     public static readonly LocalText InZone = "بتوقيت {0}";
     public static readonly LocalText TitleNeeded = "اكتب عنوان المهمة.";
     public static readonly LocalText NotReadable = "تعذرت قراءة: {0}.";

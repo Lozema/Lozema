@@ -43,6 +43,8 @@
 .task-panel-head { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); align-items: center; }
 .task-panel-tools { display: flex; gap: var(--lozema-space-1); margin-inline-start: auto; }
 .task-favorite .lz-icon { fill: currentcolor; }
+.task-classic > div + .lz-section { margin-block-start: var(--lozema-space-4); }
+.task-label { margin: 0; font-size: inherit; font-weight: var(--lozema-body-strong-weight); }
 .task-description { display: grid; gap: var(--lozema-space-2); justify-items: start; }
 .task-text { overflow-wrap: anywhere; }
 .task-records { display: grid; gap: var(--lozema-space-2); margin: 0; padding: 0; list-style: none; }

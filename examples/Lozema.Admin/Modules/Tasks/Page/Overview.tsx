@@ -23,7 +23,8 @@ function Description({ editing }: { editing: EditedTask }) {
   if (!task.Rights.MayEdit) return form.Description ? <StoredText html={form.Description} /> : <p className="lz-soft">{text('NoDescription')}</p>;
   if (isWriting) return <Field id={fieldId('Description')} label={fieldTitle('Description')} className="lz-wide"><Suspense fallback={<Skeleton shape="record" />}><RichTextEditor key={edition} value={form.Description} onChange={html => change({ Description: html })} /></Suspense></Field>;
   return (
-    <section className="lz-wide task-description" aria-label={fieldTitle('Description')}>
+    <section className="lz-wide task-description" aria-labelledby="task-description">
+      <h3 id="task-description" className="task-label">{fieldTitle('Description')}</h3>
       {form.Description ? <StoredText html={form.Description} /> : null}
       <Button size="sm" icon="edit" onClick={() => setWriting(true)}>{text(form.Description ? 'EditDescription' : 'AddDescription')}</Button>
     </section>
@@ -63,7 +64,7 @@ export default function Overview({ editing }: { editing: EditedTask }) {
   if (!mayEdit) return <Reading editing={editing} />;
 
   const errorOf = (field: FieldName) => errors.find(error => error.fieldId === fieldId(field))?.message;
-  const box = (field: FieldName, control: ReactNode, rest: { required?: boolean; hint?: string; className?: string } = {}) => <Field id={fieldId(field)} label={fieldTitle(field)} error={errorOf(field)} {...rest}>{control}</Field>;
+  const box = (field: FieldName, control: ReactNode, rest: { label?: string; required?: boolean; hint?: string; className?: string } = {}) => <Field id={fieldId(field)} label={fieldTitle(field)} error={errorOf(field)} {...rest}>{control}</Field>;
   const one = (field: 'ProjectId' | 'SectionId' | 'MilestoneId' | 'TeamId' | 'CategoryId', all: readonly Choice[] | undefined, name: string | undefined, also: Partial<TaskForm> = {}) =>
     <Combobox clearable items={itemsOf(all ?? [], form[field], name)} value={form[field] === null ? null : String(form[field])} onChange={value => change({ ...also, [field]: numberOf(value) })} />;
   const known = new Map([...Object.entries(people), ...(choices?.People ?? []).map(person => [String(person.UserId), person.Name] as const), [String(task.OwnerId), task.OwnerName], ...(task.AssigneeId ? [[String(task.AssigneeId), task.AssigneeName ?? ''] as const] : [])]);
@@ -102,8 +103,8 @@ export default function Overview({ editing }: { editing: EditedTask }) {
       <FormSection title={text('Work')}>
         {box('StartDate', date('StartDate', 'StartTime'))}
         {form.StartDate ? box('StartTime', time('StartTime'), otherZone ? { hint: otherZone } : {}) : null}
-        {box('EstimatedMinutes', <NumberInput key={edition} min={0} max={16_000} decimals={2} value={form.EstimatedMinutes === null ? null : form.EstimatedMinutes / 60} onChange={(value, wrong) => typed('EstimatedMinutes', value === null ? null : Math.round(value * 60), wrong)} />, { hint: text('InHours') })}
-        {box('Progress', <NumberInput key={edition} min={0} max={100} decimals={0} value={form.Progress} onChange={(value, wrong) => typed('Progress', value ?? 0, wrong)} />, { hint: text('InPercent') })}
+        {box('EstimatedMinutes', <NumberInput key={edition} min={0} max={16_000} decimals={2} value={form.EstimatedMinutes === null ? null : form.EstimatedMinutes / 60} onChange={(value, wrong) => typed('EstimatedMinutes', value === null ? null : Math.round(value * 60), wrong)} />, { label: text('InHours') })}
+        {box('Progress', <NumberInput key={edition} min={0} max={100} decimals={0} value={form.Progress} onChange={(value, wrong) => typed('Progress', value ?? 0, wrong)} />)}
       </FormSection>
     </div>
   );

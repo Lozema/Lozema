@@ -40,7 +40,7 @@ export function TaskParts({ editing, layout, open, onOpen }: { editing: EditedTa
           ...parts.map(part => ({ id: part.id, label: say(part.title), count: part.count?.(task.Entity) || undefined, content: <Place element={places.get(part.id)!} /> })),
         ]} />
       ) : (
-        <div className="host-fields">
+        <div className="host-fields task-classic">
           <Place element={places.get(OVERVIEW)!} />
           {parts.map(part => <FormSection key={part.id} title={say(part.title)}><div className="lz-wide" id={part.id}><Place element={places.get(part.id)!} /></div></FormSection>)}
         </div>
