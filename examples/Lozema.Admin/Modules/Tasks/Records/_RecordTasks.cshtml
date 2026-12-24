@@ -11,7 +11,7 @@
   <script type="application/json" id="task-data">@Html.Raw(Serenity.JSON.Stringify(Data.Model()).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
   if (Model.Id is not null)
   {
-    <div class="host-record host-parts"><div data-record-type="@Model.Type" data-record-id="@Model.Id" data-toasts="@(ViewData["HasNoToasts"] is true ? "own" : null)" id="record-tasks"></div></div>
+    <div class="host-parts record-tasks"><div data-record-type="@Model.Type" data-record-id="@Model.Id" data-toasts="@(ViewData["HasNoToasts"] is true ? "own" : null)" id="record-tasks"></div></div>
     <script type="module" src="~/pages/Tasks/Records/recordTasks.js" asp-append-version="true"></script>
   }
 }
