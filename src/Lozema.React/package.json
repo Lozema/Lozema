@@ -25,6 +25,7 @@
     "./record-picker": { "types": "./record-picker/record-picker.ts", "default": "./dist/lozema-react-record-picker.js" },
     "./grid-tools": { "types": "./grid-tools/grid-tools.ts", "default": "./dist/lozema-react-grid-tools.js" },
     "./image-manager": { "types": "./image-manager/image-manager.ts", "default": "./dist/lozema-react-image-manager.js" },
+    "./extras": { "types": "./extras/extras.ts", "default": "./dist/lozema-react-extras.js" },
     "./event-calendar": { "types": "./event-calendar/event-calendar.ts", "default": "./dist/lozema-react-event-calendar.js" }
   },
   "dependencies": {

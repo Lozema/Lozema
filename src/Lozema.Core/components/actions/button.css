@@ -5,13 +5,13 @@
   justify-content: center;
   gap: var(--lozema-space-2);
   min-block-size: var(--lozema-control-height);
-  padding: 0 var(--lozema-space-3);
-  border: 1px solid var(--lozema-button-border);
+  padding: 0 var(--lozema-button-pad);
+  border: var(--lozema-line) var(--lozema-button-border);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
   color: var(--lozema-button-text);
   font-size: var(--lozema-control-font);
-  font-weight: 500;
+  font-weight: var(--lozema-button-weight);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -59,12 +59,15 @@
   background: var(--lozema-bg-hover);
   color: var(--lozema-text-primary);
 }
-.lz-btn:is(.lz-btn-main, .lz-btn-danger, .lz-btn-quiet, :disabled) > .lz-icon {
+.lz-btn:is(.lz-btn-main, .lz-btn-danger, .lz-btn-quiet, :disabled, [aria-disabled="true"]) > .lz-icon {
   color: inherit;
 }
 .lz-btn-icon {
   inline-size: var(--lozema-control-height);
   padding: 0;
+}
+.lz-btn-wide {
+  inline-size: 100%;
 }
 .lz-btn-sm {
   min-block-size: calc(var(--lozema-control-height) - var(--lozema-space-1));
@@ -77,7 +80,7 @@
 /* On: a darker surface and a thicker edge, so that it does not depend on color. */
 .lz-btn[aria-pressed="true"] {
   border: 2px solid var(--lozema-button-text);
-  padding-inline: calc(var(--lozema-space-3) - 1px);
+  padding-inline: calc(var(--lozema-button-pad) - 1px);
   background: var(--lozema-bg-menu-hover);
   color: var(--lozema-text-primary);
 }
@@ -87,13 +90,13 @@
 .lz-btn-quiet[aria-pressed="true"] {
   border-color: var(--lozema-text-primary);
 }
-.lz-btn:disabled {
+.lz-btn:is(:disabled, [aria-disabled="true"]:not([aria-busy="true"])) {
   border-color: var(--lozema-disabled-border);
   background: var(--lozema-disabled-bg);
   color: var(--lozema-text-disabled);
   cursor: not-allowed;
 }
-.lz-btn-quiet:disabled {
+.lz-btn-quiet:is(:disabled, [aria-disabled="true"]) {
   border-color: transparent;
   background: none;
 }
@@ -170,7 +173,7 @@
   gap: 2px;
   max-inline-size: 100%;
   padding: 2px;
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-subtle);
   overflow-x: auto;
@@ -201,19 +204,19 @@
   outline: 1px solid var(--lozema-border-default);
   background: var(--lozema-bg-surface);
   color: var(--lozema-tab-active);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .lz-seg > label:has(:disabled) {
   color: var(--lozema-text-disabled);
   cursor: not-allowed;
 }
 .lz-seg > label:has(:focus-visible) {
-  outline: 2px solid var(--lozema-border-focus);
+  outline: var(--lozema-focus-width) solid var(--lozema-border-focus);
   outline-offset: 0;
 }
 .lz-seg-count {
   color: var(--lozema-text-muted);
-  font-weight: 400;
+  font-weight: var(--lozema-body-weight);
 }
 
 /* Toolbar. Items that do not fit wrap to a second line, which stays hidden; the More menu holds them. */

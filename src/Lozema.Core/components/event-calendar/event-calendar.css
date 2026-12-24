@@ -13,11 +13,6 @@
 .lz-events-head > h2 {
   flex: 1 1 12rem;
 }
-.lz-events :is(ul, ol) {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 .lz-events[aria-busy="true"] > :not(.lz-events-head) {
   opacity: 0.6;
 }
@@ -35,7 +30,7 @@
   background: var(--lozema-neutral-bg);
   color: var(--lozema-neutral-on-bg);
   font-size: var(--lozema-caption-size);
-  font-weight: 400;
+  font-weight: var(--lozema-body-weight);
   text-align: start;
   overflow: hidden;
 }
@@ -81,7 +76,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
   cursor: pointer;
 }
 .lz-month-day:hover {
@@ -92,16 +87,21 @@
   color: var(--lozema-text-on-action);
 }
 
-.lz-month {
-  table-layout: fixed;
-  border: 1px solid var(--lozema-border-default);
+/* The frame of the month, of the hours and of the list. */
+.lz-month,
+.lz-hours,
+.lz-agenda {
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
 }
+.lz-month {
+  table-layout: fixed;
+}
 .lz-month :is(th, td) {
   padding: var(--lozema-space-1);
-  border-block-end: 1px solid var(--lozema-border-subtle);
-  border-inline-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
+  border-inline-end: var(--lozema-line) var(--lozema-border-subtle);
   text-align: start;
   vertical-align: top;
 }
@@ -156,7 +156,7 @@
   .lz-month-count {
     display: block;
     font-size: var(--lozema-tiny-size);
-    font-weight: 400;
+    font-weight: var(--lozema-body-weight);
   }
   .lz-month-count::before {
     content: "• ";
@@ -170,9 +170,6 @@
 .lz-hours {
   position: relative;
   max-block-size: 38rem;
-  border: 1px solid var(--lozema-border-default);
-  border-radius: var(--lozema-radius-md);
-  background: var(--lozema-bg-surface);
   overflow: auto;
 }
 /* As wide as its days. In Safari the names of the hours stay in view only inside such a box, when the page runs from right to left. */
@@ -209,12 +206,12 @@
   z-index: 1;
   inset-block-start: 0;
   padding: var(--lozema-space-1);
-  border-block-end: 1px solid var(--lozema-border-default);
+  border-block-end: var(--lozema-line) var(--lozema-border-default);
   background: var(--lozema-bg-surface);
 }
 .lz-hours > div > section {
   grid-template-columns: minmax(0, 1fr);
-  border-inline-start: 1px solid var(--lozema-border-subtle);
+  border-inline-start: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-hours > div > section > header > ul {
   display: grid;
@@ -258,16 +255,11 @@
   }
 }
 
-.lz-agenda {
-  border: 1px solid var(--lozema-border-default);
-  border-radius: var(--lozema-radius-md);
-  background: var(--lozema-bg-surface);
-}
 .lz-agenda > li {
   display: grid;
   gap: var(--lozema-space-1) var(--lozema-space-4);
   padding: var(--lozema-space-2) var(--lozema-space-3);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-agenda > li:last-child {
   border: 0;
@@ -300,7 +292,7 @@
     display: inline;
   }
   .lz-month-day[aria-current="date"] {
-    border: 1px solid;
+    border: var(--lozema-line);
     background: none;
     color: inherit;
   }

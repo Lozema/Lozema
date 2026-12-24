@@ -1,9 +1,11 @@
 /** @jsxImportSource react */
 import { isLanguage, startShell } from '@lozema/core';
 import { createRoot } from 'react-dom/client';
+import { Everything } from '../../theme-editor/Everything';
 import { ThemeEditor } from '../../theme-editor/ThemeEditor';
 import { Code } from './Code';
 import { exampleOf } from './example-of';
+import { finder } from './find';
 import type { PartData } from './page-data';
 import { Dashboard, type CoverageData } from './completeness/Dashboard';
 import { PartPage } from './PartPage';
@@ -38,4 +40,6 @@ const coverage = document.querySelector('[data-coverage]');
 if (coverage) createRoot(coverage).render(<Dashboard language={language} data={JSON.parse(coverage.nextElementSibling?.textContent ?? '') as CoverageData} />);
 const editor = document.querySelector('[data-theme-editor]');
 if (editor) createRoot(editor).render(<ThemeEditor language={language} />);
-if (!stage) startShell();
+const everything = document.querySelector('[data-everything]');
+if (everything) createRoot(everything).render(<Everything />);
+if (!stage && !everything) startShell({ search: finder(language, new URL('./', import.meta.url).href) });

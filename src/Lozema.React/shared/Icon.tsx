@@ -1,10 +1,17 @@
 /** @jsxImportSource react */
 import { iconClass, iconPaths, type IconName } from '@lozema/core';
 
-/** A line icon. It is decoration: the text beside it, or the label of the button around it, carries the name. */
-export function Icon({ name }: { name: IconName }) {
+export interface IconProps {
+  name: IconName;
+  /** In pixels. Without it the icon is as large as the text beside it. */
+  size?: 16 | 20 | 24 | undefined;
+  /** Only for an icon that stands alone and says something. Beside a text, or in a button with a name, it stays decoration. */
+  label?: string | undefined;
+}
+/** A line icon. */
+export function Icon({ name, size, label }: IconProps) {
   return (
-    <svg className={iconClass(name)} viewBox="0 0 24 24" aria-hidden="true">
+    <svg className={iconClass(name) + (size ? ` lz-icon-${size}` : '')} viewBox="0 0 24 24" role={label && 'img'} aria-label={label} aria-hidden={!label || undefined}>
       <path d={iconPaths[name]} />
     </svg>
   );

@@ -6,13 +6,16 @@ import type { PartData } from './page-data';
 type Say = (ar: string, en: string) => string;
 
 /** Between back quotes stand names from the code. That of another component leads to its page. */
-export const withNames = (text: string, own: string) => text.split('`').map((piece, at) => (at % 2 && piece !== own ? <a key={at} className="lz-ltr" href={`${piece}.html`}>{piece}</a> : piece));
+export const withNames = (text: string, { name, linked }: Pick<PartData, 'name' | 'linked'>) => text.split('`').map((piece, at) => {
+  if (at % 2 === 0 || piece === name) return piece;
+  return linked.includes(piece) ? <a key={at} className="lz-ltr" href={`${piece}.html`}>{piece}</a> : <code key={at} className="lz-ltr">{piece}</code>;
+});
 
-export function WhenToUse({ data: { name, usage }, t }: { data: PartData; t: Say }) {
+export function WhenToUse({ data, t }: { data: PartData; t: Say }) {
   return (
     <dl className="site-usage">
-      <div><dt><Icon name="check" /> {t('استخدمه', 'Use it')}</dt><dd>{withNames(usage.when, name)}</dd></div>
-      <div><dt><Icon name="x" /> {t('لا تستخدمه', 'Do not use it')}</dt><dd>{withNames(usage.not, name)}</dd></div>
+      <div><dt><Icon name="check" /> {t('استخدمه', 'Use it')}</dt><dd>{withNames(data.usage.when, data)}</dd></div>
+      <div><dt><Icon name="x" /> {t('لا تستخدمه', 'Do not use it')}</dt><dd>{withNames(data.usage.not, data)}</dd></div>
     </dl>
   );
 }

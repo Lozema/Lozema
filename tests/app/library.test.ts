@@ -26,6 +26,11 @@ test.each(LANGUAGES)('%s: every page of the library works under the rules of the
     expect(answer!.headers()['content-security-policy']).toContain("default-src 'self'");
     // The title appears once the scripts of the page have run.
     await page.locator('#main h1').first().waitFor();
+    /* The examples stand in frames that load their own files, and the theme editor shows a page with all components in one. Leaving earlier would stop them, and a file that fails late would not be seen. */
+    for (const frame of await page.locator('iframe').all()) {
+      await frame.contentFrame().locator('[data-stage] > *, [data-everything] [data-sample]').first().waitFor({ state: 'attached' });
+      await frame.evaluate(async one => { await (one as HTMLIFrameElement).contentDocument!.fonts.ready; });
+    }
   }
   expect(problems).toEqual([]);
   await context.close();
@@ -37,6 +42,7 @@ test.each(LANGUAGES)('%s: after signing in the menu leads to the library and the
   const names = lang === 'ar' ? { 'مكتبة المكونات': 'index.html', 'محرر المظهر': 'theme-editor.html' } : { 'Component library': 'index.html', 'Theme editor': 'theme-editor.html' };
   for (const [name, file] of Object.entries(names)) {
     await page.goto('/orders');
+    await page.getByRole('button', { name: lang === 'ar' ? 'نظام التصميم' : 'Design system', exact: true }).click();
     await page.locator('nav.lz-nav').getByRole('link', { name, exact: true }).click();
     await page.waitForURL(`**/library/${lang}/${file}`);
     await page.locator('#main h1').first().waitFor();

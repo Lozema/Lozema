@@ -89,7 +89,12 @@ export function Tags({ label, items, onRemove, selected = [], onSelect }: TagsPr
 const SPOKEN_AFTER_MS = 1000;
 
 /** A wait of unknown length. It is read out only when it lasts longer than a second. */
-export function Spinner({ label, large = false }: { label?: string | undefined; large?: boolean | undefined }) {
+export function Spinner({ label, large = false, delay = 0 }: {
+  label?: string | undefined;
+  large?: boolean | undefined;
+  /** Milliseconds before it is seen, so that a fast answer does not make it flash. */
+  delay?: number | undefined;
+}) {
   const texts = useTexts();
   const text = label ?? texts.loading;
   const [isSpoken, setSpoken] = useState(false);
@@ -98,7 +103,7 @@ export function Spinner({ label, large = false }: { label?: string | undefined; 
     return () => clearTimeout(timer);
   }, []);
   return (
-    <span className={classes('lz-wait', large && 'lz-wait-large')}>
+    <span className={classes('lz-wait', large && 'lz-wait-large')} style={delay ? { '--lz-wait': `${delay}ms` } : undefined}>
       <span className="lz-spin" />
       <span aria-hidden="true">{text}</span>
       <output className="lz-sr">{isSpoken ? text : ''}</output>

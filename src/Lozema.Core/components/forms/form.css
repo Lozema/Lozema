@@ -1,7 +1,7 @@
 /* A part of a form, on its own surface. */
 .lz-section {
   min-inline-size: 0;
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
   box-shadow: var(--lozema-shadow-card);
@@ -23,23 +23,6 @@
 }
 .lz-section > summary {
   border-radius: inherit;
-  list-style: none;
-  cursor: pointer;
-}
-.lz-section > summary::-webkit-details-marker {
-  display: none;
-}
-.lz-section > summary:hover {
-  background: var(--lozema-bg-hover);
-}
-.lz-section > summary > .lz-icon {
-  transition: rotate var(--lozema-motion-fast);
-}
-.lz-section[open] > summary > .lz-icon {
-  rotate: 90deg;
-}
-[dir="rtl"] .lz-section[open] > summary > .lz-icon {
-  rotate: -90deg;
 }
 .lz-section-body {
   display: grid;
@@ -76,7 +59,7 @@
   gap: var(--lozema-space-2);
   margin-block-start: var(--lozema-space-4);
   padding: var(--lozema-space-3) var(--lozema-space-4);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md) var(--lozema-radius-md) 0 0;
   background: var(--lozema-bg-raised);
   box-shadow: var(--lozema-shadow-panel);
@@ -92,7 +75,7 @@ html:has(.lz-savebar) {
 .lz-setting {
   align-items: center;
   padding-block: var(--lozema-space-3);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-setting:last-child {
   border: 0;
@@ -129,7 +112,6 @@ html:has(.lz-savebar) {
   gap: var(--lozema-space-2);
   margin-block-end: var(--lozema-space-4);
   padding: 0;
-  list-style: none;
 }
 .lz-steps > li {
   display: flex;
@@ -143,7 +125,7 @@ html:has(.lz-savebar) {
 }
 .lz-steps > li[aria-current] {
   color: var(--lozema-text-primary);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .lz-steps > li.lz-step-wrong {
   border-color: var(--lozema-danger-text);

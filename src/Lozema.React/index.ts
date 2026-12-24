@@ -23,6 +23,7 @@ export { announce, showToast, Toasts, type ToastOptions } from './feedback/Toast
 export { Field, useFieldLink, useOwnError, useOwnHint, type FieldProps } from './fields/Field';
 export { FileUpload, isAccepted, type FileState, type FileUploadProps, type UploadedFile } from './fields/FileUpload';
 export { MoneyInput, NumberInput, type MoneyInputProps, type NumberInputProps, type NumberProblem } from './fields/NumberInput';
+export { LetterCount, type LetterCountProps } from './fields/LetterCount';
 export { CodeInput, passwordRules, PasswordStrength, type CodeInputProps, type PasswordRule } from './fields/secrets';
 export { EmailInput, PasswordInput, TextArea, TextInput, UrlInput, type AddressInputProps, type PasswordInputProps, type TextAreaProps, type TextInputProps } from './fields/TextInput';
 export { FilterBar, type FilterBarProps } from './filters/FilterBar';
@@ -40,7 +41,7 @@ export { SidePanel, type SidePanelProps } from './overlays/SidePanel';
 export { useAddress } from './overlays/useAddress';
 export { Breadcrumb, PageHeader, type BreadcrumbProps, type Crumb, type PageHeaderProps } from './pages/PageHeader';
 export { Tabs, type TabItem, type TabsProps } from './pages/Tabs';
-export { Icon } from './shared/Icon';
+export { Icon, type IconProps } from './shared/Icon';
 export { moveByArrow } from './shared/range';
 export { LozemaProvider, useDateSettings, useReader, useTexts, type LozemaProviderProps } from './shared/reader';
 export type { Texts } from './shared/texts';

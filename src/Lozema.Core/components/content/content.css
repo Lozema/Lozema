@@ -1,8 +1,8 @@
 /* Showing records: cards, lists, people, activity, steps and sections that open. */
 .lz-card {
   min-inline-size: 0;
-  padding: var(--lozema-space-3) var(--lozema-space-4) var(--lozema-space-4);
-  border: 1px solid var(--lozema-border-subtle);
+  padding: calc(var(--lozema-card-pad) - var(--lozema-space-1)) var(--lozema-card-pad) var(--lozema-card-pad);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
   box-shadow: var(--lozema-shadow-card);
@@ -22,10 +22,22 @@
 .lz-card > header a {
   color: inherit;
 }
+/* Up to the edges of the card. */
+.lz-card-cover {
+  display: block;
+  inline-size: calc(100% + 2 * var(--lozema-space-4));
+  max-inline-size: none;
+  margin: calc(-1 * var(--lozema-space-3)) calc(-1 * var(--lozema-space-4)) var(--lozema-space-3);
+  aspect-ratio: 16 / 9;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: var(--lozema-bg-subtle);
+  object-fit: cover;
+}
 .lz-card > footer {
   margin-block-start: var(--lozema-space-3);
   padding-block-start: var(--lozema-space-3);
-  border-block-start: 1px solid var(--lozema-border-subtle);
+  border-block-start: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-card-info {
   border-block-start: 3px solid var(--lozema-info-text);
@@ -43,7 +55,6 @@
 .lz-items,
 .lz-feed {
   padding: 0;
-  list-style: none;
 }
 .lz-items > li {
   display: flex;
@@ -51,7 +62,7 @@
   align-items: center;
   gap: var(--lozema-space-3);
   padding: var(--lozema-space-2);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-items > li:last-child {
   border: 0;
@@ -112,10 +123,21 @@
   }
 }
 
+.lz-avatar {
+  position: relative;
+}
 .lz-avatar-lg {
   inline-size: var(--lozema-space-12);
   block-size: var(--lozema-space-12);
   font-size: var(--lozema-section-size);
+}
+/* The ring in the color of the page keeps the dot apart from the picture. */
+.lz-avatar > .lz-dot {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  border-radius: var(--lozema-radius-full);
+  outline: var(--lozema-focus-width) solid var(--lozema-bg-surface);
 }
 .lz-avatar > img {
   inline-size: 100%;
@@ -168,14 +190,13 @@
   position: absolute;
   inset-block: calc(var(--lozema-space-8) + 2px) 2px;
   inset-inline-start: calc(var(--lozema-space-8) / 2);
-  border-inline-start: 1px solid var(--lozema-border-default);
+  border-inline-start: var(--lozema-line) var(--lozema-border-default);
 }
 
 .lz-track {
   display: grid;
   gap: var(--lozema-space-4);
   padding: 0;
-  list-style: none;
 }
 .lz-track > li {
   position: relative;
@@ -193,7 +214,7 @@
 }
 .lz-track > li[aria-current] {
   color: var(--lozema-text-primary);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .lz-track-mark {
   display: grid;
@@ -248,7 +269,7 @@
 }
 
 .lz-accordion > details {
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-accordion summary {
   display: flex;
@@ -256,23 +277,26 @@
   gap: var(--lozema-space-2);
   min-block-size: max(var(--lozema-control-height), 2.5rem);
   border-radius: var(--lozema-radius-sm);
+}
+/* The name of a part that opens, also of a section of a form. */
+:is(.lz-accordion summary, .lz-section > summary) {
   list-style: none;
   cursor: pointer;
 }
-.lz-accordion summary::-webkit-details-marker {
+:is(.lz-accordion summary, .lz-section > summary)::-webkit-details-marker {
   display: none;
 }
-.lz-accordion summary:hover {
+:is(.lz-accordion summary, .lz-section > summary):hover {
   background: var(--lozema-bg-hover);
 }
-.lz-accordion summary > .lz-icon {
+:is(.lz-accordion summary, .lz-section > summary) > .lz-icon {
   flex: none;
   transition: rotate var(--lozema-motion-fast);
 }
-.lz-accordion [open] > summary > .lz-icon {
+:is(.lz-accordion [open], .lz-section[open]) > summary > .lz-icon {
   rotate: 90deg;
 }
-[dir="rtl"] .lz-accordion [open] > summary > .lz-icon {
+[dir="rtl"] :is(.lz-accordion [open], .lz-section[open]) > summary > .lz-icon {
   rotate: -90deg;
 }
 .lz-accordion > details > div {

@@ -8,11 +8,10 @@ const own = {
   Icon: ['LZ-FND-04', 'svg symbols glyph رموز'],
   Print: ['LZ-FND-10', 'paper pdf ورق'],
   LozemaProvider: ['LZ-FND-08', 'provider context rtl ltr locale direction i18n digits hijri اتجاه أرقام'],
-  AppShell: ['LZ-NAV-01', 'layout navbar sidebar header drawer menu frame قائمة جانبية شريط علوي'],
   QuickSearch: ['LZ-OVL-09', 'command palette spotlight ctrl k أوامر'],
   PageHeader: ['LZ-NAV-10', 'title heading عنوان'],
   Breadcrumb: ['LZ-NAV-07', 'path trail خبز'],
-  Tabs: ['LZ-NAV-08 LZ-NAV-09', 'vertical tabs tablist علامات تبويب'],
+  Tabs: ['LZ-NAV-08', 'vertical tabs tablist علامات تبويب'],
   Button: ['LZ-ACT-01', 'cta submit إرسال'],
   IconButton: ['LZ-ACT-02', 'action'],
   ToggleButton: ['LZ-ACT-06', 'pressed on off'],
@@ -26,6 +25,7 @@ const own = {
   Tooltip: ['LZ-OVL-06', 'hint title تلميحة'],
   Field: ['LZ-FRM-01 LZ-INP-11', 'form control label error message validation خطأ تسمية'],
   TextInput: ['LZ-INP-01', 'textbox input'],
+  LetterCount: ['LZ-INP-01', 'counter characters limit maxlength عداد حروف'],
   TextArea: ['LZ-INP-02', 'multiline textarea'],
   NumberInput: ['LZ-INP-03', 'spinner stepper quantity كمية'],
   MoneyInput: ['LZ-INP-04', 'currency amount price عملة سعر'],
@@ -40,7 +40,8 @@ const own = {
   RadioGroup: ['LZ-SEL-03 LZ-SEL-09', 'radio button option cards selectable cards بطاقات اختيار'],
   Switch: ['LZ-SEL-04', 'toggle on off'],
   Select: ['LZ-SEL-05', 'dropdown listbox picker منسدل'],
-  Combobox: ['LZ-SEL-06 LZ-SEL-08', 'dropdown autocomplete typeahead lookup create إكمال تلقائي منسدلة'],
+  Combobox: ['LZ-SEL-06', 'dropdown autocomplete typeahead lookup إكمال تلقائي منسدلة'],
+  LookupCreate: ['LZ-SEL-08', 'lookup quick create inline add customer إضافة سريعة عميل'],
   MultiSelect: ['LZ-SEL-07', 'dropdown multiple tags منسدلة'],
   DatePicker: ['LZ-DAT-01', 'calendar day datepicker يوم'],
   DateRangePicker: ['LZ-DAT-02', 'calendar period from to'],
@@ -74,6 +75,7 @@ const own = {
   SidePanel: ['LZ-OVL-03', 'drawer sheet درج'],
   RecordPanel: ['LZ-OVL-04', 'entity form detail edit page'],
   Card: ['LZ-LST-01', 'box tile panel صندوق'],
+  FileList: ['LZ-INP-12', 'attachments download preview documents مرفقات تنزيل معاينة'],
   KeyValueList: ['LZ-LST-03', 'description list definition details تفاصيل'],
   ItemList: ['LZ-LST-02', 'list group'],
   Avatar: ['LZ-LST-04', 'profile picture initials صورة شخصية'],
@@ -86,6 +88,7 @@ const own = {
   KpiTile: ['LZ-CHT-01', 'metric stat statistic إحصائية'],
   LineChart: ['LZ-CHT-03', 'area graph trend منحنى'],
   ColumnChart: ['LZ-CHT-02', 'bar graph stacked بياني'],
+  BarChart: ['LZ-CHT-02', 'horizontal bars graph stacked أعمدة أفقية'],
   ChartLegend: ['LZ-CHT-09', 'key series'],
   Sparkline: ['LZ-CHT-05', 'mini chart trend'],
   Meter: ['LZ-CHT-06', 'quota limit usage استهلاك'],
@@ -127,12 +130,12 @@ const own = {
 };
 
 /** Entries of the inventory that a page is found by, but whose own example is still missing. */
-const withoutExample = { AppShell: ['LZ-NAV-01'], QuickSearch: ['LZ-OVL-09'], Tabs: ['LZ-NAV-09'], Field: ['LZ-INP-11'], Combobox: ['LZ-SEL-08'] };
+const withoutExample = { QuickSearch: ['LZ-OVL-09'] };
 
 const inFolders = (await fromGroups('catalog.mjs', 'groups')).flatMap(({ value }) => value.flatMap(group => group.parts));
 export const otherNames = { ...own, ...Object.fromEntries(inFolders.map(({ name, ids = '', words = '' }) => [name, [ids, words]])) };
 /** Entries of the inventory (study/v1/results/component-specs) that have a working example on the page. */
 export const covers = {
-  ...Object.fromEntries(Object.entries(own).map(([name, [ids]]) => [name, ids.split(' ').filter(id => !withoutExample[name]?.includes(id))])),
+  ...Object.fromEntries(Object.entries(own).map(([name, [ids]]) => [name, ids.split(' ').filter(id => id && !withoutExample[name]?.includes(id))])),
   ...Object.fromEntries(inFolders.map(one => [one.name, one.covers ?? []])),
 };

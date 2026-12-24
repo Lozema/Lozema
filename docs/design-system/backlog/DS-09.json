@@ -13,15 +13,22 @@
         "Header, side menu, rail, phone menu, skip link, vertical tabs, user menu, language, theme, links"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        201
+      ],
+      "evidence": [
+        "docs/library/site/groups/shell",
+        "tests/browser/frame.test.ts"
+      ],
+      "left": [
+        "A ready React component for the frame (LZ-NAV-01). Until then the page gives the React code to copy"
+      ]
     },
     {
       "id": "DS-09.2",
@@ -30,14 +37,19 @@
         "Working examples, not sentences"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        201
+      ],
+      "evidence": [
+        "docs/library/site/groups/shell",
+        "tests/browser/frame.test.ts"
+      ],
       "left": []
     }
   ]
