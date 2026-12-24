@@ -83,6 +83,13 @@ export interface TaskPage {
   Rights: Right[];
 }
 export const page = pageData<TaskPage>();
+
+/* Reminders come at the hour where the person is, so the server hears once when their device is in another zone, see TaskNotices.ZoneOf. */
+const ZONE = `tasks-zone-${page.Me}`;
+try {
+  if (localStorage.getItem(ZONE) !== zone) void ask('Tasks/Notice/See', { TimeZone: zone }).then(() => localStorage.setItem(ZONE, zone), () => { /* The next page says it again. */ });
+} catch { /* Without a storage the zone of the company holds. */ }
+
 /** Only hides what would be refused. The server decides. */
 export const may = (right: Right): boolean => page.Rights.includes(right);
 

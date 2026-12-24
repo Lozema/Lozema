@@ -649,7 +649,7 @@ Workstream 5.
 
 Formatted comments with answers, mentions, reactions, pinning, editing with its history, and internal notes.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-02.4, TM-01.3
 - **Done when:**
   - Only people who see the task can be mentioned
@@ -658,14 +658,14 @@ Formatted comments with answers, mentions, reactions, pinning, editing with its 
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Comments/`, `docs/tasks/comments-files.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskCommentTests.cs`, `tests/app/tasks-comments.test.ts`
 - **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
-- **Evidence:** `TaskCommentTests.cs`: 11 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** No page yet
+- **Evidence:** `TaskCommentTests.cs`: 11 tests on PostgreSQL 18, 2026-12-24; `tests/app/tasks-comments.test.ts`: naming a person, answer, reaction, edit with its history and removal, in Arabic and English, 2026-12-24
+- **Limits:** none known
 
 ### TM-09.2 Files
 
 Several at once, by dragging and from the clipboard, with preview of pictures and PDF.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-02.4
 - **Done when:**
   - Every download asks the rights of that moment; no address works for others
@@ -674,22 +674,22 @@ Several at once, by dragging and from the clipboard, with preview of pictures an
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Files/`, `docs/tasks/comments-files.md`, `examples/Lozema.Admin/Host/Files/FileScanner.cs`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`, `tests/app/tasks-files.test.ts`
 - **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
-- **Evidence:** `TaskFileTests.cs`: 5 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** No page yet; Without ClamAV on the server only pictures are accepted; never tried with ClamAV itself
+- **Evidence:** `TaskFileTests.cs`: 5 tests on PostgreSQL 18, 2026-12-24; `tests/app/tasks-files.test.ts`: sent, shown, in a comment, refused by content, removed, 2026-12-24
+- **Limits:** Without ClamAV on the server only pictures are accepted; never tried with ClamAV itself
 
 ### TM-09.3 Read marks
 
 What is new since the last visit.
 
-- **State:** In progress. **Size:** S
+- **State:** Built, not merged. **Size:** S
 - **Depends on:** TM-09.1
 - **Done when:**
   - Only the person sees what they have read
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Comments/`, `docs/tasks/comments-files.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskCommentTests.cs`
 - **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
-- **Evidence:** `TaskCommentTests.What_is_new_is_counted_for_each_person_alone`, 2026-12-24
-- **Limits:** No page yet
+- **Evidence:** `TaskCommentTests.What_is_new_is_counted_for_each_person_alone`, 2026-12-24; `tests/app/tasks-comments.test.ts`: the other person sees the comment as new, 2026-12-24
+- **Limits:** none known
 
 ## TM-10 Notices and reminders
 
@@ -699,7 +699,7 @@ Workstream 5.
 
 Twelve events of the order, to those who are concerned and still see the task.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - Nobody is told about what they did themselves
@@ -709,13 +709,13 @@ Twelve events of the order, to those who are concerned and still see the task.
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskNoticeTests.cs`
 - **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
 - **Evidence:** `TaskNoticeTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** The notice about a completed dependency comes with TM-11
+- **Limits:** The notice about a completed dependency comes when TM-11 is joined
 
 ### TM-10.2 Reminders
 
 At, before and after the due day, own times, repeated while overdue, put off, and to a manager when set.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-10.1
 - **Done when:**
   - A job that runs twice, or on two servers, reminds once
@@ -723,14 +723,14 @@ At, before and after the due day, own times, repeated while overdue, put off, an
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Reminders/`, `docs/tasks/notices.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReminderTests.cs`
 - **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
-- **Evidence:** `TaskReminderTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** No page yet; Letters of the job have no link
+- **Evidence:** `TaskReminderTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24; `tests/app/tasks-notices.test.ts`: own reminders on the page of a task, 2026-12-24
+- **Limits:** Letters of the job have no link
 
 ### TM-10.3 Choices of a person
 
 Each event on or off, daily and weekly summary, quiet hours, muted tasks.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-10.1
 - **Done when:**
   - Notices during quiet hours come afterwards, together
@@ -738,8 +738,8 @@ Each event on or off, daily and weekly summary, quiet hours, muted tasks.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Notices/`, `docs/tasks/notices.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskNoticeTests.cs`, `tests/app/tasks-notices.test.ts`
 - **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
-- **Evidence:** `TaskNoticeTests.cs`: quiet hours, mute and choices, 2026-12-24
-- **Limits:** No page yet
+- **Evidence:** `TaskNoticeTests.cs`: quiet hours, mute and choices, 2026-12-24; `tests/app/tasks-notices.test.ts`: quiet hours chosen and taken back on `/account/notices/tasks`, 2026-12-24
+- **Limits:** none known
 
 ## TM-11 Calendar and recurrence
 
@@ -900,7 +900,7 @@ Workstream 5.
 
 Ask, approve, refuse, ask for changes; one after the other or all at once; needed before completion when the status says so.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-02.4
 - **Done when:**
   - The contract does not know tasks, so other modules can use it
@@ -908,23 +908,23 @@ Ask, approve, refuse, ask for changes; one after the other or all at once; neede
   - The history names who acted and for whom
 - **Source:** `examples/Lozema.Admin/Modules/Approvals/`, `examples/Lozema.Admin/Modules/Tasks/Approvals/`, `docs/tasks/approvals.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`, `tests/app/tasks-approvals.test.ts`
-- **Pull request:** none yet
-- **Evidence:** `ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** No page yet
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
+- **Evidence:** `ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24; `tests/app/tasks-approvals.test.ts`: asked on the task, refused with a reason on `/approvals`, 2026-12-24
+- **Limits:** none known
 
 ### TM-14.2 Stand-in
 
 Somebody else decides during an absence.
 
-- **State:** In progress. **Size:** S
+- **State:** Built, not merged. **Size:** S
 - **Depends on:** TM-14.1
 - **Done when:**
   - It begins and ends by itself, and gives no other right
 - **Source:** `examples/Lozema.Admin/Modules/Approvals/`, `docs/tasks/approvals.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`
-- **Pull request:** none yet
-- **Evidence:** `ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
-- **Limits:** No page yet
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
+- **Evidence:** `ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24; `tests/app/tasks-approvals.test.ts`: a stand-in begins and ends on `/approvals`, 2026-12-24
+- **Limits:** none known
 
 ## TM-15 Automation
 
@@ -934,7 +934,7 @@ Workstream 5.
 
 Eleven triggers, conditions and ten actions, run by a job.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-02.4, TM-09.1, TM-10.1, TM-14.1
 - **Done when:**
   - A rule acts with the rights of its owner and stops when they lose them
@@ -942,7 +942,7 @@ Eleven triggers, conditions and ten actions, run by a job.
   - No script and no message to the outside
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Automation/`, `docs/tasks/automation.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskAutomationTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#181](https://github.com/ornev-tech/Lozema/pull/181)
 - **Evidence:** `TaskAutomationTests.cs`: 8 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
@@ -950,14 +950,14 @@ Eleven triggers, conditions and ten actions, run by a job.
 
 List, editor, ready rules, trial run and history.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-15.1, TM-04.1
 - **Done when:**
   - A trial changes nothing and says what would happen
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Automation/`
 - **Tests:** `tests/app/tasks-automation.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
+- **Evidence:** `tests/app/tasks-automation.test.ts`: written, tried without a change, saved, ran, changed, stopped and deleted, 2026-12-24
 - **Limits:** none known
 
 ## TM-16 Tasks of every business record

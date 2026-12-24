@@ -7,6 +7,25 @@ namespace Lozema.Admin.Tasks;
 public sealed class RuleListResponse : ServiceResponse
 {
     public required IReadOnlyList<TaskRule> Rules { get; init; }
+    public required TaskRuleNames Names { get; init; }
+}
+
+/// <summary>The stored words of the rules, each with its name in the language of the reader.</summary>
+public sealed class TaskRuleNames
+{
+    public required IReadOnlyDictionary<string, string> Triggers { get; init; }
+    public required IReadOnlyDictionary<string, string> Actions { get; init; }
+    /// <summary>People whom a rule finds in the task.</summary>
+    public required IReadOnlyDictionary<string, string> Roles { get; init; }
+    public required IReadOnlyDictionary<string, string> States { get; init; }
+    public required IReadOnlyDictionary<string, string> RunStates { get; init; }
+    public required IReadOnlyDictionary<string, string> Stops { get; init; }
+
+    public static TaskRuleNames Of(ITextLocalizer texts) => new()
+    {
+        Triggers = EnumNames.Of(typeof(TaskRuleTrigger), texts), Actions = EnumNames.Of(typeof(TaskRuleAction), texts), Roles = EnumNames.Of(typeof(TaskRulePerson), texts),
+        States = EnumNames.Of(typeof(TaskState), texts), RunStates = EnumNames.Of(typeof(TaskRuleRunState), texts), Stops = EnumNames.Of(typeof(TaskRuleStop), texts),
+    };
 }
 
 public sealed class RuleTemplatesResponse : ServiceResponse
@@ -77,7 +96,7 @@ public sealed class RuleRunsResponse : ServiceResponse
 public sealed class TaskRuleEndpoint(TaskActors actors, TaskRules rules, TaskRuleRunner runner, HandledRequests handled, ITextLocalizer texts) : ServiceEndpoint
 {
     [HttpPost]
-    public RuleListResponse List(IDbConnection connection) => new() { Rules = rules.List(connection, actors.Current) };
+    public RuleListResponse List(IDbConnection connection) => new() { Rules = rules.List(connection, actors.Current), Names = TaskRuleNames.Of(texts) };
 
     [HttpPost]
     public RuleTemplatesResponse Templates() => new() { Templates = TaskRuleTemplates.All(texts) };

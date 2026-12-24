@@ -119,8 +119,8 @@ async function buildAdmin() {
   const late = new Set([modules, react].flatMap(folder => fs.readdirSync(folder, { recursive: true }).filter(one => /\.tsx?$/.test(one) && !one.startsWith('node_modules')).flatMap(file =>
     [...fs.readFileSync(path.join(folder, file), 'utf8').matchAll(/import\('(\.[^']+)'\)/g)].map(([, from]) => path.resolve(folder, path.dirname(file), from).replace(/\.tsx?$/, '')))));
   const homeOf = name => homes.get(name.split(' as ')[0]);
-  /* The tasks have a folder for each part of the work, so counting them would move parts into the file of all pages that only tasks and few others use. */
-  for (const file of fs.readdirSync(modules, { recursive: true }).filter(one => /\.tsx?$/.test(one) && !one.startsWith(`Tasks${path.sep}`)))
+  /* The tasks have a folder for each part of the work, and the approvals are one more, so counting them would move parts into the file of all pages that only tasks and few others use. */
+  for (const file of fs.readdirSync(modules, { recursive: true }).filter(one => /\.tsx?$/.test(one) && !/^(?:Tasks|Approvals)[\\/]/.test(one)))
     for (const [, list] of fs.readFileSync(path.join(modules, file), 'utf8').matchAll(TAKEN))
       for (const name of namesIn(list)) users.set(homeOf(name).file, (users.get(homeOf(name).file) ?? new Set()).add(path.dirname(file)));
   const MOST_RARE = 4;

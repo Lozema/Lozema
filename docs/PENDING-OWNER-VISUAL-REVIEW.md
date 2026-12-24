@@ -274,6 +274,26 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a tab "Money" beside the products and shipments. The page gets shorter, but the open amount is no longer seen at once.
 - **Task and pull request:** AD-04.2, refunds and order adjustments
 
+### 32. What waits for my approval, and my stand-ins
+
+![Arabic](review/32-approvals-ar.png) ![English](review/32-approvals-en.png)
+
+- **Where:** https://staging.lozema.com/approvals, after the pull request is on staging.
+- **Question:** may the stand-ins have half of the page, beside what waits for a decision?
+- **Built meanwhile:** yes. On a phone they come below it.
+- **Other way:** the stand-ins on a page of the account. The approvals get the full width, but nobody sees there that somebody else can decide.
+- **Task:** TM-14.1, TM-14.2
+
+### 33. The editor of an automatic rule
+
+![Arabic](review/33-rule-editor-ar.png) ![English](review/33-rule-editor-en.png)
+
+- **Where:** https://staging.lozema.com/tasks/automation, then "New rule", after the pull request is on staging.
+- **Question:** may a rule be written in a panel from the side, from top to bottom: when, conditions, actions, trial?
+- **Built meanwhile:** yes. The list stays behind it, and a ready example fills the whole panel.
+- **Other way:** a page of its own with steps drawn as a chain. More room for long rules, more pages to learn.
+- **Task:** TM-15.2
+
 ## Decided
 
 No entry yet.

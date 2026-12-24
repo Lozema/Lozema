@@ -28,7 +28,7 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
         "tests": "done",
@@ -36,7 +36,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        181
+      ],
       "evidence": [
         "`TaskAutomationTests.cs`: 8 tests on PostgreSQL 18, 2026-12-24"
       ],
@@ -61,17 +63,19 @@
         "tests/app/tasks-automation.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "`tests/app/tasks-automation.test.ts`: written, tried without a change, saved, ran, changed, stopped and deleted, 2026-12-24"
+      ],
       "limitations": []
     }
   ]

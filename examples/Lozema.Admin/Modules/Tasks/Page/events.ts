@@ -21,6 +21,7 @@ const status = (id: string | undefined) => (id && statuses.get(id)) ?? text('Unk
 /* 2027-01-20, or 2027-01-20T16:30 Asia/Riyadh. */
 const due = (value: string) => { const [day, time] = value.split('T'); return `${formatDate(day!, reader)}${time ? ` ${time}` : ''}`; };
 
+const APPROVALS: Record<string, string> = { approved: 'WasApproved', rejected: 'WasRejected', changes: 'WasChanges', withdrawn: 'WasWithdrawn' };
 const ROLES: Record<string, string> = { assignee: 'Assignee', reviewer: 'Reviewer', follower: 'Follower' };
 
 /** The words for each kind of event. A part of the module adds a line for its own kinds. A kind without one is shown as a change. */
@@ -39,5 +40,12 @@ export const sentences: Record<string, Sentence> = {
   restored: () => text('WasRestored'),
   linked: () => text('Linked'),
   unlinked: () => text('Unlinked'),
+  commented: () => say('Site.TaskComments.WasAdded'),
+  commentRemoved: () => say('Site.TaskComments.WasRemoved'),
+  fileAdded: () => say('Site.TaskFiles.WasAdded'),
+  fileRemoved: () => say('Site.TaskFiles.WasRemoved'),
+  approvalAsked: () => say('Site.Approvals.WasAsked'),
+  approvalDecided: ({ To }) => say(`Site.Approvals.${APPROVALS[To ?? ''] ?? 'Decided'}`),
+  ruleActed: () => say('Site.TaskRulesPage.Acted'),
 };
 export const sentenceOf = (event: TaskEvent, person: Parameters<Sentence>[1]): string => (sentences[event.Kind] ?? (() => text('SomethingChanged')))(event.Data, person);

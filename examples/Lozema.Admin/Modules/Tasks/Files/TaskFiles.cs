@@ -36,6 +36,8 @@ public sealed class TaskFileLimits : ServiceResponse
     public int LargestMegabytes { get; set; } = 20;
     public int MostFiles { get; set; } = 100;
     public IReadOnlyList<string> Kinds { get; set; } = [FileKind.Picture, FileKind.Pdf, FileKind.Office, FileKind.Text, FileKind.Archive, FileKind.Media];
+    /// <summary>Every kind with its name, only in the answer to who asks for the limits themselves.</summary>
+    public IReadOnlyDictionary<string, string>? KindNames { get; set; }
     /// <summary>The endings of the names, for the field that chooses files.</summary>
     public IReadOnlyList<string> Endings => [.. Kinds.SelectMany(kind => KnownFile.Endings.GetValueOrDefault(kind) ?? [])];
 }

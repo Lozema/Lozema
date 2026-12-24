@@ -28,6 +28,11 @@ public sealed class JobTests(AdminServer server)
         await server.Database.ReadAsync<int>("""UPDATE "JobRuns" SET "StartedDate" = "StartedDate" - interval '25 hours' WHERE "JobKey" = 'test-due'""");
         await runner.RunIfDueAsync(job, CancellationToken.None);
         Assert.Equal(2, job.Runs);
+
+        // The server looks every minute, and a look can come a moment early. It must not wait for the next one.
+        await server.Database.ReadAsync<int>("""UPDATE "JobRuns" SET "StartedDate" = now() - interval '1 day' + interval '1 second' WHERE "JobKey" = 'test-due'""");
+        await runner.RunIfDueAsync(job, CancellationToken.None);
+        Assert.Equal(3, job.Runs);
     }
 
     [Fact]
