@@ -60,6 +60,7 @@ function Table({ t, values }: Parameters<Example>[0]) {
     <Tables.SimpleTable label={t('أحدث الطلبات', 'Latest orders')} hasCaption columns={columnsOf(t)} rows={orders} rowId={idOf} rowName={idOf} pinFirst
       view={values['view'] as Tables.TableView} density={values['density'] as 'compact'} striped={Boolean(values['striped'])}
       {...(values['boxes'] ? { selected, onSelect: setSelected } : {})}
+      /* oxlint-disable react/no-unstable-nested-components -- functions that return a part of a row, not components */
       details={values['details'] ? {
         load: order => linesOf(t, order),
         content: (order, lines) => (
@@ -68,6 +69,7 @@ function Table({ t, values }: Parameters<Example>[0]) {
             details={{ content: line => <p>{t(`ملاحظات ${line.product}`, `Notes on ${line.product}`)}</p> }} />
         ),
       } : undefined}
+      /* oxlint-enable react/no-unstable-nested-components */
       rowMenu={one => [{ text: t('حذف', 'Delete'), icon: 'trash', danger: true, onSelect: () => setOrders(now => now.filter(other => other.id !== one.id)) }]}
       totals={{ label: t('إجمالي هذه الصفحة', 'Total of this page'), cells: { amount: <Money value={orders.reduce((sum, one) => sum + one.amount, 0)} /> } }} />
   );
@@ -131,6 +133,15 @@ export const ChosenBar: Sample = ({ t }) => {
   );
 };
 
+/** The words follow what is chosen: rows of this page, of several pages, or every result. */
+export const ChosenBarScopes: Sample = ({ t }) => (
+  <>
+    <Panels.ChosenBar count={3} scope="page" total={42} onAll={() => {}} onNone={() => {}}><L.Button>{t('شحن', 'Ship')}</L.Button></Panels.ChosenBar>
+    <Panels.ChosenBar count={12} scope="several" total={42} onAll={() => {}} onNone={() => {}}><L.Button>{t('شحن', 'Ship')}</L.Button></Panels.ChosenBar>
+    <Panels.ChosenBar count={42} scope="all" total={42} onNone={() => {}}><L.Button>{t('شحن', 'Ship')}</L.Button></Panels.ChosenBar>
+  </>
+);
+
 export const ChosenProblems: Sample = ({ t }) => {
   const [isOpen, setOpen] = useState(true);
   const problems = [
@@ -171,5 +182,20 @@ export const ExportDialog: Sample = ({ t }) => {
       <L.Button icon="download" onClick={() => setOpen(true)}>{t('تصدير', 'Export')}</L.Button>
       <Panels.ExportDialog open={isOpen} rows={{ chosen: 3, page: 25, all: 830 }} columns={columns} shown={['code', 'customer', 'total']} canTotal most={20_000} onExport={save} onClose={() => setOpen(false)} />
     </>
+  );
+};
+
+export const ExportButton: Sample = ({ t }) => {
+  const props = () => ({
+    rows: { page: 25, all: 830 },
+    columns: [{ id: 'code', title: t('الطلب', 'Order') }, { id: 'total', title: t('الإجمالي', 'Total') }],
+    shown: ['code', 'total'],
+    onExport: async () => { showToast(t('الملف جاهز', 'The file is ready')); },
+  });
+  return (
+    <L.ButtonGroup label={t('التصدير', 'Export')}>
+      <Panels.ExportButton props={props} />
+      <Panels.ExportButton props={props} iconOnly />
+    </L.ButtonGroup>
   );
 };

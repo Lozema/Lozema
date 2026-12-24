@@ -60,5 +60,6 @@ export const groups = [
     { name: 'RowMenu', ar: 'قائمة الزر الأيمن', en: 'Context menu', use: { ar: 'إجراءات الصف عند موضع الضغط بالزر الأيمن أو الضغط المطوّل.', en: 'The actions of a row where it was pressed with the right button or held.' }, ids: 'LZ-OVL-05', covers: ['LZ-OVL-05'], words: 'right click long press actions زر أيمن', tall: true, uses: ['MenuButton'] },
     { name: 'ExportDialog', ar: 'نافذة التصدير', en: 'Export dialog', use: { ar: 'اختيار صفوف الملف وأعمدته ونوعه قبل تنزيله.', en: 'Choose the rows, columns and type of a file before it is downloaded.' }, ids: 'LZ-GRD-20', covers: ['LZ-GRD-20'], words: 'csv excel xlsx download report ملف تنزيل', tall: true, uses: ['Button', 'Checkbox', 'Dialog', 'RadioGroup'],
       permissions: ['يقرر الخادم ما في الملف: السجلات والأعمدة التي يحق للقارئ رؤيتها فقط، ولو طلب غيرها.', 'The server decides what is in the file: only records and columns that the reader may see, whatever was asked for.'] },
+    { name: 'ExportButton', ar: 'زر التصدير', en: 'Export button', use: { ar: 'الزر الذي يفتح نافذة التصدير بما تعرضه القائمة في تلك اللحظة.', en: 'The button that opens the export dialog with what the list shows at that moment.' }, ids: 'LZ-GRD-20', covers: ['LZ-GRD-20'], words: 'csv excel download تنزيل', tall: true, uses: ['Button', 'IconButton', 'ExportDialog'] },
   ] },
 ];

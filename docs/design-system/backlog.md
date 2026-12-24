@@ -8,8 +8,8 @@ Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 bui
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 35 | 78 |
-| Tested | 31 | 74 |
+| Implemented | 44 | 78 |
+| Tested | 39 | 73 |
 | Merged | 0 | 78 |
 | On staging | 0 | 67 |
 | Verified on staging | 0 | 67 |
@@ -101,14 +101,18 @@ Stream: Data grid and Kanban. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-07.1** Simple table | Reusable, from data and columns, with its own page | · | · | · | · | · | – |
-| **DS-07.2** Expandable rows | Lazy, loading, empty, error, keyboard, nested | · | · | · | · | · | – |
-| **DS-07.3** Column chooser and pinning by the person | Works by keyboard and is remembered | · | · | · | · | · | – |
-| **DS-07.4** List and card switch on wide screens | The choice is remembered | · | · | · | · | · | – |
-| **DS-07.5** Export dialog | Rows, columns, format, summaries; rights are checked on the server | · | · | · | · | · | – |
-| **DS-07.6** Chosen rows, bulk bar and totals as reusable parts | Used by at least one real page | · | · | · | · | · | – |
-| **DS-07.7** Grid section and grid playground in the library | The real grid with small and large invented data | · | · | · | · | · | – |
-| **DS-07.8** Measured limits | Speed and memory with large data, written down | · | · | · | · | · | – |
+| **DS-07.1** Simple table | Reusable, from data and columns, with its own page | ✓ | ✓ | · | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.2** Expandable rows | Lazy, loading, empty, error, keyboard, nested | ✓ | ✓ | · | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.3** Column chooser and pinning by the person | Works by keyboard and is remembered | ✓ | ✓ | · | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.4** List and card switch on wide screens | The choice is remembered | ✓ | ✓ | · | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.5** Export dialog | Rows, columns, format, summaries; rights are checked on the server | ✓ | ✓ | · | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.6** Chosen rows, bulk bar and totals as reusable parts | Used by at least one real page | ✓ | ✓ | · | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.7** Grid section and grid playground in the library | The real grid with small and large invented data | ✓ | ✓ | · | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.8** Measured limits | Speed and memory with large data, written down | ✓ | – | · | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+
+- DS-07.6: Shift with the arrows in the main grid.
+- DS-07.6: Totals reached with the arrow keys.
+- DS-07.8: Phones, Firefox and WebKit, and more than 100,000 rows.
 
 ## DS-08 Missing reusable components
 
@@ -158,13 +162,14 @@ Stream: Library site. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-12.1** Kanban board | Drag, keyboard, columns, cards, order, lanes, limits, phone, both directions<br>The task board uses it | · | · | · | · | · | – |
+| **DS-12.1** Kanban board | Drag, keyboard, columns, cards, order, lanes, limits, phone, both directions<br>The task board uses it | ✓ | ✓ | · | · | · | [#203](https://github.com/Lozema/Lozema/pull/203), [#199](https://github.com/Lozema/Lozema/pull/199) |
 | **DS-12.2** Rating | Half steps, read-only, keyboard | ✓ | ✓ | · | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 | **DS-12.3** Signature pad | Says that it proves no identity | ✓ | ✓ | · | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 | **DS-12.4** Image carousel | Stops by itself for reduced motion | ✓ | ✓ | · | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 | **DS-12.5** Map | Works without a paid key; the provider can be changed | ✓ | ✓ | · | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 | **DS-12.6** Footer | In the frame of the application | ✓ | ✓ | · | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 
+- DS-12.1: The task board that uses it comes with pull request 199.
 - DS-12.6: The frame of the application does not use it yet.
 
 ## DS-13 Administrative page patterns

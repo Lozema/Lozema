@@ -1,6 +1,8 @@
 /* A few rows from data and columns, as a table or as cards, and the pages of a list. In lozema-simple-table.css. */
 .lz-table {
   --lz-table-pad: var(--lozema-space-1);
+  /* What only a screen reader reads stands outside the flow. Without this it would widen the page and not the box. */
+  position: relative;
   overflow: auto;
   border: 1px solid var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);

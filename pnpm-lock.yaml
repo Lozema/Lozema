@@ -53,6 +53,7 @@ importers:
       '@lozema/react':
         specifier: workspace:*
         version: link:../../src/Lozema.React
+    devDependencies:
       '@serenity-is/corelib':
         specifier: 10.19.0
         version: 10.19.0

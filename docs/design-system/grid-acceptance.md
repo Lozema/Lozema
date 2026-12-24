@@ -1,0 +1,30 @@
+# The data grid against its specification
+
+Each acceptance line of [data-grid.md](../../study/v1/results/component-specs/data-grid.md), looked at on 2026-12-24. "Met" names the test that shows it. What is not met stands below in the same words as in [study/v2/entries.mjs](../../study/v2/entries.mjs).
+
+| Entry | Acceptance line | State | Shown by |
+| --- | --- | --- | --- |
+| LZ-GRD-01 Data grid | 10 columns and 500 rows work by keyboard; only the grid scrolls sideways | Met | `tests/browser/grid-parts.test.ts`, both directions. The first run of this test found that in Arabic the End key lost the focus; repaired in `src/Lozema.Bridge/grid/reach.ts` |
+| LZ-GRD-02 Simple table | scrolls inside its own box at 390 | Met | `tests/browser/simple-table.test.ts` |
+| LZ-GRD-03 Pagination | deleting the last row of the last page goes back one page | Met | `tests/browser/grid-parts.test.ts` for the grid (it was not met before), `simple-table.test.ts` for `Pager` |
+| LZ-GRD-04 Quick search | a slow old answer never replaces a newer one | Met | `tests/browser/grid-parts.test.ts` |
+| LZ-GRD-05 Quick filters | filters are kept in the address and restored by Back | Met | `tests/app/findings.test.ts`, F-003. A changed filter replaces the address, so Back leaves the list and does not step through the filters |
+| LZ-GRD-06, 07, 12, 13 | no line of their own in the specification | - | `tests/browser/grid-tools.test.ts` |
+| LZ-GRD-08 Row selection | says clearly if only this page or all results are chosen | Met | `tests/browser/grid-panels.test.ts` |
+| LZ-GRD-09 Bulk action bar | partial failure lists which records failed and why | Met | `tests/browser/grid-panels.test.ts` |
+| LZ-GRD-10 Column picker | settings are kept per user | Met | `tests/app/list-panels.test.ts` |
+| LZ-GRD-11 Column resize and pin | dragging outward widens in both directions | Met | `tests/browser/grid-parts.test.ts` |
+| LZ-GRD-14 Summary row | says whether the total covers the page or all results | Met | `tests/browser/grid-parts.test.ts` |
+| LZ-GRD-15 Expandable row | row stays open after a refresh | Met | `tests/browser/grid-parts.test.ts` |
+| LZ-GRD-16, 17, 18, 19, 21 | no line of their own in the specification | - | `grid-rows`, `pivot-table` and `grid-import` in `tests/browser` |
+| LZ-GRD-20 Export dialog | exports only what the user may see; formulas in text are neutralized | Met | `tests/dotnet/Lozema.Admin.Tests/ExportTests.cs` |
+| LZ-GRD-22 Card view | sort, filter and selection carry over from the grid | Met | `tests/browser/grid-parts.test.ts` |
+
+## Not met, or not proven
+
+- **LZ-GRD-08, keyboard line:** "Shift with arrows extends". The simple table does it. In the main grid a row is chosen from its box with Space, and Shift with the arrows does nothing.
+- **LZ-GRD-14, keyboard line:** "reached by arrow keys after the last row". The keys end at the last row. A screen reader reads the totals as text below the rows.
+- **LZ-GRD-09, keyboard line:** "Tab after the grid header". The bar stands above the list, so it comes before the header. Escape clears, as asked.
+- **LZ-GRD-01:** with an order of several columns only the first is announced as sorted, because the standard allows one. Choosing exactly one row is a part of the framework and has no test here.
+- **Findings F-004, F-036 and F-038** stay open.
+- **Speed:** what was measured, and what was not, stands in [grid-limits.md](grid-limits.md).

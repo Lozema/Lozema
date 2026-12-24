@@ -4,7 +4,7 @@ import { formatMoney } from '@lozema/core';
 import { Badge, Button, EmptyState, showToast, useReader } from '@lozema/react';
 import { Kanban as Board, moveItem, type KanbanColumn, type KanbanMove, type KanbanSpot } from '@lozema/react/kanban';
 import { useState } from 'react';
-import type { Example } from '../../samples';
+import type { Example, Sample } from '../../samples';
 // oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
 import '../../../../../src/Lozema.Core/components/kanban/kanban.css';
 
@@ -61,3 +61,15 @@ function Supplies({ t, values }: Parameters<Example>[0]) {
   );
 }
 export const Kanban: Example = ({ t, values }) => <main><h1 className="lz-sr">{t('طلبات الموردين', 'Supplier orders')}</h1><Supplies key={JSON.stringify(values)} t={t} values={values} /></main>;
+
+/** The names of the columns are headings. Their level follows the page around the board. */
+export const KanbanLevels: Sample = ({ t }) => {
+  const board = { columns: [{ id: 'open', title: t('مفتوح', 'Open') }], items: ['PO-101'], itemId: (one: string) => one, itemTitle: (one: string) => one, itemPlace: () => ({ column: 'open' }) };
+  return (
+    <>
+      <Board {...board} label={t('لوحة هي الصفحة كلها', 'A board that is the whole page')} level={2} />
+      <Board {...board} label={t('لوحة في قسم', 'A board in a section')} level={3} />
+      <Board {...board} label={t('لوحة في بطاقة', 'A board in a card')} level={4} />
+    </>
+  );
+};

@@ -225,6 +225,7 @@ export class CategoriesGrid extends EntityGrid<Category, { t: Words; language: L
   protected override afterInit() {
     super.afterInit();
     const { categories, isClosed } = this.options;
+    // oxlint-disable-next-line no-new -- the framework's way to join a tree to a list
     new TreeGridMixin<Category>({ grid: this, getParentId: item => item.parent, toggleField: 'name', initialCollapse: () => isClosed });
     adaptTree(this);
     this.view.addData!({ Entities: categories, TotalCount: categories.length, Skip: 0, Take: 0 });

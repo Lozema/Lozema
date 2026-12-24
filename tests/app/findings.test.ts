@@ -71,6 +71,11 @@ describe.each(LANGUAGES)('%s', lang => {
     await page.reload();
     await settle(page);
     expect(await page.locator('#filters select').nth(2).inputValue()).toBe('Sales.Category');
+    /* Another page and Back again (LZ-GRD-05). */
+    await page.goto('/products');
+    await page.goBack();
+    await settle(page);
+    expect(await page.locator('#filters select').nth(2).inputValue()).toBe('Sales.Category');
     await page.getByRole('button', { name: rtl ? 'مسح التصفية' : 'Clear filters' }).click();
     await expect.poll(() => new URL(page.url()).search).toBe('');
     await expect.poll(total).toBeGreaterThan(both);

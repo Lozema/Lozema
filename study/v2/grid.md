@@ -6,17 +6,17 @@ Every feature that the owner named on 2026-12-24. "On a real page" means that a 
 
 | State | Number |
 | --- | --- |
-| On a real page | 28 |
+| On a real page | 45 |
 | Built, on no page | 2 |
-| Partly built | 14 |
-| Not built | 4 |
+| Partly built | 1 |
+| Not built | 0 |
 | Together | 48 |
 
 | Feature | Entry | State | Where | DevExtreme option | Ant Design option | To know |
 | --- | --- | --- | --- | --- | --- | --- |
 | Main data grid<br>الجدول الرئيسي | LZ-GRD-01 | On a real page | [list-grid.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/list-grid.ts) | DataGrid | Table | – |
-| Reusable simple table<br>جدول بسيط | LZ-GRD-02 | Not built | – | DataGrid | Table | – |
-| Local data<br>بيانات محلية | LZ-GRD-01 | Built, on no page | [grid.test.ts](https://github.com/Lozema/Lozema/tree/develop/tests/browser/grid.test.ts) | dataSource | dataSource | Shown in tests only |
+| Reusable simple table<br>جدول بسيط | LZ-GRD-02 | On a real page | [SimpleTable.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/simple-table/SimpleTable.tsx) | DataGrid | Table | – |
+| Local data<br>بيانات محلية | LZ-GRD-01 | Built, on no page | [grids.ts](https://github.com/Lozema/Lozema/tree/develop/docs/library/site/groups/grid/grids.ts) | dataSource | dataSource | In the library, up to 100,000 rows. Every list of the application asks the server |
 | Server-side data<br>بيانات من الخادم | LZ-GRD-01 | On a real page | [list-grid.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/list-grid.ts) | remoteOperations | onChange | – |
 | Sorting<br>الترتيب | LZ-GRD-01 | On a real page | [accessibility.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/grid/accessibility.ts) | sorting | sorter | – |
 | Multi-column sorting<br>الترتيب بعدة أعمدة | LZ-GRD-01 | On a real page | [accessibility.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/grid/accessibility.ts) | sorting.mode | sorter.multiple | With Shift. Only the first column is announced as sorted, because ARIA allows one |
@@ -27,39 +27,39 @@ Every feature that the owner named on 2026-12-24. "On a real page" means that a 
 | Search<br>البحث | LZ-GRD-04 | On a real page | [FilterBar.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/filters/FilterBar.tsx) | searchPanel | – | – |
 | Pages<br>ترقيم الصفحات | LZ-GRD-03 | On a real page | [list-grid.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/list-grid.ts) | pager | pagination | – |
 | Rows on a page<br>عدد الصفوف في الصفحة | LZ-GRD-03 | On a real page | [list-grid.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/list-grid.ts) | pager.allowedPageSizes | pagination.pageSizeOptions | – |
-| Choosing rows<br>اختيار الصفوف | LZ-GRD-08 | Partly built | [ProductsGrid.tsx](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Modules/Sales/Products/ProductsGrid.tsx) | selection | rowSelection | Written for the products page, not reusable |
-| Select all<br>اختيار الكل | LZ-GRD-08 | Partly built | [ProductsGrid.tsx](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Modules/Sales/Products/ProductsGrid.tsx) | selection.allowSelectAll | rowSelection.selections | All results of a filter, not only the page, has to be offered and said |
-| Bulk actions<br>إجراءات جماعية | LZ-GRD-09 | Partly built | [ChosenProducts.tsx](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Modules/Sales/Products/ChosenProducts.tsx) | – | – | Written for the products page, not reusable |
-| Column chooser<br>اختيار الأعمدة | LZ-GRD-10 | Partly built | [dialogs.css](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/theme/dialogs.css) | columnChooser | – | Look only |
-| Column width<br>عرض العمود | LZ-GRD-11 | Partly built | [grid](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/grid) | allowColumnResizing | – | Mouse only |
-| Column order<br>ترتيب الأعمدة | LZ-GRD-10 | Partly built | [grid](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/grid) | allowColumnReordering | – | Mouse only |
-| Column pinning by the user<br>تثبيت الأعمدة | LZ-GRD-11 | Partly built | [grid.test.ts](https://github.com/Lozema/Lozema/tree/develop/tests/browser/grid.test.ts) | columnFixing | fixed | Only the programmer can pin |
+| Choosing rows<br>اختيار الصفوف | LZ-GRD-08 | Partly built | [ChosenBar.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/ChosenBar.tsx) | selection | rowSelection | Shift with the arrows chooses more rows in the simple table, not in the main grid |
+| Select all<br>اختيار الكل | LZ-GRD-08 | On a real page | [ChosenBar.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/ChosenBar.tsx) | selection.allowSelectAll | rowSelection.selections | Up to 1,000 results at once |
+| Bulk actions<br>إجراءات جماعية | LZ-GRD-09 | On a real page | [ChosenBar.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/ChosenBar.tsx) | – | – | – |
+| Column chooser<br>اختيار الأعمدة | LZ-GRD-10 | On a real page | [ColumnChooser.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/ColumnChooser.tsx) | columnChooser | – | – |
+| Column width<br>عرض العمود | LZ-GRD-11 | On a real page | [columns.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/columns.ts) | allowColumnResizing | – | – |
+| Column order<br>ترتيب الأعمدة | LZ-GRD-10 | On a real page | [columns.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/columns.ts) | allowColumnReordering | – | – |
+| Column pinning by the user<br>تثبيت الأعمدة | LZ-GRD-11 | On a real page | [columns.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/columns.ts) | columnFixing | fixed | At the start of the row only |
 | Header stays in view<br>رأس ثابت | LZ-GRD-01 | On a real page | [findings.test.ts](https://github.com/Lozema/Lozema/tree/develop/tests/app/findings.test.ts) | scrolling | sticky | Finding F-004 |
 | Grouping<br>التجميع | LZ-GRD-13 | On a real page | [GroupingBar.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/GroupingBar.tsx) | groupPanel | – | The rows of a group are those of the loaded page |
-| Totals of a group<br>إجمالي المجموعة | LZ-GRD-14 | Partly built | [groups.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/grid/groups.ts) | summary.groupItems | – | The page can write a sum into the line of a group; there is no ready one |
-| Grand totals<br>الإجمالي العام | LZ-GRD-14 | Partly built | [OrdersGrid.tsx](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Modules/Sales/Orders/OrdersGrid.tsx) | summary.totalItems | summary | On the orders page, not reusable |
-| Expandable detail rows<br>صف تتفتح تفاصيله | LZ-GRD-15 | Not built | – | masterDetail | expandable | – |
-| Master and detail<br>سجل رئيسي وتفاصيله | LZ-GRD-15, LZ-ADM-04 | Partly built | [RecordPanel.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/overlays/RecordPanel.tsx) | masterDetail | expandable | As a split view beside the list only |
+| Totals of a group<br>إجمالي المجموعة | LZ-GRD-14 | On a real page | [totals.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/totals.ts) | summary.groupItems | – | Of the rows on the loaded page. Sums only |
+| Grand totals<br>الإجمالي العام | LZ-GRD-14 | On a real page | [totals.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/totals.ts) | summary.totalItems | summary | Sums only. The arrow keys do not reach them |
+| Expandable detail rows<br>صف تتفتح تفاصيله | LZ-GRD-15 | On a real page | [details.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/details.ts) | masterDetail | expandable | – |
+| Master and detail<br>سجل رئيسي وتفاصيله | LZ-GRD-15, LZ-ADM-04 | On a real page | [details.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/details.ts) | masterDetail | expandable | Below the row, or beside the list as a split view |
 | Editing cells<br>تعديل الخلايا | LZ-GRD-16 | On a real page | [edit.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/edit.ts) | editing | – | – |
 | Checking values<br>فحص القيم | LZ-GRD-16 | On a real page | [edit.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/edit.ts) | editing | – | – |
 | Saving many changes at once<br>حفظ عدة تغييرات معًا | LZ-GRD-16 | On a real page | [changes.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/changes.ts) | editing.mode | – | – |
 | Row actions<br>إجراءات الصف | LZ-ACT-10 | On a real page | [RowActions.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/actions/RowActions.tsx) | columns.buttons | – | – |
-| Context menu<br>قائمة الزر الأيمن | LZ-OVL-05 | Not built | – | onContextMenuPreparing | onRow | The row menu has the same actions |
+| Context menu<br>قائمة الزر الأيمن | LZ-OVL-05 | On a real page | [menu.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/menu.ts) | onContextMenuPreparing | onRow | On the products page. Other lists have the menu button of the row |
 | Virtual scrolling<br>تمرير القوائم الطويلة | LZ-GRD-17 | On a real page | [endless.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/endless.ts) | scrolling.mode | virtual | – |
 | Loading while scrolling<br>التحميل أثناء التمرير | LZ-GRD-17 | On a real page | [endless.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/endless.ts) | scrolling.mode | – | – |
 | Tree grid<br>جدول شجري | LZ-GRD-18 | Built, on no page | [tree.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/tree.ts) | TreeList | expandable | – |
 | Pivot table<br>جدول محوري | LZ-GRD-19 | On a real page | [PivotTable.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/pivot-table/PivotTable.tsx) | PivotGrid | – | – |
-| Card view<br>عرض البطاقات | LZ-GRD-22 | Partly built | [list-grid.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/list-grid.ts) | CardView | – | On phones only |
-| Switch between list and cards<br>التبديل بين القائمة والبطاقات | LZ-GRD-22 | Not built | – | – | – | – |
+| Card view<br>عرض البطاقات | LZ-GRD-22 | On a real page | [cards.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/cards.ts) | CardView | – | – |
+| Switch between list and cards<br>التبديل بين القائمة والبطاقات | LZ-GRD-22 | On a real page | [ViewSwitch.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/ViewSwitch.tsx) | – | – | – |
 | Saved views<br>طرق عرض محفوظة | LZ-GRD-12 | On a real page | [SavedViews.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/SavedViews.tsx) | stateStoring | – | – |
-| Choices kept for the person<br>تفضيلات المستخدم | LZ-GRD-10, LZ-GRD-12 | Partly built | [Preferences.cs](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Modules/Settings/Preferences.cs) | stateStoring | – | Density and layout are kept; columns are not |
+| Choices kept for the person<br>تفضيلات المستخدم | LZ-GRD-10, LZ-GRD-12 | On a real page | [SavedViews.cs](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Modules/Settings/SavedViews.cs) | stateStoring | – | – |
 | Density<br>كثافة الصفوف | LZ-GRD-01 | On a real page | [row-height.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/grid/row-height.ts) | – | size | Finding F-038 |
-| Export dialog<br>نافذة التصدير | LZ-GRD-20 | Partly built | [ExportMenu.tsx](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Modules/Shared/ExportMenu.tsx) | export | – | A menu without choices |
+| Export dialog<br>نافذة التصدير | LZ-GRD-20 | On a real page | [ExportDialog.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/ExportDialog.tsx) | export | – | – |
 | CSV and Excel files<br>ملفات CSV وExcel | LZ-GRD-20 | On a real page | [sendFile.ts](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Modules/Shared/sendFile.ts) | export.formats | – | – |
 | Print view<br>الطباعة | LZ-FND-10 | On a real page | [print.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/grid/print.ts) | – | – | – |
 | Loading state<br>حالة التحميل | LZ-GRD-01 | On a real page | [list-grid.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/list-grid.ts) | loadPanel | loading | – |
 | Empty state<br>حالة الخلو | LZ-GRD-01 | On a real page | [list-grid.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/list-grid.ts) | noDataText | locale | – |
-| Error state<br>حالة الخطأ | LZ-GRD-01 | Partly built | [endless.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/endless.ts) | errorRowEnabled | – | Long lists have a button to ask again. Lists with pages only say it in the line of the pages |
+| Error state<br>حالة الخطأ | LZ-GRD-01 | On a real page | [problem.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/problem.ts) | errorRowEnabled | – | – |
 | Phone layout<br>شكل الهاتف | LZ-GRD-22 | On a real page | [list-grid.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/list-grid.ts) | columnHidingEnabled | responsive | – |
 | Right to left<br>من اليمين إلى اليسار | LZ-GRD-01 | On a real page | [accessibility.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/grid/accessibility.ts) | rtlEnabled | – | – |
 

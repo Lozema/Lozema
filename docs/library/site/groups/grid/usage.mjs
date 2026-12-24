@@ -5,7 +5,6 @@ const more = ['Shift+Enter', 'يضيف عمودًا آخر إلى الترتيب
 const escape = ['Escape', 'يغلق المفتوح ويعيد التركيز إلى ما فتحه.', 'Closes what is open and gives the focus back to what opened it.'];
 const arrows = ['up down next prev', 'ينتقل من خلية إلى خلية، حين تكون الخلايا قابلة للتنقل.', 'Goes from cell to cell, where cells can be moved through.'];
 const cards = ['تحت 768 بكسل يصير كل صف بطاقة، ولا تمرير جانبي للصفحة. ويُحدَّد ذلك عند فتح الصفحة.', 'Below 768 pixels each row is a card, and the page does not scroll sideways. This is decided when the page opens.'];
-const drawn = ['لا يُرسم إلا الظاهر من الصفوف، مهما كان عددها.', 'Only the rows in sight are drawn, however many there are.'];
 const none = ['لم يُنشر إصدار بعد، فلا تغييرات تُذكر.', 'No version has been released yet, so there are no changes to list.'];
 const noServer = { csharp: ['لا شيء منه في الخادم.', 'Nothing of it is on the server.'] };
 const onlyReact = { serenity: ['لا يحتاج إلى إطار الإدارة. وربطه بقائمة الإطار في صفحة `DataGrid`.', 'It does not need the admin framework. How it is joined to a list of the framework stands on the page `DataGrid`.'], html: ['العلامات يصنعها المكوّن.', 'The component makes the markup.'], methods: ['لا دوال له. كل شيء من الخصائص.', 'It has no methods. Everything comes from the properties.'] };
@@ -245,5 +244,17 @@ export const usage = {
     near: 'ImportDialog DataGrid ColumnChooser',
     hasServer: true,
     omit: { serenity: ['كيف تسأل القائمة عن أعمدتها وصفوفها: صفحة `DataGrid`.', 'How a list is asked for its columns and rows: the page `DataGrid`.'] },
+  }),  ExportButton: part({
+    when: ['في شريط أدوات القائمة، حين يكفي زر واحد يفتح نافذة التصدير.', 'In the bar of a list, when one button that opens the export dialog is enough.'],
+    not: ['إذا كان التصدير بندًا في قائمة إجراءات فافتح `ExportDialog` بنفسك.', 'When the export is an entry of a menu, open `ExportDialog` yourself.'],
+    anatomy: [['button', 'الزر، نصًا أو أيقونة فقط.', 'The button, as text or as an icon only.'], ['dialog', 'النافذة، بخصائص تُسأل عنها لحظة الضغط.', 'The dialog, with properties that are asked for at the press.']],
+    keys: [['Enter Space', 'يفتح النافذة.', 'Opens the dialog.'], ['Escape', 'يغلقها ويعيد التركيز إلى الزر.', 'Closes it and gives the focus back to the button.']],
+    reader: ['زر باسمه، ويُقال إنه يفتح نافذة.', 'A button with a name, and it is said that it opens a dialog.'],
+    arabic: ['الاسم والنافذة بلغة القارئ دون نصوص منك.', 'Name and dialog are in the language of the reader without texts of yours.'],
+    responsive: ['استخدم الأيقونة وحدها حيث يضيق الشريط.', 'Use the icon alone where the bar is narrow.'],
+    performance: ['لا يُحسب شيء قبل الضغط.', 'Nothing is counted before the press.'],
+    right: [['أعطِ الدالة ما تعرضه القائمة الآن: المختار والصفحة والأعمدة الظاهرة.', 'Let the function return what the list shows now: the chosen rows, the page, the columns in sight.']],
+    wrong: [['لا تعرضه لمن لا يحق له التصدير، ثم ترفض.', 'Do not offer it to somebody who may not export, only to refuse.']],
+    near: 'ExportDialog ColumnChooser ViewSwitch',
   }),
 };

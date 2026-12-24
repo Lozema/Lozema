@@ -9,8 +9,10 @@ const member = (address, start) => {
   let at = lines.findIndex(line => line.includes(start));
   if (at < 0) throw new Error(`examples/Lozema.Admin/${address} has no ${start}`);
   let end = at;
-  while (!/^ {4}\}$|;$/.test(lines[end]) || (/;$/.test(lines[end]) && !/^ {4,8}\S/.test(lines[end]))) end += 1;
-  if (lines[at + 1]?.startsWith('    {') || lines.slice(at, end + 1).some(line => line === '    {')) while (lines[end] !== '    }') end += 1;
+  /* One with a body ends at its brace, a short one at its semicolon. */
+  const hasBody = lines.slice(at + 1, at + 12).findIndex(line => line === '    {');
+  const isOver = hasBody >= 0 && !lines.slice(at, at + 1 + hasBody).some(line => line.endsWith(';')) ? line => line === '    }' : line => line.endsWith(';');
+  while (!isOver(lines[end])) end += 1;
   while (/^ {4}(\[|\/\/)/.test(lines[at - 1])) at -= 1;
   return lines.slice(at, end + 1).map(line => line.replace(/^ {4}/, '')).join('\n');
 };

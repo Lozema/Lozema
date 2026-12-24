@@ -146,7 +146,7 @@ function OrdersList({ t, values, isEndless }: { t: Words; values: Values; isEndl
 }
 
 /** Makes a list of the framework in a place of its own, and ends it with the page. */
-function useList<List extends { destroy: () => void }>(make: (made: typeof import('./grids'), element: HTMLElement) => List, key: string) {
+function useList<List extends { destroy: () => void }>(make: (made: typeof import('./grids'), element: HTMLElement) => List) {
   const place = useRef<HTMLDivElement>(null);
   const start = useEffectEvent(make);
   useEffect(() => {
@@ -155,14 +155,16 @@ function useList<List extends { destroy: () => void }>(make: (made: typeof impor
     const box = place.current!.appendChild(document.createElement('div'));
     void framework().then(made => { if (!isGone) list = start(made, box); });
     return () => { isGone = true; list?.destroy(); box.remove(); };
-  }, [key]);
+  }, []);
   return place;
 }
 
 const productsOf = (t: Words): Product[] => [t('مصباح مكتب', 'Desk lamp'), t('كرسي قابل للطي', 'Folding chair'), t('رف خشبي', 'Wooden shelf'), t('سجادة', 'Carpet'), t('طاولة جانبية', 'Side table'), t('خزانة ملابس', 'Wardrobe')].map((name, at) => ({ id: at + 1, code: `LZ-${at + 101}`, name, price: 120 + at * 85.5, stock: at * 7, status: at % 3 === 2 ? 'draft' : 'active', date: `2026-12-${String(at + 10)}` }));
 
-export function Prices({ t, values }: { t: Words; values: Values }) {
-  const place = useList<ProductsGrid>((made, element) => new made.ProductsGrid({ element, t, language: languageOf(t), products: productsOf(t), isLocked: Boolean(values['locked']), hasFailure: values['answer'] === 'failure' }), JSON.stringify(values));
+/* Another choice makes another list. */
+export const Prices = (props: { t: Words; values: Values }) => <PricesList key={JSON.stringify(props.values)} {...props} />;
+function PricesList({ t, values }: { t: Words; values: Values }) {
+  const place = useList<ProductsGrid>((made, element) => new made.ProductsGrid({ element, t, language: languageOf(t), products: productsOf(t), isLocked: Boolean(values['locked']), hasFailure: values['answer'] === 'failure' }));
   return <div className="grid-demo"><h1 className="lz-sr">{t('المنتجات', 'Products')}</h1><div ref={place} className="grid-demo-list" /></div>;
 }
 
@@ -177,7 +179,8 @@ const categoriesOf = (t: Words): Category[] => [
   { id: 8, parent: 6, name: t('مصابيح السقف', 'Ceiling lamps'), products: 55 },
   { id: 9, name: t('السجاد', 'Carpets'), products: 18 },
 ];
-export function Categories({ t, values }: { t: Words; values: Values }) {
-  const place = useList<CategoriesGrid>((made, element) => new made.CategoriesGrid({ element, t, language: languageOf(t), categories: categoriesOf(t), isClosed: Boolean(values['closed']), hasKeys: Boolean(values['cells']) }), JSON.stringify(values));
+export const Categories = (props: { t: Words; values: Values }) => <CategoriesList key={JSON.stringify(props.values)} {...props} />;
+function CategoriesList({ t, values }: { t: Words; values: Values }) {
+  const place = useList<CategoriesGrid>((made, element) => new made.CategoriesGrid({ element, t, language: languageOf(t), categories: categoriesOf(t), isClosed: Boolean(values['closed']), hasKeys: Boolean(values['cells']) }));
   return <div className="grid-demo"><h1 className="lz-sr">{t('التصنيفات', 'Categories')}</h1><div ref={place} className="grid-demo-list" /></div>;
 }

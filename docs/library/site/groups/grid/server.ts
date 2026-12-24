@@ -58,7 +58,7 @@ export const found = (orders: readonly Order[], { ContainsText: text = '', Equal
   const rows = orders.filter(order => (!filter['status'] || order.status === filter['status']) && (!words.length || words.every(word => textOf(order).includes(word))));
   if (!sort.length) return rows;
   const fields = sort.map(one => ({ field: one.replace(/ desc$/i, '') as keyof Order, sign: / desc$/i.test(one) ? -1 : 1 }));
-  return rows.sort((a, b) => {
+  return rows.toSorted((a, b) => {
     for (const { field, sign } of fields) if (a[field] !== b[field]) return a[field] > b[field] ? sign : -sign;
     return 0;
   });
