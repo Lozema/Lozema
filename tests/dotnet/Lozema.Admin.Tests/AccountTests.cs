@@ -22,7 +22,7 @@ public sealed partial class AccountTests(AdminServer server)
     {
         using var browser = server.Browser();
         using var answer = await AdminServer.SignInAsync(browser, AdminServer.Administrator, AdminServer.Password);
-        var cookie = Assert.Single(answer.Headers.GetValues("Set-Cookie"), c => c.StartsWith("lozema-session=", StringComparison.Ordinal));
+        var cookie = Assert.Single(answer.Headers.GetValues("Set-Cookie"), c => c.StartsWith("__Host-lozema-session=", StringComparison.Ordinal));
         Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("samesite=lax", cookie, StringComparison.OrdinalIgnoreCase);
@@ -179,7 +179,7 @@ public sealed partial class AccountTests(AdminServer server)
     private async Task<HttpClient> CopyAsync(HttpClient browser, string username, string password)
     {
         using var answer = await AdminServer.SignInAsync(browser, username, password);
-        var cookie = answer.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("lozema-session=", StringComparison.Ordinal)).Split(';')[0];
+        var cookie = answer.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("__Host-lozema-session=", StringComparison.Ordinal)).Split(';')[0];
         var copy = server.Browser();
         copy.DefaultRequestHeaders.Add("Cookie", cookie);
         return copy;
