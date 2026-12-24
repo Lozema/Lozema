@@ -221,7 +221,7 @@ Page of all projects as list and cards, with folders, filters, views and the arc
   - A project shows progress, dates, manager and open tasks, counted from what the reader sees
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Projects/`
 - **Tests:** `tests/app/tasks-projects.test.ts`, `tests/dotnet/Lozema.Admin.Tests/TaskProjectTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
 - **Evidence:** `TaskProjectTests.cs`: folders, filters and numbers that count what the reader sees, on PostgreSQL 18, 2026-12-24
 - **Limits:** Server side only, the page follows
 
@@ -237,7 +237,7 @@ Overview, tasks, sections, milestones, members and teams, files and activity, in
   - Tags and linked records of a project can be changed
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Projects/`
 - **Tests:** `tests/app/tasks-projects.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
 - **Evidence:** `TaskProjectTests.cs`: linked records and activity, on PostgreSQL 18, 2026-12-24
 - **Limits:** Server side only, the page follows; Files of a project come from stream 5, hours from TM-13
 
@@ -252,7 +252,7 @@ Make a new project from another, put a project away and bring it back, from the 
   - A repeated request makes one copy
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Projects/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskProjectTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
 - **Evidence:** `TaskProjectTests.cs`: copies, also a repeated request and 500 tasks, on PostgreSQL 18, 2026-12-24
 - **Limits:** Server side only, the page follows; A copy takes no files and does not ask for working days
 
@@ -267,7 +267,7 @@ Teams with members and leads, their open work and projects.
   - Somebody without the right sees teams and cannot change them
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Teams/`
 - **Tests:** `tests/app/tasks-teams.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
 - **Evidence:** `TaskProjectTests.cs`: the work of a team, on PostgreSQL 18, 2026-12-24
 - **Limits:** Server side only, the page follows
 
@@ -1060,7 +1060,7 @@ Own names in two languages, order, steps, needed fields and approval, for each p
   - The number of tasks before and after is the same
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Settings/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSettingTests.cs`, `tests/app/tasks-settings.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
 - **Evidence:** `TaskSettingTests.cs`: 7 tests, the number of tasks before and after is the same, on PostgreSQL 18, 2026-12-24
 - **Limits:** Server side only, the page follows
 
@@ -1075,7 +1075,7 @@ Of tasks, projects and checklists.
   - A template never holds what its reader may not see
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Templates/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskTemplateTests.cs`, `tests/app/tasks-templates.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
 - **Evidence:** `TaskTemplateTests.cs`: 5 tests, on PostgreSQL 18, 2026-12-24
 - **Limits:** Server side only, the page follows; Templates of checklists come with TM-08.3
 
@@ -1090,7 +1090,7 @@ Text, number, date, choice, person and yes or no, for a project or everywhere.
   - A value of a wrong kind is refused by the server
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Fields/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskFieldTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
 - **Evidence:** `TaskFieldTests.cs`: 7 tests, on PostgreSQL 18, 2026-12-24
 - **Limits:** Server side only, the page follows; Not in the typed search and not for groups
 
