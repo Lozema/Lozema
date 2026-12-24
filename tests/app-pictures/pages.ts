@@ -33,7 +33,7 @@ const firstRuns = (page: Page) => page.route(/\/services\/jobs\/list$/i, async r
 /** Every page of the application, and the parts of it that open. `{product}`, `{order}` and `{person}` are the first invented records. */
 export const SCENES: Scene[] = [
   { name: 'sign-in', address: '/account/sign-in', person: 'nobody' },
-  { name: 'home', address: '/' },
+  { name: 'module-states', address: '/module-states' },
   { name: 'dashboard', address: '/dashboard' },
   { name: 'products', address: '/products' },
   { name: 'products-comfortable', address: '/products', look: { density: 'comfortable' }, sizes: ['desktop', 'tablet'] },
@@ -75,6 +75,6 @@ export const SCENES: Scene[] = [
   { name: 'password', address: '/account/password' },
   { name: 'not-found', address: '/nothing-here' },
   { name: 'refused', address: '/people', person: 'demo-viewer' },
-  { name: 'menu', address: '/', sizes: ['tablet', 'phone'], act: async page => { await page.locator('[data-lz-toggle-side]').first().click(); await settled(page); } },
+  { name: 'menu', address: '/account/profile', sizes: ['tablet', 'phone'], act: async page => { await page.locator('[data-lz-toggle-side]').first().click(); await settled(page); } },
   { name: 'search', address: '/account/profile', act: async page => { await page.locator('[data-lz-search]:visible').first().click(); await page.locator('dialog[open]').waitFor(); } },
 ];

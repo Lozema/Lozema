@@ -193,7 +193,7 @@ To send one from a module:
 
 ## State of the modules
 
-The first page lists every module as ready, incomplete or not available yet, from `Host/ModuleStates.cs`. Change its line in the pull request that changes the module.
+After signing in people reach the dashboard, or the first page of the menu that they may open (`Host/HomeController.cs`). The page `/module-states` lists every module as ready, incomplete or not available yet, from `Host/ModuleStates.cs`. Change its line in the pull request that changes the module.
 
 ## Rules
 

@@ -54,7 +54,7 @@ public sealed partial class AuditTests(AdminServer server)
         using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
         using var refused = await stranger.GetAsync(new Uri("/audit", UriKind.Relative), TestContext.Current.CancellationToken);
         Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
-        Assert.DoesNotContain("href=\"/audit\"", await stranger.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/audit\"", await stranger.GetStringAsync(new Uri("/account/profile", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
 
         using var connection = server.Services.GetRequiredService<ISqlConnections>().NewByKey("Default");
         var stored = connection.List<AuditEntryRow>(q => q.SelectTableFields().Where(AuditEntryRow.Fields.RecordType.NotIn("Test.TestGoods", "Test.Day", "Test.Values")));
