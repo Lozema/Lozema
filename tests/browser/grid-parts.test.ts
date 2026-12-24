@@ -165,14 +165,15 @@ both('cards, %s', lang => {
     is(await page.locator('.slick-row').first().isVisible()).toBe(false);
     const cards = page.locator('.lz-row-cards > li');
     is(await cards.count()).toBe(20);
-    is(await cards.first().locator('> div').allInnerTexts()).toEqual(['Customer 1', 'Name of code\nLZ-1', 'Name of status\nNew', 'Name of total\n10']);
+    /* Safari draws a new card with the next frame, and until then its text reads as empty. */
+    await is.poll(() => cards.first().locator('> div').allInnerTexts()).toEqual(['Customer 1', 'Name of code\nLZ-1', 'Name of status\nNew', 'Name of total\n10']);
     await page.getByRole('checkbox', { name: `${W[lang].choose} Customer 3`, exact: true }).check();
     is(await get(page, 'selection.getSelectedKeys()')).toEqual(['3']);
     is(await violations(page)).toEqual([]);
 
     await arrange(page, [['code'], ['customer'], ['total'], ['status', false]]);
     await get(page, 'cards.draw()');
-    is(await cards.nth(2).locator('> div').allInnerTexts()).toEqual(['Customer 3', 'Name of code\nLZ-3', 'Name of total\n30']);
+    await is.poll(() => cards.nth(2).locator('> div').allInnerTexts()).toEqual(['Customer 3', 'Name of code\nLZ-3', 'Name of total\n30']);
     /* The next page is made of cards too, and going back finds the choice. */
     await get(page, 'list.view.setPagingOptions({ page: 2 })');
     await page.waitForFunction(() => document.querySelector('.lz-row-cards')!.textContent.includes('Customer 21'));
@@ -241,9 +242,10 @@ both('rows that open, %s', lang => {
     /* Typing in it is no matter of the grid, and what was typed stays while the list scrolls. */
     await detail(page, 1).getByRole('textbox').fill('abc');
     await page.mouse.move(outer.x + 200, outer.y + 200);
-    await page.mouse.wheel(0, 700);
-    await page.waitForFunction(() => !document.querySelector('.lz-detail'));
-    await page.mouse.wheel(0, -900);
+    /* How far one turn of the wheel goes is a matter of the browser. */
+    const turn = async (by: number) => { await page.mouse.wheel(0, by); return page.locator('.lz-detail').count(); };
+    await is.poll(() => turn(700)).toBe(0);
+    await is.poll(() => turn(-900)).toBe(1);
     await detail(page, 1).waitFor();
     is(await detail(page, 1).getByRole('textbox').inputValue()).toBe('abc');
     is(await get(page, 'loads')).toEqual([1]);

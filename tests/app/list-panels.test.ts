@@ -22,7 +22,8 @@ beforeAll(async () => {
 afterAll(async () => { await browser?.close(); });
 
 const headers = (page: Page) => page.locator('.slick-header-column:visible .slick-column-name').evaluateAll(all => all.map(one => one.textContent.trim()).filter(Boolean));
-const ready = async (page: Page) => { await page.locator('.slick-row').first().waitFor({ state: 'attached' }); await page.waitForFunction(() => !document.querySelector('.host-waiting')); };
+/* The rows are there before anybody sees them: the page shows the table together with the tools above it (host.css). Until then a header or a name reads as empty. */
+const ready = (page: Page) => page.locator('.slick-row').first().waitFor();
 const errorsOf = (page: Page) => { const errors: string[] = []; page.on('pageerror', error => errors.push(error.message)); return errors; };
 const lines = (file: string) => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);
 
@@ -51,8 +52,9 @@ describe.each(LANGUAGES)('%s', lang => {
     const card = page.locator('.lz-row-cards > li').first();
     await card.waitFor();
     /* Each part of a card is its own, not the last one of the row again. */
-    const parts = await card.locator('> div').allInnerTexts();
-    expect(new Set(parts.map(part => part.split('\n').at(-1))).size).toBeGreaterThan(3);
+    const partsOf = () => card.locator('> div').allInnerTexts();
+    await expect.poll(async () => new Set((await partsOf()).map(part => part.split('\n').at(-1))).size).toBeGreaterThan(3);
+    const parts = await partsOf();
     expect(parts.join()).not.toContain(w.code);
     await check(page, errors);
     await page.context().close();
@@ -63,7 +65,7 @@ describe.each(LANGUAGES)('%s', lang => {
     await again.getByRole('button', { name: w.columns, exact: true }).click();
     await again.getByRole('button', { name: w.usual }).click();
     await usual;
-    expect(await again.locator('.lz-row-cards > li').first().innerText()).toContain(w.code);
+    await expect.poll(() => again.locator('.lz-row-cards > li').first().innerText()).toContain(w.code);
     const table = again.waitForResponse('**/Settings/SavedView/SetLayout');
     await again.keyboard.press('Escape');
     await again.getByRole('radio').first().check({ force: true });
