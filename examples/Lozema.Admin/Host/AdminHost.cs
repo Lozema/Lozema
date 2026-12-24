@@ -5,6 +5,7 @@ using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
 using Lozema.Admin.Notices;
 using Lozema.Admin.Host.Database;
+using Lozema.Admin.Host.Files;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Host.Jobs;
 using Lozema.Admin.Host.Services;
@@ -161,6 +162,7 @@ public static class AdminHost
         services.AddTransient<ProductImport>();
         services.AddSingleton<ImportFiles>();
         services.AddSingleton<ProductPictures>();
+        services.AddSingleton<IFileScanner, ClamScanner>();
         services.AddSingleton<DashboardFigures>();
         services.AddSingleton<AuditDays>();
         services.AddSingleton<AuditRetention>();
