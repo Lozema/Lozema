@@ -3995,12 +3995,7 @@
   ],
   "demo": [],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Days that cannot be chosen",
-    "ar": "أيام لا يمكن اختيارها"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-DAT-02",
@@ -4380,12 +4375,7 @@
    }
   ],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Line for the present time",
-    "ar": "خط الوقت الحالي"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-DAT-09",
@@ -6053,12 +6043,7 @@
    }
   ],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Records behind a number",
-    "ar": "السجلات وراء الرقم"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-GRD-20",
@@ -8422,12 +8407,7 @@
     "ar": "أعمدة رأسية فقط. الأشرطة الأفقية غير مبنية"
    }
   ],
-  "wanted": [
-   {
-    "en": "Line for a target",
-    "ar": "خط الهدف"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-CHT-03",

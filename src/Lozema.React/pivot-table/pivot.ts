@@ -22,6 +22,12 @@ export interface PivotLine {
   total: number;
   lines: PivotLine[];
 }
+/** One number of the table. A key that is missing counts for all, `null` for records without a value. */
+export interface PivotPlace {
+  /** The values of the row fields: none in the last line, one for a group, two inside it. */
+  rows: readonly (string | null)[];
+  column?: string | null | undefined;
+}
 export interface Pivot {
   columns: { value: string | null; text: string | null }[];
   lines: PivotLine[];
@@ -31,6 +37,14 @@ export interface Pivot {
 
 /* Amounts are added as whole numbers, so that 0.1 and 0.2 make 0.3. */
 const PARTS = 10_000;
+
+const valueOf = (record: PivotRow, id: string) => {
+  const value = record[id];
+  return value === null || value === undefined || value === '' ? null : String(value);
+};
+/** The records behind one number. */
+export const recordsAt = (records: readonly PivotRow[], { rows, column }: PivotLayout, place: PivotPlace): PivotRow[] =>
+  records.filter(record => place.rows.every((value, at) => valueOf(record, rows[at]!) === value) && (place.column === undefined || column === null || valueOf(record, column) === place.column));
 
 const group = (list: readonly PivotRow[], by: (record: PivotRow) => string | null) => {
   const groups = new Map<string | null, PivotRow[]>();
@@ -47,10 +61,6 @@ const group = (list: readonly PivotRow[], by: (record: PivotRow) => string | nul
 export const makePivot = (records: readonly PivotRow[], fields: readonly PivotField[], { rows, column, measure }: PivotLayout, compare: (a: string, b: string) => number, count: string | null = null): Pivot => {
   /* The number that is added up. `null` when each record counts as one. */
   const added = measure ?? count;
-  const valueOf = (record: PivotRow, id: string) => {
-    const value = record[id];
-    return value === null || value === undefined || value === '' ? null : String(value);
-  };
   const headsOf = (list: readonly PivotRow[], id: string) => {
     const options = fields.find(field => field.id === id)?.options ?? [];
     const place = (value: string) => {

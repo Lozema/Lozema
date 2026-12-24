@@ -236,6 +236,15 @@
   padding: 1px;
   container-type: size;
 }
+/* The present time. It lies over the events and lets a press through to them. */
+.lz-hours-today::after {
+  position: absolute;
+  inset-block-start: var(--lz-value);
+  inset-inline: 0;
+  border-block-start: 2px solid var(--lozema-danger-text);
+  content: "";
+  pointer-events: none;
+}
 .lz-hours > div > section > ol .lz-event {
   align-items: flex-start;
   block-size: 100%;
@@ -313,7 +322,8 @@
     border: 0;
     break-inside: avoid;
   }
-  .lz-hours > div > .lz-hours-names {
+  .lz-hours > div > .lz-hours-names,
+  .lz-hours-today::after {
     display: none;
   }
   .lz-hours > div > section > :is(header, ol),

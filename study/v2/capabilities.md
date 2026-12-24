@@ -6,9 +6,19 @@ Read property by property and event by event from the public types of all five s
 
 | Verdict | Number |
 | --- | --- |
-| Will be added | 19 |
+| Built after the comparison | 4 |
+| Will be added | 15 |
 | Useful, not needed yet | 22 |
 | Left out on purpose | 15 |
+
+## Built after the comparison
+
+| Entry | Capability | Why | Seen in |
+| --- | --- | --- | --- |
+| LZ-DAT-01 | **Days that cannot be chosen**<br>أيام لا يمكن اختيارها | Only a first and a last day exist; holidays and days without delivery fall between them<br>يوجد حد أول وأخير فقط، والعطلات وأيام عدم التوصيل تقع بينهما | IBM Carbon: `DatePicker.disable`<br>DevExtreme: `Calendar.disabledDates` |
+| LZ-DAT-08 | **Line for the present time**<br>خط الوقت الحالي | In the week and the day a person looks for "now" first<br>أول ما يبحث عنه المستخدم في عرض الأسبوع واليوم هو الوقت الحالي | DevExtreme: `Scheduler.showCurrentTimeIndicator` |
+| LZ-GRD-19 | **Records behind a number**<br>السجلات وراء الرقم | A sum that looks wrong can only be checked by seeing its records<br>لا يمكن مراجعة مجموع يبدو خاطئًا إلا برؤية سجلاته | DevExtreme: `PivotGrid.onCellClick` |
+| LZ-CHT-02 | **Line for a target**<br>خط الهدف | Sales against a goal is the first question to such a chart<br>مقارنة المبيعات بالهدف هي أول سؤال على هذا الرسم | DevExtreme: `Chart.valueAxis` |
 
 ## Will be added
 
@@ -21,10 +31,7 @@ Read property by property and event by event from the public types of all five s
 | LZ-INP-01 | **Counter of letters**<br>عداد الحروف | The text area has it; names and titles for search engines have limits too<br>موجود في مربع النص الطويل، وللأسماء وعناوين محركات البحث حدود أيضًا | IBM Carbon: `TextInput.enableCounter,maxCount` |
 | LZ-INP-12 | **Download and preview of a file**<br>تنزيل الملف ومعاينته | Files that are saved already have no line of their own; the attachment manager needs it<br>لا يوجد سطر للملفات المحفوظة، ويحتاجه مدير المرفقات | Ant Design: `Upload.onPreview,onDownload` |
 | LZ-INP-12 | **A limit for the number of files**<br>حد لعدد الملفات | The image manager has one, the file upload does not<br>موجود في مدير الصور وغير موجود في رفع الملفات | Ant Design: `Upload.maxCount` |
-| LZ-DAT-01 | **Days that cannot be chosen**<br>أيام لا يمكن اختيارها | Only a first and a last day exist; holidays and days without delivery fall between them<br>يوجد حد أول وأخير فقط، والعطلات وأيام عدم التوصيل تقع بينهما | IBM Carbon: `DatePicker.disable`<br>DevExtreme: `Calendar.disabledDates` |
-| LZ-DAT-08 | **Line for the present time**<br>خط الوقت الحالي | In the week and the day a person looks for "now" first<br>أول ما يبحث عنه المستخدم في عرض الأسبوع واليوم هو الوقت الحالي | DevExtreme: `Scheduler.showCurrentTimeIndicator` |
 | LZ-FRM-01 | **A warning that does not stop saving**<br>تحذير لا يمنع الحفظ | A price below cost is allowed and worth a word; today only errors exist<br>السعر تحت التكلفة مسموح ويستحق تنبيهًا، والموجود الآن أخطاء فقط | Ant Design: `Form.warnings,validateStatus`<br>IBM Carbon: `TextInput.warnText,warn` |
-| LZ-GRD-19 | **Records behind a number**<br>السجلات وراء الرقم | A sum that looks wrong can only be checked by seeing its records<br>لا يمكن مراجعة مجموع يبدو خاطئًا إلا برؤية سجلاته | DevExtreme: `PivotGrid.onCellClick` |
 | LZ-LST-01 | **Card while it loads**<br>بطاقة أثناء التحميل | Parts of the dashboard load one by one and each writes this by itself<br>تُحمّل أجزاء لوحة المعلومات واحدًا بعد آخر ويكتب كل منها ذلك بنفسه | Ant Design: `Card.loading`<br>SAP Fiori: `Card.loading` |
 | LZ-LST-01 | **Picture at the top**<br>صورة أعلى البطاقة | Cards of products in the list and card switch need it<br>تحتاجه بطاقات المنتجات عند التبديل بين القائمة والبطاقات | Ant Design: `Card.cover` |
 | LZ-LST-02 | **Load more, loading and empty**<br>تحميل المزيد والتحميل والخلو | The activity feed has all three, the item list none<br>موجودة كلها في سجل النشاط وغير موجودة في قائمة العناصر | Ant Design: `List.loadMore`<br>SAP Fiori: `List.growing,loading,noDataText`<br>DevExtreme: `List.pageLoadMode,indicateLoading,noDataText` |
@@ -32,7 +39,6 @@ Read property by property and event by event from the public types of all five s
 | LZ-FBK-07 | **Waits a moment before it appears**<br>ينتظر لحظة قبل الظهور | Fast answers make it flash<br>يومض مع الردود السريعة | Ant Design: `Spin.delay`<br>SAP Fiori: `BusyIndicator.delay`<br>Microsoft Fluent UI: `Spinner.delay`<br>DevExtreme: `LoadPanel.delay` |
 | LZ-OVL-01 | **The first field that gets the focus**<br>الحقل الذي يبدأ عنده التركيز | Not always the first field is the one to fill in<br>ليس الحقل الأول دائمًا هو المطلوب ملؤه | SAP Fiori: `Dialog.initialFocus`<br>IBM Carbon: `Modal.selectorPrimaryFocus` |
 | LZ-CHT-01 | **Tile while it loads**<br>بطاقة رقم أثناء التحميل | As with cards<br>كما في البطاقات | Ant Design: `Statistic.loading` |
-| LZ-CHT-02 | **Line for a target**<br>خط الهدف | Sales against a goal is the first question to such a chart<br>مقارنة المبيعات بالهدف هي أول سؤال على هذا الرسم | DevExtreme: `Chart.valueAxis` |
 
 ## Useful, not needed yet
 

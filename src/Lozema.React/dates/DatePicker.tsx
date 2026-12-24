@@ -8,9 +8,9 @@ import { TextInput } from '../fields/TextInput';
 import { useDateSettings, useReader, useTexts } from '../shared/reader';
 import type { CalendarProps } from './Calendar';
 import { CalendarPanel } from './CalendarPanel';
-import { explainDate, isOutside, useDateText, useToday, type DateProblem, type Limits } from './useDates';
+import { dayProblem, explainDate, useDateText, useToday, type DateProblem, type DayLimits } from './useDates';
 
-export interface DateBoxProps extends Limits, AriaAttributes {
+export interface DateBoxProps extends DayLimits, AriaAttributes {
   id?: string | undefined;
   typed: ReturnType<typeof useDateText>;
   value: string | null;
@@ -19,7 +19,7 @@ export interface DateBoxProps extends Limits, AriaAttributes {
 }
 
 /** The field with its calendar, without an error of its own. A range and a moment are built from it. */
-export function DateBox({ typed, value, disabled, range, min, max, ...input }: DateBoxProps) {
+export function DateBox({ typed, value, disabled, range, min, max, closed, ...input }: DateBoxProps) {
   const texts = useTexts();
   const id = useId();
   const button = useRef<HTMLSpanElement>(null);
@@ -62,6 +62,7 @@ export function DateBox({ typed, value, disabled, range, min, max, ...input }: D
           range={range}
           min={min}
           max={max}
+          closed={closed}
           onClose={close}
           onChange={date => {
             typed.set(date);
@@ -73,7 +74,7 @@ export function DateBox({ typed, value, disabled, range, min, max, ...input }: D
   );
 }
 
-export interface DatePickerProps extends Limits, AriaAttributes {
+export interface DatePickerProps extends DayLimits, AriaAttributes {
   id?: string | undefined;
   /** As `2026-12-22`, in every language. */
   value: string | null;
@@ -83,15 +84,16 @@ export interface DatePickerProps extends Limits, AriaAttributes {
 }
 
 /** A date, typed or chosen. */
-export function DatePicker({ value, onChange, disabled, min, max, ...aria }: DatePickerProps) {
+export function DatePicker({ value, onChange, disabled, min, max, closed, ...aria }: DatePickerProps) {
   const reader = useReader();
   const texts = useTexts();
   const { hijri } = useDateSettings();
-  const typed = useDateText(value, { min, max }, onChange);
+  const limits = { min, max, closed };
+  const typed = useDateText(value, limits, onChange);
   /* A date field reads dates only, so there is no other problem. */
-  useOwnError(explainDate(typed.problem === 'notDate' || typed.problem === 'outside' ? typed.problem : null, { min, max }, texts, reader));
+  useOwnError(explainDate(typed.problem as 'notDate' | 'outside' | 'closed' | null, limits, texts, reader, [value]));
   useOwnHint(hijri && value ? texts.hijri.replace('#', formatHijri(value, reader)) : null);
-  return <DateBox {...aria} typed={typed} value={value} disabled={disabled} min={min} max={max} />;
+  return <DateBox {...aria} typed={typed} value={value} disabled={disabled} {...limits} />;
 }
 
 export interface DateRange {
@@ -102,7 +104,7 @@ export interface DatePreset {
   text: string;
   range: { from: string; to: string };
 }
-export interface DateRangePickerProps extends Limits {
+export interface DateRangePickerProps extends DayLimits {
   value: DateRange;
   onChange: (value: DateRange, problem: DateProblem | null) => void;
   /** The most days, both ends included. */
@@ -118,8 +120,9 @@ const LAST_DAYS: CountForms = {
   en: { one: 'Last day', other: 'Last # days' },
 };
 
-const problemOf = ({ from, to }: DateRange, limits: Limits, maxDays = Infinity): DateProblem | null => {
-  if ((from && isOutside(from, limits)) || (to && isOutside(to, limits))) return 'outside';
+const problemOf = ({ from, to }: DateRange, limits: DayLimits, maxDays = Infinity): DateProblem | null => {
+  const wrong = dayProblem(from, limits) ?? dayProblem(to, limits);
+  if (wrong) return wrong;
   if (!from || !to) return from || to ? 'incomplete' : null;
   if (to < from) return 'endFirst';
   return daysBetween(from, to) + 1 > maxDays ? 'tooLong' : null;
@@ -139,7 +142,7 @@ export function DateRangePicker({ value, onChange, maxDays, presets, disabled, .
   const typing = from.problem ?? to.problem;
   const whole = from.isWrong || to.isWrong ? null : problemOf(value, limits, maxDays);
   const problem = typing ?? (hasLeft ? whole : null);
-  useOwnError(problem === 'tooLong' ? texts.rangeTooLong.replace('#', formatNumber(maxDays ?? 0, reader)) : problem === 'incomplete' ? texts.rangeIncomplete : problem === 'notTime' ? null : explainDate(problem, limits, texts, reader));
+  useOwnError(problem === 'tooLong' ? texts.rangeTooLong.replace('#', formatNumber(maxDays ?? 0, reader)) : problem === 'incomplete' ? texts.rangeIncomplete : problem === 'notTime' ? null : explainDate(problem, limits, texts, reader, [value.from, value.to]));
 
   const last = (days: number): DatePreset => ({ text: formatCount(days, LAST_DAYS, reader), range: { from: addDays(today, 1 - days), to: today } });
   const month = `${today.slice(0, 8)}01`;

@@ -310,7 +310,7 @@ export const MultiSelect: Sample = ({ t }) => {
 /* ---------- date and time ---------- */
 export const DatePicker: Sample = ({ t }) => {
   const [day, setDay] = useState<string | null>('2026-12-22');
-  return <L.Field label={t('تاريخ التسليم', 'Delivery date')}><L.DatePicker value={day} onChange={setDay} min="2026-12-05" /></L.Field>;
+  return <L.Field label={t('تاريخ التسليم', 'Delivery date')}><L.DatePicker value={day} onChange={setDay} min="2026-12-05" closed={date => new Date(date).getUTCDay() === 5 && t('لا توصيل يوم الجمعة', 'No delivery on Fridays')} /></L.Field>;
 };
 
 export const DateRangePicker: Sample = ({ t }) => {
@@ -605,7 +605,7 @@ export const KpiTile: Sample = ({ t }) => {
 
 export const LineChart: Sample = ({ t }) => <Charts.LineChart title={t('الطلبات', 'Orders')} summary={t('ارتفعت الطلبات.', 'Orders went up.')} axis={t('اليوم', 'Day')} categories={['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22']} series={[{ id: 'now', name: t('هذا الأسبوع', 'This week'), values: [42, 51, null, 58, 72] }, { id: 'before', name: t('الأسبوع السابق', 'Last week'), values: [38, 40, 45, 44, 50] }]} />;
 
-export const ColumnChart: Sample = ({ t }) => <Charts.ColumnChart stacked title={t('المبيعات حسب الفرع', 'Sales by branch')} summary={t('الرياض هي الأعلى.', 'Riyadh is the highest.')} axis={t('الفرع', 'Branch')} categories={[t('الرياض', 'Riyadh'), t('جدة', 'Jeddah'), t('الدمام', 'Dammam')]} series={[{ id: 'desks', name: t('مكاتب', 'Desks'), values: [120, 90, 60] }, { id: 'chairs', name: t('كراسي', 'Chairs'), values: [80, 70, 45] }]} />;
+export const ColumnChart: Sample = ({ t }) => <Charts.ColumnChart stacked title={t('المبيعات حسب الفرع', 'Sales by branch')} summary={t('الرياض هي الأعلى.', 'Riyadh is the highest.')} axis={t('الفرع', 'Branch')} categories={[t('الرياض', 'Riyadh'), t('جدة', 'Jeddah'), t('الدمام', 'Dammam')]} series={[{ id: 'desks', name: t('مكاتب', 'Desks'), values: [120, 90, 60] }, { id: 'chairs', name: t('كراسي', 'Chairs'), values: [80, 70, 45] }]} target={{ value: 150, text: t('الهدف', 'Goal') }} />;
 
 export const ChartLegend: Sample = ({ t }) => {
   const [hidden, setHidden] = useState('');
@@ -869,6 +869,7 @@ export const PivotTable: Sample = ({ t }) => {
       ]}
       value={layout}
       onChange={setLayout}
+      onOpen={found => L.showToast(`${t('السجلات', 'Records')}: ${found.length}`)}
     />
   );
 };

@@ -25,8 +25,8 @@ const values = async (page: Page) => JSON.parse((await page.locator('[data-test=
 const value = async (page: Page, at: number) => (await values(page))[at];
 const focusedDay = (page: Page) => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.querySelector('.lz-sr')?.textContent ?? '');
 const words = {
-  ar: { delivery: 'تاريخ التسليم', open: 'فتح التقويم', calendar: 'التقويم', next: 'الشهر التالي', today: 'اليوم', dec22: '22 ديسمبر 2026', dec23: '23 ديسمبر 2026', dec16: '16 ديسمبر 2026', dec26: '26 ديسمبر 2026', jan26: '26 يناير 2027', notDate: 'اكتب التاريخ مثل 22/12/2026', outside: 'اختر تاريخًا من 05/12/2026 إلى 28/02/2027', period: 'فترة التقرير', from: 'من تاريخ', to: 'إلى تاريخ', endFirst: 'نهاية الفترة قبل بدايتها', tooLong: 'عدد الأيام المسموحة: 90', ready: 'فترات جاهزة', last7: 'آخر 7 أيام', opening: 'وقت الافتتاح', notTime: 'اكتب الوقت مثل 10:30', meeting: 'موعد الاجتماع', call: 'موعد المكالمة مع برلين', date: 'التاريخ', time: 'الوقت', skipped: 'هذا الوقت غير موجود في هذا اليوم لأن الساعة تُقدَّم فيه', zone: 'المنطقة الزمنية: توقيت وسط أوروبا.', noTime: 'اختر الوقت أيضًا', hijri: 'الموافق 13 رجب 1448 هـ.', ago: ['قبل 5 دقائق', 'أمس', '2 نوفمبر 2026'], morning: '10:30 ص', evening: '9:15 م' },
-  en: { delivery: 'Delivery date', open: 'Open the calendar', calendar: 'Calendar', next: 'Next month', today: 'Today', dec22: '22 December 2026', dec23: '23 December 2026', dec16: '16 December 2026', dec26: '26 December 2026', jan26: '26 January 2027', notDate: 'Enter the date like 22/12/2026', outside: 'Choose a date from 05/12/2026 to 28/02/2027', period: 'Report period', from: 'From', to: 'To', endFirst: 'The period ends before it starts', tooLong: 'Days allowed: 90', ready: 'Ready periods', last7: 'Last 7 days', opening: 'Opening time', notTime: 'Enter the time like 10:30', meeting: 'Meeting time', call: 'Call with Berlin', date: 'Date', time: 'Time', skipped: 'This time does not exist on this day, because the clocks move forward', zone: 'Time zone: Central European Time.', noTime: 'Choose the time too', hijri: '13 Rajab 1448 AH.', ago: ['5 minutes ago', 'yesterday', '2 November 2026'], morning: '10:30 AM', evening: '9:15 PM' },
+  ar: { visit: 'موعد التركيب', noFriday: 'لا تركيب يوم الجمعة', delivery: 'تاريخ التسليم', open: 'فتح التقويم', calendar: 'التقويم', next: 'الشهر التالي', today: 'اليوم', dec22: '22 ديسمبر 2026', dec23: '23 ديسمبر 2026', dec16: '16 ديسمبر 2026', dec26: '26 ديسمبر 2026', jan26: '26 يناير 2027', notDate: 'اكتب التاريخ مثل 22/12/2026', outside: 'اختر تاريخًا من 05/12/2026 إلى 28/02/2027', period: 'فترة التقرير', from: 'من تاريخ', to: 'إلى تاريخ', endFirst: 'نهاية الفترة قبل بدايتها', tooLong: 'عدد الأيام المسموحة: 90', ready: 'فترات جاهزة', last7: 'آخر 7 أيام', opening: 'وقت الافتتاح', notTime: 'اكتب الوقت مثل 10:30', meeting: 'موعد الاجتماع', call: 'موعد المكالمة مع برلين', date: 'التاريخ', time: 'الوقت', skipped: 'هذا الوقت غير موجود في هذا اليوم لأن الساعة تُقدَّم فيه', zone: 'المنطقة الزمنية: توقيت وسط أوروبا.', noTime: 'اختر الوقت أيضًا', hijri: 'الموافق 13 رجب 1448 هـ.', ago: ['قبل 5 دقائق', 'أمس', '2 نوفمبر 2026'], morning: '10:30 ص', evening: '9:15 م' },
+  en: { visit: 'Installation date', noFriday: 'No installation on Fridays', delivery: 'Delivery date', open: 'Open the calendar', calendar: 'Calendar', next: 'Next month', today: 'Today', dec22: '22 December 2026', dec23: '23 December 2026', dec16: '16 December 2026', dec26: '26 December 2026', jan26: '26 January 2027', notDate: 'Enter the date like 22/12/2026', outside: 'Choose a date from 05/12/2026 to 28/02/2027', period: 'Report period', from: 'From', to: 'To', endFirst: 'The period ends before it starts', tooLong: 'Days allowed: 90', ready: 'Ready periods', last7: 'Last 7 days', opening: 'Opening time', notTime: 'Enter the time like 10:30', meeting: 'Meeting time', call: 'Call with Berlin', date: 'Date', time: 'Time', skipped: 'This time does not exist on this day, because the clocks move forward', zone: 'Time zone: Central European Time.', noTime: 'Choose the time too', hijri: '13 Rajab 1448 AH.', ago: ['5 minutes ago', 'yesterday', '2 November 2026'], morning: '10:30 AM', evening: '9:15 PM' },
 } as const;
 
 describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
@@ -46,6 +46,26 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await field.getByRole('button', { name: w.open }).click();
     await page.getByRole('dialog').getByRole('button', { name: w.dec22 }).click();
     expect([await value(page, DELIVERY), await input.inputValue(), await page.getByRole('dialog').count(), await focusedDay(page)]).toEqual(['2026-12-22', '22/12/2026', 0, w.open]);
+    await page.close();
+  });
+
+  test('a closed day says why, in the calendar and after typing, and is not chosen', async () => {
+    const page = await open(lang);
+    const field = fieldOf(page, w.visit);
+    await field.getByRole('button', { name: w.open }).click();
+    const friday = page.getByRole('dialog').getByRole('button', { name: w.noFriday }).nth(3);
+    expect(await friday.getAttribute('aria-disabled')).toBe('true');
+    await friday.click({ force: true });
+    expect([await page.getByRole('dialog').count(), await page.getByRole('dialog').locator('.lz-small').innerText()]).toEqual([1, w.noFriday]);
+    await page.keyboard.press('Escape');
+    const input = field.getByRole('textbox');
+    expect(await input.inputValue()).toBe('24/12/2026');
+    await input.fill('25/12/2026');
+    await input.blur();
+    expect(await field.locator('.lz-field-error').textContent()).toBe(w.noFriday);
+    await input.fill('26/12/2026');
+    await input.blur();
+    expect(await field.locator('.lz-field-error').count()).toBe(0);
     await page.close();
   });
 

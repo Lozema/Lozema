@@ -1,5 +1,5 @@
 /* What components of the reference systems can do and the same component here cannot, read from their public types on 2026-12-24.
-   Verdict: `add` (serves pages of an administration, belongs to the entry), `later` (useful, no page needs it yet), `no` (left out on purpose, with the reason).
+   Verdict: `built` (made after the comparison), `add` (serves pages of an administration, belongs to the entry), `later` (useful, no page needs it yet), `no` (left out on purpose, with the reason).
    `seen` names component and property: A Ant Design 6.7.4, F UI5 web components 2.29.0, C Carbon 1.123.0, L Fluent UI 9.75.3, D DevExtreme 26.2.3.
    Names of style classes, inner parts and settings of their own renderer are not listed: a page of Lozema has no use for them. */
 const one = (id, name, ar, seen, verdict, why, whyAr) => ({ id, name, ar, seen, verdict, why, whyAr });
@@ -28,9 +28,9 @@ export const capabilities = [
   one('LZ-DAT-01', 'Number of the week', 'رقم الأسبوع', 'F:DatePicker.hideWeekNumbers,calendarWeekNumbering D:Calendar.showWeekNumbers', 'later', 'Plans by week use it; no page does yet', 'يُستخدم في التخطيط الأسبوعي، ولا تحتاجه صفحة حتى الآن'),
   one('LZ-DAT-01', 'Button that empties the date', 'زر يفرغ التاريخ', 'F:DatePicker.showClearIcon', 'later', 'The text can be deleted today', 'يمكن حذف النص الآن'),
   one('LZ-DAT-01', 'A second calendar beside the first', 'تقويم ثانٍ بجانب الأول', 'F:DatePicker.secondaryCalendarType', 'no', 'Done in another way: the Hijri day stands in each day when the person wants it', 'منفذ بطريقة أخرى: يظهر اليوم الهجري داخل كل يوم عند الرغبة'),
-  one('LZ-DAT-01', 'Days that cannot be chosen', 'أيام لا يمكن اختيارها', 'C:DatePicker.disable D:Calendar.disabledDates', 'add', 'Only a first and a last day exist; holidays and days without delivery fall between them', 'يوجد حد أول وأخير فقط، والعطلات وأيام عدم التوصيل تقع بينهما'),
+  one('LZ-DAT-01', 'Days that cannot be chosen', 'أيام لا يمكن اختيارها', 'C:DatePicker.disable D:Calendar.disabledDates', 'built', 'Only a first and a last day exist; holidays and days without delivery fall between them', 'يوجد حد أول وأخير فقط، والعطلات وأيام عدم التوصيل تقع بينهما'),
   one('LZ-DAT-02', 'Two months beside each other', 'شهران متجاوران', 'F:DateRangePicker.showTwoMonths D:DateRangeBox.multiView', 'later', 'Shorter way for ranges over the end of a month, on wide screens', 'أسهل للفترات التي تعبر نهاية الشهر على الشاشات العريضة'),
-  one('LZ-DAT-08', 'Line for the present time', 'خط الوقت الحالي', 'D:Scheduler.showCurrentTimeIndicator', 'add', 'In the week and the day a person looks for "now" first', 'أول ما يبحث عنه المستخدم في عرض الأسبوع واليوم هو الوقت الحالي'),
+  one('LZ-DAT-08', 'Line for the present time', 'خط الوقت الحالي', 'D:Scheduler.showCurrentTimeIndicator', 'built', 'In the week and the day a person looks for "now" first', 'أول ما يبحث عنه المستخدم في عرض الأسبوع واليوم هو الوقت الحالي'),
   one('LZ-DAT-08', 'Moving and stretching events', 'نقل المواعيد وتغيير مدتها بالسحب', 'D:Scheduler.appointmentDragging,editing', 'later', 'Needs a way for the keyboard as well; the calendar only shows today', 'يحتاج بديلًا بلوحة المفاتيح، والتقويم يعرض فقط الآن'),
   one('LZ-DAT-08', 'Working hours and repeated events', 'ساعات العمل والمواعيد المتكررة', 'D:Scheduler.startDayHour,endDayHour,recurrenceEditMode', 'later', 'The page can already give each repetition as an event of its own', 'تستطيع الصفحة الآن تمرير كل تكرار كموعد مستقل'),
   one('LZ-DAT-08', 'A column for each person or room', 'عمود لكل شخص أو قاعة', 'D:Scheduler.groups,resources', 'later', 'For planning of teams, together with the timeline', 'لتخطيط الفرق، مع المخطط الزمني'),
@@ -38,7 +38,7 @@ export const capabilities = [
   one('LZ-FRM-01', 'More about the field on request', 'شرح إضافي للحقل عند الطلب', 'A:Form.tooltip', 'no', 'The hint stands under the field where everybody can read it', 'الشرح مكتوب تحت الحقل ليقرأه الجميع'),
   one('LZ-FRM-10', 'Steps below each other', 'خطوات تحت بعضها', 'C:ProgressIndicator.vertical D:Stepper.orientation', 'later', 'For more than five steps on a wide screen', 'لأكثر من خمس خطوات على الشاشات العريضة'),
   one('LZ-GRD-04', 'Search within a chosen area', 'البحث داخل نطاق محدد', 'F:Search.scopeValue', 'later', 'The search of the frame groups its results by kind already', 'بحث الإطار يجمع النتائج حسب النوع'),
-  one('LZ-GRD-19', 'Records behind a number', 'السجلات وراء الرقم', 'D:PivotGrid.onCellClick', 'add', 'A sum that looks wrong can only be checked by seeing its records', 'لا يمكن مراجعة مجموع يبدو خاطئًا إلا برؤية سجلاته'),
+  one('LZ-GRD-19', 'Records behind a number', 'السجلات وراء الرقم', 'D:PivotGrid.onCellClick', 'built', 'A sum that looks wrong can only be checked by seeing its records', 'لا يمكن مراجعة مجموع يبدو خاطئًا إلا برؤية سجلاته'),
   one('LZ-LST-01', 'Card while it loads', 'بطاقة أثناء التحميل', 'A:Card.loading F:Card.loading', 'add', 'Parts of the dashboard load one by one and each writes this by itself', 'تُحمّل أجزاء لوحة المعلومات واحدًا بعد آخر ويكتب كل منها ذلك بنفسه'),
   one('LZ-LST-01', 'Picture at the top', 'صورة أعلى البطاقة', 'A:Card.cover', 'add', 'Cards of products in the list and card switch need it', 'تحتاجه بطاقات المنتجات عند التبديل بين القائمة والبطاقات'),
   one('LZ-LST-01', 'Card that opens for more', 'بطاقة تتوسع لعرض المزيد', 'C:Tile.expanded', 'no', 'Accordion and form section do this, with a heading', 'يؤديه الأكورديون وقسم النموذج مع عنوان'),
@@ -57,7 +57,7 @@ export const capabilities = [
   one('LZ-OVL-03', 'Width changed by the person', 'عرض يغيره المستخدم', 'A:Drawer.resizable C:SidePanel.resizable', 'later', 'Comes with the splitter, see recommended.md', 'يأتي مع المقسّم، انظر recommended.md'),
   one('LZ-OVL-05', 'Menu by right click', 'قائمة بالنقر الأيمن', 'L:Menu.openOnContext D:ContextMenu.showEvent', 'later', 'The same actions stand in the menu of the row; the grid may add it as a shortcut', 'الإجراءات نفسها في قائمة الصف، ويمكن للجدول إضافته كاختصار'),
   one('LZ-CHT-01', 'Tile while it loads', 'بطاقة رقم أثناء التحميل', 'A:Statistic.loading', 'add', 'As with cards', 'كما في البطاقات'),
-  one('LZ-CHT-02', 'Line for a target', 'خط الهدف', 'D:Chart.valueAxis', 'add', 'Sales against a goal is the first question to such a chart', 'مقارنة المبيعات بالهدف هي أول سؤال على هذا الرسم'),
+  one('LZ-CHT-02', 'Line for a target', 'خط الهدف', 'D:Chart.valueAxis', 'built', 'Sales against a goal is the first question to such a chart', 'مقارنة المبيعات بالهدف هي أول سؤال على هذا الرسم'),
   one('LZ-CHT-02', 'Notes on a point', 'ملاحظات على نقطة', 'D:Chart.annotations', 'later', 'To explain a jump, such as a campaign', 'لتفسير قفزة مثل حملة إعلانية'),
   one('LZ-CHT-03', 'Zoom and moving along the axis', 'التكبير والتحرك على المحور', 'D:Chart.zoomAndPan', 'later', 'The choice of the period above the chart does it for now', 'يؤديه اختيار الفترة أعلى الرسم الآن'),
   one('LZ-CHT-03', 'A second axis', 'محور ثانٍ', 'D:Chart.synchronizeMultiAxes', 'no', 'Two scales in one picture suggest a relation that is not there; draw two charts', 'مقياسان في رسم واحد يوحيان بعلاقة غير موجودة، والأفضل رسمان'),

@@ -29,6 +29,8 @@ export interface ChartProps {
   /** The categories are moments in their order. Their direction is shown and read out. */
   time?: boolean | undefined;
   onSelect?: ((place: number) => void) | undefined;
+  /** A line across the chart, such as the goal of a month. Its text and value are read out and stand in the table. */
+  target?: { value: number; text: string } | undefined;
   height?: number | undefined;
 }
 export interface ColumnChartProps extends ChartProps {
@@ -76,7 +78,7 @@ const useWidth = () => {
   return { box, width };
 };
 
-function Chart({ title, summary, axis, categories, series, format, time = false, onSelect, height = 240, kind, stacked = false }: ColumnChartProps & { kind: 'line' | 'column' }) {
+function Chart({ title, summary, axis, categories, series, format, time = false, onSelect, target, height = 240, kind, stacked = false }: ColumnChartProps & { kind: 'line' | 'column' }) {
   if (series.length > MOST_SERIES) throw new RangeError(`A chart shows at most ${MOST_SERIES} series, not ${series.length}`);
   const reader = useReader();
   const { chartsLtr = false } = useDateSettings();
@@ -98,7 +100,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
 
   /* The sums of the amounts above and below zero decide the height of stacked columns. */
   const sums = stacked ? categories.flatMap((_, at) => [1, -1].map(sign => shown.reduce((sum, { values }) => sum + (Math.sign(values[at] ?? 0) === sign ? (values[at] ?? 0) : 0), 0))) : known;
-  const ticks = scaleFor(sums);
+  const ticks = scaleFor(target ? [...sums, target.value] : sums);
   const tickTexts = ticks.map(tick => formatNumber(tick, reader, { notation: 'compact', maximumFractionDigits: 2 }));
   const gutter = Math.max(...tickTexts.map(text => text.length)) * LETTER_WIDTH + EDGE;
   const inner = width - gutter - EDGE;
@@ -164,7 +166,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
         }}
         onPointerUp={event => { if (event.pointerType === 'mouse') onSelect?.(show(event)); }}
       >
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${title}. ${summary}${time ? ` ${rtl ? words.leftward : words.rightward}: ${ends.join(' - ')}.` : ''}`}>
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${title}. ${summary}${target ? ` ${target.text}: ${full(target.value)}.` : ''}${time ? ` ${rtl ? words.leftward : words.rightward}: ${ends.join(' - ')}.` : ''}`}>
           {patterns}
           {ticks.map((tick, at) => (
             <Fragment key={tick}>
@@ -186,6 +188,13 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
               </Fragment>
             );
           }) : null}
+          {target ? (
+            <>
+              <path d={`M${rtl ? EDGE : gutter} ${y(target.value)}H${rtl ? width - gutter : width - EDGE}`} className="lz-chart-target" />
+              {/* At the start of the reading, above the line, or below it where there is no room. */}
+              <text x={rtl ? width - gutter - EDGE : gutter + EDGE} y={y(target.value) + (y(target.value) < TOP * 2 ? 14 : -6)} direction={pageIsRtl ? 'rtl' : 'ltr'} textAnchor={rtl === pageIsRtl ? 'start' : 'end'} className="lz-chart-target-text">{target.text}</text>
+            </>
+          ) : null}
         </svg>
         {/* The real control: arrow keys, Home and End, and the words for a screen reader. */}
         <input
@@ -230,6 +239,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
           <table>
             <thead><tr><th scope="col">{axis}</th>{series.map(({ id, name }) => <th key={id} scope="col"><bdi>{name}</bdi></th>)}</tr></thead>
             <tbody>{categories.map((category, at) => <tr key={category}><th scope="row"><bdi className={isDay(category) ? 'lz-num lz-ltr' : undefined}>{nameOf(category)}</bdi></th>{series.map(({ id, values }) => <td key={id}><bdi className="lz-num">{said(values[at])}</bdi></td>)}</tr>)}</tbody>
+            {target ? <tfoot><tr><th scope="row"><bdi>{target.text}</bdi></th><td colSpan={series.length}><bdi className="lz-num">{full(target.value)}</bdi></td></tr></tfoot> : null}
           </table>
         </section>
       </details>

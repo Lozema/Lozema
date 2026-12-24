@@ -41,6 +41,18 @@
 .lz-chart-here {
   stroke: var(--lozema-text-muted);
 }
+.lz-chart-target {
+  stroke: var(--lozema-text-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+/* Readable over a column too. */
+.lz-chart .lz-chart-target-text {
+  fill: var(--lozema-text-primary);
+  stroke: var(--lozema-bg-surface);
+  stroke-width: 4;
+  paint-order: stroke;
+}
 .lz-chart-band {
   fill: var(--lozema-bg-hover);
 }

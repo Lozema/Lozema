@@ -6,7 +6,7 @@ import { OptionList } from '../choices/Combobox';
 import { useFieldLink, useOwnError, useOwnHint } from '../fields/Field';
 import { useDateSettings, useReader, useTexts } from '../shared/reader';
 import { DateBox } from './DatePicker';
-import { deviceZone, explainDate, isOutside, useDateText, useNow, useTyped, useZone, type DateProblem, type Limits } from './useDates';
+import { deviceZone, explainDate, isOutside, useDateText, useNow, useTyped, useZone, type DateProblem, type DayLimits, type Limits } from './useDates';
 
 const DAY = 1440;
 
@@ -115,7 +115,7 @@ export function TimePicker({ value, onChange, min, max, ...rest }: TimePickerPro
   return <TimeBox {...rest} typed={typed} value={value} />;
 }
 
-export interface DateTimePickerProps extends Limits {
+export interface DateTimePickerProps extends DayLimits {
   /** A moment with its offset: `2026-12-22T10:30:00+03:00`. */
   value: string | null;
   onChange: (value: string | null, problem: DateProblem | null) => void;
@@ -126,7 +126,7 @@ export interface DateTimePickerProps extends Limits {
 }
 
 /** A date and a time in one zone. Put it in a `Field` with `group`, which gives it its name. */
-export function DateTimePicker({ value, onChange, timeZone, step, disabled, min, max }: DateTimePickerProps) {
+export function DateTimePicker({ value, onChange, timeZone, step, disabled, min, max, closed }: DateTimePickerProps) {
   const reader = useReader();
   const texts = useTexts();
   const id = useId();
@@ -145,12 +145,13 @@ export function DateTimePicker({ value, onChange, timeZone, step, disabled, min,
     setParts({ ...next, value: found });
     onChange(found, problem ?? (found || (!next.date && !next.time) ? null : next.date && next.time ? 'skipped' : 'incomplete'));
   };
-  const date = useDateText(now.date, { min, max }, (next, problem) => change({ date: next, time: now.time }, problem));
+  const limits = { min, max, closed };
+  const date = useDateText(now.date, limits, (next, problem) => change({ date: next, time: now.time }, problem));
   const time = useTimeText(now.time, {}, (next, problem) => change({ date: now.date, time: next }, problem));
   const typing = date.problem ?? time.problem;
   const problem = typing ?? (date.isWrong || time.isWrong ? null : whole === 'skipped' || hasLeft ? whole : null);
   const clock = (value_: string) => formatClock(value_, reader, hour12);
-  useOwnError(problem === 'notTime' ? texts.notTime.replace('#', clock('10:30')) : problem === 'incomplete' ? texts[now.date ? 'timeMissing' : 'dateMissing'] : problem === 'tooLong' ? null : explainDate(problem, { min, max }, texts, reader));
+  useOwnError(problem === 'notTime' ? texts.notTime.replace('#', clock('10:30')) : problem === 'incomplete' ? texts[now.date ? 'timeMissing' : 'dateMissing'] : problem === 'tooLong' ? null : explainDate(problem, limits, texts, reader, [now.date]));
   const isOwnZone = zone === deviceZone();
   const zoneName = new Intl.DateTimeFormat(reader.language === 'ar' ? 'ar' : 'en', { timeZone: zone, timeZoneName: 'longGeneric' }).formatToParts(new Date(value ?? present)).find(part => part.type === 'timeZoneName')?.value;
   useOwnHint(isOwnZone ? null : texts.zone.replace('#', zoneName ?? zone));
@@ -161,7 +162,7 @@ export function DateTimePicker({ value, onChange, timeZone, step, disabled, min,
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setLeft(true);
       }}
     >
-      <DateBox id={`${id}-date`} aria-label={texts.date} aria-invalid={(problem !== null && problem !== 'notTime' && !(problem === 'incomplete' && now.date)) || undefined} typed={date} value={now.date} min={min} max={max} disabled={disabled} />
+      <DateBox id={`${id}-date`} aria-label={texts.date} aria-invalid={(problem !== null && problem !== 'notTime' && !(problem === 'incomplete' && now.date)) || undefined} typed={date} value={now.date} {...limits} disabled={disabled} />
       <TimeBox id={`${id}-time`} aria-label={texts.time} aria-invalid={problem === 'notTime' || problem === 'skipped' || (problem === 'incomplete' && now.time === null) || undefined} typed={time} value={now.time} step={step} disabled={disabled} />
     </div>
   );

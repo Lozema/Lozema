@@ -14,6 +14,7 @@ function Dates({ t, isOpen }: { t: Words; isOpen: boolean }) {
   const [period, setPeriod] = useState<DateRange>({ from: '2026-12-01', to: '2026-12-22' });
   const [opening, setOpening] = useState<string | null>('10:30');
   const [meeting, setMeeting] = useState<string | null>('2026-12-22T10:30:00+03:00');
+  const [visit, setVisit] = useState<string | null>('2026-12-24');
   const [call, setCall] = useState<string | null>('2026-03-28T02:30:00+01:00');
   const page = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -38,6 +39,9 @@ function Dates({ t, isOpen }: { t: Words; isOpen: boolean }) {
         </Field>
         <Field label={t('موعد المكالمة مع برلين', 'Call with Berlin')} group>
           <DateTimePicker value={call} onChange={setCall} timeZone="Europe/Berlin" />
+        </Field>
+        <Field label={t('موعد التركيب', 'Installation date')}>
+          <DatePicker value={visit} onChange={setVisit} closed={day => new Date(day).getUTCDay() === 5 && t('لا تركيب يوم الجمعة', 'No installation on Fridays')} />
         </Field>
         <Field label={t('تاريخ الإنشاء', 'Created on')}>
           <DatePicker value="2026-11-02" onChange={() => {}} disabled />

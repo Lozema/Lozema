@@ -601,6 +601,14 @@ button.lz-image-picture {
   font: inherit;
   cursor: pointer;
 }
+.lz-pivot-table .lz-pivot-number {
+  justify-content: flex-end;
+  min-inline-size: var(--lozema-space-6);
+  color: var(--lozema-text-link);
+}
+.lz-pivot-number:hover {
+  color: var(--lozema-text-primary);
+}
 .lz-picker-rows {
   overflow-x: auto;
 }
