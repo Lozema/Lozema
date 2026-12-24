@@ -96,13 +96,20 @@ public sealed class ApprovalPolicyRequest : ServiceRequest
 }
 
 /// <summary>
-/// TM-14. Every signed-in person may call these; <see cref="ApprovalDesk"/> and the subject decide for each thing. The contract in words:
+/// TM-14. For everybody who may see one kind of thing that is approved; <see cref="ApprovalDesk"/> asks that first, and then decides with the subject for each thing. The contract in words:
 /// docs/tasks/approvals.md.
 /// </summary>
 [Route("Services/Approvals/Approval/[action]")]
 [ConnectionKey("Default"), ServiceAuthorize]
 public sealed class ApprovalEndpoint(ApprovalDesk desk, HandledRequests handled, NoticeStore people, IEnumerable<IApprovalSubject> subjects) : ServiceEndpoint
 {
+    /// <summary>Before every service, also one that is added later: see <see cref="ApprovalDesk.Current"/>.</summary>
+    public override void OnActionExecuting(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context)
+    {
+        _ = desk.Current;
+        base.OnActionExecuting(context);
+    }
+
     [HttpPost]
     public ApprovalListResponse List(IDbConnection connection, ApprovalListRequest request)
     {

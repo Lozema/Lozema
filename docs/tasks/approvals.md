@@ -28,6 +28,8 @@ A person names somebody who decides for them from one day to another, both inclu
 
 ## Services: `/Services/Approvals/Approval/…`
 
+All of them, stand-ins too, are refused with `AccessDenied` to whoever has no right to see any kind of thing that can be approved. For tasks that is `Tasks:View`.
+
 | Service | Asks for | Answers |
 | --- | --- | --- |
 | `List` | `Subject` such as `task`, `SubjectId` | `Approvals` with their steps, `MayAsk` |

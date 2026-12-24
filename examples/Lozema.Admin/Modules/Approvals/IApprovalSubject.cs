@@ -12,6 +12,9 @@ public sealed record Approver(int UserId, int CompanyId, Func<string, bool> Has)
 /// </summary>
 public interface IApprovalSubject : INoticeSubject
 {
+    /// <summary>The right to see such things at all. Whoever has it for no kind of thing has no business with approvals.</summary>
+    string ViewRight { get; }
+
     /// <summary>The right that somebody needs to decide.</summary>
     string Right { get; }
 

@@ -33,6 +33,7 @@ public static class ApprovalTexts
     public static readonly LocalText ChangesName = "طلب تعديل قبل الموافقة";
     public static readonly LocalText ChangesText = "طلب {1} تعديلًا قبل الموافقة على: {0}";
 
+    public static readonly LocalText NoAccess = "ليس لديك صلاحية للموافقات.";
     public static readonly LocalText NoSuchApproval = "طلب الموافقة غير موجود، أو لا يمكنك رؤيته.";
     public static readonly LocalText NoRight = "لا يمكنك طلب الموافقة على هذا العنصر.";
     public static readonly LocalText AlreadyAsked = "يوجد طلب موافقة لم يُبَت فيه بعد. اسحبه أولًا لطلب موافقة أخرى.";

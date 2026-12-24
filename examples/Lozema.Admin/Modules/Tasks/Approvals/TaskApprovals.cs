@@ -28,6 +28,7 @@ public static class TaskApprovalTexts
 public sealed class TaskApprovalSubject(TaskActors actors, IUserAccessor users, TaskDesk desk, TaskEvents events, TaskNotices notices, ITextLocalizer texts) : IApprovalSubject
 {
     public string Key => TaskSubject.Named;
+    public string ViewRight => TaskPermissions.View;
     public string Right => TaskApprovalPermissions.Approve;
 
     public string Name(IDbConnection connection, int userId, string id) => new TaskSubject(actors, users).Name(connection, userId, id);

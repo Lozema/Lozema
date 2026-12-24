@@ -91,8 +91,15 @@ public sealed class ApprovalDesk(IEnumerable<IApprovalSubject> subjects, AccessR
     /// <summary>Whether <c>i</c>, a row of "ApprovalStandIns", holds at this moment.</summary>
     private const string IsNow = """(@now AT TIME ZONE i."TimeZone")::date BETWEEN i."FromDate" AND i."ToDate" """;
 
-    public Approver Current => new(
-        int.TryParse(users.User?.GetIdentifier(), CultureInfo.InvariantCulture, out var id) ? id : throw new ValidationError("NotLoggedIn", "Nobody is signed in."), CompanyRow.FirstId, permissions.HasPermission);
+    /// <summary>The signed-in person. Whoever may see nothing that is approved is refused here, before anything is looked up.</summary>
+    public Approver Current
+    {
+        get
+        {
+            var id = int.TryParse(users.User?.GetIdentifier(), CultureInfo.InvariantCulture, out var known) ? known : throw new ValidationError("NotLoggedIn", "Nobody is signed in.");
+            return all.Values.Any(one => permissions.HasPermission(one.ViewRight)) ? new(id, CompanyRow.FirstId, permissions.HasPermission) : throw Refuse("AccessDenied", null, ApprovalTexts.NoAccess);
+        }
+    }
 
     public Approver Of(IDbConnection connection, int userId) => new(userId, CompanyRow.FirstId, rules.RightsOf(connection, userId));
 

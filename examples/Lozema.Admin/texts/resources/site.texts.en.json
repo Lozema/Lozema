@@ -2085,7 +2085,8 @@
       "TooLong": "{0} characters at most.",
       "WrongDays": "Choose another person, and days that do not end before today or last longer than a year.",
       "TooManyStandIns": "{0} periods at most.",
-      "Overlap": "Somebody else stands in on these days already."
+      "Overlap": "Somebody else stands in on these days already.",
+      "NoAccess": "You have no right to use approvals."
     },
     "TaskAutomation": {
       "NoSuchRule": "The rule does not exist.",
