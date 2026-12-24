@@ -4,6 +4,7 @@ import { samples as inFolders } from 'groups:samples';
 import { useLayoutEffect, useRef } from 'react';
 import * as plays from './play';
 import * as own from './samples';
+import { useTell } from './tried';
 import type { Example, HtmlSample, Sample } from './samples';
 
 const samples = { ...own, ...inFolders } as unknown as Record<string, Example | HtmlSample>;
@@ -11,18 +12,19 @@ const samples = { ...own, ...inFolders } as unknown as Record<string, Example | 
 /* Plain markup, and what a script makes of it. New words or values start it anew. */
 const drawn = ({ html, start }: HtmlSample): Example =>
   function Drawn({ t, values }) {
+    const tell = useTell();
     const place = useRef<HTMLDivElement>(null);
     const markup = html(t, values);
     const settings = JSON.stringify(values);
     useLayoutEffect(() => {
       const element = place.current!;
       element.innerHTML = markup;
-      const stop = start?.(element, { t, values: JSON.parse(settings) as typeof values });
+      const stop = start?.(element, { t, tell, values: JSON.parse(settings) as typeof values });
       return () => {
         stop?.();
         element.replaceChildren();
       };
-      // oxlint-disable-next-line react-hooks/exhaustive-deps -- the words are in the markup, and `t` is a new function each time
+      // oxlint-disable-next-line react-hooks/exhaustive-deps -- the words are in the markup, and `t` and `tell` are new functions each time
     }, [markup, settings]);
     return <div ref={place} className="site-html" />;
   };
