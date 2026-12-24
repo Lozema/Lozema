@@ -52,7 +52,7 @@
   border-color: var(--lozema-header-search-border);
   background: var(--lozema-header-search-bg);
   color: var(--lozema-header-search-text);
-  font-weight: 400;
+  font-weight: var(--lozema-body-weight);
 }
 .lz-search-btn.lz-btn:hover {
   border-color: var(--lozema-header-search-edge-hover);
@@ -95,12 +95,12 @@
   place-content: center;
   inline-size: var(--lozema-space-8);
   block-size: var(--lozema-space-8);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-full);
   background: var(--lozema-neutral-bg);
   color: var(--lozema-text-primary);
   font-size: var(--lozema-caption-size);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 /* A list of links and buttons that opens from the header. */
 .lz-list-pop {
@@ -125,7 +125,6 @@
 }
 .lz-notices > ul {
   padding: 0;
-  list-style: none;
 }
 .lz-notice.lz-item {
   align-items: flex-start;
@@ -140,7 +139,7 @@
   display: block;
 }
 .lz-notice-new > span > :first-child {
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .lz-notice:not(.lz-notice-new) .lz-notice-state {
   display: none;
@@ -211,7 +210,7 @@
   padding: var(--lozema-space-3) var(--lozema-space-2-5) var(--lozema-space-1);
   color: var(--lozema-nav-section);
   font-size: var(--lozema-nav-section-size);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .lz-nav h2:lang(en) {
   text-transform: var(--lozema-nav-section-case);
@@ -225,7 +224,7 @@
   padding: var(--lozema-space-1) var(--lozema-space-2-5);
   border-radius: var(--lozema-radius-md);
   color: var(--lozema-nav-text);
-  font-weight: 500;
+  font-weight: var(--lozema-weight-medium);
   text-decoration: none;
 }
 .lz-nav a > .lz-icon {
@@ -313,7 +312,7 @@
     content: "";
     flex: none;
     inline-size: var(--lozema-space-6);
-    border-block-start: 1px solid var(--lozema-rail-line);
+    border-block-start: var(--lozema-line) var(--lozema-rail-line);
   }
   .lz-nav > h2 {
     display: none;

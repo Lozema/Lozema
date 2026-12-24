@@ -3,7 +3,7 @@
   flex: none;
   inline-size: var(--lozema-space-5);
   block-size: var(--lozema-space-5);
-  border: 1px solid var(--lozema-border-control);
+  border: var(--lozema-line) var(--lozema-border-control);
   border-radius: var(--lozema-radius-sm);
   background: var(--lz-swatch);
   forced-color-adjust: none;
@@ -15,9 +15,6 @@
 .lz-swatches {
   display: grid;
   min-inline-size: 11rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 /* The handle is a native one, so keys, touch and the reading side come from the browser. */
@@ -130,7 +127,7 @@
   max-inline-size: 100%;
   min-block-size: var(--lozema-control-height);
   padding: 0 var(--lozema-space-2);
-  border: 1px solid transparent;
+  border: var(--lozema-line) transparent;
   border-radius: var(--lozema-radius-md);
   background: none;
   color: inherit;
@@ -202,7 +199,7 @@
   place-items: center;
   inline-size: var(--lozema-space-4);
   block-size: var(--lozema-space-4);
-  border: 1px solid var(--lozema-border-control);
+  border: var(--lozema-line) var(--lozema-border-control);
   border-radius: var(--lozema-radius-sm);
   background: var(--lozema-bg-field);
   color: var(--lozema-text-on-action);
@@ -233,7 +230,7 @@
   gap: var(--lozema-space-2);
   min-inline-size: 0;
   padding: var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
 }
@@ -246,9 +243,8 @@
   block-size: 14rem;
   margin: 0;
   padding: var(--lozema-space-1) 0 0;
-  border-block-start: 1px solid var(--lozema-border-subtle);
+  border-block-start: var(--lozema-line) var(--lozema-border-subtle);
   overflow-y: auto;
-  list-style: none;
 }
 .lz-transfer-side > p {
   block-size: 14rem;
@@ -290,16 +286,13 @@
 }
 .lz-rules-group .lz-rules-group {
   padding: var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-inline-start: 3px solid var(--lozema-accent);
   border-radius: var(--lozema-radius-md);
 }
 .lz-rules-list {
   display: grid;
   gap: var(--lozema-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .lz-rule,
 .lz-rules-add {

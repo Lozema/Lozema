@@ -19,6 +19,7 @@ body,
   background: var(--lozema-bg-page);
   color: var(--lozema-text-primary);
   font: var(--lozema-body-weight) var(--lozema-body-size) / var(--lozema-body-line) var(--lozema-font);
+  letter-spacing: var(--lozema-letter-spacing);
 }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset {
   margin: 0;

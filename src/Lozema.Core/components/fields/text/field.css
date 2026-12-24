@@ -6,14 +6,14 @@
   min-inline-size: 0;
 }
 .lz-field > :is(label, .lz-field-name) {
-  font-weight: 500;
+  font-weight: var(--lozema-weight-medium);
 }
 /* The framework gives a legend the full width. Safari keeps that width when the window shrinks, and the page then moves sideways. */
 .lz-field > legend {
   inline-size: auto;
   margin-block-end: var(--lozema-space-1);
   padding: 0;
-  font-weight: 500;
+  font-weight: var(--lozema-weight-medium);
 }
 .lz-field-hint {
   color: var(--lozema-text-muted);
@@ -66,14 +66,14 @@
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: var(--lozema-control-height);
-  border: 1px solid var(--lozema-border-control);
+  border: var(--lozema-line) var(--lozema-border-control);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-field);
   color: var(--lozema-text-field);
   font-size: var(--lozema-control-font);
 }
 .lz-input {
-  padding: 0.2rem 0.65rem;
+  padding: 0.2rem var(--lozema-field-pad);
 }
 textarea.lz-input {
   display: block;
@@ -124,7 +124,7 @@ textarea.lz-input {
 .lz-input:focus-visible,
 .lz-box:has(> .lz-input:focus-visible) {
   border-color: var(--lozema-field-focus-edge);
-  outline: 2px solid transparent; /* shows in the high contrast mode of the system */
+  outline: var(--lozema-focus-width) solid transparent; /* shows in the high contrast mode of the system */
   outline-offset: 0;
   box-shadow: 0 0 0 var(--lozema-ring-width) var(--lozema-ring-field);
 }

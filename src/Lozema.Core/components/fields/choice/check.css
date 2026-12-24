@@ -23,7 +23,7 @@
   block-size: var(--lozema-check-size);
   margin: 0;
   padding: 0;
-  border: 1px solid var(--lozema-border-control);
+  border: var(--lozema-line) var(--lozema-border-control);
   border-radius: var(--lozema-radius-sm);
   background: var(--lozema-bg-field);
   color: var(--lozema-text-on-action);
@@ -69,7 +69,7 @@
   block-size: var(--lozema-space-5);
   margin: 0;
   padding: 2px;
-  border: 1px solid var(--lozema-border-control);
+  border: var(--lozema-line) var(--lozema-border-control);
   border-radius: var(--lozema-radius-full);
   background: var(--lozema-bg-field);
   color: var(--lozema-text-on-action);
@@ -136,7 +136,7 @@
 .lz-card-choice {
   align-items: flex-start;
   padding: var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-control);
+  border: var(--lozema-line) var(--lozema-border-control);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
 }

@@ -11,7 +11,7 @@ input[type="radio"]:where(:not([class*="lz-"])),
   min-block-size: 0;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--lozema-border-control);
+  border: var(--lozema-line) var(--lozema-border-control);
   border-radius: var(--lozema-radius-sm);
   background: var(--lozema-bg-field);
   vertical-align: middle;
@@ -56,7 +56,7 @@ input:is([type="checkbox"], [type="radio"]):where(:not([class*="lz-"])):is(:focu
   box-shadow: none;
 }
 input:is([type="checkbox"], [type="radio"]):where(:not([class*="lz-"])):focus-visible {
-  outline: 2px solid var(--lozema-border-focus);
+  outline: var(--lozema-focus-width) solid var(--lozema-border-focus);
   outline-offset: 2px;
 }
 .check-box.checked.grant {

@@ -6,7 +6,7 @@
   max-block-size: calc(100dvh - 2 * var(--lozema-space-2));
   margin: 0;
   padding: var(--lozema-space-1);
-  border: 1px solid var(--lozema-border-menu);
+  border: var(--lozema-line) var(--lozema-border-menu);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-menu);
   color: var(--lozema-text-primary);
@@ -76,7 +76,7 @@
   direction: ltr;
   unicode-bidi: isolate;
   padding: 0 var(--lozema-space-1);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-sm);
   color: var(--lozema-text-secondary);
   font-family: var(--lozema-font-code);
