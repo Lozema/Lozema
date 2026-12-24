@@ -1,0 +1,44 @@
+{
+  "id": "DS-08",
+  "title": "Missing reusable components",
+  "stream": "Library site",
+  "depends": [
+    "DS-04"
+  ],
+  "tasks": [
+    {
+      "id": "DS-08.1",
+      "title": "Lookup that creates a record",
+      "done": [
+        "Dialog, rights, errors, choice at once, cancel, refresh"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-08.2",
+      "title": "Horizontal bars",
+      "done": [
+        "Long names stay readable in both directions"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}

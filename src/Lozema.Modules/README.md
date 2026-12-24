@@ -10,4 +10,4 @@ public sealed class HelloModule : LozemaModule
 }
 ```
 
-`lozema-module new acme.hello` from the package `Lozema.Modules.Cli` makes a complete start. The guide and the reference are in `docs/modules/` of the [repository](https://github.com/ornev-tech/Lozema).
+`lozema-module new acme.hello` from the package `Lozema.Modules.Cli` makes a complete start. The guide and the reference are in `docs/modules/` of the [repository](https://github.com/Lozema/Lozema).
