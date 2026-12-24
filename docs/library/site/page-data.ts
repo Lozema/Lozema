@@ -44,7 +44,7 @@ export interface UsageWords {
   reader: string;
   arabic: string;
   near: { name: string; title: string }[];
-  anatomy: { name: string; words: string }[];
+  anatomy: { name: string; isCode: boolean; words: string }[];
   responsive: string;
   performance: string;
   right: string[];
@@ -72,6 +72,8 @@ export interface Scene {
   /** The name of the example in scenes.tsx, or of the page. */
   draw: string;
   act?: readonly Act[];
+  /** Only a wide screen shows it. */
+  isWide?: boolean;
   code: string;
 }
 /** `react`, `serenity`, `csharp`, `html` and `css`, for each language of code that a page shows. */

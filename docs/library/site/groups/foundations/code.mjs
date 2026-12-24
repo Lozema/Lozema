@@ -80,20 +80,17 @@ export const Example = () => (
 <!-- A part of a page with a theme and a language of its own -->
 <section class="lz-scope" data-lz-theme="azure-dark" lang="en" dir="ltr">Order 11077</section>
 `,
-    react: lang => `import { directionOf, type Language } from '@lozema/core';
-import { LozemaProvider } from '@lozema/react';
-import type { ReactNode } from 'react';
+    react: lang => `import { Button } from '@lozema/react';
+import { ThemeProvider } from '@lozema/react/shell';
 
-/* The words, dates and numbers of the components follow LozemaProvider, their look follows the attributes. */
-export const Part = ({ language, children }: { language: Language; children: ReactNode }) => (
-  <LozemaProvider language={language}>
-    <div className="lz-scope" data-lz-theme="azure-dark" data-density="compact" lang={language} dir={directionOf(language)}>
-      {children}
-    </div>
-  </LozemaProvider>
+/* Around the whole application. It writes lang, dir and the theme on the html element. */
+export const App = () => (
+  <ThemeProvider language="${lang}" theme="device" density="compact">
+    <Button variant="main">${t(lang, 'حفظ', 'Save')}</Button>
+    {/* A part with a look of its own, such as the preview of a message in another language */}
+    <ThemeProvider part language="${t(lang, 'en', 'ar')}" theme="azure-dark">${t(lang, 'Order', 'الطلب')} 11077</ThemeProvider>
+  </ThemeProvider>
 );
-
-export const Example = () => <Part language="${lang}">${t(lang, 'الطلب', 'Order')} 11077</Part>;
 `,
   },
   FocusRing: {

@@ -194,6 +194,10 @@ svg > .lz-behind {
 .lz-node {
   padding-inline-start: calc(var(--lz-value) * var(--lozema-space-5) + var(--lozema-space-1));
 }
+/* The box scrolls, so a ring outside of the row would be cut off. */
+.lz-node:focus-visible {
+  outline-offset: -2px;
+}
 .lz-node[aria-selected="true"] {
   background: var(--lozema-bg-selected);
   font-weight: var(--lozema-body-strong-weight);
@@ -581,6 +585,14 @@ button.lz-image-picture {
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+.lz-pivot-table .lz-pivot-number {
+  justify-content: flex-end;
+  min-inline-size: var(--lozema-space-6);
+  color: var(--lozema-text-link);
+}
+.lz-pivot-number:hover {
+  color: var(--lozema-text-primary);
 }
 .lz-picker-rows {
   overflow-x: auto;

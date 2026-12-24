@@ -136,7 +136,7 @@ function recommendedPage(references) {
 }
 
 function capabilitiesPage(references) {
-  const lines = ['# What the reference components can do and ours cannot', '', NOTE, '', 'Read property by property and event by event from the public types of Ant Design and of the UI5 web components, the two systems whose types name every event. Things that Lozema does under another name are not listed. Fluent, Carbon and DevExtreme were compared by component only.', '', '| Verdict | Number |', '| --- | --- |', ...Object.entries(VERDICTS).map(([verdict, name]) => `| ${name} | ${capabilities.filter(one => one.verdict === verdict).length} |`), ''];
+  const lines = ['# What the reference components can do and ours cannot', '', NOTE, '', 'Read property by property and event by event from the public types of all five systems. Things that Lozema does under another name are not listed. The options of the DevExtreme grid are compared in grid.md.', '', '| Verdict | Number |', '| --- | --- |', ...Object.entries(VERDICTS).map(([verdict, name]) => `| ${name} | ${capabilities.filter(one => one.verdict === verdict).length} |`), ''];
   for (const [verdict, name] of Object.entries(VERDICTS)) lines.push(`## ${name}`, '', '| Entry | Capability | Why | Seen in |', '| --- | --- | --- | --- |', ...capabilities.filter(one => one.verdict === verdict).map(one => `| ${one.id} | **${one.name}**<br>${one.ar} | ${cell(one.why)}<br>${one.whyAr} | ${one.seen.split(' ').map(part => `${references[part[0]].name}: \`${part.slice(2)}\``).join('<br>')} |`), '');
   return lines.join('\n').trimEnd() + '\n';
 }

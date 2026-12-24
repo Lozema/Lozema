@@ -54,6 +54,26 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('a number opens its records, and arrows move between the numbers', async () => {
+    const page = await open();
+    const opened = async () => JSON.parse((await page.locator('[data-test="opened"]').textContent())!) as unknown;
+    const stops = () => page.locator('td button[tabindex="0"]').count();
+    expect(await stops()).toBe(1);
+    await page.locator('tfoot td button').last().click();
+    expect(await opened()).toEqual([72, { rows: [] }]);
+    await page.locator('tfoot td button').first().click();
+    expect(await opened()).toEqual([66, { rows: [], column: 'cash' }]);
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    /* The last line has no cash, so the place above it is passed over. */
+    expect(await opened()).toEqual([62, { rows: ['done', 'Giza'], column: 'cash' }]);
+    await page.keyboard.press(lang === 'ar' ? 'ArrowLeft' : 'ArrowRight');
+    await page.keyboard.press('Enter');
+    expect(await opened()).toEqual([62, { rows: ['done', 'Giza'] }]);
+    expect(await stops()).toBe(1);
+    await page.close();
+  });
+
   test('the table is downloaded for a spreadsheet', async () => {
     const page = await open();
     /* The browser of the tests cannot name a file in Arabic, so the name is read from the link. */

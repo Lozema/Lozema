@@ -5,7 +5,7 @@ import { Badge, Button, Dialog, EmptyState, FilterBar, Field, PageHeader, Progre
 import { SimpleTable } from '@lozema/react/simple-table';
 import { useState } from 'react';
 import { PageState, type PatternProps } from './PageState';
-import { wait } from './words';
+import { useNumber, wait } from './words';
 
 interface Text { key: string; values: Record<string, string> }
 interface Language { id: string; name: string; dir: 'rtl' | 'ltr' }
@@ -20,6 +20,7 @@ const start: readonly Text[] = [
 const placesIn = (text: string) => [...new Set(text.match(/\{\d+\}/g))].toSorted().join(' ');
 
 export function TextsPage({ t, state = 'ready' }: PatternProps) {
+  const number = useNumber();
   const [texts, setTexts] = useState(start);
   const [languages, setLanguages] = useState(known.slice(0, 2));
   const [added, setAdded] = useState<string | null>(null);
@@ -64,7 +65,7 @@ export function TextsPage({ t, state = 'ready' }: PatternProps) {
           <div className="pattern-fields">
             {languages.map(({ id, name }) => <ProgressBar key={id} label={name} max={texts.length} value={texts.filter(({ values }) => values[id]).length} />)}
           </div>
-          <FilterBar search={words} onSearch={setWords} placeholder={t('المفتاح أو النص', 'Key or text')} count={show ? 1 : 0} onClear={() => { setWords(''); setShow(null); }} result={`${t('عدد النصوص:', 'Texts:')} ${shown.length}`}>
+          <FilterBar search={words} onSearch={setWords} placeholder={t('المفتاح أو النص', 'Key or text')} count={show ? 1 : 0} onClear={() => { setWords(''); setShow(null); }} result={`${t('عدد النصوص:', 'Texts:')} ${number(shown.length)}`}>
             <Field label={t('العرض', 'Show')}><Select value={show} onChange={setShow} placeholder={t('كل النصوص', 'All texts')} items={[{ value: 'missing', text: t('الناقصة فقط', 'Missing only') }]} /></Field>
           </FilterBar>
           {shown.length ? (

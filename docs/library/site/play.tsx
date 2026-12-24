@@ -4,6 +4,7 @@ import { formatMoney } from '@lozema/core';
 import * as L from '@lozema/react';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
+import * as Shell from '@lozema/react/shell';
 import { useEffect, useState } from 'react';
 import type { Example, Sample } from './samples';
 
@@ -47,10 +48,10 @@ export const VerticalTabs: Example = ({ t, values }) => {
 
 export const Link: Example = ({ t, values }) => {
   const text = String(values['text'] || t('تفاصيل الطلب', 'Details of the order'));
-  if (values['kind'] === 'unavailable') return <p><span className="lz-muted">{text}: {t('متاحة بعد الشحن', 'available after shipping')}</span></p>;
-  if (values['kind'] === 'file') return <p><a href="#file" download><L.Icon name="download" /> {text} ({t('PDF، 120 كيلوبايت', 'PDF, 120 KB')})</a></p>;
-  if (values['kind'] === 'new window') return <p><a href="#outside" target="_blank" rel="noreferrer">{text} ({t('يفتح في نافذة جديدة', 'opens in a new window')})</a></p>;
-  return <p>{t('اقرأ', 'Read the')} <a href="#order">{text}</a> {t('قبل التأكيد.', 'before you confirm.')}</p>;
+  if (values['kind'] === 'unavailable') return <p><Shell.Link reason={t('متاحة بعد الشحن', 'available after shipping')}>{text}</Shell.Link></p>;
+  if (values['kind'] === 'file') return <p><Shell.Link href="#file" download icon="download">{text} ({t('PDF، 120 كيلوبايت', 'PDF, 120 KB')})</Shell.Link></p>;
+  if (values['kind'] === 'new-window') return <p><Shell.Link href="#outside" external>{text}</Shell.Link></p>;
+  return <p>{t('اقرأ', 'Read the')} <Shell.Link href="#order">{text}</Shell.Link> {t('قبل التأكيد.', 'before you confirm.')}</p>;
 };
 
 /* ---------- one component each ---------- */

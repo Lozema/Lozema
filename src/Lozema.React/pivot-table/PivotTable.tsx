@@ -1,8 +1,8 @@
 /** @jsxImportSource react */
-import { compareTexts, formatNumber, type Language } from '@lozema/core';
-import { useMemo, useState } from 'react';
+import { arrowStep, compareTexts, formatNumber, isRtl, type Language } from '@lozema/core';
+import { useEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import { Button, Callout, EmptyState, Field, Icon, Select, useReader } from '../index';
-import { makePivot, pivotCsv, type PivotField, type PivotLayout, type PivotLine, type PivotRow } from './pivot';
+import { makePivot, pivotCsv, recordsAt, type PivotField, type PivotLayout, type PivotLine, type PivotPlace, type PivotRow } from './pivot';
 
 const words = {
   ar: { rows: 'الصفوف', second: 'ثم حسب', column: 'الأعمدة', measure: 'القيم', none: 'بدون', count: 'عدد السجلات', sum: 'مجموع #', total: 'الإجمالي', empty: 'فارغ', download: 'تنزيل CSV', tooMany: 'هذا الحقل له قيم كثيرة (#) ولا يصلح للأعمدة. ضعه في الصفوف.' },
@@ -22,10 +22,12 @@ export interface PivotTableProps {
   count?: { field: string; title: string } | undefined;
   /** Writes a sum, such as an amount of money. `measure` is `null` for a count. */
   format?: ((value: number, measure: string | null) => string) | undefined;
+  /** Makes every number a button. Gives the records behind it, and their place for a page that asks a server. */
+  onOpen?: ((records: PivotRow[], place: PivotPlace) => void) | undefined;
 }
 
 /** Summarizes records by one or two fields down and one across. The person chooses the fields. */
-export function PivotTable({ label, records, fields, value, onChange, count, format }: PivotTableProps) {
+export function PivotTable({ label, records, fields, value, onChange, count, format, onOpen }: PivotTableProps) {
   const reader = useReader();
   const w = words[reader.language];
   const [closed, setClosed] = useState<readonly (string | null)[]>([]);
@@ -38,10 +40,43 @@ export function PivotTable({ label, records, fields, value, onChange, count, for
   const none = { value: '', text: w.none };
   const isTooWide = pivot.columns.length > MOST;
   const show = (number: number | null) => <bdi className="lz-num">{number === null ? '–' : format ? format(number, value.measure) : formatNumber(number, reader)}</bdi>;
-  const cells = ({ cells: list, total }: Pick<PivotLine, 'cells' | 'total'>) => (
+  /* The numbers are one stop of the Tab key. Arrows move between them. */
+  const table = useRef<HTMLTableElement>(null);
+  const stop = useRef<HTMLButtonElement>(null);
+  const setStops = () => {
+    const buttons = [...(table.current?.querySelectorAll<HTMLButtonElement>('td button') ?? [])];
+    if (!stop.current || !buttons.includes(stop.current)) stop.current = buttons[0] ?? null;
+    for (const button of buttons) button.tabIndex = button === stop.current ? 0 : -1;
+  };
+  /* After every change, because lines open and close. */
+  useEffect(setStops);
+  const enter = (event: FocusEvent<HTMLTableElement>) => {
+    if (!event.target.matches('td button')) return;
+    stop.current = event.target as unknown as HTMLButtonElement;
+    setStops();
+  };
+  const keys = (event: KeyboardEvent<HTMLTableElement>) => {
+    const cell = (event.target as HTMLElement).closest('td');
+    const row = cell?.closest('tr');
+    if (!cell || !row) return;
+    const along = arrowStep(event.key, isRtl(cell) ? 'rtl' : 'ltr');
+    const down = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    if (!along && !down) return;
+    event.preventDefault();
+    const lines = [...event.currentTarget.rows];
+    /* Empty places are passed over. */
+    for (let [line, at] = [lines.indexOf(row) + down, cell.cellIndex + along]; ; line += down, at += along) {
+      const next = lines[line]?.cells[at];
+      if (!next) return;
+      const button = next.matches('td') ? next.querySelector('button') : null;
+      if (button) return button.focus();
+    }
+  };
+  const numberAt = (number: number | null, place: PivotPlace) => (onOpen && number !== null ? <button type="button" className="lz-pivot-number" onClick={() => onOpen(recordsAt(records, value, place), place)}>{show(number)}</button> : show(number));
+  const cells = ({ cells: list, total }: Pick<PivotLine, 'cells' | 'total'>, rows: PivotPlace['rows']) => (
     <>
-      {list.map((cell, at) => <td key={at}>{show(cell)}</td>)}
-      <td className="lz-pivot-total">{show(total)}</td>
+      {list.map((cell, at) => <td key={at}>{numberAt(cell, { rows, column: pivot.columns[at]?.value ?? null })}</td>)}
+      <td className="lz-pivot-total">{numberAt(total, { rows })}</td>
     </>
   );
   const save = () => {
@@ -70,7 +105,8 @@ export function PivotTable({ label, records, fields, value, onChange, count, for
       {!records.length ? <EmptyState kind="noData" level={3} /> : isTooWide ? <Callout tone="warning" title={w.tooMany.replace('#', formatNumber(pivot.columns.length, reader))} announce /> : (
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a wide table is scrolled with the keys
         <section className="lz-pivot-table" tabIndex={0} aria-label={label}>
-          <table>
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the keys belong to the buttons in it */}
+          <table ref={table} onFocus={enter} onKeyDown={keys}>
             <thead>
               <tr>
                 <th scope="col">{value.rows.map(titleOf).join(' / ')}</th>
@@ -90,13 +126,13 @@ export function PivotTable({ label, records, fields, value, onChange, count, for
                         </button>
                       ) : <bdi>{outer.text ?? w.empty}</bdi>}
                     </th>
-                    {cells(outer)}
+                    {cells(outer, [outer.value])}
                   </tr>
-                  {second && isOpen ? outer.lines.map(inner => <tr key={inner.value} className="lz-pivot-inner"><th scope="row"><bdi>{inner.text ?? w.empty}</bdi></th>{cells(inner)}</tr>) : null}
+                  {second && isOpen ? outer.lines.map(inner => <tr key={inner.value} className="lz-pivot-inner"><th scope="row"><bdi>{inner.text ?? w.empty}</bdi></th>{cells(inner, [outer.value, inner.value])}</tr>) : null}
                 </tbody>
               );
             })}
-            <tfoot><tr><th scope="row">{w.total}</th>{cells({ cells: pivot.totals, total: pivot.total })}</tr></tfoot>
+            <tfoot><tr><th scope="row">{w.total}</th>{cells({ cells: pivot.totals, total: pivot.total }, [])}</tr></tfoot>
           </table>
         </section>
       )}

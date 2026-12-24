@@ -116,6 +116,9 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     expect(call.y - order.y).toBeCloseTo(24, 0);
     expect(order.height).toBeCloseTo(70, 0);
     expect(lang === 'ar' ? call.x + call.width <= order.x : order.x + order.width <= call.x).toBe(true);
+    /* The present time, a quarter past ten in Cairo, only on the day it is, and not in the way of a press. */
+    const line = await page.locator('.lz-hours ol').evaluateAll(lists => lists.map(list => ({ day: list.parentElement!.getAttribute('aria-labelledby')!.slice(-10), top: getComputedStyle(list, '::after').content === 'none' ? null : parseFloat(getComputedStyle(list, '::after').top) / list.clientHeight, press: getComputedStyle(list, '::after').pointerEvents })).filter(list => list.top !== null));
+    expect(line).toEqual([{ day: '2026-12-22', top: expect.closeTo(10.25 / 24, 3), press: 'none' }]);
     /* The names of the days stay in sight. */
     const [frame, head] = [await box.boundingBox(), await page.locator('.lz-hours header').first().boundingBox()];
     expect(head!.y - frame!.y).toBeLessThan(3);

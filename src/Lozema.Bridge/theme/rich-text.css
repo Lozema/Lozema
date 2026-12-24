@@ -12,7 +12,7 @@
   font-size: var(--lozema-control-font);
   line-height: var(--lozema-body-line);
 }
-[data-editor-provider="tiptap"]:has(> .ProseMirror:focus, > div > .ProseMirror:focus) {
+[data-editor-provider="tiptap"]:has(.ProseMirror:focus) {
   border-color: var(--lozema-field-focus-edge);
   outline: var(--lozema-focus-width) solid transparent; /* shows in the high contrast mode of the system */
   box-shadow: 0 0 0 var(--lozema-ring-width) var(--lozema-ring-field);

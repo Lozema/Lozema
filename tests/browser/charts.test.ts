@@ -18,8 +18,8 @@ afterAll(async () => {
 });
 
 const words = {
-  ar: { sales: 'المبيعات عبر الفترة', items: 'القطع المبيعة حسب الشهر', profit: 'صافي الربح', cost: 'تكلفة الشحن', way: 'الزمن من اليمين إلى اليسار: 09/12/2026 - 22/12/2026', other: 'الزمن من اليسار إلى اليمين', missing: 'لا قيمة', now: 'الفترة الحالية', before: 'الفترة السابقة', opened: 'فُتح اليوم 13', last: 'لا يمكن إخفاء آخر سلسلة', table: 'عرض البيانات في جدول', cheaper: 'انخفاض 8%, أفضل', dearer: 'زيادة 3.4%, أسوأ', near: 'قريب من الحد', past: 'تجاوز الحد', users: 'المستخدمون', stock: 'مخزون الكراسي', shelf: 'رف' },
-  en: { sales: 'Sales over the period', items: 'Items sold by month', profit: 'Net profit', cost: 'Shipping cost', way: 'Time runs from left to right: 09/12/2026 - 22/12/2026', other: 'Time runs from left to right', missing: 'No value', now: 'This period', before: 'Previous period', opened: 'Day 13 was opened', last: 'The last series cannot be hidden', table: 'Show data as a table', cheaper: 'down 8%, better', dearer: 'up 3.4%, worse', near: 'Near the limit', past: 'Past the limit', users: 'Users', stock: 'Stock of chairs', shelf: 'Shelf' },
+  ar: { goal: 'هدف الشهر', sales: 'المبيعات عبر الفترة', items: 'القطع المبيعة حسب الشهر', profit: 'صافي الربح', cost: 'تكلفة الشحن', way: 'الزمن من اليمين إلى اليسار: 09/12/2026 - 22/12/2026', other: 'الزمن من اليسار إلى اليمين', missing: 'لا قيمة', now: 'الفترة الحالية', before: 'الفترة السابقة', opened: 'فُتح اليوم 13', last: 'لا يمكن إخفاء آخر سلسلة', table: 'عرض البيانات في جدول', cheaper: 'انخفاض 8%, أفضل', dearer: 'زيادة 3.4%, أسوأ', near: 'قريب من الحد', past: 'تجاوز الحد', users: 'المستخدمون', stock: 'مخزون الكراسي', shelf: 'رف' },
+  en: { goal: 'Goal of the month', sales: 'Sales over the period', items: 'Items sold by month', profit: 'Net profit', cost: 'Shipping cost', way: 'Time runs from left to right: 09/12/2026 - 22/12/2026', other: 'Time runs from left to right', missing: 'No value', now: 'This period', before: 'Previous period', opened: 'Day 13 was opened', last: 'The last series cannot be hidden', table: 'Show data as a table', cheaper: 'down 8%, better', dearer: 'up 3.4%, worse', near: 'Near the limit', past: 'Past the limit', users: 'Users', stock: 'Stock of chairs', shelf: 'Shelf' },
 } as const;
 
 /* The picture takes the width of its box a moment after the page did. */
@@ -86,6 +86,22 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     expect(await sales.locator('tbody tr').nth(3).locator('td').first().textContent()).toBe(w.missing);
     /* The line itself starts again after the gap. */
     expect((await sales.locator('.lz-chart-plot svg[role=img] .lz-chart-line').first().getAttribute('d'))!.match(/M/g)).toHaveLength(2);
+    await page.close();
+  });
+
+  test('a goal is a line inside the picture, is read out and stands in the table', async () => {
+    const page = await open();
+    const items = chart(page, w.items);
+    expect(await items.getByRole('img').getAttribute('aria-label')).toContain(`${w.goal}: 400.`);
+    await items.getByText(w.table).click();
+    expect(await items.locator('tfoot').innerText()).toMatch(new RegExp(`${w.goal}\\s+400`));
+    for (const width of [1200, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await drawn(page);
+      const [picture, line, text] = [(await items.getByRole('img').boundingBox())!, (await items.locator('.lz-chart-target').boundingBox())!, (await items.locator('.lz-chart-target-text').boundingBox())!];
+      expect(text.x >= picture.x && text.x + text.width <= picture.x + picture.width && text.y >= picture.y && line.width > picture.width / 2, `${width}`).toBe(true);
+      expect(lang === 'ar' ? text.x + text.width / 2 > picture.x + picture.width / 2 : text.x + text.width / 2 < picture.x + picture.width / 2).toBe(true);
+    }
     await page.close();
   });
 

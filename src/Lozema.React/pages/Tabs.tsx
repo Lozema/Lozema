@@ -1,10 +1,10 @@
 /** @jsxImportSource react */
-import { arrowStep, isRtl, type IconName } from '@lozema/core';
+import { arrowStep, formatNumber, isRtl, type IconName } from '@lozema/core';
 import { useEffect, useEffectEvent, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Select } from '../choices/Select';
 import { Badge } from '../feedback/marks';
 import { Icon } from '../shared/Icon';
-import { useTexts } from '../shared/reader';
+import { useReader, useTexts } from '../shared/reader';
 import { SHOW } from '../shared/reveal';
 import { useIsWide } from '../shared/useIsWide';
 
@@ -33,6 +33,7 @@ export interface TabsProps {
 
 /** Related views of one thing, one at a time. */
 export function Tabs({ label, items, selected, onSelect, vertical = false, activation = 'auto' }: TabsProps) {
+  const reader = useReader();
   const texts = useTexts();
   const id = useId();
   const isWide = useIsWide();
@@ -78,15 +79,15 @@ export function Tabs({ label, items, selected, onSelect, vertical = false, activ
   return (
     <div ref={box} className={vertical ? 'lz-tabs-beside' : 'lz-tabs-above'}>
       {isChoice ? (
-        <Select aria-label={label} value={selected} onChange={value => value && onSelect(value)} items={items.map(item => ({ value: item.id, text: item.errors ? `${item.label} (${texts.errorsIn.replace('#', String(item.errors))})` : item.label, disabled: item.disabled }))} />
+        <Select aria-label={label} value={selected} onChange={value => value && onSelect(value)} items={items.map(item => ({ value: item.id, text: item.errors ? `${item.label} (${texts.errorsIn.replace('#', formatNumber(item.errors, reader))})` : item.label, disabled: item.disabled }))} />
       ) : (
         <div ref={list} role="tablist" tabIndex={-1} aria-label={label} aria-orientation={vertical ? 'vertical' : undefined} className={vertical ? 'lz-tabs-list' : 'lz-tabs'} onKeyDown={move}>
           {items.map(item => (
             <button key={item.id} type="button" role="tab" id={`${id}-${item.id}`} data-tab={item.id} aria-selected={item.id === selected} aria-controls={`${id}-${item.id}-panel`} tabIndex={item.id === stop ? 0 : -1} disabled={item.disabled} onClick={() => onSelect(item.id)}>
               {item.icon ? <Icon name={item.icon} /> : null}
               {item.label}
-              {item.count === undefined ? null : <Badge><bdi className="lz-num">{item.count}</bdi></Badge>}
-              {item.errors ? <Badge tone="danger">{texts.errorsIn.replace('#', String(item.errors))}</Badge> : null}
+              {item.count === undefined ? null : <Badge><bdi className="lz-num">{formatNumber(item.count, reader)}</bdi></Badge>}
+              {item.errors ? <Badge tone="danger">{texts.errorsIn.replace('#', formatNumber(item.errors, reader))}</Badge> : null}
             </button>
           ))}
         </div>

@@ -39,7 +39,7 @@ both('the list of orders, %s', lang => {
     const { page, problems } = await open(lang, 'DataGrid');
     await page.locator(row).first().waitFor();
     is(await code(page, 0).innerText()).toContain('LZ-10200');
-    is(await page.locator('.slick-pg-stat').innerText()).toBe(t('السجلات 1-100 من 200', 'Records 1-100 of 200'));
+    is(await page.locator('.slick-pg-stat').innerText()).toBe(t('السجلات من 1 إلى 100 من 200', 'Records 1-100 of 200'));
     const total = async (at: number) => Number((await code(page, at).innerText()).match(/([\d,]+\.\d\d)/)![1]!.replace(',', ''));
     await page.locator('.slick-header-column[data-id="total"]').click();
     await page.locator('.slick-header-column[data-id="total"] .slick-sort-indicator-asc').waitFor();
@@ -51,7 +51,7 @@ both('the list of orders, %s', lang => {
     await page.getByRole('button', { name: t('الصفحة التالية', 'Next page') }).click();
     await is.poll(() => code(page, 0).innerText()).toContain('LZ-10100');
     await page.getByRole('searchbox').fill('LZ-10042');
-    await is.poll(() => page.locator('.slick-pg-stat').innerText()).toBe(t('السجلات 1-1 من 1', 'Records 1-1 of 1'));
+    await is.poll(() => page.locator('.slick-pg-stat').innerText()).toBe(t('السجلات من 1 إلى 1 من 1', 'Records 1-1 of 1'));
     is(await page.locator('.slick-footerrow-column strong:visible').innerText()).toMatch(/\d/);
     await page.getByRole('searchbox').fill('nobody');
     await page.getByRole('heading', { name: t('لا توجد نتائج', 'No results') }).waitFor();

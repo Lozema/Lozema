@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 /* The data grid and the parts around it. A page with the grid of the framework stands in a frame that has its scripts. */
-import { formatMoney } from '@lozema/core';
+import { formatMoney, formatNumber } from '@lozema/core';
 import * as L from '@lozema/react';
 import { showToast, useReader } from '@lozema/react';
 import * as Panels from '@lozema/react/grid-panels';
@@ -29,6 +29,7 @@ export { DataGrid, GridDetails, GridTotals, GridCards, GridSelection, LongGrid, 
 /* ---------- a table without the framework ---------- */
 interface Order { id: string; customer: string; date: string; state: 'new' | 'sent' | 'late'; amount: number; lines: number }
 const Money = ({ value }: { value: number }) => <bdi className="lz-num">{formatMoney(value, 'SAR', useReader())}</bdi>;
+const Count = ({ value }: { value: number }) => <bdi className="lz-num">{formatNumber(value, useReader())}</bdi>;
 const ordersOf = (t: Words, count: number): Order[] => Array.from({ length: count }, (_, at) => ({
   id: String(1001 + at),
   customer: [t('منى الحربي', 'Mona Alharbi'), t('أحمد منصور', 'Ahmed Mansour'), t('آمال خالد', 'Amal Khaled'), t('يوسف العلي', 'Yousef Alali')][at % 4]!,
@@ -41,7 +42,7 @@ const idOf = (one: { id: string }) => one.id;
 const columnsOf = (t: Words): Tables.TableColumn<Order>[] => [
   { id: 'id', title: t('الطلب', 'Order'), cell: one => <bdi className="lz-num">{one.id}</bdi>, sortable: true, value: one => one.id },
   { id: 'customer', title: t('العميل', 'Customer'), cell: one => <bdi>{one.customer}</bdi>, sortable: true, value: one => one.customer },
-  { id: 'date', title: t('التاريخ', 'Date'), cell: one => <bdi className="lz-num">{one.date}</bdi>, sortable: true, value: one => one.date },
+  { id: 'date', title: t('التاريخ', 'Date'), cell: one => <L.DateText value={one.date} />, sortable: true, value: one => one.date },
   { id: 'state', title: t('الحالة', 'Status'), cell: one => <L.Badge tone={({ new: 'info', sent: 'success', late: 'danger' } as const)[one.state]}>{{ new: t('جديد', 'New'), sent: t('مشحون', 'Shipped'), late: t('متأخر', 'Late') }[one.state]}</L.Badge> },
   { id: 'amount', title: t('المبلغ', 'Amount'), cell: one => <Money value={one.amount} />, number: true, sortable: true, value: one => one.amount },
 ];
@@ -65,7 +66,7 @@ function Table({ t, values }: Parameters<Example>[0]) {
         load: order => linesOf(t, order),
         content: (order, lines) => (
           <Tables.SimpleTable label={t(`بنود الطلب ${order.id}`, `Lines of order ${order.id}`)} rows={lines as Line[]} rowId={idOf} rowName={line => line.product}
-            columns={[{ id: 'product', title: t('المنتج', 'Product'), cell: line => line.product }, { id: 'count', title: t('العدد', 'Count'), cell: line => <bdi className="lz-num">{line.count}</bdi>, number: true }]}
+            columns={[{ id: 'product', title: t('المنتج', 'Product'), cell: line => line.product }, { id: 'count', title: t('العدد', 'Count'), cell: line => <Count value={line.count} />, number: true }]}
             details={{ content: line => <p>{t(`ملاحظات ${line.product}`, `Notes on ${line.product}`)}</p> }} />
         ),
       } : undefined}

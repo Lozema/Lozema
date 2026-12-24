@@ -36,3 +36,6 @@
 .fnd-inside { inline-size: 100%; border: var(--lozema-line) var(--lozema-border-default); }
 .fnd-inside > li + li { border-block-start: var(--lozema-line) var(--lozema-border-subtle); }
 .fnd-inside :focus-visible { outline-offset: -2px; }
+@media (forced-colors: active) {
+  .fnd-bar, .fnd-runner { background: Highlight; }
+}

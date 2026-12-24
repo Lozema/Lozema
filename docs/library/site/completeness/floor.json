@@ -1,11 +1,11 @@
 {
-  "built": 4,
+  "built": 0,
   "example": 0,
   "playground": 0,
   "properties": 0,
   "events": 0,
   "variants": 17,
-  "states": 6,
+  "states": 5,
   "react": 0,
   "framework": 0,
   "accessibility": 0,
@@ -16,5 +16,5 @@
   "tests": 0,
   "pictures": 0,
   "sections": 0,
-  "references": 6
+  "references": 3
 }

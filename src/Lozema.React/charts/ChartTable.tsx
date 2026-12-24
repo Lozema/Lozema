@@ -17,7 +17,7 @@ export const useSaid = (format: ChartProps['format']) => {
 };
 
 /** The numbers behind a picture. */
-export function ChartTable({ title, axis, categories, series, format }: Pick<ChartProps, 'title' | 'axis' | 'categories' | 'series' | 'format'>) {
+export function ChartTable({ title, axis, categories, series, format, target }: Pick<ChartProps, 'title' | 'axis' | 'categories' | 'series' | 'format' | 'target'>) {
   const { said, nameOf } = useSaid(format);
   return (
     <details className="lz-chart-data">
@@ -27,6 +27,7 @@ export function ChartTable({ title, axis, categories, series, format }: Pick<Cha
         <table>
           <thead><tr><th scope="col">{axis}</th>{series.map(({ id, name }) => <th key={id} scope="col"><bdi>{name}</bdi></th>)}</tr></thead>
           <tbody>{categories.map((category, at) => <tr key={category}><th scope="row"><bdi className={isDay(category) ? 'lz-num lz-ltr' : undefined}>{nameOf(category)}</bdi></th>{series.map(({ id, values }) => <td key={id}><bdi className="lz-num">{said(values[at])}</bdi></td>)}</tr>)}</tbody>
+          {target ? <tfoot><tr><th scope="row"><bdi>{target.text}</bdi></th><td colSpan={series.length}><bdi className="lz-num">{said(target.value)}</bdi></td></tr></tfoot> : null}
         </table>
       </section>
     </details>

@@ -7,7 +7,7 @@ import { SimpleTable } from '@lozema/react/simple-table';
 import { useState } from 'react';
 import { Moment, PageState, type PatternProps } from './PageState';
 import { allPeople } from './people';
-import type { Both, Words } from './words';
+import { useNumber, type Both, type Words } from './words';
 
 type Action = 'added' | 'changed' | 'deleted';
 const actions: Record<Action, { name: Both; tone: Tone }> = {
@@ -30,6 +30,7 @@ const nameOf = (t: Words, id: string) => {
 
 /** Entries can be read and exported. There is no way to change one. */
 export function AuditPage({ t, state = 'ready' }: PatternProps) {
+  const number = useNumber();
   const [words, setWords] = useState('');
   const [person, setPerson] = useState<string | null>(null);
   const [action, setAction] = useState<string | null>(null);
@@ -43,7 +44,7 @@ export function AuditPage({ t, state = 'ready' }: PatternProps) {
       <PageHeader title={t('سجل التدقيق', 'Audit log')} actions={state === 'ready' ? <Button icon="download" onClick={() => showToast(t('يُجهَّز ملف بالنتائج المعروضة', 'A file with the entries shown is being made'))}>{t('تصدير', 'Export')}</Button> : undefined} />
       <PageState t={t} state={state} empty={<EmptyState kind="noData" title={t('لم يتغير شيء بعد', 'Nothing has changed yet')} />}>
         <div className="pattern">
-          <FilterBar search={words} onSearch={setWords} placeholder={t('السجل', 'Record')} count={count} onClear={clear} result={`${t('عدد التغييرات:', 'Changes:')} ${shown.length}`}>
+          <FilterBar search={words} onSearch={setWords} placeholder={t('السجل', 'Record')} count={count} onClear={clear} result={`${t('عدد التغييرات:', 'Changes:')} ${number(shown.length)}`}>
             <Field label={t('الشخص', 'Person')}><Select value={person} onChange={setPerson} placeholder={t('الكل', 'Everybody')} items={['mona', 'omar'].map(value => ({ value, text: nameOf(t, value) }))} /></Field>
             <Field label={t('الإجراء', 'Action')}><Select value={action} onChange={setAction} placeholder={t('كل الإجراءات', 'Every action')} items={(Object.keys(actions) as Action[]).map(value => ({ value, text: t(...actions[value].name) }))} /></Field>
             <Field label={t('الفترة', 'Period')} group><DateRangePicker value={days} onChange={setDays} /></Field>

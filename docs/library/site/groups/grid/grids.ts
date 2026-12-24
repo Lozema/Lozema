@@ -16,7 +16,7 @@ export const pagerWords = (t: Words): void => addLocalText({
   NextPage: t('الصفحة التالية', 'Next page'),
   NoRowStatus: t('لا توجد سجلات', 'No records'),
   Page: t('رقم الصفحة', 'Page number'),
-  PageStatus: t('السجلات {from}-{to} من {total}', 'Records {from}-{to} of {total}'),
+  PageStatus: t('السجلات من {from} إلى {to} من {total}', 'Records {from}-{to} of {total}'),
   PreviousPage: t('الصفحة السابقة', 'Previous page'),
   Refresh: t('تحديث', 'Refresh'),
   RowsPerPage: t('عدد السجلات في الصفحة', 'Records on a page'),

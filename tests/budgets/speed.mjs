@@ -90,6 +90,15 @@ const GRID = [
   { name: 'scroll 10,000 rows far down', act: async p => { await p.locator('.slick-viewport.sg-main.sg-body').hover(); await p.mouse.wheel(0, 90_000); }, done: `document.querySelector(".slick-viewport.sg-main.sg-body").scrollTop > 80000 && ${filled}`, back: p => p.evaluate(() => { document.querySelector('.slick-viewport.sg-main.sg-body').scrollTop = 0; }), gone: first },
 ];
 
+/* The library itself, as somebody uses it who looks for a component. The frame of the playground belongs to the same site, so its page can be asked. */
+const stage = 'document.querySelector("iframe").contentDocument.querySelector(".site-stage button")';
+const results = '[...document.querySelectorAll("dialog[open] [role=option]")].map(one => one.textContent).join()';
+const LIBRARY = [
+  { name: 'open the search of the library', act: p => p.locator('[data-lz-search]').click(), done: 'document.querySelector("dialog[open] [role=combobox]")', back: p => p.keyboard.press('Escape'), gone: '!document.querySelector("dialog[open]")' },
+  { name: 'search in the library', ready: async p => { await p.locator('[data-lz-search]').click(); await p.locator('dialog[open] [role=combobox]').focus(); }, act: p => p.keyboard.press('x'), before: `globalThis.before = ${results}`, done: `document.querySelector("dialog[open] [role=combobox]").value === "x" && ${results} !== globalThis.before`, back: async p => { await p.keyboard.press('Backspace'); await p.keyboard.press('Escape'); }, gone: '!document.querySelector("dialog[open]")' },
+  { name: 'change a property in the playground', ready: p => p.locator('[aria-labelledby=try]').getByLabel('children', { exact: true }).focus(), act: p => p.keyboard.press('x'), done: `${stage}?.textContent.includes("x")`, back: p => p.keyboard.press('Backspace'), gone: `!${stage}.textContent.includes("x")` },
+];
+
 /* Runs in the page: a list of the framework with 10,000 rows, sorted on the page itself. */
 function buildGrid() {
   const { Serenity: S } = window;
@@ -155,7 +164,8 @@ const tries = isSelfTest ? 0 : 2;
 for (const lang of ['ar', 'en']) {
   const components = page(server, lang, 'components', `<link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css"><main class="lib-page"></main>`);
   const grid = page(server, lang, 'grid', scenes(ROOT).find(s => s.name === 'bridge-fields').html(lang).replace('data-part="fields"', 'data-part=""'));
-  for (const [url, parts, start] of [[components, COMPONENTS, tab => tab.addScriptTag({ type: 'module', content: outputFiles[0].text })], [grid, GRID, tab => tab.evaluate(buildGrid)]]) {
+  const library = `${server.url}/docs/library/dist/site/${lang}/Button.html`;
+  for (const [url, parts, start] of [[components, COMPONENTS, tab => tab.addScriptTag({ type: 'module', content: outputFiles[0].text })], [grid, GRID, tab => tab.evaluate(buildGrid)], [library, LIBRARY, tab => tab.frameLocator('iframe').locator('.site-stage button').waitFor()]]) {
     const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const slower = await tab.context().newCDPSession(tab);
     await tab.goto(url);

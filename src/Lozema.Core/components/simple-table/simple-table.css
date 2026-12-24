@@ -190,14 +190,21 @@
 }
 .lz-table-cards > ul > li > dl {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--lozema-space-1);
 }
 .lz-table-cards dt {
   color: var(--lozema-text-secondary);
 }
 .lz-table-cards dd {
+  min-inline-size: 0;
   margin: 0;
   text-align: end;
+}
+/* A long state goes on in the next line, as every other value of a card does. */
+.lz-table-cards dd > .lz-badge {
+  block-size: auto;
+  white-space: normal;
 }
 .lz-table-cards > ul > li > .lz-btn {
   justify-self: start;
@@ -219,4 +226,16 @@
 }
 .lz-pager-buttons {
   display: flex;
+}
+
+/* The high contrast of Windows takes the backgrounds away that mark a chosen row and set the totals apart. */
+@media (forced-colors: active) {
+  .lz-table > table > tbody > tr[data-on],
+  .lz-table-cards > ul > li[data-on] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .lz-table > table > tfoot > tr:first-child > * {
+    border-block-start: 1px solid CanvasText;
+  }
 }

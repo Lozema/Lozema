@@ -425,9 +425,14 @@
   margin-block-end: var(--lozema-space-3);
   font-weight: 600;
 }
+.site-scene-room {
+  overflow-x: auto;
+}
+.site-scene-frame:not([width]) {
+  inline-size: 100%;
+}
 .site-scene-frame {
   display: block;
-  inline-size: 100%;
   block-size: 26rem;
   margin-block-start: var(--lozema-space-3);
   border: 1px solid var(--lozema-border-default);

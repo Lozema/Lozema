@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 /* Spacing, elevation, motion, columns, theme and focus: what every component is made of, as small working examples. */
-import { directionOf } from '@lozema/core';
 import { Badge, Button, Field, Icon, Select, TextInput } from '@lozema/react';
+import * as Shell from '@lozema/react/shell';
 import { useCallback, useState } from 'react';
 import { themeNames } from '../../themes.mjs';
 import type { Example } from '../../samples';
@@ -63,18 +63,20 @@ export const LayoutGrid: Example = ({ t, values }) => {
 };
 
 export const ThemeProvider: Example = ({ t, values }) => {
-  const [theme, setTheme] = useState('azure-dark');
+  const [theme, setTheme] = useState<Shell.Look>('azure-dark');
   const language = values['language'] === 'en' ? 'en' : 'ar';
   const text = (ar: string, en: string) => (language === 'ar' ? ar : en);
   return (
     <>
       <Field label={t('مظهر هذا الجزء', 'Theme of this part')}>
-        <Select value={theme} onChange={next => { if (next) setTheme(next); }} items={[...Object.entries(themeNames).map(([id, [ar, en]]) => ({ value: id, text: t(ar!, en!) })), { value: 'contrast', text: t('تباين عالٍ', 'High contrast') }]} />
+        <Select value={theme} onChange={next => { if (next) setTheme(next as Shell.Look); }} items={[...Object.entries(themeNames).map(([id, [ar, en]]) => ({ value: id, text: t(ar!, en!) })), { value: 'contrast', text: t('تباين عالٍ', 'High contrast') }]} />
       </Field>
-      <div className="lz-scope fnd-scope" data-lz-theme={theme} data-density={String(values['density'])} lang={language} dir={directionOf(language)}>
-        <p>{text('الطلب', 'Order')} <bdi className="lz-num">11077</bdi> <Badge tone="success">{text('مدفوع', 'Paid')}</Badge></p>
-        <Button variant="main" icon="arrow">{text('التالي', 'Next')}</Button>
-      </div>
+      <Shell.ThemeProvider part language={language} theme={theme} density={values['density'] as 'regular'}>
+        <div className="fnd-scope">
+          <p>{text('الطلب', 'Order')} <bdi className="lz-num">11077</bdi> <Badge tone="success">{text('مدفوع', 'Paid')}</Badge></p>
+          <Button variant="main" icon="arrow">{text('التالي', 'Next')}</Button>
+        </div>
+      </Shell.ThemeProvider>
     </>
   );
 };

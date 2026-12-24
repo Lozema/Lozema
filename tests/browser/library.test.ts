@@ -12,6 +12,7 @@ import { propWords } from '../../docs/library/site/props.mjs';
 import { usage } from '../../docs/library/site/usage.mjs';
 import { launch } from '../lib/browser.mjs';
 import { pageChecks } from '../lib/library-matrix.mjs';
+import { pageFaults, withoutPage, withoutWords } from '../lib/library-page.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { underlines } from '../lib/underlines.mjs';
@@ -38,7 +39,7 @@ interface Page {
   variants: string[];
   states: string[];
   shows: string[];
-  seen: { id: string; where: string; scene: boolean }[];
+  seen: { id: string; where: string; scene: boolean; isWide?: boolean }[];
   frame: boolean;
   framework: boolean;
   sections: Record<'ar' | 'en', string[]>;
@@ -50,34 +51,29 @@ const pages = () => (read ??= (JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/
 /** The copies of an example, one in each theme. An example may have a part with a theme of its own inside, which is no copy. */
 const COPIES = '.site-themes [data-lz-theme]:not(.site-themes [data-lz-theme] *)';
 
-test('no component is without a page', () => {
-  const { exports: files } = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/Lozema.React/package.json'), 'utf8')) as { exports: Record<string, { types: string }> };
-  const components = Object.values(files).flatMap(({ types: file }) =>
-    [...fs.readFileSync(path.join(ROOT, 'src/Lozema.React', file), 'utf8').matchAll(/^export \{ (.*) \} from/gm)].flatMap(line => line[1]!.split(', ').map(name => name.split(' as ').at(-1)!)).filter(name => /^[A-Z]/.test(name)));
-  const named = new Set(parts.map(part => part.name));
-  expect(components.length).toBeGreaterThan(100);
-  expect(components.filter(name => !named.has(name))).toEqual([]);
-  expect(named.size).toBe(parts.length);
-});
-
-test('every property of every component is explained in both languages, and nothing is explained that does not exist', () => {
+/** Every component of every file that an application can import. */
+const importable = () => {
   const { exports: files } = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/Lozema.React/package.json'), 'utf8')) as { exports: Record<string, { types: string }> };
   const types = openTypes(ROOT);
-  const components = Object.values(files).flatMap(file => Object.entries(types.componentsOf(path.join('src/Lozema.React', file.types))));
+  const all = Object.assign({}, ...Object.values(files).map(({ types: file }) => types.componentsOf(path.join('src/Lozema.React', file)))) as ReturnType<typeof types.componentsOf>;
+  const planted = types.componentsOf('tests/lib/planted-component.tsx');
   types.close();
-  const used = new Set<string>();
-  const faults = components.flatMap(([part, { props }]) => props.flatMap(({ name, doc }) => {
-    const key = `${part}.${name}` in propWords ? `${part}.${name}` : name;
-    used.add(key);
-    const words = propWords[key];
-    if (!words) return [`${key}: no words`];
-    const [ar, en] = typeof words === 'string' ? [words, doc] : words;
-    return /[\u0600-\u06ff]/.test(ar) && en ? [] : [`${key}: a language is missing`];
-  }));
-  expect(components.length).toBeGreaterThan(100);
-  expect(faults).toEqual([]);
-  /* What stands between the tags of a button comes from HTML. */
+  return { all, planted };
+};
+
+test('no component is without a page, and every property is explained in both languages', () => {
+  const { all, planted } = importable();
+  expect(Object.keys(all).length).toBeGreaterThan(100);
+  expect(withoutPage(all, pages())).toEqual([]);
+  expect(withoutWords(all, propWords)).toEqual([]);
+  /* A new component without a page and without words does not get through. */
+  expect(withoutPage({ ...all, ...planted }, pages())).toEqual(['PlantedComponent']);
+  expect(withoutWords({ ...all, ...planted }, propWords)).toEqual(['plantedTone: no words']);
+
+  /* Nothing is explained that does not exist. What stands between the tags of a button comes from HTML. */
+  const used = new Set(Object.entries(all).flatMap(([part, { props }]) => props.map(({ name }) => (`${part}.${name}` in propWords ? `${part}.${name}` : name))));
   expect(Object.keys(propWords).filter(key => !used.has(key) && !/^(Button|CloseButton)\.children$/.test(key))).toEqual([]);
+  expect(new Set(parts.map(part => part.name)).size).toBe(parts.length);
   expect(Object.keys(otherNames).toSorted()).toEqual(parts.map(part => part.name).toSorted());
 });
 
@@ -131,8 +127,25 @@ test('pages.json tells what each page has, and claims only entries of the invent
   expect(all.filter(one => one.omitted.some(section => one.sections.ar.includes(section))).map(one => one.name)).toEqual([]);
 });
 
-/** Pages that show no component. */
-const isList = (name: string) => name === 'index' || name === 'coverage';
+const SITE = path.join(ROOT, 'docs/library/dist/site');
+/** Every page of the site: the components, the lists, the theme editor and the guides. */
+const namesOf = (lang: string) => fs.readdirSync(path.join(SITE, lang), { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.html') && !file.startsWith('stage')).map(file => file.slice(0, -'.html'.length)).toSorted();
+const shown = new Set(parts.map(part => part.name));
+const isList = (name: string) => !shown.has(name);
+const exists = (address: string) => fs.existsSync(path.join(SITE, address));
+
+test('a dead link, a broken picture, an empty example, an id that stands twice and a text without translation are found', async () => {
+  const page = await browser.newPage();
+  server.pages.set('/ar/planted.html', `<!doctype html><html lang="ar" dir="rtl"><title>x</title><body>
+    <a href="none.html">صفحة</a><a href="#none">قسم</a><a href="Button.html">الزر</a><p id="two">أ</p><p id="two">ب</p><img src="data:image/png;base64,AAAA" alt="">
+    <div class="site-live"><span></span></div><div class="site-live"><a href="#invented">سارة</a></div><h2>Forgotten words</h2><p lang="en">Meant to be English</p><p>زر <code>Button</code></p></body></html>`);
+  await page.goto(`${server.url}/ar/planted.html`);
+  expect(await pageFaults(page, 'ar', exists)).toEqual(['the link #none leads nowhere', 'the id two stands twice', 'the picture data:image/png;base64,AAAA is broken', 'an example is empty: div.site-live', 'not translated: h2. Forgotten words', 'the link /ar/none.html is dead']);
+  server.pages.set('/en/planted.html', '<!doctype html><html lang="en"><title>x</title><body><button>حفظ</button><button lang="ar">حفظ</button></body></html>');
+  await page.goto(`${server.url}/en/planted.html`);
+  expect(await pageFaults(page, 'en', exists)).toEqual(['not translated: button. حفظ']);
+  await page.close();
+});
 
 /* The pages are many by now. In groups they are opened beside each other, each small enough to end in time on a slow machine. */
 const GROUPS = Array.from({ length: 24 }, (_, group) => group);
@@ -144,12 +157,13 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
       const page = await browser.newPage({ reducedMotion: 'reduce' });
       let at = '';
       page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
+      page.on('console', message => { if (message.type() === 'error') problems.push(`${at}: console: ${message.text().slice(0, 200)}`); });
       page.on('response', response => { if (response.status() >= 400) problems.push(`${at}: ${response.url()} is missing`); });
-      for (const { name } of [{ name: 'index' }, { name: 'coverage' }, ...parts].filter((_, index) => index % GROUPS.length === group)) {
+      for (const name of namesOf(lang).filter((_, index) => index % GROUPS.length === group)) {
         at = name;
         await page.setViewportSize({ width: 1300, height: 800 });
         await page.goto(`${server.url}/${lang}/${name}.html`);
-        if (!isList(name)) await page.locator('.site-live > *, .site-live-frame').first().waitFor({ state: 'attached' });
+        await page.locator(isList(name) ? '#main h1' : '.site-live > *, .site-live-frame').first().waitFor({ state: 'attached' });
         await page.addScriptTag({ content: axe });
         const look = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
         const found = await page.evaluate(async () => {
@@ -157,13 +171,17 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
           const { violations } = await run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
           return violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).join(', ')}`);
         });
-        /* Every link to another page of the site leads to a page that exists. The examples have addresses of their own. */
-        const linked = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('main a[href]')].filter(one => !one.closest('.site-live, .site-looks, .site-themes, .site-scenes, .site-try') && one.origin === location.origin).map(one => one.pathname));
-        found.push(...[...new Set(linked)].filter(one => !fs.existsSync(path.join(ROOT, 'docs/library/dist/site', one))).map(one => `leads nowhere: ${one}`));
+        found.push(...(await pageFaults(page, lang, exists)));
         found.push(...(await underlines(page)).map(one => `underlined: ${one}`));
         for (const width of pageChecks.widths) {
           await page.setViewportSize({ width, height: 800 });
           if (await look()) found.push(`sideways at ${width}`);
+        }
+        /* A theme changes a few sizes too, such as that of small text. The narrowest screen shows it first. */
+        await page.setViewportSize({ width: Math.min(...pageChecks.widths), height: 800 });
+        for (const theme of [...pageChecks.themes, 'contrast']) {
+          await page.evaluate(one => { document.documentElement.dataset.lzTheme = one; }, theme);
+          if (await look()) found.push(`sideways in ${theme}`);
         }
         if (!isList(name)) {
           /* What pages.json says stands on the page. */
@@ -198,8 +216,9 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
       page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
       const all = pages().flatMap(({ name, seen }) => seen.map(one => ({ ...one, name }))).filter((_, index) => index % GROUPS.length === group);
       expect(all.length).toBeGreaterThan(5);
-      for (const { name, id, where, scene } of all) {
+      for (const { name, id, where, scene, isWide } of all) {
         at = `${name} ${id}`;
+        await page.setViewportSize({ width: isWide ? 1280 : 1100, height: 800 });
         /* The same page with another hash would not be loaded again. */
         await page.goto('about:blank');
         await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}&scene=${scene ? id : 'all'}`);
@@ -226,7 +245,9 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
             location.hash = address;
             return new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
           }, `language=${lang}&${words}`);
-          if ((await page.locator('.site-stage').count()) !== 1) problems.push(`${at}: nothing is drawn any more`);
+          const { stages, isWide } = await page.evaluate(() => ({ stages: document.querySelectorAll('.site-stage').length, isWide: document.documentElement.scrollWidth > innerWidth }));
+          if (stages !== 1) problems.push(`${at}: nothing is drawn any more`);
+          if (isWide) problems.push(`${at}: sideways at 390`);
         }
       }
       await page.close();

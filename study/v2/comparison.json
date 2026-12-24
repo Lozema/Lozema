@@ -416,9 +416,10 @@
    "test": "no flash of the wrong theme or direction on reload"
   },
   "specification": "study/v1/results/component-specs/foundations.md",
-  "build": "part",
+  "build": "whole",
   "code": [
    "src/Lozema.Core/themes/themes.ts",
+   "src/Lozema.React/shell/ThemeProvider.tsx",
    "src/Lozema.React/shared/reader.tsx"
   ],
   "references": [
@@ -442,14 +443,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "medium",
-    "work": "DS-18",
-    "text": "LozemaProvider sets language, digits and dates only. Theme, density and direction are attributes that the application writes itself, which a React application without the server has no part for",
-    "ar": "يضبط LozemaProvider اللغة والأرقام والتواريخ فقط. أما المظهر والكثافة والاتجاه فيكتبها التطبيق بنفسه، ولا يوجد جزء لذلك في تطبيق React بلا الخادم"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -548,9 +542,10 @@
    "test": "the frame works at 320, 390, 768, 1280 and 1440"
   },
   "specification": "study/v1/results/component-specs/shell-and-navigation.md",
-  "build": "part",
+  "build": "whole",
   "code": [
    "src/Lozema.Core/components/shell/shell.ts",
+   "src/Lozema.React/shell/AppShell.tsx",
    "examples/Lozema.Admin/Host/Views/_Shell.cshtml"
   ],
   "references": [
@@ -586,14 +581,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "medium",
-    "work": "DS-09",
-    "text": "Plain HTML only. A React application has to write the markup by hand",
-    "ar": "متاح بلغة HTML فقط، ويكتب تطبيق React البنية يدويًا"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -1330,7 +1318,8 @@
   "specification": "study/v1/results/component-specs/shell-and-navigation.md",
   "build": "other",
   "code": [
-   "src/Lozema.Core/base/type.css"
+   "src/Lozema.Core/base/type.css",
+   "src/Lozema.React/shell/Link.tsx"
   ],
   "references": [
    {
@@ -1359,12 +1348,6 @@
     "work": "DS-09",
     "text": "The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight",
     "ar": "تطلب المواصفة خطًا تحت الرابط. وقرر المالك في 24 ديسمبر 2026 ألا يوضع خط تحت أي نص، فيتميز الرابط باللون والوزن"
-   },
-   {
-    "severity": "medium",
-    "work": "DS-09",
-    "text": "No reusable part for an external or an unavailable link",
-    "ar": "لا يوجد جزء جاهز لرابط خارجي أو رابط غير متاح"
    }
   ],
   "wanted": []
@@ -3290,7 +3273,7 @@
    "test": "a value of 60 letters does not widen the field"
   },
   "specification": "study/v1/results/component-specs/selection.md",
-  "build": "part",
+  "build": "other",
   "code": [
    "src/Lozema.React/choices/Select.tsx"
   ],
@@ -3354,8 +3337,8 @@
    {
     "severity": "low",
     "work": "DS-11",
-    "text": "The specification has the events open and close; only change is reported",
-    "ar": "في المواصفة حدثا الفتح والإغلاق، ولا يُبلَّغ إلا عن التغيير"
+    "text": "The list is the one of the browser, so a page can neither open it nor hear that it opens or closes. Chosen for the list of the phone and for screen readers; the combobox has a list of its own",
+    "ar": "القائمة هي قائمة المتصفح، فلا تستطيع الصفحة فتحها ولا معرفة فتحها وإغلاقها. اختيرت من أجل قائمة الهاتف وقارئات الشاشة، وللبحث والاختيار قائمة خاصة بها"
    }
   ],
   "wanted": []
@@ -3944,7 +3927,7 @@
   "specification": "study/v1/results/component-specs/date-and-time.md",
   "build": "whole",
   "code": [
-   "src/Lozema.React/dates/DatePicker.tsx"
+   "src/Lozema.React/dates/DateRangePicker.tsx"
   ],
   "references": [
    {
@@ -4846,7 +4829,7 @@
    "test": "10 columns and 500 rows work by keyboard; only the grid scrolls sideways"
   },
   "specification": "study/v1/results/component-specs/data-grid.md",
-  "build": "part",
+  "build": "whole",
   "code": [
    "src/Lozema.Bridge/grid",
    "src/Lozema.Bridge/list-grid.ts"
@@ -4921,14 +4904,7 @@
     "href": "https://demo.serenity.is/Samples/SleekUpdates"
    }
   ],
-  "gaps": [
-   {
-    "severity": "high",
-    "work": "DS-18",
-    "text": "Only through the free widgets of the framework. How an application without the server uses it is not shown or tested",
-    "ar": "متاح عبر أدوات الإطار المجانية فقط. لم يُعرض ولم يُختبر كيف يستعمله تطبيق بلا الخادم"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
