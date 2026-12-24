@@ -22,13 +22,15 @@ const expect = (is, what) => { if (!is) throw new Error(`The application of the 
 let server;
 try {
   const program = codeOf(readMarkdown('en', 'csharp')).find(one => one.lang === 'csharp').text;
+  /* The same .NET as the repository. A machine can have a newer one too, and outside the repository that would be taken. */
+  fs.copyFileSync(path.join(ROOT, 'global.json'), path.join(place, 'global.json'));
   await run('new', 'web', '--name', 'MyApp', '--output', '.', '--no-restore');
   fs.writeFileSync(path.join(place, 'Program.cs'), program);
   await run('add', 'MyApp.csproj', 'reference', PROJECT);
-  await run('build', '-c', 'Release', '-warnaserror');
+  await run('build', '-c', 'Release', '-warnaserror', '-o', 'out');
 
   /* Port 0: the system chooses a free one and the server says which. */
-  server = spawn('dotnet', ['bin/Release/net10.0/MyApp.dll', '--urls', 'http://127.0.0.1:0'], { cwd: place, env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development' } });
+  server = spawn('dotnet', ['out/MyApp.dll', '--urls', 'http://127.0.0.1:0'], { cwd: place, env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development' } });
   let said = '';
   const url = await new Promise((resolve, reject) => {
     const late = setTimeout(() => reject(new Error(`It did not start in 30 s:\n${said}`)), 30_000);
