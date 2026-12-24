@@ -17,6 +17,18 @@ Made by `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`. Every main ta
 | `TaskRecords` | Links to records of other modules | Kind and key as text; the kinds are known to the code |
 | `TaskEvents` | What happened | Keys, never names. Removed with the task; the audit log stays |
 
+Structure and time line, `M202612241600` to `M202612241640`:
+
+| Table | Holds | Worth knowing |
+| --- | --- | --- |
+| `WorkWeeks`, `Holidays` | Work days of a company | Without a row: Sunday to Thursday, 8 hours, the week begins on Sunday |
+| `SubtaskRules` | What happens when a task with open subtasks is completed | For the company or one project. Without a row: a warning |
+| `TaskChecklists`, `TaskCheckItems` | Checklists | |
+| `ChecklistTemplates`, `ChecklistTemplateItems` | Lists that are used again | A copy is made, so a later change of the template reaches no task |
+| `TaskDependencies` | `TaskId` waits for `BeforeId` | Circles are checked by `DependencyDesk` under a lock |
+| `TaskSeries`, `TaskOccurrences` | Tasks that come again | The key of an occurrence is the series and the day of the rule. It is written before its task, in the same transaction, so no day is made twice |
+| `ProjectBaselines`, `BaselineTasks` | Dates as they were | Holds hidden tasks as well; every reader gets only their own |
+
 ## What the database refuses by itself
 
 - A private task with a team or assigned to somebody else.

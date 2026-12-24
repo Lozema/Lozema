@@ -24,16 +24,20 @@
       "states": {
         "designed": "open",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "Server: `WorkDayTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24"
+      ],
+      "limitations": [
+        "No page yet"
+      ]
     },
     {
       "id": "TM-11.2",
@@ -58,16 +62,20 @@
       "states": {
         "designed": "open",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
+        "backend": "done",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "Server: `TaskCalendarTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24"
+      ],
+      "limitations": [
+        "No page yet"
+      ]
     },
     {
       "id": "TM-11.3",
@@ -92,16 +100,20 @@
       "states": {
         "designed": "open",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "Server: `TaskRecurrenceTests.cs`, 13 tests on PostgreSQL 16, 2026-12-24"
+      ],
+      "limitations": [
+        "No page yet"
+      ]
     }
   ]
 }

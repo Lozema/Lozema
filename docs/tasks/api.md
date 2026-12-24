@@ -51,6 +51,43 @@ A change of several tasks takes up to 200. Each stands for itself: `Failed` has 
 
 `Sections` and `Milestones` of a project replace the whole list. One with an `Id` keeps its tasks; one that is missing is removed and its tasks stay in the project.
 
+## Subtasks, checklists, dependencies
+
+Adding, moving, promoting and ordering subtasks are `Task/Create`, `Task/Update` with `ParentId`, and `Task/Move`.
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `Subtask/Tree` | `TaskId` | `Tasks` in the order of reading with `ParentId` and `Level`, at most 2,000, and `IsCut`. What is under a hidden task stands under the nearest one that is seen |
+| `Subtask/BeforeDone` | `TaskIds` | Those with something open: `OpenSubtasks`, `OpenRequiredItems`, `WhenOpen`. For `warn` the page asks the person before it completes the task |
+| `Subtask/Rule`, `Subtask/SaveRule` | `ProjectId`, or none for the company; `WhenOpen` is `allow`, `warn`, `refuse`, or `null` to follow the company | `WhenOpen`, `Own`, `MayChange` |
+| `Checklist/Of` | `TaskId` | `Checklists` with `Items`, `MayEdit` |
+| `Checklist/Add`, `Rename`, `Remove` | `TaskId` with `RequestId`, or `ChecklistId` with `Version` | `Id` |
+| `Checklist/AddItem`, `ChangeItem`, `RemoveItem`, `MoveItem` | `Item` holds the whole item: `Title`, `IsRequired`, `AssigneeId`, `DueDate`. A move names `ChecklistId` and `AfterId` | `Id` |
+| `Checklist/Tick` | `ItemId`, `IsDone`. Also for the person to whom the item is assigned | |
+| `Checklist/Templates`, `SaveTemplate`, `RemoveTemplate`, `UseTemplate` | `TemplateId`, `Entity`, `TaskId` | Own and shared lists |
+| `Dependency/Of` | `TaskId` | `Before` and `After`. A hidden task in `Before` has `IsHidden` and no number; one in `After` is left out |
+| `Dependency/Add`, `Change`, `Remove` | `TaskId`, `BeforeId`, `Kind` (`fs`, `ss`, `ff`, `sf`), `LagDays` in work days, −365 to 365 | `Id` |
+
+## Work days, calendar, recurrence, timeline
+
+A day is `2026-12-22` and never passes through a time zone. An hour is `2026-12-22T10:30` by the clocks of the `TimeZone` in the request.
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `WorkDays/Retrieve`, `WorkDays/Save` | The whole settings with `Version`. Saving needs `Tasks:Settings` | `WorkDays` and `FirstDay` (0 is Sunday), `DayMinutes`, `Holidays` |
+| `Calendar/Read` | `From`, `To` (100 days at most), `TimeZone`, `Filter`, `ProjectId`, `TeamId` | At most 1,000 `Items` with `Start` and `End`, `IsCut`, `Today`, `DaysOff`. An item with `Planned` is a day of a series that has no task yet |
+| `Calendar/Move` | `TaskId`, `Version`, `Start`, `End` | `TaskId` |
+| `Recurrence/Of` | `TaskId` | Rule, state, `Problem`, the last 20 and the next 10 |
+| `Recurrence/Preview` | `Rule` with `From` | `Next` |
+| `Recurrence/Save`, `Remove`, `Pause` | `Rule`, `TimeZone`, `DaysAhead` (0 to 60), `Version` of the series; `Pause` | |
+| `Recurrence/Change` | `Scope` (`one`, `following`, `all`), `Entity`, `Version` of the task | |
+| `Recurrence/Skip`, `MakeEarly` | `Day` of a planned one. `Skip` without a day cancels the task itself | `TaskId` |
+| `Timeline/Read` | `ProjectId`, `TimeZone`, `Skip`, `Take` (500 at most), `OnlyOpen`, `BaselineId` | `Tasks`, `TotalCount`, `Links`, `Sections`, `Milestones`, `First`, `Last`, `DaysOff` |
+| `Timeline/Preview` | `Moves` with `TaskId`, `StartDate`, `DueDate` | `Changes`: the wished ones and what follows, with `Stays` and `IsTooEarly`; `Hidden` is a number. Writes nothing |
+| `Timeline/Apply` | `Moves` with `Version`, 200 at most | All of them or none |
+| `Timeline/Critical` | `ProjectId` | `SlackDays` of each open task with a date; `IsPartial` when the project has tasks that the reader does not see |
+| `Timeline/Baselines`, `SaveBaseline`, `RemoveBaseline` | `ProjectId`, `Name`, `BaselineId`. Writing needs a manager of the project | |
+
 ## Codes of refusals
 
 | Code | Means |
@@ -67,6 +104,10 @@ A change of several tasks takes up to 200. Each stands for itself: `Failed` has 
 | `PrivateStays`, `PersonalStays`, `SharedTasks` | It has to be shared, or made private, first |
 | `PersonCannotOpen`, `NoSuchPerson` | The person cannot get a task |
 | `BoardChanged` | The neighbour card is gone. Load the column again |
+| `SubtasksOpen`, `ChecklistOpen`, `TaskIsDone` | A completed task has no open subtasks where the project says so, and no open required item |
+| `ProgressIsCounted` | It follows from the subtasks |
+| `Circle`, `OwnTree`, `AlreadyThere` | A dependency that cannot be |
+| `NoSeries`, `DueNeeded`, `WrongRule`, `NotPlanned`, `DatesByRule`, `NoCancelled` | A series |
 | `NoSuchRecord` | Unknown kind, missing record, or no right to it |
 
 The others name a wrong field: `TitleNeeded`, `NameNeeded`, `NameTaken`, `CodeTaken`, `WrongCode`, `WrongDates`, `WrongTime`, `WrongValue`, `NotInProject`, `NoSuchProject`, `NoSuchTeam`, `NoSuchMember`, `TooMany`, `TooManyTags`, `TooManyRecords`, `InvalidFilter`.
