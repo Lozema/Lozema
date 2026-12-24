@@ -6,7 +6,7 @@ using Lozema.Admin.Audit;
 namespace Lozema.Admin.Host.Identity;
 
 /// <summary>Changes the password of the signed-in person and signs them out everywhere else.</summary>
-public sealed class PasswordChange(PasswordSignIn passwords, IPasswordHashService hashes, IPasswordStrengthValidator strength, IUserRetrieveService users,
+public sealed class PasswordChange(PasswordSignIn passwords, IPasswordHashService hashes, NewPassword rules, IUserRetrieveService users,
     ISqlConnections connections, ITwoLevelCache cache, IAccountSessionManager sessions, AuditLog log,
     ITextLocalizer texts)
 {
@@ -22,11 +22,9 @@ public sealed class PasswordChange(PasswordSignIn passwords, IPasswordHashServic
             return AccountTexts.PasswordsDiffer.ToString(texts);
         if (wanted == current)
             return AccountTexts.PasswordIsTheSame.ToString(texts);
-        if (wanted?.Length > PasswordSignIn.LongestPassword)
-            return AccountTexts.PasswordTooLong.ToString(texts);
         try
         {
-            strength.Validate(wanted ?? "");
+            rules.Validate(wanted, account.Username);
         }
         catch (ValidationError error)
         {

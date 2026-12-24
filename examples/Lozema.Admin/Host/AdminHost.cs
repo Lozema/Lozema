@@ -58,10 +58,13 @@ public static class AdminHost
         if (configuration["DataProtection:FolderPath"] is { Length: > 0 } folder)
             keys.PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, folder)));
 
+        // A browser takes a cookie with this beginning only over HTTPS, for the whole site and from this host alone. Development runs without HTTPS.
+        var host = builder.Environment.IsDevelopment() ? "" : "__Host-";
         services.AddAntiforgery(options =>
         {
             options.HeaderName = "X-CSRF-TOKEN";
-            options.Cookie.Name = "lozema-antiforgery";
+            options.Cookie.Name = host + "lozema-antiforgery";
+            options.Cookie.Path = "/";
         });
         services.AddAccountRateLimiter();
         // No body, so that UseLozemaErrorPages answers in the language of the reader.
@@ -78,12 +81,14 @@ public static class AdminHost
             options.Filters.Add<AutoValidateAntiforgeryIgnoreBearerAttribute>();
             options.Filters.Add<AntiforgeryCookieResultFilterAttribute>();
             options.Filters.Add<AccountSetupFilter>();
+            options.Filters.Add<RefusalLog.Filter>();
         });
         services.AddServiceEndpointConventions();
 
         services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
         {
-            options.Cookie.Name = "lozema-session";
+            options.Cookie.Name = host + "lozema-session";
+            options.Cookie.Path = "/";
             options.Cookie.HttpOnly = true;
             options.Cookie.SameSite = SameSiteMode.Lax;
             options.LoginPath = "/account/sign-in";
@@ -99,11 +104,18 @@ public static class AdminHost
             };
         }).AddCookie(SecondFactorController.BetweenSteps, options =>
         {
-            options.Cookie.Name = "lozema-between-steps";
+            options.Cookie.Name = host + "lozema-between-steps";
+            options.Cookie.Path = "/";
             options.Cookie.HttpOnly = true;
             options.Cookie.SameSite = SameSiteMode.Strict;
             options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
             options.SlidingExpiration = false;
+        });
+        // A year. The hosts below this one join only when the settings say so, because they may belong to something else that has no HTTPS yet.
+        services.AddHsts(options =>
+        {
+            options.MaxAge = TimeSpan.FromDays(365);
+            options.IncludeSubDomains = configuration.GetValue<bool>("Hsts:IncludeSubDomains");
         });
         services.AddSingleton<SessionStore>();
         services.AddSingleton<IAccountSessionStore>(provider => provider.GetRequiredService<SessionStore>());
@@ -161,6 +173,7 @@ public static class AdminHost
         services.AddHttpContextItemsAccessor();
         services.AddPasswordHashing();
         services.AddPasswordStrengthValidator();
+        services.AddSingleton<NewPassword>();
         services.AddSingleton<SavedLanguage>();
         services.AddSingleton<ISavedLanguage>(provider => provider.GetRequiredService<SavedLanguage>());
         services.AddLozemaLanguage();
@@ -214,6 +227,7 @@ public static class AdminHost
         if (app.Configuration.GetValue<bool>("UseForwardedHeaders"))
             app.UseForwardedHeaders();
         app.UseLozemaSecurityHeaders();
+        app.UseRefusalLog();
         // For every cookie, those of the framework included. Only development may run without HTTPS.
         app.UseCookiePolicy(new CookiePolicyOptions
         {

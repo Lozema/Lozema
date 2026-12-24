@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated 2026-12-23. This file is the starting point for anyone who continues the work, on any computer. Update it in the same pull request as the work it describes.
+Updated 2026-12-24. This file is the starting point for anyone who continues the work, on any computer. Update it in the same pull request as the work it describes.
 
 ## Now
 
