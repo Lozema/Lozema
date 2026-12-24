@@ -14,7 +14,7 @@ Made on 2026-12-24 for the admin application (`examples/Lozema.Admin`, `src/Loze
 | V4 Services | Met. No GraphQL and no WebSocket | 4.1.2 |
 | V5 Files | Met. Kind by content, sizes before and after unpacking, names made by the server, pictures only for people with the right | 5.4.3 |
 | V6 Sign-in | Met with the second step switched on for everyone. No SMS, no other identity provider | 6.3.3 |
-| V7 Sessions | Met. See the rules below | 7.2.4, 7.4.5 |
+| V7 Sessions | Met. See the rules below | 7.2.4 |
 | V8 Rights | Met. No tenants. The rights and what they open are in the code of each module and on the page of roles | 8.1.2 |
 | V9 Tokens that carry their content | Met. Only the cookie of the framework, protected with the keys of the server, and signed releases and modules | - |
 | V10 OAuth, V17 WebRTC | Not used | - |
@@ -49,7 +49,6 @@ Made on 2026-12-24 for the admin application (`examples/Lozema.Admin`, `src/Loze
 | 5.4.3 | No virus scanner. Pictures are checked by content, and a list is read once and not kept. **The first page that keeps files of any other kind needs one** | Each module with attachments; the scanner belongs to the server |
 | 6.3.3 | The second step is each person's choice until an administrator turns it on for everyone in the system settings | The administrator, before real data |
 | 7.2.4 | Giving the password again marks the session on the server and keeps its number. Signing in always makes a new one | Accepted |
-| 7.4.5 | An administrator ends the sessions of a person only with something else: a new password, the second step turned off, or the account switched off | Development |
 | 12.1.1, 12.1.2 | TLS versions and ciphers of Nginx | The administrator of the server |
 | 12.3.1 | The database is reached without TLS, because it only listens on the same machine. With a database on another one, `SSL Mode=VerifyFull` belongs into the connection. Mail without TLS can be chosen, and then no password is sent | The administrator of the server |
 | 13.3.1 | Passwords come from a file that only the service can read. There is no vault | The owner, for production |
@@ -68,7 +67,7 @@ Made on 2026-12-24 for the admin application (`examples/Lozema.Admin`, `src/Loze
 ### Sessions
 
 - A session ends after the time without use in the system settings, and after 12 hours in any case. It is kept on the server, so an ended one is over at the next request.
-- One person may have any number of sessions, sees them all and can end them. A new password ends the others, and so does a changed second step. A person who is switched off loses all.
+- One person may have any number of sessions, sees them all and can end them. A new password ends the others, and so does a changed second step. A person who is switched off loses all. Administrators see the sessions of a person on the page of their activity and can end one or all.
 - Changing people, roles or rights needs the password again after 15 minutes.
 
 ### Keys and secrets
