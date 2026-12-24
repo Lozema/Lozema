@@ -15,7 +15,7 @@ import { controlsOf } from './shown.ts';
 import { themeNames } from './themes.mjs';
 import { usage } from './usage.mjs';
 
-const SOURCE = 'https://github.com/ornev-tech/Lozema/blob/develop';
+const SOURCE = 'https://github.com/Lozema/Lozema/blob/develop';
 const escape = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt(0)};`);
 
 /* What people write for a part that is not a React component. */
