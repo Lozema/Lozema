@@ -4846,7 +4846,7 @@
    "test": "10 columns and 500 rows work by keyboard; only the grid scrolls sideways"
   },
   "specification": "study/v1/results/component-specs/data-grid.md",
-  "build": "whole",
+  "build": "part",
   "code": [
    "src/Lozema.Bridge/grid",
    "src/Lozema.Bridge/list-grid.ts"
@@ -4921,7 +4921,14 @@
     "href": "https://demo.serenity.is/Samples/SleekUpdates"
    }
   ],
-  "gaps": [],
+  "gaps": [
+   {
+    "severity": "high",
+    "work": "DS-18",
+    "text": "Only through the free widgets of the framework. How an application without the server uses it is not shown or tested",
+    "ar": "متاح عبر أدوات الإطار المجانية فقط. لم يُعرض ولم يُختبر كيف يستعمله تطبيق بلا الخادم"
+   }
+  ],
   "wanted": []
  },
  {

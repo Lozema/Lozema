@@ -75,7 +75,7 @@ describe.each(LANGUAGES)('%s', lang => {
   });
 
   test('products: chosen rows, all results, and a file with only them', async () => {
-    /* Other files add products of their own while this one runs. These are only those of the company that is there from the start. */
+    /* Other files add products of their own while this one runs. Nobody adds one whose code starts with KI. */
     const page = await open(browser, person, '/products?q=KI-', { acceptDownloads: true });
     await ready(page);
     await page.locator('.slick-row').first().locator('.slick-cell').first().click();

@@ -13,13 +13,13 @@ All 172 entries of the original inventory, each with its place in the code, its 
 | [Selection](selection.md) | 13 | 12 | 1 | 0 | 0 |
 | [Date and time](date-and-time.md) | 9 | 9 | 0 | 0 | 0 |
 | [Forms](forms.md) | 10 | 10 | 0 | 0 | 0 |
-| [Data grid](data-grid.md) | 22 | 22 | 0 | 0 | 0 |
+| [Data grid](data-grid.md) | 22 | 21 | 1 | 0 | 0 |
 | [Lists and records](lists-and-records.md) | 13 | 13 | 0 | 0 | 0 |
 | [Feedback and status](feedback-and-status.md) | 12 | 12 | 0 | 0 | 0 |
 | [Overlays](overlays.md) | 11 | 11 | 0 | 0 | 0 |
 | [Charts and figures](charts-and-figures.md) | 12 | 12 | 0 | 0 | 0 |
 | [Admin patterns](admin-patterns.md) | 15 | 15 | 0 | 0 | 0 |
-| **Together** | 172 | 167 | 3 | 0 | 2 |
+| **Together** | 172 | 166 | 4 | 0 | 2 |
 
 ## What was read
 
@@ -34,10 +34,11 @@ All 172 entries of the original inventory, each with its place in the code, its 
 
 Read on 2026-12-24. Only public names, addresses and documentation were used. No code, picture or style of these systems is in Lozema, and none of them is needed to run it.
 
-## The 7 gaps in the code
+## The 8 gaps in the code
 
 | Severity | Entry | Closed by | What is missing |
 | --- | --- | --- | --- |
+| High | LZ-GRD-01 Data grid | DS-18 | Only through the free widgets of the framework. How an application without the server uses it is not shown or tested |
 | Medium | LZ-FND-08 Theme provider | DS-18 | LozemaProvider sets language, digits and dates only. Theme, density and direction are attributes that the application writes itself, which a React application without the server has no part for |
 | Medium | LZ-NAV-01 App shell | DS-09 | Plain HTML only. A React application has to write the markup by hand |
 | Medium | LZ-NAV-16 Link | DS-09 | No reusable part for an external or an unavailable link |

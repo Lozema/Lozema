@@ -59,7 +59,7 @@ import { useEffect, useRef${states ? ', useState' : ''} } from 'react';
 
 ${row}
 
-/* The list is a class of the framework, see the TypeScript code below. `make` is a function that stays the same: element => new OrdersGrid({ element, … }).
+/* The list is a class of the framework, see the TypeScript code below. The property make is a function that stays the same: element => new OrdersGrid({ element, … }).
    The list lives as long as the component. */
 export const Example = ({ make }: { make: (element: HTMLElement) => ${type} }) => {
   const place = useRef<HTMLDivElement>(null);

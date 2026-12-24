@@ -113,7 +113,7 @@ export const entries = [
   entry('LZ-FRM-10', 'الخطوات المتتابعة', `${R}forms/Wizard.tsx`, 'whole', 'C:ProgressIndicator F:Wizard A:Steps D:Stepper'),
 
   /* Data grid */
-  entry('LZ-GRD-01', 'جدول البيانات', `${B}grid ${B}list-grid.ts`, 'whole', 'C:DataTable F:Table L:DataGrid A:Table D:DataGrid S:DataGrid,EntityGrid'),
+  entry('LZ-GRD-01', 'جدول البيانات', `${B}grid ${B}list-grid.ts`, 'part', 'C:DataTable F:Table L:DataGrid A:Table D:DataGrid S:DataGrid,EntityGrid', ['high', 'DS-18', 'Only through the free widgets of the framework. How an application without the server uses it is not shown or tested', 'متاح عبر أدوات الإطار المجانية فقط. لم يُعرض ولم يُختبر كيف يستعمله تطبيق بلا الخادم']),
   entry('LZ-GRD-02', 'جدول بسيط', `${R}simple-table/SimpleTable.tsx`, 'whole', 'C:StructuredList F:Table L:Table A:Table'),
   entry('LZ-GRD-03', 'ترقيم الصفحات', `${B}list-grid.ts ${R}simple-table/Pager.tsx`, 'whole', 'C:Pagination,PaginationNav A:Pagination D:Pagination S:SlickPager'),
   entry('LZ-GRD-04', 'البحث السريع', `${R}filters/FilterBar.tsx`, 'whole', 'C:Search F:Search L:SearchBox A:Input S:QuickSearchInput'),
