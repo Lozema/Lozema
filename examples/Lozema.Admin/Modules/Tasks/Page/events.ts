@@ -34,7 +34,7 @@ export const sentences: Record<string, Sentence> = {
     ...(Added.length ? [text(`${ROLES[Role ?? ''] ?? 'Follower'}Added`, list(Added.map(person)))] : []),
     ...(Removed.length ? [text(`${ROLES[Role ?? ''] ?? 'Follower'}Removed`, list(Removed.map(person)))] : []),
   ]),
-  changed: ({ Fields = [] }) => text('FieldsChanged', list([...new Set(Fields.map(change => say(`Db.Tasks.Task.${change.Field}`)))])),
+  changed: ({ Fields = [] }) => text('FieldsChanged', list([...new Set(Fields.map(change => change.Field.startsWith('Own:') ? text('OwnField') : say(`Db.Tasks.Task.${change.Field}`)))])),
   archived: () => text('WasArchived'),
   restored: () => text('WasRestored'),
   linked: () => text('Linked'),

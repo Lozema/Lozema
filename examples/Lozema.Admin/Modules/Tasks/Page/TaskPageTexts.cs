@@ -71,6 +71,8 @@ public static class TaskPageTexts
     public static readonly LocalText FollowerAdded = "متابعون جدد: {0}";
     public static readonly LocalText FollowerRemoved = "متابعون أُزيلوا: {0}";
     public static readonly LocalText FieldsChanged = "تغيّر: {0}";
+    /// <summary>In place of its name: a field of a project says something about the project.</summary>
+    public static readonly LocalText OwnField = "حقل أضافته الشركة";
     public static readonly LocalText Linked = "رُبطت المهمة بسجل";
     public static readonly LocalText Unlinked = "أُزيل الربط بسجل";
     public static readonly LocalText SomethingChanged = "تغيّرت المهمة";

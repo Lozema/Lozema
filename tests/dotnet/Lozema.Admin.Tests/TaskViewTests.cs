@@ -54,11 +54,14 @@ public sealed class TaskViewTests(AdminServer server)
     [Fact]
     public async Task Groups_neither_count_nor_name_what_the_reader_may_not_see()
     {
-        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
-        using var omar = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        // It asks for everything that the reader sees. On the shared server this includes what other tests made for the whole company.
+        await using var own = new AdminServer();
+        await own.InitializeAsync();
+        using var mona = await TaskPerson.WithAsync(own, TaskPerson.Employee);
+        using var omar = await TaskPerson.WithAsync(own, TaskPerson.Employee);
         var word = $"خفي{Guid.NewGuid():N}"[..12];
         var project = await mona.ProjectAsync(new { Name = word, Visibility = "private", Milestones = new[] { new { Name = word } } });
-        var milestone = await server.Database.ReadAsync<int>($"""SELECT "MilestoneId" FROM "ProjectMilestones" WHERE "ProjectId" = {project}""");
+        var milestone = await own.Database.ReadAsync<int>($"""SELECT "MilestoneId" FROM "ProjectMilestones" WHERE "ProjectId" = {project}""");
         await mona.AddAsync(new { Title = "مخفية", ProjectId = project, Tags = new[] { word } });
         var shared = await mona.AddAsync(new { Title = "عامة", ProjectId = project, MilestoneId = milestone, AssigneeId = omar.UserId, Visibility = "people" });
         foreach (var by in Ways)
