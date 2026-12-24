@@ -22,6 +22,8 @@ Begun by `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`. Every main t
 | `TaskFields`, `TaskFieldChoices` | Own fields of the company, or of one project | `M202612241430`. The kind of a field never changes |
 | `TaskFieldValues` | One value for a task and a field | A column for each kind |
 
+The index `IX_TaskEvents_State` (`M202612241440`) finds when tasks had a certain meaning, for the reports about blocked time and cycle time.
+
 ## What the database refuses by itself
 
 - A private task with a team or assigned to somebody else.

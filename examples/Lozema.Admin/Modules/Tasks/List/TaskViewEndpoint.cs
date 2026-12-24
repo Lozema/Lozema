@@ -11,6 +11,8 @@ public sealed class TaskGroupsRequest : ListRequest
     public string? By { get; set; }
     /// <summary>The keys of the groups that are folded. Their tasks take no place on a page.</summary>
     public List<string>? Folded { get; set; }
+    /// <summary>The key of one group whose tasks alone are wanted. A group that somebody adds meanwhile cannot get between them, as it can with <see cref="Folded"/>.</summary>
+    public string? Only { get; set; }
 }
 
 public sealed class TaskPlace
@@ -66,7 +68,7 @@ public sealed class TaskViewEndpoint(TaskActors actors, ITextLocalizer texts, Ti
         foreach (var group in groups)
             group.Count = counts[group.Key];
         var folded = (request.Folded ?? []).Take(MostFolded).ToHashSet();
-        var open = groups.Where(group => !folded.Contains(group.Key)).ToList();
+        var open = groups.Where(group => request.Only is { } only ? group.Key == only : !folded.Contains(group.Key)).ToList();
 
         // Only the groups that this page touches are read.
         var (skip, take) = (Math.Max(request.Skip, 0), request.Take is > 0 and <= MostRows ? request.Take : MostRows);
@@ -111,7 +113,7 @@ public sealed class TaskViewEndpoint(TaskActors actors, ITextLocalizer texts, Ti
             return [];
         // A handler keeps what it was asked, so each question gets one of its own.
         var handler = services.GetRequiredService<ITaskListHandler>();
-        handler.Filter = new() { Archived = filter.Archived };
+        handler.Filter = new() { Archived = filter.Archived, Report = filter.Report };
         return (await handler.ListAsync(connection, new ListRequest { Criteria = new Criteria(nameof(TaskRow.TaskId)).In(taskIds), Take = taskIds.Count, ExcludeTotalCount = true }, cancellationToken)).Entities;
     }
 }

@@ -45,11 +45,7 @@ public sealed class ListExport(ITextLocalizer texts, AuditLog log, TimeProvider 
         ArgumentNullException.ThrowIfNull(uow);
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(list);
-        if (request.Format is not (Excel or Csv))
-            throw new ValidationError("InvalidFormat", nameof(request.Format), "Format is xlsx or csv.");
-        using (var turn = pace.AttemptAcquire(user.User?.GetIdentifier() ?? ""))
-            if (!turn.IsAcquired)
-                throw new ValidationError("TooOften", null, ExportTexts.TooOften.ToString(texts));
+        Admit(request);
         var zone = ReaderZone.Of(request.TimeZone);
         var found = await list.ListAsync(uow.Connection, new ListRequest
         {
@@ -64,8 +60,30 @@ public sealed class ListExport(ITextLocalizer texts, AuditLog log, TimeProvider 
             throw new ValidationError("TooMany", null, string.Format(CultureInfo.CurrentCulture, ExportTexts.TooMany.ToString(texts), Most.ToString("N0", CultureInfo.InvariantCulture)));
 
         var rows = found.Entities.Select(row => columns.Select(column => Shown(column.Value(row), zone)).ToList()).ToList();
-        var titles = columns.Select(column => column.Title).ToList();
-        log.Write(uow.Connection, nameof(AuditActionTexts.Export), new TRow().GetFields().RowIdentifier, "*", null,
+        return File(uow.Connection, request, zone, new TRow().GetFields().RowIdentifier, null, fileName, [.. columns.Select(column => column.Title)], rows);
+    }
+
+    /// <summary>A table that is not the rows of a list, such as a report. The caller has counted only what the reader may see.</summary>
+    /// <param name="recordType">What it is about, for the audit log, and <paramref name="recordName"/> its name.</param>
+    public FileContentResult Write(IDbConnection connection, ExportRequest request, string recordType, string recordName, string fileName, IReadOnlyList<string> titles, IReadOnlyList<List<object?>> rows)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        Admit(request);
+        return File(connection, request, ReaderZone.Of(request.TimeZone), recordType, recordName, fileName, [.. titles], [.. rows]);
+    }
+
+    private void Admit(ExportRequest request)
+    {
+        if (request.Format is not (Excel or Csv))
+            throw new ValidationError("InvalidFormat", nameof(request.Format), "Format is xlsx or csv.");
+        using var turn = pace.AttemptAcquire(user.User?.GetIdentifier() ?? "");
+        if (!turn.IsAcquired)
+            throw new ValidationError("TooOften", null, ExportTexts.TooOften.ToString(texts));
+    }
+
+    private FileContentResult File(IDbConnection connection, ExportRequest request, TimeZoneInfo zone, string recordType, string? recordName, string fileName, List<string> titles, List<List<object?>> rows)
+    {
+        log.Write(connection, nameof(AuditActionTexts.Export), recordType, "*", recordName,
         [
             new() { Field = nameof(AuditFieldTexts.ExportedRecords), Type = FieldChange.Number, New = rows.Count },
             new() { Field = nameof(AuditFieldTexts.ExportFormat), Type = FieldChange.Text, New = request.Format },

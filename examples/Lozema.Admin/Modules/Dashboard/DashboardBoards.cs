@@ -4,6 +4,7 @@ using System.Text.Json;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
+using Lozema.Admin.Tasks;
 
 namespace Lozema.Admin.Dashboard;
 
@@ -23,6 +24,9 @@ public sealed class BoardRequest : ServiceRequest
 /// <summary>LZ-ADM-14. Which parts of the dashboard a person sees, in which order and how wide.</summary>
 public sealed class DashboardBoards(ISqlConnections connections, IPermissionService permissions)
 {
+    /// <summary>Who has a dashboard: everybody who may see at least one part besides the audit log.</summary>
+    public const string View = OrderPermissions.View + "|" + ProductPermissions.View + "|" + TaskPermissions.View;
+
     /// <summary>Every part, with the right that its services ask for. <c>board.ts</c> knows how each one looks.</summary>
     private static readonly Dictionary<string, string> Parts = new(StringComparer.Ordinal)
     {
@@ -37,6 +41,18 @@ public sealed class DashboardBoards(ISqlConnections connections, IPermissionServ
         ["restock"] = ProductPermissions.View,
         ["enough"] = ProductPermissions.View,
         ["activity"] = AuditPermissions.Read,
+        ["tasksToday"] = TaskPermissions.View,
+        ["tasksOverdue"] = TaskPermissions.View,
+        ["tasksUpcoming"] = TaskPermissions.View,
+        ["tasksBlocked"] = TaskPermissions.View,
+        ["tasksDone"] = TaskPermissions.View,
+        ["tasksAwaiting"] = TaskPermissions.View + "&" + TaskApprovalPermissions.Approve,
+        ["tasksPriority"] = TaskPermissions.View,
+        ["tasksStatus"] = TaskPermissions.View,
+        ["tasksProject"] = TaskPermissions.View,
+        ["tasksWorkload"] = TaskPermissions.View,
+        ["tasksProgress"] = TaskPermissions.View,
+        ["tasksTrend"] = TaskPermissions.View + "&" + TaskReportPermissions.View,
     };
 
     public IReadOnlyList<string> Allowed() => [.. Parts.Where(part => permissions.HasPermission(part.Value)).Select(part => part.Key)];
