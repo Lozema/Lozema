@@ -6,10 +6,10 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 23 | 73 |
+| Designed | 29 | 73 |
 | Frontend implemented | 11 | 58 |
-| Backend implemented | 17 | 63 |
-| Database integrated | 14 | 60 |
+| Backend implemented | 23 | 63 |
+| Database integrated | 20 | 60 |
 | Automated tests passed | 20 | 69 |
 | Merged into develop | 12 | 73 |
 | Deployed to staging | 0 | 68 |
@@ -56,12 +56,12 @@
 | TM-08.2 Rules for the task above | · | · | · | · | · | · | · | · | · |  |
 | TM-08.3 Checklists | · | · | · | · | · | · | · | · | · |  |
 | TM-08.4 Dependencies | · | · | · | · | · | · | · | · | · |  |
-| TM-09.1 Comments | · | · | · | · | · | · | · | · | · |  |
-| TM-09.2 Files | · | · | · | · | · | · | · | · | · |  |
-| TM-09.3 Read marks | · | · | · | · | · | · | · | · | · |  |
-| TM-10.1 Notices of tasks | · | · | · | · | · | · | · | · | · |  |
-| TM-10.2 Reminders | · | · | · | · | · | · | · | · | · |  |
-| TM-10.3 Choices of a person | · | · | · | · | · | · | · | · | · |  |
+| TM-09.1 Comments | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
+| TM-09.2 Files | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
+| TM-09.3 Read marks | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
+| TM-10.1 Notices of tasks | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
+| TM-10.2 Reminders | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
+| TM-10.3 Choices of a person | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
 | TM-11.1 Work calendar | · | · | · | · | · | · | · | · | · |  |
 | TM-11.2 Calendar page | · | · | · | · | · | · | · | · | · |  |
 | TM-11.3 Recurring tasks | · | · | · | · | · | · | · | · | · |  |

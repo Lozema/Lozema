@@ -1,0 +1,30 @@
+import type { Browser } from 'playwright';
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
+import { LANGUAGES, open } from './app.ts';
+
+/* The search field stands in the middle of the header, over whatever is there. So nothing but its width keeps it away from the buttons. */
+let browser: Browser;
+beforeAll(async () => { browser = await launch(); });
+afterAll(async () => { await browser.close(); });
+
+const WIDTHS = [360, 390, 430, 767, 768, 800, 834, 912, 991, 992, 1024, 1199, 1200, 1280, 1440, 1920];
+
+test.each(LANGUAGES.flatMap(lang => [false, true].map(touch => ({ lang, touch }))))('nothing in the header covers something else: $lang, touch $touch', async ({ lang, touch }) => {
+  const page = await open(browser, `app-${lang}`, '/account/profile', { hasTouch: touch });
+  if (touch) await page.addStyleTag({ content: ':root { --lozema-control-height: 2.75rem !important; }' });
+  await page.locator('[data-task-new]').waitFor();
+  const covered: string[] = [];
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    covered.push(...(await page.evaluate(() => {
+      const parts = [...document.querySelectorAll<HTMLElement>('.lz-top :is(button, a)')].filter(part => part.checkVisibility() && !part.closest('[popover]')).map(part => ({ name: part.ariaLabel ?? part.textContent!.trim(), box: part.getBoundingClientRect() }));
+      return parts.flatMap((one, i) => [
+        ...(one.box.left < 0 || one.box.right > innerWidth ? [`${one.name} is outside`] : []),
+        ...parts.slice(i + 1).filter(({ box }) => Math.min(one.box.right, box.right) - Math.max(one.box.left, box.left) > 0.5).map(other => `${one.name} and ${other.name}`),
+      ]);
+    })).map(fault => `${width}: ${fault}`));
+  }
+  expect(covered).toEqual([]);
+  await page.context().close();
+});
