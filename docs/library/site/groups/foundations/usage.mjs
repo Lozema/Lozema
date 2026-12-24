@@ -6,6 +6,8 @@ const omit = {
   methods: ['قيم وتنسيقات فقط، بلا دوال.', 'Only values and styles, no methods.'],
   changes,
 };
+/* The columns of a form are named in C#, so its page has an example of that. */
+const { csharp: _, ...withoutServer } = omit;
 const noCss = { css: ['الأصناف جاهزة في ملفات لوزيما، فلا تكتب CSS.', 'The classes are ready in the files of Lozema, so you write no CSS.'] };
 
 export const usage = {
@@ -42,7 +44,7 @@ export const usage = {
     responsive: ['واحدة على كل الشاشات.', 'The same on all screens.'], performance: ['حرّك translate وopacity ما أمكن، فهما لا يعيدان ترتيب الصفحة.', 'Move with translate and opacity where you can: they do not arrange the page anew.'],
     right: [['اكتب المدة بالمتغير دائمًا، فتتوقف الحركة وحدها عند من لا يريدها.', 'Always write the duration as a token, so that motion stops by itself for people who do not want it.']], wrong: [['لا تجعل القارئ ينتظر نهاية حركة ليكمل عمله.', 'Do not make a reader wait for the end of a movement.']],
     limits: [['لا توجد حركة عند الخروج: ما يُغلق يختفي فورًا.', 'Nothing moves when it leaves: what is closed is gone at once.']],
-    near: 'Dialog SidePanel Spinner Skeleton', omit,
+    near: 'Dialog SidePanel Spinner Skeleton', omit: { ...omit, looks: ['الحركة تُرى أثناء حدوثها فقط. اضغط زر المثال الحي لتراها، والمدد في جدول الخصائص.', 'Motion is seen only while it happens. Press the button of the live example. The durations stand in the table of properties.'] },
   },
   LayoutGrid: {
     when: ['لوضع بطاقات أو أقسام بجانب بعضها في صفحة.', 'To put cards or sections of a page beside each other.'],
@@ -54,7 +56,7 @@ export const usage = {
     performance: ['ملف صغير مستقل، أقل من نصف كيلوبايت. حمّله في الصفحات التي تحتاجه فقط.', 'A small file of its own, less than half a kilobyte. Load it only on pages that need it.'],
     right: [['اجعل مجموع الأعمدة في كل صف 12.', 'Let the columns of each row add up to 12.']], wrong: [['لا تضع أعمدة داخل أعمدة لترتيب كلمات. استخدم gap من المقياس.', 'Do not nest columns to arrange words. Use a gap from the scale.']],
     limits: [['لا توجد أصناف لترك أعمدة فارغة. ضع gap أو جزءًا أوسع.', 'There are no classes that leave columns empty. Use a gap or a wider part.']],
-    near: 'Spacing Card AppShell', omit: { ...omit, ...noCss },
+    near: 'Spacing Card AppShell', omit: { ...withoutServer, ...noCss },
   },
   ThemeProvider: {
     when: ['مرة واحدة في القالب المشترك، ولجزء من الصفحة بلغة أو مظهر آخر، مثل معاينة رسالة.', 'Once in the shared layout, and for a part of a page in another language or theme, such as the preview of a message.'],
@@ -68,7 +70,7 @@ export const usage = {
     right: [['اكتب الخصائص في الخادم، فتصل الصفحة بمظهرها من أول لحظة.', 'Write the attributes on the server, so that the page arrives in its theme.']], wrong: [['لا تكتب dir بغير lang، ولا العكس.', 'Do not write dir without lang, or the other way round.']],
     limits: [['لا مكوّن React يكتب هذه الخصائص. `LozemaProvider` يحدد اللغة والتواريخ والأرقام.', 'No React component writes these attributes. `LozemaProvider` sets language, dates and digits.']],
     methods: [['chooseTheme', '(choice: ThemeChoice): void', 'يغيّر مظهر الصفحة ويحفظه.', 'Changes the theme of the page and keeps it.'], ['savedTheme', '(): ThemeChoice', 'المظهر المحفوظ.', 'The saved theme.'], ['directionOf', "(language: Language): 'rtl' | 'ltr'", 'اتجاه اللغة.', 'The direction of a language.'], ['isRtl', '(element: Element): boolean', 'هل العنصر من اليمين إلى اليسار.', 'Whether an element runs from right to left.']],
-    near: 'ThemeSwitch LanguageSwitch LozemaProvider', omit: { csharp: ['ملف C# الذي يكتب الخصائص موجود في صفحة إطار التطبيق.', 'The C# file that writes the attributes is on the page of the app shell.'], serenity: omit.serenity, changes, ...noCss },
+    near: 'ThemeSwitch LanguageSwitch LozemaProvider', omit: { changes, ...noCss },
   },
   FocusRing: {
     when: ['موجودة وحدها على كل زر ورابط وحقل. اكتب قاعدة فقط على خلفية داكنة أو في قائمة تقص أطرافها.', 'It is there by itself on every button, link and field. Write a rule only on a dark surface, or in a list that cuts off its edges.'],
@@ -80,6 +82,6 @@ export const usage = {
     responsive: ['تظهر أيضًا على الهاتف واللوح مع لوحة مفاتيح موصولة.', 'It also shows on a phone or tablet with a keyboard.'], performance: ['قاعدة CSS واحدة لكل العناصر.', 'One CSS rule for all elements.'],
     right: [['غيّر لونها فقط على الخلفيات الداكنة.', 'Change only its color on dark surfaces.']], wrong: [['لا تكتب outline: none. ففحص التصميم والاختبارات تبحث عن الحلقة.', 'Do not write outline: none. The tests look for the ring.']],
     limits: [['الحقول لها حلقة بلون آخر أثناء الكتابة، تظهر مع المؤشر أيضًا.', 'Fields have a ring in another color while somebody types, which a pointer shows too.']],
-    near: 'Button SkipLink ThemeProvider', omit,
+    near: 'Button SkipLink ThemeProvider', omit: { ...omit, looks: ['حلقة واحدة لكل شيء. تظهر في المثال الحي مع مفتاح Tab.', 'One ring for everything. It appears in the live example with the Tab key.'] },
   },
 };

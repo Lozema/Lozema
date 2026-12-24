@@ -20,6 +20,7 @@
     "./rich-text.css": "./dist/lozema-rich-text.css",
     "./event-calendar.css": "./dist/lozema-event-calendar.css",
     "./advanced-data.css": "./dist/lozema-advanced-data.css",
+    "./extras.css": "./dist/lozema-extras.css",
     "./charts.css": "./dist/lozema-charts.css",
     "./advanced-forms.css": "./dist/lozema-advanced-forms.css"
   }

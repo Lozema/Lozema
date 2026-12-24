@@ -13,15 +13,24 @@
         "Each state that a specification names can be seen"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        204
+      ],
+      "evidence": [
+        "docs/library/site/states.mjs",
+        "tests/browser/library.test.ts",
+        "tests/browser/library-states.test.ts"
+      ],
+      "left": [
+        "LZ-SEL-05 open: the browser draws the list of a native select, a page cannot open it",
+        "Entries without a page, see DS-07, DS-09, DS-10 and DS-13"
+      ]
     },
     {
       "id": "DS-11.2",
@@ -30,14 +39,18 @@
         "Own pictures, no empty frames"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        204
+      ],
+      "evidence": [
+        "docs/library/site/pictures"
+      ],
       "left": []
     },
     {
@@ -47,14 +60,19 @@
         "Shown as pages"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        204
+      ],
+      "evidence": [
+        "docs/library/site/states.mjs, ErrorPage",
+        "tests/browser/library.test.ts"
+      ],
       "left": []
     }
   ]

@@ -87,7 +87,19 @@ export const useTip = (text: string, { side, delay = 0, message }: TooltipOption
   return { control, tip, describedBy: shown === undefined ? undefined : id };
 };
 
-type Handlers = Partial<Record<keyof ReturnType<typeof useTip>['control'], (event: never) => void>>;
+type Handlers = Partial<Record<keyof ReturnType<typeof useTip>['control'], (event: never) => unknown>>;
+
+/** The explanation hears of each event first, then the control itself, whose answer counts. */
+export const withOwn = (control: ReturnType<typeof useTip>['control'], own: object) =>
+  Object.fromEntries(
+    Object.entries(control).map(([name, handler]) => [
+      name,
+      (event: never) => {
+        handler(event);
+        return (own as Handlers)[name as keyof Handlers]?.(event);
+      },
+    ]),
+  );
 
 export interface TooltipProps extends TooltipOptions {
   /** One short sentence. It must not be the only place where something is said. */
@@ -98,19 +110,10 @@ export interface TooltipProps extends TooltipOptions {
 
 export function Tooltip({ text, side, delay, children }: TooltipProps) {
   const { control, tip, describedBy } = useTip(text, { side, delay });
-  const own = children.props;
-  const both = Object.fromEntries(
-    Object.entries(control).map(([name, handler]) => [
-      name,
-      (event: never) => {
-        own[name as keyof Handlers]?.(event);
-        handler(event);
-      },
-    ]),
-  );
+  const both = withOwn(control, children.props);
   return (
     <>
-      {cloneElement(children, { ...both, 'aria-describedby': describedBy ?? own['aria-describedby'] })}
+      {cloneElement(children, { ...both, 'aria-describedby': describedBy ?? children.props['aria-describedby'] })}
       {tip}
     </>
   );

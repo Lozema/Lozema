@@ -5,7 +5,7 @@ import { TextInput, useOwnError, useReader, type TextInputProps } from '../index
 import { caretAfter, isPlace, readMask, showMask } from './mask';
 import { characters, useWords } from './words';
 
-export interface MaskedInputProps extends Omit<TextInputProps, 'value' | 'defaultValue' | 'onChange' | 'type' | 'dir' | 'ref' | 'inputMode'> {
+export interface MaskedInputProps extends Omit<TextInputProps, 'clearable' | 'value' | 'defaultValue' | 'onChange' | 'type' | 'dir' | 'ref' | 'inputMode'> {
   /** `#` is a digit and `A` a Latin letter: `#### #### ####`. Other characters are signs that appear by themselves. */
   mask: string;
   /** Without the signs: `1234AB`. */

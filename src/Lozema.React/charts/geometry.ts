@@ -21,6 +21,9 @@ export const linePath = (points: readonly (readonly [x: number, y: number] | nul
   return path;
 };
 
+/** What lies between a line and zero. Each piece of the line has its own, so that a gap stays empty. */
+export const areaPath = (line: string, zero: number): string => line.replace(/M([\d.-]+)[^M]*/g, `$&V${zero}H$1Z`);
+
 /** A column from the zero line, with round corners at its far end only. */
 export const columnPath = (x: number, width: number, from: number, to: number, round = true): string => {
   const corner = round ? Math.min(4, width / 2, Math.abs(from - to)) : 0;
