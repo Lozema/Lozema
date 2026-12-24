@@ -123,10 +123,21 @@
   }
 }
 
+.lz-avatar {
+  position: relative;
+}
 .lz-avatar-lg {
   inline-size: var(--lozema-space-12);
   block-size: var(--lozema-space-12);
   font-size: var(--lozema-section-size);
+}
+/* The ring in the color of the page keeps the dot apart from the picture. */
+.lz-avatar > .lz-dot {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  border-radius: var(--lozema-radius-full);
+  outline: var(--lozema-focus-width) solid var(--lozema-bg-surface);
 }
 .lz-avatar > img {
   inline-size: 100%;

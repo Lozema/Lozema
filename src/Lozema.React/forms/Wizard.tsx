@@ -5,6 +5,7 @@ import { Button } from '../actions/Button';
 import { Icon } from '../shared/Icon';
 import { useReader, useTexts } from '../shared/reader';
 import { classes } from '../shared/styles';
+import { withNumbers } from '../shared/withNumbers';
 
 export interface WizardStep {
   id: string;
@@ -45,7 +46,7 @@ export function Wizard({ label, steps, current, onStep, onNext, onFinish, finish
   const step = steps[current];
   if (!step) return null;
   const isLast = current === steps.length - 1;
-  const position = texts.stepOf.replace('#', formatNumber(current + 1, reader)).replace('#', formatNumber(steps.length, reader));
+  const position = withNumbers(reader, texts.stepOf, current + 1, steps.length);
   const go = (index: number) => {
     setReached(Math.max(furthest, index));
     onStep(index);

@@ -2302,7 +2302,7 @@
    "test": "server applies the same rules"
   },
   "specification": "study/v1/results/component-specs/inputs.md",
-  "build": "part",
+  "build": "whole",
   "code": [
    "src/Lozema.React/fields/secrets.tsx"
   ],
@@ -2313,14 +2313,7 @@
     "href": "https://demo.serenity.is/Account/ChangePassword"
    }
   ],
-  "gaps": [
-   {
-    "severity": "low",
-    "work": "DS-08",
-    "text": "The specification compares a second entry of the password (confirmId); there is no such property",
-    "ar": "تقارن المواصفة إدخالًا ثانيًا لكلمة المرور (confirmId)، ولا توجد هذه الخاصية"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -6329,7 +6322,7 @@
    "test": "a failed image falls back to initials"
   },
   "specification": "study/v1/results/component-specs/lists-and-records.md",
-  "build": "part",
+  "build": "whole",
   "code": [
    "src/Lozema.React/content/people.tsx"
   ],
@@ -6360,14 +6353,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "low",
-    "work": "DS-11",
-    "text": "The specification has a status on the picture; Avatar takes none",
-    "ar": "في المواصفة حالة تظهر على الصورة، ولا يقبلها Avatar"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -8311,7 +8297,7 @@
    "test": "a missing value is a gap, not zero"
   },
   "specification": "study/v1/results/component-specs/charts-and-figures.md",
-  "build": "part",
+  "build": "whole",
   "code": [
    "src/Lozema.React/charts/Chart.tsx"
   ],
@@ -8324,14 +8310,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "low",
-    "work": "DS-08",
-    "text": "The area is drawn by itself for a single series without gaps. It cannot be chosen or left out",
-    "ar": "تُرسم المساحة تلقائيًا لسلسلة واحدة بلا فجوات، ولا يمكن اختيارها أو إلغاؤها"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {

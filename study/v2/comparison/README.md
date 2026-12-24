@@ -9,17 +9,17 @@ All 172 entries of the original inventory, each with its place in the code, its 
 | [Foundations](foundations.md) | 10 | 9 | 1 | 0 | 0 |
 | [Shell and navigation](shell-and-navigation.md) | 16 | 13 | 1 | 0 | 2 |
 | [Buttons and actions](buttons-and-actions.md) | 10 | 10 | 0 | 0 | 0 |
-| [Inputs](inputs.md) | 19 | 18 | 1 | 0 | 0 |
+| [Inputs](inputs.md) | 19 | 19 | 0 | 0 | 0 |
 | [Selection](selection.md) | 13 | 12 | 1 | 0 | 0 |
 | [Date and time](date-and-time.md) | 9 | 9 | 0 | 0 | 0 |
 | [Forms](forms.md) | 10 | 10 | 0 | 0 | 0 |
 | [Data grid](data-grid.md) | 22 | 11 | 9 | 2 | 0 |
-| [Lists and records](lists-and-records.md) | 13 | 11 | 1 | 1 | 0 |
+| [Lists and records](lists-and-records.md) | 13 | 12 | 0 | 1 | 0 |
 | [Feedback and status](feedback-and-status.md) | 12 | 12 | 0 | 0 | 0 |
 | [Overlays](overlays.md) | 11 | 11 | 0 | 0 | 0 |
-| [Charts and figures](charts-and-figures.md) | 12 | 11 | 1 | 0 | 0 |
+| [Charts and figures](charts-and-figures.md) | 12 | 12 | 0 | 0 | 0 |
 | [Admin patterns](admin-patterns.md) | 15 | 15 | 0 | 0 | 0 |
-| **Together** | 172 | 152 | 15 | 3 | 2 |
+| **Together** | 172 | 155 | 12 | 3 | 2 |
 
 ## What was read
 
@@ -34,7 +34,7 @@ All 172 entries of the original inventory, each with its place in the code, its 
 
 Read on 2026-12-24. Only public names, addresses and documentation were used. No code, picture or style of these systems is in Lozema, and none of them is needed to run it.
 
-## The 23 gaps in the code
+## The 20 gaps in the code
 
 | Severity | Entry | Closed by | What is missing |
 | --- | --- | --- | --- |
@@ -56,8 +56,5 @@ Read on 2026-12-24. Only public names, addresses and documentation were used. No
 | Medium | LZ-GRD-14 Summary row | DS-07 | No reusable part that says whether a total covers the page or all results |
 | Low | LZ-NAV-10 Page header | DS-09 | No back property: the back arrow stands in the header of the frame, on every page (approved design) |
 | Low | LZ-NAV-16 Link | DS-09 | The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight |
-| Low | LZ-INP-06 Password strength | DS-08 | The specification compares a second entry of the password (confirmId); there is no such property |
 | Low | LZ-SEL-05 Select | DS-11 | The specification has the events open and close; only change is reported |
-| Low | LZ-LST-04 Avatar | DS-11 | The specification has a status on the picture; Avatar takes none |
-| Low | LZ-CHT-03 Line and area chart | DS-08 | The area is drawn by itself for a single series without gaps. It cannot be chosen or left out |
 | Waits for the owner | LZ-LST-08 Value change | IM-02.6 | Finding F-002 stays open until the owner has confirmed it on stored entries |

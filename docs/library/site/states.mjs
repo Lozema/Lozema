@@ -65,7 +65,7 @@ export const states = {
   NumberInput: [['min', 'button[aria-disabled=true], button:disabled', { name: ['عند أقل قيمة', 'At the lowest value'], draw: 'NumberInputLowest' }], ['max', 'button[aria-disabled=true], button:disabled', { name: ['عند أعلى قيمة', 'At the highest value'], draw: 'NumberInputHighest' }]],
   MoneyInput: [['locale-formats', '.lz-field:nth-of-type(3) input', { name: ['عملات بمنازل عشرية مختلفة', 'Currencies with different decimals'], draw: 'MoneyInputCurrencies' }]],
   PasswordInput: [['hidden', 'input[type=password]'], ['shown', 'input[type=text]', { name: ['الكلمة ظاهرة', 'The word is shown'], act: [['type', 'input', 'Lozema-2026'], press('.lz-field button')] }]],
-  PasswordStrength: [['weak-to-strong', '.lz-bar-ok', { name: ['من ضعيفة إلى قوية', 'From weak to strong'], draw: 'PasswordStrengthSteps' }]],
+  PasswordStrength: [['weak-to-strong', '.lz-bar-ok', { name: ['من ضعيفة إلى قوية', 'From weak to strong'], draw: 'PasswordStrengthSteps' }], ['confirm', '.lz-rules li + li + li + li + li', { name: ['مكتوبة مرتين', 'Written twice'], draw: 'PasswordStrengthAgain' }]],
   CodeInput: [['complete', '.lz-code-boxes input:last-child:not([value=""])', { name: ['رمز مكتمل', 'A complete code'], draw: 'CodeInputFull' }]],
   MaskedInput: [['incomplete', '[aria-invalid=true]', { name: ['رقم غير مكتمل', 'An incomplete number'], draw: 'MaskedInputShort' }]],
   FileUpload: [
@@ -187,7 +187,7 @@ export const states = {
   ],
   ColumnChart: [['stacked', '.lz-chart, figure'], ['grouped', '.lz-chart, figure', { name: ['أعمدة متجاورة', 'Columns beside each other'], draw: 'ColumnChartGrouped' }]],
   BarChart: [['grouped', '.lz-bars'], ['stacked', '.lz-bars', { name: ['أجزاء فوق بعضها', 'Parts in one bar'], draw: 'BarChartStacked' }]],
-  LineChart: [['gaps', 'path[d*="M"][d*="M"]']],
+  LineChart: [['gaps', 'path[d*="M"][d*="M"]'], ['area', '.lz-chart-area', { name: ['مساحة ملوّنة', 'Filled area'], draw: 'LineChartArea' }]],
   DonutChart: [['few-parts-only', '.lz-donut, svg, figure', { name: ['ستة أجزاء على الأكثر، وما بقي معًا', 'Six parts at most, the rest together'], draw: 'DonutChartMany' }]],
   Sparkline: [['plain', '.lz-spark'],
     ['type=line', '.lz-spark:has(circle)'],

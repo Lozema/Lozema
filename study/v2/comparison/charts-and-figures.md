@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- | --- |
 | **LZ-CHT-01** KPI tile<br>المؤشر الرئيسي | Built | [figures.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/charts/figures.tsx) | [Statistic](https://ant.design/components/statistic) | – | [Components](https://demo.serenity.is/Samples/Components) |
 | **LZ-CHT-02** Column and bar chart<br>رسم الأعمدة والأشرطة | Built | [Chart.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/charts/Chart.tsx)<br>[BarChart.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/charts/BarChart.tsx) | – | [Chart](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/Overview/) | – |
-| **LZ-CHT-03** Line and area chart<br>الرسم الخطي والمساحي | Partly built | [Chart.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/charts/Chart.tsx) | – | [Chart](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/Overview/) | – |
+| **LZ-CHT-03** Line and area chart<br>الرسم الخطي والمساحي | Built | [Chart.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/charts/Chart.tsx) | – | [Chart](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/Overview/) | – |
 | **LZ-CHT-04** Donut chart<br>الرسم الحلقي | Built | [wholes.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/advanced-data/wholes.tsx) | – | [PieChart](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/Pie/) | – |
 | **LZ-CHT-05** Sparkline<br>الرسم المصغّر | Built | [figures.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/charts/figures.tsx) | – | [Sparkline](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/SimpleSparklines/) | [Categories](https://demo.serenity.is/Northwind/Category) |
 | **LZ-CHT-06** Meter<br>مقياس الحد | Built | [figures.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/charts/figures.tsx) | – | [LinearGauge](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Gauges/ScaleCustomTickInterval/)<br>[Bullet](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/SimpleBullets/) | [Shippers](https://demo.serenity.is/Northwind/Shipper) |
@@ -21,4 +21,4 @@
 
 ## What is missing or different
 
-- **LZ-CHT-03 Line and area chart** (low, DS-08): The area is drawn by itself for a single series without gaps. It cannot be chosen or left out.
+Nothing in the code. What the library shows of it is measured at each build.

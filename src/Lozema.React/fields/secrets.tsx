@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } 
 import { Icon } from '../shared/Icon';
 import { useReader } from '../shared/reader';
 import { classes } from '../shared/styles';
+import { withNumbers } from '../shared/withNumbers';
 import { useFieldLink } from './Field';
 
 export interface PasswordRule {
@@ -12,27 +13,28 @@ export interface PasswordRule {
 }
 /* Not among the shared texts, which every page loads, and few pages ask for a new password or a code. */
 const WORDS = {
-  ar: { rulesMet: 'تحقق # من # شروط', rulesNone: 'لم تُدخل كلمة مرور بعد', met: 'تحقق', notMet: 'لم يتحقق', digitOf: 'الرقم # من #' },
-  en: { rulesMet: '# of # rules met', rulesNone: 'No password entered yet', met: 'met', notMet: 'not met', digitOf: 'Digit # of #' },
+  ar: { rulesMet: 'تحقق # من # شروط', rulesNone: 'لم تُدخل كلمة مرور بعد', met: 'تحقق', notMet: 'لم يتحقق', same: 'متطابقة في الحقلين', digitOf: 'الرقم # من #' },
+  en: { rulesMet: '# of # rules met', rulesNone: 'No password entered yet', met: 'met', notMet: 'not met', same: 'Same in both fields', digitOf: 'Digit # of #' },
 };
 const RULES = {
   ar: ['10 أحرف على الأقل', 'حرف واحد على الأقل', 'رقم واحد على الأقل', 'رمز واحد على الأقل، مثل !'],
   en: ['At least 10 characters', 'At least one letter', 'At least one digit', 'At least one symbol, like !'],
 };
-const TESTS: PasswordRule['test'][] = [p => p.length >= 10, p => /\p{L}/u.test(p), p => /\p{Nd}/u.test(p), p => /[^\p{L}\p{Nd}\s]/u.test(p)];
+const TESTS: PasswordRule['test'][] = [p => p.length >= 10, p => /[\p{L}]/u.test(p), p => /[\p{Nd}]/u.test(p), p => /[^\p{L}\p{Nd}\s]/u.test(p)];
 /** A proposal. The server decides, so pass the rules that the server applies. */
 export const passwordRules = (language: Language): PasswordRule[] => TESTS.map((test, at) => ({ text: RULES[language][at]!, test }));
 
 /* Not after every letter: a screen reader would never finish a sentence. */
 const PAUSE_MS = 1000;
 
-/** Which rules a new password meets. It shows below the password field. */
-export function PasswordStrength({ value, rules }: { value: string; rules?: readonly PasswordRule[] | undefined }) {
+/** Which rules a new password meets. It shows below the password field. `again` is what the second field holds, where a page has one. */
+export function PasswordStrength({ value, rules, again }: { value: string; rules?: readonly PasswordRule[] | undefined; again?: string | undefined }) {
   const reader = useReader();
   const texts = WORDS[reader.language];
-  const all = rules ?? passwordRules(reader.language);
+  const all = [...(rules ?? passwordRules(reader.language))];
+  if (again !== undefined) all.push({ text: texts.same, test: password => !!password && password === again });
   const met = all.filter(rule => rule.test(value)).length;
-  const result = value === '' ? '' : texts.rulesMet.replace('#', formatNumber(met, reader)).replace('#', formatNumber(all.length, reader));
+  const result = value && withNumbers(reader, texts.rulesMet, met, all.length);
   const [said, setSaid] = useState('');
   useEffect(() => {
     const timer = setTimeout(() => setSaid(result), PAUSE_MS);
@@ -44,13 +46,13 @@ export function PasswordStrength({ value, rules }: { value: string; rules?: read
       <div className={classes('lz-bar', tone)} style={{ '--lz-value': `${(met / all.length) * 100}%` }} aria-hidden="true" />
       <p>{result || texts.rulesNone}</p>
       <ul>
-        {all.map(rule => {
-          const isMet = rule.test(value);
+        {all.map(({ text, test }) => {
+          const isMet = test(value);
           return (
-            <li key={rule.text} className={isMet ? 'lz-met' : undefined}>
+            <li key={text} className={isMet ? 'lz-met' : undefined}>
               <Icon name={isMet ? 'check' : 'more'} />
               <span>
-                {rule.text} <span className="lz-sr">({isMet ? texts.met : texts.notMet})</span>
+                {text} <span className="lz-sr">({isMet ? texts.met : texts.notMet})</span>
               </span>
             </li>
           );
@@ -92,12 +94,13 @@ export function CodeInput({ value, onChange, onComplete, length = 6, disabled }:
     focus(at + digits.length);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>, index: number) => {
-    if (event.key === 'Backspace' || event.key === 'Delete') {
+    const isBack = event.key === 'Backspace';
+    if (isBack || event.key === 'Delete') {
       event.preventDefault();
-      const at = event.key === 'Backspace' && index >= value.length ? value.length - 1 : index;
+      const at = isBack && index >= value.length ? value.length - 1 : index;
       if (at < 0) return;
       change(value.slice(0, at) + value.slice(at + 1));
-      focus(event.key === 'Backspace' && index < value.length ? at - 1 : at);
+      focus(isBack && index < value.length ? at - 1 : at);
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       /* The boxes run from left to right in both languages. */
       event.preventDefault();
@@ -112,7 +115,7 @@ export function CodeInput({ value, onChange, onComplete, length = 6, disabled }:
           className="lz-input"
           inputMode="numeric"
           autoComplete={index === 0 ? 'one-time-code' : 'off'}
-          aria-label={texts.digitOf.replace('#', formatNumber(index + 1, reader)).replace('#', formatNumber(length, reader))}
+          aria-label={withNumbers(reader, texts.digitOf, index + 1, length)}
           aria-invalid={aria['aria-invalid']}
           disabled={disabled}
           value={value[index] ? formatNumber(Number(value[index]), reader) : ''}

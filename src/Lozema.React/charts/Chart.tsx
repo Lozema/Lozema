@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom';
 import { Icon, moveByArrow, useDateSettings, useReader } from '../index';
 import { ChartLegend } from './ChartLegend';
 import { ChartTable, isDay, useSaid } from './ChartTable';
-import { columnPath, linePath, scaleFor } from './geometry';
+import { areaPath, columnPath, linePath, scaleFor } from './geometry';
 import { colorOf, dashes, MOST_SERIES, useFills } from './marks';
 import { useWords } from './words';
 
@@ -31,6 +31,10 @@ export interface ChartProps {
   time?: boolean | undefined;
   onSelect?: ((place: number) => void) | undefined;
   height?: number | undefined;
+}
+export interface LineChartProps extends ChartProps {
+  /** Fills the space between a line and zero. Without it, only a single series without a missing value is filled. */
+  area?: boolean | undefined;
 }
 export interface ColumnChartProps extends ChartProps {
   stacked?: boolean | undefined;
@@ -76,7 +80,7 @@ const useWidth = () => {
   return { box, width };
 };
 
-function Chart({ title, summary, axis, categories, series, format, time = false, onSelect, height = 240, kind, stacked = false }: ColumnChartProps & { kind: 'line' | 'column' }) {
+function Chart({ title, summary, axis, categories, series, format, time = false, onSelect, height = 240, kind, stacked = false, area = series.length === 1 && !series[0]!.values.includes(null) }: ColumnChartProps & LineChartProps & { kind: 'line' | 'column' }) {
   if (series.length > MOST_SERIES) throw new RangeError(`A chart shows at most ${MOST_SERIES} series, not ${series.length}`);
   const reader = useReader();
   const { chartsLtr = false } = useDateSettings();
@@ -178,7 +182,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
             const value = active === null ? null : values[active];
             return (
               <Fragment key={id}>
-                {series.length === 1 && !values.includes(null) ? <path d={`${path}L${x(count - 1)} ${y(0)}L${x(0)} ${y(0)}Z`} fill={colorOf(place)} className="lz-chart-area" /> : null}
+                {area ? <path d={areaPath(path, y(0))} fill={colorOf(place)} className="lz-chart-area" /> : null}
                 <path d={path} className="lz-chart-line" stroke={colorOf(place)} strokeDasharray={dashes[place]} />
                 {active !== null && typeof value === 'number' ? <circle cx={x(active)} cy={y(value)} r="5" fill={colorOf(place)} className="lz-chart-dot" /> : null}
               </Fragment>
@@ -232,6 +236,6 @@ export function ColumnChart(props: ColumnChartProps) {
 }
 
 /** Shows change over time. A missing value is a gap in the line. */
-export function LineChart(props: ChartProps) {
+export function LineChart(props: LineChartProps) {
   return <Chart time {...props} kind="line" />;
 }
