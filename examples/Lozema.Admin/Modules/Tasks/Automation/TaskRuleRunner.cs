@@ -73,7 +73,7 @@ public sealed partial class TaskRuleRunner(TaskActors actors, TaskDesk desk, Tas
             var later = rule.Trigger == TaskRuleTrigger.Overdue ? 1 : 0;
             var values = new Dictionary<string, object?>
             {
-                ["rule"] = rule.RuleId, ["now"] = now, ["zone"] = settings.TimeZone, ["morning"] = settings.Morning, ["days"] = days, ["later"] = later,
+                ["rule"] = rule.RuleId, ["now"] = now, ["zone"] = TaskNotices.ZoneOf(connection, rule.OwnerId), ["morning"] = settings.Morning, ["days"] = days, ["later"] = later,
                 ["from"] = Later(rule.SinceDate, now.AddDays(-DaysBack).UtcDateTime), ["most"] = OneLook,
             };
             var conditions = TaskRuleTest.Of(TaskRuleTest.Conditions(rule.Conditions), values);
@@ -291,7 +291,7 @@ public sealed partial class TaskRuleRunner(TaskActors actors, TaskDesk desk, Tas
         """, new { task.StatusId, state }).FirstOrDefault() ?? throw new ValidationError("NoSuchStatus", null, TaskAutomationTexts.NoSuchStatus.ToString(texts));
 
     private DateOnly Day(IDbConnection connection, TaskActor actor, int days) =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), ReaderZone.Of(TaskNotices.SettingsOf(connection, actor.UserId).TimeZone)).DateTime).AddDays(days);
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), ReaderZone.Of(TaskNotices.ZoneOf(connection, actor.UserId))).DateTime).AddDays(days);
 
     private static string Filled(string text, TaskRow task) => text.Replace("{number}", $"T-{task.TaskId}", StringComparison.Ordinal).Replace("{title}", task.Title, StringComparison.Ordinal);
 

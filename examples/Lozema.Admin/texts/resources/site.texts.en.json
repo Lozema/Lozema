@@ -1153,7 +1153,8 @@
       "EscalateAfter": "Tell the project manager when a task is overdue (days)",
       "SeparateDuties": "Nobody approves their own work",
       "ApprovalStandIn": "Stand-in for approvals",
-      "TaskRule": "Automation rule for tasks"
+      "TaskRule": "Automation rule for tasks",
+      "CompanyZone": "Time zone of the company"
     },
     "SavedViews": {
       "NameTaken": "There is a view with this name.",

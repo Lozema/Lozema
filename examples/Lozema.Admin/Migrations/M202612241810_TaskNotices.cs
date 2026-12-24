@@ -12,7 +12,8 @@ public sealed class M202612241810_TaskNotices : Migration
 
         CREATE TABLE "TaskNoticeSettings" (
             "UserId" int NOT NULL CONSTRAINT "PK_TaskNoticeSettings" PRIMARY KEY CONSTRAINT "FK_TaskNoticeSettings_UserId" REFERENCES "Users" ("UserId") ON DELETE CASCADE,
-            "TimeZone" varchar(100) NOT NULL,
+            -- Empty for where the person was last, see "TaskZones".
+            "TimeZone" varchar(100),
             -- When a day begins for this person: reminders of tasks without a time, overdue tasks and summaries.
             "Morning" varchar(5) NOT NULL,
             "QuietFrom" varchar(5),
@@ -31,7 +32,14 @@ public sealed class M202612241810_TaskNotices : Migration
         CREATE TABLE "TaskNoticePolicies" (
             "CompanyId" int NOT NULL CONSTRAINT "PK_TaskNoticePolicies" PRIMARY KEY CONSTRAINT "FK_TaskNoticePolicies_CompanyId" REFERENCES "Companies" ("CompanyId"),
             -- The manager of the project hears of a task that is overdue for this many days. Empty for never.
-            "EscalateAfter" int CONSTRAINT "CK_TaskNoticePolicies_Escalate" CHECK ("EscalateAfter" BETWEEN 1 AND 90));
+            "EscalateAfter" int CONSTRAINT "CK_TaskNoticePolicies_Escalate" CHECK ("EscalateAfter" BETWEEN 1 AND 90),
+            -- For people who never said where they are and whose device was not seen yet.
+            "TimeZone" varchar(100));
+
+        -- Where the device of a person was when they last opened a page of the tasks.
+        CREATE TABLE "TaskZones" (
+            "UserId" int NOT NULL CONSTRAINT "PK_TaskZones" PRIMARY KEY CONSTRAINT "FK_TaskZones_UserId" REFERENCES "Users" ("UserId") ON DELETE CASCADE,
+            "TimeZone" varchar(100) NOT NULL);
 
         CREATE TABLE "TaskMutes" (
             "UserId" int NOT NULL CONSTRAINT "FK_TaskMutes_UserId" REFERENCES "Users" ("UserId") ON DELETE CASCADE,
@@ -73,7 +81,7 @@ public sealed class M202612241810_TaskNotices : Migration
         """);
 
     public override void Down() => Execute.Sql("""
-        DROP TABLE "TaskClocks", "TaskReminders", "TaskNoticesHeld", "TaskMutes", "TaskNoticePolicies", "TaskNoticeSettings";
+        DROP TABLE "TaskClocks", "TaskReminders", "TaskNoticesHeld", "TaskMutes", "TaskZones", "TaskNoticePolicies", "TaskNoticeSettings";
         DELETE FROM "Notices" WHERE "Subject" IS NOT NULL;
         ALTER TABLE "Notices" DROP COLUMN "Subject", DROP COLUMN "SubjectId";
         """);

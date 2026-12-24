@@ -108,6 +108,7 @@ public static class AuditFieldTexts
     public static readonly LocalText ApprovalStandIn = "نائب في الموافقات";
     public static readonly LocalText TaskRule = "قاعدة تلقائية للمهام";
     public static readonly LocalText EscalateAfter = "إبلاغ مدير المشروع بعد تأخر المهمة (أيام)";
+    public static readonly LocalText CompanyZone = "المنطقة الزمنية للشركة";
     public static readonly LocalText MostFiles = "أقصى عدد ملفات للمهمة";
     public static readonly LocalText FileKinds = "أنواع الملفات المسموحة";
 }
