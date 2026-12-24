@@ -44,6 +44,7 @@ async function visit(scene: Scene, lang: 'ar' | 'en', size: (typeof SIZES)[numbe
     if (scene.look?.layout) html = html.replace('data-record-layout="tabbed"', `data-record-layout="${scene.look.layout}"`);
     await route.fulfill({ response: answer, body: html });
   });
+  await scene.before?.(page);
   await page.goto(address);
   if (await page.evaluate(() => document.documentElement.lang) !== lang) {
     if (!nobody) throw new Error(`${scene.name} is not in the language ${lang}`);
