@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 /* The data grid and the parts around it. A page with the grid of the framework stands in a frame that has its scripts. */
-import { formatMoney } from '@lozema/core';
+import { formatMoney, formatNumber } from '@lozema/core';
 import * as L from '@lozema/react';
 import { showToast, useReader } from '@lozema/react';
 import * as Panels from '@lozema/react/grid-panels';
@@ -29,6 +29,7 @@ export { DataGrid, GridDetails, GridTotals, GridCards, GridSelection, LongGrid, 
 /* ---------- a table without the framework ---------- */
 interface Order { id: string; customer: string; date: string; state: 'new' | 'sent' | 'late'; amount: number; lines: number }
 const Money = ({ value }: { value: number }) => <bdi className="lz-num">{formatMoney(value, 'SAR', useReader())}</bdi>;
+const Count = ({ value }: { value: number }) => <bdi className="lz-num">{formatNumber(value, useReader())}</bdi>;
 const ordersOf = (t: Words, count: number): Order[] => Array.from({ length: count }, (_, at) => ({
   id: String(1001 + at),
   customer: [t('منى الحربي', 'Mona Alharbi'), t('أحمد منصور', 'Ahmed Mansour'), t('آمال خالد', 'Amal Khaled'), t('يوسف العلي', 'Yousef Alali')][at % 4]!,
@@ -41,7 +42,7 @@ const idOf = (one: { id: string }) => one.id;
 const columnsOf = (t: Words): Tables.TableColumn<Order>[] => [
   { id: 'id', title: t('الطلب', 'Order'), cell: one => <bdi className="lz-num">{one.id}</bdi>, sortable: true, value: one => one.id },
   { id: 'customer', title: t('العميل', 'Customer'), cell: one => <bdi>{one.customer}</bdi>, sortable: true, value: one => one.customer },
-  { id: 'date', title: t('التاريخ', 'Date'), cell: one => <bdi className="lz-num">{one.date}</bdi>, sortable: true, value: one => one.date },
+  { id: 'date', title: t('التاريخ', 'Date'), cell: one => <L.DateText value={one.date} />, sortable: true, value: one => one.date },
   { id: 'state', title: t('الحالة', 'Status'), cell: one => <L.Badge tone={({ new: 'info', sent: 'success', late: 'danger' } as const)[one.state]}>{{ new: t('جديد', 'New'), sent: t('مشحون', 'Shipped'), late: t('متأخر', 'Late') }[one.state]}</L.Badge> },
   { id: 'amount', title: t('المبلغ', 'Amount'), cell: one => <Money value={one.amount} />, number: true, sortable: true, value: one => one.amount },
 ];
@@ -65,7 +66,7 @@ function Table({ t, values }: Parameters<Example>[0]) {
         load: order => linesOf(t, order),
         content: (order, lines) => (
           <Tables.SimpleTable label={t(`بنود الطلب ${order.id}`, `Lines of order ${order.id}`)} rows={lines as Line[]} rowId={idOf} rowName={line => line.product}
-            columns={[{ id: 'product', title: t('المنتج', 'Product'), cell: line => line.product }, { id: 'count', title: t('العدد', 'Count'), cell: line => <bdi className="lz-num">{line.count}</bdi>, number: true }]}
+            columns={[{ id: 'product', title: t('المنتج', 'Product'), cell: line => line.product }, { id: 'count', title: t('العدد', 'Count'), cell: line => <Count value={line.count} />, number: true }]}
             details={{ content: line => <p>{t(`ملاحظات ${line.product}`, `Notes on ${line.product}`)}</p> }} />
         ),
       } : undefined}
@@ -79,6 +80,7 @@ export const SimpleTable: Example = ({ t, values }) => {
   return (
     <div className="grid-demo-stack">
       <div data-shows="ready selected"><Table key={JSON.stringify(values)} t={t} values={values} /></div>
+      <div data-shows="striped compact"><Tables.SimpleTable {...same} label={t('صفوف بلونين، متقاربة', 'Rows in two shades, close together')} hasCaption rows={ordersOf(t, 4)} striped density="compact" /></div>
       <div data-shows="loading"><Tables.SimpleTable {...same} label={t('جارٍ التحميل', 'Loading')} hasCaption rows={[]} busy /></div>
       <div data-shows="empty"><Tables.SimpleTable {...same} label={t('بلا طلبات', 'Without orders')} hasCaption rows={[]} /></div>
       <div data-shows="error"><Tables.SimpleTable {...same} label={t('تعذر التحميل', 'It failed')} hasCaption rows={[]} error={t('تعذر تحميل الطلبات.', 'The orders could not be loaded.')} onRetry={() => showToast(t('أُعيد الطلب', 'Asked again'))} /></div>
@@ -90,6 +92,10 @@ export const Pager: Sample = () => {
   const [at, setAt] = useState<Tables.PageOf>({ page: 2, pageSize: 25 });
   return <Tables.Pager page={at.page} pageSize={at.pageSize} total={830} sizes={[25, 50, 100]} onChange={setAt} />;
 };
+
+export const PagerFirst: Sample = () => <Tables.Pager page={1} pageSize={25} total={830} onChange={() => {}} />;
+
+export const PagerLast: Sample = () => <Tables.Pager page={34} pageSize={25} total={830} onChange={() => {}} />;
 
 /* ---------- what a person does with a list ---------- */
 export const ColumnChooser: Sample = ({ t }) => {
@@ -142,6 +148,10 @@ export const ChosenBarScopes: Sample = ({ t }) => (
   </>
 );
 
+export const ChosenBarRunning: Sample = ({ t }) => (
+  <Panels.ChosenBar count={42} scope="all" total={42} onNone={() => {}} progress={{ done: 17, of: 42 }}><L.Button>{t('شحن', 'Ship')}</L.Button></Panels.ChosenBar>
+);
+
 export const ChosenProblems: Sample = ({ t }) => {
   const [isOpen, setOpen] = useState(true);
   const problems = [
@@ -184,6 +194,18 @@ export const ExportDialog: Sample = ({ t }) => {
     </>
   );
 };
+
+/** The file takes long. The person can stop it. */
+export const ExportSlow: Sample = ({ t }) => (
+  <Panels.ExportDialog open onClose={() => {}} rows={{ page: 25, all: 830 }} columns={[{ id: 'code', title: t('الطلب', 'Order') }, { id: 'total', title: t('الإجمالي', 'Total') }]} shown={['code', 'total']}
+    onExport={() => new Promise(() => {})} />
+);
+
+/** The reason is shown, and what was chosen stays. */
+export const ExportFails: Sample = ({ t }) => (
+  <Panels.ExportDialog open onClose={() => {}} rows={{ page: 25, all: 830 }} columns={[{ id: 'code', title: t('الطلب', 'Order') }, { id: 'total', title: t('الإجمالي', 'Total') }]} shown={['code', 'total']}
+    onExport={() => Promise.reject(new Error(t('الخادم لا يرد الآن.', 'The server does not answer now.')))} />
+);
 
 export const ExportButton: Sample = ({ t }) => {
   const props = () => ({

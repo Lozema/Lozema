@@ -20,6 +20,52 @@ export const Frame = ({ children }: { children: ReactNode }) => (
 
 `Toasts` shows short messages and speaks for screen readers. Put it on the page once.
 
+### Theme and direction too
+
+`ThemeProvider` takes everything that `LozemaProvider` takes, and also writes `lang`, `dir`, the theme and the density on the page. An application without a server needs nothing else. With `part` it draws a box with a look of its own.
+
+```tsx
+import { ThemeProvider } from '@lozema/react/shell';
+import type { ReactNode } from 'react';
+
+export const Whole = ({ children }: { children: ReactNode }) => (
+  <ThemeProvider language="en" theme="device" density="compact">{children}</ThemeProvider>
+);
+```
+
+Write the same values in `index.html`, so that the page does not flash before React starts.
+
+## The frame of the application
+
+`AppShell` draws the header, the side menu, the drawer of a phone, the quick search and the notices around your pages. `onNavigate` hands a link to your router.
+
+```tsx
+import { AppShell, type ShellSection } from '@lozema/react/shell';
+import type { ReactNode } from 'react';
+
+const menu: ShellSection[] = [
+  { id: 'start', icon: 'chart', pages: [{ id: 'dashboard', name: 'Dashboard', icon: 'chart', href: '/' }] },
+  { id: 'sales', title: 'Sales', icon: 'cart', pages: [{ id: 'orders', name: 'Orders', icon: 'cart', href: '/orders' }] },
+];
+
+export function Pages({ page, open, children }: { page: string; open: (href: string) => void; children: ReactNode }) {
+  return (
+    <AppShell
+      menu={menu}
+      current={page}
+      onNavigate={(href, event) => {
+        event.preventDefault();
+        open(href);
+      }}
+    >
+      {children}
+    </AppShell>
+  );
+}
+```
+
+Put it around the router once. The menu protects nothing: the server checks every page.
+
 ## Take only what you need
 
 Common components are in `@lozema/react`. Larger ones have a file of their own, and some need a second style sheet.
@@ -28,6 +74,9 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | --- | --- | --- |
 | `@lozema/react` | Buttons, fields, choices, dates, dialogs, messages, tabs, forms | - |
 | `@lozema/react/content` | Cards, lists, accordion, activity | - |
+| `@lozema/react/shell` | Frame of the application, theme, links | - |
+| `@lozema/react/simple-table` | Table, cards and pages of a list | `@lozema/core/simple-table.css` |
+| `@lozema/react/kanban` | Cards in columns | `@lozema/core/kanban.css` |
 | `@lozema/react/charts` | Line and column charts, key figures | `@lozema/core/charts.css` |
 | `@lozema/react/advanced-forms` | Phone, tags, slider, color, icon | `@lozema/core/advanced-forms.css` |
 | `@lozema/react/advanced-choices` | Tree select, transfer list, filter builder | `@lozema/core/advanced-forms.css` |
@@ -132,7 +181,7 @@ export function Cities({ rows }: { rows: City[] }) {
 }
 ```
 
-The grid reads the direction of the page when it is made. Change `dir` on the root element before you make it again, not in an effect. [ProductGrid.tsx](../../../examples/react-app/src/ProductGrid.tsx) shows sorting, formats and a change of language.
+The grid reads the direction of the page when it is made. `ThemeProvider` writes `dir` before the effects inside it run. Without it, change `dir` on the root element before you make the grid again, not in an effect. [ProductGrid.tsx](../../../examples/react-app/src/ProductGrid.tsx) shows sorting, formats and a change of language.
 
 ## Drawing on a server
 

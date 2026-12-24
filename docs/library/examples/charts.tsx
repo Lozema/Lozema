@@ -44,10 +44,10 @@ function Pictures({ t }: { t: Words }) {
         <LineChart title={t('المبيعات عبر الفترة', 'Sales over the period')} summary={t('ارتفعت المبيعات في الأسبوع الأخير.', 'Sales went up in the last week.')} axis={t('اليوم', 'Day')} categories={days} series={sales} format={money} onSelect={at => showToast(t(`فُتح اليوم ${at + 1}`, `Day ${at + 1} was opened`))} />
       </Card>
       <Card title={t('العملاء الجدد', 'New customers')}>
-        <LineChart title={t('العملاء الجدد', 'New customers')} summary={t('18 عميلًا جديدًا.', '18 new customers.')} axis={t('الشهر', 'Month')} categories={months} series={[{ id: 'new', name: t('العملاء', 'Customers'), values: [1, 3, 2, 4, 3, 5] }]} />
+        <LineChart title={t('العملاء الجدد', 'New customers')} summary={t('18 عميلًا جديدًا.', '18 new customers.')} axis={t('الشهر', 'Month')} categories={months} series={[{ id: 'new', name: t('العملاء', 'Customers'), values: [1, 3, 2, 4, 3, 5] }]} target={{ value: 4, text: t('الهدف', 'Goal') }} />
       </Card>
       <Card title={t('القطع المبيعة حسب الشهر', 'Items sold by month')}>
-        <ColumnChart time stacked title={t('القطع المبيعة حسب الشهر', 'Items sold by month')} summary={t('ديسمبر هو الأعلى.', 'December is the highest.')} axis={t('الشهر', 'Month')} categories={months} series={groups} />
+        <ColumnChart time stacked title={t('القطع المبيعة حسب الشهر', 'Items sold by month')} summary={t('ديسمبر هو الأعلى.', 'December is the highest.')} axis={t('الشهر', 'Month')} categories={months} series={groups} target={{ value: 400, text: t('هدف الشهر', 'Goal of the month') }} />
       </Card>
       <Card title={t('صافي الربح', 'Net profit')}>
         <ColumnChart title={t('صافي الربح', 'Net profit')} summary={t('الرياض هي الأعلى، وجدة خاسرة.', 'Riyadh is the highest, Jeddah has a loss.')} axis={t('الفرع', 'Branch')} categories={[t('الرياض', 'Riyadh'), t('جدة', 'Jeddah'), t('الدمام', 'Dammam'), t('أبها', 'Abha')]} series={[{ id: '2025', name: '2025', values: [320_000, 60_000, 150_000, 0] }, { id: '2026', name: '2026', values: [410_000, -90_000, 170_000, 1200] }]} format={money} />

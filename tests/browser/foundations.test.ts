@@ -70,6 +70,14 @@ describe.concurrent.each(languages)('%s', language => {
     expect(await marked.isVisible()).toBe(false);
     expect(await page.locator('.site-stage button').isVisible()).toBe(false);
     expect(await page.locator('.site-stage p').first().isVisible()).toBe(true);
+    await page.emulateMedia({ media: 'screen' });
+    /* The playground shows the paper on the screen, and what is not marked stays. */
+    await stage.change(page, 'Print', language, 'haly', { paper: true, marked: false });
+    await page.locator('.site-stage button').waitFor({ state: 'hidden' });
+    expect(await page.locator('.site-stage p').count()).toBe(2);
+    expect(await page.locator('.site-stage p').last().isVisible()).toBe(true);
+    await stage.change(page, 'Print', language, 'haly');
+    await page.locator('.site-stage button').waitFor({ state: 'visible' });
     await page.close();
   });
 

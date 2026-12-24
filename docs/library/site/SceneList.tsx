@@ -24,8 +24,10 @@ function InFrame({ scene, data, language, t }: Shown) {
     <>
       <Button size="sm" icon={round ? 'refresh' : 'eye'} onClick={() => setRound(round + 1)}>{round ? t('مرة أخرى', 'Once more') : t('عرض الحالة', 'Show this state')}</Button>
       {round ? (
-        // oxlint-disable-next-line react/iframe-missing-sandbox -- the frame shows a page of this site
-        <iframe key={round} className="site-scene-frame" src={`stage/${data.name}.html#language=${language}&scene=${scene.id}`} title={`${data.title}: ${scene.title}`} />
+        <div className="site-scene-room">
+          {/* oxlint-disable-next-line react/iframe-missing-sandbox -- the frame shows a page of this site */}
+          <iframe key={round} className="site-scene-frame" width={scene.isWide ? 1280 : undefined} src={`stage/${data.name}.html#language=${language}&scene=${scene.id}`} title={`${data.title}: ${scene.title}`} />
+        </div>
       ) : null}
     </>
   );

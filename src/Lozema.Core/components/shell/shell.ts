@@ -199,6 +199,13 @@ export const startShell = (options: { search?: SearchOptions } = {}): (() => voi
   const placeLists = () => {
     for (const button of document.querySelectorAll<HTMLElement>('[popovertarget]')) placeList(button);
   };
+  /* The browser closes a list for a press beside it, but not for Tab. It would stay over the button that has the focus now. */
+  document.addEventListener('focusin', ({ target }) => {
+    for (const list of document.querySelectorAll<HTMLElement>('.lz-list-pop:popover-open')) {
+      const opener = document.querySelector(`[popovertarget="${list.id}"]`);
+      if (target instanceof Node && !list.contains(target) && !opener?.contains(target)) list.hidePopover();
+    }
+  }, { signal });
   document.addEventListener('toggle', placeLists, { signal, capture: true });
   window.addEventListener('scroll', placeLists, { signal, capture: true, passive: true });
   window.addEventListener('resize', placeLists, { signal });

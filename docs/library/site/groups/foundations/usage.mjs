@@ -8,6 +8,8 @@ const omit = {
 };
 /* The columns of a form are named in C#, so its page has an example of that. */
 const { csharp: _, ...withoutServer } = omit;
+/* The ring has an example for the framework. */
+const { serenity: __, ...withFramework } = omit;
 const noCss = { css: ['الأصناف جاهزة في ملفات لوزيما، فلا تكتب CSS.', 'The classes are ready in the files of Lozema, so you write no CSS.'] };
 
 export const usage = {
@@ -67,8 +69,8 @@ export const usage = {
     arabic: ['العربية ومن اليمين إلى اليسار هما الأصل. جزء إنجليزي داخل صفحة عربية يأخذ ارتفاع سطر الإنجليزية وحده.', 'Arabic and right to left are the default. An English part of an Arabic page takes the line height of English by itself.'],
     responsive: ['المظهر device يتبع الجهاز: فاتح أو داكن.', 'The choice device follows the device: light or dark.'],
     performance: ['تبديل المظهر يغيّر خاصية واحدة، ولا يحمّل ملفًا آخر.', 'Changing the theme changes one attribute and loads no other file.'],
-    right: [['اكتب الخصائص في الخادم، فتصل الصفحة بمظهرها من أول لحظة.', 'Write the attributes on the server, so that the page arrives in its theme.']], wrong: [['لا تكتب dir بغير lang، ولا العكس.', 'Do not write dir without lang, or the other way round.']],
-    limits: [['لا مكوّن React يكتب هذه الخصائص. `LozemaProvider` يحدد اللغة والتواريخ والأرقام.', 'No React component writes these attributes. `LozemaProvider` sets language, dates and digits.']],
+    right: [['اكتب الخصائص في الخادم، فتصل الصفحة بمظهرها من أول لحظة.', 'Write the attributes on the server, so that the page arrives in its theme.']], wrong: [['لا تكتب dir بغير lang، ولا العكس.', 'Do not write dir without lang, or the other way round.'], ['لا تضع `LozemaProvider` داخله مرة أخرى: كل خصائصه هنا أيضًا.', 'Do not put a `LozemaProvider` inside it again: it takes all of its properties too.']],
+    limits: [['مع `AppShell` يُحفظ اختيار الشخص على هذا الجهاز. مرّر `theme` فقط إن كان تطبيقك يحفظه بنفسه.', 'With `AppShell` the choice of the person is kept on this device. Give `theme` only when your application keeps it itself.']],
     methods: [['chooseTheme', '(choice: ThemeChoice): void', 'يغيّر مظهر الصفحة ويحفظه.', 'Changes the theme of the page and keeps it.'], ['savedTheme', '(): ThemeChoice', 'المظهر المحفوظ.', 'The saved theme.'], ['directionOf', "(language: Language): 'rtl' | 'ltr'", 'اتجاه اللغة.', 'The direction of a language.'], ['isRtl', '(element: Element): boolean', 'هل العنصر من اليمين إلى اليسار.', 'Whether an element runs from right to left.']],
     near: 'ThemeSwitch LanguageSwitch LozemaProvider', omit: { changes, ...noCss },
   },
@@ -82,6 +84,6 @@ export const usage = {
     responsive: ['تظهر أيضًا على الهاتف واللوح مع لوحة مفاتيح موصولة.', 'It also shows on a phone or tablet with a keyboard.'], performance: ['قاعدة CSS واحدة لكل العناصر.', 'One CSS rule for all elements.'],
     right: [['غيّر لونها فقط على الخلفيات الداكنة.', 'Change only its color on dark surfaces.']], wrong: [['لا تكتب outline: none. ففحص التصميم والاختبارات تبحث عن الحلقة.', 'Do not write outline: none. The tests look for the ring.']],
     limits: [['الحقول لها حلقة بلون آخر أثناء الكتابة، تظهر مع المؤشر أيضًا.', 'Fields have a ring in another color while somebody types, which a pointer shows too.']],
-    near: 'Button SkipLink ThemeProvider', omit: { ...omit, looks: ['حلقة واحدة لكل شيء. تظهر في المثال الحي مع مفتاح Tab.', 'One ring for everything. It appears in the live example with the Tab key.'] },
+    near: 'Button SkipLink ThemeProvider', omit: { ...withFramework, looks: ['حلقة واحدة لكل شيء. تظهر في المثال الحي مع مفتاح Tab.', 'One ring for everything. It appears in the live example with the Tab key.'] },
   },
 };

@@ -18,7 +18,7 @@ export interface ChartLegendProps {
 /** Names the series. A press hides one or brings it back; the last one stays. */
 export function ChartLegend({ items, kind, onToggle }: ChartLegendProps) {
   const words = useWords();
-  const { patterns, fillOf } = useFills();
+  const { patternOf, fillOf } = useFills();
   const shown = items.filter(item => !item.hidden).length;
   return (
     <ul className="lz-legend" aria-label={words.series}>
@@ -28,7 +28,7 @@ export function ChartLegend({ items, kind, onToggle }: ChartLegendProps) {
           <li key={id}>
             <button type="button" aria-pressed={!hidden} aria-disabled={isLast || undefined} onClick={() => (isLast ? announce(words.last) : onToggle(id))}>
               <svg width="24" height="12" aria-hidden="true">
-                {kind === 'line' ? <path d="M1 6H23" className="lz-chart-line" stroke={colorOf(place)} strokeDasharray={dashes[place]} /> : <>{patterns}<rect x="6" width="12" height="12" rx="2" fill={fillOf(place)} /></>}
+                {kind === 'line' ? <path d="M1 6H23" className="lz-chart-line" stroke={colorOf(place)} strokeDasharray={dashes[place]} /> : <><defs>{patternOf(place)}</defs><rect x="6" width="12" height="12" rx="2" fill={fillOf(place)} /></>}
               </svg>
               <bdi>{name}</bdi>
             </button>

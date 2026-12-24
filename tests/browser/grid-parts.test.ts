@@ -16,7 +16,7 @@ const onPage = { name: 'framework', setup(to: any) {
   to.onResolve({ filter: /^@serenity-is\// }, ({ path: name }: { path: string }) => ({ path: name, namespace: 'global' }));
   to.onLoad({ filter: /.*/, namespace: 'global' }, ({ path: name }: { path: string }) => ({ contents: `module.exports = ${name.endsWith('sleekgrid') ? 'Slick' : 'Serenity'}`, loader: 'js' }));
 } };
-const entry = `export * from './src/Lozema.Bridge/list-parts.ts'; export { ListGrid } from './src/Lozema.Bridge/list-grid.ts'; export { groupRows } from './src/Lozema.Bridge/grid/groups.ts'; export { GridRowSelectionMixin } from '@serenity-is/corelib';`;
+const entry = `export * from './src/Lozema.Bridge/list-parts.ts'; export * from './src/Lozema.Bridge/list-keys.ts'; export { ListGrid } from './src/Lozema.Bridge/list-grid.ts'; export { groupRows } from './src/Lozema.Bridge/grid/groups.ts'; export { GridRowSelectionMixin } from '@serenity-is/corelib';`;
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 let script: string;
@@ -188,6 +188,31 @@ both('cards, %s', lang => {
   });
 });
 
+both('chosen with the keys, %s', lang => {
+  test('Shift with the arrows takes the rows along, and passes over what is open below one', async ({ expect: is }) => {
+    const { page } = await open({ lang, chosen: true, keys: true, details: true });
+    await page.evaluate(() => { const w = window as unknown as Record<string, any>; w['parts'].chooseWithArrows(w['list'], w['selection']); });
+    await page.locator('button.lz-detail-toggle').first().click();
+    await page.getByText('Lines of LZ-1').waitFor();
+    await page.evaluate(() => { const { slickGrid } = (window as unknown as Record<string, any>)['list']; slickGrid.setActiveCell(0, 2); slickGrid.getActiveCellNode().focus(); });
+    const keys = () => get(page, 'selection.getSelectedKeys().sort()');
+    const focused = () => page.evaluate(() => document.activeElement!.textContent.trim());
+    await page.keyboard.press('Shift+ArrowDown');
+    is(await keys()).toEqual(['1', '2']);
+    is(await focused()).toBe('Customer 2');
+    await page.keyboard.press('Shift+ArrowDown');
+    is(await keys()).toEqual(['1', '2', '3']);
+    is(await page.locator('.slick-row .select-item.checked').count()).toBe(3);
+    /* Without Shift only the focus goes on. */
+    await page.keyboard.press('ArrowDown');
+    is(await focused()).toBe('Customer 4');
+    is(await keys()).toEqual(['1', '2', '3']);
+    await page.keyboard.press('Shift+ArrowDown');
+    is(await keys()).toEqual(['1', '2', '3', '4', '5']);
+    is(await violations(page)).toEqual([]);
+  });
+});
+
 describe.concurrent('cards of a list that', () => {
   test('is in groups: a group closes and opens with the keyboard, and keeps the focus', async ({ expect: is }) => {
     const { page } = await open();
@@ -201,6 +226,26 @@ describe.concurrent('cards of a list that', () => {
     is(await group.evaluate(one => [one === document.activeElement, one.getAttribute('aria-expanded')])).toEqual([true, 'false']);
     await page.keyboard.press(' ');
     await page.waitForFunction(() => document.querySelectorAll('.lz-row-cards > li').length === 21);
+  });
+  test('has nothing to press: the list takes the focus and the keys scroll it', async ({ expect: is }) => {
+    const { page } = await open();
+    await page.evaluate(() => { const w = window as unknown as Record<string, any>; w['parts'].cardsOf(w['list']).show(true); (document.querySelector('.lz-row-cards') as HTMLElement).style.blockSize = '300px'; });
+    const cards = page.locator('.lz-row-cards');
+    await cards.focus();
+    is(await cards.evaluate(one => one === document.activeElement)).toBe(true);
+    await page.keyboard.press('End');
+    await page.waitForFunction(() => document.querySelector('.lz-row-cards')!.scrollTop > 0);
+  });
+  test('is empty: it says so after the answer, not while it waits and not after a failure', async ({ expect: is }) => {
+    const { page, server: at } = await open({ failing: true });
+    const words = page.locator('.lz-row-cards');
+    await page.evaluate(() => { const w = window as unknown as Record<string, any>; w['cards'] = w['parts'].cardsOf(w['list']); w['cards'].show(true); });
+    is(await words.textContent()).toBe('');
+    at.isFailing = false;
+    at.rows = 0;
+    /* Looked at in the same step, while the question is on its way. */
+    is(await get(page, `list.refresh(), cards.draw(), document.querySelector('.lz-row-cards').textContent`)).toBe('');
+    await page.waitForFunction(() => document.querySelector('.lz-row-cards')!.textContent === 'No results');
   });
   test('has rows that open: no card for what was open, and it is still open in the table', async ({ expect: is }) => {
     const { page } = await open({ details: true });
@@ -328,6 +373,27 @@ both('totals, %s', lang => {
     /* It fails: no number is better than an old one. */
     await get(page, 'again(), answers[2].fail(new Error())');
     await page.getByText('18300').waitFor({ state: 'hidden' });
+  });
+
+  test('are reached with the arrow down from the last row, and left with the arrow up', async ({ expect: is }) => {
+    const { page } = await open({ lang, footer: true, keys: true });
+    await page.evaluate(() => { const w = window as unknown as Record<string, any>; w['parts'].showTotals(w['list'], { label: 'Total of this page', columns: { total: String } }); w['parts'].reachTotals(w['list']); });
+    await page.locator('.slick-footerrow-column strong:visible').waitFor();
+    const at = () => page.evaluate(() => { const one = document.activeElement!; return [one.closest('.slick-footerrow') ? 'total' : one.closest('.slick-row')?.getAttribute('data-row'), one.textContent.trim()]; });
+    await page.evaluate(() => { const { slickGrid } = (window as unknown as Record<string, any>)['list']; slickGrid.scrollRowIntoView(18); slickGrid.setActiveCell(18, 2); slickGrid.getActiveCellNode().focus(); });
+    await page.keyboard.press('ArrowDown');
+    is(await at()).toEqual(['19', 'New']);
+    await page.keyboard.press('ArrowDown');
+    is(await at()).toEqual(['total', '']);
+    await page.keyboard.press(lang === 'ar' ? 'ArrowLeft' : 'ArrowRight');
+    is(await at()).toEqual(['total', '2100']);
+    is(await page.evaluate(() => { const box = document.activeElement!.getBoundingClientRect(); const list = document.querySelector('[data-at="grid"]')!.getBoundingClientRect(); return box.left >= list.left - 1 && box.right <= list.right + 1; })).toBe(true);
+    is(await violations(page)).toEqual([]);
+    /* There is nothing further on this side. */
+    await page.keyboard.press(lang === 'ar' ? 'ArrowLeft' : 'ArrowRight');
+    is(await at()).toEqual(['total', '2100']);
+    await page.keyboard.press('ArrowUp');
+    is(await at()).toEqual(['19', '200']);
   });
 
   test('in the line of a group are those of its loaded rows', async ({ expect: is }) => {

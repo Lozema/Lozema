@@ -58,6 +58,7 @@ export interface Texts {
   datePattern: string;
   dateBetween: string;
   dateFrom: string;
+  closed: string;
   dateUntil: string;
   openCalendar: string;
   calendar: string;
@@ -207,6 +208,7 @@ export const texts: Record<Language, Texts> = {
     datePattern: 'يوم/شهر/سنة',
     dateBetween: 'اختر تاريخًا من # إلى #',
     dateFrom: 'اختر تاريخًا من # أو بعده',
+    closed: 'هذا اليوم غير متاح',
     dateUntil: 'اختر تاريخًا حتى #',
     openCalendar: 'فتح التقويم',
     calendar: 'التقويم',
@@ -354,6 +356,7 @@ export const texts: Record<Language, Texts> = {
     datePattern: 'dd/mm/yyyy',
     dateBetween: 'Choose a date from # to #',
     dateFrom: 'Choose # or later',
+    closed: 'This day is not available',
     dateUntil: 'Choose # or earlier',
     openCalendar: 'Open the calendar',
     calendar: 'Calendar',

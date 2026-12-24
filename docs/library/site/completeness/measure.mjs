@@ -5,7 +5,7 @@
 export const asked = ['live', 'usage', 'anatomy', 'looks', 'try', 'code', 'properties', 'keys', 'reader', 'arabic', 'responsive', 'performance', 'rightWrong', 'tokens', 'near', 'themes', 'tests', 'limits', 'changes'];
 
 /* A specification and a property can have different words for the same state. */
-const sameState = { invalid: ['error'], 'read-only': ['readOnly'], loading: ['busy'], busy: ['loading'], focused: ['focus'], active: ['selected'], 'no-access': ['denied'], changed: ['dirty'], 'phone-one-at-a-time': ['phone'] };
+const sameState = { invalid: ['error'], 'read-only': ['readOnly'], loading: ['busy'], busy: ['loading'], focused: ['focus'], active: ['selected'], 'no-access': ['denied'], changed: ['dirty'], 'phone-one-at-a-time': ['phone'], some: ['selected'], all: ['allSelected'], 'pinned-start': ['pinned'], 'loading-rows': ['loadingMore'], expanded: ['open'] };
 
 const WIDTHS = 7, THEMES = 6;
 
@@ -56,7 +56,7 @@ export function measure({ entries, pages, checks, apart = {} }) {
   each('arabic', 'العربية من اليمين', 'Arabic, right to left', 'العناصر التي تُفتح صفحتها وتُفحص بالعربية مع كل تغيير.', 'Entries whose page is opened and checked in Arabic with every change.', one => checked('ar', one));
   each('english', 'الإنجليزية من اليسار', 'English, left to right', 'العناصر التي تُفتح صفحتها وتُفحص بالإنجليزية مع كل تغيير.', 'Entries whose page is opened and checked in English with every change.', one => checked('en', one));
   many('responsive', 'عرض الشاشة', 'Screen widths', 'كل عنصر في سبعة مقاسات من 320 إلى 1920، بلا تمرير جانبي للصفحة.', 'Each entry at seven widths from 320 to 1920, without the page moving sideways.', () => Array.from({ length: WIDTHS }, (_, at) => at), (one, at) => at < checks.widths.length && of.get(one.id).length > 0);
-  many('themes', 'المظاهر', 'Themes', 'كل عنصر مرسوم ومفحوص في المظاهر الستة مع كل تغيير.', 'Each entry drawn and checked in the six themes with every change.', () => Array.from({ length: THEMES }, (_, at) => at), (one, at) => at < checks.themes.length && any(one.id, page => page.sections.en.includes('themes')));
+  many('themes', 'المظاهر', 'Themes', 'كل عنصر مرسوم ومفحوص في المظاهر الستة مع كل تغيير: على صفحته، أو في اختبار يفتح مثاله إن كان يملأ الشاشة.', 'Each entry drawn and checked in the six themes with every change: on its own page, or in a test that opens its example if it fills the window.', () => Array.from({ length: THEMES }, (_, at) => at), (one, at) => at < checks.themes.length && any(one.id, page => page.themed || page.sections.en.includes('themes')));
   each('tests', 'اختبارات السلوك', 'Behaviour tests', 'العناصر المستخدمة في الأمثلة التي تشغّلها اختبارات مجموعتها في متصفح، أو التي يفتح اختبار منها مثال صفحتها نفسه.', 'Entries used in the examples on which the browser tests of their group run, or whose own page one of these tests opens.', one => any(one.id, page => page.tested));
   each('pictures', 'مقارنة الصور', 'Picture comparison', 'العناصر المصورة والمقارنة بالنسخة السابقة مع كل تغيير.', 'Entries that are photographed and compared with the version before, with every change.', one => any(one.id, page => page.pictures));
   many('sections', 'أقسام الصفحة', 'Parts of the page', `أقسام صفحة العنصر الموجودة باللغتين من ${asked.length}، ولا يُطلب ما استُبعد بسبب مكتوب.`, `Parts of the page of an entry that are there in both languages, of ${asked.length}. What is left out with a written reason is not asked for.`,

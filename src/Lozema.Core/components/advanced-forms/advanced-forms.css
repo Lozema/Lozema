@@ -222,6 +222,7 @@
 .lz-tree-field {
   display: grid;
   gap: var(--lozema-space-2);
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
 }
 

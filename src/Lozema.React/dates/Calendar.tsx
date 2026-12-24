@@ -4,9 +4,9 @@ import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 're
 import { Button, IconButton } from '../actions/Button';
 import { useDateSettings, useReader, useTexts } from '../shared/reader';
 import { classes } from '../shared/styles';
-import { isOutside, useToday, type Limits } from './useDates';
+import { isOutside, useToday, type DayLimits } from './useDates';
 
-export interface CalendarProps extends Limits {
+export interface CalendarProps extends DayLimits {
   value: string | null;
   onChange: (value: string) => void;
   /** Days from here to there are marked, both included. */
@@ -16,7 +16,7 @@ export interface CalendarProps extends Limits {
 }
 
 /** One month. Arrow keys move by day and week, Home and End within the week, PageUp and PageDown by month, with Shift by year. */
-export function Calendar({ value, onChange, range, days: chosen, min, max }: CalendarProps) {
+export function Calendar({ value, onChange, range, days: chosen, min, max, closed }: CalendarProps) {
   const reader = useReader();
   const texts = useTexts();
   const { weekStart = 0, hijri } = useDateSettings();
@@ -49,7 +49,9 @@ export function Calendar({ value, onChange, range, days: chosen, min, max }: Cal
   };
   const isInRange = (date: string) => Boolean(range?.from && range.to && date >= range.from && date <= range.to);
   const isChosen = (date: string) => date === value || date === range?.from || date === range?.to || Boolean(chosen?.includes(date));
-  const isOff = (date: string) => isOutside(date, { min, max });
+  /* A text is the reason. `true` alone is not shown by React. */
+  const whyOff = (date: string) => isOutside(date, { min, max }) || closed?.(date);
+  const reason = whyOff(day);
   const week = Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(day, weekStart), i));
   return (
     <>
@@ -80,8 +82,8 @@ export function Calendar({ value, onChange, range, days: chosen, min, max }: Cal
                   <td key={index} />
                 ) : (
                   <td key={index} aria-selected={isChosen(date)} className={isInRange(date) ? 'lz-in-range' : undefined}>
-                    <button type="button" className="lz-day" tabIndex={date === day ? 0 : -1} aria-current={date === today ? 'date' : undefined} aria-disabled={isOff(date) || undefined} onClick={() => !isOff(date) && onChange(date)}>
-                      <span className="lz-sr">{classes(say(date, { weekday: 'long' }), formatLongDate(date, reader), hijri && `(${formatHijri(date, reader)})`)}</span>
+                    <button type="button" className="lz-day" tabIndex={date === day ? 0 : -1} aria-current={date === today ? 'date' : undefined} aria-disabled={whyOff(date) ? true : undefined} onClick={() => (whyOff(date) ? setDay(date) : onChange(date))}>
+                      <span className="lz-sr">{classes(say(date, { weekday: 'long' }), formatLongDate(date, reader), hijri && `(${formatHijri(date, reader)})`)} {whyOff(date)}</span>
                       <span aria-hidden="true">{formatNumber(Number(date.slice(8)), reader)}</span>
                       {hijri ? <small aria-hidden="true">{new Intl.DateTimeFormat(`en-u-ca-islamic-umalqura-nu-${reader.digits ?? 'latn'}`, { day: 'numeric', timeZone: 'UTC' }).formatToParts(new Date(`${date}T00:00Z`)).find(part => part.type === 'day')?.value}</small> : null}
                     </button>
@@ -93,9 +95,10 @@ export function Calendar({ value, onChange, range, days: chosen, min, max }: Cal
         </tbody>
       </table>
       <div className="lz-cal-head">
-        <Button size="sm" disabled={isOff(today)} onClick={() => onChange(today)}>
+        <Button size="sm" disabled={Boolean(whyOff(today))} onClick={() => onChange(today)}>
           {texts.today}
         </Button>
+        {typeof reason === 'string' ? <span className="lz-muted lz-small" aria-hidden="true">{reason}</span> : null}
         {hijri ? <bdi className="lz-muted lz-small">{formatHijri(day, reader)}</bdi> : null}
       </div>
     </>

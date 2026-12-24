@@ -96,6 +96,8 @@ The number of rows on a page is kept on the device, for every list. The lists of
 - `showTotals(list, { label, columns, read })` writes totals below a list with `showFooterRow: true`. The label says whether they cover the page or all results; `read` asks the server for those of all results. `withTotals(text, rows, totals)` puts sums behind the title of a group.
 - `shownRows(list)` gives the visible columns and the rows of the page, for `ExportDialog`.
 
+`@lozema/bridge/list-keys` is for lists with `enableCellNavigation: true`: with `chooseWithArrows(list, selection)` Shift and the arrows take the rows along, and with `reachTotals(list)` the arrow down goes from the last row to the totals.
+
 ```ts
 import { openRows } from '@lozema/bridge/list-parts';
 

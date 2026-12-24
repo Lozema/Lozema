@@ -60,36 +60,45 @@ describe.concurrent.each(languages)('%s', language => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.locator('.lz-top [data-lz-toggle-side]').click();
     await page.locator('dialog.lz-drawer').waitFor();
-    within(await page.evaluate(() => document.activeElement?.getAttribute('aria-current'))).toBe('page');
+    await within.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-current'))).toBe('page');
     await page.keyboard.press('Escape');
     await page.locator('dialog.lz-drawer').waitFor({ state: 'detached' });
-    within(await page.evaluate(() => document.activeElement?.hasAttribute('data-lz-toggle-side'))).toBe(true);
+    await within.poll(() => page.evaluate(() => document.activeElement?.hasAttribute('data-lz-toggle-side'))).toBe(true);
     await page.close();
   });
 
   test('the first press of Tab shows the skip link, which leads to the content', async ({ expect: within }) => {
     const { page } = await stage.open('SkipLink', language);
     await page.keyboard.press('Tab');
-    within(await page.evaluate(() => document.activeElement?.className)).toBe('lz-skip');
+    await within.poll(() => page.evaluate(() => document.activeElement?.className)).toBe('lz-skip');
     await page.keyboard.press('Enter');
-    within(await page.evaluate(() => document.activeElement?.id)).toBe('main');
+    await within.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('main');
     await page.close();
   });
 
   test('pages without permission are not in the menu', async ({ expect: within }) => {
     const { page } = await stage.open('Sidebar', language, { values: { limited: true } });
-    within(await page.locator('.lz-nav a[href="#users"]').count()).toBe(0);
-    within(await page.locator('.lz-nav h2').allInnerTexts()).toEqual([t('المبيعات', 'Sales')]);
+    await within.poll(() => page.locator('.lz-nav a[href="#users"]').count()).toBe(0);
+    await within.poll(() => page.locator('.lz-nav h2').allInnerTexts()).toEqual([t('المبيعات', 'Sales')]);
+    await page.close();
+  });
+
+  test('an example starts in the theme that its address asks for, and its arrow can be used', async ({ expect: within }) => {
+    const { page } = await stage.open('DashboardPattern', language, { theme: 'azure-dark' });
+    await page.locator('.lz-side [aria-current]').first().waitFor({ state: 'attached' });
+    await within.poll(() => page.locator('#shell-looks [aria-pressed="true"]').getAttribute('data-lz-choose-theme')).toBe('azure-dark');
+    within(await page.locator('html').getAttribute('data-lz-theme')).toBe('azure-dark');
+    within(await page.locator('[data-lz-back]').isEnabled()).toBe(true);
     await page.close();
   });
 
   test('a theme can be chosen, and the choice of this site is not touched', async ({ expect: within }) => {
     const { page } = await stage.open('ThemeSwitch', language);
-    await page.locator('#frame-looks [data-lz-choose-theme="azure-dark"]').click();
+    await page.locator('#shell-looks [data-lz-choose-theme="azure-dark"]').click();
     const html = page.locator('html');
-    within(await html.getAttribute('data-lz-theme')).toBe('azure-dark');
-    within(await page.locator('#frame-looks [aria-pressed="true"]').getAttribute('data-lz-choose-theme')).toBe('azure-dark');
-    within(await page.evaluate(() => document.cookie)).not.toContain('azure-dark');
+    await within.poll(() => html.getAttribute('data-lz-theme')).toBe('azure-dark');
+    await within.poll(() => page.locator('#shell-looks [aria-pressed="true"]').getAttribute('data-lz-choose-theme')).toBe('azure-dark');
+    await within.poll(() => page.evaluate(() => document.cookie)).not.toContain('azure-dark');
     await page.close();
   });
 
@@ -97,8 +106,8 @@ describe.concurrent.each(languages)('%s', language => {
     const { page } = await stage.open('LanguageSwitch', language, { values: { open: false } });
     const html = page.locator('html');
     const other = language === 'ar' ? 'en' : 'ar';
-    await page.locator('[popovertarget="frame-languages"]').click();
-    await page.locator(`#frame-languages [lang="${other}"]`).click();
+    await page.locator('[popovertarget="shell-languages"]').click();
+    await page.locator(`#shell-languages [lang="${other}"]`).click();
     await within.poll(() => html.getAttribute('dir')).toBe(other === 'ar' ? 'rtl' : 'ltr');
     await page.close();
   });
@@ -108,23 +117,23 @@ describe.concurrent.each(languages)('%s', language => {
     const place = () => page.locator('.lz-top').evaluate(one => { const { top, height } = one.getBoundingClientRect(); return { top, height }; });
     const before = await place();
     await page.evaluate(() => { document.getElementById('main')!.style.setProperty('min-block-size', '2000px'); scrollTo(0, 600); });
-    within(await page.evaluate(() => scrollY)).toBe(600);
-    within(await place()).toEqual({ ...before, top: 0 });
+    await within.poll(() => page.evaluate(() => scrollY)).toBe(600);
+    await within.poll(() => place()).toEqual({ ...before, top: 0 });
     /* A count that is read aloud stands in the name of the button. */
-    within(await page.locator('[popovertarget="frame-notices"]').getAttribute('aria-label') ?? await page.locator('[popovertarget="frame-notices"] .lz-sr').textContent()).toContain('120');
+    await within.poll(async () => await page.locator('[popovertarget="shell-notices"]').getAttribute('aria-label') ?? page.locator('[popovertarget="shell-notices"] .lz-sr').textContent()).toContain('120');
     await page.close();
   });
 
   test('an icon of the rail opens the pages of its section alone, and its name shows on focus', async ({ expect: within }) => {
     const { page } = await stage.open('IconRail', language);
-    const icon = page.locator('[aria-controls="frame-area-administration"]');
+    const icon = page.locator('[aria-controls="shell-area-administration"]');
     const names = await page.locator('.lz-areas .lz-sr').allTextContents();
     within(names.filter(Boolean)).toHaveLength(3);
     await icon.focus();
     await page.keyboard.press('Enter');
-    await page.locator('#frame-area-administration').waitFor();
-    within(await page.locator('.lz-area:visible').count()).toBe(1);
-    within(await icon.getAttribute('aria-expanded')).toBe('true');
+    await page.locator('#shell-area-administration').waitFor();
+    await within.poll(() => page.locator('.lz-area:visible').count()).toBe(1);
+    await within.poll(() => icon.getAttribute('aria-expanded')).toBe('true');
     await page.close();
   });
 
@@ -134,28 +143,28 @@ describe.concurrent.each(languages)('%s', language => {
     await drawer.waitFor();
     const { left, right } = await drawer.evaluate(one => { const box = one.getBoundingClientRect(); return { left: box.left, right: innerWidth - box.right }; });
     within(Math.round(language === 'ar' ? right : left)).toBe(0);
-    within(await drawer.evaluate(one => one.matches(':modal'))).toBe(true);
+    await within.poll(() => drawer.evaluate(one => one.matches(':modal'))).toBe(true);
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press('Tab');
-      within(await page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement?.closest('dialog.lz-drawer')))).toBe(true);
+      await within.poll(() => page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement?.closest('dialog.lz-drawer')))).toBe(true);
     }
     await page.close();
   });
 
   test('the account menu opens with the keyboard, gives the focus back, and holds language and theme on a phone', async ({ expect: within }) => {
     const { page } = await stage.open('UserMenu', language, { values: { open: false } });
-    const button = page.locator('[popovertarget="frame-account"]');
-    const menu = page.locator('#frame-account');
+    const button = page.locator('[popovertarget="shell-account"]');
+    const menu = page.locator('#shell-account');
     await button.focus();
     await page.keyboard.press('Enter');
     await menu.waitFor();
-    within(await menu.locator('[data-lz-choose-theme]').first().isVisible()).toBe(false);
+    await within.poll(() => menu.locator('[data-lz-choose-theme]').first().isVisible()).toBe(false);
     await page.keyboard.press('Escape');
     await menu.waitFor({ state: 'hidden' });
-    within(await button.evaluate(one => one === document.activeElement)).toBe(true);
+    await within.poll(() => button.evaluate(one => one === document.activeElement)).toBe(true);
     await page.setViewportSize({ width: 390, height: 800 });
     await page.keyboard.press('Enter');
-    within(await menu.locator('[data-lz-choose-theme]').first().isVisible()).toBe(true);
+    await within.poll(() => menu.locator('[data-lz-choose-theme]').first().isVisible()).toBe(true);
     await page.close();
   });
 
@@ -175,10 +184,10 @@ describe.concurrent.each(languages)('%s', language => {
   test('a notice that is opened counts as read, and all of them at once', async ({ expect: within }) => {
     const { page } = await stage.open('NotificationCenter', language);
     const count = () => page.locator('.lz-count').innerText();
-    within(await count()).toBe('3');
+    await within.poll(() => count()).toBe('3');
     await page.locator('[data-lz-notice="order"]').click();
     await within.poll(count).toBe('2');
-    if (!(await page.locator('#frame-notices').isVisible())) await page.locator('[popovertarget="frame-notices"]').click();
+    if (!(await page.locator('#shell-notices').isVisible())) await page.locator('[popovertarget="shell-notices"]').click();
     await page.locator('[data-lz-read-all]').click();
     await within.poll(() => page.locator('.lz-count').isVisible()).toBe(false);
     await page.close();
@@ -219,15 +228,15 @@ describe.concurrent.each(languages)('%s', language => {
     const { page } = await stage.open('FieldAddons', language);
     const clear = page.getByRole('button', { name: t('مسح البحث', 'Clear search') });
     await clear.click();
-    within(await page.getByLabel(t('البحث', 'Search'), { exact: true }).inputValue()).toBe('');
-    within(await clear.count()).toBe(0);
+    await within.poll(() => page.getByLabel(t('البحث', 'Search'), { exact: true }).inputValue()).toBe('');
+    await within.poll(() => clear.count()).toBe(0);
     await page.close();
   });
 
   test('the form from C# hides a field by its condition and names what is missing', async ({ expect: within }) => {
     const { page } = await stage.open('PropertyForm', language);
     const lowest = page.locator('.field.Lowest');
-    within(await lowest.isVisible()).toBe(true);
+    await within.poll(() => lowest.isVisible()).toBe(true);
     await page.locator('.field.Tracked input').uncheck();
     await within.poll(() => lowest.isVisible()).toBe(false);
     await page.locator('.field.Name input').fill('');

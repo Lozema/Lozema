@@ -13,6 +13,7 @@ import * as Grids from '@lozema/react/grid-tools';
 import * as Images from '@lozema/react/image-manager';
 import * as Imports from '@lozema/react/grid-import';
 import * as Pivots from '@lozema/react/pivot-table';
+import * as Shell from '@lozema/react/shell';
 import { useState } from 'react';
 import { pictures } from './data/pictures';
 import type { Sample } from './samples';
@@ -634,6 +635,43 @@ export const TwoLanguages: Sample = () => (
     <div lang="ar" dir="rtl"><L.LozemaProvider language="ar"><L.CopyButton value="1042" label="نسخ الرقم" /> <L.DateText value="2026-12-22" /></L.LozemaProvider></div>
     <div lang="en" dir="ltr"><L.LozemaProvider language="en"><L.CopyButton value="1042" label="Copy the number" /> <L.DateText value="2026-12-22" /></L.LozemaProvider></div>
   </>
+);
+
+export const ThemeProviderLooks: Sample = ({ t }) => {
+  const { language } = L.useReader();
+  return (
+    <div className="lib-cards">
+      {(['haly', 'haly-red', 'lozema-white', 'azure-classic', 'azure-accessible', 'azure-dark', 'contrast', 'device'] as const).map(look => (
+        <div key={look} data-look={look}>
+          <Shell.ThemeProvider part language={language} theme={look}>
+            <Content.Card title={look}><L.Button variant="main">{t('حفظ', 'Save')}</L.Button></Content.Card>
+          </Shell.ThemeProvider>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export const ThemeProviderDirections: Sample = () => (
+  <div className="lib-cards">
+    {(['rtl', 'ltr'] as const).map(direction => (
+      <Shell.ThemeProvider key={direction} part language="ar" direction={direction}>
+        <Content.Card title={direction}><L.Button icon="arrow">التالي</L.Button></Content.Card>
+      </Shell.ThemeProvider>
+    ))}
+  </div>
+);
+
+export const ThemeProviderDigits: Sample = () => (
+  <div className="lib-cards">
+    {(['latn', 'arab'] as const).map(digits => (
+      <div key={digits} data-digits={digits}>
+        <Shell.ThemeProvider part language="ar" digits={digits}>
+          <Content.Card title={digits}><L.DateText value="2026-12-22" /></Content.Card>
+        </Shell.ThemeProvider>
+      </div>
+    ))}
+  </div>
 );
 
 /* ---------- content that comes later ---------- */

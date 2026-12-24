@@ -29,7 +29,8 @@
     "./extras": { "types": "./extras/extras.ts", "default": "./dist/lozema-react-extras.js" },
     "./event-calendar": { "types": "./event-calendar/event-calendar.ts", "default": "./dist/lozema-react-event-calendar.js" },
     "./simple-table": { "types": "./simple-table/simple-table.ts", "default": "./dist/lozema-react-simple-table.js" },
-    "./kanban": { "types": "./kanban/board.ts", "default": "./dist/lozema-react-kanban.js" }
+    "./kanban": { "types": "./kanban/board.ts", "default": "./dist/lozema-react-kanban.js" },
+    "./shell": { "types": "./shell/shell.ts", "default": "./dist/lozema-react-shell.js" }
   },
   "dependencies": {
     "@lozema/core": "workspace:*"

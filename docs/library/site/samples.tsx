@@ -308,10 +308,10 @@ export const Combobox: Sample = ({ t }) => {
   return <L.Field label={t('المدينة', 'City')}><L.Combobox clearable value={city} onChange={setCity} items={[{ value: 'ruh', text: t('الرياض', 'Riyadh'), other: t('Riyadh', 'الرياض') }, { value: 'jed', text: t('جدة', 'Jeddah'), other: t('Jeddah', 'جدة') }]} /></L.Field>;
 };
 
-export const LookupCreate: Sample = ({ t }) => {
+export const LookupCreate: Example = ({ t, values }) => {
+  const mayAdd = !values['noPermission'];
   const [customers, setCustomers] = useState<L.ComboItem[]>([{ value: 'c1', text: t('شركة النور', 'Alnoor Company') }, { value: 'c2', text: t('مؤسسة البيان', 'Albayan Trading') }]);
   const [customer, setCustomer] = useState<string | null>(null);
-  const [mayAdd, setMayAdd] = useState(true);
   /* The open dialog, and the list that waits for its answer. */
   const [asked, setAsked] = useState<{ typed: string; answer: (item: L.ComboItem | null) => void } | null>(null);
   const [name, setName] = useState('');
@@ -337,7 +337,6 @@ export const LookupCreate: Sample = ({ t }) => {
   };
   return (
     <>
-      <L.Switch label={t('لديه صلاحية إضافة العملاء', 'May add customers')} checked={mayAdd} onChange={setMayAdd} />
       <L.Field label={t('العميل', 'Customer')} hint={mayAdd ? t('اختر عميلًا أو أضف واحدًا.', 'Choose a customer or add one.') : t('إضافة العملاء تحتاج إلى صلاحية.', 'Adding customers needs a permission.')}>
         <L.Combobox
           clearable
@@ -371,7 +370,7 @@ export const MultiSelect: Sample = ({ t }) => {
 /* ---------- date and time ---------- */
 export const DatePicker: Sample = ({ t }) => {
   const [day, setDay] = useState<string | null>('2026-12-22');
-  return <L.Field label={t('تاريخ التسليم', 'Delivery date')}><L.DatePicker value={day} onChange={setDay} min="2026-12-05" /></L.Field>;
+  return <L.Field label={t('تاريخ التسليم', 'Delivery date')}><L.DatePicker value={day} onChange={setDay} min="2026-12-05" closed={date => new Date(date).getUTCDay() === 5 && t('لا توصيل يوم الجمعة', 'No delivery on Fridays')} /></L.Field>;
 };
 
 export const DateRangePicker: Sample = ({ t }) => {
@@ -680,7 +679,7 @@ export const KpiTile: Sample = ({ t }) => {
 
 export const LineChart: Sample = ({ t }) => <Charts.LineChart title={t('الطلبات', 'Orders')} summary={t('ارتفعت الطلبات.', 'Orders went up.')} axis={t('اليوم', 'Day')} categories={['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22']} series={[{ id: 'now', name: t('هذا الأسبوع', 'This week'), values: [42, 51, null, 58, 72] }, { id: 'before', name: t('الأسبوع السابق', 'Last week'), values: [38, 40, 45, 44, 50] }]} />;
 
-export const ColumnChart: Sample = ({ t }) => <Charts.ColumnChart stacked title={t('المبيعات حسب الفرع', 'Sales by branch')} summary={t('الرياض هي الأعلى.', 'Riyadh is the highest.')} axis={t('الفرع', 'Branch')} categories={[t('الرياض', 'Riyadh'), t('جدة', 'Jeddah'), t('الدمام', 'Dammam')]} series={[{ id: 'desks', name: t('مكاتب', 'Desks'), values: [120, 90, 60] }, { id: 'chairs', name: t('كراسي', 'Chairs'), values: [80, 70, 45] }]} />;
+export const ColumnChart: Sample = ({ t }) => <Charts.ColumnChart stacked title={t('المبيعات حسب الفرع', 'Sales by branch')} summary={t('الرياض هي الأعلى.', 'Riyadh is the highest.')} axis={t('الفرع', 'Branch')} categories={[t('الرياض', 'Riyadh'), t('جدة', 'Jeddah'), t('الدمام', 'Dammam')]} series={[{ id: 'desks', name: t('مكاتب', 'Desks'), values: [120, 90, 60] }, { id: 'chairs', name: t('كراسي', 'Chairs'), values: [80, 70, 45] }]} target={{ value: 150, text: t('الهدف', 'Goal') }} />;
 
 export const BarChart: Sample = ({ t }) => {
   const [opened, setOpened] = useState('');
@@ -953,6 +952,7 @@ export const PivotTable: Sample = ({ t }) => {
       ]}
       value={layout}
       onChange={setLayout}
+      onOpen={found => L.showToast(`${t('السجلات', 'Records')}: ${found.length}`)}
     />
   );
 };

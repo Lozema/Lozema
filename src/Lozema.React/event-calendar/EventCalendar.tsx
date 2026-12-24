@@ -64,6 +64,8 @@ interface ViewProps {
   id: string;
   date: string;
   today: string;
+  /** The present time in minutes after midnight. */
+  minute: number;
   parts: ReadonlyMap<string, readonly DayPart[]>;
   onDay: (day: string) => void;
 }
@@ -132,7 +134,7 @@ function Month({ id, date, today, parts, onDay, onDate }: ViewProps & { onDate: 
 }
 
 /** The days side by side with their hours. One day is the same with one column. */
-function Hours({ id, date, today, parts, onDay }: ViewProps) {
+function Hours({ id, date, today, minute, parts, onDay }: ViewProps) {
   const words = useWords();
   const reader = useReader();
   const say = useSay();
@@ -184,7 +186,7 @@ function Hours({ id, date, today, parts, onDay }: ViewProps) {
                 </button>
                 {whole.length ? <ul>{whole.map(part => <li key={part.event.id}><EventButton part={part} /></li>)}</ul> : null}
               </header>
-              <ol>
+              <ol className={day === today ? 'lz-hours-today' : undefined} style={day === today ? { '--lz-value': `${minute / 14.4}%` } : undefined}>
                 {placed(list).map(part => (
                   <li key={part.event.id} style={{ '--lz-min': `${part.from / 14.4}%`, '--lz-height': `${(part.to - part.from) / 14.4}%`, '--lz-width': `${100 / part.lanes}%`, '--lz-value': `${(100 * part.lane) / part.lanes}%` }}>
                     <EventButton part={part} titleFirst />
@@ -224,9 +226,14 @@ export function EventCalendar({ label, events, view, onViewChange, date, onDateC
   const say = useSay();
   const id = useId();
   const { weekStart = 0, now, timeZone } = useDateSettings();
-  const [opened] = useState(() => new Date().toISOString());
+  const [clock, setClock] = useState(() => new Date().toISOString());
+  useEffect(() => {
+    if (now) return undefined;
+    const timer = setInterval(() => setClock(new Date().toISOString()), 60_000);
+    return () => clearInterval(timer);
+  }, [now]);
   const zone = timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const today = fromMoment(now ?? opened, zone).date;
+  const { date: today, time } = fromMoment(now ?? clock, zone);
   const period = periodOf(view, date, weekStart);
   const { from, to } = period;
   const tell = useEffectEvent((shown: Period) => onPeriod?.(shown));
@@ -236,6 +243,7 @@ export function EventCalendar({ label, events, view, onViewChange, date, onDateC
   const title = view === 'day' ? `${say(date, { weekday: 'long' })} ${formatLongDate(date, reader)}` : view === 'week' ? `${say(from, { day: 'numeric', month: 'long' })} – ${say(to, { day: 'numeric', month: 'long', year: 'numeric' })}` : say(date, { month: 'long', year: 'numeric' });
   const shared: ViewProps = {
     id: `${id}-title`, date, today, parts,
+    minute: Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)),
     onDay: day => {
       onDateChange(day);
       if (view !== 'day') onViewChange('day');
