@@ -51,9 +51,9 @@ export function useTask(id: number, onChanged?: () => void) {
     const { task, saved, form } = edited;
     const wrong: FormError[] = [...(form.Title.trim() ? [] : [{ fieldId: fieldId('Title'), message: text('TitleNeeded') }]), ...unread.map(field => ({ fieldId: fieldId(field), message: text('NotReadable').replace('{0}', fieldTitle(field)) }))];
     if (wrong.length) { fail(...wrong); return false; }
-    if (form.StatusId !== saved.StatusId && !(await agreed([id], form.StatusId))) return false;
     setBusy(true);
     try {
+      if (form.StatusId !== saved.StatusId && !(await agreed([id], form.StatusId))) return false;
       await ask('Tasks/Task/Update', { TaskId: id, Version: task.Entity.Version, Entity: changesOf(saved, form, task.Entity) });
       setErrors([]);
       setConflict(null);
