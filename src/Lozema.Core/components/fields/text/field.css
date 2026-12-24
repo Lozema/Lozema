@@ -15,6 +15,7 @@
   max-inline-size: 100vw;
   margin-block-end: var(--lozema-space-1);
   padding: 0;
+  font-weight: var(--lozema-weight-medium);
 }
 .lz-field-hint {
   color: var(--lozema-text-muted);

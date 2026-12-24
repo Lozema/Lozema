@@ -90,6 +90,7 @@
   pointer-events: auto;
 }
 .lz-avatar {
+  position: relative;
   display: inline-grid;
   flex: none;
   place-content: center;
