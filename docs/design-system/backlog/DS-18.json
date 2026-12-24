@@ -71,7 +71,7 @@
         "tests/packages/metadata.mjs"
       ],
       "left": [
-        "The owner decides about a release and reserves the name on npm"
+        "The owner decides about a release"
       ]
     }
   ]

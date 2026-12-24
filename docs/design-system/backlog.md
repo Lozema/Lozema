@@ -238,7 +238,7 @@ Stream: Packages and guides. Waits for: DS-00.
 | **DS-18.2** Sizes, tree shaking and dependencies | Measured and written down | ✓ | ✓ | ✓ | – | – | [#198](https://github.com/Lozema/Lozema/pull/198) |
 | **DS-18.3** Package data and release settings | Nothing is published | ✓ | ✓ | ✓ | – | – | [#198](https://github.com/Lozema/Lozema/pull/198) |
 
-- DS-18.3: The owner decides about a release and reserves the name on npm.
+- DS-18.3: The owner decides about a release.
 
 ## DS-19 Documentation and open-source readiness
 
