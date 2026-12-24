@@ -41,43 +41,43 @@ Two notes are not faults of WCAG. On a phone, a message may lie over the head of
 
 | Page | Largest content | Movement | Scripts | Limit | Styles |
 | --- | --- | --- | --- | --- | --- |
-| `/dashboard` | 1,652 ms | 0.001 | 386 KB | 420 KB | 30 KB |
-| `/products` | 1,456 ms | 0 | 397 KB | 420 KB | 29 KB |
-| `/products/{product}` | 1,012 ms | 0 | 393 KB | 420 KB | 29 KB |
-| `/orders` | 1,424 ms | 0 | 398 KB | 420 KB | 29 KB |
-| `/orders/{order}` | 964 ms | 0 | 384 KB | 420 KB | 27 KB |
-| `/people` | 564 ms | 0 | 396 KB | 420 KB | 29 KB |
-| `/roles` | 552 ms | 0 | 383 KB | 420 KB | 29 KB |
-| `/audit` | 568 ms | 0 | 397 KB | 420 KB | 30 KB |
-| `/texts` | 564 ms | 0 | 311 KB | 320 KB | 27 KB |
-| `/settings` | 204 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/account/sessions` | 188 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/` | 204 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/products/new` | 884 ms | 0 | 383 KB | 420 KB | 29 KB |
-| `/orders/new` | 856 ms | 0 | 384 KB | 420 KB | 29 KB |
-| `/orders/{order}/messages` | 208 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/refunds` | 568 ms | 0 | 396 KB | 420 KB | 29 KB |
-| `/settings/customer-notices` | 196 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/settings/customer-notices/order.confirmed/email` | 212 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/stock-movements` | 552 ms | 0 | 396 KB | 420 KB | 29 KB |
-| `/warehouses` | 572 ms | 0 | 380 KB | 420 KB | 27 KB |
-| `/reports` | 836 ms | 0 | 385 KB | 420 KB | 29 KB |
-| `/invitations` | 544 ms | 0 | 378 KB | 420 KB | 27 KB |
+| `/dashboard` | 1,436 ms | 0.001 | 373 KB | 420 KB | 27 KB |
+| `/products` | 1,336 ms | 0 | 384 KB | 420 KB | 26 KB |
+| `/products/{product}` | 892 ms | 0 | 381 KB | 420 KB | 26 KB |
+| `/orders` | 1,100 ms | 0 | 385 KB | 420 KB | 26 KB |
+| `/orders/{order}` | 928 ms | 0.001 | 371 KB | 420 KB | 24 KB |
+| `/people` | 524 ms | 0 | 384 KB | 420 KB | 26 KB |
+| `/roles` | 524 ms | 0 | 370 KB | 420 KB | 26 KB |
+| `/audit` | 536 ms | 0 | 384 KB | 420 KB | 27 KB |
+| `/texts` | 1,108 ms | 0 | 298 KB | 320 KB | 24 KB |
+| `/settings` | 192 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/account/sessions` | 168 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/` | 184 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/products/new` | 888 ms | 0 | 370 KB | 420 KB | 26 KB |
+| `/orders/new` | 860 ms | 0 | 371 KB | 420 KB | 26 KB |
+| `/orders/{order}/messages` | 188 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/refunds` | 540 ms | 0 | 383 KB | 420 KB | 26 KB |
+| `/settings/customer-notices` | 192 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/settings/customer-notices/order.confirmed/email` | 196 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/stock-movements` | 540 ms | 0 | 383 KB | 420 KB | 26 KB |
+| `/warehouses` | 524 ms | 0 | 367 KB | 420 KB | 24 KB |
+| `/reports` | 780 ms | 0.001 | 373 KB | 420 KB | 26 KB |
+| `/invitations` | 524 ms | 0 | 365 KB | 420 KB | 24 KB |
 | `/settings/company` | 184 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/settings/mail` | 192 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/settings/usage-report` | 204 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/jobs` | 688 ms | 0 | 378 KB | 420 KB | 29 KB |
-| `/modules` | 804 ms | 0 | 382 KB | 420 KB | 29 KB |
-| `/audit/retention` | 560 ms | 0 | 380 KB | 420 KB | 27 KB |
-| `/account/profile` | 188 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/account/appearance` | 200 ms | 0 | 13 KB | 320 KB | 16 KB |
-| `/account/notices` | 200 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/account/notices/choices` | 176 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/account/second-factor` | 192 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/account/password` | 188 ms | 0 | 11 KB | 320 KB | 16 KB |
-| `/people/{person}/activity` | 916 ms | 0 | 380 KB | 420 KB | 29 KB |
+| `/settings/mail` | 200 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/settings/usage-report` | 192 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/jobs` | 852 ms | 0 | 366 KB | 420 KB | 26 KB |
+| `/modules` | 752 ms | 0 | 370 KB | 420 KB | 26 KB |
+| `/audit/retention` | 524 ms | 0 | 367 KB | 420 KB | 24 KB |
+| `/account/profile` | 180 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/account/appearance` | 184 ms | 0 | 13 KB | 320 KB | 16 KB |
+| `/account/notices` | 180 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/account/notices/choices` | 180 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/account/second-factor` | 180 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/account/password` | 192 ms | 0 | 11 KB | 320 KB | 16 KB |
+| `/people/{person}/activity` | 868 ms | 0 | 368 KB | 420 KB | 26 KB |
 
-`/texts` has 9 KB of scripts left. The styles of `/dashboard` and `/audit` are at the limit when rounded. The next style that every list needs will have to replace another one or load later.
+Measured again on 24 December 2026, after the calendar of the framework's date editors stopped loading on pages that have none: 13 KB of scripts and 3 KB of styles less on every list. `/texts` has 22 KB of scripts left, `/dashboard` and `/audit` 3 KB of styles.
 
 ## Sorting a list
 

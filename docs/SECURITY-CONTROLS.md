@@ -31,4 +31,4 @@ These are automated checks by the people who built the application. They are not
 
 - An independent penetration test (its cost is the owner's decision) and the ASVS level 2 review.
 - `SECURITY.md` with a private way to report a problem. The owner has to choose the way, for example "Private vulnerability reporting" in the settings of the repository.
-- Encrypted backups and a tried restore, which belong to the plan of the server.
+- Encrypted backups on a real server. The program for it exists and is tried on every change, restore included: [staging.md](development/staging.md#encrypted-copies). The owner makes the key and chooses the place outside of the server.

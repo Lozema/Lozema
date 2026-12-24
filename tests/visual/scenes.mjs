@@ -63,7 +63,7 @@ const iconLayout = '.x-base{padding:var(--lozema-page-gap)}.x-icons{display:flex
 
 /* The free widgets of the admin framework under the theme of Lozema.Bridge. bridge-page.js builds them in the browser. */
 const bridge = (part, title, lang, flatpickr = '_content/Lozema.Bridge/flatpickr.min.js') => `<title>Lozema</title><link rel="home" id="ApplicationPath" href="/">
-<link rel="stylesheet" href="/_content/Lozema.Bridge/framework-${lang === 'ar' ? 'rtl' : 'ltr'}.css"><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css"><link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge.css">
+<link rel="stylesheet" href="/_content/Lozema.Bridge/framework-${lang === 'ar' ? 'rtl' : 'ltr'}.css"><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-core.css"><link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge.css"><link rel="stylesheet" href="/_content/Lozema.Bridge/lozema-bridge-dates.css">
 <style>.x-bridge{padding:var(--lozema-page-gap)}.x-bridge>[data-at=grid]:not(:empty){block-size:26rem;margin-block-start:1rem}</style>
 <body data-part="${part}"><main class="x-bridge"><h1>${title}</h1><div data-at="toolbar"></div><div data-at="fields" class="s-Form"></div><div data-at="grid"></div></main>
 ${['Serenity.Assets/bootstrap/js/bootstrap.bundle.min.js', flatpickr, 'Serenity.SleekGrid/index.global.min.js', 'Serenity.Corelib/index.global.min.js', '_content/Lozema.Bridge/lozema-bridge.global.js', 'tests/visual/bridge-page.js'].map(src => `<script src="/${src}"></script>`).join('')}`;

@@ -39,6 +39,24 @@ A server can also fetch a signed release by itself, with `deploy/server/lozema-u
 
 The job needs the variables `STAGING_HOST`, `STAGING_PORT`, `STAGING_USER`, `STAGING_HOST_KEY` and the secret `STAGING_SSH_KEY`. Without `STAGING_HOST` it does not run. `tests/staging/deploy.test.sh` tries all of this on every change, a broken build included.
 
+## Encrypted copies
+
+Each deployment keeps a plain copy of the database on the server, for the way back. `deploy/server/lozema-backup` makes copies for the day when the server is lost:
+
+| Step | Where | What |
+| --- | --- | --- |
+| `lozema-backup key <folder>` | A computer of the owner | Makes `backup.pem` for the server and `backup.private.pem`, with a password, which never goes there. **Without the private half and its password no copy can be opened**, so keep both in two places |
+| `lozema-backup make` | The server | Copies the database while people go on working, together with the keys of the cookies and the settings. Brings the copy into a trial database, compares the number of rows of every table, removes the trial, then encrypts. A copy that cannot be brought back is not kept. The newest 14 stay in `backups/sealed` |
+| `lozema-backup open <copy> <private key>` | Where the copy should come back | Checks and opens it, and puts it into a new database beside the present one. It changes nothing else and prints the name |
+
+To use it, copy the script to `~/lozema/bin/` and `backup.pem` to `~/lozema/config/`, run `make` once by hand, and then turn on `lozema-backup.timer` for every night. It needs free space of three times the database.
+
+On a new server, first make the users of the database: `users.sql` in the opened copy names them, without passwords. Then `open` the copy, give the new database the name of the old one, and put `keys/` and `config/` back.
+
+**A copy on the same server does not help when that server is lost.** Something has to fetch `backups/sealed` to another place. Which place is the owner's decision. The copies are unreadable there without the private half.
+
+Every change tries all of this in `tests/staging/deploy.test.sh`, with a wrong key and a damaged copy. **It is not set up on the staging server yet.**
+
 ## On the server, once
 
 `deploy/staging/setup.sh` does it on Ubuntu 24.04 with CloudPanel. `setup.sh check <domain>` only looks; `setup.sh install <domain>` adds one Linux user with one site, PostgreSQL 18 with its own database that only the machine itself reaches, and the .NET runtime in the user's home, with limits of 768 MB for the application and 512 MB for the database. It refuses if PostgreSQL is there already. At the end it prints the five values for GitHub.
