@@ -2,7 +2,8 @@
 /* Supplier orders on the generic board. It knows nothing of tasks: the page says what a card is and where it stands. */
 import { formatMoney } from '@lozema/core';
 import { Badge, Button, EmptyState, showToast, useReader } from '@lozema/react';
-import { Kanban as Board, moveItem, type KanbanColumn, type KanbanMove, type KanbanSpot } from '@lozema/react/kanban';
+import * as Boards from '@lozema/react/kanban';
+import { moveItem, type KanbanColumn, type KanbanMove, type KanbanSpot } from '@lozema/react/kanban';
 import { useState } from 'react';
 import type { Example, Sample } from '../../samples';
 // oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
@@ -55,7 +56,7 @@ function Supplies({ t, values }: Parameters<Example>[0]) {
     itemMenu: (one: Supply) => [{ text: t('حذف', 'Delete'), icon: 'trash' as const, danger: true, onSelect: () => setSupplies(now => now.filter(other => other.id !== one.id)) }],
   };
   return (
-    <Board label={t('طلبات الموردين حسب المرحلة', 'Supplier orders by stage')} columns={columnsOf(t)} lanes={lanes} items={supplies} itemId={idOf} itemTitle={nameOf} itemPlace={placeOf} above={number} below={amount} {...acts}
+    <Boards.Kanban label={t('طلبات الموردين حسب المرحلة', 'Supplier orders by stage')} columns={columnsOf(t)} lanes={lanes} items={supplies} itemId={idOf} itemTitle={nameOf} itemPlace={placeOf} above={number} below={amount} {...acts}
       busy={values['state'] === 'loading'} error={values['state'] === 'error' ? t('تعذر تحميل الطلبات.', 'The orders could not be loaded.') : undefined} onRetry={() => showToast(t('أُعيد الطلب', 'Asked again'))}
       empty={<EmptyState kind="noData" action={<Button icon="plus" onClick={() => setSupplies(suppliesOf(t, 1))}>{t('طلب جديد', 'New order')}</Button>} />} />
   );
@@ -67,9 +68,9 @@ export const KanbanLevels: Sample = ({ t }) => {
   const board = { columns: [{ id: 'open', title: t('مفتوح', 'Open') }], items: ['PO-101'], itemId: (one: string) => one, itemTitle: (one: string) => one, itemPlace: () => ({ column: 'open' }) };
   return (
     <>
-      <Board {...board} label={t('لوحة هي الصفحة كلها', 'A board that is the whole page')} level={2} />
-      <Board {...board} label={t('لوحة في قسم', 'A board in a section')} level={3} />
-      <Board {...board} label={t('لوحة في بطاقة', 'A board in a card')} level={4} />
+      <Boards.Kanban {...board} label={t('لوحة هي الصفحة كلها', 'A board that is the whole page')} level={2} />
+      <Boards.Kanban {...board} label={t('لوحة في قسم', 'A board in a section')} level={3} />
+      <Boards.Kanban {...board} label={t('لوحة في بطاقة', 'A board in a card')} level={4} />
     </>
   );
 };
