@@ -1,5 +1,5 @@
 import { arrowStep, isRtl } from '@lozema/core';
-import { useEffect, useRef, type FocusEvent, type KeyboardEvent, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent, type RefObject } from 'react';
 
 const isStop = (element: HTMLElement) => !element.matches(':disabled') && !element.closest('[popover]') && element.checkVisibility({ visibilityProperty: true });
 const stopsOf = (container: HTMLElement | null) => [...(container?.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea') ?? [])].filter(isStop);
@@ -14,8 +14,8 @@ export const useRoving = (container: RefObject<HTMLElement | null>) => {
     if (!last.current || !stops.includes(last.current)) last.current = stops[0] ?? null;
     for (const stop of stops) stop.tabIndex = stop === last.current ? 0 : -1;
   };
-  /* After every change, because items come, go and are turned off. */
-  useEffect(update);
+  /* After every change, because items come, go and are turned off. Before the page is painted, so that the Tab key never finds several stops. */
+  useLayoutEffect(update);
   return {
     onFocus: (event: FocusEvent<HTMLElement>) => {
       if (!stopsOf(container.current).includes(event.target)) return;
