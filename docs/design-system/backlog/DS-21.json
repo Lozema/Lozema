@@ -34,15 +34,20 @@
         "Filter by component; only public addresses, no private pictures"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "evidence": [
+        "study/v2/page.mjs",
+        "study/v2/page.html"
+      ],
+      "left": [
+        "Make and publish it again when the last gaps are closed"
+      ]
     }
   ]
 }

@@ -8,8 +8,8 @@ Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 bui
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 23 | 78 |
-| Tested | 19 | 74 |
+| Implemented | 24 | 78 |
+| Tested | 20 | 74 |
 | Merged | 0 | 78 |
 | On staging | 0 | 67 |
 | Verified on staging | 0 | 67 |
@@ -254,7 +254,9 @@ Stream: Program. Waits for: DS-07, DS-08, DS-12, DS-15, DS-16.
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-21.1** Read the references again and close the matrix | Every gap is closed or named with its reason | · | · | · | · | · | – |
-| **DS-21.2** Private comparison page | Filter by component; only public addresses, no private pictures | · | · | · | · | · | – |
+| **DS-21.2** Private comparison page | Filter by component; only public addresses, no private pictures | ✓ | ✓ | · | · | · | – |
+
+- DS-21.2: Make and publish it again when the last gaps are closed.
 
 ## DS-22 Staging verification and delivery
 
