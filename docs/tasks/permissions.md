@@ -18,6 +18,7 @@ Two questions are always asked: does the person have the right at all, and does 
 | `Tasks:Projects` | New shared projects, and changing those they manage |
 | `Tasks:Teams` | Keeping the teams |
 | `Tasks:Settings` | Statuses, workflows, categories, fields of the company and settings |
+| `Tasks:Reports` | Open the reports. Exporting one needs `Tasks:Export` as well |
 | `Tasks:Templates` | Shared templates. Whoever has `Tasks:Create` keeps own ones without it |
 | `Tasks:All` | Seeing and managing everything except private tasks and personal projects |
 

@@ -43,6 +43,9 @@ public static class TaskServices
         services.AddSingleton<INoticeSubject, ProjectSubject>();
         services.AddSingleton<TaskReminders>();
         services.AddSingleton<IJob, TaskReminderJob>();
+        foreach (var report in StandardReports.All)
+            services.AddSingleton(report);
+        services.AddSingleton<TaskReports>();
         services.AddSingleton<ITaskRecordProvider, ProductRecords>();
         services.AddSingleton<ITaskRecordProvider, OrderRecords>();
     }
