@@ -128,7 +128,13 @@ describe.concurrent.each(['ar', 'en'])('%s', lang => {
         /* The values of WCAG 1.4.12. */
         await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important } p { margin-block-end: 2em !important }' });
         await rest(page);
-        for (const one of new Set(await cut())) if (!before.includes(one)) problems.push(`${name}: cut off: ${one}`);
+        /* A part that measures itself answers a moment later, in Safari's engine more than one frame. What stays cut off is a fault. */
+        let after = (await cut()).filter(one => !before.includes(one));
+        for (let tries = 0; after.length && tries < 20; tries++) {
+          await page.waitForTimeout(100);
+          after = (await cut()).filter(one => !before.includes(one));
+        }
+        for (const one of new Set(after)) problems.push(`${name}: cut off: ${one}`);
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) problems.push(`${name}: sideways`);
       }
       await page.close();

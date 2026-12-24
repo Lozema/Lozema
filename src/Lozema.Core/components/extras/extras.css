@@ -180,6 +180,8 @@
   background: none;
   cursor: zoom-in;
 }
+/* Firefox also stops at the track itself, because it scrolls. */
+.lz-carousel-track:focus-visible,
 .lz-carousel-track button:focus-visible {
   outline-offset: calc(-1 * var(--lozema-space-1));
 }

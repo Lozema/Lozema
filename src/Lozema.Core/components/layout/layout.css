@@ -191,6 +191,16 @@
   min-inline-size: 0;
   min-block-size: 0;
   overflow: auto;
+  outline-offset: calc(-1 * var(--lozema-focus-width));
+}
+/* Room for the ring around a control that takes the focus. */
+.lz-split-panel > div {
+  box-sizing: border-box;
+  min-block-size: 100%;
+  padding: var(--lozema-space-1);
+}
+.lz-split-panel > div:has(> .lz-split) {
+  block-size: 100%;
 }
 .lz-split-bar {
   position: relative;
@@ -219,28 +229,29 @@
   cursor: row-resize;
 }
 .lz-split-bar > [role="separator"]::before {
+  /* A border and no background: the high contrast of Windows keeps it. */
   content: "";
-  inline-size: 1px;
   block-size: 100%;
-  background: var(--lozema-border-control);
+  border-inline-start: 1px solid var(--lozema-border-control);
 }
 .lz-split-vertical > .lz-split-bar > [role="separator"]::before {
   inline-size: 100%;
-  block-size: 1px;
+  block-size: 0;
+  border-block-start: 1px solid var(--lozema-border-control);
+  border-inline-start: 0;
 }
 .lz-split-bar:not(.lz-split-moving) > [role="separator"]:not([aria-disabled]):hover::before {
-  box-shadow: 0 0 0 1px var(--lozema-border-control);
+  outline: 1px solid var(--lozema-border-control);
 }
 .lz-split-moving > [role="separator"]::before {
-  background: var(--lozema-accent);
-  box-shadow: 0 0 0 1px var(--lozema-accent);
+  border-color: var(--lozema-accent);
+  outline: 1px solid var(--lozema-accent);
 }
 .lz-split-bar > [aria-disabled] {
   cursor: auto;
 }
 .lz-split-bar > [aria-disabled]::before {
-  box-shadow: none;
-  background: var(--lozema-border-subtle);
+  border-color: var(--lozema-border-subtle);
 }
 /* Above the line, which ends at the button. */
 .lz-split-bar > .lz-btn {

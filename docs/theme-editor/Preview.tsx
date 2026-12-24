@@ -53,9 +53,17 @@ function Frame({ page, trial, worn, device, name }: { page: string; trial: Trial
       place.style.setProperty('--te-height', `${height}px`);
     };
     fit();
-    const observer = new ResizeObserver(fit);
+    /* Safari reports an error when the size changes again while it tells about a size. */
+    let next = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(next);
+      next = requestAnimationFrame(fit);
+    });
     observer.observe(place);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(next);
+      observer.disconnect();
+    };
   }, [width, height]);
   return (
     <figure className="te-screen">

@@ -88,16 +88,33 @@ const stop = (page: Page) => page.evaluate(() => {
   return { name: `${at.tagName}.${at.className} ${(at.ariaLabel ?? at.textContent ?? '').trim().slice(0, 30)}`, again, faults };
 }) as Promise<Stop | null>;
 
+/** The focus stands on the last control of the page, and the page did not hold it there. */
+const isLeft = (page: Page) => page.evaluate(() => {
+  const at = document.activeElement!;
+  const isNext = (one: HTMLElement) => one.tabIndex >= 0 && one.checkVisibility() && !one.matches(':disabled, [inert] *') && (at.compareDocumentPosition(one) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  /* The radio buttons of one group are one stop. */
+  const isSameGroup = (one: HTMLElement) => one instanceof HTMLInputElement && at instanceof HTMLInputElement && one.type === 'radio' && at.type === 'radio' && one.name === at.name;
+  return (globalThis as { tabTaken?: boolean }).tabTaken === false && ![...document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]')].some(one => isNext(one) && !isSameGroup(one));
+});
+
 /** Goes through the whole page with Tab. A list with many rows ends after `most` stops; that it can be left is its own test. */
 export async function walk(page: Page, most = 60): Promise<{ stops: number; faults: string[] }> {
   const faults: string[] = [];
   let before = '';
+  /* Whether the page itself took the last Tab. Where another script stopped the event, nobody knows, so that counts as taken. */
+  await page.evaluate(() => {
+    const shared = globalThis as { tabTaken?: boolean };
+    addEventListener('keydown', () => { shared.tabTaken = true; }, true);
+    addEventListener('keydown', event => { shared.tabTaken = event.defaultPrevented; });
+  });
   for (let stops = 0; ; stops++) {
     if (stops === most) return { stops, faults };
     await page.keyboard.press('Tab');
     await rest(page);
     const now = await stop(page);
     if (!now || (now.again && now.name !== before)) return { stops, faults };
+    /* Firefox goes on from the last control to the browser itself, and the page keeps naming that control. */
+    if (now.again && await isLeft(page)) return { stops, faults };
     if (now.again) return { stops, faults: [...faults, `${now.name}: the focus does not go on`] };
     before = now.name;
     faults.push(...now.faults.map(fault => `${now.name}: ${fault}`));

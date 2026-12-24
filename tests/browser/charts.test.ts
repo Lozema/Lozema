@@ -98,7 +98,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     for (const width of [1200, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await drawn(page);
-      const [picture, line, text] = [(await items.getByRole('img').boundingBox())!, (await items.locator('.lz-chart-target').boundingBox())!, (await items.locator('.lz-chart-target-text').boundingBox())!];
+      /* All three at one moment: one after the other they could stand in different pictures. */
+      const [picture, line, text] = await items.getByRole('img').evaluate(svg => [svg, svg.querySelector('.lz-chart-target')!, svg.querySelector('.lz-chart-target-text')!].map(one => one.getBoundingClientRect())) as [DOMRect, DOMRect, DOMRect];
       expect(text.x >= picture.x && text.x + text.width <= picture.x + picture.width && text.y >= picture.y && line.width > picture.width / 2, `${width}`).toBe(true);
       expect(lang === 'ar' ? text.x + text.width / 2 > picture.x + picture.width / 2 : text.x + text.width / 2 < picture.x + picture.width / 2).toBe(true);
     }

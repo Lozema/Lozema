@@ -153,7 +153,7 @@ export function Splitter({ panels, vertical = false, height, disabled = false, s
         return (
           <Fragment key={key}>
             {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex, jsx-a11y/prefer-tag-over-role -- a part that scrolls must be reached without a pointer, and a fieldset is for fields */}
-            <div id={`${id}-${at}`} role="group" aria-label={label} className="lz-split-panel" hidden={isShut} tabIndex={scrolling.split(' ').includes(String(at)) ? 0 : undefined} style={{ '--lz-value': shares[at] || 1 }}>{content}</div>
+            <div id={`${id}-${at}`} role="group" aria-label={label} className="lz-split-panel" hidden={isShut} tabIndex={scrolling.split(' ').includes(String(at)) ? 0 : undefined} style={{ '--lz-value': shares[at] || 1 }}><div>{content}</div></div>
             {at < panels.length - 1 ? barBetween(at) : null}
           </Fragment>
         );

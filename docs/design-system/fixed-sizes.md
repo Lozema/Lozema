@@ -46,7 +46,7 @@ A printed page has centimetres and points, and no theme.
 
 One pixel is the known way to hide words from the eye and keep them for a screen reader.
 
-14 places. Sizes: 1px.
+12 places. Sizes: 1px.
 
 | Style sheet | What |
 | --- | --- |
@@ -55,14 +55,13 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 | `Core/components/actions/menu.css` | `block-size: 1px` |
 | `Core/components/filters/filter.css` | `inline-size: 1px`<br>`block-size: 1px` |
 | `Core/components/forms/form.css` | `inline-size: 1px`<br>`block-size: 1px` |
-| `Core/components/layout/layout.css` | `inline-size: 1px`<br>`block-size: 1px` |
 | `Core/components/shell/shell.css` | `inline-size: 1px`<br>`block-size: 1px` |
 
 ## Line and mark
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-140 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+142 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -97,7 +96,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/forms/form.css` | `border-block-start: 3px solid var(--lozema-border-default)` |
 | `Core/components/grid-panels/grid-panels.css` | `border: 1px solid var(--lozema-border-default)`<br>`outline-offset: -2px` |
 | `Core/components/kanban/kanban.css` | `border: 1px solid var(--lozema-border-subtle)`<br>`border: 1px solid transparent`<br>`border: 2px dashed var(--lozema-border-focus)` |
-| `Core/components/layout/layout.css` | `border-width: 2px`<br>`box-shadow: 0 0 0 1px var(--lozema-border-control)`<br>`box-shadow: 0 0 0 1px var(--lozema-accent)` |
+| `Core/components/layout/layout.css` | `border-width: 2px`<br>`border-inline-start: 1px solid var(--lozema-border-control)`<br>`border-block-start: 1px solid var(--lozema-border-control)`<br>`outline: 1px solid var(--lozema-border-control)`<br>`outline: 1px solid var(--lozema-accent)` |
 | `Core/components/qr-code/qr-code.css` | `border: 1px dashed var(--lozema-border-control)` |
 | `Core/components/rich-text/rich-text.css` | `gap: 2px` |
 | `Core/components/shell/page-head.css` | `outline-offset: -2px`<br>`border-block-end: 2px solid transparent`<br>`gap: 2px` |
