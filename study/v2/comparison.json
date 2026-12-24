@@ -1259,8 +1259,10 @@
    "test": "Reachable by keyboard in both directions at 390, 768 and 1440"
   },
   "specification": "study/v1/results/component-specs/shell-and-navigation.md",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/extras/Footer.tsx"
+  ],
   "references": [
    {
     "system": "Ant Design",
@@ -1270,14 +1272,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "medium",
-    "work": "DS-12",
-    "text": "Not built",
-    "ar": "غير مبني"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -1454,16 +1449,7 @@
   ],
   "demo": [],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Button that is a link",
-    "ar": "زر يعمل كرابط"
-   },
-   {
-    "en": "Full width",
-    "ar": "زر بعرض كامل"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-ACT-02",
@@ -2050,12 +2036,7 @@
   ],
   "demo": [],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Button that empties the field",
-    "ar": "زر يفرغ الحقل"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-INP-02",
@@ -2649,16 +2630,7 @@
   ],
   "demo": [],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Download and preview of a file",
-    "ar": "تنزيل الملف ومعاينته"
-   },
-   {
-    "en": "A limit for the number of files",
-    "ar": "حد لعدد الملفات"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-INP-13",
@@ -2685,7 +2657,7 @@
    "test": "failed preview shows the file name, not a broken image"
   },
   "specification": "study/v1/results/component-specs/inputs.md",
-  "build": "part",
+  "build": "whole",
   "code": [
    "src/Lozema.React/image-manager/ImageManager.tsx"
   ],
@@ -2710,14 +2682,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "low",
-    "work": "DS-08",
-    "text": "The specification names a fixed ratio of the image (aspect); there is no such property",
-    "ar": "تذكر المواصفة نسبة ثابتة للصورة (aspect)، ولا توجد هذه الخاصية"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -2942,8 +2907,10 @@
    "test": "Arabic, English and mixed text enter, validate and submit correctly"
   },
   "specification": "study/v1/results/component-specs/inputs.md",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/extras/Rating.tsx"
+  ],
   "references": [
    {
     "system": "SAP Fiori",
@@ -2971,14 +2938,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "medium",
-    "work": "DS-12",
-    "text": "Not built",
-    "ar": "غير مبني"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -3006,18 +2966,13 @@
    "test": "Arabic, English and mixed text enter, validate and submit correctly"
   },
   "specification": "study/v1/results/component-specs/inputs.md",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/extras/SignaturePad.tsx"
+  ],
   "references": [],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "medium",
-    "work": "DS-12",
-    "text": "Not built",
-    "ar": "غير مبني"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -3618,9 +3573,10 @@
    "test": "the new record is chosen and focus returns to the field"
   },
   "specification": "study/v1/results/component-specs/selection.md",
-  "build": "part",
+  "build": "whole",
   "code": [
-   "src/Lozema.React/choices/Combobox.tsx"
+   "src/Lozema.React/choices/Combobox.tsx",
+   "src/Lozema.React/overlays/Dialog.tsx"
   ],
   "references": [
    {
@@ -3642,14 +3598,7 @@
     "href": "https://demo.serenity.is/Samples/Lookups"
    }
   ],
-  "gaps": [
-   {
-    "severity": "high",
-    "work": "DS-08",
-    "text": "Combobox adds a record through its property create, chooses it and gives the focus back. There is no ready dialog with fields and errors, no property for the right, and no example",
-    "ar": "تضيف القائمة سجلًا عبر الخاصية create وتختاره وتعيد التركيز. ولا توجد نافذة جاهزة بحقول وأخطاء، ولا خاصية للصلاحية، ولا مثال"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -4471,12 +4420,7 @@
   ],
   "demo": [],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "A warning that does not stop saving",
-    "ar": "تحذير لا يمنع الحفظ"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-FRM-02",
@@ -6255,16 +6199,7 @@
    }
   ],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Card while it loads",
-    "ar": "بطاقة أثناء التحميل"
-   },
-   {
-    "en": "Picture at the top",
-    "ar": "صورة أعلى البطاقة"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-LST-02",
@@ -6333,12 +6268,7 @@
    }
   ],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Load more, loading and empty",
-    "ar": "تحميل المزيد والتحميل والخلو"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-LST-03",
@@ -6809,12 +6739,7 @@
    }
   ],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Told when a part opens",
-    "ar": "حدث عند فتح جزء"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-LST-12",
@@ -6840,8 +6765,10 @@
    "test": "Mixed Arabic and Latin values read in the right order"
   },
   "specification": "study/v1/results/component-specs/lists-and-records.md",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/extras/ImageCarousel.tsx"
+  ],
   "references": [
    {
     "system": "SAP Fiori",
@@ -6869,14 +6796,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "medium",
-    "work": "DS-12",
-    "text": "Not built",
-    "ar": "غير مبني"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -7401,12 +7321,7 @@
   ],
   "demo": [],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Waits a moment before it appears",
-    "ar": "ينتظر لحظة قبل الظهور"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-FBK-08",
@@ -7717,12 +7632,7 @@
    }
   ],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "The first field that gets the focus",
-    "ar": "الحقل الذي يبدأ عنده التركيز"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-OVL-02",
@@ -8346,12 +8256,7 @@
    }
   ],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Tile while it loads",
-    "ar": "بطاقة رقم أثناء التحميل"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-CHT-02",
@@ -8378,9 +8283,10 @@
    "test": "values can be read with color turned off"
   },
   "specification": "study/v1/results/component-specs/charts-and-figures.md",
-  "build": "part",
+  "build": "whole",
   "code": [
-   "src/Lozema.React/charts/Chart.tsx"
+   "src/Lozema.React/charts/Chart.tsx",
+   "src/Lozema.React/charts/BarChart.tsx"
   ],
   "references": [
    {
@@ -8391,14 +8297,7 @@
    }
   ],
   "demo": [],
-  "gaps": [
-   {
-    "severity": "high",
-    "work": "DS-08",
-    "text": "Only upright columns. Horizontal bars are not built",
-    "ar": "أعمدة رأسية فقط. الأشرطة الأفقية غير مبنية"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {
@@ -8731,8 +8630,10 @@
    "test": "Values readable without color and by screen reader"
   },
   "specification": "study/v1/results/component-specs/charts-and-figures.md",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/extras/MapView.tsx"
+  ],
   "references": [
    {
     "system": "DevExtreme",
@@ -8761,14 +8662,7 @@
     "href": "https://demo.serenity.is/Samples/Maps"
    }
   ],
-  "gaps": [
-   {
-    "severity": "medium",
-    "work": "DS-12",
-    "text": "Not built",
-    "ar": "غير مبني"
-   }
-  ],
+  "gaps": [],
   "wanted": []
  },
  {

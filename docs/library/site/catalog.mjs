@@ -38,6 +38,7 @@ const own = [
     part('Field', 'الحقل', 'Field', 'يربط الاسم والمساعدة والخطأ بأي حقل إدخال.', 'Joins a name, a hint and an error to any input.'),
     part('TextInput', 'حقل النص', 'Text input', 'سطر واحد من النص.', 'One line of text.'),
     part('TextArea', 'النص الطويل', 'Text area', 'عدة أسطر، ويكبر مع الكتابة.', 'Several lines. It grows while you type.'),
+    part('LetterCount', 'عدّاد الأحرف', 'Letter counter', 'يعدّ أحرف الحقل الذي هو فيه، وما زاد عن الحد يظهر كخطأ.', 'Counts the letters of its field. What is over the limit shows as an error.'),
     part('NumberInput', 'حقل الرقم', 'Number input', 'يقبل الأرقام العربية واللاتينية وفواصلها.', 'Takes Arabic and Latin digits and their separators.'),
     part('MoneyInput', 'حقل المبلغ', 'Money input', 'مبلغ مع عملته، بعدد منازلها العشرية.', 'An amount with its currency and the decimals of that currency.'),
     part('EmailInput', 'حقل البريد', 'Email input', 'عنوان بريد، من اليسار إلى اليمين دائمًا.', 'An email address, always from left to right.'),
@@ -54,6 +55,7 @@ const own = [
     part('Switch', 'مفتاح التشغيل', 'Switch', 'تشغيل أو إيقاف يعمل فورًا، بلا زر حفظ.', 'On or off, at once, without a save button.'),
     part('Select', 'القائمة المنسدلة', 'Select', 'اختيار واحد من قائمة لا تحتاج إلى بحث.', 'One choice from a list that needs no search.'),
     part('Combobox', 'القائمة مع البحث', 'Combobox', 'اختيار واحد من قائمة طويلة أو من الخادم.', 'One choice from a long list or from the server.'),
+    part('LookupCreate', 'اختيار سجل أو إضافته', 'Lookup with a new record', 'قائمة بحث مع زر يفتح نافذة لإضافة سجل ناقص، ثم يختاره.', 'A combobox with a button that opens a dialog for a missing record and then chooses it.'),
     part('MultiSelect', 'اختيار متعدد', 'Multi-select', 'عدة اختيارات من قائمة طويلة.', 'Several choices from a long list.'),
   ] },
   { id: 'dates', icon: 'calendar', from: '@lozema/react', ar: 'التاريخ والوقت', en: 'Date and time', tests: ['dates'], parts: [
@@ -97,6 +99,7 @@ const own = [
   ] },
   { id: 'content', icon: 'cards', from: '@lozema/react/content', ar: 'عرض المحتوى', en: 'Content', tests: ['content'], parts: [
     part('Card', 'البطاقة', 'Card', 'محتوى مترابط تحت عنوان واحد.', 'Things that belong together under one title.'),
+    part('FileList', 'الملفات المحفوظة', 'File list', 'ملفات محفوظة مع سجل: معاينة وتنزيل وحذف.', 'Files saved with a record: look, download and remove.'),
     part('KeyValueList', 'قائمة البيانات', 'Facts', 'بيانات سجل: الاسم ثم القيمة.', 'The facts of a record: a name, then a value.'),
     part('ItemList', 'قائمة العناصر', 'Item list', 'قائمة قصيرة. للسجلات الكثيرة استخدم الجدول.', 'A short list. Use the grid for many records.'),
     part('Avatar', 'الصورة الرمزية', 'Avatar', 'صورة الشخص، أو حرفان من اسمه.', 'The picture of a person, or two letters of the name.'),
@@ -113,6 +116,7 @@ const own = [
     part('KpiTile', 'المؤشر الرئيسي', 'Key figure', 'رقم واحد مهم وتغيّره.', 'One important number and its change.'),
     part('LineChart', 'الرسم الخطي', 'Line chart', 'التغيّر عبر الزمن. القيمة الناقصة فراغ وليست صفرًا.', 'Change over time. A missing value is a gap, not zero.'),
     part('ColumnChart', 'رسم الأعمدة', 'Column chart', 'مقارنة قيم بجانب بعضها أو فوق بعضها.', 'Compares values, side by side or stacked.'),
+    part('BarChart', 'رسم الأعمدة الأفقي', 'Bar chart', 'مقارنة قيم تحت بعضها، حين تكون الأسماء طويلة أو كثيرة.', 'Compares values under each other, where names are long or many.'),
     part('ChartLegend', 'مفتاح الرسم', 'Chart legend', 'أسماء السلاسل. الضغط يخفي سلسلة أو يعيدها.', 'The names of the series. A press hides one or brings it back.'),
     part('Sparkline', 'الرسم المصغّر', 'Sparkline', 'اتجاه الرقم في مساحة صغيرة بجانبه.', 'The course of a number in a small space beside it.'),
     part('Meter', 'مقياس الحد', 'Meter', 'قيمة مقابل حد، مع تنبيه بالكلمات.', 'A value against a limit, with a warning in words.'),

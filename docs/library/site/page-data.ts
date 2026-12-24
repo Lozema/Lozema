@@ -7,6 +7,16 @@ export interface Property {
   required: boolean;
   initial?: string;
   words: string;
+  /** How it is written in one of the examples of the page. */
+  example?: string;
+  /** What a handler is given, and what it should return. */
+  gives?: { name: string; type: string }[];
+  returns?: string;
+  /** Properties that an event works together with, such as `value` with `onChange`. */
+  related?: string[];
+  /** From the comment in the source. Without it nothing is known. */
+  deprecated?: string;
+  since?: string;
   /** What a control of the page itself starts with. */
   start?: string | number | boolean;
 }
@@ -51,10 +61,25 @@ export interface Look {
   given?: Given;
   state?: 'hover' | 'focus' | 'pressed' | 'disabled' | 'busy' | 'readOnly' | 'error';
 }
+/** What a person does to reach a state: the kind, where, and what. */
+export type Act = readonly [kind: 'press' | 'focus' | 'leave' | 'hover' | 'point' | 'type' | 'key' | 'file' | 'clipboard' | 'paper' | 'see', ...more: string[]];
+/** A state that the page shows with an example of its own, see states.mjs. */
+export interface Scene {
+  id: string;
+  title: string;
+  /** The name of the example in scenes.tsx, or of the page. */
+  draw: string;
+  act?: readonly Act[];
+  code: string;
+}
 /** `react`, `serenity`, `csharp`, `html` and `css`, for each language of code that a page shows. */
 export type Codes = Partial<Record<'react' | 'serenity' | 'csharp' | 'html' | 'css', string>>;
 export interface PartData {
   name: string;
+  /** The names in the texts that have a page of their own. */
+  linked: string[];
+  /** Files of the application that use it, the shortest first. */
+  inUse: { file: string; href: string }[];
   title: string;
   use: string;
   group: string;
@@ -73,6 +98,7 @@ export interface PartData {
   /** Pages of the components that a pattern is made of. */
   uses: { name: string; title: string }[];
   looks: Look[];
+  scenes: Scene[];
   properties: Property[];
   /** It also takes the attributes of HTML. */
   html: boolean;

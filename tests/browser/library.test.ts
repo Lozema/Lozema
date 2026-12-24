@@ -6,6 +6,7 @@ import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { openTypes } from '../../docs/library/site/api.mjs';
 import { parts } from '../../docs/library/site/catalog.mjs';
+import { surroundings } from '../../docs/library/site/handlers.mjs';
 import { otherNames } from '../../docs/library/site/names.mjs';
 import { propWords } from '../../docs/library/site/props.mjs';
 import { usage } from '../../docs/library/site/usage.mjs';
@@ -37,6 +38,7 @@ interface Page {
   variants: string[];
   states: string[];
   shows: string[];
+  seen: { id: string; where: string; scene: boolean }[];
   frame: boolean;
   framework: boolean;
   sections: Record<'ar' | 'en', string[]>;
@@ -46,10 +48,11 @@ let read: Page[] | undefined;
 const pages = () => (read ??= (JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/library/dist/site/pages.json'), 'utf8')) as { pages: Page[] }).pages);
 
 test('no component is without a page', () => {
-  const components = ['index.ts', 'content/content.ts', 'charts/charts.ts', 'advanced-forms/advanced-forms.ts'].flatMap(file =>
+  const { exports: files } = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/Lozema.React/package.json'), 'utf8')) as { exports: Record<string, { types: string }> };
+  const components = Object.values(files).flatMap(({ types: file }) =>
     [...fs.readFileSync(path.join(ROOT, 'src/Lozema.React', file), 'utf8').matchAll(/^export \{ (.*) \} from/gm)].flatMap(line => line[1]!.split(', ').map(name => name.split(' as ').at(-1)!)).filter(name => /^[A-Z]/.test(name)));
   const named = new Set(parts.map(part => part.name));
-  expect(components.length).toBeGreaterThan(60);
+  expect(components.length).toBeGreaterThan(100);
   expect(components.filter(name => !named.has(name))).toEqual([]);
   expect(named.size).toBe(parts.length);
 });
@@ -92,14 +95,24 @@ test('the code on every page can be used as it stands', () => {
   const folder = path.join(ROOT, 'docs/library/dist/code');
   fs.rmSync(folder, { recursive: true, force: true });
   fs.mkdirSync(folder, { recursive: true });
-  const files = new Map(parts.flatMap(part => (['ar', 'en'] as const).flatMap(lang => {
-    const { react } = (JSON.parse(/<script type="application\/json">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(ROOT, `docs/library/dist/site/${lang}/${part.name}.html`), 'utf8'))![1]!) as { codes: { react?: string } }).codes;
-    return react ? [[`${part.name}-${lang}.tsx`, react] as const] : [];
+  const files = new Map<string, string>(parts.flatMap(part => (['ar', 'en'] as const).flatMap(lang => {
+    const { codes: { react }, scenes } = JSON.parse(/<script type="application\/json">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(ROOT, `docs/library/dist/site/${lang}/${part.name}.html`), 'utf8'))![1]!) as { codes: { react?: string }; scenes: { id: string; code: string }[] };
+    return [...(react ? [[`${part.name}-${lang}.tsx`, react] as const] : []), ...scenes.filter(one => one.code).map(one => [`${part.name}-${one.id}-${lang}.tsx`, one.code] as const)];
   })));
+  /* Examples in the tables that stand in no example of the page follow the type. They have to compile too. */
+  for (const part of parts) {
+    const { from, properties, codes, scenes } = JSON.parse(/<script type="application\/json">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(ROOT, `docs/library/dist/site/en/${part.name}.html`), 'utf8'))![1]!) as { from: string; properties: { name: string; example?: string }[]; codes: { react?: string }; scenes: { code: string }[] };
+    if (!from.startsWith('@lozema/react') || !codes.react) continue;
+    const written = [codes.react, ...scenes.map(one => one.code)].join('\n').replace(/\s+/g, ' ');
+    const own = properties.flatMap(({ example }) => (example && !written.includes(example) ? [example] : []));
+    if (own.length) files.set(`${part.name}-table.tsx`, `import { ${part.name} } from '${from}';\nimport type { ComponentProps } from 'react';\n${surroundings}declare const given: ComponentProps<typeof ${part.name}>;\nexport const all = [\n${own.map(example => `  <${part.name} key="" {...given} ${example} />,\n`).join('')}];\n`);
+  }
+  /* Stands for the outlines that an application brings for its map. */
+  fs.copyFileSync(path.join(ROOT, 'docs/library/site/data/gulf.ts'), path.join(folder, 'gulf.ts'));
   for (const [name, code] of files) fs.writeFileSync(path.join(folder, name), code);
   fs.writeFileSync(path.join(folder, 'tsconfig.json'), JSON.stringify({ extends: '../../../../tsconfig.json', include: ['*.tsx'], exclude: [] }));
   const wrong = spawnSync(path.join(ROOT, 'node_modules/.bin/tsc'), ['-p', folder], { encoding: 'utf8' });
-  expect(files.size).toBeGreaterThan(150);
+  expect(files.size).toBeGreaterThan(350);
   expect([wrong.stdout, wrong.status]).toEqual(['', 0]);
   expect([...files.values()].filter(code => /\bt\(|\bL\./.test(code))).toEqual([]);
 });
@@ -141,6 +154,9 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
           const { violations } = await run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
           return violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).join(', ')}`);
         });
+        /* Every link to another page of the site leads to a page that exists. The examples have addresses of their own. */
+        const linked = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('main a[href]')].filter(one => !one.closest('.site-live, .site-looks, .site-themes, .site-scenes, .site-try') && one.origin === location.origin).map(one => one.pathname));
+        found.push(...[...new Set(linked)].filter(one => !fs.existsSync(path.join(ROOT, 'docs/library/dist/site', one))).map(one => `leads nowhere: ${one}`));
         found.push(...(await underlines(page)).map(one => `underlined: ${one}`));
         for (const width of pageChecks.widths) {
           await page.setViewportSize({ width, height: 800 });
@@ -151,9 +167,12 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
           const drawn = await page.evaluate(() => ({ sections: [...document.querySelectorAll('.site-page > div > section > h2')].map(one => one.id), looks: document.querySelectorAll('.site-looks > figure').length, shows: [...document.querySelectorAll('.site-live [data-shows], .site-looks [data-shows]')].flatMap(one => (one as HTMLElement).dataset.shows!.split(' ')) }));
           const said = pages().find(one => one.name === name)!;
           if (JSON.stringify(drawn.sections) !== JSON.stringify(said.sections[lang])) found.push(`sections: ${drawn.sections.join(' ')}`);
-          if (drawn.looks !== said.variants.length + said.states.length) found.push(`shows ${drawn.looks} variants and states, not ${said.variants.length + said.states.length}`);
+          /* The values that states.mjs names are looked for with the states. */
+          const elsewhere = said.seen.map(({ id }) => id.split('=')).filter(([, value]) => value);
+          const wanted = said.states.length + said.variants.filter(one => !elsewhere.some(([prop, value]) => (value === '*' ? one.startsWith(`${prop}=`) : one === `${prop}="${value}"`))).length;
+          if (drawn.looks !== wanted) found.push(`shows ${drawn.looks} variants and states, not ${wanted}`);
           /* A frame has its marks in a document of its own. */
-          if (!said.frame && !said.framework && JSON.stringify([...new Set(drawn.shows)].toSorted()) !== JSON.stringify(said.shows.toSorted())) found.push(`shows the states ${drawn.shows.join(' ')}, not ${said.shows.join(' ')}`);
+          if (!said.frame && !said.framework && JSON.stringify([...new Set(drawn.shows)].toSorted()) !== JSON.stringify(said.shows.filter(id => !said.seen.some(one => one.id === id && !drawn.shows.includes(id))).toSorted())) found.push(`shows the states ${drawn.shows.join(' ')}, not ${said.shows.join(' ')}`);
           const inThemes = await page.locator('.site-themes [data-lz-theme]').evaluateAll(all => all.map(one => (one as HTMLElement).dataset.lzTheme!));
           if (!said.frame && !said.framework && inThemes.toSorted().join() !== [...pageChecks.themes, 'contrast'].toSorted().join()) found.push(`themes: ${inThemes.join(', ')}`);
           const counts = await page.evaluate(() => [document.querySelectorAll('.site-themes [data-lz-theme]').length, document.querySelectorAll('.site-themes [data-lz-theme] > *').length >= 7, document.querySelector('.site-code')!.textContent!.length > 20, document.querySelectorAll('[aria-labelledby="tests"] li').length > 0]);
@@ -162,6 +181,26 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
           if (JSON.stringify(counts) !== '[7,true,true,true]') found.push(`parts of the page: ${JSON.stringify(counts)}`);
         }
         problems.push(...found.map(one => `${name}: ${one}`));
+      }
+      await page.close();
+      expect(problems).toEqual([]);
+    }, 180_000);
+  });
+
+  describe.concurrent.each(GROUPS)('states %#', group => {
+    test('every state that a page claims can be seen, alone and with what a person does to reach it', async () => {
+      const problems: string[] = [];
+      const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1100, height: 800 } });
+      let at = '';
+      page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
+      const all = pages().flatMap(({ name, seen }) => seen.map(one => ({ ...one, name }))).filter((_, index) => index % GROUPS.length === group);
+      expect(all.length).toBeGreaterThan(5);
+      for (const { name, id, where, scene } of all) {
+        at = `${name} ${id}`;
+        /* The same page with another hash would not be loaded again. */
+        await page.goto('about:blank');
+        await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}&scene=${scene ? id : 'all'}`);
+        await page.locator(where).filter({ visible: true }).first().waitFor({ timeout: 10_000 }).catch(() => problems.push(`${at} is not to be seen: ${where}`));
       }
       await page.close();
       expect(problems).toEqual([]);
@@ -275,8 +314,24 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     expect(await html.evaluate(() => window.innerWidth)).toBe(500);
     await press('إعادة', 'Redo');
     await within.poll(() => button.textContent()).toContain('XYZ');
-    await press('ملء الشاشة', 'Full screen');
-    await page.waitForFunction(() => document.fullscreenElement?.className === 'site-frame');
+    /* Firefox gives the full screen only to the window that has the focus, and the other tests open windows at the same time. */
+    const fills = () => page.evaluate(() => document.fullscreenElement?.className);
+    await within.poll(async () => {
+      if (await fills()) return fills();
+      await page.bringToFront();
+      await press('ملء الشاشة', 'Full screen');
+      return fills();
+    }, { timeout: 30_000 }).toBe('site-frame');
+    await page.close();
+  });
+
+  test('says so when the browser refuses the full screen', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    await page.goto(`${server.url}/${lang}/Button.html`);
+    const play = page.locator('[aria-labelledby="try"]');
+    await page.evaluate(() => { Element.prototype.requestFullscreen = () => Promise.reject(new TypeError('denied')); });
+    await play.getByRole('button', { name: lang === 'ar' ? 'ملء الشاشة' : 'Full screen', exact: true }).click();
+    await within.poll(() => play.getByText(lang === 'ar' ? 'رفض المتصفح' : 'The browser refused').isVisible()).toBe(true);
     await page.close();
   });
 
@@ -341,6 +396,50 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
       expect(found.some(text => text.includes(parts.find(part => part.name === name)![lang])), `${typed}: ${found.join(', ')}`).toBe(true);
       await page.keyboard.press('Escape');
     }
+    await page.close();
+  });
+
+  test('the search ranks, shows ten first, finds properties and texts, suggests, remembers and leads to the very place', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 800 }, reducedMotion: 'reduce' });
+    const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+    const field = page.getByRole('combobox');
+    const options = page.getByRole('option');
+    /* Its name in the code stands at the end of the line. */
+    const codes = () => options.locator('.lz-item-end').allTextContents();
+    await page.goto(`${server.url}/${lang}/index.html`);
+    await page.keyboard.press('Control+k');
+    for (const [typed, name] of [['dropdown', 'Select'], ['select', 'Select'], ['combobox', 'Combobox'], ['grid', 'QueryBar'], ['table', 'PivotTable'], ['modal', 'Dialog'], ['dialog', 'Dialog'], ['popup', 'PopoverButton'], ['drawer', 'SidePanel'], ['datepicker', 'DatePicker'], ['إختيار', 'RadioGroup'], ['اختيار', 'RadioGroup'], ['جدول', 'PivotTable'], ['قائمة', 'Select'], ['نافذة', 'Dialog'], ['تاريخ', 'DatePicker']] as const) {
+      await field.fill(typed);
+      await within.poll(codes, { message: typed }).toContain(name);
+    }
+    for (const [typed, name] of [['datepicker', 'DatePicker'], ['LZ-ACT-10', 'RowActions'], ['combobox', 'Combobox']] as const) {
+      await field.fill(typed);
+      await within.poll(async () => (await codes())[0], { message: typed }).toBe(name);
+    }
+
+    /* More than ten: the last line brings the others and the search stays open. */
+    await field.fill('disabled');
+    await within.poll(() => options.count()).toBe(11);
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await within.poll(() => options.count()).toBeGreaterThan(20);
+
+    /* Nothing found: words that are written almost like that. */
+    await field.fill('buton');
+    await within.poll(() => options.allTextContents()).toEqual(['Button']);
+    await page.keyboard.press('Enter');
+    await within.poll(async () => (await codes())[0]).toBe('Button');
+
+    await field.fill('maxShown');
+    await within.poll(codes).toEqual(['MultiSelect']);
+    await page.keyboard.press('Enter');
+    await page.waitForURL(`**/${lang}/MultiSelect.html#prop-maxShown`);
+    await page.locator('#prop-maxShown:target').waitFor();
+    await within.poll(() => page.locator('#prop-maxShown').evaluate(row => { const { top } = row.getBoundingClientRect(); return top > 48 && top < innerHeight; })).toBe(true);
+
+    await page.keyboard.press('Control+k');
+    await page.getByRole('group', { name: t('آخر ما بحثت عنه', 'Your last searches') }).getByRole('option', { name: 'maxShown' }).click();
+    await within.poll(codes).toEqual(['MultiSelect']);
     await page.close();
   });
 

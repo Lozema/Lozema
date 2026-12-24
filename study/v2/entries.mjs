@@ -37,7 +37,7 @@ export const entries = [
   entry('LZ-NAV-11', 'قائمة المستخدم', `${C}components/shell/shell.css ${A}Host/Views/_Shell.cshtml`, 'whole', 'F:UserMenu'),
   entry('LZ-NAV-12', 'تبديل اللغة', `${A}Host/Views/_Shell.cshtml`, 'whole', ''),
   entry('LZ-NAV-13', 'تبديل المظهر', `${C}components/shell/shell.ts ${A}Host/Views/_Shell.cshtml`, 'whole', 'F:UserSettingsAppearanceView'),
-  entry('LZ-NAV-14', 'تذييل الصفحة', '', 'none', 'A:Layout', ['medium', 'DS-12', 'Not built', 'غير مبني']),
+  entry('LZ-NAV-14', 'تذييل الصفحة', `${R}extras/Footer.tsx`, 'whole', 'A:Layout'),
   entry('LZ-NAV-15', 'التنقل داخل الصفحة', `${R}content/InPageNav.tsx`, 'whole', 'A:Anchor'),
   entry('LZ-NAV-16', 'الرابط', `${C}base/type.css`, 'other', 'C:Link F:Link L:Link', ['low', 'DS-09', 'The specification asks for an underline. The owner decided on 2026-12-24 that nothing is underlined, so a link differs in color and weight', 'تطلب المواصفة خطًا تحت الرابط. وقرر المالك في 24 ديسمبر 2026 ألا يوضع خط تحت أي نص، فيتميز الرابط باللون والوزن'], ['medium', 'DS-09', 'No reusable part for an external or an unavailable link', 'لا يوجد جزء جاهز لرابط خارجي أو رابط غير متاح']),
 
@@ -66,12 +66,12 @@ export const entries = [
   entry('LZ-INP-10', 'قيمة بشكل ثابت', `${R}advanced-forms/MaskedInput.tsx`, 'whole', 'D:TextBox S:MaskedEditor'),
   entry('LZ-INP-11', 'إضافات الحقل', `${R}fields/TextInput.tsx`, 'whole', 'F:InputIcon D:TextBox A:Input'),
   entry('LZ-INP-12', 'رفع الملفات', `${R}fields/FileUpload.tsx`, 'whole', 'C:FileUploader F:FileUploader,UploadCollection A:Upload D:FileUploader S:FileUploadEditor'),
-  entry('LZ-INP-13', 'رفع الصور', `${R}image-manager/ImageManager.tsx`, 'part', 'A:Upload S:ImageUploadEditor,MultipleImageUploadEditor', ['low', 'DS-08', 'The specification names a fixed ratio of the image (aspect); there is no such property', 'تذكر المواصفة نسبة ثابتة للصورة (aspect)، ولا توجد هذه الخاصية']),
+  entry('LZ-INP-13', 'رفع الصور', `${R}image-manager/ImageManager.tsx`, 'whole', 'A:Upload S:ImageUploadEditor,MultipleImageUploadEditor'),
   entry('LZ-INP-14', 'محرر النص المنسق', `${R}rich-text/RichTextEditor.tsx`, 'whole', 'D:HtmlEditor S:HtmlContentEditor'),
   entry('LZ-INP-15', 'اختيار اللون', `${R}advanced-forms/ColorInput.tsx`, 'whole', 'F:ColorPicker,ColorPalette L:ColorPicker,SwatchPicker A:ColorPicker D:ColorBox'),
   entry('LZ-INP-16', 'شريط التمرير', `${R}advanced-forms/Slider.tsx`, 'whole', 'C:Slider F:Slider,RangeSlider L:Slider A:Slider D:Slider,RangeSlider'),
-  entry('LZ-INP-17', 'التقييم', '', 'none', 'F:RatingIndicator L:Rating,RatingDisplay A:Rate', ['medium', 'DS-12', 'Not built', 'غير مبني']),
-  entry('LZ-INP-18', 'لوحة التوقيع', '', 'none', '', ['medium', 'DS-12', 'Not built', 'غير مبني']),
+  entry('LZ-INP-17', 'التقييم', `${R}extras/Rating.tsx`, 'whole', 'F:RatingIndicator L:Rating,RatingDisplay A:Rate'),
+  entry('LZ-INP-18', 'لوحة التوقيع', `${R}extras/SignaturePad.tsx`, 'whole', ''),
   entry('LZ-INP-19', 'اختيار الأيقونة', `${R}advanced-forms/IconPicker.tsx`, 'whole', ''),
 
   /* Selection */
@@ -82,7 +82,7 @@ export const entries = [
   entry('LZ-SEL-05', 'القائمة المنسدلة', `${R}choices/Select.tsx`, 'part', 'C:Select,Dropdown F:Select L:Dropdown,Select A:Select D:SelectBox S:SelectEditor', ['low', 'DS-11', 'The specification has the events open and close; only change is reported', 'في المواصفة حدثا الفتح والإغلاق، ولا يُبلَّغ إلا عن التغيير']),
   entry('LZ-SEL-06', 'القائمة مع البحث', `${R}choices/Combobox.tsx`, 'whole', 'C:ComboBox F:ComboBox L:Combobox A:Select,AutoComplete D:SelectBox,Autocomplete S:LookupEditor,ServiceLookupEditor'),
   entry('LZ-SEL-07', 'اختيار متعدد', `${R}choices/Combobox.tsx`, 'whole', 'C:MultiSelect F:MultiComboBox L:TagPicker A:Select D:TagBox S:LookupEditor'),
-  entry('LZ-SEL-08', 'اختيار مع إضافة سجل', `${R}choices/Combobox.tsx`, 'part', 'D:Lookup S:LookupEditor', ['high', 'DS-08', 'Combobox adds a record through its property create, chooses it and gives the focus back. There is no ready dialog with fields and errors, no property for the right, and no example', 'تضيف القائمة سجلًا عبر الخاصية create وتختاره وتعيد التركيز. ولا توجد نافذة جاهزة بحقول وأخطاء، ولا خاصية للصلاحية، ولا مثال']),
+  entry('LZ-SEL-08', 'اختيار مع إضافة سجل', `${R}choices/Combobox.tsx ${R}overlays/Dialog.tsx`, 'whole', 'D:Lookup S:LookupEditor'),
   entry('LZ-SEL-09', 'بطاقات الاختيار', `${R}choices/checks.tsx`, 'whole', 'C:RadioTile,TileGroup'),
   entry('LZ-SEL-10', 'نافذة اختيار السجلات', `${R}record-picker/RecordPicker.tsx`, 'whole', 'D:DropDownBox'),
   entry('LZ-SEL-11', 'الاختيار من شجرة', `${R}advanced-choices/TreeSelect.tsx`, 'whole', 'A:TreeSelect,Cascader D:DropDownBox S:CheckTreeEditor'),
@@ -148,7 +148,7 @@ export const entries = [
   entry('LZ-LST-09', 'متتبع الحالة', `${R}content/StatusTracker.tsx`, 'whole', 'C:ProgressIndicator A:Steps'),
   entry('LZ-LST-10', 'عرض الشجرة', `${R}advanced-data/records/TreeView.tsx`, 'whole', 'C:TreeView F:Tree L:Tree A:Tree D:TreeView'),
   entry('LZ-LST-11', 'الأقسام المطوية', `${R}content/Accordion.tsx`, 'whole', 'C:Accordion F:Panel L:Accordion A:Collapse D:Accordion'),
-  entry('LZ-LST-12', 'شريط الصور', '', 'none', 'F:Carousel L:Carousel A:Carousel D:Gallery', ['medium', 'DS-12', 'Not built', 'غير مبني']),
+  entry('LZ-LST-12', 'شريط الصور', `${R}extras/ImageCarousel.tsx`, 'whole', 'F:Carousel L:Carousel A:Carousel D:Gallery'),
   entry('LZ-LST-13', 'لوحة كانبان', '', 'none', 'D:Sortable', ['high', 'DS-12', 'Not built as a reusable part. A board for tasks is in work elsewhere and has to be joined with it', 'غير مبنية كجزء قابل لإعادة الاستخدام. يجري العمل على لوحة للمهام ويجب ضمها إليها']),
 
   /* Feedback and status */
@@ -180,7 +180,7 @@ export const entries = [
 
   /* Charts and figures. Carbon, Fiori and Fluent keep their charts in packages of their own, which were not read. */
   entry('LZ-CHT-01', 'المؤشر الرئيسي', `${R}charts/figures.tsx`, 'whole', 'A:Statistic'),
-  entry('LZ-CHT-02', 'رسم الأعمدة والأشرطة', `${R}charts/Chart.tsx`, 'part', 'D:Chart', ['high', 'DS-08', 'Only upright columns. Horizontal bars are not built', 'أعمدة رأسية فقط. الأشرطة الأفقية غير مبنية']),
+  entry('LZ-CHT-02', 'رسم الأعمدة والأشرطة', `${R}charts/Chart.tsx ${R}charts/BarChart.tsx`, 'whole', 'D:Chart'),
   entry('LZ-CHT-03', 'الرسم الخطي والمساحي', `${R}charts/Chart.tsx`, 'part', 'D:Chart', ['low', 'DS-08', 'The area is drawn by itself for a single series without gaps. It cannot be chosen or left out', 'تُرسم المساحة تلقائيًا لسلسلة واحدة بلا فجوات، ولا يمكن اختيارها أو إلغاؤها']),
   entry('LZ-CHT-04', 'الرسم الحلقي', `${R}advanced-data/wholes.tsx`, 'whole', 'D:PieChart'),
   entry('LZ-CHT-05', 'الرسم المصغّر', `${R}charts/figures.tsx`, 'whole', 'D:Sparkline'),
@@ -188,7 +188,7 @@ export const entries = [
   entry('LZ-CHT-07', 'شريط الحصص', `${R}advanced-data/wholes.tsx`, 'whole', 'D:Chart'),
   entry('LZ-CHT-08', 'قائمة الترتيب', `${R}charts/figures.tsx`, 'whole', ''),
   entry('LZ-CHT-09', 'مفتاح الرسم', `${R}charts/ChartLegend.tsx`, 'whole', 'D:Chart'),
-  entry('LZ-CHT-10', 'الخريطة', '', 'none', 'D:Map,VectorMap', ['medium', 'DS-12', 'Not built', 'غير مبني']),
+  entry('LZ-CHT-10', 'الخريطة', `${R}extras/MapView.tsx`, 'whole', 'D:Map,VectorMap'),
   entry('LZ-CHT-11', 'العدّاد', `${R}advanced-data/GaugeChart.tsx`, 'whole', 'D:CircularGauge,BarGauge'),
   entry('LZ-CHT-12', 'رسم القمع', `${R}advanced-data/FunnelChart.tsx`, 'whole', 'D:Funnel'),
 

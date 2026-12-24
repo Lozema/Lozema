@@ -4,10 +4,11 @@ import { samples as inFolders } from 'groups:samples';
 import { useLayoutEffect, useRef } from 'react';
 import * as plays from './play';
 import * as own from './samples';
+import * as scenes from './scenes';
 import { useTell } from './tried';
 import type { Example, HtmlSample, Sample } from './samples';
 
-const samples = { ...own, ...inFolders } as unknown as Record<string, Example | HtmlSample>;
+const samples = { ...scenes, ...own, ...inFolders } as unknown as Record<string, Example | HtmlSample>;
 
 /* Plain markup, and what a script makes of it. New words or values start it anew. */
 const drawn = ({ html, start }: HtmlSample): Example =>

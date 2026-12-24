@@ -32,9 +32,6 @@
   flex: 0 1 10rem;
   inline-size: auto;
 }
-.lz-rich-tools > [aria-disabled="true"] {
-  color: var(--lozema-text-disabled);
-}
 .lz-rich-link {
   display: grid;
   gap: var(--lozema-space-3);

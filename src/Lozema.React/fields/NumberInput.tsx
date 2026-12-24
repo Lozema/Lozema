@@ -10,7 +10,7 @@ import { TextInput, type TextInputProps } from './TextInput';
 /** Why a typed number cannot be used. */
 export type NumberProblem = 'notNumber' | 'tooSmall' | 'tooLarge' | 'tooManyDecimals' | 'tooManyDigits';
 
-export interface NumberInputProps extends Omit<TextInputProps, 'value' | 'defaultValue' | 'onChange' | 'type' | 'dir' | 'inputMode' | 'end' | 'min' | 'max' | 'step'> {
+export interface NumberInputProps extends Omit<TextInputProps, 'clearable' | 'value' | 'defaultValue' | 'onChange' | 'type' | 'dir' | 'inputMode' | 'end' | 'min' | 'max' | 'step'> {
   value: number | null;
   /** `value` is `null` when the field is empty or does not hold a number. Do not save while there is a `problem`. */
   onChange: (value: number | null, problem: NumberProblem | null) => void;

@@ -17,6 +17,7 @@
     "./simple-table.css": "./dist/lozema-simple-table.css",
     "./kanban.css": "./dist/lozema-kanban.css",
     "./advanced-data.css": "./dist/lozema-advanced-data.css",
+    "./extras.css": "./dist/lozema-extras.css",
     "./charts.css": "./dist/lozema-charts.css",
     "./advanced-forms.css": "./dist/lozema-advanced-forms.css"
   }

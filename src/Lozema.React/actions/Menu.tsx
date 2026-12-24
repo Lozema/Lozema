@@ -200,7 +200,7 @@ export function MenuPanel({ id, label, items, anchor, start, side, open, onClose
   );
 }
 
-export interface MenuButtonProps extends Omit<ButtonProps, 'onClick' | 'children' | 'busy'> {
+export interface MenuButtonProps extends Omit<ButtonProps, 'href' | 'download' | 'wide' | 'onClick' | 'children' | 'busy'> {
   label: string;
   items: readonly MenuEntry[];
   /** Shows only the icon; the label becomes the name and the tooltip. */

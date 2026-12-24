@@ -1,3 +1,4 @@
+import type { SearchOptions } from '../search/search';
 import { isThemeId, defaultTheme, shownTheme, type ThemeChoice } from '../../themes/themes';
 import { defaultLanguage, isLanguage } from '../../base/direction';
 import { startLogo } from '../../logo/logo';
@@ -75,8 +76,8 @@ export const showUnread = (count: number): void => {
 };
 const FRESH = 'lz-notice-new';
 
-/** Starts the frame: side menu, drawer, back arrow, lists of the header, theme choice and the names beside icons. Returns a function that ends it. */
-export const startShell = (): (() => void) => {
+/** Starts the frame: side menu, drawer, back arrow, lists of the header, theme choice and the names beside icons. Returns a function that ends it. `search` adds to what the quick search finds. */
+export const startShell = (options: { search?: SearchOptions } = {}): (() => void) => {
   const ending = new AbortController();
   const { signal } = ending;
   const app = document.body;
@@ -163,7 +164,7 @@ export const startShell = (): (() => void) => {
   const openSearch = async () => {
     if (!finder || isModalOpen()) return;
     const search = await import('../search/search');
-    if (!isModalOpen()) search.openSearch({ url: finder.dataset['lzSearch'] || undefined });
+    if (!isModalOpen()) search.openSearch({ url: finder.dataset['lzSearch'] || undefined, ...options.search });
   };
   const key = finder?.querySelector('kbd');
   if (key && isApple()) key.textContent = '⌘ K';

@@ -46,6 +46,8 @@ Opens with its button and with Ctrl K, on a Mac with ⌘ K. The script `lozema-s
 [{ "name": "الطلبات", "items": [{ "title": "طلب 11077", "other": "Order 11077", "detail": "شركة النور", "where": "الرياض", "url": "/sales/orders/11077", "icon": "cart" }] }]
 ```
 
+A page that knows everything already gives a function instead: `startShell({ search: { find, suggest, recent } })`. `find(query)` answers with the same groups, and the first ten show until all are asked for. `suggest(query)` gives words to try when nothing was found. `recent` is a name under which this browser keeps the last five searches; leave it out where searches are private.
+
 Only `title` and `url` are required. The texts are shown as text, never as markup, and only `http` and `https` addresses open.
 
 ## On paper

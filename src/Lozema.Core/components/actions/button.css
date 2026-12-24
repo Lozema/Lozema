@@ -51,12 +51,15 @@
   background: var(--lozema-bg-hover);
   color: var(--lozema-text-primary);
 }
-.lz-btn:is(.lz-btn-main, .lz-btn-danger, .lz-btn-quiet, :disabled) > .lz-icon {
+.lz-btn:is(.lz-btn-main, .lz-btn-danger, .lz-btn-quiet, :disabled, [aria-disabled="true"]) > .lz-icon {
   color: inherit;
 }
 .lz-btn-icon {
   inline-size: var(--lozema-control-height);
   padding: 0;
+}
+.lz-btn-wide {
+  inline-size: 100%;
 }
 .lz-btn-sm {
   min-block-size: calc(var(--lozema-control-height) - var(--lozema-space-1));
@@ -79,13 +82,13 @@
 .lz-btn-quiet[aria-pressed="true"] {
   border-color: var(--lozema-text-primary);
 }
-.lz-btn:disabled {
+.lz-btn:is(:disabled, [aria-disabled="true"]:not([aria-busy="true"])) {
   border-color: var(--lozema-disabled-border);
   background: var(--lozema-disabled-bg);
   color: var(--lozema-text-disabled);
   cursor: not-allowed;
 }
-.lz-btn-quiet:disabled {
+.lz-btn-quiet:is(:disabled, [aria-disabled="true"]) {
   border-color: transparent;
   background: none;
 }

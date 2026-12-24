@@ -118,7 +118,7 @@ function OpenPicker<T>({ title, columns, onLoad, keyOf, nameOf, multiple = true,
   return (
     <Dialog open title={title} size="lg" onClose={onClose} onSubmit={confirm} footer={(
       <>
-        <Button variant="main" type="submit" aria-disabled={!chosen.length || undefined}>{words.choose}{multiple && chosen.length ? <> <bdi className="lz-num">({number(chosen.length)})</bdi></> : null}</Button>
+        <Button variant="main" type="submit">{words.choose}{multiple && chosen.length ? <> <bdi className="lz-num">({number(chosen.length)})</bdi></> : null}</Button>
         <CloseButton />
       </>
     )}>
