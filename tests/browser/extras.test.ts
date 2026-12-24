@@ -228,7 +228,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
-  test('the parts fit a small phone', async ({ expect: within }) => {
+  test('the parts fit a small phone', async () => {
     for (const name of ['Rating', 'SignaturePad', 'ImageCarousel', 'MapView', 'Footer', 'BarChart', 'LookupCreate']) {
       const page = await open(name, { viewport: { width: 320, height: 700 } });
       expect([name, await page.evaluate(() => document.documentElement.scrollWidth)]).toEqual([name, 320]);
