@@ -104,7 +104,7 @@ A part of the design system order of 2026-12-24 (DS-18 and DS-19).
 | --- | --- | --- |
 | Packages for other applications | Done, not published | `build/packages.mjs`, `examples/react-app/`, `tests/packages/`; numbers in [development/packages.md](development/packages.md). A release waits for the owner |
 | Guides in Arabic and English | Done | 14 in `docs/guides/`; `tests/guides`, `tests/packages/csharp.mjs`. The site of the library reads them through `docs/library/site/guides/guides.mjs` |
-| `README`, `CONTRIBUTING`, `CHANGELOG`, `SECURITY` | Done | **Missing:** a private way to report a security problem, see [OWNER-BLOCKERS.md](OWNER-BLOCKERS.md) |
+| `README`, `CONTRIBUTING`, `CHANGELOG`, `SECURITY` | Done | Reports of security problems go through GitHub's private vulnerability reporting, which the owner turned on on 2026-12-24 |
 
 ## Not real yet
 
