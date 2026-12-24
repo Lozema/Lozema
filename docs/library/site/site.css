@@ -361,6 +361,7 @@
 }
 .cov-filters > * {
   min-inline-size: 0;
+}
 
 .site-more + h3 {
   margin-block: var(--lozema-space-4) var(--lozema-space-2);
