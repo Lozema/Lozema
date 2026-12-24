@@ -179,6 +179,21 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
     await context.close();
   });
 
+  test('the name of an icon goes when the window gets another size, and never covers the button of the menu', async () => {
+    const { page, context } = await open(`open-${lang}-products`, 1100);
+    /* The drawer gives the focus back to the icon that opened it, and the keyboard shows its name. */
+    await button(page, w.people).press('Enter');
+    await page.keyboard.press('Escape');
+    const tip = page.locator('.lz-tip:popover-open');
+    await tip.waitFor();
+    expect(await tip.textContent()).toBe(w.people);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect.poll(() => tip.count()).toBe(0);
+    await menuButton(page).click();
+    expect(await page.locator('dialog.lz-drawer').getByRole('link', { name: w.orders }).isVisible()).toBe(true);
+    await context.close();
+  });
+
   test('in one list, every page can be reached with the menu closed, and each icon says its name', async () => {
     const { page, context } = await open(`list-${lang}-products`);
     const menu = page.getByRole('navigation', { name: w.main });
