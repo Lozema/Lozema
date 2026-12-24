@@ -10,7 +10,7 @@ Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 bui
 | --- | --- | --- |
 | Implemented | 65 | 78 |
 | Tested | 60 | 73 |
-| Merged | 10 | 78 |
+| Merged | 14 | 78 |
 | On staging | 10 | 63 |
 | Verified on staging | 0 | 63 |
 
@@ -130,8 +130,8 @@ Stream: Shell and page patterns. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-09.1** Working examples of the ten entries of the frame | Header, side menu, rail, phone menu, skip link, vertical tabs, user menu, language, theme, links | ✓ | ✓ | · | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
-| **DS-09.2** Notification center, C# form and field additions | Working examples, not sentences | ✓ | ✓ | · | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
+| **DS-09.1** Working examples of the ten entries of the frame | Header, side menu, rail, phone menu, skip link, vertical tabs, user menu, language, theme, links | ✓ | ✓ | ✓ | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
+| **DS-09.2** Notification center, C# form and field additions | Working examples, not sentences | ✓ | ✓ | ✓ | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
 
 - DS-09.1: A ready React component for the frame (LZ-NAV-01). Until then the page gives the React code to copy.
 
@@ -181,10 +181,8 @@ Stream: Shell and page patterns. Waits for: DS-04, DS-09.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-13.1** The 15 patterns LZ-ADM-01 to 15 | Live, with invented data, with anatomy, rights, states and code | ✓ | ✓ | · | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
-| **DS-13.2** Classic and tabbed records, split view, page and dialog | Each can be tried | ✓ | ✓ | · | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
-
-- DS-13.1: The tables move to the simple table of the library when it is merged.
+| **DS-13.1** The 15 patterns LZ-ADM-01 to 15 | Live, with invented data, with anatomy, rights, states and code | ✓ | ✓ | ✓ | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
+| **DS-13.2** Classic and tabbed records, split view, page and dialog | Each can be tried | ✓ | ✓ | ✓ | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
 
 ## DS-14 Search and discovery
 
