@@ -2,7 +2,7 @@
 
 Every page at https://staging.lozema.com, which asks for the password of the server first and then for the sign-in of the application. A test fails when a page is missing here (`StagingMapTests.cs`).
 
-**The right** says who may open a page. The invented people of the examples are `demo-manager`, `demo-editor` and `demo-viewer`; they exist on staging after `first-data`. An administrator opens everything.
+**The right** says who may open a page. The invented people of the examples are `demo-manager`, `demo-editor` and `demo-viewer`; they exist on staging after the invented data is added ([OWNER-BLOCKERS.md](OWNER-BLOCKERS.md)). An administrator opens everything.
 
 The component library and the theme editor stand beside the application, behind the same password of the server and without a sign-in:
 
