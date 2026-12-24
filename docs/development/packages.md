@@ -34,7 +34,7 @@ After gzip, without React unless it says so. The limits are in `tests/packages/s
 
 ## When the owner decides to release
 
-1. Reserve the organization `lozema` on npm. The names are free today, so until then somebody else could take them.
+1. The organization `lozema` on npm belongs to the owner since 2026-12-24, so nobody else can publish under `@lozema`. Whoever publishes needs a second factor there.
 2. Decide the first version, and set it in the three `package.json` files. They always have the same one.
 3. Take out `"private": true`, and the rule about it in `tests/packages/metadata.mjs`.
 4. Give the changelog the version and the date.
