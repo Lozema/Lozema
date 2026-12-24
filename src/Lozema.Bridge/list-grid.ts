@@ -1,5 +1,5 @@
-import { EntityGrid, type ListRequest, type ToolButton } from '@serenity-is/corelib';
-import type { Column, GridOptions } from '@serenity-is/sleekgrid';
+import { EntityGrid, omitAllGridPersistenceFlags, type GridPersistenceFlags, type ListRequest, type SettingStorage, type ToolButton } from '@serenity-is/corelib';
+import { FrozenLayout, type Column, type GridOptions } from '@serenity-is/sleekgrid';
 import { groupRows, type RowGroup } from './grid/groups.ts';
 
 /** Decided when the page opens: a phone that is turned keeps its cards. */
@@ -19,11 +19,19 @@ function scrollBar(): number {
   return width;
 }
 
+/** How a person arranged a list. The page keeps it, such as with the account. */
+export interface ListLayout {
+  /** What was kept last, or null for the usual look. */
+  content: string | null;
+  keep: (content: string | null) => void;
+}
+interface KeptLayout { columns?: unknown; cards?: boolean }
+
 /**
  * For the script of a page with a list: `import { ListGrid } from '@lozema/bridge/list-grid'`.
  * A grid whose search and filters stand above it in React. The page says what they mean for the list service.
  */
-export abstract class ListGrid<Item, Filters, Options extends { filters: Filters }> extends EntityGrid<Item, Options> {
+export abstract class ListGrid<Item, Filters, Options extends { filters: Filters; layout?: ListLayout | undefined }> extends EntityGrid<Item, Options> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.ListGrid');
 
   private groups: string[] = [];
@@ -43,6 +51,7 @@ export abstract class ListGrid<Item, Filters, Options extends { filters: Filters
     const lines = this.phoneLines().map(line => line.map(field => columns.find(column => column.field === field)!));
     const card: Column<Item> = { ...lines[0]![0]!, cssClass: 'lz-list-card', format: context => {
       const box = document.createElement('div');
+      box.className = 'lz-list-lines';
       for (const line of lines) {
         const row = document.createElement('div');
         for (const column of line) {
@@ -74,9 +83,36 @@ export abstract class ListGrid<Item, Filters, Options extends { filters: Filters
   }
   protected override getSlickOptions(): GridOptions {
     const options = super.getSlickOptions();
+    /* Only with this layout can a person pin columns. */
+    if (!isPhone && this.options.layout) return { ...options, layoutEngine: () => new FrozenLayout() };
     return isPhone ? { ...options, forceFitColumns: true, rowHeight: this.phoneLines().length * LINE + AROUND_LINES } : options;
   }
   get isPhone(): boolean { return isPhone; }
+
+  private get kept(): KeptLayout {
+    try { return JSON.parse(this.options.layout?.content ?? '') as KeptLayout; } catch { return {}; }
+  }
+  private keep(change: KeptLayout) {
+    const { layout } = this.options;
+    if (!layout) return;
+    const next = { ...this.kept, ...change };
+    layout.content = next.columns || next.cards ? JSON.stringify(next) : null;
+    layout.keep(layout.content);
+  }
+  /** With a `layout` the framework keeps which columns there are, in what order, how wide, and which ones are pinned. */
+  protected override gridPersistenceFlags(): GridPersistenceFlags { return { ...omitAllGridPersistenceFlags, columnVisibility: true, columnWidths: true, columnPinning: true, restoreOptions: { newVisibleColumns: true } }; }
+  protected override getPersistenceStorage(): SettingStorage {
+    if (isPhone || !this.options.layout) return null!;
+    return { getItem: () => JSON.stringify(this.kept.columns ?? null), setItem: (_, columns) => this.keep({ columns: JSON.parse(columns ?? 'null') as unknown }) };
+  }
+  /** Takes back what the person arranged. */
+  usualColumns() {
+    this.restoreSettingsFrom(this.initialSettings, { ...this.gridPersistenceFlags(), restoreOptions: { newVisibleColumns: false } });
+    this.keep({ columns: null });
+  }
+  /** Whether the person wants cards in place of the table, see `cardsOf` in `@lozema/bridge/list-parts`. */
+  get wantsCards(): boolean { return !isPhone && Boolean(this.kept.cards); }
+  keepCards(cards: boolean) { this.keep({ cards }); }
 
   /** The number of rows that the reader chose last, on this device and for every list. */
   protected override getViewOptions(): ReturnType<EntityGrid<Item>['getViewOptions']> {
@@ -98,7 +134,7 @@ export abstract class ListGrid<Item, Filters, Options extends { filters: Filters
   }
 
   /** The name under which conditions know what a column shows. */
-  protected conditionOf(field: string): string { return field; }
+  conditionOf(field: string): string { return field; }
   /** Tells the header of each column, now and each time that the framework draws it again. */
   hearHeaders(tell: (condition: string, header: HTMLElement) => void): () => void {
     const hear = (column: Column, header: HTMLElement) => { if (column.field) tell(this.conditionOf(column.field), header); };
