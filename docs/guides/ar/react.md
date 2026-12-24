@@ -20,6 +20,52 @@ export const Frame = ({ children }: { children: ReactNode }) => (
 
 يعرض `Toasts` الرسائل القصيرة ويخبر بها قارئات الشاشة. ضعه في الصفحة مرة واحدة.
 
+### المظهر والاتجاه أيضًا
+
+يأخذ `ThemeProvider` كل ما يأخذه `LozemaProvider`، ويكتب كذلك `lang` و`dir` والمظهر والكثافة على الصفحة. لا يحتاج تطبيق بلا خادم إلى غيره. ومع `part` يرسم صندوقًا بمظهر خاص به.
+
+```tsx
+import { ThemeProvider } from '@lozema/react/shell';
+import type { ReactNode } from 'react';
+
+export const Whole = ({ children }: { children: ReactNode }) => (
+  <ThemeProvider language="en" theme="device" density="compact">{children}</ThemeProvider>
+);
+```
+
+اكتب القيم نفسها في `index.html`، حتى لا تومض الصفحة قبل أن يبدأ React.
+
+## إطار التطبيق
+
+يرسم `AppShell` الشريط العلوي والقائمة الجانبية ودرج الهاتف والبحث السريع والإشعارات حول صفحاتك. ويسلّم `onNavigate` الرابط إلى مكتبة التنقل عندك.
+
+```tsx
+import { AppShell, type ShellSection } from '@lozema/react/shell';
+import type { ReactNode } from 'react';
+
+const menu: ShellSection[] = [
+  { id: 'start', icon: 'chart', pages: [{ id: 'dashboard', name: 'Dashboard', icon: 'chart', href: '/' }] },
+  { id: 'sales', title: 'Sales', icon: 'cart', pages: [{ id: 'orders', name: 'Orders', icon: 'cart', href: '/orders' }] },
+];
+
+export function Pages({ page, open, children }: { page: string; open: (href: string) => void; children: ReactNode }) {
+  return (
+    <AppShell
+      menu={menu}
+      current={page}
+      onNavigate={(href, event) => {
+        event.preventDefault();
+        open(href);
+      }}
+    >
+      {children}
+    </AppShell>
+  );
+}
+```
+
+ضعه مرة واحدة حول مكتبة التنقل. القائمة لا تحمي شيئًا: الخادم يفحص كل صفحة.
+
 ## خذ ما تحتاج إليه فقط
 
 المكونات الشائعة في `@lozema/react`. لكل مجموعة كبيرة ملف خاص، وبعضها يحتاج إلى ملف أنماط ثانٍ.
@@ -28,6 +74,9 @@ export const Frame = ({ children }: { children: ReactNode }) => (
 | --- | --- | --- |
 | `@lozema/react` | الأزرار والحقول والاختيارات والتواريخ والنوافذ والرسائل والتبويبات والنماذج | - |
 | `@lozema/react/content` | البطاقات والقوائم والأقسام القابلة للطي والنشاط | - |
+| `@lozema/react/shell` | إطار التطبيق والمظهر والروابط | - |
+| `@lozema/react/simple-table` | جدول وبطاقات وصفحات قائمة | `@lozema/core/simple-table.css` |
+| `@lozema/react/kanban` | بطاقات في أعمدة | `@lozema/core/kanban.css` |
 | `@lozema/react/charts` | رسوم الخطوط والأعمدة والأرقام الرئيسية | `@lozema/core/charts.css` |
 | `@lozema/react/advanced-forms` | الهاتف والوسوم والمنزلق واللون والأيقونة | `@lozema/core/advanced-forms.css` |
 | `@lozema/react/advanced-choices` | الاختيار من شجرة، وقائمتا النقل، وبناء المرشحات | `@lozema/core/advanced-forms.css` |
@@ -132,7 +181,7 @@ export function Cities({ rows }: { rows: City[] }) {
 }
 ```
 
-يقرأ الجدول اتجاه الصفحة عند إنشائه. غيّر `dir` على العنصر الجذر قبل أن تنشئه من جديد، لا داخل effect. يعرض [ProductGrid.tsx](../../../examples/react-app/src/ProductGrid.tsx) الترتيب والصيغ وتغيير اللغة.
+يقرأ الجدول اتجاه الصفحة عند إنشائه. يكتب `ThemeProvider` قيمة `dir` قبل أن تعمل effects التي داخله. ودونه غيّر `dir` على العنصر الجذر قبل أن تنشئ الجدول من جديد، لا داخل effect. يعرض [ProductGrid.tsx](../../../examples/react-app/src/ProductGrid.tsx) الترتيب والصيغ وتغيير اللغة.
 
 ## الرسم على الخادم
 

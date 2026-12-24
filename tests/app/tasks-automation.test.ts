@@ -25,7 +25,10 @@ test('a rule is written, tried, saved, runs, and is stopped and deleted', async 
   await dialog(page).getByLabel('1. Action').selectOption('comment');
   await dialog(page).getByLabel('Text of the comment').fill('Look at {title} first');
   await dialog(page).getByLabel('Task', { exact: true }).fill(mark);
-  await page.getByRole('option', { name: `Tried ${mark}` }).click();
+  await page.getByRole('option', { name: `Tried ${mark}` }).click().catch(async (error: Error) => {
+    const seen = await page.evaluate(() => ({ focus: document.activeElement?.outerHTML.slice(0, 200), lists: [...document.querySelectorAll('.lz-pop-list')].map(list => list.textContent), dialogs: [...document.querySelectorAll('dialog[open] h2')].map(title => title.textContent) }));
+    throw new Error(`The task was not offered. The page shows ${JSON.stringify(seen)}`, { cause: error });
+  });
   await dialog(page).getByRole('button', { name: 'Try the rule' }).click();
   await dialog(page).getByText('The conditions do not hold for this task').waitFor();
   await check(page, errors);

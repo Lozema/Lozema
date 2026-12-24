@@ -101,6 +101,18 @@ describe.each(LANGUAGES)('%s', lang => {
     await page.context().close();
   });
 
+  test('products: Shift with the arrows takes rows along', async () => {
+    const page = await open(browser, person, '/products');
+    await ready(page);
+    await page.locator('.slick-row .slick-cell[tabindex="0"]').focus();
+    await page.keyboard.press('Shift+ArrowDown');
+    await page.keyboard.press('Shift+ArrowDown');
+    await expect.poll(() => page.locator('.slick-row .select-item.checked').count()).toBe(3);
+    await page.keyboard.press('Shift+ArrowUp');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.closest('.slick-row')?.getAttribute('data-row'))).toBe('1');
+    await page.context().close();
+  });
+
   test('products: a right press offers what can be done with the row', async () => {
     const page = await open(browser, person, '/products');
     await ready(page);

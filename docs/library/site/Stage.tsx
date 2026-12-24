@@ -71,7 +71,7 @@ function Scene({ example: Drawn, ...rest }: { example: Example } & Parameters<Ex
 
 export function Stage({ data, example: Drawn }: { data: PartData; example: Example }) {
   const address = useSyncExternalStore(follow, settingsNow);
-  const { language, direction, theme, density, state, content, given, heard } = read(address, startOf('ar'));
+  const { language, direction, digits, theme, density, state, content, given, heard } = read(address, startOf('ar'));
   const place = useRef<HTMLDivElement>(null);
   /* One state alone, with what a person does to reach it. */
   const scene = new URLSearchParams(address).get('scene');
@@ -96,8 +96,9 @@ export function Stage({ data, example: Drawn }: { data: PartData; example: Examp
   useEffect(() => {
     if (place.current && !scene) force(place.current, state === 'hover' || state === 'focus' || state === 'pressed' ? state : null);
   });
-  /* The page around the frame shows the events and the data of the example. Alone in a window there is nobody to tell. */
-  useEffect(() => hear<ToFrame>(around, message => {
+  /* The page around the frame shows the events and the data of the example. Alone in a window there is nobody to tell.
+     In a layout effect: who sees the example can send at once, and nothing is lost. */
+  useLayoutEffect(() => hear<ToFrame>(around, message => {
     if (message.kind === 'tokens') showTokens(message.values);
     else if (place.current) perform(place.current, message.action);
   }), [place]);
@@ -113,7 +114,7 @@ export function Stage({ data, example: Drawn }: { data: PartData; example: Examp
     return () => document.removeEventListener('click', stay);
   }, []);
   return (
-    <LozemaProvider key={`${language} ${content}`} language={language} dates={dates}>
+    <LozemaProvider key={`${language} ${content}`} language={language} digits={digits} dates={dates}>
       <div ref={place} className="site-stage" data-whole={data.frame || undefined}>
         {alone ? <Scene example={alone} t={wordsFor(language, content)} values={valuesOf(data, {})} /> : <Try changes={changesOf(data, { given, state, content }, errorText(language))} events={reporter(data.controls ? 'events' : data.name, heard)}>
           <Drawn t={wordsFor(language, content)} values={valuesOf(data, given)} />

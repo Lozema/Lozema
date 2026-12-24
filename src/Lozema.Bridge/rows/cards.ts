@@ -15,6 +15,9 @@ interface CardsView {
   getItem(row: number): Item & { collapsed?: number | boolean; groupingKey?: string } | undefined;
   collapseGroup(key: string): void;
   expandGroup(key: string): void;
+  /** Without an address the rows come from the page. `totalCount` is there after the first answer. */
+  readonly url?: string;
+  getPagingInfo(): { loading?: boolean; totalCount?: number | null };
   readonly onDataLoaded: { subscribe(handler: () => void): void };
   readonly onRowsChanged: { subscribe(handler: () => void): void };
 }
@@ -111,12 +114,17 @@ export function cardsOf(list: List, { title, selection }: { title?: string; sele
     const focused = place.contains(document.activeElement) ? [...place.querySelectorAll(FOCUS)].indexOf(document.activeElement!) : -1;
     const rows = Array.from({ length: view.getLength() }, (_, row) => row).filter(row => !(DETAIL in view.getItem(row)!));
     place.replaceChildren(...rows.map(row => card(row, columns, own)));
-    if (!place.children.length) {
+    /* A list that waits for its answer or never got one is not empty. */
+    const { loading, totalCount } = view.getPagingInfo();
+    if (!place.children.length && !loading && (!view.url || totalCount != null)) {
       const nothing = document.createElement('li');
       nothing.className = 'lz-row-cards-group';
       nothing.textContent = w.empty;
       place.append(nothing);
     }
+    /* Without a box or a button in it the list itself takes the focus, so that the keys scroll it. */
+    if (place.querySelector(FOCUS)) place.removeAttribute('tabindex');
+    else place.tabIndex = 0;
     if (focused >= 0) place.querySelectorAll<HTMLElement>(FOCUS)[focused]?.focus({ preventScroll: true });
   };
   let isWaiting = false;

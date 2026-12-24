@@ -454,6 +454,11 @@
     rotate: 180deg;
   }
 }
+@media (min-width: 768px) {
+  .lz-phone-only {
+    display: none;
+  }
+}
 @media (max-width: 767px) {
   .lz-top {
     gap: 2px;

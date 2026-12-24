@@ -13,12 +13,13 @@
       "state": {
         "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
       "pull_requests": [
-        196
+        196,
+        197
       ],
       "evidence": [
         "docs/design-system/README.md, \"Since the last audit\""
@@ -34,12 +35,13 @@
       "state": {
         "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
       "pull_requests": [
-        196
+        196,
+        197
       ],
       "evidence": [
         "docs/design-system/README.md, \"Who builds what\""

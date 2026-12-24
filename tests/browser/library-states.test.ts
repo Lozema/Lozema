@@ -200,8 +200,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
         const frame = document.querySelector<HTMLIFrameElement>('[aria-labelledby="try"] iframe')!.contentWindow!;
         frame.postMessage(sent, location.origin);
       }, { 'lozema-library': { kind: 'tokens', values } });
-      /* The message is handled in a later turn. */
-      await page.evaluate(() => new Promise(done => setTimeout(done, 50)));
+      /* The message is handled in a later turn, which a busy machine may delay. The last value of a message tells that it was taken. */
+      await inside.locator(`html[style*="${Object.values(values).at(-1)!}"]`).waitFor({ state: 'attached' });
     };
     const value = (name: string) => inside.locator('html').evaluate((html, wanted) => (html as HTMLElement).style.getPropertyValue(wanted), name);
     await set({ '--lozema-accent': '#138296', '--lozema-radius-md': '0px' });

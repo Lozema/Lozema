@@ -1,6 +1,6 @@
 /* The generic board, LZ-LST-13. The board of the tasks is made of it. */
 export const groups = [
-  { id: 'kanban', area: 'content', order: 248, icon: 'cards', from: '@lozema/react/kanban', ar: 'لوحة كانبان', en: 'Kanban board', tests: ['kanban'], parts: [
+  { id: 'kanban', area: 'content', order: 248, icon: 'cards', from: '@lozema/react/kanban', ar: 'لوحة كانبان', en: 'Kanban board', tests: ['kanban', 'grid-themes'], parts: [
     { name: 'Kanban', ar: 'لوحة كانبان', en: 'Kanban board', use: { ar: 'سجلات من أي نوع كبطاقات في أعمدة، تُنقل بالسحب أو بلوحة المفاتيح أو من القائمة.', en: 'Records of any kind as cards in columns, moved by dragging, with the keyboard or from the menu.' },
       ids: 'LZ-LST-13', covers: ['LZ-LST-13'], words: 'board swimlanes wip drag cards trello لوحة سحب مسارات', frame: true, tall: true, uses: ['Badge', 'Button', 'EmptyState', 'MenuButton', 'TextInput'],
       controls: [

@@ -51,7 +51,7 @@ export function PasswordStrength({ value, rules, again }: { value: string; rules
             <li key={text} className={isMet ? 'lz-met' : undefined}>
               <Icon name={isMet ? 'check' : 'more'} />
               <span>
-                {text} <span className="lz-sr">({isMet ? texts.met : texts.notMet})</span>
+                {text.replace(/\d+/, digits => formatNumber(Number(digits), reader))} <span className="lz-sr">({isMet ? texts.met : texts.notMet})</span>
               </span>
             </li>
           );

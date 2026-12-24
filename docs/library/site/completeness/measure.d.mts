@@ -40,6 +40,8 @@ export interface LibraryPage {
   omitted: string[];
   tested: boolean;
   pictures: boolean;
+  /** A test checks its example, which fills the window, in every theme. */
+  themed?: boolean;
 }
 /** Values of a property that the page does not show. */
 export interface Unseen {

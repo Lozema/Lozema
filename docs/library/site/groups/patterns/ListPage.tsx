@@ -7,11 +7,13 @@ import { Pager, SimpleTable } from '@lozema/react/simple-table';
 import { useState } from 'react';
 import { allOrders, statuses, type Order } from './orders';
 import { PageState, type PatternProps } from './PageState';
+import { useNumber } from './words';
 
 const PAGE = 8;
 const statusKeys = Object.keys(statuses) as Order['status'][];
 
 export function ListPage({ t, state = 'ready' }: PatternProps) {
+  const number = useNumber();
   const reader = useReader();
   const [orders, setOrders] = useState(allOrders);
   /* Search, filter, order and page stand in the address. They are still there after a reload and after Back from a record. */
@@ -50,12 +52,12 @@ export function ListPage({ t, state = 'ready' }: PatternProps) {
       <PageHeader title={t('الطلبات', 'Orders')} actions={state === 'denied' ? undefined : add} />
       <PageState t={t} state={state} empty={<EmptyState kind="noData" title={t('لا طلبات بعد', 'No orders yet')} text={t('يظهر هنا كل طلب يصل من المتجر.', 'Every order from the store appears here.')} action={add} />}>
         <div className="pattern">
-          <FilterBar search={values.q} onSearch={q => set({ q, page: '1' })} placeholder={t('الرقم أو العميل', 'Number or customer')} count={count} onClear={clear} result={`${t('عدد الطلبات:', 'Orders:')} ${found.length}`}>
+          <FilterBar search={values.q} onSearch={q => set({ q, page: '1' })} placeholder={t('الرقم أو العميل', 'Number or customer')} count={count} onClear={clear} result={`${t('عدد الطلبات:', 'Orders:')} ${number(found.length)}`}>
             <Field label={t('الحالة', 'Status')}><Select value={values.status || null} onChange={status => set({ status: status ?? '', page: '1' })} placeholder={t('كل الحالات', 'Every status')} items={statusItems} /></Field>
           </FilterBar>
           {selected.size ? (
             <output className="pattern-row">
-              <span>{t('المحدد:', 'Selected:')} <bdi className="lz-num">{selected.size}</bdi></span>
+              <span>{t('المحدد:', 'Selected:')} <bdi className="lz-num">{number(selected.size)}</bdi></span>
               <Button size="sm" icon="download" onClick={() => showToast(t('بدأ التصدير', 'The export has started'))}>{t('تصدير', 'Export')}</Button>
               <Button size="sm" variant="danger" icon="trash" onClick={() => setAsking(true)}>{t('حذف', 'Delete')}</Button>
               <Button size="sm" variant="quiet" onClick={() => setSelected(new Set())}>{t('إلغاء التحديد', 'Clear selection')}</Button>
@@ -83,7 +85,7 @@ export function ListPage({ t, state = 'ready' }: PatternProps) {
       </Dialog>
       <ConfirmDialog open={isAsking} danger title={t('حذف الطلبات المحددة؟', 'Delete the selected orders?')} confirmText={t('حذف', 'Delete')} onCancel={() => setAsking(false)}
         onConfirm={() => { setOrders(orders.filter(({ id }) => !selected.has(id))); setSelected(new Set()); setAsking(false); showToast(t('حُذفت الطلبات', 'The orders are deleted')); }}>
-        {t('عدد الطلبات:', 'Orders:')} <bdi className="lz-num">{selected.size}</bdi>. {t('لا يمكن التراجع عن الحذف.', 'This cannot be undone.')}
+        {t('عدد الطلبات:', 'Orders:')} <bdi className="lz-num">{number(selected.size)}</bdi>. {t('لا يمكن التراجع عن الحذف.', 'This cannot be undone.')}
       </ConfirmDialog>
     </>
   );

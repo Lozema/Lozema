@@ -4,7 +4,7 @@
 
 ## ثلاثة أشياء معًا
 
-`lang` و`dir` و`language` في `LozemaProvider`. اضبط الثلاثة عندما يغيّر الشخص اللغة، وابدأ بـ `lang` و`dir`.
+`lang` و`dir` و`language` في `LozemaProvider`. اضبط الثلاثة عندما يغيّر الشخص اللغة، وابدأ بـ `lang` و`dir`. وفي تطبيق React يفعل [ThemeProvider](react.md) ذلك كله.
 
 ```tsx
 import { directionOf, type Language } from '@lozema/core';

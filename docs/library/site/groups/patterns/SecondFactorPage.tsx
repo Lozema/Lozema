@@ -3,13 +3,14 @@ import { Button, Callout, Checkbox, CodeInput, ConfirmDialog, CopyButton, Field,
 import { Card, StatusTracker } from '@lozema/react/content';
 import { useState } from 'react';
 import { PageState, type PatternProps } from './PageState';
-import { wait } from './words';
+import { useNumber, wait } from './words';
 
 /* The server makes the key and the codes. These are examples and open nothing. */
 const KEY = 'EXAM PLEK EYNO TREA L234';
 const CODES = ['1111-aaaa', '2222-bbbb', '3333-cccc', '4444-dddd', '5555-eeee', '6666-ffff', '7777-gggg', '8888-hhhh'];
 
 export function SecondFactorPage({ t, state = 'ready' }: PatternProps) {
+  const number = useNumber();
   const [step, setStep] = useState<'off' | 'key' | 'codes' | 'on'>('off');
   const [code, setCode] = useState('');
   const [problem, setProblem] = useState<string | undefined>();
@@ -65,7 +66,7 @@ export function SecondFactorPage({ t, state = 'ready' }: PatternProps) {
           ) : null}
           {step === 'on' ? (
             <Card title={t('التحقق بخطوتين مفعّل', 'Two-step verification is on')} footer={<div className="pattern-row"><Button onClick={() => { setKept(false); setStep('codes'); }}>{t('رموز استرداد جديدة', 'New recovery codes')}</Button><Button variant="danger" onClick={() => setAsking(true)}>{t('إيقاف', 'Turn off')}</Button></div>}>
-              {t('رموز الاسترداد الباقية:', 'Recovery codes left:')} <bdi className="lz-num">{CODES.length}</bdi>
+              {t('رموز الاسترداد الباقية:', 'Recovery codes left:')} <bdi className="lz-num">{number(CODES.length)}</bdi>
             </Card>
           ) : null}
         </div>

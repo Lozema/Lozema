@@ -243,6 +243,8 @@ test('each scale shows the same dates, and a phone gets the list', async () => {
 
   for (const width of [360, 430]) {
     const phone = await open(browser, 'app-ar', '/tasks/mine', { viewport: { width, height: 800 }, hasTouch: true });
+    /* Safari's engine reports a request as an error of the page when somebody leaves before its answer. */
+    await phone.waitForLoadState('networkidle');
     const errors = errorsOf(phone);
     await visit(phone, ProjectId);
     expect(await phone.locator('.gantt-bar').count()).toBe(0);

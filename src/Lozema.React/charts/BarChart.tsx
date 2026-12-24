@@ -7,7 +7,7 @@ import { ChartTable, useSaid } from './ChartTable';
 import { MOST_SERIES, useFills } from './marks';
 import { useWords } from './words';
 
-export interface BarChartProps extends Omit<ChartProps, 'time' | 'height'> {
+export interface BarChartProps extends Omit<ChartProps, 'time' | 'height' | 'target'> {
   /** The series of one category in one bar, with their sum at its end. Only for amounts that are not below zero. */
   stacked?: boolean | undefined;
 }

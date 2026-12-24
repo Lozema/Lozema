@@ -39,6 +39,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--lozema-space-2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 .lz-page-head h1 > .lz-badge {
   vertical-align: middle;

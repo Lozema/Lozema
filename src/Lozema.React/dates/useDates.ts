@@ -4,7 +4,7 @@ import { useDateSettings, useReader } from '../shared/reader';
 import type { Texts } from '../shared/texts';
 
 /** Why what was typed cannot be used. */
-export type DateProblem = 'notDate' | 'notTime' | 'outside' | 'incomplete' | 'endFirst' | 'tooLong' | 'skipped';
+export type DateProblem = 'notDate' | 'notTime' | 'outside' | 'closed' | 'incomplete' | 'endFirst' | 'tooLong' | 'skipped';
 /** Those that need words of their own, with a number or a choice in them. */
 type PlainProblem = Exclude<DateProblem, 'notTime' | 'incomplete' | 'tooLong'>;
 
@@ -37,7 +37,13 @@ export interface Limits {
   min?: string | undefined;
   max?: string | undefined;
 }
+export interface DayLimits extends Limits {
+  /** Days in between that cannot be chosen, such as holidays. A text says why; it is shown and read out. */
+  closed?: ((day: string) => string | boolean) | undefined;
+}
 export const isOutside = (value: string, { min, max }: Limits): boolean => (min !== undefined && value < min) || (max !== undefined && value > max);
+
+export const dayProblem = (day: string | null, limits: DayLimits) => (!day ? null : isOutside(day, limits) ? 'outside' : limits.closed?.(day) ? 'closed' : null);
 
 /** A typed value: what is shown, what it means, and what is wrong with it. The text stays as typed until the field is left. */
 export const useTyped = (value: string | null, show: (value: string) => string, read: (typed: string) => { value: string | null; problem: DateProblem | null }, onChange: (value: string | null, problem: DateProblem | null) => void) => {
@@ -69,23 +75,24 @@ export const useTyped = (value: string | null, show: (value: string) => string, 
 };
 
 export const readDate =
-  (limits: Limits) =>
+  (limits: DayLimits) =>
   (typed: string): { value: string | null; problem: DateProblem | null } => {
     const value = parseDate(typed);
     if (typed.trim() && !value) return { value: null, problem: 'notDate' };
-    return { value, problem: value && isOutside(value, limits) ? 'outside' : null };
+    return { value, problem: dayProblem(value, limits) };
   };
 
 const EXAMPLE = '2026-12-22';
-export const explainDate = (problem: PlainProblem | null, { min, max }: Limits, texts: Texts, reader: Reader): string | null => {
+export const explainDate = (problem: PlainProblem | null, { min, max, closed }: DayLimits, texts: Texts, reader: Reader, days: readonly (string | null)[] = []): string | null => {
   if (!problem) return null;
   if (problem === 'notDate') return texts.notDate.replace('#', formatDate(EXAMPLE, reader));
+  if (problem === 'closed') return days.map(day => day && closed?.(day)).find(why => typeof why === 'string') || texts.closed;
   if (problem !== 'outside') return texts[problem];
   const [from, to] = [min && formatDate(min, reader), max && formatDate(max, reader)];
   return from && to ? texts.dateBetween.replace('#', from).replace('#', to) : from ? texts.dateFrom.replace('#', from) : texts.dateUntil.replace('#', to ?? '');
 };
 
-export const useDateText = (value: string | null, limits: Limits, onChange: (value: string | null, problem: DateProblem | null) => void) => {
+export const useDateText = (value: string | null, limits: DayLimits, onChange: (value: string | null, problem: DateProblem | null) => void) => {
   const reader = useReader();
   return useTyped(value, date => formatDate(date, reader), readDate(limits), onChange);
 };

@@ -6,7 +6,7 @@ import { Accordion, Card, KeyValueList } from '@lozema/react/content';
 import { SimpleTable } from '@lozema/react/simple-table';
 import { useEffect, useRef, useState } from 'react';
 import { Moment, PageState, type PatternProps } from './PageState';
-import type { Both, Words } from './words';
+import { useNumber, type Both, type Words } from './words';
 
 interface Run { id: string; at: string; seconds: number; failed: boolean }
 interface Job { id: string; name: Both; every: Both; next: string; on: boolean; runs: readonly Run[] }
@@ -18,6 +18,7 @@ const jobs: readonly Job[] = [
 ];
 
 function JobCard({ t, job, mayRun }: { t: Words; job: Job; mayRun: boolean }) {
+  const number = useNumber();
   const [isOn, setOn] = useState(job.on);
   const [runs, setRuns] = useState(job.runs);
   const [progress, setProgress] = useState<number | null>(null);
@@ -56,7 +57,7 @@ function JobCard({ t, job, mayRun }: { t: Words; job: Job; mayRun: boolean }) {
           <SimpleTable label={`${t('آخر مرات', 'Last runs of')} ${name}`} rows={runs.toReversed().slice(0, 4)} rowId={({ id }) => id} rowName={({ at }) => at} columns={[
             { id: 'at', title: t('الوقت', 'Time'), cell: run => <Moment value={run.at} /> },
             { id: 'result', title: t('النتيجة', 'Result'), cell: run => <StatusDot tone={run.failed ? 'danger' : 'success'}>{resultOf(run)}</StatusDot> },
-            { id: 'seconds', title: t('المدة', 'Took'), number: true, cell: run => <><bdi className="lz-num">{run.seconds}</bdi> {t('ث', 's')}</> },
+            { id: 'seconds', title: t('المدة', 'Took'), number: true, cell: run => <><bdi className="lz-num">{number(run.seconds)}</bdi> {t('ث', 's')}</> },
           ]} />
         ) }]} />
       </div>

@@ -76,16 +76,17 @@ export const playServer = (orders: readonly Order[], state: State): (() => void)
   /* How often the list asks before its message is there depends on which of the two was ready first. */
   let fails = state === 'error';
   const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  const ending = new AbortController();
   window.fetch = async (address, options) => {
     const [, action] = /\/Library\/Order\/(\w+)$/.exec(String(address)) ?? [];
     if (!action) return real(address, options);
     if (document.querySelector('.lz-grid-problem:not([hidden])')) fails = false;
-    /* A question that was taken back ends at once with an error, as in the browser's own `fetch`. Without that the framework waits for ever, and its invisible layer over the page stops every click. */
+    /* A question that was taken back ends at once with an error, as in the browser's own `fetch`, and so does one that is open when the list goes. Without that the framework waits for ever, and its invisible layer over the page stops every click. */
     await new Promise<void>((done, fail) => {
-      const signal = options?.signal;
       const taken = () => fail(new DOMException('The question was taken back.', 'AbortError'));
-      if (signal?.aborted) return taken();
-      signal?.addEventListener('abort', taken, { once: true });
+      const signals = [ending.signal, ...(options?.signal ? [options.signal] : [])];
+      if (signals.some(one => one.aborted)) return taken();
+      for (const signal of signals) signal.addEventListener('abort', taken, { once: true });
       if (state !== 'loading') setTimeout(done, TAKES);
     });
     if (fails) {
@@ -99,6 +100,7 @@ export const playServer = (orders: readonly Order[], state: State): (() => void)
   };
   return () => {
     window.fetch = real;
+    ending.abort();
     /* A list that goes takes its last question back, and that is reported a moment later. */
     setTimeout(() => window.removeEventListener('unhandledrejection', hush), 0);
   };

@@ -14,6 +14,7 @@ const records = [
 
 function Summary({ t }: { t: Parameters<Example>[0] }) {
   const [layout, setLayout] = useState<PivotLayout>({ rows: ['status', 'city'], column: 'payment', measure: 'total' });
+  const [opened, setOpened] = useState('');
   const fields: PivotField[] = [
     { id: 'status', title: t('الحالة', 'Status'), kind: 'group', options: [{ value: 'new', text: t('جديد', 'New') }, { value: 'work', text: t('قيد التنفيذ', 'In progress') }, { value: 'done', text: t('مكتمل', 'Done') }] },
     { id: 'payment', title: t('الدفع', 'Payment'), kind: 'group', options: [{ value: 'cash', text: t('نقدًا', 'Cash') }, { value: 'card', text: t('بطاقة', 'Card') }, { value: 'bank', text: t('تحويل بنكي', 'Bank transfer') }] },
@@ -24,7 +25,8 @@ function Summary({ t }: { t: Parameters<Example>[0] }) {
   return (
     <>
       <h1>{t('ملخص الطلبات', 'Summary of orders')}</h1>
-      <PivotTable label={t('ملخص الطلبات', 'Summary of orders')} records={records} fields={fields} value={layout} onChange={setLayout} />
+      <PivotTable label={t('ملخص الطلبات', 'Summary of orders')} records={records} fields={fields} value={layout} onChange={setLayout} onOpen={(found, place) => setOpened(JSON.stringify([found.length, place]))} />
+      <output className="lz-sr" data-test="opened">{opened}</output>
     </>
   );
 }

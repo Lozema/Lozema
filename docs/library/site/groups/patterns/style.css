@@ -52,6 +52,10 @@
 .pattern-rights [aria-level='1'] > :first-child { font-weight: 600; }
 .pattern-rights [aria-level='2'] > :first-child { padding-inline-start: var(--lozema-space-8); }
 .pattern-rights code { white-space: normal; }
+@media (max-width: 767px) {
+  .pattern-rights { table-layout: fixed; }
+  .pattern-rights :is(.lz-badge, .lz-btn) { block-size: auto; white-space: normal; }
+}
 .pattern-rights tbody tr:focus-visible { outline-offset: -2px; }
 
 /* Background jobs. */

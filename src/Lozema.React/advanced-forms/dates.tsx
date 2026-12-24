@@ -19,11 +19,13 @@ export interface MultiDatePickerProps {
   onChange: (value: string[]) => void;
   min?: string | undefined;
   max?: string | undefined;
+  /** Days in between that cannot be chosen. A text says why; it is shown and read out. */
+  closed?: ((day: string) => string | boolean) | undefined;
   disabled?: boolean | undefined;
 }
 
 /** Several separate days, such as holidays. The calendar stays open; a second press takes a day back. */
-export function MultiDatePicker({ value, onChange, min, max, disabled }: MultiDatePickerProps) {
+export function MultiDatePicker({ value, onChange, min, max, closed, disabled }: MultiDatePickerProps) {
   const words = useWords();
   const reader = useReader();
   const named = useNamed();
@@ -31,7 +33,7 @@ export function MultiDatePicker({ value, onChange, min, max, disabled }: MultiDa
   return (
     <div className="lz-dates">
       <PopoverButton {...named} icon="calendar" label={value.length ? formatCount(value.length, dayCount, reader) : words.chooseDays} heading={words.chooseDays} disabled={disabled}>
-        <Calendar value={null} days={value} min={min} max={max} onChange={toggle} />
+        <Calendar value={null} days={value} min={min} max={max} closed={closed} onChange={toggle} />
       </PopoverButton>
       {value.length ? <Tags label={words.days} items={value.map(day => ({ value: day, text: formatLongDate(day, reader) }))} onRemove={disabled ? undefined : toggle} /> : null}
     </div>

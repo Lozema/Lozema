@@ -71,6 +71,7 @@ function Side({ title, items, picked, onPick, onMove, query, onQuery, find, disa
 
 /** Chooses many items by moving them from one list to the other. Both lists can be searched. Put it in a `Field` with `group`. */
 export function TransferList({ items, value, onChange, labels, disabled = false }: TransferListProps) {
+  const reader = useReader();
   const words = useWords();
   const [picked, setPicked] = useState<{ available: string[]; chosen: string[] }>({ available: [], chosen: [] });
   const [query, setQuery] = useState({ available: '', chosen: '' });
@@ -85,7 +86,7 @@ export function TransferList({ items, value, onChange, labels, disabled = false 
     onChange(items.filter(item => (from === 'available' ? value.includes(item.value) || moved.includes(item.value) : value.includes(item.value) && !moved.includes(item.value))).map(item => item.value));
     setPicked({ available: marks('available').filter(mark => !moved.includes(mark)), chosen: marks('chosen').filter(mark => !moved.includes(mark)) });
     const texts = items.filter(item => moved.includes(item.value)).map(item => item.text);
-    announce((from === 'available' ? words.added : words.removed).replace('#', texts.length > 5 ? String(texts.length) : texts.join('، ')));
+    announce((from === 'available' ? words.added : words.removed).replace('#', texts.length > 5 ? formatNumber(texts.length, reader) : texts.join('، ')));
   };
   const movable = (side: 'available' | 'chosen') => shownOf(lists[side], query[side]).filter(item => !item.disabled).map(item => item.value);
   /* The button stays reachable when nothing is left to move, so the focus is not lost. */

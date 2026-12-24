@@ -324,11 +324,11 @@ group('theme editor, all values', () => {
     await page.close();
   });
 
-  test('one color for the brand gives a whole palette that is easy to read, and the colors of the states stay', async () => {
+  test.each(MODES)('one color for the brand gives a whole palette that is easy to read, and the colors of the states stay, %s', async mode => {
     const page = await open();
-    /* The colors are the point here. With every component beside them each of the 72 steps would draw all of those anew. */
+    /* The colors are the point here. With every component beside them each step would draw all of those anew. */
     await page.getByLabel('Page to show').selectOption('Button');
-    for (const mode of MODES) for (const brand of ['#7a3db8', '#f2c200', '#0a5c2e']) {
+    for (const brand of ['#7a3db8', '#f2c200', '#0a5c2e']) {
       await page.getByLabel('Start from').selectOption(mode);
       const before = await page.evaluate(() => getComputedStyle(document.querySelector('.te-scope')!).getPropertyValue('--lozema-danger-text'));
       await page.locator('.te-brand input').fill(brand);
