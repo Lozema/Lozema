@@ -8,8 +8,10 @@ import { createRoot, type Root } from 'react-dom/client';
 
 export const say = (key: string): string => localText(key);
 
-const lang = document.documentElement.lang;
-export const reader: Reader = { language: isLanguage(lang) ? lang : 'ar' };
+const { lang, dataset } = document.documentElement;
+export const reader: Reader = { language: isLanguage(lang) ? lang : 'ar', digits: dataset['digits'] === 'arab' ? 'arab' : 'latn' };
+/* The framework writes the numbers of its pager itself. */
+if (reader.digits === 'arab') void import('@lozema/bridge/pager-digits').then(({ pagersInArabic }) => pagersInArabic());
 /** The zone of the device. Every time and every day of the page is in it. */
 export const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 

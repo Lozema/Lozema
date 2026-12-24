@@ -52,15 +52,15 @@ export const usage = {
   GridTotals: list({
     when: ['حين يهم المجموع بقدر السجلات: مبالغ الطلبات أو كميات المخزون.', 'When the sum matters as much as the records: amounts of orders, quantities in stock.'],
     not: ['لتلخيص على بعدين استخدم `PivotTable`. ولرقم واحد يتابعه القارئ `KpiTile`.', 'To summarize along two dimensions use `PivotTable`. For one figure to follow use `KpiTile`.'],
-    anatomy: [['label', 'ما يشمله المجموع. يقف تحت أول عمود بلا مجموع.', 'What the total covers. It stands below the first column without one.'], ['cells', 'المجموع تحت عموده، ويتحرك معه.', 'The total below its column. It moves with the column.'], ['group', 'مجموع المجموعة في سطرها.', 'The total of a group in its line.']],
-    keys: [tab, sort, ['↓', 'من آخر صف إلى الإجمالي تحته، حين تتنقل الأسهم بين الخلايا.', 'From the last row to the total below it, when the arrows go from cell to cell.'], ['↑', 'يعود من الإجمالي إلى آخر صف.', 'Goes back from the total to the last row.']],
+    anatomy: [['label', 'ما يشمله المجموع. يقف تحت أول عمود بلا مجموع.', 'What the total covers. It stands below the first column without one.'], ['cells', 'المجموع تحت عموده، ويتحرك معه.', 'The total below its column. It moves with the column.'], ['choice', 'اسم الرقم، ومنه يختار القارئ غيره: المتوسط أو العدد أو الأقل أو الأكبر أو معادلة.', 'The name of the number, and the way to another one: average, count, smallest, largest or a formula.'], ['group', 'مجموع المجموعة في سطرها.', 'The total of a group in its line.']],
+    keys: [tab, sort, ['↓', 'من آخر صف إلى الإجمالي تحته، حين تتنقل الأسهم بين الخلايا.', 'From the last row to the total below it, when the arrows go from cell to cell.'], ['↑', 'يعود من الإجمالي إلى آخر صف. وعلى اختيار الرقم تنتقل الأسهم بين ما يعرضه.', 'Goes back from the total to the last row. On the choice of a number the arrows go through what it offers.']],
     reader: ['يُقرأ ما يشمله المجموع قبل الرقم. وسطر المجموعة يقول اسمها وعددها ومجموعها.', 'What the total covers is read before the number. The line of a group says its name, its count and its total.'],
     arabic: ['يقف العنوان من اليمين، ويبقى المبلغ ورمز العملة بترتيبهما.', 'The label stands on the right. Amount and currency keep their order.'],
     responsive: ['على الهاتف يصير المجموع وعنوانه سطرًا واحدًا تحت البطاقات.', 'On a phone label and totals are one line below the cards.'],
     performance: ['مجموع كل النتائج يحسبه الخادم في طلب مستقل، فلا تنتظره الصفوف.', 'The server adds up all results in a request of its own, and the rows do not wait for it.'],
     right: [['اذكر ما يشمله: «إجمالي هذه الصفحة» أو «إجمالي كل النتائج».', 'Say what it covers: "Total of this page" or "Total of all results".']],
     wrong: [['لا تترك مجموعًا قديمًا فوق بحث جديد. إذا فشل الطلب فالفراغ أصدق.', 'Never leave an old total under a new search. When the request fails, nothing is more honest.']],
-    limits: [['مجموع المجموعة لصفوفها المحمَّلة في الصفحة.', 'The total of a group covers its rows on the loaded page.'], ['المجاميع جمعٌ فقط. المتوسط والأقل والأكثر ليست جاهزة.', 'Totals are sums. Average, least and most are not ready-made.']],
+    limits: [['مجموع المجموعة لصفوفها المحمَّلة في الصفحة.', 'The total of a group covers its rows on the loaded page.'], ['الخلايا الفارغة لا تدخل في المتوسط ولا في العدد.', 'Empty cells count neither for an average nor for a count.'], ['المعادلة يكتبها المطوّر، والقارئ يختار منها.', 'A formula is written by the developer, and the reader chooses among them.']],
     near: 'DataGrid PivotTable GroupingBar', omit: { ...noProperties, ...noMethods },
   }),
   GridDetails: list({

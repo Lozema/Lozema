@@ -96,6 +96,20 @@ The number of rows on a page is kept on the device, for every list. The lists of
 - `showTotals(list, { label, columns, read })` writes totals below a list with `showFooterRow: true`. The label says whether they cover the page or all results; `read` asks the server for those of all results. `withTotals(text, rows, totals)` puts sums behind the title of a group.
 - `shownRows(list)` gives the visible columns and the rows of the page, for `ExportDialog`.
 
+`@lozema/bridge/list-summaries` writes more than sums below a list and with its groups: average, count, smallest, largest, and own formulas from any columns. Where a column offers several, the person chooses, and `ListGrid` keeps the choice with the arrangement of the columns. Empty cells count for nothing, dates have a first and a last, and sums are exact to the last decimal place.
+
+```ts
+import { ratio, showSummaries, SUMMARY_ROW } from '@lozema/bridge/list-summaries';
+
+/* In getSlickOptions(): { ...super.getSlickOptions(), ...SUMMARY_ROW } */
+showSummaries(list, {
+  label: 'This page', choose: column => `Number below ${column}`, chosen: list.wantedSummaries, onChoose: chosen => list.keepSummaries(chosen),
+  columns: { Total: { sum: { name: 'Sum', of: 'sum' }, average: { name: 'Average', of: 'average' }, perItem: { name: 'Per item', of: get => ratio(get('sum', 'Total'), get('sum', 'LineCount')) } } },
+});
+```
+
+A reader of Arabic can choose Arabic digits: write `data-digits="arab"` on `<html>`, give `LozemaProvider` the same `digits`, and format cells with that reader. The framework writes the numbers of its pager itself; `pagersInArabic()` of `@lozema/bridge/pager-digits` shows them in Arabic digits and lets a page number be typed in either. Values, requests and files keep the plain numbers.
+
 `@lozema/bridge/list-keys` is for lists with `enableCellNavigation: true`: with `chooseWithArrows(list, selection)` Shift and the arrows take the rows along, and with `reachTotals(list)` the arrow down goes from the last row to the totals.
 
 ```ts

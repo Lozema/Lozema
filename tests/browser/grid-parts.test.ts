@@ -16,7 +16,7 @@ const onPage = { name: 'framework', setup(to: any) {
   to.onResolve({ filter: /^@serenity-is\// }, ({ path: name }: { path: string }) => ({ path: name, namespace: 'global' }));
   to.onLoad({ filter: /.*/, namespace: 'global' }, ({ path: name }: { path: string }) => ({ contents: `module.exports = ${name.endsWith('sleekgrid') ? 'Slick' : 'Serenity'}`, loader: 'js' }));
 } };
-const entry = `export * from './src/Lozema.Bridge/list-parts.ts'; export * from './src/Lozema.Bridge/list-keys.ts'; export { ListGrid } from './src/Lozema.Bridge/list-grid.ts'; export { groupRows } from './src/Lozema.Bridge/grid/groups.ts'; export { GridRowSelectionMixin } from '@serenity-is/corelib';`;
+const entry = `export * from './src/Lozema.Bridge/list-parts.ts'; export * from './src/Lozema.Bridge/list-keys.ts'; export * from './src/Lozema.Bridge/list-summaries.ts'; export { ListGrid } from './src/Lozema.Bridge/list-grid.ts'; export { groupRows } from './src/Lozema.Bridge/grid/groups.ts'; export { GridRowSelectionMixin } from '@serenity-is/corelib';`;
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 let script: string;
@@ -440,6 +440,56 @@ both('totals, %s', lang => {
     is(await at()).toEqual(['total', '2100']);
     await page.keyboard.press('ArrowUp');
     is(await at()).toEqual(['19', '200']);
+  });
+
+  test('can be an average, a count, the smallest, the largest or an own formula, and the choice is kept', async ({ expect: is }) => {
+    const summaries = (page: Page, read = false) => page.evaluate(fromServer => {
+      const w = window as unknown as Record<string, any>;
+      const { parts, list } = w;
+      parts.showSummaries(list, {
+        label: 'This page', choose: (column: string) => `Number of ${column}`, chosen: list.wantedSummaries, onChoose: (next: object) => list.keepSummaries(next),
+        columns: {
+          code: { count: { name: 'Count', of: 'count' } },
+          total: {
+            sum: { name: 'Sum', of: 'sum' }, average: { name: 'Average', of: 'average' }, min: { name: 'Smallest', of: 'min' }, max: { name: 'Largest', of: 'max' },
+            own: { name: 'Average with tax', of: (figure: any) => figure('sum', 'total') * 1.15 / figure('count', 'code'), format: (value: number) => value.toFixed(2) },
+          },
+        },
+        ...(fromServer ? { read: async () => ({ total: { sum: 18300, average: 305, min: null } }) } : {}),
+      });
+      parts.reachTotals(list);
+    }, read);
+    const { page } = await open({ lang, footer: true, keys: true, details: true });
+    await summaries(page);
+    const choice = page.locator('.slick-footerrow-column select');
+    await choice.waitFor();
+    /* The arrow scrolls nothing away, and what is open below a row is not counted. */
+    await page.locator('button.lz-detail-toggle').first().click();
+    await page.getByText('Lines of LZ-1').waitFor();
+    const footer = () => page.locator('.lz-summary').evaluateAll(all => all.map(one => [one.querySelector('select')?.selectedOptions[0]!.text ?? '', one.querySelector('strong')!.textContent, one.childElementCount]));
+    is(await footer()).toEqual([['', '20', 2], ['Sum', '2100', 2]]);
+    is(await choice.getAttribute('aria-label')).toBe('Number of Name of total');
+    const seen: unknown[] = [];
+    for (const key of ['average', 'min', 'max', 'own']) { await choice.selectOption(key); seen.push(await page.locator('.lz-summary strong').last().textContent()); }
+    is(seen).toEqual(['105', '10', '200', '120.75']);
+    await page.evaluate(() => { dispatchEvent(new Event('beforeprint')); });
+    is(await page.locator('.lz-print-table tfoot').evaluate(foot => [foot.querySelector('select')!.selectedOptions[0]!.text, foot.querySelectorAll('strong')[1]!.textContent])).toEqual(['Average with tax', '120.75']);
+    await page.evaluate(() => { dispatchEvent(new Event('afterprint')); });
+    /* The arrows of the list leave those of the choice alone. */
+    await choice.focus();
+    await page.keyboard.press('ArrowUp');
+    is([await choice.inputValue(), await page.evaluate(() => document.activeElement!.tagName)]).toEqual(['max', 'SELECT']);
+    is(await violations(page)).toEqual([]);
+    await get(page, 'list.view.setPagingOptions({ page: 2 })');
+    await is.poll(async () => (await footer()).at(-1)).toEqual(['Largest', '400', 2]);
+
+    const { page: next } = await open({ lang, footer: true, keys: true, content: await get<string>(page, 'kept.at(-1)') });
+    await summaries(next, true);
+    /* The server did not say what the largest is. Nothing is more honest than a sum in its place. */
+    await next.locator('.lz-summary select').waitFor();
+    is(await next.locator('.lz-summary').evaluateAll(all => all.map(one => [one.querySelector('select')?.value, one.querySelector('strong')!.textContent]))).toEqual([[undefined, '–'], ['max', '–']]);
+    await next.locator('.lz-summary select').selectOption('average');
+    is(await next.locator('.lz-summary strong').last().textContent()).toBe('305');
   });
 
   test('in the line of a group are those of its loaded rows', async ({ expect: is }) => {

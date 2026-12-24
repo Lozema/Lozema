@@ -323,6 +323,19 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** one button with a menu of the two ends. It is narrower and costs one press more.
 - **Pull request:** the one of the branch `feature/grid-phase-2`
 
+### 43. Numbers below the columns
+
+- **Where:** https://staging.lozema.com/orders, below the number of products and the total
+- **Question:** is a row of two lines, the name of the number above it, the right place for sum, average, smallest and largest?
+- **Built meanwhile:** the name is also the way to another number, and the choice is kept for the person. In one line the two did not fit most columns.
+- **Other way:** the sum alone in one line, as before, and the other numbers behind a button above the list.
+
+### 44. Latin or Arabic digits
+
+- **Where:** https://staging.lozema.com/account/appearance, the choice "Digits"
+- **Question:** should Arabic pages start with Latin digits, as now, or with Arabic ones?
+- **Built meanwhile:** Latin digits stay the default. Whoever chooses Arabic ones sees them in lists, sums, pagers, forms, charts and dates. Codes, order numbers, sentences with a fixed number such as "7 days", and exported files keep Latin digits.
+
 ## Decided
 
 No entry yet.

@@ -6,6 +6,15 @@ namespace Lozema.Admin.Host;
 
 public static partial class ShellLook
 {
+    /// <summary>A whole number in the digits that the person reads. English always shows Latin ones.</summary>
+    public static string Number(int value, string? digits)
+    {
+        var latin = value.ToString("N0", CultureInfo.InvariantCulture);
+        return digits == Appearance.ArabicDigits && CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar"
+            ? string.Concat(latin.Select(one => char.IsAsciiDigit(one) ? (char)('\u0660' + (one - '0')) : one == ',' ? '\u066C' : one))
+            : latin;
+    }
+
     /// <summary>The theme as the script of the frame keeps it on the device: the id, and what takes its place.</summary>
     public static string ThemeChoice(Appearance look)
     {

@@ -1,12 +1,13 @@
 /** @jsxImportSource react */
 /* What stands around the lists of these pages: search, columns, cards, the file, the chosen rows. An application writes the same around its own list. */
+import { pagersInArabic } from '@lozema/bridge/pager-digits';
 import { arrangeColumns, arrangedColumns, cardsOf, hearRowMenu, shownRows, tellProblem, widenColumn, type RowPress } from '@lozema/bridge/list-parts';
-import { Button, EmptyState, Field, FilterBar, Select, showToast, Skeleton } from '@lozema/react';
+import { Button, EmptyState, Field, FilterBar, Select, showToast, Skeleton, useReader } from '@lozema/react';
 import { ChosenBar, ChosenProblems, ColumnChooser, ExportButton, RowMenu, ViewSwitch, type ChosenProblem } from '@lozema/react/grid-panels';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Values } from '../../samples';
 import type { CategoriesGrid, Category, Filters, OrdersGrid, Product, ProductsGrid, Words } from './grids';
-import { ordersOf, playServer, type Language, type Order, type State, type Status } from './server';
+import { ordersOf, playServer, type Order, type State, type Status } from './server';
 
 const NO_FILTERS: Filters = { q: '', status: null };
 const statusItems = (t: Words) => [['new', t('جديد', 'New')], ['sent', t('مشحون', 'Shipped')], ['late', t('متأخر', 'Late')], ['done', t('مكتمل', 'Completed')]].map(([value, text]) => ({ value: value!, text: text! }));
@@ -85,15 +86,15 @@ function Chosen({ list, chosen: { count, onPage }, t }: { list: OrdersGrid; chos
 
 /** The files of the lists need the framework, which stands only in the frame of an example. */
 const framework = () => import('./grids');
-const languageOf = (t: Words) => t('ar', 'en') as Language;
 
 /** A list of orders with everything around it. `values` are the controls of its page. */
 export function Orders({ t, values, isEndless = false }: { t: Words; values: Values; isEndless?: boolean }) {
   /* Another choice makes another list. */
-  return <OrdersList key={JSON.stringify(values)} t={t} values={values} isEndless={isEndless} />;
+  return <OrdersList key={useReader().digits + JSON.stringify(values)} t={t} values={values} isEndless={isEndless} />;
 }
 function OrdersList({ t, values, isEndless }: { t: Words; values: Values; isEndless: boolean }) {
   const place = useRef<HTMLDivElement>(null);
+  const reader = useReader();
   const [list, setList] = useState<OrdersGrid | null>(null);
   /* The rows are there a moment before the page is drawn again, and a person can already type. */
   const made = useRef<OrdersGrid | null>(null);
@@ -101,19 +102,21 @@ function OrdersList({ t, values, isEndless }: { t: Words; values: Values; isEndl
   const [chosen, setChosen] = useState({ count: 0, onPage: 0 });
   const [isEmpty, setEmpty] = useState(false);
   const start = useEffectEvent((lists: typeof import('./grids'), element: HTMLElement) => {
-    const language = languageOf(t);
     lists.pagerWords(t);
     /* The rows of a table have a density of their own, for the whole page. */
     document.documentElement.dataset['gridDensity'] = String(values['density'] ?? 'compact');
-    const orders = ordersOf(Number(values['rows'] ?? 200), language);
+    /* The list tells it with the numbers that it writes itself, as the server of an application does. */
+    document.documentElement.dataset['digits'] = reader.digits;
+    const orders = ordersOf(Number(values['rows'] ?? 200), reader.language);
     const state = values['state'] as State | 'noResults' | undefined ?? 'ready';
     const stop = playServer(orders, state === 'noResults' ? 'ready' : state);
     const grid = new lists.OrdersGrid({
-      element, t, language, filters, isEndless, local: values['data'] === 'local' ? (state === 'empty' ? [] : orders) : undefined,
-      hasBoxes: Boolean(values['boxes']), hasDetails: Boolean(values['details']), isGrouped: Boolean(values['groups']), hasKeys: Boolean(values['cells']), totals: (values['totals'] ?? 'none') as 'none',
+      element, t, reader, filters, isEndless, local: values['data'] === 'local' ? (state === 'empty' ? [] : orders) : undefined,
+      hasBoxes: Boolean(values['boxes']), hasDetails: Boolean(values['details']), isGrouped: Boolean(values['groups']), hasKeys: Boolean(values['cells']), totals: (values['totals'] ?? 'none') as 'none', hasSummaries: Boolean(values['summaries']),
       layout: { content: kept.content, keep: content => { kept.content = content; } }, onChosen: setChosen,
     });
     grid.view.onDataLoaded.subscribe(() => setEmpty(grid.view.getPagingInfo().totalCount === 0));
+    if (reader.language === 'ar' && reader.digits === 'arab') pagersInArabic(element);
     made.current = grid;
     setList(grid);
     return () => { grid.destroy(); stop(); };
@@ -162,9 +165,10 @@ function useList<List extends { destroy: () => void }>(make: (made: typeof impor
 const productsOf = (t: Words): Product[] => [t('مصباح مكتب', 'Desk lamp'), t('كرسي قابل للطي', 'Folding chair'), t('رف خشبي', 'Wooden shelf'), t('سجادة', 'Carpet'), t('طاولة جانبية', 'Side table'), t('خزانة ملابس', 'Wardrobe')].map((name, at) => ({ id: at + 1, code: `LZ-${at + 101}`, name, price: 120 + at * 85.5, stock: at * 7, status: at % 3 === 2 ? 'draft' : 'active', date: `2026-12-${String(at + 10)}` }));
 
 /* Another choice makes another list. */
-export const Prices = (props: { t: Words; values: Values }) => <PricesList key={JSON.stringify(props.values)} {...props} />;
+export const Prices = (props: { t: Words; values: Values }) => <PricesList key={useReader().digits + JSON.stringify(props.values)} {...props} />;
 function PricesList({ t, values }: { t: Words; values: Values }) {
-  const place = useList<ProductsGrid>((made, element) => new made.ProductsGrid({ element, t, language: languageOf(t), products: productsOf(t), isLocked: Boolean(values['locked']), hasFailure: values['answer'] === 'failure' }));
+  const reader = useReader();
+  const place = useList<ProductsGrid>((made, element) => new made.ProductsGrid({ element, t, reader, products: productsOf(t), isLocked: Boolean(values['locked']), hasFailure: values['answer'] === 'failure' }));
   return <div className="grid-demo"><h1 className="lz-sr">{t('المنتجات', 'Products')}</h1><div ref={place} className="grid-demo-list" /></div>;
 }
 
@@ -179,8 +183,9 @@ const categoriesOf = (t: Words): Category[] => [
   { id: 8, parent: 6, name: t('مصابيح السقف', 'Ceiling lamps'), products: 55 },
   { id: 9, name: t('السجاد', 'Carpets'), products: 18 },
 ];
-export const Categories = (props: { t: Words; values: Values }) => <CategoriesList key={JSON.stringify(props.values)} {...props} />;
+export const Categories = (props: { t: Words; values: Values }) => <CategoriesList key={useReader().digits + JSON.stringify(props.values)} {...props} />;
 function CategoriesList({ t, values }: { t: Words; values: Values }) {
-  const place = useList<CategoriesGrid>((made, element) => new made.CategoriesGrid({ element, t, language: languageOf(t), categories: categoriesOf(t), isClosed: Boolean(values['closed']), hasKeys: Boolean(values['cells']) }));
+  const reader = useReader();
+  const place = useList<CategoriesGrid>((made, element) => new made.CategoriesGrid({ element, t, reader, categories: categoriesOf(t), isClosed: Boolean(values['closed']), hasKeys: Boolean(values['cells']) }));
   return <div className="grid-demo"><h1 className="lz-sr">{t('التصنيفات', 'Categories')}</h1><div ref={place} className="grid-demo-list" /></div>;
 }

@@ -22,5 +22,5 @@ for (const button of document.querySelectorAll('[data-copy]')) {
 }
 
 /* The server knows only UTC. The day and the hour of the reader follow the same order. */
-const clock = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const clock = new Intl.DateTimeFormat(`en-GB-u-nu-${document.documentElement.dataset.digits ?? 'latn'}`, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 for (const time of document.querySelectorAll('time[data-local]')) time.textContent = clock.format(new Date(time.dateTime)).replace(',', '');

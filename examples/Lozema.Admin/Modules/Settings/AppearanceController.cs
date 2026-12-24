@@ -38,6 +38,10 @@ public static class SettingsTexts
     public static readonly LocalText RecordLayoutHelp = "شكل صفحة المنتج: أقسام في تبويبات، أو كل الأقسام في صفحة واحدة.";
     public static readonly LocalText Tabbed = "تبويبات";
     public static readonly LocalText Classic = "كلاسيكي";
+    public static readonly LocalText Digits = "الأرقام";
+    public static readonly LocalText DigitsHelp = "شكل الأعداد والمبالغ والتواريخ في الواجهة العربية. القيم نفسها لا تتغير، والرموز والملفات المصدَّرة تبقى كما هي.";
+    public static readonly LocalText DigitsLatin = "أرقام لاتينية";
+    public static readonly LocalText DigitsArabic = "أرقام عربية";
     public static readonly LocalText Save = "حفظ";
     public static readonly LocalText Saved = "تم الحفظ.";
     public static readonly LocalText NotSaved = "لم يُحفظ الاختيار. تحقق من الاتصال ثم احفظ مرة أخرى.";

@@ -793,6 +793,10 @@
       "GridDensityHelp": "The height of the rows in every table. Compact shows more rows.",
       "Compact": "Compact",
       "Comfortable": "Comfortable",
+      "Digits": "Digits",
+      "DigitsHelp": "How numbers, amounts and dates look in the Arabic interface. The values never change, and codes and exported files stay as they are.",
+      "DigitsLatin": "Latin digits",
+      "DigitsArabic": "Arabic digits",
       "RecordLayout": "Layout of a record page",
       "RecordLayoutHelp": "The shape of the product page: sections in tabs, or every section on one page.",
       "Tabbed": "Tabbed",
@@ -1243,6 +1247,14 @@
       "TooMany": "The list is longer than {0} records. Narrow the search or the period, then export.",
       "TooOften": "Too many exports in a short time. Wait a minute, then try again."
     },
+    "Totals": {
+      "All": "All results",
+      "Choose": "Number below {0}",
+      "Sum": "Sum",
+      "Average": "Average",
+      "Smallest": "Smallest",
+      "Largest": "Largest"
+    },
     "Products": {
       "Title": "Products",
       "Product": "Product",
@@ -1318,7 +1330,7 @@
       "NotSaved": "The status was not saved",
       "OpenPage": "Page of the order",
       "ShowLines": "Items of order {0}",
-      "AllResults": "Total of all results",
+      "PerItem": "Average per item",
       "Confirm": "Confirm order",
       "Ship": "Ship",
       "BackTo": "Back to: {0}",

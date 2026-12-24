@@ -380,13 +380,22 @@ public sealed class SalesTests(AdminServer server)
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
         var product = await ProductAsync(admin, await CategoryAsync(admin, "فئة المجموع"), "منتج المجموع");
-        foreach (var status in new[] { "new", "new", "done" })
-            await server.Database.ReadAsync<int>($"""UPDATE "Orders" SET "CustomerName" = 'أحمد المجموع', "Total" = 23.45, "Status" = '{status}' WHERE "OrderId" = {await OrderAsync("new", product)} RETURNING "OrderId" """);
+        foreach (var (status, total) in new[] { ("new", "23.40"), ("new", "23.50"), ("done", "23.45") })
+            await server.Database.ReadAsync<int>($"""UPDATE "Orders" SET "CustomerName" = 'أحمد المجموع', "Total" = {total}, "Status" = '{status}' WHERE "OrderId" = {await OrderAsync("new", product)} RETURNING "OrderId" """);
 
         Assert.Equal(70.35m, await SumAsync(new { ContainsText = "احمد المجموع" }));
         // The size of a page does not matter.
         Assert.Equal(46.90m, await SumAsync(new { ContainsText = "احمد المجموع", EqualityFilter = new { Status = "new" }, Skip = 1, Take = 1 }));
         Assert.Equal(0m, await SumAsync(new { ContainsText = "لا أحد بهذا الاسم" }));
+
+        // The database counts the other numbers, over the same orders, and nothing is not zero.
+        var own = (await AskAsync(admin, "Order/List", new { ContainsText = "احمد المجموع" })).GetProperty("Entities").EnumerateArray().Select(order => (Total: order.GetProperty("Total").GetDecimal(), Lines: order.GetProperty("LineCount").GetInt32())).ToList();
+        var figures = await AskAsync(admin, "Order/Sum", new { ContainsText = "احمد المجموع", Take = 1 });
+        decimal Figure(string name) => figures.GetProperty(name).GetDecimal();
+        Assert.Equal([own.Average(one => one.Total), own.Min(one => one.Total), own.Max(one => one.Total)], [Figure("Average"), Figure("Smallest"), Figure("Largest")]);
+        Assert.Equal([own.Sum(one => one.Lines), (decimal)own.Average(one => one.Lines), own.Min(one => one.Lines), own.Max(one => one.Lines)], [Figure("Lines"), Figure("AverageLines"), Figure("FewestLines"), Figure("MostLines")]);
+        var none = await AskAsync(admin, "Order/Sum", new { ContainsText = "لا أحد بهذا الاسم" });
+        Assert.False(none.TryGetProperty("Average", out var average) && average.ValueKind != JsonValueKind.Null);
 
         using var stranger = await server.SignedInAsync(AdminServer.WithoutRights);
         using var refused = await AdminServer.CallAsync(stranger, "/Services/Sales/Order/Sum", "{}");

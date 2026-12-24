@@ -33,6 +33,28 @@ describe.each(LANGUAGES)('%s', lang => {
   const w = W[lang];
   const person = `panels-${lang}` as Person;
 
+  test('orders: the number below a column is chosen by the person, comes from the server and is there on the next visit', async () => {
+    const page = await open(browser, person, '/orders');
+    const errors = errorsOf(page);
+    await ready(page);
+    const choice = page.getByRole('combobox', { name: lang === 'ar' ? 'الرقم أسفل عمود الإجمالي' : 'Number below Total' });
+    await choice.waitFor();
+    const number = async (key: string) => { await choice.selectOption(key); return Number((await page.locator('.slick-footerrow-column').filter({ has: choice }).locator('strong').innerText()).replaceAll(/[^\d.]/g, '').replace(/\.$/, '')); };
+    const answered = page.waitForResponse('**/Sales/Order/Sum');
+    await page.reload();
+    const sum = await (await answered).json() as Record<string, number>;
+    await choice.waitFor();
+    expect([await number('sum'), await number('min'), await number('max')]).toEqual([sum['Total'], sum['Smallest'], sum['Largest']]);
+    expect(await number('perItem')).toBeCloseTo(sum['Total']! / sum['Lines']!, 2);
+    const kept = page.waitForResponse('**/Settings/SavedView/SetLayout');
+    expect(await number('average')).toBeCloseTo(sum['Average']!, 2);
+    expect((await kept).status()).toBe(200);
+    await page.reload();
+    await choice.waitFor();
+    expect(await choice.inputValue()).toBe('average');
+    await check(page, errors);
+  });
+
   test('products: the columns and the cards of a person are there again on the next visit', async () => {
     const page = await open(browser, person, '/products');
     const errors = errorsOf(page);

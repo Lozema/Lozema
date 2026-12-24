@@ -263,7 +263,7 @@ public static class OrderTexts
     public static readonly LocalText NotSaved = "لم تُحفظ الحالة";
     public static readonly LocalText OpenPage = "صفحة الطلب";
     public static readonly LocalText ShowLines = "منتجات الطلب {0}";
-    public static readonly LocalText AllResults = "إجمالي كل النتائج";
+    public static readonly LocalText PerItem = "متوسط المنتج";
     public static readonly LocalText Confirm = "تأكيد الطلب";
     public static readonly LocalText Ship = "شحن";
     public static readonly LocalText BackTo = "إرجاع إلى: {0}";

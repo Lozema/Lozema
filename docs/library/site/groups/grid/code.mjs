@@ -203,27 +203,42 @@ export const chooseRows = (list: OrdersGrid, tell: (count: number, onPage: numbe
     serenity: lang => {
       const t = wordsIn(lang);
       return `import { reachTotals } from '@lozema/bridge/list-keys';
-import { showTotals, withTotals } from '@lozema/bridge/list-parts';
+import { ratio, showSummaries, withSummaries } from '@lozema/bridge/list-summaries';
 import { serviceCall, type ServiceResponse } from '@serenity-is/corelib';
 import type { OrdersGrid } from './OrdersGrid';
 
-/* The options of the list have showFooterRow: true. */
+const two = (value: number | string) => Number(value).toFixed(2);
+
+/* The options of the list have ...SUMMARY_ROW. For sums alone there is showTotals in '@lozema/bridge/list-parts'. */
 export const addTotals = (list: OrdersGrid) => {
-  showTotals(list, {
-    label: '${t('إجمالي كل النتائج', 'Total of all results')}',
-    columns: { total: sum => sum.toFixed(2) },
-    /* Without read, the rows of the page are added up. Then the label says so. */
+  showSummaries(list, {
+    label: '${t('كل النتائج', 'All results')}',
+    choose: column => \`${t('الرقم أسفل', 'Number below')} \${column}\`,
+    /* The first one stands there until the person chooses another. */
+    columns: {
+      total: {
+        sum: { name: '${t('المجموع', 'Sum')}', of: 'sum', format: two },
+        average: { name: '${t('المتوسط', 'Average')}', of: 'average', format: two },
+        largest: { name: '${t('الأكبر', 'Largest')}', of: 'max', format: two },
+        /* An own formula, from any columns. */
+        perProduct: { name: '${t('لكل منتج', 'Per product')}', of: get => ratio(get('sum', 'total'), get('sum', 'lines')), format: two },
+      },
+    },
+    /* Kept with the arrangement of the columns. */
+    chosen: list.wantedSummaries,
+    onChoose: chosen => list.keepSummaries(chosen),
+    /* Without read, the rows of the page are counted. Then the label says so. */
     read: async () => {
-      const { Total } = await serviceCall<ServiceResponse & { Total: number }>({ service: 'Sales/Order/Sum', request: list.exportRequest() });
-      return { total: Total };
+      const { Total, Average, Largest, Lines } = await serviceCall<ServiceResponse & Record<'Total' | 'Average' | 'Largest' | 'Lines', number>>({ service: 'Sales/Order/Sum', request: list.exportRequest() });
+      return { total: { sum: Total, average: Average, max: Largest }, lines: { sum: Lines } };
     },
   });
   /* When the arrows go from cell to cell, they go on to the totals. */
   reachTotals(list);
-  /* The total of each group, in its own line. */
+  /* The numbers of each group, in its own line. */
   list.groupBy([{
     field: 'status',
-    title: (value, rows) => withTotals(\`\${value} (\${rows.length})\`, rows, [{ name: '${t('الإجمالي', 'Total')}', of: order => order.total }]),
+    title: (value, rows) => withSummaries(\`\${value} (\${rows.length})\`, rows, [{ name: '${t('المتوسط', 'Average')}', of: 'average', field: 'total', format: two }]),
   }]);
 };
 `;

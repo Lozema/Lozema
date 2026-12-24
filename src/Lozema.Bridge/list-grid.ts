@@ -29,7 +29,7 @@ export interface ListLayout {
 }
 /* The framework offers this to a view that uses an answer in another way, but its type is another one. */
 interface Answered { applyResponse(answer: { Entities?: unknown[]; TotalCount?: number; Skip?: number; Take?: number }): boolean | void }
-interface KeptLayout { columns?: unknown; cards?: boolean }
+interface KeptLayout { columns?: unknown; cards?: boolean; summaries?: Readonly<Record<string, string>> }
 
 /**
  * For the script of a page with a list: `import { ListGrid } from '@lozema/bridge/list-grid'`.
@@ -100,7 +100,7 @@ export abstract class ListGrid<Item, Filters, Options extends { filters: Filters
     const { layout } = this.options;
     if (!layout) return;
     const next = { ...this.kept, ...change };
-    layout.content = next.columns || next.cards ? JSON.stringify(next) : null;
+    layout.content = next.columns || next.cards || next.summaries ? JSON.stringify(next) : null;
     layout.keep(layout.content);
   }
   /** With a `layout` the framework keeps which columns there are, in what order, how wide, and which ones are pinned. */
@@ -117,6 +117,9 @@ export abstract class ListGrid<Item, Filters, Options extends { filters: Filters
   /** Whether the person wants cards in place of the table, see `cardsOf` in `@lozema/bridge/list-parts`. */
   get wantsCards(): boolean { return !isPhone && Boolean(this.kept.cards); }
   keepCards(cards: boolean) { this.keep({ cards }); }
+  /** Which number the person wants below each column, see `showSummaries` in `@lozema/bridge/list-summaries`. */
+  get wantedSummaries(): Readonly<Record<string, string>> { return this.kept.summaries ?? {}; }
+  keepSummaries(summaries: Readonly<Record<string, string>>) { this.keep({ summaries }); }
 
   /** The number of rows that the reader chose last, on this device and for every list. */
   protected override getViewOptions(): ReturnType<EntityGrid<Item>['getViewOptions']> {
