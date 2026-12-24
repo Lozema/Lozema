@@ -13,7 +13,7 @@ test.each((['app-ar', 'app-en'] as const).flatMap(person => (['reduce', 'no-pref
   for (const address of ['/products', '/orders', '/people']) {
     await page.goto(address);
     await page.locator('.slick-row').first().waitFor();
-    const [columns, room] = await page.locator('.slick-viewport.sg-body').first().evaluate(view => [view.scrollWidth, view.clientWidth]);
+    const [columns, room] = await page.locator('.slick-viewport.sg-main.sg-body').evaluate(view => [view.scrollWidth, view.clientWidth]);
     expect(columns, address).toBeLessThanOrEqual(room!);
   }
   await page.context().close();

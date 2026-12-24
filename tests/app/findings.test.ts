@@ -93,9 +93,9 @@ describe.each(LANGUAGES)('%s', lang => {
   test('F-004: the header of a list stays in sight after scrolling', async () => {
     for (const address of LISTS) {
       const page = await visit(address, at(1280, 500));
-      const header = '.slick-header';
+      const header = '.slick-header.sg-main';
       await page.locator('.slick-row').first().waitFor();
-      await page.locator('.slick-viewport').last().evaluate(v => { v.scrollTop = v.scrollHeight; });
+      await page.locator('.slick-viewport.sg-main.sg-body').evaluate(v => { v.scrollTop = v.scrollHeight; });
       await page.evaluate(() => { window.scrollTo(0, document.documentElement.scrollHeight); });
       const box = await boxOf(page, header);
       const hit = await page.locator(header).first().evaluate(h => {

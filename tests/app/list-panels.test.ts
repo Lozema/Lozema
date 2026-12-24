@@ -1,0 +1,154 @@
+import fs from 'node:fs';
+import type { Browser, Page } from 'playwright';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { launch } from '../lib/browser.mjs';
+import { LANGUAGES, open, sql, type Person } from './app.ts';
+import { check } from './check.ts';
+
+/* Columns, cards, export, chosen rows and the menu of a row in the real lists. The look of a list is kept with the account, so these people belong to this file. */
+const W = {
+  ar: { columns: 'الأعمدة', cards: 'بطاقات', usual: 'الأعمدة الأصلية', export: 'تصدير', chosen: 'المحدد في هذه الصفحة: 1', all: 'كل النتائج محددة', selectAll: 'تحديد كل النتائج', none: 'إلغاء التحديد', csv: /^CSV/, chosenRows: /الصفوف المحددة/, page: /هذه الصفحة/, status: 'تغيير الحالة', open: 'فتح المنتج', code: 'رمز المنتج', price: 'السعر', failed: 'تعذّر تحميل القائمة', again: 'إعادة المحاولة', products: 'منتجات الطلب' },
+  en: { columns: 'Columns', cards: 'Cards', usual: 'Usual columns', export: 'Export', chosen: 'Selected on this page: 1', all: 'All results are selected', selectAll: 'Select all results', none: 'Clear the selection', csv: /^CSV/, chosenRows: /Selected rows/, page: /This page/, status: 'Change status', open: 'Open the product', code: 'Product code', price: 'Price', failed: 'The list could not be loaded', again: 'Try again', products: 'Items of order' },
+};
+let browser: Browser;
+beforeAll(async () => {
+  browser = await launch();
+  sql(`WITH u AS (
+      INSERT INTO "Users" ("Username", "NormalizedUsername", "Language", "DisplayName", "Source", "PasswordHash", "PasswordSalt", "InsertDate", "InsertUserId", "IsActive")
+      SELECT 'panels-' || l, upper('panels-' || l), l, 'Panels ' || l, "Source", "PasswordHash", "PasswordSalt", "InsertDate", "InsertUserId", "IsActive" FROM "Users", unnest(ARRAY['ar', 'en']) l WHERE "Username" = 'app-ar' RETURNING "UserId"),
+    r AS (INSERT INTO "UserRoles" ("UserId", "RoleId") SELECT u."UserId", r."RoleId" FROM u, "UserRoles" r JOIN "Users" o ON o."UserId" = r."UserId" WHERE o."Username" = 'app-ar')
+    SELECT count(*) FROM u`);
+});
+afterAll(async () => { await browser?.close(); });
+
+const headers = (page: Page) => page.locator('.slick-header-column:visible .slick-column-name').evaluateAll(all => all.map(one => one.textContent.trim()).filter(Boolean));
+const ready = async (page: Page) => { await page.locator('.slick-row').first().waitFor({ state: 'attached' }); await page.waitForFunction(() => !document.querySelector('.host-waiting')); };
+const errorsOf = (page: Page) => { const errors: string[] = []; page.on('pageerror', error => errors.push(error.message)); return errors; };
+const lines = (file: string) => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+
+describe.each(LANGUAGES)('%s', lang => {
+  const w = W[lang];
+  const person = `panels-${lang}` as Person;
+
+  test('products: the columns and the cards of a person are there again on the next visit', async () => {
+    const page = await open(browser, person, '/products');
+    const errors = errorsOf(page);
+    await ready(page);
+    const before = await headers(page);
+    expect(before).toContain(w.code);
+    await page.getByRole('button', { name: w.columns, exact: true }).click();
+    const kept = page.waitForResponse('**/Settings/SavedView/SetLayout');
+    await page.getByRole('checkbox', { name: w.code }).uncheck();
+    expect((await kept).status()).toBe(200);
+    await page.reload();
+    await ready(page);
+    expect(await headers(page)).toEqual(before.filter(name => name !== w.code));
+
+    const cardsKept = page.waitForResponse('**/Settings/SavedView/SetLayout');
+    await page.getByRole('radio', { name: w.cards }).check({ force: true });
+    await cardsKept;
+    await page.reload();
+    const card = page.locator('.lz-row-cards > li').first();
+    await card.waitFor();
+    /* Each part of a card is its own, not the last one of the row again. */
+    const parts = await card.locator('> div').allInnerTexts();
+    expect(new Set(parts.map(part => part.split('\n').at(-1))).size).toBeGreaterThan(3);
+    expect(parts.join()).not.toContain(w.code);
+    await check(page, errors);
+    await page.context().close();
+
+    const again = await open(browser, person, '/products');
+    await again.locator('.lz-row-cards > li').first().waitFor();
+    const usual = again.waitForResponse('**/Settings/SavedView/SetLayout');
+    await again.getByRole('button', { name: w.columns, exact: true }).click();
+    await again.getByRole('button', { name: w.usual }).click();
+    await usual;
+    expect(await again.locator('.lz-row-cards > li').first().innerText()).toContain(w.code);
+    const table = again.waitForResponse('**/Settings/SavedView/SetLayout');
+    await again.keyboard.press('Escape');
+    await again.getByRole('radio').first().check({ force: true });
+    await table;
+    expect(await headers(again)).toEqual(before);
+    await again.context().close();
+  });
+
+  test('products: chosen rows, all results, and a file with only them', async () => {
+    const page = await open(browser, person, '/products', { acceptDownloads: true });
+    await ready(page);
+    await page.locator('.slick-row').first().locator('.slick-cell').first().click();
+    await page.getByText(w.chosen).waitFor();
+    await page.getByRole('button', { name: w.export, exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('radio', { name: w.chosenRows }).check();
+    await dialog.getByRole('radio', { name: w.csv }).check();
+    const saved = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: w.export, exact: true }).click();
+    const rows = lines(await (await saved).path());
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain(w.code);
+    await dialog.waitFor({ state: 'hidden' });
+
+    const total = sql<number>('SELECT to_json(count(*)) FROM "Products"');
+    await page.getByRole('button', { name: w.selectAll }).click();
+    await page.getByText(w.all).waitFor();
+    expect(await page.locator('.lz-chosen').innerText()).toContain(String(total));
+    await page.getByRole('button', { name: w.none }).click();
+    await page.locator('.lz-chosen').waitFor({ state: 'hidden' }).catch(() => {});
+    expect(await page.getByText(w.all).count()).toBe(0);
+    await page.context().close();
+  });
+
+  test('products: a right press offers what can be done with the row', async () => {
+    const page = await open(browser, person, '/products');
+    await ready(page);
+    const row = page.locator('.slick-row').nth(1);
+    const name = await row.locator('.host-open').innerText();
+    await row.locator('.slick-cell').nth(3).click({ button: 'right' });
+    const menu = page.getByRole('menu', { name, exact: true });
+    expect(await menu.getByRole('menuitem').first().innerText()).toBe(w.open);
+    expect(await menu.getByRole('menuitem', { name: w.status }).count()).toBe(1);
+    await page.keyboard.press('Escape');
+    await menu.waitFor({ state: 'hidden' });
+    await row.locator('.slick-cell').nth(3).click({ button: 'right' });
+    await menu.getByRole('menuitem', { name: w.open }).click();
+    await page.getByRole('dialog').getByText(name).first().waitFor();
+    await page.context().close();
+  });
+
+  test('orders: the products of an order open below it, and an order beside the list leaves the columns alone', async () => {
+    const page = await open(browser, person, '/orders', { viewport: { width: 1440, height: 900 } });
+    const errors = errorsOf(page);
+    await ready(page);
+    const toggle = page.getByRole('button', { name: new RegExp(`^${w.products}`) }).first();
+    await toggle.press('Enter');
+    const table = page.getByRole('group', { name: new RegExp(`^${w.products}`) }).getByRole('table');
+    await table.waitFor();
+    expect(await table.getByRole('row').count()).toBeGreaterThan(1);
+    expect(await toggle.getAttribute('aria-expanded')).toBe('true');
+    await check(page, errors);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    const before = await headers(page);
+    const kept: string[] = [];
+    page.on('request', request => { if (request.url().includes('SetLayout')) kept.push(request.postData()!); });
+    await page.locator('.slick-row a').first().click();
+    await expect.poll(async () => (await headers(page)).length).toBe(3);
+    await page.goBack();
+    await expect.poll(() => headers(page)).toEqual(before);
+    await page.waitForTimeout(800);
+    expect(kept).toEqual([]);
+    await page.context().close();
+  });
+
+  test('a list that the server refuses says so in its place and is read again', async () => {
+    const page = await open(browser, person, '/orders');
+    await ready(page);
+    await page.route('**/Sales/Order/List', route => route.fulfill({ status: 500, contentType: 'application/json', body: '{"Error":{"Message":"No room"}}' }));
+    await page.locator('.slick-pg-reload').first().click();
+    await page.getByText(w.failed).waitFor();
+    await page.unroute('**/Sales/Order/List');
+    await page.getByRole('button', { name: w.again }).click();
+    await page.getByText(w.failed).waitFor({ state: 'hidden' });
+    await page.context().close();
+  });
+});

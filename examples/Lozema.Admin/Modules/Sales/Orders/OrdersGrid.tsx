@@ -1,15 +1,17 @@
 /** @jsxImportSource react */
 import { formatMoney, formatNumber } from '@lozema/core';
-import { Badge, Icon } from '@lozema/react';
-import { resolveUrl, serviceCall, stringFormat, type ListResponse, type RetrieveResponse, type ServiceResponse } from '@serenity-is/corelib';
+import { Badge } from '@lozema/react';
+import { resolveUrl, serviceCall, stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
 import type { Column, GridOptions, ItemMetadata } from '@serenity-is/sleekgrid';
-import { ListGrid } from '@lozema/bridge/list-grid';
+import { ListGrid, type ListLayout } from '@lozema/bridge/list-grid';
+import type { OpenRows } from '@lozema/bridge/list-parts';
 import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
-import { CURRENCY, lineTotal, productName, toRequest, TONES, type Filters, type Order, type OrderLine, type PageData } from './orders.ts';
+import { CURRENCY, toRequest, TONES, type Filters, type Order, type PageData } from './orders.ts';
 
 interface Options {
   page: Pick<PageData, 'Statuses' | 'Payments'>;
   filters: Filters;
+  layout?: ListLayout;
   /** A press on a number. A press that asks for a new tab still opens the page of the order. */
   onOpen: (id: number) => void;
   /** The orders of this page of the list, in their order. */
@@ -17,19 +19,16 @@ interface Options {
 }
 /** What stays of the list while an order stands beside it. */
 const NARROW = ['OrderId', 'CustomerName', 'Status'];
-/** A row below its order: one of its lines, or the names of their columns. Its number is below zero, so it is never that of an order. */
-interface Below extends Order { Line: OrderLine | 'names' }
 
 const title = (field: string): string => say(`Db.Sales.Order.${field}`);
-const isBelow = (item: Order): item is Below => 'Line' in item;
 const money = (amount: number) => <span className="lz-num">{formatMoney(amount, CURRENCY, reader)}</span>;
 
 /** The orders, newest first. A press on the number opens the order, and the arrow before it shows its products here. */
 export class OrdersGrid extends ListGrid<Order, Filters, Options> {
   static override [Symbol.typeInfo] = this.registerClass('Lozema.Sales.OrdersGrid');
 
-  private unfolded = new Map<number, Below[]>();
-  private below = 0;
+  /** The products of an order below it. Loaded beside the list. */
+  private declare lines?: OpenRows;
   private sum: number | null = null;
   private openId: number | null = null;
   private isNarrow = false;
@@ -44,7 +43,7 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
   showGroups(fields: readonly string[]) {
     const { Statuses, Payments } = this.options.page;
     const names: Record<string, Record<string, string>> = { Status: Statuses, Payment: Payments };
-    this.groupBy(fields.map(field => ({ field, title: (value, rows) => groupTitle(title(field), names[field]?.[String(value)] ?? String(value), rows.filter(row => !isBelow(row)).length) })));
+    this.groupBy(fields.map(field => ({ field, title: (value, rows) => groupTitle(title(field), names[field]?.[String(value)] ?? String(value), rows.filter(row => !this.lines?.isDetail(row)).length) })));
   }
 
   protected override phoneLines(): [string, string?][] { return [['OrderId', 'Status'], ['CustomerName'], ['OrderDate', 'Total']]; }
@@ -64,12 +63,21 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
 
   protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), showFooterRow: true }; }
 
-  private numberOf(order: Order): DocumentFragment {
-    const { OrderId: id } = order;
-    const link = <a className="lz-num" aria-current={id === this.openId || undefined} href={resolveUrl(`~/orders/${id}`)}>{id}</a>;
-    const box = drawn(this.isNarrow ? link : <span className="host-line"><button type="button" className="host-unfold" aria-expanded={this.unfolded.has(id)} aria-label={stringFormat(say('Site.Orders.ShowLines'), id)}><Icon name="next" /></button>{link}</span>);
-    const button = box.querySelector('button');
-    button?.addEventListener('click', () => { void this.unfold(order, button); });
+  protected override afterInit() {
+    super.afterInit();
+    void import('@lozema/bridge/list-parts').then(({ openRows }) => {
+      this.lines = openRows<Order>(this, {
+        name: order => String(order.OrderId),
+        label: order => stringFormat(say('Site.Orders.ShowLines'), order.OrderId),
+        /* Beside an open order there is no room for them. */
+        has: () => !this.isNarrow,
+        render: async ({ OrderId }, place, signal) => (await import('./OrderLines.tsx')).showLines(OrderId, place, signal),
+      });
+    });
+  }
+
+  private numberOf({ OrderId: id }: Order): DocumentFragment {
+    const box = drawn(<a className="lz-num" aria-current={id === this.openId || undefined} href={resolveUrl(`~/orders/${id}`)}>{id}</a>);
     box.querySelector('a')!.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
@@ -84,10 +92,15 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
     this.openId = id;
     if (isNarrow !== this.isNarrow) {
       this.isNarrow = isNarrow;
-      const open = [...this.unfolded.values()].flat();
-      this.unfolded.clear();
-      this.changeRows(() => { for (const row of open) this.view.deleteItem!(row.OrderId); });
+      this.lines?.closeAll();
+      /* What the person arranged is meant for the whole width. It stays as it is meanwhile, and comes back. */
+      if (isNarrow) this.persistenceLock();
       this.slickGrid.setColumns(this.createSleekColumns());
+      if (!isNarrow) {
+        this.restoreSettings();
+        this.persistenceUnlock();
+      }
+      this.lines?.adapt();
       /* There is no room for the sum of all orders. */
       this.slickGrid.setFooterRowVisibility(!isNarrow);
       this.slickGrid.setSortColumns((this.view.sortBy ?? []).map(field => ({ columnId: field.replace(/ desc$/i, ''), sortAsc: !/ desc$/i.test(field) })));
@@ -111,61 +124,12 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
     return true;
   }
 
-  /** The products are read when they are asked for. The list itself stays as it is. */
-  private async unfold(order: Order, button: HTMLButtonElement) {
-    const open = this.unfolded.get(order.OrderId);
-    if (open) {
-      this.unfolded.delete(order.OrderId);
-      button.ariaExpanded = 'false';
-      this.changeRows(() => { for (const row of open) this.view.deleteItem!(row.OrderId); });
-      return;
-    }
-    if (button.ariaBusy === 'true') return;
-    button.ariaBusy = 'true';
-    try {
-      const { Entity } = await serviceCall<RetrieveResponse<Order>>({ service: 'Sales/Order/Retrieve', request: { EntityId: order.OrderId } });
-      const at = this.view.getItems().indexOf(order);
-      /* The list may show other orders by now. */
-      if (at < 0) return;
-      const rows = [...(this.isPhone ? [] : ['names' as const]), ...(Entity?.Lines ?? [])].map(line => ({ ...order, OrderId: --this.below, Line: line }));
-      this.unfolded.set(order.OrderId, rows);
-      button.ariaExpanded = 'true';
-      this.changeRows(() => rows.forEach((row, i) => this.view.insertItem!(at + 1 + i, row)));
-    } catch { /* The framework has told the reader. */ } finally {
-      button.ariaBusy = null;
-    }
-  }
-
-  private changeRows(change: () => void) {
-    this.view.beginUpdate();
-    try { change(); } finally { this.view.endUpdate(); }
-  }
-
   protected override getItemMetadata(item: Order, index: number): ItemMetadata<Order> {
-    if (!isBelow(item)) {
-      const usual = super.getItemMetadata(item, index) as ItemMetadata<Order>;
-      return item.OrderId === this.openId ? { ...usual, cssClasses: `${usual?.cssClasses ?? ''} host-open-row` } : usual;
-    }
-    const { Line: line } = item;
-    const cssClasses = 'host-below';
-    if (line === 'names') {
-      const name = (key: string) => ({ format: () => say(key) });
-      return { cssClasses: `${cssClasses} host-below-names`, columns: { OrderId: { format: () => '' }, CustomerName: { ...name('Site.Orders.Product'), colspan: 2 }, Status: name('Db.Sales.OrderLine.Price'), LineCount: name('Db.Sales.OrderLine.Quantity'), Total: name('Site.Orders.LineTotal') } };
-    }
-    const product = <bdi>{productName(line, reader.language) ?? say('Site.Orders.DeletedProduct')}</bdi>;
-    const quantity = <span className="lz-num">{formatNumber(line.Quantity, reader)}</span>;
-    if (this.isPhone) return { cssClasses, columns: { OrderId: { format: () => drawn(<div><div>{product}</div><div><span>{say('Db.Sales.OrderLine.Quantity')}</span>{quantity}</div><div><span>{say('Site.Orders.LineTotal')}</span>{money(lineTotal(line))}</div></div>) } } };
-    return { cssClasses, columns: {
-      OrderId: { format: () => '' },
-      CustomerName: { colspan: 2, format: () => drawn(product) },
-      Status: { format: () => drawn(money(line.Price)) },
-      LineCount: { format: () => drawn(quantity) },
-      Total: { format: () => drawn(money(lineTotal(line))) },
-    } };
+    const usual = super.getItemMetadata(item, index) as ItemMetadata<Order>;
+    return item.OrderId === this.openId ? { ...usual, cssClasses: `${usual?.cssClasses ?? ''} host-open-row` } : usual;
   }
 
   protected override onViewProcessData(response: ListResponse<Order>): ListResponse<Order> {
-    this.unfolded.clear();
     this.options.onRows((response.Entities ?? []).map(order => order.OrderId));
     void this.showSum();
     return super.onViewProcessData(response);
