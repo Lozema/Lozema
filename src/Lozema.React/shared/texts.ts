@@ -32,15 +32,6 @@ export interface Texts {
   atMost: string;
   increase: string;
   decrease: string;
-  ruleLength: string;
-  ruleLetter: string;
-  ruleDigit: string;
-  ruleSymbol: string;
-  rulesMet: string;
-  rulesNone: string;
-  met: string;
-  notMet: string;
-  digitOf: string;
   dropHere: string;
   chooseFile: string;
   chooseFiles: string;
@@ -190,15 +181,6 @@ export const texts: Record<Language, Texts> = {
     atMost: '# على الأكثر.',
     increase: 'زيادة',
     decrease: 'إنقاص',
-    ruleLength: '10 أحرف على الأقل',
-    ruleLetter: 'حرف واحد على الأقل',
-    ruleDigit: 'رقم واحد على الأقل',
-    ruleSymbol: 'رمز واحد على الأقل، مثل !',
-    rulesMet: 'تحقق # من # شروط',
-    rulesNone: 'لم تُدخل كلمة مرور بعد',
-    met: 'تحقق',
-    notMet: 'لم يتحقق',
-    digitOf: 'الرقم # من #',
     dropHere: 'أفلت الملفات هنا',
     chooseFile: 'اختيار ملف',
     chooseFiles: 'اختيار ملفات',
@@ -346,15 +328,6 @@ export const texts: Record<Language, Texts> = {
     atMost: 'At most #.',
     increase: 'Increase',
     decrease: 'Decrease',
-    ruleLength: 'At least 10 characters',
-    ruleLetter: 'At least one letter',
-    ruleDigit: 'At least one digit',
-    ruleSymbol: 'At least one symbol, like !',
-    rulesMet: '# of # rules met',
-    rulesNone: 'No password entered yet',
-    met: 'met',
-    notMet: 'not met',
-    digitOf: 'Digit # of #',
     dropHere: 'Drop files here',
     chooseFile: 'Choose a file',
     chooseFiles: 'Choose files',

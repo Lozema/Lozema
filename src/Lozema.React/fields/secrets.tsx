@@ -1,23 +1,27 @@
 /** @jsxImportSource react */
-import { formatNumber, normalize } from '@lozema/core';
+import { formatNumber, normalize, type Language } from '@lozema/core';
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { Icon } from '../shared/Icon';
-import { useReader, useTexts } from '../shared/reader';
+import { useReader } from '../shared/reader';
 import { classes } from '../shared/styles';
-import type { Texts } from '../shared/texts';
 import { useFieldLink } from './Field';
 
 export interface PasswordRule {
   text: string;
   test: (password: string) => boolean;
 }
+/* Not among the shared texts, which every page loads, and few pages ask for a new password or a code. */
+const WORDS = {
+  ar: { rulesMet: 'تحقق # من # شروط', rulesNone: 'لم تُدخل كلمة مرور بعد', met: 'تحقق', notMet: 'لم يتحقق', digitOf: 'الرقم # من #' },
+  en: { rulesMet: '# of # rules met', rulesNone: 'No password entered yet', met: 'met', notMet: 'not met', digitOf: 'Digit # of #' },
+};
+const RULES = {
+  ar: ['10 أحرف على الأقل', 'حرف واحد على الأقل', 'رقم واحد على الأقل', 'رمز واحد على الأقل، مثل !'],
+  en: ['At least 10 characters', 'At least one letter', 'At least one digit', 'At least one symbol, like !'],
+};
+const TESTS: PasswordRule['test'][] = [p => p.length >= 10, p => /\p{L}/u.test(p), p => /\p{Nd}/u.test(p), p => /[^\p{L}\p{Nd}\s]/u.test(p)];
 /** A proposal. The server decides, so pass the rules that the server applies. */
-export const passwordRules = (texts: Texts): PasswordRule[] => [
-  { text: texts.ruleLength, test: p => p.length >= 10 },
-  { text: texts.ruleLetter, test: p => /\p{L}/u.test(p) },
-  { text: texts.ruleDigit, test: p => /\p{Nd}/u.test(p) },
-  { text: texts.ruleSymbol, test: p => /[^\p{L}\p{Nd}\s]/u.test(p) },
-];
+export const passwordRules = (language: Language): PasswordRule[] => TESTS.map((test, at) => ({ text: RULES[language][at]!, test }));
 
 /* Not after every letter: a screen reader would never finish a sentence. */
 const PAUSE_MS = 1000;
@@ -25,8 +29,8 @@ const PAUSE_MS = 1000;
 /** Which rules a new password meets. It shows below the password field. */
 export function PasswordStrength({ value, rules }: { value: string; rules?: readonly PasswordRule[] | undefined }) {
   const reader = useReader();
-  const texts = useTexts();
-  const all = rules ?? passwordRules(texts);
+  const texts = WORDS[reader.language];
+  const all = rules ?? passwordRules(reader.language);
   const met = all.filter(rule => rule.test(value)).length;
   const result = value === '' ? '' : texts.rulesMet.replace('#', formatNumber(met, reader)).replace('#', formatNumber(all.length, reader));
   const [said, setSaid] = useState('');
@@ -71,7 +75,7 @@ const digitsIn = (text: string) => normalize(text).replace(/\D/g, '');
 /** A short code from a message or an app. Put it in a `Field` with `group`, which gives it its name. */
 export function CodeInput({ value, onChange, onComplete, length = 6, disabled }: CodeInputProps) {
   const reader = useReader();
-  const texts = useTexts();
+  const texts = WORDS[reader.language];
   const { aria } = useFieldLink();
   const boxes = useRef<HTMLDivElement>(null);
   const focus = (index: number) => (boxes.current?.children[Math.max(0, Math.min(index, length - 1))] as HTMLInputElement | undefined)?.focus();
