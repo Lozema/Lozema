@@ -1,34 +1,18 @@
 /** @jsxImportSource react */
 import type { Language } from '@lozema/core';
-import { Button, Callout, CopyButton, Field, NumberInput, Select, Switch, TextInput } from '@lozema/react';
+import { Button, Callout, CopyButton, Field, NumberInput, Select } from '@lozema/react';
 import { useEffect, useRef, useState } from 'react';
-import type { PartData, Property } from './page-data';
-import { canBeEmpty, codeWith, controlsOf, statesOf, valueInCode } from './shown';
+import { Code } from './Code';
+import { Control, DataControl } from './Control';
+import { useHistory } from './history';
+import { actions, hear, post, type FromFrame } from './messages';
+import type { PartData, Plain } from './page-data';
+import { canBeEmpty, codeWith, controlsOf, dataOf, silentOf, statesOf } from './shown';
 import { themeNames } from './themes.mjs';
-import { contents, densities, read, startOf, states, themeIds, widths, write, type Trial } from './trial';
+import { contents, densities, directions, NARROWEST, read, startOf, states, themeIds, WIDEST, widths, write, type Trial } from './trial';
 
 type Words = (ar: string, en: string) => string;
-
-/** One property: a switch, a list or a field, as its type asks for. */
-function Control({ property, data, given, onChange, t }: { property: Property; data: PartData; given: Trial['given']; onChange: (value: string | number | boolean | undefined) => void; t: Words }) {
-  const { name, kind, values = [] } = property;
-  const inCode = valueInCode(data, name);
-  const value = given[name] ?? inCode;
-  const label = <code className="lz-ltr">{name}</code>;
-  /* Back to what the example says: the property is no longer written. */
-  const choose = (next: string | number | boolean | undefined) => onChange(next === inCode ? undefined : next);
-  if (kind === 'boolean') return <Switch label={label} checked={value === undefined ? property.initial === 'true' : value === true} onChange={next => choose(next || inCode !== undefined || property.initial === 'true' ? next : undefined)} />;
-  if (kind === 'choice') {
-    const items = values.map(one => ({ value: String(one), text: String(one) }));
-    return (
-      <Field label={label}>
-        <Select items={items} value={value === undefined ? null : String(value)} placeholder={property.initial?.replaceAll("'", '') ?? t('بدون', 'None')} onChange={next => choose(values.find(one => String(one) === next))} />
-      </Field>
-    );
-  }
-  if (kind === 'number') return <Field label={label}><NumberInput value={typeof value === 'number' ? value : null} onChange={(next, problem) => { if (!problem) choose(next ?? undefined); }} /></Field>;
-  return <Field label={label}><TextInput value={value === undefined ? '' : String(value)} onChange={next => choose(next === '' && inCode === undefined ? undefined : next)} /></Field>;
-}
+type Change = (part: Partial<Trial>, what?: string) => void;
 
 /** Gives the frame new settings without a new step in the history of the browser. */
 const tell = (frame: HTMLIFrameElement | null, settings: string) => {
@@ -37,11 +21,81 @@ const tell = (frame: HTMLIFrameElement | null, settings: string) => {
   inside.replace(new URL(settings, inside.href));
 };
 
+/** Language, theme, width and the like: the surroundings of the component. */
+function Surroundings({ data, trial, change, t }: { data: PartData; trial: Trial; change: Change; t: Words }) {
+  const known = statesOf(data);
+  const drawn = (ar: string, en: string) => `${t(ar, en)} (${t('محاكاة', 'simulated')})`;
+  const stateNames: Record<Trial['state'], string> = { normal: t('عادية', 'Normal'), hover: drawn('المؤشر فوقه', 'Pointer over it'), focus: drawn('لوحة المفاتيح عنده', 'Keyboard focus'), pressed: drawn('أثناء الضغط', 'While pressed'), disabled: t('معطّل', 'Disabled'), busy: t('مشغول', 'Busy'), readOnly: t('للقراءة فقط', 'Read only'), error: t('فيه خطأ', 'With an error') };
+  const densityNames = { regular: t('عادية', 'Regular'), compact: t('مضغوطة', 'Compact'), touch: t('للمس', 'Touch') };
+  const contentNames: Record<Trial['content'], string> = { usual: t('معتاد', 'Usual'), short: t('قصير', 'Short'), long: t('طويل', 'Long'), extreme: t('طويل جدًا', 'Extreme'), arabic: t('عربي فقط', 'Arabic only'), english: t('إنجليزي فقط', 'English only'), mixed: t('عربي مع لاتيني', 'Arabic with Latin'), numbers: t('أرقام', 'Numbers'), empty: t('فارغ', 'Empty') };
+  const directionNames = { auto: t('حسب اللغة', 'Of the language'), rtl: t('من اليمين إلى اليسار', 'Right to left'), ltr: t('من اليسار إلى اليمين', 'Left to right') };
+  const list = <Value extends string>(label: string, value: Value, all: readonly Value[], textOf: (one: Value) => string, onChange: (value: Value) => void) => (
+    <Field label={label}>
+      <Select items={all.map(one => ({ value: one, text: textOf(one) }))} value={value} onChange={next => { if (next) onChange(next); }} />
+    </Field>
+  );
+  const [isOwn, setOwn] = useState(false);
+  const isKnownWidth = (widths as readonly string[]).includes(trial.width);
+  const width = isOwn || !isKnownWidth ? 'own' : trial.width;
+  return (
+    <div className="site-controls">
+      {list(t('اللغة', 'Language'), trial.language, ['ar', 'en'], one => (one === 'ar' ? 'العربية' : 'English'), language => change({ language }))}
+      {list(t('الاتجاه', 'Direction'), trial.direction, directions, one => directionNames[one], direction => change({ direction }))}
+      {list(t('المظهر', 'Theme'), trial.theme, themeIds, one => (one === 'contrast' ? t('تباين عالٍ', 'High contrast') : t(...(themeNames as Record<string, [string, string]>)[one]!)), theme => change({ theme }))}
+      {list(t('الكثافة', 'Density'), trial.density, densities, one => densityNames[one], density => change({ density }))}
+      {list(t('عرض الشاشة', 'Width of the screen'), width, [...widths, 'own'], one => (one === 'full' ? t('كامل', 'Full') : one === 'own' ? t('عرض آخر', 'Another width') : `${one}px`), next => {
+        setOwn(next === 'own');
+        if (next !== 'own') change({ width: next });
+      })}
+      {width === 'own' ? <Field label={t('العرض بالبكسل', 'Width in pixels')} hint={`${NARROWEST}–${WIDEST}`}><NumberInput min={NARROWEST} max={WIDEST} step={10} value={trial.width === 'full' ? null : Number(trial.width)} onChange={(next, problem) => { if (next !== null && !problem) change({ width: String(next) }, 'width'); }} /></Field> : null}
+      {data.controls ? null : list(t('الحالة', 'State'), trial.state, states.filter(one => !(one in known) || known[one as keyof typeof known]), one => stateNames[one], state => change({ state }))}
+      {list(t('المحتوى', 'Content'), trial.content, contents.filter(one => one !== 'empty' || canBeEmpty(data)), one => contentNames[one], content => change({ content }))}
+    </div>
+  );
+}
+
+interface Told {
+  id: number;
+  at: string;
+  name: string;
+  sent: string;
+}
+const MOST_TOLD = 50;
+
+/** What the component reported, the newest first, and events of the browser that can be sent to it. */
+function EventLog({ data, told, onClear, onDo, trial, change, t }: { data: PartData; told: readonly Told[]; onClear: () => void; onDo: (action: (typeof actions)[number]) => void; trial: Trial; change: Change; t: Words }) {
+  const names = { click: t('ضغطة', 'Click'), focus: t('دخول الحقل', 'Focus'), leave: t('خروج من الحقل', 'Leave'), Enter: 'Enter', Escape: 'Escape', ArrowDown: '↓' };
+  const silent = silentOf(data);
+  return (
+    <details className="site-more" open={told.length > 0 || undefined}>
+      <summary>{t('سجل الأحداث', 'Event log')} (<bdi className="lz-num">{told.length}</bdi>)</summary>
+      <p className="lz-muted">{t('استخدم المكوّن بنفسك، أو أرسل حدثًا إلى أول عنصر فيه:', 'Use the component yourself, or send an event to its first control:')}</p>
+      <div className="lib-row">
+        {actions.map(action => <Button key={action} size="sm" onClick={() => onDo(action)}>{names[action]}</Button>)}
+        <Button size="sm" variant="quiet" onClick={onClear} disabled={!told.length}>{t('مسح السجل', 'Clear the log')}</Button>
+      </div>
+      {silent.length ? (
+        <p>
+          {t('استمع أيضًا إلى:', 'Also listen to:')}{' '}
+          {silent.map(({ name }) => {
+            const isOn = trial.heard.includes(name);
+            return <Button key={name} size="sm" variant={isOn ? 'default' : 'quiet'} aria-pressed={isOn} onClick={() => change({ heard: isOn ? trial.heard.filter(one => one !== name) : [...trial.heard, name] })}><code className="lz-ltr">{name}</code></Button>;
+          })}
+        </p>
+      ) : null}
+      {told.length ? <ol className="site-told" dir="ltr" aria-label={t('الأحداث', 'Events')}>{told.map(one => <li key={one.id}><code><span className="lz-muted">{one.at}</span> <b>{one.name}</b>({one.sent})</code></li>)}</ol> : <p className="lz-muted">{t('لم يحدث شيء بعد.', 'Nothing has happened yet.')}</p>}
+    </details>
+  );
+}
+
 export function Playground({ data, language, t }: { data: PartData; language: Language; t: Words }) {
   const start = startOf(language);
-  const [trial, setTrial] = useState(() => read(location.hash.slice(1), start));
+  const { now: trial, set, undo, redo } = useHistory(() => read(location.hash.slice(1), start));
   const [height, setHeight] = useState(0);
+  const [told, setTold] = useState<readonly Told[]>([]);
+  const [sample, setSample] = useState<Record<string, Plain>>({});
   const frame = useRef<HTMLIFrameElement>(null);
+  const box = useRef<HTMLElement>(null);
   const words = write(trial, start);
   /* The frame gets every setting in words of its own: its start is always the Arabic one. */
   const settings = `#${write(trial, startOf('ar')) || 'usual'}`;
@@ -54,6 +108,13 @@ export function Playground({ data, language, t }: { data: PartData; language: La
     /* Before the frame has loaded, its own address says the same. */
     tell(frame.current, settings);
   }, [settings, words]);
+  useEffect(() => {
+    let id = 0;
+    return hear<FromFrame>(() => frame.current?.contentWindow, message => {
+      if (message.kind === 'given') setSample(message.data);
+      else setTold(all => [{ id: ++id, at: new Date().toLocaleTimeString('en-GB'), name: message.name, sent: message.sent }, ...all].slice(0, MOST_TOLD));
+    });
+  }, []);
 
   const measure = () => {
     const body = frame.current?.contentDocument?.body;
@@ -64,58 +125,59 @@ export function Playground({ data, language, t }: { data: PartData; language: La
     observer.observe(body);
   };
 
-  const change = (part: Partial<Trial>) => setTrial(now => ({ ...now, ...part }));
-  const give = (name: string, value: string | number | boolean | undefined) =>
-    setTrial(now => {
+  const change: Change = (part, what) => set(now => ({ ...now, ...part }), what);
+  const give = (name: string, value: Plain | undefined) =>
+    set(now => {
       const { [name]: _, ...rest } = now.given;
       return { ...now, given: value === undefined ? rest : { ...rest, [name]: value } };
-    });
-  const known = statesOf(data);
-  const stateNames: Record<Trial['state'], string> = { normal: t('عادية', 'Normal'), hover: t('المؤشر فوقه', 'Pointer over it'), focus: t('لوحة المفاتيح عنده', 'Keyboard focus'), pressed: t('أثناء الضغط', 'While pressed'), disabled: t('معطّل', 'Disabled'), busy: t('مشغول', 'Busy'), readOnly: t('للقراءة فقط', 'Read only'), error: t('فيه خطأ', 'With an error') };
-  const densityNames = { regular: t('عادية', 'Regular'), compact: t('مضغوطة', 'Compact'), touch: t('للمس', 'Touch') };
-  const contentNames = { usual: t('معتاد', 'Usual'), short: t('قصير', 'Short'), extreme: t('طويل جدًا', 'Extreme'), arabic: t('عربي فقط', 'Arabic only'), english: t('إنجليزي فقط', 'English only'), numbers: t('أرقام', 'Numbers'), long: t('طويل', 'Long'), mixed: t('عربي مع لاتيني', 'Arabic with Latin'), empty: t('فارغ', 'Empty') };
-  const list = <Value extends string>(label: string, value: Value, all: readonly Value[], textOf: (one: Value) => string, onChange: (value: Value) => void) => (
-    <Field label={label}>
-      <Select items={all.map(one => ({ value: one, text: textOf(one) }))} value={value} onChange={next => { if (next) onChange(next); }} />
-    </Field>
-  );
+    }, `p.${name}`);
   const controls = controlsOf(data);
   const [switches, others] = [controls.filter(one => one.kind === 'boolean'), controls.filter(one => one.kind !== 'boolean')];
+  const lists = dataOf(data).filter(one => one.name in sample || one.name in trial.given);
   const code = codeWith(data.play, trial);
+  const { given, heard, ...around } = trial;
+  const configuration = JSON.stringify({ component: data.name, version: data.version, ...around, properties: given, ...(heard.length ? { listensTo: heard } : {}) }, null, 2);
+  const control = (one: (typeof controls)[number]) => <Control key={one.name} property={one} data={data} given={given} onChange={value => give(one.name, value)} t={t} />;
 
   return (
     <>
-      <div className="site-controls">
-        {list(t('اللغة والاتجاه', 'Language and direction'), trial.language, ['ar', 'en'], one => (one === 'ar' ? 'العربية' : 'English'), value => change({ language: value }))}
-        {list(t('المظهر', 'Theme'), trial.theme, themeIds, one => (one === 'contrast' ? t('تباين عالٍ', 'High contrast') : t(...(themeNames as Record<string, [string, string]>)[one]!)), value => change({ theme: value }))}
-        {list(t('الكثافة', 'Density'), trial.density, densities, one => densityNames[one], value => change({ density: value }))}
-        {list(t('عرض الشاشة', 'Width of the screen'), trial.width, widths, one => (one === 'full' ? t('كامل', 'Full') : `${one}px`), value => change({ width: value }))}
-        {list(t('الحالة', 'State'), trial.state, states.filter(one => !(one in known) || known[one as keyof typeof known]), one => stateNames[one], value => change({ state: value }))}
-        {list(t('المحتوى', 'Content'), trial.content, contents.filter(one => one !== 'empty' || canBeEmpty(data)), one => contentNames[one], value => change({ content: value }))}
-      </div>
+      <Surroundings data={data} trial={trial} change={change} t={t} />
       {controls.length ? (
         <fieldset className="site-properties">
           <legend>{t('الخصائص', 'Properties')}</legend>
-          {others.length ? <div className="site-controls">{others.map(one => <Control key={one.name} property={one} data={data} given={trial.given} onChange={value => give(one.name, value)} t={t} />)}</div> : null}
-          {switches.length ? <div className="lib-row">{switches.map(one => <Control key={one.name} property={one} data={data} given={trial.given} onChange={value => give(one.name, value)} t={t} />)}</div> : null}
+          {others.length ? <div className="site-controls">{others.map(control)}</div> : null}
+          {switches.length ? <div className="lib-row">{switches.map(control)}</div> : null}
         </fieldset>
       ) : null}
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a box that scrolls must be reachable with the keyboard */}
-      <section className="site-frame" tabIndex={trial.width === 'full' ? undefined : 0} aria-label={t('المكوّن', 'The component')}>
-        {/* oxlint-disable-next-line react/iframe-missing-sandbox -- the frame shows a page of this site, whose height this page has to read */}
-        <iframe ref={frame} src={first} title={t(`تجربة ${data.title}`, `Try ${data.title}`)} width={trial.width === 'full' ? undefined : trial.width} height={Math.max(height, data.frame ? 640 : data.tall ? 420 : 0)} onLoad={measure} />
-      </section>
-      <div className="lib-row site-after">
-        <Button icon="refresh" onClick={() => setTrial(start)} disabled={words === ''}>{t('إعادة الضبط', 'Reset')}</Button>
+      {lists.length ? (
+        <details className="site-more">
+          <summary>{t('بيانات المثال', 'Data of the example')}</summary>
+          {lists.map(({ name }) => <DataControl key={name} name={name} value={given[name] ?? sample[name]!} onChange={value => give(name, value)} t={t} />)}
+        </details>
+      ) : null}
+      <div className="lib-row site-tools">
+        <Button onClick={undo} disabled={!undo}>{t('تراجع', 'Undo')}</Button>
+        <Button onClick={redo} disabled={!redo}>{t('إعادة', 'Redo')}</Button>
+        <Button icon="refresh" onClick={() => set(() => start)} disabled={words === ''}>{t('إعادة الضبط', 'Reset')}</Button>
+        <Button icon="panel" onClick={() => { void box.current?.requestFullscreen(); }}>{t('ملء الشاشة', 'Full screen')}</Button>
         <CopyButton value={new URL(words ? `#${words}` : location.pathname, location.href).href} label={t('نسخ رابط هذه التجربة', 'Copy a link to this trial')} />
         <a href={address} target="_blank" rel="noreferrer">{t('فتح وحده في نافذة جديدة', 'Open alone in a new window')}</a>
       </div>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a box that scrolls must be reachable with the keyboard */}
+      <section ref={box} className="site-frame" tabIndex={trial.width === 'full' ? undefined : 0} aria-label={t('المكوّن', 'The component')}>
+        {/* oxlint-disable-next-line react/iframe-missing-sandbox -- the frame shows a page of this site, whose height this page has to read */}
+        <iframe ref={frame} src={first} title={t(`تجربة ${data.title}`, `Try ${data.title}`)} width={trial.width === 'full' ? undefined : trial.width} height={Math.max(height, data.frame ? 640 : data.tall ? 420 : 0)} onLoad={measure} />
+      </section>
       {trial.content === 'empty' ? <Callout title={t('القوائم في المثال فارغة الآن.', 'The lists of the example are empty now.')} /> : null}
+      <EventLog data={data} told={told} onClear={() => setTold([])} onDo={action => { const inside = frame.current?.contentWindow; if (inside) post(inside, { kind: 'do', action }); }} trial={trial} change={change} t={t} />
+      <details className="site-more">
+        <summary>{t('الإعدادات الحالية بصيغة JSON', 'The current settings as JSON')}</summary>
+        <Code code={configuration} label={t('الإعدادات', 'Settings')} copy={t('نسخ الإعدادات', 'Copy the settings')} />
+      </details>
       {data.play.tag ? (
         <>
-          <h3>{t('الشيفرة بهذه الخصائص', 'The code with these properties')} <CopyButton value={code} label={t('نسخ شيفرة التجربة', 'Copy the code of the trial')} /></h3>
-          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a box that scrolls must be reachable with the keyboard */}
-          <section className="site-code" dir="ltr" tabIndex={0} aria-label={t('شيفرة التجربة', 'Code of the trial')}><pre><code>{code}</code></pre></section>
+          <h3>{t('الشيفرة بهذه الخصائص', 'The code with these properties')}</h3>
+          <Code code={code} label={t('شيفرة التجربة', 'Code of the trial')} copy={t('نسخ شيفرة التجربة', 'Copy the code of the trial')} />
         </>
       ) : null}
     </>

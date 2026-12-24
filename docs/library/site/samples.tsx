@@ -27,7 +27,8 @@ export type Sample = (props: { t: Words }) => ReactNode;
 /** For what is not a React component: markup, and a script that brings it to life and can be stopped. */
 export interface HtmlSample {
   html: (t: Words, values: Values) => string;
-  start?: (element: HTMLElement, tools: { t: Words; values: Values }) => (() => void) | void;
+  /** `tell` writes an event into the log of the playground. */
+  start?: (element: HTMLElement, tools: { t: Words; values: Values; tell: (event: string, sent: readonly unknown[]) => void }) => (() => void) | void;
 }
 
 const { announce, showToast } = L;

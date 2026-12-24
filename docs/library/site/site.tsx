@@ -28,10 +28,10 @@ if (stage) {
   createRoot(stage).render(<Stage data={data} example={exampleOf(data.name)} />);
 }
 /* Code in a guide can be copied like that of an example. */
-for (const pre of document.querySelectorAll<HTMLElement>('.site-guide pre')) {
+for (const [at, pre] of [...document.querySelectorAll<HTMLElement>('.site-guide pre')].entries()) {
   const box = document.createElement('div');
   pre.replaceWith(box);
-  createRoot(box).render(<Code code={pre.textContent ?? ''} label={pre.dataset.language ?? (language === 'ar' ? 'الشيفرة' : 'Code')} copy={language === 'ar' ? 'نسخ الشيفرة' : 'Copy the code'} />);
+  createRoot(box).render(<Code code={pre.textContent ?? ''} label={`${language === 'ar' ? 'شيفرة' : 'Code'} ${at + 1}`} copy={language === 'ar' ? 'نسخ الشيفرة' : 'Copy the code'} />);
 }
 const editor = document.querySelector('[data-theme-editor]');
 if (editor) createRoot(editor).render(<ThemeEditor language={language} />);
