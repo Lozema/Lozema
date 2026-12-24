@@ -58,8 +58,11 @@
   .task-state { grid-column: 3 / -1; grid-row: 2; justify-content: start; }
 }
 /* The first page of the tasks. */
-.task-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--lozema-space-4); margin: 0; padding: 0; list-style: none; }
+.task-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--lozema-space-4); margin: 0; padding: 0; list-style: none; }
 .task-figures > li { display: grid; min-inline-size: 0; }
+@media (min-width: 768px) { .task-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .task-figures { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.task-halves > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); }
 .task-halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--lozema-space-4); align-items: start; }
 .task-brief { margin: 0; padding: 0; list-style: none; }
 .task-brief > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--lozema-space-1) var(--lozema-space-3); align-items: center; padding-block: var(--lozema-space-2); }

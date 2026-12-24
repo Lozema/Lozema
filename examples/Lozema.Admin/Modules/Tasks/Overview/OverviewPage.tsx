@@ -22,7 +22,7 @@ const QUESTIONS = {
   counts: () => ask<Counts>('Tasks/Task/Count', { TimeZone: zone }),
   next: () => listTasks({ Filter: { Scope: 'assigned', Open: true }, Sort: ['DueDate', 'TaskId'], Take: SHOWN }).then(({ Entities = [] }) => Entities.filter(task => task.DueDate)),
   latest: () => listTasks({ Sort: ['LastChanged DESC', 'TaskId DESC'], Take: SHOWN }).then(({ Entities = [] }) => Entities),
-  projects: () => ask<ListResponse<Project>>('Tasks/Project/List', { Sort: ['TargetDate', 'Name'], Criteria: [['CompletedDate'], 'is null'], Take: SHOWN }).then(({ Entities = [] }) => Entities),
+  projects: () => ask<ListResponse<Project>>('Tasks/Project/List', { Sort: ['TargetDate', 'Name'], Criteria: ['is null', ['CompletedDate']], Take: SHOWN }).then(({ Entities = [] }) => Entities),
 };
 type Question = keyof typeof QUESTIONS;
 type Answer<Of extends Question> = Awaited<ReturnType<(typeof QUESTIONS)[Of]>>;
@@ -55,7 +55,7 @@ const Rows = ({ tasks, empty, isLatest = false }: { tasks: readonly Task[]; empt
     <li key={task.TaskId} data-task={task.TaskId}>
       <div className="task-what">
         <a href={`?task=${task.TaskId}`}><bdi>{task.Title}</bdi></a>
-        <Facts><TaskNumber id={task.TaskId} />{task.ProjectName ? <bdi>{task.ProjectName}</bdi> : null}{isLatest ? <bdi className="lz-num" dir="ltr">{momentText(task.LastChanged)}</bdi> : null}</Facts>
+        <Facts><TaskNumber id={task.TaskId} />{task.ProjectName ? <bdi>{task.ProjectName}</bdi> : null}{isLatest ? <span><bdi className="lz-num" dir="ltr">{momentText(task.LastChanged)}</bdi></span> : null}</Facts>
       </div>
       <div className="task-state">{isLatest ? null : <DueText task={task} />}<StatusBadge task={task} /></div>
     </li>
@@ -75,8 +75,8 @@ function Overview() {
         ))}</ul>
       )}</Part>
       <div className="task-halves">
+        <div>
         <Card title={text('Next')} link={{ href: MINE, text: text('AllMine') }}><Part of="next" turn={turn}>{tasks => <Rows tasks={tasks} empty={text('NothingNext')} />}</Part></Card>
-        <Card title={text('Latest')}><Part of="latest" turn={turn}>{tasks => <Rows isLatest tasks={tasks} empty={text('NothingLatest')} />}</Part></Card>
         <Card title={text('Projects')}><Part of="projects" turn={turn}>{projects => projects.length ? (
           <ul className="task-brief">{projects.map(project => (
             <li key={project.ProjectId} data-project={project.ProjectId}>
@@ -85,6 +85,8 @@ function Overview() {
             </li>
           ))}</ul>
         ) : <p>{text('NoProjects')}</p>}</Part></Card>
+        </div>
+        <Card title={text('Latest')}><Part of="latest" turn={turn}>{tasks => <Rows isLatest tasks={tasks} empty={text('NothingLatest')} />}</Part></Card>
       </div>
       <OpenTask onChanged={load} />
       <Toasts />

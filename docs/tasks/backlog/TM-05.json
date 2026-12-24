@@ -20,20 +20,23 @@
         "examples/Lozema.Admin/Modules/Tasks/Page/"
       ],
       "required_tests": [
-        "tests/app/tasks-panel.test.ts"
+        "tests/app/task-page.test.ts",
+        "tests/dotnet/Lozema.Admin.Tests/TaskChoiceTests.cs"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "`task-page.test.ts`: 4 tests in Chromium, 2026-12-24"
+      ],
       "limitations": []
     },
     {
@@ -53,21 +56,25 @@
         "examples/Lozema.Admin/Modules/Tasks/Page/"
       ],
       "required_tests": [
-        "tests/app/tasks-page.test.ts"
+        "tests/app/task-page.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`task-page.test.ts`: 4 tests in Chromium, 2026-12-24"
+      ],
+      "limitations": [
+        "The tabs for subtasks, checklist, comments, files, dependencies, time and approvals come with their phases"
+      ]
     },
     {
       "id": "TM-05.3",
@@ -84,21 +91,25 @@
         "examples/Lozema.Admin/Modules/Tasks/Page/"
       ],
       "required_tests": [
-        "tests/app/tasks-panel.test.ts"
+        "tests/app/tasks-overview.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "none",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`tasks-overview.test.ts`: by pointer and keyboard, and nothing but the number of a hidden task, 2026-12-24"
+      ],
+      "limitations": [
+        "Not by touch, where a press opens the task"
+      ]
     },
     {
       "id": "TM-05.4",
@@ -117,20 +128,23 @@
         "examples/Lozema.Admin/Modules/Tasks/Page/"
       ],
       "required_tests": [
-        "tests/app/security.test.ts"
+        "tests/app/task-page.test.ts",
+        "tests/dotnet/Lozema.Admin.Tests/TaskTests.cs"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "Cleaned before it is stored, see `TaskTests.cs`"
+      ],
       "limitations": []
     },
     {
@@ -149,21 +163,23 @@
         "examples/Lozema.Admin/Modules/Tasks/Page/"
       ],
       "required_tests": [
-        "tests/app/tasks-page.test.ts"
+        "tests/app/task-page.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
       "evidence": [],
-      "limitations": []
+      "limitations": [
+        "Kinds of events of later phases bring their sentences with them"
+      ]
     }
   ]
 }

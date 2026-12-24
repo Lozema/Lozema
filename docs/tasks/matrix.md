@@ -6,43 +6,43 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 12 | 73 |
-| Frontend implemented | 0 | 58 |
-| Backend implemented | 8 | 65 |
-| Database integrated | 7 | 64 |
-| Automated tests passed | 9 | 69 |
-| Merged into develop | 0 | 73 |
+| Designed | 22 | 73 |
+| Frontend implemented | 10 | 58 |
+| Backend implemented | 16 | 63 |
+| Database integrated | 14 | 61 |
+| Automated tests passed | 19 | 69 |
+| Merged into develop | 11 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
-| Human review pending | 0 | |
+| Human review pending | 10 | |
 
 | Task | Designed | Frontend implemented | Backend implemented | Database integrated | Automated tests passed | Merged into develop | Deployed to staging | Verified on staging | Human review pending | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TM-00.1 Audit of what exists | ✓ | – | – | – | – | · | – | – | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-00.2 Architecture and decision record | ✓ | – | – | – | – | · | – | – | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-00.3 Backlog, matrix and critical path | ✓ | – | – | – | ✓ | · | – | – | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-00.4 Study of other products | ✓ | – | – | – | – | · | – | – | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-01.1 Tables of teams, projects and tasks | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-01.2 Rights and visibility | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-01.3 Cleaner for rich text | ✓ | – | ✓ | – | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-02.1 Create, change, move, archive, restore, delete | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-02.2 List, counts, history and export | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-02.3 Services of projects, teams and workflows | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-02.4 Events and listeners | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-00.1 Audit of what exists | ✓ | – | – | – | – | ✓ | – | – | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-00.2 Architecture and decision record | ✓ | – | – | – | – | ✓ | – | – | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-00.3 Backlog, matrix and critical path | ✓ | – | – | – | ✓ | ✓ | – | – | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-00.4 Study of other products | ✓ | – | – | – | – | ✓ | – | – | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-01.1 Tables of teams, projects and tasks | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-01.2 Rights and visibility | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-01.3 Cleaner for rich text | ✓ | – | ✓ | – | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-02.1 Create, change, move, archive, restore, delete | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-02.2 List, counts, history and export | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-02.3 Services of projects, teams and workflows | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-02.4 Events and listeners | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
 | TM-03.1 Project list and folders | · | · | · | · | · | · | · | · | · |  |
 | TM-03.2 Project page | · | · | · | · | · | · | · | · | · |  |
 | TM-03.3 Copy, archive and restore a project | · | · | · | · | · | · | · | · | · |  |
 | TM-03.4 Team pages | · | · | · | · | · | · | · | · | · |  |
-| TM-04.1 Menu, client and shared parts | · | · | · | · | · | · | · | · | · |  |
-| TM-04.2 Quick creation from everywhere | · | · | · | · | · | · | · | · | · |  |
-| TM-04.3 My tasks | · | · | · | · | · | · | · | · | · |  |
-| TM-04.4 Personal marks | · | · | · | · | · | · | · | · | · |  |
-| TM-04.5 Overview page | · | · | · | · | · | · | · | · | · |  |
-| TM-05.1 Panel beside the list | · | · | · | · | · | · | · | · | · |  |
-| TM-05.2 Full page, tabbed and classic | · | · | · | · | · | · | · | · | · |  |
-| TM-05.3 Preview beside a link | · | · | · | · | · | · | · | · | · |  |
-| TM-05.4 Formatted description | · | · | · | · | · | · | · | · | · |  |
-| TM-05.5 Activity | · | · | · | · | · | · | · | · | · |  |
+| TM-04.1 Menu, client and shared parts | ✓ | ✓ | – | – | ✓ | · | · | · | yes |  |
+| TM-04.2 Quick creation from everywhere | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-04.3 My tasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-04.4 Personal marks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-04.5 Overview page | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes |  |
+| TM-05.1 Panel beside the list | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-05.2 Full page, tabbed and classic | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-05.3 Preview beside a link | ✓ | ✓ | – | – | ✓ | · | · | · | yes |  |
+| TM-05.4 Formatted description | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-05.5 Activity | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
 | TM-06.1 List of all tasks | · | · | · | · | · | · | · | · | · |  |
 | TM-06.2 Change in the row and several at once | · | · | · | · | · | · | · | · | · |  |
 | TM-06.3 Search expressions | · | · | · | · | · | · | · | · | · |  |

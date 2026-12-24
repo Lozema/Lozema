@@ -33,11 +33,18 @@ test('a task opens over the list, is changed and saved, and unsaved work is not 
   expect(stored(id)).toMatchObject({ Title: 'عنوان جديد', Priority: 'high' });
   await check(page, errors);
 
+  /* The address names the tab, and a link opens it again. */
+  await panel.getByRole('tab', { name: 'النشاط' }).click();
+  expect(new URL(page.url()).searchParams.get('tab')).toBe('activity');
+  await page.reload();
+  await panel.locator('[role="tab"][aria-selected="true"]', { hasText: 'النشاط' }).waitFor();
+
   /* The back button closes it, because it stands in the address. */
   await page.setViewportSize({ width: 1280, height: 760 });
   await page.goBack();
   await expect.poll(() => page.locator('dialog[open]').count()).toBe(0);
   await page.locator(`[data-task="${id}"]`, { hasText: 'عنوان جديد' }).waitFor();
+  expect(new URL(page.url()).search).toBe('');
   expect(sql<boolean>(`SELECT to_json("SeenAt" IS NOT NULL) FROM "TaskMarks" WHERE "TaskId" = ${id}`)).toBe(true);
   await page.context().close();
 }, 90_000);
