@@ -74,6 +74,9 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .lz-main > .host-page { margin-inline: 0; padding: 0; }
 .host-version { margin-block-start: var(--lozema-space-8); color: var(--lozema-text-muted); }
 @media (min-width: 768px) { .host-phone-only { display: none; } }
+/* "New task" is one button more than the header of the design system has room for beside the search field on a tablet. The field stays in the
+   middle and gives way: on both sides it leaves the room of the five buttons at the end, also when they are larger for a finger. */
+@media (min-width: 768px) { .lz-top:has([data-task-new]) .lz-search-btn { max-inline-size: calc(100% - 2 * (5 * var(--lozema-control-height) + 6 * var(--lozema-space-2) + var(--lozema-space-3))); } }
 /* A page with a list fills the window, and its rows scroll inside the table. */
 .host-screen { display: flex; flex-direction: column; gap: var(--lozema-space-3); box-sizing: border-box; min-block-size: 34rem; block-size: calc(100dvh - 6rem); padding: var(--lozema-space-4) var(--lozema-space-6) 0; }
 /* The help stands beside the title, so that more rows of the table are in sight. */
