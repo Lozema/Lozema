@@ -53,9 +53,17 @@ function Frame({ page, trial, worn, device, name }: { page: string; trial: Trial
       place.style.setProperty('--te-height', `${height}px`);
     };
     fit();
-    const observer = new ResizeObserver(fit);
+    let frame = 0;
+    /* The place gets another height with its width. Set at once, the browser reports an error, because it is still telling about the first size. */
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fit);
+    });
     observer.observe(place);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [width, height]);
   return (
     <figure className="te-screen">
