@@ -15,12 +15,3 @@
   background: var(--lozema-accent);
   transition: inline-size var(--lozema-motion-base) var(--lozema-motion-ease-out);
 }
-.lz-bar-ok::before {
-  background: var(--lozema-success-text);
-}
-.lz-bar-warn::before {
-  background: var(--lozema-warning-solid);
-}
-.lz-bar-bad::before {
-  background: var(--lozema-danger-text);
-}

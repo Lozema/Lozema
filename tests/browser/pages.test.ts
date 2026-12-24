@@ -39,7 +39,7 @@ for (const scene of scenes(ROOT))
         const page = await browser.newPage({ viewport: { width: size.width, height: size.height } });
         await page.goto(server.url + url);
         await page.addScriptTag({ content: axe });
-        for (const theme of THEMES) {
+        for (const theme of scene.themes ?? THEMES) {
           const found = await page.evaluate(
             async mode => {
               document.documentElement.dataset['lzTheme'] = mode;

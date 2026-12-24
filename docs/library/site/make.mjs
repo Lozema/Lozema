@@ -29,7 +29,6 @@ const escape = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt(0)};
 /* What people write for a part that is not a React component. */
 const plainCode = {
   Colors: '.my-note {\n  background: var(--lozema-bg-subtle);\n  color: var(--lozema-text-primary);\n}\n',
-  QuickSearch: `<!-- What the server answers: ${SOURCE}/src/Lozema.Core/components/shell/shell.md -->\n<button type="button" class="lz-btn lz-search-btn" data-lz-search="/search" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">\n  <span>...</span><kbd aria-hidden="true">Ctrl K</kbd>\n</button>\n`,
 };
 
 /** Names that are types only. */

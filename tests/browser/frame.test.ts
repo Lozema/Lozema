@@ -13,7 +13,7 @@ const casesOf = (part: (typeof parts)[number]): Values[] => (part.controls ?? []
   (kind === 'boolean' ? [true, false] : kind === 'number' ? [0, 120] : values).map((value): Values => ({ [name]: value })));
 
 test('the navigation of the inventory, the notices, field add-ons and the form from C# have a page', () => {
-  expect(parts.flatMap(part => part.covers ?? []).toSorted()).toEqual(['LZ-FRM-03', 'LZ-INP-11', 'LZ-NAV-01', 'LZ-NAV-02', 'LZ-NAV-03', 'LZ-NAV-04', 'LZ-NAV-05', 'LZ-NAV-06', 'LZ-NAV-09', 'LZ-NAV-11', 'LZ-NAV-12', 'LZ-NAV-13', 'LZ-NAV-16', 'LZ-OVL-10']);
+  expect(parts.flatMap(part => part.covers ?? []).toSorted()).toEqual(['LZ-FRM-03', 'LZ-INP-11', 'LZ-NAV-01', 'LZ-NAV-02', 'LZ-NAV-03', 'LZ-NAV-04', 'LZ-NAV-05', 'LZ-NAV-06', 'LZ-NAV-09', 'LZ-NAV-11', 'LZ-NAV-12', 'LZ-NAV-13', 'LZ-NAV-16', 'LZ-OVL-09', 'LZ-OVL-10']);
 });
 
 describe.concurrent.each(languages)('%s', language => {
@@ -83,18 +83,92 @@ describe.concurrent.each(languages)('%s', language => {
     await page.close();
   });
 
-  test('language and theme can be chosen, and the choice of this site is not touched', async ({ expect: within }) => {
+  test('a theme can be chosen, and the choice of this site is not touched', async ({ expect: within }) => {
     const { page } = await stage.open('ThemeSwitch', language);
     await page.locator('#frame-looks [data-lz-choose-theme="azure-dark"]').click();
     const html = page.locator('html');
     within(await html.getAttribute('data-lz-theme')).toBe('azure-dark');
     within(await page.locator('#frame-looks [aria-pressed="true"]').getAttribute('data-lz-choose-theme')).toBe('azure-dark');
     within(await page.evaluate(() => document.cookie)).not.toContain('azure-dark');
+    await page.close();
+  });
+
+  test('each language names itself, and the chosen one turns the page', async ({ expect: within }) => {
+    const { page } = await stage.open('LanguageSwitch', language, { values: { open: false } });
+    const html = page.locator('html');
     const other = language === 'ar' ? 'en' : 'ar';
-    await stage.change(page, 'LanguageSwitch', language, 'haly');
     await page.locator('[popovertarget="frame-languages"]').click();
     await page.locator(`#frame-languages [lang="${other}"]`).click();
     await within.poll(() => html.getAttribute('dir')).toBe(other === 'ar' ? 'rtl' : 'ltr');
+    await page.close();
+  });
+
+  test('the header keeps its height at the top while the page scrolls, and shows a large count short', async ({ expect: within }) => {
+    const { page } = await stage.open('HeaderBar', language, { height: 300, values: { unread: 120 } });
+    const place = () => page.locator('.lz-top').evaluate(one => { const { top, height } = one.getBoundingClientRect(); return { top, height }; });
+    const before = await place();
+    await page.evaluate(() => { document.getElementById('main')!.style.setProperty('min-block-size', '2000px'); scrollTo(0, 600); });
+    within(await page.evaluate(() => scrollY)).toBe(600);
+    within(await place()).toEqual({ ...before, top: 0 });
+    /* A count that is read aloud stands in the name of the button. */
+    within(await page.locator('[popovertarget="frame-notices"]').getAttribute('aria-label') ?? await page.locator('[popovertarget="frame-notices"] .lz-sr').textContent()).toContain('120');
+    await page.close();
+  });
+
+  test('an icon of the rail opens the pages of its section alone, and its name shows on focus', async ({ expect: within }) => {
+    const { page } = await stage.open('IconRail', language);
+    const icon = page.locator('[aria-controls="frame-area-administration"]');
+    const names = await page.locator('.lz-areas .lz-sr').allTextContents();
+    within(names.filter(Boolean)).toHaveLength(3);
+    await icon.focus();
+    await page.keyboard.press('Enter');
+    await page.locator('#frame-area-administration').waitFor();
+    within(await page.locator('.lz-area:visible').count()).toBe(1);
+    within(await icon.getAttribute('aria-expanded')).toBe('true');
+    await page.close();
+  });
+
+  test('the drawer opens from the start side of the page and holds the focus', async ({ expect: within }) => {
+    const { page } = await stage.open('MobileDrawer', language, { width: 390, height: 800, values: { open: true } });
+    const drawer = page.locator('dialog.lz-drawer');
+    await drawer.waitFor();
+    const { left, right } = await drawer.evaluate(one => { const box = one.getBoundingClientRect(); return { left: box.left, right: innerWidth - box.right }; });
+    within(Math.round(language === 'ar' ? right : left)).toBe(0);
+    within(await drawer.evaluate(one => one.matches(':modal'))).toBe(true);
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      within(await page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement?.closest('dialog.lz-drawer')))).toBe(true);
+    }
+    await page.close();
+  });
+
+  test('the account menu opens with the keyboard, gives the focus back, and holds language and theme on a phone', async ({ expect: within }) => {
+    const { page } = await stage.open('UserMenu', language, { values: { open: false } });
+    const button = page.locator('[popovertarget="frame-account"]');
+    const menu = page.locator('#frame-account');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await menu.waitFor();
+    within(await menu.locator('[data-lz-choose-theme]').first().isVisible()).toBe(false);
+    await page.keyboard.press('Escape');
+    await menu.waitFor({ state: 'hidden' });
+    within(await button.evaluate(one => one === document.activeElement)).toBe(true);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.keyboard.press('Enter');
+    within(await menu.locator('[data-lz-choose-theme]').first().isVisible()).toBe(true);
+    await page.close();
+  });
+
+  test('links are told apart by color and weight and never by a line, and a new window is announced', async ({ expect: within }) => {
+    const { page } = await stage.open('Link', language);
+    const links = page.locator('.site-stage a[href]');
+    within(await links.count()).toBeGreaterThan(0);
+    for (const link of await links.all()) {
+      await link.hover();
+      within(await link.evaluate(one => getComputedStyle(one).textDecorationLine)).toBe('none');
+      within(await link.evaluate(one => getComputedStyle(one).color !== getComputedStyle(document.body).color)).toBe(true);
+      if (await link.getAttribute('target') === '_blank') within(await link.innerText()).toContain(language === 'ar' ? 'نافذة جديدة' : 'new window');
+    }
     await page.close();
   });
 
@@ -107,6 +181,26 @@ describe.concurrent.each(languages)('%s', language => {
     if (!(await page.locator('#frame-notices').isVisible())) await page.locator('[popovertarget="frame-notices"]').click();
     await page.locator('[data-lz-read-all]').click();
     await within.poll(() => page.locator('.lz-count').isVisible()).toBe(false);
+    await page.close();
+  });
+
+  test('the quick search finds pages and records in both languages, and says so when nothing is found or the server fails', async ({ expect: within }) => {
+    const { page } = await stage.open('QuickSearch', language);
+    await page.keyboard.press('Control+K');
+    const field = page.getByRole('combobox');
+    const names = () => page.locator('.lz-search [role="option"] .lz-found-text > bdi').allInnerTexts();
+    /* In the other language than that of the page. */
+    await field.fill(t('oak', 'بلوط'));
+    await within.poll(names).toEqual([t('مكتب خشب بلوط', 'Oak desk')]);
+    await field.fill(t('orders', 'الطلبات'));
+    await within.poll(names).toEqual([t('الطلبات', 'Orders')]);
+    await field.fill('zzz');
+    await page.locator('.lz-search-note').getByText(t('لا توجد نتائج', 'No results')).or(page.locator('.lz-found-group').getByText(t('جرّب بدلًا منها', 'Try instead'))).first().waitFor();
+    await page.keyboard.press('Escape');
+    await within.poll(() => page.locator('.lz-search').count()).toBe(0);
+    await stage.change(page, 'QuickSearch', language, 'haly', { records: 'failed', open: true });
+    await field.fill(t('مكتب', 'desk'));
+    await page.locator('.lz-found-failed').waitFor();
     await page.close();
   });
 

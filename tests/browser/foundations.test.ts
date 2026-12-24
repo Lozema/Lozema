@@ -31,6 +31,48 @@ describe.concurrent.each(languages)('%s', language => {
     expect(faults).toEqual([]);
   }, 120_000);
 
+  test('colors: a role shows the color that the theme gives it, and another one in a dark theme', async () => {
+    const { page } = await stage.open('Colors', language);
+    const read = () => page.locator('.site-role').evaluate(one => {
+      const { color, backgroundColor, borderTopColor } = getComputedStyle(one);
+      return [color, backgroundColor, borderTopColor].join(' | ');
+    });
+    const { controls = [] } = all.find(part => part.name === 'Colors')!;
+    const roles = controls.find(one => one.name === 'role')!.values!.map(String);
+    const seen: string[] = [];
+    for (const role of roles) {
+      await stage.change(page, 'Colors', language, 'haly', { role });
+      const light = await read();
+      await stage.change(page, 'Colors', language, 'azure-dark', { role });
+      expect(await read(), role).not.toBe(light);
+      seen.push(light);
+    }
+    expect(new Set(seen).size).toBe(roles.length);
+    await page.close();
+  });
+
+  test('typography: the letters of both languages come from the fonts of Lozema, and titles are larger than text', async () => {
+    const { page } = await stage.open('Typography', language);
+    await page.evaluate(() => document.fonts.ready);
+    const loaded = await page.evaluate(() => [...document.fonts].filter(one => one.status === 'loaded').map(one => one.family.replaceAll('"', '')));
+    expect(loaded).toEqual(expect.arrayContaining(['Poppins', 'IBM Plex Sans Arabic']));
+    const sizes = await page.locator('.site-stage').evaluate(one => ['h2', 'h3', '.lz-small'].map(name => parseFloat(getComputedStyle(one.querySelector(name)!).fontSize)));
+    expect(sizes).toEqual(sizes.toSorted((a, b) => b - a));
+    expect(sizes[0]).toBeGreaterThan(sizes[2]!);
+    await page.close();
+  });
+
+  test('print: on paper the page is without its buttons and without what is marked', async () => {
+    const { page } = await stage.open('Print', language);
+    const marked = page.locator('.lz-no-print');
+    expect(await marked.isVisible()).toBe(true);
+    await page.emulateMedia({ media: 'print' });
+    expect(await marked.isVisible()).toBe(false);
+    expect(await page.locator('.site-stage button').isVisible()).toBe(false);
+    expect(await page.locator('.site-stage p').first().isVisible()).toBe(true);
+    await page.close();
+  });
+
   test('spacing: no text is cut when the density changes, and the steps grow', async () => {
     const { page } = await stage.open('Spacing', language);
     const heights: number[] = [];

@@ -15,6 +15,7 @@ const withoutControl = new Set(['ErrorSummary', 'Callout', 'Person', 'KpiTile', 
 export const looksOf = (data: Omit<PartData, 'looks' | 'scenes'>): Look[] => {
   if (data.frame || data.framework) return [];
   const given = controlsOf(data).flatMap((one): Look[] => {
+    if (one.still === false) return [];
     const look = (value: string | number | boolean, props: Given): Look => ({ id: `${one.name} ${value}`, written: value === true ? one.name : typeof value === 'string' ? `${one.name}="${value}"` : `${one.name}={${value}}`, given: props });
     if (one.kind === 'choice' && (data.controls || looks.has(one.name) || own.get(data.name)?.includes(one.name))) return one.values!.map(value => look(value, { [one.name]: value }));
     if (one.kind === 'boolean' && (data.controls || switches.has(one.name))) return [look(true, { [one.name]: true })];

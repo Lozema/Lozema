@@ -7,7 +7,7 @@ export const areas = [
     { guides: ['getting-started', 'react', 'csharp', 'serenity', 'arabic-rtl', 'accessibility'], pages: ['playground'] }),
   area('foundations', 'palette', 'الأساس والمظاهر', 'Foundations and themes', ['الألوان والخطوط والمسافات والحدود والحركة، والمظاهر ومحررها.', 'Colors, type, spacing, borders and motion, the themes and their editor.'],
     { groups: ['base', 'measures'], guides: ['design-system', 'themes'], pages: ['theme-editor'] }),
-  area('navigation', 'panel', 'الإطار والتنقل', 'Frame and navigation', ['إطار التطبيق وقوائمه، ورأس الصفحة وتبويباتها.', 'The frame of the application with its menus, the head of a page and its tabs.'], { groups: ['frame', 'shell', 'pages', 'page-navigation'] }),
+  area('navigation', 'panel', 'الإطار والتنقل', 'Frame and navigation', ['إطار التطبيق وقوائمه، ورأس الصفحة وتبويباتها.', 'The frame of the application with its menus, the head of a page and its tabs.'], { groups: ['shell', 'pages', 'page-navigation'] }),
   area('actions', 'check', 'الأزرار والقوائم', 'Buttons and menus', ['ما يُضغط لتنفيذ شيء.', 'What is pressed to do something.'], { groups: ['actions'] }),
   area('forms', 'edit', 'النماذج', 'Forms', ['الحقول والاختيارات والتواريخ، وما يجمعها في نموذج يُحفظ.', 'Fields, choices and dates, and what joins them to a form that is saved.'],
     { groups: ['fields', 'choices', 'dates', 'forms', 'more-forms', 'advanced-forms', 'advanced-choices', 'rich-text'] }),
