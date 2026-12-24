@@ -12,6 +12,8 @@ A part of the free core, ordered by the owner on 2026-12-24. It needs no license
 | [permissions.md](permissions.md) | Rights, and who sees and changes what |
 | [comments-files.md](comments-files.md) | Comments, internal notes and files: rights, services, what holds always |
 | [notices.md](notices.md) | Who hears what, reminders, quiet hours and summaries |
+| [approvals.md](approvals.md) | Asking for approval, who decides, stand-ins, use by other modules |
+| [automation.md](automation.md) | Rules on tasks: triggers, actions, safeguards, whose rights |
 | [integration.md](integration.md) | How a module makes its records something that tasks belong to, and how a part listens to changes |
 | [decisions.md](decisions.md) | What was assumed or decided without asking, and what other products do |
 | [performance.md](performance.md) | Budgets, written before anything was measured |

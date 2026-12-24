@@ -17,7 +17,17 @@ Made without asking, as the owner wished. Each can be changed later; the last co
 | Progress is written by hand and does not change with the status | A completed task with 40 percent says something true. TM-08.2 adds the calculated way | Setting of the project |
 | Tags are shared by the company | One word for one thing. A list of tags may name only those of visible tasks | Medium |
 | Archive first, remove afterwards | Nothing is lost by one press | Small |
+| Reminders follow the zone of the person, then of their device, then of the company, then Africa/Cairo | The owner works from Cairo and the first companies are in Egypt | One constant, and a setting of the company |
+| Morning reminders at 08:00, overdue tasks named once, no summaries at first | Little noise before somebody asks for more | Setting of the person |
+| Managers hear of overdue tasks only after the company turns it on | Reporting on people is a decision of the company | Setting of the company |
+| Nobody approves their own work, and nobody decides twice | The careful way. A small company can turn it off | Setting of the company |
+| Rules act with the rights of their owner, at most 5 behind each other and 200 an hour | A rule is no way around a right, and mistakes end by themselves | Numbers in the code |
 | No existing role gets a new right | An update must not open anything | An administrator gives them |
+| A status in use keeps its meaning, and goes only with another in its place | Reports of the past would change without anybody working on a task | Small |
+| Moving tasks to another status in the settings tells no listener | Nobody worked on those tasks, and hundreds of notices help nobody | Small |
+| Own fields with values are switched off, not deleted | Nothing is lost by one press | Small |
+| The history names an own field and not its value | A value of a field of a project could reach somebody who does not see the project. The audit log has it | Small |
+| A copy or template without a day for its beginning counts from its first day | Days have to begin somewhere | Small |
 
 ## What other products do
 

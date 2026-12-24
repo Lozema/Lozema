@@ -45,6 +45,14 @@ Whoever may not see tasks gets nothing. The page needs `_LozemaBridge` in its he
 
 A return has no page and no kind of its own: its tasks belong to the order.
 
+## Content that is copied with a task
+
+A part that keeps something for a task, such as a checklist, adds an `ITaskPlanPart` (`Templates/TaskPlan.cs`). Then its content goes along when a task or a project is copied, or becomes a template. It names tasks by keys of the plan, checks what it gets as it would check a request, and runs in the transaction of the copy.
+
+## Values in a table of its own
+
+A part that lets people change something about a task in its own table calls `TaskDesk.Note` first. That asks for the right, holds the task, compares the version, and writes the audit log and the history. `Fields/TaskFieldValues.cs` is the example.
+
 ## Taking part in changes
 
 ```csharp

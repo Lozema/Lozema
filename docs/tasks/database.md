@@ -1,6 +1,6 @@
 # Database of the task management
 
-Made by `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`. Every main table has `CompanyId`. Later parts add tables of their own.
+Begun by `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`. Every main table has `CompanyId`. Later parts add tables of their own.
 
 | Table | Holds | Worth knowing |
 | --- | --- | --- |
@@ -18,6 +18,11 @@ Made by `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`. Every main ta
 | `TimeEntries` | Hours of a person on a day, `M202612241110_TaskTime.cs` | Stay when the task is removed. The state is open, submitted, approved or returned |
 | `TaskTimers` | The timer of a person | The key is the person, so there cannot be two |
 | `TaskEvents` | What happened | Keys, never names. Removed with the task; the audit log stays |
+| `ProjectRecords` | Links of a project to records of other modules | `M202612241400` |
+| `TaskWorkflowRules` | Who opens finished tasks again: `anyone`, `managers`, `nobody` | `M202612241410`. No row means `anyone` |
+| `TaskTemplates` | Templates of tasks and projects | `M202612241420`. `Content` is a plan in JSON and names no task and no project |
+| `TaskFields`, `TaskFieldChoices` | Own fields of the company, or of one project | `M202612241430`. The kind of a field never changes |
+| `TaskFieldValues` | One value for a task and a field | A column for each kind |
 
 ## What the database refuses by itself
 
@@ -29,6 +34,8 @@ Made by `examples/Lozema.Admin/Migrations/M202612241000_Tasks.cs`. Every main ta
 - A second default workflow in a company, and a second default status in a workflow.
 - A personal project with another manager than its owner.
 - A second timer for one person, hours under a minute or over a day, and hours reviewed by the person who worked them.
+- A value that is not of the kind of its field, or a choice of another field.
+- A shared template that was taken from tasks which its maker may not show to others.
 
 Circles and the depth of subtasks are checked by `TaskDesk` under a lock.
 

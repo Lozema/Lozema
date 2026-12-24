@@ -391,7 +391,9 @@
         "Version": "Version",
         "Visibility": "Who sees it",
         "WorkflowArabicName": "Workflow in Arabic",
-        "WorkflowId": "Workflow"
+        "WorkflowId": "Workflow",
+        "TasksOverdue": "Overdue tasks",
+        "TasksMinutes": "Estimates of the tasks in minutes"
       },
       "Task": {
         "ArchivedDate": "Archived",
@@ -469,7 +471,52 @@
         "TeamId": "Team number",
         "UpdateDate": "Changed",
         "UpdateUserId": "Changed by",
-        "Version": "Version"
+        "Version": "Version",
+        "OpenTasks": "Open tasks",
+        "ProjectCount": "Number of projects"
+      },
+      "ProjectFolder": {
+        "EntityPlural": "Project folders",
+        "EntitySingular": "Project folder",
+        "FolderId": "Folder number",
+        "Name": "Folder name",
+        "Position": "Order"
+      },
+      "TaskWorkflow": {
+        "EntityPlural": "Workflows",
+        "EntitySingular": "Workflow",
+        "WorkflowId": "Workflow number",
+        "ArabicName": "Name in Arabic",
+        "EnglishName": "Name in English",
+        "IsDefault": "Default",
+        "OnlyListed": "Only the listed steps"
+      },
+      "TaskTemplate": {
+        "EntityPlural": "Task templates",
+        "EntitySingular": "Task template",
+        "TemplateId": "Template number",
+        "Kind": "Kind",
+        "Name": "Template name",
+        "Note": "Note",
+        "IsShared": "Shared"
+      },
+      "TaskField": {
+        "EntityPlural": "Task fields",
+        "EntitySingular": "Task field",
+        "FieldId": "Field number",
+        "ProjectId": "Project",
+        "Kind": "Kind",
+        "ArabicName": "Name in Arabic",
+        "EnglishName": "Name in English",
+        "Position": "Order",
+        "IsActive": "In use"
+      },
+      "TaskCategory": {
+        "EntityPlural": "Task categories",
+        "EntitySingular": "Task category",
+        "CategoryId": "Category number",
+        "ArabicName": "Name in Arabic",
+        "EnglishName": "Name in English"
       },
       "TimeEntry": {
         "EntityPlural": "Time entries",
@@ -544,10 +591,13 @@
     "Tasks:Export": "Export tasks",
     "Tasks:Projects": "Create projects and manage those they lead",
     "Tasks:Teams": "Manage teams",
+    "Tasks:Templates": "Manage shared templates of tasks and projects",
     "Tasks:Settings": "Manage statuses, workflows and task settings",
     "Tasks:All": "See and manage all tasks and projects except private ones",
     "Tasks:Comment": "Write comments and attach files to the tasks they see",
     "Tasks:InternalNotes": "Read and write internal notes",
+    "Tasks:Approve": "Approve tasks when asked",
+    "Tasks:Automate": "Write rules that act on tasks by themselves with the person's rights",
     "TaskTime:": "Time spent on tasks",
     "TaskTime:Review": "See and approve the time of the teams they lead",
     "TaskTime:Correct": "Correct time of others that was handed in or approved"
@@ -1173,6 +1223,14 @@
       "MemberTeams": "Teams",
       "Sections": "Sections",
       "Milestones": "Milestones",
+      "Statuses": "Statuses",
+      "StatusSteps": "Steps between statuses",
+      "ReplacedStatuses": "Status that took the place of another",
+      "Reopening": "Who reopens tasks",
+      "TemplateContent": "Content of the template",
+      "Own": "Field added by the company",
+      "FieldChoices": "Choices",
+      "ReplacedCategory": "Category that took the place of another",
       "CommentAdded": "New comment",
       "CommentEdited": "Comment changed",
       "CommentRemoved": "Comment removed",
@@ -1180,7 +1238,11 @@
       "LargestFile": "Largest attached file (MB)",
       "MostFiles": "Most files for a task",
       "FileKinds": "Allowed kinds of files",
-      "EscalateAfter": "Tell the project manager when a task is overdue (days)"
+      "EscalateAfter": "Tell the project manager when a task is overdue (days)",
+      "SeparateDuties": "Nobody approves their own work",
+      "ApprovalStandIn": "Stand-in for approvals",
+      "TaskRule": "Automation rule for tasks",
+      "CompanyZone": "Time zone of the company"
     },
     "SavedViews": {
       "NameTaken": "There is a view with this name.",
@@ -2035,6 +2097,67 @@
         "ReasonNeeded": "Enter what has to change, at most {0} characters."
       }
     },
+    "ProjectRules": {
+      "NoSuchFolder": "There is no such folder.",
+      "WrongOrder": "The folders have changed. Load the page again and then sort them.",
+      "TooManyTasks": "The project has more than {0} tasks, so it cannot be copied with them. Copy it without."
+    },
+    "TaskSettingRules": {
+      "NoSuchWorkflow": "There is no such workflow.",
+      "WrongStatuses": "A workflow needs an open status in which tasks begin, a completed one, and {0} statuses at most.",
+      "StatusNamedTwice": "Each status needs a name of its own: {0}",
+      "MeaningStays": "There are tasks in the status \"{0}\", so its meaning stays. Add a new status and move the tasks to it.",
+      "StatusInUse": "There are tasks in the status \"{0}\". Choose the status that they move to.",
+      "WrongReplacement": "The new status is not part of the new workflow.",
+      "DefaultStays": "This is the default workflow. Make another one the default first.",
+      "WorkflowHasProjects": "Projects use this workflow, so it cannot be removed.",
+      "ReopenedByManagers": "Only the owner of the task or a manager of its project opens it again.",
+      "NeverReopened": "The workflow does not allow finished tasks to be opened again."
+    },
+    "TemplateRules": {
+      "NoSuchTemplate": "There is no such template, or you cannot see it.",
+      "TemplateStaysOwn": "This template was taken from tasks that you may not show to others, so it stays yours alone.",
+      "WrongContent": "The content of the template is not valid: {0}",
+      "EmptyTemplate": "Add at least one task."
+    },
+    "TaskSearch": {
+      "TooLong": "A search has {0} characters at most.",
+      "NoField": "There is no condition named \"{0}\". There are: {1}. To search for the text itself, put it in quotation marks.",
+      "Missing": "Type a value after \"{0}\".",
+      "WrongValue": "\"{0}\" is not a value of \"{1}\". There are: {2}",
+      "NobodyKnows": "There is no \"{0}\" in \"{1}\", or you may not see it."
+    },
+    "TaskViews": {
+      "Nobody": "Not assigned",
+      "NoProject": "No project",
+      "NoTeam": "No team",
+      "NoMilestone": "No milestone",
+      "NoTag": "No tags",
+      "Overdue": "Overdue",
+      "Today": "Today",
+      "Tomorrow": "Tomorrow",
+      "InAWeek": "Within a week",
+      "Later": "Later",
+      "Earlier": "Earlier days",
+      "NoDay": "No due date",
+      "ColumnFull": "The column \"{0}\" is full: its limit is {1} cards, some of which you may not see. Finish or move a card first.",
+      "ColumnBusy": "Somebody else is moving a card into the same column right now. Try again.",
+      "OnlyManagers": "Only a manager of the project changes the limits of its columns.",
+      "WrongLimit": "The limit is a number from 1 to {0}.",
+      "LayoutTooLong": "This arrangement is too long to be saved."
+    },
+    "TaskFieldRules": {
+      "NoSuchField": "There is no such field, or you cannot see it.",
+      "WrongKind": "The value of \"{0}\" is not of its kind.",
+      "KindStays": "The kind of a field does not change. Add a new field.",
+      "FieldInUse": "Tasks have values in \"{0}\", so it cannot be removed. Switch it off, and its values are kept.",
+      "ChoiceInUse": "Tasks use the choice \"{0}\", so it cannot be removed.",
+      "ChoicesNeeded": "Add at least one choice, {0} at most, and give each a name of its own.",
+      "TooManyFields": "{0} fields at most.",
+      "NoSuchCategory": "There is no such category.",
+      "Yes": "Yes",
+      "No": "No"
+    },
     "RecordTasks": {
       "Title": "Tasks",
       "OpenCount": "Open: {0}",
@@ -2226,6 +2349,7 @@
       "FollowerAdded": "Watchers added: {0}",
       "FollowerRemoved": "Watchers removed: {0}",
       "FieldsChanged": "Changed: {0}",
+      "OwnField": "a field added by the company",
       "Linked": "Linked a record",
       "Unlinked": "Unlinked a record",
       "SomethingChanged": "The task changed",
@@ -2288,7 +2412,11 @@
       "WeeklyName": "Weekly summary",
       "WeeklyText": "Your tasks in the next seven days: {0}, overdue: {1}, completed in the last seven: {2}",
       "ProjectName": "I am added to a project",
-      "ProjectText": "{1} added you to the project: {0}"
+      "ProjectText": "{1} added you to the project: {0}",
+      "RuleName": "Notice from an automation rule",
+      "RuleText": "{1}, in the task: {0}",
+      "RuleStoppedName": "A rule I wrote was stopped",
+      "RuleStoppedText": "The system stopped your automation rule: {0}"
     },
     "TaskNoticeRules": {
       "WrongTime": "Write a time such as 08:30.",
@@ -2299,6 +2427,69 @@
       "Job": "Task reminders",
       "JobAbout": "Sends reminders of due and overdue tasks, summaries, and what waited for the end of quiet hours.",
       "JobResult": "Notices sent: {0}"
+    },
+    "TaskApprovalRules": {
+      "ApprovalNeeded": "This status needs an approval first. Ask for one in the approvals of the task.",
+      "CannotSee": "The person you chose does not see this task. Let them see it first."
+    },
+    "ApprovalRules": {
+      "AskedName": "My approval is needed",
+      "AskedText": "{1} asks for your approval: {0}",
+      "DecidedName": "What I asked for is approved",
+      "DecidedText": "Approved: {0}",
+      "RejectedName": "What I asked for is rejected",
+      "RejectedText": "{1} rejected: {0}",
+      "ChangesName": "Changes are requested before an approval",
+      "ChangesText": "{1} asks for changes before approving: {0}",
+      "NoSuchApproval": "This request does not exist, or you cannot see it.",
+      "NoRight": "You cannot ask for an approval of this.",
+      "AlreadyAsked": "There is a request that nobody has decided yet. Withdraw it before you ask again.",
+      "AlreadyEnded": "This request has ended and cannot change.",
+      "AlreadyDecided": "This decision was made already.",
+      "NotYourTurn": "It is not the turn of this decision yet.",
+      "NotYours": "This decision is not yours.",
+      "PeopleNeeded": "Choose who approves, from one to {0} people, each of them once.",
+      "CannotApprove": "{0} does not have the right to approve.",
+      "OwnWork": "{0} asked for this approval or did the work, and the rule of the company does not let them approve it.",
+      "SamePerson": "You have already decided on this request, and the rule of the company asks for another person for each decision.",
+      "CommentNeeded": "Write the reason.",
+      "TooLong": "{0} characters at most.",
+      "WrongDays": "Choose another person, and days that do not end before today or last longer than a year.",
+      "TooManyStandIns": "{0} periods at most.",
+      "Overlap": "Somebody else stands in on these days already.",
+      "NoAccess": "You have no right to use approvals."
+    },
+    "TaskAutomation": {
+      "NoSuchRule": "The rule does not exist.",
+      "NameNeeded": "Give the rule a name of up to {0} characters.",
+      "TriggerNeeded": "Choose when the rule runs. For a due date that comes close, also choose from 0 to {0} days.",
+      "WrongCondition": "Condition {0} is not complete.",
+      "WrongAction": "Action {0} is not complete.",
+      "ActionsNeeded": "Choose from one to {0} actions.",
+      "TooManyConditions": "Up to {0} conditions.",
+      "TooManyRules": "You have {0} rules, which is the limit.",
+      "NobodyFound": "Nobody has this role in the task.",
+      "NoSuchStatus": "The workflow of this task does not have this status.",
+      "Circle": "This rule began the same chain, so it stopped here instead of going round forever.",
+      "TooDeep": "The chain of rules is longer than {0}, so it stopped here.",
+      "NoLonger": "The conditions no longer held when the rule ran.",
+      "Technical": "A fault prevented this. We tried {0} times.",
+      "Job": "Task rules",
+      "JobAbout": "Carries out what rules have begun, and watches due dates for them.",
+      "JobResult": "Rule runs: {0}"
+    },
+    "TaskRuleTemplates": {
+      "Overdue": "Tell the owner when a task is overdue",
+      "OverdueText": "The task is overdue",
+      "Urgent": "Speed up urgent tasks",
+      "UrgentText": "The task became urgent",
+      "Rejected": "Go back to work after a rejected approval",
+      "RejectedText": "The approval was rejected. Read the reason and go on",
+      "Unblocked": "Start when what came before is finished",
+      "Subtask": "Tell the owner about finished subtasks",
+      "SubtaskText": "A subtask was finished",
+      "FollowUp": "Follow up after completion",
+      "FollowUpText": "Follow up: {title}"
     },
     "TaskTime": {
       "Title": "Time tracking",
@@ -2531,6 +2722,23 @@
       "Tasks": "From completed tasks",
       "Manual": "By hand"
     },
+    "Tasks.Reopening": {
+      "Anyone": "Whoever may change the task",
+      "Managers": "The owner of the task or a manager of its project",
+      "Nobody": "Nobody"
+    },
+    "Tasks.TemplateKind": {
+      "Task": "Task",
+      "Project": "Project"
+    },
+    "Tasks.FieldKind": {
+      "Text": "Text",
+      "Number": "Number",
+      "Date": "Date",
+      "Choice": "Choice from a list",
+      "Person": "Person",
+      "YesNo": "Yes or no"
+    },
     "Tasks.CommentReaction": {
       "Agree": "Agree",
       "Thanks": "Thanks",
@@ -2545,6 +2753,56 @@
       "Text": "Text and CSV",
       "Archive": "ZIP archives",
       "Media": "Audio and video"
+    },
+    "Approvals.State": {
+      "Waiting": "Waiting for approval",
+      "Approved": "Approved",
+      "Rejected": "Rejected",
+      "Changes": "Changes requested",
+      "Withdrawn": "Request withdrawn"
+    },
+    "Tasks.RuleTrigger": {
+      "Created": "Task added",
+      "Status": "Status changed",
+      "Assigned": "Task assigned",
+      "Priority": "Priority changed",
+      "DueSoon": "Due date comes close",
+      "Overdue": "Task overdue",
+      "Completed": "Task completed",
+      "ApprovalAsked": "Approval asked for",
+      "ApprovalRejected": "Approval rejected",
+      "Unblocked": "What the task waited for is finished",
+      "SubtaskDone": "Subtask completed"
+    },
+    "Tasks.RuleAction": {
+      "Assign": "Assign the task",
+      "Status": "Change the status",
+      "Priority": "Change the priority",
+      "Due": "Set the due date",
+      "Follow": "Add followers",
+      "Task": "Add a task",
+      "Subtask": "Add a subtask",
+      "Comment": "Write a comment",
+      "Notice": "Send an internal notice",
+      "Approval": "Ask for approval"
+    },
+    "Tasks.RulePerson": {
+      "Owner": "Owner of the task",
+      "Assignee": "Assignee",
+      "Reviewer": "Reviewers",
+      "Follower": "Followers",
+      "Manager": "Project manager"
+    },
+    "Tasks.RuleRun": {
+      "Waiting": "Waiting",
+      "Done": "Done",
+      "Failed": "Not done",
+      "Skipped": "Left out"
+    },
+    "Tasks.RuleStop": {
+      "Rights": "Its owner no longer has the right",
+      "Failures": "It was refused too many times in a row",
+      "Flood": "More tasks were waiting than the limit"
     },
     "Tasks.TimeState": {
       "Open": "Not handed in",

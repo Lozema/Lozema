@@ -1,5 +1,6 @@
 using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
+using Lozema.Admin.Approvals;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Tasks;
@@ -53,6 +54,7 @@ public static class NoticeKinds
         new(UpdateFailed, UpdateFailedName, UpdateFailedText, "alert", AddOnPermissions.Manage),
         .. TaskNoticeKinds.All,
         .. TimeNotices.All,
+        .. ApprovalTexts.NoticesFor(TaskPermissions.View),
     ];
 }
 

@@ -45,11 +45,57 @@ A change of several tasks takes up to 200. Each stands for itself: `Failed` has 
 | `Project/Retrieve` | `ProjectId` | `Entity`, `MayManage`, `MayAddTasks` |
 | `Project/Create`, `Project/Update` | As for tasks | `ProjectId` |
 | `Project/Archive`, `Project/Restore` | `ProjectId` | `ProjectId` |
+| `Project/Copy` | `RequestId`, `ProjectId`, `Entity` with `Code`, `Name` and what is different, `WithTasks`, `WithPeople` | `ProjectId`, `PeopleLeftOut` |
+| `Project/SetWorkflow` | `ProjectId`, `Version`, `WorkflowId`, `Replace` with the new status for each old one | `ProjectId` |
+| `Project/Link`, `Project/Unlink` | `ProjectId`, `RecordType`, `RecordId` | |
+| `Project/Changes` | `ProjectId`, `Before`. Members only | 50 `Changes` of the project itself, from the audit log |
+| `Project/TaskEvents` | `ProjectId`, `Before` | 50 `Events` of the tasks that the reader sees, with `People` |
+| `ProjectFolder/List`, `Save`, `Delete`, `Sort` | `FolderId`, `Name`, or `FolderIds` in their new order. Changes need `Tasks:Projects` | All `Folders` |
 | `Team/List`, `Team/Retrieve` | | Teams |
 | `Team/Save` | `TeamId` for a change, `Version`, `Entity`. Needs `Tasks:Teams` | `Entity` |
-| `Workflow/List` | | Workflows with statuses and steps |
+| `Team/Work` | `TeamId`, `TimeZone` | Open and overdue tasks of each member, in the order of their names, as far as the reader sees them |
+| `Workflow/List` | | Workflows with statuses, steps and `Reopen` |
+| `Workflow/Save` | `WorkflowId` for a change, `Version`, `Entity`, `Replace`. Needs `Tasks:Settings` | All `Workflows`, `SavedId` |
+| `Workflow/Delete`, `Workflow/MakeDefault` | `WorkflowId`, `Replace` | All `Workflows` |
+| `Category/List`, `Save`, `Delete` | `CategoryId`, names, `ReplaceId` for the tasks of a deleted one | All `Categories` |
+
+`Project/List` also takes `Filter` with `Mine`, `TeamId` and `Tags`, and counts overdue tasks when the request has a `TimeZone`.
+
+`Workflow/Save` takes the whole workflow. Each status has a `Key`, a word of the page, by which `Steps` (`From`, `To`, `Needs`) and `Replace` name it, because a new status has no number yet. A status that is missing is taken away. If it has tasks, `Replace` says for its number the `Key` of the status that takes them.
 
 `Sections` and `Milestones` of a project replace the whole list. One with an `Id` keeps its tasks; one that is missing is removed and its tasks stay in the project.
+
+## Templates: `Template/…`
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `List` | | `Templates`: own ones and shared ones. `MayShare` |
+| `Retrieve` | `TemplateId` | `Entity`, `Content`, `People` |
+| `Create`, `Update` | `RequestId` for a new one, `TemplateId` and `Version` for a change, `Entity`: `Kind`, `Name`, `Note`, `IsShared`, `Content` | `TemplateId` |
+| `Take` | `RequestId`, `TaskId` or `ProjectId`, `Name`, `IsShared`, `WithTasks`, `WithPeople` | `TemplateId`, `TasksLeftOut` |
+| `Use` | `RequestId`, `TemplateId`, `StartDate`, and `Task` or `Project` with what the person chose. A template of a project needs `Project` with `Code` and `Name` | `Kind`, `Id`, `PeopleLeftOut` |
+| `Delete` | `TemplateId` | |
+
+`Content` holds `Tasks` (the first is the task, the others are under it) or `Project`. The shapes are in `Templates/TaskPlan.cs`. Days are distances from `StartDate`; without a `StartDate` the new tasks have none.
+
+## Own fields: `Field/…`
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `List` | `WithInactive` | `Fields` of the company and of the projects that the reader sees, with `Choices` |
+| `Save`, `Delete`, `Sort` | `FieldId`, `Version`, `Entity`, or `ProjectId` and `FieldIds` | All `Fields`, `SavedId` |
+| `OfTask` | `TaskId` | The `Fields` that this task has, `Values`, `People` |
+| `SetValues` | `TaskId`, `Version`, `Values` by the number of the field | The same |
+
+A value in JSON is a text, a number, a day as `2027-01-31`, true or false, or the number of a choice or person. `null` empties the field.
+
+Every answer with tasks has `OwnValues`: by the number of the task, then of the field. A list is filtered with `Filter.Fields`, each with `FieldId`, `Operator` and `Value`, and ordered by `Own:12`:
+
+| Kind | Operators |
+| --- | --- |
+| `text` | `contains`, `is`, `empty`, `filled` |
+| `number`, `date` | `is`, `from`, `to`, `empty`, `filled` |
+| `choice`, `person`, `yesno` | `is` with one value or a list, `empty`, `filled` |
 
 ## Codes of refusals
 
@@ -62,14 +108,18 @@ A change of several tasks takes up to 200. Each stands for itself: `Failed` has 
 | `WrongStatus`, `WrongStep`, `StepNeeds` | The workflow does not allow it. `StepNeeds` names the fields |
 | `Circle`, `TooDeep`, `FollowsParent`, `HasSubtasks` | The tree of subtasks |
 | `OnlyArchived` | Only an archived task can be removed |
-| `WorkflowInUse` | The project has tasks, so its workflow stays |
+| `WorkflowInUse` | The project has tasks: use `Project/SetWorkflow`. Or a project uses the workflow, so it cannot be deleted |
+| `StatusInUse`, `MeaningStays`, `DefaultStays` | The status has tasks and needs another in its place, or keeps its meaning. The default workflow stays until another is the default |
+| `FieldInUse`, `ChoiceInUse`, `KindStays` | Values would be lost |
+| `NoSuchField`, `WrongKind` | The task does not have the field, or the value is not of its kind |
+| `TemplateStaysOwn` | It was taken from tasks that its maker may not show to others |
 | `NotAMember`, `NotInTeam` | The person sees the project or team and does not belong to it |
 | `PrivateStays`, `PersonalStays`, `SharedTasks` | It has to be shared, or made private, first |
 | `PersonCannotOpen`, `NoSuchPerson` | The person cannot get a task |
 | `BoardChanged` | The neighbour card is gone. Load the column again |
 | `NoSuchRecord` | Unknown kind, missing record, or no right to it |
 
-The others name a wrong field: `TitleNeeded`, `NameNeeded`, `NameTaken`, `CodeTaken`, `WrongCode`, `WrongDates`, `WrongTime`, `WrongValue`, `NotInProject`, `NoSuchProject`, `NoSuchTeam`, `NoSuchMember`, `TooMany`, `TooManyTags`, `TooManyRecords`, `InvalidFilter`.
+The others name a wrong field: `TitleNeeded`, `NameNeeded`, `NameTaken`, `CodeTaken`, `WrongCode`, `WrongDates`, `WrongTime`, `WrongValue`, `NotInProject`, `NoSuchProject`, `NoSuchTeam`, `NoSuchMember`, `TooMany`, `TooManyTags`, `TooManyRecords`, `TooManyTasks`, `TooManyFields`, `WrongStatuses`, `WrongReplacement`, `WrongOrder`, `WrongContent`, `EmptyTemplate`, `ChoicesNeeded`, `InvalidFilter`.
 
 ## Hours: `Time/…`
 

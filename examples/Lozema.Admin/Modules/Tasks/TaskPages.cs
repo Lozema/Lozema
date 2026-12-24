@@ -67,8 +67,8 @@ public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer t
             Priorities = EnumNames.Of(typeof(TaskPriority), texts),
             Kinds = EnumNames.Of(typeof(TaskKind), texts),
             Visibilities = EnumNames.Of(typeof(TaskVisibility), texts),
-            Workflows = WorkflowEndpoint.Read(connection, actor),
             Rights = [.. Known.Where(actor.Has).Select(right => right.Replace("Tasks:", "", StringComparison.Ordinal).Replace(":", "", StringComparison.Ordinal))],
+            Workflows = WorkflowDesk.Read(connection, actor, null),
         };
     }
 

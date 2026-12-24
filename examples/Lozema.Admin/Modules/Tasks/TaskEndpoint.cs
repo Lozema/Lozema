@@ -72,10 +72,11 @@ public sealed class TaskResponse : ServiceResponse
     public required IReadOnlyList<TaskRecord> Records { get; init; }
 }
 
-public sealed class TaskListResponse : ListResponse<TaskRow>
+public sealed class TaskListResponse : ListResponse<TaskRow>, ITaskAnswer
 {
     /// <summary>The names of everybody in the lists of these tasks.</summary>
     public IReadOnlyDictionary<string, string> People { get; set; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<int, IReadOnlyDictionary<int, object>> OwnValues { get; set; } = new Dictionary<int, IReadOnlyDictionary<int, object>>();
 }
 
 public sealed class TaskHistoryRequest : ServiceRequest
@@ -138,16 +139,8 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         if (request.Take is not (> 0 and <= MostRows))
             request.Take = MostRows;
         var found = await handler.ListAsync(connection, request, cancellationToken);
-        var answer = new TaskListResponse { Entities = found.Entities, TotalCount = found.TotalCount, Skip = found.Skip, Take = found.Take, Values = found.Values };
-        if (found.Entities is { Count: > 0 } tasks)
-        {
-            TaskLists.Fill(connection, tasks);
-            var rights = TaskAccess.RightsTo(connection, actors.Current, tasks.Select(task => task.TaskId!.Value));
-            foreach (var task in tasks)
-                task.MayEdit = rights.TryGetValue(task.TaskId!.Value, out var one) && one.MayEdit;
-            answer.People = TaskDesk.NamesOf(connection, tasks.SelectMany(PeopleIn));
-        }
-        return answer;
+        var tasks = found.Entities ?? [];
+        return TaskLists.Finish(connection, actors.Current, tasks, new TaskListResponse { Entities = tasks, TotalCount = found.TotalCount, Skip = found.Skip, Take = found.Take, Values = found.Values });
     }
 
     [HttpPost]
@@ -164,7 +157,7 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         TaskLists.Fill(connection, [task]);
         return new()
         {
-            Entity = task, Rights = TaskAccess.RightsTo(connection, actor, [request.TaskId])[request.TaskId], People = TaskDesk.NamesOf(connection, PeopleIn(task)), Records = records.OfTask(connection, actor, request.TaskId),
+            Entity = task, Rights = TaskAccess.RightsTo(connection, actor, [request.TaskId])[request.TaskId], People = TaskDesk.NamesOf(connection, TaskLists.PeopleIn(task)), Records = records.OfTask(connection, actor, request.TaskId),
         };
     }
 
@@ -303,6 +296,7 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         var (kinds, priorities) = (EnumNames.Of(typeof(TaskKind), texts), EnumNames.Of(typeof(TaskPriority), texts));
         return export.WriteAsync(uow, request, handler, "tasks",
         [
+            .. new ExportColumn<TaskRow>[] {
             new(fields.TaskId.GetTitle(texts), task => $"T-{task.TaskId}"),
             new(fields.Title.GetTitle(texts), task => task.Title),
             new(fields.Kind.GetTitle(texts), task => kinds[task.Kind!]),
@@ -317,6 +311,8 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
             new(fields.Progress.GetTitle(texts), task => task.Progress),
             new(fields.CompletedDate.GetTitle(texts), task => task.CompletedDate),
             new(fields.LastChanged.GetTitle(texts), task => task.LastChanged),
+            },
+            .. TaskFieldExport.Columns(uow.Connection, actors.Current, request.EqualityFilter, texts),
         ], cancellationToken);
     }
 
@@ -325,6 +321,4 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         var actor = actors.Current;
         return new() { Failed = desk.Each(uow, actor, request?.TaskIds, id => act(uow, actor, id)) };
     }
-
-    private static IEnumerable<int> PeopleIn(TaskRow task) => TaskLists.Roles.Values.SelectMany(field => field[task] ?? []);
 }
