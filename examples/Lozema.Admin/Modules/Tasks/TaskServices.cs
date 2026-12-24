@@ -24,6 +24,10 @@ public static class TaskServices
         services.AddSingleton<ProjectRecords>();
         services.AddSingleton<TaskPlans>();
         services.AddSingleton<TemplateDesk>();
+        services.AddSingleton<TaskCategoryDesk>();
+        services.AddSingleton<TaskFieldDesk>();
+        services.AddSingleton<TaskFieldValues>();
+        services.AddSingleton<ITaskPlanPart, TaskFieldPlans>();
         services.AddSingleton<WorkflowDesk>();
         services.AddSingleton<ITaskListener, ReopeningRule>();
         services.AddSingleton<ITaskRecordProvider, ProductRecords>();

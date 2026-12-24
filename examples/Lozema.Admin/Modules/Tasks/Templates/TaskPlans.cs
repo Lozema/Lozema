@@ -57,7 +57,7 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
             EstimatedMinutes = project.EstimatedMinutes, ProgressBy = project.ProgressBy, Color = project.Color, Icon = project.Icon, TargetDay = Day(project.TargetDate, begins), Tags = [.. project.Tags!],
             Sections = [.. project.Sections!.Select(part => new PlannedPart { Key = sections[part.Id!.Value], Name = part.Name })],
             Milestones = [.. project.Milestones!.Select(part => new PlannedPart { Key = milestones[part.Id!.Value], Name = part.Name, DueDay = Day(part.DueDate, begins) })],
-            Tasks = Plan(connection, actor, rows, begins, withPeople, sections, milestones),
+            Tasks = Plan(connection, actor, rows, begins, withPeople, projectId, sections, milestones),
         };
         if (withPeople)
             (plan.ManagerId, plan.Members, plan.Teams) = (project.ManagerId, [.. project.Members!.Select(one => new ProjectMember { UserId = one.UserId, Role = one.Role })], [.. project.Teams!.Select(one => new ProjectTeam { TeamId = one.TeamId, Role = one.Role })]);
@@ -94,7 +94,7 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
             closed = rows.Select(task => task.TaskId!.Value).Where(id => !kept.Contains(id)).ToHashSet();
             rows.RemoveAll(task => closed.Contains(task.TaskId!.Value));
         }
-        return (Plan(connection, actor, rows, rows.SelectMany(task => new[] { task.StartDate, task.DueDate }).Min(), withPeople, [], []), closed.Count);
+        return (Plan(connection, actor, rows, rows.SelectMany(task => new[] { task.StartDate, task.DueDate }).Min(), withPeople, null, [], []), closed.Count);
     }
 
     /// <summary>
@@ -122,7 +122,7 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
         return [.. rows.OrderBy(task => places[task.TaskId!.Value])];
     }
 
-    private List<TaskPlan> Plan(IDbConnection connection, TaskActor actor, List<TaskRow> rows, DateOnly? begins, bool withPeople, Dictionary<int, int> sections, Dictionary<int, int> milestones)
+    private List<TaskPlan> Plan(IDbConnection connection, TaskActor actor, List<TaskRow> rows, DateOnly? begins, bool withPeople, int? projectId, Dictionary<int, int> sections, Dictionary<int, int> milestones)
     {
         var ordered = ParentsFirst(rows);
         var keys = ordered.Select((task, i) => (Id: task.TaskId!.Value, Key: i + 1)).ToDictionary(one => one.Id, one => one.Key);
@@ -136,7 +136,7 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
         if (keys.Count > 0)
             foreach (var part in all)
             {
-                var values = part.Read(connection, actor, keys, withPeople);
+                var values = part.Read(connection, actor, keys, projectId, withPeople);
                 foreach (var plan in plans)
                     if (values.TryGetValue(plan.Key, out var value))
                         plan.Parts[part.Key] = value;
@@ -209,7 +209,7 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
             task.ProjectId = projectId;
             if (isPersonal && task.Visibility is not (TaskVisibility.Private or TaskVisibility.People))
                 task.Visibility = TaskVisibility.Private;
-        }, (Ids(plan.Sections, made.Sections!), Ids(plan.Milestones, made.Milestones!)));
+        }, (Ids(plan.Sections, made.Sections!), Ids(plan.Milestones, made.Milestones!)), projectId);
         return new(projectId, people.LeftOut);
 
         void Take(Field field, object? value)
@@ -243,11 +243,11 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
                 foreach (var field in T.Where(field => wish.IsAssigned(field)))
                     field.AsObject(task, field.AsObject(wish));
             isFirst = false;
-        }, ([], []));
+        }, ([], []), null);
         return new(made[plans[0].Key], people.LeftOut);
     }
 
-    private Dictionary<int, int> MakeTasks(IUnitOfWork uow, TaskActor actor, IReadOnlyList<TaskPlan> plans, DateOnly? begins, People people, Action<TaskRow> settle, (Dictionary<int, int> Sections, Dictionary<int, int> Milestones) places)
+    private Dictionary<int, int> MakeTasks(IUnitOfWork uow, TaskActor actor, IReadOnlyList<TaskPlan> plans, DateOnly? begins, People people, Action<TaskRow> settle, (Dictionary<int, int> Sections, Dictionary<int, int> Milestones) places, int? newProjectId)
     {
         if (plans.Count > MostTasks)
             throw Refuse("TooManyTasks", ProjectRuleTexts.TooManyTasks, MostTasks);
@@ -279,7 +279,7 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
         {
             var values = plans.Where(plan => plan.Parts.ContainsKey(part.Key)).ToDictionary(plan => plan.Key, plan => plan.Parts[part.Key]);
             if (values.Count > 0)
-                part.Write(uow, actor, made, values);
+                part.Write(uow, actor, made, values, newProjectId);
         }
         return made;
 

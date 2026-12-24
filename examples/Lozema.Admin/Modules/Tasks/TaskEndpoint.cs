@@ -76,6 +76,7 @@ public sealed class TaskListResponse : ListResponse<TaskRow>, ITaskAnswer
 {
     /// <summary>The names of everybody in the lists of these tasks.</summary>
     public IReadOnlyDictionary<string, string> People { get; set; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<int, IReadOnlyDictionary<int, object>> OwnValues { get; set; } = new Dictionary<int, IReadOnlyDictionary<int, object>>();
 }
 
 public sealed class TaskHistoryRequest : ServiceRequest
@@ -294,6 +295,7 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         var (kinds, priorities) = (EnumNames.Of(typeof(TaskKind), texts), EnumNames.Of(typeof(TaskPriority), texts));
         return export.WriteAsync(uow, request, handler, "tasks",
         [
+            .. new ExportColumn<TaskRow>[] {
             new(fields.TaskId.GetTitle(texts), task => $"T-{task.TaskId}"),
             new(fields.Title.GetTitle(texts), task => task.Title),
             new(fields.Kind.GetTitle(texts), task => kinds[task.Kind!]),
@@ -308,6 +310,8 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
             new(fields.Progress.GetTitle(texts), task => task.Progress),
             new(fields.CompletedDate.GetTitle(texts), task => task.CompletedDate),
             new(fields.LastChanged.GetTitle(texts), task => task.LastChanged),
+            },
+            .. TaskFieldExport.Columns(uow.Connection, actors.Current, request.EqualityFilter, texts),
         ], cancellationToken);
     }
 

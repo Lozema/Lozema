@@ -9,6 +9,8 @@ public interface ITaskAnswer
 {
     /// <summary>The names of everybody in the lists of these tasks.</summary>
     IReadOnlyDictionary<string, string> People { get; set; }
+    /// <summary>The values of own fields, by task and field, see <see cref="TaskFieldValues"/>. A task without any is missing.</summary>
+    IReadOnlyDictionary<int, IReadOnlyDictionary<int, object>> OwnValues { get; set; }
 }
 
 internal static class TaskLists
@@ -53,7 +55,10 @@ internal static class TaskLists
         var rights = TaskAccess.RightsTo(connection, actor, tasks.Select(task => task.TaskId!.Value));
         foreach (var task in tasks)
             task.MayEdit = rights.TryGetValue(task.TaskId!.Value, out var one) && one.MayEdit;
-        answer.People = TaskDesk.NamesOf(connection, tasks.SelectMany(PeopleIn));
+        var fields = TaskFieldDesk.Read(connection, actor);
+        var values = TaskFieldValues.Of(connection, fields, [.. tasks.Select(task => task.TaskId!.Value)]);
+        var people = fields.Where(field => field.Kind == TaskFieldKind.Person).SelectMany(field => values.Values.Select(own => own.GetValueOrDefault(field.FieldId))).OfType<int>();
+        (answer.OwnValues, answer.People) = (values, TaskDesk.NamesOf(connection, tasks.SelectMany(PeopleIn).Concat(people)));
         return answer;
     }
 

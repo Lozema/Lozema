@@ -78,12 +78,14 @@ public interface ITaskPlanPart
 
     /// <summary>What to take of these tasks, all of which the actor sees. The answer names a task by its key in the plan.</summary>
     /// <param name="keys">The key in the plan for each number of a task.</param>
+    /// <param name="projectId">The project when its whole plan is taken, and null for the plan of one task.</param>
     /// <param name="withPeople">Whether people are taken along as well.</param>
-    IReadOnlyDictionary<int, JsonElement> Read(IDbConnection connection, TaskActor actor, IReadOnlyDictionary<int, int> keys, bool withPeople);
+    IReadOnlyDictionary<int, JsonElement> Read(IDbConnection connection, TaskActor actor, IReadOnlyDictionary<int, int> keys, int? projectId, bool withPeople);
 
     /// <summary>Writes it for the new tasks. The content of a template may have been written by hand or be old: check it as a request.</summary>
     /// <param name="taskIds">The number of the new task for each key.</param>
-    void Write(IUnitOfWork uow, TaskActor actor, IReadOnlyDictionary<int, int> taskIds, IReadOnlyDictionary<int, JsonElement> values);
+    /// <param name="projectId">The new project, or null when only tasks were made.</param>
+    void Write(IUnitOfWork uow, TaskActor actor, IReadOnlyDictionary<int, int> taskIds, IReadOnlyDictionary<int, JsonElement> values, int? projectId);
 
     /// <summary>What belongs to the project itself.</summary>
     JsonElement? ReadProject(IDbConnection connection, TaskActor actor, int projectId) => null;

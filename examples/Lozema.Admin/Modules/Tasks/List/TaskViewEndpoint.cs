@@ -27,6 +27,7 @@ public sealed class TaskGroupsResponse : ServiceResponse, ITaskAnswer
     public required IReadOnlyList<TaskPlace> Places { get; init; }
     public required IReadOnlyList<TaskRow> Entities { get; init; }
     public IReadOnlyDictionary<string, string> People { get; set; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<int, IReadOnlyDictionary<int, object>> OwnValues { get; set; } = new Dictionary<int, IReadOnlyDictionary<int, object>>();
     /// <summary>The rows on all pages.</summary>
     public required int TotalCount { get; init; }
     /// <summary>The tasks, each counted once.</summary>

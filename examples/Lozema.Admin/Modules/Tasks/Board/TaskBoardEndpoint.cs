@@ -57,6 +57,7 @@ public class TaskCardsResponse : ServiceResponse, ITaskAnswer
 {
     public required IReadOnlyList<TaskRow> Entities { get; init; }
     public IReadOnlyDictionary<string, string> People { get; set; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<int, IReadOnlyDictionary<int, object>> OwnValues { get; set; } = new Dictionary<int, IReadOnlyDictionary<int, object>>();
     /// <summary>For each name of an <see cref="ITaskFact"/>, the numbers of the tasks that have any.</summary>
     public required IReadOnlyDictionary<string, IReadOnlyDictionary<int, TaskCount>> Facts { get; init; }
 }
