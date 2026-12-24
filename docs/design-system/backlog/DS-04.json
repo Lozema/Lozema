@@ -65,15 +65,13 @@
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [204],
       "evidence": [
         "docs/library/site/areas.mjs",
         "docs/library/site/overview.mjs",
         "tests/browser/library-sections.test.ts"
       ],
-      "left": [
-        "The rail of the side menu shows one icon for each group and not yet one for each area"
-      ]
+      "left": []
     },
     {
       "id": "DS-04.4",
@@ -98,7 +96,7 @@
         "tests/browser/library.test.ts"
       ],
       "left": [
-        "Framework and C# examples exist for the pages of DS-09 and DS-13 and for no single component"
+        "19 of the 128 entries with a counterpart in the framework have no example of it yet, see DS-06.3"
       ]
     }
   ]
