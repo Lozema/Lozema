@@ -8,7 +8,7 @@ namespace Lozema.Admin.Tasks;
 /// </summary>
 internal static class TaskOrder
 {
-    /// <summary>A half needs one more digit each time. After this many the places around are spread out again.</summary>
+    /// <summary>A half needs one more digit each time. After this many the places around are spread out again. The database counts zeros at the end as well, so they are taken off.</summary>
     private const int MostDigits = 15;
     private const int Around = 50;
 
@@ -21,9 +21,9 @@ internal static class TaskOrder
     {
         var (beside, next, sign, order) = after is int one ? (one, ">", "+", "ASC") : (before!.Value, "<", "-", "DESC");
         var digits = connection.Query<int>($"""
-            UPDATE "Tasks" t SET "Position" = COALESCE((b."Position" + (
-                SELECT n."Position" FROM "Tasks" n WHERE n."CompanyId" = @CompanyId AND n."Position" {next} b."Position" AND n."TaskId" <> @taskId ORDER BY n."Position" {order} LIMIT 1)) * 0.5, b."Position" {sign} 1024)
-            FROM "Tasks" b WHERE t."TaskId" = @taskId AND b."TaskId" = @beside RETURNING scale(trim_scale(t."Position"))
+            UPDATE "Tasks" t SET "Position" = trim_scale(COALESCE((b."Position" + (
+                SELECT n."Position" FROM "Tasks" n WHERE n."CompanyId" = @CompanyId AND n."Position" {next} b."Position" AND n."TaskId" <> @taskId ORDER BY n."Position" {order} LIMIT 1)) * 0.5, b."Position" {sign} 1024))
+            FROM "Tasks" b WHERE t."TaskId" = @taskId AND b."TaskId" = @beside RETURNING scale(t."Position")
             """, new { actor.CompanyId, taskId, beside }).Single();
         if (digits > MostDigits)
             Spread(connection, actor, taskId);

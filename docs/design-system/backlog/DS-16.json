@@ -1,0 +1,78 @@
+{
+  "id": "DS-16",
+  "title": "Advanced Theme Editor functionality",
+  "stream": "Tokens and theme editor",
+  "depends": [
+    "DS-15"
+  ],
+  "tasks": [
+    {
+      "id": "DS-16.1",
+      "title": "Named drafts, undo, redo and reset at three levels",
+      "done": [
+        "A draft survives closing the browser"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-16.2",
+      "title": "Import and export with a versioned schema",
+      "done": [
+        "A round trip loses nothing; wrong files are refused"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-16.3",
+      "title": "Palettes, contrast and suggestions",
+      "done": [
+        "Every documented pair is measured"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-16.4",
+      "title": "Before and after, side by side",
+      "done": [
+        "In both languages and three widths"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}

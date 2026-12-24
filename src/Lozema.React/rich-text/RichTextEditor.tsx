@@ -22,7 +22,6 @@ export interface RichTextEditorProps {
 const signs = {
   bold: 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z',
   italic: 'M10 5h8M6 19h8M14 5l-4 14',
-  underline: 'M7 4v7a5 5 0 0 0 10 0V4M5 20h14',
   bullets: 'M9 6h11M9 12h11M9 18h11M4.5 6v.1M4.5 12v.1M4.5 18v.1',
   numbers: 'M10 6h10M10 12h10M10 18h10M4 5l1.5-1v5M4 14.5c0-2 3-2 3 0 0 1.500-3 2.500-3 4h3',
   rtl: 'M13 4v12M17 4v12M19 4h-8.500a3.500 3.500 0 0 0 0 7H13M20 20H4M7 17l-3 3 3 3',
@@ -98,7 +97,7 @@ function Tools({ editor, id }: { editor: Editor; id: string }) {
   const direction = editor.state.selection.$from.parent.attrs['dir'] as string | null;
   const shown = direction === 'rtl' || direction === 'ltr' ? direction : null;
   const inTable = editor.isActive('table');
-  const mark = (name: 'bold' | 'italic' | 'underline', toggle: () => void) => <Tool sign={name} label={words[name]} pressed={editor.isActive(name)} onPress={toggle} />;
+  const mark = (name: 'bold' | 'italic', toggle: () => void) => <Tool sign={name} label={words[name]} pressed={editor.isActive(name)} onPress={toggle} />;
   const turn = (to: 'rtl' | 'ltr') => (
     /* A second press gives the choice back to the first letter of the paragraph. */
     <Tool sign={to} label={words[to]} pressed={shown === to} onPress={() => run().setDirection(shown === to ? 'auto' : to).run()} />
@@ -114,7 +113,6 @@ function Tools({ editor, id }: { editor: Editor; id: string }) {
       />
       {mark('bold', () => run().toggleBold().run())}
       {mark('italic', () => run().toggleItalic().run())}
-      {mark('underline', () => run().toggleUnderline().run())}
       <Tool sign="bullets" label={words.bullets} pressed={editor.isActive('bulletList')} onPress={() => run().toggleBulletList().run()} />
       <Tool sign="numbers" label={words.numbers} pressed={editor.isActive('orderedList')} onPress={() => run().toggleOrderedList().run()} />
       {turn('rtl')}

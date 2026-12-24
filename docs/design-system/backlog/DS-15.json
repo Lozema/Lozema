@@ -1,0 +1,44 @@
+{
+  "id": "DS-15",
+  "title": "Complete Visual Theme Editor",
+  "stream": "Tokens and theme editor",
+  "depends": [
+    "DS-10"
+  ],
+  "tasks": [
+    {
+      "id": "DS-15.1",
+      "title": "Token groups A to G",
+      "done": [
+        "Type, space, borders, sizes, density and motion beside colors"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-15.2",
+      "title": "Preview that can be used",
+      "done": [
+        "Click, type, open, sort"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}
