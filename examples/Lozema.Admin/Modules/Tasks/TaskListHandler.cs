@@ -35,7 +35,8 @@ public static class TaskScopes
     /// <summary>A condition on "Tasks", or null for a word that is none.</summary>
     internal static string? Condition(string scope, int me, string alias) => scope switch
     {
-        Assigned => $"""({alias}."AssigneeId" = {me} OR {alias}."TaskId" IN (SELECT s."TaskId" FROM "TaskPeople" s WHERE s."UserId" = {me} AND s."Role" = '{TaskPersonRole.Assignee}'))""",
+        // Not with "or", for which the database would look at every task. As a list, because it would expect far more than one person has and read all.
+        Assigned => $"""{alias}."TaskId" = ANY(ARRAY(SELECT s."TaskId" FROM "Tasks" s WHERE s."AssigneeId" = {me} UNION ALL SELECT s."TaskId" FROM "TaskPeople" s WHERE s."UserId" = {me} AND s."Role" = '{TaskPersonRole.Assignee}'))""",
         Created => $"""{alias}."InsertUserId" = {me}""",
         Delegated => $"""({alias}."OwnerId" = {me} AND {alias}."AssigneeId" <> {me})""",
         Watching => $"""{alias}."TaskId" IN (SELECT s."TaskId" FROM "TaskPeople" s WHERE s."UserId" = {me} AND s."Role" = '{TaskPersonRole.Follower}')""",
@@ -228,8 +229,7 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
             "Position" => """T0."Position" """,
             nameof(TaskRow.Priority) => """T0."PriorityRank" """,
             nameof(TaskRow.StatusId) or nameof(TaskRow.StatusArabicName) or nameof(TaskRow.StatusEnglishName) => Joined("OS", """SELECT x."StatusId", x."Position" FROM "TaskStatuses" x""", "StatusId", "Position"),
-            nameof(TaskRow.AssigneeName) => Joined("OA", """SELECT x."UserId" AS "AssigneeId", row_number() OVER (ORDER BY x."DisplayName", x."UserId") AS "Place" FROM "Users" x""", "AssigneeId", "Place"),
-            nameof(TaskRow.ProjectName) => Joined("OP", SeenProjects, "ProjectId", "Place"),
+            nameof(TaskRow.ProjectName) => Joined("OP", SeenProjects, "ProjectId", "Name"),
             nameof(TaskRow.ProjectCode) => Joined("OP", SeenProjects, "ProjectId", "Code"),
             _ => null,
         };
@@ -238,8 +238,7 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
         else
             query.OrderByFirst(expression, sortBy.Descending);
 
-        // Every task is compared here. Asking the other table once and not for each of them is many times faster, and so is comparing the places
-        // of names instead of the names, which follow the Arabic rules.
+        // Every task is compared here. Asking the other table once and not for each of them is many times faster.
         string Joined(string alias, string from, string key, string value)
         {
             query.EnsureJoin(new LeftJoin($"({from})", alias, new Criteria($"""{alias}."{key}" = T0."{key}" """)));
@@ -247,7 +246,7 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
         }
     }
 
-    private string SeenProjects => $"""SELECT q."ProjectId", q."Code", row_number() OVER (ORDER BY q."Name", q."ProjectId") AS "Place" FROM "Projects" q WHERE {TaskAccess.SeesProject(For, "q")}""";
+    private string SeenProjects => $"""SELECT q."ProjectId", q."Name", q."Code" FROM "Projects" q WHERE {TaskAccess.SeesProject(For, "q")}""";
 
     /// <summary>T-1042 finds the task with this number, as it is written everywhere.</summary>
     protected override void ApplyContainsText(SqlQuery query, string? containsText)

@@ -81,7 +81,7 @@ function requests(some) {
     search('conditions', 'status:open priority:high assignee:me'), search('conditions and a word', 'status:open due:overdue عقد'), search('a tag', 'الوسم:"عقد 2"'), search('with subtasks', 'has:subtasks status:open'),
     ...['status', 'assignee', 'project', 'priority', 'due', 'team', 'milestone', 'tag'].map(by => groups(by)),
     board('one project', { ProjectId: some.project }), board('everything', {}), board('lanes of people', { ProjectId: some.project, Lanes: 'assignee' }), board('by person', { Columns: 'assignee', ProjectId: some.project }),
-    board('everything, lanes of priorities', { Lanes: 'priority' }),
+    board('everything, lanes of priorities', { Lanes: 'priority' }), board('everything, lanes of people', { Lanes: 'assignee' }),
     { what: 'Counts of my tasks', service: 'Task/Count', budget: [100, 300], request: zone },
     { what: 'One task', service: 'Task/Retrieve', budget: [100, 100], request: { TaskId: some.own } },
   ];
@@ -117,6 +117,9 @@ async function signIn(url, username) {
 }
 
 async function measure() {
+  /* The application does not start on a database of an older version. */
+  const migrated = spawnSync(program, ['migrate'], { cwd: APP, env, encoding: 'utf8' });
+  if (migrated.status !== 0) fail(`migrate: ${migrated.stderr}${migrated.stdout}`);
   const port = await new Promise(resolve => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port: free } = s.address(); s.close(() => { resolve(free); }); }); });
   const url = `http://127.0.0.1:${port}`;
   const app = spawn(program, [], { cwd: APP, env: { ...env, ASPNETCORE_URLS: url }, stdio: ['ignore', 'ignore', 'inherit'] });

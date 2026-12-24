@@ -74,8 +74,9 @@ public static class TaskAccess
         COALESCE((SELECT max(l."Level") FROM (
             SELECT 3 AS "Level" FROM "Projects" p WHERE p."ProjectId" = {project} AND (p."OwnerId" = {actor.UserId} OR p."ManagerId" = {actor.UserId} {(actor.HasAll ? $"""OR p."Visibility" <> '{ProjectVisibility.Personal}'""" : "")})
             UNION ALL SELECT {Level("m")} FROM "ProjectMembers" m WHERE m."ProjectId" = {project} AND m."UserId" = {actor.UserId}
-            UNION ALL SELECT {Level("t")} FROM "ProjectTeams" t JOIN "TeamMembers" m ON m."TeamId" = t."TeamId" JOIN "Projects" p ON p."ProjectId" = t."ProjectId"
-                WHERE t."ProjectId" = {project} AND m."UserId" = {actor.UserId} AND p."Visibility" IN ('{ProjectVisibility.Team}', '{ProjectVisibility.Company}')) l), 0)::int
+            -- Without a join, for which the database would read every project again for each task.
+            UNION ALL SELECT {Level("t")} FROM "ProjectTeams" t WHERE t."ProjectId" = {project} AND t."TeamId" IN (SELECT m."TeamId" FROM "TeamMembers" m WHERE m."UserId" = {actor.UserId})
+                AND (SELECT p."Visibility" FROM "Projects" p WHERE p."ProjectId" = {project}) IN ('{ProjectVisibility.Team}', '{ProjectVisibility.Company}')) l), 0)::int
         """;
 
     /// <summary>The projects in which the person may add tasks.</summary>

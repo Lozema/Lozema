@@ -245,16 +245,17 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         ArgumentNullException.ThrowIfNull(clock);
         var actor = actors.Current;
         var (zone, now) = (ReaderZone.Of(request.TimeZone), clock.GetUtcNow());
-        var mine = Scope(TaskScopes.Assigned);
+        const string unfinished = $""" "State" NOT IN ('{TaskState.Done}', '{TaskState.Cancelled}')""", open = $"""(t."ArchivedDate" IS NULL AND t.{unfinished})""";
         return connection.Query<TaskCounts>($"""
-            SELECT count(*) FILTER (WHERE {mine})::int AS "Assigned", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Overdue)})::int AS "Overdue", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Today)})::int AS "Today",
-                count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Week)})::int AS "Week", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Upcoming)})::int AS "Upcoming", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.None)})::int AS "NoDate",
+            SELECT count(*) FILTER (WHERE "Mine")::int AS "Assigned", count(*) FILTER (WHERE "Mine" AND {Due(TaskDue.Overdue)})::int AS "Overdue", count(*) FILTER (WHERE "Mine" AND {Due(TaskDue.Today)})::int AS "Today",
+                count(*) FILTER (WHERE "Mine" AND {Due(TaskDue.Week)})::int AS "Week", count(*) FILTER (WHERE "Mine" AND {Due(TaskDue.Upcoming)})::int AS "Upcoming", count(*) FILTER (WHERE "Mine" AND {Due(TaskDue.None)})::int AS "NoDate",
                 count(*) FILTER (WHERE {Scope(TaskScopes.Created)})::int AS "Created", count(*) FILTER (WHERE {Scope(TaskScopes.Delegated)})::int AS "Delegated",
                 count(*) FILTER (WHERE {Scope(TaskScopes.Watching)})::int AS "Watching", count(*) FILTER (WHERE {Scope(TaskScopes.Reviewing)})::int AS "Reviewing"
-            FROM "Tasks" t WHERE t."TaskId" IN (
-                    SELECT "TaskId" FROM "Tasks" WHERE "AssigneeId" = @me UNION SELECT "TaskId" FROM "Tasks" WHERE "OwnerId" = @me
-                    UNION SELECT "TaskId" FROM "Tasks" WHERE "InsertUserId" = @me UNION SELECT "TaskId" FROM "TaskPeople" WHERE "UserId" = @me)
-                AND t."ArchivedDate" IS NULL AND t."State" NOT IN ('{TaskState.Done}', '{TaskState.Cancelled}') AND {TaskAccess.SeesTask(actor, "t")}
+            -- OFFSET 0 keeps the database from asking who is assigned again for each number.
+            FROM (SELECT t.*, {Scope(TaskScopes.Assigned)} AS "Mine" FROM "Tasks" t WHERE t."TaskId" = ANY(ARRAY(
+                    SELECT "TaskId" FROM "Tasks" WHERE "AssigneeId" = @me AND {unfinished} UNION SELECT "TaskId" FROM "Tasks" WHERE "OwnerId" = @me AND {unfinished}
+                    UNION SELECT "TaskId" FROM "Tasks" WHERE "InsertUserId" = @me AND {unfinished} UNION SELECT "TaskId" FROM "TaskPeople" WHERE "UserId" = @me))
+                AND {open} AND {TaskAccess.SeesTask(actor, "t")} OFFSET 0) t
             """, new { me = actor.UserId }).Single();
 
         string Scope(string scope) => TaskScopes.Condition(scope, actor.UserId, "t")!;

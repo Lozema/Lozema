@@ -81,7 +81,7 @@ public sealed class TaskBoardMoreResponse : TaskCardsResponse
 [ConnectionKey(typeof(TaskRow)), ServiceAuthorize(TaskPermissions.View)]
 public sealed class TaskBoardEndpoint(TaskActors actors, TaskWords words, TaskColumnLimits limits, ITextLocalizer texts, TimeProvider clock) : ServiceEndpoint
 {
-    private const int UsualCards = 30, UsualCardsInLane = 10, MostCards = 100, MostColumns = 40, MostLanes = 50, MostDays = 3650;
+    private const int UsualCards = 30, UsualCardsInLane = 10, MostCards = 100, MostTogether = 1200, MostColumns = 40, MostLanes = 50, MostDays = 3650;
     private static readonly string[] ColumnsBy = [TaskGrouping.Status, TaskGrouping.Assignee], LanesBy = [TaskGrouping.Assignee, TaskGrouping.Priority, TaskGrouping.Project];
 
     [HttpPost]
@@ -90,7 +90,6 @@ public sealed class TaskBoardEndpoint(TaskActors actors, TaskWords words, TaskCo
         ArgumentNullException.ThrowIfNull(request);
         var actor = actors.Current;
         var (found, by, lanesBy) = await FindAsync(connection, actor, request, services, cancellationToken);
-        var each = EachOf(request);
         var counts = found.Count(by, lanesBy);
 
         // An empty status is a place to drop a card on, and an empty person is not.
@@ -104,6 +103,8 @@ public sealed class TaskBoardEndpoint(TaskActors actors, TaskWords words, TaskCo
         foreach (var lane in lanes ?? [])
             lane.Count = counts.Where(one => one.Other == lane.Key).Sum(one => one.Count);
 
+        // Fifty lanes with ten cards in each cell would be thousands of cards that nobody looks at. Each cell can load its next ones.
+        var each = Math.Clamp(MostTogether / Math.Max(1, Math.Min(counts.Count, columns.Count * (lanes?.Count ?? 1))), 1, EachOf(request));
         var shown = lanesBy is null ? found.FirstByPlace(by, [.. columns.Where(column => column.Count > 0).Select(column => column.Key)], each).Select(card => (Column: card.Key, Lane: "", card.TaskId)).ToList()
             : [.. found.FirstInCells(by, lanesBy, [.. columns.Select(column => column.Key)], [.. lanes!.Select(lane => lane.Key)], each)];
         var cards = shown.ToLookup(card => (card.Column, card.Lane), card => card.TaskId);
@@ -163,10 +164,10 @@ public sealed class TaskBoardEndpoint(TaskActors actors, TaskWords words, TaskCo
         var found = await TaskFound.ReadAsync(connection, handler, request, cancellationToken);
         // Open tasks and finished ones apart, because the database finds each with an index of its own, and with "or" between them with none.
         string[] ended = [TaskState.Done, TaskState.Cancelled];
-        var finished = found.And($"""T0."State" IN ('{TaskState.Done}', '{TaskState.Cancelled}')""");
+        var finished = found.In(ended);
         if (request.FinishedDays is >= 0 and <= MostDays and int days)
-            finished = finished.And($"""COALESCE(T0."CompletedDate", T0."UpdateDate", T0."InsertDate") >= TIMESTAMPTZ '{now.UtcDateTime.AddDays(-days):yyyy-MM-dd HH:mm:ss}Z'""");
-        return (found.And($"""T0."State" IN ({string.Join(", ", StringEnum.GetValues<TaskState>().Except(ended).Select(state => $"'{state}'"))})""").Or(finished), Group(columns), lanes is null ? null : Group(lanes));
+            finished = finished.Among($"""COALESCE(T0."CompletedDate", T0."UpdateDate", T0."InsertDate") >= TIMESTAMPTZ '{now.UtcDateTime.AddDays(-days):yyyy-MM-dd HH:mm:ss}Z'""");
+        return (found.In([.. StringEnum.GetValues<TaskState>().Except(ended)]).Or(finished), Group(columns), lanes is null ? null : Group(lanes));
 
         TaskGrouping Group(string by) => TaskGrouping.Of(by, actor, request.ProjectId, () => ReaderZone.Of(request.TimeZone), now, texts);
     }

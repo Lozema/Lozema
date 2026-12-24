@@ -57,6 +57,9 @@ internal sealed class TaskGrouping
             query.EnsureJoin(new LeftJoin("\"TaskTagLinks\"", "GT", new Criteria("""GT."TaskId" = T0."TaskId" """)));
     }
 
+    /// <summary>What the statuses of a group mean, when each group has one meaning.</summary>
+    public string? StateOf(string group) => By == Status && !isNumber ? group : null;
+
     /// <summary>A condition for the tasks of one group. A key comes from a request, so only what the grouping knows gets into the query.</summary>
     public string Holds(string group)
     {
