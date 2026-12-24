@@ -4,7 +4,7 @@
   --bs-dropdown-link-active-bg: var(--lozema-bg-menu-checked);
   --bs-dropdown-link-active-color: var(--lozema-text-menu-checked);
   padding: var(--lozema-space-1);
-  border: 1px solid var(--lozema-border-menu);
+  border: var(--lozema-line) var(--lozema-border-menu);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-menu);
   color: var(--lozema-text-primary);
@@ -21,7 +21,7 @@
   padding: 2px var(--lozema-space-3);
   border-radius: var(--lozema-radius-sm);
   color: inherit;
-  font-weight: 400;
+  font-weight: var(--lozema-body-weight);
   text-align: start;
 }
 .dropdown-item:is(:hover, :focus) {
@@ -67,7 +67,7 @@
   border-radius: 0;
   background: none;
   color: var(--lozema-tab-text);
-  font-weight: 400;
+  font-weight: var(--lozema-body-weight);
   white-space: nowrap;
 }
 .nav-tabs .nav-link:hover {
@@ -77,7 +77,7 @@
   border-color: var(--lozema-tab-line);
   background: none;
   color: var(--lozema-tab-active);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .nav-link:focus-visible {
   outline-offset: -2px;

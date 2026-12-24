@@ -13,7 +13,7 @@
     "build": "node build/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "oxlint --deny-warnings",
-    "check:design": "node tests/design/design-lint.mjs --self-test && node tests/design/design-lint.mjs",
+    "check:design": "node tests/design/design-lint.mjs --self-test && node tests/design/design-lint.mjs && node tests/design/fixed-sizes.mjs --self-test && node tests/design/fixed-sizes.mjs --check",
     "check:branding": "node tests/branding/branding.mjs --self-test && node tests/branding/branding.mjs",
     "check:boundary": "node tests/boundary/boundary.mjs --self-test && node tests/boundary/boundary.mjs",
     "check:licenses": "node tests/licenses/licenses.mjs --self-test && node tests/licenses/licenses.mjs",

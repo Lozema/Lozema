@@ -44,7 +44,7 @@
 .quick-filter-label {
   padding-block-end: var(--lozema-space-1);
   font-size: var(--lozema-control-font);
-  font-weight: 500;
+  font-weight: var(--lozema-weight-medium);
 }
 .quick-filters-clear,
 .quick-filters-toggle {

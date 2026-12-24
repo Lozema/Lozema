@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openTypes } from './api.mjs';
+import { makePreview } from '../../theme-editor/make-preview.mjs';
 import { coverageOf } from './completeness/coverage.mjs';
 import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
@@ -297,6 +298,7 @@ ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2>
       fs.writeFileSync(path.join(out, lang, 'stage', `${one.name}.html`), stagePage({ one, lang, data }));
     }
   }
+  makePreview(out);
   types.close();
   fs.writeFileSync(path.join(out, 'pages.json'), `${JSON.stringify({ version, pages }, null, 1)}\n`);
   fs.writeFileSync(path.join(out, 'coverage.json'), `${JSON.stringify(coverage, null, 1)}\n`);
@@ -314,7 +316,7 @@ const summaryOf = ({ one, ar, en, marks }) => {
     properties: listed(false), events: listed(true), methods: en.usage.methods.map(({ name, type }) => ({ name, type })),
     variants: en.looks.filter(look => !isState(look)).map(look => look.written), states: en.looks.filter(isState).map(look => look.state),
     shows: [...new Set([...en.looks.flatMap(look => look.state ?? []), ...marks, ...(one.shows ?? [])])],
-    controls: controlsOf(en).map(control => ({ name: control.name, kind: control.kind })),
+    controls: controlsOf(en).map(control => ({ name: control.name, kind: control.kind, ...(control.start === undefined ? {} : { start: control.start }) })),
     sections: { ar: sectionsOf(ar), en: sectionsOf(en) }, omitted: en.usage.omitted.map(({ section }) => section),
     codes: Object.keys(en.codes), frame: en.frame, framework: en.framework, tests: en.tests.map(({ file, names }) => ({ file, count: names.length })),
   };

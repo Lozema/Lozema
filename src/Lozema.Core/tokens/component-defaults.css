@@ -18,6 +18,26 @@
   --lozema-icon-nav: 1.15em;
   --lozema-icon-nav-stroke: 1.8;
   --lozema-check-size: 18px;
+  /* Lines, weights and room inside a part. The editor of themes offers them, see docs/design-system/tokens.md. */
+  --lozema-border-width: 1px;
+  --lozema-border-style: solid;
+  --lozema-line: var(--lozema-border-width) var(--lozema-border-style);
+  --lozema-focus-width: 2px;
+  --lozema-weight-medium: 500;
+  --lozema-letter-spacing: normal;
+  --lozema-icon-size: 1.15em;
+  --lozema-button-weight: var(--lozema-weight-medium);
+  --lozema-button-pad: var(--lozema-space-3);
+  --lozema-field-pad: 0.65rem;
+  --lozema-card-pad: var(--lozema-space-4);
+  --lozema-dialog-pad: var(--lozema-space-5);
+  --lozema-cell-pad: var(--lozema-space-3);
+  --lozema-row-compact: 1.875rem;
+  --lozema-row-comfortable: 2.25rem;
+  --lozema-row-touch: 3rem;
+  --lozema-row-head-compact: var(--lozema-row-compact);
+  --lozema-row-head-comfortable: 2rem;
+  --lozema-row-head-touch: 2.75rem;
   --lozema-count-bg: var(--lozema-danger-action-bg);
   --lozema-text-muted-chosen: var(--lozema-text-muted);
   --lozema-check-on: var(--lozema-accent);

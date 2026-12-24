@@ -18,17 +18,28 @@ const shared = { bundle: true, target: ['chrome120', 'firefox128', 'safari17'], 
 /* Leaves an import as the address of another file of the same folder. */
 const apart = (filter, file) => ({ name: 'apart', setup: build => build.onResolve({ filter }, ({ kind }) => (kind === 'entry-point' ? null : { path: file, external: true })) });
 
+/* esbuild leaves the values of custom properties as they are written: " 0.250rem" becomes ".25rem" here. Then the palette. It holds every raw color
+   of the approved preview, --lozema-blue-139 for example. Only roles may point at them, so those that no role uses stay in the source and are not sent. */
+function shortenTokens(file) {
+  let css = fs.readFileSync(file, 'utf8').replaceAll(/(--[\w-]+:) +/g, '$1').replaceAll(/(--lozema-[\w-]+:)0?(\.\d*[1-9])0*(?=\D)/g, '$1$2').replaceAll(/(--lozema-[\w-]+:\d+)(\.\d*[1-9])0+(?=\D)/g, '$1$2');
+  for (const [, name] of css.matchAll(/(--lozema-(?:hr-)?(?:blue|cyan|gray|green|neutral|purple|red|white)-\d+):/g))
+    if (!css.includes(`var(${name})`)) css = css.replaceAll(new RegExp(`${name}:[^;}]*;?`, 'g'), '');
+  fs.writeFileSync(file, css);
+}
+
 async function buildCore() {
   const dir = path.join(ROOT, 'src/Lozema.Core');
   const out = path.join(dir, 'dist');
   fs.rmSync(out, { recursive: true, force: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-core': path.join(dir, 'index.css') }, minify: true, loader: { '.woff2': 'file' }, assetNames: 'fonts/[name]' });
+  shortenTokens(path.join(out, 'lozema-core.css'));
   /* Only pages with charts or with advanced fields load their styles. */
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-charts': path.join(dir, 'components/charts/charts.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-advanced-forms': path.join(dir, 'components/advanced-forms/advanced-forms.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-rich-text': path.join(dir, 'components/rich-text/rich-text.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-event-calendar': path.join(dir, 'components/event-calendar/event-calendar.css') }, minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-advanced-data': path.join(dir, 'components/advanced-data/advanced-data.css') }, minify: true });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-layout': path.join(dir, 'components/layout/layout.css') }, minify: true });
   /* For paper. Loaded with media="print", so it does not hold up the page. */
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-print': path.join(dir, 'print/print.css') }, minify: true });
   /* Quick search is a file of its own, loaded when somebody opens it. The two files name each other, so what they share exists once. */

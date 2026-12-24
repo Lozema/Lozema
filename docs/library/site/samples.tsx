@@ -58,15 +58,18 @@ export const Typography: Sample = ({ t }) => (
   </>
 );
 
-export const Icon: Sample = () => (
-  <ul className="site-icons">
-    {iconNames.map(name => (
-      <li key={name}>
-        <L.Icon name={name} />
-        <code className="lz-ltr">{name}</code>
-      </li>
-    ))}
-  </ul>
+export const Icon: Sample = ({ t }) => (
+  <>
+    <p><L.Icon name="check" size={16} /> <L.Icon name="check" size={20} /> <L.Icon name="check" size={24} label={t('تم الدفع', 'Paid')} /></p>
+    <ul className="site-icons">
+      {iconNames.map(name => (
+        <li key={name}>
+          <L.Icon name={name} />
+          <code className="lz-ltr">{name}</code>
+        </li>
+      ))}
+    </ul>
+  </>
 );
 
 export const Print: Sample = ({ t }) => (

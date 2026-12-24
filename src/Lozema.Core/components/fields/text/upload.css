@@ -28,7 +28,7 @@
   align-items: center;
   gap: 2px var(--lozema-space-3);
   padding-block: var(--lozema-space-2);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-files > li:last-child {
   border: 0;

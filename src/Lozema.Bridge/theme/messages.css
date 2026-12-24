@@ -15,7 +15,7 @@
   min-block-size: var(--lozema-control-height);
   margin: 0;
   padding: var(--lozema-space-2) var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background-color: var(--lozema-bg-raised);
   box-shadow: var(--lozema-shadow);

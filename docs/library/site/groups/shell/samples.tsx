@@ -90,7 +90,7 @@ export const VerticalTabs: Sample = ({ t }) => {
 
 export const Link: Sample = ({ t }) => (
   <ul className="frame-stack">
-    <li>{t('داخل جملة: الطلب', 'In a sentence: order')} <a href="#order">10760</a> {t('جاهز للشحن.', 'is ready to ship.')}</li>
+    <li><p>{t('داخل جملة: الطلب', 'In a sentence: order')} <a href="#order">10760</a> {t('جاهز للشحن.', 'is ready to ship.')}</p></li>
     <li><a href="#order"><bdi>LZ-10760</bdi></a></li>
     <li><a href="#file" download><L.Icon name="download" /> {t('الفاتورة (PDF، 120 كيلوبايت)', 'Invoice (PDF, 120 KB)')}</a></li>
     <li data-shows="external"><a href="#carrier" target="_blank" rel="noreferrer">{t('تتبع الشحنة (يفتح في نافذة جديدة)', 'Track the parcel (opens in a new window)')} <L.Icon name="next" /></a></li>
