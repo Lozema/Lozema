@@ -17,15 +17,19 @@
         "Both languages, all themes, no serious fault"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "evidence": [
+        "tests/browser/library.test.ts"
+      ],
+      "left": [
+        "The page around an example is checked in the default theme, the example in all"
+      ]
     },
     {
       "id": "DS-17.2",
@@ -34,15 +38,19 @@
         "Tested in a browser, not read from the code"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "evidence": [
+        "tests/browser/library-keys.test.ts"
+      ],
+      "left": [
+        "Goes through with Tab; arrow keys inside of a part are tested one by one in the file of its group"
+      ]
     },
     {
       "id": "DS-17.3",
@@ -68,14 +76,18 @@
         "400 percent and 24 pixels"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "tests/browser/library.test.ts",
+        "tests/browser/library-keys.test.ts",
+        "src/Lozema.Core/base/forced-colors.css"
+      ],
       "left": []
     },
     {

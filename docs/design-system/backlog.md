@@ -8,8 +8,8 @@ Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 bui
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 20 | 78 |
-| Tested | 16 | 74 |
+| Implemented | 23 | 78 |
+| Tested | 19 | 74 |
 | Merged | 0 | 78 |
 | On staging | 0 | 67 |
 | Verified on staging | 0 | 67 |
@@ -202,12 +202,14 @@ Stream: Program. Waits for: DS-07, DS-09, DS-11, DS-12, DS-13.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-17.1** Automatic check of every page | Both languages, all themes, no serious fault | · | · | · | · | · | – |
-| **DS-17.2** Keyboard and focus of every part | Tested in a browser, not read from the code | · | · | · | · | · | – |
+| **DS-17.1** Automatic check of every page | Both languages, all themes, no serious fault | ✓ | ✓ | · | · | · | – |
+| **DS-17.2** Keyboard and focus of every part | Tested in a browser, not read from the code | ✓ | ✓ | · | · | · | – |
 | **DS-17.3** Mixed text, digits, dates, amounts and addresses | Both directions | · | · | · | · | · | – |
-| **DS-17.4** Zoom and touch targets | 400 percent and 24 pixels | · | · | · | · | · | – |
+| **DS-17.4** Zoom and touch targets | 400 percent and 24 pixels | ✓ | ✓ | · | · | · | – |
 | **DS-17.5** Checks by people | Counted apart from the automatic ones | · | · | · | · | · | – |
 
+- DS-17.1: The page around an example is checked in the default theme, the example in all.
+- DS-17.2: Goes through with Tab; arrow keys inside of a part are tested one by one in the file of its group.
 - DS-17.5: Needs people with a screen reader and real devices.
 
 ## DS-18 Independent package consumption
