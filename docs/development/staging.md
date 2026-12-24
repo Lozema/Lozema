@@ -39,6 +39,17 @@ A server can also fetch a signed release by itself, with `deploy/server/lozema-u
 
 The job needs the variables `STAGING_HOST`, `STAGING_PORT`, `STAGING_USER`, `STAGING_HOST_KEY` and the secret `STAGING_SSH_KEY`. Without `STAGING_HOST` it does not run. `tests/staging/deploy.test.sh` tries all of this on every change, a broken build included.
 
+## The quick sign-in
+
+Staging opens with the username and password in `deploy/staging/quick-sign-in.json`, so that the owner can try things without a password manager. The build puts this file into the staging package, and the application makes the account at every start: an administrator, switched on. It adds no invented data.
+
+- It works only when `ASPNETCORE_ENVIRONMENT` is `Staging` **and** the file is there. The database never holds this password, so a copy of it elsewhere opens nothing. `QuickSignInTests` and `tests/staging/smoke.mjs` prove it with the same package and database in `Production`.
+- The rules for passwords stay as they are for everybody.
+- **The password is public, because this repository is.** Only the password of the server before the application keeps strangers out. Keep that one on, and put no real data on staging while this file exists.
+- To end it, remove the file and its step in `.github/workflows/ci.yml`. From the next deployment on the short password is refused. The account stays with a random password that nobody knows.
+
+There is an administrator already then, so `first-data` stops at its first step. The invented data alone comes with `cd ~/lozema/current && (set -a; . ~/lozema/config/app.env; ./Lozema.Admin demo-data)`.
+
 ## Encrypted copies
 
 Each deployment keeps a plain copy of the database on the server, for the way back. `deploy/server/lozema-backup` makes copies for the day when the server is lost:
@@ -61,6 +72,6 @@ Every change tries all of this in `tests/staging/deploy.test.sh`, with a wrong k
 
 `deploy/staging/setup.sh` does it on Ubuntu 24.04 with CloudPanel. `setup.sh check <domain>` only looks; `setup.sh install <domain>` adds one Linux user with one site, PostgreSQL 18 with its own database that only the machine itself reaches, and the .NET runtime in the user's home, with limits of 768 MB for the application and 512 MB for the database. It refuses if PostgreSQL is there already. At the end it prints the five values for GitHub.
 
-After the first deployment, `~/lozema/bin/lozema-staging first-data` makes the administrator, one test person for each role and invented data, and prints the passwords once.
+On a server without the quick sign-in, `~/lozema/bin/lozema-staging first-data` makes the administrator, one test person for each role and invented data, and prints the passwords once.
 
 The script was checked in parts (settings, rights of both database users, copy and restore), and it set up the real CloudPanel server on 2026-12-23.

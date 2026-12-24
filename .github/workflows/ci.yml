@@ -106,10 +106,13 @@ jobs:
         run: dotnet publish examples/Lozema.Admin -c Release --no-restore -o artifacts/staging
       - name: Add the component library and the theme editor, which only a staging server shows
         run: cp -R docs/library/dist/site artifacts/staging/library
-      - name: Start it as staging does, on an empty database
-        run: node tests/staging/smoke.mjs artifacts/staging "$(git rev-parse HEAD)"
       - name: Try the deployment, a broken build and the way back
         run: tests/staging/deploy.test.sh artifacts/staging "$(git rev-parse HEAD)"
+      # After the deployment test, which wants a server without any account. What starts next is exactly what staging gets.
+      - name: Add the quick sign-in, which only a staging server accepts
+        run: cp deploy/staging/quick-sign-in.json artifacts/staging/
+      - name: Start it as staging does, on an empty database
+        run: node tests/staging/smoke.mjs artifacts/staging "$(git rev-parse HEAD)"
       # One archive, because an artifact forgets which files may run.
       - run: tar -czf artifacts/staging.tar.gz -C artifacts/staging .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

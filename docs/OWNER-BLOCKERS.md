@@ -5,7 +5,7 @@ One place for everything that waits for the owner. Work goes on around each line
 | Needed | Without it | What goes on meanwhile |
 | --- | --- | --- |
 | Staging: the output of the read-only server commands | Nobody has confirmed the way from Nginx to the application | Every push to `develop` with green checks is deployed |
-| Staging: starting `first-data` once, when the owner allows it, on the server as `root`: `sudo -iu lozema-staging lozema/bin/lozema-staging first-data`. It prints new passwords once; they belong in a password manager, never in a chat | Only the sign-in page can be opened on staging | The same pages are tested on PostgreSQL 18 in CI |
+| Staging: the invented data, when the owner allows it, on the server as `root`: `sudo -iu lozema-staging bash -c 'cd ~/lozema/current && set -a && . ~/lozema/config/app.env && ./Lozema.Admin demo-data'`. It prints a new password once for the three test people; it belongs in a password manager, never in a chat | The owner can sign in ([staging.md](development/staging.md#the-quick-sign-in)), but the lists are empty | The same pages are tested on PostgreSQL 18 in CI |
 | A mail server for sending | Invitations and the reset of a forgotten password cannot be sent | Outbox, settings and a link to copy |
 | What customers are told at first | Every notification about an order is on, and each can be turned off on `/settings/customer-notices`. Letters leave only from the live server, once a mail server is set and the order holds an email | Nothing waits for this |
 | Whether a draft order is counted as a sale | It is not: the dashboard and the reports count an order from its confirmation on, because a draft reserves nothing either | Nothing waits for this |
