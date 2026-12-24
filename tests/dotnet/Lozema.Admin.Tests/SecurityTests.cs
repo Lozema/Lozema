@@ -62,7 +62,7 @@ public sealed partial class SecurityTests(AdminServer server)
             using var answer = await person.PostAsync(new Uri(path, UriKind.Relative), body, TestContext.Current.CancellationToken);
             Assert.True(answer.StatusCode == HttpStatusCode.BadRequest, $"{path}: {answer.StatusCode}");
         }
-        using var still = await person.GetAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var still = await person.GetAsync(new Uri("/account/profile", UriKind.Relative), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, still.StatusCode);
     }
 

@@ -275,7 +275,7 @@ public sealed class AccessRulesTests(AdminServer server)
 
     private static async Task<HttpStatusCode> HomeAsync(HttpClient browser)
     {
-        using var answer = await browser.GetAsync(new Uri("/", UriKind.Relative));
+        using var answer = await browser.GetAsync(new Uri("/account/profile", UriKind.Relative));
         return answer.StatusCode;
     }
 

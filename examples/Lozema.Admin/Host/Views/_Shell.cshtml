@@ -3,15 +3,16 @@
 @inject IPermissionService Permissions
 @inject ILocalTextRegistry Registry
 @inject Lozema.Modules.Hosting.ModuleRuntime Modules
+@inject IWebHostEnvironment Environment
 @{
     var here = Context.Request.PathBase + Context.Request.Path;
     var name = User.Identity!.Name!;
     var home = Url.Content("~/");
     var signIn = $"{Url.Content("~/account/sign-in")} {Url.Content("~/account/second-step")} {Url.Content("~/account/confirm-password")}";
     bool IsHere(string address) => string.Equals(Url.Content(address).TrimEnd('/'), here.Value!.TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
-    // A page without a line of its own marks the nearest one above it, such as the list of its record. The home page is above everything and marks only itself.
+    // A page without a line of its own marks the nearest one above it, such as the list of its record.
     var marked = MainMenu.All.Concat(MainMenu.OfModules(Modules)).Select(item => item.Address)
-        .Where(address => IsHere(address) || (address != "~/" && here.Value!.StartsWith(Url.Content(address) + "/", StringComparison.OrdinalIgnoreCase))).MaxBy(address => address.Length);
+        .Where(address => IsHere(address) || here.Value!.StartsWith(Url.Content(address) + "/", StringComparison.OrdinalIgnoreCase)).MaxBy(address => address.Length);
     string? Current(string address) => address != marked ? null : IsHere(address) ? "page" : "true";
     var languages = new[] { (LozemaCultures.Arabic, "rtl", "العربية"), (LozemaCultures.English, "ltr", "English") };
     async Task Languages()
@@ -63,7 +64,7 @@
 <div class="lz-shell">
   <div class="lz-side">
     <nav class="lz-nav" aria-label="@ShellTexts.MainMenu.ToString(Texts)">
-      @foreach (var group in MainMenu.For(Permissions, Texts, Modules))
+      @foreach (var group in MainMenu.For(Permissions, Texts, Modules, Environment))
       {
         @if (group.Key is not null)
         {

@@ -12,7 +12,7 @@ public sealed class PageTexts(LocalTextPermissionFilter rights) : ILocalTextPerm
 {
     public static readonly IReadOnlyList<string> OnlyOnTheServer =
     [
-        "Access", "Account", "AddOnObstacles", "ApprovalRules", "AuditActions", "AuditFields", "Company", "Mail", "Modules", "NoticeKinds", "Notices", "ProjectRules",
+        "Access", "Account", "AddOnObstacles", "ApprovalRules", "AuditActions", "AuditFields", "Company", "Library", "Mail", "Modules", "NoticeKinds", "Notices", "ProjectRules",
         "SecondFactor", "SystemSettings", "TaskApprovalRules", "TaskAutomation", "TaskCommentRules", "TaskFieldRules", "TaskNoticeKinds", "TaskNoticeRules",
         "TaskQuick", "TaskRuleTemplates", "TaskRules", "TaskSearch", "TaskSettingRules", "TaskViews", "TemplateRules", "UsageReport",
     ];
