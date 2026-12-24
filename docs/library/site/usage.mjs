@@ -1,6 +1,8 @@
 /* When to use each component, its keys, what a screen reader gets and what is particular in Arabic.
    `next` and `prev` are the arrows toward the end and the start of a line, so they turn around with the language.
    The research behind it: study/v1/results/component-specs. What stands here was read from the code and its tests. */
+import { joined } from './read-groups.mjs';
+
 const tab = ['Tab', 'ينتقل إلى العنصر التالي.', 'Goes to the next control.'];
 const press = ['Enter Space', 'ينفّذ الإجراء.', 'Runs the action.'];
 const link = ['Enter', 'يفتح الرابط.', 'Opens the link.'];
@@ -50,7 +52,7 @@ const latin = ['يبقى من اليسار إلى اليمين في الصفحة
 const search = ['يتجاهل البحث الفرق بين أ إ آ ا، وبين ى ي، وبين ة ه، والتشكيل والتطويل، ويجد الاسم بأي من اللغتين.', 'The search ignores the differences between \u2068أ إ آ ا\u2069, \u2068ى ي\u2069 and \u2068ة ه\u2069, vowel marks and stretching, and finds a name in either language.'];
 const named = ['يقرأ الاسم والتلميح والخطأ مع الحقل حين يوضع داخل Field.', 'Its name, hint and error are read with it when it stands in a Field.'];
 
-export const usage = {
+const own = {
   Colors: { when: ['في كل قاعدة تنسيق تكتبها: خذ الاسم الذي يصف الدور، مثل نص أو حد أو خلفية.', 'In every style you write: take the name that says the role, such as text, border or background.'], not: ['لا تكتب قيمة لون بنفسك، ولا تختر الاسم لأن لونه يعجبك اليوم. سيتغير مع المظهر.', 'Do not write a color value yourself, and do not pick a name because it looks right today. It changes with the theme.'], reader: ['تباين كل زوج معتمد من النص والخلفية يُفحص آليًا في كل مظهر. ولا تجعل اللون وحده يحمل المعنى.', 'The contrast of every approved pair of text and background is checked in every theme. Never let color alone carry a meaning.'], arabic: ['القيم واحدة في الاتجاهين.', 'The values are the same in both directions.'], near: 'Typography Badge LozemaProvider' },
   Typography: { when: ['لعناوين الصفحة ونصوصها، وحول كل رقم أو اسم بلغة أخرى داخل جملة.', 'For titles and text, and around every number or name in the other language inside a sentence.'], not: ['لا تستخدم حجم النص بديلًا عن عنوان حقيقي، ولا تباعد بين الحروف العربية: ذلك يقطع اتصالها.', 'Do not use size in place of a real heading, and never space Arabic letters: that breaks their joins.'], reader: ['مستويات العناوين حقيقية (h1 ثم h2)، وبها ينتقل قارئ الشاشة.', 'Levels of headings are real (h1, then h2). A screen reader moves by them.'], arabic: ['للعربية ارتفاع سطر أكبر. ضع كل رقم في bdi.lz-num حتى لا ينقلب ترتيبه.', 'Arabic has taller lines. Put every number in bdi.lz-num so that its order never turns around.'], near: 'Colors RelativeTime DateText' },
   Icon: { when: ['بجانب نص يوضحها، أو وحدها داخل زر له اسم.', 'Beside words that explain it, or alone in a button that has a name.'], not: ['لا تضف أيقونات من مجموعة أخرى، ولا تعتمد على أيقونة غير مألوفة بلا نص.', 'Do not add icons of another set, and do not rely on an unusual icon without words.'], reader: ['مخفية عن قارئ الشاشة، لأن النص المجاور أو اسم الزر يقول المعنى.', 'Hidden from screen readers, because the words beside it or the name of the button carry the meaning.'], arabic: ['تنعكس الأسهم، ولا تنعكس الساعة وعلامة الصح والشعار.', 'Arrows turn around. A clock, a check mark and the logo do not.'], near: 'IconButton IconPicker' },
@@ -187,3 +189,5 @@ export const usage = {
   RecordPicker: { when: ['لاختيار سجلات كثيرة مع رؤية أعمدتها، مثل منتجات خصم.', 'To choose many records while seeing their columns, such as the products of a discount.'], not: ['لسجل واحد معروف الاسم `Combobox`.', 'For one record known by name use `Combobox`.'], keys: [['Tab', 'يدخل الصفوف مرة واحدة.', 'Enters the rows once.'], ['up down Home End', 'ينتقل بين الصفوف.', 'Goes from row to row.'], ['Space', 'يختار الصف.', 'Chooses the row.'], ['Enter', 'في البحث يبحث.', 'In the search field searches.'], escape], reader: ['يُقرأ عدد المختار، وسبب عدم إمكان اختيار سجل.', 'The number chosen is read, and why a record cannot be chosen.'], arabic: search, near: 'Combobox MultiSelect' },
   PivotTable: { when: ['لتلخيص سجلات على بعدين يختارهما القارئ، مثل المبيعات بالمدينة والشهر.', 'To summarize records along two dimensions that the reader chooses, such as sales by city and month.'], not: ['لتقرير ثابت يكفي جدول أو رسم.', 'For a fixed report a table or a chart is enough.'], keys: [tab, ['Enter Space', 'يفتح المجموعة أو يغلقها.', 'Opens or closes a group.']], reader: ['جدول حقيقي، لكل صف وعمود عنوانه.', 'A real table with a header for every row and column.'], arabic: ['تبدأ الأعمدة من اليمين وتبقى الأعداد من اليسار إلى اليمين.', 'The columns start on the right, and numbers stay from left to right.'], near: 'GroupingBar ColumnChart' },
 };
+
+export const usage = await joined(own, 'usage.mjs', 'usage');
