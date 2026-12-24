@@ -4,9 +4,9 @@ State of 2026-12-24.
 
 - The overview, "My tasks", tasks, projects, teams, templates, reports and settings have pages. Lists, board, calendar and the others are being built.
 - The own order in "My tasks" is changed by the menu or with Alt and the arrow keys, not by dragging.
-- Comments, files, notices and reminders exist as tables and services, and no page shows them yet.
-- Checklists, dependencies, time, recurrence, approvals and rules are planned and do not exist, neither as a table nor as a service.
-- A status can say that it needs an approval. Nothing asks for it before TM-14.
+- Comments, files, notices, reminders, approvals and rules exist as tables and services, and no page shows them yet.
+- Rules act up to a minute after the change that starts them.
+- Checklists, dependencies, time and recurrence are planned and do not exist, neither as a table nor as a service.
 - The page of a project looks up orders and products to connect. Records of other modules can be connected by the service only.
 - A template holds no checklists before TM-08.3.
 - Two reports and two parts of the dashboard wait for time and approvals, see [metrics.md](metrics.md).

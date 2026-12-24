@@ -10,7 +10,8 @@ public static class TaskNoticeKinds
 {
     public const string Assigned = "TaskAssigned", Review = "TaskReview", Mentioned = "TaskMentioned", Commented = "TaskCommented", Completed = "TaskCompleted", Reopened = "TaskReopened",
         Status = "TaskStatus", Priority = "TaskPriority", Due = "TaskDue", Unblocked = "TaskUnblocked", DueSoon = "TaskDueSoon", Overdue = "TaskOverdue", Escalated = "TaskEscalated",
-        Reminder = "TaskReminder", Daily = "TaskDaily", Weekly = "TaskWeekly", Project = "TaskProject";
+        Reminder = "TaskReminder", Daily = "TaskDaily", Weekly = "TaskWeekly", Project = "TaskProject",
+        Rule = "TaskRule", RuleStopped = "TaskRuleStopped";
 
     public static readonly LocalText AssignedName = "إسناد مهمة إليّ";
     public static readonly LocalText AssignedText = "أسند إليك {1} المهمة: {0}";
@@ -46,6 +47,10 @@ public static class TaskNoticeKinds
     public static readonly LocalText WeeklyText = "مهامك في الأيام السبعة القادمة: {0}، والمتأخرة: {1}، وما أكملته في السبعة الماضية: {2}";
     public static readonly LocalText ProjectName = "إضافتي إلى مشروع";
     public static readonly LocalText ProjectText = "أضافك {1} إلى المشروع: {0}";
+    public static readonly LocalText RuleName = "إشعار من قاعدة تلقائية";
+    public static readonly LocalText RuleText = "{1}، في المهمة: {0}";
+    public static readonly LocalText RuleStoppedName = "توقف قاعدة كتبتها";
+    public static readonly LocalText RuleStoppedText = "أوقف النظام قاعدتك التلقائية: {0}";
 
     public static IReadOnlyList<NoticeKind> All =>
     [
@@ -66,6 +71,8 @@ public static class TaskNoticeKinds
         new(Daily, DailyName, DailyText, "list", TaskPermissions.View),
         new(Weekly, WeeklyName, WeeklyText, "list", TaskPermissions.View),
         new(Project, ProjectName, ProjectText, "users", TaskPermissions.View),
+        new(Rule, RuleName, RuleText, "bell", TaskPermissions.View),
+        new(RuleStopped, RuleStoppedName, RuleStoppedText, "alert", TaskPermissions.View),
     ];
 }
 

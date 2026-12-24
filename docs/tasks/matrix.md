@@ -6,11 +6,11 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 38 | 73 |
+| Designed | 41 | 73 |
 | Frontend implemented | 15 | 58 |
-| Backend implemented | 29 | 63 |
-| Database integrated | 28 | 59 |
-| Automated tests passed | 24 | 69 |
+| Backend implemented | 32 | 63 |
+| Database integrated | 31 | 59 |
+| Automated tests passed | 25 | 69 |
 | Merged into develop | 11 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
@@ -71,9 +71,9 @@
 | TM-13.1 Timer and time entries | · | · | · | · | · | · | · | · | · |  |
 | TM-13.2 Time sheets | · | · | · | · | · | · | · | · | · |  |
 | TM-13.3 Workload | · | · | · | · | · | · | · | · | · |  |
-| TM-14.1 Approvals | · | · | · | · | · | · | · | · | · |  |
-| TM-14.2 Stand-in | · | · | · | · | · | · | · | · | · |  |
-| TM-15.1 Rules and their engine | · | · | · | · | · | · | · | · | · |  |
+| TM-14.1 Approvals | ✓ | · | ✓ | ✓ | · | · | · | · | · |  |
+| TM-14.2 Stand-in | ✓ | · | ✓ | ✓ | · | · | · | · | · |  |
+| TM-15.1 Rules and their engine | ✓ | · | ✓ | ✓ | ✓ | · | · | · | · |  |
 | TM-15.2 Pages of the rules | · | · | · | · | · | · | · | · | · |  |
 | TM-16.1 Contract for records | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
 | TM-16.2 Part for record pages | · | · | · | · | · | · | · | · | · |  |

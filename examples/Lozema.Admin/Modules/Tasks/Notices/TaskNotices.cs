@@ -9,12 +9,13 @@ namespace Lozema.Admin.Tasks;
 /// <summary>How a person wants to hear about tasks. Which kinds, and whether by email, stands with all other notices in <see cref="NoticeStore"/>.</summary>
 public sealed class TaskNoticeSettings
 {
-    /// <summary>Where somebody is who never said it.</summary>
-    public const string FirstZone = "Asia/Riyadh";
+    /// <summary>The last resort, see <see cref="TaskNotices.ZoneOf"/>.</summary>
+    public const string FirstZone = "Africa/Cairo";
     public const string FirstMorning = "08:00";
     public const int MostMinutes = 44_640, MostOffsets = 5, MostDays = 30;
 
-    public string TimeZone { get; set; } = FirstZone;
+    /// <summary>Null when the person leaves it to their device.</summary>
+    public string? TimeZone { get; set; }
     /// <summary>When a day begins: reminders of tasks without a time, overdue tasks and summaries.</summary>
     public string Morning { get; set; } = FirstMorning;
     public string? QuietFrom { get; set; }
@@ -35,6 +36,22 @@ public sealed class TaskNoticeSettings
 public sealed class TaskNotices(NoticeStore store, TaskActors actors, AuditLog log, ITextLocalizer texts, TimeProvider clock)
 {
     public const int LongestEscalation = 90;
+
+    /// <summary>
+    /// In SQL, the zone of a person: what they chose, or where their device was last, or that of the company.
+    /// </summary>
+    /// <param name="userId">An expression with their key.</param>
+    internal static string ZoneOf(string userId) => $"""
+        COALESCE((SELECT z."TimeZone" FROM "TaskNoticeSettings" z WHERE z."UserId" = {userId}), (SELECT z."TimeZone" FROM "TaskZones" z WHERE z."UserId" = {userId}),
+            (SELECT z."TimeZone" FROM "TaskNoticePolicies" z WHERE z."CompanyId" = {Settings.CompanyRow.FirstId}), '{TaskNoticeSettings.FirstZone}')
+        """;
+
+    public static string ZoneOf(IDbConnection connection, int userId) => connection.Query<string>($"SELECT {ZoneOf("@userId")}", new { userId }).Single();
+
+    /// <summary>Notes where the device of a person is.</summary>
+    public static void See(IDbConnection connection, int userId, string? zone) => connection.Execute("""
+        INSERT INTO "TaskZones" ("UserId", "TimeZone") VALUES (@userId, @zone) ON CONFLICT ("UserId") DO UPDATE SET "TimeZone" = excluded."TimeZone" WHERE "TaskZones"."TimeZone" <> excluded."TimeZone"
+        """, new { userId, zone = ReaderZone.Of(zone).Id });
 
     private sealed class Quiet
     {
@@ -81,7 +98,7 @@ public sealed class TaskNotices(NoticeStore store, TaskActors actors, AuditLog l
     {
         ArgumentNullException.ThrowIfNull(connection);
         ArgumentNullException.ThrowIfNull(wishes);
-        var quiet = evenInQuiet ? null : connection.Query<Quiet>("""SELECT "TimeZone", "QuietFrom", "QuietTo" FROM "TaskNoticeSettings" WHERE "UserId" = @userId AND "QuietFrom" IS NOT NULL""", new { userId }).FirstOrDefault();
+        var quiet = evenInQuiet ? null : connection.Query<Quiet>($"""SELECT {ZoneOf("@userId")} AS "TimeZone", "QuietFrom", "QuietTo" FROM "TaskNoticeSettings" WHERE "UserId" = @userId AND "QuietFrom" IS NOT NULL""", new { userId }).FirstOrDefault();
         if (quiet is null || EndOf(quiet) is not { } end)
         {
             store.Deliver(connection, userId, wishes);
@@ -125,7 +142,7 @@ public sealed class TaskNotices(NoticeStore store, TaskActors actors, AuditLog l
 
     private sealed class Stored
     {
-        public string TimeZone { get; set; } = "";
+        public string? TimeZone { get; set; }
         public string Morning { get; set; } = "";
         public string? QuietFrom { get; set; }
         public string? QuietTo { get; set; }
@@ -140,7 +157,7 @@ public sealed class TaskNotices(NoticeStore store, TaskActors actors, AuditLog l
         ArgumentNullException.ThrowIfNull(uow);
         ArgumentNullException.ThrowIfNull(actor);
         ArgumentNullException.ThrowIfNull(wish);
-        var (zone, from, to) = (ReaderZone.Of(wish.TimeZone).Id, wish.QuietFrom.TrimToNull(), wish.QuietTo.TrimToNull());
+        var (zone, from, to) = (wish.TimeZone.TrimToNull() is { } chosen ? ReaderZone.Of(chosen).Id : null, wish.QuietFrom.TrimToNull(), wish.QuietTo.TrimToNull());
         foreach (var (field, time) in new[] { (nameof(wish.Morning), wish.Morning), (nameof(wish.QuietFrom), from ?? "00:00"), (nameof(wish.QuietTo), to ?? "00:00") })
             if (!TimeOnly.TryParseExact(time, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
                 throw Refuse("WrongTime", field, TaskNoticeTexts.WrongTime);
@@ -183,6 +200,25 @@ public sealed class TaskNotices(NoticeStore store, TaskActors actors, AuditLog l
             """, new { actor.CompanyId, days });
         log.Write(uow.Connection, AuditActions.Update, "Settings.Company", actor.CompanyId, TaskNoticeKinds.EscalatedName.ToString(texts),
             [new() { Field = nameof(AuditFieldTexts.EscalateAfter), Type = FieldChange.Number, Old = before, New = days }]);
+    }
+
+    /// <summary>The zone of the company, for whoever is not known to be elsewhere. Null when nobody chose one.</summary>
+    public static string? CompanyZone(IDbConnection connection, int companyId) =>
+        connection.Query<string?>("""SELECT "TimeZone" FROM "TaskNoticePolicies" WHERE "CompanyId" = @companyId""", new { companyId }).FirstOrDefault();
+
+    public void SetCompanyZone(IUnitOfWork uow, TaskActor actor, string? zone)
+    {
+        ArgumentNullException.ThrowIfNull(uow);
+        ArgumentNullException.ThrowIfNull(actor);
+        if (!actor.Has(TaskPermissions.Settings))
+            throw Refuse("AccessDenied", null, TaskRuleTexts.NoRight);
+        var (before, after) = (CompanyZone(uow.Connection, actor.CompanyId), ReaderZone.Of(zone).Id);
+        if (before == after)
+            return;
+        uow.Connection.Execute("""
+            INSERT INTO "TaskNoticePolicies" ("CompanyId", "TimeZone") VALUES (@CompanyId, @after) ON CONFLICT ("CompanyId") DO UPDATE SET "TimeZone" = excluded."TimeZone"
+            """, new { actor.CompanyId, after });
+        log.Write(uow.Connection, AuditActions.Update, "Settings.Company", actor.CompanyId, null, [new() { Field = nameof(AuditFieldTexts.CompanyZone), Old = before, New = after }]);
     }
 
     public static bool IsMuted(IDbConnection connection, int userId, int taskId) =>

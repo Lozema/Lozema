@@ -38,7 +38,7 @@
         "`DashboardTests.cs`: the parts follow the rights, 2026-12-24"
       ],
       "limitations": [
-        "Eleven of thirteen parts: approvals wait for TM-14, estimated against actual time for TM-13",
+        "Eleven of thirteen parts: approvals are the next step, estimated against actual time for TM-13",
         "Styles of the dashboard were above 30 KB before, see limitations.md"
       ]
     },
@@ -82,7 +82,7 @@
         "`tasks-reports.test.ts`: filters, chart, tasks behind a number, file, 2026-12-24"
       ],
       "limitations": [
-        "Fourteen of sixteen reports: time tracking waits for TM-13, duration of approvals for TM-14"
+        "Fourteen of sixteen reports: time tracking waits for TM-13, the duration of approvals is the next step"
       ]
     }
   ]

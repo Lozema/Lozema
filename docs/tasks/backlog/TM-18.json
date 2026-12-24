@@ -40,7 +40,7 @@
         "`tasks-settings.test.ts`: 2026-12-24"
       ],
       "limitations": [
-        "A status can ask for an approval, which does nothing before TM-14"
+        "The approval that a status asks for has services and no page yet, see TM-14"
       ]
     },
     {

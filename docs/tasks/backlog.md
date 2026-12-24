@@ -900,31 +900,31 @@ Workstream 5.
 
 Ask, approve, refuse, ask for changes; one after the other or all at once; needed before completion when the status says so.
 
-- **State:** Planned. **Size:** L
+- **State:** In progress. **Size:** L
 - **Depends on:** TM-02.4
 - **Done when:**
   - The contract does not know tasks, so other modules can use it
   - Nobody approves their own work when the rule is on
   - The history names who acted and for whom
-- **Source:** `examples/Lozema.Admin/Modules/Approvals/`, `examples/Lozema.Admin/Modules/Tasks/Approvals/`
+- **Source:** `examples/Lozema.Admin/Modules/Approvals/`, `examples/Lozema.Admin/Modules/Tasks/Approvals/`, `docs/tasks/approvals.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`, `tests/app/tasks-approvals.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
+- **Limits:** No page yet
 
 ### TM-14.2 Stand-in
 
 Somebody else decides during an absence.
 
-- **State:** Planned. **Size:** S
+- **State:** In progress. **Size:** S
 - **Depends on:** TM-14.1
 - **Done when:**
   - It begins and ends by itself, and gives no other right
-- **Source:** `examples/Lozema.Admin/Modules/Approvals/`
+- **Source:** `examples/Lozema.Admin/Modules/Approvals/`, `docs/tasks/approvals.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `ApprovalTests.cs`: 6 tests on PostgreSQL 18, 2026-12-24
+- **Limits:** No page yet
 
 ## TM-15 Automation
 
@@ -934,16 +934,16 @@ Workstream 5.
 
 Eleven triggers, conditions and ten actions, run by a job.
 
-- **State:** Planned. **Size:** L
+- **State:** In progress. **Size:** L
 - **Depends on:** TM-02.4, TM-09.1, TM-10.1, TM-14.1
 - **Done when:**
   - A rule acts with the rights of its owner and stops when they lose them
   - A chain of rules ends, a circle is found, and nothing runs twice after a restart
   - No script and no message to the outside
-- **Source:** `examples/Lozema.Admin/Modules/Tasks/Automation/`
+- **Source:** `examples/Lozema.Admin/Modules/Tasks/Automation/`, `docs/tasks/automation.md`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskAutomationTests.cs`
 - **Pull request:** none yet
-- **Evidence:** none yet
+- **Evidence:** `TaskAutomationTests.cs`: 8 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
 ### TM-15.2 Pages of the rules
@@ -1027,7 +1027,7 @@ Thirteen parts that a person can add to the dashboard.
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReportTests.cs`, `tests/app/dashboard.test.ts`
 - **Pull request:** none yet
 - **Evidence:** `dashboard.test.ts`: every part, and a number opens the tasks that it counted, in both languages, 2026-12-24; `DashboardTests.cs`: the parts follow the rights, 2026-12-24
-- **Limits:** Eleven of thirteen parts: approvals wait for TM-14, estimated against actual time for TM-13; Styles of the dashboard were above 30 KB before, see limitations.md
+- **Limits:** Eleven of thirteen parts: approvals are the next step, estimated against actual time for TM-13; Styles of the dashboard were above 30 KB before, see limitations.md
 
 ### TM-17.2 Reports
 
@@ -1043,7 +1043,7 @@ Sixteen reports of the order, each with its formula, filters, way to the tasks a
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskReportTests.cs`, `tests/app/tasks-reports.test.ts`
 - **Pull request:** none yet
 - **Evidence:** `TaskReportTests.cs`: 8 tests, numbers counted by hand, rights, export, on PostgreSQL 18, 2026-12-24; `tasks-reports.test.ts`: filters, chart, tasks behind a number, file, 2026-12-24
-- **Limits:** Fourteen of sixteen reports: time tracking waits for TM-13, duration of approvals for TM-14
+- **Limits:** Fourteen of sixteen reports: time tracking waits for TM-13, the duration of approvals is the next step
 
 ## TM-18 Templates and settings
 
@@ -1062,7 +1062,7 @@ Own names in two languages, order, steps, needed fields and approval, for each p
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSettingTests.cs`, `tests/app/tasks-settings.test.ts`
 - **Pull request:** [#183](https://github.com/ornev-tech/Lozema/pull/183)
 - **Evidence:** `TaskSettingTests.cs`: 7 tests, the number of tasks before and after is the same, on PostgreSQL 18, 2026-12-24; `tasks-settings.test.ts`: 2026-12-24
-- **Limits:** A status can ask for an approval, which does nothing before TM-14
+- **Limits:** The approval that a status asks for has services and no page yet, see TM-14
 
 ### TM-18.2 Templates
 

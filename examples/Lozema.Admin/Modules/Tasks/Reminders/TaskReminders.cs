@@ -62,7 +62,7 @@ public sealed class TaskReminders(TaskNotices notices, NoticeStore store, TaskDe
         people AS (
             SELECT p.*, ("LastDay" + "Morning") AT TIME ZONE "Zone" > @from AS "IsMorning" FROM (
                 SELECT p.*, (@to AT TIME ZONE "Zone")::date - CASE WHEN (@to AT TIME ZONE "Zone")::time < "Morning" THEN 1 ELSE 0 END AS "LastDay" FROM (
-                    SELECT u."UserId", COALESCE(s."TimeZone", '{TaskNoticeSettings.FirstZone}') AS "Zone", COALESCE(s."Morning", '{TaskNoticeSettings.FirstMorning}')::time AS "Morning",
+                    SELECT u."UserId", {TaskNotices.ZoneOf("u.\"UserId\"")} AS "Zone", COALESCE(s."Morning", '{TaskNoticeSettings.FirstMorning}')::time AS "Morning",
                         COALESCE(s."RemindBefore", ARRAY[0]) AS "Before", s."OverdueEvery" AS "Every", COALESCE(s."Daily", false) AS "Daily", s."WeeklyDay"
                     FROM unnest(@view) u("UserId") LEFT JOIN "TaskNoticeSettings" s USING ("UserId")) p) p)
         """;
@@ -145,7 +145,7 @@ public sealed class TaskReminders(TaskNotices notices, NoticeStore store, TaskDe
         // A chosen moment that passed is taken away, or moves on by whole days on the clock of the person.
         fired.AddRange(connection.Query<Fired>($"""
             WITH due AS (SELECT * FROM "TaskReminders" WHERE "NextDate" <= @to FOR UPDATE),
-            zones AS (SELECT d.*, COALESCE(s."TimeZone", '{TaskNoticeSettings.FirstZone}') AS "Zone" FROM due d LEFT JOIN "TaskNoticeSettings" s USING ("UserId")),
+            zones AS (SELECT d.*, {TaskNotices.ZoneOf("d.\"UserId\"")} AS "Zone" FROM due d),
             gone AS (DELETE FROM "TaskReminders" r USING due d WHERE r."ReminderId" = d."ReminderId" AND d."RepeatDays" IS NULL),
             moved AS (UPDATE "TaskReminders" r SET "NextDate" = (SELECT min(x) FROM (
                     SELECT ((d."NextDate" AT TIME ZONE d."Zone") + make_interval(days => d."RepeatDays" * n)) AT TIME ZONE d."Zone" AS x

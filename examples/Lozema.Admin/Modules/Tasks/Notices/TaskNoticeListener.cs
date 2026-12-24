@@ -8,6 +8,22 @@ namespace Lozema.Admin.Tasks;
 /// </summary>
 public sealed class TaskNoticeListener(TaskNotices notices) : ITaskListener, ITaskCommentListener, IProjectListener
 {
+    private static readonly AsyncLocal<bool> withoutReviews = new();
+
+    /// <summary>While somebody becomes a reviewer because their approval is asked for. They hear of the approval, and that is enough.</summary>
+    internal static void WithoutReviews(Action act)
+    {
+        withoutReviews.Value = true;
+        try
+        {
+            act();
+        }
+        finally
+        {
+            withoutReviews.Value = false;
+        }
+    }
+
     public void Happened(IUnitOfWork uow, TaskActor actor, TaskRow task, IReadOnlyList<TaskEvent> events)
     {
         ArgumentNullException.ThrowIfNull(uow);
@@ -29,6 +45,9 @@ public sealed class TaskNoticeListener(TaskNotices notices) : ITaskListener, ITa
                 told[id] = general;
         }
         told.Remove(actor.UserId);
+        if (withoutReviews.Value)
+            foreach (var id in told.Where(one => one.Value == TaskNoticeKinds.Review).Select(one => one.Key).ToList())
+                told.Remove(id);
         Tell(uow, actor, task, told, isInternal: false);
     }
 

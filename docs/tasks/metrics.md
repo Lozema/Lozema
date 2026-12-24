@@ -51,8 +51,8 @@ Each person adds them with "Arrange". Somebody who sees neither orders nor produ
 | Report | Waits for |
 | --- | --- |
 | Time tracking, and estimated against actual time | TM-13, which stores the hours |
-| Approval duration | TM-14, which stores the approvals |
-| Part "Awaiting approval" of the dashboard | TM-14 |
+| Approval duration | The next step, the approvals of TM-14 are stored now |
+| Part "Awaiting approval" of the dashboard | The next step, as above |
 | Part "Estimated against actual time" of the dashboard | TM-13 |
 
 Whoever builds them registers a `TaskReport` (`Reports/TaskReport.cs`) with its conditions, numbers and formula. The page, filters, way to the tasks and export come with it. The test `TaskReportTests.cs` asks for the formula in this file.
