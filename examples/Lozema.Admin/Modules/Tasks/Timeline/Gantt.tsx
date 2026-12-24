@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { addDays, arrowStep, daysBetween, formatDate, formatLongDate, formatNumber, isRtl } from '@lozema/core';
 import { Badge, Icon, RowActions, type MenuEntry } from '@lozema/react';
-import { LinkLines } from '@lozema/react/charts';
+import { LinkLines } from '@lozema/react/extras';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react';
 import { reader } from '../../Shared/page.tsx';
 import { dayOffOf, type DaysOff } from '../Calendar/events.ts';

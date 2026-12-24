@@ -1,10 +1,11 @@
 /** @jsxImportSource react */
-import { formatDate, formatNumber } from '@lozema/core';
+import { formatNumber } from '@lozema/core';
 import { Fragment, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Icon, moveByArrow, useDateSettings, useReader } from '../index';
 import { ChartLegend } from './ChartLegend';
-import { columnPath, linePath, scaleFor } from './geometry';
+import { ChartTable, isDay, useSaid } from './ChartTable';
+import { areaPath, columnPath, linePath, scaleFor } from './geometry';
 import { colorOf, dashes, MOST_SERIES, useFills } from './marks';
 import { useWords } from './words';
 
@@ -31,6 +32,10 @@ export interface ChartProps {
   onSelect?: ((place: number) => void) | undefined;
   height?: number | undefined;
 }
+export interface LineChartProps extends ChartProps {
+  /** Fills the space between a line and zero. Without it, only a single series without a missing value is filled. */
+  area?: boolean | undefined;
+}
 export interface ColumnChartProps extends ChartProps {
   stacked?: boolean | undefined;
 }
@@ -43,7 +48,6 @@ const LETTER_WIDTH = 8;
 const WIDEST_COLUMN = 24;
 /* What fits on A4 and Letter, upright, with room for a card around it. */
 const PAPER_WIDTH = 640;
-const isDay = (text: string) => /^\d{4}-\d\d-\d\d$/.test(text);
 
 const useWidth = () => {
   const box = useRef<HTMLDivElement>(null);
@@ -76,7 +80,7 @@ const useWidth = () => {
   return { box, width };
 };
 
-function Chart({ title, summary, axis, categories, series, format, time = false, onSelect, height = 240, kind, stacked = false }: ColumnChartProps & { kind: 'line' | 'column' }) {
+function Chart({ title, summary, axis, categories, series, format, time = false, onSelect, height = 240, kind, stacked = false, area = series.length === 1 && !series[0]!.values.includes(null) }: ColumnChartProps & LineChartProps & { kind: 'line' | 'column' }) {
   if (series.length > MOST_SERIES) throw new RangeError(`A chart shows at most ${MOST_SERIES} series, not ${series.length}`);
   const reader = useReader();
   const { chartsLtr = false } = useDateSettings();
@@ -89,9 +93,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
 
   const pageIsRtl = reader.language === 'ar';
   const rtl = pageIsRtl && !(time && chartsLtr);
-  const full = format ?? ((value: number) => formatNumber(value, reader));
-  const said = (value: number | null | undefined) => (value === null || value === undefined ? words.missing : full(value));
-  const nameOf = (category: string) => (isDay(category) ? formatDate(category, reader) : category);
+  const { said, nameOf } = useSaid(format);
   const count = categories.length;
   const shown = series.map((one, place) => ({ ...one, place })).filter(one => !hidden.includes(one.id));
   const known = shown.flatMap(one => one.values.filter(value => value !== null));
@@ -180,7 +182,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
             const value = active === null ? null : values[active];
             return (
               <Fragment key={id}>
-                {series.length === 1 && !values.includes(null) ? <path d={`${path}L${x(count - 1)} ${y(0)}L${x(0)} ${y(0)}Z`} fill={colorOf(place)} className="lz-chart-area" /> : null}
+                {area ? <path d={areaPath(path, y(0))} fill={colorOf(place)} className="lz-chart-area" /> : null}
                 <path d={path} className="lz-chart-line" stroke={colorOf(place)} strokeDasharray={dashes[place]} />
                 {active !== null && typeof value === 'number' ? <circle cx={x(active)} cy={y(value)} r="5" fill={colorOf(place)} className="lz-chart-dot" /> : null}
               </Fragment>
@@ -223,16 +225,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
           <span dir={pageIsRtl ? 'rtl' : 'ltr'}>{words.latest} <bdi className="lz-num">{ends[1]}</bdi></span>
         </div>
       ) : null}
-      <details className="lz-chart-data">
-        <summary>{words.table}</summary>
-        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a box that scrolls must be reachable with the keyboard */}
-        <section tabIndex={0} aria-label={title}>
-          <table>
-            <thead><tr><th scope="col">{axis}</th>{series.map(({ id, name }) => <th key={id} scope="col"><bdi>{name}</bdi></th>)}</tr></thead>
-            <tbody>{categories.map((category, at) => <tr key={category}><th scope="row"><bdi className={isDay(category) ? 'lz-num lz-ltr' : undefined}>{nameOf(category)}</bdi></th>{series.map(({ id, values }) => <td key={id}><bdi className="lz-num">{said(values[at])}</bdi></td>)}</tr>)}</tbody>
-          </table>
-        </section>
-      </details>
+      <ChartTable title={title} axis={axis} categories={categories} series={series} format={format} />
     </figure>
   );
 }
@@ -243,6 +236,6 @@ export function ColumnChart(props: ColumnChartProps) {
 }
 
 /** Shows change over time. A missing value is a gap in the line. */
-export function LineChart(props: ChartProps) {
+export function LineChart(props: LineChartProps) {
   return <Chart time {...props} kind="line" />;
 }

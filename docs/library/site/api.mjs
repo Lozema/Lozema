@@ -39,6 +39,9 @@ const defaultsOf = (project, signature) => {
   return found;
 };
 
+/** `@deprecated` and `@since` as they stand in the comment of a property. No tag means that nothing is known, and then nothing is said. */
+const tagsOf = node => Object.fromEntries([...(node?.getFullText?.().match(/\/\*\*[\s\S]*?\*\//)?.[0] ?? '').matchAll(/@(deprecated|since)\s+([^\n*@]+)/g)].map(([, tag, text]) => [tag, text.trim()]));
+
 const literal = node => {
   if (!node) return { value: true };
   const one = node.kind === SyntaxKind.JsxExpression ? node.expression : node;
@@ -73,9 +76,13 @@ export const openTypes = root => {
       const text = isOwn ? wordsOf(checker, type, node) : plain(checker.typeToString(checker.getNonNullableType(type)));
       const initial = defaults[symbol.name];
       const isOptional = Boolean(node?.questionToken ?? node?.postfixToken) || initial !== undefined;
+      const kind = kindOf(project, checker, type, text, node);
+      /* What a handler is given, by the names in the type. */
+      const [call] = kind.kind === 'event' ? checker.getNonNullableType(type).getCallSignatures() : [];
+      const gives = call?.getParameters().map(one => ({ name: one.name, type: plain((one.declarations[0]?.resolve(project)?.type?.getText() ?? checker.typeToString(checker.getTypeOfSymbol(one))).replace(/\s+/g, ' ')) }));
       const doc = isOwn ? symbol.getDocumentationComment(checker).replace(/\s+/g, ' ').trim() : '';
       /* A default that is worked out from other values says nothing to the reader. */
-      props.push({ name: symbol.name, type: text, ...kindOf(project, checker, type, text, node), required: !isOptional, initial: initial && /^['\d[\]a-z,/ -]+'?$/i.test(initial) ? initial : undefined, doc });
+      props.push({ name: symbol.name, type: text, ...kind, ...(gives ? { gives, returns: checker.typeToString(checker.getReturnTypeOfSignature(call)) } : {}), ...(isOwn ? tagsOf(node) : {}), required: !isOptional, initial: initial && /^['\d[\]a-z,/ -]+'?$/i.test(initial) ? initial : undefined, doc });
     }
     /* First what must be given, then what changes the look, then what it reports. */
     const rank = one => (one.required ? 0 : 1) + (one.kind === 'event' ? 2 : 0);
@@ -113,5 +120,19 @@ export const openTypes = root => {
     return { end: attributes.at(-1)?.to ?? tag.tagName.end, attributes, ...(hasContent ? { children: words ? { from: words.pos, to: words.end, value: words.text } : { bound: true } } : {}) };
   };
 
-  return { componentsOf, tagOf, close: () => api.close() };
+  /** Every attribute of `<name>` in a piece of code as it is written there. */
+  const writtenIn = (code, name) => {
+    const { sourceFile } = api.createSourceFile('/sample.tsx', code);
+    const found = [];
+    const look = node => {
+      if ((node.kind === SyntaxKind.JsxOpeningElement || node.kind === SyntaxKind.JsxSelfClosingElement) && node.tagName.getText(sourceFile) === name) {
+        for (const one of node.attributes.properties) if (one.name) found.push({ name: one.name.getText(sourceFile), text: one.getText(sourceFile).replace(/\s+/g, ' ') });
+      }
+      node.forEachChild(look);
+    };
+    look(sourceFile);
+    return found;
+  };
+
+  return { componentsOf, tagOf, writtenIn, close: () => api.close() };
 };

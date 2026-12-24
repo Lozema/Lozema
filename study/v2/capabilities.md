@@ -6,11 +6,12 @@ Read property by property and event by event from the public types of Ant Design
 
 | Verdict | Number |
 | --- | --- |
-| Will be added | 13 |
+| Added since the comparison | 13 |
+| Will be added | 0 |
 | Useful, not needed yet | 11 |
 | Left out on purpose | 11 |
 
-## Will be added
+## Added since the comparison
 
 | Entry | Capability | Why | Seen in |
 | --- | --- | --- | --- |
@@ -27,6 +28,11 @@ Read property by property and event by event from the public types of Ant Design
 | LZ-FBK-07 | **Waits a moment before it appears**<br>ينتظر لحظة قبل الظهور | Fast answers make it flash<br>يومض مع الردود السريعة | Ant Design: `Spin.delay`<br>SAP Fiori: `BusyIndicator.delay` |
 | LZ-OVL-01 | **The first field that gets the focus**<br>الحقل الذي يبدأ عنده التركيز | Not always the first field is the one to fill in<br>ليس الحقل الأول دائمًا هو المطلوب ملؤه | SAP Fiori: `Dialog.initialFocus` |
 | LZ-CHT-01 | **Tile while it loads**<br>بطاقة رقم أثناء التحميل | As with cards<br>كما في البطاقات | Ant Design: `Statistic.loading` |
+
+## Will be added
+
+| Entry | Capability | Why | Seen in |
+| --- | --- | --- | --- |
 
 ## Useful, not needed yet
 

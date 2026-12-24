@@ -8,6 +8,7 @@
 {
   <link rel="stylesheet" href="~/_content/Lozema/lozema-rich-text.css" asp-append-version="true">
   <link rel="stylesheet" href="~/host/tasks.css" asp-append-version="true">
+  @Html.LocalTextScript(PageTexts.Tasks)
   <script type="application/json" id="task-data">@Html.Raw(Serenity.JSON.Stringify(Data.Model()).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
   if (Model.Id is not null)
   {

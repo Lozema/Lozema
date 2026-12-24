@@ -30,10 +30,10 @@ const controls = 'button, input:not([type=hidden]), select, textarea, a[href], s
 export const firstControl = (place: Element) => place.querySelector<HTMLElement>(controls);
 
 /** @returns whether there is a control that can have this state. */
-export const force = (place: Element, state: Forced | null): boolean => {
+export const force = (place: Element, state: Forced | null, on?: HTMLElement | SVGElement): boolean => {
   for (const one of place.querySelectorAll(`[${mark}]`)) one.removeAttribute(mark);
   if (state === null) return true;
-  const control = firstControl(place);
+  const control = on ?? firstControl(place);
   if (!control) return false;
   prepare();
   const own = { hover: 'hover', focus: 'focus within', pressed: 'hover active' }[state];

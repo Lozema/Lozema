@@ -4,17 +4,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openTypes } from './api.mjs';
+import { areaFile, areaOf, areas, groupsIn } from './areas.mjs';
 import { makePreview } from '../../theme-editor/make-preview.mjs';
 import { coverageOf } from './completeness/coverage.mjs';
+import { openFramework, without, withoutOwn } from './framework.mjs';
 import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
+import { stateNames, states as ownStates } from './states.mjs';
+import { noCounterpart } from './completeness/no-counterpart.mjs';
 import { covers, otherNames } from './names.mjs';
+import { changesIn, crumbs, overviewOf, tools } from './overview.mjs';
 import { propWords } from './props.mjs';
 import { folders, joined } from './read-groups.mjs';
 import { sectionNames, sectionsOf } from './sections.mjs';
 import { controlsOf } from './shown.ts';
 import { themeNames } from './themes.mjs';
+import { exampleOf, relatedOf } from './handlers.mjs';
 import { usage } from './usage.mjs';
+import { weigh, weightText } from './weights.mjs';
 
 const SOURCE = 'https://github.com/Lozema/Lozema/blob/develop';
 const escape = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt(0)};`);
@@ -26,7 +33,7 @@ const plainCode = {
 };
 
 /** Names that are types only. */
-const typeNames = new Set(['CalendarView', 'DateRange', 'FilterField', 'FilterGroup', 'GridField', 'GridFilter', 'IconName', 'PivotLayout', 'SavedView']);
+const typeNames = new Set(['CalendarView', 'ComboItem', 'DateRange', 'FilterField', 'FilterGroup', 'GridField', 'GridFilter', 'IconName', 'PivotLayout', 'SavedView', 'Signature']);
 const named = one => (typeNames.has(one) ? `type ${one}` : one);
 
 /** Marks in a sample that say which states it shows. They are for the checks, not for the reader. */
@@ -45,13 +52,16 @@ export const codeOf = (source, name, lang) => {
   if (!head) return null;
   const start = source.indexOf(head);
   const end = source.slice(start).search(/;\n(\n|$)/);
-  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set(), '@lozema/react/advanced-choices': new Set(), '@lozema/react/rich-text': new Set(), '@lozema/react/event-calendar': new Set(), '@lozema/react/advanced-charts': new Set(), '@lozema/react/advanced-records': new Set(), '@lozema/react/image-manager': new Set(), '@lozema/react/grid-tools': new Set(), '@lozema/react/grid-import': new Set(), '@lozema/react/pivot-table': new Set(), '@lozema/react/record-picker': new Set() };
-  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms', Choices: '@lozema/react/advanced-choices', Rich: '@lozema/react/rich-text', Events: '@lozema/react/event-calendar', Figures: '@lozema/react/advanced-charts', Records: '@lozema/react/advanced-records', Images: '@lozema/react/image-manager', Grids: '@lozema/react/grid-tools', Imports: '@lozema/react/grid-import', Pivots: '@lozema/react/pivot-table', Pickers: '@lozema/react/record-picker' };
+  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set(), '@lozema/react/advanced-choices': new Set(), '@lozema/react/rich-text': new Set(), '@lozema/react/event-calendar': new Set(), '@lozema/react/extras': new Set(), '@lozema/react/advanced-charts': new Set(), '@lozema/react/advanced-records': new Set(), '@lozema/react/image-manager': new Set(), '@lozema/react/grid-tools': new Set(), '@lozema/react/grid-import': new Set(), '@lozema/react/pivot-table': new Set(), '@lozema/react/record-picker': new Set() };
+  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms', Choices: '@lozema/react/advanced-choices', Rich: '@lozema/react/rich-text', Events: '@lozema/react/event-calendar', Extras: '@lozema/react/extras', Figures: '@lozema/react/advanced-charts', Records: '@lozema/react/advanced-records', Images: '@lozema/react/image-manager', Grids: '@lozema/react/grid-tools', Imports: '@lozema/react/grid-import', Pivots: '@lozema/react/pivot-table', Pickers: '@lozema/react/record-picker' };
   const text = "('(?:[^'\\\\]|\\\\.)*'|\"[^\"]*\")";
   let code = source.slice(start, start + end + 1)
     .replace(SHOWS, '')
     .replace(head, 'export const Example = ')
+    /* The drawings of the site stand for the files of an application. */
+    .replace(/\bpictures\.(\w+)/g, (_, one) => `'/images/${one.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}.jpg'`)
     .replace('({ t }) =>', '() =>')
+    .replace(/\bnothing\b/g, '() => {}')
     .replace('({ t, values }) =>', '({ values }: { values: Record<string, string | number | boolean> }) =>')
     .replace(new RegExp(`=\\{t\\(${text}, ${text}\\)\\}`, 'g'), (_, ar, en) => `="${(lang === 'ar' ? ar : en).slice(1, -1)}"`)
     .replace(new RegExp(`\\{t\\(${text}, ${text}\\)\\}`, 'g'), (_, ar, en) => (lang === 'ar' ? ar : en).slice(1, -1))
@@ -62,8 +72,10 @@ export const codeOf = (source, name, lang) => {
   const imports = [
     core.length ? `import { ${core.join(', ')} } from '@lozema/core';` : '',
     ...Object.entries(names).map(([file, used]) => (used.size ? `import { ${[...used].toSorted().map(named).join(', ')} } from '${file}';` : '')),
+    code.includes('gulf.') ? "/* Your outlines: lists of [longitude, latitude], such as the coordinates of a GeoJSON file. */\nimport { gulf } from './gulf';" : '',
     code.includes('useState') ? "import { useState } from 'react';" : '',
   ].filter(Boolean);
+  if (/\bunanswered\b/.test(code)) imports.push('', '/* Stands for a server that has not answered yet. */', 'const unanswered = () => new Promise<never>(() => {});');
   if (/\bwait\(/.test(code)) imports.push('', '/* Stands for your request to the server. */', 'const wait = (ms: number) => new Promise(done => setTimeout(done, ms));');
   code = `${imports.join('\n')}\n\n${code}\n`;
   return code.trimStart();
@@ -85,8 +97,11 @@ const titled = (name, lang) => {
   return { name, title: found[lang] };
 };
 
-/** When to use a part, its keys and the rest of its words, in one language. */
-export const usageOf = (name, lang) => {
+/* A page without changes says why, instead of leaving the part out without a word. */
+const unchanged = ['لم يتغير منذ أول نسخة له. تبدأ القائمة مع أول تغيير.', 'It has not changed since its first version. The list starts with the first change.'];
+
+/** When to use a part, its keys and the rest of its words, in one language. `weight` is the sentence about its size. */
+export const usageOf = (name, lang, weight = '') => {
   const at = lang === 'ar' ? 0 : 1;
   const { when, not, keys = [], reader, arabic, near, anatomy = [], responsive, performance, right = [], wrong = [], limits = [], changes = [], methods = [], omit = {} } = usage[name];
   return {
@@ -94,54 +109,67 @@ export const usageOf = (name, lang) => {
     keys: keys.map(([pressed, ...both]) => ({ keys: pressed, words: both[at] })),
     near: near.split(' ').map(other => titled(other, lang)),
     anatomy: anatomy.map(([part, ...both]) => ({ name: part, words: both[at] })),
-    responsive: responsive?.[at] ?? '', performance: performance?.[at] ?? '',
+    responsive: responsive?.[at] ?? '', performance: [performance?.[at], weight].filter(Boolean).join(' '),
     right: right.map(both => both[at]), wrong: wrong.map(both => both[at]), limits: limits.map(both => both[at]),
-    changes: changes.map(([version, ...both]) => ({ version, words: both[at] })),
+    changes: changes.map(([since, ...both]) => ({ version: since === 'next' ? ['لم يصدر بعد', 'Not released'][at] : since, words: both[at] })),
     methods: methods.map(([method, type, ...both]) => ({ name: method, type, words: both[at] })),
-    omitted: Object.entries(omit).map(([section, both]) => ({ section, title: sectionNames[section][at], words: both[at] })),
+    omitted: Object.entries(changes.length ? omit : { ...omit, changes: unchanged }).map(([section, both]) => ({ section, title: sectionNames[section][at], words: both[at] })),
   };
 };
+
+const APPLICATION = 'examples/Lozema.Admin/Modules';
+const unused = ['لا تستخدمه صفحة في تطبيق الإدارة الآن.', 'No page of the administration application uses it yet.'];
+
+/** The files of the application, each with the names that it takes from the library. */
+const readApplication = root => fs.globSync(`${APPLICATION}/**/*.tsx`, { cwd: root }).map(file => {
+  const text = fs.readFileSync(path.join(root, file), 'utf8');
+  const names = new Set([...text.matchAll(/import \{([^}]*)\} from '@lozema\/react[^']*'/g)].flatMap(([, list]) => list.split(',').map(one => one.trim())));
+  return { file: file.replaceAll(path.sep, '/'), size: text.length, names };
+}).toSorted((a, b) => a.size - b.size);
 
 /** The names of the tests in one file, as they are written there. */
 export const testsOf = source => [...source.matchAll(/^\s*test\((?:'((?:[^'\\]|\\.)+)'|"([^"]+)")/gm)].map(found => (found[1] ?? found[2]).replaceAll("\\'", "'"));
 
 const words = {
-  ar: { dir: 'rtl', title: 'مكتبة مكونات لوزيما', intro: 'كل مكوّن بمثاله الحي وحالاته وشيفرته وشكله في كل مظهر واختباراته.', status: 'قيد التطوير: لم يُنشر إصدار بعد.', skip: 'تجاوز إلى المحتوى', menu: 'القائمة الجانبية', sections: 'أقسام المكتبة', find: 'ابحث في الصفحات', noPage: 'لا توجد صفحة بهذا الاسم', close: 'إغلاق القائمة', back: 'الرجوع إلى الصفحة السابقة', search: 'ابحث عن مكوّن', language: 'اللغة', theme: 'المظهر', main: 'المكونات', guides: 'الأدلة', onPage: 'في هذه الصفحة', home: 'كل المكونات', editor: 'محرر المظهر', coverage: 'اكتمال المكتبة', device: 'مثل الجهاز', contrast: 'تباين عالٍ', count: 'عدد المكونات', pages: 'عدد الصفحات' },
-  en: { dir: 'ltr', title: 'Lozema component library', intro: 'Every component with its live example, its states, its code, its look in every theme and its tests.', status: 'In development: nothing has been released yet.', skip: 'Skip to content', menu: 'Side menu', sections: 'Sections', find: 'Find a page', noPage: 'No page has this name', close: 'Close the menu', back: 'Back to the previous page', search: 'Find a component', language: 'Language', theme: 'Theme', main: 'Components', guides: 'Guides', onPage: 'On this page', home: 'All components', editor: 'Theme editor', coverage: 'How complete it is', device: 'Same as the device', contrast: 'High contrast', count: 'Components', pages: 'Pages' },
+  ar: { dir: 'rtl', title: 'مكتبة مكونات لوزيما', intro: 'كل مكوّن بمثاله الحي وحالاته وشيفرته وشكله في كل مظهر واختباراته.', status: 'قيد التطوير: لم يُنشر إصدار بعد.', skip: 'تجاوز إلى المحتوى', menu: 'القائمة الجانبية', sections: 'أقسام المكتبة', find: 'ابحث في الصفحات', noPage: 'لا توجد صفحة بهذا الاسم', close: 'إغلاق القائمة', back: 'الرجوع إلى الصفحة السابقة', search: 'ابحث عن مكوّن', language: 'اللغة', theme: 'المظهر', main: 'المكونات', guides: 'الأدلة', onPage: 'في هذه الصفحة', tools: 'الأدوات والسجلات', home: 'كل المكونات', editor: 'محرر المظهر', device: 'مثل الجهاز', contrast: 'تباين عالٍ', count: 'عدد المكونات', pages: 'عدد الصفحات' },
+  en: { dir: 'ltr', title: 'Lozema component library', intro: 'Every component with its live example, its states, its code, its look in every theme and its tests.', status: 'In development: nothing has been released yet.', skip: 'Skip to content', menu: 'Side menu', sections: 'Sections', find: 'Find a page', noPage: 'No page has this name', close: 'Close the menu', back: 'Back to the previous page', search: 'Find a component', language: 'Language', theme: 'Theme', main: 'Components', guides: 'Guides', onPage: 'On this page', tools: 'Tools and records', home: 'All components', editor: 'Theme editor', device: 'Same as the device', contrast: 'High contrast', count: 'Components', pages: 'Pages' },
 };
 
 /* The guides are written in docs/guides and read by guides/guides.mjs. */
 const guidesFile = new URL('./guides/guides.mjs', import.meta.url);
 const guides = fs.existsSync(guidesFile) ? (await (await import(guidesFile.href)).readGuides()).toSorted((a, b) => a.order - b.order) : [];
 
-/* The sections of the menu and the groups of the catalog in each. A group that stands nowhere here joins the data. */
-const sections = [
-  { id: 'base', icon: 'palette', ar: 'الأساس وإطار الصفحة', en: 'Foundation and frame', groups: ['base', 'measures', 'frame', 'shell', 'pages', 'page-navigation'] },
-  { id: 'forms', icon: 'edit', ar: 'الأزرار والنماذج', en: 'Buttons and forms', groups: ['actions', 'fields', 'choices', 'dates', 'forms', 'more-forms', 'advanced-forms', 'advanced-choices', 'rich-text', 'record-picker'] },
-  { id: 'data', icon: 'list', ar: 'البيانات والمحتوى', en: 'Data and content', groups: [] },
-  { id: 'charts', icon: 'columns', ar: 'الرسوم والأرقام', en: 'Charts and figures', groups: ['charts', 'advanced-charts', 'pivot-table'] },
-  { id: 'messages', icon: 'bell', ar: 'الرسائل والنوافذ', en: 'Messages and dialogs', groups: ['feedback', 'overlays'] },
-  { id: 'patterns', icon: 'panel', ar: 'أنماط الصفحات', en: 'Page patterns', groups: ['patterns'] },
-];
-const placed = new Set(sections.flatMap(section => section.groups));
-const groupsIn = section => groups.filter(group => (section.id === 'data' ? !placed.has(group.id) : section.groups.includes(group.id)));
+const guideArea = name => {
+  const found = areas.find(one => one.guides.includes(name));
+  if (!found) throw new Error(`The guide ${name} stands in no area of docs/library/site/areas.mjs`);
+  return found;
+};
 
+/* One icon for each area; its panel holds the page of the area, then its guides, groups and tools under a heading each. */
 const menuOf = ({ lang, name, up, icon }) => {
   const w = words[lang];
   const other = lang === 'ar' ? 'en' : 'ar';
   const button = 'class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn"';
   const mark = isHere => (isHere ? ' aria-current="page"' : '');
   const alone = (file, sign, text) => `<a ${button} href="${up}${file}.html" data-lz-other="${words[other][text]}"${mark(name === file)} data-lz-name><span class="lz-sr">${w[text]}</span>${icon(sign)}</a>`;
-  const part = one => `<a href="${up}${one.name}.html" data-lz-other="${escape(one[other])}" data-lz-words="${one.name} ${escape(otherNames[one.name].join(' '))}"${mark(one.name === name)}><span>${escape(one[lang])}</span></a>`;
-  const guide = one => `<a href="${up}guides/${one.name}.html" data-lz-other="${escape(one.title[other])}"${mark(name === `guides/${one.name}`)}><span>${escape(one.title[lang])}</span></a>`;
-  const areas = sections.map(section => ({ ...section, title: section[lang], pages: groupsIn(section).flatMap(group => group.parts.map(one => one.name)), links: groupsIn(section).map(group => `<h3>${escape(group[lang])}</h3>${group.parts.map(part).join('')}`).join('') }));
-  if (guides.length) areas.unshift({ id: 'guides', icon: 'book', title: w.guides, pages: guides.map(one => `guides/${one.name}`), links: guides.map(guide).join('') });
-  const own = areas.find(area => area.pages.includes(name));
+  const link = (file, titles, more = '') => ({ file, html: `<a href="${up}${file}.html" data-lz-other="${escape(titles[other])}"${more}${mark(file === name)}><span>${escape(titles[lang])}</span></a>` });
+  const under = (title, links) => (links.length && title ? [{ html: `<h3>${escape(title)}</h3>` }, ...links] : links);
+  const panels = areas.map(area => {
+    const links = [
+      link(areaFile(area.id), { ar: `عن قسم ${area.ar}`, en: `About ${area.en}` }),
+      ...under(w.guides, guides.filter(one => area.guides.includes(one.name)).map(one => link(`guides/${one.name}`, one.title))),
+      ...groupsIn(area.id, groups).flatMap(group => under(group[lang] === area[lang] ? '' : group[lang], group.parts.map(one => link(one.name, one, ` data-lz-words="${one.name} ${escape(otherNames[one.name].join(' '))}"`)))),
+      /* The theme editor has an icon of its own at the foot of the rail, where the application has its settings. */
+      ...under(w.tools, area.pages.filter(one => one !== 'theme-editor').map(one => link(one, tools[one]))),
+    ];
+    return { ...area, title: escape(area[lang]), files: links.flatMap(one => one.file ?? []), links: links.map(one => one.html).join('') };
+  });
+  const own = panels.find(({ files }) => files.includes(name));
   const opener = area => `<button type="button" ${button} data-lz-area aria-controls="menu-${area.id}" aria-expanded="false"${area === own ? ' aria-current="true"' : ''} data-lz-name><span class="lz-sr">${area.title}</span>${icon(area.icon)}</button>`;
-  const panel = area => `<div class="lz-area" id="menu-${area.id}"${area === (own ?? areas[0]) ? '' : ' hidden'}><header><div><h2>${area.title}</h2><p>${w.pages}: <bdi class="lz-num">${area.pages.length}</bdi></p></div><button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-btn-sm" data-lz-toggle-side aria-expanded="false" aria-label="${w.close}">${icon('back')}</button></header><div class="lz-box">${icon('search')}<input class="lz-input" dir="auto" autocomplete="off" placeholder="${w.find}" aria-label="${w.find}" data-lz-find-page></div>${area.links}<p aria-live="polite" data-lz-no-page="${w.noPage}"></p></div>`;
-  return `<div class="lz-side lz-side-areas"><nav class="lz-areas" aria-label="${w.sections}">${alone('index', 'home', 'home')}${areas.map(opener).join('')}${alone('coverage', 'chart', 'coverage')}${alone('theme-editor', 'gear', 'editor')}</nav>
-<nav class="lz-nav" aria-label="${w.main}">${areas.map(panel).join('')}</nav>
-<div class="lz-side-end"><button type="button" ${button} data-lz-toggle-side aria-expanded="false" aria-label="${w.menu}" data-lz-name>${icon('back')}${icon('back')}</button></div></div>`;
+  const panel = area => `<div class="lz-area" id="menu-${area.id}"${area === (own ?? panels[0]) ? '' : ' hidden'}><header><div><h2>${area.title}</h2><p>${w.pages}: <bdi class="lz-num">${area.files.length}</bdi></p></div><button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-btn-sm" data-lz-toggle-side aria-expanded="false" aria-label="${w.close}">${icon('back')}</button></header><div class="lz-box">${icon('search')}<input class="lz-input" dir="auto" autocomplete="off" placeholder="${w.find}" aria-label="${w.find}" data-lz-find-page></div>${area.links}<p aria-live="polite" data-lz-no-page="${w.noPage}"></p></div>`;
+  return `<div class="lz-side lz-side-areas"><nav class="lz-areas" aria-label="${w.sections}">${alone('index', 'home', 'home')}${panels.map(opener).join('')}</nav>
+<nav class="lz-nav" aria-label="${w.main}">${panels.map(panel).join('')}</nav>
+<div class="lz-side-end"><button type="button" ${button} data-lz-toggle-side aria-expanded="false" aria-label="${w.menu}" data-lz-name>${icon('back')}${icon('back')}</button><nav aria-label="${w.editor}">${alone('theme-editor', 'gear', 'editor')}</nav></div></div>`;
 };
 
 const page = ({ lang, name, title, body, icon }) => {
@@ -161,7 +189,7 @@ const page = ({ lang, name, title, body, icon }) => {
 <link rel="stylesheet" href="${up}../assets/site.css">
 <link rel="stylesheet" media="print" href="${up}../assets/lozema-print.css">
 </head>
-<body class="lz-app" data-lz-side="${['index', 'coverage', 'theme-editor'].includes(name) ? 'none' : 'open'}">
+<body class="lz-app" data-lz-side="${['index', 'theme-editor'].includes(name) ? 'none' : 'open'}">
 <a class="lz-skip" href="#main">${w.skip}</a>
 <header class="lz-top">
 <button type="button" class="${button}" data-lz-toggle-side aria-expanded="false" aria-label="${w.menu}" data-lz-name>${icon('menu')}</button>
@@ -230,20 +258,30 @@ export const makeSite = async ({ root, bundle, framework }) => {
   const samplesOf = one => (one.group.folder ? fs.readFileSync(path.join(here, 'groups', one.group.folder, 'samples.tsx'), 'utf8') : samples);
   const plays = fs.readFileSync(path.join(here, 'play.tsx'), 'utf8');
   const codes = await joined({}, 'code.mjs', 'code');
+  const states = await joined(ownStates, 'states.mjs', 'states');
+  const scenes = fs.readFileSync(path.join(here, 'scenes.tsx'), 'utf8');
   const { version, exports: files } = JSON.parse(fs.readFileSync(path.join(root, 'src/Lozema.React/package.json'), 'utf8'));
   const types = openTypes(root);
   const components = Object.assign({}, ...Object.values(files).map(({ types: file }) => types.componentsOf(path.join('src/Lozema.React', file))));
   fs.rmSync(out, { recursive: true, force: true });
   fs.cpSync(core, path.join(out, 'assets'), { recursive: true });
+  fs.cpSync(path.join(here, 'pictures'), path.join(out, 'assets/pictures'), { recursive: true });
   if (parts.some(one => one.framework)) copyFramework(await framework(), out);
   await bundle({ entryPoints: { site: path.join(here, 'site.tsx') }, outdir: path.join(out, 'assets'), minify: true, format: 'esm', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [
     samplesOfFolders(here),
     /* The frame and the examples use the same copy of the core. */
     { name: 'core', setup: build => build.onResolve({ filter: /^@lozema\/core$/ }, () => ({ path: './lozema-core.js', external: true })) },
     /* The playground can change the properties of a component inside an example, see tried.tsx. */
-    { name: 'tried', setup: build => build.onResolve({ filter: /^react\/jsx-runtime$/ }, ({ importer }) => (/library\/site\/(groups\/[\w-]+\/)?(samples|play)\.tsx$/.test(importer) ? { path: path.join(here, 'tried.tsx') } : null)) },
+    { name: 'tried', setup: build => build.onResolve({ filter: /^react\/jsx-runtime$/ }, ({ importer }) => (/library\/site\/(groups\/[\w-]+\/)?(samples|play|scenes)\.tsx$/.test(importer) ? { path: path.join(here, 'tried.tsx') } : null)) },
   ] });
+  /* Only what the package holds under this name. `Icon` and the pages without a component are not packed. */
+  const packed = parts.map(one => ({ name: one.name, from: one.from ?? one.group.from })).filter(({ name, from }) => from.startsWith('@lozema/react') && name in components);
+  const weights = await weigh({ root, bundle, files, wanted: packed });
   const { iconMarkup } = await import(pathToFileURL(path.join(core, 'lozema-core.js')).href);
+
+  const application = readApplication(root);
+  const frameworkOf = openFramework(root, application);
+  const usedIn = name => application.filter(({ names }) => names.has(name)).map(({ file }) => ({ file: file.slice(APPLICATION.length + 1), href: `${SOURCE}/${file}` }));
 
   /** Everything that the page of one part says, in one language. */
   const dataOf = (one, lang) => {
@@ -261,9 +299,9 @@ export const makeSite = async ({ root, bundle, framework }) => {
     const all = tag?.children && !props.some(prop => prop.name === 'children') ? [{ name: 'children', type: 'ReactNode', kind: 'node', required: true, doc: '' }, ...props] : props;
     const at = lang === 'ar' ? 0 : 1;
     const data = {
-      name: one.name, title: one[lang], use: one.use[lang], group: one.group[lang], from: one.group.from, id: otherNames[one.name][0], version, status: one.status ?? 'preview', html: takesHtml, tall: tall.has(one.name),
-      codes: Object.fromEntries(Object.entries({ react, html, css, serenity: text(own.serenity), csharp: text(own.csharp) }).filter(([, piece]) => piece)),
-      frame: one.frame ?? false, framework: one.framework ?? false, permissions: one.permissions?.[at] ?? '', uses: (one.uses ?? []).map(name => titled(name, lang)), usage: usageOf(one.name, lang),
+      name: one.name, title: one[lang], use: one.use[lang], group: one.group[lang], area: { text: areaOf(one.group)[lang], href: `${areaFile(areaOf(one.group).id)}.html` }, from: one.group.from, id: otherNames[one.name][0], version, status: one.status ?? 'preview', html: takesHtml, tall: tall.has(one.name),
+      codes: Object.fromEntries(Object.entries({ react, html, css, ...frameworkOf(one.name, lang), ...(own.serenity ? { serenity: text(own.serenity) } : {}), ...(own.csharp ? { csharp: text(own.csharp) } : {}) }).filter(([, piece]) => piece)),
+      frame: one.frame ?? false, framework: one.framework ?? false, permissions: one.permissions?.[at] ?? '', uses: (one.uses ?? []).map(name => titled(name, lang)), usage: usageOf(one.name, lang, weights.has(one.name) ? weightText(weights.get(one.name), lang) : ''),
       ...(one.controls ? { controls: one.controls.map(control => ({ type: control.kind, required: false, ...control, words: control.words[at] })) } : {}),
       tests: (one.tests ?? one.group.tests).map(file => {
         const address = `tests/browser/${file}.test.ts`;
@@ -272,31 +310,63 @@ export const makeSite = async ({ root, bundle, framework }) => {
       properties: one.api ? one.api.map(({ event, ...prop }) => ({ kind: event ? 'event' : 'other', required: false, ...prop, words: prop.words[at] })) : all.map(({ doc, ...prop }) => ({ ...prop, words: wordsOf(one.name, { name: prop.name, doc }, lang) })),
       play: { code, ...(tag ? { tag } : {}), field: one.name !== 'Field' && /<Field\b/.test(code) },
     };
+    data.inUse = usedIn(one.name);
+    if (!data.inUse.length && react) data.usage.omitted.unshift({ section: 'inUse', title: sectionNames.inUse[at], words: unused[at] });
+    if ((react || css) && !data.codes.serenity && !data.codes.csharp && !data.usage.omitted.some(({ section }) => section === 'serenity')) data.usage.omitted.push({ section: 'serenity', title: sectionNames.serenity[at], words: (withoutOwn[one.name] ?? noCounterpart[covers[one.name].find(id => id in noCounterpart)] ?? without)[at] });
+    data.linked = [...new Set([...`${JSON.stringify(data.usage)}${data.permissions}`.matchAll(/`([A-Za-z]+)`/g)].map(([, piece]) => piece))].filter(piece => parts.some(other => other.name === piece));
     data.looks = looksOf(data);
+    data.scenes = (states[one.name] ?? []).flatMap(([id, , more]) => {
+      if (!more) return [];
+      const title = (more.name ?? stateNames[id])?.[at];
+      if (!title) throw new Error(`${one.name}: the state ${id} has no words in states.mjs`);
+      const written = more.draw && (codeOf(scenes, more.draw, lang) ?? codeOf(samplesOf(one), more.draw, lang));
+      if (more.draw && !written) throw new Error(`${one.name}: there is no example ${more.draw} in scenes.tsx`);
+      return [{ id, title, draw: more.draw ?? one.name, ...(more.act ? { act: more.act } : {}), code: written ?? '' }];
+    });
+    /* Taken from the code that the tests compile. */
+    const written = [react, code, ...data.scenes.map(scene => scene.code)].filter(Boolean).flatMap(piece => types.writtenIn(piece, one.name));
+    for (const prop of data.properties) {
+      const example = exampleOf(one.name, prop, written);
+      if (example) prop.example = example;
+      const related = prop.kind === 'event' ? relatedOf(prop, data.properties) : [];
+      if (related.length) prop.related = related;
+    }
     return data;
   };
 
-  const report = parts.map(one => ({ one, marks: [...sourceOf(samplesOf(one), one.name).matchAll(SHOWS)].flatMap(([, shown]) => shown.split(' ')), ar: dataOf(one, 'ar'), en: dataOf(one, 'en') }));
+  const strange = Object.keys(states).filter(name => !parts.some(one => one.name === name));
+  if (strange.length) throw new Error(`states.mjs names what has no page: ${strange.join(', ')}`);
+  const report = parts.map(one => ({ one, seen: (states[one.name] ?? []).map(([id, where, more]) => ({ id, where, scene: Boolean(more) })), marks: [...sourceOf(samplesOf(one), one.name).matchAll(SHOWS)].flatMap(([, shown]) => shown.split(' ')), ar: dataOf(one, 'ar'), en: dataOf(one, 'en') }));
   const pages = report.map(summaryOf);
   const coverage = coverageOf(root, pages);
   for (const lang of ['ar', 'en']) {
     const w = words[lang];
     fs.mkdirSync(path.join(out, lang, 'stage'), { recursive: true });
     const write = (name, title, body) => fs.writeFileSync(path.join(out, lang, `${name}.html`), page({ lang, name, title, body, icon: iconMarkup }));
-    write('index', w.title, `<h1>${w.title}</h1><p>${w.intro}</p><p class="lz-muted">${w.status} ${w.count}: <bdi class="lz-num">${parts.length}</bdi></p>
-${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2><ul class="site-parts">${group.parts.map(one => `<li class="lz-card"><h3><a href="${one.name}.html">${escape(one[lang])}</a></h3><p>${escape(one.use[lang])}</p></li>`).join('')}</ul></section>`).join('\n')}`);
+    const known = report.map(({ one, seen, [lang]: data }, at) => ({ name: one.name, title: one[lang], group: one.group[lang], status: data.status, version: data.version, ids: pages[at].ids, states: new Set([...pages[at].shows, ...seen.map(({ id }) => id)]).size, tests: data.tests.reduce((sum, { names }) => sum + names.length, 0), playable: sectionsOf(data).includes('try') }));
+    for (const [file, title, body] of overviewOf({ lang, icon: iconMarkup, groups, guides, found: known, changes: changesIn(root, lang), status: w.status })) write(file, file === 'index' ? w.title : `${title} - ${w.title}`, body);
     write('theme-editor', `${w.editor} - ${w.title}`, '<div data-theme-editor></div><noscript>JavaScript</noscript>');
-    write('coverage', `${w.coverage} - ${w.title}`, `<div data-coverage></div><script type="application/json">${JSON.stringify(coverage).replaceAll('<', '\\u003c')}</script><noscript>JavaScript</noscript>`);
+    write('coverage', `${tools.coverage[lang]} - ${w.title}`, `<div data-coverage></div><script type="application/json">${JSON.stringify(coverage).replaceAll('<', '\\u003c')}</script><noscript>JavaScript</noscript>`);
     if (guides.length) fs.mkdirSync(path.join(out, lang, 'guides'), { recursive: true });
     for (const guide of guides) {
       const list = guide.headings[lang].filter(({ level }) => level === 2);
-      write(`guides/${guide.name}`, `${guide.title[lang]} - ${w.title}`, `<h1>${escape(guide.title[lang])}</h1><p class="lz-muted">${escape(guide.summary[lang])}</p><div class="lz-tabs-beside site-page"><nav class="lz-tabs-list" aria-label="${w.onPage}">${list.map(({ id, text }) => `<a href="#${id}">${escape(text)}</a>`).join('')}</nav><article class="site-guide">${guide.html[lang]}</article></div>`);
+      write(`guides/${guide.name}`, `${guide.title[lang]} - ${w.title}`, `${crumbs(lang, iconMarkup, [[guideArea(guide.name)[lang], `../${areaFile(guideArea(guide.name).id)}.html`], [guide.title[lang]]], '../')}<h1>${escape(guide.title[lang])}</h1><p class="lz-muted">${escape(guide.summary[lang])}</p><div class="lz-tabs-beside site-page"><nav class="lz-tabs-list" aria-label="${w.onPage}">${list.map(({ id, text }) => `<a href="#${id}">${escape(text)}</a>`).join('')}</nav><article class="site-guide">${guide.html[lang]}</article></div>`);
     }
     for (const { one, [lang]: found } of report) {
       const data = JSON.stringify(found).replaceAll('<', '\\u003c');
       write(one.name, `${one[lang]} - ${w.title}`, `<div data-part></div><script type="application/json">${data}</script><noscript>JavaScript</noscript>`);
       fs.writeFileSync(path.join(out, lang, 'stage', `${one.name}.html`), stagePage({ one, lang, data }));
     }
+  }
+  /* What the search finds, see find.ts. */
+  for (const lang of ['ar', 'en']) {
+    const other = lang === 'ar' ? 'en' : 'ar';
+    fs.writeFileSync(path.join(out, 'assets', `search-${lang}.json`), JSON.stringify({
+      pages: report.map(({ one }) => [one[lang], one[other], one.name, `${otherNames[one.name].join(' ')} ${one.group[lang]} ${one.group[other]}`, one.group[lang], `${one.name}.html`]),
+      guides: [...areas.map(one => [one[lang], one[other], '', '', one.use[lang], `${areaFile(one.id)}.html`]), ...Object.entries(tools).map(([file, one]) => [one[lang], one[other], '', file, one.use[lang], `${file}.html`]), ...guides.flatMap(guide => [[guide.title[lang], guide.title[other], '', guide.name, '', `guides/${guide.name}.html`], ...guide.headings[lang].map(({ id, text }) => [text, '', '', '', guide.title[lang], `guides/${guide.name}.html#${id}`])])],
+      properties: report.flatMap(({ one, [lang]: found }) => (found.controls ?? found.properties).map(prop => [prop.name, '', one.name, `${one[lang]} ${one[other]}`, `${one[lang]}: ${prop.words.replaceAll('`', '')}`, `${one.name}.html#prop-${prop.name}`])),
+      texts: report.map(({ one, [lang]: { use, usage: said } }) => [one[lang], '', '', [use, said.when, said.not, said.reader, said.arabic].join(' ').replaceAll('`', ''), use, `${one.name}.html`]),
+    }));
   }
   makePreview(out);
   types.close();
@@ -306,16 +376,21 @@ ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2>
 };
 
 /** One page as a check can read it: what it covers, and which of its parts are there. */
-const summaryOf = ({ one, ar, en, marks }) => {
+const summaryOf = ({ one, ar, en, marks, seen }) => {
   const documented = name => ({ ar: Boolean(ar.properties.find(prop => prop.name === name)?.words), en: Boolean(en.properties.find(prop => prop.name === name)?.words) });
   const listed = isEvent => en.properties.filter(prop => (prop.kind === 'event') === isEvent).map(({ name, type, required, initial, values }) => ({ name, type, required, default: initial ?? null, ...(values ? { values } : {}), documented: documented(name) }));
+  /* `side=block-end` in states.mjs is a value of a property and not a state. */
+  const isValue = ({ id }) => id.includes('=');
   const isState = look => look.state !== undefined;
   return {
     name: one.name, title: { ar: ar.title, en: en.title }, group: one.group.id, from: en.from, version: en.version, status: en.status,
     covers: covers[one.name], ids: otherNames[one.name][0].split(' ').filter(Boolean),
     properties: listed(false), events: listed(true), methods: en.usage.methods.map(({ name, type }) => ({ name, type })),
-    variants: en.looks.filter(look => !isState(look)).map(look => look.written), states: en.looks.filter(isState).map(look => look.state),
-    shows: [...new Set([...en.looks.flatMap(look => look.state ?? []), ...marks, ...(one.shows ?? [])])],
+    variants: [...en.looks.filter(look => !isState(look)).map(look => look.written), ...seen.filter(isValue).flatMap(({ id }) => {
+      const [prop, value] = id.split('=');
+      return (value === '*' ? en.properties.find(({ name }) => name === prop).values : [value]).map(each => `${prop}="${each}"`);
+    })], states: en.looks.filter(isState).map(look => look.state),
+    shows: [...new Set([...en.looks.flatMap(look => look.state ?? []), ...marks, ...seen.filter(state => !isValue(state)).map(state => state.id), ...(one.shows ?? [])])], seen,
     controls: controlsOf(en).map(control => ({ name: control.name, kind: control.kind, ...(control.start === undefined ? {} : { start: control.start }) })),
     sections: { ar: sectionsOf(ar), en: sectionsOf(en) }, omitted: en.usage.omitted.map(({ section }) => section),
     codes: Object.keys(en.codes), frame: en.frame, framework: en.framework, tests: en.tests.map(({ file, names }) => ({ file, count: names.length })),

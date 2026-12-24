@@ -1,10 +1,10 @@
 /** @jsxImportSource react */
-import { formatNumber, pieces, place, search } from '@lozema/core';
+import { pieces, place, search } from '@lozema/core';
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { IconButton } from '../actions/Button';
 import { useFieldLink } from '../fields/Field';
 import { Icon } from '../shared/Icon';
-import { useReader, useTexts } from '../shared/reader';
+import { useReader, useTexts, withNumbers } from '../shared/reader';
 import { classes } from '../shared/styles';
 import { usePopover } from '../shared/usePopover';
 
@@ -178,7 +178,7 @@ function ComboBase({ chosen, text, multiple = false, tags, onChoose, onEmpty, on
   const hits = all.slice(0, MOST);
   /* While typing, the best match is ready for Enter. */
   const current = active < 0 && query ? hits.findIndex(item => !item.disabled) : Math.min(active, hits.length - 1);
-  const count = (words: string, n: number) => words.replace('#', formatNumber(n, reader));
+  const count = (words: string, n: number) => withNumbers(reader, words, n);
   const message = state === 'short' ? count(texts.typeMore, source.minLength ?? 0) : state === 'loading' ? texts.loading : state === 'failed' ? texts.loadFailed : !hits.length ? texts.noResults : all.length > hits.length ? count(texts.firstOnly, hits.length) : null;
 
   const open = () => {
@@ -341,7 +341,7 @@ export function MultiSelect({ value, onChange, selected = [], maxShown = 3, ...r
                 </button>
               </span>
             ))}
-            {hidden > 0 ? <span className="lz-muted">{texts.andMore.replace('#', formatNumber(hidden, reader))}</span> : null}
+            {hidden > 0 ? <span className="lz-muted">{withNumbers(reader, texts.andMore, hidden)}</span> : null}
           </span>
         ) : null
       }

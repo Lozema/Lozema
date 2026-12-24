@@ -2,7 +2,7 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 259 sizes in 42 of 50 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 271 sizes in 43 of 51 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
@@ -58,7 +58,7 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-110 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+118 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -80,6 +80,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/charts/charts.css` | `outline-offset: 2px`<br>`gap: 2px var(--lozema-space-2)`<br>`gap: 2px var(--lozema-space-3)` |
 | `Core/components/content/content.css` | `border-block-start: 3px solid var(--lozema-info-text)`<br>`border-block-start: 3px solid var(--lozema-success-text)`<br>`border-block-start: 3px solid var(--lozema-warning-text)`<br>`border-block-start: 3px solid var(--lozema-danger-text)`<br>`box-shadow: inset 0 0 0 1px var(--lozema-accent)`<br>`inset-block: calc(var(--lozema-space-8) + 2px) 2px`<br>`border: 2px solid var(--lozema-border-control)`<br>`inset-block: calc(var(--lozema-space-8) + 2px) calc(2px - var(--lozema-space-4))`<br>`inset-inline-start: calc(var(--lozema-space-8) / 2 - 1px)`<br>`border-inline-start: 2px solid var(--lozema-border-default)`<br>`inset-block: calc(var(--lozema-space-8) / 2 - 1px) auto`<br>`border-block-start: 2px solid var(--lozema-border-default)` |
 | `Core/components/event-calendar/event-calendar.css` | `border-inline-start: 3px solid var(--lozema-border-control)`<br>`border: 1px dashed var(--lozema-border-control)`<br>`outline: 2px solid var(--lozema-border-focus)`<br>`gap: 2px`<br>`margin-block-start: 2px`<br>`background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lozema-space-12) - 1px), var(--lozema-border-subtle) calc(var(--lozema-space-12) - 1px) var(--lozema-space-12))`<br>`padding: 1px` |
+| `Core/components/extras/extras.css` | `border: 1px dashed var(--lozema-border-control)`<br>`border: 1px solid var(--lozema-border-subtle)`<br>`border: 2px solid transparent`<br>`border: 1px solid var(--lozema-border-default)`<br>`border: 1px solid var(--lozema-border-control)`<br>`border-block-end: 1px solid var(--lozema-border-subtle)`<br>`border-block-start: 1px solid var(--lozema-border-subtle)` |
 | `Core/components/feedback/status.css` | `inset-block-start: 1px`<br>`inset-inline-end: 1px`<br>`padding-inline: 2px` |
 | `Core/components/fields/choice/check.css` | `border-width: 0 2px 2px 0`<br>`transform: translateY(-1px) rotate(45deg)`<br>`block-size: 2px`<br>`padding: 2px`<br>`box-shadow: 0 0 0 1px var(--lozema-accent)` |
 | `Core/components/fields/choice/combo.css` | `padding-block: 2px` |
@@ -165,7 +166,7 @@ A row in a list of results, a legend or an accordion stays large enough in the c
 
 From here on a column moves to the next line, a list scrolls, or a menu stops growing. It depends on what stands inside, not on the theme, and is in rem, so it grows with the letters.
 
-54 places. Sizes: 5rem, 5.5rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 32rem, 38rem.
+58 places. Sizes: 5rem, 5.5rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 32rem, 36rem, 38rem, 40rem.
 
 | Style sheet | What |
 | --- | --- |
@@ -175,6 +176,7 @@ From here on a column moves to the next line, a list scrolls, or a menu stops gr
 | `Core/components/charts/charts.css` | `max-block-size: 20rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr))` |
 | `Core/components/content/content.css` | `min-inline-size: 8rem`<br>`flex: 1 1 9rem`<br>`grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr))` |
 | `Core/components/event-calendar/event-calendar.css` | `flex: 1 1 12rem`<br>`min-inline-size: 12rem`<br>`max-inline-size: 20rem`<br>`block-size: 7.5rem`<br>`max-block-size: 38rem`<br>`grid-template-columns: auto repeat(7, minmax(8rem, 1fr))`<br>`grid-template-columns: 14rem minmax(0, 1fr)` |
+| `Core/components/extras/extras.css` | `max-inline-size: 36rem`<br>`max-inline-size: 40rem`<br>`max-block-size: 20rem` |
 | `Core/components/fields/choice/check.css` | `grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr))` |
 | `Core/components/fields/choice/combo.css` | `flex: 1 1 5rem`<br>`max-block-size: min(20rem, 100dvh - 2 * var(--lozema-space-2))` |
 | `Core/components/fields/date/date.css` | `grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr))` |

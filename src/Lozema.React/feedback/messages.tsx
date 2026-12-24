@@ -167,7 +167,7 @@ function PopoverPanel({ id, title, anchor, onClose, children }: { id: string; ti
   );
 }
 
-export interface PopoverButtonProps extends Omit<ButtonProps, 'onClick' | 'children' | 'busy'> {
+export interface PopoverButtonProps extends Omit<ButtonProps, 'href' | 'download' | 'wide' | 'onClick' | 'children' | 'busy'> {
   label: string;
   /** Shows only the icon; the label becomes the name and the tooltip. */
   iconOnly?: boolean | undefined;

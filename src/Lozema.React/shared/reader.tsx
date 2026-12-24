@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { defaultLanguage, type Reader, type Weekday } from '@lozema/core';
+import { defaultLanguage, formatNumber, type Reader, type Weekday } from '@lozema/core';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { texts, type Texts } from './texts';
 
@@ -43,3 +43,6 @@ export function LozemaProvider({ language, digits = 'latn', texts: own, dates = 
 export const useReader = (): Reader => useContext(ReaderContext).reader;
 export const useTexts = (): Texts => useContext(ReaderContext).texts;
 export const useDateSettings = (): DateSettings => useContext(ReaderContext).dates;
+
+/** Writes numbers in the places marked # of a sentence, in their order. Here, because a file of its own would cost a page more than these few words. */
+export const withNumbers = (reader: Reader, text: string, ...numbers: number[]): string => numbers.reduce((all, one) => all.replace('#', formatNumber(one, reader)), text);

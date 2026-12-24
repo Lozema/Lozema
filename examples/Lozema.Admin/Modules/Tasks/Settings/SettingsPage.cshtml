@@ -5,6 +5,7 @@
 }
 @section Head {
   <partial name="_LozemaBridge" />
+  @Html.LocalTextScript(PageTexts.Tasks)
   <link rel="stylesheet" href="~/host/tasks.css" asp-append-version="true">
   <script type="application/json" id="page-data">@Html.Raw(Serenity.JSON.Stringify(Model.Page).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
   <script type="application/json" id="setting-data">@Html.Raw(Serenity.JSON.Stringify(Model.Words).Replace("<", "\\u003c", StringComparison.Ordinal))</script>

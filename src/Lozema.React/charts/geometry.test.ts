@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { columnPath, linePath, scaleFor } from './geometry';
+import { areaPath, columnPath, linePath, scaleFor } from './geometry';
 
 describe('the value axis', () => {
   test('has round numbers that hold every value', () => {
@@ -18,6 +18,10 @@ describe('the value axis', () => {
 
 test('a missing value is a gap, and a lone value is still drawn', () => {
   expect(linePath([[0, 1], [10, 2], null, [30, 4]])).toBe('M0 1L10 2M30 4h0');
+});
+
+test('the area below a line leaves the same gap', () => {
+  expect(areaPath(linePath([[0, 1], [10, 2], null, [30, 4], [40, 5]]), 50)).toBe('M0 1L10 2V50H0ZM30 4L40 5V50H30Z');
 });
 
 test('a column below zero has its round corners below', () => {

@@ -4,8 +4,10 @@
 import { directionOf, type Language } from '@lozema/core';
 import { LozemaProvider, Toasts } from '@lozema/react';
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { act } from './act';
 import { wordsFor } from './content';
 import { dates } from './dates';
+import { sampleOf } from './example-of';
 import { force, firstControl } from './forced';
 import type { PartData } from './page-data';
 import type { Example } from './samples';
@@ -15,6 +17,13 @@ import { read, startOf } from './trial';
 import { Try } from './tried';
 
 export const errorText = (language: Language) => (language === 'ar' ? 'هذه القيمة مستخدمة في سجل آخر' : 'Another record has this value');
+
+/* Only tokens, and never an address: a value cannot load anything. */
+const showTokens = (values: Readonly<Record<string, string>>) => {
+  const { style } = document.documentElement;
+  for (const name of [...style].filter(one => one.startsWith('--lozema-'))) style.removeProperty(name);
+  for (const [name, value] of Object.entries(values)) if (/^--lozema-[a-z0-9-]+$/.test(name) && !/url|image-set|\\/i.test(value)) style.setProperty(name, value);
+};
 
 const follow = (change: () => void) => {
   window.addEventListener('hashchange', change);
@@ -56,10 +65,25 @@ const perform = (place: Element, action: Action) => {
   }
 };
 
+function Scene({ example: Drawn, ...rest }: { example: Example } & Parameters<Example>[0]) {
+  return <Drawn {...rest} />;
+}
+
 export function Stage({ data, example: Drawn }: { data: PartData; example: Example }) {
   const address = useSyncExternalStore(follow, () => location.hash.slice(1));
   const { language, direction, theme, density, state, content, given, heard } = read(address, startOf('ar'));
   const place = useRef<HTMLDivElement>(null);
+  /* One state alone, with what a person does to reach it. */
+  const scene = new URLSearchParams(address).get('scene');
+  const shown = data.scenes.find(one => one.id === scene);
+  /* `all` is the example at the top of the page, where the playground shows one component only. */
+  const alone = shown || scene === 'all' ? sampleOf(shown?.draw ?? data.name) : null;
+  useEffect(() => {
+    if (!shown?.act || !place.current) return undefined;
+    const stop = new AbortController();
+    void act(shown.act, stop.signal);
+    return () => stop.abort();
+  }, [shown]);
   useLayoutEffect(() => {
     const dir = direction === 'auto' ? directionOf(language) : direction;
     Object.assign(document.documentElement, { lang: language, dir });
@@ -70,10 +94,13 @@ export function Stage({ data, example: Drawn }: { data: PartData; example: Examp
     Object.assign(document.documentElement.dataset, { lzTheme: theme, density });
   }, [language, direction, theme, density]);
   useEffect(() => {
-    if (place.current) force(place.current, state === 'hover' || state === 'focus' || state === 'pressed' ? state : null);
+    if (place.current && !scene) force(place.current, state === 'hover' || state === 'focus' || state === 'pressed' ? state : null);
   });
   /* The page around the frame shows the events and the data of the example. Alone in a window there is nobody to tell. */
-  useEffect(() => hear<ToFrame>(around, ({ action }) => { if (place.current) perform(place.current, action); }), [place]);
+  useEffect(() => hear<ToFrame>(around, message => {
+    if (message.kind === 'tokens') showTokens(message.values);
+    else if (place.current) perform(place.current, message.action);
+  }), [place]);
   /* The links of an example lead nowhere, and the address of this page is taken. */
   useEffect(() => {
     const stay = (event: MouseEvent) => {
@@ -88,9 +115,9 @@ export function Stage({ data, example: Drawn }: { data: PartData; example: Examp
   return (
     <LozemaProvider key={`${language} ${content}`} language={language} dates={dates}>
       <div ref={place} className="site-stage" data-whole={data.frame || undefined}>
-        <Try changes={changesOf(data, { given, state, content }, errorText(language))} events={reporter(data.controls ? 'events' : data.name, heard)}>
+        {alone ? <Scene example={alone} t={wordsFor(language, content)} values={valuesOf(data, {})} /> : <Try changes={changesOf(data, { given, state, content }, errorText(language))} events={reporter(data.controls ? 'events' : data.name, heard)}>
           <Drawn t={wordsFor(language, content)} values={valuesOf(data, given)} />
-        </Try>
+        </Try>}
       </div>
       <Toasts />
     </LozemaProvider>
