@@ -3,15 +3,7 @@ import { search } from '@lozema/core';
 import type { Editor } from '@tiptap/core';
 import { useId, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { lzOptionList as OptionList, type ComboItem } from '../index';
-
-export interface RichTextMention {
-  /** The name of the list, such as "People". */
-  label: string;
-  /** Who can be named after an @. */
-  people: readonly ComboItem[];
-  /** The text keeps only the name, so the page remembers whom it means. */
-  onMention: (person: ComboItem) => void;
-}
+import type { RichTextMention } from './mention';
 
 /** So many names are offered. Another letter finds the others. */
 const MOST = 8;

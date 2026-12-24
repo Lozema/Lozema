@@ -5,7 +5,8 @@ import { Button, Field, MenuButton, PopoverButton, Select, TextInput, Tooltip, u
 import { useRoving } from '../shared/useRoving';
 import { extensions } from './extensions';
 import { readLink } from './link';
-import { useMention, type RichTextMention } from './useMention';
+import type { RichTextMention } from './mention';
+import { useMention } from './useMention';
 import { useWords } from './words';
 
 export interface RichTextEditorProps {
