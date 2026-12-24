@@ -1,0 +1,82 @@
+{
+  "id": "DS-03",
+  "title": "Master coverage matrix",
+  "stream": "Program",
+  "depends": [
+    "DS-01",
+    "DS-02"
+  ],
+  "tasks": [
+    {
+      "id": "DS-03.1",
+      "title": "Machine-readable inventory of all entries",
+      "done": [
+        "One file holds requirement, code, counterparts and gaps of each id"
+      ],
+      "state": {
+        "implemented": "done",
+        "tested": "done",
+        "merged": "open",
+        "deployed": "none",
+        "verified": "none"
+      },
+      "pull_requests": [],
+      "evidence": [
+        "study/v2/comparison.json"
+      ],
+      "left": []
+    },
+    {
+      "id": "DS-03.2",
+      "title": "Measure the 18 dimensions from the built site",
+      "done": [
+        "Each has numerator, denominator, baseline and target",
+        "Nothing is typed by hand that a program can read"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-03.3",
+      "title": "Dashboard page in the library",
+      "done": [
+        "It shows the measurements and every entry, with filters, in both languages"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-03.4",
+      "title": "Numbers never fall unnoticed",
+      "done": [
+        "CI fails when a dimension falls below the last merged value"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}

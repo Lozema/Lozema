@@ -1,0 +1,80 @@
+{
+  "id": "DS-04",
+  "title": "Documentation architecture",
+  "stream": "Library site",
+  "depends": [
+    "DS-01"
+  ],
+  "tasks": [
+    {
+      "id": "DS-04.1",
+      "title": "Folder format for groups of pages",
+      "done": [
+        "A group is found without a change in a shared file",
+        "A sample may be React, plain HTML or a widget of the framework"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-04.2",
+      "title": "Machine-readable list of all pages",
+      "done": [
+        "pages.json names properties, events, states, sections and tests of each page"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-04.3",
+      "title": "Sections of the site beside the components",
+      "done": [
+        "Every section of the order has a page, in both languages",
+        "Breadcrumbs, table of contents and a link to each section"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-04.4",
+      "title": "The 30 parts of a component page",
+      "done": [
+        "Each part is there or its absence is explained"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}

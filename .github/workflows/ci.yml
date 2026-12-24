@@ -38,6 +38,7 @@ jobs:
       - run: pnpm check:branding
       - run: pnpm check:boundary
       - run: pnpm check:tasks
+      - run: pnpm check:design-system
       - run: pnpm check:licenses
 
   security:
