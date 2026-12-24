@@ -28,6 +28,10 @@ public static class TaskServices
         services.AddSingleton<INoticeSubject, ProjectSubject>();
         services.AddSingleton<IApprovalSubject, TaskApprovalSubject>();
         services.AddSingleton<ITaskListener, TaskApprovalListener>();
+        services.AddSingleton<ITaskListener, TaskRuleListener>();
+        services.AddSingleton<TaskRules>();
+        services.AddSingleton<TaskRuleRunner>();
+        services.AddSingleton<IJob, TaskRuleJob>();
         services.AddSingleton<TaskReminders>();
         services.AddSingleton<IJob, TaskReminderJob>();
         services.AddSingleton<ITaskRecordProvider, ProductRecords>();

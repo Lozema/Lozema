@@ -6,11 +6,11 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 20 | 73 |
+| Designed | 21 | 73 |
 | Frontend implemented | 0 | 58 |
-| Backend implemented | 16 | 65 |
-| Database integrated | 15 | 64 |
-| Automated tests passed | 9 | 69 |
+| Backend implemented | 17 | 65 |
+| Database integrated | 16 | 64 |
+| Automated tests passed | 10 | 69 |
 | Merged into develop | 0 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
@@ -73,7 +73,7 @@
 | TM-13.3 Workload | · | · | · | · | · | · | · | · | · |  |
 | TM-14.1 Approvals | ✓ | · | ✓ | ✓ | · | · | · | · | · |  |
 | TM-14.2 Stand-in | ✓ | · | ✓ | ✓ | · | · | · | · | · |  |
-| TM-15.1 Rules and their engine | · | · | · | · | · | · | · | · | · |  |
+| TM-15.1 Rules and their engine | ✓ | · | ✓ | ✓ | ✓ | · | · | · | · |  |
 | TM-15.2 Pages of the rules | · | · | · | · | · | · | · | · | · |  |
 | TM-16.1 Contract for records | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
 | TM-16.2 Part for record pages | · | · | · | · | · | · | · | · | · |  |

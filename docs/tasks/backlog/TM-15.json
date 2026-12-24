@@ -20,23 +20,26 @@
         "No script and no message to the outside"
       ],
       "source": [
-        "examples/Lozema.Admin/Modules/Tasks/Automation/"
+        "examples/Lozema.Admin/Modules/Tasks/Automation/",
+        "docs/tasks/automation.md"
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/TaskAutomationTests.cs"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "backend": "done",
+        "database": "done",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "`TaskAutomationTests.cs`: 8 tests on PostgreSQL 18, 2026-12-24"
+      ],
       "limitations": []
     },
     {
