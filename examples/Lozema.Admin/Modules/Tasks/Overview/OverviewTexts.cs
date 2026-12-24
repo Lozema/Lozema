@@ -19,6 +19,7 @@ public static class OverviewTexts
     public static readonly LocalText Latest = "آخر ما تغيّر";
     public static readonly LocalText NothingLatest = "لم تتغير أي مهمة بعد.";
     public static readonly LocalText Projects = "المشاريع";
+    public static readonly LocalText AllProjects = "كل المشاريع";
     public static readonly LocalText NoProjects = "لا مشاريع مفتوحة تراها.";
     public static readonly LocalText DoneOf = "المهام المكتملة: {0} من {1}";
     public static readonly LocalText NoTasks = "بلا مهام";

@@ -27,6 +27,10 @@ The component library and the theme editor stand beside the application, behind 
 | Task overview | [/tasks](https://staging.lozema.com/tasks) | `Tasks:View` | Six numbers that open the list they count, what is due next, the latest changes, open projects with their progress |
 | My tasks | [/tasks/mine](https://staging.lozema.com/tasks/mine) | `Tasks:View` | What is assigned to the person by day, other views, own order, several at once, completing with undo |
 | Task | /tasks/{id} | `Tasks:View` and the task itself | All fields, activity and related records, both layouts, a warning when somebody else saved first |
+| Projects | [/tasks/projects](https://staging.lozema.com/tasks/projects) | `Tasks:View` | Every project the person may see with its progress, search and filters, folders, a new project from nothing or from a template |
+| Project | /tasks/projects/{id} | `Tasks:View` and the project itself | Details, progress, milestones, people, related records, tasks by section, activity, editing, copy, archive, another workflow |
+| Teams | [/tasks/teams](https://staging.lozema.com/tasks/teams) | `Tasks:View`, changing them `Tasks:Teams` | Every team with its members, open work and projects |
+| Task templates | [/tasks/templates](https://staging.lozema.com/tasks/templates) | `Tasks:View`, shared ones `Tasks:Templates` | Own and shared templates of tasks and projects, using, changing and deleting them |
 | Refund requests | [/refunds](https://staging.lozema.com/refunds) | Payments, approving or paying out refunds | Approving, refusing and writing down a payment; no money moves |
 | Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |
 | Warehouses | [/warehouses](https://staging.lozema.com/warehouses) | `Inventory:View` | Quantities per warehouse |
