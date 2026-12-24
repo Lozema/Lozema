@@ -1,5 +1,8 @@
 using System.Net;
 using System.Text.Json;
+using Lozema.Admin.Inventory;
+using Lozema.Admin.Sales;
+using Lozema.Admin.Tasks;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,11 +24,29 @@ public sealed class AccessTests(AdminServer server)
         Assert.Equal("/account/sign-in", answer.Headers.Location!.AbsolutePath);
     }
 
+    /// <summary>The dashboard, or the first page of the menu that the person may open.</summary>
+    [Theory]
+    [InlineData("/dashboard", OrderPermissions.View)]
+    [InlineData("/dashboard", ProductPermissions.View, TaskPermissions.View)]
+    [InlineData("/tasks", TaskPermissions.View)]
+    [InlineData("/stock-movements", InventoryPermissions.View)]
+    [InlineData("/account/profile")]
+    public async Task Sign_in_opens_the_first_page_that_the_person_may_open(string page, params string[] rights)
+    {
+        var name = $"test-first-{page.Length}-{rights.Length}";
+        using var browser = await server.WithRightsAsync(name, rights);
+        using var first = await browser.GetAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Redirect, first.StatusCode);
+        Assert.Equal(page, first.Headers.Location!.OriginalString);
+        Assert.Contains(name, await browser.GetStringAsync(first.Headers.Location, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    /// <summary>Only the private staging server delivers it.</summary>
     [Fact]
-    public async Task Sign_in_opens_the_first_page()
+    public async Task The_component_library_is_in_no_menu_in_production()
     {
         using var browser = await server.SignedInAsync(AdminServer.Administrator);
-        Assert.Contains(AdminServer.Administrator, await browser.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/library", await browser.GetStringAsync(new Uri("/dashboard", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
     }
 
     [Fact]

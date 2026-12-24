@@ -62,7 +62,7 @@ public sealed partial class LanguageTests(AdminServer server)
         using var second = server.Browser();
         (await SwitchAsync(second, "ar", "/")).Dispose();
         (await AdminServer.SignInAsync(second, "test-english", AdminServer.Password)).Dispose();
-        Assert.Contains(English, await second.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Contains(English, await second.GetStringAsync(new Uri("/account/profile", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
     }
 
     [Fact]

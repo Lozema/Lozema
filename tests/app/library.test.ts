@@ -4,7 +4,7 @@ import type { Browser } from 'playwright';
 import { afterAll, beforeAll, expect, inject, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
-import { LANGUAGES } from './app.ts';
+import { LANGUAGES, open } from './app.ts';
 
 /* The component library and the theme editor as the staging server delivers them: under /library, with the security headers of the application. */
 let browser: Browser;
@@ -30,6 +30,19 @@ test.each(LANGUAGES)('%s: every page of the library works under the rules of the
   expect(problems).toEqual([]);
   await context.close();
 }, 180_000);
+
+test.each(LANGUAGES)('%s: after signing in the menu leads to the library and the theme editor', async lang => {
+  const page = await open(browser, `app-${lang}`, '/');
+  expect(new URL(page.url()).pathname).toBe('/dashboard');
+  const names = lang === 'ar' ? { 'مكتبة المكونات': 'index.html', 'محرر المظهر': 'theme-editor.html' } : { 'Component library': 'index.html', 'Theme editor': 'theme-editor.html' };
+  for (const [name, file] of Object.entries(names)) {
+    await page.goto('/orders');
+    await page.locator('nav.lz-nav').getByRole('link', { name, exact: true }).click();
+    await page.waitForURL(`**/library/${lang}/${file}`);
+    await page.locator('#main h1').first().waitFor();
+  }
+  await page.context().close();
+});
 
 test('the short address leads to the library, and nothing outside its folder is delivered', async () => {
   const context = await browser.newContext({ baseURL: inject('app').url, extraHTTPHeaders: { 'x-forwarded-proto': 'https' }, ignoreHTTPSErrors: true });

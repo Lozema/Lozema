@@ -151,7 +151,7 @@ public sealed class UsageReportTests(AdminServer shared)
         await receiver.DisposeAsync();
         Assert.Equal(0, await report.SendAsync(Now));
         Assert.Contains("does not answer", report.Read().Problem, StringComparison.Ordinal);
-        foreach (var page in new[] { "/", "/orders", "/settings", Page })
+        foreach (var page in new[] { "/dashboard", "/orders", "/settings", Page })
         {
             using var answer = await admin.GetAsync(new Uri(page, UriKind.Relative), Now);
             Assert.Equal(HttpStatusCode.OK, answer.StatusCode);

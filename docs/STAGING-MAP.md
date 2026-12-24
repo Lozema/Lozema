@@ -4,7 +4,7 @@ Every page at https://staging.lozema.com, which asks for the password of the ser
 
 **The right** says who may open a page. The invented people of the examples are `demo-manager`, `demo-editor` and `demo-viewer`; they exist on staging after the invented data is added ([OWNER-BLOCKERS.md](OWNER-BLOCKERS.md)). An administrator opens everything.
 
-The component library and the theme editor stand beside the application, behind the same password of the server and without a sign-in:
+The component library and the theme editor stand beside the application, behind the same password of the server and without a sign-in. The side menu leads to both, on this server only:
 
 - [Component library, Arabic](https://staging.lozema.com/library/ar/index.html) and [English](https://staging.lozema.com/library/en/index.html): every component with its states, its code and its tests
 - [Theme editor, Arabic](https://staging.lozema.com/library/ar/theme-editor.html) and [English](https://staging.lozema.com/library/en/theme-editor.html)
@@ -13,7 +13,7 @@ The component library and the theme editor stand beside the application, behind 
 | --- | --- | --- | --- |
 | Sign in | [/account/sign-in](https://staging.lozema.com/account/sign-in) | Everyone | Both languages, a wrong password |
 | Second step | [/account/second-step](https://staging.lozema.com/account/second-step) | After the password | Opens only for a person who turned it on |
-| Home | [/](https://staging.lozema.com/) | Signed in | State of every module |
+| After signing in | [/](https://staging.lozema.com/) | Signed in | Leads to the dashboard, or to the first page that the person may open |
 | Dashboard | [/dashboard](https://staging.lozema.com/dashboard) | Orders or products | Four periods, a figure opens its orders |
 | Products | [/products](https://staging.lozema.com/products) | `Products:View` | Search with conditions, views, several at once, import, export |
 | New product | [/products/new](https://staging.lozema.com/products/new) | Edit and price | Errors, saving, both layouts |
@@ -42,6 +42,7 @@ The component library and the theme editor stand beside the application, behind 
 | Roles and rights | [/roles](https://staging.lozema.com/roles) | Administration | Rights of a role |
 | Languages and texts | [/texts](https://staging.lozema.com/texts) | Translate | Missing texts, a changed text |
 | System settings | [/settings](https://staging.lozema.com/settings) | Settings | Length of a session, second step for everyone |
+| State of the modules | [/module-states](https://staging.lozema.com/module-states) | Settings | What is ready, incomplete or not available yet |
 | Background jobs | [/jobs](https://staging.lozema.com/jobs) | Jobs | Three real jobs, their runs, starting one by hand |
 | Company details | [/settings/company](https://staging.lozema.com/settings/company) | Settings | Names, email for answers, a wrong address |
 | Mail server | [/settings/mail](https://staging.lozema.com/settings/mail) | Settings | Server, test letter, letters that wait |
@@ -53,7 +54,7 @@ The component library and the theme editor stand beside the application, behind 
 | Add-on modules | [/modules](https://staging.lozema.com/modules) | `Modules:Manage` | Adding a package, installing, turning on and off, removing, new versions, the way back, the history, what a module can reach, its activity and the emergency stop. Needs the key of a publisher in the settings |
 | Page of a module | /m/{module}/{page} | A right of the module | Only when a module is installed |
 | Page of a closed module, inside its frame | /m/{module}/frame/{kind}/{name} | A right of the module | Opened by itself it leads to the page |
-| Parts of modules | /m/parts/{place} | Signed in | Asked for by the home page, the dashboard, products and orders |
+| Parts of modules | /m/parts/{place} | Signed in | Asked for by the dashboard, products and orders |
 | Files of a module | /m/{module}/files/{version}/{path} | Everyone | Scripts, styles and pictures, nothing secret |
 | Audit log | [/audit](https://staging.lozema.com/audit) | Audit log | Old and new value (F-002), chart by day, export |
 | Audit log retention | [/audit/retention](https://staging.lozema.com/audit/retention) | Audit log and `Audit:Retention` | Period, holds, what stands in the archive |

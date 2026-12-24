@@ -143,7 +143,7 @@ public sealed class PasswordAgainTests(AdminServer server)
 
         using var chosen = await ChooseAsync(browser, AdminServer.Password, OwnPassword);
         Assert.Equal(HttpStatusCode.OK, chosen.StatusCode);
-        using var home = await browser.GetAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
+        using var home = await browser.GetAsync(new Uri("/account/profile", UriKind.Relative), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, home.StatusCode);
 
         // Set again by the administrator: it starts over.
