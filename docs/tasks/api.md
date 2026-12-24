@@ -134,6 +134,19 @@ Every answer with tasks has `OwnValues`: by the number of the task, then of the 
 | `number`, `date` | `is`, `from`, `to`, `empty`, `filled` |
 | `choice`, `person`, `yesno` | `is` with one value or a list, `empty`, `filled` |
 
+## Reports: `Report/…`
+
+They need `Tasks:Reports`. The request is that of `Task/List`, with `Filter.Report`: `Key`, `From`, `To`, `By`. All other filters and the search hold as well.
+
+| Service | Asks for | Answers |
+| --- | --- | --- |
+| `List` | | `Reports` with `Key`, `Name`, `Formula`, `By`, `OverPeriod`, `NeedsProject`. `MayExport` |
+| `Read` | `Filter.Report`, `TimeZone` | `Found` with `Columns`, `Rows`, `Total`, `LeftOut` |
+| `Export` | The same and `Format`. Needs `Tasks:Export` | The table as a file |
+| `Counts` | `By` and the filters of a list. Needs only `Tasks:View` | `Groups` with `Count`, for the dashboard |
+
+The tasks behind a number: `Task/List` with the same request and `Filter.Report.Measure`, the key of the column, and `Row`, the key of the row. The formulas: [metrics.md](metrics.md).
+
 ## Codes of refusals
 
 | Code | Means |
@@ -160,7 +173,7 @@ Every answer with tasks has `OwnValues`: by the number of the task, then of the 
 | `NoSeries`, `DueNeeded`, `WrongRule`, `NotPlanned`, `DatesByRule`, `NoCancelled` | A series |
 | `NoSuchRecord` | Unknown kind, missing record, or no right to it |
 
-The others name a wrong field: `TitleNeeded`, `NameNeeded`, `NameTaken`, `CodeTaken`, `WrongCode`, `WrongDates`, `WrongTime`, `WrongValue`, `NotInProject`, `NoSuchProject`, `NoSuchTeam`, `NoSuchMember`, `TooMany`, `TooManyTags`, `TooManyRecords`, `TooManyTasks`, `TooManyFields`, `WrongStatuses`, `WrongReplacement`, `WrongOrder`, `WrongContent`, `EmptyTemplate`, `ChoicesNeeded`, `InvalidFilter`.
+The others name a wrong field: `TitleNeeded`, `NameNeeded`, `NameTaken`, `CodeTaken`, `WrongCode`, `WrongDates`, `WrongTime`, `WrongValue`, `NotInProject`, `NoSuchProject`, `NoSuchTeam`, `NoSuchMember`, `TooMany`, `TooManyTags`, `TooManyRecords`, `TooManyTasks`, `TooManyFields`, `WrongStatuses`, `WrongReplacement`, `WrongOrder`, `WrongContent`, `EmptyTemplate`, `ChoicesNeeded`, `NoSuchReport`, `ProjectNeeded`, `InvalidPeriod`, `InvalidFilter`.
 
 ## Hours: `Time/…`
 

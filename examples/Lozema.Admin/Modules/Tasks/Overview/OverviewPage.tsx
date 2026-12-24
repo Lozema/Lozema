@@ -77,10 +77,10 @@ function Overview() {
       <div className="task-halves">
         <div>
         <Card title={text('Next')} link={{ href: MINE, text: text('AllMine') }}><Part of="next" turn={turn}>{tasks => <Rows tasks={tasks} empty={text('NothingNext')} />}</Part></Card>
-        <Card title={text('Projects')}><Part of="projects" turn={turn}>{projects => projects.length ? (
+        <Card title={text('Projects')} link={{ href: 'tasks/projects', text: text('AllProjects') }}><Part of="projects" turn={turn}>{projects => projects.length ? (
           <ul className="task-brief">{projects.map(project => (
             <li key={project.ProjectId} data-project={project.ProjectId}>
-              <div className="task-what"><bdi>{project.Name}</bdi><Facts><bdi className="lz-num" dir="ltr">{project.Code}</bdi></Facts></div>
+              <div className="task-what"><a href={`tasks/projects/${project.ProjectId}`}><bdi>{project.Name}</bdi></a><Facts><bdi className="lz-num" dir="ltr">{project.Code}</bdi></Facts></div>
               {project.Tasks ? <ProgressBar label={text('DoneOf', number(project.TasksDone), number(project.Tasks))} value={project.TasksDone} max={project.Tasks} /> : <span className="lz-muted">{text('NoTasks')}</span>}
             </li>
           ))}</ul>

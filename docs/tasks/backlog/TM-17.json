@@ -23,19 +23,25 @@
         "tests/app/dashboard.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
         "backend": "open",
-        "database": "open",
+        "database": "none",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        191
+      ],
+      "evidence": [
+        "`dashboard.test.ts`: every part, and a number opens the tasks that it counted, in both languages, 2026-12-24",
+        "`DashboardTests.cs`: the parts follow the rights, 2026-12-24"
+      ],
       "limitations": [
-        "Time and approvals fill with TM-13 and TM-14"
+        "Eleven of thirteen parts: approvals are the next step, estimated against actual time for TM-13",
+        "Styles of the dashboard were above 30 KB before, see limitations.md"
       ]
     },
     {
@@ -63,18 +69,25 @@
         "tests/app/tasks-reports.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
         "backend": "open",
-        "database": "open",
+        "database": "done",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "pull_requests": [
+        191
+      ],
+      "evidence": [
+        "`TaskReportTests.cs`: 8 tests, numbers counted by hand, rights, export, on PostgreSQL 18, 2026-12-24",
+        "`tasks-reports.test.ts`: filters, chart, tasks behind a number, file, 2026-12-24"
+      ],
+      "limitations": [
+        "Fourteen of sixteen reports: time tracking waits for TM-13, the duration of approvals is the next step"
+      ]
     }
   ]
 }

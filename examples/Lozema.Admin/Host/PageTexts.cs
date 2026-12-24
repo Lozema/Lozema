@@ -14,7 +14,7 @@ public sealed class PageTexts(LocalTextPermissionFilter rights) : ILocalTextPerm
     [
         "Access", "Account", "AddOnObstacles", "ApprovalRules", "AuditActions", "AuditFields", "Company", "Library", "Mail", "Modules", "NoticeKinds", "Notices", "ProjectRules",
         "SecondFactor", "SystemSettings", "TaskApprovalRules", "TaskAutomation", "TaskCommentRules", "TaskFieldRules", "TaskNoticeKinds", "TaskNoticeRules",
-        "TaskQuick", "TaskRuleTemplates", "TaskRules", "TaskSearch", "TaskSettingRules", "TaskViews", "TemplateRules", "UsageReport",
+        "TaskQuick", "TaskReports", "TaskRuleTemplates", "TaskRules", "TaskSearch", "TaskSettingRules", "TaskViews", "TemplateRules", "UsageReport",
     ];
 
     private static readonly HashSet<string> Left = new(OnlyOnTheServer, StringComparer.OrdinalIgnoreCase);

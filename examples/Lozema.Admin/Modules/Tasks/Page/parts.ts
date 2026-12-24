@@ -30,6 +30,7 @@ export const parts: readonly TaskPart[] = [
   { id: 'files', title: 'Site.TaskFiles.Files', load: () => import('../Files/TaskFiles.tsx') },
   { id: 'approvals', title: 'Site.Approvals.Title', load: () => import('../Approvals/ApprovalsPart.tsx') },
   { id: 'reminders', title: 'Site.TaskReminders.Title', load: () => import('../Reminders/Reminders.tsx') },
+  { id: 'fields', title: 'Site.OwnFieldPage.Title', load: () => import('../Fields/TaskFields.tsx') },
   { id: 'records', title: 'Site.TaskPage.Records', load: () => import('../Records/RelatedRecords.tsx') },
   { id: 'activity', title: 'Site.TaskPage.Activity', load: () => import('./Activity.tsx') },
 ];

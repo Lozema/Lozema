@@ -9,6 +9,7 @@ A part of the free core, ordered by the owner on 2026-12-24. It needs no license
 | [architecture.md](architecture.md) | Parts, borders, who owns which folder, what is reused |
 | [database.md](database.md) | Tables, keys and what the database refuses by itself |
 | [api.md](api.md) | The services and what they answer |
+| [metrics.md](metrics.md) | Every report with its formula |
 | [permissions.md](permissions.md) | Rights, and who sees and changes what |
 | [comments-files.md](comments-files.md) | Comments, internal notes and files: rights, services, what holds always |
 | [notices.md](notices.md) | Who hears what, reminders, quiet hours and summaries |

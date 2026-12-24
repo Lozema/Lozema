@@ -252,3 +252,74 @@ a.gantt-title { color: var(--lozema-text-link); }
 .task-rule-part .lz-wide { grid-column: 1 / -1; }
 .task-rule-try { align-self: center; }
 .task-tried { margin: 0; padding-inline-start: var(--lozema-space-6); }
+/* Projects. */
+.project-icon { display: inline-grid; place-items: center; flex: none; inline-size: 2rem; block-size: 2rem; border: 1px solid var(--project-color); border-radius: var(--lozema-radius-md); background: color-mix(in srgb, var(--project-color) 16%, var(--lozema-bg-surface)); color: var(--lozema-text-primary); --project-color: var(--lozema-chart-1); }
+.project-icon[data-color='2'] { --project-color: var(--lozema-chart-2); }
+.project-icon[data-color='3'] { --project-color: var(--lozema-chart-3); }
+.project-icon[data-color='4'] { --project-color: var(--lozema-chart-4); }
+.project-icon[data-color='5'] { --project-color: var(--lozema-chart-5); }
+.project-list > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(10rem, 14rem); gap: var(--lozema-space-2) var(--lozema-space-4); align-items: center; padding: var(--lozema-space-3); }
+.project-list > li + li { border-block-start: 1px solid var(--lozema-border-subtle); }
+/* The badges stand under the name, and the progress at the foot of each card. */
+.project-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--lozema-space-4); margin: 0; padding: 0; list-style: none; }
+.project-cards > li { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: var(--lozema-space-3); align-items: start; padding: var(--lozema-space-4); border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-surface); }
+.project-cards > li > :nth-child(n + 3) { grid-column: 1 / -1; grid-row: auto; }
+.project-tools { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); align-items: center; }
+.project-cards .task-state { justify-content: start; }
+.project-head { display: flex; gap: var(--lozema-space-3); align-items: center; min-inline-size: 0; }
+.project-head h1 { overflow-wrap: anywhere; }
+.project-back { margin: 0; }
+.project-back a { color: var(--lozema-text-link); }
+.project-line { margin-block: var(--lozema-space-2) 0; }
+.project-tags { flex-wrap: wrap; block-size: auto; }
+.project-tasks > .task-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+.project-people { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-2); }
+.project-part { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2) var(--lozema-space-3); align-items: center; min-inline-size: 0; }
+.project-part > * { flex: 0 1 auto; min-inline-size: 0; }
+.project-part > :first-child { flex: 1 1 12rem; }
+@media (max-width: 767px) {
+  .project-list > li { grid-template-columns: auto minmax(0, 1fr); }
+  .project-list > li > :nth-child(n + 3) { grid-column: 2; justify-content: start; }
+  .project-tasks > .task-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .project-tasks > .task-row > .task-state { grid-column: 1 / -1; grid-row: 2; }
+}
+.team-list > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--lozema-space-1) var(--lozema-space-3); align-items: center; padding: var(--lozema-space-3); }
+.team-list > li + li { border-block-start: 1px solid var(--lozema-border-subtle); }
+.template-list > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--lozema-space-1) var(--lozema-space-3); align-items: center; padding: var(--lozema-space-3); }
+.template-list > li + li { border-block-start: 1px solid var(--lozema-border-subtle); }
+.template-plans { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-3); margin: 0 0 var(--lozema-space-3); padding: 0; list-style: none; }
+.template-plans > li { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2) var(--lozema-space-3); align-items: end; padding-inline-start: calc(var(--template-depth, 0) * var(--lozema-space-4)); }
+.template-plans > [data-depth='1'] { --template-depth: 1; }
+.template-plans > [data-depth='2'] { --template-depth: 2; }
+.template-plans > [data-depth='3'] { --template-depth: 3; }
+.template-plans > [data-depth='4'] { --template-depth: 4; }
+.template-plans > li > .lz-field { flex: 1 1 8rem; min-inline-size: 0; }
+.template-plans > li > .lz-field:first-child { flex: 3 1 14rem; }
+@media (max-width: 767px) {
+  .template-list > li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .template-list > li > .task-state { grid-column: 2 / -1; grid-row: 2; justify-content: start; }
+}
+/* Settings, and the lists that a person keeps in an order. */
+.setting-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-3); }
+.setting-part h2, .setting-part > p { margin: 0; }
+.setting-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--lozema-space-3); align-items: center; padding: var(--lozema-space-3); overflow-wrap: anywhere; }
+.setting-list > li + li { border-block-start: 1px solid var(--lozema-border-subtle); }
+.setting-statuses { display: flex; flex-wrap: wrap; gap: var(--lozema-space-1); margin: var(--lozema-space-2) 0 0; padding: 0; list-style: none; }
+.setting-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); margin: 0 0 var(--lozema-space-3); padding: 0; list-style: none; }
+.setting-fields { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2) var(--lozema-space-3); align-items: end; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.setting-fields > legend { padding: 0; font-weight: var(--lozema-body-strong-weight); }
+.setting-fields > .lz-field { flex: 1 1 11rem; min-inline-size: 0; }
+.setting-marks { display: flex; flex: 1 1 100%; gap: var(--lozema-space-3); align-items: center; justify-content: space-between; }
+/* Reports. The table scrolls by itself, and the names of the rows stay in sight. */
+.report-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--lozema-space-3) var(--lozema-space-4); align-items: start; }
+@media (min-width: 768px) { .report-dates { grid-column: span 2; } }
+.report-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); }
+.report-table { overflow-x: auto; border: 1px solid var(--lozema-border-subtle); border-radius: var(--lozema-radius-md); }
+.report-table table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.report-table :is(th, td) { padding: var(--lozema-space-2) var(--lozema-space-3); border-block-end: 1px solid var(--lozema-border-subtle); text-align: start; }
+.report-table thead th { background: var(--lozema-bg-subtle); font-weight: var(--lozema-body-strong-weight); white-space: nowrap; }
+.report-table :is(tbody, tfoot) th { position: sticky; inset-inline-start: 0; min-inline-size: 9rem; max-inline-size: 18rem; background: var(--lozema-bg-surface); font-weight: inherit; overflow-wrap: anywhere; }
+.report-table tfoot :is(th, td) { border-block-end: 0; font-weight: var(--lozema-body-strong-weight); }
+.report-number { padding: 0; border: 0; background: none; color: var(--lozema-text-link); font: inherit; cursor: pointer; }
+.report-number:hover { text-decoration: underline; }
+.report-formula summary { inline-size: fit-content; color: var(--lozema-text-link); cursor: pointer; }

@@ -35,6 +35,7 @@ Structure and time line, `M202612241600` to `M202612241640`:
 | `TaskDependencies` | `TaskId` waits for `BeforeId` | Circles are checked by `DependencyDesk` under a lock |
 | `TaskSeries`, `TaskOccurrences` | Tasks that come again | The key of an occurrence is the series and the day of the rule. It is written before its task, in the same transaction, so no day is made twice |
 | `ProjectBaselines`, `BaselineTasks` | Dates as they were | Holds hidden tasks as well; every reader gets only their own |
+The index `IX_TaskEvents_State` (`M202612241440`) finds when tasks had a certain meaning, for the reports about blocked time and cycle time.
 
 ## What the database refuses by itself
 

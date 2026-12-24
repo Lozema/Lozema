@@ -294,6 +294,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** another color for the critical path. The themes have no free color with enough contrast that does not already mean something.
 - **Task and pull request:** TM-12, pull request 184
 
+### 34. Tasks on the dashboard
+
+![Arabic](review/34-dashboard-tasks-ar.png) ![English](review/34-dashboard-tasks-en.png)
+
+- **Where:** https://staging.lozema.com/dashboard, then "Arrange" and "Add a part".
+- **Question:** may the eleven parts for tasks stay off until somebody adds them?
+- **Built meanwhile:** yes. The dashboard of people who see orders or products looks as before. Only somebody who sees neither starts with four parts for tasks.
+- **Other way:** "My tasks today" and "Overdue tasks" stand on everybody's dashboard from the beginning.
+- **Task and pull request:** TM-17.1
+
 ### 35. What waits for my approval, and my stand-ins
 
 ![Arabic](review/35-approvals-ar.png) ![English](review/35-approvals-en.png)

@@ -14,7 +14,7 @@ The component library and the theme editor stand beside the application, behind 
 | Sign in | [/account/sign-in](https://staging.lozema.com/account/sign-in) | Everyone | Both languages, a wrong password |
 | Second step | [/account/second-step](https://staging.lozema.com/account/second-step) | After the password | Opens only for a person who turned it on |
 | After signing in | [/](https://staging.lozema.com/) | Signed in | Leads to the dashboard, or to the first page that the person may open |
-| Dashboard | [/dashboard](https://staging.lozema.com/dashboard) | Orders or products | Four periods, a figure opens its orders |
+| Dashboard | [/dashboard](https://staging.lozema.com/dashboard) | Orders, products or `Tasks:View` | Four periods, a figure opens its orders, 11 parts for tasks that open their lists |
 | Products | [/products](https://staging.lozema.com/products) | `Products:View` | Search with conditions, views, several at once, import, export |
 | New product | [/products/new](https://staging.lozema.com/products/new) | Edit and price | Errors, saving, both layouts |
 | Product | [/products/1](https://staging.lozema.com/products/1) | `Products:Edit` | Tabbed and Classic layout, pictures, stock, history |
@@ -33,6 +33,12 @@ The component library and the theme editor stand beside the application, behind 
 | Approvals | [/approvals](https://staging.lozema.com/approvals) | `Tasks:View` | What waits for the person's decision, and who stands in for them on which days |
 | Automatic rules | [/tasks/automation](https://staging.lozema.com/tasks/automation) | `Tasks:Automate` | Rules with conditions and actions, ready examples, a trial that changes nothing, the history of each rule |
 | Times of task notices | [/account/notices/tasks](https://staging.lozema.com/account/notices/tasks) | `Tasks:View` | Reminders before a task is due, time zone, start of the day, quiet hours, summaries |
+| Projects | [/tasks/projects](https://staging.lozema.com/tasks/projects) | `Tasks:View` | Every project the person may see with its progress, search and filters, folders, a new project from nothing or from a template |
+| Project | /tasks/projects/{id} | `Tasks:View` and the project itself | Details, progress, milestones, people, related records, tasks by section, activity, editing, copy, archive, another workflow |
+| Teams | [/tasks/teams](https://staging.lozema.com/tasks/teams) | `Tasks:View`, changing them `Tasks:Teams` | Every team with its members, open work and projects |
+| Task templates | [/tasks/templates](https://staging.lozema.com/tasks/templates) | `Tasks:View`, shared ones `Tasks:Templates` | Own and shared templates of tasks and projects, using, changing and deleting them |
+| Task reports | [/tasks/reports](https://staging.lozema.com/tasks/reports) | `Tasks:Reports`, the file `Tasks:Export` | 14 reports with filters, a chart, the tasks behind each number, and a file |
+| Task settings | [/tasks/settings](https://staging.lozema.com/tasks/settings) | `Tasks:Settings` | Workflows with their statuses and steps, categories, own fields of the company |
 | Refund requests | [/refunds](https://staging.lozema.com/refunds) | Payments, approving or paying out refunds | Approving, refusing and writing down a payment; no money moves |
 | Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |
 | Warehouses | [/warehouses](https://staging.lozema.com/warehouses) | `Inventory:View` | Quantities per warehouse |

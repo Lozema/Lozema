@@ -21,6 +21,7 @@ Two questions are always asked: does the person have the right at all, and does 
 | `TaskTime:Correct` | Changing or removing hours of those people that were handed in or approved |
 | `Tasks:Settings` | Statuses, workflows, categories, fields of the company and settings |
 | `Tasks:ChecklistTemplates` | Sharing ready checklists with everybody, and changing shared ones |
+| `Tasks:Reports` | Open the reports. Exporting one needs `Tasks:Export` as well |
 | `Tasks:Templates` | Shared templates. Whoever has `Tasks:Create` keeps own ones without it |
 | `Tasks:All` | Seeing and managing everything except private tasks and personal projects |
 
