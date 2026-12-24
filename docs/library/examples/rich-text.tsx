@@ -6,8 +6,8 @@ import type { Example } from './main';
 
 type Words = Parameters<Example>[0];
 const saved = (t: Words) => t(
-  '<h2>كرسي مكتب</h2><p>ظهر <strong>شبكي</strong> وارتفاع <u>قابل للتعديل</u>. راجع <a href="https://example.com/chair">دليل التركيب</a>.</p><p>Made for long working days (8 hours).</p><ul><li><p>الوزن 12 كجم</p></li><li><p>ضمان سنتان</p></li></ul><table><tbody><tr><th><p>اللون</p></th><th><p>الكمية</p></th></tr><tr><td><p>أسود</p></td><td><p>40</p></td></tr></tbody></table>',
-  '<h2>Office chair</h2><p>A <strong>mesh</strong> back and an <u>adjustable</u> height. See the <a href="https://example.com/chair">guide</a>.</p><p>مناسب لساعات العمل الطويلة (8 ساعات).</p><ul><li><p>Weight 12 kg</p></li><li><p>Two years of warranty</p></li></ul><table><tbody><tr><th><p>Color</p></th><th><p>Quantity</p></th></tr><tr><td><p>Black</p></td><td><p>40</p></td></tr></tbody></table>',
+  '<h2>كرسي مكتب</h2><p>ظهر <strong>شبكي</strong> وارتفاع قابل للتعديل. راجع <a href="https://example.com/chair">دليل التركيب</a>.</p><p>Made for long working days (8 hours).</p><ul><li><p>الوزن 12 كجم</p></li><li><p>ضمان سنتان</p></li></ul><table><tbody><tr><th><p>اللون</p></th><th><p>الكمية</p></th></tr><tr><td><p>أسود</p></td><td><p>40</p></td></tr></tbody></table>',
+  '<h2>Office chair</h2><p>A <strong>mesh</strong> back and an adjustable height. See the <a href="https://example.com/chair">guide</a>.</p><p>مناسب لساعات العمل الطويلة (8 ساعات).</p><ul><li><p>Weight 12 kg</p></li><li><p>Two years of warranty</p></li></ul><table><tbody><tr><th><p>Color</p></th><th><p>Quantity</p></th></tr><tr><td><p>Black</p></td><td><p>40</p></td></tr></tbody></table>',
 );
 
 function Texts({ t, start }: { t: Words; start: string }) {

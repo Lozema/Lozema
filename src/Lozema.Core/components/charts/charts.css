@@ -235,9 +235,6 @@ a.lz-kpi:hover {
   color: var(--lozema-stat-link);
   font-weight: 500;
 }
-a.lz-kpi:hover > .lz-kpi-open {
-  text-decoration: underline;
-}
 
 .lz-ranked {
   margin: 0;

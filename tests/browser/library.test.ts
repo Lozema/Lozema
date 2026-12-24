@@ -9,6 +9,7 @@ import { codeOf } from '../../docs/library/site/make.mjs';
 import { launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
+import { underlines } from '../lib/underlines.mjs';
 
 /* IM-06.1. Every component that an application can import has a page with a live example, its code, every theme and its tests. */
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -71,6 +72,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
           return violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).join(', ')}`);
         });
         if (await look()) found.push('sideways at 1300');
+        found.push(...(await underlines(page)).map(one => `underlined: ${one}`));
         await page.setViewportSize({ width: 320, height: 700 });
         if (await look()) found.push('sideways at 320');
         if (name !== 'index') {

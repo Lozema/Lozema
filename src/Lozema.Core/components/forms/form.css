@@ -166,7 +166,7 @@ html:has(.lz-savebar) {
   cursor: pointer;
 }
 .lz-steps button:hover > span:not(.lz-step-mark) {
-  text-decoration: underline;
+  color: var(--lozema-text-link-hover);
 }
 .lz-step-mark {
   flex: none;
