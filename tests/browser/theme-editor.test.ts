@@ -5,7 +5,7 @@ import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { placesInArabic } from '../../docs/theme-editor/places';
 import { sizes } from '../../docs/theme-editor/sizes';
-import { launch } from '../lib/browser.mjs';
+import { isChromium, launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { underlines } from '../lib/underlines.mjs';
@@ -41,7 +41,10 @@ const download = async (page: Page, name: string): Promise<string> => {
   return fs.readFileSync(await file.path(), 'utf8');
 };
 
-describe.concurrent('theme editor', () => {
+/* Each editor draws every component of the library. Firefox and WebKit draw on the processor on GitHub, and several editors at once leave a press waiting for
+   half a minute. So there they stand one after the other. */
+const group = isChromium ? describe.concurrent : describe;
+group('theme editor', () => {
   test('nothing in it is underlined', async () => {
     const page = await open();
     await openGroups(page);
@@ -155,7 +158,7 @@ const worn = async (page: Page, id = 'my-theme') => {
 };
 const importFile = (page: Page, text: string) => page.getByLabel('Theme file').setInputFiles({ name: 'theme.json', mimeType: 'application/json', buffer: Buffer.from(text) });
 
-describe.concurrent('theme editor, all values', () => {
+group('theme editor, all values', () => {
   test('every value on offer is used by a component', () => {
     const shipped = ['src/Lozema.Core/dist', 'src/Lozema.Bridge/dist'].flatMap(folder => fs.readdirSync(path.join(ROOT, folder), { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.css')).map(file => fs.readFileSync(path.join(ROOT, folder, file), 'utf8'))).join('\n');
     expect(sizes.map(one => one.name).filter(name => !new RegExp(`var\\(--lozema-${name}[,)]`).test(shipped))).toEqual([]);
@@ -323,6 +326,8 @@ describe.concurrent('theme editor, all values', () => {
 
   test('one color for the brand gives a whole palette that is easy to read, and the colors of the states stay', async () => {
     const page = await open();
+    /* The colors are the point here. With every component beside them each of the 72 steps would draw all of those anew. */
+    await page.getByLabel('Page to show').selectOption('Button');
     for (const mode of MODES) for (const brand of ['#7a3db8', '#f2c200', '#0a5c2e']) {
       await page.getByLabel('Start from').selectOption(mode);
       const before = await page.evaluate(() => getComputedStyle(document.querySelector('.te-scope')!).getPropertyValue('--lozema-danger-text'));
