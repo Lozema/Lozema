@@ -99,7 +99,7 @@
 }
 .lz-slider-marks > span {
   position: absolute;
-  inset-inline-start: calc(var(--lz-at) * 100%);
+  inset-inline-start: calc(var(--lz-value) * 100%);
   display: grid;
   grid-template-columns: 0;
   color: var(--lozema-text-secondary);
@@ -108,11 +108,11 @@
 }
 .lz-slider-marks > span > bdi {
   inline-size: max-content;
-  translate: calc(var(--lz-at) * -100%);
+  translate: calc(var(--lz-value) * -100%);
 }
 /* From its own start at the beginning of the line to its own end at the end, so it never stands out. */
 :dir(rtl) > .lz-slider-marks > span > bdi {
-  translate: calc(var(--lz-at) * 100%);
+  translate: calc(var(--lz-value) * 100%);
 }
 .lz-slider-marks > span::before {
   inline-size: 2px;

@@ -21,8 +21,13 @@
         "verified": "none"
       },
       "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "evidence": [
+        "Run 51683321809 of the checks on 4efc0e34: everything passed",
+        "Run 51683321783 of Firefox and WebKit on 4efc0e34: 8 tests failed"
+      ],
+      "left": [
+        "Firefox and WebKit: time limits and a menu are repaired in pull request 220, the halo of chart texts, a stopped font and a toolbar in the pull request of DS-24, the size of the theme editor with DS-32. Closed when that run is green on develop"
+      ]
     },
     {
       "id": "DS-23.2",
@@ -32,15 +37,19 @@
         "Pages behind the password are named as not verified"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
         "merged": "open",
         "deployed": "none",
         "verified": "none"
       },
       "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "evidence": [
+        "Job 159773874064 of 4efc0e34: the server keeps a version only if /health/ready answers and the sign-in page shows this commit"
+      ],
+      "left": [
+        "Only the health address and the sign-in page were checked on staging. Pages behind the password are verified in the browser tests of the same commit, not on staging itself"
+      ]
     },
     {
       "id": "DS-23.3",
@@ -49,14 +58,16 @@
         "Every document says 168 built, 3 different on purpose, 1 waiting for the owner"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
         "merged": "open",
         "deployed": "none",
         "verified": "none"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "study/v2/comparison/README.md"
+      ],
       "left": []
     }
   ]

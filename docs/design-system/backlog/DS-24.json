@@ -14,14 +14,16 @@
         "The measure still counts them as not shown"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "tests/browser/values-without-picture.test.ts"
+      ],
       "left": []
     },
     {
@@ -39,7 +41,10 @@
       },
       "pull_requests": [],
       "evidence": [],
-      "left": []
+      "left": [
+        "The open list of a select is drawn by the browser and is tested, not shown",
+        "Four belong to the grid: DS-26"
+      ]
     },
     {
       "id": "DS-24.3",
@@ -48,14 +53,16 @@
         "Each has its reason in the comparison"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
         "merged": "open",
         "deployed": "none",
         "verified": "none"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "study/v2/comparison/README.md"
+      ],
       "left": []
     },
     {

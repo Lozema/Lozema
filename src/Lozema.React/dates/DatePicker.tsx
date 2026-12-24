@@ -15,12 +15,12 @@ export interface DateBoxProps extends DayLimits, AriaAttributes {
   value: string | null;
   disabled?: boolean | undefined;
   range?: CalendarProps['range'];
-  months?: CalendarProps['months'];
+  twoMonths?: CalendarProps['twoMonths'];
   clearable?: boolean | undefined;
 }
 
 /** The field with its calendar, without an error of its own. A range and a moment are built from it. */
-export function DateBox({ typed, value, disabled, range, months, clearable, min, max, closed, ...input }: DateBoxProps) {
+export function DateBox({ typed, value, disabled, range, twoMonths, clearable, min, max, closed, ...input }: DateBoxProps) {
   const texts = useTexts();
   const id = useId();
   const button = useRef<HTMLSpanElement>(null);
@@ -67,7 +67,7 @@ export function DateBox({ typed, value, disabled, range, months, clearable, min,
           anchor={box}
           value={value}
           range={range}
-          months={months}
+          twoMonths={twoMonths}
           min={min}
           max={max}
           closed={closed}

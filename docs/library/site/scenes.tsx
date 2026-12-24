@@ -734,7 +734,7 @@ export const DatePickerClearable: Sample = ({ t }) => {
 
 export const DateRangeTwoMonths: Sample = ({ t }) => {
   const [period, setPeriod] = useState<L.DateRange>({ from: '2026-12-22', to: '2027-01-05' });
-  return <L.Field label={t('الإجازة', 'Holiday')} group><L.DateRangePicker months={2} value={period} onChange={setPeriod} /></L.Field>;
+  return <L.Field label={t('الإجازة', 'Holiday')} group><L.DateRangePicker twoMonths value={period} onChange={setPeriod} /></L.Field>;
 };
 
 export const WizardVertical: Sample = ({ t }) => {

@@ -15,14 +15,14 @@ export interface CalendarProps extends DayLimits {
   /** Several separate days. A press on a chosen one is for the page to take it back. */
   days?: readonly string[] | undefined;
   /** Two months beside each other, on screens with room for them. */
-  months?: 1 | 2 | undefined;
+  twoMonths?: boolean | undefined;
 }
 
 const WEEK = { ar: 'أسبوع', en: 'Week' };
 const monthOf = (date: string) => `${date.slice(0, 8)}01`;
 
 /** One month. Arrow keys move by day and week, Home and End within the week, PageUp and PageDown by month, with Shift by year. */
-export function Calendar({ value, onChange, range, days: chosen, months = 1, min, max, closed }: CalendarProps) {
+export function Calendar({ value, onChange, range, days: chosen, twoMonths = false, min, max, closed }: CalendarProps) {
   const reader = useReader();
   const texts = useTexts();
   const { weekStart = 0, hijri, weekNumbers = false } = useDateSettings();
@@ -30,7 +30,7 @@ export function Calendar({ value, onChange, range, days: chosen, months = 1, min
   const titleId = useId();
   const box = useRef<HTMLDivElement>(null);
   const isWide = useIsWide();
-  const count = isWide ? months : 1;
+  const count = twoMonths && isWide ? 2 : 1;
   const [day, setDay] = useState(() => value ?? (isOutside(today, { min, max }) ? (min && today < min ? min : (max ?? today)) : today));
   /* The first month that is shown. It moves only when the day leaves what is shown. */
   const [first, setFirst] = useState(() => monthOf(day));

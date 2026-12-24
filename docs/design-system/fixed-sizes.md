@@ -2,13 +2,13 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 309 sizes in 48 of 58 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 314 sizes in 48 of 58 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
 A media or container query cannot read a token. 768 and 767 pixels part phone and tablet, 992 and 1200 are the steps of the layout grid.
 
-33 places. Sizes: 2.5rem, 6rem, 6.1rem, 20rem, 32rem, 640px, 760px, 767px, 767.98px, 768px, 992px, 1200px.
+34 places. Sizes: 2.5rem, 6rem, 6.1rem, 20rem, 32rem, 640px, 760px, 767px, 767.98px, 768px, 992px, 1200px.
 
 | Style sheet | What |
 | --- | --- |
@@ -61,7 +61,7 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-136 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+139 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -82,7 +82,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/actions/button.css` | `border: 2px solid var(--lozema-button-text)`<br>`padding-inline: calc(var(--lozema-button-pad) - 1px)`<br>`border: 2px solid var(--lozema-border-default)`<br>`margin-inline-start: -1px`<br>`gap: 2px`<br>`padding: 2px`<br>`outline: 1px solid var(--lozema-border-default)` |
 | `Core/components/actions/menu.css` | `padding: 2px var(--lozema-space-3)`<br>`outline-offset: -3px`<br>`padding: var(--lozema-space-1-5) var(--lozema-space-3) 2px` |
 | `Core/components/advanced-data/advanced-data.css` | `inline-size: max(2px, var(--lz-value))`<br>`outline-offset: -2px`<br>`border: 1px dashed var(--lozema-border-default)` |
-| `Core/components/advanced-forms/advanced-forms.css` | `border: 2px solid var(--lozema-accent)`<br>`box-shadow: inset 0 0 0 1px var(--lozema-text-muted)`<br>`border-block-start: 2px solid`<br>`border-inline-start: 3px solid var(--lozema-accent)` |
+| `Core/components/advanced-forms/advanced-forms.css` | `border: 2px solid var(--lozema-accent)`<br>`inline-size: 2px`<br>`margin-inline-start: -1px`<br>`box-shadow: inset 0 0 0 1px var(--lozema-text-muted)`<br>`border-block-start: 2px solid`<br>`border-inline-start: 3px solid var(--lozema-accent)` |
 | `Core/components/charts/charts.css` | `outline-offset: 2px`<br>`gap: 2px var(--lozema-space-2)`<br>`gap: 2px var(--lozema-space-3)` |
 | `Core/components/content/content.css` | `border-block-start: 3px solid var(--lozema-info-text)`<br>`border-block-start: 3px solid var(--lozema-success-text)`<br>`border-block-start: 3px solid var(--lozema-warning-text)`<br>`border-block-start: 3px solid var(--lozema-danger-text)`<br>`box-shadow: inset 0 0 0 1px var(--lozema-accent)`<br>`inset-block: calc(var(--lozema-space-8) + 2px) 2px`<br>`border: 2px solid var(--lozema-border-control)`<br>`inset-block: calc(var(--lozema-space-8) + 2px) calc(2px - var(--lozema-space-4))`<br>`inset-inline-start: calc(var(--lozema-space-8) / 2 - 1px)`<br>`border-inline-start: 2px solid var(--lozema-border-default)`<br>`inset-block: calc(var(--lozema-space-8) / 2 - 1px) auto`<br>`border-block-start: 2px solid var(--lozema-border-default)` |
 | `Core/components/event-calendar/event-calendar.css` | `border-inline-start: 3px solid var(--lozema-border-control)`<br>`gap: 2px`<br>`margin-block-start: 2px`<br>`background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lozema-space-12) - 1px), var(--lozema-border-subtle) calc(var(--lozema-space-12) - 1px) var(--lozema-space-12))`<br>`padding: 1px`<br>`border-block-start: 2px solid var(--lozema-danger-text)` |
@@ -93,7 +93,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/fields/date/date.css` | `border-spacing: 1px`<br>`box-shadow: inset 0 0 0 1px var(--lozema-text-muted)`<br>`gap: 2px` |
 | `Core/components/fields/text/field.css` | `min-block-size: calc(var(--lozema-control-height) - 2px)`<br>`min-inline-size: calc(var(--lozema-control-height) - 2px)` |
 | `Core/components/fields/text/upload.css` | `border: 1px dashed var(--lozema-border-control)`<br>`gap: 2px var(--lozema-space-3)` |
-| `Core/components/forms/form.css` | `border-block-start: 3px solid var(--lozema-border-default)` |
+| `Core/components/forms/form.css` | `border-block-start-width: 3px`<br>`border-inline-start-width: 3px` |
 | `Core/components/grid-panels/grid-panels.css` | `border: 1px solid var(--lozema-border-default)`<br>`outline-offset: -2px` |
 | `Core/components/kanban/kanban.css` | `border: 1px solid var(--lozema-border-subtle)`<br>`border: 1px solid transparent`<br>`border: 2px dashed var(--lozema-border-focus)` |
 | `Core/components/rich-text/rich-text.css` | `gap: 2px` |
@@ -175,7 +175,7 @@ A row in a list of results, a legend or an accordion stays large enough in the c
 
 From here on a column moves to the next line, a list scrolls, or a menu stops growing. It depends on what stands inside, not on the theme, and is in rem, so it grows with the letters.
 
-74 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 32rem, 36rem, 38rem, 40rem.
+75 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 32rem, 36rem, 38rem, 40rem.
 
 | Style sheet | What |
 | --- | --- |
@@ -191,7 +191,7 @@ From here on a column moves to the next line, a list scrolls, or a menu stops gr
 | `Core/components/fields/choice/combo.css` | `flex: 1 1 5rem`<br>`max-block-size: min(20rem, 100dvh - 2 * var(--lozema-space-2))` |
 | `Core/components/fields/date/date.css` | `grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr))` |
 | `Core/components/filters/filter.css` | `flex: 1 1 9rem`<br>`flex: 2 1 14rem`<br>`flex: 3 1 16rem`<br>`flex-basis: 8rem` |
-| `Core/components/forms/form.css` | `grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr))`<br>`scroll-padding-block-end: 8rem`<br>`grid-template-columns: minmax(0, 1fr) minmax(0, 16rem)` |
+| `Core/components/forms/form.css` | `grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr))`<br>`scroll-padding-block-end: 8rem`<br>`grid-template-columns: minmax(0, 1fr) minmax(0, 16rem)`<br>`grid-template-columns: minmax(10rem, 1fr) 3fr` |
 | `Core/components/grid-panels/grid-panels.css` | `max-block-size: min(24rem, 50vh)`<br>`min-inline-size: 8rem`<br>`min-inline-size: 12rem`<br>`max-block-size: 12rem`<br>`grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr))`<br>`contain-intrinsic-size: auto 11rem` |
 | `Core/components/kanban/kanban.css` | `flex: 1 0 17rem`<br>`inline-size: 17rem`<br>`max-inline-size: 24rem`<br>`max-block-size: 9rem`<br>`min-block-size: 6rem`<br>`contain-intrinsic-block-size: auto 7rem`<br>`max-block-size: calc(100dvh - 8rem)`<br>`flex: 0 0 min(80vw, 20rem)` |
 | `Core/components/overlays/dialog.css` | `grid-template-columns: minmax(0, 1fr) minmax(0, 18rem)` |

@@ -54,8 +54,8 @@ function Marks({ marks, min, max }: { marks: readonly SliderMark[] | undefined; 
   const reader = useReader();
   return marks?.length ? (
     <div className="lz-slider-marks" aria-hidden="true">
-      {marks.filter(({ value }) => value >= min && value <= max).map(({ value, text }) => (
-        <span key={value} style={{ '--lz-at': part(value, min, max) / 100 }}><bdi>{text ?? formatNumber(value, reader)}</bdi></span>
+      {marks.filter(({ value }) => value >= min && value <= max).map(({ value, text }) => ({ value, text, at: part(value, min, max) / 100 })).map(({ value, text, at }) => (
+        <span key={value} style={{ '--lz-value': at }}><bdi>{text ?? formatNumber(value, reader)}</bdi></span>
       ))}
     </div>
   ) : null;

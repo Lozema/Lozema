@@ -161,7 +161,9 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
       const page = await browser.newPage({ reducedMotion: 'reduce' });
       let at = '';
       page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
-      page.on('console', message => { if (message.type() === 'error') problems.push(`${at}: console: ${message.text().slice(0, 200)}`); });
+      page.on('console', message => { /* 2152398850 is a load that Firefox ends itself, because the test has gone to the next page. A file that is missing is found below. */
+        if (message.type() === 'error' && !/download failed.*status=2152398850/.test(message.text())) problems.push(`${at}: console: ${message.text().slice(0, 200)}`);
+      });
       page.on('response', response => { if (response.status() >= 400) problems.push(`${at}: ${response.url()} is missing`); });
       for (const name of namesOf(lang).filter((_, index) => index % GROUPS.length === group)) {
         at = name;

@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { additions, withoutCounterpart } from './additions.mjs';
-import { capabilities } from './capabilities.mjs';
+import { capabilities, questions } from './capabilities.mjs';
 import { entries } from './entries.mjs';
 import { gridFeatures } from './grid.mjs';
 import { link } from './links.mjs';
@@ -68,6 +68,7 @@ export function problems({ abilities, added = [], inventory, entries: own, outsi
   }
   for (const one of abilities) {
     if (!ids.has(one.id)) wrong.push(`${one.name}: ${one.id} is not in the inventory`);
+    if (one.weighed && one.weighed.split(' ').length !== questions.length) wrong.push(`${one.id} ${one.name}: not every question has an answer`);
     if (!VERDICTS[one.verdict] || !one.ar || !one.why || !one.whyAr) wrong.push(`${one.id} ${one.name}: verdict, reason or Arabic words are missing`);
     known(`${one.id} ${one.name}`, one.seen.replaceAll(/\.\S+/g, ''));
   }
@@ -167,6 +168,8 @@ function recommendedPage(references) {
 function capabilitiesPage(references) {
   const lines = ['# What the reference components can do and ours cannot', '', NOTE, '', 'Read property by property and event by event from the public types of all five systems. Things that Lozema does under another name are not listed. The options of the DevExtreme grid are compared in grid.md.', '', '| Verdict | Number |', '| --- | --- |', ...Object.entries(VERDICTS).map(([verdict, name]) => `| ${name} | ${capabilities.filter(one => one.verdict === verdict).length} |`), ''];
   for (const [verdict, name] of Object.entries(VERDICTS)) lines.push(`## ${name}`, '', '| Entry | Capability | Why | Seen in |', '| --- | --- | --- | --- |', ...capabilities.filter(one => one.verdict === verdict).map(one => `| ${one.id} | **${one.name}**<br>${one.ar} | ${cell(one.why)}<br>${one.whyAr} | ${one.seen.split(' ').map(part => `${references[part[0]].name}: \`${part.slice(2)}\``).join('<br>')} |`), '');
+  const again = capabilities.filter(one => one.weighed);
+  lines.push(`## The ${again.length} that were put off, weighed again`, '', 'On 2026-12-24, each by eight questions. `new` under the interface means that no component has a place for it yet.', '', `| Entry | Capability | ${questions.join(' | ')} | Verdict |`, `| --- | --- |${' --- |'.repeat(questions.length + 1)}`, ...again.map(one => `| ${one.id} | ${one.name} | ${one.weighed.split(' ').join(' | ')} | ${VERDICTS[one.verdict]} |`), '');
   return lines.join('\n').trimEnd() + '\n';
 }
 
