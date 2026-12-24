@@ -522,8 +522,10 @@
     "Tasks:Projects": "Create projects and manage those they lead",
     "Tasks:Teams": "Manage teams",
     "Tasks:Settings": "Manage statuses, workflows and task settings",
-    "Tasks:ChecklistTemplates": "Share saved checklists with everybody and change them",
-    "Tasks:All": "See and manage all tasks and projects except private ones"
+    "Tasks:All": "See and manage all tasks and projects except private ones",
+    "Tasks:Comment": "Write comments and attach files to the tasks they see",
+    "Tasks:InternalNotes": "Read and write internal notes",
+    "Tasks:ChecklistTemplates": "Share saved checklists with everybody and change them"
   },
   "Site": {
     "Account": {
@@ -1146,6 +1148,14 @@
       "MemberTeams": "Teams",
       "Sections": "Sections",
       "Milestones": "Milestones",
+      "CommentAdded": "New comment",
+      "CommentEdited": "Comment changed",
+      "CommentRemoved": "Comment removed",
+      "AttachedFiles": "Attached files",
+      "LargestFile": "Largest attached file (MB)",
+      "MostFiles": "Most files for a task",
+      "FileKinds": "Allowed kinds of files",
+      "EscalateAfter": "Tell the project manager when a task is overdue (days)",
       "WorkDays": "Work days",
       "FirstWeekDay": "First day of the week",
       "DayMinutes": "Work minutes in a day",
@@ -1756,7 +1766,8 @@
       "MailIsOff": "Email is turned off in the system. None arrives until an administrator turns it on.",
       "Save": "Save",
       "Saved": "Your choice is saved.",
-      "Open": "Open in Lozema"
+      "Open": "Open in Lozema",
+      "Several": "New notices: {0}"
     },
     "Import": {
       "NotATable": "The file is not a valid Excel or CSV file. Old Excel files (xls) and files with a password cannot be read.",
@@ -2253,6 +2264,72 @@
       "RepeatSkipped": "Skipped {0}",
       "Unblocked": "No longer waits for any open task"
     },
+    "TaskCommentRules": {
+      "NoSuchComment": "There is no such comment, or you may not see it.",
+      "TextNeeded": "Write a comment, up to {0} characters.",
+      "CannotMention": "{0} cannot see this comment, so you cannot mention them in it.",
+      "TooManyMentions": "{0} people at most in one comment.",
+      "OnlyAuthor": "Only the author of a comment changes it.",
+      "OnlyAuthorOrManager": "Only the author, the owner of the task or the manager of its project removes a comment.",
+      "IsRemoved": "This comment was removed.",
+      "OnlyFirst": "Comments can be pinned, replies cannot, and {0} comments at most for a task.",
+      "NoSuchFile": "There is no such file, or you may not see it.",
+      "FileTooLarge": "The file is larger than {0} MB.",
+      "FileEmpty": "The file is empty.",
+      "WrongKind": "This kind of file is not allowed, or its content does not match its name. Allowed: {0}.",
+      "TooManyFiles": "{0} files at most for one task.",
+      "OnlySender": "Only the person who attached the file, or somebody who may change the task, removes it.",
+      "WrongLimits": "Choose a size from 1 to {0} MB, a number from 1 to {1}, and at least one kind.",
+      "NoScanner": "Only pictures are accepted for now, because the server has no virus scanner. Whoever runs the server can set one up.",
+      "ScannerSilent": "The file could not be checked for viruses, so it was not saved. Try again in a while.",
+      "Virus": "The scanner found a virus in the file, so it was not saved."
+    },
+    "TaskNoticeKinds": {
+      "AssignedName": "A task is assigned to me",
+      "AssignedText": "{1} assigned you the task: {0}",
+      "ReviewName": "I become a reviewer of a task",
+      "ReviewText": "{1} asked you to review the task: {0}",
+      "MentionedName": "I am mentioned in a comment",
+      "MentionedText": "{1} mentioned you in a comment on the task: {0}",
+      "CommentedName": "A comment on a task of mine",
+      "CommentedText": "{1} commented on the task: {0}",
+      "CompletedName": "A task of mine is completed",
+      "CompletedText": "{1} completed the task: {0}",
+      "ReopenedName": "A task of mine is reopened",
+      "ReopenedText": "{1} reopened the task: {0}",
+      "StatusName": "The status of a task of mine changes",
+      "StatusText": "{1} changed the status of the task: {0}",
+      "PriorityName": "The priority of a task of mine changes",
+      "PriorityText": "{1} changed the priority of the task: {0}",
+      "DueName": "The due date of a task of mine changes",
+      "DueText": "{1} changed the due date of the task: {0}",
+      "UnblockedName": "What my task waited for is completed",
+      "UnblockedText": "What this task waited for is completed, so it can begin: {0}",
+      "DueSoonName": "A task of mine is due soon",
+      "DueSoonText": "Due {1}: {0}",
+      "OverdueName": "A task of mine is overdue",
+      "OverdueText": "Overdue since {1}: {0}",
+      "EscalatedName": "A task in a project I manage is overdue",
+      "EscalatedText": "A task in your project is overdue since {1}: {0}",
+      "ReminderName": "A reminder I set",
+      "ReminderText": "Reminder: {0}",
+      "DailyName": "Daily summary",
+      "DailyText": "Your tasks today: {0}, overdue: {1}",
+      "WeeklyName": "Weekly summary",
+      "WeeklyText": "Your tasks in the next seven days: {0}, overdue: {1}, completed in the last seven: {2}",
+      "ProjectName": "I am added to a project",
+      "ProjectText": "{1} added you to the project: {0}"
+    },
+    "TaskNoticeRules": {
+      "WrongTime": "Write a time such as 08:30.",
+      "WrongQuiet": "Choose when quiet hours begin and end. The two must differ.",
+      "WrongReminder": "Choose a time up to 31 days before or after the due date, or a day and hour that have not passed.",
+      "WrongDays": "The number of days goes from {0} to {1}.",
+      "TooManyReminders": "{0} reminders at most.",
+      "Job": "Task reminders",
+      "JobAbout": "Sends reminders of due and overdue tasks, summaries, and what waited for the end of quiet hours.",
+      "JobResult": "Notices sent: {0}"
+    },
     "TaskSubtasks": {
       "Title": "Subtasks",
       "DoneOf": "Completed: {0} of {1}",
@@ -2659,34 +2736,6 @@
       "Meeting": "Meeting",
       "Milestone": "Milestone"
     },
-    "Tasks.WhenOpen": {
-      "Allow": "Allowed",
-      "Warn": "Allowed after a warning",
-      "Refuse": "Not allowed"
-    },
-    "Tasks.DependencyKind": {
-      "FinishToStart": "Finish to start",
-      "StartToStart": "Start to start",
-      "FinishToFinish": "Finish to finish",
-      "StartToFinish": "Start to finish"
-    },
-    "Tasks.RecurrenceUnit": {
-      "Day": "Day",
-      "Week": "Week",
-      "Month": "Month",
-      "Year": "Year"
-    },
-    "Tasks.RecurrenceInMonth": {
-      "Date": "On a day of the month",
-      "Weekday": "On a weekday of the month",
-      "FirstWorkDay": "First work day of the month",
-      "LastWorkDay": "Last work day of the month"
-    },
-    "Tasks.RecurrenceDayOff": {
-      "Keep": "Stays on its day",
-      "Before": "Moves to the work day before",
-      "After": "Moves to the work day after"
-    },
     "Tasks.Visibility": {
       "Private": "Only me",
       "People": "Specific people",
@@ -2720,6 +2769,49 @@
     "Tasks.ProgressBy": {
       "Tasks": "From completed tasks",
       "Manual": "By hand"
+    },
+    "Tasks.CommentReaction": {
+      "Agree": "Agree",
+      "Thanks": "Thanks",
+      "Done": "Done",
+      "Seen": "Seen",
+      "Question": "I have a question"
+    },
+    "Tasks.FileKind": {
+      "Picture": "Images",
+      "Pdf": "PDF",
+      "Office": "Office documents",
+      "Text": "Text and CSV",
+      "Archive": "ZIP archives",
+      "Media": "Audio and video"
+    },
+    "Tasks.WhenOpen": {
+      "Allow": "Allowed",
+      "Warn": "Allowed after a warning",
+      "Refuse": "Not allowed"
+    },
+    "Tasks.DependencyKind": {
+      "FinishToStart": "Finish to start",
+      "StartToStart": "Start to start",
+      "FinishToFinish": "Finish to finish",
+      "StartToFinish": "Start to finish"
+    },
+    "Tasks.RecurrenceUnit": {
+      "Day": "Day",
+      "Week": "Week",
+      "Month": "Month",
+      "Year": "Year"
+    },
+    "Tasks.RecurrenceInMonth": {
+      "Date": "On a day of the month",
+      "Weekday": "On a weekday of the month",
+      "FirstWorkDay": "First work day of the month",
+      "LastWorkDay": "Last work day of the month"
+    },
+    "Tasks.RecurrenceDayOff": {
+      "Keep": "Stays on its day",
+      "Before": "Moves to the work day before",
+      "After": "Moves to the work day after"
     }
   },
   "Forms": {

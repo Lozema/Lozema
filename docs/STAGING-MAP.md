@@ -2,7 +2,7 @@
 
 Every page at https://staging.lozema.com, which asks for the password of the server first and then for the sign-in of the application. A test fails when a page is missing here (`StagingMapTests.cs`).
 
-**The right** says who may open a page. The invented people of the examples are `demo-manager`, `demo-editor` and `demo-viewer`; they exist on staging after `first-data`. An administrator opens everything.
+**The right** says who may open a page. The invented people of the examples are `demo-manager`, `demo-editor` and `demo-viewer`; they exist on staging after the invented data is added ([OWNER-BLOCKERS.md](OWNER-BLOCKERS.md)). An administrator opens everything.
 
 The component library and the theme editor stand beside the application, behind the same password of the server and without a sign-in:
 
@@ -65,4 +65,6 @@ The component library and the theme editor stand beside the application, behind 
 | Two-step sign-in | [/account/second-factor](https://staging.lozema.com/account/second-factor) | Signed in | Code for the application, recovery codes |
 | Change password | [/account/password](https://staging.lozema.com/account/password) | Signed in | |
 | Password again | [/account/confirm-password](https://staging.lozema.com/account/confirm-password) | Signed in | Asked before a change of rights |
+| File of a task | /tasks/files/{fileId} | Whoever sees the task | Saves the file. Only a link inside a task |
+| Picture or PDF of a task | /tasks/files/{fileId}/view | Whoever sees the task | Shows it in the browser |
 | Quick search | /search | Signed in | An answer for the search in the header (Ctrl K), not a page |

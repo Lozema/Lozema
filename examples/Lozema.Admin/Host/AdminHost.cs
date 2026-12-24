@@ -5,6 +5,7 @@ using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
 using Lozema.Admin.Notices;
 using Lozema.Admin.Host.Database;
+using Lozema.Admin.Host.Files;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Host.Jobs;
 using Lozema.Admin.Host.Services;
@@ -129,6 +130,7 @@ public static class AdminHost
         services.AddSingleton<ModulePermissionKeys>();
         services.AddSingleton<IPermissionKeyLister>(provider => provider.GetRequiredService<ModulePermissionKeys>());
         services.AddSingleton<IRolePermissionService, RolePermissionService>();
+        services.AddSingleton(new QuickSignIn(builder.Environment, builder.Environment.ContentRootPath));
         services.AddSingleton<PasswordSignIn>();
         services.AddSingleton<PasswordChange>();
         services.AddSingleton<RecentPassword>();
@@ -161,6 +163,7 @@ public static class AdminHost
         services.AddTransient<ProductImport>();
         services.AddSingleton<ImportFiles>();
         services.AddSingleton<ProductPictures>();
+        services.AddSingleton<IFileScanner, ClamScanner>();
         services.AddSingleton<DashboardFigures>();
         services.AddSingleton<AuditDays>();
         services.AddSingleton<AuditRetention>();
@@ -217,6 +220,7 @@ public static class AdminHost
         app.InitializeLocalTexts();
         OwnTexts.Load(app.Services.GetRequiredService<ILocalTextRegistry>());
         app.Services.GetRequiredService<DatabaseMigrator>().PrepareForStart();
+        app.Services.GetRequiredService<QuickSignIn>().Prepare(app.Services.GetRequiredService<ISqlConnections>(), app.Services.GetRequiredService<IPasswordHashService>(), app.Services.GetRequiredService<AuditLog>());
         // Before the saved texts, which may replace a name that a module brings.
         app.Services.GetRequiredService<ModuleConfigurations>().LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
         app.Services.GetRequiredService<ModuleRuntime>().RefreshAsync(CancellationToken.None).GetAwaiter().GetResult();

@@ -6,10 +6,10 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 32 | 73 |
+| Designed | 38 | 73 |
 | Frontend implemented | 18 | 58 |
-| Backend implemented | 26 | 63 |
-| Database integrated | 24 | 61 |
+| Backend implemented | 32 | 63 |
+| Database integrated | 30 | 61 |
 | Automated tests passed | 29 | 69 |
 | Merged into develop | 11 | 73 |
 | Deployed to staging | 0 | 68 |
@@ -56,12 +56,12 @@
 | TM-08.2 Rules for the task above | ✓ | · | ✓ | ✓ | ✓ | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-08.3 Checklists | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-08.4 Dependencies | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
-| TM-09.1 Comments | · | · | · | · | · | · | · | · | · |  |
-| TM-09.2 Files | · | · | · | · | · | · | · | · | · |  |
-| TM-09.3 Read marks | · | · | · | · | · | · | · | · | · |  |
-| TM-10.1 Notices of tasks | · | · | · | · | · | · | · | · | · |  |
-| TM-10.2 Reminders | · | · | · | · | · | · | · | · | · |  |
-| TM-10.3 Choices of a person | · | · | · | · | · | · | · | · | · |  |
+| TM-09.1 Comments | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
+| TM-09.2 Files | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
+| TM-09.3 Read marks | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
+| TM-10.1 Notices of tasks | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
+| TM-10.2 Reminders | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
+| TM-10.3 Choices of a person | ✓ | · | ✓ | ✓ | · | · | · | · | · | [#181](https://github.com/ornev-tech/Lozema/pull/181) |
 | TM-11.1 Work calendar | ✓ | · | ✓ | ✓ | ✓ | · | · | · | · | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-11.2 Calendar page | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |
 | TM-11.3 Recurring tasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#184](https://github.com/ornev-tech/Lozema/pull/184) |

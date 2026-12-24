@@ -3,8 +3,9 @@
 State of 2026-12-24.
 
 - The overview, "My tasks", one task and adding a task were the first pages. Calendar and timeline came next. Lists, board, projects and the others are being built.
-- The own order in "My tasks" is changed by the menu or with Alt and the arrow keys, not by dragging. Nothing can be snoozed before TM-10.
-- Comments, files, time, reminders, approvals, rules, templates and own fields are planned and do not exist, neither as a table nor as a service.
+- The own order in "My tasks" is changed by the menu or with Alt and the arrow keys, not by dragging.
+- Comments, files, notices and reminders exist as tables and services, and no page shows them yet.
+- Time, approvals, rules, templates and own fields are planned and do not exist, neither as a table nor as a service.
 - A status can say that it needs an approval. Nothing asks for it before TM-14.
 - Workflows can be read and not yet changed; only the standard workflow exists.
 - A project can be put away, not removed.
@@ -19,3 +20,5 @@ State of 2026-12-24.
 - Planned days of a series after completion are not on the calendar, because nobody knows them.
 - Moving a task with subtasks on the timeline does not move the subtasks.
 - The timeline shows one project of up to 10,000 tasks. Dependencies on other projects count in the preview and are not drawn.
+- Comments and files have services and no page. What they leave out: [comments-files.md](comments-files.md).
+- Notices and reminders work without a page of their own for the choices. What they leave out: [notices.md](notices.md).
