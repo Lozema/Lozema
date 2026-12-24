@@ -154,6 +154,38 @@ test('a copy, a template and the archive', async () => {
   await page.context().close();
 }, 120_000);
 
+test('an order is connected with a project and taken away again', async () => {
+  const page = await open(browser, 'app-en', '/tasks/projects');
+  const errors = errorsOf(page);
+  const id = await add(page, { Code: 'LINKS', Name: 'With an order' });
+  const order = sql<{ id: number; customer: string }>(`SELECT json_build_object('id', "OrderId", 'customer', "CustomerName") FROM "Orders" ORDER BY "OrderId" LIMIT 1`);
+  const linked = () => sql<string[]>(`SELECT coalesce(json_agg("RecordType" || ' ' || "RecordId"), '[]') FROM "ProjectRecords" WHERE "ProjectId" = ${id}`);
+  await page.goto(`/tasks/projects/${id}`);
+  const choose = async () => {
+    await page.getByRole('button', { name: 'Connect a record' }).click();
+    await page.getByRole('menuitem', { name: 'Connect an order' }).click();
+    const picker = page.getByRole('dialog', { name: 'Connect an order' });
+    await picker.getByRole('searchbox').fill(String(order.id));
+    await expect.poll(() => picker.locator('tbody tr').count()).toBe(1);
+    return picker;
+  };
+  const picker = await choose();
+  await settled(page);
+  await check(page, errors);
+  await picker.locator('tbody tr').click();
+  await picker.getByRole('button', { name: 'Choose', exact: true }).click();
+  await page.getByRole('link', { name: `Order ${order.id}` }).waitFor();
+  expect(linked()).toEqual([`Sales.Order ${order.id}`]);
+  /* The same one is not offered twice. */
+  const again = await choose();
+  await again.getByText('Connected already').first().waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: `Remove the link: Order ${order.id}` }).click();
+  await expect.poll(linked).toEqual([]);
+  expect(errors).toEqual([]);
+  await page.context().close();
+}, 90_000);
+
 test('a viewer reads a project and changes nothing, and somebody else does not find it', async () => {
   const [page, viewer] = [await open(browser, 'app-ar', '/tasks/projects'), await open(browser, 'demo-viewer', '/tasks/projects')];
   const id = await add(page, { Code: 'READ', Name: 'للقراءة', Members: [{ UserId: me('demo-viewer'), Role: 'viewer' }] });

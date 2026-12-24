@@ -1,14 +1,17 @@
 /** @jsxImportSource react */
-import { Badge, Button, EmptyState, Icon, showToast } from '@lozema/react';
+import { Badge, Button, EmptyState, Icon, MenuButton, showToast } from '@lozema/react';
 import { resolveUrl } from '@serenity-is/corelib';
-import type { ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { ask } from '../../Shared/page.tsx';
 import { page, todayHere } from '../client.ts';
 import type { TaskRecord } from '../Page/task.ts';
 import { number } from '../parts.tsx';
 import { Day, field, ProjectProgress, TargetDay, text } from './marks.tsx';
 import type { Counts } from './ProjectPage.tsx';
-import { words, type Project } from './projects.ts';
+import { words, type Project, type RecordType } from './projects.ts';
+
+const RecordChoice = lazy(() => import('./RecordChoice.tsx'));
+const LINK = { 'Sales.Order': 'LinkOrder', 'Sales.Product': 'LinkProduct' } as const;
 
 /** What the server cleaned before it was stored, see RichText.cs. No other HTML may come here. */
 // oxlint-disable-next-line react/no-danger -- stored text that the server has cleaned
@@ -20,6 +23,7 @@ const Card = ({ title, children }: { title: string; children: ReactNode }) => <s
 /** The facts of a project, how far it is, who works on it, and what belongs to it. */
 export default function About({ project, counts, records, mayManage, onChanged }: { project: Project; counts: Counts; records: readonly TaskRecord[]; mayManage: boolean; onChanged: () => void }) {
   const today = todayHere();
+  const [choosing, setChoosing] = useState<RecordType | null>(null);
   const facts: [string, ReactNode][] = [
     [field('OwnerId'), project.OwnerName], [field('ManagerId'), project.ManagerName], [field('Priority'), project.Priority === 'none' ? null : page.Priorities[project.Priority]],
     [field('StartDate'), project.StartDate ? <Day value={project.StartDate} /> : null], [field('TargetDate'), project.TargetDate ? <TargetDay project={project} /> : null], [field('CompletedDate'), project.CompletedDate ? <Day value={project.CompletedDate} /> : null],
@@ -71,6 +75,8 @@ export default function About({ project, counts, records, mayManage, onChanged }
               {mayManage ? <Button size="sm" variant="quiet" aria-label={text('UnlinkOne', record.Title)} onClick={() => unlink(record)}>{text('Unlink')}</Button> : null}
             </li>
           ))}</ul> : <EmptyState kind="noData" level={3} title={text('NoRecords')} text={text('NoRecordsText')} />}
+          {mayManage && words.RecordTypes.length ? <p className="project-line"><MenuButton label={text('LinkRecord')} icon="plus" size="sm" items={words.RecordTypes.map(type => ({ text: text(LINK[type]), onSelect: () => setChoosing(type) }))} /></p> : null}
+          {choosing ? <Suspense><RecordChoice type={choosing} title={text(LINK[choosing])} projectId={project.ProjectId} linked={records} onLinked={onChanged} onClose={() => setChoosing(null)} /></Suspense> : null}
         </Card>
       </div>
     </div>

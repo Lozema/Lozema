@@ -55,6 +55,7 @@ export interface Project {
 export interface OpenProject extends ServiceResponse { Entity: Project; MayManage: boolean; MayAddTasks: boolean; MayReadChanges: boolean; Records: TaskRecord[] }
 export interface Folder { FolderId: number; Name: string; Projects: number }
 
+export type RecordType = 'Sales.Order' | 'Sales.Product';
 /** ProjectWords of the server. */
 interface ProjectWords {
   ProjectId?: number;
@@ -63,6 +64,8 @@ interface ProjectWords {
   Roles: Record<ProjectRole, string>;
   FieldKinds: Record<FieldKind, string>;
   Measures: Record<Project['ProgressBy'], string>;
+  /** What RecordChoice.tsx can look up. */
+  RecordTypes: RecordType[];
 }
 export const words = JSON.parse(document.getElementById('project-data')!.textContent!) as ProjectWords;
 

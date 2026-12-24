@@ -7,7 +7,7 @@ State of 2026-12-24.
 - Comments, files, notices and reminders exist as tables and services, and no page shows them yet.
 - Checklists, dependencies, time, recurrence, approvals and rules are planned and do not exist, neither as a table nor as a service.
 - A status can say that it needs an approval. Nothing asks for it before TM-14.
-- Related records of a project are shown on its page. They are added and removed by the service only.
+- The page of a project looks up orders and products to connect. Records of other modules can be connected by the service only.
 - A template holds no checklists before TM-08.3.
 - Two reports and two parts of the dashboard wait for time and approvals, see [metrics.md](metrics.md).
 - The styles of the dashboard were 33 KB compressed before the tasks, above the budget of 30 KB in [performance.md](performance.md). Those of the tasks add 2 KB, and only for somebody who has such a part.

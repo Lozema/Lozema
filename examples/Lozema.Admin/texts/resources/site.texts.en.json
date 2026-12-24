@@ -2515,7 +2515,19 @@
       "IconBook": "Book",
       "IconHome": "House",
       "NotSaved": "Not saved",
-      "FieldsText": "Fields for the tasks of this project alone. The fields of the company stand on them too."
+      "FieldsText": "Fields for the tasks of this project alone. The fields of the company stand on them too.",
+      "LinkOrder": "Connect an order",
+      "LinkProduct": "Connect a product",
+      "LinkRecord": "Connect a record",
+      "Linked": "The record is connected with the project.",
+      "LinkedAlready": "Connected already",
+      "FindOrder": "Order number or customer",
+      "FindProduct": "Name or code",
+      "OrderNumber": "Order",
+      "Customer": "Customer",
+      "OrderDate": "Date",
+      "ProductName": "Product",
+      "ProductCode": "Code"
     },
     "TemplatePage": {
       "Title": "Task templates",
