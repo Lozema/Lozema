@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openTypes } from './api.mjs';
+import { makePreview } from '../../theme-editor/make-preview.mjs';
 import { coverageOf } from './completeness/coverage.mjs';
 import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
@@ -21,7 +22,6 @@ const escape = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt(0)};
 /* What people write for a part that is not a React component. */
 const plainCode = {
   Colors: '.my-note {\n  background: var(--lozema-bg-subtle);\n  color: var(--lozema-text-primary);\n}\n',
-  AppShell: `<!-- The whole markup: ${SOURCE}/src/Lozema.Core/components/shell/shell.md -->\n<body class="lz-app" data-lz-side="open">\n  <header class="lz-top">...</header>\n  <div class="lz-shell">\n    <div class="lz-side"><nav class="lz-nav">...</nav></div>\n    <main class="lz-main" id="main" tabindex="-1">...</main>\n  </div>\n  <script type="module">\n    import { startShell } from './lozema-core.js';\n    startShell();\n  </script>\n</body>\n`,
   QuickSearch: `<!-- What the server answers: ${SOURCE}/src/Lozema.Core/components/shell/shell.md -->\n<button type="button" class="lz-btn lz-search-btn" data-lz-search="/search" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">\n  <span>...</span><kbd aria-hidden="true">Ctrl K</kbd>\n</button>\n`,
 };
 
@@ -106,21 +106,49 @@ export const usageOf = (name, lang) => {
 export const testsOf = source => [...source.matchAll(/^\s*test\((?:'((?:[^'\\]|\\.)+)'|"([^"]+)")/gm)].map(found => (found[1] ?? found[2]).replaceAll("\\'", "'"));
 
 const words = {
-  ar: { dir: 'rtl', title: 'مكتبة مكونات لوزيما', intro: 'كل مكوّن بمثاله الحي وحالاته وشيفرته وشكله في كل مظهر واختباراته.', status: 'قيد التطوير: لم يُنشر إصدار بعد.', skip: 'تجاوز إلى المحتوى', menu: 'القائمة الجانبية', back: 'الرجوع إلى الصفحة السابقة', search: 'ابحث عن مكوّن', language: 'اللغة', theme: 'المظهر', main: 'المكونات', guides: 'الأدلة', onPage: 'في هذه الصفحة', home: 'كل المكونات', editor: 'محرر المظهر', coverage: 'اكتمال المكتبة', device: 'مثل الجهاز', contrast: 'تباين عالٍ', count: 'عدد المكونات' },
-  en: { dir: 'ltr', title: 'Lozema component library', intro: 'Every component with its live example, its states, its code, its look in every theme and its tests.', status: 'In development: nothing has been released yet.', skip: 'Skip to content', menu: 'Side menu', back: 'Back to the previous page', search: 'Find a component', language: 'Language', theme: 'Theme', main: 'Components', guides: 'Guides', onPage: 'On this page', home: 'All components', editor: 'Theme editor', coverage: 'How complete it is', device: 'Same as the device', contrast: 'High contrast', count: 'Components' },
+  ar: { dir: 'rtl', title: 'مكتبة مكونات لوزيما', intro: 'كل مكوّن بمثاله الحي وحالاته وشيفرته وشكله في كل مظهر واختباراته.', status: 'قيد التطوير: لم يُنشر إصدار بعد.', skip: 'تجاوز إلى المحتوى', menu: 'القائمة الجانبية', sections: 'أقسام المكتبة', find: 'ابحث في الصفحات', noPage: 'لا توجد صفحة بهذا الاسم', close: 'إغلاق القائمة', back: 'الرجوع إلى الصفحة السابقة', search: 'ابحث عن مكوّن', language: 'اللغة', theme: 'المظهر', main: 'المكونات', guides: 'الأدلة', onPage: 'في هذه الصفحة', home: 'كل المكونات', editor: 'محرر المظهر', coverage: 'اكتمال المكتبة', device: 'مثل الجهاز', contrast: 'تباين عالٍ', count: 'عدد المكونات', pages: 'عدد الصفحات' },
+  en: { dir: 'ltr', title: 'Lozema component library', intro: 'Every component with its live example, its states, its code, its look in every theme and its tests.', status: 'In development: nothing has been released yet.', skip: 'Skip to content', menu: 'Side menu', sections: 'Sections', find: 'Find a page', noPage: 'No page has this name', close: 'Close the menu', back: 'Back to the previous page', search: 'Find a component', language: 'Language', theme: 'Theme', main: 'Components', guides: 'Guides', onPage: 'On this page', home: 'All components', editor: 'Theme editor', coverage: 'How complete it is', device: 'Same as the device', contrast: 'High contrast', count: 'Components', pages: 'Pages' },
 };
 
 /* The guides are written in docs/guides and read by guides/guides.mjs. */
 const guidesFile = new URL('./guides/guides.mjs', import.meta.url);
 const guides = fs.existsSync(guidesFile) ? (await (await import(guidesFile.href)).readGuides()).toSorted((a, b) => a.order - b.order) : [];
 
+/* The sections of the menu and the groups of the catalog in each. A group that stands nowhere here joins the data. */
+const sections = [
+  { id: 'base', icon: 'palette', ar: 'الأساس وإطار الصفحة', en: 'Foundation and frame', groups: ['base', 'measures', 'frame', 'shell', 'pages', 'page-navigation'] },
+  { id: 'forms', icon: 'edit', ar: 'الأزرار والنماذج', en: 'Buttons and forms', groups: ['actions', 'fields', 'choices', 'dates', 'forms', 'more-forms', 'advanced-forms', 'advanced-choices', 'rich-text', 'record-picker'] },
+  { id: 'data', icon: 'list', ar: 'البيانات والمحتوى', en: 'Data and content', groups: [] },
+  { id: 'charts', icon: 'columns', ar: 'الرسوم والأرقام', en: 'Charts and figures', groups: ['charts', 'advanced-charts', 'pivot-table'] },
+  { id: 'messages', icon: 'bell', ar: 'الرسائل والنوافذ', en: 'Messages and dialogs', groups: ['feedback', 'overlays'] },
+  { id: 'patterns', icon: 'panel', ar: 'أنماط الصفحات', en: 'Page patterns', groups: ['patterns'] },
+];
+const placed = new Set(sections.flatMap(section => section.groups));
+const groupsIn = section => groups.filter(group => (section.id === 'data' ? !placed.has(group.id) : section.groups.includes(group.id)));
+
+const menuOf = ({ lang, name, up, icon }) => {
+  const w = words[lang];
+  const other = lang === 'ar' ? 'en' : 'ar';
+  const button = 'class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn"';
+  const mark = isHere => (isHere ? ' aria-current="page"' : '');
+  const alone = (file, sign, text) => `<a ${button} href="${up}${file}.html" data-lz-other="${words[other][text]}"${mark(name === file)} data-lz-name><span class="lz-sr">${w[text]}</span>${icon(sign)}</a>`;
+  const part = one => `<a href="${up}${one.name}.html" data-lz-other="${escape(one[other])}" data-lz-words="${one.name} ${escape(otherNames[one.name].join(' '))}"${mark(one.name === name)}><span>${escape(one[lang])}</span></a>`;
+  const guide = one => `<a href="${up}guides/${one.name}.html" data-lz-other="${escape(one.title[other])}"${mark(name === `guides/${one.name}`)}><span>${escape(one.title[lang])}</span></a>`;
+  const areas = sections.map(section => ({ ...section, title: section[lang], pages: groupsIn(section).flatMap(group => group.parts.map(one => one.name)), links: groupsIn(section).map(group => `<h3>${escape(group[lang])}</h3>${group.parts.map(part).join('')}`).join('') }));
+  if (guides.length) areas.unshift({ id: 'guides', icon: 'book', title: w.guides, pages: guides.map(one => `guides/${one.name}`), links: guides.map(guide).join('') });
+  const own = areas.find(area => area.pages.includes(name));
+  const opener = area => `<button type="button" ${button} data-lz-area aria-controls="menu-${area.id}" aria-expanded="false"${area === own ? ' aria-current="true"' : ''} data-lz-name><span class="lz-sr">${area.title}</span>${icon(area.icon)}</button>`;
+  const panel = area => `<div class="lz-area" id="menu-${area.id}"${area === (own ?? areas[0]) ? '' : ' hidden'}><header><div><h2>${area.title}</h2><p>${w.pages}: <bdi class="lz-num">${area.pages.length}</bdi></p></div><button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-btn-sm" data-lz-toggle-side aria-expanded="false" aria-label="${w.close}">${icon('back')}</button></header><div class="lz-box">${icon('search')}<input class="lz-input" dir="auto" autocomplete="off" placeholder="${w.find}" aria-label="${w.find}" data-lz-find-page></div>${area.links}<p aria-live="polite" data-lz-no-page="${w.noPage}"></p></div>`;
+  return `<div class="lz-side lz-side-areas"><nav class="lz-areas" aria-label="${w.sections}">${alone('index', 'home', 'home')}${areas.map(opener).join('')}${alone('coverage', 'chart', 'coverage')}${alone('theme-editor', 'gear', 'editor')}</nav>
+<nav class="lz-nav" aria-label="${w.main}">${areas.map(panel).join('')}</nav>
+<div class="lz-side-end"><button type="button" ${button} data-lz-toggle-side aria-expanded="false" aria-label="${w.menu}" data-lz-name>${icon('back')}${icon('back')}</button></div></div>`;
+};
+
 const page = ({ lang, name, title, body, icon }) => {
   /* A guide stands one folder deeper. */
   const up = name.includes('/') ? '../' : '';
   const w = words[lang];
-  const other = lang === 'ar' ? 'en' : 'ar';
   const button = 'lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn';
-  const link = one => `<a href="${up}${one.name}.html" data-lz-other="${escape(one[other])}" data-lz-words="${one.name} ${escape(otherNames[one.name].join(' '))}"${one.name === name ? ' aria-current="page"' : ''}><span>${escape(one[lang])}</span></a>`;
   const list = (id, label, sign, items) => `<div><button type="button" class="${button}" popovertarget="${id}" data-lz-name><span class="lz-sr">${label}</span>${icon(sign)}</button><div class="lz-pop lz-list-pop" id="${id}" popover>${items}</div></div>`;
   const looks = [...Object.entries(themeNames).map(([id, both]) => [id, both[lang === 'ar' ? 0 : 1]]), ['device', w.device], ['contrast', w.contrast]];
   return `<!doctype html>
@@ -133,7 +161,7 @@ const page = ({ lang, name, title, body, icon }) => {
 <link rel="stylesheet" href="${up}../assets/site.css">
 <link rel="stylesheet" media="print" href="${up}../assets/lozema-print.css">
 </head>
-<body class="lz-app" data-lz-side="open">
+<body class="lz-app" data-lz-side="${['index', 'coverage', 'theme-editor'].includes(name) ? 'none' : 'open'}">
 <a class="lz-skip" href="#main">${w.skip}</a>
 <header class="lz-top">
 <button type="button" class="${button}" data-lz-toggle-side aria-expanded="false" aria-label="${w.menu}" data-lz-name>${icon('menu')}</button>
@@ -146,7 +174,7 @@ ${list('looks', w.theme, 'sun', looks.map(([id, text]) => `<button type="button"
 </div>
 </header>
 <div class="lz-shell">
-<div class="lz-side"><nav class="lz-nav" aria-label="${w.main}"><a href="${up}index.html" data-lz-other="${words[other].home}"${name === 'index' ? ' aria-current="page"' : ''}>${icon('home')}<span>${w.home}</span></a><a href="${up}theme-editor.html" data-lz-other="${words[other].editor}"${name === 'theme-editor' ? ' aria-current="page"' : ''}>${icon('edit')}<span>${w.editor}</span></a><a href="${up}coverage.html" data-lz-other="${words[other].coverage}"${name === 'coverage' ? ' aria-current="page"' : ''}>${icon('chart')}<span>${w.coverage}</span></a>${guides.length ? `<h2>${w.guides}</h2>${guides.map(guide => `<a href="${up}guides/${guide.name}.html" data-lz-other="${escape(guide.title[other])}"${name === `guides/${guide.name}` ? ' aria-current="page"' : ''}><span>${escape(guide.title[lang])}</span></a>`).join('')}` : ''}${groups.map(group => `<h2>${escape(group[lang])}</h2>${group.parts.map(link).join('')}`).join('')}</nav></div>
+${menuOf({ lang, name, up, icon })}
 <main class="lz-main" id="main" tabindex="-1">${body}</main>
 </div>
 <script type="module" src="${up}../assets/site.js"></script>
@@ -223,7 +251,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
     const text = piece => (typeof piece === 'function' ? piece(lang) : piece);
     const cut = Object.keys(own).length && !samplesOf(one).includes(`export const ${one.name}: `) ? null : codeOf(samplesOf(one), one.name, lang);
     const react = own.react ? text(own.react) : one.name in plainCode ? null : cut;
-    const css = one.name === 'Colors' ? cut : null;
+    const css = own.css ? text(own.css) : one.name === 'Colors' ? cut : null;
     const html = own.html ? text(own.html) : one.name in plainCode && !css ? cut : null;
     if (!react && !html && !css && !own.serenity && !own.csharp) throw new Error(`${one.name} has no example with code in docs/library/site`);
     const { props = [], html: takesHtml = false } = components[one.name] ?? {};
@@ -270,6 +298,7 @@ ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2>
       fs.writeFileSync(path.join(out, lang, 'stage', `${one.name}.html`), stagePage({ one, lang, data }));
     }
   }
+  makePreview(out);
   types.close();
   fs.writeFileSync(path.join(out, 'pages.json'), `${JSON.stringify({ version, pages }, null, 1)}\n`);
   fs.writeFileSync(path.join(out, 'coverage.json'), `${JSON.stringify(coverage, null, 1)}\n`);
@@ -287,7 +316,7 @@ const summaryOf = ({ one, ar, en, marks }) => {
     properties: listed(false), events: listed(true), methods: en.usage.methods.map(({ name, type }) => ({ name, type })),
     variants: en.looks.filter(look => !isState(look)).map(look => look.written), states: en.looks.filter(isState).map(look => look.state),
     shows: [...new Set([...en.looks.flatMap(look => look.state ?? []), ...marks, ...(one.shows ?? [])])],
-    controls: controlsOf(en).map(control => ({ name: control.name, kind: control.kind })),
+    controls: controlsOf(en).map(control => ({ name: control.name, kind: control.kind, ...(control.start === undefined ? {} : { start: control.start }) })),
     sections: { ar: sectionsOf(ar), en: sectionsOf(en) }, omitted: en.usage.omitted.map(({ section }) => section),
     codes: Object.keys(en.codes), frame: en.frame, framework: en.framework, tests: en.tests.map(({ file, names }) => ({ file, count: names.length })),
   };

@@ -1,4 +1,7 @@
 @inject Lozema.Admin.Settings.Preferences Preferences
+@inject IPermissionService Permissions
+@inject Lozema.Modules.Hosting.ModuleRuntime Modules
+@inject IWebHostEnvironment Environment
 @{
     var look = Preferences.ShownTo(User);
     var nonce = Html.CspNonce();
@@ -35,8 +38,12 @@
 </head>
 @if (User.Identity?.IsAuthenticated == true)
 {
-<body class="lz-app" data-lz-side="@(look.MenuCollapsed ? "closed" : "open")" data-theme-choice="@ShellLook.ThemeChoice(look)">
-  <partial name="~/Host/Views/_Shell.cshtml" view-data="@(new ViewDataDictionary(ViewData) { ["Body"] = RenderBody() })" />
+    var sections = MainMenu.For(Permissions, Modules, Environment);
+    var marked = MainMenu.Marked(sections, Context.Request.PathBase + Context.Request.Path, address => Url.Content(address)!);
+    // Nothing stands beside the icons on a page that is a section by itself, so it has the full width.
+    var hasPanel = sections.Any(section => !section.IsPage && section.Pages.Contains(marked!));
+<body class="lz-app" data-lz-side="@(!hasPanel ? "none" : look.MenuCollapsed ? "closed" : "open")" data-theme-choice="@ShellLook.ThemeChoice(look)">
+  <partial name="~/Host/Views/_Shell.cshtml" view-data="@(new ViewDataDictionary(ViewData) { ["Body"] = RenderBody(), ["Sections"] = sections, ["Marked"] = marked })" />
   <script type="module" src="~/host/shell.js" asp-append-version="true"></script>
 </body>
 }

@@ -41,6 +41,30 @@ public sealed partial class ShellTests(AdminServer server)
         Assert.Equal(HttpStatusCode.OK, script.StatusCode);
     }
 
+    /// <summary>The rail has no icon without pages. The own account is open to everybody, so the settings always have some.</summary>
+    [Fact]
+    public async Task Sections_without_a_page_for_this_person_are_left_out()
+    {
+        using var browser = await server.SignedInAsync(AdminServer.WithoutRights);
+        var html = await browser.GetStringAsync(new Uri("/account/profile", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.Equal(["shell-settings"], Area().Matches(html).Select(found => found.Groups[1].Value));
+        Assert.Contains("data-lz-side=\"open\"", html, StringComparison.Ordinal);
+        using var chief = await server.SignedInAsync(AdminServer.Administrator);
+        var all = await chief.GetStringAsync(new Uri("/orders", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.Equal(["shell-tasks", "shell-sales", "shell-stock", "shell-administration", "shell-settings"], Area().Matches(all).Select(found => found.Groups[1].Value).Where(id => id != "shell-modules"));
+        // Every page stands in the menu once, whatever its section.
+        Assert.All(MainMenu.All, page => Assert.Equal(1, Regex.Count(all, $"href=\"{Regex.Escape(page.Address[1..])}\"[^>]*data-lz-other")));
+    }
+
+    /// <summary>The dashboard is a section by itself, so nothing stands beside it.</summary>
+    [Fact]
+    public async Task The_dashboard_has_the_full_width()
+    {
+        using var browser = await server.SignedInAsync(AdminServer.Administrator);
+        var html = await browser.GetStringAsync(new Uri("/dashboard", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.Contains("data-lz-side=\"none\"", html, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Someone_who_is_not_signed_in_sees_no_menu()
     {
@@ -81,8 +105,10 @@ public sealed partial class ShellTests(AdminServer server)
     [InlineData(null, "")]
     public void Initials_follow_the_rule_of_the_design(string? name, string expected) => Assert.Equal(expected, ShellLook.Initials(name));
 
-    [GeneratedRegex("<nav class=\"lz-nav\".*?<a href=\"([^\"]+)\" aria-current=\"page\"[^>]*>", RegexOptions.Singleline)]
+    [GeneratedRegex("<nav class=\"lz-areas\".*?<a (?:class=\"[^\"]*\" )?href=\"([^\"]+)\" aria-current=\"page\"[^>]*>", RegexOptions.Singleline)]
     private static partial Regex Current();
+    [GeneratedRegex("<button[^>]*data-lz-area aria-controls=\"([^\"]+)\"")]
+    private static partial Regex Area();
     [GeneratedRegex("<main[ >]")]
     private static partial Regex MainElement();
     [GeneratedRegex("<(?:script|link)[^>]*(?:src|href)=\"(/[^\"]+\\.(?:js|css)[^\"]*)\"")]

@@ -26,7 +26,7 @@
   block-size: var(--lozema-space-7);
   color: var(--lozema-text-muted);
   font-size: var(--lozema-caption-size);
-  font-weight: 400;
+  font-weight: var(--lozema-body-weight);
 }
 .lz-day {
   display: grid;

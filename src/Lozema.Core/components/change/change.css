@@ -15,7 +15,7 @@
 }
 .lz-change > :is(del, ins) {
   padding: 0 var(--lozema-space-1-5);
-  border: 1px solid var(--lozema-mark-edge);
+  border: var(--lozema-line) var(--lozema-mark-edge);
   border-radius: var(--lozema-radius-sm);
   overflow: hidden;
   text-overflow: ellipsis;

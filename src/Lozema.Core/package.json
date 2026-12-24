@@ -15,6 +15,7 @@
     ".": { "types": "./index.ts", "default": "./dist/lozema-core.js" },
     "./search": { "types": "./components/search/search.ts", "default": "./dist/lozema-search.js" },
     "./styles.css": "./dist/lozema-core.css",
+    "./layout.css": "./dist/lozema-layout.css",
     "./print.css": "./dist/lozema-print.css",
     "./rich-text.css": "./dist/lozema-rich-text.css",
     "./event-calendar.css": "./dist/lozema-event-calendar.css",

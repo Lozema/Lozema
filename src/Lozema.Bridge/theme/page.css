@@ -20,7 +20,7 @@ kbd {
 .s-Panel,
 .s-DataGrid,
 .card {
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-lg);
   background: var(--lozema-bg-surface);
   box-shadow: var(--lozema-shadow-card);
@@ -50,7 +50,7 @@ kbd {
 .badge {
   border-radius: var(--lozema-radius-full);
   font-size: var(--lozema-micro-size);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .drag-helper {
   border-radius: var(--lozema-radius-md);

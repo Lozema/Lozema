@@ -3,7 +3,7 @@
   direction: inherit;
   inline-size: auto;
   padding: var(--lozema-space-2);
-  border: 1px solid var(--lozema-border-menu);
+  border: var(--lozema-line) var(--lozema-border-menu);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-menu);
   color: var(--lozema-text-primary);
@@ -46,7 +46,7 @@
   border-radius: var(--lozema-radius-sm);
   background: transparent;
   color: inherit;
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
   background: var(--lozema-bg-menu);
@@ -57,7 +57,7 @@
   background: var(--lozema-bg-hover);
 }
 .flatpickr-calendar :is(select, input):focus-visible {
-  outline: 2px solid var(--lozema-border-focus);
+  outline: var(--lozema-focus-width) solid var(--lozema-border-focus);
   outline-offset: -2px;
 }
 .flatpickr-months :is(.flatpickr-prev-month, .flatpickr-next-month) {
@@ -84,14 +84,14 @@
 span.flatpickr-weekday {
   color: var(--lozema-text-muted);
   font-size: var(--lozema-caption-size);
-  font-weight: 400;
+  font-weight: var(--lozema-body-weight);
 }
 .flatpickr-day {
   max-inline-size: none;
-  block-size: 2.25rem;
+  block-size: var(--lozema-space-9);
   border-radius: var(--lozema-radius-md);
   color: inherit;
-  line-height: 2.125rem;
+  line-height: calc(var(--lozema-space-9) - 2px);
 }
 .flatpickr-day:is(.today, .today:hover, .today:focus) {
   border-color: var(--lozema-text-muted);
@@ -121,7 +121,7 @@ span.flatpickr-weekday {
 /* Hours stand before minutes in every language. */
 .flatpickr-calendar.hasTime .flatpickr-time {
   direction: ltr;
-  border-block-start: 1px solid var(--lozema-border-subtle);
+  border-block-start: var(--lozema-line) var(--lozema-border-subtle);
 }
 .flatpickr-time :is(input, .flatpickr-time-separator, .flatpickr-am-pm) {
   min-block-size: 0;

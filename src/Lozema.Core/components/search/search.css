@@ -8,7 +8,7 @@
   gap: var(--lozema-space-1);
   padding: var(--lozema-space-1) var(--lozema-space-2);
   border: 0;
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: 0;
   background: none;
 }

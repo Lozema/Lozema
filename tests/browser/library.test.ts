@@ -45,6 +45,9 @@ interface Page {
 let read: Page[] | undefined;
 const pages = () => (read ??= (JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/library/dist/site/pages.json'), 'utf8')) as { pages: Page[] }).pages);
 
+/** The copies of an example, one in each theme. An example may have a part with a theme of its own inside, which is no copy. */
+const COPIES = '.site-themes [data-lz-theme]:not(.site-themes [data-lz-theme] *)';
+
 test('no component is without a page', () => {
   const components = ['index.ts', 'content/content.ts', 'charts/charts.ts', 'advanced-forms/advanced-forms.ts'].flatMap(file =>
     [...fs.readFileSync(path.join(ROOT, 'src/Lozema.React', file), 'utf8').matchAll(/^export \{ (.*) \} from/gm)].flatMap(line => line[1]!.split(', ').map(name => name.split(' as ').at(-1)!)).filter(name => /^[A-Z]/.test(name)));
@@ -118,8 +121,8 @@ test('pages.json tells what each page has, and claims only entries of the invent
 /** Pages that show no component. */
 const isList = (name: string) => name === 'index' || name === 'coverage';
 
-/* The pages are many by now. In groups they are opened beside each other. */
-const GROUPS = Array.from({ length: 12 }, (_, group) => group);
+/* The pages are many by now. In groups they are opened beside each other, each small enough to end in time on a slow machine. */
+const GROUPS = Array.from({ length: 24 }, (_, group) => group);
 
 describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => {
   describe.concurrent.each(GROUPS)('pages %#', group => {
@@ -154,9 +157,9 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
           if (drawn.looks !== said.variants.length + said.states.length) found.push(`shows ${drawn.looks} variants and states, not ${said.variants.length + said.states.length}`);
           /* A frame has its marks in a document of its own. */
           if (!said.frame && !said.framework && JSON.stringify([...new Set(drawn.shows)].toSorted()) !== JSON.stringify(said.shows.toSorted())) found.push(`shows the states ${drawn.shows.join(' ')}, not ${said.shows.join(' ')}`);
-          const inThemes = await page.locator('.site-themes [data-lz-theme]').evaluateAll(all => all.map(one => (one as HTMLElement).dataset.lzTheme!));
+          const inThemes = await page.locator(COPIES).evaluateAll(all => all.map(one => (one as HTMLElement).dataset.lzTheme!));
           if (!said.frame && !said.framework && inThemes.toSorted().join() !== [...pageChecks.themes, 'contrast'].toSorted().join()) found.push(`themes: ${inThemes.join(', ')}`);
-          const counts = await page.evaluate(() => [document.querySelectorAll('.site-themes [data-lz-theme]').length, document.querySelectorAll('.site-themes [data-lz-theme] > *').length >= 7, document.querySelector('.site-code')!.textContent!.length > 20, document.querySelectorAll('[aria-labelledby="tests"] li').length > 0]);
+          const counts = await page.evaluate(copies => [document.querySelectorAll(copies).length, [...document.querySelectorAll(copies)].every(one => one.childElementCount > 0), document.querySelector('.site-code')!.textContent!.length > 20, document.querySelectorAll('[aria-labelledby="tests"] li').length > 0], COPIES);
           /* A whole page is not copied into seven themes; its playground has them. */
           if (said.frame || said.framework) counts.splice(0, 2, 7, true);
           if (JSON.stringify(counts) !== '[7,true,true,true]') found.push(`parts of the page: ${JSON.stringify(counts)}`);
@@ -275,8 +278,24 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     expect(await html.evaluate(() => window.innerWidth)).toBe(500);
     await press('إعادة', 'Redo');
     await within.poll(() => button.textContent()).toContain('XYZ');
-    await press('ملء الشاشة', 'Full screen');
-    await page.waitForFunction(() => document.fullscreenElement?.className === 'site-frame');
+    /* Firefox gives the full screen only to the window that has the focus, and the other tests open windows at the same time. */
+    const fills = () => page.evaluate(() => document.fullscreenElement?.className);
+    await within.poll(async () => {
+      if (await fills()) return fills();
+      await page.bringToFront();
+      await press('ملء الشاشة', 'Full screen');
+      return fills();
+    }, { timeout: 30_000 }).toBe('site-frame');
+    await page.close();
+  });
+
+  test('says so when the browser refuses the full screen', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    await page.goto(`${server.url}/${lang}/Button.html`);
+    const play = page.locator('[aria-labelledby="try"]');
+    await page.evaluate(() => { Element.prototype.requestFullscreen = () => Promise.reject(new TypeError('denied')); });
+    await play.getByRole('button', { name: lang === 'ar' ? 'ملء الشاشة' : 'Full screen', exact: true }).click();
+    await within.poll(() => play.getByText(lang === 'ar' ? 'رفض المتصفح' : 'The browser refused').isVisible()).toBe(true);
     await page.close();
   });
 

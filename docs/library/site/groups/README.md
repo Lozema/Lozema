@@ -55,7 +55,7 @@ Where an example shows a state, `data-shows="busy"` stands on the element around
 
 ## code.mjs
 
-`export const code = { SideMenu: { html: lang => '…', csharp: '…', serenity: '…', react: '…' } }`. Each is a text or a function of the language.
+`export const code = { SideMenu: { html: lang => '…', csharp: '…', serenity: '…', react: '…', css: '…' } }`. Each is a text or a function of the language.
 
 ## usage.mjs
 

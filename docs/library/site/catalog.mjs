@@ -13,7 +13,6 @@ const own = [
     part('LozemaProvider', 'لغة الصفحة', 'Language of the page', 'يخبر كل المكونات بلغة القارئ وأرقامه وتقويمه.', 'Tells every component the language, digits and calendar of the reader.'),
   ] },
   { id: 'frame', icon: 'panel', from: '@lozema/core', ar: 'إطار الصفحة', en: 'Page frame', tests: ['shell', 'search'], parts: [
-    part('AppShell', 'إطار التطبيق', 'App frame', 'الشريط العلوي والقائمة الجانبية والمحتوى. تعمل من HTML بلا React.', 'Header, side menu and content. Works from plain HTML, without React.'),
     part('QuickSearch', 'البحث السريع', 'Quick search', 'يجد الصفحات والأوامر والسجلات بالعربية والإنجليزية.', 'Finds pages, commands and records in Arabic and English.'),
   ] },
   { id: 'pages', icon: 'file', from: '@lozema/react', ar: 'رأس الصفحة والتبويبات', en: 'Page head and tabs', tests: ['tabs'], parts: [
