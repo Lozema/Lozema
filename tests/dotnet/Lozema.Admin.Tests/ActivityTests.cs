@@ -110,7 +110,7 @@ public sealed class ActivityTests(AdminServer server)
         Assert.True(answer.StatusCode == HttpStatusCode.OK, await answer.Content.ReadAsStringAsync());
     }
 
-    private static async Task<HttpStatusCode> HomeAsync(HttpClient browser) => (await GetAsync(browser, "/")).Status;
+    private static async Task<HttpStatusCode> HomeAsync(HttpClient browser) => (await GetAsync(browser, "/account/profile")).Status;
 
     private static async Task<(HttpStatusCode Status, string Page)> GetAsync(HttpClient browser, string path)
     {

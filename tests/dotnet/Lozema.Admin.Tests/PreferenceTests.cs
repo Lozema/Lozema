@@ -113,16 +113,16 @@ public sealed partial class PreferenceTests(AdminServer server)
                 design, StringComparison.Ordinal);
     }
 
-    /// <summary>Whoever reviews the application must be able to trust the list on the first page.</summary>
+    /// <summary>Whoever reviews the application must be able to trust the list on this page.</summary>
     [Fact]
     public async Task The_state_of_every_module_is_what_the_page_says()
     {
         using var browser = await server.SignedInAsync(AdminServer.Administrator);
-        var home = WebUtility.HtmlDecode(await browser.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken));
+        var states = WebUtility.HtmlDecode(await browser.GetStringAsync(new Uri(ModuleStates.Address, UriKind.Relative), TestContext.Current.CancellationToken));
         var texts = server.Services.GetRequiredService<ILocalTextRegistry>();
         foreach (var module in ModuleStates.All)
         {
-            Assert.Contains($"<strong>{texts.TryGet("ar", module.Name.Key, false)}</strong>", home, StringComparison.Ordinal);
+            Assert.Contains($"<strong>{texts.TryGet("ar", module.Name.Key, false)}</strong>", states, StringComparison.Ordinal);
             Assert.Equal(module.State == ModuleState.Unavailable, module.Address is null);
             Assert.True(module.State == ModuleState.Ready || module.Note is not null, $"{module.Name.Key} does not say what is missing");
             if (module.Address is null)
@@ -134,7 +134,7 @@ public sealed partial class PreferenceTests(AdminServer server)
 
     private static async Task<string> ShownAsync(HttpClient browser)
     {
-        var root = Root().Match(await browser.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken));
+        var root = Root().Match(await browser.GetStringAsync(new Uri("/account/profile", UriKind.Relative), TestContext.Current.CancellationToken));
         Assert.True(root.Success);
         return $"{root.Groups[1].Value} {root.Groups[2].Value} {root.Groups[3].Value}";
     }

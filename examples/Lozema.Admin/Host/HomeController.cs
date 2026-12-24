@@ -1,12 +1,21 @@
+using Lozema.Admin.Settings;
+using Lozema.Modules.Hosting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Host;
 
-/// <summary>Shows who is signed in and the state of every module. The page of the dashboard (AD-04.1) takes its place later.</summary>
-[Authorize]
-public sealed class HomeController : Controller
+/// <summary>Where people arrive after they sign in, and the page with the state of every module.</summary>
+public sealed class HomeController(IPermissionService permissions, ITextLocalizer texts, ModuleRuntime modules, IWebHostEnvironment environment) : Controller
 {
-    [HttpGet("~/")]
-    public IActionResult Index() => View("~/Host/Views/Home.cshtml");
+    /// <summary>
+    /// Leads to the first page of the menu that the person may open. That is the dashboard for everyone who sees orders or products.
+    /// The pages of the own account are open to everybody, so there always is one.
+    /// </summary>
+    [Authorize, HttpGet("~/")]
+    public IActionResult Index() =>
+        LocalRedirect(MainMenu.For(permissions, texts, modules, environment).SelectMany(group => group).First(page => !ComponentLibrary.Has(page)).Address);
+
+    [PageAuthorize(SettingsPermissions.System), HttpGet(ModuleStates.Address)]
+    public IActionResult States() => View("~/Host/Views/ModuleStates.cshtml");
 }

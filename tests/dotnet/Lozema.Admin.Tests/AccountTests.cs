@@ -15,7 +15,7 @@ namespace Lozema.Admin.Tests;
 public sealed partial class AccountTests(AdminServer server)
 {
     private const string NewPassword = "Another-Pass-4821";
-    private static readonly Uri Home = new("/", UriKind.Relative);
+    private static readonly Uri Home = new("/account/profile", UriKind.Relative);
 
     [Fact]
     public async Task The_session_cookie_is_closed_to_scripts_other_sites_and_plain_requests()

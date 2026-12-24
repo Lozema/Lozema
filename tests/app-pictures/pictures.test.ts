@@ -101,9 +101,10 @@ const faults = (page: Page, whole: boolean) => page.evaluate(async all => {
   ];
 }, whole);
 
+/* The library beside the application has pictures of its own, see tests/visual/. */
 test.runIf(MEASURE)('every page of the menu has its pictures', async () => {
   const page = await open(browser, 'app-en', '/');
-  const menu = await page.$$eval('.lz-side a[href]', links => links.map(link => new URL((link as HTMLAnchorElement).href).pathname));
+  const menu = await page.$$eval('.lz-side a[href]:not([href^="/library/"])', links => links.map(link => new URL((link as HTMLAnchorElement).href).pathname));
   await page.context().close();
   expect(menu.length).toBeGreaterThan(10);
   expect(menu.filter(address => !SCENES.some(scene => scene.address === address))).toEqual([]);

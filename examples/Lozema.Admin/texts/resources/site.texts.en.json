@@ -624,9 +624,12 @@
       "ShowPassword": "Show"
     },
     "Host": {
-      "Home": "Home",
-      "SignedInAs": "Signed in as:",
       "OnThisPage": "{0} on this page"
+    },
+    "Library": {
+      "Section": "Design system",
+      "Components": "Component library",
+      "ThemeEditor": "Theme editor"
     },
     "SecondFactor": {
       "Title": "Two-step sign-in",

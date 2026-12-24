@@ -34,6 +34,8 @@ public sealed record ModuleEntry(LocalText Name, ModuleState State, string? Addr
 [NestedLocalTexts(Prefix = "Site.Modules.")]
 public static class ModuleStates
 {
+    public const string Address = "/module-states";
+
     public static readonly LocalText Title = "حالة الوحدات";
     public static readonly LocalText Help = "هذا هو التطبيق الحقيقي وهو قيد البناء، والبيانات فيه خيالية.";
     public static readonly LocalText Ready = "جاهزة";
