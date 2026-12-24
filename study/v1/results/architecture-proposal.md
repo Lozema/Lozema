@@ -138,6 +138,13 @@ Core and React can be used in projects without Serenity. Dependencies point one 
 - **Kept by a check:** `tests/boundary/boundary.mjs` refuses private projects, old repository names and hosts that nobody approved.
 - **Status:** the public side of all three works and is tested with receivers and publishers of the tests. The private side does not exist yet.
 
+### ADR-17 Task management in the core
+- **Decided by the owner, 2026-12-24:** task management is a free part of the core, in this repository, without a license, a paid part or a service outside.
+- **Form:** it stands beside the other modules of the application, `Modules/Tasks`, and is not a package of the module kit, because every installation has it and other pages show it. One class decides who sees a task and one class writes tasks, for pages, rules and jobs alike. Other modules take part through two contracts: a provider that makes their records known, and a listener that is told about each change and can refuse it. Statuses are free in each workflow and have one of eight fixed meanings, which reports count. Teams are new and belong to the whole application.
+- **Not chosen:** a package of the module kit, whose modules pass only data and can be missing; a service of its own, which would need a second sign-in; a ready component for the Gantt chart, because the good ones are sold.
+- **Kept by a check:** tests ask every service as a person without the right, of another company, and with a private task. Architecture, contracts and backlog: `docs/tasks/`.
+- **Status:** tables, rights and services work on PostgreSQL. The pages follow.
+
 ## Data
 
 - Every table has an ID, created and changed times in UTC, and the user who did it.

@@ -22,6 +22,7 @@ Rules between the two:
 | Step | What | State |
 | --- | --- | --- |
 | 1 | The 54 build tasks, and the module system in the public core | In progress |
+| 1a | Task management in the public core, [tasks/README.md](tasks/README.md) | In progress, beside step 1 |
 | 2 | One review by the owner: application, component library and theme editor | After step 1 |
 | 3 | The Design Freeze, `main` and the first release | Only with the owner's own words |
 | 4 | The private repository: its structure, then one pipeline for each part | Can begin as soon as the repository exists, beside steps 1 and 2 |

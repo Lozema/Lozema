@@ -92,6 +92,10 @@ The optional usage report of the core belongs to the same order: off until an ad
 
 Commercial modules and the owner's console never enter this repository. They are built in the private repository `Lozema-Enterprise`, which exists since 2026-12-23, see [ROADMAP.md](ROADMAP.md).
 
+## Task management
+
+Ordered by the owner on 2026-12-24, a free part of the core, beside the 54 tasks and not counted among them. Phases TM-00 to TM-20, their states and the critical path: [tasks/README.md](tasks/README.md). Tables, rights and services exist (TM-01, TM-02); there is no page yet.
+
 ## Not real yet
 
 - The preview in `study/v1/haly-theme` is a prototype: its data, permissions, uploads and saving are simulated.
