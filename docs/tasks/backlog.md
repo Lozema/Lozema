@@ -287,7 +287,7 @@ Menu group "Task Management", the typed client of the services, and the small pa
   - No page grows over 102,400 bytes of scripts
 - **Source:** `examples/Lozema.Admin/Host/MainMenu.cs`, `examples/Lozema.Admin/Modules/Tasks/client.ts`, `examples/Lozema.Admin/Modules/Tasks/parts.tsx`
 - **Tests:** `tests/app/tasks-mine.test.ts`, `pnpm check:size`
-- **Pull request:** none yet
+- **Pull request:** [#182](https://github.com/ornev-tech/Lozema/pull/182)
 - **Evidence:** Heaviest page 102,279 bytes, 2026-12-24
 - **Limits:** none known
 
@@ -304,7 +304,7 @@ A button in the header, a key and a command open one small form over the page th
   - It loads only when it is opened
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Quick/`
 - **Tests:** `tests/app/tasks-mine.test.ts`, `tests/dotnet/Lozema.Admin.Tests/TaskMarkTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#182](https://github.com/ornev-tech/Lozema/pull/182)
 - **Evidence:** `tasks-mine.test.ts`: 5 tests in Chromium, 2026-12-24
 - **Limits:** Opened from lists, boards, the calendar and business records when those pages are built
 
@@ -320,7 +320,7 @@ The fifteen views of the order, with sections that fold, own order and several a
   - A private task is marked as private
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Mine/`
 - **Tests:** `tests/app/tasks-mine.test.ts`, `tests/dotnet/Lozema.Admin.Tests/TaskMarkTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#182](https://github.com/ornev-tech/Lozema/pull/182)
 - **Evidence:** `tasks-mine.test.ts`: 5 tests in Chromium, 2026-12-24
 - **Limits:** "Waiting for my approval" fills with TM-14, snoozing with TM-10; The own order is changed by the menu and Alt with the arrow keys, not by dragging; Saved views come with TM-06
 
@@ -335,7 +335,7 @@ Favorites, own order, last seen and muted, for each person.
   - A mark of a task that is no longer visible shows nothing
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Marks/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskMarkTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#182](https://github.com/ornev-tech/Lozema/pull/182)
 - **Evidence:** `TaskMarkTests.cs`: 3 tests on PostgreSQL 18, 2026-12-24
 - **Limits:** none known
 
@@ -349,7 +349,7 @@ What is due, what is new and how projects stand, for the person who looks.
   - Each number opens the list it counts, with the same number
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Overview/`
 - **Tests:** `tests/app/tasks-overview.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#182](https://github.com/ornev-tech/Lozema/pull/182)
 - **Evidence:** `tasks-overview.test.ts`: every number equals the rows of its list, 2026-12-24
 - **Limits:** The names of projects become links when the pages of projects exist (TM-03)
 
@@ -369,7 +369,7 @@ The task opens in a panel at the side, can be read and edited there, and the lis
   - Escape closes the inner thing first and the focus returns to the row
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Page/`
 - **Tests:** `tests/app/task-page.test.ts`, `tests/dotnet/Lozema.Admin.Tests/TaskChoiceTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#182](https://github.com/ornev-tech/Lozema/pull/182)
 - **Evidence:** `task-page.test.ts`: 4 tests in Chromium, 2026-12-24
 - **Limits:** none known
 
@@ -385,7 +385,7 @@ Page of one task with tabs for overview, subtasks, checklist, comments, files, d
   - A summary of errors leads to each wrong field
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Page/`
 - **Tests:** `tests/app/task-page.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#182](https://github.com/ornev-tech/Lozema/pull/182)
 - **Evidence:** `task-page.test.ts`: 4 tests in Chromium, 2026-12-24
 - **Limits:** The tabs for subtasks, checklist, comments, files, dependencies, time and approvals come with their phases
 
@@ -399,7 +399,7 @@ A small card for a number such as T-1042, opened by pointer and keyboard.
   - A task that the reader may not see gives nothing but the number
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Page/`
 - **Tests:** `tests/app/tasks-overview.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#182](https://github.com/ornev-tech/Lozema/pull/182)
 - **Evidence:** `tasks-overview.test.ts`: by pointer and keyboard, and nothing but the number of a hidden task, 2026-12-24
 - **Limits:** Not by touch, where a press opens the task
 
@@ -414,7 +414,7 @@ Editor of the component library for the description, cleaned by the server.
   - Direction follows the words of each paragraph
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Page/`
 - **Tests:** `tests/app/task-page.test.ts`, `tests/dotnet/Lozema.Admin.Tests/TaskTests.cs`
-- **Pull request:** none yet
+- **Pull request:** [#182](https://github.com/ornev-tech/Lozema/pull/182)
 - **Evidence:** Cleaned before it is stored, see `TaskTests.cs`
 - **Limits:** none known
 
@@ -428,7 +428,7 @@ History of the task in words, in pages.
   - Every kind of event has a sentence in both languages
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Page/`
 - **Tests:** `tests/app/task-page.test.ts`
-- **Pull request:** none yet
+- **Pull request:** [#182](https://github.com/ornev-tech/Lozema/pull/182)
 - **Evidence:** none yet
 - **Limits:** Kinds of events of later phases bring their sentences with them
 

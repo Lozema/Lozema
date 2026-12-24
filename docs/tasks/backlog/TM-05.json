@@ -33,7 +33,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        182
+      ],
       "evidence": [
         "`task-page.test.ts`: 4 tests in Chromium, 2026-12-24"
       ],
@@ -68,7 +70,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        182
+      ],
       "evidence": [
         "`task-page.test.ts`: 4 tests in Chromium, 2026-12-24"
       ],
@@ -103,7 +107,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        182
+      ],
       "evidence": [
         "`tasks-overview.test.ts`: by pointer and keyboard, and nothing but the number of a hidden task, 2026-12-24"
       ],
@@ -141,7 +147,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        182
+      ],
       "evidence": [
         "Cleaned before it is stored, see `TaskTests.cs`"
       ],
@@ -175,7 +183,9 @@
         "staging": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        182
+      ],
       "evidence": [],
       "limitations": [
         "Kinds of events of later phases bring their sentences with them"

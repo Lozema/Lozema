@@ -33,16 +33,16 @@
 | TM-03.2 Project page | · | · | · | · | · | · | · | · | · |  |
 | TM-03.3 Copy, archive and restore a project | · | · | · | · | · | · | · | · | · |  |
 | TM-03.4 Team pages | · | · | · | · | · | · | · | · | · |  |
-| TM-04.1 Menu, client and shared parts | ✓ | ✓ | – | – | ✓ | · | · | · | yes |  |
-| TM-04.2 Quick creation from everywhere | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
-| TM-04.3 My tasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
-| TM-04.4 Personal marks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
-| TM-04.5 Overview page | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes |  |
-| TM-05.1 Panel beside the list | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
-| TM-05.2 Full page, tabbed and classic | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
-| TM-05.3 Preview beside a link | ✓ | ✓ | – | – | ✓ | · | · | · | yes |  |
-| TM-05.4 Formatted description | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
-| TM-05.5 Activity | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes |  |
+| TM-04.1 Menu, client and shared parts | ✓ | ✓ | – | – | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
+| TM-04.2 Quick creation from everywhere | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
+| TM-04.3 My tasks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
+| TM-04.4 Personal marks | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
+| TM-04.5 Overview page | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
+| TM-05.1 Panel beside the list | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
+| TM-05.2 Full page, tabbed and classic | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
+| TM-05.3 Preview beside a link | ✓ | ✓ | – | – | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
+| TM-05.4 Formatted description | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
+| TM-05.5 Activity | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | yes | [#182](https://github.com/ornev-tech/Lozema/pull/182) |
 | TM-06.1 List of all tasks | · | · | · | · | · | · | · | · | · |  |
 | TM-06.2 Change in the row and several at once | · | · | · | · | · | · | · | · | · |  |
 | TM-06.3 Search expressions | · | · | · | · | · | · | · | · | · |  |
