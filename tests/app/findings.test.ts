@@ -198,7 +198,7 @@ describe.each(LANGUAGES)('%s', lang => {
     expect([gear.y >= arrows.y + arrows.height, gear.y + gear.height <= 720]).toEqual([true, true]);
     await page.locator('[aria-controls="shell-settings"]').click();
     const links = page.locator('dialog.lz-drawer').getByRole('link').filter({ visible: true });
-    expect(await links.evaluateAll(all => all.filter(a => a.closest('.lz-nav')).map(a => a.getAttribute('href')))).toEqual(['/settings', '/settings/company', '/texts', '/settings/mail', '/settings/customer-notices', '/account/profile', '/account/notices', '/account/appearance', '/account/sessions', '/account/second-factor', '/account/password']);
+    expect(await links.evaluateAll(all => all.filter(a => a.closest('.lz-nav')).map(a => a.getAttribute('href')))).toEqual(['/settings', '/settings/company', '/texts', '/settings/mail', '/settings/customer-notices', '/account/profile', '/account/notices', '/account/notices/tasks', '/account/appearance', '/account/sessions', '/account/second-factor', '/account/password']);
     expect(Math.round((await boxOf(page, '#main')).width)).toBe(1280 - 46);
     await page.keyboard.press('Escape');
     await page.context().close();

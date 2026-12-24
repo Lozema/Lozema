@@ -1,30 +1,33 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
-import { call, open, settled, sql } from './app.ts';
+import { call, newPerson, open, settled, sql } from './app.ts';
 import { check } from './check.ts';
 
 /* TM-17.2: a report with its filters, its picture, the tasks behind a number, and its file. */
 let browser: Browser;
-beforeAll(async () => { browser = await launch(); });
+beforeAll(async () => { newPerson('own-reports', 'هناء'); browser = await launch(); });
 afterAll(async () => { await browser.close(); });
 
 const errorsOf = (page: Page) => { const errors: string[] = []; page.on('pageerror', error => errors.push(error.message)); return errors; };
 const wide = { width: 1280, height: 900 };
 const add = async (page: Page, Entity: object) => (await call<{ TaskId: number }>(page, 'Tasks/Task/Create', { RequestId: crypto.randomUUID(), Entity })).TaskId;
-const project = async (page: Page, Code: string, Name: string) => (await call<{ ProjectId: number }>(page, 'Tasks/Project/Create', { RequestId: crypto.randomUUID(), Entity: { Name, Code, Visibility: 'private' } })).ProjectId;
+const project = async (page: Page, Code: string, Name: string, Members: object[] = []) => (await call<{ ProjectId: number }>(page, 'Tasks/Project/Create', { RequestId: crypto.randomUUID(), Entity: { Name, Code, Visibility: 'private', Members } })).ProjectId;
 const doneStatus = () => sql<number>(`SELECT s."StatusId" FROM "TaskStatuses" s JOIN "TaskWorkflows" w USING ("WorkflowId") WHERE w."IsDefault" AND s."Category" = 'done'`);
 
 test('a report counts, opens the tasks behind a number, and gives the same as a file', async () => {
   const page = await open(browser, 'app-ar', '/tasks/projects');
   const errors = errorsOf(page);
-  const [one, two] = [await project(page, 'REP1', 'تقرير أ'), await project(page, 'REP2', 'تقرير ب')];
+  /* The other tests add projects at the same time, and a chart with too many columns is left out. So the report is about the tasks of one person. */
+  const AssigneeId = sql<number>(`SELECT "UserId" FROM "Users" WHERE "Username" = 'own-reports'`);
+  const members = [{ UserId: AssigneeId, Role: 'member' }];
+  const [one, two] = [await project(page, 'REP1', 'تقرير أ', members), await project(page, 'REP2', 'تقرير ب', members)];
   const StatusId = doneStatus();
-  await add(page, { Title: 'منجزة في المشروع أ', ProjectId: one, StatusId });
-  await add(page, { Title: 'مفتوحة في المشروع أ', ProjectId: one, Priority: 'high' });
-  await add(page, { Title: 'مفتوحة في المشروع ب', ProjectId: two });
+  await add(page, { Title: 'منجزة في المشروع أ', ProjectId: one, StatusId, AssigneeId });
+  await add(page, { Title: 'مفتوحة في المشروع أ', ProjectId: one, Priority: 'high', AssigneeId });
+  await add(page, { Title: 'مفتوحة في المشروع ب', ProjectId: two, AssigneeId });
   await page.setViewportSize(wide);
-  await page.goto('/tasks/reports?by=project');
+  await page.goto(`/tasks/reports?by=project&person=${AssigneeId}`);
   const row = page.locator(`tr[data-row="${one}"]`);
   await row.waitFor();
   /* Added, completed and the share: one of two. */
