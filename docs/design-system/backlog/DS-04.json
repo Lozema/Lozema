@@ -59,15 +59,21 @@
         "Breadcrumbs, table of contents and a link to each section"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "evidence": [
+        "docs/library/site/areas.mjs",
+        "docs/library/site/overview.mjs",
+        "tests/browser/library-sections.test.ts"
+      ],
+      "left": [
+        "The rail of the side menu shows one icon for each group and not yet one for each area"
+      ]
     },
     {
       "id": "DS-04.4",

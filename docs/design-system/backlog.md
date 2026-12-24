@@ -8,8 +8,8 @@ Ordered by the owner on 2026-12-24. 78 tasks in 23 phases, apart from the 54 bui
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 50 | 78 |
-| Tested | 46 | 74 |
+| Implemented | 51 | 78 |
+| Tested | 47 | 74 |
 | Merged | 0 | 78 |
 | On staging | 0 | 63 |
 | Verified on staging | 0 | 63 |
@@ -67,9 +67,10 @@ Stream: Library site. Waits for: DS-01.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-04.1** Folder format for groups of pages | A group is found without a change in a shared file<br>A sample may be React, plain HTML or a widget of the framework | ✓ | ✓ | · | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 | **DS-04.2** Machine-readable list of all pages | pages.json names properties, events, states, sections and tests of each page | ✓ | ✓ | · | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-04.3** Sections of the site beside the components | Every section of the order has a page, in both languages<br>Breadcrumbs, table of contents and a link to each section | · | · | · | · | · | – |
+| **DS-04.3** Sections of the site beside the components | Every section of the order has a page, in both languages<br>Breadcrumbs, table of contents and a link to each section | ✓ | ✓ | · | · | · | – |
 | **DS-04.4** The 30 parts of a component page | Each part is there or its absence is explained | ✓ | ✓ | · | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 
+- DS-04.3: The rail of the side menu shows one icon for each group and not yet one for each area.
 - DS-04.4: Framework and C# examples exist for the pages of DS-09 and DS-13 and for no single component.
 
 ## DS-05 Universal Playground

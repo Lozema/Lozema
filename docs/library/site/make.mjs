@@ -4,12 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openTypes } from './api.mjs';
+import { areaFile, areaOf, areas } from './areas.mjs';
 import { makePreview } from '../../theme-editor/make-preview.mjs';
 import { coverageOf } from './completeness/coverage.mjs';
 import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
 import { stateNames, states as ownStates } from './states.mjs';
 import { covers, otherNames } from './names.mjs';
+import { changesIn, crumbs, overviewOf, tools } from './overview.mjs';
 import { propWords } from './props.mjs';
 import { folders, joined } from './read-groups.mjs';
 import { sectionNames, sectionsOf } from './sections.mjs';
@@ -107,7 +109,7 @@ export const usageOf = (name, lang, weight = '') => {
     anatomy: anatomy.map(([part, ...both]) => ({ name: part, words: both[at] })),
     responsive: responsive?.[at] ?? '', performance: [performance?.[at], weight].filter(Boolean).join(' '),
     right: right.map(both => both[at]), wrong: wrong.map(both => both[at]), limits: limits.map(both => both[at]),
-    changes: changes.map(([version, ...both]) => ({ version, words: both[at] })),
+    changes: changes.map(([since, ...both]) => ({ version: since === 'next' ? ['لم يصدر بعد', 'Not released'][at] : since, words: both[at] })),
     methods: methods.map(([method, type, ...both]) => ({ name: method, type, words: both[at] })),
     omitted: Object.entries(changes.length ? omit : { ...omit, changes: unchanged }).map(([section, both]) => ({ section, title: sectionNames[section][at], words: both[at] })),
   };
@@ -134,6 +136,12 @@ const words = {
 /* The guides are written in docs/guides and read by guides/guides.mjs. */
 const guidesFile = new URL('./guides/guides.mjs', import.meta.url);
 const guides = fs.existsSync(guidesFile) ? (await (await import(guidesFile.href)).readGuides()).toSorted((a, b) => a.order - b.order) : [];
+
+const guideArea = name => {
+  const found = areas.find(one => one.guides.includes(name));
+  if (!found) throw new Error(`The guide ${name} stands in no area of docs/library/site/areas.mjs`);
+  return found;
+};
 
 const page = ({ lang, name, title, body, icon }) => {
   /* A guide stands one folder deeper. */
@@ -263,7 +271,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
     const all = tag?.children && !props.some(prop => prop.name === 'children') ? [{ name: 'children', type: 'ReactNode', kind: 'node', required: true, doc: '' }, ...props] : props;
     const at = lang === 'ar' ? 0 : 1;
     const data = {
-      name: one.name, title: one[lang], use: one.use[lang], group: one.group[lang], from: one.group.from, id: otherNames[one.name][0], version, status: one.status ?? 'preview', html: takesHtml, tall: tall.has(one.name),
+      name: one.name, title: one[lang], use: one.use[lang], group: one.group[lang], area: { text: areaOf(one.group)[lang], href: `${areaFile(areaOf(one.group).id)}.html` }, from: one.group.from, id: otherNames[one.name][0], version, status: one.status ?? 'preview', html: takesHtml, tall: tall.has(one.name),
       codes: Object.fromEntries(Object.entries({ react, html, css, serenity: text(own.serenity), csharp: text(own.csharp) }).filter(([, piece]) => piece)),
       frame: one.frame ?? false, framework: one.framework ?? false, permissions: one.permissions?.[at] ?? '', uses: (one.uses ?? []).map(name => titled(name, lang)), usage: usageOf(one.name, lang, weights.has(one.name) ? weightText(weights.get(one.name), lang) : ''),
       ...(one.controls ? { controls: one.controls.map(control => ({ type: control.kind, required: false, ...control, words: control.words[at] })) } : {}),
@@ -306,14 +314,14 @@ export const makeSite = async ({ root, bundle, framework }) => {
     const w = words[lang];
     fs.mkdirSync(path.join(out, lang, 'stage'), { recursive: true });
     const write = (name, title, body) => fs.writeFileSync(path.join(out, lang, `${name}.html`), page({ lang, name, title, body, icon: iconMarkup }));
-    write('index', w.title, `<h1>${w.title}</h1><p>${w.intro}</p><p class="lz-muted">${w.status} ${w.count}: <bdi class="lz-num">${parts.length}</bdi></p>
-${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2><ul class="site-parts">${group.parts.map(one => `<li class="lz-card"><h3><a href="${one.name}.html">${escape(one[lang])}</a></h3><p>${escape(one.use[lang])}</p></li>`).join('')}</ul></section>`).join('\n')}`);
+    const known = report.map(({ one, seen, [lang]: data }, at) => ({ name: one.name, title: one[lang], group: one.group[lang], status: data.status, version: data.version, ids: pages[at].ids, states: new Set([...pages[at].shows, ...seen.map(({ id }) => id)]).size, tests: data.tests.reduce((sum, { names }) => sum + names.length, 0), playable: sectionsOf(data).includes('try') }));
+    for (const [file, title, body] of overviewOf({ lang, icon: iconMarkup, groups, guides, found: known, changes: changesIn(root, lang), status: w.status })) write(file, file === 'index' ? w.title : `${title} - ${w.title}`, body);
     write('theme-editor', `${w.editor} - ${w.title}`, '<div data-theme-editor></div><noscript>JavaScript</noscript>');
     write('coverage', `${w.coverage} - ${w.title}`, `<div data-coverage></div><script type="application/json">${JSON.stringify(coverage).replaceAll('<', '\\u003c')}</script><noscript>JavaScript</noscript>`);
     if (guides.length) fs.mkdirSync(path.join(out, lang, 'guides'), { recursive: true });
     for (const guide of guides) {
       const list = guide.headings[lang].filter(({ level }) => level === 2);
-      write(`guides/${guide.name}`, `${guide.title[lang]} - ${w.title}`, `<h1>${escape(guide.title[lang])}</h1><p class="lz-muted">${escape(guide.summary[lang])}</p><div class="lz-tabs-beside site-page"><nav class="lz-tabs-list" aria-label="${w.onPage}">${list.map(({ id, text }) => `<a href="#${id}">${escape(text)}</a>`).join('')}</nav><article class="site-guide">${guide.html[lang]}</article></div>`);
+      write(`guides/${guide.name}`, `${guide.title[lang]} - ${w.title}`, `${crumbs(lang, iconMarkup, [[guideArea(guide.name)[lang], `../${areaFile(guideArea(guide.name).id)}.html`], [guide.title[lang]]], '../')}<h1>${escape(guide.title[lang])}</h1><p class="lz-muted">${escape(guide.summary[lang])}</p><div class="lz-tabs-beside site-page"><nav class="lz-tabs-list" aria-label="${w.onPage}">${list.map(({ id, text }) => `<a href="#${id}">${escape(text)}</a>`).join('')}</nav><article class="site-guide">${guide.html[lang]}</article></div>`);
     }
     for (const { one, [lang]: found } of report) {
       const data = JSON.stringify(found).replaceAll('<', '\\u003c');
@@ -326,7 +334,7 @@ ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2>
     const other = lang === 'ar' ? 'en' : 'ar';
     fs.writeFileSync(path.join(out, 'assets', `search-${lang}.json`), JSON.stringify({
       pages: report.map(({ one }) => [one[lang], one[other], one.name, `${otherNames[one.name].join(' ')} ${one.group[lang]} ${one.group[other]}`, one.group[lang], `${one.name}.html`]),
-      guides: guides.flatMap(guide => [[guide.title[lang], guide.title[other], '', guide.name, '', `guides/${guide.name}.html`], ...guide.headings[lang].map(({ id, text }) => [text, '', '', '', guide.title[lang], `guides/${guide.name}.html#${id}`])]),
+      guides: [...areas.map(one => [one[lang], one[other], '', '', one.use[lang], `${areaFile(one.id)}.html`]), ...Object.entries(tools).map(([file, one]) => [one[lang], one[other], '', file, one.use[lang], `${file}.html`]), ...guides.flatMap(guide => [[guide.title[lang], guide.title[other], '', guide.name, '', `guides/${guide.name}.html`], ...guide.headings[lang].map(({ id, text }) => [text, '', '', '', guide.title[lang], `guides/${guide.name}.html#${id}`])])],
       properties: report.flatMap(({ one, [lang]: found }) => (found.controls ?? found.properties).map(prop => [prop.name, '', one.name, `${one[lang]} ${one[other]}`, `${one[lang]}: ${prop.words.replaceAll('`', '')}`, `${one.name}.html#prop-${prop.name}`])),
       texts: report.map(({ one, [lang]: { use, usage: said } }) => [one[lang], '', '', [use, said.when, said.not, said.reader, said.arabic].join(' ').replaceAll('`', ''), use, `${one.name}.html`]),
     }));

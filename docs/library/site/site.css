@@ -486,3 +486,16 @@
 .site-written code {
   overflow-wrap: break-word;
 }
+/* Many names on little room, on the page of the playground. */
+.site-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lozema-space-2) var(--lozema-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-names a {
+  display: inline-block;
+  min-block-size: var(--lozema-target-min);
+}
