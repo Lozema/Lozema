@@ -91,7 +91,7 @@ export const entries = [
 
   /* Date and time */
   entry('LZ-DAT-01', 'اختيار التاريخ', `${R}dates/DatePicker.tsx ${R}dates/Calendar.tsx`, 'whole', 'C:DatePicker F:DatePicker,Calendar A:DatePicker,Calendar D:DateBox,Calendar S:DateEditor'),
-  entry('LZ-DAT-02', 'اختيار فترة', `${R}dates/DatePicker.tsx`, 'whole', 'C:DatePicker F:DateRangePicker,DynamicDateRange A:DatePicker D:DateRangeBox'),
+  entry('LZ-DAT-02', 'اختيار فترة', `${R}dates/DateRangePicker.tsx`, 'whole', 'C:DatePicker F:DateRangePicker,DynamicDateRange A:DatePicker D:DateRangeBox'),
   entry('LZ-DAT-03', 'اختيار الوقت', `${R}dates/TimePicker.tsx`, 'whole', 'C:TimePicker F:TimePicker A:TimePicker D:DateBox S:TimeEditor'),
   entry('LZ-DAT-04', 'التاريخ والوقت معًا', `${R}dates/TimePicker.tsx`, 'whole', 'F:DateTimePicker A:DatePicker D:DateBox S:DateTimeEditor'),
   entry('LZ-DAT-05', 'عدة أيام', `${R}advanced-forms/dates.tsx`, 'whole', 'A:DatePicker D:Calendar'),

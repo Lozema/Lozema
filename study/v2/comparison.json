@@ -4023,7 +4023,7 @@
   "specification": "study/v1/results/component-specs/date-and-time.md",
   "build": "whole",
   "code": [
-   "src/Lozema.React/dates/DatePicker.tsx"
+   "src/Lozema.React/dates/DateRangePicker.tsx"
   ],
   "references": [
    {
