@@ -42,7 +42,7 @@ export interface UsageWords {
   reader: string;
   arabic: string;
   near: { name: string; title: string }[];
-  anatomy: { name: string; words: string }[];
+  anatomy: { name: string; isCode: boolean; words: string }[];
   responsive: string;
   performance: string;
   right: string[];

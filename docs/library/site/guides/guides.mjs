@@ -54,7 +54,9 @@ function draw(language, name, ids) {
         return `<section class="lib-scroll" tabindex="0" aria-label="${escape(times > 1 ? `${heading} ${times}` : heading)}">${Renderer.prototype.table.call(this, token)}</section>\n`;
       },
       link({ href, tokens }) {
-        return `<a href="${escape(address(href, language))}">${this.parser.parseInline(tokens)}</a>`;
+        /* The name of a file is the same in every language, and reads from left to right. */
+        const isFile = /^[\w./-]+$/.test(plain(marked, tokens));
+        return `<a href="${escape(address(href, language))}"${isFile ? ' lang="en" dir="ltr"' : ''}>${this.parser.parseInline(tokens)}</a>`;
       },
     },
   });

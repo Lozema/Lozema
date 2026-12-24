@@ -108,7 +108,8 @@ export const usageOf = (name, lang, weight = '') => {
     when: when[at], not: not[at], reader: reader[at], arabic: arabic[at],
     keys: keys.map(([pressed, ...both]) => ({ keys: pressed, words: both[at] })),
     near: near.split(' ').map(other => titled(other, lang)),
-    anatomy: anatomy.map(([part, ...both]) => ({ name: part, words: both[at] })),
+    /* A name of the code stands alone, a word stands in both languages. */
+    anatomy: anatomy.map(([part, ...both]) => ({ name: Array.isArray(part) ? part[at] : part, isCode: !Array.isArray(part), words: both[at] })),
     responsive: responsive?.[at] ?? '', performance: [performance?.[at], weight].filter(Boolean).join(' '),
     right: right.map(both => both[at]), wrong: wrong.map(both => both[at]), limits: limits.map(both => both[at]),
     changes: changes.map(([since, ...both]) => ({ version: since === 'next' ? ['لم يصدر بعد', 'Not released'][at] : since, words: both[at] })),

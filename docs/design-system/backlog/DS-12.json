@@ -33,7 +33,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
@@ -55,7 +55,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
@@ -77,7 +77,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
@@ -99,7 +99,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
@@ -121,7 +121,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },

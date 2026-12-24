@@ -17,8 +17,8 @@ export const orderFaults = page => page.evaluate(() => {
     const node = walk.currentNode;
     const element = node.parentElement;
     if (!node.data.trim() || element.closest('script, style, textarea, .lz-sr, option') || !element.checkVisibility({ visibilityProperty: true })) continue;
-    /* A plus or minus before the digits, and the marks between them. */
-    for (const { 0: atom, index } of node.data.matchAll(/(?<![\p{L}\p{N}])[+\u2212-]?\p{Nd}+(?:[ .,:/\u066b\u066c-]\p{Nd}+)*/gu)) {
+    /* A plus or minus before the digits, and the marks between them. A time after a date in Arabic digits stands to its left, which is the next place for the reader. */
+    for (const { 0: atom, index } of node.data.matchAll(/(?<![\p{L}\p{N}])[+\u2212-]?\p{Nd}+(?:(?:[.,:/\u066b\u066c-]|(?<!\/[\u0660-\u0669]{4}) )\p{Nd}+)*/gu)) {
       /* Initials of two words, not a number. */
       if (/[0-9]/.test(atom) && /[\u0660-\u0669]/.test(atom)) continue;
       const letters = [...atom].map((letter, at) => ({ letter, box: boxOf(node, index + at, index + at + 1) })).filter(one => one.box?.width && one.letter.trim());

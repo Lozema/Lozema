@@ -6,11 +6,12 @@ import { useState } from 'react';
 import { PageState, type PatternProps } from './PageState';
 import { allPeople, me, roles, type Employee, type RoleId } from './people';
 import { Table } from './Table';
-import { wait } from './words';
+import { useNumber, wait } from './words';
 
 const roleIds = Object.keys(roles) as RoleId[];
 
 export function UsersPage({ t, state = 'ready' }: PatternProps) {
+  const number = useNumber();
   const [people, setPeople] = useState(allPeople);
   const [words, setWords] = useState('');
   const [status, setStatus] = useState<string | null>(null);
@@ -54,7 +55,7 @@ export function UsersPage({ t, state = 'ready' }: PatternProps) {
       <PageHeader title={t('المستخدمون', 'Users')} actions={state === 'denied' ? undefined : add} />
       <PageState t={t} state={state} empty={<EmptyState kind="noData" title={t('لا يوجد مستخدمون غيرك', 'Nobody but you yet')} action={add} />}>
         <div className="pattern">
-          <FilterBar search={words} onSearch={setWords} placeholder={t('الاسم أو البريد', 'Name or mail')} count={status ? 1 : 0} onClear={() => { setWords(''); setStatus(null); }} result={`${t('عدد المستخدمين:', 'Users:')} ${shown.length}`}>
+          <FilterBar search={words} onSearch={setWords} placeholder={t('الاسم أو البريد', 'Name or mail')} count={status ? 1 : 0} onClear={() => { setWords(''); setStatus(null); }} result={`${t('عدد المستخدمين:', 'Users:')} ${number(shown.length)}`}>
             <Field label={t('الحالة', 'Status')}><Select value={status} onChange={setStatus} placeholder={t('الكل', 'All')} items={[{ value: 'active', text: t('نشط', 'Active') }, { value: 'off', text: t('موقوف', 'Turned off') }]} /></Field>
           </FilterBar>
           {shown.length ? (

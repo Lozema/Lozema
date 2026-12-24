@@ -12,6 +12,7 @@ import { Frame, type Words } from './Frame';
 import { ServerForm } from './ServerForm';
 
 /* ---------- the frame ---------- */
+const Money = ({ value }: { value: number }) => <bdi className="lz-num">{formatMoney(value, 'SAR', L.useReader())}</bdi>;
 const Orders = ({ t }: { t: Words }) => (
   <>
     <PageHeader title={t('طلب رقم 10760', 'Order 10760')} status={<Badge tone="info">{t('قيد التجهيز', 'Processing')}</Badge>}
@@ -20,7 +21,7 @@ const Orders = ({ t }: { t: Words }) => (
       <KeyValueList items={[
         { label: t('الاسم', 'Name'), value: t('شركة النور للتجارة', 'Al Noor Trading') },
         { label: t('الهاتف', 'Phone'), value: <bdi className="lz-num lz-ltr">+966 11 000 0000</bdi> },
-        { label: t('الإجمالي', 'Total'), value: <bdi className="lz-num">{formatMoney(1250, 'SAR', { language: t('ar', 'en') as 'ar' | 'en' })}</bdi> },
+        { label: t('الإجمالي', 'Total'), value: <Money value={1250} /> },
       ]} />
     </Card>
   </>

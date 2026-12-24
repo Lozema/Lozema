@@ -2,14 +2,14 @@
    and proves on a planted page that each fault is found. */
 
 /** Names of things that are the same in every language. */
-const SAME = ['Lozema', 'English', 'React', 'HTML', 'CSS', 'C#', 'JSON', 'Excel', 'PDF', 'CSV', '١٢٣', 'Enter', 'Escape', 'العربية'];
+const SAME = ['Lozema', 'English', 'React', 'HTML', 'CSS', 'C#', 'JSON', 'Excel', 'PDF', 'CSV', '١٢٣', 'Enter', 'Escape', 'العربية', 'Chromium', '.NET 10'];
 
 /** Dead links, broken pictures, empty examples, ids that stand twice and words in the wrong language, on the page that is open now.
     `exists` says whether an address of the same site has a file. */
 export async function pageFaults(page, lang, exists) {
   const { links, faults } = await page.evaluate(({ lang: language, same }) => {
     const found = [];
-    const examples = '.site-live, .site-looks, .site-themes, .te-preview';
+    const examples = '.site-live, .site-looks, .site-themes, .site-scenes figure > :not(figcaption), .te-preview';
     const name = element => `${element.tagName.toLowerCase()}.${element.getAttribute('class') ?? ''}`;
     const ids = [...document.querySelectorAll('[id]')].map(element => element.id);
     const addresses = [...document.querySelectorAll('a[href]')].flatMap(link => {
@@ -36,7 +36,7 @@ export async function pageFaults(page, lang, exists) {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) {
       const { parentElement: element, data } = walk.currentNode;
-      const text = data.trim();
+      const text = data.replace(/[\u200e\u200f]/g, '').trim();
       if (!text || same.includes(text) || element.closest(`${examples}, script, style, noscript, code, pre, kbd, bdi, textarea, .lz-ltr`)) continue;
       /* The values of a property are code, in a list of choices too. */
       if (element.matches('option') && /^[a-z][\w-]*$/.test(text)) continue;

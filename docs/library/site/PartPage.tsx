@@ -48,7 +48,7 @@ const bodies: Record<Section, Body> = {
     return <div className="site-live"><Drawn t={t} values={valuesOf(data, {})} /></div>;
   },
   usage: ({ data, t }) => <WhenToUse data={data} t={t} />,
-  anatomy: ({ data }) => <Pairs data={data} all={data.usage.anatomy.map(one => ({ term: one.name, words: one.words }))} />,
+  anatomy: ({ data }) => <Pairs data={data} all={data.usage.anatomy.map(one => ({ term: one.isCode ? <code>{one.name}</code> : one.name, words: one.words }))} />,
   looks: ({ data, language, t }) => (
     <>
       {data.looks.length ? <Looks data={data} example={exampleOf(data.name)} language={language} /> : null}

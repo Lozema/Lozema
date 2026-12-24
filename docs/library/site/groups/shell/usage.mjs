@@ -38,7 +38,7 @@ export const usage = {
   HeaderBar: {
     when: ['في أعلى كل صفحة داخل `AppShell`، بالترتيب نفسه دائمًا.', 'At the top of every page inside `AppShell`, always in the same order.'],
     not: ['ليس لإجراءات الصفحة نفسها، مثل الحفظ: مكانها `PageHeader`.', 'Not for the actions of a page, such as saving: those belong in `PageHeader`.'],
-    anatomy: [['Menu, Back', 'زر القائمة وسهم الرجوع.', 'The button of the menu and the back arrow.'], ['Logo', 'يعود إلى الصفحة الأولى. على الهاتف يظهر حرف L وحده.', 'Leads to the first page. On a phone only the letter L shows.'], ['lz-top-mid', 'البحث السريع.', 'The quick search.'], ['lz-top-end', 'اللغة والمظهر والإشعارات والحساب.', 'Language, theme, notices and account.']],
+    anatomy: [[['القائمة والرجوع', 'Menu, Back'], 'زر القائمة وسهم الرجوع.', 'The button of the menu and the back arrow.'], [['الشعار', 'Logo'], 'يعود إلى الصفحة الأولى. على الهاتف يظهر حرف L وحده.', 'Leads to the first page. On a phone only the letter L shows.'], ['lz-top-mid', 'البحث السريع.', 'The quick search.'], ['lz-top-end', 'اللغة والمظهر والإشعارات والحساب.', 'Language, theme, notices and account.']],
     keys: [tab, ['Enter Space', 'يضغط الزر.', 'Presses the button.'], ['Ctrl+K', 'يفتح البحث.', 'Opens the search.']],
     reader: ['منطقة رأس الصفحة، ولكل زر أيقونة اسم يُقرأ ويظهر عند المرور وعند التركيز.', 'The header region of the page. Each icon has a name that is read and shows on hover and on focus.'],
     arabic: ['زر القائمة والشعار على اليمين، وينعكس سهم الرجوع ولا ينعكس الشعار.', 'The menu button and the logo are on the right. The back arrow turns around, the logo does not.'],
@@ -113,7 +113,7 @@ export const usage = {
   UserMenu: {
     when: ['في آخر الشريط العلوي، لما يخص الشخص الذي دخل.', 'At the end of the header, for what belongs to the person who is signed in.'],
     not: ['ليست لصفحات الإدارة ولا لإجراءات السجل: لها `Sidebar` و`RowActions`.', 'Not for pages of the administration or actions of a record: those are `Sidebar` and `RowActions`.'],
-    anatomy: [['lz-avatar', 'الحروف الأولى من الاسم.', 'The first letters of the name.'], ['lz-list-pop', 'القائمة.', 'The list.'], ['Sign out', 'زر داخل نموذج POST.', 'A button in a form that posts.']],
+    anatomy: [['lz-avatar', 'الحروف الأولى من الاسم.', 'The first letters of the name.'], ['lz-list-pop', 'القائمة.', 'The list.'], [['تسجيل الخروج', 'Sign out'], 'زر داخل نموذج POST.', 'A button in a form that posts.']],
     keys: list,
     reader: ['يُقرأ الزر «حساب منى أحمد»، وليس الحرفين وحدهما.', 'The button is read as the account of Mona Ahmed, not as two letters.'],
     arabic: ['تفتح القائمة من جهة الزر نحو الداخل، وبين الحرفين العربيين مسافة حتى لا يتصلا.', 'The list opens inwards from its button. A space stands between two Arabic letters so that they do not join.'],
@@ -143,7 +143,7 @@ export const usage = {
   ThemeSwitch: {
     when: ['حين يُترك للقارئ اختيار شكل التطبيق.', 'When readers may choose the look of the application.'],
     not: ['ليس لتعديل ألوان المظهر: ذلك في محرر المظهر.', 'Not for changing the colors of a theme: that is the theme editor.'],
-    anatomy: [['Six themes', 'هالي تيل وهالي ريد وهالي وايت وهالي بلو كلاسيك وهالي بلو وهالي بلو دارك.', 'Haly Teal, Haly Red, Haly White, Haly Blue Classic, Haly Blue and Haly Blue Dark.'], ['device', 'داكن حين يكون الجهاز داكنًا.', 'Dark when the device is dark.'], ['contrast', 'تباين عالٍ.', 'High contrast.']],
+    anatomy: [[['المظاهر الستة', 'Six themes'], 'هالي تيل وهالي ريد وهالي وايت وهالي بلو كلاسيك وهالي بلو وهالي بلو دارك.', 'Haly Teal, Haly Red, Haly White, Haly Blue Classic, Haly Blue and Haly Blue Dark.'], ['device', 'داكن حين يكون الجهاز داكنًا.', 'Dark when the device is dark.'], ['contrast', 'تباين عالٍ.', 'High contrast.']],
     keys: list,
     reader: ['المظهر المختار يُقرأ مضغوطًا، والأسماء كلام لا ألوان.', 'The chosen theme is read as pressed. The names are words, not colors.'],
     arabic: ['أسماء المظاهر بالعربية، ولا يتغير شيء في الاتجاه.', 'The themes have Arabic names. Nothing changes in the direction.'],
@@ -158,7 +158,7 @@ export const usage = {
   NotificationCenter: {
     when: ['لما حدث وغاب عنه القارئ: طلب جديد أو عملية انتهت أو سجل ينتظره.', 'For what happened while the reader was away: a new order, a job that ended, a record that waits.'],
     not: ['ليس لنتيجة ما فعله القارئ الآن: لها `Toasts`. ولا لتحذير يخص الصفحة: له `Callout`.', 'Not for the result of what the reader just did: that is `Toasts`. Not for a warning about the page: that is `Callout`.'],
-    anatomy: [['lz-count', 'عدد ما لم يُقرأ.', 'The number of unread notices.'], ['lz-notice', 'إشعار: أيقونة ونص ووقت، ورابط إلى سجله.', 'A notice: icon, text, time, and a link to its record.'], ['data-lz-read-all', 'يجعل الكل مقروءًا.', 'Marks all as read.'], ['All notices', 'رابط إلى الصفحة الكاملة.', 'A link to the whole page.']],
+    anatomy: [['lz-count', 'عدد ما لم يُقرأ.', 'The number of unread notices.'], ['lz-notice', 'إشعار: أيقونة ونص ووقت، ورابط إلى سجله.', 'A notice: icon, text, time, and a link to its record.'], ['data-lz-read-all', 'يجعل الكل مقروءًا.', 'Marks all as read.'], [['كل الإشعارات', 'All notices'], 'رابط إلى الصفحة الكاملة.', 'A link to the whole page.']],
     keys: list,
     reader: ['يُقرأ العدد مع اسم الجرس، و«غير مقروء» مكتوبة مع كل إشعار جديد. والقائمة منطقة لها اسم.', 'The number is read with the name of the bell, and each new notice says Unread. The list is a named region.'],
     arabic: ['تفتح القائمة نحو الداخل، ويبقى العدد مقروءًا من اليسار إلى اليمين.', 'The list opens inwards. The number stays from left to right.'],
@@ -188,7 +188,7 @@ export const usage = {
   Link: {
     when: ['لكل ما ينقل القارئ: إلى صفحة أو سجل أو ملف أو بريد.', 'For everything that takes the reader somewhere: a page, a record, a file, a mail address.'],
     not: ['ليس لما يغيّر شيئًا، مثل الحفظ والحذف: لذلك `Button`.', 'Not for what changes something, such as saving or deleting: that is `Button`.'],
-    anatomy: [['Text', 'يصف المكان: «الطلب 10760»، لا «اضغط هنا».', 'Says where it goes: Order 10760, never click here.'], ['Icon', 'للملف وللنافذة الجديدة فقط.', 'Only for a file and for a new window.'], ['Size', 'نوع الملف وحجمه قبل التنزيل.', 'Kind and size of a file before the download.']],
+    anatomy: [[['النص', 'Text'], 'يصف المكان: «الطلب 10760»، لا «اضغط هنا».', 'Says where it goes: Order 10760, never click here.'], [['الأيقونة', 'Icon'], 'للملف وللنافذة الجديدة فقط.', 'Only for a file and for a new window.'], [['المقاس', 'Size'], 'نوع الملف وحجمه قبل التنزيل.', 'Kind and size of a file before the download.']],
     keys: [tab, link],
     reader: ['يُقرأ رابطًا بنصه وحده، فليكن مفهومًا خارج الجملة. واذكر أنه يفتح نافذة جديدة في النص نفسه.', 'It is read as a link by its words alone, so they must make sense outside the sentence. Say in the words that it opens a new window.'],
     arabic: ['ضع الرقم أو البريد أو الرمز في bdi، فلا ينقلب داخل الجملة.', 'Put a number, a mail address or a code in bdi, so that it does not turn around in a sentence.'],
@@ -218,7 +218,7 @@ export const usage = {
   PropertyForm: {
     when: ['لنماذج الإدارة الكثيرة المتشابهة: يكفي صنف C# واحد لكل نموذج، بلا شيفرة واجهة.', 'For the many forms of an administration that are alike: one C# class for each, and no code for the page.'],
     not: ['ليس لصفحة لها ترتيب خاص أو معاينة حية: اكتبها بـ React مثل `RecordPattern`.', 'Not for a page with an arrangement of its own or a live preview: write that in React, such as `RecordPattern`.'],
-    anatomy: [['Tab', 'تبويب يبدأ عند حقل.', 'A tab that starts at a field.'], ['Category', 'قسم داخله، يمكن طيه.', 'A section inside it, which can be closed.'], ['Field', 'اسم وأداة وتلميح.', 'A name, a control and a hint.'], ['Validator', 'يتحقق قبل الإرسال ويضع الرسالة تحت الحقل.', 'Checks before sending and writes below the field.']],
+    anatomy: [[['التبويب', 'Tab'], 'تبويب يبدأ عند حقل.', 'A tab that starts at a field.'], [['القسم', 'Category'], 'قسم داخله، يمكن طيه.', 'A section inside it, which can be closed.'], [['الحقل', 'Field'], 'اسم وأداة وتلميح.', 'A name, a control and a hint.'], [['التحقق', 'Validator'], 'يتحقق قبل الإرسال ويضع الرسالة تحت الحقل.', 'Checks before sending and writes below the field.']],
     keys: [tab, ['next prev', 'ينتقل بين التبويبات.', 'Moves between the tabs.'], ['Enter', 'يحفظ من أي حقل من سطر واحد.', 'Saves from any field of one line.']],
     reader: ['الاسم والتلميح والخطأ مرتبطة بالحقل، والحقل المطلوب يُقرأ مطلوبًا.', 'Name, hint and error are joined to the field, and a required one is read as required.'],
     arabic: ['أسماء الحقول تمر عبر النصوص المترجمة، والنموذج نفسه يعمل في الاتجاهين.', 'The names of the fields go through the translated texts. The same form works in both directions.'],

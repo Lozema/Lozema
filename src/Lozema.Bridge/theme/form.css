@@ -108,6 +108,10 @@
   font-size: var(--lozema-body-strong-size);
   font-weight: var(--lozema-body-strong-weight);
 }
+/* The form cuts off what stands over its edge. */
+.category-title:focus-visible {
+  outline-offset: -2px;
+}
 .category-title a {
   color: inherit;
   font-weight: inherit;

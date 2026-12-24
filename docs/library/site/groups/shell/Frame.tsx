@@ -2,9 +2,10 @@
 /* The frame of an admin page around an example: header, side menu, drawer and content, as src/Lozema.Core/components/shell/shell.md asks for.
    The markup is the one a server writes. Nothing in it leaves the page: links stay, forms are not sent, and the theme and the side menu
    that somebody chose for this site are not touched. */
-import { startShell, type IconName } from '@lozema/core';
-import { Badge, Icon, showToast } from '@lozema/react';
+import { formatAgo, formatNumber, startShell, type IconName } from '@lozema/core';
+import { Badge, Icon, showToast, useReader } from '@lozema/react';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { dates } from '../../dates';
 import { themeNames } from '../../themes.mjs';
 
 export type Words = (ar: string, en: string) => string;
@@ -35,10 +36,10 @@ const menu: readonly { id: string; title?: Both; icon: IconName; pages: readonly
 ];
 export type PageId = 'dashboard' | 'products' | 'orders' | 'customers' | 'reports' | 'users' | 'roles' | 'texts' | 'jobs' | 'audit' | 'settings' | 'account';
 
-const notices: readonly { id: string; icon: IconName; text: Both; time: Both }[] = [
-  { id: 'order', icon: 'cart', text: ['طلب جديد من شركة النور للتجارة، بقيمة أعلى من المعتاد', 'New order from Al Noor Trading, larger than usual'], time: ['قبل 5 دقائق', '5 minutes ago'] },
-  { id: 'stock', icon: 'box', text: ['نفد مخزون كرسي مكتب بظهر شبكي', 'Office chair with a mesh back is out of stock'], time: ['قبل ساعة', '1 hour ago'] },
-  { id: 'import', icon: 'check', text: ['اكتمل استيراد الأسعار', 'The import of prices is complete'], time: ['أمس', 'yesterday'] },
+const notices: readonly { id: string; icon: IconName; text: Both; time: string }[] = [
+  { id: 'order', icon: 'cart', text: ['طلب جديد من شركة النور للتجارة، بقيمة أعلى من المعتاد', 'New order from Al Noor Trading, larger than usual'], time: '2026-12-22T11:55:00Z' },
+  { id: 'stock', icon: 'box', text: ['نفد مخزون كرسي مكتب بظهر شبكي', 'Office chair with a mesh back is out of stock'], time: '2026-12-22T11:00:00Z' },
+  { id: 'import', icon: 'check', text: ['اكتمل استيراد الأسعار', 'The import of prices is complete'], time: '2026-12-21T12:00:00Z' },
 ];
 
 export interface FrameProps {
@@ -136,6 +137,7 @@ const useShell = ({ t, side, open }: Pick<FrameProps, 't' | 'open'> & { side: 'o
 };
 
 export function Frame({ t, current, side = 'open', sections = true, unread = 3, open, without = [], search = true, noNotices = false, children }: FrameProps) {
+  const reader = useReader();
   const allowed = menu.map(section => ({ ...section, pages: section.pages.filter(({ id }) => !without.includes(id as PageId)) })).filter(({ pages }) => pages.length > 0);
   const withPanel = allowed.filter(({ title }) => title);
   const isHere = ({ pages }: { pages: readonly MenuPage[] }) => pages.some(({ id }) => id === current);
@@ -160,7 +162,7 @@ export function Frame({ t, current, side = 'open', sections = true, unread = 3, 
   );
   const link = ({ id, icon, name, words, count }: MenuPage) => (
     <a key={id} href={`#${id}`} data-lz-other={t(name[1], name[0])} data-lz-words={words} aria-current={id === current ? 'page' : undefined}>
-      <Icon name={icon} /><span>{t(...name)}</span>{count ? <Badge><bdi className="lz-num">{count}</bdi></Badge> : null}
+      <Icon name={icon} /><span>{t(...name)}</span>{count ? <Badge><bdi className="lz-num">{formatNumber(count, reader)}</bdi></Badge> : null}
     </a>
   );
   const opener = (section: (typeof allowed)[number]) => {
@@ -185,7 +187,7 @@ export function Frame({ t, current, side = 'open', sections = true, unread = 3, 
           {list('languages', t('اللغة', 'Language'), <Icon name="globe" />, languages, 'lz-from-tablet')}
           {list('looks', t('المظهر', 'Theme'), <Icon name="sun" />, looks, 'lz-from-tablet')}
           <Notices key={`${unread} ${noNotices}`} t={t} unread={noNotices ? 0 : unread} isEmpty={noNotices} />
-          {list('account', t('حساب منى أحمد', 'Account of Mona Ahmed'), <span className="lz-avatar" aria-hidden="true">{t('م أ', 'MA')}</span>, (
+          {list('account', t('حساب منى أحمد', 'Account of Mona Ahmed'), <span className="lz-avatar" aria-hidden="true">{reader.language === 'ar' ? 'م أ' : 'MA'}</span>, (
             <>
               <a className="lz-item" href="#account"><Icon name="user" />{t('حسابي', 'My account')}</a>
               <hr className="lz-menu-line" />
@@ -205,7 +207,7 @@ export function Frame({ t, current, side = 'open', sections = true, unread = 3, 
               {withPanel.map(section => (
                 <div key={section.id} className="lz-area" id={`frame-area-${section.id}`} hidden={section !== shown}>
                   <header>
-                    <div><h2>{t(...section.title!)}</h2><p>{t('عدد الصفحات', 'Pages')}: <bdi className="lz-num">{section.pages.length}</bdi></p></div>
+                    <div><h2>{t(...section.title!)}</h2><p>{t('عدد الصفحات', 'Pages')}: <bdi className="lz-num">{formatNumber(section.pages.length, reader)}</bdi></p></div>
                     <button type="button" className="lz-btn lz-btn-quiet lz-btn-icon lz-btn-sm" data-lz-toggle-side="" aria-expanded="false" aria-label={t('إغلاق القائمة', 'Close the menu')}><Icon name="back" /></button>
                   </header>
                   <div className="lz-box"><Icon name="search" /><input className="lz-input" dir="auto" autoComplete="off" placeholder={t('ابحث في الصفحات', 'Find a page')} aria-label={t('ابحث في الصفحات', 'Find a page')} data-lz-find-page="" /></div>
@@ -231,7 +233,8 @@ export function Frame({ t, current, side = 'open', sections = true, unread = 3, 
 }
 
 function Notices({ t, unread, isEmpty }: { t: Words; unread: number; isEmpty: boolean }) {
-  const number = (Part: 'span' | 'bdi') => <Part data-lz-unread={unread}>{unread}</Part>;
+  const reader = useReader();
+  const number = (Part: 'span' | 'bdi') => <Part data-lz-unread={unread}>{formatNumber(unread, reader)}</Part>;
   return (
     <div>
       <button type="button" className="lz-btn lz-btn-quiet lz-btn-icon lz-btn-counted lz-frame-btn" popoverTarget="frame-notices" data-lz-name="">
@@ -245,7 +248,7 @@ function Notices({ t, unread, isEmpty }: { t: Words; unread: number; isEmpty: bo
         {isEmpty ? <p className="lz-muted frame-none">{t('لا إشعارات بعد', 'No notices yet')}</p> : (
           <ul>
             {notices.map(({ id, icon, text, time }, at) => (
-              <li key={id}><a className={`lz-item lz-notice${at < unread ? ' lz-notice-new' : ''}`} data-lz-notice={id} href={`#notice-${id}`}><Icon name={icon} /><span><span>{t(...text)}</span><span className="lz-muted">{t(...time)}<span className="lz-notice-state"> · {t('غير مقروء', 'Unread')}</span></span></span></a></li>
+              <li key={id}><a className={`lz-item lz-notice${at < unread ? ' lz-notice-new' : ''}`} data-lz-notice={id} href={`#notice-${id}`}><Icon name={icon} /><span><span>{t(...text)}</span><span className="lz-muted">{formatAgo(time, dates.now, reader)}<span className="lz-notice-state"> · {t('غير مقروء', 'Unread')}</span></span></span></a></li>
             ))}
           </ul>
         )}

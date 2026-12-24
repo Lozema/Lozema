@@ -4,7 +4,7 @@ import { announce, Badge, Button, EmptyState, Field, Icon, PageHeader, SaveBar, 
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { PageState, type PatternProps } from './PageState';
 import { roles, type RoleId } from './people';
-import { wait, type Both, type Words } from './words';
+import { useNumber, wait, type Both, type Words } from './words';
 
 type Grant = 'inherited' | 'granted' | 'denied';
 interface Right { key: string; name: Both }
@@ -25,6 +25,7 @@ const wordsOf = (t: Words, key: string, grant: Grant): { text: string; tone: Ton
 })[grant];
 
 export function RolesPage({ t, state = 'ready' }: PatternProps) {
+  const number = useNumber();
   const [role, setRole] = useState<RoleId>('sales');
   const [saved, setSaved] = useState<Record<string, Record<string, Grant>>>({ sales: { 'Orders:Modify': 'granted', 'Products:Modify': 'denied' }, stock: { 'Products:Modify': 'granted' }, audit: { 'Administration:Audit': 'granted' } });
   const [grants, setGrants] = useState(saved['sales']!);
@@ -93,7 +94,7 @@ export function RolesPage({ t, state = 'ready' }: PatternProps) {
                   const isOpen = !closed.includes(group.id);
                   return [
                     <tr key={group.id} data-row={group.id} aria-level={1} aria-expanded={isOpen} aria-posinset={at + 1} aria-setsize={found.length} tabIndex={place === group.id ? 0 : -1} onFocus={() => setActive(group.id)} onKeyDown={event => onKeyDown(event, group.id)} onClick={() => toggle(group.id, !isOpen)}>
-                      <td><Icon name={isOpen ? 'down' : 'next'} /> {t(...group.name)}</td><td className="lz-muted">{group.rights.length}</td>
+                      <td><Icon name={isOpen ? 'down' : 'next'} /> {t(...group.name)}</td><td className="lz-muted">{number(group.rights.length)}</td>
                     </tr>,
                     ...(isOpen ? group.rights.map((right, place2) => {
                       const { text, tone } = wordsOf(t, right.key, grantOf(grants, right.key));

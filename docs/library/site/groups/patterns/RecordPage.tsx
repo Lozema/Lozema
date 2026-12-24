@@ -3,12 +3,13 @@ import { Badge, Button, Callout, EmptyState, ErrorSummary, Field, FormSection, M
 import { ActivityFeed, Card, KeyValueList } from '@lozema/react/content';
 import { useState } from 'react';
 import { Moment, PageState, type State } from './PageState';
-import { wait, type Words } from './words';
+import { useNumber, wait, type Words } from './words';
 
 interface Product { name: string; code: string; group: string; text: string; price: number | null; cost: number | null; stock: number | null; lowest: number | null; tracked: boolean }
 
 /** One record on a page of its own. `tabbed` shows one part at a time, `classic` all parts below each other. */
 export function RecordPage({ t, state = 'ready', layout = 'tabbed' }: { t: Words; state?: State | 'new' | undefined; layout?: 'tabbed' | 'classic' | undefined }) {
+  const number = useNumber();
   const isNew = state === 'new';
   const [saved, setSaved] = useState<Product>(isNew ? { name: '', code: '', group: 'chairs', text: '', price: null, cost: null, stock: 0, lowest: 5, tracked: true } : { name: t('كرسي مكتب بظهر شبكي', 'Office chair with a mesh back'), code: 'LZ-10760', group: 'chairs', text: t('ارتفاع المقعد قابل للضبط، ومسند الذراع متحرك.', 'The height of the seat can be set, and the armrests move.'), price: 1250, cost: 830, stock: 12, lowest: 5, tracked: true });
   const [form, setForm] = useState(saved);
@@ -89,7 +90,7 @@ export function RecordPage({ t, state = 'ready', layout = 'tabbed' }: { t: Words
                 <Button size="sm" variant="danger" onClick={() => save(true)}>{t('حفظ تعديلاتي فوقه', 'Save mine over it')}</Button>
               </>
             )}>
-              {t('السعر المحفوظ الآن:', 'The price saved now:')} <bdi className="lz-num">{theirs.price}</bdi>. {t('لم يُحفظ شيء من تعديلاتك بعد، وهي ما زالت في الصفحة.', 'None of your changes are saved yet, and they are still on the page.')}
+              {t('السعر المحفوظ الآن:', 'The price saved now:')} <bdi className="lz-num">{theirs.price === null ? null : number(theirs.price)}</bdi>. {t('لم يُحفظ شيء من تعديلاتك بعد، وهي ما زالت في الصفحة.', 'None of your changes are saved yet, and they are still on the page.')}
             </Callout>
           ) : null}
           {layout === 'tabbed' ? <Tabs label={t('أجزاء المنتج', 'Parts of the product')} items={parts} selected={open} onSelect={setOpen} /> : (

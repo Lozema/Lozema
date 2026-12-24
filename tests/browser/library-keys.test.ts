@@ -20,7 +20,8 @@ afterAll(async () => {
   await browser?.close();
   server?.close();
 });
-const names = fs.readdirSync(path.join(SITE, 'ar/stage')).map(file => file.slice(0, -'.html'.length)).toSorted();
+/* The page with all components at once belongs to the theme editor. */
+const names = fs.readdirSync(path.join(SITE, 'ar/stage')).map(file => file.slice(0, -'.html'.length)).filter(name => /^[A-Z]/.test(name)).toSorted();
 /* A page around the example, a day of another month whose number says it too, and the frame of a picture. Their background says nothing alone. */
 const ONLY_LOOK = ['site-stage', 'lz-month-out', 'lz-image-picture'];
 /** Every part that a background alone makes visible or shows as chosen. */
@@ -40,10 +41,12 @@ const filled = (page: Page) => page.evaluate(only => {
   })));
 }, ONLY_LOOK);
 
+/* The numbers of the invented orders in the page patterns: a number that names a record is written as it is saved. */
+const ORDERS = Array.from({ length: 23 }, (_, i) => String(10760 - i));
 /** The digits that the words of an example hold themselves, such as the number of an order. The component made the others. */
 const ownDigits = (lang: string, name: string) => {
   const { react = '' } = (JSON.parse(/<script type="application\/json">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(SITE, lang, `${name}.html`), 'utf8'))![1]!) as { codes: { react?: string } }).codes;
-  return new Set([...react.matchAll(/'[^'\n]*'|"[^"\n]*"|`[^`]*`|>[^<>{}]+</g)].flatMap(([text]) => text.match(/\d+/g) ?? []));
+  return new Set([...react.matchAll(/'[^'\n]*'|"[^"\n]*"|`[^`]*`|>[^<>{}]+</g)].flatMap(([text]) => text.match(/\d+/g) ?? []).concat(ORDERS));
 };
 
 test('a number that turns around, and two texts that lie inside each other, are found', async () => {
@@ -56,7 +59,7 @@ test('a number that turns around, and two texts that lie inside each other, are 
   expect(await look('في 2026-12-22 تم')).toEqual(['turned around']);
   expect(await look('الرصيد -5 جنيه')).toEqual(['turned around']);
   expect(await look('<span>شركة ABC</span> <span>12 kg</span> نص')).toEqual(['mixed']);
-  expect(await look('<bdi>شركة ABC</bdi> <bdi>12 kg</bdi> في 22/12/2026، <bdi>+966 11 234 5678</bdi>، ٢٢/١٢/٢٠٢٦')).toEqual([]);
+  expect(await look('<bdi>شركة ABC</bdi> <bdi>12 kg</bdi> في 22/12/2026، <bdi>+966 11 234 5678</bdi>، ٢٢/١٢/٢٠٢٦، <bdi dir="ltr">٢٢/١٢/٢٠٢٦ ١٤:٤٢</bdi>')).toEqual([]);
   await page.close();
 });
 
@@ -135,6 +138,7 @@ describe.concurrent.each(['ar', 'en'])('%s', lang => {
         await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });
         const before = await filled(page);
         await page.emulateMedia({ forcedColors: 'active' });
+        await rest(page);
         const now = await filled(page);
         for (const [part, { isFilled }] of Object.entries(before)) if (isFilled && now[part] && !now[part].isFilled && !now[part].hasLine) problems.push(`${name}: ${part}`);
       }

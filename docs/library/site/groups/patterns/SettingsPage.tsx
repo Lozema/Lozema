@@ -2,11 +2,13 @@
 import { Button, Callout, ErrorSummary, NumberInput, PageHeader, PasswordInput, SaveBar, Select, SettingRow, showToast, Switch, Tabs, TextInput, type FormError } from '@lozema/react';
 import { useState } from 'react';
 import { PageState, type PatternProps } from './PageState';
-import { wait } from './words';
+import { useNumber, wait } from './words';
 
-const defaults = { currency: 'SAR', returns: 14 as number | null, notify: true, sender: 'sales@example.com', key: null as string | null };
+const RETURN_DAYS = 14;
+const defaults = { currency: 'SAR', returns: RETURN_DAYS as number | null, notify: true, sender: 'sales@example.com', key: null as string | null };
 
 export function SettingsPage({ t, state = 'ready' }: PatternProps) {
+  const number = useNumber();
   const [saved, setSaved] = useState({ ...defaults, returns: 30 as number | null });
   const [form, setForm] = useState(saved);
   const [open, setOpen] = useState('store');
@@ -39,7 +41,7 @@ export function SettingsPage({ t, state = 'ready' }: PatternProps) {
             { id: 'store', label: t('المتجر', 'Store'), content: (
               <>
                 <SettingRow label={t('العملة', 'Currency')} hint={t('للأسعار والتقارير الجديدة', 'For new prices and reports')} locked={t('لا تتغير بعد أول طلب', 'Fixed after the first order')}><Select disabled value={form.currency} onChange={currency => change({ currency: currency ?? 'SAR' })} items={[{ value: 'SAR', text: t('ريال سعودي', 'Saudi riyal') }, { value: 'EGP', text: t('جنيه مصري', 'Egyptian pound') }]} /></SettingRow>
-                <SettingRow label={t('مدة الإرجاع بالأيام', 'Days to return')} defaultText={String(defaults.returns)} onReset={form.returns === defaults.returns ? undefined : () => change({ returns: defaults.returns })}><NumberInput min={0} max={60} value={form.returns} onChange={returns => change({ returns })} /></SettingRow>
+                <SettingRow label={t('مدة الإرجاع بالأيام', 'Days to return')} defaultText={number(RETURN_DAYS)} onReset={form.returns === defaults.returns ? undefined : () => change({ returns: defaults.returns })}><NumberInput min={0} max={60} value={form.returns} onChange={returns => change({ returns })} /></SettingRow>
               </>
             ) },
             { id: 'mail', label: t('البريد', 'Mail'), errors: errors.length || undefined, content: (

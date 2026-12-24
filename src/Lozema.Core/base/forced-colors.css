@@ -35,7 +35,7 @@
   }
 
   /* What is chosen, or where the person is. */
-  :root :is(.lz-cal [aria-selected="true"] > .lz-day, .lz-month-day[aria-current="date"], :is(.lz-btn, .lz-tag, .lz-item)[aria-pressed="true"], :is(.lz-item, .lz-option)[aria-selected="true"], .lz-items > li[aria-current], .lz-nav a[aria-current], .lz-tabs-list > :is([aria-selected="true"], [aria-current])) {
+  :root :is(.lz-cal [aria-selected="true"] > .lz-day, .lz-month-day[aria-current="date"], :is(.lz-btn, .lz-tag, .lz-item)[aria-pressed="true"], .lz-frame-btn.lz-btn:is([aria-current], [data-lz-area][aria-expanded="true"]), .lz-carousel-thumbs button[aria-current], :is(.lz-item, .lz-option)[aria-selected="true"], .lz-items > li[aria-current], .lz-nav a[aria-current], .lz-tabs-list > :is([aria-selected="true"], [aria-current])) {
     forced-color-adjust: none;
     border-color: Highlight;
     background: Highlight;
@@ -43,6 +43,13 @@
   }
   :root :is(.lz-btn[aria-pressed="true"], .lz-item[aria-selected="true"], .lz-items > li[aria-current], .lz-nav a[aria-current], .lz-tabs-list > *) :is(a, .lz-icon, .lz-muted) {
     color: inherit;
+  }
+  /* The strip of the side menu, and a transparent edge that would now show on every small picture. */
+  :root .lz-side::before {
+    border-inline-end: 1px solid CanvasText;
+  }
+  :root .lz-carousel-thumbs button:not([aria-current]) {
+    border-color: Canvas;
   }
   :root .lz-cal .lz-in-range {
     outline: 1px solid Highlight;
