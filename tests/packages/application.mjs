@@ -1,0 +1,106 @@
+/* Uses the built application in a browser, as a person does, in both languages. */
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { launch } from '../lib/browser.mjs';
+import { serve } from '../lib/serve.mjs';
+
+const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const expect = (is, what) => { if (!is) throw new Error(`The application: ${what}`); };
+
+export async function tryApplication(place) {
+  const server = await serve(path.join(place, 'dist'));
+  const browser = await launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    page.setDefaultTimeout(10_000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', one => { if (one.type() === 'error') errors.push(one.text()); });
+    page.on('response', one => { if (one.status() >= 400 && !one.url().endsWith('favicon.ico')) errors.push(`${one.status()} ${one.url()}`); });
+    page.on('request', one => { if (!one.url().startsWith(server.url) && !one.url().startsWith('data:')) errors.push(`asked for ${one.url()}`); });
+    await page.goto(`${server.url}/index.html`);
+    await page.waitForSelector('.slick-row[role]');
+    const root = () => page.evaluate(() => { const { lang, dir, dataset } = document.documentElement; return [lang, dir, dataset.lzTheme].join(' '); });
+    const color = selector => page.locator(selector).first().evaluate(node => getComputedStyle(node).backgroundColor);
+    const usable = async name => {
+      await page.addScriptTag({ content: axe });
+      const found = await page.evaluate(async () => (await window.axe.run()).violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`));
+      expect(!found.length, `${name} has accessibility faults:\n${found.join('\n')}`);
+    };
+    /* The first column of the rows stands under the name of the first column. */
+    const straight = async name => {
+      const [head, cell] = await Promise.all(['.slick-header-column', '.slick-row[data-row="0"] .slick-cell.l0'].map(one => page.locator(one).first().boundingBox()));
+      expect(Math.abs(head.x - cell.x) < 3 && Math.abs(head.width - cell.width) < 3, `${name}: the first column is at ${cell.x} and its name at ${head.x}`);
+    };
+    const fits = async name => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} scrolls sideways`);
+
+    expect(await root() === 'ar rtl haly', `it starts as ${await root()}`);
+    expect(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px "IBM Plex Sans Arabic"', 'س'))), 'the Arabic font did not arrive');
+    const place1 = await page.locator('.slick-header-column').first().boundingBox();
+    expect(place1.x > 640, 'the first column does not stand at the right in Arabic');
+    expect(await page.locator('.slick-container').getAttribute('aria-rowcount') === '401', 'the grid does not tell its 400 rows');
+    expect(await page.locator('.slick-row').count() < 60, 'all rows of the grid are in the page');
+    await straight('Arabic');
+    await usable('Arabic');
+
+    await page.getByRole('button', { name: 'حفظ' }).click();
+    expect(await page.locator('#name').getAttribute('aria-invalid') === 'true', 'the empty name is not marked as wrong');
+    await page.fill('#name', 'أباجورة');
+    await page.fill('#price', '١٢٥٠');
+    await page.getByRole('button', { name: 'حفظ' }).click();
+    await page.getByText('حُفظ المنتج').first().waitFor();
+    expect(await page.locator('.slick-container').getAttribute('aria-rowcount') === '402', 'the saved product is not in the grid');
+    expect((await page.locator('.slick-row').first().textContent()).includes('1,250.00'), 'a price typed in Arabic digits is not 1,250.00');
+    await page.locator('.slick-column-name').first().focus();
+    await page.keyboard.press('Enter');
+    expect(await page.locator('.slick-header-column').first().getAttribute('aria-sort') === 'ascending', 'Enter on a column name does not sort');
+    expect((await page.locator('.slick-row[data-row="0"]').textContent()).startsWith('أباجورة'), 'the Arabic order is wrong');
+
+    await page.getByRole('radio', { name: 'English' }).check();
+    await page.getByRole('heading', { name: 'All products' }).waitFor();
+    expect(await root() === 'en ltr haly', `English is ${await root()}`);
+    expect((await page.locator('.slick-header-column').first().boundingBox()).x < 640, 'the first column does not stand at the left in English');
+    await straight('English');
+    await usable('English');
+
+    const before = await color('.lz-btn-main');
+    const themes = await page.getByLabel('Theme').locator('option').evaluateAll(all => all.map(one => one.value));
+    const seen = new Set();
+    for (const theme of themes) {
+      await page.getByLabel('Theme').selectOption(theme);
+      expect(await root() === `en ltr ${theme}`, `${theme} is not shown`);
+      await page.waitForFunction(() => document.getAnimations().length === 0);
+      await usable(theme);
+      seen.add(`${await color('body')} ${await color('.lz-btn-main')} ${await color('.slick-header')}`);
+    }
+    expect(themes.length === 6 && seen.size > 3, `${themes.length} themes give ${seen.size} looks`);
+    await page.getByLabel('Theme').selectOption('haly');
+    await page.getByRole('switch', { name: 'Colors of my company' }).click();
+    expect(await color('.lz-btn-main') === 'rgb(91, 58, 168)' && before !== 'rgb(91, 58, 168)', 'the own color does not reach the button');
+
+    await page.setViewportSize({ width: 320, height: 700 });
+    await fits('English at 320 pixels');
+    await page.getByRole('radio', { name: 'العربية' }).check();
+    await page.getByRole('heading', { name: 'كل المنتجات' }).waitFor();
+    await fits('Arabic at 320 pixels');
+    expect(!errors.length, `errors:\n${errors.join('\n')}`);
+    if (process.env.LOZEMA_PICTURES) {
+      fs.mkdirSync(process.env.LOZEMA_PICTURES, { recursive: true });
+      const picture = name => page.screenshot({ path: path.join(process.env.LOZEMA_PICTURES, `${name}.png`), fullPage: true });
+      await picture('phone-ar');
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.reload();
+      await page.waitForSelector('.slick-row[role]');
+      await picture('desktop-ar');
+      await page.getByRole('radio', { name: 'English' }).check();
+      await page.getByLabel('Theme').selectOption('azure-dark');
+      await page.waitForFunction(() => document.getAnimations().length === 0);
+      await picture('desktop-en-dark');
+    }
+    return ['the application works in Arabic and English, in six themes and with own colors, from 320 pixels on'];
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}

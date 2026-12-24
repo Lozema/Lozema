@@ -47,9 +47,18 @@ export function readCell(typed: string, edit: CellEdit, item: Item, language: La
 }
 
 interface EditorArgs { container: HTMLElement; column: EditedColumn; item: Item }
+interface OpenEditor {
+  focus(): void;
+  destroy(): void;
+  loadValue(item: Item): void;
+  isValueChanged(): boolean;
+  validate(): { valid: boolean; msg?: string };
+  serializeValue(): unknown;
+  applyValue(item: Item, value: unknown): void;
+}
 
 /** An editor class as the grid of the framework expects it. */
-export function editorOf(edit: CellEdit, language: Language, wide: string) {
+export function editorOf(edit: CellEdit, language: Language, wide: string): new (args: EditorArgs) => OpenEditor {
   return class CellEditor {
     readonly #input: HTMLInputElement | HTMLSelectElement;
     readonly #args: EditorArgs;
