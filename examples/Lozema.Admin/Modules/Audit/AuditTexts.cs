@@ -102,5 +102,6 @@ public static class AuditFieldTexts
     public static readonly LocalText Statuses = "الحالات";
     public static readonly LocalText StatusSteps = "الخطوات بين الحالات";
     public static readonly LocalText ReplacedStatuses = "حالة حلّت محل أخرى";
+    public static readonly LocalText TemplateContent = "محتوى القالب";
     public static readonly LocalText Reopening = "من يعيد فتح المهام";
 }

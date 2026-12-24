@@ -21,11 +21,33 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
     /// <summary>The caller has asked whether the actor sees the project.</summary>
     public (ProjectPlan Plan, DateOnly? Begins) OfProject(IDbConnection connection, TaskActor actor, ProjectRow project, bool withTasks, bool withPeople)
     {
+        var (plan, begins, _) = OfProject(connection, actor, project, withTasks, withPeople, onlyOpen: false);
+        return (plan, begins);
+    }
+
+    /// <summary>For a template, which others may read.</summary>
+    /// <param name="onlyOpen">Leaves out the tasks that the actor could not show to everybody, and refuses a project of that kind.</param>
+    /// <returns>With the number of those that are closed in that way, left out or not.</returns>
+    public (ProjectPlan Plan, int Closed) ProjectAsTemplate(IDbConnection connection, TaskActor actor, int projectId, bool withTasks, bool withPeople, bool onlyOpen)
+    {
+        var project = ProjectDesk.Seen(connection, actor, projectId) ?? throw Refuse("EntityNotFound", TaskRuleTexts.NoSuchProject);
+        var isOpen = project.Visibility == ProjectVisibility.Company || TaskAccess.LevelOf(connection, actor, projectId) >= ProjectLevel.Manager;
+        if (onlyOpen && !isOpen)
+            throw Refuse("AccessDenied", TemplateTexts.TemplateStaysOwn);
+        var (plan, _, closed) = OfProject(connection, actor, project, withTasks, withPeople, onlyOpen);
+        return (plan, closed + (isOpen ? 0 : 1));
+    }
+
+    private (ProjectPlan Plan, DateOnly? Begins, int Closed) OfProject(IDbConnection connection, TaskActor actor, ProjectRow project, bool withTasks, bool withPeople, bool onlyOpen)
+    {
         ArgumentNullException.ThrowIfNull(project);
         var projectId = project.ProjectId!.Value;
         var rows = withTasks ? Read(connection, connection.Query<int>($"""
             SELECT t."TaskId" FROM "Tasks" t WHERE t."ProjectId" = @projectId AND t."ArchivedDate" IS NULL AND t."State" <> '{TaskState.Cancelled}' AND {TaskAccess.SeesTask(actor, "t")} ORDER BY t."Position" LIMIT {MostTasks + 1}
             """, new { projectId }).ToList()) : [];
+        var closed = ClosedOf(connection, actor, rows, null);
+        if (onlyOpen)
+            rows.RemoveAll(task => closed.Contains(task.TaskId!.Value));
         // Without a day for its beginning a project begins with the first day that it names.
         var begins = project.StartDate ?? rows.SelectMany(task => new[] { task.StartDate, task.DueDate }).Concat(project.Milestones!.Select(part => part.DueDate)).Append(project.TargetDate).Min();
         var (sections, milestones) = (Keys(project.Sections!), Keys(project.Milestones!));
@@ -42,13 +64,15 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
         foreach (var part in all)
             if (part.ReadProject(connection, actor, projectId) is { } value)
                 plan.Parts[part.Key] = value;
-        return (plan, begins);
+        return (plan, begins, closed.Count);
 
         static Dictionary<int, int> Keys(List<ProjectPart> list) => list.Select((part, i) => (part.Id!.Value, Key: i + 1)).ToDictionary(one => one.Value, one => one.Key);
     }
 
-    /// <summary>A task with the subtasks that the actor sees. The caller has asked whether the actor sees the task.</summary>
-    public (List<TaskPlan> Tasks, DateOnly? Begins) OfTask(IDbConnection connection, TaskActor actor, int taskId, bool withPeople)
+    /// <summary>A task with the subtasks that the actor sees, for a template.</summary>
+    /// <param name="onlyOpen">Leaves out what the actor could not show to everybody, with everything under it, and refuses the first task when it is of that kind.</param>
+    /// <returns>With the number of those that are closed in that way, left out or not.</returns>
+    public (List<TaskPlan> Tasks, int Closed) TaskAsTemplate(IDbConnection connection, TaskActor actor, int taskId, bool withPeople, bool onlyOpen)
     {
         var rows = Read(connection, [.. connection.Query<int>($"""
             WITH RECURSIVE below AS (
@@ -56,14 +80,40 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
                 UNION ALL SELECT t."TaskId", t."Position", b."Level" + 1 FROM "Tasks" t JOIN below b ON t."ParentId" = b."TaskId" WHERE t."ArchivedDate" IS NULL AND t."State" <> '{TaskState.Cancelled}' AND {TaskAccess.SeesTask(actor, "t")})
             SELECT "TaskId" FROM below ORDER BY "Level", "Position" LIMIT {MostTasks + 1}
             """, new { taskId })]);
-        var begins = rows.SelectMany(task => new[] { task.StartDate, task.DueDate }).Min();
-        return (Plan(connection, actor, rows, begins, withPeople, [], []), begins);
+        if (rows.Count == 0)
+            throw Refuse("EntityNotFound", TaskRuleTexts.NoSuchTask);
+        var closed = ClosedOf(connection, actor, rows, taskId);
+        if (onlyOpen && closed.Contains(taskId))
+            throw Refuse("AccessDenied", TaskRuleTexts.OnlyOwnerShares);
+        if (onlyOpen && closed.Count > 0)
+        {
+            var kept = new HashSet<int>();
+            // The one above comes first, so whatever is under a closed one goes as well.
+            foreach (var task in rows.Where(task => !closed.Contains(task.TaskId!.Value) && (task.TaskId == taskId || kept.Contains(task.ParentId!.Value))))
+                kept.Add(task.TaskId!.Value);
+            closed = rows.Select(task => task.TaskId!.Value).Where(id => !kept.Contains(id)).ToHashSet();
+            rows.RemoveAll(task => closed.Contains(task.TaskId!.Value));
+        }
+        return (Plan(connection, actor, rows, rows.SelectMany(task => new[] { task.StartDate, task.DueDate }).Min(), withPeople, [], []), closed.Count);
+    }
+
+    /// <summary>
+    /// The tasks that the actor sees and could not show to everybody. A private one counts as closed for its owner as well, unless it was
+    /// chosen by itself: among many it is easily overlooked.
+    /// </summary>
+    private static HashSet<int> ClosedOf(IDbConnection connection, TaskActor actor, List<TaskRow> rows, int? chosen)
+    {
+        var rights = TaskAccess.RightsTo(connection, actor, rows.Select(task => task.TaskId!.Value));
+        return [.. rows.Where(task => task.Visibility != TaskVisibility.Company && !(MayShow(task) && (task.Visibility != TaskVisibility.Private || task.TaskId == chosen))).Select(task => task.TaskId!.Value)];
+
+        // An archived task cannot be shared any more, and its owner can still say what was in it.
+        bool MayShow(TaskRow task) => task.OwnerId == actor.UserId || rights[task.TaskId!.Value].MayShare;
     }
 
     private List<TaskRow> Read(IDbConnection connection, List<int> ids)
     {
         if (ids.Count > MostTasks)
-            throw new ValidationError("TooManyTasks", null, string.Format(CultureInfo.CurrentCulture, ProjectRuleTexts.TooManyTasks.ToString(texts), MostTasks));
+            throw Refuse("TooManyTasks", ProjectRuleTexts.TooManyTasks, MostTasks);
         if (ids.Count == 0)
             return [];
         var rows = connection.List<TaskRow>(query => query.SelectTableFields().Where(T.TaskId.In(ids)));
@@ -183,14 +233,15 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
         ArgumentNullException.ThrowIfNull(wish);
         var people = new People(uow.Connection, actor, actors);
         var isFirst = true;
-        // Below the first one, sharing and project follow the task above when the plan cannot say them.
+        // In a project that was chosen now, whoever sees the project sees the tasks. Without one, the visibility "project" means nothing.
+        var follows = wish.ProjectId is not null ? new[] { TaskVisibility.Project, TaskVisibility.Company } : [TaskVisibility.Project];
         var made = MakeTasks(uow, actor, plans, begins, people, task =>
         {
+            if (follows.Contains(task.Visibility))
+                task.ClearAssignment(T.Visibility);
             if (isFirst)
                 foreach (var field in T.Where(field => wish.IsAssigned(field)))
                     field.AsObject(task, field.AsObject(wish));
-            if (task.ProjectId is null && task.Visibility == TaskVisibility.Project)
-                task.ClearAssignment(T.Visibility);
             isFirst = false;
         }, ([], []));
         return new(made[plans[0].Key], people.LeftOut);
@@ -199,7 +250,7 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
     private Dictionary<int, int> MakeTasks(IUnitOfWork uow, TaskActor actor, IReadOnlyList<TaskPlan> plans, DateOnly? begins, People people, Action<TaskRow> settle, (Dictionary<int, int> Sections, Dictionary<int, int> Milestones) places)
     {
         if (plans.Count > MostTasks)
-            throw new ValidationError("TooManyTasks", null, string.Format(CultureInfo.CurrentCulture, ProjectRuleTexts.TooManyTasks.ToString(texts), MostTasks));
+            throw Refuse("TooManyTasks", ProjectRuleTexts.TooManyTasks, MostTasks);
         var made = new Dictionary<int, int>();
         foreach (var plan in plans)
         {
@@ -234,6 +285,8 @@ public sealed class TaskPlans(ProjectDesk projects, TaskDesk tasks, TaskActors a
 
         int? Category(int? id) => id is null ? null : people.HasCategory(id.Value) ? id : null;
     }
+
+    private ValidationError Refuse(string code, LocalText text, params object[] words) => new(code, null, string.Format(CultureInfo.CurrentCulture, text.ToString(texts), words));
 
     private static DateOnly? On(int? day, DateOnly? begins) => day is int distance && begins is { } first ? first.AddDays(distance) : null;
 
