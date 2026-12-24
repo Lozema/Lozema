@@ -1,0 +1,8 @@
+/* The frame of an example is the whole page, so the stage around it has no edge of its own. */
+.site-stage:has(> .frame) { padding: 0; }
+.frame-open { min-block-size: 24rem; }
+@media (min-width: 768px) { .frame-phone { display: none; } }
+
+/* A form of the framework in the library. */
+.frame-form { display: grid; gap: var(--lozema-space-4); max-inline-size: 48rem; }
+.frame-stack { display: grid; gap: var(--lozema-space-4); max-inline-size: 32rem; margin: 0; padding: 0; list-style: none; }
