@@ -22,7 +22,7 @@
         "tests/dotnet/Lozema.Admin.Tests/WorkDayTests.cs"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
         "backend": "done",
         "database": "done",
@@ -38,7 +38,7 @@
         "Server: `WorkDayTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24"
       ],
       "limitations": [
-        "No page yet"
+        "`WorkDays/WorkDaysForm.tsx` is built and waits for its place in the settings of tasks"
       ]
     },
     {
@@ -62,11 +62,11 @@
         "tests/app/tasks-calendar.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
+        "designed": "done",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
@@ -75,11 +75,10 @@
         184
       ],
       "evidence": [
-        "Server: `TaskCalendarTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24"
+        "Server: `TaskCalendarTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-calendar.test.ts`, 9 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
       ],
-      "limitations": [
-        "No page yet"
-      ]
+      "limitations": []
     },
     {
       "id": "TM-11.3",
@@ -99,11 +98,12 @@
         "examples/Lozema.Admin/Modules/Tasks/Recurrence/"
       ],
       "required_tests": [
-        "tests/dotnet/Lozema.Admin.Tests/TaskRecurrenceTests.cs"
+        "tests/dotnet/Lozema.Admin.Tests/TaskRecurrenceTests.cs",
+        "tests/app/tasks-subtasks.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
+        "designed": "done",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
         "tests": "done",
@@ -115,11 +115,10 @@
         184
       ],
       "evidence": [
-        "Server: `TaskRecurrenceTests.cs`, 13 tests on PostgreSQL 16, 2026-12-24"
+        "Server: `TaskRecurrenceTests.cs`, 13 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
       ],
-      "limitations": [
-        "No page yet"
-      ]
+      "limitations": []
     }
   ]
 }

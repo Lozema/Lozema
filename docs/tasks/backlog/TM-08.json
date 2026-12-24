@@ -22,11 +22,11 @@
         "tests/app/tasks-subtasks.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
+        "designed": "done",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
@@ -35,11 +35,10 @@
         184
       ],
       "evidence": [
-        "Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24"
+        "Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
       ],
-      "limitations": [
-        "No page yet"
-      ]
+      "limitations": []
     },
     {
       "id": "TM-08.2",
@@ -60,7 +59,7 @@
         "tests/dotnet/Lozema.Admin.Tests/TaskSubtaskTests.cs"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
         "backend": "done",
         "database": "done",
@@ -76,7 +75,8 @@
         "Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24"
       ],
       "limitations": [
-        "No page yet"
+        "`Subtasks/SubtaskRule.tsx` is built and waits for its place in the settings of a project and of the company",
+        "The page does not ask before it completes a task with open subtasks yet"
       ]
     },
     {
@@ -99,11 +99,11 @@
         "tests/app/tasks-subtasks.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
+        "designed": "done",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
@@ -112,11 +112,10 @@
         184
       ],
       "evidence": [
-        "Server: `TaskChecklistTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24"
+        "Server: `TaskChecklistTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
       ],
-      "limitations": [
-        "No page yet"
-      ]
+      "limitations": []
     },
     {
       "id": "TM-08.4",
@@ -134,11 +133,12 @@
         "examples/Lozema.Admin/Modules/Tasks/Dependencies/"
       ],
       "required_tests": [
-        "tests/dotnet/Lozema.Admin.Tests/TaskDependencyTests.cs"
+        "tests/dotnet/Lozema.Admin.Tests/TaskDependencyTests.cs",
+        "tests/app/tasks-subtasks.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
+        "designed": "done",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
         "tests": "done",
@@ -150,11 +150,10 @@
         184
       ],
       "evidence": [
-        "Server: `TaskDependencyTests.cs`, 6 tests on PostgreSQL 16, 2026-12-24"
+        "Server: `TaskDependencyTests.cs`, 6 tests on PostgreSQL 16, 2026-12-24",
+        "Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24"
       ],
-      "limitations": [
-        "No page yet"
-      ]
+      "limitations": []
     }
   ]
 }

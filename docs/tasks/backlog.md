@@ -585,7 +585,7 @@ Workstream 4.
 
 Add, order, make a task a subtask, make it independent again.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-05.1
 - **Done when:**
   - Each has its own people, dates and priority
@@ -593,8 +593,8 @@ Add, order, make a task a subtask, make it independent again.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Subtasks/`
 - **Tests:** `tests/app/tasks-subtasks.test.ts`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
-- **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** No page yet
+- **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
+- **Limits:** none known
 
 ### TM-08.2 Rules for the task above
 
@@ -609,13 +609,13 @@ Progress from the subtasks or by hand, and what happens when somebody completes 
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskSubtaskTests.cs`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `TaskSubtaskTests.cs`, 7 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** No page yet
+- **Limits:** `Subtasks/SubtaskRule.tsx` is built and waits for its place in the settings of a project and of the company; The page does not ask before it completes a task with open subtasks yet
 
 ### TM-08.3 Checklists
 
 Points with a person, required points, and ready lists.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - A task with an open required point cannot be completed
@@ -623,23 +623,23 @@ Points with a person, required points, and ready lists.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Checklists/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskChecklistTests.cs`, `tests/app/tasks-subtasks.test.ts`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
-- **Evidence:** Server: `TaskChecklistTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** No page yet
+- **Evidence:** Server: `TaskChecklistTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
+- **Limits:** none known
 
 ### TM-08.4 Dependencies
 
 Four kinds with a distance in days, before or after.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-02.4
 - **Done when:**
   - Every circle is refused, also when two people build it at the same time
   - Somebody sees that a task waits for something hidden, never its title
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Dependencies/`
-- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskDependencyTests.cs`
+- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskDependencyTests.cs`, `tests/app/tasks-subtasks.test.ts`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
-- **Evidence:** Server: `TaskDependencyTests.cs`, 6 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** No page yet
+- **Evidence:** Server: `TaskDependencyTests.cs`, 6 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
+- **Limits:** none known
 
 ## TM-09 Comments and files
 
@@ -758,13 +758,13 @@ Work days, holidays and first day of the week of the company.
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/WorkDayTests.cs`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
 - **Evidence:** Server: `WorkDayTests.cs`, 5 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** No page yet
+- **Limits:** `WorkDays/WorkDaysForm.tsx` is built and waits for its place in the settings of tasks
 
 ### TM-11.2 Calendar page
 
 Day, week, month and agenda, for a person, a team or a project, with tasks without a date beside it.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-04.1, TM-11.1
 - **Done when:**
   - Drag, stretch and create on a day, each also by keyboard
@@ -773,24 +773,24 @@ Day, week, month and agenda, for a person, a team or a project, with tasks witho
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Calendar/`
 - **Tests:** `tests/app/tasks-calendar.test.ts`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
-- **Evidence:** Server: `TaskCalendarTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** No page yet
+- **Evidence:** Server: `TaskCalendarTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-calendar.test.ts`, 9 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
+- **Limits:** none known
 
 ### TM-11.3 Recurring tasks
 
 All rules of the order, with exceptions, pause, end and count.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-11.1, TM-02.4
 - **Done when:**
   - Month ends, leap years and clock changes are tested
   - Two jobs at the same time make one task
   - Change of one, of the following and of all
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Recurrence/`
-- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskRecurrenceTests.cs`
+- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskRecurrenceTests.cs`, `tests/app/tasks-subtasks.test.ts`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
-- **Evidence:** Server: `TaskRecurrenceTests.cs`, 13 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** No page yet
+- **Evidence:** Server: `TaskRecurrenceTests.cs`, 13 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-subtasks.test.ts`, 5 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
+- **Limits:** none known
 
 ## TM-12 Gantt and timeline
 
@@ -800,7 +800,7 @@ Workstream 4.
 
 Own component without a paid part: bars, hierarchy, milestones, progress, today, four scales.
 
-- **State:** In progress. **Size:** L
+- **State:** Built, not merged. **Size:** L
 - **Depends on:** TM-04.1, TM-11.1
 - **Done when:**
   - 500 rows scroll inside the budget, more are loaded by the server
@@ -809,14 +809,14 @@ Own component without a paid part: bars, hierarchy, milestones, progress, today,
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Timeline/`
 - **Tests:** `tests/app/tasks-timeline.test.ts`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
-- **Evidence:** Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** No page yet
+- **Evidence:** Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-timeline.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
+- **Limits:** none known
 
 ### TM-12.2 Dependencies and new dates
 
 Lines, dragging and stretching, and a preview of what moves with it.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-12.1, TM-08.4
 - **Done when:**
   - No other task moves before the person has confirmed the list of changes
@@ -824,23 +824,23 @@ Lines, dragging and stretching, and a preview of what moves with it.
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Timeline/`
 - **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskScheduleTests.cs`, `tests/app/tasks-timeline.test.ts`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
-- **Evidence:** Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** No page yet
+- **Evidence:** Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-timeline.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
+- **Limits:** none known
 
 ### TM-12.3 Critical path and baseline
 
 Calculate which tasks decide the end of the project, and compare with dates that were kept earlier.
 
-- **State:** In progress. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-12.2
 - **Done when:**
   - The path is right for all four kinds of dependencies, checked against examples worked out by hand
   - A baseline is kept and compared
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Timeline/`
-- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskScheduleTests.cs`
+- **Tests:** `tests/dotnet/Lozema.Admin.Tests/TaskScheduleTests.cs`, `tests/app/tasks-timeline.test.ts`
 - **Pull request:** [#184](https://github.com/ornev-tech/Lozema/pull/184)
-- **Evidence:** Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24
-- **Limits:** No page yet
+- **Evidence:** Server: `TaskScheduleTests.cs`, 8 tests on PostgreSQL 16, 2026-12-24; Page: `tasks-timeline.test.ts`, 6 tests in Chromium against the running application and PostgreSQL 16, 2026-12-24
+- **Limits:** none known
 
 ## TM-13 Time and workload
 
