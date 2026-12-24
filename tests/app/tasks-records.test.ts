@@ -61,7 +61,10 @@ test('a product counts only the tasks that the reader sees', async () => {
 }, 60_000);
 
 test('a refund has its tasks in the panel beside the list', async () => {
-  const order = sql<number>(`WITH made AS (INSERT INTO "Orders" ("CustomerName", "OrderDate", "Payment", "Total", "InsertDate", "InsertUserId") VALUES ('عميل الاسترداد', now(), 'card', 10, now(), 0) RETURNING "OrderId") SELECT "OrderId" FROM made`);
+  /* With a product, as every order has: it stands first in the list that other tests open at the same time. */
+  const order = sql<number>(`WITH made AS (INSERT INTO "Orders" ("CustomerName", "OrderDate", "Payment", "Total", "InsertDate", "InsertUserId") VALUES ('عميل الاسترداد', now(), 'card', 10, now(), 0) RETURNING "OrderId"),
+    line AS (INSERT INTO "OrderLines" ("OrderId", "ProductId", "Quantity", "Price") SELECT "OrderId", (SELECT min("ProductId") FROM "Products"), 1, 10 FROM made)
+    SELECT "OrderId" FROM made`);
   sql(`WITH made AS (INSERT INTO "OrderPayments" ("OrderId", "Method", "Amount", "PaidOn", "InsertDate", "InsertUserId") VALUES (${order}, 'card', 15, current_date, now(), 0) RETURNING 1) SELECT count(*) FROM made`);
   const refund = sql<number>(`WITH made AS (INSERT INTO "OrderRefunds" ("OrderId", "Amount", "Status", "RequestedDate", "RequestedUserId") VALUES (${order}, 5, 'requested', now(), 0) RETURNING "RefundId") SELECT "RefundId" FROM made`);
   const page = await open(browser, 'app-ar', `/refunds?refund=${refund}`);

@@ -8,8 +8,12 @@
 {
   <link rel="stylesheet" href="~/_content/Lozema/lozema-rich-text.css" asp-append-version="true">
   <link rel="stylesheet" href="~/host/tasks.css" asp-append-version="true">
-  @Html.LocalTextScript(PageTexts.Tasks)
-  <script type="application/json" id="task-data">@Html.Raw(Serenity.JSON.Stringify(Data.Model()).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
+  @if (Model.Id is not null)
+  {
+    @Html.LocalTextScript(PageTexts.Tasks)
+  }
+  @* Without a number the page may never show a task, so its script loads the texts with the component. *@
+  <script type="application/json" id="task-data" data-texts="@Url.Content($"~/DynJS.axd/{Html.GetLocalTextInclude(PageTexts.Tasks)}")">@Html.Raw(Serenity.JSON.Stringify(Data.Model()).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
   if (Model.Id is not null)
   {
     <div class="host-parts record-tasks"><div data-record-type="@Model.Type" data-record-id="@Model.Id" data-toasts="@(ViewData["HasNoToasts"] is true ? "own" : null)" id="record-tasks"></div></div>
