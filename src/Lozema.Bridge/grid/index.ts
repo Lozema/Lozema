@@ -14,7 +14,13 @@ export function adaptGrid(grid: Grid): void {
   /* Otherwise the grid draws the rows 50 ms after a fast scroll, and the reader sees an empty table until then. */
   grid.setOptions({ forceSyncScrolling: true });
   const undo = [followRowHeight(grid), describeGrid(grid), printAllRows(grid), drawRowsOnce(grid), keepLastRow(grid)];
-  grid.onBeforeDestroy.subscribe(() => { for (const step of undo) step(); });
+  /* A filter can enter the head after the first drawing. Without another measuring the rows reach over the lower edge then, until the window changes. */
+  const heads = new ResizeObserver(() => grid.resizeCanvas());
+  for (const head of grid.getContainerNode().querySelectorAll('.slick-header')) heads.observe(head);
+  grid.onBeforeDestroy.subscribe(() => {
+    heads.disconnect();
+    for (const step of undo) step();
+  });
 }
 
 /** Adapts every grid that is created from now on, without a change in the pages that create them. */

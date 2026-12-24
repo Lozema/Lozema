@@ -261,7 +261,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-rows small { display: block; color: var(--lozema-text-secondary); }
 .host-rows .lz-bar { flex: 1 0 100%; }
 /* The filter of a column stands at the end of its header. Its panel is no part of the header, where a press sorts. */
-.host-column-filter { flex: none; margin-inline-start: auto; font-weight: 400; cursor: auto; }
+.host-column-filter { display: flex; flex: none; margin-inline-start: auto; font-weight: 400; cursor: auto; }
 /* Beside an order the list has room for the titles only. */
 .host-split:has(> .host-beside:not([hidden])) .host-column-filter { display: none; }
 /* The mark of the order takes room only where there is an order, because the name needs it. */
