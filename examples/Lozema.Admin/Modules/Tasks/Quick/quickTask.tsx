@@ -131,7 +131,7 @@ export async function openQuickTask(asked: Asked): Promise<void> {
   const place = document.body.appendChild(document.createElement('div'));
   const root = createRoot(place);
   /* A page with messages of its own shows this one there. On the others the place stays, because the message outlives the form. */
-  const hasToasts = Boolean(document.querySelector('.lz-toasts'));
+  const hasToasts = Boolean(document.querySelector('.lz-toasts:not([data-task-failed])'));
   const draw = (isOpen: boolean) => root.render(inPage(<>{isOpen ? <QuickTask asked={asked} form={form} onGone={onGone} /> : null}{hasToasts ? null : <Toasts />}</>));
   const onGone = () => {
     isThere = false;

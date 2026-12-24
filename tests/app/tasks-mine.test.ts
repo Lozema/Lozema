@@ -117,6 +117,22 @@ test('a second try after a lost answer adds the task once', async () => {
   await page.context().close();
 }, 90_000);
 
+test('without a connection the button for a new task says so and can be pressed again', async () => {
+  const page = await open(browser, 'demo-editor', '/tasks');
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const button = page.locator('[data-task-new]');
+  await page.route('**/Services/Tasks/Quick/Form', route => route.abort());
+  await button.click();
+  await page.getByRole('alert').getByText('لم يُفتح نموذج المهمة الجديدة').waitFor();
+  await check(page, errors);
+  await page.unroute('**/Services/Tasks/Quick/Form');
+  await button.click();
+  await page.locator('dialog[open]').waitFor();
+  expect(await page.getByText('لم يُفتح نموذج المهمة الجديدة').isVisible()).toBe(false);
+  await page.context().close();
+}, 60_000);
+
 test('whoever only reads finds no way to add or change', async () => {
   const page = await open(browser, 'demo-viewer', '/');
   expect(await page.locator('[data-task-new]').count()).toBe(sql<number>(`SELECT count(DISTINCT 1) FROM "UserPermissions" p JOIN "Users" u USING ("UserId") WHERE u."Username" = 'demo-viewer' AND p."PermissionKey" = 'Tasks:Create' AND p."Granted"`));

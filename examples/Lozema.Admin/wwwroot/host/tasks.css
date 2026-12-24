@@ -83,7 +83,7 @@
 .time-timer[data-timer='running'] { border-color: var(--lozema-success-solid); }
 .time-timer > p { flex: 1 1 12rem; margin: 0; overflow-wrap: anywhere; }
 .time-timer a, .time-sheet a, .time-report a { color: var(--lozema-text-link); }
-.time-clock { font-size: var(--lozema-title-size); font-weight: var(--lozema-body-strong-weight); font-variant-numeric: tabular-nums; }
+.time-clock { font-size: var(--lozema-dialog-title-size); font-weight: var(--lozema-body-strong-weight); font-variant-numeric: tabular-nums; }
 .time-buttons { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); align-items: center; }
 .time-form, .time-task { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); }
 .time-form > .task-about { margin: 0; }

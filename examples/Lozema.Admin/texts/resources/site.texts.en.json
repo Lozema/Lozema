@@ -2079,6 +2079,7 @@
       "AllAssigned": "Show all assigned to me",
       "Mine": "My tasks",
       "New": "New task",
+      "NewFailed": "The form for a new task did not open. Check the connection and try again.",
       "Views": "Which tasks",
       "Assigned": "Assigned to me",
       "Created": "Created by me",

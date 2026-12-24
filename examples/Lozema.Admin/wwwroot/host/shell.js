@@ -65,12 +65,29 @@ bell?.addEventListener('toggle', async ({ newState }) => {
 /* ---------- a new task ---------- */
 const newTask = document.querySelector('[data-task-new]');
 /* A page asks for it with what is known already, such as the day or the project. */
+const failed = document.querySelector('[data-task-failed]');
+let failedUntil;
+const hideFailed = () => { clearTimeout(failedUntil); failed.hidePopover(); };
+/* Without a connection the form cannot come, and a button that does nothing says nothing. The words are already on the page. */
+const showFailed = () => {
+  const words = document.createElement('span');
+  words.textContent = failed.dataset.taskFailed;
+  const box = document.createElement('p');
+  box.className = 'lz-toast lz-toast-danger';
+  box.append(words);
+  failed.showPopover();
+  failed.replaceChildren(box);
+  failedUntil = setTimeout(hideFailed, 10_000);
+};
 const askTask = async from => {
+  hideFailed();
   /* Not disabled: that would take the focus away, and the form could not give it back. */
   newTask.ariaBusy = 'true';
   try {
     const { openQuickTask } = await import('../pages/quick/quickTask.js');
     await openQuickTask({ services: new URL('../Services/', import.meta.url), pages: new URL('../', import.meta.url), token: () => decodeURIComponent(cookie('CSRF-TOKEN') ?? ''), from });
+  } catch {
+    showFailed();
   } finally {
     newTask.ariaBusy = null;
   }

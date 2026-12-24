@@ -7,6 +7,7 @@ public static class TaskTexts
     public static readonly LocalText Section = "إدارة المهام";
     public static readonly LocalText Mine = "مهامي";
     public static readonly LocalText New = "مهمة جديدة";
+    public static readonly LocalText NewFailed = "لم يُفتح نموذج المهمة الجديدة. تأكد من الاتصال ثم حاول مرة أخرى.";
     public static readonly LocalText Views = "أي المهام";
     public static readonly LocalText Assigned = "مسندة إليّ";
     public static readonly LocalText AllAssigned = "عرض كل المسندة إليّ";
