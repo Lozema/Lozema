@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Lozema.Admin.Tests;
 
-/// <summary>Somebody who works with tasks through the services, as the pages do.</summary>
+/// <summary>Somebody who works with tasks, for the tests of every part of the module.</summary>
 internal sealed class TaskPerson(HttpClient browser, int userId, AdminServer server) : IDisposable
 {
     private static int last;
@@ -16,8 +16,8 @@ internal sealed class TaskPerson(HttpClient browser, int userId, AdminServer ser
 
     public int UserId => userId;
 
-    /// <summary>Somebody new with these rights and the one to see tasks.</summary>
-    public static async Task<TaskPerson> WithAsync(AdminServer server, params string[] rights)
+    /// <summary>A new person with exactly these rights.</summary>
+    public static async Task<TaskPerson> OfAsync(AdminServer server, params string[] rights)
     {
         var name = $"test-task-{Interlocked.Increment(ref last)}";
         var browser = await server.WithRightsAsync(name, rights);

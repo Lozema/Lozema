@@ -141,9 +141,11 @@ public sealed class WorkflowsResponse : ServiceResponse
 public sealed class WorkflowEndpoint(TaskActors actors) : ServiceEndpoint
 {
     [HttpPost]
-    public WorkflowsResponse List(IDbConnection connection, ServiceRequest request)
+    public WorkflowsResponse List(IDbConnection connection, ServiceRequest request) => new() { Workflows = Read(connection, actors.Current) };
+
+    internal static IReadOnlyList<Workflow> Read(IDbConnection connection, TaskActor actor)
     {
-        var company = new { actors.Current.CompanyId };
+        var company = new { actor.CompanyId };
         var statuses = connection.Query<WorkflowStatus>("""
             SELECT s."StatusId", s."WorkflowId", s."ArabicName", s."EnglishName", s."Category", s."Tone", s."Position", s."IsDefault", s."NeedsApproval"
             FROM "TaskStatuses" s JOIN "TaskWorkflows" w USING ("WorkflowId") WHERE w."CompanyId" = @CompanyId ORDER BY s."Position", s."StatusId"
@@ -158,6 +160,6 @@ public sealed class WorkflowEndpoint(TaskActors actors) : ServiceEndpoint
             var own = workflow.Statuses.Select(one => one.StatusId).ToHashSet();
             workflow.Steps = [.. steps.Where(step => own.Contains(step.FromStatusId))];
         }
-        return new() { Workflows = workflows };
+        return workflows;
     }
 }

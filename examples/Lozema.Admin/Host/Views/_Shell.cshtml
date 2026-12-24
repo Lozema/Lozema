@@ -39,6 +39,7 @@
   <a class="lz-logo lz-logo-header" href="@home" aria-label="Lozema"></a>
   <div class="lz-top-mid"><button type="button" class="lz-btn lz-search-btn" data-lz-search="@Url.Content(Lozema.Admin.Host.Services.RecordSearchController.Address)" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">@LozemaIcons.Of("search")<span>@ShellTexts.Search.ToString(Texts)</span><kbd aria-hidden="true">Ctrl K</kbd></button></div>
   <div class="lz-top-end">
+    <partial name="~/Modules/Tasks/Quick/_New.cshtml" />
     <div class="lz-from-tablet">
       <button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" popovertarget="shell-languages" data-lz-name><span class="lz-sr">@ShellTexts.Language.ToString(Texts)</span>@LozemaIcons.Of("globe")</button>
       <div class="lz-pop lz-list-pop" id="shell-languages" popover>@{ await Languages(); }</div>

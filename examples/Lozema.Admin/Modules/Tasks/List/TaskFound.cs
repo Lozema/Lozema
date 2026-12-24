@@ -7,8 +7,10 @@ namespace Lozema.Admin.Tasks;
 /// counted or divided into groups. So a group or a column can never hold a task that the plain list would not show. It may have parts that share no
 /// task, each found with an index of its own.
 /// </summary>
-internal sealed class TaskFound(IDbConnection connection, params SqlQuery[] parts)
+internal sealed class TaskFound(IDbConnection connection, params SqlQuery[] queries)
 {
+    private readonly SqlQuery[] parts = queries;
+
     private sealed class Counted
     {
         public string? Key { get; set; }

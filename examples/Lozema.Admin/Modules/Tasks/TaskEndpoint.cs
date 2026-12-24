@@ -98,6 +98,8 @@ public sealed class TaskCounts : ServiceResponse
     public int Assigned { get; set; }
     public int Overdue { get; set; }
     public int Today { get; set; }
+    /// <summary>Today and the six days after it.</summary>
+    public int Week { get; set; }
     public int Upcoming { get; set; }
     public int NoDate { get; set; }
     public int Created { get; set; }
@@ -246,7 +248,7 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         var mine = Scope(TaskScopes.Assigned);
         return connection.Query<TaskCounts>($"""
             SELECT count(*) FILTER (WHERE {mine})::int AS "Assigned", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Overdue)})::int AS "Overdue", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Today)})::int AS "Today",
-                count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Upcoming)})::int AS "Upcoming", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.None)})::int AS "NoDate",
+                count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Week)})::int AS "Week", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.Upcoming)})::int AS "Upcoming", count(*) FILTER (WHERE {mine} AND {Due(TaskDue.None)})::int AS "NoDate",
                 count(*) FILTER (WHERE {Scope(TaskScopes.Created)})::int AS "Created", count(*) FILTER (WHERE {Scope(TaskScopes.Delegated)})::int AS "Delegated",
                 count(*) FILTER (WHERE {Scope(TaskScopes.Watching)})::int AS "Watching", count(*) FILTER (WHERE {Scope(TaskScopes.Reviewing)})::int AS "Reviewing"
             FROM "Tasks" t WHERE t."TaskId" IN (
@@ -275,12 +277,11 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         return new();
     }
 
-    /// <summary>Who a task can be given to: everybody who can open the tasks at all.</summary>
     [HttpPost]
     public PeopleResponse People(IDbConnection connection, ServiceRequest request, [FromServices] Notices.NoticeStore people)
     {
         ArgumentNullException.ThrowIfNull(people);
-        return new() { People = [.. connection.Query<PersonChoice>("""SELECT "UserId", "DisplayName" AS "Name" FROM "Users" WHERE "UserId" = ANY(@ids) ORDER BY "DisplayName", "UserId" """, new { ids = people.PeopleWith(connection, TaskPermissions.View).ToArray() })] };
+        return new() { People = TaskDesk.Choices(connection, people) };
     }
 
     [HttpPost, ServiceAuthorize(TaskPermissions.Export)]
