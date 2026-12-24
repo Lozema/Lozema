@@ -1,5 +1,6 @@
 using Lozema.Admin.Host.Services;
 using Lozema.Admin.Sales;
+using Lozema.Admin.Settings;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Tasks;
@@ -24,10 +25,12 @@ public sealed class ProjectWords
     public required IReadOnlyDictionary<string, string> Measures { get; init; }
     /// <summary>The kinds of records that this person can look up and connect with a project. RecordChoice.tsx knows how each is found.</summary>
     public required IReadOnlyList<string> RecordTypes { get; init; }
+    /// <summary>The saved views of the list. Only for its page.</summary>
+    public SavedViewsResponse? Views { get; init; }
 }
 
 [PageAuthorize(TaskPermissions.View)]
-public sealed class ProjectPages(TaskActors actors, ITextLocalizer texts, ISqlConnections connections) : Controller
+public sealed class ProjectPages(TaskActors actors, ITextLocalizer texts, ISqlConnections connections, SavedViews views) : Controller
 {
     public const string Address = "~/tasks/projects";
 
@@ -59,6 +62,7 @@ public sealed class ProjectPages(TaskActors actors, ITextLocalizer texts, ISqlCo
             Roles = EnumNames.Of(typeof(ProjectRole), texts),
             FieldKinds = EnumNames.Of(typeof(TaskFieldKind), texts),
             Measures = EnumNames.Of(typeof(ProgressBy), texts),
+            Views = project is null ? views.Read(User, "projects") : null,
             RecordTypes = [.. new[] { (OrderPermissions.View, OrderRow.Fields.RowIdentifier), (ProductPermissions.View, ProductRow.Fields.RowIdentifier) }.Where(one => actor.Has(one.Item1)).Select(one => one.Item2)],
         },
     };

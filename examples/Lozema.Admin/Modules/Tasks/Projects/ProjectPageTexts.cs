@@ -99,6 +99,9 @@ public static class ProjectPageTexts
     public static readonly LocalText Records = "سجلات مرتبطة";
     public static readonly LocalText NoRecords = "لا سجلات مرتبطة";
     public static readonly LocalText NoRecordsText = "تظهر هنا الطلبات والمنتجات المرتبطة بالمشروع.";
+    public static readonly LocalText Look = "شكل القائمة";
+    public static readonly LocalText AsList = "قائمة";
+    public static readonly LocalText AsCards = "بطاقات";
     public static readonly LocalText LinkOrder = "ربط طلب";
     public static readonly LocalText LinkProduct = "ربط منتج";
     public static readonly LocalText LinkRecord = "ربط سجل";

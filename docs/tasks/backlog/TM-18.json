@@ -24,10 +24,10 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
-        "tests": "open",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
@@ -36,10 +36,11 @@
         183
       ],
       "evidence": [
-        "`TaskSettingTests.cs`: 7 tests, the number of tasks before and after is the same, on PostgreSQL 18, 2026-12-24"
+        "`TaskSettingTests.cs`: 7 tests, the number of tasks before and after is the same, on PostgreSQL 18, 2026-12-24",
+        "`tasks-settings.test.ts`: 2026-12-24"
       ],
       "limitations": [
-        "Server side only, the page follows"
+        "A status can ask for an approval, which does nothing before TM-14"
       ]
     },
     {
@@ -60,7 +61,7 @@
       ],
       "required_tests": [
         "tests/dotnet/Lozema.Admin.Tests/TaskTemplateTests.cs",
-        "tests/app/tasks-templates.test.ts"
+        "tests/app/tasks-teams-templates.test.ts"
       ],
       "states": {
         "designed": "done",
@@ -76,10 +77,10 @@
         183
       ],
       "evidence": [
-        "`TaskTemplateTests.cs`: 5 tests, on PostgreSQL 18, 2026-12-24"
+        "`TaskTemplateTests.cs`: 5 tests, on PostgreSQL 18, 2026-12-24",
+        "`tasks-teams-templates.test.ts`: 2026-12-24"
       ],
       "limitations": [
-        "Server side only, the page follows",
         "Templates of checklists come with TM-08.3"
       ]
     },
@@ -103,7 +104,7 @@
       ],
       "states": {
         "designed": "done",
-        "frontend": "open",
+        "frontend": "done",
         "backend": "done",
         "database": "done",
         "tests": "done",
@@ -115,10 +116,10 @@
         183
       ],
       "evidence": [
-        "`TaskFieldTests.cs`: 7 tests, on PostgreSQL 18, 2026-12-24"
+        "`TaskFieldTests.cs`: 7 tests, on PostgreSQL 18, 2026-12-24",
+        "`tasks-settings.test.ts`: own fields of the company and of a project, 2026-12-24"
       ],
       "limitations": [
-        "Server side only, the page follows",
         "Not in the typed search and not for groups"
       ]
     },
@@ -142,18 +143,22 @@
         "tests/app/tasks-settings.test.ts"
       ],
       "states": {
-        "designed": "open",
+        "designed": "done",
         "frontend": "open",
         "backend": "open",
-        "database": "open",
+        "database": "none",
         "tests": "open",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`tasks-settings.test.ts`: 2026-12-24"
+      ],
+      "limitations": [
+        "Work days and the rule for subtasks come with stream 4, files and notices with stream 5"
+      ]
     }
   ]
 }

@@ -1,3 +1,4 @@
+import type { ViewsData } from '../../Shared/views.ts';
 import type { IconName } from '@lozema/core';
 import { resolveUrl, type ServiceResponse } from '@serenity-is/corelib';
 import { ask } from '../../Shared/page.tsx';
@@ -66,6 +67,8 @@ interface ProjectWords {
   Measures: Record<Project['ProgressBy'], string>;
   /** What RecordChoice.tsx can look up. */
   RecordTypes: RecordType[];
+  /** Only for the list. */
+  Views?: ViewsData;
 }
 export const words = JSON.parse(document.getElementById('project-data')!.textContent!) as ProjectWords;
 

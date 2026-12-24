@@ -154,6 +154,30 @@ test('a copy, a template and the archive', async () => {
   await page.context().close();
 }, 120_000);
 
+test('projects as cards in a saved view', async () => {
+  const page = await open(browser, 'app-en', '/tasks/projects');
+  const errors = errorsOf(page);
+  const id = await add(page, { Code: 'CARDS', Name: 'As a card' });
+  await page.getByRole('searchbox').first().fill('As a card');
+  await page.getByText('Cards', { exact: true }).click();
+  await page.locator(`.project-cards [data-project="${id}"]`).waitFor();
+  await page.getByLabel('Sort by').selectOption({ label: 'Newest' });
+  await settled(page);
+  await check(page, errors);
+  await page.setViewportSize({ width: 1280, height: 760 });
+  const { Saved } = await call<{ Saved: number }>(page, 'Settings/SavedView/Save', { List: 'projects', Name: 'My cards', Shared: false, Content: new URL(page.url()).search.slice(1) });
+  /* The address says the view, and without any the chosen one opens. */
+  await call(page, 'Settings/SavedView/SetFirst', { List: 'projects', Id: Saved });
+  await page.goto('/tasks/projects');
+  await page.locator('.project-cards > li').first().waitFor();
+  expect(await page.locator('.project-cards > li').count()).toBe(1);
+  expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ q: 'As a card', look: 'cards', sort: 'new', view: String(Saved) });
+  await page.getByRole('button', { name: /My cards/ }).waitFor();
+  await call(page, 'Settings/SavedView/Delete', { List: 'projects', Id: Saved });
+  expect(errors).toEqual([]);
+  await page.context().close();
+}, 90_000);
+
 test('an order is connected with a project and taken away again', async () => {
   const page = await open(browser, 'app-en', '/tasks/projects');
   const errors = errorsOf(page);

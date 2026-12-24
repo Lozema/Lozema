@@ -274,6 +274,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a tab "Money" beside the products and shipments. The page gets shorter, but the open amount is no longer seen at once.
 - **Task and pull request:** AD-04.2, refunds and order adjustments
 
+### 34. Tasks on the dashboard
+
+![Arabic](review/34-dashboard-tasks-ar.png) ![English](review/34-dashboard-tasks-en.png)
+
+- **Where:** https://staging.lozema.com/dashboard, then "Arrange" and "Add a part".
+- **Question:** may the eleven parts for tasks stay off until somebody adds them?
+- **Built meanwhile:** yes. The dashboard of people who see orders or products looks as before. Only somebody who sees neither starts with four parts for tasks.
+- **Other way:** "My tasks today" and "Overdue tasks" stand on everybody's dashboard from the beginning.
+- **Task and pull request:** TM-17.1
+
 ## Decided
 
 No entry yet.

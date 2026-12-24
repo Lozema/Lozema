@@ -2527,7 +2527,10 @@
       "Customer": "Customer",
       "OrderDate": "Date",
       "ProductName": "Product",
-      "ProductCode": "Code"
+      "ProductCode": "Code",
+      "Look": "Look of the list",
+      "AsList": "List",
+      "AsCards": "Cards"
     },
     "TemplatePage": {
       "Title": "Task templates",

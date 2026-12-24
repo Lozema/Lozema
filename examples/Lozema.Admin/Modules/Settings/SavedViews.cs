@@ -71,6 +71,7 @@ public sealed class SavedViews(ISqlConnections connections, IPermissionService p
         ["tasks"] = TaskPermissions.View,
         ["board"] = TaskPermissions.View,
         ["archive"] = TaskPermissions.View,
+        ["projects"] = TaskPermissions.View,
     };
 
     private bool CanShare => permissions.HasPermission(SettingsPermissions.ShareViews);
