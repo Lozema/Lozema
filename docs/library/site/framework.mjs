@@ -29,6 +29,8 @@ const files = {
     HeaderBar: [SHELL, '<header', '\n</header>'],
     IconRail: [SHELL, '  <div class="lz-side">', '\n  </div>'],
     MobileDrawer: [SHELL, '  <div class="lz-side">', '\n  </div>'],
+    PasswordStrength: ['Modules/Administration/PeoplePages.cs', '    private IEnumerable<PasswordRule> PasswordRules()', '\n    }'],
+    Print: ['Host/Views/_Document.cshtml', '  <link rel="stylesheet" media="print"', '>'],
     QuickSearch: ['Host/Services/RecordSearchController.cs'],
     SkipLink: [SHELL, '<a class="lz-skip"', '</a>'],
     UserMenu: [SHELL, '      <div class="lz-pop lz-list-pop" id="shell-account"', '\n      </div>'],
@@ -47,13 +49,13 @@ export const withoutOwn = {
     'لإطار الإدارة محرر نص منسق، ولا يُعرض له مثال هنا: لا يُحفظ نص منسق قبل أن ينظّفه الخادم أيضًا.',
     'The administration framework has an editor for formatted text. No example of it stands here: formatted text is not saved before the server cleans it too.',
   ],
+  ImageViewer: [
+    'يفتح إطار الإدارة الصورة بمكتبة أخرى إن حُمّلت، ولوزيما لا تحمّلها. يُستخدم المكوّن كما هو في مثال React.',
+    'The administration framework opens an image with another library if that is loaded, and Lozema does not load it. The component is used as in the React example.',
+  ],
   TreeSelect: [
     'شجرة إطار الإدارة تختار أكثر من عنصر، ومثالها في صفحة `TreeMultiSelect`. لاختيار واحد يُستخدم هذا المكوّن كما هو في مثال React.',
     'The tree of the administration framework chooses several entries. Its example is on the page of `TreeMultiSelect`. For one entry this component is used as in the React example.',
-  ],
-  MonthPicker: [
-    'في إطار الإدارة قائمة للسنوات فقط، ولا شيء يختار شهرًا. يُستخدم المكوّن كما هو في مثال React، داخل صفحات الإطار أيضًا.',
-    'The administration framework has a list of years only and nothing that chooses a month. The component is used as in the React example, inside pages of the framework too.',
   ],
 };
 

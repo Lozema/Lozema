@@ -11,6 +11,7 @@ import { openFramework, without, withoutOwn } from './framework.mjs';
 import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
 import { stateNames, states as ownStates } from './states.mjs';
+import { noCounterpart } from './completeness/no-counterpart.mjs';
 import { covers, otherNames } from './names.mjs';
 import { changesIn, crumbs, overviewOf, tools } from './overview.mjs';
 import { propWords } from './props.mjs';
@@ -286,7 +287,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
     };
     data.inUse = usedIn(one.name);
     if (!data.inUse.length && react) data.usage.omitted.unshift({ section: 'inUse', title: sectionNames.inUse[at], words: unused[at] });
-    if ((react || css) && !data.codes.serenity && !data.codes.csharp && !data.usage.omitted.some(({ section }) => section === 'serenity')) data.usage.omitted.push({ section: 'serenity', title: sectionNames.serenity[at], words: (withoutOwn[one.name] ?? without)[at] });
+    if ((react || css) && !data.codes.serenity && !data.codes.csharp && !data.usage.omitted.some(({ section }) => section === 'serenity')) data.usage.omitted.push({ section: 'serenity', title: sectionNames.serenity[at], words: (withoutOwn[one.name] ?? noCounterpart[covers[one.name].find(id => id in noCounterpart)] ?? without)[at] });
     data.linked = [...new Set([...`${JSON.stringify(data.usage)}${data.permissions}`.matchAll(/`([A-Za-z]+)`/g)].map(([, piece]) => piece))].filter(piece => parts.some(other => other.name === piece));
     data.looks = looksOf(data);
     data.scenes = (states[one.name] ?? []).flatMap(([id, , more]) => {

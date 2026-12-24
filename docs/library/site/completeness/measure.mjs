@@ -9,16 +9,17 @@ const sameState = { invalid: ['error'], 'read-only': ['readOnly'], loading: ['bu
 
 const WIDTHS = 7, THEMES = 6;
 
-export function measure({ entries, pages, checks }) {
+/** `apart` holds the entries without a counterpart in the administration framework, by id, each with its reason (no-counterpart.mjs). */
+export function measure({ entries, pages, checks, apart = {} }) {
   const of = new Map(entries.map(({ id }) => [id, pages.filter(page => page.covers.includes(id))]));
   const any = (id, test) => of.get(id).some(test);
   const left = (id, part) => of.get(id).length > 0 && of.get(id).every(page => page.omitted.includes(part));
   const lacks = new Map(entries.map(({ id }) => [id, []]));
   const measures = [];
   const add = (id, ar, en, howAr, howEn, done, all) => measures.push({ id, ar, en, how: { ar: howAr, en: howEn }, done, of: all, target: all });
-  /* One yes or no for each entry. What a page leaves out with a reason is not asked for. */
-  const each = (id, ar, en, howAr, howEn, test, part) => {
-    const wanted = entries.filter(one => !part || !left(one.id, part));
+  /* One yes or no for each entry. `asks` says which entries are asked for at all. */
+  const each = (id, ar, en, howAr, howEn, test, asks = () => true) => {
+    const wanted = entries.filter(asks);
     const open = wanted.filter(one => !test(one));
     for (const one of open) lacks.get(one.id).push(id);
     add(id, ar, en, howAr, howEn, wanted.length - open.length, wanted.length);
@@ -44,13 +45,13 @@ export function measure({ entries, pages, checks }) {
 
   each('built', 'التنفيذ', 'Implementation', 'العناصر المبنية كما تطلب مواصفتها، أو المختلفة عن قصد بسبب مكتوب، من كل العناصر.', 'Entries built as their specification says, or different on purpose with a written reason, of all entries.', one => one.build === 'whole' || one.build === 'other');
   each('example', 'الأمثلة الحية', 'Interactive examples', 'العناصر التي لها مثال يعمل للعنصر نفسه، لا جملة ولا صورة.', 'Entries with a working example of that very entry, not a sentence or a picture.', one => of.get(one.id).length > 0);
-  each('playground', 'مساحة التجربة', 'Playground', 'العناصر التي يمكن تغيير خصائصها أو حالاتها في الصفحة.', 'Entries whose properties or states can be changed on the page.', one => any(one.id, page => page.controls.length > 0 || page.states.length > 0), 'try');
+  each('playground', 'مساحة التجربة', 'Playground', 'العناصر التي يمكن تغيير خصائصها أو حالاتها في الصفحة.', 'Entries whose properties or states can be changed on the page.', one => any(one.id, page => page.controls.length > 0 || page.states.length > 0), one => !left(one.id, 'try'));
   add('properties', 'شرح الخصائص', 'Properties documented', 'الخصائص العامة المشروحة باللغتين، من كل الخصائص المقروءة من الأنواع.', 'Public properties explained in both languages, of all that the types have.', properties.filter(both).length, properties.length);
   add('events', 'شرح الأحداث', 'Events documented', 'الأحداث المشروحة باللغتين، من كل الأحداث المقروءة من الأنواع.', 'Events explained in both languages, of all that the types have.', events.filter(both).length, events.length);
   add('variants', 'الأشكال', 'Variants', 'قيم الخصائص ذات الاختيارات المعروضة في الصفحة، من كل القيم الممكنة.', 'Values of properties with choices that the page shows, of all possible ones.', values.filter(one => one.isShown).length, values.length);
   many('states', 'الحالات', 'States', 'الحالات التي تسميها المواصفة ويمكن رؤيتها في الصفحة.', 'States that the specification names and the page shows.', one => one.required.shows, (one, word) => any(one.id, page => [word, ...(sameState[word] ?? [])].some(shown => page.shows.includes(shown))));
-  each('react', 'أمثلة React', 'React examples', 'العناصر التي لها مثال React يُترجم بلا أخطاء.', 'Entries with a React example that compiles.', one => any(one.id, page => page.codes.includes('react')), 'code');
-  each('framework', 'التكامل مع إطار الإدارة', 'Framework integration', 'العناصر التي لها مثال مع إطار الإدارة أو C#.', 'Entries with an example for the administration framework or C#.', one => any(one.id, page => page.codes.includes('serenity') || page.codes.includes('csharp')), 'serenity');
+  each('react', 'أمثلة React', 'React examples', 'العناصر التي لها مثال React يُترجم بلا أخطاء.', 'Entries with a React example that compiles.', one => any(one.id, page => page.codes.includes('react')), one => !left(one.id, 'code'));
+  each('framework', 'التكامل مع إطار الإدارة', 'Framework integration', 'العناصر التي لها مثال مع إطار الإدارة أو C#.', 'Entries with an example for the administration framework or C#.', one => any(one.id, page => page.codes.includes('serenity') || page.codes.includes('csharp')), one => !(one.id in apart));
   each('accessibility', 'سهولة الوصول، آليًا', 'Accessibility, automatic', 'العناصر التي تُفحص صفحتها آليًا وفق WCAG 2.2 AA مع كل تغيير. فحص الأشخاص بقارئ الشاشة غير محسوب هنا.', 'Entries whose page is checked by a program against WCAG 2.2 AA with every change. Checks by people with a screen reader are not counted here.', one => checks.accessibility && of.get(one.id).length > 0);
   each('arabic', 'العربية من اليمين', 'Arabic, right to left', 'العناصر التي تُفتح صفحتها وتُفحص بالعربية مع كل تغيير.', 'Entries whose page is opened and checked in Arabic with every change.', one => checked('ar', one));
   each('english', 'الإنجليزية من اليسار', 'English, left to right', 'العناصر التي تُفتح صفحتها وتُفحص بالإنجليزية مع كل تغيير.', 'Entries whose page is opened and checked in English with every change.', one => checked('en', one));
@@ -65,5 +66,6 @@ export function measure({ entries, pages, checks }) {
 
   const classOf = one => (one.build === 'none' ? 'missing' : one.build === 'other' ? 'other' : one.gaps.length && one.gaps.every(gap => gap.severity === 'owner') ? 'owner' : one.build === 'part' ? 'part' : of.get(one.id).length ? 'full' : 'undocumented');
   const unseen = [...Map.groupBy(values.filter(one => !one.isShown), one => `${one.page} ${one.property}`).values()].map(list => ({ page: list[0].page, property: list[0].property, values: list.map(one => one.value) }));
-  return { measures, unseen, entries: entries.map(one => ({ id: one.id, ar: one.ar, en: one.en, category: one.category, priority: one.priority, class: classOf(one), pages: of.get(one.id).map(page => page.name), lacks: lacks.get(one.id), gaps: one.gaps, wanted: one.wanted })) };
+  const notApplicable = entries.filter(one => one.id in apart).map(one => ({ id: one.id, ar: one.ar, en: one.en, page: of.get(one.id)[0]?.name ?? null, why: apart[one.id] }));
+  return { measures, unseen, notApplicable, entries: entries.map(one => ({ id: one.id, ar: one.ar, en: one.en, category: one.category, priority: one.priority, class: classOf(one), pages: of.get(one.id).map(page => page.name), lacks: lacks.get(one.id), gaps: one.gaps, wanted: one.wanted })) };
 }

@@ -34,6 +34,7 @@ public class LibraryExampleTests
         { "ImageManager", "Pictures:MultipleImageUpload" },
         { "Field", "Price:Decimal Code:String" },
         { "FormSection", "Name:String Quantity:Integer Lowest:Integer" },
+        { "LayoutGrid", "Name:String Price:Decimal Quantity:Integer" },
         { "Tabs", "Name:String Weight:Decimal" },
         { "TranslationFields", "ArabicName:String EnglishName:String" },
         { "Product", "Name:String Code:String Price:Decimal Quantity:Integer Tracked:Boolean Lowest:Integer Weight:Decimal" },

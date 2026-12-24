@@ -3,13 +3,15 @@
 import { formatNumber, type Language } from '@lozema/core';
 import { Badge, Field, LozemaProvider, PageHeader, ProgressBar, SegmentedControl, Select, TextInput, type Tone } from '@lozema/react';
 import { useState } from 'react';
-import type { Class, EntryState, Measure, Unseen } from './measure.mjs';
+import type { Class, EntryState, Measure, NotApplicable, Unseen } from './measure.mjs';
 
 export interface CoverageData {
   /** The commit that was measured, and the numbers of the audit at the start. */
   start: { commit: string; values: Record<string, [done: number, of: number] | null> };
   measures: Measure[];
   entries: EntryState[];
+  /** Left out of the measure of the framework, each with its reason. */
+  notApplicable: NotApplicable[];
   unseen: (Unseen & { why: [ar: string, en: string] | null })[];
 }
 
@@ -50,11 +52,26 @@ export function Dashboard({ data, language }: { data: CoverageData; language: La
                 <p>{t('الآن', 'Now')} <strong>{number(one.done)} {t('من', 'of')} {number(one.of)}</strong></p>
                 <p className="lz-muted lz-small">{t('عند بداية العمل', 'At the start')}: {start ? <>{number(start[0])} {t('من', 'of')} {number(start[1])}</> : t('لم يُقَس', 'not measured')}. {t('الهدف', 'Target')}: {number(one.target)}.</p>
                 <p className="lz-small">{one.how[language]}</p>
+                {one.id === 'framework' && data.notApplicable.length ? (
+                  <p className="lz-small">
+                    <a href="#not-applicable">{t('لا ينطبق على', 'Does not apply to')} {number(data.notApplicable.length)} {t('من', 'of the')} {number(data.entries.length)}</a>.{' '}
+                    {t('كان هذا المقياس يُحسب من كل العناصر، ثم خرج منه ما لا يقابله شيء في إطار الإدارة. وحُسبت البداية بالطريقة نفسها.', 'This measure was counted of all entries before. Those without a counterpart in the administration framework then left it, and the start is counted in the same way.')}
+                  </p>
+                ) : null}
               </li>
             );
           })}
         </ul>
       </section>
+      {data.notApplicable.length ? (
+        <section className="lib-part" aria-labelledby="not-applicable">
+          <h2 id="not-applicable">{t('عناصر لا يقابلها شيء في إطار الإدارة', 'Entries without a counterpart in the administration framework')}</h2>
+          <p className="lz-muted">{t('خارج مقياس التكامل مع إطار الإدارة وحده، ومحسوبة في كل المقاييس الأخرى. تُستخدم داخل صفحات الإطار كما في مثال React.', 'They stand outside the measure of framework integration only, and count in all others. Inside pages of the framework they are used as in the React example.')}</p>
+          <ul className="site-list">
+            {data.notApplicable.map(one => <li key={one.id}>{one.page ? <a href={`${one.page}.html`}>{one[language]}</a> : one[language]} <bdi className="lz-muted lz-small lz-ltr">{one.id}</bdi>: {t(...one.why)}</li>)}
+          </ul>
+        </section>
+      ) : null}
       {data.unseen.length ? (
         <section className="lib-part" aria-labelledby="unseen">
           <h2 id="unseen">{t('أشكال بلا مثال', 'Variants without an example')}</h2>

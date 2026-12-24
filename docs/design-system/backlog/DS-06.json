@@ -72,7 +72,7 @@
         "tests/dotnet/Lozema.Admin.Tests/LibraryExampleTests.cs"
       ],
       "left": [
-        "76 of the 172 entries have no counterpart in the framework. Their pages say so with a reason, and the measure asks for the other 96: 80 have an example"
+        "44 of the 172 entries have no counterpart in the framework. They are listed on the coverage page, each with its reason, and a test compares the list with the integration map of the study. The measure asks for the other 128, at the start too: 109 have an example. Open: 16 entries without a page yet, focus ring, rich text and image viewer"
       ]
     }
   ]

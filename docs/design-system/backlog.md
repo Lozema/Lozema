@@ -95,7 +95,7 @@ Stream: Library site. Waits for: DS-04.
 | **DS-06.3** Interfaces for the framework and for C# | Every published example compiles | ✓ | ✓ | · | · | · | – |
 
 - DS-06.2: No property is marked as deprecated or with a version, because nothing has been released. The table shows both as soon as the comment in the source has them.
-- DS-06.3: 76 of the 172 entries have no counterpart in the framework. Their pages say so with a reason, and the measure asks for the other 96: 80 have an example.
+- DS-06.3: 44 of the 172 entries have no counterpart in the framework. They are listed on the coverage page, each with its reason, and a test compares the list with the integration map of the study. The measure asks for the other 128, at the start too: 109 have an example. Open: 16 entries without a page yet, focus ring, rich text and image viewer.
 
 ## DS-07 Data Grid completion
 

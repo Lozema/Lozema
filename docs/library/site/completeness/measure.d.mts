@@ -47,9 +47,18 @@ export interface Unseen {
   property: string;
   values: (string | number)[];
 }
+/** An entry that the measure of the framework does not ask for, and why. */
+export interface NotApplicable {
+  id: string;
+  ar: string;
+  en: string;
+  page: string | null;
+  why: [ar: string, en: string];
+}
 export const asked: string[];
 export function measure(input: {
   entries: { id: string; en: string; ar: string; category: string; priority: string; build: string; required: { shows: string[] }; references: unknown[]; gaps: EntryState['gaps']; wanted: EntryState['wanted'] }[];
   pages: LibraryPage[];
   checks: { languages: string[]; widths: number[]; themes: string[]; accessibility: boolean };
-}): { measures: Measure[]; entries: EntryState[]; unseen: Unseen[] };
+  apart?: Record<string, [ar: string, en: string]>;
+}): { measures: Measure[]; entries: EntryState[]; unseen: Unseen[]; notApplicable: NotApplicable[] };
