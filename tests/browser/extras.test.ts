@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { launch } from '../lib/browser.mjs';
+import { engine, launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
@@ -29,7 +29,10 @@ const still = (page: Page) => page.evaluate(async () => {
 });
 
 /* Firefox and Safari answer a press before the page has drawn what follows from it. So what a press changes is awaited, and never read at once. */
-describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
+/* Playwright's Firefox drops a press of the pointer when several of its windows are pressed at the same moment: the page gets no event at all, not even
+   the move before it. So there one page is used after the other. Every test and every expected value is the same. */
+const oneByOne = engine === 'firefox';
+(oneByOne ? describe : describe.concurrent).each(['ar', 'en'] as const)('%s', lang => {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const [later, earlier] = lang === 'ar' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
   /* Only the example, without the page of the library around it. */
