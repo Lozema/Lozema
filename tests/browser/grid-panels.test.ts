@@ -141,12 +141,23 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
 
   test('a cancelled file is not made', async ({ expect }) => {
     const page = await open();
-    await page.getByRole('button', { name: w.export }).click();
-    await page.getByRole('dialog').getByRole('button', { name: w.export }).click();
+    /* The clock of the page stands still, so that the file cannot be ready before Escape, however slow the machine is. */
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    const made = () => page.locator('[data-made]').getAttribute('data-made');
+    const ask = async () => {
+      await page.getByRole('button', { name: w.export }).click();
+      await page.getByRole('dialog').getByRole('button', { name: w.export }).click();
+    };
+    await ask();
     await page.keyboard.press('Escape');
     await page.getByRole('dialog').waitFor({ state: 'detached' });
-    await page.waitForTimeout(400);
-    expect(await page.locator('[data-made]').getAttribute('data-made')).toBe('');
+    await page.clock.runFor(1000);
+    expect(await made()).toBe('');
+    /* The same time is enough for one that nobody cancels. */
+    await ask();
+    await page.clock.runFor(1000);
+    await expect.poll(made).toContain('xlsx');
     await page.close();
   });
 

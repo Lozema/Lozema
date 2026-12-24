@@ -19,9 +19,10 @@ afterAll(async () => {
 type Lang = 'ar' | 'en';
 const both = describe.concurrent.each(['ar', 'en'] as const);
 const wordsOf = (lang: Lang) => (ar: string, en: string) => (lang === 'ar' ? ar : en);
-/** The playground of a page alone in a window, with the values of its controls. */
-async function open(lang: Lang, name: string, values: Record<string, string | boolean> = {}): Promise<{ page: Page; problems: string[] }> {
+/** The playground of a page alone in a window, with the values of its controls. `early` runs in the page before anything else. */
+async function open(lang: Lang, name: string, values: Record<string, string | boolean> = {}, early?: () => void): Promise<{ page: Page; problems: string[] }> {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  if (early) await page.addInitScript(early);
   const problems: string[] = [];
   page.on('pageerror', error => problems.push(error.message));
   const controls = Object.entries(values).map(([key, value]) => `&p.${key}=${encodeURIComponent(JSON.stringify(value))}`).join('');
@@ -95,6 +96,26 @@ both('the list of orders, %s', lang => {
     await again.click();
     await page.locator(row).first().waitFor();
     await again.waitFor({ state: 'hidden' });
+    await page.close();
+  });
+
+  test('is loaded with one press after a failure, also when it was sorted before the first answer', async ({ expect: is }) => {
+    /* The first answer takes a quarter of a second. The page itself sorts in that time, because a test outside of it can come too late. */
+    const { page } = await open(lang, 'DataGrid', { state: 'error' }, () => {
+      const watch = new MutationObserver(() => {
+        const [problem, head] = ['.lz-grid-problem', '.slick-header-column[data-id="total"]'].map(one => document.querySelector<HTMLElement>(one));
+        if (!problem || !head) return;
+        watch.disconnect();
+        document.documentElement.dataset['sorted'] = problem.hidden ? 'early' : 'late';
+        head.click();
+      });
+      watch.observe(document, { childList: true, subtree: true });
+    });
+    await page.locator('html[data-sorted]').waitFor();
+    is(await page.locator('html').getAttribute('data-sorted')).toBe('early');
+    await page.locator('.lz-grid-problem').getByRole('button').click();
+    await page.locator(row).first().waitFor({ timeout: 10_000 });
+    is(await page.locator('.lz-grid-problem').isVisible()).toBe(false);
     await page.close();
   });
 

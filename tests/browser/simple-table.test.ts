@@ -83,11 +83,15 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
   test('a row opens with the keys: loading, nothing there, a failure that is tried again, and a table inside', async ({ expect }) => {
     const page = await open();
     const toggle = (id: number) => page.getByRole('button', { name: `${w.details} ${id}`, exact: true });
+    /* That it loads is to be seen for a moment only, so the page keeps whether it was there. */
+    await page.evaluate(() => {
+      new MutationObserver(() => { if (document.querySelector('.lz-table-details .lz-spin')?.checkVisibility()) document.body.dataset['wasLoading'] = ''; }).observe(document.body, { subtree: true, childList: true });
+    });
     await toggle(1001).focus();
     await page.keyboard.press('Enter');
     expect(await toggle(1001).getAttribute('aria-expanded')).toBe('true');
-    await page.locator('.lz-table-details .lz-spin').waitFor();
     await page.getByText(w.none).waitFor();
+    expect(await page.locator('body').getAttribute('data-was-loading')).toBe('');
     await toggle(1002).click();
     await page.getByText(w.failed).waitFor();
     await page.getByRole('button', { name: w.retry }).click();

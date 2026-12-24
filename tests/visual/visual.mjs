@@ -24,6 +24,8 @@ async function capture(root, sabotage = '', themes = THEMES) {
   const pictures = new Map();
   await Promise.all(SIZES.map(async size => {
     const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, reducedMotion: 'reduce' });
+    /* "Two days ago" and the day of today would change from one picture to the next. Only the date stands still, the timers go on. */
+    await page.clock.setFixedTime(new Date('2026-12-24T09:00:00Z'));
     for (const scene of scenes(root)) for (const { lang, dir } of LANGUAGES) {
       server.pages.set(`/${scene.name}-${lang}`, `<!doctype html><html lang="${lang}" dir="${dir}">${lettersFirst(scene.html(lang))}<style>${sabotage}</style></html>`);
       await page.goto(`${server.url}/${scene.name}-${lang}`);
