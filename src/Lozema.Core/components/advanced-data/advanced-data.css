@@ -29,6 +29,14 @@
   stroke: var(--lozema-bg-surface);
   stroke-width: 2;
 }
+/* One part is under the pointer. */
+.lz-behind:is(path, rect) {
+  opacity: .35;
+}
+.lz-parts > .lz-over,
+.lz-funnel > li:hover {
+  background: var(--lozema-bg-subtle);
+}
 .lz-shares {
   display: grid;
   gap: var(--lozema-space-3);

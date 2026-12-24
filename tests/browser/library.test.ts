@@ -37,6 +37,7 @@ interface Page {
   variants: string[];
   states: string[];
   shows: string[];
+  seen: { id: string; where: string; scene: boolean }[];
   frame: boolean;
   framework: boolean;
   sections: Record<'ar' | 'en', string[]>;
@@ -94,13 +95,15 @@ test('the code on every page can be used as it stands', () => {
   fs.rmSync(folder, { recursive: true, force: true });
   fs.mkdirSync(folder, { recursive: true });
   const files = new Map(parts.flatMap(part => (['ar', 'en'] as const).flatMap(lang => {
-    const { react } = (JSON.parse(/<script type="application\/json">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(ROOT, `docs/library/dist/site/${lang}/${part.name}.html`), 'utf8'))![1]!) as { codes: { react?: string } }).codes;
-    return react ? [[`${part.name}-${lang}.tsx`, react] as const] : [];
+    const { codes: { react }, scenes } = JSON.parse(/<script type="application\/json">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(ROOT, `docs/library/dist/site/${lang}/${part.name}.html`), 'utf8'))![1]!) as { codes: { react?: string }; scenes: { id: string; code: string }[] };
+    return [...(react ? [[`${part.name}-${lang}.tsx`, react] as const] : []), ...scenes.filter(one => one.code).map(one => [`${part.name}-${one.id}-${lang}.tsx`, one.code] as const)];
   })));
+  /* Stands for the outlines that an application brings for its map. */
+  fs.copyFileSync(path.join(ROOT, 'docs/library/site/data/gulf.ts'), path.join(folder, 'gulf.ts'));
   for (const [name, code] of files) fs.writeFileSync(path.join(folder, name), code);
   fs.writeFileSync(path.join(folder, 'tsconfig.json'), JSON.stringify({ extends: '../../../../tsconfig.json', include: ['*.tsx'], exclude: [] }));
   const wrong = spawnSync(path.join(ROOT, 'node_modules/.bin/tsc'), ['-p', folder], { encoding: 'utf8' });
-  expect(files.size).toBeGreaterThan(150);
+  expect(files.size).toBeGreaterThan(350);
   expect([wrong.stdout, wrong.status]).toEqual(['', 0]);
   expect([...files.values()].filter(code => /\bt\(|\bL\./.test(code))).toEqual([]);
 });
@@ -142,6 +145,9 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
           const { violations } = await run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
           return violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).join(', ')}`);
         });
+        /* Every link to another page of the site leads to a page that exists. The examples have addresses of their own. */
+        const linked = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('main a[href]')].filter(one => !one.closest('.site-live, .site-looks, .site-themes, .site-scenes, .site-try') && one.origin === location.origin).map(one => one.pathname));
+        found.push(...[...new Set(linked)].filter(one => !fs.existsSync(path.join(ROOT, 'docs/library/dist/site', one))).map(one => `leads nowhere: ${one}`));
         found.push(...(await underlines(page)).map(one => `underlined: ${one}`));
         for (const width of pageChecks.widths) {
           await page.setViewportSize({ width, height: 800 });
@@ -152,9 +158,12 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
           const drawn = await page.evaluate(() => ({ sections: [...document.querySelectorAll('.site-page > div > section > h2')].map(one => one.id), looks: document.querySelectorAll('.site-looks > figure').length, shows: [...document.querySelectorAll('.site-live [data-shows], .site-looks [data-shows]')].flatMap(one => (one as HTMLElement).dataset.shows!.split(' ')) }));
           const said = pages().find(one => one.name === name)!;
           if (JSON.stringify(drawn.sections) !== JSON.stringify(said.sections[lang])) found.push(`sections: ${drawn.sections.join(' ')}`);
-          if (drawn.looks !== said.variants.length + said.states.length) found.push(`shows ${drawn.looks} variants and states, not ${said.variants.length + said.states.length}`);
+          /* The values that states.mjs names are looked for with the states. */
+          const elsewhere = said.seen.map(({ id }) => id.split('=')).filter(([, value]) => value);
+          const wanted = said.states.length + said.variants.filter(one => !elsewhere.some(([prop, value]) => (value === '*' ? one.startsWith(`${prop}=`) : one === `${prop}="${value}"`))).length;
+          if (drawn.looks !== wanted) found.push(`shows ${drawn.looks} variants and states, not ${wanted}`);
           /* A frame has its marks in a document of its own. */
-          if (!said.frame && !said.framework && JSON.stringify([...new Set(drawn.shows)].toSorted()) !== JSON.stringify(said.shows.toSorted())) found.push(`shows the states ${drawn.shows.join(' ')}, not ${said.shows.join(' ')}`);
+          if (!said.frame && !said.framework && JSON.stringify([...new Set(drawn.shows)].toSorted()) !== JSON.stringify(said.shows.filter(id => !said.seen.some(one => one.id === id && !drawn.shows.includes(id))).toSorted())) found.push(`shows the states ${drawn.shows.join(' ')}, not ${said.shows.join(' ')}`);
           const inThemes = await page.locator('.site-themes [data-lz-theme]').evaluateAll(all => all.map(one => (one as HTMLElement).dataset.lzTheme!));
           if (!said.frame && !said.framework && inThemes.toSorted().join() !== [...pageChecks.themes, 'contrast'].toSorted().join()) found.push(`themes: ${inThemes.join(', ')}`);
           const counts = await page.evaluate(() => [document.querySelectorAll('.site-themes [data-lz-theme]').length, document.querySelectorAll('.site-themes [data-lz-theme] > *').length >= 7, document.querySelector('.site-code')!.textContent!.length > 20, document.querySelectorAll('[aria-labelledby="tests"] li').length > 0]);
@@ -163,6 +172,26 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
           if (JSON.stringify(counts) !== '[7,true,true,true]') found.push(`parts of the page: ${JSON.stringify(counts)}`);
         }
         problems.push(...found.map(one => `${name}: ${one}`));
+      }
+      await page.close();
+      expect(problems).toEqual([]);
+    }, 180_000);
+  });
+
+  describe.concurrent.each(GROUPS)('states %#', group => {
+    test('every state that a page claims can be seen, alone and with what a person does to reach it', async () => {
+      const problems: string[] = [];
+      const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1100, height: 800 } });
+      let at = '';
+      page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
+      const all = pages().flatMap(({ name, seen }) => seen.map(one => ({ ...one, name }))).filter((_, index) => index % GROUPS.length === group);
+      expect(all.length).toBeGreaterThan(5);
+      for (const { name, id, where, scene } of all) {
+        at = `${name} ${id}`;
+        /* The same page with another hash would not be loaded again. */
+        await page.goto('about:blank');
+        await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}&scene=${scene ? id : 'all'}`);
+        await page.locator(where).filter({ visible: true }).first().waitFor({ timeout: 10_000 }).catch(() => problems.push(`${at} is not to be seen: ${where}`));
       }
       await page.close();
       expect(problems).toEqual([]);

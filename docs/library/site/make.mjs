@@ -7,6 +7,7 @@ import { openTypes } from './api.mjs';
 import { coverageOf } from './completeness/coverage.mjs';
 import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
+import { stateNames, states as ownStates } from './states.mjs';
 import { covers, otherNames } from './names.mjs';
 import { propWords } from './props.mjs';
 import { folders, joined } from './read-groups.mjs';
@@ -14,6 +15,7 @@ import { sectionNames, sectionsOf } from './sections.mjs';
 import { controlsOf } from './shown.ts';
 import { themeNames } from './themes.mjs';
 import { usage } from './usage.mjs';
+import { weigh, weightText } from './weights.mjs';
 
 const SOURCE = 'https://github.com/Lozema/Lozema/blob/develop';
 const escape = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt(0)};`);
@@ -26,7 +28,7 @@ const plainCode = {
 };
 
 /** Names that are types only. */
-const typeNames = new Set(['CalendarView', 'DateRange', 'FilterField', 'FilterGroup', 'GridField', 'GridFilter', 'IconName', 'PivotLayout', 'SavedView', 'Signature']);
+const typeNames = new Set(['CalendarView', 'ComboItem', 'DateRange', 'FilterField', 'FilterGroup', 'GridField', 'GridFilter', 'IconName', 'PivotLayout', 'SavedView', 'Signature']);
 const named = one => (typeNames.has(one) ? `type ${one}` : one);
 
 /** Marks in a sample that say which states it shows. They are for the checks, not for the reader. */
@@ -54,6 +56,7 @@ export const codeOf = (source, name, lang) => {
     /* The drawings of the site stand for the files of an application. */
     .replace(/\bpictures\.(\w+)/g, (_, one) => `'/images/${one.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}.jpg'`)
     .replace('({ t }) =>', '() =>')
+    .replace(/\bnothing\b/g, '() => {}')
     .replace('({ t, values }) =>', '({ values }: { values: Record<string, string | number | boolean> }) =>')
     .replace(new RegExp(`=\\{t\\(${text}, ${text}\\)\\}`, 'g'), (_, ar, en) => `="${(lang === 'ar' ? ar : en).slice(1, -1)}"`)
     .replace(new RegExp(`\\{t\\(${text}, ${text}\\)\\}`, 'g'), (_, ar, en) => (lang === 'ar' ? ar : en).slice(1, -1))
@@ -67,6 +70,7 @@ export const codeOf = (source, name, lang) => {
     code.includes('gulf.') ? "/* Your outlines: lists of [longitude, latitude], such as the coordinates of a GeoJSON file. */\nimport { gulf } from './gulf';" : '',
     code.includes('useState') ? "import { useState } from 'react';" : '',
   ].filter(Boolean);
+  if (/\bunanswered\b/.test(code)) imports.push('', '/* Stands for a server that has not answered yet. */', 'const unanswered = () => new Promise<never>(() => {});');
   if (/\bwait\(/.test(code)) imports.push('', '/* Stands for your request to the server. */', 'const wait = (ms: number) => new Promise(done => setTimeout(done, ms));');
   code = `${imports.join('\n')}\n\n${code}\n`;
   return code.trimStart();
@@ -88,8 +92,11 @@ const titled = (name, lang) => {
   return { name, title: found[lang] };
 };
 
-/** When to use a part, its keys and the rest of its words, in one language. */
-export const usageOf = (name, lang) => {
+/* A page without changes says why, instead of leaving the part out without a word. */
+const unchanged = ['لم يتغير منذ أول نسخة له. تبدأ القائمة مع أول تغيير.', 'It has not changed since its first version. The list starts with the first change.'];
+
+/** When to use a part, its keys and the rest of its words, in one language. `weight` is the sentence about its size. */
+export const usageOf = (name, lang, weight = '') => {
   const at = lang === 'ar' ? 0 : 1;
   const { when, not, keys = [], reader, arabic, near, anatomy = [], responsive, performance, right = [], wrong = [], limits = [], changes = [], methods = [], omit = {} } = usage[name];
   return {
@@ -97,11 +104,11 @@ export const usageOf = (name, lang) => {
     keys: keys.map(([pressed, ...both]) => ({ keys: pressed, words: both[at] })),
     near: near.split(' ').map(other => titled(other, lang)),
     anatomy: anatomy.map(([part, ...both]) => ({ name: part, words: both[at] })),
-    responsive: responsive?.[at] ?? '', performance: performance?.[at] ?? '',
+    responsive: responsive?.[at] ?? '', performance: [performance?.[at], weight].filter(Boolean).join(' '),
     right: right.map(both => both[at]), wrong: wrong.map(both => both[at]), limits: limits.map(both => both[at]),
     changes: changes.map(([version, ...both]) => ({ version, words: both[at] })),
     methods: methods.map(([method, type, ...both]) => ({ name: method, type, words: both[at] })),
-    omitted: Object.entries(omit).map(([section, both]) => ({ section, title: sectionNames[section][at], words: both[at] })),
+    omitted: Object.entries(changes.length ? omit : { ...omit, changes: unchanged }).map(([section, both]) => ({ section, title: sectionNames[section][at], words: both[at] })),
   };
 };
 
@@ -205,6 +212,8 @@ export const makeSite = async ({ root, bundle, framework }) => {
   const samplesOf = one => (one.group.folder ? fs.readFileSync(path.join(here, 'groups', one.group.folder, 'samples.tsx'), 'utf8') : samples);
   const plays = fs.readFileSync(path.join(here, 'play.tsx'), 'utf8');
   const codes = await joined({}, 'code.mjs', 'code');
+  const states = await joined(ownStates, 'states.mjs', 'states');
+  const scenes = fs.readFileSync(path.join(here, 'scenes.tsx'), 'utf8');
   const { version, exports: files } = JSON.parse(fs.readFileSync(path.join(root, 'src/Lozema.React/package.json'), 'utf8'));
   const types = openTypes(root);
   const components = Object.assign({}, ...Object.values(files).map(({ types: file }) => types.componentsOf(path.join('src/Lozema.React', file))));
@@ -217,8 +226,11 @@ export const makeSite = async ({ root, bundle, framework }) => {
     /* The frame and the examples use the same copy of the core. */
     { name: 'core', setup: build => build.onResolve({ filter: /^@lozema\/core$/ }, () => ({ path: './lozema-core.js', external: true })) },
     /* The playground can change the properties of a component inside an example, see tried.tsx. */
-    { name: 'tried', setup: build => build.onResolve({ filter: /^react\/jsx-runtime$/ }, ({ importer }) => (/library\/site\/(groups\/[\w-]+\/)?(samples|play)\.tsx$/.test(importer) ? { path: path.join(here, 'tried.tsx') } : null)) },
+    { name: 'tried', setup: build => build.onResolve({ filter: /^react\/jsx-runtime$/ }, ({ importer }) => (/library\/site\/(groups\/[\w-]+\/)?(samples|play|scenes)\.tsx$/.test(importer) ? { path: path.join(here, 'tried.tsx') } : null)) },
   ] });
+  /* Only what the package holds under this name. `Icon` and the pages without a component are not packed. */
+  const packed = parts.map(one => ({ name: one.name, from: one.from ?? one.group.from })).filter(({ name, from }) => from.startsWith('@lozema/react') && name in components);
+  const weights = await weigh({ root, bundle, files, wanted: packed });
   const { iconMarkup } = await import(pathToFileURL(path.join(core, 'lozema-core.js')).href);
 
   /** Everything that the page of one part says, in one language. */
@@ -239,7 +251,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
     const data = {
       name: one.name, title: one[lang], use: one.use[lang], group: one.group[lang], from: one.group.from, id: otherNames[one.name][0], version, status: one.status ?? 'preview', html: takesHtml, tall: tall.has(one.name),
       codes: Object.fromEntries(Object.entries({ react, html, css, serenity: text(own.serenity), csharp: text(own.csharp) }).filter(([, piece]) => piece)),
-      frame: one.frame ?? false, framework: one.framework ?? false, permissions: one.permissions?.[at] ?? '', uses: (one.uses ?? []).map(name => titled(name, lang)), usage: usageOf(one.name, lang),
+      frame: one.frame ?? false, framework: one.framework ?? false, permissions: one.permissions?.[at] ?? '', uses: (one.uses ?? []).map(name => titled(name, lang)), usage: usageOf(one.name, lang, weights.has(one.name) ? weightText(weights.get(one.name), lang) : ''),
       ...(one.controls ? { controls: one.controls.map(control => ({ type: control.kind, required: false, ...control, words: control.words[at] })) } : {}),
       tests: (one.tests ?? one.group.tests).map(file => {
         const address = `tests/browser/${file}.test.ts`;
@@ -248,11 +260,22 @@ export const makeSite = async ({ root, bundle, framework }) => {
       properties: one.api ? one.api.map(({ event, ...prop }) => ({ kind: event ? 'event' : 'other', required: false, ...prop, words: prop.words[at] })) : all.map(({ doc, ...prop }) => ({ ...prop, words: wordsOf(one.name, { name: prop.name, doc }, lang) })),
       play: { code, ...(tag ? { tag } : {}), field: one.name !== 'Field' && /<Field\b/.test(code) },
     };
+    data.linked = [...new Set([...`${JSON.stringify(data.usage)}${data.permissions}`.matchAll(/`([A-Za-z]+)`/g)].map(([, piece]) => piece))].filter(piece => parts.some(other => other.name === piece));
     data.looks = looksOf(data);
+    data.scenes = (states[one.name] ?? []).flatMap(([id, , more]) => {
+      if (!more) return [];
+      const title = (more.name ?? stateNames[id])?.[at];
+      if (!title) throw new Error(`${one.name}: the state ${id} has no words in states.mjs`);
+      const written = more.draw && (codeOf(scenes, more.draw, lang) ?? codeOf(samplesOf(one), more.draw, lang));
+      if (more.draw && !written) throw new Error(`${one.name}: there is no example ${more.draw} in scenes.tsx`);
+      return [{ id, title, draw: more.draw ?? one.name, ...(more.act ? { act: more.act } : {}), code: written ?? '' }];
+    });
     return data;
   };
 
-  const report = parts.map(one => ({ one, marks: [...sourceOf(samplesOf(one), one.name).matchAll(SHOWS)].flatMap(([, shown]) => shown.split(' ')), ar: dataOf(one, 'ar'), en: dataOf(one, 'en') }));
+  const strange = Object.keys(states).filter(name => !parts.some(one => one.name === name));
+  if (strange.length) throw new Error(`states.mjs names what has no page: ${strange.join(', ')}`);
+  const report = parts.map(one => ({ one, seen: (states[one.name] ?? []).map(([id, where, more]) => ({ id, where, scene: Boolean(more) })), marks: [...sourceOf(samplesOf(one), one.name).matchAll(SHOWS)].flatMap(([, shown]) => shown.split(' ')), ar: dataOf(one, 'ar'), en: dataOf(one, 'en') }));
   const pages = report.map(summaryOf);
   const coverage = coverageOf(root, pages);
   for (const lang of ['ar', 'en']) {
@@ -291,16 +314,21 @@ ${groups.map(group => `<section class="lib-part"><h2>${escape(group[lang])}</h2>
 };
 
 /** One page as a check can read it: what it covers, and which of its parts are there. */
-const summaryOf = ({ one, ar, en, marks }) => {
+const summaryOf = ({ one, ar, en, marks, seen }) => {
   const documented = name => ({ ar: Boolean(ar.properties.find(prop => prop.name === name)?.words), en: Boolean(en.properties.find(prop => prop.name === name)?.words) });
   const listed = isEvent => en.properties.filter(prop => (prop.kind === 'event') === isEvent).map(({ name, type, required, initial, values }) => ({ name, type, required, default: initial ?? null, ...(values ? { values } : {}), documented: documented(name) }));
+  /* `side=block-end` in states.mjs is a value of a property and not a state. */
+  const isValue = ({ id }) => id.includes('=');
   const isState = look => look.state !== undefined;
   return {
     name: one.name, title: { ar: ar.title, en: en.title }, group: one.group.id, from: en.from, version: en.version, status: en.status,
     covers: covers[one.name], ids: otherNames[one.name][0].split(' ').filter(Boolean),
     properties: listed(false), events: listed(true), methods: en.usage.methods.map(({ name, type }) => ({ name, type })),
-    variants: en.looks.filter(look => !isState(look)).map(look => look.written), states: en.looks.filter(isState).map(look => look.state),
-    shows: [...new Set([...en.looks.flatMap(look => look.state ?? []), ...marks, ...(one.shows ?? [])])],
+    variants: [...en.looks.filter(look => !isState(look)).map(look => look.written), ...seen.filter(isValue).flatMap(({ id }) => {
+      const [prop, value] = id.split('=');
+      return (value === '*' ? en.properties.find(({ name }) => name === prop).values : [value]).map(each => `${prop}="${each}"`);
+    })], states: en.looks.filter(isState).map(look => look.state),
+    shows: [...new Set([...en.looks.flatMap(look => look.state ?? []), ...marks, ...seen.filter(state => !isValue(state)).map(state => state.id), ...(one.shows ?? [])])], seen,
     controls: controlsOf(en).map(control => ({ name: control.name, kind: control.kind })),
     sections: { ar: sectionsOf(ar), en: sectionsOf(en) }, omitted: en.usage.omitted.map(({ section }) => section),
     codes: Object.keys(en.codes), frame: en.frame, framework: en.framework, tests: en.tests.map(({ file, names }) => ({ file, count: names.length })),

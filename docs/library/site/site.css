@@ -184,7 +184,7 @@
 .site-table > tbody th {
   font-weight: 400;
 }
-.site-table code {
+:is(.site-table, .site-page) code {
   overflow-wrap: anywhere;
 }
 
@@ -293,8 +293,10 @@
   inset-inline-end: var(--lozema-space-1);
   z-index: 1;
 }
+/* The column may be narrower than a long name, which then breaks. */
 .site-pairs {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--lozema-space-2);
   margin: 0;
 }
@@ -414,4 +416,45 @@
 }
 .site-table tr:target {
   background: var(--lozema-bg-selected);
+}
+
+/* States with an example of their own. */
+.site-scenes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: var(--lozema-space-4);
+  margin-block-start: var(--lozema-space-4);
+}
+.site-scenes > figure {
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--lozema-space-4);
+  border: 1px solid var(--lozema-border-subtle);
+  border-radius: var(--lozema-radius-md);
+}
+/* A dialog and a panel need the width of a screen. */
+.site-scenes > figure:has(iframe) {
+  grid-column: 1 / -1;
+}
+.site-scenes figcaption {
+  margin-block-end: var(--lozema-space-3);
+  font-weight: 600;
+}
+.site-scene-frame {
+  display: block;
+  inline-size: 100%;
+  block-size: 26rem;
+  margin-block-start: var(--lozema-space-3);
+  border: 1px solid var(--lozema-border-default);
+  border-radius: var(--lozema-radius-md);
+}
+/* Little room on purpose, whatever the width of the page. */
+.site-narrow {
+  max-inline-size: 16rem;
+}
+
+/* A long name or type breaks rather than widening the page of a phone. */
+.site-pairs code {
+  overflow-wrap: anywhere;
 }

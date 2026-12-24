@@ -1,6 +1,7 @@
 /* When to use each component, its keys, what a screen reader gets and what is particular in Arabic.
    `next` and `prev` are the arrows toward the end and the start of a line, so they turn around with the language.
    The research behind it: study/v1/results/component-specs. What stands here was read from the code and its tests. */
+import { speed, texts } from './texts.mjs';
 import { joined } from './read-groups.mjs';
 
 const tab = ['Tab', 'ينتقل إلى العنصر التالي.', 'Goes to the next control.'];
@@ -97,7 +98,7 @@ const own = {
   LookupCreate: {
     when: ['حين يكتشف من يملأ النموذج أن السجل المطلوب غير موجود، مثل عميل جديد أثناء كتابة طلب.', 'When somebody filling in a form finds that the record is missing, such as a new customer while writing an order.'],
     not: ['إن كان السجل الجديد يحتاج إلى أكثر من خمسة حقول فافتح صفحته. ومن دون إضافة يكفي `Combobox`.', 'If the new record needs more than five fields open its own page. Without adding, `Combobox` is enough.'],
-    keys: [['Tab', 'من الحقل إلى زر الإضافة.', 'From the field to the button that adds.'], ...list, ['Enter', 'في النافذة يضيف السجل.', 'In the dialog adds the record.'], ['Escape', 'يغلق النافذة، ويسأل أولًا إن كُتب فيها شيء.', 'Closes the dialog, and asks first if something was typed.']],
+    keys: [['Tab', 'من الحقل إلى زر الإضافة.', 'From the field to the button that adds.'], ...list, ['Enter (Dialog)', 'في النافذة يضيف السجل.', 'In the dialog adds the record.'], ['Escape (Dialog)', 'يغلق النافذة، ويسأل أولًا إن كُتب فيها شيء.', 'Closes the dialog, and asks first if something was typed.']],
     reader: ['اسم الزر يذكر السجل: «إضافة عميل» لا «إضافة». بعد الحفظ يعود التركيز إلى الحقل ويُقرأ السجل الجديد.', 'The button names the record: “Add customer”, not “Add”. After saving, the focus returns to the field, which reads out the new record.'],
     arabic: ['زر الإضافة عند نهاية الحقل، على اليسار.', 'The button stands at the end of the field, on the left.'],
     anatomy: [['Combobox', 'الحقل وقائمته.', 'The field and its list.'], ['create', 'زر الإضافة. ما كُتب في الحقل ينتقل إلى النافذة.', 'The button that adds. What was typed moves into the dialog.'], ['Dialog', 'أقل الحقول اللازمة لإنشاء السجل.', 'The fewest fields that the record needs.']],
@@ -226,4 +227,6 @@ const own = {
   PivotTable: { when: ['لتلخيص سجلات على بعدين يختارهما القارئ، مثل المبيعات بالمدينة والشهر.', 'To summarize records along two dimensions that the reader chooses, such as sales by city and month.'], not: ['لتقرير ثابت يكفي جدول أو رسم.', 'For a fixed report a table or a chart is enough.'], keys: [tab, ['Enter Space', 'يفتح المجموعة أو يغلقها.', 'Opens or closes a group.']], reader: ['جدول حقيقي، لكل صف وعمود عنوانه.', 'A real table with a header for every row and column.'], arabic: ['تبدأ الأعمدة من اليمين وتبقى الأعداد من اليسار إلى اليمين.', 'The columns start on the right, and numbers stay from left to right.'], near: 'GroupingBar ColumnChart' },
 };
 
-export const usage = await joined(own, 'usage.mjs', 'usage');
+const withTexts = Object.fromEntries(Object.entries(own).map(([name, said]) => [name, { ...texts[name], ...(speed[name] ? { performance: speed[name] } : {}), ...said }]));
+
+export const usage = await joined(withTexts, 'usage.mjs', 'usage');

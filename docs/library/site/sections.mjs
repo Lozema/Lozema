@@ -33,7 +33,7 @@ export const sectionNames = {
 export const sectionsOf = data => {
   const { usage, codes } = data;
   const has = {
-    live: true, usage: true, anatomy: usage.anatomy.length > 0, looks: data.looks.length > 0, try: true,
+    live: true, usage: true, anatomy: usage.anatomy.length > 0, looks: data.looks.length + data.scenes.length > 0, try: true,
     code: Boolean(codes.react), html: Boolean(codes.html), css: Boolean(codes.css), serenity: Boolean(codes.serenity), csharp: Boolean(codes.csharp),
     properties: Boolean(data.play.tag) || data.properties.length > 0, methods: usage.methods.length > 0,
     keys: true, reader: true, arabic: true, responsive: Boolean(usage.responsive), performance: Boolean(usage.performance), rightWrong: usage.right.length + usage.wrong.length > 0,

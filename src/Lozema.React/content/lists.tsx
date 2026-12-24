@@ -77,6 +77,7 @@ export interface FileListProps {
 export function FileList({ label, files, onPreview, onRemove }: FileListProps) {
   const texts = useTexts();
   const reader = useReader();
+  if (!files.length) return null;
   return (
     <ul className="lz-files" aria-label={label}>
       {files.map(({ id, name, href, size, preview, text }) => (
