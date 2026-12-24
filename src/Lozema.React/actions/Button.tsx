@@ -45,12 +45,27 @@ const useBusy = (busy: boolean, onClick: ClickHandler | undefined) => {
 
 export interface ButtonProps extends CommonProps {
   icon?: IconName | undefined;
+  /** Takes the whole width, such as on a phone or in the form for signing in. */
+  wide?: boolean | undefined;
+  /** Makes it a link that looks like a button: for going to a page, not for doing something. */
+  href?: string | undefined;
+  /** With `href`: saves the file under this name instead of opening it. */
+  download?: string | undefined;
 }
 
-export function Button({ variant = 'default', size = 'md', icon, busy = false, type = 'button', className, onClick, children, ...rest }: ButtonProps) {
+export function Button({ variant = 'default', size = 'md', icon, wide = false, href, busy = false, type = 'button', className, onClick, children, ...rest }: ButtonProps) {
   const { isBusy, click } = useBusy(busy, onClick);
+  const look = classes('lz-btn', variant !== 'default' && `lz-btn-${variant}`, size === 'sm' && 'lz-btn-sm', wide && 'lz-btn-wide', className);
+  /* A link cannot be off. Then it stays a button, which says so. */
+  if (href !== undefined && !rest.disabled && !isBusy)
+    return (
+      <a {...(rest as ComponentProps<'a'>)} href={href} className={look} onClick={onClick as ((event: MouseEvent) => void) | undefined}>
+        {icon ? <Icon name={icon} /> : null}
+        {children}
+      </a>
+    );
   return (
-    <button {...rest} type={type} className={classes('lz-btn', variant !== 'default' && `lz-btn-${variant}`, size === 'sm' && 'lz-btn-sm', className)} aria-busy={isBusy || undefined} aria-disabled={isBusy || rest['aria-disabled']} onClick={click}>
+    <button {...rest} type={type} className={look} aria-busy={isBusy || undefined} aria-disabled={isBusy || rest['aria-disabled']} onClick={click}>
       {isBusy ? <span className="lz-spin" /> : null}
       {icon ? <Icon name={icon} /> : null}
       {children}

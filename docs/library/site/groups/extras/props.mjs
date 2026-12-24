@@ -1,8 +1,9 @@
 /* Arabic words for the properties of these components. English comes from the comments in the code, or stands second. */
 export const propWords = {
-  'Rating.value': 'من 1 إلى 5، أو null إن لم يقيّم أحد. المتوسط مثل 4.3 للعرض فقط.',
+  'Rating.value': 'حتى 5، أو null إن لم يقيّم أحد. المتوسط مثل 4.3 للعرض فقط.',
   'Rating.onChange': 'من دونها يُعرض التقييم ولا يمكن تغييره.',
   'Rating.count': 'مع المتوسط: عدد من قيّموا.',
+  'Rating.half': 'يمكن إدخال أنصاف النجوم أيضًا.',
   'Rating.clearable': 'زر يلغي التقييم.',
   'SignaturePad.value': ['خطوط مرسومة أو اسم مكتوب، أو null.', 'Drawn lines or a typed name, or null.'],
   'SignaturePad.onChange': 'بعد كل خط، وبقيمة null حين لا يبقى شيء.',

@@ -4,7 +4,7 @@ export const usage = {
   Rating: {
     when: ['لرأي سريع من عميل، أو لعرض متوسط الآراء بجانب منتج.', 'For a quick opinion of a customer, or to show the average beside a product.'],
     not: ['لسؤال له إجابات مسمّاة استخدم `RadioGroup`، ولنسبة من حد استخدم `Meter`.', 'For a question with named answers use `RadioGroup`, for a share of a limit `Meter`.'],
-    keys: [['Tab', 'يدخل النجوم مرة واحدة ثم يخرج.', 'Enters the stars once, then leaves.'], ['next prev', 'يزيد التقييم أو ينقصه نجمة.', 'One star more or less.'], ['Space', 'يختار النجمة التي عليها التركيز.', 'Chooses the star with the focus.']],
+    keys: [['Tab', 'يدخل النجوم مرة واحدة ثم يخرج.', 'Enters the stars once, then leaves.'], ['next prev', 'يزيد التقييم أو ينقصه نجمة، أو نصف نجمة مع `half`.', 'One star more or less, or half a star with `half`.'], ['Space', 'يختار النجمة التي عليها التركيز.', 'Chooses the star with the focus.']],
     reader: ['مجموعة خيارات، وكل نجمة تُقرأ «4 من 5». المتوسط يُقرأ جملة واحدة لا خمس صور.', 'A group of radio buttons. Each star is read as “4 of 5”. An average is one sentence, not five pictures.'],
     arabic: ['تبدأ النجوم من اليمين، والنجمة الناقصة تمتلئ من اليمين.', 'The stars start on the right, and a part of a star is filled from the right.'],
     anatomy: [['value', 'النجوم الممتلئة.', 'The filled stars.'], ['count', 'عدد التقييمات بجانب المتوسط.', 'The number of reviews beside the average.'], ['clearable', 'زر المسح.', 'The button that clears.']],
@@ -12,7 +12,7 @@ export const usage = {
     performance: ['خمسة رسوم صغيرة بلا صور. يصلح لكل صف في جدول.', 'Five small drawings and no images. Fit for each row of a table.'],
     right: [['اعرض عدد المقيّمين مع المتوسط.', 'Show how many people rated with the average.']],
     wrong: [['لا تختر قيمة مسبقًا، فهذا يوجّه الإجابة.', 'Do not choose a value in advance: it steers the answer.']],
-    limits: [['الإدخال بنجوم كاملة من 1 إلى 5 فقط، ولا رموز أخرى.', 'Entry takes whole stars from 1 to 5 only, and no other symbols.']],
+    limits: [['خمس نجوم دائمًا، ولا رموز أخرى.', 'Always five stars, and no other symbols.']],
     near: 'RadioGroup Meter Slider',
   },
   SignaturePad: {

@@ -58,6 +58,9 @@
   inline-size: var(--lozema-control-height);
   padding: 0;
 }
+.lz-btn-wide {
+  inline-size: 100%;
+}
 .lz-btn-sm {
   min-block-size: calc(var(--lozema-control-height) - var(--lozema-space-1));
   padding-inline: var(--lozema-space-2);

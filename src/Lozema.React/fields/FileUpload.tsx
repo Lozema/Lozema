@@ -25,6 +25,8 @@ export interface FileUploadProps<Result> {
   /** In bytes. */
   maxSize?: number | undefined;
   multiple?: boolean | undefined;
+  /** With `multiple`: the most files at once. What is too much is refused with a reason. */
+  maxFiles?: number | undefined;
   disabled?: boolean | undefined;
   /** Sends one file. Its answer is kept as `result`; an `Error` with a message for people is shown beside the file. */
   upload: (file: File, tools: { signal: AbortSignal; onProgress: (part: number) => void }) => Promise<Result>;
@@ -44,7 +46,7 @@ const MB = 1_048_576;
 let lastId = 0;
 
 /** Attaches files by choosing or dropping them. Each one is sent at once and can be stopped, repeated or removed. */
-export function FileUpload<Result>({ accept, maxSize, multiple = false, disabled, upload, onChange }: FileUploadProps<Result>) {
+export function FileUpload<Result>({ accept, maxSize, multiple = false, maxFiles = Infinity, disabled, upload, onChange }: FileUploadProps<Result>) {
   const reader = useReader();
   const texts = useTexts();
   const { aria } = useFieldLink();
@@ -82,8 +84,9 @@ export function FileUpload<Result>({ accept, maxSize, multiple = false, disabled
     }
   };
   const add = (chosen: Iterable<File>) => {
-    const added = [...chosen].slice(0, multiple ? undefined : 1).map((file): UploadedFile<Result> => {
-      const error = !isAccepted(file, accept) ? texts.wrongType : maxSize !== undefined && file.size > maxSize ? texts.tooBig.replace('#', megabytes(maxSize)) : null;
+    const free = maxFiles - (multiple ? current.current.filter(f => f.state !== 'refused').length : 0);
+    const added = [...chosen].slice(0, multiple ? undefined : 1).map((file, at): UploadedFile<Result> => {
+      const error = !isAccepted(file, accept) ? texts.wrongType : maxSize !== undefined && file.size > maxSize ? texts.tooBig.replace('#', megabytes(maxSize)) : at >= free ? texts.tooManyFiles.replace('#', formatNumber(maxFiles, reader)) : null;
       return { id: ++lastId, file, progress: 0, state: error ? 'refused' : 'uploading', ...(error ? { error } : {}) };
     });
     if (!added.length) return;

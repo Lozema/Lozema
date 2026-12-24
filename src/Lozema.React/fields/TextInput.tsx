@@ -16,15 +16,25 @@ export interface TextInputProps extends Native {
   /** A unit or an icon before the text, or a button. A text is read out with the hint. */
   start?: ReactNode;
   end?: ReactNode;
+  /** A button at the end empties the field. It appears when something is written. */
+  clearable?: boolean | undefined;
 }
+
+/* The page hears of it as of any typing, whether it keeps the value itself or not. */
+const empty = (input: HTMLInputElement) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '');
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus();
+};
 
 /* Written from left to right in every language. */
 const LTR_TYPES = new Set(['email', 'url', 'tel', 'password']);
 const isStatic = (part: ReactNode): part is string => typeof part === 'string';
 
 /** One line of text. The direction follows the first letter, so Arabic and Latin values both read well. */
-export function TextInput({ type = 'text', start, end, onChange, className, dir, placeholder, ...rest }: TextInputProps) {
+export function TextInput({ type = 'text', start, end, clearable = false, onChange, className, dir, placeholder, ...rest }: TextInputProps) {
   const unitId = useId();
+  const texts = useTexts();
   const { aria } = useFieldLink(rest);
   const isLtr = LTR_TYPES.has(type);
   const units = [isStatic(start) && `${unitId}-start`, isStatic(end) && `${unitId}-end`];
@@ -41,7 +51,7 @@ export function TextInput({ type = 'text', start, end, onChange, className, dir,
       onChange={event => onChange?.(event.target.value, event)}
     />
   );
-  if (start === undefined && end === undefined) return input;
+  if (start === undefined && end === undefined && !clearable) return input;
   const part = (content: ReactNode, id: string) =>
     isStatic(content) ? (
       <span className="lz-unit" id={id}>
@@ -55,6 +65,7 @@ export function TextInput({ type = 'text', start, end, onChange, className, dir,
     <span className="lz-box" dir={isStatic(start) && (isLtr || dir === 'ltr') ? 'ltr' : undefined}>
       {part(start, `${unitId}-start`)}
       {input}
+      {clearable && !rest.disabled && !rest.readOnly ? <IconButton icon="x" label={texts.clear} className="lz-clear" onClick={event => empty(event.currentTarget.parentElement!.querySelector('input')!)} /> : null}
       {part(end, `${unitId}-end`)}
     </span>
   );
@@ -85,7 +96,7 @@ function AddressInput({ type, example, onBlur, onChange, ...rest }: AddressInput
 export const EmailInput = (props: AddressInputProps) => <AddressInput autoComplete="email" {...props} type="email" example="name@example.com" />;
 export const UrlInput = (props: AddressInputProps) => <AddressInput {...props} type="url" example="https://example.com" />;
 
-export interface PasswordInputProps extends Omit<TextInputProps, 'type' | 'dir' | 'end' | 'start' | 'autoComplete'> {
+export interface PasswordInputProps extends Omit<TextInputProps, 'clearable' | 'type' | 'dir' | 'end' | 'start' | 'autoComplete'> {
   /** Tells password managers whether to fill the saved password or to offer a new one. */
   autoComplete: 'current-password' | 'new-password';
 }

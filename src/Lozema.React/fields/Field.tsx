@@ -23,6 +23,8 @@ export interface FieldProps {
   label: ReactNode;
   hint?: ReactNode;
   error?: ReactNode;
+  /** Something unusual that may still be saved, such as a price below the cost. An error takes its place. */
+  warning?: ReactNode;
   required?: boolean | undefined;
   /** `start` puts the label beside the control from 768px on. */
   layout?: 'top' | 'start' | undefined;
@@ -33,7 +35,7 @@ export interface FieldProps {
 }
 
 /** A name, a hint and an error around one control. The control inside is linked to them by itself. */
-export function Field({ id: ownId, label, hint, error, required = false, layout = 'top', group = false, className, children }: FieldProps) {
+export function Field({ id: ownId, label, hint, error, warning, required = false, layout = 'top', group = false, className, children }: FieldProps) {
   const texts = useTexts();
   const newId = useId();
   const id = ownId ?? newId;
@@ -41,9 +43,9 @@ export function Field({ id: ownId, label, hint, error, required = false, layout 
   const [ownHint, explain] = useState<string | null>(null);
   const shownError = ownError ?? (error || null);
   const hasHint = Boolean(hint) || ownHint !== null;
-  const [labelId, hintId, errorId] = [`${id}-label`, `${id}-hint`, `${id}-error`];
-  const describedBy = classes(hasHint && hintId, shownError !== null && errorId) || undefined;
   const invalid = shownError !== null;
+  const [labelId, hintId, errorId] = [`${id}-label`, `${id}-hint`, `${id}-error`];
+  const describedBy = classes(hasHint && hintId, (invalid || Boolean(warning)) && errorId) || undefined;
   const link = useMemo(() => ({ id, labelId, describedBy, invalid, required, report, explain }), [id, labelId, describedBy, invalid, required]);
   const name = (
     <>
@@ -61,12 +63,12 @@ export function Field({ id: ownId, label, hint, error, required = false, layout 
           {ownHint}
         </span>
       ) : null}
-      {shownError === null ? null : (
-        <span className="lz-field-error" id={errorId}>
-          <Icon name="stop" />
-          <span>{shownError}</span>
+      {invalid || warning ? (
+        <span className={invalid ? 'lz-field-error' : 'lz-field-error lz-field-warning'} id={errorId}>
+          <Icon name={invalid ? 'stop' : 'alert'} />
+          <span>{shownError ?? warning}</span>
         </span>
-      )}
+      ) : null}
     </FieldContext>
   );
   if (group)

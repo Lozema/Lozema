@@ -22,6 +22,18 @@
 .lz-card > header a {
   color: inherit;
 }
+/* Up to the edges of the card. */
+.lz-card-cover {
+  display: block;
+  inline-size: calc(100% + 2 * var(--lozema-space-4));
+  max-inline-size: none;
+  margin: calc(-1 * var(--lozema-space-3)) calc(-1 * var(--lozema-space-4)) var(--lozema-space-3);
+  aspect-ratio: 16 / 9;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: var(--lozema-bg-subtle);
+  object-fit: cover;
+}
 .lz-card > footer {
   margin-block-start: var(--lozema-space-3);
   padding-block-start: var(--lozema-space-3);

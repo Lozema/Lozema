@@ -589,6 +589,20 @@ export const Card: Sample = ({ t }) => (
   </div>
 );
 
+export const FileList: Sample = ({ t }) => {
+  const [files, setFiles] = useState([
+    { id: 'invoice', name: t('فاتورة 11077.pdf', 'invoice 11077.pdf'), size: 182_000, href: '#invoice', text: t('أضافها سامي عمر', 'Added by Sami Omar') },
+    { id: 'chair', name: 'chair-front.jpg', size: 640_000, href: '#chair', preview: true, text: t('أضافتها منى علي', 'Added by Mona Ali') },
+  ]);
+  const [open, setOpen] = useState<string | null>(null);
+  return (
+    <>
+      <Content.FileList label={t('مرفقات الطلب', 'Files of the order')} files={files} onPreview={setOpen} onRemove={id => setFiles(files.filter(file => file.id !== id))} />
+      <Records.ImageViewer title={t('مرفقات الطلب', 'Files of the order')} open={open} onOpen={setOpen} images={[{ id: 'chair', src: pictures.chairFront, text: t('الكرسي من الأمام', 'The chair from the front') }]} />
+    </>
+  );
+};
+
 export const KeyValueList: Sample = ({ t }) => <Content.KeyValueList items={[{ label: t('الاسم', 'Name'), value: t('شركة النور للتجارة', 'Al Noor Trading') }, { label: t('الهاتف', 'Phone'), value: '+966 11 234 5678', ltr: true }, { label: t('الرقم الضريبي', 'Tax number') }]} />;
 
 export const ItemList: Sample = ({ t }) => <Content.ItemList label={t('المنتجات', 'Products')} current="2" items={[{ id: '1', media: <L.Icon name="box" />, title: t('كرسي مكتب', 'Office chair'), href: '#chair', text: 'FU-1007', value: 2 }, { id: '2', media: <L.Icon name="box" />, title: t('مكتب خشبي', 'Wooden desk'), href: '#desk', text: 'FU-1010', value: 1 }]} />;

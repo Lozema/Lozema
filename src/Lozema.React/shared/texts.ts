@@ -47,11 +47,13 @@ export interface Texts {
   megabytes: string;
   wrongType: string;
   tooBig: string;
+  tooManyFiles: string;
   uploaded: string;
   uploadFailed: string;
   uploadAgain: string;
   stopUpload: string;
   removeItem: string;
+  downloadItem: string;
   selectAll: string;
   notSaved: string;
   clear: string;
@@ -205,11 +207,13 @@ export const texts: Record<Language, Texts> = {
     megabytes: 'م.ب',
     wrongType: 'هذا النوع من الملفات غير مسموح',
     tooBig: 'الملف أكبر من المسموح، وهو #',
+    tooManyFiles: 'العدد المسموح من الملفات #',
     uploaded: 'تم الرفع',
     uploadFailed: 'تعذر الرفع. حاول مرة أخرى.',
     uploadAgain: 'إعادة رفع #',
     stopUpload: 'إيقاف رفع #',
     removeItem: 'إزالة #',
+    downloadItem: 'تنزيل #',
     selectAll: 'تحديد الكل',
     notSaved: 'لم يُحفظ التغيير. حاول مرة أخرى.',
     clear: 'مسح',
@@ -361,11 +365,13 @@ export const texts: Record<Language, Texts> = {
     megabytes: 'MB',
     wrongType: 'This type of file is not allowed',
     tooBig: 'The file is larger than #',
+    tooManyFiles: 'At most # files are allowed',
     uploaded: 'uploaded',
     uploadFailed: 'The upload failed. Try again.',
     uploadAgain: 'Upload # again',
     stopUpload: 'Stop uploading #',
     removeItem: 'Remove #',
+    downloadItem: 'Download #',
     selectAll: 'Select all',
     notSaved: 'The change was not saved. Try again.',
     clear: 'Clear',

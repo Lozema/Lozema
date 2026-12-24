@@ -98,6 +98,7 @@ const own = [
   ] },
   { id: 'content', icon: 'cards', from: '@lozema/react/content', ar: 'عرض المحتوى', en: 'Content', tests: ['content'], parts: [
     part('Card', 'البطاقة', 'Card', 'محتوى مترابط تحت عنوان واحد.', 'Things that belong together under one title.'),
+    part('FileList', 'الملفات المحفوظة', 'File list', 'ملفات محفوظة مع سجل: معاينة وتنزيل وحذف.', 'Files saved with a record: look, download and remove.'),
     part('KeyValueList', 'قائمة البيانات', 'Facts', 'بيانات سجل: الاسم ثم القيمة.', 'The facts of a record: a name, then a value.'),
     part('ItemList', 'قائمة العناصر', 'Item list', 'قائمة قصيرة. للسجلات الكثيرة استخدم الجدول.', 'A short list. Use the grid for many records.'),
     part('Avatar', 'الصورة الرمزية', 'Avatar', 'صورة الشخص، أو حرفان من اسمه.', 'The picture of a person, or two letters of the name.'),

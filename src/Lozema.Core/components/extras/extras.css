@@ -43,19 +43,42 @@
   color: var(--lozema-border-control);
   cursor: pointer;
 }
-.lz-rating-star.lz-rating-on {
-  color: var(--lozema-accent);
+.lz-rating-star > * {
+  grid-area: 1 / 1;
+}
+.lz-rating-star > .lz-rating-on {
+  display: flex;
+}
+/* Half of a star, on the side where reading starts. */
+.lz-rating-half {
+  justify-self: start;
+  inline-size: 50%;
+  overflow: hidden;
+}
+.lz-rating-star:has(> .lz-rating-half) {
+  grid-template-columns: max-content;
 }
 .lz-rating-star:hover {
   background: var(--lozema-bg-hover);
 }
 .lz-rating-star > input {
   position: absolute;
-  inset: 0;
+  inset-block: 0;
+  inset-inline: 0;
+  block-size: 100%;
+  inline-size: 100%;
   margin: 0;
   appearance: none;
   border-radius: inherit;
   cursor: inherit;
+}
+/* Two halves, each with its own value. */
+.lz-rating-star > input + input {
+  inset-inline-start: 50%;
+  inline-size: 50%;
+}
+.lz-rating-star > input:has(+ input) {
+  inline-size: 50%;
 }
 .lz-rating-star:has(:disabled) {
   background: none;

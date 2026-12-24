@@ -46,15 +46,18 @@ export interface KpiTileProps {
   href?: string | undefined;
   /** What the link opens, such as "View orders". */
   action?: string | undefined;
+  /** The number is on its way: a gray shape stands in its place. */
+  loading?: boolean | undefined;
 }
 
 /** One key figure. */
-export function KpiTile({ label, value, change, better = 'up', note, trend, href, action }: KpiTileProps) {
+export function KpiTile({ label, value, change, better = 'up', note, trend, href, action, loading = false }: KpiTileProps) {
   const reader = useReader();
   const words = useWords();
   const direction = change ? (change > 0 ? 'up' : 'down') : null;
   const isBetter = direction === better;
   const letters = Math.max(8, value.replace(/[\u061C\u200E\u200F\u2066-\u2069]/g, '').length);
+  if (loading) return <div className="lz-kpi" aria-busy="true"><span className="lz-kpi-label">{label}</span><strong className="lz-kpi-value"><span className="lz-bone lz-bone-short" /></strong></div>;
   const inside = (
     <>
       <span className="lz-kpi-label">{label}</span>

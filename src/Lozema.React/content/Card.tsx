@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { useId, type ReactNode } from 'react';
-import type { Tone } from '../index';
+import { Skeleton, type Tone } from '../index';
 import { classes } from '../shared/styles';
 
 export interface CardProps {
@@ -13,20 +13,25 @@ export interface CardProps {
   /** At the end of the title line, such as a badge or a menu. */
   actions?: ReactNode;
   footer?: ReactNode;
+  /** A picture over the whole width at the top. Give `text` when it says something that the card does not. */
+  cover?: { src: string; text?: string | undefined } | undefined;
+  /** The content is on its way: gray shapes stand in its place. */
+  loading?: boolean | undefined;
   children: ReactNode;
 }
 
 /** Content that belongs together, on its own surface. */
-export function Card({ title, level = 2, href, tone, actions, footer, children }: CardProps) {
+export function Card({ title, level = 2, href, tone, actions, footer, cover, loading = false, children }: CardProps) {
   const id = useId();
   const Heading = `h${level}` as const;
   return (
-    <section className={classes('lz-card', tone && `lz-card-${tone}`)} aria-labelledby={id}>
+    <section className={classes('lz-card', tone && `lz-card-${tone}`)} aria-labelledby={id} aria-busy={loading || undefined}>
+      {cover ? <img src={cover.src} alt={cover.text ?? ''} className="lz-card-cover" loading="lazy" /> : null}
       <header>
         <Heading id={id}>{href ? <a href={href}>{title}</a> : title}</Heading>
         {actions}
       </header>
-      <div className="lz-card-body">{children}</div>
+      <div className="lz-card-body">{loading ? <Skeleton shape="record" count={3} /> : children}</div>
       {footer ? <footer>{footer}</footer> : null}
     </section>
   );

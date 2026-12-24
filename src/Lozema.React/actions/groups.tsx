@@ -23,7 +23,7 @@ export function ButtonGroup({ label, joined, children }: ButtonGroupProps) {
   );
 }
 
-export interface SplitButtonProps extends Omit<ButtonProps, 'children'> {
+export interface SplitButtonProps extends Omit<ButtonProps, 'href' | 'download' | 'wide' | 'children'> {
   label: string;
   items: readonly MenuEntry[];
   /** The name of the arrow part. */

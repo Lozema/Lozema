@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
+import { formatNumber } from '@lozema/core';
 import type { ReactNode } from 'react';
-import { useTexts } from '../index';
+import { Button, Icon, IconButton, Skeleton, useReader, useTexts } from '../index';
 
 export interface ListItem {
   id: string;
@@ -19,11 +20,21 @@ export interface ItemListProps {
   items: readonly ListItem[];
   /** The one that is open beside the list. */
   current?: string | undefined;
+  /** Said when there are no items. Without it a short sentence stands here. */
+  empty?: ReactNode;
+  /** The first items are on their way: gray shapes stand in their place. */
+  loading?: boolean | undefined;
+  /** A button under the list asks for more items. Leave it out when all are there. */
+  onMore?: (() => void) | undefined;
+  loadingMore?: boolean | undefined;
 }
 
 /** A short list of records. For many records use the grid. */
-export function ItemList({ label, items, current }: ItemListProps) {
-  return (
+export function ItemList({ label, items, current, empty, loading = false, onMore, loadingMore = false }: ItemListProps) {
+  const texts = useTexts();
+  if (loading) return <section aria-busy="true" aria-label={label ?? texts.loading}><Skeleton count={3} /></section>;
+  if (!items.length) return empty ?? <p className="lz-muted">{texts.noDataTitle}</p>;
+  const list = (
     <ul className="lz-items" aria-label={label}>
       {items.map(({ id, media, title, href, text, value, actions }) => (
         <li key={id} aria-current={id === current || undefined}>
@@ -34,6 +45,49 @@ export function ItemList({ label, items, current }: ItemListProps) {
           </div>
           {value === undefined ? null : <div>{value}</div>}
           {actions}
+        </li>
+      ))}
+    </ul>
+  );
+  return onMore ? <div className="lz-feed-box">{list}<Button busy={loadingMore} onClick={onMore}>{texts.showMore}</Button></div> : list;
+}
+
+export interface SavedFile {
+  id: string;
+  name: string;
+  /** The address of the file, for the button that downloads it. */
+  href?: string | undefined;
+  /** In bytes. */
+  size?: number | undefined;
+  /** It can be shown here. Its name becomes a button that calls `onPreview`. */
+  preview?: boolean | undefined;
+  /** Beside the size, such as who added it. */
+  text?: ReactNode;
+}
+export interface FileListProps {
+  /** Names the list when no heading does. */
+  label?: string | undefined;
+  files: readonly SavedFile[];
+  /** Shows a file that has `preview`, such as in `ImageViewer`. */
+  onPreview?: ((id: string) => void) | undefined;
+  onRemove?: ((id: string) => unknown) | undefined;
+}
+
+/** Files that are saved already. New ones are added with `FileUpload`. */
+export function FileList({ label, files, onPreview, onRemove }: FileListProps) {
+  const texts = useTexts();
+  const reader = useReader();
+  return (
+    <ul className="lz-files" aria-label={label}>
+      {files.map(({ id, name, href, size, preview, text }) => (
+        <li key={id}>
+          <Icon name="file" />
+          {preview && onPreview ? <Button variant="quiet" size="sm" className="lz-file-name" onClick={() => onPreview(id)}><bdi className="lz-clip">{name}</bdi></Button> : <bdi className="lz-clip">{name}</bdi>}
+          <span className="lz-file-tools">
+            {href ? <Button variant="quiet" size="sm" className="lz-btn-icon" icon="download" href={href} download={name} aria-label={texts.downloadItem.replace('#', name)} /> : null}
+            {onRemove ? <IconButton icon="trash" size="sm" label={texts.removeItem.replace('#', name)} onClick={() => onRemove(id)} /> : null}
+          </span>
+          {size === undefined && !text ? null : <span className="lz-field-hint">{size === undefined ? null : <bdi>{formatNumber(size / 1_048_576, reader, { maximumFractionDigits: size < 104_858 ? 3 : 1 })} {texts.megabytes}</bdi>}{size !== undefined && text ? ' · ' : null}{text}</span>}
         </li>
       ))}
     </ul>

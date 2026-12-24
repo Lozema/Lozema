@@ -75,6 +75,7 @@ const own = {
   SidePanel: ['LZ-OVL-03', 'drawer sheet درج'],
   RecordPanel: ['LZ-OVL-04', 'entity form detail edit page'],
   Card: ['LZ-LST-01', 'box tile panel صندوق'],
+  FileList: ['LZ-INP-12', 'attachments download preview documents مرفقات تنزيل معاينة'],
   KeyValueList: ['LZ-LST-03', 'description list definition details تفاصيل'],
   ItemList: ['LZ-LST-02', 'list group'],
   Avatar: ['LZ-LST-04', 'profile picture initials صورة شخصية'],

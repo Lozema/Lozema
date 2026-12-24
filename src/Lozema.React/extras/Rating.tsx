@@ -8,19 +8,21 @@ const MOST = 5;
 const stars = Array.from({ length: MOST }, (_, at) => at + 1);
 
 export interface RatingProps {
-  /** From 1 to 5, or null when nobody rated. An average, such as 4.3, is only for showing. */
+  /** Up to 5, or null when nobody rated. An average, such as 4.3, is only for showing. */
   value: number | null;
   /** Left out, the rating is only shown. */
   onChange?: ((value: number | null) => void) | undefined;
   /** For a shown average: how many people rated. */
   count?: number | undefined;
+  /** Half stars can be entered too. */
+  half?: boolean | undefined;
   /** A button takes the rating back. */
   clearable?: boolean | undefined;
   disabled?: boolean | undefined;
 }
 
-/** A score from 1 to 5. To enter one put it in a `Field` with `group`, which gives it its name. */
-export function Rating({ value, onChange, count, clearable = false, disabled }: RatingProps) {
+/** A score from one to five stars. To enter one put it in a `Field` with `group`, which gives it its name. */
+export function Rating({ value, onChange, count, half = false, clearable = false, disabled }: RatingProps) {
   const reader = useReader();
   const words = useWords();
   const name = useId();
@@ -43,12 +45,13 @@ export function Rating({ value, onChange, count, clearable = false, disabled }: 
     );
   }
 
+  const least = half ? 0.5 : 1;
   /* Browsers do not agree on what Left and Right mean from right to left. Here they follow the screen. */
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const step = arrowStep(event.key, isRtl(event.currentTarget) ? 'rtl' : 'ltr');
     if (!step || !(event.target instanceof HTMLInputElement)) return;
     event.preventDefault();
-    const next = Math.max(1, Math.min(MOST, Number(event.target.value) + step));
+    const next = Math.max(least, Math.min(MOST, Number(event.target.value) + step * least));
     event.currentTarget.querySelector<HTMLInputElement>(`input[value="${next}"]`)?.focus();
     onChange(next);
   };
@@ -57,10 +60,11 @@ export function Rating({ value, onChange, count, clearable = false, disabled }: 
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the keys belong to the native inputs inside */}
       <span className="lz-rating-stars" onKeyDown={onKeyDown}>
         {stars.map(star => (
-          <label key={star} className={value !== null && star <= value ? 'lz-rating-star lz-rating-on' : 'lz-rating-star'}>
-            <input type="radio" name={name} value={star} checked={value === star} disabled={disabled} required={field?.required} aria-label={said(star)} onChange={() => onChange(star)} />
+          <span key={star} className="lz-rating-star">
             <Icon name="star" />
-          </label>
+            {value !== null && star - 0.5 <= value ? <span className={star <= value ? 'lz-rating-on' : 'lz-rating-on lz-rating-half'}><Icon name="star" /></span> : null}
+            {(half ? [star - 0.5, star] : [star]).map(score => <input key={score} type="radio" name={name} value={score} checked={value === score} disabled={disabled} required={field?.required} aria-label={said(score)} onChange={() => onChange(score)} />)}
+          </span>
         ))}
       </span>
       <span className="lz-muted" aria-hidden="true">{value === null ? words.noScore : <bdi className="lz-num">{said(value)}</bdi>}</span>

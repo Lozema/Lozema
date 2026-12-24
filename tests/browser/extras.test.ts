@@ -47,7 +47,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     expect(await star(3).isChecked()).toBe(true);
     expect(await star(3).evaluate(e => e === document.activeElement)).toBe(true);
     await star(2).click();
-    expect(await page.locator('.lz-rating-star.lz-rating-on').count()).toBe(2);
+    expect(await page.locator('.lz-rating-star > .lz-rating-on').count()).toBe(2);
     await page.getByRole('button', { name: t('مسح التقييم', 'Clear the rating') }).click();
     expect(await page.getByRole('radio', { checked: true }).count()).toBe(0);
     /* The average is cut inside its fifth star, on the side where reading ends. */
@@ -55,6 +55,21 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     const [whole, full] = [(await average.boundingBox())!, (await average.locator('.lz-rating-on').boundingBox())!];
     expect(full.width / whole.width).toBeCloseTo(0.86, 2);
     expect(Math.abs(lang === 'ar' ? full.x + full.width - whole.x - whole.width : full.x - whole.x)).toBeLessThan(1);
+    await page.close();
+  });
+
+  test('half stars are entered with keys and with the pointer', async () => {
+    const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
+    await page.goto(`${server.url}/${lang}/stage/Rating.html#language=${lang}&p.half=true`);
+    const score = (n: string) => page.getByRole('radio', { name: t(`${n} من 5`, `${n} of 5`), exact: true });
+    await score('4').focus();
+    await page.keyboard.press(earlier!);
+    expect(await score('3.5').isChecked()).toBe(true);
+    const [star, full] = [await middleOf(page, '.lz-rating-star:nth-child(4) > .lz-icon'), await middleOf(page, '.lz-rating-half')];
+    expect(full.width).toBeCloseTo(star.width / 2, 0);
+    expect(Math.abs(lang === 'ar' ? full.x + full.width - star.x - star.width : full.x - star.x)).toBeLessThan(1);
+    await score('1.5').click();
+    expect(await score('1.5').isChecked()).toBe(true);
     await page.close();
   });
 
