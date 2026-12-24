@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { arrowStep, formatCount, formatNumber, formatPercent, isRtl } from '@lozema/core';
-import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent } from 'react';
 import { ImageViewer } from '../advanced-data/records/ImageViewer';
 import { announce, Badge, Button, Callout, ConfirmDialog, EmptyState, Icon, IconButton, isAccepted, MenuButton, useReader, useTexts } from '../index';
 import { inOrder, moved, orderSaver } from './order';
@@ -36,12 +36,14 @@ export interface ImageManagerProps {
   /** In bytes. */
   maxSize?: number | undefined;
   maxImages?: number | undefined;
+  /** Width through height of the places in the list, such as `4 / 3`. Images are shown whole in it and never cut. */
+  aspect?: number | undefined;
 }
 const MB = 1_048_576;
 type Part = 'view' | 'earlier' | 'later' | 'more';
 
 /** The images of one record: add, look at, put in order and delete. Every change is saved at once, not with the form. */
-export function ImageManager({ label, images, onAdd, onMove, onRemove, readOnly = false, accept = 'image/png,image/jpeg,image/webp', maxSize, maxImages }: ImageManagerProps) {
+export function ImageManager({ label, images, onAdd, onMove, onRemove, readOnly = false, accept = 'image/png,image/jpeg,image/webp', maxSize, maxImages, aspect }: ImageManagerProps) {
   const words = useWords();
   const texts = useTexts();
   const reader = useReader();
@@ -193,7 +195,7 @@ export function ImageManager({ label, images, onAdd, onMove, onRemove, readOnly 
   );
   const kinds = accept.split(',').map(kind => kind.trim().replace(/^(image\/|\.)/, '').replace(/^jpeg$/, 'jpg').toUpperCase()).filter(kind => kind !== '*').join(', ');
   return (
-    <section ref={root} className="lz-images" aria-label={label} tabIndex={-1}>
+    <section ref={root} className="lz-images" style={aspect ? ({ '--lz-aspect': aspect } as CSSProperties) : undefined} aria-label={label} tabIndex={-1}>
       {canAdd ? (
         <div className={over === 'files' ? 'lz-drop lz-images-drop lz-drop-over' : 'lz-drop lz-images-drop'}
           onDragOver={event => {

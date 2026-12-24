@@ -1,10 +1,10 @@
 /** @jsxImportSource react */
-import { formatNumber } from '@lozema/core';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type ComponentProps, type ReactNode } from 'react';
 import { IconButton } from '../actions/Button';
-import { useReader, useTexts } from '../shared/reader';
+import { useTexts } from '../shared/reader';
 import { classes } from '../shared/styles';
 import { useFieldLink, useOwnError } from './Field';
+import { LetterCount } from './LetterCount';
 
 type Native = Omit<ComponentProps<'input'>, 'onChange' | 'value' | 'defaultValue' | 'size' | 'type'>;
 
@@ -16,15 +16,25 @@ export interface TextInputProps extends Native {
   /** A unit or an icon before the text, or a button. A text is read out with the hint. */
   start?: ReactNode;
   end?: ReactNode;
+  /** A button at the end empties the field. It appears when something is written. */
+  clearable?: boolean | undefined;
 }
+
+/* As if the reader had marked all and pressed Delete: the page hears of it like of any typing, and undo brings the text back. */
+const empty = (input: HTMLInputElement) => {
+  input.focus();
+  input.select();
+  document.execCommand('delete');
+};
 
 /* Written from left to right in every language. */
 const LTR_TYPES = new Set(['email', 'url', 'tel', 'password']);
 const isStatic = (part: ReactNode): part is string => typeof part === 'string';
 
 /** One line of text. The direction follows the first letter, so Arabic and Latin values both read well. */
-export function TextInput({ type = 'text', start, end, onChange, className, dir, placeholder, ...rest }: TextInputProps) {
+export function TextInput({ type = 'text', start, end, clearable = false, onChange, className, dir, placeholder, ...rest }: TextInputProps) {
   const unitId = useId();
+  const texts = useTexts();
   const { aria } = useFieldLink(rest);
   const isLtr = LTR_TYPES.has(type);
   const units = [isStatic(start) && `${unitId}-start`, isStatic(end) && `${unitId}-end`];
@@ -41,7 +51,7 @@ export function TextInput({ type = 'text', start, end, onChange, className, dir,
       onChange={event => onChange?.(event.target.value, event)}
     />
   );
-  if (start === undefined && end === undefined) return input;
+  if (start === undefined && end === undefined && !clearable) return input;
   const part = (content: ReactNode, id: string) =>
     isStatic(content) ? (
       <span className="lz-unit" id={id}>
@@ -55,6 +65,7 @@ export function TextInput({ type = 'text', start, end, onChange, className, dir,
     <span className="lz-box" dir={isStatic(start) && (isLtr || dir === 'ltr') ? 'ltr' : undefined}>
       {part(start, `${unitId}-start`)}
       {input}
+      {clearable && !rest.disabled && !rest.readOnly ? <IconButton icon="x" label={texts.clear} className="lz-clear" onClick={event => empty(event.currentTarget.parentElement!.querySelector('input')!)} /> : null}
       {part(end, `${unitId}-end`)}
     </span>
   );
@@ -85,7 +96,7 @@ function AddressInput({ type, example, onBlur, onChange, ...rest }: AddressInput
 export const EmailInput = (props: AddressInputProps) => <AddressInput autoComplete="email" {...props} type="email" example="name@example.com" />;
 export const UrlInput = (props: AddressInputProps) => <AddressInput {...props} type="url" example="https://example.com" />;
 
-export interface PasswordInputProps extends Omit<TextInputProps, 'type' | 'dir' | 'end' | 'start' | 'autoComplete'> {
+export interface PasswordInputProps extends Omit<TextInputProps, 'clearable' | 'type' | 'dir' | 'end' | 'start' | 'autoComplete'> {
   /** Tells password managers whether to fill the saved password or to offer a new one. */
   autoComplete: 'current-password' | 'new-password';
 }
@@ -106,9 +117,6 @@ export interface TextAreaProps extends Omit<ComponentProps<'textarea'>, 'onChang
   maxLength?: number | undefined;
 }
 
-/** From here on the counter is also read out. */
-const NEAR = 0.9;
-
 const grow = (element: HTMLTextAreaElement, maxRows: number) => {
   element.style.setProperty('block-size', 'auto');
   const { lineHeight, paddingBlockStart, paddingBlockEnd, borderBlockStartWidth, borderBlockEndWidth } = getComputedStyle(element);
@@ -119,13 +127,9 @@ const grow = (element: HTMLTextAreaElement, maxRows: number) => {
 };
 
 export function TextArea({ value, onChange, rows = 3, maxRows = 10, maxLength, className, ...rest }: TextAreaProps) {
-  const reader = useReader();
-  const texts = useTexts();
   const area = useRef<HTMLTextAreaElement>(null);
   const counterId = useId();
   const { aria } = useFieldLink(rest);
-  const over = maxLength === undefined ? 0 : value.length - maxLength;
-  useOwnError(over > 0 ? texts.tooLong.replace('#', formatNumber(over, reader)) : null);
 
   /* After every change of the text. */
   useLayoutEffect(() => {
@@ -151,18 +155,10 @@ export function TextArea({ value, onChange, rows = 3, maxRows = 10, maxLength, c
     };
   }, [maxRows]);
 
-  const count = maxLength === undefined ? null : `${formatNumber(value.length, reader)} / ${formatNumber(maxLength, reader)}`;
   return (
     <>
-      <textarea {...rest} {...aria} aria-describedby={classes(aria['aria-describedby'], count !== null && counterId) || undefined} ref={area} dir="auto" rows={rows} value={value} className={classes('lz-input', className)} onChange={event => onChange?.(event.target.value)} />
-      {count === null || maxLength === undefined ? null : (
-        <span className="lz-field-hint lz-field-count">
-          <bdi className="lz-num lz-ltr" id={counterId}>
-            {count}
-          </bdi>
-          <output className="lz-sr">{value.length >= maxLength * NEAR && over <= 0 ? texts.lettersLeft.replace('#', formatNumber(-over, reader)) : ''}</output>
-        </span>
-      )}
+      <textarea {...rest} {...aria} aria-describedby={classes(aria['aria-describedby'], maxLength !== undefined && counterId) || undefined} ref={area} dir="auto" rows={rows} value={value} className={classes('lz-input', className)} onChange={event => onChange?.(event.target.value)} />
+      {maxLength === undefined ? null : <LetterCount value={value} max={maxLength} id={counterId} />}
     </>
   );
 }

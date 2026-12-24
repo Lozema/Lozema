@@ -9,7 +9,10 @@ export type FromFrame =
   | { kind: 'event'; name: string; sent: string }
   /** Lists and records that the example gives, as far as they can be written down. */
   | { kind: 'given'; data: Record<string, Plain> };
-export type ToFrame = { kind: 'do'; action: Action };
+export type ToFrame =
+  | { kind: 'do'; action: Action }
+  /** Values of design tokens for this frame, by their names: `--lozema-accent`. Each message replaces the one before. The theme editor sends them. */
+  | { kind: 'tokens'; values: Readonly<Record<string, string>> };
 
 const PRE = 'lozema-library';
 export const post = (to: Window, message: FromFrame | ToFrame) => to.postMessage({ [PRE]: message }, location.origin);

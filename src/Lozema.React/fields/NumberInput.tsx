@@ -4,13 +4,14 @@ import { useState, type KeyboardEvent } from 'react';
 import { Button } from '../actions/Button';
 import { useReader, useTexts } from '../shared/reader';
 import type { Texts } from '../shared/texts';
+import { withNumbers } from '../shared/withNumbers';
 import { useOwnError, useOwnHint } from './Field';
 import { TextInput, type TextInputProps } from './TextInput';
 
 /** Why a typed number cannot be used. */
 export type NumberProblem = 'notNumber' | 'tooSmall' | 'tooLarge' | 'tooManyDecimals' | 'tooManyDigits';
 
-export interface NumberInputProps extends Omit<TextInputProps, 'value' | 'defaultValue' | 'onChange' | 'type' | 'dir' | 'inputMode' | 'end' | 'min' | 'max' | 'step'> {
+export interface NumberInputProps extends Omit<TextInputProps, 'clearable' | 'value' | 'defaultValue' | 'onChange' | 'type' | 'dir' | 'inputMode' | 'end' | 'min' | 'max' | 'step'> {
   value: number | null;
   /** `value` is `null` when the field is empty or does not hold a number. Do not save while there is a `problem`. */
   onChange: (value: number | null, problem: NumberProblem | null) => void;
@@ -43,10 +44,8 @@ export const readNumber = (typed: string, { min, max, decimals }: Pick<NumberInp
   return { value, problem: null };
 };
 
-const explainProblem = (problem: NumberProblem, { min = 0, max = 0, decimals = 0 }: Pick<NumberInputProps, 'min' | 'max' | 'decimals'>, texts: Texts, reader: Reader) => {
-  const limit = { notNumber: 12, tooSmall: min, tooLarge: max, tooManyDecimals: decimals, tooManyDigits: 15 }[problem];
-  return texts[problem].replace('#', formatNumber(limit, reader));
-};
+const explainProblem = (problem: NumberProblem, { min = 0, max = 0, decimals = 0 }: Pick<NumberInputProps, 'min' | 'max' | 'decimals'>, texts: Texts, reader: Reader) =>
+  withNumbers(reader, texts[problem], { notNumber: 12, tooSmall: min, tooLarge: max, tooManyDecimals: decimals, tooManyDigits: 15 }[problem]);
 
 /** A number, typed with 0-9 or ٠-٩. The error appears after leaving the field. */
 export function NumberInput({ value, onChange, min, max, step = 1, decimals, minDecimals = 0, unit, steps = false, onBlur, onKeyDown, ...rest }: NumberInputProps) {
@@ -61,8 +60,7 @@ export function NumberInput({ value, onChange, min, max, step = 1, decimals, min
   const { problem } = readNumber(shown, limits);
   const hasError = hasLeft && problem !== null;
   useOwnError(hasError ? explainProblem(problem, limits, texts, reader) : null);
-  const say = (text: string, ...numbers: number[]) => numbers.reduce((s, n) => s.replace('#', formatNumber(n, reader)), text);
-  useOwnHint(min !== undefined && max !== undefined ? say(texts.between, min, max) : min !== undefined && min !== 0 ? say(texts.atLeast, min) : max === undefined ? null : say(texts.atMost, max));
+  useOwnHint(max === undefined ? (min ? withNumbers(reader, texts.atLeast, min) : null) : min === undefined ? withNumbers(reader, texts.atMost, max) : withNumbers(reader, texts.between, min, max));
 
   const move = (by: number) => {
     const from = readNumber(shown, {}).value ?? 0;

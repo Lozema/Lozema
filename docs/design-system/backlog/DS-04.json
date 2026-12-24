@@ -14,14 +14,19 @@
         "A sample may be React, plain HTML or a widget of the framework"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        204
+      ],
+      "evidence": [
+        "docs/library/site/groups/README.md",
+        "tests/browser/library.test.ts"
+      ],
       "left": []
     },
     {
@@ -31,14 +36,19 @@
         "pages.json names properties, events, states, sections and tests of each page"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        204
+      ],
+      "evidence": [
+        "docs/library/site/make.mjs, pages.json",
+        "tests/browser/library.test.ts"
+      ],
       "left": []
     },
     {
@@ -49,14 +59,18 @@
         "Breadcrumbs, table of contents and a link to each section"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [204],
+      "evidence": [
+        "docs/library/site/areas.mjs",
+        "docs/library/site/overview.mjs",
+        "tests/browser/library-sections.test.ts"
+      ],
       "left": []
     },
     {
@@ -66,15 +80,24 @@
         "Each part is there or its absence is explained"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        204
+      ],
+      "evidence": [
+        "docs/library/site/sections.mjs",
+        "docs/library/site/texts.mjs",
+        "docs/library/site/weights.mjs",
+        "tests/browser/library.test.ts"
+      ],
+      "left": [
+        "19 of the 128 entries with a counterpart in the framework have no example of it yet, see DS-06.3"
+      ]
     }
   ]
 }

@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { initials } from '@lozema/core';
 import { useState, type ReactNode } from 'react';
-import { useTexts } from '../index';
+import { useTexts, type Tone } from '../index';
 import { classes } from '../shared/styles';
 
 export interface AvatarProps {
@@ -9,18 +9,21 @@ export interface AvatarProps {
   name: string;
   image?: string | undefined;
   size?: 'md' | 'lg' | undefined;
+  /** A dot at the corner, such as for somebody who is online. The words are read out, and `Person` writes them too. */
+  status?: { tone: Tone; text: string } | undefined;
   /** Set it when the name is not written beside it. */
   alone?: boolean | undefined;
 }
 
-export function Avatar({ name, image, size = 'md', alone = false }: AvatarProps) {
+export function Avatar({ name, image, size = 'md', status, alone = false }: AvatarProps) {
   const [failed, setFailed] = useState<string | null>(null);
   return (
     <>
       <span className={classes('lz-avatar', size === 'lg' && 'lz-avatar-lg')} aria-hidden="true">
         {image && image !== failed ? <img src={image} alt="" onError={() => setFailed(image)} /> : initials(name)}
+        {status ? <span className={`lz-dot lz-dot-${status.tone}`} /> : null}
       </span>
-      {alone ? <span className="lz-sr">{name}</span> : null}
+      {alone ? <span className="lz-sr">{status ? `${name}, ${status.text}` : name}</span> : null}
     </>
   );
 }
@@ -34,16 +37,17 @@ export interface PersonProps extends Omit<AvatarProps, 'alone'> {
 }
 
 /** A name with its avatar. */
-export function Person({ detail, href, gone = false, ...avatar }: PersonProps) {
+export function Person({ detail, href, gone = false, status, ...avatar }: PersonProps) {
   const texts = useTexts();
   const name = <bdi>{avatar.name}</bdi>;
   const under = gone ? texts.accountGone : detail;
   return (
     <span className="lz-person">
-      <Avatar {...avatar} />
+      <Avatar {...avatar} status={gone ? undefined : status} />
       <span>
         {href && !gone ? <a href={href}>{name}</a> : name}
         {under ? <span className="lz-muted">{under}</span> : null}
+        {status && !gone ? <span className="lz-muted">{status.text}</span> : null}
       </span>
     </span>
   );

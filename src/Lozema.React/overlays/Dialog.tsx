@@ -8,7 +8,7 @@ import { Modal } from './Modal';
 const CloseContext = createContext<() => void>(() => {});
 
 /** A button in a dialog or a side panel that closes it, and asks first when something is unsaved. */
-export function CloseButton({ children, ...rest }: Omit<ButtonProps, 'onClick'>) {
+export function CloseButton({ children, ...rest }: Omit<ButtonProps, 'href' | 'download' | 'wide' | 'onClick'>) {
   const texts = useTexts();
   return (
     <Button {...rest} onClick={use(CloseContext)}>

@@ -139,43 +139,9 @@ export const code = {
   SkipLink: { html: lang => `<!-- The first element of the page. -->\n${skip(lang)}\n...\n<main class="lz-main" id="main" tabindex="-1">...</main>\n` },
   UserMenu: { html: list('account') },
   LanguageSwitch: { html: list('languages') },
-  ThemeSwitch: { html: list('looks') },
+  ThemeSwitch: { html: list('looks'), csharp: csharp('Modules/Settings/AppearanceController.cs') },
   NotificationCenter: { html: list('notices'), csharp: `${razor('Modules/Notices/_Bell.cshtml')}\n${razor('Modules/Notices/_Notices.cshtml')}` },
   PropertyForm: {
-    csharp: `using System.ComponentModel;
-using Serenity.ComponentModel;
-
-namespace Shop.Products;
-
-// The page asks for this description by its key and draws the form from it.
-[FormScript("Shop.Product")]
-public class ProductForm
-{
-    [Tab("عام"), Category("بيانات المنتج")]
-    [DisplayText("اسم المنتج"), Required, MaxLength(80)]
-    public string? Name { get; set; }
-
-    [DisplayText("الرمز"), ReadOnly(true), Hint("يظهر في الفاتورة ولا يتغير بعد الحفظ")]
-    public string? Code { get; set; }
-
-    [DisplayText("السعر"), Required, DecimalEditor(MinValue = "0", MaxValue = "999999.99")]
-    public decimal? Price { get; set; }
-
-    [Category("المخزون"), Collapsible]
-    [DisplayText("الكمية")]
-    public int? Quantity { get; set; }
-
-    [DisplayText("تنبيه عند النقص")]
-    public bool? Tracked { get; set; }
-
-    [DisplayText("أقل كمية"), Required, VisibleWhen(nameof(Tracked))]
-    public int? Lowest { get; set; }
-
-    [Tab("الشحن"), Category("الطرد")]
-    [DisplayText("الوزن بالكيلو")]
-    public decimal? Weight { get; set; }
-}
-`,
     serenity: `import { EntityDialog } from '@serenity-is/corelib';
 
 interface Product { Id?: number; Name?: string; Code?: string; Price?: number }

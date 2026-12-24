@@ -13,6 +13,8 @@ Lozema is released under the MIT License. It ships with, or depends on, the work
 
 These are not the work of others. The files in `logo/` belong to the owner of Lozema. The pictures in `docs/` and `study/` show Lozema itself, and the pictures of a chair in the product pilot are original drawings.
 
+The outlines of six countries in the example of the map (`docs/library/site/data/gulf.ts`, not part of any package) are simplified from [Natural Earth](https://www.naturalearthdata.com/), public domain, by way of `world-atlas` 2.0.2, ISC License, copyright Michael Bostock. The drawings of furniture in `docs/library/site/pictures/` are original work of this project.
+
 ## npm packages that ship to users
 
 Their code is inside the built files of the packages named below. The build fails when one is added without a line here, and it writes the full text of each license to `THIRD-PARTY-LICENSES.txt` beside those files.

@@ -1,7 +1,7 @@
 import type { PartData, Plain, Property } from './page-data';
 import type { Trial } from './trial';
 
-type Data = Omit<PartData, 'looks'>;
+type Data = Omit<PartData, 'looks' | 'scenes'>;
 const attributeOf = (data: Data, name: string) => (name === 'children' ? data.play.tag?.children : data.play.tag?.attributes.find(one => one.name === name));
 
 /** The states that this component knows, besides the look under the pointer. */

@@ -30,6 +30,13 @@
 .lz-field-error > .lz-icon {
   margin-block-start: 0.2em;
 }
+/* Worth a word, but not wrong. */
+.lz-field-error.lz-field-warning {
+  color: var(--lozema-warning-text);
+}
+.lz-box > :placeholder-shown ~ .lz-clear {
+  visibility: hidden;
+}
 /* The counter of a text area shares a line with the hint. */
 .lz-field-count {
   justify-self: end;
