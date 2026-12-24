@@ -8,8 +8,8 @@ Ordered by the owner on 2026-12-24. 79 tasks in 23 phases, apart from the 54 bui
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 75 | 79 |
-| Tested | 70 | 74 |
+| Implemented | 76 | 79 |
+| Tested | 71 | 74 |
 | Merged | 65 | 79 |
 | On staging | 10 | 64 |
 | Verified on staging | 0 | 64 |
@@ -239,7 +239,7 @@ Stream: Packages and guides. Waits for: DS-00.
 | **DS-18.2** Sizes, tree shaking and dependencies | Measured and written down | ✓ | ✓ | ✓ | – | – | [#198](https://github.com/Lozema/Lozema/pull/198) |
 | **DS-18.3** Package data and release settings | Nothing is published | ✓ | ✓ | ✓ | – | – | [#198](https://github.com/Lozema/Lozema/pull/198) |
 
-- DS-18.3: The owner decides about a release and reserves the name on npm.
+- DS-18.3: The owner decides about a release.
 
 ## DS-19 Documentation and open-source readiness
 
@@ -249,8 +249,6 @@ Stream: Packages and guides. Waits for: DS-18.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-19.1** README, CONTRIBUTING, CHANGELOG, SECURITY | No command that was not run<br>No reporting address is invented | ✓ | ✓ | ✓ | – | – | [#198](https://github.com/Lozema/Lozema/pull/198) |
 | **DS-19.2** Guides | Nine guides of section 23 | ✓ | ✓ | ✓ | · | · | [#198](https://github.com/Lozema/Lozema/pull/198) |
-
-- DS-19.1: The owner names the private channel for security reports.
 
 ## DS-20 Automated regression testing
 
@@ -272,9 +270,10 @@ Stream: Program. Waits for: DS-07, DS-08, DS-12, DS-15, DS-16.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-21.1** Read the references again and close the matrix | Every gap is closed or named with its reason | · | · | · | · | · | – |
+| **DS-21.1** Read the references again and close the matrix | Every gap is closed or named with its reason | ✓ | ✓ | · | · | · | [#218](https://github.com/Lozema/Lozema/pull/218) |
 | **DS-21.2** Private comparison page | Filter by component; only public addresses, no private pictures | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
 
+- DS-21.1: The names were read in version 6.7.4 of antd; 6.7.5, published since, exports the same ones. The other five have no newer version.
 - DS-21.2: Make and publish it again when the last gaps are closed.
 
 ## DS-22 Staging verification and delivery

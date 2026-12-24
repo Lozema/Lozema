@@ -29,9 +29,7 @@
         "CHANGELOG.md",
         "SECURITY.md"
       ],
-      "left": [
-        "The owner names the private channel for security reports"
-      ]
+      "left": []
     },
     {
       "id": "DS-19.2",
