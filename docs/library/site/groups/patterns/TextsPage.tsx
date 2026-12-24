@@ -30,7 +30,7 @@ export function TextsPage({ t, state = 'ready' }: PatternProps) {
   const [isSaving, setSaving] = useState(false);
   const isMissing = ({ values }: Text) => languages.some(({ id }) => !values[id]);
   const free = known.filter(one => !languages.includes(one));
-  const shown = texts.filter(text => (show !== 'missing' || isMissing(text)) && (!words || matches(`${text.key} ${Object.values(text.values).join(' ')}`, words)));
+  const shown = texts.filter(text => (show !== 'missing' || isMissing(text)) && matches(words, text.key, ...Object.values(text.values)));
   const saved = texts.find(({ key }) => key === edited?.key);
   const isDirty = JSON.stringify(saved) !== JSON.stringify(edited ?? undefined);
 
@@ -63,7 +63,7 @@ export function TextsPage({ t, state = 'ready' }: PatternProps) {
           <div className="pattern-fields">
             {languages.map(({ id, name }) => <ProgressBar key={id} label={name} max={texts.length} value={texts.filter(({ values }) => values[id]).length} />)}
           </div>
-          <FilterBar search={words} onSearch={setWords} placeholder={t('المفتاح أو النص', 'Key or text')} count={show ? 1 : 0} onClear={() => setShow(null)} result={`${t('عدد النصوص:', 'Texts:')} ${shown.length}`}>
+          <FilterBar search={words} onSearch={setWords} placeholder={t('المفتاح أو النص', 'Key or text')} count={show ? 1 : 0} onClear={() => { setWords(''); setShow(null); }} result={`${t('عدد النصوص:', 'Texts:')} ${shown.length}`}>
             <Field label={t('العرض', 'Show')}><Select value={show} onChange={setShow} placeholder={t('كل النصوص', 'All texts')} items={[{ value: 'missing', text: t('الناقصة فقط', 'Missing only') }]} /></Field>
           </FilterBar>
           {shown.length ? (

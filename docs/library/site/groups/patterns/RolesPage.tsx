@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { arrowStep, isRtl } from '@lozema/core';
+import { arrowStep, isRtl, matches } from '@lozema/core';
 import { announce, Badge, Button, EmptyState, Field, Icon, PageHeader, SaveBar, Select, showToast, TextInput, type Tone } from '@lozema/react';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { PageState, type PatternProps } from './PageState';
@@ -36,7 +36,7 @@ export function RolesPage({ t, state = 'ready' }: PatternProps) {
   const grantOf = (all: Record<string, Grant>, key: string): Grant => all[key] ?? 'inherited';
   const isDirty = groups.some(({ rights }) => rights.some(({ key }) => grantOf(grants, key) !== grantOf(saved[role] ?? {}, key)));
 
-  const found = groups.map(group => ({ ...group, rights: group.rights.filter(({ key, name }) => `${key} ${name.join(' ')} ${group.name.join(' ')}`.toLowerCase().includes(words.toLowerCase())) })).filter(({ rights }) => rights.length);
+  const found = groups.map(group => ({ ...group, rights: group.rights.filter(({ key, name }) => matches(words, key, t(...name), t(...group.name))) })).filter(({ rights }) => rights.length);
   const rows = found.flatMap(group => [group.id, ...(closed.includes(group.id) ? [] : group.rights.map(({ key }) => key))]);
   const place = rows.includes(active) ? active : rows[0];
   const goTo = (id: string | undefined) => {

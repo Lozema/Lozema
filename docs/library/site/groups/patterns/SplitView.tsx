@@ -14,7 +14,7 @@ export function SplitView({ t, state = 'ready' }: PatternProps) {
   const [open, setOpen] = useState<string | null>(null);
   const detail = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const found = allOrders.filter(({ id, customer }) => !words || matches(`${id} ${customer.join(' ')}`, words));
+  const found = allOrders.filter(({ id, customer }) => matches(words, id, t(...customer)));
   const at = found.findIndex(({ id }) => id === open);
   const order = found[at];
   const show = (id: string) => {

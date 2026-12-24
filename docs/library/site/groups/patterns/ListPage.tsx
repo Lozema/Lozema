@@ -8,23 +8,23 @@ import { PageState, type PatternProps } from './PageState';
 import { Table } from './Table';
 
 const PAGE = 8;
-const statusIds = Object.keys(statuses) as Order['status'][];
+const statusKeys = Object.keys(statuses) as Order['status'][];
 
 export function ListPage({ t, state = 'ready' }: PatternProps) {
   const reader = useReader();
   const [orders, setOrders] = useState(allOrders);
   /* Search, filter, order and page stand in the address. They are still there after a reload and after Back from a record. */
-  const { values, count, set, clear } = useFilters({ q: '', status: '', sort: 'id', down: 'yes', page: '1' }, { uncounted: ['q', 'sort', 'down', 'page'] });
+  const { values, count, set, clear } = useFilters({ q: '', status: '', sort: 'id', down: 'yes', page: '1' }, { resets: [], uncounted: ['q', 'sort', 'down', 'page'] });
   const [selected, setSelected] = useState<string[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const [edited, setEdited] = useState<Order | null>(null);
   const [isAsking, setAsking] = useState(false);
   const money = (value: number) => formatMoney(value, 'SAR', reader);
-  const statusItems = statusIds.map(value => ({ value, text: t(...statuses[value].name) }));
+  const statusItems = statusKeys.map(value => ({ value, text: t(...statuses[value].name) }));
 
   const isDown = values.down === 'yes';
   const found = orders
-    .filter(({ id, customer, status }) => (!values.status || status === values.status) && (!values.q || matches(`${id} ${customer.join(' ')}`, values.q)))
+    .filter(({ id, customer, status }) => (!values.status || status === values.status) && (matches(values.q, id, t(...customer))))
     .toSorted((a, b) => (values.sort === 'total' ? a.total - b.total : values.sort === 'date' ? a.date.localeCompare(b.date) : Number(a.id) - Number(b.id)) * (isDown ? -1 : 1));
   const pages = Math.max(1, Math.ceil(found.length / PAGE));
   const page = Math.min(pages, Number(values.page) || 1);
@@ -49,8 +49,8 @@ export function ListPage({ t, state = 'ready' }: PatternProps) {
       <PageHeader title={t('الطلبات', 'Orders')} actions={state === 'denied' ? undefined : add} />
       <PageState t={t} state={state} empty={<EmptyState kind="noData" title={t('لا طلبات بعد', 'No orders yet')} text={t('يظهر هنا كل طلب يصل من المتجر.', 'Every order from the store appears here.')} action={add} />}>
         <div className="pattern">
-          <FilterBar search={values.q} onSearch={q => set({ q })} placeholder={t('الرقم أو العميل', 'Number or customer')} count={count} onClear={() => set({ status: '' })} result={`${t('عدد الطلبات:', 'Orders:')} ${found.length}`}>
-            <Field label={t('الحالة', 'Status')}><Select value={values.status || null} onChange={status => set({ status: status ?? '' })} placeholder={t('كل الحالات', 'Every status')} items={statusItems} /></Field>
+          <FilterBar search={values.q} onSearch={q => set({ q, page: '1' })} placeholder={t('الرقم أو العميل', 'Number or customer')} count={count} onClear={clear} result={`${t('عدد الطلبات:', 'Orders:')} ${found.length}`}>
+            <Field label={t('الحالة', 'Status')}><Select value={values.status || null} onChange={status => set({ status: status ?? '', page: '1' })} placeholder={t('كل الحالات', 'Every status')} items={statusItems} /></Field>
           </FilterBar>
           {selected.length ? (
             <output className="pattern-row">
@@ -62,7 +62,7 @@ export function ListPage({ t, state = 'ready' }: PatternProps) {
           ) : null}
           {shown.length ? (
             <Table label={t('الطلبات', 'Orders')} rows={shown} rowId={row => row.id} rowName={row => `${t('تحديد الطلب', 'Select order')} ${row.id}`} selected={selected} onSelect={setSelected}
-              sort={{ id: values.sort, down: isDown }} onSort={next => set({ sort: next.id, down: next.down ? 'yes' : 'no' })} columns={[
+              sort={{ id: values.sort, down: isDown }} onSort={next => set({ sort: next.id, down: next.down ? 'yes' : 'no', page: '1' })} columns={[
                 { id: 'id', title: t('الطلب', 'Order'), sortable: true, render: row => <button type="button" className="pattern-open lz-num" onClick={() => setOpen(row.id)}>{row.id}</button> },
                 { id: 'customer', title: t('العميل', 'Customer'), render: row => <bdi>{t(...row.customer)}</bdi> },
                 { id: 'date', title: t('التاريخ', 'Date'), sortable: true, render: row => <DateText value={row.date} /> },

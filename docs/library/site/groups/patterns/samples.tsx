@@ -2,6 +2,7 @@
 /* Each pattern in the frame of an application. The frame is not part of the shown code. */
 import type { ComponentType } from 'react';
 import type { Example } from '../../samples';
+// oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
 import './style.css';
 import { chooseLanguage, Frame, type PageId } from '../shell/Frame';
 import { AccountPage } from './AccountPage';

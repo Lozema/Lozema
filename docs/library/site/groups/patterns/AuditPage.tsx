@@ -22,7 +22,10 @@ const entries: readonly Entry[] = [
   { id: '902', time: '2026-12-21T16:30:00Z', person: 'mona', action: 'added', record: ['المستخدم هدى يوسف', 'User Huda Youssef'], changes: [{ field: ['البريد', 'Mail'], change: { after: 'huda@example.com', type: 'code' } }] },
   { id: '901', time: '2026-12-20T08:05:00Z', person: 'omar', action: 'deleted', record: ['الطلب 10702', 'Order 10702'], changes: [{ field: ['العميل', 'Customer'], change: { before: 'Blue Office LLC', after: null } }] },
 ];
-const nameOf = (t: Words, id: string) => t(...allPeople.find(person => person.id === id)!.name);
+const nameOf = (t: Words, id: string) => {
+  const { name } = allPeople.find(person => person.id === id)!;
+  return t(...name);
+};
 
 /** Entries can be read and exported. There is no way to change one. */
 export function AuditPage({ t, state = 'ready' }: PatternProps) {
@@ -31,7 +34,7 @@ export function AuditPage({ t, state = 'ready' }: PatternProps) {
   const [action, setAction] = useState<string | null>(null);
   const [days, setDays] = useState<DateRange>({ from: null, to: null });
   const [open, setOpen] = useState<Entry | null>(null);
-  const shown = entries.filter(entry => (!words || matches(entry.record.join(' '), words)) && (!person || entry.person === person) && (!action || entry.action === action) && (!days.from || entry.time.slice(0, 10) >= days.from) && (!days.to || entry.time.slice(0, 10) <= days.to));
+  const shown = entries.filter(entry => matches(words, t(...entry.record)) && (!person || entry.person === person) && (!action || entry.action === action) && (!days.from || entry.time.slice(0, 10) >= days.from) && (!days.to || entry.time.slice(0, 10) <= days.to));
   const clear = () => { setWords(''); setPerson(null); setAction(null); setDays({ from: null, to: null }); };
   const count = [person, action, days.from ?? days.to].filter(Boolean).length;
   return (

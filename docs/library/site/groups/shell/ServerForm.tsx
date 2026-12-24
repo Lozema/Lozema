@@ -57,11 +57,9 @@ export function ServerForm({ t }: { t: Words }) {
   const place = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const check = useRef<() => boolean>(() => false);
-  const words = useRef(t);
-  useEffect(() => { words.current = t; });
   const language = t('ar', 'en');
   useEffect(() => {
-    const say = words.current;
+    const say: Words = (ar, en) => (language === 'ar' ? ar : en);
     const S = (window as unknown as Record<string, Framework>)['Serenity']!; // dependency-note: the global name of the framework
     const holder = place.current!;
     Object.assign(S.Culture, { dateOrder: 'dmy', dateFormat: 'dd/MM/yyyy', dateSeparator: '/' });

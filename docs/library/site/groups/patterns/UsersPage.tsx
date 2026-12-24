@@ -22,7 +22,7 @@ export function UsersPage({ t, state = 'ready' }: PatternProps) {
   const [problem, setProblem] = useState<string | undefined>();
   const saved = people.find(({ id }) => id === edited?.id);
   const isDirty = JSON.stringify(saved) !== JSON.stringify(edited ?? undefined);
-  const shown = people.filter(({ name, email, active }) => (!status || active === (status === 'active')) && (!words || matches(`${name.join(' ')} ${email}`, words)));
+  const shown = people.filter(({ name, email, active }) => (!status || active === (status === 'active')) && matches(words, t(...name), email));
 
   const save = async () => {
     if (!edited) return;
@@ -54,7 +54,7 @@ export function UsersPage({ t, state = 'ready' }: PatternProps) {
       <PageHeader title={t('المستخدمون', 'Users')} actions={state === 'denied' ? undefined : add} />
       <PageState t={t} state={state} empty={<EmptyState kind="noData" title={t('لا يوجد مستخدمون غيرك', 'Nobody but you yet')} action={add} />}>
         <div className="pattern">
-          <FilterBar search={words} onSearch={setWords} placeholder={t('الاسم أو البريد', 'Name or mail')} count={status ? 1 : 0} onClear={() => setStatus(null)} result={`${t('عدد المستخدمين:', 'Users:')} ${shown.length}`}>
+          <FilterBar search={words} onSearch={setWords} placeholder={t('الاسم أو البريد', 'Name or mail')} count={status ? 1 : 0} onClear={() => { setWords(''); setStatus(null); }} result={`${t('عدد المستخدمين:', 'Users:')} ${shown.length}`}>
             <Field label={t('الحالة', 'Status')}><Select value={status} onChange={setStatus} placeholder={t('الكل', 'All')} items={[{ value: 'active', text: t('نشط', 'Active') }, { value: 'off', text: t('موقوف', 'Turned off') }]} /></Field>
           </FilterBar>
           {shown.length ? (

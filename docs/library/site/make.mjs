@@ -20,7 +20,6 @@ const escape = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt(0)};
 /* What people write for a part that is not a React component. */
 const plainCode = {
   Colors: '.my-note {\n  background: var(--lozema-bg-subtle);\n  color: var(--lozema-text-primary);\n}\n',
-  AppShell: `<!-- The whole markup: ${SOURCE}/src/Lozema.Core/components/shell/shell.md -->\n<body class="lz-app" data-lz-side="open">\n  <header class="lz-top">...</header>\n  <div class="lz-shell">\n    <div class="lz-side"><nav class="lz-nav">...</nav></div>\n    <main class="lz-main" id="main" tabindex="-1">...</main>\n  </div>\n  <script type="module">\n    import { startShell } from './lozema-core.js';\n    startShell();\n  </script>\n</body>\n`,
   QuickSearch: `<!-- What the server answers: ${SOURCE}/src/Lozema.Core/components/shell/shell.md -->\n<button type="button" class="lz-btn lz-search-btn" data-lz-search="/search" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">\n  <span>...</span><kbd aria-hidden="true">Ctrl K</kbd>\n</button>\n`,
 };
 
@@ -222,7 +221,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
     const text = piece => (typeof piece === 'function' ? piece(lang) : piece);
     const cut = Object.keys(own).length && !samplesOf(one).includes(`export const ${one.name}: `) ? null : codeOf(samplesOf(one), one.name, lang);
     const react = own.react ? text(own.react) : one.name in plainCode ? null : cut;
-    const css = one.name === 'Colors' ? cut : null;
+    const css = own.css ? text(own.css) : one.name === 'Colors' ? cut : null;
     const html = own.html ? text(own.html) : one.name in plainCode && !css ? cut : null;
     if (!react && !html && !css && !own.serenity && !own.csharp) throw new Error(`${one.name} has no example with code in docs/library/site`);
     const { props = [], html: takesHtml = false } = components[one.name] ?? {};

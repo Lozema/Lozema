@@ -8,11 +8,10 @@ const own = {
   Icon: ['LZ-FND-04', 'svg symbols glyph رموز'],
   Print: ['LZ-FND-10', 'paper pdf ورق'],
   LozemaProvider: ['LZ-FND-08', 'provider context rtl ltr locale direction i18n digits hijri اتجاه أرقام'],
-  AppShell: ['LZ-NAV-01', 'layout navbar sidebar header drawer menu frame قائمة جانبية شريط علوي'],
   QuickSearch: ['LZ-OVL-09', 'command palette spotlight ctrl k أوامر'],
   PageHeader: ['LZ-NAV-10', 'title heading عنوان'],
   Breadcrumb: ['LZ-NAV-07', 'path trail خبز'],
-  Tabs: ['LZ-NAV-08 LZ-NAV-09', 'vertical tabs tablist علامات تبويب'],
+  Tabs: ['LZ-NAV-08', 'vertical tabs tablist علامات تبويب'],
   Button: ['LZ-ACT-01', 'cta submit إرسال'],
   IconButton: ['LZ-ACT-02', 'action'],
   ToggleButton: ['LZ-ACT-06', 'pressed on off'],
@@ -127,7 +126,7 @@ const own = {
 };
 
 /** Entries of the inventory that a page is found by, but whose own example is still missing. */
-const withoutExample = { AppShell: ['LZ-NAV-01'], QuickSearch: ['LZ-OVL-09'], Tabs: ['LZ-NAV-09'], MenuButton: ['LZ-OVL-05'], Combobox: ['LZ-SEL-08'] };
+const withoutExample = { QuickSearch: ['LZ-OVL-09'], MenuButton: ['LZ-OVL-05'], Combobox: ['LZ-SEL-08'] };
 
 const inFolders = (await fromGroups('catalog.mjs', 'groups')).flatMap(({ value }) => value.flatMap(group => group.parts));
 export const otherNames = { ...own, ...Object.fromEntries(inFolders.map(({ name, ids = '', words = '' }) => [name, [ids, words]])) };

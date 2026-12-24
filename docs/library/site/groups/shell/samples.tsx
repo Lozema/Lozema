@@ -6,6 +6,7 @@ import { Badge, Button, Callout, PageHeader, showToast } from '@lozema/react';
 import { Card, KeyValueList } from '@lozema/react/content';
 import { useState } from 'react';
 import type { Example, Sample } from '../../samples';
+// oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
 import './style.css';
 import { Frame, type Words } from './Frame';
 import { ServerForm } from './ServerForm';
