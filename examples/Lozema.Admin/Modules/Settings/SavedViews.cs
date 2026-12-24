@@ -1,3 +1,4 @@
+using Lozema.Admin.Tasks;
 using System.Data;
 using System.Security.Claims;
 using Lozema.Admin.Administration;
@@ -67,6 +68,9 @@ public sealed class SavedViews(ISqlConnections connections, IPermissionService p
         ["audit"] = AuditPermissions.Read,
         ["people"] = AdministrationPermissions.Security,
         ["reports"] = OrderPermissions.View,
+        ["tasks"] = TaskPermissions.View,
+        ["board"] = TaskPermissions.View,
+        ["archive"] = TaskPermissions.View,
     };
 
     private bool CanShare => permissions.HasPermission(SettingsPermissions.ShareViews);

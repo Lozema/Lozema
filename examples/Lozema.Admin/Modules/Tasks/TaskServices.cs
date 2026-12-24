@@ -9,6 +9,12 @@ public static class TaskServices
     public static void AddTasks(this IServiceCollection services)
     {
         services.AddSingleton<TaskActors>();
+        services.AddSingleton<ITaskFact, SubtaskFact>();
+        services.AddSingleton<TaskWords>();
+        services.AddSingleton<TaskSearch>();
+        services.AddSingleton<TaskLayouts>();
+        services.AddSingleton<TaskColumnLimits>();
+        services.AddSingleton<ITaskListener>(all => all.GetRequiredService<TaskColumnLimits>());
         services.AddSingleton<TaskEvents>();
         services.AddSingleton<TaskDesk>();
         services.AddSingleton<ProjectDesk>();

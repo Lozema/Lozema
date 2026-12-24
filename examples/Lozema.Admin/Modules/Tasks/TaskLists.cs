@@ -4,6 +4,13 @@ using Lozema.AspNetCore.Search;
 namespace Lozema.Admin.Tasks;
 
 /// <summary>The people and the tags of tasks, which have tables of their own.</summary>
+/// <summary>What every answer with tasks holds beside them, for the list, its groups and the board. <see cref="TaskLists.Finish"/> fills it.</summary>
+public interface ITaskAnswer
+{
+    /// <summary>The names of everybody in the lists of these tasks.</summary>
+    IReadOnlyDictionary<string, string> People { get; set; }
+}
+
 internal static class TaskLists
 {
     private sealed class Person
@@ -36,6 +43,21 @@ internal static class TaskLists
             task.Tags = [.. tags[task.TaskId!.Value].Select(one => one.Name)];
         }
     }
+
+    /// <summary>What every list of tasks adds to its rows before it answers: people, tags, and whether the reader may change them.</summary>
+    public static T Finish<T>(IDbConnection connection, TaskActor actor, IReadOnlyCollection<TaskRow> tasks, T answer) where T : ITaskAnswer
+    {
+        if (tasks.Count == 0)
+            return answer;
+        Fill(connection, tasks);
+        var rights = TaskAccess.RightsTo(connection, actor, tasks.Select(task => task.TaskId!.Value));
+        foreach (var task in tasks)
+            task.MayEdit = rights.TryGetValue(task.TaskId!.Value, out var one) && one.MayEdit;
+        answer.People = TaskDesk.NamesOf(connection, tasks.SelectMany(PeopleIn));
+        return answer;
+    }
+
+    public static IEnumerable<int> PeopleIn(TaskRow task) => Roles.Values.SelectMany(field => field[task] ?? []);
 
     public static void WritePeople(IDbConnection connection, int taskId, string role, IReadOnlyList<int> added, IReadOnlyList<int> removed)
     {

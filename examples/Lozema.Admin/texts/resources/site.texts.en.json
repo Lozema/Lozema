@@ -495,6 +495,24 @@
         "Name": "Template name",
         "Note": "Note",
         "IsShared": "Shared"
+      },
+      "TaskField": {
+        "EntityPlural": "Task fields",
+        "EntitySingular": "Task field",
+        "FieldId": "Field number",
+        "ProjectId": "Project",
+        "Kind": "Kind",
+        "ArabicName": "Name in Arabic",
+        "EnglishName": "Name in English",
+        "Position": "Order",
+        "IsActive": "In use"
+      },
+      "TaskCategory": {
+        "EntityPlural": "Task categories",
+        "EntitySingular": "Task category",
+        "CategoryId": "Category number",
+        "ArabicName": "Name in Arabic",
+        "EnglishName": "Name in English"
       }
     }
   },
@@ -1171,7 +1189,9 @@
       "StatusSteps": "Steps between statuses",
       "ReplacedStatuses": "Status that took the place of another",
       "Reopening": "Who reopens tasks",
-      "TemplateContent": "Content of the template"
+      "TemplateContent": "Content of the template",
+      "FieldChoices": "Choices",
+      "ReplacedCategory": "Category that took the place of another"
     },
     "SavedViews": {
       "NameTaken": "There is a view with this name.",
@@ -2024,6 +2044,44 @@
       "TemplateStaysOwn": "This template was taken from tasks that you may not show to others, so it stays yours alone.",
       "WrongContent": "The content of the template is not valid: {0}",
       "EmptyTemplate": "Add at least one task."
+    },
+    "TaskSearch": {
+      "TooLong": "A search has {0} characters at most.",
+      "NoField": "There is no condition named \"{0}\". There are: {1}. To search for the text itself, put it in quotation marks.",
+      "Missing": "Type a value after \"{0}\".",
+      "WrongValue": "\"{0}\" is not a value of \"{1}\". There are: {2}",
+      "NobodyKnows": "There is no \"{0}\" in \"{1}\", or you may not see it."
+    },
+    "TaskViews": {
+      "Nobody": "Not assigned",
+      "NoProject": "No project",
+      "NoTeam": "No team",
+      "NoMilestone": "No milestone",
+      "NoTag": "No tags",
+      "Overdue": "Overdue",
+      "Today": "Today",
+      "Tomorrow": "Tomorrow",
+      "InAWeek": "Within a week",
+      "Later": "Later",
+      "Earlier": "Earlier days",
+      "NoDay": "No due date",
+      "ColumnFull": "The column \"{0}\" is full: its limit is {1} cards, some of which you may not see. Finish or move a card first.",
+      "ColumnBusy": "Somebody else is moving a card into the same column right now. Try again.",
+      "OnlyManagers": "Only a manager of the project changes the limits of its columns.",
+      "WrongLimit": "The limit is a number from 1 to {0}.",
+      "LayoutTooLong": "This arrangement is too long to be saved."
+    },
+    "TaskFieldRules": {
+      "NoSuchField": "There is no such field, or you cannot see it.",
+      "WrongKind": "The value of \"{0}\" is not of its kind.",
+      "KindStays": "The kind of a field does not change. Add a new field.",
+      "FieldInUse": "Tasks have values in \"{0}\", so it cannot be removed. Switch it off, and its values are kept.",
+      "ChoiceInUse": "Tasks use the choice \"{0}\", so it cannot be removed.",
+      "ChoicesNeeded": "Add at least one choice, {0} at most, and give each a name of its own.",
+      "TooManyFields": "{0} fields at most.",
+      "NoSuchCategory": "There is no such category.",
+      "Yes": "Yes",
+      "No": "No"
     }
   },
   "Enums": {
@@ -2162,6 +2220,14 @@
     "Tasks.TemplateKind": {
       "Task": "Task",
       "Project": "Project"
+    },
+    "Tasks.FieldKind": {
+      "Text": "Text",
+      "Number": "Number",
+      "Date": "Date",
+      "Choice": "Choice from a list",
+      "Person": "Person",
+      "YesNo": "Yes or no"
     }
   },
   "Forms": {

@@ -24,6 +24,8 @@ public sealed class TaskFilter
     /// <summary>Linked to this record, see <see cref="ITaskRecordProvider"/>.</summary>
     public string? RecordType { get; set; }
     public string? RecordId { get; set; }
+    /// <summary>What somebody typed, with conditions such as status:open, see <see cref="TaskSearch"/>. ContainsText holds plain words only.</summary>
+    public string? Query { get; set; }
 }
 
 public static class TaskScopes
@@ -57,33 +59,47 @@ public static class TaskDue
         return due switch
         {
             Overdue => $"""({alias}."DueDate" <= {Day(today.AddDays(1))} AND {alias}."State" NOT IN ('{TaskState.Done}', '{TaskState.Cancelled}') AND CASE WHEN {alias}."DueAt" IS NULL THEN {alias}."DueDate" < {Day(today)} ELSE {alias}."DueAt" < {Moment(now)} END)""",
-            Today => Between(today, today),
-            Tomorrow => Between(today.AddDays(1), today.AddDays(1)),
+            Today => Between(today, today, zone, alias),
+            Tomorrow => Between(today.AddDays(1), today.AddDays(1), zone, alias),
             // Today and the six days after it, wherever the week of the reader begins.
-            Week => Between(today, today.AddDays(6)),
-            Upcoming => $"""({alias}."DueDate" >= {Day(today)} AND CASE WHEN {alias}."DueAt" IS NULL THEN {alias}."DueDate" > {Day(today)} ELSE {alias}."DueAt" >= {Moment(Start(today.AddDays(1)))} END)""",
+            Week => Between(today, today.AddDays(6), zone, alias),
+            Upcoming => $"""({alias}."DueDate" >= {Day(today)} AND CASE WHEN {alias}."DueAt" IS NULL THEN {alias}."DueDate" > {Day(today)} ELSE {alias}."DueAt" >= {Moment(Start(today.AddDays(1), zone))} END)""",
             None => $"""{alias}."DueDate" IS NULL""",
             _ => null,
         };
-
-        // The first two are for the index: no zone moves a moment by more than a day.
-        string Between(DateOnly from, DateOnly to) => $"""
-            ({alias}."DueDate" BETWEEN {Day(from.AddDays(-1))} AND {Day(to.AddDays(1))}
-                AND CASE WHEN {alias}."DueAt" IS NULL THEN {alias}."DueDate" BETWEEN {Day(from)} AND {Day(to)} ELSE {alias}."DueAt" >= {Moment(Start(from))} AND {alias}."DueAt" < {Moment(Start(to.AddDays(1)))} END)
-            """;
-
-        DateTimeOffset Start(DateOnly day)
-        {
-            // Where the clock goes forward at midnight, the day begins an hour later.
-            var midnight = day.ToDateTime(TimeOnly.MinValue);
-            while (zone.IsInvalidTime(midnight))
-                midnight = midnight.AddMinutes(15);
-            return new(midnight, zone.GetUtcOffset(midnight));
-        }
-
-        static string Day(DateOnly day) => $"DATE '{day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}'";
-        static string Moment(DateTimeOffset moment) => $"TIMESTAMPTZ '{moment.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)}Z'";
     }
+
+    /// <summary>Due on one of these days, as the reader has them. Without a first or a last one it is open on that side.</summary>
+    internal static string Between(DateOnly? from, DateOnly? to, TimeZoneInfo zone, string alias)
+    {
+        // The days alone are for the index: no zone moves a moment by more than a day.
+        List<string> wide = [], day = [], moment = [];
+        if (from is { } first)
+        {
+            wide.Add($"""{alias}."DueDate" >= {Day(first.AddDays(-1))}""");
+            day.Add($"""{alias}."DueDate" >= {Day(first)}""");
+            moment.Add($"""{alias}."DueAt" >= {Moment(Start(first, zone))}""");
+        }
+        if (to is { } last)
+        {
+            wide.Add($"""{alias}."DueDate" <= {Day(last.AddDays(1))}""");
+            day.Add($"""{alias}."DueDate" <= {Day(last)}""");
+            moment.Add($"""{alias}."DueAt" < {Moment(Start(last.AddDays(1), zone))}""");
+        }
+        return $"""({string.Join(" AND ", wide)} AND CASE WHEN {alias}."DueAt" IS NULL THEN {string.Join(" AND ", day)} ELSE {string.Join(" AND ", moment)} END)""";
+    }
+
+    private static DateTimeOffset Start(DateOnly day, TimeZoneInfo zone)
+    {
+        // Where the clock goes forward at midnight, the day begins an hour later.
+        var midnight = day.ToDateTime(TimeOnly.MinValue);
+        while (zone.IsInvalidTime(midnight))
+            midnight = midnight.AddMinutes(15);
+        return new(midnight, zone.GetUtcOffset(midnight));
+    }
+
+    private static string Day(DateOnly day) => $"DATE '{day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}'";
+    private static string Moment(DateTimeOffset moment) => $"TIMESTAMPTZ '{moment.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)}Z'";
 }
 
 public sealed class TaskListRequest : ListRequest
@@ -104,7 +120,7 @@ public interface ITaskListHandler : IListHandlerAsync<TaskRow>
 /// The one list of tasks behind every page, count, search and file. It holds only what the actor may see, and names of a project, of the
 /// task above and the numbers of subtasks only as far as the actor may see those. A filter or an order by such a field asks the same value.
 /// </summary>
-public sealed partial class TaskListHandler(IRequestContext context, TaskActors actors, TimeProvider clock) : SearchListHandler<TaskRow>(context), ITaskListHandler
+public sealed partial class TaskListHandler(IRequestContext context, TaskActors actors, TaskSearch search, TimeProvider clock) : SearchListHandler<TaskRow>(context), ITaskListHandler
 {
     private static readonly TaskRow.RowFields F = TaskRow.Fields;
 
@@ -113,6 +129,10 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
     public string? TimeZone { get; set; }
 
     private TaskActor For => Actor ??= actors.Current;
+
+    private TaskSearched? searched;
+    /// <summary>Read once for a request, because the query is made more than once.</summary>
+    private TaskSearched Searched => searched ??= search.Read(Connection, For, Filter.Query, Request.TimeZone ?? TimeZone, clock.GetUtcNow());
 
     protected override bool HasSearchText => true;
 
@@ -147,6 +167,8 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
         query.Where(TaskAccess.SeesTask(For, "T0"));
         foreach (var condition in Conditions(For, Filter, Request.TimeZone ?? TimeZone, clock.GetUtcNow(), "T0"))
             query.Where(condition);
+        foreach (var condition in Searched.Conditions)
+            query.Where(condition(query));
         if (Filter.Tags is { Count: > 0 } tags)
         {
             if (tags.Count > TaskDesk.MostTags)
@@ -197,8 +219,11 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
     }
 
     /// <summary>T-1042 finds the task with this number, as it is written everywhere.</summary>
-    protected override void ApplyContainsText(SqlQuery query, string? containsText) =>
-        base.ApplyContainsText(query, containsText is not null && Number().Match(containsText) is { Success: true } match ? match.Groups[1].Value : containsText);
+    protected override void ApplyContainsText(SqlQuery query, string? containsText)
+    {
+        containsText = $"{containsText} {Searched.Text}".Trim();
+        base.ApplyContainsText(query, Number().Match(containsText) is { Success: true } match ? match.Groups[1].Value : containsText);
+    }
 
     [GeneratedRegex(@"^\s*[Tt]-?(\d{1,9})\s*$")]
     private static partial Regex Number();

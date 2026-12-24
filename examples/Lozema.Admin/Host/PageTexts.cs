@@ -13,7 +13,7 @@ public sealed class PageTexts(LocalTextPermissionFilter rights) : ILocalTextPerm
     public static readonly IReadOnlyList<string> OnlyOnTheServer =
     [
         "Access", "Account", "AddOnObstacles", "AuditActions", "AuditFields", "Company", "Mail", "Modules", "NoticeKinds", "Notices", "ProjectRules",
-        "SecondFactor", "SystemSettings", "TaskRules", "TaskSettingRules", "TemplateRules", "UsageReport",
+        "SecondFactor", "SystemSettings", "TaskFieldRules", "TaskRules", "TaskSearch", "TaskSettingRules", "TaskViews", "TemplateRules", "UsageReport",
     ];
 
     private static readonly HashSet<string> Left = new(OnlyOnTheServer, StringComparer.OrdinalIgnoreCase);
