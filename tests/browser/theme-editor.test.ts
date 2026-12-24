@@ -381,7 +381,7 @@ describe.concurrent('theme editor, all values', () => {
       await pages.selectOption(name);
       const frame = await worn(page);
       await frame.locator('.lz-top').waitFor();
-      await frame.locator('.lz-nav a[aria-current="page"]').waitFor();
+      await frame.locator('.lz-side a[aria-current="page"]').waitFor();
       expect(await frame.locator('html').evaluate(html => getComputedStyle(html).getPropertyValue('--lozema-accent').trim())).toBe('#7a3db8');
       if (name === 'ListPattern') {
         const first = frame.locator('main .pattern-open').first();

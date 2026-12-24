@@ -116,7 +116,7 @@ const guides = fs.existsSync(guidesFile) ? (await (await import(guidesFile.href)
 
 /* The sections of the menu and the groups of the catalog in each. A group that stands nowhere here joins the data. */
 const sections = [
-  { id: 'base', icon: 'palette', ar: 'الأساس وإطار الصفحة', en: 'Foundation and frame', groups: ['base', 'frame', 'shell', 'pages', 'page-navigation'] },
+  { id: 'base', icon: 'palette', ar: 'الأساس وإطار الصفحة', en: 'Foundation and frame', groups: ['base', 'measures', 'frame', 'shell', 'pages', 'page-navigation'] },
   { id: 'forms', icon: 'edit', ar: 'الأزرار والنماذج', en: 'Buttons and forms', groups: ['actions', 'fields', 'choices', 'dates', 'forms', 'more-forms', 'advanced-forms', 'advanced-choices', 'rich-text', 'record-picker'] },
   { id: 'data', icon: 'list', ar: 'البيانات والمحتوى', en: 'Data and content', groups: [] },
   { id: 'charts', icon: 'columns', ar: 'الرسوم والأرقام', en: 'Charts and figures', groups: ['charts', 'advanced-charts', 'pivot-table'] },

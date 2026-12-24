@@ -294,6 +294,17 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Built meanwhile:** values on the start side in closed groups with a search, real pages beside them. A theme comes out as a file; nothing is published to the application.
 - **Pull request:** 202
 
+### 39. The side menu with an icon for each section
+
+![Orders](review/39-side-menu-ar.png) ![Settings](review/39-side-menu-settings-en.png) ![Dashboard](review/39-dashboard-full-width-ar.png)
+
+- **Where:** every page, for example https://staging.lozema.com/orders and https://staging.lozema.com/library/ar/index.html
+- **Decided by Husam, 2026-12-24:** the rail holds an icon for each section, an icon opens only the pages of its section, the settings icon stands below the two arrows, and the dashboard opens at the full width.
+- **Question:** may the settings icon get a new drawing? The approved gear is a circle with rays and looks almost like the sun of the theme button in the header.
+- **Built meanwhile:** the approved gear, because all 57 icons are locked to the approved preview. Its name shows beside it.
+- **Other way:** a gear with teeth, everywhere the gear stands.
+- **Also to look at:** users, roles and jobs are under Administration, not under Settings. My account is the second part of Settings.
+
 ## Decided
 
 No entry yet.
