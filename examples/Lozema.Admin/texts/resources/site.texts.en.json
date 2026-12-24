@@ -1976,6 +1976,24 @@
       "OnlyOwner": "Only the owner of the project hands it to somebody else.",
       "NoSuchRecord": "There is no such record, or you may not see it."
     },
+    "RecordTasks": {
+      "Title": "Tasks",
+      "OpenCount": "Open: {0}",
+      "LateCount": "Overdue: {0}",
+      "Nothing": "There is no open task here.",
+      "NothingAtAll": "There is no task here.",
+      "ShowClosed": "Show completed and cancelled",
+      "HideClosed": "Show only open ones",
+      "Link": "Link an existing task",
+      "Search": "Title or number, such as T-1042",
+      "Task": "Task",
+      "TaskNeeded": "Choose a task.",
+      "DoLink": "Link",
+      "Linked": "Task linked.",
+      "Unlink": "Unlink",
+      "Unlinked": "Task unlinked.",
+      "NotLoaded": "The tasks did not load."
+    },
     "TaskOverview": {
       "Title": "Task overview",
       "Mine": "Assigned to me",

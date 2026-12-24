@@ -968,7 +968,7 @@ Workstream 1.
 
 Providers for products and orders, links in both directions.
 
-- **State:** Built, not merged. **Size:** M
+- **State:** Merged. **Size:** M
 - **Depends on:** TM-02.1
 - **Done when:**
   - An unknown kind and a record that the person may not see get the same answer
@@ -983,7 +983,7 @@ Providers for products and orders, links in both directions.
 
 Open and overdue tasks of a record, a new one, a link to an existing one, on products, orders, returns and refunds.
 
-- **State:** Planned. **Size:** M
+- **State:** Built, not merged. **Size:** M
 - **Depends on:** TM-16.1, TM-04.2, TM-05.1
 - **Done when:**
   - One line of code adds it to a page
@@ -992,8 +992,8 @@ Open and overdue tasks of a record, a new one, a link to an existing one, on pro
 - **Source:** `examples/Lozema.Admin/Modules/Tasks/Records/`
 - **Tests:** `tests/app/tasks-records.test.ts`
 - **Pull request:** none yet
-- **Evidence:** none yet
-- **Limits:** none known
+- **Evidence:** `tasks-records.test.ts`: 3 tests in Chromium, 2026-12-24; `TaskTests.cs`: a refund opens where the person may go
+- **Limits:** A return has no page and no kind of its own, its tasks belong to the order
 
 ### TM-16.3 Modules of the module kit
 

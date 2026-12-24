@@ -6,15 +6,15 @@
 
 | State | Done | Of |
 | --- | --- | --- |
-| Designed | 22 | 73 |
-| Frontend implemented | 10 | 58 |
-| Backend implemented | 16 | 63 |
-| Database integrated | 14 | 61 |
-| Automated tests passed | 19 | 69 |
-| Merged into develop | 11 | 73 |
+| Designed | 23 | 73 |
+| Frontend implemented | 11 | 58 |
+| Backend implemented | 17 | 63 |
+| Database integrated | 14 | 60 |
+| Automated tests passed | 20 | 69 |
+| Merged into develop | 12 | 73 |
 | Deployed to staging | 0 | 68 |
 | Verified on staging | 0 | 68 |
-| Human review pending | 10 | |
+| Human review pending | 11 | |
 
 | Task | Designed | Frontend implemented | Backend implemented | Database integrated | Automated tests passed | Merged into develop | Deployed to staging | Verified on staging | Human review pending | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -75,8 +75,8 @@
 | TM-14.2 Stand-in | · | · | · | · | · | · | · | · | · |  |
 | TM-15.1 Rules and their engine | · | · | · | · | · | · | · | · | · |  |
 | TM-15.2 Pages of the rules | · | · | · | · | · | · | · | · | · |  |
-| TM-16.1 Contract for records | ✓ | – | ✓ | ✓ | ✓ | · | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
-| TM-16.2 Part for record pages | · | · | · | · | · | · | · | · | · |  |
+| TM-16.1 Contract for records | ✓ | – | ✓ | ✓ | ✓ | ✓ | · | · | – | [#179](https://github.com/ornev-tech/Lozema/pull/179) |
+| TM-16.2 Part for record pages | ✓ | ✓ | ✓ | – | ✓ | · | · | · | yes |  |
 | TM-16.3 Modules of the module kit | · | · | · | · | · | · | · | · | · |  |
 | TM-17.1 Parts of the dashboard | · | · | · | · | · | · | · | · | · |  |
 | TM-17.2 Reports | · | · | · | · | · | · | · | · | · |  |

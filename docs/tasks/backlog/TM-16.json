@@ -28,7 +28,7 @@
         "backend": "done",
         "database": "done",
         "tests": "done",
-        "merged": "open",
+        "merged": "done",
         "staging": "open",
         "verified": "open"
       },
@@ -62,18 +62,23 @@
         "tests/app/tasks-records.test.ts"
       ],
       "states": {
-        "designed": "open",
-        "frontend": "open",
-        "backend": "open",
-        "database": "open",
-        "tests": "open",
+        "designed": "done",
+        "frontend": "done",
+        "backend": "done",
+        "database": "none",
+        "tests": "done",
         "merged": "open",
         "staging": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "limitations": []
+      "evidence": [
+        "`tasks-records.test.ts`: 3 tests in Chromium, 2026-12-24",
+        "`TaskTests.cs`: a refund opens where the person may go"
+      ],
+      "limitations": [
+        "A return has no page and no kind of its own, its tasks belong to the order"
+      ]
     },
     {
       "id": "TM-16.3",

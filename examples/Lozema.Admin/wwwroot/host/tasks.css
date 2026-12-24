@@ -68,6 +68,10 @@
 .task-brief > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--lozema-space-1) var(--lozema-space-3); align-items: center; padding-block: var(--lozema-space-2); }
 .task-brief > li + li { border-block-start: 1px solid var(--lozema-border-subtle); }
 .task-brief > li > .lz-progress { min-inline-size: 11rem; }
+@media (max-width: 767px) {
+  .task-brief > li { grid-template-columns: minmax(0, 1fr); }
+  .task-brief .task-state { justify-content: start; }
+}
 .task-brief a { color: var(--lozema-text-link); }
 .task-narrow { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; }
 .task-narrow h2 { margin: 0; }

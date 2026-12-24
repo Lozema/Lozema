@@ -2,7 +2,7 @@
 
 ## Records that tasks can belong to
 
-Write one provider for each kind of record and register it. The two that exist are in `Modules/Tasks/Records/SalesRecords.cs`.
+Write one provider for each kind of record and register it. Those for products, orders and refunds are in `Modules/Tasks/Records/`.
 
 ```csharp
 public sealed class SupplierRecords : ITaskRecordProvider
@@ -32,6 +32,18 @@ Rules:
 - A kind without a provider does not exist, whatever a request says. When a module is taken away its links stay stored and are not shown.
 
 Tasks of a record: `Task/List` with `Filter: { RecordType, RecordId }`. The answer, and so every count, holds only what the reader sees. A new task that belongs to a record: `Task/Create` with `Records: [{ RecordType, RecordId }]`.
+
+### The tasks on the page of a record
+
+One line at the end of the page shows them, with the numbers of open and overdue ones, a button for a new task and one that links a task that exists:
+
+```html
+<partial name="~/Modules/Tasks/Records/_RecordTasks.cshtml" model='$"Purchasing.Supplier/{Model.SupplierId}"' />
+```
+
+Whoever may not see tasks gets nothing. The page needs `_LozemaBridge` in its head and shows messages with `<Toasts />`. For a record that opens in a panel, give the partial the kind alone (`"Sales.Refund"`) and load the component `Records/RecordTasks.tsx` in the panel, as `RefundPanel.tsx` does.
+
+A return has no page and no kind of its own: its tasks belong to the order.
 
 ## Taking part in changes
 

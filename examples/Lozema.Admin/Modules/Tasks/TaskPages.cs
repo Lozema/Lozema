@@ -20,7 +20,7 @@ public sealed class TaskPageModel
 }
 
 [PageAuthorize(TaskPermissions.View)]
-public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer texts, ISqlConnections connections) : Controller
+public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer texts, ISqlConnections connections, TaskPages.Data data) : Controller
 {
     public const string Overview = "~/tasks", Mine = "~/tasks/mine";
 
@@ -31,10 +31,10 @@ public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer t
     ];
 
     [HttpGet(Overview)]
-    public IActionResult First() => View("~/Modules/Tasks/Overview/OverviewPage.cshtml", Model());
+    public IActionResult First() => View("~/Modules/Tasks/Overview/OverviewPage.cshtml", data.Model());
 
     [HttpGet(Mine)]
-    public IActionResult MyTasks() => View("~/Modules/Tasks/Mine/MyTasksPage.cshtml", Model());
+    public IActionResult MyTasks() => View("~/Modules/Tasks/Mine/MyTasksPage.cshtml", data.Model());
 
     /// <summary>The same answer for a task that does not exist and one that the person may not see.</summary>
     [HttpGet("~/tasks/{id:int}")]
@@ -52,12 +52,6 @@ public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer t
         }
     }
 
-    private TaskPageModel Model()
-    {
-        using var connection = connections.NewFor<TaskRow>();
-        return ModelFor(connection, actors.Current, texts);
-    }
-
     /// <summary>For the pages of the other parts of the module.</summary>
     public static TaskPageModel ModelFor(System.Data.IDbConnection connection, TaskActor actor, ITextLocalizer texts, TaskRow? task = null)
     {
@@ -73,5 +67,15 @@ public sealed class TaskPages(TaskActors actors, TaskDesk desk, ITextLocalizer t
             Workflows = WorkflowEndpoint.Read(connection, actor),
             Rights = [.. Known.Where(actor.Has).Select(right => right["Tasks:".Length..])],
         };
+    }
+
+    /// <summary>The same data for a page that lists tasks, also when the page belongs to another module.</summary>
+    public sealed class Data(TaskActors actors, ITextLocalizer texts, ISqlConnections connections)
+    {
+        public TaskPageModel Model()
+        {
+            using var connection = connections.NewFor<TaskRow>();
+            return ModelFor(connection, actors.Current, texts);
+        }
     }
 }

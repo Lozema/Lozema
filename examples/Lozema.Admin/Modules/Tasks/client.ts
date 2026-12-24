@@ -82,7 +82,9 @@ export interface TaskPage {
   Workflows: Workflow[];
   Rights: Right[];
 }
-export const page = pageData<TaskPage>();
+/* A page of another module has data of its own, and that for the tasks beside it, see Records/_RecordTasks.cshtml. */
+const beside = document.getElementById('task-data');
+export const page: TaskPage = beside ? (JSON.parse(beside.textContent) as TaskPage) : pageData<TaskPage>();
 /** Only hides what would be refused. The server decides. */
 export const may = (right: Right): boolean => page.Rights.includes(right);
 
