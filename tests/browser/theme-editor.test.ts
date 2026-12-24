@@ -354,7 +354,8 @@ describe.concurrent('theme editor, all values', () => {
     await size(page, 'radius-md').fill('12px');
     const main = frame.locator('[data-sample="Button"] .lz-btn-main').first();
     await here.poll(() => main.evaluate(one => { const { backgroundColor, borderRadius } = getComputedStyle(one); return [backgroundColor, borderRadius]; }), { timeout: 10_000 }).toEqual(['rgb(91, 42, 134)', '12px']);
-    /* Typing, a choice, a menu and a dialog. */
+    /* Typing, a choice, a menu and a dialog, as soon as the examples have been drawn. */
+    await frame.locator('.te-samples:not([inert])').waitFor();
     await frame.locator('[data-sample="TextArea"] textarea').fill('Written in the preview');
     expect(await frame.locator('[data-sample="TextArea"] textarea').inputValue()).toBe('Written in the preview');
     await frame.locator('[data-sample="Accordion"] summary').last().click();
