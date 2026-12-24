@@ -122,6 +122,14 @@ public sealed class ProjectRow : LoggingRow<ProjectRow.RowFields>, IIdRow, IName
     [DisplayText("المهام المكتملة"), MinSelectLevel(SelectLevel.List), Expression("CAST(NULL AS integer)")]
     public int? TasksDone { get => fields.TasksDone[this]; set => fields.TasksDone[this] = value; }
 
+    /// <summary>Open tasks whose day or hour has passed. Empty when the request has no TimeZone.</summary>
+    [DisplayText("المهام المتأخرة"), MinSelectLevel(SelectLevel.List), Expression("CAST(NULL AS integer)")]
+    public int? TasksOverdue { get => fields.TasksOverdue[this]; set => fields.TasksOverdue[this] = value; }
+
+    /// <summary>The estimates of those tasks together. The estimate of the project itself is <see cref="EstimatedMinutes"/>.</summary>
+    [DisplayText("مجموع تقديرات المهام بالدقائق"), MinSelectLevel(SelectLevel.List), Expression("CAST(NULL AS integer)")]
+    public int? TasksMinutes { get => fields.TasksMinutes[this]; set => fields.TasksMinutes[this] = value; }
+
     // In a request each of these is the whole new list.
     [DisplayText("الأعضاء"), NotMapped, MinSelectLevel(SelectLevel.Explicit)]
     public List<ProjectMember>? Members { get => fields.Members[this]; set => fields.Members[this] = value; }
@@ -169,6 +177,8 @@ public sealed class ProjectRow : LoggingRow<ProjectRow.RowFields>, IIdRow, IName
         public Int32Field Version = null!;
         public Int32Field Tasks = null!;
         public Int32Field TasksDone = null!;
+        public Int32Field TasksOverdue = null!;
+        public Int32Field TasksMinutes = null!;
         public ListField<ProjectMember> Members = null!;
         public ListField<ProjectTeam> Teams = null!;
         public ListField<ProjectPart> Sections = null!;

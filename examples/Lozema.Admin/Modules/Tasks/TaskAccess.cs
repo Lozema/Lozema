@@ -68,15 +68,34 @@ public static class TaskAccess
             """;
     }
 
+    /// <summary>
+    /// The other way round: who sees this one task, for a list of people to name and for notices. The same rules as <see cref="SeesTask"/>,
+    /// asked once for everybody; a test compares both.
+    /// </summary>
+    /// <param name="mayView">Those with <see cref="TaskPermissions.View"/>. Nobody else is in the answer.</param>
+    /// <param name="haveAll">Those with <see cref="TaskPermissions.All"/>.</param>
+    public static IReadOnlyList<int> WhoSees(IDbConnection connection, int companyId, int taskId, IEnumerable<int> mayView, IEnumerable<int> haveAll) => [.. connection.Query<int>($"""
+        SELECT u.id FROM unnest(@view) u(id) JOIN "Tasks" t ON t."TaskId" = @taskId AND t."CompanyId" = @companyId LEFT JOIN "Projects" p ON p."ProjectId" = t."ProjectId"
+        WHERE t."OwnerId" = u.id OR (t."Visibility" <> '{TaskVisibility.Private}' AND (
+            u.id = ANY(@all) OR t."Visibility" = '{TaskVisibility.Company}' OR t."AssigneeId" = u.id
+            OR EXISTS (SELECT 1 FROM "TaskPeople" m WHERE m."TaskId" = t."TaskId" AND m."UserId" = u.id AND (m."Role" <> '{TaskPersonRole.Follower}' OR t."Visibility" = '{TaskVisibility.People}'))
+            OR (t."Visibility" = '{TaskVisibility.Team}' AND EXISTS (SELECT 1 FROM "TeamMembers" m WHERE m."TeamId" = t."TeamId" AND m."UserId" = u.id))
+            OR (t."Visibility" = '{TaskVisibility.Project}' AND (p."OwnerId" = u.id OR p."ManagerId" = u.id OR p."Visibility" = '{ProjectVisibility.Company}'
+                OR (p."Visibility" <> '{ProjectVisibility.Personal}' AND EXISTS (SELECT 1 FROM "ProjectMembers" m WHERE m."ProjectId" = p."ProjectId" AND m."UserId" = u.id))
+                OR (p."Visibility" = '{ProjectVisibility.Team}' AND EXISTS (
+                    SELECT 1 FROM "ProjectTeams" l JOIN "TeamMembers" m ON m."TeamId" = l."TeamId" WHERE l."ProjectId" = p."ProjectId" AND m."UserId" = u.id))))))
+        ORDER BY u.id
+        """, new { view = mayView.ToArray(), all = haveAll.ToArray(), taskId, companyId })];
+
     /// <summary>The level of a person in a project as a number, 0 when there is none.</summary>
-    /// <param name="project">An expression with the key of the project.</param>
-    private static string LevelIn(TaskActor actor, string project) => $"""
+    /// <param name="project">An expression with the key of the project. The tables in here have names that no other query uses, or the expression would mean one of them.</param>
+    internal static string LevelIn(TaskActor actor, string project) => $"""
         COALESCE((SELECT max(l."Level") FROM (
-            SELECT 3 AS "Level" FROM "Projects" p WHERE p."ProjectId" = {project} AND (p."OwnerId" = {actor.UserId} OR p."ManagerId" = {actor.UserId} {(actor.HasAll ? $"""OR p."Visibility" <> '{ProjectVisibility.Personal}'""" : "")})
-            UNION ALL SELECT {Level("m")} FROM "ProjectMembers" m WHERE m."ProjectId" = {project} AND m."UserId" = {actor.UserId}
+            SELECT 3 AS "Level" FROM "Projects" lp WHERE lp."ProjectId" = {project} AND (lp."OwnerId" = {actor.UserId} OR lp."ManagerId" = {actor.UserId} {(actor.HasAll ? $"""OR lp."Visibility" <> '{ProjectVisibility.Personal}'""" : "")})
+            UNION ALL SELECT {Level("lm")} FROM "ProjectMembers" lm WHERE lm."ProjectId" = {project} AND lm."UserId" = {actor.UserId}
             -- Without a join, for which the database would read every project again for each task.
-            UNION ALL SELECT {Level("t")} FROM "ProjectTeams" t WHERE t."ProjectId" = {project} AND t."TeamId" IN (SELECT m."TeamId" FROM "TeamMembers" m WHERE m."UserId" = {actor.UserId})
-                AND (SELECT p."Visibility" FROM "Projects" p WHERE p."ProjectId" = {project}) IN ('{ProjectVisibility.Team}', '{ProjectVisibility.Company}')) l), 0)::int
+            UNION ALL SELECT {Level("lt")} FROM "ProjectTeams" lt WHERE lt."ProjectId" = {project} AND lt."TeamId" IN (SELECT m."TeamId" FROM "TeamMembers" m WHERE m."UserId" = {actor.UserId})
+                AND (SELECT lp."Visibility" FROM "Projects" lp WHERE lp."ProjectId" = {project}) IN ('{ProjectVisibility.Team}', '{ProjectVisibility.Company}')) l), 0)::int
         """;
 
     /// <summary>The projects in which the person may add tasks.</summary>

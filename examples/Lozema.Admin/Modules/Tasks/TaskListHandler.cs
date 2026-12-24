@@ -24,6 +24,8 @@ public sealed class TaskFilter
     /// <summary>Linked to this record, see <see cref="ITaskRecordProvider"/>.</summary>
     public string? RecordType { get; set; }
     public string? RecordId { get; set; }
+    /// <summary>Own fields, see <see cref="TaskFieldQuery"/>. Every one has to hold.</summary>
+    public List<TaskFieldFilter>? Fields { get; set; }
     /// <summary>What somebody typed, with conditions such as status:open, see <see cref="TaskSearch"/>. ContainsText holds plain words only.</summary>
     public string? Query { get; set; }
 }
@@ -139,6 +141,9 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
     /// <summary>Read once for a request, because the query is made more than once.</summary>
     private TaskSearched Searched => searched ??= search.Read(Connection, For, Filter.Query, Request.TimeZone ?? TimeZone, clock.GetUtcNow());
 
+    private TaskFieldQuery? ownFields;
+    private TaskFieldQuery OwnFields => ownFields ??= new(Connection, For);
+
     protected override bool HasSearchText => true;
 
     /// <summary>Also the last row that a page can ask for.</summary>
@@ -197,6 +202,8 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
                     T0."TaskId" IN (SELECT l."TaskId" FROM "TaskTagLinks" l JOIN "TaskTags" g USING ("TagId") WHERE {AspNetCore.Search.ArabicSearch.TextFunction}(g."Name") = {AspNetCore.Search.ArabicSearch.TextFunction}({query.AddParam(tag).Name}))
                     """);
         }
+        foreach (var condition in OwnFields.Conditions(Filter.Fields ?? [], value => query.AddParam(value).Name))
+            query.Where(condition);
         if (Filter.RecordType is { Length: > 0 } type)
             query.Where($"""T0."TaskId" IN (SELECT l."TaskId" FROM "TaskRecords" l WHERE l."RecordType" = {query.AddParam(type).Name} AND l."RecordId" = {query.AddParam(Filter.RecordId ?? "").Name})""");
     }
@@ -231,7 +238,7 @@ public sealed partial class TaskListHandler(IRequestContext context, TaskActors 
             nameof(TaskRow.StatusId) or nameof(TaskRow.StatusArabicName) or nameof(TaskRow.StatusEnglishName) => Joined("OS", """SELECT x."StatusId", x."Position" FROM "TaskStatuses" x""", "StatusId", "Position"),
             nameof(TaskRow.ProjectName) => Joined("OP", SeenProjects, "ProjectId", "Name"),
             nameof(TaskRow.ProjectCode) => Joined("OP", SeenProjects, "ProjectId", "Code"),
-            _ => null,
+            _ => OwnFields.Order(sortBy.Field),
         };
         if (sortBy.Field == nameof(TaskRow.AssigneeId))
             sortBy = new(nameof(TaskRow.AssigneeName), sortBy.Descending);

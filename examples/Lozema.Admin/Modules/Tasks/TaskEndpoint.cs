@@ -78,6 +78,7 @@ public sealed class TaskListResponse : ListResponse<TaskRow>, ITaskAnswer
     public IReadOnlyDictionary<string, string> People { get; set; } = new Dictionary<string, string>();
     /// <summary>There are more than TotalCount says, see <see cref="TaskListHandler.Most"/>.</summary>
     public bool HasMore { get; set; }
+    public IReadOnlyDictionary<int, IReadOnlyDictionary<int, object>> OwnValues { get; set; } = new Dictionary<int, IReadOnlyDictionary<int, object>>();
 }
 
 public sealed class TaskHistoryRequest : ServiceRequest
@@ -155,10 +156,10 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         handler.Filter = new() { Archived = stored.ArchivedDate is not null };
         var found = await handler.ListAsync(connection, new ListRequest { EqualityFilter = new() { [nameof(TaskRow.TaskId)] = request.TaskId }, ColumnSelection = ColumnSelection.Details, Take = 1, ExcludeTotalCount = true }, cancellationToken);
         var task = found.Entities[0];
-        TaskLists.Fill(connection, [task]);
+        var people = TaskLists.Fill(connection, [task]);
         return new()
         {
-            Entity = task, Rights = TaskAccess.RightsTo(connection, actor, [request.TaskId])[request.TaskId], People = TaskDesk.NamesOf(connection, TaskLists.PeopleIn(task)), Records = records.OfTask(connection, actor, request.TaskId),
+            Entity = task, Rights = TaskAccess.RightsTo(connection, actor, [request.TaskId])[request.TaskId], People = people, Records = records.OfTask(connection, actor, request.TaskId),
         };
     }
 
@@ -298,6 +299,7 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
         var (kinds, priorities) = (EnumNames.Of(typeof(TaskKind), texts), EnumNames.Of(typeof(TaskPriority), texts));
         return export.WriteAsync(uow, request, handler, "tasks",
         [
+            .. new ExportColumn<TaskRow>[] {
             new(fields.TaskId.GetTitle(texts), task => $"T-{task.TaskId}"),
             new(fields.Title.GetTitle(texts), task => task.Title),
             new(fields.Kind.GetTitle(texts), task => kinds[task.Kind!]),
@@ -312,6 +314,8 @@ public sealed class TaskEndpoint(TaskActors actors, TaskDesk desk, TaskRecords r
             new(fields.Progress.GetTitle(texts), task => task.Progress),
             new(fields.CompletedDate.GetTitle(texts), task => task.CompletedDate),
             new(fields.LastChanged.GetTitle(texts), task => task.LastChanged),
+            },
+            .. TaskFieldExport.Columns(uow.Connection, actors.Current, request.EqualityFilter, texts),
         ], cancellationToken);
     }
 

@@ -19,7 +19,7 @@ public sealed class TaskQuestionsTests(AdminServer server)
     [InlineData("Board/Read", """{"Cards":100,"Lanes":"priority"}""")]
     public async Task A_hundred_tasks_need_as_many_questions_as_one(string service, string asked)
     {
-        using var mona = await TaskPerson.OfAsync(server, TaskPerson.Employee);
+        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
         var project = await mona.ProjectAsync(new { Visibility = "private" });
         var request = new Dictionary<string, object>(JsonSerializer.Deserialize<Dictionary<string, object>>(asked)!);
         if (service == "Board/Read")
@@ -39,10 +39,34 @@ public sealed class TaskQuestionsTests(AdminServer server)
     }
 
     [Fact]
+    public async Task A_list_counts_only_so_far_and_a_board_shows_only_so_many_cards()
+    {
+        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        var project = await mona.ProjectAsync(new { Visibility = "private" });
+        await mona.AddAsync(new { Title = "الأولى", ProjectId = project });
+        // 300 for each status and priority.
+        await server.WriteAsync($"""
+            INSERT INTO "Tasks" ("CompanyId", "Title", "ProjectId", "StatusId", "State", "Priority", "Visibility", "OwnerId", "InsertDate", "InsertUserId", "CompletedDate")
+            SELECT t."CompanyId", 'مهمة ' || n, t."ProjectId", s."StatusId", s."Category", p.priority, t."Visibility", t."OwnerId", now(), t."InsertUserId", CASE WHEN s."Category" = 'done' THEN now() END
+            FROM "Tasks" t JOIN "Projects" j USING ("ProjectId") JOIN "TaskStatuses" s USING ("WorkflowId"), generate_series(1, 300) n, unnest(ARRAY['none', 'low', 'normal', 'high', 'urgent']) p(priority) WHERE t."ProjectId" = {project}
+            """);
+        var todo = await server.StatusAsync("todo");
+        var all = await mona.OkAsync("Task/List", new { Take = 5, EqualityFilter = new { ProjectId = project } });
+        Assert.Equal((10_000, true), (all.GetProperty("TotalCount").GetInt32(), all.GetProperty("HasMore").GetBoolean()));
+        var some = await mona.OkAsync("Task/List", new { Take = 5, EqualityFilter = new { ProjectId = project, StatusId = todo } });
+        Assert.Equal((1501, false), (some.GetProperty("TotalCount").GetInt32(), some.TryGetProperty("HasMore", out var more) && more.GetBoolean()));
+
+        var board = await mona.OkAsync("Board/Read", new { ProjectId = project, Lanes = "priority", Cards = 100 });
+        Assert.InRange(board.GetProperty("Entities").GetArrayLength(), 1000, 1200);
+        // Every number is that of all cards, and no cell is without any.
+        Assert.All(board.GetProperty("Cells").EnumerateArray(), cell => Assert.True(cell.GetProperty("Count").GetInt32() >= 300 && cell.GetProperty("TaskIds").GetArrayLength() > 0));
+    }
+
+    [Fact]
     public async Task The_search_of_the_header_finds_tasks_and_projects_and_tells_nothing_of_others()
     {
-        using var mona = await TaskPerson.OfAsync(server, TaskPerson.Employee);
-        using var omar = await TaskPerson.OfAsync(server, TaskPerson.Employee);
+        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        using var omar = await TaskPerson.WithAsync(server, TaskPerson.Employee);
         var project = await mona.ProjectAsync(new { Name = "مشروع بحث الترويسة", Visibility = "private" });
         var id = await mona.AddAsync(new { Title = "مهمة بحث الترويسة", ProjectId = project });
         var found = await mona.PageAsync($"/search?q={Uri.EscapeDataString("بحث الترويسه")}");

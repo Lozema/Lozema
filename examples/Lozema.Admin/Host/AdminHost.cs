@@ -1,10 +1,12 @@
 using System.Data.Common;
 using Lozema.Admin.AddOns;
 using Lozema.Admin.Administration;
+using Lozema.Admin.Approvals;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Dashboard;
 using Lozema.Admin.Notices;
 using Lozema.Admin.Host.Database;
+using Lozema.Admin.Host.Files;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Host.Jobs;
 using Lozema.Admin.Host.Services;
@@ -155,6 +157,7 @@ public static class AdminHost
         services.AddHostedService(provider => provider.GetRequiredService<MailDelivery>());
         services.AddSingleton<InvitationService>();
         services.AddSingleton<NoticeStore>();
+        services.AddSingleton<ApprovalDesk>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecondFactorService>();
         services.AddSingleton<AccessRules>();
@@ -173,6 +176,7 @@ public static class AdminHost
         services.AddTransient<ProductImport>();
         services.AddSingleton<ImportFiles>();
         services.AddSingleton<ProductPictures>();
+        services.AddSingleton<IFileScanner, ClamScanner>();
         services.AddSingleton<DashboardFigures>();
         services.AddSingleton<AuditDays>();
         services.AddSingleton<AuditRetention>();

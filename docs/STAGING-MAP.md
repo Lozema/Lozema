@@ -66,4 +66,6 @@ The component library and the theme editor stand beside the application, behind 
 | Two-step sign-in | [/account/second-factor](https://staging.lozema.com/account/second-factor) | Signed in | Code for the application, recovery codes |
 | Change password | [/account/password](https://staging.lozema.com/account/password) | Signed in | |
 | Password again | [/account/confirm-password](https://staging.lozema.com/account/confirm-password) | Signed in | Asked before a change of rights |
+| File of a task | /tasks/files/{fileId} | Whoever sees the task | Saves the file. Only a link inside a task |
+| Picture or PDF of a task | /tasks/files/{fileId}/view | Whoever sees the task | Shows it in the browser |
 | Quick search | /search | Signed in | An answer for the search in the header (Ctrl K), not a page |

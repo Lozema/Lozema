@@ -16,13 +16,16 @@ internal sealed class TaskPerson(HttpClient browser, int userId, AdminServer ser
 
     public int UserId => userId;
 
-    /// <summary>A new person with exactly these rights.</summary>
-    public static async Task<TaskPerson> OfAsync(AdminServer server, params string[] rights)
+    /// <summary>Somebody new with these rights and the one to see tasks.</summary>
+    public static async Task<TaskPerson> WithAsync(AdminServer server, params string[] rights)
     {
         var name = $"test-task-{Interlocked.Increment(ref last)}";
         var browser = await server.WithRightsAsync(name, rights);
         return new(browser, await server.Database.ReadAsync<int>($"""SELECT "UserId" FROM "Users" WHERE "Username" = '{name}'"""), server);
     }
+
+    /// <summary>The same, for the tests of the pages.</summary>
+    public static Task<TaskPerson> OfAsync(AdminServer server, params string[] rights) => WithAsync(server, rights);
 
     public Task<HttpResponseMessage> SendAsync(string service, object request) => AdminServer.CallAsync(browser, $"/Services/Tasks/{service}", JsonSerializer.Serialize(request));
 

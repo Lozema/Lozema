@@ -8,6 +8,8 @@ public interface ITaskAnswer
 {
     /// <summary>The names of everybody in the lists of these tasks.</summary>
     IReadOnlyDictionary<string, string> People { get; set; }
+    /// <summary>The values of own fields, by task and field, see <see cref="TaskFieldValues"/>. A task without any is missing.</summary>
+    IReadOnlyDictionary<int, IReadOnlyDictionary<int, object>> OwnValues { get; set; }
 }
 
 /// <summary>The people and the tags of tasks, which have tables of their own.</summary>
@@ -26,13 +28,14 @@ internal static class TaskLists
         [TaskPersonRole.Assignee] = TaskRow.Fields.AssigneeIds, [TaskPersonRole.Reviewer] = TaskRow.Fields.ReviewerIds, [TaskPersonRole.Follower] = TaskRow.Fields.FollowerIds,
     };
 
-    public static void Fill(IDbConnection connection, IReadOnlyCollection<TaskRow> tasks)
+    /// <returns>The names of these people.</returns>
+    public static Dictionary<string, string> Fill(IDbConnection connection, IReadOnlyCollection<TaskRow> tasks)
     {
         var ids = tasks.Select(task => task.TaskId!.Value).ToArray();
         // One question for both. A person has a role and a tag has none.
         var both = connection.Query<PersonOrTag>("""
-            SELECT "TaskId", "UserId", "Role", NULL AS "Name" FROM "TaskPeople" WHERE "TaskId" = ANY(@ids)
-            UNION ALL SELECT l."TaskId", 0, NULL, t."Name" FROM "TaskTagLinks" l JOIN "TaskTags" t USING ("TagId") WHERE l."TaskId" = ANY(@ids) ORDER BY "Name", "UserId"
+            SELECT p."TaskId", p."UserId", p."Role", u."DisplayName" AS "Name" FROM "TaskPeople" p JOIN "Users" u USING ("UserId") WHERE p."TaskId" = ANY(@ids)
+            UNION ALL SELECT l."TaskId", 0, NULL, t."Name" FROM "TaskTagLinks" l JOIN "TaskTags" t USING ("TagId") WHERE l."TaskId" = ANY(@ids) ORDER BY "UserId", "Name"
             """, new { ids }).ToList();
         var people = both.Where(one => one.Role is not null).ToLookup(one => (one.TaskId, one.Role));
         var tags = both.Where(one => one.Role is null).ToLookup(one => one.TaskId);
@@ -42,6 +45,7 @@ internal static class TaskLists
                 field[task] = [.. people[(task.TaskId!.Value, (string?)role)].Select(one => one.UserId)];
             task.Tags = [.. tags[task.TaskId!.Value].Select(one => one.Name!)];
         }
+        return both.Where(one => one.Role is not null).DistinctBy(one => one.UserId).ToDictionary(one => one.UserId.ToString(CultureInfo.InvariantCulture), one => one.Name!);
     }
 
     /// <summary>What every list of tasks adds to its rows before it answers: people, tags, and whether the reader may change them.</summary>
@@ -49,15 +53,13 @@ internal static class TaskLists
     {
         if (tasks.Count == 0)
             return answer;
-        Fill(connection, tasks);
+        var people = Fill(connection, tasks);
         var rights = TaskAccess.RightsTo(connection, actor, tasks.Select(task => task.TaskId!.Value));
         foreach (var task in tasks)
             task.MayEdit = rights.TryGetValue(task.TaskId!.Value, out var one) && one.MayEdit;
-        answer.People = TaskDesk.NamesOf(connection, tasks.SelectMany(PeopleIn));
+        (answer.OwnValues, answer.People) = (TaskFieldValues.Seen(connection, actor, [.. tasks.Select(task => task.TaskId!.Value)], people), people);
         return answer;
     }
-
-    public static IEnumerable<int> PeopleIn(TaskRow task) => Roles.Values.SelectMany(field => field[task] ?? []);
 
     public static void WritePeople(IDbConnection connection, int taskId, string role, IReadOnlyList<int> added, IReadOnlyList<int> removed)
     {

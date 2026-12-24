@@ -8,7 +8,7 @@ using Npgsql;
 namespace Lozema.Admin.Tasks;
 
 /// <summary>The only place that writes projects, with their members, teams, sections and milestones.</summary>
-public sealed class ProjectDesk(TaskActors actors, AuditLog log, ITextLocalizer texts, TimeProvider clock)
+public sealed class ProjectDesk(TaskActors actors, WorkflowDesk workflows, AuditLog log, ITextLocalizer texts, TimeProvider clock, IEnumerable<IProjectListener> listeners)
 {
     public const int LongestName = 300, LongestPartName = 100, MostMembers = 500, MostParts = 100;
 
@@ -59,6 +59,7 @@ public sealed class ProjectDesk(TaskActors actors, AuditLog log, ITextLocalizer 
             """, values).Single());
         WriteLists(uow.Connection, actor, project);
         Log(uow.Connection, AuditActions.Insert, null, Read(uow.Connection, project.ProjectId.Value));
+        TellJoined(uow, actor, null, project);
         return project.ProjectId.Value;
     }
 
@@ -94,6 +95,41 @@ public sealed class ProjectDesk(TaskActors actors, AuditLog log, ITextLocalizer 
             """, values));
         WriteLists(uow.Connection, actor, after);
         Log(uow.Connection, AuditActions.Update, before, Read(uow.Connection, projectId));
+        TellJoined(uow, actor, before, after);
+    }
+
+    private void TellJoined(IUnitOfWork uow, TaskActor actor, ProjectRow? before, ProjectRow after)
+    {
+        if (PeopleOf(after).Except(PeopleOf(before)).ToList() is { Count: > 0 } joined)
+            foreach (var listener in listeners)
+                listener.Joined(uow, actor, after.ProjectId!.Value, joined);
+
+        static IEnumerable<int> PeopleOf(ProjectRow? project) => project is null ? [] : new[] { project.OwnerId, project.ManagerId }.OfType<int>().Concat(project.Members!.Select(one => one.UserId));
+    }
+
+    /// <summary>Another workflow. Every task gets the status that takes the place of its own one, also a task that this person does not see.</summary>
+    public void SetWorkflow(IUnitOfWork uow, TaskActor actor, int projectId, int workflowId, IReadOnlyDictionary<int, int>? replace, int? version)
+    {
+        ArgumentNullException.ThrowIfNull(uow);
+        ArgumentNullException.ThrowIfNull(actor);
+        // Whoever changes a task holds it and then asks for its project, so the tasks come first here as well.
+        if (TaskAccess.LevelOf(uow.Connection, actor, projectId) >= ProjectLevel.Manager)
+            uow.Connection.Execute("""SELECT 1 FROM "Tasks" WHERE "ProjectId" = @projectId ORDER BY "TaskId" FOR UPDATE""", new { projectId });
+        var before = Managed(uow.Connection, actor, projectId);
+        if (version is null)
+            throw DataValidation.RequiredError(F.Version, texts);
+        if (version != before.Version)
+            throw DataValidation.ConcurrencyConflictError(texts);
+        if (before.ArchivedDate is not null)
+            throw Refuse("ProjectIsArchived", null, TaskRuleTexts.ProjectIsArchived);
+        if (before.WorkflowId == workflowId)
+            return;
+        if (!uow.Connection.Query<int>("""SELECT 1 FROM "TaskWorkflows" WHERE "WorkflowId" = @workflowId AND "CompanyId" = @CompanyId FOR SHARE""", new { workflowId, actor.CompanyId }).Any())
+            throw Wrong(F.WorkflowId);
+        var now = clock.GetUtcNow();
+        workflows.Rehome(uow.Connection, actor, "t.\"ProjectId\" = @scope", projectId, workflowId, replace, now);
+        uow.Connection.Execute("""UPDATE "Projects" SET "WorkflowId" = @workflowId, "UpdateDate" = @now, "UpdateUserId" = @user WHERE "ProjectId" = @projectId""", new { projectId, workflowId, now, user = actor.UserId });
+        Log(uow.Connection, AuditActions.Update, before, Read(uow.Connection, projectId));
     }
 
     /// <summary>Its tasks stay as they are and can only be read until the project comes back.</summary>
@@ -114,7 +150,7 @@ public sealed class ProjectDesk(TaskActors actors, AuditLog log, ITextLocalizer 
     public static ProjectRow? Seen(IDbConnection connection, TaskActor actor, int projectId) => TaskAccess.LevelOf(connection, actor, projectId) is null ? null : Read(connection, projectId);
 
     /// <summary>Locks the project, for somebody who manages it.</summary>
-    private ProjectRow Managed(IDbConnection connection, TaskActor actor, int projectId)
+    internal ProjectRow Managed(IDbConnection connection, TaskActor actor, int projectId)
     {
         connection.Execute("""SELECT 1 FROM "Projects" WHERE "ProjectId" = @projectId FOR UPDATE""", new { projectId });
         var level = TaskAccess.LevelOf(connection, actor, projectId) ?? throw Refuse("EntityNotFound", null, TaskRuleTexts.NoSuchProject);

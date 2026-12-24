@@ -41,7 +41,7 @@ describe.runIf(isChromium).each(LANGUAGES)('%s', lang => {
     /* The browser leaves cards out of sight as they were until somebody scrolls to them, also in the colors of the theme before. Here all of them are measured. */
     const drawAll = () => page.evaluate(() => { const style = new CSSStyleSheet(); style.replaceSync('.task-card { content-visibility: visible; }'); document.adoptedStyleSheets.push(style); });
     /* Every size in Arabic. English is longer, which shows on the widest, the usual and the narrowest. */
-    for (const [width, height] of SIZES.filter(([width]) => lang === 'ar' || [1920, 1280, 390, 360].includes(width))) {
+    for (const [width, height] of SIZES.filter(([wide]) => lang === 'ar' || [1920, 1280, 390, 360].includes(wide))) {
       await page.setViewportSize({ width, height });
       /* The list draws cards instead of a table on a phone, and decides so when it opens. */
       await page.goto(`${address}project=${project}`);

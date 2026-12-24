@@ -47,7 +47,7 @@ Made on 2026-12-24 for the admin application (`examples/Lozema.Admin`, `src/Loze
 | 3.3.1, 3.3.3 | The language and the copy of the form token that scripts read (`CSRF-TOKEN`) have no `__Host-` in front. The first is no secret, the second is worth nothing without its protected partner; its name belongs to the framework | Accepted |
 | 3.5.4 | The Component Library stands under the same address as the application, only on staging | Accepted for staging |
 | 4.1.2 | Services move from HTTP to HTTPS like pages do. The cookies are never sent over HTTP | Accepted |
-| 5.4.3 | No virus scanner. Pictures are checked by content, and a list is read once and not kept. **The first page that keeps files of any other kind needs one** | Each module with attachments; the scanner belongs to the server |
+| 5.4.3 | No server has a virus scanner yet. Pictures are checked by content, and a list is read once and not kept. Files of tasks go through `IFileScanner` (ClamAV), and everything but a picture is refused without one | The scanner belongs to the server; each further module with attachments asks the same `IFileScanner` |
 | 6.3.3 | The second step is each person's choice until an administrator turns it on for everyone in the system settings | The administrator, before real data |
 | 7.2.4 | Giving the password again marks the session on the server and keeps its number. Signing in always makes a new one | Accepted |
 | 12.1.1, 12.1.2 | TLS versions and ciphers of Nginx | The administrator of the server |

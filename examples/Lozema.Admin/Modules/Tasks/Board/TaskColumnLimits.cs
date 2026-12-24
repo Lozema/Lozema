@@ -24,10 +24,26 @@ public sealed class TaskColumnLimits(ITextLocalizer texts) : ITaskListener
 
     private const string Counted = $"""t."ArchivedDate" IS NULL AND t."Visibility" <> '{TaskVisibility.Private}'""";
 
-    public Dictionary<string, TaskColumnLimit> Of(IDbConnection connection, TaskActor actor, int projectId) => connection.Query<TaskColumnLimit>($"""
-        SELECT l."StatusId", l."Most", l."Refuses", (SELECT count(*)::int FROM "Tasks" t WHERE t."ProjectId" = l."ProjectId" AND t."StatusId" = l."StatusId" AND {Counted} AND {TaskAccess.SeesTask(actor, "t")}) AS "Used"
-        FROM "TaskColumnLimits" l WHERE l."ProjectId" = @projectId
-        """, new { projectId }).ToDictionary(one => one.StatusId.ToString(CultureInfo.InvariantCulture));
+    private sealed class Known
+    {
+        public int Level { get; set; }
+        public int? StatusId { get; set; }
+        public int Most { get; set; }
+        public bool Refuses { get; set; }
+        public int Used { get; set; }
+    }
+
+    /// <summary>What this person is in the project, which is null when the project does not exist for them, and its limits.</summary>
+    public static (ProjectLevel? Level, Dictionary<string, TaskColumnLimit> Limits) Of(IDbConnection connection, TaskActor actor, int projectId)
+    {
+        var known = connection.Query<Known>($"""
+            SELECT {TaskAccess.LevelIn(actor, "q.\"ProjectId\"")} AS "Level", l."StatusId", COALESCE(l."Most", 0) AS "Most", COALESCE(l."Refuses", false) AS "Refuses",
+                CASE WHEN l."StatusId" IS NULL THEN 0 ELSE (SELECT count(*)::int FROM "Tasks" t WHERE t."ProjectId" = l."ProjectId" AND t."StatusId" = l."StatusId" AND {Counted} AND {TaskAccess.SeesTask(actor, "t")}) END AS "Used"
+            FROM "Projects" q LEFT JOIN "TaskColumnLimits" l USING ("ProjectId") WHERE q."ProjectId" = @projectId AND {TaskAccess.SeesProject(actor, "q")}
+            """, new { projectId }).ToList();
+        return ((ProjectLevel?)known.FirstOrDefault()?.Level, known.Where(one => one.StatusId is not null).ToDictionary(one => one.StatusId!.Value.ToString(CultureInfo.InvariantCulture),
+            one => new TaskColumnLimit { StatusId = one.StatusId!.Value, Most = one.Most, Refuses = one.Refuses, Used = one.Used }));
+    }
 
     public static bool MayChange(TaskActor actor, ProjectLevel? level)
     {

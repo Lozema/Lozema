@@ -57,6 +57,7 @@ public sealed partial class AdminServer : IAsyncLifetime
                 ["AccountRateLimit:Enabled"] = "false",
                 // Tests start jobs themselves, also the archive of the audit log.
                 ["Jobs:Enabled"] = "false",
+                ["Files:Scanner"] = TestScanner.Address,
                 ["Database:MigrateOnStart"] = migrate ? "true" : "false",
             }).AddInMemoryCollection(more ?? new Dictionary<string, string?>())));
 

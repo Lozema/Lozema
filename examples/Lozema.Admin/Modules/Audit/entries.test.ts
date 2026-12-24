@@ -18,12 +18,12 @@ test('filters work together and come back from the address', () => {
 });
 
 test('a name comes from the entry, then from the list of values, and an unknown one stays as stored', () => {
-  const names: Names = { Actions: {}, Fields: { Rights: 'Permission' }, Rights: { 'Orders:View': 'See orders' }, Types: { 'Sales.Order': { Name: 'Order', Fields: { Status: 'Status' }, Values: { Status: { new: 'New' } } } } };
+  const names: Names = { Actions: {}, Fields: { Rights: 'Permission', Own: 'Added field' }, Rights: { 'Orders:View': 'See orders' }, Types: { 'Sales.Order': { Name: 'Order', Fields: { Status: 'Status' }, Values: { Status: { new: 'New' } } } } };
   const change = { Field: 'Status', Type: 'text', Old: 'new', New: 'gone' } as const;
   expect([valueName(names, 'Sales.Order', change, 'new'), valueName(names, 'Sales.Order', change, 'gone')]).toEqual(['New', null]);
   expect(valueName(names, 'Sales.Product', { Field: 'CategoryId', Type: 'number', Old: 3, New: 4, OldText: 'ورق', NewText: 'Tools' }, 4)).toBe('Tools');
   expect(valueName(names, 'Administration.Role', { Field: 'Rights', Type: 'text', New: 'Orders:View' }, 'Orders:View')).toBe('See orders');
-  expect([fieldName(names, 'Sales.Order', 'Status'), fieldName(names, 'Administration.Role', 'Rights'), fieldName(names, 'Old.Type', 'Gone')]).toEqual(['Status', 'Permission', 'Gone']);
+  expect([fieldName(names, 'Sales.Order', 'Status'), fieldName(names, 'Administration.Role', 'Rights'), fieldName(names, 'Old.Type', 'Gone'), fieldName(names, 'Tasks.Task', 'Own:12'), fieldName(names, 'Old.Type', 'Gone:12')]).toEqual(['Status', 'Permission', 'Gone', 'Added field', 'Gone:12']);
 });
 
 test('days older than 12 months are looked for in the archive too', () => {

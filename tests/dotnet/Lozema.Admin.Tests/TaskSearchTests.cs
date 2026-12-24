@@ -44,7 +44,7 @@ public sealed class TaskSearchTests(AdminServer server)
     [InlineData("assignee:لا_يوجد_أبدا", "لا_يوجد_أبدا")]
     public async Task What_is_not_understood_is_named_and_never_left_out(string typed, string part)
     {
-        using var mona = await TaskPerson.OfAsync(server, TaskPerson.Employee);
+        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
         var Filter = new { Query = typed };
         foreach (var (service, request) in new (string, object)[] { ("Task/List", new { Filter }), ("View/Groups", new { By = "status", Filter }), ("Board/Read", new { Filter }) })
         {
@@ -57,8 +57,8 @@ public sealed class TaskSearchTests(AdminServer server)
     [Fact]
     public async Task Every_condition_finds_what_it_says_in_both_languages_with_and_without_other_words()
     {
-        using var mona = await TaskPerson.OfAsync(server, TaskPerson.Employee);
-        using var omar = await TaskPerson.OfAsync(server, TaskPerson.Employee);
+        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        using var omar = await TaskPerson.WithAsync(server, TaskPerson.Employee);
         await server.WriteAsync($"""UPDATE "Users" SET "DisplayName" = 'عمر {omar.UserId}س' WHERE "UserId" = {omar.UserId}""");
         var word = Unique("بحث");
         var project = await mona.ProjectAsync(new { Name = $"تسويق {word}", Members = new[] { new { omar.UserId, Role = "member" } }, Milestones = new[] { new { Name = $"إطلاق {word}" } } });
@@ -110,8 +110,8 @@ public sealed class TaskSearchTests(AdminServer server)
     [Fact]
     public async Task A_hidden_project_person_or_tag_answers_like_one_that_does_not_exist()
     {
-        using var mona = await TaskPerson.OfAsync(server, TaskPerson.Employee);
-        using var omar = await TaskPerson.OfAsync(server, TaskPerson.Employee);
+        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
+        using var omar = await TaskPerson.WithAsync(server, TaskPerson.Employee);
         var word = Unique("سري");
         var project = await mona.ProjectAsync(new { Name = word, Visibility = "private", Milestones = new[] { new { Name = word } } });
         await mona.AddAsync(new { Title = word, ProjectId = project, Tags = new[] { word } });
@@ -137,7 +137,7 @@ public sealed class TaskSearchTests(AdminServer server)
     [InlineData("tag:@p1")]
     public async Task Typed_text_never_becomes_a_part_of_the_query(string typed)
     {
-        using var mona = await TaskPerson.OfAsync(server, TaskPerson.Employee);
+        using var mona = await TaskPerson.WithAsync(server, TaskPerson.Employee);
         await mona.AddAsync(new { Title = "عادية", Tags = Of("عادي") });
         Assert.Empty(await FindAsync(mona, typed));
         Assert.True(await server.Database.ReadAsync<long>("""SELECT count(*) FROM "Tasks" """) > 0);
