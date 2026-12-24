@@ -156,7 +156,7 @@ export const states = {
   Divider: [['label', '.lz-divider bdi', { name: ['مع كلمة', 'With a word'] }], ['icon', '.lz-divider .lz-icon', { name: ['مع أيقونة', 'With an icon'] }]],
   Splitter: [
     ['focus', '[role=separator]:focus', { name: ['التركيز على الحد', 'The focus on a bar'], act: [['focus', '[role=separator]']] }], ['dragging', '.lz-split-moving', { name: ['أثناء السحب', 'While a bar is pulled'], act: [['pull', '[role=separator]', '-40']] }],
-    ['collapsed', '.lz-split-panel[hidden]', { name: ['لوحة مغلقة', 'A closed panel'], draw: 'SplitterClosed' }], ['disabled', '[role=separator][aria-disabled=true]', { name: ['حدود ثابتة', 'Bars that stand still'], draw: 'SplitterFixed' }],
+    ['collapsed', '.lz-split-panel[hidden] + .lz-split-bar [aria-expanded=false]', { name: ['لوحة مغلقة', 'A closed panel'], draw: 'SplitterClosed' }], ['disabled', '[role=separator][aria-disabled=true]', { name: ['حدود ثابتة', 'Bars that stand still'], draw: 'SplitterFixed' }],
   ],
   QrCode: [['empty', '.lz-qr-none', { name: ['لا نص بعد', 'No text yet'], draw: 'QrCodeEmpty' }], ['too-long', '.lz-callout-danger', { name: ['نص أطول من أن يحمله رمز', 'A text too long for a code'], draw: 'QrCodeTooLong' }]],
   /* ---------- status and messages ---------- */

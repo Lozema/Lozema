@@ -5,11 +5,11 @@ import { controlsOf, statesOf } from './shown.ts';
 /* Properties that change the look. The others change what a component does, which a still picture cannot show. */
 const looks = new Set(['variant', 'tone', 'size', 'state', 'kind', 'shape', 'layout', 'code', 'digits']);
 /* The same, for one component only: elsewhere the property does not change the look. */
-const own = new Map([['TextInput', ['type']], ['Sparkline', ['type']], ['Toolbar', ['overflow']]]);
+const own = new Map([['TextInput', ['type']], ['Sparkline', ['type']], ['Toolbar', ['overflow']], ['Divider', ['align', 'thickness', 'spacing']], ['QrCode', ['correction']]]);
 const switches = new Set(['joined', 'cards', 'row', 'vertical', 'stacked', 'steps', 'clearable', 'mixed', 'large', 'live', 'multiline', 'collapsible', 'iconOnly', 'hijri', 'gone', 'byDay', 'selectAll', 'loadingMore', 'saving', 'group', 'required', 'wrap']);
 
-/* They have keys, but their example has no control: a link comes only with a property, or the editor is loaded later. */
-const withoutControl = new Set(['ErrorSummary', 'Callout', 'Person', 'KpiTile', 'RichTextEditor']);
+/* They have keys, but their example has no control: a link comes only with a property, or the editor or the list is loaded later. */
+const withoutControl = new Set(['ErrorSummary', 'Callout', 'Person', 'KpiTile', 'RichTextEditor', 'AttachmentManager']);
 
 /** Nothing for a component that opens over the page: its closed example shows only the button that opens it. */
 export const looksOf = (data: Omit<PartData, 'looks' | 'scenes'>): Look[] => {
