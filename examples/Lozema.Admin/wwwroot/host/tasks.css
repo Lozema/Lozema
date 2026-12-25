@@ -11,14 +11,14 @@
 .task-section h2 .lz-icon { transition: rotate var(--lozema-motion-fast); }
 .task-section h2 [aria-expanded='false'] .lz-icon { rotate: 90deg; }
 [dir='ltr'] .task-section h2 [aria-expanded='false'] .lz-icon { rotate: -90deg; }
-.task-count { color: var(--lozema-text-secondary); font-weight: 400; }
+.task-count { color: var(--lozema-text-secondary); font-weight: var(--lozema-body-weight); }
 .task-section[data-period='Overdue'] h2 > button { color: var(--lozema-danger-text); }
-.task-list { margin: 0; padding: 0; border: 1px solid var(--lozema-border-subtle); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-surface); list-style: none; }
+.task-list { margin: 0; padding: 0; border: var(--lozema-line) var(--lozema-border-subtle); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-surface); list-style: none; }
 .task-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; gap: var(--lozema-space-1) var(--lozema-space-3); align-items: center; padding: var(--lozema-space-2) var(--lozema-space-3); }
-.task-row + .task-row { border-block-start: 1px solid var(--lozema-border-subtle); }
+.task-row + .task-row { border-block-start: var(--lozema-line) var(--lozema-border-subtle); }
 .task-row:hover { background: var(--lozema-bg-hover); }
 .task-row:has(> .lz-check :checked) { background: var(--lozema-bg-selected); }
-.task-turn { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; padding: 0; border: 1px solid var(--lozema-border-control); border-radius: var(--lozema-radius-full); background: var(--lozema-bg-surface); color: transparent; cursor: pointer; }
+.task-turn { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; padding: 0; border: var(--lozema-line) var(--lozema-border-control); border-radius: var(--lozema-radius-full); background: var(--lozema-bg-surface); color: transparent; cursor: pointer; }
 .task-turn:hover:not(:disabled) { border-color: var(--lozema-success-solid); color: var(--lozema-success-text); }
 .task-turn[aria-pressed='true'] { border-color: transparent; background: var(--lozema-success-bg); color: var(--lozema-success-on-bg); }
 .task-turn:disabled { border-style: dashed; cursor: default; }
@@ -37,7 +37,7 @@
 .task-about { margin-block: 0 var(--lozema-space-4); color: var(--lozema-text-secondary); }
 .task-loading { display: grid; gap: var(--lozema-space-3); }
 /* Stays in sight while the person looks for more tasks to choose. */
-.task-bulk { position: sticky; inset-block-start: 0; z-index: var(--lozema-layer-sticky); display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); align-items: center; padding: var(--lozema-space-2) var(--lozema-space-3); border: 1px solid var(--lozema-border-default); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-surface); box-shadow: var(--lozema-shadow-card); }
+.task-bulk { position: sticky; inset-block-start: 0; z-index: var(--lozema-layer-sticky); display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); align-items: center; padding: var(--lozema-space-2) var(--lozema-space-3); border: var(--lozema-line) var(--lozema-border-default); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-surface); box-shadow: var(--lozema-shadow-card); }
 /* An open task, in the panel and on its page. */
 .task-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-3); }
 .task-panel-head { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); align-items: center; }
@@ -48,7 +48,7 @@
 .task-description { display: grid; gap: var(--lozema-space-2); justify-items: start; }
 .task-text { overflow-wrap: anywhere; }
 .task-records { display: grid; gap: var(--lozema-space-2); margin: 0; padding: 0; list-style: none; }
-.task-records > li { display: flex; gap: var(--lozema-space-3); align-items: center; padding: var(--lozema-space-2) var(--lozema-space-3); border: 1px solid var(--lozema-border-subtle); border-radius: var(--lozema-radius-md); }
+.task-records > li { display: flex; gap: var(--lozema-space-3); align-items: center; padding: var(--lozema-space-2) var(--lozema-space-3); border: var(--lozema-line) var(--lozema-border-subtle); border-radius: var(--lozema-radius-md); }
 .task-records > li > div { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
 .task-records p { margin: 0; color: var(--lozema-text-secondary); }
 .task-records a { color: var(--lozema-text-link); }
@@ -66,7 +66,7 @@
 .task-halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--lozema-space-4); align-items: start; }
 .task-brief { margin: 0; padding: 0; list-style: none; }
 .task-brief > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--lozema-space-1) var(--lozema-space-3); align-items: center; padding-block: var(--lozema-space-2); }
-.task-brief > li + li { border-block-start: 1px solid var(--lozema-border-subtle); }
+.task-brief > li + li { border-block-start: var(--lozema-line) var(--lozema-border-subtle); }
 .task-brief > li > .lz-progress { min-inline-size: 11rem; }
 .task-brief a { color: var(--lozema-text-link); }
 .task-narrow { display: flex; flex-wrap: wrap; gap: var(--lozema-space-3); align-items: center; }

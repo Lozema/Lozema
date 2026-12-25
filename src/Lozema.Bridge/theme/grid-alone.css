@@ -23,7 +23,7 @@
 }
 .slick-group > .slick-cell {
   background: var(--lozema-grid-group);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .slick-group-totals > .slick-cell,
 .slick-footerrow-column {

@@ -4,6 +4,7 @@ export const placesInArabic: Readonly<Record<string, string>> = {
   'page': 'الصفحة', 'card': 'البطاقة', 'quiet area': 'مساحة هادئة', 'code': 'الشيفرة',
   'section title': 'عنوان قسم', 'section title on card': 'عنوان قسم على بطاقة',
   'chosen': 'عنصر مختار', 'row hover': 'مرور على صف', 'chosen row hover': 'مرور على صف مختار', 'group row': 'صف المجموعة', 'table header': 'رأس الجدول',
+  'entry of a list under the pointer': 'عنصر قائمة تحت المؤشر',
   'field': 'حقل', 'empty field': 'حقل فارغ', 'field edge': 'حد الحقل', 'field edge on page': 'حد الحقل على الصفحة', 'field in use': 'حقل قيد الكتابة', 'wrong field': 'حقل فيه خطأ', 'wrong field in use': 'حقل فيه خطأ قيد الكتابة', 'disabled field, not required': 'حقل معطّل، غير مطلوب',
   'checked box': 'مربع مختار', 'switch on': 'مفتاح مفعّل', 'progress bar': 'شريط التقدم',
   'link': 'رابط', 'link hover': 'مرور على رابط', 'link, row hover': 'رابط في صف عليه المؤشر', 'link, chosen row': 'رابط في صف مختار', 'link, chosen row hover': 'رابط في صف مختار عليه المؤشر', 'link in information panel': 'رابط في لوحة معلومات',

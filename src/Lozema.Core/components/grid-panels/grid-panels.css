@@ -37,7 +37,7 @@
   align-items: center;
   gap: var(--lozema-space-2) var(--lozema-space-3);
   padding: var(--lozema-space-2) var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-raised);
 }
@@ -83,22 +83,22 @@
 /* A list as cards, in place of its table. */
 .lz-row-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   align-content: start;
   gap: var(--lozema-space-3);
   margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   padding: var(--lozema-space-3);
   overflow-y: auto;
   list-style: none;
 }
 .lz-row-cards > li {
   display: grid;
-  gap: var(--lozema-space-2);
   align-content: start;
+  gap: var(--lozema-space-2);
   content-visibility: auto;
   contain-intrinsic-size: auto 11rem;
   padding: var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
 }
@@ -118,7 +118,7 @@
   overflow-wrap: anywhere;
 }
 .lz-row-cards > li > div:first-child > :not(input) {
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .lz-row-cards > li > div:first-child > :first-child:not(input),
 .lz-row-cards input + div {

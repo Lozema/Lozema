@@ -1,24 +1,21 @@
 /** @jsxImportSource react */
 import { formatNumber } from '@lozema/core';
-import { Badge, Button, Checkbox, EmptyState, ErrorSummary, Field, FilterBar, showToast, SidePanel, TextInput, Toasts, type FormError } from '@lozema/react';
+import { Badge, Button, EmptyState, FilterBar, Toasts } from '@lozema/react';
 import { gridPageInit, stringFormat } from '@serenity-is/corelib';
 import type { Column } from '@serenity-is/sleekgrid';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ListGrid } from '@lozema/bridge/list-grid';
 import { holdRows, type Held } from '@lozema/bridge/list-local';
 import { readInOrder, tellProblem } from '@lozema/bridge/list-parts';
-import { ask, drawn, inPage, pageData, reader, Refusal, say } from '../Shared/page.tsx';
+import { drawn, inPage, reader } from '../Shared/page.tsx';
+import { name, nameOf, page, text, type Warehouse } from './warehouses.ts';
 
-interface Warehouse { WarehouseId: number; Code: string; ArabicName: string; EnglishName?: string; IsDefault: boolean; IsActive: number; OnHand: number; Reserved: number; Version: number }
+const WarehousePanel = lazy(async () => ({ default: (await import('./WarehousePanel.tsx')).WarehousePanel }));
+
 interface Counts { shown: number; all: number }
-interface Form { Code: string; ArabicName: string; EnglishName: string; IsDefault: boolean; IsActive: boolean }
 
-const page = pageData<{ MayEdit: boolean }>();
-const text = (key: string) => say(`Site.Inventory.${key}`);
-const name = (field: string) => say(`Db.Inventory.Warehouse.${field}`);
 const heard: { open?: (one: Warehouse) => void; shown?: (counts: Counts) => void } = {};
-const nameOf = (one: Warehouse) => (reader.language === 'en' ? one.EnglishName : undefined) ?? one.ArabicName;
 const NAME = reader.language === 'en' ? 'EnglishName' : 'ArabicName';
 
 /** A company has some dozen warehouses at most, so all of them are in the page: searching and sorting ask no server. */
@@ -63,48 +60,6 @@ class WarehousesGrid extends ListGrid<Warehouse, null, { filters: null }> {
 const grid = new WarehousesGrid({ element: '#list', filters: null });
 gridPageInit(grid);
 
-/** Without a warehouse it adds one. */
-function WarehousePanel({ one, onClose }: { one: Warehouse | null; onClose: () => void }) {
-  const [saved] = useState<Form>({ Code: one?.Code ?? '', ArabicName: one?.ArabicName ?? '', EnglishName: one?.EnglishName ?? '', IsDefault: one?.IsDefault ?? false, IsActive: one ? one.IsActive === 1 : true });
-  const [form, setForm] = useState(saved);
-  const [errors, setErrors] = useState<FormError[]>([]);
-  const [attempt, setAttempt] = useState(0);
-  const [isBusy, setBusy] = useState(false);
-  const change = (part: Partial<Form>) => setForm(now => ({ ...now, ...part }));
-  const isDirty = (Object.keys(form) as (keyof Form)[]).some(field => form[field] !== saved[field]);
-  const fail = (found: FormError[]) => { setErrors(found); setAttempt(count => count + 1); };
-  const errorOf = (field: string) => errors.find(error => error.fieldId === `warehouse-${field}`)?.message;
-
-  const save = async () => {
-    const missing = (['ArabicName', 'Code'] as const).filter(field => !form[field].trim());
-    if (missing.length) return fail(missing.map(field => ({ fieldId: `warehouse-${field}`, message: say('Site.Products.Needed').replace('{0}', name(field)) })));
-    setBusy(true);
-    const Entity = { ...form, IsActive: form.IsActive ? 1 : 0 };
-    try {
-      await (one ? ask('Inventory/Warehouse/Update', { EntityId: one.WarehouseId, Entity: { ...Entity, Version: one.Version } }) : ask('Inventory/Warehouse/Create', { Entity }));
-      showToast(text('WarehouseSaved'));
-      grid.refresh();
-      onClose();
-    } catch (error) {
-      const field = error instanceof Refusal && error.field && error.field in form ? error.field : undefined;
-      fail([{ message: (error as Error).message, fieldId: field && `warehouse-${field}` }]);
-      setBusy(false);
-    }
-  };
-  return (
-    <SidePanel open title={one ? nameOf(one) : text('Add')} dirty={isDirty} onClose={onClose} footer={<Button variant="main" busy={isBusy} disabled={!isDirty} onClick={save}>{text('Save')}</Button>}>
-      <div className="host-fields">
-        <ErrorSummary errors={errors} attempt={attempt} />
-        <Field id="warehouse-ArabicName" label={name('ArabicName')} required error={errorOf('ArabicName')}><TextInput lang="ar" dir="rtl" maxLength={100} value={form.ArabicName} onChange={ArabicName => change({ ArabicName })} /></Field>
-        <Field id="warehouse-EnglishName" label={name('EnglishName')} hint={text('EnglishNameHint')} error={errorOf('EnglishName')}><TextInput lang="en" dir="ltr" maxLength={100} value={form.EnglishName} onChange={EnglishName => change({ EnglishName })} /></Field>
-        <Field id="warehouse-Code" label={name('Code')} required hint={text('CodeHint')} error={errorOf('Code')}><TextInput dir="ltr" maxLength={12} autoComplete="off" spellCheck={false} value={form.Code} onChange={Code => change({ Code })} /></Field>
-        <Checkbox id="warehouse-IsDefault" label={text('MakeDefault')} hint={text('DefaultHint')} checked={form.IsDefault} onChange={IsDefault => change({ IsDefault })} />
-        <Checkbox id="warehouse-IsActive" label={text('InUse')} hint={text('CloseHint')} checked={form.IsActive} onChange={IsActive => change({ IsActive })} />
-      </div>
-    </SidePanel>
-  );
-}
-
 function WarehousesTop() {
   const [opened, setOpened] = useState<Warehouse | 'new' | null>(null);
   const [search, setSearch] = useState('');
@@ -124,7 +79,7 @@ function WarehousesTop() {
         result={search && counts ? stringFormat(text('WarehousesShown'), formatNumber(counts.shown, reader), formatNumber(counts.all, reader)) : undefined}
         tools={page.MayEdit ? <Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('Add')}</Button> : undefined} />
       {counts?.shown === 0 ? <EmptyState kind={search ? 'noResults' : 'noData'} /> : null}
-      {opened === null ? null : <WarehousePanel key={opened === 'new' ? 0 : opened.WarehouseId} one={opened === 'new' ? null : opened} onClose={() => setOpened(null)} />}
+      {opened === null ? null : <Suspense><WarehousePanel key={opened === 'new' ? 0 : opened.WarehouseId} one={opened === 'new' ? null : opened} onSaved={() => grid.refresh()} onClose={() => setOpened(null)} /></Suspense>}
       <Toasts />
     </>
   );

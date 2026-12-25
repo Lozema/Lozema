@@ -14,14 +14,16 @@
         "The measure still counts them as not shown"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "tests/browser/values-without-picture.test.ts"
+      ],
       "left": []
     },
     {
@@ -39,7 +41,10 @@
       },
       "pull_requests": [],
       "evidence": [],
-      "left": []
+      "left": [
+        "The open list of a select is drawn by the browser and is tested, not shown",
+        "Four belong to the grid: DS-26"
+      ]
     },
     {
       "id": "DS-24.3",
@@ -48,14 +53,16 @@
         "Each has its reason in the comparison"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
         "merged": "open",
         "deployed": "none",
         "verified": "none"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "study/v2/comparison/README.md"
+      ],
       "left": []
     },
     {
@@ -65,15 +72,20 @@
         "Each open line of the backlog and of the findings is closed or classified one by one"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "evidence": [
+        "docs/design-system/consistency.md",
+        "tests/browser/tokens.test.ts"
+      ],
+      "left": [
+        "Went through one by one on 2026-12-25. Closed: contrast of quiet text under the pointer. With another task: digits, totals by arrow keys and more rows in the grid (DS-26), weight of the pages (DS-25), scripts of Firefox and Safari's engine (DS-23.1). With the owner: a release (DS-18.3), people with screen readers and real devices (DS-17.5, DS-33.2). Stays on purpose: the list of a native select, the color of a visited link, addresses outside of the library are not opened"
+      ]
     }
   ]
 }

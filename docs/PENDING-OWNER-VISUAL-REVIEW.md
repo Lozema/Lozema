@@ -315,7 +315,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** one button "Display" that opens both choices. It saves the row on a tablet and costs one press more.
 - **Pull request:** 203
 
-### 42. Columns held at the end of a list
+### 42. One height for fields, one weight for the heads of tables
+
+![Fields, before on the left](review/42-fields-height-before-after.png) ![Table heads, before on the left](review/42-table-heads-before-after.png)
+
+- **Where:** https://staging.lozema.com/library/ar/TextInput.html and https://staging.lozema.com/library/ar/PivotTable.html
+- **Question:** none is urgent. Is the lighter head of these tables fine?
+- **Built meanwhile:** Arabic text fields were 0.4 pixels higher than the button or choice beside them, now they are the same. Heads of the pivot table, the map table and the tables below charts had the weight 700, all other tables 600; now all have 600. No value of a theme changed.
+- **Other way:** 700 for all heads. Then Latin figures in them come from another font.
+
+### 43. Columns held at the end of a list
 
 - **Where:** any list, the column button above it
 - **Question:** are two buttons for each column, one for each end, clear enough?
@@ -323,20 +332,20 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** one button with a menu of the two ends. It is narrower and costs one press more.
 - **Pull request:** the one of the branch `feature/grid-phase-2`
 
-### 43. Numbers below the columns
+### 44. Numbers below the columns
 
 - **Where:** https://staging.lozema.com/orders, below the number of products and the total
 - **Question:** is a row of two lines, the name of the number above it, the right place for sum, average, smallest and largest?
 - **Built meanwhile:** the name is also the way to another number, and the choice is kept for the person. In one line the two did not fit most columns.
 - **Other way:** the sum alone in one line, as before, and the other numbers behind a button above the list.
 
-### 44. Latin or Arabic digits
+### 45. Latin or Arabic digits
 
 - **Where:** https://staging.lozema.com/account/appearance, the choice "Digits"
 - **Question:** should Arabic pages start with Latin digits, as now, or with Arabic ones?
 - **Built meanwhile:** Latin digits stay the default. Whoever chooses Arabic ones sees them in lists, sums, pagers, forms, charts and dates. Codes, order numbers, sentences with a fixed number such as "7 days", and exported files keep Latin digits.
 
-### 45. A page for the categories
+### 46. A page for the categories
 
 - **Where:** https://staging.lozema.com/categories, in the menu under Sales
 - **Question:** is a page of its own in the menu right for categories, or should they stand in the settings?

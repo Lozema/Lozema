@@ -88,6 +88,39 @@
 .lz-slider-pair > input {
   pointer-events: none;
 }
+/* Each sign stands where the middle of the handle would be. */
+.lz-slider-track:has(> .lz-slider-marks) {
+  margin-block-end: var(--lozema-space-5);
+}
+.lz-slider-marks {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: calc(var(--lozema-space-5) / 2);
+}
+.lz-slider-marks > span {
+  position: absolute;
+  inset-inline-start: calc(var(--lz-value) * 100%);
+  display: grid;
+  grid-template-columns: 0;
+  color: var(--lozema-text-secondary);
+  font-size: var(--lozema-caption-size);
+  white-space: nowrap;
+}
+.lz-slider-marks > span > bdi {
+  inline-size: max-content;
+  translate: calc(var(--lz-value) * -100%);
+}
+/* From its own start at the beginning of the line to its own end at the end, so it never stands out. */
+:dir(rtl) > .lz-slider-marks > span > bdi {
+  translate: calc(var(--lz-value) * 100%);
+}
+.lz-slider-marks > span::before {
+  inline-size: 2px;
+  margin-inline-start: -1px;
+  block-size: var(--lozema-space-4);
+  background: var(--lozema-border-control);
+  content: "";
+}
 
 .lz-icon-picker,
 .lz-months {

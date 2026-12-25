@@ -11,6 +11,9 @@ Ordered by the owner on 2026-12-24: the design system, the component library, it
 | [study/v2/capabilities.md](../../study/v2/capabilities.md) | What the same components can do elsewhere, and what we take |
 | [study/v2/recommended.md](../../study/v2/recommended.md) | Components beyond the 172, never counted with them |
 | [study/v2/additions.md](../../study/v2/additions.md) | The second inventory: the 18 of them that are being built, LZ-ADD-01 to 18 |
+| [study/v2/dimensions.md](../../study/v2/dimensions.md) | Eight systems in seven dimensions, without a total |
+| [consistency.md](consistency.md) | Whether all components look like one family, measured |
+| [device-checklist.md](device-checklist.md) | What only people with real devices can check |
 
 The comparison names other products, so it stands with the research and not in `docs/`, where the check of our own names looks. People write `entries.mjs`, `outside.mjs`, `grid.mjs`, `links.mjs` and `references.json` there, and `backlog/` here. `pnpm design-system:docs` makes the rest, and `pnpm check:design-system` fails when a named file does not exist, when a counterpart is not in the package that was read, when a gap has no phase, or when a made file is old. The research in `study/v1/` stays as it was.
 

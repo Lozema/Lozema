@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { pieces, place, search } from '@lozema/core';
+import { formatNumber, pieces, place, search } from '@lozema/core';
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { IconButton } from '../actions/Button';
 import { useFieldLink } from '../fields/Field';
@@ -37,6 +37,8 @@ export interface ComboboxProps extends ComboCommon {
   /** With `load`: the item of `value`, so that its text can be shown before anything is loaded. */
   selected?: ComboItem | null | undefined;
   clearable?: boolean | undefined;
+  /** Any text is allowed and the list only suggests. `value` is then the text itself, also when an item is chosen. */
+  free?: boolean | undefined;
 }
 export interface MultiSelectProps extends ComboCommon {
   value: readonly string[];
@@ -45,11 +47,15 @@ export interface MultiSelectProps extends ComboCommon {
   selected?: readonly ComboItem[] | undefined;
   /** So many tags are shown; the rest is a number. All of them are marked in the list. */
   maxShown?: number | undefined;
+  /** With `items`: a first line chooses everything that was found, or takes it back. */
+  all?: boolean | undefined;
 }
 
 const TYPING_MS = 250;
 /** More than this cannot be read. The list asks for another word instead. */
 const MOST = 100;
+/** The line that chooses everything. No item of a page has this value. */
+const ALL = '\0all';
 type Found = { query: string; items: readonly ComboItem[] } | { query: string; failed: true };
 
 const findable = new WeakMap<ComboItem, { item: ComboItem; title: string; other?: string; detail?: string; also?: string }>();
@@ -134,7 +140,7 @@ export function OptionList({ id, label, hits, query, active, chosen, multiple, m
               // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus, jsx-a11y/prefer-tag-over-role -- the keys are handled in the field
               <div key={item.value} role="option" id={`${id}-${index}`} aria-selected={isChosen} aria-disabled={item.disabled || undefined} className={classes('lz-item lz-option', index === active && 'lz-option-active')} onPointerMove={() => index !== active && onActive(index)} onClick={() => onChoose(item)}>
                 {isChosen ? <Icon name="check" /> : <span className="lz-item-space" />}
-                <bdi className="lz-clip">{query ? pieces(item.text, query).map((piece, at) => (piece.found ? <mark key={at}>{piece.text}</mark> : piece.text)) : item.text}</bdi>
+                <bdi className="lz-clip">{query && item.value !== ALL ? pieces(item.text, query).map((piece, at) => (piece.found ? <mark key={at}>{piece.text}</mark> : piece.text)) : item.text}</bdi>
                 {item.detail ? (
                   <span className="lz-item-end lz-muted">
                     <bdi>{item.detail}</bdi>
@@ -159,9 +165,12 @@ interface BaseProps extends ComboCommon {
   onChoose: (item: ComboItem) => void;
   onEmpty?: (() => void) | undefined;
   onBack?: (() => void) | undefined;
+  /** Every text that is typed counts. */
+  onType?: ((typed: string) => void) | undefined;
+  onAll?: ((found: ComboItem[]) => void) | undefined;
 }
 
-function ComboBase({ chosen, text, multiple = false, tags, onChoose, onEmpty, onBack, placeholder, disabled, create, ...source }: BaseProps) {
+function ComboBase({ chosen, text, multiple = false, tags, onChoose, onEmpty, onBack, onType, onAll, placeholder, disabled, create, ...source }: BaseProps) {
   const reader = useReader();
   const texts = useTexts();
   const listId = useId();
@@ -174,11 +183,14 @@ function ComboBase({ chosen, text, multiple = false, tags, onChoose, onEmpty, on
   const [isCreating, setCreating] = useState(false);
   const query = (typed ?? '').trim();
   const { hits: all, state } = useFound(source, query, isOpen);
-  const hits = all.slice(0, MOST);
+  const usable = onAll ? all.filter(item => !item.disabled) : [];
+  const allLine: ComboItem[] = usable.length > 1 ? [{ value: ALL, text: texts.selectAll, detail: formatNumber(usable.length, reader) }] : [];
+  const hits = [...allLine, ...all.slice(0, MOST)];
+  const marked = allLine.length && usable.every(item => chosen.includes(item.value)) ? [ALL, ...chosen] : chosen;
   /* While typing, the best match is ready for Enter. */
-  const current = active < 0 && query ? hits.findIndex(item => !item.disabled) : Math.min(active, hits.length - 1);
+  const current = active < 0 && query && !onType ? hits.findIndex(item => !item.disabled && item.value !== ALL) : Math.min(active, hits.length - 1);
   const count = (words: string, n: number) => withNumbers(reader, words, n);
-  const message = state === 'short' ? count(texts.typeMore, source.minLength ?? 0) : state === 'loading' ? texts.loading : state === 'failed' ? texts.loadFailed : !hits.length ? texts.noResults : all.length > hits.length ? count(texts.firstOnly, hits.length) : null;
+  const message = state === 'short' ? count(texts.typeMore, source.minLength ?? 0) : state === 'loading' ? texts.loading : state === 'failed' ? texts.loadFailed : !hits.length ? (onType ? null : texts.noResults) : all.length > MOST ? count(texts.firstOnly, MOST) : null;
 
   const open = () => {
     if (isOpen || disabled) return;
@@ -192,6 +204,7 @@ function ComboBase({ chosen, text, multiple = false, tags, onChoose, onEmpty, on
   };
   const choose = (item: ComboItem) => {
     if (item.disabled) return;
+    if (item.value === ALL) return onAll?.(usable);
     onChoose(item);
     if (multiple) setTyped(null);
     else close();
@@ -209,8 +222,10 @@ function ComboBase({ chosen, text, multiple = false, tags, onChoose, onEmpty, on
         if (!hits[next]?.disabled) return setActive(next);
       }
     } else if (key === 'Enter' && isOpen) {
-      event.preventDefault();
       const item = hits[current];
+      /* A text of one's own is complete: Enter then does what it does in any field. */
+      if (!item && onType) return close();
+      event.preventDefault();
       if (item) choose(item);
     } else if (key === 'Escape' && isOpen) {
       /* Only the list closes, not the dialog around it. */
@@ -248,7 +263,8 @@ function ComboBase({ chosen, text, multiple = false, tags, onChoose, onEmpty, on
             setTyped(event.target.value);
             setActive(-1);
             setOpen(true);
-            if (event.target.value === '') onEmpty?.();
+            if (onType) onType(event.target.value);
+            else if (event.target.value === '') onEmpty?.();
           }}
         />
         <span className="lz-combo-end">
@@ -267,8 +283,8 @@ function ComboBase({ chosen, text, multiple = false, tags, onChoose, onEmpty, on
           {create ? <IconButton icon="plus" label={create.label} disabled={disabled} busy={isCreating} onClick={() => void runCreate()} /> : null}
         </span>
       </span>
-      {isOpen ? <OptionList id={listId} label={field?.labelId} hits={hits} query={query} active={current} chosen={chosen} multiple={multiple} message={message} anchor={box} onActive={setActive} onChoose={choose} onClose={close} /> : null}
-      <output className="lz-sr">{isOpen ? (message ?? count(texts.results, hits.length)) : ''}</output>
+      {isOpen && (hits.length || message) ? <OptionList id={listId} label={field?.labelId} hits={hits} query={query} active={current} chosen={marked} multiple={multiple} message={message} anchor={box} onActive={setActive} onChoose={choose} onClose={close} /> : null}
+      <output className="lz-sr">{isOpen ? (message ?? count(texts.results, all.length)) : ''}</output>
     </>
   );
 }
@@ -283,8 +299,13 @@ const useKnown = (items: readonly ComboItem[] | undefined, selected: readonly Co
 };
 
 /** Finds and chooses one item of a long list. */
-export function Combobox({ value, onChange, selected, clearable = false, ...rest }: ComboboxProps) {
+export function Combobox({ value, onChange, selected, clearable = false, free = false, ...rest }: ComboboxProps) {
   const known = useKnown(rest.items, selected ? [selected] : []);
+  if (free) {
+    const take = (text: string, item: ComboItem | null) => onChange(text || null, item);
+    const same = rest.items?.find(item => item.text === value);
+    return <ComboBase {...rest} chosen={value === null ? [] : [same?.value ?? value]} text={value ?? ''} onChoose={item => take(item.text, item)} onType={text => take(text, null)} onEmpty={clearable ? () => take('', null) : undefined} />;
+  }
   return (
     <ComboBase
       {...rest}
@@ -300,7 +321,7 @@ export function Combobox({ value, onChange, selected, clearable = false, ...rest
 }
 
 /** Finds and chooses several items. Backspace in the empty field removes the last one. */
-export function MultiSelect({ value, onChange, selected = [], maxShown = 3, ...rest }: MultiSelectProps) {
+export function MultiSelect({ value, onChange, selected = [], maxShown = 3, all = false, ...rest }: MultiSelectProps) {
   const reader = useReader();
   const texts = useTexts();
   const tags = useRef<HTMLSpanElement>(null);
@@ -315,6 +336,10 @@ export function MultiSelect({ value, onChange, selected = [], maxShown = 3, ...r
       multiple
       chosen={value}
       text=""
+      onAll={all && rest.items ? found => {
+        const ids = found.map(item => item.value);
+        change(ids.every(id => value.includes(id)) ? value.filter(id => !ids.includes(id)) : [...value, ...ids.filter(id => !value.includes(id))]);
+      } : undefined}
       onBack={() => value.length && remove(value.at(-1)!)}
       onChoose={item => {
         if (value.includes(item.value)) return remove(item.value);
