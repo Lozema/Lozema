@@ -40,7 +40,8 @@ afterAll(async () => {
     await group.getByText(t('المدة: 9 ساعات، وتنتهي في اليوم التالي.', 'Length: 9 hours, ending on the next day.')).waitFor();
     const to = group.getByRole('combobox', { name: t('إلى', 'To') });
     await to.fill('٢٣:٤٥');
-    await to.press('Tab');
+    /* Back to the start of the range. Tab would leave the page, and there the Firefox of the tests tells the field nothing. */
+    await to.press('Shift+Tab');
     await group.getByText(t('المدة: ساعة و45 دقيقة.', 'Length: 1 hour and 45 minutes.')).waitFor();
     await within.poll(() => to.inputValue()).toBe('23:45');
     await page.close();

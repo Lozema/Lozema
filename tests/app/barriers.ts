@@ -94,18 +94,16 @@ const isLeft = (page: Page) => page.evaluate(() => {
   const isNext = (one: HTMLElement) => one.tabIndex >= 0 && one.checkVisibility() && !one.matches(':disabled, [inert] *') && (at.compareDocumentPosition(one) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
   /* The radio buttons of one group are one stop. */
   const isSameGroup = (one: HTMLElement) => one instanceof HTMLInputElement && at instanceof HTMLInputElement && one.type === 'radio' && at.type === 'radio' && one.name === at.name;
-  return (globalThis as { tabTaken?: boolean }).tabTaken === false && ![...document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]')].some(one => isNext(one) && !isSameGroup(one));
+  return (globalThis as { lastTab?: Event }).lastTab?.defaultPrevented === false && ![...document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]')].some(one => isNext(one) && !isSameGroup(one));
 });
 
 /** Goes through the whole page with Tab. A list with many rows ends after `most` stops; that it can be left is its own test. */
 export async function walk(page: Page, most = 60): Promise<{ stops: number; faults: string[] }> {
   const faults: string[] = [];
   let before = '';
-  /* Whether the page itself took the last Tab. Where another script stopped the event, nobody knows, so that counts as taken. */
+  /* The last Tab is kept, and read once every script is through with it: it says whether the page took it, also where a part stops it on its way up, as RowActions does. */
   await page.evaluate(() => {
-    const shared = globalThis as { tabTaken?: boolean };
-    addEventListener('keydown', () => { shared.tabTaken = true; }, true);
-    addEventListener('keydown', event => { shared.tabTaken = event.defaultPrevented; });
+    addEventListener('keydown', event => { (globalThis as { lastTab?: Event }).lastTab = event; }, true);
   });
   for (let stops = 0; ; stops++) {
     if (stops === most) return { stops, faults };
