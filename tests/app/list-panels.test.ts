@@ -39,7 +39,13 @@ describe.each(LANGUAGES)('%s', lang => {
     await ready(page);
     const choice = page.getByRole('combobox', { name: lang === 'ar' ? 'الرقم أسفل عمود الإجمالي' : 'Number below Total' });
     await choice.waitFor();
-    const number = async (key: string) => { await choice.selectOption(key); return Number((await page.locator('.slick-footerrow-column').filter({ has: choice }).locator('strong').innerText()).replaceAll(/[^\d.]/g, '').replace(/\.$/, '')); };
+    /* With the table each part of it comes into sight by itself, a moment apart in Safari. A number that is there and not in sight yet reads as empty. */
+    const number = async (key: string) => {
+      await choice.selectOption(key);
+      const shown = page.locator('.slick-footerrow-column').filter({ has: choice }).locator('strong');
+      await shown.waitFor();
+      return Number((await shown.innerText()).replaceAll(/[^\d.]/g, '').replace(/\.$/, ''));
+    };
     const answered = page.waitForResponse('**/Sales/Order/Sum');
     await page.reload();
     const sum = await (await answered).json() as Record<string, number>;
