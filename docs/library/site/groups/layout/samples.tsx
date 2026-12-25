@@ -3,6 +3,8 @@ import * as L from '@lozema/react';
 import * as Layout from '@lozema/react/layout';
 import { useState } from 'react';
 import type { Sample } from '../../samples';
+// oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
+import '../../../../../src/Lozema.Core/components/layout/panels.css';
 
 export const Divider: Sample = ({ t }) => (
   <>

@@ -1,6 +1,7 @@
 /* Whole records beside each other. */
 .lz-compare {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--lozema-space-3);
   min-inline-size: 0;
 }
@@ -18,6 +19,7 @@
   color: var(--lozema-text-secondary);
 }
 .lz-compare-box {
+  position: relative; /* words for screen readers scroll with the table */
   overflow-x: auto;
   border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);

@@ -36,7 +36,7 @@ const pull = (at: HTMLElement, by: number) => {
   at.setPointerCapture = () => {};
   const { left, top, width, height } = at.getBoundingClientRect();
   const from = { clientX: left + width / 2, clientY: top + height / 2 };
-  for (const [kind, step] of [['pointerdown', 0], ['pointermove', by]] as const) at.dispatchEvent(new PointerEvent(kind, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', clientX: from.clientX + step, clientY: from.clientY + step }));
+  for (const [kind, step] of [['pointerdown', 0], ['pointermove', by]] as const) at.dispatchEvent(new PointerEvent(kind, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'mouse', clientX: from.clientX + step, clientY: from.clientY + step }));
 };
 
 const run = async ([kind, where = '', ...more]: Act, signal: AbortSignal) => {
