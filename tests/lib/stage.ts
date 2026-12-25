@@ -57,10 +57,10 @@ export const openStage = async () => {
 export const checkAccess = async (page: Page, whole = true): Promise<string[]> => {
   if (!(await page.evaluate(() => 'axe' in globalThis))) await page.addScriptTag({ content: axe });
   return page.evaluate(async isPage => {
-    const { run } = (globalThis as unknown as { axe: { run(where: object, options: object): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe;
+    const { run } = (globalThis as unknown as { axe: { run(where: object, options: object): Promise<{ violations: { id: string; nodes: { target: string[]; any: { data?: { fgColor?: string; bgColor?: string } }[] }[] }[] }> } }).axe;
     /* No rule here reads style sheets. To load them ahead, axe asks for the imports of a sheet beside the page, where they are not. */
     const { violations } = await run(document, { preload: false, runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'], rules: { 'page-has-heading-one': { enabled: isPage } } });
-    return violations.map(one => `${one.id}: ${one.nodes.map(node => node.target.join(' ')).join(', ')}`);
+    return violations.map(one => `${one.id}: ${one.nodes.map(({ target, any: [first] }) => `${target.join(' ')}${first?.data?.fgColor ? ` ${first.data.fgColor} on ${first.data.bgColor}` : ''}`).join(', ')}`);
   }, whole);
 };
 

@@ -52,9 +52,19 @@ With it there is an administrator already, so `first-data` stops at its first st
 
 ## Looking at the pages after a deployment
 
-The job "Deploy to staging" proves that the server answers with the new commit, not that its pages work. The job "Look at the pages of staging" opens every page of the library in both languages and every page of [STAGING-MAP.md](../STAGING-MAP.md) in a browser, and fails for a page with an error, without its example or heading, or wider than the window. It only reads, and it writes addresses into its log, never a password or something from a page.
+The job "Deploy to staging" proves that the server answers with the new commit, not that its pages work. After it, "What of staging can be verified" decides what a browser can look at, and two jobs, each in Arabic and in English, look: "Verify the library on staging" opens every page of the library, the Playground, the guides and the theme editor, "Verify the application on staging" every page of [STAGING-MAP.md](../STAGING-MAP.md) that has a link. A page fails with an error, in the wrong language or direction, wider than the window, or without its example or heading. The jobs only read, also the language of the account stays, and the log holds addresses, never a password or something from a page.
 
-It needs the password of the server as two secrets, which only the owner sets [on GitHub](https://github.com/Lozema/Lozema/settings/secrets/actions/new): `STAGING_WEB_USER` and `STAGING_WEB_PASSWORD`. Without them it says that nothing was checked. The pages of the application also need the quick sign-in.
+The summary of the run says one of three words for each part:
+
+| Word | Meaning |
+| --- | --- |
+| VERIFIED | A browser opened the pages and found nothing wrong |
+| FAILED | A page is wrong, or the server refused the secrets. The run turns red |
+| NOT VERIFIED | Nobody looked, with the reason. The job is skipped, which GitHub shows as skipped and not as passed, and the run carries a warning |
+
+A run without a word for a part has not come that far, so that part is not verified either.
+
+It needs secrets that only the owner sets [on GitHub](https://github.com/Lozema/Lozema/settings/secrets/actions/new): `STAGING_WEB_USER` and `STAGING_WEB_PASSWORD`, the password of the server. The application also needs `STAGING_QUICK_PASSWORD`, the quick sign-in. From then on every deployment is looked at by itself. To look at the last one again, open its run and start the job "What of staging can be verified" once more; the jobs behind it follow.
 
 ## Encrypted copies
 
