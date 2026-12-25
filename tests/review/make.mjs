@@ -17,9 +17,11 @@ const IN_ALL_THEMES = ['Button', 'TextInput', 'Combobox', 'Calendar', 'Tabs', 'S
 fs.mkdirSync(path.join(out, 'pictures'), { recursive: true });
 
 const WIDE = /^(shell|patterns|data-grid|grid-|kanban|simple-table|pivot-table|event-calendar|advanced-records|record-picker)/;
+/* Small parts are shown in a small window, so that they fill their picture. */
+const ROOMY = /^(charts|advanced-charts|overlays|feedback|content|extras|image-manager|rich-text|advanced-forms|base|measures|pages|page-navigation|change)$/;
 const views = pages.flatMap(({ name, group, states }) => {
   /* What opens is shown open. */
-  const scene = states.map(one => one.id ?? one).find(id => id.startsWith('open')) ?? '', width = WIDE.test(group) || IN_ALL_THEMES.includes(name) ? 1100 : 760;
+  const scene = states.map(one => one.id ?? one).find(id => id.startsWith('open')) ?? '', width = WIDE.test(group) ? 1100 : ROOMY.test(group) ? 760 : 480;
   return [['ar', 'haly', width], ['en', 'haly', width], ['ar', 'haly', 390], ...(IN_ALL_THEMES.includes(name) ? THEMES.slice(1).map(theme => ['ar', theme, width]) : [])]
     .map(([lang, theme, wide]) => ({ name, scene, lang, theme, width: wide }));
 }).filter(view => !only.length || only.includes(view.name));
