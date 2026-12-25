@@ -211,7 +211,13 @@ export const startShell = (options: { search?: SearchOptions } = {}): (() => voi
       if (target instanceof Node && !list.contains(target) && !opener?.contains(target)) list.hidePopover();
     }
   }, { signal });
-  document.addEventListener('toggle', placeLists, { signal, capture: true });
+  /* A list at the foot of the window grows upwards, when its entries or its font arrive after it has opened. */
+  const sizes = new ResizeObserver(placeLists);
+  signal.addEventListener('abort', () => sizes.disconnect());
+  document.addEventListener('toggle', event => {
+    placeLists();
+    if (event.target instanceof Element && event.target.matches('.lz-list-pop')) sizes[event.target.matches(':popover-open') ? 'observe' : 'unobserve'](event.target);
+  }, { signal, capture: true });
   window.addEventListener('scroll', placeLists, { signal, capture: true, passive: true });
   window.addEventListener('resize', placeLists, { signal });
   /* Firefox tells of the new size first and of the narrow screen after it. */
