@@ -33,6 +33,7 @@ afterAll(async () => {
 interface Page {
   name: string;
   covers: string[];
+  adds: string[];
   ids: string[];
   properties: { name: string; documented: { ar: boolean; en: boolean } }[];
   events: Page['properties'];
@@ -118,9 +119,12 @@ test('the code on every page can be used as it stands', () => {
 
 test('pages.json tells what each page has, and claims only entries of the inventory', () => {
   const inventory = new Set((JSON.parse(fs.readFileSync(path.join(ROOT, 'study/v1/results/component-specs/specs.json'), 'utf8')) as { components: { id: string }[] }).components.map(one => one.id));
+  const second = new Set((JSON.parse(fs.readFileSync(path.join(ROOT, 'study/v2/additions.json'), 'utf8')) as { id: string }[]).map(one => one.id));
   const all = pages();
   expect(all.map(one => one.name)).toEqual(parts.map(one => one.name));
-  expect(all.flatMap(one => [...one.covers, ...one.ids]).filter(id => !inventory.has(id))).toEqual([]);
+  expect(all.flatMap(one => [...one.covers, ...one.ids]).filter(id => !inventory.has(id) && !second.has(id))).toEqual([]);
+  expect(all.flatMap(one => one.covers).filter(id => !inventory.has(id))).toEqual([]);
+  expect(all.flatMap(one => one.adds).filter(id => !second.has(id))).toEqual([]);
   expect(all.flatMap(one => [...one.properties, ...one.events].filter(({ documented }) => !documented.ar || !documented.en).map(({ name }) => `${one.name}.${name}`))).toEqual([]);
   expect(all.filter(one => JSON.stringify(one.sections.ar) !== JSON.stringify(one.sections.en)).map(one => one.name)).toEqual([]);
   /* A part of the page cannot be there and be left out with a reason. */
@@ -507,6 +511,8 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     expect(await page.locator('.cov-measures > li').count()).toBe(18);
     await page.getByRole('radio', { name: lang === 'ar' ? 'الكل' : 'All' }).click();
     await within.poll(() => rows.count()).toBe(172);
+    /* The second inventory stands apart: the same eighteen measures and its own entries. */
+    expect(await page.locator('[aria-labelledby="additions"] tbody').evaluateAll(all => all.map(one => (one as HTMLTableSectionElement).rows.length))).toEqual([18, 18]);
     await page.getByLabel(lang === 'ar' ? 'الحالة' : 'State', { exact: true }).selectOption('missing');
     const missing = await rows.count();
     expect(missing).toBeLessThan(172);

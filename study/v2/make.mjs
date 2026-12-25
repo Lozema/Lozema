@@ -1,8 +1,9 @@
-/* Makes comparison.json, comparison/, capabilities.md, recommended.md and grid.md from the files beside it, and docs/design-system/backlog.md from its folder backlog/.
+/* Makes comparison.json, comparison/, additions.json, additions.md, capabilities.md, recommended.md and grid.md from the files beside it, and docs/design-system/backlog.md from its folder backlog/.
    It stands in study/ because it names other systems, which src/, examples/ and docs/ never do.
    With --check it only compares, and fails for a wrong or an old file. What the library shows is measured at its build, not here. */
 import fs from 'node:fs';
 import path from 'node:path';
+import { additions, withoutCounterpart } from './additions.mjs';
 import { capabilities } from './capabilities.mjs';
 import { entries } from './entries.mjs';
 import { gridFeatures } from './grid.mjs';
@@ -19,14 +20,14 @@ const VERDICTS = { done: 'Added since the comparison', add: 'Will be added', lat
 const FEATURES = { page: 'On a real page', code: 'Built, on no page', part: 'Partly built', none: 'Not built' };
 const STEPS = { implemented: 'Implemented', tested: 'Tested', merged: 'Merged', deployed: 'On staging', verified: 'Verified on staging' };
 const MARKS = { done: '✓', open: '·', none: '–' };
-const PLAN = 'docs/design-system';
+const PLAN = 'docs/design-system', SECOND_PART = 'DS-23';
 const NOTE = '<!-- Made by study/v2/make.mjs. Change the files that it reads, then run: pnpm design-system:docs -->';
 
 const fileOf = code => (code.startsWith('app:') ? `examples/Lozema.Admin/${code.slice(4)}` : `src/${code}`);
 const refsOf = text => text.split(' ').filter(Boolean).flatMap(part => { const [system, names] = part.split(':'); return names.split(',').filter(Boolean).map(name => ({ system, name })); });
 
 /** What is wrong with the files that people write. */
-export function problems({ abilities, inventory, entries: own, outside: further, features, references, phases, exists }) {
+export function problems({ abilities, added = [], inventory, entries: own, outside: further, features, references, phases, exists }) {
   const wrong = [], ids = new Set(inventory.map(one => one.id)), works = new Set(phases.map(phase => phase.id));
   const known = (owner, refs) => { for (const { system, name } of refsOf(refs)) if (!references[system]?.compared.includes(name)) wrong.push(`${owner}: ${system}:${name} is not in references.json`); };
   if (own.map(one => one.id).join() !== inventory.map(one => one.id).join()) wrong.push('entries.mjs has other entries, or another order, than the inventory');
@@ -48,6 +49,17 @@ export function problems({ abilities, inventory, entries: own, outside: further,
     if (one.class === 'exists' && !one.ids.length) wrong.push(`${one.name}: exists, but no entry is named`);
     for (const id of one.ids) if (!ids.has(id)) wrong.push(`${one.name}: ${id} is not in the inventory`);
     known(one.name, one.seen);
+  }
+  for (const one of added) {
+    const { id, code, gaps, name, shows, state } = one;
+    if (ids.has(id) || added.filter(other => other.id === id).length > 1) wrong.push(`${id}: the id is used twice`);
+    if (!further.some(other => other.name === name && ['core', 'recommended'].includes(other.class))) wrong.push(`${id}: ${name} is not in outside.mjs as core or recommended`);
+    if (!['whole', 'part', 'none'].includes(state) || !shows.length || !one.does) wrong.push(`${id}: state, states to show or purpose is missing`);
+    if ((state === 'none') === Boolean(code.length)) wrong.push(`${id}: ${state}, and ${code.length ? 'has' : 'has no'} code`);
+    if (withoutCounterpart[id]?.filter(Boolean).length === 1) wrong.push(`${id}: the reason why the framework has no counterpart is missing in one language`);
+    if (state === 'part' && !gaps.length) wrong.push(`${id}: part without a reason`);
+    for (const file of code.map(fileOf)) if (!exists(file)) wrong.push(`${id}: ${file} does not exist`);
+    for (const gap of gaps) if (!SEVERITIES[gap.severity] || !gap.text || !gap.ar || !works.has(gap.work)) wrong.push(`${id}: a gap without severity, phase or words`);
   }
   for (const one of features) {
     if (!FEATURES[one.state]) wrong.push(`${one.name}: "${one.state}" is no state`);
@@ -102,6 +114,23 @@ function comparison(inventory, specs, pages, references) {
   });
 }
 
+/** The second inventory in the form of the first, so that the library measures both in the same way. */
+function second(references) {
+  return additions.map(own => {
+    const { ar, class: kind, why, seen } = outside.find(one => one.name === own.name);
+    return { id: own.id, en: own.name, ar, category: 'Beyond the 172', priority: kind === 'core' ? 'Essential' : 'Recommended', why, required: { purpose: own.does, shows: own.shows }, near: own.near, build: own.state, code: own.code.map(fileOf), references: refsOf(seen).map(({ system, name: part }) => ({ system: references[system].name, name: part, ...link(system, part) })), gaps: own.gaps, wanted: [] };
+  });
+}
+
+function secondPage(all) {
+  const built = all.filter(one => one.build === 'whole').length;
+  return ['# The second inventory: components beyond the 172', '', NOTE, '', 'Ordered by the owner on 2026-12-24, after the first 172. The first inventory is a record of the start and stays as it is. The library measures both with the same eighteen measures, each apart.', '',
+    '| Inventory | Entries | Built or different on purpose |', '| --- | --- | --- |', `| First | ${entries.length} | ${entries.filter(one => ['whole', 'other'].includes(one.state)).length} |`, `| Second | ${all.length} | ${built} |`, `| Together, none counted twice | ${entries.length + all.length} | ${entries.filter(one => ['whole', 'other'].includes(one.state)).length + built} |`, '',
+    '| Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |', '| --- | --- | --- | --- | --- | --- | --- |',
+    ...all.map(one => `| **${one.id}** ${one.en}<br>${one.ar} | ${one.priority} | ${buildStates[one.build]} | ${cell(one.required.purpose)} | ${one.near || '–'} | ${one.code.map(source).join('<br>') || '–'} | ${one.references.map(ref => `[${ref.system}: ${ref.name}](${ref.href})`).join('<br>') || '–'} |`), '',
+    '## What is missing', '', ...(all.some(one => one.gaps.length) ? all.flatMap(one => one.gaps.map(gap => `- **${one.id} ${one.en}** (${SEVERITIES[gap.severity].toLowerCase()}, ${gap.work}): ${gap.text}.`)) : [built === all.length ? 'Nothing in the code.' : 'What the table calls "Not built".'])].join('\n') + '\n';
+}
+
 function categoryPage(category, list) {
   const systems = [...new Set(list.flatMap(one => one.references.map(ref => ref.system)))];
   const lines = [`# ${category}: Lozema and the reference systems`, '', NOTE, '', `${list.length} entries. What each one must do stands in [the specification](../../../${list[0].specification}). Names lead to the public page of the component, or to the overview of the system where it has none of its own.`, '',
@@ -121,7 +150,7 @@ function overviewPage(all, categories, references) {
   return ['# Lozema beside the reference systems', '', NOTE, '', 'All 172 entries of the original inventory, each with its place in the code, its counterparts and its gaps. The same as data: [comparison.json](../comparison.json). This is about the code. How much of it the library shows, documents and tests is measured apart, at each build.', '',
     `| Category | Entries | ${Object.values(buildStates).join(' | ')} |`, `| --- | --- |${' --- |'.repeat(4)}`,
     ...categories.map(name => row(`[${name}](${slug(name)}.md)`, all.filter(one => one.category === name))), row('**Together**', all), '',
-    '## What was read', '', '| System | Package | Version | License | Parts compared |', '| --- | --- | --- | --- | --- |',
+    `Of the ${count(all, 'whole')} built ones ${all.filter(one => one.build === 'whole' && one.gaps.some(gap => gap.severity === 'owner')).length} still waits for a word of the owner (LZ-LST-08, finding F-002). So ${all.filter(one => one.build === 'whole' && !one.gaps.some(gap => gap.severity === 'owner')).length} are built with nothing open, 1 is built and waits, ${count(all, 'other')} differ on purpose.`, '', '## What was read', '', '| System | Package | Version | License | Parts compared |', '| --- | --- | --- | --- | --- |',
     ...Object.values(references).map(one => `| [${one.name}](${one.site}) | ${one.package ?? one.packages?.join(', ')} | ${one.version} | ${one.license} | ${one.compared.length} |`), '',
     'Read on 2026-12-24. Only public names, addresses and documentation were used. No code, picture or style of these systems is in Lozema, and none of them is needed to run it.', '',
     `## The ${gaps.length} gaps in the code`, '', '| Severity | Entry | Closed by | What is missing |', '| --- | --- | --- | --- |',
@@ -129,7 +158,7 @@ function overviewPage(all, categories, references) {
 }
 
 function recommendedPage(references) {
-  const lines = ['# Components beyond the 172', '', NOTE, '', 'What the owner asked to look at on 2026-12-24, and what the reference systems have. This is a list of its own: nothing here is counted in the 172, and nothing is built before the original scope is complete.', '', '| Class | Number |', '| --- | --- |', ...Object.entries(CLASSES).map(([kind, name]) => `| ${name} | ${outside.filter(one => one.class === kind).length} |`), ''];
+  const lines = ['# Components beyond the 172', '', NOTE, '', 'What the owner asked to look at on 2026-12-24, and what the reference systems have. This is a list of its own: nothing here is counted in the 172. The essential and the recommended ones were ordered later the same day and have an inventory of their own: [additions.md](additions.md).', '', '| Class | Number |', '| --- | --- |', ...Object.entries(CLASSES).map(([kind, name]) => `| ${name} | ${outside.filter(one => one.class === kind).length} |`), ''];
   for (const [kind, name] of Object.entries(CLASSES)) lines.push(`## ${name}`, '', '| Component | Why | In other systems |', '| --- | --- | --- |',
     ...outside.filter(one => one.class === kind).map(one => `| **${one.name}**<br>${one.ar}${one.ids.length ? `<br>${one.ids.join(', ')}` : ''} | ${cell(one.why)} | ${refsOf(one.seen).map(({ system, name: part }) => `[${references[system].name}: ${part}](${link(system, part).href})`).join('<br>') || '–'} |`), '');
   return lines.join('\n').trimEnd() + '\n';
@@ -152,7 +181,9 @@ function backlogPage(phases) {
   const all = phases.flatMap(phase => phase.tasks);
   const lines = ['# Backlog of the design system', '', NOTE, '', `Ordered by the owner on 2026-12-24. ${all.length} tasks in ${phases.length} phases, apart from the 54 build tasks and from the task management, and counted with neither. One file for each phase in \`backlog/\`.`, '',
     '✓ done, · not yet, – does not apply. No step stands for another: merged is not on staging, and on staging is not verified.', '', '| Step | Done | Of |', '| --- | --- | --- |', ...Object.entries(STEPS).map(([step, name]) => `| ${name} | ${all.filter(task => task.state[step] === 'done').length} | ${all.filter(task => task.state[step] !== 'none').length} |`), ''];
-  for (const phase of phases) {
+  for (const [at, phase] of phases.entries()) {
+    if (at === 0) lines.push('# First part: the 172', '');
+    if (phase.id === SECOND_PART) lines.push('# Second part: ordered on 2026-12-24, 23:13 UTC', '', 'New components, the rest of the grid, speed, capabilities, the comparison with eight systems and the final review.', '');
     lines.push(`## ${phase.id} ${phase.title}`, '', `Stream: ${phase.stream}. Waits for: ${phase.depends.join(', ') || 'nothing'}.`, '', `| Task | Done when | ${Object.values(STEPS).join(' | ')} | Pull request |`, `| --- | --- |${' --- |'.repeat(6)}`,
       ...phase.tasks.map(task => `| **${task.id}** ${task.title} | ${task.done.map(cell).join('<br>')} | ${Object.keys(STEPS).map(step => MARKS[task.state[step]]).join(' | ')} | ${task.pull_requests.map(number => `[#${number}](${REPOSITORY}/pull/${number})`).join(', ') || '–'} |`), '');
     for (const task of phase.tasks) for (const left of task.left) lines.push(`- ${task.id}: ${left}.`);
@@ -168,7 +199,8 @@ function selfTest() {
   const gap = { severity: 'high', work: 'P', text: 'a', ar: 'أ' };
   const cases = [[good, 0], [{ ...good, inventory: [{ id: 'A' }, { id: 'B' }] }, 1], [entry({ refs: 'C:Butto' }), 1], [entry({ state: 'part' }), 1], [entry({ gaps: [gap] }), 1], [entry({ state: 'part', gaps: [{ ...gap, work: 'X' }] }), 1], [entry({ state: 'none', gaps: [gap] }), 1],
     [{ ...good, exists: () => false }, 1], [task({ state: { merged: 'done' } }), 1], [task({ state: { deployed: 'done' } }), 1], [{ ...good, outside: [{ name: 'a', ar: 'أ', class: 'exists', why: 'a', seen: '', ids: [] }] }, 1], [{ ...good, features: [{ name: 'a', ids: ['Z'], state: 'none', where: '' }] }, 1],
-    [{ ...good, abilities: [{ id: 'A', name: 'a', ar: 'أ', seen: 'C:Button.gone C:Butto.on:x', verdict: 'add', why: 'a', whyAr: 'أ' }] }, 1]];
+    [{ ...good, abilities: [{ id: 'A', name: 'a', ar: 'أ', seen: 'C:Button.gone C:Butto.on:x', verdict: 'add', why: 'a', whyAr: 'أ' }] }, 1],
+    [{ ...good, added: [{ id: 'A', name: 'a', code: ['a'], state: 'whole', shows: ['x'], does: 'a', gaps: [] }], outside: [{ name: 'a', ar: 'أ', class: 'core', why: 'a', seen: '', ids: [] }] }, 1], [{ ...good, added: [{ id: 'N', name: 'b', code: [], state: 'whole', shows: ['x'], does: 'a', gaps: [] }] }, 2]];
   cases.forEach(([given, count], index) => { const found = problems(given); if (found.length !== count) throw new Error(`Self test ${index}: ${found.join('; ') || 'nothing found'}`); });
 }
 
@@ -178,11 +210,11 @@ const inventory = Object.values(JSON.parse(read(`${results}/component-inventory.
 const specs = new Map(JSON.parse(read(`${results}/component-specs/specs.json`)).components.map(one => [one.id, one]));
 const references = JSON.parse(read('study/v2/references.json')).systems;
 const phases = fs.readdirSync(path.join(ROOT, PLAN, 'backlog')).toSorted().map(name => JSON.parse(read(`${PLAN}/backlog/${name}`)));
-const wrong = problems({ abilities: capabilities, inventory, entries, outside, features: gridFeatures, references, phases, exists: file => fs.existsSync(path.join(ROOT, file)) });
+const wrong = problems({ abilities: capabilities, added: additions, inventory, entries, outside, features: gridFeatures, references, phases, exists: file => fs.existsSync(path.join(ROOT, file)) });
 if (!wrong.length) {
   const all = comparison(inventory, specs, demoPages(read(`${results}/gap-map.md`), read(`${results}/route-inventory.md`)), references);
   const categories = [...new Set(all.map(one => one.category))];
-  const files = { 'comparison.json': JSON.stringify(all, null, 1) + '\n', 'comparison/README.md': overviewPage(all, categories, references), ...Object.fromEntries(categories.map(name => [`comparison/${slug(name)}.md`, categoryPage(name, all.filter(one => one.category === name))])), 'capabilities.md': capabilitiesPage(references), 'recommended.md': recommendedPage(references), 'grid.md': gridPage(), [`../../${PLAN}/backlog.md`]: backlogPage(phases) };
+  const files = { 'comparison.json': JSON.stringify(all, null, 1) + '\n', 'additions.json': JSON.stringify(second(references), null, 1) + '\n', 'additions.md': secondPage(second(references)), 'comparison/README.md': overviewPage(all, categories, references), ...Object.fromEntries(categories.map(name => [`comparison/${slug(name)}.md`, categoryPage(name, all.filter(one => one.category === name))])), 'capabilities.md': capabilitiesPage(references), 'recommended.md': recommendedPage(references), 'grid.md': gridPage(), [`../../${PLAN}/backlog.md`]: backlogPage(phases) };
   for (const [name, text] of Object.entries(files)) {
     const file = path.join(HERE, name);
     if (!process.argv.includes('--check')) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); }
@@ -191,4 +223,4 @@ if (!wrong.length) {
 }
 for (const line of wrong) console.error(line);
 if (wrong.length) process.exit(1);
-console.log(`${entries.length} entries, ${outside.length} further components, ${gridFeatures.length} features of the grid, ${phases.flatMap(phase => phase.tasks).length} tasks, no fault`);
+console.log(`${entries.length} entries, ${additions.length} added ones, ${outside.length} further components, ${gridFeatures.length} features of the grid, ${phases.flatMap(phase => phase.tasks).length} tasks, no fault`);

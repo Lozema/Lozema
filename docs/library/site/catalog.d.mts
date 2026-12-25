@@ -8,6 +8,8 @@ export interface CatalogPart extends Both {
   ids?: string;
   words?: string;
   covers?: string[];
+  /** Entries of the second inventory, study/v2/additions.mjs. Such a page covers none of the first. */
+  adds?: string[];
   status?: 'preview' | 'stable' | 'deprecated';
   frame?: boolean;
   framework?: boolean;

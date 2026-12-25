@@ -2,7 +2,7 @@
 
 <!-- Made by study/v2/make.mjs. Change the files that it reads, then run: pnpm design-system:docs -->
 
-What the owner asked to look at on 2026-12-24, and what the reference systems have. This is a list of its own: nothing here is counted in the 172, and nothing is built before the original scope is complete.
+What the owner asked to look at on 2026-12-24, and what the reference systems have. This is a list of its own: nothing here is counted in the 172. The essential and the recommended ones were ordered later the same day and have an inventory of their own: [additions.md](additions.md).
 
 | Class | Number |
 | --- | --- |

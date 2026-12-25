@@ -16,7 +16,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -39,7 +39,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -61,7 +61,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -83,7 +83,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -105,7 +105,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -131,7 +131,8 @@
         "verified": "open"
       },
       "pull_requests": [
-        203
+        203,
+        218
       ],
       "evidence": [
         "src/Lozema.Bridge/rows/totals.ts",
@@ -139,8 +140,7 @@
         "tests/browser/grid-parts.test.ts"
       ],
       "left": [
-        "Shift with the arrows in the main grid",
-        "Totals reached with the arrow keys"
+        "The arrow keys reach the totals only in lists that move cell by cell"
       ]
     },
     {
@@ -153,7 +153,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -175,7 +175,7 @@
         "implemented": "done",
         "tested": "none",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
