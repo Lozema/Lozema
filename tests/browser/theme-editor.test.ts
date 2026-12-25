@@ -33,6 +33,11 @@ const open = async (language: 'ar' | 'en' = 'en', width = 1300): Promise<Page> =
   await page.locator('.te-side summary').first().waitFor();
   return page;
 };
+/** For the tests that need a theme without any weak pair to begin with. The default theme has a listed one, the yellow of its charts. */
+const startFromTeal = async (page: Page) => {
+  await page.getByLabel('Start from').selectOption('haly');
+  await page.locator('.te-scope[data-lz-theme="haly"]').waitFor({ state: 'attached' });
+};
 const token = (page: Page, name: string) => page.locator(`[data-token="${name}"] input[type="text"]`);
 const openGroups = (page: Page) => page.locator('.te-side details').evaluateAll(all => { for (const one of all) (one as HTMLDetailsElement).open = true; });
 const download = async (page: Page, name: string): Promise<string> => {
@@ -70,6 +75,7 @@ group('theme editor', () => {
 
   test('a color that is too weak is named beside its field, in the count and in the table, and undo repairs it', async () => {
     const page = await open();
+    await startFromTeal(page);
     await openGroups(page);
     await page.locator('.te-result', { hasText: 'All colors are easy to read.' }).waitFor();
     await token(page, 'text-primary').fill('#cccccc');
@@ -155,7 +161,7 @@ group('theme editor', () => {
     expect(await token(page, 'accent').inputValue()).toBe('#aa0055');
     await page.getByRole('button', { name: 'Undo all changes' }).click();
     await page.getByRole('button', { name: 'Undo the color of accent' }).waitFor({ state: 'detached' });
-    expect(await token(page, 'accent').inputValue()).toBe('#138296');
+    expect(await token(page, 'accent').inputValue()).toBe('#0071dc');
     await page.close();
   });
 });
@@ -273,7 +279,7 @@ group('theme editor, all values', () => {
     await back.click();
     expect([await size(page, 'body-size').inputValue(), await token(page, 'accent').inputValue()]).toEqual(['0.875rem', '#aa0055']);
     await back.click();
-    expect(await token(page, 'accent').inputValue()).toBe('#138296');
+    expect(await token(page, 'accent').inputValue()).toBe('#0071dc');
     await forward.click();
     await page.getByRole('button', { name: 'Duplicate' }).click();
     await page.getByRole('button', { name: 'Rename' }).click();
@@ -327,6 +333,7 @@ group('theme editor, all values', () => {
 
   test('the checks name text that is too small, steps out of order and a thin focus ring', async () => {
     const page = await open();
+    await startFromTeal(page);
     await openGroups(page);
     const says = async () => (await page.locator('.te-checks li').evaluateAll(all => all.filter(one => !one.textContent.startsWith('Good')).map(one => (one as HTMLElement).dataset['check'])));
     await page.getByRole('tab', { name: 'Checks' }).click();
@@ -354,6 +361,7 @@ group('theme editor, all values', () => {
 
   test('a color that is hard to read gets a suggestion that is easy everywhere', async () => {
     const page = await open();
+    await startFromTeal(page);
     await openGroups(page);
     await token(page, 'text-link').fill('#7fd3df');
     await page.locator('.te-result', { hasText: 'Pairs that are hard to read' }).waitFor();

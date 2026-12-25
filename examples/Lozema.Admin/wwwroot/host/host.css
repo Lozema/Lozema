@@ -210,6 +210,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
   .lz-main:has(> .host-screen) { display: flex; flex-direction: column; box-sizing: border-box; block-size: calc(100dvh - var(--lozema-header-height)); min-block-size: 36rem; padding-block-end: var(--lozema-space-2); max-inline-size: none; }
   .lz-main > .host-screen { flex: 1; min-block-size: 0; }
 }
+/* The header holds the title there, so a low window needs less: the head of the table must stay in sight when the page has scrolled. */
+@media (min-width: 992px) { .lz-main:has(> .host-screen) { min-block-size: 33rem; } }
 /* With the chart open the window is too low for both, so the page scrolls. */
 .lz-main .host-screen:has(> .host-above > .host-below) { block-size: auto; }
 .lz-main .host-screen:has(> .host-above > .host-below) > .host-grid { flex: none; block-size: 32rem; }

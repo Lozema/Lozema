@@ -117,7 +117,7 @@ const faults = (page: Page, whole: boolean) => page.evaluate(async all => {
 /* The library beside the application has pictures of its own, see tests/visual/. */
 test.runIf(MEASURE)('every page of the menu has its pictures', async () => {
   const page = await open(browser, 'app-en', '/');
-  const menu = await page.$$eval('.lz-side a[href]:not([href^="/library/"])', links => links.map(link => new URL((link as HTMLAnchorElement).href).pathname));
+  const menu = await page.$$eval('.lz-side nav a[href]:not([href^="/library/"])', links => links.map(link => new URL((link as HTMLAnchorElement).href).pathname));
   await page.context().close();
   expect(menu.length).toBeGreaterThan(10);
   expect(menu.filter(address => !SCENES.some(scene => scene.address === address))).toEqual([]);
@@ -127,10 +127,15 @@ test.runIf(MEASURE)('a planted fault is found in every theme', async () => {
   const page = await visit({ name: 'planted', address: '/account/profile' }, 'en', SIZES[2]!);
   await page.evaluate(axe);
   for (const theme of THEMES) {
-    await page.evaluate(color => { document.querySelector('h1')!.style.color = color; }, theme === 'azure-dark' ? '#444' : '#ccc');
+    await page.evaluate(color => {
+      /* The name of the page stands in the header for wide windows and in the page for narrow ones. */
+      const title = [...document.querySelectorAll('h1')].find(one => one.checkVisibility())!;
+      title.id = 'planted';
+      title.style.color = color;
+    }, theme === 'azure-dark' ? '#444' : '#ccc');
     await show(page, theme);
     const found = await faults(page, theme === THEMES[0]);
-    expect(found.some(f => f.startsWith('color-contrast: h1')), theme).toBe(true);
+    expect(found.some(f => f.startsWith('color-contrast: #planted')), theme).toBe(true);
   }
   await page.evaluate(() => { document.querySelector<HTMLElement>('main form')!.style.width = '900px'; });
   expect((await faults(page, true)).some(f => f.startsWith('sideways scroll'))).toBe(true);

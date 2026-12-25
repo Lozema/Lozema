@@ -42,6 +42,29 @@ describe('token values', () => {
     expect(differences(locked.data, now)).toEqual([]);
   });
 
+  test('the built file, which writes the raw colors into the roles, gives every role the same color as the sources', async () => {
+    const built = await browser.newPage();
+    await built.setContent(`<style>${read('../../src/Lozema.Core/dist/lozema-core.css').replaceAll('</', '<\\/')}</style>`);
+    const raw = /^--lozema-(b|h|hr|blue|cyan|gray|green|neutral|purple|red|white)-.*/;
+    const roles = names.filter(name => !raw.test(name) || name.startsWith('--lozema-neutral-') && !/\d$/.test(name));
+    const colors = (where: Page) => where.evaluate(([modes, list]) => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      const found = modes.flatMap(mode => {
+        document.documentElement.dataset['lzTheme'] = mode;
+        return list.filter(name => CSS.supports('color', getComputedStyle(probe).getPropertyValue(name).trim())).map(name => {
+          probe.style.color = `var(${name})`;
+          return `${mode} ${name} ${getComputedStyle(probe).color}`;
+        });
+      });
+      probe.remove();
+      return found;
+    }, [[...MODES], roles] as const);
+    const expected = await colors(page);
+    expect(expected.length).toBeGreaterThan(700);
+    expect(await colors(built)).toEqual(expected);
+    await built.close();
+  });
+
   test('a planted change is caught', async () => {
     const other = await browser.newPage();
     await other.setContent(`<style>${css}[data-lz-theme=azure-dark]{--lozema-bg-page:#010203}</style>`);
