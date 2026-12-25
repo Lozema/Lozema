@@ -1,6 +1,6 @@
 # The data grid against its specification
 
-Each acceptance line of [data-grid.md](../../study/v1/results/component-specs/data-grid.md), looked at on 2026-12-24. "Met" names the test that shows it. What is not met stands below in the same words as in [study/v2/entries.mjs](../../study/v2/entries.mjs).
+Each acceptance line of [data-grid.md](../../study/v1/results/component-specs/data-grid.md), looked at on 2026-12-24 and, for what the second part added, on 2026-12-25. "Met" names the test that shows it. What is not met stands below in the same words as in [study/v2/entries.mjs](../../study/v2/entries.mjs).
 
 | Entry | Acceptance line | State | Shown by |
 | --- | --- | --- | --- |
@@ -22,6 +22,10 @@ Each acceptance line of [data-grid.md](../../study/v1/results/component-specs/da
 | LZ-GRD-16, 17, 18, 19, 21 | no line of their own in the specification | - | `grid-rows`, `pivot-table` and `grid-import` in `tests/browser` |
 | LZ-GRD-20 Export dialog | exports only what the user may see; formulas in text are neutralized | Met | `tests/dotnet/Lozema.Admin.Tests/ExportTests.cs` |
 | LZ-GRD-22 Card view | sort, filter and selection carry over from the grid | Met | `tests/browser/grid-parts.test.ts` |
+| LZ-GRD-22 Card view | totals and opened details are there too (asked on 2026-12-24) | Met | `tests/browser/grid-parts.test.ts` |
+| LZ-GRD-11 Column pinning | at the logical start and end, in both directions (asked on 2026-12-24) | Met | `tests/browser/grid-parts.test.ts` |
+| LZ-GRD-14 Totals | average, count, smallest, largest and own formulas (asked on 2026-12-24) | Met | `src/Lozema.Bridge/rows/summaries.test.ts`, `tests/browser/grid-parts.test.ts` |
+| LZ-GRD-18 Tree grid | on a page of the application, with search and order in the page (asked on 2026-12-24) | Met | `tests/app/categories.test.ts` |
 
 ## Not met, or not proven
 
