@@ -68,7 +68,7 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
     return this.fit((this.isNarrow ? columns.filter(({ field }) => NARROW.includes(field!)) : columns).map(column => ({ ...column, sortable: true })));
   }
 
-  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), showFooterRow: true, footerRowHeight: 56 }; }
+  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), showFooterRow: true, footerRowHeight: 48 }; }
 
   protected override afterInit() {
     super.afterInit();

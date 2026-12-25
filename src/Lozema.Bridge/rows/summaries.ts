@@ -17,7 +17,7 @@ export interface Summary {
   format?: ((value: Figure) => Node | string) | undefined;
 }
 /** For the options of a list: a row of totals with room for the name of each number above it. */
-export const SUMMARY_ROW = { showFooterRow: true, footerRowHeight: 56 } as const;
+export const SUMMARY_ROW = { showFooterRow: true, footerRowHeight: 48 } as const;
 export interface Summaries {
   /** What the numbers cover, because a reader cannot see it: "This page" or "All results". */
   label: string;

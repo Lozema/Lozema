@@ -15,6 +15,15 @@ afterAll(async () => { await browser?.close(); });
 
 const errorsOf = (page: Page) => { const errors: string[] = []; page.on('pageerror', error => errors.push(error.message)); return errors; };
 const rowOf = (page: Page, name: string) => page.locator('.slick-row').filter({ has: page.getByRole('button', { name, exact: true }) });
+/** The other tests add categories too, so the list can be longer than its box, and then only the rows in sight are in the page. */
+const bring = (page: Page, name: string) => expect.poll(async () => {
+  if (await rowOf(page, name).count()) return true;
+  await page.evaluate(() => {
+    const box = document.querySelector('.slick-row')!.closest('.slick-viewport')!;
+    box.scrollTop = box.scrollTop + box.clientHeight >= box.scrollHeight - 1 ? 0 : box.scrollTop + box.clientHeight / 2;
+  });
+  return false;
+}, { timeout: 15_000 }).toBe(true);
 /* In the order that is seen: the grid keeps a row that stays in its place, and adds the others after it. */
 const inOrder = (page: Page, part: string) => page.locator('.slick-row').evaluateAll((rows, one) => (rows as HTMLElement[]).toSorted((a, b) => Number(a.dataset['row']) - Number(b.dataset['row'])).map(row => row.querySelector<HTMLElement>(one)!.innerText), part);
 const names = (page: Page) => inOrder(page, '.host-open');
@@ -56,7 +65,7 @@ describe.each(LANGUAGES)('%s', lang => {
     await expect.poll(() => names(page)).toEqual([own('شجرة'), own('غصن'), own('ورقة'), own('برعم')]);
 
     await search.fill('');
-    await rowOf(page, own('ورقة')).waitFor();
+    await bring(page, own('ورقة'));
     await page.getByRole('button', { name: w.closeAll }).click();
     await expect.poll(() => rowOf(page, own('غصن')).count()).toBe(0);
     /* A search opens the way to what it finds, and afterwards the branches are closed again. */
@@ -68,7 +77,7 @@ describe.each(LANGUAGES)('%s', lang => {
     await page.getByText(w.none).first().waitFor();
     await search.fill('');
     await page.getByRole('button', { name: w.openAll }).click();
-    await rowOf(page, own('ورقة')).waitFor();
+    await bring(page, own('ورقة'));
     expect(asked).toEqual([]);
 
     /* With the keys: the arrow against the text closes a branch, the other one opens it. */
