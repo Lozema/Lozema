@@ -98,7 +98,7 @@ export async function audit(browser, url, { names = pages.map(page => page.name)
       for (const [key, one] of numbered(before)) {
         if (!one.seen || (one.inSvg && one.tag !== 'svg' && one.tag !== 'text' && one.tag !== 'path')) continue;
         const next = paired.get(key);
-        /* Seen both times: a list as cards hides the head of its table once the cards are there, and Safari's engine keeps the old letters on what is hidden. */
+        /* What the longer text pushed out of sight takes the new values only when it comes back into sight (content-visibility). */
         if (!next?.seen) continue;
         for (const [property, value] of Object.entries(one.given)) {
           if (isNothing(property, value)) continue;

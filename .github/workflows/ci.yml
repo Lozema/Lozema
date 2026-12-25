@@ -41,6 +41,7 @@ jobs:
       - run: pnpm check:tasks
       - run: pnpm check:design-system
       - run: pnpm check:licenses
+      - run: pnpm check:staging
 
   security:
     name: Secrets and known vulnerabilities
@@ -256,12 +257,33 @@ jobs:
           KEY: ${{ secrets.STAGING_SSH_KEY }}
         run: bash deploy/staging/send.sh "$GITHUB_SHA" staging.tar.gz
 
-  # A finished deployment says that the server answers. This looks at the pages with a browser. Without the secrets of the owner it says that nothing was checked.
-  staging-pages:
-    name: Look at the pages of staging
+  # A finished deployment says that the server answers. The next jobs look at the pages with a browser. Without the secrets of the owner they are skipped,
+  # which GitHub shows as skipped, and the summary of the run says NOT VERIFIED with the reason.
+  staging-ready:
+    name: What of staging can be verified
     needs: staging
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      library: ${{ steps.ready.outputs.library }}
+      application: ${{ steps.ready.outputs.application }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: ready
+        name: Are the secrets there, and does staging run this commit
+        env:
+          STAGING_WEB_USER: ${{ secrets.STAGING_WEB_USER }}
+          STAGING_WEB_PASSWORD: ${{ secrets.STAGING_WEB_PASSWORD }}
+          STAGING_QUICK_PASSWORD: ${{ secrets.STAGING_QUICK_PASSWORD }}
+        run: node tests/staging/ready.mjs "$GITHUB_SHA"
+
+  staging-library:
+    name: Verify the library on staging (${{ matrix.lang }})
+    needs: staging-ready
+    if: needs.staging-ready.outputs.library == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { lang: [ar, en] } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
@@ -271,9 +293,29 @@ jobs:
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       # The pages this commit builds are the list that staging has to hold.
       - run: pnpm build --web
-      - name: Every page of the library in both languages, and every page of the application
+      - name: Open every page
+        env:
+          STAGING_WEB_USER: ${{ secrets.STAGING_WEB_USER }}
+          STAGING_WEB_PASSWORD: ${{ secrets.STAGING_WEB_PASSWORD }}
+        run: node tests/staging/pages.mjs library ${{ matrix.lang }}
+
+  staging-application:
+    name: Verify the application on staging (${{ matrix.lang }})
+    needs: staging-ready
+    if: needs.staging-ready.outputs.application == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { lang: [ar, en] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Open every page
         env:
           STAGING_WEB_USER: ${{ secrets.STAGING_WEB_USER }}
           STAGING_WEB_PASSWORD: ${{ secrets.STAGING_WEB_PASSWORD }}
           STAGING_QUICK_PASSWORD: ${{ secrets.STAGING_QUICK_PASSWORD }}
-        run: node tests/staging/pages.mjs "$GITHUB_SHA"
+        run: node tests/staging/pages.mjs application ${{ matrix.lang }}

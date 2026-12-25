@@ -138,6 +138,13 @@
 .lz-row-cards-group {
   grid-column: 1 / -1;
 }
+/* The framework gives every element a transition of 1ms for people who ask for less motion. A card out of sight can miss its end,
+   and then keeps the colors of the theme before. The rows of the table have the same rule in the bridge. */
+@media (prefers-reduced-motion: reduce) {
+  .lz-row-cards * {
+    transition-property: none;
+  }
+}
 /* The list could not be loaded. */
 .lz-grid-problem {
   margin-block-end: var(--lozema-space-2);

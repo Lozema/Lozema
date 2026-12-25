@@ -16,7 +16,7 @@
   "src/Lozema.Core/dist/lozema-advanced-forms.css": { "gzip": 2000 },
   "src/Lozema.Core/dist/lozema-rich-text.css": { "gzip": 900 },
   "src/Lozema.Core/dist/lozema-event-calendar.css": { "gzip": 1700 },
-  "src/Lozema.Core/dist/lozema-grid-panels.css": { "gzip": 1200 },
+  "src/Lozema.Core/dist/lozema-grid-panels.css": { "gzip": 1250 },
   "src/Lozema.Core/dist/lozema-simple-table.css": { "gzip": 1500 },
   "src/Lozema.Core/dist/lozema-kanban.css": { "gzip": 1500 },
   "src/Lozema.Core/dist/lozema-advanced-data.css": { "gzip": 2600 },

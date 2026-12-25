@@ -1,76 +1,90 @@
 /* Looks at the running staging server the way a person does: a browser, the password of the server, the sign-in of the application. It only reads.
-   STAGING_URL, STAGING_WEB_USER and STAGING_WEB_PASSWORD (the password of the server), STAGING_QUICK_PASSWORD (optional, the user admin)
-   node tests/staging/pages.mjs [commit]
-   Without the password of the server it says so and ends well, because then nothing was checked and nothing is claimed.
+   STAGING_URL, STAGING_WEB_USER and STAGING_WEB_PASSWORD (the password of the server), STAGING_QUICK_PASSWORD (for the application, the user admin)
+   node tests/staging/pages.mjs library|application ar|en
+   ready.mjs decides before whether it can run. Started without what it needs it fails, because then nothing was looked at.
    It prints addresses and what is wrong with a page, never a password, a name or a value from a page: everybody can read the log. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
+import { APPLICATION, LIBRARY, report } from './report.mjs';
 
 const { STAGING_URL: url = 'https://staging.lozema.com', STAGING_WEB_USER: username = '', STAGING_WEB_PASSWORD: password = '', STAGING_QUICK_PASSWORD: quick = '' } = process.env;
-const [, , commit] = process.argv;
-if (!password && url.startsWith('https:')) {
-  console.log('Not checked: the secrets STAGING_WEB_USER and STAGING_WEB_PASSWORD are not set. See docs/development/staging.md.');
-  process.exit(0);
+const [, , part, lang] = process.argv;
+if (!['library', 'application'].includes(part) || !['ar', 'en'].includes(lang)) throw new Error('Use: node tests/staging/pages.mjs library|application ar|en');
+const what = `${part === 'library' ? LIBRARY : APPLICATION}, ${lang === 'ar' ? 'Arabic' : 'English'}`;
+if ((!password && url.startsWith('https:')) || (part === 'application' && !quick)) {
+  report(what, 'NOT VERIFIED', 'the secrets are not set, so nothing was opened. See docs/development/staging.md.');
+  process.exit(1);
 }
 
+/** How many pages are open at once. The server is small and people use it meanwhile. */
+const AT_ONCE = 4;
 const browser = await launch();
-const context = await browser.newContext({ baseURL: url, locale: 'ar', viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', ...(password && { httpCredentials: { username, password, origin: new URL(url).origin } }) });
-let failed = 0, passed = 0;
-const say = (at, faults) => { if (faults.length) { failed++; console.log(`FAIL ${at}: ${[...new Set(faults)].join('; ')}`); } else passed++; };
+const context = await browser.newContext({
+  baseURL: url, locale: lang, viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce',
+  // One answer in this language. The choice of the account stays as it is, see SavedLanguage.cs.
+  extraHTTPHeaders: { 'Lozema-Language-Once': lang },
+  ...(password && { httpCredentials: { username, password, origin: new URL(url).origin } }),
+});
+const failed = [], unseen = [];
+let passed = 0;
+const say = (at, faults) => { if (faults.length) { failed.push(at); console.log(`FAIL ${at}: ${[...new Set(faults)].join('; ')}`); } else passed++; };
 
 /** Opens an address and says what is wrong with it. Words of a page never get into the log, so an error of a script is only counted. */
-async function visit(address, look = async () => []) {
+async function visit(address, look) {
   const page = await context.newPage(), faults = [];
   page.on('pageerror', () => faults.push('an error in a script'));
   page.on('response', response => { if (response.status() >= 400 && response.url().startsWith(url)) faults.push(`${response.status()} for ${new URL(response.url()).pathname}`); });
   try {
     const answer = await page.goto(address, { waitUntil: 'load', timeout: 30_000 });
+    // A record that this database does not hold, or a page that the account may not open, was not looked at. That is neither good nor a fault of the page.
+    if (answer.status() === 403 || (answer.status() === 404 && /\/\d+(\/|$)/.test(address))) {
+      unseen.push(address);
+      console.log(`NOT VERIFIED ${address}: ${answer.status() === 403 ? 'the account may not open it' : 'staging does not hold this record'}`);
+      return;
+    }
     if (answer.status() === 200) {
       await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+      const shown = await page.evaluate(() => ({ lang: document.documentElement.lang, direction: getComputedStyle(document.documentElement).direction, isWide: document.documentElement.scrollWidth > innerWidth }));
+      if (shown.lang !== lang) faults.push(`its language is ${shown.lang}`);
+      if (shown.direction !== (lang === 'ar' ? 'rtl' : 'ltr')) faults.push(`runs ${shown.direction}`);
+      if (shown.isWide) faults.push('wider than the window');
       faults.push(...await look(page));
-      if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) faults.push('wider than the window');
     }
   } catch (error) {
     faults.push(error.name);
+  } finally {
+    await page.close();
   }
-  await page.close();
-  return faults;
+  say(address, faults);
 }
 
-const isDrawn = async page => (await page.locator('main h1').count() ? [] : ['no main heading']);
-let isOther = false;
-say('/account/sign-in', await visit('/account/sign-in', async page => {
-  isOther = Boolean(commit) && !(await page.content()).includes(commit.slice(0, 12));
-  return [];
-}));
-if (isOther && !failed) {
-  console.log('Not checked: a newer commit is running already, and its own run looks at it.');
-  await browser.close();
-  process.exit(0);
+async function visitAll(addresses, look) {
+  const left = [...addresses];
+  await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    while (left.length) {
+      const address = left.shift();
+      await visit(address, page => look(page, address));
+    }
+  }));
 }
+const isDrawn = async page => (await page.getByRole('main').getByRole('heading', { level: 1 }).count() ? [] : ['no main heading']);
 
-/* The library: every page that this commit built, in both languages, with a component that is really drawn. */
-const site = await context.request.get('/library/pages.json').then(answer => (answer.ok() ? answer.json() : null));
-const built = path.join(ROOT, 'docs/library/dist/site/pages.json');
-const wanted = fs.existsSync(built) ? JSON.parse(fs.readFileSync(built, 'utf8')).pages.map(page => page.name) : [];
-if (!site) say('/library/pages.json', ['does not answer']);
-const names = site?.pages.map(page => page.name) ?? [];
-say('pages of the library', wanted.filter(name => !names.includes(name)).map(name => `${name} is missing`));
-for (const lang of ['ar', 'en']) {
-  for (const name of names) say(`/library/${lang}/${name}.html`, await visit(`/library/${lang}/${name}.html`, async page => {
+if (part === 'library') {
+  /* Every page that this commit built, so a page that did not reach the server is found too. The page of a component must really draw it. */
+  const site = path.join(ROOT, 'docs/library/dist/site');
+  const components = new Set(JSON.parse(fs.readFileSync(path.join(site, 'pages.json'), 'utf8')).pages.map(page => `/library/${lang}/${page.name}.html`));
+  const built = fs.globSync(`${lang}/**/*.html`, { cwd: site }).map(file => file.split(path.sep).join('/')).filter(file => !file.startsWith(`${lang}/stage/`)).map(file => `/library/${file}`);
+  if (!built.length || [...components].some(address => !built.includes(address))) throw new Error('Build the library first: pnpm build --web');
+  await visitAll(built.toSorted(), async (page, address) => {
+    if (!components.has(address)) return [];
     const drawn = page.locator('.site-live > *, .site-live-frame, .site-stage > *').first();
     await drawn.waitFor({ state: 'attached', timeout: 10_000 }).catch(() => {});
-    const direction = await page.evaluate(() => getComputedStyle(document.documentElement).direction);
-    return [...await isDrawn(page), ...(await drawn.count() ? [] : ['no example']), ...(direction === (lang === 'ar' ? 'rtl' : 'ltr') ? [] : [`runs ${direction}`])];
-  }));
-  for (const page of ['index', 'theme-editor', 'coverage']) say(`/library/${lang}/${page}.html`, await visit(`/library/${lang}/${page}.html`));
-}
-console.log(`Library: ${names.length} components in two languages`);
-
-/* The application: every address with a link in the map of staging. */
-if (quick) {
+    return [...await isDrawn(page), ...(await drawn.count() ? [] : ['no example'])];
+  });
+} else {
+  /* Every address with a link in the map of staging. */
   const page = await context.newPage();
   await page.goto('/account/sign-in');
   await page.fill('#username', 'admin');
@@ -81,10 +95,12 @@ if (quick) {
   say('signing in as admin', isIn ? [] : ['refused']);
   const map = fs.readFileSync(path.join(ROOT, 'docs/STAGING-MAP.md'), 'utf8');
   const addresses = [...new Set([...map.matchAll(/^\| [^|]+ \| \[(\/[^\]]*)\]\(/gm)].map(([, address]) => address))].filter(address => !address.startsWith('/account/sign'));
-  if (isIn) for (const address of addresses) say(address, await visit(address, isDrawn));
-  console.log(`Application: ${isIn ? addresses.length : 0} pages`);
-} else console.log('Application not checked: the secret STAGING_QUICK_PASSWORD is not set.');
+  if (isIn) await visitAll(addresses, isDrawn);
+}
 
 await browser.close();
-console.log(`${passed} checks passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+const list = addresses => `${addresses.slice(0, 10).join(', ')}${addresses.length > 10 ? ' and more, see the log' : ''}`;
+if (failed.length) report(what, 'FAILED', `${failed.length} of ${failed.length + passed + unseen.length}: ${list(failed)}`);
+else report(what, 'VERIFIED', `${passed} checks passed, 0 failed`);
+if (unseen.length) report(what, 'NOT VERIFIED', `${unseen.length} pages, because staging does not hold the record or the account may not open it: ${list(unseen)}`);
+process.exitCode = failed.length ? 1 : 0;
