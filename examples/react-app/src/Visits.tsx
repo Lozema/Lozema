@@ -19,7 +19,7 @@ export function Visits({ language }: { language: Language }) {
   /* The component only asks. What is allowed is decided here, or by your server. */
   const move = ({ event, start, end, row }: SchedulerChange) => {
     const isTaken = visits.some(one => one.id !== event.id && one.row === row && Date.parse(one.start) < Date.parse(end) && Date.parse(start) < Date.parse(one.end));
-    if (isTaken) showToast({ kind: 'error', text: t('هذا الوقت محجوز', 'This time is taken') });
+    if (isTaken) showToast(t('هذا الوقت محجوز', 'This time is taken'), { tone: 'danger' });
     else setVisits(visits.map(one => (one.id === event.id ? { ...one, start, end, row } : one)));
   };
 

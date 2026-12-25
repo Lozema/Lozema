@@ -44,7 +44,7 @@ export function GanttChart({ label, tasks, onChange, scale = 'weeks', onScaleCha
   const { weekStart = 0, now, timeZone } = useDateSettings();
   const [present] = useState(() => new Date().toISOString());
   const today = fromMoment(now ?? present, timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone).date;
-  const box = useRef<HTMLElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   const [active, setActive] = useState<string>();
   const [wish, setWish] = useState<GanttChange | null>(null);
@@ -153,7 +153,7 @@ export function GanttChart({ label, tasks, onChange, scale = 'weeks', onScaleCha
         <h2 id={id}>{label}</h2>
         {onScaleChange ? <SegmentedControl label={words.scale} value={scale} onChange={onScaleChange} items={SCALES.map(value => ({ value, text: words[value] }))} /> : null}
       </div>
-      <section ref={box} className={classes('lz-gantt-box', wish !== null && 'lz-plan-busy')} aria-labelledby={id} style={{ '--lz-width': `${total}px` }}>
+      <div ref={box} className={classes('lz-gantt-box', wish !== null && 'lz-plan-busy')} style={{ '--lz-width': `${total}px` }}>
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- the pattern for rows with levels: a table whose rows open */}
         <table role="treegrid" aria-labelledby={id} aria-readonly={!canMove}>
           <thead>
@@ -209,7 +209,7 @@ export function GanttChart({ label, tasks, onChange, scale = 'weeks', onScaleCha
             {links.map(({ key, isWrong, path }) => <path key={key} d={path} className={classes(isWrong && 'lz-gantt-late')} markerEnd={`url(#${id}-${isWrong ? 'late' : 'next'})`} />)}
           </svg>
         </div>
-      </section>
+      </div>
     </section>
   );
 }

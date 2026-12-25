@@ -325,6 +325,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a new icon with six dots, which most people know from dragging.
 - **Pull request:** 227
 
+### 43. The scheduler and the Gantt chart
+
+![Arabic](review/43-planning-ar.png) ![A week, and a task that starts too early](review/43-planning-en.png) ![On a phone](review/43-planning-phone-ar.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/library/ar/index.html, in the group "Scheduling and planning". The pages are `Scheduler` and `GanttChart`.
+- **Question:** is it right that the Gantt chart becomes a list with dates on a phone, while the scheduler keeps its hours and scrolls sideways?
+- **Built meanwhile:** exactly that. In both, a button opens the ways to move without dragging. In the Gantt chart it shows the approved calendar icon.
+- **Other way:** the Gantt chart keeps its time on a phone too and scrolls sideways, with narrower names.
+- **Pull request:** follows 227
+
 ## Decided
 
 No entry yet.

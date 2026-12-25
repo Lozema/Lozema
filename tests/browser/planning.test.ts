@@ -220,12 +220,15 @@ afterAll(async () => {
     const page = await open('GanttChart', { viewport: { width: 1200, height: 900 } });
     const lease = (await page.locator('[data-bar=lease]').boundingBox())!;
     const next = (await page.locator('[data-bar=paint]').boundingBox())!;
-    const drawn = (await page.locator('.lz-gantt-marks > svg > path').first().boundingBox())!;
-    const [start, end] = lang === 'ar' ? [lease.x, next.x + next.width] : [lease.x + lease.width, next.x];
-    within(Math.abs((lang === 'ar' ? drawn.x + drawn.width : drawn.x) - start)).toBeLessThan(3);
-    within(Math.abs((lang === 'ar' ? drawn.x : drawn.x + drawn.width) - end)).toBeLessThan(3);
-    within(Math.abs(drawn.y - (lease.y + lease.height / 2))).toBeLessThan(3);
-    within(Math.abs(drawn.y + drawn.height - (next.y + next.height / 2))).toBeLessThan(3);
+    /* Both ends of the line itself. Its box would also hold the head of the arrow. */
+    const [first, last] = await page.locator('.lz-gantt-marks > svg > path').first().evaluate((arrow: SVGPathElement) => [0, arrow.getTotalLength()].map(at => {
+      const { x, y } = arrow.getPointAtLength(at).matrixTransform(arrow.getScreenCTM()!);
+      return { x, y };
+    }));
+    within(Math.abs(first!.x - (lang === 'ar' ? lease.x : lease.x + lease.width))).toBeLessThan(1.5);
+    within(Math.abs(last!.x - (lang === 'ar' ? next.x + next.width : next.x))).toBeLessThan(1.5);
+    within(Math.abs(first!.y - (lease.y + lease.height / 2))).toBeLessThan(1.5);
+    within(Math.abs(last!.y - (next.y + next.height / 2))).toBeLessThan(1.5);
     await page.close();
   });
 
