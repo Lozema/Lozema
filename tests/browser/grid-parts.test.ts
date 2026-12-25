@@ -415,6 +415,24 @@ both('one title over several columns, %s', lang => {
 });
 
 describe.concurrent('rows of a list that is scrolled', () => {
+  test('fill the box again in the same moment when its height changes, as it does with the theme', async ({ expect: is }) => {
+    /* The framework measures a moment later. Until then a strip without rows stood at the lower edge. */
+    const { page } = await open();
+    const gaps = await page.evaluate(async () => {
+      const [box, rows] = ['.slick-container', '.slick-viewport.sg-main.sg-body'].map(one => document.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement];
+      const gap = () => Math.round(rows.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom);
+      const found = [gap()];
+      for (const height of [560, 480]) {
+        document.querySelector<HTMLElement>('[data-at="grid"]')!.style.blockSize = `${height}px`;
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        found.push(gap());
+      }
+      return found;
+    });
+    is(gaps).toEqual([gaps[0], gaps[0], gaps[0]]);
+  });
+
   test('stand in the page as they are seen, and the focus stays where it is', async ({ expect: is }) => {
     const { page } = await open({ keys: true });
     await get(page, 'parts.readInOrder(list)');

@@ -15,11 +15,13 @@ export function adaptGrid(grid: Grid): void {
   /* Otherwise the grid draws the rows 50 ms after a fast scroll, and the reader sees an empty table until then. */
   grid.setOptions({ forceSyncScrolling: true });
   const undo = [followRowHeight(grid), describeGrid(grid), printAllRows(grid), drawRowsOnce(grid), keepLastRow(grid), keepScrolling(grid)];
-  /* A filter can enter the head after the first drawing. Without another measuring the rows reach over the lower edge then, until the window changes. */
-  const heads = new ResizeObserver(() => grid.resizeCanvas());
-  for (const head of grid.getContainerNode().querySelectorAll('.slick-header')) heads.observe(head);
+  /* A filter can enter the head after the first drawing. Without another measuring the rows reach over the lower edge then, until the window changes.
+     The box itself changes with the theme, and the framework measures it again only a moment later: until then a strip without rows stood at the lower edge. */
+  const sizes = new ResizeObserver(() => grid.resizeCanvas());
+  const box = grid.getContainerNode();
+  for (const part of [box, ...box.querySelectorAll('.slick-header')]) sizes.observe(part);
   grid.onBeforeDestroy.subscribe(() => {
-    heads.disconnect();
+    sizes.disconnect();
     for (const step of undo) step();
   });
 }
