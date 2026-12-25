@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, test } from 'vitest';
 import { engine, launch } from '../lib/browser.mjs';
+import { allThemes } from '../lib/stage';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
@@ -35,7 +36,7 @@ afterAll(async () => {
 
   test('the comparison counts and marks what differs, also for those who listen', async ({ expect: within }) => {
     const page = await open('ComparisonViewer');
-    within(await page.locator('.lz-compare output').textContent()).toBe(t('3 فروق', '3 differences'));
+    within(await page.locator('.lz-compare-head > output').textContent()).toBe(t('3 فروق', '3 differences'));
     const row = page.getByRole('row', { name: new RegExp(t('أيام التسليم', 'Days to deliver')) });
     within(await row.getByRole('cell').allTextContents()).toEqual(['5', t('مختلف: 12', 'Differs: 12')]);
     const only = page.getByRole('switch', { name: t('الفروق فقط', 'Only what differs') });
@@ -72,12 +73,8 @@ afterAll(async () => {
 
   test('every number can be read on its tone, and neighboring tones differ, in every theme', async ({ expect: within }) => {
     const page = await open('Heatmap');
-    const themes = ['haly', 'haly-red', 'haly-white', 'haly-blue-classic', 'azure-classic', 'azure-accessible', 'contrast'];
     const found: string[] = [];
-    for (const theme of await page.evaluate(async known => {
-      const all = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).map(rule => (rule as CSSStyleRule).selectorText ?? '').join(' ');
-      return [...new Set([...all.matchAll(/data-lz-theme="?([a-z-]+)"?/g)].map(one => one[1]!).concat(known.filter(one => all.includes(one))))];
-    }, themes)) {
+    for (const theme of allThemes) {
       const { ratios, steps } = await page.evaluate(one => {
         document.documentElement.dataset.lzTheme = one;
         const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
@@ -167,15 +164,23 @@ afterAll(async () => {
 
   /* Only this engine can send real touches. */
   test.skipIf(engine !== 'chromium')('a finger that rests drags, one that moves at once scrolls', async ({ expect: within }) => {
-    const page = await open('Arrange', { hasTouch: true, viewport: { width: 390, height: 800 } });
-    const touch = await page.context().newCDPSession(page);
-    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-    const box = (await page.locator('[data-item=sales] > div').boundingBox())!;
-    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-    await send('touchStart', x, y);
-    await send('touchMove', x, y + 70);
-    await send('touchEnd');
-    within(await order(page)).toBe('sales stock late team');
+    /* Each on a page of its own: after a swipe the page glides on, and then the browser keeps the next touch for itself. */
+    const begin = async () => {
+      const page = await open('Arrange', { hasTouch: true, viewport: { width: 390, height: 800 } });
+      const touch = await page.context().newCDPSession(page);
+      const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      const box = (await page.locator('[data-item=sales] > div').boundingBox())!;
+      return { page, send, x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const swipe = await begin();
+    await swipe.send('touchStart', swipe.x, swipe.y);
+    await swipe.send('touchMove', swipe.x, swipe.y + 70);
+    await swipe.page.waitForTimeout(500);
+    within(await swipe.page.locator('.lz-arrange-ghost').count()).toBe(0);
+    await swipe.send('touchEnd');
+    within(await order(swipe.page)).toBe('sales stock late team');
+    await swipe.page.close();
+    const { page, send, x, y } = await begin();
     await send('touchStart', x, y);
     await page.locator('.lz-arrange-ghost').waitFor();
     const last = (await page.locator('[data-item=team]').boundingBox())!;

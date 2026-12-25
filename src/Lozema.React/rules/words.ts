@@ -4,16 +4,16 @@ import { useReader } from '../index';
 /* `#` stands for a number, a name or a day, `$` for a second one. */
 const words = {
   ar: {
-    when: 'عندما', chooseEvent: 'اختر الحدث', if: 'إذا', then: 'نفّذ', always: 'تعمل القاعدة في كل مرة. أضف شرطًا لتقييدها.', chooseFirst: 'اختر الحدث أولًا، ثم تظهر شروطه.', noFields: 'لا شروط لهذا الحدث.',
+    when: 'عندما', chooseEvent: 'اختر الحدث', if: 'إذا', conditions: 'شروط القاعدة', match: 'يجب أن يتحقق', thenDo: 'نفّذ', always: 'تعمل القاعدة في كل مرة. أضف شرطًا لتقييدها.', chooseFirst: 'اختر الحدث أولًا، ثم تظهر شروطه.', noFields: 'لا شروط لهذا الحدث.',
     step: 'الإجراء #', chooseStep: 'اختر الإجراء', addStep: 'إضافة إجراء', removeStep: 'حذف الإجراء #', stepUp: 'نقل الإجراء # إلى أعلى', stepDown: 'نقل الإجراء # إلى أسفل', noSteps: 'لا إجراءات بعد. أضف ما يجب أن يحدث.', stepMoved: 'الإجراء الآن رقم # من $',
     eventMissing: 'اختر الحدث الذي يبدأ القاعدة.', stepsMissing: 'أضف إجراءً واحدًا على الأقل.', stepMissing: 'اختر الإجراء.', valueMissing: 'هذه الخانة مطلوبة.', choose: 'اختر',
     every: 'كل', unit: 'الوحدة', day: 'يوم', week: 'أسبوع', month: 'شهر', year: 'سنة', on: 'في أيام', start: 'يبدأ', monthly: 'في الشهر', ends: 'ينتهي', never: 'لا ينتهي', until: 'في تاريخ', times: 'بعد عدد مرات', untilDay: 'آخر يوم', timesCount: 'عدد المرات', next: 'المواعيد القادمة', noNext: 'لا مواعيد في هذه القاعدة.',
-    onDate: 'يوم # من الشهر', nth: '# $ من الشهر', n1: 'أول', n2: 'ثاني', n3: 'ثالث', n4: 'رابع', nLast: 'آخر',
+    onDate: 'يوم # من الشهر', nth: '$ # من الشهر', n1: 'الأول', n2: 'الثاني', n3: 'الثالث', n4: 'الرابع', nLast: 'الأخير',
     dayMissing: 'اختر يومًا واحدًا على الأقل.', startMissing: 'اختر يوم البداية.', untilMissing: 'اختر آخر يوم.', untilEarly: 'آخر يوم قبل البداية.', everyWrong: 'اكتب عددًا من 1 إلى 999.', timesWrong: 'اكتب عدد المرات.',
     inDays: '#، $', dateIn: '#، في $', upTo: '#، حتى $', count: '#، $', monthDays: 'الأشهر الأقصر تأخذ آخر يوم فيها.',
   },
   en: {
-    when: 'When', chooseEvent: 'Choose an event', if: 'If', then: 'Then', always: 'The rule runs every time. Add a condition to narrow it.', chooseFirst: 'Choose the event first. Its conditions show then.', noFields: 'This event has no conditions.',
+    when: 'When', chooseEvent: 'Choose an event', if: 'If', conditions: 'Conditions of the rule', match: 'It must meet', thenDo: 'Then', always: 'The rule runs every time. Add a condition to narrow it.', chooseFirst: 'Choose the event first. Its conditions show then.', noFields: 'This event has no conditions.',
     step: 'Action #', chooseStep: 'Choose an action', addStep: 'Add an action', removeStep: 'Remove action #', stepUp: 'Move action # up', stepDown: 'Move action # down', noSteps: 'No actions yet. Add what should happen.', stepMoved: 'The action is now number # of $',
     eventMissing: 'Choose the event that starts the rule.', stepsMissing: 'Add at least one action.', stepMissing: 'Choose the action.', valueMissing: 'This is required.', choose: 'Choose',
     every: 'Every', unit: 'Unit', day: 'Day', week: 'Week', month: 'Month', year: 'Year', on: 'On', start: 'Starts', monthly: 'In the month', ends: 'Ends', never: 'Never', until: 'On a date', times: 'After a number of times', untilDay: 'Last day', timesCount: 'Number of times', next: 'Next dates', noNext: 'This rule gives no dates.',

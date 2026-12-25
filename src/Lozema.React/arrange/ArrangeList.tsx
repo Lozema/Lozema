@@ -76,7 +76,7 @@ export function Arrange({ label, items, onChange, layout = 'list', disabled = fa
   });
   const isEmpty = items.length === 0;
   useEffect(() => {
-    if (disabled || !list.current) return undefined;
+    if (disabled || isEmpty || !list.current) return undefined;
     return dragItems(list.current, {
       mayDrag: id => !now.current.items.find(item => item.id === id)?.fixed,
       onStart: id => setDrag({ id, at: now.current.items.findIndex(item => item.id === id) }),

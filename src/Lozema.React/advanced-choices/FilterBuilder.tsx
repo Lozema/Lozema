@@ -11,6 +11,8 @@ export interface FilterBuilderProps {
   onChange: (value: FilterGroup) => void;
   /** Marks conditions without a value. Turn it on when the person asks for the result and `isFilterComplete` says no. */
   showProblems?: boolean | undefined;
+  /** Other words where the conditions choose no records: the name of all conditions, what stands before "all" and "any", and what is said without conditions. */
+  texts?: { filter?: string; match?: string; none?: string } | undefined;
 }
 
 interface RowProps {
@@ -82,8 +84,8 @@ interface GroupProps extends FilterBuilderProps {
   onRemove?: (() => void) | undefined;
 }
 
-function Group({ fields, value, onChange, showProblems = false, prefix, onRemove }: GroupProps) {
-  const words = useWords();
+function Group({ fields, value, onChange, showProblems = false, texts, prefix, onRemove }: GroupProps) {
+  const words = { ...useWords(), ...texts };
   const reader = useReader();
   const box = useRef<HTMLFieldSetElement>(null);
   const focusAfter = useRef<number | null>(null);
@@ -127,7 +129,7 @@ function Group({ fields, value, onChange, showProblems = false, prefix, onRemove
             // oxlint-disable-next-line react/no-array-index-key -- see above
             <li key={at}>
               {isGroup(rule) ? (
-                <Group fields={fields} value={rule} prefix={`${numberOf(at)}.`} showProblems={showProblems} onChange={next => replace(at, next)} onRemove={() => remove(at)} />
+                <Group fields={fields} value={rule} prefix={`${numberOf(at)}.`} showProblems={showProblems} texts={texts} onChange={next => replace(at, next)} onRemove={() => remove(at)} />
               ) : (
                 <ConditionRow fields={fields} condition={rule} number={numberOf(at)} hasProblem={showProblems && !isConditionComplete(rule)} onChange={next => replace(at, next)} onRemove={() => remove(at)} />
               )}

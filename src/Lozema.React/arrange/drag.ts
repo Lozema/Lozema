@@ -131,6 +131,10 @@ export function dragItems(list: HTMLElement, { mayDrag, onStart, onOver, onEnd }
     event.stopPropagation();
     stop(false);
   }, { ...listen, capture: true });
+  /* While the page still glides from the last swipe the browser keeps every touch for itself, and would take the item back at the first move. */
+  list.addEventListener('touchstart', event => {
+    if (!event.cancelable) stop(false);
+  }, { ...listen, passive: false });
   /* Without these the browser scrolls under the item, drags a picture itself, opens its own menu or chooses text. */
   list.addEventListener('touchmove', event => {
     if (held?.ghost) event.preventDefault();

@@ -25,7 +25,7 @@
   max-inline-size: 100%;
   aspect-ratio: 1;
   padding: var(--lozema-space-3);
-  border: 1px dashed var(--lozema-border-control);
+  border: var(--lozema-border-width) dashed var(--lozema-border-control);
   border-radius: var(--lozema-radius-sm);
   text-align: center;
 }

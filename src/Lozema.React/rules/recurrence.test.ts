@@ -44,6 +44,7 @@ test('the rule in words', () => {
   expect(describeRecurrence(rule({ unit: 'week', every: 2, weekdays: [0, 2], until: '2027-12-31' }), { language: 'en' })).toBe('Every 2 weeks on Sunday and Tuesday, until 31/12/2027');
   expect(describeRecurrence(rule({ unit: 'week', every: 2, weekdays: [0, 2] }), { language: 'ar' })).toBe('كل أسبوعين، الأحد والثلاثاء');
   expect(describeRecurrence(rule({ unit: 'month', monthly: 'weekday', times: 3 }), { language: 'en' })).toBe('Every month on the fourth Tuesday of the month, 3 times');
+  expect(describeRecurrence(rule({ unit: 'month', monthly: 'weekday' }), { language: 'ar' })).toBe('كل شهر، في الثلاثاء الرابع من الشهر');
   expect(describeRecurrence(rule({ unit: 'month' }), { language: 'ar' })).toBe('كل شهر، في يوم 22 من الشهر');
 });
 

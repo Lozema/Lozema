@@ -49,8 +49,12 @@
 }
 .lz-automation-step {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--lozema-space-1);
+}
+/* Beside the field, below its name, also when a message stands under it. */
+.lz-automation-step > .lz-btn {
+  margin-block-start: calc(var(--lozema-space-6) + var(--lozema-space-1));
 }
 .lz-automation-step > .lz-field {
   flex: 1 1 auto;

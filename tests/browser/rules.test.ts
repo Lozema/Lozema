@@ -42,12 +42,12 @@ afterAll(async () => {
     await first.and(page.locator(':focus')).waitFor();
     /* There is only one action to choose, so it stands there already, with what it has to know. */
     within(await first.inputValue()).toBe('notify');
-    await page.getByRole('textbox', { name: t('من', 'Whom') }).fill('Sara');
+    await page.getByRole('textbox', { name: t('الشخص', 'Person') }).fill('Sara');
     await add.click();
     await page.getByRole('combobox', { name: t('الإجراء 2', 'Action 2') }).and(page.locator(':focus')).waitFor();
     await page.getByRole('button', { name: t('نقل الإجراء 2 إلى أعلى', 'Move action 2 up') }).click();
     await page.getByText(t('الإجراء الآن رقم 1 من 2', 'The action is now number 1 of 2')).first().waitFor({ state: 'attached' });
-    const names = page.getByRole('textbox', { name: t('من', 'Whom') });
+    const names = page.getByRole('textbox', { name: t('الشخص', 'Person') });
     within([await names.nth(0).inputValue(), await names.nth(1).inputValue()]).toEqual(['', 'Sara']);
     /* The button up is off at the top, so the choice of the action has the focus. */
     await first.and(page.locator(':focus')).waitFor();
@@ -96,7 +96,7 @@ afterAll(async () => {
     await page.getByText(t('اختر يومًا واحدًا على الأقل.', 'Choose at least one day.')).waitFor();
     within(await days()).toEqual([]);
     await page.getByRole('combobox', { name: t('الوحدة', 'Unit') }).selectOption('month');
-    await page.getByRole('radio', { name: t('آخر الأحد من الشهر', 'the last Sunday of the month') }).check();
+    await page.getByRole('radio', { name: t('الأحد الرابع من الشهر', 'the fourth Sunday of the month') }).check();
     await page.getByRole('combobox', { name: t('ينتهي', 'Ends') }).selectOption('times');
     const times = page.getByRole('textbox', { name: t('عدد المرات', 'Number of times') });
     await times.fill('2');

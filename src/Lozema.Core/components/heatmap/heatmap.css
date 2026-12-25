@@ -20,7 +20,7 @@
 .lz-heat th {
   padding: var(--lozema-space-1);
   color: var(--lozema-text-secondary);
-  font-weight: var(--lozema-weight-regular);
+  font-weight: var(--lozema-body-weight);
   text-align: center;
   white-space: nowrap;
 }
@@ -42,20 +42,20 @@
   color: var(--lozema-text-muted);
 }
 .lz-heat-1 {
-  background: color-mix(in oklab, var(--lozema-accent) 6%, var(--lozema-bg-surface));
+  background: color-mix(in oklab, var(--lozema-action-bg) 6%, var(--lozema-bg-surface));
 }
 .lz-heat-2 {
-  background: color-mix(in oklab, var(--lozema-accent) 16%, var(--lozema-bg-surface));
+  background: color-mix(in oklab, var(--lozema-action-bg) 16%, var(--lozema-bg-surface));
 }
 .lz-heat-3 {
-  background: color-mix(in oklab, var(--lozema-accent) 28%, var(--lozema-bg-surface));
+  background: color-mix(in oklab, var(--lozema-action-bg) 28%, var(--lozema-bg-surface));
 }
 .lz-heat-4 {
-  background: color-mix(in oklab, var(--lozema-accent) 42%, var(--lozema-bg-surface));
+  background: color-mix(in oklab, var(--lozema-action-bg) 42%, var(--lozema-bg-surface));
 }
 .lz-heat-5 {
-  background: var(--lozema-accent);
-  color: var(--lozema-on-accent);
+  background: var(--lozema-action-bg);
+  color: var(--lozema-text-on-action);
 }
 .lz-heat-scale {
   display: flex;
@@ -79,6 +79,6 @@
 @media (forced-colors: active) {
   /* The numbers and their borders stay. */
   .lz-heat td {
-    border: 1px solid;
+    border: var(--lozema-border-width) solid;
   }
 }

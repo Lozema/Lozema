@@ -62,7 +62,7 @@ export function RuleBuilder({ events, actions, value, onChange, showProblems = f
   };
   const part = (name: 'when' | 'if' | 'then', content: ReactNode) => (
     <section className={`lz-automation-part lz-automation-${name}`} aria-labelledby={`${id}-${name}`}>
-      <strong id={`${id}-${name}`}>{words[name]}</strong>
+      <strong id={`${id}-${name}`}>{name === 'then' ? words.thenDo : words[name]}</strong>
       <div>{content}</div>
     </section>
   );
@@ -74,10 +74,7 @@ export function RuleBuilder({ events, actions, value, onChange, showProblems = f
         </Field>
       ))}
       {part('if', event === null ? <p className="lz-muted">{words.chooseFirst}</p> : !fields.length ? <p className="lz-muted">{words.noFields}</p> : (
-        <>
-          {conditions.rules.length ? null : <p className="lz-muted">{words.always}</p>}
-          <FilterBuilder fields={fields} value={conditions} showProblems={showProblems} onChange={next => onChange({ ...value, conditions: next })} />
-        </>
+        <FilterBuilder fields={fields} value={conditions} showProblems={showProblems} texts={{ filter: words.conditions, match: words.match, none: words.always }} onChange={next => onChange({ ...value, conditions: next })} />
       ))}
       {part('then', (
         <>

@@ -19,9 +19,9 @@ export const nearest = (slots: readonly Box[], at: Box): number => {
 
 /** Where an item goes that wants to stand at `to`: things that stay in place are passed over. Null when there is no such place. */
 export const freePlace = (isFixed: readonly boolean[], from: number, to: number): number | null => {
-  const step = Math.sign(to - from);
-  for (let at = to; step && at >= 0 && at < isFixed.length; at += step) if (!isFixed[at]) return at;
-  return null;
+  if (to === from || to < 0) return null;
+  const at = to > from ? isFixed.indexOf(false, to) : isFixed.lastIndexOf(false, to);
+  return at < 0 ? null : at;
 };
 
 /** The new order with everything that is fixed in its old place. */

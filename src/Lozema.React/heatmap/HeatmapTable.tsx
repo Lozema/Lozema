@@ -6,8 +6,8 @@ import { classes } from '../shared/styles';
 import { LEVELS, levelOf, scaleOf, startOf } from './scale';
 
 const words = {
-  ar: { less: 'أقل', more: 'أكثر', none: 'لا بيانات', scale: 'التدرج: من # إلى $' },
-  en: { less: 'Less', more: 'More', none: 'No data', scale: 'Scale: from # to $' },
+  ar: { less: 'أقل', more: 'أكثر', none: 'لا بيانات', row: 'الصف', scale: 'التدرج: من # إلى $' },
+  en: { less: 'Less', more: 'More', none: 'No data', row: 'Row', scale: 'Scale: from # to $' },
 } satisfies Record<Language, Record<string, string>>;
 
 export interface HeatmapLine {
@@ -50,7 +50,7 @@ export function Heatmap({ title, rows, columns, values, format, numbers = true, 
         <table>
           <thead>
             <tr>
-              <td />
+              <th scope="col"><span className="lz-sr">{own.row}</span></th>
               {columns.map(column => <th key={column.id} scope="col">{column.text}</th>)}
             </tr>
           </thead>

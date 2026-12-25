@@ -797,15 +797,15 @@ export const AddressRead: Sample = ({ t }) => <L.Field group label={t('عنوا�
 
 export const RuleEmpty: Sample = ({ t }) => {
   const [rule, setRule] = useState<Rules.Rule>(Rules.emptyRule);
-  return <Rules.RuleBuilder value={rule} onChange={setRule} events={[{ id: 'low', text: t('قلّ مخزون منتج', 'stock of a product is low'), fields: [{ name: 'Quantity', text: t('الكمية', 'Quantity'), type: 'number' }] }]} actions={[{ id: 'notify', text: t('أبلغ شخصًا', 'tell a person'), inputs: [{ name: 'to', label: t('من', 'Whom'), type: 'text' }] }]} />;
+  return <Rules.RuleBuilder value={rule} onChange={setRule} events={[{ id: 'low', text: t('قلّ مخزون منتج', 'stock of a product is low'), fields: [{ name: 'Quantity', text: t('الكمية', 'Quantity'), type: 'number' }] }]} actions={[{ id: 'notify', text: t('أبلغ شخصًا', 'tell a person'), inputs: [{ name: 'to', label: t('الشخص', 'Person'), type: 'text' }] }]} />;
 };
 
 export const RuleWrong: Sample = ({ t }) => {
   const [rule, setRule] = useState<Rules.Rule>({ event: 'low', conditions: { match: 'all', rules: [] }, steps: [{ action: 'notify', values: {} }, { action: null, values: {} }] });
-  return <Rules.RuleBuilder showProblems value={rule} onChange={setRule} events={[{ id: 'low', text: t('قلّ مخزون منتج', 'stock of a product is low'), fields: [{ name: 'Quantity', text: t('الكمية', 'Quantity'), type: 'number' }] }]} actions={[{ id: 'notify', text: t('أبلغ شخصًا', 'tell a person'), inputs: [{ name: 'to', label: t('من', 'Whom'), type: 'text' }] }]} />;
+  return <Rules.RuleBuilder showProblems value={rule} onChange={setRule} events={[{ id: 'low', text: t('قلّ مخزون منتج', 'stock of a product is low'), fields: [{ name: 'Quantity', text: t('الكمية', 'Quantity'), type: 'number' }] }]} actions={[{ id: 'notify', text: t('أبلغ شخصًا', 'tell a person'), inputs: [{ name: 'to', label: t('الشخص', 'Person'), type: 'text' }] }]} />;
 };
 
-export const RuleOff: Sample = ({ t }) => <Rules.RuleBuilder disabled value={{ event: 'low', conditions: { match: 'all', rules: [{ field: 'Quantity', operator: 'less', value: 5 }] }, steps: [{ action: 'notify', values: { to: t('سارة', 'Sara') } }] }} onChange={nothing} events={[{ id: 'low', text: t('قلّ مخزون منتج', 'stock of a product is low'), fields: [{ name: 'Quantity', text: t('الكمية', 'Quantity'), type: 'number' }] }]} actions={[{ id: 'notify', text: t('أبلغ شخصًا', 'tell a person'), inputs: [{ name: 'to', label: t('من', 'Whom'), type: 'text' }] }]} />;
+export const RuleOff: Sample = ({ t }) => <Rules.RuleBuilder disabled value={{ event: 'low', conditions: { match: 'all', rules: [{ field: 'Quantity', operator: 'less', value: 5 }] }, steps: [{ action: 'notify', values: { to: t('سارة', 'Sara') } }] }} onChange={nothing} events={[{ id: 'low', text: t('قلّ مخزون منتج', 'stock of a product is low'), fields: [{ name: 'Quantity', text: t('الكمية', 'Quantity'), type: 'number' }] }]} actions={[{ id: 'notify', text: t('أبلغ شخصًا', 'tell a person'), inputs: [{ name: 'to', label: t('الشخص', 'Person'), type: 'text' }] }]} />;
 
 export const RecurrenceWrong: Sample = ({ t }) => {
   const [rule, setRule] = useState<Rules.Recurrence>({ start: '2026-12-27', every: 1, unit: 'week', weekdays: [], until: null });

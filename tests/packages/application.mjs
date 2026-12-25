@@ -68,11 +68,23 @@ export async function tryApplication(place) {
     await page.getByRole('button', { name: 'فتح: الرمز' }).click();
 
     await page.getByRole('textbox', { name: 'الباركود' }).fill('2001234567893');
-    await page.getByRole('combobox', { name: 'الوحدة' }).selectOption('g');
+    await page.locator('.lz-quantity').getByRole('combobox', { name: 'الوحدة' }).selectOption('g');
     await page.getByRole('textbox', { name: 'رقم المبنى' }).fill('٢٩٢٩');
     await page.getByRole('textbox', { name: 'رقم المبنى' }).press('Tab');
     const parcel = JSON.parse(await page.getByRole('region', { name: 'ما يُرسل إلى شركة الشحن' }).textContent());
     expect(parcel.barcode === '2001234567893' && parcel.weight.value === 1500 && parcel.to[0] === '2929', `the parcel is ${JSON.stringify(parcel)}`);
+
+    const plan = page.locator('section.lz-card', { has: page.getByRole('heading', { name: 'التخطيط', exact: true }) });
+    await plan.getByRole('button', { name: 'نقل: ساعات الذروة' }).press('Alt+ArrowDown');
+    await plan.getByRole('list', { name: 'أقسام الصفحة' }).getByRole('listitem').nth(1).filter({ hasText: 'ساعات الذروة' }).waitFor();
+    expect((await plan.locator('.lz-heat tbody tr').nth(1).getByRole('cell').allTextContents()).join(' ') === '9 38 35 61', 'the heatmap has other numbers');
+    await plan.getByRole('button', { name: 'مقارنة العرضين' }).click();
+    await page.getByRole('dialog').getByText('فرق واحد').waitFor();
+    await page.keyboard.press('Escape');
+    await plan.getByRole('button', { name: 'اعتماد القاعدة' }).click();
+    await plan.getByText('اختر الحدث الذي يبدأ القاعدة.').waitFor();
+    await plan.getByRole('spinbutton', { name: 'كل' }).or(plan.getByRole('textbox', { name: 'كل', exact: true })).fill('3');
+    await plan.getByText('FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=27').waitFor();
 
     await page.getByRole('radio', { name: 'English' }).check();
     await page.getByRole('heading', { name: 'All products' }).waitFor();

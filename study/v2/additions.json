@@ -171,8 +171,10 @@
    ]
   },
   "near": "LZ-FRM-09 builds the conditions only and is used for them",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/rules"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -216,8 +218,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/rules"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -377,8 +381,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/heatmap"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -399,8 +405,10 @@
    ]
   },
   "near": "LZ-LST-08 shows one value before and after",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/comparison"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -522,8 +530,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/arrange"
+  ],
   "references": [
    {
     "system": "DevExtreme",

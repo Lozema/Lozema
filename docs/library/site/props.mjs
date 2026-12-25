@@ -353,6 +353,7 @@ const own = {
   series: 'خمس على الأكثر. اجمع الباقي باسم «أخرى»، أو ارسم رسمًا ثانيًا.',
   shape: ['شكل ما سيأتي: قائمة أو سجل أو بطاقات.', 'The shape of what is coming: a list, a record or cards.'],
   showProblems: 'يعلّم الشروط التي بلا قيمة. فعّلها عندما يطلب المستخدم النتيجة وتقول `isFilterComplete` لا.',
+  'FilterBuilder.texts': 'كلمات أخرى حين لا تختار الشروط سجلات، كما في `RuleBuilder`: اسم الشروط، وما يسبق «كل» و«أي»، وما يُقال بلا شروط.',
   side: ['الجهة التي يظهر فيها التلميح، إذا اتسعت.', 'The side on which the tip shows, when there is room.'],
   'RecordPanel.side': 'ملخص قصير بجانب النموذج.',
   signInHref: 'صفحة الدخول. تُفتح في نافذة جديدة، فلا يضيع شيء من هذه الصفحة.',

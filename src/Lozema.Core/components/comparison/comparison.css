@@ -38,11 +38,11 @@
 }
 .lz-compare tbody th {
   color: var(--lozema-text-secondary);
-  font-weight: var(--lozema-weight-regular);
+  font-weight: var(--lozema-body-weight);
 }
 .lz-compare thead .lz-muted {
   display: block;
-  font-weight: var(--lozema-weight-regular);
+  font-weight: var(--lozema-body-weight);
 }
 /* The names of the fields stay while the records pass by. */
 .lz-compare tr > th:first-child:not([colspan]) {

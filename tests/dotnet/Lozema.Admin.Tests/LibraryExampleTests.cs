@@ -35,6 +35,7 @@ public class LibraryExampleTests
         { "ImageManager", "Pictures:MultipleImageUpload" },
         { "TimeRangePicker", "From:TimeSpan To:TimeSpan" },
         { "QuantityInput", "Weight:Decimal Unit:Enum" },
+        { "RecurrenceEditor", "Start:Date Every:Integer Unit:Enum Until:Date" },
         { "BarcodeInput", "Barcode:String" },
         { "AddressEditor", "Building:Masked Street:String District:String City:String PostalCode:Masked" },
         { "Field", "Price:Decimal Code:String" },

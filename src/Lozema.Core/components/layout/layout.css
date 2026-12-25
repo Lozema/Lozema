@@ -232,20 +232,20 @@
   /* A border and no background: the high contrast of Windows keeps it. */
   content: "";
   block-size: 100%;
-  border-inline-start: 1px solid var(--lozema-border-control);
+  border-inline-start: var(--lozema-border-width) solid var(--lozema-border-control);
 }
 .lz-split-vertical > .lz-split-bar > [role="separator"]::before {
   inline-size: 100%;
   block-size: 0;
-  border-block-start: 1px solid var(--lozema-border-control);
+  border-block-start: var(--lozema-border-width) solid var(--lozema-border-control);
   border-inline-start: 0;
 }
 .lz-split-bar:not(.lz-split-moving) > [role="separator"]:not([aria-disabled]):hover::before {
-  outline: 1px solid var(--lozema-border-control);
+  outline: var(--lozema-border-width) solid var(--lozema-border-control);
 }
 .lz-split-moving > [role="separator"]::before {
   border-color: var(--lozema-accent);
-  outline: 1px solid var(--lozema-accent);
+  outline: var(--lozema-border-width) solid var(--lozema-accent);
 }
 .lz-split-bar > [aria-disabled] {
   cursor: auto;
