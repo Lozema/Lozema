@@ -31,6 +31,7 @@ public class LibraryExampleTests
         { "DateTimePicker", "PickupAt:DateTime" },
         { "TimePicker", "OpensAt:TimeSpan" },
         { "FileUpload", "Contract:ImageUpload" }, // the framework has one widget for both
+        { "AttachmentManager", "Files:MultipleFileUpload" },
         { "ImageManager", "Pictures:MultipleImageUpload" },
         { "Field", "Price:Decimal Code:String" },
         { "FormSection", "Name:String Quantity:Integer Lowest:Integer" },
