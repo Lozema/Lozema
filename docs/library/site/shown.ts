@@ -33,6 +33,14 @@ export const controlFor = (data: PartData, one: Property): 'date' | 'color' | 'i
 /** What stands in the example: the value that a control starts with. */
 export const valueInCode = (data: Data, name: string) => (data.controls ? data.controls.find(one => one.name === name)?.start : attributeOf(data, name)?.value);
 
+/** Controls that few pages have. Such a page loads the ones that it needs, see entries.mjs. */
+export type Picker = 'IconPicker' | 'DatePicker' | 'ColorInput' | 'Slider';
+export const pickerFor = (data: PartData, one: Property): Picker | undefined => {
+  const kind = controlFor(data, one);
+  if (kind === 'number') return typeof valueInCode(data, one.name) === 'number' ? 'Slider' : undefined;
+  return ({ icon: 'IconPicker', date: 'DatePicker', color: 'ColorInput' } as const)[kind as string];
+};
+
 /** Lists that the example gives. "Empty" takes them away. */
 const emptied = (data: PartData) => Object.fromEntries(data.properties.filter(one => one.type.endsWith('[]') && attributeOf(data, one.name)).map(one => [one.name, []]));
 export const canBeEmpty = (data: PartData) => Object.keys(emptied(data)).length > 0;
@@ -83,3 +91,6 @@ export const codeWith = ({ code, tag }: PartData['play'], { given, state, heard 
   for (const name of heard) edits.push({ from: tag.end, to: tag.end, text: `${gap}${name}={(...all) => console.log(${JSON.stringify(name)}, ...all)}` });
   return edits.toSorted((a, b) => b.from - a.from).reduce((text, { from, to, text: put }) => text.slice(0, from) + put + text.slice(to), code);
 };
+
+/** What stands under a field that is shown with an error. */
+export const errorText = (language: 'ar' | 'en') => (language === 'ar' ? 'هذه القيمة مستخدمة في سجل آخر' : 'Another record has this value');

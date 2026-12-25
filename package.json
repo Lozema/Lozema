@@ -33,7 +33,7 @@
     "check:csharp": "node tests/packages/csharp.mjs",
     "check:coverage": "node docs/library/site/completeness/check.mjs",
     "coverage:floor": "node docs/library/site/completeness/check.mjs --write",
-    "check:size": "node tests/budgets/size.mjs --self-test && node tests/budgets/size.mjs",
+    "check:size": "node tests/budgets/size.mjs --self-test && node tests/budgets/size.mjs && node tests/budgets/library.mjs --self-test && node tests/budgets/library.mjs",
     "check:speed": "node tests/budgets/speed.mjs --self-test && node tests/budgets/speed.mjs",
     "check:pages": "vitest run --project pictures",
     "check:visual": "node tests/visual/visual.mjs"
