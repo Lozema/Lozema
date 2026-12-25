@@ -1,10 +1,12 @@
 /** @jsxImportSource react */
 /* Examples of single states that the example of a component does not show. Which state each one stands for says states.mjs. */
 import * as L from '@lozema/react';
+import * as Arranged from '@lozema/react/arrange';
 import * as Choices from '@lozema/react/advanced-choices';
 import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
 import * as Fields from '@lozema/react/combined-fields';
+import * as Compared from '@lozema/react/comparison';
 import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
 import * as Files from '@lozema/react/attachments';
@@ -14,6 +16,8 @@ import * as Codes from '@lozema/react/qr-code';
 import * as Figures from '@lozema/react/advanced-charts';
 import * as Reading from '@lozema/react/reading';
 import * as Records from '@lozema/react/advanced-records';
+import * as Heat from '@lozema/react/heatmap';
+import * as Rules from '@lozema/react/rules';
 import * as Grids from '@lozema/react/grid-tools';
 import * as Images from '@lozema/react/image-manager';
 import * as Imports from '@lozema/react/grid-import';
@@ -790,3 +794,49 @@ export const AddressWrong: Sample = ({ t }) => {
 export const AddressOff: Sample = ({ t }) => <L.Field group label={t('عنوان الشحن', 'Shipping address')}><Fields.AddressEditor disabled value={{ country: 'EG', region: 'EG-C', city: t('مدينة نصر', 'Nasr City'), street: t('شارع مكرم عبيد', 'Makram Ebeid Street'), building: '14', floor: '3', unit: '12', landmark: t('بجوار الصيدلية', 'Beside the pharmacy') }} onChange={nothing} /></L.Field>;
 
 export const AddressRead: Sample = ({ t }) => <L.Field group label={t('عنوان الشحن', 'Shipping address')}><Fields.AddressEditor readOnly value={{ country: 'EG', region: 'EG-C', city: t('مدينة نصر', 'Nasr City'), street: t('شارع مكرم عبيد', 'Makram Ebeid Street'), building: '14', floor: '3', unit: '12', landmark: t('بجوار الصيدلية', 'Beside the pharmacy') }} onChange={nothing} /></L.Field>;
+
+export const RuleEmpty: Sample = ({ t }) => {
+  const [rule, setRule] = useState<Rules.Rule>(Rules.emptyRule);
+  return <Rules.RuleBuilder value={rule} onChange={setRule} events={[{ id: 'low', text: t('قلّ مخزون منتج', 'stock of a product is low'), fields: [{ name: 'Quantity', text: t('الكمية', 'Quantity'), type: 'number' }] }]} actions={[{ id: 'notify', text: t('أبلغ شخصًا', 'tell a person'), inputs: [{ name: 'to', label: t('من', 'Whom'), type: 'text' }] }]} />;
+};
+
+export const RuleWrong: Sample = ({ t }) => {
+  const [rule, setRule] = useState<Rules.Rule>({ event: 'low', conditions: { match: 'all', rules: [] }, steps: [{ action: 'notify', values: {} }, { action: null, values: {} }] });
+  return <Rules.RuleBuilder showProblems value={rule} onChange={setRule} events={[{ id: 'low', text: t('قلّ مخزون منتج', 'stock of a product is low'), fields: [{ name: 'Quantity', text: t('الكمية', 'Quantity'), type: 'number' }] }]} actions={[{ id: 'notify', text: t('أبلغ شخصًا', 'tell a person'), inputs: [{ name: 'to', label: t('من', 'Whom'), type: 'text' }] }]} />;
+};
+
+export const RuleOff: Sample = ({ t }) => <Rules.RuleBuilder disabled value={{ event: 'low', conditions: { match: 'all', rules: [{ field: 'Quantity', operator: 'less', value: 5 }] }, steps: [{ action: 'notify', values: { to: t('سارة', 'Sara') } }] }} onChange={nothing} events={[{ id: 'low', text: t('قلّ مخزون منتج', 'stock of a product is low'), fields: [{ name: 'Quantity', text: t('الكمية', 'Quantity'), type: 'number' }] }]} actions={[{ id: 'notify', text: t('أبلغ شخصًا', 'tell a person'), inputs: [{ name: 'to', label: t('من', 'Whom'), type: 'text' }] }]} />;
+
+export const RecurrenceWrong: Sample = ({ t }) => {
+  const [rule, setRule] = useState<Rules.Recurrence>({ start: '2026-12-27', every: 1, unit: 'week', weekdays: [], until: null });
+  return <L.FormSection title={t('جرد المخزن', 'Stock count')}><Rules.RecurrenceEditor showProblems value={rule} onChange={setRule} /></L.FormSection>;
+};
+
+export const RecurrenceOff: Sample = ({ t }) => <L.FormSection title={t('جرد المخزن', 'Stock count')}><Rules.RecurrenceEditor disabled preview={0} value={{ start: '2026-12-27', every: 1, unit: 'day' }} onChange={nothing} /></L.FormSection>;
+
+export const RecurrenceMonthly: Sample = ({ t }) => {
+  const [rule, setRule] = useState<Rules.Recurrence>({ start: '2026-12-31', every: 1, unit: 'month', times: 4 });
+  return <L.FormSection title={t('إغلاق الحسابات', 'Closing the books')}><Rules.RecurrenceEditor value={rule} onChange={setRule} /></L.FormSection>;
+};
+
+export const ComparisonSame: Sample = ({ t }) => <Compared.ComparisonViewer label={t('نسختان من الطلب', 'Two versions of the order')} records={[{ id: '1', title: t('النسخة 1', 'Version 1') }, { id: '2', title: t('النسخة 2', 'Version 2') }]} fields={[{ id: 'city', label: t('المدينة', 'City'), values: [t('جدة', 'Jeddah'), t('جدة', 'Jeddah')] }, { id: 'total', label: t('الإجمالي', 'Total'), values: [840, 840] }]} />;
+
+export const ComparisonLoading: Sample = ({ t }) => <Compared.ComparisonViewer loading label={t('نسختان من الطلب', 'Two versions of the order')} records={[]} fields={[]} />;
+
+export const ComparisonEmpty: Sample = ({ t }) => <Compared.ComparisonViewer label={t('نسختان من الطلب', 'Two versions of the order')} records={[]} fields={[]} />;
+
+export const HeatmapTones: Sample = ({ t }) => <Heat.Heatmap numbers={false} title={t('الزيارات حسب الأسبوع', 'Visits by week')} rows={[{ id: 'web', text: t('الموقع', 'Website') }, { id: 'app', text: t('التطبيق', 'App') }]} columns={[1, 2, 3, 4].map(week => ({ id: String(week), text: String(week) }))} values={[[120, 180, 260, 410], [90, 60, 300, 520]]} />;
+
+export const HeatmapLoading: Sample = ({ t }) => <Heat.Heatmap loading title={t('الزيارات حسب الأسبوع', 'Visits by week')} rows={[]} columns={[]} values={[]} />;
+
+export const HeatmapEmpty: Sample = ({ t }) => <Heat.Heatmap title={t('الزيارات حسب الأسبوع', 'Visits by week')} rows={[]} columns={[]} values={[]} empty={t('لا زيارات في هذا الشهر بعد', 'No visits in this month yet')} />;
+
+export const ArrangeGrid: Sample = ({ t }) => {
+  const [order, setOrder] = useState(['cover', 'front', 'side', 'back', 'size']);
+  const names: Record<string, string> = { cover: t('الغلاف', 'Cover'), front: t('من الأمام', 'Front'), side: t('من الجانب', 'Side'), back: t('من الخلف', 'Back'), size: t('المقاسات', 'Sizes') };
+  return <Arranged.Arrange layout="grid" label={t('صور المنتج', 'Pictures of the product')} items={order.map(id => ({ id, label: names[id]!, fixed: id === 'cover' }))} onChange={setOrder} />;
+};
+
+export const ArrangeOff: Sample = ({ t }) => <Arranged.Arrange disabled label={t('خطوات الموافقة', 'Steps of the approval')} items={[{ id: 'lead', label: t('المدير المباشر', 'Direct manager') }, { id: 'finance', label: t('المالية', 'Finance') }]} onChange={nothing} />;
+
+export const ArrangeEmpty: Sample = ({ t }) => <Arranged.Arrange label={t('خطوات الموافقة', 'Steps of the approval')} items={[]} onChange={nothing} empty={t('لا خطوات بعد', 'No steps yet')} />;

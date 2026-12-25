@@ -8,6 +8,10 @@ import * as Figures from '@lozema/react/advanced-charts';
 import * as Advanced from '@lozema/react/advanced-forms';
 import * as Records from '@lozema/react/advanced-records';
 import * as Charts from '@lozema/react/charts';
+import * as Rules from '@lozema/react/rules';
+import * as Heat from '@lozema/react/heatmap';
+import * as Compared from '@lozema/react/comparison';
+import * as Arranged from '@lozema/react/arrange';
 import * as Fields from '@lozema/react/combined-fields';
 import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
@@ -24,7 +28,7 @@ import * as Rich from '@lozema/react/rich-text';
 import { createContext, use, useEffect, useMemo, type ElementType, type ReactNode } from 'react';
 import { Fragment, jsx as make, jsxs as makeAll } from 'react/jsx-runtime';
 
-const all: Record<string, unknown> = { ...L, ...Choices, ...Figures, ...Advanced, ...Records, ...Charts, ...Content, ...Events, ...Extras, ...Imports, ...Grids, ...Images, ...Pivots, ...Pickers, ...Rich, ...Files, ...Layout, ...Codes, ...Reading, ...Fields };
+const all: Record<string, unknown> = { ...L, ...Choices, ...Figures, ...Advanced, ...Records, ...Charts, ...Content, ...Events, ...Extras, ...Imports, ...Grids, ...Images, ...Pivots, ...Pickers, ...Rich, ...Files, ...Layout, ...Codes, ...Reading, ...Fields, ...Rules, ...Heat, ...Compared, ...Arranged };
 
 /** Called with the name of an event and what came with it. */
 export type Tell = (name: string, all: readonly unknown[]) => void;

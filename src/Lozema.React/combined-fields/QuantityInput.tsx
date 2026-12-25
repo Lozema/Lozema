@@ -36,10 +36,10 @@ export const inUnit = (value: number, from: number, to: number, decimals: number
 export function QuantityInput({ value, unit, units, onChange, convert = true, min, max, decimals = 6, disabled, readOnly = false }: QuantityInputProps) {
   const words = useWords();
   const id = useId();
-  const chosen = units.find(one => one.id === unit) ?? units[0]!;
+  const chosen = units.find(one => one.id === unit) ?? units[0] ?? { id: unit, text: '', factor: 1 };
   const limit = (border: number | undefined, to: Unit) => (border === undefined ? undefined : inUnit(border, 1, to.factor, decimals));
   const number = <NumberInput value={value} min={limit(min, chosen)} max={limit(max, chosen)} decimals={decimals} disabled={disabled} readOnly={readOnly} unit={readOnly ? chosen.text : undefined} onChange={(next, problem) => onChange(next, chosen.id, problem)} />;
-  if (readOnly) return number;
+  if (readOnly || !units.length) return number;
   return (
     <div className="lz-quantity">
       {number}

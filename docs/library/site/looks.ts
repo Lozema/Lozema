@@ -8,8 +8,8 @@ const looks = new Set(['variant', 'tone', 'size', 'state', 'kind', 'shape', 'lay
 const own = new Map([['TextInput', ['type']], ['Sparkline', ['type']], ['Toolbar', ['overflow']], ['Divider', ['align', 'thickness', 'spacing']], ['QrCode', ['correction']], ['ShortText', ['lines']]]);
 const switches = new Set(['joined', 'cards', 'row', 'vertical', 'stacked', 'steps', 'clearable', 'mixed', 'large', 'live', 'multiline', 'collapsible', 'iconOnly', 'hijri', 'gone', 'byDay', 'selectAll', 'loadingMore', 'saving', 'group', 'required', 'wrap']);
 
-/* They have keys, but their example has no control: a link comes only with a property, or the editor or the list is loaded later. */
-const withoutControl = new Set(['ErrorSummary', 'Callout', 'Person', 'KpiTile', 'RichTextEditor', 'AttachmentManager']);
+/* They have keys, but their example has no control: a link comes only with a property, or the editor or the list is loaded later, or the text is measured first. */
+const withoutControl = new Set(['ErrorSummary', 'Callout', 'Person', 'KpiTile', 'RichTextEditor', 'AttachmentManager', 'ShortText']);
 
 /** Nothing for a component that opens over the page: its closed example shows only the button that opens it. */
 export const looksOf = (data: Omit<PartData, 'looks' | 'scenes'>): Look[] => {
