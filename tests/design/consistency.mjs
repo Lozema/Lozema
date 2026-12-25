@@ -91,7 +91,15 @@ export async function audit(browser, url, { names = pages.map(page => page.name)
       await page.evaluate(shift, tokens);
       await page.waitForTimeout(400);
       /* A slow machine may still be on the way to the new color. */
-      await page.evaluate(() => { for (const one of document.getAnimations()) if (one instanceof CSSTransition) one.finish(); });
+      /* A part inside starts its own change when the one around it has ended, so this goes on until two frames bring no new one. */
+      await page.evaluate(async () => {
+        for (let still = 0, frames = 0; still < 2 && frames < 120; frames++) {
+          const moving = document.getAnimations().filter(one => one instanceof CSSTransition && one.playState !== 'finished');
+          for (const one of moving) one.finish();
+          await new Promise(requestAnimationFrame);
+          still = moving.length ? 0 : still + 1;
+        }
+      });
       const after = await page.evaluate(look);
       /* Higher rows make a grid draw fewer of them, so elements are paired by their name and their place among those of that name. */
       const paired = numbered(after);
