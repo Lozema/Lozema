@@ -8,9 +8,9 @@ Ordered by the owner on 2026-12-24. 129 tasks in 35 phases, apart from the 54 bu
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 77 | 129 |
-| Tested | 71 | 110 |
-| Merged | 76 | 128 |
+| Implemented | 81 | 129 |
+| Tested | 74 | 110 |
+| Merged | 80 | 128 |
 | On staging | 49 | 100 |
 | Verified on staging | 0 | 101 |
 
@@ -317,10 +317,15 @@ Stream: Packages. Waits for: DS-23.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-25.1** Budgets before the work | A limit for ordinary pages and a justified one for each heavy page<br>The state before is measured | · | · | · | · | · | – |
-| **DS-25.2** Each page loads what it shows | The page of the button loads no grid, board, chart or editor<br>Less than 150 KB of packed JavaScript at first on ordinary pages | · | · | · | · | · | – |
-| **DS-25.3** Fonts, styles, icons and search | Loaded when they are needed, and kept by the browser | · | · | · | · | · | – |
-| **DS-25.4** Measured before and after | JavaScript, styles, fonts, load, time to use, memory, drawing, moving layout, slow phone, cold and warm | · | – | · | – | – | – |
+| **DS-25.1** Budgets before the work | A limit for ordinary pages and a justified one for each heavy page<br>The state before is measured | ✓ | ✓ | ✓ | · | · | [#223](https://github.com/Lozema/Lozema/pull/223) |
+| **DS-25.2** Each page loads what it shows | The page of the button loads no grid, board, chart or editor<br>Less than 150 KB of packed JavaScript at first on ordinary pages | ✓ | ✓ | ✓ | · | · | [#223](https://github.com/Lozema/Lozema/pull/223) |
+| **DS-25.3** Fonts, styles, icons and search | Loaded when they are needed, and kept by the browser | ✓ | ✓ | ✓ | · | · | [#223](https://github.com/Lozema/Lozema/pull/223) |
+| **DS-25.4** Measured before and after | JavaScript, styles, fonts, load, time to use, memory, drawing, moving layout, slow phone, cold and warm | ✓ | – | ✓ | – | – | [#223](https://github.com/Lozema/Lozema/pull/223) |
+
+- DS-25.2: The theme editor loads about as much as before, because it shows every component.
+- DS-25.2: The data grid pages load 309 KB of scripts and styles of the admin framework, in their frame.
+- DS-25.3: Fonts are 246 KB of an ordinary page. Fewer weights would change the approved look.
+- DS-25.4: Measured on a simulated phone. No real phone and not staging itself.
 
 ## DS-26 Rest of the data grid
 

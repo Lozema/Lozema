@@ -14,14 +14,19 @@
         "The state before is measured"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        223
+      ],
+      "evidence": [
+        "tests/budgets/library.json",
+        "tests/budgets/library.mjs"
+      ],
       "left": []
     },
     {
@@ -32,15 +37,23 @@
         "Less than 150 KB of packed JavaScript at first on ordinary pages"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        223
+      ],
+      "evidence": [
+        "docs/library/site/entries.mjs",
+        "docs/development/library-speed.md"
+      ],
+      "left": [
+        "The theme editor loads about as much as before, because it shows every component",
+        "The data grid pages load 309 KB of scripts and styles of the admin framework, in their frame"
+      ]
     },
     {
       "id": "DS-25.3",
@@ -49,15 +62,23 @@
         "Loaded when they are needed, and kept by the browser"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        223
+      ],
+      "evidence": [
+        "examples/Lozema.Admin/Host/ComponentLibrary.cs",
+        "tests/staging/smoke.mjs",
+        "docs/development/library-speed.md"
+      ],
+      "left": [
+        "Fonts are 246 KB of an ordinary page. Fewer weights would change the approved look"
+      ]
     },
     {
       "id": "DS-25.4",
@@ -66,15 +87,22 @@
         "JavaScript, styles, fonts, load, time to use, memory, drawing, moving layout, slow phone, cold and warm"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        223
+      ],
+      "evidence": [
+        "tests/budgets/library-speed.mjs",
+        "docs/development/library-speed.md"
+      ],
+      "left": [
+        "Measured on a simulated phone. No real phone and not staging itself"
+      ]
     }
   ]
 }
