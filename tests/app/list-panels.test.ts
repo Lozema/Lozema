@@ -24,6 +24,8 @@ afterAll(async () => { await browser?.close(); });
 const headers = (page: Page) => page.locator('.slick-header-column:visible .slick-column-name').evaluateAll(all => all.map(one => one.textContent.trim()).filter(Boolean));
 /* The rows are there before anybody sees them: the page shows the table together with the tools above it (host.css). Until then a header or a name reads as empty. */
 const ready = (page: Page) => page.locator('.slick-row').first().waitFor();
+/* The menu of a row and the keys that choose rows come with a part that is loaded beside the list, and a slow browser shows the rows before it. The part brings the bar of the chosen rows, hidden until one is chosen. */
+const readyToChoose = async (page: Page) => { await ready(page); await page.locator('.lz-chosen').waitFor({ state: 'attached' }); };
 const errorsOf = (page: Page) => { const errors: string[] = []; page.on('pageerror', error => errors.push(error.message)); return errors; };
 const lines = (file: string) => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);
 
@@ -103,7 +105,7 @@ describe.each(LANGUAGES)('%s', lang => {
 
   test('products: Shift with the arrows takes rows along', async () => {
     const page = await open(browser, person, '/products');
-    await ready(page);
+    await readyToChoose(page);
     await page.locator('.slick-row .slick-cell[tabindex="0"]').focus();
     await page.keyboard.press('Shift+ArrowDown');
     await page.keyboard.press('Shift+ArrowDown');
@@ -115,7 +117,7 @@ describe.each(LANGUAGES)('%s', lang => {
 
   test('products: a right press offers what can be done with the row', async () => {
     const page = await open(browser, person, '/products');
-    await ready(page);
+    await readyToChoose(page);
     const row = page.locator('.slick-row').nth(1);
     const name = await row.locator('.host-open').innerText();
     await row.locator('.slick-cell').nth(3).click({ button: 'right' });
