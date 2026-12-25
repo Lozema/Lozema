@@ -579,7 +579,7 @@ button.lz-image-picture {
   text-align: end;
 }
 .lz-picker-rows tbody > tr:hover {
-  background: var(--lozema-bg-hover);
+  background: var(--lozema-grid-row-hover);
 }
 .lz-picker-rows .lz-picker-on {
   background: var(--lozema-bg-selected);
