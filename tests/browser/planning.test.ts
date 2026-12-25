@@ -232,6 +232,14 @@ afterAll(async () => {
     await page.close();
   });
 
+  test('gantt: the arrows stay at the rows in a page with its own look of tables', async ({ expect: within }) => {
+    const page = await open('GanttChart');
+    await page.addStyleTag({ content: '.site-stage td, .site-stage th { padding-block: 4px }' });
+    const [marks, rows] = [(await page.locator('.lz-gantt-marks').boundingBox())!, (await page.locator('.lz-gantt tbody').boundingBox())!];
+    within([marks.y - rows.y, marks.height - rows.height].every(off => Math.abs(off) < 0.6), `${marks.y}+${marks.height}, ${rows.y}+${rows.height}`).toBe(true);
+    await page.close();
+  });
+
   test('gantt: a narrow place shows the dates as words, and the menu still moves', async ({ expect: within }) => {
     const page = await open('GanttChart', { viewport: { width: 390, height: 900 } });
     within(await page.locator('.lz-gantt-track').first().isVisible()).toBe(false);

@@ -31,7 +31,8 @@
   border-collapse: separate;
   border-spacing: 0;
 }
-:is(.lz-plan-box, .lz-gantt-box) :is(th, td) {
+/* Named through the table, so that a page's own rule for `td` does not move the rows away from the bars and arrows. */
+:is(.lz-plan-box, .lz-gantt-box) > table :is(th, td) {
   padding: 0;
   border-block-end: var(--lozema-line) var(--lozema-border-subtle);
   font-weight: var(--lozema-body-weight);
