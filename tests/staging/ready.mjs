@@ -31,7 +31,9 @@ if (process.argv[2] === '--self-test') {
   assert.deepEqual(states(secrets, good, commit), [true, true]);
   console.log('What of staging can be looked at: 7 cases, 0 failed');
 } else {
-  const { STAGING_URL: url = 'https://staging.lozema.com', STAGING_WEB_USER: user = '', STAGING_WEB_PASSWORD: password = '', STAGING_QUICK_PASSWORD: quick = '' } = process.env;
+  const { STAGING_URL: url = 'https://staging.lozema.com', STAGING_WEB_USER: givenUser = '', STAGING_WEB_PASSWORD: givenPassword = '', STAGING_QUICK_PASSWORD: quick = '' } = process.env;
+  /* A pasted value easily brings a line break with it. */
+  const user = givenUser.trim(), password = givenPassword.trim();
   let answer = null;
   if (user && password) {
     answer = await fetch(`${url}/account/sign-in`, { headers: { authorization: `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}` }, signal: AbortSignal.timeout(30_000) })

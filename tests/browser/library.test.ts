@@ -337,7 +337,9 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     await width.fill('500');
     await width.blur();
     await within.poll(() => html.evaluate(() => window.innerWidth)).toBe(500);
-    /* Typing a word is one step. */
+    /* Typing a word is one step. The letters come at the same moment for the page, because on a busy machine a pause between two of them can be as long as
+       the pause of a person who starts a new step. */
+    await page.clock.setFixedTime(new Date());
     await play.getByLabel('children', { exact: true }).pressSequentially('XYZ');
     await within.poll(() => button.textContent()).toContain('XYZ');
     await play.locator('summary', { hasText: 'JSON' }).click();
