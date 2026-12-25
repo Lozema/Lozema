@@ -14,14 +14,16 @@
         "The 15 left out are looked at again"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
         "merged": "open",
         "deployed": "none",
         "verified": "none"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "study/v2/capabilities.md"
+      ],
       "left": []
     },
     {
@@ -32,14 +34,20 @@
       ],
       "state": {
         "implemented": "open",
-        "tested": "open",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "evidence": [
+        "tests/browser/capabilities.test.ts",
+        "study/v2/capabilities.md"
+      ],
+      "left": [
+        "Four come with the scheduler and the splitter (LZ-ADD-11 and LZ-ADD-02) and are not built yet",
+        "Three stay put off, each with its reason in study/v2/capabilities.md: large files in parts, moving in a tree, zoom of charts"
+      ]
     }
   ]
 }

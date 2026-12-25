@@ -27,10 +27,13 @@ export interface ItemListProps {
   /** A button under the list asks for more items. Leave it out when all are there. */
   onMore?: (() => void) | undefined;
   loadingMore?: boolean | undefined;
+  /** The ids of the chosen items. With `onChoose` a box stands before each item. */
+  chosen?: readonly string[] | undefined;
+  onChoose?: ((chosen: string[]) => void) | undefined;
 }
 
 /** A short list of records. For many records use the grid. */
-export function ItemList({ label, items, current, empty, loading = false, onMore, loadingMore = false }: ItemListProps) {
+export function ItemList({ label, items, current, empty, loading = false, onMore, loadingMore = false, chosen = [], onChoose }: ItemListProps) {
   const texts = useTexts();
   if (loading) return <section aria-busy="true" aria-label={label ?? texts.loading}><Skeleton count={3} /></section>;
   if (!items.length) return empty ?? <p className="lz-muted">{texts.noDataTitle}</p>;
@@ -38,6 +41,8 @@ export function ItemList({ label, items, current, empty, loading = false, onMore
     <ul className="lz-items" aria-label={label}>
       {items.map(({ id, media, title, href, text, value, actions }) => (
         <li key={id} aria-current={id === current || undefined}>
+          {/* Not `Checkbox`: its groups and cards would come along to every page with a short list. */}
+          {onChoose ? <label className="lz-check"><input type="checkbox" className="lz-check-box" aria-label={title} checked={chosen.includes(id)} onChange={event => onChoose(event.target.checked ? [...chosen, id] : chosen.filter(one => one !== id))} /></label> : null}
           {media}
           <div className="lz-items-text">
             {href ? <a href={href}><bdi>{title}</bdi></a> : <bdi>{title}</bdi>}

@@ -8,10 +8,10 @@ Ordered by the owner on 2026-12-24. 129 tasks in 35 phases, apart from the 54 bu
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 80 | 129 |
-| Tested | 74 | 110 |
-| Merged | 76 | 128 |
-| On staging | 49 | 100 |
+| Implemented | 97 | 129 |
+| Tested | 83 | 110 |
+| Merged | 80 | 128 |
+| On staging | 52 | 100 |
 | Verified on staging | 0 | 101 |
 
 # First part: the 172
@@ -93,7 +93,7 @@ Stream: Library site. Waits for: DS-04.
 | **DS-06.3** Interfaces for the framework and for C# | Every published example compiles | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 
 - DS-06.2: No property is marked as deprecated or with a version, because nothing has been released. The table shows both as soon as the comment in the source has them.
-- DS-06.3: 44 of the 172 entries have no counterpart in the framework. They are listed on the coverage page, each with its reason, and a test compares the list with the integration map of the study. The measure asks for the other 128, at the start too: 126 have an example. Open: pagination and the Kanban board, see DS-07 and DS-13.
+- DS-06.3: 44 of the 172 entries have no counterpart in the framework. They are listed on the coverage page, each with its reason, and a test compares the list with the integration map of the study.
 
 ## DS-07 Data Grid completion
 
@@ -297,8 +297,11 @@ Stream: Program and foundation. Waits for: DS-22.
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-23.1** Every check on develop after pull requests 218 and 219 | Chromium, Firefox and WebKit, application, packages, accessibility and pictures are green on the same commit<br>A failure has its cause and its repair | · | – | · | – | – | – |
-| **DS-23.2** Deployment to staging confirmed | The deployment log and the running version name the same commit<br>Pages behind the password are named as not verified | · | – | · | – | – | – |
-| **DS-23.3** 169 and 168 brought together | Every document says 168 built, 3 different on purpose, 1 waiting for the owner | · | – | · | – | – | – |
+| **DS-23.2** Deployment to staging confirmed | The deployment log and the running version name the same commit<br>Pages behind the password are named as not verified | ✓ | – | · | – | – | – |
+| **DS-23.3** 169 and 168 brought together | Every document says 168 built, 3 different on purpose, 1 waiting for the owner | ✓ | – | · | – | – | – |
+
+- DS-23.1: Firefox and WebKit: time limits and a menu are repaired in pull request 220, the halo of chart texts, a stopped font and a toolbar in the pull request of DS-24, the size of the theme editor with DS-32. Closed when that run is green on develop.
+- DS-23.2: Only the health address and the sign-in page were checked on staging so far. The job "Look at the pages of staging" opens every page with a browser after each deployment, as soon as the owner has set STAGING_WEB_USER and STAGING_WEB_PASSWORD.
 
 ## DS-24 Remaining gaps of the first inventory
 
@@ -306,10 +309,14 @@ Stream: Program. Waits for: DS-23.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-24.1** The 17 values without a picture | Each has a test of what it does or means<br>The measure still counts them as not shown | · | · | · | · | · | – |
+| **DS-24.1** The 17 values without a picture | Each has a test of what it does or means<br>The measure still counts them as not shown | ✓ | ✓ | · | · | · | – |
 | **DS-24.2** The 5 states without a picture | Built, or the reason stands on the page of the component | · | · | · | · | · | – |
-| **DS-24.3** The 3 differences from the reference systems | Each has its reason in the comparison | · | – | · | – | – | – |
-| **DS-24.4** Digits, accessibility and other open findings | Each open line of the backlog and of the findings is closed or classified one by one | · | · | · | · | · | – |
+| **DS-24.3** The 3 differences from the reference systems | Each has its reason in the comparison | ✓ | – | · | – | – | – |
+| **DS-24.4** Digits, accessibility and other open findings | Each open line of the backlog and of the findings is closed or classified one by one | ✓ | ✓ | · | · | · | – |
+
+- DS-24.2: The open list of a select is drawn by the browser and is tested, not shown.
+- DS-24.2: Four belong to the grid: DS-26.
+- DS-24.4: Went through one by one on 2026-12-25. Closed: contrast of quiet text under the pointer. With another task: digits, totals by arrow keys and more rows in the grid (DS-26), weight of the pages (DS-25), scripts of Firefox and Safari's engine (DS-23.1). With the owner: a release (DS-18.3), people with screen readers and real devices (DS-17.5, DS-33.2). Stays on purpose: the list of a native select, the color of a visited link, addresses outside of the library are not opened.
 
 ## DS-25 Speed and size of the library site
 
@@ -317,10 +324,17 @@ Stream: Packages. Waits for: DS-23.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-25.1** Budgets before the work | A limit for ordinary pages and a justified one for each heavy page<br>The state before is measured | · | · | · | · | · | – |
-| **DS-25.2** Each page loads what it shows | The page of the button loads no grid, board, chart or editor<br>Less than 150 KB of packed JavaScript at first on ordinary pages | · | · | · | · | · | – |
-| **DS-25.3** Fonts, styles, icons and search | Loaded when they are needed, and kept by the browser | · | · | · | · | · | – |
-| **DS-25.4** Measured before and after | JavaScript, styles, fonts, load, time to use, memory, drawing, moving layout, slow phone, cold and warm | · | – | · | – | – | – |
+| **DS-25.1** Budgets before the work | A limit for ordinary pages and a justified one for each heavy page<br>The state before is measured | ✓ | ✓ | ✓ | ✓ | · | [#223](https://github.com/Lozema/Lozema/pull/223) |
+| **DS-25.2** Each page loads what it shows | The page of the button loads no grid, board, chart or editor<br>Less than 150 KB of packed JavaScript at first on ordinary pages | ✓ | ✓ | ✓ | ✓ | · | [#223](https://github.com/Lozema/Lozema/pull/223) |
+| **DS-25.3** Fonts, styles, icons and search | Loaded when they are needed, and kept by the browser | ✓ | ✓ | ✓ | ✓ | · | [#223](https://github.com/Lozema/Lozema/pull/223) |
+| **DS-25.4** Measured before and after | JavaScript, styles, fonts, load, time to use, memory, drawing, moving layout, slow phone, cold and warm | ✓ | – | ✓ | – | – | [#223](https://github.com/Lozema/Lozema/pull/223) |
+
+- DS-25.2: The theme editor loads about as much as before, because it shows every component.
+- DS-25.2: The data grid pages load 309 KB of scripts and styles of the admin framework, in their frame.
+- DS-25.2: The pages on staging were not looked at: the check has no sign-in for the server yet.
+- DS-25.3: Fonts are 246 KB of an ordinary page. Fewer weights would change the approved look.
+- DS-25.3: Compression and keeping were tried with the published application, not on the staging server.
+- DS-25.4: Measured on a simulated phone. No real phone and not staging itself.
 
 ## DS-26 Rest of the data grid
 
@@ -372,8 +386,11 @@ Stream: Program. Waits for: DS-24.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-29.1** Each weighed by eight questions | Use, relevance, reuse, effort, accessibility, speed, fit with the interface, upkeep<br>The 15 left out are looked at again | · | – | · | – | – | – |
-| **DS-29.2** The useful and safe ones built | With words, example and test | · | · | · | · | · | – |
+| **DS-29.1** Each weighed by eight questions | Use, relevance, reuse, effort, accessibility, speed, fit with the interface, upkeep<br>The 15 left out are looked at again | ✓ | – | · | – | – | – |
+| **DS-29.2** The useful and safe ones built | With words, example and test | · | ✓ | · | · | · | – |
+
+- DS-29.2: Four come with the scheduler and the splitter (LZ-ADD-11 and LZ-ADD-02) and are not built yet.
+- DS-29.2: Three stay put off, each with its reason in study/v2/capabilities.md: large files in parts, moving in a tree, zoom of charts.
 
 ## DS-30 Comparison with eight systems
 
@@ -381,9 +398,9 @@ Stream: Program. Waits for: DS-29.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-30.1** The commercial edition of the admin framework | Thirteen areas compared from the public demo and documentation | · | – | · | – | – | – |
-| **DS-30.2** The common workshop tool for components | Thirteen points compared from the public documentation | · | – | · | – | – | – |
-| **DS-30.3** Seven dimensions for each system | Existence, interface, behaviour, look, documentation, accessibility and use by developers stand apart<br>What was not measured says so | · | – | · | – | – | – |
+| **DS-30.1** The commercial edition of the admin framework | Thirteen areas compared from the public demo and documentation | ✓ | – | · | – | – | – |
+| **DS-30.2** The common workshop tool for components | Thirteen points compared from the public documentation | ✓ | – | · | – | – | – |
+| **DS-30.3** Seven dimensions for each system | Existence, interface, behaviour, look, documentation, accessibility and use by developers stand apart<br>What was not measured says so | ✓ | – | · | – | – | – |
 
 ## DS-31 Consistency of all components
 
@@ -391,9 +408,9 @@ Stream: Program. Waits for: DS-24, DS-28.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-31.1** Type, spacing, heights, borders, icons and focus measured in the browser | Every component, old and new, in both languages<br>Each difference has a reason or a repair | · | · | · | · | · | – |
-| **DS-31.2** Sizes and colors written by hand | Each stands on a token or has a reason | · | · | · | · | · | – |
-| **DS-31.3** A changed token reaches every component | A test changes tokens and looks at the components | · | · | · | · | · | – |
+| **DS-31.1** Type, spacing, heights, borders, icons and focus measured in the browser | Every component, old and new, in both languages<br>Each difference has a reason or a repair | ✓ | ✓ | · | · | · | – |
+| **DS-31.2** Sizes and colors written by hand | Each stands on a token or has a reason | ✓ | ✓ | · | · | · | – |
+| **DS-31.3** A changed token reaches every component | A test changes tokens and looks at the components | ✓ | ✓ | · | · | · | – |
 
 ## DS-32 Theme editor audited
 
@@ -416,7 +433,7 @@ Stream: Program. Waits for: DS-31, DS-32.
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-33.1** One review page | All components, before and after, six themes, both languages, phone and desktop, decisions, F-002 | · | – | · | – | – | – |
-| **DS-33.2** Checklist for people and real devices | iPhone, Android, Safari on a Mac, Windows, keyboard, VoiceOver, NVDA | · | – | · | – | – | – |
+| **DS-33.2** Checklist for people and real devices | iPhone, Android, Safari on a Mac, Windows, keyboard, VoiceOver, NVDA | ✓ | – | · | – | – | – |
 
 ## DS-34 Final report of the second phase
 

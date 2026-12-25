@@ -1,4 +1,4 @@
-/* The 22 design rules. Each one protects the shared design from styles that bypass it.
+/* The 24 design rules. Each one protects the shared design from styles that bypass it.
    A rule gets the text of one file and returns the places that break it. */
 const COLOR = /#[0-9a-f]{3,8}\b(?![\w-])|\b(?:rgb|hsl|oklch|oklab|lab|lch|color)a?\(/i;
 const NAMED_COLOR = /(?:^|[\s:,(])(?:red|blue|green|black|white|gray|grey|orange|yellow|purple|pink)(?=[\s;,)]|$)/i;
@@ -57,6 +57,10 @@ export const RULES = [
     find: css(d => /#[a-z][\w-]*/i.test(d.selector)) },
   { id: 'css-important', on: 'css', why: 'Overrides stay rare', plant: '.a{opacity:1!important}',
     find: css(d => /!\s*important/.test(d.value)) },
+  { id: 'css-raw-line', on: 'css', why: 'The width of a border comes from a token', plant: '.a{border:1px solid var(--lozema-border-subtle)}',
+    find: css(d => /^border(-(block|inline)(-(start|end))?)?$/.test(d.name) && d.value.startsWith('1px ') && !/CanvasText|Highlight/.test(d.value)) },
+  { id: 'css-raw-weight', on: 'css', why: 'The weight of letters comes from a token', plant: '.a{font-weight:700}',
+    find: css(d => d.name === 'font-weight' && /^(\d+|bold|bolder|lighter|normal)$/.test(d.value) && !/@font-face/.test(d.selector)) },
   { id: 'css-raw-length', on: 'css', why: 'Sizes come from tokens', plant: '.a{padding:13px}',
     find: css(d => /^(margin|padding|gap|row-gap|column-gap|inset|inline-size|block-size|width|height|min-|max-)/.test(d.name) && (d.value.match(/\b\d+(\.\d+)?px\b/g) ?? []).some(x => Number.parseFloat(x) > 2)) },
   { id: 'css-unknown-token', on: 'any', why: 'Every token used is defined', plant: '.a{color:var(--lozema-nothing)}',

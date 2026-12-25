@@ -98,7 +98,12 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     for (const width of [1200, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await drawn(page);
-      const [picture, line, text] = [(await items.getByRole('img').boundingBox())!, (await items.locator('.lz-chart-target').boundingBox())!, (await items.locator('.lz-chart-target-text').boundingBox())!];
+      const [picture, line] = [(await items.getByRole('img').boundingBox())!, (await items.locator('.lz-chart-target').boundingBox())!];
+      /* The letters alone: Firefox and Safari's engine count the halo around them as well. */
+      const text = await items.locator('.lz-chart-target-text').evaluate(e => {
+        const [letters, around] = [(e as SVGGraphicsElement).getBBox(), (e as SVGGraphicsElement).ownerSVGElement!.getBoundingClientRect()];
+        return { x: around.x + letters.x, y: around.y + letters.y, width: letters.width };
+      });
       expect(text.x >= picture.x && text.x + text.width <= picture.x + picture.width && text.y >= picture.y && line.width > picture.width / 2, `${width}`).toBe(true);
       expect(lang === 'ar' ? text.x + text.width / 2 > picture.x + picture.width / 2 : text.x + text.width / 2 < picture.x + picture.width / 2).toBe(true);
     }
@@ -163,7 +168,12 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
       const covered = await page.evaluate(() => {
         const found: string[] = [];
         for (const picture of document.querySelectorAll('.lz-chart svg[role=img]')) {
-          const texts = [...picture.querySelectorAll('text')].map(e => ({ text: e.textContent, box: e.getBoundingClientRect() }));
+          /* The letters alone: Firefox counts the halo as well, and the halo is there to keep a line away from them. */
+          const around = picture.getBoundingClientRect();
+          const texts = [...picture.querySelectorAll('text')].map(e => {
+            const { x, y, width: wide, height } = e.getBBox();
+            return { text: e.textContent, box: new DOMRect(around.x + x, around.y + y, wide, height) };
+          });
           for (const [at, a] of texts.entries()) for (const b of texts.slice(at + 1)) if (a.box.left < b.box.right && b.box.left < a.box.right && a.box.top < b.box.bottom - 4 && b.box.top < a.box.bottom - 4) found.push(`${a.text} / ${b.text}`);
           for (const { text, box } of texts) for (const grid of picture.querySelectorAll('.lz-chart-grid')) {
             const line = grid.getBoundingClientRect();
