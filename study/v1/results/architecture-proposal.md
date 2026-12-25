@@ -124,7 +124,8 @@ Core and React can be used in projects without Serenity. Dependencies point one 
 - **Proposed:** one form with one state, one field list and one rule set. A layout is only a template with places, so Classic and Tabbed never hold a field twice.
 - **Status:** works in the product page pilot with a simulated server. Which layouts stay is decision O-4. Other modules are not covered.
 
-### ADR-16 Two repositories, one domain
+### ADR-16 One project, and its meeting points
+- **Changed by the owner, 2026-12-25:** Lozema is one project in one public repository, without a paid edition. Lozema-Enterprise stays as it is and nobody works on it. The rest of this record is the decision before. Of it still holds: the core works without anything private, the border and its check, the three formats below, and that another repository, domain or host needs the approval of the owner.
 - **Decided by the owner, 2026-12-23:** the public repository Lozema holds the whole core under MIT. One private repository, Lozema-Enterprise, holds the commercial modules and the owner's services, each with its own build, tests, package, version and deployment. The only domain is lozema.com, with the hosts lozema.com, staging.lozema.com and console.lozema.com. Another repository, domain or host needs the owner's approval. This replaces the earlier plan of two private repositories.
 - **The border:** the core works without anything private, also when it is built and tested. Private code uses released packages of the core. The two meet in three signed or open formats, and every address is a setting of the server:
 
