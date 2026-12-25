@@ -35,7 +35,7 @@ export async function tryApplication(place) {
     };
     const fits = async name => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} scrolls sideways`);
 
-    expect(await root() === 'ar rtl haly', `it starts as ${await root()}`);
+    expect(await root() === 'ar rtl azure-accessible', `it starts as ${await root()}`);
     expect(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px "IBM Plex Sans Arabic"', 'س'))), 'the Arabic font did not arrive');
     const place1 = await page.locator('.slick-header-column').first().boundingBox();
     expect(place1.x > 640, 'the first column does not stand at the right in Arabic');
@@ -102,7 +102,7 @@ export async function tryApplication(place) {
 
     await page.getByRole('radio', { name: 'English' }).check();
     await page.getByRole('heading', { name: 'All products' }).waitFor();
-    expect(await root() === 'en ltr haly', `English is ${await root()}`);
+    expect(await root() === 'en ltr azure-accessible', `English is ${await root()}`);
     expect((await page.locator('.slick-header-column').first().boundingBox()).x < 640, 'the first column does not stand at the left in English');
     await straight('English');
     await usable('English');
@@ -118,7 +118,7 @@ export async function tryApplication(place) {
       seen.add(`${await color('body')} ${await color('.lz-btn-main')} ${await color('.slick-header')}`);
     }
     expect(themes.length === 6 && seen.size > 3, `${themes.length} themes give ${seen.size} looks`);
-    await page.getByLabel('Theme').selectOption('haly');
+    await page.getByLabel('Theme').selectOption('azure-accessible');
     await page.getByRole('switch', { name: 'Colors of my company' }).click();
     expect(await color('.lz-btn-main') === 'rgb(91, 58, 168)' && before !== 'rgb(91, 58, 168)', 'the own color does not reach the button');
 
