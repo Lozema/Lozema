@@ -7,7 +7,7 @@ A module adds pages, actions, tables, rights, menu lines and parts of pages to a
 - [Test a module](testing.md)
 - [Run modules on a server](operating.md): keys, installing, what is in a backup, what to do when something fails
 - [Modules that you do not trust](isolation.md): what a module asks for, the closed process, the emergency stop, and the limits of the protection
-- [Features that a publisher can switch](features.md): for commercial modules in managed installations. The core has none
+- [Features that a publisher can switch](features.md): for publishers who manage installations. The core has none
 - [Updates, the way back, and recovery](updates.md): new versions of modules and of Lozema itself
 - [Announcements](../../examples/modules/Announcements/README.md), the example module
 
@@ -32,12 +32,12 @@ A module of anybody else runs in a process of its own, held back by Linux, Postg
 
 A server takes only signed packages, and shows what each one can reach before it is installed.
 
-## Commercial modules
+## Modules of other publishers
 
-They use what stands on these pages and nothing else. A server that has none works in full, and none of them is in this repository.
+Lozema is one free project without a paid edition. Anybody may write modules for it, free or paid, in a repository of their own. They use what stands on these pages and nothing else.
 
 - Their packages, their updates and their switches come from the publisher that the owner of the server wrote into its settings, over addresses that the settings name. Nothing in the code knows an address of Lozema.
-- A publisher gives each server an access token of its own, so a customer gets only the modules that the license allows, and one server can be shut out without the others.
+- A publisher gives each server an access token of its own, so it decides which server gets which module, and one server can be shut out without the others.
 - A module that asks for a license checks it itself. There is no place for licenses in the core, so a missing license can stop that module and nothing else.
 - There is no marketplace. What a later one can build on: the signed [list of releases](updates.md#publish-a-version), the manifest with names and texts in both languages, and the approval before an installation.
 

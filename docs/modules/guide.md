@@ -5,7 +5,7 @@ You need the .NET 10 SDK and a PostgreSQL server for tests.
 The packages are not on NuGet yet. Until then make them from this repository, and name the folder with `--packages`:
 
 ```sh
-for project in Lozema.Modules Lozema.Modules.Hosting Lozema.Modules.Testing Lozema.Modules.Cli; do
+for project in Lozema.Modules Lozema.Modules.Worker Lozema.Modules.Hosting Lozema.Modules.Testing Lozema.Modules.Cli; do
   dotnet pack src/$project -c Release -o ~/lozema-packages
 done
 dotnet tool install --global Lozema.Modules.Cli --add-source ~/lozema-packages --version 0.1.0
