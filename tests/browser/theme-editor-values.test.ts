@@ -47,7 +47,12 @@ const typePart = async (part: number): Promise<Typed> => {
   for (const key of keys.filter((_, i) => i % (PARTS * SHARE) === part)) {
     const row = page.locator(`[data-token="${key}"]`);
     if (await row.locator('select').count()) await row.locator('select').first().selectOption(typedFor(key));
-    else for (const field of await row.locator('input:not([type="color"])').all()) await field.fill(typedFor(key));
+    else for (const field of await row.locator('input:not([type="color"])').all()) {
+      /* A font has three fields, and the preview follows each of them a moment later. */
+      const before = await wornCss(page);
+      await field.fill(typedFor(key));
+      if (!await until(() => wornCss(page), css => css !== before)) typed.faults.push(`${key}: a field changes nothing`);
+    }
     if (!await until(() => wornCss(page), css => css !== start)) typed.faults.push(`${key}: the preview does not change`);
     typed.css[key] = await wornCss(page);
     await page.getByRole('button', { name: 'Undo all changes' }).click();
