@@ -119,7 +119,21 @@ export function hold<Row extends object>(list: LocalList, { text, fits = () => t
   };
   view.setLocalSort(true);
 
+  /* A cell can be drawn by React, which then also runs what else waits, such as a search of the page. Rows that come in the middle of a drawing would leave
+     one of the old ones in the page for ever, so they wait for its end. */
+  const { addData } = view;
+  let isDrawing = false;
+  let isAsked = false;
+  view.addData = answer => {
+    isDrawing = true;
+    try { return addData.call(view, answer); } finally {
+      isDrawing = false;
+      if (isAsked) draw();
+    }
+  };
   const draw = () => {
+    isAsked = isDrawing;
+    if (isDrawing) return;
     isOwn = true;
     try { view.addData({ Entities: all, TotalCount: all.length, Skip: 0, Take: 0 }); } finally { isOwn = false; }
     view.onDataLoaded.notify({ dataView: view });

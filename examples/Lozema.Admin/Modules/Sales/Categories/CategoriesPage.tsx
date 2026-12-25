@@ -100,8 +100,8 @@ function CategoriesTop() {
     readInOrder(grid);
     heard.open = setOpened;
     heard.shown = setCounts;
-    /* The rows can be there before this is. */
-    if (grid.held.rows.length) grid.held.show();
+    /* The rows can be there before this is. React cannot draw their cells in the middle of this drawing. */
+    queueMicrotask(() => { if (grid.held.rows.length) grid.held.show(); });
   }, []);
   const find = (next: string) => { setSearch(next); grid.held.show(next); };
   return (

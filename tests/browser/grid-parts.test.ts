@@ -335,11 +335,12 @@ describe.concurrent('cards of a list that', () => {
       w['cards'] = w['parts'].cardsOf(w['list'], { title: 'customer' });
       w['cards'].show(true);
     });
-    const totals = page.locator('.lz-row-cards-totals > div');
-    await is.poll(() => totals.allInnerTexts()).toEqual(['Total of this page', 'Name of total\n2100 SAR']);
+    /* Firefox and Safari draw the words of a card, and tell them here, only when it is in sight. */
+    const totals = async () => { await page.locator('.lz-row-cards-totals').scrollIntoViewIfNeeded(); return page.locator('.lz-row-cards-totals > div').allInnerTexts(); };
+    await is.poll(totals).toEqual(['Total of this page', 'Name of total\n2100 SAR']);
     is(await page.locator('.lz-row-cards > li').last().getAttribute('class')).toContain('lz-row-cards-totals');
     await get(page, 'list.view.setPagingOptions({ page: 2 })');
-    await is.poll(() => totals.allInnerTexts()).toEqual(['Total of this page', 'Name of total\n6100 SAR']);
+    await is.poll(totals).toEqual(['Total of this page', 'Name of total\n6100 SAR']);
     is(await page.locator('.lz-row-cards-totals').count()).toBe(1);
     is(await violations(page)).toEqual([]);
   });

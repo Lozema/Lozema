@@ -37,7 +37,7 @@ export function readInOrder(list: List): void {
   const arrange = () => {
     for (const canvas of canvases) {
       const rows = [...canvas.querySelectorAll(':scope > .slick-row')];
-      if (rows.every((row, at) => !at || place(rows[at - 1]!) < place(row))) continue;
+      if (rows.every((row, at) => !at || place(rows[at - 1]!) <= place(row))) continue;
       rows.sort((a, b) => place(a) - place(b));
       /* A row that is moved loses the focus and what is open in it, so the others are moved around that one. */
       const kept = rows.findIndex(row => row.contains(document.activeElement));
