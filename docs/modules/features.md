@@ -1,6 +1,6 @@
 # Features that a publisher can switch
 
-A module can declare features: switches and small values that its publisher sets from outside, without a new version. They are for commercial modules and for installations that somebody manages by agreement.
+A module can declare features: switches and small values that its publisher sets from outside, without a new version. They are for publishers who manage installations by agreement.
 
 **Lozema itself has none.** The core never reads a feature, and nothing here can name it. Without the setting `Management` nobody outside can change anything, no server is asked, and every feature has the value that the module brings.
 

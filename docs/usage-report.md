@@ -52,7 +52,7 @@ A receiver takes a `POST` with `application/json` and answers with any 2xx. Its 
 - Only installations that agreed are counted, so every number is "of those that take part".
 - Do not keep the IP address with the report, and delete the reports of a number when somebody asks for it.
 
-Lozema has no receiver yet. It will belong to the private repository of the owner. Its address has a version in its path, and stays a setting of the server: see [the architecture](../study/v1/results/architecture-proposal.md#adr-16-two-repositories-one-domain).
+Lozema has no receiver. Its address would have a version in its path, and it is a setting of the server: see [the architecture](../study/v1/results/architecture-proposal.md#adr-16-one-project-and-its-meeting-points).
 
 ## Recover
 

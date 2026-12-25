@@ -19,7 +19,10 @@ const run = (cwd, program, ...args) => {
 const expect = (text, part) => { if (!text.includes(part)) throw new Error(`"${part}" is missing in:\n${text}`); };
 
 try {
-  for (const project of ['Lozema.Modules', 'Lozema.Modules.Worker', 'Lozema.Modules.Hosting', 'Lozema.Modules.Testing', 'Lozema.Modules.Cli'])
+  /* The list that the guide tells people to pack, so a package that is missing there fails here. */
+  const listed = fs.readFileSync(path.join(root, 'docs/modules/guide.md'), 'utf8').match(/^for project in (.+); do$/m)?.[1].split(' ');
+  if (!listed) throw new Error('docs/modules/guide.md does not say which projects to pack');
+  for (const project of listed)
     run(root, 'dotnet', 'pack', `src/${project}`, '-c', 'Release', '--no-build', '-o', packages, '--nologo', '-v', 'quiet');
   run(place, 'dotnet', 'tool', 'install', 'Lozema.Modules.Cli', '--tool-path', path.join(place, 'tools'), '--add-source', packages, '--version', '0.1.0');
   const tool = path.join(place, 'tools', 'lozema-module');

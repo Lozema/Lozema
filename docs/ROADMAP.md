@@ -1,33 +1,43 @@
 # Roadmap
 
-Decided by the owner on 2026-12-23. The ten stages and the 54 build tasks stay as they are: [task-backlog.md](../study/v1/results/task-backlog.md) is their plan and [IMPLEMENTATION-MATRIX.md](IMPLEMENTATION-MATRIX.md) their state. This page says what belongs where, and in which order the rest comes.
+**Lozema is one project.** One repository, one edition, everything under MIT. There is no basic and no paid edition. Decided by the owner on 2026-12-25; it replaces the split into two repositories of 2026-12-23.
 
-## Two repositories
+The plan and its state are on GitHub: [milestones](https://github.com/Lozema/Lozema/milestones?state=open) and [issues](https://github.com/Lozema/Lozema/issues?q=is%3Aissue). This page says how they belong together. The details of each task stay in its backlog: [the 54 build tasks](IMPLEMENTATION-MATRIX.md), [the design system](design-system/backlog.md), [the task management](tasks/backlog.md).
 
-| Repository | Holds | For whom |
+## The core
+
+Judged by one person: somebody who takes Lozema and builds modules of their own on it. What this person needs is the core. What only a live installation needs comes after it.
+
+| Milestone | State on 2026-12-25 | Needs |
 | --- | --- | --- |
-| [Lozema/Lozema](https://github.com/Lozema/Lozema), public, MIT | The whole core: design system, component library, admin application, the kit for modules, and the public side of updates, isolation and features | Everybody. It works in full without the other one |
-| `Lozema/Lozema-Enterprise`, private | Commercial modules, and the services with which the owner licenses, delivers and watches them | The owner. A customer receives only the built modules that the license allows, never this repository |
+| [1. Foundation](https://github.com/Lozema/Lozema/milestone/1?closed=1) | Done | - |
+| [2. Components and design system](https://github.com/Lozema/Lozema/milestone/2?closed=1) | Done | 1 |
+| [3. Admin application](https://github.com/Lozema/Lozema/milestone/3?closed=1) | Done | 1, 2 |
+| [4. Module system](https://github.com/Lozema/Lozema/milestone/4?closed=1) | Done in code and tests | 3 |
+| [5. Approved look](https://github.com/Lozema/Lozema/milestone/5) | In work. Target 2026-12-26 | 2, 3 |
+| [6. Core ready for module authors](https://github.com/Lozema/Lozema/milestone/6) | Target 2026-12-28. **The point at which Lozema can be handed over** | 4, 5 |
+| [7. Owner review and Design Freeze](https://github.com/Lozema/Lozema/milestone/7) | Waits for the owner and for people with real devices, so it has no date | 5 |
+| [8. Release 0.1.0](https://github.com/Lozema/Lozema/milestone/8) | Only with the explicit words of the owner | 6, 7 |
 
-There is no third repository. The private one is a monorepo with a directory for each part: owner's console, commercial modules, licensing, updates, analytics, registry of modules, and infrastructure. Each service and each commercial module is built, tested, packed, versioned and deployed on its own.
+A target is an aim and not a promise. A milestone without a date depends on people.
 
-Rules between the two:
+Before milestone 8 a module author works from the branch `develop`, because `main` still holds only the plan.
 
-- The private repository uses released packages of the public one. The public one never needs anything of the private one, not even to build or to test.
-- Nothing about the inside of the private services stands in the public repository: no tables, no internal routes, no keys.
-- The owner's console, the analytics, the code of the licensing server and all signing keys never reach a customer, nor does a module that the customer did not license.
+## After the core
 
-## Order
+| Milestone | Why it is not part of the core |
+| --- | --- |
+| [9. Task management](https://github.com/Lozema/Lozema/milestone/9) | A free part of Lozema, paused by the owner until the core is finished. No module needs it |
+| [10. Production and more](https://github.com/Lozema/Lozema/milestone/10) | Mail server, virus scanner, copies, an independent test and further abilities of modules. A live installation needs them, writing a module does not |
 
-| Step | What | State |
-| --- | --- | --- |
-| 1 | The 54 build tasks, and the module system in the public core | In progress |
-| 1a | Task management in the public core, [tasks/README.md](tasks/README.md) | In progress, beside step 1 |
-| 2 | One review by the owner: application, component library and theme editor | After step 1 |
-| 3 | The Design Freeze, `main` and the first release | Only with the owner's own words |
-| 4 | The private repository: its structure, then one pipeline for each part | Can begin as soon as the repository exists, beside steps 1 and 2 |
-| 5 | Registry of modules and delivery, then licensing, then the owner's console, then analytics | After step 4. In this order, because each needs the one before |
-| 6 | The first commercial module, from its package to the installation at a customer | After licensing |
-| 7 | Services in production, `lozema.com` with documentation and modules | Only with the owner's own words: [deployment-plan.md](development/deployment-plan.md) |
+## What "closed" means
+
+An issue is closed when its work is built, tested and merged into `develop`. It does not mean released, and it does not mean that somebody looked at it on staging. Work on staging has issues of its own.
+
+GitHub closes an issue by itself only when a pull request reaches `main`. Whoever merges into `develop` therefore closes the issue by hand and names the pull request there.
+
+## The other repository
+
+`Lozema/Lozema-Enterprise` stays as it is, and nobody works on it. Nothing here needs it, not to build, to test or to run. What was private there does not come into this repository without the owner's own words; `tests/boundary/boundary.mjs` watches over that.
 
 Work goes on through GitHub only and depends on nobody's own computer.
