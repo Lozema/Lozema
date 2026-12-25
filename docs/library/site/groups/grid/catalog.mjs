@@ -1,5 +1,7 @@
 /* The data grid of the admin framework with everything around it, and the table that needs no framework. LZ-GRD-04 to 07, 12, 13, 19 and 21 have their pages in the groups of ../../catalog.mjs. */
-const rows = { name: 'rows', kind: 'choice', values: ['5', '200', '10000', '100000', '500000', '1000000'], start: '200', words: ['عدد السجلات المخترعة', 'How many invented records'] };
+const rows = { name: 'rows', kind: 'choice', values: ['5', '200', '10000', '100000'], start: '200', words: ['عدد السجلات المخترعة', 'How many invented records'] };
+/* Up to the most that tests/budgets/grid-limits.mjs measures. */
+const manyRows = { ...rows, values: [...rows.values, '500000', '1000000'] };
 const data = { name: 'data', kind: 'choice', values: ['server', 'local'], start: 'server', words: ['من خادم يُمثَّل داخل الصفحة، أو كلها في المتصفح من البداية.', 'From a server that is played in the page, or all in the browser from the start.'] };
 const state = { name: 'state', kind: 'choice', values: ['ready', 'loading', 'empty', 'noResults', 'error'], start: 'ready', words: ['حالة القائمة. مع `error` ينجح الطلب الثاني.', 'State of the list. With `error` the second request succeeds.'] };
 const density = { name: 'density', kind: 'choice', values: ['compact', 'comfortable'], start: 'compact', words: ['ارتفاع الصفوف، وله إعداد مستقل عن باقي الصفحة.', 'Height of the rows, set apart from the rest of the page.'] };
@@ -17,7 +19,7 @@ const parts = ['FilterBar', 'ColumnChooser', 'ViewSwitch', 'ExportDialog', 'Chos
 export const groups = [
   { id: 'data-grid', area: 'grid', order: 242, icon: 'list', from: '@lozema/bridge', ar: 'جدول البيانات', en: 'Data grid', tests: ['grid-parts', 'grid', 'grid-themes'], parts: [
     { name: 'DataGrid', ar: 'جدول البيانات', en: 'Data grid', use: { ar: 'قائمة سجلات كاملة: بحث وترتيب واختيار وأعمدة وبطاقات وتصدير، على بيانات من خادم أو من المتصفح.', en: 'A whole list of records: search, order, choice, columns, cards and export, on data from a server or from the browser.' },
-      ids: 'LZ-GRD-01', covers: ['LZ-GRD-01'], words: 'table list datagrid playground sort rows جدول قائمة ترتيب', framework: true, tall: true, controls: [data, rows, state, density, boxes, details, grouped, titles, totals, cells], shows: listStates, uses: parts, tests: ['grid-parts', 'grid', 'library-grid', 'grid-themes'],
+      ids: 'LZ-GRD-01', covers: ['LZ-GRD-01'], words: 'table list datagrid playground sort rows جدول قائمة ترتيب', framework: true, tall: true, controls: [data, manyRows, state, density, boxes, details, grouped, titles, totals, cells], shows: listStates, uses: parts, tests: ['grid-parts', 'grid', 'library-grid', 'grid-themes'],
       permissions: ['يسأل الخادم عن الصلاحية مع كل طلب: القراءة تفتح القائمة، والتعديل والحذف والتصدير لكل منها صلاحيته. وإخفاء الزر وحده لا يحمي شيئًا.', 'The server checks the rights with every request: reading opens the list; changing, deleting and exporting each have a right of their own. Hiding a button protects nothing.'],
       api: [
         { name: 'filters', type: 'Filters', required: true, words: ['البحث والمرشحات كما في الصفحة. تحولها `toRequest` إلى طلب الخادم.', 'The search and the filters of the page. `toRequest` turns them into the request.'] },

@@ -133,7 +133,7 @@ export const usage = {
     wrong: [['لا تتجاوز خمسة مستويات: تضيق الأسماء.', 'Do not go beyond five levels: names get too narrow.']],
     limits: [['لا تُحمَّل الفروع عند فتحها.', 'Branches are not loaded when they are opened.'], ['لا تُنقل الصفوف بين الفروع بالسحب.', 'Rows are not dragged from branch to branch.']],
     methods: [['holdTree', '(list, { parentOf, toggle, text, isClosed })', 'تبقي الشجرة كلها في الصفحة. يعرض البحث ما وجده مع ما فوقه وما تحته، ثم تعود الفروع كما كانت. ويبقى كل صف تحت أصله عند الترتيب.', 'Keeps the whole tree in the page. A search shows what it finds with the rows above and below, and then the branches are as they were. Sorting keeps each row below its parent.'], ['show · openAll · closeAll', '(search)', 'تبحث، وتفتح كل الفروع، وتغلقها.', 'Search, open all branches and close them.'], ['adaptTree', '(list)', 'لشجرة الإطار وحدها: تضيف لوحة المفاتيح والمستويات.', 'For the tree of the framework alone: adds the keyboard and the levels.']],
-    near: 'TreeView GridDetails DataGrid', omit: { ...noProperties, ...noCsharp },
+    near: 'TreeView GridDetails DataGrid', omit: { ...noProperties },
   }),
   SimpleTable: part({
     when: ['لصفوف قليلة من أي بيانات، داخل صفحة أو نافذة أو صف مفتوح.', 'For a few rows of any data, inside a page, a dialog or an open row.'],

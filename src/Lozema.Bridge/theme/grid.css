@@ -190,6 +190,7 @@
 }
 .lz-summary > select {
   inline-size: auto;
+  outline-offset: -2px;
   margin-inline-start: calc(var(--lozema-space-1) * -1);
   padding-inline-start: 0;
 }
