@@ -1,10 +1,10 @@
 /** @jsxImportSource react */
 import type { IconName } from '@lozema/core';
-import { Button, DatePicker, Field, NumberInput, Select, Switch, TextArea, TextInput } from '@lozema/react';
-import { ColorInput, IconPicker, Slider } from '@lozema/react/advanced-forms';
+import { Button, Field, NumberInput, Select, Switch, TextArea, TextInput } from '@lozema/react';
 import { useState } from 'react';
+import { pickers } from './example-of';
 import type { PartData, Plain, Property } from './page-data';
-import { controlFor, valueInCode } from './shown';
+import { controlFor, pickerFor, valueInCode } from './shown';
 import type { Trial } from './trial';
 
 type Words = (ar: string, en: string) => string;
@@ -28,9 +28,12 @@ export function Control({ property, data, given, onChange, t }: { property: Prop
   /* A control of the page itself has words that say what it does. */
   const hint = data.controls ? property.words : undefined;
   if (kind === 'boolean') return <Switch label={label} checked={value === undefined ? property.initial === 'true' : value === true} onChange={next => choose(next || inCode !== undefined || property.initial === 'true' ? next : undefined)} />;
-  if (kind === 'icon') return <Field label={label}><IconPicker value={(value as IconName | undefined) ?? null} onChange={choose} /></Field>;
-  if (kind === 'date') return <Field label={label}><DatePicker value={typeof value === 'string' ? value : null} onChange={(next, problem) => { if (!problem) choose(next ?? undefined); }} /></Field>;
-  if (kind === 'color') return <Field label={label}><ColorInput value={typeof value === 'string' ? value : null} onChange={(next, isValid) => { if (isValid) choose(next ?? undefined); }} /></Field>;
+  const { IconPicker, DatePicker, ColorInput, Slider } = pickers;
+  const picker = pickerFor(data, property);
+  if (picker && !pickers[picker]) throw new Error(`The page did not load ${picker} for ${name}`);
+  if (IconPicker && picker === 'IconPicker') return <Field label={label}><IconPicker value={(value as IconName | undefined) ?? null} onChange={choose} /></Field>;
+  if (DatePicker && picker === 'DatePicker') return <Field label={label}><DatePicker value={typeof value === 'string' ? value : null} onChange={(next, problem) => { if (!problem) choose(next ?? undefined); }} /></Field>;
+  if (ColorInput && picker === 'ColorInput') return <Field label={label}><ColorInput value={typeof value === 'string' ? value : null} onChange={(next, isValid) => { if (isValid) choose(next ?? undefined); }} /></Field>;
   if (kind === 'choice') {
     return (
       <Field label={label} hint={hint}>
@@ -38,7 +41,7 @@ export function Control({ property, data, given, onChange, t }: { property: Prop
       </Field>
     );
   }
-  if (kind === 'number' && typeof inCode === 'number') return <Field label={label} hint={hint}><Slider {...rangeOf(inCode)} value={typeof value === 'number' ? value : inCode} onChange={choose} /></Field>;
+  if (Slider && picker === 'Slider' && typeof inCode === 'number') return <Field label={label} hint={hint}><Slider {...rangeOf(inCode)} value={typeof value === 'number' ? value : inCode} onChange={choose} /></Field>;
   if (kind === 'number') return <Field label={label} hint={hint}><NumberInput value={typeof value === 'number' ? value : null} onChange={(next, problem) => { if (!problem) choose(next ?? undefined); }} /></Field>;
   return <Field label={label} hint={hint}><TextInput value={value === undefined ? '' : String(value)} onChange={next => choose(next === '' && inCode === undefined ? undefined : next)} /></Field>;
 }

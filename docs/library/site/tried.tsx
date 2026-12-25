@@ -1,25 +1,9 @@
 /** @jsxImportSource react */
 /* Lets the playground change the properties of one component inside an example, without a second version of the example.
    The build gives the examples the functions below in place of those of React (see make.mjs), so that every `<Button>` can be asked for. */
-import * as L from '@lozema/react';
-import * as Choices from '@lozema/react/advanced-choices';
-import * as Figures from '@lozema/react/advanced-charts';
-import * as Advanced from '@lozema/react/advanced-forms';
-import * as Records from '@lozema/react/advanced-records';
-import * as Charts from '@lozema/react/charts';
-import * as Content from '@lozema/react/content';
-import * as Events from '@lozema/react/event-calendar';
-import * as Extras from '@lozema/react/extras';
-import * as Imports from '@lozema/react/grid-import';
-import * as Grids from '@lozema/react/grid-tools';
-import * as Images from '@lozema/react/image-manager';
-import * as Pivots from '@lozema/react/pivot-table';
-import * as Pickers from '@lozema/react/record-picker';
-import * as Rich from '@lozema/react/rich-text';
+import { Field } from '@lozema/react';
 import { createContext, use, useEffect, useMemo, type ElementType, type ReactNode } from 'react';
 import { Fragment, jsx as make, jsxs as makeAll } from 'react/jsx-runtime';
-
-const all: Record<string, unknown> = { ...L, ...Choices, ...Figures, ...Advanced, ...Records, ...Charts, ...Content, ...Events, ...Extras, ...Imports, ...Grids, ...Images, ...Pivots, ...Pickers, ...Rich };
 
 /** Called with the name of an event and what came with it. */
 export type Tell = (name: string, all: readonly unknown[]) => void;
@@ -29,11 +13,11 @@ interface Trying {
   events?: { of: string; heard: readonly string[]; tell: Tell; given: (props: Readonly<Record<string, unknown>>) => void } | undefined;
 }
 const Changes = createContext<Trying>({ changes: {} });
-const watched = new Map<unknown, string>([[L.Field, 'Field']]);
+const watched = new Map<unknown, string>([[Field, 'Field']]);
 
 /** From now on `<Try>` can change the properties of this component. */
-export const watch = (name: string) => {
-  if (all[name]) watched.set(all[name], name);
+export const watch = (name: string, component: unknown) => {
+  watched.set(component, name);
 };
 
 const isEvent = (name: string) => /^on[A-Z]/.test(name);
