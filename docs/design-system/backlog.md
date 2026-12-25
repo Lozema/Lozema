@@ -8,7 +8,7 @@ Ordered by the owner on 2026-12-24. 129 tasks in 35 phases, apart from the 54 bu
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 82 | 129 |
+| Implemented | 85 | 129 |
 | Tested | 73 | 110 |
 | Merged | 76 | 128 |
 | On staging | 49 | 100 |
@@ -390,9 +390,9 @@ Stream: Program. Waits for: DS-29.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-30.1** The commercial edition of the admin framework | Thirteen areas compared from the public demo and documentation | · | – | · | – | – | – |
-| **DS-30.2** The common workshop tool for components | Thirteen points compared from the public documentation | · | – | · | – | – | – |
-| **DS-30.3** Seven dimensions for each system | Existence, interface, behaviour, look, documentation, accessibility and use by developers stand apart<br>What was not measured says so | · | – | · | – | – | – |
+| **DS-30.1** The commercial edition of the admin framework | Thirteen areas compared from the public demo and documentation | ✓ | – | · | – | – | – |
+| **DS-30.2** The common workshop tool for components | Thirteen points compared from the public documentation | ✓ | – | · | – | – | – |
+| **DS-30.3** Seven dimensions for each system | Existence, interface, behaviour, look, documentation, accessibility and use by developers stand apart<br>What was not measured says so | ✓ | – | · | – | – | – |
 
 ## DS-31 Consistency of all components
 
