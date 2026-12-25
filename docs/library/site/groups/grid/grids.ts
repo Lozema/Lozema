@@ -1,13 +1,14 @@
 /* The lists of these pages, on the real grid of the admin framework. This file is loaded when a page with such a list opens, because it needs the scripts of the framework. */
 import { ListGrid } from '@lozema/bridge/list-grid';
 import { chooseWithArrows, reachTotals } from '@lozema/bridge/list-keys';
+import { holdRows, holdTree, type Held, type HeldBranches } from '@lozema/bridge/list-local';
 import { openRows, showTotals, withTotals, type OpenRows } from '@lozema/bridge/list-parts';
 import { ratio, showSummaries, SUMMARY_ROW, withSummaries, type Figure, type Figures, type Summary } from '@lozema/bridge/list-summaries';
-import { adaptTree, editCells, loadWhileScrolling, type RowProblem } from '@lozema/bridge/rows';
+import { editCells, loadWhileScrolling, type RowProblem } from '@lozema/bridge/rows';
 import { formatDate, formatMoney, formatNumber, iconMarkup, type Reader } from '@lozema/core';
-import { addLocalText, EntityGrid, GridRowSelectionMixin, serviceCall, TreeGridMixin, type ServiceResponse } from '@serenity-is/corelib';
+import { addLocalText, EntityGrid, GridRowSelectionMixin, serviceCall, type ServiceResponse } from '@serenity-is/corelib';
 import type { Column, GridOptions } from '@serenity-is/sleekgrid';
-import { found, type Order, type Status } from './server';
+import type { Order, Status } from './server';
 
 export type Words = (ar: string, en: string) => string;
 /** The words of the framework's pager. An application gets them from its server. */
@@ -66,6 +67,7 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
   /* These are set while the constructor of the framework runs, so fields with a value would empty them again. */
   declare selection?: GridRowSelectionMixin;
   declare rows?: OpenRows;
+  declare held?: Held<Order>;
 
   protected override getIdProperty() { return 'id'; }
   protected override getService() { return 'Library/Order'; }
@@ -76,7 +78,7 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
   protected override phoneLines(): [string, string?][] { return [['code', 'status'], ['customer'], ['date', 'total']]; }
 
   protected override usePager() { return !this.options.local && !this.options.isEndless; }
-  protected override getViewOptions() { return { ...super.getViewOptions(), ...(this.options.local ? { url: '', localSort: true } : {}) }; }
+  protected override getViewOptions() { return { ...super.getViewOptions(), ...(this.options.local ? { url: '' } : {}) }; }
   protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: this.options.hasKeys || this.options.hasBoxes, ...(this.options.hasSummaries ? SUMMARY_ROW : {}), showFooterRow: this.options.totals !== 'none' }; }
 
   protected override createColumns(): Column<Order>[] {
@@ -125,7 +127,11 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
     if (isGrouped) this.groupBy([{ field: 'status', title: (value, rows) => this.options.hasSummaries ? withSummaries(this.groupText(value as Status, rows), rows, Object.entries(this.kinds('total')).filter(([key]) => key !== 'perItem').map(([, summary]) => ({ ...summary, field: 'total' })))
       : withTotals(this.groupText(value as Status, rows), rows, [{ name: t('الإجمالي', 'Total'), of: order => order.total, format: sum => part('lz-num', money(sum, reader), 'bdi') }]) }]);
     if (isEndless) loadWhileScrolling(this);
-    if (this.options.local) this.filterBy(this.options.filters);
+    if (this.options.local) {
+      this.held = holdRows<Order>(this, { text: ({ code, customer, city }) => `${code} ${customer} ${city}`, fits: ({ status }) => !this.options.filters.status || status === this.options.filters.status });
+      this.held.give(this.options.local);
+      this.held.show(this.options.filters.q);
+    }
   }
   /** What stands below a column. The names say what each number is. */
   private kinds(field: 'total' | 'lines'): Record<string, Summary> {
@@ -166,11 +172,9 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
 
   override filterBy(filters: Filters) {
     this.selection?.clear();
-    const { local } = this.options;
-    if (!local) { super.filterBy(filters); return; }
+    if (!this.held) { super.filterBy(filters); return; }
     this.options.filters = filters;
-    this.view.setItems(found(local, this.toRequest(filters) as Parameters<typeof found>[1]), true);
-    this.view.onDataLoaded.notify({ dataView: this.view });
+    this.held.show(filters.q);
   }
   get total(): number { return this.options.local ? this.view.getItems().length : this.view.getPagingInfo().totalCount ?? 0; }
   /** Every order of the search and the filter, on all pages. */
@@ -245,6 +249,7 @@ export class ProductsGrid extends EntityGrid<Product, { t: Words; reader: Reader
 export interface Category { id: number; parent?: number; name: string; products: number }
 /** A tree: each row names the row above it. */
 export class CategoriesGrid extends EntityGrid<Category, { t: Words; reader: Reader; categories: Category[]; isClosed: boolean; hasKeys: boolean }> {
+  declare held: HeldBranches<Category>;
   static override [Symbol.typeInfo] = this.registerClass('Library.CategoriesGrid');
   protected override getIdProperty() { return 'id'; }
   protected override getInitialTitle(): string { return this.options.t('التصنيفات', 'Categories'); }
@@ -256,16 +261,14 @@ export class CategoriesGrid extends EntityGrid<Category, { t: Words; reader: Rea
   protected override createColumns(): Column<Category>[] {
     const { t, reader } = this.options;
     return [
-      { id: 'name', field: 'name', name: t('التصنيف', 'Category'), width: 320, format: ({ item }) => part('', item?.name ?? '', 'bdi') },
-      { id: 'products', field: 'products', name: t('المنتجات', 'Products'), width: 140, format: ({ item }) => part('lz-num', item ? formatNumber(item.products, reader) : '') },
+      { id: 'name', field: 'name', name: t('التصنيف', 'Category'), width: 320, sortable: true, format: ({ item }) => part('', item?.name ?? '', 'bdi') },
+      { id: 'products', field: 'products', name: t('المنتجات', 'Products'), width: 140, sortable: true, format: ({ item }) => part('lz-num', item ? formatNumber(item.products, reader) : '') },
     ];
   }
   protected override afterInit() {
     super.afterInit();
     const { categories, isClosed } = this.options;
-    // oxlint-disable-next-line no-new -- the framework's way to join a tree to a list
-    new TreeGridMixin<Category>({ grid: this, getParentId: item => item.parent, toggleField: 'name', initialCollapse: () => isClosed });
-    adaptTree(this);
-    this.view.addData!({ Entities: categories, TotalCount: categories.length, Skip: 0, Take: 0 });
+    this.held = holdTree<Category>(this, { parentOf: item => item.parent, toggle: 'name', text: item => item.name, isClosed });
+    this.held.give(categories);
   }
 }

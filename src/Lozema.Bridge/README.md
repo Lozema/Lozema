@@ -108,6 +108,16 @@ showSummaries(list, {
 });
 ```
 
+`@lozema/bridge/list-local` is for lists that have all their rows in the page. `holdRows` searches, filters and sorts them there and asks no server: words in any order by the Arabic rules, names in the order of the language, empty values last. `holdTree` does the same for a tree and keeps each row below its parent. Both are called in `afterInit()` of a list whose `usePager()` answers false. The pages `/warehouses` and `/categories` of the admin application use them.
+
+```ts
+import { holdRows } from '@lozema/bridge/list-local';
+
+this.held = holdRows<Warehouse>(this, { text: one => `${one.Code} ${one.ArabicName}`, fits: one => !onlyActive || one.IsActive === 1 });
+/* Later, from the search field: */
+grid.held.show('جدة');
+```
+
 A reader of Arabic can choose Arabic digits: write `data-digits="arab"` on `<html>`, give `LozemaProvider` the same `digits`, and format cells with that reader. The framework writes the numbers of its pager itself; `pagersInArabic()` of `@lozema/bridge/pager-digits` shows them in Arabic digits and lets a page number be typed in either. Values, requests and files keep the plain numbers.
 
 `@lozema/bridge/list-keys` is for lists with `enableCellNavigation: true`: with `chooseWithArrows(list, selection)` Shift and the arrows take the rows along, and with `reachTotals(list)` the arrow down goes from the last row to the totals.

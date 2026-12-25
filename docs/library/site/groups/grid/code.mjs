@@ -43,13 +43,27 @@ export class OrdersGrid extends ListGrid<Order, Filters, { filters: Filters }> {
 }
 `;
 const local = t => `
-/* Data that the page has already: no service is asked, and the browser sorts. */
+/* All rows in the page: they are searched and sorted there. At the top of the file: import { holdRows, type Held } from '@lozema/bridge/list-local'; */
 export class LocalOrdersGrid extends OrdersGrid {
+  declare held: Held<Order>;
   protected override usePager() { return false; }
-  protected override getViewOptions() { return { ...super.getViewOptions(), url: '', localSort: true }; }
+  protected override afterInit() {
+    super.afterInit();
+    this.held = holdRows<Order>(this, {
+      text: ({ code, customer }) => \`\${code} \${customer}\`,
+      fits: ({ status }) => !this.options.filters.status || status === this.options.filters.status,
+    });
+  }
+  override filterBy(filters: Filters) {
+    this.options.filters = filters;
+    this.held.show(filters.q);
+  }
 }
+/* The service answers once, with all rows. */
 const grid = new LocalOrdersGrid({ element: '#orders', filters: { q: '', status: null } });
-grid.view.setItems([{ id: 1, code: 'LZ-1', customer: '${t('منى الحربي', 'Mona Alharbi')}', status: '${t('جديد', 'New')}', total: 250 }], true);
+grid.filterBy({ q: '${t('منى', 'Mona')}', status: null });
+/* Or without a service, with the empty address url: '' in getViewOptions(). */
+grid.held.give([{ id: 1, code: 'LZ-1', customer: '${t('منى الحربي', 'Mona Alharbi')}', status: '${t('جديد', 'New')}', total: 250 }]);
 `;
 
 /** A list of the framework as a React component. `more` stands where the list was made, `states` and `above` belong to what React draws above it. */
@@ -351,22 +365,12 @@ ${whole('Modules/Sales/Products/writePrices.ts')}`;
     react: () => inReact({
       row: 'interface Category { id: number; parent?: number; name: string }',
       type: 'EntityGrid<Category>',
-      imports: `import { adaptTree } from '@lozema/bridge/rows';
-import { TreeGridMixin } from '@serenity-is/corelib';`,
-      more: `    new TreeGridMixin<Category>({ grid: list, getParentId: category => category.parent, toggleField: 'name', initialCollapse: () => false });
-    adaptTree(list);`,
+      imports: `import { holdTree } from '@lozema/bridge/list-local';`,
+      more: `    /* The answer has show(search), openAll() and closeAll(). */
+    holdTree<Category>(list, { parentOf: category => category.parent, toggle: 'name', text: category => category.name });`,
     }).replaceAll('OrdersGrid', 'CategoriesGrid'),
-    serenity: () => `import { adaptTree } from '@lozema/bridge/rows';
-import { TreeGridMixin, type EntityGrid } from '@serenity-is/corelib';
-
-interface Category { id: number; parent?: number; name: string }
-
-/* In afterInit() of the list. */
-export const makeTree = (list: EntityGrid<Category>) => {
-  new TreeGridMixin<Category>({ grid: list, getParentId: category => category.parent, toggleField: 'name', initialCollapse: () => false });
-  adaptTree(list);
-};
-`,
+    serenity: () => whole('Modules/Sales/Categories/CategoriesPage.tsx'),
+    csharp: () => whole('Modules/Sales/Categories/CategoryEndpoint.cs'),
   },
   ExportDialog: { csharp: () => `// examples/Lozema.Admin/Modules/Sales/Orders/OrderEndpoint.cs\n${['Task<FileContentResult> Export(', 'ExportColumns(', 'List<ExportColumn<OrderRow>> Columns('].map(start => member(ORDERS, start)).join('\n\n')}\n` },
 };

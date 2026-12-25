@@ -186,6 +186,11 @@ const categoriesOf = (t: Words): Category[] => [
 export const Categories = (props: { t: Words; values: Values }) => <CategoriesList key={useReader().digits + JSON.stringify(props.values)} {...props} />;
 function CategoriesList({ t, values }: { t: Words; values: Values }) {
   const reader = useReader();
-  const place = useList<CategoriesGrid>((made, element) => new made.CategoriesGrid({ element, t, reader, categories: categoriesOf(t), isClosed: Boolean(values['closed']), hasKeys: Boolean(values['cells']) }));
-  return <div className="grid-demo"><h1 className="lz-sr">{t('التصنيفات', 'Categories')}</h1><div ref={place} className="grid-demo-list" /></div>;
+  const list = useRef<CategoriesGrid | null>(null);
+  const place = useList<CategoriesGrid>((made, element) => list.current = new made.CategoriesGrid({ element, t, reader, categories: categoriesOf(t), isClosed: Boolean(values['closed']), hasKeys: Boolean(values['cells']) }));
+  const [q, setQ] = useState('');
+  const search = (text: string) => { setQ(text); list.current?.held.show(text); };
+  return <div className="grid-demo"><h1 className="lz-sr">{t('التصنيفات', 'Categories')}</h1>
+    <FilterBar search={q} placeholder={t('اسم التصنيف', 'Name of the category')} count={0} onSearch={search} onClear={() => search('')} />
+    <div ref={place} className="grid-demo-list" /></div>;
 }

@@ -86,6 +86,7 @@ const PAGES = [
   { address: () => '/refunds', react: true },
   { address: () => '/settings/customer-notices', react: false },
   { address: () => '/settings/customer-notices/order.confirmed/email', react: false },
+  { address: () => '/categories', react: true },
   { address: () => '/stock-movements', react: true },
   { address: () => '/warehouses', react: true },
   { address: () => '/reports', react: true },
@@ -162,7 +163,7 @@ test('a list is sorted within a second, and a press on it is answered at once', 
 });
 
 /* The first press sorts one way, the second the other. A list may already stand in one of the two orders, so its rows alone say nothing. */
-test.runIf(isChromium).each(['/products', '/people', '/refunds', '/stock-movements', '/warehouses', '/roles', '/invitations', '/texts'])('%s is sorted within a second, and answers a press within 200 ms', async address => {
+test.runIf(isChromium).each(['/products', '/people', '/refunds', '/categories', '/stock-movements', '/warehouses', '/roles', '/invitations', '/texts'])('%s is sorted within a second, and answers a press within 200 ms', async address => {
   const page = await open(browser, 'app-ar', address);
   await page.waitForLoadState('networkidle');
   await page.waitForFunction(() => !document.querySelector('.host-waiting, .host-late'));

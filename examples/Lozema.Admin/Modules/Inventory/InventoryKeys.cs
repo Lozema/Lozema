@@ -51,6 +51,8 @@ public static class InventoryTexts
     public static readonly LocalText Warehouse = "المستودع";
     public static readonly LocalText Stock = "المخزون";
     public static readonly LocalText SearchHint = "رمز المنتج أو اسمه";
+    public static readonly LocalText WarehouseHint = "رمز المستودع أو اسمه";
+    public static readonly LocalText WarehousesShown = "المستودعات المعروضة: {0} من {1}";
     public static readonly LocalText AllKinds = "كل الأنواع";
     public static readonly LocalText AllWarehouses = "كل المستودعات";
     public static readonly LocalText From = "من تاريخ";

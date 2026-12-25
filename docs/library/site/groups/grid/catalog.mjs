@@ -1,5 +1,5 @@
 /* The data grid of the admin framework with everything around it, and the table that needs no framework. LZ-GRD-04 to 07, 12, 13, 19 and 21 have their pages in the groups of ../../catalog.mjs. */
-const rows = { name: 'rows', kind: 'choice', values: ['5', '200', '10000', '100000'], start: '200', words: ['عدد السجلات المخترعة', 'How many invented records'] };
+const rows = { name: 'rows', kind: 'choice', values: ['5', '200', '10000', '100000', '500000', '1000000'], start: '200', words: ['عدد السجلات المخترعة', 'How many invented records'] };
 const data = { name: 'data', kind: 'choice', values: ['server', 'local'], start: 'server', words: ['من خادم يُمثَّل داخل الصفحة، أو كلها في المتصفح من البداية.', 'From a server that is played in the page, or all in the browser from the start.'] };
 const state = { name: 'state', kind: 'choice', values: ['ready', 'loading', 'empty', 'noResults', 'error'], start: 'ready', words: ['حالة القائمة. مع `error` ينجح الطلب الثاني.', 'State of the list. With `error` the second request succeeds.'] };
 const density = { name: 'density', kind: 'choice', values: ['compact', 'comfortable'], start: 'compact', words: ['ارتفاع الصفوف، وله إعداد مستقل عن باقي الصفحة.', 'Height of the rows, set apart from the rest of the page.'] };

@@ -19,6 +19,7 @@ namespace Lozema.Admin.Tests;
 /// <summary>AD-04.2: finding products (WF-2), changing several at once (WF-4), orders, and two people editing one record.</summary>
 public sealed class SalesTests(AdminServer server)
 {
+    private static readonly string[] withProducts = ["Products"];
     private static int lastCode = 100_000;
 
     [Fact]
@@ -66,6 +67,39 @@ public sealed class SalesTests(AdminServer server)
             var refused = await ErrorAsync(admin, "Product/Create", new { Entity = entity });
             Assert.Equal((error, field), (refused.GetProperty("Code").GetString(), refused.GetProperty("Arguments").GetString()));
         }
+    }
+
+    [Fact]
+    public async Task A_category_stands_below_another_one_but_never_below_itself()
+    {
+        using var admin = await server.SignedInAsync(AdminServer.Administrator);
+        var ids = new List<int>();
+        for (var level = 1; level <= CategorySaveHandler.MostLevels; level++)
+            ids.Add(await IdAsync(admin, "Category/Create", new { Entity = new { ArabicName = $"مستوى الشجرة {level}", ParentId = level == 1 ? (int?)null : ids[^1] } }));
+        Assert.Equal("TooManyLevels", (await ErrorAsync(admin, "Category/Create", new { Entity = new { ArabicName = "مستوى زائد", ParentId = ids[^1] } })).GetProperty("Code").GetString());
+        Assert.Equal("NoSuchCategory", (await ErrorAsync(admin, "Category/Create", new { Entity = new { ArabicName = "بلا أصل", ParentId = 999_999 } })).GetProperty("Code").GetString());
+
+        // Not below itself, nor below one of its own. Without a version nobody saves over somebody else.
+        foreach (var parent in new[] { ids[0], ids[2] })
+            Assert.Equal("BelowItself", (await ErrorAsync(admin, "Category/Update", Move(ids[0], parent, 1))).GetProperty("Code").GetString());
+        Assert.Equal("Required", (await ErrorAsync(admin, "Category/Update", new { EntityId = ids[1], Entity = new { ParentId = (int?)null } })).GetProperty("Code").GetString());
+
+        // A branch moves with all that is below it, as far as there are levels for it.
+        await AskAsync(admin, "Category/Update", Move(ids[1], null, 1));
+        Assert.Equal("ConcurrencyConflict", (await ErrorAsync(admin, "Category/Update", Move(ids[1], ids[0], 1))).GetProperty("Code").GetString());
+        var other = await IdAsync(admin, "Category/Create", new { Entity = new { ArabicName = "فرع آخر", ParentId = ids[0] } });
+        Assert.Equal("TooManyLevels", (await ErrorAsync(admin, "Category/Update", Move(ids[1], other, 2))).GetProperty("Code").GetString());
+        await AskAsync(admin, "Category/Update", Move(ids[1], ids[0], 2));
+
+        await IdAsync(admin, "Product/Create", new { Entity = new { Code = NewCode(), ArabicName = "منتج في فئة", CategoryId = ids[2], Price = 1 } });
+        var list = (await AskAsync(admin, "Category/List", new { IncludeColumns = withProducts })).GetProperty("Entities").EnumerateArray().Single(one => one.GetProperty("CategoryId").GetInt32() == ids[2]);
+        Assert.Equal((1, ids[1]), (list.GetProperty("Products").GetInt32(), list.GetProperty("ParentId").GetInt32()));
+
+        using var reader = await server.WithRightsAsync("test-category-reader", ProductPermissions.View);
+        using var refused = await AdminServer.CallAsync(reader, "/Services/Sales/Category/Update", JsonSerializer.Serialize(Move(ids[1], null, 3)));
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+
+        static object Move(int id, int? parent, int version) => new { EntityId = id, Entity = new { ParentId = parent, Version = version } };
     }
 
     /// <summary>WF-3 and AD-04.2: the second of two people is told, and nothing of the first is lost.</summary>
@@ -273,7 +307,7 @@ public sealed class SalesTests(AdminServer server)
         factory.Services.GetRequiredService<FirstAdministrator>().Create("test-first", null);
         var password = factory.Services.GetRequiredService<DemoData>().Add(null)!;
 
-        Assert.Equal("8 68 520", await database.ReadAsync<string>("""SELECT concat_ws(' ', (SELECT count(*) FROM "Categories"), (SELECT count(*) FROM "Products"), (SELECT count(*) FROM "Orders"))"""));
+        Assert.Equal("10 68 520", await database.ReadAsync<string>("""SELECT concat_ws(' ', (SELECT count(*) FROM "Categories"), (SELECT count(*) FROM "Products"), (SELECT count(*) FROM "Orders"))"""));
         Assert.Equal(0L, await database.ReadAsync<long>("""
             SELECT count(*) FROM "Orders" o WHERE "Total" <> (SELECT round(sum("Quantity" * "Price") * 1.15, 2) FROM "OrderLines" l WHERE l."OrderId" = o."OrderId")
             """));
