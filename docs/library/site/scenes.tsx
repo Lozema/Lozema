@@ -4,6 +4,7 @@ import * as L from '@lozema/react';
 import * as Choices from '@lozema/react/advanced-choices';
 import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
+import * as Fields from '@lozema/react/combined-fields';
 import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
 import * as Files from '@lozema/react/attachments';
@@ -11,6 +12,7 @@ import * as Extras from '@lozema/react/extras';
 import * as Layout from '@lozema/react/layout';
 import * as Codes from '@lozema/react/qr-code';
 import * as Figures from '@lozema/react/advanced-charts';
+import * as Reading from '@lozema/react/reading';
 import * as Records from '@lozema/react/advanced-records';
 import * as Grids from '@lozema/react/grid-tools';
 import * as Images from '@lozema/react/image-manager';
@@ -20,6 +22,7 @@ import * as Shell from '@lozema/react/shell';
 import { useState } from 'react';
 import { pictures } from './data/pictures';
 import { orderFiles, pageStorage } from './groups/attachments/storage';
+import { barcodeStream } from './groups/combined-fields/barcode-picture';
 import type { Sample } from './samples';
 
 const { showToast } = L;
@@ -710,33 +713,80 @@ export const ItemListMore: Sample = ({ t }) => {
   return <Content.ItemList label={t('المنتجات', 'Products')} items={all.slice(0, count).map((title, at) => ({ id: String(at), title }))} loadingMore={isLoading} {...(count < all.length ? { onMore: () => void more() } : {})} />;
 };
 
+/* These stand on a helper that no application has, so their states show no code: the example of the component has it. */
 /** The files of an order, with one answer of the storage that is not the usual one. */
 function OrderFiles({ t, change, ...rest }: { t: Parameters<Sample>[0]['t']; change: Partial<Files.AttachmentStorage> } & Partial<Files.AttachmentManagerProps>) {
   const [storage] = useState((): Files.AttachmentStorage => ({ ...pageStorage(t, orderFiles(t), 0), ...change }));
   return <Files.AttachmentManager label={t('ملفات الطلب', 'Files of the order')} storage={storage} {...rest} />;
 }
-export const AttachmentsEmpty: Sample = ({ t }) => <OrderFiles t={t} change={{ list: async () => [] }} />;
+export const AttachmentsEmpty = (({ t }) => <OrderFiles t={t} change={{ list: async () => [] }} />) satisfies Sample;
 
-export const AttachmentsLoading: Sample = ({ t }) => <OrderFiles t={t} change={{ list: unanswered }} />;
+export const AttachmentsLoading = (({ t }) => <OrderFiles t={t} change={{ list: unanswered }} />) satisfies Sample;
 
-export const AttachmentsBroken: Sample = ({ t }) => <OrderFiles t={t} change={{ list: async () => { throw new Error(t('لا يوجد اتصال بالخادم', 'There is no connection to the server')); } }} />;
+export const AttachmentsBroken = (({ t }) => <OrderFiles t={t} change={{ list: async () => { throw new Error(t('لا يوجد اتصال بالخادم', 'There is no connection to the server')); } }} />) satisfies Sample;
 
-export const AttachmentsSlow: Sample = ({ t }) => <OrderFiles t={t} change={{ upload: async (_, { onProgress }) => { onProgress(0.4); return unanswered(); } }} />;
+export const AttachmentsSlow = (({ t }) => <OrderFiles t={t} change={{ upload: async (_, { onProgress }) => { onProgress(0.4); return unanswered(); } }} />) satisfies Sample;
 
-export const AttachmentsFail: Sample = ({ t }) => <OrderFiles t={t} change={{ upload: async () => { throw new Error(t('الصورة تالفة', 'The image is damaged')); } }} />;
+export const AttachmentsFail = (({ t }) => <OrderFiles t={t} change={{ upload: async () => { throw new Error(t('الصورة تالفة', 'The image is damaged')); } }} />) satisfies Sample;
 
-export const AttachmentsDenied: Sample = ({ t }) => <OrderFiles t={t} rights={{ add: false, remove: false }} change={{ address: async () => { throw new Error(t('ليس لديك صلاحية لفتح هذا الملف', 'You do not have permission to open this file')); } }} />;
+export const AttachmentsDenied = (({ t }) => <OrderFiles t={t} rights={{ add: false, remove: false }} change={{ address: async () => { throw new Error(t('ليس لديك صلاحية لفتح هذا الملف', 'You do not have permission to open this file')); } }} />) satisfies Sample;
 
-export const AttachmentsReadOnly: Sample = ({ t }) => <OrderFiles t={t} rights={{ add: false, remove: false }} change={{}} />;
+export const AttachmentsReadOnly = (({ t }) => <OrderFiles t={t} rights={{ add: false, remove: false }} change={{}} />) satisfies Sample;
 
-const besides = (t: Parameters<Sample>[0]['t'], first: Partial<Layout.SplitPanel>): Layout.SplitPanel[] => [
-  { id: 'orders', label: t('الطلبات', 'Orders'), size: 30, content: <p>{t('ثلاثة طلبات', 'Three orders')}</p>, ...first },
-  { id: 'order', label: t('الطلب', 'Order'), content: <p>{t('كرسيان ومكتب', 'Two chairs and a desk')}</p> },
-];
-export const SplitterClosed: Sample = ({ t }) => <Layout.Splitter height={160} panels={besides(t, { collapsible: true, collapsed: true })} />;
+export const SplitterClosed: Sample = ({ t }) => <Layout.Splitter height={160} panels={[{ id: 'orders', label: t('الطلبات', 'Orders'), size: 30, collapsible: true, collapsed: true, content: <p>{t('ثلاثة طلبات', 'Three orders')}</p> }, { id: 'order', label: t('الطلب', 'Order'), content: <p>{t('كرسيان ومكتب', 'Two chairs and a desk')}</p> }]} />;
 
-export const SplitterFixed: Sample = ({ t }) => <Layout.Splitter disabled height={160} panels={besides(t, {})} />;
+export const SplitterFixed: Sample = ({ t }) => <Layout.Splitter disabled height={160} panels={[{ id: 'orders', label: t('الطلبات', 'Orders'), size: 30, content: <p>{t('ثلاثة طلبات', 'Three orders')}</p> }, { id: 'order', label: t('الطلب', 'Order'), content: <p>{t('كرسيان ومكتب', 'Two chairs and a desk')}</p> }]} />;
 
 export const QrCodeEmpty: Sample = ({ t }) => <Codes.QrCode value="" label={t('رابط الطلب', 'Link of the order')} size={160} />;
 
 export const QrCodeTooLong: Sample = ({ t }) => <Codes.QrCode value={'https://example.com/'.repeat(200)} label={t('رابط الطلب', 'Link of the order')} />;
+
+export const ShortTextOpen: Sample = ({ t }) => <Reading.ShortText defaultOpen lines={1} text={t('اتصل العميل يوم الأحد وطلب تأجيل التسليم أسبوعًا لأن المكتب الجديد لم يجهز بعد. اتفقنا على أن يبقى الطلب في المستودع حتى نهاية الشهر دون رسوم تخزين. طلب أيضًا أن يصل المكتب مفككًا لأن المصعد ضيق.', 'The customer called on Sunday and asked to move the delivery by a week, because the new office is not ready. We agreed to keep the order in the warehouse until the end of the month without a storage fee. The desk should arrive in parts, because the lift is narrow.')} />;
+
+export const AvatarGroupEmpty: Sample = ({ t }) => <L.Field group label={t('المسؤولون', 'Responsible')}><Reading.AvatarGroup label={t('المسؤولون', 'Responsible')} people={[]} /></L.Field>;
+
+export const TimeRangeWrong: Sample = ({ t }) => {
+  const [hours, setHours] = useState<Fields.TimeRange>({ from: '17:00', to: '09:00' });
+  return <L.Field group label={t('ساعات العمل', 'Working hours')}><Fields.TimeRangePicker value={hours} onChange={setHours} /></L.Field>;
+};
+
+export const TimeRangeOff: Sample = ({ t }) => <L.Field group label={t('ساعات العمل', 'Working hours')}><Fields.TimeRangePicker disabled value={{ from: '09:00', to: '17:30' }} onChange={nothing} /></L.Field>;
+
+export const TimeRangeRead: Sample = ({ t }) => <L.Field group label={t('ساعات العمل', 'Working hours')}><Fields.TimeRangePicker readOnly value={{ from: '09:00', to: '17:30' }} onChange={nothing} /></L.Field>;
+
+export const QuantityWrong: Sample = ({ t }) => {
+  const [weight, setWeight] = useState<{ value: number | null; unit: string }>({ value: 45, unit: 'kg' });
+  return <L.Field label={t('وزن الطرد', 'Weight of the parcel')}><Fields.QuantityInput units={[{ id: 'g', text: t('جم', 'g'), factor: 1 }, { id: 'kg', text: t('كجم', 'kg'), factor: 1000 }]} max={30_000} value={weight.value} unit={weight.unit} onChange={(value, unit) => setWeight({ value, unit })} /></L.Field>;
+};
+
+export const QuantityOff: Sample = ({ t }) => <L.Field label={t('وزن الطرد', 'Weight of the parcel')}><Fields.QuantityInput disabled units={[{ id: 'g', text: t('جم', 'g'), factor: 1 }, { id: 'kg', text: t('كجم', 'kg'), factor: 1000 }]} value={2} unit="kg" onChange={nothing} /></L.Field>;
+
+export const QuantityRead: Sample = ({ t }) => <L.Field label={t('وزن الطرد', 'Weight of the parcel')}><Fields.QuantityInput readOnly units={[{ id: 'g', text: t('جم', 'g'), factor: 1 }, { id: 'kg', text: t('كجم', 'kg'), factor: 1000 }]} value={2} unit="kg" onChange={nothing} /></L.Field>;
+
+/** A drawn barcode in place of a camera. No code is shown here either. */
+function Barcode({ t, source }: { t: Parameters<Sample>[0]['t']; source: () => Promise<MediaStream> }) {
+  const [code, setCode] = useState<string | null>(null);
+  return <L.Field label={t('باركود المنتج', 'Barcode of the product')}><Fields.BarcodeInput source={source} value={code} onChange={setCode} /></L.Field>;
+}
+export const BarcodeWrong: Sample = ({ t }) => {
+  const [code, setCode] = useState<string | null>('2001234567890');
+  return <L.Field label={t('باركود المنتج', 'Barcode of the product')}><Fields.BarcodeInput value={code} onChange={setCode} /></L.Field>;
+};
+
+export const BarcodeOff: Sample = ({ t }) => <L.Field label={t('باركود المنتج', 'Barcode of the product')}><Fields.BarcodeInput disabled value="2001234567893" onChange={nothing} /></L.Field>;
+
+/** Without a barcode in the picture, so that it stays open. */
+export const BarcodeAims = (({ t }) => <Barcode t={t} source={async () => barcodeStream('')} />) satisfies Sample;
+
+export const BarcodeReads = (({ t }) => <Barcode t={t} source={async () => barcodeStream('2001234567893')} />) satisfies Sample;
+
+export const BarcodeDenied = (({ t }) => <Barcode t={t} source={async () => { throw new DOMException('', 'NotAllowedError'); }} />) satisfies Sample;
+
+export const AddressWrong: Sample = ({ t }) => {
+  const [address, setAddress] = useState<Fields.Address>({ country: 'SA', building: '29', street: t('شارع العليا', 'Olaya Street'), short: 'RRRD29' });
+  return <L.Field group label={t('عنوان الشحن', 'Shipping address')}><Fields.AddressEditor showProblems value={address} onChange={setAddress} /></L.Field>;
+};
+
+export const AddressOff: Sample = ({ t }) => <L.Field group label={t('عنوان الشحن', 'Shipping address')}><Fields.AddressEditor disabled value={{ country: 'EG', region: 'EG-C', city: t('مدينة نصر', 'Nasr City'), street: t('شارع مكرم عبيد', 'Makram Ebeid Street'), building: '14', floor: '3', unit: '12', landmark: t('بجوار الصيدلية', 'Beside the pharmacy') }} onChange={nothing} /></L.Field>;
+
+export const AddressRead: Sample = ({ t }) => <L.Field group label={t('عنوان الشحن', 'Shipping address')}><Fields.AddressEditor readOnly value={{ country: 'EG', region: 'EG-C', city: t('مدينة نصر', 'Nasr City'), street: t('شارع مكرم عبيد', 'Makram Ebeid Street'), building: '14', floor: '3', unit: '12', landmark: t('بجوار الصيدلية', 'Beside the pharmacy') }} onChange={nothing} /></L.Field>;

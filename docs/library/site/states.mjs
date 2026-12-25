@@ -158,6 +158,16 @@ export const states = {
     ['focus', '[role=separator]:focus', { name: ['التركيز على الحد', 'The focus on a bar'], act: [['focus', '[role=separator]']] }], ['dragging', '.lz-split-moving', { name: ['أثناء السحب', 'While a bar is pulled'], act: [['pull', '[role=separator]', '-40']] }],
     ['collapsed', '.lz-split-panel[hidden] + .lz-split-bar [aria-expanded=false]', { name: ['لوحة مغلقة', 'A closed panel'], draw: 'SplitterClosed' }], ['disabled', '[role=separator][aria-disabled=true]', { name: ['حدود ثابتة', 'Bars that stand still'], draw: 'SplitterFixed' }],
   ],
+  ShortText: [['closed', '.lz-short-text [aria-expanded=false]', { name: ['مختصر', 'Cut'] }], ['open', '.lz-short-text [aria-expanded=true]', { draw: 'ShortTextOpen' }]],
+  CodeBlock: [['copied', '.lz-btn-copied', { name: ['بعد النسخ', 'After copying'], act: [['clipboard', 'works'], press('.lz-code button')] }]],
+  AvatarGroup: [['more', '.lz-avatars-all', { name: ['كل الأسماء', 'All names'], act: [press('.lz-avatars button')] }], ['empty', '.lz-field > .lz-muted', { draw: 'AvatarGroupEmpty' }]],
+  TimeRangePicker: [['error', '.lz-pair ~ .lz-field-error', { draw: 'TimeRangeWrong' }], ['disabled', '.lz-pair input:disabled', { draw: 'TimeRangeOff' }], ['read-only', '.lz-pair input:read-only', { draw: 'TimeRangeRead' }]],
+  QuantityInput: [['error', '.lz-field-error', { draw: 'QuantityWrong', act: [['focus', 'input'], ['leave', 'input']] }], ['disabled', '.lz-quantity select:disabled', { draw: 'QuantityOff' }], ['read-only', 'input:read-only', { draw: 'QuantityRead' }]],
+  BarcodeInput: [
+    ['error', '.lz-field-error', { draw: 'BarcodeWrong', act: [['focus', 'input'], ['leave', 'input']] }], ['disabled', 'input:disabled', { draw: 'BarcodeOff' }],
+    ['scanning', '.lz-scanner[data-state=reading] video', { name: ['الكاميرا تقرأ', 'The camera reads'], draw: 'BarcodeAims', act: [press('.lz-box button')] }], ['scanned', 'input[value="2001234567893"]', { name: ['قرأته الكاميرا', 'Read by the camera'], draw: 'BarcodeReads', act: [press('.lz-box button')] }], ['denied', '.lz-dialog-body .lz-callout-warning', { name: ['لا إذن للكاميرا', 'No permission for the camera'], draw: 'BarcodeDenied', act: [press('.lz-box button')] }],
+  ],
+  AddressEditor: [['error', '.lz-address .lz-field-error', { draw: 'AddressWrong' }], ['disabled', '.lz-address input:disabled', { draw: 'AddressOff' }], ['read-only', '.lz-address-lines', { draw: 'AddressRead' }]],
   QrCode: [['empty', '.lz-qr-none', { name: ['لا نص بعد', 'No text yet'], draw: 'QrCodeEmpty' }], ['too-long', '.lz-callout-danger', { name: ['نص أطول من أن يحمله رمز', 'A text too long for a code'], draw: 'QrCodeTooLong' }]],
   /* ---------- status and messages ---------- */
   Badge: [['five-tones', '.lz-badge:nth-child(5)']],

@@ -3,6 +3,7 @@ import { Field, Icon, SegmentedControl, Select, Switch, Toasts } from '@lozema/r
 import { ColumnChart } from '@lozema/react/charts';
 import { ThemeProvider, type Look } from '@lozema/react/shell';
 import { useState } from 'react';
+import { Delivery } from './Delivery';
 import { ProductDetails } from './ProductDetails';
 import { ProductForm } from './ProductForm';
 import { ProductGrid } from './ProductGrid';
@@ -47,6 +48,10 @@ export function App() {
         <section className="lz-card">
           <h2>{t('ملفات المنتج ورمزه', 'Files and code of a product')}</h2>
           <ProductDetails />
+        </section>
+        <section className="lz-card">
+          <h2>{t('التوصيل', 'Delivery')}</h2>
+          <Delivery />
         </section>
         <section className="lz-card">
           <ColumnChart

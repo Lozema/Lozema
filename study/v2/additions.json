@@ -193,8 +193,10 @@
    ]
   },
   "near": "LZ-DAT-03 is one time",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/combined-fields"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -237,8 +239,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/combined-fields"
+  ],
   "references": [
    {
     "system": "SAP Fiori",
@@ -266,8 +270,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/combined-fields"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -288,8 +294,10 @@
    ]
   },
   "near": "LZ-INP-03 shows one fixed unit",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/combined-fields"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -411,8 +419,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/reading"
+  ],
   "references": [
    {
     "system": "IBM Carbon",
@@ -439,8 +449,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/reading"
+  ],
   "references": [
    {
     "system": "IBM Carbon",
@@ -473,8 +485,10 @@
    ]
   },
   "near": "LZ-LST-04 is one person",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/reading"
+  ],
   "references": [
    {
     "system": "SAP Fiori",

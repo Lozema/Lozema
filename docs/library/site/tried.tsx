@@ -8,6 +8,7 @@ import * as Figures from '@lozema/react/advanced-charts';
 import * as Advanced from '@lozema/react/advanced-forms';
 import * as Records from '@lozema/react/advanced-records';
 import * as Charts from '@lozema/react/charts';
+import * as Fields from '@lozema/react/combined-fields';
 import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
 import * as Extras from '@lozema/react/extras';
@@ -17,12 +18,13 @@ import * as Images from '@lozema/react/image-manager';
 import * as Pivots from '@lozema/react/pivot-table';
 import * as Layout from '@lozema/react/layout';
 import * as Codes from '@lozema/react/qr-code';
+import * as Reading from '@lozema/react/reading';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Rich from '@lozema/react/rich-text';
 import { createContext, use, useEffect, useMemo, type ElementType, type ReactNode } from 'react';
 import { Fragment, jsx as make, jsxs as makeAll } from 'react/jsx-runtime';
 
-const all: Record<string, unknown> = { ...L, ...Choices, ...Figures, ...Advanced, ...Records, ...Charts, ...Content, ...Events, ...Extras, ...Imports, ...Grids, ...Images, ...Pivots, ...Pickers, ...Rich, ...Files, ...Layout, ...Codes };
+const all: Record<string, unknown> = { ...L, ...Choices, ...Figures, ...Advanced, ...Records, ...Charts, ...Content, ...Events, ...Extras, ...Imports, ...Grids, ...Images, ...Pivots, ...Pickers, ...Rich, ...Files, ...Layout, ...Codes, ...Reading, ...Fields };
 
 /** Called with the name of an event and what came with it. */
 export type Tell = (name: string, all: readonly unknown[]) => void;

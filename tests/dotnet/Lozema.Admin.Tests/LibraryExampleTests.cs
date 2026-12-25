@@ -31,8 +31,12 @@ public class LibraryExampleTests
         { "DateTimePicker", "PickupAt:DateTime" },
         { "TimePicker", "OpensAt:TimeSpan" },
         { "FileUpload", "Contract:ImageUpload" }, // the framework has one widget for both
-        { "AttachmentManager", "Files:MultipleFileUpload" },
+        { "AttachmentManager", "Files:MultipleImageUpload" },
         { "ImageManager", "Pictures:MultipleImageUpload" },
+        { "TimeRangePicker", "From:TimeSpan To:TimeSpan" },
+        { "QuantityInput", "Weight:Decimal Unit:Enum" },
+        { "BarcodeInput", "Barcode:String" },
+        { "AddressEditor", "Building:Masked Street:String District:String City:String PostalCode:Masked" },
         { "Field", "Price:Decimal Code:String" },
         { "FormSection", "Name:String Quantity:Integer Lowest:Integer" },
         { "LayoutGrid", "Name:String Price:Decimal Quantity:Integer" },
@@ -61,6 +65,10 @@ public class LibraryExampleTests
         var forms = typeof(LibraryExampleTests).Assembly.GetTypes().Where(type => type.Namespace == "Shop" && type.GetCustomAttribute<Serenity.ComponentModel.FormScriptAttribute>() is not null);
         Assert.Equal(Forms.Select(row => $"{row.Data.Item1}Form").Order(StringComparer.Ordinal), forms.Select(type => type.Name).Order(StringComparer.Ordinal));
     }
+
+    [Theory]
+    [InlineData("2001234567893", true), InlineData("2001234567890", false), InlineData("96385074", true), InlineData("036000291452", true), InlineData("12", false)]
+    public void TheExampleChecksTheLastDigitOfABarcode(string digits, bool isRight) => Assert.Equal(isRight, Shop.BarcodeInputForm.IsChecked(digits));
 
     [Fact]
     public void TheEnumOfARadioFieldArrivesByItsKey() =>

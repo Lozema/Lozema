@@ -3,7 +3,7 @@ export const usage = {
     when: ['لينتقل شخص من الورق أو من شاشة إلى هاتفه: صفحة طلب، أو تتبع شحنة، أو ربط تطبيق رموز التحقق.', 'To take people from paper or a screen to their phone: an order, a delivery to follow, or an authenticator app.'],
     not: ['ليس على الهاتف نفسه، فهناك يكفي رابط. ولنسخ نص استخدم `CopyButton`.', 'Not on the phone itself, where a link is enough. To copy a text use `CopyButton`.'],
     keys: [['Tab', 'يصل إلى الأزرار إن وُجدت.', 'Reaches the buttons, if there are any.']],
-    reader: ['صورة تُقرأ بوصفها `label`. ضع الرابط نفسه بجانبها لمن لا يستطيع مسحها.', 'An image, read as its `label`. Put the link itself beside it for those who cannot scan.'],
+    reader: ['صورة تُقرأ بوصفها label. ضع الرابط نفسه بجانبها لمن لا يستطيع مسحها.', 'An image, read as its label. Put the link itself beside it for those who cannot scan.'],
     arabic: ['الرمز لا ينعكس في العربية، فلا كاميرا تقرؤه معكوسًا. ويحمل النص العربي كما هو.', 'The code does not turn around in Arabic, because no camera would read it. It holds Arabic text as it is.'],
     anatomy: [['label', 'الرمز نفسه، وحوله حافة خالية يحتاج إليها القارئ.', 'The code, with the empty edge that a reader needs.'], ['tools', 'تنزيل وطباعة.', 'Download and print.']],
     responsive: ['لا يزيد عن عرض مكانه ويبقى حادًا في كل حجم لأنه SVG.', 'Never wider than its place, and sharp in any size because it is SVG.'],

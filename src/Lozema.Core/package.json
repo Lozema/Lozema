@@ -24,6 +24,8 @@
     "./kanban.css": "./dist/lozema-kanban.css",
     "./advanced-data.css": "./dist/lozema-advanced-data.css",
     "./extras.css": "./dist/lozema-extras.css",
+    "./reading.css": "./dist/lozema-reading.css",
+    "./combined-fields.css": "./dist/lozema-combined-fields.css",
     "./qr-code.css": "./dist/lozema-qr-code.css",
     "./attachments.css": "./dist/lozema-attachments.css",
     "./charts.css": "./dist/lozema-charts.css",

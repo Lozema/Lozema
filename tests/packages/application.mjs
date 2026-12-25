@@ -67,6 +67,13 @@ export async function tryApplication(place) {
     await page.getByRole('img', { name: 'يفتح صفحة المنتج' }).waitFor({ state: 'hidden' });
     await page.getByRole('button', { name: 'فتح: الرمز' }).click();
 
+    await page.getByRole('textbox', { name: 'الباركود' }).fill('2001234567893');
+    await page.getByRole('combobox', { name: 'الوحدة' }).selectOption('g');
+    await page.getByRole('textbox', { name: 'رقم المبنى' }).fill('٢٩٢٩');
+    await page.getByRole('textbox', { name: 'رقم المبنى' }).press('Tab');
+    const parcel = JSON.parse(await page.getByRole('region', { name: 'ما يُرسل إلى شركة الشحن' }).textContent());
+    expect(parcel.barcode === '2001234567893' && parcel.weight.value === 1500 && parcel.to[0] === '2929', `the parcel is ${JSON.stringify(parcel)}`);
+
     await page.getByRole('radio', { name: 'English' }).check();
     await page.getByRole('heading', { name: 'All products' }).waitFor();
     expect(await root() === 'en ltr haly', `English is ${await root()}`);

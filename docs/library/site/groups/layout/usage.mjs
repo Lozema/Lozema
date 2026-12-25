@@ -2,8 +2,8 @@ export const usage = {
   Divider: {
     when: ['حين يبدأ موضوع آخر ولا تكفي المسافة لإظهار ذلك.', 'Where another subject starts and room alone does not show it.'],
     not: ['ليس لكل صف في قائمة، فالقوائم لها خطوطها. ولجزء له عنوان استخدم `FormSection` أو `Card`.', 'Not for each row of a list: lists bring their own lines. For a part with a heading use `FormSection` or `Card`.'],
-    reader: ['يُقرأ «فاصل» ومعه الكلمة. مع `decorative` لا يُذكر الخط، وتُقرأ الكلمة كأي نص.', 'Read as a separator with its word. With `decorative` the line is not mentioned and the word is read like any text.'],
-    arabic: ['`start` يضع الكلمة على اليمين في العربية وعلى اليسار في الإنجليزية.', '`start` puts the words on the right in Arabic and on the left in English.'],
+    reader: ['يُقرأ «فاصل» ومعه الكلمة. مع decorative لا يُذكر الخط، وتُقرأ الكلمة كأي نص.', 'Read as a separator with its word. With decorative the line is not mentioned and the word is read like any text.'],
+    arabic: ['start يضع الكلمة على اليمين في العربية وعلى اليسار في الإنجليزية.', 'start puts the words on the right in Arabic and on the left in English.'],
     anatomy: [['label', 'الكلمة على الخط.', 'The words on the line.'], ['icon', 'أيقونة قبلها أو وحدها.', 'An icon before them, or alone.']],
     responsive: ['يأخذ عرض مكانه كله. الكلمة الطويلة تنكسر، ويبقى من الخط جزء على جانبيها.', 'Takes the whole width of its place. Long words wrap, and some of the line stays on both sides.'],
     performance: ['عنصر واحد بلا سكربت. يمكن كتابته بـ HTML وحده.', 'One element without a script. Plain HTML is enough.'],
