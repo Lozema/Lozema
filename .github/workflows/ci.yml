@@ -131,8 +131,25 @@ jobs:
   browser:
     name: Tokens, RTL, LTR, accessibility, pictures
     runs-on: ubuntu-latest
-    # 10 to 16 minutes on a usual machine. A slow one took more than 20.
+    # The pictures have a job of their own: together the two took longer than this limit.
     timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm build --web
+      - name: Install the packages in an application outside of the repository
+        run: pnpm check:packages
+      - run: pnpm test:browser
+      - run: pnpm check:speed
+
+  pictures:
+    name: Pictures against the target branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 2 }
@@ -146,10 +163,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm build --web
-      - name: Install the packages in an application outside of the repository
-        run: pnpm check:packages
-      - run: pnpm test:browser
-      - run: pnpm check:speed
       - name: Test the picture check itself, draw the target branch and compare
         env:
           DESIGN_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'design-change') }}
@@ -217,7 +230,7 @@ jobs:
   staging:
     name: Deploy to staging
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.STAGING_HOST != ''
-    needs: [rules, security, build, browser, application, approved-preview]
+    needs: [rules, security, build, browser, pictures, application, approved-preview]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency: { group: staging, cancel-in-progress: false }

@@ -3,6 +3,7 @@
    puts the words of the page in place of t(). Import names must be those that an application uses. */
 import { formatMoney, iconNames, type IconName } from '@lozema/core';
 import * as L from '@lozema/react';
+import { announce, showToast } from '@lozema/react';
 import * as Choices from '@lozema/react/advanced-choices';
 import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
@@ -32,7 +33,6 @@ export interface HtmlSample {
   start?: (element: HTMLElement, tools: { t: Words; values: Values; tell: (event: string, sent: readonly unknown[]) => void }) => (() => void) | void;
 }
 
-const { announce, showToast } = L;
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
 const roles = ['bg-page', 'bg-surface', 'bg-subtle', 'bg-selected', 'text-primary', 'text-secondary', 'text-muted', 'text-link', 'border-default', 'border-control', 'action-bg', 'accent', 'success-text', 'warning-text', 'danger-text', 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'];
 

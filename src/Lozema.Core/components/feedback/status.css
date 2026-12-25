@@ -106,7 +106,7 @@
 
 .lz-wait {
   display: inline-flex;
-  animation: lz-late 1ms var(--lz-wait, 0ms) backwards;
+  animation: lz-late 1ms steps(1) var(--lz-wait, 0ms) backwards;
   align-items: center;
   gap: var(--lozema-space-2);
   color: var(--lozema-text-secondary);
