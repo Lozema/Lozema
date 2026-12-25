@@ -8,9 +8,9 @@ Ordered by the owner on 2026-12-24. 129 tasks in 35 phases, apart from the 54 bu
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 125 | 129 |
+| Implemented | 127 | 129 |
 | Tested | 107 | 110 |
-| Merged | 124 | 128 |
+| Merged | 125 | 128 |
 | On staging | 52 | 100 |
 | Verified on staging | 0 | 101 |
 
@@ -444,5 +444,7 @@ Stream: Program. Waits for: DS-33.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-34.1** One report | The 17 points of section 12, with separate counts | · | – | · | – | – | – |
-| **DS-34.2** Whole library checked together | All streams joined, every test once more | · | · | · | · | · | – |
+| **DS-34.1** One report | The 17 points of section 12, with separate counts | ✓ | – | ✓ | – | – | [#233](https://github.com/Lozema/Lozema/pull/233) |
+| **DS-34.2** Whole library checked together | All streams joined, every test once more | ✓ | · | · | · | · | [#233](https://github.com/Lozema/Lozema/pull/233) |
+
+- DS-34.2: The pages of staging, which wait for the credentials of the owner.
