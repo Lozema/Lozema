@@ -486,7 +486,7 @@ describe('theme editor, alone', () => {
     }
     await page.close();
     expect(problems).toEqual([]);
-  }, 60_000);
+  });
 });
 
 test('every place of a pair has a name in Arabic', () => {

@@ -9,7 +9,9 @@ import { launch } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { APPLICATION, LIBRARY, report } from './report.mjs';
 
-const { STAGING_URL: url = 'https://staging.lozema.com', STAGING_WEB_USER: username = '', STAGING_WEB_PASSWORD: password = '', STAGING_QUICK_PASSWORD: quick = '' } = process.env;
+const { STAGING_URL: url = 'https://staging.lozema.com', STAGING_WEB_USER: user = '', STAGING_WEB_PASSWORD: secret = '', STAGING_QUICK_PASSWORD: quick = '' } = process.env;
+/* A pasted value easily brings a line break with it. */
+const username = user.trim(), password = secret.trim();
 const [, , part, lang] = process.argv;
 if (!['library', 'application'].includes(part) || !['ar', 'en'].includes(lang)) throw new Error('Use: node tests/staging/pages.mjs library|application ar|en');
 const what = `${part === 'library' ? LIBRARY : APPLICATION}, ${lang === 'ar' ? 'Arabic' : 'English'}`;
