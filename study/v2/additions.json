@@ -14,8 +14,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/qr-code"
+  ],
   "references": [
    {
     "system": "Ant Design",
@@ -50,8 +52,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/layout"
+  ],
   "references": [
    {
     "system": "Ant Design",
@@ -100,8 +104,10 @@
    ]
   },
   "near": "LZ-INP-12 only chooses and sends files, LZ-INP-13 only knows images",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/attachments"
+  ],
   "references": [
    {
     "system": "SAP Fiori",
@@ -128,8 +134,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/layout"
+  ],
   "references": [
    {
     "system": "Microsoft Fluent UI",
@@ -163,8 +171,10 @@
    ]
   },
   "near": "LZ-FRM-09 builds the conditions only and is used for them",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/rules"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -185,8 +195,10 @@
    ]
   },
   "near": "LZ-DAT-03 is one time",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/combined-fields"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -206,8 +218,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/rules"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -229,8 +243,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/combined-fields"
+  ],
   "references": [
    {
     "system": "SAP Fiori",
@@ -258,8 +274,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/combined-fields"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -280,8 +298,10 @@
    ]
   },
   "near": "LZ-INP-03 shows one fixed unit",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/combined-fields"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -303,8 +323,10 @@
    ]
   },
   "near": "LZ-DAT-08 only shows events and is its base",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/planning"
+  ],
   "references": [
    {
     "system": "DevExtreme",
@@ -333,8 +355,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/planning"
+  ],
   "references": [
    {
     "system": "DevExtreme",
@@ -361,8 +385,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/heatmap"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -383,8 +409,10 @@
    ]
   },
   "near": "LZ-LST-08 shows one value before and after",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/comparison"
+  ],
   "references": [],
   "gaps": [],
   "wanted": []
@@ -403,8 +431,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/reading"
+  ],
   "references": [
    {
     "system": "IBM Carbon",
@@ -431,8 +461,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/reading"
+  ],
   "references": [
    {
     "system": "IBM Carbon",
@@ -465,8 +497,10 @@
    ]
   },
   "near": "LZ-LST-04 is one person",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/reading"
+  ],
   "references": [
    {
     "system": "SAP Fiori",
@@ -500,8 +534,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/arrange"
+  ],
   "references": [
    {
     "system": "DevExtreme",

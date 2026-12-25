@@ -13,14 +13,19 @@
         "The 21 points of the order"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        224
+      ],
+      "evidence": [
+        "tests/browser/theme-editor.test.ts: colors, palette, contrast, density, drafts, undo and redo, reset of one value, a group and all, import and export, before and after, a preview that can be used",
+        "tests/browser/theme-editor-values.test.ts: Arabic and English fonts, publishing stays off"
+      ],
       "left": []
     },
     {
@@ -30,15 +35,23 @@
         "Measured in the preview"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        224
+      ],
+      "evidence": [
+        "tests/browser/theme-editor-values.test.ts and theme-scenes.ts: 238 values, each typed, shown by a component and taken back",
+        "Repaired: row heights of an open table, the color of a row under the pointer, the preview in Safari; bg-search-option and info-solid are no longer offered"
+      ],
+      "left": [
+        "What components show is read in Chromium only",
+        "Row heights for fingers need a touch screen, the choice Touch on a computer cannot show them"
+      ]
     },
     {
       "id": "DS-32.3",
@@ -48,14 +61,18 @@
         "No locked theme can be changed"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        224
+      ],
+      "evidence": [
+        "tests/browser/theme-editor-values.test.ts: all values leave and come back the same, twice; the values of all seven themes stay the same, and their names are refused"
+      ],
       "left": []
     },
     {
@@ -65,14 +82,18 @@
         "All 18"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        224
+      ],
+      "evidence": [
+        "tests/browser/theme-editor.test.ts: the preview draws every component of both inventories"
+      ],
       "left": []
     }
   ]

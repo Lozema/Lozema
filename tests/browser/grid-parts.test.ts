@@ -30,7 +30,7 @@ afterAll(async () => {
 });
 
 type Lang = 'ar' | 'en';
-interface Setup { lang?: Lang; content?: string | null; details?: boolean; chosen?: boolean; keys?: boolean; footer?: boolean; failing?: boolean; wide?: boolean; rows?: number; touch?: boolean }
+interface Setup { lang?: Lang; content?: string | null; details?: boolean; chosen?: boolean; keys?: boolean; footer?: boolean; failing?: boolean; wide?: boolean; rows?: number; touch?: boolean; early?: (() => void) | undefined }
 const both = describe.concurrent.each(['ar', 'en'] as const);
 const W = {
   ar: { details: 'تفاصيل', loading: 'جارٍ تحميل التفاصيل', again: 'إعادة المحاولة', choose: 'اختيار', failed: 'تعذّر تحميل القائمة' },
@@ -38,11 +38,12 @@ const W = {
 };
 
 /** `failing` makes the server refuse the list. */
-async function open({ lang = 'en', content = null, details = false, chosen = false, keys = false, footer = false, failing = false, wide = false, rows = 60, touch = false }: Setup = {}) {
+async function open({ lang = 'en', content = null, details = false, chosen = false, keys = false, footer = false, failing = false, wide = false, rows = 60, touch = false, early }: Setup = {}) {
   const url = `/parts-${lang}`;
   const html = scenes(ROOT).find(one => one.name === 'bridge-fields')!.html(lang).replace('data-part="fields"', 'data-part=""');
   server.pages.set(url, `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-lz-theme="haly"><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-grid-panels.css">${html}</html>`);
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, hasTouch: touch });
+  if (early) await page.addInitScript(early);
   const state = { isFailing: failing, rows, isSlow: false, asked: [] as string[] };
   await page.route('**/Demo/Order/List', async route => {
     if (state.isFailing) return route.fulfill({ status: 500, contentType: 'application/json', body: '{"Error":{"Message":"No room"}}' });
@@ -139,6 +140,27 @@ both('columns, %s', lang => {
 
     const { page: next } = await open({ lang, content: await get<string>(page, 'kept.at(-1)') });
     is(await get(next, 'parts.arrangedColumns(list).filter(one => one.isPinned).map(one => one.id)')).toEqual(['customer']);
+  });
+
+  test('move sideways undisturbed: the grid does not write their own place back to them', async ({ expect: is }) => {
+    /* That ended the movement in Safari's engine, and a press of an arrow key moved the list a few pixels only. */
+    const { page } = await open({ lang, early: () => {
+      const usual = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollLeft')!;
+      const w = window as unknown as { needless: number };
+      w.needless = 0;
+      Object.defineProperty(Element.prototype, 'scrollLeft', { ...usual, set(left: number) {
+        if ((this as Element).matches('.slick-viewport') && left === usual.get!.call(this)) w.needless += 1;
+        usual.set!.call(this, left);
+      } });
+    } });
+    await arrange(page, [['customer', true, true], ['code'], ['status'], ['total']]);
+    await get(page, 'window.needless = 0');
+    const part = page.locator('.slick-viewport.sg-body[tabindex="0"]');
+    await part.evaluate((one, way) => { one.scrollBy(way, 0); }, lang === 'ar' ? -200 : 200);
+    const lefts = () => page.evaluate(() => ['.slick-viewport.sg-body[tabindex="0"]', '.slick-header.sg-main'].map(one => Math.abs(document.querySelector(one)!.scrollLeft)));
+    /* The titles follow, so the grid has heard of it. */
+    await is.poll(lefts).toEqual([200, 200]);
+    is(await get(page, 'window.needless')).toBe(0);
   });
 
   test('that are pinned at both edges stay there, by mouse, by key and on the next visit', async ({ expect: is }) => {

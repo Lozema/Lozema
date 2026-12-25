@@ -13,13 +13,15 @@
         "The 17 points of section 12, with separate counts"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        233
+      ],
       "evidence": [],
       "left": []
     },
@@ -30,15 +32,19 @@
         "All streams joined, every test once more"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "open",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        233
+      ],
       "evidence": [],
-      "left": []
+      "left": [
+        "The pages of staging, which wait for the credentials of the owner"
+      ]
     }
   ]
 }

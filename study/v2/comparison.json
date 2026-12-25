@@ -4279,20 +4279,7 @@
    }
   ],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Moving and stretching events",
-    "ar": "نقل المواعيد وتغيير مدتها بالسحب"
-   },
-   {
-    "en": "Working hours and repeated events",
-    "ar": "ساعات العمل والمواعيد المتكررة"
-   },
-   {
-    "en": "A column for each person or room",
-    "ar": "عمود لكل شخص أو قاعة"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-DAT-09",
@@ -7650,12 +7637,7 @@
   ],
   "demo": [],
   "gaps": [],
-  "wanted": [
-   {
-    "en": "Width changed by the person",
-    "ar": "عرض يغيره المستخدم"
-   }
-  ]
+  "wanted": []
  },
  {
   "id": "LZ-OVL-04",

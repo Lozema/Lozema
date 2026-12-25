@@ -13,14 +13,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-05"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -30,14 +35,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-06"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -47,14 +57,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-07"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -64,14 +79,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-08"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -81,14 +101,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-09"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -98,14 +123,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-10"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -115,14 +145,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-11"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        228
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -132,14 +167,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-12"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        228
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -149,14 +189,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-13"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -166,14 +211,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-14"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -183,14 +233,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-15"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -200,14 +255,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-16"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -217,14 +277,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-17"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -234,14 +299,19 @@
         "Page, playground, tests, six themes and use outside, LZ-ADD-18"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     }
   ]

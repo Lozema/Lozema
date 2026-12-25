@@ -20,6 +20,20 @@ const levels = (page: Page, name: string) => page.locator('.site-stage').evaluat
 const proofs: Record<string, (page: Page, value: string | number, name: string) => Promise<unknown>> = {
   level: async (page, _, name) => (await levels(page, name))[0],
   'PasswordInput.autoComplete': page => page.locator('.site-stage input').getAttribute('autocomplete'),
+  /* The minutes between the time of a shift before Alt with the arrow and after it. */
+  'Scheduler.step': async page => {
+    const shift = page.locator('[data-event^="1 "] > button');
+    const said = () => shift.evaluate(one => `${one.ariaLabel ?? ''} ${one.textContent}`);
+    const minuteOf = (text: string) => {
+      const [, hours, minutes] = /(\d\d?):(\d\d)/.exec(text)!;
+      return Number(hours) * 60 + Number(minutes);
+    };
+    const before = await said();
+    await shift.focus();
+    await page.keyboard.press(await shift.evaluate(one => (getComputedStyle(one).direction === 'rtl' ? 'Alt+ArrowLeft' : 'Alt+ArrowRight')));
+    await page.waitForFunction(old => { const one = document.querySelector('[data-event^="1 "] > button'); return one !== null && `${one.ariaLabel ?? ''} ${one.textContent}` !== old; }, before);
+    return minuteOf(await said()) - minuteOf(before);
+  },
   /* `auto`: the arrow opens the next tab. `manual`: it only goes there, and Enter opens it. */
   'Tabs.activation': async page => {
     const tabs = page.getByRole('tab');

@@ -33,7 +33,7 @@ const plainCode = {
 };
 
 /** Names that are types only. */
-const typeNames = new Set(['CalendarView', 'DateRange', 'FilterField', 'FilterGroup', 'GridField', 'GridFilter', 'IconName', 'ChooserColumn', 'ExportChoice', 'KanbanColumn', 'ListView', 'PageOf', 'PivotLayout', 'SavedView', 'ComboItem', 'Signature']);
+const typeNames = new Set(['GanttTask', 'GanttScale', 'SchedulerEvent', 'SchedulerView', 'CalendarView', 'DateRange', 'FilterField', 'FilterGroup', 'GridField', 'GridFilter', 'IconName', 'ChooserColumn', 'ExportChoice', 'KanbanColumn', 'ListView', 'PageOf', 'PivotLayout', 'SavedView', 'ComboItem', 'Signature', 'Address', 'TimeRange', 'Recurrence', 'Rule']);
 const named = one => (typeNames.has(one) ? `type ${one}` : one);
 
 /** Marks in a sample that say which states it shows. They are for the checks, not for the reader. */
@@ -52,8 +52,8 @@ export const codeOf = (source, name, lang) => {
   if (!head) return null;
   const start = source.indexOf(head);
   const end = source.slice(start).search(/;\n(\n|$)/);
-  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set(), '@lozema/react/advanced-choices': new Set(), '@lozema/react/rich-text': new Set(), '@lozema/react/event-calendar': new Set(), '@lozema/react/advanced-charts': new Set(), '@lozema/react/advanced-records': new Set(), '@lozema/react/image-manager': new Set(), '@lozema/react/grid-tools': new Set(), '@lozema/react/grid-import': new Set(), '@lozema/react/pivot-table': new Set(), '@lozema/react/record-picker': new Set(), '@lozema/react/grid-panels': new Set(), '@lozema/react/simple-table': new Set(), '@lozema/react/kanban': new Set(), '@lozema/react/extras': new Set(), '@lozema/react/shell': new Set() };
-  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms', Choices: '@lozema/react/advanced-choices', Rich: '@lozema/react/rich-text', Events: '@lozema/react/event-calendar', Figures: '@lozema/react/advanced-charts', Records: '@lozema/react/advanced-records', Images: '@lozema/react/image-manager', Grids: '@lozema/react/grid-tools', Imports: '@lozema/react/grid-import', Pivots: '@lozema/react/pivot-table', Pickers: '@lozema/react/record-picker', Panels: '@lozema/react/grid-panels', Tables: '@lozema/react/simple-table', Boards: '@lozema/react/kanban', Extras: '@lozema/react/extras', Shell: '@lozema/react/shell' };
+  const names = { '@lozema/react': new Set(), '@lozema/react/charts': new Set(), '@lozema/react/content': new Set(), '@lozema/react/advanced-forms': new Set(), '@lozema/react/advanced-choices': new Set(), '@lozema/react/rich-text': new Set(), '@lozema/react/event-calendar': new Set(), '@lozema/react/advanced-charts': new Set(), '@lozema/react/advanced-records': new Set(), '@lozema/react/image-manager': new Set(), '@lozema/react/grid-tools': new Set(), '@lozema/react/grid-import': new Set(), '@lozema/react/pivot-table': new Set(), '@lozema/react/record-picker': new Set(), '@lozema/react/grid-panels': new Set(), '@lozema/react/simple-table': new Set(), '@lozema/react/kanban': new Set(), '@lozema/react/extras': new Set(), '@lozema/react/shell': new Set(), '@lozema/react/layout': new Set(), '@lozema/react/qr-code': new Set(), '@lozema/react/attachments': new Set(), '@lozema/react/reading': new Set(), '@lozema/react/combined-fields': new Set(), '@lozema/react/rules': new Set(), '@lozema/react/heatmap': new Set(), '@lozema/react/comparison': new Set(), '@lozema/react/arrange': new Set(), '@lozema/react/planning': new Set() };
+  const from = { L: '@lozema/react', Charts: '@lozema/react/charts', Content: '@lozema/react/content', Advanced: '@lozema/react/advanced-forms', Choices: '@lozema/react/advanced-choices', Rich: '@lozema/react/rich-text', Events: '@lozema/react/event-calendar', Figures: '@lozema/react/advanced-charts', Records: '@lozema/react/advanced-records', Images: '@lozema/react/image-manager', Grids: '@lozema/react/grid-tools', Imports: '@lozema/react/grid-import', Pivots: '@lozema/react/pivot-table', Pickers: '@lozema/react/record-picker', Panels: '@lozema/react/grid-panels', Tables: '@lozema/react/simple-table', Boards: '@lozema/react/kanban', Extras: '@lozema/react/extras', Shell: '@lozema/react/shell', Layout: '@lozema/react/layout', Codes: '@lozema/react/qr-code', Files: '@lozema/react/attachments', Reading: '@lozema/react/reading', Fields: '@lozema/react/combined-fields', Rules: '@lozema/react/rules', Heat: '@lozema/react/heatmap', Compared: '@lozema/react/comparison', Arranged: '@lozema/react/arrange', Plans: '@lozema/react/planning' };
   const text = "('(?:[^'\\\\]|\\\\.)*'|\"[^\"]*\")";
   let code = source.slice(start, start + end + 1)
     .replace(SHOWS, '')
@@ -276,10 +276,12 @@ const makeAssets = async ({ root, here, out, core, bundle, entries }) => {
     { name: 'core', setup: build => build.onResolve({ filter: /^@lozema\/core$/ }, () => ({ path: `./lozema-core-${hash}.js`, external: true })) },
   ] });
   /* The styles of a folder in groups/ stand on its pages only. The others share one file. */
-  const styles = { site: './site.css', 'theme-editor': '../../theme-editor/editor.css', ...Object.fromEntries(folders.map(folder => [folder, stylesOf(here, folder)]).filter(([, text]) => text).map(([folder]) => [`group-${folder}`, `styles:${folder}`])) };
+  const styled = folders.filter(folder => stylesOf(here, folder));
+  /* The page with every component takes them as one file, which is much smaller than the sum of the others. */
+  const styles = { site: './site.css', 'theme-editor': '../../theme-editor/editor.css', groups: 'styles:every one', ...Object.fromEntries(styled.map(folder => [`group-${folder}`, `styles:${folder}`])) };
   await bundle({ entryPoints: Object.fromEntries(Object.entries(styles).map(([name, file]) => [name, file.startsWith('styles:') ? file : path.join(here, file)])), outdir: dir, minify: true, plugins: [{ name: 'styles', setup: build => {
     build.onResolve({ filter: /^styles:/ }, ({ path: name }) => ({ path: name.slice('styles:'.length), namespace: 'styles' }));
-    build.onLoad({ filter: /.*/, namespace: 'styles' }, ({ path: folder }) => ({ contents: stylesOf(here, folder), resolveDir: path.join(here, 'groups', folder), loader: 'css' }));
+    build.onLoad({ filter: /.*/, namespace: 'styles' }, ({ path: folder }) => ({ contents: folder === 'every one' ? styled.map(one => `@import 'styles:${one}';`).join('\n') : stylesOf(here, folder), resolveDir: path.join(here, 'groups', folder), loader: 'css' }));
   } }] });
   const versions = new Map(fs.readdirSync(dir).filter(file => file.endsWith('.css')).map(file => [file, hashOf(fs.readFileSync(path.join(dir, file)))]));
   return {
@@ -372,7 +374,8 @@ export const makeSite = async ({ root, bundle, framework }) => {
       const title = (more.name ?? stateNames[id])?.[at];
       if (!title) throw new Error(`${one.name}: the state ${id} has no words in states.mjs`);
       const written = more.draw && (codeOf(scenes, more.draw, lang) ?? codeOf(samplesOf(one), more.draw, lang));
-      if (more.draw && !written) throw new Error(`${one.name}: there is no example ${more.draw} in scenes.tsx`);
+      /* One that ends with `satisfies Sample` stands on a helper of the site: it is drawn, and its code is not shown. */
+      if (more.draw && !written && !scenes.includes(`export const ${more.draw} = (`)) throw new Error(`${one.name}: there is no example ${more.draw} in scenes.tsx`);
       return [{ id, title, draw: more.draw ?? one.name, ...(more.act ? { act: more.act } : {}), ...(more.isWide ? { isWide: true } : {}), code: written ?? '' }];
     });
     /* Taken from the code that the tests compile. */
@@ -424,7 +427,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
       texts: report.map(({ one, [lang]: { use, usage: said } }) => [one[lang], '', '', [use, said.when, said.not, said.reader, said.arabic].join(' ').replaceAll('`', ''), use, `${one.name}.html`]),
     }));
   }
-  makePreview(out, [sheetTags('../../', { groups: folders.filter(assets.hasStyles).map(folder => `group-${folder}`), isEditor: true }), scriptTags('../../', ['everything'])].join(''));
+  makePreview(out, [sheetTags('../../', { groups: ['groups'], isEditor: true }), scriptTags('../../', ['everything'])].join(''));
   types.close();
   fs.writeFileSync(path.join(out, 'pages.json'), `${JSON.stringify({ version, pages }, null, 1)}\n`);
   fs.writeFileSync(path.join(out, 'coverage.json'), `${JSON.stringify(coverage, null, 1)}\n`);
