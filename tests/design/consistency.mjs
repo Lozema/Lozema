@@ -90,6 +90,8 @@ export async function audit(browser, url, { names = pages.map(page => page.name)
       const before = await page.evaluate(look);
       await page.evaluate(shift, tokens);
       await page.waitForTimeout(400);
+      /* A slow machine may still be on the way to the new color. */
+      await page.evaluate(() => { for (const one of document.getAnimations()) if (one instanceof CSSTransition) one.finish(); });
       const after = await page.evaluate(look);
       /* Higher rows make a grid draw fewer of them, so elements are paired by their name and their place among those of that name. */
       const paired = numbered(after);
