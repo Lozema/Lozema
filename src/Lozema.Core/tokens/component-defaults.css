@@ -14,6 +14,18 @@
   --lozema-rail-line: var(--lozema-header-hover);
   --lozema-header-edge: transparent;
   --lozema-header-focus: var(--lozema-header-text);
+  /* The header beside the app menu, which wears the header colors above. A theme gives the bar a color of its own here. */
+  --lozema-bar-bg: var(--lozema-nav-bg);
+  --lozema-bar-edge: var(--lozema-border-subtle);
+  --lozema-bar-text: var(--lozema-text-primary);
+  --lozema-bar-icon: var(--lozema-icon-button);
+  --lozema-bar-mark: var(--lozema-nav-active-icon);
+  --lozema-bar-hover: var(--lozema-bg-hover);
+  --lozema-bar-focus: var(--lozema-border-focus);
+  --lozema-bar-search-edge: var(--lozema-border-control);
+  --lozema-bar-action-bg: var(--lozema-action-bg);
+  --lozema-bar-action-hover: var(--lozema-action-bg-hover);
+  --lozema-bar-action-text: var(--lozema-text-on-action);
   --lozema-icon-header: 1.15em;
   --lozema-icon-nav: 1.15em;
   --lozema-icon-nav-stroke: 1.8;
@@ -39,6 +51,7 @@
   --lozema-row-head-comfortable: 2rem;
   --lozema-row-head-touch: 2.75rem;
   --lozema-count-bg: var(--lozema-danger-action-bg);
+  --lozema-count-text: var(--lozema-danger-on-action);
   --lozema-text-muted-chosen: var(--lozema-text-muted);
   --lozema-check-on: var(--lozema-accent);
   --lozema-switch-on: var(--lozema-accent);
@@ -86,4 +99,32 @@
 .slick-row.checked-row,
 :is(.slick-highlight-active-row, .slick-row-navigation) .slick-row.active {
   --lozema-text-muted: var(--lozema-text-muted-chosen);
+}
+
+/* The header beside the menus has colors of its own. With data-lz-header="menu" on the body it wears those of the app menu. */
+.lz-app:not([data-lz-header="menu"]) .lz-top {
+  --lozema-header-bg: var(--lozema-bar-bg);
+  --lozema-header-edge: var(--lozema-bar-edge);
+  --lozema-header-text: var(--lozema-bar-text);
+  --lozema-header-icon: var(--lozema-bar-icon);
+  --lozema-header-hover: var(--lozema-bar-hover);
+  --lozema-header-focus: var(--lozema-bar-focus);
+  --lozema-header-search-bg: var(--lozema-bg-field);
+  --lozema-header-search-border: var(--lozema-bar-search-edge);
+  --lozema-header-search-edge-hover: var(--lozema-border-control-hover);
+  --lozema-header-search-text: var(--lozema-text-placeholder);
+  --lozema-header-search-key: var(--lozema-text-muted);
+}
+.lz-top-actions .lz-btn-main {
+  --lozema-action-bg: var(--lozema-bar-action-bg);
+  --lozema-action-bg-hover: var(--lozema-bar-action-hover);
+  --lozema-text-on-action: var(--lozema-bar-action-text);
+}
+@media (max-width: 991px) {
+  .lz-app:not([data-lz-header="menu"]) .lz-shell > .lz-side > .lz-side-own {
+    --lozema-header-icon: var(--lozema-bar-icon);
+    --lozema-header-hover: var(--lozema-bar-hover);
+    --lozema-header-text: var(--lozema-bar-text);
+    --lozema-header-focus: var(--lozema-bar-focus);
+  }
 }

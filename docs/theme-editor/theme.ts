@@ -178,7 +178,7 @@ const groups = {
   surface: /^bg-|^track|^scrim|^mark-/,
   border: /^border-|^ring-|^field-/,
   action: /^action-|^accent|^button-|^check-|^switch-|^count-|^disabled-/,
-  header: /^header-|^rail-/,
+  header: /^header-|^rail-|^bar-/,
   nav: /^nav-/,
   table: /^grid-|^tab-/,
   status: /^(success|danger|warning|info|neutral|toast|hover-on)-/,
@@ -186,8 +186,8 @@ const groups = {
 } as const;
 export type ColorGroup = keyof typeof groups;
 
-/** Colors that a theme sets and no component shows. The page does not offer them, and a file may still carry them. */
-export const unused: readonly string[] = ['bg-search-option', 'info-solid'];
+/** Colors that a theme sets and no component shows by itself: the search in the colors of the app menu needs `data-lz-header="menu"`. The page does not offer them, and a file may still carry them. */
+export const unused: readonly string[] = ['bg-search-option', 'info-solid', 'header-edge', 'header-search-bg', 'header-search-border', 'header-search-edge-hover', 'header-search-key', 'header-search-text'];
 
 /** The names of the color tokens that a theme sets, in the groups of the page. Colors without a role are not among them. */
 export const colorGroups = (scope: HTMLElement, base: string): Record<ColorGroup, string[]> => {

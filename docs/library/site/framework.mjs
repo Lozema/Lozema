@@ -28,12 +28,12 @@ const files = {
     Footer: [SHELL, '    <footer', '</footer>'],
     HeaderBar: [SHELL, '<header', '\n</header>'],
     IconRail: [SHELL, '    <nav class="lz-areas"', '\n    </nav>'],
-    MobileDrawer: [SHELL, '  <div class="lz-side lz-side-areas">', '\n  </div>'],
+    MobileDrawer: [SHELL, '  <aside class="lz-side', '\n  </aside>'],
     PasswordStrength: ['Modules/Administration/PeoplePages.cs', '    private IEnumerable<PasswordRule> PasswordRules()', '\n    }'],
     Print: ['Host/Views/_Document.cshtml', '  <link rel="stylesheet" media="print"', '>'],
     QuickSearch: ['Host/Services/RecordSearchController.cs'],
     SkipLink: [SHELL, '<a class="lz-skip"', '</a>'],
-    UserMenu: [SHELL, '      <div class="lz-pop lz-list-pop" id="shell-account"', '\n      </div>'],
+    UserMenu: [SHELL, '        <div class="lz-pop lz-list-pop" id="shell-account"', '\n        </div>'],
   },
 };
 

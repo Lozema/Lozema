@@ -334,7 +334,7 @@ function AddOns() {
 
   return (
     <>
-      <header className="host-record-head"><div><h1>{text('Title')}</h1><p>{text('Help')}</p></div></header>
+      <header className="host-record-head"><div><h1 className="lz-in-content">{text('Title')}</h1><p>{text('Help')}</p></div></header>
       {isOn ? <Callout tone="warning" title={text('Trust')}>{text(allowsUnsigned ? 'UnsignedHelp' : 'TrustHelp')}</Callout> : <Callout tone="info" title={text('SwitchedOff')} />}
       {problem ? <Callout tone="danger" title={text('ReadFailed')} announce actions={<Button size="sm" onClick={read}>{text('Again')}</Button>}>{problem}</Callout> : null}
       {found?.Core ? (

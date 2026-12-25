@@ -20,7 +20,7 @@ public sealed partial class PreferenceTests(AdminServer server)
     {
         server.AddPerson("test-choices");
         using var browser = await server.SignedInAsync("test-choices");
-        Assert.Equal("haly compact tabbed", await ShownAsync(browser));
+        Assert.Equal("azure-accessible compact tabbed", await ShownAsync(browser));
 
         await SaveAsync(browser, new { Choices = new { Theme = "haly-red" } });
         Assert.Equal("haly-red compact tabbed", await ShownAsync(browser));
@@ -42,11 +42,11 @@ public sealed partial class PreferenceTests(AdminServer server)
         Assert.Equal("azure-dark compact classic", await ShownAsync(browser));
         Assert.False(answer.GetProperty("Choices").TryGetProperty("GridDensity", out _));
         Assert.True(answer.GetProperty("Shown").GetProperty("MenuCollapsed").GetBoolean());
-        Assert.Equal("haly", answer.GetProperty("Defaults").GetProperty("Theme").GetString());
+        Assert.Equal("azure-accessible", answer.GetProperty("Defaults").GetProperty("Theme").GetString());
 
         // Nobody else sees any of it.
         using var other = await server.SignedInAsync(AdminServer.WithoutRights);
-        Assert.Equal("haly compact tabbed", await ShownAsync(other));
+        Assert.Equal("azure-accessible compact tabbed", await ShownAsync(other));
     }
 
     [Fact]

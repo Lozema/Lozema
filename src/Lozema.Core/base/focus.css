@@ -7,7 +7,7 @@
 .lz-skip {
   position: fixed;
   inset-block-start: calc(-1 * var(--lozema-space-14));
-  inset-inline-start: var(--lozema-space-3);
+  inset-inline-start: calc(var(--lozema-rail-width) + var(--lozema-space-1)); /* the logo stays free */
   z-index: var(--lozema-layer-toast);
   padding: var(--lozema-space-2-5) var(--lozema-space-3-5);
   border: var(--lozema-line) var(--lozema-border-default);

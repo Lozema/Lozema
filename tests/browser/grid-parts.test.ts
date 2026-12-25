@@ -31,6 +31,8 @@ afterAll(async () => {
 
 type Lang = 'ar' | 'en';
 interface Setup { lang?: Lang; content?: string | null; details?: boolean; chosen?: boolean; keys?: boolean; footer?: boolean; failing?: boolean; wide?: boolean; rows?: number; touch?: boolean; less?: boolean; early?: (() => void) | undefined }
+/* At the start of a run many pages open at once, and on a slow machine Safari's engine then tells a page of its movement only after ten seconds and more. */
+const LATE = process.env.LZ_BROWSER ? { timeout: 60_000 } : {};
 const both = describe.concurrent.each(['ar', 'en'] as const);
 const W = {
   ar: { details: 'تفاصيل', loading: 'جارٍ تحميل التفاصيل', again: 'إعادة المحاولة', choose: 'اختيار', failed: 'تعذّر تحميل القائمة' },
@@ -159,7 +161,7 @@ both('columns, %s', lang => {
     await part.evaluate((one, way) => { one.scrollBy(way, 0); }, lang === 'ar' ? -200 : 200);
     const lefts = () => page.evaluate(() => ['.slick-viewport.sg-body[tabindex="0"]', '.slick-header.sg-main'].map(one => Math.abs(document.querySelector(one)!.scrollLeft)));
     /* The titles follow, so the grid has heard of it. */
-    await is.poll(lefts).toEqual([200, 200]);
+    await is.poll(lefts, LATE).toEqual([200, 200]);
     is(await get(page, 'window.needless')).toBe(0);
   });
 
@@ -185,7 +187,7 @@ both('columns, %s', lang => {
     is(before['seller']![0]).toBeLessThan(before['phone']![0]!);
     is(before['phone']![0]).toBeLessThan(900);
     await page.locator('.slick-viewport.sg-main.sg-body').evaluate(one => { one.scrollLeft = document.dir === 'rtl' ? -300 : 300; });
-    await is.poll(async () => (await places())['customer']![0]).toBeLessThan(before['customer']![0]! - 200);
+    await is.poll(async () => (await places())['customer']![0], LATE).toBeLessThan(before['customer']![0]! - 200);
     const after = await places();
     is([after['code']![0], after['seller']![0], after['phone']![0]]).toEqual([before['code']![0], before['seller']![0], before['phone']![0]]);
 

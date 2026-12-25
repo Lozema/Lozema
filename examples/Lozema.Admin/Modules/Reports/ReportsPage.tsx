@@ -6,6 +6,7 @@ import { stringFormat, type ServiceResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CURRENCY } from '../Sales/Products/products.ts';
+import { PageActions } from '../Shared/PageActions.tsx';
 import { ask, inPage, pageData, reader, say, zone } from '../Shared/page.tsx';
 import { openingOf, withView } from '../Shared/views.ts';
 import { daysOf, PERIODS, readAsked, REPORTS, SHAPES, showOrders, showProducts, writeAsked, type Asked, type OrderRow, type PageData, type Period, type ProductRow, type ReportId } from './reports.ts';
@@ -58,11 +59,11 @@ function Reports() {
   const heading = days.from && days.to ? `${text(report)}, ${stringFormat(text('From'), formatDate(days.from, reader), formatDate(days.to, reader))}` : text(report);
   return (
     <>
-      <header className="host-record-head">
+      <header className="host-record-head lz-in-content">
         <h1>{text('Title')}</h1>
-        <Suspense>
+        <PageActions><Suspense>
           <ViewsMenu list="reports" data={page.Views} view={view} shown={{ address: writeAsked(asked), sort: [] }} tidy={address => writeAsked(asPage(address))} onView={(id, next) => show(next ? asPage(next.address) : asked, id)} />
-        </Suspense>
+        </Suspense></PageActions>
       </header>
       <section className="host-card host-fields lz-no-print" aria-label={text('Report')}>
         {reports.length > 1 ? (

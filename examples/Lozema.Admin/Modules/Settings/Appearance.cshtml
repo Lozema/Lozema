@@ -46,7 +46,7 @@
   <script type="module" src="~/host/appearance.js" asp-append-version="true"></script>
 }
 <div class="host-account" data-saved="@SettingsTexts.Saved.ToString(Texts)" data-not-saved="@SettingsTexts.NotSaved.ToString(Texts)">
-  <h1>@SettingsTexts.Appearance.ToString(Texts)</h1>
+  <h1 class="lz-in-content">@SettingsTexts.Appearance.ToString(Texts)</h1>
   <p>@SettingsTexts.AppearanceHelp.ToString(Texts)</p>
   @foreach (var choice in cards)
   {

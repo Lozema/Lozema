@@ -5,6 +5,7 @@ import type { Column } from '@serenity-is/sleekgrid';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ListGrid } from '@lozema/bridge/list-grid';
+import { PageActions } from '../../Shared/PageActions.tsx';
 import { drawn, inPage, momentText, say } from '../../Shared/page.tsx';
 import { LETTERS, STATES, type Invitation, type InvitationState } from '../invitations.ts';
 
@@ -69,7 +70,7 @@ function InvitationsTop() {
       <search className="host-filters">
         <Field label={text('Search')}><TextInput type="search" start={<Icon name="search" />} placeholder={text('SearchHint')} value={filters.words} onChange={words => change({ words }, TYPING_MS)} /></Field>
         <Field label={name('State')}><Select items={Object.entries(STATES).map(([value, key]) => ({ value, text: text(key) }))} value={filters.state} placeholder={text('AllStates')} onChange={state => change({ state }, 0)} /></Field>
-        <div className="host-filter-ends"><Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('Invite')}</Button></div>
+        <PageActions><div className="host-filter-ends"><Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('Invite')}</Button></div></PageActions>
       </search>
       {opened === null ? null : <Suspense><InvitationPanel key={opened === 'new' ? 'new' : opened.InvitationId} invitation={opened === 'new' ? null : opened} onClose={() => setOpened(null)} onSaved={() => grid.refresh()} /></Suspense>}
       <Toasts />

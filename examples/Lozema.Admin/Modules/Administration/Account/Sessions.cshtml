@@ -3,7 +3,7 @@
     ViewData["Title"] = AccountTexts.Sessions.ToString(Texts);
 }
 <div class="host-account">
-  <h1>@AccountTexts.Sessions.ToString(Texts)</h1>
+  <h1 class="lz-in-content">@AccountTexts.Sessions.ToString(Texts)</h1>
   <p>@AccountTexts.SessionsHelp.ToString(Texts)</p>
   <ul class="lz-section host-devices">
     @foreach (var session in Model.Sessions)

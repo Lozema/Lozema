@@ -6,6 +6,7 @@ import type { Column } from '@serenity-is/sleekgrid';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ListGrid } from '@lozema/bridge/list-grid';
+import { PageActions } from '../../Shared/PageActions.tsx';
 import { ask, drawn, inPage, pageData, reader, Refusal, say } from '../../Shared/page.tsx';
 import { usePasswordAgain } from '../../Shared/passwordAgain.tsx';
 import { sameSet, type PageData, type Role } from '../people.ts';
@@ -157,7 +158,7 @@ function RolesTop() {
     <>
       <search className="host-filters">
         <Field label={text('Search')}><TextInput type="search" start={<Icon name="search" />} placeholder={text('RoleHint')} value={words} onChange={next => { setWords(next); clearTimeout(typing.current); typing.current = setTimeout(() => grid.filterBy(next), TYPING_MS); }} /></Field>
-        <div className="host-filter-ends"><Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('AddRole')}</Button></div>
+        <PageActions><div className="host-filter-ends"><Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('AddRole')}</Button></div></PageActions>
       </search>
       {opened === null ? null : <RolePanel key={opened} id={opened === 'new' ? null : opened} onClose={() => setOpened(null)} />}
       {people === null ? null : <Suspense><RolePeople role={people} ownId={page.OwnId} onClose={() => setPeople(null)} onChanged={() => grid.refresh()} /></Suspense>}

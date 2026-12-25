@@ -410,7 +410,7 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
     const button = page.locator('.site-stage button');
     await button.waitFor();
     expect(await page.locator('.site-stage img').count()).toBe(0);
-    expect(await page.locator('html').getAttribute('data-lz-theme')).toBe('haly');
+    expect(await page.locator('html').getAttribute('data-lz-theme')).toBe('azure-accessible');
     expect(asked).toEqual([]);
     await page.close();
   });

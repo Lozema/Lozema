@@ -5,7 +5,7 @@
     ViewData["Title"] = CustomerNoticeTexts.Title.ToString(Texts);
 }
 <div class="host-account">
-  <h1>@CustomerNoticeTexts.Title.ToString(Texts)</h1>
+  <h1 class="lz-in-content">@CustomerNoticeTexts.Title.ToString(Texts)</h1>
   <p>@CustomerNoticeTexts.Help.ToString(Texts)</p>
   @if (Model.Message is not null)
   {

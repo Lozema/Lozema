@@ -13,7 +13,7 @@
   <script type="module" src="~/host/modules.js" asp-append-version="true"></script>
 }
 <div class="host-record" data-module="@(Model.Frame is null ? Url.Content($"~/m/{Model.Module.Id}") : null)" data-scripts="@string.Join(' ', (Model.Reply?.Scripts ?? []).Select(script => Url.Content(files + script)))" data-failed="@AddOnTexts.Failed.ToString(Texts)">
-  <header class="host-record-head"><div><h1>@ViewData["Title"]</h1></div></header>
+  <header class="host-record-head lz-in-content"><div><h1>@ViewData["Title"]</h1></div></header>
   @if (Model.Frame is not null)
   {
     <iframe class="host-frame" sandbox="allow-scripts allow-forms" title="@name" src="@Url.Content(Model.Frame)" data-module-frame="@Url.Content($"~/m/{Model.Module.Id}")" data-failed="@AddOnTexts.Failed.ToString(Texts)"></iframe>

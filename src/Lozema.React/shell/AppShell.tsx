@@ -195,31 +195,40 @@ export function AppShell({ menu, current, home = '/', name = 'Lozema', logo, sid
       <a key={section.id} className={button} href={page!.href} data-lz-other={page!.other} data-lz-words={page!.words} aria-current={isHere(section) ? 'page' : undefined} data-lz-name="">{label}<Icon name={section.icon} /></a>
     );
   };
-  const arrows = <button type="button" className={button} data-lz-toggle-side="" aria-expanded="false" aria-label={words.side} data-lz-name=""><Icon name="back" /><Icon name="back" /></button>;
+  const open = allowed.flatMap(({ pages }) => pages).find(({ id }) => id === current);
+  const hasAccount = Boolean(person || languages || choices);
+  const mark = <a className={logo ? 'lz-logo-own' : 'lz-logo lz-logo-header'} href={home} aria-label={name}>{logo}</a>;
+  const own = notices || hasAccount ? (
+    <div className="lz-side-own">
+      {notices ? <Notices notices={notices} unread={unread ?? notices.filter(one => one.unread).length} all={allNotices} /> : null}
+      {hasAccount ? list('account', person ? `${words.account} ${person.name}` : words.menu, <span className="lz-avatar" aria-hidden="true">{person?.short ?? <Icon name="gear" />}</span>, (
+        <>
+          {languages || choices ? <div className="lz-phone-only">{languages}{languages && choices ? <hr className="lz-menu-line" /> : null}{choices}{person ? <hr className="lz-menu-line" /> : null}</div> : null}
+          {person?.menu}
+        </>
+      ), person ? undefined : 'lz-phone-only') : null}
+    </div>
+  ) : null;
   return (
     <>
       <a className="lz-skip" href="#main" onClick={event => { event.preventDefault(); document.getElementById('main')?.focus(); }}>{words.skip}</a>
-      <header className="lz-top">
-        <button type="button" className={button} data-lz-toggle-side="" aria-expanded="false" aria-label={words.side} data-lz-name=""><Icon name="menu" /></button>
+      <header className="lz-top" data-lz-own={Number(Boolean(notices)) + Number(hasAccount)}>
+        <button type="button" className={sections ? button : `${button} lz-stays`} data-lz-toggle-side="" aria-expanded="false" aria-label={words.side} data-lz-name=""><Icon name="menu" /></button>
         <button type="button" className={button} data-lz-back={home} aria-label={words.back} data-lz-name=""><Icon name="arrow" /></button>
-        <a className={logo ? undefined : 'lz-logo lz-logo-header'} href={home} aria-label={name}>{logo}</a>
+        {/* `PageHeader` puts the title and the buttons of the page here. Until then, and on a page below this one, it is the way to the page in the menu. */}
+        <div className="lz-top-page">{open ? <Icon name={open.icon} /> : null}<div data-lz-page-title="" />{open ? <a href={open.href}>{open.name}</a> : null}</div>
         {search ? <div className="lz-top-mid"><button type="button" className="lz-btn lz-search-btn" data-lz-search="" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><Icon name="search" /><span>{words.search}</span><kbd aria-hidden="true">Ctrl K</kbd></button></div> : null}
         <div className="lz-top-end">
           {tools}
           {languages ? list('languages', words.language, <Icon name="globe" />, languages, 'lz-from-tablet') : null}
           {choices ? list('looks', words.theme, <Icon name="sun" />, choices, 'lz-from-tablet') : null}
-          {notices ? <Notices notices={notices} unread={unread ?? notices.filter(one => one.unread).length} all={allNotices} /> : null}
-          {person || languages || choices ? list('account', person ? `${words.account} ${person.name}` : words.menu, <span className="lz-avatar" aria-hidden="true">{person?.short ?? <Icon name="gear" />}</span>, (
-            <>
-              {languages || choices ? <div className="lz-phone-only">{languages}{languages && choices ? <hr className="lz-menu-line" /> : null}{choices}{person ? <hr className="lz-menu-line" /> : null}</div> : null}
-              {person?.menu}
-            </>
-          ), person ? undefined : 'lz-phone-only') : null}
+          <div className="lz-top-actions" data-lz-page-actions="" />
         </div>
       </header>
       <div className="lz-shell">
         {sections ? (
-          <div className="lz-side lz-side-areas">
+          <aside className="lz-side lz-side-areas" aria-label={words.side}>
+            {mark}
             <nav className="lz-areas" aria-label={words.sections}>{allowed.filter(({ foot }) => !foot).map(opener)}</nav>
             <nav className="lz-nav" aria-label={words.menu}>
               {withPanel.map(section => (
@@ -234,13 +243,15 @@ export function AppShell({ menu, current, home = '/', name = 'Lozema', logo, sid
                 </div>
               ))}
             </nav>
-            <div className="lz-side-end">{arrows}{allowed.filter(({ foot }) => foot).map(opener)}</div>
-          </div>
+            <div className="lz-side-end">{allowed.filter(({ foot }) => foot).map(opener)}</div>
+            {own}
+          </aside>
         ) : (
-          <div className="lz-side">
+          <aside className="lz-side" aria-label={words.side}>
+            {mark}
             <nav className="lz-nav" aria-label={words.menu}>{allowed.flatMap(({ id, title, pages }) => [title ? <h2 key={`${id} title`}>{title}</h2> : null, ...pages.map(link)])}</nav>
-            <div className="lz-side-end">{arrows}</div>
-          </div>
+            {own}
+          </aside>
         )}
         <main className="lz-main" id="main" tabIndex={-1}>{children}</main>
       </div>

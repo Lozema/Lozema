@@ -18,13 +18,21 @@ const shared = { bundle: true, metafile: true, absWorkingDir: ROOT, target: ['ch
 /* Leaves an import as the address of another file of the same folder. */
 const apart = (filter, file) => ({ name: 'apart', setup: build => build.onResolve({ filter }, ({ kind }) => (kind === 'entry-point' ? null : { path: file, external: true })) });
 
-/* esbuild leaves the values of custom properties as they are written: " 0.250rem" becomes ".25rem" here. Then the palette. It holds every raw color
-   of the approved preview, --lozema-blue-139 for example. Only roles may point at them, so those that no role uses stay in the source and are not sent. */
+/* esbuild leaves the values of custom properties as they are written: " 0.250rem" becomes ".25rem" here. Then the raw colors: those of the palette, --lozema-blue-139
+   for example, and those that a theme names for itself, --lozema-b-primary for example. Only roles may point at them, so the built file writes the color into the role,
+   and the raw names stay in the source. The theme editor measures a few of them by name (`halyRedPairs`), so those are sent as well. */
+const MEASURED_COLORS = new Set(['h-white', 'hr-white-16', 'hr-white-20', 'hr-brown-900', 'hr-green-600'].map(name => `--lozema-${name}`));
+const RAW_COLOR = /(--lozema-(?:(?:b|h|hr)-[\w-]+|(?:blue|cyan|gray|green|neutral|purple|red|white)-\d+)):([^;}]*);?/g;
 function shortenTokens(file) {
   let css = fs.readFileSync(file, 'utf8').replaceAll(/(--[\w-]+:) +/g, '$1').replaceAll(/(--lozema-[\w-]+:)0?(\.\d*[1-9])0*(?=\D)/g, '$1$2').replaceAll(/(--lozema-[\w-]+:\d+)(\.\d*[1-9])0+(?=\D)/g, '$1$2');
-  for (const [, name] of css.matchAll(/(--lozema-(?:hr-)?(?:blue|cyan|gray|green|neutral|purple|red|white)-\d+):/g))
-    if (!css.includes(`var(${name})`)) css = css.replaceAll(new RegExp(`${name}:[^;}]*;?`, 'g'), '');
-  fs.writeFileSync(file, css);
+  const raw = new Map();
+  css = css.replaceAll(RAW_COLOR, (whole, name, value) => {
+    if (raw.has(name)) throw new Error(`${name} has two values, so it is a role and not a raw color`);
+    raw.set(name, value);
+    return MEASURED_COLORS.has(name) ? whole : '';
+  });
+  while ([...raw.keys()].some(name => css.includes(`var(${name})`))) css = css.replaceAll(/var\((--lozema-[\w-]+)\)/g, (whole, name) => raw.get(name) ?? whole);
+  fs.writeFileSync(file, css.replaceAll(':root{}', ''));
 }
 
 /* The license of every npm package whose code is inside the built files, in full, beside them. Read from what the builder really took in, so the list cannot be forgotten.

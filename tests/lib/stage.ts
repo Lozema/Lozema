@@ -38,11 +38,12 @@ export const openStage = async () => {
       location.hash = new URL(address).hash;
       const drawn = () => new Promise<void>(done => { requestAnimationFrame(() => requestAnimationFrame(() => done())); });
       /* The admin framework fades every element to its new color, for a moment also with reduced motion. When the color of a parent
-         has arrived, the fade of what inherits it can start, so this looks again until nothing moves. */
-      const settled = async (): Promise<void> => {
+         has arrived, the fade of what inherits it can start, so this looks again until nothing moves twice in a row. On a slow machine Safari's engine
+         begins the second fade a little after the end of the first. */
+      const settled = async (still = 0): Promise<void> => {
         await drawn();
         const moving = document.getAnimations().filter(one => one.playState === 'running' && one.effect?.getComputedTiming().endTime !== Infinity);
-        if (!moving.length) return undefined;
+        if (!moving.length) return still ? undefined : settled(1);
         await Promise.allSettled(moving.map(one => one.finished));
         return settled();
       };

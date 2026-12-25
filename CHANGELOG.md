@@ -16,5 +16,8 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 ### Changed
 
+- The frame of an application has a new layout. The app menu, 56 pixels wide, is as tall as the window: the logo on top, the sections, and at its foot the settings, the notices and the person. The side menu is wider and as tall, and the header stands beside both with the name of the page, the search and the main buttons. The content of a page uses the whole width; `.lz-container` still gives a largest width where you want one. The markup of the frame is a new one, see the page of the app shell in the library. `AppShell` and `PageHeader` need no change.
+- Haly Blue, `azure-accessible`, has new colors and is the default theme now: a blue header, white menus, a calm gray page and yellow for the main button of the header. Whoever chose a theme keeps it. `Appearance:DefaultTheme` brings Haly Teal back.
+- New tokens for the header beside the menus, `--lozema-bar-*`, and for the number on a button, `--lozema-count-text`.
 - `@lozema/react` no longer installs the packages of the text editor. They are inside its file already.
 - `adaptGrid` takes a grid of `@serenity-is/sleekgrid` as it is, without a type cast.

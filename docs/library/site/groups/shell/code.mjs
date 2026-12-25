@@ -11,7 +11,7 @@ const OPEN = /^<(?!\/|!|input|hr|img|br)[a-z]/;
 /** Markup with one element on each line, so that it can be read. */
 const lines = markup => {
   let depth = 0;
-  return markup.replaceAll(' class=""', '').replace(/<i data-icon="([\w-]+)"><\/i>/g, '<!-- $1 -->').replace(/>\s*\n\s*</g, '><').replace(/(<\/(?:a|button|div|form|header|h2|hr|li|nav|ul|main|ol|p|section)>|<hr[^>]*>|<(?:div|header|nav|ul|form|main|li|section|ol)(?: [^>]*)?>)(?=<)/g, '$1\n').split('\n').map(line => {
+  return markup.replaceAll(' class=""', '').replace(/<i data-icon="([\w-]+)"><\/i>/g, '<!-- $1 -->').replace(/>\s*\n\s*</g, '><').replace(/(<\/(?:a|aside|button|div|form|header|h2|hr|li|nav|ul|main|ol|p|section)>|<hr[^>]*>|<(?:aside|div|header|nav|ul|form|main|li|section|ol)(?: [^>]*)?>)(?=<)/g, '$1\n').split('\n').map(line => {
     const opened = (line.match(/<[a-z][^>]*>/g) ?? []).filter(tag => OPEN.test(tag)).length;
     const closed = (line.match(/<\/[a-z]/g) ?? []).length;
     const starts = line.startsWith('</') ? 1 : 0;
@@ -34,17 +34,15 @@ const NOTE = '<!-- A name in a comment is an icon, which the server writes: @Loz
 const whole = lang => shellPage(lang, { at: '/', find: '/search' });
 const skip = lang => cut(whole(lang), '<a class="lz-skip"', '</a>');
 const top = lang => cut(whole(lang), '<header class="lz-top"', '</div>\n</header>');
-const side = lang => cut(whole(lang), '<div class="lz-side lz-side-areas">', '</button></div>\n  </div>');
+const side = lang => cut(whole(lang), '<aside class="lz-side lz-side-areas"', '</aside>');
 const toggle = lang => cut(whole(lang), '<button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-frame-btn" data-lz-toggle-side', '</button>');
 /** One list of the header with its button. */
 const list = id => lang => {
   const markup = whole(lang);
   const button = markup.indexOf(`popovertarget="${id}"`);
   const start = markup.lastIndexOf('<div', button);
-  const next = markup.indexOf('\n    ', button);
-  const end = markup.indexOf('\n  </div>\n</header>', button);
   /* The notices are written on two lines. */
-  const last = id === 'notices' ? markup.indexOf('\n    ', markup.indexOf('</div></div>', button)) : next < 0 || next > end ? end : next;
+  const last = markup.indexOf('</div></div>', button) + '</div></div>'.length;
   return `${NOTE}${lines(markup.slice(start, last))}\n${START}`;
 };
 

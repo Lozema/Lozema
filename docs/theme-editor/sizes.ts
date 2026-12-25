@@ -90,10 +90,10 @@ export const sizes: readonly Size[] = [
   }),
 
   ...length('parts', 40, 96, { 'header-height': ['ارتفاع الشريط العلوي', 'Height of the header'] }),
-  ...length('parts', 160, 420, { 'side-width': ['عرض القائمة الجانبية', 'Width of the side menu'] }, { per: 'language' }),
-  ...length('parts', 40, 96, { 'rail-width': ['عرض الشريط الجانبي', 'Width of the rail'] }),
+  ...length('parts', 160, 480, { 'side-width': ['عرض قائمة التطبيق مع القائمة الجانبية', 'Width of the app menu with the side menu'] }, { per: 'language' }),
+  ...length('parts', 40, 96, { 'rail-width': ['عرض قائمة التطبيق', 'Width of the app menu'] }),
   ...length('parts', 240, 480, { 'side-width-drawer': ['عرض القائمة في الهاتف', 'Width of the menu on a phone'] }),
-  ...length('parts', 960, 2560, { 'page-width': ['أقصى عرض للصفحة', 'Largest width of the page'] }),
+  ...length('parts', 960, 2560, { 'page-width': ['أقصى عرض للحاوية', 'Largest width of a container'] }),
   ...length('parts', 280, 1200, { 'dialog-width': ['عرض النافذة', 'Width of a dialog'], 'sheet-width': ['عرض النافذة الصغيرة واللوحة', 'Width of a small dialog and a panel'] }),
   ...length('parts', 200, 640, { 'toast-width': ['عرض الرسالة', 'Width of a message'], 'search-width': ['عرض البحث في الشريط العلوي', 'Width of the search in the header'] }),
   ...length('parts', 10, 40, { 'icon-size': ['حجم الأيقونات', 'Size of icons'], 'icon-header': ['حجم أيقونات الشريط العلوي', 'Size of icons in the header'], 'icon-nav': ['حجم أيقونات القائمة', 'Size of icons in the menu'], 'check-size': ['حجم مربع الاختيار', 'Size of a check box'] }),

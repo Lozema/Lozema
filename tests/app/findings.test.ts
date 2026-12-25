@@ -110,7 +110,7 @@ describe.each(LANGUAGES)('%s', lang => {
         const r = h.getBoundingClientRect();
         return h.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
       });
-      expect([box.y >= 48, box.y + box.height <= 500, hit], address).toEqual([true, true, true]);
+      expect([box.y >= 56, box.y + box.height <= 500, hit], address).toEqual([true, true, true]);
       await page.context().close();
     }
   });
@@ -154,12 +154,12 @@ describe.each(LANGUAGES)('%s', lang => {
 
   test('F-008: with the menu closed every page is still reached', async () => {
     const page = await visit('/products');
-    const arrows = page.locator('.lz-side-end [data-lz-toggle-side]');
+    const close = page.locator('.lz-area:not([hidden]) [data-lz-toggle-side]');
     const nav = page.locator('nav.lz-nav');
-    const all = await page.locator('.lz-side a').evaluateAll(links => links.map(a => a.getAttribute('href')!));
+    const all = await page.locator('.lz-side nav a').evaluateAll(links => links.map(a => a.getAttribute('href')!));
     /* The script of the frame says so when it has started. */
-    await expect.poll(() => arrows.getAttribute('aria-expanded')).toBe('true');
-    await arrows.click();
+    await expect.poll(() => close.getAttribute('aria-expanded')).toBe('true');
+    await close.click();
     /* With less motion the framework still gives every change a millisecond, so the page comes to rest first. */
     await rest(page);
     expect((await boxOf(page, '.lz-side')).width).toBeLessThan(60);
@@ -199,14 +199,14 @@ describe.each(LANGUAGES)('%s', lang => {
 
   test('the dashboard has the full width, and the settings have their icon at the foot', async () => {
     const page = await visit('/dashboard', at(1280, 720));
-    expect(Math.round((await boxOf(page, '#main')).width)).toBe(1280 - 46);
+    expect(Math.round((await boxOf(page, '#main')).width)).toBe(1280 - 56);
     expect(await page.locator('nav.lz-areas a[aria-current="page"]').getAttribute('href')).toBe('/dashboard');
-    const [arrows, gear] = [await boxOf(page, '.lz-side-end [data-lz-toggle-side]'), await boxOf(page, '[aria-controls="shell-settings"]')];
-    expect([gear.y >= arrows.y + arrows.height, gear.y + gear.height <= 720]).toEqual([true, true]);
+    const [gear, bell, person] = [await boxOf(page, '[aria-controls="shell-settings"]'), await boxOf(page, '[popovertarget="shell-notices"]'), await boxOf(page, '[popovertarget="shell-account"]')];
+    expect([gear.y > 360, bell.y >= gear.y + gear.height, person.y >= bell.y + bell.height, person.y + person.height <= 720]).toEqual([true, true, true, true]);
     await page.locator('[aria-controls="shell-settings"]').click();
     const links = page.locator('dialog.lz-drawer').getByRole('link').filter({ visible: true });
     expect(await links.evaluateAll(all => all.filter(a => a.closest('.lz-nav')).map(a => a.getAttribute('href')))).toEqual(['/settings', '/settings/company', '/texts', '/settings/mail', '/settings/customer-notices', '/account/profile', '/account/notices', '/account/appearance', '/account/sessions', '/account/second-factor', '/account/password']);
-    expect(Math.round((await boxOf(page, '#main')).width)).toBe(1280 - 46);
+    expect(Math.round((await boxOf(page, '#main')).width)).toBe(1280 - 56);
     await page.keyboard.press('Escape');
     await page.context().close();
   });
@@ -219,15 +219,18 @@ describe.each(LANGUAGES)('%s', lang => {
       // The frame follows the new width a moment later on a busy machine, so the place is asked for until it holds.
       await expect.poll(async () => {
         // All three at the same moment.
-        const [search, main, inner] = await page.evaluate(() => ['.lz-search-btn', '#main', '#main h1'].map(one => document.querySelector(one)!.getBoundingClientRect().toJSON() as DOMRect) as [DOMRect, DOMRect, DOMRect]);
+        const [search, main, inner, name, buttons] = await page.evaluate(() => ['.lz-search-btn', '#main', '#list', '.lz-top-page', '.lz-top-end'].map(one => document.querySelector(one)!.getBoundingClientRect().toJSON() as DOMRect) as [DOMRect, DOMRect, DOMRect, DOMRect, DOMRect]);
+        /* The approved header has the name of the page before the search and the buttons after it, and the search stands in the middle between them. */
+        const [first, last] = rtl ? [buttons, name] : [name, buttons];
+        const [before, after] = [search.x - first.x - first.width, last.x - search.x - search.width];
         starts.set(width, rtl ? main.x + main.width - inner.x - inner.width : inner.x - main.x);
         return {
-          centered: Math.abs(search.x + search.width / 2 - main.x - main.width / 2) <= 1,
-          search: search.width,
+          centered: Math.abs(before - after) <= 1 && before >= 4,
+          search: width === 1024 ? search.width >= 240 : search.width === 364,
           wide: width !== 1024 || main.width >= 900,
           start: width <= 1280 || Math.abs(starts.get(width)! - starts.get(1280)!) <= 0.5,
         };
-      }, { message: `at ${width}` }).toEqual({ centered: true, search: 364, wide: true, start: true });
+      }, { message: `at ${width}` }).toEqual({ centered: true, search: true, wide: true, start: true });
     }
     await page.context().close();
   });
@@ -310,7 +313,14 @@ describe.each(LANGUAGES)('%s', lang => {
     for (const address of menu) {
       await page.goto(address);
       await settle(page);
-      expect.soft(await page.locator('h1, [role=heading][aria-level="1"]').count(), address).toBe(1);
+      /* The header has the title on a wide screen, the page itself on a phone. The other one is not there for anybody. */
+      for (const width of [390, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        await rest(page);
+        const titles = page.locator('h1, [role=heading][aria-level="1"]').filter({ visible: true });
+        await expect.poll(() => titles.count(), { message: `${address} at ${width}`, timeout: 5000 }).toBe(1);
+        expect.soft((await titles.innerText()).trim(), address).not.toBe('');
+      }
       const moving = await page.evaluate(() => [...document.querySelectorAll('*')].filter(e => {
         const s = getComputedStyle(e);
         return [s.transitionDuration, s.animationDuration].some(d => d.split(',').some(x => parseFloat(x) * (x.trim().endsWith('ms') ? 1 : 1000) > 1));

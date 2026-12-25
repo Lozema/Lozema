@@ -55,5 +55,5 @@ public static class SettingsTexts
 
     /// <summary>The ids are in <see cref="Lozema.AspNetCore.LozemaThemes"/>; a test compares the names with those of the design.</summary>
     public static IReadOnlyList<(string Id, LocalText Name)> Themes =>
-        [("haly", ThemeHaly), ("haly-red", ThemeHalyRed), ("lozema-white", ThemeWhite), ("azure-accessible", ThemeBlue), ("azure-classic", ThemeBlueClassic), ("azure-dark", ThemeBlueDark)];
+        [("azure-accessible", ThemeBlue), ("haly", ThemeHaly), ("haly-red", ThemeHalyRed), ("lozema-white", ThemeWhite), ("azure-classic", ThemeBlueClassic), ("azure-dark", ThemeBlueDark)];
 }

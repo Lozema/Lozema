@@ -43,7 +43,7 @@ npm install ./packages/lozema-core-0.1.0.tgz ./packages/lozema-react-0.1.0.tgz r
 مكانها العنصر الجذر. اكتبها في HTML حتى لا يتحرك شيء عند فتح الصفحة.
 
 ```html
-<html lang="ar" dir="rtl" data-lz-theme="haly">
+<html lang="ar" dir="rtl" data-lz-theme="azure-accessible">
 ```
 
 للإنجليزية اكتب `lang="en" dir="ltr"`.

@@ -13,12 +13,13 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-sign form { display: grid; gap: var(--lozema-space-4); }
 .host-footer { display: grid; gap: var(--lozema-space-2); justify-items: center; padding: var(--lozema-space-4); color: var(--lozema-text-secondary); }
 /* The pages of the own account. */
-.host-account { display: grid; gap: var(--lozema-space-4); max-inline-size: 44rem; }
+.host-account { display: grid; gap: var(--lozema-space-4); }
 .host-account :is(h1, p) { margin: 0; }
 .host-account > p { color: var(--lozema-text-secondary); }
 .host-account > .lz-section { margin-block: 0; }
-.host-panel { display: grid; gap: var(--lozema-space-4); padding: var(--lozema-space-4); }
-.host-panel > .lz-field { max-inline-size: 24rem; }
+.host-panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--lozema-space-4); align-items: start; padding: var(--lozema-space-4); }
+/* Every page uses the whole width, so short fields stand beside each other and everything else takes a line of its own. */
+.host-panel > :not(.lz-field) { grid-column: 1 / -1; min-inline-size: 0; }
 .host-actions { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); }
 .host-code { font-family: var(--lozema-font-number); }
 .host-key { padding: var(--lozema-space-3); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-subtle); }
@@ -32,9 +33,10 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 /* Small drawings of a choice: a theme in its own colors, the rows of a table, the parts of a page. */
 .host-look { display: grid; gap: var(--lozema-space-1); box-sizing: border-box; block-size: 5rem; margin-block-start: var(--lozema-space-2); overflow: hidden; border: var(--lozema-line) var(--lozema-border-default); border-radius: var(--lozema-radius-sm); background: var(--lozema-bg-page); }
 .host-look i { display: block; border-radius: var(--lozema-radius-sm); background: var(--lozema-border-control); }
-.host-look-theme { grid-template: var(--lozema-space-4) 1fr / 1fr 3fr; gap: 0; }
-.host-look-top { grid-column: 1 / -1; background: var(--lozema-header-bg); border-block-end: var(--lozema-line) var(--lozema-border-default); }
-.host-look-side { display: grid; gap: var(--lozema-space-1); align-content: start; padding: var(--lozema-space-2) var(--lozema-space-1); border-inline-end: var(--lozema-line) var(--lozema-border-default); background: var(--lozema-nav-bg); }
+.host-look-theme { grid-template: var(--lozema-space-4) 1fr / var(--lozema-space-4) 1fr 3fr; gap: 0; }
+.host-look-theme::before { content: ""; grid-area: 1 / 1 / -1; border-inline-end: var(--lozema-line) var(--lozema-border-default); background: var(--lozema-header-bg); }
+.host-look-top { grid-area: 1 / 3; background: var(--lozema-bar-bg); border-block-end: var(--lozema-line) var(--lozema-bar-edge); }
+.host-look-side { grid-area: 1 / 2 / -1; display: grid; gap: var(--lozema-space-1); align-content: start; padding: var(--lozema-space-2) var(--lozema-space-1); border-inline-end: var(--lozema-line) var(--lozema-border-default); background: var(--lozema-nav-bg); }
 .host-look-side i { block-size: var(--lozema-space-1); background: var(--lozema-nav-icon); }
 .host-look-side i:first-child { background: var(--lozema-nav-active-icon); }
 .host-look-page { display: grid; gap: var(--lozema-space-2); align-content: center; margin: var(--lozema-space-2); padding: var(--lozema-space-2); border: var(--lozema-line) var(--lozema-border-default); border-radius: var(--lozema-radius-sm); background: var(--lozema-bg-surface); }
@@ -60,7 +62,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-devices > li + li { border-block-start: var(--lozema-line) var(--lozema-border-subtle); }
 .host-devices p { color: var(--lozema-text-secondary); }
 .host-page a { color: var(--lozema-text-link); }
-.host-wide { max-inline-size: 44rem; }
+.host-wide { max-inline-size: none; }
 .host-wide section { margin-block: var(--lozema-space-6); }
 .host-modules { margin: var(--lozema-space-3) 0 0; padding: 0; border: var(--lozema-line) var(--lozema-border-default); border-radius: var(--lozema-radius-sm); background: var(--lozema-bg-surface); list-style: none; }
 .host-modules li { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2) var(--lozema-space-4); align-items: start; justify-content: space-between; padding: var(--lozema-space-3) var(--lozema-space-4); }
@@ -76,9 +78,6 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 /* Below a table that fills the window the rows need the room. */
 @media (min-width: 768px) { :is(.host-screen, .full-height-page) + .host-version { margin-block-start: var(--lozema-space-2); padding-block: 0; border-block-start: 0; } }
 @media (min-width: 768px) { .host-phone-only { display: none; } }
-/* "New task" is one button more than the header of the design system has room for beside the search field on a tablet. The field stays in the
-   middle and gives way: on both sides it leaves the room of the five buttons at the end, also when they are larger for a finger. */
-@media (min-width: 768px) { .lz-top:has([data-task-new]) .lz-search-btn { max-inline-size: calc(100% - 2 * (5 * var(--lozema-control-height) + 6 * var(--lozema-space-2) + var(--lozema-space-3))); } }
 /* A page with a list fills the window, and its rows scroll inside the table. */
 .host-screen { display: flex; flex-direction: column; gap: var(--lozema-space-3); box-sizing: border-box; min-block-size: 34rem; block-size: calc(100dvh - 6rem); padding: var(--lozema-space-4) var(--lozema-space-6) 0; }
 /* The help stands beside the title, so that more rows of the table are in sight. */
@@ -168,7 +167,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 }
 @media (max-width: 767px) { .host-screen:has(.host-beside:not([hidden])) { block-size: auto; } }
 /* The page of one record. */
-.host-record { display: grid; gap: var(--lozema-space-4); max-inline-size: 72rem; margin-inline: auto; padding: var(--lozema-space-4) var(--lozema-space-6); }
+.host-record { display: grid; gap: var(--lozema-space-4); padding: var(--lozema-space-4) var(--lozema-space-6); }
 .host-record > p, .host-record-head :is(h1, p) { margin: 0; }
 .host-record > p a:not(.lz-btn) { color: var(--lozema-text-link); }
 .host-record > div { display: grid; gap: var(--lozema-space-4); min-inline-size: 0; }
@@ -183,6 +182,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-card h2 { margin: 0 0 var(--lozema-space-3); }
 .host-card .host-facts { margin-block: 0; }
 .host-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--lozema-space-4); align-items: start; }
+/* Beside both menus three parts would be too narrow for the table of an order. */
+@media (min-width: 1200px) and (max-width: 1599px) { .host-two { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20rem, 34%)), 1fr)); } }
 .host-full { grid-column: 1 / -1; }
 /* A number field keeps room for its digits also on a phone, where the table scrolls. */
 .host-quantity { min-inline-size: 11rem; }
@@ -210,6 +211,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
   .lz-main:has(> .host-screen) { display: flex; flex-direction: column; box-sizing: border-box; block-size: calc(100dvh - var(--lozema-header-height)); min-block-size: 36rem; padding-block-end: var(--lozema-space-2); max-inline-size: none; }
   .lz-main > .host-screen { flex: 1; min-block-size: 0; }
 }
+/* The header holds the title there, so a low window needs less: the head of the table must stay in sight when the page has scrolled. */
+@media (min-width: 992px) { .lz-main:has(> .host-screen) { min-block-size: 33rem; } }
 /* With the chart open the window is too low for both, so the page scrolls. */
 .lz-main .host-screen:has(> .host-above > .host-below) { block-size: auto; }
 .lz-main .host-screen:has(> .host-above > .host-below) > .host-grid { flex: none; block-size: 32rem; }
@@ -223,7 +226,8 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .lz-main > .full-height-page section.content { padding: 0; background: none; }
 /* See TextPage.ts. */
 .host-late { visibility: hidden; }
-.lz-main > .host-record { margin-inline: 0; padding: 0; }
+.lz-main > .host-record { padding: 0; }
+.lz-top-actions .host-filter-ends { display: flex; gap: var(--lozema-space-2); }
 .lz-main > .host-parts { margin-block-start: var(--lozema-space-4); }
 .host-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); }
 /* The dashboard. While its first answers are on the way, the line below the page stays out of sight. */

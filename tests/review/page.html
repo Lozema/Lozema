@@ -104,7 +104,7 @@ img[data-p]:not([src]){visibility:hidden}
   const watch = root => { for (const one of root.querySelectorAll('img[data-p]')) near.observe(one); };
   const picture = (id, words) => `<img data-p="${esc(id)}" alt="${esc(words)}">`;
 
-  const NAMES = { haly: 'Haly Teal', 'haly-red': 'Haly Red', 'lozema-white': 'Haly White', 'azure-classic': 'Haly Blue Classic', 'azure-accessible': 'Haly Blue', 'azure-dark': 'Haly Blue Dark' };
+  const NAMES = { 'azure-accessible': 'Haly Blue', haly: 'Haly Teal', 'haly-red': 'Haly Red', 'lozema-white': 'Haly White', 'azure-classic': 'Haly Blue Classic', 'azure-dark': 'Haly Blue Dark' };
   const VIEWS = [['ar', 'العربية'], ['en', 'English'], ['ar-phone', 'الهاتف']], KINDS = [['', 'الكل'], ['old', 'الأصلية'], ['new', 'الجديدة'], ['page', 'صفحات كاملة']];
   let kind = '', view = 'ar', look = 'haly-red', shown = [], at = 0, side = 'ar';
   const codes = kind => new Set(D.components.flatMap(one => one.codes.filter(code => code.startsWith('LZ-ADD') === (kind === 'new'))));
@@ -118,7 +118,7 @@ img[data-p]:not([src]){visibility:hidden}
     $('count').textContent = shown.length ? `${shown.length} صفحة مكون` : 'لا يوجد مكون بهذا الاسم';
     watch($('list'));
   };
-  const themed = () => { $('themed').innerHTML = D.components.filter(one => one.pictures.includes(`${one.name}-ar-${look}`)).map(one => card(one, look === 'haly' ? 'ar' : `ar-${look}`)).join(''); watch($('themed')); };
+  const themed = () => { $('themed').innerHTML = D.components.filter(one => one.pictures.includes(`${one.name}-ar-${look}`)).map(one => card(one, look === 'azure-accessible' ? 'ar' : `ar-${look}`)).join(''); watch($('themed')); };
 
   /* One window for every picture. */
   let set = [], isPart = false;

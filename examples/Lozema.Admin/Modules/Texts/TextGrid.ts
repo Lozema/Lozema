@@ -71,12 +71,13 @@ export class TextGrid extends EntityGrid<TextItem> {
     return columns;
   }
 
-  /** The page has no other title. */
+  /** The title of the page on a phone. On a wide screen the header has it. */
   protected override afterInit() {
     super.afterInit();
     const title = this.domNode.querySelector('.title-text');
     title?.setAttribute('role', 'heading');
     title?.setAttribute('aria-level', '1');
+    title?.classList.add('lz-in-content');
     /* Its line is there from the start, or the whole table moves down when the numbers arrive. */
     this.setSubtitle('\u00A0');
     loadWhileScrolling(this);

@@ -6,7 +6,7 @@
     var kinds = new[] { (MailSecurity.StartTls, MailTexts.StartTls), (MailSecurity.Tls, MailTexts.Tls), (MailSecurity.None, MailTexts.None) };
 }
 <div class="host-account">
-  <h1>@MailTexts.Title.ToString(Texts)</h1>
+  <h1 class="lz-in-content">@MailTexts.Title.ToString(Texts)</h1>
   <p>@MailTexts.Help.ToString(Texts)</p>
   @if (Model.Message is not null)
   {

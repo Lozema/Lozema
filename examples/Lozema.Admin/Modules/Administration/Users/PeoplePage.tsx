@@ -3,6 +3,7 @@ import { Button, ConfirmDialog, Field, FilterBar, RowActions, Select, showToast,
 import { gridPageInit, resolveUrl, stringFormat, type ListResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { PageActions } from '../../Shared/PageActions.tsx';
 import { liveCells } from '../../Shared/liveCells.tsx';
 import { usePasswordAgain } from '../../Shared/passwordAgain.tsx';
 import { ListColumnFilters, ListLook, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
@@ -63,7 +64,7 @@ function PeopleTop({ roles }: { roles: readonly Role[] }) {
           <>
             <ListViews list="people" data={page.Views!} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address))} onView={(id, shown) => void openView(id, shown)} />
             <ListLook grid={grid} title="DisplayName" />
-            <Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('AddPerson')}</Button>
+            <PageActions><Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('AddPerson')}</Button></PageActions>
           </>
         )}>
         <Field label={text('Role')}><Select items={roles.map(role => ({ value: String(role.RoleId), text: role.RoleName }))} value={filters.role} placeholder={text('AllRoles')} onChange={role => change({ role })} /></Field>

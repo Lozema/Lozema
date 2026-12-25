@@ -6,10 +6,10 @@
 
 | `data-lz-theme` | الاسم |
 | --- | --- |
-| `haly` | هالي تيل، وهو الأصل |
+| `azure-accessible` | هالي بلو، وهو الأصل |
+| `haly` | هالي تيل |
 | `haly-red` | هالي ريد |
 | `lozema-white` | هالي وايت |
-| `azure-accessible` | هالي بلو |
 | `azure-classic` | هالي بلو كلاسيك |
 | `azure-dark` | هالي بلو دارك |
 
@@ -26,7 +26,7 @@ export function show(choice: ThemeChoice) {
 }
 
 const saved = localStorage.getItem('my-theme');
-show({ theme: isThemeId(saved) ? saved : 'haly' });
+show({ theme: isThemeId(saved) ? saved : 'azure-accessible' });
 ```
 
 لا تحفظ لوزيما الاختيار عنك إلا في إطار الصفحة الجاهز. كل المظاهر في ملف أنماط واحد، فلا يحتاج التغيير إلى تنزيل.

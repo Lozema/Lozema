@@ -55,7 +55,7 @@ describe.concurrent.each(languages)('%s', language => {
     const { page } = await stage.open('AppShell', language);
     const width = () => page.locator('.lz-side').evaluate(one => one.getBoundingClientRect().width);
     const before = await width();
-    await page.locator('.lz-top [data-lz-toggle-side]').click();
+    await page.locator('.lz-area:visible [data-lz-toggle-side]').click();
     await within.poll(width).toBeLessThan(before / 2);
     await page.setViewportSize({ width: 390, height: 800 });
     await page.locator('.lz-top [data-lz-toggle-side]').click();
@@ -142,7 +142,8 @@ describe.concurrent.each(languages)('%s', language => {
     const drawer = page.locator('dialog.lz-drawer');
     await drawer.waitFor();
     const { left, right } = await drawer.evaluate(one => { const box = one.getBoundingClientRect(); return { left: box.left, right: innerWidth - box.right }; });
-    within(Math.round(language === 'ar' ? right : left)).toBe(0);
+    /* A part of a pixel beyond the edge rounds to -0. */
+    within(Math.abs(Math.round(language === 'ar' ? right : left))).toBe(0);
     await within.poll(() => drawer.evaluate(one => one.matches(':modal'))).toBe(true);
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press('Tab');

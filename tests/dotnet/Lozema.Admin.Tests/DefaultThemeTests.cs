@@ -20,11 +20,11 @@ public sealed partial class DefaultThemeTests(AdminServer server)
         // Name, what the person chose, what the pages show before and after the change of the default.
         (string Name, object? Choices, string Before, string After)[] people =
         [
-            ("test-default-none", null, "haly", "azure-accessible"),
+            ("test-default-none", null, "azure-accessible", "haly"),
             ("test-default-other", new { Theme = "haly-red" }, "haly-red", "haly-red"),
             // Chose today's default by name, so it is a choice like any other.
-            ("test-default-teal", new { Theme = "haly" }, "haly", "haly"),
-            ("test-default-density", new { GridDensity = "comfortable" }, "haly", "azure-accessible"),
+            ("test-default-blue", new { Theme = "azure-accessible" }, "azure-accessible", "azure-accessible"),
+            ("test-default-density", new { GridDensity = "comfortable" }, "azure-accessible", "haly"),
             ("test-default-contrast", new { HighContrast = true }, "contrast", "contrast"),
         ];
         foreach (var (name, choices, _, _) in people)
@@ -38,9 +38,9 @@ public sealed partial class DefaultThemeTests(AdminServer server)
         }
         var stored = await StoredAsync();
 
-        await CheckAsync(null, "haly", people.Select(person => (person.Name, person.Before)));
-        await CheckAsync("azure-accessible", "azure-accessible", people.Select(person => (person.Name, person.After)));
-        await CheckAsync("haly", "haly", people.Select(person => (person.Name, person.Before)));
+        await CheckAsync(null, "azure-accessible", people.Select(person => (person.Name, person.Before)));
+        await CheckAsync("haly", "haly", people.Select(person => (person.Name, person.After)));
+        await CheckAsync("azure-accessible", "azure-accessible", people.Select(person => (person.Name, person.Before)));
         Assert.Equal(stored, await StoredAsync());
     }
 

@@ -168,9 +168,19 @@ const menuOf = ({ lang, name, up, icon }) => {
   const own = panels.find(({ files }) => files.includes(name));
   const opener = area => `<button type="button" ${button} data-lz-area aria-controls="menu-${area.id}" aria-expanded="false"${area === own ? ' aria-current="true"' : ''} data-lz-name><span class="lz-sr">${area.title}</span>${icon(area.icon)}</button>`;
   const panel = area => `<div class="lz-area" id="menu-${area.id}"${area === (own ?? panels[0]) ? '' : ' hidden'}><header><div><h2>${area.title}</h2><p>${w.pages}: <bdi class="lz-num">${area.files.length}</bdi></p></div><button type="button" class="lz-btn lz-btn-quiet lz-btn-icon lz-btn-sm" data-lz-toggle-side aria-expanded="false" aria-label="${w.close}">${icon('back')}</button></header><div class="lz-box">${icon('search')}<input class="lz-input" dir="auto" autocomplete="off" placeholder="${w.find}" aria-label="${w.find}" data-lz-find-page></div>${area.links}<p aria-live="polite" data-lz-no-page="${w.noPage}"></p></div>`;
-  return `<div class="lz-side lz-side-areas"><nav class="lz-areas" aria-label="${w.sections}">${alone('index', 'home', 'home')}${panels.map(opener).join('')}</nav>
+  return `<aside class="lz-side lz-side-areas" aria-label="${w.menu}"><a class="lz-logo lz-logo-header" href="${up}index.html" aria-label="Lozema"></a>
+<nav class="lz-areas" aria-label="${w.sections}">${alone('index', 'home', 'home')}${panels.map(opener).join('')}</nav>
 <nav class="lz-nav" aria-label="${w.main}">${panels.map(panel).join('')}</nav>
-<div class="lz-side-end"><button type="button" ${button} data-lz-toggle-side aria-expanded="false" aria-label="${w.menu}" data-lz-name>${icon('back')}${icon('back')}</button><nav aria-label="${w.editor}">${alone('theme-editor', 'gear', 'editor')}</nav></div></div>`;
+<div class="lz-side-end"><nav aria-label="${w.editor}">${alone('theme-editor', 'gear', 'editor')}</nav></div></aside>`;
+};
+
+/* The header names the area of the page. The theme editor puts its own title and buttons there, see PageHeader; other pages show examples of it, which must stay where they are. */
+const topPage = ({ lang, name, up, icon }) => {
+  const w = words[lang];
+  if (name === 'theme-editor') return `<div class="lz-top-page">${icon('gear')}<div data-lz-page-title></div><a href="${up}theme-editor.html">${w.editor}</a></div>`;
+  const area = areas.find(({ id, guides: own, pages }) => name === areaFile(id) || own.some(one => name === `guides/${one}`) || pages.includes(name) || groupsIn(id, groups).some(group => group.parts.some(one => one.name === name)));
+  const [sign, file, text] = area ? [area.icon, areaFile(area.id), escape(area[lang])] : ['home', 'index', w.home];
+  return `<div class="lz-top-page">${icon(sign)}<a href="${up}${file}.html">${text}</a></div>`;
 };
 
 const page = ({ lang, name, title, body, icon, scripts = [], sheets = {} }) => {
@@ -181,7 +191,7 @@ const page = ({ lang, name, title, body, icon, scripts = [], sheets = {} }) => {
   const list = (id, label, sign, items) => `<div><button type="button" class="${button}" popovertarget="${id}" data-lz-name><span class="lz-sr">${label}</span>${icon(sign)}</button><div class="lz-pop lz-list-pop" id="${id}" popover>${items}</div></div>`;
   const looks = [...Object.entries(themeNames).map(([id, both]) => [id, both[lang === 'ar' ? 0 : 1]]), ['device', w.device], ['contrast', w.contrast]];
   return `<!doctype html>
-<html lang="${lang}" dir="${w.dir}" data-lz-theme="haly">
+<html lang="${lang}" dir="${w.dir}" data-lz-theme="azure-accessible">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
@@ -194,12 +204,12 @@ ${scriptTags(`${up}../`, ['site', ...scripts])}
 <header class="lz-top">
 <button type="button" class="${button}" data-lz-toggle-side aria-expanded="false" aria-label="${w.menu}" data-lz-name>${icon('menu')}</button>
 <button type="button" class="${button}" data-lz-back="${up}index.html" aria-label="${w.back}" data-lz-name>${icon('arrow')}</button>
-<a class="lz-logo lz-logo-header" href="${up}index.html" aria-label="Lozema"></a>
+${topPage({ lang, name, up, icon })}
 <div class="lz-top-mid"><button type="button" class="lz-btn lz-search-btn" data-lz-search aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">${icon('search')}<span>${w.search}</span><kbd aria-hidden="true">Ctrl K</kbd></button></div>
 <div class="lz-top-end">
 ${list('languages', w.language, 'globe', `<a class="lz-item" lang="ar" dir="rtl" href="${up}../ar/${name}.html">العربية</a><a class="lz-item" lang="en" dir="ltr" href="${up}../en/${name}.html">English</a>`)}
-${list('theme-menu', w.theme, 'sun', looks.map(([id, text]) => `<button type="button" class="lz-item" data-lz-choose-theme="${id}" data-lz-command="${w.theme}: ${text}" aria-pressed="${id === 'haly'}">${text}</button>`).join(''))}
-</div>
+${list('theme-menu', w.theme, 'sun', looks.map(([id, text]) => `<button type="button" class="lz-item" data-lz-choose-theme="${id}" data-lz-command="${w.theme}: ${text}" aria-pressed="${id === 'azure-accessible'}">${text}</button>`).join(''))}
+${name === 'theme-editor' ? '<div class="lz-top-actions" data-lz-page-actions></div>' : ''}</div>
 </header>
 <div class="lz-shell">
 ${menuOf({ lang, name, up, icon })}
@@ -228,7 +238,7 @@ const stagePage = ({ one, lang, data }) => {
   /* A whole page brings its own <main>. */
   const tag = one.frame ? 'div' : 'main';
   return `<!doctype html>
-<html lang="${lang}" dir="${dir}" data-lz-theme="haly">
+<html lang="${lang}" dir="${dir}" data-lz-theme="azure-accessible">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">

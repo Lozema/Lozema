@@ -8,6 +8,7 @@ import { gridPageInit, resolveUrl, stringFormat, type ListRequest } from '@seren
 import type { Column, GridOptions } from '@serenity-is/sleekgrid';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { PageActions } from '../../Shared/PageActions.tsx';
 import { drawn, inPage, reader } from '../../Shared/page.tsx';
 import { name, nameOf, page, text, treeOf, type Category } from './categories.ts';
 
@@ -112,7 +113,7 @@ function CategoriesTop() {
           <>
             <Button onClick={() => grid.held.openAll()}>{text('OpenAll')}</Button>
             <Button onClick={() => grid.held.closeAll()}>{text('CloseAll')}</Button>
-            {page.MayEdit ? <Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('Add')}</Button> : null}
+            {page.MayEdit ? <PageActions><Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('Add')}</Button></PageActions> : null}
           </>
         )} />
       {counts?.shown === 0 ? <EmptyState kind={search ? 'noResults' : 'noData'} /> : null}

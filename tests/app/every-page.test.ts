@@ -20,6 +20,8 @@ const PAGES = [
   '/account/sign-in', ...EXTRA,
 ];
 const SIGNED_OUT = ['/account/sign-in', '/account/invitation'];
+/* A card or a few words in the middle of the window, without menus. */
+const WITHOUT_FRAME = [...SIGNED_OUT, '/nothing-here'];
 
 let browser: Browser;
 let records: { product: number; order: number; person: number };
@@ -71,6 +73,17 @@ describe.runIf(isChromium).each(LANGUAGES)('%s', lang => {
     expect(await page.evaluate(() => document.getAnimations().filter(one => Number(one.effect?.getComputedTiming().duration) > 10).length), 'moves although nobody wants it').toBe(0);
 
     problems.push(...await findings(page));
+    /* The content uses the whole width beside the menus, also on a large screen. */
+    if (!WITHOUT_FRAME.includes(address)) {
+      await page.setViewportSize({ width: 1920, height: 1000 });
+      expect(await page.evaluate(() => {
+        const main = document.querySelector('.lz-main')!;
+        const [style, box, parts] = [getComputedStyle(main), main.getBoundingClientRect(), [...main.children].filter(part => part.checkVisibility()).map(part => part.getBoundingClientRect().width)];
+        const free = innerWidth - box.width - document.querySelector('.lz-side')!.getBoundingClientRect().width;
+        return [Math.round(free), Math.round(box.width - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight) - Math.max(...parts))];
+      }), 'pixels that stay empty beside the page and in it').toEqual([0, 0]);
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
     problems.push(...(await underlines(page)).map(one => `underlined: ${one}`));
     /* The check of the pictures (tests/app-pictures) looks at the other pages in every theme. */
     if (EXTRA.includes(address)) for (const theme of THEMES) {
@@ -87,18 +100,20 @@ describe.runIf(isChromium).each(LANGUAGES)('%s', lang => {
 
 /* What opens on each page, beside everything that says so itself with aria-haspopup. The hint of a button (lz-tip) comes back with the
    focus and is not meant here. */
+/* On a wide screen the main button of a page stands in the header. */
+const ADD = ':is(main, .lz-top-actions) .lz-btn-main:visible';
 const OPENERS: { address: string; more?: string | RegExp }[] = [
-  { address: '/dashboard', more: 'header [popovertarget]:visible, header [aria-haspopup]:visible' },
+  { address: '/dashboard', more: '.lz-top [popovertarget]:visible, .lz-top [aria-haspopup]:visible, .lz-side-own [popovertarget]:visible' },
   { address: '/products', more: /^(استيراد منتجات|Import products)$/ },
   { address: '/products/{product}', more: /^(حذف|Delete)$/ },
   { address: '/orders' }, { address: '/orders?order={order}' }, { address: '/orders/new', more: '#Lines' },
-  { address: '/categories', more: 'main .lz-btn-main' },
+  { address: '/categories', more: ADD },
   { address: '/refunds' }, { address: '/stock-movements' },
-  { address: '/warehouses', more: 'main .lz-btn-main' },
+  { address: '/warehouses', more: ADD },
   { address: '/reports' },
-  { address: '/people', more: 'main .lz-btn-main' },
-  { address: '/invitations', more: 'main .lz-btn-main' },
-  { address: '/roles', more: 'main .lz-btn-main' },
+  { address: '/people', more: ADD },
+  { address: '/invitations', more: ADD },
+  { address: '/roles', more: ADD },
   { address: '/audit' },
   { address: '/audit/retention', more: /^(تعليق جديد|New hold)$/ },
 ];
@@ -111,7 +126,7 @@ describe.runIf(isChromium).each(LANGUAGES)('what opens, %s', lang => {
     const problems: string[] = [];
     const own = more === undefined ? [] : await (typeof more === 'string' ? page.locator(more) : page.getByRole('button', { name: more })).elementHandles();
     /* One row stands for the others, but each kind of button in it is tried. */
-    const all = [...own, ...await page.locator('main [aria-haspopup]:visible').elementHandles()];
+    const all = [...own, ...await page.locator(':is(main, .lz-top-actions) [aria-haspopup]:visible').elementHandles()];
     const met = new Set<string>();
     for (const opener of all) {
       const name = await (opener as ElementHandle<HTMLElement>).evaluate(node => {

@@ -59,6 +59,7 @@ describe.each(LANGUAGES)('%s', lang => {
     const notice = page.locator('.lz-notice', { hasText: w.bell });
     await notice.waitFor();
     await isAccessible(page, 'bell');
+    expect(await page.locator('#shell-notices > a').getAttribute('href')).toBe('/account/notices');
     await Promise.all([page.waitForURL('**/invitations'), page.waitForRequest('**/Services/Notices/Notice/Read'), notice.click()]);
     /* The request outlives the page that sent it, so it may end after the next page began. */
     await expect.poll(async () => { await page.goto('/'); return Number(await page.locator('[data-lz-unread]').first().getAttribute('data-lz-unread')); }).toBe(before - 1);

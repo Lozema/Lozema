@@ -11,7 +11,7 @@ const [, , out, ...only] = process.argv;
 if (!out) throw new Error('Name the folder to write');
 const SITE = path.join(ROOT, 'docs/library/dist/site');
 const { pages } = JSON.parse(fs.readFileSync(path.join(SITE, 'pages.json'), 'utf8'));
-const THEMES = ['haly', 'haly-red', 'lozema-white', 'azure-classic', 'azure-accessible', 'azure-dark'];
+const THEMES = ['azure-accessible', 'haly', 'haly-red', 'lozema-white', 'azure-classic', 'azure-dark'];
 /* One of each kind: buttons, fields, choices, dates, lists, tables, messages, windows, figures and the frame. */
 const IN_ALL_THEMES = ['Button', 'TextInput', 'Combobox', 'Calendar', 'Tabs', 'SimpleTable', 'DataGrid', 'Kanban', 'Message', 'Dialog', 'BarChart', 'AppShell'];
 fs.mkdirSync(path.join(out, 'pictures'), { recursive: true });
@@ -22,7 +22,7 @@ const ROOMY = /^(charts|advanced-charts|overlays|feedback|content|extras|image-m
 const views = pages.flatMap(({ name, group, states }) => {
   /* What opens is shown open. */
   const scene = states.map(one => one.id ?? one).find(id => id.startsWith('open')) ?? '', width = WIDE.test(group) ? 1100 : ROOMY.test(group) ? 760 : 480;
-  return [['ar', 'haly', width], ['en', 'haly', width], ['ar', 'haly', 390], ...(IN_ALL_THEMES.includes(name) ? THEMES.slice(1).map(theme => ['ar', theme, width]) : [])]
+  return [['ar', THEMES[0], width], ['en', THEMES[0], width], ['ar', THEMES[0], 390], ...(IN_ALL_THEMES.includes(name) ? THEMES.slice(1).map(theme => ['ar', theme, width]) : [])]
     .map(([lang, theme, wide]) => ({ name, scene, lang, theme, width: wide }));
 }).filter(view => !only.length || only.includes(view.name));
 
@@ -41,7 +41,7 @@ const browser = await launch(), server = await serve(SITE), failed = [];
 await Promise.all([0, 1, 2, 3].map(async worker => {
   for (const { name, scene, lang, theme, width } of views.filter((_, at) => at % 4 === worker)) {
     const page = await browser.newPage({ viewport: { width, height: 760 }, deviceScaleFactor: 2, reducedMotion: 'reduce', isMobile: width < 500, hasTouch: width < 500 });
-    const id = [name, lang, theme === 'haly' ? '' : theme, width < 500 ? 'phone' : ''].filter(Boolean).join('-');
+    const id = [name, lang, theme === THEMES[0] ? '' : theme, width < 500 ? 'phone' : ''].filter(Boolean).join('-');
     try {
       await page.goto(`${server.url}/${lang}/stage/${name}.html#${new URLSearchParams({ language: lang, theme, ...(scene && { scene }) })}`);
       await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });

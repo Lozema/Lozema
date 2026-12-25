@@ -3,27 +3,30 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
 import { LANGUAGES, open } from './app.ts';
 
-/* The search field stands in the middle of the header, over whatever is there. So nothing but its width keeps it away from the buttons. */
+/* The name of the page, the search, the buttons of the page and those of the frame share one line. On a narrow screen the logo and the person stand there too. */
 let browser: Browser;
 beforeAll(async () => { browser = await launch(); });
 afterAll(async () => { await browser.close(); });
 
 const WIDTHS = [360, 390, 430, 767, 768, 800, 834, 912, 991, 992, 1024, 1199, 1200, 1280, 1440, 1920];
 
-test.each(LANGUAGES.flatMap(lang => [false, true].map(touch => ({ lang, touch }))))('nothing in the header covers something else: $lang, touch $touch', async ({ lang, touch }) => {
-  const page = await open(browser, `app-${lang}`, '/account/profile', { hasTouch: touch });
+/* The dashboard has the most buttons of its own. */
+test.each(LANGUAGES.flatMap(lang => ['/account/profile', '/dashboard'].flatMap(address => [false, true].map(touch => ({ lang, address, touch })))))('nothing in the header covers something else: $lang, $address, touch $touch', async ({ lang, address, touch }) => {
+  const page = await open(browser, `app-${lang}`, address, { hasTouch: touch });
   if (touch) await page.addStyleTag({ content: ':root { --lozema-control-height: 2.75rem !important; }' });
   await page.locator('[data-task-new]').waitFor();
   const covered: string[] = [];
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 800 });
-    covered.push(...(await page.evaluate(() => {
-      const parts = [...document.querySelectorAll<HTMLElement>('.lz-top :is(button, a)')].filter(part => part.checkVisibility() && !part.closest('[popover]')).map(part => ({ name: part.ariaLabel ?? part.textContent!.trim(), box: part.getBoundingClientRect() }));
+    /* The page takes its new width a moment after the window does. */
+    const faults = () => page.evaluate(() => {
+      const parts = [...document.querySelectorAll<HTMLElement>('.lz-top :is(button, a, h1), .lz-side > .lz-logo, .lz-side-own button')].filter(part => part.checkVisibility() && !part.closest('[popover]')).map(part => ({ name: part.ariaLabel ?? part.textContent!.trim(), box: part.getBoundingClientRect() }));
       return parts.flatMap((one, i) => [
         ...(one.box.left < 0 || one.box.right > innerWidth ? [`${one.name} is outside`] : []),
-        ...parts.slice(i + 1).filter(({ box }) => Math.min(one.box.right, box.right) - Math.max(one.box.left, box.left) > 0.5).map(other => `${one.name} and ${other.name}`),
+        ...parts.slice(i + 1).filter(({ box }) => Math.min(one.box.right, box.right) - Math.max(one.box.left, box.left) > 0.5 && Math.min(one.box.bottom, box.bottom) - Math.max(one.box.top, box.top) > 0.5).map(other => `${one.name} and ${other.name}`),
       ]);
-    })).map(fault => `${width}: ${fault}`));
+    });
+    await expect.poll(faults, { timeout: 3000 }).toEqual([]).catch(async () => { covered.push(...(await faults()).map(fault => `${width}: ${fault}`)); });
   }
   expect(covered).toEqual([]);
   await page.context().close();

@@ -18,10 +18,10 @@ public sealed partial class LozemaThemesTests
 
     [Theory]
     [InlineData("azure-dark", "azure-dark")]
-    [InlineData(null, "haly")]
-    [InlineData("", "haly")]
-    [InlineData("AZURE-DARK", "haly")]
-    [InlineData("\"><script>", "haly")]
+    [InlineData(null, "azure-accessible")]
+    [InlineData("", "azure-accessible")]
+    [InlineData("AZURE-DARK", "azure-accessible")]
+    [InlineData("\"><script>", "azure-accessible")]
     public void An_unknown_stored_theme_becomes_the_default(string? stored, string expected) =>
         Assert.Equal(expected, LozemaThemes.Resolve(stored));
 
