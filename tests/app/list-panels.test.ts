@@ -46,14 +46,25 @@ describe.each(LANGUAGES)('%s', lang => {
       await shown.waitFor();
       return Number((await shown.innerText()).replaceAll(/[^\d.]/g, '').replace(/\.$/, ''));
     };
-    const answered = page.waitForResponse('**/Sales/Order/Sum');
-    await page.reload();
-    const sum = await (await answered).json() as Record<string, number>;
+    /* Other files sell while this one runs, and the page may ask for the numbers more than once: what is shown has to be the last answer of the server.
+       The page is left first, so no answer to the page before is counted. */
+    await page.goto('about:blank');
+    const answers: Record<string, number>[] = [];
+    page.on('response', response => { if (response.url().endsWith('/Sales/Order/Sum')) void response.json().then((sum: Record<string, number>) => answers.push(sum), () => {}); });
+    await page.goto('/orders');
     await choice.waitFor();
-    expect([await number('sum'), await number('min'), await number('max')]).toEqual([sum['Total'], sum['Smallest'], sum['Largest']]);
-    expect(await number('perItem')).toBeCloseTo(sum['Total']! / sum['Lines']!, 2);
+    await expect.poll(() => answers.length).toBeGreaterThan(0);
+    /* The largest distance between the numbers shown and the last ones of the server. Less than half a hundredth is the same number. */
+    const apart = async (keys: string[], wanted: (sum: Record<string, number>) => number[]) => {
+      const shown: number[] = [];
+      for (const key of keys) shown.push(await number(key));
+      return Math.max(...wanted(answers.at(-1)!).map((value, at) => Math.abs(value - shown[at]!)));
+    };
+    const same = (keys: string[], wanted: (sum: Record<string, number>) => number[]) => expect.poll(() => apart(keys, wanted), { timeout: 10_000 }).toBeLessThan(0.005);
+    await same(['sum', 'min', 'max'], sum => [sum['Total']!, sum['Smallest']!, sum['Largest']!]);
+    await same(['perItem'], sum => [sum['Total']! / sum['Lines']!]);
     const kept = page.waitForResponse('**/Settings/SavedView/SetLayout');
-    expect(await number('average')).toBeCloseTo(sum['Average']!, 2);
+    await same(['average'], sum => [sum['Average']!]);
     expect((await kept).status()).toBe(200);
     await page.reload();
     await choice.waitFor();
