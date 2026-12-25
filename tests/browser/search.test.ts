@@ -228,8 +228,9 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.waitForFunction(() => document.querySelector<HTMLElement>('#notices')!.style.top !== '');
     letGo();
     await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(() => new Promise(resolve => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
-    /* The font changes the height of the list, and at the foot of the window the height decides the place. So it must stand where it opens with the font there. */
+    /* The font changes the height of the list, and at the foot of the window the height decides the place: 8px above the edge. Safari's engine tells of the font a little later. */
+    await here.poll(() => page.locator('#notices').evaluate(list => innerHeight - list.getBoundingClientRect().top - (list as HTMLElement).offsetHeight)).toBeCloseTo(8, 1);
+    /* And that is where it opens with the font there. */
     const after = await gap();
     await page.keyboard.press('Escape');
     await page.locator('#notices').waitFor({ state: 'hidden' });

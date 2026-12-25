@@ -20,6 +20,8 @@ const PAGES = [
   '/account/sign-in', ...EXTRA,
 ];
 const SIGNED_OUT = ['/account/sign-in', '/account/invitation'];
+/* A card or a few words in the middle of the window, without menus. */
+const WITHOUT_FRAME = [...SIGNED_OUT, '/nothing-here'];
 
 let browser: Browser;
 let records: { product: number; order: number; person: number };
@@ -71,6 +73,17 @@ describe.runIf(isChromium).each(LANGUAGES)('%s', lang => {
     expect(await page.evaluate(() => document.getAnimations().filter(one => Number(one.effect?.getComputedTiming().duration) > 10).length), 'moves although nobody wants it').toBe(0);
 
     problems.push(...await findings(page));
+    /* The content uses the whole width beside the menus, also on a large screen. */
+    if (!WITHOUT_FRAME.includes(address)) {
+      await page.setViewportSize({ width: 1920, height: 1000 });
+      expect(await page.evaluate(() => {
+        const main = document.querySelector('.lz-main')!;
+        const [style, box, parts] = [getComputedStyle(main), main.getBoundingClientRect(), [...main.children].filter(part => part.checkVisibility()).map(part => part.getBoundingClientRect().width)];
+        const free = innerWidth - box.width - document.querySelector('.lz-side')!.getBoundingClientRect().width;
+        return [Math.round(free), Math.round(box.width - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight) - Math.max(...parts))];
+      }), 'pixels that stay empty beside the page and in it').toEqual([0, 0]);
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
     problems.push(...(await underlines(page)).map(one => `underlined: ${one}`));
     /* The check of the pictures (tests/app-pictures) looks at the other pages in every theme. */
     if (EXTRA.includes(address)) for (const theme of THEMES) {

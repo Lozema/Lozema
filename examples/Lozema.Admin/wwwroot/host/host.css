@@ -13,12 +13,13 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-sign form { display: grid; gap: var(--lozema-space-4); }
 .host-footer { display: grid; gap: var(--lozema-space-2); justify-items: center; padding: var(--lozema-space-4); color: var(--lozema-text-secondary); }
 /* The pages of the own account. */
-.host-account { display: grid; gap: var(--lozema-space-4); max-inline-size: 44rem; }
+.host-account { display: grid; gap: var(--lozema-space-4); }
 .host-account :is(h1, p) { margin: 0; }
 .host-account > p { color: var(--lozema-text-secondary); }
 .host-account > .lz-section { margin-block: 0; }
-.host-panel { display: grid; gap: var(--lozema-space-4); padding: var(--lozema-space-4); }
-.host-panel > .lz-field { max-inline-size: 24rem; }
+.host-panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--lozema-space-4); align-items: start; padding: var(--lozema-space-4); }
+/* Every page uses the whole width, so short fields stand beside each other and everything else takes a line of its own. */
+.host-panel > :not(.lz-field) { grid-column: 1 / -1; min-inline-size: 0; }
 .host-actions { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2); }
 .host-code { font-family: var(--lozema-font-number); }
 .host-key { padding: var(--lozema-space-3); border-radius: var(--lozema-radius-md); background: var(--lozema-bg-subtle); }
@@ -61,7 +62,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-devices > li + li { border-block-start: var(--lozema-line) var(--lozema-border-subtle); }
 .host-devices p { color: var(--lozema-text-secondary); }
 .host-page a { color: var(--lozema-text-link); }
-.host-wide { max-inline-size: 44rem; }
+.host-wide { max-inline-size: none; }
 .host-wide section { margin-block: var(--lozema-space-6); }
 .host-modules { margin: var(--lozema-space-3) 0 0; padding: 0; border: var(--lozema-line) var(--lozema-border-default); border-radius: var(--lozema-radius-sm); background: var(--lozema-bg-surface); list-style: none; }
 .host-modules li { display: flex; flex-wrap: wrap; gap: var(--lozema-space-2) var(--lozema-space-4); align-items: start; justify-content: space-between; padding: var(--lozema-space-3) var(--lozema-space-4); }
@@ -166,7 +167,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 }
 @media (max-width: 767px) { .host-screen:has(.host-beside:not([hidden])) { block-size: auto; } }
 /* The page of one record. */
-.host-record { display: grid; gap: var(--lozema-space-4); max-inline-size: 72rem; margin-inline: auto; padding: var(--lozema-space-4) var(--lozema-space-6); }
+.host-record { display: grid; gap: var(--lozema-space-4); padding: var(--lozema-space-4) var(--lozema-space-6); }
 .host-record > p, .host-record-head :is(h1, p) { margin: 0; }
 .host-record > p a:not(.lz-btn) { color: var(--lozema-text-link); }
 .host-record > div { display: grid; gap: var(--lozema-space-4); min-inline-size: 0; }
@@ -225,9 +226,7 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .lz-main > .full-height-page section.content { padding: 0; background: none; }
 /* See TextPage.ts. */
 .host-late { visibility: hidden; }
-.lz-main > .host-record { margin-inline: 0; padding: 0; }
-/* The dashboard uses the whole width beside the app menu. */
-.lz-main > .host-record.host-dashboard { max-inline-size: none; }
+.lz-main > .host-record { padding: 0; }
 .lz-top-actions .host-filter-ends { display: flex; gap: var(--lozema-space-2); }
 .lz-main > .host-parts { margin-block-start: var(--lozema-space-4); }
 .host-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lozema-space-4); }

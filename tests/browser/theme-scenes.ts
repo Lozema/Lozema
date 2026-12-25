@@ -67,6 +67,7 @@ export const themeScenes = {
   'field, under the pointer': { page: 'TextInput', act: hover('.lz-input') },
   'wrong field, with the focus': { page: 'TextInput', settings: 'state=error', act: focus('.lz-input') },
   'link, under the pointer': { page: 'Link', act: hover('a') },
+  'container': { page: 'LayoutGrid', settings: 'p.fixed=true' },
 } satisfies Record<string, ThemeScene>;
 
 type Place = readonly [at: string, property: string, typed?: string, shown?: string];
@@ -250,11 +251,13 @@ export const themePlaces: Record<keyof typeof themeScenes, Record<string, Place>
     'page-gap-end': ['.lz-main', 'paddingBottom', '20px', '20px'],
     'side-width@ar': ['.lz-side', 'width', '228px', '228px'],
     'rail-width': ['.lz-areas', 'width', '61px', '61px'],
-    'page-width': ['.lz-main', 'maxWidth', '1548px', '1596px'],
     'search-width': ['.lz-search-btn', 'width', '352px', '352px'],
     'control-font@regular': ['.lz-btn', 'fontSize', '17px', '17px'],
     'shadow': ['.lz-pop', 'boxShadow', '0 0 7px #123456', 'rgb(18, 52, 86) 0px 0px 7px 0px'],
     'header-height': ['.lz-top', 'height', '51px', '51px'],
+  },
+  'container': {
+    'page-width': ['.lz-container', 'maxWidth', '1548px', '1548px'],
   },
   'list, English': {
     'side-width@en': ['.lz-side', 'width', '252px', '252px'],

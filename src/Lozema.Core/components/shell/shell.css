@@ -192,7 +192,6 @@
 .lz-main {
   grid-column: 2;
   min-inline-size: 0;
-  max-inline-size: calc(var(--lozema-page-width) + 2 * var(--lozema-page-gap));
   padding: var(--lozema-page-gap-top) var(--lozema-page-gap) var(--lozema-page-gap-end);
   outline: none;
 }
