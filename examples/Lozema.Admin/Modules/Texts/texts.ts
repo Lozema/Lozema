@@ -1,3 +1,4 @@
+import { formatNumber } from '@lozema/core';
 import { localText, stringFormat } from '@serenity-is/corelib';
 
 /** One text of the interface, as TextItem of the server. */
@@ -18,7 +19,7 @@ export const LANGUAGES = [
 ] as const;
 
 /** A text of TextManagerTexts.cs. */
-export const say = (name: string, ...values: unknown[]) => stringFormat(localText(`Site.Texts.${name}`), ...values);
+export const say = (name: string, ...values: unknown[]) => stringFormat(localText(`Site.Texts.${name}`), ...values.map(value => (typeof value === 'number' ? formatNumber(value, { language: document.documentElement.lang === 'en' ? 'en' : 'ar', digits: document.documentElement.dataset['digits'] === 'arab' ? 'arab' : 'latn' }) : value)));
 
 /** Text that keeps its own direction inside a page of the other one. */
 export function isolated(text: string, lang?: string) {

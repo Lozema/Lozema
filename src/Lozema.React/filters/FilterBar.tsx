@@ -23,8 +23,8 @@ export interface FilterBarProps {
   onClear: () => void;
   /** Said to screen readers when it changes, such as "38 orders". */
   result?: string | undefined;
-  /** The filters, each in a `Field`. On a phone they move into a panel behind one button. */
-  children: ReactNode;
+  /** The filters, each in a `Field`. On a phone they move into a panel behind one button. A bar without them only searches. */
+  children?: ReactNode;
   /** At the end, such as the choice of columns. */
   tools?: ReactNode;
 }
@@ -86,7 +86,7 @@ export function FilterBar({ search, onSearch, query, placeholder, count, onClear
             </Button>
           ) : null}
         </>
-      ) : (
+      ) : children ? (
         <>
           <Button icon="filter" aria-haspopup="dialog" onClick={() => setOpen(true)}>
             {texts.filters}
@@ -106,7 +106,7 @@ export function FilterBar({ search, onSearch, query, placeholder, count, onClear
             <div className="lz-filter-list">{children}</div>
           </SidePanel>
         </>
-      )}
+      ) : null}
       {tools ? <div className="lz-filter-tools">{tools}</div> : null}
       <output className="lz-sr">{[note, result].filter(Boolean).join('. ')}</output>
     </Bar>

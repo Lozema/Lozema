@@ -1,12 +1,14 @@
 /* The lists of these pages, on the real grid of the admin framework. This file is loaded when a page with such a list opens, because it needs the scripts of the framework. */
 import { ListGrid } from '@lozema/bridge/list-grid';
 import { chooseWithArrows, reachTotals } from '@lozema/bridge/list-keys';
+import { holdRows, holdTree, type Held, type HeldBranches } from '@lozema/bridge/list-local';
 import { openRows, showTotals, withTotals, type OpenRows } from '@lozema/bridge/list-parts';
-import { adaptTree, editCells, loadWhileScrolling, type RowProblem } from '@lozema/bridge/rows';
-import { formatDate, formatMoney, formatNumber, iconMarkup } from '@lozema/core';
-import { addLocalText, EntityGrid, GridRowSelectionMixin, serviceCall, TreeGridMixin, type ServiceResponse } from '@serenity-is/corelib';
+import { ratio, showSummaries, SUMMARY_ROW, withSummaries, type Figure, type Figures, type Summary } from '@lozema/bridge/list-summaries';
+import { editCells, loadWhileScrolling, type RowProblem } from '@lozema/bridge/rows';
+import { formatDate, formatMoney, formatNumber, iconMarkup, type Reader } from '@lozema/core';
+import { addLocalText, EntityGrid, GridRowSelectionMixin, serviceCall, type ServiceResponse } from '@serenity-is/corelib';
 import type { Column, GridOptions } from '@serenity-is/sleekgrid';
-import { found, type Language, type Order, type Status } from './server';
+import type { Order, Status } from './server';
 
 export type Words = (ar: string, en: string) => string;
 /** The words of the framework's pager. An application gets them from its server. */
@@ -24,7 +26,7 @@ export const pagerWords = (t: Words): void => addLocalText({
 export interface Filters { q: string; status: Status | null }
 export interface OrdersOptions {
   t: Words;
-  language: Language;
+  reader: Reader;
   filters: Filters;
   /** All orders, when the page has them and no server is asked. */
   local?: readonly Order[] | undefined;
@@ -32,13 +34,17 @@ export interface OrdersOptions {
   hasDetails: boolean;
   isGrouped: boolean;
   totals: 'none' | 'page' | 'all';
+  /** Averages and the like below the columns, for the person to choose. */
+  hasSummaries: boolean;
+  /** One title over several columns. */
+  hasTitles: boolean;
   hasKeys: boolean;
   isEndless: boolean;
   layout: { content: string | null; keep: (content: string | null) => void };
   onChosen: (chosen: { count: number; onPage: number }) => void;
 }
 
-const money = (value: number, language: Language) => formatMoney(value, 'SAR', { language });
+const money = (value: number, reader: Reader) => formatMoney(value, 'SAR', reader);
 /** A piece of a cell. Text goes in as text. */
 const part = (look: string, text: string, tag: 'span' | 'bdi' | 'strong' = 'span') => {
   const one = document.createElement(tag);
@@ -63,6 +69,7 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
   /* These are set while the constructor of the framework runs, so fields with a value would empty them again. */
   declare selection?: GridRowSelectionMixin;
   declare rows?: OpenRows;
+  declare held?: Held<Order>;
 
   protected override getIdProperty() { return 'id'; }
   protected override getService() { return 'Library/Order'; }
@@ -73,16 +80,17 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
   protected override phoneLines(): [string, string?][] { return [['code', 'status'], ['customer'], ['date', 'total']]; }
 
   protected override usePager() { return !this.options.local && !this.options.isEndless; }
-  protected override getViewOptions() { return { ...super.getViewOptions(), ...(this.options.local ? { url: '', localSort: true } : {}) }; }
-  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: this.options.hasKeys || this.options.hasBoxes, showFooterRow: this.options.totals !== 'none' }; }
+  protected override getViewOptions() { return { ...super.getViewOptions(), ...(this.options.local ? { url: '' } : {}) }; }
+  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: this.options.hasKeys || this.options.hasBoxes, ...(this.options.hasSummaries ? SUMMARY_ROW : {}), showFooterRow: this.options.totals !== 'none' }; }
 
   protected override createColumns(): Column<Order>[] {
-    const { t, language, hasBoxes } = this.options;
+    const { t, reader, hasBoxes, hasTitles } = this.options;
+    const titles: Record<string, string> = hasTitles ? { customer: t('المشتري', 'Buyer'), city: t('المشتري', 'Buyer'), lines: t('الكمية والمبلغ', 'Quantity and amount'), total: t('الكمية والمبلغ', 'Quantity and amount') } : {};
     const columns: Column<Order>[] = [
       { field: 'code', name: t('الطلب', 'Order'), width: 160, minWidth: 148, togglable: false, format: ({ item }) => part('lz-num', item?.code ?? '', 'bdi') },
       { field: 'customer', name: t('العميل', 'Customer'), width: 220, minWidth: 150, format: ({ item }) => part('', item?.customer ?? '', 'bdi') },
       { field: 'city', name: t('المدينة', 'City'), width: 130, minWidth: 110, format: ({ item }) => part('', item?.city ?? '', 'bdi') },
-      { field: 'date', name: t('التاريخ', 'Date'), width: 130, minWidth: 115, format: ({ item }) => part('lz-num', item ? formatDate(item.date, { language }) : '', 'bdi') },
+      { field: 'date', name: t('التاريخ', 'Date'), width: 130, minWidth: 115, format: ({ item }) => part('lz-num', item ? formatDate(item.date, reader) : '', 'bdi') },
       { field: 'status', name: t('الحالة', 'Status'), width: 130, minWidth: 115, format: ({ item }) => {
         if (!item) return '';
         const badge = part(`lz-badge ${TONES[item.status]}`.trim(), '');
@@ -90,10 +98,10 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
         badge.append(statusText(t)[item.status]);
         return badge;
       } },
-      { field: 'lines', name: t('المنتجات', 'Products'), width: 110, minWidth: 100, format: ({ item }) => part('lz-num', item ? formatNumber(item.lines, { language }) : '') },
-      { field: 'total', name: t('الإجمالي', 'Total'), width: 150, minWidth: 130, format: ({ item }) => part('lz-num', item ? money(item.total, language) : '', 'bdi') },
+      { field: 'lines', name: t('المنتجات', 'Products'), width: 110, minWidth: 100, format: ({ item }) => part('lz-num', item ? formatNumber(item.lines, reader) : '') },
+      { field: 'total', name: t('الإجمالي', 'Total'), width: 150, minWidth: 130, format: ({ item }) => part('lz-num', item ? money(item.total, reader) : '', 'bdi') },
     ];
-    const sortable = columns.map(column => ({ ...column, id: column.field!, sortable: true }));
+    const sortable = columns.map(column => ({ ...column, id: column.field!, sortable: true, headerGroups: [titles[column.field!] ?? []].flat().map(name => ({ name })) }));
     if (!hasBoxes) return this.fit(sortable);
     const select = GridRowSelectionMixin.createSelectColumn({ nameFormat: () => chooseAll(t('اختيار كل طلبات الصفحة', 'Choose all orders of the page')), width: 44, minWidth: 44, maxWidth: 44 }) as Column<Order>;
     /* The line of a group is no order. */
@@ -102,7 +110,7 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
 
   protected override afterInit() {
     super.afterInit();
-    const { t, language, hasBoxes, hasDetails, isGrouped, isEndless, totals, onChosen } = this.options;
+    const { t, reader, hasBoxes, hasDetails, isGrouped, isEndless, totals, onChosen } = this.options;
     if (hasBoxes) {
       this.selection = new GridRowSelectionMixin(this, { selectable: item => !this.rows?.isDetail(item) });
       this.selection.onSelectionChanged.subscribe(({ count, onPage }: { count: number; onPage: number }) => onChosen({ count, onPage }));
@@ -110,32 +118,66 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
     }
     if (hasDetails) this.rows = openRows<Order>(this, { name: order => order.code, render: (order, place) => { place.append(linesOf(order, this.options)); } });
     if (totals !== 'none') reachTotals(this);
-    if (totals !== 'none') showTotals(this, {
+    if (totals !== 'none' && this.options.hasSummaries) this.summarize();
+    else if (totals !== 'none') showTotals(this, {
       label: totals === 'page' ? t('إجمالي هذه الصفحة', 'Total of this page') : t('إجمالي كل النتائج', 'Total of all results'),
-      columns: { total: sum => part('lz-num', money(sum, language), 'bdi') },
+      columns: { total: sum => part('lz-num', money(sum, reader), 'bdi') },
       read: totals === 'all' && !this.options.local ? async () => {
         const { total } = await serviceCall<ServiceResponse & { total: number }>({ service: 'Library/Order/Sum', request: this.toRequest(this.options.filters), errorMode: 'none', blockUI: false });
         return { total };
       } : undefined,
     });
-    if (isGrouped) this.groupBy([{ field: 'status', title: (value, rows) => withTotals(this.groupText(value as Status, rows), rows, [{ name: t('الإجمالي', 'Total'), of: order => order.total, format: sum => part('lz-num', money(sum, language), 'bdi') }]) }]);
+    if (isGrouped) this.groupBy([{ field: 'status', title: (value, rows) => this.options.hasSummaries ? withSummaries(this.groupText(value as Status, rows), rows, Object.entries(this.kinds('total')).filter(([key]) => key !== 'perItem').map(([, summary]) => ({ ...summary, field: 'total' })))
+      : withTotals(this.groupText(value as Status, rows), rows, [{ name: t('الإجمالي', 'Total'), of: order => order.total, format: sum => part('lz-num', money(sum, reader), 'bdi') }]) }]);
     if (isEndless) loadWhileScrolling(this);
-    if (this.options.local) this.filterBy(this.options.filters);
+    if (this.options.local) {
+      this.held = holdRows<Order>(this, { text: ({ code, customer, city }) => `${code} ${customer} ${city}`, fits: ({ status }) => !this.options.filters.status || status === this.options.filters.status });
+      this.held.give(this.options.local);
+      this.held.show(this.options.filters.q);
+    }
+  }
+  /** What stands below a column. The names say what each number is. */
+  private kinds(field: 'total' | 'lines'): Record<string, Summary> {
+    const { t, reader } = this.options;
+    const format = (value: Figure) => part('lz-num', field === 'total' ? money(Number(value), reader) : formatNumber(Number(value), reader, { maximumFractionDigits: 2 }), 'bdi');
+    return {
+      sum: { name: t('المجموع', 'Sum'), of: 'sum', format },
+      average: { name: t('المتوسط', 'Average'), of: 'average', format },
+      min: { name: t('الأقل', 'Smallest'), of: 'min', format },
+      max: { name: t('الأكبر', 'Largest'), of: 'max', format },
+      /* An own formula, from two columns. */
+      ...(field === 'total' ? { perItem: { name: t('لكل منتج', 'Per product'), of: get => ratio(get('sum', 'total'), get('sum', 'lines')), format } satisfies Summary } : {}),
+    };
+  }
+  private summarize() {
+    const { t, reader, totals, local } = this.options;
+    const date = (value: Figure) => part('lz-num', formatDate(String(value), reader), 'bdi');
+    showSummaries(this, {
+      label: totals === 'page' ? t('هذه الصفحة', 'This page') : t('كل النتائج', 'All results'),
+      choose: column => t(`الرقم أسفل ${column}`, `Number below ${column}`),
+      columns: {
+        code: { count: { name: t('العدد', 'Count'), of: 'count', format: value => part('lz-num', formatNumber(Number(value), reader), 'bdi') } },
+        date: { min: { name: t('الأول', 'First'), of: 'min', format: date }, max: { name: t('الأخير', 'Last'), of: 'max', format: date } },
+        lines: this.kinds('lines'),
+        total: this.kinds('total'),
+      },
+      chosen: this.wantedSummaries,
+      onChoose: chosen => this.keepSummaries(chosen),
+      read: totals === 'all' && !local ? async () => (await serviceCall<ServiceResponse & { figures: Record<string, Figures> }>({ service: 'Library/Order/Figures', request: this.toRequest(this.options.filters), errorMode: 'none', blockUI: false })).figures : undefined,
+    });
   }
   /** How many of them are loaded, because the group can go on on the next page. */
   private groupText(status: Status, rows: readonly Order[]): string {
-    const { t, language } = this.options;
-    const count = formatNumber(rows.filter(row => !this.rows?.isDetail(row)).length, { language });
+    const { t, reader } = this.options;
+    const count = formatNumber(rows.filter(row => !this.rows?.isDetail(row)).length, reader);
     return `${t('الحالة', 'Status')}: ${statusText(t)[status]} ${t(`(${count} في هذه الصفحة)`, `(${count} on this page)`)}`;
   }
 
   override filterBy(filters: Filters) {
     this.selection?.clear();
-    const { local } = this.options;
-    if (!local) { super.filterBy(filters); return; }
+    if (!this.held) { super.filterBy(filters); return; }
     this.options.filters = filters;
-    this.view.setItems(found(local, this.toRequest(filters) as Parameters<typeof found>[1]), true);
-    this.view.onDataLoaded.notify({ dataView: this.view });
+    this.held.show(filters.q);
   }
   get total(): number { return this.options.local ? this.view.getItems().length : this.view.getPagingInfo().totalCount ?? 0; }
   /** Every order of the search and the filter, on all pages. */
@@ -149,12 +191,12 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
 }
 
 /** What an open order shows. */
-function linesOf({ id, lines }: Order, { t, language }: OrdersOptions): HTMLElement {
+function linesOf({ id, lines }: Order, { t, reader }: OrdersOptions): HTMLElement {
   const list = document.createElement('ul');
   const goods = [t('مصباح مكتب', 'Desk lamp'), t('كرسي قابل للطي', 'Folding chair'), t('رف خشبي', 'Wooden shelf'), t('سجادة', 'Carpet'), t('طاولة جانبية', 'Side table')];
   list.append(...Array.from({ length: lines }, (_, at) => {
     const line = document.createElement('li');
-    line.append(part('', goods[(id + at) % goods.length]!, 'bdi'), ' × ', part('lz-num', formatNumber(1 + ((id + at) % 4), { language })));
+    line.append(part('', goods[(id + at) % goods.length]!, 'bdi'), ' × ', part('lz-num', formatNumber(1 + ((id + at) % 4), reader)));
     return line;
   }));
   return list;
@@ -164,7 +206,7 @@ function linesOf({ id, lines }: Order, { t, language }: OrdersOptions): HTMLElem
 export interface Product { id: number; code: string; name: string; price: number; stock: number; status: string; date: string }
 
 /** Cells that are edited in the list and saved together. The product LZ-103 is locked, and the played server refuses a price above 5,000. */
-export class ProductsGrid extends EntityGrid<Product, { t: Words; language: Language; products: Product[]; isLocked: boolean; hasFailure: boolean }> {
+export class ProductsGrid extends EntityGrid<Product, { t: Words; reader: Reader; products: Product[]; isLocked: boolean; hasFailure: boolean }> {
   static override [Symbol.typeInfo] = this.registerClass('Library.ProductsGrid');
   protected override getIdProperty() { return 'id'; }
   protected override getInitialTitle(): string { return this.options.t('المنتجات', 'Products'); }
@@ -174,15 +216,15 @@ export class ProductsGrid extends EntityGrid<Product, { t: Words; language: Lang
   protected override getViewOptions() { return { ...super.getViewOptions(), url: '', localSort: true }; }
   protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: true }; }
   protected override createColumns(): Column<Product>[] {
-    const { t, language } = this.options;
+    const { t, reader } = this.options;
     const states: Record<string, string> = { active: t('معروض', 'On sale'), draft: t('مسودة', 'Draft') };
     return [
       { field: 'code', name: t('الرمز', 'Code'), width: 110, format: ({ item }: { item?: Product }) => part('lz-num', item?.code ?? '', 'bdi') },
       { field: 'name', name: t('المنتج', 'Product'), width: 240, format: ({ item }: { item?: Product }) => part('', item?.name ?? '', 'bdi') },
-      { field: 'price', name: t('السعر', 'Price'), width: 130, format: ({ item }: { item?: Product }) => part('lz-num', item?.price == null ? '' : money(item.price, language), 'bdi') },
-      { field: 'stock', name: t('المخزون', 'Stock'), width: 110, format: ({ item }: { item?: Product }) => part('lz-num', item?.stock == null ? '' : formatNumber(item.stock, { language })) },
+      { field: 'price', name: t('السعر', 'Price'), width: 130, format: ({ item }: { item?: Product }) => part('lz-num', item?.price == null ? '' : money(item.price, reader), 'bdi') },
+      { field: 'stock', name: t('المخزون', 'Stock'), width: 110, format: ({ item }: { item?: Product }) => part('lz-num', item?.stock == null ? '' : formatNumber(item.stock, reader)) },
       { field: 'status', name: t('الحالة', 'Status'), width: 130, format: ({ item }: { item?: Product }) => states[item?.status ?? ''] ?? '' },
-      { field: 'date', name: t('متاح من', 'Available from'), width: 140, format: ({ item }: { item?: Product }) => part('lz-num', item?.date ? formatDate(item.date, { language }) : '', 'bdi') },
+      { field: 'date', name: t('متاح من', 'Available from'), width: 140, format: ({ item }: { item?: Product }) => part('lz-num', item?.date ? formatDate(item.date, reader) : '', 'bdi') },
     ].map(column => ({ ...column, id: column.field, sortable: true })) as Column<Product>[];
   }
   protected override afterInit() {
@@ -209,7 +251,8 @@ export class ProductsGrid extends EntityGrid<Product, { t: Words; language: Lang
 
 export interface Category { id: number; parent?: number; name: string; products: number }
 /** A tree: each row names the row above it. */
-export class CategoriesGrid extends EntityGrid<Category, { t: Words; language: Language; categories: Category[]; isClosed: boolean; hasKeys: boolean }> {
+export class CategoriesGrid extends EntityGrid<Category, { t: Words; reader: Reader; categories: Category[]; isClosed: boolean; hasKeys: boolean }> {
+  declare held: HeldBranches<Category>;
   static override [Symbol.typeInfo] = this.registerClass('Library.CategoriesGrid');
   protected override getIdProperty() { return 'id'; }
   protected override getInitialTitle(): string { return this.options.t('التصنيفات', 'Categories'); }
@@ -219,18 +262,16 @@ export class CategoriesGrid extends EntityGrid<Category, { t: Words; language: L
   protected override getViewOptions() { return { ...super.getViewOptions(), url: '' }; }
   protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: this.options.hasKeys }; }
   protected override createColumns(): Column<Category>[] {
-    const { t, language } = this.options;
+    const { t, reader } = this.options;
     return [
-      { id: 'name', field: 'name', name: t('التصنيف', 'Category'), width: 320, format: ({ item }) => part('', item?.name ?? '', 'bdi') },
-      { id: 'products', field: 'products', name: t('المنتجات', 'Products'), width: 140, format: ({ item }) => part('lz-num', item ? formatNumber(item.products, { language }) : '') },
+      { id: 'name', field: 'name', name: t('التصنيف', 'Category'), width: 320, sortable: true, format: ({ item }) => part('', item?.name ?? '', 'bdi') },
+      { id: 'products', field: 'products', name: t('المنتجات', 'Products'), width: 140, sortable: true, format: ({ item }) => part('lz-num', item ? formatNumber(item.products, reader) : '') },
     ];
   }
   protected override afterInit() {
     super.afterInit();
     const { categories, isClosed } = this.options;
-    // oxlint-disable-next-line no-new -- the framework's way to join a tree to a list
-    new TreeGridMixin<Category>({ grid: this, getParentId: item => item.parent, toggleField: 'name', initialCollapse: () => isClosed });
-    adaptTree(this);
-    this.view.addData!({ Entities: categories, TotalCount: categories.length, Skip: 0, Take: 0 });
+    this.held = holdTree<Category>(this, { parentOf: item => item.parent, toggle: 'name', text: item => item.name, isClosed });
+    this.held.give(categories);
   }
 }

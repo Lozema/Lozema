@@ -44,6 +44,18 @@
 :is(.slick-viewport, .slick-group-toggle, .slick-cell .lz-btn):focus-visible {
   outline-offset: -2px;
 }
+/* One title over several columns. */
+.slick-header-group {
+  border: 0;
+  border-block-end: var(--lozema-line) var(--lozema-grid-line);
+  border-inline-end: var(--lozema-line) var(--lozema-grid-line);
+  background: none;
+  color: var(--lozema-grid-head-text);
+  font-weight: var(--lozema-weight-medium);
+}
+.slick-header-column.slick-header-group-end {
+  border-inline-end-color: var(--lozema-grid-line);
+}
 /* The mark of the sorted column stands beside the name. */
 .slick-header-column .slick-column-name {
   flex: 0 1 auto;
@@ -159,6 +171,39 @@
 }
 /* Sums in the line of a group. */
 .lz-group-total { margin-inline-start: var(--lozema-space-4); color: var(--lozema-text-secondary); }
+/* What a number below a column is stands over it, because both in one line are too long for most columns. */
+.slick-footerrow-column {
+  font-weight: var(--lozema-weight-medium);
+}
+.lz-summary {
+  display: grid;
+  margin-block-start: calc(var(--lozema-space-1) * -1);
+  justify-items: start;
+  line-height: var(--lozema-space-5);
+}
+.lz-summary > :first-child {
+  block-size: var(--lozema-space-6);
+  padding-block: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--lozema-text-secondary);
+}
+.lz-summary > span:first-child {
+  line-height: var(--lozema-space-6);
+}
+.lz-summary > select {
+  inline-size: auto;
+  outline-offset: -2px;
+  margin-inline-start: calc(var(--lozema-space-1) * -1);
+  padding-inline-start: 0;
+}
+/* On a phone the one column has them all, beside each other. */
+.slick-footerrow-column:has(> .lz-summary ~ .lz-summary) {
+  display: flex;
+  gap: var(--lozema-space-4);
+  overflow-x: auto;
+  text-overflow: clip;
+}
 /* Pages. */
 .slick-pg {
   margin-block-start: var(--lozema-space-2);
@@ -242,6 +287,10 @@
 /* `ListGrid` measures the width of a scroll bar with the first one. On a phone each record is a card in one column. */
 .lz-list-scroll { position: absolute; overflow: scroll; }
 .slick-row > .slick-cell.lz-list-card { padding-block: var(--lozema-space-2); line-height: calc(var(--lozema-row-compact) - var(--lozema-space-1)); }
+/* In a tree the mark that opens a branch stands before the card. */
+.lz-list-card:has(> .s-TreeToggle) { display: flex; }
+.lz-list-card > .s-TreeIndent { flex: none; }
+.lz-list-card > .s-TreeToggle ~ .lz-list-lines { flex: 1; min-inline-size: 0; }
 .lz-list-lines > div { display: flex; gap: var(--lozema-space-3); justify-content: space-between; block-size: calc(var(--lozema-row-compact) - var(--lozema-space-1)); }
 .lz-list-lines > div > * { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .lz-list-lines > div > :last-child:not(:first-child) { flex: none; }

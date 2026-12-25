@@ -84,6 +84,11 @@ export function describeGrid(grid: Grid): () => void {
     entry = next;
   }
 
+  /** The part of a pinned side is empty while nothing is pinned there. */
+  const describeHeadRow = (row: Element, index: number) => {
+    set(row, 'role', row.firstChild && 'row');
+    set(row, 'aria-rowindex', row.firstChild && index);
+  };
   let headRows = 1;
   function describeHead(): void {
     const sorted = grid.getSortColumns()[0];
@@ -91,8 +96,7 @@ export function describeGrid(grid: Grid): () => void {
     headRows = groups + 1;
     for (const band of all('.slick-header-groups'))
       band.querySelectorAll<HTMLElement>('.slick-header-group-row').forEach((row, level) => {
-        set(row, 'role', 'row');
-        set(row, 'aria-rowindex', level + 1);
+        describeHeadRow(row, level + 1);
         for (const cell of row.querySelectorAll<HTMLElement>('.slick-header-group')) {
           set(cell, 'role', cell.textContent ? 'columnheader' : 'cell');
           set(cell, 'aria-colindex', Number(cell.dataset['c']) + 1);
@@ -100,8 +104,7 @@ export function describeGrid(grid: Grid): () => void {
       });
     for (const row of all('.slick-header-columns')) {
       const names = row.querySelectorAll<HTMLElement>('.slick-header-column');
-      set(row, 'role', names.length ? 'row' : null);
-      set(row, 'aria-rowindex', names.length ? headRows : null);
+      describeHeadRow(row, headRows);
       for (const name of names) {
         const text = name.querySelector<HTMLElement>('.slick-column-name');
         set(name, 'role', 'columnheader');
@@ -118,7 +121,7 @@ export function describeGrid(grid: Grid): () => void {
     }
     for (const row of all('.slick-footerrow-columns')) {
       const cells = row.querySelectorAll<HTMLElement>('.slick-footerrow-column');
-      set(row, 'role', cells.length ? 'row' : null);
+      set(row, 'role', row.firstChild && 'row');
       for (const cell of cells) {
         set(cell, 'role', cellByCell ? 'gridcell' : 'cell');
         const place = columnsOf(cell.className);

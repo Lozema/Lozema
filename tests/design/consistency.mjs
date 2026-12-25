@@ -65,7 +65,7 @@ export const REASONS = [
   ['Round by its nature', what => what.endsWith('| 50%')],
   ['Room for content, and the smallest area to press', what => /\| minHeight \|/.test(what)],
   ['Told to wait by its property', what => what.startsWith('lz-wait | animationDuration')],
-  ['The free grid of the framework measures its rows itself', what => /^(bdi|div|span|input|lz-num|lz-sr) \| (lineHeight|padding\w+|margin\w+|columnGap|rowGap) \| [\d.]+px$/.test(what)],
+  ['The free grid of the framework measures its rows itself', what => /^(bdi|div|span|input|lz-num|lz-sr|lz-group-total) \| (lineHeight|padding\w+|margin\w+|columnGap|rowGap) \| [\d.]+px$/.test(what)],
   ['Tabs of a form that the framework draws', what => /^(a|div|ul) \| /.test(what)],
 ];
 export const faultsOf = kept => kept.filter(one => !REASONS.some(([, fits]) => fits(one.what)));

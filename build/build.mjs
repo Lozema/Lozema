@@ -131,6 +131,9 @@ async function buildBridge() {
   /* Editing, trees and endless lists, for the pages that have them. */
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-list-grid': path.join(dir, 'list-grid.ts') }, format: 'esm', minify: true, external: ['@serenity-is/corelib', '@serenity-is/sleekgrid'] });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-list-keys': path.join(dir, 'list-keys.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-list-summaries': path.join(dir, 'list-summaries.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-list-local': path.join(dir, 'list-local.ts') }, format: 'esm', minify: true, external: ['@lozema/core', '@serenity-is/corelib'] });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-pager-digits': path.join(dir, 'pager-digits.ts') }, format: 'esm', minify: true });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-list-parts': path.join(dir, 'list-parts.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-rows': path.join(dir, 'rows.ts') }, format: 'esm', minify: true, external: ['@lozema/core'] });
   /* From the source of the core, so that only what is used comes along. */
@@ -198,7 +201,7 @@ async function buildAdmin() {
     }`;
   const isLate = file => late.has(file.replace(/\.tsx?$/, ''));
   /* The same file by file for the parts that are packages of their own: a key figure must not bring the charts along, nor a list that loads while scrolling the cell editors. */
-  const GROUP = /^import \{([^}]*)\} from '@lozema\/(react\/[\w-]+|bridge\/(?:rows|list-parts|list-keys))';/gm;
+  const GROUP = /^import \{([^}]*)\} from '@lozema\/(react\/[\w-]+|bridge\/(?:rows|list-parts|list-keys|list-local|list-summaries))';/gm;
   const takeFromGroup = (_, list, group) => {
     const source = group.startsWith('bridge/') ? path.join(ROOT, `src/Lozema.Bridge/${group.slice('bridge/'.length)}.ts`) : path.join(react, parts[group.replace('react', '.')].types);
     const own = new Map([...fs.readFileSync(source, 'utf8').matchAll(/^export \{([^}]*)\} from '([^']+)'/gm)].flatMap(([, names, file]) => names.split(',').map(name => [name.trim(), file])));

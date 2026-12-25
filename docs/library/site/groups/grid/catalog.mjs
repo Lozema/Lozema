@@ -1,21 +1,25 @@
 /* The data grid of the admin framework with everything around it, and the table that needs no framework. LZ-GRD-04 to 07, 12, 13, 19 and 21 have their pages in the groups of ../../catalog.mjs. */
 const rows = { name: 'rows', kind: 'choice', values: ['5', '200', '10000', '100000'], start: '200', words: ['عدد السجلات المخترعة', 'How many invented records'] };
+/* Up to the most that tests/budgets/grid-limits.mjs measures. */
+const manyRows = { ...rows, values: [...rows.values, '500000', '1000000'] };
 const data = { name: 'data', kind: 'choice', values: ['server', 'local'], start: 'server', words: ['من خادم يُمثَّل داخل الصفحة، أو كلها في المتصفح من البداية.', 'From a server that is played in the page, or all in the browser from the start.'] };
 const state = { name: 'state', kind: 'choice', values: ['ready', 'loading', 'empty', 'noResults', 'error'], start: 'ready', words: ['حالة القائمة. مع `error` ينجح الطلب الثاني.', 'State of the list. With `error` the second request succeeds.'] };
 const density = { name: 'density', kind: 'choice', values: ['compact', 'comfortable'], start: 'compact', words: ['ارتفاع الصفوف، وله إعداد مستقل عن باقي الصفحة.', 'Height of the rows, set apart from the rest of the page.'] };
 const totals = { name: 'totals', kind: 'choice', values: ['none', 'page', 'all'], start: 'all', words: ['مجموع الصفحة أو كل النتائج.', 'The total of the page or of all results.'] };
+const summaries = { name: 'summaries', kind: 'boolean', start: true, words: ['متوسط وعدد وأقل وأكبر قيمة أيضًا، يختار القارئ منها أسفل العمود.', 'Average, count, smallest and largest too, which the reader chooses below the column.'] };
 const on = (name, start, ar, en) => ({ name, kind: 'boolean', start, words: [ar, en] });
 const details = on('details', true, 'صفوف تنفتح وتعرض منتجات الطلب.', 'Rows that open and show the products of the order.');
 const boxes = on('boxes', true, 'مربعات لاختيار الصفوف.', 'Boxes to choose rows.');
 const grouped = on('groups', false, 'مجمَّعة حسب الحالة، ولكل مجموعة مجموعها.', 'Grouped by status, each group with its total.');
 const cells = on('cells', false, 'التنقل بالأسهم من خلية إلى خلية.', 'The arrows go from cell to cell.');
+const titles = on('titles', false, 'عنوان واحد فوق عدة أعمدة.', 'One title over several columns.');
 const listStates = ['ready', 'loading', 'empty', 'noResults', 'error', 'selected'];
 const parts = ['FilterBar', 'ColumnChooser', 'ViewSwitch', 'ExportDialog', 'ChosenBar', 'RowMenu', 'EmptyState'];
 
 export const groups = [
   { id: 'data-grid', area: 'grid', order: 242, icon: 'list', from: '@lozema/bridge', ar: 'جدول البيانات', en: 'Data grid', tests: ['grid-parts', 'grid', 'grid-themes'], parts: [
     { name: 'DataGrid', ar: 'جدول البيانات', en: 'Data grid', use: { ar: 'قائمة سجلات كاملة: بحث وترتيب واختيار وأعمدة وبطاقات وتصدير، على بيانات من خادم أو من المتصفح.', en: 'A whole list of records: search, order, choice, columns, cards and export, on data from a server or from the browser.' },
-      ids: 'LZ-GRD-01', covers: ['LZ-GRD-01'], words: 'table list datagrid playground sort rows جدول قائمة ترتيب', framework: true, tall: true, controls: [data, rows, state, density, boxes, details, grouped, totals, cells], shows: listStates, uses: parts, tests: ['grid-parts', 'grid', 'library-grid', 'grid-themes'],
+      ids: 'LZ-GRD-01', covers: ['LZ-GRD-01'], words: 'table list datagrid playground sort rows جدول قائمة ترتيب', framework: true, tall: true, controls: [data, manyRows, state, density, boxes, details, grouped, titles, totals, cells], shows: listStates, uses: parts, tests: ['grid-parts', 'grid', 'library-grid', 'grid-themes'],
       permissions: ['يسأل الخادم عن الصلاحية مع كل طلب: القراءة تفتح القائمة، والتعديل والحذف والتصدير لكل منها صلاحيته. وإخفاء الزر وحده لا يحمي شيئًا.', 'The server checks the rights with every request: reading opens the list; changing, deleting and exporting each have a right of their own. Hiding a button protects nothing.'],
       api: [
         { name: 'filters', type: 'Filters', required: true, words: ['البحث والمرشحات كما في الصفحة. تحولها `toRequest` إلى طلب الخادم.', 'The search and the filters of the page. `toRequest` turns them into the request.'] },
@@ -25,8 +29,8 @@ export const groups = [
     { name: 'GridSelection', ar: 'اختيار الصفوف', en: 'Choosing rows', use: { ar: 'اختيار صف أو أكثر أو كل النتائج، ثم تنفيذ إجراء عليها ومعرفة ما رُفض منها.', en: 'Choose one row, several or all results, act on them, and see which were refused.' },
       ids: 'LZ-GRD-08', covers: ['LZ-GRD-08'], words: 'select all checkbox bulk multi تحديد الكل مربع', framework: true, tall: true, controls: [rows, data, grouped], shows: ['selected', 'allSelected', 'running', 'refused'], uses: ['ChosenBar', 'ChosenProblems', 'RowMenu'],
       permissions: ['لا تظهر المربعات لمن لا يحق له أي إجراء. ويفحص الخادم كل سجل وحده.', 'Without a right to any action there are no boxes. The server checks each record by itself.'] },
-    { name: 'GridTotals', ar: 'صف الإجمالي', en: 'Totals', use: { ar: 'مجموع أسفل القائمة ومع كل مجموعة، مع بيان ما يشمله: الصفحة أم كل النتائج.', en: 'A total below the list and with each group, which says what it covers: the page or all results.' },
-      ids: 'LZ-GRD-14', covers: ['LZ-GRD-14'], words: 'summary footer sum aggregate group مجموع ملخص', framework: true, tall: true, controls: [{ ...totals, values: ['all', 'page'] }, grouped, data, rows], shows: ['ready'], uses: ['FilterBar', 'GroupingBar'],
+    { name: 'GridTotals', ar: 'صف الإجمالي', en: 'Totals', use: { ar: 'مجموع أو متوسط أو عدد أو أقل أو أكبر قيمة أو معادلة، أسفل القائمة ومع كل مجموعة، مع بيان ما يشمله: الصفحة أم كل النتائج.', en: 'Sum, average, count, smallest, largest or a formula below the list and with each group, which says what it covers: the page or all results.' },
+      ids: 'LZ-GRD-14', covers: ['LZ-GRD-14'], words: 'summary footer sum average count min max formula aggregate group مجموع متوسط عدد ملخص معادلة', framework: true, tall: true, controls: [{ ...totals, values: ['all', 'page'] }, summaries, { ...grouped, start: true }, data, rows], shows: ['ready'], uses: ['FilterBar', 'GroupingBar'],
       permissions: ['لا يُجمع إلا ما يحق للقارئ رؤيته. ومن لا يرى الأسعار لا يرى مجموعها.', 'Only what the reader may see is added up. Who may not see prices does not see their total.'] },
     { name: 'GridDetails', ar: 'صف تنفتح تفاصيله', en: 'Expandable row', use: { ar: 'فتح تفاصيل السجل تحت صفه، مع بقاء القائمة كما هي.', en: 'Open the details of a record below its row, with the list as it was.' },
       ids: 'LZ-GRD-15', covers: ['LZ-GRD-15'], words: 'master detail nested expand collapse تفاصيل توسيع', framework: true, tall: true, controls: [rows, cells, { ...totals, start: 'none' }], shows: ['open', 'loading', 'error', 'empty'], uses: ['SimpleTable'],

@@ -16,7 +16,7 @@ const onPage = { name: 'framework', setup(to: any) {
   to.onResolve({ filter: /^@serenity-is\// }, ({ path: name }: { path: string }) => ({ path: name, namespace: 'global' }));
   to.onLoad({ filter: /.*/, namespace: 'global' }, ({ path: name }: { path: string }) => ({ contents: `module.exports = ${name.endsWith('sleekgrid') ? 'Slick' : 'Serenity'}`, loader: 'js' }));
 } };
-const entry = `export * from './src/Lozema.Bridge/list-parts.ts'; export * from './src/Lozema.Bridge/list-keys.ts'; export { ListGrid } from './src/Lozema.Bridge/list-grid.ts'; export { groupRows } from './src/Lozema.Bridge/grid/groups.ts'; export { GridRowSelectionMixin } from '@serenity-is/corelib';`;
+const entry = `export * from './src/Lozema.Bridge/list-parts.ts'; export * from './src/Lozema.Bridge/list-keys.ts'; export * from './src/Lozema.Bridge/list-summaries.ts'; export { ListGrid } from './src/Lozema.Bridge/list-grid.ts'; export { groupRows } from './src/Lozema.Bridge/grid/groups.ts'; export { GridRowSelectionMixin } from '@serenity-is/corelib';`;
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 let script: string;
@@ -97,7 +97,7 @@ async function open({ lang = 'en', content = null, details = false, chosen = fal
 }
 const get = <T>(page: Page, code: string): Promise<T> => page.evaluate<T>(code);
 const headers = (page: Page) => page.locator('.slick-header-column:visible').evaluateAll(all => all.map(one => [one.getBoundingClientRect().x, one.textContent.replace('Name of ', '').trim()] as const).toSorted((a, b) => a[0] - b[0]).map(one => one[1]));
-const arrange = (page: Page, columns: [string, boolean?, boolean?][]) => page.evaluate(all => { const { parts, list } = window as unknown as Record<string, any>; parts.arrangeColumns(list, all.map(([id, isShown = true, isPinned = false]) => ({ id, isShown, isPinned }))); }, columns);
+const arrange = (page: Page, columns: [string, boolean?, (boolean | 'end')?][]) => page.evaluate(all => { const { parts, list } = window as unknown as Record<string, any>; parts.arrangeColumns(list, all.map(([id, isShown = true, isPinned = false]) => ({ id, isShown, isPinned }))); }, columns);
 const inOrder = (lang: Lang, names: string[]) => (lang === 'ar' ? names.toReversed() : names);
 const violations = async (page: Page) => {
   await page.evaluate(axe);
@@ -139,6 +139,52 @@ both('columns, %s', lang => {
 
     const { page: next } = await open({ lang, content: await get<string>(page, 'kept.at(-1)') });
     is(await get(next, 'parts.arrangedColumns(list).filter(one => one.isPinned).map(one => one.id)')).toEqual(['customer']);
+  });
+
+  test('that are pinned at both edges stay there, by mouse, by key and on the next visit', async ({ expect: is }) => {
+    const { page } = await open({ lang, keys: true, footer: true, chosen: true, wide: true });
+    await arrange(page, [['seller', true, 'end'], ['code', true, true], ['customer'], ['status'], ['total'], ['country'], ['phone', true, 'end']]);
+    const order = () => get(page, 'list.slickGrid.getColumns().map(one => one.id)');
+    const all = ['__select__', 'code', 'customer', 'status', 'total', 'country', 'seller', 'phone'];
+    is((await order() as string[]).slice(1)).toEqual(all.slice(1));
+    /* The place on the screen, measured from the start of the list. */
+    const places = () => page.evaluate(() => {
+      const box = document.querySelector('.slick-container, .s-DataGrid .slick-viewport')!.closest('[data-at="grid"]')!.getBoundingClientRect();
+      const isRtl = document.dir === 'rtl';
+      return Object.fromEntries(['code', 'customer', 'seller', 'phone'].map(name => {
+        const rects = [[...document.querySelectorAll('.slick-header-column')].find(one => one.textContent.includes(name))!, document.querySelector(`.slick-row[data-row="0"] .slick-cell.${CSS.escape(`l${(window as any).list.slickGrid.getColumns().findIndex((one: any) => one.id === name)}`)}`)].map(one => one?.getBoundingClientRect());
+        return [name, rects.map(one => one && Math.round(isRtl ? box.right - one.right : one.left - box.left))];
+      }));
+    });
+    const before = await places();
+    /* Each cell stands below its header, and both edges are in the box. */
+    for (const [head, cell] of Object.values(before)) is(Math.abs(head! - cell!)).toBeLessThanOrEqual(1);
+    is(before['code']![0]).toBeLessThan(100);
+    is(before['seller']![0]).toBeLessThan(before['phone']![0]!);
+    is(before['phone']![0]).toBeLessThan(900);
+    await page.locator('.slick-viewport.sg-main.sg-body').evaluate(one => { one.scrollLeft = document.dir === 'rtl' ? -300 : 300; });
+    await is.poll(async () => (await places())['customer']![0]).toBeLessThan(before['customer']![0]! - 200);
+    const after = await places();
+    is([after['code']![0], after['seller']![0], after['phone']![0]]).toEqual([before['code']![0], before['seller']![0], before['phone']![0]]);
+
+    /* The arrows go through all three parts, and End and Home to the two edges. */
+    await page.locator('.slick-row[data-row="0"] .slick-cell').nth(1).click();
+    const column = () => get(page, 'list.slickGrid.getColumns()[list.slickGrid.getActiveCell().cell].id');
+    await page.keyboard.press('End');
+    is(await column()).toBe('phone');
+    const seen: unknown[] = [];
+    for (let i = 0; i < 6; i += 1) { await page.keyboard.press(lang === 'ar' ? 'ArrowRight' : 'ArrowLeft'); seen.push(await column()); }
+    is(seen).toEqual(['seller', 'country', 'total', 'status', 'customer', 'code']);
+    is(await page.evaluate(() => document.activeElement!.matches('.slick-cell'))).toBe(true);
+    is(await page.locator('.slick-row[data-row="0"] [role="gridcell"]').evaluateAll(every => every.map(one => Number(one.ariaColIndex)).toSorted((a, b) => a - b))).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    is(await violations(page)).toEqual([]);
+    /* On paper the parts are one table again. */
+    await page.evaluate(() => { dispatchEvent(new Event('beforeprint')); });
+    is(await page.locator('.lz-print-table thead th').allTextContents()).toEqual(['All', ...all.slice(1).map(name => `Name of ${name}`)]);
+    await page.evaluate(() => { dispatchEvent(new Event('afterprint')); });
+
+    const { page: next } = await open({ lang, wide: true, content: await get<string>(page, 'kept.at(-1)') });
+    is(await get(next, 'parts.arrangedColumns(list).filter(one => one.isPinned).map(one => [one.id, one.isPinned])')).toEqual(is.arrayContaining([['code', true], ['seller', 'end'], ['phone', 'end']]));
   });
 
   test('get wider by steps, not narrower than they may be, and by dragging outward', async ({ expect: is }) => {
@@ -247,15 +293,156 @@ describe.concurrent('cards of a list that', () => {
     is(await get(page, `list.refresh(), cards.draw(), document.querySelector('.lz-row-cards').textContent`)).toBe('');
     await page.waitForFunction(() => document.querySelector('.lz-row-cards')!.textContent === 'No results');
   });
-  test('has rows that open: no card for what was open, and it is still open in the table', async ({ expect: is }) => {
+  test('has rows that open: the details stand in the card, and go back below the row of the table', async ({ expect: is }) => {
     const { page } = await open({ details: true });
     await page.locator('button.lz-detail-toggle').first().click();
     await page.getByText('Lines of LZ-1').waitFor();
-    await page.evaluate(() => { const w = window as unknown as Record<string, any>; w['cards'] = w['parts'].cardsOf(w['list']); w['cards'].show(true); });
-    is(await page.locator('.lz-row-cards > li').count()).toBe(20);
-    is(await page.locator('.lz-row-cards button:visible').count()).toBe(0);
+    await page.evaluate(() => { const w = window as unknown as Record<string, any>; w['cards'] = w['parts'].cardsOf(w['list'], { title: 'customer' }); w['cards'].show(true); });
+    const cards = page.locator('.lz-row-cards > li');
+    is(await cards.count()).toBe(20);
+    is(await cards.first().getByText('Lines of LZ-1').isVisible()).toBe(true);
+    /* What is typed there survives when another card opens. */
+    await cards.first().getByLabel('Note').fill('Call first');
+    const third = page.getByRole('button', { name: 'Details of LZ-3', exact: true });
+    await third.focus();
+    await page.keyboard.press('Enter');
+    await cards.nth(2).getByText('Lines of LZ-3').waitFor();
+    is(await cards.count()).toBe(20);
+    is(await third.evaluate(one => [one === document.activeElement, one.getAttribute('aria-expanded')])).toEqual([true, 'true']);
+    is(await cards.first().getByLabel('Note').inputValue()).toBe('Call first');
+    const [card, inside] = await Promise.all([cards.nth(2).boundingBox(), cards.nth(2).locator('.lz-detail').boundingBox()]);
+    is(inside!.width).toBeLessThan(card!.width);
+    is(inside!.x).toBeGreaterThan(card!.x);
+    is(await violations(page)).toEqual([]);
+    await page.keyboard.press('Enter');
+    await cards.nth(2).getByText('Lines of LZ-3').waitFor({ state: 'detached' });
+
     await get(page, 'cards.show(false)');
-    is(await page.getByText('Lines of LZ-1').isVisible()).toBe(true);
+    await page.locator('.slick-row').getByText('Lines of LZ-1').waitFor();
+    is(await page.getByLabel('Note').inputValue()).toBe('Call first');
+    /* As many empty rows as the details need, and the next record right below them. */
+    await is.poll(() => page.evaluate(() => {
+      const [below, next] = [document.querySelector('.lz-detail')!, [...document.querySelectorAll('.slick-row')].find(row => row.textContent.includes('LZ-2'))!];
+      const gap = next.getBoundingClientRect().top - below.getBoundingClientRect().bottom;
+      return gap >= -1 && gap < 40;
+    })).toBe(true);
+  });
+  test('has totals: they stand after the cards, and follow the page and the columns', async ({ expect: is }) => {
+    const { page } = await open({ footer: true });
+    await page.evaluate(() => {
+      const w = window as unknown as Record<string, any>;
+      w['parts'].showTotals(w['list'], { label: 'Total of this page', columns: { total: (sum: number) => `${sum} SAR` } });
+      w['cards'] = w['parts'].cardsOf(w['list'], { title: 'customer' });
+      w['cards'].show(true);
+    });
+    /* Firefox and Safari draw the words of a card, and tell them here, only when it is in sight. */
+    const totals = async () => { await page.locator('.lz-row-cards-totals').scrollIntoViewIfNeeded(); return page.locator('.lz-row-cards-totals > div').allInnerTexts(); };
+    await is.poll(totals).toEqual(['Total of this page', 'Name of total\n2100 SAR']);
+    is(await page.locator('.lz-row-cards > li').last().getAttribute('class')).toContain('lz-row-cards-totals');
+    await get(page, 'list.view.setPagingOptions({ page: 2 })');
+    await is.poll(totals).toEqual(['Total of this page', 'Name of total\n6100 SAR']);
+    is(await page.locator('.lz-row-cards-totals').count()).toBe(1);
+    is(await violations(page)).toEqual([]);
+  });
+});
+
+both('read in order, %s', lang => {
+  test('each column of an order says its place and direction', async ({ expect: is }) => {
+    const { page } = await open({ lang });
+    await get(page, 'parts.readInOrder(list)');
+    const name = (id: string) => page.locator(`.slick-header-column[data-id="${id}"] .slick-column-name`);
+    const said = () => Promise.all(['code', 'status', 'total'].map(id => name(id).getAttribute('aria-description')));
+    const w = lang === 'ar' ? { order: 'الترتيب', up: 'تصاعدي', down: 'تنازلي' } : { order: 'Order', up: 'ascending', down: 'descending' };
+    await name('status').click();
+    /* One column says it with `aria-sort`, and needs no more. */
+    is(await said()).toEqual([null, null, null]);
+    await name('total').focus();
+    await page.keyboard.press('Shift+Enter');
+    await is.poll(said).toEqual([null, `${w.order} 1, ${w.up}`, `${w.order} 2, ${w.up}`]);
+    await page.keyboard.press('Shift+Enter');
+    await is.poll(said).toEqual([null, `${w.order} 1, ${w.up}`, `${w.order} 2, ${w.down}`]);
+    is(await page.locator('.slick-header-column[aria-sort]').count()).toBe(1);
+    is((await page.locator('.slick-sort-indicator sub').allTextContents()).filter(Boolean)).toEqual(['1', '2']);
+    is(await violations(page)).toEqual([]);
+    await name('code').click();
+    await is.poll(said).toEqual([null, null, null]);
+  });
+});
+
+both('one title over several columns, %s', lang => {
+  test('stands exactly over them, is named for screen readers, and is divided when one of them is pinned', async ({ expect: is }) => {
+    const { page } = await open({ lang });
+    await page.evaluate(() => {
+      const { slickGrid } = (window as unknown as Record<string, any>)['list'];
+      slickGrid.setColumns(slickGrid.getColumns().map((column: { id: string }) => ({ ...column, headerGroups: ['customer', 'status'].includes(column.id) ? [{ name: 'Deal' }] : [] })));
+    });
+    const titles = page.locator('.slick-header-group:not(.slick-header-group-empty)');
+    const edges = () => page.evaluate(() => {
+      const of = (selector: string) => { const { left, right } = document.querySelector(selector)!.getBoundingClientRect(); return [left, right]; };
+      const [title, first, last] = [of('.slick-header-group:not(.slick-header-group-empty)'), of('.slick-header-column[data-id="customer"]'), of('.slick-header-column[data-id="status"]')];
+      return [Math.abs(title[0]! - Math.min(first[0]!, last[0]!)) < 1, Math.abs(title[1]! - Math.max(first[1]!, last[1]!)) < 1];
+    });
+    is(await titles.allTextContents()).toEqual(['Deal']);
+    is(await edges()).toEqual([true, true]);
+    is(await page.getByRole('columnheader', { name: 'Deal' }).getAttribute('aria-colindex')).toBe('2');
+    is(await page.locator('.slick-header-columns[role="row"]').first().getAttribute('aria-rowindex')).toBe('2');
+    is(await violations(page)).toEqual([]);
+    await arrange(page, [['code', true, true], ['customer', true, true], ['status'], ['total']]);
+    await is.poll(() => titles.allTextContents()).toEqual(['Deal', 'Deal']);
+  });
+});
+
+describe.concurrent('rows of a list that is scrolled', () => {
+  test('stand in the page as they are seen, and the focus stays where it is', async ({ expect: is }) => {
+    const { page } = await open({ keys: true });
+    await get(page, 'parts.readInOrder(list)');
+    await page.evaluate(() => { const w = window as unknown as Record<string, any>; w['list'].view.setPagingOptions({ rowsPerPage: 60 }); });
+    await page.waitForFunction(() => (window as unknown as Record<string, any>)['list'].view.getLength() === 60);
+    const rows = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.slick-viewport.sg-main.sg-body .slick-row')].map(row => Number(row.dataset['row'])));
+    const isInOrder = async () => { const now = await rows(); return now.length > 5 && now.every((row, at) => !at || now[at - 1]! < row); };
+    await get(page, 'list.slickGrid.scrollRowIntoView(59)');
+    await page.waitForSelector('.slick-row[data-row="59"]');
+    await page.evaluate(() => { const { slickGrid } = (window as unknown as Record<string, any>)['list']; slickGrid.setActiveCell(55, 0); slickGrid.getActiveCellNode().focus(); });
+    /* A little up: rows come in above the one with the focus. */
+    const got = await page.evaluate(async () => {
+      const { slickGrid } = (window as unknown as Record<string, any>)['list'];
+      const first = () => Math.min(...[...document.querySelectorAll<HTMLElement>('.slick-row')].map(row => Number(row.dataset['row'])));
+      const before = first();
+      let lost = 0;
+      slickGrid.getActiveCellNode().addEventListener('blur', () => { lost += 1; });
+      (window as unknown as Record<string, any>)['lost'] = () => lost;
+      slickGrid.scrollRowIntoView(before - 1);
+      document.querySelector('.slick-viewport.sg-main.sg-body')!.scrollTop -= 60;
+      await new Promise(done => { setTimeout(done, 150); });
+      return first() < before;
+    });
+    is(got).toBe(true);
+    await is.poll(isInOrder).toBe(true);
+    is(await get(page, 'lost()')).toBe(0);
+    is(await page.evaluate(() => document.activeElement!.textContent)).toBe('LZ-56');
+  });
+});
+
+describe.concurrent('a list for one row', () => {
+  test('exactly one row is chosen, with the pointer and with the keys', async ({ expect: is }) => {
+    const { page } = await open({ keys: true });
+    await page.evaluate(() => {
+      const w = window as unknown as Record<string, any>;
+      w['list'].slickGrid.setOptions({ multiSelect: false });
+      w['list'].slickGrid.setSelectionModel(new w['Slick'].RowSelectionModel());
+    });
+    const chosen = () => get(page, 'list.slickGrid.getSelectedRows()');
+    const cell = (row: number) => page.locator(`.slick-row[data-row="${row}"] .slick-cell`).nth(1);
+    await cell(1).click();
+    is(await chosen()).toEqual([1]);
+    await cell(4).click({ modifiers: ['ControlOrMeta'] });
+    is(await chosen()).toEqual([4]);
+    await cell(6).click({ modifiers: ['Shift'] });
+    is(await chosen()).toEqual([6]);
+    await page.keyboard.press('ArrowDown');
+    is(await chosen()).toEqual([7]);
+    await is.poll(() => page.locator('.slick-row[aria-selected="true"]').evaluateAll(all => all.map(row => row.getAttribute('data-row')))).toEqual(['7']);
+    is(await page.locator('[aria-multiselectable="true"]').count()).toBe(0);
   });
 });
 
@@ -394,6 +581,56 @@ both('totals, %s', lang => {
     is(await at()).toEqual(['total', '2100']);
     await page.keyboard.press('ArrowUp');
     is(await at()).toEqual(['19', '200']);
+  });
+
+  test('can be an average, a count, the smallest, the largest or an own formula, and the choice is kept', async ({ expect: is }) => {
+    const summaries = (page: Page, read = false) => page.evaluate(fromServer => {
+      const w = window as unknown as Record<string, any>;
+      const { parts, list } = w;
+      parts.showSummaries(list, {
+        label: 'This page', choose: (column: string) => `Number of ${column}`, chosen: list.wantedSummaries, onChoose: (next: object) => list.keepSummaries(next),
+        columns: {
+          code: { count: { name: 'Count', of: 'count' } },
+          total: {
+            sum: { name: 'Sum', of: 'sum' }, average: { name: 'Average', of: 'average' }, min: { name: 'Smallest', of: 'min' }, max: { name: 'Largest', of: 'max' },
+            own: { name: 'Average with tax', of: (figure: any) => figure('sum', 'total') * 1.15 / figure('count', 'code'), format: (value: number) => value.toFixed(2) },
+          },
+        },
+        ...(fromServer ? { read: async () => ({ total: { sum: 18300, average: 305, min: null } }) } : {}),
+      });
+      parts.reachTotals(list);
+    }, read);
+    const { page } = await open({ lang, footer: true, keys: true, details: true });
+    await summaries(page);
+    const choice = page.locator('.slick-footerrow-column select');
+    await choice.waitFor();
+    /* The arrow scrolls nothing away, and what is open below a row is not counted. */
+    await page.locator('button.lz-detail-toggle').first().click();
+    await page.getByText('Lines of LZ-1').waitFor();
+    const footer = () => page.locator('.lz-summary').evaluateAll(all => all.map(one => [one.querySelector('select')?.selectedOptions[0]!.text ?? '', one.querySelector('strong')!.textContent, one.childElementCount]));
+    is(await footer()).toEqual([['', '20', 2], ['Sum', '2100', 2]]);
+    is(await choice.getAttribute('aria-label')).toBe('Number of Name of total');
+    const seen: unknown[] = [];
+    for (const key of ['average', 'min', 'max', 'own']) { await choice.selectOption(key); seen.push(await page.locator('.lz-summary strong').last().textContent()); }
+    is(seen).toEqual(['105', '10', '200', '120.75']);
+    await page.evaluate(() => { dispatchEvent(new Event('beforeprint')); });
+    is(await page.locator('.lz-print-table tfoot').evaluate(foot => [foot.querySelector('select')!.selectedOptions[0]!.text, foot.querySelectorAll('strong')[1]!.textContent])).toEqual(['Average with tax', '120.75']);
+    await page.evaluate(() => { dispatchEvent(new Event('afterprint')); });
+    /* The arrows of the list leave those of the choice alone. */
+    await choice.focus();
+    await page.keyboard.press('ArrowUp');
+    is([await choice.inputValue(), await page.evaluate(() => document.activeElement!.tagName)]).toEqual(['max', 'SELECT']);
+    is(await violations(page)).toEqual([]);
+    await get(page, 'list.view.setPagingOptions({ page: 2 })');
+    await is.poll(async () => (await footer()).at(-1)).toEqual(['Largest', '400', 2]);
+
+    const { page: next } = await open({ lang, footer: true, keys: true, content: await get<string>(page, 'kept.at(-1)') });
+    await summaries(next, true);
+    /* The server did not say what the largest is. Nothing is more honest than a sum in its place. */
+    await next.locator('.lz-summary select').waitFor();
+    is(await next.locator('.lz-summary').evaluateAll(all => all.map(one => [one.querySelector('select')?.value, one.querySelector('strong')!.textContent]))).toEqual([[undefined, '–'], ['max', '–']]);
+    await next.locator('.lz-summary select').selectOption('average');
+    is(await next.locator('.lz-summary strong').last().textContent()).toBe('305');
   });
 
   test('in the line of a group are those of its loaded rows', async ({ expect: is }) => {
