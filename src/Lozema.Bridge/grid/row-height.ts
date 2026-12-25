@@ -26,7 +26,7 @@ export function followRowHeight(grid: Grid): () => void {
   };
   apply();
 
-  /* A density, a touch screen and a theme all come down to another height of the ruler. The grid changes in the next frame:
+  /* A touch screen and a theme come down to another height of the ruler. The grid changes in the next frame:
      Safari reports an error when sizes change again while it tells about a size. */
   let frame = 0;
   const watch = new ResizeObserver(() => {
@@ -34,9 +34,13 @@ export function followRowHeight(grid: Grid): () => void {
     frame = requestAnimationFrame(apply);
   });
   watch.observe(ruler);
+  /* A person who chooses a density sees it at once, without a frame in between. */
+  const choice = new MutationObserver(apply);
+  choice.observe(container.ownerDocument.documentElement, { attributes: true, attributeFilter: ['data-grid-density'] });
   return () => {
     cancelAnimationFrame(frame);
     watch.disconnect();
+    choice.disconnect();
     ruler.remove();
   };
 }

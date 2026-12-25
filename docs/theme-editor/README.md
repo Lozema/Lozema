@@ -41,4 +41,4 @@ Add it to `src/Lozema.Core/tokens`, use it in a component, and add a line to `si
 ## Limits
 
 - Row heights for fingers (`row-touch`, `row-head-touch`) follow the screen, not the choice "Touch" in the editor. On a computer with a mouse the preview cannot show them; a phone or tablet does.
-- The test reads what the components show in Chromium. In Firefox and WebKit it checks that each value changes the theme and goes back.
+- The test reads what the components show in Chromium. In Firefox and WebKit it types every sixth value and checks that the theme changes and goes back.

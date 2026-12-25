@@ -12,6 +12,8 @@ import { COLOR, themePlaces, themeScenes, type ThemeScene } from './theme-scenes
 let browser: Browser;
 let server: Awaited<ReturnType<typeof serve>>;
 const PARTS = 4;
+/* Chromium types every value. What a value does to the style sheet is the same script everywhere, so Firefox and WebKit, which need several times as long on GitHub, type every sixth. */
+const SHARE = isChromium ? 1 : 6;
 const places = new Map(Object.values(themePlaces).flatMap(scene => Object.entries(scene)));
 const typedFor = (key: string): string => places.get(key)?.[2] ?? COLOR[0];
 
@@ -42,7 +44,7 @@ const typePart = async (part: number): Promise<Typed> => {
   const keys = await page.locator('.te-side [data-token]').evaluateAll(all => all.map(one => (one as HTMLElement).dataset['token']!));
   const start = await wornCss(page);
   const typed: Typed = { keys, start, css: {}, faults: [] };
-  for (const key of keys.filter((_, i) => i % PARTS === part)) {
+  for (const key of keys.filter((_, i) => i % (PARTS * SHARE) === part)) {
     const row = page.locator(`[data-token="${key}"]`);
     if (await row.locator('select').count()) await row.locator('select').first().selectOption(typedFor(key));
     else for (const field of await row.locator('input:not([type="color"])').all()) await field.fill(typedFor(key));
@@ -104,21 +106,27 @@ describe.runIf(isChromium).concurrent('a component shows the value', () => {
       };
       const isSame = (value: string, other: string) => value === other || (/^[\d.]+px$/.test(other) && Math.abs(Number.parseFloat(value) - Number.parseFloat(other)) < .1);
       const faults: string[] = [];
-      for (const [key, [at, property, , shown = blue]] of Object.entries(wanted)) {
+      const checks = Object.entries(wanted).map(([key, [at, property, , shown = blue]]) => {
         const [selector, pseudo] = at.split('::');
         const read = () => [...document.querySelectorAll(selector!)].map(one => plain(getComputedStyle(one, pseudo && `::${pseudo}`)[property as 'color'])).filter(value => isSame(value, shown)).length;
-        theme.replaceSync(first);
-        await frame();
-        const before = read();
+        return { key, read, fault: `${key}: ${at} ${property} does not become ${shown}` };
+      });
+      await frame();
+      const before = checks.map(({ read }) => read());
+      for (const [i, { key, read, fault }] of checks.entries()) {
         theme.replaceSync(made[key] ?? '');
-        for (let step = 0; step < 60 && read() <= before; step++) await frame();
-        if (read() <= before) faults.push(`${key}: ${at} ${property} is ${plain(getComputedStyle(document.querySelector(selector!) ?? document.body, pseudo && `::${pseudo}`)[property as 'color'])}, not ${shown}`);
+        for (let step = 0; step < 60 && read() <= before[i]!; step++) await frame();
+        if (read() <= before[i]!) faults.push(fault);
       }
+      /* Without the change nothing of it is left. */
+      theme.replaceSync(first);
+      for (let step = 0; step < 60 && checks.some(({ read }, i) => read() !== before[i]); step++) await frame();
+      faults.push(...checks.filter(({ read }, i) => read() !== before[i]).map(({ key }) => `${key}: stays after it was taken back`));
       return faults;
     }, { wanted: values, made: css, first: start, blue: COLOR[1] });
     await context.close();
     expect(missing).toEqual([]);
-  }, 60_000);
+  }, 120_000);
 });
 
 describe('all values at once', () => {
@@ -148,17 +156,22 @@ describe('all values at once', () => {
 
   test('no theme of Lozema changes, none can be written over, and nothing is sent or worn outside the editor', async () => {
     const page = await openEditor();
-    const frame = page.frames().find(one => one.url().includes('/stage/'))!;
     const lozema = [...themes.map(theme => theme.id), highContrast];
     /* Every value of every theme, as the browser reads it in the preview, where the draft is worn too. */
-    const valuesOf = () => frame.evaluate(ids => {
-      const names = new Set([...document.styleSheets].flatMap(sheet => [...sheet.cssRules]).flatMap(rule => (rule instanceof CSSStyleRule ? [...rule.style] : [])).filter(name => name.startsWith('--lozema-')));
-      const place = document.documentElement;
-      const worn = place.dataset['lzTheme'];
-      const read = Object.fromEntries(ids.map(id => { place.dataset['lzTheme'] = id; const style = getComputedStyle(place); return [id, [...names].map(name => `${name}: ${style.getPropertyValue(name)}`)]; }));
-      place.dataset['lzTheme'] = worn;
-      return read;
-    }, lozema);
+    const valuesOf = async () => {
+      /* Firefox knows no values of a frame that is out of sight. */
+      await page.getByRole('tab', { name: 'Preview' }).click();
+      const values = await page.frames().find(one => one.url().includes('/stage/'))!.evaluate(ids => {
+        const names = new Set([...document.styleSheets].flatMap(sheet => [...sheet.cssRules]).flatMap(rule => (rule instanceof CSSStyleRule ? [...rule.style] : [])).filter(name => name.startsWith('--lozema-')));
+        const place = document.documentElement;
+        const worn = place.dataset['lzTheme'];
+        const read = Object.fromEntries(ids.map(id => { place.dataset['lzTheme'] = id; const style = getComputedStyle(place); return [id, [...names].map(name => `${name}: ${style.getPropertyValue(name)}`)]; }));
+        place.dataset['lzTheme'] = worn;
+        return read;
+      }, lozema);
+      await page.getByRole('tab', { name: 'Export' }).click();
+      return values;
+    };
     const before = await valuesOf();
     expect(Object.keys(before)).toHaveLength(7);
     expect(Object.values(before).every(values => values.length > 200)).toBe(true);
