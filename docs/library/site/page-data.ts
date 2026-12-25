@@ -64,7 +64,7 @@ export interface Look {
   state?: 'hover' | 'focus' | 'pressed' | 'disabled' | 'busy' | 'readOnly' | 'error';
 }
 /** What a person does to reach a state: the kind, where, and what. */
-export type Act = readonly [kind: 'press' | 'focus' | 'leave' | 'hover' | 'point' | 'type' | 'key' | 'file' | 'clipboard' | 'paper' | 'see', ...more: string[]];
+export type Act = readonly [kind: 'press' | 'focus' | 'leave' | 'hover' | 'point' | 'pull' | 'type' | 'key' | 'file' | 'clipboard' | 'paper' | 'see', ...more: string[]];
 /** A state that the page shows with an example of its own, see states.mjs. */
 export interface Scene {
   id: string;

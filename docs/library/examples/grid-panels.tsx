@@ -5,6 +5,8 @@ import { ChosenBar, ChosenProblems, ColumnChooser, ExportButton, ExportDialog, R
 import { SimpleTable, type TableColumn } from '@lozema/react/simple-table';
 import { useState } from 'react';
 import type { Example } from './main';
+// oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
+import '../../../src/Lozema.Core/components/grid-panels/grid-panels.css';
 
 type Words = Parameters<Example>[0];
 interface Product { id: string; name: string; code: string; price: number; stock: number }

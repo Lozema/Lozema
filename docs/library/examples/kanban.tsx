@@ -4,6 +4,8 @@ import { Badge, Button, EmptyState, Toasts, useReader } from '@lozema/react';
 import { Kanban, moveItem, type KanbanColumn, type KanbanSpot } from '@lozema/react/kanban';
 import { useState } from 'react';
 import type { Example } from './main';
+// oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
+import '../../../src/Lozema.Core/components/kanban/kanban.css';
 
 type Words = Parameters<Example>[0];
 

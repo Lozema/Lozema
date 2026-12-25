@@ -1,16 +1,26 @@
 /** @jsxImportSource react */
 /* Examples of single states that the example of a component does not show. Which state each one stands for says states.mjs. */
 import * as L from '@lozema/react';
+import * as Arranged from '@lozema/react/arrange';
 import { showToast } from '@lozema/react';
 import * as Choices from '@lozema/react/advanced-choices';
 import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
+import * as Fields from '@lozema/react/combined-fields';
+import * as Compared from '@lozema/react/comparison';
 import * as Rich from '@lozema/react/rich-text';
 import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
+import * as Files from '@lozema/react/attachments';
 import * as Extras from '@lozema/react/extras';
+import * as Layout from '@lozema/react/layout';
+import * as Codes from '@lozema/react/qr-code';
 import * as Figures from '@lozema/react/advanced-charts';
+import * as Reading from '@lozema/react/reading';
 import * as Records from '@lozema/react/advanced-records';
+import * as Heat from '@lozema/react/heatmap';
+import * as Plans from '@lozema/react/planning';
+import * as Rules from '@lozema/react/rules';
 import * as Grids from '@lozema/react/grid-tools';
 import * as Images from '@lozema/react/image-manager';
 import * as Imports from '@lozema/react/grid-import';
@@ -18,6 +28,8 @@ import * as Pivots from '@lozema/react/pivot-table';
 import * as Shell from '@lozema/react/shell';
 import { useState } from 'react';
 import { pictures } from './data/pictures';
+import { orderFiles, pageStorage } from './groups/attachments/storage';
+import { barcodeStream } from './groups/combined-fields/barcode-picture';
 import type { Sample } from './samples';
 
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
@@ -706,6 +718,164 @@ export const ItemListMore: Sample = ({ t }) => {
   };
   return <Content.ItemList label={t('المنتجات', 'Products')} items={all.slice(0, count).map((title, at) => ({ id: String(at), title }))} loadingMore={isLoading} {...(count < all.length ? { onMore: () => void more() } : {})} />;
 };
+
+/* These stand on a helper that no application has, so their states show no code: the example of the component has it. */
+/** The files of an order, with one answer of the storage that is not the usual one. */
+function OrderFiles({ t, change, ...rest }: { t: Parameters<Sample>[0]['t']; change: Partial<Files.AttachmentStorage> } & Partial<Files.AttachmentManagerProps>) {
+  const [storage] = useState((): Files.AttachmentStorage => ({ ...pageStorage(t, orderFiles(t), 0), ...change }));
+  return <Files.AttachmentManager label={t('ملفات الطلب', 'Files of the order')} storage={storage} {...rest} />;
+}
+export const AttachmentsEmpty = (({ t }) => <OrderFiles t={t} change={{ list: async () => [] }} />) satisfies Sample;
+
+export const AttachmentsLoading = (({ t }) => <OrderFiles t={t} change={{ list: unanswered }} />) satisfies Sample;
+
+export const AttachmentsBroken = (({ t }) => <OrderFiles t={t} change={{ list: async () => { throw new Error(t('لا يوجد اتصال بالخادم', 'There is no connection to the server')); } }} />) satisfies Sample;
+
+export const AttachmentsSlow = (({ t }) => <OrderFiles t={t} change={{ upload: async (_, { onProgress }) => { onProgress(0.4); return unanswered(); } }} />) satisfies Sample;
+
+export const AttachmentsFail = (({ t }) => <OrderFiles t={t} change={{ upload: async () => { throw new Error(t('الصورة تالفة', 'The image is damaged')); } }} />) satisfies Sample;
+
+export const AttachmentsDenied = (({ t }) => <OrderFiles t={t} rights={{ add: false, remove: false }} change={{ address: async () => { throw new Error(t('ليس لديك صلاحية لفتح هذا الملف', 'You do not have permission to open this file')); } }} />) satisfies Sample;
+
+export const AttachmentsReadOnly = (({ t }) => <OrderFiles t={t} rights={{ add: false, remove: false }} change={{}} />) satisfies Sample;
+
+export const SplitterClosed: Sample = ({ t }) => <Layout.Splitter height={160} panels={[{ id: 'orders', label: t('الطلبات', 'Orders'), size: 30, collapsible: true, collapsed: true, content: <p>{t('ثلاثة طلبات', 'Three orders')}</p> }, { id: 'order', label: t('الطلب', 'Order'), content: <p>{t('كرسيان ومكتب', 'Two chairs and a desk')}</p> }]} />;
+
+export const SplitterFixed: Sample = ({ t }) => <Layout.Splitter disabled height={160} panels={[{ id: 'orders', label: t('الطلبات', 'Orders'), size: 30, content: <p>{t('ثلاثة طلبات', 'Three orders')}</p> }, { id: 'order', label: t('الطلب', 'Order'), content: <p>{t('كرسيان ومكتب', 'Two chairs and a desk')}</p> }]} />;
+
+export const QrCodeEmpty: Sample = ({ t }) => <Codes.QrCode value="" label={t('رابط الطلب', 'Link of the order')} size={160} />;
+
+export const QrCodeTooLong: Sample = ({ t }) => <Codes.QrCode value={'https://example.com/'.repeat(200)} label={t('رابط الطلب', 'Link of the order')} />;
+
+export const ShortTextOpen: Sample = ({ t }) => <Reading.ShortText defaultOpen lines={1} text={t('اتصل العميل يوم الأحد وطلب تأجيل التسليم أسبوعًا لأن المكتب الجديد لم يجهز بعد. اتفقنا على أن يبقى الطلب في المستودع حتى نهاية الشهر دون رسوم تخزين. طلب أيضًا أن يصل المكتب مفككًا لأن المصعد ضيق.', 'The customer called on Sunday and asked to move the delivery by a week, because the new office is not ready. We agreed to keep the order in the warehouse until the end of the month without a storage fee. The desk should arrive in parts, because the lift is narrow.')} />;
+
+export const AvatarGroupEmpty: Sample = ({ t }) => <L.Field group label={t('المسؤولون', 'Responsible')}><Reading.AvatarGroup label={t('المسؤولون', 'Responsible')} people={[]} /></L.Field>;
+
+export const TimeRangeWrong: Sample = ({ t }) => {
+  const [hours, setHours] = useState<Fields.TimeRange>({ from: '17:00', to: '09:00' });
+  return <L.Field group label={t('ساعات العمل', 'Working hours')}><Fields.TimeRangePicker value={hours} onChange={setHours} /></L.Field>;
+};
+
+export const TimeRangeOff: Sample = ({ t }) => <L.Field group label={t('ساعات العمل', 'Working hours')}><Fields.TimeRangePicker disabled value={{ from: '09:00', to: '17:30' }} onChange={nothing} /></L.Field>;
+
+export const TimeRangeRead: Sample = ({ t }) => <L.Field group label={t('ساعات العمل', 'Working hours')}><Fields.TimeRangePicker readOnly value={{ from: '09:00', to: '17:30' }} onChange={nothing} /></L.Field>;
+
+export const QuantityWrong: Sample = ({ t }) => {
+  const [weight, setWeight] = useState<{ value: number | null; unit: string }>({ value: 45, unit: 'kg' });
+  return <L.Field label={t('وزن الطرد', 'Weight of the parcel')}><Fields.QuantityInput units={[{ id: 'g', text: t('جم', 'g'), factor: 1 }, { id: 'kg', text: t('كجم', 'kg'), factor: 1000 }]} max={30_000} value={weight.value} unit={weight.unit} onChange={(value, unit) => setWeight({ value, unit })} /></L.Field>;
+};
+
+export const QuantityOff: Sample = ({ t }) => <L.Field label={t('وزن الطرد', 'Weight of the parcel')}><Fields.QuantityInput disabled units={[{ id: 'g', text: t('جم', 'g'), factor: 1 }, { id: 'kg', text: t('كجم', 'kg'), factor: 1000 }]} value={2} unit="kg" onChange={nothing} /></L.Field>;
+
+export const QuantityRead: Sample = ({ t }) => <L.Field label={t('وزن الطرد', 'Weight of the parcel')}><Fields.QuantityInput readOnly units={[{ id: 'g', text: t('جم', 'g'), factor: 1 }, { id: 'kg', text: t('كجم', 'kg'), factor: 1000 }]} value={2} unit="kg" onChange={nothing} /></L.Field>;
+
+/** A drawn barcode in place of a camera. No code is shown here either. */
+function Barcode({ t, source }: { t: Parameters<Sample>[0]['t']; source: () => Promise<MediaStream> }) {
+  const [code, setCode] = useState<string | null>(null);
+  return <L.Field label={t('باركود المنتج', 'Barcode of the product')}><Fields.BarcodeInput source={source} value={code} onChange={setCode} /></L.Field>;
+}
+export const BarcodeWrong: Sample = ({ t }) => {
+  const [code, setCode] = useState<string | null>('2001234567890');
+  return <L.Field label={t('باركود المنتج', 'Barcode of the product')}><Fields.BarcodeInput value={code} onChange={setCode} /></L.Field>;
+};
+
+export const BarcodeOff: Sample = ({ t }) => <L.Field label={t('باركود المنتج', 'Barcode of the product')}><Fields.BarcodeInput disabled value="2001234567893" onChange={nothing} /></L.Field>;
+
+/** Without a barcode in the picture, so that it stays open. */
+export const BarcodeAims = (({ t }) => <Barcode t={t} source={async () => barcodeStream('')} />) satisfies Sample;
+
+export const BarcodeReads = (({ t }) => <Barcode t={t} source={async () => barcodeStream('2001234567893')} />) satisfies Sample;
+
+export const BarcodeDenied = (({ t }) => <Barcode t={t} source={async () => { throw new DOMException('', 'NotAllowedError'); }} />) satisfies Sample;
+
+export const AddressWrong: Sample = ({ t }) => {
+  const [address, setAddress] = useState<Fields.Address>({ country: 'SA', building: '29', street: t('شارع العليا', 'Olaya Street'), short: 'RRRD29' });
+  return <L.Field group label={t('عنوان الشحن', 'Shipping address')}><Fields.AddressEditor showProblems value={address} onChange={setAddress} /></L.Field>;
+};
+
+export const AddressOff: Sample = ({ t }) => <L.Field group label={t('عنوان الشحن', 'Shipping address')}><Fields.AddressEditor disabled value={{ country: 'EG', region: 'EG-C', city: t('مدينة نصر', 'Nasr City'), street: t('شارع مكرم عبيد', 'Makram Ebeid Street'), building: '14', floor: '3', unit: '12', landmark: t('بجوار الصيدلية', 'Beside the pharmacy') }} onChange={nothing} /></L.Field>;
+
+export const AddressRead: Sample = ({ t }) => <L.Field group label={t('عنوان الشحن', 'Shipping address')}><Fields.AddressEditor readOnly value={{ country: 'EG', region: 'EG-C', city: t('مدينة نصر', 'Nasr City'), street: t('شارع مكرم عبيد', 'Makram Ebeid Street'), building: '14', floor: '3', unit: '12', landmark: t('بجوار الصيدلية', 'Beside the pharmacy') }} onChange={nothing} /></L.Field>;
+
+export const RuleEmpty: Sample = ({ t }) => {
+  const [rule, setRule] = useState<Rules.Rule>(Rules.emptyRule);
+  return <Rules.RuleBuilder value={rule} onChange={setRule} events={[{ id: 'low', text: t('قلّ مخزون منتج', 'stock of a product is low'), fields: [{ name: 'Quantity', text: t('الكمية', 'Quantity'), type: 'number' }] }]} actions={[{ id: 'notify', text: t('أبلغ شخصًا', 'tell a person'), inputs: [{ name: 'to', label: t('الشخص', 'Person'), type: 'text' }] }]} />;
+};
+
+export const RuleWrong: Sample = ({ t }) => {
+  const [rule, setRule] = useState<Rules.Rule>({ event: 'low', conditions: { match: 'all', rules: [] }, steps: [{ action: 'notify', values: {} }, { action: null, values: {} }] });
+  return <Rules.RuleBuilder showProblems value={rule} onChange={setRule} events={[{ id: 'low', text: t('قلّ مخزون منتج', 'stock of a product is low'), fields: [{ name: 'Quantity', text: t('الكمية', 'Quantity'), type: 'number' }] }]} actions={[{ id: 'notify', text: t('أبلغ شخصًا', 'tell a person'), inputs: [{ name: 'to', label: t('الشخص', 'Person'), type: 'text' }] }]} />;
+};
+
+export const RuleOff: Sample = ({ t }) => <Rules.RuleBuilder disabled value={{ event: 'low', conditions: { match: 'all', rules: [{ field: 'Quantity', operator: 'less', value: 5 }] }, steps: [{ action: 'notify', values: { to: t('سارة', 'Sara') } }] }} onChange={nothing} events={[{ id: 'low', text: t('قلّ مخزون منتج', 'stock of a product is low'), fields: [{ name: 'Quantity', text: t('الكمية', 'Quantity'), type: 'number' }] }]} actions={[{ id: 'notify', text: t('أبلغ شخصًا', 'tell a person'), inputs: [{ name: 'to', label: t('الشخص', 'Person'), type: 'text' }] }]} />;
+
+export const RecurrenceWrong: Sample = ({ t }) => {
+  const [rule, setRule] = useState<Rules.Recurrence>({ start: '2026-12-27', every: 1, unit: 'week', weekdays: [], until: null });
+  return <L.FormSection title={t('جرد المخزن', 'Stock count')}><Rules.RecurrenceEditor showProblems value={rule} onChange={setRule} /></L.FormSection>;
+};
+
+export const RecurrenceOff: Sample = ({ t }) => <L.FormSection title={t('جرد المخزن', 'Stock count')}><Rules.RecurrenceEditor disabled preview={0} value={{ start: '2026-12-27', every: 1, unit: 'day' }} onChange={nothing} /></L.FormSection>;
+
+export const RecurrenceMonthly: Sample = ({ t }) => {
+  const [rule, setRule] = useState<Rules.Recurrence>({ start: '2026-12-31', every: 1, unit: 'month', times: 4 });
+  return <L.FormSection title={t('إغلاق الحسابات', 'Closing the books')}><Rules.RecurrenceEditor value={rule} onChange={setRule} /></L.FormSection>;
+};
+
+export const ComparisonSame: Sample = ({ t }) => <Compared.ComparisonViewer label={t('نسختان من الطلب', 'Two versions of the order')} records={[{ id: '1', title: t('النسخة 1', 'Version 1') }, { id: '2', title: t('النسخة 2', 'Version 2') }]} fields={[{ id: 'city', label: t('المدينة', 'City'), values: [t('جدة', 'Jeddah'), t('جدة', 'Jeddah')] }, { id: 'total', label: t('الإجمالي', 'Total'), values: [840, 840] }]} />;
+
+export const ComparisonLoading: Sample = ({ t }) => <Compared.ComparisonViewer loading label={t('نسختان من الطلب', 'Two versions of the order')} records={[]} fields={[]} />;
+
+export const ComparisonEmpty: Sample = ({ t }) => <Compared.ComparisonViewer label={t('نسختان من الطلب', 'Two versions of the order')} records={[]} fields={[]} />;
+
+export const HeatmapTones: Sample = ({ t }) => <Heat.Heatmap numbers={false} title={t('الزيارات حسب الأسبوع', 'Visits by week')} rows={[{ id: 'web', text: t('الموقع', 'Website') }, { id: 'app', text: t('التطبيق', 'App') }]} columns={[1, 2, 3, 4].map(week => ({ id: String(week), text: String(week) }))} values={[[120, 180, 260, 410], [90, 60, 300, 520]]} />;
+
+export const HeatmapLoading: Sample = ({ t }) => <Heat.Heatmap loading title={t('الزيارات حسب الأسبوع', 'Visits by week')} rows={[]} columns={[]} values={[]} />;
+
+export const HeatmapEmpty: Sample = ({ t }) => <Heat.Heatmap title={t('الزيارات حسب الأسبوع', 'Visits by week')} rows={[]} columns={[]} values={[]} empty={t('لا زيارات في هذا الشهر بعد', 'No visits in this month yet')} />;
+
+export const ArrangeGrid: Sample = ({ t }) => {
+  const [order, setOrder] = useState(['cover', 'front', 'side', 'back', 'size']);
+  const names: Record<string, string> = { cover: t('الغلاف', 'Cover'), front: t('من الأمام', 'Front'), side: t('من الجانب', 'Side'), back: t('من الخلف', 'Back'), size: t('المقاسات', 'Sizes') };
+  return <Arranged.Arrange layout="grid" label={t('صور المنتج', 'Pictures of the product')} items={order.map(id => ({ id, label: names[id]!, fixed: id === 'cover' }))} onChange={setOrder} />;
+};
+
+export const ArrangeOff: Sample = ({ t }) => <Arranged.Arrange disabled label={t('خطوات الموافقة', 'Steps of the approval')} items={[{ id: 'lead', label: t('المدير المباشر', 'Direct manager') }, { id: 'finance', label: t('المالية', 'Finance') }]} onChange={nothing} />;
+
+export const ArrangeEmpty: Sample = ({ t }) => <Arranged.Arrange label={t('خطوات الموافقة', 'Steps of the approval')} items={[]} onChange={nothing} empty={t('لا خطوات بعد', 'No steps yet')} />;
+
+export const SchedulerWeek: Sample = ({ t }) => {
+  const [date, setDate] = useState('2026-12-22');
+  const [view, setView] = useState<Plans.SchedulerView>('week');
+  const rooms = [{ id: 'large', text: t('القاعة الكبيرة', 'Large room'), detail: t('20 مقعدًا', '20 seats') }, { id: 'small', text: t('القاعة الصغيرة', 'Small room'), detail: t('6 مقاعد', '6 seats') }];
+  const [events, setEvents] = useState<readonly Plans.SchedulerEvent[]>([
+    { id: 'daily', title: t('اجتماع يومي', 'Daily meeting'), row: 'small', start: '2026-12-20T06:00:00Z', end: '2026-12-20T06:30:00Z', days: ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'], tone: 'info', fixed: true },
+    { id: 'offer', title: t('عرض للعميل', 'Offer to a customer'), row: 'large', start: '2026-12-22T10:00:00Z', end: '2026-12-22T11:30:00Z', tone: 'success' },
+  ]);
+  return <Plans.Scheduler label={t('حجز القاعات', 'Room bookings')} rows={rooms} events={events} view={view} onViewChange={setView} date={date} onDateChange={setDate} work={{ from: '08:00', to: '16:00', days: [0, 1, 2, 3, 4] }} onChange={({ event, start, end, row }) => setEvents(events.map(one => (one.id === event.id ? { ...one, start, end, row } : one)))} />;
+};
+
+export const SchedulerLocked: Sample = ({ t }) => {
+  const [date, setDate] = useState('2026-12-22');
+  return <Plans.Scheduler readOnly label={t('حجز القاعات', 'Room bookings')} rows={[{ id: 'large', text: t('القاعة الكبيرة', 'Large room') }]} events={[{ id: 'offer', title: t('عرض للعميل', 'Offer to a customer'), row: 'large', start: '2026-12-22T10:00:00Z', end: '2026-12-22T11:30:00Z' }]} view="day" onViewChange={nothing} date={date} onDateChange={setDate} />;
+};
+
+export const SchedulerLoading: Sample = ({ t }) => <Plans.Scheduler loading label={t('حجز القاعات', 'Room bookings')} rows={[]} events={[]} view="day" onViewChange={nothing} date="2026-12-22" onDateChange={nothing} />;
+
+export const SchedulerEmpty: Sample = ({ t }) => <Plans.Scheduler label={t('حجز القاعات', 'Room bookings')} rows={[]} events={[]} view="day" onViewChange={nothing} date="2026-12-22" onDateChange={nothing} empty={t('لا قاعات بعد', 'No rooms yet')} />;
+
+export const GanttTooEarly: Sample = ({ t }) => {
+  const [tasks, setTasks] = useState<readonly Plans.GanttTask[]>([
+    { id: 'order', text: t('طلب الأجهزة', 'Order the devices'), start: '2026-12-20', end: '2026-12-26', progress: 60 },
+    { id: 'train', text: t('تدريب الفريق', 'Train the team'), start: '2026-12-24', end: '2026-12-30', after: ['order'] },
+  ]);
+  return <Plans.GanttChart label={t('نظام المخزن', 'Stock system')} tasks={tasks} scale="days" onChange={({ id, start, end }) => setTasks(tasks.map(task => (task.id === id ? { ...task, start, end } : task)))} />;
+};
+
+export const GanttLocked: Sample = ({ t }) => <Plans.GanttChart readOnly label={t('خطة العام', 'Plan of the year')} scale="months" tasks={[{ id: 'a', text: t('الدراسة', 'Research'), start: '2026-09-01', end: '2026-10-15', progress: 100, tone: 'success' }, { id: 'b', text: t('البناء', 'Building'), start: '2026-10-16', end: '2027-02-28', progress: 45, after: ['a'] }]} />;
+
+export const GanttLoading: Sample = ({ t }) => <Plans.GanttChart loading label={t('خطة العام', 'Plan of the year')} tasks={[]} />;
+
+export const GanttEmpty: Sample = ({ t }) => <Plans.GanttChart label={t('خطة العام', 'Plan of the year')} tasks={[]} empty={t('لا مهام في هذه الخطة بعد', 'No tasks in this plan yet')} />;
 
 /* ---------- more that a component can do ---------- */
 export const ButtonIconEnd: Sample = ({ t }) => <L.Button variant="main" iconEnd="next">{t('التالي', 'Next')}</L.Button>;
