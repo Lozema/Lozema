@@ -4,7 +4,7 @@
   justify-items: center;
   gap: var(--lozema-space-2);
   padding: var(--lozema-space-6);
-  border: 1px dashed var(--lozema-border-control);
+  border: var(--lozema-border-width) dashed var(--lozema-border-control);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
   text-align: center;

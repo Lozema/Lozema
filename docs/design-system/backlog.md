@@ -8,8 +8,8 @@ Ordered by the owner on 2026-12-24. 129 tasks in 35 phases, apart from the 54 bu
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 85 | 129 |
-| Tested | 73 | 110 |
+| Implemented | 89 | 129 |
+| Tested | 76 | 110 |
 | Merged | 76 | 128 |
 | On staging | 49 | 100 |
 | Verified on staging | 0 | 101 |
@@ -400,9 +400,9 @@ Stream: Program. Waits for: DS-24, DS-28.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-31.1** Type, spacing, heights, borders, icons and focus measured in the browser | Every component, old and new, in both languages<br>Each difference has a reason or a repair | · | · | · | · | · | – |
-| **DS-31.2** Sizes and colors written by hand | Each stands on a token or has a reason | · | · | · | · | · | – |
-| **DS-31.3** A changed token reaches every component | A test changes tokens and looks at the components | · | · | · | · | · | – |
+| **DS-31.1** Type, spacing, heights, borders, icons and focus measured in the browser | Every component, old and new, in both languages<br>Each difference has a reason or a repair | ✓ | ✓ | · | · | · | – |
+| **DS-31.2** Sizes and colors written by hand | Each stands on a token or has a reason | ✓ | ✓ | · | · | · | – |
+| **DS-31.3** A changed token reaches every component | A test changes tokens and looks at the components | ✓ | ✓ | · | · | · | – |
 
 ## DS-32 Theme editor audited
 
@@ -422,7 +422,7 @@ Stream: Program. Waits for: DS-31, DS-32.
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-33.1** One review page | All components, before and after, six themes, both languages, phone and desktop, decisions, F-002 | · | – | · | – | – | – |
-| **DS-33.2** Checklist for people and real devices | iPhone, Android, Safari on a Mac, Windows, keyboard, VoiceOver, NVDA | · | – | · | – | – | – |
+| **DS-33.2** Checklist for people and real devices | iPhone, Android, Safari on a Mac, Windows, keyboard, VoiceOver, NVDA | ✓ | – | · | – | – | – |
 
 ## DS-34 Final report of the second phase
 

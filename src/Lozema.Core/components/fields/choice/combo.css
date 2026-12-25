@@ -117,5 +117,5 @@ select.lz-input option {
 .lz-option mark {
   background: none;
   color: inherit;
-  font-weight: 700;
+  font-weight: var(--lozema-body-strong-weight);
 }

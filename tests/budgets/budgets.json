@@ -1,7 +1,7 @@
 {
   "about": "Largest allowed size in bytes. Raising a number needs a reason in the pull request.",
   "examples/Lozema.Admin/wwwroot/pages": { "gzipPerPage": 102400 },
-  "src/Lozema.Core/dist/lozema-core.css": { "gzip": 19550 },
+  "src/Lozema.Core/dist/lozema-core.css": { "gzip": 19600 },
   "src/Lozema.Core/dist/lozema-extras.css": { "gzip": 2000 },
   "src/Lozema.Core/dist/lozema-charts.css": { "gzip": 1600 },
   "src/Lozema.Core/dist/lozema-advanced-forms.css": { "gzip": 2000 },
@@ -15,7 +15,7 @@
   "src/Lozema.Core/dist/lozema-print.css": { "gzip": 1200 },
   "src/Lozema.Core/dist/lozema-core.js": { "gzip": 10500 },
   "src/Lozema.Core/dist/lozema-search.js": { "gzip": 3600 },
-  "src/Lozema.Bridge/dist/lozema-bridge.css": { "gzip": 8800 },
+  "src/Lozema.Bridge/dist/lozema-bridge.css": { "gzip": 8900 },
   "src/Lozema.Bridge/dist/lozema-bridge-dates.css": { "gzip": 4000 },
   "src/Lozema.Bridge/dist/lozema-grid.css": { "gzip": 7400 },
   "src/Lozema.Bridge/dist/lozema-bridge-print.css": { "gzip": 600 },

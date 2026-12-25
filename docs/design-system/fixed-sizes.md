@@ -2,7 +2,7 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 314 sizes in 48 of 58 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 294 sizes in 47 of 58 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
@@ -61,14 +61,13 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-139 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+119 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
 | `Bridge/theme/buttons.css` | `min-block-size: calc(var(--lozema-control-height) - 2px)`<br>`gap: 2px`<br>`padding: 2px`<br>`inline-size: calc(var(--lozema-control-height) - 2px)`<br>`block-size: calc(var(--lozema-control-height) - 2px)` |
 | `Bridge/theme/calendar.css` | `outline-offset: -2px`<br>`line-height: calc(var(--lozema-space-9) - 2px)` |
 | `Bridge/theme/checks.css` | `border-width: 0 2px 2px 0`<br>`transform: translateY(-1px) rotate(45deg)`<br>`block-size: 2px`<br>`outline-offset: 2px`<br>`padding: 2px` |
-| `Bridge/theme/files.css` | `border: 1px dashed var(--lozema-border-control)` |
 | `Bridge/theme/filters.css` | `border-inline-start-width: 1px` |
 | `Bridge/theme/form.css` | `outline-offset: -2px` |
 | `Bridge/theme/grid-alone.css` | `border-inline-end-width: 1px` |
@@ -81,25 +80,25 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/base/forced-colors.css` | `border-inline-end: 1px solid CanvasText`<br>`outline: 1px solid Highlight`<br>`outline-offset: -1px` |
 | `Core/components/actions/button.css` | `border: 2px solid var(--lozema-button-text)`<br>`padding-inline: calc(var(--lozema-button-pad) - 1px)`<br>`border: 2px solid var(--lozema-border-default)`<br>`margin-inline-start: -1px`<br>`gap: 2px`<br>`padding: 2px`<br>`outline: 1px solid var(--lozema-border-default)` |
 | `Core/components/actions/menu.css` | `padding: 2px var(--lozema-space-3)`<br>`outline-offset: -3px`<br>`padding: var(--lozema-space-1-5) var(--lozema-space-3) 2px` |
-| `Core/components/advanced-data/advanced-data.css` | `inline-size: max(2px, var(--lz-value))`<br>`outline-offset: -2px`<br>`border: 1px dashed var(--lozema-border-default)` |
+| `Core/components/advanced-data/advanced-data.css` | `inline-size: max(2px, var(--lz-value))`<br>`outline-offset: -2px` |
 | `Core/components/advanced-forms/advanced-forms.css` | `border: 2px solid var(--lozema-accent)`<br>`inline-size: 2px`<br>`margin-inline-start: -1px`<br>`box-shadow: inset 0 0 0 1px var(--lozema-text-muted)`<br>`border-block-start: 2px solid`<br>`border-inline-start: 3px solid var(--lozema-accent)` |
 | `Core/components/charts/charts.css` | `outline-offset: 2px`<br>`gap: 2px var(--lozema-space-2)`<br>`gap: 2px var(--lozema-space-3)` |
 | `Core/components/content/content.css` | `border-block-start: 3px solid var(--lozema-info-text)`<br>`border-block-start: 3px solid var(--lozema-success-text)`<br>`border-block-start: 3px solid var(--lozema-warning-text)`<br>`border-block-start: 3px solid var(--lozema-danger-text)`<br>`box-shadow: inset 0 0 0 1px var(--lozema-accent)`<br>`inset-block: calc(var(--lozema-space-8) + 2px) 2px`<br>`border: 2px solid var(--lozema-border-control)`<br>`inset-block: calc(var(--lozema-space-8) + 2px) calc(2px - var(--lozema-space-4))`<br>`inset-inline-start: calc(var(--lozema-space-8) / 2 - 1px)`<br>`border-inline-start: 2px solid var(--lozema-border-default)`<br>`inset-block: calc(var(--lozema-space-8) / 2 - 1px) auto`<br>`border-block-start: 2px solid var(--lozema-border-default)` |
 | `Core/components/event-calendar/event-calendar.css` | `border-inline-start: 3px solid var(--lozema-border-control)`<br>`gap: 2px`<br>`margin-block-start: 2px`<br>`background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lozema-space-12) - 1px), var(--lozema-border-subtle) calc(var(--lozema-space-12) - 1px) var(--lozema-space-12))`<br>`padding: 1px`<br>`border-block-start: 2px solid var(--lozema-danger-text)` |
-| `Core/components/extras/extras.css` | `border: 1px dashed var(--lozema-border-control)`<br>`border: 1px solid var(--lozema-border-subtle)`<br>`border: 2px solid transparent`<br>`border: 1px solid var(--lozema-border-default)`<br>`border: 1px solid var(--lozema-border-control)`<br>`border-block-end: 1px solid var(--lozema-border-subtle)` |
+| `Core/components/extras/extras.css` | `border: 2px solid transparent` |
 | `Core/components/feedback/status.css` | `inset-block-start: 1px`<br>`inset-inline-end: 1px`<br>`padding-inline: 2px` |
 | `Core/components/fields/choice/check.css` | `border-width: 0 2px 2px 0`<br>`transform: translateY(-1px) rotate(45deg)`<br>`block-size: 2px`<br>`padding: 2px`<br>`box-shadow: 0 0 0 1px var(--lozema-accent)` |
 | `Core/components/fields/choice/combo.css` | `padding-block: 2px` |
 | `Core/components/fields/date/date.css` | `border-spacing: 1px`<br>`box-shadow: inset 0 0 0 1px var(--lozema-text-muted)`<br>`gap: 2px` |
-| `Core/components/fields/text/field.css` | `min-block-size: calc(var(--lozema-control-height) - 2px)`<br>`min-inline-size: calc(var(--lozema-control-height) - 2px)` |
-| `Core/components/fields/text/upload.css` | `border: 1px dashed var(--lozema-border-control)`<br>`gap: 2px var(--lozema-space-3)` |
+| `Core/components/fields/text/field.css` | `min-inline-size: calc(var(--lozema-control-height) - 2px)` |
+| `Core/components/fields/text/upload.css` | `gap: 2px var(--lozema-space-3)` |
 | `Core/components/forms/form.css` | `border-block-start-width: 3px`<br>`border-inline-start-width: 3px` |
-| `Core/components/grid-panels/grid-panels.css` | `border: 1px solid var(--lozema-border-default)`<br>`outline-offset: -2px` |
-| `Core/components/kanban/kanban.css` | `border: 1px solid var(--lozema-border-subtle)`<br>`border: 1px solid transparent`<br>`border: 2px dashed var(--lozema-border-focus)` |
+| `Core/components/grid-panels/grid-panels.css` | `outline-offset: -2px` |
+| `Core/components/kanban/kanban.css` | `border: 2px dashed var(--lozema-border-focus)` |
 | `Core/components/rich-text/rich-text.css` | `gap: 2px` |
 | `Core/components/shell/page-head.css` | `outline-offset: -2px`<br>`border-block-end: 2px solid transparent`<br>`gap: 2px` |
 | `Core/components/shell/shell.css` | `box-shadow: inset 0 -1px var(--lozema-header-edge)`<br>`gap: 2px`<br>`outline-offset: -2px` |
-| `Core/components/simple-table/simple-table.css` | `border: 1px solid var(--lozema-border-subtle)`<br>`border-block-end: 1px solid var(--lozema-border-subtle)`<br>`border-inline-end: 1px solid var(--lozema-border-subtle)`<br>`outline: 2px solid Highlight`<br>`outline-offset: -2px`<br>`border-block-start: 1px solid CanvasText` |
+| `Core/components/simple-table/simple-table.css` | `outline: 2px solid Highlight`<br>`outline-offset: -2px`<br>`border-block-start: 1px solid CanvasText` |
 
 ## Follows the letters
 
@@ -157,7 +156,7 @@ Keeps the first line of a text area on the line of a text field. The height itse
 
 | Style sheet | What |
 | --- | --- |
-| `Core/components/fields/text/field.css` | `padding: 0.2rem var(--lozema-field-pad)`<br>`padding-block: 0.4rem` |
+| `Core/components/fields/text/field.css` | `padding: min(0.2rem, (var(--lozema-control-height) - 2 * var(--lozema-border-width) - 1lh) / 2) var(--lozema-field-pad)`<br>`padding-block: 0.4rem` |
 
 ## Smallest height of a row to press
 

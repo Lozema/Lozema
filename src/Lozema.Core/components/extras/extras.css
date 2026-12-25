@@ -97,7 +97,7 @@
   position: relative;
   inline-size: 100%;
   max-inline-size: 36rem;
-  border: 1px dashed var(--lozema-border-control);
+  border: var(--lozema-border-width) dashed var(--lozema-border-control);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-field);
   color: var(--lozema-text-primary);
@@ -148,7 +148,7 @@
 }
 .lz-carousel-view {
   overflow: hidden;
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-subtle);
 }
@@ -239,7 +239,7 @@
   block-size: var(--lz-height);
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-subtle);
 }
@@ -328,7 +328,7 @@
   inset-block-start: var(--lozema-space-2);
   inset-inline-end: var(--lozema-space-2);
   display: grid;
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
 }
@@ -363,7 +363,7 @@
 .lz-map-foot li > span {
   inline-size: var(--lozema-space-3);
   block-size: var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-control);
+  border: var(--lozema-line) var(--lozema-border-control);
   background: color-mix(in srgb, var(--lozema-chart-1) var(--lz-step), var(--lozema-bg-surface));
   forced-color-adjust: none;
 }
@@ -385,11 +385,11 @@
 }
 .lz-map-table :is(th, td) {
   padding: var(--lozema-space-1) var(--lozema-space-2);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
   text-align: end;
 }
 .lz-map-table th:first-child {
-  font-weight: 400;
+  font-weight: var(--lozema-body-weight);
   text-align: start;
 }
 .lz-map-table button {
@@ -402,7 +402,7 @@
   cursor: pointer;
 }
 .lz-map-table button[aria-pressed="true"] {
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 
 @media print {

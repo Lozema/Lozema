@@ -315,6 +315,15 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** one button "Display" that opens both choices. It saves the row on a tablet and costs one press more.
 - **Pull request:** 203
 
+### 42. One height for fields, one weight for the heads of tables
+
+![Fields, before on the left](review/42-fields-height-before-after.png) ![Table heads, before on the left](review/42-table-heads-before-after.png)
+
+- **Where:** https://staging.lozema.com/library/ar/TextInput.html and https://staging.lozema.com/library/ar/PivotTable.html
+- **Question:** none is urgent. Is the lighter head of these tables fine?
+- **Built meanwhile:** Arabic text fields were 0.4 pixels higher than the button or choice beside them, now they are the same. Heads of the pivot table, the map table and the tables below charts had the weight 700, all other tables 600; now all have 600. No value of a theme changed.
+- **Other way:** 700 for all heads. Then Latin figures in them come from another font.
+
 ## Decided
 
 No entry yet.
