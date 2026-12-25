@@ -214,6 +214,8 @@ export const startShell = (options: { search?: SearchOptions } = {}): (() => voi
   document.addEventListener('toggle', placeLists, { signal, capture: true });
   window.addEventListener('scroll', placeLists, { signal, capture: true, passive: true });
   window.addEventListener('resize', placeLists, { signal });
+  /* Firefox tells of the new size first and of the narrow screen after it. */
+  narrow.addEventListener('change', placeLists, { signal });
   /* The header moves a little when its font arrives, and an open list moves with it. */
   document.fonts.addEventListener('loadingdone', placeLists, { signal });
 

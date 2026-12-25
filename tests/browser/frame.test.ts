@@ -142,7 +142,8 @@ describe.concurrent.each(languages)('%s', language => {
     const drawer = page.locator('dialog.lz-drawer');
     await drawer.waitFor();
     const { left, right } = await drawer.evaluate(one => { const box = one.getBoundingClientRect(); return { left: box.left, right: innerWidth - box.right }; });
-    within(Math.round(language === 'ar' ? right : left)).toBe(0);
+    /* A part of a pixel beyond the edge rounds to -0. */
+    within(Math.abs(Math.round(language === 'ar' ? right : left))).toBe(0);
     await within.poll(() => drawer.evaluate(one => one.matches(':modal'))).toBe(true);
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press('Tab');
