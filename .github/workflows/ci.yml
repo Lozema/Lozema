@@ -253,6 +253,8 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps --only-shell chromium
+      # The pages this commit builds are the list that staging has to hold.
+      - run: pnpm build --web
       - name: Every page of the library in both languages, and every page of the application
         env:
           STAGING_WEB_USER: ${{ secrets.STAGING_WEB_USER }}
