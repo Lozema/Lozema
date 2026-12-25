@@ -32,7 +32,7 @@ interface Taken {
   part: Part;
   sign: 1 | -1;
 }
-/** The height of a line, as in the style sheet: the arrows are drawn with it. */
+/** The arrows are drawn as if a line were so high. The style sheet stretches them to the real height, which follows the size of the text. */
 const ROW = 40;
 const SCALES = ['days', 'weeks', 'months'] as const;
 
@@ -183,6 +183,7 @@ export function GanttChart({ label, tasks, onChange, scale = 'weeks', onScaleCha
                       {mayMove(line) ? <MenuButton icon="calendar" iconOnly variant="quiet" size="sm" tabIndex={stop} label={words.menu.replace('#', task.text)} items={menuOf(line)} /> : null}
                     </div>
                   </th>
+                  {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- its words stand in it: the dates, the progress and what it waits for */}
                   <td className="lz-gantt-dates"><div><bdi className="lz-num">{span({ start, end })}</bdi><span className="lz-muted">{notes.join(' · ')}</span></div></td>
                   <td className="lz-gantt-track" aria-hidden="true">
                     <div
@@ -200,10 +201,10 @@ export function GanttChart({ label, tasks, onChange, scale = 'weeks', onScaleCha
             })}
           </tbody>
         </table>
-        <div className="lz-gantt-marks" aria-hidden="true" style={{ '--lz-height': `${lines.length * ROW}px` }}>
+        <div className="lz-gantt-marks" aria-hidden="true" style={{ '--lz-height': lines.length }}>
           {off.map(({ day }) => <span key={day} className="lz-gantt-off" style={{ '--lz-min': `${x(day)}px`, '--lz-width': `${width}px` }} />)}
           {today >= range.from && today <= range.to ? <span className="lz-gantt-today" style={{ '--lz-min': `${x(today) + width / 2}px` }} /> : null}
-          <svg>
+          <svg viewBox={`0 0 ${total} ${lines.length * ROW}`} preserveAspectRatio="none">
             <defs>{['next', 'late'].map(kind => <marker key={kind} id={`${id}-${kind}`} className={kind === 'late' ? 'lz-gantt-late' : undefined} viewBox="0 0 6 6" refX="6" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6z" /></marker>)}</defs>
             {links.map(({ key, isWrong, path }) => <path key={key} d={path} className={classes(isWrong && 'lz-gantt-late')} markerEnd={`url(#${id}-${isWrong ? 'late' : 'next'})`} />)}
           </svg>

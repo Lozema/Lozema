@@ -220,12 +220,12 @@ afterAll(async () => {
     const page = await open('GanttChart', { viewport: { width: 1200, height: 900 } });
     const lease = (await page.locator('[data-bar=lease]').boundingBox())!;
     const next = (await page.locator('[data-bar=paint]').boundingBox())!;
-    const path = (await page.locator('.lz-gantt-marks > svg > path').first().boundingBox())!;
+    const drawn = (await page.locator('.lz-gantt-marks > svg > path').first().boundingBox())!;
     const [start, end] = lang === 'ar' ? [lease.x, next.x + next.width] : [lease.x + lease.width, next.x];
-    within(Math.abs((lang === 'ar' ? path.x + path.width : path.x) - start)).toBeLessThan(3);
-    within(Math.abs((lang === 'ar' ? path.x : path.x + path.width) - end)).toBeLessThan(3);
-    within(Math.abs(path.y - (lease.y + lease.height / 2))).toBeLessThan(3);
-    within(Math.abs(path.y + path.height - (next.y + next.height / 2))).toBeLessThan(3);
+    within(Math.abs((lang === 'ar' ? drawn.x + drawn.width : drawn.x) - start)).toBeLessThan(3);
+    within(Math.abs((lang === 'ar' ? drawn.x : drawn.x + drawn.width) - end)).toBeLessThan(3);
+    within(Math.abs(drawn.y - (lease.y + lease.height / 2))).toBeLessThan(3);
+    within(Math.abs(drawn.y + drawn.height - (next.y + next.height / 2))).toBeLessThan(3);
     await page.close();
   });
 

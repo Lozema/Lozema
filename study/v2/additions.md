@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24, after the first 172. The first inventory is 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 18 | 16 |
-| Together, none counted twice | 190 | 188 |
+| Second | 18 | 18 |
+| Together, none counted twice | 190 | 190 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -22,8 +22,8 @@ Ordered by the owner on 2026-12-24, after the first 172. The first inventory is 
 | **LZ-ADD-08** Barcode input<br>إدخال باركود | Recommended | Built | Typed, from a scanner that types, or by camera, with a check of the last digit | – | [combined-fields](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/combined-fields) | [SAP Fiori: BarcodeScannerDialog](https://ui5.github.io/webcomponents/components/) |
 | **LZ-ADD-09** Address editor<br>محرر العنوان | Recommended | Built | The parts of an address as its country writes it | – | [combined-fields](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/combined-fields) | – |
 | **LZ-ADD-10** Unit selector<br>اختيار الوحدة | Recommended | Built | A number with a unit that can be changed, with the value turned into the new unit | LZ-INP-03 shows one fixed unit | [combined-fields](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/combined-fields) | – |
-| **LZ-ADD-11** Scheduler<br>جدولة المواعيد | Recommended | Not built | Events that are moved and stretched, rows for people or rooms, working hours and repeated events | LZ-DAT-08 only shows events and is its base | – | [DevExtreme: Scheduler](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Scheduler/Overview/) |
-| **LZ-ADD-12** Gantt<br>مخطط جانت | Recommended | Not built | Tasks over time with levels, dependencies and progress | – | – | [DevExtreme: Gantt](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Gantt/Overview/) |
+| **LZ-ADD-11** Scheduler<br>جدولة المواعيد | Recommended | Built | Events that are moved and stretched, rows for people or rooms, working hours and repeated events | LZ-DAT-08 only shows events and is its base | [planning](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/planning) | [DevExtreme: Scheduler](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Scheduler/Overview/) |
+| **LZ-ADD-12** Gantt<br>مخطط جانت | Recommended | Built | Tasks over time with levels, dependencies and progress | – | [planning](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/planning) | [DevExtreme: Gantt](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Gantt/Overview/) |
 | **LZ-ADD-13** Heatmap<br>خريطة حرارية | Recommended | Built | Numbers in rows and columns as tones, with the numbers for everybody who cannot see them | – | [heatmap](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/heatmap) | – |
 | **LZ-ADD-14** Comparison viewer<br>عارض المقارنة | Recommended | Built | Two or more whole records side by side, with what differs | LZ-LST-08 shows one value before and after | [comparison](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/comparison) | – |
 | **LZ-ADD-15** Code block<br>مقطع شيفرة | Recommended | Built | Code with copying, line numbers and always from left to right | – | [reading](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/reading) | [IBM Carbon: CodeSnippet](https://www.carbondesignsystem.com/building-blocks/core/components/code-snippet) |
@@ -33,4 +33,4 @@ Ordered by the owner on 2026-12-24, after the first 172. The first inventory is 
 
 ## What is missing
 
-What the table calls "Not built".
+Nothing in the code.

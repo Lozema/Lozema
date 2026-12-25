@@ -60,7 +60,7 @@
   inline-size: 100%;
 }
 .lz-plan-day {
-  min-inline-size: calc(10rem + var(--lz-columns) * 4.5rem);
+  min-inline-size: calc(10rem + var(--lz-columns) * 2 * var(--lozema-space-9));
 }
 .lz-plan-week {
   min-inline-size: calc(10rem + var(--lz-columns) * 8rem);
@@ -292,9 +292,9 @@
   white-space: nowrap;
   overflow: hidden;
 }
-/* As high as the arrows between the bars expect: ROW in GanttChart.tsx. */
+/* All of one height, because the arrows between the bars count on it. */
 .lz-gantt-box tbody > tr {
-  block-size: 40px;
+  block-size: var(--lozema-space-10);
 }
 .lz-gantt-box tbody > tr:focus-visible {
   outline-offset: calc(-1 * var(--lozema-focus-width));
@@ -307,6 +307,10 @@
   align-items: center;
   gap: var(--lozema-space-1);
   padding-inline: calc(var(--lozema-space-1) + var(--lz-value) * var(--lozema-space-4)) var(--lozema-space-1);
+}
+/* For a finger it is as high as the row, and must not make the row higher. */
+.lz-gantt-box tbody th .lz-btn {
+  margin-block: -1px;
 }
 .lz-gantt-name {
   flex: 1 1 auto;
@@ -341,10 +345,10 @@ span.lz-gantt-fold {
 }
 .lz-gantt-bar {
   position: absolute;
-  inset-block-start: 9px;
+  inset-block-start: var(--lozema-space-2);
   inset-inline-start: var(--lz-min);
   inline-size: var(--lz-width);
-  block-size: 22px;
+  block-size: var(--lozema-space-6);
   border: var(--lozema-border-width) solid var(--lozema-accent);
   border-radius: var(--lozema-radius-sm);
   background: var(--lozema-bg-selected);
@@ -355,15 +359,15 @@ span.lz-gantt-fold {
   inset-block-end: 0;
   inset-inline-start: 0;
   inline-size: var(--lz-value);
-  block-size: 6px;
+  block-size: var(--lozema-space-1-5);
   background: var(--lozema-accent);
 }
 .lz-gantt-free {
   cursor: grab;
 }
 .lz-gantt-sum {
-  inset-block-start: 14px;
-  block-size: 12px;
+  inset-block-start: calc(var(--lozema-space-10) / 2 - var(--lozema-space-1-5));
+  block-size: var(--lozema-space-3);
   border-color: var(--lozema-text-secondary);
   background: var(--lozema-bg-subtle);
 }
@@ -371,9 +375,9 @@ span.lz-gantt-fold {
   background: var(--lozema-text-secondary);
 }
 .lz-gantt-mark {
-  inset-block-start: 12px;
-  inline-size: 16px;
-  block-size: 16px;
+  inset-block-start: var(--lozema-space-3);
+  inline-size: var(--lozema-space-4);
+  block-size: var(--lozema-space-4);
   border-radius: var(--lozema-radius-xs);
   background: var(--lozema-accent);
   rotate: 45deg;
@@ -416,7 +420,7 @@ span.lz-gantt-fold {
   inset-block-start: var(--lozema-space-12);
   inset-inline-start: calc(18rem + 1px);
   inline-size: var(--lz-width);
-  block-size: var(--lz-height);
+  block-size: calc(var(--lz-height) * var(--lozema-space-10));
   pointer-events: none;
 }
 .lz-gantt-marks > span {
@@ -438,6 +442,9 @@ span.lz-gantt-fold {
   block-size: 100%;
   fill: none;
   stroke: var(--lozema-text-secondary);
+}
+.lz-gantt-marks path {
+  vector-effect: non-scaling-stroke;
 }
 [dir="rtl"] .lz-gantt-marks > svg {
   scale: -1 1;

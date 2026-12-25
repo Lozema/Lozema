@@ -276,10 +276,12 @@ const makeAssets = async ({ root, here, out, core, bundle, entries }) => {
     { name: 'core', setup: build => build.onResolve({ filter: /^@lozema\/core$/ }, () => ({ path: `./lozema-core-${hash}.js`, external: true })) },
   ] });
   /* The styles of a folder in groups/ stand on its pages only. The others share one file. */
-  const styles = { site: './site.css', 'theme-editor': '../../theme-editor/editor.css', ...Object.fromEntries(folders.map(folder => [folder, stylesOf(here, folder)]).filter(([, text]) => text).map(([folder]) => [`group-${folder}`, `styles:${folder}`])) };
+  const styled = folders.filter(folder => stylesOf(here, folder));
+  /* The page with every component takes them as one file, which is much smaller than the sum of the others. */
+  const styles = { site: './site.css', 'theme-editor': '../../theme-editor/editor.css', groups: 'styles:every one', ...Object.fromEntries(styled.map(folder => [`group-${folder}`, `styles:${folder}`])) };
   await bundle({ entryPoints: Object.fromEntries(Object.entries(styles).map(([name, file]) => [name, file.startsWith('styles:') ? file : path.join(here, file)])), outdir: dir, minify: true, plugins: [{ name: 'styles', setup: build => {
     build.onResolve({ filter: /^styles:/ }, ({ path: name }) => ({ path: name.slice('styles:'.length), namespace: 'styles' }));
-    build.onLoad({ filter: /.*/, namespace: 'styles' }, ({ path: folder }) => ({ contents: stylesOf(here, folder), resolveDir: path.join(here, 'groups', folder), loader: 'css' }));
+    build.onLoad({ filter: /.*/, namespace: 'styles' }, ({ path: folder }) => ({ contents: folder === 'every one' ? styled.map(one => `@import 'styles:${one}';`).join('\n') : stylesOf(here, folder), resolveDir: path.join(here, 'groups', folder), loader: 'css' }));
   } }] });
   const versions = new Map(fs.readdirSync(dir).filter(file => file.endsWith('.css')).map(file => [file, hashOf(fs.readFileSync(path.join(dir, file)))]));
   return {
@@ -425,7 +427,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
       texts: report.map(({ one, [lang]: { use, usage: said } }) => [one[lang], '', '', [use, said.when, said.not, said.reader, said.arabic].join(' ').replaceAll('`', ''), use, `${one.name}.html`]),
     }));
   }
-  makePreview(out, [sheetTags('../../', { groups: folders.filter(assets.hasStyles).map(folder => `group-${folder}`), isEditor: true }), scriptTags('../../', ['everything'])].join(''));
+  makePreview(out, [sheetTags('../../', { groups: ['groups'], isEditor: true }), scriptTags('../../', ['everything'])].join(''));
   types.close();
   fs.writeFileSync(path.join(out, 'pages.json'), `${JSON.stringify({ version, pages }, null, 1)}\n`);
   fs.writeFileSync(path.join(out, 'coverage.json'), `${JSON.stringify(coverage, null, 1)}\n`);

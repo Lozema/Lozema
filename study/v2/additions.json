@@ -323,8 +323,10 @@
    ]
   },
   "near": "LZ-DAT-08 only shows events and is its base",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/planning"
+  ],
   "references": [
    {
     "system": "DevExtreme",
@@ -353,8 +355,10 @@
    ]
   },
   "near": "",
-  "build": "none",
-  "code": [],
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/planning"
+  ],
   "references": [
    {
     "system": "DevExtreme",
