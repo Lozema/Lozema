@@ -10,6 +10,7 @@ import '@lozema/core/rules.css';
 import '@lozema/core/heatmap.css';
 import '@lozema/core/comparison.css';
 import '@lozema/core/arrange.css';
+import '@lozema/core/planning.css';
 import '@lozema/bridge/grid.css';
 import './app.css';
 import './own-theme.css';

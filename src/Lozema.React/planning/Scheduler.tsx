@@ -176,7 +176,7 @@ export function Scheduler({ label, rows, events, view, onViewChange, date, onDat
     return (
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the keys come from the button inside
       <li key={one.key} data-event={one.key} className={classes(wish?.key === one.key && 'lz-plan-taken')} style={style} onKeyDown={key => onKeyDown(key, one)}>
-        <PopoverButton variant="quiet" className={classes('lz-plan-event', event.tone && event.tone !== 'neutral' && `lz-plan-${event.tone}`)} label={`\u2068${event.title}\u2069 ${span(one)}`} heading={event.title} aria-keyshortcuts={isFree ? 'Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown' : undefined}>
+        <PopoverButton variant="quiet" className={classes('lz-plan-event', event.tone && event.tone !== 'neutral' && `lz-plan-${event.tone}`)} label={`${clock(one.from)} \u2068${event.title}\u2069`} heading={event.title} aria-keyshortcuts={isFree ? 'Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown' : undefined}>
           <div className="lz-plan-more">
             <p>{formatLongDate(one.day, reader)} <bdi className="lz-num">{span(one)}</bdi></p>
             {event.detail ? <p><bdi>{event.detail}</bdi></p> : null}
@@ -249,8 +249,8 @@ export function Scheduler({ label, rows, events, view, onViewChange, date, onDat
                     </div>
                   </th>
                   {view === 'day' ? (
-                    <td className={classes(isOff(date) && 'lz-plan-off')}>
-                      <ol className="lz-plan-track" style={{ '--lz-height': lanes, '--lz-min': `${isOff(date) ? 100 : part(work.from)}%`, '--lz-value': `${isOff(date) ? 100 : part(work.to)}%` }}>
+                    <td className="lz-plan-ground" style={{ '--lz-height': lanes, '--lz-min': `${isOff(date) ? 100 : part(work.from)}%`, '--lz-value': `${isOff(date) ? 100 : part(work.to)}%` }}>
+                      <ol className="lz-plan-track">
                         {own.map(one => item(one, place(one, laneOf.get(one.key)!)))}
                         {wish?.row === row.id ? <li className="lz-plan-wish" aria-hidden="true" style={place(wish, wish.row === takings.find(one => one.key === wish.key)?.row ? laneOf.get(wish.key) ?? 0 : 0)}>{ghost(wish)}</li> : null}
                         {date === today.date && minutesOf(today.time) >= hours.from && minutesOf(today.time) < hours.to ? <li className="lz-plan-now" aria-hidden="true" style={{ '--lz-min': `${part(today.time)}%` }} /> : null}

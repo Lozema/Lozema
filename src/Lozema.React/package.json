@@ -34,6 +34,7 @@
     "./heatmap": { "types": "./heatmap/heatmap.ts", "default": "./dist/lozema-react-heatmap.js" },
     "./comparison": { "types": "./comparison/comparison.ts", "default": "./dist/lozema-react-comparison.js" },
     "./arrange": { "types": "./arrange/arrange.ts", "default": "./dist/lozema-react-arrange.js" },
+    "./planning": { "types": "./planning/planning.ts", "default": "./dist/lozema-react-planning.js" },
     "./qr-code": { "types": "./qr-code/qr-code.ts", "default": "./dist/lozema-react-qr-code.js" },
     "./attachments": { "types": "./attachments/attachments.ts", "default": "./dist/lozema-react-attachments.js" },
     "./event-calendar": { "types": "./event-calendar/event-calendar.ts", "default": "./dist/lozema-react-event-calendar.js" },

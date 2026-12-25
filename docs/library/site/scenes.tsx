@@ -18,6 +18,7 @@ import * as Figures from '@lozema/react/advanced-charts';
 import * as Reading from '@lozema/react/reading';
 import * as Records from '@lozema/react/advanced-records';
 import * as Heat from '@lozema/react/heatmap';
+import * as Plans from '@lozema/react/planning';
 import * as Rules from '@lozema/react/rules';
 import * as Grids from '@lozema/react/grid-tools';
 import * as Images from '@lozema/react/image-manager';
@@ -840,3 +841,37 @@ export const ArrangeGrid: Sample = ({ t }) => {
 export const ArrangeOff: Sample = ({ t }) => <Arranged.Arrange disabled label={t('خطوات الموافقة', 'Steps of the approval')} items={[{ id: 'lead', label: t('المدير المباشر', 'Direct manager') }, { id: 'finance', label: t('المالية', 'Finance') }]} onChange={nothing} />;
 
 export const ArrangeEmpty: Sample = ({ t }) => <Arranged.Arrange label={t('خطوات الموافقة', 'Steps of the approval')} items={[]} onChange={nothing} empty={t('لا خطوات بعد', 'No steps yet')} />;
+
+export const SchedulerWeek: Sample = ({ t }) => {
+  const [date, setDate] = useState('2026-12-22');
+  const [view, setView] = useState<Plans.SchedulerView>('week');
+  const rooms = [{ id: 'large', text: t('القاعة الكبيرة', 'Large room'), detail: t('20 مقعدًا', '20 seats') }, { id: 'small', text: t('القاعة الصغيرة', 'Small room'), detail: t('6 مقاعد', '6 seats') }];
+  const [events, setEvents] = useState<readonly Plans.SchedulerEvent[]>([
+    { id: 'daily', title: t('اجتماع يومي', 'Daily meeting'), row: 'small', start: '2026-12-20T06:00:00Z', end: '2026-12-20T06:30:00Z', days: ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'], tone: 'info', fixed: true },
+    { id: 'offer', title: t('عرض للعميل', 'Offer to a customer'), row: 'large', start: '2026-12-22T10:00:00Z', end: '2026-12-22T11:30:00Z', tone: 'success' },
+  ]);
+  return <Plans.Scheduler label={t('حجز القاعات', 'Room bookings')} rows={rooms} events={events} view={view} onViewChange={setView} date={date} onDateChange={setDate} work={{ from: '08:00', to: '16:00', days: [0, 1, 2, 3, 4] }} onChange={({ event, start, end, row }) => setEvents(events.map(one => (one.id === event.id ? { ...one, start, end, row } : one)))} />;
+};
+
+export const SchedulerLocked: Sample = ({ t }) => {
+  const [date, setDate] = useState('2026-12-22');
+  return <Plans.Scheduler readOnly label={t('حجز القاعات', 'Room bookings')} rows={[{ id: 'large', text: t('القاعة الكبيرة', 'Large room') }]} events={[{ id: 'offer', title: t('عرض للعميل', 'Offer to a customer'), row: 'large', start: '2026-12-22T10:00:00Z', end: '2026-12-22T11:30:00Z' }]} view="day" onViewChange={nothing} date={date} onDateChange={setDate} />;
+};
+
+export const SchedulerLoading: Sample = ({ t }) => <Plans.Scheduler loading label={t('حجز القاعات', 'Room bookings')} rows={[]} events={[]} view="day" onViewChange={nothing} date="2026-12-22" onDateChange={nothing} />;
+
+export const SchedulerEmpty: Sample = ({ t }) => <Plans.Scheduler label={t('حجز القاعات', 'Room bookings')} rows={[]} events={[]} view="day" onViewChange={nothing} date="2026-12-22" onDateChange={nothing} empty={t('لا قاعات بعد', 'No rooms yet')} />;
+
+export const GanttTooEarly: Sample = ({ t }) => {
+  const [tasks, setTasks] = useState<readonly Plans.GanttTask[]>([
+    { id: 'order', text: t('طلب الأجهزة', 'Order the devices'), start: '2026-12-20', end: '2026-12-26', progress: 60 },
+    { id: 'train', text: t('تدريب الفريق', 'Train the team'), start: '2026-12-24', end: '2026-12-30', after: ['order'] },
+  ]);
+  return <Plans.GanttChart label={t('نظام المخزن', 'Stock system')} tasks={tasks} scale="days" onChange={({ id, start, end }) => setTasks(tasks.map(task => (task.id === id ? { ...task, start, end } : task)))} />;
+};
+
+export const GanttLocked: Sample = ({ t }) => <Plans.GanttChart readOnly label={t('خطة العام', 'Plan of the year')} scale="months" tasks={[{ id: 'a', text: t('الدراسة', 'Research'), start: '2026-09-01', end: '2026-10-15', progress: 100, tone: 'success' }, { id: 'b', text: t('البناء', 'Building'), start: '2026-10-16', end: '2027-02-28', progress: 45, after: ['a'] }]} />;
+
+export const GanttLoading: Sample = ({ t }) => <Plans.GanttChart loading label={t('خطة العام', 'Plan of the year')} tasks={[]} />;
+
+export const GanttEmpty: Sample = ({ t }) => <Plans.GanttChart label={t('خطة العام', 'Plan of the year')} tasks={[]} empty={t('لا مهام في هذه الخطة بعد', 'No tasks in this plan yet')} />;

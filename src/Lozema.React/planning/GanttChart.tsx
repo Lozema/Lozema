@@ -159,7 +159,7 @@ export function GanttChart({ label, tasks, onChange, scale = 'weeks', onScaleCha
           <thead>
             <tr>
               <th scope="col">{words.task}</th>
-              <th scope="col" className="lz-gantt-dates">{words.dates}</th>
+              <th scope="col" className="lz-gantt-dates"><div>{words.dates}</div></th>
               <td className="lz-gantt-time" aria-hidden="true">
                 {[upper, lower].map(step => <div key={step}>{columnsOf(range, step, weekStart).map(({ day, days }) => <span key={day} style={{ '--lz-width': `${days * width}px` }}>{days * width < 18 ? '' : titleOf(day, step)}</span>)}</div>)}
               </td>
@@ -183,7 +183,7 @@ export function GanttChart({ label, tasks, onChange, scale = 'weeks', onScaleCha
                       {mayMove(line) ? <MenuButton icon="calendar" iconOnly variant="quiet" size="sm" tabIndex={stop} label={words.menu.replace('#', task.text)} items={menuOf(line)} /> : null}
                     </div>
                   </th>
-                  <td className="lz-gantt-dates"><bdi className="lz-num">{span({ start, end })}</bdi><span className="lz-muted">{notes.join(' · ')}</span></td>
+                  <td className="lz-gantt-dates"><div><bdi className="lz-num">{span({ start, end })}</bdi><span className="lz-muted">{notes.join(' · ')}</span></div></td>
                   <td className="lz-gantt-track" aria-hidden="true">
                     <div
                       data-bar={task.id}
@@ -204,8 +204,8 @@ export function GanttChart({ label, tasks, onChange, scale = 'weeks', onScaleCha
           {off.map(({ day }) => <span key={day} className="lz-gantt-off" style={{ '--lz-min': `${x(day)}px`, '--lz-width': `${width}px` }} />)}
           {today >= range.from && today <= range.to ? <span className="lz-gantt-today" style={{ '--lz-min': `${x(today) + width / 2}px` }} /> : null}
           <svg>
-            <defs>{['', '-wrong'].map(kind => <marker key={kind} id={`${id}${kind}`} className={kind ? 'lz-gantt-late' : undefined} viewBox="0 0 6 6" refX="6" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6z" /></marker>)}</defs>
-            {links.map(({ key, isWrong, path }) => <path key={key} d={path} className={classes(isWrong && 'lz-gantt-late')} markerEnd={`url(#${id}${isWrong ? '-wrong' : ''})`} />)}
+            <defs>{['next', 'late'].map(kind => <marker key={kind} id={`${id}-${kind}`} className={kind === 'late' ? 'lz-gantt-late' : undefined} viewBox="0 0 6 6" refX="6" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6z" /></marker>)}</defs>
+            {links.map(({ key, isWrong, path }) => <path key={key} d={path} className={classes(isWrong && 'lz-gantt-late')} markerEnd={`url(#${id}-${isWrong ? 'late' : 'next'})`} />)}
           </svg>
         </div>
       </section>

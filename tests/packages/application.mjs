@@ -86,6 +86,20 @@ export async function tryApplication(place) {
     await plan.getByRole('spinbutton', { name: 'كل' }).or(plan.getByRole('textbox', { name: 'كل', exact: true })).fill('3');
     await plan.getByText('FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=27').waitFor();
 
+    /* The page may refuse a move, and then the event stays where it was. */
+    const visit = plan.locator('tr[data-row=sara] [data-event] > button');
+    const at = await visit.textContent();
+    await visit.press('Alt+ArrowDown');
+    await page.getByText('هذا الوقت محجوز').first().waitFor();
+    expect(await visit.textContent() === at, 'a refused move changed the visit');
+    await visit.press('Alt+ArrowRight');
+    await visit.press('Alt+ArrowRight');
+    await visit.press('Alt+ArrowDown');
+    await plan.locator('tr[data-row=omar] [data-event]').nth(1).waitFor();
+    const mount = plan.getByRole('treegrid').getByRole('row').filter({ hasText: 'التركيب' });
+    await mount.press('Alt+ArrowLeft');
+    await mount.filter({ hasText: '24/12/2026 – 27/12/2026' }).waitFor();
+
     await page.getByRole('radio', { name: 'English' }).check();
     await page.getByRole('heading', { name: 'All products' }).waitFor();
     expect(await root() === 'en ltr haly', `English is ${await root()}`);

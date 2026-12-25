@@ -90,13 +90,16 @@
 }
 /* Outside the hours of work the ground is darker. */
 .lz-plan-track {
-  position: relative;
   block-size: calc(var(--lz-height) * var(--lozema-space-9) + var(--lozema-space-1));
+}
+.lz-plan-ground {
+  position: relative;
+  vertical-align: top;
   background:
     repeating-linear-gradient(to right, var(--lozema-border-subtle) 0 1px, transparent 1px calc(100% / var(--lz-columns))),
     linear-gradient(to right, var(--lozema-bg-subtle) var(--lz-min), transparent var(--lz-min) var(--lz-value), var(--lozema-bg-subtle) var(--lz-value));
 }
-[dir="rtl"] .lz-plan-track {
+[dir="rtl"] .lz-plan-ground {
   background:
     repeating-linear-gradient(to left, var(--lozema-border-subtle) 0 1px, transparent 1px calc(100% / var(--lz-columns))),
     linear-gradient(to left, var(--lozema-bg-subtle) var(--lz-min), transparent var(--lz-min) var(--lz-value), var(--lozema-bg-subtle) var(--lz-value));
@@ -123,8 +126,8 @@
   inline-size: 100%;
   min-block-size: var(--lozema-target-min);
   padding: 0 var(--lozema-space-2);
-  border: 0;
-  border-inline-start: 3px solid var(--lozema-border-control);
+  border: var(--lozema-line) var(--lozema-border-control);
+  border-inline-start-width: 3px;
   border-radius: var(--lozema-radius-sm);
   background: var(--lozema-neutral-bg);
   color: var(--lozema-neutral-on-bg);
@@ -237,11 +240,13 @@
   container-type: inline-size;
 }
 .lz-gantt-box {
+  isolation: isolate;
   max-block-size: 40rem;
 }
 .lz-gantt-box > table {
   table-layout: fixed;
-  inline-size: calc(18rem + var(--lz-width));
+  inline-size: calc(18rem + 1px + var(--lz-width));
+  min-inline-size: 100%;
 }
 .lz-gantt-box tr > :first-child {
   inline-size: 18rem;
@@ -258,8 +263,11 @@
   padding-inline: var(--lozema-space-3);
   font-weight: var(--lozema-body-strong-weight);
 }
-/* The dates are read out, and stand here in a narrow place. */
-.lz-gantt-dates {
+/* The dates are read out from a column of one pixel, and stand here in a narrow place. */
+.lz-gantt-box tr > .lz-gantt-dates {
+  inline-size: 1px;
+}
+.lz-gantt-dates > div {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -269,6 +277,10 @@
 .lz-gantt-time > div {
   display: flex;
   block-size: var(--lozema-space-6);
+}
+/* Together with the line below it, the head is as high as the marks expect. */
+.lz-gantt-time > div:last-child {
+  block-size: calc(var(--lozema-space-6) - var(--lozema-border-width));
 }
 .lz-gantt-time span {
   flex: none;
@@ -329,7 +341,6 @@ span.lz-gantt-fold {
 }
 .lz-gantt-bar {
   position: absolute;
-  z-index: 1; /* above the arrows of the same box only */
   inset-block-start: 9px;
   inset-inline-start: var(--lz-min);
   inline-size: var(--lz-width);
@@ -401,8 +412,9 @@ span.lz-gantt-fold {
 /* The free days, today and the arrows, behind the bars. */
 .lz-gantt-marks {
   position: absolute;
+  z-index: -1; /* behind the table of the same box only */
   inset-block-start: var(--lozema-space-12);
-  inset-inline-start: 18rem;
+  inset-inline-start: calc(18rem + 1px);
   inline-size: var(--lz-width);
   block-size: var(--lz-height);
   pointer-events: none;
@@ -465,13 +477,17 @@ span.lz-gantt-fold {
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .lz-gantt-dates {
+  .lz-gantt-box tr > .lz-gantt-dates {
+    inline-size: auto;
+    padding: var(--lozema-space-1-5) var(--lozema-space-2);
+  }
+  .lz-gantt-dates > div {
     position: static;
     inline-size: auto;
     block-size: auto;
     clip-path: none;
   }
-  .lz-gantt-dates > .lz-muted {
+  .lz-gantt-dates .lz-muted {
     display: block;
     font-size: var(--lozema-caption-size);
   }

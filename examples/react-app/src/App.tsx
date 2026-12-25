@@ -5,6 +5,7 @@ import { ThemeProvider, type Look } from '@lozema/react/shell';
 import { useState } from 'react';
 import { Delivery } from './Delivery';
 import { Planning } from './Planning';
+import { Visits } from './Visits';
 import { ProductDetails } from './ProductDetails';
 import { ProductForm } from './ProductForm';
 import { ProductGrid } from './ProductGrid';
@@ -57,6 +58,7 @@ export function App() {
         <section className="lz-card">
           <h2>{t('التخطيط', 'Planning')}</h2>
           <Planning language={language} />
+          <Visits language={language} />
         </section>
         <section className="lz-card">
           <ColumnChart

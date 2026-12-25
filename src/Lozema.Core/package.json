@@ -30,6 +30,7 @@
     "./heatmap.css": "./dist/lozema-heatmap.css",
     "./comparison.css": "./dist/lozema-comparison.css",
     "./arrange.css": "./dist/lozema-arrange.css",
+    "./planning.css": "./dist/lozema-planning.css",
     "./qr-code.css": "./dist/lozema-qr-code.css",
     "./attachments.css": "./dist/lozema-attachments.css",
     "./charts.css": "./dist/lozema-charts.css",
