@@ -378,6 +378,23 @@ group('theme editor, all values', () => {
     await page.close();
   });
 
+  test('the preview follows the width of the window without an error', async ({ expect: here }) => {
+    const page = await open('en', 1100);
+    /* Only WebKit passes this kind of error on as a fault of the page, so the page is asked itself. */
+    await page.evaluate(() => { const told: string[] = []; Object.assign(window, { told }); window.addEventListener('error', event => told.push(event.message)); });
+    const place = page.locator('.te-screen > div');
+    const width = async () => (await place.boundingBox())!.width;
+    for (const wide of [1200, 700, 360, 1300]) {
+      const before = await width();
+      await page.setViewportSize({ width: wide, height: 900 });
+      await here.poll(width).not.toBe(before);
+      /* A page of 1280 by 800 pixels, drawn as large as its place. */
+      await here.poll(async () => Math.abs((await place.boundingBox())!.height - await width() * 0.625)).toBeLessThan(4);
+    }
+    expect(await page.evaluate(() => (window as unknown as { told: string[] }).told)).toEqual([]);
+    await page.close();
+  });
+
   test('before and after stand side by side, also beside another theme', async ({ expect: here }) => {
     const page = await open();
     await openGroups(page);

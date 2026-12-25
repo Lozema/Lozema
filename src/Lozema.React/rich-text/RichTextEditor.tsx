@@ -7,6 +7,12 @@ import { extensions } from './extensions';
 import { readLink } from './link';
 import { useWords } from './words';
 
+/** A value that is filled in later, such as the name of the customer in a message. */
+export interface TextPlaceholder {
+  /** Stands in the text between two braces: `{{customer}}`. */
+  name: string;
+  text: string;
+}
 export interface RichTextEditorProps {
   /** HTML, as `allowedHtml` names it. Empty when nothing is written. Anything else in it is left out. */
   value: string;
@@ -14,6 +20,8 @@ export interface RichTextEditorProps {
   /** Shows the text without tools. It can be selected and copied. */
   readOnly?: boolean | undefined;
   disabled?: boolean | undefined;
+  /** For templates of messages: a menu puts one of them where the cursor stands. The server fills them in. */
+  placeholders?: readonly TextPlaceholder[] | undefined;
   /** The name, when there is no `Field` around it. */
   'aria-label'?: string | undefined;
 }
@@ -89,7 +97,7 @@ function LinkForm({ editor, onDone }: { editor: Editor; onDone: () => void }) {
   );
 }
 
-function Tools({ editor, id }: { editor: Editor; id: string }) {
+function Tools({ editor, id, placeholders }: { editor: Editor; id: string; placeholders: readonly TextPlaceholder[] }) {
   const words = useWords();
   const bar = useRef<HTMLDivElement>(null);
   const roving = useRoving(bar);
@@ -131,6 +139,7 @@ function Tools({ editor, id }: { editor: Editor; id: string }) {
         { text: words.removeColumn, onSelect: () => run().deleteColumn().run() },
         { text: words.removeTable, onSelect: () => run().deleteTable().run() },
       ] : [{ text: words.addTable, onSelect: () => run().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() }]} />
+      {placeholders.length ? <MenuButton variant="quiet" label={words.placeholder} items={placeholders.map(({ name, text }) => ({ text, onSelect: () => run().insertContent({ type: 'text', text: `{{${name}}}` }).run() }))} /> : null}
       <Tool sign="undo" label={words.undo} off={!editor.can().undo()} onPress={() => run().undo().run()} />
       <Tool sign="redo" label={words.redo} off={!editor.can().redo()} onPress={() => run().redo().run()} />
     </div>
@@ -140,7 +149,7 @@ function Tools({ editor, id }: { editor: Editor; id: string }) {
 const htmlOf = (editor: Editor) => (editor.isEmpty ? '' : editor.getHTML());
 
 /** A text with titles, lists, links and tables, in Arabic and English. Each paragraph follows the direction of its first letter, or the one that was chosen for it. */
-export function RichTextEditor({ value, onChange, readOnly = false, disabled = false, 'aria-label': label }: RichTextEditorProps): ReactNode {
+export function RichTextEditor({ value, onChange, readOnly = false, disabled = false, placeholders = [], 'aria-label': label }: RichTextEditorProps): ReactNode {
   const newId = useId();
   const { aria, field } = useFieldLink();
   const id = aria.id ?? newId;
@@ -209,7 +218,7 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- one more key for the text inside
     <div className="lz-rich" onKeyDown={toTools}>
-      {editor && isEditable ? <Tools editor={editor} id={id} /> : null}
+      {editor && isEditable ? <Tools editor={editor} id={id} placeholders={placeholders} /> : null}
       <div ref={place} />
     </div>
   );

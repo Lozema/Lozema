@@ -17,7 +17,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -40,7 +40,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -52,7 +52,8 @@
       ],
       "left": [
         "The theme editor loads about as much as before, because it shows every component",
-        "The data grid pages load 309 KB of scripts and styles of the admin framework, in their frame"
+        "The data grid pages load 309 KB of scripts and styles of the admin framework, in their frame",
+        "The pages on staging were not looked at: the check has no sign-in for the server yet"
       ]
     },
     {
@@ -65,7 +66,7 @@
         "implemented": "done",
         "tested": "done",
         "merged": "done",
-        "deployed": "open",
+        "deployed": "done",
         "verified": "open"
       },
       "pull_requests": [
@@ -77,7 +78,8 @@
         "docs/development/library-speed.md"
       ],
       "left": [
-        "Fonts are 246 KB of an ordinary page. Fewer weights would change the approved look"
+        "Fonts are 246 KB of an ordinary page. Fewer weights would change the approved look",
+        "Compression and keeping were tried with the published application, not on the staging server"
       ]
     },
     {

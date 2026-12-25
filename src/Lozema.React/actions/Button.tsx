@@ -47,6 +47,8 @@ const useBusy = (busy: boolean, onClick: ClickHandler | undefined) => {
 
 export interface ButtonProps extends CommonProps {
   icon?: IconName | undefined;
+  /** An icon behind the words, for where the button leads, such as an arrow after "Next". */
+  iconEnd?: IconName | undefined;
   /** Takes the whole width, such as on a phone or in the form for signing in. */
   wide?: boolean | undefined;
   /** Makes it a link that looks like a button: for going to a page, not for doing something. */
@@ -55,7 +57,7 @@ export interface ButtonProps extends CommonProps {
   download?: string | undefined;
 }
 
-export function Button({ variant = 'default', size = 'md', icon, wide = false, href, busy = false, type = 'button', className, onClick, children, ...rest }: ButtonProps) {
+export function Button({ variant = 'default', size = 'md', icon, iconEnd, wide = false, href, busy = false, type = 'button', className, onClick, children, ...rest }: ButtonProps) {
   const { isBusy, click } = useBusy(busy, onClick);
   /* A link cannot be off. Then it stays a button, which says so. */
   const isOff = isBusy || rest['aria-disabled'];
@@ -66,6 +68,7 @@ export function Button({ variant = 'default', size = 'md', icon, wide = false, h
       {isBusy ? <span className="lz-spin" /> : null}
       {icon ? <Icon name={icon} /> : null}
       {children}
+      {iconEnd ? <Icon name={iconEnd} /> : null}
     </Tag>
   );
 }

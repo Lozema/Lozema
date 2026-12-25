@@ -26,7 +26,7 @@
 }
 .lib-name {
   inline-size: 40%;
-  font-weight: 500;
+  font-weight: var(--lozema-weight-medium);
   text-align: start;
 }
 .lib-page td,
@@ -45,7 +45,7 @@
 }
 .lib-list > li {
   padding-block: var(--lozema-space-2);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lib-cards {
   display: grid;
@@ -97,7 +97,7 @@
   flex: none;
   inline-size: 3rem;
   block-size: 2rem;
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-sm);
 }
 .site-colors code {

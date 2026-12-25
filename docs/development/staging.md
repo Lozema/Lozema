@@ -50,6 +50,12 @@ The owner can open staging with the username `admin` and a short password of the
 
 With it there is an administrator already, so `first-data` stops at its first step. The invented data alone comes with `cd ~/lozema/current && (set -a; . ~/lozema/config/app.env; ./Lozema.Admin demo-data)`.
 
+## Looking at the pages after a deployment
+
+The job "Deploy to staging" proves that the server answers with the new commit, not that its pages work. The job "Look at the pages of staging" opens every page of the library in both languages and every page of [STAGING-MAP.md](../STAGING-MAP.md) in a browser, and fails for a page with an error, without its example or heading, or wider than the window. It only reads, and it writes addresses into its log, never a password or something from a page.
+
+It needs the password of the server as two secrets, which only the owner sets [on GitHub](https://github.com/Lozema/Lozema/settings/secrets/actions/new): `STAGING_WEB_USER` and `STAGING_WEB_PASSWORD`. Without them it says that nothing was checked. The pages of the application also need the quick sign-in.
+
 ## Encrypted copies
 
 Each deployment keeps a plain copy of the database on the server, for the way back. `deploy/server/lozema-backup` makes copies for the day when the server is lost:
