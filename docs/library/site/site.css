@@ -10,14 +10,14 @@
 }
 .site-live {
   padding: var(--lozema-space-4);
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
 }
 .site-code {
   max-block-size: 24rem;
   padding: var(--lozema-space-4);
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-subtle);
   overflow: auto;
@@ -57,7 +57,7 @@
 }
 .site-themes .lz-scope {
   padding: var(--lozema-space-4);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   overflow: hidden;
 }
@@ -77,7 +77,7 @@
 }
 .site-look {
   padding: var(--lozema-space-4);
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
   overflow: hidden;
@@ -100,11 +100,11 @@
 .site-properties > legend {
   margin-block-end: var(--lozema-space-2);
   padding: 0;
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .site-frame {
   margin-block-start: var(--lozema-space-4);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-subtle);
   overflow-x: auto;
@@ -128,7 +128,7 @@
 }
 .site-table > caption {
   margin-block-end: var(--lozema-space-2);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
   text-align: start;
 }
 .lib-scroll > .site-table {
@@ -137,11 +137,11 @@
 }
 .site-table :is(th, td) {
   padding: var(--lozema-space-2);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
   vertical-align: top;
 }
 .site-table > tbody th {
-  font-weight: 400;
+  font-weight: var(--lozema-body-weight);
 }
 :is(.site-table, .site-page) code {
   overflow-wrap: anywhere;
@@ -156,7 +156,7 @@
 }
 .site-usage > div {
   padding: var(--lozema-space-4);
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
 }
@@ -165,7 +165,7 @@
   align-items: center;
   gap: var(--lozema-space-2);
   margin-block-end: var(--lozema-space-1);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .site-usage dd {
   margin: 0;
@@ -177,7 +177,7 @@
   display: inline-block;
   min-inline-size: 1.5rem;
   padding-inline: var(--lozema-space-1);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-sm);
   background: var(--lozema-bg-subtle);
   font-family: inherit;
@@ -208,7 +208,7 @@
   flex: none;
   inline-size: 1rem;
   block-size: 1rem;
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-sm);
   background: var(--lz-swatch);
 }
@@ -236,7 +236,7 @@
   display: block;
   inline-size: 100%;
   block-size: 40rem;
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
 }
 .site-stage[data-whole] {
@@ -260,7 +260,7 @@
   margin: 0;
 }
 .site-pairs dt {
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .site-pairs dd {
   margin: 0;
@@ -299,7 +299,7 @@
 }
 .site-guide :is(th, td) {
   padding: var(--lozema-space-2);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
   text-align: start;
   vertical-align: top;
 }
@@ -340,13 +340,13 @@
 .site-more {
   margin-block-start: var(--lozema-space-3);
   padding: var(--lozema-space-2) var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
 }
 .site-more > summary {
   padding-block: var(--lozema-space-1);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
   cursor: pointer;
 }
 .site-more[open] > summary {
@@ -414,7 +414,7 @@
   min-inline-size: 0;
   margin: 0;
   padding: var(--lozema-space-4);
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
 }
 /* A dialog and a panel need the width of a screen. */
@@ -423,7 +423,7 @@
 }
 .site-scenes figcaption {
   margin-block-end: var(--lozema-space-3);
-  font-weight: 600;
+  font-weight: var(--lozema-body-strong-weight);
 }
 .site-scene-room {
   overflow-x: auto;
@@ -435,7 +435,7 @@
   display: block;
   block-size: 26rem;
   margin-block-start: var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-default);
+  border: var(--lozema-line) var(--lozema-border-default);
   border-radius: var(--lozema-radius-md);
 }
 /* Little room on purpose, whatever the width of the page. */

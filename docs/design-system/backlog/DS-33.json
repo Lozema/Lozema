@@ -31,14 +31,16 @@
         "iPhone, Android, Safari on a Mac, Windows, keyboard, VoiceOver, NVDA"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
         "merged": "open",
         "deployed": "none",
         "verified": "none"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/design-system/device-checklist.md"
+      ],
       "left": []
     }
   ]

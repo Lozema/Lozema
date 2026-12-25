@@ -92,16 +92,29 @@ const stop = (page: Page) => page.evaluate(() => {
 export async function walk(page: Page, most = 60): Promise<{ stops: number; faults: string[] }> {
   const faults: string[] = [];
   let before = '';
-  for (let stops = 0; ; stops++) {
-    if (stops === most) return { stops, faults };
+  /* After the last control Firefox leaves the page and keeps naming that control. A button behind the end tells an end from a trap. */
+  const end = await page.evaluateHandle(() => {
+    const button = document.createElement('button');
+    button.style.cssText = 'position: fixed; inset: 0 auto auto 0; inline-size: 1px; block-size: 1px; padding: 0; border: 0; opacity: 0';
+    /* Everything outside of an open window is closed off, and the end is inside of it. */
+    (document.querySelector('dialog:modal') ?? document.body).append(button);
+    return button;
+  });
+  let stops = 0;
+  for (; stops < most; stops++) {
     await page.keyboard.press('Tab');
     await rest(page);
+    if (await end.evaluate(button => document.activeElement === button)) break;
     const now = await stop(page);
-    if (!now || (now.again && now.name !== before)) return { stops, faults };
-    if (now.again) return { stops, faults: [...faults, `${now.name}: the focus does not go on`] };
+    if (!now || now.again) {
+      if (now && now.name === before) faults.push(`${now.name}: the focus does not go on`);
+      break;
+    }
     before = now.name;
     faults.push(...now.faults.map(fault => `${now.name}: ${fault}`));
   }
+  await end.evaluate(button => { button.remove(); });
+  return { stops, faults };
 }
 
 /** 640 is a window of 1280 pixels at 200 percent, 320 the same at 400 percent. */

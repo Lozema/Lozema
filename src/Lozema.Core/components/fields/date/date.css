@@ -28,6 +28,20 @@
   font-size: var(--lozema-caption-size);
   font-weight: var(--lozema-body-weight);
 }
+.lz-cal .lz-cal-week {
+  padding-inline: var(--lozema-space-1) var(--lozema-space-2);
+}
+/* Eight columns on the narrowest phone. */
+.lz-cal:has(.lz-cal-week) .lz-day {
+  inline-size: min(var(--lozema-space-9), 10vw);
+}
+.lz-cal-two {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  align-items: start;
+  column-gap: var(--lozema-space-5);
+}
 .lz-day {
   display: grid;
   place-content: center;
@@ -66,6 +80,9 @@
   .lz-day {
     inline-size: max(var(--lozema-space-9), min(var(--lozema-target-touch), 12vw));
     block-size: var(--lozema-target-touch);
+  }
+  .lz-cal:has(.lz-cal-week) .lz-day {
+    inline-size: min(var(--lozema-target-touch), 10vw);
   }
 }
 /* Two fields that belong together, such as from and to. */

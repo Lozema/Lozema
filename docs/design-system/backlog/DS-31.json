@@ -15,14 +15,17 @@
         "Each difference has a reason or a repair"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/design-system/consistency.md",
+        "tests/browser/consistency.test.ts"
+      ],
       "left": []
     },
     {
@@ -32,14 +35,17 @@
         "Each stands on a token or has a reason"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/design-system/consistency.md",
+        "tests/browser/consistency.test.ts"
+      ],
       "left": []
     },
     {
@@ -49,14 +55,17 @@
         "A test changes tokens and looks at the components"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
       "pull_requests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/design-system/consistency.md",
+        "tests/browser/consistency.test.ts"
+      ],
       "left": []
     }
   ]

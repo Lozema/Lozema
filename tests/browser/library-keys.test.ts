@@ -120,10 +120,14 @@ describe.concurrent.each(['ar', 'en'])('%s', lang => {
       for (const name of names.filter((_, index) => index % GROUPS.length === group)) {
         await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}`);
         await drawn(page);
-        const cut = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.site-stage *')].filter(one => {
+        const cut = () => page.evaluate(() => {
+          /* What has no room in a toolbar is hidden on a second line and stands in its menu. */
+          const movedToMenu = (one: HTMLElement) => one.matches('.lz-toolbar-one-line > .lz-toolbar-items') && one.querySelector('[data-over]') !== null && one.parentElement!.querySelector(':scope > [aria-haspopup=menu]') !== null && [...one.children].every(child => child.matches('[data-over]') || child.getBoundingClientRect().bottom <= one.getBoundingClientRect().bottom + 1);
+          return [...document.querySelectorAll<HTMLElement>('.site-stage *')].filter(one => {
           const { overflowX, overflowY, textOverflow, clipPath } = getComputedStyle(one);
-          return one.checkVisibility() && one.innerText?.trim() && clipPath === 'none' && textOverflow !== 'ellipsis' && ((overflowY === 'hidden' && one.scrollHeight > one.clientHeight + 1) || (overflowX === 'hidden' && one.scrollWidth > one.clientWidth + 1));
-        }).map(one => `${one.tagName.toLowerCase()}.${one.className}`));
+          return one.checkVisibility() && one.innerText?.trim() && clipPath === 'none' && textOverflow !== 'ellipsis' && !movedToMenu(one) && ((overflowY === 'hidden' && one.scrollHeight > one.clientHeight + 1) || (overflowX === 'hidden' && one.scrollWidth > one.clientWidth + 1));
+        }).map(one => `${one.tagName.toLowerCase()}.${one.className}`);
+        });
         const before = await cut();
         /* The values of WCAG 1.4.12. */
         await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important } p { margin-block-end: 2em !important }' });

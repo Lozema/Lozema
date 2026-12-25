@@ -26,10 +26,12 @@ export interface WizardProps {
   onNext?: ((index: number) => boolean | Promise<boolean>) | undefined;
   onFinish: () => unknown;
   finishText?: string | undefined;
+  /** The steps stand below each other beside the content, for more than five of them. On a phone they look the same as before. */
+  vertical?: boolean | undefined;
 }
 
 /** A long task in steps. Steps that were done can be opened again. */
-export function Wizard({ label, steps, current, onStep, onNext, onFinish, finishText }: WizardProps) {
+export function Wizard({ label, steps, current, onStep, onNext, onFinish, finishText, vertical = false }: WizardProps) {
   const texts = useTexts();
   const reader = useReader();
   const id = useId();
@@ -64,7 +66,7 @@ export function Wizard({ label, steps, current, onStep, onNext, onFinish, finish
   };
   return (
     <form
-      className="lz-wizard"
+      className={classes('lz-wizard', vertical && 'lz-wizard-side')}
       aria-label={label}
       noValidate
       onSubmit={event => {

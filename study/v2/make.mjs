@@ -1,11 +1,12 @@
-/* Makes comparison.json, comparison/, additions.json, additions.md, capabilities.md, recommended.md and grid.md from the files beside it, and docs/design-system/backlog.md from its folder backlog/.
+/* Makes comparison.json, comparison/, additions.json, additions.md, capabilities.md, recommended.md, grid.md, startsharp.md, storybook.md and dimensions.md from the files beside it, and docs/design-system/backlog.md from its folder backlog/.
    It stands in study/ because it names other systems, which src/, examples/ and docs/ never do.
    With --check it only compares, and fails for a wrong or an old file. What the library shows is measured at its build, not here. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { additions, withoutCounterpart } from './additions.mjs';
-import { capabilities } from './capabilities.mjs';
+import { capabilities, questions } from './capabilities.mjs';
 import { entries } from './entries.mjs';
+import { STATES as POINTS, dimensions, external, judged, measured } from './external.mjs';
 import { gridFeatures } from './grid.mjs';
 import { link } from './links.mjs';
 import { outside } from './outside.mjs';
@@ -27,7 +28,7 @@ const fileOf = code => (code.startsWith('app:') ? `examples/Lozema.Admin/${code.
 const refsOf = text => text.split(' ').filter(Boolean).flatMap(part => { const [system, names] = part.split(':'); return names.split(',').filter(Boolean).map(name => ({ system, name })); });
 
 /** What is wrong with the files that people write. */
-export function problems({ abilities, added = [], inventory, entries: own, outside: further, features, references, phases, exists }) {
+export function problems({ abilities, added = [], beside = {}, inventory, entries: own, outside: further, features, references, phases, exists }) {
   const wrong = [], ids = new Set(inventory.map(one => one.id)), works = new Set(phases.map(phase => phase.id));
   const known = (owner, refs) => { for (const { system, name } of refsOf(refs)) if (!references[system]?.compared.includes(name)) wrong.push(`${owner}: ${system}:${name} is not in references.json`); };
   if (own.map(one => one.id).join() !== inventory.map(one => one.id).join()) wrong.push('entries.mjs has other entries, or another order, than the inventory');
@@ -68,8 +69,16 @@ export function problems({ abilities, added = [], inventory, entries: own, outsi
   }
   for (const one of abilities) {
     if (!ids.has(one.id)) wrong.push(`${one.name}: ${one.id} is not in the inventory`);
+    if (one.weighed && one.weighed.split(' ').length !== questions.length) wrong.push(`${one.id} ${one.name}: not every question has an answer`);
     if (!VERDICTS[one.verdict] || !one.ar || !one.why || !one.whyAr) wrong.push(`${one.id} ${one.name}: verdict, reason or Arabic words are missing`);
     known(`${one.id} ${one.name}`, one.seen.replaceAll(/\.\S+/g, ''));
+  }
+  for (const { title, areas } of Object.values(beside)) for (const { name, points } of areas) for (const one of points) {
+    const at = `${title}, ${name}, ${one.name}`;
+    if (!POINTS[one.state] || !one.ar || !one.theirs) wrong.push(`${at}: state, Arabic name or source is missing`);
+    if (['both', 'other', 'ours'].includes(one.state) && !one.ours) wrong.push(`${at}: no file shows ours`);
+    if (one.ours && !exists(one.ours)) wrong.push(`${at}: ${one.ours} does not exist`);
+    if (['other', 'part', 'none'].includes(one.state) && !one.why) wrong.push(`${at}: the reason is missing`);
   }
   for (const phase of phases) {
     for (const other of phase.depends) if (!works.has(other)) wrong.push(`${phase.id}: ${other} is no phase`);
@@ -167,6 +176,8 @@ function recommendedPage(references) {
 function capabilitiesPage(references) {
   const lines = ['# What the reference components can do and ours cannot', '', NOTE, '', 'Read property by property and event by event from the public types of all five systems. Things that Lozema does under another name are not listed. The options of the DevExtreme grid are compared in grid.md.', '', '| Verdict | Number |', '| --- | --- |', ...Object.entries(VERDICTS).map(([verdict, name]) => `| ${name} | ${capabilities.filter(one => one.verdict === verdict).length} |`), ''];
   for (const [verdict, name] of Object.entries(VERDICTS)) lines.push(`## ${name}`, '', '| Entry | Capability | Why | Seen in |', '| --- | --- | --- | --- |', ...capabilities.filter(one => one.verdict === verdict).map(one => `| ${one.id} | **${one.name}**<br>${one.ar} | ${cell(one.why)}<br>${one.whyAr} | ${one.seen.split(' ').map(part => `${references[part[0]].name}: \`${part.slice(2)}\``).join('<br>')} |`), '');
+  const again = capabilities.filter(one => one.weighed);
+  lines.push(`## The ${again.length} that were put off, weighed again`, '', 'On 2026-12-24, each by eight questions. `new` under the interface means that no component has a place for it yet.', '', `| Entry | Capability | ${questions.join(' | ')} | Verdict |`, `| --- | --- |${' --- |'.repeat(questions.length + 1)}`, ...again.map(one => `| ${one.id} | ${one.name} | ${one.weighed.split(' ').join(' | ')} | ${VERDICTS[one.verdict]} |`), '');
   return lines.join('\n').trimEnd() + '\n';
 }
 
@@ -175,6 +186,47 @@ function gridPage() {
     '| Feature | Entry | State | Where | DevExtreme option | Ant Design option | To know |', '| --- | --- | --- | --- | --- | --- | --- |',
     ...gridFeatures.map(one => `| ${one.name}<br>${one.ar} | ${one.ids.join(', ')} | ${FEATURES[one.state]} | ${one.where ? source(one.where) : '–'} | ${one.dx || '–'} | ${one.ant || '–'} | ${cell(one.note) || '–'} |`), '',
     'The findings F-002, F-004, F-036 and F-038 are not closed by this table. They stay open until their own conditions are met.'].join('\n') + '\n';
+}
+
+const pointsOf = system => system.areas.flatMap(area => area.points);
+const tally = points => Object.fromEntries(Object.keys(POINTS).map(state => [state, points.filter(one => one.state === state).length]));
+
+function besidePage(system, extra) {
+  const row = (name, points) => `| ${name} | ${points.length} | ${Object.values(tally(points)).join(' | ')} |`;
+  const lines = [`# Lozema beside ${system.title}`, '', NOTE, '', system.read, '', 'Each line is something that can be looked at. The points were chosen for this study, so their number says what was looked at. It is no measure of the whole.', '', `| Area | Points | ${Object.values(POINTS).join(' | ')} |`, `| --- |${' --- |'.repeat(6)}`,
+    ...system.areas.map(area => row(`${area.name}<br>${area.ar}`, area.points)), row('**Together**', pointsOf(system)), '', ...extra];
+  for (const area of system.areas) lines.push(`## ${area.name}`, '', '| Point | State | Seen there | Ours | To know |', '| --- | --- | --- | --- | --- |', ...area.points.map(one => `| ${one.name}<br>${one.ar} | ${POINTS[one.state]} | ${cell(one.theirs)} | ${one.ours ? source(one.ours) : '–'} | ${cell(one.why) || '–'} |`), '');
+  return lines.join('\n').trimEnd() + '\n';
+}
+
+const kilobytes = bytes => `${Math.round(bytes / 1000)} KB`;
+const demoFaults = () => ['## Accessibility of the demo, measured', '', `${measured.startsharp.pages} pages of the public demo with axe-core and the rules of WCAG 2.2 A and AA: ${measured.startsharp.clean} without a fault. Every page of the application of Lozema passes the same rules at each change (tests/app/every-page.test.ts). The demo loads libraries from hosts that this computer could not reach, so a few parts of it may have been missing.`, '', '| Rule | Pages with a fault |', '| --- | --- |', ...Object.entries(measured.startsharp.faults).map(([rule, pages]) => `| ${rule} | ${pages} |`), ''];
+const workshop = () => ['## The page of one component, measured', '', `The workshop with a single button loads ${kilobytes(measured.storybook.js)} of JavaScript after compression, the page of Button in the library of Lozema ${kilobytes(measured.storybook.ours)} before the work of DS-25. axe-core finds no fault in either. The interface of the workshop is in English and runs from left to right, ours is in both languages.`, ''];
+
+/** Seven dimensions for each system, side by side and never added up. */
+function dimensionsPage(references) {
+  const others = Object.entries(references).map(([key, one]) => ({ key, name: one.name, compared: one.compared }));
+  const namesIn = list => new Set(list.flatMap(refsOf).map(one => `${one.system}:${one.name}`));
+  const here = namesIn([...entries.map(one => one.refs), ...outside.filter(one => one.class === 'exists').map(one => one.seen), ...additions.filter(one => one.state === 'whole').map(one => outside.find(other => other.name === one.name).seen)]);
+  const counted = {};
+  for (const { key, name, compared } of others) {
+    const found = compared.filter(part => here.has(`${key}:${part}`)).length, missed = capabilities.filter(one => one.seen.split(' ').some(part => part.startsWith(`${key}:`)));
+    const of = verdict => missed.filter(one => one.verdict === verdict).length, page = measured.page[name];
+    counted[name] = { existence: `${found} of its ${compared.length} components have a counterpart that is built`, coverage: `${missed.length} abilities were missing here: ${of('done')} added since, ${of('add')} coming, ${of('later')} put off, ${of('no')} left out with a reason`,
+      ...(page && { accessibility: `Same small page in Arabic: ${page.faults.length ? page.faults.join('; ') : 'no fault'}. Ours: no fault`, development: `Same small page: ${kilobytes(page.js)} of JavaScript and ${page.css ? kilobytes(page.css) : 'no'} CSS. Ours: ${kilobytes(measured.page.Lozema.js)} and ${kilobytes(measured.page.Lozema.css)}. Writing code with it was not judged` }) };
+  }
+  for (const system of Object.values(external)) {
+    const count = tally(pointsOf(system)), all = pointsOf(system).length, theirs = all - count.ours;
+    counted[system.title] = { behavior: `Of ${theirs} things seen there: ${count.both} here too, ${count.other} in another way, ${count.part} in a smaller form, ${count.none} not here. ${count.ours} only here` };
+  }
+  const areaOf = (system, name) => { const count = tally(external[system].areas.find(one => one.name === name).points); return `${count.both} points in both, ${count.ours} only here, ${count.part} smaller here, ${count.none} not here`; };
+  Object.assign(counted.StartSharp, { existence: 'Its components were the source of the 172 entries. What is missing of its features stands in startsharp.md', coverage: 'Not measured: its source is commercial and was not read', accessibility: `${measured.startsharp.clean} of ${measured.startsharp.pages} pages of its demo without a fault. Of ours, all`, development: 'Not measured: it needs a license' });
+  Object.assign(counted.Storybook, { documentation: `Structure: ${areaOf('storybook', 'Documentation structure')}. Property tables: ${areaOf('storybook', 'Property tables')}`, accessibility: `Tools: ${areaOf('storybook', 'Accessibility tools')}. No fault in its interface, none in ours`, development: areaOf('storybook', 'Developer experience') });
+  const names = [...others.map(one => one.name), ...Object.values(external).map(one => one.title)];
+  const lines = ['# Lozema beside eight systems, in seven dimensions', '', NOTE, '', 'There is no total and no percentage of likeness, because the dimensions do not measure the same thing. A component that exists here may still do less than the one there. The number 148 of 151, which the library shows, says only that so many entries of the inventory with a counterpart are built without a known gap.', '',
+    'The small page holds a text field, a checkbox, a choice, tabs, a date field, a table, a button and a window. It was built with each free system in the same way (`measure-others.mjs`). Lozema and Fluent use the date field or the list of the browser in it, which saves them weight. An automatic check finds only a part of all faults, so "no fault" is no proof of accessibility.', ''];
+  for (const name of names) lines.push(`## ${name}`, '', '| Dimension | Result |', '| --- | --- |', ...Object.entries(dimensions).map(([key, [title, ar]]) => `| ${title}<br>${ar} | ${cell(judged[name]?.[key] ?? counted[name][key])} |`), '');
+  return lines.join('\n').trimEnd() + '\n';
 }
 
 function backlogPage(phases) {
@@ -201,6 +253,7 @@ function selfTest() {
     [{ ...good, exists: () => false }, 1], [task({ state: { merged: 'done' } }), 1], [task({ state: { deployed: 'done' } }), 1], [{ ...good, outside: [{ name: 'a', ar: 'أ', class: 'exists', why: 'a', seen: '', ids: [] }] }, 1], [{ ...good, features: [{ name: 'a', ids: ['Z'], state: 'none', where: '' }] }, 1],
     [{ ...good, abilities: [{ id: 'A', name: 'a', ar: 'أ', seen: 'C:Button.gone C:Butto.on:x', verdict: 'add', why: 'a', whyAr: 'أ' }] }, 1],
     [{ ...good, added: [{ id: 'A', name: 'a', code: ['a'], state: 'whole', shows: ['x'], does: 'a', gaps: [] }], outside: [{ name: 'a', ar: 'أ', class: 'core', why: 'a', seen: '', ids: [] }] }, 1], [{ ...good, added: [{ id: 'N', name: 'b', code: [], state: 'whole', shows: ['x'], does: 'a', gaps: [] }] }, 2]];
+  cases.push([{ ...good, beside: { a: { title: 'a', areas: [{ name: 'a', points: [{ name: 'a', ar: 'أ', theirs: 'a', ours: '', state: 'both', why: '' }, { name: 'b', ar: 'أ', theirs: 'a', ours: '', state: 'none', why: '' }] }] } } }, 2]);
   cases.forEach(([given, count], index) => { const found = problems(given); if (found.length !== count) throw new Error(`Self test ${index}: ${found.join('; ') || 'nothing found'}`); });
 }
 
@@ -210,11 +263,11 @@ const inventory = Object.values(JSON.parse(read(`${results}/component-inventory.
 const specs = new Map(JSON.parse(read(`${results}/component-specs/specs.json`)).components.map(one => [one.id, one]));
 const references = JSON.parse(read('study/v2/references.json')).systems;
 const phases = fs.readdirSync(path.join(ROOT, PLAN, 'backlog')).toSorted().map(name => JSON.parse(read(`${PLAN}/backlog/${name}`)));
-const wrong = problems({ abilities: capabilities, added: additions, inventory, entries, outside, features: gridFeatures, references, phases, exists: file => fs.existsSync(path.join(ROOT, file)) });
+const wrong = problems({ abilities: capabilities, added: additions, beside: external, inventory, entries, outside, features: gridFeatures, references, phases, exists: file => fs.existsSync(path.join(ROOT, file)) });
 if (!wrong.length) {
   const all = comparison(inventory, specs, demoPages(read(`${results}/gap-map.md`), read(`${results}/route-inventory.md`)), references);
   const categories = [...new Set(all.map(one => one.category))];
-  const files = { 'comparison.json': JSON.stringify(all, null, 1) + '\n', 'additions.json': JSON.stringify(second(references), null, 1) + '\n', 'additions.md': secondPage(second(references)), 'comparison/README.md': overviewPage(all, categories, references), ...Object.fromEntries(categories.map(name => [`comparison/${slug(name)}.md`, categoryPage(name, all.filter(one => one.category === name))])), 'capabilities.md': capabilitiesPage(references), 'recommended.md': recommendedPage(references), 'grid.md': gridPage(), [`../../${PLAN}/backlog.md`]: backlogPage(phases) };
+  const files = { 'comparison.json': JSON.stringify(all, null, 1) + '\n', 'additions.json': JSON.stringify(second(references), null, 1) + '\n', 'additions.md': secondPage(second(references)), 'comparison/README.md': overviewPage(all, categories, references), ...Object.fromEntries(categories.map(name => [`comparison/${slug(name)}.md`, categoryPage(name, all.filter(one => one.category === name))])), 'capabilities.md': capabilitiesPage(references), 'recommended.md': recommendedPage(references), 'grid.md': gridPage(), 'startsharp.md': besidePage(external.startsharp, demoFaults()), 'storybook.md': besidePage(external.storybook, workshop()), 'dimensions.md': dimensionsPage(references), [`../../${PLAN}/backlog.md`]: backlogPage(phases) };
   for (const [name, text] of Object.entries(files)) {
     const file = path.join(HERE, name);
     if (!process.argv.includes('--check')) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); }
