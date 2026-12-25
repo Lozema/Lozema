@@ -205,6 +205,39 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('what is wrong stays told beside its cell while the list measures itself or scrolls', async () => {
+    const { page } = await open(lang, 'edit');
+    await type(page, 0, 1, 'many');
+    const problem = page.locator('.lz-cell-problem');
+    await problem.getByText(w.number).waitFor();
+    const gap = () => page.evaluate(() => Math.round(document.querySelector('.lz-cell-problem')!.getBoundingClientRect().top - document.querySelector('.lz-cell-input')!.closest('.slick-cell')!.getBoundingClientRect().bottom));
+    const scroll = (top: number) => page.evaluate(async to => {
+      const { slickGrid: grid } = (window as any).list;
+      const told = new Promise<void>(done => { grid.onScroll.subscribe(() => done()); });
+      grid.getCanvasNode().closest('.slick-viewport').scrollTop = to;
+      await told;
+    }, top);
+    const before = await gap();
+    /* The grid tells of scrolling each time it measures itself, although nothing moved. */
+    await page.evaluate(() => (window as any).list.slickGrid.resizeCanvas());
+    expect(await problem.isVisible()).toBe(true);
+    await scroll(12);
+    expect(await problem.isVisible()).toBe(true);
+    expect(await gap()).toBe(before);
+    /* A cell out of sight has nothing beside it. The message comes back with it. */
+    await scroll(300);
+    expect(await problem.isVisible()).toBe(false);
+    await scroll(0);
+    expect(await problem.isVisible()).toBe(true);
+    expect(await gap()).toBe(before);
+    /* Another value has another answer. */
+    await page.locator('.lz-cell-input').fill('7');
+    expect(await problem.isVisible()).toBe(false);
+    await page.evaluate(() => (window as any).list.slickGrid.resizeCanvas());
+    expect(await problem.isVisible()).toBe(false);
+    await page.close();
+  });
+
   test('undo goes back step by step, and discard gives everything back', async () => {
     const { page } = await open(lang, 'edit');
     await type(page, 0, 1, '99');
