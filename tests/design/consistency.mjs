@@ -91,22 +91,15 @@ export async function audit(browser, url, { names = pages.map(page => page.name)
       await page.evaluate(shift, tokens);
       await page.waitForTimeout(400);
       /* A slow machine may still be on the way to the new color. */
-      /* A part inside starts its own change when the one around it has ended, so this goes on until two frames bring no new one. */
-      await page.evaluate(async () => {
-        for (let still = 0, frames = 0; still < 2 && frames < 120; frames++) {
-          const moving = document.getAnimations().filter(one => one instanceof CSSTransition && one.playState !== 'finished');
-          for (const one of moving) one.finish();
-          await new Promise(requestAnimationFrame);
-          still = moving.length ? 0 : still + 1;
-        }
-      });
+      await page.evaluate(() => { for (const one of document.getAnimations()) if (one instanceof CSSTransition) one.finish(); });
       const after = await page.evaluate(look);
       /* Higher rows make a grid draw fewer of them, so elements are paired by their name and their place among those of that name. */
       const paired = numbered(after);
       for (const [key, one] of numbered(before)) {
         if (!one.seen || (one.inSvg && one.tag !== 'svg' && one.tag !== 'text' && one.tag !== 'path')) continue;
         const next = paired.get(key);
-        if (!next) continue;
+        /* Seen both times: a list as cards hides the head of its table once the cards are there, and Safari's engine keeps the old letters on what is hidden. */
+        if (!next?.seen) continue;
         for (const [property, value] of Object.entries(one.given)) {
           if (isNothing(property, value)) continue;
           if (/^border.*(Color|Width)$/.test(property) && !one.hasBorder) continue;
