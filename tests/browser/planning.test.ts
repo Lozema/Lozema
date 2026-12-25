@@ -114,7 +114,7 @@ afterAll(async () => {
   });
 
   test('scheduler: a week moves whole days, keeps the hours, and what is fixed stays', async ({ expect: within }) => {
-    const page = await open('Scheduler', { scene: 'week' });
+    const page = await open('Scheduler', { scene: 'view=week' });
     const offer = t('عرض للعميل', 'Offer to a customer');
     await event(page, offer).focus();
     await page.keyboard.press(`Alt+${forward}`);
