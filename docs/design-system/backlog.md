@@ -2,17 +2,19 @@
 
 <!-- Made by study/v2/make.mjs. Change the files that it reads, then run: pnpm design-system:docs -->
 
-Ordered by the owner on 2026-12-24. 79 tasks in 23 phases, apart from the 54 build tasks and from the task management, and counted with neither. One file for each phase in `backlog/`.
+Ordered by the owner on 2026-12-24. 129 tasks in 35 phases, apart from the 54 build tasks and from the task management, and counted with neither. One file for each phase in `backlog/`.
 
 ✓ done, · not yet, – does not apply. No step stands for another: merged is not on staging, and on staging is not verified.
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 76 | 79 |
-| Tested | 71 | 74 |
-| Merged | 65 | 79 |
-| On staging | 10 | 64 |
-| Verified on staging | 0 | 64 |
+| Implemented | 82 | 129 |
+| Tested | 75 | 110 |
+| Merged | 76 | 128 |
+| On staging | 49 | 100 |
+| Verified on staging | 0 | 101 |
+
+# First part: the 172
 
 ## DS-00 Repository inspection and coordination
 
@@ -54,9 +56,9 @@ Stream: Program. Waits for: DS-01, DS-02.
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-03.1** Machine-readable inventory of all entries | One file holds requirement, code, counterparts and gaps of each id | ✓ | ✓ | ✓ | – | – | [#196](https://github.com/Lozema/Lozema/pull/196), [#197](https://github.com/Lozema/Lozema/pull/197) |
-| **DS-03.2** Measure the 18 dimensions from the built site | Each has numerator, denominator, baseline and target<br>Nothing is typed by hand that a program can read | ✓ | ✓ | ✓ | · | · | [#197](https://github.com/Lozema/Lozema/pull/197) |
-| **DS-03.3** Dashboard page in the library | It shows the measurements and every entry, with filters, in both languages | ✓ | ✓ | ✓ | · | · | [#197](https://github.com/Lozema/Lozema/pull/197) |
-| **DS-03.4** Numbers never fall unnoticed | CI fails when a dimension falls below the last merged value | ✓ | ✓ | ✓ | · | · | [#197](https://github.com/Lozema/Lozema/pull/197) |
+| **DS-03.2** Measure the 18 dimensions from the built site | Each has numerator, denominator, baseline and target<br>Nothing is typed by hand that a program can read | ✓ | ✓ | ✓ | ✓ | · | [#197](https://github.com/Lozema/Lozema/pull/197) |
+| **DS-03.3** Dashboard page in the library | It shows the measurements and every entry, with filters, in both languages | ✓ | ✓ | ✓ | ✓ | · | [#197](https://github.com/Lozema/Lozema/pull/197) |
+| **DS-03.4** Numbers never fall unnoticed | CI fails when a dimension falls below the last merged value | ✓ | ✓ | ✓ | ✓ | · | [#197](https://github.com/Lozema/Lozema/pull/197) |
 
 ## DS-04 Documentation architecture
 
@@ -64,12 +66,10 @@ Stream: Library site. Waits for: DS-01.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-04.1** Folder format for groups of pages | A group is found without a change in a shared file<br>A sample may be React, plain HTML or a widget of the framework | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-04.2** Machine-readable list of all pages | pages.json names properties, events, states, sections and tests of each page | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-04.3** Sections of the site beside the components | Every section of the order has a page, in both languages<br>Breadcrumbs, table of contents and a link to each section | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-04.4** The 30 parts of a component page | Each part is there or its absence is explained | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-
-- DS-04.4: 2 of the 128 entries with a counterpart in the framework have no example of it yet, see DS-06.3.
+| **DS-04.1** Folder format for groups of pages | A group is found without a change in a shared file<br>A sample may be React, plain HTML or a widget of the framework | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-04.2** Machine-readable list of all pages | pages.json names properties, events, states, sections and tests of each page | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-04.3** Sections of the site beside the components | Every section of the order has a page, in both languages<br>Breadcrumbs, table of contents and a link to each section | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-04.4** The 30 parts of a component page | Each part is there or its absence is explained | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 
 ## DS-05 Universal Playground
 
@@ -77,10 +77,10 @@ Stream: Library site. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-05.1** Playground on every component page | Language, theme, density, width, state, content and the public properties | ✓ | ✓ | ✓ | · | · | [#192](https://github.com/Lozema/Lozema/pull/192), [#208](https://github.com/Lozema/Lozema/pull/208) |
-| **DS-05.2** All widths, direction apart from the language, full screen | 320 to 1440, full and own width | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-05.3** Undo, redo, event log, configuration as JSON | Shared addresses carry data only, never code | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-05.4** Controls for ranges, colors, dates and structured data | Only controls that matter to the component | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-05.1** Playground on every component page | Language, theme, density, width, state, content and the public properties | ✓ | ✓ | ✓ | ✓ | · | [#192](https://github.com/Lozema/Lozema/pull/192), [#208](https://github.com/Lozema/Lozema/pull/208) |
+| **DS-05.2** All widths, direction apart from the language, full screen | 320 to 1440, full and own width | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-05.3** Undo, redo, event log, configuration as JSON | Shared addresses carry data only, never code | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-05.4** Controls for ranges, colors, dates and structured data | Only controls that matter to the component | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 
 ## DS-06 Automatic API documentation
 
@@ -88,9 +88,9 @@ Stream: Library site. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-06.1** Properties and events from the types | A property without words in both languages fails the check | ✓ | ✓ | ✓ | · | · | [#192](https://github.com/Lozema/Lozema/pull/192) |
-| **DS-06.2** Methods, deprecated and version introduced | Nothing is invented where it is not known | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-06.3** Interfaces for the framework and for C# | Every published example compiles | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-06.1** Properties and events from the types | A property without words in both languages fails the check | ✓ | ✓ | ✓ | ✓ | · | [#192](https://github.com/Lozema/Lozema/pull/192) |
+| **DS-06.2** Methods, deprecated and version introduced | Nothing is invented where it is not known | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-06.3** Interfaces for the framework and for C# | Every published example compiles | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 
 - DS-06.2: No property is marked as deprecated or with a version, because nothing has been released. The table shows both as soon as the comment in the source has them.
 - DS-06.3: 44 of the 172 entries have no counterpart in the framework. They are listed on the coverage page, each with its reason, and a test compares the list with the integration map of the study. The measure asks for the other 128, at the start too: 126 have an example. Open: pagination and the Kanban board, see DS-07 and DS-13.
@@ -101,17 +101,16 @@ Stream: Data grid and Kanban. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-07.1** Simple table | Reusable, from data and columns, with its own page | ✓ | ✓ | ✓ | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
-| **DS-07.2** Expandable rows | Lazy, loading, empty, error, keyboard, nested | ✓ | ✓ | ✓ | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
-| **DS-07.3** Column chooser and pinning by the person | Works by keyboard and is remembered | ✓ | ✓ | ✓ | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
-| **DS-07.4** List and card switch on wide screens | The choice is remembered | ✓ | ✓ | ✓ | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
-| **DS-07.5** Export dialog | Rows, columns, format, summaries; rights are checked on the server | ✓ | ✓ | ✓ | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
-| **DS-07.6** Chosen rows, bulk bar and totals as reusable parts | Used by at least one real page | ✓ | ✓ | ✓ | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
-| **DS-07.7** Grid section and grid playground in the library | The real grid with small and large invented data | ✓ | ✓ | ✓ | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
-| **DS-07.8** Measured limits | Speed and memory with large data, written down | ✓ | – | ✓ | · | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.1** Simple table | Reusable, from data and columns, with its own page | ✓ | ✓ | ✓ | ✓ | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.2** Expandable rows | Lazy, loading, empty, error, keyboard, nested | ✓ | ✓ | ✓ | ✓ | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.3** Column chooser and pinning by the person | Works by keyboard and is remembered | ✓ | ✓ | ✓ | ✓ | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.4** List and card switch on wide screens | The choice is remembered | ✓ | ✓ | ✓ | ✓ | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.5** Export dialog | Rows, columns, format, summaries; rights are checked on the server | ✓ | ✓ | ✓ | ✓ | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.6** Chosen rows, bulk bar and totals as reusable parts | Used by at least one real page | ✓ | ✓ | ✓ | · | · | [#203](https://github.com/Lozema/Lozema/pull/203), [#218](https://github.com/Lozema/Lozema/pull/218) |
+| **DS-07.7** Grid section and grid playground in the library | The real grid with small and large invented data | ✓ | ✓ | ✓ | ✓ | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
+| **DS-07.8** Measured limits | Speed and memory with large data, written down | ✓ | – | ✓ | ✓ | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
 
-- DS-07.6: Shift with the arrows in the main grid.
-- DS-07.6: Totals reached with the arrow keys.
+- DS-07.6: The arrow keys reach the totals only in lists that move cell by cell.
 - DS-07.8: Real phones, Firefox and WebKit.
 
 ## DS-08 Missing reusable components
@@ -120,8 +119,8 @@ Stream: Library site. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-08.1** Lookup that creates a record | Dialog, rights, errors, choice at once, cancel, refresh | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-08.2** Horizontal bars | Long names stay readable in both directions | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-08.1** Lookup that creates a record | Dialog, rights, errors, choice at once, cancel, refresh | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-08.2** Horizontal bars | Long names stay readable in both directions | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 
 ## DS-09 Navigation and application shell
 
@@ -129,9 +128,9 @@ Stream: Shell and page patterns. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-09.1** Working examples of the ten entries of the frame | Header, side menu, rail, phone menu, skip link, vertical tabs, user menu, language, theme, links | ✓ | ✓ | ✓ | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
-| **DS-09.2** Notification center, C# form and field additions | Working examples, not sentences | ✓ | ✓ | ✓ | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
-| **DS-09.3** Frame, look and links as React components | AppShell, ThemeProvider and Link in one file of the package<br>The pages of the library draw the frame with it | ✓ | ✓ | · | · | · | [#218](https://github.com/Lozema/Lozema/pull/218) |
+| **DS-09.1** Working examples of the ten entries of the frame | Header, side menu, rail, phone menu, skip link, vertical tabs, user menu, language, theme, links | ✓ | ✓ | ✓ | ✓ | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
+| **DS-09.2** Notification center, C# form and field additions | Working examples, not sentences | ✓ | ✓ | ✓ | ✓ | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
+| **DS-09.3** Frame, look and links as React components | AppShell, ThemeProvider and Link in one file of the package<br>The pages of the library draw the frame with it | ✓ | ✓ | ✓ | · | · | [#218](https://github.com/Lozema/Lozema/pull/218) |
 
 ## DS-10 Foundations and design tokens
 
@@ -150,9 +149,9 @@ Stream: Library site. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-11.1** All states of section 13 | Each state that a specification names can be seen | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204), [#208](https://github.com/Lozema/Lozema/pull/208) |
-| **DS-11.2** Pictures for image parts | Own pictures, no empty frames | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-11.3** 403, 404, 500 and offline | Shown as pages | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-11.1** All states of section 13 | Each state that a specification names can be seen | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204), [#208](https://github.com/Lozema/Lozema/pull/208) |
+| **DS-11.2** Pictures for image parts | Own pictures, no empty frames | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-11.3** 403, 404, 500 and offline | Shown as pages | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 
 - DS-11.1: LZ-SEL-05 open: the browser draws the list of a native select, a page cannot open it. LZ-NAV-16 visited: a visited link keeps its color on purpose, the page says why.
 - DS-11.1: The 15 entries of the grid and the board, see DS-07 and DS-13.
@@ -163,12 +162,12 @@ Stream: Library site. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-12.1** Kanban board | Drag, keyboard, columns, cards, order, lanes, limits, phone, both directions<br>The task board uses it | ✓ | ✓ | ✓ | · | · | [#203](https://github.com/Lozema/Lozema/pull/203), [#199](https://github.com/Lozema/Lozema/pull/199) |
-| **DS-12.2** Rating | Half steps, read-only, keyboard | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-12.3** Signature pad | Says that it proves no identity | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-12.4** Image carousel | Stops by itself for reduced motion | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-12.5** Map | Works without a paid key; the provider can be changed | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-12.6** Footer | In the frame of the application | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204), [#208](https://github.com/Lozema/Lozema/pull/208) |
+| **DS-12.1** Kanban board | Drag, keyboard, columns, cards, order, lanes, limits, phone, both directions<br>The task board uses it | ✓ | ✓ | ✓ | ✓ | · | [#203](https://github.com/Lozema/Lozema/pull/203), [#199](https://github.com/Lozema/Lozema/pull/199) |
+| **DS-12.2** Rating | Half steps, read-only, keyboard | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-12.3** Signature pad | Says that it proves no identity | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-12.4** Image carousel | Stops by itself for reduced motion | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-12.5** Map | Works without a paid key; the provider can be changed | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-12.6** Footer | In the frame of the application | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204), [#208](https://github.com/Lozema/Lozema/pull/208) |
 
 - DS-12.1: The task board that uses it comes with pull request 199.
 
@@ -178,8 +177,8 @@ Stream: Shell and page patterns. Waits for: DS-04, DS-09.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-13.1** The 15 patterns LZ-ADM-01 to 15 | Live, with invented data, with anatomy, rights, states and code | ✓ | ✓ | ✓ | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
-| **DS-13.2** Classic and tabbed records, split view, page and dialog | Each can be tried | ✓ | ✓ | ✓ | · | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
+| **DS-13.1** The 15 patterns LZ-ADM-01 to 15 | Live, with invented data, with anatomy, rights, states and code | ✓ | ✓ | ✓ | ✓ | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
+| **DS-13.2** Classic and tabbed records, split view, page and dialog | Each can be tried | ✓ | ✓ | ✓ | ✓ | · | [#201](https://github.com/Lozema/Lozema/pull/201) |
 
 ## DS-14 Search and discovery
 
@@ -187,8 +186,8 @@ Stream: Library site. Waits for: DS-04.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-14.1** Ranked search in both languages | Names, ids, synonyms, properties, events, descriptions<br>All 20 searches of the order are tested | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
-| **DS-14.2** Marks, last searches and help without results | By keyboard too | ✓ | ✓ | ✓ | · | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-14.1** Ranked search in both languages | Names, ids, synonyms, properties, events, descriptions<br>All 20 searches of the order are tested | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
+| **DS-14.2** Marks, last searches and help without results | By keyboard too | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 
 ## DS-15 Complete Visual Theme Editor
 
@@ -218,10 +217,10 @@ Stream: Program. Waits for: DS-07, DS-09, DS-11, DS-12, DS-13.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-17.1** Automatic check of every page | Both languages, all themes, no serious fault | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
-| **DS-17.2** Keyboard and focus of every part | Tested in a browser, not read from the code | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
-| **DS-17.3** Mixed text, digits, dates, amounts and addresses | Both directions | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
-| **DS-17.4** Zoom and touch targets | 400 percent and 24 pixels | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-17.1** Automatic check of every page | Both languages, all themes, no serious fault | ✓ | ✓ | ✓ | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-17.2** Keyboard and focus of every part | Tested in a browser, not read from the code | ✓ | ✓ | ✓ | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-17.3** Mixed text, digits, dates, amounts and addresses | Both directions | ✓ | ✓ | ✓ | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-17.4** Zoom and touch targets | 400 percent and 24 pixels | ✓ | ✓ | ✓ | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
 | **DS-17.5** Checks by people | Counted apart from the automatic ones | · | · | · | · | · | – |
 
 - DS-17.1: The page around an example is checked in the default theme, the example in all.
@@ -248,7 +247,7 @@ Stream: Packages and guides. Waits for: DS-18.
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-19.1** README, CONTRIBUTING, CHANGELOG, SECURITY | No command that was not run<br>No reporting address is invented | ✓ | ✓ | ✓ | – | – | [#198](https://github.com/Lozema/Lozema/pull/198) |
-| **DS-19.2** Guides | Nine guides of section 23 | ✓ | ✓ | ✓ | · | · | [#198](https://github.com/Lozema/Lozema/pull/198) |
+| **DS-19.2** Guides | Nine guides of section 23 | ✓ | ✓ | ✓ | ✓ | · | [#198](https://github.com/Lozema/Lozema/pull/198) |
 
 ## DS-20 Automated regression testing
 
@@ -256,13 +255,13 @@ Stream: Program. Waits for: DS-04, DS-07, DS-11.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-20.1** Test matrix | Seven widths, six themes, three browsers; what runs when is written down | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
-| **DS-20.2** A new public component without page, example or words fails | Proven by a self test | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
-| **DS-20.3** Links, pictures, console errors, overflow, translations | Checked on every page | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
-| **DS-20.4** Speed of the site and of the grid | Budgets in CI | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-20.1** Test matrix | Seven widths, six themes, three browsers; what runs when is written down | ✓ | ✓ | ✓ | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-20.2** A new public component without page, example or words fails | Proven by a self test | ✓ | ✓ | ✓ | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-20.3** Links, pictures, console errors, overflow, translations | Checked on every page | ✓ | ✓ | ✓ | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-20.4** Speed of the site and of the grid | Budgets in CI | ✓ | ✓ | ✓ | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
 
 - DS-20.3: Addresses outside the library are not opened.
-- DS-20.4: Every page loads the script of all components, 346 KB packed; it should load only what the page shows.
+- DS-20.4: Every page loads the script of all components, 445 KB packed; it should load only what the page shows.
 
 ## DS-21 Final external comparison
 
@@ -270,11 +269,10 @@ Stream: Program. Waits for: DS-07, DS-08, DS-12, DS-15, DS-16.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-21.1** Read the references again and close the matrix | Every gap is closed or named with its reason | ✓ | ✓ | · | · | · | [#218](https://github.com/Lozema/Lozema/pull/218) |
-| **DS-21.2** Private comparison page | Filter by component; only public addresses, no private pictures | ✓ | ✓ | · | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
+| **DS-21.1** Read the references again and close the matrix | Every gap is closed or named with its reason | ✓ | ✓ | ✓ | · | · | [#218](https://github.com/Lozema/Lozema/pull/218) |
+| **DS-21.2** Private comparison page | Filter by component; only public addresses, no private pictures | ✓ | ✓ | ✓ | · | · | [#209](https://github.com/Lozema/Lozema/pull/209) |
 
 - DS-21.1: The names were read in version 6.7.4 of antd; 6.7.5, published since, exports the same ones. The other five have no newer version.
-- DS-21.2: Make and publish it again when the last gaps are closed.
 
 ## DS-22 Staging verification and delivery
 
@@ -283,6 +281,150 @@ Stream: Program. Waits for: DS-17, DS-18, DS-19, DS-20, DS-21.
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **DS-22.1** Every page opened on staging | Behind the existing password | · | · | · | · | · | – |
-| **DS-22.2** Final review package | The 20 parts of section 27 | · | · | · | · | · | – |
+| **DS-22.2** Final review package | The 20 parts of section 27 | ✓ | – | – | – | · | – |
 
 - DS-22.1: Pages behind the password need the owner or a signed-in browser.
+- DS-22.2: The owner reads it; it is a private document, outside the repository.
+
+# Second part: ordered on 2026-12-24, 23:13 UTC
+
+New components, the rest of the grid, speed, capabilities, the comparison with eight systems and the final review.
+
+## DS-23 Previous delivery verified
+
+Stream: Program and foundation. Waits for: DS-22.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-23.1** Every check on develop after pull requests 218 and 219 | Chromium, Firefox and WebKit, application, packages, accessibility and pictures are green on the same commit<br>A failure has its cause and its repair | · | – | · | – | – | – |
+| **DS-23.2** Deployment to staging confirmed | The deployment log and the running version name the same commit<br>Pages behind the password are named as not verified | · | – | · | – | – | – |
+| **DS-23.3** 169 and 168 brought together | Every document says 168 built, 3 different on purpose, 1 waiting for the owner | · | – | · | – | – | – |
+
+## DS-24 Remaining gaps of the first inventory
+
+Stream: Program. Waits for: DS-23.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-24.1** The 17 values without a picture | Each has a test of what it does or means<br>The measure still counts them as not shown | · | · | · | · | · | – |
+| **DS-24.2** The 5 states without a picture | Built, or the reason stands on the page of the component | · | · | · | · | · | – |
+| **DS-24.3** The 3 differences from the reference systems | Each has its reason in the comparison | · | – | · | – | – | – |
+| **DS-24.4** Digits, accessibility and other open findings | Each open line of the backlog and of the findings is closed or classified one by one | · | · | · | · | · | – |
+
+## DS-25 Speed and size of the library site
+
+Stream: Packages. Waits for: DS-23.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-25.1** Budgets before the work | A limit for ordinary pages and a justified one for each heavy page<br>The state before is measured | · | · | · | · | · | – |
+| **DS-25.2** Each page loads what it shows | The page of the button loads no grid, board, chart or editor<br>Less than 150 KB of packed JavaScript at first on ordinary pages | · | · | · | · | · | – |
+| **DS-25.3** Fonts, styles, icons and search | Loaded when they are needed, and kept by the browser | · | · | · | · | · | – |
+| **DS-25.4** Measured before and after | JavaScript, styles, fonts, load, time to use, memory, drawing, moving layout, slow phone, cold and warm | · | – | · | – | – | – |
+
+## DS-26 Rest of the data grid
+
+Stream: Data grid. Waits for: DS-23.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-26.1** Digits of the person in the framework grid | Arabic or Latin digits, with the same values in sorting, filters, editing and export | ✓ | ✓ | · | · | · | [#229](https://github.com/Lozema/Lozema/pull/229) |
+| **DS-26.2** Columns kept at the end | At the logical start and end, in Arabic and in English | ✓ | ✓ | · | · | · | [#229](https://github.com/Lozema/Lozema/pull/229) |
+| **DS-26.3** Average, count, smallest, largest and own formulas | In totals of page, group and all results | ✓ | ✓ | · | · | · | [#229](https://github.com/Lozema/Lozema/pull/229) |
+| **DS-26.4** Tree grid and local data in the application | Each on a real page | ✓ | ✓ | · | · | · | [#229](https://github.com/Lozema/Lozema/pull/229) |
+| **DS-26.5** Measured with 10,000 to 1,000,000 rows | Server and browser apart, phone sizes, and the limits written down | ✓ | – | · | – | – | [#229](https://github.com/Lozema/Lozema/pull/229) |
+
+- DS-26.1: Fixed words with a number in them, such as "7 days", sentences of the server, codes and exported files keep Latin digits.
+- DS-26.3: The numbers of a group are those of its rows on the loaded page.
+- DS-26.4: A category cannot be deleted, and the product filter by a category does not take in those below it.
+- DS-26.5: Real phones, and the speed in Firefox and WebKit.
+
+## DS-27 Four essential components
+
+Stream: React library. Waits for: DS-23.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-27.1** QR code | Every point of the order, LZ-ADD-01 | · | · | · | · | · | – |
+| **DS-27.2** Splitter | Every point of the order, LZ-ADD-02 | · | · | · | · | · | – |
+| **DS-27.3** Attachment manager | Every point of the order, LZ-ADD-03 | · | · | · | · | · | – |
+| **DS-27.4** Divider | Every point of the order, LZ-ADD-04 | · | · | · | · | · | – |
+
+## DS-28 Fourteen recommended components
+
+Stream: React library. Waits for: DS-27.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-28.1** Rule builder | Page, playground, tests, six themes and use outside, LZ-ADD-05 | · | · | · | · | · | – |
+| **DS-28.2** Time range picker | Page, playground, tests, six themes and use outside, LZ-ADD-06 | · | · | · | · | · | – |
+| **DS-28.3** Recurrence editor | Page, playground, tests, six themes and use outside, LZ-ADD-07 | · | · | · | · | · | – |
+| **DS-28.4** Barcode input | Page, playground, tests, six themes and use outside, LZ-ADD-08 | · | · | · | · | · | – |
+| **DS-28.5** Address editor | Page, playground, tests, six themes and use outside, LZ-ADD-09 | · | · | · | · | · | – |
+| **DS-28.6** Unit selector | Page, playground, tests, six themes and use outside, LZ-ADD-10 | · | · | · | · | · | – |
+| **DS-28.7** Scheduler | Page, playground, tests, six themes and use outside, LZ-ADD-11 | · | · | · | · | · | – |
+| **DS-28.8** Gantt | Page, playground, tests, six themes and use outside, LZ-ADD-12 | · | · | · | · | · | – |
+| **DS-28.9** Heatmap | Page, playground, tests, six themes and use outside, LZ-ADD-13 | · | · | · | · | · | – |
+| **DS-28.10** Comparison viewer | Page, playground, tests, six themes and use outside, LZ-ADD-14 | · | · | · | · | · | – |
+| **DS-28.11** Code block | Page, playground, tests, six themes and use outside, LZ-ADD-15 | · | · | · | · | · | – |
+| **DS-28.12** Shortened text with more | Page, playground, tests, six themes and use outside, LZ-ADD-16 | · | · | · | · | · | – |
+| **DS-28.13** Avatar group | Page, playground, tests, six themes and use outside, LZ-ADD-17 | · | · | · | · | · | – |
+| **DS-28.14** Free arrangement by dragging | Page, playground, tests, six themes and use outside, LZ-ADD-18 | · | · | · | · | · | – |
+
+## DS-29 The 22 capabilities that were put off
+
+Stream: Program. Waits for: DS-24.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-29.1** Each weighed by eight questions | Use, relevance, reuse, effort, accessibility, speed, fit with the interface, upkeep<br>The 15 left out are looked at again | · | – | · | – | – | – |
+| **DS-29.2** The useful and safe ones built | With words, example and test | · | · | · | · | · | – |
+
+## DS-30 Comparison with eight systems
+
+Stream: Program. Waits for: DS-29.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-30.1** The commercial edition of the admin framework | Thirteen areas compared from the public demo and documentation | · | – | · | – | – | – |
+| **DS-30.2** The common workshop tool for components | Thirteen points compared from the public documentation | · | – | · | – | – | – |
+| **DS-30.3** Seven dimensions for each system | Existence, interface, behaviour, look, documentation, accessibility and use by developers stand apart<br>What was not measured says so | · | – | · | – | – | – |
+
+## DS-31 Consistency of all components
+
+Stream: Program. Waits for: DS-24, DS-28.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-31.1** Type, spacing, heights, borders, icons and focus measured in the browser | Every component, old and new, in both languages<br>Each difference has a reason or a repair | · | · | · | · | · | – |
+| **DS-31.2** Sizes and colors written by hand | Each stands on a token or has a reason | · | · | · | · | · | – |
+| **DS-31.3** A changed token reaches every component | A test changes tokens and looks at the components | · | · | · | · | · | – |
+
+## DS-32 Theme editor audited
+
+Stream: Themes. Waits for: DS-28.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-32.1** Every feature used by a test | The 21 points of the order | · | · | · | · | · | – |
+| **DS-32.2** Every token changes what it should | Measured in the preview | · | · | · | · | · | – |
+| **DS-32.3** Round trip and locked themes | Export and import give the same values<br>No locked theme can be changed | · | · | · | · | · | – |
+| **DS-32.4** New components in the preview | All 18 | · | · | · | · | · | – |
+
+## DS-33 Owner review
+
+Stream: Program. Waits for: DS-31, DS-32.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-33.1** One review page | All components, before and after, six themes, both languages, phone and desktop, decisions, F-002 | · | – | · | – | – | – |
+| **DS-33.2** Checklist for people and real devices | iPhone, Android, Safari on a Mac, Windows, keyboard, VoiceOver, NVDA | · | – | · | – | – | – |
+
+## DS-34 Final report of the second phase
+
+Stream: Program. Waits for: DS-33.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-34.1** One report | The 17 points of section 12, with separate counts | · | – | · | – | – | – |
+| **DS-34.2** Whole library checked together | All streams joined, every test once more | · | · | · | · | · | – |

@@ -4,12 +4,13 @@ Ordered by the owner on 2026-12-24: the design system, the component library, it
 
 | File | What it holds |
 | --- | --- |
-| [backlog.md](backlog.md) | The phases DS-00 to DS-22 and the state of each task |
+| [backlog.md](backlog.md) | The phases DS-00 to DS-34 and the state of each task. DS-23 to DS-34 are the second part |
 | [study/v2/comparison/](../../study/v2/comparison/README.md) | All 172 entries beside six reference systems, with the gaps |
 | [study/v2/comparison.json](../../study/v2/comparison.json) | The same as data, with what each specification asks for |
 | [study/v2/grid.md](../../study/v2/grid.md) | The data grid, feature by feature |
 | [study/v2/capabilities.md](../../study/v2/capabilities.md) | What the same components can do elsewhere, and what we take |
 | [study/v2/recommended.md](../../study/v2/recommended.md) | Components beyond the 172, never counted with them |
+| [study/v2/additions.md](../../study/v2/additions.md) | The second inventory: the 18 of them that are being built, LZ-ADD-01 to 18 |
 
 The comparison names other products, so it stands with the research and not in `docs/`, where the check of our own names looks. People write `entries.mjs`, `outside.mjs`, `grid.mjs`, `links.mjs` and `references.json` there, and `backlog/` here. `pnpm design-system:docs` makes the rest, and `pnpm check:design-system` fails when a named file does not exist, when a counterpart is not in the package that was read, when a gap has no phase, or when a made file is old. The research in `study/v1/` stays as it was.
 

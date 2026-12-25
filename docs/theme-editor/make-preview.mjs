@@ -4,8 +4,8 @@ import path from 'node:path';
 
 const titles = { ar: ['rtl', 'كل المكونات'], en: ['ltr', 'All components'] };
 
-/** `out` is the folder of the site. */
-export const makePreview = out => {
+/** `out` is the folder of the site, `tags` are those of its styles and scripts. */
+export const makePreview = (out, tags) => {
   for (const [lang, [dir, title]] of Object.entries(titles)) {
     fs.mkdirSync(path.join(out, lang, 'stage'), { recursive: true });
     fs.writeFileSync(path.join(out, lang, 'stage/all-components.html'), `<!doctype html>
@@ -14,10 +14,9 @@ export const makePreview = out => {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>${title}</title>
-<link rel="stylesheet" href="../../assets/lozema-core.css">
-<link rel="stylesheet" href="../../assets/site.css">
+${tags}
 </head>
-<body><main class="te-everything" data-everything></main><noscript>JavaScript</noscript><script type="module" src="../../assets/site.js"></script></body>
+<body><main class="te-everything" data-everything></main><noscript>JavaScript</noscript></body>
 </html>
 `);
   }

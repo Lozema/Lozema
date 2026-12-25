@@ -107,7 +107,7 @@ export const playServer = (orders: readonly Order[], state: State): (() => void)
   return () => {
     window.fetch = real;
     ending.abort();
-    /* A list that goes takes its last question back, and that is reported a moment later. */
-    setTimeout(() => window.removeEventListener('unhandledrejection', hush), 0);
+    /* A list that goes takes its last question back. The browser reports that once the promises have settled, which can be a few tasks later. */
+    setTimeout(() => window.removeEventListener('unhandledrejection', hush), TAKES);
   };
 };

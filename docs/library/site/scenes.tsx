@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
 /* Examples of single states that the example of a component does not show. Which state each one stands for says states.mjs. */
 import * as L from '@lozema/react';
+import { showToast } from '@lozema/react';
 import * as Choices from '@lozema/react/advanced-choices';
 import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
@@ -18,7 +19,6 @@ import { useState } from 'react';
 import { pictures } from './data/pictures';
 import type { Sample } from './samples';
 
-const { showToast } = L;
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
 /** An answer that never comes, for what is shown while somebody waits. */
 const unanswered = () => new Promise<never>(() => {});

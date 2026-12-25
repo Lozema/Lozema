@@ -19,11 +19,13 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [209],
+      "pull_requests": [
+        209
+      ],
       "evidence": [
         "tests/browser/library.test.ts"
       ],
@@ -40,11 +42,13 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [209],
+      "pull_requests": [
+        209
+      ],
       "evidence": [
         "tests/browser/library-keys.test.ts"
       ],
@@ -61,11 +65,13 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [209],
+      "pull_requests": [
+        209
+      ],
       "evidence": [
         "tests/lib/order.mjs",
         "tests/browser/library-keys.test.ts"
@@ -83,11 +89,13 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [209],
+      "pull_requests": [
+        209
+      ],
       "evidence": [
         "tests/browser/library.test.ts",
         "tests/browser/library-keys.test.ts",

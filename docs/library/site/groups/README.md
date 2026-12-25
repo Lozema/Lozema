@@ -21,6 +21,7 @@ export const groups = [{
   parts: [{
     name: 'SideMenu', ar: 'القائمة الجانبية', en: 'Side menu', use: { ar: '…', en: '…' },
     ids: 'LZ-NAV-03', words: 'sidebar navigation', // found by the search
+    adds: ['LZ-ADD-01'], // instead of `covers`: an entry of the second inventory, study/v2/additions.mjs
     covers: ['LZ-NAV-03'], // only entries of the inventory whose own working example stands on this page
   }],
 }];
@@ -50,6 +51,8 @@ export const Markup: HtmlSample = {
 ```
 
 The code of an example with controls is better written by hand, in `code.mjs`. The code of any other React example is cut from this file, with the words of the page in place of `t()`. All other code stands in `code.mjs`.
+
+Every page has a script of its own with only the examples that it shows (`../entries.mjs`). Import what the examples need as you like: what the other pages of the folder use does not reach yours. Two rules keep it so. A sample file does nothing while it is only loaded, so its top level holds constants, functions and components. And what is heavy and seen only after a press comes with `import()`. `pnpm check:size` refuses a page over the limits of `tests/budgets/library.json`.
 
 Where an example shows a state, `data-shows="busy"` stands on the element around it, several with a space between them. The build lists them as `shows` in `pages.json` and leaves them out of the code. For marks that come from a script, name them in `shows` of `catalog.mjs`.
 

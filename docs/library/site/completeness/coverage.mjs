@@ -1,6 +1,7 @@
 /* Joins what the site contains with the inventory and with what the tests really use, and writes coverage.json. */
 import fs from 'node:fs';
 import path from 'node:path';
+import { withoutCounterpart } from '../../../../study/v2/additions.mjs';
 import { pageChecks } from '../../../../tests/lib/library-matrix.mjs';
 import { PICTURED } from '../../../../tests/visual/scenes.mjs';
 import { measure } from './measure.mjs';
@@ -28,11 +29,12 @@ const usedIn = root => {
 
 export function coverageOf(root, pages) {
   const used = usedIn(root);
-  const { measures, entries, unseen, notApplicable } = measure({
-    entries: JSON.parse(read(root, 'study/v2/comparison.json')),
-    pages: pages.map(page => ({ ...page, tested: page.tests.length > 0 && (used.tested(page.name) || opens(root, page)), pictures: used.pictures(page.name), themed: inAllThemes(root, page) })),
-    checks: pageChecks,
-    apart: noCounterpart,
-  });
-  return { start: JSON.parse(read(root, 'docs/library/site/completeness/start.json')), measures, entries, notApplicable, unseen: unseen.map(one => ({ ...one, why: reasonFor(one.page, one.property) })) };
+  const known = pages.map(page => ({ ...page, tested: page.tests.length > 0 && (used.tested(page.name) || opens(root, page)), pictures: used.pictures(page.name), themed: inAllThemes(root, page) }));
+  const isAdded = page => page.adds.length > 0;
+  const both = known.find(page => isAdded(page) && page.covers.length);
+  if (both) throw new Error(`${both.name} stands for an entry of both inventories. Give it \`adds\` or \`covers\``);
+  const { measures, entries, unseen, notApplicable } = measure({ entries: JSON.parse(read(root, 'study/v2/comparison.json')), pages: known.filter(page => !isAdded(page)), checks: pageChecks, apart: noCounterpart });
+  /* The second inventory is measured in the same way and never together with the first. */
+  const second = measure({ entries: JSON.parse(read(root, 'study/v2/additions.json')), pages: known.filter(isAdded).map(page => ({ ...page, covers: page.adds })), checks: pageChecks, apart: withoutCounterpart });
+  return { start: JSON.parse(read(root, 'docs/library/site/completeness/start.json')), measures, entries, notApplicable, additions: { measures: second.measures, entries: second.entries }, unseen: [...unseen, ...second.unseen].map(one => ({ ...one, why: reasonFor(one.page, one.property) })) };
 }
