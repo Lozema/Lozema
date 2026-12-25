@@ -9,7 +9,7 @@ export const makePreview = (out, tags) => {
   for (const [lang, [dir, title]] of Object.entries(titles)) {
     fs.mkdirSync(path.join(out, lang, 'stage'), { recursive: true });
     fs.writeFileSync(path.join(out, lang, 'stage/all-components.html'), `<!doctype html>
-<html lang="${lang}" dir="${dir}" data-lz-theme="haly">
+<html lang="${lang}" dir="${dir}" data-lz-theme="azure-accessible">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">

@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client';
 import type { Entry } from '../Audit/entries.ts';
 import { TONES, type Order } from '../Sales/Orders/orders.ts';
 import { CURRENCY, nameIn, STOCK_LOOK, type Product } from '../Sales/Products/products.ts';
+import { PageActions } from '../Shared/PageActions.tsx';
 import { ask, inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
 import { standardOf, type PartKey } from './board.ts';
 import { growth, ordersOf, PERIODS, readPeriod, type CategorySales, type PageData, type Period, type ProgressResponse, type SalesResponse } from './dashboard.ts';
@@ -220,12 +221,12 @@ function Dashboard() {
   const close = () => { setArranging(false); setTimeout(() => arrange.current?.focus()); };
   return (
     <>
-      <header className="host-record-head">
+      <header className="host-record-head lz-in-content">
         <h1>{text('Title')}</h1>
-        <div className="host-filter-ends">
+        <PageActions><div className="host-filter-ends">
           {hasSales || board.some(part => part.Key === 'categories' || part.Key === 'progress') ? <SegmentedControl<Period> label={text('Period')} value={period} onChange={choose} items={PERIODS.map(value => ({ value, text: PERIOD_TEXT[value] }))} /> : null}
           {isArranging ? null : <Button ref={arrange} icon="columns" onClick={() => setArranging(true)}>{text('Arrange')}</Button>}
-        </div>
+        </div></PageActions>
       </header>
       {hasArrived || isArranging ? null : <div className="host-arriving"><Skeleton shape="card" count={3} /></div>}
       {isArranging ? (

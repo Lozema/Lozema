@@ -21,10 +21,13 @@ namespace Lozema.Admin.Host;
 /// <param name="Icon">A name of <see cref="Lozema.AspNetCore.LozemaIcons"/>.</param>
 public sealed record MenuPage(LocalText? Section, LocalText Name, string Icon, string Address, string? Permission = null, string? Words = null);
 
+/// <summary>The main button of a page, which stands in the header on a wide screen. The page hands it over in <c>ViewData["MainAction"]</c> and keeps a copy with <c>lz-in-content</c> for narrow ones.</summary>
+public sealed record PageAction(string Address, string Icon, LocalText Name);
+
 /// <param name="Id">Empty for a page that is a section by itself, such as the dashboard.</param>
 public sealed record MenuSection(string Id, LocalText Name, string Icon, IReadOnlyList<MenuPage> Pages)
 {
-    /// <summary>Stands at the foot of the rail, below the arrows.</summary>
+    /// <summary>Stands at the foot of the rail, above the notices.</summary>
     public const string Settings = "settings";
     public bool IsPage => Id.Length == 0;
 }

@@ -43,7 +43,7 @@ Install the core and the React package in one command. One needs the other, and 
 They stand on the root element. Write them in the HTML, so that nothing jumps when the page opens.
 
 ```html
-<html lang="ar" dir="rtl" data-lz-theme="haly">
+<html lang="ar" dir="rtl" data-lz-theme="azure-accessible">
 ```
 
 For English write `lang="en" dir="ltr"`.

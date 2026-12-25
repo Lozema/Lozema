@@ -22,7 +22,7 @@ export const usage = {
   AppShell: {
     when: ['لكل صفحات لوحة الإدارة، مرة واحدة في القالب المشترك.', 'For all pages of the administration, once, in the shared layout.'],
     not: ['ليس لصفحة الدخول ولا للصفحات العامة. مثالها `SignInPattern`.', 'Not for the sign-in page or public pages. `SignInPattern` shows one.'],
-    anatomy: [['lz-skip', 'رابط التجاوز، أول ما في الصفحة.', 'The skip link, first on the page.'], ['lz-top', 'الشريط العلوي.', 'The header.'], ['lz-areas', 'شريط الأيقونات: أيقونة لكل قسم.', 'The rail: one icon for each section.'], ['lz-nav', 'صفحات القسم المختار.', 'The pages of the chosen section.'], ['lz-side-end', 'أسفل الشريط: زر طي القائمة، وتحته أيقونة الإعدادات.', 'The foot of the rail: the button that closes the menu, and below it the icon of the settings.'], ['lz-main', 'محتوى الصفحة.', 'The content of the page.']],
+    anatomy: [['lz-skip', 'رابط التجاوز، أول ما في الصفحة.', 'The skip link, first on the page.'], ['lz-top', 'الشريط العلوي.', 'The header.'], ['lz-areas', 'شريط الأيقونات: أيقونة لكل قسم.', 'The rail: one icon for each section.'], ['lz-nav', 'صفحات القسم المختار.', 'The pages of the chosen section.'], ['lz-side-end', 'أسفل الشريط: أيقونة الإعدادات.', 'The foot of the rail: the icon of the settings.'], ['lz-side-own', 'الإشعارات والحساب، آخر الشريط.', 'Notices and account, the end of the rail.'], ['lz-main', 'محتوى الصفحة.', 'The content of the page.']],
     keys: [['Tab', 'أول ضغطة تُظهر رابط التجاوز إلى المحتوى، ثم الشريط العلوي فالقائمة فالمحتوى.', 'The first press shows the link that skips to the content. Then come the header, the menu and the content.'], ['Enter Space', 'على زر القائمة يفتحها أو يغلقها، وعلى أيقونة قسم يعرض صفحاته.', 'On the button of the menu it opens or closes it, and on the icon of a section it shows its pages.'], ['Ctrl+K', 'يفتح البحث السريع. وعلى أجهزة آبل ⌘ K.', 'Opens the quick search. On Apple devices it is ⌘ K.'], ['Escape', 'يغلق الدرج أو القائمة المفتوحة.', 'Closes the drawer or an open list.']],
     reader: ['مناطق الصفحة معرّفة (شريط علوي وتنقّل ومحتوى)، والصفحة الحالية معلَّمة في القائمة.', 'The regions of the page are named (header, navigation, main), and the current page is marked in the menu.'],
     arabic: ['القائمة على اليمين، وتنعكس الأسهم، ويثبت الشعار ولا ينعكس.', 'The menu is on the right and arrows turn around. The logo stays as it is.'],
@@ -37,12 +37,12 @@ export const usage = {
   },
   HeaderBar: {
     when: ['في أعلى كل صفحة داخل `AppShell`، بالترتيب نفسه دائمًا.', 'At the top of every page inside `AppShell`, always in the same order.'],
-    not: ['ليس لإجراءات الصفحة نفسها، مثل الحفظ: مكانها `PageHeader`.', 'Not for the actions of a page, such as saving: those belong in `PageHeader`.'],
-    anatomy: [[['القائمة والرجوع', 'Menu, Back'], 'زر القائمة وسهم الرجوع.', 'The button of the menu and the back arrow.'], [['الشعار', 'Logo'], 'يعود إلى الصفحة الأولى. على الهاتف يظهر حرف L وحده.', 'Leads to the first page. On a phone only the letter L shows.'], ['lz-top-mid', 'البحث السريع.', 'The quick search.'], ['lz-top-end', 'اللغة والمظهر والإشعارات والحساب.', 'Language, theme, notices and account.']],
+    not: ['لا تكتب فيه عنوان الصفحة وأزرارها بيدك: يضعها `PageHeader` هنا على الشاشة العريضة.', 'Do not write the title and the buttons of a page into it: `PageHeader` puts them here on a wide screen.'],
+    anatomy: [[['القائمة والرجوع', 'Menu, Back'], 'زر القائمة وسهم الرجوع.', 'The button of the menu and the back arrow.'], ['lz-top-page', 'أيقونة الصفحة وعنوانها، أو رابط القائمة التي تتبعها.', 'The icon and the title of the page, or the link to the list that it belongs to.'], ['lz-top-mid', 'البحث السريع.', 'The quick search.'], ['lz-top-end', 'اللغة والمظهر، ثم أزرار الصفحة.', 'Language and theme, then the buttons of the page.']],
     keys: [tab, ['Enter Space', 'يضغط الزر.', 'Presses the button.'], ['Ctrl+K', 'يفتح البحث.', 'Opens the search.']],
     reader: ['منطقة رأس الصفحة، ولكل زر أيقونة اسم يُقرأ ويظهر عند المرور وعند التركيز.', 'The header region of the page. Each icon has a name that is read and shows on hover and on focus.'],
-    arabic: ['زر القائمة والشعار على اليمين، وينعكس سهم الرجوع ولا ينعكس الشعار.', 'The menu button and the logo are on the right. The back arrow turns around, the logo does not.'],
-    responsive: ['تحت 768 بكسل يصغر الشعار ويصير البحث أيقونة وتنتقل اللغة والمظهر إلى قائمة الحساب.', 'Under 768 pixels the logo shrinks, the search becomes an icon, and language and theme move into the list of the account.'],
+    arabic: ['سهم الرجوع وعنوان الصفحة على اليمين، وينعكس السهم.', 'The back arrow and the title are on the right, and the arrow turns around.'],
+    responsive: ['تحت 992 بكسل يعود العنوان إلى المحتوى، ويقف الشعار والإشعارات والحساب عند طرفي الشريط. وتحت 768 يصير البحث أيقونة وتنتقل اللغة والمظهر إلى قائمة الحساب.', 'Under 992 pixels the title goes back into the content, and logo, notices and account stand at the two ends of the header. Under 768 the search becomes an icon, and language and theme move into the list of the account.'],
     performance: ['لا يُحمَّل سكربت البحث إلا عند أول فتح له.', 'The script of the search loads only when it is first opened.'],
     right: [['عطّل سهم الرجوع حين لا توجد صفحة سابقة. الإطار يفعل ذلك وحده.', 'Turn the back arrow off when there is no page before. The frame does that by itself.']],
     wrong: [['لا تضف زرًا لكل ميزة جديدة: خمسة أزرار هي الحد قبل أن يضيق الهاتف.', 'Do not add a button for each new feature: five are the limit before a phone gets too narrow.']],
@@ -53,7 +53,7 @@ export const usage = {
   Sidebar: {
     when: ['للتنقل بين صفحات التطبيق كلها: أيقونة لكل قسم، وبجانبها صفحات القسم المختار وحده.', 'To move between all pages of the application: an icon for each section, and beside the icons the pages of the chosen one only.'],
     not: ['ليست للتنقل بين أجزاء سجل واحد: لها `Tabs`. ولا لشجرة بيانات: لها `TreeView`.', 'Not for the parts of one record: that is `Tabs`. Not for a tree of data: that is `TreeView`.'],
-    anatomy: [['data-lz-area', 'أيقونة القسم في الشريط.', 'The icon of a section in the rail.'], ['h2', 'اسم القسم، وتحته عدد صفحاته.', 'The name of the section, with the number of its pages below.'], ['data-lz-find-page', 'حقل يُبقي الصفحات التي تطابق ما كُتب، بالعربية أو الإنجليزية.', 'A field that keeps the pages that match, in Arabic or English.'], ['a', 'صفحة. أيقونتها تظهر في البحث السريع فقط.', 'A page. Its icon shows only in the quick search.'], ['lz-badge', 'عدد ينتظر القارئ، مثل الطلبات الجديدة.', 'A number that waits for the reader, such as new orders.'], ['aria-current', 'الصفحة المفتوحة الآن.', 'The page that is open now.']],
+    anatomy: [['data-lz-area', 'أيقونة القسم في الشريط.', 'The icon of a section in the rail.'], ['h2', 'اسم القسم، وتحته عدد صفحاته.', 'The name of the section, with the number of its pages below.'], ['data-lz-find-page', 'حقل يُبقي الصفحات التي تطابق ما كُتب، بالعربية أو الإنجليزية.', 'A field that keeps the pages that match, in Arabic or English.'], ['a', 'صفحة بأيقونتها.', 'A page with its icon.'], ['lz-badge', 'عدد ينتظر القارئ، مثل الطلبات الجديدة.', 'A number that waits for the reader, such as new orders.'], ['aria-current', 'الصفحة المفتوحة الآن.', 'The page that is open now.']],
     keys: [tab, link, ['Enter Space', 'على أيقونة قسم يعرض صفحاته، وعلى أيقونة القسم المعروض يطوي القائمة.', 'On the icon of a section it shows its pages. On the icon of the section that shows, it closes the menu.'], ['Escape', 'يمسح ما كُتب في حقل البحث.', 'Empties the field that finds a page.']],
     reader: ['لكل أيقونة اسم يُقرأ، ومعه أن صفحاتها ظاهرة أو مطوية. والصفحة الحالية تُقرأ «الصفحة الحالية».', 'Each icon has a name and says whether its pages show. The open page is read as the current page.'],
     arabic: ['الأيقونات على اليمين وصفحات القسم على يسارها. ويجد البحث السريع الصفحة باسمها في اللغتين.', 'The icons are on the right and the pages of the section to their left. The quick search finds a page by its name in either language.'],
@@ -68,7 +68,7 @@ export const usage = {
   IconRail: {
     when: ['حين يحتاج المحتوى إلى العرض، مثل جدول كثير الأعمدة، وعلى الشاشات بين 992 و1199 بكسل دائمًا.', 'When the content needs the width, such as a table with many columns, and always on screens from 992 to 1199 pixels.'],
     not: ['ليس بديلًا دائمًا عن الأسماء: يفتح القارئ الجديد القائمة كاملة أولًا.', 'No lasting replacement for the names: somebody new starts with the open menu.'],
-    anatomy: [['lz-areas', 'أيقونة لكل قسم.', 'An icon for each section.'], ['lz-tip', 'اسم القسم بجانب الأيقونة.', 'The name of a section beside its icon.'], ['lz-side-end', 'زر الفتح.', 'The button that opens it.']],
+    anatomy: [['lz-areas', 'أيقونة لكل قسم.', 'An icon for each section.'], ['lz-tip', 'اسم القسم بجانب الأيقونة.', 'The name of a section beside its icon.'], ['lz-side-own', 'الإشعارات والحساب في أسفله.', 'Notices and account at its foot.']],
     keys: [tab, link, ['Enter Space', 'على أيقونة قسم يفتح صفحاته.', 'On the icon of a section it opens its pages.']],
     reader: ['الأسماء باقية في الشيفرة وتُقرأ كما في القائمة المفتوحة.', 'The names stay in the code and are read as in the open menu.'],
     arabic: ['على اليمين، ويظهر الاسم على يسار الأيقونة.', 'On the right. A name shows to the left of its icon.'],
@@ -81,7 +81,7 @@ export const usage = {
     omit: { ...frame, changes },
   },
   MobileDrawer: {
-    when: ['تلقائيًا تحت 992 بكسل، ومن زر القائمة تحت 1200.', 'By itself below 992 pixels, and from the menu button below 1200.'],
+    when: ['من زر القائمة تحت 992 بكسل، ومن أيقونة القسم تحت 1200.', 'From the menu button below 992 pixels, and from the icon of a section below 1200.'],
     not: ['ليس لتفاصيل سجل: لها `SidePanel`.', 'Not for the details of a record: that is `SidePanel`.'],
     anatomy: [['lz-drawer', 'نافذة فوق الصفحة بطول الشاشة.', 'A dialog over the page, as high as the screen.'], ['lz-side', 'القائمة نفسها، تنتقل إليه ثم تعود.', 'The same menu. It moves in and out again.']],
     keys: [['Tab', 'يبقى داخل الدرج ما دام مفتوحًا.', 'Stays inside the drawer while it is open.'], link, ['Escape', 'يغلقه ويعيد التركيز إلى زر القائمة.', 'Closes it and gives the focus back to the menu button.']],

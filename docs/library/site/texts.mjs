@@ -31,7 +31,7 @@ export const texts = {
     ['لا يرسم شيئًا، فلا يتغير مع الشاشة.', 'It draws nothing, so nothing changes with the screen.'],
     ['مرّر المنطقة الزمنية التي حفظها المستخدم أو الشركة.', 'Pass the time zone that the person or the company has saved.'], ['لا تضع مزوّدين بلغتين مختلفتين في صفحة واحدة.', 'Do not put two providers with different languages on one page.'],
     ['يتطلب أن يكتب الخادم `lang` و`dir` على عنصر html بنفسه.', 'It relies on the server writing `lang` and `dir` on the html element.']),
-  AppShell: page([['.lz-top', 'الشريط العلوي: الشعار والبحث والإشعارات والحساب.', 'The header: logo, search, notices and account.'], ['.lz-side', 'القائمة الجانبية بمجموعاتها.', 'The side menu with its groups.'], ['.lz-main', 'محتوى الصفحة.', 'The content of the page.']],
+  AppShell: page([['.lz-top', 'الشريط العلوي: اسم الصفحة والبحث والأزرار.', 'The header: the name of the page, search and buttons.'], ['.lz-side', 'الشعار وأيقونات الأقسام والإشعارات والحساب، وبجانبها صفحات القسم.', 'The logo, the icons of the sections, notices and account, and beside them the pages of a section.'], ['.lz-main', 'محتوى الصفحة.', 'The content of the page.']],
     ['من 1200 بكسل قائمة كاملة، ومن 992 شريط أيقونات، وتحت ذلك درج يُفتح بزر.', 'From 1200 pixels the whole menu, from 992 a rail of icons, below that a drawer behind a button.'],
     ['دع الخادم يكتب حالة القائمة المحفوظة فلا تقفز الصفحة عند الفتح.', 'Let the server write the saved state of the menu, so that the page does not jump when it opens.'], ['لا تضع إطارًا داخل إطار.', 'Do not put a shell in a shell.'],
     ['إطار واحد لكل صفحة، والقائمة بمستويين.', 'One shell for each page, and two levels in the menu.']),

@@ -40,8 +40,8 @@ const nothing = () => {};
 /* ---------- basics ---------- */
 export const ThemeModes: Sample = ({ t }) => {
   /* What the device asks for. An application saves "as the device" and looks at this again when it changes. */
-  const device = matchMedia('(prefers-color-scheme: dark)').matches ? 'azure-dark' : 'haly';
-  const modes = [{ id: 'light', theme: 'haly', name: t('فاتح', 'Light') }, { id: 'dark', theme: 'azure-dark', name: t('داكن', 'Dark') }, { id: 'contrast', theme: 'contrast', name: t('تباين عالٍ', 'High contrast') }, { id: 'device', theme: device, name: t('كما في الجهاز', 'As the device') }];
+  const device = matchMedia('(prefers-color-scheme: dark)').matches ? 'azure-dark' : 'azure-accessible';
+  const modes = [{ id: 'light', theme: 'azure-accessible', name: t('فاتح', 'Light') }, { id: 'dark', theme: 'azure-dark', name: t('داكن', 'Dark') }, { id: 'contrast', theme: 'contrast', name: t('تباين عالٍ', 'High contrast') }, { id: 'device', theme: device, name: t('كما في الجهاز', 'As the device') }];
   return (
     <div className="lib-cards">
       {modes.map(({ id, theme, name }) => (

@@ -87,18 +87,20 @@ describe.runIf(isChromium).each(LANGUAGES)('%s', lang => {
 
 /* What opens on each page, beside everything that says so itself with aria-haspopup. The hint of a button (lz-tip) comes back with the
    focus and is not meant here. */
+/* On a wide screen the main button of a page stands in the header. */
+const ADD = ':is(main, .lz-top-actions) .lz-btn-main:visible';
 const OPENERS: { address: string; more?: string | RegExp }[] = [
-  { address: '/dashboard', more: 'header [popovertarget]:visible, header [aria-haspopup]:visible' },
+  { address: '/dashboard', more: '.lz-top [popovertarget]:visible, .lz-top [aria-haspopup]:visible, .lz-side-own [popovertarget]:visible' },
   { address: '/products', more: /^(استيراد منتجات|Import products)$/ },
   { address: '/products/{product}', more: /^(حذف|Delete)$/ },
   { address: '/orders' }, { address: '/orders?order={order}' }, { address: '/orders/new', more: '#Lines' },
-  { address: '/categories', more: 'main .lz-btn-main' },
+  { address: '/categories', more: ADD },
   { address: '/refunds' }, { address: '/stock-movements' },
-  { address: '/warehouses', more: 'main .lz-btn-main' },
+  { address: '/warehouses', more: ADD },
   { address: '/reports' },
-  { address: '/people', more: 'main .lz-btn-main' },
-  { address: '/invitations', more: 'main .lz-btn-main' },
-  { address: '/roles', more: 'main .lz-btn-main' },
+  { address: '/people', more: ADD },
+  { address: '/invitations', more: ADD },
+  { address: '/roles', more: ADD },
   { address: '/audit' },
   { address: '/audit/retention', more: /^(تعليق جديد|New hold)$/ },
 ];
@@ -111,7 +113,7 @@ describe.runIf(isChromium).each(LANGUAGES)('what opens, %s', lang => {
     const problems: string[] = [];
     const own = more === undefined ? [] : await (typeof more === 'string' ? page.locator(more) : page.getByRole('button', { name: more })).elementHandles();
     /* One row stands for the others, but each kind of button in it is tried. */
-    const all = [...own, ...await page.locator('main [aria-haspopup]:visible').elementHandles()];
+    const all = [...own, ...await page.locator(':is(main, .lz-top-actions) [aria-haspopup]:visible').elementHandles()];
     const met = new Set<string>();
     for (const opener of all) {
       const name = await (opener as ElementHandle<HTMLElement>).evaluate(node => {

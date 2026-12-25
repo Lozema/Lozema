@@ -145,16 +145,16 @@ test('motion is 120ms for colors and 200ms for overlays, and none for people who
   expect(await times('reduce')).toEqual(['0s', '0s']);
 });
 
-test('content starts 24px from the edge, 16px on a phone, and the side menu follows the language', async () => {
+test('content starts 24px from the edge, 16px on a phone, and the menus are as wide in both languages', async () => {
   const read = async (width: number, lang: 'ar' | 'en') => {
     const page = await open('<main></main>', lang, { viewport: { width, height: 800 } });
     const found = await page.evaluate(() => ['--lozema-page-gap', '--lozema-side-width'].map(n => getComputedStyle(document.documentElement).getPropertyValue(n)));
     await page.close();
     return found;
   };
-  expect(await read(1440, 'ar')).toEqual(['24px', '240px']);
-  expect(await read(768, 'en')).toEqual(['24px', '264px']);
-  expect(await read(390, 'ar')).toEqual(['16px', '240px']);
+  expect(await read(1440, 'ar')).toEqual(['24px', '366px']);
+  expect(await read(768, 'en')).toEqual(['24px', '366px']);
+  expect(await read(390, 'ar')).toEqual(['16px', '366px']);
 });
 
 test('three densities, and touch sizes by themselves on a touch screen unless compact is chosen', async () => {
@@ -234,10 +234,11 @@ test('quiet text on a chosen part turns darker in Haly White, and stays as it is
   await page.close();
 });
 
-test('the notification count has the official red in Haly Red, and the color of a danger button elsewhere', async () => {
-  const page = await open(['haly-red', 'haly', 'azure-classic'].map(theme => `<div data-lz-theme="${theme}"><b class="lz-count">3</b><i style="background:var(--lozema-danger-action-bg)">x</i></div>`).join(''));
-  const [red, ...others] = await page.$$eval('div', list => list.map(e => [...e.children].map(i => getComputedStyle(i).backgroundColor)));
+test('the notification count has the official red in Haly Red, the yellow of Haly Blue, and the color of a danger button elsewhere', async () => {
+  const page = await open(['haly-red', 'azure-accessible', 'haly', 'azure-classic'].map(theme => `<div data-lz-theme="${theme}"><b class="lz-count">3</b><i style="background:var(--lozema-danger-action-bg)">x</i></div>`).join(''));
+  const [red, blue, ...others] = await page.$$eval('div', list => list.map(e => [...e.children].map(i => getComputedStyle(i).backgroundColor)));
   expect(red).toEqual(['rgb(229, 36, 5)', 'rgb(179, 49, 31)']);
+  expect(blue).toEqual(['rgb(255, 194, 32)', 'rgb(215, 27, 34)']);
   for (const [count, danger] of others) expect(count).toBe(danger);
   await page.close();
 });

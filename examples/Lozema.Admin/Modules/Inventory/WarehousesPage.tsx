@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client';
 import { ListGrid } from '@lozema/bridge/list-grid';
 import { holdRows, type Held } from '@lozema/bridge/list-local';
 import { readInOrder, tellProblem } from '@lozema/bridge/list-parts';
+import { PageActions } from '../Shared/PageActions.tsx';
 import { drawn, inPage, reader } from '../Shared/page.tsx';
 import { name, nameOf, page, text, type Warehouse } from './warehouses.ts';
 
@@ -77,7 +78,7 @@ function WarehousesTop() {
     <>
       <FilterBar search={search} placeholder={text('WarehouseHint')} count={0} onSearch={find} onClear={() => find('')}
         result={search && counts ? stringFormat(text('WarehousesShown'), formatNumber(counts.shown, reader), formatNumber(counts.all, reader)) : undefined}
-        tools={page.MayEdit ? <Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('Add')}</Button> : undefined} />
+        tools={page.MayEdit ? <PageActions><Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('Add')}</Button></PageActions> : undefined} />
       {counts?.shown === 0 ? <EmptyState kind={search ? 'noResults' : 'noData'} /> : null}
       {opened === null ? null : <Suspense><WarehousePanel key={opened === 'new' ? 0 : opened.WarehouseId} one={opened === 'new' ? null : opened} onSaved={() => grid.refresh()} onClose={() => setOpened(null)} /></Suspense>}
       <Toasts />

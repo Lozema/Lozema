@@ -74,7 +74,7 @@ function ProductsTop() {
             <ListLook grid={grid} title={reader.language === 'en' ? 'EnglishName' : 'ArabicName'} />
             <ExportMenu service="Sales/Product/Export" request={() => grid.exportRequest()} grid={grid} {...(page.MayEdit || page.MayDelete ? { chosen: () => grid.chosen } : {})} />
             {page.ImportFields ? <Button onClick={() => setImporting(true)}><Icon name="upload" />{say('Site.Products.Import')}</Button> : null}
-            {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
+            {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main lz-in-content" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
           </>
         )}>
         <Field label={say('Db.Sales.Product.CategoryId')}><Select items={categories.map(one => ({ value: String(one.CategoryId), text: nameIn(reader.language, one) }))} value={filters.category} placeholder={say('Site.Products.AllCategories')} onChange={category => change({ category })} /></Field>

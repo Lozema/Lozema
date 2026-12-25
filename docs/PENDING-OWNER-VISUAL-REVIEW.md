@@ -372,6 +372,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** the Gantt chart keeps its time on a phone too and scrolls sideways, with narrower names.
 - **Pull request:** 228
 
+### 49. Details of the new frame and of the new Haly Blue
+
+![Dashboard](review/49-dashboard-en.png) ![A list](review/49-orders-ar.png) ![On a phone](review/49-phone-ar.png)
+
+- **Where:** after the next publishing, every page of https://staging.lozema.com
+- **Approved already, on 2026-12-25:** the layout with the wider side menu, the colors, Haly Blue as the default theme and the gray of the page, #F5F6F8. The questions are only about what the pictures did not show.
+- **Question:** is it right that the menus stay white under the blue header, that a phone keeps the logo and the person in its header, and that the third line of a chart is yellow, which is weak on white?
+- **Built meanwhile:** exactly that. The app menu and the header are 56 pixels, 48 on a phone. On a window below 1382 pixels the side menu gets narrower, so that a list keeps its last column. The two arrows at the foot of the app menu are gone, because the panel has a button of its own.
+- **Other way:** a darker yellow for lines only, and a blue app menu with `data-lz-header="menu"` and the tokens of the header.
+
 ## Decided
 
 No entry yet.

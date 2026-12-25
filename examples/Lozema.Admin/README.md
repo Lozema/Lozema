@@ -139,7 +139,7 @@ The layout writes the choices on the `html` element, and styles and scripts read
 
 ### The default theme
 
-`Appearance:DefaultTheme` in `appsettings.json` (or `Lozema_Appearance__DefaultTheme`) is the only setting that changes the default. It stays `haly` until the owner decides otherwise. After a restart everyone without a theme of their own sees the new one; whoever chose a theme keeps it, also someone who chose Haly Teal itself. Nothing is written to the database, so putting the old value back brings everything back. `DefaultThemeTests` proves both ways. An unknown theme stops the start.
+`Appearance:DefaultTheme` in `appsettings.json` (or `Lozema_Appearance__DefaultTheme`) is the only setting that changes the default. It is `azure-accessible`, Haly Blue, since the owner chose it on 2026-12-25. After a restart everyone without a theme of their own sees the new one; whoever chose a theme keeps it, also someone who chose Haly Teal itself. Nothing is written to the database, so putting the old value back brings everything back. `DefaultThemeTests` proves both ways. An unknown theme stops the start.
 
 ## Outgoing email
 

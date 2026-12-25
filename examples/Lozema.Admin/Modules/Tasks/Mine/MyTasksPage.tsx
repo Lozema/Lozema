@@ -3,6 +3,7 @@ import { Button, Callout, Checkbox, EmptyState, Icon, MenuButton, RowActions, Se
 import type { ServiceResponse } from '@serenity-is/corelib';
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { createRoot } from 'react-dom/client';
+import { PageActions } from '../../Shared/PageActions.tsx';
 import { ask, inPage, zone } from '../../Shared/page.tsx';
 import { dayItems, priorityItems, TaskDialogs, taskActions, taskMenu, type Asking, type TaskActions } from '../actions.tsx';
 import { isOpen, listTasks, may, newTask, onNewTask, page, periodOf, turnedStatus, type Period, type Task, type TaskListRequest } from '../client.ts';
@@ -176,7 +177,7 @@ function MyTasks() {
     <>
       <div className="task-tools">
         <div className="host-tabs"><SegmentedControl label={text('Views')} value={view} items={VIEWS.map(value => ({ value, text: text(value), count: counts[value] ? number(counts[value]) : undefined }))} onChange={value => { setAsked({ take: FIRST }); setChosen(new Set()); setDue(null); setAddress(value === 'Assigned' ? null : value); }} /></div>
-        {add}
+        <PageActions>{add}</PageActions>
       </div>
       {problem ? <Callout tone="danger" title={text('NotLoaded')} actions={<Button size="sm" onClick={load}>{text('Reload')}</Button>}>{problem}</Callout> : null}
       {due ? <div className="task-narrow"><h2>{text(DUES[due])}{found && tasks ? <> <span className="lz-num task-count">{number(found.total)}</span></> : null}</h2><Button size="sm" onClick={() => { setChosen(new Set()); setDue(null); }}>{text('AllAssigned')}</Button></div> : null}

@@ -156,12 +156,12 @@ export const startShell = (options: { search?: SearchOptions } = {}): (() => voi
     });
   };
   const setSide = (next: SideChoice) => {
-    /* The button in the menu goes with it, so the focus moves to the icon that opens it again. */
-    const isInside = side?.querySelector('.lz-nav')?.contains(document.activeElement);
+    const pressed = document.activeElement;
     app.dataset['lzSide'] = next;
     save('lozema-side', next);
     showState();
-    if (next === 'closed' && isInside) shownArea?.focus();
+    /* The button in the menu goes with it, and the one in the header when the menu comes. So the focus moves to the one that does the opposite. */
+    if (pressed && !pressed.checkVisibility()) (next === 'closed' ? shownArea : areaOf(shownArea)?.querySelector<HTMLElement>('[data-lz-toggle-side]'))?.focus();
     tell('lozema:side', next);
   };
   const toggleSide = (button: HTMLElement) => {
@@ -190,11 +190,16 @@ export const startShell = (options: { search?: SearchOptions } = {}): (() => voi
     showState();
   }, { signal });
 
-  /* ---------- lists of the header ---------- */
+  /* From the app menu lists and names open beside it. On a narrow screen its logo and the person stand in the header, where they open below. */
+  const narrow = matchMedia('(max-width: 991px)');
+  const whereFrom = (button: HTMLElement) => (button.closest('.lz-side') && !(narrow.matches && button.closest('.lz-shell')) ? 'inline-end' : 'block-end');
+
+  /* ---------- lists of the header and of the person ---------- */
   const listOf = (button: HTMLElement | null) => document.getElementById(button?.getAttribute('popovertarget') ?? '');
   const placeList = (button: HTMLElement) => {
     const list = listOf(button);
-    if (list?.matches(':popover-open')) place(list, button);
+    if (!list?.matches(':popover-open')) return;
+    place(list, button, whereFrom(button));
   };
   const placeLists = () => {
     for (const button of document.querySelectorAll<HTMLElement>('[popovertarget]')) placeList(button);
@@ -311,7 +316,7 @@ export const startShell = (options: { search?: SearchOptions } = {}): (() => voi
         tip.textContent = icon.getAttribute('aria-label') ?? words?.textContent ?? '';
         (icon.closest('dialog') ?? document.body).append(tip);
         tip.showPopover();
-        place(tip, icon, icon.closest('.lz-side') ? 'inline-end' : 'block-end');
+        place(tip, icon, whereFrom(icon));
       });
     } else if (closest(event, '.lz-tip')) clearTimeout(hiding);
     /* The pointer may cross the gap to the text. The keyboard goes on to the next control, which the text must not cover. */
@@ -337,7 +342,7 @@ export const startShell = (options: { search?: SearchOptions } = {}): (() => voi
   if (saved(THEME)) showTheme(savedTheme());
   showState();
   showBack();
-  const logo = document.querySelector('.lz-top .lz-logo');
+  const logo = document.querySelector('.lz-side .lz-logo');
   const stopLogo = logo ? startLogo(logo) : undefined;
   return () => {
     ending.abort();

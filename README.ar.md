@@ -45,7 +45,7 @@ npm install ./packages/lozema-core-0.1.0.tgz ./packages/lozema-react-0.1.0.tgz r
 
 <div dir="rtl">
 
-اكتب `<html lang="ar" dir="rtl" data-lz-theme="haly">`، أو `lang="en" dir="ltr"` للإنجليزية. ثم:
+اكتب `<html lang="ar" dir="rtl" data-lz-theme="azure-accessible">`، أو `lang="en" dir="ltr"` للإنجليزية. ثم:
 
 </div>
 

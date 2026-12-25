@@ -51,10 +51,10 @@ describe('token values', () => {
     await other.close();
   });
 
-  test('a page that names no theme shows Haly Teal', async () => {
+  test('a page that names no theme shows the default, Haly Blue', async () => {
     const other = await browser.newPage();
     await other.setContent(`<html lang="ar" dir="rtl"><head><style>${css}</style></head></html>`);
-    const now = await other.evaluate(list => Object.fromEntries(list.map(n => [`haly|ar|${n}`, getComputedStyle(document.documentElement).getPropertyValue(n).trim()])), names);
+    const now = await other.evaluate(list => Object.fromEntries(list.map(n => [`azure-accessible|ar|${n}`, getComputedStyle(document.documentElement).getPropertyValue(n).trim()])), names);
     expect(Object.keys(now).filter(k => !same(flat[k], now[k]))).toEqual([]);
     await other.close();
   });

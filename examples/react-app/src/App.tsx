@@ -14,7 +14,7 @@ import { products as first } from './products';
 /** Arabic and right to left at first, as index.html says. ThemeProvider writes the language and the theme on the root element, where every style reads them. */
 export function App() {
   const [language, setLanguage] = useState<Language>('ar');
-  const [theme, setTheme] = useState<Look>('haly');
+  const [theme, setTheme] = useState<Look>('azure-accessible');
   const [own, setOwn] = useState(false);
   const [products, setProducts] = useState(first);
   const t = (ar: string, en: string) => (language === 'ar' ? ar : en);

@@ -35,7 +35,7 @@ Copy the files from `artifacts/packages` into a folder `packages` of your applic
 npm install ./packages/lozema-core-0.1.0.tgz ./packages/lozema-react-0.1.0.tgz react react-dom
 ```
 
-Write `<html lang="ar" dir="rtl" data-lz-theme="haly">`, or `lang="en" dir="ltr"` for English. Then:
+Write `<html lang="ar" dir="rtl" data-lz-theme="azure-accessible">`, or `lang="en" dir="ltr"` for English. Then:
 
 ```tsx
 import '@lozema/core/styles.css';

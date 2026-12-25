@@ -59,7 +59,7 @@ try {
 
   const page = await ask('/account/sign-in');
   const html = await page.text();
-  check('the sign-in page is Arabic, right to left, in Haly Teal', page.status === 200 && /<html lang="ar" dir="rtl"[^>]*data-lz-theme="haly"/.test(html), `status ${page.status}`);
+  check('the sign-in page is Arabic, right to left, in Haly Blue', page.status === 200 && /<html lang="ar" dir="rtl"[^>]*data-lz-theme="azure-accessible"/.test(html), `status ${page.status}`);
   if (commit) check('the page shows the commit it was built from', html.includes(commit.slice(0, 12)), html.match(/<footer[\s\S]*?<\/footer>/)?.[0]);
   const style = await ask('/_content/Lozema/lozema-core.css');
   check('the shared design is delivered', style.status === 200 && (await style.text()).includes('--lozema-'), `status ${style.status}`);

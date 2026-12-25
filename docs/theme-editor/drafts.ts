@@ -19,7 +19,7 @@ const STEPS = 100;
 const TOGETHER = 700;
 const none = { back: [], forward: [] };
 
-export const freshDraft = (title: string, key: string): Draft => ({ key, title, id: 'my-theme', base: 'haly', changes: {} });
+export const freshDraft = (title: string, key: string): Draft => ({ key, title, id: 'my-theme', base: 'azure-accessible', changes: {} });
 export const currentOf = (desk: Desk): Draft => desk.drafts.find(draft => draft.key === desk.current) ?? desk.drafts[0]!;
 
 export function act(desk: Desk, step: Act): Desk {

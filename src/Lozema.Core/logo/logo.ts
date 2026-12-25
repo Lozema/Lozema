@@ -3,7 +3,7 @@ import { markFilm, wordFilm } from './film';
 /** Plays the owner's animation once and leaves the still logo. It does nothing for people who ask for less motion, or while it already plays. */
 export const playLogo = (logo: Element): void => {
   if (logo.querySelector('svg') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const film = matchMedia('(max-width: 1199px)').matches ? markFilm : wordFilm;
+  const film = logo.matches('.lz-logo-header') || matchMedia('(max-width: 1199px)').matches ? markFilm : wordFilm;
   logo.insertAdjacentHTML('beforeend', film.svg);
   const svg = logo.lastElementChild;
   setTimeout(() => svg?.remove(), film.milliseconds);

@@ -17,7 +17,7 @@ ${fields(lang)}
 );
 `,
     css: '.product-form {\n  display: grid;\n  gap: var(--lozema-field-gap);\n  padding: var(--lozema-space-4);\n}\n',
-    html: lang => `<html lang="${lang}" dir="${t(lang, 'rtl', 'ltr')}" data-lz-theme="haly" data-density="compact">\n`,
+    html: lang => `<html lang="${lang}" dir="${t(lang, 'rtl', 'ltr')}" data-lz-theme="azure-accessible" data-density="compact">\n`,
   },
   Elevation: {
     react: lang => `/* A part that stands on the page like a card. The look is in the CSS below. */
@@ -75,7 +75,7 @@ export const Example = () => (
   },
   ThemeProvider: {
     html: lang => `<!-- The whole page. The server writes the saved choice, so nothing flashes while the page loads. -->
-<html lang="${lang}" dir="${t(lang, 'rtl', 'ltr')}" data-lz-theme="haly" data-density="regular">
+<html lang="${lang}" dir="${t(lang, 'rtl', 'ltr')}" data-lz-theme="azure-accessible" data-density="regular">
 
 <!-- A part of a page with a theme and a language of its own -->
 <section class="lz-scope" data-lz-theme="azure-dark" lang="en" dir="ltr">Order 11077</section>

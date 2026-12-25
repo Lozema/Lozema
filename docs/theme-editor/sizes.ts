@@ -90,8 +90,8 @@ export const sizes: readonly Size[] = [
   }),
 
   ...length('parts', 40, 96, { 'header-height': ['ارتفاع الشريط العلوي', 'Height of the header'] }),
-  ...length('parts', 160, 420, { 'side-width': ['عرض القائمة الجانبية', 'Width of the side menu'] }, { per: 'language' }),
-  ...length('parts', 40, 96, { 'rail-width': ['عرض الشريط الجانبي', 'Width of the rail'] }),
+  ...length('parts', 160, 480, { 'side-width': ['عرض قائمة التطبيق مع القائمة الجانبية', 'Width of the app menu with the side menu'] }, { per: 'language' }),
+  ...length('parts', 40, 96, { 'rail-width': ['عرض قائمة التطبيق', 'Width of the app menu'] }),
   ...length('parts', 240, 480, { 'side-width-drawer': ['عرض القائمة في الهاتف', 'Width of the menu on a phone'] }),
   ...length('parts', 960, 2560, { 'page-width': ['أقصى عرض للصفحة', 'Largest width of the page'] }),
   ...length('parts', 280, 1200, { 'dialog-width': ['عرض النافذة', 'Width of a dialog'], 'sheet-width': ['عرض النافذة الصغيرة واللوحة', 'Width of a small dialog and a panel'] }),

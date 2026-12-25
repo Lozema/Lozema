@@ -2,6 +2,7 @@
 @model OrderPageModel
 @{
     ViewData["Title"] = OrderTexts.Title.ToString(Texts);
+    ViewData["MainAction"] = Model.MayEdit ? new PageAction("~/orders/new", "plus", OrderTexts.Add) : null;
 }
 @section Head {
   <partial name="_LozemaBridge" />
@@ -12,7 +13,7 @@
   <script type="module" src="~/pages/Sales/Orders/OrdersPage.js" asp-append-version="true"></script>
 }
 <div class="host-screen">
-  <header>
+  <header class="lz-in-content">
     <h1>@OrderTexts.Title.ToString(Texts)</h1>
     @if (Model.MayEdit)
     {

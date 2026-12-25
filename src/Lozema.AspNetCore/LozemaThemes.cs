@@ -8,11 +8,11 @@ namespace Lozema.AspNetCore;
 /// </summary>
 public static class LozemaThemes
 {
-    /// <summary>Haly Teal, the default of the design. An application may state another one in <see cref="LozemaThemeSettings"/>.</summary>
-    public const string Default = "haly";
+    /// <summary>Haly Blue, the default of the design. An application may state another one in <see cref="LozemaThemeSettings"/>.</summary>
+    public const string Default = "azure-accessible";
 
     public static IReadOnlyList<string> All { get; } =
-        ["haly", "haly-red", "lozema-white", "azure-accessible", "azure-classic", "azure-dark"];
+        ["azure-accessible", "haly", "haly-red", "lozema-white", "azure-classic", "azure-dark"];
 
     public static bool IsKnown(string? theme) => theme is not null && All.Contains(theme, StringComparer.Ordinal);
 
