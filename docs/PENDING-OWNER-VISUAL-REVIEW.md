@@ -324,6 +324,34 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Built meanwhile:** Arabic text fields were 0.4 pixels higher than the button or choice beside them, now they are the same. Heads of the pivot table, the map table and the tables below charts had the weight 700, all other tables 600; now all have 600. No value of a theme changed.
 - **Other way:** 700 for all heads. Then Latin figures in them come from another font.
 
+### 43. Columns held at the end of a list
+
+- **Where:** any list, the column button above it
+- **Question:** are two buttons for each column, one for each end, clear enough?
+- **Built meanwhile:** the pin became two buttons, "Pin to the start" and "Pin to the end", with the arrows that point to the first and the last place. They turn around with the language.
+- **Other way:** one button with a menu of the two ends. It is narrower and costs one press more.
+- **Pull request:** the one of the branch `feature/grid-phase-2`
+
+### 44. Numbers below the columns
+
+- **Where:** https://staging.lozema.com/orders, below the number of products and the total
+- **Question:** is a row of two lines, the name of the number above it, the right place for sum, average, smallest and largest?
+- **Built meanwhile:** the name is also the way to another number, and the choice is kept for the person. In one line the two did not fit most columns.
+- **Other way:** the sum alone in one line, as before, and the other numbers behind a button above the list.
+
+### 45. Latin or Arabic digits
+
+- **Where:** https://staging.lozema.com/account/appearance, the choice "Digits"
+- **Question:** should Arabic pages start with Latin digits, as now, or with Arabic ones?
+- **Built meanwhile:** Latin digits stay the default. Whoever chooses Arabic ones sees them in lists, sums, pagers, forms, charts and dates. Codes, order numbers, sentences with a fixed number such as "7 days", and exported files keep Latin digits.
+
+### 46. A page for the categories
+
+- **Where:** https://staging.lozema.com/categories, in the menu under Sales
+- **Question:** is a page of its own in the menu right for categories, or should they stand in the settings?
+- **Built meanwhile:** a tree in the section Sales, with a search that opens the branches of what it finds, the number of products of each category, and a panel to rename a category or move it below another one. New sample categories stand below two groups, "Office" and "Building", so that the levels can be seen.
+- **Other way:** the same tree among the settings. It keeps the menu shorter, and those who add products have farther to go.
+
 ## Decided
 
 No entry yet.

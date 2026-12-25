@@ -1,3 +1,4 @@
+import { homes } from './details.ts';
 import { DETAIL, isArabic, type Item, type List } from './framework.ts';
 
 /* The parts of the framework that this file uses. */
@@ -8,9 +9,12 @@ interface CardsGrid {
   getFormatterContext(row: number, cell: number): object;
   getFormatter(row: number, column: Column): (context: object) => Node | string | null;
   resizeCanvas(): void;
+  getFooterRowColumn(id: string): HTMLElement | null;
+  getOptions(): { showFooterRow?: boolean };
   readonly onColumnsReordered: { subscribe(handler: () => void): void };
 }
 interface CardsView {
+  getIdPropertyName(): string;
   getLength(): number;
   getItem(row: number): Item & { collapsed?: number | boolean; groupingKey?: string } | undefined;
   collapseGroup(key: string): void;
@@ -40,7 +44,7 @@ export interface RowCards {
 
 /**
  * The rows of a list as cards, on any screen. They are the same rows: search, filters, order, pages and chosen rows stay as they are, and a card shows
- * the columns that the table shows. The column of the first field is the heading of the card, or the one named in `title`. Buttons of the row stand beside it.
+ * the columns that the table shows. What is open below a row stands in its card, and the totals of the footer after the last card. The column of the first field is the heading of the card, or the one named in `title`. Buttons of the row stand beside it.
  */
 export function cardsOf(list: List, { title, selection }: { title?: string; selection?: unknown } = {}): RowCards {
   const [grid, view, chosen] = [list.slickGrid as CardsGrid, list.view as CardsView, selection as Selection | undefined];
@@ -75,6 +79,7 @@ export function cardsOf(list: List, { title, selection }: { title?: string; sele
       line.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') turn(event); });
       return line;
     }
+    line.dataset['key'] = String(item[view.getIdPropertyName()]);
     const head = document.createElement('div');
     const name = content(columns[0]!);
     head.append(name);
@@ -102,6 +107,31 @@ export function cardsOf(list: List, { title, selection }: { title?: string; sele
     return line;
   };
 
+  /** The numbers below the columns, as the last thing after the cards. The footer of the table keeps them. */
+  const totals = (columns: [Column, number][]): HTMLElement | null => {
+    const line = document.createElement('li');
+    line.className = 'lz-row-cards-group lz-row-cards-totals';
+    for (const [{ id, name }] of columns) {
+      const cell = grid.getFooterRowColumn(id)?.cloneNode(true) as HTMLElement | undefined;
+      const label = cell?.querySelector('.lz-total-name');
+      if (label) {
+        const head = document.createElement('div');
+        head.append(label);
+        line.prepend(head);
+      }
+      if (!cell?.textContent.trim()) continue;
+      const part = document.createElement('div');
+      const about = document.createElement('span');
+      about.className = 'lz-muted';
+      about.textContent = name ?? '';
+      const value = document.createElement('div');
+      value.append(...cell.childNodes);
+      part.append(about, value);
+      line.append(part);
+    }
+    return line.childElementCount > 1 ? line : null;
+  };
+
   const FOCUS = 'a, button, input, [role="button"]';
   const draw = () => {
     if (!isOn) return;
@@ -122,6 +152,9 @@ export function cardsOf(list: List, { title, selection }: { title?: string; sele
       nothing.textContent = w.empty;
       place.append(nothing);
     }
+    const below = grid.getOptions().showFooterRow && totals(columns);
+    if (below) place.append(below);
+    homes.get(grid)?.(key => [...place.children].find(line => (line as HTMLElement).dataset['key'] === key) as HTMLElement | undefined);
     /* Without a box or a button in it the list itself takes the focus, so that the keys scroll it. */
     if (place.querySelector(FOCUS)) place.removeAttribute('tabindex');
     else place.tabIndex = 0;
@@ -138,14 +171,20 @@ export function cardsOf(list: List, { title, selection }: { title?: string; sele
   view.onRowsChanged.subscribe(drawSoon);
   grid.onColumnsReordered.subscribe(drawSoon);
   container.after(place);
+  /* The totals come after the rows, and change without them. */
+  const footer = new MutationObserver(drawSoon);
   return {
     draw,
     show(next) {
       isOn = next;
       place.hidden = !next;
       container.hidden = next;
-      if (next) draw();
-      else {
+      footer.disconnect();
+      if (next) {
+        for (const row of container.querySelectorAll('.slick-footerrow')) footer.observe(row, { childList: true, subtree: true });
+        draw();
+      } else {
+        homes.get(grid)?.(null);
         place.replaceChildren();
         grid.resizeCanvas();
       }

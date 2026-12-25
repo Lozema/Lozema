@@ -1,43 +1,117 @@
 # How many rows the lists carry
 
-Measured on 2026-12-24 with the lists of the component library (`DataGrid`, `GridCards`, `LongGrid`): Chromium without a window, 1280 x 900, a cloud machine with four cores that did other work at the same time. Each number is the middle one of three runs. Run it again after a change to the lists:
+Measured on 2026-12-25 in Chromium without a window, on a cloud machine with four cores. Each number is the middle one of three runs. Rows from a server and rows that the page holds are measured apart, because they fail in different ways.
+
+- **Desktop** is 1280 x 900.
+- **Phone** is a window of 390 x 844 whose processor is made four times slower. That plays a phone of the middle class; it is no phone. No real device was measured.
+
+## In short
+
+| Records | From a server | All of them in the page |
+| --- | --- | --- |
+| 10,000 | Quick on both screens | Quick on both screens |
+| 100,000 | Quick on both screens | Good on a desktop. On a phone a sort takes 0.7 seconds and the first search 1.9 |
+| 500,000 | Quick on both screens | A desktop waits 1.3 seconds for a sort and 2.5 for the first search. Not for phones: 5 and 8 seconds |
+| 1,000,000 | Quick. A word that fits very many records takes half a second, on a phone 0.9 | It works, but a desktop waits 2.7 and 4.7 seconds, a phone 10 and 17, and the page stands still meanwhile |
+
+So a list asks its server from a few thousand records on. Local data is for what is small by nature, such as warehouses and categories.
+
+## Records from a real server
+
+The products page of the application, with its own service and PostgreSQL on the same machine, so without the way through a network. A person waits the first number, in milliseconds: from the press until the new rows stand there, which includes the moment that the search waits for the next letter. In brackets is the part of the server and the database.
+
+```sh
+node tests/budgets/grid-server-limits.mjs
+```
+
+The top of that file says what it needs. It writes up to a million products into a database made for it, and refuses every other one.
+
+Desktop:
+
+| Action | 10,000 | 100,000 | 500,000 | 1,000,000 |
+| --- | --- | --- | --- | --- |
+| Opening the page | 221 (9) | 208 (14) | 241 (27) | 229 (34) |
+| By price | 96 (10) | 96 (13) | 110 (29) | 141 (36) |
+| By name | 109 (10) | 100 (15) | 111 (24) | 121 (32) |
+| By stock | 114 (12) | 95 (14) | 120 (29) | 118 (32) |
+| Searching a word that one of eight has | 239 (13) | 212 (28) | 390 (143) | 457 (270) |
+| Searching one code | 207 (11) | 188 (9) | 192 (14) | 190 (12) |
+| A filter that one of five fits | 218 (14) | 210 (23) | 276 (51) | 413 (187) |
+| The last page | 127 (10) | 136 (24) | 236 (78) | 316 (181) |
+
+Phone:
+
+| Action | 10,000 | 100,000 | 500,000 | 1,000,000 |
+| --- | --- | --- | --- | --- |
+| Opening the page | 706 (11) | 580 (13) | 682 (30) | 583 (39) |
+| Searching a word that one of eight has | 637 (12) | 596 (27) | 865 (135) | 899 (267) |
+| Searching one code | 634 (9) | 588 (11) | 726 (16) | 627 (14) |
+| A filter that one of five fits | 617 (12) | 575 (25) | 686 (64) | 787 (211) |
+| The last page | 205 (9) | 235 (24) | 305 (68) | 418 (183) |
+
+- The page holds 100 rows at most, so its memory does not grow with the records.
+- The last page is slower than the first: the database passes over all records before it. The same holds for a word that very many records have, because they are counted.
+- One person asked at a time. How many people a server carries is another question, and was not measured here.
+
+## All records in the page
+
+The lists of the component library (`DataGrid` with local data): every row is in the page, without pages. Making and loading the records is not in these numbers; a million of them would be hundreds of megabytes to send.
 
 ```sh
 node build/build.mjs && node tests/budgets/grid-limits.mjs
 ```
 
-| Data | Rows | Sort, ms | Search, ms | Scroll, ms per frame | Longest frame, ms | Elements | Memory, MB |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| server | 200 | 281.8 | 532.3 | 17.7 | 28.1 | 481 | 7.2 |
-| server | 10000 | 295.8 | 567.4 | 17.1 | 28.5 | 481 | 9.9 |
-| server | 100000 | 366.9 | 976.2 | 17 | 25.3 | 481 | 27.8 |
-| local | 200 | 9.5 | 287.4 | 19.3 | 25.6 | 485 | 7.1 |
-| local | 10000 | 23.2 | 327.9 | 23.4 | 27.3 | 835 | 9.8 |
-| local | 100000 | 198.2 | 842.9 | 22.7 | 32 | 835 | 27.5 |
-| cards | 200 | - | - | 16.9 | 17.2 | 3225 | 6.4 |
-| endless | 100000 | 411.2 | 1048.4 | 20 | 37.5 | 706 | 27.5 |
+Desktop:
 
-How to read it:
+| Rows | Sort, ms | First search, ms | Next search, ms | Scroll, ms per frame | Longest frame, ms | Memory, MB |
+| --- | --- | --- | --- | --- | --- | --- |
+| 200 | 7 | 285 | 269 | 16.9 | 19.7 | 8 |
+| 10,000 | 29 | 312 | 273 | 19.8 | 22.7 | 10 |
+| 100,000 | 178 | 695 | 276 | 19.5 | 22.9 | 26 |
+| 500,000 | 1,269 | 2,502 | 300 | 22.4 | 25 | 100 |
+| 1,000,000 | 2,707 | 4,682 | 344 | 24.6 | 40.3 | 191 |
 
-- **server**: 100 rows of a page come from a server that is played in the page. It waits 250 ms before each answer, and that wait is in the numbers. The orders of the played server lie in the memory of the page too, so its memory grows with them. With a real server it does not.
-- **local**: every row is in the page at once, without pages.
-- **cards**: 100 cards of one page.
-- **endless**: 100,000 results, of which 200 at a time are loaded while scrolling.
-- **Search** starts with the last letter. The bar waits a moment for the next letter before it asks.
-- **Scroll** is the time between two pictures that 95 of 100 stay below, at 240 pixels for each picture. 16.7 ms is the least on this screen.
+Phone:
+
+| Rows | Sort, ms | First search, ms | Next search, ms | Scroll, ms per frame | Longest frame, ms | Memory, MB |
+| --- | --- | --- | --- | --- | --- | --- |
+| 200 | 24 | 341 | 294 | 55.6 | 57.8 | 8 |
+| 10,000 | 100 | 470 | 299 | 37 | 43.8 | 10 |
+| 100,000 | 736 | 1,930 | 380 | 37.5 | 44.1 | 26 |
+| 500,000 | 4,693 | 8,055 | 554 | 35.7 | 59.8 | 100 |
+| 1,000,000 | 10,249 | 16,972 | 509 | 40.2 | 68.1 | 192 |
+
+- **Search** starts with the last letter, and 250 ms of it is the wait for the next one. The first search reads the text of every record once, later ones use that again.
+- **Scroll** is the time between two pictures that 95 of 100 stay below, at 240 pixels for each picture. 16.7 ms is the least on this screen. It hardly grows with the rows, because only those in sight are in the page (about 850 elements on a desktop, 370 on a phone).
+- **The last row was reached in every run.** Browsers limit the height of a page, and the framework goes over that limit in steps.
 - **Memory** is what the whole page of the example uses after cleaning up.
+- Sorting and the first search happen in one piece: until they end the page does not answer.
+
+## Cards, and loading while scrolling
+
+The server of these two is played in the page and waits 250 ms before each answer, which is in the numbers.
+
+| List | Rows | Sort, ms | First search, ms | Next search, ms | Scroll, ms per frame | Longest frame, ms | Memory, MB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| cards, desktop | 200 | - | - | - | 16.9 | 17 | 7 |
+| endless, desktop | 100,000 | 300 | 950 | 542 | 18 | 29.8 | 28 |
+| endless, phone | 100,000 | 370 | 2,281 | 634 | 30.7 | 68.1 | 28 |
+
+- **cards**: 100 cards of one page, all of them drawn (3,236 elements).
+- **endless**: 100,000 results, of which 200 at a time are loaded.
 
 ## What follows
 
 | Rows | Advice |
 | --- | --- |
 | up to 100 | `SimpleTable`, or `DataGrid` when columns are arranged or many rows are chosen |
-| up to about 10,000 | `DataGrid` with local data is quick in every measured action |
-| more | Pages from the server. Local data with 100,000 rows still works, but a search takes most of a second, and loading the rows in the first place is not in these numbers |
+| up to about 10,000 | `DataGrid` with local data (`@lozema/bridge/list-local`) is quick in every measured action, also on the played phone |
+| up to about 100,000 | Local data still works on a desktop. On phones ask the server |
+| more | Pages from the server |
 | cards | At most a page of 100: every card is drawn |
 
 ## Not measured
 
-- More than 100,000 rows. Browsers limit the height of a page, and the framework answers that in steps, which was not looked at here.
-- Phones and slow computers, Firefox and WebKit.
-- The time that a real server and database take: see `tests/app` and the list service tests for 200,000 rows.
+- Real phones and tablets, and slow desktop computers. The numbers of the played phone were taken just before the last small change of the lists; the desktop ones after it, and it made no difference there.
+- Firefox and Safari's engine. The tests of the lists run there, their speed was not taken.
+- The way through a network, and many people at once.

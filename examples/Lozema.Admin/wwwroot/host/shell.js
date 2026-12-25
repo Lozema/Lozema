@@ -39,7 +39,7 @@ document.addEventListener('host:choose', ({ detail }) => save(detail));
 /* ---------- notices ---------- */
 document.addEventListener('lozema:notice', ({ detail }) => send('Notices/Notice/Read', { NoticeId: Number(detail) }));
 document.addEventListener('lozema:notices', () => send('Notices/Notice/Read', {}));
-const reader = { language: document.documentElement.lang };
+const reader = { language: document.documentElement.lang, digits: document.documentElement.dataset.digits };
 const showTimes = place => { for (const time of place.querySelectorAll('time[data-ago]')) time.textContent = formatAgo(new Date(time.dateTime), new Date(), reader); };
 showTimes(document);
 const bell = document.getElementById('shell-notices');

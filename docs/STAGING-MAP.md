@@ -19,6 +19,7 @@ The component library and the theme editor stand beside the application, behind 
 | New product | [/products/new](https://staging.lozema.com/products/new) | Edit and price | Errors, saving, both layouts |
 | Product | [/products/1](https://staging.lozema.com/products/1) | `Products:Edit` | Tabbed and Classic layout, pictures, stock, history |
 | Picture of a product | /products/{product}/pictures/{picture} | `Products:View` | A file, opened by the product page |
+| Categories | [/categories](https://staging.lozema.com/categories) | `Products:View` | A tree that is searched and sorted in the page, moving a category with those below it |
 | Orders | [/orders](https://staging.lozema.com/orders) | `Orders:View` | Status tabs, groups, sum, unfolding a row |
 | Order | [/orders/10241](https://staging.lozema.com/orders/10241) | `Orders:View` | Reserving, shipping, cancelling and returning, also in parts |
 | Messages to the customer of an order | [/orders/10241/messages](https://staging.lozema.com/orders/10241/messages) | `Orders:View` | Email and language of the customer, each letter and its state. On staging every letter is held back |

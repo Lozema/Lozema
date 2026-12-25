@@ -19,7 +19,7 @@ for (const [name, form] of forms) {
   form.addEventListener('change', () => {
     waiting.add(name);
     form.querySelector('[role="status"]').textContent = '';
-    if (name === 'GridDensity' || name === 'RecordLayout') {
+    if (name === 'GridDensity' || name === 'RecordLayout' || name === 'Digits') {
       document.documentElement.dataset[name[0].toLowerCase() + name.slice(1)] = chosen(name);
       document.dispatchEvent(new CustomEvent('host:choose', { detail: { [name]: chosen(name) } }));
     } else {

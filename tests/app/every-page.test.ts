@@ -92,6 +92,7 @@ const OPENERS: { address: string; more?: string | RegExp }[] = [
   { address: '/products', more: /^(استيراد منتجات|Import products)$/ },
   { address: '/products/{product}', more: /^(حذف|Delete)$/ },
   { address: '/orders' }, { address: '/orders?order={order}' }, { address: '/orders/new', more: '#Lines' },
+  { address: '/categories', more: 'main .lz-btn-main' },
   { address: '/refunds' }, { address: '/stock-movements' },
   { address: '/warehouses', more: 'main .lz-btn-main' },
   { address: '/reports' },

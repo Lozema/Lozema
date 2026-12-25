@@ -14,19 +14,23 @@ public sealed class PreferenceChoices
     public string? GridDensity { get; set; }
     public string? RecordLayout { get; set; }
     public bool? MenuCollapsed { get; set; }
+    /// <summary>Latin digits or Arabic ones, in Arabic. English always shows Latin digits.</summary>
+    public string? Digits { get; set; }
 }
 
 /// <summary>What the page shows: the choice, or the default where there is none.</summary>
-public sealed record Appearance(string Theme, bool DarkWithDevice, bool HighContrast, string GridDensity, string RecordLayout, bool MenuCollapsed)
+public sealed record Appearance(string Theme, bool DarkWithDevice, bool HighContrast, string GridDensity, string RecordLayout, bool MenuCollapsed, string Digits)
 {
     public const string Compact = "compact";
     public const string Comfortable = "comfortable";
     public const string Tabbed = "tabbed";
     public const string Classic = "classic";
+    public const string LatinDigits = "latn";
+    public const string ArabicDigits = "arab";
     private const string ContrastTheme = "contrast";
 
     /// <summary>What a person without any choice sees. The theme comes from the setting <c>Appearance:DefaultTheme</c>.</summary>
-    public static Appearance DefaultWith(string theme) => new(theme, false, false, Compact, Tabbed, false);
+    public static Appearance DefaultWith(string theme) => new(theme, false, false, Compact, Tabbed, false, LatinDigits);
 
     /// <summary>The value of data-lz-theme. The page itself turns to the dark theme when the device is dark.</summary>
     public string ShownTheme => HighContrast ? ContrastTheme : Theme;
@@ -39,7 +43,8 @@ public sealed record Appearance(string Theme, bool DarkWithDevice, bool HighCont
         chosen.HighContrast ?? HighContrast,
         chosen.GridDensity ?? GridDensity,
         chosen.RecordLayout ?? RecordLayout,
-        chosen.MenuCollapsed ?? MenuCollapsed);
+        chosen.MenuCollapsed ?? MenuCollapsed,
+        chosen.Digits ?? Digits);
 }
 
 /// <summary>
@@ -54,7 +59,7 @@ public sealed class Preferences(ISqlConnections connections, IOptions<LozemaThem
     public Appearance ShownTo(System.Security.Claims.ClaimsPrincipal person) => Defaults.With(Find(person));
 
     public static readonly string[] Names = [nameof(PreferenceChoices.Theme), nameof(PreferenceChoices.DarkWithDevice), nameof(PreferenceChoices.HighContrast),
-        nameof(PreferenceChoices.GridDensity), nameof(PreferenceChoices.RecordLayout), nameof(PreferenceChoices.MenuCollapsed)];
+        nameof(PreferenceChoices.GridDensity), nameof(PreferenceChoices.RecordLayout), nameof(PreferenceChoices.MenuCollapsed), nameof(PreferenceChoices.Digits)];
 
     public PreferenceChoices? Find(System.Security.Claims.ClaimsPrincipal person)
     {
@@ -62,7 +67,7 @@ public sealed class Preferences(ISqlConnections connections, IOptions<LozemaThem
             return null;
         using var connection = connections.NewByKey("Default");
         return connection.Query<PreferenceChoices>("""
-            SELECT "Theme", "DarkWithDevice", "HighContrast", "GridDensity", "RecordLayout", "MenuCollapsed" FROM "Preferences" WHERE "UserId" = @userId
+            SELECT "Theme", "DarkWithDevice", "HighContrast", "GridDensity", "RecordLayout", "MenuCollapsed", "Digits" FROM "Preferences" WHERE "UserId" = @userId
             """, new { userId }).FirstOrDefault();
     }
 
@@ -78,6 +83,8 @@ public sealed class Preferences(ISqlConnections connections, IOptions<LozemaThem
             throw Unknown(nameof(chosen.GridDensity));
         if (chosen.RecordLayout is not (null or Appearance.Tabbed or Appearance.Classic))
             throw Unknown(nameof(chosen.RecordLayout));
+        if (chosen.Digits is not (null or Appearance.LatinDigits or Appearance.ArabicDigits))
+            throw Unknown(nameof(chosen.Digits));
         if (reset.FirstOrDefault(name => !Names.Contains(name, StringComparer.Ordinal)) is not null)
             throw Unknown("Reset");
 
@@ -89,6 +96,7 @@ public sealed class Preferences(ISqlConnections connections, IOptions<LozemaThem
             [nameof(chosen.GridDensity)] = chosen.GridDensity,
             [nameof(chosen.RecordLayout)] = chosen.RecordLayout,
             [nameof(chosen.MenuCollapsed)] = chosen.MenuCollapsed,
+            [nameof(chosen.Digits)] = chosen.Digits,
         };
         // The names are those of this class and never come from the request.
         var written = Names.Where(name => values[name] is not null || reset.Contains(name)).ToList();
@@ -99,7 +107,7 @@ public sealed class Preferences(ISqlConnections connections, IOptions<LozemaThem
             INSERT INTO "Preferences" ("UserId", {string.Join(", ", written.Select(name => $"\"{name}\""))})
             VALUES (@userId, {string.Join(", ", written.Select(name => values[name] is null ? "NULL" : "@" + name))})
             ON CONFLICT ("UserId") DO UPDATE SET {string.Join(", ", written.Select(name => $"\"{name}\" = excluded.\"{name}\""))}
-            """, new { userId, chosen.Theme, chosen.DarkWithDevice, chosen.HighContrast, chosen.GridDensity, chosen.RecordLayout, chosen.MenuCollapsed });
+            """, new { userId, chosen.Theme, chosen.DarkWithDevice, chosen.HighContrast, chosen.GridDensity, chosen.RecordLayout, chosen.MenuCollapsed, chosen.Digits });
     }
 
     private static int? IdOf(System.Security.Claims.ClaimsPrincipal person) => int.TryParse(person.GetIdentifier(), CultureInfo.InvariantCulture, out var id) ? id : null;

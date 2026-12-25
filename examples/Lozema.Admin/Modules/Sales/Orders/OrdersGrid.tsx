@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge } from '@lozema/react';
-import { resolveUrl, serviceCall, stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
+import { resolveUrl, stringFormat, type ListResponse } from '@serenity-is/corelib';
 import type { Column, GridOptions, ItemMetadata } from '@serenity-is/sleekgrid';
 import { ListGrid, type ListLayout } from '@lozema/bridge/list-grid';
 import type { OpenRows } from '@lozema/bridge/list-parts';
@@ -68,17 +68,16 @@ export class OrdersGrid extends ListGrid<Order, Filters, Options> {
     return this.fit((this.isNarrow ? columns.filter(({ field }) => NARROW.includes(field!)) : columns).map(column => ({ ...column, sortable: true })));
   }
 
-  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), showFooterRow: true }; }
+  protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), showFooterRow: true, footerRowHeight: 48 }; }
 
   protected override afterInit() {
     super.afterInit();
-    void import('@lozema/bridge/list-parts').then(({ openRows, showTotals, withTotals }) => {
+    /* What all orders of the list come to, not only those of this page. */
+    void import('./orderTotals.tsx').then(({ showOrderTotals }) => {
+      this.sumAgain = showOrderTotals(this, () => this.toRequest(this.options.filters));
+    });
+    void import('@lozema/bridge/list-parts').then(({ openRows, withTotals }) => {
       this.withTotals = withTotals;
-      /* What all orders of the list come to, not only those of this page. */
-      this.sumAgain = showTotals(this, {
-        label: say('Site.Orders.AllResults'), columns: { Total: sum => drawn(money(sum)) },
-        read: async () => ({ Total: (await serviceCall<ServiceResponse & { Total: number }>({ service: 'Sales/Order/Sum', request: this.toRequest(this.options.filters), errorMode: 'none' })).Total }),
-      });
       this.lines = openRows<Order>(this, {
         name: order => String(order.OrderId),
         label: order => stringFormat(say('Site.Orders.ShowLines'), order.OrderId),

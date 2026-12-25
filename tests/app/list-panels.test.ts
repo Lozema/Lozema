@@ -33,6 +33,45 @@ describe.each(LANGUAGES)('%s', lang => {
   const w = W[lang];
   const person = `panels-${lang}` as Person;
 
+  test('orders: the number below a column is chosen by the person, comes from the server and is there on the next visit', async () => {
+    const page = await open(browser, person, '/orders');
+    const errors = errorsOf(page);
+    await ready(page);
+    const choice = page.getByRole('combobox', { name: lang === 'ar' ? 'الرقم أسفل عمود الإجمالي' : 'Number below Total' });
+    await choice.waitFor();
+    /* With the table each part of it comes into sight by itself, a moment apart in Safari. A number that is there and not in sight yet reads as empty. */
+    const number = async (key: string) => {
+      await choice.selectOption(key);
+      const shown = page.locator('.slick-footerrow-column').filter({ has: choice }).locator('strong');
+      await shown.waitFor();
+      return Number((await shown.innerText()).replaceAll(/[^\d.]/g, '').replace(/\.$/, ''));
+    };
+    /* Other files sell while this one runs, and the page may ask for the numbers more than once: what is shown has to be the last answer of the server.
+       The page is left first, so no answer to the page before is counted. */
+    await page.goto('about:blank');
+    const answers: Record<string, number>[] = [];
+    page.on('response', response => { if (response.url().endsWith('/Sales/Order/Sum')) void response.json().then((sum: Record<string, number>) => answers.push(sum), () => {}); });
+    await page.goto('/orders');
+    await choice.waitFor();
+    await expect.poll(() => answers.length).toBeGreaterThan(0);
+    /* The largest distance between the numbers shown and the last ones of the server. Less than half a hundredth is the same number. */
+    const apart = async (keys: string[], wanted: (sum: Record<string, number>) => number[]) => {
+      const shown: number[] = [];
+      for (const key of keys) shown.push(await number(key));
+      return Math.max(...wanted(answers.at(-1)!).map((value, at) => Math.abs(value - shown[at]!)));
+    };
+    const same = (keys: string[], wanted: (sum: Record<string, number>) => number[]) => expect.poll(() => apart(keys, wanted), { timeout: 10_000 }).toBeLessThan(0.005);
+    await same(['sum', 'min', 'max'], sum => [sum['Total']!, sum['Smallest']!, sum['Largest']!]);
+    await same(['perItem'], sum => [sum['Total']! / sum['Lines']!]);
+    const kept = page.waitForResponse('**/Settings/SavedView/SetLayout');
+    await same(['average'], sum => [sum['Average']!]);
+    expect((await kept).status()).toBe(200);
+    await page.reload();
+    await choice.waitFor();
+    expect(await choice.inputValue()).toBe('average');
+    await check(page, errors);
+  });
+
   test('products: the columns and the cards of a person are there again on the next visit', async () => {
     const page = await open(browser, person, '/products');
     const errors = errorsOf(page);

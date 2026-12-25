@@ -86,6 +86,7 @@ const PAGES = [
   { address: () => '/refunds', react: true },
   { address: () => '/settings/customer-notices', react: false },
   { address: () => '/settings/customer-notices/order.confirmed/email', react: false },
+  { address: () => '/categories', react: true },
   { address: () => '/stock-movements', react: true },
   { address: () => '/warehouses', react: true },
   { address: () => '/reports', react: true },
@@ -161,8 +162,10 @@ test('a list is sorted within a second, and a press on it is answered at once', 
   await page.context().close();
 });
 
-/* The first press sorts one way, the second the other. A list may already stand in one of the two orders, so its rows alone say nothing. */
-test.runIf(isChromium).each(['/products', '/people', '/refunds', '/stock-movements', '/warehouses', '/roles', '/invitations', '/texts'])('%s is sorted within a second, and answers a press within 200 ms', async address => {
+/* The first press sorts one way, the second the other. A list may already stand in one of the two orders, so its rows alone say nothing.
+   These two have all their rows in the page and ask nobody, so there the order that the title names has to change. */
+const IN_PAGE = ['/categories', '/warehouses'];
+test.runIf(isChromium).each(['/products', '/people', '/refunds', '/categories', '/stock-movements', '/warehouses', '/roles', '/invitations', '/texts'])('%s is sorted within a second, and answers a press within 200 ms', async address => {
   const page = await open(browser, 'app-ar', address);
   await page.waitForLoadState('networkidle');
   await page.waitForFunction(() => !document.querySelector('.host-waiting, .host-late'));
@@ -173,8 +176,13 @@ test.runIf(isChromium).each(['/products', '/people', '/refunds', '/stock-movemen
   });
   let sorted = 0;
   for (const _ of [1, 2]) {
+    const title = page.locator('.slick-header-sortable').first();
+    const old = await title.getAttribute('aria-sort');
     const start = performance.now();
-    await Promise.all([page.waitForResponse(answer => answer.url().includes('/Services/') && answer.request().method() === 'POST'), page.locator('.slick-header-sortable .slick-column-name').first().click()]);
+    const answered = IN_PAGE.includes(address)
+      ? page.waitForFunction(before => document.querySelector('.slick-header-sortable')!.getAttribute('aria-sort') !== before, old)
+      : page.waitForResponse(answer => answer.url().includes('/Services/') && answer.request().method() === 'POST');
+    await Promise.all([answered, title.locator('.slick-column-name').click()]);
     await page.evaluate(() => new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
     sorted = Math.max(sorted, performance.now() - start);
   }

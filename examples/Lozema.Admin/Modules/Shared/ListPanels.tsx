@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { arrangeColumns, arrangedColumns, cardsOf, shownRows, tellProblem, widenColumn } from '@lozema/bridge/list-parts';
+import { arrangeColumns, arrangedColumns, cardsOf, shownRows, readInOrder, tellProblem, widenColumn } from '@lozema/bridge/list-parts';
 import { showToast } from '@lozema/react';
 import { ColumnChooser, ExportDialog, ViewSwitch, type ExportChoice, type ExportDialogProps } from '@lozema/react/grid-panels';
 import { GridRowSelectionMixin, stringFormat, type IDataGrid, type ListRequest, type ServiceResponse } from '@serenity-is/corelib';
@@ -30,12 +30,13 @@ export function ListLook({ grid, title, isHidden = false }: { grid: PanelsGrid; 
   const start = useEffectEvent(() => { if (grid.wantsCards) queueMicrotask(() => show(true)); });
   useEffect(() => {
     tellProblem(grid);
+    readInOrder(grid);
     start();
   }, [grid]);
   const drawn = () => { setColumns(arrangedColumns(grid)); cards.current?.draw(); };
   return grid.isPhone || isHidden ? null : (
     <>
-      <ColumnChooser columns={columns} iconOnly canPin={!hasCards} onChange={next => { arrangeColumns(grid, next.map(one => ({ ...one, isPinned: Boolean(one.isPinned) }))); drawn(); }} onUsual={() => { grid.usualColumns(); drawn(); }}
+      <ColumnChooser columns={columns} iconOnly canPin={!hasCards} onChange={next => { arrangeColumns(grid, next); drawn(); }} onUsual={() => { grid.usualColumns(); drawn(); }}
         onWidth={hasCards ? undefined : (id, step) => widenColumn(grid, id, step)} />
       <ViewSwitch value={hasCards ? 'cards' : 'table'} onChange={view => { const isOn = view === 'cards'; grid.keepCards(isOn); setCards(isOn); show(isOn); }} />
     </>

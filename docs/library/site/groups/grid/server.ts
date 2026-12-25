@@ -1,4 +1,5 @@
 /* Invented orders, and a server that is played inside the page: the list sends its real requests, and this answers them. */
+import { figuresOf } from '@lozema/bridge/list-summaries';
 import { normalize } from '@lozema/core';
 
 export type Status = 'new' | 'sent' | 'late' | 'done';
@@ -94,6 +95,11 @@ export const playServer = (orders: readonly Order[], state: State): (() => void)
     }
     const asked = JSON.parse(String(options?.body ?? '{}')) as Asked;
     const rows = state === 'empty' ? [] : found(orders, asked);
+    if (action === 'Figures') {
+      const get = figuresOf(rows);
+      const of = (field: string) => Object.fromEntries((['sum', 'average', 'count', 'min', 'max'] as const).map(kind => [kind, get(kind, field)]));
+      return json({ figures: { code: of('code'), date: { min: get('min', 'date'), max: get('max', 'date') }, lines: of('lines'), total: of('total') } });
+    }
     if (action === 'Sum') return json({ total: rows.reduce((sum, { total }) => sum + total, 0) });
     const { Skip = 0, Take = 0 } = asked;
     return json({ Entities: rows.slice(Skip, Take ? Skip + Take : undefined), TotalCount: rows.length, Skip, Take });
