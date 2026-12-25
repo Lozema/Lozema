@@ -186,13 +186,17 @@ const groups = {
 } as const;
 export type ColorGroup = keyof typeof groups;
 
+/** Colors that a theme sets and no component shows. The page does not offer them, and a file may still carry them. */
+export const unused: readonly string[] = ['bg-search-option', 'info-solid'];
+
 /** The names of the color tokens that a theme sets, in the groups of the page. Colors without a role are not among them. */
 export const colorGroups = (scope: HTMLElement, base: string): Record<ColorGroup, string[]> => {
   const style = getComputedStyle(scope);
   const defaults = styleRules().filter(rule => selectorsOf(rule).includes('[data-lz-theme]')).flatMap(rule => [...rule.style]);
   const names = [...new Set([...rulesOf(base).flatMap(rule => rule.names), ...defaults])]
     .filter(name => name.startsWith('--lozema-') && CSS.supports('color', style.getPropertyValue(name).trim()))
-    .map(name => name.slice('--lozema-'.length));
+    .map(name => name.slice('--lozema-'.length))
+    .filter(name => !unused.includes(name));
   const left = new Set(names);
   return Object.fromEntries(Object.entries(groups).map(([id, rule]) => {
     const own = [...left].filter(name => rule.test(name));

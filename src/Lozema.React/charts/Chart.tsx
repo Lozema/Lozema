@@ -202,8 +202,8 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
           {target ? (
             <>
               <path d={`M${rtl ? EDGE : gutter} ${y(target.value)}H${rtl ? width - gutter : width - EDGE}`} className="lz-chart-target" />
-              {/* At the start of the reading, above the line, or below it where there is no room. */}
-              <text x={rtl ? width - gutter - EDGE : gutter + EDGE} y={y(target.value) + (y(target.value) < TOP * 2 ? 14 : -6)} direction={pageIsRtl ? 'rtl' : 'ltr'} textAnchor={rtl === pageIsRtl ? 'start' : 'end'} className="lz-chart-target-text">{target.text}</text>
+              {/* At the start of the reading, above the line, or below it where there is no room. The letters of Firefox reach ten pixels below their line. */}
+              <text x={rtl ? width - gutter - EDGE : gutter + EDGE} y={y(target.value) + (y(target.value) < TOP * 2 ? 16 : -11)} direction={pageIsRtl ? 'rtl' : 'ltr'} textAnchor={rtl === pageIsRtl ? 'start' : 'end'} className="lz-chart-target-text">{target.text}</text>
             </>
           ) : null}
         </svg>

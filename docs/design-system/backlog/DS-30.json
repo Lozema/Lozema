@@ -15,11 +15,13 @@
       "state": {
         "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [],
       "left": []
     },
@@ -32,11 +34,13 @@
       "state": {
         "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [],
       "left": []
     },
@@ -50,11 +54,13 @@
       "state": {
         "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [],
       "left": []
     }

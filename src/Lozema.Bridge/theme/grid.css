@@ -110,6 +110,9 @@
 .slick-cell .lz-badge:has(> .lz-icon) {
   vertical-align: middle;
 }
+.slick-row:not(.slick-group):hover > .slick-cell:not(.selected, .editable, .invalid) {
+  background: var(--lozema-grid-row-hover);
+}
 /* "Right" is where numbers end in English. In Arabic they end at the left. */
 .align-right:is(.slick-cell, .slick-header-column, .slick-footerrow-column) {
   justify-content: end;
@@ -117,9 +120,6 @@
 }
 .align-left:is(.slick-cell, .slick-header-column, .slick-footerrow-column) {
   text-align: start;
-}
-.slick-row:not(.slick-group):hover > .slick-cell:not(.selected, .editable, .invalid) {
-  background: var(--lozema-bg-hover);
 }
 .slick-cell.active {
   box-shadow: none;

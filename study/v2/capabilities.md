@@ -6,8 +6,8 @@ Read property by property and event by event from the public types of all five s
 
 | Verdict | Number |
 | --- | --- |
-| Added since the comparison | 34 |
-| Will be added | 4 |
+| Added since the comparison | 38 |
+| Will be added | 0 |
 | Useful, not needed yet | 3 |
 | Left out on purpose | 15 |
 
@@ -32,6 +32,9 @@ Read property by property and event by event from the public types of all five s
 | LZ-DAT-01 | **Days that cannot be chosen**<br>أيام لا يمكن اختيارها | Only a first and a last day exist; holidays and days without delivery fall between them<br>يوجد حد أول وأخير فقط، والعطلات وأيام عدم التوصيل تقع بينهما | IBM Carbon: `DatePicker.disable`<br>DevExtreme: `Calendar.disabledDates` |
 | LZ-DAT-02 | **Two months beside each other**<br>شهران متجاوران | Shorter way for ranges over the end of a month, on wide screens<br>أسهل للفترات التي تعبر نهاية الشهر على الشاشات العريضة | SAP Fiori: `DateRangePicker.showTwoMonths`<br>DevExtreme: `DateRangeBox.multiView` |
 | LZ-DAT-08 | **Line for the present time**<br>خط الوقت الحالي | In the week and the day a person looks for "now" first<br>أول ما يبحث عنه المستخدم في عرض الأسبوع واليوم هو الوقت الحالي | DevExtreme: `Scheduler.showCurrentTimeIndicator` |
+| LZ-DAT-08 | **Moving and stretching events**<br>نقل المواعيد وتغيير مدتها بالسحب | The scheduler, LZ-ADD-11, by mouse, keyboard and menu. The event calendar stays a reading view<br>جدول المواعيد LZ-ADD-11، بالفأرة ولوحة المفاتيح والقائمة، ويبقى تقويم المواعيد للعرض | DevExtreme: `Scheduler.appointmentDragging,editing` |
+| LZ-DAT-08 | **Working hours and repeated events**<br>ساعات العمل والمواعيد المتكررة | Working hours in the scheduler, LZ-ADD-11, and repetitions with the recurrence editor, LZ-ADD-07<br>ساعات العمل في جدول المواعيد LZ-ADD-11، والتكرار بمحرر التكرار LZ-ADD-07 | DevExtreme: `Scheduler.startDayHour,endDayHour,recurrenceEditMode` |
+| LZ-DAT-08 | **A column for each person or room**<br>عمود لكل شخص أو قاعة | The scheduler, LZ-ADD-11, has a row for each person or room<br>لكل شخص أو قاعة صف في جدول المواعيد LZ-ADD-11 | DevExtreme: `Scheduler.groups,resources` |
 | LZ-FRM-01 | **A warning that does not stop saving**<br>تحذير لا يمنع الحفظ | A price below cost is allowed and worth a word; today only errors exist<br>السعر تحت التكلفة مسموح ويستحق تنبيهًا، والموجود الآن أخطاء فقط | Ant Design: `Form.warnings,validateStatus`<br>IBM Carbon: `TextInput.warnText,warn` |
 | LZ-FRM-10 | **Steps below each other**<br>خطوات تحت بعضها | For more than five steps on a wide screen<br>لأكثر من خمس خطوات على الشاشات العريضة | IBM Carbon: `ProgressIndicator.vertical`<br>DevExtreme: `Stepper.orientation` |
 | LZ-GRD-04 | **Search within a chosen area**<br>البحث داخل نطاق محدد | The search of a list has it from the framework: `GetQuickSearchFields` names the fields and the bridge gives their menu its look. The query bar also takes `name:value`<br>موجود في بحث القوائم من إطار العمل: تحدد `GetQuickSearchFields` الحقول، ويعطي الجسر قائمتها شكلها. ويقبل شريط الاستعلام أيضًا `name:value` | SAP Fiori: `Search.scopeValue` |
@@ -45,6 +48,7 @@ Read property by property and event by event from the public types of all five s
 | LZ-LST-11 | **Told when a part opens**<br>حدث عند فتح جزء | A page cannot load the content of a part when it is opened<br>لا تستطيع الصفحة تحميل المحتوى عند الفتح | Ant Design: `Collapse.onChange`<br>SAP Fiori: `Panel.on:toggle`<br>Microsoft Fluent UI: `Accordion.onToggle` |
 | LZ-FBK-07 | **Waits a moment before it appears**<br>ينتظر لحظة قبل الظهور | Fast answers make it flash<br>يومض مع الردود السريعة | Ant Design: `Spin.delay`<br>SAP Fiori: `BusyIndicator.delay`<br>Microsoft Fluent UI: `Spinner.delay`<br>DevExtreme: `LoadPanel.delay` |
 | LZ-OVL-01 | **The first field that gets the focus**<br>الحقل الذي يبدأ عنده التركيز | Not always the first field is the one to fill in<br>ليس الحقل الأول دائمًا هو المطلوب ملؤه | SAP Fiori: `Dialog.initialFocus`<br>IBM Carbon: `Modal.selectorPrimaryFocus` |
+| LZ-OVL-03 | **Width changed by the person**<br>عرض يغيره المستخدم | The splitter, LZ-ADD-02, brings the handle and its keys. A pinned panel then stands in it; a panel over the page keeps its width, since nothing behind it can be used<br>يوفر المقسّم LZ-ADD-02 المقبض ومفاتيحه، فتوضع اللوحة المثبتة داخله. أما اللوحة فوق الصفحة فيبقى عرضها ثابتًا لأن ما خلفها لا يُستخدم | Ant Design: `Drawer.resizable`<br>IBM Carbon: `SidePanel.resizable` |
 | LZ-OVL-05 | **Menu by right click**<br>قائمة بالنقر الأيمن | The grid has it as a shortcut to the menu of the row, with the menu key and a long press as well: `RowMenu` and `hearRowMenu`<br>موجودة في الجدول كاختصار لقائمة الصف، ومعها مفتاح القائمة والضغط المطوّل: `RowMenu` و`hearRowMenu` | Microsoft Fluent UI: `Menu.openOnContext`<br>DevExtreme: `ContextMenu.showEvent` |
 | LZ-CHT-01 | **Tile while it loads**<br>بطاقة رقم أثناء التحميل | As with cards<br>كما في البطاقات | Ant Design: `Statistic.loading` |
 | LZ-CHT-02 | **Line for a target**<br>خط الهدف | Sales against a goal is the first question to such a chart<br>مقارنة المبيعات بالهدف هي أول سؤال على هذا الرسم | DevExtreme: `Chart.valueAxis` |
@@ -54,10 +58,6 @@ Read property by property and event by event from the public types of all five s
 
 | Entry | Capability | Why | Seen in |
 | --- | --- | --- | --- |
-| LZ-DAT-08 | **Moving and stretching events**<br>نقل المواعيد وتغيير مدتها بالسحب | Belongs to the scheduler, LZ-ADD-11 of the second inventory: the event calendar stays a reading view<br>من عمل جدول المواعيد، LZ-ADD-11 في الجرد الثاني، ويبقى تقويم المواعيد للعرض | DevExtreme: `Scheduler.appointmentDragging,editing` |
-| LZ-DAT-08 | **Working hours and repeated events**<br>ساعات العمل والمواعيد المتكررة | Working hours come with the scheduler, LZ-ADD-11, and repetitions with the recurrence editor, LZ-ADD-07<br>ساعات العمل مع جدول المواعيد LZ-ADD-11، والتكرار مع محرر التكرار LZ-ADD-07 | DevExtreme: `Scheduler.startDayHour,endDayHour,recurrenceEditMode` |
-| LZ-DAT-08 | **A column for each person or room**<br>عمود لكل شخص أو قاعة | Comes with the scheduler, LZ-ADD-11<br>يأتي مع جدول المواعيد LZ-ADD-11 | DevExtreme: `Scheduler.groups,resources` |
-| LZ-OVL-03 | **Width changed by the person**<br>عرض يغيره المستخدم | The splitter, LZ-ADD-02, brings the handle and its keys. A pinned panel then stands in it; a panel over the page keeps its width, since nothing behind it can be used<br>يوفر المقسّم LZ-ADD-02 المقبض ومفاتيحه، فتوضع اللوحة المثبتة داخله. أما اللوحة فوق الصفحة فيبقى عرضها ثابتًا لأن ما خلفها لا يُستخدم | Ant Design: `Drawer.resizable`<br>IBM Carbon: `SidePanel.resizable` |
 
 ## Useful, not needed yet
 
@@ -102,16 +102,16 @@ On 2026-12-24, each by eight questions. `new` under the interface means that no 
 | LZ-DAT-01 | Number of the week | medium | high | high | low | none | none | yes | low | Added since the comparison |
 | LZ-DAT-01 | Button that empties the date | high | high | high | low | none | none | yes | low | Added since the comparison |
 | LZ-DAT-02 | Two months beside each other | high | high | medium | medium | low | low | yes | low | Added since the comparison |
-| LZ-DAT-08 | Moving and stretching events | high | high | medium | high | high | medium | new | high | Will be added |
-| LZ-DAT-08 | Working hours and repeated events | high | high | medium | high | low | medium | new | high | Will be added |
-| LZ-DAT-08 | A column for each person or room | medium | high | medium | high | medium | medium | new | high | Will be added |
+| LZ-DAT-08 | Moving and stretching events | high | high | medium | high | high | medium | new | high | Added since the comparison |
+| LZ-DAT-08 | Working hours and repeated events | high | high | medium | high | low | medium | new | high | Added since the comparison |
+| LZ-DAT-08 | A column for each person or room | medium | high | medium | high | medium | medium | new | high | Added since the comparison |
 | LZ-FRM-10 | Steps below each other | medium | high | high | low | none | none | yes | low | Added since the comparison |
 | LZ-GRD-04 | Search within a chosen area | medium | high | high | low | low | none | yes | low | Added since the comparison |
 | LZ-LST-02 | Choosing items | medium | medium | high | low | low | none | yes | low | Added since the comparison |
 | LZ-LST-07 | Files in a comment | high | high | medium | medium | low | low | yes | medium | Added since the comparison |
 | LZ-LST-07 | Deleting a comment | high | high | medium | low | low | none | yes | low | Added since the comparison |
 | LZ-LST-10 | Moving by dragging | low | medium | low | high | high | low | new | high | Useful, not needed yet |
-| LZ-OVL-03 | Width changed by the person | medium | high | high | medium | medium | low | yes | medium | Will be added |
+| LZ-OVL-03 | Width changed by the person | medium | high | high | medium | medium | low | yes | medium | Added since the comparison |
 | LZ-OVL-05 | Menu by right click | medium | high | medium | medium | medium | low | yes | medium | Added since the comparison |
 | LZ-CHT-02 | Notes on a point | high | medium | high | low | low | low | yes | low | Added since the comparison |
 | LZ-CHT-03 | Zoom and moving along the axis | low | medium | low | high | high | medium | new | high | Useful, not needed yet |

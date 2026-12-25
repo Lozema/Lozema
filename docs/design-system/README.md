@@ -10,7 +10,7 @@ Ordered by the owner on 2026-12-24: the design system, the component library, it
 | [study/v2/grid.md](../../study/v2/grid.md) | The data grid, feature by feature |
 | [study/v2/capabilities.md](../../study/v2/capabilities.md) | What the same components can do elsewhere, and what we take |
 | [study/v2/recommended.md](../../study/v2/recommended.md) | Components beyond the 172, never counted with them |
-| [study/v2/additions.md](../../study/v2/additions.md) | The second inventory: the 18 of them that are being built, LZ-ADD-01 to 18 |
+| [study/v2/additions.md](../../study/v2/additions.md) | The second inventory: the 18 of them that were built, LZ-ADD-01 to 18 |
 | [study/v2/dimensions.md](../../study/v2/dimensions.md) | Eight systems in seven dimensions, without a total |
 | [consistency.md](consistency.md) | Whether all components look like one family, measured |
 | [device-checklist.md](device-checklist.md) | What only people with real devices can check |

@@ -68,6 +68,23 @@ const seen: Record<string, [look: Look, expected: unknown, first?: Look]> = {
   Tooltip: [words('.tooltip'), 'يبقى السجل ويختفي من القوائم', page => page.locator('#Archive').hover()],
   Toasts: [toast, 'لم يُرسل الطلب. تحقق من الاتصال. | حُفظ المنتج'],
   Dialog: [toast, 'أُلغي الطلب', press('إلغاء الطلب')],
+  Arrange: [page => page.evaluate(() => (globalThis as unknown as { moved: string }).moved), '3=1', async page => {
+    /* What the list saves after the third row was dragged to the top. */
+    await page.evaluate(() => { (globalThis as unknown as { moved: string }).moved = ''; });
+    await page.route('**/Services/Sales/Order/Update', async route => {
+      const { EntityId, Entity } = route.request().postDataJSON() as { EntityId: number; Entity: { displayOrder: number } };
+      await page.evaluate(one => { const all = globalThis as unknown as { moved: string }; all.moved = `${all.moved} ${one}`.trim(); }, `${EntityId}=${Entity.displayOrder}`);
+      await route.fulfill({ contentType: 'application/json', body: '{}' });
+    });
+    const cell = (row: number) => page.locator('.slick-row').nth(row).locator('.slick-cell').first();
+    await cell(2).waitFor();
+    const [from, to] = [(await cell(2).boundingBox())!, (await cell(0).boundingBox())!];
+    await page.mouse.move(from.x + 20, from.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 20, from.y - 10, { steps: 3 });
+    await page.mouse.move(to.x + 20, to.y + 2, { steps: 5 });
+    await page.mouse.up();
+  }],
   Pager: [async page => (await page.locator('.slick-row').allInnerTexts()).slice(0, 1).join(''), 'LZ-26', page => page.locator('.slick-pg-next').click()],
   Kanban: [page => page.locator('[data-cell][data-column="sent"] [data-card]').count(), 2, async page => {
     await page.route('**/Services/Purchasing/Supply/Move', route => route.fulfill({ contentType: 'application/json', body: '{}' }));
@@ -89,7 +106,8 @@ test.concurrent.each(Object.keys(seen))('%s does with the framework what its pag
     stdin: { contents: code, loader: path.extname(file) === '.tsx' ? 'tsx' : 'ts', resolveDir: FOLDER }, jsx: 'automatic', bundle: true, write: false, format: 'iife',
     plugins: [{ name: 'framework', setup: build => {
       build.onResolve({ filter: /^@serenity-is\/corelib$/ }, () => ({ path: 'corelib', namespace: 'page' }));
-      build.onLoad({ filter: /.*/, namespace: 'page' }, () => ({ contents: 'module.exports = globalThis.Serenity;' })); // dependency-note
+      build.onResolve({ filter: /^@serenity-is\/sleekgrid$/ }, () => ({ path: 'sleekgrid', namespace: 'page' }));
+      build.onLoad({ filter: /.*/, namespace: 'page' }, ({ path: from }) => ({ contents: `module.exports = globalThis.${from === 'corelib' ? 'Serenity' : 'Slick'};` })); // dependency-note
     } }],
   });
   const frame = scenes(ROOT).find(scene => scene.name === 'bridge-fields')!.html('ar').replace('data-part="fields"', 'data-part=""');
@@ -102,7 +120,7 @@ test.concurrent.each(Object.keys(seen))('%s does with the framework what its pag
   /* The list of an example asks its service as soon as it stands there. */
   await page.route('**/Services/Sales/Order/List', route => {
     const { Skip = 0, Take = 0 } = route.request().postDataJSON() as { Skip?: number; Take?: number };
-    return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ Entities: Array.from({ length: Take }, (_, at) => ({ id: Skip + at + 1, code: `LZ-${Skip + at + 1}` })), TotalCount: 830, Skip, Take }) });
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ Entities: Array.from({ length: Take || 4 }, (_, at) => ({ id: Skip + at + 1, code: `LZ-${Skip + at + 1}`, displayOrder: Skip + at + 1 })), TotalCount: 830, Skip, Take }) });
   });
   await page.goto(`${server.url}/${name}`);
   const [look, expected, first] = seen[name]!;

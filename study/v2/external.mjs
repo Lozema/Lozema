@@ -83,8 +83,8 @@ export const external = {
         p('Card view', 'عرض البطاقات', 'Card View', `${BRIDGE}/rows/cards.ts`),
         p('Saved views', 'طرق عرض محفوظة', 'Favorite Views', `${REACT}/grid-tools/SavedViews.tsx`),
         p('Actions of a row, in place and in a menu', 'إجراءات الصف ظاهرة وفي قائمة', 'Row Actions', `${REACT}/actions/RowActions.tsx`),
-        p('Colors by condition', 'ألوان بحسب الشرط', 'R036', '', 'part', 'A page sets badges and tones for its columns. The person cannot make rules of color'),
-        p('Names over several columns', 'عنوان فوق عدة أعمدة', 'R052.1', '', 'none', 'No list needs it yet. The grid stream decides it in DS-26'),
+        p('Colors by condition', 'ألوان بحسب الشرط', 'R036', '', 'part', 'A page sets badges and tones for its columns. A person cannot make rules of color, on purpose: a tone says the same thing on every page'),
+        p('Names over several columns', 'عنوان فوق عدة أعمدة', 'R052.1', `${SITE}/groups/grid/grids.ts`),
         p('Cells that change by themselves many times a second', 'خلايا تتغير وحدها مرات كثيرة في الثانية', 'R053', `${ADMIN}/Modules/Shared/liveCells.tsx`, 'part', 'Live cells exist. A stream of many changes a second was not tried'),
       ] },
       { name: 'Forms', ar: 'النماذج', points: [

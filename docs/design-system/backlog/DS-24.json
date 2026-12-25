@@ -16,11 +16,13 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [
         "tests/browser/values-without-picture.test.ts"
       ],
@@ -33,13 +35,16 @@
         "Built, or the reason stands on the page of the component"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226,
+        229
+      ],
       "evidence": [],
       "left": [
         "The open list of a select is drawn by the browser and is tested, not shown",
@@ -55,11 +60,13 @@
       "state": {
         "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [
         "study/v2/comparison/README.md"
       ],
@@ -74,11 +81,13 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [
         "docs/design-system/consistency.md",
         "tests/browser/tokens.test.ts"

@@ -62,6 +62,7 @@ dialog::backdrop{background:rgb(0 0 0/.7)}
 dialog>div{padding:12px 16px}.top{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border-bottom:1px solid var(--line)}
 .top b{margin-inline-end:auto;font-size:18px}
 #big{display:block;max-width:100%;margin-inline:auto;border:1px solid var(--line);background:#fff}
+#box{height:min(82vh,900px);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}#demo{display:block;width:100%;height:100%;border:0;margin-inline:auto;background:#fff}#box.phone{background:var(--soft)}#box.phone #demo{width:390px;max-width:100%}
 #send{position:sticky;bottom:0;z-index:2;background:var(--brown);color:#fff}
 #send .in{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-block:10px}
 #send button{background:#fff;color:#232f3e;border-color:#fff}
@@ -71,16 +72,19 @@ img[data-p]:not([src]){visibility:hidden}
 @media(max-width:760px){header .in,.choice,.record{grid-template-columns:minmax(0,1fr)}.two{gap:8px}label.step{grid-template-columns:26px minmax(0,1fr)}label.step span:last-child{grid-column:2;color:var(--dim)}.grid{grid-template-columns:1fr 1fr}.one>span:first-child{height:130px}.one img{max-height:128px}}
 </style></head><body>
 <header><div class="in"><div><h1>مراجعة نظام تصميم لوزيما</h1><p id="sum"></p><div class="go" id="go"></div></div><img data-p="DataGrid-ar" alt="جدول الطلبات بالعربية"></div></header>
-<nav aria-label="أقسام المراجعة"><div class="in"><a href="#components">المكونات</a><a href="#themes">المظاهر الستة</a><a href="#before">قبل وبعد</a><a href="#decisions">قراراتك</a><a href="#audit">F-002</a><a href="#devices">الأجهزة الحقيقية</a></div></nav>
-<section id="components"><div class="in"><h2>كل المكونات</h2><p>اضغط أي صورة لتراها كبيرة بالعربية والإنجليزية وعلى الهاتف، واكتب ملاحظتك تحتها. البيانات في الصور مخترعة.</p>
+<nav aria-label="أقسام المراجعة"><div class="in"><a href="#live">جرّبها بنفسك</a><a href="#components">المكونات</a><a href="#themes">المظاهر الستة</a><a href="#before">قبل وبعد</a><a href="#decisions">قراراتك</a><a href="#audit">F-002</a><a href="#devices">الأجهزة الحقيقية</a></div></nav>
+<section id="live"><div class="in"><h2>المكتبة نفسها، تعمل هنا</h2><p>اضغط واكتب وغيّر الخصائص والمظهر واللغة كما على staging، بلا كلمة مرور. البيانات مخترعة، ولا يُحفظ شيء في لوزيما. نشر المظاهر مغلق.</p>
+<div class="tools"><div id="demos"></div><div id="depth"></div><div id="tongue"></div><div id="room"></div><div><button type="button" id="whole">ملء الشاشة</button></div></div>
+<p class="dim"><span id="playing" role="status"></span> <a id="there" rel="noopener">الصفحة نفسها على staging</a></p><div id="box"><iframe id="demo" title="المكتبة الحية" allow="fullscreen; clipboard-write"></iframe></div></div></section>
+<section id="components" class="tint"><div class="in"><h2>كل المكونات</h2><p>اضغط أي صورة لتراها كبيرة بالعربية والإنجليزية وعلى الهاتف، واكتب ملاحظتك تحتها. البيانات في الصور مخترعة.</p>
 <div class="tools"><input type="search" id="find" placeholder="ابحث عن مكون أو رقم مثل LZ-ACT-01" aria-label="بحث"><div id="kinds"></div><div id="views"></div></div><p class="dim" id="count" role="status"></p><div id="list"></div></div></section>
-<section id="themes" class="tint"><div class="in"><h2>المظاهر الستة</h2><p>المكونات نفسها في كل مظهر. القيم المعتمدة للمظاهر لم تتغير.</p><div class="tools"><div id="looks"></div></div><div class="grid" id="themed"></div></div></section>
-<section id="before"><div class="in"><h2>قبل وبعد</h2><p>صفحات المكتبة قبل بدء برنامج نظام التصميم في 24 ديسمبر، والآن.</p><div id="changes"></div></div></section>
-<section id="decisions" class="tint"><div class="in"><h2>قراراتك البصرية</h2><p>كل اختيار هنا مبني ويعمل. إن وافقت فلا يتغير شيء.</p><div id="choices"></div></div></section>
-<section id="audit"><div class="in"><h2>F-002: القيمة القديمة والجديدة في سجل المراجعة</h2><p>هذه الملاحظة لا يغلقها غيرك. القيود التالية حفظها التطبيق في قاعدة بيانات الاختبار، وبجانب كل صورة ما هو مخزن فعلًا. السؤال: هل ترى القديم ثم الجديد بوضوح، وهل يطابقان المخزن؟</p><div id="records"></div><div id="closing"></div></div></section>
-<section id="devices" class="tint"><div class="in"><h2>على الأجهزة الحقيقية</h2><p>اختبارات المتصفحات الآلية لا تغني عن هذه الخطوات، ولم يجربها أحد بعد على جهاز حقيقي. علّم ما نجح.</p><div id="steps"></div></div></section>
+<section id="themes"><div class="in"><h2>المظاهر الستة</h2><p>المكونات نفسها في كل مظهر. القيم المعتمدة للمظاهر لم تتغير.</p><div class="tools"><div id="looks"></div></div><div class="grid" id="themed"></div></div></section>
+<section id="before" class="tint"><div class="in"><h2>قبل وبعد</h2><p>صفحات المكتبة قبل بدء برنامج نظام التصميم في 24 ديسمبر، والآن.</p><div id="changes"></div></div></section>
+<section id="decisions"><div class="in"><h2>قراراتك البصرية</h2><p>كل اختيار هنا مبني ويعمل. إن وافقت فلا يتغير شيء.</p><div id="choices"></div></div></section>
+<section id="audit" class="tint"><div class="in"><h2>F-002: القيمة القديمة والجديدة في سجل المراجعة</h2><p>هذه الملاحظة لا يغلقها غيرك. القيود التالية حفظها التطبيق في قاعدة بيانات الاختبار، وبجانب كل صورة ما هو مخزن فعلًا. السؤال: هل ترى القديم ثم الجديد بوضوح، وهل يطابقان المخزن؟</p><div id="records"></div><div id="closing"></div></div></section>
+<section id="devices"><div class="in"><h2>على الأجهزة الحقيقية</h2><p>اختبارات المتصفحات الآلية لا تغني عن هذه الخطوات، ولم يجربها أحد بعد على جهاز حقيقي. علّم ما نجح.</p><div id="steps"></div></div></section>
 <div id="send"><div class="in"><span id="told"></span><button type="button" id="copy">انسخ كل ملاحظاتي</button><textarea id="all" readonly hidden aria-label="كل الملاحظات"></textarea></div></div>
-<dialog id="view" aria-labelledby="name"><div class="top"><b id="name"></b><div class="say" id="sides"></div><button type="button" id="prev">السابق</button><button type="button" id="next">التالي</button><button type="button" id="shut">إغلاق</button></div><div><img id="big" alt=""></div><div id="noted"><label for="note">ملاحظتك</label><textarea id="note"></textarea><p><a id="live" rel="noopener">افتح المكون الحي</a></p></div></dialog>
+<dialog id="view" aria-labelledby="name"><div class="top"><b id="name"></b><div class="say" id="sides"></div><button type="button" id="prev">السابق</button><button type="button" id="next">التالي</button><button type="button" id="shut">إغلاق</button></div><div><img id="big" alt=""></div><div id="noted"><label for="note">ملاحظتك</label><textarea id="note"></textarea><p><button type="button" id="tryit" data-demo="">جرّبه هنا</button> <a id="onstage" rel="noopener">افتحه على staging</a></p></div></dialog>
 <script>
 {
   const D = "DATA";
@@ -125,7 +129,7 @@ img[data-p]:not([src]){visibility:hidden}
     $('sides').innerHTML = isPart ? one.pictures.map(id => id.slice(one.name.length + 1)).map(id => `<button type="button" data-v="${esc(id)}" aria-pressed="${id === side}">${esc((VIEWS.find(([view]) => view === id) ?? [])[1] ?? NAMES[id.slice(3)] ?? id)}</button>`).join('') : '';
     $('noted').hidden = !isPart;
     $('prev').disabled = !at; $('next').disabled = at === set.length - 1;
-    if (isPart) { $('note').value = said.notes[one.name] ?? ''; $('live').href = `${D.staging}/library/${side === 'en' ? 'en' : 'ar'}/${one.name}.html`; }
+    if (isPart) { Object.assign($('tryit').dataset, { demo: one.name, tongue: side === 'en' ? 'en' : 'ar' }); $('note').value = said.notes[one.name] ?? ''; $('onstage').href = `${D.staging}/library/${side === 'en' ? 'en' : 'ar'}/${one.name}.html`; }
   };
   const show = (all, place, part) => { set = all; at = place; isPart = part; paint(); if (!$('view').open) $('view').showModal(); $('view').scrollTop = 0; };
   const move = step => { if (!set[at + step]) return; at += step; if (isPart && !set[at].pictures.includes(`${set[at].name}-${side}`)) side = 'ar'; paint(); };
@@ -159,7 +163,28 @@ img[data-p]:not([src]){visibility:hidden}
   load();
   const original = codes('old').size, added = codes('new').size;
   $('sum').textContent = `${original} مكونًا من القائمة الأصلية${added ? ` و${added} مكونًا جديدًا` : ''}، بالعربية والإنجليزية وعلى الهاتف. راجعها مرة واحدة، ثم انسخ ملاحظاتك من الشريط الأسفل.`;
-  $('go').innerHTML = [['المكتبة الحية', 'index'], ['الجدول', 'DataGrid'], ['محرر المظاهر', 'theme-editor'], ['تجربة مكون', 'Button']].map(([words, page]) => `<a href="${D.staging}/library/ar/${page}.html${page === 'Button' ? '#try' : ''}" rel="noopener">${words}</a>`).join('');
+/* The library itself, see live.mjs. A frame takes a new page only when somebody asks for one. */
+  const DEMOS = [['Button', 'تجربة الخصائص'], ['theme-editor', 'محرر المظاهر'], ['DataGrid', 'جدول البيانات'], ['area-charts', 'الرسوم'], ['Scheduler', 'جدولة المواعيد'], ['GanttChart', 'مخطط جانت'], ['Kanban', 'كانبان'], ['area-patterns', 'أنماط الإدارة'], ['index', 'كل المكونات']];
+  /* These need the whole width, so they start without the page around them. */
+  const WIDE = ['DataGrid', 'Scheduler', 'GanttChart', 'Kanban'];
+  let demo = 'Button', tongue = 'ar', room = 'desk', depth = '';
+  const play = () => {
+    const part = D.components.find(one => one.name === demo);
+    const isAlone = Boolean(part) && (depth || (WIDE.includes(demo) ? 'alone' : 'page')) === 'alone';
+    press($('demos'), DEMOS, demo, id => { demo = id; depth = ''; play(); });
+    press($('depth'), [['page', 'مع الشرح والخصائص'], ['alone', 'المكوّن وحده']], isAlone ? 'alone' : 'page', id => { depth = id; play(); });
+    $('depth').hidden = !part;
+    press($('tongue'), [['ar', 'العربية'], ['en', 'English']], tongue, id => { tongue = id; play(); });
+    press($('room'), [['desk', 'حاسوب'], ['phone', 'هاتف']], room, id => { room = id; $('box').className = id; });
+    $('playing').textContent = `المعروض: ${DEMOS.find(([id]) => id === demo)?.[1] ?? part?.ar ?? demo}.`;
+    $('there').href = `${D.staging}/library/${tongue}/${demo}.html`;
+    $('demo').src = isAlone ? `live/${tongue}/stage/page.html?${demo}#language=${tongue}&scene=all` : `live/${tongue}/page.html?${demo}${demo === 'Button' ? '#try' : ''}`;
+  };
+  const start = new IntersectionObserver(all => { if (all.some(one => one.isIntersecting)) { start.disconnect(); if (!$('demo').src) play(); } }, { rootMargin: '400px' });
+  start.observe($('box'));
+  $('whole').onclick = () => { $('demo').requestFullscreen?.().catch(() => { $('playing').textContent = 'المتصفح لا يسمح بملء الشاشة هنا.'; }); };
+  document.addEventListener('click', event => { const one = event.target.closest('[data-demo]'); if (!one) return; event.preventDefault(); [demo, tongue, depth] = [one.dataset.demo, one.dataset.tongue || tongue, '']; play(); if ($('view').open) $('view').close(); $('live').scrollIntoView(); });
+  $('go').innerHTML = DEMOS.filter(([id]) => ['Button', 'theme-editor', 'DataGrid', 'Scheduler'].includes(id)).map(([page, words]) => `<a href="#live" data-demo="${page}">${words}</a>`).join('');
   press($('kinds'), KINDS.filter(([id]) => !id || D.components.some(one => one.kind === id)), kind, id => { kind = id; list(); });
   press($('views'), VIEWS, view, id => { view = id; list(); });
   press($('looks'), Object.entries(NAMES), look, id => { look = id; themed(); });

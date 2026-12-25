@@ -14,13 +14,15 @@
         "All components, before and after, six themes, both languages, phone and desktop, decisions, F-002"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [],
       "left": []
     },
@@ -33,11 +35,13 @@
       "state": {
         "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [
         "docs/design-system/device-checklist.md"
       ],

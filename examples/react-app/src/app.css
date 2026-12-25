@@ -20,7 +20,7 @@
 .app-head h1 {
   flex: 1 1 auto;
 }
-.app section {
+.app > section {
   display: grid;
   gap: var(--lozema-space-4);
   padding: var(--lozema-space-4);
@@ -38,4 +38,11 @@
 }
 .app-grid {
   block-size: 24rem;
+}
+.delivery {
+  display: grid;
+  gap: var(--lozema-space-4);
+}
+.delivery > * {
+  min-inline-size: 0;
 }

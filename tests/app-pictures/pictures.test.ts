@@ -92,6 +92,15 @@ const show = (page: Page, theme: string) => page.evaluate(async t => {
     /* The browser can go on listing a transition that has ended. */
     still = document.getAnimations().some(a => a instanceof CSSTransition && a.playState !== 'finished') ? 0 : still + 1;
   }
+  /* The head of a grid has another height in some themes, and the framework gives the rows the rest about 200 ms later. A picture before that and one after it
+     differ in the line below the last row. */
+  const heights = () => [...document.querySelectorAll('.slick-viewport')].map(part => part.getBoundingClientRect().height).join();
+  if (document.querySelector('.slick-viewport')) for (let last = heights(), since = performance.now(), start = since; performance.now() - since < 300;) {
+    if (performance.now() - start > 5000) throw new Error('The grid does not come to rest after a change of theme.');
+    await frame();
+    const now = heights();
+    if (now !== last) [last, since] = [now, performance.now()];
+  }
 }, theme);
 
 /** The whole page is checked in the first theme. The others change only colors. */

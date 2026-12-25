@@ -34,4 +34,11 @@ An import takes the whole file or nothing. It refuses other versions, unknown pa
 
 ## Adding a token
 
-Add it to `src/Lozema.Core/tokens`, use it in a component, and add a line to `sizes.ts`. A color needs no line: the editor finds every color that a theme sets. The test `every value on offer is used by a component` fails for a token without effect.
+Add it to `src/Lozema.Core/tokens`, use it in a component, and add a line to `sizes.ts`. A color needs no line: the editor finds every color that a theme sets. Then add its place to `tests/browser/theme-scenes.ts`: the page, the element and the property in which the value shows. `theme-editor-values.test.ts` types every value into its field and looks for it there, so a value without effect cannot be offered.
+
+`unused` in `theme.ts` names the colors that themes set and no component shows (`bg-search-option`, `info-solid`). The editor does not offer them, and a file that has them can still be imported.
+
+## Limits
+
+- Row heights for fingers (`row-touch`, `row-head-touch`) follow the screen, not the choice "Touch" in the editor. On a computer with a mouse the preview cannot show them; a phone or tablet does.
+- The test reads what the components show in Chromium. In Firefox and WebKit it types every sixth value and checks that the theme changes and goes back.

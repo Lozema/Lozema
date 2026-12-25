@@ -11,7 +11,7 @@ Each line is something that can be looked at. The points were chosen for this st
 | Application shell<br>إطار التطبيق | 5 | 3 | 0 | 1 | 0 | 1 |
 | Navigation<br>التنقل | 4 | 3 | 1 | 0 | 0 | 0 |
 | Search<br>البحث | 4 | 3 | 0 | 1 | 0 | 0 |
-| Data grids<br>جداول البيانات | 14 | 10 | 0 | 0 | 2 | 2 |
+| Data grids<br>جداول البيانات | 14 | 11 | 0 | 0 | 2 | 1 |
 | Forms<br>النماذج | 7 | 6 | 0 | 1 | 0 | 0 |
 | Dialogs<br>النوافذ | 4 | 2 | 0 | 1 | 0 | 1 |
 | Filters<br>التصفية | 4 | 4 | 0 | 0 | 0 | 0 |
@@ -21,7 +21,7 @@ Each line is something that can be looked at. The points were chosen for this st
 | Responsive behavior<br>التجاوب مع الشاشات | 3 | 2 | 0 | 1 | 0 | 0 |
 | Keyboard navigation<br>لوحة المفاتيح | 4 | 1 | 0 | 3 | 0 | 0 |
 | Enterprise workflows<br>أعمال المؤسسات | 9 | 5 | 0 | 1 | 1 | 2 |
-| **Together** | 70 | 49 | 1 | 9 | 3 | 8 |
+| **Together** | 70 | 50 | 1 | 9 | 3 | 7 |
 
 ## Accessibility of the demo, measured
 
@@ -85,8 +85,8 @@ Each line is something that can be looked at. The points were chosen for this st
 | Card view<br>عرض البطاقات | Both have it | Card View | [cards.ts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.Bridge/rows/cards.ts) | – |
 | Saved views<br>طرق عرض محفوظة | Both have it | Favorite Views | [SavedViews.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/grid-tools/SavedViews.tsx) | – |
 | Actions of a row, in place and in a menu<br>إجراءات الصف ظاهرة وفي قائمة | Both have it | Row Actions | [RowActions.tsx](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/actions/RowActions.tsx) | – |
-| Colors by condition<br>ألوان بحسب الشرط | Lozema does less | R036 | – | A page sets badges and tones for its columns. The person cannot make rules of color |
-| Names over several columns<br>عنوان فوق عدة أعمدة | Not in Lozema | R052.1 | – | No list needs it yet. The grid stream decides it in DS-26 |
+| Colors by condition<br>ألوان بحسب الشرط | Lozema does less | R036 | – | A page sets badges and tones for its columns. A person cannot make rules of color, on purpose: a tone says the same thing on every page |
+| Names over several columns<br>عنوان فوق عدة أعمدة | Both have it | R052.1 | [grids.ts](https://github.com/Lozema/Lozema/tree/develop/docs/library/site/groups/grid/grids.ts) | – |
 | Cells that change by themselves many times a second<br>خلايا تتغير وحدها مرات كثيرة في الثانية | Lozema does less | R053 | [liveCells.tsx](https://github.com/Lozema/Lozema/tree/develop/examples/Lozema.Admin/Modules/Shared/liveCells.tsx) | Live cells exist. A stream of many changes a second was not tried |
 
 ## Forms

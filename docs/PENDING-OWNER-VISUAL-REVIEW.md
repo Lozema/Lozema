@@ -352,6 +352,26 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Built meanwhile:** a tree in the section Sales, with a search that opens the branches of what it finds, the number of products of each category, and a panel to rename a category or move it below another one. New sample categories stand below two groups, "Office" and "Building", so that the levels can be seen.
 - **Other way:** the same tree among the settings. It keeps the menu shorter, and those who add products have farther to go.
 
+### 47. Sixteen new components
+
+![The four essential ones](review/47-essential-ar.png) ![Fields, text and people](review/47-fields-ar.png) ![Rules and repetition](review/47-rules-ar.png) ![Comparison, heatmap and arranging](review/47-overview-en.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/library/ar/index.html, in the groups for forms and content. The pages are `QrCode`, `Splitter`, `AttachmentManager`, `Divider`, `TimeRangePicker`, `QuantityInput`, `BarcodeInput`, `AddressEditor`, `ShortText`, `CodeBlock`, `AvatarGroup`, `RuleBuilder`, `RecurrenceEditor`, `ComparisonViewer`, `Heatmap` and `Arrange`.
+- **Question:** do they look as if they had always belonged to the library? And is it clear enough that the three lines beside an item move it?
+- **Built meanwhile:** only existing tokens and the 57 approved icons. No icon for "drag" is among them, so the three lines of the menu stand there. They also open a menu that moves the item without dragging.
+- **Other way:** a new icon with six dots, which most people know from dragging.
+- **Pull request:** 227
+
+### 48. The scheduler and the Gantt chart
+
+![Arabic](review/48-planning-ar.png) ![A week, and a task that starts too early](review/48-planning-en.png) ![On a phone](review/48-planning-phone-ar.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/library/ar/index.html, in the group "Scheduling and planning". The pages are `Scheduler` and `GanttChart`.
+- **Question:** is it right that the Gantt chart becomes a list with dates on a phone, while the scheduler keeps its hours and scrolls sideways?
+- **Built meanwhile:** exactly that. In both, a button opens the ways to move without dragging. In the Gantt chart it shows the approved calendar icon.
+- **Other way:** the Gantt chart keeps its time on a phone too and scrolls sideways, with narrower names.
+- **Pull request:** 228
+
 ## Decided
 
 No entry yet.

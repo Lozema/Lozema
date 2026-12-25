@@ -2,13 +2,13 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 295 sizes in 47 of 58 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 331 sizes in 56 of 70 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
 A media or container query cannot read a token. 768 and 767 pixels part phone and tablet, 992 and 1200 are the steps of the layout grid.
 
-34 places. Sizes: 2.5rem, 6rem, 6.1rem, 20rem, 32rem, 640px, 760px, 767px, 767.98px, 768px, 992px, 1200px.
+37 places. Sizes: 2.5rem, 6rem, 6.1rem, 20rem, 32rem, 40rem, 640px, 760px, 767px, 767.98px, 768px, 992px, 1200px.
 
 | Style sheet | What |
 | --- | --- |
@@ -19,6 +19,7 @@ A media or container query cannot read a token. 768 and 767 pixels part phone an
 | `Core/components/actions/button.css` | `@media (max-width: 767px)` |
 | `Core/components/advanced-data/advanced-data.css` | `@media (max-width: 640px)` |
 | `Core/components/advanced-forms/advanced-forms.css` | `@media (max-width: 767px)`<br>`@media (min-width: 768px)` |
+| `Core/components/comparison/comparison.css` | `@media (max-width: 767px)` |
 | `Core/components/content/content.css` | `@container (min-width: 20rem)`<br>`@container (min-width: 32rem)` |
 | `Core/components/event-calendar/event-calendar.css` | `@media screen and (max-width: 767px)`<br>`@container (max-height: 2.5rem)`<br>`@media (min-width: 768px)` |
 | `Core/components/feedback/message.css` | `@media (max-width: 767px)` |
@@ -26,8 +27,10 @@ A media or container query cannot read a token. 768 and 767 pixels part phone an
 | `Core/components/filters/filter.css` | `@media (max-width: 767px)` |
 | `Core/components/forms/form.css` | `@media (min-width: 768px)`<br>`@media (max-width: 767px)` |
 | `Core/components/kanban/kanban.css` | `@media (max-width: 767px)` |
-| `Core/components/layout/layout.css` | `@media (min-width: 768px)`<br>`@media (min-width: 1200px)` |
+| `Core/components/layout/columns.css` | `@media (min-width: 768px)`<br>`@media (min-width: 1200px)` |
 | `Core/components/overlays/dialog.css` | `@media (min-width: 768px)`<br>`@media (max-width: 767px)` |
+| `Core/components/planning/planning.css` | `@container (max-width: 40rem)` |
+| `Core/components/rules/rules.css` | `@media (max-width: 767px)` |
 | `Core/components/shell/page-head.css` | `@media (min-width: 768px)` |
 | `Core/components/shell/shell.css` | `@media (min-width: 992px)`<br>`@media (min-width: 1200px)`<br>`@container lz-side (min-width: 6.1rem)`<br>`@container lz-side (max-width: 6rem)`<br>`@media (min-width: 768px)`<br>`@media (max-width: 767px)` |
 | `Core/components/simple-table/simple-table.css` | `@media (min-width: 768px)` |
@@ -46,7 +49,7 @@ A printed page has centimetres and points, and no theme.
 
 One pixel is the known way to hide words from the eye and keep them for a screen reader.
 
-12 places. Sizes: 1px.
+16 places. Sizes: 1px.
 
 | Style sheet | What |
 | --- | --- |
@@ -55,13 +58,14 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 | `Core/components/actions/menu.css` | `block-size: 1px` |
 | `Core/components/filters/filter.css` | `inline-size: 1px`<br>`block-size: 1px` |
 | `Core/components/forms/form.css` | `inline-size: 1px`<br>`block-size: 1px` |
+| `Core/components/planning/planning.css` | `inline-size: calc(18rem + 1px + var(--lz-width))`<br>`inline-size: 1px`<br>`block-size: 1px` |
 | `Core/components/shell/shell.css` | `inline-size: 1px`<br>`block-size: 1px` |
 
 ## Line and mark
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-121 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+134 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -94,7 +98,11 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/fields/text/upload.css` | `gap: 2px var(--lozema-space-3)` |
 | `Core/components/forms/form.css` | `border-block-start-width: 3px`<br>`border-inline-start-width: 3px` |
 | `Core/components/grid-panels/grid-panels.css` | `outline-offset: -2px` |
+| `Core/components/heatmap/heatmap.css` | `border-spacing: 2px`<br>`gap: 2px` |
 | `Core/components/kanban/kanban.css` | `border: 2px dashed var(--lozema-border-focus)` |
+| `Core/components/layout/panels.css` | `border-width: 2px` |
+| `Core/components/planning/planning.css` | `background: repeating-linear-gradient(to right, var(--plan-line) 0 1px, transparent 1px calc(100% / var(--lz-columns))), linear-gradient(to right, var(--plan-rest) var(--lz-min), transparent var(--lz-min) var(--lz-value), var(--plan-rest) var(--lz-value))`<br>`padding-inline-end: 1px`<br>`border-inline-start: 2px solid var(--lozema-danger-text)`<br>`border-inline-start-width: 3px`<br>`gap: 2px`<br>`margin-block: -1px`<br>`inset-inline-start: calc(18rem + 1px)` |
+| `Core/components/reading/reading.css` | `box-shadow: inset 3px 0 0 var(--lozema-accent)` |
 | `Core/components/rich-text/rich-text.css` | `gap: 2px` |
 | `Core/components/shell/page-head.css` | `outline-offset: -2px`<br>`border-block-end: 2px solid transparent`<br>`gap: 2px` |
 | `Core/components/shell/shell.css` | `box-shadow: inset 0 -1px var(--lozema-header-edge)`<br>`gap: 2px`<br>`outline-offset: -2px` |
@@ -174,15 +182,19 @@ A row in a list of results, a legend or an accordion stays large enough in the c
 
 From here on a column moves to the next line, a list scrolls, or a menu stops growing. It depends on what stands inside, not on the theme, and is in rem, so it grows with the letters.
 
-75 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 32rem, 36rem, 38rem, 40rem.
+91 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 28rem, 32rem, 36rem, 38rem, 40rem.
 
 | Style sheet | What |
 | --- | --- |
 | `Bridge/theme/form.css` | `--lz-caption: 9.5rem`<br>`flex-basis: 8rem` |
 | `Bridge/theme/rich-text.css` | `min-block-size: 10rem` |
-| `Core/components/advanced-data/advanced-data.css` | `flex: 1 1 14rem`<br>`min-inline-size: 12rem`<br>`max-inline-size: min(22rem, 90vw)`<br>`block-size: min(60vh, 32rem)`<br>`grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr))`<br>`max-block-size: 16rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr))`<br>`max-block-size: 18rem`<br>`flex: 1 1 9rem` |
+| `Core/components/advanced-data/advanced-data.css` | `flex: 1 1 14rem`<br>`min-inline-size: 12rem`<br>`max-inline-size: min(22rem, 90vw)`<br>`grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr))`<br>`max-block-size: 16rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr))`<br>`max-block-size: 18rem`<br>`flex: 1 1 9rem` |
+| `Core/components/advanced-data/viewer.css` | `block-size: min(60vh, 32rem)` |
 | `Core/components/advanced-forms/advanced-forms.css` | `min-inline-size: 11rem`<br>`grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 8rem)`<br>`inline-size: min(17rem, 80vw)`<br>`max-block-size: 14rem`<br>`inline-size: min(22rem, 80vw)`<br>`max-block-size: 18rem`<br>`block-size: 14rem`<br>`flex: 1 1 9rem`<br>`max-inline-size: 18rem` |
+| `Core/components/arrange/arrange.css` | `grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr))` |
 | `Core/components/charts/charts.css` | `max-block-size: 20rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr))` |
+| `Core/components/combined-fields/combined-fields.css` | `grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr))` |
+| `Core/components/comparison/comparison.css` | `min-inline-size: 9rem`<br>`min-inline-size: 7rem` |
 | `Core/components/content/content.css` | `min-inline-size: 8rem`<br>`flex: 1 1 9rem`<br>`grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr))` |
 | `Core/components/event-calendar/event-calendar.css` | `flex: 1 1 12rem`<br>`min-inline-size: 12rem`<br>`max-inline-size: 20rem`<br>`block-size: 7.5rem`<br>`max-block-size: 38rem`<br>`grid-template-columns: auto repeat(7, minmax(8rem, 1fr))`<br>`grid-template-columns: 14rem minmax(0, 1fr)` |
 | `Core/components/extras/extras.css` | `max-inline-size: 36rem`<br>`max-inline-size: 40rem`<br>`max-block-size: 20rem` |
@@ -194,7 +206,9 @@ From here on a column moves to the next line, a list scrolls, or a menu stops gr
 | `Core/components/grid-panels/grid-panels.css` | `max-block-size: min(24rem, 50vh)`<br>`min-inline-size: 8rem`<br>`min-inline-size: 12rem`<br>`max-block-size: 12rem`<br>`grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr))`<br>`contain-intrinsic-size: auto 11rem` |
 | `Core/components/kanban/kanban.css` | `flex: 1 0 17rem`<br>`inline-size: 17rem`<br>`max-inline-size: 24rem`<br>`max-block-size: 9rem`<br>`min-block-size: 6rem`<br>`contain-intrinsic-block-size: auto 7rem`<br>`max-block-size: calc(100dvh - 8rem)`<br>`flex: 0 0 min(80vw, 20rem)` |
 | `Core/components/overlays/dialog.css` | `grid-template-columns: minmax(0, 1fr) minmax(0, 18rem)` |
+| `Core/components/planning/planning.css` | `flex: 1 1 12rem`<br>`min-inline-size: calc(10rem + var(--lz-columns) * 2 * var(--lozema-space-9))`<br>`min-inline-size: calc(10rem + var(--lz-columns) * 8rem)`<br>`inline-size: 10rem`<br>`min-inline-size: 14rem`<br>`max-block-size: 40rem`<br>`inline-size: calc(18rem + 1px + var(--lz-width))`<br>`inline-size: 18rem`<br>`inset-inline-start: calc(18rem + 1px)` |
 | `Core/components/rich-text/rich-text.css` | `flex: 0 1 10rem`<br>`inline-size: min(20rem, 80vw)`<br>`min-block-size: 10rem` |
+| `Core/components/rules/rules.css` | `grid-template-columns: 5rem minmax(0, 1fr)`<br>`max-inline-size: 28rem` |
 | `Core/components/shell/page-head.css` | `max-inline-size: 16rem`<br>`flex: 1 1 16rem`<br>`grid-template-columns: 14rem minmax(0, 1fr)` |
 | `Core/components/shell/shell.css` | `min-inline-size: 12rem`<br>`inline-size: min(24rem, 100vw - 2 * var(--lozema-space-2))` |
 | `Core/components/simple-table/simple-table.css` | `grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr))` |

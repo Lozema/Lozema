@@ -16,11 +16,13 @@
       "state": {
         "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [
         "study/v2/capabilities.md"
       ],
@@ -33,20 +35,23 @@
         "With words, example and test"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226,
+        227,
+        228
+      ],
       "evidence": [
         "tests/browser/capabilities.test.ts",
         "study/v2/capabilities.md"
       ],
       "left": [
-        "Four come with the scheduler and the splitter (LZ-ADD-11 and LZ-ADD-02) and are not built yet",
-        "Three stay put off, each with its reason in study/v2/capabilities.md: large files in parts, moving in a tree, zoom of charts"
+        "Three stay put off, each with its reason in study/v2/capabilities.md"
       ]
     }
   ]

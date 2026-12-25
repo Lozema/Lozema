@@ -14,20 +14,21 @@
         "A failure has its cause and its repair"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226,
+        232
+      ],
       "evidence": [
         "Run 51683321809 of the checks on 4efc0e34: everything passed",
         "Run 51683321783 of Firefox and WebKit on 4efc0e34: 8 tests failed"
       ],
-      "left": [
-        "Firefox and WebKit: time limits and a menu are repaired in pull request 220, the halo of chart texts, a stopped font and a toolbar in the pull request of DS-24, the size of the theme editor with DS-32. Closed when that run is green on develop"
-      ]
+      "left": []
     },
     {
       "id": "DS-23.2",
@@ -39,16 +40,19 @@
       "state": {
         "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226,
+        232
+      ],
       "evidence": [
         "Job 159773874064 of 4efc0e34: the server keeps a version only if /health/ready answers and the sign-in page shows this commit"
       ],
       "left": [
-        "Only the health address and the sign-in page were checked on staging so far. The job \"Look at the pages of staging\" opens every page with a browser after each deployment, as soon as the owner has set STAGING_WEB_USER and STAGING_WEB_PASSWORD"
+        "The pages behind the password wait for the secrets STAGING_WEB_USER and STAGING_WEB_PASSWORD of the owner. Until then the run says NOT VERIFIED"
       ]
     },
     {
@@ -60,11 +64,13 @@
       "state": {
         "implemented": "done",
         "tested": "none",
-        "merged": "open",
+        "merged": "done",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [
         "study/v2/comparison/README.md"
       ],

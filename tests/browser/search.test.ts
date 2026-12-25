@@ -168,11 +168,13 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.waitForTimeout(200);
     await page.mouse.up();
     await page.waitForFunction(() => document.documentElement.dataset['lzTheme'] === 'haly-red');
+    const isAskedAgain = page.waitForRequest('**/find?*');
     /* Whoever moves away before the release chooses nothing, and gets the records. */
     await shortcut(page);
     await page.getByRole('combobox').fill(lang === 'ar' ? 'هالي ريد' : 'red');
     await page.getByRole('option', { name: w.red }).hover();
     await page.mouse.down();
+    await isAskedAgain;
     await page.waitForTimeout(400);
     answer();
     await page.getByRole('combobox').hover();

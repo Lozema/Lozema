@@ -10,8 +10,8 @@ The small page holds a text field, a checkbox, a choice, tabs, a date field, a t
 
 | Dimension | Result |
 | --- | --- |
-| Component existence<br>وجود المكوّن | 73 of its 80 components have a counterpart that is built |
-| Interface coverage<br>تغطية الخصائص | 12 abilities were missing here: 6 added since, 1 coming, 0 put off, 5 left out with a reason |
+| Component existence<br>وجود المكوّن | 75 of its 80 components have a counterpart that is built |
+| Interface coverage<br>تغطية الخصائص | 12 abilities were missing here: 7 added since, 0 coming, 0 put off, 5 left out with a reason |
 | Functional behavior<br>السلوك | Read from types and documentation. Its components were not tested against ours |
 | Visual quality<br>الجودة البصرية | Not measured. Lozema keeps a look of its own, and only the owner can judge it |
 | Documentation quality<br>جودة التوثيق | Not measured. Only names, types and addresses of its documentation were read |
@@ -22,7 +22,7 @@ The small page holds a text field, a checkbox, a choice, tabs, a date field, a t
 
 | Dimension | Result |
 | --- | --- |
-| Component existence<br>وجود المكوّن | 84 of its 91 components have a counterpart that is built |
+| Component existence<br>وجود المكوّن | 88 of its 91 components have a counterpart that is built |
 | Interface coverage<br>تغطية الخصائص | 20 abilities were missing here: 15 added since, 0 coming, 1 put off, 4 left out with a reason |
 | Functional behavior<br>السلوك | Read from types and documentation. Its components were not tested against ours |
 | Visual quality<br>الجودة البصرية | Not measured. Lozema keeps a look of its own, and only the owner can judge it |
@@ -34,7 +34,7 @@ The small page holds a text field, a checkbox, a choice, tabs, a date field, a t
 
 | Dimension | Result |
 | --- | --- |
-| Component existence<br>وجود المكوّن | 57 of its 61 components have a counterpart that is built |
+| Component existence<br>وجود المكوّن | 59 of its 61 components have a counterpart that is built |
 | Interface coverage<br>تغطية الخصائص | 5 abilities were missing here: 5 added since, 0 coming, 0 put off, 0 left out with a reason |
 | Functional behavior<br>السلوك | Read from types and documentation. Its components were not tested against ours |
 | Visual quality<br>الجودة البصرية | Not measured. Lozema keeps a look of its own, and only the owner can judge it |
@@ -46,8 +46,8 @@ The small page holds a text field, a checkbox, a choice, tabs, a date field, a t
 
 | Dimension | Result |
 | --- | --- |
-| Component existence<br>وجود المكوّن | 64 of its 74 components have a counterpart that is built |
-| Interface coverage<br>تغطية الخصائص | 22 abilities were missing here: 13 added since, 1 coming, 1 put off, 7 left out with a reason |
+| Component existence<br>وجود المكوّن | 67 of its 74 components have a counterpart that is built |
+| Interface coverage<br>تغطية الخصائص | 22 abilities were missing here: 14 added since, 0 coming, 1 put off, 7 left out with a reason |
 | Functional behavior<br>السلوك | Read from types and documentation. Its components were not tested against ours |
 | Visual quality<br>الجودة البصرية | Not measured. Lozema keeps a look of its own, and only the owner can judge it |
 | Documentation quality<br>جودة التوثيق | Not measured. Only names, types and addresses of its documentation were read |
@@ -58,8 +58,8 @@ The small page holds a text field, a checkbox, a choice, tabs, a date field, a t
 
 | Dimension | Result |
 | --- | --- |
-| Component existence<br>وجود المكوّن | 64 of its 76 components have a counterpart that is built |
-| Interface coverage<br>تغطية الخصائص | 28 abilities were missing here: 16 added since, 3 coming, 2 put off, 7 left out with a reason |
+| Component existence<br>وجود المكوّن | 67 of its 76 components have a counterpart that is built |
+| Interface coverage<br>تغطية الخصائص | 28 abilities were missing here: 19 added since, 0 coming, 2 put off, 7 left out with a reason |
 | Functional behavior<br>السلوك | Read from types and documentation. Its components were not tested against ours. The grid was compared option by option in grid.md |
 | Visual quality<br>الجودة البصرية | Not measured. Lozema keeps a look of its own, and only the owner can judge it |
 | Documentation quality<br>جودة التوثيق | Not measured. Only names, types and addresses of its documentation were read |
@@ -84,7 +84,7 @@ The small page holds a text field, a checkbox, a choice, tabs, a date field, a t
 | --- | --- |
 | Component existence<br>وجود المكوّن | Its components were the source of the 172 entries. What is missing of its features stands in startsharp.md |
 | Interface coverage<br>تغطية الخصائص | Not measured: its source is commercial and was not read |
-| Functional behavior<br>السلوك | Of 61 things seen there: 49 here too, 1 in another way, 3 in a smaller form, 8 not here. 9 only here |
+| Functional behavior<br>السلوك | Of 61 things seen there: 50 here too, 1 in another way, 3 in a smaller form, 7 not here. 9 only here |
 | Visual quality<br>الجودة البصرية | Its type, spacing and colors were measured in the first study. Whether ours look better is for the owner to judge |
 | Documentation quality<br>جودة التوثيق | Not measured. 50 pages of features were read, their quality was not judged |
 | Accessibility<br>سهولة الوصول | 0 of 10 pages of its demo without a fault. Of ours, all |

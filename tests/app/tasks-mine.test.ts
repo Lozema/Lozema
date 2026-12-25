@@ -99,8 +99,6 @@ test('a new task from a page that knows nothing of tasks', async () => {
 test('a second try after a lost answer adds the task once', async () => {
   const page = await open(browser, 'app-ar', '/tasks/mine');
   const title = `مرة واحدة ${Date.now()}`;
-  await page.locator('[data-task-new]').click();
-  await page.locator('#new-task-Title').fill(title);
   let isLost = false;
   await page.route('**/Services/Tasks/Task/Create', async route => {
     if (isLost) return route.continue();
@@ -108,6 +106,10 @@ test('a second try after a lost answer adds the task once', async () => {
     await route.fetch();
     return route.abort();
   });
+  /* Chromium may send the next request of a page that was already loaded past the route, so the page is loaded after it was set. */
+  await page.reload();
+  await page.locator('[data-task-new]').click();
+  await page.locator('#new-task-Title').fill(title);
   await page.keyboard.press('Enter');
   await page.locator('dialog[open]').getByText('تحقق من الاتصال').first().waitFor();
   await page.keyboard.press('Enter');
