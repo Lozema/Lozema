@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Lozema.Admin.Host;
+using Lozema.Admin.Host.Identity;
 using Lozema.AspNetCore.Culture;
 using Microsoft.Extensions.DependencyInjection;
 using Serenity.Abstractions;
@@ -63,6 +64,22 @@ public sealed partial class LanguageTests(AdminServer server)
         (await SwitchAsync(second, "ar", "/")).Dispose();
         (await AdminServer.SignInAsync(second, "test-english", AdminServer.Password)).Dispose();
         Assert.Contains(English, await second.GetStringAsync(new Uri("/account/profile", UriKind.Relative), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("en", English)]
+    [InlineData("fr", Arabic)]
+    public async Task One_answer_can_be_asked_for_in_a_language_and_the_choice_stays(string asked, string shown)
+    {
+        server.AddPerson($"test-once-{asked}");
+        using var browser = await server.SignedInAsync($"test-once-{asked}");
+        (await SwitchAsync(browser, "ar", "/")).Dispose();
+        var profile = new Uri("/account/profile", UriKind.Relative);
+
+        browser.DefaultRequestHeaders.Add(SavedLanguage.OnceHeader, asked);
+        Assert.Contains(shown, await browser.GetStringAsync(profile, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        browser.DefaultRequestHeaders.Remove(SavedLanguage.OnceHeader);
+        Assert.Contains(Arabic, await browser.GetStringAsync(profile, TestContext.Current.CancellationToken), StringComparison.Ordinal);
     }
 
     [Fact]

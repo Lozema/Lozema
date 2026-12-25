@@ -7,10 +7,13 @@ namespace Lozema.Admin.Host.Identity;
 /// <summary>Keeps the chosen language with the account, so it follows the person to another device.</summary>
 public sealed class SavedLanguage(IUserRetrieveService users, ISqlConnections connections, ITwoLevelCache cache) : ISavedLanguage
 {
+    /// <summary>Asks for one answer in a language without changing the choice of the person: the check of staging reads every page in both.</summary>
+    public const string OnceHeader = "Lozema-Language-Once";
+
     public string? Find(HttpContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return (Account(context.User) as UserDefinition)?.Language;
+        return LozemaCultures.Known(context.Request.Headers[OnceHeader]) ?? (Account(context.User) as UserDefinition)?.Language;
     }
 
     /// <summary>Does nothing for a visitor.</summary>
