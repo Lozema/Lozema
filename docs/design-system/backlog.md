@@ -11,7 +11,7 @@ Ordered by the owner on 2026-12-24. 129 tasks in 35 phases, apart from the 54 bu
 | Implemented | 127 | 129 |
 | Tested | 107 | 110 |
 | Merged | 125 | 128 |
-| On staging | 52 | 100 |
+| On staging | 56 | 100 |
 | Verified on staging | 0 | 101 |
 
 # First part: the 172
@@ -421,10 +421,10 @@ Stream: Themes. Waits for: DS-28.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-32.1** Every feature used by a test | The 21 points of the order | ✓ | ✓ | ✓ | · | · | [#224](https://github.com/Lozema/Lozema/pull/224) |
-| **DS-32.2** Every token changes what it should | Measured in the preview | ✓ | ✓ | ✓ | · | · | [#224](https://github.com/Lozema/Lozema/pull/224) |
-| **DS-32.3** Round trip and locked themes | Export and import give the same values<br>No locked theme can be changed | ✓ | ✓ | ✓ | · | · | [#224](https://github.com/Lozema/Lozema/pull/224) |
-| **DS-32.4** New components in the preview | All 18 | ✓ | ✓ | ✓ | · | · | [#224](https://github.com/Lozema/Lozema/pull/224) |
+| **DS-32.1** Every feature used by a test | The 21 points of the order | ✓ | ✓ | ✓ | ✓ | · | [#224](https://github.com/Lozema/Lozema/pull/224) |
+| **DS-32.2** Every token changes what it should | Measured in the preview | ✓ | ✓ | ✓ | ✓ | · | [#224](https://github.com/Lozema/Lozema/pull/224) |
+| **DS-32.3** Round trip and locked themes | Export and import give the same values<br>No locked theme can be changed | ✓ | ✓ | ✓ | ✓ | · | [#224](https://github.com/Lozema/Lozema/pull/224) |
+| **DS-32.4** New components in the preview | All 18 | ✓ | ✓ | ✓ | ✓ | · | [#224](https://github.com/Lozema/Lozema/pull/224) |
 
 - DS-32.2: What components show is read in Chromium only.
 - DS-32.2: Row heights for fingers need a touch screen, the choice Touch on a computer cannot show them.
