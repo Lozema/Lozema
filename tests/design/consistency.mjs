@@ -23,7 +23,8 @@ function look() {
     for (const name of NAMES) given[name] = style[name];
     const owner = element.closest('[class*="lz-"]');
     const own = [...element.classList].filter(name => name.startsWith('lz-'));
-    return { tag: element.localName, name: own.length ? own.join('.') : `${owner ? [...owner.classList].filter(name => name.startsWith('lz-')).join('.') : ''} ${element.localName}`.trim(), seen: box.width > 0 && box.height > 0 && element.checkVisibility({ contentVisibilityAuto: true }), inSvg: Boolean(element.closest('svg')), hasText: [...element.childNodes].some(node => node.nodeType === 3 && node.data.trim()), hasBorder: style.borderTopStyle !== 'none', height: Math.round(box.height * 10) / 10, inline: element.getAttribute('style') ?? '', given };
+    /* What is cut to nothing or fully clear, such as words for screen readers and the native field below a drawn one, has no look. */
+    return { tag: element.localName, name: own.length ? own.join('.') : `${owner ? [...owner.classList].filter(name => name.startsWith('lz-')).join('.') : ''} ${element.localName}`.trim(), seen: box.width > 0 && box.height > 0 && style.opacity !== '0' && style.clipPath !== 'inset(50%)' && element.checkVisibility({ contentVisibilityAuto: true }), inSvg: Boolean(element.closest('svg')), hasText: [...element.childNodes].some(node => node.nodeType === 3 && node.data.trim()), hasBorder: style.borderTopStyle !== 'none', height: Math.round(box.height * 10) / 10, inline: element.getAttribute('style') ?? '', given };
   });
 }
 
