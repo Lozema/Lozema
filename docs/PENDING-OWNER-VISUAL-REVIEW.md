@@ -315,6 +315,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** one button "Display" that opens both choices. It saves the row on a tablet and costs one press more.
 - **Pull request:** 203
 
+### 42. Sixteen new components
+
+![The four essential ones](review/42-essential-ar.png) ![Fields, text and people](review/42-fields-ar.png) ![Rules and repetition](review/42-rules-ar.png) ![Comparison, heatmap and arranging](review/42-overview-en.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/library/ar/index.html, in the groups for forms and content. The pages are `QrCode`, `Splitter`, `AttachmentManager`, `Divider`, `TimeRangePicker`, `QuantityInput`, `BarcodeInput`, `AddressEditor`, `ShortText`, `CodeBlock`, `AvatarGroup`, `RuleBuilder`, `RecurrenceEditor`, `ComparisonViewer`, `Heatmap` and `Arrange`.
+- **Question:** do they look as if they had always belonged to the library? And is it clear enough that the three lines beside an item move it?
+- **Built meanwhile:** only existing tokens and the 57 approved icons. No icon for "drag" is among them, so the three lines of the menu stand there. They also open a menu that moves the item without dragging.
+- **Other way:** a new icon with six dots, which most people know from dragging.
+- **Pull request:** 227
+
 ## Decided
 
 No entry yet.
