@@ -10,9 +10,9 @@ Measured on 2026-12-25 in Chromium without a window, on a cloud machine with fou
 | Records | From a server | All of them in the page |
 | --- | --- | --- |
 | 10,000 | Quick on both screens | Quick on both screens |
-| 100,000 | Quick on both screens | Good on a desktop. On a phone a sort takes 0.7 seconds and the first search 1.9 |
-| 500,000 | Quick on both screens | A desktop waits 1.3 seconds for a sort and 2.5 for the first search. Not for phones: 5 and 8 seconds |
-| 1,000,000 | Quick. A word that fits very many records takes half a second, on a phone 0.9 | It works, but a desktop waits 2.7 and 4.7 seconds, a phone 10 and 17, and the page stands still meanwhile |
+| 100,000 | Quick on both screens | Good on a desktop. On a phone a sort takes 0.7 seconds and the first search 0.8 |
+| 500,000 | Quick on both screens | A desktop waits 1 second for a sort and 0.8 for the first search. Not for phones: 5 and 2.4 seconds |
+| 1,000,000 | Quick. A word that fits very many records takes half a second, on a phone 0.9 | It works, but a desktop waits 2.1 and 1.2 seconds, a phone 11 and 4.3, and the page stands still meanwhile |
 
 So a list asks its server from a few thousand records on. Local data is for what is small by nature, such as warehouses and categories.
 
@@ -65,23 +65,23 @@ Desktop:
 
 | Rows | Sort, ms | First search, ms | Next search, ms | Scroll, ms per frame | Longest frame, ms | Memory, MB |
 | --- | --- | --- | --- | --- | --- | --- |
-| 200 | 7 | 285 | 269 | 16.9 | 19.7 | 8 |
-| 10,000 | 29 | 312 | 273 | 19.8 | 22.7 | 10 |
-| 100,000 | 178 | 695 | 276 | 19.5 | 22.9 | 26 |
-| 500,000 | 1,269 | 2,502 | 300 | 22.4 | 25 | 100 |
-| 1,000,000 | 2,707 | 4,682 | 344 | 24.6 | 40.3 | 191 |
+| 200 | 9 | 287 | 273 | 17.6 | 27.2 | 6 |
+| 10,000 | 29 | 296 | 270 | 20.1 | 30.7 | 8 |
+| 100,000 | 161 | 395 | 281 | 21.2 | 23.6 | 24 |
+| 500,000 | 1,002 | 765 | 295 | 18.7 | 21.4 | 98 |
+| 1,000,000 | 2,146 | 1,198 | 312 | 19.6 | 23.3 | 189 |
 
 Phone:
 
 | Rows | Sort, ms | First search, ms | Next search, ms | Scroll, ms per frame | Longest frame, ms | Memory, MB |
 | --- | --- | --- | --- | --- | --- | --- |
-| 200 | 24 | 341 | 294 | 55.6 | 57.8 | 8 |
-| 10,000 | 100 | 470 | 299 | 37 | 43.8 | 10 |
-| 100,000 | 736 | 1,930 | 380 | 37.5 | 44.1 | 26 |
-| 500,000 | 4,693 | 8,055 | 554 | 35.7 | 59.8 | 100 |
-| 1,000,000 | 10,249 | 16,972 | 509 | 40.2 | 68.1 | 192 |
+| 200 | 25 | 350 | 303 | 42.3 | 77.1 | 6 |
+| 10,000 | 114 | 403 | 305 | 43.9 | 53.1 | 8 |
+| 100,000 | 720 | 783 | 363 | 54 | 64.3 | 24 |
+| 500,000 | 5,072 | 2,352 | 429 | 44.1 | 74.1 | 98 |
+| 1,000,000 | 11,365 | 4,324 | 500 | 44 | 56.7 | 189 |
 
-- **Search** starts with the last letter, and 250 ms of it is the wait for the next one. The first search reads the text of every record once, later ones use that again.
+- **Search** starts with the last letter, and 250 ms of it is the wait for the next one. The first search reads the text of every record once, later ones use that again. In Firefox that first search of 100,000 records took 3 to 4 seconds until 2026-12-25, and 0.4 since: it no longer keeps for each letter where it came from.
 - **Scroll** is the time between two pictures that 95 of 100 stay below, at 240 pixels for each picture. 16.7 ms is the least on this screen. It hardly grows with the rows, because only those in sight are in the page (about 850 elements on a desktop, 370 on a phone).
 - **The last row was reached in every run.** Browsers limit the height of a page, and the framework goes over that limit in steps.
 - **Memory** is what the whole page of the example uses after cleaning up.
@@ -112,6 +112,6 @@ The server of these two is played in the page and waits 250 ms before each answe
 
 ## Not measured
 
-- Real phones and tablets, and slow desktop computers. The numbers of the played phone were taken just before the last small change of the lists; the desktop ones after it, and it made no difference there.
-- Firefox and Safari's engine. The tests of the lists run there, their speed was not taken.
+- Real phones and tablets, and slow desktop computers.
+- Firefox and Safari's engine, apart from the first search in Firefox above. The tests of the lists run there.
 - The way through a network, and many people at once.
