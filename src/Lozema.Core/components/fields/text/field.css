@@ -80,7 +80,8 @@
   font-size: var(--lozema-control-font);
 }
 .lz-input {
-  padding: 0.2rem var(--lozema-field-pad);
+  /* As high as a button and a choice beside it, also with the taller lines of Arabic. */
+  padding: min(0.2rem, (var(--lozema-control-height) - 2 * var(--lozema-border-width) - 1lh) / 2) var(--lozema-field-pad);
 }
 textarea.lz-input {
   display: block;
@@ -94,7 +95,7 @@ textarea.lz-input {
 .lz-box > .lz-input {
   flex: 1 1 auto;
   inline-size: 0;
-  min-block-size: calc(var(--lozema-control-height) - 2px);
+  min-block-size: calc(var(--lozema-control-height) - 2 * var(--lozema-border-width));
   border: 0;
   background: none;
   box-shadow: none;
@@ -187,7 +188,7 @@ textarea.lz-input {
 .lz-box > .lz-btn {
   flex: none;
   min-inline-size: calc(var(--lozema-control-height) - 2px);
-  min-block-size: calc(var(--lozema-control-height) - 2px);
+  min-block-size: calc(var(--lozema-control-height) - 2 * var(--lozema-border-width));
   padding-inline: var(--lozema-space-2);
   border: 0;
   background: none;

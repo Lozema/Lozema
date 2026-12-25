@@ -4,7 +4,7 @@
   /* What only a screen reader reads stands outside the flow. Without this it would widen the page and not the box. */
   position: relative;
   overflow: auto;
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
 }
@@ -28,9 +28,9 @@
 }
 .lz-table > table > * > tr > * {
   padding: var(--lz-table-pad) var(--lozema-space-3);
-  border-block-end: 1px solid var(--lozema-border-subtle);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
   background: var(--lozema-bg-surface);
-  font-weight: 400;
+  font-weight: var(--lozema-body-weight);
   text-align: start;
 }
 .lz-table > table > tbody:last-child > tr:last-child > *,
@@ -107,7 +107,7 @@
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  border-inline-end: 1px solid var(--lozema-border-subtle);
+  border-inline-end: var(--lozema-line) var(--lozema-border-subtle);
 }
 .lz-table[data-pinned] > table > thead > tr > .lz-table-name {
   z-index: 2;
@@ -153,7 +153,7 @@
   gap: var(--lozema-space-2);
   align-content: start;
   padding: var(--lozema-space-3);
-  border: 1px solid var(--lozema-border-subtle);
+  border: var(--lozema-line) var(--lozema-border-subtle);
   border-radius: var(--lozema-radius-md);
   background: var(--lozema-bg-surface);
   overflow-wrap: anywhere;

@@ -315,9 +315,18 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** one button "Display" that opens both choices. It saves the row on a tablet and costs one press more.
 - **Pull request:** 203
 
-### 42. Sixteen new components
+### 42. One height for fields, one weight for the heads of tables
 
-![The four essential ones](review/42-essential-ar.png) ![Fields, text and people](review/42-fields-ar.png) ![Rules and repetition](review/42-rules-ar.png) ![Comparison, heatmap and arranging](review/42-overview-en.png)
+![Fields, before on the left](review/42-fields-height-before-after.png) ![Table heads, before on the left](review/42-table-heads-before-after.png)
+
+- **Where:** https://staging.lozema.com/library/ar/TextInput.html and https://staging.lozema.com/library/ar/PivotTable.html
+- **Question:** none is urgent. Is the lighter head of these tables fine?
+- **Built meanwhile:** Arabic text fields were 0.4 pixels higher than the button or choice beside them, now they are the same. Heads of the pivot table, the map table and the tables below charts had the weight 700, all other tables 600; now all have 600. No value of a theme changed.
+- **Other way:** 700 for all heads. Then Latin figures in them come from another font.
+
+### 47. Sixteen new components
+
+![The four essential ones](review/47-essential-ar.png) ![Fields, text and people](review/47-fields-ar.png) ![Rules and repetition](review/47-rules-ar.png) ![Comparison, heatmap and arranging](review/47-overview-en.png)
 
 - **Where:** after the next publishing, https://staging.lozema.com/library/ar/index.html, in the groups for forms and content. The pages are `QrCode`, `Splitter`, `AttachmentManager`, `Divider`, `TimeRangePicker`, `QuantityInput`, `BarcodeInput`, `AddressEditor`, `ShortText`, `CodeBlock`, `AvatarGroup`, `RuleBuilder`, `RecurrenceEditor`, `ComparisonViewer`, `Heatmap` and `Arrange`.
 - **Question:** do they look as if they had always belonged to the library? And is it clear enough that the three lines beside an item move it?
@@ -325,9 +334,9 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a new icon with six dots, which most people know from dragging.
 - **Pull request:** 227
 
-### 43. The scheduler and the Gantt chart
+### 48. The scheduler and the Gantt chart
 
-![Arabic](review/43-planning-ar.png) ![A week, and a task that starts too early](review/43-planning-en.png) ![On a phone](review/43-planning-phone-ar.png)
+![Arabic](review/48-planning-ar.png) ![A week, and a task that starts too early](review/48-planning-en.png) ![On a phone](review/48-planning-phone-ar.png)
 
 - **Where:** after the next publishing, https://staging.lozema.com/library/ar/index.html, in the group "Scheduling and planning". The pages are `Scheduler` and `GanttChart`.
 - **Question:** is it right that the Gantt chart becomes a list with dates on a phone, while the scheduler keeps its hours and scrolls sideways?

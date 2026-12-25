@@ -8,6 +8,7 @@ import * as Advanced from '@lozema/react/advanced-forms';
 import * as Charts from '@lozema/react/charts';
 import * as Fields from '@lozema/react/combined-fields';
 import * as Compared from '@lozema/react/comparison';
+import * as Rich from '@lozema/react/rich-text';
 import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
 import * as Files from '@lozema/react/attachments';
@@ -875,3 +876,72 @@ export const GanttLocked: Sample = ({ t }) => <Plans.GanttChart readOnly label={
 export const GanttLoading: Sample = ({ t }) => <Plans.GanttChart loading label={t('خطة العام', 'Plan of the year')} tasks={[]} />;
 
 export const GanttEmpty: Sample = ({ t }) => <Plans.GanttChart label={t('خطة العام', 'Plan of the year')} tasks={[]} empty={t('لا مهام في هذه الخطة بعد', 'No tasks in this plan yet')} />;
+
+/* ---------- more that a component can do ---------- */
+export const ButtonIconEnd: Sample = ({ t }) => <L.Button variant="main" iconEnd="next">{t('التالي', 'Next')}</L.Button>;
+
+export const ComboboxFree: Sample = ({ t }) => {
+  const [reason, setReason] = useState<string | null>(t('تأخر الشحن', 'Late delivery'));
+  const items = [t('تأخر الشحن', 'Late delivery'), t('غيّر العميل رأيه', 'The customer changed their mind'), t('مقاس غير مناسب', 'Wrong size')].map(text => ({ value: text, text }));
+  return <L.Field label={t('سبب الإرجاع', 'Reason for the return')} hint={t('اختر سببًا أو اكتب غيره', 'Choose a reason or write another one')}><L.Combobox free clearable items={items} value={reason} onChange={setReason} /></L.Field>;
+};
+
+export const MultiSelectAll: Sample = ({ t }) => {
+  const items = [t('مكاتب', 'Desks'), t('كراسي', 'Chairs'), t('إضاءة', 'Lamps'), t('خزائن', 'Cabinets'), t('كنب', 'Couches')].map((text, at) => ({ value: String(at), text }));
+  const [chosen, setChosen] = useState<string[]>([]);
+  return <L.Field label={t('الفئات', 'Categories')}><L.MultiSelect all items={items} value={chosen} onChange={setChosen} /></L.Field>;
+};
+
+export const CalendarWeeks: Sample = ({ t }) => {
+  const [day, setDay] = useState<string | null>('2026-12-22');
+  return <L.LozemaProvider language={t('ar', 'en') as 'ar' | 'en'} dates={{ weekNumbers: true, weekStart: 1, now: '2026-12-22T09:00:00Z' }}><L.Calendar value={day} onChange={setDay} /></L.LozemaProvider>;
+};
+
+export const DatePickerClearable: Sample = ({ t }) => {
+  const [day, setDay] = useState<string | null>('2026-12-22');
+  return <L.Field label={t('تاريخ الانتهاء', 'End date')}><L.DatePicker clearable value={day} onChange={setDay} /></L.Field>;
+};
+
+export const DateRangeTwoMonths: Sample = ({ t }) => {
+  const [period, setPeriod] = useState<L.DateRange>({ from: '2026-12-22', to: '2027-01-05' });
+  return <L.Field label={t('الإجازة', 'Holiday')} group><L.DateRangePicker twoMonths value={period} onChange={setPeriod} /></L.Field>;
+};
+
+export const WizardVertical: Sample = ({ t }) => {
+  const [step, setStep] = useState(2);
+  const names = [t('الشركة', 'Company'), t('العنوان', 'Address'), t('الضرائب', 'Taxes'), t('الشحن', 'Shipping'), t('الدفع', 'Payment'), t('المراجعة', 'Review')];
+  return <L.Wizard vertical label={t('إعداد المتجر', 'Set up the store')} current={step} onStep={setStep} onFinish={nothing} steps={names.map((title, at) => ({ id: String(at), title, content: <L.Field label={title}><L.TextInput /></L.Field> }))} />;
+};
+
+export const ItemListChosen: Sample = ({ t }) => {
+  const [chosen, setChosen] = useState(['1']);
+  return <Content.ItemList label={t('المنتجات', 'Products')} chosen={chosen} onChoose={setChosen} items={[t('كرسي مكتب', 'Office chair'), t('مصباح', 'Lamp'), t('خزانة', 'Cabinet')].map((title, at) => ({ id: String(at), title }))} />;
+};
+
+export const SliderMarks: Sample = ({ t }) => {
+  const [stock, setStock] = useState(20);
+  return <L.Field label={t('حد إعادة الطلب', 'Reorder level')}><Advanced.Slider value={stock} onChange={setStock} marks={[{ value: 0 }, { value: 20, text: t('المعتاد', 'Usual') }, { value: 75, text: t('موسم', 'Season') }]} /></L.Field>;
+};
+
+export const RangeSliderMarks: Sample = ({ t }) => {
+  const [price, setPrice] = useState<[number, number]>([200, 600]);
+  return <L.Field group label={t('السعر', 'Price')}><Advanced.RangeSlider value={price} onChange={setPrice} max={1000} step={50} marks={[{ value: 0 }, { value: 500, text: t('المتوسط', 'Average') }, { value: 1000 }]} /></L.Field>;
+};
+
+export const LineChartNotes: Sample = ({ t }) => <Charts.LineChart title={t('الطلبات', 'Orders')} summary={t('قفزت الطلبات يوم العرض.', 'Orders jumped on the day of the offer.')} axis={t('اليوم', 'Day')} categories={['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22']} series={[{ id: 'orders', name: t('الطلبات', 'Orders'), values: [31, 29, 74, 40, 38] }]} notes={[{ at: 2, text: t('بدأ عرض نهاية السنة', 'The offer of the year\'s end began') }]} />;
+
+export const ColumnChartNotes: Sample = ({ t }) => <Charts.ColumnChart title={t('المبيعات', 'Sales')} summary={t('ديسمبر هو الأعلى.', 'December is the highest.')} axis={t('الشهر', 'Month')} categories={[t('أكتوبر', 'October'), t('نوفمبر', 'November'), t('ديسمبر', 'December')]} series={[{ id: 'sales', name: t('المبيعات', 'Sales'), values: [310, 290, 740] }]} notes={[{ at: 2, text: t('فُتح الفرع الثاني', 'The second branch opened') }]} />;
+
+export const RichTextPlaceholders: Sample = ({ t }) => {
+  const [text, setText] = useState(`<p>${t('مرحبًا {{customer}}، طلبك في الطريق.', 'Hello {{customer}}, your order is on its way.')}</p>`);
+  return <L.Field label={t('رسالة الشحن', 'Message about the delivery')}><Rich.RichTextEditor value={text} onChange={setText} placeholders={[{ name: 'customer', text: t('اسم العميل', 'Name of the customer') }, { name: 'order', text: t('رقم الطلب', 'Number of the order') }]} /></L.Field>;
+};
+
+export const CommentThreadKept: Sample = ({ t }) => {
+  const [gone, setGone] = useState<string[]>(['1']);
+  const said = [
+    { id: '1', author: { name: 'Mona Ali' }, at: '2026-12-20T09:00:00Z', text: t('رقم خاطئ', 'Wrong number') },
+    { id: '2', author: { name: 'Sami Omar' }, at: '2026-12-20T10:00:00Z', text: t('هذا إيصال التسليم.', 'This is the receipt of the delivery.'), own: true, files: [{ id: 'receipt', name: 'receipt-1042.pdf', size: 184_320, href: '#receipt' }] },
+  ];
+  return <Records.CommentThread comments={said.map(one => ({ ...one, deleted: gone.includes(one.id) }))} onAdd={async () => undefined} onDelete={async id => setGone([...gone, id])} attach={{ accept: '.pdf,image/*', maxFiles: 5, upload: async file => file.name }} />;
+};

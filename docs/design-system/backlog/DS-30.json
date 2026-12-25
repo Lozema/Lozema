@@ -13,7 +13,7 @@
         "Thirteen areas compared from the public demo and documentation"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
         "merged": "open",
         "deployed": "none",
@@ -30,7 +30,7 @@
         "Thirteen points compared from the public documentation"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
         "merged": "open",
         "deployed": "none",
@@ -48,7 +48,7 @@
         "What was not measured says so"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
         "merged": "open",
         "deployed": "none",

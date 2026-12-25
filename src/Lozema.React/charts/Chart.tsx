@@ -15,6 +15,10 @@ export interface ChartSeries {
   /** One for each category. `null` is a missing value; it is not zero. */
   values: readonly (number | null)[];
 }
+export interface ChartNote {
+  at: number;
+  text: string;
+}
 export interface ChartProps {
   title: string;
   /** What a person would say about the picture in one sentence, such as the total. It is read out. */
@@ -32,6 +36,8 @@ export interface ChartProps {
   onSelect?: ((place: number) => void) | undefined;
   /** A line across the chart, such as the goal of a month. Its text and value are read out and stand in the table. */
   target?: { value: number; text: string } | undefined;
+  /** What explains a value, such as a campaign in this month. `at` is the place of its category, from 0. They are shown with the values and stand in the table. */
+  notes?: readonly ChartNote[] | undefined;
   height?: number | undefined;
 }
 export interface LineChartProps extends ChartProps {
@@ -82,7 +88,7 @@ const useWidth = () => {
   return { box, width };
 };
 
-function Chart({ title, summary, axis, categories, series, format, time = false, onSelect, target, height = 240, kind, stacked = false, area = series.length === 1 && !series[0]!.values.includes(null) }: ColumnChartProps & LineChartProps & { kind: 'line' | 'column' }) {
+function Chart({ title, summary, axis, categories, series, format, time = false, onSelect, target, notes = [], height = 240, kind, stacked = false, area = series.length === 1 && !series[0]!.values.includes(null) }: ColumnChartProps & LineChartProps & { kind: 'line' | 'column' }) {
   if (series.length > MOST_SERIES) throw new RangeError(`A chart shows at most ${MOST_SERIES} series, not ${series.length}`);
   const reader = useReader();
   const { chartsLtr = false } = useDateSettings();
@@ -129,6 +135,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
     if (event.key === 'Enter' && active !== null) onSelect?.(active);
   };
 
+  const noteAt = (at: number | null) => notes.filter(note => note.at === at).map(note => note.text).join(' ');
   const wide = Math.min(WIDEST_COLUMN, (band * 0.7) / (stacked ? 1 : Math.max(1, shown.length)));
   const columnsAt = (at: number) => {
     const heights = { above: 0, below: 0 };
@@ -190,6 +197,8 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
               </Fragment>
             );
           }) : null}
+          {/* A flag at the top of its category, clear of every line and column. */}
+          {categories.map((category, at) => (noteAt(at) ? <path key={category} d={`M${x(at)} ${height - BOTTOM}V${TOP}M${x(at) - 5} ${TOP - 9}h10v7l-5 5l-5 -5z`} className="lz-chart-note" /> : null))}
           {target ? (
             <>
               <path d={`M${rtl ? EDGE : gutter} ${y(target.value)}H${rtl ? width - gutter : width - EDGE}`} className="lz-chart-target" />
@@ -207,7 +216,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
           max={count - 1}
           value={active ?? (time ? count - 1 : 0)}
           aria-label={`${words.read}: ${title}`}
-          aria-valuetext={active === null ? words.read : `${activeName}: ${shown.map(({ name, values }) => `${name} ${said(values[active])}`).join(', ')}`}
+          aria-valuetext={active === null ? words.read : `${activeName}: ${shown.map(({ name, values }) => `${name} ${said(values[active])}`).join(', ')}${noteAt(active) ? `. ${noteAt(active)}` : ''}`}
           onChange={event => setActive(event.target.valueAsNumber)}
           onFocus={() => setActive(now => now ?? (time ? count - 1 : 0))}
           onBlur={() => setActive(null)}
@@ -216,6 +225,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
         {active === null ? null : (
           <div className="lz-chart-tip" style={tipSide} aria-hidden="true">
             <bdi>{activeName}</bdi>
+            {noteAt(active) ? <p><bdi>{noteAt(active)}</bdi></p> : null}
             {shown.map(({ id, place, name, values }) => (
               <div key={id}>
                 <svg width="16" height="8"><path d="M1 4H15" className="lz-chart-line" stroke={colorOf(place)} strokeDasharray={kind === 'line' ? dashes[place] : undefined} /></svg>
@@ -234,7 +244,7 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
           <span dir={pageIsRtl ? 'rtl' : 'ltr'}>{words.latest} <bdi className="lz-num">{ends[1]}</bdi></span>
         </div>
       ) : null}
-      <ChartTable title={title} axis={axis} categories={categories} series={series} format={format} target={target} />
+      <ChartTable title={title} axis={axis} categories={categories} series={series} format={format} target={target} notes={notes} />
     </figure>
   );
 }

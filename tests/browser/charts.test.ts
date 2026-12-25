@@ -164,7 +164,12 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
       const covered = await page.evaluate(() => {
         const found: string[] = [];
         for (const picture of document.querySelectorAll('.lz-chart svg[role=img]')) {
-          const texts = [...picture.querySelectorAll('text')].map(e => ({ text: e.textContent, box: e.getBoundingClientRect() }));
+          /* The letters alone: Firefox counts the halo as well, and the halo is there to keep a line away from them. */
+          const around = picture.getBoundingClientRect();
+          const texts = [...picture.querySelectorAll('text')].map(e => {
+            const { x, y, width: wide, height } = e.getBBox();
+            return { text: e.textContent, box: new DOMRect(around.x + x, around.y + y, wide, height) };
+          });
           for (const [at, a] of texts.entries()) for (const b of texts.slice(at + 1)) if (a.box.left < b.box.right && b.box.left < a.box.right && a.box.top < b.box.bottom - 4 && b.box.top < a.box.bottom - 4) found.push(`${a.text} / ${b.text}`);
           for (const { text, box } of texts) for (const grid of picture.querySelectorAll('.lz-chart-grid')) {
             const line = grid.getBoundingClientRect();

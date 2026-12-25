@@ -1,4 +1,4 @@
-import { formatDate, fromMoment, parseDate, type Reader } from '@lozema/core';
+import { addDays, daysBetween, formatDate, fromMoment, parseDate, type Reader } from '@lozema/core';
 import { useEffect, useState } from 'react';
 import { useDateSettings, useReader } from '../shared/reader';
 import type { Texts } from '../shared/texts';
@@ -30,6 +30,12 @@ export const useToday = (): string => {
   const now = useNow();
   const zone = useZone();
   return fromMoment(now, zone).date;
+};
+
+/** The number of a week as in ISO 8601, from any of its days that begin on `first`: the week belongs to the year of its Thursday. */
+export const weekNumber = (first: string): number => {
+  const thursday = addDays(first, (4 - new Date(`${first}T00:00Z`).getUTCDay() + 7) % 7);
+  return Math.floor(daysBetween(`${thursday.slice(0, 4)}-01-01`, thursday) / 7) + 1;
 };
 
 export interface Limits {

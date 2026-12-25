@@ -88,35 +88,33 @@ const stop = (page: Page) => page.evaluate(() => {
   return { name: `${at.tagName}.${at.className} ${(at.ariaLabel ?? at.textContent ?? '').trim().slice(0, 30)}`, again, faults };
 }) as Promise<Stop | null>;
 
-/** The focus stands on the last control of the page, and the page did not hold it there. */
-const isLeft = (page: Page) => page.evaluate(() => {
-  const at = document.activeElement!;
-  const isNext = (one: HTMLElement) => one.tabIndex >= 0 && one.checkVisibility() && !one.matches(':disabled, [inert] *') && (at.compareDocumentPosition(one) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-  /* The radio buttons of one group are one stop. */
-  const isSameGroup = (one: HTMLElement) => one instanceof HTMLInputElement && at instanceof HTMLInputElement && one.type === 'radio' && at.type === 'radio' && one.name === at.name;
-  return (globalThis as { lastTab?: Event }).lastTab?.defaultPrevented === false && ![...document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]')].some(one => isNext(one) && !isSameGroup(one));
-});
-
 /** Goes through the whole page with Tab. A list with many rows ends after `most` stops; that it can be left is its own test. */
 export async function walk(page: Page, most = 60): Promise<{ stops: number; faults: string[] }> {
   const faults: string[] = [];
   let before = '';
-  /* The last Tab is kept, and read once every script is through with it: it says whether the page took it, also where a part stops it on its way up, as RowActions does. */
-  await page.evaluate(() => {
-    addEventListener('keydown', event => { (globalThis as { lastTab?: Event }).lastTab = event; }, true);
+  /* After the last control Firefox leaves the page and keeps naming that control. A button behind the end tells an end from a trap. */
+  const end = await page.evaluateHandle(() => {
+    const button = document.createElement('button');
+    button.style.cssText = 'position: fixed; inset: 0 auto auto 0; inline-size: 1px; block-size: 1px; padding: 0; border: 0; opacity: 0';
+    /* Everything outside of an open window is closed off, and the end is inside of it. */
+    (document.querySelector('dialog:modal') ?? document.body).append(button);
+    return button;
   });
-  for (let stops = 0; ; stops++) {
-    if (stops === most) return { stops, faults };
+  let stops = 0;
+  for (; stops < most; stops++) {
     await page.keyboard.press('Tab');
     await rest(page);
+    if (await end.evaluate(button => document.activeElement === button)) break;
     const now = await stop(page);
-    if (!now || (now.again && now.name !== before)) return { stops, faults };
-    /* Firefox goes on from the last control to the browser itself, and the page keeps naming that control. */
-    if (now.again && await isLeft(page)) return { stops, faults };
-    if (now.again) return { stops, faults: [...faults, `${now.name}: the focus does not go on`] };
+    if (!now || now.again) {
+      if (now && now.name === before) faults.push(`${now.name}: the focus does not go on`);
+      break;
+    }
     before = now.name;
     faults.push(...now.faults.map(fault => `${now.name}: ${fault}`));
   }
+  await end.evaluate(button => { button.remove(); });
+  return { stops, faults };
 }
 
 /** 640 is a window of 1280 pixels at 200 percent, 320 the same at 400 percent. */
