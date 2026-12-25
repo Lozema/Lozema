@@ -333,7 +333,7 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Question:** is it right that the Gantt chart becomes a list with dates on a phone, while the scheduler keeps its hours and scrolls sideways?
 - **Built meanwhile:** exactly that. In both, a button opens the ways to move without dragging. In the Gantt chart it shows the approved calendar icon.
 - **Other way:** the Gantt chart keeps its time on a phone too and scrolls sideways, with narrower names.
-- **Pull request:** follows 227
+- **Pull request:** 228
 
 ## Decided
 
