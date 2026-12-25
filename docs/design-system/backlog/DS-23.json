@@ -48,7 +48,7 @@
         "Job 159773874064 of 4efc0e34: the server keeps a version only if /health/ready answers and the sign-in page shows this commit"
       ],
       "left": [
-        "Only the health address and the sign-in page were checked on staging. Pages behind the password are verified in the browser tests of the same commit, not on staging itself"
+        "Only the health address and the sign-in page were checked on staging so far. The job \"Look at the pages of staging\" opens every page with a browser after each deployment, as soon as the owner has set STAGING_WEB_USER and STAGING_WEB_PASSWORD"
       ]
     },
     {

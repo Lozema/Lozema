@@ -13,6 +13,7 @@ All shared tokens were changed at once, and every value that a browser computes 
 | Heads of the tables below charts, of the map and of the pivot table were 700, all others 600. At 700 the Latin figures come from another font, because the font of the figures has no such file | 600 everywhere |
 | The found letters in a list of choices were 700, for the same reason wrong with figures | 600 |
 | Fields that the framework draws changed their edge in 250 ms, ours in 120 | The token for fast motion |
+| Quiet text on an entry of a list under the pointer had a contrast of 4.05 in Haly White, below 4.5 | The darker quiet color that the theme already has for chosen parts. The pair is in `tests/tokens/color-pairs.ts` now |
 | Keys in the search button used the plain font of the browser | The token for code |
 
 ## Is everything the same size?

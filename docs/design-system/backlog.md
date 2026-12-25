@@ -8,8 +8,8 @@ Ordered by the owner on 2026-12-24. 129 tasks in 35 phases, apart from the 54 bu
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 89 | 129 |
-| Tested | 76 | 110 |
+| Implemented | 90 | 129 |
+| Tested | 77 | 110 |
 | Merged | 76 | 128 |
 | On staging | 49 | 100 |
 | Verified on staging | 0 | 101 |
@@ -93,7 +93,7 @@ Stream: Library site. Waits for: DS-04.
 | **DS-06.3** Interfaces for the framework and for C# | Every published example compiles | ✓ | ✓ | ✓ | ✓ | · | [#204](https://github.com/Lozema/Lozema/pull/204) |
 
 - DS-06.2: No property is marked as deprecated or with a version, because nothing has been released. The table shows both as soon as the comment in the source has them.
-- DS-06.3: 44 of the 172 entries have no counterpart in the framework. They are listed on the coverage page, each with its reason, and a test compares the list with the integration map of the study. The measure asks for the other 128, at the start too: 126 have an example. Open: pagination and the Kanban board, see DS-07 and DS-13.
+- DS-06.3: 44 of the 172 entries have no counterpart in the framework. They are listed on the coverage page, each with its reason, and a test compares the list with the integration map of the study.
 
 ## DS-07 Data Grid completion
 
@@ -301,7 +301,7 @@ Stream: Program and foundation. Waits for: DS-22.
 | **DS-23.3** 169 and 168 brought together | Every document says 168 built, 3 different on purpose, 1 waiting for the owner | ✓ | – | · | – | – | – |
 
 - DS-23.1: Firefox and WebKit: time limits and a menu are repaired in pull request 220, the halo of chart texts, a stopped font and a toolbar in the pull request of DS-24, the size of the theme editor with DS-32. Closed when that run is green on develop.
-- DS-23.2: Only the health address and the sign-in page were checked on staging. Pages behind the password are verified in the browser tests of the same commit, not on staging itself.
+- DS-23.2: Only the health address and the sign-in page were checked on staging so far. The job "Look at the pages of staging" opens every page with a browser after each deployment, as soon as the owner has set STAGING_WEB_USER and STAGING_WEB_PASSWORD.
 
 ## DS-24 Remaining gaps of the first inventory
 
@@ -312,10 +312,11 @@ Stream: Program. Waits for: DS-23.
 | **DS-24.1** The 17 values without a picture | Each has a test of what it does or means<br>The measure still counts them as not shown | ✓ | ✓ | · | · | · | – |
 | **DS-24.2** The 5 states without a picture | Built, or the reason stands on the page of the component | · | · | · | · | · | – |
 | **DS-24.3** The 3 differences from the reference systems | Each has its reason in the comparison | ✓ | – | · | – | – | – |
-| **DS-24.4** Digits, accessibility and other open findings | Each open line of the backlog and of the findings is closed or classified one by one | · | · | · | · | · | – |
+| **DS-24.4** Digits, accessibility and other open findings | Each open line of the backlog and of the findings is closed or classified one by one | ✓ | ✓ | · | · | · | – |
 
 - DS-24.2: The open list of a select is drawn by the browser and is tested, not shown.
 - DS-24.2: Four belong to the grid: DS-26.
+- DS-24.4: Went through one by one on 2026-12-25. Closed: contrast of quiet text under the pointer. With another task: digits, totals by arrow keys and more rows in the grid (DS-26), weight of the pages (DS-25), scripts of Firefox and Safari's engine (DS-23.1). With the owner: a release (DS-18.3), people with screen readers and real devices (DS-17.5, DS-33.2). Stays on purpose: the list of a native select, the color of a visited link, addresses outside of the library are not opened.
 
 ## DS-25 Speed and size of the library site
 

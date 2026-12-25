@@ -78,7 +78,8 @@
   --lozema-ring-field-invalid: var(--lozema-ring-field);
 }
 
-/* Quiet text on a chosen part. The rows are those of the framework's table. */
+/* Quiet text on a chosen part, or on an entry under the pointer. The rows are those of the framework's table. */
+.lz-items > li:hover,
 .lz-drop-over,
 .lz-cal .lz-in-range,
 .lz-card-choice:has(:checked:not(:disabled)),

@@ -14,6 +14,7 @@ export const colorPairs: readonly ColorPair[] = [
   ['text-secondary', 'bg-selected', 4.5, 'chosen'],
   ['text-muted-chosen', 'bg-selected', 4.5, 'chosen'],
   ['text-muted-chosen', 'bg-active', 4.5, 'chosen row hover'],
+  ['text-muted-chosen', 'bg-hover', 4.5, 'entry of a list under the pointer'],
   ['text-primary', 'bg-active', 4.5, 'chosen row hover'],
   ['text-placeholder', 'bg-field', 4.5, 'empty field'],
   ['text-field', 'bg-field', 4.5, 'field'],
