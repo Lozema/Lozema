@@ -20,13 +20,13 @@ type Lang = 'ar' | 'en';
 const both = describe.concurrent.each(['ar', 'en'] as const);
 const wordsOf = (lang: Lang) => (ar: string, en: string) => (lang === 'ar' ? ar : en);
 /** The playground of a page alone in a window, with the values of its controls. `early` runs in the page before anything else. */
-async function open(lang: Lang, name: string, values: Record<string, string | boolean> = {}, early?: () => void): Promise<{ page: Page; problems: string[] }> {
+async function open(lang: Lang, name: string, values: Record<string, string | boolean> = {}, early?: () => void, more = ''): Promise<{ page: Page; problems: string[] }> {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
   if (early) await page.addInitScript(early);
   const problems: string[] = [];
   page.on('pageerror', error => problems.push(error.message));
   const controls = Object.entries(values).map(([key, value]) => `&p.${key}=${encodeURIComponent(JSON.stringify(value))}`).join('');
-  await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}${controls}`);
+  await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}${more}${controls}`);
   return { page, problems };
 }
 const row = '.slick-row[role] .slick-cell';
@@ -161,5 +161,29 @@ both('the list of orders, %s', lang => {
     await is.poll(height).toBeGreaterThan(before);
     is(problems).toEqual([]);
     await page.close();
+  });
+});
+
+describe('Arabic digits', () => {
+  test('are shown by the cells, the totals and the pager, which still reads what is typed in either digits', async ({ expect: is }) => {
+    const { page, problems } = await open('ar', 'DataGrid', {}, undefined, '&digits=arab');
+    await page.locator(row).first().waitFor();
+    await is.poll(() => page.locator('.slick-pg-stat').innerText()).toBe('السجلات من ١ إلى ١٠٠ من ٢٠٠');
+    is(await page.locator('.slick-row[role]').first().innerText()).toMatch(/٤٥٫٠٠/);
+    is(await page.locator('.slick-footerrow-column strong:visible').innerText()).toContain('٥٧٨٬٢٢٥٫٠٠');
+    await page.locator('.slick-pg-current').fill('٢');
+    await page.locator('.slick-pg-current').press('Enter');
+    await is.poll(() => page.locator('.slick-pg-stat').innerText()).toBe('السجلات من ١٠١ إلى ٢٠٠ من ٢٠٠');
+    is(problems).toEqual([]);
+    await page.close();
+  });
+  test('are shown by a list that loads while scrolling, and never in English', async ({ expect: is }) => {
+    const { page } = await open('ar', 'LongGrid', {}, undefined, '&digits=arab');
+    await is.poll(() => page.locator('.lz-grid-more').innerText()).toBe('المعروض ٢٠٠ من ١٠٠٬٠٠٠');
+    await page.close();
+    const { page: english } = await open('en', 'DataGrid', {}, undefined, '&digits=arab');
+    await english.locator(row).first().waitFor();
+    is(await english.locator('body').innerText()).not.toMatch(/[٠-٩]/);
+    await english.close();
   });
 });

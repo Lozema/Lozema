@@ -236,6 +236,18 @@ public sealed class ListExport(ITextLocalizer texts, AuditLog log, TimeProvider 
     private static string Quoted(string text) => text.AsSpan().IndexOfAny(",\"\r\n") >= 0 ? $"\"{text.Replace("\"", "\"\"", StringComparison.Ordinal)}\"" : text;
 }
 
+/// <summary>What stands below the columns of a list. A page reads them as <c>Site.Totals.*</c>.</summary>
+[NestedLocalTexts(Prefix = "Site.Totals.")]
+public static class TotalsTexts
+{
+    public static readonly LocalText All = "كل النتائج";
+    public static readonly LocalText Choose = "الرقم أسفل عمود {0}";
+    public static readonly LocalText Sum = "المجموع";
+    public static readonly LocalText Average = "المتوسط";
+    public static readonly LocalText Smallest = "الأقل";
+    public static readonly LocalText Largest = "الأكبر";
+}
+
 /// <summary>The words of every page that exports. A page reads them as <c>Site.Export.*</c>.</summary>
 [NestedLocalTexts(Prefix = "Site.Export.")]
 public static class ExportTexts

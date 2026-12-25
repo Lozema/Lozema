@@ -58,6 +58,9 @@ export interface OpenRows {
   /** After the list has got new columns. */
   adapt: () => void;
 }
+/** Where the details of a list stand while it is made of cards: the card of a row, by its key. `null` puts them back below the rows of the table. */
+export type Home = (key: string) => HTMLElement | null | undefined;
+export const homes = new WeakMap<object, (home: Home | null) => void>();
 interface Detail { host: HTMLElement; parts: number; ends: AbortController }
 
 /**
@@ -104,7 +107,15 @@ export function openRows<Row extends object>(list: List, { render, name, label, 
     return { cssClasses: 'lz-detail-part', focusable: false, selectable: false, columns: Object.fromEntries(grid.getColumns().map((_, at) => [at, at === first ? { ...none, colspan: '*' } : none])) };
   };
 
+  let home: Home | null = null;
   const settle = () => {
+    if (home) {
+      for (const [key, { host }] of open) {
+        const card = home(key);
+        if (card && host.parentElement !== card) card.append(host);
+      }
+      return;
+    }
     for (const [key, { host, parts }] of open) {
       const top = view.getRowById(partId(key, 0));
       if (top === undefined) continue;
@@ -137,9 +148,20 @@ export function openRows<Row extends object>(list: List, { render, name, label, 
       /* So that the arrow keys scroll what is longer than its place. */
       (target as HTMLElement).tabIndex = target.scrollHeight > target.clientHeight || target.scrollWidth > target.clientWidth ? 0 : -1;
       const wanted = Math.max(1, Math.ceil(Math.min(height, target.scrollHeight) / rowHeight()));
-      if (detail && target.isConnected && wanted !== detail.parts) setParts(key, detail, wanted);
+      if (detail && !home && target.isConnected && wanted !== detail.parts) setParts(key, detail, wanted);
     }
     settle();
+  });
+
+  homes.set(grid, next => {
+    const isBack = home && !next;
+    home = next;
+    settle();
+    /* The table has another width than a card, so the empty rows are counted again. */
+    if (isBack) for (const { host } of open.values()) {
+      sizes.unobserve(host);
+      sizes.observe(host);
+    }
   });
 
   const fill = (key: string, detail: Detail) => {

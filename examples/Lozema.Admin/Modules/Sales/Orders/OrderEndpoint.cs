@@ -93,7 +93,7 @@ public sealed class OrderEndpoint : ServiceEndpoint
         ];
     }
 
-    /// <summary>What all orders of a list come to together, on every page of it. The handler of the list builds the query, so both hold the same orders.</summary>
+    /// <summary>What all orders of a list come to, on every page of it: their sum, average, smallest and largest. The handler of the list builds the query, so both hold the same orders.</summary>
     [HttpPost, AuthorizeList(typeof(OrderRow))]
     public async Task<OrderSumResponse> Sum(IDbConnection connection, ListRequest request, [FromServices] IRequestContext context, CancellationToken cancellationToken)
     {
@@ -104,9 +104,13 @@ public sealed class OrderEndpoint : ServiceEndpoint
             EqualityFilter = request.EqualityFilter,
             Criteria = request.Criteria,
             ColumnSelection = ColumnSelection.KeyOnly,
-            IncludeColumns = [nameof(OrderRow.Total)],
+            IncludeColumns = [nameof(OrderRow.Total), nameof(OrderRow.LineCount)],
         }, cancellationToken);
-        return new() { Total = connection.Query<decimal>($"""SELECT COALESCE(sum(q."Total"), 0) FROM ({query}) q""", query.Params).Single() };
+        return connection.Query<OrderSumResponse>($"""
+            SELECT COALESCE(sum(q."Total"), 0) AS "Total", avg(q."Total") AS "Average", min(q."Total") AS "Smallest", max(q."Total") AS "Largest",
+                COALESCE(sum(q."LineCount"), 0)::bigint AS "Lines", avg(q."LineCount") AS "AverageLines", min(q."LineCount")::int AS "FewestLines", max(q."LineCount")::int AS "MostLines"
+            FROM ({query}) q
+            """, query.Params).Single();
     }
 
     /// <summary>How many orders have each status, for the tabs above the list. The search and the dates do not change them.</summary>
@@ -120,7 +124,15 @@ public sealed class OrderEndpoint : ServiceEndpoint
 
 public sealed class OrderSumResponse : ServiceResponse
 {
-    public required decimal Total { get; init; }
+    public decimal Total { get; set; }
+    /// <summary>Null without orders, like the smallest and the largest: nothing is not zero.</summary>
+    public decimal? Average { get; set; }
+    public decimal? Smallest { get; set; }
+    public decimal? Largest { get; set; }
+    public long Lines { get; set; }
+    public decimal? AverageLines { get; set; }
+    public int? FewestLines { get; set; }
+    public int? MostLines { get; set; }
 }
 
 public sealed class OrderCount

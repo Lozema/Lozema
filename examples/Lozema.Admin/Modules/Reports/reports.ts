@@ -59,7 +59,7 @@ const DELETED = 'deleted';
 const WEEK = Array.from({ length: 7 }, (_, day) => `2023-01-0${day + 1}`);
 const weekDay = (day: string) => String(new Date(`${day}T00:00:00Z`).getUTCDay());
 const written = (reader: Reader, options: Intl.DateTimeFormatOptions) => {
-  const format = new Intl.DateTimeFormat(`${reader.language}-u-ca-gregory-nu-latn`, { ...options, timeZone: 'UTC' });
+  const format = new Intl.DateTimeFormat(`${reader.language}-u-ca-gregory-nu-${reader.digits ?? 'latn'}`, { ...options, timeZone: 'UTC' });
   return (day: string) => format.format(new Date(`${day}T00:00:00Z`));
 };
 const optionsOf = (all: Record<string, string>) => Object.entries(all).map(([value, text]) => ({ value, text }));

@@ -83,18 +83,18 @@
 /* A list as cards, in place of its table. */
 .lz-row-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   align-content: start;
   gap: var(--lozema-space-3);
   margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   padding: var(--lozema-space-3);
   overflow-y: auto;
   list-style: none;
 }
 .lz-row-cards > li {
   display: grid;
-  gap: var(--lozema-space-2);
   align-content: start;
+  gap: var(--lozema-space-2);
   content-visibility: auto;
   contain-intrinsic-size: auto 11rem;
   padding: var(--lozema-space-3);
@@ -124,9 +124,13 @@
 .lz-row-cards input + div {
   flex: 1;
 }
-/* A card shows its record, and what opens below a row of the table has no place in it. */
-.lz-row-cards .lz-detail-toggle {
-  display: none;
+/* The details of a row stand at the end of its card, as wide as it. */
+.lz-row-cards .lz-detail {
+  display: block;
+  position: static;
+  inline-size: auto;
+  margin: 0;
+  border-radius: var(--lozema-radius-sm);
 }
 .lz-row-cards a {
   text-decoration: none;

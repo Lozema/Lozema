@@ -10,6 +10,8 @@
             [(Appearance.Compact, SettingsTexts.Compact), (Appearance.Comfortable, SettingsTexts.Comfortable)]),
         (nameof(Model.RecordLayout), SettingsTexts.RecordLayout, SettingsTexts.RecordLayoutHelp, Model.RecordLayout, Preferences.Defaults.RecordLayout,
             [(Appearance.Tabbed, SettingsTexts.Tabbed), (Appearance.Classic, SettingsTexts.Classic)]),
+        (nameof(Model.Digits), SettingsTexts.Digits, SettingsTexts.DigitsHelp, Model.Digits, Preferences.Defaults.Digits,
+            [(Appearance.LatinDigits, SettingsTexts.DigitsLatin), (Appearance.ArabicDigits, SettingsTexts.DigitsArabic)]),
     };
     var switches = new (string Name, LocalText Title, LocalText Help, bool On)[]
     {
@@ -29,6 +31,10 @@
       if (name == nameof(Model.Theme))
       {
         <span class="host-look host-look-theme" data-lz-theme="@value" aria-hidden="true"><span class="host-look-top"></span><span class="host-look-side"><i></i><i></i><i></i></span><span class="host-look-page"><i></i><b></b></span></span>
+      }
+      else if (name == nameof(Model.Digits))
+      {
+        <bdi class="lz-num" aria-hidden="true">@(value == Appearance.ArabicDigits ? "١٬٢٣٤٫٥٠" : "1,234.50")</bdi>
       }
       else
       {

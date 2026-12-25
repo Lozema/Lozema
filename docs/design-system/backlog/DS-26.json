@@ -13,15 +13,22 @@
         "Arabic or Latin digits, with the same values in sorting, filters, editing and export"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        229
+      ],
+      "evidence": [
+        "src/Lozema.Bridge/rows/pager-digits.ts",
+        "tests/app/digits.test.ts"
+      ],
+      "left": [
+        "Fixed words with a number in them, such as \"7 days\", sentences of the server, codes and exported files keep Latin digits"
+      ]
     },
     {
       "id": "DS-26.2",
@@ -30,14 +37,19 @@
         "At the logical start and end, in Arabic and in English"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        229
+      ],
+      "evidence": [
+        "src/Lozema.Bridge/rows/columns.ts",
+        "tests/browser/grid-parts.test.ts"
+      ],
       "left": []
     },
     {
@@ -47,15 +59,22 @@
         "In totals of page, group and all results"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        229
+      ],
+      "evidence": [
+        "src/Lozema.Bridge/rows/summaries.ts",
+        "src/Lozema.Bridge/rows/summaries.test.ts"
+      ],
+      "left": [
+        "The numbers of a group are those of its rows on the loaded page"
+      ]
     },
     {
       "id": "DS-26.4",
@@ -64,15 +83,23 @@
         "Each on a real page"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
+        "implemented": "done",
+        "tested": "done",
         "merged": "open",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        229
+      ],
+      "evidence": [
+        "examples/Lozema.Admin/Modules/Sales/Categories/CategoriesPage.tsx",
+        "examples/Lozema.Admin/Modules/Inventory/WarehousesPage.tsx",
+        "tests/app/categories.test.ts"
+      ],
+      "left": [
+        "A category cannot be deleted, and the product filter by a category does not take in those below it"
+      ]
     },
     {
       "id": "DS-26.5",
@@ -81,15 +108,23 @@
         "Server and browser apart, phone sizes, and the limits written down"
       ],
       "state": {
-        "implemented": "open",
+        "implemented": "done",
         "tested": "none",
         "merged": "open",
         "deployed": "none",
         "verified": "none"
       },
-      "pull_requests": [],
-      "evidence": [],
-      "left": []
+      "pull_requests": [
+        229
+      ],
+      "evidence": [
+        "docs/design-system/grid-limits.md",
+        "tests/budgets/grid-limits.mjs",
+        "tests/budgets/grid-server-limits.mjs"
+      ],
+      "left": [
+        "Real phones, and the speed in Firefox and WebKit"
+      ]
     }
   ]
 }

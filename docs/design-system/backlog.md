@@ -8,8 +8,8 @@ Ordered by the owner on 2026-12-24. 129 tasks in 35 phases, apart from the 54 bu
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 94 | 129 |
-| Tested | 80 | 110 |
+| Implemented | 99 | 129 |
+| Tested | 84 | 110 |
 | Merged | 80 | 128 |
 | On staging | 52 | 100 |
 | Verified on staging | 0 | 101 |
@@ -111,7 +111,7 @@ Stream: Data grid and Kanban. Waits for: DS-04.
 | **DS-07.8** Measured limits | Speed and memory with large data, written down | ✓ | – | ✓ | ✓ | · | [#203](https://github.com/Lozema/Lozema/pull/203) |
 
 - DS-07.6: The arrow keys reach the totals only in lists that move cell by cell.
-- DS-07.8: Phones, Firefox and WebKit, and more than 100,000 rows.
+- DS-07.8: Real phones, Firefox and WebKit.
 
 ## DS-08 Missing reusable components
 
@@ -342,11 +342,16 @@ Stream: Data grid. Waits for: DS-23.
 
 | Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **DS-26.1** Digits of the person in the framework grid | Arabic or Latin digits, with the same values in sorting, filters, editing and export | · | · | · | · | · | – |
-| **DS-26.2** Columns kept at the end | At the logical start and end, in Arabic and in English | · | · | · | · | · | – |
-| **DS-26.3** Average, count, smallest, largest and own formulas | In totals of page, group and all results | · | · | · | · | · | – |
-| **DS-26.4** Tree grid and local data in the application | Each on a real page | · | · | · | · | · | – |
-| **DS-26.5** Measured with 10,000 to 1,000,000 rows | Server and browser apart, phone sizes, and the limits written down | · | – | · | – | – | – |
+| **DS-26.1** Digits of the person in the framework grid | Arabic or Latin digits, with the same values in sorting, filters, editing and export | ✓ | ✓ | · | · | · | [#229](https://github.com/Lozema/Lozema/pull/229) |
+| **DS-26.2** Columns kept at the end | At the logical start and end, in Arabic and in English | ✓ | ✓ | · | · | · | [#229](https://github.com/Lozema/Lozema/pull/229) |
+| **DS-26.3** Average, count, smallest, largest and own formulas | In totals of page, group and all results | ✓ | ✓ | · | · | · | [#229](https://github.com/Lozema/Lozema/pull/229) |
+| **DS-26.4** Tree grid and local data in the application | Each on a real page | ✓ | ✓ | · | · | · | [#229](https://github.com/Lozema/Lozema/pull/229) |
+| **DS-26.5** Measured with 10,000 to 1,000,000 rows | Server and browser apart, phone sizes, and the limits written down | ✓ | – | · | – | – | [#229](https://github.com/Lozema/Lozema/pull/229) |
+
+- DS-26.1: Fixed words with a number in them, such as "7 days", sentences of the server, codes and exported files keep Latin digits.
+- DS-26.3: The numbers of a group are those of its rows on the loaded page.
+- DS-26.4: A category cannot be deleted, and the product filter by a category does not take in those below it.
+- DS-26.5: Real phones, and the speed in Firefox and WebKit.
 
 ## DS-27 Four essential components
 

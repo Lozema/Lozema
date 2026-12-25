@@ -128,8 +128,16 @@ internal static class DemoGoods
         FROM "Orders" o WHERE o."Status" = 'done' OR o."Payment" = 'card' AND o."Status" IN ('confirmed', 'packing', 'shipped') ORDER BY o."OrderId";
         """;
 
+    /// <summary>Groups of categories, without products of their own.</summary>
+    private static readonly (string ArabicName, string EnglishName, string[] Letters)[] Groups =
+    [
+        ("المكتب", "Office", ["FU", "PA", "TE"]),
+        ("المبنى", "Building", ["LI", "CL", "DE"]),
+    ];
+
     public static void Add(System.Data.IDbConnection connection, DateTime now)
     {
+        var ids = new List<(string Letters, int Id)>();
         var products = new List<(int Id, decimal Price)>();
         foreach (var category in Categories)
         {
@@ -140,6 +148,7 @@ internal static class DemoGoods
                 InsertDate = now,
                 InsertUserId = UserRow.SystemUserId,
             })!.Value;
+            ids.Add((category.Letters, categoryId));
             foreach (var (arabic, english, price) in category.Products)
             {
                 var n = products.Count + 1;
@@ -162,6 +171,13 @@ internal static class DemoGoods
                 connection.Execute("""UPDATE "Products" SET "Stock" = @stock WHERE "ProductId" = @id""", new { id, stock = Stocks[n * 5 % Stocks.Length] });
                 products.Add((id, price));
             }
+        }
+
+        foreach (var (arabic, english, letters) in Groups)
+        {
+            var group = (int)connection.InsertAndGetID(new CategoryRow { ArabicName = arabic, EnglishName = english, InsertDate = now, InsertUserId = UserRow.SystemUserId })!.Value;
+            foreach (var below in letters.Select(one => ids.First(known => known.Letters == one)))
+                connection.Execute("""UPDATE "Categories" SET "ParentId" = @group WHERE "CategoryId" = @id""", new { group, id = below.Id });
         }
 
         var statuses = new List<(int Id, string Status)>();

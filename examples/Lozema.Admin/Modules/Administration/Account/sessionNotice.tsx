@@ -50,7 +50,7 @@ function Notice({ session, secondsLeft, warnBefore, token, onLonger }: Watched) 
 
 /** Opens the warning over the page. Nothing on the page is lost, whatever the person answers. */
 export function showSessionNotice(watched: Watched): void {
-  const { lang } = document.documentElement;
+  const { lang, dataset } = document.documentElement;
   const place = document.body.appendChild(document.createElement('div'));
   const root = createRoot(place);
   let isGone = false;
@@ -61,5 +61,5 @@ export function showSessionNotice(watched: Watched): void {
     place.remove();
     watched.onLonger();
   };
-  root.render(<LozemaProvider language={isLanguage(lang) ? lang : 'ar'}><Notice {...watched} onLonger={onLonger} /></LozemaProvider>);
+  root.render(<LozemaProvider language={isLanguage(lang) ? lang : 'ar'} digits={dataset['digits'] === 'arab' ? 'arab' : 'latn'}><Notice {...watched} onLonger={onLonger} /></LozemaProvider>);
 }
