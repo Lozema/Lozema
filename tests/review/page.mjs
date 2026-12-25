@@ -45,7 +45,8 @@ close();
 const small = path.join(from, 'decisions');
 for (const { pictures: files } of open) for (const file of files) { const name = path.basename(file, '.png'); add(name, fs.existsSync(path.join(small, `${name}.jpg`)) ? path.join(small, `${name}.jpg`) : path.join(ROOT, 'docs', file)); }
 close();
-const records = audit ? fs.readdirSync(audit).filter(file => file.endsWith('.json')).toSorted().map(file => file.slice(0, -5)) : [];
+/* A change shows an old and a new value, so changes come first. */
+const records = audit ? fs.readdirSync(audit).filter(file => file.endsWith('.json')).toSorted((a, b) => Number(!a.includes('update')) - Number(!b.includes('update')) || a.localeCompare(b)).map(file => file.slice(0, -5)) : [];
 for (const name of records) add(`record-${name}`, path.join(audit, `${name}.png`));
 close();
 
