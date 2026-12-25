@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { holdTree, type HeldBranches } from '@lozema/bridge/list-local';
 import { ListGrid } from '@lozema/bridge/list-grid';
-import { tellProblem } from '@lozema/bridge/list-parts';
+import { readInOrder, tellProblem } from '@lozema/bridge/list-parts';
 import { formatNumber } from '@lozema/core';
 import { Button, EmptyState, FilterBar, Toasts } from '@lozema/react';
 import { gridPageInit, resolveUrl, stringFormat, type ListRequest } from '@serenity-is/corelib';
@@ -97,6 +97,7 @@ function CategoriesTop() {
   const [opened, setOpened] = useState<Category | 'new' | null>(null);
   useEffect(() => {
     tellProblem(grid);
+    readInOrder(grid);
     heard.open = setOpened;
     heard.shown = setCounts;
     /* The rows can be there before this is. */

@@ -9,7 +9,7 @@ export const gridFeatures = [
   line('Local data', 'بيانات محلية', 'LZ-GRD-01', 'page', 'src/Lozema.Bridge/rows/local.ts', 'dataSource', 'dataSource', 'The pages of warehouses and categories'),
   line('Server-side data', 'بيانات من الخادم', 'LZ-GRD-01', 'page', 'src/Lozema.Bridge/list-grid.ts', 'remoteOperations', 'onChange'),
   line('Sorting', 'الترتيب', 'LZ-GRD-01', 'page', 'src/Lozema.Bridge/grid/accessibility.ts', 'sorting', 'sorter'),
-  line('Multi-column sorting', 'الترتيب بعدة أعمدة', 'LZ-GRD-01', 'page', 'src/Lozema.Bridge/grid/accessibility.ts', 'sorting.mode', 'sorter.multiple', 'With Shift. Only the first column is announced as sorted, because ARIA allows one'),
+  line('Multi-column sorting', 'الترتيب بعدة أعمدة', 'LZ-GRD-01', 'page', 'src/Lozema.Bridge/grid/accessibility.ts', 'sorting.mode', 'sorter.multiple', 'With Shift. ARIA allows one sorted column, so each of them says its place and direction in its description'),
   line('Filters above the list', 'التصفية فوق القائمة', 'LZ-GRD-05', 'page', 'src/Lozema.React/filters/FilterBar.tsx', 'filterPanel', ''),
   line('Column filters', 'تصفية الأعمدة', 'LZ-GRD-06', 'page', 'src/Lozema.React/grid-tools/ColumnFilter.tsx', 'filterRow', 'filterDropdown'),
   line('Excel-style value lists', 'قائمة القيم مثل Excel', 'LZ-GRD-06', 'page', 'src/Lozema.React/grid-tools/ColumnFilter.tsx', 'headerFilter', 'filters'),

@@ -124,9 +124,13 @@
 .lz-row-cards input + div {
   flex: 1;
 }
-/* A card shows its record, and what opens below a row of the table has no place in it. */
-.lz-row-cards .lz-detail-toggle {
-  display: none;
+/* The details of a row stand at the end of its card, as wide as it. */
+.lz-row-cards .lz-detail {
+  display: block;
+  position: static;
+  inline-size: auto;
+  margin: 0;
+  border-radius: var(--lozema-radius-sm);
 }
 .lz-row-cards a {
   text-decoration: none;

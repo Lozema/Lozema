@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { arrangeColumns, arrangedColumns, cardsOf, shownRows, tellProblem, widenColumn } from '@lozema/bridge/list-parts';
+import { arrangeColumns, arrangedColumns, cardsOf, shownRows, readInOrder, tellProblem, widenColumn } from '@lozema/bridge/list-parts';
 import { showToast } from '@lozema/react';
 import { ColumnChooser, ExportDialog, ViewSwitch, type ExportChoice, type ExportDialogProps } from '@lozema/react/grid-panels';
 import { GridRowSelectionMixin, stringFormat, type IDataGrid, type ListRequest, type ServiceResponse } from '@serenity-is/corelib';
@@ -30,6 +30,7 @@ export function ListLook({ grid, title, isHidden = false }: { grid: PanelsGrid; 
   const start = useEffectEvent(() => { if (grid.wantsCards) queueMicrotask(() => show(true)); });
   useEffect(() => {
     tellProblem(grid);
+    readInOrder(grid);
     start();
   }, [grid]);
   const drawn = () => { setColumns(arrangedColumns(grid)); cards.current?.draw(); };

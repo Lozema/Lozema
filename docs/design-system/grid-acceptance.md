@@ -26,7 +26,7 @@ Each acceptance line of [data-grid.md](../../study/v1/results/component-specs/da
 ## Not met, or not proven
 
 - **LZ-GRD-09, keyboard line:** "Tab after the grid header". The bar stands above the list, so it comes before the header. Escape clears, as asked.
-- **LZ-GRD-01:** with an order of several columns only the first is announced as sorted, because the standard allows one. Choosing exactly one row is a part of the framework and has no test here.
-- **LZ-GRD-22:** the row of totals and what is open below a row are not shown while a wide list has cards. Cells are not edited in cards.
+- **LZ-GRD-01:** with an order of several columns only the first has `aria-sort`, because the standard allows one. Every one of them says its place and direction in its description (`readInOrder`, tested in `tests/browser/grid-parts.test.ts`). It was not tried with a real screen reader.
+- **LZ-GRD-22:** cells are not edited in cards. That is on purpose: a card shows, and the table or the form of the record changes.
 - **Findings F-004, F-036 and F-038** stay open.
 - **Speed:** what was measured, and what was not, stands in [grid-limits.md](grid-limits.md).

@@ -112,7 +112,7 @@ Stream: Data grid and Kanban. Waits for: DS-04.
 
 - DS-07.6: Shift with the arrows in the main grid.
 - DS-07.6: Totals reached with the arrow keys.
-- DS-07.8: Phones, Firefox and WebKit, and more than 100,000 rows.
+- DS-07.8: Real phones, Firefox and WebKit.
 
 ## DS-08 Missing reusable components
 

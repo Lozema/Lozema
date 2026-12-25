@@ -36,6 +36,8 @@ export interface OrdersOptions {
   totals: 'none' | 'page' | 'all';
   /** Averages and the like below the columns, for the person to choose. */
   hasSummaries: boolean;
+  /** One title over several columns. */
+  hasTitles: boolean;
   hasKeys: boolean;
   isEndless: boolean;
   layout: { content: string | null; keep: (content: string | null) => void };
@@ -82,7 +84,8 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
   protected override getSlickOptions(): GridOptions { return { ...super.getSlickOptions(), enableCellNavigation: this.options.hasKeys || this.options.hasBoxes, ...(this.options.hasSummaries ? SUMMARY_ROW : {}), showFooterRow: this.options.totals !== 'none' }; }
 
   protected override createColumns(): Column<Order>[] {
-    const { t, reader, hasBoxes } = this.options;
+    const { t, reader, hasBoxes, hasTitles } = this.options;
+    const titles: Record<string, string> = hasTitles ? { customer: t('المشتري', 'Buyer'), city: t('المشتري', 'Buyer'), lines: t('الكمية والمبلغ', 'Quantity and amount'), total: t('الكمية والمبلغ', 'Quantity and amount') } : {};
     const columns: Column<Order>[] = [
       { field: 'code', name: t('الطلب', 'Order'), width: 160, minWidth: 148, togglable: false, format: ({ item }) => part('lz-num', item?.code ?? '', 'bdi') },
       { field: 'customer', name: t('العميل', 'Customer'), width: 220, minWidth: 150, format: ({ item }) => part('', item?.customer ?? '', 'bdi') },
@@ -98,7 +101,7 @@ export class OrdersGrid extends ListGrid<Order, Filters, OrdersOptions> {
       { field: 'lines', name: t('المنتجات', 'Products'), width: 110, minWidth: 100, format: ({ item }) => part('lz-num', item ? formatNumber(item.lines, reader) : '') },
       { field: 'total', name: t('الإجمالي', 'Total'), width: 150, minWidth: 130, format: ({ item }) => part('lz-num', item ? money(item.total, reader) : '', 'bdi') },
     ];
-    const sortable = columns.map(column => ({ ...column, id: column.field!, sortable: true }));
+    const sortable = columns.map(column => ({ ...column, id: column.field!, sortable: true, headerGroups: [titles[column.field!] ?? []].flat().map(name => ({ name })) }));
     if (!hasBoxes) return this.fit(sortable);
     const select = GridRowSelectionMixin.createSelectColumn({ nameFormat: () => chooseAll(t('اختيار كل طلبات الصفحة', 'Choose all orders of the page')), width: 44, minWidth: 44, maxWidth: 44 }) as Column<Order>;
     /* The line of a group is no order. */

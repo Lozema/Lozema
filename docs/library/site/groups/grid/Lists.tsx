@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 /* What stands around the lists of these pages: search, columns, cards, the file, the chosen rows. An application writes the same around its own list. */
 import { pagersInArabic } from '@lozema/bridge/pager-digits';
-import { arrangeColumns, arrangedColumns, cardsOf, hearRowMenu, shownRows, tellProblem, widenColumn, type RowPress } from '@lozema/bridge/list-parts';
+import { arrangeColumns, arrangedColumns, cardsOf, hearRowMenu, shownRows, readInOrder, tellProblem, widenColumn, type RowPress } from '@lozema/bridge/list-parts';
 import { Button, EmptyState, Field, FilterBar, Select, showToast, Skeleton, useReader } from '@lozema/react';
 import { ChosenBar, ChosenProblems, ColumnChooser, ExportButton, RowMenu, ViewSwitch, type ChosenProblem } from '@lozema/react/grid-panels';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -23,6 +23,7 @@ function Look({ list, cards: start, t }: { list: OrdersGrid; cards: boolean; t: 
   const open = useEffectEvent(() => { if (hasCards && !list.isPhone) show(true); });
   useEffect(() => {
     tellProblem(list);
+    readInOrder(list);
     open();
   }, [list]);
   const drawn = () => { setColumns(arrangedColumns(list)); cards.current?.draw(); };
@@ -112,7 +113,7 @@ function OrdersList({ t, values, isEndless }: { t: Words; values: Values; isEndl
     const stop = playServer(orders, state === 'noResults' ? 'ready' : state);
     const grid = new lists.OrdersGrid({
       element, t, reader, filters, isEndless, local: values['data'] === 'local' ? (state === 'empty' ? [] : orders) : undefined,
-      hasBoxes: Boolean(values['boxes']), hasDetails: Boolean(values['details']), isGrouped: Boolean(values['groups']), hasKeys: Boolean(values['cells']), totals: (values['totals'] ?? 'none') as 'none', hasSummaries: Boolean(values['summaries']),
+      hasBoxes: Boolean(values['boxes']), hasDetails: Boolean(values['details']), isGrouped: Boolean(values['groups']), hasKeys: Boolean(values['cells']), totals: (values['totals'] ?? 'none') as 'none', hasSummaries: Boolean(values['summaries']), hasTitles: Boolean(values['titles']),
       layout: { content: kept.content, keep: content => { kept.content = content; } }, onChosen: setChosen,
     });
     grid.view.onDataLoaded.subscribe(() => setEmpty(grid.view.getPagingInfo().totalCount === 0));

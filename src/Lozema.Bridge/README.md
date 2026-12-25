@@ -93,6 +93,7 @@ The number of rows on a page is kept on the device, for every list. The lists of
 - `openRows(list, { render, name })` opens rows that show something below them. `render` is called when a row is opened, may load, and its failure offers to try again. Open rows stay open when the list is read again. The details stand beside pinned columns, and longer ones than `height` scroll.
 - `hearRowMenu(list, tell)` tells of a right press, a long press or the menu key on a row, for `RowMenu`.
 - `tellProblem(list)` says above the rows why they could not be loaded, with a button to ask again.
+- `readInOrder(list)` is for readers of the screen: with an order of several columns each one says its place and direction, and the rows stand in the page in the order in which they are seen, also after scrolling up.
 - `showTotals(list, { label, columns, read })` writes totals below a list with `showFooterRow: true`. The label says whether they cover the page or all results; `read` asks the server for those of all results. `withTotals(text, rows, totals)` puts sums behind the title of a group.
 - `shownRows(list)` gives the visible columns and the rows of the page, for `ExportDialog`.
 

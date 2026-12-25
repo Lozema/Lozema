@@ -38,6 +38,7 @@ export class OrdersGrid extends ListGrid<Order, Filters, { filters: Filters }> {
       { field: 'customer', name: '${t('العميل', 'Customer')}', width: 230, sortable: true },
       { field: 'status', name: '${t('الحالة', 'Status')}', width: 130, sortable: true },
       { field: 'total', name: '${t('الإجمالي', 'Total')}', width: 150, sortable: true },
+      /* Columns side by side with the same headerGroups: [{ name }] have one title over them. */
     ]);
   }${more}
 }
@@ -138,11 +139,11 @@ ${local(wordsIn(lang))}
 `,
     react: lang => {
       const t = wordsIn(lang);
-      return `import { arrangeColumns, arrangedColumns, cardsOf, widenColumn } from '@lozema/bridge/list-parts';
+      return `import { arrangeColumns, arrangedColumns, cardsOf, readInOrder, tellProblem, widenColumn } from '@lozema/bridge/list-parts';
 import type { ListGrid } from '@lozema/bridge/list-grid';
 import { FilterBar } from '@lozema/react';
 import { ColumnChooser, ViewSwitch } from '@lozema/react/grid-panels';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 /* The page also loads the styles: lozema-grid-panels.css */
 
 interface Filters { q: string }
@@ -153,6 +154,8 @@ export const Example = ({ list }: { list: ListGrid<object, Filters, { filters: F
   const [columns, setColumns] = useState(() => arrangedColumns(list));
   const [hasCards, setCards] = useState(false);
   const cards = useRef<ReturnType<typeof cardsOf>>(null);
+  /* Failures above the rows, and an order that screen readers can follow. */
+  useEffect(() => { tellProblem(list); readInOrder(list); }, [list]);
   const search = (q: string) => { setFilters({ q }); list.filterBy({ q }); };
   const drawn = () => { setColumns(arrangedColumns(list)); cards.current?.draw(); };
   return (

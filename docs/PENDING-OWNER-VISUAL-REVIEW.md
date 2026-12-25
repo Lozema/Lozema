@@ -336,6 +336,13 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Question:** should Arabic pages start with Latin digits, as now, or with Arabic ones?
 - **Built meanwhile:** Latin digits stay the default. Whoever chooses Arabic ones sees them in lists, sums, pagers, forms, charts and dates. Codes, order numbers, sentences with a fixed number such as "7 days", and exported files keep Latin digits.
 
+### 45. A page for the categories
+
+- **Where:** https://staging.lozema.com/categories, in the menu under Sales
+- **Question:** is a page of its own in the menu right for categories, or should they stand in the settings?
+- **Built meanwhile:** a tree in the section Sales, with a search that opens the branches of what it finds, the number of products of each category, and a panel to rename a category or move it below another one. New sample categories stand below two groups, "Office" and "Building", so that the levels can be seen.
+- **Other way:** the same tree among the settings. It keeps the menu shorter, and those who add products have farther to go.
+
 ## Decided
 
 No entry yet.

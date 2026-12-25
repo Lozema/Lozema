@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ListGrid } from '@lozema/bridge/list-grid';
 import { holdRows, type Held } from '@lozema/bridge/list-local';
-import { tellProblem } from '@lozema/bridge/list-parts';
+import { readInOrder, tellProblem } from '@lozema/bridge/list-parts';
 import { ask, drawn, inPage, pageData, reader, Refusal, say } from '../Shared/page.tsx';
 
 interface Warehouse { WarehouseId: number; Code: string; ArabicName: string; EnglishName?: string; IsDefault: boolean; IsActive: number; OnHand: number; Reserved: number; Version: number }
@@ -111,6 +111,7 @@ function WarehousesTop() {
   const [counts, setCounts] = useState<Counts | null>(null);
   useEffect(() => {
     tellProblem(grid);
+    readInOrder(grid);
     heard.open = setOpened;
     heard.shown = setCounts;
     /* The rows can be there before this is. */

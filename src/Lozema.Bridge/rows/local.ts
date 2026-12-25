@@ -43,7 +43,7 @@ export interface TreeParts {
 /** One number for each row. In their order the rows are sorted, and empty ones come last in both directions. */
 function keysOf(rows: readonly Item[], read: (row: Item) => unknown, compare: (a: string, b: string) => number, isDown: boolean): Float64Array {
   const values = rows.map(read);
-  const texts = [...new Set(values.filter(value => typeof value === 'string' && value !== '') as string[])].sort(compare);
+  const texts = [...new Set(values.filter(value => typeof value === 'string' && value !== '') as string[])].toSorted(compare);
   /* Texts that the language counts as equal get the same number. */
   const places = new Map<unknown, number>();
   let place = 0;
@@ -64,7 +64,7 @@ export function sorted(rows: readonly Item[], sort: readonly string[], language:
     return keysOf(rows, sortValue[field] ?? (row => row[field]), compare, field !== one);
   });
   if (!keys.length) return [...rows];
-  const order = Uint32Array.from(rows, (_, at) => at).sort((a, b) => {
+  const order = Uint32Array.from(rows, (_, at) => at).toSorted((a, b) => {
     for (const key of keys) if (key[a] !== key[b]) return key[a]! < key[b]! ? -1 : 1;
     return a - b;
   });

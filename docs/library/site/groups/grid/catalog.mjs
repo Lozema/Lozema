@@ -10,13 +10,14 @@ const details = on('details', true, 'صفوف تنفتح وتعرض منتجات
 const boxes = on('boxes', true, 'مربعات لاختيار الصفوف.', 'Boxes to choose rows.');
 const grouped = on('groups', false, 'مجمَّعة حسب الحالة، ولكل مجموعة مجموعها.', 'Grouped by status, each group with its total.');
 const cells = on('cells', false, 'التنقل بالأسهم من خلية إلى خلية.', 'The arrows go from cell to cell.');
+const titles = on('titles', false, 'عنوان واحد فوق عدة أعمدة.', 'One title over several columns.');
 const listStates = ['ready', 'loading', 'empty', 'noResults', 'error', 'selected'];
 const parts = ['FilterBar', 'ColumnChooser', 'ViewSwitch', 'ExportDialog', 'ChosenBar', 'RowMenu', 'EmptyState'];
 
 export const groups = [
   { id: 'data-grid', area: 'grid', order: 242, icon: 'list', from: '@lozema/bridge', ar: 'جدول البيانات', en: 'Data grid', tests: ['grid-parts', 'grid', 'grid-themes'], parts: [
     { name: 'DataGrid', ar: 'جدول البيانات', en: 'Data grid', use: { ar: 'قائمة سجلات كاملة: بحث وترتيب واختيار وأعمدة وبطاقات وتصدير، على بيانات من خادم أو من المتصفح.', en: 'A whole list of records: search, order, choice, columns, cards and export, on data from a server or from the browser.' },
-      ids: 'LZ-GRD-01', covers: ['LZ-GRD-01'], words: 'table list datagrid playground sort rows جدول قائمة ترتيب', framework: true, tall: true, controls: [data, rows, state, density, boxes, details, grouped, totals, cells], shows: listStates, uses: parts, tests: ['grid-parts', 'grid', 'library-grid', 'grid-themes'],
+      ids: 'LZ-GRD-01', covers: ['LZ-GRD-01'], words: 'table list datagrid playground sort rows جدول قائمة ترتيب', framework: true, tall: true, controls: [data, rows, state, density, boxes, details, grouped, titles, totals, cells], shows: listStates, uses: parts, tests: ['grid-parts', 'grid', 'library-grid', 'grid-themes'],
       permissions: ['يسأل الخادم عن الصلاحية مع كل طلب: القراءة تفتح القائمة، والتعديل والحذف والتصدير لكل منها صلاحيته. وإخفاء الزر وحده لا يحمي شيئًا.', 'The server checks the rights with every request: reading opens the list; changing, deleting and exporting each have a right of their own. Hiding a button protects nothing.'],
       api: [
         { name: 'filters', type: 'Filters', required: true, words: ['البحث والمرشحات كما في الصفحة. تحولها `toRequest` إلى طلب الخادم.', 'The search and the filters of the page. `toRequest` turns them into the request.'] },

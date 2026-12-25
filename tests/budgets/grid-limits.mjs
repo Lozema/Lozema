@@ -23,6 +23,22 @@ const MOST = 60_000;
 const middle = all => all.toSorted((a, b) => a - b)[Math.floor(all.length / 2)];
 const [browser, server] = await Promise.all([launch(), serve(path.join(ROOT, 'docs/library/dist/site'))]);
 
+/** From the last letter until other rows stand there. */
+async function searched(page, words) {
+  await page.evaluate(() => {
+    window.took = 0;
+    const shown = () => document.querySelector('.slick-row[role]')?.textContent;
+    document.querySelector('input[type="search"]').addEventListener('input', () => {
+      const [start, before] = [performance.now(), shown()];
+      const look = () => { if (shown() === before) setTimeout(look); else requestAnimationFrame(() => { window.took = performance.now() - start; }); };
+      look();
+    }, { once: true });
+  });
+  await page.getByRole('searchbox').fill(words);
+  await page.waitForFunction(() => window.took, null, { timeout: MOST });
+  return page.evaluate(() => window.took);
+}
+
 const measure = async (screen, kind, name, values) => {
   const { slower, ...look } = SCREENS[screen];
   const page = await browser.newPage({ ...look, reducedMotion: 'reduce' });
@@ -63,7 +79,7 @@ const measure = async (screen, kind, name, values) => {
     if (isTable) {
       box.scrollTop = box.scrollHeight;
       await new Promise(done => { setTimeout(done, 400); });
-      end = [...document.querySelectorAll('.slick-row[role]')].map(row => Number(row.getAttribute('aria-rowindex'))).reduce((most, at) => Math.max(most, at), 0) - 1;
+      end = [...document.querySelectorAll('.slick-row[role]')].map(row => Number(row.getAttribute('aria-rowindex'))).reduce((far, at) => Math.max(far, at), 0) - 1;
     }
     box.scrollTop = 0;
     await new Promise(done => { setTimeout(done, 300); });
@@ -73,31 +89,9 @@ const measure = async (screen, kind, name, values) => {
   let [search, again] = [null, null];
   if (kind !== 'cards') {
     await page.waitForTimeout(300);
-    const input = page.getByRole('searchbox');
-    await page.evaluate(() => {
-      const shown = () => document.querySelector('.slick-row[role]')?.textContent;
-      document.querySelector('input[type="search"]').addEventListener('input', () => {
-        const [start, before] = [performance.now(), shown()];
-        const look = () => { if (shown() === before) setTimeout(look); else requestAnimationFrame(() => { window.took = performance.now() - start; }); };
-        look();
-      }, { once: true });
-    });
-    await input.fill('LZ-10150');
-    await page.waitForFunction(() => window.took, null, { timeout: MOST });
-    search = await page.evaluate(() => window.took);
     /* The first search reads every row once. The next one does not. */
-    await page.evaluate(() => {
-      window.took = 0;
-      const shown = () => document.querySelector('.slick-row[role]')?.textContent;
-      document.querySelector('input[type="search"]').addEventListener('input', () => {
-        const [start, before] = [performance.now(), shown()];
-        const look = () => { if (shown() === before) setTimeout(look); else requestAnimationFrame(() => { window.took = performance.now() - start; }); };
-        look();
-      }, { once: true });
-    });
-    await input.fill('LZ-10160');
-    await page.waitForFunction(() => window.took, null, { timeout: MOST });
-    again = await page.evaluate(() => window.took);
+    search = await searched(page, 'LZ-10150');
+    again = await searched(page, 'LZ-10160');
   }
   await session.send('HeapProfiler.enable');
   await session.send('HeapProfiler.collectGarbage');

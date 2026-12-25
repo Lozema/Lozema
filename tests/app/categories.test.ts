@@ -128,15 +128,15 @@ describe.each(LANGUAGES)('%s', lang => {
     page.on('request', request => { if (request.url().includes('/Services/')) asked.push(request.url()); });
     const codes = () => inOrder(page, '[dir="ltr"]');
     const search = page.getByRole('searchbox');
-    const own = (...letters: string[]) => letters.map(letter => `LC-${lang.toUpperCase()}${letter}`);
+    const codesOf = (...letters: string[]) => letters.map(letter => `LC-${lang.toUpperCase()}${letter}`);
     /* By the shown name: one without an English name stands with its Arabic one, after the others. */
     await search.fill(`lc-${lang}`);
-    await expect.poll(codes).toEqual(lang === 'ar' ? own('A', 'C', 'B') : own('A', 'B', 'C'));
+    await expect.poll(codes).toEqual(lang === 'ar' ? codesOf('A', 'C', 'B') : codesOf('A', 'B', 'C'));
     await page.locator('.slick-header-column[data-id="Code"]').click();
     await page.locator('.slick-header-column[data-id="Code"]').click();
-    await expect.poll(codes).toEqual(own('C', 'B', 'A'));
+    await expect.poll(codes).toEqual(codesOf('C', 'B', 'A'));
     await search.fill(`امام ${lang}8`);
-    await expect.poll(codes).toEqual(own('A'));
+    await expect.poll(codes).toEqual(codesOf('A'));
     await search.fill('xyzq');
     await page.getByText(w.none).first().waitFor();
     expect(asked).toEqual([]);

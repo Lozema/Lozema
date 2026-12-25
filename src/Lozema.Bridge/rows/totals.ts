@@ -48,7 +48,13 @@ export function drawTotals<Numbers>(list: List, { label, fields, load, cell }: {
     const hasTotal = ({ field }: Column) => fields.includes(field!);
     /* On a phone the one column is a card, and has them all. */
     const own = shown.length === 1 ? fields : fields.filter(field => field === at.field);
-    if (at === (shown.find(column => !hasTotal(column)) ?? shown[0]) && (own.length || shown.some(hasTotal))) place.append(label, ' ');
+    if (at === (shown.find(column => !hasTotal(column)) ?? shown[0]) && (own.length || shown.some(hasTotal))) {
+      /* A list of cards looks for this name, see cards.ts. */
+      const name = document.createElement('span');
+      name.className = 'lz-total-name';
+      name.append(label);
+      place.append(name, ' ');
+    }
     for (const field of own) place.append(cell(field, numbers), ' ');
     return place;
   };

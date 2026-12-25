@@ -44,6 +44,18 @@
 :is(.slick-viewport, .slick-group-toggle, .slick-cell .lz-btn):focus-visible {
   outline-offset: -2px;
 }
+/* One title over several columns. */
+.slick-header-group {
+  border: 0;
+  border-block-end: var(--lozema-line) var(--lozema-grid-line);
+  border-inline-end: var(--lozema-line) var(--lozema-grid-line);
+  background: none;
+  color: var(--lozema-grid-head-text);
+  font-weight: var(--lozema-weight-medium);
+}
+.slick-header-column.slick-header-group-end {
+  border-inline-end-color: var(--lozema-grid-line);
+}
 /* The mark of the sorted column stands beside the name. */
 .slick-header-column .slick-column-name {
   flex: 0 1 auto;

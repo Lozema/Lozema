@@ -844,6 +844,7 @@
       "AuditLog": "Audit log",
       "AddOnsNote": "Installing, agreeing, updating, going back to an older version, turning on and off, and removing work. Modules of others than trusted publishers run in a closed process, where the server allows that.",
       "AuditNote": "Works, with filters, the values before and after a change, export, a chart by day, the archive, the retention period and holds. No entry is deleted.",
+      "CategoriesNote": "The tree, its search and order, and moving a category below another one work. A category cannot be deleted yet.",
       "ProductsNote": "Searching, filters, details, export, import from Excel and CSV, and changing the status of several products or deleting them work, on computer and phone.",
       "OrdersNote": "The list, the export and the steps of an order work, with reserved stock, shipping, cancelling and returns in whole or in part. The customer is written to when the order holds an email; no message leaves before the mail server is set up. Payments and refunds are recorded and approved here; no money leaves from here.",
       "PeopleNote": "Accounts, roles, rights and invitations work. Invitations leave by email once a mail server is set.",

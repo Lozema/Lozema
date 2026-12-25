@@ -54,6 +54,7 @@ public static class ModuleStates
     public static readonly LocalText TasksNote = "تعمل النظرة العامة وصفحة مهامي وصفحة المهمة وإضافة مهمة من أي صفحة. بقية الصفحات قيد البناء.";
     public static readonly LocalText Orders = "الطلبات";
     public static readonly LocalText ProductsNote = "يعمل البحث والتصفية والتفاصيل وتغيير حالة عدة منتجات وحذفها والتصدير والاستيراد من Excel وCSV، على الحاسوب والهاتف.";
+    public static readonly LocalText CategoriesNote = "تعمل الشجرة والبحث والترتيب ونقل فئة تحت أخرى. لا يمكن حذف فئة بعد.";
     public static readonly LocalText OrdersNote = "تعمل القائمة والتصدير وخطوات الطلب بحجز المخزون والشحن والإلغاء والمرتجعات كليًا أو جزئيًا. يُكتب إلى العميل بالبريد إذا كان بريده في الطلب، ولا تخرج رسالة قبل ضبط خادم البريد. تُسجل المدفوعات وطلبات الاسترداد والموافقة عليها هنا، ولا يخرج مال من هنا.";
     public static readonly LocalText Stock = "المخزون والمستودعات";
     public static readonly LocalText StockNote = "تعمل الكميات الموجودة والمحجوزة والمتاحة لكل مستودع، والاستلام والجرد والنقل، والتالف في الحجر، وسجل الحركات والتصدير.";
@@ -84,6 +85,7 @@ public static class ModuleStates
         new(NoticeTexts.Title, ModuleState.Ready, "~" + NoticePages.Address, NoticesNote),
         new(Dashboard, ModuleState.Ready, "~/dashboard", DashboardNote, OrderPermissions.View + "|" + ProductPermissions.View),
         new(Products, ModuleState.Ready, "~/products", ProductsNote, ProductPermissions.View),
+        new(CategoryTexts.Title, ModuleState.Incomplete, "~/categories", CategoriesNote, ProductPermissions.View),
         new(ProductPage, ModuleState.Incomplete, "~/products/new", ProductPageNote, ProductPermissions.Edit + "&" + ProductPermissions.Price),
         new(Tasks, ModuleState.Incomplete, TaskPages.Overview, TasksNote, TaskPermissions.View),
         new(Orders, ModuleState.Incomplete, "~/orders", OrdersNote, OrderPermissions.View),
