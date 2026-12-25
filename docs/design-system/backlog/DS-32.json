@@ -15,7 +15,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
@@ -37,7 +37,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
@@ -63,7 +63,7 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
@@ -82,14 +82,18 @@
         "All 18"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        224
+      ],
+      "evidence": [
+        "tests/browser/theme-editor.test.ts: the preview draws every component of both inventories"
+      ],
       "left": []
     }
   ]

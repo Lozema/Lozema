@@ -13,14 +13,19 @@
         "Every point of the order, LZ-ADD-01"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -30,14 +35,19 @@
         "Every point of the order, LZ-ADD-02"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -47,14 +57,19 @@
         "Every point of the order, LZ-ADD-03"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     },
     {
@@ -64,14 +79,19 @@
         "Every point of the order, LZ-ADD-04"
       ],
       "state": {
-        "implemented": "open",
-        "tested": "open",
-        "merged": "open",
+        "implemented": "done",
+        "tested": "done",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
-      "evidence": [],
+      "pull_requests": [
+        227
+      ],
+      "evidence": [
+        "study/v2/additions.md: every measure of the first inventory",
+        "tests/browser/library.test.ts: Arabic, English, seven widths, six themes, barriers"
+      ],
       "left": []
     }
   ]

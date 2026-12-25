@@ -17,11 +17,13 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [
         "docs/design-system/consistency.md",
         "tests/browser/consistency.test.ts"
@@ -37,11 +39,13 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [
         "docs/design-system/consistency.md",
         "tests/browser/consistency.test.ts"
@@ -57,11 +61,13 @@
       "state": {
         "implemented": "done",
         "tested": "done",
-        "merged": "open",
+        "merged": "done",
         "deployed": "open",
         "verified": "open"
       },
-      "pull_requests": [],
+      "pull_requests": [
+        226
+      ],
       "evidence": [
         "docs/design-system/consistency.md",
         "tests/browser/consistency.test.ts"

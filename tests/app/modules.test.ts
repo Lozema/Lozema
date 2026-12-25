@@ -27,6 +27,19 @@ async function proxy() {
   return { address: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, close: () => { server.closeAllConnections(); server.close(); } };
 }
 
+/* A change of a version may wait 30 seconds for the tables of the module. When one takes long, the log says who holds what, because afterwards nobody can see it. */
+const watched = async (change: Promise<unknown>) => {
+  const late = setTimeout(() => {
+    console.warn('A module takes long. Who waits for whom:', JSON.stringify(sql<unknown>(`SELECT json_agg(json_build_object('pid', pid, 'since', now() - xact_start, 'state', state, 'waits', wait_event, 'behind', pg_blocking_pids(pid), 'query', left(query, 160)))
+      FROM pg_stat_activity WHERE datname = current_database() AND xact_start IS NOT NULL AND pid <> pg_backend_pid()`)));
+  }, 8_000);
+  try {
+    await change;
+  } finally {
+    clearTimeout(late);
+  }
+};
+
 const listen = (page: Awaited<ReturnType<typeof open>>) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -90,7 +103,7 @@ test('a package is refused, installed, used in both languages, and removed', asy
   await card.getByRole('button', { name: 'تحديث إلى 1.1.0' }).click();
   await dialog.getByText('لا يطلب هذا الإصدار شيئًا جديدًا.').waitFor();
   await dialog.getByRole('button', { name: 'تحديث إلى 1.1.0' }).click();
-  await dialog.waitFor({ state: 'detached' });
+  await watched(dialog.waitFor({ state: 'detached' }));
   await card.getByRole('button', { name: 'العودة إلى 1.0.0' }).waitFor();
   expect(sql<string>(`SELECT to_json(string_agg(color, '')) FROM mod_example_announcements.announcements`)).toBe('red');
   sql(`WITH changed AS (UPDATE mod_example_announcements.announcements SET color = 'blue' RETURNING 1) SELECT count(*) FROM changed`);
@@ -103,7 +116,7 @@ test('a package is refused, installed, used in both languages, and removed', asy
   sql(`WITH changed AS (UPDATE mod_example_announcements.announcements SET color = 'red' RETURNING 1) SELECT count(*) FROM changed`);
   await card.getByRole('button', { name: 'العودة إلى 1.0.0' }).click();
   await dialog.getByRole('button', { name: 'العودة إلى 1.0.0' }).click();
-  await card.getByRole('button', { name: 'تحديث إلى 1.1.0' }).waitFor();
+  await watched(card.getByRole('button', { name: 'تحديث إلى 1.1.0' }).waitFor());
   const history = page.getByRole('table', { name: 'سجل الإصدارات' });
   expect(await history.getByRole('row').count()).toBe(5);
   expect(await history.getByText('فشل ولم يتغير شيء').count()).toBe(1);
