@@ -63,7 +63,7 @@
   background: var(--lozema-bg-subtle);
 }
 .lz-table > table > tbody > tr[data-row]:hover > * {
-  background: var(--lozema-bg-hover);
+  background: var(--lozema-grid-row-hover);
 }
 .lz-table > table > tbody > tr[data-on] > * {
   background: var(--lozema-bg-selected);

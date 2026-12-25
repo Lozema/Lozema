@@ -53,15 +53,15 @@ function Frame({ page, trial, worn, device, name }: { page: string; trial: Trial
       place.style.setProperty('--te-height', `${height}px`);
     };
     fit();
-    let frame = 0;
+    let next = 0;
     /* The place gets another height with its width. Set at once, the browser reports an error, because it is still telling about the first size. */
     const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(fit);
+      cancelAnimationFrame(next);
+      next = requestAnimationFrame(fit);
     });
     observer.observe(place);
     return () => {
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(next);
       observer.disconnect();
     };
   }, [width, height]);
