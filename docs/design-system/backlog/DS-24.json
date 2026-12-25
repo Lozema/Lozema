@@ -1,0 +1,79 @@
+{
+  "id": "DS-24",
+  "title": "Remaining gaps of the first inventory",
+  "stream": "Program",
+  "depends": [
+    "DS-23"
+  ],
+  "tasks": [
+    {
+      "id": "DS-24.1",
+      "title": "The 17 values without a picture",
+      "done": [
+        "Each has a test of what it does or means",
+        "The measure still counts them as not shown"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-24.2",
+      "title": "The 5 states without a picture",
+      "done": [
+        "Built, or the reason stands on the page of the component"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-24.3",
+      "title": "The 3 differences from the reference systems",
+      "done": [
+        "Each has its reason in the comparison"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "none",
+        "merged": "open",
+        "deployed": "none",
+        "verified": "none"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    },
+    {
+      "id": "DS-24.4",
+      "title": "Digits, accessibility and other open findings",
+      "done": [
+        "Each open line of the backlog and of the findings is closed or classified one by one"
+      ],
+      "state": {
+        "implemented": "open",
+        "tested": "open",
+        "merged": "open",
+        "deployed": "open",
+        "verified": "open"
+      },
+      "pull_requests": [],
+      "evidence": [],
+      "left": []
+    }
+  ]
+}

@@ -12,12 +12,13 @@ import { groups, parts, tall } from './catalog.mjs';
 import { looksOf } from './looks.ts';
 import { stateNames, states as ownStates } from './states.mjs';
 import { noCounterpart } from './completeness/no-counterpart.mjs';
-import { covers, otherNames } from './names.mjs';
+import { adds, covers, otherNames } from './names.mjs';
 import { changesIn, crumbs, overviewOf, tools } from './overview.mjs';
 import { propWords } from './props.mjs';
+import { entriesOf, bundleEntries, filesOf, hashOf, partEntry } from './entries.mjs';
 import { folders, joined } from './read-groups.mjs';
 import { sectionNames, sectionsOf } from './sections.mjs';
-import { controlsOf } from './shown.ts';
+import { controlsOf, pickerFor } from './shown.ts';
 import { themeNames } from './themes.mjs';
 import { exampleOf, relatedOf } from './handlers.mjs';
 import { usage } from './usage.mjs';
@@ -172,7 +173,7 @@ const menuOf = ({ lang, name, up, icon }) => {
 <div class="lz-side-end"><button type="button" ${button} data-lz-toggle-side aria-expanded="false" aria-label="${w.menu}" data-lz-name>${icon('back')}${icon('back')}</button><nav aria-label="${w.editor}">${alone('theme-editor', 'gear', 'editor')}</nav></div></div>`;
 };
 
-const page = ({ lang, name, title, body, icon }) => {
+const page = ({ lang, name, title, body, icon, scripts = [], sheets = {} }) => {
   /* A guide stands one folder deeper. */
   const up = name.includes('/') ? '../' : '';
   const w = words[lang];
@@ -185,9 +186,8 @@ const page = ({ lang, name, title, body, icon }) => {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>${escape(title)}</title>
-<link rel="stylesheet" href="${up}../assets/lozema-core.css">
-<link rel="stylesheet" href="${up}../assets/site.css">
-<link rel="stylesheet" media="print" href="${up}../assets/lozema-print.css">
+${sheetTags(`${up}../`, sheets)}<link rel="stylesheet" media="print" href="${up}../assets/${assets.sheet('lozema-print')}">
+${scriptTags(`${up}../`, ['site', ...scripts])}
 </head>
 <body class="lz-app" data-lz-side="${['index', 'theme-editor'].includes(name) ? 'none' : 'open'}">
 <a class="lz-skip" href="#main">${w.skip}</a>
@@ -205,20 +205,10 @@ ${list('theme-menu', w.theme, 'sun', looks.map(([id, text]) => `<button type="bu
 ${menuOf({ lang, name, up, icon })}
 <main class="lz-main" id="main" tabindex="-1">${body}</main>
 </div>
-<script type="module" src="${up}../assets/site.js"></script>
 </body>
 </html>
 `;
 };
-
-/** The samples of the folders in groups/ as one module, so that the page need not name them. */
-const samplesOfFolders = here => ({ name: 'groups', setup: build => {
-  build.onResolve({ filter: /^groups:samples$/ }, () => ({ path: 'samples', namespace: 'groups' }));
-  /* The theme editor takes the catalog into the browser, where no folder can be read. It shows the groups of catalog.mjs only. */
-  build.onResolve({ filter: /\/read-groups\.mjs$/ }, () => ({ path: 'none', namespace: 'no-folders' }));
-  build.onLoad({ filter: /.*/, namespace: 'no-folders' }, () => ({ contents: 'export const fromGroups = async () => [];' }));
-  build.onLoad({ filter: /.*/, namespace: 'groups' }, () => ({ resolveDir: here, loader: 'js', contents: `${folders.map((folder, at) => `import * as g${at} from './groups/${folder}/samples';`).join('\n')}\nexport const samples = { ${folders.map((_, at) => `...g${at}`).join(', ')} };` }));
-} });
 
 /* The scripts of the admin framework, in the order in which its pages load them. */
 const FRAMEWORK = ['Serenity.Assets/bootstrap/js/bootstrap.bundle.min.js', '_content/Lozema.Bridge/flatpickr.min.js', 'Serenity.SleekGrid/index.global.min.js', 'Serenity.Corelib/index.global.min.js', '_content/Lozema.Bridge/lozema-bridge.global.js'];
@@ -243,10 +233,74 @@ const stagePage = ({ one, lang, data }) => {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>${escape(one[lang])}</title>
-${one.framework ? `<link rel="home" id="ApplicationPath" href="../../framework/">\n${sheet(`${bridge}/framework-${dir}.css`, ' data-framework')}` : ''}${sheet('assets/lozema-core.css')}${one.framework ? sheet(`${bridge}/lozema-bridge.css`) + sheet(`${bridge}/lozema-bridge-dates.css`) : ''}${sheet('assets/site.css')}${sheet('assets/lozema-print.css', ' media="print"')}</head>
-<body><${tag} data-stage></${tag}><script type="application/json">${data}</script><noscript>JavaScript</noscript>${one.framework ? FRAMEWORK.map(file => `<script src="../../framework/${file}"></script>`).join('') : ''}<script type="module" src="../../assets/site.js"></script></body>
+${one.framework ? `<link rel="home" id="ApplicationPath" href="../../framework/">\n${sheet(`${bridge}/framework-${dir}.css`, ' data-framework')}` : ''}${sheet(`assets/${assets.sheet('lozema-core')}`)}${one.framework ? sheet(`${bridge}/lozema-bridge.css`) + sheet(`${bridge}/lozema-bridge-dates.css`) : ''}${[...groupSheets(one), 'site'].map(name => sheet(`assets/${assets.sheet(name)}`)).join('')}${sheet(`assets/${assets.sheet('lozema-print')}`, ' media="print"')}${scriptTags('../../', [`stage-${one.name}`], one.framework)}
+</head>
+<body><${tag} data-stage></${tag}><script type="application/json">${data}</script><noscript>JavaScript</noscript>${one.framework ? FRAMEWORK.map(file => `<script src="../../framework/${file}"></script>`).join('') : ''}</body>
 </html>
 `;
+};
+
+/** What start/drawn.tsx offers, for the build itself. */
+const drawing = async ({ here, bundle }) => {
+  const { outputFiles: [{ contents }] } = await bundle({ entryPoints: [path.join(here, 'start/drawn.tsx')], write: false, format: 'esm', platform: 'node', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, banner: { js: "import { createRequire } from 'node:module'; const require = createRequire('file:///');" } });
+  return import(`data:text/javascript;base64,${Buffer.from(contents).toString('base64')}`);
+};
+/** A guide with a box around each piece of code, as the pages of the components have it. */
+const withCode = (html, lang, drawnCode) => {
+  let at = 0;
+  return html.replaceAll(/<pre [^>]*><code>([^<]*)<\/code><\/pre>/g, (_, code) => drawnCode(code.replaceAll(/&(lt|gt|quot|amp);/g, (_sign, name) => ({ lt: '<', gt: '>', quot: '"', amp: '&' })[name]), ++at, lang));
+};
+
+/* The files that the pages name. Each page is written after them, because their names hold a hash of what is inside. */
+let assets;
+
+/** Builds the scripts and the styles of the site into its folder assets/. */
+const makeAssets = async ({ root, here, out, core, bundle, entries }) => {
+  const dir = path.join(out, 'assets');
+  /* The core and its search name each other, so they get one hash. */
+  const own = ['lozema-core', 'lozema-search'];
+  const texts = own.map(name => fs.readFileSync(path.join(core, `${name}.js`), 'utf8'));
+  const hash = hashOf(...texts);
+  const renamed = text => own.reduce((all, name) => all.replaceAll(`./${name}.js`, `./${name}-${hash}.js`), text);
+  own.forEach((name, at) => {
+    fs.rmSync(path.join(dir, `${name}.js`));
+    fs.writeFileSync(path.join(dir, `${name}-${hash}.js`), renamed(texts[at]));
+  });
+  const built = await bundleEntries({ root, here, entries, bundle, outdir: dir, minify: true, define: { 'process.env.NODE_ENV': '"production"' }, plugins: [
+    /* An example with the framework loads its file later, inside a frame that has these scripts. */
+    { name: 'framework', setup: build => {
+      build.onResolve({ filter: /^@serenity-is\/(corelib|sleekgrid)$/ }, () => ({ path: 'framework', namespace: 'on-page' }));
+      build.onLoad({ filter: /.*/, namespace: 'on-page' }, () => ({ contents: 'module.exports = globalThis.Serenity;' })); // dependency-note: the global name of the framework
+    } },
+    /* The frame and the examples use the same copy of the core. */
+    { name: 'core', setup: build => build.onResolve({ filter: /^@lozema\/core$/ }, () => ({ path: `./lozema-core-${hash}.js`, external: true })) },
+  ] });
+  /* The styles of a folder in groups/ stand on its pages only. The others share one file. */
+  const styles = { site: './site.css', 'theme-editor': '../../theme-editor/editor.css', ...Object.fromEntries(folders.map(folder => [folder, stylesOf(here, folder)]).filter(([, text]) => text).map(([folder]) => [`group-${folder}`, `styles:${folder}`])) };
+  await bundle({ entryPoints: Object.fromEntries(Object.entries(styles).map(([name, file]) => [name, file.startsWith('styles:') ? file : path.join(here, file)])), outdir: dir, minify: true, plugins: [{ name: 'styles', setup: build => {
+    build.onResolve({ filter: /^styles:/ }, ({ path: name }) => ({ path: name.slice('styles:'.length), namespace: 'styles' }));
+    build.onLoad({ filter: /.*/, namespace: 'styles' }, ({ path: folder }) => ({ contents: stylesOf(here, folder), resolveDir: path.join(here, 'groups', folder), loader: 'css' }));
+  } }] });
+  const versions = new Map(fs.readdirSync(dir).filter(file => file.endsWith('.css')).map(file => [file, hashOf(fs.readFileSync(path.join(dir, file)))]));
+  return {
+    files: filesOf(built, root, out),
+    /** The address of a style sheet in assets/. A new version has a new address. */
+    sheet: name => `${name}.css?v=${versions.get(`${name}.css`)}`,
+    hasStyles: folder => versions.has(`group-${folder}.css`),
+  };
+};
+/** The style sheets that the examples of a folder import. */
+const stylesOf = (here, folder) => fs.globSync('*.{ts,tsx}', { cwd: path.join(here, 'groups', folder) }).toSorted().flatMap(file => [...fs.readFileSync(path.join(here, 'groups', folder, file), 'utf8').matchAll(/^import '([^']+\.css)';$/gm)].map(([, sheet]) => `@import '${sheet}';`)).join('\n');
+
+/** The tags of the style sheets. `up` leads to the folder of the site. */
+const sheetTags = (up, { groups: own = [], isEditor = false } = {}) => ['lozema-core', ...own, 'site', ...(isEditor ? ['theme-editor'] : [])].map(name => `<link rel="stylesheet" href="${up}assets/${assets.sheet(name)}">\n`).join('');
+const groupSheets = one => (one.group.folder && assets.hasStyles(one.group.folder) ? [`group-${one.group.folder}`] : []);
+/** The tags of the scripts. The browser is told of every file at once, or it would find them one after another. */
+const scriptTags = (up, names, isWhole = false) => {
+  const all = names.map(name => assets.files(name, isWhole));
+  const scripts = all.map(({ script }) => script);
+  const before = [...new Set(all.flatMap(one => one.before))].filter(file => !scripts.includes(file));
+  return [...before.map(file => `<link rel="modulepreload" href="${up}assets/${file}">`), ...scripts.map(file => `<script type="module" src="${up}assets/${file}"></script>`)].join('\n');
 };
 
 /** `bundle` is esbuild with the settings of the other files, `framework` fetches the files of the admin framework. */
@@ -267,21 +321,10 @@ export const makeSite = async ({ root, bundle, framework }) => {
   fs.cpSync(core, path.join(out, 'assets'), { recursive: true });
   fs.cpSync(path.join(here, 'pictures'), path.join(out, 'assets/pictures'), { recursive: true });
   if (parts.some(one => one.framework)) copyFramework(await framework(), out);
-  await bundle({ entryPoints: { site: path.join(here, 'site.tsx') }, outdir: path.join(out, 'assets'), minify: true, format: 'esm', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [
-    samplesOfFolders(here),
-    /* An example with the framework loads its file later, inside a frame that has these scripts. */
-    { name: 'framework', setup: build => {
-      build.onResolve({ filter: /^@serenity-is\/(corelib|sleekgrid)$/ }, () => ({ path: 'framework', namespace: 'on-page' }));
-      build.onLoad({ filter: /.*/, namespace: 'on-page' }, () => ({ contents: 'module.exports = globalThis.Serenity;' })); // dependency-note: the global name of the framework
-    } },
-    /* The frame and the examples use the same copy of the core. */
-    { name: 'core', setup: build => build.onResolve({ filter: /^@lozema\/core$/ }, () => ({ path: './lozema-core.js', external: true })) },
-    /* The playground can change the properties of a component inside an example, see tried.tsx. */
-    { name: 'tried', setup: build => build.onResolve({ filter: /^react\/jsx-runtime$/ }, ({ importer }) => (/library\/site\/(groups\/[\w-]+\/)?(samples|play|scenes)\.tsx$/.test(importer) ? { path: path.join(here, 'tried.tsx') } : null)) },
-  ] });
   /* Only what the package holds under this name. `Icon` and the pages without a component are not packed. */
   const packed = parts.map(one => ({ name: one.name, from: one.from ?? one.group.from })).filter(({ name, from }) => from.startsWith('@lozema/react') && name in components);
   const weights = await weigh({ root, bundle, files, wanted: packed });
+  const { drawnCode } = await drawing({ here, bundle });
   const { iconMarkup } = await import(pathToFileURL(path.join(core, 'lozema-core.js')).href);
 
   const application = readApplication(root);
@@ -346,24 +389,28 @@ export const makeSite = async ({ root, bundle, framework }) => {
   const strange = Object.keys(states).filter(name => !parts.some(one => one.name === name));
   if (strange.length) throw new Error(`states.mjs names what has no page: ${strange.join(', ')}`);
   const report = parts.map(one => ({ one, seen: (states[one.name] ?? []).map(([id, where, more]) => ({ id, where, scene: Boolean(more), ...(more?.isWide ? { isWide: true } : {}) })), marks: [...sourceOf(samplesOf(one), one.name).matchAll(SHOWS)].flatMap(([, shown]) => shown.split(' ')), ar: dataOf(one, 'ar'), en: dataOf(one, 'en') }));
+  /* Which package each component comes from, for the playground. */
+  const packageOf = new Map(Object.entries(files).flatMap(([file, { types: source }]) => Object.keys(types.componentsOf(path.join('src/Lozema.React', source))).map(name => [name, path.posix.join('@lozema/react', file)])));
+  const pickersIn = new Map(report.map(({ one, ar, en }) => [one.name, sectionsOf(en).includes('try') ? [...new Set([ar, en].flatMap(data => controlsOf(data).flatMap(prop => pickerFor(data, prop) ?? [])))].toSorted() : []]));
+  assets = await makeAssets({ root, here, out, core, bundle, entries: entriesOf({ here, parts, states, packageOf, pickersOf: one => pickersIn.get(one.name) }) });
   const pages = report.map(summaryOf);
   const coverage = coverageOf(root, pages);
   for (const lang of ['ar', 'en']) {
     const w = words[lang];
     fs.mkdirSync(path.join(out, lang, 'stage'), { recursive: true });
-    const write = (name, title, body) => fs.writeFileSync(path.join(out, lang, `${name}.html`), page({ lang, name, title, body, icon: iconMarkup }));
+    const write = (name, title, body, more) => fs.writeFileSync(path.join(out, lang, `${name}.html`), page({ lang, name, title, body, icon: iconMarkup, ...more }));
     const known = report.map(({ one, seen, [lang]: data }, at) => ({ name: one.name, title: one[lang], group: one.group[lang], status: data.status, version: data.version, ids: pages[at].ids, states: new Set([...pages[at].shows, ...seen.map(({ id }) => id)]).size, tests: data.tests.reduce((sum, { names }) => sum + names.length, 0), playable: sectionsOf(data).includes('try') }));
     for (const [file, title, body] of overviewOf({ lang, icon: iconMarkup, groups, guides, found: known, changes: changesIn(root, lang), status: w.status })) write(file, file === 'index' ? w.title : `${title} - ${w.title}`, body);
-    write('theme-editor', `${w.editor} - ${w.title}`, '<div data-theme-editor></div><noscript>JavaScript</noscript>');
-    write('coverage', `${tools.coverage[lang]} - ${w.title}`, `<div data-coverage></div><script type="application/json">${JSON.stringify(coverage).replaceAll('<', '\\u003c')}</script><noscript>JavaScript</noscript>`);
+    write('theme-editor', `${w.editor} - ${w.title}`, '<div data-theme-editor></div><noscript>JavaScript</noscript>', { scripts: ['theme-editor'], sheets: { isEditor: true } });
+    write('coverage', `${tools.coverage[lang]} - ${w.title}`, `<div data-coverage></div><script type="application/json">${JSON.stringify(coverage).replaceAll('<', '\\u003c')}</script><noscript>JavaScript</noscript>`, { scripts: ['coverage'] });
     if (guides.length) fs.mkdirSync(path.join(out, lang, 'guides'), { recursive: true });
     for (const guide of guides) {
       const list = guide.headings[lang].filter(({ level }) => level === 2);
-      write(`guides/${guide.name}`, `${guide.title[lang]} - ${w.title}`, `${crumbs(lang, iconMarkup, [[guideArea(guide.name)[lang], `../${areaFile(guideArea(guide.name).id)}.html`], [guide.title[lang]]], '../')}<h1>${escape(guide.title[lang])}</h1><p class="lz-muted">${escape(guide.summary[lang])}</p><div class="lz-tabs-beside site-page"><nav class="lz-tabs-list" aria-label="${w.onPage}">${list.map(({ id, text }) => `<a href="#${id}">${escape(text)}</a>`).join('')}</nav><article class="site-guide">${guide.html[lang]}</article></div>`);
+      write(`guides/${guide.name}`, `${guide.title[lang]} - ${w.title}`, `${crumbs(lang, iconMarkup, [[guideArea(guide.name)[lang], `../${areaFile(guideArea(guide.name).id)}.html`], [guide.title[lang]]], '../')}<h1>${escape(guide.title[lang])}</h1><p class="lz-muted">${escape(guide.summary[lang])}</p><div class="lz-tabs-beside site-page"><nav class="lz-tabs-list" aria-label="${w.onPage}">${list.map(({ id, text }) => `<a href="#${id}">${escape(text)}</a>`).join('')}</nav><article class="site-guide">${withCode(guide.html[lang], lang, drawnCode)}</article></div>`, { scripts: ['guide'] });
     }
     for (const { one, [lang]: found } of report) {
       const data = JSON.stringify(found).replaceAll('<', '\\u003c');
-      write(one.name, `${one[lang]} - ${w.title}`, `<div data-part></div><script type="application/json">${data}</script><noscript>JavaScript</noscript>`);
+      write(one.name, `${one[lang]} - ${w.title}`, `<div data-part></div><script type="application/json">${data}</script><noscript>JavaScript</noscript>`, { scripts: [partEntry(one, pickersIn.get(one.name))], sheets: { groups: groupSheets(one) } });
       fs.writeFileSync(path.join(out, lang, 'stage', `${one.name}.html`), stagePage({ one, lang, data }));
     }
   }
@@ -377,7 +424,7 @@ export const makeSite = async ({ root, bundle, framework }) => {
       texts: report.map(({ one, [lang]: { use, usage: said } }) => [one[lang], '', '', [use, said.when, said.not, said.reader, said.arabic].join(' ').replaceAll('`', ''), use, `${one.name}.html`]),
     }));
   }
-  makePreview(out);
+  makePreview(out, [sheetTags('../../', { groups: folders.filter(assets.hasStyles).map(folder => `group-${folder}`), isEditor: true }), scriptTags('../../', ['everything'])].join(''));
   types.close();
   fs.writeFileSync(path.join(out, 'pages.json'), `${JSON.stringify({ version, pages }, null, 1)}\n`);
   fs.writeFileSync(path.join(out, 'coverage.json'), `${JSON.stringify(coverage, null, 1)}\n`);
@@ -393,7 +440,7 @@ const summaryOf = ({ one, ar, en, marks, seen }) => {
   const isState = look => look.state !== undefined;
   return {
     name: one.name, title: { ar: ar.title, en: en.title }, group: one.group.id, from: en.from, version: en.version, status: en.status,
-    covers: covers[one.name], ids: otherNames[one.name][0].split(' ').filter(Boolean),
+    covers: covers[one.name], adds: adds[one.name] ?? [], ids: otherNames[one.name][0].split(' ').filter(Boolean),
     properties: listed(false), events: listed(true), methods: en.usage.methods.map(({ name, type }) => ({ name, type })),
     variants: [...en.looks.filter(look => !isState(look)).map(look => look.written), ...seen.filter(isValue).flatMap(({ id }) => {
       const [prop, value] = id.split('=');

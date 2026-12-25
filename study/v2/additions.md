@@ -1,0 +1,36 @@
+# The second inventory: components beyond the 172
+
+<!-- Made by study/v2/make.mjs. Change the files that it reads, then run: pnpm design-system:docs -->
+
+Ordered by the owner on 2026-12-24, after the first 172. The first inventory is a record of the start and stays as it is. The library measures both with the same eighteen measures, each apart.
+
+| Inventory | Entries | Built or different on purpose |
+| --- | --- | --- |
+| First | 172 | 172 |
+| Second | 18 | 0 |
+| Together, none counted twice | 190 | 172 |
+
+| Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
+| --- | --- | --- | --- | --- | --- | --- |
+| **LZ-ADD-01** QR code<br>رمز QR | Essential | Not built | Any text as SVG, with size, colors from tokens, four levels of correction, PNG, printing and a description for screen readers | – | – | [Ant Design: QrCode](https://ant.design/components/qr-code)<br>[Ant Design: Qrcode](https://ant.design/components/qr-code) |
+| **LZ-ADD-02** Splitter and resizable panels<br>مقسّم ولوحات بحجم متغير | Essential | Not built | Two or more panels beside or below each other, with smallest and largest sizes, closing, nesting, a layout that is kept, keyboard, touch and both directions | – | – | [Ant Design: Splitter](https://ant.design/components/splitter)<br>[DevExtreme: Splitter](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Splitter/Overview/)<br>[DevExtreme: Resizable](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Resizable/Overview/)<br>[SAP Fiori: FlexibleColumnLayout](https://ui5.github.io/webcomponents/components/) |
+| **LZ-ADD-03** Attachment manager<br>مدير المرفقات | Essential | Not built | Several files by dropping or choosing, progress, preview of images and PDF, checks, try again, remove, download, rights, and a storage that the application brings | LZ-INP-12 only chooses and sends files, LZ-INP-13 only knows images | – | [SAP Fiori: UploadCollection](https://ui5.github.io/webcomponents/components/) |
+| **LZ-ADD-04** Divider<br>فاصل | Essential | Not built | Beside or below each other, with words or an icon, placed at the start, middle or end, with thickness, color and spacing from tokens, as decoration or with a meaning | – | – | [Microsoft Fluent UI: Divider](https://react.fluentui.dev/)<br>[Ant Design: Divider](https://ant.design/components/divider) |
+| **LZ-ADD-05** Rule builder<br>منشئ قواعد | Recommended | Not built | When, if and then as one rule | LZ-FRM-09 builds the conditions only and is used for them | – | – |
+| **LZ-ADD-06** Time range picker<br>اختيار مدى زمني | Recommended | Not built | From and to on one day or over midnight, with the length and a check of the order | LZ-DAT-03 is one time | – | – |
+| **LZ-ADD-07** Recurrence editor<br>محرر التكرار | Recommended | Not built | Repeats by day, week, month or year, with an end, the next dates and the rule in words | – | – | – |
+| **LZ-ADD-08** Barcode input<br>إدخال باركود | Recommended | Not built | Typed, from a scanner that types, or by camera, with a check of the last digit | – | – | [SAP Fiori: BarcodeScannerDialog](https://ui5.github.io/webcomponents/components/) |
+| **LZ-ADD-09** Address editor<br>محرر العنوان | Recommended | Not built | The parts of an address as its country writes it | – | – | – |
+| **LZ-ADD-10** Unit selector<br>اختيار الوحدة | Recommended | Not built | A number with a unit that can be changed, with the value turned into the new unit | LZ-INP-03 shows one fixed unit | – | – |
+| **LZ-ADD-11** Scheduler<br>جدولة المواعيد | Recommended | Not built | Events that are moved and stretched, rows for people or rooms, working hours and repeated events | LZ-DAT-08 only shows events and is its base | – | [DevExtreme: Scheduler](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Scheduler/Overview/) |
+| **LZ-ADD-12** Gantt<br>مخطط جانت | Recommended | Not built | Tasks over time with levels, dependencies and progress | – | – | [DevExtreme: Gantt](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Gantt/Overview/) |
+| **LZ-ADD-13** Heatmap<br>خريطة حرارية | Recommended | Not built | Numbers in rows and columns as tones, with the numbers for everybody who cannot see them | – | – | – |
+| **LZ-ADD-14** Comparison viewer<br>عارض المقارنة | Recommended | Not built | Two or more whole records side by side, with what differs | LZ-LST-08 shows one value before and after | – | – |
+| **LZ-ADD-15** Code block<br>مقطع شيفرة | Recommended | Not built | Code with copying, line numbers and always from left to right | – | – | [IBM Carbon: CodeSnippet](https://www.carbondesignsystem.com/building-blocks/core/components/code-snippet) |
+| **LZ-ADD-16** Shortened text with more<br>نص يُختصر ويُفتح | Recommended | Not built | Long text cut after some lines and opened in place | – | – | [IBM Carbon: TruncatedText](https://www.carbondesignsystem.com/building-blocks/core/components/overview)<br>[SAP Fiori: ExpandableText](https://ui5.github.io/webcomponents/components/ExpandableText/) |
+| **LZ-ADD-17** Avatar group<br>مجموعة صور الأشخاص | Recommended | Not built | Several people in little room, with the number of the rest and all names | LZ-LST-04 is one person | – | [SAP Fiori: AvatarGroup](https://ui5.github.io/webcomponents/components/AvatarGroup/)<br>[Microsoft Fluent UI: AvatarGroup](https://react.fluentui.dev/) |
+| **LZ-ADD-18** Free arrangement by dragging<br>ترتيب بالسحب | Recommended | Not built | One way to put things in order by mouse, touch and keyboard, for lists and grids | – | – | [DevExtreme: Draggable](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Scheduler/DragAndDrop/)<br>[DevExtreme: Sortable](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Sortable/Kanban/)<br>[SAP Fiori: DropIndicator](https://ui5.github.io/webcomponents/components/) |
+
+## What is missing
+
+What the table calls "Not built".

@@ -1,0 +1,32 @@
+/* The second inventory: components that the owner ordered on 2026-12-24 beyond the 172 (phase 2, sections 5 and 6).
+   The first inventory is a record of the start and never changes. Nothing here is counted in it, and nothing of it is counted here.
+   Arabic name, reason and counterparts stand in outside.mjs, under the same English name.
+
+   One line for each: id, English name, `core` or `recommended`, where the code is, how far it is (whole, part, none), the states that its page must show,
+   what it must do, the entry of the 172 that stands closest and why it is not the same, and what is missing.
+   Code and state as in entries.mjs. A gap: severity, phase, what is missing in English and in Arabic. */
+const add = (number, name, code, state, shows, does, near = '', ...gaps) => ({ id: `LZ-ADD-${String(number).padStart(2, '0')}`, name, code: code ? code.split(' ') : [], state, shows: shows.split(' '), does, near, gaps: gaps.map(([severity, work, text, ar]) => ({ severity, work, text, ar })) });
+
+export const additions = [
+  add(1, 'QR code', '', 'none', 'empty too-long', 'Any text as SVG, with size, colors from tokens, four levels of correction, PNG, printing and a description for screen readers'),
+  add(2, 'Splitter and resizable panels', '', 'none', 'focus dragging collapsed disabled', 'Two or more panels beside or below each other, with smallest and largest sizes, closing, nesting, a layout that is kept, keyboard, touch and both directions'),
+  add(3, 'Attachment manager', '', 'none', 'empty loading uploading error denied read-only', 'Several files by dropping or choosing, progress, preview of images and PDF, checks, try again, remove, download, rights, and a storage that the application brings', 'LZ-INP-12 only chooses and sends files, LZ-INP-13 only knows images'),
+  add(4, 'Divider', '', 'none', 'label icon', 'Beside or below each other, with words or an icon, placed at the start, middle or end, with thickness, color and spacing from tokens, as decoration or with a meaning'),
+  add(5, 'Rule builder', '', 'none', 'empty error disabled', 'When, if and then as one rule', 'LZ-FRM-09 builds the conditions only and is used for them'),
+  add(6, 'Time range picker', '', 'none', 'error disabled read-only', 'From and to on one day or over midnight, with the length and a check of the order', 'LZ-DAT-03 is one time'),
+  add(7, 'Recurrence editor', '', 'none', 'error disabled', 'Repeats by day, week, month or year, with an end, the next dates and the rule in words'),
+  add(8, 'Barcode input', '', 'none', 'error disabled scanning denied', 'Typed, from a scanner that types, or by camera, with a check of the last digit'),
+  add(9, 'Address editor', '', 'none', 'error disabled read-only', 'The parts of an address as its country writes it'),
+  add(10, 'Unit selector', '', 'none', 'error disabled read-only', 'A number with a unit that can be changed, with the value turned into the new unit', 'LZ-INP-03 shows one fixed unit'),
+  add(11, 'Scheduler', '', 'none', 'loading empty dragging read-only', 'Events that are moved and stretched, rows for people or rooms, working hours and repeated events', 'LZ-DAT-08 only shows events and is its base'),
+  add(12, 'Gantt', '', 'none', 'loading empty dragging read-only', 'Tasks over time with levels, dependencies and progress'),
+  add(13, 'Heatmap', '', 'none', 'loading empty', 'Numbers in rows and columns as tones, with the numbers for everybody who cannot see them'),
+  add(14, 'Comparison viewer', '', 'none', 'loading empty same', 'Two or more whole records side by side, with what differs', 'LZ-LST-08 shows one value before and after'),
+  add(15, 'Code block', '', 'none', 'copied', 'Code with copying, line numbers and always from left to right'),
+  add(16, 'Shortened text with more', '', 'none', 'open closed', 'Long text cut after some lines and opened in place'),
+  add(17, 'Avatar group', '', 'none', 'more empty', 'Several people in little room, with the number of the rest and all names', 'LZ-LST-04 is one person'),
+  add(18, 'Free arrangement by dragging', '', 'none', 'dragging disabled empty', 'One way to put things in order by mouse, touch and keyboard, for lists and grids'),
+];
+
+/** Which of them have no counterpart in the administration framework, by id, each with a reason of its own in Arabic and English. All others need an example for the framework or for C#. */
+export const withoutCounterpart = {};

@@ -20,7 +20,7 @@ export const Typography: Example = ({ t, values }) => {
 export const Print: Example = ({ t, values }) => {
   const isOnPaper = Boolean(values['paper']);
   useEffect(() => {
-    for (const sheet of document.querySelectorAll<HTMLLinkElement>('link[href$="/lozema-print.css"]')) sheet.media = isOnPaper ? 'all' : 'print';
+    for (const sheet of document.querySelectorAll<HTMLLinkElement>('link[href*="/lozema-print.css"]')) sheet.media = isOnPaper ? 'all' : 'print';
   }, [isOnPaper]);
   return (
     <>
