@@ -29,6 +29,8 @@ export const openStage = async () => {
       page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('/favicon.ico')) faults.push(`${response.url()} is missing`); });
       await page.goto(addressOf(name, language, theme, values));
       await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });
+      /* The example listens to keys in effects, and these run after its first drawing. A key pressed before that goes nowhere. */
+      await page.evaluate(() => new Promise<void>(done => { requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
       return { page, faults };
     },
     /** Another theme, state or language in the same page. */

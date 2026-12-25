@@ -289,14 +289,15 @@
 .slick-row > .slick-cell.lz-list-card { padding-block: var(--lozema-space-2); line-height: calc(var(--lozema-row-compact) - var(--lozema-space-1)); }
 /* In a tree the mark that opens a branch stands before the card. */
 .lz-list-card:has(> .s-TreeToggle) { display: flex; }
-.lz-list-card > .s-TreeIndent { flex: none; }
 .lz-list-card > .s-TreeToggle ~ .lz-list-lines { flex: 1; min-inline-size: 0; }
 .lz-list-lines > div { display: flex; gap: var(--lozema-space-3); justify-content: space-between; block-size: calc(var(--lozema-row-compact) - var(--lozema-space-1)); }
 .lz-list-lines > div > * { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
-.lz-list-lines > div > :last-child:not(:first-child) { flex: none; }
-/* For people who ask for less motion the framework gives every element a transition of 1ms. In a long list on a phone these are
-   thousands, and each change of theme took seconds. Nothing in a row waits for the end of one.
+.lz-list-card > .s-TreeIndent, .lz-list-lines > div > :last-child:not(:first-child) { flex: none; }
+/* For people who ask for less motion the framework gives every element a transition of 1ms.
+   A row: in a long list on a phone these are thousands, and each change of theme took seconds. Nothing in a row waits for the end of one.
+   The list: a page that measures its table at once found it without its padding, and made the columns too wide.
+   Its title: the picture in it got the size of a new theme some frames late, so the rows were measured for the old height.
    WebKit starts them even for ::before and ::after without any content. */
 @media (prefers-reduced-motion: reduce) {
-  :is(.slick-row, .slick-row *), :is(.slick-row, .slick-row *)::before, :is(.slick-row, .slick-row *)::after { transition-property: none; }
+  :is(.slick-row, .slick-row *), :is(.slick-row, .slick-row *)::before, :is(.slick-row, .slick-row *)::after, .grid-title, .grid-title *, .s-DataGrid { transition-property: none; }
 }
