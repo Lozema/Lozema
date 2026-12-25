@@ -95,14 +95,20 @@
 .lz-plan-ground {
   position: relative;
   vertical-align: top;
-  background:
-    repeating-linear-gradient(to right, var(--lozema-border-subtle) 0 1px, transparent 1px calc(100% / var(--lz-columns))),
-    linear-gradient(to right, var(--lozema-bg-subtle) var(--lz-min), transparent var(--lz-min) var(--lz-value), var(--lozema-bg-subtle) var(--lz-value));
 }
-[dir="rtl"] .lz-plan-ground {
+.lz-plan-ground::before {
+  --plan-line: var(--lozema-border-subtle);
+  --plan-rest: var(--lozema-bg-subtle);
+
+  content: "";
+  position: absolute;
+  inset: 0;
   background:
-    repeating-linear-gradient(to left, var(--lozema-border-subtle) 0 1px, transparent 1px calc(100% / var(--lz-columns))),
-    linear-gradient(to left, var(--lozema-bg-subtle) var(--lz-min), transparent var(--lz-min) var(--lz-value), var(--lozema-bg-subtle) var(--lz-value));
+    repeating-linear-gradient(to right, var(--plan-line) 0 1px, transparent 1px calc(100% / var(--lz-columns))),
+    linear-gradient(to right, var(--plan-rest) var(--lz-min), transparent var(--lz-min) var(--lz-value), var(--plan-rest) var(--lz-value));
+}
+[dir="rtl"] .lz-plan-ground::before {
+  scale: -1 1;
 }
 .lz-plan-track > li {
   position: absolute;
@@ -122,7 +128,7 @@
 }
 /* An event. Its color stands at its start and never alone: the words are always there. */
 .lz-btn.lz-plan-event {
-  justify-content: flex-start;
+  display: block; /* only so are long words cut with dots */
   inline-size: 100%;
   min-block-size: var(--lozema-target-min);
   padding: 0 var(--lozema-space-2);
@@ -133,6 +139,8 @@
   color: var(--lozema-neutral-on-bg);
   font-size: var(--lozema-caption-size);
   font-weight: var(--lozema-body-weight);
+  text-align: start;
+  text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
 }
@@ -497,5 +505,32 @@ span.lz-gantt-fold {
   .lz-gantt-dates .lz-muted {
     display: block;
     font-size: var(--lozema-caption-size);
+  }
+}
+@media (forced-colors: active) {
+  /* The browser would take the lines of the hours away. */
+  .lz-plan-ground::before {
+    --plan-line: GrayText;
+    --plan-rest: color-mix(in srgb, GrayText 30%, Canvas);
+
+    forced-color-adjust: none;
+  }
+  .lz-plan-week .lz-plan-off {
+    border-inline-start: var(--lozema-border-width) dotted;
+  }
+  .lz-gantt-done {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .lz-gantt-off {
+    border-inline: var(--lozema-border-width) dotted GrayText;
+  }
+  .lz-gantt-marks > svg,
+  .lz-gantt-marks > svg > path.lz-gantt-late {
+    stroke: CanvasText;
+  }
+  .lz-gantt-marks marker,
+  .lz-gantt-marks marker.lz-gantt-late {
+    fill: CanvasText;
   }
 }

@@ -81,8 +81,14 @@
   margin-inline-start: var(--lozema-space-2);
 }
 @media (forced-colors: active) {
-  /* The numbers and their borders stay. */
   .lz-heat td {
     border: var(--lozema-border-width) solid;
+  }
+  /* The tones are the message here, and may stand without numbers. Each brings its own text color. */
+  .lz-heat :is(.lz-heat-1, .lz-heat-2, .lz-heat-3, .lz-heat-4, .lz-heat-5) {
+    forced-color-adjust: none;
+  }
+  .lz-heat :is(.lz-heat-1, .lz-heat-2, .lz-heat-3, .lz-heat-4) {
+    color: var(--lozema-text-primary);
   }
 }

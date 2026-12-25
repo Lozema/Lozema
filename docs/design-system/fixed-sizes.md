@@ -2,7 +2,7 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 347 sizes in 57 of 70 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 345 sizes in 57 of 70 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
@@ -65,7 +65,7 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-151 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+149 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -102,7 +102,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/heatmap/heatmap.css` | `border-spacing: 2px`<br>`gap: 2px` |
 | `Core/components/kanban/kanban.css` | `border: 1px solid var(--lozema-border-subtle)`<br>`border: 1px solid transparent`<br>`border: 2px dashed var(--lozema-border-focus)` |
 | `Core/components/layout/panels.css` | `border-width: 2px` |
-| `Core/components/planning/planning.css` | `background: repeating-linear-gradient(to right, var(--lozema-border-subtle) 0 1px, transparent 1px calc(100% / var(--lz-columns))), linear-gradient(to right, var(--lozema-bg-subtle) var(--lz-min), transparent var(--lz-min) var(--lz-value), var(--lozema-bg-subtle) var(--lz-value))`<br>`background: repeating-linear-gradient(to left, var(--lozema-border-subtle) 0 1px, transparent 1px calc(100% / var(--lz-columns))), linear-gradient(to left, var(--lozema-bg-subtle) var(--lz-min), transparent var(--lz-min) var(--lz-value), var(--lozema-bg-subtle) var(--lz-value))`<br>`padding-inline-end: 1px`<br>`border-inline-start: 2px solid var(--lozema-danger-text)`<br>`border-inline-start-width: 3px`<br>`gap: 2px`<br>`margin-block: -1px`<br>`inset-inline-start: calc(18rem + 1px)` |
+| `Core/components/planning/planning.css` | `background: repeating-linear-gradient(to right, var(--plan-line) 0 1px, transparent 1px calc(100% / var(--lz-columns))), linear-gradient(to right, var(--plan-rest) var(--lz-min), transparent var(--lz-min) var(--lz-value), var(--plan-rest) var(--lz-value))`<br>`padding-inline-end: 1px`<br>`border-inline-start: 2px solid var(--lozema-danger-text)`<br>`border-inline-start-width: 3px`<br>`gap: 2px`<br>`margin-block: -1px`<br>`inset-inline-start: calc(18rem + 1px)` |
 | `Core/components/reading/reading.css` | `box-shadow: inset 3px 0 0 var(--lozema-accent)` |
 | `Core/components/rich-text/rich-text.css` | `gap: 2px` |
 | `Core/components/shell/page-head.css` | `outline-offset: -2px`<br>`border-block-end: 2px solid transparent`<br>`gap: 2px` |
