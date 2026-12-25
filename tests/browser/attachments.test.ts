@@ -95,7 +95,8 @@ afterAll(async () => {
     const page = await ready();
     const invoice = t('فاتورة 10760.pdf', 'Invoice 10760.pdf');
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: `${t('تنزيل', 'Download')} ${invoice}` }).click()]);
-    within(file.suggestedFilename()).toBe(invoice);
+    /* The WebKit of the tests writes every space of a name as a line, also for a plain link. */
+    within(file.suggestedFilename()).toBe(engine === 'webkit' ? invoice.replaceAll(' ', '_') : invoice);
     await page.close();
   });
 

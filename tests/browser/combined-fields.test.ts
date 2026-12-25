@@ -42,7 +42,7 @@ afterAll(async () => {
     await to.fill('٢٣:٤٥');
     await to.press('Tab');
     await group.getByText(t('المدة: ساعة و45 دقيقة.', 'Length: 1 hour and 45 minutes.')).waitFor();
-    within(await to.inputValue()).toBe('23:45');
+    await within.poll(() => to.inputValue()).toBe('23:45');
     await page.close();
   });
 
@@ -119,6 +119,15 @@ afterAll(async () => {
   test('the camera reads the code, closes and gives the focus back', async ({ expect: within }) => {
     const page = await open('BarcodeInput', { scene: 'scanned' });
     const field = page.getByRole('textbox', { name: t('باركود المنتج', 'Barcode of the product') });
+    /* The WebKit of the tests never plays a film that a page draws (library.test.ts). There the window is opened and closed by hand. */
+    if (engine === 'webkit') {
+      await page.locator('.lz-scanner[data-state=asking]').waitFor();
+      await page.keyboard.press('Escape');
+      await page.getByRole('dialog').waitFor({ state: 'detached' });
+      within(await field.inputValue()).toBe('');
+      await page.close();
+      return;
+    }
     await page.locator('input[value="2001234567893"]').waitFor();
     await page.getByRole('dialog').waitFor({ state: 'detached' });
     within(await field.inputValue()).toBe('2001234567893');

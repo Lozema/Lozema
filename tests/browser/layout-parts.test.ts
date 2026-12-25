@@ -116,6 +116,29 @@ afterAll(async () => {
     await page.close();
   });
 
+  test('at every width the panels stand still, also where only the bars do not fit any more', async ({ expect: within }) => {
+    const page = await open('Splitter');
+    await page.evaluate(() => {
+      const changes: number[] = [];
+      Object.assign(window, { changes });
+      let was = '';
+      const look = () => {
+        const now = document.querySelector('.lz-split')!.className;
+        if (now !== was) changes.push(innerWidth);
+        was = now;
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    for (let width = 440; width >= 320; width -= 8) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForTimeout(60);
+    }
+    /* As it was at first, and once below each other. */
+    within(await page.evaluate(() => (window as unknown as { changes: number[] }).changes.length)).toBe(2);
+    await page.close();
+  });
+
   test('a layout is kept in the browser, and one for other panels is not used', async ({ expect: within }) => {
     const page = await open('Splitter');
     const go = async () => {

@@ -10,7 +10,7 @@ import { surroundings } from '../../docs/library/site/handlers.mjs';
 import { otherNames } from '../../docs/library/site/names.mjs';
 import { propWords } from '../../docs/library/site/props.mjs';
 import { usage } from '../../docs/library/site/usage.mjs';
-import { launch } from '../lib/browser.mjs';
+import { engine, launch } from '../lib/browser.mjs';
 import { pageChecks } from '../lib/library-matrix.mjs';
 import { pageFaults, withoutPage, withoutWords } from '../lib/library-page.mjs';
 import { serve } from '../lib/serve.mjs';
@@ -152,6 +152,9 @@ test('a dead link, a broken picture, an empty example, an id that stands twice a
 });
 
 /* The pages are many by now. In groups they are opened beside each other, each small enough to end in time on a slow machine. */
+/* The examples of the camera show a film that the page draws itself. The WebKit of the tests never begins to play one, not even on an empty page (looked at with version 26.6).
+   There the camera must be asked for and its window open; that it reads is seen in the other two. */
+const WITHOUT_FILM: Record<string, string | undefined> = { 'BarcodeInput scanning': '.lz-scanner[data-state=asking]', 'BarcodeInput scanned': '.lz-scanner[data-state=asking]' };
 const GROUPS = Array.from({ length: 24 }, (_, group) => group);
 /* Four pages with every theme take the engine of Safari a minute and more, eight took it up to three. */
 const PAGES = Array.from({ length: 48 }, (_, group) => group);
@@ -222,7 +225,8 @@ describe.concurrent.each(pageChecks.languages as ('ar' | 'en')[])('%s', lang => 
       page.on('pageerror', error => problems.push(`${at}: ${error.message}`));
       const all = pages().flatMap(({ name, seen }) => seen.map(one => ({ ...one, name }))).filter((_, index) => index % GROUPS.length === group);
       expect(all.length).toBeGreaterThan(5);
-      for (const { name, id, where, scene, isWide } of all) {
+      for (const { name, id, where: place, scene, isWide } of all) {
+        const where = engine === 'webkit' ? WITHOUT_FILM[`${name} ${id}`] ?? place : place;
         at = `${name} ${id}`;
         await page.setViewportSize({ width: isWide ? 1280 : 1100, height: 800 });
         /* The same page with another hash would not be loaded again. */

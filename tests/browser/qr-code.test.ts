@@ -38,9 +38,13 @@ afterAll(async () => {
       const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
       const context = canvas.getContext('2d')!;
       context.drawImage(image, 0, 0);
-      return { data: [...context.getImageData(0, 0, image.width, image.height).data], width: image.width, height: image.height };
+      /* As one text: a list of three million numbers took a quarter of a minute, and stopped every other page of these tests. */
+      const reader = new FileReader();
+      reader.readAsDataURL(new Blob([context.getImageData(0, 0, image.width, image.height).data]));
+      await new Promise(done => { reader.addEventListener('load', done, { once: true }); });
+      return { data: (reader.result as string).split(',')[1]!, width: image.width, height: image.height };
     }, `data:image/png;base64,${png.toString('base64')}`);
-    return jsQR(new Uint8ClampedArray(data), width, height)?.data;
+    return jsQR(new Uint8ClampedArray(Buffer.from(data, 'base64')), width, height)?.data;
   };
   const saved = async (page: Page, name: string) => {
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name }).click()]);

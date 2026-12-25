@@ -39,8 +39,8 @@ async function capture(root, sabotage = '', themes = THEMES) {
           select.style.removeProperty('display');
         }
         /* The lists of the library ask a played server, which answers after 250 ms. */
-        /* A grid measures itself once more about 200 ms after it was made, and drops rows. A picture taken at that moment differs. */
-        if (document.querySelector('.slick-container, .grid-demo')) await new Promise(done => {
+        /* A grid measures itself once more about 200 ms after it was made, and drops rows. A picture taken at that moment differs. The list of attachments comes after 120 ms. */
+        if (document.querySelector('.slick-container, .grid-demo, .lz-attach-drop')) await new Promise(done => {
           let timer = setTimeout(done, 500);
           new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 500); }).observe(document.body, { childList: true, subtree: true });
         });

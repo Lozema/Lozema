@@ -57,13 +57,16 @@ export function Splitter({ panels, vertical = false, height, disabled = false, s
   /* Side by side, they need the room for their least sizes. Without it they stand one below the other, as on a phone. */
   const isStacked = !vertical && room > 0 && limits.reduce((sum, { min, isClosed }) => sum + (isClosed ? 0 : min), 0) > room;
 
+  /* Panels below each other hide the bars. Their size still counts, or a place just wide enough without them would change back and forth for ever. */
+  const barSize = useRef(0);
+
   useLayoutEffect(() => {
     const element = root.current!;
     const count = panels.length;
     const own = (kind: string) => [...element.children].filter((one): one is HTMLElement => one.classList.contains(kind));
     const measure = () => {
-      const bars = own('lz-split-bar').reduce((sum, bar) => sum + (vertical ? bar.offsetHeight : bar.offsetWidth), 0);
-      setRoom((vertical ? element.clientHeight : element.clientWidth) - bars);
+      barSize.current = own('lz-split-bar').reduce((sum, bar) => sum + (vertical ? bar.offsetHeight : bar.offsetWidth), 0) || barSize.current;
+      setRoom((vertical ? element.clientHeight : element.clientWidth) - barSize.current);
       setScrolling(own('lz-split-panel').flatMap((panel, at) => (panel.scrollHeight > panel.clientHeight + 1 || panel.scrollWidth > panel.clientWidth + 1 ? [at] : [])).join(' '));
     };
     measure();
