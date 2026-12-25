@@ -37,7 +37,7 @@ Safari on a Mac goes over buttons and links with Tab only after "Press Tab to hi
 
 | # | Do | Right when |
 | --- | --- | --- |
-| 16 | Go through the page of Tabs, MenuButton, Combobox, DatePicker and Dialog with Tab, arrows, Enter and Escape | The ring is always seen, and Escape leads back to the button |
+| 16 | Go through the page of Tabs, Select, MenuButton, Combobox, DatePicker and Dialog with Tab, arrows, Enter and Escape | The ring is always seen, and Escape leads back to the button |
 | 17 | In Arabic, press the left arrow in Tabs and Pager | It goes on, not back |
 | 18 | Move a card in Kanban, and a column in the grid | It works without a mouse and says so in words |
 

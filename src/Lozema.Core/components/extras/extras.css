@@ -161,6 +161,11 @@
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
+/* A row that scrolls takes the focus in Firefox, and everywhere when its images cannot be opened. The frame shows it, because the row itself is cut off there. */
+.lz-carousel-view:has(> .lz-carousel-track:focus-visible) {
+  outline: var(--lozema-focus-width) solid var(--lozema-border-focus);
+  outline-offset: 2px;
+}
 .lz-carousel-track > li {
   flex: none;
   inline-size: 100%;

@@ -14,7 +14,7 @@ select.lz-input option {
   select:not([multiple]):not([size]) {
     --at: calc(100% - 0.75rem);
 
-    padding-inline: 0.65rem 1.75rem;
+    padding-inline: var(--lozema-field-pad) 1.75rem;
     background-image: linear-gradient(45deg, transparent 50%, currentcolor 0), linear-gradient(-45deg, transparent 50%, currentcolor 0);
     background-position: calc(var(--at) - 4px) 50%, var(--at) 50%;
     background-size: 4px 4px;

@@ -96,7 +96,8 @@ export async function walk(page: Page, most = 60): Promise<{ stops: number; faul
   const end = await page.evaluateHandle(() => {
     const button = document.createElement('button');
     button.style.cssText = 'position: fixed; inset: 0 auto auto 0; inline-size: 1px; block-size: 1px; padding: 0; border: 0; opacity: 0';
-    document.body.append(button);
+    /* Everything outside of an open window is closed off, and the end is inside of it. */
+    (document.querySelector('dialog:modal') ?? document.body).append(button);
     return button;
   });
   let stops = 0;

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Page } from 'playwright';
 import { afterAll, beforeAll, describe, test } from 'vitest';
+import { engine } from '../lib/browser.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { languages, openStage } from '../lib/stage';
 
@@ -43,7 +44,8 @@ describe.concurrent.each(languages)('%s', language => {
   });
 
   /* The browser draws the list of a select outside the page, so no picture can hold it (LZ-SEL-05, state "open"). It opens and closes all the same. */
-  test('the list of a select opens with the keyboard, and Escape closes it without a change', async ({ expect }) => {
+  /* Safari's engine opens no list for a program: the keys go to the field and choose the next value. A person looks at it there (step 16 of docs/design-system/device-checklist.md). */
+  test.skipIf(engine === 'webkit')('the list of a select opens with the keyboard, and Escape closes it without a change', async ({ expect }) => {
     const { page } = await stage.open('Select', language);
     const field = page.locator('.site-stage select').first();
     /* Only Chromium says whether it is open, and opens it for a program in the same way as for a person. */
