@@ -45,7 +45,8 @@ describe.each(LANGUAGES)('%s', lang => {
     expect((await kept).status()).toBe(200);
     await page.reload();
     await ready(page);
-    expect(await headers(page)).toEqual(before.filter(name => name !== w.code));
+    /* The kept columns arrive after the list was drawn, and for a moment its head is empty. */
+    await expect.poll(() => headers(page), { timeout: 10_000 }).toEqual(before.filter(name => name !== w.code));
 
     const cardsKept = page.waitForResponse('**/Settings/SavedView/SetLayout');
     await page.getByRole('radio', { name: w.cards }).check({ force: true });
