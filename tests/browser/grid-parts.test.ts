@@ -30,7 +30,7 @@ afterAll(async () => {
 });
 
 type Lang = 'ar' | 'en';
-interface Setup { lang?: Lang; content?: string | null; details?: boolean; chosen?: boolean; keys?: boolean; footer?: boolean; failing?: boolean; wide?: boolean; rows?: number; touch?: boolean; early?: (() => void) | undefined }
+interface Setup { lang?: Lang; content?: string | null; details?: boolean; chosen?: boolean; keys?: boolean; footer?: boolean; failing?: boolean; wide?: boolean; rows?: number; touch?: boolean; less?: boolean; early?: (() => void) | undefined }
 const both = describe.concurrent.each(['ar', 'en'] as const);
 const W = {
   ar: { details: 'تفاصيل', loading: 'جارٍ تحميل التفاصيل', again: 'إعادة المحاولة', choose: 'اختيار', failed: 'تعذّر تحميل القائمة' },
@@ -38,11 +38,11 @@ const W = {
 };
 
 /** `failing` makes the server refuse the list. */
-async function open({ lang = 'en', content = null, details = false, chosen = false, keys = false, footer = false, failing = false, wide = false, rows = 60, touch = false, early }: Setup = {}) {
+async function open({ lang = 'en', content = null, details = false, chosen = false, keys = false, footer = false, failing = false, wide = false, rows = 60, touch = false, less = false, early }: Setup = {}) {
   const url = `/parts-${lang}`;
   const html = scenes(ROOT).find(one => one.name === 'bridge-fields')!.html(lang).replace('data-part="fields"', 'data-part=""');
   server.pages.set(url, `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-lz-theme="haly"><link rel="stylesheet" href="/src/Lozema.Core/dist/lozema-grid-panels.css">${html}</html>`);
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, hasTouch: touch });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, hasTouch: touch, ...(less ? { reducedMotion: 'reduce' as const } : {}) });
   if (early) await page.addInitScript(early);
   const state = { isFailing: failing, rows, isSlow: false, asked: [] as string[] };
   await page.route('**/Demo/Order/List', async route => {
@@ -415,15 +415,16 @@ both('one title over several columns, %s', lang => {
 });
 
 describe.concurrent('rows of a list that is scrolled', () => {
-  test('fill the box again in the same moment when its height changes, as it does with the theme', async ({ expect: is }) => {
+  test('fill the box again in the same moment when a change of theme makes it taller or lower', async ({ expect: is }) => {
     /* The framework measures a moment later. Until then a strip without rows stood at the lower edge. */
     const { page } = await open();
     const gaps = await page.evaluate(async () => {
       const [box, rows] = ['.slick-container', '.slick-viewport.sg-main.sg-body'].map(one => document.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement];
       const gap = () => Math.round(rows.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom);
       const found = [gap()];
-      for (const height of [560, 480]) {
-        document.querySelector<HTMLElement>('[data-at="grid"]')!.style.blockSize = `${height}px`;
+      document.head.insertAdjacentHTML('beforeend', '<style>[data-lz-theme="azure-classic"] [data-at="grid"] { block-size: 560px !important } [data-lz-theme="azure-dark"] [data-at="grid"] { block-size: 480px !important }</style>');
+      for (const theme of ['azure-classic', 'azure-dark']) {
+        document.documentElement.dataset['lzTheme'] = theme;
         await new Promise(requestAnimationFrame);
         await new Promise(requestAnimationFrame);
         found.push(gap());
@@ -431,6 +432,18 @@ describe.concurrent('rows of a list that is scrolled', () => {
       return found;
     });
     is(gaps).toEqual([gaps[0], gaps[0], gaps[0]]);
+  });
+  test('and the title above them has its new height at once, also for people who ask for less motion', async ({ expect: is }) => {
+    /* The framework gives every element a transition of 1 ms for them. The rows were measured before the title had its height. */
+    const { page } = await open({ less: true });
+    is(await page.evaluate(() => {
+      const title = document.querySelector('.grid-title')!;
+      title.insertAdjacentHTML('beforeend', '<svg style="inline-size: 1em; block-size: 20px"></svg>');
+      const picture = title.lastElementChild as SVGElement;
+      picture.getBoundingClientRect();
+      picture.style.blockSize = '60px';
+      return [picture.getBoundingClientRect().height, matchMedia('(prefers-reduced-motion: reduce)').matches];
+    })).toEqual([60, true]);
   });
 
   test('stand in the page as they are seen, and the focus stays where it is', async ({ expect: is }) => {
