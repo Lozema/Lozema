@@ -273,11 +273,11 @@ async function buildKit() {
     return wanted(entry) ? [{ name: `${about(folder).name}${entry.slice(1)}${file.endsWith('.css') ? '' : '.js'}`, file: path.join(ROOT, 'src', folder, file) }] : [];
   });
   /* The folder has a limit (tests/budgets/budgets.json), and few modules need these. One that does brings them from the package. */
-  const apart = /^\.\/(document-viewer|file-manager|formula)(\.css)?$/;
+  const isLarge = /^\.\/(document-viewer|file-manager|formula)(\.css)?$/;
   const files = [
     /* The look of every page is there already, and that of paper too. */
-    ...entriesOf('Lozema.Core', entry => !/(styles|print)\.css$/.test(entry) && !apart.test(entry)),
-    ...entriesOf('Lozema.React', entry => !apart.test(entry)),
+    ...entriesOf('Lozema.Core', entry => !/(styles|print)\.css$/.test(entry) && !isLarge.test(entry)),
+    ...entriesOf('Lozema.React', entry => !isLarge.test(entry)),
     /* The other parts of this package need the framework, which stands on the lists of the application only. */
     ...entriesOf('Lozema.Bridge', entry => ['.', './record-grid', './grid.css'].includes(entry)),
   ];

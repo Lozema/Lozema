@@ -218,12 +218,10 @@
   inline-size: calc(100% + 2 * var(--lozema-space-2));
   block-size: 100%;
   margin: 0;
+  border-radius: var(--lozema-radius-sm);
   appearance: none;
   background: none;
   pointer-events: none;
-}
-.lz-range-box > input:focus-visible {
-  outline: none;
 }
 .lz-range-box > input::-webkit-slider-thumb {
   inline-size: var(--lozema-space-4);
@@ -278,6 +276,13 @@
 @media (forced-colors: active) {
   .lz-treemap-box li {
     border-color: CanvasText;
+  }
+  /* The tone says how strong a value is. The words on it stay readable, because both keep their colors. */
+  :is(.lz-treemap-leaf, .lz-treemap-scale > span) {
+    forced-color-adjust: none;
+  }
+  .lz-treemap-leaf:not(.lz-treemap-5) {
+    color: var(--lozema-text-primary);
   }
   .lz-range-window {
     border: 2px solid Highlight;

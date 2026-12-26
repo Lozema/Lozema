@@ -291,7 +291,7 @@ const makeAssets = async ({ root, here, out, core, bundle, entries }) => {
   const styles = { site: './site.css', 'theme-editor': '../../theme-editor/editor.css', groups: 'styles:every one', ...Object.fromEntries(styled.map(folder => [`group-${folder}`, `styles:${folder}`])) };
   await bundle({ entryPoints: Object.fromEntries(Object.entries(styles).map(([name, file]) => [name, file.startsWith('styles:') ? file : path.join(here, file)])), outdir: dir, minify: true, plugins: [{ name: 'styles', setup: build => {
     build.onResolve({ filter: /^styles:/ }, ({ path: name }) => ({ path: name.slice('styles:'.length), namespace: 'styles' }));
-    build.onLoad({ filter: /.*/, namespace: 'styles' }, ({ path: folder }) => ({ contents: folder === 'every one' ? styled.map(one => `@import 'styles:${one}';`).join('\n') : stylesOf(here, folder), resolveDir: path.join(here, 'groups', folder), loader: 'css' }));
+    build.onLoad({ filter: /.*/, namespace: 'styles' }, ({ path: folder }) => ({ contents: folder === 'every one' ? styled.filter(one => !groups.some(group => group.folder === one && group.parts.every(({ apart }) => apart))).map(one => `@import 'styles:${one}';`).join('\n') : stylesOf(here, folder), resolveDir: path.join(here, 'groups', folder), loader: 'css' }));
   } }] });
   const versions = new Map(fs.readdirSync(dir).filter(file => file.endsWith('.css')).map(file => [file, hashOf(fs.readFileSync(path.join(dir, file)))]));
   return {
@@ -462,6 +462,6 @@ const summaryOf = ({ one, ar, en, marks, seen }) => {
     shows: [...new Set([...en.looks.flatMap(look => look.state ?? []), ...marks, ...seen.filter(state => !isValue(state)).map(state => state.id), ...(one.shows ?? [])])], seen,
     controls: controlsOf(en).map(control => ({ name: control.name, kind: control.kind, ...(control.start === undefined ? {} : { start: control.start }) })),
     sections: { ar: sectionsOf(ar), en: sectionsOf(en) }, omitted: en.usage.omitted.map(({ section }) => section),
-    codes: Object.keys(en.codes), frame: en.frame, framework: en.framework, folder: one.group.folder ?? null, tests: en.tests.map(({ file, names }) => ({ file, count: names.length })),
+    codes: Object.keys(en.codes), frame: en.frame, framework: en.framework, apart: one.apart ?? false, folder: one.group.folder ?? null, tests: en.tests.map(({ file, names }) => ({ file, count: names.length })),
   };
 };

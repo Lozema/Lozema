@@ -66,7 +66,7 @@ afterAll(async () => {
     await size.getByRole('button').click();
     within((await names(page)).slice(2, 3)).toEqual(['office.png']);
     await page.getByRole('searchbox').fill(t('اسعار', 'price'));
-    await within.poll(() => names(page)).toEqual([t('قائمة الأسعار 2026.xlsx', 'Price list 2026.xlsx')]);
+    await within.poll(() => names(page)).toEqual([t('قائمة الأسعار.xlsx', 'Price list.xlsx')]);
     await page.getByRole('searchbox').fill('zzz');
     await page.getByRole('heading', { name: t('لا نتائج', 'No results') }).waitFor();
     await page.close();

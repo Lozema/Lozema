@@ -12,7 +12,7 @@ export const projectFiles = (t: Words): Kept[] => {
     { id: 'archive', folder: 'contracts', name: t('أرشيف 2025', 'Archive 2025'), isFolder: true, changedAt: '2026-01-04', changedBy: sara },
     { id: 'supply', folder: 'contracts', name: t('عقد التوريد.pdf', 'Supply contract.pdf'), isFolder: false, size: 842_000, type: 'application/pdf', changedAt: '2026-12-18', changedBy: sara },
     { id: 'chair-front', folder: 'photos', name: 'chair-front.png', isFolder: false, size: 1_363_149, type: 'image/png', thumbnail: pictures.chairFront, changedAt: '2026-12-21', changedBy: fahad },
-    { id: 'prices', folder: null, name: t('قائمة الأسعار 2026.xlsx', 'Price list 2026.xlsx'), isFolder: false, size: 48_128, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', changedAt: '2026-12-20', changedBy: sara },
+    { id: 'prices', folder: null, name: t('قائمة الأسعار.xlsx', 'Price list.xlsx'), isFolder: false, size: 48_128, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', changedAt: '2026-12-20', changedBy: sara },
     { id: 'terms', folder: null, name: t('شروط التوريد.pdf', 'Terms of supply.pdf'), isFolder: false, size: 184_320, type: 'application/pdf', changedAt: '2026-12-12', changedBy: fahad, can: { rename: false, move: false, remove: false } },
     { id: 'office', folder: null, name: 'office.png', isFolder: false, size: 2_202_010, type: 'image/png', thumbnail: pictures.chairFront, changedAt: '2026-12-23', changedBy: fahad },
     { id: 'notes', folder: null, name: t('ملاحظات الاجتماع.txt', 'Meeting notes.txt'), isFolder: false, size: 640, type: 'text/plain', changedAt: '2026-12-24', changedBy: sara },

@@ -49,6 +49,10 @@
   font-size: var(--lz-value) /* lint-ok: a share of the size around it, as the reader zooms */;
   overflow: auto;
 }
+/* The frame around it would cut the ring off. */
+.lz-doc-place:focus-visible {
+  outline-offset: calc(-1 * var(--lozema-focus-width));
+}
 .lz-doc-place[data-view="pdf"] {
   padding: 0;
   overflow: hidden;

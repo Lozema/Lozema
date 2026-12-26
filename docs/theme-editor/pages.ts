@@ -12,6 +12,8 @@ export interface LibraryPage {
   frame: boolean;
   /** With the real data grid of the admin framework. */
   framework: boolean;
+  /** Too large for the page with all components. */
+  apart: boolean;
 }
 export const EVERYTHING = 'all-components';
 

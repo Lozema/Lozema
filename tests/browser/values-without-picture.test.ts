@@ -22,7 +22,9 @@ const proofs: Record<string, (page: Page, value: string | number, name: string) 
   'PasswordInput.autoComplete': page => page.locator('.site-stage input').getAttribute('autocomplete'),
   /* The formula of the example gives a number, so the message names the kind that was asked for. */
   'FormulaEditor.gives': async page => {
-    const says = await page.locator('.lz-field-error').innerText();
+    const wrong = page.locator('.lz-field-error');
+    if (!await wrong.count()) return 'number';
+    const says = await wrong.innerText();
     return Object.entries({ text: /نص|has to be text/u, yesno: /نعم أو لا|yes or no/u, date: /تاريخ|a date/u }).find(([, words]) => words.test(says))?.[0] ?? says;
   },
   /* The minutes between the time of a shift before Alt with the arrow and after it. */

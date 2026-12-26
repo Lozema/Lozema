@@ -16,7 +16,9 @@ const follow = (change: () => void) => {
 export function Everything() {
   const address = useSyncExternalStore(follow, settingsNow);
   const { language, theme, density } = read(address, startOf('ar'));
-  const pages = usePages('../../pages.json').filter(page => !page.frame && !page.framework);
+  const drawable = usePages('../../pages.json').filter(page => !page.frame && !page.framework);
+  const pages = drawable.filter(page => !page.apart);
+  const apart = drawable.filter(page => page.apart).map(page => page.title[language]);
   useLayoutEffect(() => {
     Object.assign(document.documentElement, { lang: language, dir: directionOf(language) });
     Object.assign(document.documentElement.dataset, { lzTheme: theme, density });
@@ -35,6 +37,7 @@ export function Everything() {
           return <section key={name} className="lz-card" data-sample={name}><h2>{title[language]}</h2><Example t={t} values={Object.fromEntries(controls.flatMap(one => (one.start === undefined ? [] : [[one.name, one.start]])))} /></section>;
         })}
       </div>
+      {apart.length ? <p className="lz-muted">{t('مكونات كبيرة تراها وحدها، اخترها من قائمة الصفحات:', 'Large components are seen alone, choose them in the list of pages:')} {apart.join(language === 'ar' ? '، ' : ', ')}</p> : null}
       <Toasts />
     </LozemaProvider>
   );

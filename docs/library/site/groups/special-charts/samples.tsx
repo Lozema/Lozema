@@ -1,4 +1,6 @@
 /** @jsxImportSource react */
+import { formatPercent } from '@lozema/core';
+import { useReader } from '@lozema/react';
 import * as Charts from '@lozema/react/charts';
 import * as Special from '@lozema/react/special-charts';
 import { useState } from 'react';
@@ -23,19 +25,22 @@ export const SankeyChart: Sample = ({ t }) => (
   />
 );
 
-export const TreeMap: Sample = ({ t }) => (
-  <Special.TreeMap
-    title={t('المبيعات حسب المنتج', 'Sales by product')}
-    summary={t('الأثاث أكثر من نصف المبيعات، والكراسي أكبر ما فيه.', 'Furniture is more than half of the sales, and chairs are the largest part of it.')}
-    strength={{ name: t('هامش الربح', 'Margin'), format: value => `${value}%` }}
-    items={[
-      { id: 'furniture', name: t('الأثاث', 'Furniture'), items: [{ id: 'chairs', name: t('كراسي', 'Chairs'), value: 184_000, strength: 32 }, { id: 'desks', name: t('مكاتب', 'Desks'), value: 126_000, strength: 24 }, { id: 'shelves', name: t('رفوف', 'Shelves'), value: 58_000, strength: 18 }, { id: 'lockers', name: t('خزائن', 'Lockers'), value: 31_000, strength: 12 }] },
-      { id: 'devices', name: t('الأجهزة', 'Devices'), items: [{ id: 'printers', name: t('طابعات', 'Printers'), value: 74_000, strength: 9 }, { id: 'screens', name: t('شاشات', 'Screens'), value: 66_000, strength: 11 }, { id: 'phones', name: t('هواتف', 'Phones'), value: 27_000, strength: 7 }] },
-      { id: 'paper', name: t('الورقيات', 'Paper'), items: [{ id: 'copy', name: t('ورق طباعة', 'Copy paper'), value: 42_000, strength: 21 }, { id: 'books', name: t('دفاتر', 'Notebooks'), value: 19_000, strength: 38 }] },
-      { id: 'other', name: t('أخرى', 'Other'), value: 16_000, strength: 15 },
-    ]}
-  />
-);
+export const TreeMap: Sample = ({ t }) => {
+  const reader = useReader();
+  return (
+    <Special.TreeMap
+      title={t('المبيعات حسب المنتج', 'Sales by product')}
+      summary={t('الأثاث أكثر من نصف المبيعات، والكراسي أكبر ما فيه.', 'Furniture is more than half of the sales, and chairs are the largest part of it.')}
+      strength={{ name: t('هامش الربح', 'Margin'), format: value => formatPercent(value / 100, reader) }}
+      items={[
+        { id: 'furniture', name: t('الأثاث', 'Furniture'), items: [{ id: 'chairs', name: t('كراسي', 'Chairs'), value: 184_000, strength: 32 }, { id: 'desks', name: t('مكاتب', 'Desks'), value: 126_000, strength: 24 }, { id: 'shelves', name: t('رفوف', 'Shelves'), value: 58_000, strength: 18 }, { id: 'lockers', name: t('خزائن', 'Lockers'), value: 31_000, strength: 12 }] },
+        { id: 'devices', name: t('الأجهزة', 'Devices'), items: [{ id: 'printers', name: t('طابعات', 'Printers'), value: 74_000, strength: 9 }, { id: 'screens', name: t('شاشات', 'Screens'), value: 66_000, strength: 11 }, { id: 'phones', name: t('هواتف', 'Phones'), value: 27_000, strength: 7 }] },
+        { id: 'paper', name: t('الورقيات', 'Paper'), items: [{ id: 'copy', name: t('ورق طباعة', 'Copy paper'), value: 42_000, strength: 21 }, { id: 'books', name: t('دفاتر', 'Notebooks'), value: 19_000, strength: 38 }] },
+        { id: 'other', name: t('أخرى', 'Other'), value: 16_000, strength: 15 },
+      ]}
+    />
+  );
+};
 
 export const PolarChart: Sample = ({ t }) => (
   <Special.PolarChart

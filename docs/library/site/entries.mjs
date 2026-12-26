@@ -40,7 +40,8 @@ ${home ? `import { ${name} as component } from '${home}';` : ''}
 ${picked.imports}
 ${show}({ samples: ${samples}${isPlayed ? `, plays: { ${name}: play }` : ''}${home ? `, components: { ${name}: component }` : ''}${picked.pickers} });`;
   };
-  const all = taking(parts.filter(one => !isAlone(one)).map(({ name }) => name));
+  /* A large part with `apart` in the catalog is seen on its own page only, or the page with every component would grow without end. */
+  const all = taking(parts.filter(one => !isAlone(one) && !one.apart).map(({ name }) => name));
   return {
     site: "import './start/shell';",
     guide: "import './start/guide';",
