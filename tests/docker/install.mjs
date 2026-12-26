@@ -47,6 +47,10 @@ try {
   expect('with a domain it answers over HTTPS and believes the web server in front of it', answer?.statusCode === 200);
   const plain = await fetch('http://localhost/account/sign-in', { redirect: 'manual' });
   expect('and sends everybody else there', plain.status === 308 && plain.headers.get('location')?.startsWith('https://localhost'));
+} catch (error) {
+  /* A port that another program holds is not to be seen in Docker's own message. */
+  console.error(spawnSync('sudo', ['-n', 'ss', '-Hltnp'], { encoding: 'utf8' }).stdout ?? '', docker('ps', '--all'));
+  throw error;
 } finally {
   spawnSync('docker', ['compose', '--project-directory', folder, '--profile', 'domain', 'down', '--volumes'], { stdio: 'ignore' });
   fs.rmSync(folder, { recursive: true, force: true });
