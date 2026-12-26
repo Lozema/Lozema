@@ -107,3 +107,4 @@ domain=$(sed -n 's/^LOZEMA_DOMAIN=//p' .env)
 port=$(sed -n 's/^LOZEMA_PORT=//p' .env)
 if [ -n "$domain" ]; then address=https://$domain; else address=http://localhost:${port:-5000}; fi
 say "Lozema is ready: $address"
+[ -z "$domain" ] || echo "The certificate can take a minute the first time. When it does not come: docker compose --project-directory $folder logs web"

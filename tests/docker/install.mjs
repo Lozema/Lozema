@@ -38,8 +38,13 @@ try {
   expect('and adds invented people', Number(people()) >= before + 500);
 
   install('--domain', 'localhost');
-  const answer = await secure('https://localhost/account/sign-in');
-  expect('with a domain it answers over HTTPS and believes the web server in front of it', answer.statusCode === 200);
+  /* The certificate is made after the start, so the first answers may fail. */
+  let answer;
+  for (let tries = 0; !answer && tries < 60; tries++) {
+    answer = await secure('https://localhost/account/sign-in').catch(() => undefined);
+    if (!answer) await new Promise(resolve => { setTimeout(resolve, 500); });
+  }
+  expect('with a domain it answers over HTTPS and believes the web server in front of it', answer?.statusCode === 200);
   const plain = await fetch('http://localhost/account/sign-in', { redirect: 'manual' });
   expect('and sends everybody else there', plain.status === 308 && plain.headers.get('location')?.startsWith('https://localhost'));
 } finally {

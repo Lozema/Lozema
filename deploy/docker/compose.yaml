@@ -71,6 +71,10 @@ services:
     ports: ["80:80", "443:443", "443:443/udp"]
     volumes:
       - certificates:/data
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "443"]
+      interval: 2s
+      retries: 15
 
 volumes:
   database:
