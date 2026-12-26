@@ -1,15 +1,15 @@
 # Write a module
 
-You need the .NET 10 SDK and a PostgreSQL server for tests.
+What a module is made of, part by part. For the first time read [Start here](../guides/en/modules.md) instead: from an empty computer to a module that is open in the menu, in Arabic too.
 
-The packages are not on NuGet yet. Until then make them from this repository, and name the folder with `--packages`:
+You need the .NET 10 SDK and a PostgreSQL server for tests. The packages are not on NuGet yet. Until then one command in this repository makes all of them, those for .NET and those for npm:
 
 ```sh
-for project in Lozema.Modules Lozema.Modules.Worker Lozema.Modules.Hosting Lozema.Modules.Testing Lozema.Modules.Cli; do
-  dotnet pack src/$project -c Release -o ~/lozema-packages
-done
+pnpm packages:modules ~/lozema-packages
 dotnet tool install --global Lozema.Modules.Cli --add-source ~/lozema-packages --version 0.1.0
 ```
+
+After a change of Lozema the packages have the same number, and .NET keeps the old ones. [Start here](../guides/en/modules.md#when-lozema-has-changed) has the commands that bring the new ones.
 
 ## 1. Start
 
@@ -80,12 +80,14 @@ A `ModuleProblem` is shown to the person, below the field that it names. Any oth
 For more, name a script in `ModuleView.Scripts`. It exports a function:
 
 ```js
-export default ({ root, call, language, direction }) => {
+export default ({ root, call, language, direction, digits }) => {
   root.querySelector('#more').addEventListener('click', async () => show(await call('more', { page: 2 })));
 };
 ```
 
-Scripts and styles must be files in `web/`. The security rules of the application block those inside the markup, `onclick` included.
+For a list that people search and sort, or a larger form, the script can take the React components and the data grid of the application: [React components in a module](react.md).
+
+Scripts and styles must be files in `web/`, or stand in the kit of the application. The security rules of the application block those inside the markup, `onclick` included.
 
 ## 4. Tables
 

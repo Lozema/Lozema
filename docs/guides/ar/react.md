@@ -76,6 +76,7 @@ export function Pages({ page, open, children }: { page: string; open: (href: str
 | `@lozema/react/content` | البطاقات والقوائم والأقسام القابلة للطي والنشاط | - |
 | `@lozema/react/shell` | إطار التطبيق والمظهر والروابط | - |
 | `@lozema/react/simple-table` | جدول وبطاقات وصفحات قائمة | `@lozema/core/simple-table.css` |
+| `@lozema/bridge/record-grid` | سجلات في أعمدة يرتّبها الناس، على جدول البيانات | `@lozema/bridge/grid.css` |
 | `@lozema/react/kanban` | بطاقات في أعمدة | `@lozema/core/kanban.css` |
 | `@lozema/react/charts` | رسوم الخطوط والأعمدة والأرقام الرئيسية | `@lozema/core/charts.css` |
 | `@lozema/react/advanced-forms` | الهاتف والوسوم والمنزلق واللون والأيقونة | `@lozema/core/advanced-forms.css` |
@@ -146,6 +147,39 @@ export const Tools = () => (
 ```
 
 الأيقونة زينة. النص بجانبها أو `label` الزر هو الذي يحمل الاسم. يعرض TypeScript أسماء كل الأيقونات.
+
+## سجلات في جدول البيانات
+
+يعرض `RecordGrid` سجلات في أعمدة يرتّبها الناس. الصفحة أو خادمها يحتفظ بالصفوف ويرتّبها ويقسمها إلى صفحات، وضع أسفلها `Pager` من `@lozema/react/simple-table`. الحزم المطلوب تثبيتها هي حزم القسم التالي.
+
+```tsx
+import '@lozema/bridge/grid.css';
+import { RecordGrid } from '@lozema/bridge/record-grid';
+import type { TableSort } from '@lozema/react/simple-table';
+import { useState } from 'react';
+
+interface Order { id: number; customer: string; total: number }
+
+export function Orders({ rows, open }: { rows: Order[]; open: (order: Order) => void }) {
+  const [sort, setSort] = useState<TableSort>({ column: 'customer', isDown: false });
+  const sorted = rows.toSorted((a, b) => (sort.isDown ? -1 : 1) * (sort.column === 'total' ? a.total - b.total : a.customer.localeCompare(b.customer)));
+  return (
+    <RecordGrid
+      label="Orders"
+      rows={sorted}
+      sort={sort}
+      onSort={setSort}
+      onOpen={open}
+      columns={[
+        { id: 'customer', title: 'Customer', cell: row => row.customer, sortable: true, width: 240 },
+        { id: 'total', title: 'Total', cell: row => row.total.toFixed(2), sortable: true, number: true },
+      ]}
+    />
+  );
+}
+```
+
+تحدد `busy` و`error` مع `onRetry` و`empty` ما يظهر عندما تكون الصفوف في الطريق، وعندما لا تصل، وعندما لا توجد.
 
 ## جدول البيانات
 

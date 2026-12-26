@@ -2,3 +2,5 @@
 /App_Data/
 # The scripts of the screens, made by build/build.mjs
 /wwwroot/pages/
+# What the scripts of modules take from the application, made by build/build.mjs
+/wwwroot/host/kit/

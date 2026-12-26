@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { Browser } from 'playwright';
+import type { Browser, FrameLocator, Page } from 'playwright';
 import { afterAll, beforeAll, expect, inject, test } from 'vitest';
 import { engine, launch } from '../lib/browser.mjs';
 import { check } from './check.ts';
@@ -27,14 +27,18 @@ async function proxy() {
   return { address: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, close: () => { server.closeAllConnections(); server.close(); } };
 }
 
-/* A change of a version may wait 30 seconds for the tables of the module. When one takes long, the log says who holds what, because afterwards nobody can see it. */
-const watched = async (change: Promise<unknown>) => {
+/* A change of a version may wait 30 seconds for the tables of the module. When one takes long, the log says who holds what, because afterwards nobody can see it,
+   and when it does not end, what the page and the application said. */
+const watched = async (page: Page, change: Promise<unknown>) => {
   const late = setTimeout(() => {
     console.warn('A module takes long. Who waits for whom:', JSON.stringify(sql<unknown>(`SELECT json_agg(json_build_object('pid', pid, 'since', now() - xact_start, 'state', state, 'waits', wait_event, 'behind', pg_blocking_pids(pid), 'query', left(query, 160)))
       FROM pg_stat_activity WHERE datname = current_database() AND xact_start IS NOT NULL AND pid <> pg_backend_pid()`)));
   }, 8_000);
   try {
     await change;
+  } catch (error) {
+    console.warn('It did not end. The page:', await page.locator('body').innerText(), '\nThe application:', fs.readFileSync(inject('app').log, 'utf8').slice(-6000));
+    throw error;
   } finally {
     clearTimeout(late);
   }
@@ -45,6 +49,50 @@ const listen = (page: Awaited<ReturnType<typeof open>>) => {
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (/Content Security Policy/.test(message.text())) errors.push(message.text()); });
   return errors;
+};
+
+const LIST = {
+  ar: { all: 'بحث وترتيب', grid: 'الإعلانات', search: 'العنوان أو النص', title: 'العنوان', text: 'النص', save: 'حفظ', saved: 'حُفظ الإعلان', add: 'إعلان جديد', next: 'الصفحة التالية', range: '26–41 من 41', problem: 'اكتب عنوانًا من 1 إلى 120 حرفًا.' },
+  en: { all: 'Search and sort', grid: 'Announcements', search: 'Title or text', title: 'Title', text: 'Text', save: 'Save', saved: 'The announcement was saved', add: 'New announcement', next: 'Next page', range: '26–41 of 41', problem: 'Write a title of 1 to 120 characters.' },
+};
+/* The page of the example that takes the components and the data grid of the application: 40 invented records and `one`, which is there. */
+const useList = async (page: Page, inside: Page | FrameLocator, schema: string, language: 'ar' | 'en', one: string) => {
+  const w = LIST[language];
+  sql(`WITH made AS (INSERT INTO ${schema}.announcements (company_id, title, text, created_by, created_date) SELECT 1, 'خبر ' || lpad(n::text, 2, '0'), 'نص', 'أمل', now() - n * interval '1 day' FROM generate_series(1, 40) n RETURNING 1) SELECT count(*) FROM made`);
+  await inside.getByRole('link', { name: w.all }).click();
+  const grid = inside.getByRole('table', { name: w.grid });
+  const first = grid.locator('.slick-row[data-row="0"] .slick-cell').first();
+  await first.getByRole('button', { name: one }).waitFor();
+  expect(await grid.locator('.slick-row').count()).toBe(25);
+  /* The name of a column stands above its cells, at the start of the line. */
+  const [head, cell, box] = await Promise.all([grid.locator('.slick-header-column').first(), first, grid].map(async part => (await part.boundingBox())!));
+  expect(Math.abs(head!.x - cell!.x)).toBeLessThan(3);
+  expect(language === 'ar' ? box!.x + box!.width - cell!.x - cell!.width : cell!.x - box!.x).toBeLessThan(4);
+
+  /* The server sorts all of them, so the last name comes from another page. */
+  const title = grid.getByRole('columnheader', { name: w.title });
+  await title.click();
+  await expect.poll(() => title.getAttribute('aria-sort')).toBe('ascending');
+  expect(await grid.getByText('خبر 40').count()).toBe(0);
+  await title.click();
+  await grid.getByText('خبر 40').waitFor();
+  await inside.getByRole('button', { name: w.next }).click();
+  await inside.getByText(w.range).waitFor();
+  await inside.getByPlaceholder(w.search).fill('خبر 3');
+  await expect.poll(() => grid.locator('.slick-row').count()).toBe(10);
+
+  await grid.getByRole('button', { name: 'خبر 30' }).click();
+  await inside.getByLabel(w.title).fill('  ');
+  await inside.getByRole('button', { name: w.save }).click();
+  await inside.getByText(w.problem).waitFor();
+  expect(await inside.getByLabel(w.title).getAttribute('aria-invalid')).toBe('true');
+  await inside.getByLabel(w.title).fill('خبر 3 <b>جديد</b>');
+  await inside.getByRole('button', { name: w.save }).click();
+  await inside.getByText(w.saved).first().waitFor();
+  /* It comes back to the same search and order, and shows a text as a text. */
+  await grid.getByRole('button', { name: 'خبر 3 <b>جديد</b>' }).waitFor();
+  expect(await grid.locator('.slick-row').count()).toBe(10);
+  sql(`WITH gone AS (DELETE FROM ${schema}.announcements WHERE created_by = 'أمل' RETURNING 1) SELECT count(*) FROM gone`);
 };
 
 test('a package is refused, installed, used in both languages, and removed', async () => {
@@ -92,6 +140,14 @@ test('a package is refused, installed, used in both languages, and removed', asy
   await page.getByRole('button', { name: 'حفظ' }).click();
   await page.getByRole('heading', { name: '<img src=x onerror=alert(1)>' }).waitFor();
 
+  await useList(page, page, 'mod_example_announcements', 'ar', '<img src=x onerror=alert(1)>');
+  await check(page, errors);
+  await page.setViewportSize({ width: 1280, height: 760 });
+  /* The components come from the application, and once: one React for all files of the module. */
+  const scripts = await page.evaluate(() => performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname).filter(name => /react-[A-Z0-9]{8}\.js$/.test(name)));
+  expect(new Set(scripts).size).toBe(scripts.length);
+  expect(scripts.some(name => name.startsWith('/host/kit/'))).toBe(true);
+
   /* A newer version: what changed, the update, the refusal to lose anything, and the way back. */
   await page.waitForLoadState();
   await page.goto('/modules');
@@ -103,7 +159,7 @@ test('a package is refused, installed, used in both languages, and removed', asy
   await card.getByRole('button', { name: 'تحديث إلى 1.1.0' }).click();
   await dialog.getByText('لا يطلب هذا الإصدار شيئًا جديدًا.').waitFor();
   await dialog.getByRole('button', { name: 'تحديث إلى 1.1.0' }).click();
-  await watched(dialog.waitFor({ state: 'detached' }));
+  await watched(page, dialog.waitFor({ state: 'detached' }));
   await card.getByRole('button', { name: 'العودة إلى 1.0.0' }).waitFor();
   expect(sql<string>(`SELECT to_json(string_agg(color, '')) FROM mod_example_announcements.announcements`)).toBe('red');
   sql(`WITH changed AS (UPDATE mod_example_announcements.announcements SET color = 'blue' RETURNING 1) SELECT count(*) FROM changed`);
@@ -116,7 +172,7 @@ test('a package is refused, installed, used in both languages, and removed', asy
   sql(`WITH changed AS (UPDATE mod_example_announcements.announcements SET color = 'red' RETURNING 1) SELECT count(*) FROM changed`);
   await card.getByRole('button', { name: 'العودة إلى 1.0.0' }).click();
   await dialog.getByRole('button', { name: 'العودة إلى 1.0.0' }).click();
-  await watched(card.getByRole('button', { name: 'تحديث إلى 1.1.0' }).waitFor());
+  await watched(page, card.getByRole('button', { name: 'تحديث إلى 1.1.0' }).waitFor());
   const history = page.getByRole('table', { name: 'سجل الإصدارات' });
   expect(await history.getByRole('row').count()).toBe(5);
   expect(await history.getByText('فشل ولم يتغير شيء').count()).toBe(1);
@@ -129,6 +185,10 @@ test('a package is refused, installed, used in both languages, and removed', asy
   const english = await open(browser, 'app-en', '/m/example.announcements');
   const heard = listen(english);
   await english.getByRole('heading', { level: 1, name: 'Announcements' }).waitFor();
+  await useList(english, english, 'mod_example_announcements', 'en', '<img src=x onerror=alert(1)>');
+  await check(english, heard);
+  await english.setViewportSize({ width: 1280, height: 760 });
+  await english.goto('/m/example.announcements');
   await english.getByRole('link', { name: 'Edit announcement' }).click();
   await english.getByRole('button', { name: 'Delete' }).click();
   expect(sql<number>('SELECT count(*) FROM mod_example_announcements.announcements')).toBe(1);
@@ -160,7 +220,8 @@ test('a module that nobody trusts works in a closed frame and reaches nothing ou
   const page = await open(browser, 'app-ar', '/modules', { baseURL: front.address, extraHTTPHeaders: {} });
   const errors = listen(page);
   await page.setInputFiles('input[type=file]', inject('app').modules.guest);
-  const card = page.getByRole('region', { name: 'الإعلانات', exact: true });
+  /* The module of the test before has the same name, and is still there when that test failed. */
+  const card = page.getByRole('region', { name: 'الإعلانات', exact: true }).filter({ hasText: 'news.example.com' });
   await card.getByText('news.example.com').waitFor();
   await card.getByRole('button', { name: 'تثبيت' }).click();
   const dialog = page.getByRole('alertdialog');
@@ -195,6 +256,12 @@ test('a module that nobody trusts works in a closed frame and reaches nothing ou
   expect(sql<number>('SELECT count(*) FROM mod_guest_announcements.announcements')).toBe(1);
   await page.evaluate(() => { document.documentElement.dataset['lzTheme'] = 'azure-dark'; });
   await expect.poll(() => frame.locator('html').getAttribute('data-lz-theme')).toBe('azure-dark');
+  expect(errors).toEqual([]);
+
+  /* The components and the grid of the application work there too, although the frame reaches no server. */
+  await useList(page, frame, 'mod_guest_announcements', 'ar', 'عنوان');
+  await check(page, errors);
+  await page.setViewportSize({ width: 1280, height: 760 });
   expect(errors).toEqual([]);
 
   /* Its publisher switches something in it, for this company, and people see it with the next page. */
@@ -304,3 +371,21 @@ test('a module that nobody trusts works in a closed frame and reaches nothing ou
   await page.context().close();
   front.close();
 }, 90_000);
+
+test('a module that nobody trusts and that asks for nothing is installed without a box to tick', async () => {
+  const page = await open(browser, 'app-ar', '/modules');
+  await page.setInputFiles('input[type=file]', inject('app').modules.quiet);
+  const card = page.getByRole('region', { name: 'الإعلانات', exact: true });
+  await card.getByRole('button', { name: 'تثبيت' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await dialog.getByText('لا يطلب هذا الإصدار شيئًا جديدًا.').waitFor();
+  expect(await dialog.getByRole('checkbox').count()).toBe(0);
+  await dialog.getByRole('button', { name: 'تثبيت' }).click();
+  await dialog.waitFor({ state: 'detached' });
+  await card.getByText('في عملية مغلقة', { exact: true }).waitFor();
+  await card.getByRole('button', { name: 'إزالة' }).click();
+  await dialog.getByLabel('حذف بياناتها أيضًا').check();
+  await dialog.getByRole('button', { name: 'إزالة وحذف البيانات' }).click();
+  await page.getByText('لا توجد وحدات مثبتة').waitFor();
+  await page.context().close();
+});

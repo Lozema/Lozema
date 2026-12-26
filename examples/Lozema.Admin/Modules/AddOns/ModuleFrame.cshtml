@@ -10,7 +10,7 @@
     var files = $"{address}/files/{Model.Module.Version}/";
 }
 <!DOCTYPE html>
-<html lang="@culture.Name" dir="@LozemaCultures.Direction(culture)" data-lz-theme="@look.ShownTheme" data-grid-density="@look.GridDensity" data-in-frame>
+<html lang="@culture.Name" dir="@LozemaCultures.Direction(culture)" data-lz-theme="@look.ShownTheme" data-grid-density="@look.GridDensity" data-digits="@(culture.Name == LozemaCultures.Arabic ? look.Digits : Lozema.Admin.Settings.Appearance.LatinDigits)" data-in-frame>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

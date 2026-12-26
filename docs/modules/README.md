@@ -2,7 +2,9 @@
 
 A module adds pages, actions, tables, rights, menu lines and parts of pages to a Lozema application while it runs. Nobody rebuilds the application for it. Lozema is complete without any module, asks no license server, and starts also when a module is broken.
 
-- [Write a module](guide.md): from an empty folder to a signed package, step by step
+- **[Start here](../guides/en/modules.md)** ([العربية](../guides/ar/modules.md)): from an empty computer to a module of your own in the menu, when a module is the right way, and what it cannot do
+- [Write a module](guide.md): pages, actions, tables, rights, events and the package, part by part
+- [React components in a module](react.md): the components and the data grid of the application, and the versions you can count on
 - [Everything a module can use](reference.md): the public interface, the manifest, events, places and limits
 - [Test a module](testing.md)
 - [Run modules on a server](operating.md): keys, installing, what is in a backup, what to do when something fails

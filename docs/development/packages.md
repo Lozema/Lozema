@@ -7,6 +7,7 @@
 | Command | What it does |
 | --- | --- |
 | `pnpm packages` | Builds and writes three `.tgz` files to `artifacts/packages`. Another folder can follow the command |
+| `pnpm packages:modules` | The same, and the five .NET packages for whoever writes a [module](../guides/en/modules.md), all in one folder. Needs the .NET 10 SDK. `tests/modules/scaffold.mjs` starts, tests and signs a module with nothing but them |
 | `pnpm check:packages` | After `pnpm build --web`. Copies [examples/react-app](../../examples/react-app/README.md) to an empty folder outside, installs the packages with npm, checks data, types and needed packages, compiles the examples of the guides, draws on a server, builds, and uses the application in Chromium. `--keep` after `node tests/packages/install.mjs` leaves the folder there |
 | `pnpm check:csharp` | Starts the application of the [C# guide](../guides/en/csharp.md) in an empty folder and asks for both languages |
 

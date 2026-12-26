@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { MODULE_PACKAGES, makeModulePackages } from '../../build/packages.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 if (!process.env.LOZEMA_TEST_DATABASE) throw new Error('LOZEMA_TEST_DATABASE is missing, see docs/development/README.md');
@@ -19,16 +20,19 @@ const run = (cwd, program, ...args) => {
 const expect = (text, part) => { if (!text.includes(part)) throw new Error(`"${part}" is missing in:\n${text}`); };
 
 try {
-  /* The list that the guide tells people to pack, so a package that is missing there fails here. */
-  const listed = fs.readFileSync(path.join(root, 'docs/modules/guide.md'), 'utf8').match(/^for project in (.+); do$/m)?.[1].split(' ');
-  if (!listed) throw new Error('docs/modules/guide.md does not say which projects to pack');
-  for (const project of listed)
-    run(root, 'dotnet', 'pack', `src/${project}`, '-c', 'Release', '--no-build', '-o', packages, '--nologo', '-v', 'quiet');
+  /* With the command that the guide names. A new project for modules that nobody packs fails here. */
+  const there = fs.readdirSync(path.join(root, 'src')).filter(name => /^Lozema\.Modules(\.|$)/.test(name));
+  const forgotten = there.filter(name => !MODULE_PACKAGES.includes(name));
+  if (forgotten.length) throw new Error(`build/packages.mjs does not make a package of ${forgotten.join(', ')}`);
+  const made = makeModulePackages(packages);
+  if (made.length !== MODULE_PACKAGES.length) throw new Error(`Made ${made.length} of ${MODULE_PACKAGES.length} packages: ${made.join(', ')}`);
   run(place, 'dotnet', 'tool', 'install', 'Lozema.Modules.Cli', '--tool-path', path.join(place, 'tools'), '--add-source', packages, '--version', '0.1.0');
   const tool = path.join(place, 'tools', 'lozema-module');
   const work = path.join(place, 'work');
   fs.mkdirSync(work);
   run(work, tool, 'new', 'acme.tasks', '--name-ar', 'المهام', '--name-en', 'Tasks', '--packages', packages);
+  /* .NET takes a file named .ar.md for a translation of the assembly and leaves it out, unless the project says otherwise. */
+  if (!fs.existsSync(path.join(work, 'acme.tasks/CHANGELOG.ar.md'))) throw new Error('The new module has no CHANGELOG.ar.md');
   expect(run(work, 'dotnet', 'run', '--project', 'acme.tasks/tests'), 'Failed: 0');
   run(work, tool, 'keys', 'acme');
   expect(run(work, tool, 'pack', 'acme.tasks', '--key', 'acme.private.pem'), 'acme.tasks 0.1.0: Tasks, المهام');

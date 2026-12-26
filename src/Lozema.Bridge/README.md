@@ -7,6 +7,10 @@ It replaces no widget and holds no code of the paid edition.
 
 An application without the admin framework loads `@lozema/bridge/grid.css` and calls `adaptGrid(grid)` for each table. The [React guide](https://github.com/Lozema/Lozema/blob/develop/docs/guides/en/react.md) has a complete example.
 
+## Records in React
+
+`RecordGrid` from `@lozema/bridge/record-grid` is the grid as a React component for records with columns that people sort: the page gives it the rows and what they are sorted by, and says what opens a record. It needs `@lozema/react`, `@serenity-is/sleekgrid` and the styles of `@lozema/bridge/grid.css`, and stands inside `LozemaProvider`. <!-- dependency-note -->
+
 ## Use
 
 A Razor page of an application that references `Lozema.Bridge.csproj` writes `<partial name="_LozemaBridge" />` in its head, after the link to `lozema-core.css`. It loads everything below in the right order, with the texts, dates and numbers of the page's language. A page with a date editor of the framework also writes `ViewData["LozemaCalendar"] = true`, because the calendar is 17 KB that most pages do not need. The dates of the React components have a calendar of their own.

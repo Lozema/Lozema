@@ -6,7 +6,7 @@ import path from 'node:path';
 import { GUIDES, ORDER, codeOf, headingsOf, readGuides, readMarkdown } from '../../docs/library/site/guides/guides.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
-const DOCUMENTS = ['README.md', 'README.ar.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'CHANGELOG.ar.md', 'SECURITY.md', 'examples/react-app/README.md', 'src/Lozema.Core/README.md', 'src/Lozema.React/README.md', 'src/Lozema.Bridge/README.md', 'docs/development/packages.md', 'docs/OWNER-BLOCKERS.md'];
+const DOCUMENTS = ['README.md', 'README.ar.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'CHANGELOG.ar.md', 'SECURITY.md', 'examples/react-app/README.md', 'src/Lozema.Core/README.md', 'src/Lozema.React/README.md', 'src/Lozema.Bridge/README.md', 'docs/development/packages.md', ...['README', 'guide', 'react', 'reference', 'testing', 'operating', 'isolation', 'features', 'updates'].map(name => `docs/modules/${name}.md`), 'examples/modules/Announcements/README.md', 'docs/OWNER-BLOCKERS.md'];
 /** What pnpm itself understands. Every other word after it has to be a script of package.json. */
 const PNPM = new Set(['install', 'exec', 'add']);
 const ONLINE = 'https://github.com/Lozema/Lozema/blob/develop/';

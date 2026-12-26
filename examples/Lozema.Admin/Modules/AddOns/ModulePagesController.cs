@@ -20,7 +20,7 @@ public sealed record ModulePart(ModuleManifest Module, ModuleReply? Reply, strin
 
 /// <summary>Everything that modules show and answer, below <c>/m/&lt;id&gt;</c>.</summary>
 [Authorize]
-public sealed class ModulePagesController(ModuleRuntime modules, IPermissionService permissions, ITextLocalizer texts) : Controller
+public sealed class ModulePagesController(ModuleRuntime modules, IPermissionService permissions, ITextLocalizer texts, ModuleKit kit) : Controller
 {
     private const string Folder = "~/Modules/AddOns/";
     private const int LargestRequest = 1_000_000;
@@ -95,7 +95,7 @@ public sealed class ModulePagesController(ModuleRuntime modules, IPermissionServ
         // Without "self", which some browsers do not match in a page without an origin.
         var site = Request.Host.ToUriComponent() + Request.PathBase.ToUriComponent();
         var own = $"{site}/m/{module}/files/{running.Manifest.Version}/";
-        HttpContext.SetContentSecurityPolicy($"sandbox allow-scripts allow-forms; default-src 'none'; script-src {site}/host/modules.js {own}; style-src {site}/_content/Lozema/ {site}/host/ {own} 'unsafe-inline'; "
+        HttpContext.SetContentSecurityPolicy($"sandbox allow-scripts allow-forms; default-src 'none'; script-src {site}/host/modules.js {site}/{ModuleKit.Folder} {own}; style-src {site}/_content/Lozema/ {site}/host/ {own} 'unsafe-inline'; "
             + $"font-src {site}/_content/Lozema/ {own}; img-src {site}/_content/Lozema/ {own} data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'");
         Response.Headers["X-DNS-Prefetch-Control"] = "off";
         return View(Folder + "ModuleFrame.cshtml", model);
@@ -151,8 +151,11 @@ public sealed class ModulePagesController(ModuleRuntime modules, IPermissionServ
     [HttpGet("~/m/{module}/files/{version}/{**path}"), AllowAnonymous]
     public IActionResult Asset(string module, string version, string path)
     {
-        if (!modules.Current.Running.TryGetValue(module, out var running) || running.Manifest.Version.ToString() != version
-            || !running.Package.Files.TryGetValue("web/" + path, out var content) || !Types.TryGetContentType(path, out var type))
+        if (!modules.Current.Running.TryGetValue(module, out var running) || running.Manifest.Version.ToString() != version)
+            return NotFound();
+        if (FromKit(path) is { } shared)
+            return shared;
+        if (!running.Package.Files.TryGetValue("web/" + path, out var content) || !Types.TryGetContentType(path, out var type))
             return NotFound();
         Response.Headers.CacheControl = "public, max-age=31536000, immutable";
         // A closed frame has no origin of its own, and gets scripts and fonts only this way.
@@ -160,6 +163,22 @@ public sealed class ModulePagesController(ModuleRuntime modules, IPermissionServ
         // A picture can hold scripts. Opened by its own address, it would run them as the application.
         HttpContext.SetContentSecurityPolicy("default-src 'none'; style-src 'unsafe-inline'; sandbox");
         return File(content, type);
+    }
+
+    /// <summary>
+    /// What stands in the folder <c>kit</c> beside the files of a module: the parts of the application that its scripts may use.
+    /// The browser asks again each time, because a new version of the application has other files while that of the module stays.
+    /// </summary>
+    private IActionResult? FromKit(string path)
+    {
+        // It can stand beside a script in a folder of its own too.
+        if (ModulePackage.KitName(path) is not { } name)
+            return null;
+        Response.Headers.CacheControl = "no-cache";
+        Response.Headers.AccessControlAllowOrigin = "*";
+        if (kit.StyleOf(name) is { } style)
+            return LocalRedirect("~/" + style);
+        return kit.ScriptOf(name, $"{Request.PathBase.ToUriComponent()}/") is { } script ? Content(script, Types.Mappings[".js"]) : NotFound();
     }
 
     private ModuleCall Call(ModuleManifest module, ModuleCallKind kind, string name, ModuleRequest request) => new(kind, name,

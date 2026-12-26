@@ -56,6 +56,8 @@ public sealed class PackageTests
     [InlineData("web/.htaccess")]
     [InlineData("web\\evil.js")]
     [InlineData("run.sh")]
+    [InlineData("web/kit/react.js")]
+    [InlineData("web/pages/Kit/react.js")]
     public void A_path_out_of_the_folders_is_refused(string path)
     {
         var files = ProbePackage.Files();
