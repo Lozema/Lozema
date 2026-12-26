@@ -8,7 +8,7 @@ curl -fsSL https://raw.githubusercontent.com/Lozema/Lozema/develop/deploy/docker
 
 It ends with the address, `http://localhost:5000`, and with the password of the user `admin`. **The password is shown once**, so keep it.
 
-You need [Docker](https://docs.docker.com/get-docker/) with `docker compose`, and 4 GB of free space. The command downloads a ready image of the newest tested state, for Intel, AMD and ARM, such as a Mac with an Apple chip. When there is none, your computer builds it, which takes some minutes. On Windows run the command in the terminal of WSL.
+You need [Docker](https://docs.docker.com/get-docker/) 25 or newer with `docker compose`, and 4 GB of free space. The command downloads a ready image of the newest tested state, for Intel, AMD and ARM, such as a Mac with an Apple chip. When there is none, your computer builds it, which takes some minutes. On Windows run the command in the terminal of WSL.
 
 ## Options
 

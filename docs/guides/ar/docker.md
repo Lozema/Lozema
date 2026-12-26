@@ -8,7 +8,7 @@ curl -fsSL https://raw.githubusercontent.com/Lozema/Lozema/develop/deploy/docker
 
 ينتهي الأمر بطباعة العنوان، وهو `http://localhost:5000`، وكلمة مرور المستخدم `admin`. **تظهر كلمة المرور مرة واحدة**، فاحفظها.
 
-تحتاج إلى [برنامج Docker](https://docs.docker.com/get-docker/) وفيه `docker compose`، وإلى 4 جيجابايت من المساحة. ينزّل الأمر صورة جاهزة لأحدث حالة مختبرة، لمعالجات Intel وAMD وARM، مثل أجهزة Mac بمعالج Apple. وإن لم توجد صورة بناها جهازك، وذلك يأخذ بضع دقائق. وعلى Windows شغّل الأمر في طرفية WSL.
+تحتاج إلى [برنامج Docker](https://docs.docker.com/get-docker/) بالإصدار 25 أو أحدث وفيه `docker compose`، وإلى 4 جيجابايت من المساحة. ينزّل الأمر صورة جاهزة لأحدث حالة مختبرة، لمعالجات Intel وAMD وARM، مثل أجهزة Mac بمعالج Apple. وإن لم توجد صورة بناها جهازك، وذلك يأخذ بضع دقائق. وعلى Windows شغّل الأمر في طرفية WSL.
 
 ## الخيارات
 
