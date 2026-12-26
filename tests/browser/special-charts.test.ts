@@ -166,7 +166,8 @@ afterAll(async () => {
     const [from, to] = [Number(await inputs.first().inputValue()), Number(await inputs.last().inputValue())];
     within(to - from).toBe(11);
     within(from).toBeGreaterThan(8);
-    await page.mouse.move(x + width / 2 + towards * 700, y + height / 2, { steps: 4 });
+    /* To the edge of the page, much further than the last month. Past the edge a played pointer says another place in Firefox. */
+    await page.mouse.move(lang === 'ar' ? 2 : 898, y + height / 2, { steps: 4 });
     await page.mouse.up();
     within([await inputs.first().inputValue(), await inputs.last().inputValue()]).toEqual(['12', '23']);
     await page.close();

@@ -25,6 +25,8 @@ beforeAll(async () => {
   site = await serve(path.join(ROOT, 'docs/library/dist/site'));
   server = http.createServer((request, response) => {
     if (request.url === '/') response.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>x</title>');
+    /* Firefox asks for the icon of the page by itself. */
+    else if (request.url === '/favicon.ico') response.writeHead(404).end();
     else response.writeHead(Number(request.url!.slice(1))).end('<h1>SqlException</h1>');
   });
   await new Promise<void>(done => { server.listen(0, '127.0.0.1', done); });
