@@ -13,6 +13,9 @@ No version has been released. The packages carry the number 0.1.0 while they are
 - `@lozema/react/shell`: the frame of an application as one React component, with menu, drawer, quick search and notices; theme, density and direction in one provider; and links that say when they open a window or cannot be used.
 - `examples/react-app`: an application that knows only the packages.
 - Guides in Arabic and English.
+- `RecordGrid` from `@lozema/bridge/record-grid`: records in the data grid as a React component, with sorting, opening a record, waiting, an error and an empty list.
+- Modules can use the React components and the data grid of the application from the folder `kit`, without a copy of their own, also in the closed frame of a module that the server does not trust. See [React components in a module](docs/modules/react.md).
+- [Start here](docs/guides/en/modules.md): from an empty computer to a module of your own in the menu. `pnpm packages:modules` makes everything that is needed in one folder.
 
 ### Changed
 
@@ -20,4 +23,5 @@ No version has been released. The packages carry the number 0.1.0 while they are
 - Haly Blue, `azure-accessible`, has new colors and is the default theme now: a blue header, white menus, a calm gray page and yellow for the main button of the header. Whoever chose a theme keeps it. `Appearance:DefaultTheme` brings Haly Teal back.
 - New tokens for the header beside the menus, `--lozema-bar-*`, and for the number on a button, `--lozema-count-text`.
 - `@lozema/react` no longer installs the packages of the text editor. They are inside its file already.
+- The update of a module no longer hangs or fails at its end when somebody, such as a backup, reads its tables for long.
 - `adaptGrid` takes a grid of `@serenity-is/sleekgrid` as it is, without a type cast.

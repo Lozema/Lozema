@@ -33,6 +33,29 @@ public sealed class AnnouncementsTests
     }
 
     [Theory, InlineData(false), InlineData(true)]
+    public async Task The_list_is_searched_sorted_and_cut_into_pages(bool isolated)
+    {
+        await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);
+        foreach (var title in new[] { "أحمد ينضم إلينا", "Zoo trip", "إجازة 50%" })
+            await host.ActionAsync("save", new { title, text = "نص" }, Writer);
+        await host.ActionAsync("save", new { title = "عند غيرنا", text = "نص" }, Writer with { CompanyId = 2 });
+
+        Assert.Equal("3: Zoo trip, أحمد ينضم إلينا", await FindAsync(new { sort = "title", isDown = false, page = 1, pageSize = 2 }));
+        Assert.Equal("3: Zoo trip", await FindAsync(new { sort = "title", isDown = true, page = 2, pageSize = 2 }));
+        Assert.Equal("1: أحمد ينضم إلينا", await FindAsync(new { search = " احمد " }));
+        Assert.Equal("1: إجازة 50%", await FindAsync(new { search = "%" }));
+        // A name that is not a column of the list is never part of the command.
+        Assert.Equal("3: إجازة 50%", await FindAsync(new { sort = "title; DROP TABLE announcements", isDown = true, pageSize = 1 }));
+        await Assert.ThrowsAsync<ModuleAccessException>(() => host.ActionAsync("find", new { }, Reader));
+
+        async Task<string> FindAsync(object asked)
+        {
+            var found = await host.ActionAsync("find", asked, Writer);
+            return $"{found.GetProperty("total")}: {string.Join(", ", found.GetProperty("rows").EnumerateArray().Select(row => row.GetProperty("title").GetString()))}";
+        }
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
     public async Task A_reader_cannot_write_and_a_stranger_sees_nothing(bool isolated)
     {
         await using var host = await ModuleTestHost.StartAsync(isolated: isolated, cancellationToken: TestContext.Current.CancellationToken);

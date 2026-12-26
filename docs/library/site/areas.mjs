@@ -4,7 +4,7 @@ const area = (id, icon, ar, en, use, { groups = [], guides = [], pages = [] } = 
 
 export const areas = [
   area('start', 'book', 'البداية', 'Start', ['التثبيت وأول صفحة، مع React أو C# أو إطار الإدارة، والعربية والإتاحة.', 'Installation and a first page, with React, C# or the admin framework, Arabic and accessibility.'],
-    { guides: ['getting-started', 'react', 'csharp', 'serenity', 'arabic-rtl', 'accessibility'], pages: ['playground'] }),
+    { guides: ['getting-started', 'react', 'csharp', 'modules', 'serenity', 'arabic-rtl', 'accessibility'], pages: ['playground'] }),
   area('foundations', 'palette', 'الأساس والمظاهر', 'Foundations and themes', ['الألوان والخطوط والمسافات والحدود والحركة، والمظاهر ومحررها.', 'Colors, type, spacing, borders and motion, the themes and their editor.'],
     { groups: ['base', 'measures'], guides: ['design-system', 'themes'], pages: ['theme-editor'] }),
   area('navigation', 'panel', 'الإطار والتنقل', 'Frame and navigation', ['إطار التطبيق وقوائمه، ورأس الصفحة وتبويباتها.', 'The frame of the application with its menus, the head of a page and its tabs.'], { groups: ['shell', 'pages', 'page-navigation'] }),

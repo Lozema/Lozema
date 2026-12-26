@@ -9,6 +9,7 @@ using Lozema.Modules.Hosting;
 using Lozema.Modules.Probe;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using Xunit;
 
 namespace Lozema.Admin.Tests;
@@ -227,6 +228,31 @@ public sealed class ModuleUpdateTests(UpdateServer server) : IClassFixture<Updat
         Assert.Equal(rows, await RowsAsync(id));
         Assert.Equal("ModuleInstall, ModuleActivate, ModuleUpdate, ModuleRollback", await server.TextAsync($"""SELECT string_agg("Action", ', ' ORDER BY "AuditEntryId") FROM "AuditEntries" WHERE "RecordType" = 'Module' AND "RecordId" = '{id}'"""));
         await RefusedAsync(ModuleObstacles.NotNewer, () => UpdateAsync(Package(id, "0.9.0")));
+    }
+
+    /// <summary>A backup reads every table and keeps each one until it ends. One that begins while a version changes must not hold the module up, or end the change that is complete already.</summary>
+    [Fact]
+    public async Task Somebody_who_reads_the_tables_for_long_does_not_hold_up_the_end_of_an_update()
+    {
+        const string id = "test.backup";
+        await InstallAsync(Package(id, "1.0.0"));
+        await FillAsync(id);
+        var update = UpdateAsync(Package(id, "1.1.0", files => files.With("0003_slow", "ALTER TABLE notes ADD COLUMN more text; SELECT pg_sleep(1)", "ALTER TABLE notes DROP COLUMN more")));
+        await using var backup = new NpgsqlConnection(server.App.Database.ConnectionString);
+        await backup.OpenAsync(Now);
+        await using var transaction = await backup.BeginTransactionAsync(Now);
+        while (await server.TextAsync($"""SELECT coalesce((SELECT "Step" FROM "Updates" WHERE "Target" = '{id}'), '')""") != nameof(UpdateStep.Change))
+            await Task.Delay(20, Now);
+        // It waits now, and has the table as soon as the change of the tables is complete.
+        await using (var read = new NpgsqlCommand($"LOCK TABLE {ModuleSchema.NameOf(id)}.notes IN ACCESS SHARE MODE", backup))
+            await read.ExecuteNonQueryAsync(Now);
+        await update.WaitAsync(TimeSpan.FromSeconds(20), Now);
+        Assert.Equal("1.1.0 true - -, runs 1.1.0", await StateAsync(id));
+        Assert.Equal((UpdateStatus.Done, null), (await server.LastAsync(id) is var last ? (last.Status, last.Fingerprint) : default));
+
+        await transaction.RollbackAsync(Now);
+        await BackAsync(id, "1.0.0");
+        Assert.Equal("1.0.0 true - -, runs 1.0.0", await StateAsync(id));
     }
 
     [Theory]

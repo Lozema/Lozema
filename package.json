@@ -11,7 +11,8 @@
   },
   "scripts": {
     "build": "node build/build.mjs",
-    "packages": "node build/build.mjs --web && node build/packages.mjs",
+    "packages": "node build/build.mjs --web && node build/packages.mjs --npm",
+    "packages:modules": "node build/build.mjs --web && node build/packages.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "oxlint --deny-warnings",
     "check:design": "node tests/design/design-lint.mjs --self-test && node tests/design/design-lint.mjs && node tests/design/fixed-sizes.mjs --self-test && node tests/design/fixed-sizes.mjs --check",

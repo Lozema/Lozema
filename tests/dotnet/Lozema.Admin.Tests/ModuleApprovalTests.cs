@@ -128,7 +128,7 @@ public sealed class ModuleApprovalTests(GuestServer server) : IClassFixture<Gues
         {
             Assert.Contains("guest-worker: hello", await frame.Content.ReadAsStringAsync(Now), StringComparison.Ordinal);
             var policy = Assert.Single(frame.Headers.GetValues("Content-Security-Policy"));
-            Assert.StartsWith("sandbox allow-scripts allow-forms; default-src 'none'; script-src localhost/host/modules.js localhost/m/guest.pages/files/1.0.0/;", policy, StringComparison.Ordinal);
+            Assert.StartsWith("sandbox allow-scripts allow-forms; default-src 'none'; script-src localhost/host/modules.js localhost/host/kit/ localhost/m/guest.pages/files/1.0.0/;", policy, StringComparison.Ordinal);
             Assert.Contains("form-action 'none'", policy, StringComparison.Ordinal);
             Assert.DoesNotContain("allow-same-origin", policy, StringComparison.Ordinal);
         }

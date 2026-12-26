@@ -2,6 +2,7 @@
    Output goes to dist/ in each package. It is never committed. */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
@@ -147,6 +148,7 @@ async function buildBridge() {
   /* From the source of the core, so that only what is used comes along. */
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge.global': path.join(dir, 'global.ts') }, format: 'iife', minify: true, alias: { '@lozema/core': path.join(ROOT, 'src/Lozema.Core/index.ts') } });
   await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-react': path.join(dir, 'react/index.ts') }, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core', '@lozema/react'] });
+  await esbuild.build({ ...shared, outdir: out, entryPoints: { 'lozema-bridge-record-grid': path.join(dir, 'record-grid.ts') }, format: 'esm', minify: true, jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime', '@lozema/core', '@lozema/react', '@serenity-is/sleekgrid'] });
   for (const file of ['framework-rtl.css', 'framework-ltr.css']) fs.copyFileSync(path.join(dir, file), path.join(out, file));
   /* The calendar of the date editors, loaded before the widgets. Its license stands in the first line. */
   fs.copyFileSync(path.join(dir, 'node_modules/flatpickr/dist/flatpickr.min.js'), path.join(out, 'flatpickr.min.js'));
@@ -253,8 +255,54 @@ async function buildAdmin() {
   await esbuild.build({ ...shared, entryPoints: [path.join(dir, 'Modules/Administration/Account/sessionNotice.tsx')], outdir: path.join(out, 'session'), format: 'esm', minify: true, charset: 'utf8', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [fromSource] });
 }
 
+/* What the scripts of a module take from the application: `import { Button } from './kit/@lozema/react.js'`, see docs/modules/react.md and ModuleKit.cs.
+   One build of the finished packages, so all of them share one React and one copy of each part. Each file has the hash of its content in its name, and kit.json says which is which. */
+async function buildKit() {
+  const dir = path.join(ROOT, 'examples/Lozema.Admin');
+  const out = path.join(dir, 'wwwroot/host/kit');
+  fs.rmSync(out, { recursive: true, force: true });
+  const about = folder => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', folder, 'package.json'), 'utf8'));
+  const entriesOf = (folder, wanted) => Object.entries(about(folder).exports).flatMap(([entry, one]) => {
+    const file = typeof one === 'string' ? one : one.default;
+    return wanted(entry) ? [{ name: `${about(folder).name}${entry.slice(1)}${file.endsWith('.css') ? '' : '.js'}`, file: path.join(ROOT, 'src', folder, file) }] : [];
+  });
+  const files = [
+    /* The look of every page is there already, and that of paper too. */
+    ...entriesOf('Lozema.Core', entry => !/(styles|print)\.css$/.test(entry)),
+    ...entriesOf('Lozema.React', () => true),
+    /* The other parts of this package need the framework, which stands on the lists of the application only. */
+    ...entriesOf('Lozema.Bridge', entry => ['.', './record-grid', './grid.css'].includes(entry)),
+  ];
+  /* React is written for another kind of modules, so its names are listed here one by one. */
+  const require = createRequire(path.join(ROOT, 'package.json'));
+  const react = Object.fromEntries(['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime'].map(name => [name, Object.keys(require(name)).filter(one => /^[A-Za-z]\w*$/.test(one) && one !== 'default')]));
+  const kit = {
+    name: 'kit',
+    setup(build) {
+      build.onResolve({ filter: /^kit:/ }, ({ path: name }) => ({ path: name.slice('kit:'.length), namespace: 'kit' }));
+      build.onLoad({ filter: /.*/, namespace: 'kit' }, ({ path: name }) => ({ resolveDir: ROOT, contents: `import all from ${JSON.stringify(name)}; export default all; export const { ${react[name].join(', ')} } = all;` }));
+    },
+  };
+  const scripts = [...Object.keys(react).map(name => ({ name: `${name}.js`, in: `kit:${name}` })), ...files.filter(({ file }) => file.endsWith('.js')).map(({ name, file }) => ({ name, in: file })), { name: '@serenity-is/sleekgrid.js', in: fs.realpathSync(path.join(dir, 'node_modules/@serenity-is/sleekgrid/dist/index.js')) }];
+  const flat = name => name.replace(/\.\w+$/, '').replace('@', '').replaceAll('/', '-');
+  const options = { ...shared, outdir: out, minify: true, entryNames: '[name]-[hash]' };
+  const built = [
+    await esbuild.build({ ...options, entryPoints: scripts.map(one => ({ in: one.in, out: flat(one.name) })), format: 'esm', splitting: true, chunkNames: 'shared-[hash]', charset: 'utf8', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [kit] }),
+    await esbuild.build({ ...options, entryPoints: files.filter(({ file }) => file.endsWith('.css')).map(({ name, file }) => ({ in: file, out: flat(name) })) }),
+  ];
+  const made = new Map(built.flatMap(({ metafile }) => Object.entries(metafile.outputs).filter(([, { entryPoint }]) => entryPoint).map(([file, { entryPoint }]) => [entryPoint.startsWith('kit:') ? entryPoint : path.resolve(ROOT, entryPoint), path.basename(file)])));
+  const list = [...scripts.map(one => [one.name, one.in]), ...files.filter(({ file }) => file.endsWith('.css')).map(({ name, file }) => [name, file])];
+  const { version } = about('Lozema.React');
+  fs.writeFileSync(path.join(out, 'kit.json'), `${JSON.stringify({
+    versions: { lozema: version, react: require('react').version, sleekgrid: JSON.parse(fs.readFileSync(path.join(dir, 'node_modules/@serenity-is/sleekgrid/package.json'), 'utf8')).version },
+    files: Object.fromEntries(list.map(([name, from]) => [name, { file: made.get(from), ...(from.startsWith('kit:') ? { hasDefault: true } : {}) }])),
+  }, null, 2)}\n`);
+  const lost = list.filter(([, from]) => !made.has(from));
+  if (lost.length) throw new Error(`The kit for modules lacks ${lost.map(([name]) => name).join(', ')}`);
+}
+
 /* The library shows widgets of the admin framework too, so it comes after the bridge. */
-const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildBridge, 'src/Lozema.Bridge/index.css'], [buildExamples, 'docs/library/examples/main.tsx'], [buildAdmin, 'examples/Lozema.Admin/package.json']];
+const web = [[buildCore, 'src/Lozema.Core/index.css'], [buildReact, 'src/Lozema.React/index.ts'], [buildBridge, 'src/Lozema.Bridge/index.css'], [buildExamples, 'docs/library/examples/main.tsx'], [buildAdmin, 'examples/Lozema.Admin/package.json'], [buildKit, 'examples/Lozema.Admin/package.json']];
 if (only !== '--dotnet') for (const [build, file] of web) if (fs.existsSync(path.join(ROOT, file))) await build();
 if (only !== '--web' && fs.existsSync(path.join(ROOT, 'Lozema.slnx'))) execFileSync('dotnet', ['build', 'Lozema.slnx', '-c', 'Release', '--nologo'], { cwd: ROOT, stdio: 'inherit' });
 console.log('build: done');

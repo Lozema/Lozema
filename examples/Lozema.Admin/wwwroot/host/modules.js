@@ -4,7 +4,8 @@
    <button data-action="delete" data-values='{"id":5}' data-confirm="Delete it?" data-after="~/list">
    data-after: "reload" opens the page again, "~/<page>?x=y" opens a page of the module, and without it nothing more happens.
 
-   A script in web/ exports a function: export default ({ root, call, language, direction }) => { … }
+   A script in web/ exports a function: export default ({ root, call, language, direction, digits }) => { … }
+   It can import the components of the application from a folder kit beside it, see docs/modules/react.md.
 
    A module that nobody trusts shows its pages in a closed frame, which reaches neither the application nor any server. This file runs on both sides
    then: in the frame it does the same as above, but asks the page around it for every action and every other page. */
@@ -140,7 +141,7 @@ const start = async root => {
   }
   for (const address of (root.dataset.scripts ?? '').split(' ').filter(Boolean)) {
     const { default: begin } = await import(new URL(address, location.href));
-    begin?.({ root, call, language: document.documentElement.lang, direction: document.documentElement.dir });
+    begin?.({ root, call, language: document.documentElement.lang, direction: document.documentElement.dir, digits: document.documentElement.dataset.digits });
   }
 };
 

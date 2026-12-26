@@ -198,6 +198,7 @@ public static class AdminHost
         services.AddServiceHandlers();
         // The save handlers of the framework ask for it, although no field of this application holds a file yet.
         services.AddUploadStorage();
+        services.AddSingleton<ModuleKit>();
         services.AddLozemaModules<AdminModuleHost>(configuration, options =>
         {
             options.ConnectionString = configuration["Data:Default:ConnectionString"] ?? "";

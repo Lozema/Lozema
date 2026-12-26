@@ -18,6 +18,8 @@ export interface RunningApp {
   modules: { trusted: string; guest: string; newer: string; stranger: string };
   /** How the publisher of the guest manages this installation: the file that the application asks for, and the key that signs it. */
   management: { file: string; key: string; installation: string };
+  /** The file with everything that the application wrote, for a test that fails and nobody knows why. */
+  log: string;
   /** The file with every usage report that arrived. */
   reports: string;
   /** Where the database is, for `sql` in `app.ts`. */
@@ -168,8 +170,10 @@ export default async function start(project: TestProject) {
       SELECT 'app-en', replace("NormalizedUsername", 'AR', 'EN'), 'en', 'Test Administrator', "Source", "PasswordHash", "PasswordSalt", "InsertDate", "InsertUserId", "IsActive" FROM "Users" WHERE "Username" = 'app-ar';
       INSERT INTO "UserRoles" ("UserId", "RoleId") SELECT n."UserId", r."RoleId" FROM "Users" n, "Users" o JOIN "UserRoles" r ON r."UserId" = o."UserId" WHERE n."Username" = 'app-en' AND o."Username" = 'app-ar'`);
     let log = '';
+    const written = path.join(made, 'application.log');
+    fs.writeFileSync(written, '');
     app = spawn(program, [], { cwd: folder, env });
-    for (const s of [app.stdout, app.stderr]) s?.on('data', (d: Buffer) => { log = (log + d.toString()).slice(-4000); });
+    for (const s of [app.stdout, app.stderr]) s?.on('data', (d: Buffer) => { log = (log + d.toString()).slice(-4000); fs.appendFileSync(written, d); });
     const url = `http://127.0.0.1:${port}`;
     let ready = false;
     for (let i = 0; i < 120 && !ready && app.exitCode === null; i++) {
@@ -178,7 +182,7 @@ export default async function start(project: TestProject) {
     }
     if (!ready) throw new Error(`The application does not answer: ${log}`);
     if (!isChromium) proxy = await secure(port);
-    project.provide('app', { url: proxy ? `https://localhost:${(proxy.address() as net.AddressInfo).port}` : url, password, modules, management, reports, database });
+    project.provide('app', { url: proxy ? `https://localhost:${(proxy.address() as net.AddressInfo).port}` : url, password, modules, management, reports, log: written, database });
   } catch (error) {
     await stop();
     throw error;

@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.Json;
 using Lozema.Modules;
 
 namespace Example.Announcements;
@@ -10,6 +12,7 @@ public sealed class AnnouncementsModule : LozemaModule
     private const string ChangedKey = "changed-orders";
     private const int LongestTitle = 120;
     private const int LongestText = 2000;
+    private const int MostRows = 100;
 
     public override void Configure(IModuleBuilder module)
     {
@@ -17,6 +20,8 @@ public sealed class AnnouncementsModule : LozemaModule
         module
             .Page("", View, ListAsync)
             .Page("edit", Manage, EditAsync)
+            .Page("all", Manage, AllAsync)
+            .Action("find", Manage, FindAllAsync)
             .Action("save", Manage, SaveAsync)
             .Action("delete", Manage, DeleteAsync)
             .Part(ModulePlaces.Dashboard, "latest", View, LatestAsync)
@@ -36,7 +41,7 @@ public sealed class AnnouncementsModule : LozemaModule
         var mayManage = context.Caller.Has(Manage);
         // Its publisher can switch this without a new version. See "Features" in the guide.
         var showsWriters = context.Features.IsOn("writer-names");
-        Html add = $"""<p><a class="lz-btn lz-btn-main" href="{context.PageAddress("edit")}">{context.Text("add")}</a></p>""";
+        Html add = $"""<p><a class="lz-btn lz-btn-main" href="{context.PageAddress("edit")}">{context.Text("add")}</a> <a class="lz-btn" href="{context.PageAddress("all")}">{context.Text("all")}</a></p>""";
         Html none = $"""<p>{context.Text("none")}</p>""";
         var cards = found.Select(one => Html.Of($"""
             <article class="lz-card">
@@ -66,6 +71,42 @@ public sealed class AnnouncementsModule : LozemaModule
               <div class="host-actions"><button class="lz-btn lz-btn-main">{context.Text("save")}</button>{(one is null ? null : delete)}</div>
             </form>
             """) { Scripts = ["count.js"] };
+    }
+
+    /// <summary>A page that its script draws, with the components and the data grid of the application. See docs/modules/react.md.</summary>
+    private static Task<ModuleView> AllAsync(ModuleRequest request, IModuleContext context, CancellationToken cancellationToken)
+    {
+        // The words stay with the others in texts/, in both languages.
+        string[] keys = ["title", "add", "edit", "save", "cancel", "saved", "pinned", "search.hint", "field.title", "field.text", "field.pinned", "field.writer", "field.created"];
+        return Task.FromResult(new ModuleView(context.Text("all"), $"""
+            <p><a href="{context.PageAddress()}">{context.Text("back")}</a></p>
+            <div data-texts="{JsonSerializer.Serialize(keys.ToDictionary(key => key, key => context.Text(key)))}"></div>
+            """)
+        {
+            Scripts = ["search.js"],
+            Styles = ["announcements.css", "kit/@lozema/bridge/grid.css", "kit/@lozema/core/simple-table.css"],
+        });
+    }
+
+    /// <summary>One page of the list. The server searches and sorts, so it stays fast however many there are.</summary>
+    private static async Task<object?> FindAllAsync(ModuleRequest request, IModuleContext context, CancellationToken cancellationToken)
+    {
+        var asked = request.Read<Question>();
+        // The name of a column cannot be a parameter, so only these can ever stand in the command.
+        var column = asked.Sort switch { "title" => "title COLLATE \"und-x-icu\"", "writer" => "created_by COLLATE \"und-x-icu\"", _ => "created_date" };
+        var size = Math.Clamp(asked.PageSize, 1, MostRows);
+        // Somebody who writes احمد finds أحمد too, and % and _ are letters like any other.
+        var where = $"strpos({Plain("title || ' ' || text")}, {Plain("@search")}) > 0";
+        var values = new { search = asked.Search?.Trim() ?? "", size, skip = (Math.Max(asked.Page, 1) - 1L) * size };
+        var total = await context.Database.QueryAsync<Counted>($"SELECT count(*) AS total FROM announcements WHERE {where}", values, cancellationToken);
+        var rows = await context.Database.QueryAsync<Announcement>($"SELECT * FROM announcements WHERE {where} ORDER BY {column} {(asked.IsDown ? "DESC" : "ASC")}, announcement_id DESC LIMIT @size OFFSET @skip", values, cancellationToken);
+        return new
+        {
+            total = total[0].Total,
+            rows = rows.Select(one => new { id = one.AnnouncementId, one.Title, one.Text, one.IsPinned, one.CreatedBy, createdOn = one.CreatedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) }),
+        };
+
+        static string Plain(string text) => $"translate(lower({text}), 'أإآىة', 'ااايه')";
     }
 
     private static async Task<object?> SaveAsync(ModuleRequest request, IModuleContext context, CancellationToken cancellationToken)
@@ -126,5 +167,7 @@ public sealed class AnnouncementsModule : LozemaModule
 
     private sealed record Form(string? Id, string? Title, string? Text, bool Pinned);
     private sealed record Chosen(int Id);
+    private sealed record Question(string? Search, string? Sort, bool IsDown, int Page = 1, int PageSize = 25);
+    private sealed record Counted(long Total);
     private sealed record Announcement(int AnnouncementId, string Title, string Text, bool IsPinned, DateTime CreatedDate, string CreatedBy);
 }

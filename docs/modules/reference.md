@@ -84,7 +84,7 @@ A module does not hear what happened while it was switched off.
 | Events | Kept for 7 days |
 | Features | 100 in a module |
 | Files in `web/` that a browser gets | `.js .css .json .svg .png .jpg .webp .woff2` |
-| Not possible | Native files, and satellite assemblies with texts |
+| Not possible | Native files, satellite assemblies with texts, and a folder `web/kit`, because the [components of the application](react.md) stand there |
 
 ## In a closed process
 
@@ -95,5 +95,7 @@ Write a module so that it works in both ways. Then a server can run it that does
 - Keep nothing in memory that must stay. The process ends when nobody uses it, and each company has its own.
 - In scripts, use `call` and `data-action`. `fetch`, cookies, `localStorage`, `alert`, new windows and links out of the module do not work in the closed frame.
 - `~/` addresses and links lead to pages of the module only.
+
+- Components: [React components in a module](react.md#in-a-closed-frame) says what is different in the frame.
 
 The package must not hold `Lozema.Modules.dll`. Other packages that the module needs travel with it, and two modules can use different versions of one.

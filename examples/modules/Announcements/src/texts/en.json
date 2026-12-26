@@ -16,5 +16,11 @@
   "changed": "Changes of orders since the installation: {0}",
   "problem.title": "Write a title of 1 to 120 characters.",
   "problem.text": "Write a text of at most 2000 characters.",
-  "problem.gone": "This announcement was deleted."
+  "problem.gone": "This announcement was deleted.",
+  "all": "Search and sort",
+  "search.hint": "Title or text",
+  "field.writer": "Writer",
+  "field.created": "Date",
+  "cancel": "Cancel",
+  "saved": "The announcement was saved"
 }

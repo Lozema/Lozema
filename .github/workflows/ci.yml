@@ -144,6 +144,8 @@ jobs:
       - run: pnpm build --web
       - name: Install the packages in an application outside of the repository
         run: pnpm check:packages
+      - name: What the page about React in modules says
+        run: node tests/modules/kit.mjs
       - run: pnpm test:browser
       - run: pnpm check:speed
 

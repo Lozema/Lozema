@@ -76,6 +76,7 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/content` | Cards, lists, accordion, activity | - |
 | `@lozema/react/shell` | Frame of the application, theme, links | - |
 | `@lozema/react/simple-table` | Table, cards and pages of a list | `@lozema/core/simple-table.css` |
+| `@lozema/bridge/record-grid` | Records in columns that people sort, on the data grid | `@lozema/bridge/grid.css` |
 | `@lozema/react/kanban` | Cards in columns | `@lozema/core/kanban.css` |
 | `@lozema/react/charts` | Line and column charts, key figures | `@lozema/core/charts.css` |
 | `@lozema/react/advanced-forms` | Phone, tags, slider, color, icon | `@lozema/core/advanced-forms.css` |
@@ -146,6 +147,39 @@ export const Tools = () => (
 ```
 
 An icon is decoration. The text beside it or the `label` of the button carries the name. TypeScript lists the names of all icons.
+
+## Records in the data grid
+
+`RecordGrid` shows records in columns that people sort. The page or its server holds the rows, sorts them and divides them into pages; put a `Pager` of `@lozema/react/simple-table` below. The packages to install are those of the next section.
+
+```tsx
+import '@lozema/bridge/grid.css';
+import { RecordGrid } from '@lozema/bridge/record-grid';
+import type { TableSort } from '@lozema/react/simple-table';
+import { useState } from 'react';
+
+interface Order { id: number; customer: string; total: number }
+
+export function Orders({ rows, open }: { rows: Order[]; open: (order: Order) => void }) {
+  const [sort, setSort] = useState<TableSort>({ column: 'customer', isDown: false });
+  const sorted = rows.toSorted((a, b) => (sort.isDown ? -1 : 1) * (sort.column === 'total' ? a.total - b.total : a.customer.localeCompare(b.customer)));
+  return (
+    <RecordGrid
+      label="Orders"
+      rows={sorted}
+      sort={sort}
+      onSort={setSort}
+      onOpen={open}
+      columns={[
+        { id: 'customer', title: 'Customer', cell: row => row.customer, sortable: true, width: 240 },
+        { id: 'total', title: 'Total', cell: row => row.total.toFixed(2), sortable: true, number: true },
+      ]}
+    />
+  );
+}
+```
+
+`busy`, `error` with `onRetry`, and `empty` say what stands there while rows are on their way, when they do not come, and when there are none.
 
 ## The data grid
 
