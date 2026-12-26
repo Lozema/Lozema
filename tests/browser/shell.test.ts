@@ -37,8 +37,8 @@ const open = async (address: string, width = 1300, options: BrowserContextOption
   return { page, context };
 };
 const words = {
-  ar: { menu: 'القائمة الجانبية', back: 'الرجوع إلى الصفحة السابقة', main: 'القائمة الرئيسية', sales: 'المبيعات', people: 'الأشخاص والصلاحيات', settings: 'الإعدادات', dashboard: 'لوحة التحكم', find: 'ابحث في الصفحات', none: 'لا توجد صفحة بهذا الاسم', close: 'إغلاق القائمة', products: 'المنتجات', typed: 'orders', orders: 'الطلبات', users: 'المستخدمون', audit: 'سجل التدقيق', account: 'حساب منى أحمد', theme: 'المظهر', red: 'هالي ريد', contrast: 'تباين عالٍ', device: 'مثل الجهاز', out: 'تسجيل الخروج' },
-  en: { menu: 'Side menu', back: 'Back to the previous page', main: 'Main menu', sales: 'Sales', people: 'People and rights', settings: 'Settings', dashboard: 'Dashboard', find: 'Find a page', none: 'No page has this name', close: 'Close the menu', products: 'Products', typed: 'الطلبات', orders: 'Orders', users: 'Users', audit: 'Audit log', account: 'Account of Mona Ahmed', theme: 'Theme', red: 'Haly Red', contrast: 'High contrast', device: 'Same as the device', out: 'Sign out' },
+  ar: { menu: 'القائمة الجانبية', back: 'الرجوع إلى الصفحة السابقة', main: 'القائمة الرئيسية', sales: 'المبيعات', people: 'الأشخاص والصلاحيات', settings: 'الإعدادات', dashboard: 'لوحة التحكم', find: 'ابحث في الصفحات', none: 'لا توجد صفحة بهذا الاسم', products: 'المنتجات', typed: 'orders', orders: 'الطلبات', users: 'المستخدمون', audit: 'سجل التدقيق', account: 'حساب منى أحمد', theme: 'المظهر', red: 'هالي ريد', contrast: 'تباين عالٍ', device: 'مثل الجهاز', out: 'تسجيل الخروج' },
+  en: { menu: 'Side menu', back: 'Back to the previous page', main: 'Main menu', sales: 'Sales', people: 'People and rights', settings: 'Settings', dashboard: 'Dashboard', find: 'Find a page', none: 'No page has this name', products: 'Products', typed: 'الطلبات', orders: 'Orders', users: 'Users', audit: 'Audit log', account: 'Account of Mona Ahmed', theme: 'Theme', red: 'Haly Red', contrast: 'High contrast', device: 'Same as the device', out: 'Sign out' },
 } as const;
 
 describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
@@ -74,7 +74,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
     }
   });
 
-  test('the panel closes with the button in its bar, the two arrows at the foot open and close it, and the choice is kept', async () => {
+  test('the two arrows at the foot close the panel and open it again, and the choice is kept', async () => {
     const { page, context } = await open(`open-${lang}-products`);
     const saved = async () => (await context.cookies()).find(c => c.name === 'lozema-side')?.value;
     /* The arrows stand between the sections and the settings, and the header does not repeat them. */
@@ -83,8 +83,9 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
     expect([await arrows(page).getAttribute('aria-expanded'), await arrows(page).getAttribute('aria-label')]).toEqual(['true', w.menu]);
     const turned = () => arrows(page).locator('.lz-icon').first().evaluate(e => getComputedStyle(e).rotate);
     expect(await turned()).toBe('none');
-    await button(page, w.close).click();
-    /* The button that was pressed is gone now, and the focus is not lost with it. */
+    /* One arrow stands in the bar, the way back. The name of the section has none beside it. */
+    expect(await page.locator('.lz-area > header :is(button, a)').count()).toBe(0);
+    await arrows(page).click();
     expect([await sideWidth(page), await arrows(page).getAttribute('aria-expanded'), await isFocused(arrows(page)), await menuButton(page).isVisible()]).toEqual([56, 'false', true, false]);
     await expect.poll(turned).toBe('180deg');
     expect((await context.cookies()).find(c => c.name === 'lozema-side')).toMatchObject({ value: 'closed', sameSite: 'Lax', path: '/' });
@@ -153,8 +154,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', (lang: Lang) => {
     expect([await sideWidth(page), await menu.isVisible(), (await context.cookies()).find(c => c.name === 'lozema-side')?.value]).toEqual([56, false, 'closed']);
     await icon(w.sales).click();
     expect([await names(), await sideWidth(page) > 200]).toEqual([[w.products, w.orders], true]);
-    await button(page, w.close).click();
-    expect([await sideWidth(page), await isFocused(arrows(page))]).toEqual([56, true]);
+    await arrows(page).click();
+    expect([await sideWidth(page), await icon(w.sales).getAttribute('aria-expanded'), await isFocused(arrows(page))]).toEqual([56, 'false', true]);
     await context.close();
   });
 

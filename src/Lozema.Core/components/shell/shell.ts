@@ -156,12 +156,9 @@ export const startShell = (options: { search?: SearchOptions } = {}): (() => voi
     });
   };
   const setSide = (next: SideChoice) => {
-    const pressed = document.activeElement;
     app.dataset['lzSide'] = next;
     save('lozema-side', next);
     showState();
-    /* The button in the bar goes with the menu. So the focus moves to the arrows, which bring it back. */
-    if (pressed && !pressed.checkVisibility()) side?.querySelector<HTMLElement>('.lz-side-end [data-lz-toggle-side]')?.focus();
     tell('lozema:side', next);
   };
   const toggleSide = (button: HTMLElement) => {

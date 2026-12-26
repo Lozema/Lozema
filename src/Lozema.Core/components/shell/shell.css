@@ -354,10 +354,8 @@
   inset-inline: var(--lozema-rail-width) 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--lozema-space-2);
   block-size: var(--lozema-header-height);
-  padding-inline: calc(var(--lozema-space-2) + var(--lozema-space-2-5)) var(--lozema-space-2);
+  padding-inline: calc(var(--lozema-space-2) + var(--lozema-space-2-5));
   color: var(--lozema-header-text);
 }
 .lz-area h2 {

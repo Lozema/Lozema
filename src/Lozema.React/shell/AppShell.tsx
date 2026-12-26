@@ -236,7 +236,6 @@ export function AppShell({ menu, current, home = '/', name = 'Lozema', logo, sid
                 <div key={section.id} className="lz-area" id={`shell-area-${section.id}`} hidden={section !== shown} data-own={section === shown || undefined}>
                   <header>
                     <div><h2>{section.title}</h2><p>{words.pages}: <bdi className="lz-num">{formatNumber(section.pages.length, reader)}</bdi></p></div>
-                    <button type="button" className="lz-btn lz-btn-quiet lz-btn-icon lz-btn-sm lz-frame-btn" data-lz-toggle-side="" aria-expanded="false" aria-label={words.close}><Icon name="back" /></button>
                   </header>
                   <div className="lz-box"><Icon name="search" /><input className="lz-input" dir="auto" autoComplete="off" placeholder={words.find} aria-label={words.find} data-lz-find-page="" /></div>
                   {section.pages.map(link)}

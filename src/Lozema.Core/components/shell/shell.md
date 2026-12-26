@@ -33,7 +33,7 @@ The rail `nav.lz-areas` holds one icon for each section. Pressing it shows the p
 | Icon of a section | `<button data-lz-area aria-controls="id" aria-expanded="false" data-lz-name>` with `<span class="lz-sr">name</span>` and the icon. `aria-current="true"` when the open page belongs to it |
 | Icon of a page that is a section by itself, such as the dashboard | the same as a link: `<a href data-lz-name>`, `aria-current="page"` when it is open. Write `data-lz-side="none"` on its page: it then has the full width, and the pages of a section open above it |
 | Pages of a section | `<div class="lz-area" id="id">`, all but one with `hidden`: the one of the open page shows, or else the first |
-| Its head | `<header>` with `<div><h2>name</h2><p>number of pages</p></div>` and a button `lz-frame-btn` with `data-lz-toggle-side` that closes the menu. It stands in the bar of the header, above the pages, and does not scroll with them |
+| Its head | `<header>` with `<div><h2>name</h2><p>number of pages</p></div>`. It stands in the bar of the header, above the pages, and does not scroll with them |
 | Field that finds a page | `<div class="lz-box">` with the icon and `<input class="lz-input" data-lz-find-page>`. It looks at the name, `data-lz-other` and `data-lz-words`. `<p aria-live="polite" data-lz-no-page="words">` at the end says when nothing fits |
 | Headings between the pages | `<h3>` |
 | Foot of the rail | `.lz-side-end` with the two arrows and the icon of the settings, then `.lz-side-own` |
