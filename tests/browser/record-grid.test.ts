@@ -90,7 +90,7 @@ test.each(['ar', 'en'] as const)('records stand in columns that sort by mouse an
 test('waiting, an error and an empty list each say so, and rows that are there stay in sight', async () => {
   const page = await open('en');
   await change(page, { busy: true });
-  expect(await page.getByRole('table', { name: 'Orders' }).getAttribute('aria-busy')).toBe('true');
+  await expect.poll(() => page.getByRole('table', { name: 'Orders' }).getAttribute('aria-busy')).toBe('true');
   await change(page, { rows: [] });
   await page.locator('#app [aria-busy=true] .lz-skeleton, #app [aria-busy=true]').first().waitFor();
   expect(await page.locator('.slick-row').count()).toBe(0);
