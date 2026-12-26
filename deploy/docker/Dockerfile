@@ -20,6 +20,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0
 LABEL org.opencontainers.image.title="Lozema" org.opencontainers.image.source="https://github.com/Lozema/Lozema" org.opencontainers.image.licenses="MIT"
 WORKDIR /app
 COPY --from=build /out .
+COPY LICENSE THIRD-PARTY-NOTICES.md ./
 COPY --from=build --chown=$APP_UID /out/App_Data App_Data
 COPY --from=build --chown=$APP_UID /keys /keys
 ENV ASPNETCORE_HTTP_PORTS=8080 Lozema_DataProtection__FolderPath=/keys
