@@ -18,7 +18,6 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FluentMigrator.Runner.Postgres" />
-    <PackageReference Include="HtmlSanitizer" />
     <PackageReference Include="MailKit" />
     <PackageReference Include="Net.Codecrete.QrCodeGenerator" />
     <PackageReference Include="Npgsql" />

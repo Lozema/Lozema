@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 34 |
+| Planned | 33 |
 | In progress | 0 |
-| Built, not merged | 10 |
+| Built, not merged | 11 |
 | Merged into develop | 6 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -30,7 +30,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-11](IMPLEMENTATION-TASKS.md#cx-11) | NotificationCenter | Planned | - | - |
 | [CX-12](IMPLEMENTATION-TASKS.md#cx-12) | Dialog | Built, not merged | - | `tests/browser/work-dialog.test.ts`: keys and pointer in both directions, the edges of the window, a window that shrinks, the whole screen and back, the question about unsaved work, a phone; `src/Lozema.React/work-dialog/place.test.ts`: limits of place and size |
 | [CX-13](IMPLEMENTATION-TASKS.md#cx-13) | RichTextEditor | Planned | - | - |
-| [CX-14](IMPLEMENTATION-TASKS.md#cx-14) | RichText on the server | Planned | - | - |
+| [CX-14](IMPLEMENTATION-TASKS.md#cx-14) | RichText on the server | Built, not merged | - | `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: attacks from public lists, pictures from elsewhere, and the lists of editor and server compared both ways; `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`: a description shows only pictures of its own task, and only to those who see it |
 | [CX-15](IMPLEMENTATION-TASKS.md#cx-15) | ComboChart | Built, not merged | - | `tests/browser/business-charts.test.ts`: sides of the axes, units, goals, zeros at one height, time from left to right, a phone; `src/Lozema.React/business-charts/axes.test.ts` and `refuse.test.ts`: scales, and pictures that would mislead |
 | [CX-16](IMPLEMENTATION-TASKS.md#cx-16) | WaterfallChart and BulletChart | Built, not merged | - | `src/Lozema.React/business-charts/sums.test.ts`: exact sums with decimals and below zero; `tests/browser/waterfall-bullet.test.ts`: where the bars start and end in both directions, words and patterns, the table, steps and rows that open, a phone |
 | [CX-17](IMPLEMENTATION-TASKS.md#cx-17) | ScatterChart and BubbleChart | Built, not merged | - | `tests/browser/scatter.test.ts`: order of reading, shapes, areas, points in one place, a press and Enter, a phone, 1,000 points in less than 200 ms; `src/Lozema.React/business-charts/shapes.test.ts`: the area carries the value |

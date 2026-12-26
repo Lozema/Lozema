@@ -111,7 +111,8 @@ export const tasks = [
     accept: ['An image cannot be saved without a description or the mark "decoration"', 'Pasted and dropped images go the same way, and none is stored inside the text', 'A failed upload can be tried again or removed', 'Arabic and English paragraphs keep their direction after saving', 'A text without images loads no more code than before', 'What the editor writes passes the cleaner of the server unchanged'],
   }),
   task('CX-14', 'RichText on the server', '1.1', 'P2', '4.10', {
-    files: ['examples/Lozema.Admin/Host/Services/RichText.cs', 'src/Lozema.React/rich-text/allowed.ts', 'src/Lozema.AspNetCore/files/LozemaFiles.cs'],
+    state: 'built', evidence: ['`tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: attacks from public lists, pictures from elsewhere, and the lists of editor and server compared both ways', '`tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`: a description shows only pictures of its own task, and only to those who see it'],
+    files: ['src/Lozema.AspNetCore/rich-text/RichText.cs', 'src/Lozema.React/rich-text/allowed.ts', 'src/Lozema.AspNetCore/files/LozemaFiles.cs'],
     have: 'The cleaner of formatted text (SEC-09) with the same list as the editor, inside the example application. File storage with rights.',
     missing: 'Images in the list of what is allowed. The cleaner in a package that a module can use.',
     solution: 'Move the cleaner into `Lozema.AspNetCore`, and allow `img` only with an address of the own file storage, a description, and one of four sizes and three places.',

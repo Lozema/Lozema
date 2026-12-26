@@ -58,6 +58,16 @@ public static class LozemaFiles
         return group;
     }
 
+    /// <summary>The file behind an address such as "/files/…/content", for the pictures of a formatted text. Null for any other address.</summary>
+    public static Guid? IdOf(string? address, string prefix)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        var start = $"/{prefix.Trim('/')}/";
+        const string end = "/content";
+        return address is not null && address.Length == start.Length + 36 + end.Length && address.StartsWith(start, StringComparison.Ordinal) && address.EndsWith(end, StringComparison.Ordinal)
+            && Guid.TryParseExact(address.AsSpan(start.Length, 36), "D", out var id) ? id : null;
+    }
+
     /// <summary>A change needs the token of the page, so that another site cannot make somebody's browser delete a file.</summary>
     private static async ValueTask<object?> GuardAsync(EndpointFilterInvocationContext call, EndpointFilterDelegate next)
     {

@@ -334,7 +334,6 @@
         "type": "Project",
         "dependencies": {
           "FluentMigrator.Runner.Postgres": "[8.0.1, )",
-          "HtmlSanitizer": "[11.0.103, )",
           "Lozema.AspNetCore": "[0.1.0, )",
           "Lozema.Bridge": "[0.1.0, )",
           "Lozema.Modules.Hosting": "[0.1.0, )",
@@ -348,7 +347,10 @@
         }
       },
       "lozema.aspnetcore": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "HtmlSanitizer": "[11.0.103, )"
+        }
       },
       "lozema.bridge": {
         "type": "Project",

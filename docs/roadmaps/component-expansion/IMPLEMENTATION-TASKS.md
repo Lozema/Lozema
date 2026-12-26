@@ -285,15 +285,15 @@
 - **Solution:** Move the cleaner into `Lozema.AspNetCore`, and allow `img` only with an address of the own file storage, a description, and one of four sizes and three places.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** nothing
-- **Where:** `examples/Lozema.Admin/Host/Services/RichText.cs`, `src/Lozema.React/rich-text/allowed.ts`, `src/Lozema.AspNetCore/files/LozemaFiles.cs`
+- **Where:** `src/Lozema.AspNetCore/rich-text/RichText.cs`, `src/Lozema.React/rich-text/allowed.ts`, `src/Lozema.AspNetCore/files/LozemaFiles.cs`
 - **Elements:** Rich Text Editor
 - **Accepted when:**
   - Attack texts from the public lists come out harmless
   - An image from another server, `data:` or SVG is left out
   - An image is shown only to those who may see its record
   - The list of the editor and that of the server are compared by a test
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: attacks from public lists, pictures from elsewhere, and the lists of editor and server compared both ways; `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`: a description shows only pictures of its own task, and only to those who see it
 
 <a id="cx-15"></a>
 

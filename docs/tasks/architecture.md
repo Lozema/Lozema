@@ -38,7 +38,7 @@ Locks are taken in one order, so that two requests never wait for each other: th
 | Saved views, file of a list | `SavedViews`, `ListExport` |
 | Grid, fields, calendar, comments, tree, formatted text | `src/Lozema.React`, `src/Lozema.Bridge` |
 
-New for the whole application, not only for tasks: teams, and the cleaner for formatted text `Host/Services/RichText.cs`.
+New for the whole application, not only for tasks: teams, and the cleaner for formatted text `src/Lozema.AspNetCore/rich-text/RichText.cs`.
 
 ## Pages
 
