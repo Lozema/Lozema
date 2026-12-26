@@ -5,7 +5,7 @@ import type { NodeRow } from '../advanced-data/records/nodes';
 import { useNodes } from '../advanced-data/records/useNodes';
 import { announce, Button, Callout, Icon, MenuButton, Spinner, useReader, useTexts, type MenuEntry } from '../index';
 import { dragItems } from '../shared/drag';
-import { knownNodes, shares, toggled, treeMove, upFrom, type TreeMove, type TreePlace, type WorkNode } from './branches';
+import { knownNodes, placeAt, shares, sideOf, stepsOf, toggled, treeMove, upFrom, type Over, type TreeMove, type TreePlace, type WorkNode } from './branches';
 import { useSeen } from './useSeen';
 import { useSay } from './words';
 
@@ -40,25 +40,18 @@ export interface WorkTreeProps {
   nodeMenu?: ((node: WorkNode) => readonly MenuEntry[]) | undefined;
 }
 
-type Side = 'before' | 'inside' | 'after';
-interface Over {
-  id: string | null;
-  side: Side;
-}
 /** A closed branch opens when something is held over it for so long. */
 const HOLD_MS = 700;
 const NONE: readonly string[] = [];
 const ROW = '[role="treeitem"]';
 
-/** The row at this point of the window, and which part of it: the middle means inside. */
+/** The row at this point of the window, and which part of it. */
 const sideAt = (box: HTMLElement, x: number, y: number): Over | null => {
   const found = document.elementFromPoint(x, y);
   if (!found || !box.contains(found)) return null;
   const row = found.closest<HTMLElement>(ROW);
   if (!row) return { id: null, side: 'after' };
-  const { top, height } = row.getBoundingClientRect();
-  const part = (y - top) / height;
-  return { id: row.dataset['id']!, side: part < 0.3 ? 'before' : part > 0.7 ? 'after' : 'inside' };
+  return { id: row.dataset['id']!, side: sideOf(row, y) };
 };
 
 /**
@@ -118,30 +111,8 @@ export function WorkTree({ label, nodes, selected = null, onSelect, onLoad, onMo
   };
   /** With the keys and the menu the focus goes along. */
   const byKeys = (id: string, to: TreePlace) => { void go(moveOf(id, to), id).then(() => focus(id)); };
-  const steps = (id: string) => {
-    const { parent, index } = known.get(id)!;
-    const beside = parent ? parent.nodes! : nodes;
-    const above = beside[index - 1];
-    const up = parent && known.get(parent.id)!;
-    return {
-      up: index > 0 ? { parent: parent?.id ?? null, index: index - 1 } : null,
-      down: index < beside.length - 1 ? { parent: parent?.id ?? null, index: index + 1 } : null,
-      in: above ? { parent: above.id, index: null } : null,
-      out: up ? { parent: up.parent?.id ?? null, index: up.index + 1 } : null,
-      above, parent,
-    };
-  };
-  const placeOf = ({ id, side }: Over): TreePlace => {
-    if (id === null) return { parent: null, index: null };
-    const { node, parent, index } = known.get(id)!;
-    if (side === 'inside') return { parent: id, index: null };
-    /* Below an open branch its first node follows. */
-    if (side === 'after' && isOpen(node)) return { parent: id, index: 0 };
-    const held = drag ? known.get(drag.id) : undefined;
-    /* The one that is held does not count. */
-    const gone = held && held.parent?.id === parent?.id && held.index < index ? 1 : 0;
-    return { parent: parent?.id ?? null, index: index - gone + (side === 'after' ? 1 : 0) };
-  };
+  const steps = (id: string) => stepsOf(nodes, known, id);
+  const placeOf = (over: Over) => placeAt(known, over, isOpen, drag?.id);
 
   const isMovable = Boolean(onMove);
   const mayDrag = useEffectEvent(mayMove);

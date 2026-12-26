@@ -19,6 +19,62 @@ const member = (address, start) => {
 const ORDERS = 'Modules/Sales/Orders/OrderEndpoint.cs';
 const inOrders = (...starts) => `// examples/Lozema.Admin/${ORDERS}\n${starts.map(start => member(ORDERS, start)).join('\n\n')}\n`;
 
+/* A tree that is too large for the page. The page of categories reads all of its own. */
+const LARGE_TREE = `/* A very large tree: each branch is asked for when it opens. The page also loads @lozema/bridge/list-tree.css. */
+import { loadTree, type TreeAnswer } from '@lozema/bridge/list-tree';
+import { EntityGrid, serviceCall, type ServiceResponse } from '@serenity-is/corelib';
+
+interface Account { Id: number; ParentId?: number; Name: string; HasBelow: boolean; Version: number }
+const call = <Answer extends object>(method: string, request: object, onError?: (answer: ServiceResponse) => void) =>
+  serviceCall<Answer>({ service: \`Finance/Account/\${method}\`, request, blockUI: false, onError: answer => { onError?.(answer); return true; } });
+
+export class AccountsGrid extends EntityGrid<Account> {
+  protected override usePager() { return false; }
+  protected override afterInit() {
+    super.afterInit();
+    const tree = loadTree<Account>(this, {
+      ask: request => call<TreeAnswer<Account>>('List', request),
+      toggle: 'Name', isOrdered: true,
+      parentOf: account => account.ParentId, hasMore: account => account.HasBelow, nameOf: account => account.Name,
+      onMove: async ({ row, parent, after, before }) => {
+        let reason = '';
+        const request = { EntityId: row.Id, Entity: { ParentId: parent?.Id ?? null, Version: row.Version }, Place: { After: after?.Id, Before: before?.Id } };
+        try {
+          await call('Update', request, answer => { reason = answer?.Error?.Message ?? ''; });
+        } catch {
+          return reason;
+        }
+        return (await call<{ Entity: Account }>('Retrieve', { EntityId: row.Id })).Entity;
+      },
+    });
+    /* tree.find('…') searches on the server, and tree.menuOf(account) gives the entries for the menu of a row. */
+  }
+}
+`;
+const LARGE_TREE_SERVER = `// A very large tree. The endpoint takes TreeListRequest and TreeSaveRequest<AccountRow>.
+using Lozema.Bridge.Trees;
+
+public sealed class AccountRow : Row<AccountRow.RowFields>, ITreeRow, IConcurrencyVersionRow
+{
+    // Id, ParentId, Name, Place (BIGINT) and Version …
+    [Expression("EXISTS (SELECT 1 FROM [Accounts] c WHERE c.[ParentId] = T0.[Id])")]
+    public bool? HasBelow { get => fields.HasBelow[this]; set => fields.HasBelow[this] = value; }
+
+    Field ITreeRow.ParentIdField => fields.ParentId;
+    Field ITreeRow.PlaceField => fields.Place;
+}
+
+public sealed class AccountListHandler(IRequestContext context) : TreeListHandler<AccountRow>(context);
+
+/// <summary>Refuses a circle, a parent that is gone and a seventh level, and tells the second of two people who move the same account.</summary>
+public sealed class AccountSaveHandler(IRequestContext context) : TreeSaveHandler<AccountRow>(context)
+{
+    protected override int MostLevels => 6;
+}
+
+// A handler that has another base already calls TreeRows.KeepBranch and TreeRows.ProblemAt, as the categories do:
+`;
+
 const wordsIn = lang => (ar, en) => (lang === 'ar' ? ar : en);
 const classOf = (t, more = '') => `import { ListGrid } from '@lozema/bridge/list-grid';
 
@@ -372,8 +428,8 @@ ${whole('Modules/Sales/Products/writePrices.ts')}`;
       more: `    /* The answer has show(search), openAll() and closeAll(). */
     holdTree<Category>(list, { parentOf: category => category.parent, toggle: 'name', text: category => category.name });`,
     }).replaceAll('OrdersGrid', 'CategoriesGrid'),
-    serenity: () => whole('Modules/Sales/Categories/CategoriesPage.tsx'),
-    csharp: () => whole('Modules/Sales/Categories/CategoryEndpoint.cs'),
+    serenity: () => `${LARGE_TREE}\n${whole('Modules/Sales/Categories/CategoriesPage.tsx')}`,
+    csharp: () => `${LARGE_TREE_SERVER}\n${whole('Modules/Sales/Categories/CategoryEndpoint.cs')}`,
   },
   ExportDialog: { csharp: () => `// examples/Lozema.Admin/Modules/Sales/Orders/OrderEndpoint.cs\n${['Task<FileContentResult> Export(', 'ExportColumns(', 'List<ExportColumn<OrderRow>> Columns('].map(start => member(ORDERS, start)).join('\n\n')}\n` },
 };

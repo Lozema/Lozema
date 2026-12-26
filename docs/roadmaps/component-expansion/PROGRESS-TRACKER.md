@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 35 |
+| Planned | 34 |
 | In progress | 0 |
-| Built, not merged | 9 |
+| Built, not merged | 10 |
 | Merged into develop | 6 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -24,7 +24,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-05](IMPLEMENTATION-TASKS.md#cx-05) | SavedViews | Merged into develop | [389](https://github.com/Lozema/Lozema/pull/389) | `tests/browser/grid-tools.test.ts`: favorites, 24 views with a search, a mark that fails, 320 pixels; `content.test.ts`: what a person may not see is left out and said, broken and older content; `SavedViewTests.cs`: a favorite belongs to one person, rights; `tests/app/views.test.ts`: a moving period, columns and filters after a reload, a view from before |
 | [CX-06](IMPLEMENTATION-TASKS.md#cx-06) | RecordPicker | Merged into develop | [388](https://github.com/Lozema/Lozema/pull/388) | `tests/browser/record-picker.test.ts`: 5,000 codes in parts with a failure in between, double, unknown and refused ones, conditions, filters, keyboard, 320 pixels; `codes.test.ts`: Arabic digits, zeros, spaces; Its first load grew from 2.5 to 3 KB; the rest loads with the new parts only |
 | [CX-07](IMPLEMENTATION-TASKS.md#cx-07) | TreeView | Built, not merged | - | `tests/browser/work-tree.test.ts`: moves by mouse, finger, keyboard and menu, a refused move, choosing with branches that are not loaded, 10,000 open nodes; `src/Lozema.React/work-tree/branches.test.ts` |
-| [CX-08](IMPLEMENTATION-TASKS.md#cx-08) | TreeGrid | Planned | - | - |
+| [CX-08](IMPLEMENTATION-TASKS.md#cx-08) | TreeGrid | Built, not merged | - | `tests/browser/load-tree.test.ts`: 100,000 records with one request, each branch with one more, a long branch in parts, a branch that fails, a search with the rows above, moving with the pointer, the menu and the keys, a refusal, choosing a branch; `TreeTests.cs`: one branch of 100,000 rows in PostgreSQL, places between two rows, circles, a missing parent, too many levels, two people, a person without the right; `tests/app/categories.test.ts` and `SalesTests.cs`: the page of categories as before, now on the shared check; A row that is dragged on a phone would fight with its menu, so there the menu moves it |
 | [CX-09](IMPLEMENTATION-TASKS.md#cx-09) | MessageCenter | Built, not merged | - | `tests/browser/messages.test.ts`: the number in words, the filter, a field in a closed tab, solved messages, a dialog, 320 pixels; `src/Lozema.React/messages/list.test.ts`: order, the same message once; `PageMessagesTests.cs`: the form that the page reads |
 | [CX-10](IMPLEMENTATION-TASKS.md#cx-10) | RecordMarks | Built, not merged | - | `tests/browser/record-marks.test.ts`: words and shapes, the person or none, the same mark in four places, a mark that fails and goes back, names in a list, the states of a module; `RecordMarkTests.cs`: marks of one person, the filter, records that may not be opened, the limit, a deleted product; `tests/app/list-panels.test.ts`: star and flag in the product list; One table holds both kinds of marks. The name of a person stands in a mark only when the page gives it, and the guide says that the server decides that |
 | [CX-11](IMPLEMENTATION-TASKS.md#cx-11) | NotificationCenter | Planned | - | - |

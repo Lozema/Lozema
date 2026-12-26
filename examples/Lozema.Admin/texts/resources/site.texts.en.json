@@ -137,6 +137,7 @@
         "EnglishName": "Name in English",
         "ParentId": "Within category",
         "Products": "Products",
+        "HasBelow": "Has categories below it",
         "Version": "Version",
         "InsertDate": "Created",
         "InsertUserId": "Created by",

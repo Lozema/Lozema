@@ -20,6 +20,8 @@ export interface WorkNode extends TreeNode {
   nodes?: readonly WorkNode[] | undefined;
   /** Something below it is chosen that is not loaded yet. The server knows. */
   someChosen?: boolean | undefined;
+  /** `nodes` holds only some of what is below it, such as what a search found. Then those alone never make it chosen as a whole. */
+  isPart?: boolean | undefined;
 }
 
 const isUnread = (node: WorkNode) => node.more === true && !node.nodes;
@@ -57,6 +59,45 @@ export function treeMove(nodes: readonly WorkNode[], known: ReadonlyMap<string, 
   return { id, from, to: { parent: to.parent, index }, after: others[index - 1]?.id ?? null, before: others[index]?.id ?? null };
 }
 
+/** Where a node goes with one step, for the keys and the menu. Null where there is no such step. */
+export function stepsOf(nodes: readonly WorkNode[], known: ReadonlyMap<string, Known>, id: string) {
+  const { parent, index } = known.get(id)!;
+  const beside = parent ? parent.nodes! : nodes;
+  const above = beside[index - 1];
+  const up = parent && known.get(parent.id)!;
+  return {
+    up: index > 0 ? { parent: parent?.id ?? null, index: index - 1 } : null,
+    down: index < beside.length - 1 ? { parent: parent?.id ?? null, index: index + 1 } : null,
+    in: above ? { parent: above.id, index: null } : null,
+    out: up ? { parent: up.parent?.id ?? null, index: up.index + 1 } : null,
+    above, parent,
+  };
+}
+export type Side = 'before' | 'inside' | 'after';
+/** What something is held over. Without an id it is the free space below all rows. */
+export interface Over {
+  id: string | null;
+  side: Side;
+}
+/** The middle of a row means inside. */
+export const sideOf = (row: Element, y: number): Side => {
+  const { top, height } = row.getBoundingClientRect();
+  const part = (y - top) / height;
+  return part < 0.3 ? 'before' : part > 0.7 ? 'after' : 'inside';
+};
+/** The place that this means for the node that is held. */
+export function placeAt(known: ReadonlyMap<string, Known>, { id, side }: Over, isOpen: (node: WorkNode) => boolean, heldId: string | undefined): TreePlace {
+  if (id === null) return { parent: null, index: null };
+  const { node, parent, index } = known.get(id)!;
+  if (side === 'inside') return { parent: id, index: null };
+  /* Below an open branch its first node follows. */
+  if (side === 'after' && isOpen(node)) return { parent: id, index: 0 };
+  const held = heldId === undefined ? undefined : known.get(heldId);
+  /* The one that is held does not count. */
+  const gone = held && held.parent?.id === parent?.id && held.index < index ? 1 : 0;
+  return { parent: parent?.id ?? null, index: index - gone + (side === 'after' ? 1 : 0) };
+}
+
 const mapped = <Node extends WorkNode>(nodes: readonly Node[], id: string, change: (node: Node) => Node): Node[] =>
   nodes.map(node => (node.id === id ? change(node) : node.nodes ? { ...node, nodes: mapped(node.nodes as readonly Node[], id, change) } : node));
 /** The tree with what a branch holds, once it was loaded. */
@@ -83,7 +124,7 @@ export function shares(nodes: readonly WorkNode[], chosen: ReadonlySet<string>, 
     const isOn = isBelowChosen || chosen.has(node.id);
     const inside = (node.nodes ?? []).map(one => read(one, isWhole && isOn));
     const hasSome = inside.includes(true) || (!node.nodes && node.someChosen === true);
-    const isFull = isOn || (isWhole && inside.length > 0 && node.nodes!.every(one => all.get(one.id)!.share === 'all'));
+    const isFull = isOn || (isWhole && inside.length > 0 && !node.isPart && node.nodes!.every(one => all.get(one.id)!.share === 'all'));
     all.set(node.id, { share: isFull ? 'all' : isWhole && hasSome ? 'some' : 'none', hasSome: hasSome && !isFull });
     return isOn || hasSome;
   };

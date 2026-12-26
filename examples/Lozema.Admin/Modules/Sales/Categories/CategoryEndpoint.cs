@@ -1,5 +1,6 @@
 using System.Data;
 using Lozema.Admin.Host.Services;
+using Lozema.Bridge.Trees;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Sales;
@@ -18,7 +19,7 @@ public sealed class CategoryEndpoint : ServiceEndpoint
         CancellationToken cancellationToken) => handler.UpdateAsync(uow, request, cancellationToken);
 
     [HttpPost, AuthorizeList(typeof(CategoryRow))]
-    public Task<ListResponse<CategoryRow>> List(IDbConnection connection, ListRequest request, [FromServices] ICategoryListHandler handler,
+    public Task<ListResponse<CategoryRow>> List(IDbConnection connection, TreeListRequest request, [FromServices] ICategoryListHandler handler,
         CancellationToken cancellationToken) => handler.ListAsync(connection, request, cancellationToken);
 }
 
@@ -28,13 +29,6 @@ public sealed class CategorySaveHandler(IRequestContext context) : VersionedSave
 {
     /// <summary>With more a phone has no room left for the name.</summary>
     public const int MostLevels = 5;
-
-    private sealed class Levels
-    {
-        public int Above { get; init; }
-        public int Below { get; init; }
-        public bool IsBelowItself { get; init; }
-    }
 
     protected override async Task ValidateRequestAsync(CancellationToken cancellationToken = default)
     {
@@ -50,23 +44,12 @@ public sealed class CategorySaveHandler(IRequestContext context) : VersionedSave
     /// <summary>One move at a time: two people could otherwise put two categories below each other.</summary>
     private void CheckPlace(int parent)
     {
-        Connection.Execute("""LOCK TABLE "Categories" IN SHARE ROW EXCLUSIVE MODE""");
-        if (!Connection.Exists<CategoryRow>(CategoryRow.Fields.CategoryId == parent))
-            throw Refuse("NoSuchCategory", nameof(CategoryRow.ParentId), SalesTexts.NoSuchCategory);
-        var levels = Connection.Query<Levels>("""
-            WITH RECURSIVE above AS (
-                SELECT "CategoryId", "ParentId", 1 AS level FROM "Categories" WHERE "CategoryId" = @parent
-                UNION ALL SELECT c."CategoryId", c."ParentId", a.level + 1 FROM "Categories" c JOIN above a ON c."CategoryId" = a."ParentId"),
-            below AS (
-                SELECT "CategoryId", 1 AS level FROM "Categories" WHERE "CategoryId" = @id
-                UNION ALL SELECT c."CategoryId", b.level + 1 FROM "Categories" c JOIN below b ON c."ParentId" = b."CategoryId")
-            SELECT (SELECT max(level) FROM above) AS "Above", COALESCE((SELECT max(level) FROM below), 1) AS "Below",
-                EXISTS (SELECT 1 FROM above WHERE "CategoryId" = @id) AS "IsBelowItself"
-            """, new { parent, id = Row.CategoryId ?? 0 }).Single();
-        if (levels.IsBelowItself)
-            throw Refuse("BelowItself", nameof(CategoryRow.ParentId), SalesTexts.CategoryBelowItself);
-        if (levels.Above + levels.Below > MostLevels)
-            throw Refuse("TooManyLevels", nameof(CategoryRow.ParentId), SalesTexts.TooManyLevels, MostLevels);
+        switch (TreeRows.ProblemAt(Connection, Row, Row.CategoryId, parent, MostLevels))
+        {
+            case TreeProblem.NoSuchParent: throw Refuse("NoSuchCategory", nameof(CategoryRow.ParentId), SalesTexts.NoSuchCategory);
+            case TreeProblem.BelowItself: throw Refuse("BelowItself", nameof(CategoryRow.ParentId), SalesTexts.CategoryBelowItself);
+            case TreeProblem.TooManyLevels: throw Refuse("TooManyLevels", nameof(CategoryRow.ParentId), SalesTexts.TooManyLevels, MostLevels);
+        }
     }
 
     private ValidationError Refuse(string code, string field, LocalText text, params object[] values) =>
@@ -75,4 +58,12 @@ public sealed class CategorySaveHandler(IRequestContext context) : VersionedSave
 
 public interface ICategoryListHandler : IListHandlerAsync<CategoryRow>;
 
-public sealed class CategoryListHandler(IRequestContext context) : SearchListHandler<CategoryRow>(context), ICategoryListHandler;
+public sealed class CategoryListHandler(IRequestContext context) : SearchListHandler<CategoryRow>(context), ICategoryListHandler
+{
+    /// <summary>The page reads all of them. Who asks for one branch gets only that.</summary>
+    protected override async Task ApplyFiltersAsync(SqlQuery query, CancellationToken cancellationToken = default)
+    {
+        await base.ApplyFiltersAsync(query, cancellationToken);
+        TreeRows.KeepBranch(query, Row, Request);
+    }
+}

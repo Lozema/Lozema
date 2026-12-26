@@ -3,7 +3,7 @@ import { isArabic, viewOf, type Item, type List } from './framework.ts';
 
 /* A list that has all its rows in the page: it searches and sorts them there, and asks the server only for the rows themselves. */
 
-interface Answer { Entities?: Item[]; TotalCount?: number; Skip?: number; Take?: number }
+export interface Answer { Entities?: Item[]; TotalCount?: number; Skip?: number; Take?: number }
 interface LocalView {
   sortBy?: string[];
   addData(answer: Answer): unknown;
@@ -36,6 +36,8 @@ export interface Held<Row> {
 }
 /** For the tree, which adds the rows above and below those that fit, and keeps each row below its parent. */
 export interface TreeParts {
+  /** What of an answer of the server is shown. Without it all of its rows. */
+  join?(answer: Answer): Item[];
   widen(all: readonly Item[], fits: (row: Item) => boolean): Item[];
   arrange(rows: Item[]): Item[];
 }
@@ -103,7 +105,7 @@ export function hold<Row extends object>(list: LocalList, { text, fits = () => t
   };
   answersOf(list).subscribe(({ response }) => {
     if (!isOwn) {
-      all = response.Entities ?? [];
+      all = tree?.join?.(response) ?? response.Entities ?? [];
       texts = null;
     }
     response.Entities = fitting();

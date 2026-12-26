@@ -187,3 +187,25 @@ describe('Arabic digits', () => {
     await english.close();
   });
 });
+
+both('the large tree, %s', lang => {
+  const t = wordsOf(lang);
+  test('opens a branch, moves a record with its menu and is refused by a closed one', async ({ expect: is }) => {
+    const { page, problems } = await open(lang, 'TreeGrid', { data: 'server' });
+    const line = (name: string) => page.locator('.slick-row').filter({ has: page.getByText(t(`حساب ${name}`, `Account ${name}`), { exact: true }) });
+    await line('2').locator('.s-TreeToggle').click();
+    await line('2-1').waitFor();
+    const far = async (to: string) => {
+      await line('2-1').locator('.slick-cell').nth(1).click({ button: 'right' });
+      await page.getByRole('menuitem', { name: t('نقل إلى مكان آخر…', 'Move somewhere else…') }).click();
+      await line(to).locator('.slick-cell').nth(1).click();
+    };
+    await far('3');
+    await page.getByText(t('هذا الحساب مقفل', 'This account is closed')).waitFor();
+    is(await line('2-1').getAttribute('aria-level')).toBe('2');
+    await far('1');
+    await is.poll(async () => Number(await line('2').getAttribute('data-row')) - Number(await line('2-1').getAttribute('data-row'))).toBe(1);
+    is(problems).toEqual([]);
+    await page.close();
+  });
+});

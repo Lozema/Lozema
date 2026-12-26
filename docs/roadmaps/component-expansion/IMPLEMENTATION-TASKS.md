@@ -161,15 +161,15 @@
 - **Solution:** A second way beside `holdTree`: `loadTree`, which asks a service for one parent at a time. Moving and choosing use the rules of CX-07. A C# base handler for "children of" and "move", with a check against circles.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** [CX-07](IMPLEMENTATION-TASKS.md#cx-07)
-- **Where:** `src/Lozema.Bridge/rows/local-tree.ts`, `src/Lozema.Bridge/rows/tree.ts`
+- **Where:** `src/Lozema.Bridge/rows/load-tree.ts`, `src/Lozema.Bridge/trees/TreeRows.cs`, `src/Lozema.Bridge/rows/local-tree.ts`, `src/Lozema.Bridge/rows/tree.ts`
 - **Elements:** Tree Table
 - **Accepted when:**
   - A tree of 100,000 records opens with one request
   - Two people who move the same row: the second is told
   - The server refuses a circle and a move without the right
   - The page of categories works as before
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/load-tree.test.ts`: 100,000 records with one request, each branch with one more, a long branch in parts, a branch that fails, a search with the rows above, moving with the pointer, the menu and the keys, a refusal, choosing a branch; `TreeTests.cs`: one branch of 100,000 rows in PostgreSQL, places between two rows, circles, a missing parent, too many levels, two people, a person without the right; `tests/app/categories.test.ts` and `SalesTests.cs`: the page of categories as before, now on the shared check; A row that is dragged on a phone would fight with its menu, so there the menu moves it
 
 <a id="cx-09"></a>
 
