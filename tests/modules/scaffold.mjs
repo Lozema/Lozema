@@ -31,6 +31,8 @@ try {
   const work = path.join(place, 'work');
   fs.mkdirSync(work);
   run(work, tool, 'new', 'acme.tasks', '--name-ar', 'المهام', '--name-en', 'Tasks', '--packages', packages);
+  /* .NET takes a file named .ar.md for a translation of the assembly and leaves it out, unless the project says otherwise. */
+  if (!fs.existsSync(path.join(work, 'acme.tasks/CHANGELOG.ar.md'))) throw new Error('The new module has no CHANGELOG.ar.md');
   expect(run(work, 'dotnet', 'run', '--project', 'acme.tasks/tests'), 'Failed: 0');
   run(work, tool, 'keys', 'acme');
   expect(run(work, tool, 'pack', 'acme.tasks', '--key', 'acme.private.pem'), 'acme.tasks 0.1.0: Tasks, المهام');

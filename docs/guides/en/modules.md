@@ -82,7 +82,7 @@ dotnet run -c Release --no-build
 
 `create-admin` prints the password of `admin`, once. Keep it. `demo-data` adds 500 invented people, 68 products and 520 orders, and prints one password for the three test people `demo-manager`, `demo-editor` and `demo-viewer`.
 
-Open `http://localhost:5000` and sign in as `admin`. The dashboard shows invented sales. Press Ctrl+C in the terminal to stop the application.
+Open `http://localhost:5000` and sign in as `admin`. The first page is in Arabic, and **English** below the form changes the language. The dashboard shows invented sales. Press Ctrl+C in the terminal to stop the application.
 
 ## 5. Make the packages and the command
 
@@ -144,12 +144,12 @@ dotnet run -c Release --no-build
 
 Then in the browser:
 
-1. In the side menu open **Administration**, then **Add-on modules**. The address is `/modules`.
-2. Press **Add a package** and choose `acme.tasks-0.1.0.lzmod`. Lozema shows what the module is and what it can reach. Nothing of it runs yet.
+1. At the side press the icon **Administration**, then open **Add-on modules**. The address is `/modules`.
+2. Under **Add a package** press **Choose a file**, and take `acme.tasks-0.1.0.lzmod`. Lozema shows what the module is and what it can reach. Nothing of it runs yet.
 3. Press **Install**, agree to what it reaches, and press **Install** again. Its tables are made now.
-4. Press **Turn on**. **Tasks** stands in the menu, and its page is at `/m/acme.tasks`.
+4. Press **Turn on**. At the side stands a new icon **Modules** with **Tasks** in it, and the page is at `/m/acme.tasks`.
 
-An administrator may do everything in it. Everybody else needs a right: open **Roles**, choose a role, and give it the rights under **Rights of modules**.
+An administrator may do everything in it. Everybody else needs a right: open **Roles and rights**, choose a role, and give it the rights under **Rights of modules**.
 
 ## 10. Change it and bring the next version
 

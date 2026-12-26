@@ -118,6 +118,19 @@ export default (given: Given) => {
 };
 ```
 
+In the class of the module, the page from the top of this document and the action that the script calls. A module that `lozema-module new` made has the table `notes` already:
+
+```csharp
+public override void Configure(IModuleBuilder module) => module
+    .Page("", "View", ListAsync)
+    .Action("find", "View", FindAsync);
+
+private static async Task<object?> FindAsync(ModuleRequest request, IModuleContext context, CancellationToken cancellationToken) =>
+    new { rows = await context.Database.QueryAsync<Row>("SELECT note_id AS id, text AS title FROM notes ORDER BY note_id DESC LIMIT 100", cancellationToken: cancellationToken) };
+
+private sealed record Row(int Id, string Title);
+```
+
 Run `node build.mjs` before `lozema-module pack`. Keep the source outside `src/web`, because everything in there goes into the package.
 
 ## In a closed frame

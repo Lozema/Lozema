@@ -90,7 +90,7 @@ Ordered by the owner on 2026-12-23, beside the 54 tasks and not counted among th
 
 The optional usage report of the core belongs to the same order: off until an administrator agrees, and without a receiver it cannot be sent at all. `examples/Lozema.Admin/Modules/Settings/Usage/`; `UsageReportTests.cs`, `tests/app/usage-report.test.ts`; [usage-report.md](usage-report.md). **Not built:** a receiver. The core does not need one.
 
-What a module author still lacks: [milestone 6](https://github.com/Lozema/Lozema/milestone/6).
+For module authors, [milestone 6](https://github.com/Lozema/Lozema/milestone/6): the way from an empty computer to an installed module is the guide [Start here](guides/en/modules.md), a module can use the React components and the data grid of the application ([modules/react.md](modules/react.md)), and one command makes all packages (`pnpm packages:modules`). **Open:** the example module on staging (KIT-6), which waits for a public key in the settings of that server.
 
 ## Task management
 

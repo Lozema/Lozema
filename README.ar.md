@@ -83,7 +83,7 @@ export const App = () => (
 | [المظاهر](docs/guides/ar/themes.md) | [الاختبار](docs/guides/ar/testing.md) |
 | [العربية والكتابة من اليمين](docs/guides/ar/arabic-rtl.md) | [الإصدارات والانتقال](docs/guides/ar/versioning-migration.md) |
 | [إتاحة الوصول](docs/guides/ar/accessibility.md) | [الرخص](docs/guides/ar/licenses.md) |
-| [لغة C# وASP.NET Core](docs/guides/ar/csharp.md)، [إطار الإدارة المجاني](docs/guides/ar/serenity.md) | [حالة العمل](docs/IMPLEMENTATION-STATUS.md) |
+| [لغة C# وASP.NET Core](docs/guides/ar/csharp.md)، [كتابة وحدة](docs/guides/ar/modules.md)، [إطار الإدارة المجاني](docs/guides/ar/serenity.md) | [حالة العمل](docs/IMPLEMENTATION-STATUS.md) |
 
 يصنع `pnpm build --web` موقع مكتبة المكونات، وفيه مثال حي لكل مكوّن، في `docs/library/dist/site`.
 

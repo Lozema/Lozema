@@ -46,6 +46,8 @@ The page shows each step, and the history keeps it.
 
 When the server loses its power in between, the database holds either the old version complete or the new one complete. The next start sees the unfinished change and brings the old version back.
 
+A change of the tables waits up to 30 seconds for whoever holds them. Somebody who only reads them for long, such as a backup, does not hold up the end: the look at the tables afterwards and the removal of old copies wait at most 5 seconds, and the application log says when one of them was left out.
+
 The module stands still for the whole change. That takes as long as copying its tables a few times. The database needs room for the copies.
 
 ## Going back

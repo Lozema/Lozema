@@ -69,7 +69,7 @@ export const App = () => (
 | [Themes](docs/guides/en/themes.md) | [Testing](docs/guides/en/testing.md) |
 | [Arabic and right to left](docs/guides/en/arabic-rtl.md) | [Versions and migration](docs/guides/en/versioning-migration.md) |
 | [Accessibility](docs/guides/en/accessibility.md) | [Licenses](docs/guides/en/licenses.md) |
-| [C# and ASP.NET Core](docs/guides/en/csharp.md), [the free admin framework](docs/guides/en/serenity.md) | [State of the work](docs/IMPLEMENTATION-STATUS.md) |
+| [C# and ASP.NET Core](docs/guides/en/csharp.md), [write a module](docs/guides/en/modules.md), [the free admin framework](docs/guides/en/serenity.md) | [State of the work](docs/IMPLEMENTATION-STATUS.md) |
 
 `pnpm build --web` makes the website of the component library, with a live example of each component, in `docs/library/dist/site`.
 
