@@ -35,6 +35,7 @@ export const additions = [
   add(23, 'Diagram', 'Lozema.React/diagram', 'whole', 'selected dragging empty', 'Steps and what joins them, arranged by itself around the nodes between, and changed by mouse, touch and keyboard', 'LZ-FRM-10 goes from step to step without branches'),
   add(24, 'Product tour', 'Lozema.React/tour', 'whole', 'welcome step last', 'Shows a new page one thing after the other, in the light and with words beside it, once for each person', 'LZ-OVL-06 explains one control when it is asked'),
   add(25, 'Formula editor', 'Lozema.React/formula', 'whole', 'suggestions error no-result disabled read-only', 'Fields and functions as a formula, checked while typing, with a result for example values, and the same small safe language on the server'),
+  add(26, 'File manager', 'Lozema.React/file-manager', 'whole', 'selected empty loading uploading failed error denied read-only', 'Folders and files of a server with rights: open, upload, rename, move by pulling or by a list, and delete, with the server side that checks each request', 'LZ-ADD-03 keeps the files of one record without folders'),
 ];
 
 /** Which of them have no counterpart in the administration framework, by id, each with a reason of its own in Arabic and English. All others need an example for the framework or for C#. */

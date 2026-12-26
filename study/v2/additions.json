@@ -781,5 +781,41 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-26",
+  "en": "File manager",
+  "ar": "مدير ملفات",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Excluded by the research (R058). Tree view and file upload cover its parts",
+  "required": {
+   "purpose": "Folders and files of a server with rights: open, upload, rename, move by pulling or by a list, and delete, with the server side that checks each request",
+   "shows": [
+    "selected",
+    "empty",
+    "loading",
+    "uploading",
+    "failed",
+    "error",
+    "denied",
+    "read-only"
+   ]
+  },
+  "near": "LZ-ADD-03 keeps the files of one record without folders",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/file-manager"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "FileManager",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/FileManager/Overview/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
  }
 ]

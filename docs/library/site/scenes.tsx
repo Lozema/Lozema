@@ -27,12 +27,14 @@ import * as Imports from '@lozema/react/grid-import';
 import * as Pivots from '@lozema/react/pivot-table';
 import * as Shell from '@lozema/react/shell';
 import * as Flow from '@lozema/react/diagram';
+import * as Folders from '@lozema/react/file-manager';
 import * as Formulas from '@lozema/react/formula';
 import * as Special from '@lozema/react/special-charts';
 import { useState } from 'react';
 import { pictures } from './data/pictures';
 import { orderFiles, pageStorage } from './groups/attachments/storage';
 import { barcodeStream } from './groups/combined-fields/barcode-picture';
+import { projectFiles, treeStorage } from './groups/file-manager/storage';
 import type { Sample } from './samples';
 
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
@@ -1026,3 +1028,22 @@ export const FormulaWrong = (({ t }) => <FormulaScene t={t} value="ROUND([total]
 export const FormulaZero = (({ t }) => <FormulaScene t={t} value="[total] / [count]" />) satisfies Sample;
 export const FormulaOff = (({ t }) => <FormulaScene t={t} disabled value="[total] / 2" />) satisfies Sample;
 export const FormulaRead = (({ t }) => <FormulaScene t={t} readOnly value="[total] / 2" />) satisfies Sample;
+
+/* As for the files of an order: one answer of the storage is not the usual one. */
+function Project({ t, change = {}, first, ...rest }: { t: Parameters<Sample>[0]['t']; change?: Partial<Folders.FileStorage>; first?: ReturnType<typeof projectFiles> } & Partial<Folders.FileManagerProps>) {
+  const [storage] = useState((): Folders.FileStorage => ({ ...treeStorage(t, first, 0), ...change }));
+  return <Folders.FileManager label={t('ملفات المشروع', 'Files of the project')} storage={storage} {...rest} />;
+}
+export const FolderEmpty = (({ t }) => <Project t={t} first={[]} />) satisfies Sample;
+export const FolderLoading = (({ t }) => <Project t={t} change={{ open: unanswered }} />) satisfies Sample;
+export const FolderBroken = (({ t }) => <Project t={t} change={{ open: async () => { throw new Error(t('لا يوجد اتصال بالخادم', 'There is no connection to the server')); } }} />) satisfies Sample;
+export const FolderSlow = (({ t }) => <Project t={t} change={{ upload: async (_file, _folder, { onProgress }) => { onProgress(0.4); return unanswered(); } }} />) satisfies Sample;
+export const FolderFail = (({ t }) => <Project t={t} change={{ upload: async () => { throw new Error(t('لا توجد مساحة كافية', 'There is not enough room')); } }} />) satisfies Sample;
+export const FolderDenied = (({ t }) => <Project t={t} change={{ remove: async () => { throw new Error(t('ليس لديك صلاحية لهذا الإجراء', 'You may not do this')); } }} />) satisfies Sample;
+export const FolderReadOnly = (({ t }) => {
+  const nothingElse = { rename: false, move: false, remove: false };
+  return <Project t={t} change={{ open: async (folder, tools) => {
+    const found = await treeStorage(t, undefined, 0).open(folder, tools);
+    return { ...found, can: { addFiles: false, addFolders: false }, entries: found.entries.map(entry => ({ ...entry, can: nothingElse })) };
+  } }} />;
+}) satisfies Sample;
