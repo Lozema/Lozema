@@ -817,5 +817,36 @@
   ],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-27",
+  "en": "Document viewer",
+  "ar": "عارض مستندات",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Office files need a converter on the server",
+  "required": {
+   "purpose": "PDF, pictures and text inside the page, and the content of Word, Excel and PowerPoint files, read in the browser without a server",
+   "shows": [
+    "sheets",
+    "slides",
+    "picture",
+    "text",
+    "loading",
+    "broken",
+    "error",
+    "too-large",
+    "unsupported",
+    "empty"
+   ]
+  },
+  "near": "LZ-ADD-03 opens pictures and PDF of one record",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/document-viewer"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

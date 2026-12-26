@@ -36,6 +36,7 @@ export const additions = [
   add(24, 'Product tour', 'Lozema.React/tour', 'whole', 'welcome step last', 'Shows a new page one thing after the other, in the light and with words beside it, once for each person', 'LZ-OVL-06 explains one control when it is asked'),
   add(25, 'Formula editor', 'Lozema.React/formula', 'whole', 'suggestions error no-result disabled read-only', 'Fields and functions as a formula, checked while typing, with a result for example values, and the same small safe language on the server'),
   add(26, 'File manager', 'Lozema.React/file-manager', 'whole', 'selected empty loading uploading failed error denied read-only', 'Folders and files of a server with rights: open, upload, rename, move by pulling or by a list, and delete, with the server side that checks each request', 'LZ-ADD-03 keeps the files of one record without folders'),
+  add(27, 'Document viewer', 'Lozema.React/document-viewer', 'whole', 'sheets slides picture text loading broken error too-large unsupported empty', 'PDF, pictures and text inside the page, and the content of Word, Excel and PowerPoint files, read in the browser without a server', 'LZ-ADD-03 opens pictures and PDF of one record'),
 ];
 
 /** Which of them have no counterpart in the administration framework, by id, each with a reason of its own in Arabic and English. All others need an example for the framework or for C#. */
@@ -57,4 +58,5 @@ export const withoutCounterpart = {
   'LZ-ADD-22': ['ليس في الإطار اختيار فترة على رسم. يُستخدم المكوّن كما هو في مثال React.', 'The framework chooses no period on a chart. The component is used as in the React example.'],
   'LZ-ADD-23': ['ليس في الإطار المجاني مخطط للخطوات. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no diagram of steps. The component is used as in the React example.'],
   'LZ-ADD-24': ['ليس في الإطار جولة في الصفحة. يُستخدم المكوّن كما هو في مثال React.', 'The framework has no tour of a page. The component is used as in the React example.'],
+  'LZ-ADD-27': ['ليس في الإطار ما يعرض ملفات Office داخل الصفحة. يُستخدم المكوّن كما هو في مثال React.', 'The framework shows no Office files inside a page. The component is used as in the React example.'],
 };

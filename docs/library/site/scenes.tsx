@@ -27,6 +27,7 @@ import * as Imports from '@lozema/react/grid-import';
 import * as Pivots from '@lozema/react/pivot-table';
 import * as Shell from '@lozema/react/shell';
 import * as Flow from '@lozema/react/diagram';
+import * as Documents from '@lozema/react/document-viewer';
 import * as Folders from '@lozema/react/file-manager';
 import * as Formulas from '@lozema/react/formula';
 import * as Special from '@lozema/react/special-charts';
@@ -34,6 +35,7 @@ import { useState } from 'react';
 import { pictures } from './data/pictures';
 import { orderFiles, pageStorage } from './groups/attachments/storage';
 import { barcodeStream } from './groups/combined-fields/barcode-picture';
+import { launch, prices } from './groups/document-viewer/files';
 import { projectFiles, treeStorage } from './groups/file-manager/storage';
 import type { Sample } from './samples';
 
@@ -1047,3 +1049,19 @@ export const FolderReadOnly = (({ t }) => {
     return { ...found, can: { addFiles: false, addFolders: false }, entries: found.entries.map(entry => ({ ...entry, can: nothingElse })) };
   } }} />;
 }) satisfies Sample;
+
+/* The files stand on a helper of the examples, as those of the storages do. */
+const Viewed = ({ make, ...rest }: Omit<Documents.DocumentViewerProps, 'src'> & { make: () => string | Blob }) => {
+  const [file] = useState(make);
+  return <Documents.DocumentViewer src={file} height={460} {...rest} />;
+};
+export const DocumentSheets = (({ t }) => <Viewed name={t('قائمة الأسعار.xlsx', 'Price list.xlsx')} make={() => prices(t)} />) satisfies Sample;
+export const DocumentSlides = (({ t }) => <Viewed name={t('خطة الافتتاح.pptx', 'Opening plan.pptx')} make={() => launch(t)} />) satisfies Sample;
+export const DocumentPicture: Sample = ({ t }) => <Documents.DocumentViewer name={t('الكرسي.svg', 'Chair.svg')} src={pictures.chairFront} height={460} />;
+export const DocumentText = (({ t }) => <Viewed name={t('ملاحظات.txt', 'Notes.txt')} make={() => new Blob([t('اجتماع الأربعاء\n\n- مراجعة عقد التوريد\n- موعد التسليم 20 يناير', 'Meeting on Wednesday\n\n- Look at the supply contract\n- Delivery on 20 January')])} />) satisfies Sample;
+export const DocumentLoading = (({ t }) => <Viewed name={t('العقد.docx', 'Contract.docx')} download={null} make={() => { const held = new Blob([]); held.stream = () => new ReadableStream(); return held; }} />) satisfies Sample;
+export const DocumentBroken = (({ t }) => <Viewed name={t('العقد.docx', 'Contract.docx')} make={() => new Blob(['PK damaged'])} />) satisfies Sample;
+export const DocumentGone: Sample = ({ t }) => <Documents.DocumentViewer name={t('ملاحظات.txt', 'Notes.txt')} src="no-such-file.txt" height={460} />;
+export const DocumentLarge = (({ t }) => <Viewed name={t('التقرير السنوي.docx', 'Annual report.docx')} download="report.docx" maxSize={10} make={() => new Blob(['more than ten bytes'])} />) satisfies Sample;
+export const DocumentUnknown: Sample = ({ t }) => <Documents.DocumentViewer name={t('المخطط.dwg', 'Floor plan.dwg')} src="plan.dwg" height={460} />;
+export const DocumentEmpty = (({ t }) => <Viewed name={t('جديد.txt', 'New.txt')} make={() => new Blob([])} />) satisfies Sample;

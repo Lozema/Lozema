@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 26 | 26 |
-| Together, none counted twice | 198 | 198 |
+| Second | 27 | 27 |
+| Together, none counted twice | 199 | 199 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -38,6 +38,7 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | **LZ-ADD-24** Product tour<br>جولة تعريفية | Large | Built | Shows a new page one thing after the other, in the light and with words beside it, once for each person | LZ-OVL-06 explains one control when it is asked | [tour](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/tour) | [IBM Carbon: Coachmark](https://www.carbondesignsystem.com/building-blocks/core/components/overview)<br>[Microsoft Fluent UI: TeachingPopover](https://react.fluentui.dev/)<br>[Ant Design: Tour](https://ant.design/components/tour) |
 | **LZ-ADD-25** Formula editor<br>محرر معادلات | Large | Built | Fields and functions as a formula, checked while typing, with a result for example values, and the same small safe language on the server | – | [formula](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/formula) | – |
 | **LZ-ADD-26** File manager<br>مدير ملفات | Large | Built | Folders and files of a server with rights: open, upload, rename, move by pulling or by a list, and delete, with the server side that checks each request | LZ-ADD-03 keeps the files of one record without folders | [file-manager](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/file-manager) | [DevExtreme: FileManager](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/FileManager/Overview/) |
+| **LZ-ADD-27** Document viewer<br>عارض مستندات | Large | Built | PDF, pictures and text inside the page, and the content of Word, Excel and PowerPoint files, read in the browser without a server | LZ-ADD-03 opens pictures and PDF of one record | [document-viewer](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/document-viewer) | – |
 
 ## What is missing
 
