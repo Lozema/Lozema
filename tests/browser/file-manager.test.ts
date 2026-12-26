@@ -176,7 +176,8 @@ afterAll(async () => {
   test('a file is saved under its name', async ({ expect: within }) => {
     const page = await open();
     const [saved] = await Promise.all([page.waitForEvent('download'), button(page, t(`تنزيل ${notes}`, `Download ${notes}`)).click()]);
-    within(saved.suggestedFilename()).toBe(notes);
+    /* WebKit names it with a line instead of a space when a program takes the download. */
+    within(saved.suggestedFilename()).toBe(engine === 'webkit' ? notes.replaceAll(' ', '_') : notes);
     await page.close();
   });
 

@@ -39,11 +39,13 @@ async function capture(root, sabotage = '', themes = THEMES) {
           select.style.removeProperty('display');
         }
         /* The lists of the library ask a played server, which answers after 250 ms. */
-        /* A grid measures itself once more about 200 ms after it was made, and drops rows. A picture taken at that moment differs. The list of attachments comes after 120 ms, the people of the record picker after 30 ms. */
-        if (document.querySelector('.slick-container, .grid-demo, .lz-attach-drop, .lz-picker')) await new Promise(done => {
+        /* A grid measures itself once more about 200 ms after it was made, and drops rows. A picture taken at that moment differs. The list of attachments comes after 120 ms, the people of the record picker after 30 ms, a folder after 100 ms, and a document is read first. */
+        if (document.querySelector('.slick-container, .grid-demo, .lz-attach-drop, .lz-picker, .lz-fm, .lz-doc')) await new Promise(done => {
           let timer = setTimeout(done, 500);
           new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 500); }).observe(document.body, { childList: true, subtree: true });
         });
+        /* A small picture far down is fetched only when it comes near, and the whole page is drawn at once. */
+        await Promise.all([...document.querySelectorAll('.lz-fm img')].map(async image => { image.loading = 'eager'; await image.decode().catch(() => {}); }));
       });
       for (const theme of themes.filter(one => !scene.themes || scene.themes.includes(one))) {
         /* With reduced motion the framework still changes colors over 1 ms, and the old ones stay for some frames until that starts. The picture waits for the end. */
