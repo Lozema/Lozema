@@ -26,13 +26,18 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(Pause);
+        var lastAll = DateTime.MinValue;
         try
         {
             while (await timer.WaitForNextTickAsync(stoppingToken))
             {
                 try
                 {
+                    // Once an hour in any case, so that the content of failed letters goes too.
+                    if (DateTime.UtcNow - lastAll < TimeSpan.FromHours(1) && !HasWork())
+                        continue;
                     await SendDueAsync(stoppingToken);
+                    lastAll = DateTime.UtcNow;
                 }
                 // The database may be away for a moment. The next round tries again.
                 catch (Exception error) when (error is not OperationCanceledException)
@@ -45,6 +50,16 @@ public sealed partial class MailDelivery(ISqlConnections connections, MailSettin
         {
             // The server stops.
         }
+    }
+
+    /// <summary>Whether a waiting letter is due or too old. An index holds just the waiting ones.</summary>
+    public bool HasWork()
+    {
+        using var connection = connections.NewFor<MailSettingsRow>();
+        return connection.Query<bool>("""
+            SELECT EXISTS (SELECT 1 FROM "MailMessages" WHERE "SentDate" IS NULL AND "FailedDate" IS NULL AND "CancelledDate" IS NULL AND "HeldDate" IS NULL
+                AND "ProtectedContent" IS NOT NULL AND ("NextTryDate" <= now() OR "NotAfterDate" <= now()))
+            """).Single();
     }
 
     /// <summary>Sends everything that is due and returns how many letters left.</summary>

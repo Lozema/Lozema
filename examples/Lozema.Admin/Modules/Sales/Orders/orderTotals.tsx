@@ -18,20 +18,33 @@ const money = (value: Figure) => drawn(<span className="lz-num">{formatMoney(Num
 const count = (value: Figure) => drawn(<span className="lz-num">{formatNumber(Number(value), reader, { maximumFractionDigits: 1 })}</span>);
 
 /** The numbers below the list of orders. The server counts all results. Each person chooses which number stands below a column, and finds it there the next time. */
-export const showOrderTotals = (list: OrdersGrid, request: () => ListRequest): (() => void) => showSummaries(list, {
-  label: say('Site.Totals.All'),
-  choose: column => stringFormat(say('Site.Totals.Choose'), column),
-  columns: {
-    LineCount: kinds(count),
-    Total: { ...kinds(money), perItem: { name: say('Site.Orders.PerItem'), of: get => ratio(get('sum', 'Total'), get('sum', 'LineCount')), format: money } },
-  },
-  chosen: list.wantedSummaries,
-  onChoose: chosen => list.keepSummaries(chosen),
-  read: async () => {
-    const sum = await serviceCall<OrderSum>({ service: 'Sales/Order/Sum', request: request(), errorMode: 'none' });
-    return {
-      Total: { sum: sum.Total, average: sum.Average, min: sum.Smallest, max: sum.Largest },
-      LineCount: { sum: sum.Lines, average: sum.AverageLines, min: sum.FewestLines, max: sum.MostLines },
-    };
-  },
-});
+export function showOrderTotals(list: OrdersGrid, request: () => ListRequest): () => void {
+  /* The list may still be loading when this begins, and tells it when it has: the answer on its way serves both. */
+  let waiting: { asked: string; answer: Promise<OrderSum> } | null = null;
+  const sumOf = (what: ListRequest): Promise<OrderSum> => {
+    const asked = JSON.stringify(what);
+    if (waiting?.asked === asked) return waiting.answer;
+    const mine = { asked, answer: Promise.resolve(serviceCall<OrderSum>({ service: 'Sales/Order/Sum', request: what, errorMode: 'none' })) };
+    waiting = mine;
+    const done = () => { if (waiting === mine) waiting = null; };
+    mine.answer.then(done, done);
+    return mine.answer;
+  };
+  return showSummaries(list, {
+    label: say('Site.Totals.All'),
+    choose: column => stringFormat(say('Site.Totals.Choose'), column),
+    columns: {
+      LineCount: kinds(count),
+      Total: { ...kinds(money), perItem: { name: say('Site.Orders.PerItem'), of: get => ratio(get('sum', 'Total'), get('sum', 'LineCount')), format: money } },
+    },
+    chosen: list.wantedSummaries,
+    onChoose: chosen => list.keepSummaries(chosen),
+    read: async () => {
+      const sum = await sumOf(request());
+      return {
+        Total: { sum: sum.Total, average: sum.Average, min: sum.Smallest, max: sum.Largest },
+        LineCount: { sum: sum.Lines, average: sum.AverageLines, min: sum.FewestLines, max: sum.MostLines },
+      };
+    },
+  });
+}

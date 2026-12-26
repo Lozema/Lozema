@@ -74,20 +74,21 @@ public sealed class RestockResponse : ServiceResponse
 }
 
 /// <summary>WF-1. Every figure is read from the stored orders and products at that moment. A cancelled order is no sale, and a draft (new) is none yet.</summary>
+/// <remarks>What the reader sees of the orders, called o, comes from <see cref="OrderAccess"/>.</remarks>
 public sealed class DashboardFigures(TimeProvider clock)
 {
     private const int MostCategories = 6;
 
-    public SalesResponse Sales(IDbConnection connection, FiguresRequest request)
+    public SalesResponse Sales(IDbConnection connection, FiguresRequest request, string seen)
     {
         var period = Period(request);
         // The parts of both periods lie in order in time. For a year there is a gap between the two, which is a part nobody reads.
         var parts = period.Previous.Concat(period.Current).ToList();
         var limits = parts.SelectMany(part => new[] { part.Start, part.End }).Distinct().Order().ToList();
         // The limits are read once, in a query of their own. Written into the call they would be read again for every order.
-        var found = connection.Query<Slot>("""
+        var found = connection.Query<Slot>($"""
             SELECT width_bucket("OrderDate", (SELECT string_to_array(@limits, ',')::timestamptz[])) AS "Part", count(*)::int AS "Orders", sum("Total") AS "Total"
-            FROM "Orders" WHERE "OrderDate" >= @start AND "OrderDate" < @end AND "Status" NOT IN (@draft, @cancelled) GROUP BY 1
+            FROM "Orders" o WHERE "OrderDate" >= @start AND "OrderDate" < @end AND "Status" NOT IN (@draft, @cancelled) AND {seen} GROUP BY 1
             """, new
         {
             limits = string.Join(',', limits.Select(limit => limit.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture))),
@@ -118,16 +119,16 @@ public sealed class DashboardFigures(TimeProvider clock)
     }
 
     /// <summary>A line whose product was deleted has no category any more and is left out.</summary>
-    public TopCategoriesResponse TopCategories(IDbConnection connection, FiguresRequest request)
+    public TopCategoriesResponse TopCategories(IDbConnection connection, FiguresRequest request, string seen)
     {
         var period = Period(request).Current;
         return new()
         {
-            Categories = [.. connection.Query<CategorySales>("""
+            Categories = [.. connection.Query<CategorySales>($"""
                 SELECT c."CategoryId", c."ArabicName", c."EnglishName", sold."Total"
                 FROM (SELECT p."CategoryId", sum(l."Quantity" * l."Price" - l."Discount") AS "Total"
                     FROM "Orders" o JOIN "OrderLines" l ON l."OrderId" = o."OrderId" JOIN "Products" p ON p."ProductId" = l."ProductId"
-                    WHERE o."OrderDate" >= @start AND o."OrderDate" < @end AND o."Status" NOT IN (@draft, @cancelled) GROUP BY p."CategoryId") sold
+                    WHERE o."OrderDate" >= @start AND o."OrderDate" < @end AND o."Status" NOT IN (@draft, @cancelled) AND {seen} GROUP BY p."CategoryId") sold
                     JOIN "Categories" c ON c."CategoryId" = sold."CategoryId"
                 WHERE sold."Total" > 0 ORDER BY sold."Total" DESC, c."CategoryId" LIMIT @most
                 """, new { start = period[0].Start, end = period[^1].End, draft = OrderStatus.New, cancelled = OrderStatus.Cancelled, most = MostCategories })],
@@ -135,12 +136,12 @@ public sealed class DashboardFigures(TimeProvider clock)
     }
 
     /// <summary>How far the orders of the period have come. The steps follow one another, so the status of an order says which ones it has behind it.</summary>
-    public ProgressResponse Progress(IDbConnection connection, FiguresRequest request)
+    public ProgressResponse Progress(IDbConnection connection, FiguresRequest request, string seen)
     {
         var period = Period(request).Current;
-        var found = connection.Query<OrderCount>("""
-            SELECT "Status", count(*)::int AS "Orders" FROM "Orders"
-            WHERE "OrderDate" >= @start AND "OrderDate" < @end AND "Status" <> @cancelled GROUP BY 1
+        var found = connection.Query<OrderCount>($"""
+            SELECT "Status", count(*)::int AS "Orders" FROM "Orders" o
+            WHERE "OrderDate" >= @start AND "OrderDate" < @end AND "Status" <> @cancelled AND {seen} GROUP BY 1
             """, new { start = period[0].Start, end = period[^1].End, cancelled = OrderStatus.Cancelled }).ToDictionary(count => count.Status!, count => count.Orders);
         int From(params string[] statuses) => statuses.Sum(status => found.GetValueOrDefault(status));
         return new()

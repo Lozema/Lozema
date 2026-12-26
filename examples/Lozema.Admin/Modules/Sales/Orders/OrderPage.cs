@@ -30,7 +30,7 @@ public sealed class OrderPageModel
 }
 
 [PageAuthorize(OrderPermissions.View)]
-public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissions, ISqlConnections connections, SavedViews views) : Controller
+public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissions, ISqlConnections connections, OrderAccess access, SavedViews views) : Controller
 {
     [HttpGet("~/orders")]
     public IActionResult Index() => View("~/Modules/Sales/Orders/OrdersPage.cshtml", Model(null));
@@ -39,7 +39,7 @@ public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissio
     public IActionResult Details(int id)
     {
         using var connection = connections.NewFor<OrderRow>();
-        return connection.Exists<OrderRow>(OrderRow.Fields.OrderId == id) ? View("~/Modules/Sales/Orders/OrderPage.cshtml", Model(id)) : NotFound();
+        return access.MaySee(connection, id) ? View("~/Modules/Sales/Orders/OrderPage.cshtml", Model(id)) : NotFound();
     }
 
     [HttpGet("~/orders/new"), PageAuthorize(OrderPermissions.Edit)]
@@ -50,7 +50,7 @@ public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissio
     public IActionResult Edit(int id)
     {
         using var connection = connections.NewFor<OrderRow>();
-        return connection.Exists<OrderRow>(OrderRow.Fields.OrderId == id & OrderRow.Fields.Status == OrderStatus.New)
+        return access.MaySee(connection, id) && connection.Exists<OrderRow>(OrderRow.Fields.OrderId == id & OrderRow.Fields.Status == OrderStatus.New)
             ? View("~/Modules/Sales/Orders/OrderDraftPage.cshtml", Model(id)) : RedirectToAction(nameof(Details), new { id });
     }
 

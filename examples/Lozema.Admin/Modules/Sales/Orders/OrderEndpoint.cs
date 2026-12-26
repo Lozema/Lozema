@@ -115,9 +115,10 @@ public sealed class OrderEndpoint : ServiceEndpoint
 
     /// <summary>How many orders have each status, for the tabs above the list. The search and the dates do not change them.</summary>
     [HttpPost, AuthorizeList(typeof(OrderRow))]
-    public OrderCountsResponse CountByStatus(IDbConnection connection)
+    public OrderCountsResponse CountByStatus(IDbConnection connection, [FromServices] OrderAccess access)
     {
-        var found = connection.Query<OrderCount>("""SELECT "Status", count(*)::int AS "Orders" FROM "Orders" GROUP BY "Status" """).ToDictionary(count => count.Status!);
+        ArgumentNullException.ThrowIfNull(access);
+        var found = connection.Query<OrderCount>($"""SELECT o."Status", count(*)::int AS "Orders" FROM "Orders" o WHERE {access.Sees("o")} GROUP BY o."Status" """).ToDictionary(count => count.Status!);
         return new() { Counts = [.. StringEnum.GetValues<OrderStatus>().Select(status => found.GetValueOrDefault(status) ?? new() { Status = status })] };
     }
 }
@@ -152,6 +153,13 @@ public interface IOrderRetrieveHandler : IRetrieveHandlerAsync<OrderRow>;
 
 public sealed class OrderRetrieveHandler(IRequestContext context) : RetrieveRequestHandlerAsync<OrderRow>(context), IOrderRetrieveHandler
 {
+    protected override async Task PrepareQueryAsync(SqlQuery query, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        await base.PrepareQueryAsync(query, cancellationToken);
+        query.Where(OrderAccess.Sees(Permissions, Context.User, "T0"));
+    }
+
     protected override async Task OnReturnAsync(CancellationToken cancellationToken = default)
     {
         await base.OnReturnAsync(cancellationToken);
@@ -167,6 +175,14 @@ public interface IOrderListHandler : IListHandlerAsync<OrderRow>;
 public sealed class OrderListHandler(IRequestContext context) : SearchListHandler<OrderRow>(context), IOrderListHandler
 {
     protected override bool HasSearchText => true;
+
+    protected override async Task ApplyFiltersAsync(SqlQuery query, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        await base.ApplyFiltersAsync(query, cancellationToken);
+        if (OrderAccess.Sees(Permissions, Context.User, "T0") is var seen && seen != OrderAccess.Everything)
+            query.Where(seen);
+    }
 
     protected override IReadOnlyList<Together> AllTogether { get; } =
     [

@@ -280,6 +280,9 @@
 .site-list a {
   font-weight: var(--lozema-body-strong-weight);
 }
+.site-guide :is(li, p) code {
+  overflow-wrap: anywhere;
+}
 .site-guide > .lib-scroll > table {
   white-space: normal;
 }

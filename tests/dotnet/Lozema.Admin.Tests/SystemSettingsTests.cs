@@ -80,16 +80,60 @@ public sealed partial class SystemSettingsTests(AdminServer shared)
         Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(admin, "/account/second-factor"));
 
-        using var begun = await AdminServer.PostAsync(admin, "/account/second-factor/begin", ("password", AdminServer.Password));
-        var secret = SecondFactorTests.FromBase32(Key().Match(await begun.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Groups[1].Value);
-        using var confirmed = await AdminServer.PostAsync(admin, "/account/second-factor/confirm", ("code", TimeCode.At(secret, TimeCode.StepAt(DateTimeOffset.UtcNow))));
-        Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
+        var recovery = await SetUpAsync(admin);
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(admin, "/people"));
-
-        var recovery = Recovery().Match(await confirmed.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Value;
         using var off = await AdminServer.PostAsync(admin, "/account/second-factor/off", ("password", AdminServer.Password), ("code", recovery));
         Assert.Equal(HttpStatusCode.BadRequest, off.StatusCode);
         Assert.Equal(1, await database.ReadAsync<long>("""SELECT count(*) FROM "SecondFactors" """));
+    }
+
+    /// <summary>On a real installation this is how it is without any setting. AdminServer turns it off for the other tests.</summary>
+    [Fact]
+    public async Task Administrators_need_the_second_step_from_the_start_and_nobody_else_does()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using var server = Start(database, new Dictionary<string, string?> { ["SecondStep:RequiredForAdministrators"] = null });
+        Assert.False(server.Services.GetRequiredService<SystemSettings>().Read().NeedsSecondStep);
+        using var admin = await SignedInAsync(server);
+        using var closed = await admin.GetAsync(new Uri("/people", UriKind.Relative), TestContext.Current.CancellationToken);
+        Assert.EndsWith("/account/second-factor", closed.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        using var refused = await AdminServer.CallAsync(admin, "/Services/Administration/User/List");
+        Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
+
+        await SetUpAsync(admin);
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(admin, "/people"));
+
+        // Somebody without the role works with a password alone, and has to set it up the moment they become an administrator.
+        await database.ReadAsync<int>($"""
+            INSERT INTO "Users" ("Username", "NormalizedUsername", "DisplayName", "Source", "PasswordHash", "PasswordSalt", "IsActive", "InsertDate", "InsertUserId")
+            SELECT 'test-plain', 'TEST-PLAIN', 'plain', "Source", "PasswordHash", "PasswordSalt", 1, now(), 0 FROM "Users" WHERE "Username" = '{AdminServer.Administrator}'
+            """);
+        using var plain = await SignedInAsync(server, "test-plain");
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(plain, "/account/sessions"));
+        await database.ReadAsync<int>("""INSERT INTO "UserRoles" ("UserId", "RoleId") SELECT u."UserId", r."RoleId" FROM "Users" u, "Roles" r WHERE u."Username" = 'test-plain' AND r."RoleKey" = 'administrator'""");
+        Assert.Equal(HttpStatusCode.Redirect, await StatusAsync(plain, "/people"));
+    }
+
+    [Fact]
+    public async Task An_administrator_cannot_turn_the_second_step_off()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        await using var server = Start(database, new Dictionary<string, string?> { ["SecondStep:RequiredForAdministrators"] = "true" });
+        using var admin = await SignedInAsync(server);
+        var recovery = await SetUpAsync(admin);
+        using var off = await AdminServer.PostAsync(admin, "/account/second-factor/off", ("password", AdminServer.Password), ("code", recovery));
+        Assert.Equal(HttpStatusCode.BadRequest, off.StatusCode);
+        Assert.Equal(1, await database.ReadAsync<long>("""SELECT count(*) FROM "SecondFactors" """));
+    }
+
+    /// <summary>Returns one of the codes for a lost phone.</summary>
+    private static async Task<string> SetUpAsync(HttpClient browser)
+    {
+        using var begun = await AdminServer.PostAsync(browser, "/account/second-factor/begin", ("password", AdminServer.Password));
+        var secret = SecondFactorTests.FromBase32(Key().Match(await begun.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Groups[1].Value);
+        using var confirmed = await AdminServer.PostAsync(browser, "/account/second-factor/confirm", ("code", TimeCode.At(secret, TimeCode.StepAt(DateTimeOffset.UtcNow))));
+        Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
+        return Recovery().Match(await confirmed.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Value;
     }
 
     [Fact]
@@ -147,18 +191,18 @@ public sealed partial class SystemSettingsTests(AdminServer shared)
         Assert.Null(server.Services.GetRequiredService<MailSettings>().Server()!.ReplyTo);
     }
 
-    private static WebApplicationFactory<Program> Start(TestDatabase database)
+    private static WebApplicationFactory<Program> Start(TestDatabase database, IReadOnlyDictionary<string, string?>? more = null)
     {
-        var server = AdminServer.For(database.ConnectionString, migrate: true);
+        var server = AdminServer.For(database.ConnectionString, migrate: true, more);
         server.Services.GetRequiredService<FirstAdministrator>().Create(AdminServer.Administrator, AdminServer.Password);
         return server;
     }
 
-    private static async Task<HttpClient> SignedInAsync(WebApplicationFactory<Program> server)
+    private static async Task<HttpClient> SignedInAsync(WebApplicationFactory<Program> server, string username = AdminServer.Administrator)
     {
         var browser = server.CreateClient(new() { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
         browser.DefaultRequestHeaders.Add("Accept", "text/html");
-        using var answer = await AdminServer.SignInAsync(browser, AdminServer.Administrator, AdminServer.Password);
+        using var answer = await AdminServer.SignInAsync(browser, username, AdminServer.Password);
         Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
         return browser;
     }

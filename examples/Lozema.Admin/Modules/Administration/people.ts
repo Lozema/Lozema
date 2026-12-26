@@ -16,7 +16,7 @@ export interface Person {
 }
 export interface Role { RoleId: number; RoleKey: string; RoleName: string; PeopleCount?: number }
 /** PeoplePageModel of the server. */
-export interface PageData { OwnId: number; AdministratorKey: string; Groups: { Name: string; Rights: Record<string, string> }[]; PasswordRules: { Text: string; Pattern: string }[]; Views?: ViewsData }
+export interface PageData { OwnId: number; AdministratorKey: string; Groups: { Name: string; Rights: Record<string, string> }[]; PasswordRules: { Text: string; Pattern: string }[]; Warehouses?: Record<string, string>; Views?: ViewsData }
 
 const KINDS: Record<string, FieldKind> = { DisplayName: 'text', Username: 'text', Email: 'text', RoleNames: 'text', IsActive: 'key', HasSecondFactor: 'key', LastSignIn: 'moment' };
 export const personFields = (title: (field: string) => string, text: (key: string) => string) =>
@@ -37,8 +37,8 @@ export function toRequest({ asked, role, status }: Filters, zone: string): { Con
   return { ContainsText: asked.text, EqualityFilter: status ? { IsActive: status === 'active' ? 1 : 0 } : {}, RoleId: role ? Number(role) : null, ...(criteria ? { Criteria: criteria } : {}) };
 }
 
-export interface PersonForm { Username: string; DisplayName: string; Email: string; Password: string; IsActive: boolean; Roles: number[]; Rights: Record<string, boolean> }
-export const NEW_PERSON: PersonForm = { Username: '', DisplayName: '', Email: '', Password: '', IsActive: true, Roles: [], Rights: {} };
+export interface PersonForm { Username: string; DisplayName: string; Email: string; Password: string; IsActive: boolean; Roles: number[]; Warehouses: number[]; Rights: Record<string, boolean> }
+export const NEW_PERSON: PersonForm = { Username: '', DisplayName: '', Email: '', Password: '', IsActive: true, Roles: [], Warehouses: [], Rights: {} };
 
 export const sameSet = (a: readonly (string | number)[], b: readonly (string | number)[]): boolean => a.length === b.length && a.every(one => b.includes(one));
 export const sameRights = (a: Record<string, boolean>, b: Record<string, boolean>): boolean => sameSet(Object.entries(a).map(String), Object.entries(b).map(String));
@@ -52,4 +52,4 @@ export function accountChanges(saved: PersonForm, now: PersonForm, isNew: boolea
   return Object.keys(changes).length ? changes : null;
 }
 export const isChanged = (saved: PersonForm, now: PersonForm): boolean =>
-  accountChanges(saved, now, false) !== null || !sameSet(saved.Roles, now.Roles) || !sameRights(saved.Rights, now.Rights);
+  accountChanges(saved, now, false) !== null || !sameSet(saved.Roles, now.Roles) || !sameSet(saved.Warehouses, now.Warehouses) || !sameRights(saved.Rights, now.Rights);

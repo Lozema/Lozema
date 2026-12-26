@@ -38,6 +38,13 @@ Without `--domain` only the computer itself can open Lozema. With it, everybody 
 
 The certificate is free, and it renews itself. Do not add `--demo` on a server with real people.
 
+After the first sign-in the administrator sets up a second step: a code from an app on the phone. Keep the recovery codes that the page shows. If the phone and the codes are lost, turn the step off on the server:
+
+```sh
+cd ~/lozema
+docker compose exec lozema ./Lozema.Admin second-step-off admin
+```
+
 ## Update
 
 Run the same command again. Data, passwords and options stay, and the database follows by itself. Make a copy first:

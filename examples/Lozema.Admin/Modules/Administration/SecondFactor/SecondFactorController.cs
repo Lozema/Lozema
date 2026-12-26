@@ -55,10 +55,13 @@ public sealed class SecondFactorController(SecondFactorService factors, Password
     }
 
     [HttpPost("second-factor/confirm"), ValidateAntiForgeryToken]
-    public IActionResult Confirm([FromForm] string? code) =>
-        factors.Confirm(Account, code, User.GetSessionId(), HttpContext.Connection.RemoteIpAddress) is { } codes
-            ? Page(codes: codes)
-            : Refused(SecondFactorTexts.WrongAppCode, askAgain: true);
+    public IActionResult Confirm([FromForm] string? code)
+    {
+        if (factors.Confirm(Account, code, User.GetSessionId(), HttpContext.Connection.RemoteIpAddress) is not { } codes)
+            return Refused(SecondFactorTexts.WrongAppCode, askAgain: true);
+        RequestKnown.Forget(HttpContext);
+        return Page(codes: codes);
+    }
 
     [HttpPost("second-factor/recovery-codes"), ValidateAntiForgeryToken]
     public IActionResult NewCodes([FromForm] string? password, [FromForm] string? code) =>
@@ -67,7 +70,7 @@ public sealed class SecondFactorController(SecondFactorService factors, Password
     [HttpPost("second-factor/off"), ValidateAntiForgeryToken]
     public IActionResult Off([FromForm] string? password, [FromForm] string? code)
     {
-        if (settings.Read().NeedsSecondStep == true)
+        if (settings.NeedsSecondStep(Account.UserId))
             return Refused(SystemSettingsTexts.CannotTurnOff);
         if (Allowed(password, code) is { } problem)
             return Refused(problem);

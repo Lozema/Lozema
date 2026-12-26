@@ -18,6 +18,7 @@ public sealed class ProductPageModel
     /// <summary>The page hides what the reader may not do. The service refuses it in any case.</summary>
     public bool MayEdit { get; init; }
     public bool MayPrice { get; init; }
+    public bool MaySeeCost { get; init; }
     public bool MayStock { get; init; }
     public bool MaySeeMovements { get; init; }
     public bool MayDelete { get; init; }
@@ -68,6 +69,7 @@ public sealed class ProductPage(ITextLocalizer texts, IPermissionService permiss
         ImportFields = views is not null && permissions.HasPermission(ProductPermissions.Edit) ? import.Fields() : null,
         MayEdit = permissions.HasPermission(ProductPermissions.Edit),
         MayPrice = permissions.HasPermission(ProductPermissions.Price),
+        MaySeeCost = permissions.HasPermission(ProductPermissions.Cost),
         MayStock = permissions.HasPermission(ProductPermissions.Stock),
         MaySeeMovements = permissions.HasPermission(InventoryPermissions.View),
         MayDelete = permissions.HasPermission(ProductPermissions.Delete),

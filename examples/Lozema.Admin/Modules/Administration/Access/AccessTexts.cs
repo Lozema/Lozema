@@ -11,6 +11,7 @@ public static class AccessTexts
     public static readonly LocalText UnknownRight = "إحدى الصلاحيات غير معروفة.";
     public static readonly LocalText NoSuchPerson = "المستخدم غير موجود.";
     public static readonly LocalText NoSuchRole = "الدور غير موجود.";
+    public static readonly LocalText NoSuchWarehouse = "المستودع غير موجود.";
     public static readonly LocalText InvalidRoleKey = "يبدأ المفتاح بحرف لاتيني صغير، ويحتوي على حروف لاتينية صغيرة وأرقام وشرطات فقط.";
     public static readonly LocalText InvalidUsername = "يبدأ اسم المستخدم بحرف لاتيني، ويحتوي على حروف لاتينية وأرقام والرموز . - _ @ فقط.";
     public static readonly LocalText UsernameTaken = "اسم المستخدم مستخدم من قبل.";
@@ -47,6 +48,8 @@ public static class PeopleTexts
     public static readonly LocalText OwnAccount = "هذا حسابك. لا يمكنك تغيير أدوارك أو صلاحياتك أو كلمة مرورك أو حالة حسابك من هنا.";
     public static readonly LocalText OwnRights = "صلاحيات خاصة";
     public static readonly LocalText OwnRightsHelp = "تضاف إلى صلاحيات الأدوار أو تمنعها عن هذا المستخدم.";
+    public static readonly LocalText Warehouses = "المستودعات";
+    public static readonly LocalText WarehousesHint = "تحدد الطلبات التي يراها من له صلاحية «عرض طلبات مستودعاته».";
     public static readonly LocalText FromRoles = "حسب الأدوار";
     public static readonly LocalText Given = "ممنوحة";
     public static readonly LocalText Refused = "ممنوعة";

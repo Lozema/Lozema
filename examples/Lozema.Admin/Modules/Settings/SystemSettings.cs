@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using Lozema.Admin.Administration;
 using Lozema.Admin.Audit;
+using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Sales;
 
 namespace Lozema.Admin.Settings;
@@ -54,8 +56,15 @@ public sealed class SystemSettingsRow : Row<SystemSettingsRow.RowFields>, IIdRow
 }
 
 /// <summary>Reads and writes the settings of the system. They are read from the database each time, so a change holds at the next request, on every server.</summary>
-public sealed class SystemSettings(ISqlConnections connections, AuditLog log)
+public sealed class SystemSettings(ISqlConnections connections, AuditLog log, IHttpContextAccessor http, IConfiguration configuration, IHostEnvironment environment)
 {
+    /// <summary>
+    /// Whether an administrator needs the second step also while it is each person's own choice. In use it is always so. A computer of a developer and
+    /// the private staging server do without, unless their settings ask for it.
+    /// </summary>
+    public bool AdministratorsNeedSecondStep { get; } = configuration.GetValue<bool?>("SecondStep:RequiredForAdministrators") ?? environment.IsProduction();
+
+
     /// <summary>The same list is a rule of the table.</summary>
     public static IReadOnlyList<int> SessionLengths { get; } = [15, 30, 60, 120];
 
@@ -73,12 +82,28 @@ public sealed class SystemSettings(ISqlConnections connections, AuditLog log)
     {
         if (!int.TryParse(person.GetIdentifier(), out var userId))
             return false;
+        if (RequestKnown.Of(http.HttpContext, person) is { } known)
+            return known.MustSetUpSecondStep;
         using var connection = connections.NewFor<SystemSettingsRow>();
-        return connection.Query<int>("""
-            SELECT 1 FROM "SystemSettings" WHERE "NeedsSecondStep"
-            AND NOT EXISTS (SELECT 1 FROM "SecondFactors" WHERE "UserId" = @userId AND "ConfirmedDate" IS NOT NULL)
-            """, new { userId }).Any();
+        return connection.Query<bool>($"SELECT {MustSetUp("@userId")}", new { userId }).Single();
     }
+
+    /// <summary>Whether this person may not be without the second step, also when it is set up already.</summary>
+    public bool NeedsSecondStep(int userId)
+    {
+        using var connection = connections.NewFor<SystemSettingsRow>();
+        return connection.Query<bool>($"SELECT {Needs("@userId")}", new { userId }).Single();
+    }
+
+    /// <summary>A condition in SQL: this person must set up the second step before anything else.</summary>
+    /// <param name="userId">A column or a parameter, never a value from a request.</param>
+    internal string MustSetUp(string userId) =>
+        $"""({Needs(userId)} AND NOT EXISTS (SELECT 1 FROM "SecondFactors" f WHERE f."UserId" = {userId} AND f."ConfirmedDate" IS NOT NULL))""";
+
+    private string Needs(string userId) => !AdministratorsNeedSecondStep ? Everyone
+        : $"""({Everyone} OR EXISTS (SELECT 1 FROM "UserRoles" l JOIN "Roles" r ON r."RoleId" = l."RoleId" WHERE l."UserId" = {userId} AND r."RoleKey" = '{RoleKeys.Administrator}'))""";
+
+    private const string Everyone = """(SELECT "NeedsSecondStep" FROM "SystemSettings")""";
 
     /// <summary>Changes the values that <paramref name="chosen"/> holds.</summary>
     public void Save(SystemSettingsRow chosen)
@@ -92,5 +117,6 @@ public sealed class SystemSettings(ISqlConnections connections, AuditLog log)
         var after = AuditLog.Read(connection, new SystemSettingsRow(), SystemSettingsRow.OnlyId)!;
         log.Write(connection, AuditActions.Update, after, AuditLog.Compare(before, after));
         work.Commit();
+        RequestKnown.Forget(http.HttpContext);
     }
 }

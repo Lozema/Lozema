@@ -79,6 +79,12 @@ public sealed class ModuleStore(IOptions<ModuleOptions> options)
         return null;
     }
 
+    /// <summary>Another text after anything changed in the installed modules and packages. The places in the events are left out, because they change all the time.</summary>
+    internal static Task<string?> StateAsync(DbConnection connection, CancellationToken cancellationToken) => connection.OneAsync<string>("""
+        SELECT md5(concat((SELECT string_agg((to_jsonb(m) - 'CoreEvent' - 'ModuleEvent' - 'EventTries')::text, '|' ORDER BY m."ModuleId") FROM "Modules" m), '#',
+            (SELECT string_agg(concat_ws(' ', p."ModuleId", p."Version", p."Checksum"), '|' ORDER BY p."ModuleId", p."Version") FROM "ModulePackages" p)))
+        """, cancellationToken);
+
     public static Task<List<InstalledModule>> InstalledAsync(DbConnection connection, CancellationToken cancellationToken) =>
         connection.ReadAsync("""SELECT "ModuleId", "Version", "IsActive", "InstalledDate", "UpdatedDate", "Problem", "UpdateId", "Channel", "IsAutomatic", "IsIsolated", "Approval", "Stopped" FROM "Modules" ORDER BY "ModuleId" """,
             row => new InstalledModule(row.GetString(0), SemanticVersion.Parse(row.GetString(1)), row.GetBoolean(2), row.GetDateTime(3),

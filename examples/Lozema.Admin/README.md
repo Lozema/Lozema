@@ -35,6 +35,7 @@ Every setting can be given as an environment variable that starts with `Lozema_`
 | `DataProtection:FolderPath` | Where the keys that protect cookies are kept. Needed when more than one server runs, or people are signed out at each restart. **Keep and back up this folder:** without it the second step of everyone stops working, and only recovery codes help |
 | `UploadSettings:Path` | A folder the application may write to, `App_Data/upload` by default. It is made at the first save, although nothing is uploaded yet |
 | `UseForwardedHeaders` | On behind a proxy that ends HTTPS |
+| `SecondStep:RequiredForAdministrators` | Whether an administrator has to set up the second step before anything else opens. On in production, off in development and on staging. See [Second step](#second-step) |
 | `Hsts:IncludeSubDomains` | Off by default. Browsers remember for a year that this address is only served over HTTPS; with this, also every address below it. Turn it on only when all of those have a certificate |
 | `Membership:MinPasswordLength` | 12 by default. A new password is also refused when it is one of 20,000 common ones, or little more than the username or the name of the application |
 
@@ -93,17 +94,21 @@ A migration that is in `develop` is never edited; a new one follows it. Each has
 
 A list that derives from `SearchListHandler` finds أحمد from احمد, and a number typed in Arabic digits. Every typed word must be found, in any order. A column that is searched needs an index on `lozema_search_text("Column")`, and one that people read in order has the collation `ar-x-icu`. The database must use UTF-8 and a locale that knows Arabic letters, such as `C.UTF-8` or `en_US.UTF-8`; with plain `C` the results are the same and the index does not help. The extension `pg_trgm` is added by the migration.
 
+A list answers with 1,000 rows at most, however many a request asks for, and `TotalCount` says how many there are. It is stopped after 15 seconds with the error `TooSlow`, an export after 30. Any other statement ends after 30 seconds, the limit of the database driver.
+
 Lists stay fast with 200,000 rows (`ManyRowsTests.cs`). Three things of `SearchListHandler` do that. A table can have a column `SearchText`, which the database calculates from all searched columns (`HasSearchText`, migration 202612240220). A value that comes from another table is named in `AllTogether`, so that sorting and filtering by it reads the other table once and not for each row. And a page is read in two steps, first its keys and then its rows, so a query that a handler changes in `PrepareQueryAsync` runs twice.
 
 `ProductStock` and `OrderSizes` hold the stock of each product and the number of lines of each order. Triggers keep them in step. Nothing else writes them: change `WarehouseStock` and `OrderLines`.
 
 ## Sessions
 
-Each sign-in is a row in `Sessions`, checked on every request. It ends after 30 minutes without use, after 12 hours in any case, on sign-out, when the password changes, and when the account is switched off. Rows are removed after 90 days. Ten wrong passwords for one name from one address close that name for that address for 30 minutes, and one address may send 20 sign-ins a minute. These counts are in the memory of one server and start again when it restarts.
+Each sign-in is a row in `Sessions`, checked on every request. The same question reads the rule for the second step and the preferences of the person, and the rest of the request uses that answer (`RequestKnown.cs`). Nothing of it is kept for the next request, so a change holds at once on every server. The time of the last use is written once a minute at most. It ends after 30 minutes without use, after 12 hours in any case, on sign-out, when the password changes, and when the account is switched off. Rows are removed after 90 days. Ten wrong passwords for one name from one address close that name for that address for 30 minutes, and one address may send 20 sign-ins a minute. These counts are in the memory of one server and start again when it restarts.
 
 ## Second step
 
 People can turn on a second step with any authenticator app. They scan a QR code or type the key. The server draws the code into the page (`Net.Codecrete.QrCodeGenerator`), so the key goes to no other service, and the page is never cached. The secret is encrypted with the keys of the server and recovery codes are stored as hashes. Every code works once. Ten wrong codes close the step for that address for 30 minutes. Turning it on, turning it off and making new recovery codes ask for the password again.
+
+On a real installation nobody works as an administrator with a password alone: the first page after signing in sets up the second step, and until then no page and no service answers. It is asked again of whoever becomes an administrator later. For everybody else an administrator turns it on in the system settings. Whoever loses the phone uses a recovery code; without one, another administrator turns the step off on the page of people, or `second-step-off <username>` does on the server.
 
 ## Audit log
 
@@ -111,6 +116,7 @@ People can turn on a second step with any authenticator app. They scan a QR code
 
 - A row with `DataAuditLog` is logged by the save and delete handlers. A test fails when a saved row lacks it. Code that changes a table with its own SQL calls `AuditLog.Write` itself.
 - Fields that are never sent out (`MinSelectLevel.Never`) are never logged. `Audited(KeepValues = false)` writes that a field changed, without its values; passwords and recovery codes use that.
+- A field with a right of its own, such as the cost of a product, keeps it here: a reader without the right sees that it changed, not from what to what, and does not find it by searching for the number (`HiddenChanges.cs`).
 - Changes have no names in a language: a screen shows the field in the language of its reader. Moments are in UTC.
 - Not logged: signing in and out, which `Sessions` holds; the chosen language; everything that `demo-data` adds.
 - Entries are never deleted. That is the safe state until the owner decides how long they are kept.
@@ -220,7 +226,7 @@ The tables have the fields of today's product and order pages and no others. A f
 | Service, under `Services/Sales/` | Right |
 | --- | --- |
 | `Product/List`, `Product/Retrieve`, `Category/List` | `Products:View` |
-| `Product/Update`, `Product/SetStatus`, `Category/Create` | `Products:Edit`; price, cost and tax also need `Products:Price`, stock and its limit `Products:Stock` |
+| `Product/Update`, `Product/SetStatus`, `Category/Create` | `Products:Edit`; price, cost and tax also need `Products:Price`, which brings the right to see the cost, stock and its limit `Products:Stock` |
 | `Product/Create` | `Products:Edit` and `Products:Price`, because a product has a price from the start |
 | `Product/ReadImport`, `Product/Import` | `Products:Edit`; the columns for prices and for stock need the same rights as on the page |
 | `Product/Delete` | `Products:Delete` |
@@ -232,6 +238,8 @@ The tables have the fields of today's product and order pages and no others. A f
 | `OrderMoney/ApproveRefund`, `OrderMoney/RefuseRefund` | `Orders:ApproveRefunds` |
 | `OrderMoney/CompleteRefund` | `Orders:CompleteRefunds` |
 
+- **Whose orders.** `Orders:View` opens the orders that a person added. `Orders:Team` adds those of everybody in their active teams, `Orders:Warehouse` those that reserved, left or came back in their warehouses (chosen on the page of people), `Orders:All` every order. Of several roles the widest counts. The rule stands in `OrderAccess.cs` alone and is part of every query for people: lists, counts, sums, exports, search, the dashboard, reports, refunds, notices, tasks and each step. An order that somebody may not see is answered like one that does not exist. Whoever could see orders before migration `202612260900` keeps seeing all. Only somebody with `Orders:All` hands out `Orders:Team`, `Orders:Warehouse` or a warehouse, or puts people into a team whose members see by it.
+- **What a product costs** is in lists, pages, exports and the audit log only for `Products:Cost`. A role with `Products:Price` has it already.
 - **Two people, one record.** `Update` must send the `Version` that was read. When somebody saved in between, the answer is the error `ConcurrencyConflict` and nothing is saved; `Retrieve` then has `LastChangedBy` and `LastChanged`. For a product, `IgnoreConcurrencyVersion` overwrites on purpose. An order has no such way.
 - **Several products at once.** `SetStatus` and `Delete` take up to 100 products. The ones that are refused come back in `Failed` with the reason, and the others are done. To undo a status change, send `Changed` back with `Status` and `WasStatus` swapped.
 - **Import from Excel and CSV** (`ProductImport.cs`, `Host/Services/ImportFiles.cs`). The code of a product says which one a row means: a known code changes the product, a new one adds it. An empty cell changes nothing. The quantity counts only for a new product, as its first movement; a row with another quantity for a product that exists is refused, because the file may be older than the last sale. A check does all that the import does and takes it back, so both give the same answer. A bad row is named and left out, and the others are saved. At most 2,000 rows and 5 MB; formulas are not worked out; the file stays in the memory of the server for at most half an hour, for that person only.

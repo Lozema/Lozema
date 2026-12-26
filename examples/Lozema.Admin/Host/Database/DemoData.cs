@@ -28,14 +28,14 @@ public sealed class DemoData(ISqlConnections connections, IPasswordHashService h
     private static readonly string[][] Rights =
     [
         [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Price, ProductPermissions.Stock, ProductPermissions.Delete,
-            OrderPermissions.View, OrderPermissions.Edit, OrderPermissions.ChangeStatus, OrderPermissions.Cancel, OrderPermissions.Returns, OrderPermissions.ApproveReturns,
+            OrderPermissions.View, OrderPermissions.All, OrderPermissions.Edit, OrderPermissions.ChangeStatus, OrderPermissions.Cancel, OrderPermissions.Returns, OrderPermissions.ApproveReturns,
             OrderPermissions.Payments, OrderPermissions.ApproveRefunds, OrderPermissions.CompleteRefunds,
             InventoryPermissions.View, InventoryPermissions.Warehouses, SettingsPermissions.ShareViews,
             TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditTeam, TaskPermissions.EditProject, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore, TaskPermissions.Delete,
             TaskPermissions.Export, TaskPermissions.Projects, TaskPermissions.Teams],
-        [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Stock, OrderPermissions.View, OrderPermissions.Edit, OrderPermissions.ChangeStatus, OrderPermissions.Returns, InventoryPermissions.View,
+        [ProductPermissions.View, ProductPermissions.Edit, ProductPermissions.Stock, OrderPermissions.View, OrderPermissions.All, OrderPermissions.Edit, OrderPermissions.ChangeStatus, OrderPermissions.Returns, InventoryPermissions.View,
             TaskPermissions.Create, TaskPermissions.EditOwn, TaskPermissions.EditTeam, TaskPermissions.EditProject, TaskPermissions.Assign, TaskPermissions.Archive, TaskPermissions.Restore],
-        [ProductPermissions.View, OrderPermissions.View, TaskPermissions.View],
+        [ProductPermissions.View, OrderPermissions.View, OrderPermissions.All, TaskPermissions.View],
     ];
 
     // Chosen for what makes Arabic hard: hamza, long alef, final ya and ta marbuta, vowel marks, and Latin names among Arabic ones.

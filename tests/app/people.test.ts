@@ -8,8 +8,8 @@ import { LANGUAGES, open } from './app.ts';
 /* AD-05.4 and IM-03.3. An invitation from the first press to the first page of the new person, what the bell says about it,
    and the page with that person's sign-ins, where the session is ended. */
 const WORDS = {
-  ar: { invite: 'دعوة مستخدم', create: 'إنشاء الدعوة', done: 'تم', name: 'نوال الهاجري', bell: 'قُبلت دعوتك إلى نوال الهاجري', readAll: 'تحديد الكل كمقروء', open: 'مفتوحة', endAll: 'إنهاء كل الجلسات', ended: 'أنهاها مسؤول' },
-  en: { invite: 'Invite a user', create: 'Create invitation', done: 'Done', name: 'Grace Field', bell: 'Grace Field accepted your invitation', readAll: 'Mark all as read', open: 'Open', endAll: 'End all sessions', ended: 'Ended by an administrator' },
+  ar: { invite: 'دعوة مستخدم', create: 'إنشاء الدعوة', done: 'تم', name: 'نوال الهاجري', bell: 'قُبلت دعوتك إلى نوال الهاجري', readAll: 'تحديد الكل كمقروء', open: 'مفتوحة', endAll: 'إنهاء كل الجلسات', ended: 'أنهاها مسؤول', warehouses: 'المستودعات', save: 'حفظ' },
+  en: { invite: 'Invite a user', create: 'Create invitation', done: 'Done', name: 'Grace Field', bell: 'Grace Field accepted your invitation', readAll: 'Mark all as read', open: 'Open', endAll: 'End all sessions', ended: 'Ended by an administrator', warehouses: 'Warehouses', save: 'Save' },
 };
 const PASSWORD = 'Of-My-Own-4821';
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -77,6 +77,28 @@ describe.each(LANGUAGES)('%s', lang => {
     const home = await context.request.get(new URL('/', page.url()).href, { maxRedirects: 0 });
     expect(home.headers()['location']).toContain('/account/sign-in');
     await context.close();
+    await page.context().close();
+  });
+
+  test('the warehouses of a person are chosen beside the roles and are there again', async () => {
+    const page = await open(browser, `app-${lang}`, '/people?q=demo-viewer');
+    const panel = page.getByRole('dialog');
+    const field = panel.getByRole('combobox', { name: w.warehouses });
+    const saved = () => page.waitForResponse('**/Services/Administration/UserWarehouse/Update');
+    const openPerson = async () => { await page.locator('.host-open').first().click(); await field.waitFor(); };
+    await openPerson();
+    await field.click();
+    const first = page.locator('.lz-pop-list').getByRole('option').first();
+    const warehouse = (await first.innerText()).trim();
+    await first.click();
+    await page.keyboard.press('Escape');
+    await isAccessible(page, 'warehouses');
+    expect((await Promise.all([saved(), panel.getByRole('button', { name: w.save, exact: true }).click()]))[0].status()).toBe(200);
+    await panel.waitFor({ state: 'detached' });
+    await openPerson();
+    /* Its name stands on the chip that takes it away again. */
+    await panel.getByRole('button', { name: warehouse }).click();
+    await Promise.all([saved(), panel.getByRole('button', { name: w.save, exact: true }).click()]);
     await page.context().close();
   });
 });

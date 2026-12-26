@@ -37,7 +37,7 @@ public sealed class OrderDraftResponse : ServiceResponse
 }
 
 /// <summary>Writes a new order, or changes one that is still a draft. A draft reserves nothing, so the stock is not asked.</summary>
-public sealed class OrderDrafts(HandledRequests handled, StockLedger ledger, AuditLog log, IPermissionService permissions, IUserAccessor users, ITextLocalizer texts, TimeProvider clock)
+public sealed class OrderDrafts(HandledRequests handled, StockLedger ledger, AuditLog log, IPermissionService permissions, OrderAccess access, IUserAccessor users, ITextLocalizer texts, TimeProvider clock)
 {
     private const int LongestName = 200;
     public const int MostLines = 100;
@@ -93,6 +93,7 @@ public sealed class OrderDrafts(HandledRequests handled, StockLedger ledger, Aud
         var known = new List<Known>();
         if (id is not null)
         {
+            access.Require(connection, id.Value);
             // Reading for the log locks the order until the end.
             before = (OrderRow?)AuditLog.Read(connection, new OrderRow(), id.Value) ?? throw DataValidation.EntityNotFoundError(new OrderRow(), id.Value, texts);
             if (request.Version != connection.Query<int>("""SELECT "Version" FROM "Orders" WHERE "OrderId" = @id""", new { id }).Single())

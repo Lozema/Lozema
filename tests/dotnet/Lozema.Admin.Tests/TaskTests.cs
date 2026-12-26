@@ -544,7 +544,7 @@ public sealed class TaskTests(AdminServer server)
     [Fact]
     public async Task A_record_is_linked_only_by_people_who_may_see_it()
     {
-        using var mona = await PersonAsync([.. Employee, OrderPermissions.View]);
+        using var mona = await PersonAsync([.. Employee, OrderPermissions.All]);
         using var omar = await PersonAsync(Employee);
         var order = await server.Database.ReadAsync<int>("""INSERT INTO "Orders" ("CustomerName", "OrderDate", "Payment", "Total", "InsertDate", "InsertUserId") VALUES ('عميل سري', now(), 'card', 0, now(), 0) RETURNING "OrderId" """);
         var type = OrderRow.Fields.RowIdentifier;

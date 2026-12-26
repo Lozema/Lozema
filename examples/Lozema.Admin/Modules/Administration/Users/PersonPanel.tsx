@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { Button, Callout, ConfirmDialog, CopyButton, EmailInput, ErrorSummary, Field, FormSection, PasswordInput, PasswordStrength, Select, showToast, SidePanel, Switch, TextInput, type FormError } from '@lozema/react';
+import { Button, Callout, ConfirmDialog, CopyButton, EmailInput, ErrorSummary, Field, FormSection, MultiSelect, PasswordInput, PasswordStrength, Select, showToast, SidePanel, Switch, TextInput, type FormError } from '@lozema/react';
 import { resolveUrl, stringFormat, type ListResponse, type RetrieveResponse, type SaveResponse, type ServiceResponse } from '@serenity-is/corelib';
 import { useEffect, useState } from 'react';
 import { ask, Refusal, say } from '../../Shared/page.tsx';
@@ -10,14 +10,15 @@ import { RoleChoice } from './RoleChoice.tsx';
 interface RightsResponse extends ServiceResponse { Rights: Record<string, boolean> }
 
 async function read(id: number): Promise<{ form: PersonForm; hasSecondStep: boolean }> {
-  const [person, roles, rights] = await Promise.all([
+  const [person, roles, warehouses, rights] = await Promise.all([
     ask<RetrieveResponse<Person>>('Administration/User/Retrieve', { EntityId: id }),
     ask<ListResponse<number>>('Administration/UserRole/List', { UserId: id }),
+    ask<ListResponse<number>>('Administration/UserWarehouse/List', { UserId: id }),
     ask<RightsResponse>('Administration/UserPermission/List', { UserId: id }),
   ]);
   const { Username, DisplayName, Email, IsActive, HasSecondFactor } = person.Entity!;
   return {
-    form: { Username, DisplayName, Email: Email ?? '', Password: '', IsActive: IsActive === 1, Roles: roles.Entities ?? [], Rights: rights.Rights },
+    form: { Username, DisplayName, Email: Email ?? '', Password: '', IsActive: IsActive === 1, Roles: roles.Entities ?? [], Warehouses: warehouses.Entities ?? [], Rights: rights.Rights },
     hasSecondStep: HasSecondFactor === true,
   };
 }
@@ -48,7 +49,7 @@ export default function PersonPanel({ page, roles, id, onClose, onSaved }: { pag
   const errorOf = (field: string) => errors.find(error => error.fieldId === fieldId(field))?.message;
   const fail = (found: FormError[]) => { setErrors(found); setAttempt(count => count + 1); };
 
-  /* Three services. What one of them saved is remembered, so trying again after a failure does not add the person twice. */
+  /* Four services. What one of them saved is remembered, so trying again after a failure does not add the person twice. */
   const save = async () => {
     if (!saved) return;
     const missing = [
@@ -64,11 +65,15 @@ export default function PersonPanel({ page, roles, id, onClose, onSaved }: { pag
       if (account) {
         const answer = await withPassword(() => ask<SaveResponse>(`Administration/User/${savedId === null ? 'Create' : 'Update'}`, { ...(savedId === null ? {} : { EntityId: savedId }), Entity: account }));
         savedId ??= Number(answer.EntityId);
-        base = { ...form, Password: '', IsActive: base.IsActive && savedId === null ? true : form.IsActive, Roles: base.Roles, Rights: base.Rights };
+        base = { ...form, Password: '', IsActive: base.IsActive && savedId === null ? true : form.IsActive, Roles: base.Roles, Warehouses: base.Warehouses, Rights: base.Rights };
       }
       if (!sameSet(base.Roles, form.Roles)) {
         await withPassword(() => ask('Administration/UserRole/Update', { UserId: savedId, Roles: form.Roles }));
         base = { ...base, Roles: form.Roles };
+      }
+      if (!sameSet(base.Warehouses, form.Warehouses)) {
+        await withPassword(() => ask('Administration/UserWarehouse/Update', { UserId: savedId, Warehouses: form.Warehouses }));
+        base = { ...base, Warehouses: form.Warehouses };
       }
       if (!sameRights(base.Rights, form.Rights)) await withPassword(() => ask('Administration/UserPermission/Update', { UserId: savedId, Rights: form.Rights }));
       showToast(text('Saved'));
@@ -117,6 +122,9 @@ export default function PersonPanel({ page, roles, id, onClose, onSaved }: { pag
           {hasSecondStep && !isOwn ? <div className="lz-wide"><p>{text('SecondStepOn')}</p><Button onClick={() => setAsking(true)}>{text('TurnOffSecondStep')}</Button></div> : null}
         </FormSection>
         <RoleChoice disabled={isOwn} roles={roles} value={form.Roles} onChange={Roles => change({ Roles })} />
+        <Field label={text('Warehouses')} hint={text('WarehousesHint')}>
+          <MultiSelect disabled={isOwn} maxShown={6} items={Object.entries(page.Warehouses ?? {}).map(([value, label]) => ({ value, text: label }))} value={form.Warehouses.map(String)} onChange={chosen => change({ Warehouses: chosen.map(Number) })} />
+        </Field>
         {isOwn ? null : (
           <FormSection title={text('OwnRights')} description={text('OwnRightsHelp')} collapsible defaultOpen={false}>
             {page.Groups.flatMap(group => Object.entries(group.Rights)).map(([key, label]) => (
