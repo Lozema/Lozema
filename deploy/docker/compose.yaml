@@ -16,8 +16,10 @@ services:
         target: /docker-entrypoint-initdb.d/users.sh
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "lozema"]
-      interval: 3s
-      retries: 40
+      interval: 30s
+      start_interval: 2s
+      start_period: 120s
+      retries: 3
 
   lozema:
     image: ghcr.io/lozema/lozema:${LOZEMA_VERSION:-develop}
@@ -56,9 +58,11 @@ services:
         - bash
         - -c
         - exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /health/ready HTTP/1.0\r\nHost:localhost\r\nX-Forwarded-Proto:https\r\n\r\n' >&3; head -1 <&3 | grep -q ' 200 '
-      interval: 3s
-      retries: 40
-      start_period: 60s
+      # Often until it is up, seldom afterwards: each look costs a few queries.
+      interval: 30s
+      start_interval: 2s
+      start_period: 180s
+      retries: 3
 
   # Only with a domain: takes a free certificate and renews it.
   web:
@@ -73,8 +77,10 @@ services:
       - certificates:/data
     healthcheck:
       test: ["CMD", "nc", "-z", "127.0.0.1", "443"]
-      interval: 2s
-      retries: 15
+      interval: 30s
+      start_interval: 2s
+      start_period: 60s
+      retries: 3
 
 volumes:
   database:

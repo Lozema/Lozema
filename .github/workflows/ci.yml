@@ -213,8 +213,9 @@ jobs:
         with: { name: audit-examples, path: artifacts/audit-examples, retention-days: 30, if-no-files-found: ignore }
 
   docker:
-    name: Install with Docker by one command
-    runs-on: ubuntu-latest
+    name: Install with Docker by one command (${{ matrix.kind }})
+    runs-on: ${{ matrix.runner }}
+    strategy: { fail-fast: false, matrix: { include: [{ kind: amd64, runner: ubuntu-latest }, { kind: arm64, runner: ubuntu-24.04-arm }] } }
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -243,6 +244,46 @@ jobs:
 
   # Every change of develop goes to staging once all checks are green. Without the variable STAGING_HOST there is no server
   # and this job does not run. The key in the secret can only call deploy/staging/lozema-staging on that server.
+  # The owner decided on 2026-12-26 that every tested state of develop is published as an image. deploy/docker/install.sh takes it.
+  image:
+    name: Publish the Docker image (${{ matrix.kind }})
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: [rules, security, build, browser, pictures, application, approved-preview, docker]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    permissions: { contents: read, packages: write }
+    strategy: { matrix: { include: [{ kind: amd64, runner: ubuntu-latest }, { kind: arm64, runner: ubuntu-24.04-arm }] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Build and push
+        env:
+          TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/lozema/lozema:${{ github.sha }}-${{ matrix.kind }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker build --pull --file deploy/docker/Dockerfile --build-arg COMMIT="$GITHUB_SHA" --tag "$IMAGE" .
+          docker push "$IMAGE"
+
+  image-name:
+    name: Give both images the name develop
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: read, packages: write }
+    concurrency: { group: image, cancel-in-progress: false }
+    steps:
+      - name: Join them, unless a newer commit is there already
+        env:
+          TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/lozema/lozema
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create --tag "$IMAGE:$GITHUB_SHA" "$IMAGE:$GITHUB_SHA-amd64" "$IMAGE:$GITHUB_SHA-arm64"
+          newest=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/develop | cut -f1)
+          if [ "$newest" = "$GITHUB_SHA" ] || ! docker buildx imagetools inspect "$IMAGE:develop" >/dev/null 2>&1; then
+            docker buildx imagetools create --tag "$IMAGE:develop" "$IMAGE:$GITHUB_SHA"
+          fi
+
   staging:
     name: Deploy to staging
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.STAGING_HOST != ''

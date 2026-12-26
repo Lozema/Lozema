@@ -86,6 +86,7 @@ if [ -n "$domain" ]; then
 fi
 
 # A ready image when there is one, otherwise it is built here.
+[ -n "$source" ] || say 'Looking for a ready image'
 if [ -n "$source" ] || ! docker compose pull --quiet lozema 2>/dev/null; then
   say 'Building Lozema. The first time takes some minutes.'
   docker compose build lozema
