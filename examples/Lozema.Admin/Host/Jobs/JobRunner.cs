@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Data;
 
 namespace Lozema.Admin.Host.Jobs;
@@ -29,6 +30,9 @@ public sealed partial class JobRunner(IEnumerable<IJob> jobs, ISqlConnections co
     private const int LongestError = 500;
     private static readonly TimeSpan Look = TimeSpan.FromMinutes(1);
 
+    /// <summary>When each job is due next, as far as this server knows.</summary>
+    private readonly ConcurrentDictionary<string, DateTime> notBefore = new();
+
     public IReadOnlyList<IJob> Jobs { get; } = [.. jobs];
 
     /// <summary>With <c>Jobs:Enabled</c> set to false this server starts nothing by itself.</summary>
@@ -41,6 +45,9 @@ public sealed partial class JobRunner(IEnumerable<IJob> jobs, ISqlConnections co
         using var timer = new PeriodicTimer(Look, clock);
         do
         {
+            // The last start only ever moves on, so before this moment the database has nothing new to say.
+            if (notBefore.GetValueOrDefault(job.Key) > clock.GetUtcNow().UtcDateTime)
+                continue;
             try
             {
                 await RunIfDueAsync(job, stoppingToken);
@@ -93,11 +100,13 @@ public sealed partial class JobRunner(IEnumerable<IJob> jobs, ISqlConnections co
                 return null;
             var now = clock.GetUtcNow().UtcDateTime;
             var last = connection.Query<DateTime?>("""SELECT max("StartedDate") FROM "JobRuns" WHERE "JobKey" = @key""", new { key = job.Key }).Single();
-            if (onlyIfDue && last + job.Every > now)
+            if (onlyIfDue && last is DateTime at && at + job.Every > now)
             {
+                notBefore[job.Key] = at + job.Every;
                 Unlock(connection, job);
                 return null;
             }
+            notBefore[job.Key] = now + job.Every;
             EndLeftOver(connection, job, now);
             var id = connection.Query<long>("""
                 INSERT INTO "JobRuns" ("JobKey", "StartedDate", "UserId") VALUES (@key, @now, @userId) RETURNING "JobRunId"

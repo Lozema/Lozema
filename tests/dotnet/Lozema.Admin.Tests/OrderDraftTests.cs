@@ -110,8 +110,8 @@ public sealed class OrderDraftTests(AdminServer server)
     {
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
         var draft = Draft("سعاد", (await ProductAsync(admin, 10), 1));
-        using var changer = await server.WithRightsAsync("test-draft-status", ProductPermissions.View, OrderPermissions.View, OrderPermissions.ChangeStatus);
-        using var writer = await server.WithRightsAsync("test-draft-writer", OrderPermissions.Edit);
+        using var changer = await server.WithRightsAsync("test-draft-status", ProductPermissions.View, OrderPermissions.All, OrderPermissions.ChangeStatus);
+        using var writer = await server.WithRightsAsync("test-draft-writer", OrderPermissions.Edit, OrderPermissions.All);
         Assert.Equal("AccessDenied", await RefusedAsync(changer, draft));
         Assert.NotEqual(HttpStatusCode.OK, await PageAsync(changer, "/orders/new"));
         Assert.Equal(HttpStatusCode.OK, await PageAsync(writer, "/orders/new"));

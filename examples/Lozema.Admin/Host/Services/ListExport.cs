@@ -91,7 +91,7 @@ public sealed class ListExport(ITextLocalizer texts, AuditLog log, TimeProvider 
             if (!turn.IsAcquired)
                 throw new ValidationError("TooOften", null, ExportTexts.TooOften.ToString(texts));
         var zone = ReaderZone.Of(request.TimeZone);
-        var found = await list.ListAsync(uow.Connection, new ListRequest
+        var found = await list.ListAsync(uow.Connection, new WholeListRequest
         {
             ContainsText = request.ContainsText,
             EqualityFilter = request.EqualityFilter,

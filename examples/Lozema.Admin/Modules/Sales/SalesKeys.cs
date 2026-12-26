@@ -8,7 +8,10 @@ public static class ProductPermissions
     public const string View = "Products:View";
     [DescriptionText("إضافة المنتجات وتعديلها"), ImplicitPermission(View)]
     public const string Edit = "Products:Edit";
-    [DescriptionText("تغيير السعر والتكلفة والضريبة")]
+    [DescriptionText("عرض تكلفة المنتجات")]
+    public const string Cost = "Products:Cost";
+    /// <summary>Nobody changes what they may not see, so it brings the right to see the cost.</summary>
+    [DescriptionText("تغيير السعر والتكلفة والضريبة"), ImplicitPermission(Cost)]
     public const string Price = "Products:Price";
     [DescriptionText("تغيير المخزون وحد التنبيه")]
     public const string Stock = "Products:Stock";
@@ -19,8 +22,15 @@ public static class ProductPermissions
 [NestedPermissionKeys, DisplayText("الطلبات")]
 public static class OrderPermissions
 {
-    [DescriptionText("عرض الطلبات")]
+    /// <summary>Opens the orders that a person added. The three below open more, see <see cref="OrderAccess"/>. The steps are done only with orders that the person sees.</summary>
+    [DescriptionText("عرض الطلبات التي أضافها")]
     public const string View = "Orders:View";
+    [DescriptionText("عرض طلبات فريقه"), ImplicitPermission(View)]
+    public const string Team = "Orders:Team";
+    [DescriptionText("عرض طلبات مستودعاته"), ImplicitPermission(View)]
+    public const string Warehouse = "Orders:Warehouse";
+    [DescriptionText("عرض كل الطلبات"), ImplicitPermission(View), ImplicitPermission(Team), ImplicitPermission(Warehouse)]
+    public const string All = "Orders:All";
     [DescriptionText("إضافة الطلبات وتعديل المسودات"), ImplicitPermission(View), ImplicitPermission(ProductPermissions.View)]
     public const string Edit = "Orders:Edit";
     [DescriptionText("تغيير حالة الطلب"), ImplicitPermission(View)]

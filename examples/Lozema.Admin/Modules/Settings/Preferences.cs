@@ -1,3 +1,4 @@
+using Lozema.Admin.Host.Identity;
 using Lozema.AspNetCore;
 using Microsoft.Extensions.Options;
 
@@ -51,7 +52,7 @@ public sealed record Appearance(string Theme, bool DarkWithDevice, bool HighCont
 /// Keeps the choices with the account, so they follow the person to another device. Only the choices that are sent are written, so
 /// changing the theme never touches the density or the layout, also when two pages save at once.
 /// </summary>
-public sealed class Preferences(ISqlConnections connections, IOptions<LozemaThemeSettings> themes)
+public sealed class Preferences(ISqlConnections connections, IOptions<LozemaThemeSettings> themes, IHttpContextAccessor http)
 {
     public Appearance Defaults { get; } = Appearance.DefaultWith(themes.Value.DefaultTheme);
 
@@ -65,6 +66,8 @@ public sealed class Preferences(ISqlConnections connections, IOptions<LozemaThem
     {
         if (IdOf(person) is not int userId)
             return null;
+        if (RequestKnown.Of(http.HttpContext, person) is { } known)
+            return known.Choices;
         using var connection = connections.NewByKey("Default");
         return connection.Query<PreferenceChoices>("""
             SELECT "Theme", "DarkWithDevice", "HighContrast", "GridDensity", "RecordLayout", "MenuCollapsed", "Digits" FROM "Preferences" WHERE "UserId" = @userId
@@ -108,6 +111,7 @@ public sealed class Preferences(ISqlConnections connections, IOptions<LozemaThem
             VALUES (@userId, {string.Join(", ", written.Select(name => values[name] is null ? "NULL" : "@" + name))})
             ON CONFLICT ("UserId") DO UPDATE SET {string.Join(", ", written.Select(name => $"\"{name}\" = excluded.\"{name}\""))}
             """, new { userId, chosen.Theme, chosen.DarkWithDevice, chosen.HighContrast, chosen.GridDensity, chosen.RecordLayout, chosen.MenuCollapsed, chosen.Digits });
+        RequestKnown.Forget(http.HttpContext);
     }
 
     private static int? IdOf(System.Security.Claims.ClaimsPrincipal person) => int.TryParse(person.GetIdentifier(), CultureInfo.InvariantCulture, out var id) ? id : null;

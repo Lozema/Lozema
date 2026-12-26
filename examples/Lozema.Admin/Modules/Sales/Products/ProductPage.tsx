@@ -138,7 +138,7 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
     price: (
       <FormSection title={text('Price')} description={page.MayPrice ? undefined : text('NoRight')}>
         {box('Price', amount('Price'), { required: true })}
-        {box('Cost', amount('Cost'))}
+        {page.MaySeeCost ? box('Cost', amount('Cost')) : null}
         {box('TaxRate', <Select disabled={!page.MayPrice} items={[{ value: '15', text: '15%' }, { value: '0', text: text('Exempt') }]} value={String(form.TaxRate)} onChange={rate => change({ TaxRate: Number(rate ?? form.TaxRate) })} />)}
         <dl className="host-facts lz-wide"><div><dt>{text('WithTax')}</dt><dd className="lz-num">{total === null ? '—' : formatMoney(total, CURRENCY, reader)}</dd></div></dl>
       </FormSection>

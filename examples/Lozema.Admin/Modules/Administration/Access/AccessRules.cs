@@ -1,5 +1,6 @@
 using System.Data;
 using Lozema.Admin.Host.Identity;
+using Lozema.Admin.Sales;
 
 namespace Lozema.Admin.Administration;
 
@@ -87,7 +88,7 @@ public sealed partial class AccessRules(IUserAccessor users, IPermissionKeyListe
         foreach (var roleId in roleIds)
         {
             var key = work.Connection.Query<string>("""SELECT "RoleKey" FROM "Roles" WHERE "RoleId" = @roleId""", new { roleId }).FirstOrDefault();
-            if (key == RoleKeys.Administrator || !RightsOfRole(work.Connection, roleId).Keys.IsSubsetOf(own.Keys))
+            if (key == RoleKeys.Administrator || !IsWithin(RightsOfRole(work.Connection, roleId), own))
                 return false;
         }
         return true;
@@ -117,12 +118,19 @@ public sealed partial class AccessRules(IUserAccessor users, IPermissionKeyListe
         work.Connection.Execute($"SELECT pg_advisory_xact_lock({LockId})");
     }
 
+    /// <summary>
+    /// These rights reach as far as the teams and warehouses of whoever has them. Two people with the same one see different orders, so only
+    /// somebody who sees them all can know that they give no more than they have.
+    /// </summary>
+    private static readonly string[] Personal = [OrderPermissions.Team, OrderPermissions.Warehouse];
+
+    private static bool IsWithin(Rights others, Rights own) =>
+        own.All || (!others.All && others.Keys.IsSubsetOf(own.Keys) && (own.Keys.Contains(OrderPermissions.All) || !others.Keys.Overlaps(Personal)));
+
     private void EnsureWithinOwn(IDbConnection connection, Rights others)
     {
         var own = RightsOfPerson(connection, ActorId);
-        if (own.All)
-            return;
-        if (others.All || !others.Keys.IsSubsetOf(own.Keys))
+        if (!IsWithin(others, own))
             throw Refused("MoreThanOwn", AccessTexts.MoreThanOwn);
     }
 

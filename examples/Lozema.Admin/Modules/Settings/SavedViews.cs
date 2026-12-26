@@ -180,19 +180,35 @@ public sealed class SavedViews(ISqlConnections connections, IPermissionService p
     private SavedViewsResponse Read(IDbConnection connection, int userId, string list, int? saved = null)
     {
         var canShare = CanShare;
+        // One row for each view, and one without a view when there is none: the layout stands in all of them.
+        var rows = connection.Query<ViewRow>($"""
+            SELECT coalesce(v."SavedViewId", 0) AS "Id", coalesce(v."Name", '') AS "Name", coalesce(v."Shared", false) AS "Shared", coalesce(v."Shared" AND NOT @canShare, false) AS "ReadOnly",
+                coalesce(v."Content", '') AS "Content", f."SavedViewId" IS NOT NULL AS "IsFirst", l."Content" AS "Layout"
+            FROM (SELECT 1) one LEFT JOIN "ListLayouts" l ON l."UserId" = @userId AND l."List" = @list LEFT JOIN "SavedViews" v ON {Seen}
+                LEFT JOIN "FirstViews" f ON f."SavedViewId" = v."SavedViewId" AND f."UserId" = @userId AND f."List" = @list
+            ORDER BY v."Name", v."SavedViewId"
+            """, new { list, userId, canShare }).ToList();
+        var views = rows.Where(row => row.Id > 0).ToList();
         return new()
         {
-            Views = [.. connection.Query<SavedView>($"""
-                SELECT v."SavedViewId" AS "Id", v."Name", v."Shared", v."Shared" AND NOT @canShare AS "ReadOnly", v."Content" FROM "SavedViews" v WHERE {Seen} ORDER BY v."Name", v."SavedViewId"
-                """, new { list, userId, canShare })],
+            Views = [.. views.Select(row => new SavedView { Id = row.Id, Name = row.Name, Shared = row.Shared, ReadOnly = row.ReadOnly, Content = row.Content })],
             // A view that is no longer shared is not the first one of somebody else any more.
-            First = connection.Query<int?>($"""
-                SELECT v."SavedViewId" FROM "FirstViews" f JOIN "SavedViews" v USING ("SavedViewId") WHERE f."UserId" = @userId AND f."List" = @list AND {Seen}
-                """, new { list, userId }).FirstOrDefault(),
+            First = views.Find(row => row.IsFirst)?.Id,
             CanShare = canShare,
-            Layout = connection.Query<string>("""SELECT "Content" FROM "ListLayouts" WHERE "UserId" = @userId AND "List" = @list""", new { userId, list }).FirstOrDefault(),
+            Layout = rows[0].Layout,
             Saved = saved,
         };
+    }
+
+    private sealed class ViewRow
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public bool Shared { get; set; }
+        public bool ReadOnly { get; set; }
+        public string Content { get; set; } = "";
+        public bool IsFirst { get; set; }
+        public string? Layout { get; set; }
     }
 
     private string Checked(string? list)

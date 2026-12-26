@@ -96,6 +96,7 @@ public static class AuditFieldTexts
     public static readonly LocalText Tags = "الوسوم";
     public static readonly LocalText LinkedRecords = "السجلات المرتبطة";
     public static readonly LocalText Members = "الأعضاء";
+    public static readonly LocalText Warehouses = "المستودعات";
     public static readonly LocalText MemberTeams = "الفرق";
     public static readonly LocalText Sections = "الأقسام";
     public static readonly LocalText Milestones = "المراحل";

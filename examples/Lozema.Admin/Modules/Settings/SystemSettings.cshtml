@@ -25,7 +25,7 @@
     </fieldset>
     <div>
       <label class="lz-check"><input type="checkbox" role="switch" class="lz-switch" name="needsSecondStep" aria-describedby="step-help" value="true" checked="@Model.NeedsSecondStep"><span class="lz-check-text lz-strong">@SystemSettingsTexts.NeedsSecondStep.ToString(Texts)</span></label>
-      <p class="lz-field-hint" id="step-help">@SystemSettingsTexts.NeedsSecondStepHelp.ToString(Texts) @SystemSettingsTexts.OffByDefault.ToString(Texts)</p>
+      <p class="lz-field-hint" id="step-help">@SystemSettingsTexts.NeedsSecondStepHelp.ToString(Texts)@(Model.AdministratorsNeedSecondStep ? $" {SystemSettingsTexts.AdministratorsNeedIt.ToString(Texts)}" : "") @SystemSettingsTexts.OffByDefault.ToString(Texts)</p>
     </div>
     <fieldset class="host-choice" aria-describedby="shipping-help">
       <legend>@SystemSettingsTexts.ShippingRefund.ToString(Texts)</legend>

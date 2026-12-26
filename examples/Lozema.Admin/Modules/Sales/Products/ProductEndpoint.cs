@@ -36,16 +36,16 @@ public sealed class ProductEndpoint : ServiceEndpoint
 
     [HttpPost, AuthorizeList(typeof(ProductRow))]
     public Task<FileContentResult> Export(IUnitOfWork uow, ExportRequest request, [FromServices] IProductListHandler handler, [FromServices] ListExport export,
-        [FromServices] ITextLocalizer texts, CancellationToken cancellationToken)
+        [FromServices] ITextLocalizer texts, [FromServices] IPermissionService permissions, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(export);
-        return export.WriteAsync(uow, request, handler, "products", Columns(texts), cancellationToken);
+        return export.WriteAsync(uow, request, handler, "products", Columns(texts, permissions), cancellationToken);
     }
 
     [HttpPost, AuthorizeList(typeof(ProductRow))]
-    public ExportColumnsResponse ExportColumns(ServiceRequest request, [FromServices] ITextLocalizer texts) => ListExport.Describe(Columns(texts));
+    public ExportColumnsResponse ExportColumns(ServiceRequest request, [FromServices] ITextLocalizer texts, [FromServices] IPermissionService permissions) => ListExport.Describe(Columns(texts, permissions));
 
-    private static List<ExportColumn<ProductRow>> Columns(ITextLocalizer texts)
+    private static List<ExportColumn<ProductRow>> Columns(ITextLocalizer texts, IPermissionService permissions)
     {
         var fields = ProductRow.Fields;
         var isEnglish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
@@ -58,7 +58,7 @@ public sealed class ProductEndpoint : ServiceEndpoint
             new(fields.CategoryId, texts, product => (isEnglish ? product.CategoryEnglishName : null) ?? product.CategoryArabicName),
             new(fields.Status, texts, product => statuses[product.Status!]),
             new(fields.Price, texts, product => product.Price),
-            new(fields.Cost, texts, product => product.Cost),
+            .. permissions.HasPermission(ProductPermissions.Cost) ? [new(fields.Cost, texts, product => product.Cost)] : Array.Empty<ExportColumn<ProductRow>>(),
             new($"{fields.TaxRate.GetTitle(texts)} %", product => product.TaxRate) { Id = nameof(ProductRow.TaxRate) },
             new(fields.Stock, texts, product => product.Stock, isSummed: true),
             new(fields.Reserved, texts, product => product.Reserved, isSummed: true),

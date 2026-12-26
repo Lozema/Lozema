@@ -18,7 +18,13 @@ No version has been released. The packages carry the number 0.1.0 while they are
 - [Start here](docs/guides/en/modules.md): from an empty computer to a module of your own in the menu. `pnpm packages:modules` makes everything that is needed in one folder.
 - One command installs the application with its database on any computer that has Docker, also with HTTPS on a server, and brings the newest state later. See [Install with Docker](docs/guides/en/docker.md).
 
+- A role can open the own orders of a person, those of their teams, those of their warehouses, or all. Every role that could see orders before sees all of them until you change it. The warehouses of a person are chosen on the page of people.
+- The cost of a product has its own right, "See what products cost". **After an update only roles that may change prices see it;** give it to others on the page of roles.
+
 ### Changed
+
+- On a real installation an administrator sets up the second step, a code from a phone app, before anything else opens. `SecondStep:RequiredForAdministrators` turns that off. The trial on your own computer does not ask for it.
+- The application asks the database about half as much for each page, and much less while nobody uses it. A list answers with 1,000 rows and within 15 seconds at most.
 
 - The frame of an application has a new layout. The app menu, 56 pixels wide, is as tall as the window: the logo on top, the sections, and at its foot the settings, the notices and the person. The side menu is wider and as tall, and the header stands beside both with the name of the page, the search and the main buttons. The content of a page uses the whole width; `.lz-container` still gives a largest width where you want one. The markup of the frame is a new one, see the page of the app shell in the library. `AppShell` and `PageHeader` need no change.
 - Haly Blue, `azure-accessible`, has new colors and is the default theme now: a blue header, white menus, a calm gray page and yellow for the main button of the header. Whoever chose a theme keeps it. `Appearance:DefaultTheme` brings Haly Teal back.

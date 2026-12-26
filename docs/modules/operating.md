@@ -17,7 +17,7 @@
 | `Management` | Publishers that may set the features of their modules here. Nobody can without it: [Features](features.md#manage-an-installation) |
 | `Modules:AllowUnsigned` | Takes packages without a signature. For development only |
 | `Modules:CallSeconds` | How long a module may take for one answer. Default: 10 |
-| `Modules:LookSeconds` | How often the server looks for events and for changes made on another server. Default: 5 |
+| `Modules:LookSeconds` | How often the server looks for events and for changes made on another server, in seconds. Default: 5. While nothing changed a look is one short question; events that are too old are removed once an hour |
 | `Modules:PathBase` | When the application stands below an address such as `/office` |
 
 As environment variables: `Lozema_Modules__TrustedPublishers__Acme`. A public key is not a secret.

@@ -55,6 +55,8 @@ public sealed partial class AdminServer : IAsyncLifetime
                 ["Data:Migrations:ConnectionString"] = connectionString,
                 // Every test comes from one address. AccountTests turns the limit on for its own server.
                 ["AccountRateLimit:Enabled"] = "false",
+                // SystemSettingsTests turns it on for its own server. The other administrators here sign in with a password alone.
+                ["SecondStep:RequiredForAdministrators"] = "false",
                 // Tests start jobs themselves, also the archive of the audit log.
                 ["Jobs:Enabled"] = "false",
                 ["Files:Scanner"] = TestScanner.Address,

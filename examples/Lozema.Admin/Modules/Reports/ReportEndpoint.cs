@@ -53,7 +53,7 @@ public sealed class ReportResponse<TRow> : ServiceResponse
 /// <summary>LZ-ADM-13. The database adds up the stored orders, and the page only arranges the sums. No customer is named in them.</summary>
 [Route("Services/Reports/[action]")]
 [ConnectionKey("Default"), ServiceAuthorize(OrderPermissions.View)]
-public sealed class ReportEndpoint(ITextLocalizer texts) : ServiceEndpoint
+public sealed class ReportEndpoint(OrderAccess access, ITextLocalizer texts) : ServiceEndpoint
 {
     /// <summary>More rows are refused, and never cut off without a word.</summary>
     public const int Most = 20_000;
@@ -62,7 +62,7 @@ public sealed class ReportEndpoint(ITextLocalizer texts) : ServiceEndpoint
     [HttpPost]
     public ReportResponse<OrderReportRow> Orders(IDbConnection connection, ReportRequest request) => Read<OrderReportRow>(connection, request, $"""
         SELECT to_char(o."OrderDate" AT TIME ZONE @zone, 'YYYY-MM-DD') AS "Day", o."Status", o."Payment", count(*)::int AS "Orders", sum(o."Total") AS "Total"
-        FROM "Orders" o WHERE {Counted} GROUP BY 1, 2, 3 ORDER BY 1, 2, 3 LIMIT @most
+        FROM "Orders" o WHERE {Counted} AND {access.Sees("o")} GROUP BY 1, 2, 3 ORDER BY 1, 2, 3 LIMIT @most
         """);
 
     [HttpPost, ServiceAuthorize(OrderPermissions.View + "&" + ProductPermissions.View)]
@@ -72,7 +72,7 @@ public sealed class ReportEndpoint(ITextLocalizer texts) : ServiceEndpoint
             count(*)::int AS "Lines", sum(l."Quantity")::int AS "Quantity", sum(l."Quantity" * l."Price" - l."Discount") AS "Amount"
         FROM "Orders" o JOIN "OrderLines" l ON l."OrderId" = o."OrderId" LEFT JOIN "Products" p ON p."ProductId" = l."ProductId"
             LEFT JOIN "Categories" c ON c."CategoryId" = p."CategoryId"
-        WHERE {Counted} GROUP BY 1, p."ProductId", c."CategoryId" ORDER BY 1, 2 LIMIT @most
+        WHERE {Counted} AND {access.Sees("o")} GROUP BY 1, p."ProductId", c."CategoryId" ORDER BY 1, 2 LIMIT @most
         """);
 
     private ReportResponse<TRow> Read<TRow>(IDbConnection connection, ReportRequest request, string sql)

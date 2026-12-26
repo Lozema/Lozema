@@ -159,4 +159,13 @@ public sealed class RefundEndpoint : ServiceEndpoint
 
 public interface IRefundListHandler : IListHandlerAsync<RefundRow>;
 
-public sealed class RefundListHandler(IRequestContext context) : SearchListHandler<RefundRow>(context), IRefundListHandler;
+public sealed class RefundListHandler(IRequestContext context) : SearchListHandler<RefundRow>(context), IRefundListHandler
+{
+    protected override async Task ApplyFiltersAsync(SqlQuery query, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        await base.ApplyFiltersAsync(query, cancellationToken);
+        if (OrderAccess.Sees(Permissions, Context.User, "o") is var seen && seen != OrderAccess.Everything)
+            query.Where($"""T0."OrderId" IN (SELECT o."OrderId" FROM "Orders" o WHERE {seen})""");
+    }
+}

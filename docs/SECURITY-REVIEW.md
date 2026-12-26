@@ -9,11 +9,11 @@ Made on 2026-12-24 for the admin application (`examples/Lozema.Admin`, `src/Loze
 | Chapter | Result | Not fully met |
 | --- | --- | --- |
 | V1 Encoding | Met. Queries take parameters, pages write text as text, formulas in exports stay text, no command, LDAP, XPath, LaTeX or template is built from input. Letters are written with MimeKit | - |
-| V2 Validation and business rules | Met for what is documented: [order-rules.md](development/order-rules.md), stock with locks and one transaction for each step, repeated requests are recognized | 2.1.1, 2.4.1 |
+| V2 Validation and business rules | Met for what is documented: [order-rules.md](development/order-rules.md), stock with locks and one transaction for each step, repeated requests are recognized | 2.1.1 |
 | V3 Browser | Met. Content Security Policy, `nosniff`, HSTS of a year, tokens on every form and service, no CORS, no `postMessage` from other sites | 3.3.1 and 3.3.3 for two cookies, 3.5.4 |
 | V4 Services | Met. No GraphQL and no WebSocket | 4.1.2 |
 | V5 Files | Met. Kind by content, sizes before and after unpacking, names made by the server, pictures only for people with the right | 5.4.3 |
-| V6 Sign-in | Met with the second step switched on for everyone. No SMS, no other identity provider | 6.3.3 |
+| V6 Sign-in | Met with the second step switched on for everyone. Administrators need it from the start on a real installation. No SMS, no other identity provider | 6.3.3 |
 | V7 Sessions | Met. See the rules below | 7.2.4 |
 | V8 Rights | Met. No tenants. The rights and what they open are in the code of each module and on the page of roles | 8.1.2 |
 | V9 Tokens that carry their content | Met. Only the cookie of the framework, protected with the keys of the server, and signed releases and modules | - |
@@ -22,7 +22,7 @@ Made on 2026-12-24 for the admin application (`examples/Lozema.Admin`, `src/Loze
 | V12 Transport | Met in the application. TLS versions and ciphers belong to Nginx and were not measured | 12.1.1, 12.1.2, 12.3.1 |
 | V13 Configuration | Met. Two database users possible, no default passwords, no server name, no debug pages outside development | 13.3.1 |
 | V14 Data | Met. Pages are never kept by the browser, its storage holds only choices of look | - |
-| V15 Code and dependencies | Fixed versions, licenses and known vulnerabilities at every change, only fields of the row can be written | 15.1.1, 15.1.2, 15.2.2 |
+| V15 Code and dependencies | Fixed versions, licenses and known vulnerabilities at every change, only fields of the row can be written | 15.1.1, 15.1.2 |
 | V16 Logs and errors | Met since this review. See the list below | 16.4.3 |
 
 ## Repaired in this review
@@ -32,6 +32,8 @@ Made on 2026-12-24 for the admin application (`examples/Lozema.Admin`, `src/Loze
 | 3.3.1, 3.3.3 | Cookies of session, second step and form token without a protecting name | `__Host-` in front: a browser takes them only over HTTPS and from this host |
 | 3.4.1 | HSTS of 30 days | A year. Addresses below join with `Hsts:IncludeSubDomains` |
 | 2.4.1, 15.2.2 | A person could export without end | 20 exports in a minute |
+| 2.4.1, 15.2.2 | A list had no limit in time, and without a number of rows it answered with all of them | 1,000 rows and 15 seconds at most, 20,000 rows and 30 seconds for an export (`LightnessTests.cs`) |
+| 8.2.2 | Whoever could see orders saw all of them, and whoever saw products saw their cost | Rights for the own orders, those of the team, of the warehouse and all (`OrderScopeTests.cs`), and one for the cost (`ProductCostTests.cs`) |
 | 5.2.3 | Unpacked size limited, number of parts not | At most 1,000 parts in an Excel file |
 | 6.2.4, 6.2.11, 6.2.12 | Only the length was checked | 20,000 common passwords, the username and the name of the application are refused |
 | 6.2.5 | Small, capital, digit and sign were required, though the page said "12 characters or more". An Arabic password was refused | Any signs in any script, 12 to 256 long |
@@ -43,12 +45,11 @@ Made on 2026-12-24 for the admin application (`examples/Lozema.Admin`, `src/Loze
 | Requirement | What is missing | Who |
 | --- | --- | --- |
 | 2.1.1, 8.1.2 | The rules for single fields are in the code and in the messages of the pages, not in one document | Development, with the documentation of the modules |
-| 2.4.1, 15.2.2 | Limits by address exist for signing in. Exports have one too since this review: 20 in a minute for each person, 20,000 rows at most. Lists have no limit in time, and a list asked for without a number of rows answers with all of them | Development |
 | 3.3.1, 3.3.3 | The language and the copy of the form token that scripts read (`CSRF-TOKEN`) have no `__Host-` in front. The first is no secret, the second is worth nothing without its protected partner; its name belongs to the framework | Accepted |
 | 3.5.4 | The Component Library stands under the same address as the application, only on staging | Accepted for staging |
 | 4.1.2 | Services move from HTTP to HTTPS like pages do. The cookies are never sent over HTTP | Accepted |
 | 5.4.3 | No server has a virus scanner yet. Pictures are checked by content, and a list is read once and not kept. Files of tasks go through `IFileScanner` (ClamAV), and everything but a picture is refused without one | The scanner belongs to the server; each further module with attachments asks the same `IFileScanner` |
-| 6.3.3 | The second step is each person's choice until an administrator turns it on for everyone in the system settings | The administrator, before real data |
+| 6.3.3 | Administrators need the second step from the start on a real installation. For everybody else it is their own choice until an administrator turns it on in the system settings | The administrator, before real data |
 | 7.2.4 | Giving the password again marks the session on the server and keeps its number. Signing in always makes a new one | Accepted |
 | 12.1.1, 12.1.2 | TLS versions and ciphers of Nginx | The administrator of the server |
 | 12.3.1 | The database is reached without TLS, because it only listens on the same machine. With a database on another one, `SSL Mode=VerifyFull` belongs into the connection. Mail without TLS can be chosen, and then no password is sent | The administrator of the server |

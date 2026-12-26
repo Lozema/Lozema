@@ -153,9 +153,11 @@ public static class AdminHost
         services.AddSingleton<AuditLog>();
         services.AddSingleton<ListExport>();
         services.AddSingleton<AuditNamesReader>();
+        services.AddSingleton<HiddenChanges>();
         services.AddTransient<ProductBulk>();
         services.AddSingleton<ICustomerChannel, CustomerEmail>();
         services.AddSingleton<CustomerNotices>();
+        services.AddSingleton<OrderAccess>();
         services.AddTransient<OrderFlow>();
         services.AddTransient<OrderDrafts>();
         services.AddSingleton<OrderMoney>();

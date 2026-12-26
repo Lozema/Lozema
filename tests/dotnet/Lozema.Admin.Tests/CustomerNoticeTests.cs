@@ -305,7 +305,7 @@ public sealed class CustomerNoticeTests(AdminServer server)
     [Fact]
     public async Task Who_only_reads_orders_changes_no_address_and_no_notice()
     {
-        using var reader = await server.WithRightsAsync("notice-reader", OrderPermissions.View);
+        using var reader = await server.WithRightsAsync("notice-reader", OrderPermissions.All);
         using var admin = await server.SignedInAsync(AdminServer.Administrator);
         var order = await server.Database.ReadAsync<int>("""INSERT INTO "Orders" ("CustomerName", "OrderDate", "Payment", "Total", "InsertDate", "InsertUserId") VALUES ('قارئ', now(), 'cash', 1, now(), 0) RETURNING "OrderId" """);
         Assert.DoesNotContain("name=\"email\"", await reader.GetStringAsync(new Uri($"/orders/{order}/messages", UriKind.Relative), Cancel), StringComparison.Ordinal);

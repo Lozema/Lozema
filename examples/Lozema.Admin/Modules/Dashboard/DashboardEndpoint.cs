@@ -13,24 +13,27 @@ namespace Lozema.Admin.Dashboard;
 public sealed class DashboardEndpoint : ServiceEndpoint
 {
     [HttpPost, ServiceAuthorize(OrderPermissions.View)]
-    public SalesResponse Sales(IDbConnection connection, FiguresRequest request, [FromServices] DashboardFigures figures)
+    public SalesResponse Sales(IDbConnection connection, FiguresRequest request, [FromServices] DashboardFigures figures, [FromServices] OrderAccess access)
     {
         ArgumentNullException.ThrowIfNull(figures);
-        return figures.Sales(connection, request);
+        ArgumentNullException.ThrowIfNull(access);
+        return figures.Sales(connection, request, access.Sees("o"));
     }
 
     [HttpPost, ServiceAuthorize(OrderPermissions.View + "&" + ProductPermissions.View)]
-    public TopCategoriesResponse TopCategories(IDbConnection connection, FiguresRequest request, [FromServices] DashboardFigures figures)
+    public TopCategoriesResponse TopCategories(IDbConnection connection, FiguresRequest request, [FromServices] DashboardFigures figures, [FromServices] OrderAccess access)
     {
         ArgumentNullException.ThrowIfNull(figures);
-        return figures.TopCategories(connection, request);
+        ArgumentNullException.ThrowIfNull(access);
+        return figures.TopCategories(connection, request, access.Sees("o"));
     }
 
     [HttpPost, ServiceAuthorize(OrderPermissions.View)]
-    public ProgressResponse Progress(IDbConnection connection, FiguresRequest request, [FromServices] DashboardFigures figures)
+    public ProgressResponse Progress(IDbConnection connection, FiguresRequest request, [FromServices] DashboardFigures figures, [FromServices] OrderAccess access)
     {
         ArgumentNullException.ThrowIfNull(figures);
-        return figures.Progress(connection, request);
+        ArgumentNullException.ThrowIfNull(access);
+        return figures.Progress(connection, request, access.Sees("o"));
     }
 
     [HttpPost, ServiceAuthorize(ProductPermissions.View)]
