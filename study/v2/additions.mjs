@@ -32,6 +32,7 @@ export const additions = [
   add(20, 'Tree map', 'Lozema.React/special-charts', 'whole', 'open empty', 'Many parts of a whole as areas, in groups that open, with a second number as the tone'),
   add(21, 'Polar chart', 'Lozema.React/special-charts', 'whole', 'reading gap empty', 'Values around a circle, as lines to compare shapes or as pieces for what comes around again'),
   add(22, 'Range selector', 'Lozema.React/special-charts', 'whole', 'focus disabled', 'A part of a long time, chosen on a small chart of it with two ends or as one', 'LZ-DAT-02 needs the two dates'),
+  add(23, 'Diagram', 'Lozema.React/diagram', 'whole', 'selected dragging empty', 'Steps and what joins them, arranged by itself around the nodes between, and changed by mouse, touch and keyboard', 'LZ-FRM-10 goes from step to step without branches'),
 ];
 
 /** Which of them have no counterpart in the administration framework, by id, each with a reason of its own in Arabic and English. All others need an example for the framework or for C#. */
@@ -51,4 +52,5 @@ export const withoutCounterpart = {
   'LZ-ADD-20': ['ليس في الإطار رسوم بالمساحات. يُستخدم المكوّن كما هو في مثال React.', 'The framework has no charts of areas. The component is used as in the React example.'],
   'LZ-ADD-21': ['ليس في الإطار رسوم دائرية. يُستخدم المكوّن كما هو في مثال React.', 'The framework has no charts on a circle. The component is used as in the React example.'],
   'LZ-ADD-22': ['ليس في الإطار اختيار فترة على رسم. يُستخدم المكوّن كما هو في مثال React.', 'The framework chooses no period on a chart. The component is used as in the React example.'],
+  'LZ-ADD-23': ['ليس في الإطار المجاني مخطط للخطوات. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no diagram of steps. The component is used as in the React example.'],
 };

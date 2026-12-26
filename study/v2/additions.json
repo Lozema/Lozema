@@ -681,5 +681,36 @@
   ],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-23",
+  "en": "Diagram",
+  "ar": "مخطط العناصر",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Steps and what joins them, such as the way of an approval",
+  "required": {
+   "purpose": "Steps and what joins them, arranged by itself around the nodes between, and changed by mouse, touch and keyboard",
+   "shows": [
+    "selected",
+    "dragging",
+    "empty"
+   ]
+  },
+  "near": "LZ-FRM-10 goes from step to step without branches",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/diagram"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "Diagram",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Diagram/Overview/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
  }
 ]

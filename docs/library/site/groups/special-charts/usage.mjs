@@ -14,7 +14,7 @@ export const usage = {
     right: [['اجمع التدفقات الصغيرة في «أخرى».', 'Put small flows together as Other.']],
     wrong: [['لا ترسم مرتجعًا يعود إلى أول محطة. أضف له محطة باسمه.', 'Do not draw returns that go back to the first place. Give them a place of their own.']],
     limits: [['اتجاه واحد بلا دوائر، وأربعة أو خمسة أعمدة على الأكثر.', 'One direction without circles, and at most four or five columns.']],
-    near: 'FunnelChart DonutChart',
+    near: 'FunnelChart DonutChart FlowDiagram',
   },
   TreeMap: {
     when: ['لأجزاء كثيرة من كل واحد، حين يهم أيها الأكبر: مبيعات كل منتج، مساحة التخزين.', 'For many parts of one whole, where it matters which are the largest: the sales of each product, storage in use.'],

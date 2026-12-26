@@ -59,6 +59,8 @@ export function PolarChart({ title, summary, axis, categories, series, format, t
   };
   const textOf = (at: number) => `${nameOf(categories[at]!)}: ${shown.map(({ name, values }) => `${name} ${said(values[at])}`).join(isRtl ? '، ' : ', ')}`;
   const spot = active === null ? null : pointAt(active / count, radius);
+  /* In the upper corner that is away from the category. */
+  const tipStart = spot && spot[0] > 0 !== isRtl ? 0 : Math.max(0, width - 180);
   return (
     <figure className="lz-chart">
       {series.length > 1 ? <ChartLegend kind={type === 'bars' ? 'column' : 'line'} items={series.map(({ id, name }) => ({ id, name, hidden: hidden.includes(id) }))} onToggle={id => setHidden(hidden.includes(id) ? hidden.filter(one => one !== id) : [...hidden, id])} /> : null}
@@ -103,7 +105,7 @@ export function PolarChart({ title, summary, axis, categories, series, format, t
         </svg>
         <Reading slider={slider} title={title} count={count} active={active} textOf={textOf} onRead={setActive} />
         {active === null || !spot ? null : (
-          <div className="lz-chart-tip lz-chart-tip-at" style={{ '--lz-min': (spot[0] > 0) === isRtl ? '0px' : `max(0px, 100% - 11rem)`, '--lz-row': '0px' }} aria-hidden="true">
+          <div className="lz-chart-tip lz-chart-tip-at" style={{ '--lz-min': `${tipStart}px`, '--lz-row': '0px' }} aria-hidden="true">
             <bdi>{nameOf(categories[active]!)}</bdi>
             {shown.map(({ id, place, name, values }) => (
               <div key={id}>

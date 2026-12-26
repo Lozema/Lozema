@@ -45,7 +45,7 @@
   inset-inline-start: var(--lz-min);
   inline-size: var(--lz-width);
   block-size: var(--lz-height);
-  border: 1px solid var(--lozema-bg-surface); /* lint-ok: the page shows between two areas, it is not a border */
+  border: var(--lozema-line) var(--lozema-bg-surface);
   overflow: hidden;
 }
 .lz-treemap-leaf {

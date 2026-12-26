@@ -26,6 +26,7 @@ import * as Images from '@lozema/react/image-manager';
 import * as Imports from '@lozema/react/grid-import';
 import * as Pivots from '@lozema/react/pivot-table';
 import * as Shell from '@lozema/react/shell';
+import * as Flow from '@lozema/react/diagram';
 import * as Special from '@lozema/react/special-charts';
 import { useState } from 'react';
 import { pictures } from './data/pictures';
@@ -991,3 +992,23 @@ export const RangePlain: Sample = ({ t }) => {
 };
 
 export const RangeOff: Sample = ({ t }) => <Special.RangeSelector disabled label={t('فترة التقرير', 'Period of the report')} categories={['2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01', '2026-05-01', '2026-06-01']} values={[3, 5, 4, 8, 7, 9]} value={[2, 4]} onChange={nothing} />;
+
+export const FlowDown: Sample = ({ t }) => (
+  <Flow.FlowDiagram
+    direction="down"
+    label={t('اعتماد المصروف', 'Approval of an expense')}
+    nodes={[
+      { id: 'sent', name: t('إرسال المصروف', 'Expense sent'), kind: 'end' },
+      { id: 'large', name: t('أكثر من 5,000؟', 'More than 5,000?'), kind: 'decision' },
+      { id: 'manager', name: t('المدير المباشر', 'Line manager'), note: t('وافق اليوم', 'Agreed today'), tone: 'success' },
+      { id: 'finance', name: t('المدير المالي', 'Finance manager'), note: t('ينتظر منذ يومين', 'Waiting for two days'), tone: 'warning' },
+      { id: 'paid', name: t('الدفع', 'Payment'), kind: 'end' },
+    ]}
+    links={[
+      { from: 'sent', to: 'manager' }, { from: 'manager', to: 'large' }, { from: 'large', to: 'finance', name: t('نعم', 'Yes') },
+      { from: 'large', to: 'paid', name: t('لا', 'No') }, { from: 'finance', to: 'paid' }, { from: 'finance', to: 'sent', name: t('إعادة', 'Return') },
+    ]}
+  />
+);
+
+export const FlowEmpty: Sample = ({ t }) => <Flow.FlowDiagram label={t('مسار جديد', 'A new process')} nodes={[]} links={[]} onChange={nothing} />;

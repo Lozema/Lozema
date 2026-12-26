@@ -32,6 +32,7 @@
     "./arrange.css": "./dist/lozema-arrange.css",
     "./planning.css": "./dist/lozema-planning.css",
     "./special-charts.css": "./dist/lozema-special-charts.css",
+    "./diagram.css": "./dist/lozema-diagram.css",
     "./qr-code.css": "./dist/lozema-qr-code.css",
     "./attachments.css": "./dist/lozema-attachments.css",
     "./charts.css": "./dist/lozema-charts.css",
