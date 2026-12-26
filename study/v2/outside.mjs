@@ -71,6 +71,7 @@ export const outside = [
   one('Waterfall chart', 'رسم الشلال', 'recommended', 'Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters', ''),
   one('Bullet chart', 'رسم الأداء مقابل الهدف', 'recommended', 'Branches and people are measured against targets. The meter shows one value and says no difference', ''),
   one('Scatter and bubble chart', 'رسم النقاط والفقاعات', 'recommended', 'Which products are expensive and still sell well, or which customers buy much and pay late, needs two values of one record in one picture', ''),
+  one('Chart frame', 'إطار الرسم', 'recommended', 'Reports need the same buttons around every chart, and a way back after going into a region or a product. Each module would build it again', ''),
   one('Combination chart', 'رسم مركب', 'recommended', 'Sales with their margin, and planned beside actual, are asked of every report', ''),
   one('Dynamic date range', 'فترة متحركة', 'recommended', 'The ready periods of the date range turn into two fixed dates at once, so a saved filter grows old', 'F:DynamicDateRange'),
   one('Free arrangement by dragging', 'ترتيب بالسحب', 'recommended', 'Dashboard editor, image manager and Kanban each have their own; one shared part would keep the keyboard way the same', 'D:Draggable,Sortable F:DropIndicator'),

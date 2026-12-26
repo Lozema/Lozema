@@ -1099,5 +1099,32 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-37",
+  "en": "Chart frame",
+  "ar": "إطار الرسم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Reports need the same buttons around every chart, and a way back after going into a region or a product. Each module would build it again",
+  "required": {
+   "purpose": "One frame around every chart: the picture or its table, the whole screen with the focus coming back, and going into a value and out again",
+   "shows": [
+    "table",
+    "inside",
+    "tools",
+    "full",
+    "levels",
+    "loading"
+   ]
+  },
+  "near": "Each chart has a table below it, and only the tree map opens a group",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/chart-frame"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

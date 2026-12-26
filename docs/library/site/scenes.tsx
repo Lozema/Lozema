@@ -36,6 +36,7 @@ import * as Filters from '@lozema/react/filter-set';
 import * as Marks from '@lozema/react/record-marks';
 import * as Messages from '@lozema/react/messages';
 import * as Reports from '@lozema/react/business-charts';
+import * as Frames from '@lozema/react/chart-frame';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1371,6 +1372,50 @@ export const ScatterMany: Sample = ({ t }) => {
 };
 
 export const ScatterEmpty: Sample = ({ t }) => <Reports.ScatterChart title={t('المنتجات', 'Products')} summary="" pointName={t('المنتج', 'Product')} x={{ title: t('السعر', 'Price') }} y={{ title: t('المبيعات', 'Sales') }} points={[]} />;
+
+/* ---------- the frame of a chart ---------- */
+/* The chart takes the height that the screen gives it. */
+export const FrameLine: Sample = ({ t }) => (
+  <Frames.ChartFrame title={t('الطلبات كل شهر', 'Orders by month')} level={2} tools={<L.Button size="sm" icon="download">{t('تصدير', 'Export')}</L.Button>}>
+    {({ height }) => (
+      <Charts.ColumnChart
+        height={height} title={t('الطلبات', 'Orders')} summary={t('ارتفعت الطلبات في مارس.', 'Orders rose in March.')} axis={t('الشهر', 'Month')} categories={[t('يناير', 'Jan'), t('فبراير', 'Feb'), t('مارس', 'Mar')]}
+        series={[{ id: 'shop', name: t('المتجر', 'Shop'), values: [120, 132, 188] }, { id: 'phone', name: t('الهاتف', 'Phone'), values: [60, 55, 70] }]}
+      />
+    )}
+  </Frames.ChartFrame>
+);
+
+/* Each step in is a step of the browser, so its Back button leads out again. */
+export const FrameLevels: Sample = ({ t }) => {
+  const [path, setPath] = useState<readonly Frames.ChartLevel[]>([]);
+  useEffect(() => {
+    const back = (event: PopStateEvent) => setPath((event.state as { path?: Frames.ChartLevel[] } | null)?.path ?? []);
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+  const go = (next: readonly Frames.ChartLevel[]) => {
+    window.history.pushState({ path: next }, '');
+    setPath(next);
+  };
+  const levels = [
+    { title: t('المخزون حسب الفئة', 'Stock by category'), items: [{ id: 'home', name: t('المنزل', 'Home'), value: 420 }, { id: 'tech', name: t('إلكترونيات', 'Electronics'), value: 310 }, { id: 'kids', name: t('أطفال', 'Children'), value: 160 }] },
+    { title: t('حسب المستودع', 'By warehouse'), items: [{ id: 'riyadh', name: t('مستودع الرياض', 'Riyadh warehouse'), value: 260 }, { id: 'jeddah', name: t('مستودع جدة', 'Jeddah warehouse'), value: 160 }] },
+    { title: t('حسب المنتج', 'By product'), items: [{ id: 'lamp', name: t('مصباح', 'Lamp'), value: 150 }, { id: 'towel', name: t('منشفة', 'Towel'), value: 110 }] },
+  ];
+  const shown = levels[path.length]!;
+  return (
+    <Frames.ChartFrame title={t('المخزون', 'Stock')} start={t('كل الفئات', 'All categories')} path={path} onPath={go}>
+      <Special.TreeMap height={200} title={shown.title} summary={t('الأكبر أولًا.', 'The largest first.')} items={shown.items} onSelect={path.length < 2 ? id => go([...path, { id, name: shown.items.find(one => one.id === id)!.name }]) : undefined} />
+    </Frames.ChartFrame>
+  );
+};
+
+export const FrameLoading: Sample = ({ t }) => (
+  <Frames.ChartFrame loading title={t('الزيارات', 'Visits')} path={[{ id: 'may', name: t('مايو', 'May') }]} start={t('كل السنة', 'The whole year')} onPath={nothing}>
+    <Charts.BarChart title={t('الزيارات', 'Visits')} summary={t('الأسبوع الأول أعلاها.', 'The first week is the highest.')} axis={t('الأسبوع', 'Week')} categories={[t('الأول', 'First'), t('الثاني', 'Second')]} series={[{ id: 'visits', name: t('الزيارات', 'Visits'), values: [900, 720] }]} />
+  </Frames.ChartFrame>
+);
 
 /* ---------- marks on records ---------- */
 export const MarksQuiet: Sample = ({ t }) => (

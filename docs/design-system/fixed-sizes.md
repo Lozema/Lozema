@@ -2,7 +2,7 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 391 sizes in 64 of 81 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 395 sizes in 65 of 82 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
@@ -68,7 +68,7 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-147 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+149 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -89,6 +89,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/actions/menu.css` | `padding: 2px var(--lozema-space-3)`<br>`outline-offset: -3px`<br>`padding: var(--lozema-space-1-5) var(--lozema-space-3) 2px` |
 | `Core/components/advanced-data/advanced-data.css` | `inline-size: max(2px, var(--lz-value))`<br>`outline-offset: -2px` |
 | `Core/components/advanced-forms/advanced-forms.css` | `border: 2px solid var(--lozema-accent)`<br>`inline-size: 2px`<br>`margin-inline-start: -1px`<br>`box-shadow: inset 0 0 0 1px var(--lozema-text-muted)`<br>`border-block-start: 2px solid`<br>`border-inline-start: 3px solid var(--lozema-accent)` |
+| `Core/components/chart-frame/chart-frame.css` | `outline-offset: 2px` |
 | `Core/components/charts/charts.css` | `outline-offset: 2px`<br>`gap: 2px var(--lozema-space-2)`<br>`gap: 2px var(--lozema-space-3)` |
 | `Core/components/content/content.css` | `border-block-start: 3px solid var(--lozema-info-text)`<br>`border-block-start: 3px solid var(--lozema-success-text)`<br>`border-block-start: 3px solid var(--lozema-warning-text)`<br>`border-block-start: 3px solid var(--lozema-danger-text)`<br>`box-shadow: inset 0 0 0 1px var(--lozema-accent)`<br>`inset-block: calc(var(--lozema-space-8) + 2px) 2px`<br>`border: 2px solid var(--lozema-border-control)`<br>`inset-block: calc(var(--lozema-space-8) + 2px) calc(2px - var(--lozema-space-4))`<br>`inset-inline-start: calc(var(--lozema-space-8) / 2 - 1px)`<br>`border-inline-start: 2px solid var(--lozema-border-default)`<br>`inset-block: calc(var(--lozema-space-8) / 2 - 1px) auto`<br>`border-block-start: 2px solid var(--lozema-border-default)` |
 | `Core/components/diagram/diagram.css` | `border: 2px solid var(--lozema-bg-surface)` |
@@ -202,7 +203,7 @@ The nodes of a diagram stand on lines that are worked out in the same pixels, `W
 
 From here on a column moves to the next line, a list scrolls, or a menu stops growing. It depends on what stands inside, not on the theme, and is in rem, so it grows with the letters.
 
-111 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 26rem, 28rem, 32rem, 36rem, 38rem, 40rem, 44rem.
+113 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 26rem, 28rem, 32rem, 36rem, 38rem, 40rem, 44rem.
 
 | Style sheet | What |
 | --- | --- |
@@ -212,6 +213,7 @@ From here on a column moves to the next line, a list scrolls, or a menu stops gr
 | `Core/components/advanced-data/viewer.css` | `block-size: min(60vh, 32rem)` |
 | `Core/components/advanced-forms/advanced-forms.css` | `min-inline-size: 11rem`<br>`grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 8rem)`<br>`inline-size: min(17rem, 80vw)`<br>`max-block-size: 14rem`<br>`inline-size: min(22rem, 80vw)`<br>`max-block-size: 18rem`<br>`block-size: 14rem`<br>`flex: 1 1 9rem`<br>`max-inline-size: 18rem` |
 | `Core/components/arrange/arrange.css` | `grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr))` |
+| `Core/components/chart-frame/chart-frame.css` | `flex: 1 1 8rem`<br>`max-inline-size: 16rem` |
 | `Core/components/charts/charts.css` | `max-block-size: 20rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr))` |
 | `Core/components/combined-fields/combined-fields.css` | `grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr))` |
 | `Core/components/comparison/comparison.css` | `min-inline-size: 9rem`<br>`min-inline-size: 7rem` |

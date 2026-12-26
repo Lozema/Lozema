@@ -369,8 +369,8 @@
   - Escape leaves the full screen, and the focus returns to the button
   - Each step in and out is read out, and Back of the browser works when the page keeps the path in the address
   - Going in works with a finger and with the keyboard
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger
 
 <a id="cx-19"></a>
 

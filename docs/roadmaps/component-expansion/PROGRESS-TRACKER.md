@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 38 |
+| Planned | 37 |
 | In progress | 0 |
-| Built, not merged | 6 |
+| Built, not merged | 7 |
 | Merged into develop | 6 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -34,7 +34,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-15](IMPLEMENTATION-TASKS.md#cx-15) | ComboChart | Built, not merged | - | `tests/browser/business-charts.test.ts`: sides of the axes, units, goals, zeros at one height, time from left to right, a phone; `src/Lozema.React/business-charts/axes.test.ts` and `refuse.test.ts`: scales, and pictures that would mislead |
 | [CX-16](IMPLEMENTATION-TASKS.md#cx-16) | WaterfallChart and BulletChart | Built, not merged | - | `src/Lozema.React/business-charts/sums.test.ts`: exact sums with decimals and below zero; `tests/browser/waterfall-bullet.test.ts`: where the bars start and end in both directions, words and patterns, the table, steps and rows that open, a phone |
 | [CX-17](IMPLEMENTATION-TASKS.md#cx-17) | ScatterChart and BubbleChart | Built, not merged | - | `tests/browser/scatter.test.ts`: order of reading, shapes, areas, points in one place, a press and Enter, a phone, 1,000 points in less than 200 ms; `src/Lozema.React/business-charts/shapes.test.ts`: the area carries the value |
-| [CX-18](IMPLEMENTATION-TASKS.md#cx-18) | ChartFrame | Planned | - | - |
+| [CX-18](IMPLEMENTATION-TASKS.md#cx-18) | ChartFrame | Built, not merged | - | `tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger |
 | [CX-19](IMPLEMENTATION-TASKS.md#cx-19) | Microcharts | Planned | - | - |
 | [CX-20](IMPLEMENTATION-TASKS.md#cx-20) | ActivityFeed and Timeline | Planned | - | - |
 | [CX-21](IMPLEMENTATION-TASKS.md#cx-21) | QuickView | Planned | - | - |

@@ -140,6 +140,7 @@ export const tasks = [
     accept: ['Groups have a shape as well as a color', 'Each point can be reached with the keyboard, in the order of the horizontal axis', 'Points that lie on each other can all be read', '1,000 points are drawn in less than 200 ms on the test machine'],
   }),
   task('CX-18', 'ChartFrame', '1.1', 'P2', '4.11', {
+    state: 'built', evidence: ['`tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger'],
     depends: ['CX-15'], files: ['src/Lozema.React/charts/ChartTable.tsx', 'src/Lozema.React/charts/ChartLegend.tsx', 'src/Lozema.React/special-charts/TreeMap.tsx'],
     have: 'A table for each chart, and a legend that hides series.',
     missing: 'One frame with a switch between chart and table, full screen, and going into a value and back.',
