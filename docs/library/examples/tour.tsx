@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 /* A step of the tour, open, for the pictures. */
 import * as L from '@lozema/react';
-import * as Guided from '@lozema/react/tour';
+import { ProductTour } from '@lozema/react/tour';
 import type { Example } from './main';
 // oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
 import '../../../src/Lozema.Core/components/tour/tour.css';
@@ -11,7 +11,7 @@ export const tour: Example = t => (
     <h1>{t('الجولة التعريفية', 'Product tour')}</h1>
     <div id="tour-picture"><L.Button variant="main" icon="plus">{t('طلب جديد', 'New order')}</L.Button></div>
     <p>{t('الصفحة خلف الجولة معتمة ولا تعمل.', 'The page behind the tour is dark and does not react.')}</p>
-    <Guided.ProductTour
+    <ProductTour
       open
       onClose={() => {}}
       steps={[

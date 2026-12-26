@@ -116,7 +116,7 @@
   background: var(--lozema-grid-row-hover);
 }
 .lz-fm-tick {
-  inline-size: 2.75rem;
+  inline-size: 2.75em;
 }
 .lz-fm-tick > .lz-check {
   display: flex;
@@ -134,7 +134,7 @@
   white-space: nowrap;
 }
 .lz-fm-end {
-  inline-size: 3.5rem;
+  inline-size: 3.5em;
 }
 .lz-fm-entry {
   display: flex;

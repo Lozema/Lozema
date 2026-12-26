@@ -39,7 +39,7 @@
   inline-size: 10rem;
 }
 .lz-doc-zoom > .lz-num {
-  min-inline-size: 3rem;
+  min-inline-size: 3em;
   text-align: center;
 }
 .lz-doc-place {

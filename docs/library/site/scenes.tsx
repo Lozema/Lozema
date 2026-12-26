@@ -1036,6 +1036,7 @@ function Project({ t, change = {}, first, ...rest }: { t: Parameters<Sample>[0][
   const [storage] = useState((): Folders.FileStorage => ({ ...treeStorage(t, first, 0), ...change }));
   return <Folders.FileManager label={t('ملفات المشروع', 'Files of the project')} storage={storage} {...rest} />;
 }
+export const FolderCards = (({ t }) => <Project t={t} view="cards" />) satisfies Sample;
 export const FolderEmpty = (({ t }) => <Project t={t} first={[]} />) satisfies Sample;
 export const FolderLoading = (({ t }) => <Project t={t} change={{ open: unanswered }} />) satisfies Sample;
 export const FolderBroken = (({ t }) => <Project t={t} change={{ open: async () => { throw new Error(t('لا يوجد اتصال بالخادم', 'There is no connection to the server')); } }} />) satisfies Sample;

@@ -20,6 +20,11 @@ const levels = (page: Page, name: string) => page.locator('.site-stage').evaluat
 const proofs: Record<string, (page: Page, value: string | number, name: string) => Promise<unknown>> = {
   level: async (page, _, name) => (await levels(page, name))[0],
   'PasswordInput.autoComplete': page => page.locator('.site-stage input').getAttribute('autocomplete'),
+  /* The formula of the example gives a number, so the message names the kind that was asked for. */
+  'FormulaEditor.gives': async page => {
+    const says = await page.locator('.lz-field-error').innerText();
+    return Object.entries({ text: /نص|has to be text/u, yesno: /نعم أو لا|yes or no/u, date: /تاريخ|a date/u }).find(([, words]) => words.test(says))?.[0] ?? says;
+  },
   /* The minutes between the time of a shift before Alt with the arrow and after it. */
   'Scheduler.step': async page => {
     const shift = page.locator('[data-event^="1 "] > button');

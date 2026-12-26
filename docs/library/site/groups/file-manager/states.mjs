@@ -2,6 +2,7 @@ const press = selector => ['press', selector];
 const send = [['see', '.lz-fm-name'], ['file', 'input[type=file]', 'desk.png']];
 export const states = {
   FileManager: [
+    ['view=cards', '.lz-fm-cards', { name: ['بطاقات', 'Cards'], draw: 'FolderCards' }],
     ['selected', '.lz-fm-picked', { name: ['عناصر مختارة', 'Some are chosen'], act: [press('.lz-fm tbody .lz-check-box')] }],
     ['empty', '.lz-fm .lz-empty', { name: ['مجلد فارغ', 'An empty folder'], draw: 'FolderEmpty' }],
     ['loading', '.lz-fm[aria-busy=true] .lz-skeleton', { draw: 'FolderLoading' }],

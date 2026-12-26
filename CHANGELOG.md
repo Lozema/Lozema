@@ -17,6 +17,9 @@ No version has been released. The packages carry the number 0.1.0 while they are
 - Modules can use the React components and the data grid of the application from the folder `kit`, without a copy of their own, also in the closed frame of a module that the server does not trust. See [React components in a module](docs/modules/react.md).
 - [Start here](docs/guides/en/modules.md): from an empty computer to a module of your own in the menu. `pnpm packages:modules` makes everything that is needed in one folder.
 - One command installs the application with its database on any computer that has Docker, also with HTTPS on a server, and brings the newest state later. See [Install with Docker](docs/guides/en/docker.md).
+- New components: a flow chart between groups (Sankey), a tree map, a polar chart, a period chosen on a chart, a diagram of steps, a product tour, a formula editor, a file manager and a document viewer. Each is a file of its own, see the [React guide](docs/guides/en/react.md#take-only-what-you-need).
+- `Formula` in `Lozema.AspNetCore`: the server checks and works out what people write in the formula editor.
+- `MapLozemaFiles` in `Lozema.AspNetCore`: folders and files with the rights of your application, for the file manager.
 
 - A role can open the own orders of a person, those of their teams, those of their warehouses, or all. Every role that could see orders before sees all of them until you change it. The warehouses of a person are chosen on the page of people.
 - The cost of a product has its own right, "See what products cost". **After an update only roles that may change prices see it;** give it to others on the page of roles.
