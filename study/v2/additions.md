@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 23 | 23 |
-| Together, none counted twice | 195 | 195 |
+| Second | 24 | 24 |
+| Together, none counted twice | 196 | 196 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -35,6 +35,7 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | **LZ-ADD-21** Polar chart<br>الرسم القطبي | Large | Built | Values around a circle, as lines to compare shapes or as pieces for what comes around again | – | [special-charts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/special-charts) | [DevExtreme: PolarChart](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/ContinuousData/) |
 | **LZ-ADD-22** Range selector<br>محدد الفترة | Large | Built | A part of a long time, chosen on a small chart of it with two ends or as one | LZ-DAT-02 needs the two dates | [special-charts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/special-charts) | [DevExtreme: RangeSelector](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/RangeSelector/NumericScaleLightweight/) |
 | **LZ-ADD-23** Diagram<br>مخطط العناصر | Large | Built | Steps and what joins them, arranged by itself around the nodes between, and changed by mouse, touch and keyboard | LZ-FRM-10 goes from step to step without branches | [diagram](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/diagram) | [DevExtreme: Diagram](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Diagram/Overview/) |
+| **LZ-ADD-24** Product tour<br>جولة تعريفية | Large | Built | Shows a new page one thing after the other, in the light and with words beside it, once for each person | LZ-OVL-06 explains one control when it is asked | [tour](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/tour) | [IBM Carbon: Coachmark](https://www.carbondesignsystem.com/building-blocks/core/components/overview)<br>[Microsoft Fluent UI: TeachingPopover](https://react.fluentui.dev/)<br>[Ant Design: Tour](https://ant.design/components/tour) |
 
 ## What is missing
 

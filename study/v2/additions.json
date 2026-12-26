@@ -712,5 +712,48 @@
   ],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-24",
+  "en": "Product tour",
+  "ar": "جولة تعريفية",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "After the first release, as the research decided",
+  "required": {
+   "purpose": "Shows a new page one thing after the other, in the light and with words beside it, once for each person",
+   "shows": [
+    "welcome",
+    "step",
+    "last"
+   ]
+  },
+  "near": "LZ-OVL-06 explains one control when it is asked",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/tour"
+  ],
+  "references": [
+   {
+    "system": "IBM Carbon",
+    "name": "Coachmark",
+    "href": "https://www.carbondesignsystem.com/building-blocks/core/components/overview",
+    "own": false
+   },
+   {
+    "system": "Microsoft Fluent UI",
+    "name": "TeachingPopover",
+    "href": "https://react.fluentui.dev/",
+    "own": false
+   },
+   {
+    "system": "Ant Design",
+    "name": "Tour",
+    "href": "https://ant.design/components/tour",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
  }
 ]
