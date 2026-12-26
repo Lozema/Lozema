@@ -137,10 +137,10 @@
 
 - **Status today:** Keyboard with typing ahead, and a branch that is loaded when it opens, with an error and another try.
 - **Missing:** Moving a node to another parent. Choosing several, with the state of a parent. Open and close all. Drawing thousands of nodes.
-- **Solution:** Optional `onMove` with `canMove` and `canMoveTo`, built on the dragging of the Kanban board, and the same move by a menu for keyboard and touch. `chosen` and `onChosen` for several, with "all below" or "only this". Only the nodes in view are drawn above 500.
+- **Solution:** `WorkTree` in a file of its own beside TreeView, which stays as light as it is. `onMove` with `canMove` and `canMoveTo`, built on the dragging of the Kanban board, and the same move by a menu for keyboard and touch. `chosen` and `onChosen` for several, with "all below" or "only this". Only the nodes in view are drawn above 500.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/advanced-data/records/TreeView.tsx`, `src/Lozema.React/advanced-data/records/nodes.ts`, `src/Lozema.React/kanban/drag.ts`
+- **Where:** `src/Lozema.React/advanced-data/records/TreeView.tsx`, `src/Lozema.React/advanced-data/records/nodes.ts`, `src/Lozema.React/shared/drag.ts`
 - **Elements:** Tree, Tree Toolbar
 - **Accepted when:**
   - A node cannot be moved into itself or below itself
@@ -149,8 +149,8 @@
   - A parent shows when only some below it are chosen, also when they are not loaded yet
   - 10,000 open nodes scroll without a stop
   - Rights decide for each node, and the server decides again
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/work-tree.test.ts`: moves by mouse, finger, keyboard and menu, a refused move, choosing with branches that are not loaded, 10,000 open nodes; `src/Lozema.React/work-tree/branches.test.ts`
 
 <a id="cx-08"></a>
 

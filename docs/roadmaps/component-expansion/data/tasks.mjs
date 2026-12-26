@@ -61,10 +61,11 @@ export const tasks = [
     accept: ['A column copied from Excel with 5,000 codes is answered without a frozen page', 'Codes with Arabic digits, spaces and leading zeros are found', 'Double and unknown codes are named and can be copied', 'A code that the person may not see is reported as unknown', 'All chosen records can be looked through and removed', 'The whole way works with the keyboard', 'A list of 200,000 records opens as fast as before'],
   }),
   task('CX-07', 'TreeView', '1.1', 'P2', '4.4', {
-    files: ['src/Lozema.React/advanced-data/records/TreeView.tsx', 'src/Lozema.React/advanced-data/records/nodes.ts', 'src/Lozema.React/kanban/drag.ts'],
+    state: 'built', evidence: ['`tests/browser/work-tree.test.ts`: moves by mouse, finger, keyboard and menu, a refused move, choosing with branches that are not loaded, 10,000 open nodes', '`src/Lozema.React/work-tree/branches.test.ts`'],
+    files: ['src/Lozema.React/advanced-data/records/TreeView.tsx', 'src/Lozema.React/advanced-data/records/nodes.ts', 'src/Lozema.React/shared/drag.ts'],
     have: 'Keyboard with typing ahead, and a branch that is loaded when it opens, with an error and another try.',
     missing: 'Moving a node to another parent. Choosing several, with the state of a parent. Open and close all. Drawing thousands of nodes.',
-    solution: 'Optional `onMove` with `canMove` and `canMoveTo`, built on the dragging of the Kanban board, and the same move by a menu for keyboard and touch. `chosen` and `onChosen` for several, with "all below" or "only this". Only the nodes in view are drawn above 500.',
+    solution: '`WorkTree` in a file of its own beside TreeView, which stays as light as it is. `onMove` with `canMove` and `canMoveTo`, built on the dragging of the Kanban board, and the same move by a menu for keyboard and touch. `chosen` and `onChosen` for several, with "all below" or "only this". Only the nodes in view are drawn above 500.',
     accept: ['A node cannot be moved into itself or below itself', 'A refused move goes back and says why', 'Each move works without a mouse', 'A parent shows when only some below it are chosen, also when they are not loaded yet', '10,000 open nodes scroll without a stop', 'Rights decide for each node, and the server decides again'],
   }),
   task('CX-08', 'TreeGrid', '1.1', 'P2', '4.4', {

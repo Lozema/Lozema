@@ -42,6 +42,7 @@
     "./work-dialog.css": "./dist/lozema-work-dialog.css",
     "./chart-frame.css": "./dist/lozema-chart-frame.css",
     "./microcharts.css": "./dist/lozema-microcharts.css",
+    "./work-tree.css": "./dist/lozema-work-tree.css",
     "./record-marks.css": "./dist/lozema-record-marks.css",
     "./business-charts.css": "./dist/lozema-business-charts.css",
     "./tour.css": "./dist/lozema-tour.css",

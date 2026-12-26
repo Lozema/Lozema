@@ -38,6 +38,7 @@ import * as Messages from '@lozema/react/messages';
 import * as Reports from '@lozema/react/business-charts';
 import * as Frames from '@lozema/react/chart-frame';
 import * as Micro from '@lozema/react/microcharts';
+import * as Trees from '@lozema/react/work-tree';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1417,6 +1418,32 @@ export const FrameLoading: Sample = ({ t }) => (
     <Charts.BarChart title={t('الزيارات', 'Visits')} summary={t('الأسبوع الأول أعلاها.', 'The first week is the highest.')} axis={t('الأسبوع', 'Week')} categories={[t('الأول', 'First'), t('الثاني', 'Second')]} series={[{ id: 'visits', name: t('الزيارات', 'Visits'), values: [900, 720] }]} />
   </Frames.ChartFrame>
 );
+
+/* ---------- a tree that people change ---------- */
+export const TreeOnes: Sample = ({ t }) => {
+  const [chosen, setChosen] = useState<readonly string[]>(['chairs']);
+  return <Trees.WorkTree label={t('أقسام تصلها الرسالة', 'Departments that get the message')} chooses="one" defaultOpen={['sales']} chosen={chosen} onChosen={setChosen} nodes={[{ id: 'sales', text: t('المبيعات', 'Sales'), nodes: [{ id: 'chairs', text: t('فريق الرياض', 'Riyadh team') }, { id: 'jeddah', text: t('فريق جدة', 'Jeddah team') }] }, { id: 'stock', text: t('المخازن', 'Warehouses') }]} />;
+};
+
+/* The server says no, so the page keeps the tree as it was and gives back the reason. */
+export const TreeRefuses: Sample = ({ t }) => (
+  <Trees.WorkTree
+    label={t('التصنيفات', 'Categories')} onMove={async () => t('التصنيف مقفل حتى نهاية الجرد.', 'The category is locked until the stock count ends.')}
+    nodes={[{ id: 'chairs', text: t('كراسي', 'Chairs') }, { id: 'desks', text: t('مكاتب', 'Desks') }]}
+  />
+);
+
+export const TreeLoads: Sample = ({ t }) => {
+  const [nodes, setNodes] = useState<readonly Trees.WorkNode[]>([{ id: 'cities', text: t('المدن', 'Cities'), more: true, someChosen: true }]);
+  const load = async () => setNodes(now => Trees.withBelow(now, 'cities', [{ id: 'riyadh', text: t('الرياض', 'Riyadh') }, { id: 'jeddah', text: t('جدة', 'Jeddah') }]));
+  const [chosen, setChosen] = useState<readonly string[]>(['jeddah']);
+  return <Trees.WorkTree label={t('المناطق', 'Regions')} nodes={nodes} onLoad={load} chosen={chosen} onChosen={setChosen} />;
+};
+
+export const TreeMany: Sample = ({ t }) => {
+  const [nodes] = useState(() => Array.from({ length: 100 }, (_, branch) => ({ id: `b${branch}`, text: t(`فرع ${branch + 1}`, `Branch ${branch + 1}`), nodes: Array.from({ length: 100 }, (_item, at) => ({ id: `b${branch}-${at}`, text: t(`حساب ${branch * 100 + at + 1}`, `Account ${branch * 100 + at + 1}`) })) })));
+  return <Trees.WorkTree label={t('الحسابات', 'Accounts')} nodes={nodes} height={320} />;
+};
 
 /* ---------- charts of one line ---------- */
 export const MicroTable: Sample = ({ t }) => {

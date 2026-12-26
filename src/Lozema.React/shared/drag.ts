@@ -1,19 +1,23 @@
-import type { KanbanPlace } from './places';
-
-export interface DragListener {
+export interface DragListener<Place> {
+  /** The attribute that holds the id of what can be dragged, such as `data-card`. */
+  item: string;
+  /** The class of the picture that follows the pointer. */
+  ghost: string;
+  /** What is at this point of the window for the one that is held, or null. */
+  placeAt: (x: number, y: number, id: string) => Place | null;
   mayDrag: (id: string) => boolean;
   onStart: (id: string) => void;
-  /** Null while the card is over nothing that takes it. */
-  onOver: (place: KanbanPlace | null) => void;
+  /** Null while it is over nothing that takes it. */
+  onOver: (place: Place | null) => void;
   /** Null when it was given up. */
-  onEnd: (place: KanbanPlace | null) => void;
+  onEnd: (place: Place | null) => void;
 }
 
 /** A mouse that shakes a little still presses. A finger has to rest, because a finger that moves at once scrolls. */
 const MOUSE_PX = 6;
 const FINGER_PX = 10;
 const REST_MS = 350;
-/** So near to an edge the board scrolls by itself. */
+/** So near to an edge the box scrolls by itself. */
 const EDGE_PX = 56;
 const FASTEST_PX = 18;
 const CONTROLS = 'button, input, textarea, select, [role="menu"], [popover]';
@@ -23,21 +27,15 @@ const speed = (at: number, start: number, end: number) => {
   return Math.round((Math.max(0, Math.min(1, after / EDGE_PX)) - Math.max(0, Math.min(1, before / EDGE_PX))) * FASTEST_PX);
 };
 
-/** Lets the cards of a board be dragged with a mouse, a pen or a finger. The elements carry `data-card`, `data-column` and `data-lane`. Returns what ends it. */
-export function dragCards(board: HTMLElement, { mayDrag, onStart, onOver, onEnd }: DragListener): () => void {
+/** Lets the cards of a board or the rows of a tree be dragged with a mouse, a pen or a finger. Returns what ends it. */
+export function dragItems<Place>(board: HTMLElement, { item, ghost: ghostClass, placeAt, mayDrag, onStart, onOver, onEnd }: DragListener<Place>): () => void {
   let held: { id: string; card: HTMLElement; x: number; y: number; dx: number; dy: number; pointer: number; isTouch: boolean; ghost?: HTMLElement } | null = null;
   let at = { x: 0, y: 0 };
   let rest: ReturnType<typeof setTimeout> | undefined;
   let frame = 0;
   let over = '';
 
-  const place = (): KanbanPlace | null => {
-    const cell = document.elementFromPoint(at.x, at.y)?.closest<HTMLElement>('[data-cell]');
-    if (!cell || !board.contains(cell)) return null;
-    const cards = [...cell.querySelectorAll<HTMLElement>('[data-card]')].filter(card => card.dataset['card']! !== held!.id);
-    const index = cards.findIndex(card => { const { top, height } = card.getBoundingClientRect(); return at.y < top + height / 2; });
-    return { column: cell.dataset['column']!, lane: cell.dataset['lane']!, index: index < 0 ? cards.length : index };
-  };
+  const place = () => placeAt(at.x, at.y, held!.id);
   const follow = () => {
     const { ghost, dx, dy } = held!;
     ghost!.style.setProperty('translate', `${at.x - dx}px ${at.y - dy}px`);
@@ -58,10 +56,10 @@ export function dragCards(board: HTMLElement, { mayDrag, onStart, onOver, onEnd 
     held!.dx = held!.x - left;
     held!.dy = held!.y - top;
     const ghost = card.cloneNode(true) as HTMLElement;
-    for (const name of ['data-card', 'id']) ghost.removeAttribute(name);
+    for (const name of [item, 'id', 'tabindex']) ghost.removeAttribute(name);
     /* In the layer above everything, so no edge of a column cuts it off. */
     ghost.popover = 'manual';
-    ghost.classList.add('lz-kanban-ghost');
+    ghost.classList.add(ghostClass);
     ghost.setAttribute('aria-hidden', 'true');
     ghost.inert = true;
     ghost.style.setProperty('inline-size', `${width}px`);
@@ -91,9 +89,9 @@ export function dragCards(board: HTMLElement, { mayDrag, onStart, onOver, onEnd 
   };
 
   const onDown = (event: PointerEvent) => {
-    const card = (event.target as Element).closest<HTMLElement>('[data-card]');
+    const card = (event.target as Element).closest<HTMLElement>(`[${item}]`);
     if (held || event.button !== 0 || !event.isPrimary || !card || (event.target as Element).closest(CONTROLS)) return;
-    const id = card.dataset['card']!;
+    const id = card.getAttribute(item)!;
     if (!mayDrag(id)) return;
     const isTouch = event.pointerType === 'touch';
     at = { x: event.clientX, y: event.clientY };

@@ -1101,6 +1101,32 @@
   "wanted": []
  },
  {
+  "id": "LZ-ADD-39",
+  "en": "Work tree",
+  "ar": "شجرة العمل",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Categories, departments and accounts are put in order by people. Each module would write its own dragging and its own checks",
+  "required": {
+   "purpose": "A hierarchy that people change: nodes move by pointer, keyboard, touch and menu, several are chosen with the state of their branch, and thousands scroll",
+   "shows": [
+    "menu",
+    "taken",
+    "refused",
+    "load",
+    "many"
+   ]
+  },
+  "near": "The tree only opens, closes and selects one node",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/work-tree"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
   "id": "LZ-ADD-38",
   "en": "Charts for a cell",
   "ar": "رسوم الخلية",

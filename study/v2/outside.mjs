@@ -71,6 +71,7 @@ export const outside = [
   one('Waterfall chart', 'رسم الشلال', 'recommended', 'Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters', ''),
   one('Bullet chart', 'رسم الأداء مقابل الهدف', 'recommended', 'Branches and people are measured against targets. The meter shows one value and says no difference', ''),
   one('Scatter and bubble chart', 'رسم النقاط والفقاعات', 'recommended', 'Which products are expensive and still sell well, or which customers buy much and pay late, needs two values of one record in one picture', ''),
+  one('Work tree', 'شجرة العمل', 'recommended', 'Categories, departments and accounts are put in order by people. Each module would write its own dragging and its own checks', ''),
   one('Charts for a cell', 'رسوم الخلية', 'recommended', 'Lists compare rows with targets and with the period before. A number alone hides it, and each module would draw its own bars', ''),
   one('Chart frame', 'إطار الرسم', 'recommended', 'Reports need the same buttons around every chart, and a way back after going into a region or a product. Each module would build it again', ''),
   one('Combination chart', 'رسم مركب', 'recommended', 'Sales with their margin, and planned beside actual, are asked of every report', ''),

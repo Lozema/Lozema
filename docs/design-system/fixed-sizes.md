@@ -2,7 +2,7 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 395 sizes in 65 of 83 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 408 sizes in 66 of 84 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
@@ -52,7 +52,7 @@ A printed page has centimetres and points, and no theme.
 
 One pixel is the known way to hide words from the eye and keep them for a screen reader.
 
-16 places. Sizes: 1px.
+17 places. Sizes: 1px.
 
 | Style sheet | What |
 | --- | --- |
@@ -63,12 +63,13 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 | `Core/components/forms/form.css` | `inline-size: 1px`<br>`block-size: 1px` |
 | `Core/components/planning/planning.css` | `inline-size: calc(18rem + 1px + var(--lz-width))`<br>`inline-size: 1px`<br>`block-size: 1px` |
 | `Core/components/shell/shell.css` | `inline-size: 1px`<br>`block-size: 1px` |
+| `Core/components/work-tree/work-tree.css` | `block-size: calc(var(--lz-value) * 1px)` |
 
 ## Line and mark
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-149 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+160 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -115,6 +116,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/simple-table/simple-table.css` | `outline: 2px solid Highlight`<br>`outline-offset: -2px`<br>`border-block-start: 1px solid CanvasText` |
 | `Core/components/special-charts/special-charts.css` | `outline-offset: -2px`<br>`gap: 2px`<br>`border: 2px solid var(--lozema-accent)`<br>`outline-offset: 2px`<br>`border: 2px solid Highlight` |
 | `Core/components/tour/tour.css` | `outline: 2px solid var(--lozema-border-focus)`<br>`outline: 3px solid Highlight` |
+| `Core/components/work-tree/work-tree.css` | `outline: 2px dashed var(--lozema-border-focus)`<br>`outline-offset: -2px`<br>`max-block-size: calc(var(--lz-value) * 1px)`<br>`outline: 1px dashed var(--lozema-border-control)`<br>`outline-offset: -1px`<br>`outline: 2px solid var(--lozema-border-focus)`<br>`inset-block-end: -1px`<br>`border-block-start: 2px solid var(--lozema-border-focus)`<br>`inset-block: -1px auto`<br>`border-block-start: 2px solid` |
 
 ## Follows the letters
 
@@ -203,7 +205,7 @@ The nodes of a diagram stand on lines that are worked out in the same pixels, `W
 
 From here on a column moves to the next line, a list scrolls, or a menu stops growing. It depends on what stands inside, not on the theme, and is in rem, so it grows with the letters.
 
-113 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 26rem, 28rem, 32rem, 36rem, 38rem, 40rem, 44rem.
+114 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 26rem, 28rem, 32rem, 36rem, 38rem, 40rem, 44rem.
 
 | Style sheet | What |
 | --- | --- |
@@ -241,3 +243,4 @@ From here on a column moves to the next line, a list scrolls, or a menu stops gr
 | `Core/components/simple-table/simple-table.css` | `grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr))` |
 | `Core/components/special-charts/special-charts.css` | `max-inline-size: 11rem` |
 | `Core/components/tour/tour.css` | `inline-size: min(22rem, 100vw - 2 * var(--lozema-space-4))` |
+| `Core/components/work-tree/work-tree.css` | `flex: 1 1 12rem` |

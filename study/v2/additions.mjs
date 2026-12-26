@@ -47,6 +47,7 @@ export const additions = [
   add(34, 'Waterfall chart', 'Lozema.React/business-charts', 'whole', 'below-zero opens empty', 'Steps from one value to another with totals that the chart adds up exactly, a rise and a fall told apart without color, and values below zero', 'LZ-CHT-03 compares values that do not build on each other'),
   add(35, 'Bullet chart', 'Lozema.React/business-charts', 'whole', 'below-zero opens empty', 'Many values against their targets with the period before, up to three ranges, and the difference in words', 'The meter shows one value with its limits'),
   add(36, 'Scatter and bubble chart', 'Lozema.React/business-charts', 'whole', 'reading bubbles together many opens empty', 'Records by two values with a third as their area, a shape for each group, every point read with the keyboard, and points in one place named together', 'LZ-CHT-03 shows values over categories, not two values against each other'),
+  add(39, 'Work tree', 'Lozema.React/work-tree', 'whole', 'menu taken refused load many', 'A hierarchy that people change: nodes move by pointer, keyboard, touch and menu, several are chosen with the state of their branch, and thousands scroll', 'The tree only opens, closes and selects one node'),
   add(38, 'Charts for a cell', 'Lozema.React/microcharts', 'whole', 'above table no-target up share current late', 'A value against its target, a change, a share and the steps of a record as high as a line of text, in React and in the grid of the framework', 'Only the sparkline, which has no target and is not read out'),
   add(37, 'Chart frame', 'Lozema.React/chart-frame', 'whole', 'table inside tools full levels loading', 'One frame around every chart: the picture or its table, the whole screen with the focus coming back, and going into a value and out again', 'Each chart has a table below it, and only the tree map opens a group'),
 ];
@@ -64,6 +65,7 @@ export const withoutCounterpart = {
   'LZ-ADD-34': ['ليس في الإطار المجاني رسوم. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no charts. The component is used as in the React example.'],
   'LZ-ADD-35': ['ليس في الإطار المجاني رسوم. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no charts. The component is used as in the React example.'],
   'LZ-ADD-36': ['ليس في الإطار المجاني رسوم. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no charts. The component is used as in the React example.'],
+  'LZ-ADD-39': ['الإطار المجاني ينقل الصفوف في الشبكة فقط. تُستخدم الشجرة كما هي في مثال React.', 'The free framework moves rows only in its grid. The tree is used as in the React example.'],
   'LZ-ADD-38': ['ليس في الإطار المجاني رسوم. تُرسم الخلية بـ `microElement` كما في مثال `MicroBullet`.', 'The free framework has no charts. The cell is drawn by `microElement`, as in the example of `MicroBullet`.'],
   'LZ-ADD-37': ['ليس في الإطار المجاني رسوم. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no charts. The component is used as in the React example.'],
   'LZ-ADD-13': ['ليس في الإطار جدول يلوّن الأرقام بدرجات.', 'The framework has no table that shows numbers as tones.'],
