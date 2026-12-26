@@ -1,0 +1,96 @@
+import type { Operator } from './words';
+
+export interface FilterField {
+  /** The name on the server, such as `CustomerName`. */
+  name: string;
+  text: string;
+  type: 'text' | 'number' | 'date' | 'choice' | 'yesNo';
+  /** For `choice`. The value goes to the server as it is here. */
+  items?: readonly { value: string | number; text: string }[] | undefined;
+}
+export type FilterValue = string | number | boolean | null | readonly (string | number | null)[];
+export interface FilterCondition {
+  field: string;
+  operator: Operator;
+  /** A text, a number, a day as `2026-12-22`, yes or no; two of them for `between`, any number for `oneOf`. */
+  value: FilterValue;
+}
+export interface FilterGroup {
+  /** Whether all conditions must hold, or one is enough. */
+  match: 'all' | 'any';
+  rules: readonly (FilterCondition | FilterGroup)[];
+}
+export type Criteria = readonly unknown[];
+
+export const operatorsOf: Record<FilterField['type'], readonly Operator[]> = {
+  text: ['contains', 'without', 'is', 'isNot', 'starts', 'empty', 'filled'],
+  number: ['is', 'isNot', 'more', 'atLeast', 'less', 'atMost', 'between', 'empty', 'filled'],
+  date: ['on', 'before', 'after', 'between', 'empty', 'filled'],
+  choice: ['oneOf', 'noneOf', 'empty', 'filled'],
+  yesNo: ['is'],
+};
+export const isGroup = (rule: FilterCondition | FilterGroup): rule is FilterGroup => 'rules' in rule;
+export const needsValue = (operator: Operator) => operator !== 'empty' && operator !== 'filled';
+/** The value a condition starts with. */
+export const firstValue = (type: FilterField['type'], operator: Operator): FilterValue => (operator === 'between' ? [null, null] : operator === 'oneOf' || operator === 'noneOf' ? [] : type === 'yesNo' ? true : type === 'text' ? '' : null);
+
+export const isConditionComplete = ({ operator, value }: FilterCondition): boolean => {
+  if (!needsValue(operator)) return true;
+  if (Array.isArray(value)) return value.length > 0 && value.every(part => part !== null && part !== '') && (operator !== 'between' || value[0]! <= value[1]!);
+  return typeof value === 'string' ? value.trim() !== '' : value !== null;
+};
+/** Whether the filter can be sent. An empty filter can; an empty group inside it cannot. */
+export const isFilterComplete = ({ rules }: FilterGroup): boolean => rules.every(rule => (isGroup(rule) ? rule.rules.length > 0 && isFilterComplete(rule) : isConditionComplete(rule)));
+
+const nextDay = (day: string) => new Date(Date.parse(`${day}T00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+/* The signs that mean something in a search pattern are searched as themselves. */
+const pattern = (text: string) => text.replace(/[!%_[]/g, '!$&');
+const like = (field: Criteria, operator: 'like' | 'not like', before: string, text: string): Criteria => {
+  const safe = pattern(text);
+  return [field, operator, `${before}${safe}%`, ...(safe === text ? [] : ['!'])];
+};
+
+const conditionOf = ({ field: name, operator, value }: FilterCondition, type: FilterField['type']): Criteria => {
+  const field = [name];
+  const missing: Criteria = ['is null', field];
+  const text = typeof value === 'string' ? value.trim() : '';
+  const [from, to] = Array.isArray(value) ? (value as (string | number)[]) : [];
+  /* A record without a value does not have the unwanted one either. The database would leave it out. */
+  const orMissing = (criteria: Criteria): Criteria => [criteria, 'or', missing];
+  switch (operator) {
+    case 'contains': return like(field, 'like', '%', text);
+    case 'without': return orMissing(like(field, 'not like', '%', text));
+    case 'starts': return like(field, 'like', '', text);
+    case 'is': return [field, '=', type === 'text' ? text : value];
+    case 'isNot': return orMissing([field, '!=', type === 'text' ? text : value]);
+    case 'more': return [field, '>', value];
+    case 'atLeast': return [field, '>=', value];
+    case 'less': return [field, '<', value];
+    case 'atMost': return [field, '<=', value];
+    /* A column may hold a time as well, so a day is everything from its start to the start of the next one. */
+    case 'on': return [[field, '>=', text], 'and', [field, '<', nextDay(text)]];
+    case 'before': return [field, '<', text];
+    case 'after': return [field, '>=', nextDay(text)];
+    case 'between': return [[field, '>=', from], 'and', type === 'date' ? [field, '<', nextDay(String(to))] : [field, '<=', to]];
+    case 'oneOf': return [field, 'in', [value]];
+    case 'noneOf': return orMissing([field, 'not in', [value]]);
+    case 'empty': return type === 'text' ? [missing, 'or', [field, '=', '']] : missing;
+    case 'filled': return type === 'text' ? [['is not null', field], 'and', [field, '!=', '']] : ['is not null', field];
+  }
+};
+
+/**
+ * The filter as criteria of the admin framework, for `request.Criteria`; `null` when there are no conditions.
+ * The server checks the names of the fields and the rights, as for every request. It fails for an incomplete filter, because leaving a condition out would show other records than the person asked for.
+ */
+export const toCriteria = (filter: FilterGroup, fields: readonly FilterField[]): Criteria | null => {
+  if (!isFilterComplete(filter)) throw new Error('The filter has a condition without a value.');
+  const join = ({ match, rules }: FilterGroup): Criteria | null =>
+    rules.map(rule => {
+      if (isGroup(rule)) return join(rule);
+      const field = fields.find(({ name }) => name === rule.field);
+      if (!field) throw new Error(`The filter names the field "${rule.field}", which is not in the list.`);
+      return conditionOf(rule, field.type);
+    }).reduce((all, next) => (all && next ? [all, match === 'all' ? 'and' : 'or', next] : (all ?? next)), null);
+  return join(filter);
+};
