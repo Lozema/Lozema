@@ -92,6 +92,10 @@ The optional usage report of the core belongs to the same order: off until an ad
 
 For module authors, [milestone 6](https://github.com/Lozema/Lozema/milestone/6): the way from an empty computer to an installed module is the guide [Start here](guides/en/modules.md), a module can use the React components and the data grid of the application ([modules/react.md](modules/react.md)), and one command makes all packages (`pnpm packages:modules`). **Open:** the example module on staging (KIT-6), which waits for a public key in the settings of that server.
 
+## Rights and a lighter server
+
+Ordered by the owner on 2026-12-26, beside the 54 tasks. Built with pull request 381: orders seen by right (own, team, warehouses, all), a right of its own for the cost of a product, a second step that administrators need in production, an upper limit for every list, fewer queries for each page and lighter background work. How it works: [the application's README](../examples/Lozema.Admin/README.md) and [SECURITY-CONTROLS.md](SECURITY-CONTROLS.md). Proposed and not ordered: temporary rights, separation of duties, a review of who has access, and log and encrypted copies kept outside the server.
+
 ## Task management
 
 Ordered by the owner on 2026-12-24, a free part of the core, beside the 54 tasks and not counted among them. Phases TM-00 to TM-20, their states and the critical path: [tasks/README.md](tasks/README.md). Tables, rights and services exist (TM-01, TM-02); there is no page yet.
