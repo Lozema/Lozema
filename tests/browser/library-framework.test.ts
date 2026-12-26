@@ -85,6 +85,7 @@ const seen: Record<string, [look: Look, expected: unknown, first?: Look]> = {
     await page.mouse.move(to.x + 20, to.y + 2, { steps: 5 });
     await page.mouse.up();
   }],
+  MicroBullet: [words('.slick-row .lz-micro > .lz-sr'), '312، الهدف 280، أعلى من الهدف | 158، الهدف 200، أقل من الهدف'],
   Pager: [async page => (await page.locator('.slick-row').allInnerTexts()).slice(0, 1).join(''), 'LZ-26', page => page.locator('.slick-pg-next').click()],
   Kanban: [page => page.locator('[data-cell][data-column="sent"] [data-card]').count(), 2, async page => {
     await page.route('**/Services/Purchasing/Supply/Move', route => route.fulfill({ contentType: 'application/json', body: '{}' }));
@@ -122,6 +123,7 @@ test.concurrent.each(Object.keys(seen))('%s does with the framework what its pag
     const { Skip = 0, Take = 0 } = route.request().postDataJSON() as { Skip?: number; Take?: number };
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ Entities: Array.from({ length: Take || 4 }, (_, at) => ({ id: Skip + at + 1, code: `LZ-${Skip + at + 1}`, displayOrder: Skip + at + 1 })), TotalCount: 830, Skip, Take }) });
   });
+  await page.route('**/Services/Sales/Region/List', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ Entities: [{ id: 1, name: 'الوسطى', sales: 312, goal: 280 }, { id: 2, name: 'الغربية', sales: 158, goal: 200 }], TotalCount: 2, Skip: 0, Take: 0 }) }));
   await page.goto(`${server.url}/${name}`);
   const [look, expected, first] = seen[name]!;
   await first?.(page);

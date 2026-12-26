@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { formatNumber } from '@lozema/core';
+import { formatMoney } from '@lozema/core';
 import * as L from '@lozema/react';
 import * as Frames from '@lozema/react/chart-frame';
 import * as Charts from '@lozema/react/charts';
@@ -27,7 +27,7 @@ export const ChartFrame: Sample = ({ t }) => {
         axis={region ? t('المدينة', 'City') : t('المنطقة', 'Region')}
         categories={region ? region.cities : regions.map(one => one.name)}
         series={[{ id: 'sales', name: t('المبيعات', 'Sales'), values: region ? region.values : regions.map(one => one.values.reduce((sum, value) => sum + value, 0)) }]}
-        format={value => t(`${formatNumber(value, reader)} ألف ر.س`, `SAR ${formatNumber(value, reader)}K`)}
+        format={value => formatMoney(value * 1000, 'SAR', reader)}
         onSelect={region ? undefined : at => setPath([{ id: regions[at]!.id, name: regions[at]!.name }])}
       />
     </Frames.ChartFrame>

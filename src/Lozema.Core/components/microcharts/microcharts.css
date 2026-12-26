@@ -1,0 +1,53 @@
+/* Charts of one line for the cell of a table, in lozema-microcharts.css. */
+.lz-micro {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lozema-space-2);
+  max-inline-size: 100%;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.lz-micro > svg {
+  flex: none;
+}
+.lz-micro-track {
+  fill: var(--lozema-border-subtle);
+}
+.lz-micro-bar {
+  fill: var(--lozema-chart-1);
+}
+.lz-micro-target {
+  stroke: var(--lozema-text-primary);
+  stroke-width: 2;
+}
+.lz-micro-zero {
+  stroke: var(--lozema-text-muted);
+}
+.lz-micro-good {
+  fill: var(--lozema-success-text);
+}
+.lz-micro-bad {
+  fill: var(--lozema-danger-text);
+}
+.lz-micro-way {
+  stroke: var(--lozema-border-default);
+}
+.lz-micro-done {
+  fill: var(--lozema-chart-1);
+}
+.lz-micro-current {
+  fill: var(--lozema-bg-surface);
+  stroke: var(--lozema-chart-1);
+  stroke-width: 2;
+}
+.lz-micro-late {
+  fill: var(--lozema-danger-text);
+}
+.lz-micro-todo {
+  fill: var(--lozema-text-muted);
+}
+@media print {
+  .lz-micro > svg {
+    print-color-adjust: exact;
+  }
+}

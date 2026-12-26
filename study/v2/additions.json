@@ -1101,6 +1101,34 @@
   "wanted": []
  },
  {
+  "id": "LZ-ADD-38",
+  "en": "Charts for a cell",
+  "ar": "رسوم الخلية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Lists compare rows with targets and with the period before. A number alone hides it, and each module would draw its own bars",
+  "required": {
+   "purpose": "A value against its target, a change, a share and the steps of a record as high as a line of text, in React and in the grid of the framework",
+   "shows": [
+    "above",
+    "table",
+    "no-target",
+    "up",
+    "share",
+    "current",
+    "late"
+   ]
+  },
+  "near": "Only the sparkline, which has no target and is not read out",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/microcharts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
   "id": "LZ-ADD-37",
   "en": "Chart frame",
   "ar": "إطار الرسم",

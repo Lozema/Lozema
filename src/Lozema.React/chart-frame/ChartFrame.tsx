@@ -33,7 +33,7 @@ export interface ChartFrameProps {
   start?: string | undefined;
   /** Beside the buttons of the frame, such as a choice of the period. */
   tools?: ReactNode;
-  /** The next values are on their way. The ones before stay in sight, paler. */
+  /** The next values are on their way. The ones before stay readable under a moving strip. */
   loading?: boolean | undefined;
   /** The heading of the title, to fit those of the page. */
   level?: 2 | 3 | 4 | undefined;

@@ -37,6 +37,7 @@ import * as Marks from '@lozema/react/record-marks';
 import * as Messages from '@lozema/react/messages';
 import * as Reports from '@lozema/react/business-charts';
 import * as Frames from '@lozema/react/chart-frame';
+import * as Micro from '@lozema/react/microcharts';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1416,6 +1417,37 @@ export const FrameLoading: Sample = ({ t }) => (
     <Charts.BarChart title={t('الزيارات', 'Visits')} summary={t('الأسبوع الأول أعلاها.', 'The first week is the highest.')} axis={t('الأسبوع', 'Week')} categories={[t('الأول', 'First'), t('الثاني', 'Second')]} series={[{ id: 'visits', name: t('الزيارات', 'Visits'), values: [900, 720] }]} />
   </Frames.ChartFrame>
 );
+
+/* ---------- charts of one line ---------- */
+export const MicroTable: Sample = ({ t }) => {
+  const stages = [t('طُلب', 'Ordered'), t('شُحن', 'Shipped'), t('وصل', 'Arrived')];
+  const cities = [
+    { id: 'riyadh', name: t('الرياض', 'Riyadh'), sales: 312, goal: 280, change: 0.12, at: 2, late: false },
+    { id: 'jeddah', name: t('جدة', 'Jeddah'), sales: 158, goal: 200, change: -0.08, at: 1, late: true },
+    { id: 'dammam', name: t('الدمام', 'Dammam'), sales: 171, goal: 160, change: 0.03, at: 3, late: false },
+  ];
+  const rows = cities.map(({ id, name, sales, goal, change, at, late }) => ({
+    id, name,
+    sales: <Micro.MicroBullet value={sales} target={goal} max={320} />,
+    change: <Micro.MicroDelta value={change} most={0.12} />,
+    stage: <Micro.MicroSteps steps={stages.map((stage, index) => ({ name: stage, state: index < at ? 'done' : index > at ? 'todo' : late ? 'late' : 'current' }))} />,
+  }));
+  return (
+    <Tables.SimpleTable
+      label={t('المبيعات حسب المدينة', 'Sales by city')} hasCaption density="compact" rows={rows} rowId={row => row.id} rowName={row => row.name}
+      columns={[
+        { id: 'name', title: t('المدينة', 'City'), cell: row => row.name },
+        { id: 'sales', title: t('المبيعات والهدف', 'Sales and target'), cell: row => row.sales },
+        { id: 'change', title: t('التغير', 'Change'), cell: row => row.change },
+        { id: 'stage', title: t('آخر شحنة', 'Last delivery'), cell: row => row.stage },
+      ]}
+    />
+  );
+};
+
+export const MicroQuiet: Sample = ({ t }) => <p>{t('الزيارات: 640', 'Visits: 640')} <Micro.MicroBullet quiet value={640} max={900} /></p>;
+
+export const MicroCosts: Sample = ({ t }) => <p>{t('تكلفة الشحن', 'Shipping costs')} <Micro.MicroDelta value={-0.07} most={0.1} better="down" /></p>;
 
 /* ---------- marks on records ---------- */
 export const MarksQuiet: Sample = ({ t }) => (

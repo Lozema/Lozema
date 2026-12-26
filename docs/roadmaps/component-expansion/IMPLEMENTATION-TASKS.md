@@ -388,8 +388,8 @@
   - 100 rows with a microchart scroll as well as without
   - They keep the height of a compact row
   - They work in the grid of the admin framework and in SimpleTable
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/microcharts.test.ts`: the words of each, the height of a compact row, the same picture from React and in the grid of the framework, 100 rows with and without
 
 <a id="cx-20"></a>
 

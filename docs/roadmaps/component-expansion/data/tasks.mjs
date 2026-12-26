@@ -148,6 +148,7 @@ export const tasks = [
     accept: ['Every chart of the library works in it', 'Escape leaves the full screen, and the focus returns to the button', 'Each step in and out is read out, and Back of the browser works when the page keeps the path in the address', 'Going in works with a finger and with the keyboard'],
   }),
   task('CX-19', 'Microcharts', '1.1', 'P2', '4.11', {
+    state: 'built', evidence: ['`tests/browser/microcharts.test.ts`: the words of each, the height of a compact row, the same picture from React and in the grid of the framework, 100 rows with and without'],
     depends: ['CX-16'], files: ['src/Lozema.React/charts/figures.tsx', 'src/Lozema.React/advanced-data/wholes.tsx', 'src/Lozema.React/content/StatusTracker.tsx'],
     have: 'Sparkline as line and columns, Meter, ShareBar, RankedList.',
     missing: 'Small bullet, difference, part of a whole and process, for a table cell. A target in the Sparkline.',

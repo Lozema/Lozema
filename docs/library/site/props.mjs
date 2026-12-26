@@ -400,6 +400,7 @@ const own = {
   trend: ['القيم السابقة للرسم المصغّر، الأقدم أولًا.', 'Earlier values for the small chart, the oldest first.'],
   type: ['نوع الحقل، فيختار الهاتف لوحة المفاتيح المناسبة.', 'The type of the field. A phone chooses its keyboard by it.'],
   'ValueChange.type': '`date` تأخذ تاريخًا وتعرضه بشكل القارئ، وما ينتهي بحرف Z أو بفارق يُعرض بالمنطقة الزمنية للصفحة. `code` تُقرأ من اليسار إلى اليمين دائمًا.',
+  'Sparkline.target': 'خط متقطع عند القيمة المطلوبة. اذكرها في النص بجانب الرسم أيضًا، لأن الرسم لا يُقرأ.',
   'Sparkline.type': ['خط أو أعمدة.', 'A line or columns.'],
   unit: ['الوحدة خلف الرقم، مثل كجم.', 'The unit behind the number, such as kg.'],
   upload: 'يرسل ملفًا واحدًا. يُحفظ رده في `result`، ويظهر `Error` بجانب الملف إذا كانت له رسالة مفهومة.',

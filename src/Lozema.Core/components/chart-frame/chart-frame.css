@@ -31,8 +31,15 @@
   gap: var(--lozema-space-3);
   outline-offset: 2px;
 }
-.lz-chart-inside[aria-busy="true"] > .lz-chart-shown {
-  opacity: 0.5;
+/* A strip above the picture, so that the figures of before stay readable. */
+.lz-chart-inside[aria-busy="true"] > .lz-chart-shown::before {
+  content: "";
+  display: block;
+  block-size: var(--lozema-space-1);
+  margin-block-end: var(--lozema-space-2);
+  border-radius: var(--lozema-radius-full);
+  background: var(--lozema-accent);
+  animation: lz-pulse var(--lozema-motion-pulse) infinite;
 }
 .lz-chart-levels {
   display: flex;
