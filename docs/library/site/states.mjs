@@ -140,7 +140,7 @@ export const states = {
   Avatar: [['sizes', '.lz-avatar-lg'], ['status', '.lz-dot', { name: ['مع حالة الاتصال', 'With a status'], draw: 'AvatarStatus' }]],
   Person: [['linked', '.lz-person a']],
   ActivityFeed: [['grouped-by-day', 'h3, h4']],
-  RichTextEditor: [['placeholders', '.lz-rich-tools', { name: ['قيم تُدرج في النص', 'Values put into the text'], draw: 'RichTextPlaceholders' }]],
+  RichTextEditor: [['placeholders', '.lz-rich-tools', { name: ['قيم تُدرج في النص', 'Values put into the text'], draw: 'RichTextPlaceholders' }], ['pictures', '.lz-rich-text img', { name: ['بصور', 'With pictures'], draw: 'RichTextPictures' }], ['new-picture', '.lz-rich-picture .lz-field', { name: ['صورة جديدة قبل إدراجها', 'A new picture before it is inserted'], draw: 'RichTextPictures', act: [['file', 'input[type=file]', 'chair.png']] }], ['tools', '.lz-rich-tools', { name: ['أدوات تختارها الصفحة', 'Tools that the page chooses'], draw: 'RichTextFewTools' }]],
   CommentThread: [['read-only', '.lz-comments', { draw: 'CommentThreadOnly' }], ['deleted', '.lz-comment p.lz-muted', { name: ['تعليق محذوف وملفات', 'A deleted comment, and files'], draw: 'CommentThreadKept' }]],
   ValueChange: [['added', '.lz-change'], ['removed', '.lz-change-none'],
     ['type=text', '[data-type=text] .lz-change', { name: ['نص', 'Text'], draw: 'ValueChangeTypes' }],

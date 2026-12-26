@@ -104,10 +104,11 @@ export const tasks = [
     accept: ['The title can never be moved out of the window, also after the window shrinks', 'Moving and resizing work with the keyboard and are read out', 'The start edge is the right one in Arabic', 'Full screen and back keeps what was typed and the focus', 'The question about unsaved work comes from every way of closing', 'Dialog is unchanged'],
   }),
   task('CX-13', 'RichTextEditor', '1.1', 'P2', '4.10', {
-    depends: ['CX-14'], files: ['src/Lozema.React/rich-text/RichTextEditor.tsx', 'src/Lozema.React/rich-text/extensions.ts', 'src/Lozema.React/rich-text/direction.ts'],
+    state: 'built', evidence: ['`tests/browser/rich-text-pictures.test.ts`: a picture by choosing, pasting and dropping, its description, a failed one, another record, keys, undo, chosen tools, alignment, a phone', '`tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: what the editor writes passes the server unchanged'],
+    depends: ['CX-14'], files: ['src/Lozema.React/rich-text/RichTextEditor.tsx', 'src/Lozema.React/rich-text/extensions.ts', 'src/Lozema.React/rich-text/direction.ts', 'src/Lozema.React/rich-text/pictures.ts', 'src/Lozema.React/rich-text-pictures/PicturePanel.tsx'],
     have: 'Headings, bold, italic, lists, links, tables, placeholders, direction of each paragraph, a list of what is allowed.',
     missing: 'Images with upload, size, place and description. Paragraph alignment. A toolbar that the page chooses.',
-    solution: '`onUploadImage` turns images on and gives back an address; sizes are four steps and not free pixels, so a text fits every screen and needs no style attribute. `tools` chooses and orders the toolbar. Underline stays out, by the lasting rule of the owner.',
+    solution: '`pictures={textPictures({ upload })}`, from a file of its own, turns images on and gives back an address; sizes are four steps and not free pixels, so a text fits every screen and needs no style attribute. `tools` chooses and orders the toolbar. Underline stays out, by the lasting rule of the owner.',
     accept: ['An image cannot be saved without a description or the mark "decoration"', 'Pasted and dropped images go the same way, and none is stored inside the text', 'A failed upload can be tried again or removed', 'Arabic and English paragraphs keep their direction after saving', 'A text without images loads no more code than before', 'What the editor writes passes the cleaner of the server unchanged'],
   }),
   task('CX-14', 'RichText on the server', '1.1', 'P2', '4.10', {

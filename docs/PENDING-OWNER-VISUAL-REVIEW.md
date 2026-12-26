@@ -442,6 +442,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** six dots as the handle of the dialog, a solid line, or the marks in gray only.
 - **Task:** CX-09, CX-10, CX-12, CX-15
 
+### 56. Charts for reports, trees that people change, and pictures in a text
+
+![Arabic](review/56-roadmap-components-ar.png) ![English](review/56-roadmap-components-en.png)
+
+- **Where:** after the next publishing, the pages `ScatterChart`, `WaterfallChart`, `BulletChart`, `ChartFrame`, `MicroBullet`, `WorkTree`, `TreeGrid` and `RichTextEditor` of the library
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens. Each group of points has a shape of its own, and a loss has stripes, so nothing depends on color alone. A new or a selected picture of a text has its description, size and place below the text, so that the text does not move. The tools of the editor have one more menu, for the alignment.
+- **Other way:** the choices for a picture in a small window over it, or three buttons for the alignment in place of the menu.
+- **Task:** CX-07, CX-08, CX-13, CX-16 to CX-19
+
 ## Decided
 
 No entry yet.

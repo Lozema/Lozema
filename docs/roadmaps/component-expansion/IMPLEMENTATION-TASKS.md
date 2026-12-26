@@ -261,10 +261,10 @@
 
 - **Status today:** Headings, bold, italic, lists, links, tables, placeholders, direction of each paragraph, a list of what is allowed.
 - **Missing:** Images with upload, size, place and description. Paragraph alignment. A toolbar that the page chooses.
-- **Solution:** `onUploadImage` turns images on and gives back an address; sizes are four steps and not free pixels, so a text fits every screen and needs no style attribute. `tools` chooses and orders the toolbar. Underline stays out, by the lasting rule of the owner.
+- **Solution:** `pictures={textPictures({ upload })}`, from a file of its own, turns images on and gives back an address; sizes are four steps and not free pixels, so a text fits every screen and needs no style attribute. `tools` chooses and orders the toolbar. Underline stays out, by the lasting rule of the owner.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** [CX-14](IMPLEMENTATION-TASKS.md#cx-14)
-- **Where:** `src/Lozema.React/rich-text/RichTextEditor.tsx`, `src/Lozema.React/rich-text/extensions.ts`, `src/Lozema.React/rich-text/direction.ts`
+- **Where:** `src/Lozema.React/rich-text/RichTextEditor.tsx`, `src/Lozema.React/rich-text/extensions.ts`, `src/Lozema.React/rich-text/direction.ts`, `src/Lozema.React/rich-text/pictures.ts`, `src/Lozema.React/rich-text-pictures/PicturePanel.tsx`
 - **Elements:** Rich Text Editor
 - **Accepted when:**
   - An image cannot be saved without a description or the mark "decoration"
@@ -273,8 +273,8 @@
   - Arabic and English paragraphs keep their direction after saving
   - A text without images loads no more code than before
   - What the editor writes passes the cleaner of the server unchanged
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/rich-text-pictures.test.ts`: a picture by choosing, pasting and dropping, its description, a failed one, another record, keys, undo, chosen tools, alignment, a phone; `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: what the editor writes passes the server unchanged
 
 <a id="cx-14"></a>
 

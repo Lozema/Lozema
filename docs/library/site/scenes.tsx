@@ -11,6 +11,7 @@ import * as Charts from '@lozema/react/charts';
 import * as Fields from '@lozema/react/combined-fields';
 import * as Compared from '@lozema/react/comparison';
 import * as Rich from '@lozema/react/rich-text';
+import * as RichPictures from '@lozema/react/rich-text-pictures';
 import * as Content from '@lozema/react/content';
 import * as Events from '@lozema/react/event-calendar';
 import * as Files from '@lozema/react/attachments';
@@ -998,6 +999,22 @@ export const ColumnChartNotes: Sample = ({ t }) => <Charts.ColumnChart title={t(
 export const RichTextPlaceholders: Sample = ({ t }) => {
   const [text, setText] = useState(`<p>${t('مرحبًا {{customer}}، طلبك في الطريق.', 'Hello {{customer}}, your order is on its way.')}</p>`);
   return <L.Field label={t('رسالة الشحن', 'Message about the delivery')}><Rich.RichTextEditor value={text} onChange={setText} placeholders={[{ name: 'customer', text: t('اسم العميل', 'Name of the customer') }, { name: 'order', text: t('رقم الطلب', 'Number of the order') }]} /></L.Field>;
+};
+
+export const RichTextPictures: Sample = ({ t }) => {
+  const address = new URL(pictures.chairFront, document.baseURI).pathname;
+  const [text, setText] = useState(`<p>${t('كرسي بظهر شبكي وارتفاع يتغير.', 'A chair with a mesh back and a height that changes.')}</p><img src="${address}" alt="${t('الكرسي من الأمام', 'The chair from the front')}" data-size="small" data-place="start"><p data-align="center">${t('الضمان سنتان.', 'Two years of warranty.')}</p>`);
+  /* The application saves the file and answers with its address. */
+  const upload = async () => {
+    await wait(600);
+    return address;
+  };
+  return <L.Field label={t('وصف المنتج', 'Description of the product')}><Rich.RichTextEditor value={text} onChange={setText} pictures={RichPictures.textPictures({ upload, maxSize: 5_242_880 })} /></L.Field>;
+};
+
+export const RichTextFewTools: Sample = ({ t }) => {
+  const [text, setText] = useState(`<p>${t('اتصل بالعميل قبل التسليم.', 'Call the customer before the delivery.')}</p>`);
+  return <L.Field label={t('ملاحظة', 'Note')}><Rich.RichTextEditor value={text} onChange={setText} tools={['bold', 'bullets', 'link', 'undo']} /></L.Field>;
 };
 
 export const CommentThreadKept: Sample = ({ t }) => {

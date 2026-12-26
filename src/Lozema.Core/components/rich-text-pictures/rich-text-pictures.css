@@ -1,0 +1,22 @@
+/* The picture that is on its way into a formatted text, or the one that is selected, in lozema-rich-text-pictures.css. The pictures in the text belong to rich-text.css. */
+.lz-rich-picture {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lozema-space-3);
+  padding: var(--lozema-space-3);
+  border-block-start: var(--lozema-line) var(--lozema-border-subtle);
+}
+.lz-rich-picture > img {
+  inline-size: 8rem;
+  block-size: 8rem;
+  object-fit: contain;
+}
+.lz-rich-picture-facts {
+  display: grid;
+  flex: 1 1 16rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: var(--lozema-space-3);
+}
+.lz-rich-picture-facts > .lz-wide {
+  grid-column: 1 / -1;
+}

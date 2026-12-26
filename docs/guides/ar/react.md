@@ -82,6 +82,7 @@ export function Pages({ page, open, children }: { page: string; open: (href: str
 | `@lozema/react/advanced-forms` | الهاتف والوسوم والمنزلق واللون والأيقونة | `@lozema/core/advanced-forms.css` |
 | `@lozema/react/advanced-choices` | الاختيار من شجرة، وقائمتا النقل، وبناء المرشحات | `@lozema/core/advanced-forms.css` |
 | `@lozema/react/rich-text` | محرر النص المنسق | `@lozema/core/rich-text.css` |
+| `@lozema/react/rich-text-pictures` | صور داخل النص المنسق: `textPictures` | `@lozema/core/rich-text.css` و`@lozema/core/rich-text-pictures.css` |
 | `@lozema/react/event-calendar` | السجلات في شهر | `@lozema/core/event-calendar.css` |
 | `@lozema/react/advanced-charts` | الحلقة والمقياس والقمع وشريط الحصص | `@lozema/core/charts.css` و`@lozema/core/advanced-data.css` |
 | `@lozema/react/advanced-records`، `grid-tools`، `grid-import`، `pivot-table`، `record-picker`، `image-manager` | أجزاء للصفحات كثيرة البيانات | `@lozema/core/advanced-data.css` |

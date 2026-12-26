@@ -82,6 +82,7 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/advanced-forms` | Phone, tags, slider, color, icon | `@lozema/core/advanced-forms.css` |
 | `@lozema/react/advanced-choices` | Tree select, transfer list, filter builder | `@lozema/core/advanced-forms.css` |
 | `@lozema/react/rich-text` | Editor for formatted text | `@lozema/core/rich-text.css` |
+| `@lozema/react/rich-text-pictures` | Pictures inside formatted text: `textPictures` | `@lozema/core/rich-text.css`, `@lozema/core/rich-text-pictures.css` |
 | `@lozema/react/event-calendar` | Records in a month | `@lozema/core/event-calendar.css` |
 | `@lozema/react/advanced-charts` | Donut, gauge, funnel, share bar | `@lozema/core/charts.css` and `@lozema/core/advanced-data.css` |
 | `@lozema/react/advanced-records`, `grid-tools`, `grid-import`, `pivot-table`, `record-picker`, `image-manager` | Parts for pages with much data | `@lozema/core/advanced-data.css` |
