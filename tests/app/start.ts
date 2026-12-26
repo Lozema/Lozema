@@ -15,7 +15,7 @@ export interface RunningApp {
   url: string;
   password: string;
   /** The packages of the example module: signed by a publisher that the application trusts, and by a stranger. */
-  modules: { trusted: string; guest: string; newer: string; stranger: string };
+  modules: { trusted: string; guest: string; quiet: string; newer: string; stranger: string };
   /** How the publisher of the guest manages this installation: the file that the application asks for, and the key that signs it. */
   management: { file: string; key: string; installation: string };
   /** The file with everything that the application wrote, for a test that fails and nobody knows why. */
@@ -103,7 +103,16 @@ export default async function start(project: TestProject) {
     .replace(/"access": \{/, '"access": {\n    "network": [{ "host": "news.example.com", "reason": { "ar": "عناوين الأخبار", "en": "Headlines" } }],'));
   tool('keys', 'guest');
   tool('pack', guest, '--key', 'guest.private.pem', '--out', 'guest');
-  const modules = { trusted, guest: path.join(made, 'guest/guest.announcements-1.0.0.lzmod'), newer: trusted.replace('1.0.0', '1.1.0'), stranger: packed('stranger') };
+  /* And one that asks for nothing at all, as every new module does. */
+  const quiet = path.join(ROOT, 'artifacts/app-tests/Quiet/src');
+  fs.rmSync(path.dirname(quiet), { recursive: true, force: true });
+  fs.cpSync(path.join(ROOT, 'examples/modules/Announcements/src'), quiet, { recursive: true, filter: file => !/[\\/](?:bin|obj)$/.test(file) });
+  const alone = path.join(quiet, 'module.json');
+  fs.writeFileSync(alone, fs.readFileSync(alone, 'utf8').replace('"example.announcements"', '"guest.quiet"').replace(/ {2}"access": \{[^}]*\},\n/, ''));
+  const source = path.join(quiet, 'AnnouncementsModule.cs');
+  fs.writeFileSync(source, fs.readFileSync(source, 'utf8').replace(/\n\s*\.On\("core\/sales\.order\/update", OrderChangedAsync\)/, ''));
+  tool('pack', quiet, '--key', 'guest.private.pem', '--out', 'guest');
+  const modules = { trusted, guest: path.join(made, 'guest/guest.announcements-1.0.0.lzmod'), quiet: path.join(made, 'guest/guest.quiet-1.0.0.lzmod'), newer: trusted.replace('1.0.0', '1.1.0'), stranger: packed('stranger') };
 
   const management = { file: path.join(made, 'configuration.json'), key: fs.readFileSync(path.join(made, 'guest.private.pem'), 'utf8'), installation: 'the-installation-of-the-tests' };
   /* It also takes the usage reports, as a receiver would. */

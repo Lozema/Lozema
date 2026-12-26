@@ -9,7 +9,7 @@ export const GUIDES = path.join(ROOT, 'docs/guides');
 const ONLINE = 'https://github.com/Lozema/Lozema/blob/develop/';
 const LANGUAGES = ['ar', 'en'];
 /** The order of the menu: first for people who use Lozema, then for people who change it. */
-export const ORDER = ['getting-started', 'react', 'design-system', 'themes', 'arabic-rtl', 'accessibility', 'csharp', 'modules', 'serenity', 'architecture', 'developer', 'contributing-components', 'testing', 'versioning-migration', 'licenses'];
+export const ORDER = ['getting-started', 'docker', 'react', 'design-system', 'themes', 'arabic-rtl', 'accessibility', 'csharp', 'modules', 'serenity', 'architecture', 'developer', 'contributing-components', 'testing', 'versioning-migration', 'licenses'];
 
 const escape = text => text.replace(/[&<>"]/g, one => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[one]);
 const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

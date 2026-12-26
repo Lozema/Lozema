@@ -37,7 +37,7 @@ Until version 1.0.0 the interface may change with every minor version. The [chan
 | --- | --- | --- |
 | [Git](https://git-scm.com/downloads) | any | `git --version` |
 | [Node](https://nodejs.org/en/download) | 22 or newer | `node --version` |
-| pnpm | 10 | `pnpm --version` |
+| `pnpm` | 10 | `pnpm --version` |
 | [.NET SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) | 10 | `dotnet --version` |
 | [PostgreSQL](https://www.postgresql.org/download/) | 16 or newer, 18 is what the checks use | `psql --version` |
 

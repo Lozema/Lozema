@@ -461,7 +461,11 @@ function AddOns() {
       ) : null}
       {asked?.step === 'Install' ? (
         <ConfirmDialog open title={stringFormat(text('InstallAsk'), asked.addOn.Name)} confirmText={text('Install')} onCancel={close}
-          onConfirm={async () => { await run('Install', asked.addOn, 'InstalledNow', approval(asked.access)); close(); }}>
+          onConfirm={async () => {
+            /* The server compares what was seen with what the package holds, also when it asks for nothing. */
+            await run('Install', asked.addOn, 'InstalledNow', { ...approval(asked.access), Approval: asked.access.Approval });
+            close();
+          }}>
           <div className="host-fields">
             <Agreement access={asked.access} isFirst isAgreed={isAgreed} onChange={setAgreed} />
             <p>{text('InstallHelp')}</p>

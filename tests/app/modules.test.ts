@@ -371,3 +371,21 @@ test('a module that nobody trusts works in a closed frame and reaches nothing ou
   await page.context().close();
   front.close();
 }, 90_000);
+
+test('a module that nobody trusts and that asks for nothing is installed without a box to tick', async () => {
+  const page = await open(browser, 'app-ar', '/modules');
+  await page.setInputFiles('input[type=file]', inject('app').modules.quiet);
+  const card = page.getByRole('region', { name: 'الإعلانات', exact: true });
+  await card.getByRole('button', { name: 'تثبيت' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await dialog.getByText('لا يطلب هذا الإصدار شيئًا جديدًا.').waitFor();
+  expect(await dialog.getByRole('checkbox').count()).toBe(0);
+  await dialog.getByRole('button', { name: 'تثبيت' }).click();
+  await dialog.waitFor({ state: 'detached' });
+  await card.getByText('في عملية مغلقة', { exact: true }).waitFor();
+  await card.getByRole('button', { name: 'إزالة' }).click();
+  await dialog.getByLabel('حذف بياناتها أيضًا').check();
+  await dialog.getByRole('button', { name: 'إزالة وحذف البيانات' }).click();
+  await page.getByText('لا توجد وحدات مثبتة').waitFor();
+  await page.context().close();
+});

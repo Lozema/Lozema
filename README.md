@@ -63,7 +63,7 @@ export const App = () => (
 
 | For applications | For Lozema itself |
 | --- | --- |
-| [Getting started](docs/guides/en/getting-started.md) | [Architecture](docs/guides/en/architecture.md) |
+| [Getting started](docs/guides/en/getting-started.md), [install the application with Docker](docs/guides/en/docker.md) | [Architecture](docs/guides/en/architecture.md) |
 | [React components](docs/guides/en/react.md) | [Working on Lozema](docs/guides/en/developer.md) |
 | [Design system](docs/guides/en/design-system.md) | [Contributing a component](docs/guides/en/contributing-components.md) |
 | [Themes](docs/guides/en/themes.md) | [Testing](docs/guides/en/testing.md) |

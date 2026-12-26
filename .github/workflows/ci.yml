@@ -212,6 +212,16 @@ jobs:
         if: always()
         with: { name: audit-examples, path: artifacts/audit-examples, retention-days: 30, if-no-files-found: ignore }
 
+  docker:
+    name: Install with Docker by one command
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc }
+      - run: node tests/docker/install.mjs
+
   approved-preview:
     name: Approved preview still builds and passes its rules
     runs-on: ubuntu-latest

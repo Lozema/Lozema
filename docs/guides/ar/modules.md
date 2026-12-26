@@ -37,8 +37,8 @@
 | --- | --- | --- |
 | [Git](https://git-scm.com/downloads) | أي إصدار | `git --version` |
 | [Node](https://nodejs.org/en/download) | 22 أو أحدث | `node --version` |
-| pnpm | 10 | `pnpm --version` |
-| [.NET SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) | 10 | `dotnet --version` |
+| `pnpm` | 10 | `pnpm --version` |
+| [حزمة تطوير .NET](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) | 10 | `dotnet --version` |
 | [PostgreSQL](https://www.postgresql.org/download/) | 16 أو أحدث، والفحوصات تستخدم 18 | `psql --version` |
 
 يأتي pnpm بالأمر `npm install --global pnpm@10`. الأوامر في هذه الصفحة لطرفية Linux وmacOS. وعلى Windows استخدم WSL وثبّت الأدوات داخله.
