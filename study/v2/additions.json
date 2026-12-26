@@ -755,5 +755,31 @@
   ],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-25",
+  "en": "Formula editor",
+  "ar": "محرر معادلات",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Needs a safe language of its own on the server first",
+  "required": {
+   "purpose": "Fields and functions as a formula, checked while typing, with a result for example values, and the same small safe language on the server",
+   "shows": [
+    "suggestions",
+    "error",
+    "no-result",
+    "disabled",
+    "read-only"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/formula"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

@@ -27,6 +27,7 @@ import * as Imports from '@lozema/react/grid-import';
 import * as Pivots from '@lozema/react/pivot-table';
 import * as Shell from '@lozema/react/shell';
 import * as Flow from '@lozema/react/diagram';
+import * as Formulas from '@lozema/react/formula';
 import * as Special from '@lozema/react/special-charts';
 import { useState } from 'react';
 import { pictures } from './data/pictures';
@@ -1012,3 +1013,16 @@ export const FlowDown: Sample = ({ t }) => (
 );
 
 export const FlowEmpty: Sample = ({ t }) => <Flow.FlowDiagram label={t('مسار جديد', 'A new process')} nodes={[]} links={[]} onChange={nothing} />;
+
+const FormulaScene = ({ t, value, ...rest }: Pick<Parameters<Sample>[0], 't'> & Partial<Formulas.FormulaEditorProps>) => {
+  const [formula, setFormula] = useState(value ?? '');
+  return (
+    <L.Field label={t('سعر الوحدة', 'Unit price')}>
+      <Formulas.FormulaEditor fields={[{ id: 'total', name: t('الإجمالي', 'Total'), type: 'number', example: 960 }, { id: 'count', name: t('العدد', 'Quantity'), type: 'number', example: 0 }]} gives="number" value={formula} onChange={setFormula} {...rest} />
+    </L.Field>
+  );
+};
+export const FormulaWrong = (({ t }) => <FormulaScene t={t} value="ROUND([total] / ([count] + 1, 2)" />) satisfies Sample;
+export const FormulaZero = (({ t }) => <FormulaScene t={t} value="[total] / [count]" />) satisfies Sample;
+export const FormulaOff = (({ t }) => <FormulaScene t={t} disabled value="[total] / 2" />) satisfies Sample;
+export const FormulaRead = (({ t }) => <FormulaScene t={t} readOnly value="[total] / 2" />) satisfies Sample;

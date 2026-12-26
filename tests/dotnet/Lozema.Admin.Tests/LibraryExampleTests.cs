@@ -37,6 +37,7 @@ public class LibraryExampleTests
         { "QuantityInput", "Weight:Decimal Unit:Enum" },
         { "RecurrenceEditor", "Start:Date Every:Integer Unit:Enum Until:Date" },
         { "BarcodeInput", "Barcode:String" },
+        { "FormulaEditor", "Formula:TextArea" },
         { "AddressEditor", "Building:Masked Street:String District:String City:String PostalCode:Masked" },
         { "Field", "Price:Decimal Code:String" },
         { "FormSection", "Name:String Quantity:Integer Lowest:Integer" },

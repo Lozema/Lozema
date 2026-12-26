@@ -34,6 +34,7 @@ export const additions = [
   add(22, 'Range selector', 'Lozema.React/special-charts', 'whole', 'focus disabled', 'A part of a long time, chosen on a small chart of it with two ends or as one', 'LZ-DAT-02 needs the two dates'),
   add(23, 'Diagram', 'Lozema.React/diagram', 'whole', 'selected dragging empty', 'Steps and what joins them, arranged by itself around the nodes between, and changed by mouse, touch and keyboard', 'LZ-FRM-10 goes from step to step without branches'),
   add(24, 'Product tour', 'Lozema.React/tour', 'whole', 'welcome step last', 'Shows a new page one thing after the other, in the light and with words beside it, once for each person', 'LZ-OVL-06 explains one control when it is asked'),
+  add(25, 'Formula editor', 'Lozema.React/formula', 'whole', 'suggestions error no-result disabled read-only', 'Fields and functions as a formula, checked while typing, with a result for example values, and the same small safe language on the server'),
 ];
 
 /** Which of them have no counterpart in the administration framework, by id, each with a reason of its own in Arabic and English. All others need an example for the framework or for C#. */

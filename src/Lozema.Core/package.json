@@ -34,6 +34,7 @@
     "./special-charts.css": "./dist/lozema-special-charts.css",
     "./diagram.css": "./dist/lozema-diagram.css",
     "./tour.css": "./dist/lozema-tour.css",
+    "./formula.css": "./dist/lozema-formula.css",
     "./qr-code.css": "./dist/lozema-qr-code.css",
     "./attachments.css": "./dist/lozema-attachments.css",
     "./charts.css": "./dist/lozema-charts.css",
