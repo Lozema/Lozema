@@ -1,7 +1,7 @@
 /* What the reference systems have, or the owner's order of 2026-12-24 (section 19) names, beyond the 172 entries.
    It is a list of its own: nothing here is counted in the 172.
    Class: `exists` (Lozema has it, under the entry named), `core` (needed for a complete core), `recommended` (reusable and useful, after the 172),
-   `future` (large, on its own later), `business` (belongs to a module), `out` (no place in Lozema). */
+   `large` (put off at first as large, ordered on 2026-12-26), `business` (belongs to a module), `out` (no place in Lozema). */
 const one = (name, ar, kind, why, seen = '', ids = '') => ({ name, ar, class: kind, why, seen, ids: ids ? ids.split(' ') : [] });
 
 export const outside = [
@@ -10,15 +10,15 @@ export const outside = [
   one('Advanced filter builder', 'منشئ تصفية متقدم', 'exists', 'Groups with all or any', 'D:FilterBuilder', 'LZ-FRM-09'),
   one('Query builder', 'منشئ استعلامات', 'exists', 'The typed query bar and the filter builder together', 'S:FilterPanel', 'LZ-GRD-07 LZ-FRM-09'),
   one('Rule builder', 'منشئ قواعد', 'recommended', 'The rules of tasks already need when, if and then. The filter builder covers only the middle part'),
-  one('Formula editor', 'محرر معادلات', 'future', 'Needs a safe language of its own on the server first'),
+  one('Formula editor', 'محرر معادلات', 'large', 'Needs a safe language of its own on the server first'),
   one('Rich text editor', 'محرر نص منسق', 'exists', 'Headings, lists, links and tables', 'D:HtmlEditor', 'LZ-INP-14'),
   one('Markdown editor', 'محرر Markdown', 'out', 'A second way to write the same texts. The people who use an administration rarely know the signs'),
   one('Multi-date picker', 'اختيار عدة أيام', 'exists', 'Separate days in one calendar', '', 'LZ-DAT-05'),
   one('Date range picker', 'اختيار فترة', 'exists', 'With ready periods', 'D:DateRangeBox', 'LZ-DAT-02'),
   one('Time range picker', 'اختيار مدى زمني', 'recommended', 'Work hours and quiet hours are entered with two time fields today; one part would check their order'),
   one('Recurrence editor', 'محرر التكرار', 'recommended', 'Built inside the tasks. Worth moving here once a second module repeats something'),
-  one('File manager', 'مدير ملفات', 'future', 'Excluded by the research (R058). Tree view and file upload cover its parts', 'D:FileManager'),
-  one('Document viewer', 'عارض مستندات', 'future', 'Office files need a converter on the server'),
+  one('File manager', 'مدير ملفات', 'large', 'Excluded by the research (R058). Tree view and file upload cover its parts', 'D:FileManager'),
+  one('Document viewer', 'عارض مستندات', 'large', 'Office files need a converter on the server'),
   one('PDF viewer', 'عارض PDF', 'out', 'The browser shows PDF files itself, with search and printing'),
   one('Barcode input', 'إدخال باركود', 'recommended', 'Useful for stock. A scanner that types works with the text field today; the camera is the missing part', 'F:BarcodeScannerDialog'),
   one('QR code', 'رمز QR', 'core', 'The setup of the second step draws one already, on the server. A part for any text makes it reusable', 'A:QrCode,Qrcode'),
@@ -48,7 +48,7 @@ export const outside = [
   one('Column mapping', 'مطابقة الأعمدة', 'exists', 'A step of the import', '', 'LZ-GRD-21'),
   one('Comparison viewer', 'عارض المقارنة', 'recommended', 'One value before and after exists. Two whole records side by side do not', '', 'LZ-LST-08'),
   /* Found in the reference systems */
-  one('Product tour', 'جولة تعريفية', 'future', 'After the first release, as the research decided', 'C:Coachmark L:TeachingPopover A:Tour'),
+  one('Product tour', 'جولة تعريفية', 'large', 'After the first release, as the research decided', 'C:Coachmark L:TeachingPopover A:Tour'),
   one('AI label and chat', 'وسم الذكاء الاصطناعي والمحادثة', 'out', 'No such feature is planned', 'C:AILabel,AISkeleton,ChatButton D:SpeechToText'),
   one('Code block', 'مقطع شيفرة', 'recommended', 'The library site has one of its own', 'C:CodeSnippet'),
   one('Shortened text with more', 'نص يُختصر ويُفتح', 'recommended', 'Long notes in lists and records', 'C:TruncatedText F:ExpandableText'),
@@ -59,6 +59,10 @@ export const outside = [
   one('Floating buttons', 'أزرار عائمة', 'out', 'They cover content on phones; the save bar and the page header carry the actions', 'A:FloatButton,BackTop,Affix D:SpeedDialAction,ActionSheet'),
   one('Product switch', 'التنقل بين التطبيقات', 'out', 'Lozema serves one application at a time', 'F:ProductSwitch L:AppItemStatic'),
   one('Hero, masonry, moving border, watermark', 'عناصر تسويقية', 'out', 'Not for administration', 'F:HeroBanner A:Masonry,BorderBeam,Watermark'),
-  one('Diagram, Sankey, tree map, polar chart, range selector', 'رسوم متخصصة', 'future', 'No page of the original scope needs them', 'D:Diagram,Sankey,TreeMap,PolarChart,RangeSelector'),
+  one('Diagram', 'مخطط العناصر', 'large', 'Steps and what joins them, such as the way of an approval', 'D:Diagram'),
+  one('Sankey chart', 'مخطط التدفق', 'large', 'How amounts go from one place to the next', 'D:Sankey'),
+  one('Tree map', 'خريطة الأجزاء', 'large', 'Many parts of one whole, where a ring holds six', 'D:TreeMap'),
+  one('Polar chart', 'الرسم القطبي', 'large', 'Hours, months and shapes on a circle', 'D:PolarChart'),
+  one('Range selector', 'محدد الفترة', 'large', 'A part of a long time, chosen below its chart', 'D:RangeSelector'),
   one('Free arrangement by dragging', 'ترتيب بالسحب', 'recommended', 'Dashboard editor, image manager and Kanban each have their own; one shared part would keep the keyboard way the same', 'D:Draggable,Sortable F:DropIndicator'),
 ];

@@ -22,6 +22,7 @@ Bytes, compressed with gzip. The limits stand in `tests/budgets/library.json`, a
 - `docs/library/site/entries.mjs` writes a starting point for each page: its example, its states, its component and the rare controls of its playground. A new component needs no line there.
 - The builder divides whole files among pages. So the build first cuts out of `samples.tsx` what one page shows, and then shares what several pages use. Components come from their own source files and not from the file of the package.
 - The page names all its scripts in its head, so the browser asks for them at once.
+- The page with every component opens without the large ones, those with `later` in their catalog. It fetches them, 29 KB, as soon as the others stand there, and draws them at the end.
 - Code boxes in guides are drawn by the build. They no longer push the text down when the script arrives.
 - Styles of a group stand on its pages only. The search loads its list when somebody searches first, as before. Icons come with the core, 10 KB with everything else in it.
 - On staging the host compresses the files of the library, which it did not do before. A file whose name or address holds a hash is kept for a year, a font for a week, a page is asked for again each time.

@@ -13,21 +13,32 @@ const follow = (change: () => void) => {
   window.addEventListener('hashchange', change);
   return () => window.removeEventListener('hashchange', change);
 };
-export function Everything() {
+/** `fetchLater` brings the examples of the large components, `sheets` are the addresses of their styles. */
+export function Everything({ fetchLater, sheets }: { fetchLater: () => Promise<void>; sheets: readonly string[] }) {
+  const [hasLater, setLater] = useState(false);
+  useEffect(() => {
+    void (async () => {
+      await fetchLater();
+      setLater(true);
+    })();
+  }, [fetchLater]);
   const address = useSyncExternalStore(follow, settingsNow);
   const { language, theme, density } = read(address, startOf('ar'));
-  const pages = usePages('../../pages.json').filter(page => !page.frame && !page.framework);
+  const drawable = usePages('../../pages.json').filter(page => !page.frame && !page.framework);
+  /* The large ones stand at the end, so that nothing moves when they come. */
+  const pages = [...drawable.filter(page => !page.later), ...(hasLater ? drawable.filter(page => page.later) : [])];
   useLayoutEffect(() => {
     Object.assign(document.documentElement, { lang: language, dir: directionOf(language) });
     Object.assign(document.documentElement.dataset, { lzTheme: theme, density });
   }, [language, theme, density]);
   /* Some examples take the focus when they are drawn, such as a list of errors. Here none of them may, or the editor would lose it. */
   const [drawn, setDrawn] = useState('');
-  const state = `${language} ${pages.length}`;
+  const state = `${language} ${drawable.length}`;
   useEffect(() => { const frame = requestAnimationFrame(() => setDrawn(state)); return () => cancelAnimationFrame(frame); }, [state]);
   const t = wordsFor(language, 'usual');
   return (
     <LozemaProvider key={language} language={language} dates={dates}>
+      {hasLater ? sheets.map(href => <link key={href} rel="stylesheet" href={href} />) : null}
       <h1>{t('كل المكونات', 'All components')}</h1>
       <div className="te-samples" inert={drawn !== state}>
         {pages.map(({ name, title, controls }) => {

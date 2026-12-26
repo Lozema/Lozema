@@ -85,6 +85,12 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/event-calendar` | Records in a month | `@lozema/core/event-calendar.css` |
 | `@lozema/react/advanced-charts` | Donut, gauge, funnel, share bar | `@lozema/core/charts.css` and `@lozema/core/advanced-data.css` |
 | `@lozema/react/advanced-records`, `grid-tools`, `grid-import`, `pivot-table`, `record-picker`, `image-manager` | Parts for pages with much data | `@lozema/core/advanced-data.css` |
+| `@lozema/react/special-charts` | Flows between groups, tree map, polar chart, choosing a period on a chart | `@lozema/core/special-charts.css` |
+| `@lozema/react/diagram` | Steps and the lines between them, to read or to change | `@lozema/core/diagram.css` |
+| `@lozema/react/tour` | A walk through a new page | `@lozema/core/tour.css` |
+| `@lozema/react/formula` | Formulas from fields and functions. The server works them out with `Formula` of the C# package | `@lozema/core/formula.css` |
+| `@lozema/react/file-manager` | Folders and files of a server, see `MapLozemaFiles` in the [C# guide](csharp.md) | `@lozema/core/file-manager.css` |
+| `@lozema/react/document-viewer` | PDF, pictures, text, and what is in Word, Excel and PowerPoint files | `@lozema/core/document-viewer.css` |
 
 ## Size
 

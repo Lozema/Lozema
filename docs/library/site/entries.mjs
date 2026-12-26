@@ -40,7 +40,10 @@ ${home ? `import { ${name} as component } from '${home}';` : ''}
 ${picked.imports}
 ${show}({ samples: ${samples}${isPlayed ? `, plays: { ${name}: play }` : ''}${home ? `, components: { ${name}: component }` : ''}${picked.pickers} });`;
   };
-  const all = taking(parts.filter(one => !isAlone(one)).map(({ name }) => name));
+  /* The page with every component opens without the large parts, those with `later` in the catalog. It fetches them as soon as the rest stands there. */
+  const ofAll = isLater => taking(parts.filter(one => !isAlone(one) && Boolean(one.later) === isLater).map(({ name }) => name));
+  const all = ofAll(false);
+  const later = ofAll(true);
   return {
     site: "import './start/shell';",
     guide: "import './start/guide';",
@@ -51,7 +54,8 @@ ${show}({ samples: ${samples}${isPlayed ? `, plays: { ${name}: play }` : ''}${ho
       const { imports, pickers } = picking(pickersOf(one));
       return [partEntry(one, pickersOf(one)), `import { showPart } from './start/part';\n${imports}\nshowPart({ samples: {}${pickers} });`];
     })),
-    everything: `import { showEverything } from './start/everything';\n${all.imports}\nshowEverything({ samples: ${all.samples} });`,
+    everything: `import { showEverything } from './start/everything';\n${all.imports}\nshowEverything({ samples: ${all.samples} }, () => import('entry:everything-later'));`,
+    'everything-later': `${later.imports}\nexport const samples = ${later.samples};`,
     ...Object.fromEntries(parts.filter(one => !isAlone(one)).map(one => [partEntry(one), start(one, 'showPart', 'part')])),
     ...Object.fromEntries(parts.map(one => [`stage-${one.name}`, start(one, 'showStage', 'stage')])),
   };
@@ -105,6 +109,7 @@ export const bundleEntries = async ({ root, here, entries, bundle, plugins, ...o
   const start = build => build.onResolve({ filter: /^entry:/ }, ({ path: name }) => ({ path: name.slice('entry:'.length), namespace: 'entry' }));
   const isOfExamples = /library\/site\/(groups\/[\w-]+\/)?(samples|play|scenes)\.tsx$/;
   const { outputFiles } = await bundle({ entryPoints, outdir: here, write: false, format: 'esm', jsx: 'automatic', charset: 'utf8', banner: {}, plugins: [{ name: 'cut', setup: build => {
+    build.onResolve({ filter: /^entry:/ }, ({ path: name, kind }) => (kind === 'dynamic-import' ? { path: name, external: true } : null));
     start(build);
     build.onLoad({ filter: /.*/, namespace: 'entry' }, ({ path: name }) => ({ contents: entries[name], resolveDir: here, loader: 'js' }));
     build.onResolve({ filter: /.*/ }, ({ path: asked, resolveDir, importer }) => {
@@ -132,8 +137,8 @@ export const bundleEntries = async ({ root, here, entries, bundle, plugins, ...o
     build.onResolve({ filter: /\.css$/ }, () => ({ path: 'none', namespace: 'no-styles' }));
     build.onLoad({ filter: /.*/, namespace: 'no-styles' }, () => ({ contents: '' }));
   } }, ...plugins], ...options });
-  /* The page with every component would load a hundred small files, which takes a phone longer than one large file. So it shares nothing. */
-  const built = await Promise.all([make(Object.keys(entries).filter(name => name !== 'everything'), true), make(['everything'], false)]);
+  /* The page with every component would load a hundred small files, which takes a phone longer than one large file. So it shares nothing with the others, and is divided only into what it opens with and what comes later. */
+  const built = await Promise.all([make(Object.keys(entries).filter(name => !name.startsWith('everything')), true), make(['everything'], true)]);
   return { outputs: Object.assign({}, ...built.map(({ metafile }) => metafile.outputs)) };
 };
 

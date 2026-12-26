@@ -560,5 +560,293 @@
   ],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-19",
+  "en": "Sankey chart",
+  "ar": "مخطط التدفق",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "How amounts go from one place to the next",
+  "required": {
+   "purpose": "How amounts go from one place to the next, placed by itself, with every flow in a table",
+   "shows": [
+    "reading",
+    "empty"
+   ]
+  },
+  "near": "LZ-CHT-12 shows one number that gets smaller",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/special-charts"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "Sankey",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/SankeyChart/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-20",
+  "en": "Tree map",
+  "ar": "خريطة الأجزاء",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Many parts of one whole, where a ring holds six",
+  "required": {
+   "purpose": "Many parts of a whole as areas, in groups that open, with a second number as the tone",
+   "shows": [
+    "open",
+    "empty"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/special-charts"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "TreeMap",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/HierarchicalDataStructure/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-21",
+  "en": "Polar chart",
+  "ar": "الرسم القطبي",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Hours, months and shapes on a circle",
+  "required": {
+   "purpose": "Values around a circle, as lines to compare shapes or as pieces for what comes around again",
+   "shows": [
+    "reading",
+    "gap",
+    "empty"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/special-charts"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "PolarChart",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/ContinuousData/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-22",
+  "en": "Range selector",
+  "ar": "محدد الفترة",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "A part of a long time, chosen below its chart",
+  "required": {
+   "purpose": "A part of a long time, chosen on a small chart of it with two ends or as one",
+   "shows": [
+    "focus",
+    "disabled"
+   ]
+  },
+  "near": "LZ-DAT-02 needs the two dates",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/special-charts"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "RangeSelector",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/RangeSelector/NumericScaleLightweight/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-23",
+  "en": "Diagram",
+  "ar": "مخطط العناصر",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Steps and what joins them, such as the way of an approval",
+  "required": {
+   "purpose": "Steps and what joins them, arranged by itself around the nodes between, and changed by mouse, touch and keyboard",
+   "shows": [
+    "selected",
+    "dragging",
+    "empty"
+   ]
+  },
+  "near": "LZ-FRM-10 goes from step to step without branches",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/diagram"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "Diagram",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Diagram/Overview/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-24",
+  "en": "Product tour",
+  "ar": "جولة تعريفية",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "After the first release, as the research decided",
+  "required": {
+   "purpose": "Shows a new page one thing after the other, in the light and with words beside it, once for each person",
+   "shows": [
+    "welcome",
+    "step",
+    "last"
+   ]
+  },
+  "near": "LZ-OVL-06 explains one control when it is asked",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/tour"
+  ],
+  "references": [
+   {
+    "system": "IBM Carbon",
+    "name": "Coachmark",
+    "href": "https://www.carbondesignsystem.com/building-blocks/core/components/overview",
+    "own": false
+   },
+   {
+    "system": "Microsoft Fluent UI",
+    "name": "TeachingPopover",
+    "href": "https://react.fluentui.dev/",
+    "own": false
+   },
+   {
+    "system": "Ant Design",
+    "name": "Tour",
+    "href": "https://ant.design/components/tour",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-25",
+  "en": "Formula editor",
+  "ar": "محرر معادلات",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Needs a safe language of its own on the server first",
+  "required": {
+   "purpose": "Fields and functions as a formula, checked while typing, with a result for example values, and the same small safe language on the server",
+   "shows": [
+    "suggestions",
+    "error",
+    "no-result",
+    "disabled",
+    "read-only"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/formula"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-26",
+  "en": "File manager",
+  "ar": "مدير ملفات",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Excluded by the research (R058). Tree view and file upload cover its parts",
+  "required": {
+   "purpose": "Folders and files of a server with rights: open, upload, rename, move by pulling or by a list, and delete, with the server side that checks each request",
+   "shows": [
+    "selected",
+    "empty",
+    "loading",
+    "uploading",
+    "failed",
+    "error",
+    "denied",
+    "read-only"
+   ]
+  },
+  "near": "LZ-ADD-03 keeps the files of one record without folders",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/file-manager"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "FileManager",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/FileManager/Overview/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-27",
+  "en": "Document viewer",
+  "ar": "عارض مستندات",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Office files need a converter on the server",
+  "required": {
+   "purpose": "PDF, pictures and text inside the page, and the content of Word, Excel and PowerPoint files, read in the browser without a server",
+   "shows": [
+    "sheets",
+    "slides",
+    "picture",
+    "text",
+    "loading",
+    "broken",
+    "error",
+    "too-large",
+    "unsupported",
+    "empty"
+   ]
+  },
+  "near": "LZ-ADD-03 opens pictures and PDF of one record",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/document-viewer"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

@@ -102,9 +102,9 @@ describe.concurrent.each(['ar', 'en'])('%s', lang => {
           /* An English text keeps its Latin digits. */
           if (content !== 'usual' || lang !== 'ar' || byServer.has(name)) continue;
           const own = ownDigits(lang, name);
-          /* Codes and names that run from left to right stay as they are, and so does the code of a country. */
+          /* Codes and names that run from left to right stay as they are, and so does the code of a country. The inside of a file is shown as it was saved. */
           const shown = await page.evaluate(() => {
-            for (const code of document.querySelectorAll('.site-stage :is(.lz-ltr, code, .lz-phone)')) code.remove();
+            for (const code of document.querySelectorAll('.site-stage :is(.lz-ltr, code, .lz-phone, .lz-doc-place)')) code.remove();
             return document.querySelector<HTMLElement>('.site-stage')!.innerText.match(/[0-9]+/g) ?? [];
           });
           problems.push(...shown.filter(one => !own.has(one)).map(one => `${name}: ${one} is written in Latin digits`));

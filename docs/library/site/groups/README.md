@@ -32,6 +32,7 @@ The groups of `../catalog.mjs` stand at `order` 10, 20, 30 and so on. A page may
 - `frame: true`: the example is a whole document. It is drawn in a frame everywhere, brings its own `<main>`, and has no copies in seven themes.
 - `framework: true`: the frame also loads the style sheets and scripts of the admin framework, as an admin page does, so its global names are there.
 - `tall: true`: something opens over the page and needs room.
+- `later: true`: the part is large. The page of the theme editor with every component draws it after the others.
 - `controls`: `[{ name, kind: 'boolean' | 'choice' | 'string' | 'number', values, start, words: [ar, en] }]`. The example receives them as `values`. `values` is only for `choice`.
 - `api`: `[{ name, type, initial, required, event, words: [ar, en] }]`, a table of properties for something without TypeScript types of its own. The properties of a React component of the same name are read from its types.
 - `permissions: [ar, en]`, `uses: ['Button', …]` (pages of the parts it is made of), `tests` (when they are others than those of the group), `status` (`preview`, `stable` or `deprecated`).

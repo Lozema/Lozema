@@ -98,7 +98,7 @@ const t = (a, e) => (ar ? a : e);
 const name = one => (ar ? one.ar : one.en);
 const states = { whole: ['مبني بالكامل', 'Built'], part: ['مبني وتنقصه أشياء', 'Built, something lacks'], none: ['غير مبني', 'Not built'], other: ['مختلف عن المواصفة عمدًا', 'Different on purpose'] };
 const gridStates = { page: ['يعمل في صفحة حقيقية', 'Works on a real page'], code: ['مبني ولم يوضع في صفحة', 'Built, on no page'], part: ['ناقص', 'Something lacks'], none: ['غير موجود', 'Not there'] };
-const kinds = { exists: ['موجود في لوزيما', 'Lozema has it'], core: ['مطلوب للمكتبة الأساسية', 'Needed for the core'], recommended: ['موصى به', 'Recommended'], future: ['لاحقًا', 'Later'], business: ['يخص تطبيقًا بعينه', 'Belongs to a module'], out: ['خارج النطاق', 'Out of scope'] };
+const kinds = { exists: ['موجود في لوزيما', 'Lozema has it'], core: ['مطلوب للمكتبة الأساسية', 'Needed for the core'], recommended: ['موصى به', 'Recommended'], large: ['كبير، طُلب لاحقًا', 'Large, ordered later'], business: ['يخص تطبيقًا بعينه', 'Belongs to a module'], out: ['خارج النطاق', 'Out of scope'] };
 const parts = { purpose: ['الغرض', 'Purpose'], anatomy: ['الأجزاء', 'Parts'], states: ['الحالات', 'States'], properties: ['الخصائص', 'Properties'], events: ['الأحداث', 'Events'], keyboard: ['لوحة المفاتيح', 'Keyboard'], accessibility: ['سهولة الوصول', 'Accessibility'], rtl: ['من اليمين إلى اليسار', 'Right to left'], responsive: ['الشاشات', 'Screens'], tokens: ['رموز التصميم', 'Tokens'], test: ['الاختبار', 'Test'] };
 const say = both => (both ? both[ar ? 0 : 1] : '');
 const save = () => { try { localStorage.setItem('lozema-comparison', JSON.stringify({ ...now, ar })); } catch {} };

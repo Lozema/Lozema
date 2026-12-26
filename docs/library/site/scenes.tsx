@@ -26,10 +26,17 @@ import * as Images from '@lozema/react/image-manager';
 import * as Imports from '@lozema/react/grid-import';
 import * as Pivots from '@lozema/react/pivot-table';
 import * as Shell from '@lozema/react/shell';
+import * as Flow from '@lozema/react/diagram';
+import * as Documents from '@lozema/react/document-viewer';
+import * as Folders from '@lozema/react/file-manager';
+import * as Formulas from '@lozema/react/formula';
+import * as Special from '@lozema/react/special-charts';
 import { useState } from 'react';
 import { pictures } from './data/pictures';
 import { orderFiles, pageStorage } from './groups/attachments/storage';
 import { barcodeStream } from './groups/combined-fields/barcode-picture';
+import { launch, prices } from './groups/document-viewer/files';
+import { projectFiles, treeStorage } from './groups/file-manager/storage';
 import type { Sample } from './samples';
 
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
@@ -945,3 +952,131 @@ export const CommentThreadKept: Sample = ({ t }) => {
   ];
   return <Records.CommentThread comments={said.map(one => ({ ...one, deleted: gone.includes(one.id) }))} onAdd={async () => undefined} onDelete={async id => setGone([...gone, id])} attach={{ accept: '.pdf,image/*', maxFiles: 5, upload: async file => file.name }} />;
 };
+
+/* ---------- special charts ---------- */
+export const SankeyEmpty: Sample = ({ t }) => <Special.SankeyChart title={t('حركة البضاعة', 'How goods move')} summary={t('لا حركة بعد.', 'Nothing has moved yet.')} nodes={[]} links={[]} />;
+
+export const TreeMapPlain: Sample = ({ t }) => (
+  <Special.TreeMap
+    height={200}
+    title={t('الطلبات حسب المدينة', 'Orders by city')}
+    summary={t('الرياض وجدة أكثر من النصف.', 'Riyadh and Jeddah are more than half.')}
+    items={[{ id: 'riyadh', name: t('الرياض', 'Riyadh'), value: 420 }, { id: 'jeddah', name: t('جدة', 'Jeddah'), value: 310 }, { id: 'dammam', name: t('الدمام', 'Dammam'), value: 180 }, { id: 'cairo', name: t('القاهرة', 'Cairo'), value: 160 }, { id: 'abha', name: t('أبها', 'Abha'), value: 60 }, { id: 'tabuk', name: t('تبوك', 'Tabuk'), value: 25 }, { id: 'hail', name: t('حائل', 'Hail'), value: 8 }]}
+  />
+);
+
+export const TreeMapEmpty: Sample = ({ t }) => <Special.TreeMap title={t('الطلبات حسب المدينة', 'Orders by city')} summary={t('لا طلبات بعد.', 'No orders yet.')} items={[]} />;
+
+export const PolarHours: Sample = ({ t }) => (
+  <Special.PolarChart
+    type="bars"
+    title={t('الطلبات حسب الساعة', 'Orders by hour')}
+    summary={t('أكثر الطلبات بين الثامنة والعاشرة مساءً.', 'Most orders come between eight and ten in the evening.')}
+    axis={t('الساعة', 'Hour')}
+    categories={['0', '2', '4', '6', '8', '10', '12', '14', '16', '18', '20', '22']}
+    series={[{ id: 'orders', name: t('الطلبات', 'Orders'), values: [18, 6, 2, 5, 22, 41, 48, 39, 44, 61, 86, 57] }]}
+  />
+);
+
+export const PolarGap: Sample = ({ t }) => (
+  <Special.PolarChart
+    height={240}
+    title={t('تقييم مورد جديد', 'Rating of a new supplier')}
+    summary={t('لم يُقيَّم الدعم بعد.', 'The support is not rated yet.')}
+    axis={t('المعيار', 'Criterion')}
+    categories={[t('الجودة', 'Quality'), t('السرعة', 'Speed'), t('السعر', 'Price'), t('الدعم', 'Support'), t('الالتزام', 'Reliability')]}
+    series={[{ id: 'new', name: t('التقييم', 'Rating'), values: [7, 8, 6, null, 9] }]}
+  />
+);
+
+export const PolarEmpty: Sample = ({ t }) => <Special.PolarChart title={t('الطلبات حسب الساعة', 'Orders by hour')} summary={t('لا طلبات بعد.', 'No orders yet.')} axis={t('الساعة', 'Hour')} categories={[]} series={[]} />;
+
+export const RangePlain: Sample = ({ t }) => {
+  const [range, setRange] = useState<readonly [number, number]>([1, 3]);
+  return <Special.RangeSelector label={t('مراحل المشروع', 'Phases of the project')} categories={[t('دراسة', 'Research'), t('تصميم', 'Design'), t('بناء', 'Building'), t('اختبار', 'Testing'), t('تشغيل', 'Launch')]} value={range} onChange={setRange} />;
+};
+
+export const RangeOff: Sample = ({ t }) => <Special.RangeSelector disabled label={t('فترة التقرير', 'Period of the report')} categories={['2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01', '2026-05-01', '2026-06-01']} values={[3, 5, 4, 8, 7, 9]} value={[2, 4]} onChange={nothing} />;
+
+export const FlowDown: Sample = ({ t }) => (
+  <Flow.FlowDiagram
+    direction="down"
+    label={t('اعتماد المصروف', 'Approval of an expense')}
+    nodes={[
+      { id: 'sent', name: t('إرسال المصروف', 'Expense sent'), kind: 'end' },
+      { id: 'large', name: t('أكثر من 5,000؟', 'More than 5,000?'), kind: 'decision' },
+      { id: 'manager', name: t('المدير المباشر', 'Line manager'), note: t('وافق اليوم', 'Agreed today'), tone: 'success' },
+      { id: 'finance', name: t('المدير المالي', 'Finance manager'), note: t('ينتظر منذ يومين', 'Waiting for two days'), tone: 'warning' },
+      { id: 'paid', name: t('الدفع', 'Payment'), kind: 'end' },
+    ]}
+    links={[
+      { from: 'sent', to: 'manager' }, { from: 'manager', to: 'large' }, { from: 'large', to: 'finance', name: t('نعم', 'Yes') },
+      { from: 'large', to: 'paid', name: t('لا', 'No') }, { from: 'finance', to: 'paid' }, { from: 'finance', to: 'sent', name: t('إعادة', 'Return') },
+    ]}
+  />
+);
+
+export const FlowEmpty: Sample = ({ t }) => <Flow.FlowDiagram label={t('مسار جديد', 'A new process')} nodes={[]} links={[]} onChange={nothing} />;
+
+const FormulaScene = ({ t, value, ...rest }: Pick<Parameters<Sample>[0], 't'> & Partial<Formulas.FormulaEditorProps>) => {
+  const [formula, setFormula] = useState(value ?? '');
+  return (
+    <L.Field label={t('سعر الوحدة', 'Unit price')}>
+      <Formulas.FormulaEditor fields={[{ id: 'total', name: t('الإجمالي', 'Total'), type: 'number', example: 960 }, { id: 'count', name: t('العدد', 'Quantity'), type: 'number', example: 0 }]} gives="number" value={formula} onChange={setFormula} {...rest} />
+    </L.Field>
+  );
+};
+export const FormulaText = (({ t }) => <FormulaScene t={t} gives="text" value={`IF([total] > 500, "${t('كبير', 'large')}", "${t('صغير', 'small')}")`} />) satisfies Sample;
+export const FormulaYesNo = (({ t }) => <FormulaScene t={t} gives="yesno" value="[total] > 500" />) satisfies Sample;
+export const FormulaDate = (({ t }) => <FormulaScene t={t} gives="date" value="DATE(2026, 12, 22)" />) satisfies Sample;
+export const FormulaWrong = (({ t }) => <FormulaScene t={t} value="ROUND([total] / ([count] + 1, 2)" />) satisfies Sample;
+export const FormulaZero = (({ t }) => <FormulaScene t={t} value="[total] / [count]" />) satisfies Sample;
+export const FormulaOff = (({ t }) => <FormulaScene t={t} disabled value="[total] / 2" />) satisfies Sample;
+export const FormulaRead = (({ t }) => <FormulaScene t={t} readOnly value="[total] / 2" />) satisfies Sample;
+
+/* As for the files of an order: one answer of the storage is not the usual one. */
+function Project({ t, change = {}, first, ...rest }: { t: Parameters<Sample>[0]['t']; change?: Partial<Folders.FileStorage>; first?: ReturnType<typeof projectFiles> } & Partial<Folders.FileManagerProps>) {
+  const [storage] = useState((): Folders.FileStorage => ({ ...treeStorage(t, first, 0), ...change }));
+  return <Folders.FileManager label={t('ملفات المشروع', 'Files of the project')} storage={storage} {...rest} />;
+}
+export const FolderCards = (({ t }) => <Project t={t} view="cards" />) satisfies Sample;
+export const FolderEmpty = (({ t }) => <Project t={t} first={[]} />) satisfies Sample;
+export const FolderLoading = (({ t }) => <Project t={t} change={{ open: unanswered }} />) satisfies Sample;
+export const FolderBroken = (({ t }) => <Project t={t} change={{ open: async () => { throw new Error(t('لا يوجد اتصال بالخادم', 'There is no connection to the server')); } }} />) satisfies Sample;
+export const FolderSlow = (({ t }) => <Project t={t} change={{ upload: async (_file, _folder, { onProgress }) => { onProgress(0.4); return unanswered(); } }} />) satisfies Sample;
+export const FolderFail = (({ t }) => <Project t={t} change={{ upload: async () => { throw new Error(t('لا توجد مساحة كافية', 'There is not enough room')); } }} />) satisfies Sample;
+export const FolderDenied = (({ t }) => <Project t={t} change={{ remove: async () => { throw new Error(t('ليس لديك صلاحية لهذا الإجراء', 'You may not do this')); } }} />) satisfies Sample;
+export const FolderReadOnly = (({ t }) => {
+  const nothingElse = { rename: false, move: false, remove: false };
+  return <Project t={t} change={{ open: async (folder, tools) => {
+    const found = await treeStorage(t, undefined, 0).open(folder, tools);
+    return { ...found, can: { addFiles: false, addFolders: false }, entries: found.entries.map(entry => ({ ...entry, can: nothingElse })) };
+  } }} />;
+}) satisfies Sample;
+
+/* The files stand on a helper of the examples, as those of the storages do. */
+const Viewed = ({ make, ...rest }: Omit<Documents.DocumentViewerProps, 'src'> & { make: () => string | Blob }) => {
+  const [file] = useState(make);
+  return <Documents.DocumentViewer src={file} height={460} {...rest} />;
+};
+/** A file that is lost on its way the first time. */
+const unsteady = (text: string) => {
+  const file = new Blob([text]);
+  let tries = 0;
+  file.stream = () => (tries++ ? new Blob([text]).stream() : new ReadableStream({ start: control => control.error(new Error('lost')) }));
+  return file;
+};
+export const DocumentSheets = (({ t }) => <Viewed name={t('قائمة الأسعار.xlsx', 'Price list.xlsx')} make={() => prices(t)} />) satisfies Sample;
+export const DocumentSlides = (({ t }) => <Viewed name={t('خطة الافتتاح.pptx', 'Opening plan.pptx')} make={() => launch(t)} />) satisfies Sample;
+
+export const DocumentPicture: Sample = ({ t }) => <Documents.DocumentViewer name={t('الكرسي.jpg', 'Chair.jpg')} src={pictures.chairFront} height={460} />;
+
+export const DocumentText = (({ t }) => <Viewed name={t('ملاحظات.txt', 'Notes.txt')} make={() => new Blob([t('اجتماع الأربعاء\n\n- مراجعة عقد التوريد\n- موعد التسليم 20 يناير', 'Meeting on Wednesday\n\n- Look at the supply contract\n- Delivery on 20 January')])} />) satisfies Sample;
+export const DocumentLoading = (({ t }) => <Viewed name={t('العقد.docx', 'Contract.docx')} download={null} make={() => { const held = new Blob([]); held.stream = () => new ReadableStream(); return held; }} />) satisfies Sample;
+export const DocumentBroken = (({ t }) => <Viewed name={t('العقد.docx', 'Contract.docx')} make={() => new Blob(['PK damaged'])} />) satisfies Sample;
+export const DocumentGone = (({ t }) => <Viewed name={t('ملاحظات.txt', 'Notes.txt')} make={() => unsteady(t('وصل الملف في المحاولة الثانية', 'The file came at the second try'))} />) satisfies Sample;
+export const DocumentLarge = (({ t }) => <Viewed name={t('التقرير السنوي.docx', 'Annual report.docx')} download="#report" maxSize={10} make={() => new Blob(['more than ten bytes'])} />) satisfies Sample;
+
+export const DocumentUnknown: Sample = ({ t }) => <Documents.DocumentViewer name={t('المخطط.dwg', 'Floor plan.dwg')} src="#plan" height={460} />;
+
+export const DocumentEmpty = (({ t }) => <Viewed name={t('جديد.txt', 'New.txt')} make={() => new Blob([])} />) satisfies Sample;

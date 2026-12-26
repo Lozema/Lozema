@@ -1,12 +1,12 @@
 /** @jsxImportSource react */
 import { formatNumber } from '@lozema/core';
-import { Fragment, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { flushSync } from 'react-dom';
+import { Fragment, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Icon, moveByArrow, useDateSettings, useReader } from '../index';
 import { ChartLegend } from './ChartLegend';
 import { ChartTable, isDay, useSaid } from './ChartTable';
 import { areaPath, columnPath, linePath, scaleFor } from './geometry';
 import { colorOf, dashes, MOST_SERIES, useFills } from './marks';
+import { useWidth } from './useWidth';
 import { useWords } from './words';
 
 export interface ChartSeries {
@@ -54,40 +54,6 @@ const EDGE = 8;
 /* About the width of one letter beside or under an axis. */
 const LETTER_WIDTH = 8;
 const WIDEST_COLUMN = 24;
-/* What fits on A4 and Letter, upright, with room for a card around it. */
-const PAPER_WIDTH = 640;
-
-const useWidth = () => {
-  const box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(600);
-  useLayoutEffect(() => {
-    const element = box.current;
-    if (!element) return undefined;
-    let isOnPaper = false;
-    const measure = () => { if (!isOnPaper) setWidth(Math.max(200, element.clientWidth)); };
-    /* The size of the paper is not known here. The picture is drawn narrow, so that its words stay readable, and the styles fit it to its place. */
-    const toPaper = () => {
-      isOnPaper = true;
-      flushSync(() => setWidth(now => Math.min(Math.max(now, PAPER_WIDTH * 0.75), PAPER_WIDTH)));
-    };
-    const fromPaper = () => {
-      isOnPaper = false;
-      measure();
-    };
-    measure();
-    const watcher = new ResizeObserver(measure);
-    watcher.observe(element);
-    window.addEventListener('beforeprint', toPaper);
-    window.addEventListener('afterprint', fromPaper);
-    return () => {
-      watcher.disconnect();
-      window.removeEventListener('beforeprint', toPaper);
-      window.removeEventListener('afterprint', fromPaper);
-    };
-  }, []);
-  return { box, width };
-};
-
 function Chart({ title, summary, axis, categories, series, format, time = false, onSelect, target, notes = [], height = 240, kind, stacked = false, area = series.length === 1 && !series[0]!.values.includes(null) }: ColumnChartProps & LineChartProps & { kind: 'line' | 'column' }) {
   if (series.length > MOST_SERIES) throw new RangeError(`A chart shows at most ${MOST_SERIES} series, not ${series.length}`);
   const reader = useReader();

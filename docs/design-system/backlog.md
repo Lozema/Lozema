@@ -2,17 +2,17 @@
 
 <!-- Made by study/v2/make.mjs. Change the files that it reads, then run: pnpm design-system:docs -->
 
-Ordered by the owner on 2026-12-24. 129 tasks in 35 phases, apart from the 54 build tasks and from the task management, and counted with neither. One file for each phase in `backlog/`.
+Ordered by the owner on 2026-12-24. 135 tasks in 36 phases, apart from the 54 build tasks and from the task management, and counted with neither. One file for each phase in `backlog/`.
 
 ✓ done, · not yet, – does not apply. No step stands for another: merged is not on staging, and on staging is not verified.
 
 | Step | Done | Of |
 | --- | --- | --- |
-| Implemented | 127 | 129 |
-| Tested | 107 | 110 |
-| Merged | 125 | 128 |
-| On staging | 56 | 100 |
-| Verified on staging | 0 | 101 |
+| Implemented | 133 | 135 |
+| Tested | 113 | 116 |
+| Merged | 125 | 134 |
+| On staging | 56 | 106 |
+| Verified on staging | 0 | 107 |
 
 # First part: the 172
 
@@ -448,3 +448,19 @@ Stream: Program. Waits for: DS-33.
 | **DS-34.2** Whole library checked together | All streams joined, every test once more | ✓ | · | · | · | · | [#233](https://github.com/Lozema/Lozema/pull/233) |
 
 - DS-34.2: The pages of staging, which wait for the credentials of the owner.
+
+## DS-35 The components that were put off as large
+
+Stream: React library. Waits for: DS-28.
+
+| Task | Done when | Implemented | Tested | Merged | On staging | Verified on staging | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **DS-35.1** Sankey chart, tree map, polar chart and range selector | Page, tests and six themes, LZ-ADD-19 to 22 | ✓ | ✓ | · | · | · | – |
+| **DS-35.2** Diagram of steps | Page, tests and six themes, LZ-ADD-23 | ✓ | ✓ | · | · | · | – |
+| **DS-35.3** Product tour | Page, tests and six themes, LZ-ADD-24 | ✓ | ✓ | · | · | · | – |
+| **DS-35.4** Formula editor with the same language on the server | Page, tests and six themes, LZ-ADD-25 | ✓ | ✓ | · | · | · | – |
+| **DS-35.5** File manager with its server side and rights | Page, tests and six themes, LZ-ADD-26 | ✓ | ✓ | · | · | · | – |
+| **DS-35.6** Document viewer | Page, tests and six themes, LZ-ADD-27 | ✓ | ✓ | · | · | · | – |
+
+- DS-35.5: No page of the example application uses it yet.
+- DS-35.6: The exact pages of Office files need a server that makes PDF. The owner was asked on 2026-12-26.

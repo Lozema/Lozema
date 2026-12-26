@@ -382,6 +382,36 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Built meanwhile:** exactly that. The app menu and the header are 56 pixels, 48 on a phone. On a window below 1382 pixels the side menu gets narrower, so that a list keeps its last column. The two arrows at the foot of the app menu are gone, because the panel has a button of its own.
 - **Other way:** a darker yellow for lines only, and a blue app menu with `data-lz-header="menu"` and the tokens of the header.
 
+### 50. The folder icon and the look of the file manager
+
+![Arabic](review/50-file-manager-ar.png) ![English](review/50-file-manager-en.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/library/ar/FileManager.html
+- **Question:** may this folder join the approved icons?
+- **Built meanwhile:** none of the 57 approved icons is a folder, so the file manager draws one of its own, with the same lines as the others. It is used nowhere else.
+- **Other way:** the approved icon of a box in its place. It means "stock" elsewhere.
+- **Task:** DS-35.5
+
+### 51. The document viewer
+
+![Arabic](review/51-document-viewer-ar.png) ![English](review/51-document-viewer-en.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/library/ar/DocumentViewer.html
+- **Question:** is it right that a Word file takes the letters and colors of the theme, so that it is dark in a dark theme?
+- **Built meanwhile:** exactly that, with a line below that says that the file itself has the exact pages.
+- **Other way:** white paper in every theme. It looks more like Word, and is bright beside a dark page.
+- **Task:** DS-35.6
+
+### 52. Special charts, the diagram, the tour and the formula editor
+
+![Charts](review/52-charts-ar.png) ![Diagram](review/52-diagram-ar.png) ![Tour](review/52-tour-ar.png) ![Formula editor](review/52-formula-en.png)
+
+- **Where:** after the next publishing, https://staging.lozema.com/library/ar/index.html. The pages are `SankeyChart`, `TreeMap`, `PolarChart`, `RangeSelector`, `FlowDiagram`, `ProductTour` and `FormulaEditor`.
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens and the approved colors of charts. A decision in the diagram is a shape with six corners, because the usual diamond leaves too little room for Arabic words. In the tree map a second number shows as a stronger or weaker tone of one color.
+- **Other way:** a diamond with its words beside it, and a color of its own for each group of the tree map.
+- **Task:** DS-35.1 to DS-35.4
+
 ## Decided
 
 No entry yet.

@@ -17,7 +17,7 @@ const find = async (where: string, signal: AbortSignal): Promise<HTMLElement | n
 const type = (field: HTMLInputElement, text: string) => {
   field.focus();
   /* A field keeps its old value for itself until the value is set as the browser sets it. */
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, text);
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')!.set!.call(field, text);
   field.dispatchEvent(new InputEvent('input', { bubbles: true, data: text, inputType: 'insertText' }));
 };
 const choose = (field: HTMLInputElement, names: readonly string[]) => {

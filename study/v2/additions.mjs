@@ -1,8 +1,9 @@
 /* The second inventory: components that the owner ordered on 2026-12-24 beyond the 172 (phase 2, sections 5 and 6).
+   Those from 19 on were ordered on 2026-12-26.
    The first inventory is a record of the start and never changes. Nothing here is counted in it, and nothing of it is counted here.
    Arabic name, reason and counterparts stand in outside.mjs, under the same English name.
 
-   One line for each: id, English name, `core` or `recommended`, where the code is, how far it is (whole, part, none), the states that its page must show,
+   One line for each: id, English name, class in outside.mjs, where the code is, how far it is (whole, part, none), the states that its page must show,
    what it must do, the entry of the 172 that stands closest and why it is not the same, and what is missing.
    Code and state as in entries.mjs. A gap: severity, phase, what is missing in English and in Arabic. */
 const add = (number, name, code, state, shows, does, near = '', ...gaps) => ({ id: `LZ-ADD-${String(number).padStart(2, '0')}`, name, code: code ? code.split(' ') : [], state, shows: shows.split(' '), does, near, gaps: gaps.map(([severity, work, text, ar]) => ({ severity, work, text, ar })) });
@@ -26,6 +27,16 @@ export const additions = [
   add(16, 'Shortened text with more', 'Lozema.React/reading', 'whole', 'open closed', 'Long text cut after some lines and opened in place'),
   add(17, 'Avatar group', 'Lozema.React/reading', 'whole', 'more empty', 'Several people in little room, with the number of the rest and all names', 'LZ-LST-04 is one person'),
   add(18, 'Free arrangement by dragging', 'Lozema.React/arrange', 'whole', 'dragging disabled empty', 'One way to put things in order by mouse, touch and keyboard, for lists and grids'),
+  /* Ordered on 2026-12-26: the ones that were put off as large. */
+  add(19, 'Sankey chart', 'Lozema.React/special-charts', 'whole', 'reading empty', 'How amounts go from one place to the next, placed by itself, with every flow in a table', 'LZ-CHT-12 shows one number that gets smaller'),
+  add(20, 'Tree map', 'Lozema.React/special-charts', 'whole', 'open empty', 'Many parts of a whole as areas, in groups that open, with a second number as the tone'),
+  add(21, 'Polar chart', 'Lozema.React/special-charts', 'whole', 'reading gap empty', 'Values around a circle, as lines to compare shapes or as pieces for what comes around again'),
+  add(22, 'Range selector', 'Lozema.React/special-charts', 'whole', 'focus disabled', 'A part of a long time, chosen on a small chart of it with two ends or as one', 'LZ-DAT-02 needs the two dates'),
+  add(23, 'Diagram', 'Lozema.React/diagram', 'whole', 'selected dragging empty', 'Steps and what joins them, arranged by itself around the nodes between, and changed by mouse, touch and keyboard', 'LZ-FRM-10 goes from step to step without branches'),
+  add(24, 'Product tour', 'Lozema.React/tour', 'whole', 'welcome step last', 'Shows a new page one thing after the other, in the light and with words beside it, once for each person', 'LZ-OVL-06 explains one control when it is asked'),
+  add(25, 'Formula editor', 'Lozema.React/formula', 'whole', 'suggestions error no-result disabled read-only', 'Fields and functions as a formula, checked while typing, with a result for example values, and the same small safe language on the server'),
+  add(26, 'File manager', 'Lozema.React/file-manager', 'whole', 'selected empty loading uploading failed error denied read-only', 'Folders and files of a server with rights: open, upload, rename, move by pulling or by a list, and delete, with the server side that checks each request', 'LZ-ADD-03 keeps the files of one record without folders'),
+  add(27, 'Document viewer', 'Lozema.React/document-viewer', 'whole', 'sheets slides picture text loading broken error too-large unsupported empty', 'PDF, pictures and text inside the page, and the content of Word, Excel and PowerPoint files, read in the browser without a server', 'LZ-ADD-03 opens pictures and PDF of one record'),
 ];
 
 /** Which of them have no counterpart in the administration framework, by id, each with a reason of its own in Arabic and English. All others need an example for the framework or for C#. */
@@ -41,4 +52,11 @@ export const withoutCounterpart = {
   'LZ-ADD-15': ['الشيفرة وسم `pre` في قالب الصفحة، ولا أداة لها في الإطار.', 'Code is a `pre` element in the template of the page, and the framework has no widget for it.'],
   'LZ-ADD-16': ['الإطار يعرض النص كاملًا أو يقصه في خلية الجدول، ولا يفتحه في مكانه.', 'The framework shows a text whole or cuts it in a cell, and does not open it in place.'],
   'LZ-ADD-17': ['ليس في الإطار صور لعدة أشخاص معًا. يُستخدم المكوّن كما هو في مثال React.', 'The framework has no pictures of several people together. The component is used as in the React example.'],
+  'LZ-ADD-19': ['ليس في الإطار رسوم للتدفق. يُستخدم المكوّن كما هو في مثال React.', 'The framework has no charts of flows. The component is used as in the React example.'],
+  'LZ-ADD-20': ['ليس في الإطار رسوم بالمساحات. يُستخدم المكوّن كما هو في مثال React.', 'The framework has no charts of areas. The component is used as in the React example.'],
+  'LZ-ADD-21': ['ليس في الإطار رسوم دائرية. يُستخدم المكوّن كما هو في مثال React.', 'The framework has no charts on a circle. The component is used as in the React example.'],
+  'LZ-ADD-22': ['ليس في الإطار اختيار فترة على رسم. يُستخدم المكوّن كما هو في مثال React.', 'The framework chooses no period on a chart. The component is used as in the React example.'],
+  'LZ-ADD-23': ['ليس في الإطار المجاني مخطط للخطوات. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no diagram of steps. The component is used as in the React example.'],
+  'LZ-ADD-24': ['ليس في الإطار جولة في الصفحة. يُستخدم المكوّن كما هو في مثال React.', 'The framework has no tour of a page. The component is used as in the React example.'],
+  'LZ-ADD-27': ['ليس في الإطار ما يعرض ملفات Office داخل الصفحة. يُستخدم المكوّن كما هو في مثال React.', 'The framework shows no Office files inside a page. The component is used as in the React example.'],
 };

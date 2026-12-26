@@ -4,8 +4,8 @@ import path from 'node:path';
 
 const titles = { ar: ['rtl', 'كل المكونات'], en: ['ltr', 'All components'] };
 
-/** `out` is the folder of the site, `tags` are those of its styles and scripts. */
-export const makePreview = (out, tags) => {
+/** `out` is the folder of the site, `tags` are those of its styles and scripts, `later` the style sheets of the parts that come after the others. */
+export const makePreview = (out, tags, later) => {
   for (const [lang, [dir, title]] of Object.entries(titles)) {
     fs.mkdirSync(path.join(out, lang, 'stage'), { recursive: true });
     fs.writeFileSync(path.join(out, lang, 'stage/all-components.html'), `<!doctype html>
@@ -16,7 +16,7 @@ export const makePreview = (out, tags) => {
 <title>${title}</title>
 ${tags}
 </head>
-<body><main class="te-everything" data-everything></main><noscript>JavaScript</noscript></body>
+<body><main class="te-everything" data-everything data-later="${later.join(' ')}"></main><noscript>JavaScript</noscript></body>
 </html>
 `);
   }

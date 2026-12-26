@@ -2,14 +2,14 @@
 
 <!-- Made by study/v2/make.mjs. Change the files that it reads, then run: pnpm design-system:docs -->
 
-What the owner asked to look at on 2026-12-24, and what the reference systems have. This is a list of its own: nothing here is counted in the 172. The essential and the recommended ones were ordered later the same day and have an inventory of their own: [additions.md](additions.md).
+What the owner asked to look at on 2026-12-24, and what the reference systems have. This is a list of its own: nothing here is counted in the 172. The essential and the recommended ones were ordered later the same day, the large ones on 2026-12-26. They have an inventory of their own: [additions.md](additions.md).
 
 | Class | Number |
 | --- | --- |
 | Lozema has it | 22 |
 | Essential for the core | 4 |
 | Recommended reusable part | 14 |
-| Later, large | 5 |
+| Large, ordered on 2026-12-26 | 9 |
 | Belongs to a business module | 2 |
 | Out of scope | 7 |
 
@@ -68,7 +68,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Avatar group**<br>مجموعة صور الأشخاص | Several people on one task or record | [SAP Fiori: AvatarGroup](https://ui5.github.io/webcomponents/components/AvatarGroup/)<br>[Microsoft Fluent UI: AvatarGroup](https://react.fluentui.dev/) |
 | **Free arrangement by dragging**<br>ترتيب بالسحب | Dashboard editor, image manager and Kanban each have their own; one shared part would keep the keyboard way the same | [DevExtreme: Draggable](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Scheduler/DragAndDrop/)<br>[DevExtreme: Sortable](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Sortable/Kanban/)<br>[SAP Fiori: DropIndicator](https://ui5.github.io/webcomponents/components/) |
 
-## Later, large
+## Large, ordered on 2026-12-26
 
 | Component | Why | In other systems |
 | --- | --- | --- |
@@ -76,7 +76,11 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **File manager**<br>مدير ملفات | Excluded by the research (R058). Tree view and file upload cover its parts | [DevExtreme: FileManager](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/FileManager/Overview/) |
 | **Document viewer**<br>عارض مستندات | Office files need a converter on the server | – |
 | **Product tour**<br>جولة تعريفية | After the first release, as the research decided | [IBM Carbon: Coachmark](https://www.carbondesignsystem.com/building-blocks/core/components/overview)<br>[Microsoft Fluent UI: TeachingPopover](https://react.fluentui.dev/)<br>[Ant Design: Tour](https://ant.design/components/tour) |
-| **Diagram, Sankey, tree map, polar chart, range selector**<br>رسوم متخصصة | No page of the original scope needs them | [DevExtreme: Diagram](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Diagram/Overview/)<br>[DevExtreme: Sankey](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/SankeyChart/)<br>[DevExtreme: TreeMap](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/HierarchicalDataStructure/)<br>[DevExtreme: PolarChart](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/ContinuousData/)<br>[DevExtreme: RangeSelector](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/RangeSelector/NumericScaleLightweight/) |
+| **Diagram**<br>مخطط العناصر | Steps and what joins them, such as the way of an approval | [DevExtreme: Diagram](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Diagram/Overview/) |
+| **Sankey chart**<br>مخطط التدفق | How amounts go from one place to the next | [DevExtreme: Sankey](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/SankeyChart/) |
+| **Tree map**<br>خريطة الأجزاء | Many parts of one whole, where a ring holds six | [DevExtreme: TreeMap](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/HierarchicalDataStructure/) |
+| **Polar chart**<br>الرسم القطبي | Hours, months and shapes on a circle | [DevExtreme: PolarChart](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/ContinuousData/) |
+| **Range selector**<br>محدد الفترة | A part of a long time, chosen below its chart | [DevExtreme: RangeSelector](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/RangeSelector/NumericScaleLightweight/) |
 
 ## Belongs to a business module
 

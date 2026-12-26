@@ -2,13 +2,13 @@
 
 <!-- Made by study/v2/make.mjs. Change the files that it reads, then run: pnpm design-system:docs -->
 
-Ordered by the owner on 2026-12-24, after the first 172. The first inventory is a record of the start and stays as it is. The library measures both with the same eighteen measures, each apart.
+Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after the first 172. The first inventory is a record of the start and stays as it is. The library measures both with the same eighteen measures, each apart.
 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 18 | 18 |
-| Together, none counted twice | 190 | 190 |
+| Second | 27 | 27 |
+| Together, none counted twice | 199 | 199 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -30,6 +30,15 @@ Ordered by the owner on 2026-12-24, after the first 172. The first inventory is 
 | **LZ-ADD-16** Shortened text with more<br>نص يُختصر ويُفتح | Recommended | Built | Long text cut after some lines and opened in place | – | [reading](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/reading) | [IBM Carbon: TruncatedText](https://www.carbondesignsystem.com/building-blocks/core/components/overview)<br>[SAP Fiori: ExpandableText](https://ui5.github.io/webcomponents/components/ExpandableText/) |
 | **LZ-ADD-17** Avatar group<br>مجموعة صور الأشخاص | Recommended | Built | Several people in little room, with the number of the rest and all names | LZ-LST-04 is one person | [reading](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/reading) | [SAP Fiori: AvatarGroup](https://ui5.github.io/webcomponents/components/AvatarGroup/)<br>[Microsoft Fluent UI: AvatarGroup](https://react.fluentui.dev/) |
 | **LZ-ADD-18** Free arrangement by dragging<br>ترتيب بالسحب | Recommended | Built | One way to put things in order by mouse, touch and keyboard, for lists and grids | – | [arrange](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/arrange) | [DevExtreme: Draggable](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Scheduler/DragAndDrop/)<br>[DevExtreme: Sortable](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Sortable/Kanban/)<br>[SAP Fiori: DropIndicator](https://ui5.github.io/webcomponents/components/) |
+| **LZ-ADD-19** Sankey chart<br>مخطط التدفق | Large | Built | How amounts go from one place to the next, placed by itself, with every flow in a table | LZ-CHT-12 shows one number that gets smaller | [special-charts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/special-charts) | [DevExtreme: Sankey](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/SankeyChart/) |
+| **LZ-ADD-20** Tree map<br>خريطة الأجزاء | Large | Built | Many parts of a whole as areas, in groups that open, with a second number as the tone | – | [special-charts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/special-charts) | [DevExtreme: TreeMap](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/HierarchicalDataStructure/) |
+| **LZ-ADD-21** Polar chart<br>الرسم القطبي | Large | Built | Values around a circle, as lines to compare shapes or as pieces for what comes around again | – | [special-charts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/special-charts) | [DevExtreme: PolarChart](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/ContinuousData/) |
+| **LZ-ADD-22** Range selector<br>محدد الفترة | Large | Built | A part of a long time, chosen on a small chart of it with two ends or as one | LZ-DAT-02 needs the two dates | [special-charts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/special-charts) | [DevExtreme: RangeSelector](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/RangeSelector/NumericScaleLightweight/) |
+| **LZ-ADD-23** Diagram<br>مخطط العناصر | Large | Built | Steps and what joins them, arranged by itself around the nodes between, and changed by mouse, touch and keyboard | LZ-FRM-10 goes from step to step without branches | [diagram](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/diagram) | [DevExtreme: Diagram](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Diagram/Overview/) |
+| **LZ-ADD-24** Product tour<br>جولة تعريفية | Large | Built | Shows a new page one thing after the other, in the light and with words beside it, once for each person | LZ-OVL-06 explains one control when it is asked | [tour](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/tour) | [IBM Carbon: Coachmark](https://www.carbondesignsystem.com/building-blocks/core/components/overview)<br>[Microsoft Fluent UI: TeachingPopover](https://react.fluentui.dev/)<br>[Ant Design: Tour](https://ant.design/components/tour) |
+| **LZ-ADD-25** Formula editor<br>محرر معادلات | Large | Built | Fields and functions as a formula, checked while typing, with a result for example values, and the same small safe language on the server | – | [formula](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/formula) | – |
+| **LZ-ADD-26** File manager<br>مدير ملفات | Large | Built | Folders and files of a server with rights: open, upload, rename, move by pulling or by a list, and delete, with the server side that checks each request | LZ-ADD-03 keeps the files of one record without folders | [file-manager](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/file-manager) | [DevExtreme: FileManager](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/FileManager/Overview/) |
+| **LZ-ADD-27** Document viewer<br>عارض مستندات | Large | Built | PDF, pictures and text inside the page, and the content of Word, Excel and PowerPoint files, read in the browser without a server | LZ-ADD-03 opens pictures and PDF of one record | [document-viewer](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/document-viewer) | – |
 
 ## What is missing
 
