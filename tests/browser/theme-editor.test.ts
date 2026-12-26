@@ -61,13 +61,15 @@ group('theme editor', () => {
     await page.close();
   });
 
-  test('its preview draws every component of both inventories, the 18 added ones too', async () => {
+  test('its preview draws every component of both inventories, the 27 added ones too', async () => {
     const { pages } = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/library/dist/site/pages.json'), 'utf8')) as { pages: { name: string; ids: string[]; frame: boolean; framework: boolean }[] };
     const wanted = pages.filter(one => !one.frame && !one.framework);
-    expect(new Set(wanted.flatMap(one => one.ids.filter(id => id.startsWith('LZ-ADD-')))).size).toBe(18);
+    expect(new Set(wanted.flatMap(one => one.ids.filter(id => id.startsWith('LZ-ADD-')))).size).toBe(27);
     const page = await open();
     const preview = page.frameLocator('.te-screen iframe').first();
     await preview.locator('[data-sample="Button"] button').first().waitFor();
+    /* The large ones come after the others. */
+    await expect.poll(() => preview.locator('[data-sample]').count()).toBe(wanted.length);
     const drawn = await preview.locator('[data-sample]').evaluateAll(all => all.filter(one => one.getBoundingClientRect().height > one.querySelector('h2')!.getBoundingClientRect().height + 40).map(one => (one as HTMLElement).dataset.sample));
     expect(drawn.toSorted()).toEqual(wanted.map(one => one.name).toSorted());
     await page.close();
