@@ -16,7 +16,7 @@ const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8').replaceAll('
 const REPOSITORY = 'https://github.com/Lozema/Lozema';
 export const buildStates = { whole: 'Built', part: 'Partly built', none: 'Not built', other: 'Different on purpose' };
 const SEVERITIES = { high: 'High', medium: 'Medium', low: 'Low', owner: 'Waits for the owner' };
-const CLASSES = { exists: 'Lozema has it', core: 'Essential for the core', recommended: 'Recommended reusable part', future: 'Later, large', business: 'Belongs to a business module', out: 'Out of scope' };
+const CLASSES = { exists: 'Lozema has it', core: 'Essential for the core', recommended: 'Recommended reusable part', large: 'Large, ordered on 2026-12-26', business: 'Belongs to a business module', out: 'Out of scope' };
 const VERDICTS = { done: 'Added since the comparison', add: 'Will be added', later: 'Useful, not needed yet', no: 'Left out on purpose' };
 const FEATURES = { page: 'On a real page', code: 'Built, on no page', part: 'Partly built', none: 'Not built' };
 const STEPS = { implemented: 'Implemented', tested: 'Tested', merged: 'Merged', deployed: 'On staging', verified: 'Verified on staging' };
@@ -54,7 +54,7 @@ export function problems({ abilities, added = [], beside = {}, inventory, entrie
   for (const one of added) {
     const { id, code, gaps, name, shows, state } = one;
     if (ids.has(id) || added.filter(other => other.id === id).length > 1) wrong.push(`${id}: the id is used twice`);
-    if (!further.some(other => other.name === name && ['core', 'recommended'].includes(other.class))) wrong.push(`${id}: ${name} is not in outside.mjs as core or recommended`);
+    if (!further.some(other => other.name === name && ['core', 'recommended', 'large'].includes(other.class))) wrong.push(`${id}: ${name} is not in outside.mjs as core, recommended or large`);
     if (!['whole', 'part', 'none'].includes(state) || !shows.length || !one.does) wrong.push(`${id}: state, states to show or purpose is missing`);
     if ((state === 'none') === Boolean(code.length)) wrong.push(`${id}: ${state}, and ${code.length ? 'has' : 'has no'} code`);
     if (withoutCounterpart[id]?.filter(Boolean).length === 1) wrong.push(`${id}: the reason why the framework has no counterpart is missing in one language`);
@@ -127,13 +127,13 @@ function comparison(inventory, specs, pages, references) {
 function second(references) {
   return additions.map(own => {
     const { ar, class: kind, why, seen } = outside.find(one => one.name === own.name);
-    return { id: own.id, en: own.name, ar, category: 'Beyond the 172', priority: kind === 'core' ? 'Essential' : 'Recommended', why, required: { purpose: own.does, shows: own.shows }, near: own.near, build: own.state, code: own.code.map(fileOf), references: refsOf(seen).map(({ system, name: part }) => ({ system: references[system].name, name: part, ...link(system, part) })), gaps: own.gaps, wanted: [] };
+    return { id: own.id, en: own.name, ar, category: 'Beyond the 172', priority: { core: 'Essential', recommended: 'Recommended', large: 'Large' }[kind], why, required: { purpose: own.does, shows: own.shows }, near: own.near, build: own.state, code: own.code.map(fileOf), references: refsOf(seen).map(({ system, name: part }) => ({ system: references[system].name, name: part, ...link(system, part) })), gaps: own.gaps, wanted: [] };
   });
 }
 
 function secondPage(all) {
   const built = all.filter(one => one.build === 'whole').length;
-  return ['# The second inventory: components beyond the 172', '', NOTE, '', 'Ordered by the owner on 2026-12-24, after the first 172. The first inventory is a record of the start and stays as it is. The library measures both with the same eighteen measures, each apart.', '',
+  return ['# The second inventory: components beyond the 172', '', NOTE, '', 'Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after the first 172. The first inventory is a record of the start and stays as it is. The library measures both with the same eighteen measures, each apart.', '',
     '| Inventory | Entries | Built or different on purpose |', '| --- | --- | --- |', `| First | ${entries.length} | ${entries.filter(one => ['whole', 'other'].includes(one.state)).length} |`, `| Second | ${all.length} | ${built} |`, `| Together, none counted twice | ${entries.length + all.length} | ${entries.filter(one => ['whole', 'other'].includes(one.state)).length + built} |`, '',
     '| Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |', '| --- | --- | --- | --- | --- | --- | --- |',
     ...all.map(one => `| **${one.id}** ${one.en}<br>${one.ar} | ${one.priority} | ${buildStates[one.build]} | ${cell(one.required.purpose)} | ${one.near || '–'} | ${one.code.map(source).join('<br>') || '–'} | ${one.references.map(ref => `[${ref.system}: ${ref.name}](${ref.href})`).join('<br>') || '–'} |`), '',
@@ -167,7 +167,7 @@ function overviewPage(all, categories, references) {
 }
 
 function recommendedPage(references) {
-  const lines = ['# Components beyond the 172', '', NOTE, '', 'What the owner asked to look at on 2026-12-24, and what the reference systems have. This is a list of its own: nothing here is counted in the 172. The essential and the recommended ones were ordered later the same day and have an inventory of their own: [additions.md](additions.md).', '', '| Class | Number |', '| --- | --- |', ...Object.entries(CLASSES).map(([kind, name]) => `| ${name} | ${outside.filter(one => one.class === kind).length} |`), ''];
+  const lines = ['# Components beyond the 172', '', NOTE, '', 'What the owner asked to look at on 2026-12-24, and what the reference systems have. This is a list of its own: nothing here is counted in the 172. The essential and the recommended ones were ordered later the same day, the large ones on 2026-12-26. They have an inventory of their own: [additions.md](additions.md).', '', '| Class | Number |', '| --- | --- |', ...Object.entries(CLASSES).map(([kind, name]) => `| ${name} | ${outside.filter(one => one.class === kind).length} |`), ''];
   for (const [kind, name] of Object.entries(CLASSES)) lines.push(`## ${name}`, '', '| Component | Why | In other systems |', '| --- | --- | --- |',
     ...outside.filter(one => one.class === kind).map(one => `| **${one.name}**<br>${one.ar}${one.ids.length ? `<br>${one.ids.join(', ')}` : ''} | ${cell(one.why)} | ${refsOf(one.seen).map(({ system, name: part }) => `[${references[system].name}: ${part}](${link(system, part).href})`).join('<br>') || '–'} |`), '');
   return lines.join('\n').trimEnd() + '\n';

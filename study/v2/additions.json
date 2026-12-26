@@ -560,5 +560,126 @@
   ],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-19",
+  "en": "Sankey chart",
+  "ar": "مخطط التدفق",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "How amounts go from one place to the next",
+  "required": {
+   "purpose": "How amounts go from one place to the next, placed by itself, with every flow in a table",
+   "shows": [
+    "reading",
+    "empty"
+   ]
+  },
+  "near": "LZ-CHT-12 shows one number that gets smaller",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/special-charts"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "Sankey",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/SankeyChart/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-20",
+  "en": "Tree map",
+  "ar": "خريطة الأجزاء",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Many parts of one whole, where a ring holds six",
+  "required": {
+   "purpose": "Many parts of a whole as areas, in groups that open, with a second number as the tone",
+   "shows": [
+    "open",
+    "empty"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/special-charts"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "TreeMap",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/HierarchicalDataStructure/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-21",
+  "en": "Polar chart",
+  "ar": "الرسم القطبي",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "Hours, months and shapes on a circle",
+  "required": {
+   "purpose": "Values around a circle, as lines to compare shapes or as pieces for what comes around again",
+   "shows": [
+    "reading",
+    "gap",
+    "empty"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/special-charts"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "PolarChart",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Charts/ContinuousData/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-22",
+  "en": "Range selector",
+  "ar": "محدد الفترة",
+  "category": "Beyond the 172",
+  "priority": "Large",
+  "why": "A part of a long time, chosen below its chart",
+  "required": {
+   "purpose": "A part of a long time, chosen on a small chart of it with two ends or as one",
+   "shows": [
+    "focus",
+    "disabled"
+   ]
+  },
+  "near": "LZ-DAT-02 needs the two dates",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/special-charts"
+  ],
+  "references": [
+   {
+    "system": "DevExtreme",
+    "name": "RangeSelector",
+    "href": "https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/RangeSelector/NumericScaleLightweight/",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
  }
 ]

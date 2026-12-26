@@ -26,6 +26,7 @@ import * as Images from '@lozema/react/image-manager';
 import * as Imports from '@lozema/react/grid-import';
 import * as Pivots from '@lozema/react/pivot-table';
 import * as Shell from '@lozema/react/shell';
+import * as Special from '@lozema/react/special-charts';
 import { useState } from 'react';
 import { pictures } from './data/pictures';
 import { orderFiles, pageStorage } from './groups/attachments/storage';
@@ -945,3 +946,48 @@ export const CommentThreadKept: Sample = ({ t }) => {
   ];
   return <Records.CommentThread comments={said.map(one => ({ ...one, deleted: gone.includes(one.id) }))} onAdd={async () => undefined} onDelete={async id => setGone([...gone, id])} attach={{ accept: '.pdf,image/*', maxFiles: 5, upload: async file => file.name }} />;
 };
+
+/* ---------- special charts ---------- */
+export const SankeyEmpty: Sample = ({ t }) => <Special.SankeyChart title={t('حركة البضاعة', 'How goods move')} summary={t('لا حركة بعد.', 'Nothing has moved yet.')} nodes={[]} links={[]} />;
+
+export const TreeMapPlain: Sample = ({ t }) => (
+  <Special.TreeMap
+    height={200}
+    title={t('الطلبات حسب المدينة', 'Orders by city')}
+    summary={t('الرياض وجدة أكثر من النصف.', 'Riyadh and Jeddah are more than half.')}
+    items={[{ id: 'riyadh', name: t('الرياض', 'Riyadh'), value: 420 }, { id: 'jeddah', name: t('جدة', 'Jeddah'), value: 310 }, { id: 'dammam', name: t('الدمام', 'Dammam'), value: 180 }, { id: 'cairo', name: t('القاهرة', 'Cairo'), value: 160 }, { id: 'abha', name: t('أبها', 'Abha'), value: 60 }, { id: 'tabuk', name: t('تبوك', 'Tabuk'), value: 25 }, { id: 'hail', name: t('حائل', 'Hail'), value: 8 }]}
+  />
+);
+
+export const TreeMapEmpty: Sample = ({ t }) => <Special.TreeMap title={t('الطلبات حسب المدينة', 'Orders by city')} summary={t('لا طلبات بعد.', 'No orders yet.')} items={[]} />;
+
+export const PolarHours: Sample = ({ t }) => (
+  <Special.PolarChart
+    type="bars"
+    title={t('الطلبات حسب الساعة', 'Orders by hour')}
+    summary={t('أكثر الطلبات بين الثامنة والعاشرة مساءً.', 'Most orders come between eight and ten in the evening.')}
+    axis={t('الساعة', 'Hour')}
+    categories={['0', '2', '4', '6', '8', '10', '12', '14', '16', '18', '20', '22']}
+    series={[{ id: 'orders', name: t('الطلبات', 'Orders'), values: [18, 6, 2, 5, 22, 41, 48, 39, 44, 61, 86, 57] }]}
+  />
+);
+
+export const PolarGap: Sample = ({ t }) => (
+  <Special.PolarChart
+    height={240}
+    title={t('تقييم مورد جديد', 'Rating of a new supplier')}
+    summary={t('لم يُقيَّم الدعم بعد.', 'The support is not rated yet.')}
+    axis={t('المعيار', 'Criterion')}
+    categories={[t('الجودة', 'Quality'), t('السرعة', 'Speed'), t('السعر', 'Price'), t('الدعم', 'Support'), t('الالتزام', 'Reliability')]}
+    series={[{ id: 'new', name: t('التقييم', 'Rating'), values: [7, 8, 6, null, 9] }]}
+  />
+);
+
+export const PolarEmpty: Sample = ({ t }) => <Special.PolarChart title={t('الطلبات حسب الساعة', 'Orders by hour')} summary={t('لا طلبات بعد.', 'No orders yet.')} axis={t('الساعة', 'Hour')} categories={[]} series={[]} />;
+
+export const RangePlain: Sample = ({ t }) => {
+  const [range, setRange] = useState<readonly [number, number]>([1, 3]);
+  return <Special.RangeSelector label={t('مراحل المشروع', 'Phases of the project')} categories={[t('دراسة', 'Research'), t('تصميم', 'Design'), t('بناء', 'Building'), t('اختبار', 'Testing'), t('تشغيل', 'Launch')]} value={range} onChange={setRange} />;
+};
+
+export const RangeOff: Sample = ({ t }) => <Special.RangeSelector disabled label={t('فترة التقرير', 'Period of the report')} categories={['2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01', '2026-05-01', '2026-06-01']} values={[3, 5, 4, 8, 7, 9]} value={[2, 4]} onChange={nothing} />;

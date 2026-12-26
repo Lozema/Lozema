@@ -58,7 +58,7 @@ The small page holds a text field, a checkbox, a choice, tabs, a date field, a t
 
 | Dimension | Result |
 | --- | --- |
-| Component existence<br>وجود المكوّن | 67 of its 76 components have a counterpart that is built |
+| Component existence<br>وجود المكوّن | 71 of its 76 components have a counterpart that is built |
 | Interface coverage<br>تغطية الخصائص | 28 abilities were missing here: 19 added since, 0 coming, 2 put off, 7 left out with a reason |
 | Functional behavior<br>السلوك | Read from types and documentation. Its components were not tested against ours. The grid was compared option by option in grid.md |
 | Visual quality<br>الجودة البصرية | Not measured. Lozema keeps a look of its own, and only the owner can judge it |
