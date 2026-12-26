@@ -100,7 +100,7 @@ export function TreeMap({ title, summary, items, format, strength, height = 320 
             const parts = divide(inside.map(sumOf), room);
             return (
               <li key={item.id} className="lz-treemap-group" style={place(area)}>
-                <button type="button" data-goes={item.id} className={hasHead ? undefined : 'lz-treemap-cover'} aria-label={`${words.open.replace('#', item.name)}, ${said(sumOf(item))}`} title={`${item.name}\n${said(sumOf(item))}`} onClick={() => go(item)}>{hasHead ? <><bdi>{item.name}</bdi>{area.width > 160 ? <bdi className="lz-num">{said(sumOf(item))}</bdi> : null}</> : null}</button>
+                <button type="button" data-goes={item.id} className={hasHead ? undefined : 'lz-treemap-cover'} aria-label={`${words.open.replace('#', item.name)}, ${said(sumOf(item))}`} title={`${item.name}\n${said(sumOf(item))}`} onClick={() => go(item)}>{hasHead ? <><bdi>{item.name}</bdi>{' '}{area.width > 160 ? <bdi className="lz-num">{said(sumOf(item))}</bdi> : null}</> : null}</button>
                 <ul aria-label={item.name}>{inside.map((one, index) => leaf(one, parts[index]!, sumOf(item), true))}</ul>
               </li>
             );

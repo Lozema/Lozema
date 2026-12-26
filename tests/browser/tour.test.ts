@@ -53,7 +53,7 @@ afterAll(async () => {
   test('the light stands around its target, and the words beside it without covering it', async ({ expect: within }) => {
     const page = await open('ProductTour');
     await start(page);
-    for (const target of ['#tour-search', '#tour-new']) {
+    for (const target of ['#tour-search', '#tour-start']) {
       await next(page).click();
       await page.locator('.lz-tour-light').waitFor();
       const [light, at, words] = [await box(page, '.lz-tour-light'), await box(page, target), await box(page, '.lz-tour-words')];

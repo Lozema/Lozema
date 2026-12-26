@@ -181,8 +181,7 @@ export function FlowDiagram({ label, nodes, links, direction = 'across', onOpen,
       {nodes.length || canChange ? <Toolbar label={words.tools} items={tools} end={selected ? <TextInput ref={nameField} aria-label={words.name} value={selected.name} onChange={name => changeNode(selected.id, { name })} /> : null} /> : null}
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- without buttons inside, a box that scrolls must be reachable with the keyboard */}
       <div ref={box} className="lz-diagram-box" tabIndex={isPressed ? undefined : 0} role={isPressed ? undefined : 'group'} aria-label={isPressed ? undefined : label} style={height ? { '--lz-height': `${height}px` } : undefined}>
-        {nodes.length ? null : <p className="lz-muted">{words.none}</p>}
-        <div className="lz-diagram-page" style={{ '--lz-width': `${placed.width}px`, '--lz-row': `${nodes.length ? placed.height : 0}px`, '--lz-value': size }}>
+        {nodes.length ? <div className="lz-diagram-page" style={{ '--lz-width': `${placed.width}px`, '--lz-row': `${placed.height}px`, '--lz-value': size }}>
           <svg width={placed.width} height={placed.height} viewBox={`0 0 ${placed.width} ${placed.height}`} aria-hidden="true">
             <g transform={isRtl ? `translate(${placed.width - EDGE} ${EDGE}) scale(-1 1)` : `translate(${EDGE} ${EDGE})`}>
               {placed.links.map(link => {
@@ -215,7 +214,7 @@ export function FlowDiagram({ label, nodes, links, direction = 'across', onOpen,
               );
             })}
           </ul>
-        </div>
+        </div> : <p className="lz-muted">{words.none}</p>}
       </div>
     </section>
   );

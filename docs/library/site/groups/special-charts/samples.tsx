@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { formatPercent } from '@lozema/core';
-import { useReader } from '@lozema/react';
+import * as L from '@lozema/react';
 import * as Charts from '@lozema/react/charts';
 import * as Special from '@lozema/react/special-charts';
 import { useState } from 'react';
@@ -26,7 +26,7 @@ export const SankeyChart: Sample = ({ t }) => (
 );
 
 export const TreeMap: Sample = ({ t }) => {
-  const reader = useReader();
+  const reader = L.useReader();
   return (
     <Special.TreeMap
       title={t('المبيعات حسب المنتج', 'Sales by product')}

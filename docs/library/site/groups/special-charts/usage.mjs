@@ -49,7 +49,7 @@ export const usage = {
     not: ['لتاريخين معروفين استخدم `DateRangePicker`، ولرقمين `RangeSlider`.', 'For two known dates use `DateRangePicker`, for two numbers `RangeSlider`.'],
     keys: [['Tab', 'إلى بداية الفترة، ثم نهايتها.', 'To the start of the period, then its end.'], ['ArrowLeft ArrowRight', 'يحرّك الطرف خطوة في اتجاه السهم.', 'Moves that end one step in the direction of the arrow.'], ['Home End', 'إلى أبعد ما يمكن.', 'As far as it goes.']],
     reader: ['منزلقان باسمَي البداية والنهاية، يُقرأ كل منهما بتاريخه.', 'Two sliders named for the start and the end, each read with its date.'],
-    arabic: ['يمضي الزمن من اليمين إلى اليسار، ومعه الأسهم والسحب. يتبع إعداد `chartsLtr` كباقي الرسوم.', 'Time goes from right to left in Arabic, with the arrows and the dragging. It follows the setting `chartsLtr` as the other charts do.'],
+    arabic: ['يمضي الزمن من اليمين إلى اليسار، ومعه الأسهم والسحب. يتبع إعداد اتجاه الرسوم كباقي الرسوم.', 'Time goes from right to left in Arabic, with the arrows and the dragging. It follows the setting for the direction of charts as the other charts do.'],
     anatomy: [['handles', 'مقبضان لا يتجاوز أحدهما الآخر.', 'Two handles that cannot pass each other.'], ['window', 'ما بينهما، ويُسحب كله.', 'What is between them, which can be dragged as one.'], ['words', 'الفترة مكتوبة، وزر يعيد الكل.', 'The period in words, and a button that brings all of it back.']],
     responsive: ['يملأ عرض مكانه، والمقابض تصلح للإصبع.', 'It fills the width of its place, and the handles are made for a finger.'],
     performance: ['يرسم خطًا واحدًا. مناسب حتى بضع مئات من النقاط.', 'It draws one line. Made for up to a few hundred points.'],

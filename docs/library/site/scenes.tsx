@@ -1026,6 +1026,9 @@ const FormulaScene = ({ t, value, ...rest }: Pick<Parameters<Sample>[0], 't'> & 
     </L.Field>
   );
 };
+export const FormulaText = (({ t }) => <FormulaScene t={t} gives="text" value={`IF([total] > 500, "${t('كبير', 'large')}", "${t('صغير', 'small')}")`} />) satisfies Sample;
+export const FormulaYesNo = (({ t }) => <FormulaScene t={t} gives="yesno" value="[total] > 500" />) satisfies Sample;
+export const FormulaDate = (({ t }) => <FormulaScene t={t} gives="date" value="DATE(2026, 12, 22)" />) satisfies Sample;
 export const FormulaWrong = (({ t }) => <FormulaScene t={t} value="ROUND([total] / ([count] + 1, 2)" />) satisfies Sample;
 export const FormulaZero = (({ t }) => <FormulaScene t={t} value="[total] / [count]" />) satisfies Sample;
 export const FormulaOff = (({ t }) => <FormulaScene t={t} disabled value="[total] / 2" />) satisfies Sample;
@@ -1056,13 +1059,24 @@ const Viewed = ({ make, ...rest }: Omit<Documents.DocumentViewerProps, 'src'> & 
   const [file] = useState(make);
   return <Documents.DocumentViewer src={file} height={460} {...rest} />;
 };
+/** A file that is lost on its way the first time. */
+const unsteady = (text: string) => {
+  const file = new Blob([text]);
+  let tries = 0;
+  file.stream = () => (tries++ ? new Blob([text]).stream() : new ReadableStream({ start: control => control.error(new Error('lost')) }));
+  return file;
+};
 export const DocumentSheets = (({ t }) => <Viewed name={t('قائمة الأسعار.xlsx', 'Price list.xlsx')} make={() => prices(t)} />) satisfies Sample;
 export const DocumentSlides = (({ t }) => <Viewed name={t('خطة الافتتاح.pptx', 'Opening plan.pptx')} make={() => launch(t)} />) satisfies Sample;
-export const DocumentPicture: Sample = ({ t }) => <Documents.DocumentViewer name={t('الكرسي.svg', 'Chair.svg')} src={pictures.chairFront} height={460} />;
+
+export const DocumentPicture: Sample = ({ t }) => <Documents.DocumentViewer name={t('الكرسي.jpg', 'Chair.jpg')} src={pictures.chairFront} height={460} />;
+
 export const DocumentText = (({ t }) => <Viewed name={t('ملاحظات.txt', 'Notes.txt')} make={() => new Blob([t('اجتماع الأربعاء\n\n- مراجعة عقد التوريد\n- موعد التسليم 20 يناير', 'Meeting on Wednesday\n\n- Look at the supply contract\n- Delivery on 20 January')])} />) satisfies Sample;
 export const DocumentLoading = (({ t }) => <Viewed name={t('العقد.docx', 'Contract.docx')} download={null} make={() => { const held = new Blob([]); held.stream = () => new ReadableStream(); return held; }} />) satisfies Sample;
 export const DocumentBroken = (({ t }) => <Viewed name={t('العقد.docx', 'Contract.docx')} make={() => new Blob(['PK damaged'])} />) satisfies Sample;
-export const DocumentGone: Sample = ({ t }) => <Documents.DocumentViewer name={t('ملاحظات.txt', 'Notes.txt')} src="no-such-file.txt" height={460} />;
-export const DocumentLarge = (({ t }) => <Viewed name={t('التقرير السنوي.docx', 'Annual report.docx')} download="report.docx" maxSize={10} make={() => new Blob(['more than ten bytes'])} />) satisfies Sample;
-export const DocumentUnknown: Sample = ({ t }) => <Documents.DocumentViewer name={t('المخطط.dwg', 'Floor plan.dwg')} src="plan.dwg" height={460} />;
+export const DocumentGone = (({ t }) => <Viewed name={t('ملاحظات.txt', 'Notes.txt')} make={() => unsteady(t('وصل الملف في المحاولة الثانية', 'The file came at the second try'))} />) satisfies Sample;
+export const DocumentLarge = (({ t }) => <Viewed name={t('التقرير السنوي.docx', 'Annual report.docx')} download="#report" maxSize={10} make={() => new Blob(['more than ten bytes'])} />) satisfies Sample;
+
+export const DocumentUnknown: Sample = ({ t }) => <Documents.DocumentViewer name={t('المخطط.dwg', 'Floor plan.dwg')} src="#plan" height={460} />;
+
 export const DocumentEmpty = (({ t }) => <Viewed name={t('جديد.txt', 'New.txt')} make={() => new Blob([])} />) satisfies Sample;

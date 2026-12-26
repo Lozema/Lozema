@@ -164,6 +164,10 @@
   padding: 0;
   border: 0;
 }
+/* Often right below the chart that it is for. */
+.lz-chart + .lz-range {
+  margin-block-start: var(--lozema-space-4);
+}
 .lz-range-box {
   position: relative;
   display: grid;

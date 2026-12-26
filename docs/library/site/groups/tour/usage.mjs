@@ -11,7 +11,6 @@ export const usage = {
     right: [['استخدم `useTour` ليُفتح مرة واحدة في كل متصفح. لتذكّره مع الحساب احفظه في الخادم عند `onClose`.', 'Use `useTour` to open it once in each browser. To remember it with the account, store it on the server in `onClose`.']],
     wrong: [['لا تجعلها أكثر من خمس خطوات. ما يحتاج شرحًا طويلًا يحتاج صفحة أوضح.', 'Do not make it longer than five steps. What needs a long explanation needs a clearer page.']],
     limits: [['لا يستطيع أحد استخدام الصفحة أثناء الجولة.', 'Nobody can use the page while the tour is open.'], ['لا تنتقل بين الصفحات. ابدأ جولة أخرى في الصفحة الأخرى.', 'It does not go from page to page. Start another tour on the other page.']],
-    omit: { try: ['خصائص الجولة هي خطواتها وفتحها، ولا اختيار فيها. ابدأها من المثال الحي.', 'The properties of a tour are its steps and whether it is open, with nothing to choose. Start it in the live example.'] },
     near: 'Tooltip Callout Dialog',
   },
 };

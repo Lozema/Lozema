@@ -5,6 +5,7 @@ import * as L from '@lozema/react';
 import * as Charts from '@lozema/react/charts';
 import * as Content from '@lozema/react/content';
 import * as Shell from '@lozema/react/shell';
+import * as Guided from '@lozema/react/tour';
 import { useEffect, useState } from 'react';
 import type { Example, Sample } from './samples';
 
@@ -14,6 +15,22 @@ export const Colors: Example = ({ t, values }) => <p className="site-role" data-
 export const Typography: Example = ({ t, values }) => {
   const text = String(values['text'] || t('طلب شركة النور رقم 1007 (ABC)', 'Order 1007 of Al Noor (شركة النور)'));
   return <><h2><bdi>{text}</bdi></h2><h3><bdi>{text}</bdi></h3><p><bdi>{text}</bdi></p><p className="lz-small lz-muted"><bdi>{text}</bdi></p><p><code>{text}</code></p></>;
+};
+
+export const ProductTour: Example = ({ t, values }) => {
+  const [open, setOpen] = useState(false);
+  const steps = [
+    { id: 'hello', title: t('أهلًا بك في الطلبات', 'Welcome to the orders'), text: t('يمكنك الخروج من الجولة في أي وقت.', 'You can leave the tour at any time.') },
+    { id: 'search', target: '#tour-search', title: t('ابحث عن أي طلب', 'Find any order'), text: t('برقمه أو باسم العميل.', 'By its number or the name of the customer.') },
+    { id: 'start', target: '#tour-start', title: t('أعد الجولة متى شئت', 'See it again'), text: t('من هذا الزر.', 'With this button.') },
+  ];
+  return (
+    <div className="lib-row">
+      <div id="tour-search"><L.TextInput type="search" aria-label={t('بحث في الطلبات', 'Search in the orders')} /></div>
+      <div id="tour-start"><L.Button icon="star" onClick={() => setOpen(true)}>{t('ابدأ الجولة', 'Start the tour')}</L.Button></div>
+      <Guided.ProductTour open={open} onClose={() => setOpen(false)} steps={steps.slice(0, Number(values['steps']))} />
+    </div>
+  );
 };
 
 /* On paper: the frame of the playground uses the style sheet for the printer on the screen. */

@@ -39,7 +39,10 @@ const fetchBytes = async (src: string | Blob, limit: number, canCut: boolean, is
   const reader = body?.getReader();
   for (;;) {
     // oxlint-disable-next-line no-await-in-loop -- one piece comes after the other
-    const next = await reader?.read();
+    const next = await reader?.read().catch((error: unknown) => {
+      /* The connection ended in the middle, or a file on this device was changed since it was chosen. */
+      throw signal.aborted ? error : new DocumentProblem('noConnection');
+    });
     if (!next || next.done) break;
     chunks.push(next.value);
     size += next.value.length;

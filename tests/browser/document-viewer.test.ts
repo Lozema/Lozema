@@ -197,12 +197,11 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await shown.close();
   });
 
-  test('a file that is gone is asked for again', async ({ expect: within }) => {
+  test('a file that was lost on its way is asked for again', async ({ expect: within }) => {
     const shown = await open('error');
-    await shown.getByText(t('الملف لم يعد موجودًا', 'The file is not there any more')).waitFor();
-    await shown.route('**/no-such-file.txt', route => route.fulfill({ body: 'here again' }));
+    await shown.getByText(t('لا يوجد اتصال بالخادم', 'There is no connection to the server')).waitFor();
     await shown.getByRole('button', { name: t('إعادة المحاولة', 'Try again') }).click();
-    await shown.getByText('here again').waitFor();
+    await shown.getByText(t('وصل الملف في المحاولة الثانية', 'The file came at the second try')).waitFor();
     within(await shown.locator('.lz-callout').count()).toBe(0);
     await shown.close();
   });
