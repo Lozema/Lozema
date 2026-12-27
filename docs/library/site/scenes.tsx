@@ -43,6 +43,7 @@ import * as Trees from '@lozema/react/work-tree';
 import * as Notices from '@lozema/react/notice-list';
 import * as Times from '@lozema/react/timeline';
 import * as Quick from '@lozema/react/quick-view';
+import * as Colors from '@lozema/react/color-picker';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1586,6 +1587,22 @@ export const QuickRefused: Sample = ({ t }) => (
     >{t('الطلب 11077', 'Order 11077')}</Quick.QuickView>
   </div>
 );
+
+/* ---------- color panel ---------- */
+export const ColorOfTheme: Sample = ({ t }) => {
+  const [color, setColor] = useState('var(--lozema-accent)');
+  return <Colors.ColorPicker value={color} onChange={setColor} tokens={[{ name: 'accent', text: t('اللون الأساسي', 'Main color') }, { name: 'danger-text', text: t('الخطأ', 'Danger') }]} against={{ value: 'var(--lozema-bg-surface)', text: t('خلفية البطاقة', 'the card') }} />;
+};
+
+export const ColorOpaque: Sample = ({ t }) => {
+  const [color, setColor] = useState('#ffda6a');
+  return <Colors.ColorPicker value={color} onChange={setColor} presets={[{ value: '#138296', text: t('أزرق مخضر', 'Teal') }, { value: '#ffda6a', text: t('أصفر', 'Yellow') }]} against={{ value: '#ffffff', text: t('الأبيض', 'white') }} />;
+};
+
+export const ColorFromField: Sample = ({ t }) => {
+  const [color, setColor] = useState<string | null>('#138296');
+  return <L.Field label={t('لون العلامة التجارية', 'Color of the brand')}><Advanced.ColorInput value={color} onChange={setColor} picker={Colors.anyColor()} /></L.Field>;
+};
 
 /* ---------- marks on records ---------- */
 export const MarksQuiet: Sample = ({ t }) => (

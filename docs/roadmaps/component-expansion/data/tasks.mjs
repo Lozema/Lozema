@@ -174,10 +174,10 @@ export const tasks = [
     accept: ['Every way to open it leads to the same content', 'With the keyboard: open, go through, close, and the focus is back at the link', 'It stays open while the mouse crosses to it', 'A related record opens in the same place, with a way back', 'Actions that the person may not use are absent, and the server checks again', 'A failed load can be tried again'],
   }),
   task('CX-22', 'ColorPicker', '1.1', 'P2', '4.15', {
-    files: ['src/Lozema.React/advanced-forms/ColorInput.tsx', 'docs/theme-editor'],
+    state: 'built', evidence: ['`tests/browser/color-picker.test.ts`: the three notations typed and pasted, everything with the keyboard, contrast, a color of the theme that stays one, and that `ColorInput` without `picker` loads nothing'], files: ['src/Lozema.React/color-picker/ColorPanel.tsx', 'src/Lozema.React/advanced-forms/ColorInput.tsx', 'docs/theme-editor'],
     have: 'HEX, ready colors with names, and a hint which text can be read on the color. The theme editor has its own controls.',
     missing: 'Spectrum, RGB and HSL, opacity, recent colors, choosing a token, contrast against a chosen background.',
-    solution: '`ColorPicker` in a file of its own, opened from ColorInput with `picker`. The field of saturation and lightness has two sliders for the keyboard. Opacity only with `canFade`. Recent colors are given and kept by the page. `tokens` offers the colors of the theme and gives back the name of the token. The theme editor takes it over.',
+    solution: '`ColorPicker` in a file of its own, opened from ColorInput with `picker={anyColor()}`, which the page imports itself. The field of saturation and lightness has two sliders for the keyboard. Opacity only with `canFade`. Recent colors are given and kept by the page. `tokens` offers the colors of the theme and gives back the name of the token. The theme editor takes it over.',
     accept: ['HEX, RGB and HSL show the same color and can be typed or pasted', 'Everything can be done with the keyboard, unlike in the reference', 'The contrast is shown with its number and what it is enough for', 'A chosen token stays a token when the theme changes', 'The theme editor uses it, and its files stay as they are', 'ColorInput without `picker` loads nothing new'],
   }),
   task('CX-23', 'Combobox, MultiSelect and ItemList', '1.1', 'P2', 'check', {

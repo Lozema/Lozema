@@ -96,6 +96,7 @@ export function Pages({ page, open, children }: { page: string; open: (href: str
 | `@lozema/react/work-dialog` | نافذة يحركها الشخص ويغير حجمها ويملأ بها الشاشة | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | مسودة ومقفل ومعلَّم ومفضل وحالات وحدتك، بالشكل نفسه في كل مكان | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | رسوم التقارير: أعمدة وخطوط بمحورين وأهداف، ورسم الشلال، والأداء مقابل الهدف، والنقاط والفقاعات | `@lozema/core/charts.css` و`@lozema/core/business-charts.css` |
+| `@lozema/react/color-picker` | `ColorPicker`: أي لون بالمؤشر أو لوحة المفاتيح أو كنص، مع التباين وألوان المظهر | `@lozema/core/color-picker.css` |
 | `@lozema/react/quick-view` | `QuickView`: سجل مختصر بجانب رابطه، معه أزرار وسجلات مرتبطة | `@lozema/core/content.css` و`@lozema/core/quick-view.css` |
 | `@lozema/react/timeline` | `Timeline`: سجل طويل بالبحث والنوع والفترة، أو خطوات بجانب بعضها | `@lozema/core/content.css` و`@lozema/core/filter-set.css` و`@lozema/core/timeline.css` |
 | `@lozema/react/notice-list` | `NoticeList`: إشعارات في مجموعات، والمهم أولًا، بأزرار تقرر دون مغادرة الصفحة | `@lozema/core/notice-list.css` |

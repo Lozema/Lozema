@@ -1169,6 +1169,31 @@
   "wanted": []
  },
  {
+  "id": "LZ-ADD-43",
+  "en": "Color panel",
+  "ar": "لوحة الألوان",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Brand colors and parts of an editor need a color that is on no list, and people paste it in the form in which they got it",
+  "required": {
+   "purpose": "Any color by pointer, keyboard or as HEX, RGB or HSL, with opacity, colors of the theme that stay tokens, colors used before, and the contrast on a background",
+   "shows": [
+    "token",
+    "opaque",
+    "wrong",
+    "in-field"
+   ]
+  },
+  "near": "The color field takes a number or a ready color and has no field to look for one",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/color-picker"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
   "id": "LZ-ADD-42",
   "en": "Quick view",
   "ar": "العرض السريع",

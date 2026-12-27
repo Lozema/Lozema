@@ -1,0 +1,143 @@
+/* Any color, in lozema-color-picker.css. The colors themselves are values of the person and come from the script. */
+.lz-color,
+.lz-color-choices {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lz-color {
+  display: grid;
+  gap: var(--lozema-space-3);
+  inline-size: min(20rem, 100vw - 4 * var(--lozema-space-4));
+}
+.lz-color-field {
+  position: relative;
+  block-size: 10rem;
+  border-radius: var(--lozema-radius-md);
+  background: var(--lz-area);
+  cursor: crosshair;
+  forced-color-adjust: none;
+  touch-action: none;
+}
+.lz-color-field > span {
+  position: absolute;
+  inset-block-start: var(--lz-y);
+  inset-inline-start: var(--lz-x);
+  inline-size: var(--lozema-space-4);
+  block-size: var(--lozema-space-4);
+  margin: calc(-1 * var(--lozema-space-2));
+  border: 2px solid var(--lozema-bg-surface);
+  border-radius: 50%;
+  outline: 1px solid var(--lozema-text-primary);
+  background: var(--lz-swatch);
+}
+.lz-color-line {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 3.5em;
+  gap: var(--lozema-space-2);
+  align-items: center;
+}
+.lz-color-line > bdi {
+  text-align: end;
+}
+.lz-color-line > input {
+  inline-size: 100%;
+  min-block-size: var(--lozema-target-min);
+  margin: 0;
+  border-radius: var(--lozema-radius-md);
+  appearance: none;
+  background: none;
+  cursor: pointer;
+  forced-color-adjust: none;
+}
+/* The pattern shows through where the color does. The two engines do not take one list of selectors. */
+.lz-color-line > input::-webkit-slider-runnable-track {
+  box-sizing: border-box;
+  block-size: var(--lozema-space-3);
+  border: var(--lozema-line) var(--lozema-border-control);
+  border-radius: var(--lozema-radius-sm);
+  background: var(--lz-line), repeating-conic-gradient(var(--lozema-border-control) 0 25%, var(--lozema-bg-surface) 0 50%) 0 0 / var(--lozema-space-2) var(--lozema-space-2);
+}
+.lz-color-line > input::-moz-range-track {
+  box-sizing: border-box;
+  block-size: var(--lozema-space-3);
+  border: var(--lozema-line) var(--lozema-border-control);
+  border-radius: var(--lozema-radius-sm);
+  background: var(--lz-line), repeating-conic-gradient(var(--lozema-border-control) 0 25%, var(--lozema-bg-surface) 0 50%) 0 0 / var(--lozema-space-2) var(--lozema-space-2);
+}
+.lz-color-line > input::-webkit-slider-thumb {
+  box-sizing: border-box;
+  inline-size: var(--lozema-space-4);
+  block-size: var(--lozema-space-5);
+  margin-block-start: calc((var(--lozema-space-3) - var(--lozema-space-5)) / 2 - 1px);
+  border: 2px solid var(--lozema-text-primary);
+  border-radius: var(--lozema-radius-sm);
+  appearance: none;
+  background: var(--lozema-bg-surface);
+}
+.lz-color-line > input::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: var(--lozema-space-4);
+  block-size: var(--lozema-space-5);
+  border: 2px solid var(--lozema-text-primary);
+  border-radius: var(--lozema-radius-sm);
+  background: var(--lozema-bg-surface);
+}
+.lz-color-choices > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lozema-space-1);
+  margin-block-start: var(--lozema-space-1);
+}
+.lz-color-choices button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--lozema-space-1);
+  border: 0;
+  border-radius: var(--lozema-radius-md);
+  background: none;
+  color: var(--lozema-text-primary);
+  cursor: pointer;
+}
+.lz-color-choices button:hover {
+  background: var(--lozema-bg-hover);
+}
+/* A see-through color lies on a pattern, so that it does not look like a pale one. */
+.lz-color-swatch {
+  inline-size: var(--lozema-space-6);
+  block-size: var(--lozema-space-6);
+  border: var(--lozema-line) var(--lozema-border-control);
+  border-radius: var(--lozema-radius-sm);
+  background: linear-gradient(var(--lz-swatch), var(--lz-swatch)), repeating-conic-gradient(var(--lozema-border-control) 0 25%, var(--lozema-bg-surface) 0 50%) 0 0 / var(--lozema-space-2) var(--lozema-space-2);
+  forced-color-adjust: none;
+}
+/* The mark stands on the surface of the page, not on the color, where it could not always be seen. */
+.lz-color-choices button > .lz-icon {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  border-radius: 50%;
+  background: var(--lozema-bg-surface);
+  font-size: .75em;
+}
+.lz-color-contrast {
+  display: flex;
+  gap: var(--lozema-space-2);
+  align-items: center;
+  margin: 0;
+}
+/* The text is an example of the color, also of one that cannot be read. */
+.lz-color-sample::before {
+  content: attr(data-text);
+}
+.lz-color-sample {
+  flex: none;
+  padding: var(--lozema-space-1) var(--lozema-space-2);
+  border: var(--lozema-line) var(--lozema-border-control);
+  border-radius: var(--lozema-radius-sm);
+  background: var(--lz-ground);
+  color: var(--lz-ink);
+  forced-color-adjust: none;
+}

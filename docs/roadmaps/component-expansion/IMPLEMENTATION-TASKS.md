@@ -438,10 +438,10 @@
 
 - **Status today:** HEX, ready colors with names, and a hint which text can be read on the color. The theme editor has its own controls.
 - **Missing:** Spectrum, RGB and HSL, opacity, recent colors, choosing a token, contrast against a chosen background.
-- **Solution:** `ColorPicker` in a file of its own, opened from ColorInput with `picker`. The field of saturation and lightness has two sliders for the keyboard. Opacity only with `canFade`. Recent colors are given and kept by the page. `tokens` offers the colors of the theme and gives back the name of the token. The theme editor takes it over.
+- **Solution:** `ColorPicker` in a file of its own, opened from ColorInput with `picker={anyColor()}`, which the page imports itself. The field of saturation and lightness has two sliders for the keyboard. Opacity only with `canFade`. Recent colors are given and kept by the page. `tokens` offers the colors of the theme and gives back the name of the token. The theme editor takes it over.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/advanced-forms/ColorInput.tsx`, `docs/theme-editor`
+- **Where:** `src/Lozema.React/color-picker/ColorPanel.tsx`, `src/Lozema.React/advanced-forms/ColorInput.tsx`, `docs/theme-editor`
 - **Elements:** Color Picker
 - **Accepted when:**
   - HEX, RGB and HSL show the same color and can be typed or pasted
@@ -450,8 +450,8 @@
   - A chosen token stays a token when the theme changes
   - The theme editor uses it, and its files stay as they are
   - ColorInput without `picker` loads nothing new
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/color-picker.test.ts`: the three notations typed and pasted, everything with the keyboard, contrast, a color of the theme that stays one, and that `ColorInput` without `picker` loads nothing
 
 <a id="cx-23"></a>
 

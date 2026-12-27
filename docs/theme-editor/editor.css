@@ -1,3 +1,4 @@
+@import '../../src/Lozema.Core/components/color-picker/color-picker.css';
 /* The theme editor: the values beside the pages that wear them. */
 .te-page {
   display: grid;
@@ -32,14 +33,19 @@
   align-items: start;
   padding-block: var(--lozema-space-1);
 }
-.te-token input[type="color"] {
-  inline-size: 2.5rem;
-  block-size: var(--lozema-control-height);
+.te-color > .lz-btn {
+  position: relative;
   margin-block-start: var(--lozema-space-6);
-  padding: 2px;
+}
+/* The button shows the color itself. */
+.te-color > .lz-btn::before {
+  position: absolute;
+  inset: var(--lozema-space-1);
   border: var(--lozema-line) var(--lozema-border-control);
-  border-radius: var(--lozema-radius-md);
-  background: var(--lozema-bg-field);
+  border-radius: var(--lozema-radius-sm);
+  background: var(--lz-swatch);
+  content: "";
+  forced-color-adjust: none;
 }
 .te-token > .lz-btn {
   margin-block-start: var(--lozema-space-6);

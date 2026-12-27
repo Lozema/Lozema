@@ -96,6 +96,7 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/work-dialog` | A dialog that people move, resize and fill the screen with | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | Draft, locked, flagged, favorite and the states of your module, the same in every place | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | Charts for reports: columns and lines with two axes and goals, a waterfall, values against their targets, and points and bubbles | `@lozema/core/charts.css`, `@lozema/core/business-charts.css` |
+| `@lozema/react/color-picker` | `ColorPicker`: any color by pointer, keyboard or as a text, with contrast and the colors of the theme | `@lozema/core/color-picker.css` |
 | `@lozema/react/quick-view` | `QuickView`: a record in short beside its link, with buttons and related records | `@lozema/core/content.css`, `@lozema/core/quick-view.css` |
 | `@lozema/react/timeline` | `Timeline`: a long history with search, kinds and period, or steps beside each other | `@lozema/core/content.css`, `@lozema/core/filter-set.css`, `@lozema/core/timeline.css` |
 | `@lozema/react/notice-list` | `NoticeList`: notices in groups, the important ones first, with buttons that decide without leaving the page | `@lozema/core/notice-list.css` |
