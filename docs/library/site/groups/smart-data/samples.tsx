@@ -1,19 +1,14 @@
 /** @jsxImportSource react */
 import * as L from '@lozema/react';
-import * as Graph from '@lozema/react/smart-chart';
+import * as Chart from '@lozema/react/charts';
 import * as Data from '@lozema/react/smart-data';
 import { useState } from 'react';
 import type { Sample } from '../../samples';
-import { addUp } from '../smart-chart/sums';
 import { find, productList } from './server';
 // oxlint-disable-next-line import/no-unassigned-import -- a style sheet has nothing to assign
 import '../../../../../src/Lozema.Core/components/filter-set/filter-set.css';
 // oxlint-disable-next-line import/no-unassigned-import -- the same
 import '../../../../../src/Lozema.Core/components/smart-data/smart-data.css';
-// oxlint-disable-next-line import/no-unassigned-import -- the same
-import '../../../../../src/Lozema.Core/components/chart-explorer/chart-explorer.css';
-// oxlint-disable-next-line import/no-unassigned-import -- the same
-import '../../../../../src/Lozema.Core/components/chart-frame/chart-frame.css';
 
 export const SmartTable: Sample = ({ t }) => {
   const { language } = L.useReader();
@@ -66,7 +61,7 @@ export const SmartFilters: Sample = ({ t }) => {
   return (
     <div className="lz-smart">
       <Data.SmartFilters data={data} placeholder={t('اسم المنتج', 'Name of the product')} />
-      <Graph.SmartChart data={data} label={t('المنتجات', 'Products')} load={question => addUp(t, question)} />
+      <Chart.KpiTile label={t('عدد المنتجات', 'Number of products')} value={String(data.total)} loading={data.busy} />
     </div>
   );
 };

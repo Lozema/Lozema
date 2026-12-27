@@ -184,14 +184,13 @@ afterAll(async () => {
     await page.close();
   });
 
-  test('filters without a table narrow the chart beside them, and a condition that the reader may not use is said', async ({ expect }) => {
+  test('filters without a table narrow the figure beside them, and a condition that the reader may not use is said', async ({ expect }) => {
     const page = await open('SmartFilters');
-    const chart = page.locator('.lz-chart').first();
-    await chart.waitFor();
+    const figure = page.locator('.lz-kpi-value');
+    await expect.poll(() => figure.textContent()).toBe('42');
     expect(await page.locator('table').filter({ visible: true }).count()).toBe(0);
-    const before = await chart.innerHTML();
     await page.getByPlaceholder(t('اسم المنتج', 'Name of the product')).fill(t('كرسي', 'chair'));
-    await expect.poll(() => chart.innerHTML()).not.toBe(before);
+    await expect.poll(() => figure.textContent()).toBe('7');
     await page.close();
     const partial = await open('SmartFilters', 'partial');
     expect(await partial.locator('.lz-callout').textContent()).toContain(t('هذا العرض ناقص', 'This view is not complete'));

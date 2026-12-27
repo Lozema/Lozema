@@ -15,7 +15,7 @@ export const smartData: Example = t => (
     <Part title={t('لم تصل السجلات', 'The records did not come')} wide><SmartTableFailed t={t} /></Part>
     <Part title={t('قائمة', 'A list')} wide><SmartList t={t} /></Part>
     <Part title={t('قائمة مجمّعة', 'A list in groups')} wide><SmartListGrouped t={t} /></Part>
-    <Part title={t('تصفية ورسم', 'Filters and a chart')} wide><SmartFilters t={t} /></Part>
+    <Part title={t('تصفية يتبعها رقم', 'Filters and a figure that follows')} wide><SmartFilters t={t} /></Part>
     <Part title={t('بطاقات', 'Cards')} wide><SmartCards t={t} /></Part>
   </>
 );

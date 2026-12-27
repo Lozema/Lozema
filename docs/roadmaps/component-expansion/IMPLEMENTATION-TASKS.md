@@ -885,7 +885,7 @@
   - They read the same contract as SmartTable
   - A condition on a field without a right is refused by the server
 - **State:** Built, not merged
-- **Evidence:** `tests/browser/smart-data.test.ts`: fields, badges, order and pages of the cards, filters that a chart follows, 320 pixels; `tests/description/filters.json`: page, engine and framework read the same conditions
+- **Evidence:** `tests/browser/smart-data.test.ts`: fields, badges, order and pages of the cards, filters that a figure follows, 320 pixels; `tests/description/filters.json`: page, engine and framework read the same conditions
 
 ## 1.5 Components for AI
 

@@ -323,7 +323,7 @@ export const tasks = [
     accept: ['The engine works without the admin framework', 'The JSON has a version and no word of the framework', 'A field is defined once', 'Every save is checked on the server', 'OpenAPI describes the addresses'],
   }),
   task('CX-57', 'SmartFilters and SmartCards', '1.4', 'P2', '5', {
-    state: 'built', evidence: ['`tests/browser/smart-data.test.ts`: fields, badges, order and pages of the cards, filters that a chart follows, 320 pixels', '`tests/description/filters.json`: page, engine and framework read the same conditions'],
+    state: 'built', evidence: ['`tests/browser/smart-data.test.ts`: fields, badges, order and pages of the cards, filters that a figure follows, 320 pixels', '`tests/description/filters.json`: page, engine and framework read the same conditions'],
     depends: ['CX-52'], files: ['src/Lozema.React/smart-data/SmartCards.tsx', 'src/Lozema.React/smart-data/SmartFrame.tsx', 'src/Lozema.AspNetCore/metadata/ListQuestion.cs'], have: 'Filters and records only within a table or a list.', missing: 'Records as cards, and filters for a page without a table.',
     solution: 'The parts of SmartTable, from the same description and the same questions.', accept: ['They read the same contract as SmartTable', 'A condition on a field without a right is refused by the server'],
   }),
