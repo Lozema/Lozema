@@ -486,6 +486,8 @@ The owner reviews the whole application once, after the implementation (decided 
 
 ![Arabic](review/60-roadmap-components-ar.png) ![English](review/60-roadmap-components-en.png)
 
+![Arabic, cards](review/60-smart-cards-ar.png) ![English, cards](review/60-smart-cards-en.png)
+
 - **Where:** after the next publishing, the pages `SmartForm`, `SmartTable`, `SmartList`, `SmartCards`, `SmartFilters`, `SmartChart` and `ConfigurableCard` of the library, and the dashboard at https://staging.lozema.com when the module of announcements is installed
 - **Question:** do they look as if they had always belonged to the library?
 - **Built meanwhile:** only existing tokens and existing components. The server describes the fields, and the page draws them. The chart says below itself which kinds it does not offer, and why. A card with a fault says so in its own frame and names the place, and the cards beside it stay.

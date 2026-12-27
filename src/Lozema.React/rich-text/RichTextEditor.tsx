@@ -5,7 +5,8 @@ import { Button, Field, MenuButton, PopoverButton, Select, TextInput, Tooltip, u
 import { useRoving } from '../shared/useRoving';
 import type { TextAlign } from './direction';
 import { extensions } from './extensions';
-import { holds, type TextTarget } from './holds';
+import { holds } from './holds';
+import type { TextTarget } from './target';
 import { readLink } from './link';
 import type { PictureControl, TextPictures } from './picture-types';
 import { useWords } from './words';
