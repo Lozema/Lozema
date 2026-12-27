@@ -88,7 +88,8 @@ afterAll(async () => {
     /* The scene goes in twice by itself. */
     await levels.nth(2).waitFor();
     within((await levels.allTextContents()).map(text => text.trim())).toEqual([t('كل الفئات', 'All categories'), t('المنزل', 'Home'), t('مستودع الرياض', 'Riyadh warehouse')]);
-    await page.goBack();
+    /* Asked by the page itself: right after a new step the window of Firefox does not know yet that there is something to go back to. */
+    await page.evaluate(() => { history.back(); });
     await levels.nth(2).waitFor({ state: 'detached' });
     within(await said(page).textContent()).toBe(t('المعروض الآن: المنزل', 'Now shown: Home'));
     await levels.first().getByRole('button').click();

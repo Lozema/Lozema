@@ -80,7 +80,7 @@ test.each([
 test('a bar starts where reading starts, and more goes along with it', async () => {
   const at = async (lang: 'ar' | 'en') => {
     const page = await open(lang);
-    const boxes = await page.locator('.lz-table tbody tr:first-child .lz-micro > svg').evaluateAll(all => all.slice(0, 2).map(svg => { const whole = svg.getBoundingClientRect(); const bar = svg.querySelector('.lz-micro-bar, .lz-micro-good')!.getBoundingClientRect(); return [bar.left - whole.left, whole.right - bar.right].map(Math.round); }));
+    const boxes = await page.locator('.lz-table tbody tr:first-child .lz-micro > svg').evaluateAll(all => all.slice(0, 2).map(svg => { const whole = svg.getBoundingClientRect(); const bar = svg.querySelector('.lz-micro-bar, .lz-micro-good')!.getBoundingClientRect(); return [bar.left - whole.left, whole.right - bar.right].map(size => Math.round(size) + 0); }));
     await page.close();
     return boxes;
   };
@@ -121,8 +121,8 @@ test('a hundred rows with four charts each scroll as fast as rows with numbers',
     return spent;
   };
   const [plain, charts] = [await time('?rows=100&plain'), await time('?rows=100')];
-  /* One frame more at the most. */
-  expect(charts).toBeLessThan(plain + 17);
+  /* One frame more at the most. The clock of Safari counts whole milliseconds, so a frame is 17 of them. */
+  expect(charts).toBeLessThanOrEqual(plain + 17);
 });
 
 test('more than ten steps are refused', async () => {
