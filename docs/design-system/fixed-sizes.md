@@ -2,7 +2,7 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 454 sizes in 79 of 97 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 453 sizes in 79 of 97 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
@@ -22,7 +22,7 @@ A media or container query cannot read a token. 768 and 767 pixels part phone an
 | `Core/components/business-charts/business-charts.css` | `@container (max-width: 30rem)` |
 | `Core/components/comparison/comparison.css` | `@media (max-width: 767px)` |
 | `Core/components/content/content.css` | `@container (min-width: 20rem)`<br>`@container (min-width: 32rem)` |
-| `Core/components/event-calendar/event-calendar.css` | `@media screen and (max-width: 767px)`<br>`@container (max-height: 2.5rem)`<br>`@media (min-width: 768px)` |
+| `Core/components/event-calendar/event-calendar.css` | `@media screen and (max-width: 767px)`<br>`@container (height > 2.5rem)`<br>`@media (min-width: 768px)` |
 | `Core/components/feedback/message.css` | `@media (max-width: 767px)` |
 | `Core/components/fields/text/field.css` | `@media (min-width: 768px)`<br>`@media (max-width: 767px)` |
 | `Core/components/file-manager/file-manager.css` | `@container (max-width: 40rem)`<br>`@container (max-width: 26rem)` |
@@ -71,7 +71,7 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-172 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+171 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -98,7 +98,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/color-picker/color-picker.css` | `border: 2px solid var(--lozema-bg-surface)`<br>`outline: 1px solid var(--lozema-text-primary)`<br>`margin-block-start: calc((var(--lozema-space-3) - var(--lozema-space-5)) / 2 - 1px)`<br>`border: 2px solid var(--lozema-text-primary)` |
 | `Core/components/content/content.css` | `border-block-start: 3px solid var(--lozema-info-text)`<br>`border-block-start: 3px solid var(--lozema-success-text)`<br>`border-block-start: 3px solid var(--lozema-warning-text)`<br>`border-block-start: 3px solid var(--lozema-danger-text)`<br>`box-shadow: inset 0 0 0 1px var(--lozema-accent)`<br>`inset-block: calc(var(--lozema-space-8) + 2px) 2px`<br>`border: 2px solid var(--lozema-border-control)`<br>`inset-block: calc(var(--lozema-space-8) + 2px) calc(2px - var(--lozema-space-4))`<br>`inset-inline-start: calc(var(--lozema-space-8) / 2 - 1px)`<br>`border-inline-start: 2px solid var(--lozema-border-default)`<br>`inset-block: calc(var(--lozema-space-8) / 2 - 1px) auto`<br>`border-block-start: 2px solid var(--lozema-border-default)` |
 | `Core/components/diagram/diagram.css` | `border: 2px solid var(--lozema-bg-surface)` |
-| `Core/components/event-calendar/event-calendar.css` | `border-inline-start: 3px solid var(--lozema-border-control)`<br>`gap: 2px`<br>`margin-block-start: 2px`<br>`background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lozema-space-12) - 1px), var(--lozema-border-subtle) calc(var(--lozema-space-12) - 1px) var(--lozema-space-12))`<br>`padding: 1px`<br>`border-block-start: 2px solid var(--lozema-danger-text)` |
+| `Core/components/event-calendar/event-calendar.css` | `border-inline-start: 3px solid var(--lozema-border-control)`<br>`gap: 2px`<br>`margin-block-start: 2px`<br>`background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lozema-space-12) - 1px), var(--lozema-border-subtle) 0 var(--lozema-space-12))`<br>`padding: 1px`<br>`border-block-start: 2px solid var(--lozema-danger-text)` |
 | `Core/components/extras/extras.css` | `outline-offset: 2px`<br>`border: 2px solid transparent` |
 | `Core/components/feedback/status.css` | `inset-block-start: 1px`<br>`inset-inline-end: 1px`<br>`padding-inline: 2px` |
 | `Core/components/fields/choice/check.css` | `border-width: 0 2px 2px 0`<br>`transform: translateY(-1px) rotate(45deg)`<br>`block-size: 2px`<br>`padding: 2px`<br>`box-shadow: 0 0 0 1px var(--lozema-accent)` |
@@ -114,7 +114,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/layout/panels.css` | `border-width: 2px` |
 | `Core/components/planning/planning.css` | `background: repeating-linear-gradient(to right, var(--plan-line) 0 1px, transparent 1px calc(100% / var(--lz-columns))), linear-gradient(to right, var(--plan-rest) var(--lz-min), transparent var(--lz-min) var(--lz-value), var(--plan-rest) var(--lz-value))`<br>`padding-inline-end: 1px`<br>`border-inline-start: 2px solid var(--lozema-danger-text)`<br>`border-inline-start-width: 3px`<br>`gap: 2px`<br>`margin-block: -1px`<br>`inset-inline-start: calc(18rem + 1px)` |
 | `Core/components/reading/reading.css` | `box-shadow: inset 3px 0 0 var(--lozema-accent)` |
-| `Core/components/resource-load/resource-load.css` | `outline: 2px solid`<br>`outline-offset: -2px` |
+| `Core/components/resource-load/resource-load.css` | `outline: 2px solid var(--lozema-danger-text)`<br>`outline-offset: -2px` |
 | `Core/components/rich-text/rich-text.css` | `gap: 2px`<br>`outline-offset: 2px` |
 | `Core/components/shell/page-head.css` | `outline-offset: -2px`<br>`border-block-end: 2px solid transparent`<br>`gap: 2px` |
 | `Core/components/shell/shell.css` | `box-shadow: inset 0 -1px var(--lozema-header-edge)`<br>`gap: 2px`<br>`outline-offset: -2px` |

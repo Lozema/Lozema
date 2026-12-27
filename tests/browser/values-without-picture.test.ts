@@ -17,7 +17,7 @@ const { unseen } = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/library/dist
 /** The levels of the headings that the component writes itself, from the outside in. */
 const levels = (page: Page, name: string) => page.locator('.site-stage').evaluate((box, own) => [...box.querySelectorAll(own)].map(one => Number(one.tagName.slice(1))), { ChartFrame: '.lz-chart-frame :is(h1, h2, h3, h4)', Timeline: '.lz-timeline :is(h1, h2, h3, h4)', EmptyState: '.lz-empty :is(h1, h2, h3, h4)', RecordPanel: ':is(h1, h2)', CalendarCard: '.lz-card :is(h2, h3, h4)', Card: '.lz-card > :is(h2, h3, h4), .lz-card > header :is(h2, h3, h4)', ActivityFeed: ':is(h3, h4)', Accordion: 'summary :is(h2, h3, h4)' }[name]!);
 
-const proofs: Record<string, (page: Page, value: string | number, name: string) => Promise<unknown>> = {
+const proofs: Record<string, (page: Page, value: string | number, name: string, quiet: () => Promise<void>) => Promise<unknown>> = {
   level: async (page, _, name) => (await levels(page, name))[0],
   'PasswordInput.autoComplete': page => page.locator('.site-stage input').getAttribute('autocomplete'),
   /* The minutes between the time of a shift before Alt with the arrow and after it. */
@@ -35,14 +35,14 @@ const proofs: Record<string, (page: Page, value: string | number, name: string) 
     return minuteOf(await said()) - minuteOf(before);
   },
   /* The same for an event in the week. Its keys come a moment after the calendar. */
-  'EventCalendar.step': async page => {
+  'EventCalendar.step': async (page, _value, _name, quiet) => {
     const event = page.locator('.lz-hours button', { hasText: '1042' });
     const minuteOf = async () => {
       const [, hours, minutes] = /(\d\d?):(\d\d)/.exec(await event.evaluate(one => `${one.ariaLabel ?? ''} ${one.textContent}`))!;
       return Number(hours) * 60 + Number(minutes);
     };
     const before = await minuteOf();
-    await page.waitForLoadState('networkidle');
+    await quiet();
     await event.focus();
     await page.keyboard.press('Alt+ArrowDown');
     for (let tries = 0; tries < 40 && (await minuteOf()) === before; tries++) await page.waitForTimeout(50);
@@ -65,8 +65,8 @@ describe.concurrent.each(languages)('%s', language => {
   test.each(unseen.flatMap(({ page, property, values }) => values.map(value => ({ name: page, property, value }))))('$name $property=$value does what it says', async ({ name, property, value }) => {
     const proof = proofs[`${name}.${property}`] ?? proofs[property];
     if (!proof) throw new Error(`${name}.${property} looks the same with every value. Say here what it changes`);
-    const { page, faults } = await stage.open(name, language, { values: { [property]: value } });
-    const found = await proof(page, value, name);
+    const { page, faults, quiet } = await stage.open(name, language, { values: { [property]: value } });
+    const found = await proof(page, value, name, quiet);
     if (found !== value || faults.length) throw new Error(`${name} ${property}=${value}: found ${JSON.stringify(found)} ${faults.join()}`);
     await page.close();
   });

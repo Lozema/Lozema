@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, test } from 'vitest';
 import { engine, launch } from '../lib/browser.mjs';
+import { watchRequests } from '../lib/quiet';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
@@ -24,7 +25,9 @@ afterAll(async () => {
   const open = async (name: string, { scene = '', props = {}, ...options }: Parameters<Browser['newPage']>[0] & { scene?: string; props?: Record<string, unknown> } = {}) => {
     const page = await browser.newPage({ viewport: { width: 900, height: 900 }, reducedMotion: 'reduce', ...options });
     const given = Object.entries(props).map(([key, value]) => `&p.${key}=${encodeURIComponent(JSON.stringify(value))}`).join('');
-    await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}${scene && `&scene=${encodeURIComponent(scene)}`}${given}`, { waitUntil: 'networkidle' });
+    const quiet = watchRequests(page);
+    await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}${scene && `&scene=${encodeURIComponent(scene)}`}${given}`);
+    await quiet();
     await page.locator('[data-stage] > *').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
     return page;

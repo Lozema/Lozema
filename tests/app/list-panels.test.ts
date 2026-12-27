@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { launch } from '../lib/browser.mjs';
-import { LANGUAGES, open, sql, type Person } from './app.ts';
+import { LANGUAGES, open, settled, sql, type Person } from './app.ts';
 import { check } from './check.ts';
 
 /* Columns, cards, export, chosen rows and the menu of a row in the real lists. The look of a list is kept with the account, so these people belong to this file. */
@@ -209,6 +209,8 @@ describe.each(LANGUAGES)('%s', lang => {
     /* The list opens without the style of a table, which it needs only here. */
     const styles = page.locator('head > link[href*="lozema-simple-table.css"]');
     expect(await styles.count()).toBe(0);
+    /* The list draws its rows again when its other parts arrive, and a key pressed at that moment goes to a button that is gone. */
+    await settled(page);
     const toggle = page.getByRole('button', { name: new RegExp(`^${w.products}`) }).first();
     await toggle.press('Enter');
     const table = page.getByRole('group', { name: new RegExp(`^${w.products}`) }).getByRole('table');

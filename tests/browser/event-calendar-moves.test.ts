@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, test } from 'vitest';
 import { engine, launch } from '../lib/browser.mjs';
+import { watchRequests } from '../lib/quiet';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
@@ -22,7 +23,9 @@ afterAll(async () => {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const open = async (scene = 'moving', options: Parameters<Browser['newPage']>[0] = {}) => {
     const page = await browser.newPage({ viewport: { width: 1100, height: 900 }, reducedMotion: 'reduce', ...options });
-    await page.goto(`${server.url}/${lang}/stage/EventCalendar.html#language=${lang}&scene=${encodeURIComponent(scene)}`, { waitUntil: 'networkidle' });
+    const quiet = watchRequests(page);
+    await page.goto(`${server.url}/${lang}/stage/EventCalendar.html#language=${lang}&scene=${encodeURIComponent(scene)}`);
+    await quiet();
     await page.evaluate(() => document.fonts.ready);
     return page;
   };
