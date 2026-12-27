@@ -1,0 +1,21 @@
+/* Made from the records in src/Lozema.Bridge/descriptions by DataDescriptionTests. Do not change it by hand. */
+export interface DescribedData {
+  version: number;
+  key: string;
+  fields: DescribedField[];
+}
+export interface DescribedField {
+  name: string;
+  label: string;
+  kind: 'text' | 'longText' | 'number' | 'yesNo' | 'date' | 'moment' | 'choice' | 'other';
+  hint: string | null;
+  section: string | null;
+  required: boolean;
+  readOnly: boolean;
+  longest: number | null;
+  sortable: boolean;
+  width: number | null;
+  format: string | null;
+  editor: string | null;
+  editorOptions: Record<string, unknown> | null;
+}

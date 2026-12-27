@@ -1,0 +1,172 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Schema;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
+using Lozema.Bridge.Descriptions;
+using Microsoft.Extensions.DependencyInjection;
+using Serenity;
+using Serenity.Abstractions;
+using Serenity.ComponentModel;
+using Serenity.Data;
+using Serenity.Data.Mapping;
+using Serenity.PropertyGrid;
+using Serenity.Reflection;
+using Xunit;
+
+namespace Lozema.Admin.Tests;
+
+/// <summary>CX-50, the trial: what C# defines for the admin framework is given to other pages, with rights and texts.</summary>
+public sealed class DataDescriptionTests(AdminServer server)
+{
+    private const string Open = "Trial:Open";
+    private const string SeeCost = "Trial:SeeCost";
+    private const string ChangePrice = "Trial:ChangePrice";
+
+    [FormScript("Trial.Product", Permission = Open)]
+    private sealed class ProductForm
+    {
+        [Category("Basics"), DisplayText("Name"), Required, MaxLength(80), Hint("As customers read it")]
+        public string? Name { get; set; }
+
+        [DisplayText("Price"), UpdatePermission(ChangePrice)]
+        public decimal? Price { get; set; }
+
+        [DisplayText("Cost"), ReadPermission(SeeCost)]
+        public decimal? Cost { get; set; }
+
+        [Category("More"), DisplayText("Notes"), TextAreaEditor(Rows = 3)]
+        public string? Notes { get; set; }
+    }
+
+    [FormScript("Trial.Open")]
+    private sealed class WithoutRight
+    {
+        public string? Name { get; set; }
+    }
+
+    private sealed class Rights(params string[] own) : IPermissionService
+    {
+        public bool HasPermission(string permission) => own.Contains(permission, StringComparer.Ordinal);
+    }
+
+    private sealed class TrialTypes(ITypeSource real) : ITypeSource
+    {
+        public IEnumerable<Type> GetTypes() => [.. real.GetTypes(), typeof(ProductForm), typeof(WithoutRight)];
+        public IEnumerable<Type> GetTypesWithInterface(Type type) => real.GetTypesWithInterface(type);
+        public IEnumerable<Type> GetTypesWithAttribute(Type type) => GetTypes().Where(one => one.GetCustomAttribute(type) is not null);
+        public IEnumerable<Attribute> GetAssemblyAttributes(Type type) => real.GetAssemblyAttributes(type);
+    }
+
+    /// <summary>An application collects the words of its classes when it starts. These classes are not of one, so their words stand here.</summary>
+    private sealed class Words(ITextLocalizer real) : ITextLocalizer
+    {
+        private static readonly Dictionary<string, string> Own = new(StringComparer.Ordinal)
+        {
+            ["Forms.Trial.Product.Name"] = "Name of the product", ["Forms.Trial.Product.Name_Hint"] = "As customers read it", ["Forms.Trial.Product.Categories.Basics"] = "Basics",
+        };
+
+        public string? TryGet(string key) => Own.GetValueOrDefault(key) ?? real.TryGet(key);
+    }
+
+    private DataDescriptions For(params string[] rights) => new(
+        new TrialTypes(server.Services.GetRequiredService<ITypeSource>()), server.Services.GetRequiredService<IPropertyItemProvider>(),
+        new Rights(rights), new Words(server.Services.GetRequiredService<ITextLocalizer>()));
+
+    [Fact]
+    public void A_form_gives_its_fields_with_names_sections_and_limits()
+    {
+        var form = For(Open, SeeCost, ChangePrice).Form("Trial.Product")!;
+        Assert.Equal(["Name", "Price", "Cost", "Notes"], form.Fields.Select(field => field.Name));
+        var name = form.Fields[0];
+        Assert.Equal(("Name of the product", FieldKind.Text, "Basics", "As customers read it", 80, true, false), (name.Label, name.Kind, name.Section, name.Hint, name.Longest, name.Required, name.ReadOnly));
+        /* A field without words shows its name and never the key of the missing text. */
+        Assert.Equal("Notes", form.Fields[3].Label);
+        Assert.Equal([FieldKind.Text, FieldKind.Number, FieldKind.Number, FieldKind.LongText], form.Fields.Select(field => field.Kind));
+    }
+
+    [Fact]
+    public void A_field_that_may_not_be_read_is_absent_and_one_that_may_not_be_changed_is_read_only()
+    {
+        var form = For(Open).Form("Trial.Product")!;
+        Assert.DoesNotContain(form.Fields, field => field.Name == "Cost");
+        Assert.DoesNotContain("Cost", JsonSerializer.Serialize(form), StringComparison.Ordinal);
+        Assert.True(form.Fields.Single(field => field.Name == "Price").ReadOnly);
+        Assert.False(form.Fields.Single(field => field.Name == "Name").ReadOnly);
+    }
+
+    [Fact]
+    public void Who_may_not_open_it_learns_as_little_as_about_one_that_is_not_there()
+    {
+        Assert.Null(For().Form("Trial.Product"));
+        Assert.Null(For(Open).Form("Trial.Missing"));
+        Assert.Null(For(Open).Form("Trial.Open"));
+    }
+
+    [Fact]
+    public void The_form_and_the_list_of_the_application_come_without_a_second_description()
+    {
+        var all = For(Texts.TextPermissions.Translate);
+        Assert.Equal(["Key", "Arabic", "English"], all.Form("Texts.Text")!.Fields.Select(field => field.Name));
+        Assert.Equal(FieldKind.LongText, all.Form("Texts.Text")!.Fields[1].Kind);
+        var before = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
+            Assert.Equal("مفتاح النص", all.Form("Texts.Text")!.Fields[0].Label);
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
+            Assert.DoesNotContain("مفتاح", all.Form("Texts.Text")!.Fields[0].Label, StringComparison.Ordinal);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+        var list = all.List("Texts.Text")!;
+        Assert.Equal(270, list.Fields[0].Width);
+        Assert.False(list.Fields.Single(field => field.Name == "State").Sortable);
+    }
+
+    /// <summary>The types of the page are written from the records of C#. Write them again with LOZEMA_WRITE_TYPES=1.</summary>
+    [Fact]
+    public async Task The_types_for_the_page_are_those_of_the_server()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(folder!.FullName, "pnpm-lock.yaml"))) folder = folder.Parent;
+        var file = Path.Combine(folder.FullName, "src/Lozema.React/description/types.ts");
+        var wanted = TypesOf(typeof(DescribedData), typeof(DescribedField));
+        if (Environment.GetEnvironmentVariable("LOZEMA_WRITE_TYPES") == "1")
+            await File.WriteAllTextAsync(file, wanted, TestContext.Current.CancellationToken);
+        Assert.Equal(wanted, await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken));
+    }
+
+    private static string TypesOf(params Type[] types)
+    {
+        var text = new StringBuilder("/* Made from the records in src/Lozema.Bridge/descriptions by DataDescriptionTests. Do not change it by hand. */\n");
+        var web = new JsonSerializerOptions(JsonSerializerDefaults.Web) { RespectNullableAnnotations = true, NumberHandling = JsonNumberHandling.Strict, TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
+        foreach (var type in types)
+        {
+            text.Append("export interface ").Append(type.Name).Append(" {\n");
+            foreach (var (name, one) in web.GetJsonSchemaAsNode(type)["properties"]!.AsObject())
+                text.Append("  ").Append(name).Append(": ").Append(TypeOf(one!, types)).Append(";\n");
+            text.Append("}\n");
+        }
+        return text.ToString();
+    }
+
+    private static string TypeOf(JsonNode node, Type[] types)
+    {
+        if (node["enum"] is JsonArray names) return string.Join(" | ", names.Select(name => $"'{(string)name!}'"));
+        var kinds = node["type"] is JsonArray several ? [.. several.Select(one => (string)one!)] : new[] { (string)node["type"]! };
+        return string.Join(" | ", kinds.Select(kind => kind switch
+        {
+            "integer" or "number" => "number",
+            "array" => $"{types.Single(type => type != typeof(DescribedData)).Name}[]",
+            "object" => "Record<string, unknown>",
+            _ => kind,
+        }).Distinct());
+    }
+}
