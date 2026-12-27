@@ -89,7 +89,7 @@ export const shifted = (taking: Taking, minutes: number, part: 'all' | 'start' |
 };
 
 /** Moments for the server. A time that the clocks skip in spring is an hour later. */
-export const momentsOf = ({ day, from, to }: Taking, zone: string): { start: string; end: string } => {
+export const momentsOf = ({ day, from, to }: Pick<Taking, 'day' | 'from' | 'to'>, zone: string): { start: string; end: string } => {
   const at = (minutes: number): string => {
     const date = addDays(day, Math.floor(minutes / FULL_DAY));
     const rest = ((minutes % FULL_DAY) + FULL_DAY) % FULL_DAY;

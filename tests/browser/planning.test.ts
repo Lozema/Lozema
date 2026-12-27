@@ -190,6 +190,8 @@ afterAll(async () => {
     const copy = box.getByRole('button', { name: t('نسخ الموعد', 'Copy the event') });
     await copy.waitFor();
     within(await box.getByRole('button', { name: t('يوم أبعد', 'One day later') }).count()).toBe(0);
+    /* It goes on into a second day. */
+    await box.getByText(t('23 ديسمبر 2026 – 24 ديسمبر 2026', '23 December 2026 – 24 December 2026')).waitFor();
     const isAt = () => copy.evaluate(element => element === document.activeElement);
     for (let at = 0; at < 8 && !(await isAt()); at++) await page.keyboard.press('Tab');
     within(await isAt()).toBe(true);

@@ -2,7 +2,7 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 453 sizes in 78 of 96 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 452 sizes in 78 of 96 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
@@ -71,7 +71,7 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-173 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+171 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -214,7 +214,7 @@ The nodes of a diagram stand on lines that are worked out in the same pixels, `W
 
 From here on a column moves to the next line, a list scrolls, or a menu stops growing. It depends on what stands inside, not on the theme, and is in rem, so it grows with the letters.
 
-137 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 26rem, 28rem, 32rem, 36rem, 38rem, 40rem, 44rem.
+138 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 26rem, 28rem, 32rem, 36rem, 38rem, 40rem, 44rem.
 
 | Style sheet | What |
 | --- | --- |
@@ -234,7 +234,7 @@ From here on a column moves to the next line, a list scrolls, or a menu stops gr
 | `Core/components/content/content.css` | `min-inline-size: 8rem`<br>`flex: 1 1 9rem`<br>`grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr))` |
 | `Core/components/diagram/diagram.css` | `max-inline-size: 14rem` |
 | `Core/components/document-viewer/document-viewer.css` | `block-size: var(--lz-height, min(80vh, 44rem))`<br>`flex: 1 1 8rem`<br>`inline-size: 10rem` |
-| `Core/components/event-calendar/event-calendar.css` | `flex: 1 1 12rem`<br>`min-inline-size: 12rem`<br>`max-inline-size: 20rem`<br>`block-size: 7.5rem`<br>`max-block-size: 38rem`<br>`grid-template-columns: auto repeat(7, minmax(8rem, 1fr))`<br>`grid-template-columns: 14rem minmax(0, 1fr)` |
+| `Core/components/event-calendar/event-calendar.css` | `flex: 1 1 12rem`<br>`min-inline-size: 12rem`<br>`max-inline-size: 20rem`<br>`block-size: 7.5rem`<br>`max-block-size: 38rem`<br>`min-inline-size: max(8rem, var(--lz-columns, 1) * 5rem)`<br>`grid-template-columns: 14rem minmax(0, 1fr)` |
 | `Core/components/extras/extras.css` | `max-inline-size: 36rem`<br>`max-inline-size: 40rem`<br>`max-block-size: 20rem` |
 | `Core/components/fields/choice/check.css` | `grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr))` |
 | `Core/components/fields/choice/combo.css` | `flex: 1 1 5rem`<br>`max-block-size: min(20rem, 100dvh - 2 * var(--lozema-space-2))` |

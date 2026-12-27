@@ -12,6 +12,8 @@ export interface CalendarEvent {
   detail?: string | undefined;
   /** The page of the record. */
   href?: string | undefined;
+  /** It cannot be moved. */
+  fixed?: boolean | undefined;
 }
 export type CalendarView = 'month' | 'week' | 'day' | 'agenda';
 export interface Period {

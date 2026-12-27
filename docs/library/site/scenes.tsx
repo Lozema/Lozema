@@ -421,6 +421,29 @@ export const TimePickerClocks: Sample = ({ t }) => {
   );
 };
 
+export const EventCalendarMoves: Sample = ({ t }) => {
+  const [view, setView] = useState<Events.CalendarView>('week');
+  const [date, setDate] = useState('2026-12-22');
+  const [events, setEvents] = useState<readonly Events.CalendarEvent[]>([
+    { id: 'call', title: t('مكالمة المورد', 'Call the supplier'), start: '2026-12-22T07:00:00Z', end: '2026-12-22T08:00:00Z', tone: 'info' },
+    { id: 'offer', title: t('مراجعة العرض', 'Review the offer'), start: '2026-12-22T07:30:00Z', end: '2026-12-22T09:00:00Z', tone: 'success' },
+    { id: 'team', title: t('اجتماع الفريق', 'Team meeting'), start: '2026-12-23T08:00:00Z', end: '2026-12-23T09:00:00Z', fixed: true },
+    { id: 'count', title: t('جرد المخزن', 'Count the stock'), start: '2026-12-21', tone: 'warning' },
+  ]);
+  return (
+    <Events.EventCalendar
+      label={t('أسبوع سارة', 'The week of Sara')}
+      events={events}
+      view={view}
+      onViewChange={setView}
+      date={date}
+      onDateChange={setDate}
+      onChange={({ event, start, end }) => setEvents(events.map(one => (one.id === event.id ? { ...one, start, end } : one)))}
+      onAdd={place => setEvents([...events, { id: `new-${events.length}`, title: t('موعد جديد', 'New event'), ...place }])}
+    />
+  );
+};
+
 export const EventCalendarEmpty: Sample = ({ t }) => {
   const [date, setDate] = useState('2026-12-22');
   return <Events.EventCalendar label={t('التسليم', 'Deliveries')} events={[]} view="agenda" onViewChange={nothing} date={date} onDateChange={setDate} />;

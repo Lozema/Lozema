@@ -63,6 +63,21 @@
   min-inline-size: 12rem;
   max-inline-size: 20rem;
 }
+/* Where it would go when it is let go, and its place until then. */
+.lz-event-wish {
+  border: var(--lozema-border-width) dashed var(--lozema-accent);
+  background: var(--lozema-bg-selected);
+  pointer-events: none;
+}
+.lz-events [data-taken] {
+  opacity: 0.4;
+}
+.lz-hours [data-end] {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: var(--lozema-space-2);
+  cursor: ns-resize;
+}
 
 .lz-month-day {
   display: inline-flex;
@@ -74,8 +89,6 @@
   border: 0;
   border-radius: var(--lozema-radius-sm);
   background: none;
-  color: inherit;
-  font: inherit;
   font-weight: var(--lozema-body-strong-weight);
   cursor: pointer;
 }
@@ -85,6 +98,13 @@
 .lz-month-day[aria-current="date"] {
   background: var(--lozema-action-bg);
   color: var(--lozema-text-on-action);
+}
+
+/* The events of one day below each other. */
+.lz-events :is(td, header, .lz-agenda > li) > ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
 }
 
 /* The frame of the month, of the hours and of the list. */
@@ -118,9 +138,6 @@
   block-size: 7.5rem;
 }
 .lz-month td > ul {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
   margin-block-start: 2px;
 }
 .lz-month-out {
@@ -140,7 +157,7 @@
     padding-inline: 0;
     text-align: center;
   }
-  .lz-month td > ul {
+  .lz-events .lz-month td > ul {
     display: none;
   }
   .lz-month-day {
@@ -175,12 +192,9 @@
 /* As wide as its days. In Safari the names of the hours stay in view only inside such a box, when the page runs from right to left. */
 .lz-hours > div {
   display: grid;
-  grid-template-columns: auto repeat(7, minmax(8rem, 1fr));
-  grid-template-rows: auto auto;
+  grid-template-columns: auto;
+  grid-auto-columns: 1fr;
   min-inline-size: min-content;
-}
-.lz-hours-one > div {
-  grid-template-columns: auto minmax(0, 1fr);
 }
 .lz-hours > div > section,
 .lz-hours-names {
@@ -211,12 +225,8 @@
 }
 .lz-hours > div > section {
   grid-template-columns: minmax(0, 1fr);
+  min-inline-size: max(8rem, var(--lz-columns, 1) * 5rem);
   border-inline-start: var(--lozema-line) var(--lozema-border-subtle);
-}
-.lz-hours > div > section > header > ul {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
 }
 .lz-hours > div > section > ol {
   position: relative;
@@ -266,11 +276,6 @@
 }
 .lz-agenda > li > .lz-month-day {
   justify-self: start;
-}
-.lz-agenda > li > ul {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
 }
 @media (min-width: 768px) {
   .lz-agenda > li {

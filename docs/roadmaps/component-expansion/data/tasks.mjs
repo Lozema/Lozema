@@ -258,7 +258,8 @@ export const tasks = [
     accept: ['An event is copied by mouse and by keyboard', 'Hours of each row show as closed time', '50 rows with 1,000 events in a month scroll without a stop'],
   }),
   task('CX-43', 'SinglePlanningCalendar', '1.3', 'P2', '5', {
-    depends: ['CX-42'], files: ['src/Lozema.React/event-calendar/EventCalendar.tsx', 'src/Lozema.React/planning/pull.ts'],
+    depends: ['CX-42'], files: ['src/Lozema.React/event-calendar/EventCalendar.tsx', 'src/Lozema.React/event-calendar/EventMoves.tsx', 'src/Lozema.React/event-calendar/pullHours.ts', 'src/Lozema.React/event-calendar/moves.ts', 'src/Lozema.React/planning/pull.ts'],
+    state: 'built', evidence: ['`tests/browser/event-calendar-moves.test.ts`: pulling, stretching, making, whole days that take hours, keys, a finger, and a calendar that is only read', '`src/Lozema.React/event-calendar/moves.test.ts`: the new times'],
     have: 'EventCalendar shows month, week, day and agenda.', missing: 'Moving, stretching and making events in the week of one person.',
     solution: 'Give EventCalendar the pulling of Scheduler through an optional `onChange`.',
     accept: ['Without `onChange` it is as before', 'Events that overlap stay readable', 'Events of a whole day can become events with hours'],

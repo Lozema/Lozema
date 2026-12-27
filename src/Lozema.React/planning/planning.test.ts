@@ -31,7 +31,7 @@ test('moving keeps the length, stretching never turns it around', () => {
 
 test('a time that the clocks skip becomes the next one there is', () => {
   /* In Berlin the clocks go from 2 to 3 on 28 March 2027. */
-  expect(momentsOf({ key: '', event: event(), day: '2027-03-28', from: 150, to: 240, row: 'one' }, 'Europe/Berlin').start).toBe('2027-03-28T03:30:00+02:00');
+  expect(momentsOf({ day: '2027-03-28', from: 150, to: 240 }, 'Europe/Berlin').start).toBe('2027-03-28T03:30:00+02:00');
 });
 
 test('events at the same time take one lane each, and a lane is used again', () => {

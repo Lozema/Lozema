@@ -683,14 +683,14 @@
 - **Solution:** Give EventCalendar the pulling of Scheduler through an optional `onChange`.
 - **Release:** 1.3. **Priority:** P2
 - **Depends on:** [CX-42](IMPLEMENTATION-TASKS.md#cx-42)
-- **Where:** `src/Lozema.React/event-calendar/EventCalendar.tsx`, `src/Lozema.React/planning/pull.ts`
+- **Where:** `src/Lozema.React/event-calendar/EventCalendar.tsx`, `src/Lozema.React/event-calendar/EventMoves.tsx`, `src/Lozema.React/event-calendar/pullHours.ts`, `src/Lozema.React/event-calendar/moves.ts`, `src/Lozema.React/planning/pull.ts`
 - **Elements:** Single Planning Calendar
 - **Accepted when:**
   - Without `onChange` it is as before
   - Events that overlap stay readable
   - Events of a whole day can become events with hours
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/event-calendar-moves.test.ts`: pulling, stretching, making, whole days that take hours, keys, a finger, and a calendar that is only read; `src/Lozema.React/event-calendar/moves.test.ts`: the new times
 
 <a id="cx-44"></a>
 

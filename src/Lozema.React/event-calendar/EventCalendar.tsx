@@ -1,9 +1,14 @@
 /** @jsxImportSource react */
 import { addDays, arrowStep, formatClock, formatCount, formatLongDate, formatNumber, fromMoment, isRtl, minutesOf, monthWeeks, timeOf } from '@lozema/core';
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { lazy, Suspense, use, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { Button, EmptyState, IconButton, PopoverButton, SegmentedControl, Spinner, useDateSettings, useReader } from '../index';
-import { partsOf, periodOf, placed, step, type CalendarEvent, type CalendarView, type DayPart, type Period } from './events';
+import { partsOf, periodOf, placed, step, type CalendarEvent, type CalendarView, type DayPart, type Period, type Placed } from './events';
+import type { CalendarPlace } from './moves';
+import { loadMoves, MovingContext, type CalendarChange, type Moving } from './moving';
 import { eventCount, useWords } from './words';
+
+const EventMoves = lazy(async () => ({ default: (await loadMoves()).EventMoves }));
+const Mover = lazy(async () => ({ default: (await loadMoves()).Mover }));
 
 export interface EventCalendarProps {
   /** What the calendar shows: "Deliveries". */
@@ -17,6 +22,12 @@ export interface EventCalendarProps {
   onDateChange: (date: string) => void;
   /** Runs at the start and when other days are shown, to load their events. */
   onPeriod?: ((period: Period) => void) | undefined;
+  /** An event was given another time: pulled or stretched in a week or a day, or moved with keys and buttons. Give it back at its new time, or leave it where it was. Without it the calendar is only read. */
+  onChange?: ((change: CalendarChange) => void) | undefined;
+  /** Somebody wants a new event there: a whole day, or hours that were pulled or pressed in a week or a day. */
+  onAdd?: ((place: CalendarPlace) => void) | undefined;
+  /** The minutes of one step when an event is moved. */
+  step?: 5 | 10 | 15 | 30 | 60 | undefined;
   /** The events are on their way. */
   busy?: boolean | undefined;
 }
@@ -41,6 +52,7 @@ function EventButton({ part, titleFirst = false }: { part: DayPart; titleFirst?:
   const words = useWords();
   const reader = useReader();
   const clock = useClock();
+  const moving = use(MovingContext);
   const { event, day, from, first, last } = part;
   const at = (time: string) => clock(minutesOf(time));
   const isOneDay = first.date === last.date;
@@ -55,6 +67,7 @@ function EventButton({ part, titleFirst = false }: { part: DayPart; titleFirst?:
         {isOneDay ? <p><bdi className="lz-num">{hours}</bdi></p> : null}
         {event.detail ? <p><bdi>{event.detail}</bdi></p> : null}
         {event.href ? <p><a href={event.href}>{words.open}</a></p> : null}
+        {moving?.onChange && !event.fixed ? <Suspense><EventMoves event={event} moving={moving} /></Suspense> : null}
       </div>
     </PopoverButton>
   );
@@ -119,7 +132,7 @@ function Month({ id, date, today, parts, onDay, onDate }: ViewProps & { onDate: 
                   </button>
                   {list.length ? (
                     <ul>
-                      {shown.map(part => <li key={part.event.id}><EventButton part={part} /></li>)}
+                      {shown.map(part => <li key={part.event.id} data-event={part.event.id}><EventButton part={part} /></li>)}
                       {shown.length < list.length ? <li><Button variant="quiet" size="sm" onClick={() => onDay(day)}>{words.more.replace('#', formatNumber(list.length - shown.length, reader))}</Button></li> : null}
                     </ul>
                   ) : null}
@@ -133,12 +146,15 @@ function Month({ id, date, today, parts, onDay, onDate }: ViewProps & { onDate: 
   );
 }
 
+const placeOf = (part: Placed): CSSProperties => ({ '--lz-min': `${part.from / 14.4}%`, '--lz-height': `${(part.to - part.from) / 14.4}%`, '--lz-width': `${100 / part.lanes}%`, '--lz-value': `${(100 * part.lane) / part.lanes}%` });
+
 /** The days side by side with their hours. One day is the same with one column. */
 function Hours({ id, date, today, minute, parts, onDay }: ViewProps) {
   const words = useWords();
   const reader = useReader();
   const say = useSay();
   const clock = useClock();
+  const moving = use(MovingContext);
   const box = useRef<HTMLElement>(null);
   const days = [...parts.keys()];
   /* Opens at the first event, or at the start of a working day, not at midnight. */
@@ -168,7 +184,7 @@ function Hours({ id, date, today, minute, parts, onDay }: ViewProps) {
   const hasWhole = [...parts.values()].flat().some(part => part.from === undefined);
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a part that scrolls must be reached without a mouse
-    <section ref={box} className={`lz-hours${days.length === 1 ? ' lz-hours-one' : ''}`} aria-labelledby={id} tabIndex={0}>
+    <section ref={box} className="lz-hours" aria-labelledby={id} tabIndex={0}>
       <div>
         <div className="lz-hours-names" aria-hidden="true">
           <div className="lz-hours-corner">{hasWhole ? <span className="lz-hours-whole">{words.allDay}</span> : null}</div>
@@ -177,19 +193,22 @@ function Hours({ id, date, today, minute, parts, onDay }: ViewProps) {
         {days.map(day => {
           const list = parts.get(day) ?? [];
           const whole = list.filter(part => part.from === undefined);
+          const lanes = placed(list);
           return (
-            <section key={day} aria-labelledby={`${id}-${day}`}>
+            <section key={day} data-day={day} aria-labelledby={`${id}-${day}`} style={moving ? { '--lz-columns': Math.max(1, ...lanes.map(part => part.lanes)) } : undefined}>
               <header>
                 <button type="button" className="lz-month-day" id={`${id}-${day}`} aria-current={day === today ? 'date' : undefined} onClick={() => onDay(day)}>
                   {`${say(day, { weekday: 'long' })} `}<bdi className="lz-num">{formatNumber(Number(day.slice(8)), reader)}</bdi>
                   <span className="lz-sr">{` ${formatCount(list.length, eventCount, reader)}`}</span>
                 </button>
-                {whole.length ? <ul>{whole.map(part => <li key={part.event.id}><EventButton part={part} /></li>)}</ul> : null}
+                {moving?.onAdd ? <IconButton icon="plus" size="sm" label={`${words.fresh}: ${say(day, { weekday: 'long' })}`} onClick={() => moving.onAdd?.({ start: day })} /> : null}
+                {whole.length ? <ul>{whole.map(part => <li key={part.event.id} data-event={part.event.id}><EventButton part={part} /></li>)}</ul> : null}
               </header>
               <ol className={day === today ? 'lz-hours-today' : undefined} style={day === today ? { '--lz-value': `${minute / 14.4}%` } : undefined}>
-                {placed(list).map(part => (
-                  <li key={part.event.id} style={{ '--lz-min': `${part.from / 14.4}%`, '--lz-height': `${(part.to - part.from) / 14.4}%`, '--lz-width': `${100 / part.lanes}%`, '--lz-value': `${(100 * part.lane) / part.lanes}%` }}>
+                {lanes.map(part => (
+                  <li key={part.event.id} data-event={part.event.id} style={placeOf(part)}>
                     <EventButton part={part} titleFirst />
+                    {moving?.onChange && !part.event.fixed && part.day === part.last.date ? <span data-end="end" /> : null}
                   </li>
                 ))}
               </ol>
@@ -212,7 +231,7 @@ function Agenda({ id, today, parts, onDay }: ViewProps) {
       {days.map(([day, list]) => (
         <li key={day}>
           <button type="button" className="lz-month-day" aria-current={day === today ? 'date' : undefined} onClick={() => onDay(day)}>{`${say(day, { weekday: 'long' })} ${formatLongDate(day, reader)}`}</button>
-          <ul>{list.map(part => <li key={part.event.id}><EventButton part={part} /></li>)}</ul>
+          <ul>{list.map(part => <li key={part.event.id} data-event={part.event.id}><EventButton part={part} /></li>)}</ul>
         </li>
       ))}
     </ol>
@@ -220,7 +239,7 @@ function Agenda({ id, today, parts, onDay }: ViewProps) {
 }
 
 /** Records by their date: a month, a week, a day or a list. Times are those of the zone of the page. */
-export function EventCalendar({ label, events, view, onViewChange, date, onDateChange, onPeriod, busy = false }: EventCalendarProps): ReactNode {
+export function EventCalendar({ label, events, view, onViewChange, date, onDateChange, onPeriod, onChange, onAdd, step: minutes = 15, busy = false }: EventCalendarProps): ReactNode {
   const words = useWords();
   const reader = useReader();
   const say = useSay();
@@ -241,6 +260,9 @@ export function EventCalendar({ label, events, view, onViewChange, date, onDateC
   const parts = partsOf(events, period, zone);
   const count = new Set([...parts.values()].flat().map(part => part.event.id)).size;
   const title = view === 'day' ? `${say(date, { weekday: 'long' })} ${formatLongDate(date, reader)}` : view === 'week' ? `${say(from, { day: 'numeric', month: 'long' })} – ${say(to, { day: 'numeric', month: 'long', year: 'numeric' })}` : say(date, { month: 'long', year: 'numeric' });
+  const box = useRef<HTMLElement>(null);
+  const movedRef = useRef<string>(null);
+  const moving: Moving | null = onChange || onAdd ? { zone, step: minutes, onChange, onAdd, movedRef } : null;
   const shared: ViewProps = {
     id: `${id}-title`, date, today, parts,
     minute: Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)),
@@ -250,7 +272,7 @@ export function EventCalendar({ label, events, view, onViewChange, date, onDateC
     },
   };
   return (
-    <section className="lz-events" aria-label={label} aria-busy={busy || undefined}>
+    <section ref={box} className="lz-events" aria-label={label} aria-busy={busy || undefined}>
       <div className="lz-events-head">
         <IconButton icon="back" label={words.earlier} onClick={() => onDateChange(step(view, date, -1))} />
         <Button size="sm" onClick={() => onDateChange(today)}>{words.today}</Button>
@@ -259,7 +281,8 @@ export function EventCalendar({ label, events, view, onViewChange, date, onDateC
         {busy ? <Spinner /> : null}
         <SegmentedControl label={words.view} value={view} onChange={onViewChange} items={VIEWS.map(value => ({ value, text: words[value] }))} />
       </div>
-      {view === 'month' ? <Month {...shared} onDate={onDateChange} /> : view === 'agenda' ? <Agenda {...shared} /> : <Hours {...shared} />}
+      <MovingContext value={moving}>{view === 'month' ? <Month {...shared} onDate={onDateChange} /> : view === 'agenda' ? <Agenda {...shared} /> : <Hours {...shared} />}</MovingContext>
+      {moving ? <Suspense><Mover box={box} moving={moving} events={events} view={view} partsOf={some => partsOf(some, period, zone)} placed={placed} /></Suspense> : null}
       <output className="lz-sr">{busy ? '' : formatCount(count, eventCount, reader)}</output>
     </section>
   );

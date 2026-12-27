@@ -3,7 +3,7 @@ import { addDays, formatLongDate } from '@lozema/core';
 import { useState, type ReactNode } from 'react';
 import { Button, DatePicker, Field, Select, useReader } from '../index';
 import { useDetailsWords } from './detailsWords';
-import type { SchedulerRow, Taking } from './hours';
+import { FULL_DAY, type SchedulerRow, type Taking } from './hours';
 
 interface EventDetailsProps {
   one: Taking;
@@ -46,9 +46,10 @@ export function EventDetails({ one, rows, isDay, span, onMove, onRow, onCopy }: 
   const words = useDetailsWords();
   const reader = useReader();
   const { event } = one;
+  const lastDay = addDays(one.day, Math.max(1, Math.ceil(one.to / FULL_DAY)) - 1);
   return (
     <div className="lz-plan-more">
-      <p>{formatLongDate(one.day, reader)} <bdi className="lz-num">{span}</bdi></p>
+      <p>{formatLongDate(one.day, reader)}{lastDay > one.day ? ` – ${formatLongDate(lastDay, reader)}` : ''} <bdi className="lz-num">{span}</bdi></p>
       {event.detail ? <p><bdi>{event.detail}</bdi></p> : null}
       {event.href ? <p><a href={event.href}>{words.open}</a></p> : null}
       {onMove ? (

@@ -118,6 +118,7 @@ export const states = {
     ['view=week', '.lz-seg > :nth-child(2):has(:checked)', { name: ['أسبوع', 'Week'], draw: 'EventCalendar', act: [press('.lz-seg > :nth-child(2)')] }],
     ['view=day', '.lz-seg > :nth-child(3):has(:checked)', { name: ['يوم', 'Day'], draw: 'EventCalendar', act: [press('.lz-seg > :nth-child(3)')] }],
     ['view=agenda', '.lz-seg > :nth-child(4):has(:checked)', { name: ['قائمة', 'Agenda'], draw: 'EventCalendar', act: [press('.lz-seg > :nth-child(4)')] }],
+    ['moving', '.lz-hours [data-end]', { name: ['تُنقل المواعيد وتُمد', 'Events are moved and stretched'], draw: 'EventCalendarMoves' }],
   ],
   /* ---------- forms and filters ---------- */
   FormSection: [['collapsed', 'details:not([open])', { draw: 'FormSectionClosed' }]],
