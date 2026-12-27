@@ -92,7 +92,9 @@ describe.concurrent.each(['ar', 'en'] as const)('in %s', lang => {
   test('the search asks once, says that nothing was found, and clears with the focus in the field', async ({ expect: own }) => {
     const page = await open(lang);
     const field = page.locator('.lz-find input');
-    await field.pressSequentially('nothing');
+    /* Seven letters without a pause between them, however busy the computer is. */
+    await field.focus();
+    await page.evaluate(() => { for (const letter of 'nothing') document.execCommand('insertText', false, letter); });
     await page.getByRole('heading', { name: w.none }).waitFor();
     own(await asked(page)).toEqual([{ search: 'nothing', kinds: [], period: null }]);
     own(await page.getByText(w.nothing).count()).toBe(0);

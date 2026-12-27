@@ -89,7 +89,8 @@ describe.each(['ar', 'en'] as const)('%s', lang => {
   test('one amount is copied as a plain number, several as they are read', async () => {
     const page = await open(lang);
     const copied = async (part: string) => {
-      await page.locator(part).first().evaluate(one => getSelection()!.selectAllChildren(one));
+      /* Firefox copies from the field for as long as that has the focus. */
+      await page.locator(part).first().evaluate(one => { (document.activeElement as HTMLElement).blur(); getSelection()!.selectAllChildren(one); });
       await page.keyboard.press('ControlOrMeta+c');
       await page.locator('textarea').fill('');
       await page.locator('textarea').focus();
