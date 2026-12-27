@@ -222,7 +222,7 @@
 - **Solution:** `ShellNotice` gets optional `group`, `priority` and `actions`. An action names a command of the server, never an address. The approvals that exist are the first user. The panel becomes a file that is loaded when the bell is pressed, because the core is at its size limit.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** [CX-01](IMPLEMENTATION-TASKS.md#cx-01)
-- **Where:** `src/Lozema.React/shell/AppShell.tsx`, `src/Lozema.Core/components/shell/shell.ts`, `examples/Lozema.Admin/Modules/Notices`, `examples/Lozema.Admin/Modules/Approvals`
+- **Where:** `src/Lozema.React/shell/AppShell.tsx`, `src/Lozema.React/notice-list/NoticeList.tsx`, `src/Lozema.Core/components/notice-list/notice-list.css`, `examples/Lozema.Admin/Modules/Notices`, `examples/Lozema.Admin/Modules/Approvals`
 - **Elements:** Notifications
 - **Accepted when:**
   - An approval from the bell runs the same check of rights, state and second person as its page
@@ -231,8 +231,8 @@
   - Groups open and close, and their unread number is right
   - Important ones come first without hiding the time
   - Old notices without the new fields look as before
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/notice-list.test.ts`: groups and their numbers, importance, one decision for two presses, a reason, a refusal, somebody who was faster, notices without the new fields, a phone; `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`: the bell decides with every check of the page
 
 <a id="cx-12"></a>
 

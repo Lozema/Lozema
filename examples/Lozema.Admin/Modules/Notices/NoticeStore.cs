@@ -9,7 +9,10 @@ using Lozema.AspNetCore.Culture;
 namespace Lozema.Admin.Notices;
 
 /// <summary>One notice as a person reads it.</summary>
-public sealed record Notice(long Id, string Icon, string Text, string? Address, DateTime Time, bool IsNew);
+public sealed record Notice(long Id, NoticeKind Kind, string Text, string? Address, DateTime Time, bool IsNew, string? Subject, int? SubjectId)
+{
+    public string Icon => Kind.Icon;
+}
 
 /// <summary>What a person chose for one kind.</summary>
 public sealed record NoticeChoice(NoticeKind Kind, bool InApp, bool ByEmail);
@@ -106,30 +109,53 @@ public sealed class NoticeStore(ISqlConnections connections, IPermissionService 
     /// <param name="before">Only notices older than the one with this id.</param>
     public IReadOnlyList<Notice> Read(ClaimsPrincipal person, int count, long? before = null)
     {
-        var kinds = KindsOf();
         using var connection = connections.NewFor<UserRow>();
+        return Read(connection, person, KindsOf(), count, before);
+    }
+
+    /// <summary>The newest of each group, so that many of one kind do not hide the others.</summary>
+    public IReadOnlyList<Notice> ReadGroups(IDbConnection connection, ClaimsPrincipal person, int countInGroup) =>
+        [.. KindsOf().Values.GroupBy(kind => kind.Group).SelectMany(group => Read(connection, person, group.ToDictionary(kind => kind.Key), countInGroup)).OrderByDescending(notice => notice.Id)];
+
+    /// <summary>One notice of this person, or null when it is gone or closed to them.</summary>
+    public Notice? Find(IDbConnection connection, ClaimsPrincipal person, long id) => Read(connection, person, KindsOf(), 1, id + 1).FirstOrDefault(notice => notice.Id == id);
+
+    private IReadOnlyList<Notice> Read(IDbConnection connection, ClaimsPrincipal person, Dictionary<string, NoticeKind> kinds, int count, long? before = null)
+    {
         return [.. connection.Query<Stored>($"""
             SELECT * FROM (
-                SELECT n."NoticeId", n."Kind", n."Values"::text AS "Values", n."Address", n."CreatedDate", n."ReadDate", n."Subject", {NameFor(connection, IdOf(person))} AS "Name" FROM "Notices" n
+                SELECT n."NoticeId", n."Kind", n."Values"::text AS "Values", n."Address", n."CreatedDate", n."ReadDate", n."Subject", n."SubjectId", {NameFor(connection, IdOf(person))} AS "Name" FROM "Notices" n
                 WHERE n."UserId" = @userId AND n."Kind" = ANY(@keys) AND (@before::bigint IS NULL OR n."NoticeId" < @before)) x
             WHERE "Subject" IS NULL OR "Name" IS NOT NULL ORDER BY "NoticeId" DESC LIMIT @count
-            """, new { userId = IdOf(person), keys = kinds.Keys.ToArray(), before, count }).Select(one => new Notice(one.NoticeId, kinds[one.Kind].Icon,
-                Fill(kinds[one.Kind].Text.ToString(texts), one.Name, JsonSerializer.Deserialize<string[]>(one.Values)!), one.Address, one.CreatedDate, one.ReadDate is null))];
+            """, new { userId = IdOf(person), keys = kinds.Keys.ToArray(), before, count }).Select(one => new Notice(one.NoticeId, kinds[one.Kind],
+                Fill(kinds[one.Kind].Text.ToString(texts), one.Name, JsonSerializer.Deserialize<string[]>(one.Values)!), one.Address, one.CreatedDate, one.ReadDate is null, one.Subject, one.SubjectId))];
     }
 
     public int CountUnread(ClaimsPrincipal person)
     {
         using var connection = connections.NewFor<UserRow>();
-        return connection.Query<int>($"""
-            SELECT count(*)::int FROM "Notices" n WHERE n."UserId" = @userId AND n."ReadDate" IS NULL AND n."Kind" = ANY(@keys) AND (n."Subject" IS NULL OR {NameFor(connection, IdOf(person))} IS NOT NULL)
-            """,
-            new { userId = IdOf(person), keys = KindsOf().Keys.ToArray() }).Single();
+        return UnreadInGroups(connection, person).Values.Sum();
+    }
+
+    /// <summary>How many are unread in each group that has any.</summary>
+    public IReadOnlyDictionary<string, int> UnreadInGroups(IDbConnection connection, ClaimsPrincipal person)
+    {
+        var kinds = KindsOf();
+        return connection.Query<Counted>($"""
+            SELECT n."Kind", count(*)::int AS "Count" FROM "Notices" n WHERE n."UserId" = @userId AND n."ReadDate" IS NULL AND n."Kind" = ANY(@keys) AND (n."Subject" IS NULL OR {NameFor(connection, IdOf(person))} IS NOT NULL)
+            GROUP BY n."Kind"
+            """, new { userId = IdOf(person), keys = kinds.Keys.ToArray() }).GroupBy(one => kinds[one.Kind].Group).ToDictionary(group => group.Key, group => group.Sum(one => one.Count));
     }
 
     /// <summary>Marks one notice of this person as read, or all of them.</summary>
     public void MarkRead(ClaimsPrincipal person, long? id)
     {
         using var connection = connections.NewFor<UserRow>();
+        MarkRead(connection, person, id);
+    }
+
+    public static void MarkRead(IDbConnection connection, ClaimsPrincipal person, long? id)
+    {
         connection.Execute("""UPDATE "Notices" SET "ReadDate" = now() WHERE "UserId" = @userId AND "ReadDate" IS NULL AND (@id::bigint IS NULL OR "NoticeId" = @id)""", new { userId = IdOf(person), id });
     }
 
@@ -206,5 +232,13 @@ public sealed class NoticeStore(ISqlConnections connections, IPermissionService 
         public DateTime CreatedDate { get; set; }
         public DateTime? ReadDate { get; set; }
         public string? Name { get; set; }
+        public string? Subject { get; set; }
+        public int? SubjectId { get; set; }
+    }
+
+    private sealed class Counted
+    {
+        public string Kind { get; set; } = "";
+        public int Count { get; set; }
     }
 }

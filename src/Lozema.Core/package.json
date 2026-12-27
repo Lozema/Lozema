@@ -44,6 +44,7 @@
     "./microcharts.css": "./dist/lozema-microcharts.css",
     "./work-tree.css": "./dist/lozema-work-tree.css",
     "./rich-text-pictures.css": "./dist/lozema-rich-text-pictures.css",
+    "./notice-list.css": "./dist/lozema-notice-list.css",
     "./record-marks.css": "./dist/lozema-record-marks.css",
     "./business-charts.css": "./dist/lozema-business-charts.css",
     "./tour.css": "./dist/lozema-tour.css",

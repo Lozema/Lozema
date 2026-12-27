@@ -96,6 +96,7 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/work-dialog` | A dialog that people move, resize and fill the screen with | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | Draft, locked, flagged, favorite and the states of your module, the same in every place | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | Charts for reports: columns and lines with two axes and goals, a waterfall, values against their targets, and points and bubbles | `@lozema/core/charts.css`, `@lozema/core/business-charts.css` |
+| `@lozema/react/notice-list` | `NoticeList`: notices in groups, the important ones first, with buttons that decide without leaving the page | `@lozema/core/notice-list.css` |
 | `@lozema/react/work-tree` | `WorkTree`: a hierarchy whose nodes are moved and chosen, up to thousands | `@lozema/core/advanced-data.css`, `@lozema/core/work-tree.css` |
 | `@lozema/react/microcharts` | `MicroBullet`, `MicroDelta`, `MicroShare`, `MicroSteps`: charts of one line for the cell of a table | `@lozema/core/microcharts.css` |
 | `@lozema/react/chart-frame` | A frame for any chart: its table, the whole screen, and the way back between levels | `@lozema/core/chart-frame.css` |

@@ -2,7 +2,7 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 416 sizes in 67 of 85 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 417 sizes in 68 of 86 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
@@ -122,7 +122,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 
 In em, so it grows with the text beside it.
 
-56 places. Sizes: -0.2em, 0.2em, 0.3em, 0.35em, 0.5em, 0.6em, 0.65em, 0.8em, 0.9em, 1em, 1.1em, 1.15em, 1.2em, 1.25em, 1.4em, 1.5em, 1.6em, 1.7em, 2.75em, 3em, 3.5em, 4em, 5em, 6em, 16em, 20em, 24em, 50em.
+57 places. Sizes: -0.2em, 0.2em, 0.3em, 0.35em, 0.5em, 0.6em, 0.65em, 0.8em, 0.9em, 1em, 1.1em, 1.15em, 1.2em, 1.25em, 1.4em, 1.5em, 1.6em, 1.7em, 2.75em, 3em, 3.5em, 4em, 5em, 6em, 16em, 20em, 24em, 50em.
 
 | Style sheet | What |
 | --- | --- |
@@ -146,6 +146,7 @@ In em, so it grows with the text beside it.
 | `Core/components/fields/text/field.css` | `margin-block-start: 0.2em` |
 | `Core/components/file-manager/file-manager.css` | `inline-size: 2.75em`<br>`inline-size: 3.5em` |
 | `Core/components/messages/messages.css` | `margin-block-start: 0.2em` |
+| `Core/components/notice-list/notice-list.css` | `padding-inline: calc(var(--lozema-space-3) + 1.25em + var(--lozema-space-2)) var(--lozema-space-3)` |
 | `Core/components/shell/shell.css` | `margin-block-start: 0.2em` |
 | `Core/icons/icon.css` | `vertical-align: -0.2em` |
 

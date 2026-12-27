@@ -185,7 +185,7 @@ Each step of an order can tell its customer: confirmation, cancellation, shipmen
 
 ## Notices
 
-The bell of the header shows the newest eight, `/account/notices` all of the last 90 days, and `/account/notices/choices` lets each person choose the kinds, in the application and by email. In the application is on at first, email is off.
+The bell of the header shows the newest eight of each group with buttons for what can be decided at once (`INoticeActions`; approvals are the first), `/account/notices` all of the last 90 days, and `/account/notices/choices` lets each person choose the kinds, in the application and by email. In the application is on at first, email is off.
 
 To send one from a module:
 

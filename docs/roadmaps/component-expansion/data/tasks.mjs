@@ -90,7 +90,8 @@ export const tasks = [
     accept: ['A mark is never only a color: it has an icon and words', 'A flag is kept for the person, and a failed one goes back', 'The same mark stands in a list, a card, a page header and the record picker', 'A list can be filtered by favorites', 'A person cannot mark a record that they may not open', 'Who holds a lock is shown only to those who may see the person'],
   }),
   task('CX-11', 'NotificationCenter', '1.1', 'P2', '4.7', {
-    depends: ['CX-01'], files: ['src/Lozema.React/shell/AppShell.tsx', 'src/Lozema.Core/components/shell/shell.ts', 'examples/Lozema.Admin/Modules/Notices', 'examples/Lozema.Admin/Modules/Approvals'],
+    state: 'built', evidence: ['`tests/browser/notice-list.test.ts`: groups and their numbers, importance, one decision for two presses, a reason, a refusal, somebody who was faster, notices without the new fields, a phone', '`tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`: the bell decides with every check of the page'],
+    depends: ['CX-01'], files: ['src/Lozema.React/shell/AppShell.tsx', 'src/Lozema.React/notice-list/NoticeList.tsx', 'src/Lozema.Core/components/notice-list/notice-list.css', 'examples/Lozema.Admin/Modules/Notices', 'examples/Lozema.Admin/Modules/Approvals'],
     have: 'The latest notices behind the bell, read and unread, all as read, a page with all of them, a link to the record, approvals on a page of their own.',
     missing: 'Groups, importance, buttons inside a notice such as approve and reject.',
     solution: '`ShellNotice` gets optional `group`, `priority` and `actions`. An action names a command of the server, never an address. The approvals that exist are the first user. The panel becomes a file that is loaded when the bell is pressed, because the core is at its size limit.',

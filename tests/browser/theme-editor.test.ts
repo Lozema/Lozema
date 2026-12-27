@@ -61,10 +61,10 @@ group('theme editor', () => {
     await page.close();
   });
 
-  test('its preview draws every component of both inventories, the 39 added ones too', async () => {
+  test('its preview draws every component of both inventories, the 40 added ones too', async () => {
     const { pages } = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/library/dist/site/pages.json'), 'utf8')) as { pages: { name: string; ids: string[]; frame: boolean; framework: boolean }[] };
     const wanted = pages.filter(one => !one.frame && !one.framework);
-    expect(new Set(wanted.flatMap(one => one.ids.filter(id => id.startsWith('LZ-ADD-')))).size).toBe(39);
+    expect(new Set(wanted.flatMap(one => one.ids.filter(id => id.startsWith('LZ-ADD-')))).size).toBe(40);
     const page = await open();
     const preview = page.frameLocator('.te-screen iframe').first();
     await preview.locator('[data-sample="Button"] button').first().waitFor();

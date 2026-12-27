@@ -13,7 +13,24 @@ namespace Lozema.Admin.Notices;
 /// <param name="Icon">A name of <see cref="Lozema.AspNetCore.LozemaIcons"/>.</param>
 /// <param name="Right">Who may get and read it. Null for everyone who is signed in.</param>
 /// <param name="CanEmail">False when the notice is about email itself.</param>
-public sealed record NoticeKind(string Key, LocalText Name, LocalText Text, string Icon, string? Right = null, bool CanEmail = true);
+/// <param name="Group">One of <see cref="NoticeGroups"/>, for the list of the bell.</param>
+/// <param name="IsUrgent">It stands first in its group until it is read, or until nothing is left to decide.</param>
+public sealed record NoticeKind(string Key, LocalText Name, LocalText Text, string Icon, string? Right = null, bool CanEmail = true, string Group = NoticeGroups.System, bool IsUrgent = false);
+
+/// <summary>The parts of the list behind the bell, in their order.</summary>
+[NestedLocalTexts(Prefix = "Site.NoticeGroups.")]
+public static class NoticeGroups
+{
+    public const string Approvals = "approvals", Tasks = "tasks", Sales = "sales", Account = "account", System = "system";
+
+    public static readonly LocalText ApprovalsName = "الموافقات";
+    public static readonly LocalText TasksName = "المهام";
+    public static readonly LocalText SalesName = "المبيعات والمخزون";
+    public static readonly LocalText AccountName = "حسابي";
+    public static readonly LocalText SystemName = "النظام";
+
+    public static IReadOnlyList<(string Id, LocalText Name)> All => [(Approvals, ApprovalsName), (Tasks, TasksName), (Sales, SalesName), (Account, AccountName), (System, SystemName)];
+}
 
 /// <summary>Every kind of notice. A module adds its line here in the pull request that begins to send it, so nobody can choose something that never comes.</summary>
 [NestedLocalTexts(Prefix = "Site.NoticeKinds.")]
@@ -44,14 +61,14 @@ public static class NoticeKinds
     /// <summary>Made on each call, because the framework puts the translated texts into the fields above after they were first set.</summary>
     public static IReadOnlyList<NoticeKind> All =>
     [
-        new(AccessChanged, AccessChangedName, AccessChangedText, "key"),
-        new(SessionsEnded, SessionsEndedName, SessionsEndedText, "shield"),
+        new(AccessChanged, AccessChangedName, AccessChangedText, "key", Group: NoticeGroups.Account),
+        new(SessionsEnded, SessionsEndedName, SessionsEndedText, "shield", Group: NoticeGroups.Account),
         new(InvitationAccepted, InvitationAcceptedName, InvitationAcceptedText, "send", AdministrationPermissions.Security),
-        new(MailFailed, MailFailedName, MailFailedText, "mail", SettingsPermissions.System, CanEmail: false),
-        new(StockLow, StockLowName, StockLowText, "box", ProductPermissions.Stock),
-        new(RefundRequested, RefundRequestedName, RefundRequestedText, "cart", OrderPermissions.ApproveRefunds),
+        new(MailFailed, MailFailedName, MailFailedText, "mail", SettingsPermissions.System, CanEmail: false, IsUrgent: true),
+        new(StockLow, StockLowName, StockLowText, "box", ProductPermissions.Stock, Group: NoticeGroups.Sales),
+        new(RefundRequested, RefundRequestedName, RefundRequestedText, "cart", OrderPermissions.ApproveRefunds, Group: NoticeGroups.Sales, IsUrgent: true),
         new(UpdateAvailable, UpdateAvailableName, UpdateAvailableText, "download", AddOnPermissions.Manage),
-        new(UpdateFailed, UpdateFailedName, UpdateFailedText, "alert", AddOnPermissions.Manage),
+        new(UpdateFailed, UpdateFailedName, UpdateFailedText, "alert", AddOnPermissions.Manage, IsUrgent: true),
         .. TaskNoticeKinds.All,
         .. ApprovalTexts.NoticesFor(TaskPermissions.View),
     ];
@@ -68,6 +85,7 @@ public static class NoticeTexts
     public static readonly LocalText None = "لا توجد إشعارات.";
     public static readonly LocalText Loading = "جارٍ التحميل…";
     public static readonly LocalText NotLoaded = "تعذر عرض الإشعارات. أغلق القائمة وافتحها من جديد.";
+    public static readonly LocalText Gone = "لم يعد هذا الإشعار متاحًا.";
     public static readonly LocalText Kept = "تُحفظ 90 يومًا.";
     public static readonly LocalText Older = "عرض الأقدم";
     public static readonly LocalText Choose = "اختيار الإشعارات";

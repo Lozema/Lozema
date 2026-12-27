@@ -1101,6 +1101,35 @@
   "wanted": []
  },
  {
+  "id": "LZ-ADD-40",
+  "en": "List of notices",
+  "ar": "قائمة الإشعارات",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "An approval or a limit of stock is decided in a second, but today the notice only leads to the page. Each module would build its own list with buttons",
+  "required": {
+   "purpose": "Notices in groups that close, the important ones first, with buttons that decide on the server without leaving the page, and a reason where one is needed",
+   "shows": [
+    "groups",
+    "closed",
+    "reason",
+    "missing",
+    "done",
+    "failed",
+    "late",
+    "empty"
+   ]
+  },
+  "near": "The list behind the bell only leads to the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/notice-list"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
   "id": "LZ-ADD-39",
   "en": "Work tree",
   "ar": "شجرة العمل",

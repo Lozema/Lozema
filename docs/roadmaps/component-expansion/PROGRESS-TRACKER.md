@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 32 |
+| Planned | 31 |
 | In progress | 0 |
-| Built, not merged | 12 |
+| Built, not merged | 13 |
 | Merged into develop | 6 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -27,7 +27,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-08](IMPLEMENTATION-TASKS.md#cx-08) | TreeGrid | Built, not merged | - | `tests/browser/load-tree.test.ts`: 100,000 records with one request, each branch with one more, a long branch in parts, a branch that fails, a search with the rows above, moving with the pointer, the menu and the keys, a refusal, choosing a branch; `TreeTests.cs`: one branch of 100,000 rows in PostgreSQL, places between two rows, circles, a missing parent, too many levels, two people, a person without the right; `tests/app/categories.test.ts` and `SalesTests.cs`: the page of categories as before, now on the shared check; A row that is dragged on a phone would fight with its menu, so there the menu moves it |
 | [CX-09](IMPLEMENTATION-TASKS.md#cx-09) | MessageCenter | Built, not merged | - | `tests/browser/messages.test.ts`: the number in words, the filter, a field in a closed tab, solved messages, a dialog, 320 pixels; `src/Lozema.React/messages/list.test.ts`: order, the same message once; `PageMessagesTests.cs`: the form that the page reads |
 | [CX-10](IMPLEMENTATION-TASKS.md#cx-10) | RecordMarks | Built, not merged | - | `tests/browser/record-marks.test.ts`: words and shapes, the person or none, the same mark in four places, a mark that fails and goes back, names in a list, the states of a module; `RecordMarkTests.cs`: marks of one person, the filter, records that may not be opened, the limit, a deleted product; `tests/app/list-panels.test.ts`: star and flag in the product list; One table holds both kinds of marks. The name of a person stands in a mark only when the page gives it, and the guide says that the server decides that |
-| [CX-11](IMPLEMENTATION-TASKS.md#cx-11) | NotificationCenter | Planned | - | - |
+| [CX-11](IMPLEMENTATION-TASKS.md#cx-11) | NotificationCenter | Built, not merged | - | `tests/browser/notice-list.test.ts`: groups and their numbers, importance, one decision for two presses, a reason, a refusal, somebody who was faster, notices without the new fields, a phone; `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`: the bell decides with every check of the page |
 | [CX-12](IMPLEMENTATION-TASKS.md#cx-12) | Dialog | Built, not merged | - | `tests/browser/work-dialog.test.ts`: keys and pointer in both directions, the edges of the window, a window that shrinks, the whole screen and back, the question about unsaved work, a phone; `src/Lozema.React/work-dialog/place.test.ts`: limits of place and size |
 | [CX-13](IMPLEMENTATION-TASKS.md#cx-13) | RichTextEditor | Built, not merged | - | `tests/browser/rich-text-pictures.test.ts`: a picture by choosing, pasting and dropping, its description, a failed one, another record, keys, undo, chosen tools, alignment, a phone; `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: what the editor writes passes the server unchanged |
 | [CX-14](IMPLEMENTATION-TASKS.md#cx-14) | RichText on the server | Built, not merged | - | `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: attacks from public lists, pictures from elsewhere, and the lists of editor and server compared both ways; `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`: a description shows only pictures of its own task, and only to those who see it |

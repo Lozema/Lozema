@@ -33,6 +33,12 @@ public static class ApprovalTexts
     public static readonly LocalText ChangesName = "طلب تعديل قبل الموافقة";
     public static readonly LocalText ChangesText = "طلب {1} تعديلًا قبل الموافقة على: {0}";
 
+    public static readonly LocalText ApproveButton = "موافقة";
+    public static readonly LocalText RejectButton = "رفض";
+    public static readonly LocalText ApprovedNow = "تمت الموافقة.";
+    public static readonly LocalText RejectedNow = "تم الرفض، وسيصل السبب إلى من طلب.";
+    public static readonly LocalText NothingChanged = "{0} لم يتغير شيء.";
+
     public static readonly LocalText NoAccess = "ليس لديك صلاحية للموافقات.";
     public static readonly LocalText NoSuchApproval = "طلب الموافقة غير موجود، أو لا يمكنك رؤيته.";
     public static readonly LocalText NoRight = "لا يمكنك طلب الموافقة على هذا العنصر.";
@@ -54,9 +60,9 @@ public static class ApprovalTexts
     /// <param name="right">What everybody has who can ask for an approval or be asked. Others are not offered these notices.</param>
     public static IReadOnlyList<NoticeKind> NoticesFor(string right) =>
     [
-        new(Asked, AskedName, AskedText, "check", right),
-        new(Decided, DecidedName, DecidedText, "check", right),
-        new(Rejected, RejectedName, RejectedText, "alert", right),
-        new(Changes, ChangesName, ChangesText, "refresh", right),
+        new(Asked, AskedName, AskedText, "check", right, Group: NoticeGroups.Approvals, IsUrgent: true),
+        new(Decided, DecidedName, DecidedText, "check", right, Group: NoticeGroups.Approvals),
+        new(Rejected, RejectedName, RejectedText, "alert", right, Group: NoticeGroups.Approvals),
+        new(Changes, ChangesName, ChangesText, "refresh", right, Group: NoticeGroups.Approvals),
     ];
 }

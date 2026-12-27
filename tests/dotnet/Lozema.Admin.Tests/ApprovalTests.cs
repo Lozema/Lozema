@@ -196,6 +196,62 @@ public sealed class ApprovalTests(AdminServer server)
     }
 
     [Fact]
+    public async Task The_bell_decides_with_every_check_of_the_page()
+    {
+        using var mona = await server.PersonAsync(Employee);
+        using var omar = await server.PersonAsync(Boss);
+        using var sara = await server.PersonAsync(Boss);
+        var task = await mona.AddAsync(new { Title = "خصم", Visibility = "company" });
+        var asked = await AskAsync(mona, task, [omar.UserId, sara.UserId]);
+        var (hers, his) = (await BellAsync(sara, task), await BellAsync(omar, task));
+        Assert.Equal(("approvals", "True"), (his.Text("Group"), his.Text("IsHigh")));
+        Assert.Equal([$"approve:{asked.Number("ApprovalId")}:1", $"reject:{asked.Number("ApprovalId")}:1"], his.List("Actions").Select(one => one.Text("Id")));
+        Assert.Equal(["False", "True"], his.List("Actions").Select(one => one.Text("NeedsReason")));
+
+        // Only the owner of a notice acts with it, only on what it is about, and only on a decision of their own.
+        var approve = his.List("Actions")[0].Text("Id")!;
+        Assert.Equal("EntityNotFound", await RefusedActAsync(sara, his, approve));
+        Assert.Equal("AccessDenied", await RefusedActAsync(sara, hers, approve));
+        var other = await AskAsync(mona, await mona.AddAsync(new { Title = "أخرى", Visibility = "company" }), [omar.UserId]);
+        foreach (var wrong in new[] { $"approve:{other.Number("ApprovalId")}:1", "approve", "approve:x:1", "delete:1:1", $"approve:{asked.Number("ApprovalId")}:9", "/Services/Approvals/Approval/Decide" })
+            Assert.Equal("EntityNotFound", await RefusedActAsync(omar, his, wrong));
+        Assert.Equal("CommentNeeded", await RefusedActAsync(omar, his, $"reject:{asked.Number("ApprovalId")}:1"));
+        // The same rules as on the page: whoever got the work cannot approve it.
+        await mona.ChangeAsync(task, new { AssigneeId = omar.UserId });
+        Assert.Equal("OwnWork", await RefusedActAsync(omar, his, approve));
+        await mona.ChangeAsync(task, new { AssigneeId = mona.UserId });
+
+        var unread = (await omar.OkAsync("Notices/Notice/Latest", new { })).Number("Unread");
+        await ActAsync(omar, his, approve);
+        Assert.Equal(unread - 1, (await omar.OkAsync("Notices/Notice/Latest", new { })).Number("Unread"));
+        Assert.Equal("approved", (await ListAsync(mona, task))[0].List("Steps")[0].Text("State"));
+        // Pressed again: nothing changes, and the answer says so.
+        Assert.Contains("سبق اتخاذ هذا القرار", await ActAsync(omar, his, approve), StringComparison.Ordinal);
+        Assert.Equal((0, "False"), ((await BellAsync(omar, task)).List("Actions").Count, (await BellAsync(omar, task)).Text("IsHigh")));
+
+        await ActAsync(sara, hers, $"reject:{asked.Number("ApprovalId")}:2", "الخصم كبير");
+        var ended = (await ListAsync(mona, task))[0];
+        Assert.Equal(("rejected", "الخصم كبير"), (ended.Text("State"), ended.List("Steps")[1].Text("Comment")));
+
+        // An old button does not reach a new question about the same thing.
+        var again = await AskAsync(mona, task, [omar.UserId]);
+        Assert.Contains("لم يتغير شيء", await ActAsync(omar, his, approve), StringComparison.Ordinal);
+        Assert.Equal("waiting", (await ListAsync(mona, task))[0].Text("State"));
+        // Somebody takes the question back while the list is open.
+        var late = await BellAsync(omar, task);
+        await mona.OkAsync("Approvals/Approval/Withdraw", new { ApprovalId = again.Number("ApprovalId") });
+        Assert.Contains("لم يتغير شيء", await ActAsync(omar, late, late.List("Actions")[0].Text("Id")!), StringComparison.Ordinal);
+    }
+
+    private static async Task<JsonElement> BellAsync(Colleague person, int task) =>
+        (await person.OkAsync("Notices/Notice/Latest", new { })).List("Notices").First(one => one.Text("Address") == $"/tasks/{task}" && one.Text("Group") == "approvals");
+
+    private static async Task<string?> ActAsync(Colleague person, JsonElement notice, string action, string? reason = null) =>
+        (await person.OkAsync("Notices/Notice/Act", new { NoticeId = notice.Number("Id"), Action = action, Reason = reason })).Text("Text");
+
+    private static Task<string?> RefusedActAsync(Colleague person, JsonElement notice, string action) => person.RefusedAsync("Notices/Notice/Act", new { NoticeId = notice.Number("Id"), Action = action });
+
+    [Fact]
     public async Task A_company_can_allow_people_to_approve_their_own_work()
     {
         await using var own = new AdminServer();

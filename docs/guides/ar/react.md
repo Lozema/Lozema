@@ -96,6 +96,7 @@ export function Pages({ page, open, children }: { page: string; open: (href: str
 | `@lozema/react/work-dialog` | نافذة يحركها الشخص ويغير حجمها ويملأ بها الشاشة | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | مسودة ومقفل ومعلَّم ومفضل وحالات وحدتك، بالشكل نفسه في كل مكان | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | رسوم التقارير: أعمدة وخطوط بمحورين وأهداف، ورسم الشلال، والأداء مقابل الهدف، والنقاط والفقاعات | `@lozema/core/charts.css` و`@lozema/core/business-charts.css` |
+| `@lozema/react/notice-list` | `NoticeList`: إشعارات في مجموعات، والمهم أولًا، بأزرار تقرر دون مغادرة الصفحة | `@lozema/core/notice-list.css` |
 | `@lozema/react/work-tree` | `WorkTree`: شجرة يُنقل ما فيها ويُختار منه، حتى آلاف العناصر | `@lozema/core/advanced-data.css` و`@lozema/core/work-tree.css` |
 | `@lozema/react/microcharts` | `MicroBullet` و`MicroDelta` و`MicroShare` و`MicroSteps`: رسوم بارتفاع سطر لخلية في جدول | `@lozema/core/microcharts.css` |
 | `@lozema/react/chart-frame` | إطار لأي رسم: جدول وملء الشاشة والعودة بين المستويات | `@lozema/core/chart-frame.css` |

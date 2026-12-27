@@ -40,6 +40,7 @@ import * as Reports from '@lozema/react/business-charts';
 import * as Frames from '@lozema/react/chart-frame';
 import * as Micro from '@lozema/react/microcharts';
 import * as Trees from '@lozema/react/work-tree';
+import * as Notices from '@lozema/react/notice-list';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1492,6 +1493,34 @@ export const MicroTable: Sample = ({ t }) => {
 export const MicroQuiet: Sample = ({ t }) => <p>{t('الزيارات: 640', 'Visits: 640')} <Micro.MicroBullet quiet value={640} max={900} /></p>;
 
 export const MicroCosts: Sample = ({ t }) => <p>{t('تكلفة الشحن', 'Shipping costs')} <Micro.MicroDelta value={-0.07} most={0.1} better="down" /></p>;
+
+/* ---------- list of notices ---------- */
+export const NoticesFail = (({ t }) => (
+  <section className="lz-notices" aria-label={t('الإشعارات', 'Notices')}>
+    <Notices.NoticeList notices={[{ id: '1', icon: 'check', href: '#order', time: '2026-12-22T11:40:00Z', unread: true, text: t('ينتظر الطلب 11077 موافقتك', 'Order 11077 waits for your approval'), actions: [{ id: 'approve:1', text: t('موافقة', 'Approve'), variant: 'main' }] }]} onAct={() => Promise.reject(new Error(t('ليس لديك صلاحية الموافقة.', 'You do not have the right to approve.')))} />
+  </section>
+)) satisfies Sample;
+
+export const NoticesLate = (({ t }) => (
+  <section className="lz-notices" aria-label={t('الإشعارات', 'Notices')}>
+    <Notices.NoticeList notices={[{ id: '1', icon: 'check', href: '#order', time: '2026-12-22T11:40:00Z', unread: true, text: t('ينتظر الطلب 11077 موافقتك', 'Order 11077 waits for your approval'), actions: [{ id: 'approve:1', text: t('موافقة', 'Approve'), variant: 'main' }] }]} onAct={() => Promise.resolve(t('سبق سامي إلى هذا القرار، ولم يتغير شيء.', 'Sami decided this before. Nothing changed.'))} />
+  </section>
+)) satisfies Sample;
+
+export const NoticesPlain = (({ t }) => (
+  <section className="lz-notices" aria-label={t('الإشعارات', 'Notices')}>
+    <Notices.NoticeList
+      notices={[
+        { id: '2', icon: 'cart', href: '#order', time: '2026-12-22T11:55:00Z', unread: true, text: t('طلب جديد من شركة النور', 'A new order from Al Noor') },
+        { id: '1', icon: 'alert', href: '#mail', time: '2026-12-22T09:00:00Z', priority: 'high', text: t('توقف إرسال البريد', 'Email is no longer sent') },
+      ]}
+    />
+  </section>
+)) satisfies Sample;
+
+export const NoticesEmpty = (({ t }) => (
+  <section className="lz-notices" aria-label={t('الإشعارات', 'Notices')}><Notices.NoticeList notices={[]} empty={t('لا شيء ينتظرك.', 'Nothing waits for you.')} /></section>
+)) satisfies Sample;
 
 /* ---------- marks on records ---------- */
 export const MarksQuiet: Sample = ({ t }) => (
