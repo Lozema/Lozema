@@ -129,7 +129,7 @@ describe.concurrent.each(['ar', 'en'] as const)('in %s', lang => {
     expect(await button(page, 'Approve').evaluate(one => document.getElementById(one.getAttribute('aria-describedby')!)?.textContent)).toBe('Order 4 waits');
     /* Another button does nothing while the first one runs. All in one go, or a slow browser presses it after the answer. */
     await button(page, 'Approve').evaluate(one => {
-      const other = [...one.parentElement!.querySelectorAll('button')].find(button => button.textContent === 'Reject')!;
+      const other = [...one.parentElement!.querySelectorAll('button')].find(found => found.textContent === 'Reject')!;
       for (const pressed of [one as HTMLElement, one as HTMLElement, other]) pressed.click();
     });
     await page.locator('.lz-notice-act > p[aria-live="polite"]', { hasText: 'Done: approve:12' }).waitFor();
