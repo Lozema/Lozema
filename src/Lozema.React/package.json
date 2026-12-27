@@ -54,6 +54,7 @@
     "./color-picker": { "types": "./color-picker/color-picker.ts", "default": "./dist/lozema-react-color-picker.js" },
     "./work-calendar": { "types": "./work-calendar/work-calendar.ts", "default": "./dist/lozema-react-work-calendar.js" },
     "./money": { "types": "./money/money.ts", "default": "./dist/lozema-react-money.js" },
+    "./page-parts": { "types": "./page-parts/page-parts.ts", "default": "./dist/lozema-react-page-parts.js" },
     "./record-marks": { "types": "./record-marks/record-marks.ts", "default": "./dist/lozema-react-record-marks.js" },
     "./business-charts": { "types": "./business-charts/business-charts.ts", "default": "./dist/lozema-react-business-charts.js" },
     "./tour": { "types": "./tour/tour.ts", "default": "./dist/lozema-react-tour.js" },

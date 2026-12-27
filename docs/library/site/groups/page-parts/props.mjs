@@ -1,0 +1,16 @@
+export const propWords = {
+  'Carousel.label': 'ما هي العناصر: "وصل حديثًا".',
+  'Carousel.items': ['لكل عنصر `id` ومحتواه.', 'Each item has an `id` and its content.'],
+  'Carousel.most': 'أكبر عدد بجانب بعضه. والعدد الظاهر يتبع عرض المكان، لا عرض النافذة.',
+  'WaitDialog.open': ['تفتحها الصفحة وتغلقها عندما تنتهي الخطوة.', 'The page opens it, and closes it when the step is done.'],
+  'WaitDialog.title': 'ما الذي يحدث: "استيراد المنتجات".',
+  'WaitDialog.step': 'الجزء الذي يعمل الآن: "الملف 3 من 12".',
+  'WaitDialog.value': 'ما تم من `max`. ومن دونه المدة غير معروفة وتدور عجلة.',
+  'WaitDialog.max': ['مقدار الخطوة كلها. من دونه 1.', 'How much the whole step is. Without it 1.'],
+  'WaitDialog.onCancel': 'يضيف زر إيقاف الخطوة، وينتظر الزر حتى ينتهي الوعد. من دونه لا يستطيع أحد مغادرة النافذة، فأعطه لكل خطوة يمكن إيقافها.',
+  'WaitDialog.delay': 'أجزاء من ألف من الثانية قبل أن تظهر، حتى لا تومض الخطوة السريعة. الصفحة متوقفة من البداية.',
+  'WaitDialog.children': 'ما سيحدث، أو ما يمكن فعله في الأثناء.',
+  'FigureTag.label': 'ما الذي يُعد: "طلبات متأخرة". وهو عنوان اللوحة أيضًا.',
+  'FigureTag.value': 'رقم، أو نص مكتوب جاهز مثل مبلغ.',
+  'FigureTag.children': 'ما وراء الرقم. وإن كان دالة أخذت `close`.',
+};

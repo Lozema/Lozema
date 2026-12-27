@@ -128,13 +128,13 @@ export const microSteps = ({ steps }: MicroStepsOptions, reader: Reader): Micro 
   };
 };
 
-/** The element for the cell of a grid that is not made with React. `quiet` leaves the number out for the eye, because it stands in a column of its own. */
+/** The element for the cell of a grid that is not made with React. The picture itself carries the words: a hidden text in each cell took a quarter of the time of scrolling. `quiet` leaves the number out for the eye, because it stands in a column of its own. */
 export const microElement = ({ width, shapes, short, text }: Micro, { quiet = false }: { quiet?: boolean | undefined } = {}): HTMLElement => {
   const box = document.createElement('span');
   box.className = 'lz-micro';
   const picture = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   const set = (element: Element, attributes: Readonly<Record<string, string | number>>) => { for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value)); return element; };
-  set(picture, { width, height: MICRO_HEIGHT, 'aria-hidden': 'true' });
+  set(picture, { width, height: MICRO_HEIGHT, role: 'img', 'aria-label': text });
   picture.append(...shapes.map(([tag, attributes]) => set(document.createElementNS('http://www.w3.org/2000/svg', tag), attributes)));
   box.append(picture);
   if (!quiet) {
@@ -144,9 +144,5 @@ export const microElement = ({ width, shapes, short, text }: Micro, { quiet = fa
     number.textContent = short;
     box.append(number);
   }
-  const said = document.createElement('span');
-  said.className = 'lz-sr';
-  said.textContent = text;
-  box.append(said);
   return box;
 };

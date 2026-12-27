@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 25 |
+| Planned | 24 |
 | In progress | 0 |
-| Built, not merged | 13 |
+| Built, not merged | 14 |
 | Merged into develop | 12 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -42,7 +42,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-23](IMPLEMENTATION-TASKS.md#cx-23) | Combobox, MultiSelect and ItemList | Built, not merged | - | `tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once |
 | [CX-24](IMPLEMENTATION-TASKS.md#cx-24) | Calendar and TimePicker | Built, not merged | - | `tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now |
 | [CX-25](IMPLEMENTATION-TASKS.md#cx-25) | MoneyText | Built, not merged | - | `tests/browser/money.test.ts`: the points of EGP, KWD and JPY at the same place in both directions, in a table and in the data grid, copying, and one sum for each currency |
-| [CX-26](IMPLEMENTATION-TASKS.md#cx-26) | Carousel, WaitDialog and FigureTag | Planned | - | - |
+| [CX-26](IMPLEMENTATION-TASKS.md#cx-26) | Carousel, WaitDialog and FigureTag | Built, not merged | - | `tests/browser/page-parts.test.ts`: one to four items by width, no movement by itself, both directions, progress and cancel, the badge as a button |
 | [CX-27](IMPLEMENTATION-TASKS.md#cx-27) | Milestone check of 1.1 | Planned | - | - |
 
 ## 1.2 Advanced analytics

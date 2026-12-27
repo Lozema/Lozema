@@ -46,6 +46,7 @@ import * as Quick from '@lozema/react/quick-view';
 import * as Colors from '@lozema/react/color-picker';
 import * as Cal from '@lozema/react/work-calendar';
 import * as Money from '@lozema/react/money';
+import * as Parts from '@lozema/react/page-parts';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1672,6 +1673,40 @@ export const MoneyInTable: Sample = ({ t }) => {
     />
   );
 };
+
+/* ---------- parts for pages ---------- */
+export const CarouselOne: Sample = ({ t }) => (
+  <Parts.Carousel most={1} label={t('آراء العملاء', 'What customers say')} items={[t('وصل الطلب قبل موعده.', 'The order came early.'), t('التغليف ممتاز.', 'The packing is excellent.'), t('سنطلب مرة أخرى.', 'We will order again.')].map((text, place) => ({ id: String(place), content: <Content.Card title={t('عميل', 'Customer')}>{text}</Content.Card> }))} />
+);
+
+export const CarouselFew: Sample = ({ t }) => (
+  <Parts.Carousel label={t('الفروع', 'Branches')} items={[{ id: 'one', content: <Content.Card title={t('الرياض', 'Riyadh')}>{t('المخزن الرئيسي', 'The main warehouse')}</Content.Card> }]} />
+);
+
+export const WaitUnknown: Sample = ({ t }) => {
+  const [isOpen, setOpen] = useState(false);
+  return <><L.Button onClick={() => setOpen(true)}>{t('ترحيل القيد', 'Post the entry')}</L.Button><Parts.WaitDialog open={isOpen} delay={0} title={t('ترحيل القيد', 'Posting the entry')} step={t('يُراجع الأرصدة', 'Checking the balances')}>{t('لا تغلق الصفحة.', 'Do not close the page.')}</Parts.WaitDialog></>;
+};
+
+export const WaitStopping: Sample = ({ t }) => {
+  const [isOpen, setOpen] = useState(false);
+  return <><L.Button onClick={() => setOpen(true)}>{t('إرسال الفواتير', 'Send the invoices')}</L.Button><Parts.WaitDialog open={isOpen} delay={0} title={t('إرسال الفواتير', 'Sending the invoices')} step={t('الفاتورة 40 من 80', 'Invoice 40 of 80')} value={40} max={80} onCancel={() => new Promise(() => {})} /></>;
+};
+
+export const WaitNotStopped: Sample = ({ t }) => {
+  const [isOpen, setOpen] = useState(false);
+  return <><L.Button onClick={() => setOpen(true)}>{t('إرسال الفواتير', 'Send the invoices')}</L.Button><Parts.WaitDialog open={isOpen} delay={0} title={t('إرسال الفواتير', 'Sending the invoices')} value={79} max={80} onCancel={async () => { throw new Error(t('أُرسلت الفواتير كلها تقريبًا، ولا يمكن الإيقاف الآن.', 'Almost all invoices are sent, so it can no longer be stopped.')); }} /></>;
+};
+
+export const FigureTones: Sample = ({ t }) => (
+  <div className="lib-row">
+    <Parts.FigureTag label={t('الكل', 'All')} value={128}>{t('كل الطلبات المفتوحة.', 'All open orders.')}</Parts.FigureTag>
+    <Parts.FigureTag label={t('جديدة', 'New')} value={12} tone="info">{t('وصلت اليوم.', 'They came today.')}</Parts.FigureTag>
+    <Parts.FigureTag label={t('مدفوعة', 'Paid')} value={96} tone="success">{t('دُفعت كاملة.', 'Paid in full.')}</Parts.FigureTag>
+    <Parts.FigureTag label={t('تنتظر', 'Waiting')} value={17} tone="warning">{t('تنتظر الموافقة.', 'They wait for approval.')}</Parts.FigureTag>
+    <Parts.FigureTag label={t('المستحق', 'Due')} value={t('1,250.00 ر.س', '1,250.00 SAR')} tone="danger">{t('فاتورتان.', 'Two invoices.')}</Parts.FigureTag>
+  </div>
+);
 
 /* ---------- marks on records ---------- */
 export const MarksQuiet: Sample = ({ t }) => (

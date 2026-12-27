@@ -62,7 +62,7 @@ test.each([
   ['en', ['40, target 70, below the target', 'up 12%, better', '0%, 0 of 24', '0 of 3, now: Ordered']],
 ] as const)('each says in words what it shows, the same in both tables, in %s', async (lang, first) => {
   const page = await open(lang);
-  const said = (inside: string) => page.locator(`${inside} .lz-micro > .lz-sr`).allTextContents();
+  const said = (inside: string) => page.locator(`${inside} .lz-micro > svg`).evaluateAll(all => all.map(one => one.getAttribute('aria-label')!));
   const [table, grid] = [await said('.lz-table'), await said('.slick-row')];
   expect(table.slice(0, 4).map(text => text.replaceAll(/[\u061C\u200E\u200F]/g, ''))).toEqual(first);
   expect(grid).toEqual(table);

@@ -10,7 +10,7 @@ export const SECTIONS = [
   ['الاختيار من قائمة', /^(choices|advanced-choices|record-picker)$/],
   ['التاريخ والتقويم', /^(dates|event-calendar|work-calendar|planning)$/],
   ['الرسائل والنوافذ', /^(feedback|overlays|work-dialog|notice-list)$/],
-  ['عرض المحتوى', /^(content|change|extras|image-manager|advanced-records|work-tree|layout|qr-code|attachments|record-marks|quick-view|timeline|reading|overview)$/],
+  ['عرض المحتوى', /^(content|change|extras|image-manager|advanced-records|work-tree|layout|page-parts|qr-code|attachments|record-marks|quick-view|timeline|reading|overview)$/],
   ['الرسوم والتحليل', /^(charts|advanced-charts|business-charts|microcharts|chart-frame|pivot-table)$/],
   ['الجداول', /^(data-grid|grid-.*|simple-table|money)$/],
   ['اللوحة والمهام', /^kanban$/],

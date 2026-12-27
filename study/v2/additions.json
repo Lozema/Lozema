@@ -1169,6 +1169,77 @@
   "wanted": []
  },
  {
+  "id": "LZ-ADD-49",
+  "en": "Figure with details",
+  "ar": "رقم يفتح تفاصيله",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A figure beside a title raises the question what it is made of",
+  "required": {
+   "purpose": "A figure in a badge that is a button and shows what stands behind it",
+   "shows": [
+    "open",
+    "tones"
+   ]
+  },
+  "near": "The badge cannot be pressed, and the button with a panel shows no tone",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/page-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-48",
+  "en": "Wait dialog",
+  "ar": "نافذة انتظار",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "An import or a posting must not be disturbed, and people want to see how far it is and stop it",
+  "required": {
+   "purpose": "A dialog for a long step: how far it is, or that it runs, and cancel when the page allows it",
+   "shows": [
+    "open",
+    "unknown",
+    "stopping",
+    "failed"
+   ]
+  },
+  "near": "The progress bar and the busy button leave the page in use",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/page-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-47",
+  "en": "Carousel",
+  "ar": "عارض عناصر",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Suggested products and short stories need little room, and pages made such a row by hand",
+  "required": {
+   "purpose": "One to four items of any kind beside each other by the room there is, moved only by the person",
+   "shows": [
+    "moved",
+    "few"
+   ]
+  },
+  "near": "The carousel for images shows one image at a time",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/page-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
   "id": "LZ-ADD-46",
   "en": "Amounts in one line",
   "ar": "مبالغ بفواصل في خط واحد",

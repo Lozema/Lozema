@@ -515,17 +515,17 @@
 
 - **Status today:** A carousel for images, busy buttons, a progress bar, PopoverButton.
 - **Missing:** A carousel for any content with several items, a dialog for a long step with cancel, a badge with a figure that opens details.
-- **Solution:** Three small parts from existing ones, in the groups where their relatives stand.
+- **Solution:** Three small parts from existing ones, in one file of their own, because the files of their relatives are nearly full.
 - **Release:** 1.1. **Priority:** P3
 - **Depends on:** [CX-12](IMPLEMENTATION-TASKS.md#cx-12)
-- **Where:** `src/Lozema.React/extras/ImageCarousel.tsx`, `src/Lozema.React/feedback/marks.tsx`
+- **Where:** `src/Lozema.React/page-parts/Carousel.tsx`, `src/Lozema.React/page-parts/WaitDialog.tsx`, `src/Lozema.React/page-parts/FigureTag.tsx`, `src/Lozema.React/extras/ImageCarousel.tsx`, `src/Lozema.React/feedback/marks.tsx`
 - **Elements:** Busy Dialog, Carousel, Generic Tag
 - **Accepted when:**
   - The carousel shows one to four items by width and never moves by itself
   - The dialog says how far the step is and can be cancelled when the page allows it
   - The badge is a button and says so
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/page-parts.test.ts`: one to four items by width, no movement by itself, both directions, progress and cancel, the badge as a button
 
 <a id="cx-27"></a>
 

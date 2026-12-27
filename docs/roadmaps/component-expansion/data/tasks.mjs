@@ -200,10 +200,10 @@ export const tasks = [
     accept: ['EGP, KWD and JPY stand with their points in one line, in both directions', 'Copying gives the plain amount', 'Totals of different currencies are never added'],
   }),
   task('CX-26', 'Carousel, WaitDialog and FigureTag', '1.1', 'P3', 'check', {
-    depends: ['CX-12'], files: ['src/Lozema.React/extras/ImageCarousel.tsx', 'src/Lozema.React/feedback/marks.tsx'],
+    state: 'built', evidence: ['`tests/browser/page-parts.test.ts`: one to four items by width, no movement by itself, both directions, progress and cancel, the badge as a button'], depends: ['CX-12'], files: ['src/Lozema.React/page-parts/Carousel.tsx', 'src/Lozema.React/page-parts/WaitDialog.tsx', 'src/Lozema.React/page-parts/FigureTag.tsx', 'src/Lozema.React/extras/ImageCarousel.tsx', 'src/Lozema.React/feedback/marks.tsx'],
     have: 'A carousel for images, busy buttons, a progress bar, PopoverButton.',
     missing: 'A carousel for any content with several items, a dialog for a long step with cancel, a badge with a figure that opens details.',
-    solution: 'Three small parts from existing ones, in the groups where their relatives stand.',
+    solution: 'Three small parts from existing ones, in one file of their own, because the files of their relatives are nearly full.',
     accept: ['The carousel shows one to four items by width and never moves by itself', 'The dialog says how far the step is and can be cancelled when the page allows it', 'The badge is a button and says so'],
   }),
   task('CX-27', 'Milestone check of 1.1', '1.1', 'P1', '9', {

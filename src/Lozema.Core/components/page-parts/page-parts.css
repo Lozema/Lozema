@@ -1,0 +1,103 @@
+/* Items in one row, a dialog for a wait, and a figure that opens its details, in lozema-page-parts.css. */
+.lz-slides {
+  display: grid;
+  gap: var(--lozema-space-3);
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+.lz-slides-track {
+  --lz-many: 1;
+  --lz-gap: var(--lozema-space-4);
+  display: grid;
+  grid-auto-columns: calc((100% - (var(--lz-many) - 1) * var(--lz-gap)) / var(--lz-many));
+  grid-auto-flow: column;
+  gap: var(--lz-gap);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.lz-slides-track > li {
+  min-inline-size: 0;
+  scroll-snap-align: start;
+}
+.lz-slides-track > li > * {
+  block-size: 100%;
+}
+/* Each item has room for about 16rem of text. */
+@container (min-width: 32rem) {
+  .lz-slides-track:not([data-most="1"]) {
+    --lz-many: 2;
+  }
+}
+@container (min-width: 48rem) {
+  .lz-slides-track:is([data-most="3"], [data-most="4"]) {
+    --lz-many: 3;
+  }
+}
+@container (min-width: 64rem) {
+  .lz-slides-track[data-most="4"] {
+    --lz-many: 4;
+  }
+}
+/* The row itself takes the focus where the browser lets people scroll it with the keyboard. */
+.lz-slides-track:focus-visible {
+  outline-offset: calc(-1 * var(--lozema-focus-width));
+}
+.lz-slides-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lozema-space-3);
+}
+@media print {
+  .lz-slides-track {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
+  .lz-slides-bar {
+    display: none;
+  }
+}
+
+/* The page is off at once, but what lasts a moment is not seen. */
+.lz-wait-box,
+.lz-wait-box::backdrop {
+  animation: lz-late 1ms steps(1) var(--lz-wait, 0ms) backwards;
+}
+.lz-wait-box .lz-dialog-body {
+  display: grid;
+  gap: var(--lozema-space-3);
+}
+
+/* A badge that is a button: its edge is that of a control, and it is high enough for a finger. */
+.lz-figure-tag > .lz-btn {
+  border-radius: var(--lozema-radius-full);
+}
+.lz-figure-tag[data-tone="success"] > .lz-btn {
+  background: var(--lozema-success-bg);
+  color: var(--lozema-success-on-bg);
+}
+.lz-figure-tag[data-tone="warning"] > .lz-btn {
+  background: var(--lozema-warning-bg);
+  color: var(--lozema-warning-on-bg);
+}
+.lz-figure-tag[data-tone="danger"] > .lz-btn {
+  background: var(--lozema-danger-bg);
+  color: var(--lozema-danger-on-bg);
+}
+.lz-figure-tag[data-tone="info"] > .lz-btn {
+  background: var(--lozema-info-bg);
+  color: var(--lozema-info-on-bg);
+}
+.lz-figure-tag:not([data-tone="neutral"]) > .lz-btn > .lz-icon {
+  color: inherit;
+}
+.lz-figure-tag:not([data-tone="neutral"]) > .lz-btn {
+  border-color: currentColor;
+}
+.lz-figure-tag:not([data-tone="neutral"]) > .lz-btn:hover {
+  background: var(--lozema-bg-surface);
+}

@@ -91,6 +91,7 @@
   "src/Lozema.React/dist/lozema-react-color-picker.js": { "gzip": 4200 },
   "src/Lozema.React/dist/lozema-react-work-calendar.js": { "gzip": 4900 },
   "src/Lozema.React/dist/lozema-react-money.js": { "gzip": 1500 },
+  "src/Lozema.React/dist/lozema-react-page-parts.js": { "gzip": 2400 },
   "src/Lozema.React/dist/lozema-react-record-marks.js": { "gzip": 1900 },
   "src/Lozema.React/dist/lozema-react-business-charts.js": { "gzip": 11500 },
   "src/Lozema.React/dist/lozema-react-filter-set.js": { "gzip": 3300 },
