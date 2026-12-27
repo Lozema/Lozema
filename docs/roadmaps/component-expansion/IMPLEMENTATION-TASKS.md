@@ -408,8 +408,8 @@
   - The horizontal one starts at the right in Arabic
   - 10,000 entries, loaded in parts, scroll without a stop
   - On a phone the horizontal one becomes vertical
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/timeline.test.ts`: groups, one question for each search, a query kept in the address, steps from side to side in both directions, a phone, 10,000 entries
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/timeline.test.ts`: groups, one question for each search, a query kept in the address, steps from side to side in both directions, a phone, 10,000 entries
 
 <a id="cx-21"></a>
 
@@ -429,8 +429,8 @@
   - A related record opens in the same place, with a way back
   - Actions that the person may not use are absent, and the server checks again
   - A failed load can be tried again
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/quick-view.test.ts`: every way in and out, related records and the way back, a refused and a lost action, a phone. It stands in a file of its own, so that pages with `HoverCard` do not grow
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/quick-view.test.ts`: every way in and out, related records and the way back, a refused and a lost action, a phone. It stands in a file of its own, so that pages with `HoverCard` do not grow
 
 <a id="cx-22"></a>
 
@@ -450,8 +450,8 @@
   - A chosen token stays a token when the theme changes
   - The theme editor uses it, and its files stay as they are
   - ColorInput without `picker` loads nothing new
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/color-picker.test.ts`: the three notations typed and pasted, everything with the keyboard, contrast, a color of the theme that stays one, and that `ColorInput` without `picker` loads nothing
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/color-picker.test.ts`: the three notations typed and pasted, everything with the keyboard, contrast, a color of the theme that stays one, and that `ColorInput` without `picker` loads nothing
 
 <a id="cx-23"></a>
 
@@ -469,8 +469,8 @@
   - Typing hides groups without a hit
   - Items without a group look as before
   - The main script stays below its limit
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once
 
 <a id="cx-24"></a>
 
@@ -488,8 +488,8 @@
   - A special day says its name
   - The week follows the first day of the settings
   - Old uses look the same
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now
 
 <a id="cx-25"></a>
 
@@ -506,8 +506,8 @@
   - EGP, KWD and JPY stand with their points in one line, in both directions
   - Copying gives the plain amount
   - Totals of different currencies are never added
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/money.test.ts`: the points of EGP, KWD and JPY at the same place in both directions, in a table and in the data grid, copying, and one sum for each currency
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/money.test.ts`: the points of EGP, KWD and JPY at the same place in both directions, in a table and in the data grid, copying, and one sum for each currency
 
 <a id="cx-26"></a>
 
@@ -524,8 +524,8 @@
   - The carousel shows one to four items by width and never moves by itself
   - The dialog says how far the step is and can be cancelled when the page allows it
   - The badge is a button and says so
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/page-parts.test.ts`: one to four items by width, no movement by itself, both directions, progress and cancel, the badge as a button
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/page-parts.test.ts`: one to four items by width, no movement by itself, both directions, progress and cancel, the badge as a button
 
 <a id="cx-27"></a>
 
@@ -542,8 +542,8 @@
   - The example module uses at least five of the new parts from the kit
   - No public name was removed or changed its meaning
   - The owner has one page with pictures and the open questions
-- **State:** Built, not merged
-- **Evidence:** `tests/app/modules.test.ts` and `tests/modules/kit.mjs`: the example module takes the new parts from the kit; `tests/app/product-page.test.ts`: the record page with the new parts, in both layouts; Entry 57 of `docs/PENDING-OWNER-VISUAL-REVIEW.md`: pictures and open questions
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/app/modules.test.ts` and `tests/modules/kit.mjs`: the example module takes the new parts from the kit; `tests/app/product-page.test.ts`: the record page with the new parts, in both layouts; Entry 57 of `docs/PENDING-OWNER-VISUAL-REVIEW.md`: pictures and open questions
 
 ## 1.2 Advanced analytics
 
