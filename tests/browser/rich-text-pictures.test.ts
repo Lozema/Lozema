@@ -86,7 +86,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await press(page, w.insert);
     await until(page, 'chair-side.svg" alt=""');
     await panel(page).waitFor({ state: 'detached' });
-    expect(await text(page).evaluate(element => element === document.activeElement)).toBe(true);
+    await expect.poll(() => text(page).evaluate(element => element === document.activeElement)).toBe(true);
     expect((await now(page)).match(/<p/g)).toHaveLength(2);
     expect(await page.getByRole('button', { name: w.save, exact: true }).isDisabled()).toBe(false);
     /* The start of the line is where the page begins to read, and a small picture is small. */
