@@ -97,6 +97,7 @@ export function Pages({ page, open, children }: { page: string; open: (href: str
 | `@lozema/react/record-marks` | مسودة ومقفل ومعلَّم ومفضل وحالات وحدتك، بالشكل نفسه في كل مكان | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | رسوم التقارير: أعمدة وخطوط بمحورين وأهداف، ورسم الشلال، والأداء مقابل الهدف، والنقاط والفقاعات | `@lozema/core/charts.css` و`@lozema/core/business-charts.css` |
 | `@lozema/react/calendar-parts` | شريط أيام في صف واحد، وشهر في بطاقة مع مواعيد اليوم المختار | `@lozema/core/calendar-parts.css` |
+| `@lozema/react/planning` | تقويم التخطيط ومخطط جانت. وفي `@lozema/react/scheduler` و`@lozema/react/gantt` كل منهما وحده | `@lozema/core/planning.css` |
 | `@lozema/react/resource-load` | حمل العمل: ما على كل شخص في كل يوم، تحت مخطط جانت أو وحده | `@lozema/core/resource-load.css` |
 | `@lozema/react/plan-dates` | تواريخ جديدة لخطة: ينقل ما يتبع المهام المتأخرة، ويسمّي الحلقات وأطول سلسلة. حساب بلا مكوّن، ويحسبه الخادم بـ `PlanDates` من حزمة C# | – |
 | `@lozema/react/chart-explorer` | رسم يركّبه القارئ: ما يُعدّ وحسب ماذا، والأشكال المناسبة وحدها | `@lozema/core/chart-explorer.css` |

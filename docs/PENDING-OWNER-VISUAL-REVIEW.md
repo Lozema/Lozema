@@ -472,6 +472,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** the reasons behind a button, or the percentages in place of the counts.
 - **Task:** CX-30 to CX-33
 
+### 59. Planning: links, the load of people, the month of the scheduler, and days in one row
+
+![Arabic](review/59-roadmap-components-ar.png) ![English](review/59-roadmap-components-en.png)
+
+- **Where:** after the next publishing, the pages `GanttChart`, `ResourceLoad`, `Scheduler`, `EventCalendar`, `DateStrip` and `CalendarCard` of the library
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens. More work than time has a red frame and is said in words with the number of days. Days without work are tinted and carry their reason. In the month of the scheduler the events are bars over the days. New dates for a plan are a list in a dialog, and nothing moves before a yes. The row of days shows as many days as fit, and the card of the calendar has a mark on each day with events.
+- **Other way:** the number of events in place of the mark, or the proposed dates as pale bars in the chart in place of the list.
+- **Task:** CX-40 to CX-46
+
 ## Decided
 
 No entry yet.

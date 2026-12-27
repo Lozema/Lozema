@@ -97,6 +97,7 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/record-marks` | Draft, locked, flagged, favorite and the states of your module, the same in every place | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | Charts for reports: columns and lines with two axes and goals, a waterfall, values against their targets, and points and bubbles | `@lozema/core/charts.css`, `@lozema/core/business-charts.css` |
 | `@lozema/react/calendar-parts` | Days in one row, and a month in a card with the events of the chosen day | `@lozema/core/calendar-parts.css` |
+| `@lozema/react/planning` | Scheduler and Gantt chart. `@lozema/react/scheduler` and `@lozema/react/gantt` hold one of the two alone | `@lozema/core/planning.css` |
 | `@lozema/react/resource-load` | The work of people by day, below the Gantt chart or alone | `@lozema/core/resource-load.css` |
 | `@lozema/react/plan-dates` | New dates for a plan: what follows a late task moves, circles and the longest chain are named. A calculation without a component. The server works it out with `PlanDates` of the C# package | – |
 | `@lozema/react/chart-explorer` | A chart that people put together: what is counted and by what, with only the kinds that suit | `@lozema/core/chart-explorer.css` |
