@@ -542,8 +542,8 @@
   - The example module uses at least five of the new parts from the kit
   - No public name was removed or changed its meaning
   - The owner has one page with pictures and the open questions
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/app/modules.test.ts` and `tests/modules/kit.mjs`: the example module takes the new parts from the kit; `tests/app/product-page.test.ts`: the record page with the new parts, in both layouts; Entry 57 of `docs/PENDING-OWNER-VISUAL-REVIEW.md`: pictures and open questions
 
 ## 1.2 Advanced analytics
 

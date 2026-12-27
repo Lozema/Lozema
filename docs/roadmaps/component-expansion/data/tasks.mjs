@@ -207,6 +207,7 @@ export const tasks = [
     accept: ['The carousel shows one to four items by width and never moves by itself', 'The dialog says how far the step is and can be cancelled when the page allows it', 'The badge is a button and says so'],
   }),
   task('CX-27', 'Milestone check of 1.1', '1.1', 'P1', '9', {
+    state: 'built', evidence: ['`tests/app/modules.test.ts` and `tests/modules/kit.mjs`: the example module takes the new parts from the kit', '`tests/app/product-page.test.ts`: the record page with the new parts, in both layouts', 'Entry 57 of `docs/PENDING-OWNER-VISUAL-REVIEW.md`: pictures and open questions'],
     depends: ['CX-01', 'CX-04', 'CX-05', 'CX-06', 'CX-08', 'CX-09', 'CX-11', 'CX-13', 'CX-17', 'CX-18', 'CX-19', 'CX-20', 'CX-21', 'CX-22', 'CX-23', 'CX-24', 'CX-25', 'CX-26'],
     files: ['docs/guides/en/modules.md'], have: 'All checks of the repository.', missing: 'A look at the new parts together.',
     solution: 'The whole suite, Firefox and the engine of Safari once, one list page and one record page that use the new parts, the module kit with them, and one review page for the owner.',
