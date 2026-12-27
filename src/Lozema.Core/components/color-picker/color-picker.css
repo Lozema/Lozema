@@ -30,7 +30,6 @@
   border: 2px solid var(--lozema-bg-surface);
   border-radius: 50%;
   outline: 1px solid var(--lozema-text-primary);
-  background: var(--lz-swatch);
 }
 .lz-color-line {
   display: grid;

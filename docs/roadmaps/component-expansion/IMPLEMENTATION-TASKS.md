@@ -469,8 +469,8 @@
   - Typing hides groups without a hit
   - Items without a group look as before
   - The main script stays below its limit
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once
 
 <a id="cx-24"></a>
 

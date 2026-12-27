@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 28 |
+| Planned | 27 |
 | In progress | 0 |
-| Built, not merged | 10 |
+| Built, not merged | 11 |
 | Merged into develop | 12 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -39,7 +39,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-20](IMPLEMENTATION-TASKS.md#cx-20) | ActivityFeed and Timeline | Built, not merged | - | `tests/browser/timeline.test.ts`: groups, one question for each search, a query kept in the address, steps from side to side in both directions, a phone, 10,000 entries |
 | [CX-21](IMPLEMENTATION-TASKS.md#cx-21) | QuickView | Built, not merged | - | `tests/browser/quick-view.test.ts`: every way in and out, related records and the way back, a refused and a lost action, a phone. It stands in a file of its own, so that pages with `HoverCard` do not grow |
 | [CX-22](IMPLEMENTATION-TASKS.md#cx-22) | ColorPicker | Built, not merged | - | `tests/browser/color-picker.test.ts`: the three notations typed and pasted, everything with the keyboard, contrast, a color of the theme that stays one, and that `ColorInput` without `picker` loads nothing |
-| [CX-23](IMPLEMENTATION-TASKS.md#cx-23) | Combobox, MultiSelect and ItemList | Planned | - | - |
+| [CX-23](IMPLEMENTATION-TASKS.md#cx-23) | Combobox, MultiSelect and ItemList | Built, not merged | - | `tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once |
 | [CX-24](IMPLEMENTATION-TASKS.md#cx-24) | Calendar and TimePicker | Planned | - | - |
 | [CX-25](IMPLEMENTATION-TASKS.md#cx-25) | MoneyText | Planned | - | - |
 | [CX-26](IMPLEMENTATION-TASKS.md#cx-26) | Carousel, WaitDialog and FigureTag | Planned | - | - |

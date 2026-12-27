@@ -181,7 +181,7 @@ export const tasks = [
     accept: ['HEX, RGB and HSL show the same color and can be typed or pasted', 'Everything can be done with the keyboard, unlike in the reference', 'The contrast is shown with its number and what it is enough for', 'A chosen token stays a token when the theme changes', 'The theme editor uses it, and its files stay as they are', 'ColorInput without `picker` loads nothing new'],
   }),
   task('CX-23', 'Combobox, MultiSelect and ItemList', '1.1', 'P2', 'check', {
-    files: ['src/Lozema.React/choices/Combobox.tsx', 'src/Lozema.React/content/lists.tsx', 'src/Lozema.React/choices/Select.tsx'],
+    state: 'built', evidence: ['`tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once'], files: ['src/Lozema.React/choices/Combobox.tsx', 'src/Lozema.React/content/lists.tsx', 'src/Lozema.React/choices/Select.tsx'],
     have: 'Select has groups. Combobox, MultiSelect and ItemList have none.', missing: 'Groups with a heading.',
     solution: 'An optional `group` on their items, as Select has it.',
     accept: ['The heading is read once and cannot be chosen', 'Typing hides groups without a hit', 'Items without a group look as before', 'The main script stays below its limit'],

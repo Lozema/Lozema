@@ -160,7 +160,7 @@ export function ColorPicker({ value, onChange, onCommit, canFade = false, preset
       {/* The two lines below it do the same with the keyboard. */}
       <div
         className="lz-color-field" aria-hidden="true"
-        style={{ '--lz-area': `linear-gradient(to top, #000, #0000), ${line('#fff', solid({ h: hsv.h, s: 100, v: 100 }))}`, '--lz-x': `${hsv.s}%`, '--lz-y': `${100 - hsv.v}%`, '--lz-swatch': solid(hsv) }}
+        style={{ '--lz-area': `linear-gradient(to top, #000, #0000), ${line('#fff', solid({ h: hsv.h, s: 100, v: 100 }))}`, '--lz-x': `${hsv.s}%`, '--lz-y': `${100 - hsv.v}%` }}
         onPointerDown={event => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); isDown.current = true; point(event); }}
         onPointerMove={event => { if (isDown.current) point(event); }}
         onPointerUp={() => { isDown.current = false; }}

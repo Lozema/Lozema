@@ -960,6 +960,25 @@ export const MultiSelectAll: Sample = ({ t }) => {
   return <L.Field label={t('الفئات', 'Categories')}><L.MultiSelect all items={items} value={chosen} onChange={setChosen} /></L.Field>;
 };
 
+export const ComboboxGroups: Sample = ({ t }) => {
+  const [city, setCity] = useState<string | null>('jeddah');
+  const [saudi, egypt] = [t('السعودية', 'Saudi Arabia'), t('مصر', 'Egypt')];
+  const items = [{ value: 'riyadh', text: t('الرياض', 'Riyadh'), group: saudi }, { value: 'cairo', text: t('القاهرة', 'Cairo'), group: egypt }, { value: 'jeddah', text: t('جدة', 'Jeddah'), group: saudi }, { value: 'alexandria', text: t('الإسكندرية', 'Alexandria'), group: egypt }];
+  return <L.Field label={t('المدينة', 'City')}><L.Combobox items={items} value={city} onChange={setCity} /></L.Field>;
+};
+
+export const MultiSelectGroups: Sample = ({ t }) => {
+  const [chosen, setChosen] = useState<string[]>(['desks']);
+  const [office, home] = [t('المكتب', 'Office'), t('المنزل', 'Home')];
+  const items = [{ value: 'desks', text: t('مكاتب', 'Desks'), group: office }, { value: 'chairs', text: t('كراسي', 'Chairs'), group: office }, { value: 'carpets', text: t('سجاد', 'Carpets'), group: home }, { value: 'couches', text: t('كنب', 'Couches'), group: home }];
+  return <L.Field label={t('الفئات', 'Categories')}><L.MultiSelect all items={items} value={chosen} onChange={setChosen} /></L.Field>;
+};
+
+export const ItemListGroups: Sample = ({ t }) => {
+  const [today, before] = [t('اليوم', 'Today'), t('أمس', 'Yesterday')];
+  return <Content.ItemList label={t('آخر الطلبات', 'Latest orders')} items={[{ id: '1', title: t('الطلب 11077', 'Order 11077'), href: '#11077', group: today }, { id: '2', title: t('الطلب 11076', 'Order 11076'), href: '#11076', group: today }, { id: '3', title: t('الطلب 11075', 'Order 11075'), href: '#11075', group: before }]} />;
+};
+
 export const CalendarWeeks: Sample = ({ t }) => {
   const [day, setDay] = useState<string | null>('2026-12-22');
   return <L.LozemaProvider language={t('ar', 'en') as 'ar' | 'en'} dates={{ weekNumbers: true, weekStart: 1, now: '2026-12-22T09:00:00Z' }}><L.Calendar value={day} onChange={setDay} /></L.LozemaProvider>;
