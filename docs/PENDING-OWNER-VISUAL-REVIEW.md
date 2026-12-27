@@ -482,6 +482,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** the number of events in place of the mark, or the proposed dates as pale bars in the chart in place of the list.
 - **Task:** CX-40 to CX-46
 
+### 60. Forms, tables, lists and charts from a description, and cards from data
+
+![Arabic](review/60-roadmap-components-ar.png) ![English](review/60-roadmap-components-en.png)
+
+- **Where:** after the next publishing, the pages `SmartForm`, `SmartTable`, `SmartList`, `SmartChart` and `ConfigurableCard` of the library, and the dashboard at https://staging.lozema.com when the module of announcements is installed
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens and existing components. The server describes the fields, and the page draws them. The chart says below itself which kinds it does not offer, and why. A card with a fault says so in its own frame and names the place, and the cards beside it stay.
+- **Other way:** the place of a fault shown only to people who may manage modules.
+- **Task:** CX-50 to CX-55
+
 ## Decided
 
 No entry yet.
