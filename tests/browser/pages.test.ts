@@ -27,15 +27,16 @@ afterAll(async () => {
 
 test('the build is there', () => expect(scenes(ROOT).length).toBeGreaterThan(0));
 
+/* One test for each size: with every theme a page is looked at seven times on each, and three sizes in one test took a busy machine more than its minute. */
 for (const scene of scenes(ROOT))
   for (const { lang, dir } of LANGUAGES)
-    test.concurrent(`${scene.name}, ${lang}`, async () => {
-      const url = `/a11y-${scene.name}-${lang}`;
-      server.pages.set(url, `<!doctype html><html lang="${lang}" dir="${dir}"><meta name="viewport" content="width=device-width">${scene.html(lang)}</html>`);
-      const problems: string[] = [];
-      const known = KNOWN[scene.name] ?? [];
-      const seen = new Set<string>();
-      for (const size of SIZES) {
+    for (const size of SIZES)
+      test.concurrent(`${scene.name}, ${lang}, ${size.name}`, async () => {
+        const url = `/a11y-${scene.name}-${lang}`;
+        server.pages.set(url, `<!doctype html><html lang="${lang}" dir="${dir}"><meta name="viewport" content="width=device-width">${scene.html(lang)}</html>`);
+        const problems: string[] = [];
+        const known = KNOWN[scene.name] ?? [];
+        const seen = new Set<string>();
         const page = await browser.newPage({ viewport: { width: size.width, height: size.height } });
         await page.goto(server.url + url);
         await page.addScriptTag({ content: axe });
@@ -67,7 +68,6 @@ for (const scene of scenes(ROOT))
           problems.push(...found.filter(f => !known.some(id => f.startsWith(`${id}:`))).map(f => `${theme} ${size.name}: ${f}`));
         }
         await page.close();
-      }
-      expect(problems).toEqual([]);
-      expect([...seen].toSorted()).toEqual([...known].toSorted());
-    });
+        expect(problems).toEqual([]);
+        expect([...seen].toSorted()).toEqual([...known].toSorted());
+      });

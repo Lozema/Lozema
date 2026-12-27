@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { Browser, Page } from 'playwright';
 import { launch } from './browser.mjs';
+import { watchRequests } from './quiet';
 import { serve } from './serve.mjs';
 import { ROOT } from './source-files.mjs';
 
@@ -20,18 +21,19 @@ export const openStage = async () => {
   const addressOf = (name: string, language: Language, theme: string, values: Values) =>
     `${server.url}/${language}/stage/${name}.html#${new URLSearchParams({ language, theme, ...Object.fromEntries(Object.entries(values).map(([key, value]) => [`p.${key}`, JSON.stringify(value)])) })}`;
   return {
-    /** A new page with the example. `faults` collects what the console and the network report. */
+    /** A new page with the example. `faults` collects what the console and the network report, `quiet` waits until nothing is on its way. */
     open: async (name: string, language: Language, { theme = 'haly', width = 1300, height = 900, values = {} }: { theme?: string; width?: number; height?: number; values?: Values } = {}) => {
       const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
       const faults: string[] = [];
       page.on('pageerror', error => faults.push(error.message));
       page.on('console', message => { if (message.type() === 'error') faults.push(message.text()); });
       page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('/favicon.ico')) faults.push(`${response.url()} is missing`); });
+      const quiet = watchRequests(page);
       await page.goto(addressOf(name, language, theme, values));
       await page.locator('.site-stage > *').first().waitFor({ state: 'attached' });
       /* The example listens to keys in effects, and these run after its first drawing. A key pressed before that goes nowhere. */
       await page.evaluate(() => new Promise<void>(done => { requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
-      return { page, faults };
+      return { page, faults, quiet };
     },
     /** Another theme, state or language in the same page. */
     change: (page: Page, name: string, language: Language, theme: string, values: Values = {}) => page.evaluate(address => {

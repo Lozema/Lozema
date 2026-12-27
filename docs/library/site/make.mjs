@@ -68,7 +68,7 @@ export const codeOf = (source, name, lang) => {
     .replace(new RegExp(`\\bt\\((${text}|\`[^\`]*\`), (${text}|\`[^\`]*\`)\\)( as 'ar' \\| 'en')?`, 'g'), (_, ar, _ar, en) => (lang === 'ar' ? ar : en))
     .replace(new RegExp(`\\b(${Object.keys(from).join('|')})\\.(\\w+)`, 'g'), (_, group, one) => { names[from[group]].add(one); return one; });
   for (const one of ['showToast', 'announce']) if (code.includes(`${one}(`)) names['@lozema/react'].add(one);
-  const core = ['formatMoney', 'formatNumber', 'formatPercent', 'iconNames', 'IconName', 'matches'].filter(one => new RegExp(`\\b${one}\\b`).test(code)).map(named);
+  const core = ['formatDate', 'formatMoney', 'formatNumber', 'formatPercent', 'iconNames', 'IconName', 'matches'].filter(one => new RegExp(`\\b${one}\\b`).test(code)).map(named);
   const imports = [
     core.length ? `import { ${core.join(', ')} } from '@lozema/core';` : '',
     ...Object.entries(names).map(([file, used]) => (used.size ? `import { ${[...used].toSorted().map(named).join(', ')} } from '${file}';` : '')),

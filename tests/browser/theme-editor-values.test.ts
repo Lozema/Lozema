@@ -4,6 +4,7 @@ import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { highContrast, themes } from '../../src/Lozema.Core/index';
 import { isChromium, launch } from '../lib/browser.mjs';
+import { watchRequests } from '../lib/quiet';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 import { COLOR, themePlaces, themeScenes, type ThemeScene } from './theme-scenes';
@@ -86,9 +87,10 @@ describe.runIf(isChromium).concurrent('a component shows the value', () => {
     const scene: ThemeScene = themeScenes[name as keyof typeof themeScenes];
     const context = await browser.newContext({ viewport: { width: scene.width ?? 1280, height: 800 }, reducedMotion: scene.moves ? 'no-preference' : 'reduce', ...(scene.touch ? { hasTouch: true, isMobile: true } : {}) });
     const page = await context.newPage();
+    const quiet = watchRequests(page);
     await page.goto(`${server.url}/ar/stage/${scene.page}.html#${scene.settings ?? 'usual'}`);
     await page.locator('body *:visible').first().waitFor();
-    await page.waitForLoadState('networkidle');
+    await quiet();
     await page.evaluate(rules => {
       document.documentElement.dataset['lzTheme'] = 'my-theme';
       const [theme, still] = [new CSSStyleSheet(), new CSSStyleSheet()];

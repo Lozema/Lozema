@@ -115,8 +115,7 @@ span.lz-load-fold {
 /* A frame too, so that it is not told by its color alone. */
 .lz-load-box td.lz-load-over {
   background: var(--lozema-danger-bg);
-  color: var(--lozema-danger-text);
-  outline: 2px solid;
+  outline: 2px solid var(--lozema-danger-text);
   outline-offset: -2px;
 }
 .lz-load-task > th {
