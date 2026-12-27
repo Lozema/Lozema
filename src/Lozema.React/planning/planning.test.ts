@@ -17,7 +17,7 @@ test('what goes on after midnight is there on both days, what ends at midnight i
   const night = event({ start: '2026-12-22T19:00:00Z', end: '2026-12-22T23:00:00Z' });
   expect(takingsOf([night], { from: '2026-12-23', to: '2026-12-23' }, zone)).toMatchObject([{ day: '2026-12-22', from: 1320, to: 1560 }]);
   expect(takingsOf([event({ start: '2026-12-22T19:00:00Z', end: '2026-12-22T21:00:00Z' })], { from: '2026-12-23', to: '2026-12-23' }, zone)).toEqual([]);
-  expect(hoursOf(takingsOf([night], { from: '2026-12-23', to: '2026-12-23' }, zone), '2026-12-23', { from: '08:00', to: '18:00' })).toEqual({ from: 0, to: 1080 });
+  expect(hoursOf(takingsOf([night], { from: '2026-12-23', to: '2026-12-23' }, zone), '2026-12-23', [{ from: '08:00', to: '18:00' }])).toEqual({ from: 0, to: 1080 });
 });
 
 test('moving keeps the length, stretching never turns it around', () => {
@@ -40,6 +40,13 @@ test('events at the same time take one lane each, and a lane is used again', () 
   expect(lanes).toBe(3);
   expect(Object.fromEntries(laneOf)).toEqual({ 'a 2026-12-22': 0, 'b 2026-12-22': 1, 'd 2026-12-22': 2, 'c 2026-12-22': 0 });
   expect(periodOf('week', '2026-12-25', 0)).toEqual({ from: '2026-12-20', to: '2026-12-26' });
+  expect(periodOf('month', '2027-01-31', 0)).toEqual({ from: '2027-01-01', to: '2027-01-31' });
+  expect(periodOf('month', '2028-02-29', 6)).toEqual({ from: '2028-02-01', to: '2028-02-29' });
+});
+
+test('a day shows the hours of every row, from the first that starts to the last that ends', () => {
+  expect(hoursOf([], day.from, [{ from: '08:00', to: '13:00' }, { from: '13:30', to: '18:30' }])).toEqual({ from: 480, to: 1140 });
+  expect(hoursOf([], day.from, [{ from: '16:00', to: '00:00' }])).toEqual({ from: 960, to: 1440 });
 });
 
 const tasks: GanttTask[] = [

@@ -1,10 +1,27 @@
-import { addDays, daysBetween, fromMoment, minutesOf, timeOf, toMoment, weekStart as startOfWeek, type Weekday } from '@lozema/core';
+import { addDays, addMonths, daysBetween, fromMoment, minutesOf, timeOf, toMoment, weekStart as startOfWeek, type Weekday } from '@lozema/core';
 
+export interface SchedulerWork {
+  /** `08:00`. */
+  from: string;
+  to: string;
+  days?: readonly Weekday[] | undefined;
+}
 export interface SchedulerRow {
   id: string;
   /** A person, a room or a machine. */
   text: string;
   detail?: string | undefined;
+  /** Its own hours, in place of those of all rows. */
+  work?: SchedulerWork | undefined;
+}
+export interface SchedulerDay {
+  date: string;
+  /** Why: a holiday, a leave, a stock count. */
+  text: string;
+  /** Only this row. Without it, all of them. */
+  row?: string | undefined;
+  /** Work goes on that day, and only the words show. */
+  open?: boolean | undefined;
 }
 export interface SchedulerEvent {
   id: string;
@@ -21,7 +38,7 @@ export interface SchedulerEvent {
   /** It cannot be moved. */
   fixed?: boolean | undefined;
 }
-export type SchedulerView = 'day' | 'week';
+export type SchedulerView = 'day' | 'week' | 'month';
 export interface SchedulerPeriod {
   from: string;
   to: string;
@@ -46,6 +63,8 @@ export interface Taking {
   row: string;
 }
 
+export const isSame = (a: Taking, b: Taking): boolean => a.from === b.from && a.to === b.to && a.day === b.day && a.row === b.row;
+
 /** Every time an event takes place that touches the days of the period. */
 export const takingsOf = (events: readonly SchedulerEvent[], { from, to }: SchedulerPeriod, zone: string): Taking[] =>
   events.flatMap(event => {
@@ -56,7 +75,11 @@ export const takingsOf = (events: readonly SchedulerEvent[], { from, to }: Sched
     return [...new Set([start.date, ...(event.days ?? [])])].filter(day => day <= to && addDays(day, Math.max(0, Math.ceil((first + length) / FULL_DAY) - 1)) >= from).map(day => ({ key: `${event.id} ${day}`, event, day, from: first, to: first + length, row: event.row }));
   }).toSorted((a, b) => a.day.localeCompare(b.day) || a.from - b.from || b.to - a.to);
 
-export const periodOf = (view: SchedulerView, date: string, weekStart: Weekday): SchedulerPeriod => (view === 'day' ? { from: date, to: date } : { from: startOfWeek(date, weekStart), to: addDays(startOfWeek(date, weekStart), 6) });
+export const periodOf = (view: SchedulerView, date: string, weekStart: Weekday): SchedulerPeriod => {
+  if (view === 'day') return { from: date, to: date };
+  if (view === 'month') return { from: `${date.slice(0, 8)}01`, to: addDays(`${addMonths(date, 1).slice(0, 8)}01`, -1) };
+  return { from: startOfWeek(date, weekStart), to: addDays(startOfWeek(date, weekStart), 6) };
+};
 
 /** The same at another place, in steps, never shorter than one step. `part` is what was pulled. */
 export const shifted = (taking: Taking, minutes: number, part: 'all' | 'start' | 'end', step: number): Taking => {
@@ -75,9 +98,9 @@ export const momentsOf = ({ day, from, to }: Taking, zone: string): { start: str
   return { start: at(from), end: at(to) };
 };
 
-/** The hours that a day shows: those of work, and as many more as its events need. */
-export const hoursOf = (takings: readonly Taking[], day: string, work: { from: string; to: string }): { from: number; to: number } => {
-  let [from, to] = [minutesOf(work.from), minutesOf(work.to) || FULL_DAY];
+/** The hours that a day shows: those of work in all rows, and as many more as its events need. */
+export const hoursOf = (takings: readonly Taking[], day: string, works: readonly { from: string; to: string }[]): { from: number; to: number } => {
+  let [from, to] = [Math.min(...works.map(one => minutesOf(one.from))), Math.max(...works.map(one => minutesOf(one.to) || FULL_DAY))];
   for (const one of takings) {
     const before = daysBetween(one.day, day) * FULL_DAY;
     [from, to] = [Math.min(from, Math.max(0, one.from - before)), Math.max(to, Math.min(FULL_DAY, one.to - before))];

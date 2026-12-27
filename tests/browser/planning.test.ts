@@ -24,7 +24,7 @@ afterAll(async () => {
   const open = async (name: string, { scene = '', props = {}, ...options }: Parameters<Browser['newPage']>[0] & { scene?: string; props?: Record<string, unknown> } = {}) => {
     const page = await browser.newPage({ viewport: { width: 900, height: 900 }, reducedMotion: 'reduce', ...options });
     const given = Object.entries(props).map(([key, value]) => `&p.${key}=${encodeURIComponent(JSON.stringify(value))}`).join('');
-    await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}${scene && `&scene=${scene}`}${given}`);
+    await page.goto(`${server.url}/${lang}/stage/${name}.html#language=${lang}${scene && `&scene=${encodeURIComponent(scene)}`}${given}`, { waitUntil: 'networkidle' });
     await page.locator('[data-stage] > *').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
     return page;
@@ -69,7 +69,7 @@ afterAll(async () => {
     await page.close();
   });
 
-  test('scheduler: an end is pulled in steps, and never past the start', async ({ expect: within }) => {
+  test('scheduler: an end is pulled in steps, and never past the start', async () => {
     const page = await open('Scheduler');
     const end = '[data-event="2 2026-12-22"] > [data-end=end]';
     const width = await hour(page);
@@ -79,7 +79,7 @@ afterAll(async () => {
     await page.locator('.lz-plan-wish', { hasText: '13:00 – 13:15' }).waitFor();
     await page.mouse.up();
     await event(page, t('جرد الرف 4', 'Count shelf 4')).click();
-    within(await page.locator('[popover]:popover-open').innerText()).toContain('13:00 – 13:15');
+    await page.locator('[popover]:popover-open').getByText('13:00 – 13:15').waitFor();
     await page.close();
   });
 
@@ -133,6 +133,88 @@ afterAll(async () => {
     await page.locator('thead button').first().click();
     await page.locator('.lz-plan-day').waitFor();
     within(await page.locator('[data-event]').count()).toBe(1);
+    await page.close();
+  });
+
+  test('scheduler: a month shows events over whole days and moves them by days, whatever part was taken', async ({ expect: within }) => {
+    const page = await open('Scheduler', { scene: 'view=month' });
+    const day = (await page.locator('thead [data-day]').first().boundingBox())!.width;
+    const count = event(page, t('جرد المخزن', 'Stock count'));
+    within(Math.round((await count.boundingBox())!.width / day)).toBe(3);
+    await page.getByRole('heading', { name: t('ديسمبر 2026', 'December 2026') }).waitFor();
+    /* Omar's bar of two days, taken at its second day. */
+    const repair = event(page, t('صيانة الرافعة', 'Forklift service'));
+    const { x, y, width, height } = (await repair.boundingBox())!;
+    const from = lang === 'ar' ? x + width / 4 : x + (width * 3) / 4;
+    await page.mouse.move(from, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from + (later * day) / 2, y + height / 2, { steps: 3 });
+    await page.mouse.move(from + later * day, y + height / 2, { steps: 3 });
+    await page.mouse.up();
+    await said(page, t('23 ديسمبر 2026', '23 December 2026'));
+    within(await page.locator('[data-event="repair 2026-12-23"]').count()).toBe(1);
+    await page.getByRole('button', { name: t('التالي', 'Later') }).click();
+    await page.getByRole('heading', { name: t('يناير 2027', 'January 2027') }).waitFor();
+    within(await page.locator('thead [data-day]').count()).toBe(31);
+    await page.close();
+  });
+
+  test('scheduler: an event is copied with the mouse and Ctrl, and the first one stays', async ({ expect: within }) => {
+    const page = await open('Scheduler', { scene: 'view=month' });
+    const day = (await page.locator('thead [data-day]').first().boundingBox())!.width;
+    await page.keyboard.down('Control');
+    await pull(page, '[data-event="visit 2026-12-22"]', later * day);
+    await page.locator('.lz-plan-wish', { hasText: '+' }).waitFor();
+    await page.mouse.up();
+    await page.keyboard.up('Control');
+    await said(page, t('نُسخ «زيارة عميل»', 'Copied “Customer visit”'));
+    within(await event(page, t('زيارة عميل', 'Customer visit')).count()).toBe(2);
+    within(await page.locator('[data-event="visit 2026-12-22"]').count()).toBe(1);
+    /* Without a place for copies Ctrl changes nothing: it is moved. */
+    const other = await open('Scheduler');
+    await other.keyboard.down('Control');
+    await pull(other, '[data-event="1 2026-12-22"]', later * await hour(other));
+    await other.mouse.up();
+    await said(other, shipment);
+    within(await event(other, shipment).count()).toBe(1);
+    await other.close();
+    await page.close();
+  });
+
+  test('scheduler: an event is copied with the keyboard, also one that may not be moved', async ({ expect: within }) => {
+    const page = await open('Scheduler', { scene: 'view=month' });
+    const shelves = t('نقل الأرفف', 'Move the shelves');
+    await event(page, shelves).focus();
+    await page.keyboard.press('Enter');
+    const box = page.locator('[popover]:popover-open');
+    const copy = box.getByRole('button', { name: t('نسخ الموعد', 'Copy the event') });
+    await copy.waitFor();
+    within(await box.getByRole('button', { name: t('يوم أبعد', 'One day later') }).count()).toBe(0);
+    const isAt = () => copy.evaluate(element => element === document.activeElement);
+    for (let at = 0; at < 8 && !(await isAt()); at++) await page.keyboard.press('Tab');
+    within(await isAt()).toBe(true);
+    await page.keyboard.press('Enter');
+    await said(page, t('نُسخ «نقل الأرفف»: 24 ديسمبر 2026', 'Copied “Move the shelves”: 24 December 2026'));
+    within(await event(page, shelves).count()).toBe(2);
+    await page.keyboard.press('Escape');
+    within(await event(page, shelves).first().evaluate(element => element === document.activeElement)).toBe(true);
+    await page.close();
+  });
+
+  test('scheduler: each row has its own closed hours, and days off are named', async ({ expect: within }) => {
+    const page = await open('Scheduler', { scene: 'hours' });
+    const share = (row: string) => page.locator(`tr[data-row=${row}] > .lz-plan-ground`).evaluate(cell => ['--lz-min', '--lz-value'].map(name => Number.parseFloat(getComputedStyle(cell).getPropertyValue(name))));
+    within(await share('mona')).toEqual([0, 50]);
+    within(await share('ali')).toEqual([50, 100]);
+    within(await share('nour')).toEqual([100, 100]);
+    within(await page.getByRole('rowheader', { name: t('منى', 'Mona') }).innerText()).toContain('08:00 – 13:00');
+    within(await page.getByRole('rowheader', { name: t('نور', 'Nour') }).innerText()).toContain(t('إجازة', 'Leave'));
+    const month = await open('Scheduler', { scene: 'view=month' });
+    /* Huda works on four days a week, the others on five. The holiday is closed for all, the leave only for Omar. */
+    const closed = (row: string) => month.locator(`tr[data-row=${row}] .lz-plan-off`).count();
+    within([await closed('sara'), await closed('omar'), await closed('huda')]).toEqual([9, 11, 13]);
+    await month.getByRole('columnheader', { name: t('عطلة رسمية', 'Public holiday') }).waitFor();
+    await month.close();
     await page.close();
   });
 

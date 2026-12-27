@@ -929,6 +929,54 @@ export const SchedulerWeek: Sample = ({ t }) => {
   return <Plans.Scheduler label={t('حجز القاعات', 'Room bookings')} rows={rooms} events={events} view={view} onViewChange={setView} date={date} onDateChange={setDate} work={{ from: '08:00', to: '16:00', days: [0, 1, 2, 3, 4] }} onChange={({ event, start, end, row }) => setEvents(events.map(one => (one.id === event.id ? { ...one, start, end, row } : one)))} />;
 };
 
+export const SchedulerMonth: Sample = ({ t }) => {
+  const [date, setDate] = useState('2026-12-22');
+  const [view, setView] = useState<Plans.SchedulerView>('month');
+  const [events, setEvents] = useState<readonly Plans.SchedulerEvent[]>([
+    { id: 'count', title: t('جرد المخزن', 'Stock count'), row: 'sara', start: '2026-12-20T05:00:00Z', end: '2026-12-22T13:00:00Z', tone: 'info' },
+    { id: 'visit', title: t('زيارة عميل', 'Customer visit'), row: 'sara', start: '2026-12-22T09:00:00Z', end: '2026-12-22T10:00:00Z', tone: 'success' },
+    { id: 'repair', title: t('صيانة الرافعة', 'Forklift service'), row: 'omar', start: '2026-12-22T07:00:00Z', end: '2026-12-23T12:00:00Z', tone: 'warning' },
+    { id: 'move', title: t('نقل الأرفف', 'Move the shelves'), row: 'huda', start: '2026-12-23T06:00:00Z', end: '2026-12-24T12:00:00Z', tone: 'info', fixed: true },
+  ]);
+  return (
+    <Plans.Scheduler
+      label={t('خطة الفريق', 'Plan of the team')}
+      rows={[{ id: 'sara', text: t('سارة', 'Sara'), detail: t('الاستلام', 'Receiving') }, { id: 'omar', text: t('عمر', 'Omar'), detail: t('التجهيز', 'Packing') }, { id: 'huda', text: t('هدى', 'Huda'), detail: t('من الأحد إلى الأربعاء', 'Sunday to Wednesday'), work: { from: '09:00', to: '14:00', days: [0, 1, 2, 3] } }]}
+      events={events}
+      views={['day', 'week', 'month']}
+      view={view}
+      onViewChange={setView}
+      date={date}
+      onDateChange={setDate}
+      work={{ from: '08:00', to: '16:00', days: [0, 1, 2, 3, 4] }}
+      specialDays={[{ date: '2026-12-24', text: t('عطلة رسمية', 'Public holiday') }, { date: '2026-12-20', text: t('إجازة', 'Leave'), row: 'omar' }, { date: '2026-12-21', text: t('إجازة', 'Leave'), row: 'omar' }]}
+      legend={[{ tone: 'info', text: t('عمل داخلي', 'Work inside') }, { tone: 'success', text: t('مع العملاء', 'With customers') }, { tone: 'warning', text: t('صيانة', 'Service') }]}
+      onChange={({ event, start, end, row }) => setEvents(events.map(one => (one.id === event.id ? { ...one, start, end, row } : one)))}
+      onCopy={({ event, start, end, row }) => setEvents([...events, { ...event, id: `copy-${events.length}`, start, end, row, days: undefined, fixed: undefined }])}
+    />
+  );
+};
+
+export const SchedulerHours: Sample = ({ t }) => {
+  const [events, setEvents] = useState<readonly Plans.SchedulerEvent[]>([
+    { id: 'desk', title: t('استقبال الزوار', 'Front desk'), row: 'mona', start: '2026-12-22T06:00:00Z', end: '2026-12-22T09:00:00Z', tone: 'info' },
+    { id: 'calls', title: t('متابعة الاتصالات', 'Follow up calls'), row: 'ali', start: '2026-12-22T12:00:00Z', end: '2026-12-22T14:00:00Z' },
+  ]);
+  return (
+    <Plans.Scheduler
+      label={t('ورديات الاستقبال', 'Shifts of the front desk')}
+      rows={[{ id: 'mona', text: t('منى', 'Mona'), detail: t('صباحًا', 'Mornings'), work: { from: '08:00', to: '13:00' } }, { id: 'ali', text: t('علي', 'Ali'), detail: t('مساءً', 'Afternoons'), work: { from: '13:00', to: '18:00' } }, { id: 'nour', text: t('نور', 'Nour'), detail: t('طوال اليوم', 'All day') }]}
+      events={events}
+      view="day"
+      onViewChange={nothing}
+      date="2026-12-22"
+      onDateChange={nothing}
+      specialDays={[{ date: '2026-12-22', text: t('تدريب الإخلاء 11:00', 'Fire drill at 11:00'), open: true }, { date: '2026-12-22', text: t('إجازة', 'Leave'), row: 'nour' }]}
+      onChange={({ event, start, end, row }) => setEvents(events.map(one => (one.id === event.id ? { ...one, start, end, row } : one)))}
+    />
+  );
+};
+
 export const SchedulerLocked: Sample = ({ t }) => {
   const [date, setDate] = useState('2026-12-22');
   return <Plans.Scheduler readOnly label={t('حجز القاعات', 'Room bookings')} rows={[{ id: 'large', text: t('القاعة الكبيرة', 'Large room') }]} events={[{ id: 'offer', title: t('عرض للعميل', 'Offer to a customer'), row: 'large', start: '2026-12-22T10:00:00Z', end: '2026-12-22T11:30:00Z' }]} view="day" onViewChange={nothing} date={date} onDateChange={setDate} />;

@@ -56,14 +56,13 @@
 }
 
 /* ---------- people and hours ---------- */
+/* A column is an hour of a day, or a day of a month. */
 .lz-plan-box > table {
   table-layout: fixed;
   inline-size: 100%;
-}
-.lz-plan-day {
   min-inline-size: calc(10rem + var(--lz-columns) * 2 * var(--lozema-space-9));
 }
-.lz-plan-week {
+.lz-plan-box > .lz-plan-week {
   min-inline-size: calc(10rem + var(--lz-columns) * 8rem);
 }
 .lz-plan-box tr > :first-child {
@@ -76,7 +75,9 @@
   gap: var(--lozema-space-1);
   padding: var(--lozema-space-2);
 }
-.lz-plan-box tbody th .lz-muted {
+.lz-plan-said,
+.lz-plan-hours > *,
+.lz-plan-box th .lz-muted {
   display: block;
   font-size: var(--lozema-caption-size);
 }
@@ -87,13 +88,12 @@
   flex: 1 1 0;
   padding: var(--lozema-space-1-5) var(--lozema-space-1);
   color: var(--lozema-text-secondary);
-  font-size: var(--lozema-caption-size);
 }
 /* Outside the hours of work the ground is darker. */
 .lz-plan-track {
   block-size: calc(var(--lz-height) * var(--lozema-space-9) + var(--lozema-space-1));
 }
-.lz-plan-ground {
+.lz-plan-box td {
   position: relative;
   vertical-align: top;
 }
@@ -111,6 +111,7 @@
 [dir="rtl"] .lz-plan-ground::before {
   scale: -1 1;
 }
+.lz-plan-ground > p,
 .lz-plan-track > li {
   position: absolute;
   inset-block-start: calc(var(--lz-row) * var(--lozema-space-9) + var(--lozema-space-1));
@@ -119,10 +120,17 @@
   block-size: var(--lozema-space-8);
   padding-inline-end: 1px;
 }
+.lz-plan-said {
+  padding: 0 var(--lozema-space-2);
+  overflow: hidden;
+}
+.lz-plan-ground > p,
 .lz-plan-track > .lz-plan-now {
   inset-block: 0;
-  inline-size: 0;
   block-size: auto;
+}
+.lz-plan-track > .lz-plan-now {
+  inline-size: 0;
   padding: 0;
   border-inline-start: 2px solid var(--lozema-danger-text);
   pointer-events: none;
@@ -208,13 +216,9 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--lozema-space-1);
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 .lz-plan-week td {
   border-inline-start: var(--lozema-line) var(--lozema-border-subtle);
-  vertical-align: top;
 }
 .lz-plan-week td > ol {
   display: grid;
@@ -231,8 +235,6 @@
   padding: var(--lozema-space-1-5) var(--lozema-space-2);
   border: 0;
   background: none;
-  color: inherit;
-  font: inherit;
   text-align: start;
   cursor: pointer;
 }
@@ -340,7 +342,6 @@
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
   cursor: pointer;
 }
 span.lz-gantt-fold {

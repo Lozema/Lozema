@@ -251,7 +251,8 @@ export const tasks = [
     accept: ['Too much work is shown in words and not only in red', 'Days off count as no time', 'Both parts scroll together'],
   }),
   task('CX-42', 'PlanningCalendar', '1.3', 'P1', '5', {
-    files: ['src/Lozema.React/planning/Scheduler.tsx', 'src/Lozema.React/planning/hours.ts'],
+    files: ['src/Lozema.React/planning/Scheduler.tsx', 'src/Lozema.React/planning/hours.ts', 'src/Lozema.React/planning/EventDetails.tsx', 'src/Lozema.React/planning/pullEvents.ts'],
+    state: 'built', evidence: ['`tests/browser/planning.test.ts`: copying with Ctrl and the mouse and with keys alone, closed hours of each row, days off by name', '`tests/browser/scheduler-many.test.ts`: 1,000 events in a month scroll, and one is pulled among them'],
     have: 'Rows for people or rooms by day and week, moving and stretching, one set of hours.', missing: 'Month, hours for each row, copying an event, a legend, special days.',
     solution: 'Extend Scheduler; every new property is optional.',
     accept: ['An event is copied by mouse and by keyboard', 'Hours of each row show as closed time', '50 rows with 1,000 events in a month scroll without a stop'],

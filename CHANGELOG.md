@@ -57,6 +57,7 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 - A role can open the own orders of a person, those of their teams, those of their warehouses, or all. Every role that could see orders before sees all of them until you change it. The warehouses of a person are chosen on the page of people.
 - The cost of a product has its own right, "See what products cost". **After an update only roles that may change prices see it;** give it to others on the page of roles.
+- `Scheduler` can show a month, `views={['day', 'week', 'month']}`, with 1,000 events for 50 people. A row can have hours of its own, `specialDays` names holidays and leave, `legend` says what the colors mean, and `onCopy` lets an event be copied with the mouse or the keyboard. A page that sets none of them looks as before, and what pulls the events now loads after the page.
 
 ### Changed
 

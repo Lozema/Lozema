@@ -113,6 +113,8 @@
   "src/Lozema.React/dist/lozema-react-planning.js": { "gzip": 200 },
   "src/Lozema.React/dist/lozema-react-pull.js": { "gzip": 1000 },
   "src/Lozema.React/dist/lozema-react-scheduler.js": { "gzip": 5200 },
+  "src/Lozema.React/dist/lozema-react-scheduler-details.js": { "gzip": 1500 },
+  "src/Lozema.React/dist/lozema-react-scheduler-pull.js": { "gzip": 1000 },
   "src/Lozema.React/dist/lozema-react-qr-code.js": { "gzip": 4500 },
   "src/Lozema.React/dist/lozema-react-attachments.js": { "gzip": 7800 },
   "src/Lozema.React/dist/lozema-react-image-manager.js": { "gzip": 7000 },
