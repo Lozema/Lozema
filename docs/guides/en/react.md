@@ -96,6 +96,7 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/work-dialog` | A dialog that people move, resize and fill the screen with | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | Draft, locked, flagged, favorite and the states of your module, the same in every place | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | Charts for reports: columns and lines with two axes and goals, a waterfall, values against their targets, and points and bubbles | `@lozema/core/charts.css`, `@lozema/core/business-charts.css` |
+| `@lozema/react/money` | `MoneyText`: an amount with its currency, in a column with the points of all currencies in one line, `MoneyTotals`: one sum for each currency, and `moneyElement` for the cell of a grid | `@lozema/core/money.css` |
 | `@lozema/react/work-calendar` | `WorkCalendar`: a whole week, special days with their meaning and Hijri months, `HijriCalendar` for every date field, and `ClockInput`: a time to the second with a button for now | `@lozema/core/work-calendar.css` |
 | `@lozema/react/color-picker` | `ColorPicker`: any color by pointer, keyboard or as a text, with contrast and the colors of the theme | `@lozema/core/color-picker.css` |
 | `@lozema/react/quick-view` | `QuickView`: a record in short beside its link, with buttons and related records | `@lozema/core/content.css`, `@lozema/core/quick-view.css` |

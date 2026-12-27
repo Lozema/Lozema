@@ -8,7 +8,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | --- | --- |
 | Lozema has it | 22 |
 | Essential for the core | 4 |
-| Recommended reusable part | 32 |
+| Recommended reusable part | 33 |
 | Large, ordered on 2026-12-26 | 9 |
 | Belongs to a business module | 2 |
 | Out of scope | 7 |
@@ -60,6 +60,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Address editor**<br>محرر العنوان | Saudi and Egyptian addresses have fixed parts that every shop needs | – |
 | **Unit selector**<br>اختيار الوحدة | The number field shows a fixed unit; choosing among units is missing | – |
 | **Work calendar**<br>تقويم العمل | Offices in Saudi Arabia plan by Hijri months, teams plan by week, and holidays have to be seen before a day is chosen | – |
+| **Amounts in one line**<br>مبالغ بفواصل في خط واحد | Whoever buys in several countries compares amounts with two, three or no decimals in one column | – |
 | **Time with now**<br>وقت مع زر الآن | What happens now is noted now, and logs of machines need seconds | – |
 | **Color panel**<br>لوحة الألوان | Brand colors and parts of an editor need a color that is on no list, and people paste it in the form in which they got it | – |
 | **Quick view**<br>العرض السريع | Lists are full of links to customers, products and orders. A phone number or a quick approval should not cost the place in the list | – |

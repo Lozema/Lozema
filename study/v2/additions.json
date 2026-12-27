@@ -1169,6 +1169,30 @@
   "wanted": []
  },
  {
+  "id": "LZ-ADD-46",
+  "en": "Amounts in one line",
+  "ar": "مبالغ بفواصل في خط واحد",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Whoever buys in several countries compares amounts with two, three or no decimals in one column",
+  "required": {
+   "purpose": "Amounts of different currencies in one column with their points in one line, plain when copied, and one sum for each currency",
+   "shows": [
+    "alone",
+    "unknown",
+    "totals"
+   ]
+  },
+  "near": "The money field writes one amount, and a column aligned amounts by their last letter",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/money"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
   "id": "LZ-ADD-45",
   "en": "Time with now",
   "ar": "وقت مع زر الآن",

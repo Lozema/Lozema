@@ -96,6 +96,7 @@ export function Pages({ page, open, children }: { page: string; open: (href: str
 | `@lozema/react/work-dialog` | نافذة يحركها الشخص ويغير حجمها ويملأ بها الشاشة | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | مسودة ومقفل ومعلَّم ومفضل وحالات وحدتك، بالشكل نفسه في كل مكان | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | رسوم التقارير: أعمدة وخطوط بمحورين وأهداف، ورسم الشلال، والأداء مقابل الهدف، والنقاط والفقاعات | `@lozema/core/charts.css` و`@lozema/core/business-charts.css` |
+| `@lozema/react/money` | `MoneyText`: مبلغ بعملته، وفي العمود تقف فواصل العملات المختلفة في خط واحد، و`MoneyTotals`: مجموع لكل عملة وحدها، و`moneyElement` لخلية الجدول | `@lozema/core/money.css` |
 | `@lozema/react/work-calendar` | `WorkCalendar`: أسبوع كامل وأيام مميزة بمعانيها وأشهر هجرية، و`HijriCalendar` لكل حقول التاريخ، و`ClockInput`: وقت حتى الثانية مع زر الآن | `@lozema/core/work-calendar.css` |
 | `@lozema/react/color-picker` | `ColorPicker`: أي لون بالمؤشر أو لوحة المفاتيح أو كنص، مع التباين وألوان المظهر | `@lozema/core/color-picker.css` |
 | `@lozema/react/quick-view` | `QuickView`: سجل مختصر بجانب رابطه، معه أزرار وسجلات مرتبطة | `@lozema/core/content.css` و`@lozema/core/quick-view.css` |

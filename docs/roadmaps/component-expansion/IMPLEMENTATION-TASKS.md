@@ -478,7 +478,7 @@
 
 - **Status today:** Months, two months, closed days, week numbers, the Hijri day in each cell, times in steps of minutes.
 - **Missing:** Choosing a week, special days with a legend, Hijri as the main calendar, seconds, a button "now".
-- **Solution:** `WorkCalendar` and `ClockInput` in a file of their own, because the main script has no room: `pick="week"`, `marks` with a legend, `calendar="hijri"` with the Umm al-Qura calendar of the browser, `seconds` and `canNow`. `HijriCalendar` in the date settings puts the Hijri months into every date field. Values stay Gregorian days.
+- **Solution:** `WorkCalendar` and `ClockInput` in a file of their own, because the main script has no room: `pick="week"`, `marks` with a legend, `calendar="hijri"` with the published Umm al-Qura calendar as a table, because the browsers differ from it from 1451 AH on, `seconds` and `canNow`. `HijriCalendar` in the date settings puts the Hijri months into every date field. Values stay Gregorian days.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** nothing
 - **Where:** `src/Lozema.React/work-calendar/MonthGrid.tsx`, `src/Lozema.React/dates/Calendar.tsx`, `src/Lozema.React/dates/TimePicker.tsx`
@@ -497,17 +497,17 @@
 
 - **Status today:** Amounts are written with the decimals of each currency.
 - **Missing:** Decimal points below each other in a column with EGP and KWD.
-- **Solution:** A component and a function for the grid that reserve the place of three decimals.
+- **Solution:** `MoneyText`, and `moneyElement` for the grid, keep the room of three decimals and of the largest amount without measuring. `MoneyTotals` gives one sum for each currency. In a file of their own.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/fields/NumberInput.tsx`, `src/Lozema.React/simple-table/SimpleTable.tsx`
+- **Where:** `src/Lozema.React/money/amounts.ts`, `src/Lozema.React/fields/NumberInput.tsx`, `src/Lozema.React/simple-table/SimpleTable.tsx`
 - **Elements:** Currency
 - **Accepted when:**
   - EGP, KWD and JPY stand with their points in one line, in both directions
   - Copying gives the plain amount
   - Totals of different currencies are never added
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/money.test.ts`: the points of EGP, KWD and JPY at the same place in both directions, in a table and in the data grid, copying, and one sum for each currency
 
 <a id="cx-26"></a>
 

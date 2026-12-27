@@ -1,0 +1,35 @@
+/* Amounts of different currencies below each other, in lozema-money.css. */
+.lz-money {
+  white-space: nowrap;
+}
+.lz-money [data-room] {
+  display: inline-block;
+  text-align: end;
+}
+/* The largest amount of the column takes its room without being seen. Whoever copies a table gets each amount in one line, so nothing here is a grid. */
+.lz-money [data-room]::before {
+  content: attr(data-room);
+  display: block;
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+/* Arabic digits differ in width, so what stands after the point begins at one place. */
+.lz-money [data-room] > [data-room] {
+  text-align: start;
+}
+/* What a currency lacks of three decimals. */
+.lz-money [data-rest]::after {
+  content: attr(data-rest);
+  visibility: hidden;
+}
+/* The names are of different width, and in English they stand after the points. */
+.lz-money > [data-room] + span {
+  display: inline-block;
+  min-inline-size: 2.5em;
+  text-align: start;
+}
+.lz-money-sums {
+  display: inline-grid;
+  justify-items: end;
+}

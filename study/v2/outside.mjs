@@ -34,6 +34,7 @@ export const outside = [
   one('Stepper', 'مؤشر الخطوات', 'exists', 'Part of the wizard and of the status tracker', 'D:Stepper A:Steps', 'LZ-FRM-10 LZ-LST-09'),
   one('Wizard', 'الخطوات المتتابعة', 'exists', 'Checks each step', 'F:Wizard', 'LZ-FRM-10'),
   one('Work calendar', 'تقويم العمل', 'recommended', 'Offices in Saudi Arabia plan by Hijri months, teams plan by week, and holidays have to be seen before a day is chosen', ''),
+  one('Amounts in one line', 'مبالغ بفواصل في خط واحد', 'recommended', 'Whoever buys in several countries compares amounts with two, three or no decimals in one column', ''),
   one('Time with now', 'وقت مع زر الآن', 'recommended', 'What happens now is noted now, and logs of machines need seconds', ''),
   one('Color panel', 'لوحة الألوان', 'recommended', 'Brand colors and parts of an editor need a color that is on no list, and people paste it in the form in which they got it', ''),
   one('Quick view', 'العرض السريع', 'recommended', 'Lists are full of links to customers, products and orders. A phone number or a quick approval should not cost the place in the list', ''),

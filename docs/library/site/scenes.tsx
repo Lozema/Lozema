@@ -45,6 +45,7 @@ import * as Times from '@lozema/react/timeline';
 import * as Quick from '@lozema/react/quick-view';
 import * as Colors from '@lozema/react/color-picker';
 import * as Cal from '@lozema/react/work-calendar';
+import * as Money from '@lozema/react/money';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1653,6 +1654,23 @@ export const CalendarInField: Sample = ({ t }) => {
 export const ClockPlain: Sample = ({ t }) => {
   const [time, setTime] = useState<string | null>('08:15');
   return <L.Field label={t('وقت الوصول', 'Time of arrival')}><Cal.ClockInput value={time} onChange={setTime} /></L.Field>;
+};
+
+/* ---------- amounts ---------- */
+export const MoneyAlone: Sample = ({ t }) => <p>{t('المستحق', 'Due')}: <Money.MoneyText amount={18_250.5} currency="EGP" /></p>;
+
+export const MoneyUnknown: Sample = ({ t }) => <p>{t('المستحق', 'Due')}: <Money.MoneyText amount={null} currency="KWD" /></p>;
+
+export const MoneyInTable: Sample = ({ t }) => {
+  const orders = [{ id: '1042', amount: 18_250.5, currency: 'EGP' }, { id: '1043', amount: 412.375, currency: 'KWD' }, { id: '1044', amount: 96_000, currency: 'JPY' }, { id: '1046', amount: 1_749.5, currency: 'EGP' }];
+  const written = (order: (typeof orders)[number]) => <Money.MoneyText {...order} digits={6} />;
+  return (
+    <Tables.SimpleTable
+      label={t('طلبات الشراء', 'Purchase orders')} rows={orders} rowId={order => order.id} rowName={order => order.id} view="table"
+      columns={[{ id: 'id', title: t('الرقم', 'Number'), cell: order => order.id }, { id: 'amount', title: t('المبلغ', 'Amount'), number: true, cell: written }]}
+      totals={{ label: t('مجموع هذه الصفحة', 'Total of this page'), cells: { amount: <Money.MoneyTotals amounts={orders} digits={6} /> } }}
+    />
+  );
 };
 
 /* ---------- marks on records ---------- */

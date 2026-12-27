@@ -190,13 +190,13 @@ export const tasks = [
     state: 'built', evidence: ['`tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now'], files: ['src/Lozema.React/work-calendar/MonthGrid.tsx', 'src/Lozema.React/dates/Calendar.tsx', 'src/Lozema.React/dates/TimePicker.tsx'],
     have: 'Months, two months, closed days, week numbers, the Hijri day in each cell, times in steps of minutes.',
     missing: 'Choosing a week, special days with a legend, Hijri as the main calendar, seconds, a button "now".',
-    solution: '`WorkCalendar` and `ClockInput` in a file of their own, because the main script has no room: `pick="week"`, `marks` with a legend, `calendar="hijri"` with the Umm al-Qura calendar of the browser, `seconds` and `canNow`. `HijriCalendar` in the date settings puts the Hijri months into every date field. Values stay Gregorian days.',
+    solution: '`WorkCalendar` and `ClockInput` in a file of their own, because the main script has no room: `pick="week"`, `marks` with a legend, `calendar="hijri"` with the published Umm al-Qura calendar as a table, because the browsers differ from it from 1451 AH on, `seconds` and `canNow`. `HijriCalendar` in the date settings puts the Hijri months into every date field. Values stay Gregorian days.',
     accept: ['The months of Umm al-Qura are right for 1440 to 1460, compared with a published table', 'A special day says its name', 'The week follows the first day of the settings', 'Old uses look the same'],
   }),
   task('CX-25', 'MoneyText', '1.1', 'P2', 'check', {
-    files: ['src/Lozema.React/fields/NumberInput.tsx', 'src/Lozema.React/simple-table/SimpleTable.tsx'],
+    state: 'built', evidence: ['`tests/browser/money.test.ts`: the points of EGP, KWD and JPY at the same place in both directions, in a table and in the data grid, copying, and one sum for each currency'], files: ['src/Lozema.React/money/amounts.ts', 'src/Lozema.React/fields/NumberInput.tsx', 'src/Lozema.React/simple-table/SimpleTable.tsx'],
     have: 'Amounts are written with the decimals of each currency.', missing: 'Decimal points below each other in a column with EGP and KWD.',
-    solution: 'A component and a function for the grid that reserve the place of three decimals.',
+    solution: '`MoneyText`, and `moneyElement` for the grid, keep the room of three decimals and of the largest amount without measuring. `MoneyTotals` gives one sum for each currency. In a file of their own.',
     accept: ['EGP, KWD and JPY stand with their points in one line, in both directions', 'Copying gives the plain amount', 'Totals of different currencies are never added'],
   }),
   task('CX-26', 'Carousel, WaitDialog and FigureTag', '1.1', 'P3', 'check', {

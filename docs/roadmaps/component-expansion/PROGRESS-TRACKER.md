@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 26 |
+| Planned | 25 |
 | In progress | 0 |
-| Built, not merged | 12 |
+| Built, not merged | 13 |
 | Merged into develop | 12 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -41,7 +41,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-22](IMPLEMENTATION-TASKS.md#cx-22) | ColorPicker | Built, not merged | - | `tests/browser/color-picker.test.ts`: the three notations typed and pasted, everything with the keyboard, contrast, a color of the theme that stays one, and that `ColorInput` without `picker` loads nothing |
 | [CX-23](IMPLEMENTATION-TASKS.md#cx-23) | Combobox, MultiSelect and ItemList | Built, not merged | - | `tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once |
 | [CX-24](IMPLEMENTATION-TASKS.md#cx-24) | Calendar and TimePicker | Built, not merged | - | `tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now |
-| [CX-25](IMPLEMENTATION-TASKS.md#cx-25) | MoneyText | Planned | - | - |
+| [CX-25](IMPLEMENTATION-TASKS.md#cx-25) | MoneyText | Built, not merged | - | `tests/browser/money.test.ts`: the points of EGP, KWD and JPY at the same place in both directions, in a table and in the data grid, copying, and one sum for each currency |
 | [CX-26](IMPLEMENTATION-TASKS.md#cx-26) | Carousel, WaitDialog and FigureTag | Planned | - | - |
 | [CX-27](IMPLEMENTATION-TASKS.md#cx-27) | Milestone check of 1.1 | Planned | - | - |
 
