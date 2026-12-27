@@ -563,8 +563,8 @@
   - What is chosen shows without color
   - The donut has it too
   - A chosen value stays when new data comes
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server
+- **State:** Merged into develop
+- **Evidence:** [pull request 393](https://github.com/Lozema/Lozema/pull/393); `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server
 
 <a id="cx-31"></a>
 
@@ -581,8 +581,8 @@
   - Switching keeps every filter
   - The number of requests for one change is one for each chart at most
   - On phones the plain filters show
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure; `src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition
+- **State:** Merged into develop
+- **Evidence:** [pull request 393](https://github.com/Lozema/Lozema/pull/393); `tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure; `src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition
 
 <a id="cx-32"></a>
 
@@ -598,8 +598,8 @@
   - Every figure leads to the records it counts, with the same number
   - A slow part does not hold the others
   - The state is in the address
-- **State:** Built, not merged
-- **Evidence:** `tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application; `tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library; `tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted
+- **State:** Merged into develop
+- **Evidence:** [pull request 393](https://github.com/Lozema/Lozema/pull/393); `tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application; `tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library; `tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted
 
 <a id="cx-33"></a>
 
@@ -615,8 +615,8 @@
   - A kind that would mislead is not offered, and the reason is shown
   - A saved exploration opens the same
   - The server decides which measures a person may see
-- **State:** Built, not merged
-- **Evidence:** `src/Lozema.React/chart-explorer/kinds.test.ts` and `tests/browser/chart-explorer.test.ts`: only suitable kinds are offered, and the others say why; `tests/app/reports.test.ts`: the numbers are those of the database and a saved chart opens the same, on the real application; `tests/dotnet/Lozema.Admin.Tests/ReportExplorerTests.cs`: the page is offered only the measures of the reader, and the server refuses the others
+- **State:** Merged into develop
+- **Evidence:** [pull request 393](https://github.com/Lozema/Lozema/pull/393); `src/Lozema.React/chart-explorer/kinds.test.ts` and `tests/browser/chart-explorer.test.ts`: only suitable kinds are offered, and the others say why; `tests/app/reports.test.ts`: the numbers are those of the database and a saved chart opens the same, on the real application; `tests/dotnet/Lozema.Admin.Tests/ReportExplorerTests.cs`: the page is offered only the measures of the reader, and the server refuses the others
 
 ## 1.3 Planning and resources
 
