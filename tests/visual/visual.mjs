@@ -29,7 +29,7 @@ async function capture(root, sabotage = '', themes = THEMES) {
     for (const scene of scenes(root)) for (const { lang, dir } of LANGUAGES) {
       server.pages.set(`/${scene.name}-${lang}`, `<!doctype html><html lang="${lang}" dir="${dir}">${lettersFirst(scene.html(lang))}<style>${sabotage}</style></html>`);
       await page.goto(`${server.url}/${scene.name}-${lang}`);
-      if (lettersFirst(scene.html(lang)) !== scene.html(lang)) await page.waitForSelector('html[data-drawn]');
+      if (lettersFirst(scene.html(lang)) !== scene.html(lang)) await page.waitForSelector('html[data-drawn]').catch(error => { throw new Error(`${scene.name} in ${lang}, ${size.name}, of ${root} was not drawn`, { cause: error }); });
       /* A native select may keep the text it drew before its font arrived. It is laid out once more. */
       await page.evaluate(async () => {
         await document.fonts.ready;

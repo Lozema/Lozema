@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { build } from 'esbuild';
-import type { Browser, Page } from 'playwright';
+import type { Browser, Locator, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { engine, launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
@@ -81,6 +81,8 @@ const is = async (page: Page, wanted: string) => {
   await page.waitForFunction(() => !document.querySelector('[role="treeitem"][aria-busy]'));
   expect(await tree(page)).toBe(wanted);
 };
+/* Firefox tells the page about the pointer a moment after the test has moved it. */
+const shows = (at: Locator, name: string, value: string) => at.and(at.page().locator(`[${name}="${value}"]`)).waitFor();
 async function drag(page: Page, from: string, to: string, part: number) {
   const [start, end] = [(await row(page, from).boundingBox())!, (await row(page, to).boundingBox())!];
   await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
@@ -95,11 +97,11 @@ describe.concurrent.each(['ar', 'en'] as const)('in %s', lang => {
   test('the mouse moves a node before, into and after others, and shows where', async () => {
     const page = await open(lang);
     await drag(page, 'desks', 'chairs', 0.1);
-    expect(await row(page, 'chairs').getAttribute('data-over')).toBe('before');
+    await shows(row(page, 'chairs'), 'data-over', 'before');
     await page.mouse.up();
     await is(page, 'furniture(desks chairs) lamps(floor) cities locked');
     await drag(page, 'chairs', 'floor', 0.5);
-    expect(await row(page, 'floor').getAttribute('data-over')).toBe('inside');
+    await shows(row(page, 'floor'), 'data-over', 'inside');
     await page.mouse.up();
     await is(page, 'furniture(desks) lamps(floor(chairs)) cities locked');
     /* Below an open branch means its first place. */
@@ -112,10 +114,10 @@ describe.concurrent.each(['ar', 'en'] as const)('in %s', lang => {
   test('nothing lands in itself, below itself or where it may not go, and Escape gives up', async () => {
     const page = await open(lang);
     await drag(page, 'furniture', 'desks', 0.5);
-    expect(await row(page, 'desks').getAttribute('aria-disabled')).toBe('true');
+    await shows(row(page, 'desks'), 'aria-disabled', 'true');
     await page.mouse.up();
     await drag(page, 'desks', 'locked', 0.5);
-    expect(await row(page, 'locked').getAttribute('aria-disabled')).toBe('true');
+    await shows(row(page, 'locked'), 'aria-disabled', 'true');
     await page.mouse.up();
     await drag(page, 'locked', 'desks', 0.5);
     await page.mouse.up();
@@ -155,7 +157,7 @@ describe.concurrent.each(['ar', 'en'] as const)('in %s', lang => {
     const page = await open(lang);
     await row(page, 'chairs').getByRole('button').click();
     await page.getByRole('menuitem', { name: lang === 'ar' ? 'نقل إلى مكان آخر…' : 'Move somewhere else…' }).click();
-    expect(await row(page, 'locked').getAttribute('aria-disabled')).toBe('true');
+    await shows(row(page, 'locked'), 'aria-disabled', 'true');
     await row(page, 'cities').click();
     await row(page, 'riyadh').waitFor();
     await is(page, 'furniture(desks) lamps(floor) cities(riyadh jeddah) locked');

@@ -166,8 +166,12 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await press(page, w.insert);
     await until(page, 'alt="Front"');
     await toFirst(page);
-    await page.keyboard.press('ArrowDown');
-    await panel(page).waitFor();
+    /* From a line further up the arrow goes to the next line first. It may never pass the picture: then no further press finds it. */
+    for (let at = 0; at < 3 && !(await panel(page).isVisible()); at++) {
+      await page.keyboard.press('ArrowDown');
+      await panel(page).waitFor({ timeout: 2000 }).catch(() => {});
+    }
+    expect(await panel(page).isVisible()).toBe(true);
     await panel(page).getByLabel(w.size).selectOption({ label: w.small });
     await until(page, 'data-size="small"');
     /* An emptied description is not saved: it would turn the picture into decoration without anybody saying so. */

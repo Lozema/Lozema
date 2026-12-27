@@ -159,13 +159,14 @@ describe.each(['ar', 'en'] as const)('%s', lang => {
   test('the keys open, go in and come back, and the focus stays with the row', async () => {
     const { page, state } = await open(lang);
     await cellOf(page, 2).click();
-    state.wait = 150;
+    /* Long enough that a slow machine still presses the next key before the answer. */
+    state.wait = 1500;
     await page.keyboard.press(w.open);
     await expect.poll(() => rowOf(page, 2).getAttribute('aria-busy')).toBe('true');
     /* Another branch arrives above, so the row stands further down now. */
     await page.keyboard.press('ArrowDown');
     expect(await focused(page)).toBe(nameOf(3));
-    await expect.poll(() => rowOf(page, 21).count()).toBe(1);
+    await expect.poll(() => rowOf(page, 21).count(), { timeout: 10_000 }).toBe(1);
     expect(await focused(page)).toBe(nameOf(3));
     for (const key of ['ArrowUp', w.close]) await page.keyboard.press(key);
     expect(await focused(page)).toBe(nameOf(2));
