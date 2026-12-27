@@ -136,6 +136,37 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('what is written while the page still gives the text before it back is not lost, nor is a picture on its way', async ({ expect }) => {
+    const page = await open();
+    await toFirst(page);
+    await file(page).setInputFiles(png('front.png'));
+    await alt(page).fill('Front');
+    await text(page).locator('p').first().click();
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Home');
+    await page.waitForTimeout(100);
+    /* Faster than anyone writes, so that letters come between the drawing of the page and what follows it. */
+    await page.evaluate(async () => {
+      for (let at = 0; at < 200; at++) {
+        document.execCommand('insertText', false, '7');
+        await new Promise<void>(go => {
+          const { port1, port2 } = new MessageChannel();
+          port1.addEventListener('message', () => go(), { once: true });
+          port1.start();
+          port2.postMessage(0);
+        });
+      }
+    });
+    await until(page, '7'.repeat(200));
+    expect(await text(page).innerText()).toContain('7'.repeat(200));
+    await press(page, w.insert);
+    await until(page, `<img src="${FRONT}"`);
+    /* Another record still takes the place of what was written. */
+    await page.getByRole('button', { name: w.another }).click();
+    await page.waitForFunction(() => !document.querySelector('.lz-rich-text')!.textContent.includes('7'));
+    await page.close();
+  });
+
   test('a failed picture is sent again or left out, and a wrong file is not sent', async ({ expect }) => {
     const page = await open();
     await file(page).setInputFiles(png('fail.png'));

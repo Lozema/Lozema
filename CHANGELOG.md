@@ -77,3 +77,4 @@ No version has been released. The packages carry the number 0.1.0 while they are
 - A module can give `null` to a command of its database, and PostgreSQL gets NULL. The value was left out before, and the command failed.
 - The page of a product has the star and the flag of the reader, and its history can be searched and filtered by kind and period.
 - A saved report keeps its period. It opened with this year, whatever was saved. Save such a view again once.
+- `RichTextEditor` keeps everything that is written fast while the page is busy. A letter could be lost, and with it a picture that was still being sent.

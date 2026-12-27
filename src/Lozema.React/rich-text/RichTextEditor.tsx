@@ -181,11 +181,12 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   const [editor, setEditor] = useState<Editor | null>(null);
   const [, redraw] = useState(0);
   const picture = useRef<PictureControl>(null);
-  const last = useRef(value);
+  /* What the page holds or is about to give back: the newest is last. */
+  const told = useRef([value]);
   const isEditable = !readOnly && !disabled;
   const changed = useEffectEvent((html: string) => {
-    if (html === last.current) return;
-    last.current = html;
+    if (html === told.current.at(-1)) return;
+    told.current = [...told.current, html].slice(-50);
     onChange?.(html);
   });
   /* The part that is written in belongs to the editor, so its names are set there. */
@@ -215,10 +216,15 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
   useEffect(() => {
     editor?.setEditable(isEditable, false);
   }, [editor, isEditable]);
-  /* A new value from the page, such as another record. What the editor itself reported is not written back. */
+  /* A new value from the page, such as another record. What the editor itself reported is not written back, also when people have written on meanwhile. */
   useEffect(() => {
-    if (!editor || value === last.current) return;
-    last.current = value;
+    if (!editor) return;
+    const at = told.current.lastIndexOf(value);
+    if (at >= 0) {
+      told.current = told.current.slice(at);
+      return;
+    }
+    told.current = [value];
     picture.current?.stop();
     editor.commands.setContent(value, { emitUpdate: false });
   }, [editor, value]);
