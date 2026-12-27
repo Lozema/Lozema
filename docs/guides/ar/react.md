@@ -98,6 +98,7 @@ export function Pages({ page, open, children }: { page: string; open: (href: str
 | `@lozema/react/business-charts` | رسوم التقارير: أعمدة وخطوط بمحورين وأهداف، ورسم الشلال، والأداء مقابل الهدف، والنقاط والفقاعات | `@lozema/core/charts.css` و`@lozema/core/business-charts.css` |
 | `@lozema/react/calendar-parts` | شريط أيام في صف واحد، وشهر في بطاقة مع مواعيد اليوم المختار | `@lozema/core/calendar-parts.css` |
 | `@lozema/react/resource-load` | حمل العمل: ما على كل شخص في كل يوم، تحت مخطط جانت أو وحده | `@lozema/core/resource-load.css` |
+| `@lozema/react/plan-dates` | تواريخ جديدة لخطة: ينقل ما يتبع المهام المتأخرة، ويسمّي الحلقات وأطول سلسلة. حساب بلا مكوّن، ويحسبه الخادم بـ `PlanDates` من حزمة C# | – |
 | `@lozema/react/chart-explorer` | رسم يركّبه القارئ: ما يُعدّ وحسب ماذا، والأشكال المناسبة وحدها | `@lozema/core/chart-explorer.css` |
 | `@lozema/react/visual-filters` | فلاتر كرسوم صغيرة فوق القائمة، مع مفتاح إلى الحقول | `@lozema/core/visual-filters.css` |
 | `@lozema/react/chart-choice` | `ChartChoice`: يختار الشخص قيمًا من أي رسم داخله بالضغط أو اللمس أو لوحة المفاتيح، و`chosenFilter` يحول المختار إلى شرط للقائمة | `@lozema/core/chart-choice.css` |

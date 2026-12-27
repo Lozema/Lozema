@@ -10,5 +10,6 @@
     <EmbeddedResource Include="../../../src/Lozema.Core/themes/themes.ts" LogicalName="themes.ts" />
     <EmbeddedResource Include="../../dates/cases.json" LogicalName="date-cases.json" />
     <EmbeddedResource Include="../../formula/cases.json" LogicalName="formula-cases.json" />
+    <EmbeddedResource Include="../../planning/cases.json" LogicalName="plan-cases.json" />
   </ItemGroup>
 </Project>

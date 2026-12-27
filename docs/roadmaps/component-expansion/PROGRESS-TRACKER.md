@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 13 |
+| Planned | 12 |
 | In progress | 0 |
-| Built, not merged | 10 |
+| Built, not merged | 11 |
 | Merged into develop | 27 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -63,7 +63,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-42](IMPLEMENTATION-TASKS.md#cx-42) | PlanningCalendar | Built, not merged | - | `tests/browser/planning.test.ts`: copying with Ctrl and the mouse and with keys alone, closed hours of each row, days off by name; `tests/browser/scheduler-many.test.ts`: 1,000 events in a month scroll, and one is pulled among them |
 | [CX-43](IMPLEMENTATION-TASKS.md#cx-43) | SinglePlanningCalendar | Built, not merged | - | `tests/browser/event-calendar-moves.test.ts`: pulling, stretching, making, whole days that take hours, keys, a finger, and a calendar that is only read; `src/Lozema.React/event-calendar/moves.test.ts`: the new times |
 | [CX-44](IMPLEMENTATION-TASKS.md#cx-44) | DateStrip | Built, not merged | - | `tests/browser/calendar-parts.test.ts`: keys in both directions, marks, closed days, several days, a period, 320 pixels |
-| [CX-45](IMPLEMENTATION-TASKS.md#cx-45) | Scheduling | Planned | - | - |
+| [CX-45](IMPLEMENTATION-TASKS.md#cx-45) | Scheduling | Built, not merged | - | `tests/planning/cases.json`: twelve plans that `planDates.test.ts` and `PlanDatesTests.cs` both run, with circles that are refused and named; `tests/browser/planning.test.ts`: every change is shown before it is made |
 | [CX-46](IMPLEMENTATION-TASKS.md#cx-46) | CalendarCard | Built, not merged | - | `tests/browser/calendar-parts.test.ts`: how many events a day has, one month at a time, narrow and wide cards |
 
 ## 1.4 Smart components

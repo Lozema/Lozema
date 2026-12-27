@@ -719,14 +719,14 @@
 - **Solution:** A calculation without a component, the same in TypeScript and C#, that proposes new dates. Nothing moves without a yes.
 - **Release:** 1.3. **Priority:** P3
 - **Depends on:** [CX-40](IMPLEMENTATION-TASKS.md#cx-40), [CX-41](IMPLEMENTATION-TASKS.md#cx-41)
-- **Where:** `src/Lozema.React/planning/tasks.ts`
+- **Where:** `src/Lozema.React/planning/planDates.ts`, `src/Lozema.AspNetCore/planning/PlanDates.cs`, `tests/planning/cases.json`
 - **Elements:** Gantt Chart
 - **Accepted when:**
   - Shared cases give the same dates on both sides
   - A circle is refused and named
   - The person sees every change before it is made
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/planning/cases.json`: twelve plans that `planDates.test.ts` and `PlanDatesTests.cs` both run, with circles that are refused and named; `tests/browser/planning.test.ts`: every change is shown before it is made
 
 <a id="cx-46"></a>
 

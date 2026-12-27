@@ -23,8 +23,8 @@ export const usage = {
     responsive: ['في المكان الضيق تصير قائمة بالتواريخ والنسب، وتبقى قائمة النقل في كل صف.', 'In a narrow place it becomes a list with dates and progress, and each row keeps its menu.'],
     performance: ['يُرسم كل صف. مناسب حتى بضع مئات من المهام.', 'Every row is drawn. Made for up to a few hundred tasks.'],
     right: [['اربط ما ينتظر فعلًا فقط، ولا تُحفظ الروابط إلا بعد أن يقبلها خادمك.', 'Link only what really waits, and keep a link only when your server has taken it.'], ['اجمع المهام في مراحل. تأخذ المرحلة تواريخها ونسبتها مما تحتها.', 'Put tasks into phases. A phase takes its dates and its progress from what is below it.']],
-    wrong: [['لا تحرّك المهام التالية دون أن تخبر الناس. بيّن لهم ما الذي سيتغير أولًا.', 'Do not move the tasks after it without telling people. Show them first what would change.']],
-    limits: [['لا يحسب المسار الحرج. ومن يعمل على ماذا يعرضه `ResourceLoad` تحته.', 'It works out no critical path. Who works on what is shown by `ResourceLoad` below it.']],
+    wrong: [['لا تحرّك المهام التالية دون أن تخبر الناس. بيّن لهم أولًا ما سيتغير: `planDates` من `@lozema/react/plan-dates` يعطيه دون أن ينقل شيئًا.', 'Do not move the tasks after it without telling people. Show them first what would change: `planDates` from `@lozema/react/plan-dates` gives it and moves nothing.']],
+    limits: [['لا يعلّم المهام التي تحدد نهاية الخطة. يعطيها `planDates` في `chain`. ومن يعمل على ماذا يعرضه `ResourceLoad` تحته.', 'It does not mark the tasks that set the end of the plan. `planDates` gives them as `chain`. Who works on what is shown by `ResourceLoad` below it.']],
     near: 'ResourceLoad Kanban ActivityFeed Scheduler ProgressBar',
   },
 };

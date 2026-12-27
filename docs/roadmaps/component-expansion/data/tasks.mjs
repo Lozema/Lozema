@@ -272,7 +272,9 @@ export const tasks = [
     accept: ['The arrows go the right way in both directions', 'Marks and closed days are those of Calendar', 'It fits 320 pixels'],
   }),
   task('CX-45', 'Scheduling', '1.3', 'P3', '5', {
-    depends: ['CX-40', 'CX-41'], files: ['src/Lozema.React/planning/tasks.ts'], have: 'A warning when a task starts too early.', missing: 'Moving what follows, limits for dates, the longest chain.',
+    depends: ['CX-40', 'CX-41'], files: ['src/Lozema.React/planning/planDates.ts', 'src/Lozema.AspNetCore/planning/PlanDates.cs', 'tests/planning/cases.json'],
+    state: 'built', evidence: ['`tests/planning/cases.json`: twelve plans that `planDates.test.ts` and `PlanDatesTests.cs` both run, with circles that are refused and named', '`tests/browser/planning.test.ts`: every change is shown before it is made'],
+    have: 'A warning when a task starts too early.', missing: 'Moving what follows, limits for dates, the longest chain.',
     solution: 'A calculation without a component, the same in TypeScript and C#, that proposes new dates. Nothing moves without a yes.',
     accept: ['Shared cases give the same dates on both sides', 'A circle is refused and named', 'The person sees every change before it is made'],
   }),

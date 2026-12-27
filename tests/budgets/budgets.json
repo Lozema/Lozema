@@ -98,6 +98,7 @@
   "src/Lozema.React/dist/lozema-react-chart-explorer.js": { "gzip": 5100 },
   "src/Lozema.React/dist/lozema-react-explorer-chart.js": { "gzip": 800 },
   "src/Lozema.React/dist/lozema-react-resource-load.js": { "gzip": 3800 },
+  "src/Lozema.React/dist/lozema-react-plan-dates.js": { "gzip": 2200 },
   "src/Lozema.React/dist/lozema-react-calendar-parts.js": { "gzip": 3600 },
   "src/Lozema.React/dist/lozema-react-record-marks.js": { "gzip": 1900 },
   "src/Lozema.React/dist/lozema-react-business-charts.js": { "gzip": 11500 },

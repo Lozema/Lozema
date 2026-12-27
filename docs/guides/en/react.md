@@ -98,6 +98,7 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/business-charts` | Charts for reports: columns and lines with two axes and goals, a waterfall, values against their targets, and points and bubbles | `@lozema/core/charts.css`, `@lozema/core/business-charts.css` |
 | `@lozema/react/calendar-parts` | Days in one row, and a month in a card with the events of the chosen day | `@lozema/core/calendar-parts.css` |
 | `@lozema/react/resource-load` | The work of people by day, below the Gantt chart or alone | `@lozema/core/resource-load.css` |
+| `@lozema/react/plan-dates` | New dates for a plan: what follows a late task moves, circles and the longest chain are named. A calculation without a component. The server works it out with `PlanDates` of the C# package | – |
 | `@lozema/react/chart-explorer` | A chart that people put together: what is counted and by what, with only the kinds that suit | `@lozema/core/chart-explorer.css` |
 | `@lozema/react/visual-filters` | Filters as small charts above a list, with a switch to fields | `@lozema/core/visual-filters.css` |
 | `@lozema/react/chart-choice` | `ChartChoice`: people choose values in any chart inside it by press, touch or key, and `chosenFilter` turns the choice into a condition for the list | `@lozema/core/chart-choice.css` |

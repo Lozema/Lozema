@@ -456,4 +456,29 @@ afterAll(async () => {
     within(own.every(([, height]) => Math.abs(height! - (rows[1]! - rows[0]!)) < 1.5)).toBe(true);
     await page.close();
   });
+
+  /* CX-45: a calculation proposes, and a person decides. */
+  test('gantt: new dates are shown with what they change, and nothing moves before a yes', async ({ expect: within }) => {
+    const page = await browser.newPage({ viewport: { width: 1250, height: 900 }, reducedMotion: 'reduce' });
+    await page.goto(`${server.url}/${lang}/stage/GanttChart.html#language=${lang}&scene=new-dates`);
+    const dialog = page.getByRole('dialog');
+    const late = () => page.locator('.lz-gantt-wrong').count();
+    /* The page of this state presses the button by itself. */
+    await dialog.locator('li').first().waitFor();
+    const lines = (await dialog.locator('li').allInnerTexts()).map(one => one.replaceAll(/[\u200e\u200f]/g, ''));
+    within(lines).toEqual([
+      t('الطلاء من 22/12/2026 إلى 27/12/2026، وتنتهي 29/12/2026', 'Paint the walls from 22/12/2026 to 27/12/2026, and ends 29/12/2026'),
+      t('تركيب المكاتب من 27/12/2026 إلى 30/12/2026، وتنتهي 31/12/2026', 'Set up the desks from 27/12/2026 to 30/12/2026, and ends 31/12/2026'),
+    ]);
+    within(await dialog.innerText()).toContain(t('إخلاء المكتب، ثم الطلاء، ثم تركيب المكاتب', 'Empty the office, then Paint the walls, then Set up the desks'));
+    within(await late()).toBeGreaterThan(0);
+    await dialog.getByRole('button', { name: t('إلغاء', 'Cancel') }).click();
+    within(await late()).toBeGreaterThan(0);
+    await page.getByRole('button', { name: t('اقترح تواريخ جديدة', 'Propose new dates') }).click();
+    await dialog.getByRole('button', { name: t('انقل المهام', 'Move the tasks') }).click();
+    await within.poll(late).toBe(0);
+    await page.getByRole('button', { name: t('اقترح تواريخ جديدة', 'Propose new dates') }).click();
+    within(await dialog.innerText()).toContain(t('كل المهام في مواعيدها', 'Every task is where it should be'));
+    await page.close();
+  });
 });

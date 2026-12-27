@@ -2,7 +2,7 @@
 /* Examples of single states that the example of a component does not show. Which state each one stands for says states.mjs. */
 import * as L from '@lozema/react';
 import * as Arranged from '@lozema/react/arrange';
-import { matches } from '@lozema/core';
+import { formatDate, matches } from '@lozema/core';
 import type * as AllIcons from '@lozema/core/icon-library';
 import { showToast } from '@lozema/react';
 import * as Choices from '@lozema/react/advanced-choices';
@@ -50,6 +50,7 @@ import * as Parts from '@lozema/react/page-parts';
 import * as Choice from '@lozema/react/chart-choice';
 import * as Visual from '@lozema/react/visual-filters';
 import * as Load from '@lozema/react/resource-load';
+import * as Plan from '@lozema/react/plan-dates';
 import * as Days from '@lozema/react/calendar-parts';
 import * as Explorer from '@lozema/react/chart-explorer';
 import * as Work from '@lozema/react/work-dialog';
@@ -1026,6 +1027,39 @@ export const GanttLinks: Sample = ({ t }) => {
     { id: 'support', text: t('الدعم القديم', 'The old support'), start: '2026-12-21', end: '2027-01-02', after: [{ id: 'print', kind: 'startToEnd' }] },
   ]);
   return <Plans.GanttChart label={t('دليل المستخدم', 'User guide')} tasks={tasks} scale="days" daysOff={[5, 6]} onChange={({ id, start, end }) => setTasks(tasks.map(task => (task.id === id ? { ...task, start, end } : task)))} onLinksChange={({ id, after }) => setTasks(tasks.map(task => (task.id === id ? { ...task, after } : task)))} />;
+};
+
+export const GanttNewDates: Sample = ({ t }) => {
+  const [tasks, setTasks] = useState<readonly (Plans.GanttTask & Plan.PlanTask)[]>([
+    { id: 'empty', text: t('إخلاء المكتب', 'Empty the office'), start: '2026-12-20', end: '2026-12-24' },
+    { id: 'paint', text: t('الطلاء', 'Paint the walls'), start: '2026-12-22', end: '2026-12-24', after: ['empty'] },
+    { id: 'desks', text: t('تركيب المكاتب', 'Set up the desks'), start: '2026-12-27', end: '2026-12-28', after: ['paint'], notAfter: '2026-12-31' },
+    { id: 'sign', text: t('لوحة المدخل', 'Sign at the door'), start: '2026-12-23', end: '2026-12-24' },
+  ]);
+  const [plan, setPlan] = useState<Plan.DatePlan | null>(null);
+  const reader = L.useReader();
+  const name = (id: string) => tasks.find(task => task.id === id)?.text ?? id;
+  const names = (ids: readonly string[]) => ids.map(name).join(t('، ثم ', ', then '));
+  const apply = () => {
+    setTasks(tasks.map(task => ({ ...task, ...plan?.changes.filter(one => one.id === task.id).map(({ start, end }) => ({ start, end }))[0] })));
+    setPlan(null);
+  };
+  return (
+    <>
+      <p><L.Button icon="calendar" onClick={() => setPlan(Plan.planDates(tasks, { daysOff: [5, 6] }))}>{t('اقترح تواريخ جديدة', 'Propose new dates')}</L.Button></p>
+      <Plans.GanttChart label={t('تجهيز المكتب', 'Setting up the office')} tasks={tasks} scale="days" daysOff={[5, 6]} onChange={({ id, start, end }) => setTasks(tasks.map(task => (task.id === id ? { ...task, start, end } : task)))} />
+      <L.Dialog
+        open={plan !== null} onClose={() => setPlan(null)} title={t('التواريخ المقترحة', 'Proposed dates')}
+        footer={<><L.CloseButton>{t('إلغاء', 'Cancel')}</L.CloseButton>{plan?.changes.length ? <L.Button variant="main" onClick={apply}>{t('انقل المهام', 'Move the tasks')}</L.Button> : null}</>}
+      >
+        {plan?.circle.length ? <p>{t('مهام ينتظر بعضها بعضًا، ولا يمكن حساب تواريخها: ', 'Tasks that wait for each other, so there are no dates for them: ')}<bdi>{names(plan.circle)}</bdi></p> : null}
+        {plan && !plan.circle.length && !plan.changes.length ? <p>{t('كل المهام في مواعيدها.', 'Every task is where it should be.')}</p> : null}
+        <ul>{plan?.changes.map(one => <li key={one.id}><strong><bdi>{name(one.id)}</bdi></strong> {t('من', 'from')} {formatDate(one.was.start, reader)} {t('إلى', 'to')} {formatDate(one.start, reader)}{t('، وتنتهي', ', and ends')} {formatDate(one.end, reader)}</li>)}</ul>
+        {plan?.problems.map(one => <p key={`${one.id} ${one.kind}`}>{one.kind === 'tooLate' ? t('تنتهي بعد آخر موعد لها: ', 'Ends after its last day: ') : t('لا يمكن نقلها: ', 'Cannot be moved: ')}<bdi>{name(one.id)}</bdi> ({formatDate(one.day, reader)})</p>)}
+        {plan?.chain.length ? <p className="lz-muted">{t('ما يحدد نهاية الخطة: ', 'What sets the end of the plan: ')}<bdi>{names(plan.chain)}</bdi></p> : null}
+      </L.Dialog>
+    </>
+  );
 };
 
 export const GanttLocked: Sample = ({ t }) => <Plans.GanttChart readOnly label={t('خطة العام', 'Plan of the year')} scale="months" tasks={[{ id: 'a', text: t('الدراسة', 'Research'), start: '2026-09-01', end: '2026-10-15', progress: 100, tone: 'success' }, { id: 'b', text: t('البناء', 'Building'), start: '2026-10-16', end: '2027-02-28', progress: 45, after: ['a'] }]} />;

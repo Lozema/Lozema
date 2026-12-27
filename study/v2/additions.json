@@ -1579,10 +1579,7 @@
   "required": {
    "purpose": "Days in one row for one day, several or a period, as many as there is room for, with the arrow keys, special days and closed days of the calendar",
    "shows": [
-    "pick",
-    "marks",
-    "closed",
-    "most"
+    "closed"
    ]
   },
   "near": "LZ-DAT-01 needs the place of a whole month, and a field hides the days behind a button",
