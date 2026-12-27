@@ -391,3 +391,24 @@ jobs:
           STAGING_WEB_PASSWORD: ${{ secrets.STAGING_WEB_PASSWORD }}
           STAGING_QUICK_PASSWORD: ${{ secrets.STAGING_QUICK_PASSWORD }}
         run: node tests/staging/pages.mjs application ${{ matrix.lang }}
+
+  # After the pages, because it installs modules and removes them again. Without the keys of tests/staging/modules on the server it says NOT VERIFIED.
+  staging-modules:
+    name: Install, update and remove modules on staging
+    needs: [staging-ready, staging-application]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: { group: staging-modules, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: The whole life of the example module, inside the application and in a closed process
+        env:
+          STAGING_WEB_USER: ${{ secrets.STAGING_WEB_USER }}
+          STAGING_WEB_PASSWORD: ${{ secrets.STAGING_WEB_PASSWORD }}
+          STAGING_QUICK_PASSWORD: ${{ secrets.STAGING_QUICK_PASSWORD }}
+        run: node tests/staging/modules.mjs
