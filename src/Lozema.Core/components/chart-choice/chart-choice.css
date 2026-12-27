@@ -41,6 +41,8 @@ svg > .lz-chart-aside {
   color: var(--lozema-text-link);
   font: inherit;
   text-align: start;
+  /* A long name takes another line before it runs into the number beside it. */
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 /* The room of the tick is always there, so that no name moves. */

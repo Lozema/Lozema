@@ -39,6 +39,10 @@
 .lz-filter-chart .lz-parts {
   flex-basis: 8rem;
 }
+/* The ring shows the shares. Their numbers would leave the names no room. */
+.lz-filter-chart .lz-parts > li > .lz-muted {
+  display: none;
+}
 /* The values before are still there, and the new ones on their way. */
 .lz-filter-chart > [aria-busy] > .lz-chart-choice {
   opacity: 0.6;

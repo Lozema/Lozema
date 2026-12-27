@@ -169,42 +169,45 @@ function OpenPicker<T>({ title, columns, onLoad, keyOf, nameOf, multiple = true,
         event.preventDefault();
         if (text.trim() !== asked.search) setAsked({ ...asked, search: text.trim(), skip: 0, again: 0 });
       }} />
-      {filterFields?.length ? <Suspense fallback={waiting}><PickerFilters fields={filterFields} value={asked.filters} onChange={filters => setAsked({ ...asked, filters, skip: 0, again: 0 })} /></Suspense> : null}
-      {multiple && !hasTabs && chosen.length ? <Tags label={words.chosen} items={chosen.map(record => ({ value: keyOf(record), text: nameOf(record) }))} onRemove={key => say(chosen.filter(record => keyOf(record) !== key))} /> : null}
-      {answer && !page && !isLoading ? <Callout tone="danger" title={words.failed} announce><Button size="sm" onClick={() => setAsked({ ...asked, again: asked.again + 1 })}>{words.again}</Button></Callout> : !page ? waiting : !records.length ? <EmptyState kind="noResults" level={3} title={words.nothing} text={words.nothingText} /> : (
-        <div className="lz-picker-rows" aria-busy={isLoading}>
-          <table aria-label={title}>
-            <thead>
-              <tr>
-                <th scope="col">{multiple ? <Checkbox label={<span className="lz-sr">{words.all}</span>} checked={on > 0 && on === open.length} mixed={on > 0 && on < open.length} disabled={!open.length} onChange={isOn => say([...chosen.filter(one => !open.some(record => keyOf(record) === keyOf(one))), ...(isOn ? open : [])])} /> : <span className="lz-sr">{words.choose}</span>}</th>
-                {columns.map(column => <th key={column.id} scope="col" className={column.atEnd ? 'lz-at-end' : undefined}>{column.title}</th>)}
-              </tr>
-            </thead>
-            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the keys belong to the boxes in the rows */}
-            <tbody ref={body} onKeyDown={move}>
-              {records.map(record => {
-                const key = keyOf(record);
-                const reason = blocked?.(record);
-                return (
-                  // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a larger place for the pointer; the box in the row does the same
-                  <tr key={key} className={has(record) ? 'lz-picker-on' : undefined} onClick={event => press(event, record)}>
-                    <td><label className="lz-check"><input type={multiple ? 'checkbox' : 'radio'} name={multiple ? undefined : group} className="lz-check-box" aria-label={[nameOf(record), reason].filter(Boolean).join(', ')} checked={has(record)} disabled={reason !== undefined} tabIndex={key === stopAt ? 0 : -1} onFocus={() => setStop(key)} onChange={event => set(record, event.target.checked)} /></label></td>
-                    {columns.map((column, index) => <td key={column.id} className={column.atEnd ? 'lz-at-end' : undefined}>{column.show(record)}{index === 0 && reason ? <span className="lz-field-hint">{reason}</span> : null}</td>)}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {total > 0 ? (
-        <div className="lz-picker-pages">
-          <output className="lz-muted">{[asked.skip + 1, Math.min(asked.skip + pageSize, total), total].reduce((all, value) => all.replace('#', number(value)), words.place)}</output>
-          <IconButton icon="back" label={words.before} aria-disabled={!asked.skip || undefined} onClick={() => asked.skip && turn(Math.max(0, asked.skip - pageSize))} />
-          <IconButton icon="next" label={words.after} aria-disabled={isLast || undefined} onClick={() => !isLast && turn(asked.skip + pageSize)} />
-        </div>
-      ) : null}
-      </div>
+      {/* The rows wait for the filters above them. Filters that come later would push the rows down, and a press would meet another row. */}
+      <Suspense fallback={waiting}>
+        {filterFields?.length ? <PickerFilters fields={filterFields} value={asked.filters} onChange={filters => setAsked({ ...asked, filters, skip: 0, again: 0 })} /> : null}
+        {multiple && !hasTabs && chosen.length ? <Tags label={words.chosen} items={chosen.map(record => ({ value: keyOf(record), text: nameOf(record) }))} onRemove={key => say(chosen.filter(record => keyOf(record) !== key))} /> : null}
+        {answer && !page && !isLoading ? <Callout tone="danger" title={words.failed} announce><Button size="sm" onClick={() => setAsked({ ...asked, again: asked.again + 1 })}>{words.again}</Button></Callout> : !page ? waiting : !records.length ? <EmptyState kind="noResults" level={3} title={words.nothing} text={words.nothingText} /> : (
+          <div className="lz-picker-rows" aria-busy={isLoading}>
+            <table aria-label={title}>
+              <thead>
+                <tr>
+                  <th scope="col">{multiple ? <Checkbox label={<span className="lz-sr">{words.all}</span>} checked={on > 0 && on === open.length} mixed={on > 0 && on < open.length} disabled={!open.length} onChange={isOn => say([...chosen.filter(one => !open.some(record => keyOf(record) === keyOf(one))), ...(isOn ? open : [])])} /> : <span className="lz-sr">{words.choose}</span>}</th>
+                  {columns.map(column => <th key={column.id} scope="col" className={column.atEnd ? 'lz-at-end' : undefined}>{column.title}</th>)}
+                </tr>
+              </thead>
+              {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the keys belong to the boxes in the rows */}
+              <tbody ref={body} onKeyDown={move}>
+                {records.map(record => {
+                  const key = keyOf(record);
+                  const reason = blocked?.(record);
+                  return (
+                    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a larger place for the pointer; the box in the row does the same
+                    <tr key={key} className={has(record) ? 'lz-picker-on' : undefined} onClick={event => press(event, record)}>
+                      <td><label className="lz-check"><input type={multiple ? 'checkbox' : 'radio'} name={multiple ? undefined : group} className="lz-check-box" aria-label={[nameOf(record), reason].filter(Boolean).join(', ')} checked={has(record)} disabled={reason !== undefined} tabIndex={key === stopAt ? 0 : -1} onFocus={() => setStop(key)} onChange={event => set(record, event.target.checked)} /></label></td>
+                      {columns.map((column, index) => <td key={column.id} className={column.atEnd ? 'lz-at-end' : undefined}>{column.show(record)}{index === 0 && reason ? <span className="lz-field-hint">{reason}</span> : null}</td>)}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {total > 0 ? (
+          <div className="lz-picker-pages">
+            <output className="lz-muted">{[asked.skip + 1, Math.min(asked.skip + pageSize, total), total].reduce((all, value) => all.replace('#', number(value)), words.place)}</output>
+            <IconButton icon="back" label={words.before} aria-disabled={!asked.skip || undefined} onClick={() => asked.skip && turn(Math.max(0, asked.skip - pageSize))} />
+            <IconButton icon="next" label={words.after} aria-disabled={isLast || undefined} onClick={() => !isLast && turn(asked.skip + pageSize)} />
+          </div>
+        ) : null}
+      </Suspense>
+    </div>
   );
   return (
     <Dialog open title={title} size="lg" onClose={onClose} onSubmit={confirm} footer={(

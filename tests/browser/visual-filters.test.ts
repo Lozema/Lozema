@@ -43,6 +43,22 @@ afterAll(async () => {
     await page.close();
   });
 
+  test('beside a small ring no name runs into its number', async ({ expect: within }) => {
+    const page = await open('', 820);
+    await chart(page, status).locator('.lz-parts > li').first().waitFor();
+    const overlaps = () => chart(page, status).locator('.lz-parts > li').evaluateAll(lines => lines.filter(line => {
+      const range = document.createRange();
+      range.selectNodeContents(line.querySelector('bdi')!);
+      const [name, number] = [range.getBoundingClientRect(), line.querySelector('.lz-num')!.getBoundingClientRect()];
+      return name.left < number.right && number.left < name.right;
+    }).map(line => line.textContent));
+    within(await overlaps()).toEqual([]);
+    /* Also with a name that has no place to break. */
+    await chart(page, status).locator('.lz-parts bdi').first().evaluate(name => { name.textContent = 'Administrationsgebuehren'; });
+    within(await overlaps()).toEqual([]);
+    await page.close();
+  });
+
   test('switching to fields and back keeps every filter', async ({ expect: within }) => {
     const page = await open('chosen');
     await chart(page, city).getByRole('button', { name: t('جدة', 'Jeddah'), pressed: true }).waitFor();

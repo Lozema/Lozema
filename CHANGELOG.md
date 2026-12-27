@@ -57,6 +57,7 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 ### Changed
 
+- The rows of `RecordPicker` come together with the filters above them. The filters came later and pushed the rows down, so a quick press could meet another place.
 - `TextArea` in a dialog now has the rows it was given from the start. It showed one until something was typed.
 - On a real installation an administrator sets up the second step, a code from a phone app, before anything else opens. `SecondStep:RequiredForAdministrators` turns that off. The trial on your own computer does not ask for it.
 - The application asks the database about half as much for each page, and much less while nobody uses it. A list answers with 1,000 rows and within 15 seconds at most.

@@ -38,6 +38,9 @@ async function visit(address, look) {
   const page = await context.newPage(), faults = [];
   page.on('pageerror', () => faults.push('an error in a script'));
   page.on('response', response => { if (response.status() >= 400 && response.url().startsWith(url)) faults.push(`${response.status()} for ${new URL(response.url()).pathname}`); });
+  // A file that never arrived leaves a page empty without any error of a script. What the page itself gave up when it closed is no fault.
+  page.on('requestfailed', request => { if (request.url().startsWith(url) && !isClosing && request.failure()?.errorText !== 'net::ERR_ABORTED') faults.push(`${request.failure()?.errorText} for ${new URL(request.url()).pathname}`); });
+  let isClosing = false;
   try {
     const answer = await page.goto(address, { waitUntil: 'load', timeout: 30_000 });
     // A record that this database does not hold, or a page that the account may not open, was not looked at. That is neither good nor a fault of the page.
@@ -57,6 +60,7 @@ async function visit(address, look) {
   } catch (error) {
     faults.push(error.name);
   } finally {
+    isClosing = true;
     await page.close();
   }
   say(address, faults);

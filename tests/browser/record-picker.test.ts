@@ -156,6 +156,26 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.close();
   });
 
+  test('no row moves after it is there', async ({ expect: within }) => {
+    const page = await openExample(browser, server, 'record-picker-codes', lang, { viewport: { width: 1200, height: 900 } });
+    await page.evaluate(() => {
+      const places = new Set<number>();
+      (globalThis as unknown as { places: Set<number> }).places = places;
+      const look = () => {
+        const top = document.querySelector('.lz-picker-rows tbody tr');
+        /* The dialog itself arrives with a small movement, so the place inside it counts. */
+        if (top) places.add(Math.round(top.getBoundingClientRect().top - top.closest('.lz-picker')!.getBoundingClientRect().top));
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    await page.getByRole('button', { name: more.open }).click();
+    await page.getByRole('row').nth(1).waitFor();
+    await page.waitForTimeout(700);
+    within(await page.evaluate(() => (globalThis as unknown as { places: Set<number> }).places.size)).toBe(1);
+    await page.close();
+  });
+
   test('all that is chosen can be looked through and taken away with the keyboard', async () => {
     const page = await open('record-picker-codes', more.open);
     await page.getByRole('row').nth(1).getByRole('checkbox').check();
