@@ -665,14 +665,14 @@
 - **Solution:** Extend Scheduler; every new property is optional.
 - **Release:** 1.3. **Priority:** P1
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/planning/Scheduler.tsx`, `src/Lozema.React/planning/hours.ts`
+- **Where:** `src/Lozema.React/planning/Scheduler.tsx`, `src/Lozema.React/planning/hours.ts`, `src/Lozema.React/planning/EventDetails.tsx`, `src/Lozema.React/planning/pullEvents.ts`
 - **Elements:** Planning Calendar
 - **Accepted when:**
   - An event is copied by mouse and by keyboard
   - Hours of each row show as closed time
   - 50 rows with 1,000 events in a month scroll without a stop
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/planning.test.ts`: copying with Ctrl and the mouse and with keys alone, closed hours of each row, days off by name; `tests/browser/scheduler-many.test.ts`: 1,000 events in a month scroll, and one is pulled among them
 
 <a id="cx-43"></a>
 
