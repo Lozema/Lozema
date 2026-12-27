@@ -30,7 +30,7 @@ export default function ReportExplorer({ label, offer, value, onChange, request,
       label={label} level={3} measures={offer.measures} dimensions={offer.dimensions} value={value} onChange={onChange} ask={asked}
       load={async ({ measure, by, split }) => {
         /* A heatmap needs two dimensions, so its style comes with the first question that has them. */
-        const [{ Rows, Names }] = await Promise.all([ask<ExploreResponse>('Reports/Explore', { ...request, Measure: measure, By: by, Split: split }, true), split && styleOf('heatmap-style')]);
+        const [{ Rows, Names }] = await Promise.all([ask<ExploreResponse>('Reports/Explore', { ...request, Measure: measure, By: by, Split: split }, false), split && styleOf('heatmap-style')]);
         setNames(now => ({ ...now, ...Object.fromEntries(Object.entries(Names).map(([dimension, own]) => [dimension, { ...now[dimension], ...own }])) }));
         return Rows.map(({ By, Split = null, Value = null }) => ({ by: By, split: Split, value: Value }));
       }}

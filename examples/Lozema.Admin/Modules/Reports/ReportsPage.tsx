@@ -2,15 +2,16 @@
 import { formatDate, formatMoney, formatNumber, fromMoment } from '@lozema/core';
 import { Button, Callout, Checkbox, DateRangePicker, Field, RadioGroup, Select, Spinner, Toasts } from '@lozema/react';
 import { PivotTable } from '@lozema/react/pivot-table';
-import { stringFormat, type ServiceResponse } from '@serenity-is/corelib';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { stringFormat } from '@serenity-is/corelib';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CURRENCY } from '../Sales/Products/products.ts';
 import { PageActions } from '../Shared/PageActions.tsx';
-import { ask, inPage, pageData, reader, say, zone } from '../Shared/page.tsx';
+import { inPage, pageData, reader, say, zone } from '../Shared/page.tsx';
 import { styleOf } from '../Shared/styleOf.ts';
 import { openingOf, withView } from '../Shared/views.ts';
-import { daysOf, namesFor, offerOf, PERIODS, readAsked, REPORTS, SHAPES, showOrders, showProducts, writeAsked, type Asked, type OrderRow, type PageData, type Period, type ProductRow, type ReportId, type TableId } from './reports.ts';
+import { daysOf, namesFor, offerOf, PERIODS, readAsked, REPORTS, SHAPES, showOrders, showProducts, writeAsked, type Asked, type PageData, type Period, type ReportId } from './reports.ts';
+import { useReport } from './useReport.ts';
 
 const ViewsMenu = lazy(() => import('../Shared/ViewsMenu.tsx'));
 const ReportExplorer = lazy(async () => { const [part] = await Promise.all([import('./ReportExplorer.tsx'), styleOf('charts-style'), styleOf('explorer-style'), styleOf('frame-style')]); return part; });
@@ -23,34 +24,11 @@ const asPage = (address: string) => readAsked(address, page.MaySeeProducts, offe
 const opening = await openingOf(location.search, page.Views);
 const reports = REPORTS.filter(report => (report === 'Products' ? page.MaySeeProducts : report === 'Orders' || offer.measures.length > 0));
 
-type Answer = { report: 'Orders'; rows: OrderRow[] } | { report: 'Products'; rows: ProductRow[] };
-interface State { answer: Answer | null; problem: string | null; isRunning: boolean }
-
-/** Asks the server again when the report, its days or the cancelled orders change. Another arrangement of the table needs no answer. */
-function useReport({ report, period, days, cancelled }: Asked, turn: number): State {
-  const { from, to } = daysOf(period, days, today);
-  /* The explorer asks by itself. */
-  const wanted = from && to && report !== 'Explore' ? JSON.stringify([report, { From: from, To: to, TimeZone: zone, WithCancelled: cancelled }, turn]) : null;
-  const [state, setState] = useState<{ of: string | null; answer: Answer | null; problem: string | null }>({ of: null, answer: null, problem: null });
-  useEffect(() => {
-    if (!wanted) return undefined;
-    let isLast = true;
-    const [service, request] = JSON.parse(wanted) as [TableId, object];
-    ask<ServiceResponse & { Rows: unknown[] }>(`Reports/${service}`, request).then(
-      ({ Rows }) => { if (isLast) setState({ of: wanted, answer: { report: service, rows: Rows } as Answer, problem: null }); },
-      (error: Error) => { if (isLast) setState({ of: wanted, answer: null, problem: error.message }); });
-    return () => { isLast = false; };
-  }, [wanted]);
-  if (!wanted) return { answer: null, problem: null, isRunning: false };
-  /* Until the new answer is there, the last one stays. */
-  return state.of === wanted ? { ...state, isRunning: false } : { answer: state.answer, problem: null, isRunning: true };
-}
-
 function Reports() {
   const [asked, setAsked] = useState(() => asPage(opening.address));
   const [view, setView] = useState(opening.view);
   const [turn, setTurn] = useState(0);
-  const { answer, problem, isRunning } = useReport(asked, turn);
+  const { answer, problem, isRunning } = useReport(asked, today, turn);
   const { report, period, cancelled, layout } = asked;
   const days = daysOf(period, asked.days, today);
   const show = (next: Asked, open = view) => {

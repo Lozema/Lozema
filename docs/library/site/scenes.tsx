@@ -1858,7 +1858,7 @@ export const VisualWaiting = (({ t }) => <VisualScene t={t} load={() => new Prom
 export const VisualFailed = (({ t }) => <VisualScene t={t} load={() => Promise.reject(new Error('offline'))} />) satisfies Sample;
 
 /* The chart explorer with a few numbers of its own. The mark lets the tests count the questions. */
-const ExplorerScene = ({ t, start, load }: Parameters<Sample>[0] & { start: Partial<Explorer.Exploration>; load?: Explorer.ChartExplorerProps['load'] }) => {
+const ExplorerScene = ({ t, start, load, level }: Parameters<Sample>[0] & { start: Partial<Explorer.Exploration>; load?: Explorer.ChartExplorerProps['load']; level?: 2 | 3 }) => {
   const days = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'];
   const cities: Record<string, string> = { riyadh: t('الرياض', 'Riyadh'), jeddah: t('جدة', 'Jeddah'), dammam: t('الدمام', 'Dammam') };
   const [value, setValue] = useState<Explorer.Exploration>({ measure: 'orders', by: 'day', split: null, kind: null, ...start });
@@ -1870,12 +1870,13 @@ const ExplorerScene = ({ t, start, load }: Parameters<Sample>[0] & { start: Part
   };
   return (
     <Explorer.ChartExplorer
-      label={t('الطلبات', 'Orders')} value={value} onChange={setValue} load={load ?? answer} nameOf={(_, id) => cities[id]}
+      label={t('الطلبات', 'Orders')} value={value} onChange={setValue} load={load ?? answer} level={level} nameOf={(_, id) => cities[id]}
       measures={[{ id: 'orders', title: t('عدد الطلبات', 'Number of orders'), adds: true }, { id: 'average', title: t('متوسط الطلب', 'Average order'), adds: false }]}
       dimensions={[{ id: 'day', title: t('اليوم', 'Day'), type: 'time' }, { id: 'city', title: t('المدينة', 'City'), type: 'names' }]}
     />
   );
 };
+export const ExplorerLevels = (({ t }) => <><ExplorerScene t={t} start={{}} level={2} /><ExplorerScene t={t} start={{ by: 'city' }} level={3} /></>) satisfies Sample;
 export const ExplorerDivided = (({ t }) => <ExplorerScene t={t} start={{ split: 'city', kind: 'heatmap' }} />) satisfies Sample;
 export const ExplorerInstead = (({ t }) => <ExplorerScene t={t} start={{ measure: 'average', by: 'city', kind: 'donut' }} />) satisfies Sample;
 export const ExplorerWaiting = (({ t }) => <ExplorerScene t={t} start={{}} load={() => new Promise(() => {})} />) satisfies Sample;

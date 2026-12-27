@@ -3,7 +3,8 @@ import { formatDate, formatNumber } from '@lozema/core';
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ChartFrame } from '../chart-frame/chart-frame';
 import { announce, Button, Callout, EmptyState, Field, Select, Skeleton, useReader } from '../index';
-import { choiceOf, dimensionsOf, KINDS, valuesOf, type Exploration, type ExploreDimension, type ExploreKind, type ExploreMeasure, type ExploreRow } from './kinds';
+import { dimensionsOf, KINDS, type Exploration, type ExploreDimension, type ExploreKind, type ExploreMeasure } from './exploration';
+import { choiceOf, valuesOf, type ExploreRow } from './kinds';
 import { useWords } from './words';
 
 const ExplorerChart = lazy(async () => ({ default: (await import('./ExplorerChart')).ExplorerChart }));

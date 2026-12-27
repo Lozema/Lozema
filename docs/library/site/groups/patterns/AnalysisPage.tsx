@@ -1,20 +1,19 @@
 /** @jsxImportSource react */
-/* oxlint-disable react/no-unstable-nested-components -- the cells of a table are functions that return a part of a row, not components */
 import { formatMoney } from '@lozema/core';
-import { Badge, Button, Callout, DateText, EmptyState, PageHeader, Skeleton, useFilters, useReader } from '@lozema/react';
+import { Button, Callout, EmptyState, PageHeader, Skeleton, useFilters, useReader } from '@lozema/react';
 import { ChartChoice } from '@lozema/react/chart-choice';
 import { ColumnChart, KpiTile } from '@lozema/react/charts';
 import { Card } from '@lozema/react/content';
 import { readConditions, useConditionFilters, type FilterCondition, type FilterField } from '@lozema/react/filter-set';
-import { Pager, SimpleTable } from '@lozema/react/simple-table';
 import { conditionChart, VisualFilterBar } from '@lozema/react/visual-filters';
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { countBy, ordersOf, type FieldName, type Question } from './analysis';
-import { allOrders, statuses, type Order } from './orders';
+import { allOrders, statuses } from './orders';
 import { PageState, type PatternProps } from './PageState';
 import { useNumber, type Words } from './words';
 
-const PAGE = 8;
+/* The list stands under the charts. Its code comes in a file of its own, so that the figures are there sooner. */
+const OrderList = lazy(async () => ({ default: (await import('./AnalysisOrders')).OrderList }));
 
 interface Part<Answer> { answer: Answer | null; isOld: boolean; hasFailed: boolean; retry: () => void }
 /** One part of the page with its own request. The last answer stays in view until the new one is there. */
@@ -125,18 +124,7 @@ export function AnalysisPage({ t, state = 'ready' }: PatternProps) {
           </div>
           <div data-size="4" id="analysis-orders">
             <Card title={list.answer && !list.isOld ? `${orders} (${number(list.answer.length)})` : orders}>
-              <Shown t={t} part={list}>{found => (found.length ? (
-                <>
-                  <SimpleTable<Order> label={orders} rows={found.slice((page - 1) * PAGE, page * PAGE)} rowId={row => row.id} rowName={row => `${t('طلب', 'Order')} ${row.id}`} columns={[
-                    { id: 'id', title: t('الطلب', 'Order'), cell: row => <a className="lz-num" href={`#order-${row.id}`}>{row.id}</a> },
-                    { id: 'customer', title: t('العميل', 'Customer'), cell: row => <bdi>{t(...row.customer)}</bdi> },
-                    { id: 'date', title: t('التاريخ', 'Date'), cell: row => <DateText value={row.date} /> },
-                    { id: 'status', title: t('الحالة', 'Status'), cell: row => <Badge tone={statuses[row.status].tone}>{t(...statuses[row.status].name)}</Badge> },
-                    { id: 'total', title: t('الإجمالي', 'Total'), number: true, cell: row => <bdi className="lz-num">{money(row.total)}</bdi> },
-                  ]} />
-                  <Pager page={page} pageSize={PAGE} total={found.length} onChange={next => set({ page: String(next.page) })} />
-                </>
-              ) : <EmptyState kind="noResults" action={<Button onClick={() => set({ q: '', where: '', page: '1' })}>{t('مسح البحث والمرشحات', 'Clear search and filters')}</Button>} />)}</Shown>
+              <Shown t={t} part={list}>{found => <Suspense fallback={<Skeleton shape="card" />}><OrderList t={t} found={found} page={page} onPage={next => set({ page: String(next) })} onClear={() => set({ q: '', where: '', page: '1' })} /></Suspense>}</Shown>
             </Card>
           </div>
         </div>

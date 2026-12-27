@@ -1,30 +1,7 @@
 /* Which charts are right for a question. The rules are apart from the picture, so that they can be tested and used without it. */
 
-export interface ExploreDimension {
-  /** The name on the server. */
-  id: string;
-  title: string;
-  /** `time` for moments in their order, `order` for steps such as days of the week or states, `names` for everything else. */
-  type: 'time' | 'order' | 'names';
-}
-export interface ExploreMeasure {
-  id: string;
-  title: string;
-  /** Whether the values of the parts make the value of the whole. That is right for amounts and numbers of records, and wrong for an average, a rate or a number of different customers. */
-  adds: boolean;
-  /** The dimensions that it can be divided by. Without it, all of them. */
-  by?: readonly string[] | undefined;
-}
-export type ExploreKind = 'column' | 'bar' | 'line' | 'stacked' | 'donut' | 'heatmap';
-/** What a person has chosen. It is plain data, so it can be kept in a saved view or in an address. */
-export interface Exploration {
-  measure: string;
-  by: string;
-  /** Divides each value once more. */
-  split: string | null;
-  /** `null` takes the chart that is right for the values, also when they change. */
-  kind: ExploreKind | null;
-}
+import type { ExploreDimension, ExploreKind, ExploreMeasure } from './exploration';
+
 /** One value of the answer. */
 export interface ExploreRow {
   /** The value of the dimension, a day as `2026-12-22`. */
@@ -44,7 +21,6 @@ export interface ExploreValues {
 }
 export type ExploreReason = 'noOrder' | 'onePoint' | 'timeAcross' | 'manyNames' | 'manyMoments' | 'manySeries' | 'noSplit' | 'hasSplit' | 'isTime' | 'noSum' | 'negative' | 'manyParts' | 'manyColumns' | 'gaps';
 
-export const KINDS: readonly ExploreKind[] = ['column', 'line', 'bar', 'stacked', 'donut', 'heatmap'];
 /** More rows than this are not read. The largest ones stay. */
 export const MOST_NAMES = 30;
 /* Beside each other there is room for this many names, colors, moments and parts of a ring. */
@@ -117,29 +93,4 @@ export function choiceOf(wanted: ExploreKind | null, kinds: readonly ExploreKind
   const best: readonly ExploreKind[] = dimension.type === 'time' ? (values.categories.length > MOST_COLUMNS ? ['line', 'column'] : ['column', 'line']) : dimension.type === 'order' ? ['column', 'bar'] : ['bar', 'column'];
   const kind = wanted !== null && offered.includes(wanted) ? wanted : [...best, ...offered].find(one => offered.includes(one)) ?? null;
   return { kind, offered, refused };
-}
-
-/** The dimensions that a measure can be divided by. */
-export const dimensionsOf = (measure: ExploreMeasure | undefined, dimensions: readonly ExploreDimension[]): readonly ExploreDimension[] => dimensions.filter(({ id }) => !measure?.by || measure.by.includes(id));
-
-/** An exploration that was saved or came in an address. What is broken, or no longer offered to this person, is replaced by the first that is. `null` when nothing is offered. */
-export function readExploration(saved: unknown, measures: readonly ExploreMeasure[], dimensions: readonly ExploreDimension[]): Exploration | null {
-  let given = saved;
-  if (typeof saved === 'string') {
-    try {
-      given = JSON.parse(saved);
-    } catch {
-      given = null;
-    }
-  }
-  const { measure, by, split, kind } = (typeof given === 'object' && given !== null ? given : {}) as Partial<Record<keyof Exploration, unknown>>;
-  const chosen = measures.find(({ id }) => id === measure) ?? measures[0];
-  const open = dimensionsOf(chosen, dimensions);
-  const first = open.find(({ id }) => id === by) ?? open[0];
-  if (!chosen || !first) return null;
-  return {
-    measure: chosen.id, by: first.id,
-    split: open.find(({ id }) => id === split && id !== first.id)?.id ?? null,
-    kind: KINDS.find(one => one === kind) ?? null,
-  };
 }

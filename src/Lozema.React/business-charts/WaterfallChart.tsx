@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
 import { useId } from 'react';
-import { ChartTable, useSaid } from '../charts/ChartTable';
+import { ChartTable } from '../charts/ChartTable';
+import { useSaid } from '../charts/said';
 import { useWords } from '../charts/words';
 import { useReader } from '../index';
 import { sharesOf } from './shares';

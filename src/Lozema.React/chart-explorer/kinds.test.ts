@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { choiceOf, KINDS, MOST_NAMES, readExploration, reasonAgainst, valuesOf, type ExploreDimension, type ExploreKind, type ExploreMeasure, type ExploreRow } from './kinds';
+import { KINDS, readExploration, type ExploreDimension, type ExploreKind, type ExploreMeasure } from './exploration';
+import { choiceOf, MOST_NAMES, reasonAgainst, valuesOf, type ExploreRow } from './kinds';
 
 const orders: ExploreMeasure = { id: 'orders', title: 'Orders', adds: true };
 const average: ExploreMeasure = { id: 'average', title: 'Average', adds: false, by: ['day', 'city'] };

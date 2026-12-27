@@ -2,9 +2,10 @@
 import { formatNumber } from '@lozema/core';
 import { use, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { chartChoosing, Icon, moveByArrow, useDateSettings, useReader } from '../index';
-import { ChartTable, isDay, useSaid } from './ChartTable';
+import { ChartTable } from './ChartTable';
 import { areaPath, columnPath, linePath, scaleFor } from './geometry';
 import { colorOf, dashes, useFills } from './marks';
+import { isDay, useSaid } from './said';
 import { useSeries } from './useSeries';
 import { useWidth } from './useWidth';
 import { useWords } from './words';
@@ -84,7 +85,8 @@ function Chart({ title, summary, axis, categories, series, format, time = false,
   const along = (at: number) => gutter + (kind === 'column' ? band * (at + 0.5) : count > 1 ? inset + ((inner - 2 * inset) * at) / (count - 1) : inner / 2);
   const turned = (from: number) => (rtl ? width - from : from);
   const x = (at: number) => turned(along(at));
-  const [low, high] = [ticks[0]!, ticks.at(-1)!];
+  const low = ticks[0]!;
+  const high = ticks.at(-1)!;
   const y = (value: number) => TOP + ((high - value) / (high - low)) * (height - TOP - BOTTOM);
   /** A line from side to side at the height of a value. */
   const across = (value: number) => `M${turned(gutter)} ${y(value)}H${turned(width - EDGE)}`;

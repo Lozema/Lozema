@@ -1,7 +1,9 @@
 /** @jsxImportSource react */
 import { formatPercent } from '@lozema/core';
 import { use } from 'react';
-import { ChartTable, useSaid } from '../charts/ChartTable';
+import { ChartTable } from '../charts/ChartTable';
+import { useSaid } from '../charts/said';
+import { figureWords } from '../charts/figureWords';
 import { useWords } from '../charts/words';
 import { chartChoosing, useReader } from '../index';
 import { sharesOf } from './shares';
@@ -112,7 +114,7 @@ export function BulletChart({ title, summary, rows, ranges = [], comparison, for
       </ul>
       <ChartTable title={title} axis={own.step} categories={rows.map(row => row.name)} series={[
         cell('value', own.value, row => written(row, row.value)),
-        ...(hasTarget ? [cell('target', own.target, row => written(row, row.target)), cell('difference', own.difference, row => differenceOf(row) ?? words.missing)] : []),
+        ...(hasTarget ? [cell('target', own.target, row => written(row, row.target)), cell('difference', own.difference, row => differenceOf(row) ?? figureWords[reader.language].missing)] : []),
         ...(comparison ? [cell('compare', comparison, row => written(row, row.compare))] : []),
         ...(ranges.length ? [cell('range', own.range, row => rangeOf(row)!.name)] : []),
       ]} />

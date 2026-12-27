@@ -18,7 +18,7 @@ export function usePart<Answer extends ServiceResponse>(service: string | null, 
   const load = useCallback(async () => {
     if (service === null) return;
     const own = ++turn.current;
-    const next = await ask<Answer>(service, JSON.parse(sent) as object, true).then(answer => ({ answer, problem: null, sent }), (error: Error) => ({ answer: null, problem: error.message, sent }));
+    const next = await ask<Answer>(service, JSON.parse(sent) as object, false).then(answer => ({ answer, problem: null, sent }), (error: Error) => ({ answer: null, problem: error.message, sent }));
     /* An answer to an earlier question does not replace a later one. */
     if (own === turn.current) setState(next);
   }, [service, sent]);

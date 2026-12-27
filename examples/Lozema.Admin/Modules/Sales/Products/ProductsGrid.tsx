@@ -18,6 +18,10 @@ export const StockText = ({ page, product }: { page: PageData; product: Product 
 );
 export const categoryOf = (product: Product): string => nameIn(reader.language, { ArabicName: product.CategoryArabicName, EnglishName: product.CategoryEnglishName });
 
+/** The columns in the language of the page. */
+export const nameField = reader.language === 'en' ? 'EnglishName' : 'ArabicName';
+const categoryField = `Category${nameField}` as const;
+
 /** The most that one read of the list gives, and more is hardly meant to change at once. */
 export const MOST_CHOSEN = 1000;
 
@@ -25,16 +29,7 @@ export const MOST_CHOSEN = 1000;
 export const productTitle = (field: string): string => say(field === 'Price' ? `Site.Products.${field}` : `Db.Sales.Product.${field}`);
 
 /** The box of the framework has no name for a screen reader, so this one brings it. It stands beside the box, which is hidden while the list is empty. */
-function chooseAll(): DocumentFragment {
-  const box = document.createElement('span');
-  box.className = 'select-all-items check-box no-float';
-  const name = document.createElement('span');
-  name.className = 'lz-sr';
-  name.textContent = say('Site.Products.ChooseAll');
-  const cell = document.createDocumentFragment();
-  cell.append(box, name);
-  return cell;
-}
+const chooseAll = () => drawn(<><span className="select-all-items check-box no-float" /><span className="lz-sr">{say('Site.Products.ChooseAll')}</span></>);
 
 /** A press on the name opens the product. Rows can be chosen by those who may do something with them. */
 export class ProductsGrid extends ListGrid<Product, Filters, Options> {
@@ -54,11 +49,11 @@ export class ProductsGrid extends ListGrid<Product, Filters, Options> {
   showGroups(groups: readonly string[]) {
     const { Statuses, StockStates } = this.options.page;
     const names: Record<string, Record<string, string>> = { Status: Statuses, StockState: StockStates };
-    this.groupBy(groups.map(group => ({ field: group === 'CategoryId' ? (reader.language === 'en' ? 'CategoryEnglishName' : 'CategoryArabicName') : group, title: (value, rows) =>
+    this.groupBy(groups.map(group => ({ field: group === 'CategoryId' ? categoryField : group, title: (value, rows) =>
       groupTitle(productTitle(group), group === 'CategoryId' ? categoryOf(rows[0]!) : names[group]?.[String(value)] ?? String(value), rows.length) })));
   }
 
-  protected override phoneLines(): [string, string?][] { return [[reader.language === 'en' ? 'EnglishName' : 'ArabicName', 'Price'], ['Code', 'Available'], [reader.language === 'en' ? 'CategoryEnglishName' : 'CategoryArabicName', 'Status']]; }
+  protected override phoneLines(): [string, string?][] { return [[nameField, 'Price'], ['Code', 'Available'], [categoryField, 'Status']]; }
 
   /** On a phone the price is a part of a card and changes on the page of the product. */
   private get writesPrices(): boolean { return this.options.page.MayEdit && this.options.page.MayPrice && !this.isPhone; }
@@ -66,9 +61,8 @@ export class ProductsGrid extends ListGrid<Product, Filters, Options> {
 
   protected override createColumns(): Column<Product>[] {
     const { page, onOpen } = this.options;
-    const english = reader.language === 'en';
     const columns: Column<Product>[] = [
-      { field: english ? 'EnglishName' : 'ArabicName', name: say('Site.Products.Product'), width: 260, minWidth: 128, togglable: false, format: ({ item }) => {
+      { field: nameField, name: say('Site.Products.Product'), width: 260, minWidth: 128, togglable: false, format: ({ item }) => {
         if (!item) return '';
         const open = document.createElement('button');
         open.type = 'button';
@@ -81,7 +75,7 @@ export class ProductsGrid extends ListGrid<Product, Filters, Options> {
         return open;
       } },
       { field: 'Code', name: productTitle('Code'), width: 130, minWidth: 112, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.Code}</span>) },
-      { field: english ? 'CategoryEnglishName' : 'CategoryArabicName', name: productTitle('CategoryId'), width: 150, minWidth: 117, format: ({ item }) => item ? drawn(<bdi>{categoryOf(item)}</bdi>) : '' },
+      { field: categoryField, name: productTitle('CategoryId'), width: 150, minWidth: 117, format: ({ item }) => item ? drawn(<bdi>{categoryOf(item)}</bdi>) : '' },
       { field: 'Price', name: productTitle('Price'), width: 140, minWidth: 105, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Price, CURRENCY, reader)}</span>) : '', ...(this.writesPrices ? { toolTip: say('Site.Products.PriceHint') } : {}) },
       { field: 'Available', name: productTitle('Available'), width: 165, minWidth: 165, format: ({ item }) => item ? drawn(<StockText page={page} product={item} />) : '' },
       { field: 'Status', name: productTitle('Status'), width: 140, minWidth: 110, format: ({ item }) => item ? drawn(<span className="host-line"><StatusBadge page={page} status={item.Status} /></span>) : '' },

@@ -236,6 +236,16 @@ body { margin: 0; background: var(--lozema-bg-page); color: var(--lozema-text-pr
 .host-arriving { min-block-size: 100vh; }
 /* As high as the chart. */
 .host-chart-place { min-block-size: 20.5rem; }
+/* As high as the filters on this screen: a button on a phone, else one or two rows of fields, with the charts below them. */
+.host-filters-place { block-size: 2rem; overflow: hidden; }
+@media (min-width: 768px) {
+  .host-filters-place { block-size: 6.5rem; }
+  .host-filters-place[data-look='charts'] { block-size: 25rem; }
+}
+@media (min-width: 992px) {
+  .host-filters-place { block-size: 3.75rem; }
+  .host-filters-place[data-look='charts'] { block-size: 22.25rem; }
+}
 /* A figure with the link below it, also before the figure is there. */
 .host-tile-place { min-block-size: 8rem; }
 .host-figure { margin: 0; }

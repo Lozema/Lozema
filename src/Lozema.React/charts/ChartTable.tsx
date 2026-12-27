@@ -1,20 +1,7 @@
 /** @jsxImportSource react */
-import { formatDate, formatNumber } from '@lozema/core';
-import { useReader } from '../index';
 import type { ChartProps, ChartSeries } from './Chart';
+import { isDay, useSaid } from './said';
 import { useWords } from './words';
-
-export const isDay = (text: string) => /^\d{4}-\d\d-\d\d$/.test(text);
-
-/** A value and a category as they are written for the reader. */
-export const useSaid = (format: ChartProps['format']) => {
-  const reader = useReader();
-  const words = useWords();
-  return {
-    said: (value: number | null | undefined, own = format) => (typeof value !== 'number' ? words.missing : own ? own(value) : formatNumber(value, reader)),
-    nameOf: (category: string) => (isDay(category) ? formatDate(category, reader) : category),
-  };
-};
 
 /** The numbers behind a picture. */
 export function ChartTable({ title, axis, categories, series, format, target, notes = [] }: Pick<ChartProps, 'title' | 'axis' | 'categories' | 'format' | 'target' | 'notes'> & { series: readonly (ChartSeries & Pick<ChartProps, 'format'>)[] }) {

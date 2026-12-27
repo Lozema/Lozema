@@ -11,10 +11,11 @@ export const useSeries = (series: readonly ChartSeries[], kind: 'line' | 'column
   const words = useWords();
   const [hidden, setHidden] = useState<readonly string[]>([]);
   const has = (id: string) => hidden.includes(id);
+  const all = series.map((one, place) => ({ ...one, place, hidden: has(one.id) }));
   return {
-    shown: series.map((one, place) => ({ ...one, place })).filter(one => !has(one.id)),
+    shown: all.filter(one => !one.hidden),
     /** What stands in place of a chart without a single value. */
     none: series.some(one => one.values.some(value => value !== null)) ? null : <p className="lz-chart-none lz-muted">{words.none}</p>,
-    legend: series.length > 1 ? <ChartLegend kind={kind} items={series.map(({ id, name }) => ({ id, name, hidden: has(id) }))} onToggle={id => setHidden(has(id) ? hidden.filter(one => one !== id) : [...hidden, id])} /> : null,
+    legend: series.length > 1 ? <ChartLegend kind={kind} items={all} onToggle={id => setHidden(has(id) ? hidden.filter(one => one !== id) : [...hidden, id])} /> : null,
   };
 };

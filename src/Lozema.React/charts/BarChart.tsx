@@ -2,7 +2,8 @@
 import { use, type ReactNode } from 'react';
 import { chartChoosing, useReader } from '../index';
 import type { ChartProps } from './Chart';
-import { ChartTable, useSaid } from './ChartTable';
+import { ChartTable } from './ChartTable';
+import { useSaid } from './said';
 import { useFills } from './marks';
 import { useSeries } from './useSeries';
 

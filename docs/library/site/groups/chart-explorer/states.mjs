@@ -6,5 +6,6 @@ export const states = {
     ['instead', '.lz-explorer > .lz-callout', { name: ['الشكل المحفوظ لم يعد يناسب الأرقام', 'The saved kind no longer suits the numbers'], draw: 'ExplorerInstead' }],
     ['waiting', '.lz-explorer-place .lz-skeleton', { name: ['الأرقام في الطريق', 'The numbers are on their way'], draw: 'ExplorerWaiting' }],
     ['failed', '.lz-explorer > .lz-callout .lz-btn', { name: ['لم تصل الأرقام', 'The numbers did not come'], draw: 'ExplorerFailed' }],
+    ['level=*', '.lz-explorer', { name: ['مستوى العنوان', 'Level of the heading'], draw: 'ExplorerLevels' }],
   ],
 };

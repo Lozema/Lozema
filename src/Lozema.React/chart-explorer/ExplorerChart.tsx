@@ -2,7 +2,8 @@
 import { DonutChart } from '../advanced-data/advanced-charts';
 import { BarChart, ColumnChart, LineChart } from '../charts/charts';
 import { Heatmap } from '../heatmap/heatmap';
-import type { ExploreKind, ExploreValues } from './kinds';
+import type { ExploreKind } from './exploration';
+import type { ExploreValues } from './kinds';
 
 export interface ExplorerChartProps {
   kind: ExploreKind;

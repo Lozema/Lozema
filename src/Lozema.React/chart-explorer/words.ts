@@ -1,6 +1,7 @@
 import type { Language } from '@lozema/core';
 import { useReader } from '../index';
-import type { ExploreKind, ExploreReason } from './kinds';
+import type { ExploreKind } from './exploration';
+import type { ExploreReason } from './kinds';
 
 interface Words extends Record<'measure' | 'by' | 'split' | 'none' | 'kind' | 'auto' | 'instead' | 'refused' | 'nothing' | 'nothingText' | 'left' | 'empty' | 'failed' | 'again' | 'title' | 'titleSplit' | 'summary' | 'noMeasure' | 'noMeasureText', string> {
   kinds: Record<ExploreKind, string>;

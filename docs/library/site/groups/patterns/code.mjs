@@ -5,13 +5,16 @@ import fs from 'node:fs';
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
 const admin = file => read(`../../../../../examples/Lozema.Admin/${file}`).replace(/^\uFEFF/, '').trimEnd();
 
+const LATER = /^(?:\/\*.*\*\/\n)?const \w+ = lazy\(async \(\) => \(\{ default: \(await import\('\.\/([\w-]+)'\)\)\.\w+ \}\)\);$/gm;
 /** The files that a pattern takes in, each after those it needs itself. */
 const filesOf = (name, found = new Map()) => {
   if (found.has(name)) return found;
   const file = ['tsx', 'ts'].map(ending => `./${name}.${ending}`).find(one => fs.existsSync(new URL(one, import.meta.url)));
-  const source = read(file);
+  let source = read(file);
   found.set(name, null);
   for (const [, other] of source.matchAll(/^import .* from '\.\/([\w-]+)';$/gm)) filesOf(other, found);
+  /* A part that the live example loads later stands in the same file here, and needs no waiting. */
+  source = source.replace(LATER, (_, other) => { filesOf(other, found); return ''; }).replace(/<Suspense fallback=\{.*?\/>\}>(.*)<\/Suspense>/g, '$1');
   /* Set again, so that it stands after what it needs. */
   found.delete(name);
   found.set(name, source);
