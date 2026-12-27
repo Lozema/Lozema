@@ -478,18 +478,18 @@
 
 - **Status today:** Months, two months, closed days, week numbers, the Hijri day in each cell, times in steps of minutes.
 - **Missing:** Choosing a week, special days with a legend, Hijri as the main calendar, seconds, a button "now".
-- **Solution:** Optional `pick="week"`, `marks` with a legend, `calendar="hijri"` with the Umm al-Qura calendar of the browser, `seconds` and `canNow`. Values stay Gregorian days.
+- **Solution:** `WorkCalendar` and `ClockInput` in a file of their own, because the main script has no room: `pick="week"`, `marks` with a legend, `calendar="hijri"` with the Umm al-Qura calendar of the browser, `seconds` and `canNow`. `HijriCalendar` in the date settings puts the Hijri months into every date field. Values stay Gregorian days.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/dates/Calendar.tsx`, `src/Lozema.React/dates/TimePicker.tsx`
+- **Where:** `src/Lozema.React/work-calendar/MonthGrid.tsx`, `src/Lozema.React/dates/Calendar.tsx`, `src/Lozema.React/dates/TimePicker.tsx`
 - **Elements:** Calendar, Time Picker
 - **Accepted when:**
   - The months of Umm al-Qura are right for 1440 to 1460, compared with a published table
   - A special day says its name
   - The week follows the first day of the settings
   - Old uses look the same
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now
 
 <a id="cx-25"></a>
 

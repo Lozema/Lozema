@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 43 | 43 |
-| Together, none counted twice | 215 | 215 |
+| Second | 45 | 45 |
+| Together, none counted twice | 217 | 217 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -50,6 +50,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | **LZ-ADD-36** Scatter and bubble chart<br>رسم النقاط والفقاعات | Recommended | Built | Records by two values with a third as their area, a shape for each group, every point read with the keyboard, and points in one place named together | LZ-CHT-03 shows values over categories, not two values against each other | [business-charts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/business-charts) | – |
 | **LZ-ADD-40** List of notices<br>قائمة الإشعارات | Recommended | Built | Notices in groups that close, the important ones first, with buttons that decide on the server without leaving the page, and a reason where one is needed | The list behind the bell only leads to the page | [notice-list](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/notice-list) | – |
 | **LZ-ADD-41** Timeline<br>خط زمني | undefined | Built | A long history that the server searches and filters by kind and period, with groups by day, month or kind, and up to 50 steps from side to side | The activity feed shows the newest entries only and cannot be searched | [timeline](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/timeline) | [SAP Fiori: Timeline](https://ui5.github.io/webcomponents/components/)<br>[Ant Design: Timeline](https://ant.design/components/timeline) |
+| **LZ-ADD-45** Time with now<br>وقت مع زر الآن | Recommended | Built | A time typed to the minute or the second, with keys for each part and a button for the present time | The time field works in minutes and offers a list | [work-calendar](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/work-calendar) | – |
+| **LZ-ADD-44** Work calendar<br>تقويم العمل | Recommended | Built | Choosing a whole week, special days with a legend, and the months of Umm al-Qura as the main ones, also in every date field | The calendar chooses days in Gregorian months and shows the Hijri day beside them | [work-calendar](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/work-calendar) | – |
 | **LZ-ADD-43** Color panel<br>لوحة الألوان | Recommended | Built | Any color by pointer, keyboard or as HEX, RGB or HSL, with opacity, colors of the theme that stay tokens, colors used before, and the contrast on a background | The color field takes a number or a ready color and has no field to look for one | [color-picker](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/color-picker) | – |
 | **LZ-ADD-42** Quick view<br>العرض السريع | Recommended | Built | A record in short beside its link, by mouse, touch and keyboard, with related records in the same place, a way back, and actions that the server checks | The hover card shows plain facts and nothing in it can be pressed | [quick-view](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/quick-view) | – |
 | **LZ-ADD-39** Work tree<br>شجرة العمل | Recommended | Built | A hierarchy that people change: nodes move by pointer, keyboard, touch and menu, several are chosen with the state of their branch, and thousands scroll | The tree only opens, closes and selects one node | [work-tree](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/work-tree) | – |

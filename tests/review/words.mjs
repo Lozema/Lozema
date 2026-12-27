@@ -8,7 +8,7 @@ export const SECTIONS = [
   ['الأزرار والأوامر', /^actions$/],
   ['الحقول والنماذج', /^(fields|forms|more-forms|advanced-forms|color-picker|rich-text|combined-fields|dynamic-dates|filter-set|messages|automation)$/],
   ['الاختيار من قائمة', /^(choices|advanced-choices|record-picker)$/],
-  ['التاريخ والتقويم', /^(dates|event-calendar|planning)$/],
+  ['التاريخ والتقويم', /^(dates|event-calendar|work-calendar|planning)$/],
   ['الرسائل والنوافذ', /^(feedback|overlays|work-dialog|notice-list)$/],
   ['عرض المحتوى', /^(content|change|extras|image-manager|advanced-records|work-tree|layout|qr-code|attachments|record-marks|quick-view|timeline|reading|overview)$/],
   ['الرسوم والتحليل', /^(charts|advanced-charts|business-charts|microcharts|chart-frame|pivot-table)$/],

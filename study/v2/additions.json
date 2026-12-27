@@ -1169,6 +1169,52 @@
   "wanted": []
  },
  {
+  "id": "LZ-ADD-45",
+  "en": "Time with now",
+  "ar": "وقت مع زر الآن",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "What happens now is noted now, and logs of machines need seconds",
+  "required": {
+   "purpose": "A time typed to the minute or the second, with keys for each part and a button for the present time",
+   "shows": [
+    "minutes",
+    "wrong"
+   ]
+  },
+  "near": "The time field works in minutes and offers a list",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/work-calendar"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-44",
+  "en": "Work calendar",
+  "ar": "تقويم العمل",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Offices in Saudi Arabia plan by Hijri months, teams plan by week, and holidays have to be seen before a day is chosen",
+  "required": {
+   "purpose": "Choosing a whole week, special days with a legend, and the months of Umm al-Qura as the main ones, also in every date field",
+   "shows": [
+    "closed",
+    "in-field"
+   ]
+  },
+  "near": "The calendar chooses days in Gregorian months and shows the Hijri day beside them",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/work-calendar"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
   "id": "LZ-ADD-43",
   "en": "Color panel",
   "ar": "لوحة الألوان",

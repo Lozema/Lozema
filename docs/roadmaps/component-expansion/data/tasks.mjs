@@ -187,10 +187,10 @@ export const tasks = [
     accept: ['The heading is read once and cannot be chosen', 'Typing hides groups without a hit', 'Items without a group look as before', 'The main script stays below its limit'],
   }),
   task('CX-24', 'Calendar and TimePicker', '1.1', 'P2', 'check', {
-    files: ['src/Lozema.React/dates/Calendar.tsx', 'src/Lozema.React/dates/TimePicker.tsx'],
+    state: 'built', evidence: ['`tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now'], files: ['src/Lozema.React/work-calendar/MonthGrid.tsx', 'src/Lozema.React/dates/Calendar.tsx', 'src/Lozema.React/dates/TimePicker.tsx'],
     have: 'Months, two months, closed days, week numbers, the Hijri day in each cell, times in steps of minutes.',
     missing: 'Choosing a week, special days with a legend, Hijri as the main calendar, seconds, a button "now".',
-    solution: 'Optional `pick="week"`, `marks` with a legend, `calendar="hijri"` with the Umm al-Qura calendar of the browser, `seconds` and `canNow`. Values stay Gregorian days.',
+    solution: '`WorkCalendar` and `ClockInput` in a file of their own, because the main script has no room: `pick="week"`, `marks` with a legend, `calendar="hijri"` with the Umm al-Qura calendar of the browser, `seconds` and `canNow`. `HijriCalendar` in the date settings puts the Hijri months into every date field. Values stay Gregorian days.',
     accept: ['The months of Umm al-Qura are right for 1440 to 1460, compared with a published table', 'A special day says its name', 'The week follows the first day of the settings', 'Old uses look the same'],
   }),
   task('CX-25', 'MoneyText', '1.1', 'P2', 'check', {

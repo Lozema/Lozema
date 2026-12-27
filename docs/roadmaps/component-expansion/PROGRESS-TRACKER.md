@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 27 |
+| Planned | 26 |
 | In progress | 0 |
-| Built, not merged | 11 |
+| Built, not merged | 12 |
 | Merged into develop | 12 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -40,7 +40,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-21](IMPLEMENTATION-TASKS.md#cx-21) | QuickView | Built, not merged | - | `tests/browser/quick-view.test.ts`: every way in and out, related records and the way back, a refused and a lost action, a phone. It stands in a file of its own, so that pages with `HoverCard` do not grow |
 | [CX-22](IMPLEMENTATION-TASKS.md#cx-22) | ColorPicker | Built, not merged | - | `tests/browser/color-picker.test.ts`: the three notations typed and pasted, everything with the keyboard, contrast, a color of the theme that stays one, and that `ColorInput` without `picker` loads nothing |
 | [CX-23](IMPLEMENTATION-TASKS.md#cx-23) | Combobox, MultiSelect and ItemList | Built, not merged | - | `tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once |
-| [CX-24](IMPLEMENTATION-TASKS.md#cx-24) | Calendar and TimePicker | Planned | - | - |
+| [CX-24](IMPLEMENTATION-TASKS.md#cx-24) | Calendar and TimePicker | Built, not merged | - | `tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now |
 | [CX-25](IMPLEMENTATION-TASKS.md#cx-25) | MoneyText | Planned | - | - |
 | [CX-26](IMPLEMENTATION-TASKS.md#cx-26) | Carousel, WaitDialog and FigureTag | Planned | - | - |
 | [CX-27](IMPLEMENTATION-TASKS.md#cx-27) | Milestone check of 1.1 | Planned | - | - |

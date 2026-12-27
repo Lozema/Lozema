@@ -1,0 +1,15 @@
+export const propWords = {
+  'WorkCalendar.value': ['اليوم المختار، وفي اختيار الأسبوع أي يوم منه.', 'The chosen day, or with `pick="week"` any day of the week.'],
+  'WorkCalendar.onChange': 'اليوم المختار مرتين، ومع `pick="week"` أول الأسبوع وآخره.',
+  'WorkCalendar.pick': 'الضغطة تأخذ الأسبوع كله. يبدأ الأسبوع بأول يوم في الإعدادات.',
+  'WorkCalendar.calendar': 'أشهر أي تقويم تظهر. ويظهر الآخر أصغر بجانبه، وتبقى القيم أيامًا ميلادية.',
+  'WorkCalendar.marks': 'أيام مميزة مثل الإجازات.',
+  'WorkCalendar.kinds': 'معاني العلامات. لكل نوع شكل، حتى خمسة أشكال، وتظهر تحت التقويم.',
+  'WorkCalendar.range': ['تُعلَّم الأيام من هنا إلى هناك، والطرفان منها.', 'Days from here to there are marked, both included.'],
+  'WorkCalendar.days': ['عدة أيام منفصلة. الضغط على يوم مختار ترجعه الصفحة.', 'Several separate days. A press on a chosen one is for the page to take it back.'],
+  'WorkCalendar.twoMonths': ['شهران بجانب بعضهما، وعلى الهاتف تحت بعضهما.', 'Two months beside each other, and below each other on a phone.'],
+  'ClockInput.value': 'بشكل `22:30`، ومع `seconds` بشكل `22:30:05`، أيًا كان ما يظهر.',
+  'ClockInput.onChange': 'لا تحفظ ما دام غير صحيح (`valid`).',
+  'ClockInput.seconds': 'حتى الثانية، مثل سجل آلة.',
+  'ClockInput.canNow': 'زر يضع الوقت الحالي بالمنطقة الزمنية في الإعدادات.',
+};

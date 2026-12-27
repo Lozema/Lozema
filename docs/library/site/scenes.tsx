@@ -44,6 +44,7 @@ import * as Notices from '@lozema/react/notice-list';
 import * as Times from '@lozema/react/timeline';
 import * as Quick from '@lozema/react/quick-view';
 import * as Colors from '@lozema/react/color-picker';
+import * as Cal from '@lozema/react/work-calendar';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1621,6 +1622,37 @@ export const ColorOpaque: Sample = ({ t }) => {
 export const ColorFromField: Sample = ({ t }) => {
   const [color, setColor] = useState<string | null>('#138296');
   return <L.Field label={t('لون العلامة التجارية', 'Color of the brand')}><Advanced.ColorInput value={color} onChange={setColor} picker={Colors.anyColor()} /></L.Field>;
+};
+
+/* ---------- work calendar ---------- */
+export const CalendarOfWeeks: Sample = () => {
+  const [week, setWeek] = useState({ from: '2026-12-20', to: '2026-12-26' });
+  return <Cal.WorkCalendar pick="week" value={week.from} onChange={(from, to) => setWeek({ from, to })} />;
+};
+
+export const CalendarWithHijri: Sample = ({ t }) => {
+  const [day, setDay] = useState('2026-12-22');
+  return <L.LozemaProvider language={t('ar', 'en') as 'ar' | 'en'} dates={{ hijri: true, weekNumbers: true, now: '2026-12-22T09:00:00Z' }}><Cal.WorkCalendar value={day} onChange={setDay} /></L.LozemaProvider>;
+};
+
+export const CalendarInHijri: Sample = ({ t }) => {
+  const [day, setDay] = useState('2026-12-22');
+  return <Cal.WorkCalendar calendar="hijri" value={day} onChange={setDay} kinds={[{ id: 'white', text: t('الأيام البيض', 'White days') }]} marks={[{ from: '2026-12-22', to: '2026-12-24', kind: 'white', text: t('الأيام البيض', 'White days') }]} />;
+};
+
+export const CalendarOfTwo: Sample = ({ t }) => {
+  const [day, setDay] = useState('2026-12-22');
+  return <Cal.WorkCalendar twoMonths value={day} onChange={setDay} min="2026-12-06" closed={date => (new Date(date).getUTCDay() === 5 ? t('المخزن مغلق يوم الجمعة', 'The warehouse is closed on Fridays') : false)} />;
+};
+
+export const CalendarInField: Sample = ({ t }) => {
+  const [day, setDay] = useState<string | null>('2026-12-22');
+  return <L.LozemaProvider language={t('ar', 'en') as 'ar' | 'en'} dates={{ calendar: Cal.HijriCalendar, now: '2026-12-22T09:00:00Z' }}><L.Field label={t('تاريخ العقد', 'Date of the contract')}><L.DatePicker value={day} onChange={setDay} /></L.Field></L.LozemaProvider>;
+};
+
+export const ClockPlain: Sample = ({ t }) => {
+  const [time, setTime] = useState<string | null>('08:15');
+  return <L.Field label={t('وقت الوصول', 'Time of arrival')}><Cal.ClockInput value={time} onChange={setTime} /></L.Field>;
 };
 
 /* ---------- marks on records ---------- */
