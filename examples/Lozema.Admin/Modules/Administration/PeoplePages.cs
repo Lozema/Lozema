@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Lozema.AspNetCore.Metadata;
 using System.Globalization;
 using Lozema.Admin.Host.Identity;
 using Lozema.Admin.Inventory;
@@ -30,10 +32,14 @@ public sealed class PeoplePageModel
     /// <summary>The number of each warehouse and its name. Only for the list of people, like the views.</summary>
     public IReadOnlyDictionary<int, string>? Warehouses { get; init; }
     public SavedViewsResponse? Views { get; init; }
+    /// <summary>The columns of the list, as the row defines them.</summary>
+    public JsonElement? List { get; init; }
+    /// <summary>The fields of one person, or of one role on the page of roles.</summary>
+    public JsonElement? Form { get; init; }
 }
 
 [PageAuthorize(AdministrationPermissions.Security)]
-public sealed class PeoplePages(ITextLocalizer texts, IPermissionKeyLister rights, SavedViews views, ISqlConnections connections, IOptions<MembershipSettings> membership) : Controller
+public sealed class PeoplePages(ITextLocalizer texts, MetadataEngine metadata, IPermissionKeyLister rights, SavedViews views, ISqlConnections connections, IOptions<MembershipSettings> membership) : Controller
 {
     [HttpGet("~/people")]
     public IActionResult People() => View("~/Modules/Administration/Users/PeoplePage.cshtml", Model(views.Read(User, "people"), Warehouses()));
@@ -47,6 +53,8 @@ public sealed class PeoplePages(ITextLocalizer texts, IPermissionKeyLister right
         AdministratorKey = RoleKeys.Administrator,
         PasswordRules = [.. PasswordRules()],
         Views = seen,
+        List = seen is null ? null : metadata.List("Administration.User").ForPage(),
+        Form = metadata.Form(seen is null ? "Administration.Role" : "Administration.User").ForPage(),
         Warehouses = warehouses,
         Groups = [.. rights.ListPermissionKeys(includeRoles: false).Order(StringComparer.Ordinal).GroupBy(key => key[..(key.IndexOf(':', StringComparison.Ordinal) + 1)])
             .Select(group => new RightsGroup

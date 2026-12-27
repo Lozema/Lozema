@@ -1,7 +1,7 @@
 import { addDays, addMonths, compareTexts, formatDate, type Reader } from '@lozema/core';
 import { readExploration, type Exploration, type ExploreDimension, type ExploreMeasure } from '@lozema/react/chart-explorer';
 import type { PivotField, PivotLayout, PivotRow } from '@lozema/react/pivot-table';
-import { isDay, toAddress } from '../Shared/days.ts';
+import { isDay, toAddress } from '../Shared/conditions.ts';
 import type { ViewsData } from '../Shared/views.ts';
 
 /** ReportsPageModel of the server. */

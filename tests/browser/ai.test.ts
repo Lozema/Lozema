@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { Browser } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, test } from 'vitest';
 import { engine, launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
@@ -25,15 +25,23 @@ afterAll(async () => {
     return page;
   };
 
+  /* The examples write a word every 60 ms. With the clock in the hand of the test, an answer is still being written when the test looks, however slow the machine is. */
+  const hold = async (page: Page) => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
+  };
+
   test('an answer starts, stops and starts again without losing the focus, and nothing calls a service', async ({ expect }) => {
     const page = await open('AiAnswer');
     const asked: string[] = [];
     page.on('request', request => { if (request.resourceType() !== 'font') asked.push(request.url()); });
     const answer = page.locator('.lz-ai-answer');
+    await hold(page);
     await page.getByRole('button', { name: t('اكتب وصفًا', 'Write a description') }).press('Enter');
     const stop = page.getByRole('button', { name: t('إيقاف: اكتب وصفًا', 'Stop: Write a description') });
     await stop.waitFor();
     expect(await stop.evaluate(element => element === document.activeElement)).toBe(true);
+    await page.clock.runFor(200);
     await page.locator('[data-state=writing]').waitFor();
     expect(await answer.getByRole('status').textContent()).toBe(t('وصف المنتج: بدأت الكتابة', 'Description of the product: Writing has started'));
     await stop.press('Enter');
@@ -41,6 +49,7 @@ afterAll(async () => {
     const half = await answer.locator('.lz-ai-text').textContent();
     expect(half!.length).toBeGreaterThan(0);
     await page.getByRole('button', { name: t('اكتب مرة أخرى', 'Write again') }).click();
+    await page.clock.resume();
     await page.locator('[data-state=done]').waitFor();
     expect(await answer.locator('.lz-num').textContent()).toBe(t('2 من 2', '2 of 2'));
     await answer.getByRole('button', { name: t('النسخة السابقة', 'Version before') }).click();
@@ -51,11 +60,13 @@ afterAll(async () => {
 
   test('the focus stays when a menu becomes a stop button', async ({ expect }) => {
     const page = await open('AiWritingAssistant');
+    await hold(page);
     await page.getByRole('button', { name: t('مساعد الكتابة', 'Writing assistant') }).press('Enter');
     await page.keyboard.press('Enter');
     const stop = page.getByRole('button', { name: t('إيقاف: مساعد الكتابة', 'Stop: Writing assistant') });
     await stop.waitFor();
     await expect.poll(() => stop.evaluate(element => element === document.activeElement)).toBe(true);
+    await page.clock.resume();
     await page.locator('[data-state=done]').waitFor();
     await expect.poll(() => page.getByRole('button', { name: t('مساعد الكتابة', 'Writing assistant') }).evaluate(element => element === document.activeElement)).toBe(true);
     await page.close();
@@ -120,6 +131,8 @@ afterAll(async () => {
     await page.getByRole('button', { name: t('إرجاع نصي', 'Bring my text back') }).click();
     expect(await editor.innerText()).toBe(own);
     /* Without a marked part it is about the whole text. */
+    /* The editor takes the focus and its marked part back with the next frame. A key before that would be undone by it. */
+    await expect.poll(() => editor.evaluate(element => element === document.activeElement)).toBe(true);
     await editor.press('ArrowRight');
     await ask();
     await page.getByRole('button', { name: t('استبدال النص', 'Replace the text') }).click();

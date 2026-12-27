@@ -5,7 +5,7 @@ import { useConditionFilters } from '@lozema/react/filter-set';
 import { conditionChart, VisualFilterBar, type VisualFilter } from '@lozema/react/visual-filters';
 import { lazy, Suspense } from 'react';
 import { ask, reader, say, zone } from '../../Shared/page.tsx';
-import { QueryBar } from '../../Shared/ListTools.tsx';
+import { Query } from '../../Shared/ListTools.tsx';
 import { conditions, fields, page, text, title } from './analysisParts.tsx';
 import { USUAL, without, type Look, type PartsResponse } from './orderAnalysis.ts';
 import { withMeaning } from './orderConditions.ts';
@@ -31,7 +31,7 @@ export default function OrderFilters({ filters, look, onFilters, onLook }: { fil
   const more = useConditionFilters(conditions, where, changeWhere);
   return (
     <VisualFilterBar look={look.look} onLook={next => onLook({ ...look, look: next })} shown={look.shown} onShown={shown => onLook({ ...look, shown })} usual={USUAL}
-      onClear={() => onFilters(NO_FILTERS)} search={filters.q} query={<QueryBar fields={fields} value={filters.q} placeholder={say('Site.Orders.SearchHint')} onChange={(q, { text: asked, filters: found }) => onFilters({ q, asked: { text: asked, filters: found } })} />}
+      onClear={() => onFilters(NO_FILTERS)} search={filters.q} query={<Query fields={fields} value={filters.q} hint={say('Site.Orders.SearchHint')} onChange={onFilters} />}
       filters={[
         {
           id: 'period', label: title('OrderDate'), group: true, active: said, onRemove: () => changePeriod(null),

@@ -1,10 +1,11 @@
+using Lozema.AspNetCore.Metadata;
 using Serenity.Extensions.Entities;
 
 namespace Lozema.Admin.Administration;
 
 [ConnectionKey("Default"), Module("Administration"), TableName("Users")]
 [DisplayText("المستخدمون"), InstanceName("مستخدم")]
-[DataAuditLog, ReadPermission(AdministrationPermissions.Security), ModifyPermission(AdministrationPermissions.Security)]
+[Described(ListOnly = true), DataAuditLog, ReadPermission(AdministrationPermissions.Security), ModifyPermission(AdministrationPermissions.Security)]
 public sealed class UserRow : LoggingRow<UserRow.RowFields>, IIdRow, INameRow, INormalizedUsernameRow, INormalizedEmailRow, IIsActiveRow,
     IDisplayNameRow, IEmailRow, IPasswordRow
 {

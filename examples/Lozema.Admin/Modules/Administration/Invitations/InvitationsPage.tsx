@@ -1,13 +1,14 @@
 /** @jsxImportSource react */
-import { Badge, Button, Field, Icon, Select, TextInput, Toasts, type Tone } from '@lozema/react';
+import { Badge, Button, Field, Icon, Select, TextInput, Toasts } from '@lozema/react';
 import { gridPageInit } from '@serenity-is/corelib';
 import type { Column } from '@serenity-is/sleekgrid';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ListGrid } from '@lozema/bridge/list-grid';
 import { PageActions } from '../../Shared/PageActions.tsx';
-import { drawn, inPage, momentText, say } from '../../Shared/page.tsx';
-import { LETTERS, STATES, type Invitation, type InvitationState } from '../invitations.ts';
+import { choicesOf } from '../../Shared/forms.ts';
+import { drawn, inPage, momentText, pageData, say } from '../../Shared/page.tsx';
+import type { Invitation, PageData } from '../invitations.ts';
 
 const TYPING_MS = 300;
 const text = (key: string) => say(`Site.Invitations.${key}`);
@@ -15,7 +16,9 @@ const name = (field: string) => say(`Db.Administration.Invitation.${field}`);
 const InvitationPanel = lazy(() => import('./InvitationPanel.tsx'));
 /** Set by React below. The grid of the framework calls it. */
 const heard: { open?: (invitation: Invitation) => void } = {};
-const TONES: Record<InvitationState, Tone | undefined> = { pending: 'warning', expired: 'danger', accepted: 'success', withdrawn: undefined };
+const page = pageData<PageData>();
+const states = choicesOf(page.List, 'State');
+const letters = choicesOf(page.List, 'LetterState');
 
 interface Filters { words: string; state: string | null }
 
@@ -42,8 +45,8 @@ class InvitationsGrid extends ListGrid<Invitation, Filters, { filters: Filters }
       } },
       { field: 'Email', name: name('Email'), width: 240, format: ({ item }) => drawn(<span dir="ltr">{item?.Email}</span>) },
       { field: 'RoleNames', name: name('RoleNames'), width: 170, format: ({ item }) => drawn(<span className="host-line">{(item?.RoleNames?.split('\n') ?? []).map(role => <Badge key={role}>{role}</Badge>)}</span>) },
-      { field: 'State', name: name('State'), width: 150, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={TONES[item.State]}>{text(STATES[item.State])}</Badge></span>) : '' },
-      { field: 'LetterState', name: name('LetterState'), width: 140, format: ({ item }) => item?.LetterState ? text(LETTERS[item.LetterState]) : '' },
+      { field: 'State', name: name('State'), width: 150, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={states[item.State]?.tone ?? undefined}>{states[item.State]?.text}</Badge></span>) : '' },
+      { field: 'LetterState', name: name('LetterState'), width: 140, format: ({ item }) => item?.LetterState ? letters[item.LetterState]?.text ?? '' : '' },
       { field: 'ExpiresDate', name: name('ExpiresDate'), width: 160, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.ExpiresDate)}</span>) : '' },
       { field: 'InvitedBy', name: name('InvitedBy'), width: 160, format: ({ item }) => drawn(<bdi>{item?.InvitedBy}</bdi>) },
     ];
@@ -69,10 +72,10 @@ function InvitationsTop() {
     <>
       <search className="host-filters">
         <Field label={text('Search')}><TextInput type="search" start={<Icon name="search" />} placeholder={text('SearchHint')} value={filters.words} onChange={words => change({ words }, TYPING_MS)} /></Field>
-        <Field label={name('State')}><Select items={Object.entries(STATES).map(([value, key]) => ({ value, text: text(key) }))} value={filters.state} placeholder={text('AllStates')} onChange={state => change({ state }, 0)} /></Field>
+        <Field label={name('State')}><Select items={Object.entries(states).map(([value, one]) => ({ value, text: one.text }))} value={filters.state} placeholder={text('AllStates')} onChange={state => change({ state }, 0)} /></Field>
         <PageActions><div className="host-filter-ends"><Button variant="main" icon="plus" onClick={() => setOpened('new')}>{text('Invite')}</Button></div></PageActions>
       </search>
-      {opened === null ? null : <Suspense><InvitationPanel key={opened === 'new' ? 'new' : opened.InvitationId} invitation={opened === 'new' ? null : opened} onClose={() => setOpened(null)} onSaved={() => grid.refresh()} /></Suspense>}
+      {opened === null ? null : <Suspense><InvitationPanel page={page} key={opened === 'new' ? 'new' : opened.InvitationId} invitation={opened === 'new' ? null : opened} onClose={() => setOpened(null)} onSaved={() => grid.refresh()} /></Suspense>}
       <Toasts />
     </>
   );

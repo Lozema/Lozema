@@ -217,6 +217,12 @@ public static class AdminHost
                 document.Info.Title = "Lozema metadata";
                 return Task.CompletedTask;
             });
+            // A choice is a number or a word, which its own way of writing does not tell.
+            options.AddSchemaTransformer((schema, context, _) =>
+            {
+                if (context.JsonTypeInfo.Type == typeof(ChoiceValue)) schema.Type = Microsoft.OpenApi.JsonSchemaType.String | Microsoft.OpenApi.JsonSchemaType.Integer;
+                return Task.CompletedTask;
+            });
         });
         // The save handlers of the framework ask for it, although no field of this application holds a file yet.
         services.AddUploadStorage();

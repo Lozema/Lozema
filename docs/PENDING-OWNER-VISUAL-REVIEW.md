@@ -504,6 +504,18 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a color of its own for everything made by AI, or a button that accepts all suggestions.
 - **Task:** CX-60 to CX-65
 
+### 62. Forms of the application from C#
+
+![Arabic](review/62-forms-from-csharp-ar.png) ![English](review/62-forms-from-csharp-en.png)
+
+![Arabic, role](review/62-role-ar.png) ![English, role](review/62-role-en.png)
+
+- **Where:** after the next publishing, the forms of products, orders, users, roles, invitations, categories and warehouses at https://staging.lozema.com
+- **Question:** is the short sentence under a field right, without the name of the field?
+- **Built meanwhile:** the forms look as before. An empty field says "This field is required" everywhere, where some said "Category: This field is required." The list of errors above still names each field. The key of a role that can no longer change has no "(required)".
+- **Other way:** the name of the field in each sentence again.
+- **Task:** the move to the Metadata Engine
+
 ## Decided
 
 No entry yet.

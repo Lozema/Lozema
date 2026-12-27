@@ -39,7 +39,6 @@ public sealed class OrderDraftResponse : ServiceResponse
 /// <summary>Writes a new order, or changes one that is still a draft. A draft reserves nothing, so the stock is not asked.</summary>
 public sealed class OrderDrafts(HandledRequests handled, StockLedger ledger, AuditLog log, IPermissionService permissions, OrderAccess access, IUserAccessor users, ITextLocalizer texts, TimeProvider clock)
 {
-    private const int LongestName = 200;
     public const int MostLines = 100;
     private const decimal LargestTotal = 999_999_999_999.99m;
 
@@ -72,8 +71,8 @@ public sealed class OrderDrafts(HandledRequests handled, StockLedger ledger, Aud
             return new() { OrderId = HandledRequests.RecordOf(connection, request.RequestId!.Value) };
 
         var customer = request.CustomerName.TrimToNull();
-        if (customer is null || customer.Length > LongestName)
-            throw Refuse("CustomerNeeded", nameof(OrderRow.CustomerName), SalesTexts.CustomerNeeded, LongestName);
+        if (customer is null || customer.Length > OrderRow.Fields.CustomerName.Size)
+            throw Refuse("CustomerNeeded", nameof(OrderRow.CustomerName), SalesTexts.CustomerNeeded, OrderRow.Fields.CustomerName.Size);
         var email = request.CustomerEmail.TrimToNull();
         if (!CustomerContact.IsAddress(email))
             throw Refuse("WrongCustomerEmail", nameof(OrderRow.CustomerEmail), SalesTexts.WrongCustomerEmail);

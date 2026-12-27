@@ -19,8 +19,9 @@ public sealed class FrameworkSaves(MetadataEngine engine) : BaseSaveBehavior, II
         return engine.IsDefined(MetadataKind.Form, row.Fields.LocalTextPrefix);
     }
 
+    /// <summary>After the checks of the row's own handler, whose refusals say more than a limit can.</summary>
     /// <inheritdoc />
-    public override void OnValidateRequest(ISaveRequestHandler handler)
+    public override void OnBeforeSave(ISaveRequestHandler handler)
     {
         ArgumentNullException.ThrowIfNull(handler);
         var row = handler.Row;

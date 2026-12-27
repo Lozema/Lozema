@@ -58,7 +58,7 @@ public sealed class MetadataEngine(IEnumerable<IMetadataAdapter> adapters)
         ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(values);
         return Find(MetadataKind.Form, key) is not { } found ? []
-            : FormChecks.Find(found.Data.Shape with { Fields = [.. found.Data.Fields.Select(one => one.Shape with { ReadOnly = false }).Where(one => values.ContainsKey(one.Name))] }, values);
+            : FormChecks.Find(found.Data.Shape with { Fields = [.. found.Data.Fields.Select(one => one.Shape with { ReadOnly = false, Choices = one.Choices?.Invoke() ?? one.Shape.Choices }).Where(one => values.ContainsKey(one.Name))] }, values);
     }
 
     private List<DescribedName> NamesOf(MetadataKind kind) =>
@@ -111,6 +111,7 @@ public sealed class MetadataEngine(IEnumerable<IMetadataAdapter> adapters)
             Hint = TextOf(adapter, shape.Hint),
             Section = TextOf(adapter, shape.Section),
             PatternHint = TextOf(adapter, shape.PatternHint),
+            Placeholder = TextOf(adapter, shape.Placeholder),
             Choices = field.Choices?.Invoke() ?? shape.Choices,
             ReadOnly = !mayChange,
             SetOnce = mayCreate && !mayChange,

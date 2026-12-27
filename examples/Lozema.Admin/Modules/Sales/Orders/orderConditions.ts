@@ -2,7 +2,8 @@ import { fromMoment } from '@lozema/core';
 import { allOf, type ListCriteria } from '@lozema/bridge/lists';
 import { readConditions, toCriteria, type FilterCondition, type FilterField } from '@lozema/react/conditions';
 import { readDateRule, resolveRange, type DateRule } from '@lozema/react/dynamic-dates';
-import { daysAsCriteria, isDay } from '../../Shared/days.ts';
+import { isDay } from '../../Shared/conditions.ts';
+import { daysAsCriteria } from '../../Shared/days.ts';
 import type { Filters } from './orderList.ts';
 
 type More = Pick<Filters, 'period' | 'where' | 'criteria'>;

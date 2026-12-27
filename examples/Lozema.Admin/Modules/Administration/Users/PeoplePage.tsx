@@ -12,11 +12,11 @@ import { openingOf, type Shown } from '../../Shared/views.ts';
 import { layoutOf } from '../../Shared/keepLayout.ts';
 import { ask, inPage, pageData, say } from '../../Shared/page.tsx';
 import { NO_FILTERS, personFields, readFilters, writeFilters, type Filters, type PageData, type Person, type Role } from '../people.ts';
-import { PeopleGrid, personTitle } from './PeopleGrid.tsx';
+import { PeopleGrid } from './PeopleGrid.tsx';
 
 const page = pageData<PageData>();
 const text = (key: string) => say(`Site.People.${key}`);
-const fields = personFields(personTitle, text);
+const fields = personFields(page.List!, text);
 const opening = await openingOf(location.search, page.Views!);
 const filtersIn = (address: string) => withAsked(readFilters(address), fields);
 const initial = await filtersIn(opening.address);

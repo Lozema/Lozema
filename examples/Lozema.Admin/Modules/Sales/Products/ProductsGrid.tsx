@@ -4,17 +4,17 @@ import { Badge } from '@lozema/react';
 import { GridRowSelectionMixin } from '@serenity-is/corelib';
 import type { Column, GridOptions } from '@serenity-is/sleekgrid';
 import { ListGrid, type ListLayout } from '@lozema/bridge/list-grid';
-import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
+import { drawn, groupTitle, momentText, reader, say } from '../../Shared/page.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import { toRequest, type Filters } from './productFilters.ts';
-import { CURRENCY, nameIn, STOCK_LOOK, type PageData, type Product } from './products.ts';
+import { CURRENCY, ICONS, nameIn, type PageData, type Product } from './products.ts';
 
 /** How many products are chosen, and how many of them stand on this page. */
 export interface Chosen { count: number; onPage: number }
 interface Options { page: PageData; filters: Filters; layout?: ListLayout; onOpen: (product: Product) => void; onSelect: (chosen: Chosen) => void }
 
 export const StockText = ({ page, product }: { page: PageData; product: Product }) => (
-  <span className="host-line"><span className="lz-num">{formatNumber(product.Available, reader)}</span>{STOCK_LOOK[product.StockState] ? <Badge {...STOCK_LOOK[product.StockState]}>{page.StockStates[product.StockState]}</Badge> : null}</span>
+  <span className="host-line"><span className="lz-num">{formatNumber(product.Available, reader)}</span>{/* Enough stock has no tone and needs no mark. */ page.Tones.StockStates[product.StockState] ? <Badge tone={page.Tones.StockStates[product.StockState]} icon={ICONS[product.StockState]}>{page.StockStates[product.StockState]}</Badge> : null}</span>
 );
 export const categoryOf = (product: Product): string => nameIn(reader.language, { ArabicName: product.CategoryArabicName, EnglishName: product.CategoryEnglishName });
 
@@ -37,7 +37,7 @@ export class ProductsGrid extends ListGrid<Product, Filters, Options> {
   protected override getIdProperty() { return 'ProductId'; }
   protected override getService() { return 'Sales/Product'; }
   protected override getInitialTitle(): string { return say('Site.Products.Title'); }
-  protected override toRequest(filters: Filters) { return toRequest(filters, zone); }
+  protected override toRequest(filters: Filters) { return toRequest(filters); }
 
   override conditionOf(field: string) { return field.startsWith('Category') ? 'CategoryId' : field; }
   protected override usualSort() { return ['ProductId']; }

@@ -79,7 +79,12 @@ export const checkEveryPage = (lang: 'ar' | 'en') => {
         await page.goto(`${server.url}/${lang}/${name}.html`);
         await page.locator(isList(name) ? '#main h1' : '.site-live > *, .site-live-frame').first().waitFor({ state: 'attached' });
         await page.addScriptTag({ content: axe });
-        const look = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+        /* Some parts watch their own width and draw anew with the next frame. A look before that sees the new window with the old parts. */
+        const look = () => page.evaluate(async () => {
+          for (let frame = 0; frame < 2; frame++) await new Promise(resolve => { requestAnimationFrame(resolve); });
+          await new Promise(resolve => { setTimeout(resolve); });
+          return document.documentElement.scrollWidth > window.innerWidth;
+        });
         const found = await page.evaluate(async () => {
           const { run } = (globalThis as unknown as { axe: { run(c: object, o: object): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe;
           const { violations } = await run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });

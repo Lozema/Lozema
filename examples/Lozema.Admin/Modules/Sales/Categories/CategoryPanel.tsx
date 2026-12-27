@@ -1,8 +1,10 @@
 /** @jsxImportSource react */
-import { Button, Combobox, ErrorSummary, showToast, SidePanel } from '@lozema/react';
-import { SmartForm, useSmartForm, type DescribedData, type SmartControl } from '@lozema/react/smart-form';
+import { Combobox } from '@lozema/react';
+import type { DescribedData, SmartControl } from '@lozema/react/smart-form';
 import { useState } from 'react';
-import { ask, reader, Refusal } from '../../Shared/page.tsx';
+import { FormPanel } from '../../Shared/FormPanel.tsx';
+import { valuesOf } from '../../Shared/forms.ts';
+import { reader } from '../../Shared/page.tsx';
 import { nameOf, page, text, treeOf, type Category } from './categories.ts';
 
 /** Where a category can stand: not within itself, and not below one that has the last level already. */
@@ -27,30 +29,10 @@ const placeControl = (places: ReturnType<typeof placesFor>) => ({ value, onChang
 );
 
 /** Without a category it adds one. The fields, their names, limits and rights come from `CategoryRow`. */
-export function CategoryPanel({ description, one, rows, onSaved, onClose }: { description: DescribedData; one: Category | null; rows: readonly Category[]; onSaved: () => void; onClose: () => void }) {
+export function CategoryPanel({ one, rows, ...panel }: { description: DescribedData; one: Category | null; rows: readonly Category[]; onSaved: () => void; onClose: () => void }) {
   const [controls] = useState(() => ({ place: placeControl(placesFor(one, rows)) }));
-  const form = useSmartForm(description, { ArabicName: one?.ArabicName ?? null, EnglishName: one?.EnglishName ?? null, ParentId: one?.ParentId ?? null }, { isNew: !one });
-  const [isBusy, setBusy] = useState(false);
-
-  const save = async () => {
-    if (!form.check()) return;
-    setBusy(true);
-    try {
-      await (one ? ask('Sales/Category/Update', { EntityId: one.CategoryId, Entity: { ...form.values, Version: one.Version } }) : ask('Sales/Category/Create', { Entity: form.values }));
-      showToast(text('Saved'));
-      onSaved();
-      onClose();
-    } catch (error) {
-      form.refuse({ [error instanceof Refusal && error.field && error.field in form.values ? error.field : '']: (error as Error).message });
-      setBusy(false);
-    }
-  };
   return (
-    <SidePanel open title={one ? nameOf(one) : text('Add')} dirty={form.dirty} onClose={onClose} footer={<Button variant="main" busy={isBusy} disabled={!form.dirty} onClick={save}>{text('Save')}</Button>}>
-      <div className="host-fields">
-        <ErrorSummary errors={form.errors} attempt={form.attempt} />
-        <SmartForm {...form.props} controls={controls} />
-      </div>
-    </SidePanel>
+    <FormPanel {...panel} title={one ? nameOf(one) : text('Add')} service="Sales/Category" one={one && { id: one.CategoryId, version: one.Version }} words={{ save: text('Save'), saved: text('Saved') }} controls={controls}
+      values={valuesOf(panel.description, one)} />
   );
 }

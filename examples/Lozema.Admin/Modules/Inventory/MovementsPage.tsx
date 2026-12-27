@@ -13,13 +13,15 @@ import { drawn, inPage, momentText, pageData, reader, say, zone } from '../Share
 import { ListLook, ListQuery, ListViews, withAsked } from '../Shared/tools.tsx';
 import { useViews } from '../Shared/useViews.ts';
 import { openingOf, type Shown } from '../Shared/views.ts';
-import { movementFields, readFilters, TONES, toRequest, writeFilters, type Filters, type Movement, type PageData } from './movements.ts';
+import { movementFields, readFilters, toRequest, writeFilters, type Filters, type Movement, type PageData } from './movements.ts';
 
 const page = pageData<PageData>();
 const text = (key: string) => say(`Site.Inventory.${key}`);
 const title = (field: string) => say(`Db.Inventory.StockMovement.${field}`);
-const fields = movementFields(title, page);
-const filtersIn = (address: string) => withAsked(readFilters(address, page), fields);
+const fields = movementFields(page);
+/** What changed a quantity, each with its name and its tone. */
+const kinds = Object.fromEntries(page.List.fields.find(field => field.name === 'Kind')!.choices!.map(one => [one.value, one]));
+const filtersIn = (address: string) => withAsked(readFilters(address, kinds, page.Warehouses), fields);
 const number = (value: number) => <span className="lz-num">{formatNumber(value, reader)}</span>;
 /** The sign stands before the number in both directions, and nothing stands where nothing changed. */
 const change = (value: number) => <span className="lz-num lz-ltr">{value === 0 ? '—' : `${value > 0 ? '+' : '\u2212'}${formatNumber(Math.abs(value), reader)}`}</span>;
@@ -40,7 +42,7 @@ class MovementsGrid extends ListGrid<Movement, Filters, { filters: Filters; layo
   protected override createColumns(): Column<Movement>[] {
     const columns: Column<Movement>[] = [
       { field: 'Time', name: title('Time'), width: 150, minWidth: 140, format: ({ item }) => item ? drawn(<span className="lz-num lz-ltr">{momentText(item.Time)}</span>) : '' },
-      { field: 'Kind', name: title('Kind'), width: 180, minWidth: 165, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={TONES[item.Kind]}>{page.Kinds[item.Kind] ?? item.Kind}</Badge></span>) : '' },
+      { field: 'Kind', name: title('Kind'), width: 180, minWidth: 165, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={kinds[item.Kind]?.tone ?? undefined}>{kinds[item.Kind]?.text ?? item.Kind}</Badge></span>) : '' },
       { field: 'ProductCode', name: title('ProductCode'), width: 110, minWidth: 105, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.ProductCode}</span>) },
       { field: 'ProductName', name: title('ProductName'), width: 200, minWidth: 130, format: ({ item }) => drawn(<bdi>{item?.ProductName}</bdi>) },
       { field: 'WarehouseId', name: title('WarehouseId'), width: 140, minWidth: 110, format: ({ item }) => item ? drawn(<bdi>{page.Warehouses[item.WarehouseId] ?? item.WarehouseId}</bdi>) : '' },
@@ -67,7 +69,6 @@ gridPageInit(grid);
 function MovementFilters() {
   const [filters, setFilters] = useState(initial);
   const { view, sort, setSort, keep } = useViews(grid, opening);
-  const items = (names: Record<string, string>) => Object.entries(names).map(([value, name]) => ({ value, text: name }));
   const ask = (part: Partial<Filters>) => {
     const next = { ...filters, ...part };
     setFilters(next);
@@ -86,14 +87,14 @@ function MovementFilters() {
   return (
     <>
       <div className="host-tabs-and-tools">
-        <ListViews list="movements" grid={grid} data={page.Views} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, page))} onView={(id, shown) => void openView(id, shown)} />
+        <ListViews list="movements" grid={grid} data={page.Views} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, kinds, page.Warehouses))} onView={(id, shown) => void openView(id, shown)} />
         <ListLook grid={grid} title="ProductName" />
         <ExportMenu service="Inventory/StockMovement/Export" request={() => grid.exportRequest()} grid={grid} />
       </div>
       <div className="host-query">
         <ListQuery fields={fields} value={filters.q} hint={text('SearchHint')} onChange={ask} />
-        <Field label={title('Kind')}><Select items={items(page.Kinds)} value={filters.kind} placeholder={text('AllKinds')} onChange={kind => ask({ kind })} /></Field>
-        <Field label={title('WarehouseId')}><Select items={items(page.Warehouses)} value={filters.warehouse} placeholder={text('AllWarehouses')} onChange={warehouse => ask({ warehouse })} /></Field>
+        <Field label={title('Kind')}><Select items={Object.entries(kinds).map(([value, { text: name }]) => ({ value, text: name }))} value={filters.kind} placeholder={text('AllKinds')} onChange={kind => ask({ kind })} /></Field>
+        <Field label={title('WarehouseId')}><Select items={Object.entries(page.Warehouses).map(([value, name]) => ({ value, text: name }))} value={filters.warehouse} placeholder={text('AllWarehouses')} onChange={warehouse => ask({ warehouse })} /></Field>
         <Field label={text('From')}><DatePicker value={filters.from} max={filters.to ?? undefined} onChange={(from, problem) => { if (!problem) ask({ from }); }} /></Field>
         <Field label={text('To')}><DatePicker value={filters.to} min={filters.from ?? undefined} onChange={(to, problem) => { if (!problem) ask({ to }); }} /></Field>
       </div>

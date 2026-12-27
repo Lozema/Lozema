@@ -100,6 +100,7 @@
   "src/Lozema.React/dist/lozema-react-resource-load.js": { "gzip": 3800 },
   "src/Lozema.React/dist/lozema-react-plan-dates.js": { "gzip": 2200 },
   "src/Lozema.React/dist/lozema-react-calendar-parts.js": { "gzip": 3600 },
+  "src/Lozema.React/dist/lozema-react-form-checks.js": { "gzip": 850 },
   "src/Lozema.React/dist/lozema-react-smart-form.js": { "gzip": 3400 },
   "src/Lozema.React/dist/lozema-react-smart-data.js": { "gzip": 5800 },
   "src/Lozema.React/dist/lozema-react-metadata.js": { "gzip": 600 },

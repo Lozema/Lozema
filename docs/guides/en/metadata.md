@@ -53,6 +53,9 @@ These are optional and stand on the property that exists already.
 | `[Control("place")]` | The page draws the field with its own control of this name |
 | `[Tone(ChoiceTone.Warning)]` | On a value of an enumeration: it is shown as a badge |
 | `[Pattern("...", "words")]` | The form of a text, with words for the person in the page and in the refusal |
+| `[Placeholder("...")]` | What stands in the field while it is empty |
+| `[Currency("SAR")]` | The number is an amount, written with its currency everywhere |
+| `[QuietLimits]` | The limits of a number are checked and not named in the field |
 | `[MetadataExtension("name", value)]` | Anything else, under `extensions`. Derive an attribute from it to give it a name of its own |
 
 Additions are about looks. A right or a limit does not belong in them, because pages may pass over what they do not know.
@@ -68,6 +71,8 @@ if (engine.Check("Shop.Supplier", values, isNew: true) is [var problem, ..])
 ```
 
 - `ListQuestion` holds the filters, the order and the page that `useSmartData` asks for. `question.ToRequest(list)` turns it into a request of the framework and refuses a field that this person may not see or filter by.
+
+To move a page that has its own fields, follow [Move a page to metadata](move-to-metadata.md).
 
 ## Another source of definitions
 

@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { daysNeedArchive, fieldName, NO_FILTERS, readFilters, toRequest, valueName, writeFilters, type Names } from './entries.ts';
+import { described } from '../Shared/described.ts';
+import { daysNeedArchive, entryFields, fieldName, NO_FILTERS, readFilters, toRequest, valueName, writeFilters, type Names } from './entries.ts';
+import { askedFor } from '../Shared/words.ts';
 
 test('days are those of the reader, both ends included, also when the clocks change', () => {
   const days = { ...NO_FILTERS, from: '2026-12-22', to: '2026-12-22' };
@@ -12,7 +14,7 @@ test('days are those of the reader, both ends included, also when the clocks cha
 test('filters work together and come back from the address', () => {
   const all = { ...NO_FILTERS, q: 'كرسي 50%', person: '7', action: 'Update', type: 'Sales.Product', from: '2026-12-01', to: '2026-12-22', archive: 'yes' };
   expect(readFilters(writeFilters(all))).toEqual(all);
-  expect(toRequest({ ...all, asked: { text: 'كرسي 50%', filters: [{ field: 'IPAddress', is: 'has', values: ['10.'] }] } }, 'UTC')).toMatchObject({ ContainsText: 'كرسي 50%', EqualityFilter: { UserId: '7', Action: 'Update', RecordType: 'Sales.Product' }, Criteria: [expect.anything(), 'and', [['IPAddress'], 'like', '%10.%']] });
+  expect(toRequest({ ...all, asked: askedFor('كرسي 50% IPAddress:10.', entryFields(described({ IPAddress: 'text' }), { Actions: {}, Types: {} })) }, 'UTC')).toMatchObject({ ContainsText: 'كرسي 50%', EqualityFilter: { UserId: '7', Action: 'Update', RecordType: 'Sales.Product' }, Criteria: [expect.anything(), 'and', [['IPAddress'], 'like', '%10.%']] });
   expect(writeFilters(NO_FILTERS)).toBe('');
   expect(readFilters('?person=x&from=22/12/2026&action=')).toEqual(NO_FILTERS);
 });

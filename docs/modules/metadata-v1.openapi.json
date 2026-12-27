@@ -116,6 +116,12 @@
           null
         ]
       },
+      "ChoiceValue": {
+        "type": [
+          "integer",
+          "string"
+        ]
+      },
       "DescribedChoice": {
         "required": [
           "value",
@@ -124,12 +130,7 @@
         "type": "object",
         "properties": {
           "value": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
+            "$ref": "#/components/schemas/ChoiceValue"
           },
           "text": {
             "type": "string"
@@ -248,6 +249,7 @@
           "setLater": {
             "type": "boolean"
           },
+          "initial": {},
           "shortest": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -288,6 +290,12 @@
               "string"
             ]
           },
+          "placeholder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "least": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
@@ -314,6 +322,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "identifies": {
+            "type": "boolean"
           },
           "currency": {
             "type": [

@@ -1,17 +1,20 @@
 import { expect, test } from 'vitest';
 import { movementFields, NO_FILTERS, readFilters, toRequest, writeFilters } from './movements.ts';
+import { described } from '../Shared/described.ts';
 import { readTyped } from '../Shared/words.ts';
 
-const known = { Kinds: { reserve: 'حجز لطلب' }, Warehouses: { 1: 'الرئيسي' } };
+const kinds = { reserve: 'حجز لطلب' };
+const warehouses = { 1: 'الرئيسي' };
+const fields = movementFields({ List: described({ Time: 'moment', WarehouseId: { kind: 'choice', relation: { to: 'Inventory.Warehouse' } }, OnHandChange: 'number' }), Warehouses: warehouses });
 
 test('filters come back from the address, and what is not known is left out', () => {
   const all = { ...NO_FILTERS, q: 'FU-1007', kind: 'reserve', warehouse: '1', from: '2026-12-01', to: '2026-12-22' };
-  expect(readFilters(writeFilters(all), known)).toEqual(all);
-  expect(readFilters('?kind=toString&warehouse=9&from=x', known)).toEqual(NO_FILTERS);
+  expect(readFilters(writeFilters(all), kinds, warehouses)).toEqual(all);
+  expect(readFilters('?kind=toString&warehouse=9&from=x', kinds, warehouses)).toEqual(NO_FILTERS);
 });
 
 test('words, conditions, the lists and the days are one request', () => {
-  const { asked } = readTyped('كرسي OnHandChange<0 WarehouseId:الرئيسي', movementFields(field => field, known));
+  const { asked } = readTyped('كرسي OnHandChange<0 WarehouseId:الرئيسي', fields);
   expect(toRequest({ ...NO_FILTERS, asked, kind: 'reserve', warehouse: '1', from: '2026-12-01' }, 'Asia/Riyadh')).toEqual({
     ContainsText: 'كرسي',
     EqualityFilter: { Kind: 'reserve', WarehouseId: 1 },

@@ -10,7 +10,7 @@ const text = (key: string) => say(`Site.Orders.${key}`);
 export interface Answer { Lines: Part[]; WarehouseId?: number; Reason?: string }
 
 /** Asks how many of each product: to ship, to cancel, to take back or to put back. Refuses nothing itself that only the server can know. */
-export default function PartsDialog({ title, meaning, sendText, danger = false, warehouses, choicesIn, startsFull, mayBeNothing = false, reason, onPreview, onSend, onClose }: {
+export default function PartsDialog({ title, meaning, sendText, danger = false, warehouses, choicesIn, startsFull, mayBeNothing = false, reason, longestReason, onPreview, onSend, onClose }: {
   title: string;
   meaning: string;
   sendText: string;
@@ -22,6 +22,7 @@ export default function PartsDialog({ title, meaning, sendText, danger = false, 
   startsFull: boolean;
   mayBeNothing?: boolean | undefined;
   reason?: 'needed' | 'optional' | undefined;
+  longestReason?: number | undefined;
   /** What the customer gets back for these quantities. */
   onPreview?: ((lines: Part[]) => Promise<MoneyBack>) | undefined;
   /** Fails with a message for the person. */
@@ -83,7 +84,7 @@ export default function PartsDialog({ title, meaning, sendText, danger = false, 
         })}
         {/* The sums of other quantities are quieter until the new ones are there. */}
         {asked && back ? <div className="host-fresh" aria-busy={back.of !== asked}><BackFacts back={back.money} /></div> : null}
-        {reason ? <Field label={text('Reason')} required={reason === 'needed'}><TextArea rows={2} maxLength={200} value={why} onChange={setWhy} /></Field> : null}
+        {reason ? <Field label={text('Reason')} required={reason === 'needed'}><TextArea rows={2} maxLength={longestReason} value={why} onChange={setWhy} /></Field> : null}
       </div>
     </Dialog>
   );

@@ -1,9 +1,10 @@
 /** @jsxImportSource react */
 import { Toasts } from '@lozema/react';
+import type { DescribedData } from '@lozema/react/metadata';
 import { gridPageInit, serviceCall, type ListResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AuditFilters, title, type Person } from './AuditFilters.tsx';
+import { AuditFilters, type Person } from './AuditFilters.tsx';
 import { AuditGrid } from './AuditGrid.tsx';
 import { entryFields, readFilters, writeFilters, type Entry, type Filters, type Names } from './entries.ts';
 import { ExportMenu } from '../Shared/ExportMenu.tsx';
@@ -13,10 +14,10 @@ import { ListColumnFilters, ListLook, ListViews, withAsked } from '../Shared/too
 import { useViews } from '../Shared/useViews.ts';
 import { openingOf, type Shown, type ViewsData } from '../Shared/views.ts';
 
-const { Names: names, Views: views, MaySeePeople: maySeePeople = false } = pageData<{ Names: Names; Views: ViewsData; MaySeePeople?: boolean }>();
+const { List: list, Names: names, Views: views, MaySeePeople: maySeePeople = false } = pageData<{ List: DescribedData; Names: Names; Views: ViewsData; MaySeePeople?: boolean }>();
 const EntryPanel = lazy(() => import('./EntryPanel.tsx'));
 const opening = await openingOf(location.search, views);
-const fields = entryFields(title, names);
+const fields = entryFields(list, names);
 const filtersIn = (address: string) => withAsked(readFilters(address), fields);
 const initial = await filtersIn(opening.address);
 

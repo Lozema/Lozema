@@ -5,7 +5,7 @@ import { lazy, Suspense, useSyncExternalStore } from 'react';
 import { momentText, say } from '../../Shared/page.tsx';
 import { usePart } from '../../Shared/usePart.ts';
 import { Card, count, hearWidth, money, page, Shown, text, wide } from './analysisParts.tsx';
-import { TONES, type Order } from './orders.ts';
+import type { Order } from './orders.ts';
 
 const OrderTable = lazy(() => import('./OrderTable.tsx'));
 const SHOWN = 10;
@@ -16,7 +16,7 @@ function Rows({ orders }: { orders: readonly Order[] }) {
     <ul className="host-rows">{orders.map(order => (
       <li key={order.OrderId}>
         <span><a href={`../orders/${order.OrderId}`}><bdi className="lz-num">{order.OrderId}</bdi> · <bdi>{order.CustomerName}</bdi></a><small><span className="lz-num lz-ltr">{momentText(order.OrderDate)}</span></small></span>
-        <Badge tone={TONES[order.Status]}>{page.Statuses[order.Status] ?? order.Status}</Badge>
+        <Badge tone={page.Tones.Statuses[order.Status]}>{page.Statuses[order.Status] ?? order.Status}</Badge>
         <span className="lz-num">{money(order.Total)}</span>
       </li>
     ))}</ul>
@@ -29,7 +29,7 @@ export default function OrderLatest({ request, href }: { request: object; href: 
   const all = part.answer && !part.isOld ? part.answer.TotalCount ?? 0 : null;
   return (
     <Card name={all === null ? say('Site.Orders.Title') : stringFormat(text('List'), count(all))} link={<a href={href}>{text('Open')}</a>}>
-      <Shown part={part}>{({ Entities = [] }) => (Entities.length === 0 ? <EmptyState kind="noResults" title={text('None')} /> : isWide ? <Suspense fallback={<Skeleton />}><OrderTable orders={Entities} names={page} /></Suspense> : <Rows orders={Entities} />)}</Shown>
+      <Shown part={part}>{({ Entities = [] }) => (Entities.length === 0 ? <EmptyState kind="noResults" title={text('None')} /> : isWide ? <Suspense fallback={<Skeleton />}><OrderTable orders={Entities} list={page.List!} /></Suspense> : <Rows orders={Entities} />)}</Shown>
     </Card>
   );
 }

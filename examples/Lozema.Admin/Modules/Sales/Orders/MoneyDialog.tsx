@@ -24,9 +24,10 @@ type FieldName = (typeof FIELDS)[keyof typeof FIELDS][number];
 const today = () => fromMoment(new Date().toISOString(), zone).date;
 
 /** Asks for what a step of the money needs. Nothing here moves money, and the text of each step says so. */
-export default function MoneyDialog({ asking, methods, usual, onSend, onClose }: {
+export default function MoneyDialog({ asking, methods, longest, usual, onSend, onClose }: {
   asking: MoneyAsking;
   methods: Record<string, string>;
+  longest: Record<'Reason' | 'Reference', number>;
   /** How the customer said to pay. */
   usual: string;
   /** Fails with a message for the person. */
@@ -85,8 +86,8 @@ export default function MoneyDialog({ asking, methods, usual, onSend, onClose }:
     Amount: <Field key="Amount" label={text('Amount')} required error={errors.Amount}><MoneyInput currency={CURRENCY} min={0.01} max={'most' in asking ? asking.most : undefined} value={amount} onChange={(value, found) => { setAmount(value); touch('Amount', found !== null); }} /></Field>,
     Method: <Field key="Method" label={text(step === 'Pay' ? 'PaidBy' : 'PaidBackBy')} required error={errors.Method}><Select items={Object.entries(methods).map(([value, name]) => ({ value, text: name }))} value={method} onChange={value => { setMethod(value ?? method); touch('Method'); }} /></Field>,
     PaidOn: <Field key="PaidOn" label={text(step === 'Pay' ? 'PaidOn' : 'PaidBackOn')} required error={errors.PaidOn}><DatePicker max={today()} value={day} onChange={(value, found) => { setDay(value); touch('PaidOn', found !== null); }} /></Field>,
-    Reference: <Field key="Reference" label={text('Reference')} hint={text('ReferenceHint')} required={step !== 'Pay'} error={errors.Reference}><TextInput maxLength={100} autoComplete="off" value={reference} onChange={value => { setReference(value); touch('Reference'); }} /></Field>,
-    Reason: <Field key="Reason" label={text('Reason')} required error={errors.Reason}><TextArea rows={2} maxLength={200} value={reason} onChange={value => { setReason(value); touch('Reason'); }} /></Field>,
+    Reference: <Field key="Reference" label={text('Reference')} hint={text('ReferenceHint')} required={step !== 'Pay'} error={errors.Reference}><TextInput maxLength={longest.Reference} autoComplete="off" value={reference} onChange={value => { setReference(value); touch('Reference'); }} /></Field>,
+    Reason: <Field key="Reason" label={text('Reason')} required error={errors.Reason}><TextArea rows={2} maxLength={longest.Reason} value={reason} onChange={value => { setReason(value); touch('Reason'); }} /></Field>,
   };
   return (
     <Dialog open title={title} dirty={isTouched} onClose={onClose} onSubmit={() => void send()}

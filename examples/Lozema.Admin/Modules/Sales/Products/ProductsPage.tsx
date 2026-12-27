@@ -18,7 +18,7 @@ const page = pageData<PageData>();
 const opening = await openingOf(location.search, page.Views!);
 /* A condition on the category names it, so the list waits for them. */
 const { Entities: categories = [] } = await ask<ListResponse<Category>>('Sales/Category/List', { Sort: [nameField] });
-const fields = productFields(productTitle, page, categories, reader.language);
+const fields = productFields(page.List!, categories, reader.language, { Price: productTitle('Price') });
 const groupColumns = GROUPS.map(id => ({ id, title: productTitle(id) }));
 const filtersIn = (address: string) => withAsked(readFilters(address, page), fields);
 const initial = await filtersIn(opening.address);

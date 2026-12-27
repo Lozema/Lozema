@@ -1,69 +1,76 @@
 /** @jsxImportSource react */
-import { Button, Callout, ConfirmDialog, CopyButton, EmailInput, ErrorSummary, Field, FormSection, MultiSelect, PasswordInput, PasswordStrength, Select, showToast, SidePanel, Switch, TextInput, type FormError } from '@lozema/react';
+import { Button, Callout, ConfirmDialog, CopyButton, EmailInput, ErrorSummary, Field, FormSection, MultiSelect, PasswordInput, PasswordStrength, Select, showToast, SidePanel, Switch, TextInput } from '@lozema/react';
+import { SmartForm, useSmartForm, type DescribedData, type SmartControl } from '@lozema/react/smart-form';
 import { resolveUrl, stringFormat, type ListResponse, type RetrieveResponse, type SaveResponse, type ServiceResponse } from '@serenity-is/corelib';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
+import { valuesOf } from '../../Shared/forms.ts';
 import { ask, Refusal, say } from '../../Shared/page.tsx';
 import { usePasswordAgain } from '../../Shared/passwordAgain.tsx';
-import { accountChanges, isChanged, NEW_PERSON, sameRights, sameSet, type PageData, type Person, type PersonForm, type Role } from '../people.ts';
+import { sameRights, sameSet, type PageData, type Person, type Role } from '../people.ts';
+import { accountChanges, isChanged, NEW_PERSON, type PersonForm } from '../personForm.ts';
 import { RoleChoice } from './RoleChoice.tsx';
 
 interface RightsResponse extends ServiceResponse { Rights: Record<string, boolean> }
 
-async function read(id: number): Promise<{ form: PersonForm; hasSecondStep: boolean }> {
+async function read(id: number, description: DescribedData): Promise<{ form: PersonForm; hasSecondStep: boolean }> {
   const [person, roles, warehouses, rights] = await Promise.all([
     ask<RetrieveResponse<Person>>('Administration/User/Retrieve', { EntityId: id }),
     ask<ListResponse<number>>('Administration/UserRole/List', { UserId: id }),
     ask<ListResponse<number>>('Administration/UserWarehouse/List', { UserId: id }),
     ask<RightsResponse>('Administration/UserPermission/List', { UserId: id }),
   ]);
-  const { Username, DisplayName, Email, IsActive, HasSecondFactor } = person.Entity!;
+  const { IsActive, HasSecondFactor } = person.Entity!;
   return {
-    form: { Username, DisplayName, Email: Email ?? '', Password: '', IsActive: IsActive === 1, Roles: roles.Entities ?? [], Warehouses: warehouses.Entities ?? [], Rights: rights.Rights },
+    form: { Account: valuesOf(description, person.Entity), Password: '', IsActive: IsActive === 1, Roles: roles.Entities ?? [], Warehouses: warehouses.Entities ?? [], Rights: rights.Rights },
     hasSecondStep: HasSecondFactor === true,
   };
 }
 
 const text = (key: string) => say(`Site.People.${key}`);
-const name = (field: string) => say(`Db.Administration.User.${field}`);
-const copy = (field: string, value: string) => value ? <CopyButton value={value} label={stringFormat(text('Copy'), name(field))} /> : undefined;
-const fieldId = (field: string) => `person-${field}`;
+const PASSWORD = 'person-Password';
+const copy = ({ field, value }: SmartControl) => typeof value === 'string' && value ? <CopyButton value={value} label={stringFormat(text('Copy'), field.label)} /> : undefined;
+/** The usual controls, with a button that copies what stands in them. */
+const CONTROLS = {
+  Username: (control: SmartControl) => <TextInput dir="ltr" autoComplete="off" autoCapitalize="off" spellCheck={false} value={String(control.value ?? '')} onChange={value => control.onChange(value)} end={copy(control)} />,
+  Email: (control: SmartControl) => <EmailInput autoComplete="off" value={String(control.value ?? '')} onChange={value => control.onChange(value)} end={copy(control)} />,
+};
 
-/** The account of one person, the roles, and the rights besides them. Without an id it adds a person. */
+/** The account of one person, the roles, and the rights besides them. Without an id it adds a person. The plain fields come from `UserForm` in C#. */
 export default function PersonPanel({ page, roles, id, onClose, onSaved }: { page: PageData; roles: readonly Role[]; id: number | null; onClose: () => void; onSaved: () => void }) {
-  const [saved, setSaved] = useState<{ id: number | null; form: PersonForm } | null>(id === null ? { id, form: NEW_PERSON } : null);
-  const [form, setForm] = useState(NEW_PERSON);
-  const [errors, setErrors] = useState<FormError[]>([]);
-  const [attempt, setAttempt] = useState(0);
+  const description = page.Form!;
+  const [saved, setSaved] = useState<{ id: number | null; form: PersonForm } | null>(id === null ? { id, form: { ...NEW_PERSON, Account: valuesOf(description) } } : null);
+  const [rest, setRest] = useState(NEW_PERSON);
+  const account = useSmartForm(description, valuesOf(description), { id: 'person', isNew: (saved ? saved.id : id) === null });
+  const form: PersonForm = { ...rest, Account: account.values };
+  const [passwordError, setPasswordError] = useState<string>();
   const [isBusy, setBusy] = useState(false);
   const [hasSecondStep, setSecondStep] = useState(false);
   const [isAsking, setAsking] = useState(false);
   const { withPassword, dialog } = usePasswordAgain();
+  const begin = useEffectEvent((own: number, found: Awaited<ReturnType<typeof read>>) => { setSaved({ id: own, form: found.form }); setRest(found.form); account.reset(found.form.Account); setSecondStep(found.hasSecondStep); });
+  const refuse = useEffectEvent((error: Error) => account.refuse({ '': error.message }));
   useEffect(() => {
     let isHere = true;
-    if (id !== null) read(id).then(found => { if (isHere) { setSaved({ id, form: found.form }); setForm(found.form); setSecondStep(found.hasSecondStep); } }, (error: Error) => { if (isHere) setErrors([{ message: error.message }]); });
+    if (id !== null) read(id, description).then(found => { if (isHere) begin(id, found); }, (error: Error) => { if (isHere) refuse(error); });
     return () => { isHere = false; };
-  }, [id]);
+  }, [id, description]);
   const isOwn = id === page.OwnId;
   const rules = page.PasswordRules.map(({ Text, Pattern }) => ({ text: Text, test: (password: string) => new RegExp(Pattern).test(password) }));
-  const change = (part: Partial<PersonForm>) => setForm(now => ({ ...now, ...part }));
-  const errorOf = (field: string) => errors.find(error => error.fieldId === fieldId(field))?.message;
-  const fail = (found: FormError[]) => { setErrors(found); setAttempt(count => count + 1); };
+  const change = (part: Partial<Omit<PersonForm, 'Account'>>) => setRest(now => ({ ...now, ...part }));
+  const errors = [...account.errors, ...(passwordError ? [{ fieldId: PASSWORD, message: passwordError }] : [])];
 
   /* Four services. What one of them saved is remembered, so trying again after a failure does not add the person twice. */
   const save = async () => {
     if (!saved) return;
-    const missing = [
-      form.DisplayName.trim() ? null : ['DisplayName', 'NameNeeded'],
-      form.Username.trim() ? null : ['Username', 'UsernameNeeded'],
-      saved.id === null && !form.Password ? ['Password', 'PasswordNeeded'] : null,
-    ].filter(one => one !== null).map(([field, message]) => ({ fieldId: fieldId(field!), message: text(message!) }));
-    if (missing.length) return fail(missing);
+    const isPasswordMissing = saved.id === null && !form.Password;
+    setPasswordError(isPasswordMissing ? text('PasswordNeeded') : undefined);
+    if (!account.check() || isPasswordMissing) return isPasswordMissing ? account.refuse({}) : undefined;
     setBusy(true);
     let { id: savedId, form: base } = saved;
     try {
-      const account = accountChanges(base, form, savedId === null);
-      if (account) {
-        const answer = await withPassword(() => ask<SaveResponse>(`Administration/User/${savedId === null ? 'Create' : 'Update'}`, { ...(savedId === null ? {} : { EntityId: savedId }), Entity: account }));
+      const changes = accountChanges(base, form, savedId === null);
+      if (changes) {
+        const answer = await withPassword(() => ask<SaveResponse>(`Administration/User/${savedId === null ? 'Create' : 'Update'}`, { ...(savedId === null ? {} : { EntityId: savedId }), Entity: changes }));
         savedId ??= Number(answer.EntityId);
         base = { ...form, Password: '', IsActive: base.IsActive && savedId === null ? true : form.IsActive, Roles: base.Roles, Warehouses: base.Warehouses, Rights: base.Rights };
       }
@@ -82,8 +89,9 @@ export default function PersonPanel({ page, roles, id, onClose, onSaved }: { pag
     } catch (error) {
       setSaved({ id: savedId, form: base });
       if (savedId !== saved.id) { change({ Password: '' }); onSaved(); }
-      const field = error instanceof Refusal && error.field && Object.hasOwn(NEW_PERSON, error.field) ? error.field : undefined;
-      fail([{ message: (error as Error).message, ...(field ? { fieldId: fieldId(field) } : {}) }]);
+      const [field, { message }] = [error instanceof Refusal && error.field ? error.field : '', error as Error];
+      if (field === 'Password') { setPasswordError(message); account.refuse({}); }
+      else account.refuse({ [field in form.Account ? field : '']: message });
       setBusy(false);
     }
   };
@@ -98,23 +106,21 @@ export default function PersonPanel({ page, roles, id, onClose, onSaved }: { pag
 
   const isDirty = saved !== null && isChanged(saved.form, form);
   const setRight = (key: string, choice: string | null) => {
-    const { [key]: _, ...rest } = form.Rights;
-    change({ Rights: choice ? { ...rest, [key]: choice === 'given' } : rest });
+    const { [key]: _, ...others } = form.Rights;
+    change({ Rights: choice ? { ...others, [key]: choice === 'given' } : others });
   };
   return (
-    <SidePanel open width="34rem" title={id === null ? text('AddPerson') : saved?.form.DisplayName ?? ''} dirty={isDirty} onClose={onClose}
+    <SidePanel open width="34rem" title={id === null ? text('AddPerson') : String(saved?.form.Account['DisplayName'] ?? '')} dirty={isDirty} onClose={onClose}
       footer={<Button variant="main" busy={isBusy} disabled={!isDirty} onClick={save}>{text('Save')}</Button>}>
       <div className="host-fields">
-        <ErrorSummary errors={errors} attempt={attempt} />
+        <ErrorSummary errors={errors} attempt={account.attempt} />
         {isOwn ? <Callout title={text('OwnAccount')} /> : null}
         {id === null ? null : <p><a className="lz-link" href={resolveUrl(`~/people/${id}/activity`)}>{say('Site.Activity.Title')}</a></p>}
         <FormSection title={text('Account')}>
-          <Field id={fieldId('DisplayName')} label={name('DisplayName')} required error={errorOf('DisplayName')}><TextInput maxLength={100} value={form.DisplayName} onChange={DisplayName => change({ DisplayName })} /></Field>
-          <Field id={fieldId('Username')} label={name('Username')} required error={errorOf('Username')}><TextInput dir="ltr" maxLength={100} autoComplete="off" autoCapitalize="off" spellCheck={false} value={form.Username} onChange={Username => change({ Username })} end={copy('Username', form.Username)} /></Field>
-          <Field id={fieldId('Email')} label={name('Email')} error={errorOf('Email')}><EmailInput maxLength={100} autoComplete="off" value={form.Email} onChange={Email => change({ Email })} end={copy('Email', form.Email)} /></Field>
+          <SmartForm {...account.props} names={description.fields.map(field => field.name)} controls={CONTROLS} />
           {isOwn ? null : (
-            <Field id={fieldId('Password')} label={text(saved?.id === null ? 'FirstPassword' : 'NewPassword')} required={saved?.id === null} hint={text(saved?.id === null ? 'PasswordHint' : 'NewPasswordHint')} error={errorOf('Password')}>
-              <PasswordInput autoComplete="new-password" value={form.Password} onChange={Password => change({ Password })} />
+            <Field id={PASSWORD} label={text(saved?.id === null ? 'FirstPassword' : 'NewPassword')} required={saved?.id === null} hint={text(saved?.id === null ? 'PasswordHint' : 'NewPasswordHint')} error={passwordError}>
+              <PasswordInput autoComplete="new-password" value={form.Password} onChange={Password => { change({ Password }); setPasswordError(undefined); }} />
               {saved?.id === null || form.Password ? <PasswordStrength value={form.Password} rules={rules} /> : null}
             </Field>
           )}
@@ -134,7 +140,7 @@ export default function PersonPanel({ page, roles, id, onClose, onSaved }: { pag
           </FormSection>
         )}
       </div>
-      <ConfirmDialog open={isAsking} danger title={stringFormat(text('TurnOffQuestion'), saved?.form.DisplayName ?? '')} confirmText={text('TurnOffSecondStep')} cancelText={text('KeepSecondStep')} onCancel={() => setAsking(false)} onConfirm={turnOff}>
+      <ConfirmDialog open={isAsking} danger title={stringFormat(text('TurnOffQuestion'), String(saved?.form.Account['DisplayName'] ?? ''))} confirmText={text('TurnOffSecondStep')} cancelText={text('KeepSecondStep')} onCancel={() => setAsking(false)} onConfirm={turnOff}>
         {text('TurnOffMeaning')}
       </ConfirmDialog>
       {dialog}

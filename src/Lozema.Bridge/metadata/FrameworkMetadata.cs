@@ -29,7 +29,7 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
         [.. kind == MetadataKind.Form
             ? types.GetTypesWithAttribute(typeof(FormScriptAttribute)).Select(type => type.GetCustomAttribute<FormScriptAttribute>()!.Key).OfType<string>()
             : types.GetTypesWithAttribute(typeof(ColumnsScriptAttribute)).Select(type => type.GetCustomAttribute<ColumnsScriptAttribute>()!.Key).OfType<string>(),
-        .. types.GetTypesWithAttribute(typeof(DescribedAttribute)).Where(IsRow).Select(type => FieldsOf(type).LocalTextPrefix)];
+        .. RowsFor(kind).Select(type => FieldsOf(type).LocalTextPrefix)];
 
     /// <inheritdoc />
     public DefinedData? Find(MetadataKind kind, string key)
@@ -47,7 +47,7 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
             Extensions = ExtensionsOf([source.Type, source.Row]),
         }, [.. items.GetPropertyItemsFor(source.Type, null).Where(item => item.Visible != false)
             .Select(item => (Item: item, Field: fields?.FindFieldByPropertyName(item.Name)))
-            .Where(one => source.Type != source.Row || IsShown(kind, one.Field, fields!))
+            .Where(one => source.Type != source.Row || IsShown(kind, one.Field, fields!, source.Row.GetCustomAttribute<DescribedAttribute>()!.ShowsNumber))
             .Select(one => FieldOf(kind, one.Item, one.Field, new(source.Type.GetProperty(one.Item.Name), source.Row?.GetProperty(one.Item.Name))))])
         {
             Rights = source.Row is null ? null : new(RightOf<InsertPermissionAttribute>(source.Row), RightOf<UpdatePermissionAttribute>(source.Row), RightOf<DeletePermissionAttribute>(source.Row)),
@@ -70,7 +70,7 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
         var found = kind == MetadataKind.Form ? ClassOf<FormScriptAttribute>(key, one => (one.Key, one.Permission)) : ClassOf<ColumnsScriptAttribute>(key, one => (one.Key, one.Permission));
         if (found is not null)
             return found;
-        var row = types.GetTypesWithAttribute(typeof(DescribedAttribute)).Where(IsRow).FirstOrDefault(type => FieldsOf(type).LocalTextPrefix == key);
+        var row = RowsFor(kind).FirstOrDefault(type => FieldsOf(type).LocalTextPrefix == key);
         return row is null ? null : new(row, row, row.GetCustomAttribute<ReadPermissionAttribute>()?.Permission);
     }
 
@@ -79,6 +79,9 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
         types.GetTypesWithAttribute(typeof(TScript)).Select(type => (Type: type, Script: read(type.GetCustomAttribute<TScript>()!), Row: type.GetCustomAttribute<BasedOnRowAttribute>()?.RowType))
             .Where(one => string.Equals(one.Script.Key, key, StringComparison.Ordinal))
             .Select(one => new Source(one.Type, one.Row, one.Script.Right ?? one.Row?.GetCustomAttribute<ReadPermissionAttribute>()?.Permission)).FirstOrDefault();
+
+    private IEnumerable<Type> RowsFor(MetadataKind kind) =>
+        types.GetTypesWithAttribute(typeof(DescribedAttribute)).Where(type => IsRow(type) && (kind == MetadataKind.List || !type.GetCustomAttribute<DescribedAttribute>()!.ListOnly));
 
     private static bool IsRow(Type type) => typeof(IRow).IsAssignableFrom(type) && !type.IsAbstract;
 
@@ -89,9 +92,11 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
         row.GetCustomAttribute<TRight>()?.Permission ?? row.GetCustomAttribute<ModifyPermissionAttribute>()?.Permission ?? row.GetCustomAttribute<ReadPermissionAttribute>()?.Permission;
 
     /// <summary>A row has fields that are for the server only. A form gets those that somebody may fill in, and a list those that a list of the framework brings.</summary>
-    private static bool IsShown(MetadataKind kind, Field? field, RowFieldsBase fields)
+    private static bool IsShown(MetadataKind kind, Field? field, RowFieldsBase fields, bool showsNumber)
     {
-        if (field is null || ReferenceEquals(field, fields.IdField) || field.MinSelectLevel is SelectLevel.Never or SelectLevel.Explicit || Log.Contains(field.PropertyName))
+        if (field is not null && ReferenceEquals(field, fields.IdField))
+            return kind == MetadataKind.List && showsNumber;
+        if (field is null || field.MinSelectLevel is SelectLevel.Never or SelectLevel.Explicit || Log.Contains(field.PropertyName))
             return false;
         return kind == MetadataKind.Form ? (field.Flags & (FieldFlags.Insertable | FieldFlags.Updatable)) != 0 && IsStored(field)
             : IsStored(field) ? !IsVersion(field, fields) : field.MinSelectLevel is SelectLevel.Always or SelectLevel.Lookup or SelectLevel.List;
@@ -112,10 +117,15 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
         var isForm = kind == MetadataKind.Form;
         var control = isForm ? item.EditorType : item.FormatterType;
         var relation = RelationOf(item, field, marks);
-        var type = relation is { Many: false } ? FieldKind.Choice : relation is not null ? FieldKind.Other : KindOf(control);
+        /* The framework keeps a list of words as a text with the list beside it. */
+        var words = relation is null && (field as IEnumTypeField)?.EnumType is { IsEnum: false } list ? list : null;
+        var type = relation is { Many: false } || words is not null ? FieldKind.Choice : relation is not null ? FieldKind.Other : KindOf(control);
         var isNumber = type == FieldKind.Number;
-        var (isCreated, isChanged) = isForm && item.ReadOnly != true && (field is null || IsStored(field))
-            ? (item.Insertable != false && field?.Flags.HasFlag(FieldFlags.Insertable) != false, item.Updatable != false && field?.Flags.HasFlag(FieldFlags.Updatable) != false)
+        /* A form of a service of its own may open a field that the row keeps closed to every other save. */
+        var ownForm = Equals(marks.Own, marks.OfRow) ? null : marks.Own;
+        var (isCreated, isChanged) = isForm && item.ReadOnly != true && (field is null || (field.Flags & (FieldFlags.Foreign | FieldFlags.Calculated)) == 0)
+            ? (ownForm?.GetCustomAttribute<InsertableAttribute>()?.Value ?? (item.Insertable != false && field?.Flags.HasFlag(FieldFlags.Insertable) != false),
+                ownForm?.GetCustomAttribute<UpdatableAttribute>()?.Value ?? (item.Updatable != false && field?.Flags.HasFlag(FieldFlags.Updatable) != false))
             : (false, false);
         /* The framework names the words that stand on a row itself, in the one language they are written in. The field has their key, which has every language. */
         var ofRow = Equals(marks.Own, marks.OfRow) ? field?.Caption?.Key : null;
@@ -123,6 +133,7 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
         {
             Hint = item.Hint is null || ofRow is null ? item.Hint : $"{ofRow}_Hint",
             Relation = relation,
+            Identifies = isNumber && field?.Flags.HasFlag(FieldFlags.Identity) == true,
             Currency = marks.Get<CurrencyAttribute>()?.Code,
             Control = marks.Get<ControlAttribute>()?.Name ?? (type == FieldKind.Other && relation is null ? control : null),
             Extensions = ExtensionsOf([marks.Own, marks.OfRow]),
@@ -133,16 +144,18 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
             {
                 Section = string.IsNullOrEmpty(item.Tab) ? item.Category : item.Tab,
                 Required = item.Required == true,
+                Initial = item.DefaultValue is string or bool or int or short or long or decimal or double ? item.DefaultValue : null,
                 SetOnce = isCreated && !isChanged,
                 SetLater = isChanged && !isCreated,
                 Shortest = marks.Get<StringLengthAttribute>()?.MinimumLength is > 0 and var fewest ? fewest : marks.Get<MinLengthAttribute>()?.Length,
-                Longest = item.MaxLength > 0 ? item.MaxLength : marks.Get<StringLengthAttribute>()?.MaximumLength,
+                Longest = words is not null ? null : item.MaxLength > 0 ? item.MaxLength : marks.Get<StringLengthAttribute>()?.MaximumLength,
                 Shape = control == "EmailAddress" || marks.Get<EmailAddressAttribute>() is not null ? TextShape.Email : control is "URL" or "Url" || marks.Get<UrlAttribute>() is not null ? TextShape.Url : null,
                 Pattern = marks.Get<PatternAttribute>()?.Expression ?? marks.Get<RegularExpressionAttribute>()?.Pattern,
+                Placeholder = marks.Get<PlaceholderAttribute>()?.Value,
                 PatternHint = marks.Get<PatternAttribute>()?.Hint ?? marks.Get<RegularExpressionAttribute>()?.ErrorMessage,
                 Least = isNumber ? NumberOf(item, "minValue") ?? NumberOf(marks.Get<RangeAttribute>()?.Minimum) : null,
                 Most = isNumber ? NumberOf(item, "maxValue") ?? NumberOf(marks.Get<RangeAttribute>()?.Maximum) : null,
-                Decimals = isNumber ? item.EditorType == "Integer" ? 0 : (int?)NumberOf(item, "decimals") : null,
+                Decimals = isNumber ? item.EditorType == "Integer" ? 0 : (int?)NumberOf(item, "decimals") ?? (field?.Scale is > 0 and var places ? places : null) : null,
             }
             : shape with
             {
@@ -159,7 +172,7 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
             ReadRight = item.ReadPermission ?? field?.ReadPermission,
             CreateRight = item.InsertPermission ?? field?.InsertPermission,
             ChangeRight = item.UpdatePermission ?? field?.UpdatePermission,
-            Choices = ChoicesOf(control, isForm ? item.EditorParams : item.FormatterParams),
+            Choices = words is not null ? () => WordsOf(words) : ChoicesOf(control, isForm ? item.EditorParams : item.FormatterParams),
         };
     }
 
@@ -200,18 +213,23 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
     private static int? DecimalsOf(string? format) =>
         format is null || format.Any(char.IsLetter) || !format.Contains('0', StringComparison.Ordinal) ? null : format.IndexOf('.', StringComparison.Ordinal) is >= 0 and var at ? format[at..].Count(one => one is '0' or '#') : 0;
 
-    /// <summary>The values of an enumeration are part of the program, so everybody who sees the field may see them.</summary>
+    /// <summary>The values of an enumeration, in the order of the code. They are part of the program, so everybody who sees the field may see them.</summary>
     private Func<IReadOnlyList<DescribedChoice>>? ChoicesOf(string? control, Dictionary<string, object?>? options)
     {
         if (control != "Enum" || options is null || !options.TryGetValue("enumKey", out var given) || given is not string key)
             return null;
         var type = types.GetTypes().FirstOrDefault(one => one.IsEnum && EnumMapper.GetEnumTypeKey(one) == key);
         return type is null ? null
-            : () => [.. Enum.GetValues(type).Cast<Enum>().Select(value => new DescribedChoice(Convert.ToInt32(value, CultureInfo.InvariantCulture), value.GetText(texts) ?? value.ToString())
+            : () => [.. type.GetFields(BindingFlags.Public | BindingFlags.Static).Select(one => (Enum)one.GetValue(null)!).Select(value => new DescribedChoice(Convert.ToInt32(value, CultureInfo.InvariantCulture), value.GetText(texts) ?? value.ToString())
             {
                 Tone = type.GetField(value.ToString())?.GetCustomAttribute<ToneAttribute>()?.Tone,
             })];
     }
+
+    /// <summary>A class of constants that derives from <see cref="StringEnum"/>, in the order of the code.</summary>
+    private IReadOnlyList<DescribedChoice> WordsOf(Type list) =>
+        [.. list.GetFields(BindingFlags.Public | BindingFlags.Static).Where(one => one.IsLiteral && one.FieldType == typeof(string))
+            .Select(one => new DescribedChoice((string)one.GetRawConstantValue()!, texts.TryGet($"Enums.{EnumMapper.GetEnumTypeKey(list)}.{one.Name}") ?? one.Name) { Tone = one.GetCustomAttribute<ToneAttribute>()?.Tone })];
 
     private static readonly string[] Starts = ["Forms.", "Columns.", "Db."];
 

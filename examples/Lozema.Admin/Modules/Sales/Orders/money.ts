@@ -2,7 +2,7 @@ import type { Tone } from '@lozema/react';
 import { cents, lineTotal, type Order } from './orders.ts';
 
 /** For the page of an order and the list of refunds. */
-export interface MoneyRights { MayRecordPayments: boolean; MayApproveRefunds: boolean; MayCompleteRefunds: boolean; Payments: Record<string, string>; RefundStatuses: Record<string, string> }
+export interface MoneyRights { MayRecordPayments: boolean; MayApproveRefunds: boolean; MayCompleteRefunds: boolean; Payments: Record<string, string>; /** The most letters, as the server takes them. */ Longest: Record<'Reason' | 'Reference', number>; RefundStatuses: Record<string, string>; Tones: { RefundStatuses: Record<string, Tone> } }
 
 export interface MoneyEntry { Kind: string; Id: number; Time: string; Person?: string; Amount: number; Reason?: string; ReturnId?: number; Method?: string; Reference?: string }
 export interface Payment { PaymentId: number; Method: string; Amount: number; PaidOn: string; Reference?: string; IsVoided: boolean }
@@ -21,7 +21,6 @@ export interface Money {
 }
 /** What a customer gets back for a cancellation or a return. `Refund` is the part of it that was paid already. */
 export interface MoneyBack { Net: number; Discount: number; Tax: number; Shipping: number; Amount: number; Refund: number }
-export const REFUND_TONES: Record<string, Tone> = { requested: 'warning', approved: 'info', refused: 'neutral', completed: 'success' };
 
 /** What the total of an order is made of. */
 export function sums(order: Order): { net: number; discount: number; tax: number; shipping: number; total: number } {

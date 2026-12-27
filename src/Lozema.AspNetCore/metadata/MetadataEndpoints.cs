@@ -18,6 +18,9 @@ public static class MetadataEndpoints
     /// <summary>How the contract is written. What has no value is left out.</summary>
     public static JsonSerializerOptions Json { get; } = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull, Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) };
 
+    /// <summary>For a page that needs the definition before it draws anything: written into the page, it costs no request of its own. It has the form of the answers here.</summary>
+    public static JsonElement? ForPage(this DescribedData? data) => data is null ? null : JsonSerializer.SerializeToElement(data, Json);
+
     /// <summary>Registers the engine. An adapter is registered apart, such as with <c>AddFrameworkMetadata</c> of Lozema.Bridge.</summary>
     public static IServiceCollection AddLozemaMetadata(this IServiceCollection services) => services.AddSingleton<MetadataEngine>();
 

@@ -8,6 +8,7 @@
 
 ### جديد
 
+- [نقل صفحة إلى البيانات الوصفية](docs/guides/ar/move-to-metadata.md): كيف تقرأ صفحة لها حقولها الخاصة تلك الحقول من C#. ومن أجل ذلك يرسم `SmartForm` جزءًا من الحقول بـ `names`، وفي `useSmartForm` الآن `wrong` و`rebase` و`id` من عندك، ويعطي `changedValues` ما يجب أن يرسله الحفظ، وتجد `formProblems` من `@lozema/react/form-checks` المشكلات دون نموذج، ويعطي `describedColumns` أعمدة جدول صغير، وصار في الوصف خيارات قيمتها نص أو رقم، وقيم أولى، ونصوص بديلة، وأرقام سجلات. ويعطي `[Described(ListOnly = true)]` السجل كقائمة فقط. ويعمل التطبيق المثال بهذه الطريقة.
 - محرك Lozema للبيانات الوصفية: تُعرَّف الحقول مرة واحدة في C#، وتقرؤها كل صفحة من `/api/metadata/v1` حسب الشخص وبلغته، بحدودها وعلاقاتها وصلاحياتها. يُبقي `IMetadataAdapter` إطار الإدارة قابلًا للاستبدال، وتضيف إليه `[Described]` و`[Pattern]` و`[Control]` و`[Wide]` و`[WrittenIn]` و`[Tone]` و`[MetadataExtension]`، ويصفه OpenAPI، ويطبّق الخادم التعريف نفسه على كل حفظ. وفي React: `loadForm` و`loadList` و`loadNames` من `@lozema/react/metadata`.
 - `SmartCards` و`SmartFilters` من `@lozema/react/smart-data`: سجلات الجدول الذكي كبطاقات، وتصفيته وحدها لصفحة تتبع رسومها وبطاقاتها تصفية واحدة.
 - `SmartForm` و`useSmartForm` من `@lozema/react/smart-form`: نموذج يُرسم مما يقوله الخادم عنه لكل شخص، بأقسامه وأسمائه وحدوده وصلاحياته. تجد `FormChecks` في الخادم الأخطاء نفسها التي تجدها الصفحة، ويمكن وضع حقل من عندك مكان أي حقل.

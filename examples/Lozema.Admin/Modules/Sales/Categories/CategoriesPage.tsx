@@ -3,29 +3,17 @@ import { holdTree, type HeldBranches } from '@lozema/bridge/list-local';
 import { ListGrid } from '@lozema/bridge/list-grid';
 import { readInOrder, tellProblem } from '@lozema/bridge/list-parts';
 import { formatNumber } from '@lozema/core';
-import { Button, Callout, EmptyState, FilterBar, SidePanel, Toasts, useTexts } from '@lozema/react';
-import { loadForm } from '@lozema/react/metadata';
+import { Button, EmptyState, FilterBar, Toasts } from '@lozema/react';
 import { gridPageInit, resolveUrl, stringFormat, type ListRequest } from '@serenity-is/corelib';
 import type { Column, GridOptions } from '@serenity-is/sleekgrid';
-import { lazy, Suspense, useEffect, useState, type ComponentProps } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { PageActions } from '../../Shared/PageActions.tsx';
 import { drawn, inPage, reader } from '../../Shared/page.tsx';
+import { withForm } from '../../Shared/withForm.tsx';
 import { name, nameOf, page, text, treeOf, type Category } from './categories.ts';
 
-type PanelProps = Omit<ComponentProps<typeof import('./CategoryPanel.tsx').CategoryPanel>, 'description'>;
-function NoPanel({ onClose }: PanelProps) {
-  return <SidePanel open title={text('Category')} onClose={onClose}><Callout tone="danger" title={useTexts().loadFailed} /></SidePanel>;
-}
-/* What the server says about the form comes together with the panel. */
-const CategoryPanel = lazy(async () => {
-  try {
-    const [{ CategoryPanel: Panel }, description] = await Promise.all([import('./CategoryPanel.tsx'), loadForm('Sales.Category', { address: resolveUrl('~/api/metadata/v1') })]);
-    return { default: (props: PanelProps) => <Panel {...props} description={description} /> };
-  } catch {
-    return { default: NoPanel };
-  }
-});
+const CategoryPanel = withForm('Sales.Category', text('Category'), async () => (await import('./CategoryPanel.tsx')).CategoryPanel);
 
 interface Counts { shown: number; all: number }
 

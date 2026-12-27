@@ -1,3 +1,4 @@
+import type { DescribedData } from '@lozema/react/metadata';
 import type { Tone } from '@lozema/react';
 import type { ViewsData } from '../../Shared/views.ts';
 import type { Money, MoneyRights } from './money.ts';
@@ -22,12 +23,13 @@ export interface Order {
   Lines?: OrderLine[];
 }
 /** OrderPageModel of the server. */
-export interface PageData extends MoneyRights { OrderId?: number; Statuses: Record<string, string>; MoneyKinds: Record<string, string>; Languages: Record<string, string>; MayChange: boolean; MayEdit: boolean; MayCancel: boolean; MayReturn: boolean; MayApproveReturns: boolean; ReturnStatuses: Record<string, string>; Views?: ViewsData }
+export interface PageData extends MoneyRights { OrderId?: number; List?: DescribedData; Tones: Record<'Statuses' | 'ReturnStatuses' | 'RefundStatuses', Record<string, Tone>>; Statuses: Record<string, string>; MoneyKinds: Record<string, string>; Languages: Record<string, string>; MayChange: boolean; MayEdit: boolean; MayCancel: boolean; MayReturn: boolean; MayApproveReturns: boolean; ReturnStatuses: Record<string, string>; Views?: ViewsData }
+/** The same model for the page of a draft. */
+export interface DraftData extends PageData { Form: DescribedData }
 /** In the language of the page. An order keeps its lines when a product is deleted. */
 export const productName = (line: OrderLine, language: string): string | undefined => (language === 'en' ? line.ProductEnglishName : null) ?? line.ProductArabicName;
 
 export { CURRENCY } from '../currency.ts';
-export const TONES: Record<string, Tone> = { new: 'neutral', confirmed: 'info', packing: 'warning', shipped: 'info', done: 'success', cancelled: 'neutral' };
 export const STEPS = ['new', 'confirmed', 'packing', 'shipped', 'done'];
 
 /** What the services of an order answer: the order and everything that happened to its goods. */

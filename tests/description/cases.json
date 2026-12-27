@@ -25,5 +25,8 @@
   { "what": "an address in the web", "field": { "kind": "text", "shape": "url" }, "values": ["https://example.com", "http://example.com:81/a?b=c#d", "HTTPS://مثال.شركة/صفحة"], "problem": null },
   { "what": "no address in the web", "field": { "kind": "text", "shape": "url" }, "values": ["example.com", "javascript:alert(1)", "https://", "https://a b.com", "https://example.com/a b"], "problem": "notUrl" },
   { "what": "a text of the wanted form", "field": { "kind": "text", "pattern": "[A-Z0-9][A-Z0-9-]{1,11}" }, "values": ["RUH-1", "A1"], "problem": null },
-  { "what": "a text of another form, also when only a part fits", "field": { "kind": "text", "pattern": "[A-Z]{2}|\\d{2}" }, "values": ["ABC", "xAB", "123", "AB\n", "١٢"], "problem": "notPattern" }
+  { "what": "a text of another form, also when only a part fits", "field": { "kind": "text", "pattern": "[A-Z]{2}|\\d{2}" }, "values": ["ABC", "xAB", "123", "AB\n", "١٢"], "problem": "notPattern" },
+  { "what": "one of the list", "field": { "kind": "choice", "required": true, "choices": [{ "value": "draft", "text": "Draft" }, { "value": 2, "text": "Two" }] }, "values": ["draft", 2], "problem": null },
+  { "what": "none of the list", "field": { "kind": "choice", "choices": [{ "value": "draft", "text": "Draft" }, { "value": 2, "text": "Two" }] }, "values": ["Draft", "sold", 3], "problem": "notChoice" },
+  { "what": "a choice from another record, which only the server knows", "field": { "kind": "choice" }, "values": [7, "x"], "problem": null }
 ]

@@ -1,25 +1,24 @@
 /** @jsxImportSource react */
 import { Button } from '@lozema/react';
+import type { FilterField } from '@lozema/react/conditions';
 import { describeRule } from '@lozema/react/dynamic-dates';
 import { FilterSet, useConditionFilters, type FilterSetProps } from '@lozema/react/filter-set';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { reader, say, zone } from '../../Shared/page.tsx';
 import { withMeaning } from './orderConditions.ts';
-import { conditionFields, NO_FILTERS, USUAL_FILTERS, type Filters } from './orderList.ts';
-import type { PageData } from './orders.ts';
+import { NO_FILTERS, USUAL_FILTERS, type Filters } from './orderList.ts';
 
 const OrderPeriod = lazy(() => import('./OrderPeriod.tsx'));
 
 interface Props extends Omit<FilterSetProps, 'filters' | 'usual' | 'onClear'> {
-  page: Pick<PageData, 'Payments'>;
+  fields: readonly FilterField[];
   value: Filters;
   onChange: (part: Partial<Filters>) => void;
 }
 
 /** The filters above the orders, where each person chooses which ones stand there. */
-export default function OrderFilterSet({ page, value, onChange, ...bar }: Props) {
+export default function OrderFilterSet({ fields, value, onChange, ...bar }: Props) {
   const { period, where } = value;
-  const [fields] = useState(() => conditionFields(field => say(`Db.Sales.Order.${field}`), page));
   const conditions = useConditionFilters(fields, where, next => onChange(withMeaning(period, next, fields, zone)));
   const changePeriod = (next: Filters['period']) => onChange(withMeaning(next, where, fields, zone));
   const said = period && describeRule(period, reader);

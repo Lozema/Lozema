@@ -1,10 +1,9 @@
 /** @jsxImportSource react */
 import type { ReactNode } from 'react';
-import { textIn } from '../description/shown';
-import { toned } from '../description/Toned';
+import { describedColumns } from '../description/columns';
 import { ColumnChooser } from '../grid-tools/grid-panels';
 import { useReader } from '../index';
-import { SimpleTable, type SimpleTableProps, type TableColumn, type TableSort } from '../simple-table/simple-table';
+import { SimpleTable, type SimpleTableProps, type TableSort } from '../simple-table/simple-table';
 import { Nothing, SmartFrame, type SmartFrameProps } from './SmartFrame';
 import { usualColumns } from './useSmartData';
 
@@ -27,16 +26,9 @@ export function SmartTable<Row extends object>({ data, href, cells = {}, placeho
   const fieldOf = (id: string) => fields.find(one => one.name === id)!;
   /* The first field names the record: it stays first, in the table and in its card. */
   const first = fields[0]?.name;
-  const columns = chosen.filter(one => one.isShown || one.id === first).map(({ id }): TableColumn<Row> => {
-    const field = fieldOf(id);
-    const cell = (row: Row) => {
-      const text = textIn(field, row, data.choicesOf(field), reader);
-      const own = cells[id];
-      const shown = own ? own(row, text) : <bdi className={field.kind === 'number' ? 'lz-num' : undefined}>{toned(text, (row as Record<string, unknown>)[id], data.choicesOf(field)) || '–'}</bdi>;
-      const to = id === first ? href?.(row) : null;
-      return to ? <a href={to}>{shown}</a> : shown;
-    };
-    return { id, title: field.label, number: field.kind === 'number', sortable: field.sortable, cell };
+  const columns = describedColumns(data.description, reader, {
+    names: chosen.filter(one => one.isShown || one.id === first).map(one => one.id), href, cells,
+    choices: Object.fromEntries(fields.map(field => [field.name, data.choicesOf(field) ?? []])),
   });
   return (
     <SmartFrame data={data} placeholder={placeholder} views={views} tools={tools} sizes={sizes} columns={(
