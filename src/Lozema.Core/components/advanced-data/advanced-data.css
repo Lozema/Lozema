@@ -21,8 +21,6 @@
   justify-items: center;
   margin: 0;
   font-size: var(--lozema-caption-size);
-  /* It lies over the ring, whose parts still take the pointer. */
-  pointer-events: none;
 }
 .lz-ring strong {
   font-size: var(--lozema-body-size);

@@ -164,7 +164,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
       const look = () => {
         const top = document.querySelector('.lz-picker-rows tbody tr');
         /* The dialog itself arrives with a small movement, so the place inside it counts. */
-        if (top) places.add(Math.round(top.getBoundingClientRect().top - top.closest('.lz-picker')!.getBoundingClientRect().top));
+        if (top?.checkVisibility()) places.add(top.getBoundingClientRect().top - top.closest('.lz-picker')!.getBoundingClientRect().top);
         requestAnimationFrame(look);
       };
       look();
@@ -172,7 +172,10 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     await page.getByRole('button', { name: more.open }).click();
     await page.getByRole('row').nth(1).waitFor();
     await page.waitForTimeout(700);
-    within(await page.evaluate(() => (globalThis as unknown as { places: Set<number> }).places.size)).toBe(1);
+    /* Parts of a pixel come from the movement of the dialog. The filters would push the rows by a whole line. */
+    const places = await page.evaluate(() => [...(globalThis as unknown as { places: Set<number> }).places]);
+    within(places.length).toBeGreaterThan(0);
+    within(Math.max(...places) - Math.min(...places)).toBeLessThan(1);
     await page.close();
   });
 

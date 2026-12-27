@@ -122,6 +122,7 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
     const arrival = page.getByRole('textbox', { name: w.arrival });
     await arrival.fill('25:99');
     await arrival.blur();
+    await page.getByText(w.wrong).waitFor();
     expect([await arrival.inputValue(), await arrival.getAttribute('aria-invalid'), await page.getByText(w.wrong).count()]).toEqual(['25:99', 'true', 1]);
     await page.close();
   });
