@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 18 |
+| Planned | 17 |
 | In progress | 0 |
-| Built, not merged | 5 |
+| Built, not merged | 6 |
 | Merged into develop | 27 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -59,7 +59,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | Task | Component | State | Pull request | Evidence |
 | --- | --- | --- | --- | --- |
 | [CX-40](IMPLEMENTATION-TASKS.md#cx-40) | GanttChart: links | Built, not merged | - | `tests/browser/planning.test.ts`: the ends of all four kinds, their words, a broken one, links by keyboard and by pulling, a refused circle, and free days of one row; `src/Lozema.React/planning/planning.test.ts`: the first day that each kind allows |
-| [CX-41](IMPLEMENTATION-TASKS.md#cx-41) | Resource allocation | Planned | - | - |
+| [CX-41](IMPLEMENTATION-TASKS.md#cx-41) | Resource allocation | Built, not merged | - | `tests/browser/resource-load.test.ts`: too much in words, days off as no time, the same days below each other while either part scrolls; `src/Lozema.React/resource-load/load.test.ts`: the hours by day |
 | [CX-42](IMPLEMENTATION-TASKS.md#cx-42) | PlanningCalendar | Planned | - | - |
 | [CX-43](IMPLEMENTATION-TASKS.md#cx-43) | SinglePlanningCalendar | Planned | - | - |
 | [CX-44](IMPLEMENTATION-TASKS.md#cx-44) | DateStrip | Planned | - | - |

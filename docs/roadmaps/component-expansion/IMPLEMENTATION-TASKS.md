@@ -647,14 +647,14 @@
 - **Solution:** A view of load by person and day beside the Gantt, on one time axis.
 - **Release:** 1.3. **Priority:** P2
 - **Depends on:** [CX-40](IMPLEMENTATION-TASKS.md#cx-40)
-- **Where:** `src/Lozema.React/planning/planning.ts`
+- **Where:** `src/Lozema.React/resource-load/ResourceLoad.tsx`, `src/Lozema.React/resource-load/load.ts`
 - **Elements:** Gantt Chart
 - **Accepted when:**
   - Too much work is shown in words and not only in red
   - Days off count as no time
   - Both parts scroll together
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/resource-load.test.ts`: too much in words, days off as no time, the same days below each other while either part scrolls; `src/Lozema.React/resource-load/load.test.ts`: the hours by day
 
 <a id="cx-42"></a>
 

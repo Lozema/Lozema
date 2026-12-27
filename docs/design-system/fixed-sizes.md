@@ -2,13 +2,13 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 448 sizes in 77 of 95 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 453 sizes in 78 of 96 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
 A media or container query cannot read a token. 768 and 767 pixels part phone and tablet, 992 and 1200 are the steps of the layout grid.
 
-45 places. Sizes: 2.5rem, 6rem, 6.1rem, 15rem, 20rem, 26rem, 30rem, 32rem, 40rem, 48rem, 64rem, 600px, 640px, 760px, 767px, 767.98px, 768px, 991px, 992px, 1200px.
+46 places. Sizes: 2.5rem, 6rem, 6.1rem, 15rem, 20rem, 26rem, 30rem, 32rem, 40rem, 48rem, 64rem, 600px, 640px, 760px, 767px, 767.98px, 768px, 991px, 992px, 1200px.
 
 | Style sheet | What |
 | --- | --- |
@@ -33,6 +33,7 @@ A media or container query cannot read a token. 768 and 767 pixels part phone an
 | `Core/components/overlays/dialog.css` | `@media (min-width: 768px)`<br>`@media (max-width: 767px)` |
 | `Core/components/page-parts/page-parts.css` | `@container (min-width: 32rem)`<br>`@container (min-width: 48rem)`<br>`@container (min-width: 64rem)` |
 | `Core/components/planning/planning.css` | `@container (max-width: 40rem)` |
+| `Core/components/resource-load/resource-load.css` | `@container (max-width: 40rem)` |
 | `Core/components/rules/rules.css` | `@media (max-width: 767px)` |
 | `Core/components/shell/page-head.css` | `@media (min-width: 768px)` |
 | `Core/components/shell/shell.css` | `@container lz-search (max-width: 15rem)`<br>`@media (min-width: 992px)`<br>`@media (min-width: 1200px)`<br>`@media (max-width: 991px)`<br>`@container lz-side (min-width: 6.1rem)`<br>`@container lz-side (max-width: 6rem)`<br>`@media (min-width: 768px)`<br>`@media (max-width: 767px)` |
@@ -70,7 +71,7 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-171 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+173 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -112,6 +113,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/layout/panels.css` | `border-width: 2px` |
 | `Core/components/planning/planning.css` | `background: repeating-linear-gradient(to right, var(--plan-line) 0 1px, transparent 1px calc(100% / var(--lz-columns))), linear-gradient(to right, var(--plan-rest) var(--lz-min), transparent var(--lz-min) var(--lz-value), var(--plan-rest) var(--lz-value))`<br>`padding-inline-end: 1px`<br>`border-inline-start: 2px solid var(--lozema-danger-text)`<br>`border-inline-start-width: 3px`<br>`gap: 2px`<br>`margin-block: -1px`<br>`inset-inline-start: calc(18rem + 1px)` |
 | `Core/components/reading/reading.css` | `box-shadow: inset 3px 0 0 var(--lozema-accent)` |
+| `Core/components/resource-load/resource-load.css` | `outline: 2px solid`<br>`outline-offset: -2px` |
 | `Core/components/rich-text/rich-text.css` | `gap: 2px`<br>`outline-offset: 2px` |
 | `Core/components/shell/page-head.css` | `outline-offset: -2px`<br>`border-block-end: 2px solid transparent`<br>`gap: 2px` |
 | `Core/components/shell/shell.css` | `box-shadow: inset 0 -1px var(--lozema-header-edge)`<br>`gap: 2px`<br>`outline-offset: -2px` |
@@ -212,7 +214,7 @@ The nodes of a diagram stand on lines that are worked out in the same pixels, `W
 
 From here on a column moves to the next line, a list scrolls, or a menu stops growing. It depends on what stands inside, not on the theme, and is in rem, so it grows with the letters.
 
-135 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 26rem, 28rem, 32rem, 36rem, 38rem, 40rem, 44rem.
+137 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 26rem, 28rem, 32rem, 36rem, 38rem, 40rem, 44rem.
 
 | Style sheet | What |
 | --- | --- |
@@ -247,6 +249,7 @@ From here on a column moves to the next line, a list scrolls, or a menu stops gr
 | `Core/components/overlays/dialog.css` | `grid-template-columns: minmax(0, 1fr) minmax(0, 18rem)` |
 | `Core/components/planning/planning.css` | `flex: 1 1 12rem`<br>`min-inline-size: calc(10rem + var(--lz-columns) * 2 * var(--lozema-space-9))`<br>`min-inline-size: calc(10rem + var(--lz-columns) * 8rem)`<br>`inline-size: 10rem`<br>`min-inline-size: 14rem`<br>`max-block-size: 40rem`<br>`inline-size: calc(18rem + 1px + var(--lz-width))`<br>`inline-size: 18rem`<br>`inset-inline-start: calc(18rem + 1px)` |
 | `Core/components/quick-view/quick-view.css` | `inline-size: min(24rem, 100vw - 2 * var(--lozema-space-4))`<br>`max-block-size: min(32rem, 100dvh - 2 * var(--lozema-space-4))` |
+| `Core/components/resource-load/resource-load.css` | `max-block-size: 40rem`<br>`inline-size: calc(18rem + var(--lozema-border-width))` |
 | `Core/components/rich-text-pictures/rich-text-pictures.css` | `inline-size: 8rem`<br>`block-size: 8rem`<br>`flex: 1 1 16rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr))` |
 | `Core/components/rich-text/rich-text.css` | `flex: 0 1 10rem`<br>`inline-size: min(20rem, 80vw)`<br>`min-block-size: 10rem`<br>`max-inline-size: min(100%, 24rem)`<br>`max-inline-size: min(100%, 12rem)`<br>`max-inline-size: min(100%, 40rem)` |
 | `Core/components/rules/rules.css` | `grid-template-columns: 5rem minmax(0, 1fr)`<br>`max-inline-size: 28rem` |

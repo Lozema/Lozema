@@ -8,6 +8,7 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 ### New
 
+- `ResourceLoad` from `@lozema/react/resource-load`: how much work each person has by day, week or month against the time there is, alone or below the `GanttChart` of the same tasks, where both scroll together. Too much is said in words, days off count as no time, and a task that falls wholly into a holiday is named. `loadOf` gives the same numbers to code.
 - `GanttChart` knows all four kinds of links between tasks, with days between them or an overlap: `after` also takes `{ id, kind, days }`, and a plain string keeps its meaning. With `onLinksChange` people link tasks from the menu of a row or by pulling from one end of a bar to another. A link that the dates do not keep is named, and none can close a circle. `daysOff` takes single days too, and a task can have its own.
 - `@lozema/react/gantt` and `@lozema/react/scheduler`: one of the two alone, for a page that needs only one. `@lozema/react/planning` still has both.
 - The packages `@lozema/core`, `@lozema/react` and `@lozema/bridge` can be made as files and installed in any application. They bring type files for bundlers and for Node, and the full licenses of what they contain.

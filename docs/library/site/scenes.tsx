@@ -49,6 +49,7 @@ import * as Money from '@lozema/react/money';
 import * as Parts from '@lozema/react/page-parts';
 import * as Choice from '@lozema/react/chart-choice';
 import * as Visual from '@lozema/react/visual-filters';
+import * as Load from '@lozema/react/resource-load';
 import * as Explorer from '@lozema/react/chart-explorer';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
@@ -960,6 +961,14 @@ export const GanttLocked: Sample = ({ t }) => <Plans.GanttChart readOnly label={
 export const GanttLoading: Sample = ({ t }) => <Plans.GanttChart loading label={t('خطة العام', 'Plan of the year')} tasks={[]} />;
 
 export const GanttEmpty: Sample = ({ t }) => <Plans.GanttChart label={t('خطة العام', 'Plan of the year')} tasks={[]} empty={t('لا مهام في هذه الخطة بعد', 'No tasks in this plan yet')} />;
+
+export const LoadWeeks: Sample = ({ t }) => <Load.ResourceLoad label={t('عمل الفريق', 'Work of the team')} people={[{ id: 'sara', text: t('سارة', 'Sara') }, { id: 'omar', text: t('عمر', 'Omar'), hours: 6 }]} daysOff={[5, 6]} tasks={[{ id: 'a', text: t('الفحص', 'Checking'), start: '2026-12-06', end: '2026-12-17' }, { id: 'b', text: t('الإصلاح', 'Repairs'), start: '2026-12-17', end: '2027-01-07' }]} work={[{ task: 'a', person: 'sara', hours: 6 }, { task: 'b', person: 'sara', hours: 3 }, { task: 'b', person: 'omar' }]} />;
+
+export const LoadMonths: Sample = ({ t }) => <Load.ResourceLoad scale="months" label={t('عمل العام', 'Work of the year')} people={[{ id: 'sara', text: t('سارة', 'Sara') }, { id: 'omar', text: t('عمر', 'Omar'), hours: 6 }]} daysOff={[5, 6]} tasks={[{ id: 'a', text: t('الدراسة', 'Research'), start: '2026-09-01', end: '2026-10-15' }, { id: 'b', text: t('البناء', 'Building'), start: '2026-10-16', end: '2027-02-28' }]} work={[{ task: 'a', person: 'sara' }, { task: 'b', person: 'sara', hours: 2 }, { task: 'b', person: 'omar', hours: 7 }]} />;
+
+export const LoadLoading: Sample = ({ t }) => <Load.ResourceLoad loading label={t('عمل الفريق', 'Work of the team')} people={[]} tasks={[]} work={[]} />;
+
+export const LoadEmpty: Sample = ({ t }) => <Load.ResourceLoad label={t('عمل الفريق', 'Work of the team')} people={[]} tasks={[]} work={[]} empty={t('أضف أول شخص إلى الفريق', 'Add the first person to the team')} />;
 
 /* ---------- more that a component can do ---------- */
 export const ButtonIconEnd: Sample = ({ t }) => <L.Button variant="main" iconEnd="next">{t('التالي', 'Next')}</L.Button>;

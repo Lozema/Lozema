@@ -24,7 +24,7 @@ export const usage = {
     performance: ['يُرسم كل صف. مناسب حتى بضع مئات من المهام.', 'Every row is drawn. Made for up to a few hundred tasks.'],
     right: [['اربط ما ينتظر فعلًا فقط، ولا تُحفظ الروابط إلا بعد أن يقبلها خادمك.', 'Link only what really waits, and keep a link only when your server has taken it.'], ['اجمع المهام في مراحل. تأخذ المرحلة تواريخها ونسبتها مما تحتها.', 'Put tasks into phases. A phase takes its dates and its progress from what is below it.']],
     wrong: [['لا تحرّك المهام التالية دون أن تخبر الناس. بيّن لهم ما الذي سيتغير أولًا.', 'Do not move the tasks after it without telling people. Show them first what would change.']],
-    limits: [['لا يحسب المسار الحرج ولا يوزّع العمل على الأشخاص.', 'It works out no critical path and shares no work among people.']],
-    near: 'Kanban ActivityFeed Scheduler ProgressBar',
+    limits: [['لا يحسب المسار الحرج. ومن يعمل على ماذا يعرضه `ResourceLoad` تحته.', 'It works out no critical path. Who works on what is shown by `ResourceLoad` below it.']],
+    near: 'ResourceLoad Kanban ActivityFeed Scheduler ProgressBar',
   },
 };

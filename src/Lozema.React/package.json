@@ -60,6 +60,7 @@
     "./chart-choice": { "types": "./chart-choice/chart-choice.ts", "default": "./dist/lozema-react-chart-choice.js" },
     "./visual-filters": { "types": "./visual-filters/visual-filters.ts", "default": "./dist/lozema-react-visual-filters.js" },
     "./chart-explorer": { "types": "./chart-explorer/chart-explorer.ts", "default": "./dist/lozema-react-chart-explorer.js" },
+    "./resource-load": { "types": "./resource-load/resource-load.ts", "default": "./dist/lozema-react-resource-load.js" },
     "./record-marks": { "types": "./record-marks/record-marks.ts", "default": "./dist/lozema-react-record-marks.js" },
     "./business-charts": { "types": "./business-charts/business-charts.ts", "default": "./dist/lozema-react-business-charts.js" },
     "./tour": { "types": "./tour/tour.ts", "default": "./dist/lozema-react-tour.js" },

@@ -79,6 +79,7 @@ export const outside = [
   one('Chart choice', 'الاختيار من الرسم', 'recommended', 'People see the month that is too low and want its orders. Without this they read the chart, and then look for the same month in a filter', ''),
   one('Visual filter bar', 'فلاتر كرسوم', 'recommended', 'A field says which values there are, not how many records each has. People try one after the other until the list is short enough', ''),
   one('Analytical page', 'لوحة تحليلية', 'recommended', 'People see a figure on the dashboard, open the list and build the same filter again by hand to find out why. With one set of filters for all parts the question goes on where it began', ''),
+  one('Resource load', 'حمل العمل على الأشخاص', 'recommended', 'A plan says when each task runs and not whether anybody has time for it. People find out when two tasks fall on one person in the same week', ''),
   one('Chart explorer', 'مستكشف الرسوم', 'recommended', 'Reports answer the questions that somebody thought of. For the others people export the records and draw charts in a sheet, often of a kind that misleads', ''),
   one('Waterfall chart', 'رسم الشلال', 'recommended', 'Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters', ''),
   one('Bullet chart', 'رسم الأداء مقابل الهدف', 'recommended', 'Branches and people are measured against targets. The meter shows one value and says no difference', ''),

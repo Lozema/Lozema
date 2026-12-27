@@ -245,7 +245,8 @@ export const tasks = [
     accept: ['All four kinds are drawn, read out and checked', 'A link that is broken is named', 'Links can be made with the keyboard'],
   }),
   task('CX-41', 'Resource allocation', '1.3', 'P2', '5', {
-    depends: ['CX-40'], files: ['src/Lozema.React/planning/planning.ts'], have: 'Nothing.', missing: 'Who works on what, how much, and who has too much.',
+    depends: ['CX-40'], files: ['src/Lozema.React/resource-load/ResourceLoad.tsx', 'src/Lozema.React/resource-load/load.ts'],
+    state: 'built', evidence: ['`tests/browser/resource-load.test.ts`: too much in words, days off as no time, the same days below each other while either part scrolls', '`src/Lozema.React/resource-load/load.test.ts`: the hours by day'], have: 'Nothing.', missing: 'Who works on what, how much, and who has too much.',
     solution: 'A view of load by person and day beside the Gantt, on one time axis.',
     accept: ['Too much work is shown in words and not only in red', 'Days off count as no time', 'Both parts scroll together'],
   }),

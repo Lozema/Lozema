@@ -1,0 +1,137 @@
+/* The work of people by day, on the same time as the Gantt chart above it: the first column and the days are as wide as there. */
+.lz-load {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lozema-space-3);
+}
+.lz-load > h2 {
+  margin: 0;
+}
+.lz-load-box {
+  position: relative; /* words for screen readers scroll with the table */
+  max-block-size: 40rem;
+  border: var(--lozema-line) var(--lozema-border-subtle);
+  border-radius: var(--lozema-radius-lg);
+  background: var(--lozema-bg-surface);
+  overflow: auto;
+}
+.lz-load-box table {
+  table-layout: fixed;
+  inline-size: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--lozema-caption-size);
+}
+.lz-load-box :is(th, td) {
+  padding: var(--lozema-space-1);
+  border-block-end: var(--lozema-line) var(--lozema-border-subtle);
+  border-inline-start: var(--lozema-line) var(--lozema-border-subtle);
+  font-weight: var(--lozema-body-weight);
+  text-align: center;
+}
+.lz-load-box tbody:last-child > :last-child > * {
+  border-block-end: 0;
+}
+.lz-load-box thead th {
+  position: sticky;
+  z-index: 1; /* above the cells of the same table only */
+  inset-block-start: 0;
+  background: var(--lozema-bg-surface);
+  color: var(--lozema-text-secondary);
+  white-space: nowrap;
+}
+/* The width of each column, as in the Gantt chart. */
+.lz-load-box col {
+  inline-size: var(--lz-width);
+}
+.lz-load-box col:first-child {
+  inline-size: calc(18rem + var(--lozema-border-width));
+}
+.lz-load-box thead td {
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+}
+/* The names stay while the days pass by. */
+.lz-load-box tr > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  padding: var(--lozema-space-2) var(--lozema-space-3);
+  border-inline: 0;
+  background: var(--lozema-bg-surface);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.lz-load-box thead > tr > :first-child {
+  z-index: 2; /* above both the head and the names */
+  color: var(--lozema-text-primary);
+  font-weight: var(--lozema-body-strong-weight);
+}
+.lz-load-box tbody th > div {
+  display: flex;
+  align-items: start;
+  gap: var(--lozema-space-1);
+}
+.lz-load-box tbody bdi {
+  font-size: var(--lozema-body-size);
+}
+.lz-load-box p {
+  margin: 0;
+}
+.lz-load-fold {
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  inline-size: var(--lozema-target-min);
+  block-size: var(--lozema-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+span.lz-load-fold {
+  cursor: default;
+}
+.lz-load-much {
+  color: var(--lozema-danger-text);
+}
+.lz-load-off {
+  background: var(--lozema-bg-subtle);
+}
+/* As high as the part of the day that is taken. */
+.lz-load-has {
+  background: linear-gradient(to top, color-mix(in oklab, var(--lozema-action-bg) 22%, transparent) var(--lz-value), transparent 0);
+}
+.lz-load-box tbody td {
+  padding-inline: 0;
+}
+.lz-load-box tbody td bdi {
+  font-size: var(--lozema-caption-size);
+  white-space: nowrap;
+}
+/* A frame too, so that it is not told by its color alone. */
+.lz-load-box td.lz-load-over {
+  background: var(--lozema-danger-bg);
+  color: var(--lozema-danger-text);
+  outline: 2px solid;
+  outline-offset: -2px;
+}
+.lz-load-task > th {
+  padding-inline-start: calc(var(--lozema-space-4) + var(--lozema-target-min));
+}
+/* No room for the days: the words of each person stay. */
+@container (max-width: 40rem) {
+  .lz-load-box table {
+    display: block;
+    inline-size: 100%;
+  }
+  .lz-load-box :is(thead, tbody, tr, tr > :first-child) {
+    display: block;
+  }
+  .lz-load-box :is(td, thead th:not(:first-child), thead tr:not(:last-child)) {
+    display: none;
+  }
+}
