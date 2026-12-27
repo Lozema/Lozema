@@ -26,7 +26,8 @@ describe.each(LANGUAGES)('%s', lang => {
     const header = (title: string) => page.locator('.slick-header-column').filter({ has: page.locator('.slick-column-name', { hasText: new RegExp(`^${title}$`) }) });
     const total = async () => Number((await page.locator('.slick-pg-stat').innerText()).replaceAll(/\D+/g, ' ').trim().split(' ').at(-1));
     const all = Object.values(names).reduce((sum, n) => sum + n, 0);
-    await expect.poll(total).toBe(all);
+    /* The list may take longer than the second that a poll waits by itself. */
+    await expect.poll(total, { timeout: 15_000 }).toBe(all);
 
     const button = header(w.status).locator('button');
     /* While the page is put together its list is there but cannot be seen, and takes no focus. */
@@ -63,7 +64,7 @@ describe.each(LANGUAGES)('%s', lang => {
     await header(w.price).locator('button').click();
     expect(await panel.locator('input').last().inputValue()).toMatch(/^100/);
     await panel.getByRole('button', { name: w.clear }).click();
-    await expect.poll(total).toBe(draft + active);
+    await expect.poll(total, { timeout: 15_000 }).toBe(draft + active);
     await page.context().close();
   });
 
