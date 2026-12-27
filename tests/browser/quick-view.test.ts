@@ -4,7 +4,7 @@ import path from 'node:path';
 import { build } from 'esbuild';
 import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { launch } from '../lib/browser.mjs';
+import { engine, launch } from '../lib/browser.mjs';
 import { serve } from '../lib/serve.mjs';
 import { ROOT } from '../lib/source-files.mjs';
 
@@ -64,7 +64,8 @@ const violations = async (page: Page) => {
   return page.evaluate(async () => (await (window as unknown as { axe: { run: (part: string) => Promise<{ violations: { id: string }[] }> } }).axe.run('main')).violations.map(one => one.id));
 };
 
-describe.concurrent.each(['ar', 'en'] as const)('in %s', lang => {
+/* Playwright's Firefox mixes up the mouse when several of its windows are used at the same moment, so there one page is used after the other. */
+(engine === 'firefox' ? describe : describe.concurrent).each(['ar', 'en'] as const)('in %s', lang => {
   const w = words[lang];
   const button = (page: Page) => page.getByRole('button', { name: w.show });
 
