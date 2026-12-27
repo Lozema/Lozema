@@ -452,6 +452,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** the choices for a picture in a small window over it, or three buttons for the alignment in place of the menu.
 - **Task:** CX-07, CX-08, CX-11, CX-13, CX-16 to CX-19
 
+### 57. The last components of release 1.1
+
+![Arabic](review/57-roadmap-components-ar.png) ![English](review/57-roadmap-components-en.png)
+
+- **Where:** after the next publishing, the pages `ColorPicker`, `Timeline`, `WorkCalendar`, `MoneyText`, `MoneyTotals`, `Carousel`, `QuickView`, `WaitDialog` and `FigureTag` of the library, and the history of a product at https://staging.lozema.com/products
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens. The special days of the calendar differ by color and by shape, and a legend names them. The decimal points of several currencies stand below each other, so a yen leaves room behind its amount. The carousel never moves by itself. An eye beside a link opens the quick view, and on a phone it fills the width. The history of a product has a search and filters above it, and each day is a heading.
+- **Other way:** a quick view that opens by pressing the link itself, or the search of the history behind a button.
+- **Task:** CX-20 to CX-26
+
 ## Decided
 
 No entry yet.
