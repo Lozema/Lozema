@@ -59,7 +59,7 @@ export function AnalysisPage({ t, state = 'ready' }: PatternProps) {
 
   const fields: readonly FilterField[] = [
     { name: 'status', text: t('الحالة', 'Status'), type: 'choice', items: Object.entries(statuses).map(([value, { name }]) => ({ value, text: t(...name) })) },
-    { name: 'customer', text: t('العميل', 'Customer'), type: 'choice', items: [...new Map(allOrders.map(({ customer }) => [customer[1], customer])).values()].map(name => ({ value: name[1], text: t(...name) })) },
+    { name: 'customer', text: t('العميل', 'Customer'), type: 'choice', items: [...new Map(allOrders.map(({ customerId, customer }) => [customerId, customer]))].map(([value, name]) => ({ value, text: t(...name) })) },
     { name: 'date', text: t('يوم الطلب', 'Day of the order'), type: 'date' },
   ];
   const where = readConditions(values.where, fields);
@@ -70,14 +70,14 @@ export function AnalysisPage({ t, state = 'ready' }: PatternProps) {
     return conditionChart(field, fields, where, setWhere, {
       kind, measure: orders, search: values.q,
       /* The largest five first. A chart follows every filter but its own. */
-      load: () => Promise.resolve(countBy(name, { search: values.q, where: where.filter(one => one.field !== name) }).toSorted((a, b) => b.value - a.value).slice(0, 5).map(one => ({ ...one, name: field.items?.find(({ value }) => value === one.id)?.text }))),
+      load: () => Promise.resolve(countBy(t, name, { search: values.q, where: where.filter(one => one.field !== name) }).toSorted((a, b) => b.value - a.value).slice(0, 5).map(one => ({ ...one, name: field.items?.find(({ value }) => value === one.id)?.text }))),
     });
   };
   const days = chartOf('date', 'bar');
 
   const ask = (question: Question) => JSON.stringify(question);
   const chosen = ask({ search: values.q, where });
-  const answer = (question: string) => ordersOf(JSON.parse(question) as Question);
+  const answer = (question: string) => ordersOf(t, JSON.parse(question) as Question);
   const figures = usePart(chosen, question => {
     const found = answer(question);
     return Promise.resolve({ count: found.length, total: found.reduce((sum, { total }) => sum + total, 0), largest: Math.max(0, ...found.map(one => one.total)) });
@@ -87,7 +87,7 @@ export function AnalysisPage({ t, state = 'ready' }: PatternProps) {
     if (state === 'loading') return new Promise<ReturnType<typeof countBy>>(() => {});
     tries.current += 1;
     if (state === 'error' && tries.current === 1) return Promise.reject(new Error('The server did not answer'));
-    return Promise.resolve(countBy('date', JSON.parse(question) as Question).toSorted((a, b) => a.id.localeCompare(b.id)));
+    return Promise.resolve(countBy(t, 'date', JSON.parse(question) as Question).toSorted((a, b) => a.id.localeCompare(b.id)));
   });
 
   const filters = useConditionFilters(fields, where, setWhere);
