@@ -19,7 +19,7 @@ export const Picture = Node.create({
       /* Safari knows no place for the cursor at the end of Arabic text. The editor then expects one more line below, and the arrow would pass the picture. */
       ArrowDown: ({ editor: { state, commands } }) => {
         const { $head, empty } = state.selection;
-        if (!empty || $head.parentOffset < $head.parent.content.size) return false;
+        if (!empty || $head.pos < $head.end()) return false;
         const next = Selection.findFrom(state.doc.resolve($head.after()), 1) as Partial<NodeSelection> | null;
         return next?.node?.type === this.type && commands.setNodeSelection(next.from!);
       },

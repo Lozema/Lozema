@@ -52,8 +52,8 @@ const listen = (page: Awaited<ReturnType<typeof open>>) => {
 };
 
 const LIST = {
-  ar: { all: 'بحث وترتيب', grid: 'الإعلانات', search: 'العنوان أو النص', title: 'العنوان', text: 'النص', save: 'حفظ', saved: 'حُفظ الإعلان', add: 'إعلان جديد', next: 'الصفحة التالية', range: '26–41 من 41', problem: 'اكتب عنوانًا من 1 إلى 120 حرفًا.' },
-  en: { all: 'Search and sort', grid: 'Announcements', search: 'Title or text', title: 'Title', text: 'Text', save: 'Save', saved: 'The announcement was saved', add: 'New announcement', next: 'Next page', range: '26–41 of 41', problem: 'Write a title of 1 to 120 characters.' },
+  ar: { all: 'بحث وترتيب', grid: 'الإعلانات', search: 'العنوان أو النص', title: 'العنوان', text: 'النص', save: 'حفظ', saved: 'حُفظ الإعلان', add: 'إعلان جديد', next: 'الصفحة التالية', range: '26–41 من 41', problem: 'اكتب عنوانًا من 1 إلى 120 حرفًا.', wrong: 'خطأ واحد', pinned: 'مثبت: الكل', created: 'التاريخ: الكل', apply: 'تطبيق', active: 'الفلاتر المطبقة', period: 'عن الفترة', today: 'اليوم' },
+  en: { all: 'Search and sort', grid: 'Announcements', search: 'Title or text', title: 'Title', text: 'Text', save: 'Save', saved: 'The announcement was saved', add: 'New announcement', next: 'Next page', range: '26–41 of 41', problem: 'Write a title of 1 to 120 characters.', wrong: '1 error', pinned: 'Pinned: All', created: 'Date: All', apply: 'Apply', active: 'Active filters', period: 'Period', today: 'Today' },
 };
 /* The page of the example that takes the components and the data grid of the application: 40 invented records and `one`, which is there. */
 const useList = async (page: Page, inside: Page | FrameLocator, schema: string, language: 'ar' | 'en', one: string) => {
@@ -85,13 +85,33 @@ const useList = async (page: Page, inside: Page | FrameLocator, schema: string, 
   await inside.getByLabel(w.title).fill('  ');
   await inside.getByRole('button', { name: w.save }).click();
   await inside.getByText(w.problem).waitFor();
+  /* The list of messages beside the buttons leads back to the field, and is gone with the mistake. */
+  await inside.getByRole('button', { name: w.wrong }).click();
+  await inside.getByRole('link', { name: w.problem }).click();
+  await expect.poll(() => inside.getByLabel(w.title).evaluate(field => field === document.activeElement)).toBe(true);
   expect(await inside.getByLabel(w.title).getAttribute('aria-invalid')).toBe('true');
   await inside.getByLabel(w.title).fill('خبر 3 <b>جديد</b>');
+  expect(await inside.getByRole('button', { name: w.wrong }).count()).toBe(0);
   await inside.getByRole('button', { name: w.save }).click();
   await inside.getByText(w.saved).first().waitFor();
   /* It comes back to the same search and order, and shows a text as a text. */
   await grid.getByRole('button', { name: 'خبر 3 <b>جديد</b>' }).waitFor();
   expect(await grid.locator('.slick-row').count()).toBe(10);
+
+  /* The filters above the list. None of the 40 is pinned, and none is of today. */
+  await inside.getByPlaceholder(w.search).fill('خبر');
+  await expect.poll(() => grid.locator('.slick-row').count()).toBe(25);
+  const active = inside.getByRole('list', { name: w.active });
+  await inside.getByRole('button', { name: w.pinned }).click();
+  await inside.getByRole('button', { name: w.apply }).click();
+  await active.waitFor();
+  await expect.poll(() => grid.locator('.slick-row').count()).toBe(0);
+  await active.getByRole('button').click();
+  await expect.poll(() => grid.locator('.slick-row').count()).toBe(25);
+  await inside.getByRole('button', { name: w.created }).click();
+  await inside.getByRole('combobox').filter({ hasText: w.today }).selectOption({ label: w.today });
+  await active.waitFor();
+  await expect.poll(() => grid.locator('.slick-row').count()).toBe(0);
   sql(`WITH gone AS (DELETE FROM ${schema}.announcements WHERE created_by = 'أمل' RETURNING 1) SELECT count(*) FROM gone`);
 };
 

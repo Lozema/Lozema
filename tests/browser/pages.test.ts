@@ -39,6 +39,8 @@ for (const scene of scenes(ROOT))
         const page = await browser.newPage({ viewport: { width: size.width, height: size.height } });
         await page.goto(server.url + url);
         await page.addScriptTag({ content: axe });
+        /* What an example opens by itself begins to appear a moment after it is loaded. On a busy machine that moment came during the first look. */
+        await page.evaluate(() => new Promise(done => { requestAnimationFrame(() => { requestAnimationFrame(() => { setTimeout(done, 100); }); }); }));
         for (const theme of scene.themes ?? THEMES) {
           const found = await page.evaluate(
             async mode => {

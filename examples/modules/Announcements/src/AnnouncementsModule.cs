@@ -84,7 +84,7 @@ public sealed class AnnouncementsModule : LozemaModule
             """)
         {
             Scripts = ["search.js"],
-            Styles = ["announcements.css", "kit/@lozema/bridge/grid.css", "kit/@lozema/core/simple-table.css"],
+            Styles = ["announcements.css", "kit/@lozema/bridge/grid.css", "kit/@lozema/core/simple-table.css", "kit/@lozema/core/filter-set.css", "kit/@lozema/core/messages.css", "kit/@lozema/core/record-marks.css"],
         });
     }
 
@@ -96,8 +96,14 @@ public sealed class AnnouncementsModule : LozemaModule
         var column = asked.Sort switch { "title" => "title COLLATE \"und-x-icu\"", "writer" => "created_by COLLATE \"und-x-icu\"", _ => "created_date" };
         var size = Math.Clamp(asked.PageSize, 1, MostRows);
         // Somebody who writes احمد finds أحمد too, and % and _ are letters like any other.
-        var where = $"strpos({Plain("title || ' ' || text")}, {Plain("@search")}) > 0";
-        var values = new { search = asked.Search?.Trim() ?? "", size, skip = (Math.Max(asked.Page, 1) - 1L) * size };
+        // The page shows the date in UTC, so the period means the same days.
+        var where = $"""
+            strpos({Plain("title || ' ' || text")}, {Plain("@search")}) > 0
+            AND (@isPinned::boolean IS NULL OR is_pinned = @isPinned::boolean)
+            AND (@from::date IS NULL OR (created_date AT TIME ZONE 'UTC')::date >= @from::date)
+            AND (@to::date IS NULL OR (created_date AT TIME ZONE 'UTC')::date <= @to::date)
+            """;
+        var values = new { search = asked.Search?.Trim() ?? "", asked.IsPinned, from = Day(asked.From), to = Day(asked.To), size, skip = (Math.Max(asked.Page, 1) - 1L) * size };
         var total = await context.Database.QueryAsync<Counted>($"SELECT count(*) AS total FROM announcements WHERE {where}", values, cancellationToken);
         var rows = await context.Database.QueryAsync<Announcement>($"SELECT * FROM announcements WHERE {where} ORDER BY {column} {(asked.IsDown ? "DESC" : "ASC")}, announcement_id DESC LIMIT @size OFFSET @skip", values, cancellationToken);
         return new
@@ -106,6 +112,7 @@ public sealed class AnnouncementsModule : LozemaModule
             rows = rows.Select(one => new { id = one.AnnouncementId, one.Title, one.Text, one.IsPinned, one.CreatedBy, createdOn = one.CreatedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) }),
         };
 
+        static string? Day(DateOnly? day) => day?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         static string Plain(string text) => $"translate(lower({text}), 'أإآىة', 'ااايه')";
     }
 
@@ -167,7 +174,7 @@ public sealed class AnnouncementsModule : LozemaModule
 
     private sealed record Form(string? Id, string? Title, string? Text, bool Pinned);
     private sealed record Chosen(int Id);
-    private sealed record Question(string? Search, string? Sort, bool IsDown, int Page = 1, int PageSize = 25);
+    private sealed record Question(string? Search, string? Sort, bool IsDown, bool? IsPinned, DateOnly? From, DateOnly? To, int Page = 1, int PageSize = 25);
     private sealed record Counted(long Total);
     private sealed record Announcement(int AnnouncementId, string Title, string Text, bool IsPinned, DateTime CreatedDate, string CreatedBy);
 }

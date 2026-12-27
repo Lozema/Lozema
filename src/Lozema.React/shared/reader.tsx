@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
 import { defaultLanguage, type Reader, type Weekday } from '@lozema/core';
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from 'react';
+import type { CalendarProps } from '../dates/Calendar';
 import { texts, type Texts } from './texts';
 
 /** How dates and times are shown and chosen. What is stored does not change. */
@@ -19,6 +20,8 @@ export interface DateSettings {
   chartsLtr?: boolean | undefined;
   /** The present moment, for a clock that is not that of the device. */
   now?: string | undefined;
+  /** Opens in every date field in place of `Calendar`, such as `HijriCalendar` from `@lozema/react/work-calendar`. */
+  calendar?: ComponentType<CalendarProps> | undefined;
 }
 interface Settings {
   reader: Reader;

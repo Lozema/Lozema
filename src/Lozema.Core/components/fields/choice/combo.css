@@ -100,6 +100,11 @@ select.lz-input option {
   padding: var(--lozema-space-2) var(--lozema-space-3);
   color: var(--lozema-text-muted);
 }
+/* The name of a group is its label too, so it is written once and read once. */
+.lz-pop-list [role="group"]::before {
+  display: block;
+  content: attr(aria-label);
+}
 .lz-option {
   color: var(--lozema-text-field);
   scroll-margin-block: var(--lozema-space-1);

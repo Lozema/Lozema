@@ -2,7 +2,7 @@
 
 A script of a module can use the React components and the data grid of the application. It brings no copy of its own: the application answers in a folder `kit` that seems to stand beside the script. So a page with a list, a search and a form costs a module a few kilobytes, looks like the rest, and follows the theme, the language and the direction.
 
-The module [Announcements](../../examples/modules/Announcements/README.md) shows all of it: [search.js](../../examples/modules/Announcements/src/web/search.js) has a list with search, sorting and pages, and a form, and `AllAsync` and `FindAllAsync` in [AnnouncementsModule.cs](../../examples/modules/Announcements/src/AnnouncementsModule.cs) are its page and its search on the server.
+The module [Announcements](../../examples/modules/Announcements/README.md) shows all of it: [search.js](../../examples/modules/Announcements/src/web/search.js) has a list with search, filters, sorting and pages, and a form, and `AllAsync` and `FindAllAsync` in [AnnouncementsModule.cs](../../examples/modules/Announcements/src/AnnouncementsModule.cs) are its page and its search on the server.
 
 First ask whether a page needs React at all. A page that shows records and one form needs no script, see [the guide](guide.md). Use this for lists that people search and sort, for forms whose fields depend on each other, and for pages that change without being opened again.
 
@@ -51,7 +51,7 @@ A script in a folder of `web/` still writes `kit` beside itself: in `web/pages/t
 
 The colors, the fonts and the styles of `@lozema/react.js` are on every page already. A package of a module must not have a folder `web/kit` of its own.
 
-`diagram`, `document-viewer`, `file-manager`, `formula`, `special-charts`, `business-charts`, `chart-frame`, `microcharts`, `work-tree`, `tree-rules`, `rich-text-pictures`, `notice-list` and `tour` are not in the folder, because few modules need them and it has a limit of size. A module that does builds them from the package into its own script. The frame of the application stands around every module, so an `AppShell` from this folder shows its notices without groups and buttons.
+`diagram`, `document-viewer`, `file-manager`, `formula`, `special-charts`, `business-charts`, `chart-frame`, `microcharts`, `work-tree`, `tree-rules`, `rich-text-pictures`, `notice-list`, `timeline`, `quick-view`, `color-picker`, `work-calendar`, `money`, `page-parts` and `tour` are not in the folder, because few modules need them and it has a limit of size. A module that does builds them from the package into its own script. The frame of the application stands around every module, so an `AppShell` from this folder shows its notices without groups and buttons.
 
 ## A list
 
@@ -68,7 +68,7 @@ Neither searches, sorts or divides the rows into pages itself, because only the 
 const [asked, setAsked] = useState({ search: '', sort: { column: 'title', isDown: false }, page: 1, pageSize: 25 });
 ```
 
-`FilterBar` changes `search`, `onSort` of the grid changes `sort`, and `Pager` changes `page` and `pageSize`. The action answers with the rows of this page and the number of all. On the server, take the name of a column from a fixed list and never from the request, and put `LIMIT` on every query.
+`FilterBar` changes `search`, or `FilterSet` from `@lozema/react/filter-set.js` when people choose their filters themselves, `onSort` of the grid changes `sort`, and `Pager` changes `page` and `pageSize`. The action answers with the rows of this page and the number of all. On the server, take the name of a column from a fixed list and never from the request, and put `LIMIT` on every query.
 
 ## With TypeScript and JSX
 
@@ -137,10 +137,11 @@ Run `node build.mjs` before `lozema-module pack`. Keep the source outside `src/w
 
 ## In a closed frame
 
-Everything on this page also works in a module that the server does not trust. Four things differ, because such a page stands in a frame without an origin, which is as high as its content:
+Everything on this page also works in a module that the server does not trust. Five things differ, because such a page stands in a frame without an origin, which is as high as its content:
 
 - `call` works. `fetch` and every other request do not, also not to this server.
 - **Put a form in the page, not in a dialog.** A dialog, a menu or a list of choices cannot leave the frame, so on a short page it is cut off. The example shows the form in the place of the list for that reason.
+- **Give a page with filters a least height.** The panel of a filter cannot leave the frame either. The example gives its list `min-block-size: 32rem`, so there is room below a short list too.
 - Leave `height` of `RecordGrid` empty. The frame then grows with the rows, and the page scrolls and not the frame.
 - `localStorage` and cookies are not there. Keep what somebody chose with `context.Settings` on the server.
 

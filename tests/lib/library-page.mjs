@@ -50,9 +50,9 @@ export async function pageFaults(page, lang, exists) {
   return [...faults, ...links.filter(address => !exists(decodeURI(address))).map(address => `the link ${address} is dead`)];
 }
 
-/** Components that an application can import and that no page of the library covers. */
+/** Components that an application can import and that no page of the library covers. A page can explain a second one, named in `also`, that differs in one setting only. */
 export const withoutPage = (components, pages) => {
-  const covered = new Set(pages.flatMap(one => [one.name, ...one.covers]));
+  const covered = new Set(pages.flatMap(one => [one.name, ...one.covers, ...one.also ?? []]));
   return Object.keys(components).filter(name => !covered.has(name));
 };
 

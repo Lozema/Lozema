@@ -30,9 +30,10 @@ async function capture(root, sabotage = '', themes = THEMES) {
     let said = [];
     page.on('pageerror', error => said.push(error.message));
     page.on('requestfailed', request => said.push(`${request.url()}: ${request.failure()?.errorText}`));
+    /* What is out of sight is drawn too: its height is a guess until then, and the picture of a long list would sometimes be taken with the guess. */
     for (const scene of scenes(root)) for (const { lang, dir } of LANGUAGES) {
       said = [];
-      server.pages.set(`/${scene.name}-${lang}`, `<!doctype html><html lang="${lang}" dir="${dir}">${lettersFirst(scene.html(lang))}<style>${sabotage}</style></html>`);
+      server.pages.set(`/${scene.name}-${lang}`, `<!doctype html><html lang="${lang}" dir="${dir}">${lettersFirst(scene.html(lang))}<style>* { content-visibility: visible !important; } ${sabotage}</style></html>`);
       await page.goto(`${server.url}/${scene.name}-${lang}`);
       if (lettersFirst(scene.html(lang)) !== scene.html(lang)) await page.waitForSelector('html[data-drawn]').catch(error => { throw new Error(`${scene.name} in ${lang}, ${size.name}, of ${root} was not drawn. ${said.join(' ') || 'The page reported no error.'}`, { cause: error }); });
       /* A native select may keep the text it drew before its font arrived. It is laid out once more. */

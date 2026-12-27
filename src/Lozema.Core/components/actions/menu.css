@@ -67,7 +67,8 @@
   border: 0;
   background: var(--lozema-border-menu);
 }
-.lz-menu-title {
+.lz-menu-title,
+.lz-pop-list [role="group"]::before {
   padding: var(--lozema-space-1-5) var(--lozema-space-3) 2px;
   color: var(--lozema-text-muted);
   font-size: var(--lozema-caption-size);

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 /* These measure how long something takes. */
-const TIMED = ['grid', 'microcharts', 'scatter', 'work-tree'].map(name => `tests/browser/${name}.test.ts`);
+const TIMED = ['grid', 'microcharts', 'scatter', 'timeline', 'work-tree'].map(name => `tests/browser/${name}.test.ts`);
 const EDITOR = 'tests/browser/theme-editor.test.ts';
 const components = { testTimeout: process.env.LZ_BROWSER ? 180_000 : 60_000, hookTimeout: 60_000, expect: { poll: { timeout: process.env.LZ_BROWSER ? 15_000 : 5000 } } };
 const SPEED = 'tests/app/speed.test.ts';

@@ -96,6 +96,12 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/work-dialog` | A dialog that people move, resize and fill the screen with | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | Draft, locked, flagged, favorite and the states of your module, the same in every place | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | Charts for reports: columns and lines with two axes and goals, a waterfall, values against their targets, and points and bubbles | `@lozema/core/charts.css`, `@lozema/core/business-charts.css` |
+| `@lozema/react/page-parts` | `Carousel`: items of any kind in one row, one to four by width, `WaitDialog`: a dialog for a long step with cancel, and `FigureTag`: a figure in a badge that opens its details | `@lozema/core/page-parts.css` |
+| `@lozema/react/money` | `MoneyText`: an amount with its currency, in a column with the points of all currencies in one line, `MoneyTotals`: one sum for each currency, and `moneyElement` for the cell of a grid | `@lozema/core/money.css` |
+| `@lozema/react/work-calendar` | `WorkCalendar`: a whole week, special days with their meaning and Hijri months, `HijriCalendar` for every date field, and `ClockInput`: a time to the second with a button for now | `@lozema/core/work-calendar.css` |
+| `@lozema/react/color-picker` | `ColorPicker`: any color by pointer, keyboard or as a text, with contrast and the colors of the theme | `@lozema/core/color-picker.css` |
+| `@lozema/react/quick-view` | `QuickView`: a record in short beside its link, with buttons and related records | `@lozema/core/content.css`, `@lozema/core/quick-view.css` |
+| `@lozema/react/timeline` | `Timeline`: a long history with search, kinds and period, or steps beside each other | `@lozema/core/content.css`, `@lozema/core/filter-set.css`, `@lozema/core/timeline.css` |
 | `@lozema/react/notice-list` | `NoticeList`: notices in groups, the important ones first, with buttons that decide without leaving the page | `@lozema/core/notice-list.css` |
 | `@lozema/react/work-tree` | `WorkTree`: a hierarchy whose nodes are moved and chosen, up to thousands | `@lozema/core/advanced-data.css`, `@lozema/core/work-tree.css` |
 | `@lozema/react/microcharts` | `MicroBullet`, `MicroDelta`, `MicroShare`, `MicroSteps`: charts of one line for the cell of a table | `@lozema/core/microcharts.css` |

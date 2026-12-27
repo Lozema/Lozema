@@ -41,6 +41,12 @@ import * as Frames from '@lozema/react/chart-frame';
 import * as Micro from '@lozema/react/microcharts';
 import * as Trees from '@lozema/react/work-tree';
 import * as Notices from '@lozema/react/notice-list';
+import * as Times from '@lozema/react/timeline';
+import * as Quick from '@lozema/react/quick-view';
+import * as Colors from '@lozema/react/color-picker';
+import * as Cal from '@lozema/react/work-calendar';
+import * as Money from '@lozema/react/money';
+import * as Parts from '@lozema/react/page-parts';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -957,6 +963,25 @@ export const MultiSelectAll: Sample = ({ t }) => {
   return <L.Field label={t('الفئات', 'Categories')}><L.MultiSelect all items={items} value={chosen} onChange={setChosen} /></L.Field>;
 };
 
+export const ComboboxGroups: Sample = ({ t }) => {
+  const [city, setCity] = useState<string | null>('jeddah');
+  const [saudi, egypt] = [t('السعودية', 'Saudi Arabia'), t('مصر', 'Egypt')];
+  const items = [{ value: 'riyadh', text: t('الرياض', 'Riyadh'), group: saudi }, { value: 'cairo', text: t('القاهرة', 'Cairo'), group: egypt }, { value: 'jeddah', text: t('جدة', 'Jeddah'), group: saudi }, { value: 'alexandria', text: t('الإسكندرية', 'Alexandria'), group: egypt }];
+  return <L.Field label={t('المدينة', 'City')}><L.Combobox items={items} value={city} onChange={setCity} /></L.Field>;
+};
+
+export const MultiSelectGroups: Sample = ({ t }) => {
+  const [chosen, setChosen] = useState<string[]>(['desks']);
+  const [office, home] = [t('المكتب', 'Office'), t('المنزل', 'Home')];
+  const items = [{ value: 'desks', text: t('مكاتب', 'Desks'), group: office }, { value: 'chairs', text: t('كراسي', 'Chairs'), group: office }, { value: 'carpets', text: t('سجاد', 'Carpets'), group: home }, { value: 'couches', text: t('كنب', 'Couches'), group: home }];
+  return <L.Field label={t('الفئات', 'Categories')}><L.MultiSelect all items={items} value={chosen} onChange={setChosen} /></L.Field>;
+};
+
+export const ItemListGroups: Sample = ({ t }) => {
+  const [today, before] = [t('اليوم', 'Today'), t('أمس', 'Yesterday')];
+  return <Content.ItemList label={t('آخر الطلبات', 'Latest orders')} items={[{ id: '1', title: t('الطلب 11077', 'Order 11077'), href: '#11077', group: today }, { id: '2', title: t('الطلب 11076', 'Order 11076'), href: '#11076', group: today }, { id: '3', title: t('الطلب 11075', 'Order 11075'), href: '#11075', group: before }]} />;
+};
+
 export const CalendarWeeks: Sample = ({ t }) => {
   const [day, setDay] = useState<string | null>('2026-12-22');
   return <L.LozemaProvider language={t('ar', 'en') as 'ar' | 'en'} dates={{ weekNumbers: true, weekStart: 1, now: '2026-12-22T09:00:00Z' }}><L.Calendar value={day} onChange={setDay} /></L.LozemaProvider>;
@@ -1521,6 +1546,172 @@ export const NoticesPlain = (({ t }) => (
 export const NoticesEmpty = (({ t }) => (
   <section className="lz-notices" aria-label={t('الإشعارات', 'Notices')}><Notices.NoticeList notices={[]} empty={t('لا شيء ينتظرك.', 'Nothing waits for you.')} /></section>
 )) satisfies Sample;
+
+/* ---------- timeline ---------- */
+export const TimelineBeside: Sample = ({ t }) => (
+  <Times.Timeline
+    label={t('خطوات الطلب 11077', 'Steps of order 11077')} layout="horizontal"
+    entries={[
+      { id: '1', time: '2026-12-18T08:10:00Z', icon: 'cart', text: t('وصل الطلب', 'The order came in') },
+      { id: '2', time: '2026-12-18T09:00:00Z', icon: 'check', text: t('تأكد الدفع', 'The payment was confirmed') },
+      { id: '3', time: '2026-12-19T12:30:00Z', icon: 'box', text: t('جُهّز في المخزن', 'Packed in the warehouse'), detail: <p className="lz-muted">{t('3 طرود', '3 parcels')}</p> },
+      { id: '4', time: '2026-12-20T07:45:00Z', icon: 'mail', text: t('أُرسل رقم التتبع', 'The tracking number was sent') },
+      { id: '5', time: '2026-12-21T10:20:00Z', icon: 'refresh', text: t('وصل إلى مركز التوزيع', 'Reached the distribution center') },
+      { id: '6', time: '2026-12-22T09:15:00Z', icon: 'check', text: t('تسلّمه العميل', 'The customer received it') },
+    ]}
+  />
+);
+
+export const TimelineMonth: Sample = ({ t }) => (
+  <Times.Timeline
+    label={t('سجل العقد', 'History of the contract')} groupBy="month"
+    entries={[
+      { id: '3', time: '2026-12-02T09:00:00Z', actor: t('سارة أحمد', 'Sara Ahmed'), text: t('جددت سارة أحمد العقد', 'Sara Ahmed renewed the contract') },
+      { id: '2', time: '2026-11-20T09:00:00Z', icon: 'mail', text: t('أُرسل تذكير بالتجديد', 'A reminder to renew was sent') },
+      { id: '1', time: '2026-11-03T09:00:00Z', actor: t('محمد علي', 'Mohamed Ali'), text: t('أرفق محمد علي نسخة موقعة', 'Mohamed Ali attached a signed copy') },
+    ]}
+  />
+);
+
+export const TimelineKinds: Sample = ({ t }) => (
+  <Times.Timeline
+    label={t('سجل الطلب 11077', 'History of order 11077')} groupBy="kind" kinds={[{ id: 'state', text: t('الحالة', 'State'), icon: 'refresh' }, { id: 'mail', text: t('الرسائل', 'Messages'), icon: 'mail' }]}
+    entries={[
+      { id: '3', kind: 'mail', time: '2026-12-22T09:21:00Z', text: t('أُرسلت رسالة الشحن', 'The message about the shipping was sent') },
+      { id: '2', kind: 'state', time: '2026-12-22T09:20:00Z', text: t('شُحن الطلب', 'The order was shipped') },
+      { id: '1', kind: 'state', time: '2026-12-20T07:42:00Z', text: t('أُنشئ الطلب', 'The order was made') },
+    ]}
+  />
+);
+
+export const TimelineOneList: Sample = ({ t }) => {
+  const [count, setCount] = useState(3);
+  const entries = Array.from({ length: count }, (_, at) => ({ id: String(at), time: new Date(Date.UTC(2026, 11, 22, 9) - at * 5_400_000).toISOString(), text: t(`وصلت قراءة رقم ${40 - at}`, `Reading ${40 - at} arrived`) }));
+  return <Times.Timeline label={t('قراءات الميزان', 'Readings of the scale')} groupBy="none" total={40} entries={entries} onMore={count < 40 ? () => setCount(count + 3) : undefined} />;
+};
+
+export const TimelineLoading: Sample = ({ t }) => <Times.Timeline loading label={t('سجل الطلب 11077', 'History of order 11077')} entries={[]} />;
+
+export const TimelineFailed: Sample = ({ t }) => <Times.Timeline label={t('سجل الطلب 11077', 'History of order 11077')} entries={[]} onRetry={nothing} />;
+
+export const TimelineEmpty: Sample = ({ t }) => <Times.Timeline label={t('سجل الطلب 11078', 'History of order 11078')} entries={[]} />;
+
+/* ---------- quick view ---------- */
+export const QuickSlow: Sample = ({ t }) => <div><Quick.QuickView record="11077" href="#order" load={unanswered}>{t('الطلب 11077', 'Order 11077')}</Quick.QuickView></div>;
+
+export const QuickFail: Sample = ({ t }) => <div><Quick.QuickView record="11077" href="#order" load={() => Promise.reject(new TypeError('Failed to fetch'))}>{t('الطلب 11077', 'Order 11077')}</Quick.QuickView></div>;
+
+export const QuickRefused: Sample = ({ t }) => (
+  <div>
+    <Quick.QuickView
+      record="11077" href="#order" onAct={() => Promise.reject(new Error(t('ليس لديك صلاحية الموافقة.', 'You do not have the right to approve.')))}
+      load={() => Promise.resolve({ title: t('الطلب 11077', 'Order 11077'), groups: [{ facts: [{ label: t('المبلغ', 'Amount'), value: t('1,250.00 ر.س', '1,250.00 SAR') }] }], actions: [{ id: 'approve:11077', text: t('موافقة', 'Approve'), variant: 'main' }] })}
+    >{t('الطلب 11077', 'Order 11077')}</Quick.QuickView>
+  </div>
+);
+
+/* ---------- color panel ---------- */
+export const ColorOfTheme: Sample = ({ t }) => {
+  const [color, setColor] = useState('var(--lozema-accent)');
+  return <Colors.ColorPicker value={color} onChange={setColor} tokens={[{ name: 'accent', text: t('اللون الأساسي', 'Main color') }, { name: 'danger-text', text: t('الخطأ', 'Danger') }]} against={{ value: 'var(--lozema-bg-surface)', text: t('خلفية البطاقة', 'the card') }} />;
+};
+
+export const ColorOpaque: Sample = ({ t }) => {
+  const [color, setColor] = useState('#ffda6a');
+  return <Colors.ColorPicker value={color} onChange={setColor} presets={[{ value: '#138296', text: t('أزرق مخضر', 'Teal') }, { value: '#ffda6a', text: t('أصفر', 'Yellow') }]} against={{ value: '#ffffff', text: t('الأبيض', 'white') }} />;
+};
+
+export const ColorFromField: Sample = ({ t }) => {
+  const [color, setColor] = useState<string | null>('#138296');
+  return <L.Field label={t('لون العلامة التجارية', 'Color of the brand')}><Advanced.ColorInput value={color} onChange={setColor} picker={Colors.anyColor()} /></L.Field>;
+};
+
+/* ---------- work calendar ---------- */
+export const CalendarOfWeeks: Sample = () => {
+  const [week, setWeek] = useState({ from: '2026-12-20', to: '2026-12-26' });
+  return <Cal.WorkCalendar pick="week" value={week.from} onChange={(from, to) => setWeek({ from, to })} />;
+};
+
+export const CalendarWithHijri: Sample = ({ t }) => {
+  const [day, setDay] = useState('2026-12-22');
+  return <L.LozemaProvider language={t('ar', 'en') as 'ar' | 'en'} dates={{ hijri: true, weekNumbers: true, now: '2026-12-22T09:00:00Z' }}><Cal.WorkCalendar value={day} onChange={setDay} /></L.LozemaProvider>;
+};
+
+export const CalendarInHijri: Sample = ({ t }) => {
+  const [day, setDay] = useState('2026-12-22');
+  return <Cal.WorkCalendar calendar="hijri" value={day} onChange={setDay} kinds={[{ id: 'white', text: t('الأيام البيض', 'White days') }]} marks={[{ from: '2026-12-22', to: '2026-12-24', kind: 'white', text: t('الأيام البيض', 'White days') }]} />;
+};
+
+export const CalendarOfTwo: Sample = ({ t }) => {
+  const [day, setDay] = useState('2026-12-22');
+  return <Cal.WorkCalendar twoMonths value={day} onChange={setDay} min="2026-12-06" closed={date => (new Date(date).getUTCDay() === 5 ? t('المخزن مغلق يوم الجمعة', 'The warehouse is closed on Fridays') : false)} />;
+};
+
+export const CalendarInField: Sample = ({ t }) => {
+  const [day, setDay] = useState<string | null>('2026-12-22');
+  return <L.LozemaProvider language={t('ar', 'en') as 'ar' | 'en'} dates={{ calendar: Cal.HijriCalendar, now: '2026-12-22T09:00:00Z' }}><L.Field label={t('تاريخ العقد', 'Date of the contract')}><L.DatePicker value={day} onChange={setDay} /></L.Field></L.LozemaProvider>;
+};
+
+export const ClockPlain: Sample = ({ t }) => {
+  const [time, setTime] = useState<string | null>('08:15');
+  return <L.Field label={t('وقت الوصول', 'Time of arrival')}><Cal.ClockInput value={time} onChange={setTime} /></L.Field>;
+};
+
+/* ---------- amounts ---------- */
+export const MoneyAlone: Sample = ({ t }) => <p>{t('المستحق', 'Due')}: <Money.MoneyText amount={18_250.5} currency="EGP" /></p>;
+
+export const MoneyUnknown: Sample = ({ t }) => <p>{t('المستحق', 'Due')}: <Money.MoneyText amount={null} currency="KWD" /></p>;
+
+export const MoneyInTable: Sample = ({ t }) => {
+  const orders = [{ id: '1042', amount: 18_250.5, currency: 'EGP' }, { id: '1043', amount: 412.375, currency: 'KWD' }, { id: '1044', amount: 96_000, currency: 'JPY' }, { id: '1046', amount: 1_749.5, currency: 'EGP' }];
+  const written = (order: (typeof orders)[number]) => <Money.MoneyText {...order} digits={6} />;
+  return (
+    <Tables.SimpleTable
+      label={t('طلبات الشراء', 'Purchase orders')} rows={orders} rowId={order => order.id} rowName={order => order.id} view="table"
+      columns={[{ id: 'id', title: t('الرقم', 'Number'), cell: order => order.id }, { id: 'amount', title: t('المبلغ', 'Amount'), number: true, cell: written }]}
+      totals={{ label: t('مجموع هذه الصفحة', 'Total of this page'), cells: { amount: <Money.MoneyTotals amounts={orders} digits={6} /> } }}
+    />
+  );
+};
+
+/* ---------- parts for pages ---------- */
+export const CarouselOne: Sample = ({ t }) => (
+  <Parts.Carousel most={1} label={t('آراء العملاء', 'What customers say')} items={[t('وصل الطلب قبل موعده.', 'The order came early.'), t('التغليف ممتاز.', 'The packing is excellent.'), t('سنطلب مرة أخرى.', 'We will order again.')].map((text, place) => ({ id: String(place), content: <Content.Card title={t('عميل', 'Customer')}>{text}</Content.Card> }))} />
+);
+
+export const CarouselMost: Sample = ({ t }) => {
+  const branches = [t('الرياض', 'Riyadh'), t('جدة', 'Jeddah'), t('القاهرة', 'Cairo'), t('الكويت', 'Kuwait')].map(name => ({ id: name, content: <Content.Card title={name}>{t('فرع ومخزن', 'Branch and warehouse')}</Content.Card> }));
+  return <><Parts.Carousel most={2} label={t('الفروع، اثنان معًا', 'Branches, two at a time')} items={branches} /><Parts.Carousel most={3} label={t('الفروع، ثلاثة معًا', 'Branches, three at a time')} items={branches} /></>;
+};
+
+export const CarouselFew: Sample = ({ t }) => (
+  <Parts.Carousel label={t('الفروع', 'Branches')} items={[{ id: 'one', content: <Content.Card title={t('الرياض', 'Riyadh')}>{t('المخزن الرئيسي', 'The main warehouse')}</Content.Card> }]} />
+);
+
+export const WaitUnknown: Sample = ({ t }) => {
+  const [isOpen, setOpen] = useState(false);
+  return <><L.Button onClick={() => setOpen(true)}>{t('ترحيل القيد', 'Post the entry')}</L.Button><Parts.WaitDialog open={isOpen} delay={0} title={t('ترحيل القيد', 'Posting the entry')} step={t('يُراجع الأرصدة', 'Checking the balances')}>{t('لا تغلق الصفحة.', 'Do not close the page.')}</Parts.WaitDialog></>;
+};
+
+export const WaitStopping: Sample = ({ t }) => {
+  const [isOpen, setOpen] = useState(false);
+  return <><L.Button onClick={() => setOpen(true)}>{t('إرسال الفواتير', 'Send the invoices')}</L.Button><Parts.WaitDialog open={isOpen} delay={0} title={t('إرسال الفواتير', 'Sending the invoices')} step={t('الفاتورة 40 من 80', 'Invoice 40 of 80')} value={40} max={80} onCancel={() => new Promise(() => {})} /></>;
+};
+
+export const WaitNotStopped: Sample = ({ t }) => {
+  const [isOpen, setOpen] = useState(false);
+  return <><L.Button onClick={() => setOpen(true)}>{t('إرسال الفواتير', 'Send the invoices')}</L.Button><Parts.WaitDialog open={isOpen} delay={0} title={t('إرسال الفواتير', 'Sending the invoices')} value={79} max={80} onCancel={async () => { throw new Error(t('أُرسلت الفواتير كلها تقريبًا، ولا يمكن الإيقاف الآن.', 'Almost all invoices are sent, so it can no longer be stopped.')); }} /></>;
+};
+
+export const FigureTones: Sample = ({ t }) => (
+  <div className="lib-row">
+    <Parts.FigureTag label={t('الكل', 'All')} value={128}>{t('كل الطلبات المفتوحة.', 'All open orders.')}</Parts.FigureTag>
+    <Parts.FigureTag label={t('جديدة', 'New')} value={12} tone="info">{t('وصلت اليوم.', 'They came today.')}</Parts.FigureTag>
+    <Parts.FigureTag label={t('مدفوعة', 'Paid')} value={96} tone="success">{t('دُفعت كاملة.', 'Paid in full.')}</Parts.FigureTag>
+    <Parts.FigureTag label={t('تنتظر', 'Waiting')} value={17} tone="warning">{t('تنتظر الموافقة.', 'They wait for approval.')}</Parts.FigureTag>
+    <Parts.FigureTag label={t('المستحق', 'Due')} value={t('1,250.00 ر.س', '1,250.00 SAR')} tone="danger">{t('فاتورتان.', 'Two invoices.')}</Parts.FigureTag>
+  </div>
+);
 
 /* ---------- marks on records ---------- */
 export const MarksQuiet: Sample = ({ t }) => (

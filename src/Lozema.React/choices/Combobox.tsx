@@ -18,6 +18,8 @@ export interface ComboItem {
   other?: string | undefined;
   also?: string | undefined;
   disabled?: boolean | undefined;
+  /** Items with the same group stand together under its name. */
+  group?: string | undefined;
 }
 interface ComboCommon {
   /** The whole list. It is searched here, in Arabic and Latin letters. */
@@ -54,23 +56,26 @@ export interface MultiSelectProps extends ComboCommon {
 const TYPING_MS = 250;
 /** More than this cannot be read. The list asks for another word instead. */
 const MOST = 100;
+/** Draws the items of each group together, in the order in which the groups first appear. `wrap` puts its name around what has one. */
+const inGroups = <Item extends { group?: string | undefined }, Drawn>(items: readonly Item[], draw: (item: Item, index: number) => Drawn, wrap: (group: string, members: Drawn[]) => Drawn | Drawn[]): (Drawn | Drawn[])[] =>
+  [...new Set(items.map(item => item.group))].map(group => {
+    const members = items.flatMap((item, index) => (item.group === group ? [draw(item, index)] : []));
+    return group ? wrap(group, members) : members;
+  });
+/** The keys go through the list as it is seen, so what stands together there does so here. */
+const groupsOf = (items: readonly ComboItem[]) => inGroups(items, item => item, (_, members) => members).flat();
 /** The line that chooses everything. No item of a page has this value. */
 const ALL = '\0all';
-type Found = { query: string; items: readonly ComboItem[] } | { query: string; failed: true };
+/** Without `items` the service failed. */
+type Found = { query: string; items?: readonly ComboItem[] };
 
-const findable = new WeakMap<ComboItem, { item: ComboItem; title: string; other?: string; detail?: string; also?: string }>();
-const toFindable = (item: ComboItem) => {
-  let entry = findable.get(item);
-  if (!entry) {
-    const { text: title, other, detail, also } = item;
-    entry = { item, title, ...(other ? { other } : {}), ...(detail ? { detail } : {}), ...(also ? { also } : {}) };
-    findable.set(item, entry);
-  }
-  return entry;
-};
+/* What an item leaves out may be there as `undefined`, which the search passes over. */
+const toFindable = (item: ComboItem) => ({ ...item, item, title: item.text }) as { item: ComboItem; title: string };
 
-/** What the list shows for a query: from the given items or from the service. */
+/** What the list shows for a query, from the given items or from the service, and what it says while there is nothing to show. */
 const useFound = ({ items, load, minLength = 0 }: ComboCommon, query: string, isOpen: boolean) => {
+  const reader = useReader();
+  const texts = useTexts();
   const [found, setFound] = useState<Found | null>(null);
   const tooShort = !items && query.length < minLength;
   const ask = useEffectEvent((signal: AbortSignal) => load?.(query, signal));
@@ -84,7 +89,7 @@ const useFound = ({ items, load, minLength = 0 }: ComboCommon, query: string, is
           const answer = await ask(control.signal);
           if (answer && !control.signal.aborted) setFound({ query, items: answer });
         } catch {
-          if (!control.signal.aborted) setFound({ query, failed: true });
+          if (!control.signal.aborted) setFound({ query });
         }
       },
       query ? TYPING_MS : 0,
@@ -95,10 +100,9 @@ const useFound = ({ items, load, minLength = 0 }: ComboCommon, query: string, is
     };
   }, [isOpen, usesService, tooShort, query]);
   const local = useMemo(() => (items && query ? search(items.map(toFindable), query).map(entry => entry.item) : (items ?? [])), [items, query]);
-  if (items) return { hits: local, state: 'ready' as const };
-  if (tooShort) return { hits: [], state: 'short' as const };
-  if (found?.query !== query) return { hits: [], state: 'loading' as const };
-  return 'failed' in found ? { hits: [], state: 'failed' as const } : { hits: found.items, state: 'ready' as const };
+  if (items) return { all: local, wait: null };
+  const answer = !tooShort && found?.query === query ? found.items ?? texts.loadFailed : tooShort ? withNumbers(reader, texts.typeMore, minLength) : texts.loading;
+  return typeof answer === 'string' ? { all: [], wait: answer } : { all: answer, wait: null };
 };
 
 interface ListProps {
@@ -134,7 +138,7 @@ export function OptionList({ id, label, hits, query, active, chosen, multiple, m
       {hits.length ? (
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the browser's own list cannot search or mark letters
         <div role="listbox" id={id} aria-labelledby={label} aria-multiselectable={multiple || undefined}>
-          {hits.map((item, index) => {
+          {inGroups(hits, (item, index) => {
             const isChosen = chosen.includes(item.value);
             return (
               // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus, jsx-a11y/prefer-tag-over-role -- the keys are handled in the field
@@ -148,7 +152,10 @@ export function OptionList({ id, label, hits, query, active, chosen, multiple, m
                 ) : null}
               </div>
             );
-          })}
+          }, (group, members) => (
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a list of options takes no fieldset. The style sheet shows the name
+            <div key={group} role="group" aria-label={group}>{members}</div>
+          ))}
         </div>
       ) : null}
       {message ? <p>{message}</p> : null}
@@ -182,20 +189,20 @@ function ComboBase({ chosen, text, multiple = false, tags, onChoose, onEmpty, on
   const [active, setActive] = useState(-1);
   const [isCreating, setCreating] = useState(false);
   const query = (typed ?? '').trim();
-  const { hits: all, state } = useFound(source, query, isOpen);
+  const { all, wait } = useFound(source, query, isOpen);
   const usable = onAll ? all.filter(item => !item.disabled) : [];
   const allLine: ComboItem[] = usable.length > 1 ? [{ value: ALL, text: texts.selectAll, detail: formatNumber(usable.length, reader) }] : [];
-  const hits = [...allLine, ...all.slice(0, MOST)];
+  const hits = [...allLine, ...groupsOf(all.slice(0, MOST))];
   const marked = allLine.length && usable.every(item => chosen.includes(item.value)) ? [ALL, ...chosen] : chosen;
   /* While typing, the best match is ready for Enter. */
   const current = active < 0 && query && !onType ? hits.findIndex(item => !item.disabled && item.value !== ALL) : Math.min(active, hits.length - 1);
   const count = (words: string, n: number) => withNumbers(reader, words, n);
-  const message = state === 'short' ? count(texts.typeMore, source.minLength ?? 0) : state === 'loading' ? texts.loading : state === 'failed' ? texts.loadFailed : !hits.length ? (onType ? null : texts.noResults) : all.length > MOST ? count(texts.firstOnly, MOST) : null;
+  const message = wait ?? (!hits.length ? (onType ? null : texts.noResults) : all.length > MOST ? count(texts.firstOnly, MOST) : null);
 
   const open = () => {
     if (isOpen || disabled) return;
     setOpen(true);
-    setActive(multiple ? -1 : all.findIndex(item => chosen.includes(item.value)));
+    setActive(multiple ? -1 : hits.findIndex(item => chosen.includes(item.value)));
   };
   const close = () => {
     setOpen(false);

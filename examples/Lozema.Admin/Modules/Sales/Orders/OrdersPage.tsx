@@ -11,7 +11,8 @@ import { inPage, pageData, reader, say, zone } from '../../Shared/page.tsx';
 import { ListColumnFilters, ListGroups, ListLook, ListQuery, ListViews, Waiting, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
-import { conditionFields, GROUPS, hasMore, orderFields, readFilters, tidied, USUAL_FILTERS, writeFilters, type Filters, type PageData } from './orders.ts';
+import { conditionFields, GROUPS, hasMore, orderFields, readFilters, tidied, USUAL_FILTERS, writeFilters, type Filters } from './orderList.ts';
+import type { PageData } from './orders.ts';
 import { OrdersGrid } from './OrdersGrid.tsx';
 
 interface Counts extends ServiceResponse { Counts: { Status: string; Orders: number }[]; All: number }

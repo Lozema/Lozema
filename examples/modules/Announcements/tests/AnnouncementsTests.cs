@@ -44,8 +44,16 @@ public sealed class AnnouncementsTests
         Assert.Equal("3: Zoo trip", await FindAsync(new { sort = "title", isDown = true, page = 2, pageSize = 2 }));
         Assert.Equal("1: أحمد ينضم إلينا", await FindAsync(new { search = " احمد " }));
         Assert.Equal("1: إجازة 50%", await FindAsync(new { search = "%" }));
+        // The filters above the list. A period without an end is open there.
+        await host.ActionAsync("save", new { title = "مثبت", text = "نص", pinned = true }, Writer);
+        Assert.Equal("1: مثبت", await FindAsync(new { isPinned = true }));
+        Assert.Equal("3: إجازة 50%", await FindAsync(new { isPinned = false, isDown = true, pageSize = 1 }));
+        var today = DateTime.UtcNow.Date;
+        Assert.Equal("4: مثبت", await FindAsync(new { from = $"{today.AddDays(-1):yyyy-MM-dd}", to = $"{today.AddDays(1):yyyy-MM-dd}", isDown = true, pageSize = 1 }));
+        Assert.Equal("4: مثبت", await FindAsync(new { from = $"{today.AddDays(-1):yyyy-MM-dd}", isDown = true, pageSize = 1 }));
+        Assert.Equal("0: ", await FindAsync(new { to = $"{today.AddDays(-2):yyyy-MM-dd}" }));
         // A name that is not a column of the list is never part of the command.
-        Assert.Equal("3: إجازة 50%", await FindAsync(new { sort = "title; DROP TABLE announcements", isDown = true, pageSize = 1 }));
+        Assert.Equal("4: مثبت", await FindAsync(new { sort = "title; DROP TABLE announcements", isDown = true, pageSize = 1 }));
         await Assert.ThrowsAsync<ModuleAccessException>(() => host.ActionAsync("find", new { }, Reader));
 
         async Task<string> FindAsync(object asked)

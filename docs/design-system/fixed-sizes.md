@@ -2,13 +2,13 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 417 sizes in 68 of 86 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 440 sizes in 74 of 92 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 
 A media or container query cannot read a token. 768 and 767 pixels part phone and tablet, 992 and 1200 are the steps of the layout grid.
 
-42 places. Sizes: 2.5rem, 6rem, 6.1rem, 15rem, 20rem, 26rem, 30rem, 32rem, 40rem, 600px, 640px, 760px, 767px, 767.98px, 768px, 991px, 992px, 1200px.
+45 places. Sizes: 2.5rem, 6rem, 6.1rem, 15rem, 20rem, 26rem, 30rem, 32rem, 40rem, 48rem, 64rem, 600px, 640px, 760px, 767px, 767.98px, 768px, 991px, 992px, 1200px.
 
 | Style sheet | What |
 | --- | --- |
@@ -31,6 +31,7 @@ A media or container query cannot read a token. 768 and 767 pixels part phone an
 | `Core/components/kanban/kanban.css` | `@media (max-width: 767px)` |
 | `Core/components/layout/columns.css` | `@media (min-width: 768px)`<br>`@media (min-width: 1200px)` |
 | `Core/components/overlays/dialog.css` | `@media (min-width: 768px)`<br>`@media (max-width: 767px)` |
+| `Core/components/page-parts/page-parts.css` | `@container (min-width: 32rem)`<br>`@container (min-width: 48rem)`<br>`@container (min-width: 64rem)` |
 | `Core/components/planning/planning.css` | `@container (max-width: 40rem)` |
 | `Core/components/rules/rules.css` | `@media (max-width: 767px)` |
 | `Core/components/shell/page-head.css` | `@media (min-width: 768px)` |
@@ -69,7 +70,7 @@ One pixel is the known way to hide words from the eye and keep them for a screen
 
 One to three pixels: a stripe at the edge, the sign inside a box, the distance of the focus ring, or the correction for a border. Usual borders use `--lozema-line`; these mean something, so a theme with wider borders must not change them.
 
-161 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
+171 places. Sizes: -3px, -2px, -1px, 1px, 2px, 3px.
 
 | Style sheet | What |
 | --- | --- |
@@ -92,6 +93,7 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/advanced-forms/advanced-forms.css` | `border: 2px solid var(--lozema-accent)`<br>`inline-size: 2px`<br>`margin-inline-start: -1px`<br>`box-shadow: inset 0 0 0 1px var(--lozema-text-muted)`<br>`border-block-start: 2px solid`<br>`border-inline-start: 3px solid var(--lozema-accent)` |
 | `Core/components/chart-frame/chart-frame.css` | `outline-offset: 2px` |
 | `Core/components/charts/charts.css` | `outline-offset: 2px`<br>`gap: 2px var(--lozema-space-2)`<br>`gap: 2px var(--lozema-space-3)` |
+| `Core/components/color-picker/color-picker.css` | `border: 2px solid var(--lozema-bg-surface)`<br>`outline: 1px solid var(--lozema-text-primary)`<br>`margin-block-start: calc((var(--lozema-space-3) - var(--lozema-space-5)) / 2 - 1px)`<br>`border: 2px solid var(--lozema-text-primary)` |
 | `Core/components/content/content.css` | `border-block-start: 3px solid var(--lozema-info-text)`<br>`border-block-start: 3px solid var(--lozema-success-text)`<br>`border-block-start: 3px solid var(--lozema-warning-text)`<br>`border-block-start: 3px solid var(--lozema-danger-text)`<br>`box-shadow: inset 0 0 0 1px var(--lozema-accent)`<br>`inset-block: calc(var(--lozema-space-8) + 2px) 2px`<br>`border: 2px solid var(--lozema-border-control)`<br>`inset-block: calc(var(--lozema-space-8) + 2px) calc(2px - var(--lozema-space-4))`<br>`inset-inline-start: calc(var(--lozema-space-8) / 2 - 1px)`<br>`border-inline-start: 2px solid var(--lozema-border-default)`<br>`inset-block: calc(var(--lozema-space-8) / 2 - 1px) auto`<br>`border-block-start: 2px solid var(--lozema-border-default)` |
 | `Core/components/diagram/diagram.css` | `border: 2px solid var(--lozema-bg-surface)` |
 | `Core/components/event-calendar/event-calendar.css` | `border-inline-start: 3px solid var(--lozema-border-control)`<br>`gap: 2px`<br>`margin-block-start: 2px`<br>`background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lozema-space-12) - 1px), var(--lozema-border-subtle) calc(var(--lozema-space-12) - 1px) var(--lozema-space-12))`<br>`padding: 1px`<br>`border-block-start: 2px solid var(--lozema-danger-text)` |
@@ -115,14 +117,16 @@ One to three pixels: a stripe at the edge, the sign inside a box, the distance o
 | `Core/components/shell/shell.css` | `box-shadow: inset 0 -1px var(--lozema-header-edge)`<br>`gap: 2px`<br>`outline-offset: -2px` |
 | `Core/components/simple-table/simple-table.css` | `outline: 2px solid Highlight`<br>`outline-offset: -2px`<br>`border-block-start: 1px solid CanvasText` |
 | `Core/components/special-charts/special-charts.css` | `outline-offset: -2px`<br>`gap: 2px`<br>`border: 2px solid var(--lozema-accent)`<br>`outline-offset: 2px`<br>`border: 2px solid Highlight` |
+| `Core/components/timeline/timeline.css` | `inset-inline: calc(var(--lozema-space-8) + 2px) 2px` |
 | `Core/components/tour/tour.css` | `outline: 2px solid var(--lozema-border-focus)`<br>`outline: 3px solid Highlight` |
+| `Core/components/work-calendar/work-calendar.css` | `inset-block-start: 2px`<br>`inset-inline-end: 2px`<br>`gap: 1px` |
 | `Core/components/work-tree/work-tree.css` | `outline: 2px dashed var(--lozema-border-focus)`<br>`outline-offset: -2px`<br>`max-block-size: calc(var(--lz-value) * 1px)`<br>`outline: 1px dashed var(--lozema-border-control)`<br>`outline-offset: -1px`<br>`outline: 2px solid var(--lozema-border-focus)`<br>`inset-block-end: -1px`<br>`border-block-start: 2px solid var(--lozema-border-focus)`<br>`inset-block: -1px auto`<br>`border-block-start: 2px solid` |
 
 ## Follows the letters
 
 In em, so it grows with the text beside it.
 
-57 places. Sizes: -0.2em, 0.2em, 0.3em, 0.35em, 0.5em, 0.6em, 0.65em, 0.8em, 0.9em, 1em, 1.1em, 1.15em, 1.2em, 1.25em, 1.4em, 1.5em, 1.6em, 1.7em, 2.75em, 3em, 3.5em, 4em, 5em, 6em, 16em, 20em, 24em, 50em.
+61 places. Sizes: -0.2em, .03em, 0.2em, 0.3em, 0.35em, 0.5em, 0.6em, 0.65em, .75em, 0.8em, 0.9em, 1em, 1.1em, 1.15em, 1.2em, 1.25em, 1.4em, 1.5em, 1.6em, 1.7em, 2.5em, 2.75em, 3em, 3.5em, 4em, 5em, 6em, 16em, 20em, 24em, 50em.
 
 | Style sheet | What |
 | --- | --- |
@@ -139,6 +143,7 @@ In em, so it grows with the text beside it.
 | `Bridge/theme/variables.css` | `--s-tool-icon-size: 1.15em` |
 | `Core/components/actions/button.css` | `inline-size: 1.15em`<br>`block-size: 1.15em` |
 | `Core/components/actions/menu.css` | `inline-size: 1.15em` |
+| `Core/components/color-picker/color-picker.css` | `grid-template-columns: 5.5rem minmax(0, 1fr) 3.5em`<br>`font-size: .75em` |
 | `Core/components/document-viewer/document-viewer.css` | `min-inline-size: 3em`<br>`max-inline-size: 50em`<br>`margin: 0 0 0.6em`<br>`margin-block-start: 1em`<br>`font-size: 1.1em`<br>`font-size: 1.7em`<br>`font-size: 1.4em`<br>`font-size: 1.2em`<br>`padding-inline-start: 1.6em`<br>`margin-block: 1.5em`<br>`margin-block-end: 0.8em`<br>`padding: 0.35em 0.6em`<br>`max-inline-size: 24em`<br>`padding: 0.3em 0.6em` |
 | `Core/components/feedback/message.css` | `margin-block-start: 0.2em` |
 | `Core/components/feedback/status.css` | `block-size: 0.9em` |
@@ -146,6 +151,7 @@ In em, so it grows with the text beside it.
 | `Core/components/fields/text/field.css` | `margin-block-start: 0.2em` |
 | `Core/components/file-manager/file-manager.css` | `inline-size: 2.75em`<br>`inline-size: 3.5em` |
 | `Core/components/messages/messages.css` | `margin-block-start: 0.2em` |
+| `Core/components/money/money.css` | `min-inline-size: 2.5em`<br>`-webkit-text-stroke: .03em currentColor` |
 | `Core/components/notice-list/notice-list.css` | `padding-inline: calc(var(--lozema-space-3) + 1.25em + var(--lozema-space-2)) var(--lozema-space-3)` |
 | `Core/components/shell/shell.css` | `margin-block-start: 0.2em` |
 | `Core/icons/icon.css` | `vertical-align: -0.2em` |
@@ -206,7 +212,7 @@ The nodes of a diagram stand on lines that are worked out in the same pixels, `W
 
 From here on a column moves to the next line, a list scrolls, or a menu stops growing. It depends on what stands inside, not on the theme, and is in rem, so it grows with the letters.
 
-121 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 26rem, 28rem, 32rem, 36rem, 38rem, 40rem, 44rem.
+127 places. Sizes: 5rem, 5.5rem, 6rem, 7rem, 7.5rem, 8rem, 9rem, 9.5rem, 10rem, 10.5rem, 11rem, 12rem, 13rem, 14rem, 16rem, 17rem, 18rem, 20rem, 22rem, 24rem, 26rem, 28rem, 32rem, 36rem, 38rem, 40rem, 44rem.
 
 | Style sheet | What |
 | --- | --- |
@@ -218,6 +224,7 @@ From here on a column moves to the next line, a list scrolls, or a menu stops gr
 | `Core/components/arrange/arrange.css` | `grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr))` |
 | `Core/components/chart-frame/chart-frame.css` | `flex: 1 1 8rem`<br>`max-inline-size: 16rem` |
 | `Core/components/charts/charts.css` | `max-block-size: 20rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr))` |
+| `Core/components/color-picker/color-picker.css` | `inline-size: min(20rem, 100vw - 4 * var(--lozema-space-4))`<br>`block-size: 10rem`<br>`grid-template-columns: 5.5rem minmax(0, 1fr) 3.5em` |
 | `Core/components/combined-fields/combined-fields.css` | `grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr))` |
 | `Core/components/comparison/comparison.css` | `min-inline-size: 9rem`<br>`min-inline-size: 7rem` |
 | `Core/components/content/content.css` | `min-inline-size: 8rem`<br>`flex: 1 1 9rem`<br>`grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr))` |
@@ -237,6 +244,7 @@ From here on a column moves to the next line, a list scrolls, or a menu stops gr
 | `Core/components/messages/messages.css` | `inline-size: min(26rem, 100vw - 5 * var(--lozema-space-4))`<br>`max-block-size: min(22rem, 60dvh)` |
 | `Core/components/overlays/dialog.css` | `grid-template-columns: minmax(0, 1fr) minmax(0, 18rem)` |
 | `Core/components/planning/planning.css` | `flex: 1 1 12rem`<br>`min-inline-size: calc(10rem + var(--lz-columns) * 2 * var(--lozema-space-9))`<br>`min-inline-size: calc(10rem + var(--lz-columns) * 8rem)`<br>`inline-size: 10rem`<br>`min-inline-size: 14rem`<br>`max-block-size: 40rem`<br>`inline-size: calc(18rem + 1px + var(--lz-width))`<br>`inline-size: 18rem`<br>`inset-inline-start: calc(18rem + 1px)` |
+| `Core/components/quick-view/quick-view.css` | `inline-size: min(24rem, 100vw - 2 * var(--lozema-space-4))`<br>`max-block-size: min(32rem, 100dvh - 2 * var(--lozema-space-4))` |
 | `Core/components/rich-text-pictures/rich-text-pictures.css` | `inline-size: 8rem`<br>`block-size: 8rem`<br>`flex: 1 1 16rem`<br>`grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr))` |
 | `Core/components/rich-text/rich-text.css` | `flex: 0 1 10rem`<br>`inline-size: min(20rem, 80vw)`<br>`min-block-size: 10rem`<br>`max-inline-size: min(100%, 24rem)`<br>`max-inline-size: min(100%, 12rem)`<br>`max-inline-size: min(100%, 40rem)` |
 | `Core/components/rules/rules.css` | `grid-template-columns: 5rem minmax(0, 1fr)`<br>`max-inline-size: 28rem` |
@@ -244,5 +252,6 @@ From here on a column moves to the next line, a list scrolls, or a menu stops gr
 | `Core/components/shell/shell.css` | `min-inline-size: 12rem`<br>`inline-size: min(24rem, 100vw - 2 * var(--lozema-space-2))` |
 | `Core/components/simple-table/simple-table.css` | `grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr))` |
 | `Core/components/special-charts/special-charts.css` | `max-inline-size: 11rem` |
+| `Core/components/timeline/timeline.css` | `inline-size: 13rem` |
 | `Core/components/tour/tour.css` | `inline-size: min(22rem, 100vw - 2 * var(--lozema-space-4))` |
 | `Core/components/work-tree/work-tree.css` | `flex: 1 1 12rem` |

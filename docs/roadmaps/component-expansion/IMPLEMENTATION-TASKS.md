@@ -149,8 +149,8 @@
   - A parent shows when only some below it are chosen, also when they are not loaded yet
   - 10,000 open nodes scroll without a stop
   - Rights decide for each node, and the server decides again
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/work-tree.test.ts`: moves by mouse, finger, keyboard and menu, a refused move, choosing with branches that are not loaded, 10,000 open nodes; `src/Lozema.React/work-tree/branches.test.ts`
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/browser/work-tree.test.ts`: moves by mouse, finger, keyboard and menu, a refused move, choosing with branches that are not loaded, 10,000 open nodes; `src/Lozema.React/work-tree/branches.test.ts`
 
 <a id="cx-08"></a>
 
@@ -168,8 +168,8 @@
   - Two people who move the same row: the second is told
   - The server refuses a circle and a move without the right
   - The page of categories works as before
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/load-tree.test.ts`: 100,000 records with one request, each branch with one more, a long branch in parts, a branch that fails, a search with the rows above, moving with the pointer, the menu and the keys, a refusal, choosing a branch; `TreeTests.cs`: one branch of 100,000 rows in PostgreSQL, places between two rows, circles, a missing parent, too many levels, two people, a person without the right; `tests/app/categories.test.ts` and `SalesTests.cs`: the page of categories as before, now on the shared check; A row that is dragged on a phone would fight with its menu, so there the menu moves it
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/browser/load-tree.test.ts`: 100,000 records with one request, each branch with one more, a long branch in parts, a branch that fails, a search with the rows above, moving with the pointer, the menu and the keys, a refusal, choosing a branch; `TreeTests.cs`: one branch of 100,000 rows in PostgreSQL, places between two rows, circles, a missing parent, too many levels, two people, a person without the right; `tests/app/categories.test.ts` and `SalesTests.cs`: the page of categories as before, now on the shared check; A row that is dragged on a phone would fight with its menu, so there the menu moves it
 
 <a id="cx-09"></a>
 
@@ -231,8 +231,8 @@
   - Groups open and close, and their unread number is right
   - Important ones come first without hiding the time
   - Old notices without the new fields look as before
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/notice-list.test.ts`: groups and their numbers, importance, one decision for two presses, a reason, a refusal, somebody who was faster, notices without the new fields, a phone; `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`: the bell decides with every check of the page
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/browser/notice-list.test.ts`: groups and their numbers, importance, one decision for two presses, a reason, a refusal, somebody who was faster, notices without the new fields, a phone; `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`: the bell decides with every check of the page
 
 <a id="cx-12"></a>
 
@@ -273,8 +273,8 @@
   - Arabic and English paragraphs keep their direction after saving
   - A text without images loads no more code than before
   - What the editor writes passes the cleaner of the server unchanged
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/rich-text-pictures.test.ts`: a picture by choosing, pasting and dropping, its description, a failed one, another record, keys, undo, chosen tools, alignment, a phone; `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: what the editor writes passes the server unchanged
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/browser/rich-text-pictures.test.ts`: a picture by choosing, pasting and dropping, its description, a failed one, another record, keys, undo, chosen tools, alignment, a phone; `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: what the editor writes passes the server unchanged
 
 <a id="cx-14"></a>
 
@@ -292,8 +292,8 @@
   - An image from another server, `data:` or SVG is left out
   - An image is shown only to those who may see its record
   - The list of the editor and that of the server are compared by a test
-- **State:** Built, not merged
-- **Evidence:** `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: attacks from public lists, pictures from elsewhere, and the lists of editor and server compared both ways; `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`: a description shows only pictures of its own task, and only to those who see it
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: attacks from public lists, pictures from elsewhere, and the lists of editor and server compared both ways; `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`: a description shows only pictures of its own task, and only to those who see it
 
 <a id="cx-15"></a>
 
@@ -369,8 +369,8 @@
   - Escape leaves the full screen, and the focus returns to the button
   - Each step in and out is read out, and Back of the browser works when the page keeps the path in the address
   - Going in works with a finger and with the keyboard
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger
 
 <a id="cx-19"></a>
 
@@ -388,8 +388,8 @@
   - 100 rows with a microchart scroll as well as without
   - They keep the height of a compact row
   - They work in the grid of the admin framework and in SimpleTable
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/microcharts.test.ts`: the words of each, the height of a compact row, the same picture from React and in the grid of the framework, 100 rows with and without
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/browser/microcharts.test.ts`: the words of each, the height of a compact row, the same picture from React and in the grid of the framework, 100 rows with and without
 
 <a id="cx-20"></a>
 
@@ -400,7 +400,7 @@
 - **Solution:** `Timeline` in a file of its own around the same entries: it has a bar with search, kinds and `DynamicDateRange`, and asks the page with `onQuery`. The horizontal one is for up to 50 points, scrolls in steps and is a list for screen readers. ActivityFeed stays.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** [CX-03](IMPLEMENTATION-TASKS.md#cx-03)
-- **Where:** `src/Lozema.React/content/ActivityFeed.tsx`
+- **Where:** `src/Lozema.React/content/ActivityFeed.tsx`, `src/Lozema.React/timeline/TimelineList.tsx`
 - **Elements:** Timeline
 - **Accepted when:**
   - Search and filters are answered by the server and survive a reload when the page keeps them
@@ -408,8 +408,8 @@
   - The horizontal one starts at the right in Arabic
   - 10,000 entries, loaded in parts, scroll without a stop
   - On a phone the horizontal one becomes vertical
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/timeline.test.ts`: groups, one question for each search, a query kept in the address, steps from side to side in both directions, a phone, 10,000 entries
 
 <a id="cx-21"></a>
 
@@ -417,10 +417,10 @@
 
 - **Status today:** HoverCard shows facts beside a link by mouse and focus, loads them once, and places itself. Nothing in it can be pressed, and a finger goes to the page.
 - **Missing:** Opening by press and touch, links and actions inside, related records, moving to a related one.
-- **Solution:** `QuickView` in the same group: a button beside the link opens it for touch and keyboard, resting the mouse opens it too. It is a dialog without a cover, because it has things to press. On phones it comes as a panel from below. HoverCard stays for plain facts.
+- **Solution:** `QuickView` in a file of its own: a button beside the link opens it for touch and keyboard, resting the mouse opens it too. It is a dialog without a cover, because it has things to press. On phones it comes as a panel from below. HoverCard stays for plain facts.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** [CX-10](IMPLEMENTATION-TASKS.md#cx-10)
-- **Where:** `src/Lozema.React/advanced-data/records/HoverCard.tsx`, `src/Lozema.React/shared/usePopover.ts`
+- **Where:** `src/Lozema.React/quick-view/QuickCard.tsx`, `src/Lozema.React/advanced-data/records/HoverCard.tsx`, `src/Lozema.React/shared/usePopover.ts`
 - **Elements:** Quick View
 - **Accepted when:**
   - Every way to open it leads to the same content
@@ -429,8 +429,8 @@
   - A related record opens in the same place, with a way back
   - Actions that the person may not use are absent, and the server checks again
   - A failed load can be tried again
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/quick-view.test.ts`: every way in and out, related records and the way back, a refused and a lost action, a phone. It stands in a file of its own, so that pages with `HoverCard` do not grow
 
 <a id="cx-22"></a>
 
@@ -438,10 +438,10 @@
 
 - **Status today:** HEX, ready colors with names, and a hint which text can be read on the color. The theme editor has its own controls.
 - **Missing:** Spectrum, RGB and HSL, opacity, recent colors, choosing a token, contrast against a chosen background.
-- **Solution:** `ColorPicker` in a file of its own, opened from ColorInput with `picker`. The field of saturation and lightness has two sliders for the keyboard. Opacity only with `canFade`. Recent colors are given and kept by the page. `tokens` offers the colors of the theme and gives back the name of the token. The theme editor takes it over.
+- **Solution:** `ColorPicker` in a file of its own, opened from ColorInput with `picker={anyColor()}`, which the page imports itself. The field of saturation and lightness has two sliders for the keyboard. Opacity only with `canFade`. Recent colors are given and kept by the page. `tokens` offers the colors of the theme and gives back the name of the token. The theme editor takes it over.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/advanced-forms/ColorInput.tsx`, `docs/theme-editor`
+- **Where:** `src/Lozema.React/color-picker/ColorPanel.tsx`, `src/Lozema.React/advanced-forms/ColorInput.tsx`, `docs/theme-editor`
 - **Elements:** Color Picker
 - **Accepted when:**
   - HEX, RGB and HSL show the same color and can be typed or pasted
@@ -450,8 +450,8 @@
   - A chosen token stays a token when the theme changes
   - The theme editor uses it, and its files stay as they are
   - ColorInput without `picker` loads nothing new
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/color-picker.test.ts`: the three notations typed and pasted, everything with the keyboard, contrast, a color of the theme that stays one, and that `ColorInput` without `picker` loads nothing
 
 <a id="cx-23"></a>
 
@@ -469,8 +469,8 @@
   - Typing hides groups without a hit
   - Items without a group look as before
   - The main script stays below its limit
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once
 
 <a id="cx-24"></a>
 
@@ -478,18 +478,18 @@
 
 - **Status today:** Months, two months, closed days, week numbers, the Hijri day in each cell, times in steps of minutes.
 - **Missing:** Choosing a week, special days with a legend, Hijri as the main calendar, seconds, a button "now".
-- **Solution:** Optional `pick="week"`, `marks` with a legend, `calendar="hijri"` with the Umm al-Qura calendar of the browser, `seconds` and `canNow`. Values stay Gregorian days.
+- **Solution:** `WorkCalendar` and `ClockInput` in a file of their own, because the main script has no room: `pick="week"`, `marks` with a legend, `calendar="hijri"` with the published Umm al-Qura calendar as a table, because the browsers differ from it from 1451 AH on, `seconds` and `canNow`. `HijriCalendar` in the date settings puts the Hijri months into every date field. Values stay Gregorian days.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/dates/Calendar.tsx`, `src/Lozema.React/dates/TimePicker.tsx`
+- **Where:** `src/Lozema.React/work-calendar/MonthGrid.tsx`, `src/Lozema.React/dates/Calendar.tsx`, `src/Lozema.React/dates/TimePicker.tsx`
 - **Elements:** Calendar, Time Picker
 - **Accepted when:**
   - The months of Umm al-Qura are right for 1440 to 1460, compared with a published table
   - A special day says its name
   - The week follows the first day of the settings
   - Old uses look the same
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now
 
 <a id="cx-25"></a>
 
@@ -497,17 +497,17 @@
 
 - **Status today:** Amounts are written with the decimals of each currency.
 - **Missing:** Decimal points below each other in a column with EGP and KWD.
-- **Solution:** A component and a function for the grid that reserve the place of three decimals.
+- **Solution:** `MoneyText`, and `moneyElement` for the grid, keep the room of three decimals and of the largest amount without measuring. `MoneyTotals` gives one sum for each currency. In a file of their own.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/fields/NumberInput.tsx`, `src/Lozema.React/simple-table/SimpleTable.tsx`
+- **Where:** `src/Lozema.React/money/amounts.ts`, `src/Lozema.React/fields/NumberInput.tsx`, `src/Lozema.React/simple-table/SimpleTable.tsx`
 - **Elements:** Currency
 - **Accepted when:**
   - EGP, KWD and JPY stand with their points in one line, in both directions
   - Copying gives the plain amount
   - Totals of different currencies are never added
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/money.test.ts`: the points of EGP, KWD and JPY at the same place in both directions, in a table and in the data grid, copying, and one sum for each currency
 
 <a id="cx-26"></a>
 
@@ -515,17 +515,17 @@
 
 - **Status today:** A carousel for images, busy buttons, a progress bar, PopoverButton.
 - **Missing:** A carousel for any content with several items, a dialog for a long step with cancel, a badge with a figure that opens details.
-- **Solution:** Three small parts from existing ones, in the groups where their relatives stand.
+- **Solution:** Three small parts from existing ones, in one file of their own, because the files of their relatives are nearly full.
 - **Release:** 1.1. **Priority:** P3
 - **Depends on:** [CX-12](IMPLEMENTATION-TASKS.md#cx-12)
-- **Where:** `src/Lozema.React/extras/ImageCarousel.tsx`, `src/Lozema.React/feedback/marks.tsx`
+- **Where:** `src/Lozema.React/page-parts/Carousel.tsx`, `src/Lozema.React/page-parts/WaitDialog.tsx`, `src/Lozema.React/page-parts/FigureTag.tsx`, `src/Lozema.React/extras/ImageCarousel.tsx`, `src/Lozema.React/feedback/marks.tsx`
 - **Elements:** Busy Dialog, Carousel, Generic Tag
 - **Accepted when:**
   - The carousel shows one to four items by width and never moves by itself
   - The dialog says how far the step is and can be cancelled when the page allows it
   - The badge is a button and says so
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/page-parts.test.ts`: one to four items by width, no movement by itself, both directions, progress and cancel, the badge as a button
 
 <a id="cx-27"></a>
 
@@ -542,8 +542,8 @@
   - The example module uses at least five of the new parts from the kit
   - No public name was removed or changed its meaning
   - The owner has one page with pictures and the open questions
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/app/modules.test.ts` and `tests/modules/kit.mjs`: the example module takes the new parts from the kit; `tests/app/product-page.test.ts`: the record page with the new parts, in both layouts; Entry 57 of `docs/PENDING-OWNER-VISUAL-REVIEW.md`: pictures and open questions
 
 ## 1.2 Advanced analytics
 

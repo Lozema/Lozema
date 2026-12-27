@@ -109,7 +109,7 @@ export function Calendar({ value, onChange, range, days: chosen, twoMonths = fal
                           <button type="button" className="lz-day" tabIndex={date === day ? 0 : -1} aria-current={date === today ? 'date' : undefined} aria-disabled={whyOff(date) ? true : undefined} onClick={() => (whyOff(date) ? setDay(date) : onChange(date))}>
                             <span className="lz-sr">{classes(say(date, { weekday: 'long' }), formatLongDate(date, reader), hijri && `(${formatHijri(date, reader)})`)} {whyOff(date)}</span>
                             <span aria-hidden="true">{formatNumber(Number(date.slice(8)), reader)}</span>
-                            {hijri ? <small aria-hidden="true">{new Intl.DateTimeFormat(`en-u-ca-islamic-umalqura-nu-${reader.digits ?? 'latn'}`, { day: 'numeric', timeZone: 'UTC' }).formatToParts(new Date(`${date}T00:00Z`)).find(part => part.type === 'day')?.value}</small> : null}
+                            {hijri ? <small aria-hidden="true">{formatHijri(date, reader).split(' ')[0]}</small> : null}
                           </button>
                         </td>
                       ),

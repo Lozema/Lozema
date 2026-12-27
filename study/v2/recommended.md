@@ -8,7 +8,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | --- | --- |
 | Lozema has it | 22 |
 | Essential for the core | 4 |
-| Recommended reusable part | 27 |
+| Recommended reusable part | 36 |
 | Large, ordered on 2026-12-26 | 9 |
 | Belongs to a business module | 2 |
 | Out of scope | 7 |
@@ -59,6 +59,14 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Barcode input**<br>إدخال باركود | Useful for stock. A scanner that types works with the text field today; the camera is the missing part | [SAP Fiori: BarcodeScannerDialog](https://ui5.github.io/webcomponents/components/) |
 | **Address editor**<br>محرر العنوان | Saudi and Egyptian addresses have fixed parts that every shop needs | – |
 | **Unit selector**<br>اختيار الوحدة | The number field shows a fixed unit; choosing among units is missing | – |
+| **Work calendar**<br>تقويم العمل | Offices in Saudi Arabia plan by Hijri months, teams plan by week, and holidays have to be seen before a day is chosen | – |
+| **Carousel**<br>عارض عناصر | Suggested products and short stories need little room, and pages made such a row by hand | – |
+| **Wait dialog**<br>نافذة انتظار | An import or a posting must not be disturbed, and people want to see how far it is and stop it | – |
+| **Figure with details**<br>رقم يفتح تفاصيله | A figure beside a title raises the question what it is made of | – |
+| **Amounts in one line**<br>مبالغ بفواصل في خط واحد | Whoever buys in several countries compares amounts with two, three or no decimals in one column | – |
+| **Time with now**<br>وقت مع زر الآن | What happens now is noted now, and logs of machines need seconds | – |
+| **Color panel**<br>لوحة الألوان | Brand colors and parts of an editor need a color that is on no list, and people paste it in the form in which they got it | – |
+| **Quick view**<br>العرض السريع | Lists are full of links to customers, products and orders. A phone number or a quick approval should not cost the place in the list | – |
 | **Scheduler**<br>جدولة المواعيد<br>LZ-DAT-08 | The event calendar shows events. Moving and stretching them, and rows for people or rooms, are missing | [DevExtreme: Scheduler](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Scheduler/Overview/) |
 | **Gantt**<br>مخطط جانت | A timeline with dependencies is built for the tasks. It can become a general part, as the Kanban board does | [DevExtreme: Gantt](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Gantt/Overview/) |
 | **Heatmap**<br>خريطة حرارية | A table with toned cells; useful for hours by day | – |
@@ -74,6 +82,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Bullet chart**<br>رسم الأداء مقابل الهدف | Branches and people are measured against targets. The meter shows one value and says no difference | – |
 | **Scatter and bubble chart**<br>رسم النقاط والفقاعات | Which products are expensive and still sell well, or which customers buy much and pay late, needs two values of one record in one picture | – |
 | **Work tree**<br>شجرة العمل | Categories, departments and accounts are put in order by people. Each module would write its own dragging and its own checks | – |
+| **Timeline**<br>الخط الزمني | The history of an order or a contract grows for years. Who changed the price, and when, must be found without reading all of it | – |
 | **List of notices**<br>قائمة الإشعارات | An approval or a limit of stock is decided in a second, but today the notice only leads to the page. Each module would build its own list with buttons | – |
 | **Charts for a cell**<br>رسوم الخلية | Lists compare rows with targets and with the period before. A number alone hides it, and each module would draw its own bars | – |
 | **Chart frame**<br>إطار الرسم | Reports need the same buttons around every chart, and a way back after going into a region or a product. Each module would build it again | – |

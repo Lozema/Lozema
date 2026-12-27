@@ -1130,6 +1130,237 @@
   "wanted": []
  },
  {
+  "id": "LZ-ADD-41",
+  "en": "Timeline",
+  "ar": "خط زمني",
+  "category": "Beyond the 172",
+  "why": "As the activity feed",
+  "required": {
+   "purpose": "A long history that the server searches and filters by kind and period, with groups by day, month or kind, and up to 50 steps from side to side",
+   "shows": [
+    "nothing",
+    "beside",
+    "more",
+    "loading",
+    "failed",
+    "empty"
+   ]
+  },
+  "near": "The activity feed shows the newest entries only and cannot be searched",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/timeline"
+  ],
+  "references": [
+   {
+    "system": "SAP Fiori",
+    "name": "Timeline",
+    "href": "https://ui5.github.io/webcomponents/components/",
+    "own": false
+   },
+   {
+    "system": "Ant Design",
+    "name": "Timeline",
+    "href": "https://ant.design/components/timeline",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-49",
+  "en": "Figure with details",
+  "ar": "رقم يفتح تفاصيله",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A figure beside a title raises the question what it is made of",
+  "required": {
+   "purpose": "A figure in a badge that is a button and shows what stands behind it",
+   "shows": [
+    "open",
+    "tones"
+   ]
+  },
+  "near": "The badge cannot be pressed, and the button with a panel shows no tone",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/page-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-48",
+  "en": "Wait dialog",
+  "ar": "نافذة انتظار",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "An import or a posting must not be disturbed, and people want to see how far it is and stop it",
+  "required": {
+   "purpose": "A dialog for a long step: how far it is, or that it runs, and cancel when the page allows it",
+   "shows": [
+    "open",
+    "unknown",
+    "stopping",
+    "failed"
+   ]
+  },
+  "near": "The progress bar and the busy button leave the page in use",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/page-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-47",
+  "en": "Carousel",
+  "ar": "عارض عناصر",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Suggested products and short stories need little room, and pages made such a row by hand",
+  "required": {
+   "purpose": "One to four items of any kind beside each other by the room there is, moved only by the person",
+   "shows": [
+    "moved",
+    "few"
+   ]
+  },
+  "near": "The carousel for images shows one image at a time",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/page-parts"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-46",
+  "en": "Amounts in one line",
+  "ar": "مبالغ بفواصل في خط واحد",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Whoever buys in several countries compares amounts with two, three or no decimals in one column",
+  "required": {
+   "purpose": "Amounts of different currencies in one column with their points in one line, plain when copied, and one sum for each currency",
+   "shows": [
+    "alone",
+    "unknown",
+    "totals"
+   ]
+  },
+  "near": "The money field writes one amount, and a column aligned amounts by their last letter",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/money"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-45",
+  "en": "Time with now",
+  "ar": "وقت مع زر الآن",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "What happens now is noted now, and logs of machines need seconds",
+  "required": {
+   "purpose": "A time typed to the minute or the second, with keys for each part and a button for the present time",
+   "shows": [
+    "minutes",
+    "wrong"
+   ]
+  },
+  "near": "The time field works in minutes and offers a list",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/work-calendar"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-44",
+  "en": "Work calendar",
+  "ar": "تقويم العمل",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Offices in Saudi Arabia plan by Hijri months, teams plan by week, and holidays have to be seen before a day is chosen",
+  "required": {
+   "purpose": "Choosing a whole week, special days with a legend, and the months of Umm al-Qura as the main ones, also in every date field",
+   "shows": [
+    "closed",
+    "in-field"
+   ]
+  },
+  "near": "The calendar chooses days in Gregorian months and shows the Hijri day beside them",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/work-calendar"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-43",
+  "en": "Color panel",
+  "ar": "لوحة الألوان",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Brand colors and parts of an editor need a color that is on no list, and people paste it in the form in which they got it",
+  "required": {
+   "purpose": "Any color by pointer, keyboard or as HEX, RGB or HSL, with opacity, colors of the theme that stay tokens, colors used before, and the contrast on a background",
+   "shows": [
+    "token",
+    "opaque",
+    "wrong",
+    "in-field"
+   ]
+  },
+  "near": "The color field takes a number or a ready color and has no field to look for one",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/color-picker"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-42",
+  "en": "Quick view",
+  "ar": "العرض السريع",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Lists are full of links to customers, products and orders. A phone number or a quick approval should not cost the place in the list",
+  "required": {
+   "purpose": "A record in short beside its link, by mouse, touch and keyboard, with related records in the same place, a way back, and actions that the server checks",
+   "shows": [
+    "open",
+    "related",
+    "loading",
+    "failed",
+    "refused"
+   ]
+  },
+  "near": "The hover card shows plain facts and nothing in it can be pressed",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/quick-view"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
   "id": "LZ-ADD-39",
   "en": "Work tree",
   "ar": "شجرة العمل",

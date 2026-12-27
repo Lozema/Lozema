@@ -1,18 +1,15 @@
 /** @jsxImportSource react */
 import { formatDate, formatMoney, formatNumber, formatPercent } from '@lozema/core';
 import { Callout, SidePanel } from '@lozema/react';
-import { MarkToggle } from '@lozema/react/record-marks';
 import type { RetrieveResponse } from '@serenity-is/corelib';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ask, momentText, reader, say } from '../../Shared/page.tsx';
 import { categoryOf, StockText } from './ProductsGrid.tsx';
-import { hasMark } from './rowMarks.tsx';
+import ProductMarks from './ProductMarks.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import { CURRENCY, nameIn, type PageData, type Product } from './products.ts';
 
 const number = (value: number) => <span className="lz-num">{formatNumber(value, reader)}</span>;
-
-const KINDS = ['favorite', 'flag'] as const;
 
 /** One product beside the list. The page loads it when one is opened. */
 export default function ProductPanel({ page, id, onMarked, onClose }: { page: PageData; id: number; onMarked: () => void; onClose: () => void }) {
@@ -23,11 +20,6 @@ export default function ProductPanel({ page, id, onMarked, onClose }: { page: Pa
     ask<RetrieveResponse<Product>>('Sales/Product/Retrieve', { EntityId: id }).then(({ Entity }) => { if (isHere) setProduct(Entity!); }, (error: Error) => { if (isHere) setProblem(error.message); });
     return () => { isHere = false; };
   }, [id]);
-  const mark = async (kind: 'flag' | 'favorite', on: boolean) => {
-    await ask('Marks/RecordMark/Set', { Subject: 'product', Id: id, Kind: kind, On: on });
-    setProduct(now => now && { ...now, Marks: KINDS.filter(each => (each === kind ? on : hasMark(now, each))).join(',') });
-    onMarked();
-  };
   const facts: [string, ReactNode][] = product ? [
     ['Code', <span key="code" className="lz-num" dir="ltr">{product.Code}</span>],
     ['ArabicName', <bdi key="ar" lang="ar">{product.ArabicName}</bdi>],
@@ -49,7 +41,7 @@ export default function ProductPanel({ page, id, onMarked, onClose }: { page: Pa
     <SidePanel open title={product ? nameIn(reader.language, product) : say('Site.Products.Product')} onClose={onClose}
       footer={page.MayEdit ? <a className="lz-btn lz-btn-main" href={`products/${id}`}>{say('Site.Products.Edit')}</a> : undefined}>
       {problem ? <Callout tone="danger" title={problem} announce /> : null}
-      {product ? <div className="host-line">{KINDS.map(kind => <MarkToggle key={kind} kind={kind} on={hasMark(product, kind)} onChange={on => mark(kind, on)} />)}</div> : null}
+      {product ? <ProductMarks product={product} onChange={change => { setProduct(now => now && change(now)); onMarked(); }} /> : null}
       <dl className="host-facts">{facts.filter(([, value]) => value !== null).map(([field, value]) => <div key={field}><dt>{say(`Db.Sales.Product.${field}`)}</dt><dd>{value}</dd></div>)}</dl>
     </SidePanel>
   );

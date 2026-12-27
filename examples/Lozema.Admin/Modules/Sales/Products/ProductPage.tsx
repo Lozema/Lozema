@@ -12,6 +12,7 @@ import { StatusBadge } from './StatusBadge.tsx';
 import { CURRENCY, nameIn, type Category, type Failure, type PageData, type Product } from './products.ts';
 
 const RecordHistory = lazy(async () => ({ default: (await import('../../Audit/RecordHistory.tsx')).RecordHistory }));
+const ProductMarks = lazy(() => import('./ProductMarks.tsx'));
 const ProductStock = lazy(() => import('./ProductStock.tsx'));
 type Layout = 'tabbed' | 'classic';
 const ProductPictures = lazy(async () => ({ default: (await import('../Pictures/ProductPictures.tsx')).ProductPictures }));
@@ -153,7 +154,7 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
   const wrongIn = (name: SectionName) => errors.filter(({ field }) => field && sectionOf(field) === name).length || undefined;
 
   /* Read when it is looked at, and again after each save. */
-  const pastOf = ({ ProductId, Version }: Product, names: Names) => <Suspense fallback={<Skeleton />}><RecordHistory names={names} type="Sales.Product" id={ProductId} version={Version} /></Suspense>;
+  const pastOf = ({ ProductId, Version }: Product, names: Names, level: 2 | 3) => <Suspense fallback={<Skeleton />}><RecordHistory names={names} type="Sales.Product" id={ProductId} version={Version} level={level} /></Suspense>;
   const past = product && page.History ? { product, names: page.History } : null;
 
   return (
@@ -164,6 +165,7 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
           {product ? <p><span className="lz-num lz-ltr">{product.Code}</span> · {say('Db.Sales.Product.LastChanged')} <span className="lz-num lz-ltr">{momentText(product.LastChanged)}</span>{product.LastChangedBy ? <> · <bdi>{product.LastChangedBy}</bdi></> : null}</p> : null}
         </div>
         <div className="host-filter-ends">
+          {product ? <Suspense><ProductMarks product={product} onChange={apply => setProduct(now => now && apply(now))} /></Suspense> : null}
           <SegmentedControl<Layout> label={say('Site.Settings.RecordLayout')} value={layout} onChange={next => void chooseLayout(next)} items={[{ value: 'tabbed', text: say('Site.Settings.Tabbed') }, { value: 'classic', text: say('Site.Settings.Classic') }]} />
           {product && page.MayDelete ? <Button onClick={() => setAsking(true)}>{text('Delete')}</Button> : null}
         </div>
@@ -178,9 +180,9 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
         ? <Tabs label={text('Product')} selected={tab} onSelect={open} items={[
           ...SECTION_NAMES.map(name => ({ id: name, label: text(SECTION_TEXT[name]), errors: wrongIn(name), content: <Place element={places[name]} /> })),
           { id: 'pictures', label: text('Pictures'), content: <Place element={places.pictures} /> },
-          ...(past ? [{ id: 'history', label: say('Site.Audit.History'), content: tab === 'history' ? pastOf(past.product, past.names) : null }] : []),
+          ...(past ? [{ id: 'history', label: say('Site.Audit.History'), content: tab === 'history' ? pastOf(past.product, past.names, 2) : null }] : []),
         ]} />
-        : <div className="host-fields">{SECTION_NAMES.map(name => <Place key={name} element={places[name]} />)}<Place element={places.pictures} />{past ? <FormSection title={say('Site.Audit.History')}><div className="lz-wide">{pastOf(past.product, past.names)}</div></FormSection> : null}</div>}
+        : <div className="host-fields">{SECTION_NAMES.map(name => <Place key={name} element={places[name]} />)}<Place element={places.pictures} />{past ? <FormSection title={say('Site.Audit.History')}><div className="lz-wide">{pastOf(past.product, past.names, 3)}</div></FormSection> : null}</div>}
       {SECTION_NAMES.map(name => createPortal(sections[name], places[name], name))}
       {createPortal(
         <FormSection title={text('Pictures')} description={text(product ? 'PicturesHelp' : 'PicturesLater')}>

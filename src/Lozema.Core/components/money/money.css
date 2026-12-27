@@ -1,0 +1,48 @@
+/* Amounts of different currencies below each other, in lozema-money.css. */
+.lz-money {
+  white-space: nowrap;
+}
+.lz-money [data-room] {
+  display: inline-block;
+  text-align: end;
+}
+/* The largest amount of the column takes its room without being seen. Whoever copies a table gets each amount in one line, so nothing here is a grid. */
+.lz-money [data-room]::before {
+  content: attr(data-room);
+  display: block;
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+/* Arabic digits differ in width, so what stands after the point begins at one place. */
+.lz-money [data-room] > [data-room] {
+  text-align: start;
+}
+/* What a currency lacks of three decimals. */
+.lz-money [data-rest]::after {
+  content: attr(data-rest);
+  visibility: hidden;
+}
+/* The names are of different width, and in English they stand after the points. */
+.lz-money > [data-room] + span {
+  display: inline-block;
+  min-inline-size: 2.5em;
+  text-align: start;
+}
+/* On a card no amount stands below another, so nothing is kept free. */
+.lz-table-cards .lz-money [data-room]::before,
+.lz-table-cards .lz-money [data-rest]::after {
+  content: none;
+}
+.lz-table-cards .lz-money > [data-room] + span {
+  min-inline-size: 0;
+}
+.lz-money-sums {
+  display: inline-grid;
+  justify-items: end;
+}
+/* A bold space and bold digits have other widths, by a pixel in Safari, and the points of the totals would stand beside those of the rows. So the letters of the rows are drawn heavier. */
+tfoot .lz-money {
+  font-weight: var(--lozema-body-weight);
+  -webkit-text-stroke: .03em currentColor;
+}

@@ -63,6 +63,7 @@ function ProductsTop() {
     else grid.filterBy(next);
   };
   const list = (texts: Record<string, string>) => Object.entries(texts).map(([value, text]) => ({ value, text }));
+  const choice = (name: 'category' | 'status' | 'stock' | 'marks', label: string, all: string, items: ReturnType<typeof list>) => <Field label={label}><Select items={items} value={filters[name]} placeholder={all} onChange={value => change({ [name]: value })} /></Field>;
 
   return (
     <>
@@ -77,10 +78,10 @@ function ProductsTop() {
             {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main lz-in-content" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}
           </>
         )}>
-        <Field label={say('Db.Sales.Product.CategoryId')}><Select items={categories.map(one => ({ value: String(one.CategoryId), text: nameIn(reader.language, one) }))} value={filters.category} placeholder={say('Site.Products.AllCategories')} onChange={category => change({ category })} /></Field>
-        <Field label={say('Db.Sales.Product.Status')}><Select items={list(page.Statuses)} value={filters.status} placeholder={say('Site.Products.AllStatuses')} onChange={status => change({ status })} /></Field>
-        <Field label={say('Site.Products.Stock')}><Select items={list(page.StockStates)} value={filters.stock} placeholder={say('Site.Products.AllStock')} onChange={stock => change({ stock })} /></Field>
-        <Field label={say('Site.RecordMarks.Label')}><Select items={[{ value: 'favorite', text: say('Site.RecordMarks.Favorites') }, { value: 'flag', text: say('Site.RecordMarks.Flagged') }]} value={filters.marks} placeholder={say('Site.RecordMarks.All')} onChange={marks => change({ marks })} /></Field>
+        {choice('category', say('Db.Sales.Product.CategoryId'), say('Site.Products.AllCategories'), categories.map(one => ({ value: String(one.CategoryId), text: nameIn(reader.language, one) })))}
+        {choice('status', say('Db.Sales.Product.Status'), say('Site.Products.AllStatuses'), list(page.Statuses))}
+        {choice('stock', say('Site.Products.Stock'), say('Site.Products.AllStock'), list(page.StockStates))}
+        {choice('marks', say('Site.RecordMarks.Label'), say('Site.RecordMarks.All'), list({ favorite: say('Site.RecordMarks.Favorites'), flag: say('Site.RecordMarks.Flagged') }))}
       </FilterBar>
       {page.MayEdit || page.MayDelete ? <Suspense><ChosenProducts page={page} grid={grid} chosen={chosen} onOpen={product => setOpened(product.ProductId)} /></Suspense> : null}
       {isImporting ? <Suspense><ProductImport fields={page.ImportFields!} onSaved={() => grid.refresh()} onClose={() => setImporting(false)} /></Suspense> : null}

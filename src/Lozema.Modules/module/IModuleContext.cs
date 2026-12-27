@@ -91,9 +91,17 @@ public interface IModuleDatabase
 /// <summary>One command with the values of its parameters.</summary>
 public sealed record ModuleCommand(string Sql, JsonObject Values)
 {
-    /// <summary>Takes the values from the properties of an object, such as <c>new { id, name }</c>.</summary>
-    public static ModuleCommand Of(string sql, object? values = null) =>
-        new(sql, values is null ? [] : (JsonObject)JsonSerializer.SerializeToNode(values, values.GetType(), ModuleJson.Options)!);
+    /// <summary>Takes the values from the properties of an object, such as <c>new { id, name }</c>. Null becomes NULL.</summary>
+    public static ModuleCommand Of(string sql, object? values = null)
+    {
+        if (values is null)
+            return new(sql, []);
+        var given = (JsonObject)JsonSerializer.SerializeToNode(values, values.GetType(), ModuleJson.Options)!;
+        // The options leave empty values out. A parameter that is not there would stay in the command as its name.
+        foreach (var property in ModuleJson.Options.GetTypeInfo(values.GetType()).Properties.Where(one => one.Get is not null))
+            given.TryAdd(property.Name, null);
+        return new(sql, given);
+    }
 }
 
 /// <summary>What a command gave back.</summary>
