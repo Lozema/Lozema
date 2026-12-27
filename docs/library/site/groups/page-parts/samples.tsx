@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import { formatNumber } from '@lozema/core';
 import * as L from '@lozema/react';
 import * as Content from '@lozema/react/content';
 import * as Parts from '@lozema/react/page-parts';
@@ -8,12 +9,13 @@ import type { Sample } from '../../samples';
 import '../../../../../src/Lozema.Core/components/page-parts/page-parts.css';
 
 export const Carousel: Sample = ({ t }) => {
+  const reader = L.useReader();
   const products = [
     { id: 'desk', name: t('مكتب بلوط', 'Oak desk'), stock: 12 }, { id: 'chair', name: t('كرسي مكتب', 'Office chair'), stock: 48 },
     { id: 'lamp', name: t('مصباح قراءة', 'Reading lamp'), stock: 3 }, { id: 'shelf', name: t('رف كتب', 'Book shelf'), stock: 20 },
     { id: 'bin', name: t('سلة ورق', 'Paper bin'), stock: 75 }, { id: 'board', name: t('لوح كتابة', 'White board'), stock: 9 },
   ];
-  return <Parts.Carousel label={t('وصل حديثًا', 'New arrivals')} items={products.map(({ id, name, stock }) => ({ id, content: <Content.Card title={name}>{t('المتاح', 'In stock')}: <bdi className="lz-num">{stock}</bdi></Content.Card> }))} />;
+  return <Parts.Carousel label={t('وصل حديثًا', 'New arrivals')} items={products.map(({ id, name, stock }) => ({ id, content: <Content.Card title={name}>{t('المتاح', 'In stock')}: <bdi className="lz-num">{formatNumber(stock, reader)}</bdi></Content.Card> }))} />;
 };
 
 export const WaitDialog: Sample = ({ t }) => {

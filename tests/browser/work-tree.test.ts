@@ -88,7 +88,8 @@ async function drag(page: Page, from: string, to: string, part: number) {
   await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
   await page.mouse.down();
   await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2 + 12, { steps: 3 });
-  await page.mouse.move(end.x + end.width / 2, end.y + end.height * part, { steps: 4 });
+  /* In one step: on a busy machine the pointer could rest on a closed branch on its way, and that would open and push the others down. */
+  await page.mouse.move(end.x + end.width / 2, end.y + end.height * part);
 }
 
 describe.concurrent.each(['ar', 'en'] as const)('in %s', lang => {

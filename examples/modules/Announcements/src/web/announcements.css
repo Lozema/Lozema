@@ -1,3 +1,4 @@
 /* Only what the design does not have. Colors and sizes are always variables of the design, so every theme fits. */
 .example-announcements-text { white-space: pre-line; overflow-wrap: anywhere; }
-.example-announcements-all { display: grid; gap: var(--lozema-space-3); min-inline-size: 0; }
+/* A closed frame is as high as its content, so a short list leaves room for the panel of a filter. */
+.example-announcements-all { display: grid; align-content: start; gap: var(--lozema-space-3); min-inline-size: 0; min-block-size: 32rem; }

@@ -88,6 +88,12 @@ export const PICTURED = [EXAMPLES, PAGES, WITH_WIDGETS, GRIDS].flatMap(Object.ke
 const example = name => `<style>.lib-page{padding:var(--lozema-page-gap)}</style><link rel="stylesheet" href="/docs/library/dist/examples.css"><main class="lib-page" data-example="${name}"></main><script type="module" src="/docs/library/dist/examples.js"></script>`;
 const whole = name => `<link rel="stylesheet" href="/docs/library/dist/examples.css"><div data-example="${name}"></div><script type="module" src="/docs/library/dist/examples.js"></script>`;
 
+/* The file of an example can be older than the example, so its name has to stand in it too, or in the list of all of them. */
+const has = (root, page, name) => {
+  const [list, file] = ['main', page].map(one => path.join(root, `docs/library/examples/${one}.tsx`));
+  return fs.existsSync(file) && new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(fs.readFileSync(list, 'utf8') + fs.readFileSync(file, 'utf8'));
+};
+
 /** The pages of one checkout. `root` is its folder; its design must be built. */
 export function scenes(root) {
   const file = path.join(root, 'src/Lozema.Core/dist/lozema-core.css');
@@ -103,14 +109,14 @@ export function scenes(root) {
     for (const side of ['open', 'closed']) list.push({ name: `shell-${side}`, html: lang => `${link}${shellPage(lang, { side })}` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Core/components/search')))
     for (const show of ['search', 'notices']) list.push({ name: `shell-${show}`, html: lang => `${link}${shellPage(lang, { show })}` });
-  for (const [page, names] of Object.entries(EXAMPLES)) if (fs.existsSync(path.join(root, `docs/library/examples/${page}.tsx`))) for (const name of names) list.push({ name: `react-${name}`, html: () => `${link}${example(name)}` });
-  for (const [page, names] of Object.entries(PAGES)) if (fs.existsSync(path.join(root, `docs/library/examples/${page}.tsx`))) for (const name of names) list.push({ name: `react-${name}`, themes: ['haly', 'azure-dark', 'contrast'], html: () => `${link}${whole(name)}` });
+  for (const [page, names] of Object.entries(EXAMPLES)) for (const name of names) if (has(root, page, name)) list.push({ name: `react-${name}`, html: () => `${link}${example(name)}` });
+  for (const [page, names] of Object.entries(PAGES)) for (const name of names) if (has(root, page, name)) list.push({ name: `react-${name}`, themes: ['haly', 'azure-dark', 'contrast'], html: () => `${link}${whole(name)}` });
   if (fs.existsSync(path.join(root, 'src/Lozema.Bridge/dist'))) {
     const calendar = fs.existsSync(path.join(root, 'src/Lozema.Bridge/dist/flatpickr.min.js'));
     for (const [name, part] of [...(calendar ? [['bridge-calendar', 'calendar']] : []), ['bridge-fields', 'fields'], ['bridge-form', 'form'], ['bridge-grid', 'actions grid'], ['bridge-dialog', 'dialog']])
       list.push({ name, html: lang => bridge(part, text[lang].title, lang, calendar ? undefined : '_content/flatpickr/flatpickr.min.js') });
-    for (const [page, names] of Object.entries({ ...WITH_WIDGETS, ...GRIDS })) if (fs.existsSync(path.join(root, `docs/library/examples/${page}.tsx`)))
-      for (const name of names) list.push({ name: `react-${name}`, ...(page in GRIDS ? { themes: ['haly', 'azure-dark', 'contrast'] } : {}), html: lang => `${widgets(lang)}${scripts(framework())}${example(name)}` });
+    for (const [page, names] of Object.entries({ ...WITH_WIDGETS, ...GRIDS })) for (const name of names) if (has(root, page, name))
+      list.push({ name: `react-${name}`, ...(page in GRIDS ? { themes: ['haly', 'azure-dark', 'contrast'] } : {}), html: lang => `${widgets(lang)}${scripts(framework())}${example(name)}` });
   }
   return list;
 }

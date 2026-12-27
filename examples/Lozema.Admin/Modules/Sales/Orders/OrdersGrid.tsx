@@ -6,7 +6,8 @@ import type { Column, GridOptions, ItemMetadata } from '@serenity-is/sleekgrid';
 import { ListGrid, type ListLayout } from '@lozema/bridge/list-grid';
 import type { OpenRows } from '@lozema/bridge/list-parts';
 import { drawn, groupTitle, momentText, reader, say, zone } from '../../Shared/page.tsx';
-import { CURRENCY, toRequest, TONES, type Filters, type Order, type PageData } from './orders.ts';
+import { toRequest, type Filters } from './orderList.ts';
+import { CURRENCY, TONES, type Order, type PageData } from './orders.ts';
 
 interface Options {
   page: Pick<PageData, 'Statuses' | 'Payments'>;

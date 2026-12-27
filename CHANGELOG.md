@@ -64,3 +64,5 @@ No version has been released. The packages carry the number 0.1.0 while they are
 - The update of a module no longer hangs or fails at its end when somebody, such as a backup, reads its tables for long.
 - A module that runs in a closed process and asks for nothing can be installed on the page `/modules`. The server refused it before.
 - `adaptGrid` takes a grid of `@serenity-is/sleekgrid` as it is, without a type cast.
+- A module can give `null` to a command of its database, and PostgreSQL gets NULL. The value was left out before, and the command failed.
+- The page of a product has the star and the flag of the reader, and its history can be searched and filtered by kind and period.

@@ -29,6 +29,14 @@
   min-inline-size: 2.5em;
   text-align: start;
 }
+/* On a card no amount stands below another, so nothing is kept free. */
+.lz-table-cards .lz-money [data-room]::before,
+.lz-table-cards .lz-money [data-rest]::after {
+  content: none;
+}
+.lz-table-cards .lz-money > [data-room] + span {
+  min-inline-size: 0;
+}
 .lz-money-sums {
   display: inline-grid;
   justify-items: end;

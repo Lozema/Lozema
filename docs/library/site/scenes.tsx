@@ -1679,6 +1679,11 @@ export const CarouselOne: Sample = ({ t }) => (
   <Parts.Carousel most={1} label={t('آراء العملاء', 'What customers say')} items={[t('وصل الطلب قبل موعده.', 'The order came early.'), t('التغليف ممتاز.', 'The packing is excellent.'), t('سنطلب مرة أخرى.', 'We will order again.')].map((text, place) => ({ id: String(place), content: <Content.Card title={t('عميل', 'Customer')}>{text}</Content.Card> }))} />
 );
 
+export const CarouselMost: Sample = ({ t }) => {
+  const branches = [t('الرياض', 'Riyadh'), t('جدة', 'Jeddah'), t('القاهرة', 'Cairo'), t('الكويت', 'Kuwait')].map(name => ({ id: name, content: <Content.Card title={name}>{t('فرع ومخزن', 'Branch and warehouse')}</Content.Card> }));
+  return <><Parts.Carousel most={2} label={t('الفروع، اثنان معًا', 'Branches, two at a time')} items={branches} /><Parts.Carousel most={3} label={t('الفروع، ثلاثة معًا', 'Branches, three at a time')} items={branches} /></>;
+};
+
 export const CarouselFew: Sample = ({ t }) => (
   <Parts.Carousel label={t('الفروع', 'Branches')} items={[{ id: 'one', content: <Content.Card title={t('الرياض', 'Riyadh')}>{t('المخزن الرئيسي', 'The main warehouse')}</Content.Card> }]} />
 );

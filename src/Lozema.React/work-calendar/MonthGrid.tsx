@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { addDays, arrowStep, daysBetween, formatLongDate, formatNumber, fromMoment, isRtl, weekStart as startOfWeek } from '@lozema/core';
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Button, IconButton, useDateSettings, useReader, useTexts, type CalendarProps } from '../index';
 import { gregorianMonths, hijriMonths, weeksOf } from './months';
 import { hijriDate, hijriMonthName, hijriOf } from './umalqura';
@@ -143,7 +143,7 @@ export function WorkCalendar({ value, onChange, pick = 'day', calendar = 'gregor
     <div className="lz-cal-work" data-pick={pick}>
       <div ref={box} className={twoMonths ? 'lz-cal-pair' : undefined}>
         {Array.from({ length: count }, (_, index) => months.add(from, index)).map((month, index) => (
-          <Fragment key={index}>
+          <div key={index}>
             <div className="lz-cal-head">
               {index ? <span className="lz-day" /> : <IconButton icon="back" label={texts.previousMonth} onClick={() => turn(-1)} />}
               <span className="lz-cal-names">
@@ -196,7 +196,7 @@ export function WorkCalendar({ value, onChange, pick = 'day', calendar = 'gregor
                 })}
               </tbody>
             </table>
-          </Fragment>
+          </div>
         ))}
       </div>
       <div className="lz-cal-head">

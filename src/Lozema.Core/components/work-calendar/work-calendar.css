@@ -7,18 +7,11 @@
   display: grid;
   text-align: center;
 }
+/* Below each other where the place is too narrow for both, such as beside a menu. */
 .lz-cal-pair {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: auto auto;
-  align-items: start;
-  column-gap: var(--lozema-space-5);
-}
-@media (max-width: 767px) {
-  .lz-cal-pair {
-    grid-auto-flow: row;
-    grid-template-rows: none;
-  }
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lozema-space-3) var(--lozema-space-5);
 }
 /* A press takes the week, so the pointer shows the week. */
 .lz-cal-work[data-pick="week"] tr:hover > td {

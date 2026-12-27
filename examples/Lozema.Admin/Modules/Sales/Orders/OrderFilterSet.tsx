@@ -5,7 +5,8 @@ import { FilterSet, useConditionFilters, type FilterSetProps } from '@lozema/rea
 import { lazy, Suspense, useState } from 'react';
 import { reader, say, zone } from '../../Shared/page.tsx';
 import { withMeaning } from './orderConditions.ts';
-import { conditionFields, NO_FILTERS, USUAL_FILTERS, type Filters, type PageData } from './orders.ts';
+import { conditionFields, NO_FILTERS, USUAL_FILTERS, type Filters } from './orderList.ts';
+import type { PageData } from './orders.ts';
 
 const OrderPeriod = lazy(() => import('./OrderPeriod.tsx'));
 

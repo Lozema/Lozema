@@ -458,7 +458,7 @@ const summaryOf = ({ one, ar, en, marks, seen }) => {
   const isState = look => look.state !== undefined;
   return {
     name: one.name, title: { ar: ar.title, en: en.title }, group: one.group.id, from: en.from, version: en.version, status: en.status,
-    covers: covers[one.name], adds: adds[one.name] ?? [], ids: otherNames[one.name][0].split(' ').filter(Boolean),
+    covers: covers[one.name], adds: adds[one.name] ?? [], also: one.also ?? [], ids: otherNames[one.name][0].split(' ').filter(Boolean),
     properties: listed(false), events: listed(true), methods: en.usage.methods.map(({ name, type }) => ({ name, type })),
     variants: [...en.looks.filter(look => !isState(look)).map(look => look.written), ...seen.filter(isValue).flatMap(({ id }) => {
       const [prop, value] = id.split('=');

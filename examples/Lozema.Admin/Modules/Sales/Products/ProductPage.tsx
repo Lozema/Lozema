@@ -12,6 +12,7 @@ import { StatusBadge } from './StatusBadge.tsx';
 import { CURRENCY, nameIn, type Category, type Failure, type PageData, type Product } from './products.ts';
 
 const RecordHistory = lazy(async () => ({ default: (await import('../../Audit/RecordHistory.tsx')).RecordHistory }));
+const ProductMarks = lazy(() => import('./ProductMarks.tsx'));
 const ProductStock = lazy(() => import('./ProductStock.tsx'));
 type Layout = 'tabbed' | 'classic';
 const ProductPictures = lazy(async () => ({ default: (await import('../Pictures/ProductPictures.tsx')).ProductPictures }));
@@ -164,6 +165,7 @@ function ProductEditor({ initial, categories }: { initial: Product | null; categ
           {product ? <p><span className="lz-num lz-ltr">{product.Code}</span> · {say('Db.Sales.Product.LastChanged')} <span className="lz-num lz-ltr">{momentText(product.LastChanged)}</span>{product.LastChangedBy ? <> · <bdi>{product.LastChangedBy}</bdi></> : null}</p> : null}
         </div>
         <div className="host-filter-ends">
+          {product ? <Suspense><ProductMarks product={product} onChange={apply => setProduct(now => now && apply(now))} /></Suspense> : null}
           <SegmentedControl<Layout> label={say('Site.Settings.RecordLayout')} value={layout} onChange={next => void chooseLayout(next)} items={[{ value: 'tabbed', text: say('Site.Settings.Tabbed') }, { value: 'classic', text: say('Site.Settings.Classic') }]} />
           {product && page.MayDelete ? <Button onClick={() => setAsking(true)}>{text('Delete')}</Button> : null}
         </div>

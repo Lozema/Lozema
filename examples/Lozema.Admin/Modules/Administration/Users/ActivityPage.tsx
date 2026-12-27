@@ -1,12 +1,14 @@
 /** @jsxImportSource react */
 import { Badge, Button, Callout, ConfirmDialog, SegmentedControl, showToast, Skeleton, Toasts } from '@lozema/react';
 import { resolveUrl, stringFormat, type ListResponse } from '@serenity-is/corelib';
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Names } from '../../Audit/entries.ts';
-import { PersonHistory, RecordHistory } from '../../Audit/RecordHistory.tsx';
 import { ask, inPage, momentText, pageData, say } from '../../Shared/page.tsx';
 import { usePasswordAgain } from '../../Shared/passwordAgain.tsx';
+
+const RecordHistory = lazy(async () => ({ default: (await import('../../Audit/RecordHistory.tsx')).RecordHistory }));
+const PersonHistory = lazy(async () => ({ default: (await import('../../Audit/RecordHistory.tsx')).PersonHistory }));
 
 interface PageData { UserId: number; DisplayName: string; IsOwn: boolean; Names?: Names }
 interface Session { Key: string; CreatedDate: string; LastSeenDate: string; EndedDate?: string; EndReason?: string; IsOpen?: boolean; WithSecondStep?: boolean; Browser?: string; IPAddress?: string }
@@ -89,8 +91,11 @@ function Activity() {
   return (
     <>
       {page.Names ? <div className="host-tabs"><SegmentedControl label={text('Title')} items={parts} value={part} onChange={setPart} /></div> : <h2>{text('Sessions')}</h2>}
-      {part === 'sessions' || !page.Names ? <Sessions onEnded={() => setVersion(version + 1)} />
-        : part === 'by' ? <PersonHistory names={page.Names} id={page.UserId} /> : <RecordHistory names={page.Names} type="Administration.User" id={page.UserId} version={version} />}
+      {part === 'sessions' || !page.Names ? <Sessions onEnded={() => setVersion(version + 1)} /> : (
+        <Suspense fallback={<Skeleton />}>
+          {part === 'by' ? <PersonHistory names={page.Names} id={page.UserId} /> : <RecordHistory names={page.Names} type="Administration.User" id={page.UserId} version={version} />}
+        </Suspense>
+      )}
       <Toasts />
     </>
   );

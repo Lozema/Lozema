@@ -66,7 +66,8 @@ export function Carousel({ label, items, most = 4 }: CarouselProps) {
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the arrow keys do what the buttons inside do
     <section className="lz-slides" aria-label={label} onKeyDown={onKeyDown}>
-      <ul ref={track} className="lz-slides-track" data-most={most} onScrollEnd={look}>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the arrow keys move it, and Safari gives a row that scrolls no focus by itself */}
+      <ul ref={track} className="lz-slides-track" data-most={most} aria-label={label} tabIndex={isWhole ? undefined : 0} onScrollEnd={look}>
         {items.map(({ id, content }, place) => <li key={id} inert={place < first || place > last}>{content}</li>)}
       </ul>
       {isWhole ? null : (

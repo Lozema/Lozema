@@ -9,6 +9,6 @@ export const states = {
   ],
   ClockInput: [
     ['minutes', '.lz-clock > :only-child', { name: ['بالدقيقة ومن دون زر', 'To the minute, without a button'], draw: 'ClockPlain' }],
-    ['wrong', '.lz-field-error', { name: ['وقت غير صحيح', 'A wrong time'], act: [['type', 'input', '25:61'], ['key', 'input', 'Tab']] }],
+    ['wrong', '.lz-field-error', { name: ['وقت غير صحيح', 'A wrong time'], act: [['type', 'input', '25:61'], ['leave', 'input']] }],
   ],
 };

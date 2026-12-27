@@ -191,7 +191,7 @@ export function ColorPicker({ value, onChange, onCommit, canFade = false, preset
         <p className="lz-color-contrast">
           <span ref={paint} className="lz-color-sample" data-text={words.sample} aria-hidden="true" />
           {/* Rounded down: 4.49 is not enough where 4.5 is needed. */}
-          <span>{words.contrast.replace('#', () => against.text)} <bdi className="lz-num">{formatNumber(Math.floor(contrast * 10) / 10, reader)}:1</bdi>. {words[contrast >= 7 ? 'all' : contrast >= 4.5 ? 'text' : contrast >= 3 ? 'large' : 'none']}</span>
+          <span>{words.contrast.replace('#', () => against.text)} <bdi className="lz-num">{formatNumber(Math.floor(contrast * 10) / 10, reader)}:{formatNumber(1, reader)}</bdi>. {words[contrast >= 7 ? 'all' : contrast >= 4.5 ? 'text' : contrast >= 3 ? 'large' : 'none']}</span>
         </p>
       ) : null}
       <Choices title={words.tokens} items={named} value={value} onChoose={choose} />

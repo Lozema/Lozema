@@ -42,7 +42,6 @@
     --lz-many: 4;
   }
 }
-/* The row itself takes the focus where the browser lets people scroll it with the keyboard. */
 .lz-slides-track:focus-visible {
   outline-offset: calc(-1 * var(--lozema-focus-width));
 }

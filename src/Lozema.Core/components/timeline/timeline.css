@@ -12,8 +12,10 @@
 .lz-timeline > p {
   margin: 0;
 }
+/* `minmax`: entries out of sight keep the width of a wider window as their least one. */
 .lz-timeline-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--lozema-space-4);
 }
 .lz-timeline-list :is(h2, h3) {

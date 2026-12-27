@@ -1,7 +1,7 @@
 export const usage = {
   MoneyText: {
     when: ['لعمود فيه أكثر من عملة، مثل طلبات الشراء من عدة بلاد.', 'For a column with more than one currency, such as purchase orders from several countries.'],
-    not: ['للكتابة في نموذج استخدم `MoneyInput`. وداخل جملة تكفي الدالة `formatMoney`.', 'For typing in a form use `MoneyInput`. Inside a sentence the function `formatMoney` is enough.'],
+    not: ['للكتابة في نموذج استخدم `MoneyInput`. وداخل جملة تكفي الدالة formatMoney.', 'For typing in a form use `MoneyInput`. Inside a sentence the function formatMoney is enough.'],
     keys: [],
     reader: ['يُقرأ المبلغ ثم اسم العملة. المكان المحجوز لا يُقرأ.', 'The amount is read and then the currency. The room that is kept is not read.'],
     arabic: ['الاسم القصير للعملة على يسار المبلغ، والأرقام تبقى من اليسار إلى اليمين، فتقف الفواصل في خط واحد.', 'The short name of the currency stands to the left of the amount. Digits still run from left to right, so the points stand in one line.'],

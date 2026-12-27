@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/core';
+import { Selection, type NodeSelection } from '@tiptap/pm/state';
 
 const choice = <Value extends string>(name: string, values: readonly Value[], usual: Value) => ({
   default: usual,
@@ -13,4 +14,15 @@ export const Picture = Node.create({
   addAttributes: () => ({ src: { default: '' }, alt: { default: '' }, size: choice('data-size', ['small', 'medium', 'large', 'full'], 'medium'), place: choice('data-place', ['start', 'center', 'end'], 'center') }),
   parseHTML: () => [{ tag: 'img[src^="/"][alt]:not([src^="//"])' }],
   renderHTML: ({ HTMLAttributes }) => ['img', HTMLAttributes],
+  addKeyboardShortcuts() {
+    return {
+      /* Safari knows no place for the cursor at the end of Arabic text. The editor then expects one more line below, and the arrow would pass the picture. */
+      ArrowDown: ({ editor: { state, commands } }) => {
+        const { $head, empty } = state.selection;
+        if (!empty || $head.parentOffset < $head.parent.content.size) return false;
+        const next = Selection.findFrom(state.doc.resolve($head.after()), 1) as Partial<NodeSelection> | null;
+        return next?.node?.type === this.type && commands.setNodeSelection(next.from!);
+      },
+    };
+  },
 });

@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import { readQuery } from '@lozema/react/grid-tools';
 import { draftOf, draftSums, withChosen, type DraftLine } from './drafts.ts';
 import { sums } from './money.ts';
-import { cancellable, conditionFields, isShort, orderFields, NO_FILTERS, readFilters, reservedIn, returnable, shipsFrom, stepBefore, tidied, toRequest, writeFilters, type Choice, type Filters, type OrderState } from './orders.ts';
+import { conditionFields, orderFields, NO_FILTERS, readFilters, tidied, toRequest, writeFilters, type Filters } from './orderList.ts';
+import { cancellable, isShort, reservedIn, returnable, shipsFrom, stepBefore, type Choice, type OrderState } from './orders.ts';
 import { readMore, withMeaning } from './orderConditions.ts';
 import { askedFor, inWordsOf, withoutLanguage } from '../../Shared/words.ts';
 
