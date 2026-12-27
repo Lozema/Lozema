@@ -73,6 +73,7 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 ### Changed
 
+- A page of a module can be used from the moment its script is there. Before, a link or a button that somebody pressed too early on a slow connection led to an empty page.
 - A number, date or amount that cannot be read shows its error only after the press that left the field. Before, the error moved the button away in Firefox and Safari, and the first press on "Save" did nothing.
 - The text editor is lighter: 21 KB less before compression. It brought along parts that it never used.
 - The rows of `RecordPicker` come together with the filters above them. The filters came later and pushed the rows down, so a quick press could meet another place.

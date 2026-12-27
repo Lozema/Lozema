@@ -146,7 +146,15 @@ test('a package is refused, installed, used in both languages, and removed', asy
   await check(page, errors);
   await page.setViewportSize({ width: 1280, height: 760 });
 
+  /* On a slow connection nobody can send the form before the script is there that takes it. */
+  await page.route('**/host/modules.js*', async route => { await new Promise(resolve => { setTimeout(resolve, 1000); }); await route.continue(); });
   await page.getByRole('link', { name: 'إعلان جديد' }).click();
+  await page.waitForURL('**/edit', { waitUntil: 'commit' });
+  /* A field that a module wants to begin with gets the cursor then. */
+  await page.locator('[data-module][inert] input:not([type=hidden])').first().evaluate(field => { field.setAttribute('autofocus', ''); });
+  await page.locator('[data-module]:not([inert])').waitFor();
+  expect(await page.evaluate(() => document.activeElement?.hasAttribute('autofocus'))).toBe(true);
+  await page.unroute('**/host/modules.js*');
   await page.getByLabel('النص').fill('الدوام حتى الثالثة.');
   await page.getByText('بقي 1981 حرفًا').waitFor();
   /* The browser would stop an empty title itself. This one is stopped by the module. */
@@ -256,12 +264,15 @@ test('a module that nobody trusts works in a closed frame and reaches nothing ou
   await dialog.getByRole('button', { name: 'تثبيت' }).click();
   await card.getByRole('button', { name: 'تشغيل' }).click();
   await card.getByText('في عملية مغلقة', { exact: true }).waitFor();
+  /* On a slow connection somebody presses a link before the script of the frame is there. It waits instead of leading the frame away. */
+  await page.route('**/host/modules.js*', async route => { await new Promise(resolve => { setTimeout(resolve, 1000); }); await route.continue(); });
   await card.getByRole('link', { name: 'فتح' }).click();
 
   /* It works as inside the application: links, a script of its own, a wrong field, saving, and the page around it goes along. */
   const frame = page.frameLocator('iframe.host-frame');
   await frame.getByRole('link', { name: 'إعلان جديد' }).click();
   await page.waitForURL('**/m/guest.announcements/edit');
+  await page.unroute('**/host/modules.js*');
   await page.getByRole('heading', { level: 1, name: 'إعلان جديد' }).waitFor();
   expect(await page.title()).toBe('إعلان جديد - Lozema');
   await frame.getByLabel('النص').fill('الدوام حتى الثالثة.');

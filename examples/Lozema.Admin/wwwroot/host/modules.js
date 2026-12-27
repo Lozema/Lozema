@@ -133,6 +133,10 @@ const start = async root => {
     }
     run(button, JSON.parse(button.dataset.values ?? '{}'), button);
   });
+  /* The server sends a page of a module inactive, because a form or a link that somebody uses before this point would go the wrong way. */
+  root.inert = false;
+  /* The browser passed over this field meanwhile. In a frame it does so anyway. */
+  if (!inFrame && document.activeElement === document.body) root.querySelector('[autofocus]')?.focus();
   for (const address of (root.dataset.styles ?? '').split(' ').filter(Boolean)) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';
