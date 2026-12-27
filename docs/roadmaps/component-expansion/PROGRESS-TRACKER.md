@@ -8,8 +8,8 @@ A task is merged only with a pull request, and nothing is finished without evide
 | --- | --- |
 | Planned | 12 |
 | In progress | 0 |
-| Built, not merged | 11 |
-| Merged into develop | 27 |
+| Built, not merged | 7 |
+| Merged into develop | 31 |
 | Verified | 0 |
 | Blocked | 0 |
 
@@ -49,10 +49,10 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | Task | Component | State | Pull request | Evidence |
 | --- | --- | --- | --- | --- |
-| [CX-30](IMPLEMENTATION-TASKS.md#cx-30) | Charts that filter | Built, not merged | - | `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server |
-| [CX-31](IMPLEMENTATION-TASKS.md#cx-31) | VisualFilterBar | Built, not merged | - | `tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure; `src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition |
-| [CX-32](IMPLEMENTATION-TASKS.md#cx-32) | Analytical dashboard | Built, not merged | - | `tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application; `tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library; `tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted |
-| [CX-33](IMPLEMENTATION-TASKS.md#cx-33) | ChartExplorer | Built, not merged | - | `src/Lozema.React/chart-explorer/kinds.test.ts` and `tests/browser/chart-explorer.test.ts`: only suitable kinds are offered, and the others say why; `tests/app/reports.test.ts`: the numbers are those of the database and a saved chart opens the same, on the real application; `tests/dotnet/Lozema.Admin.Tests/ReportExplorerTests.cs`: the page is offered only the measures of the reader, and the server refuses the others |
+| [CX-30](IMPLEMENTATION-TASKS.md#cx-30) | Charts that filter | Merged into develop | [393](https://github.com/Lozema/Lozema/pull/393) | `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server |
+| [CX-31](IMPLEMENTATION-TASKS.md#cx-31) | VisualFilterBar | Merged into develop | [393](https://github.com/Lozema/Lozema/pull/393) | `tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure; `src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition |
+| [CX-32](IMPLEMENTATION-TASKS.md#cx-32) | Analytical dashboard | Merged into develop | [393](https://github.com/Lozema/Lozema/pull/393) | `tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application; `tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library; `tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted |
+| [CX-33](IMPLEMENTATION-TASKS.md#cx-33) | ChartExplorer | Merged into develop | [393](https://github.com/Lozema/Lozema/pull/393) | `src/Lozema.React/chart-explorer/kinds.test.ts` and `tests/browser/chart-explorer.test.ts`: only suitable kinds are offered, and the others say why; `tests/app/reports.test.ts`: the numbers are those of the database and a saved chart opens the same, on the real application; `tests/dotnet/Lozema.Admin.Tests/ReportExplorerTests.cs`: the page is offered only the measures of the reader, and the server refuses the others |
 
 ## 1.3 Planning and resources
 
