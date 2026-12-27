@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/core';
 import { useEffect, useRef, useState } from 'react';
-import type { PictureFacts, TextPictureOptions } from '../rich-text/pictures';
+import type { PictureFacts, TextPictureOptions } from '../rich-text/picture-types';
 
 /** A picture on its way into the text. It stands beside the text until it has an address and a description. */
 export interface WaitingPicture extends PictureFacts {

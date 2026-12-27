@@ -6,7 +6,7 @@ import { useRoving } from '../shared/useRoving';
 import type { TextAlign } from './direction';
 import { extensions } from './extensions';
 import { readLink } from './link';
-import type { PictureControl, TextPictures } from './pictures';
+import type { PictureControl, TextPictures } from './picture-types';
 import { useWords } from './words';
 
 /** A value that is filled in later, such as the name of the customer in a message. */

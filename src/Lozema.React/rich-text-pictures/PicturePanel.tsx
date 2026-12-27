@@ -2,7 +2,8 @@
 import { formatNumber } from '@lozema/core';
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { announce, Button, Checkbox, Field, Icon, isAccepted, ProgressBar, Select, TextInput, useReader, useTexts } from '../index';
-import type { PictureFacts, PicturePanelProps, PicturePlace, PictureSize } from '../rich-text/pictures';
+import type { Editor } from '@tiptap/core';
+import type { PictureFacts, PicturePanelProps, PicturePlace, PictureSize } from '../rich-text/picture-types';
 import { useWaiting } from './useWaiting';
 import { useWords } from './words';
 
@@ -37,12 +38,12 @@ function Facts({ alt, isDecoration, isMissing, size, place, onAlt, onLook }: Fac
 const focusIn = (panel: HTMLElement | null) => panel?.querySelector<HTMLElement>(`${TEXT_FIELD}:enabled, button`)?.focus();
 
 /** Where the selected picture stands, or null. */
-const selectedIn = (editor: PicturePanelProps['editor']) => {
+const selectedIn = (editor: Editor) => {
   const { selection } = editor.state;
   return 'node' in selection && (selection.node as { type: { name: string } }).type.name === 'picture' ? { at: selection.from, facts: (selection.node as unknown as { attrs: PictureFacts }).attrs } : null;
 };
 
-function Selected({ editor, at, facts }: { editor: PicturePanelProps['editor']; at: number; facts: PictureFacts }) {
+function Selected({ editor, at, facts }: { editor: Editor; at: number; facts: PictureFacts }) {
   const words = useWords();
   /* An empty description is kept here and not in the text, where it would mean decoration. */
   const [isEmptied, setEmptied] = useState(false);
@@ -74,7 +75,8 @@ function Selected({ editor, at, facts }: { editor: PicturePanelProps['editor']; 
 }
 
 /** Below the text: the picture that is on its way, or the one that is selected. */
-export function PicturePanel({ editor, control, upload, accept = 'image/png,image/jpeg,image/webp,image/gif', maxSize, onWaiting }: PicturePanelProps) {
+export function PicturePanel({ editor: given, control, upload, accept = 'image/png,image/jpeg,image/webp,image/gif', maxSize, onWaiting }: PicturePanelProps) {
+  const editor = given as Editor;
   const words = useWords();
   const texts = useTexts();
   const reader = useReader();

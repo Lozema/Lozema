@@ -189,8 +189,8 @@
   - Solved messages leave the list, and the new number is read out
   - Messages of the server and of the fields stand together
   - It works inside a dialog
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/messages.test.ts`: the number in words, the filter, a field in a closed tab, solved messages, a dialog, 320 pixels; `src/Lozema.React/messages/list.test.ts`: order, the same message once; `PageMessagesTests.cs`: the form that the page reads
+- **State:** Merged into develop
+- **Evidence:** [pull request 390](https://github.com/Lozema/Lozema/pull/390); `tests/browser/messages.test.ts`: the number in words, the filter, a field in a closed tab, solved messages, a dialog, 320 pixels; `src/Lozema.React/messages/list.test.ts`: order, the same message once; `PageMessagesTests.cs`: the form that the page reads
 
 <a id="cx-10"></a>
 
@@ -210,8 +210,8 @@
   - A list can be filtered by favorites
   - A person cannot mark a record that they may not open
   - Who holds a lock is shown only to those who may see the person
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/record-marks.test.ts`: words and shapes, the person or none, the same mark in four places, a mark that fails and goes back, names in a list, the states of a module; `RecordMarkTests.cs`: marks of one person, the filter, records that may not be opened, the limit, a deleted product; `tests/app/list-panels.test.ts`: star and flag in the product list; One table holds both kinds of marks. The name of a person stands in a mark only when the page gives it, and the guide says that the server decides that
+- **State:** Merged into develop
+- **Evidence:** [pull request 390](https://github.com/Lozema/Lozema/pull/390); `tests/browser/record-marks.test.ts`: words and shapes, the person or none, the same mark in four places, a mark that fails and goes back, names in a list, the states of a module; `RecordMarkTests.cs`: marks of one person, the filter, records that may not be opened, the limit, a deleted product; `tests/app/list-panels.test.ts`: star and flag in the product list; One table holds both kinds of marks. The name of a person stands in a mark only when the page gives it, and the guide says that the server decides that
 
 <a id="cx-11"></a>
 
@@ -252,8 +252,8 @@
   - Full screen and back keeps what was typed and the focus
   - The question about unsaved work comes from every way of closing
   - Dialog is unchanged
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/work-dialog.test.ts`: keys and pointer in both directions, the edges of the window, a window that shrinks, the whole screen and back, the question about unsaved work, a phone; `src/Lozema.React/work-dialog/place.test.ts`: limits of place and size
+- **State:** Merged into develop
+- **Evidence:** [pull request 390](https://github.com/Lozema/Lozema/pull/390); `tests/browser/work-dialog.test.ts`: keys and pointer in both directions, the edges of the window, a window that shrinks, the whole screen and back, the question about unsaved work, a phone; `src/Lozema.React/work-dialog/place.test.ts`: limits of place and size
 
 <a id="cx-13"></a>
 
@@ -264,7 +264,7 @@
 - **Solution:** `pictures={textPictures({ upload })}`, from a file of its own, turns images on and gives back an address; sizes are four steps and not free pixels, so a text fits every screen and needs no style attribute. `tools` chooses and orders the toolbar. Underline stays out, by the lasting rule of the owner.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** [CX-14](IMPLEMENTATION-TASKS.md#cx-14)
-- **Where:** `src/Lozema.React/rich-text/RichTextEditor.tsx`, `src/Lozema.React/rich-text/extensions.ts`, `src/Lozema.React/rich-text/direction.ts`, `src/Lozema.React/rich-text/pictures.ts`, `src/Lozema.React/rich-text-pictures/PicturePanel.tsx`
+- **Where:** `src/Lozema.React/rich-text/RichTextEditor.tsx`, `src/Lozema.React/rich-text/extensions.ts`, `src/Lozema.React/rich-text/direction.ts`, `src/Lozema.React/rich-text/pictures.ts`, `src/Lozema.React/rich-text/picture-types.ts`, `src/Lozema.React/rich-text-pictures/PicturePanel.tsx`
 - **Elements:** Rich Text Editor
 - **Accepted when:**
   - An image cannot be saved without a description or the mark "decoration"
@@ -312,8 +312,8 @@
   - It works in both directions, and with `chartsLtr`
   - A target for each month stands beside the actual value
   - Six themes, high contrast and print
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/business-charts.test.ts`: sides of the axes, units, goals, zeros at one height, time from left to right, a phone; `src/Lozema.React/business-charts/axes.test.ts` and `refuse.test.ts`: scales, and pictures that would mislead
+- **State:** Merged into develop
+- **Evidence:** [pull request 390](https://github.com/Lozema/Lozema/pull/390); `tests/browser/business-charts.test.ts`: sides of the axes, units, goals, zeros at one height, time from left to right, a phone; `src/Lozema.React/business-charts/axes.test.ts` and `refuse.test.ts`: scales, and pictures that would mislead
 
 <a id="cx-16"></a>
 
@@ -331,8 +331,8 @@
   - Gain, loss and total differ by more than color
   - Values below zero work in both
   - A bullet row says the value, the target and the difference in words
-- **State:** Built, not merged
-- **Evidence:** `src/Lozema.React/business-charts/sums.test.ts`: exact sums with decimals and below zero; `tests/browser/waterfall-bullet.test.ts`: where the bars start and end in both directions, words and patterns, the table, steps and rows that open, a phone
+- **State:** Merged into develop
+- **Evidence:** [pull request 390](https://github.com/Lozema/Lozema/pull/390); `src/Lozema.React/business-charts/sums.test.ts`: exact sums with decimals and below zero; `tests/browser/waterfall-bullet.test.ts`: where the bars start and end in both directions, words and patterns, the table, steps and rows that open, a phone
 
 <a id="cx-17"></a>
 
@@ -350,8 +350,8 @@
   - Each point can be reached with the keyboard, in the order of the horizontal axis
   - Points that lie on each other can all be read
   - 1,000 points are drawn in less than 200 ms on the test machine
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/scatter.test.ts`: order of reading, shapes, areas, points in one place, a press and Enter, a phone, 1,000 points in less than 200 ms; `src/Lozema.React/business-charts/shapes.test.ts`: the area carries the value
+- **State:** Merged into develop
+- **Evidence:** [pull request 390](https://github.com/Lozema/Lozema/pull/390); `tests/browser/scatter.test.ts`: order of reading, shapes, areas, points in one place, a press and Enter, a phone, 1,000 points in less than 200 ms; `src/Lozema.React/business-charts/shapes.test.ts`: the area carries the value
 
 <a id="cx-18"></a>
 
