@@ -225,7 +225,7 @@ test('ten thousand open nodes: only those in view are drawn, each key finds its 
   expect(await row(page, 'b99-98').getAttribute('aria-setsize')).toBe('99');
   await page.keyboard.press('ArrowUp');
   expect(await focused(page)).toBe('b99-97');
-  const slow = await page.evaluate(async () => {
+  const round = () => page.evaluate(async () => {
     const box = document.querySelector('[role="tree"]')!;
     const frame = () => new Promise(done => { requestAnimationFrame(done); });
     const all: number[] = [];
@@ -238,6 +238,8 @@ test('ten thousand open nodes: only those in view are drawn, each key finds its 
     }
     return all.toSorted((a, b) => a - b)[36]!;
   });
+  /* The best of three: what else runs on the machine makes a round slower, never faster. */
+  const slow = Math.min(await round(), await round(), await round());
   /* The row with the focus stays, so the focus is not lost while others are in view. */
   expect(await focused(page)).toBe('b99-97');
   expect(await page.getByRole('treeitem').count()).toBeLessThan(80);
