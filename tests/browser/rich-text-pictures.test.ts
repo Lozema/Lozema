@@ -151,7 +151,8 @@ describe.concurrent.each(['ar', 'en'] as const)('%s', lang => {
         document.execCommand('insertText', false, '7');
         await new Promise<void>(go => {
           const { port1, port2 } = new MessageChannel();
-          port1.onmessage = () => go();
+          port1.addEventListener('message', () => go(), { once: true });
+          port1.start();
           port2.postMessage(0);
         });
       }
