@@ -108,7 +108,8 @@ describe.concurrent.each(['ar', 'en'] as const)('in %s', lang => {
     expect((await groups(page))[0]).toBe('Approvals|1|4 5');
     expect([await total(page), await heard(page)]).toEqual(['3', ['5']]);
     await page.locator('[data-lz-read-all]').click();
-    expect((await groups(page)).map(one => one.split('|')[1])).toEqual(['', '', '']);
+    /* The bell tells the list, which draws itself a moment later. */
+    await expect.poll(async () => (await groups(page)).map(one => one.split('|')[1])).toEqual(['', '', '']);
     await page.close();
   });
 
@@ -119,7 +120,7 @@ describe.concurrent.each(['ar', 'en'] as const)('in %s', lang => {
     await page.getByText('Done: approve:12').waitFor();
     expect([await total(page), await heard(page)]).toEqual(['42', ['4']]);
     await page.locator('[data-lz-read-all]').click();
-    expect((await groups(page))[0]).toBe('Approvals||4 5');
+    await expect.poll(async () => (await groups(page))[0]).toBe('Approvals||4 5');
     await page.close();
   });
 
