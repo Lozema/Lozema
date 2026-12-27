@@ -38,6 +38,13 @@ import * as Marks from '@lozema/react/record-marks';
 import * as Messages from '@lozema/react/messages';
 import * as Reports from '@lozema/react/business-charts';
 import * as Frames from '@lozema/react/chart-frame';
+import * as Ai from '@lozema/react/ai';
+import * as AiReviews from '@lozema/react/ai-review';
+import * as AiWriting from '@lozema/react/ai-writing';
+import * as Cards from '@lozema/react/configurable-card';
+import * as Graph from '@lozema/react/smart-chart';
+import * as Data from '@lozema/react/smart-data';
+import * as Smart from '@lozema/react/smart-form';
 import * as Micro from '@lozema/react/microcharts';
 import * as Trees from '@lozema/react/work-tree';
 import * as Notices from '@lozema/react/notice-list';
@@ -58,13 +65,15 @@ import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
 import * as Tables from '@lozema/react/simple-table';
 import * as Special from '@lozema/react/special-charts';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { pictures } from './data/pictures';
 import { orderFiles, pageStorage } from './groups/attachments/storage';
 import { barcodeStream } from './groups/combined-fields/barcode-picture';
 import { launch, prices } from './groups/document-viewer/files';
 import { projectFiles, treeStorage } from './groups/file-manager/storage';
-import type { Sample } from './samples';
+import { find, productList, type Product } from './groups/smart-data/server';
+import { addUp } from './groups/smart-chart/sums';
+import type { Sample, Words } from './samples';
 
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
 /** An answer that never comes, for what is shown while somebody waits. */
@@ -2032,3 +2041,254 @@ export const ExplorerDivided = (({ t }) => <ExplorerScene t={t} start={{ split: 
 export const ExplorerInstead = (({ t }) => <ExplorerScene t={t} start={{ measure: 'average', by: 'city', kind: 'donut' }} />) satisfies Sample;
 export const ExplorerWaiting = (({ t }) => <ExplorerScene t={t} start={{}} load={() => new Promise(() => {})} />) satisfies Sample;
 export const ExplorerFailed = (({ t }) => <ExplorerScene t={t} start={{}} load={() => Promise.reject(new Error('offline'))} />) satisfies Sample;
+
+export const SmartFormErrors = (({ t }) => {
+  const [values, setValues] = useState<Smart.FormValues>({ Name: '', Price: -5, Code: 'CH-1042' });
+  return (
+    <Smart.SmartForm
+      description={{ version: 1, key: 'Shop.Product', fields: [
+        { name: 'Name', label: t('الاسم', 'Name'), kind: 'text', required: true },
+        { name: 'Price', label: t('السعر', 'Price'), kind: 'number', least: 0 },
+        { name: 'Code', label: t('الرمز', 'Code'), kind: 'text' },
+      ] }}
+      values={values}
+      onChange={(name, value) => setValues({ ...values, [name]: value })}
+      errors={{ Name: t('هذا الحقل مطلوب', 'This field is required'), Price: t('أقل قيمة مسموحة هي 0', 'The smallest allowed value is 0'), Code: t('هذا الرمز لمنتج آخر', 'Another product has this code') }}
+    />
+  );
+}) satisfies Sample;
+
+export const SmartFormRead = (({ t }) => (
+  <Smart.SmartForm
+    readOnly
+    description={{ version: 1, key: 'Shop.Product', fields: [
+      { name: 'Name', label: t('الاسم', 'Name'), kind: 'text', required: true },
+      { name: 'City', label: t('المخزن', 'Warehouse'), kind: 'choice' },
+      { name: 'Price', label: t('السعر', 'Price'), kind: 'number', decimals: 2 },
+      { name: 'Since', label: t('يُباع منذ', 'Sold since'), kind: 'date' },
+      { name: 'Online', label: t('يظهر في المتجر', 'Shown in the shop'), kind: 'yesNo' },
+      { name: 'Text', label: t('الوصف', 'Description'), kind: 'longText' },
+    ] }}
+    values={{ Name: t('كرسي مكتب', 'Office chair'), City: 1, Price: 1350, Since: '2026-11-02', Online: true, Text: t('بذراعين، وارتفاعه يتغيّر.', 'With arms, and its height can be changed.') }}
+    choices={{ City: [{ value: 1, text: t('الرياض', 'Riyadh') }, { value: 2, text: t('جدة', 'Jeddah') }] }}
+    onChange={nothing}
+  />
+)) satisfies Sample;
+
+export const SmartFormReplaced = (({ t }) => {
+  const [values, setValues] = useState<Smart.FormValues>({ Name: t('كرسي مكتب', 'Office chair'), Size: 'm' });
+  return (
+    <Smart.SmartForm
+      description={{ version: 1, key: 'Shop.Product', fields: [
+        { name: 'Name', label: t('الاسم', 'Name'), kind: 'text', required: true },
+        { name: 'Size', label: t('المقاس', 'Size'), kind: 'other', control: 'size' },
+      ] }}
+      values={values}
+      onChange={(name, value) => setValues({ ...values, [name]: value })}
+      controls={{ size: ({ field, value, onChange }) => <L.SegmentedControl label={field.label} value={String(value)} onChange={onChange} items={[{ value: 's', text: t('صغير', 'Small') }, { value: 'm', text: t('وسط', 'Medium') }, { value: 'l', text: t('كبير', 'Large') }]} /> }}
+    />
+  );
+}) satisfies Sample;
+
+export const SmartFormNew = (({ t }) => {
+  const [values, setValues] = useState<Smart.FormValues>({ Code: null, Email: null, English: null, Rank: null, Text: null });
+  return (
+    <Smart.SmartForm
+      isNew
+      description={{ version: 1, key: 'Shop.Supplier', fields: [
+        { name: 'Code', label: t('الرمز', 'Code'), kind: 'text', required: true, readOnly: true, setOnce: true, shortest: 3, pattern: '[A-Z]+', patternHint: t('حروف لاتينية كبيرة فقط', 'Capital letters only') },
+        { name: 'Email', label: t('البريد الإلكتروني', 'Email'), kind: 'text', shape: 'email' },
+        { name: 'English', label: t('الاسم بالإنجليزية', 'Name in English'), kind: 'text', extensions: { writtenIn: 'en' } },
+        { name: 'Rank', label: t('الترتيب', 'Rank'), kind: 'number', setLater: true, hint: t('يُحدد بعد الحفظ', 'Set after saving') },
+        { name: 'Text', label: t('العنوان', 'Address'), kind: 'text', extensions: { wide: true } },
+      ] }}
+      values={values}
+      onChange={(name, value) => setValues({ ...values, [name]: value })}
+    />
+  );
+}) satisfies Sample;
+
+export const SmartFormTooNew = (() => <Smart.SmartForm description={{ version: 2, key: 'Shop.Product', fields: [] }} values={{}} onChange={nothing} />) satisfies Sample;
+
+function TableScene({ t, saved, load, version = 1 }: Parameters<Sample>[0] & { saved?: string; load?: () => Promise<Data.SmartAnswer<Product>>; version?: number }) {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({
+    description: { ...productList(t), version }, pageSize: 4, firstView: 'one',
+    load: load ?? (request => find(t, request, language)),
+    choices: { Group: [{ value: 'office', text: t('المكتب', 'Office') }, { value: 'home', text: t('المنزل', 'Home') }] },
+    views: [{ id: 'one', name: t('المكتب فقط', 'Office only'), content: saved ?? '' }],
+  });
+  const done = () => Promise.resolve();
+  return <Data.SmartTable data={data} label={t('المنتجات', 'Products')} rowId={row => String(row.Id)} rowName={row => row.Name} views={{ onCreate: () => Promise.resolve('one'), onSave: done, onRename: done, onRemove: done }} />;
+}
+
+export const SmartTableView = (({ t }) => <TableScene t={t} saved='{"version":1,"filters":[{"field":"Group","operator":"oneOf","value":["office"]}],"sort":["Price desc"],"columns":[{"id":"Name","isShown":true},{"id":"Price","isShown":true},{"id":"State","isShown":true},{"id":"Group","isShown":false},{"id":"Stock","isShown":false},{"id":"Since","isShown":false},{"id":"Online","isShown":false}]}' />) satisfies Sample;
+export const SmartTablePartial = (({ t }) => <TableScene t={t} saved='{"version":1,"filters":[{"field":"Cost","operator":"more","value":50}]}' />) satisfies Sample;
+export const SmartTableNothing = (({ t }) => <TableScene t={t} saved='{"version":1,"filters":[{"field":"Price","operator":"more","value":5000}]}' />) satisfies Sample;
+export const SmartTableLoading = (({ t }) => <TableScene t={t} load={() => new Promise(nothing)} />) satisfies Sample;
+export const SmartTableFailed = (({ t }) => <TableScene t={t} load={() => Promise.reject(new Error(t('الخادم لا يرد.', 'The server does not answer.')))} />) satisfies Sample;
+export const SmartTableTooNew = (({ t }) => <TableScene t={t} version={2} />) satisfies Sample;
+
+const boxOf = () => <L.Icon name="box" />;
+const onlineOf = (row: Product, text: string) => <L.Badge tone={row.Online ? 'success' : 'neutral'}>{text}</L.Badge>;
+const editOf = (word: string) => (row: Product) => <L.IconButton icon="edit" size="sm" label={`${word} ${row.Name}`} onClick={nothing} />;
+
+function ListScene({ t, fails = false }: Parameters<Sample>[0] & { fails?: boolean }) {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({
+    description: productList(t), pageSize: 6,
+    load: request => (fails ? Promise.reject(new Error(t('الخادم لا يرد. حاول بعد قليل.', 'The server does not answer. Try again in a moment.'))) : find(t, { ...request, sort: [{ field: 'State', isDown: false }], skip: 34 }, language)),
+  });
+  return <Data.SmartList data={data} label={t('المنتجات', 'Products')} rowId={row => String(row.Id)} group="State" text={['Stock']} value="Online" media={boxOf} cells={{ Online: onlineOf }} actions={editOf(t('تعديل', 'Edit'))} />;
+}
+
+export const SmartListGrouped = (({ t }) => <ListScene t={t} />) satisfies Sample;
+export const SmartListFailed = (({ t }) => <ListScene t={t} fails />) satisfies Sample;
+
+function CardScene({ t, saved, load, ...rest }: Parameters<Sample>[0] & { saved?: string; load?: () => Promise<Data.SmartAnswer<Product>> } & Partial<Data.SmartCardsProps<Product>>) {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({
+    description: productList(t), pageSize: 2, firstView: 'one',
+    load: load ?? (request => find(t, request, language)),
+    views: [{ id: 'one', name: t('المكتب فقط', 'Office only'), content: saved ?? '' }],
+  });
+  return <Data.SmartCards data={data} label={t('المنتجات', 'Products')} rowId={row => String(row.Id)} {...rest} />;
+}
+
+export const SmartCardsActions = (({ t }) => <CardScene t={t} title="Name" fields={['Price', 'Online']} cells={{ Online: onlineOf }} actions={editOf(t('تعديل', 'Edit'))} />) satisfies Sample;
+export const SmartCardsLevels = (({ t }) => <><CardScene t={t} level={2} fields={['Price']} /><CardScene t={t} level={3} fields={['Stock']} /><CardScene t={t} level={4} fields={['Since']} /></>) satisfies Sample;
+export const SmartCardsNothing = (({ t }) => <CardScene t={t} saved='{"version":1,"filters":[{"field":"Price","operator":"more","value":5000}]}' />) satisfies Sample;
+export const SmartCardsLoading = (({ t }) => <CardScene t={t} load={() => new Promise(nothing)} />) satisfies Sample;
+export const SmartCardsFailed = (({ t }) => <CardScene t={t} load={() => Promise.reject(new Error(t('الخادم لا يرد.', 'The server does not answer.')))} />) satisfies Sample;
+
+function SmartFilterScene({ t, saved }: Parameters<Sample>[0] & { saved: string }) {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({
+    description: productList(t), firstView: 'one',
+    load: request => find(t, request, language),
+    choices: { Group: [{ value: 'office', text: t('المكتب', 'Office') }, { value: 'home', text: t('المنزل', 'Home') }] },
+    views: [{ id: 'one', name: t('المكتب فقط', 'Office only'), content: saved }],
+  });
+  const done = () => Promise.resolve();
+  return <Data.SmartFilters data={data} tools={<L.Button size="sm" onClick={data.reload}>{t('حدّث', 'Refresh')}</L.Button>} views={{ onCreate: () => Promise.resolve('one'), onSave: done, onRename: done, onRemove: done }} />;
+}
+
+export const SmartFiltersView = (({ t }) => <SmartFilterScene t={t} saved='{"version":1,"filters":[{"field":"Group","operator":"oneOf","value":["office"]}]}' />) satisfies Sample;
+export const SmartFiltersPartial = (({ t }) => <SmartFilterScene t={t} saved='{"version":1,"filters":[{"field":"Cost","operator":"more","value":50}]}' />) satisfies Sample;
+
+/** The answer for one letter comes late, after that for the next one. The address keeps what is asked. */
+export const SmartTableAddress = (({ t }) => {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({
+    description: productList(t), pageSize: 5, address: 'list',
+    load: async request => { await new Promise(done => { setTimeout(done, request.search.length === 1 ? 900 : 0); }); return find(t, request, language); },
+  });
+  return <Data.SmartTable data={data} label={t('المنتجات', 'Products')} rowId={row => String(row.Id)} rowName={row => row.Name} />;
+}) satisfies Sample;
+
+export const SmartTableLooks: Sample = ({ t }) => {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({ description: productList(t), pageSize: 2, load: request => find(t, request, language) });
+  const label = t('المنتجات', 'Products');
+  return (
+    <>
+      <Data.SmartTable data={data} label={label} rowId={row => String(row.Id)} rowName={row => row.Name} view="table" density="compact" />
+      <Data.SmartTable data={data} label={label} rowId={row => String(row.Id)} rowName={row => row.Name} view="auto" density="comfortable" />
+      <Data.SmartTable data={data} label={label} rowId={row => String(row.Id)} rowName={row => row.Name} view="cards" />
+    </>
+  );
+};
+
+const TableBelow = /* @__PURE__ -- a page without the chart leaves it out */ lazy(() => import('./groups/smart-chart/Below'));
+function ChartScene({ t, value, level, load, below = false }: Parameters<Sample>[0] & { below?: boolean; value?: Graph.Exploration; level?: 2 | 3; load?: Graph.SmartChartProps<Product>['load'] }) {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({
+    description: productList(t), load: request => find(t, request, language), pageSize: 3,
+    choices: { Group: [{ value: 'office', text: t('المكتب', 'Office') }, { value: 'home', text: t('المنزل', 'Home') }] },
+  });
+  return (
+    <>
+      <Graph.SmartChart data={data} label={t('المنتجات', 'Products')} value={value} level={level} load={load ?? (question => addUp(t, question))} />
+      {below ? <Suspense><TableBelow data={data} /></Suspense> : null}
+    </>
+  );
+}
+
+export const SmartChartTable = (({ t }) => <ChartScene t={t} below />) satisfies Sample;
+export const SmartChartMoney = (({ t }) => <ChartScene t={t} value={{ measure: 'average:Price', by: 'State', split: null, kind: null }} />) satisfies Sample;
+export const SmartChartTime = (({ t }) => <ChartScene t={t} value={{ measure: 'sum:Stock', by: 'Since:month', split: 'State', kind: null }} />) satisfies Sample;
+export const SmartChartFailed = (({ t }) => <ChartScene t={t} load={() => Promise.reject(new Error('offline'))} />) satisfies Sample;
+export const SmartChartLevels = (({ t }) => <><ChartScene t={t} level={2} /><ChartScene t={t} level={3} /></>) satisfies Sample;
+
+export const ConfigurableCardTable = (({ t }) => (
+  <Cards.ConfigurableCard card={{
+    kind: 'table', title: t('أقل المنتجات مخزونًا', 'Lowest stock'), columns: [{ title: t('المنتج', 'Product') }, { title: t('القطع', 'Pieces'), kind: 'number' }, { title: t('السعر', 'Price'), kind: 'number', currency: 'SAR' }, { title: t('آخر توريد', 'Last delivery'), kind: 'date' }],
+    rows: [{ cells: [t('كرسي مكتب', 'Office chair'), 3, 420, '2026-12-01'], href: '#chair' }, { cells: [t('مصباح', 'Lamp'), 5, 95.5, null], href: '#lamp' }],
+  }} />
+)) satisfies Sample;
+export const ConfigurableCardChart = (({ t }) => (
+  <Cards.ConfigurableCard card={{
+    kind: 'chart', look: 'columns', title: t('طلبات الأسبوع', 'Orders of the week'), summary: t('أكثرها يوم الثلاثاء.', 'Most of them on Tuesday.'), axis: t('اليوم', 'Day'),
+    categories: [t('الأحد', 'Sunday'), t('الاثنين', 'Monday'), t('الثلاثاء', 'Tuesday')], series: [{ name: t('طلبات', 'Orders'), values: [12, 9, 21] }],
+  }} />
+)) satisfies Sample;
+export const ConfigurableCardCalendar = (({ t }) => (
+  <Cards.ConfigurableCard card={{ kind: 'calendar', title: t('مواعيد التوصيل', 'Deliveries'), day: '2026-12-22', events: [{ title: t('توصيل الطلب 1042', 'Deliver order 1042'), start: '2026-12-22T09:00:00Z', tone: 'info' }, { title: t('جرد المخزن', 'Stock count'), start: '2026-12-24', end: '2026-12-25', tone: 'warning' }] }} />
+)) satisfies Sample;
+export const ConfigurableCardTimeline = (({ t }) => (
+  <Cards.ConfigurableCard card={{ kind: 'timeline', title: t('آخر ما حدث', 'What happened last'), entries: [{ time: '2026-12-22T09:00:00Z', text: t('شُحن الطلب 1042', 'Order 1042 was shipped'), actor: t('سارة', 'Sara') }, { time: '2026-12-21T15:30:00Z', text: t('أُضيف منتج جديد', 'A product was added') }] }} />
+)) satisfies Sample;
+export const ConfigurableCardEmpty = (({ t }) => <Cards.ConfigurableCard card={{ kind: 'list', title: t('طلبات متأخرة', 'Late orders'), items: [] }} />) satisfies Sample;
+export const ConfigurableCardError = (({ t }) => (
+  <div className="lz-cards">
+    <Cards.ConfigurableCard card={{ kind: 'list', title: t('طلبات متأخرة', 'Late orders'), items: [{ title: '1042' }, { name: '1038' }] }} />
+    <Cards.ConfigurableCard card={{ kind: 'list', title: t('طلبات جديدة', 'New orders'), items: [{ title: '1050', href: 'javascript:void 0' }] }} />
+  </div>
+)) satisfies Sample;
+export const ConfigurableCardLevels = (({ t }) => <div className="lz-cards">{([2, 3, 4] as const).map(level => <Cards.ConfigurableCard key={level} level={level} card={{ kind: 'list', title: t('طلبات جديدة', 'New orders'), items: [{ title: '1050' }] }} />)}</div>) satisfies Sample;
+
+export const AiNoticeOnly = (() => <Ai.AiNotice />) satisfies Sample;
+export const AiMarkChecked = (({ t }) => <><p><Ai.AiMark checked /></p><p><Ai.AiMark>{t('تُرجم بالذكاء الاصطناعي', 'Translated by AI')}</Ai.AiMark></p></>) satisfies Sample;
+const STATES = ['idle', 'waiting', 'writing', 'stopped', 'failed', 'done'] as const;
+const AnswerScene = ({ t, state }: { t: Words; state: Ai.AiState }) => (
+  <Ai.AiAnswer
+    label={t('وصف المنتج', 'Description of the product')} state={state} onStop={nothing}
+    text={state === 'done' ? t('كرسي مكتب مريح بظهر شبكي، وارتفاع قابل للتعديل.', 'A comfortable office chair with a mesh back and an adjustable height.') : state === 'waiting' || state === 'failed' ? '' : t('كرسي مكتب مريح بظهر', 'A comfortable office chair with a')}
+    actions={state === 'done' ? <Ai.AiVersions count={2} at={1} onShow={nothing} onAgain={nothing} /> : undefined}
+  />
+);
+export const AiAnswerWaiting = (({ t }) => <AnswerScene t={t} state="waiting" />) satisfies Sample;
+export const AiAnswerWriting = (({ t }) => <AnswerScene t={t} state="writing" />) satisfies Sample;
+export const AiAnswerDone = (({ t }) => <AnswerScene t={t} state="done" />) satisfies Sample;
+export const AiAnswerStopped = (({ t }) => <AnswerScene t={t} state="stopped" />) satisfies Sample;
+export const AiAnswerFailed = (({ t }) => <AnswerScene t={t} state="failed" />) satisfies Sample;
+export const AiAnswerStates = (({ t }) => <>{STATES.map(state => <AnswerScene key={state} t={t} state={state} />)}</>) satisfies Sample;
+export const AiButtonRunning = (({ t }) => <Ai.AiButton label={t('اكتب وصفًا', 'Write a description')} state="writing" onStop={nothing} />) satisfies Sample;
+export const AiButtonStates = (({ t }) => <div className="lz-ai-prompts">{STATES.map(state => <Ai.AiButton key={state} label={t('اكتب', 'Write')} state={state} onStart={nothing} onStop={nothing} />)}</div>) satisfies Sample;
+export const AiButtonMenus: Sample = ({ t }) => {
+  const items = [{ text: t('أقصر', 'Shorter'), onSelect: () => undefined }, { text: t('أكثر رسمية', 'More formal'), onSelect: () => undefined }];
+  return (
+    <div className="lz-ai-prompts">
+      <Ai.AiButton label={t('حسّن النص', 'Improve the text')} items={items} onStop={() => undefined} />
+      <Ai.AiButton label={t('اكتب وصفًا', 'Write a description')} items={items} onStart={() => undefined} onStop={() => undefined} />
+      <Ai.AiButton label={t('اكتب وصفًا', 'Write a description')} iconOnly onStart={() => undefined} onStop={() => undefined} />
+    </div>
+  );
+};
+
+export const AiButtonOff = (({ t }) => <Ai.AiButton label={t('اكتب وصفًا', 'Write a description')} disabled onStart={nothing} onStop={nothing} />) satisfies Sample;
+const PromptScene = ({ t, ...rest }: { t: Words } & Partial<Ai.QuickPromptsProps>) => <Ai.QuickPrompts label={t('مساعدة في الوصف', 'Help with the description')} prompts={[{ id: 'shorter', text: t('اختصر النص', 'Make it shorter') }, { id: 'friendly', text: t('أسلوب ودود', 'Friendlier') }]} onChoose={nothing} {...rest} />;
+export const QuickPromptsRunning = (({ t }) => <PromptScene t={t} state="writing" onStop={nothing} />) satisfies Sample;
+export const QuickPromptsOff = (({ t }) => <PromptScene t={t} disabled />) satisfies Sample;
+export const AiVersionsOne = (() => <Ai.AiVersions count={1} at={0} onShow={nothing} onAgain={nothing} />) satisfies Sample;
+export const AiVersionsRunning = (() => <div className="lz-ai-actions"><Ai.AiVersions count={2} at={1} state="writing" onShow={nothing} onAgain={nothing} /></div>) satisfies Sample;
+export const AiVersionsChanged = (() => <div className="lz-ai-actions"><Ai.AiVersions count={2} at={1} isChanged onShow={nothing} onAgain={nothing} /></div>) satisfies Sample;
+const WritingEditor = /* @__PURE__ -- the editor is large */ lazy(() => import('./groups/ai/Editor'));
+export const AiWritingEditor = (({ t }) => <Suspense><WritingEditor t={t} /></Suspense>) satisfies Sample;
+export const AiWritingOff = (({ t }) => (
+  <L.Field label={t('وصف المنتج', 'Description of the product')}>
+    <AiWriting.AiWritingAssistant disabled prompts={[{ id: 'shorter', text: t('اختصر النص', 'Make it shorter') }]} ask={() => Promise.resolve('')}><L.TextArea value={t('كرسي مكتب.', 'An office chair.')} /></AiWriting.AiWritingAssistant>
+  </L.Field>
+)) satisfies Sample;
+export const AiReviewShown = (({ t }) => <AiReviews.AiReview readOnly label={t('اقتراحات للمنتج', 'Suggestions for the product')} onSave={nothing} proposals={[{ id: 'title', label: t('الاسم', 'Name'), before: t('كرسي', 'Chair'), after: t('كرسي مكتب', 'Office chair') }, { id: 'day', label: t('يُباع منذ', 'Sold since'), type: 'date', before: null, after: '2026-12-22' }]} />) satisfies Sample;
+export const AiReviewEmpty = (({ t }) => <AiReviews.AiReview label={t('اقتراحات للمنتج', 'Suggestions for the product')} proposals={[]} onSave={nothing} />) satisfies Sample;

@@ -76,6 +76,8 @@ Forms, lists, tables, charts and cards from one description of the data.
 - [CX-53](IMPLEMENTATION-TASKS.md#cx-53) SmartList
 - [CX-54](IMPLEMENTATION-TASKS.md#cx-54) SmartChart
 - [CX-55](IMPLEMENTATION-TASKS.md#cx-55) ConfigurableCard
+- [CX-56](IMPLEMENTATION-TASKS.md#cx-56) Metadata Engine and its addresses
+- [CX-57](IMPLEMENTATION-TASKS.md#cx-57) SmartFilters and SmartCards
 
 ## 1.5 Components for AI
 

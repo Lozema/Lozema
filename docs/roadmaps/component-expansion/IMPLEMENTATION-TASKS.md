@@ -2,7 +2,7 @@
 
 <!-- Made by docs/roadmaps/component-expansion/make.mjs from data/. Change those files, then run: pnpm roadmap:docs -->
 
-50 tasks. Paths name what stands today. Their criteria come on top of the [general ones](ACCEPTANCE-CRITERIA.md).
+52 tasks. Paths name what stands today. Their criteria come on top of the [general ones](ACCEPTANCE-CRITERIA.md).
 
 ## 1.1 Enterprise component expansion
 
@@ -635,8 +635,8 @@
   - All four kinds are drawn, read out and checked
   - A link that is broken is named
   - Links can be made with the keyboard
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/planning.test.ts`: the ends of all four kinds, their words, a broken one, links by keyboard and by pulling, a refused circle, and free days of one row; `src/Lozema.React/planning/planning.test.ts`: the first day that each kind allows
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/browser/planning.test.ts`: the ends of all four kinds, their words, a broken one, links by keyboard and by pulling, a refused circle, and free days of one row; `src/Lozema.React/planning/planning.test.ts`: the first day that each kind allows
 
 <a id="cx-41"></a>
 
@@ -653,8 +653,8 @@
   - Too much work is shown in words and not only in red
   - Days off count as no time
   - Both parts scroll together
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/resource-load.test.ts`: too much in words, days off as no time, the same days below each other while either part scrolls; `src/Lozema.React/resource-load/load.test.ts`: the hours by day
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/browser/resource-load.test.ts`: too much in words, days off as no time, the same days below each other while either part scrolls; `src/Lozema.React/resource-load/load.test.ts`: the hours by day
 
 <a id="cx-42"></a>
 
@@ -671,8 +671,8 @@
   - An event is copied by mouse and by keyboard
   - Hours of each row show as closed time
   - 50 rows with 1,000 events in a month scroll without a stop
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/planning.test.ts`: copying with Ctrl and the mouse and with keys alone, closed hours of each row, days off by name; `tests/browser/scheduler-many.test.ts`: 1,000 events in a month scroll, and one is pulled among them
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/browser/planning.test.ts`: copying with Ctrl and the mouse and with keys alone, closed hours of each row, days off by name; `tests/browser/scheduler-many.test.ts`: 1,000 events in a month scroll, and one is pulled among them
 
 <a id="cx-43"></a>
 
@@ -689,8 +689,8 @@
   - Without `onChange` it is as before
   - Events that overlap stay readable
   - Events of a whole day can become events with hours
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/event-calendar-moves.test.ts`: pulling, stretching, making, whole days that take hours, keys, a finger, and a calendar that is only read; `src/Lozema.React/event-calendar/moves.test.ts`: the new times
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/browser/event-calendar-moves.test.ts`: pulling, stretching, making, whole days that take hours, keys, a finger, and a calendar that is only read; `src/Lozema.React/event-calendar/moves.test.ts`: the new times
 
 <a id="cx-44"></a>
 
@@ -707,8 +707,8 @@
   - The arrows go the right way in both directions
   - Marks and closed days are those of Calendar
   - It fits 320 pixels
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/calendar-parts.test.ts`: keys in both directions, marks, closed days, several days, a period, 320 pixels
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/browser/calendar-parts.test.ts`: keys in both directions, marks, closed days, several days, a period, 320 pixels
 
 <a id="cx-45"></a>
 
@@ -725,8 +725,8 @@
   - Shared cases give the same dates on both sides
   - A circle is refused and named
   - The person sees every change before it is made
-- **State:** Built, not merged
-- **Evidence:** `tests/planning/cases.json`: twelve plans that `planDates.test.ts` and `PlanDatesTests.cs` both run, with circles that are refused and named; `tests/browser/planning.test.ts`: every change is shown before it is made
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/planning/cases.json`: twelve plans that `planDates.test.ts` and `PlanDatesTests.cs` both run, with circles that are refused and named; `tests/browser/planning.test.ts`: every change is shown before it is made
 
 <a id="cx-46"></a>
 
@@ -743,8 +743,8 @@
   - A day with events says how many
   - It loads one month at a time
   - It fits the parts of the dashboard
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/calendar-parts.test.ts`: how many events a day has, one month at a time, narrow and wide cards
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/browser/calendar-parts.test.ts`: how many events a day has, one month at a time, narrow and wide cards
 
 ## 1.4 Smart components
 
@@ -757,14 +757,14 @@
 - **Solution:** First a written decision with a trial: read what C# defines already and give it as one versioned JSON, before anything new is invented.
 - **Release:** 1.4. **Priority:** P1
 - **Depends on:** nothing
-- **Where:** `src/Lozema.Bridge/forms`, `src/Lozema.Modules`
+- **Where:** `src/Lozema.AspNetCore/metadata/Contract.cs`, `src/Lozema.Bridge/metadata/FrameworkMetadata.cs`, `src/Lozema.React/description/types.ts`
 - **Accepted when:**
   - No field is described twice
   - A field that a person may not read is absent and not hidden
   - The types for TypeScript are made by a program
   - The owner has agreed to the decision
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** The decision of the owner of 27 December 2026 in [DATA-DESCRIPTION.md](DATA-DESCRIPTION.md); `MetadataTests`: fields without a right are absent, and the types for TypeScript are those of C#
 
 <a id="cx-51"></a>
 
@@ -775,14 +775,14 @@
 - **Solution:** Draws the existing fields from the description. Any field can be replaced by the page.
 - **Release:** 1.4. **Priority:** P1
 - **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-09](IMPLEMENTATION-TASKS.md#cx-09)
-- **Where:** `src/Lozema.React/forms/FormSection.tsx`, `src/Lozema.React/fields/Field.tsx`
+- **Where:** `src/Lozema.React/smart-form/SmartForm.tsx`, `src/Lozema.React/smart-form/useSmartForm.ts`, `src/Lozema.AspNetCore/metadata/FormChecks.cs`, `src/Lozema.React/forms/FormSection.tsx`, `src/Lozema.React/fields/Field.tsx`
 - **Elements:** Smart Field, Smart Form
 - **Accepted when:**
   - Checks of the server and of the page agree
   - One replaced field needs no other change
   - It looks like a form written by hand
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/description/cases.json`: 17 kinds of values, found the same in `checks.test.ts` and `FormChecksTests.cs`; `tests/browser/smart-form.test.ts`: sections and limits, errors with the way to the field, an own control, reading only, a newer server, 320 pixels
 
 <a id="cx-52"></a>
 
@@ -793,13 +793,13 @@
 - **Solution:** SimpleTable, FilterSet and SavedViews from one description.
 - **Release:** 1.4. **Priority:** P1
 - **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-05](IMPLEMENTATION-TASKS.md#cx-05)
-- **Where:** `src/Lozema.React/simple-table/SimpleTable.tsx`
+- **Where:** `src/Lozema.React/smart-data/SmartTable.tsx`, `src/Lozema.React/smart-data/useSmartData.ts`, `src/Lozema.React/simple-table/SimpleTable.tsx`
 - **Elements:** Smart Table
 - **Accepted when:**
   - A list page needs no code for its columns
   - Order, filters and rights are decided by the server
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `MetadataTests`: order, filters, digits and the values of enumerations come from C#; `tests/browser/smart-data.test.ts`: columns and first order, search and pages, filters, saved views, a view with too much, late answers, the address, 320 pixels
 
 <a id="cx-53"></a>
 
@@ -810,12 +810,12 @@
 - **Solution:** Maps title, text, value and marks of a record to an item.
 - **Release:** 1.4. **Priority:** P2
 - **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50)
-- **Where:** `src/Lozema.React/content/lists.tsx`
+- **Where:** `src/Lozema.React/smart-data/SmartList.tsx`, `src/Lozema.React/content/lists.tsx`
 - **Elements:** Smart List
 - **Accepted when:**
   - The same description serves SmartTable and SmartList
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/smart-data.test.ts`: the same description and data as the table, order from a menu, groups
 
 <a id="cx-54"></a>
 
@@ -826,13 +826,13 @@
 - **Solution:** ChartExplorer with the description in place of properties.
 - **Release:** 1.4. **Priority:** P2
 - **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-33](IMPLEMENTATION-TASKS.md#cx-33)
-- **Where:** `src/Lozema.React/charts/Chart.tsx`
+- **Where:** `src/Lozema.React/smart-chart/SmartChart.tsx`, `src/Lozema.React/description/chart.ts`, `src/Lozema.AspNetCore/metadata/ChartQuestion.cs`
 - **Elements:** Smart Chart
 - **Accepted when:**
   - Units and formats come from the description
   - Its table has the same numbers as SmartTable
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `MetadataTests`: currency and measures come from C#; `tests/description/questions.json`: page and server allow the same questions; `tests/browser/smart-chart.test.ts`: what is offered, the numbers of the table also after a filter, currency and digits, months, a failure at 320 pixels
 
 <a id="cx-55"></a>
 
@@ -843,14 +843,49 @@
 - **Solution:** A fixed set of kinds: figure, list, table, chart, calendar, timeline. No scripts and no markup in the description.
 - **Release:** 1.4. **Priority:** P2
 - **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-46](IMPLEMENTATION-TASKS.md#cx-46)
-- **Where:** `src/Lozema.React/content/Card.tsx`
+- **Where:** `src/Lozema.React/configurable-card/ConfigurableCard.tsx`, `src/Lozema.React/configurable-card/cards.ts`, `src/Lozema.Modules/module/ModuleCard.cs`, `examples/Lozema.Admin/Modules/AddOns/moduleCards.tsx`
 - **Elements:** Analytical Card, Card
 - **Accepted when:**
   - A faulty description shows an error in its card only
   - An address in it is checked
   - A module adds a card to the dashboard without React code
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/cards/cards.json`: C# writes and the page reads the same cards, and 19 faults are named by their place; `cards.test.ts`: only the web, email and phone become links, and a page can allow less; `tests/browser/configurable-card.test.ts`: all six kinds, a fault beside a good card, 320 pixels; `tests/app/modules.test.ts`: a module adds a card in C#, trusted and in a closed process
+
+<a id="cx-56"></a>
+
+### CX-56 Metadata Engine and its addresses
+
+- **Status today:** A reader for form and columns classes of the admin framework.
+- **Missing:** An engine of Lozema that any source can feed, and an address for pages and other programs.
+- **Solution:** The engine decides rights, words and limits. One adapter reads the admin framework, and it alone knows it.
+- **Release:** 1.4. **Priority:** P1
+- **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-51](IMPLEMENTATION-TASKS.md#cx-51)
+- **Where:** `src/Lozema.AspNetCore/metadata/MetadataEngine.cs`, `src/Lozema.AspNetCore/metadata/IMetadataAdapter.cs`, `src/Lozema.AspNetCore/metadata/MetadataEndpoints.cs`, `src/Lozema.Bridge/metadata/FrameworkMetadata.cs`, `src/Lozema.Bridge/metadata/FrameworkSaves.cs`, `src/Lozema.React/metadata/metadata.ts`, `docs/modules/metadata-v1.openapi.json`
+- **Accepted when:**
+  - The engine works without the admin framework
+  - The JSON has a version and no word of the framework
+  - A field is defined once
+  - Every save is checked on the server
+  - OpenAPI describes the addresses
+- **State:** Built, not merged
+- **Evidence:** `MetadataEngineTests`: the engine works with a second adapter that knows no framework; `MetadataTests`: relationships, limits and rights come from the row, `/api/metadata/v1` over HTTP, the OpenAPI document, and a save that breaks the definition is refused; `independent.test.ts`: the React library names nothing of the framework; `tests/app/categories.test.ts`: the form of the categories works from the engine
+
+<a id="cx-57"></a>
+
+### CX-57 SmartFilters and SmartCards
+
+- **Status today:** Filters and records only within a table or a list.
+- **Missing:** Records as cards, and filters for a page without a table.
+- **Solution:** The parts of SmartTable, from the same description and the same questions.
+- **Release:** 1.4. **Priority:** P2
+- **Depends on:** [CX-52](IMPLEMENTATION-TASKS.md#cx-52)
+- **Where:** `src/Lozema.React/smart-data/SmartCards.tsx`, `src/Lozema.React/smart-data/SmartFrame.tsx`, `src/Lozema.AspNetCore/metadata/ListQuestion.cs`
+- **Accepted when:**
+  - They read the same contract as SmartTable
+  - A condition on a field without a right is refused by the server
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/smart-data.test.ts`: fields, badges, order and pages of the cards, filters that a figure follows, 320 pixels; `tests/description/filters.json`: page, engine and framework read the same conditions
 
 ## 1.5 Components for AI
 
@@ -863,15 +898,15 @@
 - **Solution:** A new entry `@lozema/react/ai` with types that name no provider. The page gives the text as a stream.
 - **Release:** 1.5. **Priority:** P1
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/feedback/messages.tsx`
+- **Where:** `src/Lozema.React/ai/notices.tsx`, `src/Lozema.React/ai/answers.ts`, `src/Lozema.React/ai/useAiAnswer.ts`
 - **Elements:** AI Acknowledgment
 - **Accepted when:**
   - Generated content is marked in words
   - A screen reader hears the start and the end, not each word
   - Consent is reported to the page and never kept by the component alone
   - The library contains no request to any service
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `answers.test.ts`: every state, a stop that does not wait, an Arabic letter cut in two; `tests/browser/ai.test.ts`: start and end are announced, consent is told to the page and kept nowhere, no request leaves the page
 
 <a id="cx-61"></a>
 
@@ -882,13 +917,13 @@
 - **Solution:** The three existing buttons with the states of CX-60.
 - **Release:** 1.5. **Priority:** P1
 - **Depends on:** [CX-60](IMPLEMENTATION-TASKS.md#cx-60), [CX-01](IMPLEMENTATION-TASKS.md#cx-01)
-- **Where:** `src/Lozema.React/actions/Button.tsx`, `src/Lozema.React/actions/Menu.tsx`
+- **Where:** `src/Lozema.React/ai/AiButton.tsx`
 - **Elements:** AI Button
 - **Accepted when:**
   - The focus stays when the button changes
   - Stop works at any time
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/ai.test.ts`: the focus stays from start to stop and back, also with a menu
 
 <a id="cx-62"></a>
 
@@ -899,13 +934,13 @@
 - **Solution:** `QuickPrompts` gives an id, `GuidedPrompt` gives an object. The sentence to the model is made by the server.
 - **Release:** 1.5. **Priority:** P2
 - **Depends on:** [CX-61](IMPLEMENTATION-TASKS.md#cx-61)
-- **Where:** `src/Lozema.React/actions/Menu.tsx`
+- **Where:** `src/Lozema.React/ai/prompts.tsx`
 - **Elements:** Guided Prompts, Quick Prompts
 - **Accepted when:**
   - No text of a prompt stands in the page
   - The choices use the fields of Lozema
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/ai.test.ts`: a ready question gives its id, a guided one gives data
 
 <a id="cx-63"></a>
 
@@ -916,14 +951,14 @@
 - **Solution:** A toolbar around the field. The own text comes back when it is stopped.
 - **Release:** 1.5. **Priority:** P2
 - **Depends on:** [CX-62](IMPLEMENTATION-TASKS.md#cx-62), [CX-64](IMPLEMENTATION-TASKS.md#cx-64)
-- **Where:** `src/Lozema.React/rich-text/RichTextEditor.tsx`, `src/Lozema.React/fields/TextInput.tsx`
+- **Where:** `src/Lozema.React/ai-writing/AiWritingAssistant.tsx`, `src/Lozema.React/ai-writing/held.ts`, `src/Lozema.React/rich-text/holds.ts`
 - **Elements:** AI Writing Assistant
 - **Accepted when:**
   - Nothing typed is ever lost
   - It works with one selected part of a text
   - The answer goes through the list of what is allowed
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `held.test.ts`; `tests/browser/ai.test.ts`: whole text, marked part, typing meanwhile, the way back, the editor with its list of what is allowed
 
 <a id="cx-64"></a>
 
@@ -934,13 +969,13 @@
 - **Solution:** The versions are held by the page; the component shows which one is open.
 - **Release:** 1.5. **Priority:** P2
 - **Depends on:** [CX-61](IMPLEMENTATION-TASKS.md#cx-61)
-- **Where:** `src/Lozema.React/actions/groups.tsx`
+- **Where:** `src/Lozema.React/ai/AiVersions.tsx`
 - **Elements:** Regenerate
 - **Accepted when:**
   - A changed version is not overwritten without a question
   - The place, such as 2 of 3, is read out
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/ai.test.ts`: the place in words, and a question before a changed version leaves
 
 <a id="cx-65"></a>
 
@@ -951,10 +986,10 @@
 - **Solution:** A list of proposals with old and new value and where each comes from.
 - **Release:** 1.5. **Priority:** P1
 - **Depends on:** [CX-60](IMPLEMENTATION-TASKS.md#cx-60), [CX-09](IMPLEMENTATION-TASKS.md#cx-09)
-- **Where:** `src/Lozema.React/comparison/ComparisonViewer.tsx`, `src/Lozema.React/change/ValueChange.tsx`
+- **Where:** `src/Lozema.React/ai-review/AiReview.tsx`, `src/Lozema.AspNetCore/reviews/ReviewedProposals.cs`
 - **Accepted when:**
   - Nothing is saved without a person
   - Who accepted what is given to the server for the audit log
   - All can be refused in one step
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `reviews.test.ts`; `ReviewedProposalsTests`: an accepted value is the one of the server; `tests/browser/ai.test.ts`: nothing is saved before each has a decision, all refused in one step

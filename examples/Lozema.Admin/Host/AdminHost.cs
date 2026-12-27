@@ -21,6 +21,8 @@ using Lozema.Admin.Texts;
 using Lozema.AspNetCore;
 using Lozema.AspNetCore.Culture;
 using Lozema.AspNetCore.Hosting;
+using Lozema.AspNetCore.Metadata;
+using Lozema.Bridge.Metadata;
 using Lozema.Modules.Hosting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
@@ -205,6 +207,17 @@ public static class AdminHost
         services.AddSingleton<LocalTextPermissionFilter>();
         services.AddSingleton<ILocalTextPermissionFilter, PageTexts>();
         services.AddServiceHandlers();
+        // What C# defines for the framework, for every page. OpenApi describes the addresses to other programs.
+        services.AddLozemaMetadata().AddFrameworkMetadata();
+        services.AddOpenApi(options =>
+        {
+            options.ShouldInclude = one => one.GroupName == MetadataEndpoints.GroupName;
+            options.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Info.Title = "Lozema metadata";
+                return Task.CompletedTask;
+            });
+        });
         // The save handlers of the framework ask for it, although no field of this application holds a file yet.
         services.AddUploadStorage();
         services.AddSingleton<ModuleKit>();
@@ -272,6 +285,8 @@ public static class AdminHost
         app.UseAuthorization();
         app.UseDynamicScripts();
         app.MapControllers();
+        app.MapLozemaMetadata().AddEndpointFilter<AccountReadyFilter>();
+        app.MapOpenApi("/api/metadata/v1/openapi.json").RequireAuthorization();
         // "live" says that the process answers; "ready" also asks the database.
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
         app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });

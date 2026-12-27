@@ -1,11 +1,14 @@
 /** @jsxImportSource react */
 import type { Reader } from '@lozema/core';
-import { useState, type ReactNode } from 'react';
-import { Button, Field, PopoverButton, Select, useReader } from '../index';
-import { ConditionValue } from '../advanced-choices/ConditionValue';
-import { describeCondition, firstValue, isConditionComplete, needsValue, operatorNames, operatorsOf, type FilterCondition, type FilterField } from '../conditions/conditions';
+import { lazy, Suspense, type ReactNode } from 'react';
+import { PopoverButton, Skeleton, useReader } from '../index';
+import { describeCondition, type FilterCondition, type FilterField } from '../conditions/conditions';
 import type { SetFilter } from './FilterSet';
 import { useWords } from './words';
+
+/* The dates, numbers and lists of the panel come when somebody goes near a filter, so the page opens without them. */
+const load = () => { void import('./ConditionEditor'); };
+const ConditionEditor = lazy(async () => ({ default: (await import('./ConditionEditor')).ConditionEditor }));
 
 export interface FilterButtonProps {
   /** The name of the filter. It is the title of the panel. */
@@ -18,59 +21,17 @@ export interface FilterButtonProps {
 }
 
 /** A filter that needs more room than its place in the bar: the button shows the value, and its panel holds the controls. */
-export function FilterButton({ label, active, disabled, children }: FilterButtonProps) {
+export function FilterButton(props: FilterButtonProps) {
+  return <Drawn {...props} />;
+}
+function Drawn({ label, active, disabled, children, onNear }: FilterButtonProps & { onNear?: () => void }) {
   const words = useWords();
   const said = active ?? words.any;
-  return <PopoverButton className="lz-filter-button" label={said} heading={label} aria-label={`${label}: ${said}`} disabled={disabled}>{children}</PopoverButton>;
+  return <PopoverButton className="lz-filter-button" label={said} heading={label} aria-label={`${label}: ${said}`} disabled={disabled} onPointerEnter={onNear} onFocus={onNear}>{children}</PopoverButton>;
 }
 
 const wordsOf = (condition: FilterCondition, field: FilterField, words: ReturnType<typeof useWords>, reader: Reader) =>
   field.type === 'yesNo' ? (condition.value === false ? words.no : words.yes) : describeCondition(condition, [{ ...field, text: '' }], reader).trim();
-
-function Editor({ field, value, onDone }: { field: FilterField; value: FilterCondition | null; onDone: (value: FilterCondition | null) => void }) {
-  const words = useWords();
-  const { language } = useReader();
-  const { type } = field;
-  const operators = operatorsOf[type];
-  const [condition, setCondition] = useState<FilterCondition>(value ?? { field: field.name, operator: operators[0]!, value: firstValue(type, operators[0]!) });
-  const [hasProblem, setProblem] = useState(false);
-  const isComplete = isConditionComplete(condition);
-  const set = (change: Partial<FilterCondition>) => setCondition({ ...condition, ...change });
-  const isTurned = condition.operator === 'between' && Array.isArray(condition.value) && condition.value.every(part => part !== null);
-  const apply = () => {
-    if (isComplete) onDone(condition);
-    else setProblem(true);
-  };
-  return (
-    /* Not a form of its own, because it may stand inside one, such as a dialog. That one must not be sent with Enter. */
-    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Enter comes from the field inside
-    <div className="lz-filter-panel" onKeyDown={event => {
-      if (event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing || !(event.target instanceof HTMLInputElement)) return;
-      event.preventDefault();
-      apply();
-    }}>
-      {type === 'yesNo' ? (
-        <Field label={words.value}><Select value={condition.value === false ? 'no' : 'yes'} items={[{ value: 'yes', text: words.yes }, { value: 'no', text: words.no }]} onChange={next => set({ value: next === 'yes' })} /></Field>
-      ) : (
-        <>
-          <Field label={words.operator}>
-            <Select value={condition.operator} items={operators.map(name => ({ value: name, text: operatorNames[language][name] }))} onChange={next => {
-              if (!next) return;
-              const [now, then] = [firstValue(type, condition.operator), firstValue(type, next)];
-              const isSameKind = needsValue(next) && needsValue(condition.operator) && Array.isArray(now) === Array.isArray(then);
-              set({ operator: next, value: isSameKind ? condition.value : needsValue(next) ? then : null });
-            }} />
-          </Field>
-          {needsValue(condition.operator) ? <ConditionValue field={{ ...field, type }} condition={condition} names={words} error={hasProblem && !isComplete ? (isTurned ? words.order : words.fill) : null} onChange={next => set({ value: next })} /> : null}
-        </>
-      )}
-      <div>
-        <Button variant="main" onClick={apply}>{words.apply}</Button>
-        <Button onClick={() => onDone(null)}>{words.clear}</Button>
-      </div>
-    </div>
-  );
-}
 
 export interface ConditionFilterProps {
   field: FilterField;
@@ -85,9 +46,9 @@ export function ConditionFilter({ field, value, onChange, disabled }: ConditionF
   const words = useWords();
   const reader = useReader();
   return (
-    <FilterButton label={field.text} active={value && wordsOf(value, field, words, reader)} disabled={disabled}>
-      {close => <Editor field={field} value={value} onDone={next => { onChange(next); close(); }} />}
-    </FilterButton>
+    <Drawn label={field.text} active={value && wordsOf(value, field, words, reader)} disabled={disabled} onNear={load}>
+      {close => <Suspense fallback={<Skeleton count={3} />}><ConditionEditor field={field} value={value} onDone={next => { onChange(next); close(); }} /></Suspense>}
+    </Drawn>
   );
 }
 

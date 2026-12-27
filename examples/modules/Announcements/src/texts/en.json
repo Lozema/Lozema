@@ -1,6 +1,8 @@
 {
   "title": "Announcements",
   "latest": "Latest announcements",
+  "news": "News",
+  "news.one": "An announcement was published: {0}",
   "none": "There are no announcements.",
   "add": "New announcement",
   "edit": "Edit announcement",

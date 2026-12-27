@@ -1,10 +1,12 @@
 /** @jsxImportSource react */
 import { Editor } from '@tiptap/core';
-import { Fragment, useEffect, useEffectEvent, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useEffectEvent, useId, useImperativeHandle, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { Button, Field, MenuButton, PopoverButton, Select, TextInput, Tooltip, useFieldLink } from '../index';
 import { useRoving } from '../shared/useRoving';
 import type { TextAlign } from './direction';
 import { extensions } from './extensions';
+import { holds } from './holds';
+import type { TextTarget } from './target';
 import { readLink } from './link';
 import type { PictureControl, TextPictures } from './picture-types';
 import { useWords } from './words';
@@ -30,6 +32,8 @@ export interface RichTextEditorProps {
   pictures?: TextPictures | undefined;
   /** The tools and their order. It only chooses what is shown: the keys, such as Ctrl B, and pasted text stay as they are. `picture` shows with `pictures`, `placeholder` with `placeholders`. */
   tools?: readonly TextTool[] | undefined;
+  /** Filled in by the editor: a way for a tool of the page to read the marked part and to write into it, such as `AiWritingAssistant`. */
+  target?: RefObject<TextTarget | null> | undefined;
   /** The name, when there is no `Field` around it. */
   'aria-label'?: string | undefined;
 }
@@ -173,7 +177,7 @@ const propsOf = (names: string, picture: RefObject<PictureControl | null>) => ({
 });
 
 /** A text with titles, lists, links and tables, in Arabic and English. Each paragraph follows the direction of its first letter, or the one that was chosen for it. */
-export function RichTextEditor({ value, onChange, readOnly = false, disabled = false, placeholders = [], pictures, tools = TOOLS, 'aria-label': label }: RichTextEditorProps): ReactNode {
+export function RichTextEditor({ value, onChange, readOnly = false, disabled = false, placeholders = [], pictures, tools = TOOLS, target, 'aria-label': label }: RichTextEditorProps): ReactNode {
   const newId = useId();
   const { aria, field } = useFieldLink();
   const id = aria.id ?? newId;
@@ -240,6 +244,8 @@ export function RichTextEditor({ value, onChange, readOnly = false, disabled = f
     name.addEventListener('click', focus);
     return () => name.removeEventListener('click', focus);
   }, [editor, labelId]);
+
+  useImperativeHandle<TextTarget | null, TextTarget | null>(target, () => editor && holds(editor), [editor]);
 
   const toTools = (event: KeyboardEvent<HTMLDivElement>) => {
     /* Tab moves through the cells of a table and leaves the text elsewhere, so the tools have a key of their own. */

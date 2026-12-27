@@ -96,6 +96,14 @@ export function Pages({ page, open, children }: { page: string; open: (href: str
 | `@lozema/react/work-dialog` | نافذة يحركها الشخص ويغير حجمها ويملأ بها الشاشة | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | مسودة ومقفل ومعلَّم ومفضل وحالات وحدتك، بالشكل نفسه في كل مكان | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | رسوم التقارير: أعمدة وخطوط بمحورين وأهداف، ورسم الشلال، والأداء مقابل الهدف، والنقاط والفقاعات | `@lozema/core/charts.css` و`@lozema/core/business-charts.css` |
+| `@lozema/react/ai` | واجهات الذكاء الاصطناعي: علامة وموافقة، وإجابة بحالاتها، وزر يبدأ ويوقف، وأسئلة جاهزة أو موجّهة، ونسخ. لا تتصل بأي خدمة | `@lozema/core/ai.css` |
+| `@lozema/react/ai-review` | مراجعة ما يقترحه الذكاء الاصطناعي حقلًا حقلًا: قبول أو تعديل أو رفض | `@lozema/core/ai.css` |
+| `@lozema/react/ai-writing` | مساعد كتابة بجانب حقل نص أو المحرر. النص لا يتغير إلا بموافقة صاحبه | `@lozema/core/ai.css` |
+| `@lozema/react/configurable-card` | `ConfigurableCard` بطاقة من JSON: رقم أو قائمة أو جدول أو رسم أو تقويم أو خط زمني | `@lozema/core/charts.css` و`@lozema/core/simple-table.css` و`@lozema/core/work-calendar.css` و`@lozema/core/calendar-parts.css` |
+| `@lozema/react/smart-chart` | `SmartChart` رسم لسجلات `useSmartData` بقياسات وأقسام وعملة من وصف الخادم | `@lozema/core/charts.css` و`@lozema/core/chart-frame.css` و`@lozema/core/chart-explorer.css` و`@lozema/core/advanced-data.css` و`@lozema/core/heatmap.css` |
+| `@lozema/react/smart-data` | `SmartTable` و`SmartList` و`SmartCards` صفحة قائمة، و`SmartFilters` تصفيتها وحدها، من وصف يأتي من الخادم: أعمدة وتصفية وعروض محفوظة وصفحات، و`useSmartData` يسأل الخادم | `@lozema/core/smart-data.css` و`@lozema/core/simple-table.css` و`@lozema/core/filter-set.css` و`@lozema/core/advanced-data.css` و`@lozema/core/grid-panels.css` |
+| `@lozema/react/metadata` | تسأل `loadForm` و`loadList` و`loadNames` الخادم عما في نموذج أو قائمة، للمكونات الذكية | - |
+| `@lozema/react/smart-form` | `SmartForm` نموذج يرسم نفسه من وصف يأتي من الخادم، و`useSmartForm` يحفظ قيمه ويفحصها | - |
 | `@lozema/react/calendar-parts` | شريط أيام في صف واحد، وشهر في بطاقة مع مواعيد اليوم المختار | `@lozema/core/calendar-parts.css` |
 | `@lozema/react/planning` | تقويم التخطيط ومخطط جانت. وفي `@lozema/react/scheduler` و`@lozema/react/gantt` كل منهما وحده | `@lozema/core/planning.css` |
 | `@lozema/react/resource-load` | حمل العمل: ما على كل شخص في كل يوم، تحت مخطط جانت أو وحده | `@lozema/core/resource-load.css` |

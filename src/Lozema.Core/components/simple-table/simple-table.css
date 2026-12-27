@@ -202,7 +202,7 @@
   text-align: end;
 }
 /* A long state goes on in the next line, as every other value of a card does. */
-.lz-table-cards dd > .lz-badge {
+.lz-table-cards dd .lz-badge {
   block-size: auto;
   white-space: normal;
 }

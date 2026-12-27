@@ -349,6 +349,19 @@ Each task runs the tests of its component, the checks of the library for it, typ
 - An address in it is checked
 - A module adds a card to the dashboard without React code
 
+**CX-56 Metadata Engine and its addresses**
+
+- The engine works without the admin framework
+- The JSON has a version and no word of the framework
+- A field is defined once
+- Every save is checked on the server
+- OpenAPI describes the addresses
+
+**CX-57 SmartFilters and SmartCards**
+
+- They read the same contract as SmartTable
+- A condition on a field without a right is refused by the server
+
 ## 1.5 Components for AI
 
 **CX-60 AiNotice and states**

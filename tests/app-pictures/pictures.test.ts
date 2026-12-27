@@ -31,6 +31,19 @@ beforeAll(async () => {
 });
 afterAll(async () => { await browser?.close(); });
 
+/** For a picture of the whole page the browser makes the window 1 x 1 for a moment. A page that changes with the width would draw its table anew just then, and the
+    times that `show` has replaced would come back. So the page does not hear of that moment. */
+const oneSize = () => {
+  const isPicture = () => innerWidth === 1;
+  const real = window.matchMedia.bind(window);
+  window.matchMedia = query => {
+    const media = real(query);
+    media.addEventListener('change', event => { if (isPicture()) event.stopImmediatePropagation(); });
+    return media;
+  };
+  window.addEventListener('resize', event => { if (isPicture()) event.stopImmediatePropagation(); }, true);
+};
+
 async function visit(scene: Scene, lang: 'ar' | 'en', size: (typeof SIZES)[number]): Promise<Page> {
   const view = { viewport: { width: size.width, height: size.height } };
   const address = scene.address.replace('{product}', String(records.product)).replace('{order}', String(records.order)).replace('{person}', String(records.person));
@@ -47,6 +60,7 @@ async function visit(scene: Scene, lang: 'ar' | 'en', size: (typeof SIZES)[numbe
     await route.fulfill({ response: answer, body: html });
   });
   await scene.before?.(page);
+  await page.addInitScript(oneSize);
   await page.goto(address);
   if (await page.evaluate(() => document.documentElement.lang) !== lang) {
     if (!nobody) throw new Error(`${scene.name} is not in the language ${lang}`);

@@ -4,8 +4,8 @@
 
 | Priority | Meaning | Tasks |
 | --- | --- | --- |
-| P1 | Other tasks or most modules wait for it | 19 |
-| P2 | Many modules use it, and there is a way around it today | 26 |
+| P1 | Other tasks or most modules wait for it | 20 |
+| P2 | Many modules use it, and there is a way around it today | 27 |
 | P3 | Useful, and nothing waits for it | 5 |
 
 A task goes up when another task waits for it, when it touches how data is stored, or when most lists and forms use it. Looks alone never raise it.
@@ -70,9 +70,11 @@ A task goes up when another task waits for it, when it touches how data is store
 | P1 | [CX-50](IMPLEMENTATION-TASKS.md#cx-50) | Description of data | The same description for React, with rights and texts. |
 | P1 | [CX-51](IMPLEMENTATION-TASKS.md#cx-51) | SmartForm | The same in React. |
 | P1 | [CX-52](IMPLEMENTATION-TASKS.md#cx-52) | SmartTable | The same in React, with filters and views. |
+| P1 | [CX-56](IMPLEMENTATION-TASKS.md#cx-56) | Metadata Engine and its addresses | An engine of Lozema that any source can feed, and an address for pages and other programs. |
 | P2 | [CX-53](IMPLEMENTATION-TASKS.md#cx-53) | SmartList | Items from a description. |
 | P2 | [CX-54](IMPLEMENTATION-TASKS.md#cx-54) | SmartChart | Measures and dimensions from a description. |
 | P2 | [CX-55](IMPLEMENTATION-TASKS.md#cx-55) | ConfigurableCard | A card from JSON. |
+| P2 | [CX-57](IMPLEMENTATION-TASKS.md#cx-57) | SmartFilters and SmartCards | Records as cards, and filters for a page without a table. |
 
 ## 1.5 Components for AI
 

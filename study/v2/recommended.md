@@ -8,7 +8,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | --- | --- |
 | Lozema has it | 22 |
 | Essential for the core | 4 |
-| Recommended reusable part | 43 |
+| Recommended reusable part | 59 |
 | Large, ordered on 2026-12-26 | 9 |
 | Belongs to a business module | 2 |
 | Out of scope | 7 |
@@ -84,6 +84,22 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Resource load**<br>حمل العمل على الأشخاص | A plan says when each task runs and not whether anybody has time for it. People find out when two tasks fall on one person in the same week | – |
 | **Date strip**<br>شريط الأيام | A near day is chosen again and again, for a delivery or above a list. A field needs three presses for it and a whole month takes too much room | – |
 | **Calendar card**<br>بطاقة تقويم | A dashboard shows figures and lists but not which days are busy, so people open the full calendar only to look | – |
+| **Smart form**<br>نموذج ذكي | The server knows the fields, their limits and the rights already, and the author of a React page writes all of it again | – |
+| **Smart table**<br>جدول ذكي | Each list page of React repeats the columns, their names, formats and filters that the server knows already, with its own code for pages, views and late answers | – |
+| **Smart list**<br>قائمة ذكية | The same records are needed beside an open record or on a phone, and a second list would ask the server in its own way | – |
+| **Smart filters**<br>تصفية ذكية | A page of charts follows one set of filters and has no table to bring them | – |
+| **Smart cards**<br>بطاقات ذكية | Products, people and contracts are looked at one by one, and a page of cards would describe its fields a second time | – |
+| **Smart chart**<br>رسم ذكي | People filter a list and still cannot see how the records are spread, and a chart written by hand can show other numbers than the table | – |
+| **Configurable card**<br>بطاقة قابلة للضبط | Every module wants a place on the dashboard, and without a shared description each brings markup and scripts of its own | – |
+| **AI notice**<br>تنبيه الذكاء الاصطناعي | People must know when a text comes from AI and where their own text goes. Each module would word it differently | – |
+| **AI mark**<br>علامة الذكاء الاصطناعي | A text made by AI looks like any other once it is saved | – |
+| **AI answer**<br>إجابة الذكاء الاصطناعي | An answer takes seconds. Without its states people press again or leave | – |
+| **AI button**<br>زر الذكاء الاصطناعي | A long answer must be stopped where it was started | – |
+| **Quick prompts**<br>طلبات سريعة | Most people ask for the same few things and do not want to type them | – |
+| **Guided prompt**<br>طلب موجّه | Many people do not know how to ask, and get a poor text | – |
+| **Answer versions**<br>نسخ الإجابة | The first wording is seldom the best, and the one before must not be lost | – |
+| **Writing assistant**<br>مساعد الكتابة | Descriptions and messages are written all day, and copying them to another tool takes data out of the company | – |
+| **AI review**<br>مراجعة الاقتراحات | AI reads data out of files and is sometimes wrong. A person must decide before it is saved | – |
 | **Chart explorer**<br>مستكشف الرسوم | Reports answer the questions that somebody thought of. For the others people export the records and draw charts in a sheet, often of a kind that misleads | – |
 | **Waterfall chart**<br>رسم الشلال | Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters | – |
 | **Bullet chart**<br>رسم الأداء مقابل الهدف | Branches and people are measured against targets. The meter shows one value and says no difference | – |

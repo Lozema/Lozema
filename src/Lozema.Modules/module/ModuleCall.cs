@@ -52,12 +52,18 @@ public sealed record ModuleReply
     public IReadOnlyList<string> Scripts { get; init; } = [];
     /// <summary>The styles of a page or a part.</summary>
     public IReadOnlyList<string> Styles { get; init; } = [];
+    /// <summary>A card, in place of markup. See <see cref="ModuleCard"/>.</summary>
+    public JsonElement? Card { get; init; }
     /// <summary>The answer of an action.</summary>
     public JsonElement? Data { get; init; }
 }
 
 /// <summary>A page, action or part with the right it needs.</summary>
-public sealed record ModuleEntry(string Name, string? Right);
+public sealed record ModuleEntry(string Name, string? Right)
+{
+    /// <summary>A part that is a card: data only, which the application draws.</summary>
+    public bool IsCard { get; init; }
+}
 
 /// <summary>Everything that a module offers and listens to.</summary>
 public sealed record ModuleRegistration(IReadOnlyList<ModuleEntry> Pages, IReadOnlyList<ModuleEntry> Actions, IReadOnlyList<ModuleEntry> Parts, IReadOnlyList<string> Events)
