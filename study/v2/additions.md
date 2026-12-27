@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 61 | 61 |
-| Together, none counted twice | 233 | 233 |
+| Second | 70 | 70 |
+| Together, none counted twice | 242 | 242 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -73,6 +73,15 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | **LZ-ADD-59** Smart list<br>قائمة ذكية | Recommended | Built | The records of the smart table as a list for a narrow place: title, lines and value taken from the same description, with the same filters, order and pages | An ordinary list gets its items ready made and asks the server for nothing | [smart-data](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/smart-data) | – |
 | **LZ-ADD-60** Smart chart<br>رسم ذكي | Recommended | Built | A chart of the records in a smart table. What can be counted, by what, the currency and the digits come from the server, the filters of the table count for it too, and the server refuses a question that it did not offer | LZ-ADD-53 gets its measures, names and formats from code in the page | [smart-chart](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/smart-chart) | – |
 | **LZ-ADD-61** Configurable card<br>بطاقة قابلة للضبط | Recommended | Built | A card from JSON for a dashboard that others add to: a fixed set of kinds, without scripts or markup, checked before it is drawn, with a fault shown in its own card only. A module adds one in C# without a script | – | [configurable-card](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/configurable-card) | – |
+| **LZ-ADD-62** AI notice<br>تنبيه الذكاء الاصطناعي | Recommended | Built | What AI does on a page and where the text of a person goes, with consent that is told to the page and an answer that can be remembered | A callout is only read, and asks for nothing | [ai](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/ai) | – |
+| **LZ-ADD-63** AI mark<br>علامة الذكاء الاصطناعي | Recommended | Built | Says in words that a text was made by AI, and that a person has checked it since | A badge has words and a tone that each page chooses for itself | [ai](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/ai) | – |
+| **LZ-ADD-64** AI answer<br>إجابة الذكاء الاصطناعي | Recommended | Built | An answer that arrives word by word, with every state, a stop, and words for screen readers at the start and at the end only | Nothing in the library shows a text while it is being written | [ai](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/ai) | – |
+| **LZ-ADD-65** AI button<br>زر الذكاء الاصطناعي | Recommended | Built | A button that starts an answer and stops it in the same place, alone, split or with a menu, and keeps the focus | LZ-BTN-01 waits while it is busy and cannot be stopped | [ai](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/ai) | – |
+| **LZ-ADD-66** Quick prompts<br>طلبات سريعة | Recommended | Built | Ready questions one press away and the rest in a menu. The page gets a name, and the server writes the sentence | A toolbar runs actions of the page and knows no answer that runs | [ai](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/ai) | – |
+| **LZ-ADD-67** Guided prompt<br>طلب موجّه | Recommended | Built | Choices that make up a question: kind, readers, length and words, checked before they are sent, given as data and not as a sentence | A form saves a record; this one asks | [ai](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/ai) | – |
+| **LZ-ADD-68** Answer versions<br>نسخ الإجابة | Recommended | Built | Before, next and once more for an answer, with a question before a changed version is lost | LZ-GRD-09 goes between pages of records | [ai](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/ai) | – |
+| **LZ-ADD-69** Writing assistant<br>مساعد الكتابة | Recommended | Built | Help beside a text field or the editor, for the whole text or the marked part. The suggestion stands below, nothing is replaced without a press, and what was typed meanwhile is kept | LZ-FRM-13 and the text area only take what is typed | [ai-writing](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/ai-writing) | – |
+| **LZ-ADD-70** AI review<br>مراجعة الاقتراحات | Recommended | Built | A person accepts, changes or refuses each value that AI proposes, with its reason and source, before anything is saved, and the server joins the decisions with its own proposals | LZ-ADD-14 compares whole records and decides nothing | [ai-review](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/ai-review) | – |
 
 ## What is missing
 

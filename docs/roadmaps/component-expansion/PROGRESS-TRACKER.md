@@ -6,8 +6,8 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 6 |
-| In progress | 5 |
+| Planned | 0 |
+| In progress | 11 |
 | Built, not merged | 8 |
 | Merged into develop | 31 |
 | Verified | 0 |
@@ -81,9 +81,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | Task | Component | State | Pull request | Evidence |
 | --- | --- | --- | --- | --- |
-| [CX-60](IMPLEMENTATION-TASKS.md#cx-60) | AiNotice and states | Planned | - | - |
-| [CX-61](IMPLEMENTATION-TASKS.md#cx-61) | AiButton | Planned | - | - |
-| [CX-62](IMPLEMENTATION-TASKS.md#cx-62) | Prompts | Planned | - | - |
-| [CX-63](IMPLEMENTATION-TASKS.md#cx-63) | AiWritingAssistant | Planned | - | - |
-| [CX-64](IMPLEMENTATION-TASKS.md#cx-64) | Regenerate and versions | Planned | - | - |
-| [CX-65](IMPLEMENTATION-TASKS.md#cx-65) | AiReview | Planned | - | - |
+| [CX-60](IMPLEMENTATION-TASKS.md#cx-60) | AiNotice and states | In progress | - | `answers.test.ts`: every state, a stop that does not wait, an Arabic letter cut in two; `tests/browser/ai.test.ts`: start and end are announced, consent is told to the page and kept nowhere, no request leaves the page |
+| [CX-61](IMPLEMENTATION-TASKS.md#cx-61) | AiButton | In progress | - | `tests/browser/ai.test.ts`: the focus stays from start to stop and back, also with a menu |
+| [CX-62](IMPLEMENTATION-TASKS.md#cx-62) | Prompts | In progress | - | `tests/browser/ai.test.ts`: a ready question gives its id, a guided one gives data |
+| [CX-63](IMPLEMENTATION-TASKS.md#cx-63) | AiWritingAssistant | In progress | - | `held.test.ts`; `tests/browser/ai.test.ts`: whole text, marked part, typing meanwhile, the way back, the editor with its list of what is allowed |
+| [CX-64](IMPLEMENTATION-TASKS.md#cx-64) | Regenerate and versions | In progress | - | `tests/browser/ai.test.ts`: the place in words, and a question before a changed version leaves |
+| [CX-65](IMPLEMENTATION-TASKS.md#cx-65) | AiReview | In progress | - | `reviews.test.ts`; `ReviewedProposalsTests`: an accepted value is the one of the server; `tests/browser/ai.test.ts`: nothing is saved before each has a decision, all refused in one step |

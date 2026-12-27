@@ -863,15 +863,15 @@
 - **Solution:** A new entry `@lozema/react/ai` with types that name no provider. The page gives the text as a stream.
 - **Release:** 1.5. **Priority:** P1
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/feedback/messages.tsx`
+- **Where:** `src/Lozema.React/ai/notices.tsx`, `src/Lozema.React/ai/answers.ts`, `src/Lozema.React/ai/useAiAnswer.ts`
 - **Elements:** AI Acknowledgment
 - **Accepted when:**
   - Generated content is marked in words
   - A screen reader hears the start and the end, not each word
   - Consent is reported to the page and never kept by the component alone
   - The library contains no request to any service
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** In progress
+- **Evidence:** `answers.test.ts`: every state, a stop that does not wait, an Arabic letter cut in two; `tests/browser/ai.test.ts`: start and end are announced, consent is told to the page and kept nowhere, no request leaves the page
 
 <a id="cx-61"></a>
 
@@ -882,13 +882,13 @@
 - **Solution:** The three existing buttons with the states of CX-60.
 - **Release:** 1.5. **Priority:** P1
 - **Depends on:** [CX-60](IMPLEMENTATION-TASKS.md#cx-60), [CX-01](IMPLEMENTATION-TASKS.md#cx-01)
-- **Where:** `src/Lozema.React/actions/Button.tsx`, `src/Lozema.React/actions/Menu.tsx`
+- **Where:** `src/Lozema.React/ai/AiButton.tsx`
 - **Elements:** AI Button
 - **Accepted when:**
   - The focus stays when the button changes
   - Stop works at any time
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** In progress
+- **Evidence:** `tests/browser/ai.test.ts`: the focus stays from start to stop and back, also with a menu
 
 <a id="cx-62"></a>
 
@@ -899,13 +899,13 @@
 - **Solution:** `QuickPrompts` gives an id, `GuidedPrompt` gives an object. The sentence to the model is made by the server.
 - **Release:** 1.5. **Priority:** P2
 - **Depends on:** [CX-61](IMPLEMENTATION-TASKS.md#cx-61)
-- **Where:** `src/Lozema.React/actions/Menu.tsx`
+- **Where:** `src/Lozema.React/ai/prompts.tsx`
 - **Elements:** Guided Prompts, Quick Prompts
 - **Accepted when:**
   - No text of a prompt stands in the page
   - The choices use the fields of Lozema
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** In progress
+- **Evidence:** `tests/browser/ai.test.ts`: a ready question gives its id, a guided one gives data
 
 <a id="cx-63"></a>
 
@@ -916,14 +916,14 @@
 - **Solution:** A toolbar around the field. The own text comes back when it is stopped.
 - **Release:** 1.5. **Priority:** P2
 - **Depends on:** [CX-62](IMPLEMENTATION-TASKS.md#cx-62), [CX-64](IMPLEMENTATION-TASKS.md#cx-64)
-- **Where:** `src/Lozema.React/rich-text/RichTextEditor.tsx`, `src/Lozema.React/fields/TextInput.tsx`
+- **Where:** `src/Lozema.React/ai-writing/AiWritingAssistant.tsx`, `src/Lozema.React/ai-writing/held.ts`, `src/Lozema.React/rich-text/holds.ts`
 - **Elements:** AI Writing Assistant
 - **Accepted when:**
   - Nothing typed is ever lost
   - It works with one selected part of a text
   - The answer goes through the list of what is allowed
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** In progress
+- **Evidence:** `held.test.ts`; `tests/browser/ai.test.ts`: whole text, marked part, typing meanwhile, the way back, the editor with its list of what is allowed
 
 <a id="cx-64"></a>
 
@@ -934,13 +934,13 @@
 - **Solution:** The versions are held by the page; the component shows which one is open.
 - **Release:** 1.5. **Priority:** P2
 - **Depends on:** [CX-61](IMPLEMENTATION-TASKS.md#cx-61)
-- **Where:** `src/Lozema.React/actions/groups.tsx`
+- **Where:** `src/Lozema.React/ai/AiVersions.tsx`
 - **Elements:** Regenerate
 - **Accepted when:**
   - A changed version is not overwritten without a question
   - The place, such as 2 of 3, is read out
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** In progress
+- **Evidence:** `tests/browser/ai.test.ts`: the place in words, and a question before a changed version leaves
 
 <a id="cx-65"></a>
 
@@ -951,10 +951,10 @@
 - **Solution:** A list of proposals with old and new value and where each comes from.
 - **Release:** 1.5. **Priority:** P1
 - **Depends on:** [CX-60](IMPLEMENTATION-TASKS.md#cx-60), [CX-09](IMPLEMENTATION-TASKS.md#cx-09)
-- **Where:** `src/Lozema.React/comparison/ComparisonViewer.tsx`, `src/Lozema.React/change/ValueChange.tsx`
+- **Where:** `src/Lozema.React/ai-review/AiReview.tsx`, `src/Lozema.AspNetCore/reviews/ReviewedProposals.cs`
 - **Accepted when:**
   - Nothing is saved without a person
   - Who accepted what is given to the server for the audit log
   - All can be refused in one step
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** In progress
+- **Evidence:** `reviews.test.ts`; `ReviewedProposalsTests`: an accepted value is the one of the server; `tests/browser/ai.test.ts`: nothing is saved before each has a decision, all refused in one step

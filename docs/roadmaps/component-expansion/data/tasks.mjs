@@ -317,28 +317,28 @@ export const tasks = [
     accept: ['A faulty description shows an error in its card only', 'An address in it is checked', 'A module adds a card to the dashboard without React code'],
   }),
   task('CX-60', 'AiNotice and states', '1.5', 'P1', '5', {
-    files: ['src/Lozema.React/feedback/messages.tsx'], have: 'Nothing.', missing: 'A mark for generated content, the notice, and the states waiting, writing, stopped, failed, done.',
+    state: 'active', evidence: ['`answers.test.ts`: every state, a stop that does not wait, an Arabic letter cut in two', '`tests/browser/ai.test.ts`: start and end are announced, consent is told to the page and kept nowhere, no request leaves the page'], files: ['src/Lozema.React/ai/notices.tsx', 'src/Lozema.React/ai/answers.ts', 'src/Lozema.React/ai/useAiAnswer.ts'], have: 'Nothing.', missing: 'A mark for generated content, the notice, and the states waiting, writing, stopped, failed, done.',
     solution: 'A new entry `@lozema/react/ai` with types that name no provider. The page gives the text as a stream.',
     accept: ['Generated content is marked in words', 'A screen reader hears the start and the end, not each word', 'Consent is reported to the page and never kept by the component alone', 'The library contains no request to any service'],
   }),
   task('CX-61', 'AiButton', '1.5', 'P1', '5', {
-    depends: ['CX-60', 'CX-01'], files: ['src/Lozema.React/actions/Button.tsx', 'src/Lozema.React/actions/Menu.tsx'], have: 'Button, MenuButton, SplitButton.', missing: 'Start, stop and what comes after.',
+    depends: ['CX-60', 'CX-01'], state: 'active', evidence: ['`tests/browser/ai.test.ts`: the focus stays from start to stop and back, also with a menu'], files: ['src/Lozema.React/ai/AiButton.tsx'], have: 'Button, MenuButton, SplitButton.', missing: 'Start, stop and what comes after.',
     solution: 'The three existing buttons with the states of CX-60.', accept: ['The focus stays when the button changes', 'Stop works at any time'],
   }),
   task('CX-62', 'Prompts', '1.5', 'P2', '5', {
-    depends: ['CX-61'], files: ['src/Lozema.React/actions/Menu.tsx'], have: 'Nothing.', missing: 'Ready prompts, and choices that make up a prompt.',
+    depends: ['CX-61'], state: 'active', evidence: ['`tests/browser/ai.test.ts`: a ready question gives its id, a guided one gives data'], files: ['src/Lozema.React/ai/prompts.tsx'], have: 'Nothing.', missing: 'Ready prompts, and choices that make up a prompt.',
     solution: '`QuickPrompts` gives an id, `GuidedPrompt` gives an object. The sentence to the model is made by the server.', accept: ['No text of a prompt stands in the page', 'The choices use the fields of Lozema'],
   }),
   task('CX-63', 'AiWritingAssistant', '1.5', 'P2', '5', {
-    depends: ['CX-62', 'CX-64'], files: ['src/Lozema.React/rich-text/RichTextEditor.tsx', 'src/Lozema.React/fields/TextInput.tsx'], have: 'Nothing.', missing: 'Help inside a text field and the editor.',
+    depends: ['CX-62', 'CX-64'], state: 'active', evidence: ['`held.test.ts`', '`tests/browser/ai.test.ts`: whole text, marked part, typing meanwhile, the way back, the editor with its list of what is allowed'], files: ['src/Lozema.React/ai-writing/AiWritingAssistant.tsx', 'src/Lozema.React/ai-writing/held.ts', 'src/Lozema.React/rich-text/holds.ts'], have: 'Nothing.', missing: 'Help inside a text field and the editor.',
     solution: 'A toolbar around the field. The own text comes back when it is stopped.', accept: ['Nothing typed is ever lost', 'It works with one selected part of a text', 'The answer goes through the list of what is allowed'],
   }),
   task('CX-64', 'Regenerate and versions', '1.5', 'P2', '5', {
-    depends: ['CX-61'], files: ['src/Lozema.React/actions/groups.tsx'], have: 'Nothing.', missing: 'Make again, go between versions.',
+    depends: ['CX-61'], state: 'active', evidence: ['`tests/browser/ai.test.ts`: the place in words, and a question before a changed version leaves'], files: ['src/Lozema.React/ai/AiVersions.tsx'], have: 'Nothing.', missing: 'Make again, go between versions.',
     solution: 'The versions are held by the page; the component shows which one is open.', accept: ['A changed version is not overwritten without a question', 'The place, such as 2 of 3, is read out'],
   }),
   task('CX-65', 'AiReview', '1.5', 'P1', '5', {
-    depends: ['CX-60', 'CX-09'], files: ['src/Lozema.React/comparison/ComparisonViewer.tsx', 'src/Lozema.React/change/ValueChange.tsx'], have: 'ComparisonViewer and ValueChange.', missing: 'Accept, change or refuse a proposal, field by field.',
+    depends: ['CX-60', 'CX-09'], state: 'active', evidence: ['`reviews.test.ts`', '`ReviewedProposalsTests`: an accepted value is the one of the server', '`tests/browser/ai.test.ts`: nothing is saved before each has a decision, all refused in one step'], files: ['src/Lozema.React/ai-review/AiReview.tsx', 'src/Lozema.AspNetCore/reviews/ReviewedProposals.cs'], have: 'ComparisonViewer and ValueChange.', missing: 'Accept, change or refuse a proposal, field by field.',
     solution: 'A list of proposals with old and new value and where each comes from.', accept: ['Nothing is saved without a person', 'Who accepted what is given to the server for the audit log', 'All can be refused in one step'],
   }),
 ];

@@ -68,6 +68,6 @@ export function ConfigurableCard({ card, level = 2, allows }: ConfigurableCardPr
   const read: ReadCard = readCard(card, allows);
   const instead = (title: string | undefined, text: ReactNode) => <Card title={title || own.fault} level={level}><Callout tone="danger" title={own.fault}>{text}</Callout></Card>;
   if ('isNewer' in read) return <TooNew />;
-  if ('fault' in read) return instead(read.title, <>{own.place} <code dir="ltr">{read.fault}</code></>);
+  if ('fault' in read) return instead(read.title, <>{own.place} <bdi dir="ltr">{read.fault}</bdi></>);
   return <Guard key={JSON.stringify(card)} instead={instead(read.card.title, own.broken)}><Known card={read.card} level={level} /></Guard>;
 }

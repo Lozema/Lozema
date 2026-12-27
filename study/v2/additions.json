@@ -1739,5 +1739,214 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-62",
+  "en": "AI notice",
+  "ar": "تنبيه الذكاء الاصطناعي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "People must know when a text comes from AI and where their own text goes. Each module would word it differently",
+  "required": {
+   "purpose": "What AI does on a page and where the text of a person goes, with consent that is told to the page and an answer that can be remembered",
+   "shows": [
+    "only"
+   ]
+  },
+  "near": "A callout is only read, and asks for nothing",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-63",
+  "en": "AI mark",
+  "ar": "علامة الذكاء الاصطناعي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A text made by AI looks like any other once it is saved",
+  "required": {
+   "purpose": "Says in words that a text was made by AI, and that a person has checked it since",
+   "shows": [
+    "checked"
+   ]
+  },
+  "near": "A badge has words and a tone that each page chooses for itself",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-64",
+  "en": "AI answer",
+  "ar": "إجابة الذكاء الاصطناعي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "An answer takes seconds. Without its states people press again or leave",
+  "required": {
+   "purpose": "An answer that arrives word by word, with every state, a stop, and words for screen readers at the start and at the end only",
+   "shows": [
+    "waiting",
+    "writing",
+    "done",
+    "stopped",
+    "failed"
+   ]
+  },
+  "near": "Nothing in the library shows a text while it is being written",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-65",
+  "en": "AI button",
+  "ar": "زر الذكاء الاصطناعي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A long answer must be stopped where it was started",
+  "required": {
+   "purpose": "A button that starts an answer and stops it in the same place, alone, split or with a menu, and keeps the focus",
+   "shows": [
+    "running",
+    "menu",
+    "disabled"
+   ]
+  },
+  "near": "LZ-BTN-01 waits while it is busy and cannot be stopped",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-66",
+  "en": "Quick prompts",
+  "ar": "طلبات سريعة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Most people ask for the same few things and do not want to type them",
+  "required": {
+   "purpose": "Ready questions one press away and the rest in a menu. The page gets a name, and the server writes the sentence",
+   "shows": [
+    "running",
+    "disabled"
+   ]
+  },
+  "near": "A toolbar runs actions of the page and knows no answer that runs",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-67",
+  "en": "Guided prompt",
+  "ar": "طلب موجّه",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Many people do not know how to ask, and get a poor text",
+  "required": {
+   "purpose": "Choices that make up a question: kind, readers, length and words, checked before they are sent, given as data and not as a sentence",
+   "shows": [
+    "ready"
+   ]
+  },
+  "near": "A form saves a record; this one asks",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-68",
+  "en": "Answer versions",
+  "ar": "نسخ الإجابة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The first wording is seldom the best, and the one before must not be lost",
+  "required": {
+   "purpose": "Before, next and once more for an answer, with a question before a changed version is lost",
+   "shows": [
+    "one",
+    "running",
+    "changed"
+   ]
+  },
+  "near": "LZ-GRD-09 goes between pages of records",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-69",
+  "en": "Writing assistant",
+  "ar": "مساعد الكتابة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Descriptions and messages are written all day, and copying them to another tool takes data out of the company",
+  "required": {
+   "purpose": "Help beside a text field or the editor, for the whole text or the marked part. The suggestion stands below, nothing is replaced without a press, and what was typed meanwhile is kept",
+   "shows": [
+    "editor",
+    "disabled"
+   ]
+  },
+  "near": "LZ-FRM-13 and the text area only take what is typed",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai-writing"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-70",
+  "en": "AI review",
+  "ar": "مراجعة الاقتراحات",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "AI reads data out of files and is sometimes wrong. A person must decide before it is saved",
+  "required": {
+   "purpose": "A person accepts, changes or refuses each value that AI proposes, with its reason and source, before anything is saved, and the server joins the decisions with its own proposals",
+   "shows": [
+    "read-only",
+    "empty"
+   ]
+  },
+  "near": "LZ-ADD-14 compares whole records and decides nothing",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai-review"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

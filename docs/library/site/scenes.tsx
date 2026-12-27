@@ -38,6 +38,9 @@ import * as Marks from '@lozema/react/record-marks';
 import * as Messages from '@lozema/react/messages';
 import * as Reports from '@lozema/react/business-charts';
 import * as Frames from '@lozema/react/chart-frame';
+import * as Ai from '@lozema/react/ai';
+import * as AiReviews from '@lozema/react/ai-review';
+import * as AiWriting from '@lozema/react/ai-writing';
 import * as Cards from '@lozema/react/configurable-card';
 import * as Graph from '@lozema/react/smart-chart';
 import * as Data from '@lozema/react/smart-data';
@@ -70,7 +73,7 @@ import { launch, prices } from './groups/document-viewer/files';
 import { projectFiles, treeStorage } from './groups/file-manager/storage';
 import { find, productList, type Product } from './groups/smart-data/server';
 import { addUp } from './groups/smart-chart/sums';
-import type { Sample } from './samples';
+import type { Sample, Words } from './samples';
 
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
 /** An answer that never comes, for what is shown while somebody waits. */
@@ -2194,3 +2197,49 @@ export const ConfigurableCardError = (({ t }) => (
   </div>
 )) satisfies Sample;
 export const ConfigurableCardLevels = (({ t }) => <div className="lz-cards">{([2, 3, 4] as const).map(level => <Cards.ConfigurableCard key={level} level={level} card={{ kind: 'list', title: t('طلبات جديدة', 'New orders'), items: [{ title: '1050' }] }} />)}</div>) satisfies Sample;
+
+export const AiNoticeOnly = (() => <Ai.AiNotice />) satisfies Sample;
+export const AiMarkChecked = (({ t }) => <><p><Ai.AiMark checked /></p><p><Ai.AiMark>{t('تُرجم بالذكاء الاصطناعي', 'Translated by AI')}</Ai.AiMark></p></>) satisfies Sample;
+const STATES = ['idle', 'waiting', 'writing', 'stopped', 'failed', 'done'] as const;
+const AnswerScene = ({ t, state }: { t: Words; state: Ai.AiState }) => (
+  <Ai.AiAnswer
+    label={t('وصف المنتج', 'Description of the product')} state={state} onStop={nothing}
+    text={state === 'done' ? t('كرسي مكتب مريح بظهر شبكي، وارتفاع قابل للتعديل.', 'A comfortable office chair with a mesh back and an adjustable height.') : state === 'waiting' || state === 'failed' ? '' : t('كرسي مكتب مريح بظهر', 'A comfortable office chair with a')}
+    actions={state === 'done' ? <Ai.AiVersions count={2} at={1} onShow={nothing} onAgain={nothing} /> : undefined}
+  />
+);
+export const AiAnswerWaiting = (({ t }) => <AnswerScene t={t} state="waiting" />) satisfies Sample;
+export const AiAnswerWriting = (({ t }) => <AnswerScene t={t} state="writing" />) satisfies Sample;
+export const AiAnswerDone = (({ t }) => <AnswerScene t={t} state="done" />) satisfies Sample;
+export const AiAnswerStopped = (({ t }) => <AnswerScene t={t} state="stopped" />) satisfies Sample;
+export const AiAnswerFailed = (({ t }) => <AnswerScene t={t} state="failed" />) satisfies Sample;
+export const AiAnswerStates = (({ t }) => <>{STATES.map(state => <AnswerScene key={state} t={t} state={state} />)}</>) satisfies Sample;
+export const AiButtonRunning = (({ t }) => <Ai.AiButton label={t('اكتب وصفًا', 'Write a description')} state="writing" onStop={nothing} />) satisfies Sample;
+export const AiButtonStates = (({ t }) => <div className="lz-ai-prompts">{STATES.map(state => <Ai.AiButton key={state} label={t('اكتب', 'Write')} state={state} onStart={nothing} onStop={nothing} />)}</div>) satisfies Sample;
+export const AiButtonMenus: Sample = ({ t }) => {
+  const items = [{ text: t('أقصر', 'Shorter'), onSelect: () => undefined }, { text: t('أكثر رسمية', 'More formal'), onSelect: () => undefined }];
+  return (
+    <div className="lz-ai-prompts">
+      <Ai.AiButton label={t('حسّن النص', 'Improve the text')} items={items} onStop={() => undefined} />
+      <Ai.AiButton label={t('اكتب وصفًا', 'Write a description')} items={items} onStart={() => undefined} onStop={() => undefined} />
+      <Ai.AiButton label={t('اكتب وصفًا', 'Write a description')} iconOnly onStart={() => undefined} onStop={() => undefined} />
+    </div>
+  );
+};
+
+export const AiButtonOff = (({ t }) => <Ai.AiButton label={t('اكتب وصفًا', 'Write a description')} disabled onStart={nothing} onStop={nothing} />) satisfies Sample;
+const PromptScene = ({ t, ...rest }: { t: Words } & Partial<Ai.QuickPromptsProps>) => <Ai.QuickPrompts label={t('مساعدة في الوصف', 'Help with the description')} prompts={[{ id: 'shorter', text: t('اختصر النص', 'Make it shorter') }, { id: 'friendly', text: t('أسلوب ودود', 'Friendlier') }]} onChoose={nothing} {...rest} />;
+export const QuickPromptsRunning = (({ t }) => <PromptScene t={t} state="writing" onStop={nothing} />) satisfies Sample;
+export const QuickPromptsOff = (({ t }) => <PromptScene t={t} disabled />) satisfies Sample;
+export const AiVersionsOne = (() => <Ai.AiVersions count={1} at={0} onShow={nothing} onAgain={nothing} />) satisfies Sample;
+export const AiVersionsRunning = (() => <div className="lz-ai-actions"><Ai.AiVersions count={2} at={1} state="writing" onShow={nothing} onAgain={nothing} /></div>) satisfies Sample;
+export const AiVersionsChanged = (() => <div className="lz-ai-actions"><Ai.AiVersions count={2} at={1} isChanged onShow={nothing} onAgain={nothing} /></div>) satisfies Sample;
+const WritingEditor = /* @__PURE__ -- the editor is large */ lazy(() => import('./groups/ai/Editor'));
+export const AiWritingEditor = (({ t }) => <Suspense><WritingEditor t={t} /></Suspense>) satisfies Sample;
+export const AiWritingOff = (({ t }) => (
+  <L.Field label={t('وصف المنتج', 'Description of the product')}>
+    <AiWriting.AiWritingAssistant disabled prompts={[{ id: 'shorter', text: t('اختصر النص', 'Make it shorter') }]} ask={() => Promise.resolve('')}><L.TextArea value={t('كرسي مكتب.', 'An office chair.')} /></AiWriting.AiWritingAssistant>
+  </L.Field>
+)) satisfies Sample;
+export const AiReviewShown = (({ t }) => <AiReviews.AiReview readOnly label={t('اقتراحات للمنتج', 'Suggestions for the product')} onSave={nothing} proposals={[{ id: 'title', label: t('الاسم', 'Name'), before: t('كرسي', 'Chair'), after: t('كرسي مكتب', 'Office chair') }, { id: 'day', label: t('يُباع منذ', 'Sold since'), type: 'date', before: null, after: '2026-12-22' }]} />) satisfies Sample;
+export const AiReviewEmpty = (({ t }) => <AiReviews.AiReview label={t('اقتراحات للمنتج', 'Suggestions for the product')} proposals={[]} onSave={nothing} />) satisfies Sample;
