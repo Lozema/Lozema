@@ -1169,6 +1169,32 @@
   "wanted": []
  },
  {
+  "id": "LZ-ADD-42",
+  "en": "Quick view",
+  "ar": "العرض السريع",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Lists are full of links to customers, products and orders. A phone number or a quick approval should not cost the place in the list",
+  "required": {
+   "purpose": "A record in short beside its link, by mouse, touch and keyboard, with related records in the same place, a way back, and actions that the server checks",
+   "shows": [
+    "open",
+    "related",
+    "loading",
+    "failed",
+    "refused"
+   ]
+  },
+  "near": "The hover card shows plain facts and nothing in it can be pressed",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/quick-view"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
   "id": "LZ-ADD-39",
   "en": "Work tree",
   "ar": "شجرة العمل",

@@ -417,10 +417,10 @@
 
 - **Status today:** HoverCard shows facts beside a link by mouse and focus, loads them once, and places itself. Nothing in it can be pressed, and a finger goes to the page.
 - **Missing:** Opening by press and touch, links and actions inside, related records, moving to a related one.
-- **Solution:** `QuickView` in the same group: a button beside the link opens it for touch and keyboard, resting the mouse opens it too. It is a dialog without a cover, because it has things to press. On phones it comes as a panel from below. HoverCard stays for plain facts.
+- **Solution:** `QuickView` in a file of its own: a button beside the link opens it for touch and keyboard, resting the mouse opens it too. It is a dialog without a cover, because it has things to press. On phones it comes as a panel from below. HoverCard stays for plain facts.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** [CX-10](IMPLEMENTATION-TASKS.md#cx-10)
-- **Where:** `src/Lozema.React/advanced-data/records/HoverCard.tsx`, `src/Lozema.React/shared/usePopover.ts`
+- **Where:** `src/Lozema.React/quick-view/QuickCard.tsx`, `src/Lozema.React/advanced-data/records/HoverCard.tsx`, `src/Lozema.React/shared/usePopover.ts`
 - **Elements:** Quick View
 - **Accepted when:**
   - Every way to open it leads to the same content
@@ -429,8 +429,8 @@
   - A related record opens in the same place, with a way back
   - Actions that the person may not use are absent, and the server checks again
   - A failed load can be tried again
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/quick-view.test.ts`: every way in and out, related records and the way back, a refused and a lost action, a phone. It stands in a file of its own, so that pages with `HoverCard` do not grow
 
 <a id="cx-22"></a>
 

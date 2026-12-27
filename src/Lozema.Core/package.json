@@ -46,6 +46,7 @@
     "./rich-text-pictures.css": "./dist/lozema-rich-text-pictures.css",
     "./notice-list.css": "./dist/lozema-notice-list.css",
     "./timeline.css": "./dist/lozema-timeline.css",
+    "./quick-view.css": "./dist/lozema-quick-view.css",
     "./record-marks.css": "./dist/lozema-record-marks.css",
     "./business-charts.css": "./dist/lozema-business-charts.css",
     "./tour.css": "./dist/lozema-tour.css",

@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 30 |
+| Planned | 29 |
 | In progress | 0 |
-| Built, not merged | 8 |
+| Built, not merged | 9 |
 | Merged into develop | 12 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -37,7 +37,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-18](IMPLEMENTATION-TASKS.md#cx-18) | ChartFrame | Built, not merged | - | `tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger |
 | [CX-19](IMPLEMENTATION-TASKS.md#cx-19) | Microcharts | Built, not merged | - | `tests/browser/microcharts.test.ts`: the words of each, the height of a compact row, the same picture from React and in the grid of the framework, 100 rows with and without |
 | [CX-20](IMPLEMENTATION-TASKS.md#cx-20) | ActivityFeed and Timeline | Built, not merged | - | `tests/browser/timeline.test.ts`: groups, one question for each search, a query kept in the address, steps from side to side in both directions, a phone, 10,000 entries |
-| [CX-21](IMPLEMENTATION-TASKS.md#cx-21) | QuickView | Planned | - | - |
+| [CX-21](IMPLEMENTATION-TASKS.md#cx-21) | QuickView | Built, not merged | - | `tests/browser/quick-view.test.ts`: every way in and out, related records and the way back, a refused and a lost action, a phone. It stands in a file of its own, so that pages with `HoverCard` do not grow |
 | [CX-22](IMPLEMENTATION-TASKS.md#cx-22) | ColorPicker | Planned | - | - |
 | [CX-23](IMPLEMENTATION-TASKS.md#cx-23) | Combobox, MultiSelect and ItemList | Planned | - | - |
 | [CX-24](IMPLEMENTATION-TASKS.md#cx-24) | Calendar and TimePicker | Planned | - | - |

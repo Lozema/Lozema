@@ -42,6 +42,7 @@ import * as Micro from '@lozema/react/microcharts';
 import * as Trees from '@lozema/react/work-tree';
 import * as Notices from '@lozema/react/notice-list';
 import * as Times from '@lozema/react/timeline';
+import * as Quick from '@lozema/react/quick-view';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1571,6 +1572,20 @@ export const TimelineLoading: Sample = ({ t }) => <Times.Timeline loading label=
 export const TimelineFailed: Sample = ({ t }) => <Times.Timeline label={t('سجل الطلب 11077', 'History of order 11077')} entries={[]} onRetry={nothing} />;
 
 export const TimelineEmpty: Sample = ({ t }) => <Times.Timeline label={t('سجل الطلب 11078', 'History of order 11078')} entries={[]} />;
+
+/* ---------- quick view ---------- */
+export const QuickSlow: Sample = ({ t }) => <div><Quick.QuickView record="11077" href="#order" load={unanswered}>{t('الطلب 11077', 'Order 11077')}</Quick.QuickView></div>;
+
+export const QuickFail: Sample = ({ t }) => <div><Quick.QuickView record="11077" href="#order" load={() => Promise.reject(new TypeError('Failed to fetch'))}>{t('الطلب 11077', 'Order 11077')}</Quick.QuickView></div>;
+
+export const QuickRefused: Sample = ({ t }) => (
+  <div>
+    <Quick.QuickView
+      record="11077" href="#order" onAct={() => Promise.reject(new Error(t('ليس لديك صلاحية الموافقة.', 'You do not have the right to approve.')))}
+      load={() => Promise.resolve({ title: t('الطلب 11077', 'Order 11077'), groups: [{ facts: [{ label: t('المبلغ', 'Amount'), value: t('1,250.00 ر.س', '1,250.00 SAR') }] }], actions: [{ id: 'approve:11077', text: t('موافقة', 'Approve'), variant: 'main' }] })}
+    >{t('الطلب 11077', 'Order 11077')}</Quick.QuickView>
+  </div>
+);
 
 /* ---------- marks on records ---------- */
 export const MarksQuiet: Sample = ({ t }) => (

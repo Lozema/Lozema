@@ -8,7 +8,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | --- | --- |
 | Lozema has it | 22 |
 | Essential for the core | 4 |
-| Recommended reusable part | 28 |
+| Recommended reusable part | 29 |
 | Large, ordered on 2026-12-26 | 9 |
 | Belongs to a business module | 2 |
 | Out of scope | 7 |
@@ -59,6 +59,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Barcode input**<br>إدخال باركود | Useful for stock. A scanner that types works with the text field today; the camera is the missing part | [SAP Fiori: BarcodeScannerDialog](https://ui5.github.io/webcomponents/components/) |
 | **Address editor**<br>محرر العنوان | Saudi and Egyptian addresses have fixed parts that every shop needs | – |
 | **Unit selector**<br>اختيار الوحدة | The number field shows a fixed unit; choosing among units is missing | – |
+| **Quick view**<br>العرض السريع | Lists are full of links to customers, products and orders. A phone number or a quick approval should not cost the place in the list | – |
 | **Scheduler**<br>جدولة المواعيد<br>LZ-DAT-08 | The event calendar shows events. Moving and stretching them, and rows for people or rooms, are missing | [DevExtreme: Scheduler](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Scheduler/Overview/) |
 | **Gantt**<br>مخطط جانت | A timeline with dependencies is built for the tasks. It can become a general part, as the Kanban board does | [DevExtreme: Gantt](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/Gantt/Overview/) |
 | **Heatmap**<br>خريطة حرارية | A table with toned cells; useful for hours by day | – |

@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 41 | 41 |
-| Together, none counted twice | 213 | 213 |
+| Second | 42 | 42 |
+| Together, none counted twice | 214 | 214 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -50,6 +50,7 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | **LZ-ADD-36** Scatter and bubble chart<br>رسم النقاط والفقاعات | Recommended | Built | Records by two values with a third as their area, a shape for each group, every point read with the keyboard, and points in one place named together | LZ-CHT-03 shows values over categories, not two values against each other | [business-charts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/business-charts) | – |
 | **LZ-ADD-40** List of notices<br>قائمة الإشعارات | Recommended | Built | Notices in groups that close, the important ones first, with buttons that decide on the server without leaving the page, and a reason where one is needed | The list behind the bell only leads to the page | [notice-list](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/notice-list) | – |
 | **LZ-ADD-41** Timeline<br>خط زمني | undefined | Built | A long history that the server searches and filters by kind and period, with groups by day, month or kind, and up to 50 steps from side to side | The activity feed shows the newest entries only and cannot be searched | [timeline](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/timeline) | [SAP Fiori: Timeline](https://ui5.github.io/webcomponents/components/)<br>[Ant Design: Timeline](https://ant.design/components/timeline) |
+| **LZ-ADD-42** Quick view<br>العرض السريع | Recommended | Built | A record in short beside its link, by mouse, touch and keyboard, with related records in the same place, a way back, and actions that the server checks | The hover card shows plain facts and nothing in it can be pressed | [quick-view](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/quick-view) | – |
 | **LZ-ADD-39** Work tree<br>شجرة العمل | Recommended | Built | A hierarchy that people change: nodes move by pointer, keyboard, touch and menu, several are chosen with the state of their branch, and thousands scroll | The tree only opens, closes and selects one node | [work-tree](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/work-tree) | – |
 | **LZ-ADD-38** Charts for a cell<br>رسوم الخلية | Recommended | Built | A value against its target, a change, a share and the steps of a record as high as a line of text, in React and in the grid of the framework | Only the sparkline, which has no target and is not read out | [microcharts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/microcharts) | – |
 | **LZ-ADD-37** Chart frame<br>إطار الرسم | Recommended | Built | One frame around every chart: the picture or its table, the whole screen with the focus coming back, and going into a value and out again | Each chart has a table below it, and only the tree map opens a group | [chart-frame](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/chart-frame) | – |

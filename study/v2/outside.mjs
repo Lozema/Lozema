@@ -33,6 +33,7 @@ export const outside = [
   one('Splitter and resizable panels', 'مقسّم ولوحات بحجم متغير', 'core', 'Split view and side panels have fixed widths. Dragging and the keyboard would serve both', 'A:Splitter D:Splitter,Resizable F:FlexibleColumnLayout'),
   one('Stepper', 'مؤشر الخطوات', 'exists', 'Part of the wizard and of the status tracker', 'D:Stepper A:Steps', 'LZ-FRM-10 LZ-LST-09'),
   one('Wizard', 'الخطوات المتتابعة', 'exists', 'Checks each step', 'F:Wizard', 'LZ-FRM-10'),
+  one('Quick view', 'العرض السريع', 'recommended', 'Lists are full of links to customers, products and orders. A phone number or a quick approval should not cost the place in the list', ''),
   one('Timeline', 'خط زمني', 'exists', 'As the activity feed', 'F:Timeline A:Timeline', 'LZ-LST-06'),
   one('Scheduler', 'جدولة المواعيد', 'recommended', 'The event calendar shows events. Moving and stretching them, and rows for people or rooms, are missing', 'D:Scheduler', 'LZ-DAT-08'),
   one('Gantt', 'مخطط جانت', 'recommended', 'A timeline with dependencies is built for the tasks. It can become a general part, as the Kanban board does', 'D:Gantt'),
