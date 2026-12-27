@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Lozema.Bridge.Descriptions;
+namespace Lozema.AspNetCore.Descriptions;
 
 /// <summary>What draws a field. A page uses the component that fits.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<FieldKind>))]
@@ -27,7 +27,7 @@ public enum FieldKind
     /// <summary>One of a list.</summary>
     [JsonStringEnumMemberName("choice")] Choice,
 
-    /// <summary>The page draws it itself. <see cref="DescribedField.Editor"/> says what the admin framework uses.</summary>
+    /// <summary>The page draws it itself. <see cref="DescribedField.Editor"/> says what for.</summary>
     [JsonStringEnumMemberName("other")] Other,
 }
 
@@ -52,6 +52,15 @@ public sealed record DescribedField(string Name, string Label, FieldKind Kind)
     /// <summary>The most letters.</summary>
     public int? Longest { get; init; }
 
+    /// <summary>The smallest number.</summary>
+    public decimal? Least { get; init; }
+
+    /// <summary>The largest number.</summary>
+    public decimal? Most { get; init; }
+
+    /// <summary>The most digits after the point.</summary>
+    public int? Decimals { get; init; }
+
     /// <summary>The list can be put in its order.</summary>
     public bool Sortable { get; init; }
 
@@ -61,7 +70,7 @@ public sealed record DescribedField(string Name, string Label, FieldKind Kind)
     /// <summary>How a number or a date is written.</summary>
     public string? Format { get; init; }
 
-    /// <summary>The name of the editor in the admin framework, for a page that draws the field itself.</summary>
+    /// <summary>The name of a special editor, for a page that draws the field itself.</summary>
     public string? Editor { get; init; }
 
     /// <summary>What the editor was given, such as the key of its list.</summary>
@@ -70,6 +79,6 @@ public sealed record DescribedField(string Name, string Label, FieldKind Kind)
 
 /// <summary>A form or a list, as one person may see it.</summary>
 /// <param name="Version">A page that knows only older versions says so and draws nothing wrong.</param>
-/// <param name="Key">The key of the class in the admin framework.</param>
+/// <param name="Key">The name that the page asks for.</param>
 /// <param name="Fields">In the order of the class. What the person may not read is not among them.</param>
 public sealed record DescribedData(int Version, string Key, IReadOnlyList<DescribedField> Fields);

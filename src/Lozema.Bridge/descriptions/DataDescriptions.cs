@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Reflection;
+using Lozema.AspNetCore.Descriptions;
 using Serenity;
 using Serenity.Abstractions;
 using Serenity.ComponentModel;
@@ -55,6 +57,9 @@ public sealed class DataDescriptions(ITypeSource types, IPropertyItemProvider it
         Required = item.Required == true,
         ReadOnly = !MayChange(item),
         Longest = item.MaxLength > 0 ? item.MaxLength : null,
+        Least = NumberOf(item, "minValue"),
+        Most = NumberOf(item, "maxValue"),
+        Decimals = item.EditorType == "Integer" ? 0 : (int?)NumberOf(item, "decimals"),
         Editor = item.EditorType,
         EditorOptions = item.EditorParams is { Count: > 0 } given ? new SortedDictionary<string, object?>(given!, StringComparer.Ordinal) : null,
     };
@@ -71,6 +76,10 @@ public sealed class DataDescriptions(ITypeSource types, IPropertyItemProvider it
     /// <summary>The framework gives the key of a text, and plain words where there is none. A key without a text is not shown to people.</summary>
     private string? Text(string? given) =>
         string.IsNullOrEmpty(given) ? null : texts.TryGet(given) ?? (Keys.Any(start => given.StartsWith(start, StringComparison.Ordinal)) ? null : given);
+
+    private static decimal? NumberOf(PropertyItem item, string option) =>
+        item.EditorParams is { } given && given.TryGetValue(option, out var value) && value is not null
+        && decimal.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out var number) ? number : null;
 
     private static readonly string[] Keys = ["Forms.", "Columns.", "Db."];
 

@@ -355,6 +355,7 @@
       "lozema.bridge": {
         "type": "Project",
         "dependencies": {
+          "Lozema.AspNetCore": "[0.1.0, )",
           "Serenity.Assets": "[10.19.0, )",
           "Serenity.Corelib": "[10.19.0, )",
           "Serenity.Extensions": "[10.19.0, )",

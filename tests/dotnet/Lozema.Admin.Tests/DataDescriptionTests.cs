@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using Lozema.AspNetCore.Descriptions;
 using Lozema.Bridge.Descriptions;
 using Microsoft.Extensions.DependencyInjection;
 using Serenity;
@@ -33,7 +34,7 @@ public sealed class DataDescriptionTests(AdminServer server)
         [Category("Basics"), DisplayText("Name"), Required, MaxLength(80), Hint("As customers read it")]
         public string? Name { get; set; }
 
-        [DisplayText("Price"), UpdatePermission(ChangePrice)]
+        [DisplayText("Price"), UpdatePermission(ChangePrice), DecimalEditor(MinValue = "0", MaxValue = "999.99", Decimals = 2)]
         public decimal? Price { get; set; }
 
         [DisplayText("Cost"), ReadPermission(SeeCost)]
@@ -84,6 +85,7 @@ public sealed class DataDescriptionTests(AdminServer server)
         Assert.Equal(["Name", "Price", "Cost", "Notes"], form.Fields.Select(field => field.Name));
         var name = form.Fields[0];
         Assert.Equal(("Name of the product", FieldKind.Text, "Basics", "As customers read it", 80, true, false), (name.Label, name.Kind, name.Section, name.Hint, name.Longest, name.Required, name.ReadOnly));
+        Assert.Equal((0m, 999.99m, 2), (form.Fields[1].Least, form.Fields[1].Most, form.Fields[1].Decimals));
         /* A field without words shows its name and never the key of the missing text. */
         Assert.Equal("Notes", form.Fields[3].Label);
         Assert.Equal([FieldKind.Text, FieldKind.Number, FieldKind.Number, FieldKind.LongText], form.Fields.Select(field => field.Kind));
@@ -145,7 +147,7 @@ public sealed class DataDescriptionTests(AdminServer server)
 
     private static string TypesOf(params Type[] types)
     {
-        var text = new StringBuilder("/* Made from the records in src/Lozema.Bridge/descriptions by DataDescriptionTests. Do not change it by hand. */\n");
+        var text = new StringBuilder("/* Made from the records in src/Lozema.AspNetCore/descriptions by DataDescriptionTests. Do not change it by hand. */\n");
         var web = new JsonSerializerOptions(JsonSerializerDefaults.Web) { RespectNullableAnnotations = true, NumberHandling = JsonNumberHandling.Strict, TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
         foreach (var type in types)
         {

@@ -1,4 +1,4 @@
-/* Made from the records in src/Lozema.Bridge/descriptions by DataDescriptionTests. Do not change it by hand. */
+/* Made from the records in src/Lozema.AspNetCore/descriptions by DataDescriptionTests. Do not change it by hand. */
 export interface DescribedData {
   version: number;
   key: string;
@@ -13,6 +13,9 @@ export interface DescribedField {
   required: boolean;
   readOnly: boolean;
   longest: number | null;
+  least: number | null;
+  most: number | null;
+  decimals: number | null;
   sortable: boolean;
   width: number | null;
   format: string | null;
