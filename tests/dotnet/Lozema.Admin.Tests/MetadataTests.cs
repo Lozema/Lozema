@@ -271,6 +271,7 @@ public sealed class MetadataTests(AdminServer server)
         Assert.True(name.GetProperty("required").GetBoolean() && form.GetProperty("rights").GetProperty("change").GetBoolean() && !name.GetProperty("readOnly").GetBoolean());
         reader.Browser.DefaultRequestHeaders.Add(Host.Identity.SavedLanguage.OnceHeader, "en");
         Assert.Equal(["Name in Arabic", "Name in English"], (await ReadAsync(reader, "/api/metadata/v1/forms/Sales.Category")).List("fields").Take(2).Select(one => one.Text("label")));
+        Assert.Equal("Without it the Arabic name is shown.", (await ReadAsync(reader, "/api/metadata/v1/forms/Sales.Category")).List("fields")[1].Text("hint"));
         Assert.All((await ReadAsync(reader, "/api/metadata/v1/forms/Sales.Category")).List("fields"), one => Assert.True(one.GetProperty("readOnly").GetBoolean()));
 
         /* A row that nobody marked, one that is not there, and one without the right give the same answer. */

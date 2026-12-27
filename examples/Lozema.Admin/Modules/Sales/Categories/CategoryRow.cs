@@ -16,7 +16,7 @@ public sealed class CategoryRow : LoggingRow<CategoryRow.RowFields>, ITreeRow, I
     public string? ArabicName { get => fields.ArabicName[this]; set => fields.ArabicName[this] = value; }
 
     /// <summary>Without it the Arabic name is shown.</summary>
-    [DisplayText("الاسم بالإنجليزية"), Size(100), QuickSearch, WrittenIn("en"), Hint("Site.Categories.EnglishNameHint")]
+    [DisplayText("الاسم بالإنجليزية"), Size(100), QuickSearch, WrittenIn("en"), Hint("بدونه يظهر الاسم العربي.")]
     public string? EnglishName { get => fields.EnglishName[this]; set => fields.EnglishName[this] = value; }
 
     /// <summary>The category above this one. Empty on the first level.</summary>

@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
+import { formatNumber } from '@lozema/core';
 import * as L from '@lozema/react';
-import * as Chart from '@lozema/react/charts';
+import * as Charts from '@lozema/react/charts';
 import * as Data from '@lozema/react/smart-data';
 import { useState } from 'react';
 import type { Sample } from '../../samples';
@@ -52,16 +53,16 @@ export const SmartList: Sample = ({ t }) => {
 };
 
 export const SmartFilters: Sample = ({ t }) => {
-  const { language } = L.useReader();
+  const reader = L.useReader();
   const data = Data.useSmartData({
     description: productList(t),
-    load: request => find(t, request, language),
+    load: request => find(t, request, reader.language),
     choices: { Group: [{ value: 'office', text: t('المكتب', 'Office') }, { value: 'home', text: t('المنزل', 'Home') }] },
   });
   return (
     <div className="lz-smart">
       <Data.SmartFilters data={data} placeholder={t('اسم المنتج', 'Name of the product')} />
-      <Chart.KpiTile label={t('عدد المنتجات', 'Number of products')} value={String(data.total)} loading={data.busy} />
+      <Charts.KpiTile label={t('عدد المنتجات', 'Number of products')} value={formatNumber(data.total, reader)} loading={data.busy} />
     </div>
   );
 };

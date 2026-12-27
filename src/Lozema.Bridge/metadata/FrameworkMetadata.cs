@@ -118,10 +118,10 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
             ? (item.Insertable != false && field?.Flags.HasFlag(FieldFlags.Insertable) != false, item.Updatable != false && field?.Flags.HasFlag(FieldFlags.Updatable) != false)
             : (false, false);
         /* The framework names the words that stand on a row itself, in the one language they are written in. The field has their key, which has every language. */
-        var title = Equals(marks.Own, marks.OfRow) ? field?.Caption?.Key ?? item.Title : item.Title;
-        var shape = new DescribedField(item.Name, title ?? item.Name, type)
+        var ofRow = Equals(marks.Own, marks.OfRow) ? field?.Caption?.Key : null;
+        var shape = new DescribedField(item.Name, ofRow ?? item.Title ?? item.Name, type)
         {
-            Hint = item.Hint,
+            Hint = item.Hint is null || ofRow is null ? item.Hint : $"{ofRow}_Hint",
             Relation = relation,
             Currency = marks.Get<CurrencyAttribute>()?.Code,
             Control = marks.Get<ControlAttribute>()?.Name ?? (type == FieldKind.Other && relation is null ? control : null),

@@ -323,7 +323,6 @@ public static class CategoryTexts
     public static readonly LocalText OpenAll = "فتح الكل";
     public static readonly LocalText CloseAll = "إغلاق الكل";
     public static readonly LocalText Add = "إضافة فئة";
-    public static readonly LocalText EnglishNameHint = "بدونه يظهر الاسم العربي.";
     public static readonly LocalText FirstLevel = "دون فئة أعلى";
     public static readonly LocalText ParentHint = "تنتقل معها كل الفئات التي تحتها. تبقى المنتجات في فئاتها.";
     public static readonly LocalText Save = "حفظ";
