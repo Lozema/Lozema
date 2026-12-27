@@ -635,8 +635,8 @@
   - All four kinds are drawn, read out and checked
   - A link that is broken is named
   - Links can be made with the keyboard
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/planning.test.ts`: the ends of all four kinds, their words, a broken one, links by keyboard and by pulling, a refused circle, and free days of one row; `src/Lozema.React/planning/planning.test.ts`: the first day that each kind allows
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/browser/planning.test.ts`: the ends of all four kinds, their words, a broken one, links by keyboard and by pulling, a refused circle, and free days of one row; `src/Lozema.React/planning/planning.test.ts`: the first day that each kind allows
 
 <a id="cx-41"></a>
 
@@ -653,8 +653,8 @@
   - Too much work is shown in words and not only in red
   - Days off count as no time
   - Both parts scroll together
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/resource-load.test.ts`: too much in words, days off as no time, the same days below each other while either part scrolls; `src/Lozema.React/resource-load/load.test.ts`: the hours by day
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/browser/resource-load.test.ts`: too much in words, days off as no time, the same days below each other while either part scrolls; `src/Lozema.React/resource-load/load.test.ts`: the hours by day
 
 <a id="cx-42"></a>
 
@@ -671,8 +671,8 @@
   - An event is copied by mouse and by keyboard
   - Hours of each row show as closed time
   - 50 rows with 1,000 events in a month scroll without a stop
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/planning.test.ts`: copying with Ctrl and the mouse and with keys alone, closed hours of each row, days off by name; `tests/browser/scheduler-many.test.ts`: 1,000 events in a month scroll, and one is pulled among them
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/browser/planning.test.ts`: copying with Ctrl and the mouse and with keys alone, closed hours of each row, days off by name; `tests/browser/scheduler-many.test.ts`: 1,000 events in a month scroll, and one is pulled among them
 
 <a id="cx-43"></a>
 
@@ -689,8 +689,8 @@
   - Without `onChange` it is as before
   - Events that overlap stay readable
   - Events of a whole day can become events with hours
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/event-calendar-moves.test.ts`: pulling, stretching, making, whole days that take hours, keys, a finger, and a calendar that is only read; `src/Lozema.React/event-calendar/moves.test.ts`: the new times
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/browser/event-calendar-moves.test.ts`: pulling, stretching, making, whole days that take hours, keys, a finger, and a calendar that is only read; `src/Lozema.React/event-calendar/moves.test.ts`: the new times
 
 <a id="cx-44"></a>
 
@@ -707,8 +707,8 @@
   - The arrows go the right way in both directions
   - Marks and closed days are those of Calendar
   - It fits 320 pixels
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/calendar-parts.test.ts`: keys in both directions, marks, closed days, several days, a period, 320 pixels
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/browser/calendar-parts.test.ts`: keys in both directions, marks, closed days, several days, a period, 320 pixels
 
 <a id="cx-45"></a>
 
@@ -725,8 +725,8 @@
   - Shared cases give the same dates on both sides
   - A circle is refused and named
   - The person sees every change before it is made
-- **State:** Built, not merged
-- **Evidence:** `tests/planning/cases.json`: twelve plans that `planDates.test.ts` and `PlanDatesTests.cs` both run, with circles that are refused and named; `tests/browser/planning.test.ts`: every change is shown before it is made
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/planning/cases.json`: twelve plans that `planDates.test.ts` and `PlanDatesTests.cs` both run, with circles that are refused and named; `tests/browser/planning.test.ts`: every change is shown before it is made
 
 <a id="cx-46"></a>
 
@@ -743,8 +743,8 @@
   - A day with events says how many
   - It loads one month at a time
   - It fits the parts of the dashboard
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/calendar-parts.test.ts`: how many events a day has, one month at a time, narrow and wide cards
+- **State:** Merged into develop
+- **Evidence:** [pull request 394](https://github.com/Lozema/Lozema/pull/394); `tests/browser/calendar-parts.test.ts`: how many events a day has, one month at a time, narrow and wide cards
 
 ## 1.4 Smart components
 

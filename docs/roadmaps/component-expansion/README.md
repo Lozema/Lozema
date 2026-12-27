@@ -24,7 +24,7 @@ What Lozema still needs so that the author of a module does not have to build co
 | --- | --- | --- |
 | 1.1 Enterprise component expansion | 27 | 27 |
 | 1.2 Advanced analytics | 4 | 4 |
-| 1.3 Planning and resources | 7 | 0 |
+| 1.3 Planning and resources | 7 | 7 |
 | 1.4 Smart components | 8 | 0 |
 | 1.5 Components for AI | 6 | 0 |
 

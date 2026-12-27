@@ -61,7 +61,7 @@ export const codeOf = (source, name, lang) => {
     /* The drawings of the site stand for the files of an application. */
     .replace(/\bpictures\.(\w+)/g, (_, one) => `'/images/${one.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}.jpg'`)
     /* The server of the smart lists is a file of the site. An application has its own. */
-    .replace(/productList\(t\)/g, 'productList').replace(/find\(t, request, language\)/g, 'findProducts(request)').replace(/addUp\(t, question\)/g, 'addUpProducts(question)')
+    .replace(/productList\(t\)/g, 'productList').replace(/find\(t, request, (?:reader\.)?language\)/g, 'findProducts(request)').replace(/addUp\(t, question\)/g, 'addUpProducts(question)')
     .replace(/^ *const \{ language \} = L\.useReader\(\);\n/gm, line => (source.slice(start, start + end).includes('productList(t)') ? '' : line))
     .replace('({ t }) =>', '() =>')
     .replace(/\bnothing\b/g, '() => {}')
