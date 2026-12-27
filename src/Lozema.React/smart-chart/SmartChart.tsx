@@ -15,7 +15,7 @@ const words = {
 } satisfies Record<Language, ChartWords>;
 
 /** The question of the chart about the records that the table shows: the same search and conditions, on all pages. */
-export type SmartQuestion = ChartQuestion & Pick<SmartRequest, 'search' | 'criteria'>;
+export type SmartQuestion = ChartQuestion & Pick<SmartRequest, 'search' | 'filters'>;
 export interface SmartChartProps<Row> extends Pick<ChartExplorerProps, 'kinds' | 'level'> {
   /** The records that the chart is about, from `useSmartData`. Give the same one to a `SmartTable`, and both follow one set of filters. */
   data: SmartData<Row>;
@@ -38,7 +38,7 @@ export interface SmartChartRow {
 export function SmartChart<Row>({ data, label, load, value, onChange, kinds, level }: SmartChartProps<Row>) {
   const reader = useReader();
   const [own, setOwn] = useState<Exploration | null>(null);
-  const { description, request: { search, criteria } } = data;
+  const { description, request: { search, filters } } = data;
   if (isTooNew(description)) return <TooNew />;
   const measures = chartMeasures(description, words[reader.language]);
   const dimensions = chartDimensions(description, words[reader.language]);
@@ -48,8 +48,8 @@ export function SmartChart<Row>({ data, label, load, value, onChange, kinds, lev
   return (
     <ChartExplorer
       label={label} measures={measures} dimensions={dimensions} value={shown} onChange={next => { setOwn(next); onChange?.(next); }} kinds={kinds} level={level}
-      ask={JSON.stringify([search, criteria])}
-      load={async ({ measure, by, split }, signal) => (await load({ ...chartQuestion(measure, by, split), search, criteria }, signal)).map((one): ExploreRow => ({ by: textOf(one.by), split: split === null ? undefined : textOf(one.split), value: one.value }))}
+      ask={JSON.stringify([search, filters])}
+      load={async ({ measure, by, split }, signal) => (await load({ ...chartQuestion(measure, by, split), search, filters }, signal)).map((one): ExploreRow => ({ by: textOf(one.by), split: split === null ? undefined : textOf(one.split), value: one.value }))}
       nameOf={(dimension, id) => {
         const { by } = chartQuestion('count', dimension, null);
         const field = fieldOf(by.field);

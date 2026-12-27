@@ -14,13 +14,13 @@ export interface Product {
   Online: boolean;
 }
 
-/** What `DataDescriptions.List` gives in C#, for a person who may see all of it. */
+/** What `/api/metadata/v1/lists/Shop.Product` gives, for a person who may see all of it. */
 export const productList = (t: T): DescribedData => ({
-  version: 1, key: 'Shop.Product',
+  version: 1, key: 'Shop.Product', label: t('المنتجات', 'Products'), idField: 'Id', nameField: 'Name', rights: { create: true, change: true, remove: false },
   fields: [
     { name: 'Name', label: t('المنتج', 'Product'), kind: 'text', sortable: true, filterable: true },
     { name: 'Group', label: t('المجموعة', 'Group'), kind: 'choice', sortable: true, filterable: true, filterFirst: true },
-    { name: 'State', label: t('الحالة', 'State'), kind: 'choice', sortable: true, filterable: true, filterFirst: true, choices: [{ value: 1, text: t('متاح', 'On sale') }, { value: 2, text: t('مسودة', 'Draft') }, { value: 3, text: t('متوقف', 'Stopped') }] },
+    { name: 'State', label: t('الحالة', 'State'), kind: 'choice', sortable: true, filterable: true, filterFirst: true, choices: [{ value: 1, text: t('متاح', 'On sale'), tone: 'success' }, { value: 2, text: t('مسودة', 'Draft') }, { value: 3, text: t('متوقف', 'Stopped'), tone: 'danger' }] },
     { name: 'Price', label: t('السعر', 'Price'), kind: 'number', decimals: 2, currency: 'SAR', measures: ['average'], sortable: true, filterable: true },
     { name: 'Stock', label: t('المخزون', 'Stock'), kind: 'number', decimals: 0, measures: ['sum', 'average'], sortable: true, filterable: true },
     { name: 'Since', label: t('يُباع منذ', 'Sold since'), kind: 'date', sortable: true, sortOrder: -1, filterable: true },

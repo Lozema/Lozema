@@ -12,38 +12,43 @@ export const productRows = (t: T): Product[] => KINDS.flatMap((kind, k) => LOOKS
   return { Id: id, Name: t(`${kind[0]} ${look[0]}`, `${look[1]} ${kind[1].toLowerCase()}`), Group: k === 2 || k === 5 ? 'home' : 'office', State: id % 9 === 0 ? 3 : id % 4 === 0 ? 2 : 1, Price: 80 + (id * 137) % 900 + 0.5, Stock: (id * 53) % 140, Since: `2026-${String(1 + (id * 5) % 12).padStart(2, '0')}-${String(1 + (id * 7) % 28).padStart(2, '0')}`, Online: id % 3 !== 0 };
 }));
 
-type Criteria = readonly unknown[];
-/** Only the criteria that `toCriteria` makes. The database does this in an application. */
-const holds = (row: object, criteria: Criteria): boolean => {
-  const [one, sign, other] = criteria;
-  const valueOf = (part: unknown) => (row as Record<string, unknown>)[(part as [string])[0]];
-  if (one === 'is null' || one === 'is not null') {
-    const isMissing = (valueOf(sign) ?? null) === null;
-    return one === 'is null' ? isMissing : !isMissing;
+const nextDay = (day: string) => new Date(Date.parse(`${day}T00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+/** What `ToRequest` in C# asks the database for. */
+const holds = (row: object, { field, operator, value }: SmartRequest['filters'][number]): boolean => {
+  const own = (row as Record<string, unknown>)[field] as string | number | null | undefined;
+  const isMissing = own === null || own === undefined || own === '';
+  if (operator === 'empty' || operator === 'filled') return isMissing === (operator === 'empty');
+  if (Array.isArray(value)) {
+    const [from, to] = value as [string | number, string | number];
+    if (operator === 'between') return !isMissing && own >= from && (typeof to === 'string' ? String(own) < nextDay(to) : Number(own) <= to);
+    return value.includes(own ?? null) === (operator === 'oneOf');
   }
-  if (sign === 'and') return holds(row, one as Criteria) && holds(row, other as Criteria);
-  if (sign === 'or') return holds(row, one as Criteria) || holds(row, other as Criteria);
-  const value = valueOf(one);
-  if (sign === 'in' || sign === 'not in') return (other as unknown[][])[0]!.includes(value) === (sign === 'in');
-  if (sign === 'like' || sign === 'not like') {
-    const [text, wanted] = [String(value).toLowerCase(), String(other).toLowerCase()];
-    const part = wanted.replaceAll('%', '');
-    return (wanted.startsWith('%') ? (wanted.endsWith('%') ? text.includes(part) : text.endsWith(part)) : text.startsWith(part)) === (sign === 'like');
+  if (operator === 'is' || operator === 'isNot') return (own === value) === (operator === 'is');
+  const [text, wanted, one, other] = [String(own ?? '').toLowerCase(), String(value).trim().toLowerCase(), own!, value as string];
+  switch (operator) {
+    case 'contains': return text.includes(wanted);
+    case 'without': return !text.includes(wanted);
+    case 'starts': return text.startsWith(wanted);
+    case 'ends': return text.endsWith(wanted);
+    case 'more': return one > other;
+    case 'atLeast': return one >= other;
+    case 'less': case 'before': return one < other;
+    case 'atMost': return one <= other;
+    case 'on': return one >= other && one < nextDay(other);
+    default: return one >= nextDay(other);
   }
-  const [a, b] = [value as number, other as number];
-  return sign === '=' ? a === b : sign === '!=' ? a !== b : sign === '>' ? a > b : sign === '>=' ? a >= b : sign === '<' ? a < b : a <= b;
 };
 
-const isFound = (row: Product, { search, criteria }: Pick<SmartRequest, 'search' | 'criteria'>) => matches(search, row.Name) && (!criteria || holds(row, criteria));
+const isFound = (row: Product, { search, filters }: Pick<SmartRequest, 'search' | 'filters'>) => matches(search, row.Name) && filters.every(one => holds(row, one));
 
 export const answer = (rows: readonly Product[], request: SmartRequest, language: Language): SmartAnswer<Product> => {
   const { sort, skip, take } = request;
   const texts = compareTexts(language);
   const found = rows.filter(row => isFound(row, request)).toSorted((a, b) => {
-    for (const one of sort) {
-      const name = one.replace(/ desc$/, '') as keyof Product;
+    for (const { field, isDown } of sort) {
+      const name = field as keyof Product;
       const order = typeof a[name] === 'string' ? texts(a[name], String(b[name])) : Number(a[name]) - Number(b[name]);
-      if (order) return one.endsWith(' desc') ? -order : order;
+      if (order) return isDown ? -order : order;
     }
     return a.Id - b.Id;
   });

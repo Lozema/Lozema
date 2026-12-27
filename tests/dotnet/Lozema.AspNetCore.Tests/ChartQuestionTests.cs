@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Lozema.AspNetCore.Descriptions;
+using Lozema.AspNetCore.Metadata;
 using Xunit;
 
 namespace Lozema.AspNetCore.Tests;

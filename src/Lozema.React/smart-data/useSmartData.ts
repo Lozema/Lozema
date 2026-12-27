@@ -1,21 +1,15 @@
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
-import { toCriteria, type Criteria, type FilterCondition, type FilterField } from '../conditions/conditions';
+import type { FilterCondition, FilterField } from '../conditions/conditions';
 import type { SmartChoice } from '../description/shown';
-import type { DescribedData, DescribedField } from '../description/types';
+import type { DescribedData, DescribedField, ListOrder, ListQuestion } from '../description/types';
 import type { SavedView } from '../grid-tools/SavedViews';
 import { useTexts } from '../index';
 import { CHANGED, subscribe } from '../overlays/useAddress';
 import { readViewContent, writeViewContent, type ViewColumn, type ViewContent } from '../view-content/view-content';
 
-/** What the server is asked for. The names are those of a list request of the admin framework, in small letters. */
-export interface SmartRequest {
-  search: string;
-  /** The conditions as criteria, for `Criteria`. */
-  criteria: Criteria | null;
-  /** Such as `Price desc`. */
-  sort: readonly string[];
-  skip: number;
-  take: number;
+/** What the server is asked for, in words of Lozema: `ListQuestion` in C# reads it as it is. */
+export interface SmartRequest extends ListQuestion {
+  filters: FilterCondition[];
 }
 export interface SmartAnswer<Row> {
   rows: readonly Row[];
@@ -45,7 +39,7 @@ export interface SmartData<Row> {
   choicesOf: (field: DescribedField) => readonly SmartChoice[] | undefined;
   /** The fields that the server lets people filter by. */
   filters: readonly FilterField[];
-  /** What the server is asked for now. A chart of the same records takes its search and criteria. */
+  /** What the server is asked for now. A chart of the same records takes its search and filters. */
   request: SmartRequest;
   /** What the list shows, with the parts that differ from the usual. */
   content: ViewContent;
@@ -145,8 +139,8 @@ export function useSmartData<Row extends object>({ description, load, choices = 
   const { page } = asked;
   const request: SmartRequest = {
     search: content.query?.trim() ?? '',
-    criteria: toCriteria({ match: 'all', rules: (content.filters ?? []) as FilterCondition[] }, filters),
-    sort: content.sort?.length ? content.sort : usualSort(description),
+    filters: [...((content.filters ?? []) as FilterCondition[])],
+    sort: (content.sort?.length ? content.sort : usualSort(description)).map((one): ListOrder => ({ field: one.replace(/ desc$/, ''), isDown: one.endsWith(' desc') })),
     skip: (page - 1) * pageSize,
     take: pageSize,
   };

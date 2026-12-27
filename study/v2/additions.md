@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 70 | 70 |
-| Together, none counted twice | 242 | 242 |
+| Second | 72 | 72 |
+| Together, none counted twice | 244 | 244 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -82,6 +82,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | **LZ-ADD-68** Answer versions<br>نسخ الإجابة | Recommended | Built | Before, next and once more for an answer, with a question before a changed version is lost | LZ-GRD-09 goes between pages of records | [ai](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/ai) | – |
 | **LZ-ADD-69** Writing assistant<br>مساعد الكتابة | Recommended | Built | Help beside a text field or the editor, for the whole text or the marked part. The suggestion stands below, nothing is replaced without a press, and what was typed meanwhile is kept | LZ-FRM-13 and the text area only take what is typed | [ai-writing](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/ai-writing) | – |
 | **LZ-ADD-70** AI review<br>مراجعة الاقتراحات | Recommended | Built | A person accepts, changes or refuses each value that AI proposes, with its reason and source, before anything is saved, and the server joins the decisions with its own proposals | LZ-ADD-14 compares whole records and decides nothing | [ai-review](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/ai-review) | – |
+| **LZ-ADD-71** Smart filters<br>تصفية ذكية | Recommended | Built | Search, filters and saved views alone, from what the server says about a list for one person, so that charts and cards of a page follow one set of filters without a table | LZ-ADD-29 gets its fields from the page | [smart-data](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/smart-data) | – |
+| **LZ-ADD-72** Smart cards<br>بطاقات ذكية | Recommended | Built | The records of the smart table as cards: title, state and fields taken from the same description, with the same filters, order and pages | LZ-ADD-61 is one card from JSON, and an ordinary card gets everything from the page | [smart-data](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/smart-data) | – |
 
 ## What is missing
 

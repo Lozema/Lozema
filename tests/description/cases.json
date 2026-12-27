@@ -15,5 +15,15 @@
   { "what": "no moment", "field": { "kind": "moment" }, "values": ["2026-12-27", "2026-02-30T10:00:00Z", "soon", 7], "problem": "notDate" },
   { "what": "no is an answer", "field": { "kind": "yesNo", "required": true }, "values": [false, true], "problem": null },
   { "what": "one of a list, by number or by code", "field": { "kind": "choice", "required": true }, "values": [0, 3, "SAR"], "problem": null },
-  { "what": "a field that may not be changed", "field": { "kind": "text", "required": true, "readOnly": true }, "values": [null, "x"], "problem": null }
+  { "what": "a field that may not be changed", "field": { "kind": "text", "required": true, "readOnly": true }, "values": [null, "x"], "problem": null },
+  { "what": "a field that changes only on a new record, on one that exists", "field": { "kind": "text", "required": true, "readOnly": true, "setOnce": true }, "values": [null], "problem": null },
+  { "what": "the same on a new record", "isNew": true, "field": { "kind": "text", "required": true, "readOnly": true, "setOnce": true }, "values": [null], "problem": "missing" },
+  { "what": "a field that a new record cannot have", "isNew": true, "field": { "kind": "text", "required": true, "setLater": true }, "values": [null], "problem": null },
+  { "what": "a text that is too short", "field": { "kind": "text", "shortest": 3 }, "values": ["ab"], "problem": "tooShort", "limit": 3 },
+  { "what": "an address for email", "field": { "kind": "text", "shape": "email" }, "values": ["a@example.com", "منى@مثال.شركة", "a.b+c@mail.example.co"], "problem": null },
+  { "what": "no address for email", "field": { "kind": "text", "shape": "email" }, "values": ["a@example", "a b@example.com", "@example.com", "a@example..com", "a@example.com\n"], "problem": "notEmail" },
+  { "what": "an address in the web", "field": { "kind": "text", "shape": "url" }, "values": ["https://example.com", "http://example.com:81/a?b=c#d", "HTTPS://مثال.شركة/صفحة"], "problem": null },
+  { "what": "no address in the web", "field": { "kind": "text", "shape": "url" }, "values": ["example.com", "javascript:alert(1)", "https://", "https://a b.com", "https://example.com/a b"], "problem": "notUrl" },
+  { "what": "a text of the wanted form", "field": { "kind": "text", "pattern": "[A-Z0-9][A-Z0-9-]{1,11}" }, "values": ["RUH-1", "A1"], "problem": null },
+  { "what": "a text of another form, also when only a part fits", "field": { "kind": "text", "pattern": "[A-Z]{2}|\\d{2}" }, "values": ["ABC", "xAB", "123", "AB\n", "١٢"], "problem": "notPattern" }
 ]

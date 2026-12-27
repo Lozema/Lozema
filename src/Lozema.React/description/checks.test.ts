@@ -6,9 +6,9 @@ import type { DescribedField } from './types';
 const plain: DescribedField = { name: 'it', label: 'It', kind: 'text' };
 
 /* FormChecksTests.cs runs the same cases on the server. */
-test.each(cases)('$what', ({ field, values, problem, limit }) => {
+test.each(cases)('$what', ({ field, values, problem, limit, isNew }) => {
   for (const value of values) {
-    const found = formProblems({ version: 1, key: 'Test', fields: [{ ...plain, ...(field as Partial<DescribedField>) }] }, { it: value });
+    const found = formProblems({ version: 1, key: 'Test', fields: [{ ...plain, ...(field as Partial<DescribedField>) }] }, { it: value }, isNew);
     expect(found, JSON.stringify(value)).toEqual(problem ? [{ name: 'it', kind: problem, limit: limit ?? null }] : []);
   }
 });

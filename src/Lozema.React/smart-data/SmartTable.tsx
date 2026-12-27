@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
 import type { ReactNode } from 'react';
-import { shownAs } from '../description/shown';
+import { textIn } from '../description/shown';
+import { toned } from '../description/Toned';
 import { ColumnChooser } from '../grid-tools/grid-panels';
 import { useReader } from '../index';
 import { SimpleTable, type SimpleTableProps, type TableColumn, type TableSort } from '../simple-table/simple-table';
@@ -29,9 +30,9 @@ export function SmartTable<Row extends object>({ data, href, cells = {}, placeho
   const columns = chosen.filter(one => one.isShown || one.id === first).map(({ id }): TableColumn<Row> => {
     const field = fieldOf(id);
     const cell = (row: Row) => {
-      const text = shownAs(field, (row as Record<string, unknown>)[id], data.choicesOf(field), reader);
+      const text = textIn(field, row, data.choicesOf(field), reader);
       const own = cells[id];
-      const shown = own ? own(row, text) : <bdi className={field.kind === 'number' ? 'lz-num' : undefined}>{text || '–'}</bdi>;
+      const shown = own ? own(row, text) : <bdi className={field.kind === 'number' ? 'lz-num' : undefined}>{toned(text, (row as Record<string, unknown>)[id], data.choicesOf(field)) || '–'}</bdi>;
       const to = id === first ? href?.(row) : null;
       return to ? <a href={to}>{shown}</a> : shown;
     };

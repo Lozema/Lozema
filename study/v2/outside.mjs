@@ -85,6 +85,8 @@ export const outside = [
   one('Smart form', 'نموذج ذكي', 'recommended', 'The server knows the fields, their limits and the rights already, and the author of a React page writes all of it again', ''),
   one('Smart table', 'جدول ذكي', 'recommended', 'Each list page of React repeats the columns, their names, formats and filters that the server knows already, with its own code for pages, views and late answers', ''),
   one('Smart list', 'قائمة ذكية', 'recommended', 'The same records are needed beside an open record or on a phone, and a second list would ask the server in its own way', ''),
+  one('Smart filters', 'تصفية ذكية', 'recommended', 'A page of charts follows one set of filters and has no table to bring them', ''),
+  one('Smart cards', 'بطاقات ذكية', 'recommended', 'Products, people and contracts are looked at one by one, and a page of cards would describe its fields a second time', ''),
   one('Smart chart', 'رسم ذكي', 'recommended', 'People filter a list and still cannot see how the records are spread, and a chart written by hand can show other numbers than the table', ''),
   one('Configurable card', 'بطاقة قابلة للضبط', 'recommended', 'Every module wants a place on the dashboard, and without a shared description each brings markup and scripts of its own', ''),
   one('AI notice', 'تنبيه الذكاء الاصطناعي', 'recommended', 'People must know when a text comes from AI and where their own text goes. Each module would word it differently', ''),

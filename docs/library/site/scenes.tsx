@@ -2081,11 +2081,11 @@ export const SmartFormReplaced = (({ t }) => {
     <Smart.SmartForm
       description={{ version: 1, key: 'Shop.Product', fields: [
         { name: 'Name', label: t('الاسم', 'Name'), kind: 'text', required: true },
-        { name: 'Size', label: t('المقاس', 'Size'), kind: 'other', editor: 'SizeEditor' },
+        { name: 'Size', label: t('المقاس', 'Size'), kind: 'other', control: 'size' },
       ] }}
       values={values}
       onChange={(name, value) => setValues({ ...values, [name]: value })}
-      controls={{ Size: ({ field, value, onChange }) => <L.SegmentedControl label={field.label} value={String(value)} onChange={onChange} items={[{ value: 's', text: t('صغير', 'Small') }, { value: 'm', text: t('وسط', 'Medium') }, { value: 'l', text: t('كبير', 'Large') }]} /> }}
+      controls={{ size: ({ field, value, onChange }) => <L.SegmentedControl label={field.label} value={String(value)} onChange={onChange} items={[{ value: 's', text: t('صغير', 'Small') }, { value: 'm', text: t('وسط', 'Medium') }, { value: 'l', text: t('كبير', 'Large') }]} /> }}
     />
   );
 }) satisfies Sample;
@@ -2119,13 +2119,44 @@ function ListScene({ t, fails = false }: Parameters<Sample>[0] & { fails?: boole
   const { language } = L.useReader();
   const data = Data.useSmartData({
     description: productList(t), pageSize: 6,
-    load: request => (fails ? Promise.reject(new Error(t('الخادم لا يرد. حاول بعد قليل.', 'The server does not answer. Try again in a moment.'))) : find(t, { ...request, sort: ['State'], skip: 34 }, language)),
+    load: request => (fails ? Promise.reject(new Error(t('الخادم لا يرد. حاول بعد قليل.', 'The server does not answer. Try again in a moment.'))) : find(t, { ...request, sort: [{ field: 'State', isDown: false }], skip: 34 }, language)),
   });
   return <Data.SmartList data={data} label={t('المنتجات', 'Products')} rowId={row => String(row.Id)} group="State" text={['Stock']} value="Online" media={boxOf} cells={{ Online: onlineOf }} actions={editOf(t('تعديل', 'Edit'))} />;
 }
 
 export const SmartListGrouped = (({ t }) => <ListScene t={t} />) satisfies Sample;
 export const SmartListFailed = (({ t }) => <ListScene t={t} fails />) satisfies Sample;
+
+function CardScene({ t, saved, load, ...rest }: Parameters<Sample>[0] & { saved?: string; load?: () => Promise<Data.SmartAnswer<Product>> } & Partial<Data.SmartCardsProps<Product>>) {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({
+    description: productList(t), pageSize: 2, firstView: 'one',
+    load: load ?? (request => find(t, request, language)),
+    views: [{ id: 'one', name: t('المكتب فقط', 'Office only'), content: saved ?? '' }],
+  });
+  return <Data.SmartCards data={data} label={t('المنتجات', 'Products')} rowId={row => String(row.Id)} {...rest} />;
+}
+
+export const SmartCardsActions = (({ t }) => <CardScene t={t} title="Name" fields={['Price', 'Online']} cells={{ Online: onlineOf }} actions={editOf(t('تعديل', 'Edit'))} />) satisfies Sample;
+export const SmartCardsLevels = (({ t }) => <><CardScene t={t} level={2} fields={['Price']} /><CardScene t={t} level={3} fields={['Stock']} /><CardScene t={t} level={4} fields={['Since']} /></>) satisfies Sample;
+export const SmartCardsNothing = (({ t }) => <CardScene t={t} saved='{"version":1,"filters":[{"field":"Price","operator":"more","value":5000}]}' />) satisfies Sample;
+export const SmartCardsLoading = (({ t }) => <CardScene t={t} load={() => new Promise(nothing)} />) satisfies Sample;
+export const SmartCardsFailed = (({ t }) => <CardScene t={t} load={() => Promise.reject(new Error(t('الخادم لا يرد.', 'The server does not answer.')))} />) satisfies Sample;
+
+function SmartFilterScene({ t, saved }: Parameters<Sample>[0] & { saved: string }) {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({
+    description: productList(t), firstView: 'one',
+    load: request => find(t, request, language),
+    choices: { Group: [{ value: 'office', text: t('المكتب', 'Office') }, { value: 'home', text: t('المنزل', 'Home') }] },
+    views: [{ id: 'one', name: t('المكتب فقط', 'Office only'), content: saved }],
+  });
+  const done = () => Promise.resolve();
+  return <Data.SmartFilters data={data} tools={<L.Button size="sm" onClick={data.reload}>{t('حدّث', 'Refresh')}</L.Button>} views={{ onCreate: () => Promise.resolve('one'), onSave: done, onRename: done, onRemove: done }} />;
+}
+
+export const SmartFiltersView = (({ t }) => <SmartFilterScene t={t} saved='{"version":1,"filters":[{"field":"Group","operator":"oneOf","value":["office"]}]}' />) satisfies Sample;
+export const SmartFiltersPartial = (({ t }) => <SmartFilterScene t={t} saved='{"version":1,"filters":[{"field":"Cost","operator":"more","value":50}]}' />) satisfies Sample;
 
 /** The answer for one letter comes late, after that for the next one. The address keeps what is asked. */
 export const SmartTableAddress = (({ t }) => {

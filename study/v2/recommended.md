@@ -8,7 +8,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | --- | --- |
 | Lozema has it | 22 |
 | Essential for the core | 4 |
-| Recommended reusable part | 57 |
+| Recommended reusable part | 59 |
 | Large, ordered on 2026-12-26 | 9 |
 | Belongs to a business module | 2 |
 | Out of scope | 7 |
@@ -87,6 +87,8 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Smart form**<br>نموذج ذكي | The server knows the fields, their limits and the rights already, and the author of a React page writes all of it again | – |
 | **Smart table**<br>جدول ذكي | Each list page of React repeats the columns, their names, formats and filters that the server knows already, with its own code for pages, views and late answers | – |
 | **Smart list**<br>قائمة ذكية | The same records are needed beside an open record or on a phone, and a second list would ask the server in its own way | – |
+| **Smart filters**<br>تصفية ذكية | A page of charts follows one set of filters and has no table to bring them | – |
+| **Smart cards**<br>بطاقات ذكية | Products, people and contracts are looked at one by one, and a page of cards would describe its fields a second time | – |
 | **Smart chart**<br>رسم ذكي | People filter a list and still cannot see how the records are spread, and a chart written by hand can show other numbers than the table | – |
 | **Configurable card**<br>بطاقة قابلة للضبط | Every module wants a place on the dashboard, and without a shared description each brings markup and scripts of its own | – |
 | **AI notice**<br>تنبيه الذكاء الاصطناعي | People must know when a text comes from AI and where their own text goes. Each module would word it differently | – |

@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Lozema.AspNetCore.Descriptions;
+using Lozema.AspNetCore.Metadata;
 using Xunit;
 
 namespace Lozema.AspNetCore.Tests;
@@ -17,15 +17,12 @@ public sealed class FormChecksTests
     public void The_server_finds_the_problems_that_the_page_shows(int index)
     {
         var item = Cases[index]!;
-        var given = item["field"]!;
-        var field = new DescribedField("it", "It", given["kind"].Deserialize<FieldKind>())
-        {
-            Required = (bool?)given["required"] ?? false, ReadOnly = (bool?)given["readOnly"] ?? false, Longest = (int?)given["longest"],
-            Least = (decimal?)given["least"], Most = (decimal?)given["most"], Decimals = (int?)given["decimals"],
-        };
+        var given = item["field"]!.DeepClone().AsObject();
+        (given["name"], given["label"]) = ("it", "It");
+        var field = given.Deserialize<DescribedField>(JsonSerializerOptions.Web)!;
         foreach (var value in item["values"]!.AsArray())
         {
-            var found = FormChecks.Find(new(1, "Test", [field]), new() { ["it"] = value?.DeepClone() });
+            var found = FormChecks.Find(new(1, "Test", [field]), new() { ["it"] = value?.DeepClone() }, (bool?)item["isNew"] ?? false);
             var wanted = item["problem"] is { } kind ? new FormProblem("it", kind.Deserialize<FormProblemKind>(), (decimal?)item["limit"]) : null;
             Assert.True(wanted is null ? found.Count == 0 : found.Count == 1 && found[0] == wanted, $"{item["what"]}, {value?.ToJsonString() ?? "null"}: {string.Join(", ", found)}");
         }

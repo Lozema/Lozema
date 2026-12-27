@@ -30,13 +30,13 @@ export interface SmartFrameProps<Row> {
   empty?: ReactNode;
 }
 
-/** Filters, views and pages around the records. The table and the list share it, so both ask in the same way. */
-export function SmartFrame<Row>({ data, placeholder, views, tools, sizes, columns, children }: Omit<SmartFrameProps<Row>, 'empty'> & { columns?: ReactNode; children: ReactNode }) {
+type BarProps<Row> = Pick<SmartFrameProps<Row>, 'data' | 'placeholder' | 'views' | 'tools'>;
+
+function Bar<Row>({ data, placeholder, views, tools }: BarProps<Row>) {
   const reader = useReader();
   const words = wordsOf(reader);
   const { description, content, change } = data;
   const filters = useConditionFilters(data.filters, content.filters ?? [], next => change({ filters: next }));
-  if (isTooNew(description)) return <TooNew />;
   const own = views && data.views ? (
     <SavedViews
       {...views} views={data.views} current={data.view} first={data.firstView} changed={data.changed} onOpen={data.openView}
@@ -48,13 +48,29 @@ export function SmartFrame<Row>({ data, placeholder, views, tools, sizes, column
   const bar = {
     search: content.query ?? '', onSearch: (query: string) => change({ query }), placeholder, onClear: data.clear,
     result: data.busy ? undefined : words.found.replace('#', formatNumber(data.total, reader)),
-    tools: <>{own}{columns}{tools}</>,
+    tools: <>{own}{tools}</>,
   };
   const usual = usualFilters(description);
   return (
-    <div className="lz-smart">
+    <>
       {filters.length ? <FilterSet {...bar} filters={filters} shown={content.shown ?? usual} usual={usual} onShown={shown => change({ shown })} /> : <FilterBar {...bar} count={0} />}
       {data.isPartial ? <Callout tone="warning" title={words.partial}>{words.partialText}</Callout> : null}
+    </>
+  );
+}
+
+/** Search, filters and saved views alone, from what the server says about the list. For a page whose charts and cards follow one set of filters, without a table. */
+export function SmartFilters<Row>(bar: BarProps<Row>) {
+  return isTooNew(bar.data.description) ? <TooNew /> : <div className="lz-smart"><Bar {...bar} /></div>;
+}
+export type SmartFiltersProps<Row> = BarProps<Row>;
+
+/** Filters, views and pages around the records. The table, the list and the cards share it, so all ask in the same way. */
+export function SmartFrame<Row>({ data, sizes, columns, tools, children, ...bar }: Omit<SmartFrameProps<Row>, 'empty'> & { columns?: ReactNode; children: ReactNode }) {
+  if (isTooNew(data.description)) return <TooNew />;
+  return (
+    <div className="lz-smart">
+      <Bar {...bar} data={data} tools={<>{columns}{tools}</>} />
       {children}
       {data.total && !data.error ? <Pager page={data.page} pageSize={data.pageSize} total={data.total} sizes={sizes} busy={data.busy} onChange={next => data.goTo(next.page, next.pageSize)} /> : null}
     </div>

@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { useId, type ReactNode } from 'react';
-import type { FormValues } from '../description/checks';
+import { mayChange, type FormValues } from '../description/checks';
 import { shownAs, type SmartChoice } from '../description/shown';
 import { isTooNew, TooNew } from '../description/TooNew';
 import type { DescribedData, DescribedField } from '../description/types';
@@ -27,8 +27,10 @@ export interface SmartFormProps {
   errors?: Readonly<Record<string, string>> | undefined;
   /** What can be chosen, by the names of the fields, where the server did not say it. A long list can be searched. Without it the value is only shown. */
   choices?: Readonly<Record<string, readonly SmartChoice[]>> | undefined;
-  /** Own controls by the names of the fields, in place of the usual ones. */
+  /** Own controls in place of the usual ones, by the names of the fields, or by the name that C# gives with `[Control]`. */
   controls?: Readonly<Record<string, (control: SmartControl) => ReactNode>> | undefined;
+  /** The record is not there yet. Some fields can be given only then, and others only later. */
+  isNew?: boolean | undefined;
   /** Nothing can be changed, as while it is saved. */
   readOnly?: boolean | undefined;
   /** A field has the id `id-name`. An error leads to it. */
@@ -53,22 +55,25 @@ function Control({ field, value, onChange, readOnly, choices }: SmartControl) {
     const choose = (next: string | null) => onChange(choices!.find(one => String(one.value) === next)?.value ?? null);
     return items.length > SEARCH_FROM ? <Combobox items={items} value={now} clearable={!required} onChange={choose} /> : <Select items={items} value={now} placeholder={wordsOf(reader).choose} onChange={choose} />;
   }
-  return <TextInput value={text ?? ''} onChange={next => onChange(next)} />;
+  /* The writer may use another language than the reader, such as for the English name of a product. */
+  const writtenIn = field.extensions?.writtenIn;
+  const spoken = writtenIn === 'ar' || writtenIn === 'en' ? { lang: writtenIn, dir: writtenIn === 'ar' ? 'rtl' : 'ltr' } as const : field.shape ? { dir: 'ltr' } as const : {};
+  return <TextInput {...spoken} type={field.shape ?? 'text'} value={text ?? ''} onChange={next => onChange(next)} />;
 }
 
 /** A form that the server describes: which fields there are, their names, their limits and who may change them. It draws them with the fields of Lozema, and any of them can be replaced. */
-export function SmartForm({ description, values, onChange, errors = {}, choices = {}, controls = {}, readOnly = false, id: given }: SmartFormProps) {
+export function SmartForm({ description, values, onChange, errors = {}, choices = {}, controls = {}, isNew = false, readOnly = false, id: given }: SmartFormProps) {
   const own = useId();
   const id = given ?? own;
   if (isTooNew(description)) return <TooNew />;
 
   const draw = (field: DescribedField) => {
     const { name, label, hint, kind, required } = field;
-    const control: SmartControl = { field, value: values[name], readOnly: readOnly || field.readOnly === true, choices: choices[name] ?? field.choices ?? undefined, onChange: (value, isWrong = false) => onChange(name, value, isWrong) };
-    const replaced = controls[name];
+    const control: SmartControl = { field, value: values[name], readOnly: readOnly || !mayChange(field, isNew), choices: choices[name] ?? field.choices ?? undefined, onChange: (value, isWrong = false) => onChange(name, value, isWrong) };
+    const replaced = controls[name] ?? (field.control ? controls[field.control] : undefined);
     const isYesNo = kind === 'yesNo' && !replaced;
     return (
-      <Field key={name} id={`${id}-${name}`} label={label} hint={hint} error={errors[name]} required={required && !control.readOnly && !isYesNo} className={kind === 'longText' ? 'lz-wide' : undefined}>
+      <Field key={name} id={`${id}-${name}`} label={label} hint={hint} error={errors[name]} required={required && !control.readOnly && !isYesNo} className={kind === 'longText' || field.extensions?.wide === true ? 'lz-wide' : undefined}>
         {replaced ? replaced(control) : isYesNo ? <Checkbox label={undefined} checked={control.value === true} disabled={control.readOnly} onChange={control.onChange} /> : <Control {...control} />}
       </Field>
     );

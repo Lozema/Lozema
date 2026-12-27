@@ -1948,5 +1948,53 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-71",
+  "en": "Smart filters",
+  "ar": "تصفية ذكية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A page of charts follows one set of filters and has no table to bring them",
+  "required": {
+   "purpose": "Search, filters and saved views alone, from what the server says about a list for one person, so that charts and cards of a page follow one set of filters without a table",
+   "shows": [
+    "view",
+    "partial"
+   ]
+  },
+  "near": "LZ-ADD-29 gets its fields from the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-data"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-72",
+  "en": "Smart cards",
+  "ar": "بطاقات ذكية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Products, people and contracts are looked at one by one, and a page of cards would describe its fields a second time",
+  "required": {
+   "purpose": "The records of the smart table as cards: title, state and fields taken from the same description, with the same filters, order and pages",
+   "shows": [
+    "actions",
+    "no-results",
+    "loading",
+    "failed"
+   ]
+  },
+  "near": "LZ-ADD-61 is one card from JSON, and an ordinary card gets everything from the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-data"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

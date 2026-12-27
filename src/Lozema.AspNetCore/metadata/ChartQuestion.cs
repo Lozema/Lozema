@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Lozema.AspNetCore.Descriptions;
+namespace Lozema.AspNetCore.Metadata;
 
 /// <summary>What is counted or added up.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<MeasureKind>))]

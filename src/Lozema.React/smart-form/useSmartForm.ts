@@ -22,11 +22,16 @@ export interface SmartFormState {
   /** After saving, or to go back: these values are now the saved ones. Without values, the last saved ones. */
   reset: (values?: FormValues) => void;
   /** For `SmartForm`. */
-  props: Pick<SmartFormProps, 'id' | 'description' | 'values' | 'errors' | 'onChange'>;
+  props: Pick<SmartFormProps, 'id' | 'description' | 'values' | 'errors' | 'isNew' | 'onChange'>;
+}
+
+export interface SmartFormOptions {
+  /** The record is not there yet. Some fields can be given only then, and others only later. */
+  isNew?: boolean | undefined;
 }
 
 /** Keeps the values of a `SmartForm`, finds what cannot be saved, and joins it with what the server refuses. */
-export function useSmartForm(description: DescribedData, saved: FormValues): SmartFormState {
+export function useSmartForm(description: DescribedData, saved: FormValues, { isNew = false }: SmartFormOptions = {}): SmartFormState {
   const id = useId();
   const reader = useReader();
   const texts = useTexts();
@@ -38,14 +43,14 @@ export function useSmartForm(description: DescribedData, saved: FormValues): Sma
   const [attempt, setAttempt] = useState(0);
   const [isShown, setShown] = useState(false);
 
-  const found = new Map<string, FormProblem>(formProblems(description, values).map(one => [one.name, one]));
+  const found = new Map<string, FormProblem>(formProblems(description, values, isNew).map(one => [one.name, one]));
   for (const { name, kind } of description.fields) if (typed.has(name)) found.set(name, { name, kind: kind === 'number' ? 'notNumber' : 'notDate', limit: null });
   const errors: Record<string, string> = {};
   const list: FormError[] = refused[''] ? [{ message: refused[''] }] : [];
-  for (const { name, label } of description.fields) {
+  for (const { name, label, patternHint } of description.fields) {
     const problem = found.get(name);
     const value = values[name];
-    const text = problem && (isShown || problem.kind === 'tooLong') ? explain(problem, typeof value === 'string' ? value.length : 0, texts, reader) : refused[name];
+    const text = problem && (isShown || problem.kind === 'tooLong') ? (problem.kind === 'notPattern' && patternHint) || explain(problem, typeof value === 'string' ? value.length : 0, texts, reader) : refused[name];
     if (!text) continue;
     errors[name] = text;
     if (isShown || refused[name]) list.push({ fieldId: `${id}-${name}`, message: `${label}: ${text}` });
@@ -70,7 +75,7 @@ export function useSmartForm(description: DescribedData, saved: FormValues): Sma
       setShown(false);
     },
     props: {
-      id, description, values, errors,
+      id, description, values, errors, isNew,
       onChange: (name, value, isWrong) => {
         setValues(before => ({ ...before, [name]: value }));
         setTyped(before => { const next = new Set(before); if (isWrong) next.add(name); else next.delete(name); return next; });

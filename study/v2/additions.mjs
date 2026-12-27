@@ -81,6 +81,8 @@ export const additions = [
   add(68, 'Answer versions', 'Lozema.React/ai', 'whole', 'one running changed', 'Before, next and once more for an answer, with a question before a changed version is lost', 'LZ-GRD-09 goes between pages of records'),
   add(69, 'Writing assistant', 'Lozema.React/ai-writing', 'whole', 'editor disabled', 'Help beside a text field or the editor, for the whole text or the marked part. The suggestion stands below, nothing is replaced without a press, and what was typed meanwhile is kept', 'LZ-FRM-13 and the text area only take what is typed'),
   add(70, 'AI review', 'Lozema.React/ai-review', 'whole', 'read-only empty', 'A person accepts, changes or refuses each value that AI proposes, with its reason and source, before anything is saved, and the server joins the decisions with its own proposals', 'LZ-ADD-14 compares whole records and decides nothing'),
+  add(71, 'Smart filters', 'Lozema.React/smart-data', 'whole', 'view partial', 'Search, filters and saved views alone, from what the server says about a list for one person, so that charts and cards of a page follow one set of filters without a table', 'LZ-ADD-29 gets its fields from the page'),
+  add(72, 'Smart cards', 'Lozema.React/smart-data', 'whole', 'actions no-results loading failed', 'The records of the smart table as cards: title, state and fields taken from the same description, with the same filters, order and pages', 'LZ-ADD-61 is one card from JSON, and an ordinary card gets everything from the page'),
 ];
 
 /** Which of them have no counterpart in the administration framework, by id, each with a reason of its own in Arabic and English. All others need an example for the framework or for C#. */
@@ -97,6 +99,8 @@ export const withoutCounterpart = {
   'LZ-ADD-57': ['نموذج الإطار يقرأ التعريف نفسه ويرسمه في صفحاته. هذا المكوّن لصفحات React.', 'The form of the framework reads the same definition and draws it in its own pages. This one is for React pages.'],
   'LZ-ADD-58': ['جدول الإطار يقرأ التعريف نفسه ويرسمه في صفحاته. هذا المكوّن لصفحات React.', 'The grid of the framework reads the same definition and draws it in its own pages. This one is for React pages.'],
   'LZ-ADD-59': ['ليس في الإطار المجاني قائمة من وصف. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no list from a description. The component is used as in the React example.'],
+  'LZ-ADD-71': ['الإطار يصفّي جداوله من التعريف نفسه. هذا المكوّن لصفحات React.', 'The framework filters its own grids from the same definition. This one is for React pages.'],
+  'LZ-ADD-72': ['ليس في الإطار المجاني بطاقات للسجلات. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no cards of records. The component is used as in the React example.'],
   'LZ-ADD-60': ['ليس في الإطار المجاني رسوم. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no charts. The component is used as in the React example.'],
   'LZ-ADD-61': ['ليس في الإطار المجاني بطاقات من وصف. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has no cards from a description. The component is used as in the React example.'],
   'LZ-ADD-62': ['ليس في الإطار المجاني واجهات للذكاء الاصطناعي. يُستخدم المكوّن كما هو في مثال React.', 'The free framework has nothing for AI. The component is used as in the React example.'],
