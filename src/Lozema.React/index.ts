@@ -43,6 +43,7 @@ export { SidePanel, type SidePanelProps } from './overlays/SidePanel';
 export { useAddress } from './overlays/useAddress';
 export { Breadcrumb, PageHeader, type BreadcrumbProps, type Crumb, type PageHeaderProps } from './pages/PageHeader';
 export { Tabs, type TabItem, type TabsProps } from './pages/Tabs';
+export { chartChoosing, type ChartChoosing } from './shared/chartChoosing';
 export { Icon, type IconProps } from './shared/Icon';
 export { moveByArrow } from './shared/range';
 export { LozemaProvider, useDateSettings, useReader, useTexts, type LozemaProviderProps } from './shared/reader';

@@ -8,7 +8,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | --- | --- |
 | Lozema has it | 22 |
 | Essential for the core | 4 |
-| Recommended reusable part | 36 |
+| Recommended reusable part | 37 |
 | Large, ordered on 2026-12-26 | 9 |
 | Belongs to a business module | 2 |
 | Out of scope | 7 |
@@ -78,6 +78,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Message center**<br>مركز الرسائل | Errors, warnings and notes of one page stand in different places, and only the errors lead to their fields | – |
 | **Work dialog**<br>نافذة العمل | Longer work in a dialog hides the list that it is about | – |
 | **Marks on records**<br>علامات السجلات | A draft, a lock and a favorite look different on every page, because each page chooses a badge for them | – |
+| **Chart choice**<br>الاختيار من الرسم | People see the month that is too low and want its orders. Without this they read the chart, and then look for the same month in a filter | – |
 | **Waterfall chart**<br>رسم الشلال | Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters | – |
 | **Bullet chart**<br>رسم الأداء مقابل الهدف | Branches and people are measured against targets. The meter shows one value and says no difference | – |
 | **Scatter and bubble chart**<br>رسم النقاط والفقاعات | Which products are expensive and still sell well, or which customers buy much and pay late, needs two values of one record in one picture | – |

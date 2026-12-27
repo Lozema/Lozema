@@ -556,15 +556,15 @@
 - **Solution:** One pair `chosen` and `onChosen` for all charts, and a helper that turns it into conditions of CX-02.
 - **Release:** 1.2. **Priority:** P1
 - **Depends on:** [CX-18](IMPLEMENTATION-TASKS.md#cx-18), [CX-04](IMPLEMENTATION-TASKS.md#cx-04)
-- **Where:** `src/Lozema.React/charts/Chart.tsx`, `src/Lozema.React/advanced-data/wholes.tsx`
+- **Where:** `src/Lozema.React/chart-choice/ChartChoice.tsx`, `src/Lozema.React/chart-choice/chosenFilter.ts`, `src/Lozema.React/charts/Chart.tsx`, `src/Lozema.React/advanced-data/wholes.tsx`
 - **Elements:** Interactive Chart
 - **Accepted when:**
   - Choosing works by press, touch and keyboard
   - What is chosen shows without color
   - The donut has it too
   - A chosen value stays when new data comes
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server
 
 <a id="cx-31"></a>
 

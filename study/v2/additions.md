@@ -7,8 +7,8 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | Inventory | Entries | Built or different on purpose |
 | --- | --- | --- |
 | First | 172 | 172 |
-| Second | 49 | 49 |
-| Together, none counted twice | 221 | 221 |
+| Second | 50 | 50 |
+| Together, none counted twice | 222 | 222 |
 
 | Entry | Class | State | What it does | Closest entry of the 172 | Code | In other systems |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -61,6 +61,7 @@ Ordered by the owner on 2026-12-24 and, from LZ-ADD-19 on, on 2026-12-26, after 
 | **LZ-ADD-39** Work tree<br>شجرة العمل | Recommended | Built | A hierarchy that people change: nodes move by pointer, keyboard, touch and menu, several are chosen with the state of their branch, and thousands scroll | The tree only opens, closes and selects one node | [work-tree](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/work-tree) | – |
 | **LZ-ADD-38** Charts for a cell<br>رسوم الخلية | Recommended | Built | A value against its target, a change, a share and the steps of a record as high as a line of text, in React and in the grid of the framework | Only the sparkline, which has no target and is not read out | [microcharts](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/microcharts) | – |
 | **LZ-ADD-37** Chart frame<br>إطار الرسم | Recommended | Built | One frame around every chart: the picture or its table, the whole screen with the focus coming back, and going into a value and out again | Each chart has a table below it, and only the tree map opens a group | [chart-frame](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/chart-frame) | – |
+| **LZ-ADD-50** Chart choice<br>الاختيار من الرسم | Recommended | Built | Values chosen in columns, lines, bars, bullets, donuts and shares by press, touch and key, one or several, kept when new values come, shown by a frame, a tick and by name, and turned into a condition for a list | LZ-ADD-37 goes into one value and back, and LZ-ADD-29 chooses in fields | [chart-choice](https://github.com/Lozema/Lozema/tree/develop/src/Lozema.React/chart-choice) | – |
 
 ## What is missing
 

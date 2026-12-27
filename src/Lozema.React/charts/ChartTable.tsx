@@ -11,7 +11,7 @@ export const useSaid = (format: ChartProps['format']) => {
   const reader = useReader();
   const words = useWords();
   return {
-    said: (value: number | null | undefined, own = format) => (value === null || value === undefined ? words.missing : own ? own(value) : formatNumber(value, reader)),
+    said: (value: number | null | undefined, own = format) => (typeof value !== 'number' ? words.missing : own ? own(value) : formatNumber(value, reader)),
     nameOf: (category: string) => (isDay(category) ? formatDate(category, reader) : category),
   };
 };

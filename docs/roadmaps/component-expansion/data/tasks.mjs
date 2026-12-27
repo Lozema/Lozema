@@ -214,7 +214,7 @@ export const tasks = [
     accept: ['All checks pass on `develop`', 'The example module uses at least five of the new parts from the kit', 'No public name was removed or changed its meaning', 'The owner has one page with pictures and the open questions'],
   }),
   task('CX-30', 'Charts that filter', '1.2', 'P1', '5', {
-    depends: ['CX-18', 'CX-04'], files: ['src/Lozema.React/charts/Chart.tsx', 'src/Lozema.React/advanced-data/wholes.tsx'],
+    state: 'built', evidence: ['`tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has', '`src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server'], depends: ['CX-18', 'CX-04'], files: ['src/Lozema.React/chart-choice/ChartChoice.tsx', 'src/Lozema.React/chart-choice/chosenFilter.ts', 'src/Lozema.React/charts/Chart.tsx', 'src/Lozema.React/advanced-data/wholes.tsx'],
     have: 'Line, column and bar report one press. The donut cannot be pressed.', missing: 'Several chosen values, and the same choice in several charts.',
     solution: 'One pair `chosen` and `onChosen` for all charts, and a helper that turns it into conditions of CX-02.',
     accept: ['Choosing works by press, touch and keyboard', 'What is chosen shows without color', 'The donut has it too', 'A chosen value stays when new data comes'],

@@ -60,6 +60,7 @@ export const additions = [
   add(39, 'Work tree', 'Lozema.React/work-tree', 'whole', 'menu taken refused load many', 'A hierarchy that people change: nodes move by pointer, keyboard, touch and menu, several are chosen with the state of their branch, and thousands scroll', 'The tree only opens, closes and selects one node'),
   add(38, 'Charts for a cell', 'Lozema.React/microcharts', 'whole', 'above table no-target up share current late', 'A value against its target, a change, a share and the steps of a record as high as a line of text, in React and in the grid of the framework', 'Only the sparkline, which has no target and is not read out'),
   add(37, 'Chart frame', 'Lozema.React/chart-frame', 'whole', 'table inside tools full levels loading', 'One frame around every chart: the picture or its table, the whole screen with the focus coming back, and going into a value and out again', 'Each chart has a table below it, and only the tree map opens a group'),
+  add(50, 'Chart choice', 'Lozema.React/chart-choice', 'whole', 'chosen parts rows line', 'Values chosen in columns, lines, bars, bullets, donuts and shares by press, touch and key, one or several, kept when new values come, shown by a frame, a tick and by name, and turned into a condition for a list', 'LZ-ADD-37 goes into one value and back, and LZ-ADD-29 chooses in fields'),
 ];
 
 /** Which of them have no counterpart in the administration framework, by id, each with a reason of its own in Arabic and English. All others need an example for the framework or for C#. */

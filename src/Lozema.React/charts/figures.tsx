@@ -1,7 +1,8 @@
 /** @jsxImportSource react */
-import { formatNumber, formatPercent } from '@lozema/core';
+import { formatPercent } from '@lozema/core';
 import type { ReactNode } from 'react';
 import { useDateSettings, useReader } from '../index';
+import { useSaid } from './ChartTable';
 import { linePath } from './geometry';
 import { useWords } from './words';
 
@@ -101,17 +102,16 @@ export interface MeterProps {
 
 /** A value against a limit. For work that is going on use `ProgressBar`. */
 export function Meter({ label, value, min = 0, max, limits, format }: MeterProps) {
-  const reader = useReader();
   const words = useWords();
-  const full = format ?? ((number: number) => formatNumber(number, reader));
+  const { said } = useSaid(format);
   const sign = limits && limits.past < limits.near ? -1 : 1;
   const state = !limits ? null : value * sign >= limits.past * sign ? 'past' : value * sign >= limits.near * sign ? 'near' : null;
-  const text = `${full(value)} ${words.of} ${full(max)}`;
+  const text = `${said(value)} ${words.of} ${said(max)}`;
   return (
     <div className="lz-progress">
       <div className="lz-progress-head" aria-hidden="true">
         <span>{label}</span>
-        <span className="lz-muted">{state ? <strong className={state === 'past' ? 'lz-kpi-worse' : 'lz-meter-near'}>{words[state]} · </strong> : null}<bdi className="lz-num">{full(value)}</bdi> {words.of} <bdi className="lz-num">{full(max)}</bdi></span>
+        <span className="lz-muted">{state ? <strong className={state === 'past' ? 'lz-kpi-worse' : 'lz-meter-near'}>{words[state]} · </strong> : null}<bdi className="lz-num">{said(value)}</bdi> {words.of} <bdi className="lz-num">{said(max)}</bdi></span>
       </div>
       <div className={`lz-bar${state ? (state === 'past' ? ' lz-bar-bad' : ' lz-bar-warn') : ''}`} style={filled(value - min, max - min)} aria-hidden="true" />
       <meter className="lz-sr" aria-label={label} min={min} max={max} value={value} aria-valuetext={state ? `${text}, ${words[state]}` : text} />
@@ -137,13 +137,13 @@ export interface RankedListProps {
 
 /** The highest items, such as the best-selling products. */
 export function RankedList({ label, items, max = Math.max(0, ...items.map(item => item.value)), format }: RankedListProps) {
-  const reader = useReader();
+  const { said } = useSaid(format);
   return (
     <ol className="lz-ranked" aria-label={label}>
       {items.map(({ id, label: name, value, href }) => (
         <li key={id}>
           {href ? <a href={href}><bdi>{name}</bdi></a> : <bdi>{name}</bdi>}
-          <bdi className="lz-num">{format ? format(value) : formatNumber(value, reader)}</bdi>
+          <bdi className="lz-num">{said(value)}</bdi>
           <div className="lz-bar" style={filled(value, max)} aria-hidden="true" />
         </li>
       ))}

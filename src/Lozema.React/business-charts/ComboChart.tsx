@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { formatNumber } from '@lozema/core';
-import { Fragment, useRef, useState, type PointerEvent } from 'react';
+import { Fragment, use, useRef, useState, type PointerEvent } from 'react';
 import type { ChartNote, ChartSeries } from '../charts/Chart';
 import { ChartLegend } from '../charts/ChartLegend';
 import { ChartTable, isDay, useSaid } from '../charts/ChartTable';
@@ -8,7 +8,7 @@ import { columnPath, linePath } from '../charts/geometry';
 import { colorOf, dashes, MOST_SERIES, useFills } from '../charts/marks';
 import { useWidth } from '../charts/useWidth';
 import { useWords } from '../charts/words';
-import { moveByArrow, useDateSettings, useReader } from '../index';
+import { chartChoosing, moveByArrow, useDateSettings, useReader } from '../index';
 import { aligned, ticksOf } from './axes';
 import { useOwnWords } from './words';
 
@@ -85,6 +85,7 @@ export function ComboChart({ title, summary, categoryName, categories, series, f
   const slider = useRef<HTMLInputElement>(null);
   const [hidden, setHidden] = useState<readonly string[]>([]);
   const [active, setActive] = useState<number | null>(null);
+  const choosing = use(chartChoosing);
   const count = categories.length;
   if (!count || !series.some(one => one.values.some(isValue))) return <p className="lz-chart-none lz-muted">{words.none}</p>;
 
@@ -133,18 +134,19 @@ export function ComboChart({ title, summary, categoryName, categories, series, f
   const wide = Math.min(WIDEST_COLUMN, (band * 0.7) / (stacked ? 1 : Math.max(1, columns.length)));
   const middleOf = (at: number, index: number) => x(at) + (stacked ? 0 : (index - (columns.length - 1) / 2) * wide * (rtl ? -1 : 1));
   const columnsAt = (at: number) => {
-    const heights = { above: 0, below: 0 };
+    /* How far the columns reach above and below zero. */
+    const heights = { [1]: 0, [-1]: 0 };
     return columns.map((one, index) => {
       const value = one.values[at];
       if (!value) return null;
       const y = yOn(one);
-      const side = value > 0 ? 'above' : 'below';
-      const start = stacked ? heights[side] : 0;
-      heights[side] += value;
+      const sign = value > 0 ? 1 : -1;
+      const start = stacked ? heights[sign] : 0;
+      heights[sign] += value;
       const [from, to] = [y(start), y(start + value)];
-      const isEnd = !stacked || !columns.slice(index + 1).some(other => Math.sign(other.values[at] ?? 0) === Math.sign(value));
+      const isEnd = !stacked || !columns.slice(index + 1).some(other => Math.sign(other.values[at] ?? 0) === sign);
       /* Two pixels of the page between neighbors, and never less than a visible line for a small value. */
-      const tip = Math.abs(from - to) < 2 ? from - Math.sign(value) * 2 : to + (isEnd ? 0 : Math.sign(value) * 2);
+      const tip = Math.abs(from - to) < 2 ? from - sign * 2 : to + (isEnd ? 0 : sign * 2);
       return <path key={one.id} d={columnPath(middleOf(at, index) - wide / 2 + 1, Math.max(1, wide - 2), from, tip, isEnd)} fill={fillOf(one.place)} />;
     });
   };
@@ -159,7 +161,7 @@ export function ComboChart({ title, summary, categoryName, categories, series, f
   };
   const noteAt = (at: number) => notes.filter(note => note.at === at).map(note => note.text).join(' ');
   const goalName = (name: string) => own.goal.replace('#', name);
-  const readAt = (at: number) => `${nameOf(categories[at]!)}: ${shown.map(one => `${one.name} ${said(one, one.values[at])}${isValue(one.goals?.[at]) ? ` (${goalName(one.name)} ${said(one, one.goals[at])})` : ''}`).join(comma)}${noteAt(at) ? `. ${noteAt(at)}` : ''}`;
+  const readAt = (at: number) => `${nameOf(categories[at]!)}${choosing?.said(categories[at]!) ?? ''}: ${shown.map(one => `${one.name} ${said(one, one.values[at])}${isValue(one.goals?.[at]) ? ` (${goalName(one.name)} ${said(one, one.goals[at])})` : ''}`).join(comma)}${noteAt(at) ? `. ${noteAt(at)}` : ''}`;
   /* Says the axis in words, so color is not the only way to know. */
   const sideOf = (one: ComboSeries) => ((one.axis === 'second') === rtl ? own.left : own.right);
   const tipStart = active === null ? 0 : pageIsRtl ? width - x(active) : x(active);
@@ -209,6 +211,7 @@ export function ComboChart({ title, summary, categoryName, categories, series, f
             );
           })}
           {goalMarks ? <><path d={goalMarks} className="lz-combo-goal lz-combo-halo" /><path d={goalMarks} className="lz-combo-goal" /></> : null}
+          {choosing?.over(categories, x, turned(gutter), turned(width - farGutter), TOP, height - BOTTOM)}
           {categories.map((category, at) => (noteAt(at) ? <path key={category} d={`M${x(at)} ${height - BOTTOM}V${TOP}M${x(at) - 5} ${TOP - 9}h10v7l-5 5l-5 -5z`} className="lz-chart-note" /> : null))}
         </svg>
         {/* The real control: arrow keys, Home and End, and the words for a screen reader. */}
@@ -227,7 +230,9 @@ export function ComboChart({ title, summary, categoryName, categories, series, f
           onKeyDown={event => {
             moveByArrow(event);
             if (event.key === 'Escape') setActive(null);
-            if (event.key === 'Enter' && active !== null) onSelect?.(active);
+            if (event.key !== 'Enter' || active === null) return;
+            if (choosing) choosing.press(categories[active]!);
+            else onSelect?.(active);
           }}
         />
         {active === null ? null : (

@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 23 |
+| Planned | 22 |
 | In progress | 0 |
-| Built, not merged | 15 |
+| Built, not merged | 16 |
 | Merged into develop | 12 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -49,7 +49,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | Task | Component | State | Pull request | Evidence |
 | --- | --- | --- | --- | --- |
-| [CX-30](IMPLEMENTATION-TASKS.md#cx-30) | Charts that filter | Planned | - | - |
+| [CX-30](IMPLEMENTATION-TASKS.md#cx-30) | Charts that filter | Built, not merged | - | `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server |
 | [CX-31](IMPLEMENTATION-TASKS.md#cx-31) | VisualFilterBar | Planned | - | - |
 | [CX-32](IMPLEMENTATION-TASKS.md#cx-32) | Analytical dashboard | Planned | - | - |
 | [CX-33](IMPLEMENTATION-TASKS.md#cx-33) | ChartExplorer | Planned | - | - |

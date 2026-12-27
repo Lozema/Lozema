@@ -1440,5 +1440,30 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-50",
+  "en": "Chart choice",
+  "ar": "الاختيار من الرسم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "People see the month that is too low and want its orders. Without this they read the chart, and then look for the same month in a filter",
+  "required": {
+   "purpose": "Values chosen in columns, lines, bars, bullets, donuts and shares by press, touch and key, one or several, kept when new values come, shown by a frame, a tick and by name, and turned into a condition for a list",
+   "shows": [
+    "chosen",
+    "parts",
+    "rows",
+    "line"
+   ]
+  },
+  "near": "LZ-ADD-37 goes into one value and back, and LZ-ADD-29 chooses in fields",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/chart-choice"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

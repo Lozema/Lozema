@@ -47,6 +47,7 @@ import * as Colors from '@lozema/react/color-picker';
 import * as Cal from '@lozema/react/work-calendar';
 import * as Money from '@lozema/react/money';
 import * as Parts from '@lozema/react/page-parts';
+import * as Choice from '@lozema/react/chart-choice';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1671,6 +1672,48 @@ export const MoneyInTable: Sample = ({ t }) => {
       columns={[{ id: 'id', title: t('الرقم', 'Number'), cell: order => order.id }, { id: 'amount', title: t('المبلغ', 'Amount'), number: true, cell: written }]}
       totals={{ label: t('مجموع هذه الصفحة', 'Total of this page'), cells: { amount: <Money.MoneyTotals amounts={orders} digits={6} /> } }}
     />
+  );
+};
+
+/* ---------- choosing in charts ---------- */
+export const ChoiceMade: Sample = ({ t }) => {
+  const names = [t('يوليو', 'July'), t('أغسطس', 'August'), t('سبتمبر', 'September'), t('أكتوبر', 'October'), t('نوفمبر', 'November'), t('ديسمبر', 'December')];
+  const [chosen, setChosen] = useState<readonly string[]>([names[2]!, names[4]!]);
+  return (
+    <Choice.ChartChoice label={t('الأشهر', 'Months')} chosen={chosen} onChosen={setChosen}>
+      <Charts.ColumnChart title={t('الطلبات في كل شهر', 'Orders by month')} summary={t('نوفمبر أعلى الأشهر.', 'November is the highest month.')} axis={t('الشهر', 'Month')} categories={names} series={[{ id: 'web', name: t('المتجر', 'Shop'), values: [62, 58, 71, 80, 96, 74] }, { id: 'phone', name: t('الهاتف', 'Phone'), values: [31, 35, 30, 28, 33, 21] }]} />
+    </Choice.ChartChoice>
+  );
+};
+
+export const ChoiceParts: Sample = ({ t }) => {
+  const [chosen, setChosen] = useState<readonly string[]>(['card']);
+  const parts = [{ id: 'card', name: t('بطاقة', 'Card'), value: 482 }, { id: 'bank', name: t('تحويل', 'Bank transfer'), value: 203 }, { id: 'cash', name: t('عند الاستلام', 'On delivery'), value: 117 }];
+  return (
+    <Choice.ChartChoice single label={t('طريقة الدفع', 'Way of payment')} chosen={chosen} onChosen={setChosen} nameOf={id => parts.find(one => one.id === id)!.name}>
+      <Figures.DonutChart label={t('الطلبات حسب طريقة الدفع', 'Orders by way of payment')} parts={parts} />
+      <Figures.ShareBar label={t('المبالغ حسب طريقة الدفع', 'Amounts by way of payment')} parts={parts.map(one => ({ ...one, value: one.value * (one.id === 'bank' ? 900 : 180) }))} />
+    </Choice.ChartChoice>
+  );
+};
+
+export const ChoiceRows: Sample = ({ t }) => {
+  const cities = [t('الرياض', 'Riyadh'), t('جدة', 'Jeddah'), t('الدمام', 'Dammam'), t('أبها', 'Abha')];
+  const [chosen, setChosen] = useState<readonly string[]>([cities[1]!]);
+  return (
+    <Choice.ChartChoice label={t('المدن', 'Cities')} chosen={chosen} onChosen={setChosen}>
+      <Charts.BarChart title={t('الطلبات في كل مدينة', 'Orders by city')} summary={t('الرياض أعلى المدن.', 'Riyadh is first.')} axis={t('المدينة', 'City')} categories={cities} series={[{ id: 'orders', name: t('الطلبات', 'Orders'), values: [312, 158, 171, 43] }]} />
+    </Choice.ChartChoice>
+  );
+};
+
+export const ChoiceLine: Sample = ({ t }) => {
+  /* The first day was chosen before the chart moved on. */
+  const [chosen, setChosen] = useState<readonly string[]>(['2026-12-14', '2026-12-22']);
+  return (
+    <Choice.ChartChoice label={t('الأيام', 'Days')} chosen={chosen} onChosen={setChosen}>
+      <Charts.LineChart title={t('الزيارات', 'Visits')} summary={t('الأعلى يوم 22 ديسمبر.', 'The highest is 22 December.')} axis={t('اليوم', 'Day')} categories={['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23']} series={[{ id: 'visits', name: t('الزيارات', 'Visits'), values: [820, 640, 910, 980, 1240, 1105] }]} />
+    </Choice.ChartChoice>
   );
 };
 
