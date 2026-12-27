@@ -26,10 +26,15 @@ async function capture(root, sabotage = '', themes = THEMES) {
     const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, reducedMotion: 'reduce' });
     /* "Two days ago" and the day of today would change from one picture to the next. Only the date stands still, the timers go on. */
     await page.clock.setFixedTime(new Date('2026-12-24T09:00:00Z'));
+    /* For the message when a page is not drawn: what it said, and which files did not arrive. */
+    let said = [];
+    page.on('pageerror', error => said.push(error.message));
+    page.on('requestfailed', request => said.push(`${request.url()}: ${request.failure()?.errorText}`));
     for (const scene of scenes(root)) for (const { lang, dir } of LANGUAGES) {
+      said = [];
       server.pages.set(`/${scene.name}-${lang}`, `<!doctype html><html lang="${lang}" dir="${dir}">${lettersFirst(scene.html(lang))}<style>${sabotage}</style></html>`);
       await page.goto(`${server.url}/${scene.name}-${lang}`);
-      if (lettersFirst(scene.html(lang)) !== scene.html(lang)) await page.waitForSelector('html[data-drawn]').catch(error => { throw new Error(`${scene.name} in ${lang}, ${size.name}, of ${root} was not drawn`, { cause: error }); });
+      if (lettersFirst(scene.html(lang)) !== scene.html(lang)) await page.waitForSelector('html[data-drawn]').catch(error => { throw new Error(`${scene.name} in ${lang}, ${size.name}, of ${root} was not drawn. ${said.join(' ') || 'The page reported no error.'}`, { cause: error }); });
       /* A native select may keep the text it drew before its font arrived. It is laid out once more. */
       await page.evaluate(async () => {
         await document.fonts.ready;
