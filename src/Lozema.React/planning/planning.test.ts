@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { hoursOf, lanesOf, momentsOf, periodOf, shifted, takingsOf, type SchedulerEvent } from './hours';
-import { columnsOf, linesOf, pathOf, rangeOf, shiftedDays, type GanttTask } from './tasks';
+import { circleOf, earliest, isBroken, kindOf, LINK_KINDS, pathOf, readLink } from './links';
+import { columnsOf, isOff, linesOf, rangeOf, shiftedDays, type GanttTask } from './tasks';
 
 const zone = 'Asia/Riyadh';
 const event = (part: Partial<SchedulerEvent> = {}): SchedulerEvent => ({ id: 'a', title: 'A', start: '2026-12-22T07:00:00Z', end: '2026-12-22T08:30:00Z', row: 'one', ...part });
@@ -55,7 +56,7 @@ test('a task with others below it takes its dates and its progress from them', (
 });
 
 test('a task that starts before the one it waits for has ended is named', () => {
-  expect(linesOf(tasks, new Set()).map(one => one.tooEarly)).toEqual([[], [], ['A'], []]);
+  expect(linesOf(tasks, new Set()).map(one => one.waits.filter(wait => wait.isBroken).map(wait => wait.text))).toEqual([[], [], ['A'], []]);
 });
 
 test('a task in a circle or under itself does not hang the page', () => {
@@ -69,6 +70,39 @@ test('one end never passes the other, and the head covers every day once', () =>
   const range = rangeOf(linesOf(tasks, new Set()), 'weeks', 0);
   expect(range).toEqual({ from: '2026-11-22', to: '2027-01-04' });
   for (const step of ['day', 'week', 'month', 'year'] as const) expect(columnsOf(range, step, 0).reduce((all, one) => all + one.days, 0)).toBe(44);
-  expect(pathOf({ x: 50, y: 20 }, { x: 100, y: 60 }, 40)).toBe('M50 20H58V60H100');
-  expect(pathOf({ x: 100, y: 20 }, { x: 60, y: 60 }, 40)).toBe('M100 20H108V40H52V60H60');
+  expect(pathOf({ x: 50, y: 20, side: 1 }, { x: 100, y: 60, side: -1 }, 40)).toBe('M50 20H58V60H100');
+  expect(pathOf({ x: 100, y: 20, side: 1 }, { x: 60, y: 60, side: -1 }, 40)).toBe('M100 20H108V40H52V60H60');
+});
+
+test('each kind of link holds two ends together, with days between them or an overlap', () => {
+  const [first, own] = [{ start: '2026-12-10', end: '2026-12-15' }, { start: '2026-12-16', end: '2026-12-20' }];
+  const at = (kind: (typeof LINK_KINDS)[number], days = 0) => earliest({ id: 'a', kind, days }, first, {});
+  expect(LINK_KINDS.map(kind => at(kind))).toEqual(['2026-12-16', '2026-12-10', '2026-12-15', '2026-12-09']);
+  expect([at('endToStart', 2), at('endToStart', -3), at('startToStart', 5)]).toEqual(['2026-12-18', '2026-12-13', '2026-12-15']);
+  expect(LINK_KINDS.map(kind => isBroken({ id: 'a', kind, days: 0 }, first, own))).toEqual([false, false, false, false]);
+  expect(isBroken({ id: 'a', kind: 'endToStart', days: 1 }, first, own)).toBe(true);
+  expect(isBroken({ id: 'a', kind: 'endToEnd', days: 6 }, first, own)).toBe(true);
+  /* A milestone takes no day, so it may stand on the last day of the task before it. */
+  expect(earliest(readLink('a'), first, { isMark: true })).toBe('2026-12-15');
+  expect(LINK_KINDS.map(kind => kindOf(kind.startsWith('end') ? 'end' : 'start', kind.endsWith('Start') ? 'start' : 'end'))).toEqual(LINK_KINDS);
+});
+
+test('a line between two starts or two ends stands beside both bars', () => {
+  expect(pathOf({ x: 50, y: 20, side: -1 }, { x: 30, y: 60, side: -1 }, 40)).toBe('M50 20H22V60H30');
+  expect(pathOf({ x: 50, y: 20, side: 1 }, { x: 90, y: 60, side: 1 }, 40)).toBe('M50 20H98V60H90');
+  expect(pathOf({ x: 90, y: 20, side: -1 }, { x: 40, y: 60, side: 1 }, 40)).toBe('M90 20H82V60H40');
+  expect(pathOf({ x: 40, y: 60, side: -1 }, { x: 90, y: 20, side: 1 }, 40)).toBe('M40 60H32V40H98V20H90');
+});
+
+test('nothing waits for what waits for it already, also through a phase', () => {
+  expect([...circleOf(tasks, 'a')].toSorted()).toEqual(['a', 'all', 'b', 'm']);
+  expect([...circleOf(tasks, 'm')]).toEqual(['m']);
+  const phases: GanttTask[] = [{ id: 'p', text: 'P', start: '', end: '' }, { id: 'x', text: 'X', parent: 'p', start: '', end: '' }, { id: 'q', text: 'Q', start: '', end: '', after: [{ id: 'p', kind: 'startToStart' }] }, { id: 'y', text: 'Y', parent: 'q', start: '', end: '' }, { id: 'z', text: 'Z', start: '', end: '' }];
+  expect(circleOf(phases, 'x').has('y')).toBe(true);
+  expect(circleOf(phases, 'x').has('z')).toBe(false);
+  expect([...circleOf([{ id: 'a', after: ['b'] }, { id: 'b', after: ['a'] }], 'a')].toSorted()).toEqual(['a', 'b']);
+});
+
+test('free days are weekdays or single days', () => {
+  expect(['2026-12-25', '2026-12-26', '2026-12-27'].map(one => isOff(one, [6, '2026-12-27']))).toEqual([false, true, true]);
 });

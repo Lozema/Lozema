@@ -629,14 +629,14 @@
 - **Solution:** `after` also takes `{ id, kind, days }`. A plain string keeps its meaning.
 - **Release:** 1.3. **Priority:** P1
 - **Depends on:** nothing
-- **Where:** `src/Lozema.React/planning/GanttChart.tsx`, `src/Lozema.React/planning/tasks.ts`
+- **Where:** `src/Lozema.React/planning/links.ts`, `src/Lozema.React/planning/LinksDialog.tsx`, `src/Lozema.React/planning/GanttChart.tsx`, `src/Lozema.React/planning/tasks.ts`
 - **Elements:** Gantt Chart
 - **Accepted when:**
   - All four kinds are drawn, read out and checked
   - A link that is broken is named
   - Links can be made with the keyboard
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/planning.test.ts`: the ends of all four kinds, their words, a broken one, links by keyboard and by pulling, a refused circle, and free days of one row; `src/Lozema.React/planning/planning.test.ts`: the first day that each kind allows
 
 <a id="cx-41"></a>
 

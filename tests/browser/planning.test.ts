@@ -250,4 +250,126 @@ afterAll(async () => {
     await line(page, paint).filter({ hasText: '20/12/2026 – 01/01/2027' }).waitFor();
     await page.close();
   });
+
+  /* CX-40. */
+  const links = async (width = 1250) => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    await page.goto(`${server.url}/${lang}/stage/GanttChart.html#language=${lang}&scene=links`);
+    await page.locator('.lz-gantt tbody tr').nth(3).waitFor();
+    return page;
+  };
+  const guide = t('كتابة الدليل', 'Write the guide');
+  const translate = t('ترجمته', 'Translate it');
+  const print = t('الطباعة', 'Printing');
+  const support = t('الدعم القديم', 'The old support');
+  const notes = (page: Page, name: string) => line(page, name).locator('.lz-gantt-dates .lz-muted').innerText();
+
+  test('gantt: all four kinds of links meet the right ends, are read out, and one that is broken is named', async ({ expect: within }) => {
+    const page = await links();
+    const ends = await page.locator('.lz-gantt-marks > svg > path').evaluateAll(paths => (paths as SVGPathElement[]).map(arrow => [0, arrow.getTotalLength()].map(at => arrow.getPointAtLength(at).matrixTransform(arrow.getScreenCTM()!).x)));
+    const edge = async (id: string, end: 'start' | 'end') => {
+      const box = (await page.locator(`[data-bar=${id}]`).boundingBox())!;
+      return (end === 'start') === (lang === 'en') ? box.x : box.x + box.width;
+    };
+    const wanted = [['write', 'start', 'translate', 'start'], ['write', 'end', 'translate', 'end'], ['translate', 'end', 'print', 'start'], ['print', 'start', 'support', 'end']] as const;
+    within(ends).toHaveLength(4);
+    for (const [index, [from, out, to, into]] of wanted.entries()) {
+      within(Math.abs(ends[index]![0]! - await edge(from, out)), `${from} ${out}`).toBeLessThan(1.5);
+      within(Math.abs(ends[index]![1]! - await edge(to, into)), `${to} ${into}`).toBeLessThan(1.5);
+    }
+    within(await notes(page, translate)).toContain(t('بعد بداية: كتابة الدليل (الفاصل: 3 أيام) · ينتهي بعد نهاية: كتابة الدليل (الفاصل: يومان)', 'After the start of: Write the guide (3 days apart) · Ends after the end of: Write the guide (2 days apart)'));
+    within(await notes(page, support)).toContain(t('ينتهي بعد بداية: الطباعة', 'Ends after the start of: Printing'));
+    within(await notes(page, guide)).toContain(t('بلا عمل: يوم', 'without work: 1 day'));
+    within(await page.locator('svg > .lz-gantt-late').count()).toBe(0);
+    /* Two days have to pass between them. One day earlier there is only one. */
+    await line(page, print).focus();
+    await page.keyboard.press(`Alt+${backward}`);
+    await within.poll(() => notes(page, print)).toContain(t('يبدأ قبل أن ينتهي: ترجمته', 'Starts before the end of: Translate it'));
+    within(await page.locator('svg > .lz-gantt-late').count()).toBe(1);
+    await page.close();
+  });
+
+  test('gantt: a link is made, changed and removed with the keyboard, and none that closes a circle is offered', async ({ expect: within }) => {
+    const page = await links();
+    await line(page, guide).focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog');
+    await dialog.getByText(t('لا تنتظر هذه المهمة شيئًا.', 'This task waits for nothing.')).waitFor();
+    await dialog.getByRole('button', { name: t('رابط جديد', 'New link') }).press('Enter');
+    const first = dialog.getByRole('combobox', { name: t('تنتظر المهمة', 'Waits for') });
+    await within.poll(() => first.evaluate(field => field === document.activeElement)).toBe(true);
+    await page.keyboard.press('ArrowDown');
+    /* All others wait for this one already. */
+    within(await page.locator('[role=option]').count()).toBe(0);
+    await page.keyboard.press('Escape');
+    await dialog.getByRole('button', { name: t('حفظ', 'Save') }).click();
+    await dialog.getByText(t('اختر المهمة.', 'Choose the task.')).waitFor();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await page.close();
+
+    const other = await links();
+    await line(other, support).focus();
+    await other.keyboard.press('Tab');
+    await other.keyboard.press('Enter');
+    await other.keyboard.press('End');
+    await other.keyboard.press('Enter');
+    const box = other.getByRole('dialog');
+    await box.getByRole('button', { name: t('رابط جديد', 'New link') }).press('Enter');
+    await other.keyboard.type(translate);
+    await other.keyboard.press('ArrowDown');
+    await other.keyboard.press('Enter');
+    const region = box.getByRole('region', { name: translate });
+    await region.getByRole('combobox', { name: t('كيف', 'How') }).selectOption('startToStart');
+    await region.getByRole('textbox', { name: t('أيام بينهما', 'Days between') }).fill('-2');
+    await box.getByRole('button', { name: t('إزالة الرابط مع: الطباعة', 'Remove the link to: Printing') }).press('Enter');
+    await box.getByRole('button', { name: t('حفظ', 'Save') }).press('Enter');
+    await within.poll(() => notes(other, support)).toContain(t('بعد بداية: ترجمته (التداخل: يومان)', 'After the start of: Translate it (overlap of 2 days)'));
+    within(await notes(other, support)).not.toContain(print);
+    await said(other, t('تغيّرت روابط', 'were changed'));
+    await other.close();
+  });
+
+  test('gantt: a link is pulled from one end to another, and a circle is refused in words', async ({ expect: within }) => {
+    const page = await links();
+    const pointOf = async (selector: string, at = 0.5) => {
+      const box = (await page.locator(selector).boundingBox())!;
+      return [box.x + box.width * at, box.y + box.height / 2] as const;
+    };
+    const pullLink = async (from: string, to: string, at: number) => {
+      await page.mouse.move(...await pointOf(from));
+      await page.mouse.down();
+      await page.mouse.move(...await pointOf(to, at), { steps: 6 });
+    };
+    const startSide = lang === 'ar' ? 0.8 : 0.2;
+    /* The old support waits for the start of the guide, with its own start. */
+    await pullLink('[data-bar=write] ~ [data-tie=start]', '[data-bar=support]', startSide);
+    within(await page.locator('.lz-gantt-marks > svg > path').count()).toBe(5);
+    await page.mouse.up();
+    await within.poll(() => notes(page, support)).toContain(t('بعد بداية: كتابة الدليل', 'After the start of: Write the guide'));
+    await pullLink('[data-bar=support] ~ [data-tie=end]', '[data-bar=write]', startSide);
+    within(await page.locator('svg > .lz-gantt-late').count()).toBe(1);
+    await page.mouse.up();
+    await said(page, t('تنتظرها من قبل', 'which waits for it already'));
+    within(await page.locator('.lz-gantt-marks > svg > path').count()).toBe(5);
+    /* Escape gives it up. */
+    await pullLink('[data-bar=translate] ~ [data-tie=end]', '[data-bar=support]', startSide);
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    await within.poll(() => page.locator('.lz-gantt-marks > svg > path').count()).toBe(5);
+    await page.close();
+  });
+
+  test('gantt: a row has its own days without work', async ({ expect: within }) => {
+    const page = await links();
+    const [rows, marks] = [await page.locator('.lz-gantt tbody tr').evaluateAll(all => all.map(row => row.getBoundingClientRect().top)), await page.locator('.lz-gantt-off').evaluateAll(all => all.map(mark => mark.getBoundingClientRect()).map(({ top, height }) => [top, height]))];
+    const own = marks.filter(([top]) => Math.abs(top! - rows[0]!) < 1.5);
+    within(own.length).toBe(3);
+    within(marks.filter(([top]) => Math.abs(top! - rows[1]!) < 1.5).length).toBe(6);
+    within(own.every(([, height]) => Math.abs(height! - (rows[1]! - rows[0]!)) < 1.5)).toBe(true);
+    await page.close();
+  });
 });

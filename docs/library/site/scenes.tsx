@@ -945,6 +945,16 @@ export const GanttTooEarly: Sample = ({ t }) => {
   return <Plans.GanttChart label={t('نظام المخزن', 'Stock system')} tasks={tasks} scale="days" onChange={({ id, start, end }) => setTasks(tasks.map(task => (task.id === id ? { ...task, start, end } : task)))} />;
 };
 
+export const GanttLinks: Sample = ({ t }) => {
+  const [tasks, setTasks] = useState<readonly Plans.GanttTask[]>([
+    { id: 'write', text: t('كتابة الدليل', 'Write the guide'), start: '2026-12-20', end: '2026-12-26', progress: 70, daysOff: [5] },
+    { id: 'translate', text: t('ترجمته', 'Translate it'), start: '2026-12-23', end: '2026-12-29', after: [{ id: 'write', kind: 'startToStart', days: 3 }, { id: 'write', kind: 'endToEnd', days: 2 }] },
+    { id: 'print', text: t('الطباعة', 'Printing'), start: '2027-01-01', end: '2027-01-03', after: [{ id: 'translate', days: 2 }] },
+    { id: 'support', text: t('الدعم القديم', 'The old support'), start: '2026-12-21', end: '2027-01-02', after: [{ id: 'print', kind: 'startToEnd' }] },
+  ]);
+  return <Plans.GanttChart label={t('دليل المستخدم', 'User guide')} tasks={tasks} scale="days" daysOff={[5, 6]} onChange={({ id, start, end }) => setTasks(tasks.map(task => (task.id === id ? { ...task, start, end } : task)))} onLinksChange={({ id, after }) => setTasks(tasks.map(task => (task.id === id ? { ...task, after } : task)))} />;
+};
+
 export const GanttLocked: Sample = ({ t }) => <Plans.GanttChart readOnly label={t('خطة العام', 'Plan of the year')} scale="months" tasks={[{ id: 'a', text: t('الدراسة', 'Research'), start: '2026-09-01', end: '2026-10-15', progress: 100, tone: 'success' }, { id: 'b', text: t('البناء', 'Building'), start: '2026-10-16', end: '2027-02-28', progress: 45, after: ['a'] }]} />;
 
 export const GanttLoading: Sample = ({ t }) => <Plans.GanttChart loading label={t('خطة العام', 'Plan of the year')} tasks={[]} />;

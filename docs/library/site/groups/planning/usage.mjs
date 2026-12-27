@@ -22,9 +22,9 @@ export const usage = {
     anatomy: [['names', 'اسم المهمة ومستواها وزر نقلها.', 'The name of the task, its level and the button that moves it.'], ['bar', 'من أول يوم إلى آخر يوم، وشريط لما أُنجز.', 'From the first day to the last, with a strip for what is done.'], ['arrow', 'من نهاية مهمة إلى بداية ما بعدها، وأحمر حين تبدأ قبل وقتها.', 'From the end of a task to the start of the next, red when that one starts too early.'], ['mark', 'معيّن ليوم يجب بلوغه.', 'A diamond for a day to reach.']],
     responsive: ['في المكان الضيق تصير قائمة بالتواريخ والنسب، وتبقى قائمة النقل في كل صف.', 'In a narrow place it becomes a list with dates and progress, and each row keeps its menu.'],
     performance: ['يُرسم كل صف. مناسب حتى بضع مئات من المهام.', 'Every row is drawn. Made for up to a few hundred tasks.'],
-    right: [['اجمع المهام في مراحل. تأخذ المرحلة تواريخها ونسبتها مما تحتها.', 'Put tasks into phases. A phase takes its dates and its progress from what is below it.']],
+    right: [['اربط ما ينتظر فعلًا فقط، ولا تُحفظ الروابط إلا بعد أن يقبلها خادمك.', 'Link only what really waits, and keep a link only when your server has taken it.'], ['اجمع المهام في مراحل. تأخذ المرحلة تواريخها ونسبتها مما تحتها.', 'Put tasks into phases. A phase takes its dates and its progress from what is below it.']],
     wrong: [['لا تحرّك المهام التالية دون أن تخبر الناس. بيّن لهم ما الذي سيتغير أولًا.', 'Do not move the tasks after it without telling people. Show them first what would change.']],
-    limits: [['نوع واحد من الاعتماد: تبدأ المهمة بعد انتهاء ما قبلها.', 'One kind of waiting: a task starts after another ends.'], ['لا يحسب المسار الحرج ولا يوزّع العمل على الأشخاص.', 'It works out no critical path and shares no work among people.']],
+    limits: [['لا يحسب المسار الحرج ولا يوزّع العمل على الأشخاص.', 'It works out no critical path and shares no work among people.']],
     near: 'Kanban ActivityFeed Scheduler ProgressBar',
   },
 };

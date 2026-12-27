@@ -8,6 +8,8 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 ### New
 
+- `GanttChart` knows all four kinds of links between tasks, with days between them or an overlap: `after` also takes `{ id, kind, days }`, and a plain string keeps its meaning. With `onLinksChange` people link tasks from the menu of a row or by pulling from one end of a bar to another. A link that the dates do not keep is named, and none can close a circle. `daysOff` takes single days too, and a task can have its own.
+- `@lozema/react/gantt` and `@lozema/react/scheduler`: one of the two alone, for a page that needs only one. `@lozema/react/planning` still has both.
 - The packages `@lozema/core`, `@lozema/react` and `@lozema/bridge` can be made as files and installed in any application. They bring type files for bundlers and for Node, and the full licenses of what they contain.
 - `@lozema/bridge/grid.css`: the look of the data grid for an application without the admin framework.
 - `@lozema/react/shell`: the frame of an application as one React component, with menu, drawer, quick search and notices; theme, density and direction in one provider; and links that say when they open a window or cannot be used.
@@ -57,6 +59,7 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 ### Changed
 
+- The text editor is lighter: 21 KB less before compression. It brought along parts that it never used.
 - The rows of `RecordPicker` come together with the filters above them. The filters came later and pushed the rows down, so a quick press could meet another place.
 - `TextArea` in a dialog now has the rows it was given from the start. It showed one until something was typed.
 - On a real installation an administrator sets up the second step, a code from a phone app, before anything else opens. `SecondStep:RequiredForAdministrators` turns that off. The trial on your own computer does not ask for it.

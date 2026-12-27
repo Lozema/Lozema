@@ -1,4 +1,5 @@
 import { addDays, addMonths, daysBetween, weekStart as startOfWeek, type Weekday } from '@lozema/core';
+import { isBroken, readLink, type FullLink, type GanttLink } from './links';
 
 export interface GanttTask {
   id: string;
@@ -10,12 +11,14 @@ export interface GanttTask {
   progress?: number | undefined;
   /** The task that this one belongs to. */
   parent?: string | undefined;
-  /** The tasks that must end before this one starts. */
-  after?: readonly string[] | undefined;
+  /** What this task waits for. A plain `id`: that task ends before this one starts. `{ id, kind, days }` for another kind of link, or for days between the two. */
+  after?: readonly (string | GanttLink)[] | undefined;
   /** A day to reach, drawn as a mark. Its `end` is its day. */
   milestone?: boolean | undefined;
   tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger' | undefined;
   href?: string | undefined;
+  /** Days on which nobody works on this task, in place of `daysOff` of the chart: weekdays from 0 for Sunday, or single days such as `2026-12-25`. */
+  daysOff?: readonly (number | string)[] | undefined;
   /** It cannot be moved. */
   fixed?: boolean | undefined;
 }
@@ -35,9 +38,22 @@ export interface Line {
   start: string;
   end: string;
   progress: number;
-  /** The names of the tasks that end only after this one starts. */
-  tooEarly: string[];
+  waits: Wait[];
 }
+/** A link to a task that there is, with its name and whether the dates keep it. */
+export interface Wait extends FullLink {
+  text: string;
+  isBroken: boolean;
+}
+
+type Sum = { start: string; end: string; progress: number };
+const waitsOf = (task: GanttTask, sums: ReadonlyMap<string, Sum>, known: ReadonlyMap<string, GanttTask>): Wait[] => (task.after ?? []).map(readLink).flatMap(link => {
+  const [first, sum] = [known.get(link.id), sums.get(link.id)];
+  return first && sum ? [{ ...link, text: first.text, isBroken: isBroken(link, { ...sum, isMark: first.milestone }, { ...sums.get(task.id)!, isMark: task.milestone }) }] : [];
+});
+
+/** Whether nobody works on this day. */
+export const isOff = (day: string, daysOff: readonly (number | string)[]): boolean => daysOff.includes(day) || daysOff.includes(new Date(`${day}T00:00Z`).getUTCDay());
 
 /** The tasks in the order of a tree, each with the dates and the progress that it shows. What stands under a closed one is left out. */
 export const linesOf = (tasks: readonly GanttTask[], closed: ReadonlySet<string>): Line[] => {
@@ -47,8 +63,8 @@ export const linesOf = (tasks: readonly GanttTask[], closed: ReadonlySet<string>
     const parent = task.parent !== undefined && known.has(task.parent) && task.parent !== task.id ? task.parent : undefined;
     below.set(parent, [...(below.get(parent) ?? []), task]);
   }
-  const sums = new Map<string, { start: string; end: string; progress: number }>();
-  const sum = (task: GanttTask): { start: string; end: string; progress: number } => {
+  const sums = new Map<string, Sum>();
+  const sum = (task: GanttTask): Sum => {
     const own = { start: task.milestone ? task.end : task.start, end: task.end < task.start && !task.milestone ? task.start : task.end, progress: Math.max(0, Math.min(100, task.progress ?? 0)) };
     const parts = (below.get(task.id) ?? []).map(sum);
     if (parts.length) {
@@ -67,7 +83,7 @@ export const linesOf = (tasks: readonly GanttTask[], closed: ReadonlySet<string>
     for (const task of list) {
       const hasMore = below.has(task.id);
       const own = sums.get(task.id)!;
-      lines.push({ task, level, hasMore, ...own, tooEarly: (task.after ?? []).filter(id => sums.has(id) && sums.get(id)!.end >= own.start && !(task.milestone && sums.get(id)!.end === own.start)).map(id => known.get(id)!.text) });
+      lines.push({ task, level, hasMore, ...own, waits: waitsOf(task, sums, known) });
       if (hasMore && !closed.has(task.id)) put(below.get(task.id)!, level + 1);
     }
   };
@@ -106,12 +122,3 @@ export const columnsOf = ({ from, to }: { from: string; to: string }, step: 'day
   return columns;
 };
 export const STEPS = { days: ['month', 'day'], weeks: ['month', 'week'], months: ['year', 'month'] } as const;
-
-/** A line with square corners from the end of one bar to the start of another, in pixels from the start of the time. */
-export const pathOf = (before: { x: number; y: number }, after: { x: number; y: number }, row: number): string => {
-  const gap = 8;
-  const [out, into] = [before.x + gap, after.x - gap];
-  if (out <= into) return `M${before.x} ${before.y}H${out}V${after.y}H${after.x}`;
-  const between = before.y + (after.y >= before.y ? row / 2 : -row / 2);
-  return `M${before.x} ${before.y}H${out}V${between}H${into}V${after.y}H${after.x}`;
-};
