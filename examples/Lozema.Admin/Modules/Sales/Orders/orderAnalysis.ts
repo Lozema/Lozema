@@ -31,8 +31,8 @@ export function addressOf(filters: Filters, { look, shown }: Look): string {
 }
 
 /** What a chart asks: every filter but its own, so that its other values stay there to be chosen. */
-export const without = (filters: Filters, field: string, fields: readonly FilterField[], zone: string): string =>
-  JSON.stringify(toRequest(field === 'status' ? { ...filters, status: null } : { ...filters, ...withMeaning(filters.period, filters.where.filter(one => one.field !== field), fields, zone) }, zone));
+export const without = (filters: Filters, field: string, conditions: readonly FilterField[], zone: string): string =>
+  JSON.stringify(toRequest(field === 'status' ? { ...filters, status: null } : { ...filters, ...withMeaning(filters.period, filters.where.filter(one => one.field !== field), conditions, zone) }));
 
 /** A part of the time as the new period. It never reaches beyond the period that was already chosen. */
 export function periodOf({ FirstDay, LastDay }: Time, period: Filters['period'], today: string): { kind: 'between'; from: string; to: string } {

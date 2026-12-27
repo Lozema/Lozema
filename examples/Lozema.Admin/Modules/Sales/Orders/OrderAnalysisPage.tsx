@@ -52,7 +52,7 @@ function Analysis() {
     addEventListener('popstate', goBack);
     return () => removeEventListener('popstate', goBack);
   }, []);
-  const request = toRequest(filters, zone);
+  const request = toRequest(filters);
   const href = listOf(filters);
   return (
     <>

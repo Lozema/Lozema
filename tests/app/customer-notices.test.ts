@@ -7,8 +7,8 @@ import { LANGUAGES, open } from './app.ts';
 
 /* What customers are told about their orders. The tests run as staging does, so no letter ever leaves. */
 const WORDS = {
-  ar: { default: 'الافتراضي: كلها مفعّلة.', notLive: 'هذا ليس الخادم الفعلي', confirm: 'تأكيد الطلب', confirmed: 'مؤكد', messages: 'رسائل العميل', preview: 'معاينة دون حفظ', sample: 'نورة العتيبي', held: 'محجوبة عن العميل', subject: 'أكدنا طلبك', choose: 'اختيار المنتجات', wrongEmail: 'بريد العميل غير صحيح' },
-  en: { default: 'Default: all are on.', notLive: 'This is not the live server', confirm: 'Confirm order', confirmed: 'Confirmed', messages: 'Customer messages', preview: 'Preview without saving', sample: 'Noura Alotaibi', held: 'Held back from the customer', subject: 'is confirmed', choose: 'Choose products', wrongEmail: 'The customer email is not valid' },
+  ar: { default: 'الافتراضي: كلها مفعّلة.', notLive: 'هذا ليس الخادم الفعلي', confirm: 'تأكيد الطلب', confirmed: 'مؤكد', messages: 'رسائل العميل', preview: 'معاينة دون حفظ', sample: 'نورة العتيبي', held: 'محجوبة عن العميل', subject: 'أكدنا طلبك', choose: 'اختيار المنتجات', wrongEmail: 'اكتب بريدًا إلكترونيًا، مثل name@example.com' },
+  en: { default: 'Default: all are on.', notLive: 'This is not the live server', confirm: 'Confirm order', confirmed: 'Confirmed', messages: 'Customer messages', preview: 'Preview without saving', sample: 'Noura Alotaibi', held: 'Held back from the customer', subject: 'is confirmed', choose: 'Choose products', wrongEmail: 'Enter an email address, such as name@example.com' },
 };
 const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
@@ -56,19 +56,20 @@ describe.each(LANGUAGES)('%s', lang => {
 
   test('the customer of a new order is written to in the chosen language, and the letter stays here', async () => {
     const page = await open(browser, `app-${lang}`, '/orders/new');
-    await page.locator('#CustomerName').fill(`Letter ${lang}`);
-    await page.locator('#CustomerEmail').fill('nobody');
+    await page.locator('#order-CustomerName').fill(`Letter ${lang}`);
+    await page.locator('#order-CustomerEmail').fill('nobody');
     await page.getByRole('button', { name: w.choose }).click();
     const picker = page.getByRole('dialog');
     await picker.getByRole('checkbox').nth(1).check();
     await picker.locator('.lz-btn-main').click();
-    await page.locator('#Payment').selectOption('card');
-    expect(await page.locator('#CustomerLanguage').inputValue()).toBe('ar');
-    await page.locator('#CustomerLanguage').selectOption(lang);
+    await page.locator('#order-Payment').selectOption('card');
+    expect(await page.locator('#order-CustomerLanguage').inputValue()).toBe('ar');
+    await page.locator('#order-CustomerLanguage').selectOption(lang);
     const save = page.locator('.lz-savebar .lz-btn-main');
     await save.click();
     await page.getByText(w.wrongEmail).first().waitFor();
-    await page.locator('#CustomerEmail').fill('customer@example.org');
+    expect(await page.locator('#order-CustomerEmail').getAttribute('aria-invalid')).toBe('true');
+    await page.locator('#order-CustomerEmail').fill('customer@example.org');
     await save.click();
     await page.waitForURL(/\/orders\/\d+$/);
     await page.getByRole('button', { name: w.confirm }).click();

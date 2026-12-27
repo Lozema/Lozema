@@ -1,3 +1,4 @@
+using Lozema.AspNetCore.Metadata;
 using Serenity.Extensions.Entities;
 
 namespace Lozema.Admin.Sales;
@@ -5,7 +6,7 @@ namespace Lozema.Admin.Sales;
 /// <summary>An order. <see cref="OrderDrafts"/> writes it, and from its confirmation on only <see cref="OrderFlow"/> changes it.</summary>
 [ConnectionKey("Default"), Module("Sales"), TableName("Orders")]
 [DisplayText("الطلبات"), InstanceName("طلب")]
-[DataAuditLog, ReadPermission(OrderPermissions.View), ModifyPermission("?")]
+[Described(ListOnly = true, ShowsNumber = true), DataAuditLog, ReadPermission(OrderPermissions.View), ModifyPermission("?")]
 public sealed class OrderRow : LoggingRow<OrderRow.RowFields>, IIdRow, INameRow, IConcurrencyVersionRow
 {
     [DisplayText("رقم الطلب"), Identity, IdProperty, QuickSearch(SearchType.Equals), SortOrder(1, true)]

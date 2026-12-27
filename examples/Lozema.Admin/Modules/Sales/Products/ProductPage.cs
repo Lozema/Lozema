@@ -1,4 +1,6 @@
 using System.Data;
+using System.Text.Json;
+using Lozema.AspNetCore.Metadata;
 using Lozema.Admin.Audit;
 using Lozema.Admin.Host.Services;
 using Lozema.Admin.Inventory;
@@ -15,6 +17,8 @@ public sealed class ProductPageModel
     public string? Name { get; init; }
     public required IReadOnlyDictionary<string, string> Statuses { get; init; }
     public required IReadOnlyDictionary<string, string> StockStates { get; init; }
+    /// <summary>What the values mean, by the name of their list here.</summary>
+    public required IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Tones { get; init; }
     /// <summary>The page hides what the reader may not do. The service refuses it in any case.</summary>
     public bool MayEdit { get; init; }
     public bool MayPrice { get; init; }
@@ -22,7 +26,10 @@ public sealed class ProductPageModel
     public bool MayStock { get; init; }
     public bool MaySeeMovements { get; init; }
     public bool MayDelete { get; init; }
-    /// <summary>Only for the list.</summary>
+    /// <summary>The columns of the list, as the row defines them. Only for the list, like the views.</summary>
+    public JsonElement? List { get; init; }
+    /// <summary>The fields of one product, as <see cref="ProductForm"/> defines them. Not for the list.</summary>
+    public JsonElement? Form { get; init; }
     public SavedViewsResponse? Views { get; init; }
     /// <summary>What a column of an imported file can fill. Only for the list, and null for those who may not edit.</summary>
     public IReadOnlyList<ProductImportField>? ImportFields { get; init; }
@@ -31,7 +38,7 @@ public sealed class ProductPageModel
 }
 
 [PageAuthorize(ProductPermissions.View)]
-public sealed class ProductPage(ITextLocalizer texts, IPermissionService permissions, ISqlConnections connections, AuditNamesReader names, SavedViews views, ProductImport import) : Controller
+public sealed class ProductPage(ITextLocalizer texts, MetadataEngine metadata, IPermissionService permissions, ISqlConnections connections, AuditNamesReader names, SavedViews views, ProductImport import) : Controller
 {
     private const string EditorView = "~/Modules/Sales/Products/ProductPage.cshtml";
 
@@ -65,6 +72,9 @@ public sealed class ProductPage(ITextLocalizer texts, IPermissionService permiss
         Name = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? product?.EnglishName ?? product?.ArabicName : product?.ArabicName,
         Statuses = EnumNames.Of(typeof(ProductStatus), texts),
         StockStates = EnumNames.Of(typeof(StockStates), texts),
+        Tones = new Dictionary<string, IReadOnlyDictionary<string, string>> { [nameof(ProductPageModel.Statuses)] = EnumNames.TonesOf(typeof(ProductStatus)), [nameof(ProductPageModel.StockStates)] = EnumNames.TonesOf(typeof(StockStates)) },
+        List = views is null ? null : metadata.List("Sales.Product").ForPage(),
+        Form = views is null ? metadata.Form("Sales.Product").ForPage() : null,
         Views = views,
         ImportFields = views is not null && permissions.HasPermission(ProductPermissions.Edit) ? import.Fields() : null,
         MayEdit = permissions.HasPermission(ProductPermissions.Edit),

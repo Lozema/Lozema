@@ -20,6 +20,10 @@ public class MetadataExtensionAttribute(string name, object value) : Attribute
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class WideAttribute() : MetadataExtensionAttribute("wide", true);
 
+/// <summary>The limits of a number are checked, and a page that breaks one says so, but the field does not name them beforehand: nobody comes near them.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class QuietLimitsAttribute() : MetadataExtensionAttribute("quietLimits", true);
+
 /// <summary>The language of the text, when it is not that of the reader, such as the English name of a product. The field then has its direction and its keyboard.</summary>
 /// <param name="language"><c>ar</c> or <c>en</c>.</param>
 [AttributeUsage(AttributeTargets.Property)]
@@ -62,4 +66,11 @@ public sealed class ToneAttribute(ChoiceTone tone) : Attribute
 
 /// <summary>Gives the definition of a database row to pages, for a row that has no class for its form or its list. Without it such a row is given to nobody.</summary>
 [AttributeUsage(AttributeTargets.Class)]
-public sealed class DescribedAttribute : Attribute;
+public sealed class DescribedAttribute : Attribute
+{
+    /// <summary>Only as a list, such as for a log or for records that change in steps of their own. Then no form of it is given to pages.</summary>
+    public bool ListOnly { get; init; }
+
+    /// <summary>People know the records by their number, such as orders, so the list shows it.</summary>
+    public bool ShowsNumber { get; init; }
+}

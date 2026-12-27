@@ -1,4 +1,5 @@
 using Lozema.Admin.Settings;
+using Lozema.AspNetCore.Metadata;
 using Serenity.Extensions.Entities;
 
 namespace Lozema.Admin.Administration;
@@ -6,11 +7,9 @@ namespace Lozema.Admin.Administration;
 /// <summary>An invitation to make an account. The hash of its link is never read into a row.</summary>
 [ConnectionKey("Default"), Module("Administration"), TableName("Invitations")]
 [DisplayText("الدعوات"), InstanceName("دعوة")]
-[DataAuditLog, ReadPermission(AdministrationPermissions.Security), ModifyPermission(AdministrationPermissions.Security)]
+[Described(ListOnly = true), DataAuditLog, ReadPermission(AdministrationPermissions.Security), ModifyPermission(AdministrationPermissions.Security)]
 public sealed class InvitationRow : LoggingRow<InvitationRow.RowFields>, IIdRow, INameRow
 {
-    public const string Pending = "pending", Expired = "expired", Accepted = "accepted", Withdrawn = "withdrawn";
-
     private const string Letter = $"""
         SELECT {MailOutbox.StateOf} FROM "MailMessages" m WHERE m."Kind" = '{InvitationService.LetterKind}' AND m."RecordId" = T0."InvitationId"
         ORDER BY m."MailMessageId" DESC LIMIT 1
@@ -41,7 +40,7 @@ public sealed class InvitationRow : LoggingRow<InvitationRow.RowFields>, IIdRow,
     public DateTime? WithdrawnDate { get => fields.WithdrawnDate[this]; set => fields.WithdrawnDate[this] = value; }
 
     [DisplayText("الحالة"), MinSelectLevel(SelectLevel.List)]
-    [Expression($"""(CASE WHEN T0."AcceptedDate" IS NOT NULL THEN '{Accepted}' WHEN T0."WithdrawnDate" IS NOT NULL THEN '{Withdrawn}' WHEN T0."ExpiresDate" <= now() THEN '{Expired}' ELSE '{Pending}' END)""")]
+    [Expression($"""(CASE WHEN T0."AcceptedDate" IS NOT NULL THEN '{InvitationState.Accepted}' WHEN T0."WithdrawnDate" IS NOT NULL THEN '{InvitationState.Withdrawn}' WHEN T0."ExpiresDate" <= now() THEN '{InvitationState.Expired}' ELSE '{InvitationState.Pending}' END)""")]
     public string? State { get => fields.State[this]; set => fields.State[this] = value; }
 
     /// <summary>The names of the roles, each on a line of its own.</summary>
@@ -64,14 +63,14 @@ public sealed class InvitationRow : LoggingRow<InvitationRow.RowFields>, IIdRow,
         public Int32Field InvitationId = null!;
         public StringField Email = null!;
         public StringField DisplayName = null!;
-        public StringField Language = null!;
+        public StringEnumField<InvitationLanguage> Language = null!;
         public DateTimeField ExpiresDate = null!;
         public DateTimeField AcceptedDate = null!;
         public Int32Field AcceptedUserId = null!;
         public DateTimeField WithdrawnDate = null!;
-        public StringField State = null!;
+        public StringEnumField<InvitationState> State = null!;
         public StringField RoleNames = null!;
         public StringField InvitedBy = null!;
-        public StringField LetterState = null!;
+        public StringEnumField<LetterState> LetterState = null!;
     }
 }

@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Lozema.AspNetCore.Metadata;
@@ -15,7 +17,7 @@ public enum FieldKind
     /// <summary>A number.</summary>
     [JsonStringEnumMemberName("number")] Number,
 
-    /// <summary>Yes or no.</summary>
+    /// <summary>Yes or no. A record may keep it as 1 and 0.</summary>
     [JsonStringEnumMemberName("yesNo")] YesNo,
 
     /// <summary>A day.</summary>
@@ -86,6 +88,9 @@ public sealed record DescribedField(string Name, string Label, FieldKind Kind)
     /// <summary>It cannot be given to a new record, only changed later.</summary>
     public bool SetLater { get; init; }
 
+    /// <summary>What a new record begins with: a text, a number, or yes and no.</summary>
+    public object? Initial { get; init; }
+
     /// <summary>The fewest letters, when it is not empty.</summary>
     public int? Shortest { get; init; }
 
@@ -100,6 +105,9 @@ public sealed record DescribedField(string Name, string Label, FieldKind Kind)
 
     /// <summary>What people read when the text does not fit <see cref="Pattern"/>.</summary>
     public string? PatternHint { get; init; }
+
+    /// <summary>What stands in the field while it is empty, for example "Choose a payment".</summary>
+    public string? Placeholder { get; init; }
 
     /// <summary>The smallest number.</summary>
     public decimal? Least { get; init; }
@@ -157,10 +165,46 @@ public sealed record DescribedRelation(string To, bool Many = false)
     public string? By { get; init; }
 }
 
+/// <summary>A choice as it is kept in the record: a whole number, or a word such as <c>draft</c>.</summary>
+[JsonConverter(typeof(Converter))]
+public readonly record struct ChoiceValue
+{
+    private readonly int number;
+    private readonly string? word;
+
+    /// <summary>For an enumeration.</summary>
+    public ChoiceValue(int number) => this.number = number;
+
+    /// <summary>For a list of words.</summary>
+    public ChoiceValue(string word) => this.word = word ?? throw new ArgumentNullException(nameof(word));
+
+    /// <summary>For an enumeration.</summary>
+    public static implicit operator ChoiceValue(int number) => new(number);
+
+    /// <summary>For a list of words.</summary>
+    public static implicit operator ChoiceValue(string word) => new(word);
+
+    /// <summary>The number in Latin digits, or the word.</summary>
+    public override string ToString() => word ?? number.ToString(CultureInfo.InvariantCulture);
+
+    private sealed class Converter : JsonConverter<ChoiceValue>
+    {
+        public override ChoiceValue Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => reader.TokenType == JsonTokenType.String ? new(reader.GetString()!) : new(reader.GetInt32());
+
+        public override void Write(Utf8JsonWriter writer, ChoiceValue value, JsonSerializerOptions options)
+        {
+            if (value.word is { } word)
+                writer.WriteStringValue(word);
+            else
+                writer.WriteNumberValue(value.number);
+        }
+    }
+}
+
 /// <summary>One of the values of a field.</summary>
 /// <param name="Value">As it is in the record.</param>
 /// <param name="Text">What people read.</param>
-public sealed record DescribedChoice(int Value, string Text)
+public sealed record DescribedChoice(ChoiceValue Value, string Text)
 {
     /// <summary>What it means. From <see cref="ToneAttribute"/>.</summary>
     public ChoiceTone? Tone { get; init; }

@@ -52,10 +52,10 @@ public sealed class InvitationService(ISqlConnections connections, AccessRules r
         ArgumentNullException.ThrowIfNull(work);
         ArgumentNullException.ThrowIfNull(request);
         var name = request.DisplayName.TrimToNull();
-        if (name is null || name.Length > 100)
+        if (name is null || name.Length > InvitationRow.Fields.DisplayName.Size)
             throw new ValidationError("InvalidName", nameof(InvitationRow.DisplayName), InvitationTexts.NameNeeded.ToString(texts));
         var email = request.Email.TrimToNull();
-        if (email is null || email.Length > 100 || !MailAddress.TryCreate(email, out var read) || read.Address != email)
+        if (email is null || email.Length > InvitationRow.Fields.Email.Size || !MailAddress.TryCreate(email, out var read) || read.Address != email)
             throw new ValidationError("InvalidEmail", nameof(InvitationRow.Email), InvitationTexts.EmailNeeded.ToString(texts));
         var language = LozemaCultures.Known(request.Language) ?? LozemaCultures.Default;
         var roles = (request.Roles ?? []).Distinct().ToList();
@@ -122,7 +122,7 @@ public sealed class InvitationService(ISqlConnections connections, AccessRules r
         username = username.TrimToNull();
         if (name is null)
             return Wrong(InvitationTexts.NameNeeded, "displayName");
-        if (name.Length > 100)
+        if (name.Length > InvitationRow.Fields.DisplayName.Size)
             return Wrong(AccountTexts.NameTooLong, "displayName");
         if (!UserNames.IsValid(username))
             return Wrong(AccessTexts.InvalidUsername, "username");

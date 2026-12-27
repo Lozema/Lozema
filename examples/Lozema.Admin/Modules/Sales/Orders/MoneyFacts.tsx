@@ -5,7 +5,7 @@ import { stringFormat } from '@serenity-is/corelib';
 import type { ReactNode } from 'react';
 import { momentText, reader, say } from '../../Shared/page.tsx';
 import type { MoneyAsking } from './MoneyDialog.tsx';
-import { REFUND_TONES, type MoneyBack, type MoneyRights, type Refund } from './money.ts';
+import { type MoneyBack, type MoneyRights, type Refund } from './money.ts';
 import { CURRENCY } from './orders.ts';
 
 const text = (key: string) => say(`Site.Refunds.${key}`);
@@ -43,7 +43,7 @@ export function RefundItem({ refund, page, onAsk }: { refund: Refund; page: Mone
   ].filter(Boolean);
   return (
     <>
-      <h3>{stringFormat(text('Refund'), refund.RefundId)} <Badge tone={REFUND_TONES[status]}>{page.RefundStatuses[status] ?? status}</Badge></h3>
+      <h3>{stringFormat(text('Refund'), refund.RefundId)} <Badge tone={page.Tones.RefundStatuses[status]}>{page.RefundStatuses[status] ?? status}</Badge></h3>
       <Facts items={[
         [text('Amount'), <strong key="amount">{moneyText(refund.Amount)}</strong>],
         [text('Requested'), by(refund.RequestedDate, refund.RequestedBy)],

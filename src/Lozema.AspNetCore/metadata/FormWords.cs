@@ -26,6 +26,7 @@ public static class FormWords
             FormProblemKind.NotDate => english ? "Enter a valid date." : "اكتب تاريخًا صحيحًا.",
             FormProblemKind.NotEmail => english ? "Enter an email address, such as name@example.com." : "اكتب بريدًا إلكترونيًا، مثل name@example.com.",
             FormProblemKind.NotUrl => english ? "Enter a web address that starts with https://" : "اكتب عنوان موقع يبدأ بـ https://",
+            FormProblemKind.NotChoice => english ? "Choose a value from the list." : "اختر قيمة من القائمة.",
             _ => field?.PatternHint ?? (english ? "The value does not have the expected form." : "القيمة ليست بالشكل المطلوب."),
         };
     }

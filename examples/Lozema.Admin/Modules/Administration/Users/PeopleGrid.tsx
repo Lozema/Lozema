@@ -2,7 +2,7 @@
 import { Badge } from '@lozema/react';
 import type { Column, FormatterContext } from '@serenity-is/sleekgrid';
 import { ListGrid, type ListLayout } from '@lozema/bridge/list-grid';
-import { drawn, momentText, say, zone } from '../../Shared/page.tsx';
+import { drawn, momentText, say } from '../../Shared/page.tsx';
 import { toRequest, type Filters, type Person } from '../people.ts';
 
 interface Options { filters: Filters; layout?: ListLayout; onOpen: (id: number) => void; actions: (person: Person) => HTMLElement }
@@ -20,7 +20,7 @@ export class PeopleGrid extends ListGrid<Person, Filters, Options> {
   protected override getIdProperty() { return 'UserId'; }
   protected override getService() { return 'Administration/User'; }
   protected override getInitialTitle(): string { return say('Site.People.People'); }
-  protected override toRequest(filters: Filters) { return toRequest(filters, zone); }
+  protected override toRequest(filters: Filters) { return toRequest(filters); }
 
   protected override phoneLines(): [string, string?][] { return [['DisplayName', 'IsActive'], ['Username', 'RoleNames']]; }
 

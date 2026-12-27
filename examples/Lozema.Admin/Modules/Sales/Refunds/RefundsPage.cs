@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Lozema.AspNetCore.Metadata;
 using Lozema.Admin.Host.Services;
 using Lozema.Admin.Settings;
 using Microsoft.AspNetCore.Mvc;
@@ -9,6 +11,10 @@ public sealed class RefundsPageModel
 {
     public required IReadOnlyDictionary<string, string> RefundStatuses { get; init; }
     public required IReadOnlyDictionary<string, string> Payments { get; init; }
+    /// <summary>What the values mean, by the name of their list here.</summary>
+    public required IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Tones { get; init; }
+    /// <summary>The columns of the list, as the row defines them.</summary>
+    public JsonElement? List { get; init; }
     /// <summary>The page hides what the reader may not do. The service refuses it in any case.</summary>
     public bool MayRecordPayments { get; init; }
     public bool MayApproveRefunds { get; init; }
@@ -18,7 +24,7 @@ public sealed class RefundsPageModel
 
 /// <summary>All refunds in one list, for those who approve them and those who pay them out. Everybody else sees them on the page of the order.</summary>
 [PageAuthorize(Right)]
-public sealed class RefundsPage(ITextLocalizer texts, IPermissionService permissions, SavedViews views) : Controller
+public sealed class RefundsPage(ITextLocalizer texts, MetadataEngine metadata, IPermissionService permissions, SavedViews views) : Controller
 {
     public const string Address = "/refunds";
     public const string Right = OrderPermissions.ApproveRefunds + "|" + OrderPermissions.CompleteRefunds + "|" + OrderPermissions.Payments;
@@ -28,6 +34,8 @@ public sealed class RefundsPage(ITextLocalizer texts, IPermissionService permiss
     {
         RefundStatuses = EnumNames.Of(typeof(RefundStatus), texts),
         Payments = EnumNames.Of(typeof(Payment), texts),
+        Tones = new Dictionary<string, IReadOnlyDictionary<string, string>> { [nameof(RefundsPageModel.RefundStatuses)] = EnumNames.TonesOf(typeof(RefundStatus)) },
+        List = metadata.List("Sales.Refund").ForPage(),
         MayRecordPayments = permissions.HasPermission(OrderPermissions.Payments),
         MayApproveRefunds = permissions.HasPermission(OrderPermissions.ApproveRefunds),
         MayCompleteRefunds = permissions.HasPermission(OrderPermissions.CompleteRefunds),
@@ -103,7 +111,6 @@ public static class RefundTexts
     public static readonly LocalText LowersBy = "يقل إجمالي الطلب";
     public static readonly LocalText WillRefund = "يُطلب استرداده للعميل";
     public static readonly LocalText DiscountAndShipping = "الخصم والشحن";
-    public static readonly LocalText DiscountHint = "على الطلب كله قبل الضريبة. يُوزع على المنتجات بنسبة أسعارها.";
     public static readonly LocalText Damaged = "تالف: {0}";
     public static readonly LocalText InQuarantine = "تالف في الحجر: {0}";
 }

@@ -3,16 +3,17 @@ import { formatNumber } from '@lozema/core';
 import { Badge, Button, EmptyState, FilterBar, Toasts } from '@lozema/react';
 import { gridPageInit, stringFormat } from '@serenity-is/corelib';
 import type { Column } from '@serenity-is/sleekgrid';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ListGrid } from '@lozema/bridge/list-grid';
 import { holdRows, type Held } from '@lozema/bridge/list-local';
 import { readInOrder, tellProblem } from '@lozema/bridge/list-parts';
 import { PageActions } from '../Shared/PageActions.tsx';
 import { drawn, inPage, reader } from '../Shared/page.tsx';
+import { withForm } from '../Shared/withForm.tsx';
 import { name, nameOf, page, text, type Warehouse } from './warehouses.ts';
 
-const WarehousePanel = lazy(async () => ({ default: (await import('./WarehousePanel.tsx')).WarehousePanel }));
+const WarehousePanel = withForm('Inventory.Warehouse', text('Warehouse'), async () => (await import('./WarehousePanel.tsx')).WarehousePanel);
 
 interface Counts { shown: number; all: number }
 
@@ -51,7 +52,7 @@ class WarehousesGrid extends ListGrid<Warehouse, null, { filters: null }> {
         return open;
       } },
       { field: 'Code', name: name('Code'), width: 130, format: ({ item }) => drawn(<span className="lz-num" dir="ltr">{item?.Code}</span>) },
-      { field: 'IsActive', name: name('IsActive'), width: 200, format: ({ item }) => item ? drawn(<span className="host-line">{item.IsActive === 1 ? <Badge tone="success">{text('InUse')}</Badge> : <Badge tone="neutral">{text('Closed')}</Badge>}{item.IsDefault ? <Badge tone="info">{name('IsDefault')}</Badge> : null}</span>) : '' },
+      { field: 'IsActive', name: name('IsActive'), width: 200, format: ({ item }) => item ? drawn(<span className="host-line">{item.IsActive === 1 ? <Badge tone="success">{text('InUse')}</Badge> : <Badge tone="neutral">{text('Closed')}</Badge>}{item.IsDefault ? <Badge tone="info">{text('Default')}</Badge> : null}</span>) : '' },
       quantity('OnHand'),
       quantity('Reserved'),
     ];

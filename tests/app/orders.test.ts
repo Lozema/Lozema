@@ -164,12 +164,12 @@ describe.each(LANGUAGES)('%s', lang => {
     sql(`WITH u AS (UPDATE "Products" SET "Status" = 'active' WHERE "ProductId" = ${id} RETURNING 1) SELECT count(*) FROM u`);
     const page = await open(browser, `app-${lang}`, '/orders', { viewport: { width, height } });
     await page.locator('a[href$="/orders/new"]').filter({ visible: true }).click();
-    await page.locator('#CustomerName').fill('منى');
+    await page.locator('#order-CustomerName').fill('منى');
     await press(page, w.saveDraft);
     /* The summary names the payment and the products. */
     await expect.poll(() => page.locator('.lz-errors a, [role=alert] a').count()).toBeGreaterThanOrEqual(2);
     expect(await problems(page)).toEqual([]);
-    await page.locator('#Payment').selectOption('card');
+    await page.locator('#order-Payment').selectOption('card');
     await press(page, w.choose);
     const dialog = page.getByRole('dialog');
     await dialog.locator('input[type=search], input[type=text]').first().fill(`منتج المخزون ${lang === 'ar' ? 1 : 2}2`);

@@ -12,7 +12,6 @@ import { drawn, inPage, momentText, pageData, reader, say, zone } from '../../Sh
 import { ListColumnFilters, ListLook, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
-import { REFUND_TONES } from '../Orders/money.ts';
 import { CURRENCY } from '../Orders/orders.ts';
 import { readFilters, refundFields, toRequest, writeFilters, type Filters, type PageData, type RefundLine } from './refunds.ts';
 
@@ -22,7 +21,7 @@ const RECORD = 'refund';
 const page = pageData<PageData>();
 const text = (key: string) => say(`Site.Refunds.${key}`);
 const title = (field: string) => say(`Db.Sales.Refund.${field}`);
-const fields = refundFields(title, page);
+const fields = refundFields(page.List);
 const statuses = Object.keys(page.RefundStatuses);
 const filtersIn = (address: string) => withAsked(readFilters(address, statuses), fields);
 let openRefund = (_id: number) => {};
@@ -51,7 +50,7 @@ class RefundsGrid extends ListGrid<RefundLine, Filters, { filters: Filters; layo
       { field: 'OrderId', name: title('OrderId'), width: 115, minWidth: 110, format: ({ item }) => item ? drawn(<a className="lz-num" href={resolveUrl(`~/orders/${item.OrderId}`)}>{this.isPhone ? <>{title('OrderId')} </> : null}{item.OrderId}</a>) : '' },
       { field: 'CustomerName', name: title('CustomerName'), width: 190, minWidth: 130, format: ({ item }) => drawn(<bdi>{item?.CustomerName}</bdi>) },
       { field: 'Amount', name: title('Amount'), width: 140, minWidth: 125, format: ({ item }) => item ? drawn(<span className="lz-num">{formatMoney(item.Amount, CURRENCY, reader)}</span>) : '' },
-      { field: 'Status', name: title('Status'), width: 180, minWidth: 175, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={REFUND_TONES[item.Status]}>{page.RefundStatuses[item.Status] ?? item.Status}</Badge></span>) : '' },
+      { field: 'Status', name: title('Status'), width: 180, minWidth: 175, format: ({ item }) => item ? drawn(<span className="host-line"><Badge tone={page.Tones.RefundStatuses[item.Status]}>{page.RefundStatuses[item.Status] ?? item.Status}</Badge></span>) : '' },
       { field: 'RequestedDate', name: title('RequestedDate'), width: 150, minWidth: 140, format: ({ item }) => time(item?.RequestedDate) },
       { field: 'RequestedBy', name: title('RequestedBy'), width: 130, minWidth: 95, format: ({ item }) => drawn(<bdi>{item?.RequestedBy}</bdi>) },
       { field: 'DecidedBy', name: title('DecidedBy'), width: 130, minWidth: 95, format: ({ item }) => drawn(<bdi>{item?.DecidedBy}</bdi>) },

@@ -1,3 +1,4 @@
+using Lozema.AspNetCore.Metadata;
 using System.ComponentModel;
 using Serenity.Extensions.Entities;
 
@@ -6,7 +7,7 @@ namespace Lozema.Admin.Sales;
 /// <summary>Only the fields of today's product page. Those that it marks as proposed are not here until the owner confirms them.</summary>
 [ConnectionKey("Default"), Module("Sales"), TableName("Products")]
 [DisplayText("المنتجات"), InstanceName("منتج")]
-[DataAuditLog, ReadPermission(ProductPermissions.View), UpdatePermission(ProductPermissions.Edit), DeletePermission(ProductPermissions.Delete)]
+[Described(ListOnly = true), DataAuditLog, ReadPermission(ProductPermissions.View), UpdatePermission(ProductPermissions.Edit), DeletePermission(ProductPermissions.Delete)]
 // A product has a price from the start, so adding one needs the right to set it.
 [InsertPermission(ProductPermissions.Edit + "&" + ProductPermissions.Price)]
 public sealed class ProductRow : LoggingRow<ProductRow.RowFields>, IIdRow, INameRow, IConcurrencyVersionRow

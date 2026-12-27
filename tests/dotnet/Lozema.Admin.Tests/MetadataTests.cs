@@ -275,7 +275,7 @@ public sealed class MetadataTests(AdminServer server)
         Assert.All((await ReadAsync(reader, "/api/metadata/v1/forms/Sales.Category")).List("fields"), one => Assert.True(one.GetProperty("readOnly").GetBoolean()));
 
         /* A row that nobody marked, one that is not there, and one without the right give the same answer. */
-        foreach (var (who, path) in new[] { (editor, "forms/Administration.User"), (editor, "lists/Sales.Product"), (editor, "forms/No.Such"), (other, "forms/Sales.Category"), (other, "lists/Sales.Category") })
+        foreach (var (who, path) in new[] { (editor, "forms/Administration.User"), (editor, "lists/Sales.ProductPicture"), (editor, "forms/No.Such"), (other, "forms/Sales.Category"), (other, "lists/Sales.Category") })
         {
             using var none = await who.GetAsync($"/api/metadata/v1/{path}");
             Assert.Equal(System.Net.HttpStatusCode.NotFound, none.StatusCode);
@@ -287,8 +287,47 @@ public sealed class MetadataTests(AdminServer server)
         Assert.Empty((await ReadAsync(other, "/api/metadata/v1/")).List("forms"));
         /* What the server alone needs is in no answer. */
         var list = await ReadAsync(reader, "/api/metadata/v1/lists/Inventory.Warehouse");
-        Assert.Equal(["Code", "ArabicName", "EnglishName", "IsDefault", "IsActive", "OnHand", "Reserved"], list.List("fields").Select(one => one.Text("name")));
+        Assert.Equal(["ArabicName", "EnglishName", "Code", "IsDefault", "IsActive", "OnHand", "Reserved"], list.List("fields").Select(one => one.Text("name")));
         Assert.DoesNotContain("Serenity", list.ToString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task The_forms_of_the_application_say_who_may_change_what()
+    {
+        using var editor = await server.PersonAsync(Sales.ProductPermissions.Edit);
+        using var priced = await server.PersonAsync(Sales.ProductPermissions.Edit, Sales.ProductPermissions.Price, Sales.ProductPermissions.Cost, Sales.ProductPermissions.Stock);
+        using var seller = await server.PersonAsync(Sales.OrderPermissions.Edit);
+        using var admin = await server.AdministratorAsync();
+        static JsonElement Field(JsonElement form, string name) => form.List("fields").Single(one => one.Text("name") == name);
+        static bool Is(JsonElement field, string mark) => field.TryGetProperty(mark, out var value) && value.GetBoolean();
+
+        /* Without the right to prices and stock they are only read, and the cost is not even named. */
+        var plain = await ReadAsync(editor, "/api/metadata/v1/forms/Sales.Product");
+        Assert.DoesNotContain("Cost", plain.List("fields").Select(one => one.Text("name")));
+        Assert.Equal((false, true, true, true), (Is(Field(plain, "ArabicName"), "readOnly"), Is(Field(plain, "Price"), "readOnly"), Is(Field(plain, "TaxRate"), "readOnly"), Is(Field(plain, "LowStockLimit"), "readOnly")));
+        var full = await ReadAsync(priced, "/api/metadata/v1/forms/Sales.Product");
+        Assert.Equal("حرفان لاتينيان ثم شرطة ثم 3 إلى 6 أرقام، مثل FU-1007.", Field(full, "Code").Text("hint"));
+        Assert.Equal(("SAR", 2, 0, 9_999_999_999.99m), (Field(full, "Price").Text("currency"), Field(full, "Price").Number("decimals"), Field(full, "Price").Number("least"), Field(full, "Price").GetProperty("most").GetDecimal()));
+        Assert.Equal([(15, "15%"), (0, "معفى")], Field(full, "TaxRate").List("choices").Select(one => (one.Number("value"), one.Text("text"))));
+        Assert.Equal(["draft", "active", "stopped"], Field(full, "Status").List("choices").Select(one => one.Text("value")));
+        Assert.Equal(("draft", 15, 0), (Field(full, "Status").Text("initial"), Field(full, "TaxRate").Number("initial"), Field(full, "OpeningStock").Number("initial")));
+        /* The opening quantity is given once, with the new product. */
+        Assert.True(Is(Field(full, "OpeningStock"), "setOnce"));
+
+        /* A draft is written by its own service. The row stays closed, so it has no form. */
+        var draft = await ReadAsync(seller, "/api/metadata/v1/forms/Sales.OrderDraft");
+        Assert.All(draft.List("fields"), one => Assert.False(Is(one, "readOnly")));
+        Assert.Equal((200, 100, "email", "ar"), (Field(draft, "CustomerName").Number("longest"), Field(draft, "CustomerEmail").Number("longest"), Field(draft, "CustomerEmail").Text("shape"), Field(draft, "CustomerLanguage").Text("initial")));
+        Assert.Equal((true, true, false), (Is(Field(draft, "CustomerName"), "required"), Is(Field(draft, "Payment"), "required"), Is(Field(draft, "Discount"), "required")));
+        using (var none = await seller.GetAsync("/api/metadata/v1/forms/Sales.Order"))
+            Assert.Equal(System.Net.HttpStatusCode.NotFound, none.StatusCode);
+        using (var none = await editor.GetAsync("/api/metadata/v1/forms/Sales.OrderDraft"))
+            Assert.Equal(System.Net.HttpStatusCode.NotFound, none.StatusCode);
+
+        /* Nothing of a password is in the form of an account. The key of a role never changes. */
+        Assert.Equal(["DisplayName", "Username", "Email"], (await ReadAsync(admin, "/api/metadata/v1/forms/Administration.User")).List("fields").Select(one => one.Text("name")));
+        Assert.Equal(["DisplayName", "Email", "Language"], (await ReadAsync(admin, "/api/metadata/v1/forms/Administration.Invitation")).List("fields").Select(one => one.Text("name")));
+        Assert.True(Is(Field(await ReadAsync(admin, "/api/metadata/v1/forms/Administration.Role"), "RoleKey"), "setOnce"));
     }
 
     [Fact]
@@ -344,10 +383,12 @@ public sealed class MetadataTests(AdminServer server)
     {
         var text = new StringBuilder("/* Made from the records in src/Lozema.AspNetCore/metadata by MetadataTests. Do not change it by hand. */\n");
         var web = new JsonSerializerOptions(JsonSerializerDefaults.Web) { RespectNullableAnnotations = true, NumberHandling = JsonNumberHandling.Strict, TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
+        /* A converter of our own says nothing about what it writes. */
+        var known = new JsonSchemaExporterOptions { TransformSchemaNode = (context, node) => context.TypeInfo.Type == typeof(ChoiceValue) ? new JsonObject { ["type"] = new JsonArray("string", "integer") } : node };
         foreach (var type in types)
         {
             text.Append("export interface ").Append(type.Name).Append(" {\n");
-            var schema = web.GetJsonSchemaAsNode(type);
+            var schema = web.GetJsonSchemaAsNode(type, known);
             /* A server may leave out what is empty. */
             var always = schema["required"]!.AsArray().Select(one => (string)one!).ToHashSet(StringComparer.Ordinal);
             foreach (var (name, one) in schema["properties"]!.AsObject())

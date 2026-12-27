@@ -1,3 +1,4 @@
+using Lozema.AspNetCore.Metadata;
 using System.Data;
 using Lozema.Admin.Host.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -38,7 +39,7 @@ public sealed class OrderMoneyEndpoint : ServiceEndpoint
 /// <summary>A refund in the list for finance. Only <see cref="OrderMoney"/> writes one.</summary>
 [ConnectionKey("Default"), Module("Sales"), TableName("OrderRefunds")]
 [DisplayText("طلبات الاسترداد"), InstanceName("طلب استرداد")]
-[ReadPermission(OrderPermissions.View), ModifyPermission("?")]
+[Described(ListOnly = true, ShowsNumber = true), ReadPermission(OrderPermissions.View), ModifyPermission("?")]
 public sealed class RefundRow : Row<RefundRow.RowFields>, IIdRow
 {
     private const string Order = "jOrder";

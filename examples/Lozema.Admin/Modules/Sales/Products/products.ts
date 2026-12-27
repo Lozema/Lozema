@@ -1,5 +1,7 @@
 import type { Tone } from '@lozema/react';
+import type { DescribedData } from '@lozema/react/metadata';
 import type { IconName } from '@lozema/core';
+import type { Names } from '../../Audit/entries.ts';
 import type { ViewsData } from '../../Shared/views.ts';
 
 export interface Product {
@@ -37,12 +39,14 @@ export interface Failure { ProductId: number; Code?: string; ArabicName?: string
 /** What a column of an imported file can fill. `Also` has the title in the other language. */
 export interface ImportColumn { Id: string; Title: string; Also: string[]; Required: boolean }
 /** ProductPageModel of the server. */
-export interface PageData { Statuses: Record<string, string>; StockStates: Record<string, string>; MayEdit: boolean; MayPrice: boolean; MaySeeCost: boolean; MayStock: boolean; MaySeeMovements: boolean; MayDelete: boolean; Views?: ViewsData; ImportFields?: ImportColumn[] }
+export interface PageData { List?: DescribedData; Tones: { Statuses: Record<string, Tone>; StockStates: Record<string, Tone> }; Statuses: Record<string, string>; StockStates: Record<string, string>; MayEdit: boolean; MayPrice: boolean; MaySeeCost: boolean; MayStock: boolean; MaySeeMovements: boolean; MayDelete: boolean; Views?: ViewsData; ImportFields?: ImportColumn[] }
+
+/** The same model for the page of one product. */
+export interface EditorData extends PageData { Form: DescribedData; ProductId?: number; History?: Names }
 
 export const CURRENCY = 'SAR';
-export const STATUS_LOOK: Record<string, { tone: Tone; icon: IconName }> = { active: { tone: 'success', icon: 'check' }, draft: { tone: 'info', icon: 'edit' }, stopped: { tone: 'neutral', icon: 'stop' } };
-/** Enough stock needs no mark. */
-export const STOCK_LOOK: Record<string, { tone: Tone; icon: IconName }> = { low: { tone: 'warning', icon: 'alert' }, out: { tone: 'danger', icon: 'info' } };
+/** Beside the tones, which C# gives with the names of the values. */
+export const ICONS: Record<string, IconName> = { active: 'check', draft: 'edit', stopped: 'stop', low: 'alert', out: 'info' };
 
 /** Without an English name the Arabic one is shown. */
 export const nameIn = (language: string, one: { ArabicName?: string | undefined; EnglishName?: string | undefined }): string => (language === 'en' ? one.EnglishName : undefined) ?? one.ArabicName ?? '';

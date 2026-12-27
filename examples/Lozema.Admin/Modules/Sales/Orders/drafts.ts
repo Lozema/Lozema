@@ -2,7 +2,6 @@ import { cents, openOf, type Order } from './orders.ts';
 
 /** One product of a draft. The price is the one that was agreed when it was added. */
 export interface DraftLine { ProductId: number; ArabicName: string; EnglishName?: string | undefined; Price: number; TaxRate: number; Available: number; Quantity: number | null }
-export interface DraftForm { CustomerName: string; CustomerEmail: string; CustomerLanguage: string; Payment: string | null; Lines: DraftLine[]; Discount: number | null; Shipping: number | null }
 type Sold = Pick<DraftLine, 'ProductId' | 'ArabicName' | 'EnglishName' | 'Price' | 'TaxRate' | 'Available'>;
 
 /** `amount * part / whole`, rounded to a full cent. As whole numbers, because the product can be larger than a number keeps exactly. */
@@ -25,8 +24,8 @@ export function draftSums(lines: readonly DraftLine[], discount: number | null =
 /** What was chosen, with the quantity and the price of those that were there before. */
 export const withChosen = (lines: readonly DraftLine[], chosen: readonly Sold[]): DraftLine[] =>
   chosen.map(({ ProductId, ArabicName, EnglishName, Price, TaxRate, Available }) => lines.find(line => line.ProductId === ProductId) ?? { ProductId, ArabicName, EnglishName, Price, TaxRate, Available, Quantity: 1 });
-/** A stored draft with what is known of its products now. A product that was deleted or cancelled is not in it, and one that stands there twice is one line. */
-export function draftOf(order: Order, products: readonly Sold[]): DraftForm {
+/** The products of a stored draft with what is known of its products now. A product that was deleted or cancelled is not in it, and one that stands there twice is one line. */
+export function linesOf(order: Pick<Order, 'Lines'>, products: readonly Sold[]): DraftLine[] {
   const lines: DraftLine[] = [];
   for (const line of order.Lines ?? []) {
     const Quantity = openOf(line);
@@ -36,8 +35,5 @@ export function draftOf(order: Order, products: readonly Sold[]): DraftForm {
     if (same) same.Quantity = (same.Quantity ?? 0) + Quantity;
     else if (product) lines.push({ ...withChosen([], [product])[0]!, Price: line.Price, Quantity });
   }
-  return {
-    CustomerName: order.CustomerName, CustomerEmail: order.CustomerEmail ?? '', CustomerLanguage: order.CustomerLanguage ?? 'ar', Payment: order.Payment, Lines: lines,
-    Discount: order.Discount || null, Shipping: order.Shipping || null,
-  };
+  return lines;
 }

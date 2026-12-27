@@ -1,12 +1,12 @@
-import { toCriteria, type FieldKind, type ListCriteria } from '@lozema/bridge/lists';
-import { fieldsOf, NOTHING, type Asked } from '../../Shared/conditions.ts';
-import { toAddress } from '../../Shared/days.ts';
+import type { ListCriteria } from '@lozema/bridge/lists';
+import type { DescribedData } from '@lozema/react/metadata';
+import { fieldsOf, NOTHING, toAddress, type Asked } from '../../Shared/conditions.ts';
 import { nameIn, type Category, type PageData } from './products.ts';
 
 /* What the list can be asked for. Apart, so that the page of one product does not load it. */
-const KINDS: Record<string, FieldKind> = { Code: 'text', ArabicName: 'text', EnglishName: 'text', CategoryId: 'key', Price: 'number', Available: 'number', Reserved: 'number', Stock: 'number', StockState: 'choice', Status: 'choice', LastChanged: 'moment' };
-export const productFields = (title: (field: string) => string, { Statuses, StockStates }: Pick<PageData, 'Statuses' | 'StockStates'>, categories: readonly Category[], language: string) =>
-  fieldsOf(KINDS, title, { Status: Statuses, StockState: StockStates, CategoryId: Object.fromEntries(categories.map(one => [one.CategoryId, nameIn(language, one)])) });
+const ASKED = ['Code', 'ArabicName', 'EnglishName', 'CategoryId', 'Price', 'Available', 'Reserved', 'Stock', 'StockState', 'Status', 'LastChanged'];
+export const productFields = (list: DescribedData, categories: readonly Category[], language: string, titles?: Record<string, string>) =>
+  fieldsOf(list, ASKED, { CategoryId: Object.fromEntries(categories.map(one => [one.CategoryId, nameIn(language, one)])) }, titles);
 /** Named by the key of the column, because a shared view is read in both languages. */
 export const GROUPS = ['CategoryId', 'Status', 'StockState'];
 
@@ -22,7 +22,7 @@ export function readFilters(address: string, { Statuses, StockStates }: Pick<Pag
 }
 export const writeFilters = ({ q, category, status, stock, marks, groups }: Filters): string => toAddress({ q, category, status, stock, marks, groups: groups.join(',') });
 
-export function toRequest({ asked, category, status, stock, marks }: Filters, zone: string): { ContainsText: string; EqualityFilter: Record<string, string | number>; Criteria?: ListCriteria } {
-  const criteria = toCriteria(asked.filters, KINDS, zone);
+export function toRequest({ asked, category, status, stock, marks }: Filters): { ContainsText: string; EqualityFilter: Record<string, string | number>; Criteria?: ListCriteria } {
+  const criteria = asked.criteria;
   return { ContainsText: asked.text, ...(criteria ? { Criteria: criteria } : {}), EqualityFilter: { ...(category ? { CategoryId: Number(category) } : {}), ...(status ? { Status: status } : {}), ...(stock ? { StockState: stock } : {}), ...(marks ? { Marks: marks } : {}) } };
 }

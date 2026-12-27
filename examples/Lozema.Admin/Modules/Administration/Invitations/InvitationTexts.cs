@@ -11,17 +11,6 @@ public static class InvitationTexts
     public static readonly LocalText InviteHelp = "يختار المدعو اسم المستخدم وكلمة المرور بنفسه. تصلح الدعوة 7 أيام ولمرة واحدة.";
     public static readonly LocalText Send = "إنشاء الدعوة";
     public static readonly LocalText AllStates = "كل الحالات";
-    public static readonly LocalText Pending = "بانتظار القبول";
-    public static readonly LocalText Expired = "انتهت مدتها";
-    public static readonly LocalText Accepted = "قُبلت";
-    public static readonly LocalText Withdrawn = "سُحبت";
-    public static readonly LocalText LetterWaiting = "في الانتظار";
-    public static readonly LocalText LetterSent = "أُرسلت";
-    public static readonly LocalText LetterFailed = "لم تُرسل";
-    public static readonly LocalText LetterCancelled = "أُلغيت";
-    public static readonly LocalText LetterExpired = "لم تُرسل في وقتها";
-    public static readonly LocalText Arabic = "العربية";
-    public static readonly LocalText English = "الإنجليزية";
     public static readonly LocalText Resend = "إعادة الإرسال برابط جديد";
     public static readonly LocalText ResendHelp = "عند إعادة الإرسال يتوقف الرابط السابق، وتبدأ مدة جديدة من 7 أيام.";
     public static readonly LocalText Withdraw = "سحب الدعوة";

@@ -1,17 +1,18 @@
+using Lozema.AspNetCore.Metadata;
 using Serenity.Extensions.Entities;
 
 namespace Lozema.Admin.Administration;
 
 [ConnectionKey("Default"), Module("Administration"), TableName("Roles")]
 [DisplayText("الأدوار"), InstanceName("دور")]
-[DataAuditLog, ReadPermission(AdministrationPermissions.Security), ModifyPermission(AdministrationPermissions.Security)]
+[Described, DataAuditLog, ReadPermission(AdministrationPermissions.Security), ModifyPermission(AdministrationPermissions.Security)]
 public sealed class RoleRow : LoggingRow<RoleRow.RowFields>, IIdRow, INameRow
 {
     [DisplayText("الرقم"), Identity, IdProperty]
     public int? RoleId { get => fields.RoleId[this]; set => fields.RoleId[this] = value; }
 
     /// <summary>Never changes, so rights stay right when a role gets another name.</summary>
-    [DisplayText("المفتاح"), Size(50), NotNull, Updatable(false)]
+    [DisplayText("المفتاح"), Size(50), NotNull, Updatable(false), WrittenIn("en"), Hint("لا يتغير بعد الحفظ، مثل sales-team.")]
     public string? RoleKey { get => fields.RoleKey[this]; set => fields.RoleKey[this] = value; }
 
     [DisplayText("اسم الدور"), Size(100), NotNull, QuickSearch, NameProperty]

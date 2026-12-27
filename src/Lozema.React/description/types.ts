@@ -19,11 +19,13 @@ export interface DescribedField {
   readOnly?: boolean;
   setOnce?: boolean;
   setLater?: boolean;
+  initial?: unknown;
   shortest?: number | null;
   longest?: number | null;
   shape?: 'email' | 'url' | null;
   pattern?: string | null;
   patternHint?: string | null;
+  placeholder?: string | null;
   least?: number | null;
   most?: number | null;
   decimals?: number | null;
@@ -40,7 +42,7 @@ export interface DescribedField {
   extensions?: Record<string, unknown> | null;
 }
 export interface DescribedChoice {
-  value: number;
+  value: string | number;
   text: string;
   tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger' | null;
 }

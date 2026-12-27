@@ -18,7 +18,7 @@ export const shownAs = ({ kind, decimals, currency }: DescribedField, value: unk
   if (chosen) return chosen.text;
   if (typeof value === 'number' && currency) return formatMoney(value, currency, reader);
   if (typeof value === 'number' && kind === 'number') return formatNumber(value, reader, { minimumFractionDigits: decimals ?? 0, maximumFractionDigits: decimals ?? 20 });
-  if (typeof value === 'boolean' && kind === 'yesNo') return yesNo[reader.language][value ? 0 : 1];
+  if (typeof value !== 'string' && kind === 'yesNo') return yesNo[reader.language][value ? 0 : 1];
   if (typeof value === 'string' && value && kind === 'date') return formatDate(value, reader);
   if (typeof value === 'string' && value && kind === 'moment') return formatDateTime(value, reader);
   return typeof value === 'object' ? '' : String(value);

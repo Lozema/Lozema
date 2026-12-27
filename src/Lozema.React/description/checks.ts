@@ -1,7 +1,7 @@
 import type { DescribedData, DescribedField } from './types';
 
 /** Why a value cannot be saved. `FormChecks` on the server finds the same. */
-export type FormProblemKind = 'missing' | 'tooShort' | 'tooLong' | 'notNumber' | 'tooSmall' | 'tooLarge' | 'tooManyDecimals' | 'notDate' | 'notEmail' | 'notUrl' | 'notPattern';
+export type FormProblemKind = 'missing' | 'tooShort' | 'tooLong' | 'notNumber' | 'tooSmall' | 'tooLarge' | 'tooManyDecimals' | 'notDate' | 'notEmail' | 'notUrl' | 'notPattern' | 'notChoice';
 export interface FormProblem {
   name: string;
   kind: FormProblemKind;
@@ -20,7 +20,7 @@ const URL_OF_PAGE = /^https?:\/\/[^\s/?#]+([/?#]\S*)?$/i;
 /** Whether this person may give the field a value, as `DescribedField.MayChange` says it on the server. */
 export const mayChange = ({ readOnly, setOnce, setLater }: DescribedField, isNew: boolean): boolean => (isNew ? !setLater && (!readOnly || setOnce === true) : !readOnly);
 
-const look = ({ kind, required, shortest, longest, shape, pattern, least, most, decimals }: DescribedField, value: unknown): [FormProblemKind, number?] | null => {
+const look = ({ kind, required, shortest, longest, shape, pattern, least, most, decimals, choices }: DescribedField, value: unknown): [FormProblemKind, number?] | null => {
   if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) return required ? ['missing'] : null;
   const isText = typeof value === 'string';
   if (kind === 'number') {
@@ -31,6 +31,7 @@ const look = ({ kind, required, shortest, longest, shape, pattern, least, most, 
   }
   if (kind === 'date') return isText && isDay(value) ? null : ['notDate'];
   if (kind === 'moment') return isText && isMoment(value) ? null : ['notDate'];
+  if (kind === 'choice' && choices) return choices.some(one => String(one.value) === String(value)) ? null : ['notChoice'];
   if (!isText) return null;
   if (typeof shortest === 'number' && value.length < shortest) return ['tooShort', shortest];
   if (typeof longest === 'number' && value.length > longest) return ['tooLong', longest];

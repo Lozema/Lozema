@@ -45,6 +45,9 @@ public enum FormProblemKind
 
     /// <summary>It does not fit <see cref="DescribedField.Pattern"/>.</summary>
     [JsonStringEnumMemberName("notPattern")] NotPattern,
+
+    /// <summary>It is none of <see cref="DescribedField.Choices"/>.</summary>
+    [JsonStringEnumMemberName("notChoice")] NotChoice,
 }
 
 /// <summary>One field that cannot be saved as it is.</summary>
@@ -81,6 +84,7 @@ public static partial class FormChecks
             FieldKind.Number => LookAtNumber(field, kind == JsonValueKind.Number && decimal.TryParse(value!.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : null),
             FieldKind.Date => text is not null && DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ? null : new(field.Name, FormProblemKind.NotDate),
             FieldKind.Moment => text is not null && text.Contains('T', StringComparison.Ordinal) && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ? null : new(field.Name, FormProblemKind.NotDate),
+            FieldKind.Choice when field.Choices is { } choices => choices.Any(one => one.Value.ToString() == (text ?? value!.ToJsonString())) ? null : new(field.Name, FormProblemKind.NotChoice),
             _ => text is not null ? LookAtText(field, text) : null,
         };
     }

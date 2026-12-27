@@ -23,8 +23,8 @@ const RECORD = 'order';
 const page = pageData<PageData>();
 const { Statuses: statuses } = page;
 const title = (field: string) => say(`Db.Sales.Order.${field}`);
-const fields = orderFields(title, page);
-const conditions = conditionFields(title, page);
+const fields = orderFields(page.List!);
+const conditions = conditionFields(page.List!);
 /** What this person may see of an order. A shared view can hold more. */
 const known = { columns: fields.map(field => field.id), fields: conditions };
 const groupColumns = GROUPS.map(id => ({ id, title: title(id) }));
@@ -131,7 +131,7 @@ function OrderFilters() {
         {isWide ? <ListGroups columns={groupColumns} value={filters.groups} onChange={groups => change({ groups })} /> : null}
       </div>
       <Suspense fallback={<Waiting />}>
-        <OrderFilterSet page={page} value={filters} onChange={change} shown={above.shown} onShown={showFilters} search={filters.q} query={<ListQuery fields={fields} value={filters.q} hint={say('Site.Orders.SearchHint')} onChange={change} />}
+        <OrderFilterSet fields={conditions} value={filters} onChange={change} shown={above.shown} onShown={showFilters} search={filters.q} query={<ListQuery fields={fields} value={filters.q} hint={say('Site.Orders.SearchHint')} onChange={change} />}
           tools={<>{isWide ? null : views}<ListLook grid={grid} title="OrderId" isHidden={open !== null && hasRoom} /><ExportMenu service="Sales/Order/Export" request={() => grid.exportRequest()} grid={grid} /></>} />
       </Suspense>
       {open === null ? null : createPortal(

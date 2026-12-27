@@ -1,20 +1,15 @@
 /* What the list of orders asks for, and its address. Apart from `orders.ts`, so that the page of one order does not load it. */
-import { allOf, toCriteria, type FieldKind, type ListCriteria } from '@lozema/bridge/lists';
+import { allOf, type ListCriteria } from '@lozema/bridge/lists';
 import type { FilterCondition, FilterField } from '@lozema/react/conditions';
 import type { DateRule } from '@lozema/react/dynamic-dates';
-import { fieldsOf, NOTHING, type Asked } from '../../Shared/conditions.ts';
-import { toAddress } from '../../Shared/days.ts';
-import type { PageData } from './orders.ts';
+import type { DescribedData } from '@lozema/react/metadata';
+import { fieldsOf, NOTHING, toAddress, type Asked } from '../../Shared/conditions.ts';
 
-const KINDS: Record<string, FieldKind> = { OrderId: 'number', CustomerName: 'text', OrderDate: 'moment', Status: 'choice', Payment: 'choice', LineCount: 'number', Total: 'number' };
-export const orderFields = (title: (field: string) => string, { Statuses, Payments }: Pick<PageData, 'Statuses' | 'Payments'>) => fieldsOf(KINDS, title, { Status: Statuses, Payment: Payments });
+const ASKED = ['OrderId', 'CustomerName', 'OrderDate', 'Status', 'Payment', 'LineCount', 'Total'];
+export const orderFields = (list: DescribedData) => fieldsOf(list, ASKED);
 /** What a person can include or leave out by. The server checks every name again. */
-export const conditionFields = (title: (field: string) => string, { Payments }: Pick<PageData, 'Payments'>): FilterField[] => [
-  { name: 'Payment', text: title('Payment'), type: 'choice', items: Object.entries(Payments).map(([value, text]) => ({ value, text })) },
-  { name: 'CustomerName', text: title('CustomerName'), type: 'text' },
-  { name: 'Total', text: title('Total'), type: 'number' },
-  { name: 'LineCount', text: title('LineCount'), type: 'number' },
-];
+export const conditionFields = (list: DescribedData): FilterField[] =>
+  fieldsOf(list, ['Payment', 'CustomerName', 'Total', 'LineCount']).map(({ id: name, title: text, kind: type, options: items }) => ({ name, text, type, items }));
 
 /** The filters that stand above the list until a person chooses others. */
 export const USUAL_FILTERS: readonly string[] = ['period', 'Payment'];
@@ -57,7 +52,7 @@ export function tidied(address: string, statuses: readonly string[]): string {
   return `?${tidy}`;
 }
 
-export function toRequest({ asked, status, criteria: more }: Filters, zone: string): { ContainsText: string; EqualityFilter: Record<string, string>; Criteria?: ListCriteria } {
-  const criteria = allOf([more?.(), toCriteria(asked.filters, KINDS, zone)]);
+export function toRequest({ asked, status, criteria: more }: Filters): { ContainsText: string; EqualityFilter: Record<string, string>; Criteria?: ListCriteria } {
+  const criteria = allOf([more?.(), asked.criteria]);
   return { ContainsText: asked.text, EqualityFilter: status ? { Status: status } : {}, ...(criteria ? { Criteria: criteria } : {}) };
 }

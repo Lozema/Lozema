@@ -6,8 +6,8 @@ import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity
 import { lazy, Suspense, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Entry } from '../Audit/entries.ts';
-import { TONES, type Order } from '../Sales/Orders/orders.ts';
-import { CURRENCY, nameIn, STOCK_LOOK, type Product } from '../Sales/Products/products.ts';
+import type { Order } from '../Sales/Orders/orders.ts';
+import { CURRENCY, ICONS, nameIn, type Product } from '../Sales/Products/products.ts';
 import { PageActions } from '../Shared/PageActions.tsx';
 import { inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
 import { usePart as useAsked, type Part } from '../Shared/usePart.ts';
@@ -100,7 +100,7 @@ function LatestOrders() {
         <ul className="host-rows">{Entities.map(order => (
           <li key={order.OrderId}>
             <span><a href={`orders/${order.OrderId}`}><bdi className="lz-num">{order.OrderId}</bdi> · <bdi>{order.CustomerName}</bdi></a><small><span className="lz-num lz-ltr">{momentText(order.OrderDate)}</span></small></span>
-            <Badge tone={TONES[order.Status]}>{page.OrderStatuses[order.Status] ?? order.Status}</Badge>
+            <Badge tone={page.Tones.OrderStatuses[order.Status]}>{page.OrderStatuses[order.Status] ?? order.Status}</Badge>
             <span className="lz-num">{money(order.Total)}</span>
           </li>
         ))}</ul>
@@ -167,7 +167,7 @@ function Restock() {
             <li key={product.ProductId}>
               {/* Without a limit there is nothing to measure against. */}
               <span>{product.LowStockLimit ? <Meter label={nameIn(reader.language, product)} value={product.Available} max={product.LowStockLimit} /> : <bdi>{nameIn(reader.language, product)}</bdi>}<small><span className="lz-num lz-ltr">{product.Code}</span></small></span>
-              <Badge {...STOCK_LOOK[product.StockState]}>{page.StockStates[product.StockState]}</Badge>
+              <Badge tone={page.Tones.StockStates[product.StockState]} icon={ICONS[product.StockState]}>{page.StockStates[product.StockState]}</Badge>
             </li>
           ))}</ul>
         </>

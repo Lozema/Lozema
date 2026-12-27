@@ -13,8 +13,8 @@ export const text = (key: string) => say(`Site.OrderAnalysis.${key}`);
 export const title = (field: string) => say(`Db.Sales.Order.${field}`);
 export const count = (value: number) => formatNumber(value, reader);
 export const money = (amount: number) => formatMoney(amount, CURRENCY, reader);
-export const fields = orderFields(title, page);
-export const conditions = conditionFields(title, page);
+export const fields = orderFields(page.List!);
+export const conditions = conditionFields(page.List!);
 
 /* The same width as in the filters. A phone that is turned can become wide. */
 export const wide = matchMedia('(min-width: 768px)');

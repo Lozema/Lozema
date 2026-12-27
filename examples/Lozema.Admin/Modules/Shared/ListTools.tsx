@@ -1,16 +1,19 @@
 /** @jsxImportSource react */
-import { ColumnFilter, GroupingBar, writeQuery, type GridField } from '@lozema/react/grid-tools';
+import { ColumnFilter, GroupingBar, QueryBar, writeQuery } from '@lozema/react/grid-tools';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { createPortal } from 'react-dom';
-import type { Asked } from './conditions.ts';
+import type { Asked, ListField } from './conditions.ts';
 import ViewsMenu from './ViewsMenu.tsx';
-import { readTyped, toStored } from './words.ts';
+import { readTyped, toStored, withCriteria } from './words.ts';
 
 /* The controls above a list that take conditions. A page loads them beside the list, so that the list does not wait. */
-export { QueryBar } from '@lozema/react/grid-tools';
 export { readTyped } from './words.ts';
 
-export function ListViews({ fields, shown, tidy, ...more }: { fields: readonly GridField[] } & ComponentProps<typeof ViewsMenu>) {
+/** The search field of a list. */
+export const Query = ({ fields, value, hint, onChange }: { fields: readonly ListField[]; value: string; hint: string; onChange: (part: { q: string; asked: Asked }) => void }) =>
+  <QueryBar fields={fields} value={value} placeholder={hint} onChange={(q, query) => onChange({ q, asked: withCriteria(query, fields) })} />;
+
+export function ListViews({ fields, shown, tidy, ...more }: { fields: readonly ListField[] } & ComponentProps<typeof ViewsMenu>) {
   return <ViewsMenu shown={{ ...shown, address: toStored(shown.address, fields) }} tidy={address => toStored(tidy(address), fields)} {...more} />;
 }
 
@@ -22,7 +25,7 @@ export function ListGroups({ columns, value, onChange }: { columns: readonly { i
 const OWN = ['click', 'mousedown', 'touchstart', 'keydown'];
 export interface ColumnFiltersProps {
   grid: { hearHeaders: (tell: (condition: string, header: HTMLElement) => void) => () => void };
-  fields: readonly GridField[];
+  fields: readonly ListField[];
   asked: Asked;
   onChange: (part: { q: string; asked: Asked }) => void;
 }

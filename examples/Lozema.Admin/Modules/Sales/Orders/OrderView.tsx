@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { formatNumber } from '@lozema/core';
-import { Badge, Button, Callout, ConfirmDialog, RecordPanel, showToast, type Tone } from '@lozema/react';
+import { Badge, Button, Callout, ConfirmDialog, RecordPanel, showToast } from '@lozema/react';
 import { StatusTracker } from '@lozema/react/content';
 import { resolveUrl, stringFormat, type ServiceResponse } from '@serenity-is/corelib';
 import { lazy, Suspense, useEffect, useEffectEvent, useState, type ReactNode } from 'react';
@@ -9,7 +9,7 @@ import { BackFacts, moneyText as money } from './MoneyFacts.tsx';
 import { OrderMoney } from './OrderMoney.tsx';
 import type { Answer } from './PartsDialog.tsx';
 import type { MoneyBack } from './money.ts';
-import { cancellable, isShort, lineTotal, productName, reservedIn, returnable, shipsFrom, stepBefore, STEPS, TONES, type Order, type OrderLine, type OrderState, type PageData, type Part, type Return, type Shipment, type Warehouse } from './orders.ts';
+import { cancellable, isShort, lineTotal, productName, reservedIn, returnable, shipsFrom, stepBefore, STEPS, type Order, type OrderLine, type OrderState, type PageData, type Part, type Return, type Shipment, type Warehouse } from './orders.ts';
 import { readOrder, takeStep } from './steps.ts';
 
 const PartsDialog = lazy(() => import('./PartsDialog.tsx'));
@@ -18,7 +18,6 @@ const text = (key: string) => say(`Site.Orders.${key}`);
 const number = (value: number) => <span className="lz-num">{formatNumber(value, reader)}</span>;
 const time = (moment: string) => <span className="lz-num lz-ltr">{momentText(moment)}</span>;
 const warehouseName = (one: Warehouse) => (reader.language === 'en' ? one.EnglishName : null) ?? one.ArabicName;
-const RETURN_TONES: Record<string, Tone> = { expected: 'info', received: 'warning', inspected: 'warning', approved: 'success', refused: 'neutral' };
 /** Columns that say something only when a line has some of it. */
 const PARTS = ['Reserved', 'Shipped', 'Cancelled', 'Returned'] as const satisfies readonly (keyof OrderLine)[];
 
@@ -117,7 +116,7 @@ export function OrderView({ initial, beside }: { initial: OrderState; beside?: B
     ].filter(Boolean);
     return (
       <li key={one.ReturnId}>
-        <h3>{stringFormat(text('Return'), one.ReturnId)} <Badge tone={RETURN_TONES[one.Status]}>{page.ReturnStatuses[one.Status] ?? one.Status}</Badge></h3>
+        <h3>{stringFormat(text('Return'), one.ReturnId)} <Badge tone={page.Tones.ReturnStatuses[one.Status]}>{page.ReturnStatuses[one.Status] ?? one.Status}</Badge></h3>
         <p><bdi>{placeOf(one.WarehouseId)}</bdi> · {time(one.InsertDate)}{one.DecidedBy ? <> · <bdi>{one.DecidedBy}</bdi></> : null}</p>
         {one.Reason ? <p>{text('Reason')}: <bdi>{one.Reason}</bdi></p> : null}
         {goods(one.Lines, one.Status === 'inspected' || one.Status === 'approved', one.Status === 'approved')}
@@ -189,7 +188,7 @@ export function OrderView({ initial, beside }: { initial: OrderState; beside?: B
   if (beside) {
     const { onClose, onPrevious, onNext } = beside;
     return (
-      <RecordPanel level={2} title={`${text('Order')} ${order.OrderId}`} status={<Badge tone={TONES[order.Status]}>{page.Statuses[order.Status] ?? order.Status}</Badge>} onClose={onClose} onPrevious={onPrevious} onNext={onNext}>
+      <RecordPanel level={2} title={`${text('Order')} ${order.OrderId}`} status={<Badge tone={page.Tones.Statuses[order.Status]}>{page.Statuses[order.Status] ?? order.Status}</Badge>} onClose={onClose} onPrevious={onPrevious} onNext={onNext}>
         <div className="host-beside-parts">
           <div className="host-record-head"><p>{who} · <a href={resolveUrl(`~/orders/${order.OrderId}`)}>{text('OpenPage')}</a></p>{actions}</div>
           {content}

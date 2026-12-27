@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Text.Json;
 using Lozema.Admin.Host.Identity;
 using Lozema.AspNetCore.Culture;
+using Lozema.AspNetCore.Metadata;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -8,13 +10,16 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Lozema.Admin.Administration;
 
+/// <summary>The columns of the list and the fields of a new invitation, as C# defines them.</summary>
+public sealed record InvitationsPageModel(JsonElement? List, JsonElement? Form);
+
 /// <summary>The list for administrators, and the page that the link of an invitation opens for a visitor.</summary>
-public sealed class InvitationPages(InvitationService invitations, IUserClaimCreator claims, ITextLocalizer texts) : Controller
+public sealed class InvitationPages(InvitationService invitations, IUserClaimCreator claims, MetadataEngine metadata, ITextLocalizer texts) : Controller
 {
     private const string Folder = "~/Modules/Administration/Invitations/";
 
     [HttpGet("~/invitations"), PageAuthorize(AdministrationPermissions.Security)]
-    public IActionResult Index() => View(Folder + "InvitationsPage.cshtml");
+    public IActionResult Index() => View(Folder + "InvitationsPage.cshtml", new InvitationsPageModel(metadata.List("Administration.Invitation").ForPage(), metadata.Form("Administration.Invitation").ForPage()));
 
     /// <param name="seen">Set once the language of the invitation was tried, so that a browser without cookies does not go round in circles.</param>
     [HttpGet("~" + InvitationService.Page), AllowAnonymous, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]

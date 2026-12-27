@@ -55,7 +55,6 @@ public static class PeopleTexts
     public static readonly LocalText Refused = "ممنوعة";
     public static readonly LocalText Rights = "الصلاحيات";
     public static readonly LocalText AllRights = "لهذا الدور كل الصلاحيات، ولا يمكن تغييرها.";
-    public static readonly LocalText KeyHint = "لا يتغير بعد الحفظ، مثل sales-team.";
     public static readonly LocalText Save = "حفظ";
     public static readonly LocalText Saved = "حُفظت التغييرات.";
     public static readonly LocalText DeleteRole = "حذف الدور";
@@ -93,10 +92,7 @@ public static class PeopleTexts
     public static readonly LocalText IsTurnedOff = "عُطّل حساب {0}.";
     public static readonly LocalText IsTurnedOn = "فُعّل حساب {0}.";
     public static readonly LocalText Actions = "إجراءات";
-    public static readonly LocalText NameNeeded = "أدخل الاسم.";
-    public static readonly LocalText UsernameNeeded = "أدخل اسم المستخدم.";
     public static readonly LocalText PasswordNeeded = "أدخل كلمة مرور أولى.";
-    public static readonly LocalText KeyNeeded = "أدخل المفتاح.";
     public static readonly LocalText AskPassword = "تأكيد كلمة المرور";
     public static readonly LocalText AskPasswordHelp = "أدخل كلمة مرورك مرة أخرى قبل تغيير المستخدمين أو الأدوار أو الصلاحيات.";
     public static readonly LocalText Password = "كلمة المرور";
