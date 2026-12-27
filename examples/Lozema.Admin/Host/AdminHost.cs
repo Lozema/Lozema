@@ -13,6 +13,7 @@ using Lozema.Admin.Host.Services;
 using Lozema.Admin.Inventory;
 using Lozema.Admin.Jobs;
 using Lozema.Admin.Marks;
+using Lozema.Admin.Reports;
 using Lozema.Admin.Sales;
 using Lozema.Admin.Settings;
 using Lozema.Admin.Tasks;
@@ -161,6 +162,7 @@ public static class AdminHost
         services.AddSingleton<ICustomerChannel, CustomerEmail>();
         services.AddSingleton<CustomerNotices>();
         services.AddSingleton<OrderAccess>();
+        services.AddSingleton<ReportExplorer>();
         services.AddTransient<OrderFlow>();
         services.AddTransient<OrderDrafts>();
         services.AddSingleton<OrderMoney>();

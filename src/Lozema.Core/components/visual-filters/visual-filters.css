@@ -1,0 +1,53 @@
+/* Filters as small charts, in lozema-visual-filters.css. The bar is in filters.css and filter-set.css, the charts in charts.css and advanced-data.css. */
+.lz-visual-on .lz-filters {
+  align-items: flex-start;
+}
+.lz-visual-on .lz-filters > .lz-field:has(.lz-filter-chart) {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+}
+/* The search has a line of its own, and the charts stand beside each other below it. */
+.lz-visual-on .lz-filters > :is(.lz-find, .lz-query) {
+  flex-basis: 100%;
+}
+/* As high while it waits as with its values, so that the list below does not jump. */
+.lz-filter-chart {
+  display: grid;
+  align-content: start;
+  gap: var(--lozema-space-1);
+  min-block-size: 11rem;
+  padding: var(--lozema-space-3);
+  border: var(--lozema-line) var(--lozema-border-subtle);
+  border-radius: var(--lozema-radius-sm);
+}
+.lz-filter-chart > div > .lz-muted {
+  display: block;
+  margin-block-end: var(--lozema-space-1);
+  font-size: var(--lozema-caption-size);
+}
+.lz-filter-chart > p {
+  margin: 0;
+}
+.lz-filter-chart > .lz-btn {
+  justify-self: start;
+}
+/* A small ring, with its parts beside it. */
+.lz-filter-chart .lz-ring > svg {
+  inline-size: 6rem;
+  block-size: 6rem;
+}
+.lz-filter-chart .lz-parts {
+  flex-basis: 8rem;
+}
+/* The ring shows the shares. Their numbers would leave the names no room. */
+.lz-filter-chart .lz-parts > li > .lz-muted {
+  display: none;
+}
+/* The values before are still there, and the new ones on their way. */
+.lz-filter-chart > [aria-busy] > .lz-chart-choice {
+  opacity: 0.6;
+}
+/* The list below has all the numbers, and the bar no room for tables. */
+.lz-filter-chart :is(.lz-chart-data, .lz-chart-time) {
+  display: none;
+}

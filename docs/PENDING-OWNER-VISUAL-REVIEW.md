@@ -462,6 +462,16 @@ The owner reviews the whole application once, after the implementation (decided 
 - **Other way:** a quick view that opens by pressing the link itself, or the search of the history behind a button.
 - **Task:** CX-20 to CX-26
 
+### 58. Charts that filter, and charts that people put together
+
+![Arabic](review/58-roadmap-components-ar.png) ![English](review/58-roadmap-components-en.png)
+
+- **Where:** after the next publishing, the pages `ChartChoice`, `VisualFilterBar`, `AnalysisPattern` and `ChartExplorer` of the library, https://staging.lozema.com/orders/analysis and https://staging.lozema.com/reports?report=Explore
+- **Question:** do they look as if they had always belonged to the library?
+- **Built meanwhile:** only existing tokens. A chosen value has a frame and a tick, and the others step back. A small ring in a filter shows counts and leaves the percentages out, so that the names have room. On a phone the filters are fields and not charts. The chart explorer says below the chart which kinds it does not offer, and why.
+- **Other way:** the reasons behind a button, or the percentages in place of the counts.
+- **Task:** CX-30 to CX-33
+
 ## Decided
 
 No entry yet.

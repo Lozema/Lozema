@@ -408,8 +408,8 @@
   - The horizontal one starts at the right in Arabic
   - 10,000 entries, loaded in parts, scroll without a stop
   - On a phone the horizontal one becomes vertical
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/timeline.test.ts`: groups, one question for each search, a query kept in the address, steps from side to side in both directions, a phone, 10,000 entries
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/timeline.test.ts`: groups, one question for each search, a query kept in the address, steps from side to side in both directions, a phone, 10,000 entries
 
 <a id="cx-21"></a>
 
@@ -429,8 +429,8 @@
   - A related record opens in the same place, with a way back
   - Actions that the person may not use are absent, and the server checks again
   - A failed load can be tried again
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/quick-view.test.ts`: every way in and out, related records and the way back, a refused and a lost action, a phone. It stands in a file of its own, so that pages with `HoverCard` do not grow
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/quick-view.test.ts`: every way in and out, related records and the way back, a refused and a lost action, a phone. It stands in a file of its own, so that pages with `HoverCard` do not grow
 
 <a id="cx-22"></a>
 
@@ -450,8 +450,8 @@
   - A chosen token stays a token when the theme changes
   - The theme editor uses it, and its files stay as they are
   - ColorInput without `picker` loads nothing new
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/color-picker.test.ts`: the three notations typed and pasted, everything with the keyboard, contrast, a color of the theme that stays one, and that `ColorInput` without `picker` loads nothing
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/color-picker.test.ts`: the three notations typed and pasted, everything with the keyboard, contrast, a color of the theme that stays one, and that `ColorInput` without `picker` loads nothing
 
 <a id="cx-23"></a>
 
@@ -469,8 +469,8 @@
   - Typing hides groups without a hit
   - Items without a group look as before
   - The main script stays below its limit
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once
 
 <a id="cx-24"></a>
 
@@ -488,8 +488,8 @@
   - A special day says its name
   - The week follows the first day of the settings
   - Old uses look the same
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now
 
 <a id="cx-25"></a>
 
@@ -506,8 +506,8 @@
   - EGP, KWD and JPY stand with their points in one line, in both directions
   - Copying gives the plain amount
   - Totals of different currencies are never added
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/money.test.ts`: the points of EGP, KWD and JPY at the same place in both directions, in a table and in the data grid, copying, and one sum for each currency
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/money.test.ts`: the points of EGP, KWD and JPY at the same place in both directions, in a table and in the data grid, copying, and one sum for each currency
 
 <a id="cx-26"></a>
 
@@ -524,8 +524,8 @@
   - The carousel shows one to four items by width and never moves by itself
   - The dialog says how far the step is and can be cancelled when the page allows it
   - The badge is a button and says so
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/page-parts.test.ts`: one to four items by width, no movement by itself, both directions, progress and cancel, the badge as a button
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/browser/page-parts.test.ts`: one to four items by width, no movement by itself, both directions, progress and cancel, the badge as a button
 
 <a id="cx-27"></a>
 
@@ -542,8 +542,8 @@
   - The example module uses at least five of the new parts from the kit
   - No public name was removed or changed its meaning
   - The owner has one page with pictures and the open questions
-- **State:** Built, not merged
-- **Evidence:** `tests/app/modules.test.ts` and `tests/modules/kit.mjs`: the example module takes the new parts from the kit; `tests/app/product-page.test.ts`: the record page with the new parts, in both layouts; Entry 57 of `docs/PENDING-OWNER-VISUAL-REVIEW.md`: pictures and open questions
+- **State:** Merged into develop
+- **Evidence:** [pull request 392](https://github.com/Lozema/Lozema/pull/392); `tests/app/modules.test.ts` and `tests/modules/kit.mjs`: the example module takes the new parts from the kit; `tests/app/product-page.test.ts`: the record page with the new parts, in both layouts; Entry 57 of `docs/PENDING-OWNER-VISUAL-REVIEW.md`: pictures and open questions
 
 ## 1.2 Advanced analytics
 
@@ -556,15 +556,15 @@
 - **Solution:** One pair `chosen` and `onChosen` for all charts, and a helper that turns it into conditions of CX-02.
 - **Release:** 1.2. **Priority:** P1
 - **Depends on:** [CX-18](IMPLEMENTATION-TASKS.md#cx-18), [CX-04](IMPLEMENTATION-TASKS.md#cx-04)
-- **Where:** `src/Lozema.React/charts/Chart.tsx`, `src/Lozema.React/advanced-data/wholes.tsx`
+- **Where:** `src/Lozema.React/chart-choice/ChartChoice.tsx`, `src/Lozema.React/chart-choice/chosenFilter.ts`, `src/Lozema.React/charts/Chart.tsx`, `src/Lozema.React/advanced-data/wholes.tsx`
 - **Elements:** Interactive Chart
 - **Accepted when:**
   - Choosing works by press, touch and keyboard
   - What is chosen shows without color
   - The donut has it too
   - A chosen value stays when new data comes
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server
 
 <a id="cx-31"></a>
 
@@ -575,14 +575,14 @@
 - **Solution:** Small bar, line and donut charts that write into the same filters as FilterSet, with a switch between both.
 - **Release:** 1.2. **Priority:** P2
 - **Depends on:** [CX-30](IMPLEMENTATION-TASKS.md#cx-30)
-- **Where:** `src/Lozema.React/filters/FilterBar.tsx`
+- **Where:** `src/Lozema.React/visual-filters/VisualFilterBar.tsx`, `src/Lozema.React/visual-filters/FilterChart.tsx`, `src/Lozema.React/filter-set/FilterSet.tsx`
 - **Elements:** Visual Filter Bar
 - **Accepted when:**
   - Switching keeps every filter
   - The number of requests for one change is one for each chart at most
   - On phones the plain filters show
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure; `src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition
 
 <a id="cx-32"></a>
 
@@ -593,13 +593,13 @@
 - **Solution:** A page pattern: one filter for all parts, charts that filter each other, and a list below.
 - **Release:** 1.2. **Priority:** P2
 - **Depends on:** [CX-30](IMPLEMENTATION-TASKS.md#cx-30)
-- **Where:** `examples/Lozema.Admin/Modules/Dashboard/BoardEditor.tsx`, `docs/library/site/groups/patterns`
+- **Where:** `examples/Lozema.Admin/Modules/Sales/Orders/OrderAnalysisPage.tsx`, `examples/Lozema.Admin/Modules/Sales/Orders/OrderAnalysis.cs`, `docs/library/site/groups/patterns/AnalysisPage.tsx`
 - **Accepted when:**
   - Every figure leads to the records it counts, with the same number
   - A slow part does not hold the others
   - The state is in the address
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application; `tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library; `tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted
 
 <a id="cx-33"></a>
 
@@ -610,13 +610,13 @@
 - **Solution:** A panel that offers only the kinds that fit the chosen data, kept in SavedViews.
 - **Release:** 1.2. **Priority:** P3
 - **Depends on:** [CX-18](IMPLEMENTATION-TASKS.md#cx-18)
-- **Where:** `src/Lozema.React/pivot-table/PivotTable.tsx`
+- **Where:** `src/Lozema.React/chart-explorer/Explorer.tsx`, `src/Lozema.React/chart-explorer/kinds.ts`, `examples/Lozema.Admin/Modules/Reports/ReportExplorer.cs`
 - **Accepted when:**
   - A kind that would mislead is not offered, and the reason is shown
   - A saved exploration opens the same
   - The server decides which measures a person may see
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `src/Lozema.React/chart-explorer/kinds.test.ts` and `tests/browser/chart-explorer.test.ts`: only suitable kinds are offered, and the others say why; `tests/app/reports.test.ts`: the numbers are those of the database and a saved chart opens the same, on the real application; `tests/dotnet/Lozema.Admin.Tests/ReportExplorerTests.cs`: the page is offered only the measures of the reader, and the server refuses the others
 
 ## 1.3 Planning and resources
 

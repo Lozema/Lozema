@@ -47,6 +47,9 @@ import * as Colors from '@lozema/react/color-picker';
 import * as Cal from '@lozema/react/work-calendar';
 import * as Money from '@lozema/react/money';
 import * as Parts from '@lozema/react/page-parts';
+import * as Choice from '@lozema/react/chart-choice';
+import * as Visual from '@lozema/react/visual-filters';
+import * as Explorer from '@lozema/react/chart-explorer';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1674,6 +1677,48 @@ export const MoneyInTable: Sample = ({ t }) => {
   );
 };
 
+/* ---------- choosing in charts ---------- */
+export const ChoiceMade: Sample = ({ t }) => {
+  const names = [t('يوليو', 'July'), t('أغسطس', 'August'), t('سبتمبر', 'September'), t('أكتوبر', 'October'), t('نوفمبر', 'November'), t('ديسمبر', 'December')];
+  const [chosen, setChosen] = useState<readonly string[]>([names[2]!, names[4]!]);
+  return (
+    <Choice.ChartChoice label={t('الأشهر', 'Months')} chosen={chosen} onChosen={setChosen}>
+      <Charts.ColumnChart title={t('الطلبات في كل شهر', 'Orders by month')} summary={t('نوفمبر أعلى الأشهر.', 'November is the highest month.')} axis={t('الشهر', 'Month')} categories={names} series={[{ id: 'web', name: t('المتجر', 'Shop'), values: [62, 58, 71, 80, 96, 74] }, { id: 'phone', name: t('الهاتف', 'Phone'), values: [31, 35, 30, 28, 33, 21] }]} />
+    </Choice.ChartChoice>
+  );
+};
+
+export const ChoiceParts: Sample = ({ t }) => {
+  const [chosen, setChosen] = useState<readonly string[]>(['card']);
+  const parts = [{ id: 'card', name: t('بطاقة', 'Card'), value: 482 }, { id: 'bank', name: t('تحويل', 'Bank transfer'), value: 203 }, { id: 'cash', name: t('عند الاستلام', 'On delivery'), value: 117 }];
+  return (
+    <Choice.ChartChoice single label={t('طريقة الدفع', 'Way of payment')} chosen={chosen} onChosen={setChosen} nameOf={id => parts.find(one => one.id === id)!.name}>
+      <Figures.DonutChart label={t('الطلبات حسب طريقة الدفع', 'Orders by way of payment')} parts={parts} />
+      <Figures.ShareBar label={t('المبالغ حسب طريقة الدفع', 'Amounts by way of payment')} parts={parts.map(one => ({ ...one, value: one.value * (one.id === 'bank' ? 900 : 180) }))} />
+    </Choice.ChartChoice>
+  );
+};
+
+export const ChoiceRows: Sample = ({ t }) => {
+  const cities = [t('الرياض', 'Riyadh'), t('جدة', 'Jeddah'), t('الدمام', 'Dammam'), t('أبها', 'Abha')];
+  const [chosen, setChosen] = useState<readonly string[]>([cities[1]!]);
+  return (
+    <Choice.ChartChoice label={t('المدن', 'Cities')} chosen={chosen} onChosen={setChosen}>
+      <Charts.BarChart title={t('الطلبات في كل مدينة', 'Orders by city')} summary={t('الرياض أعلى المدن.', 'Riyadh is first.')} axis={t('المدينة', 'City')} categories={cities} series={[{ id: 'orders', name: t('الطلبات', 'Orders'), values: [312, 158, 171, 43] }]} />
+    </Choice.ChartChoice>
+  );
+};
+
+export const ChoiceLine: Sample = ({ t }) => {
+  /* The first day was chosen before the chart moved on. */
+  const [chosen, setChosen] = useState<readonly string[]>(['2026-12-14', '2026-12-22']);
+  return (
+    <Choice.ChartChoice label={t('الأيام', 'Days')} chosen={chosen} onChosen={setChosen}>
+      <Charts.LineChart title={t('الزيارات', 'Visits')} summary={t('الأعلى يوم 22 ديسمبر.', 'The highest is 22 December.')} axis={t('اليوم', 'Day')} categories={['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23']} series={[{ id: 'visits', name: t('الزيارات', 'Visits'), values: [820, 640, 910, 980, 1240, 1105] }]} />
+    </Choice.ChartChoice>
+  );
+};
+
 /* ---------- parts for pages ---------- */
 export const CarouselOne: Sample = ({ t }) => (
   <Parts.Carousel most={1} label={t('آراء العملاء', 'What customers say')} items={[t('وصل الطلب قبل موعده.', 'The order came early.'), t('التغليف ممتاز.', 'The packing is excellent.'), t('سنطلب مرة أخرى.', 'We will order again.')].map((text, place) => ({ id: String(place), content: <Content.Card title={t('عميل', 'Customer')}>{text}</Content.Card> }))} />
@@ -1790,3 +1835,49 @@ export const StatusUnknown: Sample = () => {
   const statuses = Marks.defineStatuses([{ id: 'new', name: { ar: 'جديد', en: 'New' }, tone: 'info', icon: 'plus' }]);
   return <Marks.StatusMark statuses={statuses} value="archived" />;
 };
+
+/* ---------- filters as charts ---------- */
+const VisualScene = ({ t, start = [], load }: Pick<Parameters<Sample>[0], 't'> & { start?: Filters.FilterCondition[]; load?: () => Promise<readonly Visual.FilterPart[]> }) => {
+  const cities = [{ value: 'riyadh', text: t('الرياض', 'Riyadh') }, { value: 'jeddah', text: t('جدة', 'Jeddah') }, { value: 'dammam', text: t('الدمام', 'Dammam') }];
+  const fields: Filters.FilterField[] = [{ name: 'City', text: t('المدينة', 'City'), type: 'choice', items: cities }, { name: 'Day', text: t('يوم الطلب', 'Day of the order'), type: 'date' }];
+  const [conditions, setConditions] = useState<readonly Filters.FilterCondition[]>(start);
+  const [look, setLook] = useState<'charts' | 'fields'>('charts');
+  /* The marks let the tests count the questions. */
+  const asked = (name: string, answer: () => Promise<readonly Visual.FilterPart[]>) => () => {
+    performance.mark(`asked ${name}`);
+    return (load ?? answer)();
+  };
+  const charts = [
+    Visual.conditionChart(fields[0]!, fields, conditions, setConditions, { measure: t('الطلبات', 'Orders'), load: asked('City', () => Promise.resolve(cities.map(({ value, text }, at) => ({ id: value, name: text, value: [104, 59, 34][at]! })))) }),
+    Visual.conditionChart(fields[1]!, fields, conditions, setConditions, { kind: 'line', measure: t('الطلبات', 'Orders'), load: asked('Day', () => Promise.resolve([86, 27, 58, 26].map((value, at) => ({ id: `2026-12-2${at + 1}`, value })))) }),
+  ];
+  return <Visual.VisualFilterBar filters={Filters.useConditionFilters(fields, conditions, setConditions)} charts={charts} look={look} onLook={setLook} shown={['City', 'Day']} usual={['City', 'Day']} onShown={nothing} search="" onSearch={nothing} onClear={() => setConditions([])} />;
+};
+export const VisualChosen = (({ t }) => <VisualScene t={t} start={[{ field: 'City', operator: 'oneOf', value: ['jeddah', 'dammam'] }, { field: 'Day', operator: 'on', value: '2026-12-23' }]} />) satisfies Sample;
+export const VisualWaiting = (({ t }) => <VisualScene t={t} load={() => new Promise(() => {})} />) satisfies Sample;
+export const VisualFailed = (({ t }) => <VisualScene t={t} load={() => Promise.reject(new Error('offline'))} />) satisfies Sample;
+
+/* The chart explorer with a few numbers of its own. The mark lets the tests count the questions. */
+const ExplorerScene = ({ t, start, load, level }: Parameters<Sample>[0] & { start: Partial<Explorer.Exploration>; load?: Explorer.ChartExplorerProps['load']; level?: 2 | 3 }) => {
+  const days = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'];
+  const cities: Record<string, string> = { riyadh: t('الرياض', 'Riyadh'), jeddah: t('جدة', 'Jeddah'), dammam: t('الدمام', 'Dammam') };
+  const [value, setValue] = useState<Explorer.Exploration>({ measure: 'orders', by: 'day', split: null, kind: null, ...start });
+  const answer: Explorer.ChartExplorerProps['load'] = ({ measure, by, split }) => {
+    performance.mark(`explored ${measure} ${by} ${split}`);
+    const rows = days.flatMap((day, d) => Object.keys(cities).map((city, c) => ({ day, city, value: (measure === 'average' ? 300 : 20) + d * 4 - c * 5 })));
+    const asked = split ? rows : rows.filter(row => (by === 'day' ? row.city === 'riyadh' : row.day === days[0]));
+    return Promise.resolve(asked.map(row => ({ by: row[by as 'day'], split: split && row[split as 'city'], value: row.value })));
+  };
+  return (
+    <Explorer.ChartExplorer
+      label={t('الطلبات', 'Orders')} value={value} onChange={setValue} load={load ?? answer} level={level} nameOf={(_, id) => cities[id]}
+      measures={[{ id: 'orders', title: t('عدد الطلبات', 'Number of orders'), adds: true }, { id: 'average', title: t('متوسط الطلب', 'Average order'), adds: false }]}
+      dimensions={[{ id: 'day', title: t('اليوم', 'Day'), type: 'time' }, { id: 'city', title: t('المدينة', 'City'), type: 'names' }]}
+    />
+  );
+};
+export const ExplorerLevels = (({ t }) => <><ExplorerScene t={t} start={{}} level={2} /><ExplorerScene t={t} start={{ by: 'city' }} level={3} /></>) satisfies Sample;
+export const ExplorerDivided = (({ t }) => <ExplorerScene t={t} start={{ split: 'city', kind: 'heatmap' }} />) satisfies Sample;
+export const ExplorerInstead = (({ t }) => <ExplorerScene t={t} start={{ measure: 'average', by: 'city', kind: 'donut' }} />) satisfies Sample;
+export const ExplorerWaiting = (({ t }) => <ExplorerScene t={t} start={{}} load={() => new Promise(() => {})} />) satisfies Sample;
+export const ExplorerFailed = (({ t }) => <ExplorerScene t={t} start={{}} load={() => Promise.reject(new Error('offline'))} />) satisfies Sample;

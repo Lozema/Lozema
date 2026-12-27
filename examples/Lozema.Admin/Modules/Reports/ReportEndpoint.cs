@@ -57,7 +57,7 @@ public sealed class ReportEndpoint(OrderAccess access, ITextLocalizer texts) : S
 {
     /// <summary>More rows are refused, and never cut off without a word.</summary>
     public const int Most = 20_000;
-    private const string Counted = """o."OrderDate" >= @start AND o."OrderDate" < @end AND o."Status" <> @draft AND (@withCancelled OR o."Status" <> @cancelled)""";
+    internal const string Counted = """o."OrderDate" >= @start AND o."OrderDate" < @end AND o."Status" <> @draft AND (@withCancelled OR o."Status" <> @cancelled)""";
 
     [HttpPost]
     public ReportResponse<OrderReportRow> Orders(IDbConnection connection, ReportRequest request) => Read<OrderReportRow>(connection, request, $"""
@@ -75,24 +75,38 @@ public sealed class ReportEndpoint(OrderAccess access, ITextLocalizer texts) : S
         WHERE {Counted} AND {access.Sees("o")} GROUP BY 1, p."ProductId", c."CategoryId" ORDER BY 1, 2 LIMIT @most
         """);
 
+    /// <summary>CX-33. One value by one or two dimensions, for a person who may see it.</summary>
+    [HttpPost]
+    public ExploreResponse Explore(IDbConnection connection, ExploreRequest request, [FromServices] ReportExplorer explorer) => explorer.Answer(connection, request);
+
     private ReportResponse<TRow> Read<TRow>(IDbConnection connection, ReportRequest request, string sql)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (request is not { From: { } from, To: { } to } || to < from || from.Year < 1900 || to.Year > 9000)
-            throw new ValidationError("InvalidPeriod", nameof(request.From), "From and To are days, and To is not before From.");
-        var zone = ReaderZone.Of(request.TimeZone);
-        var rows = connection.Query<TRow>(sql, new
+        var rows = connection.Query<TRow>(sql, ParametersOf(request.From, request.To, request.TimeZone, request.WithCancelled)).ToList();
+        RefuseTooMany(rows.Count, texts);
+        return new() { Rows = rows };
+    }
+
+    internal static object ParametersOf(DateOnly? first, DateOnly? last, string? timeZone, bool withCancelled)
+    {
+        if (first is not { } from || last is not { } to || to < from || from.Year < 1900 || to.Year > 9000)
+            throw new ValidationError("InvalidPeriod", nameof(ReportRequest.From), "From and To are days, and To is not before From.");
+        var zone = ReaderZone.Of(timeZone);
+        return new
         {
             start = FigurePeriod.StartOf(from, zone),
             end = FigurePeriod.StartOf(to.AddDays(1), zone),
             zone = zone.Id,
-            withCancelled = request.WithCancelled,
+            withCancelled,
             draft = OrderStatus.New,
             cancelled = OrderStatus.Cancelled,
             most = Most + 1,
-        }).ToList();
-        return rows.Count > Most
-            ? throw new ValidationError("TooMany", null, string.Format(CultureInfo.CurrentCulture, ReportTexts.TooMany.ToString(texts), Most.ToString("N0", CultureInfo.InvariantCulture)))
-            : new() { Rows = rows };
+        };
+    }
+
+    internal static void RefuseTooMany(int rows, ITextLocalizer texts)
+    {
+        if (rows > Most)
+            throw new ValidationError("TooMany", null, string.Format(CultureInfo.CurrentCulture, ReportTexts.TooMany.ToString(texts), Most.ToString("N0", CultureInfo.InvariantCulture)));
     }
 }

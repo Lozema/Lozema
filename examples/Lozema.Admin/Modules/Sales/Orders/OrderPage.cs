@@ -35,6 +35,10 @@ public sealed class OrderPage(ITextLocalizer texts, IPermissionService permissio
     [HttpGet("~/orders")]
     public IActionResult Index() => View("~/Modules/Sales/Orders/OrdersPage.cshtml", Model(null));
 
+    /// <summary>What the orders of a list come to, in charts that filter each other. It takes the same filters in its address as the list.</summary>
+    [HttpGet("~/orders/analysis")]
+    public IActionResult Analysis() => View("~/Modules/Sales/Orders/OrderAnalysisPage.cshtml", Model(null));
+
     [HttpGet("~/orders/{id:int}")]
     public IActionResult Details(int id)
     {

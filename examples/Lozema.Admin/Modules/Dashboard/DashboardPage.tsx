@@ -3,13 +3,14 @@ import { formatMoney, formatNumber } from '@lozema/core';
 import { Badge, Button, Callout, SegmentedControl, Skeleton } from '@lozema/react';
 import { KpiTile, Meter, RankedList } from '@lozema/react/charts';
 import { stringFormat, type ListResponse, type ServiceResponse } from '@serenity-is/corelib';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Entry } from '../Audit/entries.ts';
 import { TONES, type Order } from '../Sales/Orders/orders.ts';
 import { CURRENCY, nameIn, STOCK_LOOK, type Product } from '../Sales/Products/products.ts';
 import { PageActions } from '../Shared/PageActions.tsx';
-import { ask, inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
+import { inPage, momentText, pageData, reader, say, zone } from '../Shared/page.tsx';
+import { usePart as useAsked, type Part } from '../Shared/usePart.ts';
 import { standardOf, type PartKey } from './board.ts';
 import { growth, ordersOf, PERIODS, readPeriod, type CategorySales, type PageData, type Period, type ProgressResponse, type SalesResponse } from './dashboard.ts';
 
@@ -36,24 +37,13 @@ const SHOWN = 5;
 const LAST_PERIOD = 'lozema-dashboard-period';
 const PERIOD_TEXT: Record<Period, string> = { 7: text('Week'), 30: stringFormat(text('Days'), 30), 90: stringFormat(text('Days'), 90), 365: text('Year') };
 
-interface Part<Answer> { answer: Answer | null; problem: string | null; retry: () => void }
-/** One part of the page. It loads and fails alone. Without a service it asks for nothing. While it loads again, the last answer stays. */
+/** One part of the page. Its first answer is waited for. */
 function usePart<Answer extends ServiceResponse>(service: string | null, request: object): Part<Answer> {
-  const [state, setState] = useState<{ answer: Answer | null; problem: string | null }>({ answer: null, problem: null });
-  const turn = useRef(0);
-  const sent = JSON.stringify(request);
-  const load = useCallback(async () => {
-    if (service === null) return;
-    const own = ++turn.current;
-    const next = await ask<Answer>(service, JSON.parse(sent) as object).then(answer => ({ answer, problem: null }), (error: Error) => ({ answer: null, problem: error.message }));
-    /* An answer to an earlier question does not replace a later one. */
-    if (own === turn.current) setState(next);
-  }, [service, sent]);
-  useEffect(() => { void load(); }, [load]);
-  const hasFirst = service === null || state.answer !== null || state.problem !== null;
+  const part = useAsked<Answer>(service, request);
+  const hasFirst = service === null || part.answer !== null || part.problem !== null;
   /* Ends with the answer, and also when the part leaves the page before that. */
   useLayoutEffect(() => { if (hasFirst) return; begins(); return ends; }, [hasFirst]);
-  return { ...state, retry: () => void load() };
+  return part;
 }
 
 function Shown<Answer>({ part, children }: { part: Part<Answer>; children: (answer: Answer) => ReactNode }) {

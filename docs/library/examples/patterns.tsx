@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 /* The whole pages that an application is made of, for the pictures. */
 import {
-  AccountPattern, AuditPattern, DashboardEditorPattern, DashboardPattern, JobsPattern, ListPattern, RecordPattern, ReportPattern,
+  AccountPattern, AnalysisPattern, AuditPattern, DashboardEditorPattern, DashboardPattern, JobsPattern, ListPattern, RecordPattern, ReportPattern,
   RolesPattern, SecondFactorPattern, SettingsPattern, SignInPattern, SplitViewPattern, TextsPattern, UsersPattern,
 } from '../site/groups/patterns/samples';
 import type { Example } from './main';
@@ -24,4 +24,5 @@ export const patterns: Record<string, Example> = {
   'pattern-report': t => <ReportPattern t={t} values={ready} />,
   'pattern-dashboard-editor': t => <DashboardEditorPattern t={t} values={ready} />,
   'pattern-jobs': t => <JobsPattern t={t} values={ready} />,
+  'pattern-analysis': t => <AnalysisPattern t={t} values={ready} />,
 };

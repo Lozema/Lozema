@@ -21,6 +21,7 @@ The component library and the theme editor stand beside the application, behind 
 | Picture of a product | /products/{product}/pictures/{picture} | `Products:View` | A file, opened by the product page |
 | Categories | [/categories](https://staging.lozema.com/categories) | `Products:View` | A tree that is searched and sorted in the page, moving a category with those below it |
 | Orders | [/orders](https://staging.lozema.com/orders) | `Orders:View` | Status tabs, groups, sum, unfolding a row |
+| Order analysis | [/orders/analysis](https://staging.lozema.com/orders/analysis) | `Orders:View` | Charts that filter each other, a month that opens into its days, a list below |
 | Order | [/orders/10241](https://staging.lozema.com/orders/10241) | `Orders:View` | Reserving, shipping, cancelling and returning, also in parts |
 | Messages to the customer of an order | [/orders/10241/messages](https://staging.lozema.com/orders/10241/messages) | `Orders:View` | Email and language of the customer, each letter and its state. On staging every letter is held back |
 | New order | [/orders/new](https://staging.lozema.com/orders/new) | `Orders:Edit` | Choosing products, quantities, sums; it is saved as a draft |
@@ -32,7 +33,7 @@ The component library and the theme editor stand beside the application, behind 
 | Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |
 | Warehouses | [/warehouses](https://staging.lozema.com/warehouses) | `Inventory:View` | Quantities per warehouse |
 | Sample for the import | /products/import-sample | `Products:Edit` | A file, opened by the import on the products page |
-| Reports | [/reports](https://staging.lozema.com/reports) | `Orders:View` | Pivot table over the stored orders, export |
+| Reports | [/reports](https://staging.lozema.com/reports) | `Orders:View` | Pivot table over the stored orders, export, and a chart explorer |
 | People | [/people](https://staging.lozema.com/people) | Administration | Adding, rights, switching off |
 | Activity of a person | [/people/1/activity](https://staging.lozema.com/people/1/activity) | Administration | Sign-ins, sessions and changes |
 | Invitations | [/invitations](https://staging.lozema.com/invitations) | Administration | Inviting, copying the link, taking back |

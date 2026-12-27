@@ -25,12 +25,12 @@ export const useWidth = () => {
     measure();
     const watcher = new ResizeObserver(measure);
     watcher.observe(element);
-    window.addEventListener('beforeprint', toPaper);
-    window.addEventListener('afterprint', fromPaper);
+    const printing = new AbortController();
+    window.addEventListener('beforeprint', toPaper, printing);
+    window.addEventListener('afterprint', fromPaper, printing);
     return () => {
       watcher.disconnect();
-      window.removeEventListener('beforeprint', toPaper);
-      window.removeEventListener('afterprint', fromPaper);
+      printing.abort();
     };
   }, []);
   return { box, width };

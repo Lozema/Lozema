@@ -10,14 +10,14 @@ import { ask, inPage, pageData, reader, say } from '../../Shared/page.tsx';
 import { ListColumnFilters, ListGroups, ListLook, ListQuery, ListViews, withAsked } from '../../Shared/tools.tsx';
 import { useViews } from '../../Shared/useViews.ts';
 import { openingOf, type Shown } from '../../Shared/views.ts';
-import { ProductsGrid, productTitle, type Chosen } from './ProductsGrid.tsx';
+import { nameField, ProductsGrid, productTitle, type Chosen } from './ProductsGrid.tsx';
 import { GROUPS, productFields, readFilters, writeFilters, type Filters } from './productFilters.ts';
 import { nameIn, type Category, type PageData, type Product } from './products.ts';
 
 const page = pageData<PageData>();
 const opening = await openingOf(location.search, page.Views!);
 /* A condition on the category names it, so the list waits for them. */
-const { Entities: categories = [] } = await ask<ListResponse<Category>>('Sales/Category/List', { Sort: [reader.language === 'en' ? 'EnglishName' : 'ArabicName'] });
+const { Entities: categories = [] } = await ask<ListResponse<Category>>('Sales/Category/List', { Sort: [nameField] });
 const fields = productFields(productTitle, page, categories, reader.language);
 const groupColumns = GROUPS.map(id => ({ id, title: productTitle(id) }));
 const filtersIn = (address: string) => withAsked(readFilters(address, page), fields);
@@ -72,7 +72,7 @@ function ProductsTop() {
           <>
             {isWide ? <ListGroups columns={groupColumns} value={filters.groups} onChange={groups => change({ groups })} /> : null}
             <ListViews list="products" grid={grid} data={page.Views!} fields={fields} view={view} shown={{ address: writeFilters(filters), sort }} tidy={address => writeFilters(readFilters(address, page))} onView={(id, shown) => void openView(id, shown)} />
-            <ListLook grid={grid} title={reader.language === 'en' ? 'EnglishName' : 'ArabicName'} />
+            <ListLook grid={grid} title={nameField} />
             <ExportMenu service="Sales/Product/Export" request={() => grid.exportRequest()} grid={grid} {...(page.MayEdit || page.MayDelete ? { chosen: () => grid.chosen } : {})} />
             {page.ImportFields ? <Button onClick={() => setImporting(true)}><Icon name="upload" />{say('Site.Products.Import')}</Button> : null}
             {page.MayEdit && page.MayPrice ? <a className="lz-btn lz-btn-main lz-in-content" href="products/new"><Icon name="plus" />{say('Site.Products.Add')}</a> : null}

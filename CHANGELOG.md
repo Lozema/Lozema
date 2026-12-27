@@ -47,12 +47,17 @@ No version has been released. The packages carry the number 0.1.0 while they are
 - `RecordMark`, `MarkToggle` and `StatusMark` from `@lozema/react/record-marks`: one look for a draft, a locked record and who holds it, unsaved changes, a flag and a favorite, and `defineStatuses` for the states of a module with their names, tones, icons and order. In the application each person flags products and keeps favorites, and the list can show only those. A module of your own registers an `IMarkSubject` for its records.
 - The files of the guided tour are no longer in the folder that modules get, because it has a size limit. A module that uses it brings `@lozema/react/tour` itself.
 - The conditions of the filter builder can be used without it, from `@lozema/react/conditions`: a new operator "ends with", and `describeCondition`, which says a condition in words.
+- `ChartChoice` from `@lozema/react/chart-choice`: people choose one or more values in the charts inside it, by press, touch or key, and see below them in words what is chosen. `chosenFilter` turns the choice into the conditions that a list sends to the server. The parts of a donut now also answer to the pointer, which the total in its middle kept from them.
+- `VisualFilterBar` from `@lozema/react/visual-filters`: the filters above a list as small bars, lines and donuts, with the number of records behind each value, and a switch to fields that loses nothing. `conditionChart` makes a chart from a field and its conditions. On a phone the fields show.
+- A page that analyses orders, at `/orders/analysis` in the application: one set of filters for figures, charts and the list, and a press on a chart filters all of them. Each part loads and fails alone, every figure opens the list with the same orders, and the choices stand in the address. The library has it as a page pattern, `AnalysisPattern`.
+- `ChartExplorer` from `@lozema/react/chart-explorer`: people choose a value and what divides it, and get a chart that suits it. A kind that would mislead, such as a donut of averages, is not offered, and the page says why. The reports of the application have it as a third report, and a chart can be saved as a view. The server decides which values a person may see.
 
 - A role can open the own orders of a person, those of their teams, those of their warehouses, or all. Every role that could see orders before sees all of them until you change it. The warehouses of a person are chosen on the page of people.
 - The cost of a product has its own right, "See what products cost". **After an update only roles that may change prices see it;** give it to others on the page of roles.
 
 ### Changed
 
+- The rows of `RecordPicker` come together with the filters above them. The filters came later and pushed the rows down, so a quick press could meet another place.
 - `TextArea` in a dialog now has the rows it was given from the start. It showed one until something was typed.
 - On a real installation an administrator sets up the second step, a code from a phone app, before anything else opens. `SecondStep:RequiredForAdministrators` turns that off. The trial on your own computer does not ask for it.
 - The application asks the database about half as much for each page, and much less while nobody uses it. A list answers with 1,000 rows and within 15 seconds at most.
@@ -66,3 +71,5 @@ No version has been released. The packages carry the number 0.1.0 while they are
 - `adaptGrid` takes a grid of `@serenity-is/sleekgrid` as it is, without a type cast.
 - A module can give `null` to a command of its database, and PostgreSQL gets NULL. The value was left out before, and the command failed.
 - The page of a product has the star and the flag of the reader, and its history can be searched and filtered by kind and period.
+- A saved report keeps its period. It opened with this year, whatever was saved. Save such a view again once.
+- `RichTextEditor` keeps everything that is written fast while the page is busy. A letter could be lost, and with it a picture that was still being sent.

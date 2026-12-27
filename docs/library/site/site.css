@@ -481,3 +481,7 @@
   display: inline-block;
   min-block-size: var(--lozema-target-min);
 }
+/* The frame of the playground is as high as its content, so all of it is in sight. */
+body[data-whole] :is(ol, ul) > li:not(:empty) {
+  content-visibility: visible;
+}

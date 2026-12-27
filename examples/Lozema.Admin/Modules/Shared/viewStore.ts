@@ -1,16 +1,18 @@
+import type { DateRule } from '@lozema/react/dynamic-dates';
 import { readViewContent, writeViewContent, type ViewColumn, type ViewContent } from '@lozema/react/view-content';
 import type { Known, Opening, Shown, ViewsData } from './views.ts';
 
-/* The names in the address of a list. A period is kept as a rule, and conditions as they are. */
+/* The names in the address of a list. A period is kept as a rule, and conditions as they are. A report has the name of its period there instead, which is a value like the others. */
 const PERIOD = 'period';
 const CONDITIONS = 'where';
 const parsed = (text: string | null): unknown => { try { return JSON.parse(text ?? 'null') as unknown; } catch { return null; } };
 
 const partsOf = ({ address, sort, filters }: Shown): ViewContent => {
   const { q, groups, view: _, [PERIOD]: period, [CONDITIONS]: where, ...values } = Object.fromEntries(new URLSearchParams(address)) as Partial<Record<string, string>>;
+  const rule = parsed(period ?? null);
   return {
-    query: q, groups: groups?.split(',').filter(Boolean), sort, values: values as Record<string, string>, shown: filters,
-    ...(period ? { dates: { period: parsed(period) } as ViewContent['dates'] } : {}), ...(where ? { filters: parsed(where) as ViewContent['filters'] } : {}),
+    query: q, groups: groups?.split(',').filter(Boolean), sort, values: { ...values, ...(period && !rule ? { [PERIOD]: period } : {}) } as Record<string, string>, shown: filters,
+    ...(rule ? { dates: { period: rule as DateRule } } : {}), ...(where ? { filters: parsed(where) as ViewContent['filters'] } : {}),
   };
 };
 

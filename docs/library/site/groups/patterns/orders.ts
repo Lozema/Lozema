@@ -2,7 +2,7 @@
 import type { Tone } from '@lozema/react';
 import type { Both } from './words';
 
-export interface Order { id: string; customer: Both; date: string; status: 'new' | 'packing' | 'shipped' | 'done' | 'cancelled'; total: number }
+export interface Order { id: string; customerId: string; customer: Both; date: string; status: 'new' | 'packing' | 'shipped' | 'done' | 'cancelled'; total: number }
 export const statuses: Record<Order['status'], { name: Both; tone: Tone }> = {
   new: { name: ['جديد', 'New'], tone: 'info' },
   packing: { name: ['قيد التجهيز', 'Processing'], tone: 'warning' },
@@ -14,6 +14,7 @@ const customers: readonly Both[] = [['شركة النور للتجارة', 'Al N
 const statusIds = ['new', 'packing', 'shipped', 'done', 'cancelled'] as const;
 export const allOrders: readonly Order[] = Array.from({ length: 23 }, (_, i) => ({
   id: String(10760 - i),
+  customerId: String((i * 5) % customers.length),
   customer: customers[(i * 5) % customers.length]!,
   date: `2026-12-${String(22 - Math.floor(i / 2)).padStart(2, '0')}`,
   status: statusIds[(i * 3) % statusIds.length]!,

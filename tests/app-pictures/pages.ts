@@ -41,6 +41,7 @@ export const SCENES: Scene[] = [
   { name: 'product', address: '/products/{product}' },
   { name: 'product-classic', address: '/products/{product}', look: { layout: 'classic' } },
   { name: 'orders', address: '/orders' },
+  { name: 'order-analysis', address: '/orders/analysis' },
   { name: 'order', address: '/orders/{order}' },
   /* On a phone the order takes the place of the list, as its own page does. */
   { name: 'order-beside', address: '/orders?order={order}', sizes: ['desktop', 'tablet'] },
@@ -52,6 +53,7 @@ export const SCENES: Scene[] = [
   { name: 'tasks-mine', address: '/tasks/mine' },
   { name: 'refunds', address: '/refunds' },
   { name: 'reports', address: '/reports' },
+  { name: 'reports-explore', address: '/reports?report=Explore&measure=Total&by=Month&split=Payment' },
   { name: 'people', address: '/people' },
   { name: 'person-activity', address: '/people/{person}/activity' },
   { name: 'invitations', address: '/invitations' },

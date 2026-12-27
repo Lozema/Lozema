@@ -1440,5 +1440,107 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-50",
+  "en": "Chart choice",
+  "ar": "الاختيار من الرسم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "People see the month that is too low and want its orders. Without this they read the chart, and then look for the same month in a filter",
+  "required": {
+   "purpose": "Values chosen in columns, lines, bars, bullets, donuts and shares by press, touch and key, one or several, kept when new values come, shown by a frame, a tick and by name, and turned into a condition for a list",
+   "shows": [
+    "chosen",
+    "parts",
+    "rows",
+    "line"
+   ]
+  },
+  "near": "LZ-ADD-37 goes into one value and back, and LZ-ADD-29 chooses in fields",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/chart-choice"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-51",
+  "en": "Visual filter bar",
+  "ar": "فلاتر كرسوم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A field says which values there are, not how many records each has. People try one after the other until the list is short enough",
+  "required": {
+   "purpose": "Filters above a list as small bars, lines and donuts with the numbers behind each value, a switch to fields and back that keeps every filter, one question to the server for each chart and change, and fields on a phone",
+   "shows": [
+    "chosen",
+    "waiting",
+    "failed"
+   ]
+  },
+  "near": "LZ-ADD-29 has the same filters as fields only, and LZ-ADD-50 chooses in any chart",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/visual-filters"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-52",
+  "en": "Analytical page",
+  "ar": "لوحة تحليلية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "People see a figure on the dashboard, open the list and build the same filter again by hand to find out why. With one set of filters for all parts the question goes on where it began",
+  "required": {
+   "purpose": "A whole page where one set of filters rules figures, charts and the list: a press on a chart filters everything, each part loads and fails alone, every figure equals the records it leads to, and the choices stand in the address",
+   "shows": [
+    "loading",
+    "error",
+    "empty",
+    "denied",
+    "chosen"
+   ]
+  },
+  "near": "LZ-ADM-01 shows fixed figures and LZ-ADM-13 runs a report, and neither can be narrowed from its charts",
+  "build": "whole",
+  "code": [
+   "examples/Lozema.Admin/Modules/Sales/Orders/OrderAnalysisPage.tsx"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-53",
+  "en": "Chart explorer",
+  "ar": "مستكشف الرسوم",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Reports answer the questions that somebody thought of. For the others people export the records and draw charts in a sheet, often of a kind that misleads",
+  "required": {
+   "purpose": "People choose a value and one or two divisions, and the chart that suits the numbers is drawn. Kinds that would mislead are not offered and the reason is said, the choice is plain data for a saved view, and the server decides which values a person has",
+   "shows": [
+    "suited",
+    "refused",
+    "divided",
+    "instead",
+    "waiting",
+    "failed"
+   ]
+  },
+  "near": "LZ-GRD-19 gives the same sums as a table",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/chart-explorer"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

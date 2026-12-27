@@ -233,6 +233,7 @@ The tables have the fields of today's product and order pages and no others. A f
 | `Order/List`, `Order/Retrieve`, `Order/CountByStatus` | `Orders:View` |
 | `Order/SaveDraft` | `Orders:Edit` |
 | The steps of an order, see [Stock](#stock-and-the-way-of-an-order) | `Orders:ChangeStatus`, `Orders:Cancel`, `Orders:Returns`, `Orders:ApproveReturns` |
+| `Order/Sum`, `OrderAnalysis/Parts`, `OrderAnalysis/Times`, for the page `/orders/analysis` | `Orders:View` |
 | `OrderMoney/Preview`, `Refund/List`, `Refund/Export`, see [Money](#payments-adjustments-and-refunds) | `Orders:View` |
 | `OrderMoney/Pay`, `OrderMoney/VoidPayment`, `OrderMoney/RequestRefund` | `Orders:Payments` |
 | `OrderMoney/ApproveRefund`, `OrderMoney/RefuseRefund` | `Orders:ApproveRefunds` |
@@ -321,8 +322,10 @@ Each part has its own service, so one can fail, or be refused, without the other
 | --- | --- | --- |
 | `Orders` | `Orders:View` | A day, a status and a way of paying: how many orders, and their total with tax |
 | `Products` | `Orders:View` and `Products:View` | A month and a product with its category: how often, how many and the amount before tax. Deleted products are one row |
+| `Explore` | that of the measure | One value of `By`, and of `Split` when given, with the measure. `ReportExplorer.cs` holds the measures with their rights and the dimensions, and refuses every other name |
 
 - `From` and `To` are days of the reader and both belong to the report. `TimeZone` is required. Cancelled orders are counted only with `WithCancelled`.
+- The explorer never counts orders by product or category: an order has several, and the parts would be more than the whole. The cost is what the goods cost today, because lines do not keep it.
 - More than 20,000 rows are refused, and never cut off without a word.
 - The report, its period and its arrangement stand in the address and can be saved as a view. A period such as "last 90 days" moves on with the days.
 - The page writes the CSV file itself. It holds only sums and names no customer, so unlike the export of a list it is not in the audit log.

@@ -96,6 +96,9 @@ export function Pages({ page, open, children }: { page: string; open: (href: str
 | `@lozema/react/work-dialog` | نافذة يحركها الشخص ويغير حجمها ويملأ بها الشاشة | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | مسودة ومقفل ومعلَّم ومفضل وحالات وحدتك، بالشكل نفسه في كل مكان | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | رسوم التقارير: أعمدة وخطوط بمحورين وأهداف، ورسم الشلال، والأداء مقابل الهدف، والنقاط والفقاعات | `@lozema/core/charts.css` و`@lozema/core/business-charts.css` |
+| `@lozema/react/chart-explorer` | رسم يركّبه القارئ: ما يُعدّ وحسب ماذا، والأشكال المناسبة وحدها | `@lozema/core/chart-explorer.css` |
+| `@lozema/react/visual-filters` | فلاتر كرسوم صغيرة فوق القائمة، مع مفتاح إلى الحقول | `@lozema/core/visual-filters.css` |
+| `@lozema/react/chart-choice` | `ChartChoice`: يختار الشخص قيمًا من أي رسم داخله بالضغط أو اللمس أو لوحة المفاتيح، و`chosenFilter` يحول المختار إلى شرط للقائمة | `@lozema/core/chart-choice.css` |
 | `@lozema/react/page-parts` | `Carousel`: عناصر من أي نوع في صف واحد، من واحد إلى أربعة بحسب العرض، و`WaitDialog`: نافذة لخطوة طويلة مع إلغاء، و`FigureTag`: رقم في شارة يفتح تفاصيله | `@lozema/core/page-parts.css` |
 | `@lozema/react/money` | `MoneyText`: مبلغ بعملته، وفي العمود تقف فواصل العملات المختلفة في خط واحد، و`MoneyTotals`: مجموع لكل عملة وحدها، و`moneyElement` لخلية الجدول | `@lozema/core/money.css` |
 | `@lozema/react/work-calendar` | `WorkCalendar`: أسبوع كامل وأيام مميزة بمعانيها وأشهر هجرية، و`HijriCalendar` لكل حقول التاريخ، و`ClockInput`: وقت حتى الثانية مع زر الآن | `@lozema/core/work-calendar.css` |

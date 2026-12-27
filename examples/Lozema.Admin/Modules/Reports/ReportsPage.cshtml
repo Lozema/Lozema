@@ -6,6 +6,10 @@
 @section Head {
   <partial name="_LozemaBridge" />
   <link rel="stylesheet" href="~/_content/Lozema/lozema-advanced-data.css" asp-append-version="true">
+  <template id="charts-style"><link rel="stylesheet" href="~/_content/Lozema/lozema-charts.css" asp-append-version="true"></template>
+  <template id="explorer-style"><link rel="stylesheet" href="~/_content/Lozema/lozema-chart-explorer.css" asp-append-version="true"></template>
+  <template id="frame-style"><link rel="stylesheet" href="~/_content/Lozema/lozema-chart-frame.css" asp-append-version="true"></template>
+  <template id="heatmap-style"><link rel="stylesheet" href="~/_content/Lozema/lozema-heatmap.css" asp-append-version="true"></template>
   <script type="application/json" id="page-data">@Html.Raw(Serenity.JSON.Stringify(Model).Replace("<", "\\u003c", StringComparison.Ordinal))</script>
   <script type="module" src="~/pages/Reports/ReportsPage.js" asp-append-version="true"></script>
 }

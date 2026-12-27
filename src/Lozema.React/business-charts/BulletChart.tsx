@@ -1,8 +1,11 @@
 /** @jsxImportSource react */
 import { formatPercent } from '@lozema/core';
-import { ChartTable, useSaid } from '../charts/ChartTable';
+import { use } from 'react';
+import { ChartTable } from '../charts/ChartTable';
+import { useSaid } from '../charts/said';
+import { figureWords } from '../charts/figureWords';
 import { useWords } from '../charts/words';
-import { useReader } from '../index';
+import { chartChoosing, useReader } from '../index';
 import { sharesOf } from './shares';
 import { lessOf } from './sums';
 import { useOwnWords } from './words';
@@ -52,6 +55,7 @@ export function BulletChart({ title, summary, rows, ranges = [], comparison, for
   if (ranges.length > MOST_RANGES) throw new RangeError(`A bullet chart shows at most ${MOST_RANGES} ranges, not ${ranges.length}`);
   if (!comparison && rows.some(row => isValue(row.compare))) throw new RangeError('A row has `compare`. Say what it is with `comparison`, such as "Last year".');
   const reader = useReader();
+  const choosing = use(chartChoosing);
   const words = useWords();
   const own = useOwnWords();
   const { said } = useSaid(format);
@@ -88,8 +92,8 @@ export function BulletChart({ title, summary, rows, ranges = [], comparison, for
           const difference = differenceOf(row);
           const range = rangeOf(row);
           return (
-            <li key={row.id}>
-              {onSelect ? <button type="button" onClick={() => onSelect(row.id)}><bdi>{row.name}</bdi></button> : <bdi>{row.name}</bdi>}
+            <li key={row.id} className={choosing?.look(row.id)}>
+              {choosing ? choosing.name(row.id, row.name) : onSelect ? <button type="button" onClick={() => onSelect(row.id)}><bdi>{row.name}</bdi></button> : <bdi>{row.name}</bdi>}
               <svg aria-hidden="true">
                 {ranges.map((one, place) => <rect key={one.name} {...between(place ? endOf(ranges[place - 1]!, row) : Number.NEGATIVE_INFINITY, endOf(one, row))} height="24" className="lz-bullet-range" fillOpacity={shades[place]} />)}
                 <line x1={at(0)} x2={at(0)} y2="24" className="lz-chart-zero" />
@@ -110,7 +114,7 @@ export function BulletChart({ title, summary, rows, ranges = [], comparison, for
       </ul>
       <ChartTable title={title} axis={own.step} categories={rows.map(row => row.name)} series={[
         cell('value', own.value, row => written(row, row.value)),
-        ...(hasTarget ? [cell('target', own.target, row => written(row, row.target)), cell('difference', own.difference, row => differenceOf(row) ?? words.missing)] : []),
+        ...(hasTarget ? [cell('target', own.target, row => written(row, row.target)), cell('difference', own.difference, row => differenceOf(row) ?? figureWords[reader.language].missing)] : []),
         ...(comparison ? [cell('compare', comparison, row => written(row, row.compare))] : []),
         ...(ranges.length ? [cell('range', own.range, row => rangeOf(row)!.name)] : []),
       ]} />

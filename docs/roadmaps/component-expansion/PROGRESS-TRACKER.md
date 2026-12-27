@@ -6,10 +6,10 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 23 |
+| Planned | 19 |
 | In progress | 0 |
-| Built, not merged | 8 |
-| Merged into develop | 19 |
+| Built, not merged | 4 |
+| Merged into develop | 27 |
 | Verified | 0 |
 | Blocked | 0 |
 
@@ -36,23 +36,23 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-17](IMPLEMENTATION-TASKS.md#cx-17) | ScatterChart and BubbleChart | Merged into develop | [390](https://github.com/Lozema/Lozema/pull/390) | `tests/browser/scatter.test.ts`: order of reading, shapes, areas, points in one place, a press and Enter, a phone, 1,000 points in less than 200 ms; `src/Lozema.React/business-charts/shapes.test.ts`: the area carries the value |
 | [CX-18](IMPLEMENTATION-TASKS.md#cx-18) | ChartFrame | Merged into develop | [391](https://github.com/Lozema/Lozema/pull/391) | `tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger |
 | [CX-19](IMPLEMENTATION-TASKS.md#cx-19) | Microcharts | Merged into develop | [391](https://github.com/Lozema/Lozema/pull/391) | `tests/browser/microcharts.test.ts`: the words of each, the height of a compact row, the same picture from React and in the grid of the framework, 100 rows with and without |
-| [CX-20](IMPLEMENTATION-TASKS.md#cx-20) | ActivityFeed and Timeline | Built, not merged | - | `tests/browser/timeline.test.ts`: groups, one question for each search, a query kept in the address, steps from side to side in both directions, a phone, 10,000 entries |
-| [CX-21](IMPLEMENTATION-TASKS.md#cx-21) | QuickView | Built, not merged | - | `tests/browser/quick-view.test.ts`: every way in and out, related records and the way back, a refused and a lost action, a phone. It stands in a file of its own, so that pages with `HoverCard` do not grow |
-| [CX-22](IMPLEMENTATION-TASKS.md#cx-22) | ColorPicker | Built, not merged | - | `tests/browser/color-picker.test.ts`: the three notations typed and pasted, everything with the keyboard, contrast, a color of the theme that stays one, and that `ColorInput` without `picker` loads nothing |
-| [CX-23](IMPLEMENTATION-TASKS.md#cx-23) | Combobox, MultiSelect and ItemList | Built, not merged | - | `tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once |
-| [CX-24](IMPLEMENTATION-TASKS.md#cx-24) | Calendar and TimePicker | Built, not merged | - | `tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now |
-| [CX-25](IMPLEMENTATION-TASKS.md#cx-25) | MoneyText | Built, not merged | - | `tests/browser/money.test.ts`: the points of EGP, KWD and JPY at the same place in both directions, in a table and in the data grid, copying, and one sum for each currency |
-| [CX-26](IMPLEMENTATION-TASKS.md#cx-26) | Carousel, WaitDialog and FigureTag | Built, not merged | - | `tests/browser/page-parts.test.ts`: one to four items by width, no movement by itself, both directions, progress and cancel, the badge as a button |
-| [CX-27](IMPLEMENTATION-TASKS.md#cx-27) | Milestone check of 1.1 | Built, not merged | - | `tests/app/modules.test.ts` and `tests/modules/kit.mjs`: the example module takes the new parts from the kit; `tests/app/product-page.test.ts`: the record page with the new parts, in both layouts; Entry 57 of `docs/PENDING-OWNER-VISUAL-REVIEW.md`: pictures and open questions |
+| [CX-20](IMPLEMENTATION-TASKS.md#cx-20) | ActivityFeed and Timeline | Merged into develop | [392](https://github.com/Lozema/Lozema/pull/392) | `tests/browser/timeline.test.ts`: groups, one question for each search, a query kept in the address, steps from side to side in both directions, a phone, 10,000 entries |
+| [CX-21](IMPLEMENTATION-TASKS.md#cx-21) | QuickView | Merged into develop | [392](https://github.com/Lozema/Lozema/pull/392) | `tests/browser/quick-view.test.ts`: every way in and out, related records and the way back, a refused and a lost action, a phone. It stands in a file of its own, so that pages with `HoverCard` do not grow |
+| [CX-22](IMPLEMENTATION-TASKS.md#cx-22) | ColorPicker | Merged into develop | [392](https://github.com/Lozema/Lozema/pull/392) | `tests/browser/color-picker.test.ts`: the three notations typed and pasted, everything with the keyboard, contrast, a color of the theme that stays one, and that `ColorInput` without `picker` loads nothing |
+| [CX-23](IMPLEMENTATION-TASKS.md#cx-23) | Combobox, MultiSelect and ItemList | Merged into develop | [392](https://github.com/Lozema/Lozema/pull/392) | `tests/browser/groups-in-lists.test.ts`: headings, keys through the groups, typing, and that the heading is read once |
+| [CX-24](IMPLEMENTATION-TASKS.md#cx-24) | Calendar and TimePicker | Merged into develop | [392](https://github.com/Lozema/Lozema/pull/392) | `tests/browser/work-calendar.test.ts` and `src/Lozema.React/work-calendar/months.test.ts`: the months of 1440 to 1460 against a published table, weeks, marks, keys, date fields with Hijri months, seconds and now |
+| [CX-25](IMPLEMENTATION-TASKS.md#cx-25) | MoneyText | Merged into develop | [392](https://github.com/Lozema/Lozema/pull/392) | `tests/browser/money.test.ts`: the points of EGP, KWD and JPY at the same place in both directions, in a table and in the data grid, copying, and one sum for each currency |
+| [CX-26](IMPLEMENTATION-TASKS.md#cx-26) | Carousel, WaitDialog and FigureTag | Merged into develop | [392](https://github.com/Lozema/Lozema/pull/392) | `tests/browser/page-parts.test.ts`: one to four items by width, no movement by itself, both directions, progress and cancel, the badge as a button |
+| [CX-27](IMPLEMENTATION-TASKS.md#cx-27) | Milestone check of 1.1 | Merged into develop | [392](https://github.com/Lozema/Lozema/pull/392) | `tests/app/modules.test.ts` and `tests/modules/kit.mjs`: the example module takes the new parts from the kit; `tests/app/product-page.test.ts`: the record page with the new parts, in both layouts; Entry 57 of `docs/PENDING-OWNER-VISUAL-REVIEW.md`: pictures and open questions |
 
 ## 1.2 Advanced analytics
 
 | Task | Component | State | Pull request | Evidence |
 | --- | --- | --- | --- | --- |
-| [CX-30](IMPLEMENTATION-TASKS.md#cx-30) | Charts that filter | Planned | - | - |
-| [CX-31](IMPLEMENTATION-TASKS.md#cx-31) | VisualFilterBar | Planned | - | - |
-| [CX-32](IMPLEMENTATION-TASKS.md#cx-32) | Analytical dashboard | Planned | - | - |
-| [CX-33](IMPLEMENTATION-TASKS.md#cx-33) | ChartExplorer | Planned | - | - |
+| [CX-30](IMPLEMENTATION-TASKS.md#cx-30) | Charts that filter | Built, not merged | - | `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server |
+| [CX-31](IMPLEMENTATION-TASKS.md#cx-31) | VisualFilterBar | Built, not merged | - | `tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure; `src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition |
+| [CX-32](IMPLEMENTATION-TASKS.md#cx-32) | Analytical dashboard | Built, not merged | - | `tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application; `tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library; `tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted |
+| [CX-33](IMPLEMENTATION-TASKS.md#cx-33) | ChartExplorer | Built, not merged | - | `src/Lozema.React/chart-explorer/kinds.test.ts` and `tests/browser/chart-explorer.test.ts`: only suitable kinds are offered, and the others say why; `tests/app/reports.test.ts`: the numbers are those of the database and a saved chart opens the same, on the real application; `tests/dotnet/Lozema.Admin.Tests/ReportExplorerTests.cs`: the page is offered only the measures of the reader, and the server refuses the others |
 
 ## 1.3 Planning and resources
 

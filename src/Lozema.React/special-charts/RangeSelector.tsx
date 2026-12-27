@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { useRef, useState, type PointerEvent } from 'react';
-import { useSaid } from '../charts/ChartTable';
+import { useSaid } from '../charts/said';
 import { areaPath, linePath } from '../charts/geometry';
 import { useWidth } from '../charts/useWidth';
 import { Button, moveByArrow, useDateSettings, useReader } from '../index';

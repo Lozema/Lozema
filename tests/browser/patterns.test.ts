@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { parts as all } from '../../docs/library/site/catalog.mjs';
 import { allThemes, checkAccess, isSideways, languages, openStage, type Values } from '../lib/stage';
 
-/* DS-13. The page patterns LZ-ADM-01 to 15 as live pages. The workflows are the acceptance lines of study/v1/results/component-specs/admin-patterns.md. */
+/* DS-13. The page patterns LZ-ADM-01 to 15 as live pages, and LZ-ADD-52, the analytical page of CX-32. The workflows are the acceptance lines of study/v1/results/component-specs/admin-patterns.md. */
 let stage: Awaited<ReturnType<typeof openStage>>;
 beforeAll(async () => { stage = await openStage(); });
 afterAll(() => stage?.close());
@@ -334,5 +334,65 @@ describe.concurrent.each(languages)('%s', language => {
     await stage.change(page, 'JobsPattern', language, 'haly', { state: 'denied' });
     within(await page.locator(`button[aria-label^="${t('تشغيل الآن', 'Run now')}"]:enabled, [role="switch"]:enabled`).count()).toBe(0);
     await page.close();
+  });
+
+  describe.concurrent('analytical page', () => {
+    type Page = Awaited<ReturnType<typeof stage.open>>['page'];
+    const figure = async (page: Page) => (await page.locator('.lz-kpi-value').first().innerText()).trim();
+    const orders = (page: Page) => page.locator('#analysis-orders');
+    const days = (page: Page) => page.locator('.lz-chart-plot').locator('.lz-chart-room, .lz-chart-chosen > rect');
+
+    test('a value of a chart filters figures and list, and every figure equals the records', async ({ expect: within }) => {
+      const { page } = await stage.open('AnalysisPattern', language);
+      await orders(page).getByRole('heading', { name: '(23)' }).waitFor();
+      within(await figure(page)).toBe('23');
+      await page.locator('.lz-filter-chart').first().getByRole('button', { name: t('مشحون', 'Shipped') }).click();
+      await within.poll(() => figure(page)).not.toBe('23');
+      const count = await figure(page);
+      await orders(page).getByRole('heading', { name: `(${count})` }).waitFor();
+      within(await orders(page).locator('.lz-table [data-row]').count()).toBe(Math.min(8, Number(count)));
+      within(new Set(await orders(page).locator('.lz-table [data-row] .lz-badge').allInnerTexts())).toEqual(new Set([t('مشحون', 'Shipped')]));
+      /* The link of a figure leads to the same records. */
+      within(await page.locator('.lz-kpi a, a.lz-kpi').first().getAttribute('href')).toBe('#analysis-orders');
+      await page.close();
+    });
+
+    test('a day in the large chart filters everything, and the chart keeps the other days', async ({ expect: within }) => {
+      const { page } = await stage.open('AnalysisPattern', language);
+      await orders(page).getByRole('heading', { name: '(23)' }).waitFor();
+      const before = await days(page).count();
+      /* Two orders came on the last day. */
+      await days(page).last().click();
+      await orders(page).getByRole('heading', { name: '(2)' }).waitFor();
+      within(await figure(page)).toBe('2');
+      within(await page.locator('.lz-chart-plot .lz-chart-chosen').count()).toBeGreaterThan(0);
+      within(await days(page).count()).toBeGreaterThanOrEqual(before);
+      await page.close();
+    });
+
+    test('what is chosen stands in the address and is there again after a reload', async ({ expect: within }) => {
+      const { page } = await stage.open('AnalysisPattern', language);
+      await page.locator('.lz-filter-chart').first().getByRole('button', { name: t('مشحون', 'Shipped') }).click();
+      await within.poll(() => new URL(page.url()).searchParams.get('where')).toContain('shipped');
+      await within.poll(() => figure(page)).not.toBe('23');
+      const count = await figure(page);
+      await page.reload();
+      await orders(page).getByRole('heading', { name: `(${count})` }).waitFor();
+      within(await figure(page)).toBe(count);
+      await page.close();
+    });
+
+    test('a part that waits or fails holds nothing else up, and can be tried again', async ({ expect: within }) => {
+      const { page } = await stage.open('AnalysisPattern', language, { values: { state: 'loading' } });
+      await orders(page).getByRole('heading', { name: '(23)' }).waitFor();
+      within(await page.locator('[data-shows="loading"]').count()).toBe(1);
+      await stage.change(page, 'AnalysisPattern', language, 'haly', { state: 'error' });
+      await page.locator('[data-shows="error"]').waitFor();
+      await orders(page).getByRole('heading', { name: '(23)' }).waitFor();
+      await page.getByRole('button', { name: t('إعادة المحاولة', 'Try again') }).click();
+      await days(page).last().waitFor();
+      within(await page.locator('[data-shows="error"]').count()).toBe(0);
+      await page.close();
+    });
   });
 });

@@ -26,7 +26,7 @@ export interface PageData extends MoneyRights { OrderId?: number; Statuses: Reco
 /** In the language of the page. An order keeps its lines when a product is deleted. */
 export const productName = (line: OrderLine, language: string): string | undefined => (language === 'en' ? line.ProductEnglishName : null) ?? line.ProductArabicName;
 
-export const CURRENCY = 'SAR';
+export { CURRENCY } from '../currency.ts';
 export const TONES: Record<string, Tone> = { new: 'neutral', confirmed: 'info', packing: 'warning', shipped: 'info', done: 'success', cancelled: 'neutral' };
 export const STEPS = ['new', 'confirmed', 'packing', 'shipped', 'done'];
 
