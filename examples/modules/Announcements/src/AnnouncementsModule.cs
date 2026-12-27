@@ -25,6 +25,7 @@ public sealed class AnnouncementsModule : LozemaModule
             .Action("save", Manage, SaveAsync)
             .Action("delete", Manage, DeleteAsync)
             .Part(ModulePlaces.Dashboard, "latest", View, LatestAsync)
+            .Card(ModulePlaces.Dashboard, "news", View, NewsAsync)
             .On("core/sales.order/update", OrderChangedAsync);
     }
 
@@ -156,6 +157,13 @@ public sealed class AnnouncementsModule : LozemaModule
             <p><small>{context.Text("changed", changed)}</small></p>
             """);
     }
+
+    /// <summary>A card needs neither markup nor a script: the application draws it. See "A card on the dashboard" in the guide.</summary>
+    private static async Task<ModuleCard> NewsAsync(ModuleRequest request, IModuleContext context, CancellationToken cancellationToken) => new TimelineCard(context.Text("news"),
+        [.. (await ReadAsync(context, 5, cancellationToken)).OrderByDescending(one => one.CreatedDate).Select(one => new CardEntry(one.CreatedDate, context.Text("news.one", one.Title)) { Actor = one.CreatedBy })])
+    {
+        Href = context.PageAddress(),
+    };
 
     /// <summary>Counts the changes of orders. An event says which record changed and not to what, because not everybody may read orders.</summary>
     private static async Task OrderChangedAsync(ModuleEvent happened, IModuleContext context, CancellationToken cancellationToken)

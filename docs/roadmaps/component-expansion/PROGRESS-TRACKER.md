@@ -6,10 +6,10 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 12 |
+| Planned | 0 |
 | In progress | 0 |
-| Built, not merged | 7 |
-| Merged into develop | 31 |
+| Built, not merged | 14 |
+| Merged into develop | 38 |
 | Verified | 0 |
 | Blocked | 0 |
 
@@ -58,32 +58,34 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | Task | Component | State | Pull request | Evidence |
 | --- | --- | --- | --- | --- |
-| [CX-40](IMPLEMENTATION-TASKS.md#cx-40) | GanttChart: links | Built, not merged | - | `tests/browser/planning.test.ts`: the ends of all four kinds, their words, a broken one, links by keyboard and by pulling, a refused circle, and free days of one row; `src/Lozema.React/planning/planning.test.ts`: the first day that each kind allows |
-| [CX-41](IMPLEMENTATION-TASKS.md#cx-41) | Resource allocation | Built, not merged | - | `tests/browser/resource-load.test.ts`: too much in words, days off as no time, the same days below each other while either part scrolls; `src/Lozema.React/resource-load/load.test.ts`: the hours by day |
-| [CX-42](IMPLEMENTATION-TASKS.md#cx-42) | PlanningCalendar | Built, not merged | - | `tests/browser/planning.test.ts`: copying with Ctrl and the mouse and with keys alone, closed hours of each row, days off by name; `tests/browser/scheduler-many.test.ts`: 1,000 events in a month scroll, and one is pulled among them |
-| [CX-43](IMPLEMENTATION-TASKS.md#cx-43) | SinglePlanningCalendar | Built, not merged | - | `tests/browser/event-calendar-moves.test.ts`: pulling, stretching, making, whole days that take hours, keys, a finger, and a calendar that is only read; `src/Lozema.React/event-calendar/moves.test.ts`: the new times |
-| [CX-44](IMPLEMENTATION-TASKS.md#cx-44) | DateStrip | Built, not merged | - | `tests/browser/calendar-parts.test.ts`: keys in both directions, marks, closed days, several days, a period, 320 pixels |
-| [CX-45](IMPLEMENTATION-TASKS.md#cx-45) | Scheduling | Built, not merged | - | `tests/planning/cases.json`: twelve plans that `planDates.test.ts` and `PlanDatesTests.cs` both run, with circles that are refused and named; `tests/browser/planning.test.ts`: every change is shown before it is made |
-| [CX-46](IMPLEMENTATION-TASKS.md#cx-46) | CalendarCard | Built, not merged | - | `tests/browser/calendar-parts.test.ts`: how many events a day has, one month at a time, narrow and wide cards |
+| [CX-40](IMPLEMENTATION-TASKS.md#cx-40) | GanttChart: links | Merged into develop | [394](https://github.com/Lozema/Lozema/pull/394) | `tests/browser/planning.test.ts`: the ends of all four kinds, their words, a broken one, links by keyboard and by pulling, a refused circle, and free days of one row; `src/Lozema.React/planning/planning.test.ts`: the first day that each kind allows |
+| [CX-41](IMPLEMENTATION-TASKS.md#cx-41) | Resource allocation | Merged into develop | [394](https://github.com/Lozema/Lozema/pull/394) | `tests/browser/resource-load.test.ts`: too much in words, days off as no time, the same days below each other while either part scrolls; `src/Lozema.React/resource-load/load.test.ts`: the hours by day |
+| [CX-42](IMPLEMENTATION-TASKS.md#cx-42) | PlanningCalendar | Merged into develop | [394](https://github.com/Lozema/Lozema/pull/394) | `tests/browser/planning.test.ts`: copying with Ctrl and the mouse and with keys alone, closed hours of each row, days off by name; `tests/browser/scheduler-many.test.ts`: 1,000 events in a month scroll, and one is pulled among them |
+| [CX-43](IMPLEMENTATION-TASKS.md#cx-43) | SinglePlanningCalendar | Merged into develop | [394](https://github.com/Lozema/Lozema/pull/394) | `tests/browser/event-calendar-moves.test.ts`: pulling, stretching, making, whole days that take hours, keys, a finger, and a calendar that is only read; `src/Lozema.React/event-calendar/moves.test.ts`: the new times |
+| [CX-44](IMPLEMENTATION-TASKS.md#cx-44) | DateStrip | Merged into develop | [394](https://github.com/Lozema/Lozema/pull/394) | `tests/browser/calendar-parts.test.ts`: keys in both directions, marks, closed days, several days, a period, 320 pixels |
+| [CX-45](IMPLEMENTATION-TASKS.md#cx-45) | Scheduling | Merged into develop | [394](https://github.com/Lozema/Lozema/pull/394) | `tests/planning/cases.json`: twelve plans that `planDates.test.ts` and `PlanDatesTests.cs` both run, with circles that are refused and named; `tests/browser/planning.test.ts`: every change is shown before it is made |
+| [CX-46](IMPLEMENTATION-TASKS.md#cx-46) | CalendarCard | Merged into develop | [394](https://github.com/Lozema/Lozema/pull/394) | `tests/browser/calendar-parts.test.ts`: how many events a day has, one month at a time, narrow and wide cards |
 
 ## 1.4 Smart components
 
 | Task | Component | State | Pull request | Evidence |
 | --- | --- | --- | --- | --- |
-| [CX-50](IMPLEMENTATION-TASKS.md#cx-50) | Description of data | Planned | - | - |
-| [CX-51](IMPLEMENTATION-TASKS.md#cx-51) | SmartForm | Planned | - | - |
-| [CX-52](IMPLEMENTATION-TASKS.md#cx-52) | SmartTable | Planned | - | - |
-| [CX-53](IMPLEMENTATION-TASKS.md#cx-53) | SmartList | Planned | - | - |
-| [CX-54](IMPLEMENTATION-TASKS.md#cx-54) | SmartChart | Planned | - | - |
-| [CX-55](IMPLEMENTATION-TASKS.md#cx-55) | ConfigurableCard | Planned | - | - |
+| [CX-50](IMPLEMENTATION-TASKS.md#cx-50) | Description of data | Built, not merged | - | The decision of the owner of 27 December 2026 in [DATA-DESCRIPTION.md](DATA-DESCRIPTION.md); `MetadataTests`: fields without a right are absent, and the types for TypeScript are those of C# |
+| [CX-51](IMPLEMENTATION-TASKS.md#cx-51) | SmartForm | Built, not merged | - | `tests/description/cases.json`: 17 kinds of values, found the same in `checks.test.ts` and `FormChecksTests.cs`; `tests/browser/smart-form.test.ts`: sections and limits, errors with the way to the field, an own control, reading only, a newer server, 320 pixels |
+| [CX-52](IMPLEMENTATION-TASKS.md#cx-52) | SmartTable | Built, not merged | - | `MetadataTests`: order, filters, digits and the values of enumerations come from C#; `tests/browser/smart-data.test.ts`: columns and first order, search and pages, filters, saved views, a view with too much, late answers, the address, 320 pixels |
+| [CX-53](IMPLEMENTATION-TASKS.md#cx-53) | SmartList | Built, not merged | - | `tests/browser/smart-data.test.ts`: the same description and data as the table, order from a menu, groups |
+| [CX-54](IMPLEMENTATION-TASKS.md#cx-54) | SmartChart | Built, not merged | - | `MetadataTests`: currency and measures come from C#; `tests/description/questions.json`: page and server allow the same questions; `tests/browser/smart-chart.test.ts`: what is offered, the numbers of the table also after a filter, currency and digits, months, a failure at 320 pixels |
+| [CX-55](IMPLEMENTATION-TASKS.md#cx-55) | ConfigurableCard | Built, not merged | - | `tests/cards/cards.json`: C# writes and the page reads the same cards, and 19 faults are named by their place; `cards.test.ts`: only the web, email and phone become links, and a page can allow less; `tests/browser/configurable-card.test.ts`: all six kinds, a fault beside a good card, 320 pixels; `tests/app/modules.test.ts`: a module adds a card in C#, trusted and in a closed process |
+| [CX-56](IMPLEMENTATION-TASKS.md#cx-56) | Metadata Engine and its addresses | Built, not merged | - | `MetadataEngineTests`: the engine works with a second adapter that knows no framework; `MetadataTests`: relationships, limits and rights come from the row, `/api/metadata/v1` over HTTP, the OpenAPI document, and a save that breaks the definition is refused; `independent.test.ts`: the React library names nothing of the framework; `tests/app/categories.test.ts`: the form of the categories works from the engine |
+| [CX-57](IMPLEMENTATION-TASKS.md#cx-57) | SmartFilters and SmartCards | Built, not merged | - | `tests/browser/smart-data.test.ts`: fields, badges, order and pages of the cards, filters that a figure follows, 320 pixels; `tests/description/filters.json`: page, engine and framework read the same conditions |
 
 ## 1.5 Components for AI
 
 | Task | Component | State | Pull request | Evidence |
 | --- | --- | --- | --- | --- |
-| [CX-60](IMPLEMENTATION-TASKS.md#cx-60) | AiNotice and states | Planned | - | - |
-| [CX-61](IMPLEMENTATION-TASKS.md#cx-61) | AiButton | Planned | - | - |
-| [CX-62](IMPLEMENTATION-TASKS.md#cx-62) | Prompts | Planned | - | - |
-| [CX-63](IMPLEMENTATION-TASKS.md#cx-63) | AiWritingAssistant | Planned | - | - |
-| [CX-64](IMPLEMENTATION-TASKS.md#cx-64) | Regenerate and versions | Planned | - | - |
-| [CX-65](IMPLEMENTATION-TASKS.md#cx-65) | AiReview | Planned | - | - |
+| [CX-60](IMPLEMENTATION-TASKS.md#cx-60) | AiNotice and states | Built, not merged | - | `answers.test.ts`: every state, a stop that does not wait, an Arabic letter cut in two; `tests/browser/ai.test.ts`: start and end are announced, consent is told to the page and kept nowhere, no request leaves the page |
+| [CX-61](IMPLEMENTATION-TASKS.md#cx-61) | AiButton | Built, not merged | - | `tests/browser/ai.test.ts`: the focus stays from start to stop and back, also with a menu |
+| [CX-62](IMPLEMENTATION-TASKS.md#cx-62) | Prompts | Built, not merged | - | `tests/browser/ai.test.ts`: a ready question gives its id, a guided one gives data |
+| [CX-63](IMPLEMENTATION-TASKS.md#cx-63) | AiWritingAssistant | Built, not merged | - | `held.test.ts`; `tests/browser/ai.test.ts`: whole text, marked part, typing meanwhile, the way back, the editor with its list of what is allowed |
+| [CX-64](IMPLEMENTATION-TASKS.md#cx-64) | Regenerate and versions | Built, not merged | - | `tests/browser/ai.test.ts`: the place in words, and a question before a changed version leaves |
+| [CX-65](IMPLEMENTATION-TASKS.md#cx-65) | AiReview | Built, not merged | - | `reviews.test.ts`; `ReviewedProposalsTests`: an accepted value is the one of the server; `tests/browser/ai.test.ts`: nothing is saved before each has a decision, all refused in one step |

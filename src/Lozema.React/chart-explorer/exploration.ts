@@ -6,6 +6,8 @@ export interface ExploreDimension {
   title: string;
   /** `time` for moments in their order, `order` for steps such as days of the week or states, `names` for everything else. */
   type: 'time' | 'order' | 'names';
+  /** Dimensions of the same field, such as its day and its month, do not divide each other. */
+  field?: string | undefined;
 }
 export interface ExploreMeasure {
   id: string;
@@ -27,6 +29,8 @@ export interface Exploration {
 }
 export const KINDS: readonly ExploreKind[] = ['column', 'line', 'bar', 'stacked', 'donut', 'heatmap'];
 
+export const isSameField = (one: ExploreDimension, other: ExploreDimension) => one.id === other.id || (one.field !== undefined && one.field === other.field);
+
 /** The dimensions that a measure can be divided by. */
 export const dimensionsOf = (measure: ExploreMeasure | undefined, dimensions: readonly ExploreDimension[]): readonly ExploreDimension[] => dimensions.filter(({ id }) => !measure?.by || measure.by.includes(id));
 
@@ -47,7 +51,7 @@ export function readExploration(saved: unknown, measures: readonly ExploreMeasur
   if (!chosen || !first) return null;
   return {
     measure: chosen.id, by: first.id,
-    split: open.find(({ id }) => id === split && id !== first.id)?.id ?? null,
+    split: open.find(one => one.id === split && !isSameField(one, first))?.id ?? null,
     kind: KINDS.find(one => one === kind) ?? null,
   };
 }

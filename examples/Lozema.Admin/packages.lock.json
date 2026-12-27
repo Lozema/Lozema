@@ -22,6 +22,15 @@
           "MimeKit.Core": "5.1.0"
         }
       },
+      "Microsoft.AspNetCore.OpenApi": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "NPHf2gF36awdM8oW1bDNGTuHaDCSoI1ir51LTHdbHDq4pk3T4tEtKXc17cFFmvMnZQNZZ6ZHIYKGj9120ILTbA==",
+        "dependencies": {
+          "Microsoft.OpenApi": "[2.13.0, 3.0.0)"
+        }
+      },
       "Net.Codecrete.QrCodeGenerator": {
         "type": "Direct",
         "requested": "[3.2.1, )",
@@ -185,6 +194,11 @@
           "FluentMigrator.Abstractions": "8.0.1"
         }
       },
+      "Microsoft.OpenApi": {
+        "type": "Transitive",
+        "resolved": "2.13.0",
+        "contentHash": "wavlgBYnn7uU/ZGhFHNl0UlDOlwz+6KRduKkqdCCbfxxANaQ1rmBpETVGdwXanAM6twQOxsvI3CBEGF4OScbeQ=="
+      },
       "MimeKit.Core": {
         "type": "Transitive",
         "resolved": "5.1.0",
@@ -272,6 +286,7 @@
       "lozema.bridge": {
         "type": "Project",
         "dependencies": {
+          "Lozema.AspNetCore": "[0.1.0, )",
           "Serenity.Assets": "[10.19.0, )",
           "Serenity.Corelib": "[10.19.0, )",
           "Serenity.Extensions": "[10.19.0, )",

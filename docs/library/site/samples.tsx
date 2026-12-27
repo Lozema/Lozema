@@ -20,7 +20,7 @@ import * as Rich from '@lozema/react/rich-text';
 import { useState, type ReactNode } from 'react';
 import { pictures } from './data/pictures';
 
-type Words = (ar: string, en: string) => string;
+export type Words = (ar: string, en: string) => string;
 /** What the controls of a page say, where it has controls of its own. */
 export type Values = Readonly<Record<string, string | number | boolean>>;
 /** An example with controls of its own. */

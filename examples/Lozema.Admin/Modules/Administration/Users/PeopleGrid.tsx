@@ -27,16 +27,9 @@ export class PeopleGrid extends ListGrid<Person, Filters, Options> {
   protected override createColumns(): Column<Person>[] {
     const column = (field: string, width: number, minWidth: number) => ({ field, name: personTitle(field), width, minWidth, sortable: true });
     const columns: Column<Person>[] = [
-      { ...column('DisplayName', 200, 120), format: ({ item }) => {
-        if (!item) return '';
-        const open = document.createElement('button');
-        open.type = 'button';
-        open.className = 'host-open';
-        open.setAttribute('aria-haspopup', 'dialog');
-        open.textContent = item.DisplayName;
-        open.addEventListener('click', () => this.options.onOpen(item.UserId));
-        return open;
-      } },
+      { ...column('DisplayName', 200, 120), format: ({ item }) => item ? Object.assign(document.createElement('button'), {
+        type: 'button', className: 'host-open', ariaHasPopup: 'dialog', textContent: item.DisplayName, onclick: () => this.options.onOpen(item.UserId),
+      }) : '' },
       { ...column('Username', 160, 105), format: ({ item }) => drawn(<bdi>{item?.Username}</bdi>) },
       { ...column('Email', 250, 149), format: ({ item }) => drawn(<bdi>{item?.Email}</bdi>) },
       { ...column('RoleNames', 180, 120), format: ({ item }) => drawn(<span className="host-line">{(item?.RoleNames?.split('\n') ?? []).map(role => <Badge key={role}>{role}</Badge>)}</span>) },

@@ -8,6 +8,14 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 ### New
 
+- The Lozema Metadata Engine: fields are defined once in C#, and every page reads them from `/api/metadata/v1`, for the person who asks and in their language, with limits, relationships and rights. `IMetadataAdapter` keeps the admin framework replaceable, `[Described]`, `[Pattern]`, `[Control]`, `[Wide]`, `[WrittenIn]`, `[Tone]` and `[MetadataExtension]` add to it, OpenAPI describes it, and the server holds every save to the same definition. In React, `loadForm`, `loadList` and `loadNames` from `@lozema/react/metadata`.
+- `SmartCards` and `SmartFilters` from `@lozema/react/smart-data`: the records of a smart table as cards, and its filters alone, for a page whose charts and cards follow one set of filters.
+- `SmartForm` and `useSmartForm` from `@lozema/react/smart-form`: a form from what the server says about it for one person, with sections, names, limits and rights. `FormChecks` finds the same problems on the server as the page, and any field can have a control of your own.
+- `SmartTable`, `SmartList` and `useSmartData` from `@lozema/react/smart-data`: a whole list page from what the server says about it for one person: columns with names, formats and order, filters, saved views, a choice of columns and pages. Filters, order and page can stand in the address.
+- `SmartChart` from `@lozema/react/smart-chart`: a chart of the records in a smart table, with its filters. What can be counted, by what, the currency and the digits come from the server: `[Measure]` and `[Currency]` on a property in C#. `ChartQuestion.IsOfferedBy` refuses a question that was not offered.
+- `@lozema/react/ai`: what stands around a text that AI writes: `AiNotice`, `AiMark`, `AiAnswer`, `AiButton`, `QuickPrompts`, `GuidedPrompt`, `AiVersions`, and `useAiAnswer` with `textOf` for an answer that arrives in parts. `AiWritingAssistant` from `@lozema/react/ai-writing` helps beside a text field or the editor and never replaces a text by itself. `AiReview` from `@lozema/react/ai-review` lets a person decide about each proposed value, and `ReviewedProposals.TryJoin` in `Lozema.AspNetCore` checks the decisions. No part speaks to an AI service.
+- `RichTextEditor` takes `target`, a way for a tool of the page to read the marked part and to write into it.
+- `ConfigurableCard` from `@lozema/react/configurable-card`: a card from JSON, as a figure, list, table, chart, calendar or timeline. It is checked before it is drawn, a fault shows in its own card only, and `javascript:` and its kind never become a link. A module adds one to the dashboard with `Card(...)` in C#, without markup or a script.
 - `planDates` from `@lozema/react/plan-dates` and `PlanDates.Propose` in C#: new dates for a plan, with the same result on both sides. What follows a late task moves to the next working day, first and last days are kept or named, a circle is refused with the tasks in it, and the chain that sets the end of the plan is given. Nothing moves by itself: a page shows the changes and asks.
 - `DateStrip` and `CalendarCard` from `@lozema/react/calendar-parts`: days in one row for one day, several or a period, as many as there is room for, and a month in a card for a dashboard that says how many events each day has and lists those of the chosen day. `WorkCalendar` tells with `onPeriod` which months are shown.
 - `ResourceLoad` from `@lozema/react/resource-load`: how much work each person has by day, week or month against the time there is, alone or below the `GanttChart` of the same tasks, where both scroll together. Too much is said in words, days off count as no time, and a task that falls wholly into a holiday is named. `loadOf` gives the same numbers to code.
@@ -64,6 +72,7 @@ No version has been released. The packages carry the number 0.1.0 while they are
 
 ### Changed
 
+- A number, date or amount that cannot be read shows its error only after the press that left the field. Before, the error moved the button away in Firefox and Safari, and the first press on "Save" did nothing.
 - The text editor is lighter: 21 KB less before compression. It brought along parts that it never used.
 - The rows of `RecordPicker` come together with the filters above them. The filters came later and pushed the rows down, so a quick press could meet another place.
 - `TextArea` in a dialog now has the rows it was given from the start. It showed one until something was typed.

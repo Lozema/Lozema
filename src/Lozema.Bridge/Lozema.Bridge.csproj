@@ -17,6 +17,7 @@
     <PackageReference Include="Serenity.Corelib" />
     <PackageReference Include="Serenity.Extensions" />
     <PackageReference Include="Serenity.Net.Web" />
+    <ProjectReference Include="../Lozema.AspNetCore/Lozema.AspNetCore.csproj" />
   </ItemGroup>
   <!-- wwwroot is copied from dist by "node build/build.mjs". -->
   <Target Name="CheckDesignFiles" BeforeTargets="BeforeBuild">

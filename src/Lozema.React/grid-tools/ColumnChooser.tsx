@@ -2,7 +2,7 @@
 import { formatNumber } from '@lozema/core';
 import { useId, useRef, type KeyboardEvent } from 'react';
 import { announce, Button, Checkbox, IconButton, PopoverButton, ToggleButton, useReader } from '../index';
-import { usePanelWords } from './panelWords';
+import { useChooserWords } from './chooserWords';
 import { fill } from './words';
 
 export interface ChooserColumn {
@@ -30,7 +30,7 @@ export interface ColumnChooserProps<Column extends ChooserColumn = ChooserColumn
 
 /** Which columns a list shows, in what order, how wide, and which ones stay in sight. All that the mouse does in the headers, for everybody. */
 export function ColumnChooser<Column extends ChooserColumn>({ iconOnly, ...rest }: ColumnChooserProps<Column>) {
-  const words = usePanelWords();
+  const words = useChooserWords();
   return <PopoverButton icon="columns" iconOnly={iconOnly} label={words.columns}><Columns {...rest} /></PopoverButton>;
 }
 
@@ -39,7 +39,7 @@ const placeOf = ({ isPinned }: ChooserColumn) => (isPinned === 'end' ? 'end' : i
 const inOrder = <Column extends ChooserColumn>(columns: readonly Column[]) => (['start', 'middle', 'end'] as const).flatMap(place => columns.filter(one => placeOf(one) === place));
 
 function Columns<Column extends ChooserColumn>({ columns: given, onChange, onUsual, onWidth, canPin = true }: Omit<ColumnChooserProps<Column>, 'iconOnly'>) {
-  const words = usePanelWords();
+  const words = useChooserWords();
   const reader = useReader();
   const hint = useId();
   const list = useRef<HTMLUListElement>(null);

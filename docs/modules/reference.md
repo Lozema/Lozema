@@ -44,6 +44,7 @@ One public class that inherits from `LozemaModule`, with a constructor without a
 | `Page(name, right, draw)` | `/m/<id>/<name>`. The first page has an empty name. |
 | `Action(name, right, run)` | A POST request that only pages of the application can send |
 | `Part(place, name, right, draw)` | A part of a page: `ModulePlaces.Home`, `Dashboard`, `Product`, `Order`. For the last two, `request["record"]` is the number of the record. |
+| `Card(place, name, right, fill)` | A card at the same places, without markup and scripts: `FigureCard`, `ListCard`, `TableCard`, `ChartCard`, `CalendarCard` or `TimelineCard`. The application draws it. See [the guide](guide.md#a-card-on-the-dashboard). |
 | `On(eventName, hear)` | Hears an event. The name may end with `*`. Events of the core and of other modules must stand in `access.events`, also for modules that are trusted. |
 
 Names have small letters, digits and hyphens. `files` is taken.

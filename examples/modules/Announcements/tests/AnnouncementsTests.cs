@@ -24,6 +24,9 @@ public sealed class AnnouncementsTests
         Assert.Contains("مثبت", page.Html, StringComparison.Ordinal);
         Assert.DoesNotContain("/edit", page.Html, StringComparison.Ordinal);
         Assert.Contains("العيد", (await host.PartAsync(ModulePlaces.Dashboard, "latest", Reader)).Html, StringComparison.Ordinal);
+        var news = (await host.PartAsync(ModulePlaces.Dashboard, "news", Reader)).Card!.Value;
+        Assert.Equal("timeline", news.GetProperty("kind").GetString());
+        Assert.Equal("نُشر إعلان: العيد <b>قريب</b>", news.GetProperty("entries")[0].GetProperty("text").GetString());
         Assert.Equal((1, "example.announcements/announced"), Assert.Single(await host.PublishedAsync()) is var (company, name, _) ? (company, name) : default);
 
         await host.ActionAsync("save", new { id = $"{id}", title = "انتهى", text = "شكرًا" }, Writer);

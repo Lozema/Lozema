@@ -19,6 +19,7 @@
   <ItemGroup>
     <PackageReference Include="FluentMigrator.Runner.Postgres" />
     <PackageReference Include="MailKit" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Net.Codecrete.QrCodeGenerator" />
     <PackageReference Include="Npgsql" />
     <PackageReference Include="Serenity.Assets" />

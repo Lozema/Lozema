@@ -1614,5 +1614,387 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-57",
+  "en": "Smart form",
+  "ar": "نموذج ذكي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The server knows the fields, their limits and the rights already, and the author of a React page writes all of it again",
+  "required": {
+   "purpose": "A form drawn from what the server says about it for one person: sections, names, limits and rights, with the same checks in the page and on the server, and own controls in place of single fields",
+   "shows": [
+    "errors",
+    "read-only",
+    "replaced"
+   ]
+  },
+  "near": "LZ-FRM-03 is the form that the admin framework draws, and only there",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-form"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-58",
+  "en": "Smart table",
+  "ar": "جدول ذكي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Each list page of React repeats the columns, their names, formats and filters that the server knows already, with its own code for pages, views and late answers",
+  "required": {
+   "purpose": "A whole list page from what the server says about it for one person: columns with names, formats and order, filters, saved views, choice of columns and pages, all kept in the address when wanted. A late answer is never shown",
+   "shows": [
+    "view",
+    "partial",
+    "no-results",
+    "loading",
+    "failed"
+   ]
+  },
+  "near": "The grid of the framework does this only inside the framework, and LZ-LST-01 gets everything from the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-data"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-59",
+  "en": "Smart list",
+  "ar": "قائمة ذكية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The same records are needed beside an open record or on a phone, and a second list would ask the server in its own way",
+  "required": {
+   "purpose": "The records of the smart table as a list for a narrow place: title, lines and value taken from the same description, with the same filters, order and pages",
+   "shows": [
+    "grouped",
+    "failed"
+   ]
+  },
+  "near": "An ordinary list gets its items ready made and asks the server for nothing",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-data"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-60",
+  "en": "Smart chart",
+  "ar": "رسم ذكي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "People filter a list and still cannot see how the records are spread, and a chart written by hand can show other numbers than the table",
+  "required": {
+   "purpose": "A chart of the records in a smart table. What can be counted, by what, the currency and the digits come from the server, the filters of the table count for it too, and the server refuses a question that it did not offer",
+   "shows": [
+    "table",
+    "money",
+    "time",
+    "failed"
+   ]
+  },
+  "near": "LZ-ADD-53 gets its measures, names and formats from code in the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-chart"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-61",
+  "en": "Configurable card",
+  "ar": "بطاقة قابلة للضبط",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Every module wants a place on the dashboard, and without a shared description each brings markup and scripts of its own",
+  "required": {
+   "purpose": "A card from JSON for a dashboard that others add to: a fixed set of kinds, without scripts or markup, checked before it is drawn, with a fault shown in its own card only. A module adds one in C# without a script",
+   "shows": [
+    "table",
+    "chart",
+    "calendar",
+    "timeline",
+    "empty",
+    "error"
+   ]
+  },
+  "near": "",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/configurable-card"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-62",
+  "en": "AI notice",
+  "ar": "تنبيه الذكاء الاصطناعي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "People must know when a text comes from AI and where their own text goes. Each module would word it differently",
+  "required": {
+   "purpose": "What AI does on a page and where the text of a person goes, with consent that is told to the page and an answer that can be remembered",
+   "shows": [
+    "only"
+   ]
+  },
+  "near": "A callout is only read, and asks for nothing",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-63",
+  "en": "AI mark",
+  "ar": "علامة الذكاء الاصطناعي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A text made by AI looks like any other once it is saved",
+  "required": {
+   "purpose": "Says in words that a text was made by AI, and that a person has checked it since",
+   "shows": [
+    "checked"
+   ]
+  },
+  "near": "A badge has words and a tone that each page chooses for itself",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-64",
+  "en": "AI answer",
+  "ar": "إجابة الذكاء الاصطناعي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "An answer takes seconds. Without its states people press again or leave",
+  "required": {
+   "purpose": "An answer that arrives word by word, with every state, a stop, and words for screen readers at the start and at the end only",
+   "shows": [
+    "waiting",
+    "writing",
+    "done",
+    "stopped",
+    "failed"
+   ]
+  },
+  "near": "Nothing in the library shows a text while it is being written",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-65",
+  "en": "AI button",
+  "ar": "زر الذكاء الاصطناعي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A long answer must be stopped where it was started",
+  "required": {
+   "purpose": "A button that starts an answer and stops it in the same place, alone, split or with a menu, and keeps the focus",
+   "shows": [
+    "running",
+    "menu",
+    "disabled"
+   ]
+  },
+  "near": "LZ-BTN-01 waits while it is busy and cannot be stopped",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-66",
+  "en": "Quick prompts",
+  "ar": "طلبات سريعة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Most people ask for the same few things and do not want to type them",
+  "required": {
+   "purpose": "Ready questions one press away and the rest in a menu. The page gets a name, and the server writes the sentence",
+   "shows": [
+    "running",
+    "disabled"
+   ]
+  },
+  "near": "A toolbar runs actions of the page and knows no answer that runs",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-67",
+  "en": "Guided prompt",
+  "ar": "طلب موجّه",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Many people do not know how to ask, and get a poor text",
+  "required": {
+   "purpose": "Choices that make up a question: kind, readers, length and words, checked before they are sent, given as data and not as a sentence",
+   "shows": [
+    "ready"
+   ]
+  },
+  "near": "A form saves a record; this one asks",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-68",
+  "en": "Answer versions",
+  "ar": "نسخ الإجابة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The first wording is seldom the best, and the one before must not be lost",
+  "required": {
+   "purpose": "Before, next and once more for an answer, with a question before a changed version is lost",
+   "shows": [
+    "one",
+    "running",
+    "changed"
+   ]
+  },
+  "near": "LZ-GRD-09 goes between pages of records",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-69",
+  "en": "Writing assistant",
+  "ar": "مساعد الكتابة",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Descriptions and messages are written all day, and copying them to another tool takes data out of the company",
+  "required": {
+   "purpose": "Help beside a text field or the editor, for the whole text or the marked part. The suggestion stands below, nothing is replaced without a press, and what was typed meanwhile is kept",
+   "shows": [
+    "editor",
+    "disabled"
+   ]
+  },
+  "near": "LZ-FRM-13 and the text area only take what is typed",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai-writing"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-70",
+  "en": "AI review",
+  "ar": "مراجعة الاقتراحات",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "AI reads data out of files and is sometimes wrong. A person must decide before it is saved",
+  "required": {
+   "purpose": "A person accepts, changes or refuses each value that AI proposes, with its reason and source, before anything is saved, and the server joins the decisions with its own proposals",
+   "shows": [
+    "read-only",
+    "empty"
+   ]
+  },
+  "near": "LZ-ADD-14 compares whole records and decides nothing",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/ai-review"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-71",
+  "en": "Smart filters",
+  "ar": "تصفية ذكية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "A page of charts follows one set of filters and has no table to bring them",
+  "required": {
+   "purpose": "Search, filters and saved views alone, from what the server says about a list for one person, so that charts and cards of a page follow one set of filters without a table",
+   "shows": [
+    "view",
+    "partial"
+   ]
+  },
+  "near": "LZ-ADD-29 gets its fields from the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-data"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-72",
+  "en": "Smart cards",
+  "ar": "بطاقات ذكية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Products, people and contracts are looked at one by one, and a page of cards would describe its fields a second time",
+  "required": {
+   "purpose": "The records of the smart table as cards: title, state and fields taken from the same description, with the same filters, order and pages",
+   "shows": [
+    "actions",
+    "no-results",
+    "loading",
+    "failed"
+   ]
+  },
+  "near": "LZ-ADD-61 is one card from JSON, and an ordinary card gets everything from the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-data"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

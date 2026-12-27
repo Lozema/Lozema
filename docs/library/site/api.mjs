@@ -116,10 +116,11 @@ export const openTypes = root => {
     };
     look(sourceFile);
     if (!tag) return null;
-    const attributes = tag.attributes.properties.map(one => ({ name: one.name.getText(sourceFile), from: one.getStart(sourceFile), to: one.end, ...literal(one.initializer) }));
+    /* `{...form.props}` has no name of its own and stays as it is. */
+    const attributes = tag.attributes.properties.filter(one => one.kind !== SyntaxKind.JsxSpreadAttribute).map(one => ({ name: one.name.getText(sourceFile), from: one.getStart(sourceFile), to: one.end, ...literal(one.initializer) }));
     const words = tag.kind === SyntaxKind.JsxOpeningElement && tag.parent.children.length === 1 && tag.parent.children[0].kind === SyntaxKind.JsxText ? tag.parent.children[0] : null;
     const hasContent = tag.kind === SyntaxKind.JsxOpeningElement;
-    return { end: attributes.at(-1)?.to ?? tag.tagName.end, attributes, ...(hasContent ? { children: words ? { from: words.pos, to: words.end, value: words.text } : { bound: true } } : {}) };
+    return { end: tag.attributes.properties.at(-1)?.end ?? tag.tagName.end, attributes, ...(hasContent ? { children: words ? { from: words.pos, to: words.end, value: words.text } : { bound: true } } : {}) };
   };
 
   /** Every attribute of `<name>` in a piece of code as it is written there. */

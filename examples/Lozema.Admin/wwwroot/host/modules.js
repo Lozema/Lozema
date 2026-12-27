@@ -231,5 +231,7 @@ for (const place of document.querySelectorAll('[data-module-parts]')) {
     /* Written by this server and by modules that it trusts. Others are in frames. */
     place.innerHTML = await answer.text();
     begin(place);
+    /* Cards are drawn by a script of their own, see moduleCards.tsx. It may be here before them or after them. */
+    document.dispatchEvent(new Event('module:parts'));
   }, () => {});
 }

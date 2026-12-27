@@ -119,6 +119,28 @@ Rights and menu lines stand in `module.json`. An administrator gives the rights 
 .On("example.announcements/announced", AnnouncedAsync)
 ```
 
+### A card on the dashboard
+
+A part draws its own markup. A card says only what it shows, and the application draws it like all others, in every theme, in both directions and on a phone. It needs no script and no React:
+
+```csharp
+.Card(ModulePlaces.Dashboard, "open-orders", "View", OpenOrdersAsync)
+```
+
+```csharp
+private static async Task<ModuleCard> OpenOrdersAsync(ModuleRequest request, IModuleContext context, CancellationToken cancellationToken)
+{
+    var found = await context.Database.QueryAsync<Counted>("SELECT count(*) AS total FROM announcements", null, cancellationToken);
+    return new FigureCard(context.Text("title"), found[0].Total) { Href = context.PageAddress() };
+}
+```
+
+There are six kinds: `FigureCard`, `ListCard`, `TableCard`, `ChartCard`, `CalendarCard` and `TimelineCard`. Write the words in the language of the reader with `context.Text`. The application writes numbers, money and dates itself. Text is always text: markup in it is shown as it was written. When a card does not fit, for example because a row has too few cells, it says where, and the cards beside it stay.
+
+A module that runs in a closed process can bring cards too. Only addresses of its own pages become links in them.
+
+### Events
+
 Events of the core and of other modules also stand in `module.json`, because whoever installs the module agrees to them. So do the servers that it asks:
 
 ```json

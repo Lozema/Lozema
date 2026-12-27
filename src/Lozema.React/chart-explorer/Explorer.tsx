@@ -3,7 +3,7 @@ import { formatDate, formatNumber } from '@lozema/core';
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ChartFrame } from '../chart-frame/chart-frame';
 import { announce, Button, Callout, EmptyState, Field, Select, Skeleton, useReader } from '../index';
-import { dimensionsOf, KINDS, type Exploration, type ExploreDimension, type ExploreKind, type ExploreMeasure } from './exploration';
+import { dimensionsOf, isSameField, KINDS, type Exploration, type ExploreDimension, type ExploreKind, type ExploreMeasure } from './exploration';
 import { choiceOf, valuesOf, type ExploreRow } from './kinds';
 import { useWords } from './words';
 
@@ -100,9 +100,10 @@ export function ChartExplorer({ label, measures, dimensions, value, onChange, lo
   const chooseMeasure = (next: string) => {
     const left = dimensionsOf(measures.find(one => one.id === next), dimensions);
     const first = left.find(one => one.id === by) ?? left[0];
-    if (first) change({ measure: next, by: first.id, split: split !== first.id && left.some(one => one.id === split) ? split : null });
+    if (first) change({ measure: next, by: first.id, split: left.some(one => one.id === split && !isSameField(one, first)) ? split : null });
   };
-  const items = (without: string | null) => open.filter(one => one.id !== without).map(one => ({ value: one.id, text: one.title }));
+  const now = open.find(one => one.id === by);
+  const items = (without: ExploreDimension | undefined) => open.filter(one => !without || !isSameField(one, without)).map(one => ({ value: one.id, text: one.title }));
   const auto = choice?.kind ? `${words.auto} (${words.kinds[choice.kind]})` : words.auto;
   return (
     <div className="lz-explorer" ref={box} tabIndex={-1}>
@@ -110,8 +111,11 @@ export function ChartExplorer({ label, measures, dimensions, value, onChange, lo
       <div className="lz-explorer-fields" role="group" aria-label={label}>
         <Field label={words.measure}><Select required value={measure} items={measures.map(one => ({ value: one.id, text: one.title }))} onChange={next => { if (next) chooseMeasure(next); }} /></Field>
         {/* Two dimensions that are the same change places. */}
-        <Field label={words.by}><Select required value={by} items={items(null)} onChange={next => { if (next) change({ by: next, split: next === split ? by : split }); }} /></Field>
-        <Field label={words.split}><Select value={split ?? ''} items={[{ value: '', text: words.none }, ...items(by)]} onChange={next => change({ split: next || null })} /></Field>
+        <Field label={words.by}><Select required value={by} items={items(undefined)} onChange={next => {
+          const [to, other] = [next, split].map(id => open.find(one => one.id === id));
+          if (to) change({ by: to.id, split: to === other ? by : other && !isSameField(to, other) ? other.id : null });
+        }} /></Field>
+        <Field label={words.split}><Select value={split ?? ''} items={[{ value: '', text: words.none }, ...items(now)]} onChange={next => change({ split: next || null })} /></Field>
         <Field label={words.kind}><Select required value={against || value.kind === null ? '' : value.kind} items={[{ value: '', text: auto }, ...(choice?.offered ?? (value.kind ? [value.kind] : [])).map(kind => ({ value: kind, text: words.kinds[kind] }))]} onChange={next => change({ kind: KINDS.find(kind => kind === next) ?? null })} /></Field>
       </div>
       {against ? <Callout tone="info" announce title={words.instead.replace('#', () => words.kinds[against.kind])}>{words.reasons[against.reason]}</Callout> : null}
