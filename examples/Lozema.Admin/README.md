@@ -233,6 +233,7 @@ The tables have the fields of today's product and order pages and no others. A f
 | `Order/List`, `Order/Retrieve`, `Order/CountByStatus` | `Orders:View` |
 | `Order/SaveDraft` | `Orders:Edit` |
 | The steps of an order, see [Stock](#stock-and-the-way-of-an-order) | `Orders:ChangeStatus`, `Orders:Cancel`, `Orders:Returns`, `Orders:ApproveReturns` |
+| `Order/Sum`, `OrderAnalysis/Parts`, `OrderAnalysis/Times`, for the page `/orders/analysis` | `Orders:View` |
 | `OrderMoney/Preview`, `Refund/List`, `Refund/Export`, see [Money](#payments-adjustments-and-refunds) | `Orders:View` |
 | `OrderMoney/Pay`, `OrderMoney/VoidPayment`, `OrderMoney/RequestRefund` | `Orders:Payments` |
 | `OrderMoney/ApproveRefund`, `OrderMoney/RefuseRefund` | `Orders:ApproveRefunds` |

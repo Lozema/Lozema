@@ -225,7 +225,8 @@ export const tasks = [
     accept: ['Switching keeps every filter', 'The number of requests for one change is one for each chart at most', 'On phones the plain filters show'],
   }),
   task('CX-32', 'Analytical dashboard', '1.2', 'P2', '5', {
-    depends: ['CX-30'], files: ['examples/Lozema.Admin/Modules/Dashboard/BoardEditor.tsx', 'docs/library/site/groups/patterns'],
+    state: 'built', evidence: ['`tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application', '`tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library', '`tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted'],
+    depends: ['CX-30'], files: ['examples/Lozema.Admin/Modules/Sales/Orders/OrderAnalysisPage.tsx', 'examples/Lozema.Admin/Modules/Sales/Orders/OrderAnalysis.cs', 'docs/library/site/groups/patterns/AnalysisPage.tsx'],
     have: 'A dashboard with an editor for its parts.', missing: 'Filters for the whole board, and going from a figure to its records.',
     solution: 'A page pattern: one filter for all parts, charts that filter each other, and a list below.',
     accept: ['Every figure leads to the records it counts, with the same number', 'A slow part does not hold the others', 'The state is in the address'],

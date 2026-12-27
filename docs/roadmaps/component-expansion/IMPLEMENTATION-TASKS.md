@@ -593,13 +593,13 @@
 - **Solution:** A page pattern: one filter for all parts, charts that filter each other, and a list below.
 - **Release:** 1.2. **Priority:** P2
 - **Depends on:** [CX-30](IMPLEMENTATION-TASKS.md#cx-30)
-- **Where:** `examples/Lozema.Admin/Modules/Dashboard/BoardEditor.tsx`, `docs/library/site/groups/patterns`
+- **Where:** `examples/Lozema.Admin/Modules/Sales/Orders/OrderAnalysisPage.tsx`, `examples/Lozema.Admin/Modules/Sales/Orders/OrderAnalysis.cs`, `docs/library/site/groups/patterns/AnalysisPage.tsx`
 - **Accepted when:**
   - Every figure leads to the records it counts, with the same number
   - A slow part does not hold the others
   - The state is in the address
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application; `tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library; `tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted
 
 <a id="cx-33"></a>
 

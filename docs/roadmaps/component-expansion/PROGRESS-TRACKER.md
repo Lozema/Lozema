@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 21 |
+| Planned | 20 |
 | In progress | 0 |
-| Built, not merged | 10 |
+| Built, not merged | 11 |
 | Merged into develop | 19 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -51,7 +51,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | --- | --- | --- | --- | --- |
 | [CX-30](IMPLEMENTATION-TASKS.md#cx-30) | Charts that filter | Built, not merged | - | `tests/browser/chart-choice.test.ts`: press, touch and keyboard, the donut, letting go, one or several, and a value that the chart no longer has; `src/Lozema.React/chart-choice/chosenFilter.test.ts`: the choice as conditions for the server |
 | [CX-31](IMPLEMENTATION-TASKS.md#cx-31) | VisualFilterBar | Built, not merged | - | `tests/browser/visual-filters.test.ts`: switching keeps every filter, one question for each other chart and change, a phone shows fields and loads no chart, asking again after a failure; `src/Lozema.React/visual-filters/conditionChart.test.ts`: chart and field write one condition |
-| [CX-32](IMPLEMENTATION-TASKS.md#cx-32) | Analytical dashboard | Planned | - | - |
+| [CX-32](IMPLEMENTATION-TASKS.md#cx-32) | Analytical dashboard | Built, not merged | - | `tests/app/order-analysis.test.ts`: every figure opens the list with the same number, a slow or failed part holds nothing up, and the state is in the address, on the real application; `tests/browser/patterns.test.ts`, analytical page: the same as a pattern of the library; `tests/dotnet/Lozema.Admin.Tests/OrderAnalysisTests.cs`: only orders that the reader may see are counted |
 | [CX-33](IMPLEMENTATION-TASKS.md#cx-33) | ChartExplorer | Planned | - | - |
 
 ## 1.3 Planning and resources
