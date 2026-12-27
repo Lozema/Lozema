@@ -103,6 +103,7 @@ Common components are in `@lozema/react`. Larger ones have a file of their own, 
 | `@lozema/react/smart-chart` | `SmartChart` draws the records of `useSmartData`, with measures, divisions and currency from what the server says | `@lozema/core/charts.css`, `@lozema/core/chart-frame.css`, `@lozema/core/chart-explorer.css`, `@lozema/core/advanced-data.css`, `@lozema/core/heatmap.css` |
 | `@lozema/react/smart-data` | `SmartTable`, `SmartList` and `SmartCards` draw a list page, and `SmartFilters` its filters alone, from what the server says about it: columns, filters, saved views and pages, and `useSmartData` asks the server | `@lozema/core/smart-data.css`, `@lozema/core/simple-table.css`, `@lozema/core/filter-set.css`, `@lozema/core/advanced-data.css`, `@lozema/core/grid-panels.css` |
 | `@lozema/react/metadata` | `loadForm`, `loadList` and `loadNames` ask the server what a form or a list has, for the smart components | - |
+| `@lozema/react/form-checks` | `formProblems` and `mayChange`: what stands in the way of saving a described form, for a page that draws its fields itself | - |
 | `@lozema/react/smart-form` | `SmartForm` draws a form from what the server says about it, and `useSmartForm` keeps and checks its values | - |
 | `@lozema/react/calendar-parts` | Days in one row, and a month in a card with the events of the chosen day | `@lozema/core/calendar-parts.css` |
 | `@lozema/react/planning` | Scheduler and Gantt chart. `@lozema/react/scheduler` and `@lozema/react/gantt` hold one of the two alone | `@lozema/core/planning.css` |

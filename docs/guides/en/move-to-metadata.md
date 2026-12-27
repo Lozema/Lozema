@@ -70,10 +70,18 @@ With `loadForm`, when the form opens in a panel that most people never open.
 ## 4. Replace the fields in React
 
 ```tsx
-const form = useSmartForm(description, saved, { id: 'supplier', isNew });
-...
-<ErrorSummary errors={form.errors} attempt={form.attempt} />
-<SmartForm {...form.props} names={['Code', 'CategoryId']} choices={{ CategoryId: categories }} />
+import { ErrorSummary } from '@lozema/react';
+import { SmartForm, useSmartForm, type DescribedData, type FormValues, type SmartChoice } from '@lozema/react/smart-form';
+
+export function Supplier({ description, saved, categories }: { description: DescribedData; saved: FormValues; categories: SmartChoice[] }) {
+  const form = useSmartForm(description, saved, { id: 'supplier' });
+  return (
+    <>
+      <ErrorSummary errors={form.errors} attempt={form.attempt} />
+      <SmartForm {...form.props} names={['Code', 'CategoryId']} choices={{ CategoryId: categories }} />
+    </>
+  );
+}
 ```
 
 - `names` draws only these fields, in this order. A page with tabs uses it once in each tab, with one `useSmartForm` for all of them.
@@ -95,10 +103,16 @@ A list that stays in the data grid takes its columns from the description. Title
 A few records without filters:
 
 ```tsx
-import { describedColumns } from '@lozema/react/smart-data';
+import { useReader } from '@lozema/react';
+import { SimpleTable } from '@lozema/react/simple-table';
+import { describedColumns, type DescribedData } from '@lozema/react/smart-data';
 
-<SimpleTable label="..." rows={orders} rowId={...} rowName={...}
-  columns={describedColumns(list, reader, { names: ['OrderId', 'Status', 'Total'], href: order => `/orders/${order.OrderId}` })} />
+interface Order { OrderId: number; Status: string; Total: number }
+
+export function NewOrders({ list, orders }: { list: DescribedData; orders: Order[] }) {
+  const columns = describedColumns<Order>(list, useReader(), { names: ['OrderId', 'Status', 'Total'], href: order => `/orders/${order.OrderId}` });
+  return <SimpleTable label="New orders" rows={orders} rowId={order => String(order.OrderId)} rowName={order => String(order.OrderId)} columns={columns} />;
+}
 ```
 
 `SmartTable` draws its columns with the same function.
@@ -119,6 +133,6 @@ Metadata describes fields. It does not describe a process. Keep a page of your o
 - the page is mostly something else, such as a drawing, a calendar or a board;
 - people know the page well and the smart component would look or behave differently.
 
-Such a page still takes names, choices and limits from C#, in the data of the page. A number that is written in both places drifts: in our own example a page stopped at 200 letters where the server took 300.
+Such a page still takes names, choices and limits from C#, in the data of the page. `formProblems` from `@lozema/react/form-checks` finds the same problems as `SmartForm`, without drawing anything. A number that is written in both places drifts: in our own example a page stopped at 200 letters where the server took 300.
 
 Which pages of the example application moved, and why others did not, stands in the [record of the move](../../roadmaps/component-expansion/METADATA-MIGRATION.md).

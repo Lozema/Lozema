@@ -70,10 +70,18 @@ Form = metadata.Form("Shop.Supplier").ForPage(),
 ## 4. استبدل الحقول في React
 
 ```tsx
-const form = useSmartForm(description, saved, { id: 'supplier', isNew });
-...
-<ErrorSummary errors={form.errors} attempt={form.attempt} />
-<SmartForm {...form.props} names={['Code', 'CategoryId']} choices={{ CategoryId: categories }} />
+import { ErrorSummary } from '@lozema/react';
+import { SmartForm, useSmartForm, type DescribedData, type FormValues, type SmartChoice } from '@lozema/react/smart-form';
+
+export function Supplier({ description, saved, categories }: { description: DescribedData; saved: FormValues; categories: SmartChoice[] }) {
+  const form = useSmartForm(description, saved, { id: 'supplier' });
+  return (
+    <>
+      <ErrorSummary errors={form.errors} attempt={form.attempt} />
+      <SmartForm {...form.props} names={['Code', 'CategoryId']} choices={{ CategoryId: categories }} />
+    </>
+  );
+}
 ```
 
 - ترسم `names` هذه الحقول وحدها وبهذا الترتيب. والصفحة ذات التبويبات تستخدمها مرة في كل تبويب، مع `useSmartForm` واحد لها كلها.
@@ -95,10 +103,16 @@ const form = useSmartForm(description, saved, { id: 'supplier', isNew });
 ولسجلات قليلة بلا تصفية:
 
 ```tsx
-import { describedColumns } from '@lozema/react/smart-data';
+import { useReader } from '@lozema/react';
+import { SimpleTable } from '@lozema/react/simple-table';
+import { describedColumns, type DescribedData } from '@lozema/react/smart-data';
 
-<SimpleTable label="..." rows={orders} rowId={...} rowName={...}
-  columns={describedColumns(list, reader, { names: ['OrderId', 'Status', 'Total'], href: order => `/orders/${order.OrderId}` })} />
+interface Order { OrderId: number; Status: string; Total: number }
+
+export function NewOrders({ list, orders }: { list: DescribedData; orders: Order[] }) {
+  const columns = describedColumns<Order>(list, useReader(), { names: ['OrderId', 'Status', 'Total'], href: order => `/orders/${order.OrderId}` });
+  return <SimpleTable label="New orders" rows={orders} rowId={order => String(order.OrderId)} rowName={order => String(order.OrderId)} columns={columns} />;
+}
 ```
 
 ويرسم `SmartTable` أعمدته بالدالة نفسها.
@@ -119,6 +133,6 @@ import { describedColumns } from '@lozema/react/smart-data';
 - تكون الصفحة في معظمها شيئًا آخر، مثل رسم أو تقويم أو لوحة مهام؛
 - يعرف الناس الصفحة جيدًا، وسيختلف شكل المكوّن الذكي أو سلوكه.
 
-وتأخذ هذه الصفحة أيضًا الأسماء والخيارات والحدود من C# مع بيانات الصفحة. فالرقم المكتوب في مكانين يتباعد: في مثالنا نفسه توقفت صفحة عند 200 حرف والخادم يقبل 300.
+وتأخذ هذه الصفحة أيضًا الأسماء والخيارات والحدود من C# مع بيانات الصفحة. وتجد `formProblems` من `@lozema/react/form-checks` المشكلات نفسها التي يجدها `SmartForm` دون أن ترسم شيئًا. فالرقم المكتوب في مكانين يتباعد: في مثالنا نفسه توقفت صفحة عند 200 حرف والخادم يقبل 300.
 
 الصفحات التي انتقلت في التطبيق المثال، وسبب بقاء غيرها، في [سجل النقل](../../roadmaps/component-expansion/METADATA-MIGRATION.md).
