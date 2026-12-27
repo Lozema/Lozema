@@ -149,8 +149,8 @@
   - A parent shows when only some below it are chosen, also when they are not loaded yet
   - 10,000 open nodes scroll without a stop
   - Rights decide for each node, and the server decides again
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/work-tree.test.ts`: moves by mouse, finger, keyboard and menu, a refused move, choosing with branches that are not loaded, 10,000 open nodes; `src/Lozema.React/work-tree/branches.test.ts`
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/browser/work-tree.test.ts`: moves by mouse, finger, keyboard and menu, a refused move, choosing with branches that are not loaded, 10,000 open nodes; `src/Lozema.React/work-tree/branches.test.ts`
 
 <a id="cx-08"></a>
 
@@ -168,8 +168,8 @@
   - Two people who move the same row: the second is told
   - The server refuses a circle and a move without the right
   - The page of categories works as before
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/load-tree.test.ts`: 100,000 records with one request, each branch with one more, a long branch in parts, a branch that fails, a search with the rows above, moving with the pointer, the menu and the keys, a refusal, choosing a branch; `TreeTests.cs`: one branch of 100,000 rows in PostgreSQL, places between two rows, circles, a missing parent, too many levels, two people, a person without the right; `tests/app/categories.test.ts` and `SalesTests.cs`: the page of categories as before, now on the shared check; A row that is dragged on a phone would fight with its menu, so there the menu moves it
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/browser/load-tree.test.ts`: 100,000 records with one request, each branch with one more, a long branch in parts, a branch that fails, a search with the rows above, moving with the pointer, the menu and the keys, a refusal, choosing a branch; `TreeTests.cs`: one branch of 100,000 rows in PostgreSQL, places between two rows, circles, a missing parent, too many levels, two people, a person without the right; `tests/app/categories.test.ts` and `SalesTests.cs`: the page of categories as before, now on the shared check; A row that is dragged on a phone would fight with its menu, so there the menu moves it
 
 <a id="cx-09"></a>
 
@@ -231,8 +231,8 @@
   - Groups open and close, and their unread number is right
   - Important ones come first without hiding the time
   - Old notices without the new fields look as before
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/notice-list.test.ts`: groups and their numbers, importance, one decision for two presses, a reason, a refusal, somebody who was faster, notices without the new fields, a phone; `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`: the bell decides with every check of the page
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/browser/notice-list.test.ts`: groups and their numbers, importance, one decision for two presses, a reason, a refusal, somebody who was faster, notices without the new fields, a phone; `tests/dotnet/Lozema.Admin.Tests/ApprovalTests.cs`: the bell decides with every check of the page
 
 <a id="cx-12"></a>
 
@@ -273,8 +273,8 @@
   - Arabic and English paragraphs keep their direction after saving
   - A text without images loads no more code than before
   - What the editor writes passes the cleaner of the server unchanged
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/rich-text-pictures.test.ts`: a picture by choosing, pasting and dropping, its description, a failed one, another record, keys, undo, chosen tools, alignment, a phone; `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: what the editor writes passes the server unchanged
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/browser/rich-text-pictures.test.ts`: a picture by choosing, pasting and dropping, its description, a failed one, another record, keys, undo, chosen tools, alignment, a phone; `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: what the editor writes passes the server unchanged
 
 <a id="cx-14"></a>
 
@@ -292,8 +292,8 @@
   - An image from another server, `data:` or SVG is left out
   - An image is shown only to those who may see its record
   - The list of the editor and that of the server are compared by a test
-- **State:** Built, not merged
-- **Evidence:** `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: attacks from public lists, pictures from elsewhere, and the lists of editor and server compared both ways; `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`: a description shows only pictures of its own task, and only to those who see it
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/dotnet/Lozema.AspNetCore.Tests/RichTextTests.cs`: attacks from public lists, pictures from elsewhere, and the lists of editor and server compared both ways; `tests/dotnet/Lozema.Admin.Tests/TaskFileTests.cs`: a description shows only pictures of its own task, and only to those who see it
 
 <a id="cx-15"></a>
 
@@ -369,8 +369,8 @@
   - Escape leaves the full screen, and the focus returns to the button
   - Each step in and out is read out, and Back of the browser works when the page keeps the path in the address
   - Going in works with a finger and with the keyboard
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger
 
 <a id="cx-19"></a>
 
@@ -388,8 +388,8 @@
   - 100 rows with a microchart scroll as well as without
   - They keep the height of a compact row
   - They work in the grid of the admin framework and in SimpleTable
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/microcharts.test.ts`: the words of each, the height of a compact row, the same picture from React and in the grid of the framework, 100 rows with and without
+- **State:** Merged into develop
+- **Evidence:** [pull request 391](https://github.com/Lozema/Lozema/pull/391); `tests/browser/microcharts.test.ts`: the words of each, the height of a compact row, the same picture from React and in the grid of the framework, 100 rows with and without
 
 <a id="cx-20"></a>
 
