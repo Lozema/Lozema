@@ -50,8 +50,10 @@ async function capture(root, sabotage = '', themes = THEMES) {
           let timer = setTimeout(done, 500);
           new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 500); }).observe(document.body, { childList: true, subtree: true });
         });
+        /* A document is read from its file first. On a busy machine that takes longer than the page stands still. */
+        while (document.querySelector('.lz-doc .lz-skeleton')) await new Promise(done => { setTimeout(done, 50); });
         /* A small picture far down is fetched only when it comes near, and the whole page is drawn at once. */
-        await Promise.all([...document.querySelectorAll('.lz-fm img')].map(async image => { image.loading = 'eager'; await image.decode().catch(() => {}); }));
+        await Promise.all([...document.querySelectorAll('.lz-fm img, .lz-doc img')].map(async image => { image.loading = 'eager'; await image.decode().catch(() => {}); }));
       });
       for (const theme of themes.filter(one => !scene.themes || scene.themes.includes(one))) {
         /* With reduced motion the framework still changes colors over 1 ms, and the old ones stay for some frames until that starts. The picture waits for the end. */
