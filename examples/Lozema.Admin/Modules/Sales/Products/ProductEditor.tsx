@@ -110,7 +110,7 @@ export default function ProductEditor({ page, initial, categories, read }: { pag
     ),
     stock: (
       <FormSection title={text('Stock')} description={page.MayStock ? undefined : text('NoRight')}>
-        {product ? <div className="lz-wide"><Suspense fallback={<Skeleton />}><ProductStock product={product} mayChange={page.MayStock} maySeeMovements={page.MaySeeMovements} /></Suspense></div> : fields('OpeningStock')}
+        {product ? <div className="lz-wide"><Suspense fallback={<Skeleton />}><ProductStock product={product} longestReason={page.LongestReason} mayChange={page.MayStock} maySeeMovements={page.MaySeeMovements} /></Suspense></div> : fields('OpeningStock')}
         {fields('LowStockLimit')}
       </FormSection>
     ),

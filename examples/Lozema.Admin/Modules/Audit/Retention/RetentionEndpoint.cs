@@ -30,7 +30,7 @@ public sealed class RetentionEndpoint(AuditRetention retention) : ServiceEndpoin
     }
 }
 
-public sealed record RetentionPageModel(IReadOnlyDictionary<string, string> Types, IReadOnlyList<int> Choices);
+public sealed record RetentionPageModel(IReadOnlyDictionary<string, string> Types, IReadOnlyList<int> Choices, IReadOnlyDictionary<string, int> Longest);
 
 [PageAuthorize(Right)]
 public sealed class RetentionPage(AuditNamesReader names) : Controller
@@ -40,5 +40,5 @@ public sealed class RetentionPage(AuditNamesReader names) : Controller
 
     [HttpGet("~/audit/retention")]
     public IActionResult Index() => View("~/Modules/Audit/Retention/RetentionPage.cshtml",
-        new RetentionPageModel(names.Read().Types.ToDictionary(type => type.Key, type => type.Value.Name), AuditRetention.Choices));
+        new RetentionPageModel(names.Read().Types.ToDictionary(type => type.Key, type => type.Value.Name), AuditRetention.Choices, AuditRetention.Longest));
 }

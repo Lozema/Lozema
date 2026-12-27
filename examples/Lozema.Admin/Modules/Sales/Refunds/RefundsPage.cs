@@ -19,6 +19,8 @@ public sealed class RefundsPageModel
     public bool MayRecordPayments { get; init; }
     public bool MayApproveRefunds { get; init; }
     public bool MayCompleteRefunds { get; init; }
+    /// <summary>The most letters of what a step asks for, by the name of the field.</summary>
+    public IReadOnlyDictionary<string, int> Longest { get; } = OrderMoney.Longest;
     public required SavedViewsResponse Views { get; init; }
 }
 

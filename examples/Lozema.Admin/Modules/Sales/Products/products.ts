@@ -42,7 +42,7 @@ export interface ImportColumn { Id: string; Title: string; Also: string[]; Requi
 export interface PageData { List?: DescribedData; Tones: { Statuses: Record<string, Tone>; StockStates: Record<string, Tone> }; Statuses: Record<string, string>; StockStates: Record<string, string>; MayEdit: boolean; MayPrice: boolean; MaySeeCost: boolean; MayStock: boolean; MaySeeMovements: boolean; MayDelete: boolean; Views?: ViewsData; ImportFields?: ImportColumn[] }
 
 /** The same model for the page of one product. */
-export interface EditorData extends PageData { Form: DescribedData; ProductId?: number; History?: Names }
+export interface EditorData extends PageData { Form: DescribedData; LongestReason: number; ProductId?: number; History?: Names }
 
 export { CURRENCY } from '../currency.ts';
 /** Beside the tones, which C# gives with the names of the values. */

@@ -763,8 +763,8 @@
   - A field that a person may not read is absent and not hidden
   - The types for TypeScript are made by a program
   - The owner has agreed to the decision
-- **State:** Built, not merged
-- **Evidence:** The decision of the owner of 27 December 2026 in [DATA-DESCRIPTION.md](DATA-DESCRIPTION.md); `MetadataTests`: fields without a right are absent, and the types for TypeScript are those of C#
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); The decision of the owner of 27 December 2026 in [DATA-DESCRIPTION.md](DATA-DESCRIPTION.md); `MetadataTests`: fields without a right are absent, and the types for TypeScript are those of C#
 
 <a id="cx-51"></a>
 
@@ -781,8 +781,8 @@
   - Checks of the server and of the page agree
   - One replaced field needs no other change
   - It looks like a form written by hand
-- **State:** Built, not merged
-- **Evidence:** `tests/description/cases.json`: 17 kinds of values, found the same in `checks.test.ts` and `FormChecksTests.cs`; `tests/browser/smart-form.test.ts`: sections and limits, errors with the way to the field, an own control, reading only, a newer server, 320 pixels
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `tests/description/cases.json`: 17 kinds of values, found the same in `checks.test.ts` and `FormChecksTests.cs`; `tests/browser/smart-form.test.ts`: sections and limits, errors with the way to the field, an own control, reading only, a newer server, 320 pixels
 
 <a id="cx-52"></a>
 
@@ -798,8 +798,8 @@
 - **Accepted when:**
   - A list page needs no code for its columns
   - Order, filters and rights are decided by the server
-- **State:** Built, not merged
-- **Evidence:** `MetadataTests`: order, filters, digits and the values of enumerations come from C#; `tests/browser/smart-data.test.ts`: columns and first order, search and pages, filters, saved views, a view with too much, late answers, the address, 320 pixels
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `MetadataTests`: order, filters, digits and the values of enumerations come from C#; `tests/browser/smart-data.test.ts`: columns and first order, search and pages, filters, saved views, a view with too much, late answers, the address, 320 pixels
 
 <a id="cx-53"></a>
 
@@ -814,8 +814,8 @@
 - **Elements:** Smart List
 - **Accepted when:**
   - The same description serves SmartTable and SmartList
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/smart-data.test.ts`: the same description and data as the table, order from a menu, groups
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `tests/browser/smart-data.test.ts`: the same description and data as the table, order from a menu, groups
 
 <a id="cx-54"></a>
 
@@ -831,8 +831,8 @@
 - **Accepted when:**
   - Units and formats come from the description
   - Its table has the same numbers as SmartTable
-- **State:** Built, not merged
-- **Evidence:** `MetadataTests`: currency and measures come from C#; `tests/description/questions.json`: page and server allow the same questions; `tests/browser/smart-chart.test.ts`: what is offered, the numbers of the table also after a filter, currency and digits, months, a failure at 320 pixels
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `MetadataTests`: currency and measures come from C#; `tests/description/questions.json`: page and server allow the same questions; `tests/browser/smart-chart.test.ts`: what is offered, the numbers of the table also after a filter, currency and digits, months, a failure at 320 pixels
 
 <a id="cx-55"></a>
 
@@ -849,8 +849,8 @@
   - A faulty description shows an error in its card only
   - An address in it is checked
   - A module adds a card to the dashboard without React code
-- **State:** Built, not merged
-- **Evidence:** `tests/cards/cards.json`: C# writes and the page reads the same cards, and 19 faults are named by their place; `cards.test.ts`: only the web, email and phone become links, and a page can allow less; `tests/browser/configurable-card.test.ts`: all six kinds, a fault beside a good card, 320 pixels; `tests/app/modules.test.ts`: a module adds a card in C#, trusted and in a closed process
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `tests/cards/cards.json`: C# writes and the page reads the same cards, and 19 faults are named by their place; `cards.test.ts`: only the web, email and phone become links, and a page can allow less; `tests/browser/configurable-card.test.ts`: all six kinds, a fault beside a good card, 320 pixels; `tests/app/modules.test.ts`: a module adds a card in C#, trusted and in a closed process
 
 <a id="cx-56"></a>
 
@@ -868,8 +868,8 @@
   - A field is defined once
   - Every save is checked on the server
   - OpenAPI describes the addresses
-- **State:** Built, not merged
-- **Evidence:** `MetadataEngineTests`: the engine works with a second adapter that knows no framework; `MetadataTests`: relationships, limits and rights come from the row, `/api/metadata/v1` over HTTP, the OpenAPI document, and a save that breaks the definition is refused; `independent.test.ts`: the React library names nothing of the framework; `tests/app/categories.test.ts`: the form of the categories works from the engine
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `MetadataEngineTests`: the engine works with a second adapter that knows no framework; `MetadataTests`: relationships, limits and rights come from the row, `/api/metadata/v1` over HTTP, the OpenAPI document, and a save that breaks the definition is refused; `independent.test.ts`: the React library names nothing of the framework; `tests/app/categories.test.ts`: the form of the categories works from the engine
 
 <a id="cx-57"></a>
 
@@ -884,8 +884,8 @@
 - **Accepted when:**
   - They read the same contract as SmartTable
   - A condition on a field without a right is refused by the server
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/smart-data.test.ts`: fields, badges, order and pages of the cards, filters that a figure follows, 320 pixels; `tests/description/filters.json`: page, engine and framework read the same conditions
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `tests/browser/smart-data.test.ts`: fields, badges, order and pages of the cards, filters that a figure follows, 320 pixels; `tests/description/filters.json`: page, engine and framework read the same conditions
 
 ## 1.5 Components for AI
 
@@ -905,8 +905,8 @@
   - A screen reader hears the start and the end, not each word
   - Consent is reported to the page and never kept by the component alone
   - The library contains no request to any service
-- **State:** Built, not merged
-- **Evidence:** `answers.test.ts`: every state, a stop that does not wait, an Arabic letter cut in two; `tests/browser/ai.test.ts`: start and end are announced, consent is told to the page and kept nowhere, no request leaves the page
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `answers.test.ts`: every state, a stop that does not wait, an Arabic letter cut in two; `tests/browser/ai.test.ts`: start and end are announced, consent is told to the page and kept nowhere, no request leaves the page
 
 <a id="cx-61"></a>
 
@@ -922,8 +922,8 @@
 - **Accepted when:**
   - The focus stays when the button changes
   - Stop works at any time
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/ai.test.ts`: the focus stays from start to stop and back, also with a menu
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `tests/browser/ai.test.ts`: the focus stays from start to stop and back, also with a menu
 
 <a id="cx-62"></a>
 
@@ -939,8 +939,8 @@
 - **Accepted when:**
   - No text of a prompt stands in the page
   - The choices use the fields of Lozema
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/ai.test.ts`: a ready question gives its id, a guided one gives data
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `tests/browser/ai.test.ts`: a ready question gives its id, a guided one gives data
 
 <a id="cx-63"></a>
 
@@ -957,8 +957,8 @@
   - Nothing typed is ever lost
   - It works with one selected part of a text
   - The answer goes through the list of what is allowed
-- **State:** Built, not merged
-- **Evidence:** `held.test.ts`; `tests/browser/ai.test.ts`: whole text, marked part, typing meanwhile, the way back, the editor with its list of what is allowed
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `held.test.ts`; `tests/browser/ai.test.ts`: whole text, marked part, typing meanwhile, the way back, the editor with its list of what is allowed
 
 <a id="cx-64"></a>
 
@@ -974,8 +974,8 @@
 - **Accepted when:**
   - A changed version is not overwritten without a question
   - The place, such as 2 of 3, is read out
-- **State:** Built, not merged
-- **Evidence:** `tests/browser/ai.test.ts`: the place in words, and a question before a changed version leaves
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `tests/browser/ai.test.ts`: the place in words, and a question before a changed version leaves
 
 <a id="cx-65"></a>
 
@@ -991,5 +991,5 @@
   - Nothing is saved without a person
   - Who accepted what is given to the server for the audit log
   - All can be refused in one step
-- **State:** Built, not merged
-- **Evidence:** `reviews.test.ts`; `ReviewedProposalsTests`: an accepted value is the one of the server; `tests/browser/ai.test.ts`: nothing is saved before each has a decision, all refused in one step
+- **State:** Merged into develop
+- **Evidence:** [pull request 396](https://github.com/Lozema/Lozema/pull/396); `reviews.test.ts`; `ReviewedProposalsTests`: an accepted value is the one of the server; `tests/browser/ai.test.ts`: nothing is saved before each has a decision, all refused in one step

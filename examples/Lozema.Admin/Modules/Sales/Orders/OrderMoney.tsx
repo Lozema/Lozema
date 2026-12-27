@@ -83,7 +83,7 @@ export function OrderMoney({ state, page, onState }: { state: OrderState; page: 
         </section>
       ) : null}
       <Suspense>
-        {asking ? <MoneyDialog asking={asking} methods={page.Payments} usual={order.Payment} onClose={() => setAsking(null)} onSend={async (step, answer) => { const now = await takeStep(step, order, answer, 'money'); setAsking(null); onState(now); }} /> : null}
+        {asking ? <MoneyDialog asking={asking} methods={page.Payments} longest={page.Longest} usual={order.Payment} onClose={() => setAsking(null)} onSend={async (step, answer) => { const now = await takeStep(step, order, answer, 'money'); setAsking(null); onState(now); }} /> : null}
       </Suspense>
     </>
   );

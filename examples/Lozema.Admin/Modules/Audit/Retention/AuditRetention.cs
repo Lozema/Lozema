@@ -62,8 +62,8 @@ public sealed class AuditRetention(AuditLog log, ITextLocalizer texts)
 {
     /// <summary>The same list is a rule of the table. None is shorter than the 12 months of the daily log.</summary>
     public static IReadOnlyList<int> Choices { get; } = [1, 2, 3, 5, 7, 10];
-    private const int LongestReason = 500;
-    private const int LongestRecordId = 50;
+    /// <summary>The most letters of a reason and of the number of a record. The page reads them too.</summary>
+    public static IReadOnlyDictionary<string, int> Longest { get; } = new Dictionary<string, int> { [nameof(AuditHoldRow.Reason)] = AuditHoldRow.Fields.Reason.Size, [nameof(AuditHoldRow.RecordId)] = AuditHoldRow.Fields.RecordId.Size };
 
     /// <summary>Whether a hold in force keeps the entry "a".</summary>
     private const string IsHeld = """
@@ -112,7 +112,7 @@ public sealed class AuditRetention(AuditLog log, ITextLocalizer texts)
     {
         ArgumentNullException.ThrowIfNull(request);
         var recordId = request.RecordId.TrimToNull();
-        if (recordId is not null && (request.RecordType is null || recordId.Length > LongestRecordId))
+        if (recordId is not null && (request.RecordType is null || recordId.Length > Longest[nameof(AuditHoldRow.RecordId)]))
             throw new ValidationError("InvalidRecord", nameof(request.RecordId), RetentionTexts.RecordNeedsType.ToString(texts));
         if (request.RecordType is { Length: > 100 })
             throw new ValidationError("InvalidRecordType", nameof(request.RecordType), "There is no such type.");
@@ -141,7 +141,7 @@ public sealed class AuditRetention(AuditLog log, ITextLocalizer texts)
         log.Write(connection, AuditActions.Update, after, AuditLog.Compare(before, after));
     }
 
-    private string ReasonIn(string? reason) => reason.TrimToNull() is { Length: <= LongestReason } text ? text
+    private string ReasonIn(string? reason) => reason.TrimToNull() is { } text && text.Length <= Longest[nameof(AuditHoldRow.Reason)] ? text
         : throw new ValidationError("Required", nameof(PlaceHoldRequest.Reason), RetentionTexts.ReasonNeeded.ToString(texts));
 
     private static DateTime? Moment(DateTime? sent) => sent?.ToUniversalTime();

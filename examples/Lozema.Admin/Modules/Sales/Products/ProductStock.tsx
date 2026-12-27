@@ -16,7 +16,7 @@ const number = (value: number) => <span className="lz-num">{formatNumber(value, 
 const nameOf = (one: Level) => nameIn(reader.language, one);
 
 /** Every action is a movement in the ledger, so it is saved at once and not with the rest of the page. */
-function StockDialog({ action, product, levels: warehouses, onDone, onClose }: { action: Action; product: Product; levels: readonly Level[]; onDone: (now: Stock) => void; onClose: () => void }) {
+function StockDialog({ action, product, longestReason, levels: warehouses, onDone, onClose }: { action: Action; product: Product; longestReason: number; levels: readonly Level[]; onDone: (now: Stock) => void; onClose: () => void }) {
   const isApart = action === 'Restore' || action === 'Scrap';
   const levels = isApart ? warehouses.filter(one => one.Quarantined > 0) : warehouses;
   const [from, setFrom] = useState(String((action === 'Transfer' ? levels.find(one => one.Available > 0) ?? levels[0]! : levels[0]!).WarehouseId));
@@ -62,14 +62,14 @@ function StockDialog({ action, product, levels: warehouses, onDone, onClose }: {
         <Field label={text(action === 'Count' ? 'Counted' : 'Quantity')} required>
           <NumberInput decimals={0} min={action === 'Count' ? level.Reserved : 1} max={isApart ? level.Quarantined : action === 'Transfer' ? Math.max(1, level.Available) : 1_000_000} value={quantity} onChange={(value, found) => { setQuantity(value); setIsWrong(found !== null); setProblem(null); }} />
         </Field>
-        <Field label={text('Reason')} required={action === 'Count' || isApart}><TextArea rows={2} maxLength={200} value={reason} onChange={setReason} /></Field>
+        <Field label={text('Reason')} required={action === 'Count' || isApart}><TextArea rows={2} maxLength={longestReason} value={reason} onChange={setReason} /></Field>
       </div>
     </Dialog>
   );
 }
 
 /** What each warehouse has of a product, and what may be done with it. */
-export default function ProductStock({ product, mayChange, maySeeMovements }: { product: Product; mayChange: boolean; maySeeMovements: boolean }) {
+export default function ProductStock({ product, longestReason, mayChange, maySeeMovements }: { product: Product; longestReason: number; mayChange: boolean; maySeeMovements: boolean }) {
   const [stock, setStock] = useState<Stock | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [action, setAction] = useState<Action | null>(null);
@@ -95,7 +95,7 @@ export default function ProductStock({ product, mayChange, maySeeMovements }: { 
         {mayChange ? actions.map(one => <Button key={one} onClick={() => setAction(one)}>{text(one)}</Button>) : null}
         {maySeeMovements ? <a className="lz-btn lz-btn-quiet" href={resolveUrl(`~/stock-movements?q=${encodeURIComponent(product.Code)}`)}>{text('MovementsOf')}</a> : null}
       </div>
-      {action ? <StockDialog action={action} product={product} levels={levels} onDone={now => { setStock(now); setAction(null); }} onClose={() => setAction(null)} /> : null}
+      {action ? <StockDialog action={action} product={product} longestReason={longestReason} levels={levels} onDone={now => { setStock(now); setAction(null); }} onClose={() => setAction(null)} /> : null}
     </div>
   );
 }

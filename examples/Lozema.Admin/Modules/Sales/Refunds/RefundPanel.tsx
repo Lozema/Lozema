@@ -49,7 +49,7 @@ export default function RefundPanel({ id, page, onChange, onClose }: { id: numbe
       ) : problem ? null : <Skeleton shape="record" />}
       <Suspense>
         {asking && order ? (
-          <MoneyDialog asking={asking} methods={page.Payments} usual={order.Payment} onClose={() => setAsking(null)}
+          <MoneyDialog asking={asking} methods={page.Payments} longest={page.Longest} usual={order.Payment} onClose={() => setAsking(null)}
             onSend={async (step, answer) => { setState(await takeStep(step, order, answer, 'money')); setAsking(null); onChange(); }} />
         ) : null}
       </Suspense>

@@ -25,7 +25,7 @@ C# definitions ──> adapter ──> Metadata Engine ──> /api/metadata/v1 
                                       └──> checks of every save
 ```
 
-How to use it is in the [guide](../../guides/en/metadata.md).
+How to use it is in the [guide](../../guides/en/metadata.md), and how to move a page in [another](../../guides/en/move-to-metadata.md). The pages of the example application have moved: [what moved and what did not](METADATA-MIGRATION.md).
 
 ## Alternatives that were turned down
 
@@ -43,4 +43,3 @@ How to use it is in the [guide](../../guides/en/metadata.md).
 
 - The description says that a field is a choice of another record, and which list it comes from, but not what the choices are. They come from that list, with its rights, and the page connects them.
 - A service that does not save through the handlers of the framework calls `MetadataEngine.Check` itself. One line, but the author has to write it.
-- In the example application the form for categories works from the engine. The other pages keep their own fields and can change one at a time.

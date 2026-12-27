@@ -33,6 +33,8 @@ public sealed class OrderPageModel
     public JsonElement? List { get; init; }
     /// <summary>The fields of a draft, as <see cref="OrderDraftForm"/> defines them. Only for its own page.</summary>
     public JsonElement? Form { get; init; }
+    /// <summary>The most letters of what a step asks for, by the name of the field.</summary>
+    public IReadOnlyDictionary<string, int> Longest { get; } = OrderMoney.Longest;
     public SavedViewsResponse? Views { get; init; }
 }
 

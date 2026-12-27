@@ -30,6 +30,8 @@ public sealed class ProductPageModel
     public JsonElement? List { get; init; }
     /// <summary>The fields of one product, as <see cref="ProductForm"/> defines them. Not for the list.</summary>
     public JsonElement? Form { get; init; }
+    /// <summary>The most letters of the reason for a movement.</summary>
+    public int LongestReason { get; } = StockLedger.LongestReason;
     public SavedViewsResponse? Views { get; init; }
     /// <summary>What a column of an imported file can fill. Only for the list, and null for those who may not edit.</summary>
     public IReadOnlyList<ProductImportField>? ImportFields { get; init; }
