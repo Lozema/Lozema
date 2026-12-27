@@ -162,6 +162,9 @@ jobs:
 
   pictures:
     name: Pictures against the target branch
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -179,8 +182,13 @@ jobs:
       - run: pnpm build --web
       - name: Test the picture check itself, draw the target branch and compare
         env:
-          DESIGN_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'design-change') }}
+          # Read now and not from the event: the event keeps the labels of the moment it was sent, also when the job is run again.
+          GH_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.pull_request.number }}
         run: |
+          DESIGN_CHANGE=false
+          if [ -n "$PULL" ]; then DESIGN_CHANGE=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PULL" --jq 'any(.labels[]; .name == "design-change")'); fi
+          export DESIGN_CHANGE
           if [ -f .base/build/build.mjs ]; then
             (cd .base && pnpm install --frozen-lockfile && node build/build.mjs --web)
           fi
