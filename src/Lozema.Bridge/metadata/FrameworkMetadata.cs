@@ -117,7 +117,9 @@ public sealed class FrameworkMetadata(ITypeSource types, IPropertyItemProvider i
         var (isCreated, isChanged) = isForm && item.ReadOnly != true && (field is null || IsStored(field))
             ? (item.Insertable != false && field?.Flags.HasFlag(FieldFlags.Insertable) != false, item.Updatable != false && field?.Flags.HasFlag(FieldFlags.Updatable) != false)
             : (false, false);
-        var shape = new DescribedField(item.Name, item.Title ?? item.Name, type)
+        /* The framework names the words that stand on a row itself, in the one language they are written in. The field has their key, which has every language. */
+        var title = Equals(marks.Own, marks.OfRow) ? field?.Caption?.Key ?? item.Title : item.Title;
+        var shape = new DescribedField(item.Name, title ?? item.Name, type)
         {
             Hint = item.Hint,
             Relation = relation,

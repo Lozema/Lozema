@@ -2,7 +2,7 @@
 
 <!-- Made by docs/roadmaps/component-expansion/make.mjs from data/. Change those files, then run: pnpm roadmap:docs -->
 
-50 tasks. Paths name what stands today. Their criteria come on top of the [general ones](ACCEPTANCE-CRITERIA.md).
+52 tasks. Paths name what stands today. Their criteria come on top of the [general ones](ACCEPTANCE-CRITERIA.md).
 
 ## 1.1 Enterprise component expansion
 
@@ -757,14 +757,14 @@
 - **Solution:** First a written decision with a trial: read what C# defines already and give it as one versioned JSON, before anything new is invented.
 - **Release:** 1.4. **Priority:** P1
 - **Depends on:** nothing
-- **Where:** `src/Lozema.AspNetCore/descriptions/DescribedData.cs`, `src/Lozema.Bridge/descriptions/DataDescriptions.cs`, `src/Lozema.React/description/types.ts`
+- **Where:** `src/Lozema.AspNetCore/metadata/Contract.cs`, `src/Lozema.Bridge/metadata/FrameworkMetadata.cs`, `src/Lozema.React/description/types.ts`
 - **Accepted when:**
   - No field is described twice
   - A field that a person may not read is absent and not hidden
   - The types for TypeScript are made by a program
   - The owner has agreed to the decision
-- **State:** In progress
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** The decision of the owner of 27 December 2026 in [DATA-DESCRIPTION.md](DATA-DESCRIPTION.md); `MetadataTests`: fields without a right are absent, and the types for TypeScript are those of C#
 
 <a id="cx-51"></a>
 
@@ -775,13 +775,13 @@
 - **Solution:** Draws the existing fields from the description. Any field can be replaced by the page.
 - **Release:** 1.4. **Priority:** P1
 - **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-09](IMPLEMENTATION-TASKS.md#cx-09)
-- **Where:** `src/Lozema.React/smart-form/SmartForm.tsx`, `src/Lozema.React/smart-form/useSmartForm.ts`, `src/Lozema.AspNetCore/descriptions/FormChecks.cs`, `src/Lozema.React/forms/FormSection.tsx`, `src/Lozema.React/fields/Field.tsx`
+- **Where:** `src/Lozema.React/smart-form/SmartForm.tsx`, `src/Lozema.React/smart-form/useSmartForm.ts`, `src/Lozema.AspNetCore/metadata/FormChecks.cs`, `src/Lozema.React/forms/FormSection.tsx`, `src/Lozema.React/fields/Field.tsx`
 - **Elements:** Smart Field, Smart Form
 - **Accepted when:**
   - Checks of the server and of the page agree
   - One replaced field needs no other change
   - It looks like a form written by hand
-- **State:** In progress
+- **State:** Built, not merged
 - **Evidence:** `tests/description/cases.json`: 17 kinds of values, found the same in `checks.test.ts` and `FormChecksTests.cs`; `tests/browser/smart-form.test.ts`: sections and limits, errors with the way to the field, an own control, reading only, a newer server, 320 pixels
 
 <a id="cx-52"></a>
@@ -798,8 +798,8 @@
 - **Accepted when:**
   - A list page needs no code for its columns
   - Order, filters and rights are decided by the server
-- **State:** In progress
-- **Evidence:** `DataDescriptionTests`: order, filters, digits and the values of enumerations come from C#; `tests/browser/smart-data.test.ts`: columns and first order, search and pages, filters, saved views, a view with too much, late answers, the address, 320 pixels
+- **State:** Built, not merged
+- **Evidence:** `MetadataTests`: order, filters, digits and the values of enumerations come from C#; `tests/browser/smart-data.test.ts`: columns and first order, search and pages, filters, saved views, a view with too much, late answers, the address, 320 pixels
 
 <a id="cx-53"></a>
 
@@ -814,7 +814,7 @@
 - **Elements:** Smart List
 - **Accepted when:**
   - The same description serves SmartTable and SmartList
-- **State:** In progress
+- **State:** Built, not merged
 - **Evidence:** `tests/browser/smart-data.test.ts`: the same description and data as the table, order from a menu, groups
 
 <a id="cx-54"></a>
@@ -826,13 +826,13 @@
 - **Solution:** ChartExplorer with the description in place of properties.
 - **Release:** 1.4. **Priority:** P2
 - **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-33](IMPLEMENTATION-TASKS.md#cx-33)
-- **Where:** `src/Lozema.React/smart-chart/SmartChart.tsx`, `src/Lozema.React/description/chart.ts`, `src/Lozema.AspNetCore/descriptions/ChartQuestion.cs`
+- **Where:** `src/Lozema.React/smart-chart/SmartChart.tsx`, `src/Lozema.React/description/chart.ts`, `src/Lozema.AspNetCore/metadata/ChartQuestion.cs`
 - **Elements:** Smart Chart
 - **Accepted when:**
   - Units and formats come from the description
   - Its table has the same numbers as SmartTable
-- **State:** In progress
-- **Evidence:** `DataDescriptionTests`: currency and measures come from C#; `tests/description/questions.json`: page and server allow the same questions; `tests/browser/smart-chart.test.ts`: what is offered, the numbers of the table also after a filter, currency and digits, months, a failure at 320 pixels
+- **State:** Built, not merged
+- **Evidence:** `MetadataTests`: currency and measures come from C#; `tests/description/questions.json`: page and server allow the same questions; `tests/browser/smart-chart.test.ts`: what is offered, the numbers of the table also after a filter, currency and digits, months, a failure at 320 pixels
 
 <a id="cx-55"></a>
 
@@ -852,6 +852,41 @@
 - **State:** Built, not merged
 - **Evidence:** `tests/cards/cards.json`: C# writes and the page reads the same cards, and 19 faults are named by their place; `cards.test.ts`: only the web, email and phone become links, and a page can allow less; `tests/browser/configurable-card.test.ts`: all six kinds, a fault beside a good card, 320 pixels; `tests/app/modules.test.ts`: a module adds a card in C#, trusted and in a closed process
 
+<a id="cx-56"></a>
+
+### CX-56 Metadata Engine and its addresses
+
+- **Status today:** A reader for form and columns classes of the admin framework.
+- **Missing:** An engine of Lozema that any source can feed, and an address for pages and other programs.
+- **Solution:** The engine decides rights, words and limits. One adapter reads the admin framework, and it alone knows it.
+- **Release:** 1.4. **Priority:** P1
+- **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-51](IMPLEMENTATION-TASKS.md#cx-51)
+- **Where:** `src/Lozema.AspNetCore/metadata/MetadataEngine.cs`, `src/Lozema.AspNetCore/metadata/IMetadataAdapter.cs`, `src/Lozema.AspNetCore/metadata/MetadataEndpoints.cs`, `src/Lozema.Bridge/metadata/FrameworkMetadata.cs`, `src/Lozema.Bridge/metadata/FrameworkSaves.cs`, `src/Lozema.React/metadata/metadata.ts`, `docs/modules/metadata-v1.openapi.json`
+- **Accepted when:**
+  - The engine works without the admin framework
+  - The JSON has a version and no word of the framework
+  - A field is defined once
+  - Every save is checked on the server
+  - OpenAPI describes the addresses
+- **State:** Built, not merged
+- **Evidence:** `MetadataEngineTests`: the engine works with a second adapter that knows no framework; `MetadataTests`: relationships, limits and rights come from the row, `/api/metadata/v1` over HTTP, the OpenAPI document, and a save that breaks the definition is refused; `independent.test.ts`: the React library names nothing of the framework; `tests/app/categories.test.ts`: the form of the categories works from the engine
+
+<a id="cx-57"></a>
+
+### CX-57 SmartFilters and SmartCards
+
+- **Status today:** Filters and records only within a table or a list.
+- **Missing:** Records as cards, and filters for a page without a table.
+- **Solution:** The parts of SmartTable, from the same description and the same questions.
+- **Release:** 1.4. **Priority:** P2
+- **Depends on:** [CX-52](IMPLEMENTATION-TASKS.md#cx-52)
+- **Where:** `src/Lozema.React/smart-data/SmartCards.tsx`, `src/Lozema.React/smart-data/SmartFrame.tsx`, `src/Lozema.AspNetCore/metadata/ListQuestion.cs`
+- **Accepted when:**
+  - They read the same contract as SmartTable
+  - A condition on a field without a right is refused by the server
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/smart-data.test.ts`: fields, badges, order and pages of the cards, filters that a chart follows, 320 pixels; `tests/description/filters.json`: page, engine and framework read the same conditions
+
 ## 1.5 Components for AI
 
 <a id="cx-60"></a>
@@ -870,7 +905,7 @@
   - A screen reader hears the start and the end, not each word
   - Consent is reported to the page and never kept by the component alone
   - The library contains no request to any service
-- **State:** In progress
+- **State:** Built, not merged
 - **Evidence:** `answers.test.ts`: every state, a stop that does not wait, an Arabic letter cut in two; `tests/browser/ai.test.ts`: start and end are announced, consent is told to the page and kept nowhere, no request leaves the page
 
 <a id="cx-61"></a>
@@ -887,7 +922,7 @@
 - **Accepted when:**
   - The focus stays when the button changes
   - Stop works at any time
-- **State:** In progress
+- **State:** Built, not merged
 - **Evidence:** `tests/browser/ai.test.ts`: the focus stays from start to stop and back, also with a menu
 
 <a id="cx-62"></a>
@@ -904,7 +939,7 @@
 - **Accepted when:**
   - No text of a prompt stands in the page
   - The choices use the fields of Lozema
-- **State:** In progress
+- **State:** Built, not merged
 - **Evidence:** `tests/browser/ai.test.ts`: a ready question gives its id, a guided one gives data
 
 <a id="cx-63"></a>
@@ -922,7 +957,7 @@
   - Nothing typed is ever lost
   - It works with one selected part of a text
   - The answer goes through the list of what is allowed
-- **State:** In progress
+- **State:** Built, not merged
 - **Evidence:** `held.test.ts`; `tests/browser/ai.test.ts`: whole text, marked part, typing meanwhile, the way back, the editor with its list of what is allowed
 
 <a id="cx-64"></a>
@@ -939,7 +974,7 @@
 - **Accepted when:**
   - A changed version is not overwritten without a question
   - The place, such as 2 of 3, is read out
-- **State:** In progress
+- **State:** Built, not merged
 - **Evidence:** `tests/browser/ai.test.ts`: the place in words, and a question before a changed version leaves
 
 <a id="cx-65"></a>
@@ -956,5 +991,5 @@
   - Nothing is saved without a person
   - Who accepted what is given to the server for the audit log
   - All can be refused in one step
-- **State:** In progress
+- **State:** Built, not merged
 - **Evidence:** `reviews.test.ts`; `ReviewedProposalsTests`: an accepted value is the one of the server; `tests/browser/ai.test.ts`: nothing is saved before each has a decision, all refused in one step

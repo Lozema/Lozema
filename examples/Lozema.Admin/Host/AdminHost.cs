@@ -209,7 +209,15 @@ public static class AdminHost
         services.AddServiceHandlers();
         // What C# defines for the framework, for every page. OpenApi describes the addresses to other programs.
         services.AddLozemaMetadata().AddFrameworkMetadata();
-        services.AddOpenApi(options => options.ShouldInclude = one => one.GroupName == MetadataEndpoints.GroupName);
+        services.AddOpenApi(options =>
+        {
+            options.ShouldInclude = one => one.GroupName == MetadataEndpoints.GroupName;
+            options.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Info.Title = "Lozema metadata";
+                return Task.CompletedTask;
+            });
+        });
         // The save handlers of the framework ask for it, although no field of this application holds a file yet.
         services.AddUploadStorage();
         services.AddSingleton<ModuleKit>();

@@ -8,8 +8,10 @@
 
 ### جديد
 
-- `SmartForm` و`useSmartForm` من `@lozema/react/smart-form`: نموذج يُرسم مما يقوله الخادم عنه لكل شخص، بأقسامه وأسمائه وحدوده وصلاحياته. تعطي `DataDescriptions` في C# تعريفات النماذج والأعمدة الموجودة، وتجد `FormChecks` في الخادم الأخطاء نفسها التي تجدها الصفحة، ويمكن وضع حقل من عندك مكان أي حقل.
-- `SmartTable` و`SmartList` و`useSmartData` من `@lozema/react/smart-data`: صفحة قائمة كاملة مما يقوله الخادم عنها لكل شخص: الأعمدة بأسمائها وتنسيقها وترتيبها، والتصفية، والعروض المحفوظة، واختيار الأعمدة، والصفحات. ويمكن أن تبقى التصفية والترتيب والصفحة في العنوان. وتعطي `DataDescriptions` الآن أيضًا الترتيب الأول والتصفية وعدد الكسور وقيم التعدادات.
+- محرك Lozema للبيانات الوصفية: تُعرَّف الحقول مرة واحدة في C#، وتقرؤها كل صفحة من `/api/metadata/v1` حسب الشخص وبلغته، بحدودها وعلاقاتها وصلاحياتها. يُبقي `IMetadataAdapter` إطار الإدارة قابلًا للاستبدال، وتضيف إليه `[Described]` و`[Pattern]` و`[Control]` و`[Wide]` و`[WrittenIn]` و`[Tone]` و`[MetadataExtension]`، ويصفه OpenAPI، ويطبّق الخادم التعريف نفسه على كل حفظ. وفي React: `loadForm` و`loadList` و`loadNames` من `@lozema/react/metadata`.
+- `SmartCards` و`SmartFilters` من `@lozema/react/smart-data`: سجلات الجدول الذكي كبطاقات، وتصفيته وحدها لصفحة تتبع رسومها وبطاقاتها تصفية واحدة.
+- `SmartForm` و`useSmartForm` من `@lozema/react/smart-form`: نموذج يُرسم مما يقوله الخادم عنه لكل شخص، بأقسامه وأسمائه وحدوده وصلاحياته. تجد `FormChecks` في الخادم الأخطاء نفسها التي تجدها الصفحة، ويمكن وضع حقل من عندك مكان أي حقل.
+- `SmartTable` و`SmartList` و`useSmartData` من `@lozema/react/smart-data`: صفحة قائمة كاملة مما يقوله الخادم عنها لكل شخص: الأعمدة بأسمائها وتنسيقها وترتيبها، والتصفية، والعروض المحفوظة، واختيار الأعمدة، والصفحات. ويمكن أن تبقى التصفية والترتيب والصفحة في العنوان.
 - `SmartChart` من `@lozema/react/smart-chart`: رسم لسجلات الجدول الذكي وبتصفيته نفسها. ما يُعَد وحسب ماذا والعملة والكسور تأتي من الخادم: `[Measure]` و`[Currency]` على الخاصية في C#. وترفض `ChartQuestion.IsOfferedBy` سؤالًا لم يُعرض.
 - `@lozema/react/ai`: ما يحيط بنص يكتبه الذكاء الاصطناعي: `AiNotice` و`AiMark` و`AiAnswer` و`AiButton` و`QuickPrompts` و`GuidedPrompt` و`AiVersions`، ومعها `useAiAnswer` و`textOf` لإجابة تصل على أجزاء. `AiWritingAssistant` من `@lozema/react/ai-writing` يساعد بجانب حقل نص أو المحرر ولا يستبدل نصًا من نفسه. و`AiReview` من `@lozema/react/ai-review` يترك القرار في كل قيمة مقترحة لشخص، وتفحص `ReviewedProposals.TryJoin` في `Lozema.AspNetCore` القرارات. لا يتصل أي جزء بخدمة ذكاء اصطناعي.
 - يأخذ `RichTextEditor` الخاصية `target`: طريقة لأداة في الصفحة لتقرأ الجزء المحدد وتكتب فيه.

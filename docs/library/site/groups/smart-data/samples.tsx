@@ -64,10 +64,10 @@ export const SmartFilters: Sample = ({ t }) => {
     choices: { Group: [{ value: 'office', text: t('المكتب', 'Office') }, { value: 'home', text: t('المنزل', 'Home') }] },
   });
   return (
-    <>
+    <div className="lz-smart">
       <Data.SmartFilters data={data} placeholder={t('اسم المنتج', 'Name of the product')} />
       <Graph.SmartChart data={data} label={t('المنتجات', 'Products')} load={question => addUp(t, question)} />
-    </>
+    </div>
   );
 };
 

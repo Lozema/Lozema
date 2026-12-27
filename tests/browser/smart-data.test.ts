@@ -20,7 +20,7 @@ afterAll(async () => {
 /* Playwright's Firefox drops a press when several of its windows are pressed at the same moment, so there one page is used after the other. */
 (engine === 'firefox' ? describe : describe.concurrent).each(['ar', 'en'] as const)('%s', lang => {
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
-  const open = async (part: 'SmartTable' | 'SmartList', scene = '', width = 1100) => {
+  const open = async (part: 'SmartTable' | 'SmartList' | 'SmartFilters' | 'SmartCards', scene = '', width = 1100) => {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(`${server.url}/${lang}/stage/${part}.html#language=${lang}${scene && `&scene=${scene}`}`);
     await page.locator('[data-stage] > *').first().waitFor();
@@ -165,9 +165,42 @@ afterAll(async () => {
     await grouped.close();
   });
 
-  test.for(['SmartTable', 'SmartList'] as const)('%s fits 320 pixels', async (part, { expect }) => {
+  test('the cards show the chosen fields with a badge, lead to the record, and follow search, order and pages', async ({ expect }) => {
+    const page = await open('SmartCards');
+    const cards = page.locator('.lz-smart-cards > li');
+    await expect.poll(() => cards.count()).toBe(6);
+    expect(await page.locator('.lz-smart-cards').getAttribute('aria-label')).toBe(t('المنتجات', 'Products'));
+    expect(await cards.first().locator('dt').allTextContents()).toEqual(lang === 'ar' ? ['السعر', 'المخزون', 'يُباع منذ'] : ['Price', 'Stock', 'Sold since']);
+    expect(await cards.first().getByRole('link').getAttribute('href')).toMatch(/^#product-\d+$/);
+    expect(await cards.getByRole('heading', { level: 3 }).count()).toBe(6);
+    await button(page, 'الترتيب', 'Sort').click();
+    await page.getByRole('menuitemradio', { name: t('السعر، تصاعدي', 'Price, ascending') }).click();
+    const prices = async () => numbers(await cards.locator('dl > div:first-child dd').allTextContents());
+    await expect.poll(async () => { const all = await prices(); return all.length === 6 && all.every((price, at) => !at || price >= all[at - 1]!); }).toBe(true);
+    await page.getByPlaceholder(t('اسم المنتج', 'Name of the product')).fill(t('كرسي', 'chair'));
+    await expect.poll(() => page.locator('.lz-pager output').textContent()).toMatch(/1–6 \S+ 7/);
+    await button(page, 'الصفحة التالية', 'Next page').click();
+    await expect.poll(() => cards.count()).toBe(1);
+    await page.close();
+  });
+
+  test('filters without a table narrow the chart beside them, and a condition that the reader may not use is said', async ({ expect }) => {
+    const page = await open('SmartFilters');
+    const chart = page.locator('.lz-chart').first();
+    await chart.waitFor();
+    expect(await page.locator('table').filter({ visible: true }).count()).toBe(0);
+    const before = await chart.innerHTML();
+    await page.getByPlaceholder(t('اسم المنتج', 'Name of the product')).fill(t('كرسي', 'chair'));
+    await expect.poll(() => chart.innerHTML()).not.toBe(before);
+    await page.close();
+    const partial = await open('SmartFilters', 'partial');
+    expect(await partial.locator('.lz-callout').textContent()).toContain(t('هذا العرض ناقص', 'This view is not complete'));
+    await partial.close();
+  });
+
+  test.for(['SmartTable', 'SmartList', 'SmartFilters', 'SmartCards'] as const)('%s fits 320 pixels', async (part, { expect }) => {
     const page = await open(part, '', 320);
-    await page.locator('[data-row], .lz-items > li').first().waitFor();
+    await page.locator('[data-row], .lz-items > li, .lz-smart-cards > li, .lz-filter-set').first().waitFor();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await page.close();
   });

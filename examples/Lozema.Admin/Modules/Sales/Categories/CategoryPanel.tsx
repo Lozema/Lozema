@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { Button, Combobox, ErrorSummary, showToast, SidePanel } from '@lozema/react';
-import { SmartForm, useSmartForm, type DescribedData } from '@lozema/react/smart-form';
+import { SmartForm, useSmartForm, type DescribedData, type SmartControl } from '@lozema/react/smart-form';
 import { useState } from 'react';
 import { ask, reader, Refusal } from '../../Shared/page.tsx';
 import { nameOf, page, text, treeOf, type Category } from './categories.ts';
@@ -21,9 +21,14 @@ function placesFor(one: Category | null, rows: readonly Category[]) {
   return places;
 }
 
+/** For the field that `CategoryRow` marks with `[Control("place")]`. */
+const placeControl = (places: ReturnType<typeof placesFor>) => ({ value, onChange }: SmartControl) => (
+  <Combobox items={places} value={value === null ? null : String(value)} clearable placeholder={text('FirstLevel')} onChange={next => onChange(next === null ? null : Number(next))} />
+);
+
 /** Without a category it adds one. The fields, their names, limits and rights come from `CategoryRow`. */
 export function CategoryPanel({ description, one, rows, onSaved, onClose }: { description: DescribedData; one: Category | null; rows: readonly Category[]; onSaved: () => void; onClose: () => void }) {
-  const [places] = useState(() => placesFor(one, rows));
+  const [controls] = useState(() => ({ place: placeControl(placesFor(one, rows)) }));
   const form = useSmartForm(description, { ArabicName: one?.ArabicName ?? null, EnglishName: one?.EnglishName ?? null, ParentId: one?.ParentId ?? null }, { isNew: !one });
   const [isBusy, setBusy] = useState(false);
 
@@ -44,7 +49,7 @@ export function CategoryPanel({ description, one, rows, onSaved, onClose }: { de
     <SidePanel open title={one ? nameOf(one) : text('Add')} dirty={form.dirty} onClose={onClose} footer={<Button variant="main" busy={isBusy} disabled={!form.dirty} onClick={save}>{text('Save')}</Button>}>
       <div className="host-fields">
         <ErrorSummary errors={form.errors} attempt={form.attempt} />
-        <SmartForm {...form.props} controls={{ place: ({ value, onChange }) => <Combobox items={places} value={value === null ? null : String(value)} clearable placeholder={text('FirstLevel')} onChange={next => onChange(next === null ? null : Number(next))} /> }} />
+        <SmartForm {...form.props} controls={controls} />
       </div>
     </SidePanel>
   );

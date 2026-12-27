@@ -32,6 +32,8 @@ Tasks of one step do not wait for each other.
 | [CX-53](IMPLEMENTATION-TASKS.md#cx-53) | SmartList | [CX-50](IMPLEMENTATION-TASKS.md#cx-50) |
 | [CX-54](IMPLEMENTATION-TASKS.md#cx-54) | SmartChart | [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-33](IMPLEMENTATION-TASKS.md#cx-33) |
 | [CX-55](IMPLEMENTATION-TASKS.md#cx-55) | ConfigurableCard | [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-46](IMPLEMENTATION-TASKS.md#cx-46) |
+| [CX-56](IMPLEMENTATION-TASKS.md#cx-56) | Metadata Engine and its addresses | [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-51](IMPLEMENTATION-TASKS.md#cx-51) |
+| [CX-57](IMPLEMENTATION-TASKS.md#cx-57) | SmartFilters and SmartCards | [CX-52](IMPLEMENTATION-TASKS.md#cx-52) |
 | [CX-60](IMPLEMENTATION-TASKS.md#cx-60) | AiNotice and states | nothing |
 | [CX-61](IMPLEMENTATION-TASKS.md#cx-61) | AiButton | [CX-60](IMPLEMENTATION-TASKS.md#cx-60), [CX-01](IMPLEMENTATION-TASKS.md#cx-01) |
 | [CX-62](IMPLEMENTATION-TASKS.md#cx-62) | Prompts | [CX-61](IMPLEMENTATION-TASKS.md#cx-61) |

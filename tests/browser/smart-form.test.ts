@@ -105,4 +105,13 @@ afterAll(async () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     await page.close();
   });
+
+  test('a new record takes what is set once, waits with what is set later, and each field has its language and form', async ({ expect }) => {
+    const page = await open('new');
+    const form = await page.locator('[data-stage] input').evaluateAll(all => (all as HTMLInputElement[]).map(one => [one.type, one.readOnly, one.lang, one.dir]));
+    expect(form).toEqual([['text', false, '', 'auto'], ['email', false, '', 'ltr'], ['text', false, 'en', 'ltr'], ['text', true, '', expect.any(String)], ['text', false, '', 'auto']]);
+    const widths = await page.locator('.lz-field').evaluateAll(all => all.map(one => Math.round(one.getBoundingClientRect().width)));
+    expect(widths[4]).toBeGreaterThan(widths[0]! * 1.8);
+    await page.close();
+  });
 });

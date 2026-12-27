@@ -2090,6 +2090,24 @@ export const SmartFormReplaced = (({ t }) => {
   );
 }) satisfies Sample;
 
+export const SmartFormNew = (({ t }) => {
+  const [values, setValues] = useState<Smart.FormValues>({ Code: null, Email: null, English: null, Rank: null, Text: null });
+  return (
+    <Smart.SmartForm
+      isNew
+      description={{ version: 1, key: 'Shop.Supplier', fields: [
+        { name: 'Code', label: t('الرمز', 'Code'), kind: 'text', required: true, readOnly: true, setOnce: true, shortest: 3, pattern: '[A-Z]+', patternHint: t('حروف لاتينية كبيرة فقط', 'Capital letters only') },
+        { name: 'Email', label: t('البريد الإلكتروني', 'Email'), kind: 'text', shape: 'email' },
+        { name: 'English', label: t('الاسم بالإنجليزية', 'Name in English'), kind: 'text', extensions: { writtenIn: 'en' } },
+        { name: 'Rank', label: t('الترتيب', 'Rank'), kind: 'number', setLater: true, hint: t('يُحدد بعد الحفظ', 'Set after saving') },
+        { name: 'Text', label: t('العنوان', 'Address'), kind: 'text', extensions: { wide: true } },
+      ] }}
+      values={values}
+      onChange={(name, value) => setValues({ ...values, [name]: value })}
+    />
+  );
+}) satisfies Sample;
+
 export const SmartFormTooNew = (() => <Smart.SmartForm description={{ version: 2, key: 'Shop.Product', fields: [] }} values={{}} onChange={nothing} />) satisfies Sample;
 
 function TableScene({ t, saved, load, version = 1 }: Parameters<Sample>[0] & { saved?: string; load?: () => Promise<Data.SmartAnswer<Product>>; version?: number }) {

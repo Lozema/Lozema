@@ -1,5 +1,7 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -14,7 +16,7 @@ public static class MetadataEndpoints
     public const string GroupName = "lozema-metadata-v1";
 
     /// <summary>How the contract is written. What has no value is left out.</summary>
-    public static JsonSerializerOptions Json { get; } = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
+    public static JsonSerializerOptions Json { get; } = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull, Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) };
 
     /// <summary>Registers the engine. An adapter is registered apart, such as with <c>AddFrameworkMetadata</c> of Lozema.Bridge.</summary>
     public static IServiceCollection AddLozemaMetadata(this IServiceCollection services) => services.AddSingleton<MetadataEngine>();
