@@ -232,7 +232,8 @@ export const tasks = [
     accept: ['Every figure leads to the records it counts, with the same number', 'A slow part does not hold the others', 'The state is in the address'],
   }),
   task('CX-33', 'ChartExplorer', '1.2', 'P3', '5', {
-    depends: ['CX-18'], files: ['src/Lozema.React/pivot-table/PivotTable.tsx'], have: 'PivotTable for figures.', missing: 'Choosing measure, dimension and kind of chart.',
+    state: 'built', evidence: ['`src/Lozema.React/chart-explorer/kinds.test.ts` and `tests/browser/chart-explorer.test.ts`: only suitable kinds are offered, and the others say why', '`tests/app/reports.test.ts`: the numbers are those of the database and a saved chart opens the same, on the real application', '`tests/dotnet/Lozema.Admin.Tests/ReportExplorerTests.cs`: the page is offered only the measures of the reader, and the server refuses the others'],
+    depends: ['CX-18'], files: ['src/Lozema.React/chart-explorer/Explorer.tsx', 'src/Lozema.React/chart-explorer/kinds.ts', 'examples/Lozema.Admin/Modules/Reports/ReportExplorer.cs'], have: 'PivotTable for figures.', missing: 'Choosing measure, dimension and kind of chart.',
     solution: 'A panel that offers only the kinds that fit the chosen data, kept in SavedViews.',
     accept: ['A kind that would mislead is not offered, and the reason is shown', 'A saved exploration opens the same', 'The server decides which measures a person may see'],
   }),

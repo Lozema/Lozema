@@ -53,6 +53,7 @@ export const SCENES: Scene[] = [
   { name: 'tasks-mine', address: '/tasks/mine' },
   { name: 'refunds', address: '/refunds' },
   { name: 'reports', address: '/reports' },
+  { name: 'reports-explore', address: '/reports?report=Explore&measure=Total&by=Month&split=Payment' },
   { name: 'people', address: '/people' },
   { name: 'person-activity', address: '/people/{person}/activity' },
   { name: 'invitations', address: '/invitations' },

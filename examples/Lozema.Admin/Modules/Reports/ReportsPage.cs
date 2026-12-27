@@ -13,10 +13,13 @@ public sealed class ReportsPageModel
     public required SavedViewsResponse Views { get; init; }
     /// <summary>The page leaves out a report that the reader may not see. The service refuses it in any case.</summary>
     public bool MaySeeProducts { get; init; }
+    /// <summary>What this person may count in the explorer, and by what.</summary>
+    public required IReadOnlyList<ReportMeasure> Measures { get; init; }
+    public required IReadOnlyList<ReportDimension> Dimensions { get; init; }
 }
 
 [PageAuthorize(OrderPermissions.View)]
-public sealed class ReportsPage(ITextLocalizer texts, IPermissionService permissions, SavedViews views) : Controller
+public sealed class ReportsPage(ITextLocalizer texts, IPermissionService permissions, SavedViews views, ReportExplorer explorer) : Controller
 {
     [HttpGet("~/reports")]
     public IActionResult Index() => View("~/Modules/Reports/ReportsPage.cshtml", new ReportsPageModel
@@ -25,6 +28,8 @@ public sealed class ReportsPage(ITextLocalizer texts, IPermissionService permiss
         Payments = EnumNames.Of(typeof(Payment), texts),
         Views = views.Read(User, "reports"),
         MaySeeProducts = permissions.HasPermission(ProductPermissions.View),
+        Measures = explorer.Measures,
+        Dimensions = explorer.Dimensions,
     });
 }
 
@@ -38,6 +43,8 @@ public static class ReportTexts
     public static readonly LocalText OrdersHint = "عدد الطلبات وإجماليها الأصلي شاملًا الضريبة، قبل الإلغاء الجزئي والمرتجعات";
     public static readonly LocalText Products = "مبيعات المنتجات";
     public static readonly LocalText ProductsHint = "الكميات والمبالغ قبل الضريبة، وقبل الإلغاء الجزئي والمرتجعات";
+    public static readonly LocalText Explore = "استكشاف بالرسوم";
+    public static readonly LocalText ExploreHint = "اختر القيمة وما تُقسم به، وشاهدها في رسم يناسبها";
     public static readonly LocalText Period = "الفترة";
     public static readonly LocalText ThisMonth = "هذا الشهر";
     public static readonly LocalText LastMonth = "الشهر الماضي";
@@ -58,6 +65,8 @@ public static class ReportTexts
     public static readonly LocalText Total = "الإجمالي شاملًا الضريبة";
     public static readonly LocalText Quantity = "الكمية";
     public static readonly LocalText Amount = "المبلغ قبل الضريبة";
+    public static readonly LocalText Average = "متوسط الطلب شاملًا الضريبة";
+    public static readonly LocalText CostToday = "تكلفة المبيع بأسعار اليوم";
     public static readonly LocalText OrderCount = "عدد الطلبات";
     public static readonly LocalText LineCount = "عدد مرات البيع";
     public static readonly LocalText Deleted = "منتجات محذوفة";

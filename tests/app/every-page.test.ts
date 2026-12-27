@@ -112,7 +112,7 @@ const OPENERS: { address: string; more?: string | RegExp }[] = [
   { address: '/categories', more: ADD },
   { address: '/refunds' }, { address: '/stock-movements' },
   { address: '/warehouses', more: ADD },
-  { address: '/reports' },
+  { address: '/reports' }, { address: '/reports?report=Explore' },
   { address: '/people', more: ADD },
   { address: '/invitations', more: ADD },
   { address: '/roles', more: ADD },

@@ -610,13 +610,13 @@
 - **Solution:** A panel that offers only the kinds that fit the chosen data, kept in SavedViews.
 - **Release:** 1.2. **Priority:** P3
 - **Depends on:** [CX-18](IMPLEMENTATION-TASKS.md#cx-18)
-- **Where:** `src/Lozema.React/pivot-table/PivotTable.tsx`
+- **Where:** `src/Lozema.React/chart-explorer/Explorer.tsx`, `src/Lozema.React/chart-explorer/kinds.ts`, `examples/Lozema.Admin/Modules/Reports/ReportExplorer.cs`
 - **Accepted when:**
   - A kind that would mislead is not offered, and the reason is shown
   - A saved exploration opens the same
   - The server decides which measures a person may see
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `src/Lozema.React/chart-explorer/kinds.test.ts` and `tests/browser/chart-explorer.test.ts`: only suitable kinds are offered, and the others say why; `tests/app/reports.test.ts`: the numbers are those of the database and a saved chart opens the same, on the real application; `tests/dotnet/Lozema.Admin.Tests/ReportExplorerTests.cs`: the page is offered only the measures of the reader, and the server refuses the others
 
 ## 1.3 Planning and resources
 

@@ -14,6 +14,11 @@ describe('saved views', () => {
     const columns = [{ id: 'Total', isShown: true, width: 120 }];
     expect(shownIn(contentOf({ ...shown, filters: ['period'] }, columns))).toEqual({ ...shown, filters: ['period'], columns, isPartial: false });
   });
+  test('a period that is a name, as in a report, stays that name', () => {
+    const address = '?report=Explore&from=2020-01-01&period=OwnDays';
+    expect(Object.fromEntries(new URLSearchParams(shownIn(contentOf({ address, sort: [] })).address))).toEqual({ report: 'Explore', from: '2020-01-01', period: 'OwnDays' });
+  });
+
   test('a period stays a rule, and what this person may not see is left out', () => {
     const period = JSON.stringify({ kind: 'last', count: 30, unit: 'day' });
     const where = JSON.stringify([{ field: 'Total', operator: 'more', value: 100 }]);

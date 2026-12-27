@@ -7,8 +7,8 @@ import { check } from './check.ts';
 
 /* LZ-ADM-13 in the application: choose a report, arrange it, keep it as a view, open the view again, and take the file. */
 const words = {
-  ar: { products: 'مبيعات المنتجات', period: 'الفترة', rows: 'الصفوف', second: 'ثم حسب', across: 'الأعمدة', sum: 'القيم', cancelled: 'مع الطلبات الملغاة', views: /^طرق العرض/, saveAs: 'حفظ كعرض جديد', name: 'اسم العرض', save: 'حفظ', download: 'تنزيل CSV', choose: 'اختر تاريخ البداية وتاريخ النهاية.' },
-  en: { products: 'Product sales', period: 'Period', rows: 'Rows', second: 'Then by', across: 'Columns', sum: 'Values', cancelled: 'With cancelled orders', views: /^Views/, saveAs: 'Save as a new view', name: 'Name of the view', save: 'Save', download: 'Download CSV', choose: 'Choose a start date and an end date.' },
+  ar: { measure: 'القيمة', by: 'حسب', split: 'مقسّمة حسب', kind: 'شكل الرسم', noSum: 'هذه القيمة لا تُجمع', products: 'مبيعات المنتجات', period: 'الفترة', rows: 'الصفوف', second: 'ثم حسب', across: 'الأعمدة', sum: 'القيم', cancelled: 'مع الطلبات الملغاة', views: /^طرق العرض/, saveAs: 'حفظ كعرض جديد', name: 'اسم العرض', save: 'حفظ', download: 'تنزيل CSV', choose: 'اختر تاريخ البداية وتاريخ النهاية.' },
+  en: { measure: 'Value', by: 'By', split: 'Divided by', kind: 'Kind of chart', noSum: 'cannot be added up', products: 'Product sales', period: 'Period', rows: 'Rows', second: 'Then by', across: 'Columns', sum: 'Values', cancelled: 'With cancelled orders', views: /^Views/, saveAs: 'Save as a new view', name: 'Name of the view', save: 'Save', download: 'Download CSV', choose: 'Choose a start date and an end date.' },
 } as const;
 
 let browser: Browser;
@@ -58,6 +58,36 @@ describe.each(LANGUAGES)('%s', lang => {
     const last = (await fs.readFile(await file.path(), 'utf8')).trim().split('\r\n').at(-1)!;
     expect(Number(last.split(',').at(-1))).toBe(await shown());
     await check(page, errors);
+    await page.context().close();
+  });
+
+  /* CX-33. */
+  test('the explorer counts what the database holds, says why a chart is not offered, and a saved chart opens the same', async () => {
+    const { page, errors } = await start('/reports?report=Explore&period=OwnDays&from=2020-01-01&to=2030-12-31');
+    const field = (name: string) => page.getByRole('combobox', { name, exact: true });
+    const numbers = () => page.locator('.lz-explorer .lz-chart-data tbody td').allTextContents();
+    await field(w.by).selectOption('Status');
+    const stored = sql<number[]>(`SELECT json_agg(n ORDER BY n DESC) FROM (SELECT count(*) AS n FROM "Orders" WHERE "Status" NOT IN ('new', 'cancelled') GROUP BY "Status") q`);
+    await expect.poll(async () => (await numbers()).map(one => Number(one.replaceAll(/[^\d.]/g, '')))).toEqual(stored);
+    await field(w.measure).selectOption('Average');
+    await page.getByText(w.noSum).first().waitFor();
+    await field(w.measure).selectOption('Quantity');
+    await field(w.by).selectOption('Month');
+    await field(w.split).selectOption('Category');
+    await field(w.kind).selectOption('heatmap');
+    await page.locator('.lz-heat').waitFor();
+    await expect.poll(() => page.locator('.lz-explorer [aria-busy="true"]').count()).toBe(0);
+    const before = await page.locator('.lz-explorer').innerText();
+    await check(page, errors);
+
+    await page.getByRole('button', { name: w.views }).click();
+    await page.getByRole('menuitem', { name: w.saveAs }).click();
+    await page.getByLabel(w.name).fill(`Chart ${lang}`);
+    await page.getByRole('dialog').getByRole('button', { name: w.save, exact: true }).click();
+    await page.waitForURL(/[?&]view=\d+/);
+    await page.goto(`/reports?view=${new URL(page.url()).searchParams.get('view')}`);
+    await page.locator('.lz-heat').waitFor();
+    await expect.poll(() => page.locator('.lz-explorer').innerText()).toBe(before);
     await page.context().close();
   });
 

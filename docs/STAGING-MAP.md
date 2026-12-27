@@ -33,7 +33,7 @@ The component library and the theme editor stand beside the application, behind 
 | Movements of stock | [/stock-movements](https://staging.lozema.com/stock-movements) | `Inventory:View` | The ledger, with filters and export |
 | Warehouses | [/warehouses](https://staging.lozema.com/warehouses) | `Inventory:View` | Quantities per warehouse |
 | Sample for the import | /products/import-sample | `Products:Edit` | A file, opened by the import on the products page |
-| Reports | [/reports](https://staging.lozema.com/reports) | `Orders:View` | Pivot table over the stored orders, export |
+| Reports | [/reports](https://staging.lozema.com/reports) | `Orders:View` | Pivot table over the stored orders, export, and a chart explorer |
 | People | [/people](https://staging.lozema.com/people) | Administration | Adding, rights, switching off |
 | Activity of a person | [/people/1/activity](https://staging.lozema.com/people/1/activity) | Administration | Sign-ins, sessions and changes |
 | Invitations | [/invitations](https://staging.lozema.com/invitations) | Administration | Inviting, copying the link, taking back |

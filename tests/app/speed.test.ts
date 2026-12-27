@@ -91,6 +91,7 @@ const PAGES = [
   { address: () => '/stock-movements', react: true },
   { address: () => '/warehouses', react: true },
   { address: () => '/reports', react: true },
+  { address: () => '/reports?report=Explore', react: true },
   { address: () => '/invitations', react: true },
   { address: () => '/settings/company', react: false },
   { address: () => '/settings/mail', react: false },

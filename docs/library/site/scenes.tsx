@@ -49,6 +49,7 @@ import * as Money from '@lozema/react/money';
 import * as Parts from '@lozema/react/page-parts';
 import * as Choice from '@lozema/react/chart-choice';
 import * as Visual from '@lozema/react/visual-filters';
+import * as Explorer from '@lozema/react/chart-explorer';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1855,3 +1856,27 @@ const VisualScene = ({ t, start = [], load }: Pick<Parameters<Sample>[0], 't'> &
 export const VisualChosen = (({ t }) => <VisualScene t={t} start={[{ field: 'City', operator: 'oneOf', value: ['jeddah', 'dammam'] }, { field: 'Day', operator: 'on', value: '2026-12-23' }]} />) satisfies Sample;
 export const VisualWaiting = (({ t }) => <VisualScene t={t} load={() => new Promise(() => {})} />) satisfies Sample;
 export const VisualFailed = (({ t }) => <VisualScene t={t} load={() => Promise.reject(new Error('offline'))} />) satisfies Sample;
+
+/* The chart explorer with a few numbers of its own. The mark lets the tests count the questions. */
+const ExplorerScene = ({ t, start, load }: Parameters<Sample>[0] & { start: Partial<Explorer.Exploration>; load?: Explorer.ChartExplorerProps['load'] }) => {
+  const days = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'];
+  const cities: Record<string, string> = { riyadh: t('الرياض', 'Riyadh'), jeddah: t('جدة', 'Jeddah'), dammam: t('الدمام', 'Dammam') };
+  const [value, setValue] = useState<Explorer.Exploration>({ measure: 'orders', by: 'day', split: null, kind: null, ...start });
+  const answer: Explorer.ChartExplorerProps['load'] = ({ measure, by, split }) => {
+    performance.mark(`explored ${measure} ${by} ${split}`);
+    const rows = days.flatMap((day, d) => Object.keys(cities).map((city, c) => ({ day, city, value: (measure === 'average' ? 300 : 20) + d * 4 - c * 5 })));
+    const asked = split ? rows : rows.filter(row => (by === 'day' ? row.city === 'riyadh' : row.day === days[0]));
+    return Promise.resolve(asked.map(row => ({ by: row[by as 'day'], split: split && row[split as 'city'], value: row.value })));
+  };
+  return (
+    <Explorer.ChartExplorer
+      label={t('الطلبات', 'Orders')} value={value} onChange={setValue} load={load ?? answer} nameOf={(_, id) => cities[id]}
+      measures={[{ id: 'orders', title: t('عدد الطلبات', 'Number of orders'), adds: true }, { id: 'average', title: t('متوسط الطلب', 'Average order'), adds: false }]}
+      dimensions={[{ id: 'day', title: t('اليوم', 'Day'), type: 'time' }, { id: 'city', title: t('المدينة', 'City'), type: 'names' }]}
+    />
+  );
+};
+export const ExplorerDivided = (({ t }) => <ExplorerScene t={t} start={{ split: 'city', kind: 'heatmap' }} />) satisfies Sample;
+export const ExplorerInstead = (({ t }) => <ExplorerScene t={t} start={{ measure: 'average', by: 'city', kind: 'donut' }} />) satisfies Sample;
+export const ExplorerWaiting = (({ t }) => <ExplorerScene t={t} start={{}} load={() => new Promise(() => {})} />) satisfies Sample;
+export const ExplorerFailed = (({ t }) => <ExplorerScene t={t} start={{}} load={() => Promise.reject(new Error('offline'))} />) satisfies Sample;
