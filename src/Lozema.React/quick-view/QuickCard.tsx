@@ -1,5 +1,4 @@
 /** @jsxImportSource react */
-import { place } from '@lozema/core';
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { KeyValueList, type Fact } from '../content/content';
 import { Button, dialogParts, Icon, IconButton, Spinner, useTexts, type ButtonProps } from '../index';
@@ -205,13 +204,6 @@ function Panel({ id, titleId, anchor, asked, onClose, onHold, children, ...point
   const panel = useRef<HTMLDivElement>(null);
   usePopover({ panel, anchor, onClose: () => onClose(false) });
   useEffect(() => { if (asked) panel.current?.querySelector<HTMLElement>('.lz-quick-name')?.focus(); }, [asked]);
-  /* It grows when the answer comes, and may then need the other side of the link. */
-  useEffect(() => {
-    const [element, link] = [panel.current!, anchor.current!];
-    const watcher = new ResizeObserver(() => place(element, link));
-    watcher.observe(element);
-    return () => watcher.disconnect();
-  }, [anchor]);
   /* Opened by the pointer the focus is still on the page, and Escape closes it all the same. */
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
