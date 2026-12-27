@@ -6,9 +6,9 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 31 |
+| Planned | 30 |
 | In progress | 0 |
-| Built, not merged | 7 |
+| Built, not merged | 8 |
 | Merged into develop | 12 |
 | Verified | 0 |
 | Blocked | 0 |
@@ -36,7 +36,7 @@ A task is merged only with a pull request, and nothing is finished without evide
 | [CX-17](IMPLEMENTATION-TASKS.md#cx-17) | ScatterChart and BubbleChart | Merged into develop | [390](https://github.com/Lozema/Lozema/pull/390) | `tests/browser/scatter.test.ts`: order of reading, shapes, areas, points in one place, a press and Enter, a phone, 1,000 points in less than 200 ms; `src/Lozema.React/business-charts/shapes.test.ts`: the area carries the value |
 | [CX-18](IMPLEMENTATION-TASKS.md#cx-18) | ChartFrame | Built, not merged | - | `tests/browser/chart-frame.test.ts`: the table of ten kinds of chart, steps in and out with the focus, the whole screen with the same chart, Back of the browser, a finger |
 | [CX-19](IMPLEMENTATION-TASKS.md#cx-19) | Microcharts | Built, not merged | - | `tests/browser/microcharts.test.ts`: the words of each, the height of a compact row, the same picture from React and in the grid of the framework, 100 rows with and without |
-| [CX-20](IMPLEMENTATION-TASKS.md#cx-20) | ActivityFeed and Timeline | Planned | - | - |
+| [CX-20](IMPLEMENTATION-TASKS.md#cx-20) | ActivityFeed and Timeline | Built, not merged | - | `tests/browser/timeline.test.ts`: groups, one question for each search, a query kept in the address, steps from side to side in both directions, a phone, 10,000 entries |
 | [CX-21](IMPLEMENTATION-TASKS.md#cx-21) | QuickView | Planned | - | - |
 | [CX-22](IMPLEMENTATION-TASKS.md#cx-22) | ColorPicker | Planned | - | - |
 | [CX-23](IMPLEMENTATION-TASKS.md#cx-23) | Combobox, MultiSelect and ItemList | Planned | - | - |

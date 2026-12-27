@@ -400,7 +400,7 @@
 - **Solution:** `Timeline` in a file of its own around the same entries: it has a bar with search, kinds and `DynamicDateRange`, and asks the page with `onQuery`. The horizontal one is for up to 50 points, scrolls in steps and is a list for screen readers. ActivityFeed stays.
 - **Release:** 1.1. **Priority:** P2
 - **Depends on:** [CX-03](IMPLEMENTATION-TASKS.md#cx-03)
-- **Where:** `src/Lozema.React/content/ActivityFeed.tsx`
+- **Where:** `src/Lozema.React/content/ActivityFeed.tsx`, `src/Lozema.React/timeline/TimelineList.tsx`
 - **Elements:** Timeline
 - **Accepted when:**
   - Search and filters are answered by the server and survive a reload when the page keeps them
@@ -408,8 +408,8 @@
   - The horizontal one starts at the right in Arabic
   - 10,000 entries, loaded in parts, scroll without a stop
   - On a phone the horizontal one becomes vertical
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** Built, not merged
+- **Evidence:** `tests/browser/timeline.test.ts`: groups, one question for each search, a query kept in the address, steps from side to side in both directions, a phone, 10,000 entries
 
 <a id="cx-21"></a>
 

@@ -8,7 +8,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | --- | --- |
 | Lozema has it | 22 |
 | Essential for the core | 4 |
-| Recommended reusable part | 27 |
+| Recommended reusable part | 28 |
 | Large, ordered on 2026-12-26 | 9 |
 | Belongs to a business module | 2 |
 | Out of scope | 7 |
@@ -74,6 +74,7 @@ What the owner asked to look at on 2026-12-24, and what the reference systems ha
 | **Bullet chart**<br>رسم الأداء مقابل الهدف | Branches and people are measured against targets. The meter shows one value and says no difference | – |
 | **Scatter and bubble chart**<br>رسم النقاط والفقاعات | Which products are expensive and still sell well, or which customers buy much and pay late, needs two values of one record in one picture | – |
 | **Work tree**<br>شجرة العمل | Categories, departments and accounts are put in order by people. Each module would write its own dragging and its own checks | – |
+| **Timeline**<br>الخط الزمني | The history of an order or a contract grows for years. Who changed the price, and when, must be found without reading all of it | – |
 | **List of notices**<br>قائمة الإشعارات | An approval or a limit of stock is decided in a second, but today the notice only leads to the page. Each module would build its own list with buttons | – |
 | **Charts for a cell**<br>رسوم الخلية | Lists compare rows with targets and with the period before. A number alone hides it, and each module would draw its own bars | – |
 | **Chart frame**<br>إطار الرسم | Reports need the same buttons around every chart, and a way back after going into a region or a product. Each module would build it again | – |

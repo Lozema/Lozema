@@ -1130,6 +1130,45 @@
   "wanted": []
  },
  {
+  "id": "LZ-ADD-41",
+  "en": "Timeline",
+  "ar": "خط زمني",
+  "category": "Beyond the 172",
+  "why": "As the activity feed",
+  "required": {
+   "purpose": "A long history that the server searches and filters by kind and period, with groups by day, month or kind, and up to 50 steps from side to side",
+   "shows": [
+    "nothing",
+    "beside",
+    "more",
+    "loading",
+    "failed",
+    "empty"
+   ]
+  },
+  "near": "The activity feed shows the newest entries only and cannot be searched",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/timeline"
+  ],
+  "references": [
+   {
+    "system": "SAP Fiori",
+    "name": "Timeline",
+    "href": "https://ui5.github.io/webcomponents/components/",
+    "own": false
+   },
+   {
+    "system": "Ant Design",
+    "name": "Timeline",
+    "href": "https://ant.design/components/timeline",
+    "own": true
+   }
+  ],
+  "gaps": [],
+  "wanted": []
+ },
+ {
   "id": "LZ-ADD-39",
   "en": "Work tree",
   "ar": "شجرة العمل",

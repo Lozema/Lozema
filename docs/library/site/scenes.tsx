@@ -41,6 +41,7 @@ import * as Frames from '@lozema/react/chart-frame';
 import * as Micro from '@lozema/react/microcharts';
 import * as Trees from '@lozema/react/work-tree';
 import * as Notices from '@lozema/react/notice-list';
+import * as Times from '@lozema/react/timeline';
 import * as Work from '@lozema/react/work-dialog';
 import * as Pickers from '@lozema/react/record-picker';
 import * as Formulas from '@lozema/react/formula';
@@ -1521,6 +1522,55 @@ export const NoticesPlain = (({ t }) => (
 export const NoticesEmpty = (({ t }) => (
   <section className="lz-notices" aria-label={t('الإشعارات', 'Notices')}><Notices.NoticeList notices={[]} empty={t('لا شيء ينتظرك.', 'Nothing waits for you.')} /></section>
 )) satisfies Sample;
+
+/* ---------- timeline ---------- */
+export const TimelineBeside: Sample = ({ t }) => (
+  <Times.Timeline
+    label={t('خطوات الطلب 11077', 'Steps of order 11077')} layout="horizontal"
+    entries={[
+      { id: '1', time: '2026-12-18T08:10:00Z', icon: 'cart', text: t('وصل الطلب', 'The order came in') },
+      { id: '2', time: '2026-12-18T09:00:00Z', icon: 'check', text: t('تأكد الدفع', 'The payment was confirmed') },
+      { id: '3', time: '2026-12-19T12:30:00Z', icon: 'box', text: t('جُهّز في المخزن', 'Packed in the warehouse'), detail: <p className="lz-muted">{t('3 طرود', '3 parcels')}</p> },
+      { id: '4', time: '2026-12-20T07:45:00Z', icon: 'mail', text: t('أُرسل رقم التتبع', 'The tracking number was sent') },
+      { id: '5', time: '2026-12-21T10:20:00Z', icon: 'refresh', text: t('وصل إلى مركز التوزيع', 'Reached the distribution center') },
+      { id: '6', time: '2026-12-22T09:15:00Z', icon: 'check', text: t('تسلّمه العميل', 'The customer received it') },
+    ]}
+  />
+);
+
+export const TimelineMonth: Sample = ({ t }) => (
+  <Times.Timeline
+    label={t('سجل العقد', 'History of the contract')} groupBy="month"
+    entries={[
+      { id: '3', time: '2026-12-02T09:00:00Z', actor: t('سارة أحمد', 'Sara Ahmed'), text: t('جددت سارة أحمد العقد', 'Sara Ahmed renewed the contract') },
+      { id: '2', time: '2026-11-20T09:00:00Z', icon: 'mail', text: t('أُرسل تذكير بالتجديد', 'A reminder to renew was sent') },
+      { id: '1', time: '2026-11-03T09:00:00Z', actor: t('محمد علي', 'Mohamed Ali'), text: t('أرفق محمد علي نسخة موقعة', 'Mohamed Ali attached a signed copy') },
+    ]}
+  />
+);
+
+export const TimelineKinds: Sample = ({ t }) => (
+  <Times.Timeline
+    label={t('سجل الطلب 11077', 'History of order 11077')} groupBy="kind" kinds={[{ id: 'state', text: t('الحالة', 'State'), icon: 'refresh' }, { id: 'mail', text: t('الرسائل', 'Messages'), icon: 'mail' }]}
+    entries={[
+      { id: '3', kind: 'mail', time: '2026-12-22T09:21:00Z', text: t('أُرسلت رسالة الشحن', 'The message about the shipping was sent') },
+      { id: '2', kind: 'state', time: '2026-12-22T09:20:00Z', text: t('شُحن الطلب', 'The order was shipped') },
+      { id: '1', kind: 'state', time: '2026-12-20T07:42:00Z', text: t('أُنشئ الطلب', 'The order was made') },
+    ]}
+  />
+);
+
+export const TimelineOneList: Sample = ({ t }) => {
+  const [count, setCount] = useState(3);
+  const entries = Array.from({ length: count }, (_, at) => ({ id: String(at), time: new Date(Date.UTC(2026, 11, 22, 9) - at * 5_400_000).toISOString(), text: t(`وصلت قراءة رقم ${40 - at}`, `Reading ${40 - at} arrived`) }));
+  return <Times.Timeline label={t('قراءات الميزان', 'Readings of the scale')} groupBy="none" total={40} entries={entries} onMore={count < 40 ? () => setCount(count + 3) : undefined} />;
+};
+
+export const TimelineLoading: Sample = ({ t }) => <Times.Timeline loading label={t('سجل الطلب 11077', 'History of order 11077')} entries={[]} />;
+
+export const TimelineFailed: Sample = ({ t }) => <Times.Timeline label={t('سجل الطلب 11077', 'History of order 11077')} entries={[]} onRetry={nothing} />;
+
+export const TimelineEmpty: Sample = ({ t }) => <Times.Timeline label={t('سجل الطلب 11078', 'History of order 11078')} entries={[]} />;
 
 /* ---------- marks on records ---------- */
 export const MarksQuiet: Sample = ({ t }) => (

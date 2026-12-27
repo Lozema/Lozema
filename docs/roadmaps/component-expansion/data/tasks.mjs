@@ -160,7 +160,7 @@ export const tasks = [
     accept: ['Each has its words, so that a cell can be read without seeing it', '100 rows with a microchart scroll as well as without', 'They keep the height of a compact row', 'They work in the grid of the admin framework and in SimpleTable'],
   }),
   task('CX-20', 'ActivityFeed and Timeline', '1.1', 'P2', '4.12', {
-    depends: ['CX-03'], files: ['src/Lozema.React/content/ActivityFeed.tsx'],
+    depends: ['CX-03'], state: 'built', evidence: ['`tests/browser/timeline.test.ts`: groups, one question for each search, a query kept in the address, steps from side to side in both directions, a phone, 10,000 entries'], files: ['src/Lozema.React/content/ActivityFeed.tsx', 'src/Lozema.React/timeline/TimelineList.tsx'],
     have: 'Entries with person, time and details, days as groups, loading more.',
     missing: 'Search, filter by kind and date, a horizontal layout, groups by month or kind, very long histories.',
     solution: '`Timeline` in a file of its own around the same entries: it has a bar with search, kinds and `DynamicDateRange`, and asks the page with `onQuery`. The horizontal one is for up to 50 points, scrolls in steps and is a list for screen readers. ActivityFeed stays.',

@@ -1,0 +1,66 @@
+/* A long history and a short one from side to side, in lozema-timeline.css. The line of an entry is the one of the activity feed, in content.css. */
+.lz-timeline {
+  display: grid;
+  gap: var(--lozema-space-4);
+  justify-items: start;
+  min-inline-size: 0;
+}
+.lz-timeline > :is(search, div) {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.lz-timeline > p {
+  margin: 0;
+}
+.lz-timeline-list {
+  display: grid;
+  gap: var(--lozema-space-4);
+}
+.lz-timeline-list :is(h2, h3) {
+  margin-block: 0 var(--lozema-space-3);
+}
+/* content-visibility: the browser works only on the entries in sight, so ten thousand of them scroll like ten. */
+.lz-timeline .lz-feed > li {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto calc(2 * var(--lozema-space-8));
+}
+
+/* From side to side. */
+.lz-timeline-beside {
+  display: grid;
+  gap: var(--lozema-space-2);
+  min-inline-size: 0;
+}
+.lz-timeline-beside > ol {
+  display: flex;
+  margin: 0;
+  padding: var(--lozema-space-1) 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+}
+.lz-timeline-beside > ol > li {
+  position: relative;
+  flex: none;
+  inline-size: 13rem;
+  padding-inline-end: var(--lozema-space-4);
+  overflow-wrap: anywhere;
+  scroll-snap-align: start;
+}
+.lz-timeline-beside > ol p {
+  margin: var(--lozema-space-1) 0 0;
+}
+.lz-timeline-beside > ol > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(var(--lozema-space-8) / 2);
+  inset-inline: calc(var(--lozema-space-8) + 2px) 2px;
+  border-block-start: var(--lozema-line) var(--lozema-border-default);
+}
+.lz-timeline-beside > div {
+  display: flex;
+  gap: var(--lozema-space-2);
+}
+.lz-timeline-beside > ol:focus-visible {
+  outline-offset: calc(-1 * var(--lozema-focus-width));
+}
