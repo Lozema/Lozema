@@ -1,16 +1,12 @@
 /** @jsxImportSource react */
-import { formatDate, formatDateTime, formatNumber, type Reader } from '@lozema/core';
 import { useId, type ReactNode } from 'react';
 import type { FormValues } from '../description/checks';
+import { shownAs, type SmartChoice } from '../description/shown';
+import { isTooNew, TooNew } from '../description/TooNew';
 import type { DescribedData, DescribedField } from '../description/types';
-import { Callout, Checkbox, Combobox, DatePicker, DateTimePicker, Field, FormSection, NumberInput, Select, TextArea, TextInput, useReader } from '../index';
+import { Checkbox, Combobox, DatePicker, DateTimePicker, Field, FormSection, NumberInput, Select, TextArea, TextInput, useReader } from '../index';
 import { wordsOf } from './words';
 
-/** One of the values that a field may have. */
-export interface SmartChoice {
-  value: string | number;
-  text: string;
-}
 /** What a control of the page gets in place of the usual one. The name, the hint and the error stand around it already. */
 export interface SmartControl {
   field: DescribedField;
@@ -29,7 +25,7 @@ export interface SmartFormProps {
   onChange: (name: string, value: unknown, isWrong: boolean) => void;
   /** By the names of the fields. */
   errors?: Readonly<Record<string, string>> | undefined;
-  /** What can be chosen, by the names of the fields. A long list can be searched. Without it the value is only shown. */
+  /** What can be chosen, by the names of the fields, where the server did not say it. A long list can be searched. Without it the value is only shown. */
   choices?: Readonly<Record<string, readonly SmartChoice[]>> | undefined;
   /** Own controls by the names of the fields, in place of the usual ones. */
   controls?: Readonly<Record<string, (control: SmartControl) => ReactNode>> | undefined;
@@ -39,20 +35,8 @@ export interface SmartFormProps {
   id?: string | undefined;
 }
 
-/** The newest description that this component can draw. */
-const KNOWN = 1;
 /** With more choices than this people search. */
 const SEARCH_FROM = 12;
-
-const shownAs = ({ kind, decimals }: DescribedField, value: unknown, choices: readonly SmartChoice[] | undefined, reader: Reader): string => {
-  if (value === null || value === undefined) return '';
-  const chosen = choices?.find(one => String(one.value) === String(value));
-  if (chosen) return chosen.text;
-  if (typeof value === 'number' && kind === 'number') return formatNumber(value, reader, { minimumFractionDigits: decimals ?? 0, maximumFractionDigits: 20 });
-  if (typeof value === 'string' && value && kind === 'date') return formatDate(value, reader);
-  if (typeof value === 'string' && value && kind === 'moment') return formatDateTime(value, reader);
-  return typeof value === 'object' ? '' : String(value);
-};
 
 function Control({ field, value, onChange, readOnly, choices }: SmartControl) {
   const reader = useReader();
@@ -74,14 +58,13 @@ function Control({ field, value, onChange, readOnly, choices }: SmartControl) {
 
 /** A form that the server describes: which fields there are, their names, their limits and who may change them. It draws them with the fields of Lozema, and any of them can be replaced. */
 export function SmartForm({ description, values, onChange, errors = {}, choices = {}, controls = {}, readOnly = false, id: given }: SmartFormProps) {
-  const words = wordsOf(useReader());
   const own = useId();
   const id = given ?? own;
-  if (description.version > KNOWN) return <Callout tone="warning" title={words.tooNew}>{words.reload}</Callout>;
+  if (isTooNew(description)) return <TooNew />;
 
   const draw = (field: DescribedField) => {
     const { name, label, hint, kind, required } = field;
-    const control: SmartControl = { field, value: values[name], readOnly: readOnly || field.readOnly === true, choices: choices[name], onChange: (value, isWrong = false) => onChange(name, value, isWrong) };
+    const control: SmartControl = { field, value: values[name], readOnly: readOnly || field.readOnly === true, choices: choices[name] ?? field.choices ?? undefined, onChange: (value, isWrong = false) => onChange(name, value, isWrong) };
     const replaced = controls[name];
     const isYesNo = kind === 'yesNo' && !replaced;
     return (

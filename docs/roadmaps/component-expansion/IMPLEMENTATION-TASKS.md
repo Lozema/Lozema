@@ -793,13 +793,13 @@
 - **Solution:** SimpleTable, FilterSet and SavedViews from one description.
 - **Release:** 1.4. **Priority:** P1
 - **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50), [CX-05](IMPLEMENTATION-TASKS.md#cx-05)
-- **Where:** `src/Lozema.React/simple-table/SimpleTable.tsx`
+- **Where:** `src/Lozema.React/smart-data/SmartTable.tsx`, `src/Lozema.React/smart-data/useSmartData.ts`, `src/Lozema.React/simple-table/SimpleTable.tsx`
 - **Elements:** Smart Table
 - **Accepted when:**
   - A list page needs no code for its columns
   - Order, filters and rights are decided by the server
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** In progress
+- **Evidence:** `DataDescriptionTests`: order, filters, digits and the values of enumerations come from C#; `tests/browser/smart-data.test.ts`: columns and first order, search and pages, filters, saved views, a view with too much, late answers, the address, 320 pixels
 
 <a id="cx-53"></a>
 
@@ -810,12 +810,12 @@
 - **Solution:** Maps title, text, value and marks of a record to an item.
 - **Release:** 1.4. **Priority:** P2
 - **Depends on:** [CX-50](IMPLEMENTATION-TASKS.md#cx-50)
-- **Where:** `src/Lozema.React/content/lists.tsx`
+- **Where:** `src/Lozema.React/smart-data/SmartList.tsx`, `src/Lozema.React/content/lists.tsx`
 - **Elements:** Smart List
 - **Accepted when:**
   - The same description serves SmartTable and SmartList
-- **State:** Planned
-- **Evidence:** none yet
+- **State:** In progress
+- **Evidence:** `tests/browser/smart-data.test.ts`: the same description and data as the table, order from a menu, groups
 
 <a id="cx-54"></a>
 

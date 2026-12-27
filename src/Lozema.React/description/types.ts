@@ -16,9 +16,17 @@ export interface DescribedField {
   least?: number | null;
   most?: number | null;
   decimals?: number | null;
+  choices?: DescribedChoice[] | null;
   sortable?: boolean;
+  sortOrder?: number | null;
+  filterable?: boolean;
+  filterFirst?: boolean;
   width?: number | null;
   format?: string | null;
   editor?: string | null;
   editorOptions?: Record<string, unknown> | null;
+}
+export interface DescribedChoice {
+  value: number;
+  text: string;
 }

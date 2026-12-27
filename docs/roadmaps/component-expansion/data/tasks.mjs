@@ -296,11 +296,13 @@ export const tasks = [
     accept: ['Checks of the server and of the page agree', 'One replaced field needs no other change', 'It looks like a form written by hand'],
   }),
   task('CX-52', 'SmartTable', '1.4', 'P1', '5', {
-    depends: ['CX-50', 'CX-05'], files: ['src/Lozema.React/simple-table/SimpleTable.tsx'], have: 'DataGrid gets its columns from C#.', missing: 'The same in React, with filters and views.',
+    state: 'active', evidence: ['`DataDescriptionTests`: order, filters, digits and the values of enumerations come from C#', '`tests/browser/smart-data.test.ts`: columns and first order, search and pages, filters, saved views, a view with too much, late answers, the address, 320 pixels'],
+    depends: ['CX-50', 'CX-05'], files: ['src/Lozema.React/smart-data/SmartTable.tsx', 'src/Lozema.React/smart-data/useSmartData.ts', 'src/Lozema.React/simple-table/SimpleTable.tsx'], have: 'DataGrid gets its columns from C#.', missing: 'The same in React, with filters and views.',
     solution: 'SimpleTable, FilterSet and SavedViews from one description.', accept: ['A list page needs no code for its columns', 'Order, filters and rights are decided by the server'],
   }),
   task('CX-53', 'SmartList', '1.4', 'P2', '5', {
-    depends: ['CX-50'], files: ['src/Lozema.React/content/lists.tsx'], have: 'ItemList.', missing: 'Items from a description.',
+    state: 'active', evidence: ['`tests/browser/smart-data.test.ts`: the same description and data as the table, order from a menu, groups'],
+    depends: ['CX-50'], files: ['src/Lozema.React/smart-data/SmartList.tsx', 'src/Lozema.React/content/lists.tsx'], have: 'ItemList.', missing: 'Items from a description.',
     solution: 'Maps title, text, value and marks of a record to an item.', accept: ['The same description serves SmartTable and SmartList'],
   }),
   task('CX-54', 'SmartChart', '1.4', 'P2', '5', {

@@ -83,6 +83,8 @@ export const outside = [
   one('Date strip', 'شريط الأيام', 'recommended', 'A near day is chosen again and again, for a delivery or above a list. A field needs three presses for it and a whole month takes too much room', ''),
   one('Calendar card', 'بطاقة تقويم', 'recommended', 'A dashboard shows figures and lists but not which days are busy, so people open the full calendar only to look', ''),
   one('Smart form', 'نموذج ذكي', 'recommended', 'The server knows the fields, their limits and the rights already, and the author of a React page writes all of it again', ''),
+  one('Smart table', 'جدول ذكي', 'recommended', 'Each list page of React repeats the columns, their names, formats and filters that the server knows already, with its own code for pages, views and late answers', ''),
+  one('Smart list', 'قائمة ذكية', 'recommended', 'The same records are needed beside an open record or on a phone, and a second list would ask the server in its own way', ''),
   one('Chart explorer', 'مستكشف الرسوم', 'recommended', 'Reports answer the questions that somebody thought of. For the others people export the records and draw charts in a sheet, often of a kind that misleads', ''),
   one('Waterfall chart', 'رسم الشلال', 'recommended', 'Reports of sales and profit explain how one number becomes another. A table alone does not show which step matters', ''),
   one('Bullet chart', 'رسم الأداء مقابل الهدف', 'recommended', 'Branches and people are measured against targets. The meter shows one value and says no difference', ''),

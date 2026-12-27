@@ -1638,5 +1638,54 @@
   "references": [],
   "gaps": [],
   "wanted": []
+ },
+ {
+  "id": "LZ-ADD-58",
+  "en": "Smart table",
+  "ar": "جدول ذكي",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "Each list page of React repeats the columns, their names, formats and filters that the server knows already, with its own code for pages, views and late answers",
+  "required": {
+   "purpose": "A whole list page from what the server says about it for one person: columns with names, formats and order, filters, saved views, choice of columns and pages, all kept in the address when wanted. A late answer is never shown",
+   "shows": [
+    "view",
+    "partial",
+    "no-results",
+    "loading",
+    "failed"
+   ]
+  },
+  "near": "The grid of the framework does this only inside the framework, and LZ-LST-01 gets everything from the page",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-data"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
+ },
+ {
+  "id": "LZ-ADD-59",
+  "en": "Smart list",
+  "ar": "قائمة ذكية",
+  "category": "Beyond the 172",
+  "priority": "Recommended",
+  "why": "The same records are needed beside an open record or on a phone, and a second list would ask the server in its own way",
+  "required": {
+   "purpose": "The records of the smart table as a list for a narrow place: title, lines and value taken from the same description, with the same filters, order and pages",
+   "shows": [
+    "grouped",
+    "failed"
+   ]
+  },
+  "near": "An ordinary list gets its items ready made and asks the server for nothing",
+  "build": "whole",
+  "code": [
+   "src/Lozema.React/smart-data"
+  ],
+  "references": [],
+  "gaps": [],
+  "wanted": []
  }
 ]

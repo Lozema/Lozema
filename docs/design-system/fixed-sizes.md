@@ -2,7 +2,7 @@
 
 Made by `node tests/design/fixed-sizes.mjs`. Do not edit it by hand.
 
-The shared style sheets take their sizes from [tokens](tokens.md). 453 sizes in 79 of 97 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
+The shared style sheets take their sizes from [tokens](tokens.md). 453 sizes in 79 of 98 style sheets are numbers on purpose, for the reasons below. `pnpm check:design` fails for a number without a reason.
 
 ## Width of the window or of a part
 

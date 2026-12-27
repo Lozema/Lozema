@@ -3,11 +3,12 @@ import { formatNumber, normalize, search } from '@lozema/core';
 import { useEffect, useId, useState } from 'react';
 import { announce, Badge, Button, Callout, Checkbox, CloseButton, Dialog, Field, TextInput, ToggleButton, useReader, useTexts } from '../index';
 import type { SavedView, SavedViewsProps } from './SavedViews';
-import { fill, useWords } from './words';
+import { useViewWords } from './viewWords';
+import { fill } from './words';
 
 /** The name of a new view, or another one for a view that is there. */
 export function NameDialog({ title, start, taken, canShare, onSave, onClose }: { title: string; start: { name: string; shared: boolean }; taken: readonly string[]; canShare: boolean; onSave: (view: { name: string; shared: boolean }) => Promise<unknown>; onClose: () => void }) {
-  const words = useWords();
+  const words = useViewWords();
   const texts = useTexts();
   const [name, setName] = useState(start.name);
   const [isShared, setShared] = useState(start.shared);
@@ -49,7 +50,7 @@ type AllViewsProps = Pick<SavedViewsProps, 'views' | 'current' | 'first' | 'onOp
 
 /** Every view that this person sees, with a search. It comes with the first use: most people have a few, and those stand in the menu. */
 export function AllViews({ views, current, first, onOpen, onFavorite, onClose }: AllViewsProps) {
-  const words = useWords();
+  const words = useViewWords();
   const texts = useTexts();
   const reader = useReader();
   const list = useId();

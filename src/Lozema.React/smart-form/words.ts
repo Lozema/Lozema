@@ -3,8 +3,8 @@ import type { FormProblem } from '../description/checks';
 import type { Texts } from '../index';
 
 const words = {
-  ar: { missing: 'هذا الحقل مطلوب', notDate: 'اكتب تاريخًا صحيحًا', choose: 'اختر', tooNew: 'هذه الصفحة أقدم من الخادم', reload: 'أعد تحميل الصفحة لتفتح النموذج.' },
-  en: { missing: 'This field is required', notDate: 'Enter a valid date', choose: 'Choose', tooNew: 'This page is older than the server', reload: 'Load the page again to open the form.' },
+  ar: { missing: 'هذا الحقل مطلوب', notDate: 'اكتب تاريخًا صحيحًا', choose: 'اختر' },
+  en: { missing: 'This field is required', notDate: 'Enter a valid date', choose: 'Choose' },
 } satisfies Record<Language, Record<string, string>>;
 export const wordsOf = (reader: Reader) => words[reader.language];
 

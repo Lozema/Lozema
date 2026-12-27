@@ -96,6 +96,7 @@ export function Pages({ page, open, children }: { page: string; open: (href: str
 | `@lozema/react/work-dialog` | نافذة يحركها الشخص ويغير حجمها ويملأ بها الشاشة | `@lozema/core/work-dialog.css` |
 | `@lozema/react/record-marks` | مسودة ومقفل ومعلَّم ومفضل وحالات وحدتك، بالشكل نفسه في كل مكان | `@lozema/core/record-marks.css` |
 | `@lozema/react/business-charts` | رسوم التقارير: أعمدة وخطوط بمحورين وأهداف، ورسم الشلال، والأداء مقابل الهدف، والنقاط والفقاعات | `@lozema/core/charts.css` و`@lozema/core/business-charts.css` |
+| `@lozema/react/smart-data` | `SmartTable` و`SmartList` صفحة قائمة من وصف يأتي من الخادم: أعمدة وتصفية وعروض محفوظة وصفحات، و`useSmartData` يسأل الخادم | `@lozema/core/smart-data.css` و`@lozema/core/simple-table.css` و`@lozema/core/filter-set.css` و`@lozema/core/advanced-data.css` و`@lozema/core/grid-panels.css` |
 | `@lozema/react/smart-form` | `SmartForm` نموذج يرسم نفسه من وصف يأتي من الخادم، و`useSmartForm` يحفظ قيمه ويفحصها | - |
 | `@lozema/react/calendar-parts` | شريط أيام في صف واحد، وشهر في بطاقة مع مواعيد اليوم المختار | `@lozema/core/calendar-parts.css` |
 | `@lozema/react/planning` | تقويم التخطيط ومخطط جانت. وفي `@lozema/react/scheduler` و`@lozema/react/gantt` كل منهما وحده | `@lozema/core/planning.css` |

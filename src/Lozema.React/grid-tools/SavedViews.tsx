@@ -2,7 +2,8 @@
 import { lazy, Suspense, useState } from 'react';
 import { announce, Callout, ConfirmDialog, MenuButton, useTexts, type MenuEntry } from '../index';
 import { useIsWide } from '../shared/useIsWide';
-import { fill, useWords } from './words';
+import { useViewWords } from './viewWords';
+import { fill } from './words';
 
 /* Both windows come with their first use: a page that opens shows only the menu. */
 const AllViews = lazy(async () => ({ default: (await import('./AllViews')).AllViews }));
@@ -48,7 +49,7 @@ export interface SavedViewsProps {
 
 /** Named sets of columns, order and filters of one list. The page keeps what is in them. */
 export function SavedViews({ views, current, first = null, changed, onOpen, onCreate, onSave, onRename, onRemove, onFirst, onFavorite, canShare = false }: SavedViewsProps) {
-  const words = useWords();
+  const words = useViewWords();
   const texts = useTexts();
   const isWide = useIsWide();
   const [asked, setAsked] = useState<'new' | 'rename' | 'remove' | 'all' | null>(null);

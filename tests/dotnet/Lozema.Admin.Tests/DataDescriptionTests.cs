@@ -44,6 +44,32 @@ public sealed class DataDescriptionTests(AdminServer server)
         public string? Notes { get; set; }
     }
 
+    [EnumKey("Trial.State")]
+    private enum State
+    {
+        [Description("New")] New = 1,
+        [Description("Sold out")] SoldOut = 5,
+    }
+
+    [ColumnsScript("Trial.Product", Permission = Open)]
+    private sealed class ProductColumns
+    {
+        [DisplayText("Name"), SortOrder(2), QuickFilter]
+        public string? Name { get; set; }
+
+        [DisplayText("State"), SortOrder(1, descending: true)]
+        public State? State { get; set; }
+
+        [DisplayText("Price"), DisplayFormat("#,##0.00")]
+        public decimal? Price { get; set; }
+
+        [DisplayText("Pieces"), DisplayFormat("#,##0"), NotFilterable]
+        public int? Pieces { get; set; }
+
+        [DisplayText("Cost"), ReadPermission(SeeCost)]
+        public decimal? Cost { get; set; }
+    }
+
     [FormScript("Trial.Open")]
     private sealed class WithoutRight
     {
@@ -57,7 +83,7 @@ public sealed class DataDescriptionTests(AdminServer server)
 
     private sealed class TrialTypes(ITypeSource real) : ITypeSource
     {
-        public IEnumerable<Type> GetTypes() => [.. real.GetTypes(), typeof(ProductForm), typeof(WithoutRight)];
+        public IEnumerable<Type> GetTypes() => [.. real.GetTypes(), typeof(ProductForm), typeof(ProductColumns), typeof(State), typeof(WithoutRight)];
         public IEnumerable<Type> GetTypesWithInterface(Type type) => real.GetTypesWithInterface(type);
         public IEnumerable<Type> GetTypesWithAttribute(Type type) => GetTypes().Where(one => one.GetCustomAttribute(type) is not null);
         public IEnumerable<Attribute> GetAssemblyAttributes(Type type) => real.GetAssemblyAttributes(type);
@@ -102,6 +128,18 @@ public sealed class DataDescriptionTests(AdminServer server)
     }
 
     [Fact]
+    public void A_list_says_its_order_its_filters_its_digits_and_the_values_of_a_choice()
+    {
+        var list = For(Open).List("Trial.Product")!;
+        Assert.Equal(["Name", "State", "Price", "Pieces"], list.Fields.Select(field => field.Name));
+        Assert.Equal([2, -1, null, null], list.Fields.Select(field => field.SortOrder));
+        Assert.Equal([(true, true), (true, false), (true, false), (false, false)], list.Fields.Select(field => (field.Filterable, field.FilterFirst)));
+        Assert.Equal([null, null, 2, 0], list.Fields.Select(field => field.Decimals));
+        Assert.Equal((FieldKind.Choice, FieldKind.Number), (list.Fields[1].Kind, list.Fields[2].Kind));
+        Assert.Equal([new(1, "New"), new(5, "Sold out")], list.Fields[1].Choices!);
+    }
+
+    [Fact]
     public void Who_may_not_open_it_learns_as_little_as_about_one_that_is_not_there()
     {
         Assert.Null(For().Form("Trial.Product"));
@@ -139,7 +177,7 @@ public sealed class DataDescriptionTests(AdminServer server)
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(folder!.FullName, "pnpm-lock.yaml"))) folder = folder.Parent;
         var file = Path.Combine(folder.FullName, "src/Lozema.React/description/types.ts");
-        var wanted = TypesOf(typeof(DescribedData), typeof(DescribedField));
+        var wanted = TypesOf(typeof(DescribedData), typeof(DescribedField), typeof(DescribedChoice));
         if (Environment.GetEnvironmentVariable("LOZEMA_WRITE_TYPES") == "1")
             await File.WriteAllTextAsync(file, wanted, TestContext.Current.CancellationToken);
         Assert.Equal(wanted, await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken));
@@ -162,6 +200,8 @@ public sealed class DataDescriptionTests(AdminServer server)
         return text.ToString();
     }
 
+    private static bool Same(JsonNode items, Type type) => items["properties"]!.AsObject().Select(one => one.Key).SequenceEqual(type.GetProperties().Where(one => one.Name != "EqualityContract").Select(one => JsonNamingPolicy.CamelCase.ConvertName(one.Name)));
+
     private static string TypeOf(JsonNode node, Type[] types)
     {
         if (node["enum"] is JsonArray names) return string.Join(" | ", names.Select(name => $"'{(string)name!}'"));
@@ -169,7 +209,7 @@ public sealed class DataDescriptionTests(AdminServer server)
         return string.Join(" | ", kinds.Select(kind => kind switch
         {
             "integer" or "number" => "number",
-            "array" => $"{types.Single(type => type != typeof(DescribedData)).Name}[]",
+            "array" => $"{types.Single(type => Same(node["items"]!, type)).Name}[]",
             "object" => "Record<string, unknown>",
             _ => kind,
         }).Distinct());

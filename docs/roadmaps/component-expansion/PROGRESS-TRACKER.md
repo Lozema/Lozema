@@ -6,8 +6,8 @@ A task is merged only with a pull request, and nothing is finished without evide
 
 | State | Tasks |
 | --- | --- |
-| Planned | 10 |
-| In progress | 2 |
+| Planned | 8 |
+| In progress | 4 |
 | Built, not merged | 7 |
 | Merged into develop | 31 |
 | Verified | 0 |
@@ -72,8 +72,8 @@ A task is merged only with a pull request, and nothing is finished without evide
 | --- | --- | --- | --- | --- |
 | [CX-50](IMPLEMENTATION-TASKS.md#cx-50) | Description of data | In progress | - | - |
 | [CX-51](IMPLEMENTATION-TASKS.md#cx-51) | SmartForm | In progress | - | `tests/description/cases.json`: 17 kinds of values, found the same in `checks.test.ts` and `FormChecksTests.cs`; `tests/browser/smart-form.test.ts`: sections and limits, errors with the way to the field, an own control, reading only, a newer server, 320 pixels |
-| [CX-52](IMPLEMENTATION-TASKS.md#cx-52) | SmartTable | Planned | - | - |
-| [CX-53](IMPLEMENTATION-TASKS.md#cx-53) | SmartList | Planned | - | - |
+| [CX-52](IMPLEMENTATION-TASKS.md#cx-52) | SmartTable | In progress | - | `DataDescriptionTests`: order, filters, digits and the values of enumerations come from C#; `tests/browser/smart-data.test.ts`: columns and first order, search and pages, filters, saved views, a view with too much, late answers, the address, 320 pixels |
+| [CX-53](IMPLEMENTATION-TASKS.md#cx-53) | SmartList | In progress | - | `tests/browser/smart-data.test.ts`: the same description and data as the table, order from a menu, groups |
 | [CX-54](IMPLEMENTATION-TASKS.md#cx-54) | SmartChart | Planned | - | - |
 | [CX-55](IMPLEMENTATION-TASKS.md#cx-55) | ConfigurableCard | Planned | - | - |
 

@@ -1,0 +1,6 @@
+/* A list that the server describes: filters, records and pages below each other, in lozema-smart-data.css. */
+.lz-smart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lozema-space-3);
+}

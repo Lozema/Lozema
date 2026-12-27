@@ -60,6 +60,7 @@ public sealed class DataDescriptions(ITypeSource types, IPropertyItemProvider it
         Least = NumberOf(item, "minValue"),
         Most = NumberOf(item, "maxValue"),
         Decimals = item.EditorType == "Integer" ? 0 : (int?)NumberOf(item, "decimals"),
+        Choices = ChoicesOf(item.EditorType, item.EditorParams),
         Editor = item.EditorType,
         EditorOptions = item.EditorParams is { Count: > 0 } given ? new SortedDictionary<string, object?>(given!, StringComparer.Ordinal) : null,
     };
@@ -68,7 +69,12 @@ public sealed class DataDescriptions(ITypeSource types, IPropertyItemProvider it
     {
         Hint = Text(item.Hint),
         ReadOnly = true,
+        Decimals = KindOf(item.FormatterType) == FieldKind.Number ? DecimalsOf(item.DisplayFormat) : null,
+        Choices = ChoicesOf(item.FormatterType, item.FormatterParams),
         Sortable = item.Sortable != false,
+        SortOrder = item.SortOrder is null or 0 ? null : item.SortOrder,
+        Filterable = item.NotFilterable != true && KindOf(item.FormatterType) != FieldKind.Other,
+        FilterFirst = item.QuickFilter == true,
         Width = item.Width > 0 ? (int)item.Width : null,
         Format = item.DisplayFormat,
     };
@@ -80,6 +86,20 @@ public sealed class DataDescriptions(ITypeSource types, IPropertyItemProvider it
     private static decimal? NumberOf(PropertyItem item, string option) =>
         item.EditorParams is { } given && given.TryGetValue(option, out var value) && value is not null
         && decimal.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out var number) ? number : null;
+
+    /// <summary>The digits after the point in a format such as <c>#,##0.00</c>. Null for one that says nothing of them.</summary>
+    private static int? DecimalsOf(string? format) =>
+        format is null || format.Any(char.IsLetter) || !format.Contains('0', StringComparison.Ordinal) ? null : format.IndexOf('.', StringComparison.Ordinal) is >= 0 and var at ? format[at..].Count(one => one is '0' or '#') : 0;
+
+    /// <summary>The values of an enumeration are part of the program, so everybody who sees the field may see them.</summary>
+    private List<DescribedChoice>? ChoicesOf(string? control, Dictionary<string, object?>? options)
+    {
+        if (control != "Enum" || options is null || !options.TryGetValue("enumKey", out var given) || given is not string key)
+            return null;
+        var type = types.GetTypes().FirstOrDefault(one => one.IsEnum && EnumMapper.GetEnumTypeKey(one) == key);
+        return type is null ? null
+            : [.. Enum.GetValues(type).Cast<Enum>().Select(value => new DescribedChoice(Convert.ToInt32(value, CultureInfo.InvariantCulture), value.GetText(texts) ?? value.ToString()))];
+    }
 
     private static readonly string[] Keys = ["Forms.", "Columns.", "Db."];
 

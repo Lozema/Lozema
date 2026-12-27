@@ -64,6 +64,7 @@
     "./plan-dates": { "types": "./planning/plan-dates.ts", "default": "./dist/lozema-react-plan-dates.js" },
     "./calendar-parts": { "types": "./calendar-parts/calendar-parts.ts", "default": "./dist/lozema-react-calendar-parts.js" },
     "./smart-form": { "types": "./smart-form/smart-form.ts", "default": "./dist/lozema-react-smart-form.js" },
+    "./smart-data": { "types": "./smart-data/smart-data.ts", "default": "./dist/lozema-react-smart-data.js" },
     "./record-marks": { "types": "./record-marks/record-marks.ts", "default": "./dist/lozema-react-record-marks.js" },
     "./business-charts": { "types": "./business-charts/business-charts.ts", "default": "./dist/lozema-react-business-charts.js" },
     "./tour": { "types": "./tour/tour.ts", "default": "./dist/lozema-react-tour.js" },

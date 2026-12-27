@@ -61,8 +61,20 @@ public sealed record DescribedField(string Name, string Label, FieldKind Kind)
     /// <summary>The most digits after the point.</summary>
     public int? Decimals { get; init; }
 
+    /// <summary>What can be chosen, when the server knows it already. A list that lives in the database is brought by the page, with its own rights.</summary>
+    public IReadOnlyList<DescribedChoice>? Choices { get; init; }
+
     /// <summary>The list can be put in its order.</summary>
     public bool Sortable { get; init; }
+
+    /// <summary>Its place in the order that the list has at first, from 1. A negative one goes down.</summary>
+    public int? SortOrder { get; init; }
+
+    /// <summary>The list can be filtered by it.</summary>
+    public bool Filterable { get; init; }
+
+    /// <summary>Its filter stands above the list at first. People can put others there.</summary>
+    public bool FilterFirst { get; init; }
 
     /// <summary>How wide the column is, in pixels.</summary>
     public int? Width { get; init; }
@@ -76,6 +88,11 @@ public sealed record DescribedField(string Name, string Label, FieldKind Kind)
     /// <summary>What the editor was given, such as the key of its list.</summary>
     public IReadOnlyDictionary<string, object?>? EditorOptions { get; init; }
 }
+
+/// <summary>One of the values of a field.</summary>
+/// <param name="Value">As it is in the record.</param>
+/// <param name="Text">What people read.</param>
+public sealed record DescribedChoice(int Value, string Text);
 
 /// <summary>A form or a list, as one person may see it.</summary>
 /// <param name="Version">A page that knows only older versions says so and draws nothing wrong.</param>

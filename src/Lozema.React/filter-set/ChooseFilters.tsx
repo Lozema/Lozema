@@ -3,7 +3,7 @@ import { formatNumber, search } from '@lozema/core';
 import { useRef, useState } from 'react';
 import { announce, Button, Checkbox, CloseButton, Dialog, Field, IconButton, TextInput, useReader } from '../index';
 import { inOrder, isShown, moved } from './look';
-import { useWords } from './words';
+import { useWords } from './chooseWords';
 
 export interface ChoosableFilter {
   id: string;

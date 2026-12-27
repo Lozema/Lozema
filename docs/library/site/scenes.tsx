@@ -38,6 +38,7 @@ import * as Marks from '@lozema/react/record-marks';
 import * as Messages from '@lozema/react/messages';
 import * as Reports from '@lozema/react/business-charts';
 import * as Frames from '@lozema/react/chart-frame';
+import * as Data from '@lozema/react/smart-data';
 import * as Smart from '@lozema/react/smart-form';
 import * as Micro from '@lozema/react/microcharts';
 import * as Trees from '@lozema/react/work-tree';
@@ -65,6 +66,7 @@ import { orderFiles, pageStorage } from './groups/attachments/storage';
 import { barcodeStream } from './groups/combined-fields/barcode-picture';
 import { launch, prices } from './groups/document-viewer/files';
 import { projectFiles, treeStorage } from './groups/file-manager/storage';
+import { find, productList, type Product } from './groups/smart-data/server';
 import type { Sample } from './samples';
 
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
@@ -2083,3 +2085,61 @@ export const SmartFormReplaced = (({ t }) => {
 }) satisfies Sample;
 
 export const SmartFormTooNew = (() => <Smart.SmartForm description={{ version: 2, key: 'Shop.Product', fields: [] }} values={{}} onChange={nothing} />) satisfies Sample;
+
+function TableScene({ t, saved, load, version = 1 }: Parameters<Sample>[0] & { saved?: string; load?: () => Promise<Data.SmartAnswer<Product>>; version?: number }) {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({
+    description: { ...productList(t), version }, pageSize: 4, firstView: 'one',
+    load: load ?? (request => find(t, request, language)),
+    choices: { Group: [{ value: 'office', text: t('المكتب', 'Office') }, { value: 'home', text: t('المنزل', 'Home') }] },
+    views: [{ id: 'one', name: t('المكتب فقط', 'Office only'), content: saved ?? '' }],
+  });
+  const done = () => Promise.resolve();
+  return <Data.SmartTable data={data} label={t('المنتجات', 'Products')} rowId={row => String(row.Id)} rowName={row => row.Name} views={{ onCreate: () => Promise.resolve('one'), onSave: done, onRename: done, onRemove: done }} />;
+}
+
+export const SmartTableView = (({ t }) => <TableScene t={t} saved='{"version":1,"filters":[{"field":"Group","operator":"oneOf","value":["office"]}],"sort":["Price desc"],"columns":[{"id":"Name","isShown":true},{"id":"Price","isShown":true},{"id":"State","isShown":true},{"id":"Group","isShown":false},{"id":"Stock","isShown":false},{"id":"Since","isShown":false},{"id":"Online","isShown":false}]}' />) satisfies Sample;
+export const SmartTablePartial = (({ t }) => <TableScene t={t} saved='{"version":1,"filters":[{"field":"Cost","operator":"more","value":50}]}' />) satisfies Sample;
+export const SmartTableNothing = (({ t }) => <TableScene t={t} saved='{"version":1,"filters":[{"field":"Price","operator":"more","value":5000}]}' />) satisfies Sample;
+export const SmartTableLoading = (({ t }) => <TableScene t={t} load={() => new Promise(nothing)} />) satisfies Sample;
+export const SmartTableFailed = (({ t }) => <TableScene t={t} load={() => Promise.reject(new Error(t('الخادم لا يرد. حاول بعد قليل.', 'The server does not answer. Try again in a moment.')))} />) satisfies Sample;
+export const SmartTableTooNew = (({ t }) => <TableScene t={t} version={2} />) satisfies Sample;
+
+const boxOf = () => <L.Icon name="box" />;
+const onlineOf = (row: Product, text: string) => <L.Badge tone={row.Online ? 'success' : 'neutral'}>{text}</L.Badge>;
+const editOf = (word: string) => (row: Product) => <L.IconButton icon="edit" size="sm" label={`${word} ${row.Name}`} onClick={nothing} />;
+
+function ListScene({ t, fails = false }: Parameters<Sample>[0] & { fails?: boolean }) {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({
+    description: productList(t), pageSize: 6,
+    load: request => (fails ? Promise.reject(new Error(t('الخادم لا يرد. حاول بعد قليل.', 'The server does not answer. Try again in a moment.'))) : find(t, { ...request, sort: ['State'], skip: 34 }, language)),
+  });
+  return <Data.SmartList data={data} label={t('المنتجات', 'Products')} rowId={row => String(row.Id)} group="State" text={['Stock']} value="Online" media={boxOf} cells={{ Online: onlineOf }} actions={editOf(t('تعديل', 'Edit'))} />;
+}
+
+export const SmartListGrouped = (({ t }) => <ListScene t={t} />) satisfies Sample;
+export const SmartListFailed = (({ t }) => <ListScene t={t} fails />) satisfies Sample;
+
+/** The answer for one letter comes late, after that for the next one. The address keeps what is asked. */
+export const SmartTableAddress = (({ t }) => {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({
+    description: productList(t), pageSize: 5, address: 'list',
+    load: async request => { await new Promise(done => { setTimeout(done, request.search.length === 1 ? 900 : 0); }); return find(t, request, language); },
+  });
+  return <Data.SmartTable data={data} label={t('المنتجات', 'Products')} rowId={row => String(row.Id)} rowName={row => row.Name} />;
+}) satisfies Sample;
+
+export const SmartTableLooks: Sample = ({ t }) => {
+  const { language } = L.useReader();
+  const data = Data.useSmartData({ description: productList(t), pageSize: 2, load: request => find(t, request, language) });
+  const label = t('المنتجات', 'Products');
+  return (
+    <>
+      <Data.SmartTable data={data} label={label} rowId={row => String(row.Id)} rowName={row => row.Name} view="table" density="compact" />
+      <Data.SmartTable data={data} label={label} rowId={row => String(row.Id)} rowName={row => row.Name} view="auto" density="comfortable" />
+      <Data.SmartTable data={data} label={label} rowId={row => String(row.Id)} rowName={row => row.Name} view="cards" />
+    </>
+  );
+};
