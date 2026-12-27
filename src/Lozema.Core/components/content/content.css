@@ -81,6 +81,10 @@
   border: 0;
   background: none;
 }
+/* The name starts where the items do. */
+.lz-items-group > .lz-menu-title {
+  padding: var(--lozema-space-3) var(--lozema-space-2) 0;
+}
 /* Quiet text is too weak on this background in some themes. */
 .lz-items > li:is(:hover, [aria-current]) .lz-muted {
   color: var(--lozema-text-primary);
